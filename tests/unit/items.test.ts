@@ -3,7 +3,9 @@ import { SFX } from '../../src/content/audio/sfx';
 import { WEAPONS } from '../../src/content/combat/attacks';
 import { CREATURES } from '../../src/content/creatures';
 import { ITEMS } from '../../src/content/items';
-import { NODES, RECIPES } from '../../src/content/items/recipes';
+import { NODES, RECIPES, recipeFor } from '../../src/content/items/recipes';
+import { PIECES } from '../../src/content/furniture/pieces';
+import { FISH } from '../../src/content/fishing/fish';
 import { SPRITES } from '../../src/content/sprites';
 import { ITEM_STRINGS } from '../../src/content/strings/items';
 import { validateItems, validateRealItems } from '../../tools/bake-assets/validateItems';
@@ -91,5 +93,21 @@ describe('item content', () => {
         e.includes('known weapon'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('cooking fish with salt (G6a playtest)', () => {
+  it('bakes every catch but bait and the legend, never a burnt mess', () => {
+    for (const f of FISH.filter((x) => !x.legend && x.item !== 'item.fish_minnow')) {
+      const r = recipeFor('camp_pot', [f.item, 'item.salt']);
+      expect(r?.result, f.item).toBe('item.fish_baked');
+    }
+  });
+
+  it('keeps household furniture to experiment, not taught up front', () => {
+    const pieces = new Set(PIECES.filter((p) => p.made).map((p) => p.item));
+    const recipes = Object.values(RECIPES).filter((x) => pieces.has(x.result));
+    expect(recipes.length).toBe(pieces.size);
+    for (const r of recipes) expect(r.learn, r.id).toBe('experiment');
   });
 });

@@ -15,6 +15,7 @@ import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
 import { randomDoll, type DollSpec } from '../content/dolls/parts';
 import { FONTS } from '../content/fonts';
+import { arrowFrame } from '../content/sprites/gen/projectiles';
 import { PALETTE } from '../content/sprites/palette';
 import { TRAVELER_SHIMMER } from '../content/sprites/travelerShimmer';
 import { identitiesOf } from '../sim/travelers/generate';
@@ -822,13 +823,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const t = Math.min(1, Math.max(0, k.age / pop));
       const lift = k.age >= pop ? 0 : Math.round(10 * 4 * t * (1 - t));
       const icon = ITEMS[k.item]?.icon;
-      if (icon)
+      if (icon) {
+        // Centered on the drop by the icon's own width, so a 16 px icon does not sit left of it.
+        const h = iconOf(icon);
         renderer.drawSprite(
           Layer.Objects,
-          iconOf(icon),
-          Math.round(p.x / 256) - 6,
-          Math.round(p.y / 256) - 10 - lift,
+          h,
+          Math.round(p.x / 256) - Math.floor(atlas.width(h) / 2),
+          Math.round(p.y / 256) - (atlas.height(h) - 2) - lift,
         );
+      }
     }
   };
 
@@ -2384,12 +2388,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       }
       for (const id of state.entities.comps.projectile.keys()) {
         const bp = state.entities.comps.pos[id];
-        if (bp && state.entities.comps.projectile[id]) {
+        const pr = state.entities.comps.projectile[id];
+        if (bp && pr) {
           const bx = Math.round(bp.x / 256);
           const by = Math.round(bp.y / 256);
-          renderer.drawRect(Layer.Objects, bx - 3, by - 3, 6, 6, '#c2402a');
-          renderer.drawRect(Layer.Objects, bx - 2, by - 2, 4, 4, '#ef8a2e');
-          renderer.drawRect(Layer.Objects, bx - 1, by - 1, 2, 2, '#ffd96a');
+          const kind = ['archery', 'ember', 'hexing', 'stone'].includes(pr.element)
+            ? pr.element
+            : 'none';
+          const frame =
+            kind === 'archery'
+              ? arrowFrame(pr.vx, pr.vy)
+              : Math.floor(now / 90) % 2 === 0
+                ? 'a'
+                : 'b';
+          renderer.drawSprite(Layer.Objects, spriteFrame(`proj.${kind}`, frame), bx, by);
         }
       }
       for (const id of state.entities.comps.echo.keys()) {

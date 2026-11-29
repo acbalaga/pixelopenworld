@@ -242,21 +242,23 @@ const placements: Placement[] = [
   at('node.iron_vein', 196, 83),
   at('node.iron_vein', 172, 58),
   at('node.iron_vein', 159, 69),
-  at('node.fishing_spot', 238, 170),
-  // The river bank east of Hearthford (four within a minute's walk of each other), Reedmouth,
-  // the Millbrook lake shore and the south coast.
+  // Fishing spots (G6a playtest: they were bunched, so a visit could not reach a different part of
+  // the water). Spread along the river, the Millbrook lake shore and the Reedmouth reed banks.
+  // The river, from the upper bends above Hearthford down to the long reach to the south.
+  at('node.fishing_spot', 262, 90),
+  at('node.fishing_spot', 253, 120),
   at('node.fishing_spot', 244, 150),
-  at('node.fishing_spot', 243, 157),
-  at('node.fishing_spot', 241, 166),
   at('node.fishing_spot', 245, 176),
+  at('node.fishing_spot', 243, 215),
   // M6-05: each spot sits on a water. Reedmouth and the coast are estuary, the Millbrook shore is
   // pond (where Old Gnarl lives), and the reed banks at Reedmouth are marsh.
   at('node.fishing_estuary', 296, 244),
   at('node.fishing_pond', 351, 110),
-  at('node.fishing_pond', 352, 114),
+  at('node.fishing_pond', 356, 103),
+  at('node.fishing_pond', 359, 123),
   at('node.fishing_estuary', 144, 312),
   at('node.fishing_marsh', 307, 247),
-  at('node.fishing_marsh', 307, 250),
+  at('node.fishing_marsh', 315, 254),
 
   // Camps (POW-M4-23C): a bedroll each, outside every settlement. The Fernside climb has two more.
   at('fixture.rest_point', 140, 235), // meadow, south

@@ -4,6 +4,8 @@
  * in a dungeon or soon after a fight.
  */
 import { COMBAT as C } from '../../content/balance/combat';
+import { WORLD_TUNABLES as W } from '../../content/balance/world';
+import { spendCoin } from '../ledger';
 import { roomAt } from '../../content/world/rooms';
 import { dungeonOfRoom } from '../../content/world/dungeons';
 import { WAYSTONES, stoneKey, stoneAtTile } from '../../content/world/waystones';
@@ -20,7 +22,8 @@ const NO_REGION = 'slice';
  * Why travel is refused. `combat` means the avatar is fighting or has been within the time Health
  * waits before it regenerates (`COMBAT.pools.hpRegenDelay`), the game's own measure of out of combat.
  */
-export type TravelBlock = 'unknown' | 'unattuned' | 'dungeon' | 'combat' | 'loading' | 'here';
+export type TravelBlock =
+  'unknown' | 'unattuned' | 'dungeon' | 'combat' | 'loading' | 'here' | 'coin';
 
 /** Stones the avatar has attuned in a region, by id. */
 export function attunedIn(state: SimState, region: string): string[] {
@@ -46,6 +49,16 @@ export function stoneOfFixture(state: SimState, id: EntityId): string | null {
   return stoneAtTile(state.region ?? NO_REGION, tx, ty)?.id ?? null;
 }
 
+/** Coin a trip from where the avatar stands to `stone` costs. */
+export function travelCost(state: SimState, who: EntityId, stone: string): number {
+  const def = WAYSTONES[state.region ?? NO_REGION]?.find((w) => w.id === stone);
+  const pos = getComp(state.entities, who, 'pos');
+  if (!def || !pos) return 0;
+  const dx = pos.x / SUBPX / TILE - def.x;
+  const dy = pos.y / SUBPX / TILE - def.y;
+  return Math.max(W.travel.min, Math.ceil(Math.hypot(dx, dy) / W.travel.tilesPerCoin));
+}
+
 /** Whether the avatar may travel to `stone` now. */
 export function travelBlock(state: SimState, who: EntityId, stone: string): TravelBlock | null {
   const region = state.region ?? NO_REGION;
@@ -67,6 +80,8 @@ export function travelBlock(state: SimState, who: EntityId, stone: string): Trav
   const stream = state.stream;
   if (stream && !stream.source.chunk(chunkOfPx(def.x * TILE), chunkOfPx(def.y * TILE)))
     return 'loading';
+  if ((getComp(state.entities, who, 'avatar')?.coin ?? 0) < travelCost(state, who, stone))
+    return 'coin';
   return null;
 }
 
@@ -81,6 +96,7 @@ export function travelTo(state: SimState, who: EntityId, stone: string): boolean
   const f = getComp(state.entities, who, 'fighter');
   if (!def || !pos || !a || !f) return false;
   const from = nearestStone(region, pos.x, pos.y);
+  spendCoin(state, who, travelCost(state, who, stone), 'travel');
   // Wake just south of the stone, as a respawn does.
   pos.x = px(def.x * TILE + TILE / 2);
   pos.y = px(def.y * TILE + TILE + 12);

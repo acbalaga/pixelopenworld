@@ -41,12 +41,21 @@ const SPECS: readonly RoomSpec[] = [
     row: 0,
     w: 18,
     h: 12,
-    // A pillar to break the Spitbloom's line of sight.
+    // Three pillars to break the Spitbloom's line of sight: one mid room, one either side of its
+    // bed (G6a playtest: one was not enough cover).
     walls: [
       [8, 5],
       [9, 5],
       [8, 6],
       [9, 6],
+      [12, 2],
+      [13, 2],
+      [12, 3],
+      [13, 3],
+      [13, 9],
+      [14, 9],
+      [13, 10],
+      [14, 10],
     ],
     objects: [
       { x: 5, y: 3, kind: 'spawner.mossling' },

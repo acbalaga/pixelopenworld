@@ -24,6 +24,11 @@ export const WORLD_TUNABLES = {
   arenaDoorReachPx: 200,
   /** Interact needs the avatar idle. Waystones restore all pools. */
   waystoneHeals: true,
+  /**
+   * Waystone travel costs coin (G6a playtest: free travel from the map was abused). The fee is
+   * one coin per `tilesPerCoin` tiles of straight distance, at least `min`.
+   */
+  travel: { tilesPerCoin: 14, min: 2 },
 } as const;
 
 /**

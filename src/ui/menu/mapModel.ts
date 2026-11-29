@@ -12,7 +12,8 @@ import { SUBPX } from '../../sim/kernel/fixed';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { NO_REGION } from '../../sim/systems/map';
-import { attunedIn, travelBlock, type TravelBlock } from '../../sim/systems/waystones';
+import { MAP_PLACES } from '../../content/world/mapPlaces';
+import { attunedIn, travelBlock, travelCost, type TravelBlock } from '../../sim/systems/waystones';
 import {
   BLOCKS_PER_CHUNK,
   blockOf,
@@ -54,6 +55,8 @@ export interface StoneView {
   attuned: boolean;
   /** Why travel there is refused now, or null. A stone not yet attuned is `unattuned`. */
   block: TravelBlock | null;
+  /** Coin the trip costs from where the avatar stands. */
+  cost: number;
 }
 
 export interface NoteView {
@@ -108,6 +111,15 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         x: l.x,
         y: l.y,
       });
+  for (const m of MAP_PLACES[ctx.region] ?? [])
+    if (seen(m.x, m.y) && m.id in S.named)
+      places.push({
+        key: `place.${m.id}`,
+        kind: 'landmark',
+        name: S.named[m.id as keyof typeof S.named],
+        x: m.x,
+        y: m.y,
+      });
   for (const w of ctx.waystones)
     if (seen(w.x, w.y) && w.id in S.waystones)
       places.push({
@@ -142,6 +154,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
       name: S.waystones[id as keyof typeof S.waystones],
       attuned: true,
       block: b === 'loading' ? null : b,
+      cost: travelCost(state, who, id),
     });
   }
 

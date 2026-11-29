@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WAYSTONES } from '../../src/content/world/waystones';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
+import { earnCoin } from '../../src/sim/ledger';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { Dir } from '../../src/sim/kernel/fixed';
 import { createDemoState, type SimState } from '../../src/sim/state';
@@ -23,6 +24,8 @@ function game(): { s: SimState; me: number } {
   const h = stone('hearthford');
   const f = feetAt(h.x, h.y + 1);
   const me = createAvatar(s, f.x, f.y);
+  // Travel costs coin (G6a playtest).
+  earnCoin(s, me, 1000, 'seed');
   s.entities.comps.avatar[me]!.facing = Dir.N;
   return { s, me };
 }
@@ -75,7 +78,7 @@ describe('attuning', () => {
 });
 
 describe('travel', () => {
-  it('goes between attuned stones, free, and lands south of the stone', () => {
+  it('goes between attuned stones for a fee, and lands south of the stone', () => {
     const { s, me } = game();
     touch(s, me, 'hearthford');
     touch(s, me, 'millbrook');
@@ -94,7 +97,10 @@ describe('travel', () => {
     const p = s.entities.comps.pos[me]!;
     expect(Math.floor(p.x / 256 / 16)).toBe(m.x);
     expect(Math.floor(p.y / 256 / 16)).toBe(m.y + 1);
-    expect(s.entities.comps.avatar[me]!.coin).toBe(coin);
+    // The fee is the distance in coin, at least the minimum, and the ledger records it.
+    const paid = coin - s.entities.comps.avatar[me]!.coin;
+    expect(paid).toBeGreaterThanOrEqual(2);
+    expect(s.ledger.coinSpent['travel']).toBe(paid);
   });
 
   it('cannot travel to an unattuned stone', () => {

@@ -407,7 +407,11 @@ export class MapPane {
         put(
           info,
           el('span', 'pow-map-place-name', st.name),
-          el('span', 'pow-map-place-tag', st.block ? S.blocked[st.block] : S.attuned),
+          el(
+            'span',
+            'pow-map-place-tag',
+            st.block ? S.blocked[st.block] : fill(S.attunedCost, { n: String(st.cost) }),
+          ),
         );
         const go = el('button', 'pow-button pow-map-travel', S.travel);
         go.type = 'button';

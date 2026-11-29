@@ -321,7 +321,8 @@ describe('hit feedback in the sim', () => {
       if (fighter(a.s, a.me).hitstop > 0 && fighter(a.s, en).hitstop > 0) paused = true;
     }
     expect(paused).toBe(true);
-    expect(where(a.s, en).x).toBeGreaterThan(start + 3);
+    // Knockback is `knockPct` of the attack's distance (G6a playtest: strikes shoved too far).
+    expect(where(a.s, en).x).toBeGreaterThan(start + 1);
   });
 });
 
@@ -430,7 +431,8 @@ describe('pool regeneration', () => {
     still.run(60);
     moving.run(60, { type: 'move', dir: Dir.E });
     expect(pools(still.s, still.me).foc).toBeGreaterThan(pools(moving.s, moving.me).foc);
-    expect(pools(still.s, still.me).foc).toBeLessThan(100);
+    // Two seconds standing still is well under a bolt's cost (300), but no longer a minute's wait.
+    expect(pools(still.s, still.me).foc).toBeLessThan(300);
   });
 });
 
@@ -531,7 +533,7 @@ describe('weapons and techniques', () => {
     a.run(1, { type: 'technique', slot: 1, phase: 'release', aim: Dir.E });
     a.run(40);
     expect(ofType(a.events, 'projectileLaunched')).toHaveLength(1);
-    expect(pools(a.s, a.me).foc).toBeLessThan(foc0 - 250);
+    expect(pools(a.s, a.me).foc).toBeLessThan(foc0 - 200);
     expect(pools(a.s, en).hp).toBeLessThan(pools(a.s, en).hpMax);
   });
 

@@ -183,11 +183,12 @@ const LIST: readonly RecipeDef[] = [
   make('cooking', POT, 1, 'item.dish_bread', [['item.flax_fiber', 2], ['item.salt']]),
   // Cooking in full (M6-04): 85 dishes from the dish table, at the pot and the oven.
   ...DISH_RECIPES,
-  // Furniture (M6-07): wood at the workbench, cloth at the loom. Known from the start.
+  // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
+  // playtest): each is found by trying its materials at the bench or loom.
   ...PIECES.filter((p) => p.made).map((p) =>
     p.layer === 'rug'
-      ? make('tailoring', LOOM, 1, p.item, p.made ?? [], 'start')
-      : make('woodworking', BENCH, 1, p.item, p.made ?? [], 'start'),
+      ? make('tailoring', LOOM, 1, p.item, p.made ?? [], 'experiment')
+      : make('woodworking', BENCH, 1, p.item, p.made ?? [], 'experiment'),
   ),
   make('cooking', POT, 2, 'item.silver_chowder', [
     ['item.fish_silver'],
@@ -398,10 +399,23 @@ export function ingredientKey(units: readonly string[]): string {
 /** The recipe made at `station` by exactly these ingredient units, if there is one. */
 export function recipeFor(station: string, units: readonly string[]): RecipeDef | undefined {
   const k = ingredientKey(units);
-  return Object.values(RECIPES).find(
+  const exact = Object.values(RECIPES).find(
     (r) => r.station === station && ingredientKey(expand(r.ingredients)) === k,
   );
+  if (exact) return exact;
+  // Any catch baked with salt is Baked Fish, never a burnt mess (G6a playtest). Bait is too small to
+  // bake and the legend is never cooked. The ingredients used are the ones in the pot.
+  if (station === POT && units.length === 2 && units.includes('item.salt')) {
+    const fish = units.find((u) => u !== 'item.salt');
+    if (fish && BAKEABLE.has(fish)) return RECIPES['recipe.fish_baked'];
+  }
+  return undefined;
 }
+
+/** Catches that bake with salt: every species but the bait and the legend. */
+const BAKEABLE: ReadonlySet<string> = new Set(
+  FISH.filter((f) => !f.legend && f.item !== 'item.fish_minnow').map((f) => f.item),
+);
 
 const MIN = 30 * 60;
 

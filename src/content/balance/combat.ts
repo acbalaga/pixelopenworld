@@ -16,9 +16,14 @@ export const COMBAT = {
     staRegenDelay: 20,
     /** Stamina regained per tick. Fast. */
     staRegen: 20,
-    /** Focus regained every this many ticks, and every this many while standing still. Slow. */
-    focRegenEvery: 6,
-    focRegenStillEvery: 3,
+    /**
+     * Focus regained every this many ticks, and every this many while standing still, in tenths
+     * of a point each time. G6a playtest: at 1 tenth every 6 ticks a 30 point bolt took a minute
+     * to earn back and magic was dry. Now a bolt is about ten seconds of walking, five of rest.
+     */
+    focRegenEvery: 2,
+    focRegenStillEvery: 1,
+    focRegenAmount: 2,
   },
   /** Damage model coefficients (design/04). */
   damage: {
@@ -49,6 +54,8 @@ export const COMBAT = {
   hurtTicks: { player: 8, enemy: 0 },
   /** Knockback is spread over this many ticks. */
   knockTicks: 4,
+  /** Percent of each attack's `knock` distance that is applied (G6a playtest: strikes shoved too far). */
+  knockPct: 45,
   dodge: {
     cost: 250,
     ticks: 8,

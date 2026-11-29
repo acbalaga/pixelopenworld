@@ -9,6 +9,7 @@ import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
 import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
+import { projectileSprites } from './gen/projectiles';
 import { dawnmeadowSprites } from './gen/dawnmeadow';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
@@ -29,6 +30,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...natureSprites(),
   ...nodeSprites(),
   ...worldSprites(),
+  ...projectileSprites(),
   ...dawnmeadowSprites(),
   ...cropSprites(),
   ...dollLayers(),
