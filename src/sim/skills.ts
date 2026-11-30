@@ -115,8 +115,8 @@ export function recomputePools(state: SimState, who: EntityId): void {
   const mods = activeMods(state, who);
   const max = {
     hp: C.pools.hpMax + sums.hp + modAdd(mods, 'hpMax'),
-    sta: C.pools.staMax + sums.sta + modAdd(mods, 'staMax'),
-    foc: C.pools.focMax + sums.foc + modAdd(mods, 'focMax'),
+    sta: applyMods(C.pools.staMax + sums.sta, 'staMax', mods),
+    foc: applyMods(C.pools.focMax + sums.foc, 'focMax', mods),
   };
   for (const k of ['hp', 'sta', 'foc'] as const) {
     const key = `${k}Max` as 'hpMax' | 'staMax' | 'focMax';

@@ -286,6 +286,16 @@ const rested = icon('ui.status_rested', (im) => {
   im.set(10, 10, GOLD[3]);
 });
 
+/** Shaken: a crooked crack running down, a fall that left a mark. */
+const shaken = icon('ui.status_shaken', (im) => {
+  im.rect(5, 0, 7, 1, GOLD[3]);
+  im.rect(4, 2, 6, 3, GOLD[3]);
+  im.rect(3, 4, 8, 5, GOLD[3]);
+  im.rect(5, 6, 7, 7, GOLD[2]);
+  im.rect(4, 8, 6, 9, GOLD[2]);
+  im.rect(3, 10, 4, 11, GOLD[1]);
+});
+
 /** Buy: a coin purse, a round pouch cinched at the neck with a gold string and a coin on it. */
 const buy = icon('ui.icon_buy', (im) => {
   im.rect(2, 0, 8, 1, WOOD);
@@ -461,6 +471,7 @@ export const UI_ICONS: readonly SpriteDef[] = [
   dazed,
   warded,
   rested,
+  shaken,
   buy,
   haggle,
   slam,

@@ -14,6 +14,12 @@ export const STATUS_BALANCE = {
   wet: { ticks: 300 },
   chilled: { ticks: 150, slowPct: -35 },
   staggered: { ticks: 45 },
+  /**
+   * Shaken (POW-M6-26): put on at respawn. `secs` of play time (30 ticks a second), and
+   * maximum Stamina and Focus change by `maxPct` percent while it lasts. It ticks only while the
+   * sim runs, so it does not run down while the game is closed.
+   */
+  shaken: { secs: 180, maxPct: -20 },
   /** Hexed and Warded change defense by a flat amount, so they matter at a base of zero too. */
   hexed: { ticks: 300, defense: -10 },
   rooted: { ticks: 60 },

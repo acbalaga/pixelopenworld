@@ -2,6 +2,7 @@ import { COMBAT as C } from '../../content/balance/combat';
 import { ITEMS } from '../../content/items';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { activeMods, modAdd } from '../mods';
+import { applyStatus } from '../statuses';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
 import { startComboStep } from '../combat/commands';
 import {
@@ -265,14 +266,17 @@ function respawn(state: SimState, id: EntityId): void {
     v.x = 0;
     v.y = 0;
   }
-  pools.hp = pools.hpMax;
-  pools.sta = pools.staMax;
-  pools.foc = pools.focMax;
-  pools.lastCombat = state.tick - C.pools.hpRegenDelay;
   const fresh = newFighter(0, old.slots);
   fresh.scheme = old.scheme;
   fresh.invuln = 0;
   state.entities.comps.fighter[id] = fresh;
+  // Shaken (POW-M6-26): applied once the avatar is alive again, before the pools fill, so they
+  // fill to the lowered maximum. A second death clears it with the other statuses and this restarts it.
+  applyStatus(state, id, 'shaken');
+  pools.hp = pools.hpMax;
+  pools.sta = pools.staMax;
+  pools.foc = pools.focMax;
+  pools.lastCombat = state.tick - C.pools.hpRegenDelay;
   a.intent = null;
   a.full = false;
   a.winded = false;
