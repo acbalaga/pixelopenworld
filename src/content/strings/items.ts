@@ -382,6 +382,12 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.arrow_t2.desc': 'Hits harder still. It goes in the quiver.',
   'item.arrow_bundle.name': 'Bundle of Arrows',
   'item.arrow_bundle.desc': 'Fifty plain arrows, tied. They go in the quiver.',
+  'item.pattern_carpenter.name': "Carpenter's Pattern Book",
+  'item.pattern_carpenter.desc':
+    "Pell's drawings for a stool and a small table. Read it to learn them.",
+  'item.pattern_weaver.name': "Weaver's Pattern Book",
+  'item.pattern_weaver.desc':
+    "Pell's patterns for a red rug and a blue one. Read it to learn them.",
   'item.thread_spool.name': 'Thread Spool',
   'item.thread_spool.desc': 'Waxed thread on a wooden spool.',
   'item.chalk_stub.name': 'Chalk Stub',

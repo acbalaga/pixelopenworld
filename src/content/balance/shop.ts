@@ -1,5 +1,7 @@
 /** Shop, trade and dialogue tunables. Starting values for M3-12 to tune. */
 export const SHOP_BALANCE = {
+  /** Coin value of one of Pell's pattern books (POW-M6-30). Brin's price is 150% of it. */
+  patternBookValue: 40,
   /** Buying costs this percent of an item's value, rounded, at least 1 coin. */
   buyPct: 150,
   /** Selling pays this percent of an item's value, rounded down. */

@@ -9,6 +9,7 @@ import { FOOD_ITEMS } from './food';
 import { MANUAL_ITEMS } from './manuals';
 import { MATERIAL_ITEMS } from './materials';
 import { AMMO_ITEMS } from './ammo';
+import { BOOK_ITEMS } from './books';
 import { MISC_ITEMS } from './misc';
 import { POTION_ITEMS } from './potions';
 import { TOOL_ITEMS } from './tools';
@@ -30,6 +31,7 @@ const LIST: readonly ItemDef[] = [
   ...POTION_ITEMS,
   ...MISC_ITEMS,
   ...AMMO_ITEMS,
+  ...BOOK_ITEMS,
   ...MANUAL_ITEMS,
   ...FARMING_ITEMS,
   ...HUSBANDRY_ITEMS,

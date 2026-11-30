@@ -57,6 +57,7 @@ import {
   takeUpdateNote,
 } from '../platform/pwa';
 import { BUILD_ID } from '../shared/version';
+import { RECIPES } from '../content/items/recipes';
 import { itemName } from '../ui/menu/model';
 import {
   TrustedClock,
@@ -2086,6 +2087,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             );
             if (e.free <= ITEMS_BALANCE.storage.nearlyFull) notices.toast(W_STR.chestFilling);
           } else if (e.type === 'bagBigEnough' && e.who === who) notices.toast(W_STR.bagBigEnough);
+          else if (e.type === 'recipeKnown' && e.who === who)
+            notices.toast(
+              W_STR.recipeKnown.replace('{name}', itemName(RECIPES[e.recipe]?.result ?? e.recipe)),
+            );
           else if (e.type === 'manualKnown' && e.who === who)
             notices.toast(
               W_STR.manualKnown.replace(

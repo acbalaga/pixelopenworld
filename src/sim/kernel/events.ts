@@ -163,6 +163,8 @@ export type SimEvent =
     }
   | { type: 'nodeReady'; id: number }
   | { type: 'recipeDiscovered'; id: number; recipe: string }
+  /** A book or scroll named a recipe the avatar already knows (POW-M6-30). */
+  | { type: 'recipeKnown'; who: number; item: string; recipe: string }
   | { type: 'craftFailed'; id: number }
   | { type: 'doorOpened'; id: number; who: number }
   | { type: 'doorLocked'; id: number; who: number; key: string }

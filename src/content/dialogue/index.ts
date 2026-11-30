@@ -437,7 +437,12 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     buys: ['other'],
     firmness: 25,
     purse: { start: 60, max: 120 },
-    stock: PIECES.map((p) => ({ item: p.item, max: 3 })),
+    stock: [
+      ...PIECES.map((p) => ({ item: p.item, max: 3 })),
+      // The two pattern books (POW-M6-30).
+      { item: 'item.pattern_carpenter', max: 1 },
+      { item: 'item.pattern_weaver', max: 1 },
+    ],
   },
 };
 

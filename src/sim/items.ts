@@ -495,6 +495,10 @@ export function readScroll(state: SimState, who: EntityId, slot: number): boolea
   if (!inv || !stack || teaches.length === 0) return false;
   if (getComp(state.entities, who, 'fighter')?.state === 'dead') return false;
   const learned = teaches.filter((r) => learnRecipe(state, who, r));
+  // A recipe the avatar already knew is skipped, with a line each (POW-M6-30).
+  for (const recipe of teaches)
+    if (!learned.includes(recipe))
+      emit(state.events, { type: 'recipeKnown', who, item: stack.item, recipe });
   if (learned.length === 0) return false;
   stack.qty--;
   if (stack.qty === 0) inv.slots[slot] = null;
