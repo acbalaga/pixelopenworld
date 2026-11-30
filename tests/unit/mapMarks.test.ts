@@ -33,7 +33,7 @@ function game(): { s: SimState; me: number } {
 const setState = (s: SimState, me: number, id: string, state: string): void => {
   const j = s.entities.comps.journal[me]!;
   if (state === 'none') delete j.requests[id];
-  else j.requests[id] = { ...(j.requests[id] ?? {}), state } as never;
+  else j.requests[id] = { state, solution: null, prog: {}, progress: 0 } as never;
 };
 const MILL = 'request.mill_gears';
 

@@ -14,7 +14,7 @@ import type { SimState } from '../../sim/state';
 import { NO_REGION } from '../../sim/systems/map';
 import { REQUESTS } from '../../content/requests';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
-import { titleOf } from '../../sim/requestGen';
+import { requestLog } from '../../sim/requestLog';
 import { attunedIn, travelBlock, travelCost, type TravelBlock } from '../../sim/systems/waystones';
 import {
   BLOCKS_PER_CHUNK,
@@ -126,13 +126,15 @@ function progressOf(fog: Fog, ctx: MapContext): { n: number; percent: number } {
 export function markedPlaces(state: SimState, who: EntityId): Map<string, string[]> {
   const marked = new Map<string, string[]>();
   const log = getComp(state.entities, who, 'journal');
+  // The titles come from the request log, which hands the interface text only.
+  const titles = new Map(requestLog(state, who).map((r) => [r.id, r.title]));
   for (const [rid, rec] of Object.entries(log?.requests ?? {})) {
     if (rec.state !== 'active' && rec.state !== 'ready') continue;
     const def = REQUESTS[rid] ?? rec.gen;
     if (!def) continue;
     for (const pid of def.marks ?? []) {
       const list = marked.get(pid) ?? [];
-      list.push(titleOf(def));
+      list.push(titles.get(rid) ?? rid);
       marked.set(pid, list);
     }
   }
