@@ -52,6 +52,15 @@ test('the minimap opens the Map tab, which draws, zooms and keeps notes', async 
   await page.keyboard.press('ArrowLeft');
   await page.locator('[data-key="map-center"]').click();
 
+  // A found place can be chosen: it is outlined, and a second tap clears it (POW-M6-28).
+  const hearth = page.locator('[data-key="place-place.hearthford"]');
+  await expect(hearth).toHaveAttribute('aria-pressed', 'false');
+  await hearth.click();
+  await expect(hearth).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'map-highlight');
+  await hearth.click();
+  await expect(hearth).toHaveAttribute('aria-pressed', 'false');
+
   // A note: added at the avatar, listed, and removed.
   await page.locator('.pow-map-input').fill('  my   camp ');
   await page.locator('[data-key="map-note-add"]').click();

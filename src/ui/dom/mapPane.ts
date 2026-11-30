@@ -58,6 +58,9 @@ export class MapPane {
   private bitmapSig = '';
   private listSig = '';
   private filling = false;
+  /** The place whose area is outlined, and until when (a few seconds). A second tap clears it. */
+  private highlight: { key: string; until: number } | null = null;
+  private highlightTimer = 0;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private pinch = 0;
 
@@ -323,10 +326,58 @@ export class MapPane {
       this.deps.image.cw * this.scale,
       this.deps.image.ch * this.scale,
     );
+    this.drawHighlight(ctx, v);
     for (const n of v.notes) this.mark(ctx, 'note', n.x, n.y);
     for (const p of v.places) this.mark(ctx, p.kind, p.x, p.y);
     if (v.player) this.mark(ctx, 'player', v.player.x, v.player.y);
     this.canvas.setAttribute('aria-label', fill(S.canvasLabel, { region: v.regionName }));
+  }
+
+  /** The outline of the chosen place's area: a dashed circle of its radius, while it lasts (POW-M6-28). */
+  private drawHighlight(ctx: CanvasRenderingContext2D, v: MapView): void {
+    const h = this.highlight;
+    if (!h) return;
+    const p = v.places.find((x) => x.key === h.key);
+    if (!p?.area || performance.now() >= h.until) return;
+    const c = this.toScreen(p.x, p.y);
+    const rr = (p.area.r / CELL_TILES) * this.scale;
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color(MAP_MARK.ink);
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, Math.max(6, rr), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = color(MAP_MARK.landmark);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, Math.max(6, rr) + 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Chooses a found place: centers on it and outlines it for a few seconds. A second choice clears it. */
+  private choose(p: PlaceView): void {
+    if (!p.area) {
+      this.centerOn(p, true);
+      return;
+    }
+    if (this.highlight?.key === p.key) {
+      this.highlight = null;
+      window.clearTimeout(this.highlightTimer);
+      this.draw();
+      this.fillText(this.view as MapView, true);
+      return;
+    }
+    this.highlight = { key: p.key, until: performance.now() + MAP_BALANCE.highlightMs };
+    window.clearTimeout(this.highlightTimer);
+    this.highlightTimer = window.setTimeout(() => {
+      this.highlight = null;
+      this.draw();
+      if (this.view) this.fillText(this.view, true);
+    }, MAP_BALANCE.highlightMs);
+    this.centerOn(p, true);
+    this.fillText(this.view as MapView, true);
   }
 
   /** Draws one mark. Each kind has its own shape, so none depends on color alone. */
@@ -359,6 +410,21 @@ export class MapPane {
       ctx.lineTo(x + r, y);
       ctx.lineTo(x, y + r);
       ctx.lineTo(x - r, y);
+    } else if (kind === 'request') {
+      // A request in hand: a small ringed diamond with a dot, at the place's label position.
+      ctx.fillStyle = color(MAP_MARK.landmark);
+      ctx.moveTo(x, y - r - 2);
+      ctx.lineTo(x + r + 2, y);
+      ctx.lineTo(x, y + r + 2);
+      ctx.lineTo(x - r - 2, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = color(MAP_MARK.ink);
+      ctx.arc(x, y, Math.max(1.5, r / 4), 0, Math.PI * 2);
+      ctx.fill();
+      return;
     } else if (kind === 'note') {
       ctx.fillStyle = color(MAP_MARK.note);
       ctx.rect(x - r / 2, y - r, r, r);
@@ -390,10 +456,10 @@ export class MapPane {
 
   // ---- Text ----
 
-  private fillText(v: MapView): void {
+  private fillText(v: MapView, force = false): void {
     this.status.textContent = fill(S.regionLine, { region: v.regionName, pct: v.percent });
-    const sig = JSON.stringify([v.places, v.stones, v.notes, v.player && 1]);
-    if (sig === this.listSig) return;
+    const sig = JSON.stringify([v.places, v.stones, v.notes, v.player && 1, this.highlight?.key]);
+    if (sig === this.listSig && !force) return;
     this.listSig = sig;
 
     this.stones.textContent = '';
@@ -438,10 +504,20 @@ export class MapPane {
         put(
           b,
           el('span', 'pow-map-place-name', p.name),
-          el('span', 'pow-map-place-tag', p.kind === 'rumor' ? S.heard : S.seen),
+          el(
+            'span',
+            'pow-map-place-tag',
+            p.kind === 'rumor' ? S.heard : p.kind === 'request' ? S.requested : S.seen,
+          ),
         );
-        b.addEventListener('click', () => this.centerOn(p, true));
+        b.setAttribute('aria-pressed', String(this.highlight?.key === p.key));
+        b.addEventListener('click', () => this.choose(p));
         li.appendChild(b);
+        // The chosen place lists the requests that mark it, by name.
+        if ((this.highlight?.key === p.key || p.kind === 'request') && p.requests?.length)
+          li.appendChild(
+            el('p', 'pow-part-hint', fill(S.requestsHere, { list: p.requests.join(', ') })),
+          );
         ul.appendChild(li);
       }
       put(this.places, ul);

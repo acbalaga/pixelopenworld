@@ -94,6 +94,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
   ...stages('thread.mill', [
     {
       key: 'mill_gears',
+      marks: ['mill'],
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: new gears',
@@ -117,6 +118,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
     },
     {
       key: 'mill_sails',
+      marks: ['mill'],
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: new sails',
@@ -145,6 +147,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
     },
     {
       key: 'mill_sluice',
+      marks: ['mill'],
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: the sluice',
@@ -173,6 +176,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
     },
     {
       key: 'mill_flour',
+      marks: ['hearthford'],
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: flour for Brin',
@@ -380,6 +384,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
     },
     {
       key: 'ledger_goods',
+      marks: ['reedmouth'],
       row: 't5',
       giver: 'npc.reeve',
       title: 'Ledger: to Reedmouth',

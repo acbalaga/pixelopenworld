@@ -3,6 +3,8 @@
  * blocks and 64 bits. Everything the player can feel about exploring lives here.
  */
 export const MAP_BALANCE = {
+  /** How long a chosen place's area stays outlined, ms (POW-M6-28). */
+  highlightMs: 6000,
   /** Tiles along one edge of a fog block. */
   blockTiles: 4,
   /**

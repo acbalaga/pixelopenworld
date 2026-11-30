@@ -12,7 +12,9 @@ import { SUBPX } from '../../sim/kernel/fixed';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { NO_REGION } from '../../sim/systems/map';
+import { REQUESTS } from '../../content/requests';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
+import { titleOf } from '../../sim/requestGen';
 import { attunedIn, travelBlock, travelCost, type TravelBlock } from '../../sim/systems/waystones';
 import {
   BLOCKS_PER_CHUNK,
@@ -43,7 +45,7 @@ export interface MapContext {
   reachableBlocks?: number;
 }
 
-export type PlaceKind = 'landmark' | 'waystone' | 'rumor';
+export type PlaceKind = 'landmark' | 'waystone' | 'rumor' | 'request';
 
 export interface PlaceView {
   key: string;
@@ -52,6 +54,10 @@ export interface PlaceView {
   /** Where it is drawn, in world tiles. For a rumor this is the mark, not the true spot. */
   x: number;
   y: number;
+  /** A found named place: its area, a circle of `r` tiles, drawn when it is chosen (POW-M6-28). */
+  area?: { r: number };
+  /** The titles of accepted requests that mark this place. */
+  requests?: string[];
 }
 
 export interface StoneView {
@@ -113,6 +119,38 @@ function progressOf(fog: Fog, ctx: MapContext): { n: number; percent: number } {
   return { n, percent: percentOf(n, total) };
 }
 
+/**
+ * Map places the requests in hand name, with the titles of those requests (POW-M6-28). A request
+ * in hand is active or ready; done and dropped ones mark nothing.
+ */
+export function markedPlaces(state: SimState, who: EntityId): Map<string, string[]> {
+  const marked = new Map<string, string[]>();
+  const log = getComp(state.entities, who, 'journal');
+  for (const [rid, rec] of Object.entries(log?.requests ?? {})) {
+    if (rec.state !== 'active' && rec.state !== 'ready') continue;
+    const def = REQUESTS[rid] ?? rec.gen;
+    if (!def) continue;
+    for (const pid of def.marks ?? []) {
+      const list = marked.get(pid) ?? [];
+      list.push(titleOf(def));
+      marked.set(pid, list);
+    }
+  }
+  return marked;
+}
+
+/** Tiles of the marks to draw on the minimap: where requests in hand send the player. */
+export function requestMarkTiles(
+  state: SimState,
+  who: EntityId,
+  region: string,
+): { x: number; y: number }[] {
+  const marked = markedPlaces(state, who);
+  return (MAP_PLACES[region] ?? [])
+    .filter((p) => marked.has(p.id) && !p.hidden)
+    .map((p) => ({ x: p.x, y: p.y }));
+}
+
 export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapView {
   const fog = state.map.fog[ctx.region] ?? {};
   const pos = getComp(state.entities, who, 'pos');
@@ -120,6 +158,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
   const seen = (x: number, y: number): boolean => isRevealed(fog, blockOf(x), blockOf(y));
 
   const places: PlaceView[] = [];
+  const marked = markedPlaces(state, who);
   for (const l of ctx.landmarks)
     if (seen(l.x, l.y) && l.id in S.landmarks)
       places.push({
@@ -137,7 +176,22 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         name: S.named[m.id as keyof typeof S.named],
         x: m.x,
         y: m.y,
+        // A found named place can be chosen and its area outlined (POW-M6-28). Never a hidden one.
+        ...(m.hidden ? {} : { area: { r: m.r } }),
+        ...(marked.has(m.id) ? { requests: marked.get(m.id) as string[] } : {}),
       });
+  for (const m of MAP_PLACES[ctx.region] ?? []) {
+    const titles = marked.get(m.id);
+    if (!titles || m.hidden || !(m.id in S.named)) continue;
+    places.push({
+      key: `mark.${m.id}`,
+      kind: 'request',
+      name: S.named[m.id as keyof typeof S.named],
+      x: m.x,
+      y: m.y,
+      requests: titles,
+    });
+  }
   for (const w of ctx.waystones)
     if (seen(w.x, w.y) && w.id in S.waystones)
       places.push({

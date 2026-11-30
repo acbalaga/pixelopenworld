@@ -44,4 +44,9 @@ export interface RequestDef {
   repeat?: { cooldownDays: number };
   /** Minutes it takes, for the pacing ledger (M4-12). */
   estMinutes: number;
+  /**
+   * Map places this request's text names (`mapPlaces.ts` ids). While the request is in hand they get
+   * a mark on the map and minimap (POW-M6-28). Never a hidden-layer place.
+   */
+  marks?: readonly string[];
 }
