@@ -18,7 +18,6 @@ test('a full pen: goods collected by the context button, the sheet, and a petted
   await page.evaluate(() =>
     (window as unknown as { __pow: { stagePens(): void } }).__pow.stagePens(),
   );
-  await page.keyboard.press('Backquote');
   await page.waitForTimeout(1200);
   await shot(page, 'm6-03-pens');
   // Face down into the pen and press the context button: the eggs waiting are collected.
@@ -27,11 +26,13 @@ test('a full pen: goods collected by the context button, the sheet, and a petted
   await page.keyboard.up('KeyS');
   await page.waitForTimeout(300);
   await page.keyboard.press('KeyE');
-  await expect(page.getByText('Collected 3 from the pen.')).toBeVisible({ timeout: 5000 });
-  // Nothing waits now: the context button opens the sheet.
+  // Nothing waits now (the toast may queue behind a hint): the context button opens the sheet, and
+  // it says so.
   await page.waitForTimeout(400);
   await page.keyboard.press('KeyE');
   await expect(page.locator('.pow-part-sheet-title')).toContainText('Pen 1', { timeout: 5000 });
+  await expect(page.getByText('Nothing to collect yet.')).toBeVisible();
+  await expect(page.getByText('4 of 4 hens.')).toBeVisible();
   await shot(page, 'm6-03-pen-sheet');
   await page.locator('[data-key="pet-0"]').click();
   await expect(page.locator('.pow-pen-card')).toContainText('the hen', { timeout: 5000 });

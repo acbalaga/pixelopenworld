@@ -23,6 +23,7 @@ import {
   heartsOf,
   leasePens,
   moodFactorPct,
+  penAtTile,
   penFor,
   settlePen,
   touch,
@@ -413,6 +414,21 @@ describe('pens, the lease and buying', () => {
     later(s, 1);
     expect(press()).toContain('goodsCollected');
     expect(countItem(s.entities.comps.inventory[me]!, 'item.egg')).toBe(1);
+  });
+});
+
+describe('reaching a pen', () => {
+  it('its inside and its fence ring count, so a pen can be tended from outside, facing in', () => {
+    const s = createDemoState(6, 0);
+    s.world = OPEN;
+    spawnFixture(s, 'fixture.pen_1', 10, 10);
+    // Inside is 10..14 by 10..13; the fence ring is one tile around it.
+    expect(penAtTile(s, 10, 10)).toBe(1);
+    expect(penAtTile(s, 14, 13)).toBe(1);
+    expect(penAtTile(s, 9, 9)).toBe(1);
+    expect(penAtTile(s, 15, 14)).toBe(1);
+    expect(penAtTile(s, 16, 12)).toBe(-1);
+    expect(penAtTile(s, 12, 15)).toBe(-1);
   });
 });
 

@@ -84,8 +84,7 @@ describe('the 36 skills', () => {
     // Farming is wired by M6-02, Husbandry by M6-03.
     expect(PENDING_SKILLS).not.toContain('skill.farming');
     expect(PENDING_SKILLS).not.toContain('skill.husbandry');
-    for (const late of ['leadership', 'taming'])
-      expect(PENDING_SKILLS).toContain(`skill.${late}`);
+    for (const late of ['leadership', 'taming']) expect(PENDING_SKILLS).toContain(`skill.${late}`);
   });
 });
 

@@ -46,7 +46,8 @@ function dialogueStrings(): Record<string, string> {
   const H = HUSBANDRY;
   const out: Record<string, string> = {};
   for (let n = 1; n <= H.pens; n++) {
-    out[`dlg.reeve.c_pens_${n}`] = n === 1 ? 'One pen.' : n === H.pens ? 'Both pens.' : `${NUM[n]} pens.`;
+    out[`dlg.reeve.c_pens_${n}`] =
+      n === 1 ? 'One pen.' : n === H.pens ? 'Both pens.' : `${NUM[n]} pens.`;
     for (let w = 1; w <= H.lease.maxWeeks; w++)
       out[`dlg.reeve.c_penlease_${n}_${w}`] =
         `${NUM[w]} week${w === 1 ? '' : 's'}, ${n * w * H.lease.weekly} coin.`;
@@ -77,7 +78,8 @@ export const PEN_STRINGS = {
   unleased: 'Not leased. Edda, the reeve, leases these pens by the week.',
   leasedFor: 'Leased for {d} more days.',
   leasedHours: 'Leased for less than a day more.',
-  lapsed: 'The lease has run out. The animals wait and nothing changes until it is paid. Nothing is taken.',
+  lapsed:
+    'The lease has run out. The animals wait and nothing changes until it is paid. Nothing is taken.',
   empty: 'Empty. Tamsin, Aldo, Nessa and Mara sell animals.',
   holds: '{n} of {max} {kind}.',
   feed: 'Feed trough: {n} of {max} days.',

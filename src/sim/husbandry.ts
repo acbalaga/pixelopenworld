@@ -389,7 +389,10 @@ export function usePen(state: SimState, who: EntityId, k: number): void {
   emit(state.events, { type: 'penOpened', who, pen: k });
 }
 
-/** The pen whose inside (`PEN_W` x `PEN_H` from its fixture's tile) holds tile (tx, ty), or -1. */
+/**
+ * The pen whose inside (`PEN_W` x `PEN_H` from its fixture's tile) or fence ring holds tile (tx, ty),
+ * or -1. The fence counts, so a pen can be tended from outside it, facing in.
+ */
 export function penAtTile(state: SimState, tx: number, ty: number): number {
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
@@ -398,7 +401,7 @@ export function penAtTile(state: SimState, tx: number, ty: number): number {
     const p = getComp(state.entities, id, 'pos')!;
     const x0 = Math.floor(p.x / SUBPX / TILE);
     const y0 = Math.floor(p.y / SUBPX / TILE) - 1;
-    if (tx >= x0 && tx < x0 + PEN_W && ty >= y0 && ty < y0 + PEN_H) return def.pen;
+    if (tx >= x0 - 1 && tx <= x0 + PEN_W && ty >= y0 - 1 && ty <= y0 + PEN_H) return def.pen;
   }
   return -1;
 }

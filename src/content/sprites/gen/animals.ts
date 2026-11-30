@@ -167,7 +167,14 @@ function animalFrame(f: Form, b: boolean): Img {
     : [cx - 1, cx + 1];
   legX.forEach((x, i) => {
     const step = b && i % 2 === 0 ? 1 : 0;
-    line(im, Math.round(x) + step, Math.round(cy + f.ry - 1), Math.round(x) + step, footY, f.legs[1]);
+    line(
+      im,
+      Math.round(x) + step,
+      Math.round(cy + f.ry - 1),
+      Math.round(x) + step,
+      footY,
+      f.legs[1],
+    );
   });
   blob(im, cx, cy, f.rx, f.ry, f.body);
   const hx = Math.round(cx + f.rx + f.hr - 1);

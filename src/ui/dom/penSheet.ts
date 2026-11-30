@@ -102,7 +102,7 @@ export class PenSheet {
       const ul = el('ul', 'pow-party-list');
       const today = dayIndex(now);
       p.animals.forEach((a, slot) => {
-        const li = el('li', 'pow-party-row');
+        const li = el('li', 'pow-party-row pow-pen-row');
         const name = el(
           'span',
           'pow-party-name',

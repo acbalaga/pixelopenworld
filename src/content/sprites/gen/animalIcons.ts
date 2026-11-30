@@ -1,5 +1,18 @@
 import type { SpriteDef } from '../types';
-import { CREAM, GOLD, LEAF, METAL, ROSE, STONE, VIOLET, WOOD, disc, icon, line, type Ramp } from './iconKit';
+import {
+  CREAM,
+  GOLD,
+  LEAF,
+  METAL,
+  ROSE,
+  STONE,
+  VIOLET,
+  WOOD,
+  disc,
+  icon,
+  line,
+  type Ramp,
+} from './iconKit';
 
 /**
  * Husbandry icons (POW-M6-03): the new goods, the feed and manure. 12 x 12, light from the top
