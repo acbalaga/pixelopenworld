@@ -2,6 +2,7 @@ import type { ItemDef } from './types';
 import { ARMOR_ITEMS } from './armor';
 import { DISH_ITEMS } from './dishes';
 import { FARMING_ITEMS } from './farming';
+import { HUSBANDRY_ITEMS } from './husbandry';
 import { FISH_ITEMS } from './fish';
 import { FURNITURE_ITEMS } from './furniture';
 import { FOOD_ITEMS } from './food';
@@ -29,6 +30,7 @@ const LIST: readonly ItemDef[] = [
   ...MISC_ITEMS,
   ...MANUAL_ITEMS,
   ...FARMING_ITEMS,
+  ...HUSBANDRY_ITEMS,
   ...DISH_ITEMS,
   ...FISH_ITEMS,
   ...FURNITURE_ITEMS,

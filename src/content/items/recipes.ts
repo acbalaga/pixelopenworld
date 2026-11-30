@@ -329,6 +329,8 @@ const LIST: readonly RecipeDef[] = [
   // Cloth and leather stock, at the loom: spun from what Whisperwood grows and sheds.
   make('tailoring', LOOM, 1, 'item.linen_cloth', [['item.flax_fiber', 2]]),
   make('tailoring', LOOM, 1, 'item.wool_cloth', [['item.wool_tuft', 2]]),
+  // Silk floss from the moths at the reeve's pens spins to silk cloth (POW-M6-03).
+  make('tailoring', LOOM, 2, 'item.silk_cloth', [['item.silk_floss', 3]]),
   make('tailoring', LOOM, 1, 'item.leather', [['item.hide_rough'], ['item.salt']]),
   make('tailoring', LOOM, 1, 'item.leather_strip', [['item.leather']], 'experiment', 2),
   make('tailoring', LOOM, 1, 'item.outfit_scholar', [

@@ -927,7 +927,7 @@ const ROWS: readonly Row[] = [
   ],
 ];
 
-/** The animal goods of POW-M6-03, defined now so their dishes can be written. No source yet. */
+/** The animal goods the dishes use. Animals in pens give them (POW-M6-03). */
 export const ANIMAL_GOODS: readonly string[] = [
   'item.egg',
   'item.duck_egg',
