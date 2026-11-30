@@ -192,6 +192,24 @@ const NODE_ART: readonly Node[] = [
     spent: ['.l...l...l.', '.m.l.m.l.m.', '.mG..mG..mG', '.GG.GGGGGG.', '.gGGGgGGGg.'],
   },
   {
+    // Tall pale gold grass in a loose tuft (POW-M6-33).
+    name: 'hay_meadow',
+    ready: [
+      '.y..Y...y..Y',
+      '.yY.yY.yY.y.',
+      '.Yy.Yy.yY.Y',
+      '.yY.yY.Yy.y',
+      '.Yy.Yy.yY.Y',
+      '.Yy.yY.yY.y',
+      '.yS.Yy.Sy.Y',
+      '.yS.yS.Sy.y',
+      '.GS.GS.SG.G',
+      '.gGGgGGGgGg.',
+    ],
+    // Short stubble after the cut.
+    spent: ['.S.y.S.y.S.', '.y.S.y.S.y.', '.GGgGGGgGGg', '.gGGGgGGGg.'],
+  },
+  {
     // A thorny bramble with white wool caught on it.
     name: 'briar_tuft',
     ready: [

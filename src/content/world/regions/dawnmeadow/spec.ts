@@ -254,6 +254,10 @@ const placements: Placement[] = [
   at('node.fishing_spot', 243, 215),
   // M6-05: each spot sits on a water. Reedmouth and the coast are estuary, the Millbrook shore is
   // pond (where Old Gnarl lives), and the reed banks at Reedmouth are marsh.
+  // Hay by the reeve's pens, on open grass south of them (POW-M6-33).
+  at('node.hay_meadow', 222, 218),
+  at('node.hay_meadow', 226, 218),
+  at('node.hay_meadow', 234, 218),
   at('node.fishing_estuary', 296, 244),
   at('node.fishing_pond', 351, 110),
   at('node.fishing_pond', 356, 103),

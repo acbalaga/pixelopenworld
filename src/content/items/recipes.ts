@@ -331,6 +331,8 @@ const LIST: readonly RecipeDef[] = [
   make('tailoring', LOOM, 1, 'item.wool_cloth', [['item.wool_tuft', 2]]),
   // Silk floss from the moths at the reeve's pens spins to silk cloth (POW-M6-03).
   make('tailoring', LOOM, 2, 'item.silk_cloth', [['item.silk_floss', 3]]),
+  // Rabbit wool spins to thread (POW-M6-33).
+  make('tailoring', LOOM, 1, 'item.thread_spool', [['item.rabbit_wool', 2]], 'experiment', 2),
   make('tailoring', LOOM, 1, 'item.leather', [['item.hide_rough'], ['item.salt']]),
   make('tailoring', LOOM, 1, 'item.leather_strip', [['item.leather']], 'experiment', 2),
   make('tailoring', LOOM, 1, 'item.outfit_scholar', [
@@ -530,6 +532,17 @@ export const NODES: Record<string, NodeDef> = {
   'node.fishing_marsh': fishingNode('node.fishing_marsh', 'marsh'),
   'node.fishing_estuary': fishingNode('node.fishing_estuary', 'estuary'),
   // ---- Whisperwood supply (M3-12): tier 2 materials, placed by that region's map, not the first one. ----
+  // Hay cut by the pens with a sickle (POW-M6-33). Tier 1, so any sickle helps and none still works.
+  'node.hay_meadow': {
+    id: 'node.hay_meadow',
+    tag: 'foraging',
+    workAnim: 'work_reach',
+    tier: 1,
+    tool: 'sickle',
+    yields: [{ item: 'item.hay', weight: 1 }],
+    respawn: 24 * MIN,
+    sprite: { ready: 'node.hay_meadow', spent: 'node.hay_meadow_spent' },
+  },
   'node.flax_patch': {
     id: 'node.flax_patch',
     tag: 'foraging',

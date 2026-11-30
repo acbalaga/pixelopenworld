@@ -12,7 +12,7 @@ export const HUSBANDRY_ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.duck_feather.name': 'Duck Feather',
   'item.duck_feather.desc': 'Soft and grey, shed by a contented duck.',
   'item.rabbit_wool.name': 'Rabbit Wool',
-  'item.rabbit_wool.desc': 'A puff of angora, combed from a rabbit.',
+  'item.rabbit_wool.desc': 'A puff of angora, combed from a rabbit. Two spin to thread at a loom.',
   'item.goat_milk_large.name': 'Large Goat Milk',
   'item.goat_milk_large.desc': 'A full pail from a goat that likes you.',
   'item.milk_large.name': 'Large Milk',
@@ -20,7 +20,8 @@ export const HUSBANDRY_ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.silk_floss.name': 'Silk Floss',
   'item.silk_floss.desc': 'Raw silk from the moths. Three spin to silk cloth at a loom.',
   'item.hay.name': 'Hay',
-  'item.hay.desc': 'Dried grass. Sheep, goats and cows eat it.',
+  'item.hay.desc':
+    'Sheep, goats and cows eat it. Cut it by the pens with a sickle, or buy it from Aldo or Tamsin.',
   'item.mulberry_leaf.name': 'Mulberry Leaf',
   'item.mulberry_leaf.desc': 'The only thing silk moths will eat.',
   'item.manure.name': 'Manure',
