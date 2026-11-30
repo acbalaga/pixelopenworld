@@ -132,7 +132,7 @@ export const FARM_STRINGS = {
     hoe: 'You need a hoe to break this ground.',
     can: 'You need a watering can.',
     empty: 'The can is empty. Fill it at the well or the river.',
-    compost: 'You have no compost.',
+    compost: 'You have no compost or manure.',
     cannot: 'That will not grow here, now, or yet by your hand.',
   } as Readonly<Record<string, string>>,
   filled: 'The can is full.',

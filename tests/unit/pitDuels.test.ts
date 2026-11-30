@@ -230,6 +230,7 @@ describe('the save', () => {
     delete (back as { farm?: unknown }).farm;
     delete (back as { fishing?: unknown }).fishing;
     delete (back as { home?: unknown }).home;
+    delete (back as { husbandry?: unknown }).husbandry;
     expect(hashState(back)).toBe(f.expectedHash);
   });
 

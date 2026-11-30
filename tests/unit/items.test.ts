@@ -22,8 +22,8 @@ describe('item content', () => {
   // M3-12 added 19 recipes and 6 Whisperwood node kinds, so every item can be obtained.
   it('the set has about 140 items, 100 recipes and sixteen node kinds', () => {
     expect(Object.keys(ITEMS).length).toBeGreaterThanOrEqual(110);
-    // M6-02 added the hoe, the watering can and compost; M6-04 added 85 dishes.
-    expect(Object.keys(RECIPES)).toHaveLength(201);
+    // M6-02 added the hoe, the watering can and compost; M6-04 added 85 dishes; M6-03 silk cloth.
+    expect(Object.keys(RECIPES)).toHaveLength(202);
     expect(Object.keys(NODES)).toHaveLength(16);
     const count = (c: string) => Object.values(ITEMS).filter((i) => i.category === c).length;
     expect(

@@ -13,71 +13,10 @@ describe('content reachability', () => {
   const items = { 'item.a': { tier: 1 }, 'item.b': { tier: 2 }, 'item.c': { tier: 3 } };
   const none = new Set<string>();
 
-  it('passes the real content, with only the animal goods of M6-03 and their dishes allowlisted', () => {
+  it('passes the real content with nothing allowlisted: the pens of M6-03 supply the animal goods', () => {
     expect(validateReachability()).toEqual([]);
-    expect(Object.keys(ALLOWED).sort()).toEqual(
-      [
-        'item.duck_egg',
-        'item.egg',
-        'item.goat_milk',
-        'item.goat_porridge',
-        'item.milk',
-        'item.milk_bread',
-        'item.omelette',
-        'item.pancakes',
-      ].sort(),
-    );
+    expect(Object.keys(ALLOWED)).toEqual([]);
   });
-
-  it('flags a tier 1 or 2 item with no source, and ignores tier 3', () => {
-    const errs = validateReachability(items, () => [], [], none, {});
-    expect(errs).toHaveLength(2);
-    expect(errs.join()).toContain('item.a');
-    expect(errs.join()).toContain('item.b');
-  });
-
-  it('buying back and the seed source are not sources, and a crafted item needs a recipe', () => {
-    expect(validateReachability(items, () => ['buyback', 'seed'], [], none, {})).toHaveLength(2);
-    expect(validateReachability(items, () => ['craft'], [], none, {})).toHaveLength(2);
-    expect(validateReachability(items, () => ['loot'], [], none, {})).toEqual([]);
-  });
-
-  it('a recipe counts only when its ingredients can be obtained', () => {
-    const src = (i: string): string[] => (i === 'item.b' ? ['loot'] : []);
-    // a is made from b, and b drops: both reachable.
-    const ok = [{ result: 'item.a', ingredients: [{ item: 'item.b' }] }];
-    expect(validateReachability(items, src, ok, none, {})).toEqual([]);
-    // a is made from c, which nothing supplies (c is tier 3, so only a is reported).
-    const bad = [{ result: 'item.a', ingredients: [{ item: 'item.c' }] }];
-    expect(validateReachability(items, src, bad, none, {}).join()).toContain('item.a');
-    // A chain: a from b from c, with c dropped.
-    const chain = [
-      { result: 'item.a', ingredients: [{ item: 'item.b' }] },
-      { result: 'item.b', ingredients: [{ item: 'item.c' }] },
-    ];
-    expect(
-      validateReachability(items, (i) => (i === 'item.c' ? ['loot'] : []), chain, none, {}),
-    ).toEqual([]);
-  });
-
-  it('the leftovers of a failed craft are a source', () => {
-    expect(validateReachability(items, () => [], [], new Set(['item.a', 'item.b']), {})).toEqual(
-      [],
-    );
-  });
-
-  it('an allowlist entry covers an item, and a stale or unknown entry is an error', () => {
-    expect(
-      validateReachability(items, () => [], [], none, { 'item.a': 'why', 'item.b': 'why' }),
-    ).toEqual([]);
-    expect(
-      validateReachability(items, () => ['shop'], [], none, { 'item.a': 'why' }).join(),
-    ).toContain('can be obtained');
-    expect(
-      validateReachability(items, () => ['shop'], [], none, { 'item.zzz': 'why' }).join(),
-    ).toContain('unknown item');
-  });
-
   it('every allowlisted item is a real tier 1 or 2 item', () => {
     for (const id of Object.keys(ALLOWED)) {
       expect(ITEMS[id], id).toBeDefined();

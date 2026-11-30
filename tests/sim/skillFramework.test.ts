@@ -78,12 +78,13 @@ describe('the 36 skills', () => {
     ]);
   });
 
-  it('list 3 pending skills: the late ones whose system has not merged', () => {
-    expect(PENDING_SKILLS).toHaveLength(3);
+  it('list 2 pending skills: the late ones whose system has not merged', () => {
+    expect(PENDING_SKILLS).toHaveLength(2);
     for (const id of PENDING_SKILLS) expect(SKILLS[id], id).toBeDefined();
-    // Farming is wired by M6-02.
+    // Farming is wired by M6-02, Husbandry by M6-03.
     expect(PENDING_SKILLS).not.toContain('skill.farming');
-    for (const late of ['husbandry', 'leadership', 'taming'])
+    expect(PENDING_SKILLS).not.toContain('skill.husbandry');
+    for (const late of ['leadership', 'taming'])
       expect(PENDING_SKILLS).toContain(`skill.${late}`);
   });
 });
@@ -175,6 +176,8 @@ describe('every skill that is not pending earns XP', () => {
         quality: 0,
         tier: 1,
       }),
+    'skill.husbandry': (s, me) =>
+      feed(s, { type: 'tended', who: me, pen: 0, op: 'pet', kind: 'animal.hen', slot: 0 }),
     'skill.athletics': (s, me) => {
       const p = s.entities.comps.pos[me]!;
       const a = s.entities.comps.avatar[me]!;
@@ -280,8 +283,8 @@ describe('every skill that is not pending earns XP', () => {
 
   const active = Object.keys(SKILLS).filter((id) => !PENDING_SKILLS.includes(id));
 
-  it('has 33 skills with a system after M6-02', () => {
-    expect(active).toHaveLength(33);
+  it('has 34 skills with a system after M6-03', () => {
+    expect(active).toHaveLength(34);
   });
 
   it.each(active)('%s is paid by its scripted action', (id) => {

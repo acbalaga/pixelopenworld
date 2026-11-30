@@ -76,7 +76,7 @@ describe('the recipe set (M6-04)', () => {
     expect(n('find')).toBe(10);
   });
 
-  it('writes ten dishes of animal goods, which wait for Husbandry', () => {
+  it('writes ten dishes of animal goods, which the pens of M6-03 supply', () => {
     expect(COOKS.filter(animalDish)).toHaveLength(10);
     for (const r of COOKS.filter(animalDish)) expect(r.learn, r.id).toBe('experiment');
   });
@@ -131,8 +131,8 @@ describe('the recipe set (M6-04)', () => {
         (r.learn === 'buy' && inBook(r.id, sold)) ||
         (r.learn === 'find' && (inBook(r.id, looted) || taught.has(r.id)));
       expect(learnable, `${r.id} (${r.learn}) cannot be learned`).toBe(true);
-      if (animalDish(r)) expect(have.has(r.result), r.id).toBe(false);
-      else expect(have.has(r.result), `${r.id}: an ingredient cannot be had`).toBe(true);
+      // Since M6-03 the dishes of animal goods can be had too.
+      expect(have.has(r.result), `${r.id}: an ingredient cannot be had`).toBe(true);
     }
   });
 
