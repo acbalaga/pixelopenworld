@@ -14,7 +14,7 @@ export const UI_STRINGS = {
     routines: 'Routines',
     system: 'System',
   },
-  sleepHere: 'Sleep here',
+  sleepHere: 'Sleep in the open',
   chronicleEmpty: 'Nothing is written here yet.',
   /** The Chronicle's sections (POW-M4-22B). */
   journal: {
@@ -285,7 +285,7 @@ export const UI_STRINGS = {
   // The calendar in System (M4-09). A season is seven days.
   calendar: {
     heading: 'Calendar',
-    date: 'Year {year}, {season}, day {day} of 7',
+    date: '{season}, day {day}, year {year}',
     time: '{phase}, {hhmm}',
     today: 'Weather today: {weather}',
     ahead: 'The days ahead',

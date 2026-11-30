@@ -22,7 +22,7 @@ describe('the calendar view', () => {
     s.region = 'dawnmeadow';
     s.worldTick = 0;
     const v = calendarView(s);
-    expect(v.date).toBe('Year 1, Spring, day 1 of 7');
+    expect(v.date).toBe('Spring, day 1, year 1');
     expect(v.time).toMatch(/^Day, \d\d:\d\d$/);
     expect(v.today).toMatch(/^Weather today: /);
     expect(v.ahead).toHaveLength(6);

@@ -26,6 +26,7 @@ import { REQUEST_STRINGS as RS } from '../../content/strings/requests';
 import {
   bagView,
   calendarView,
+  dateLine,
   canRestOutdoors,
   characterView,
   itemDetail,
@@ -583,6 +584,7 @@ export class MenuSheet {
     const bestiary = bestiaryView(state, who);
     const fishes = fishView(state);
     put(this.body, header(S.tabs.chronicle));
+    put(this.body, el('p', 'pow-cal-date', dateLine(state)));
     const nUnder = now.requests.length + now.trials.length;
     const nDone = done.requests.length + done.trials.length;
     if (
