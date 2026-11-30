@@ -58,6 +58,14 @@ export const PARTY = {
     /** Ticks a member waits after a swing before the next one. */
     swingGapTicks: { low: 26, high: 4 },
   },
+  /**
+   * Creatures grow tougher with the party (POW-M6-22): Health is multiplied by
+   * `1 + sum over members of per * (floor + (1 - floor) * c)`, `c` being the member's competence
+   * from 0 to 1 on the same straight line as `competence`. A boss or mini boss uses `bossPerMember`.
+   */
+  scale: { perMember: 0.3, floor: 0.4, bossPerMember: 0.2 },
+  /** Creatures that count as mini bosses for the scale, besides anything with a boss component. */
+  miniBosses: ['creature.old_bramblehide'] as readonly string[],
   /** Formation spots around the player by role, px (x to the side, y behind). */
   formation: {
     vanguard: { x: 0, y: -18 },

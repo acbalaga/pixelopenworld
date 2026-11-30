@@ -16,6 +16,7 @@ import { TEMPERAMENT as TP } from '../../content/balance/temperament';
 import { provenTierOf, temperamentNow, territoryOf } from '../combat/temperament';
 import { frozenAt } from '../world/stream';
 import { patternDriven } from './boss';
+import { isBossLike, memberCompetences, scaleFor } from '../partyScale';
 import { noticePct } from '../weatherEffects';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
@@ -265,6 +266,48 @@ function pickAttack(def: CreatureDef, ai: Ai, dist: number): number {
   return best;
 }
 
+/** States in which a creature is fighting for its target, as opposed to idling, warning or fleeing. */
+const FIGHTING: ReadonlySet<string> = new Set([
+  'notice',
+  'approach',
+  'retreat',
+  'burrow',
+  'surface',
+]);
+
+/** Puts a creature's Health back to its base. Called when it resets (POW-M6-22). */
+function dropPartyScale(ai: Ai, def: CreatureDef, pools: { hp: number; hpMax: number }): void {
+  if (ai.partyScale === undefined) return;
+  delete ai.partyScale;
+  pools.hpMax = def.hp;
+  pools.hp = Math.min(pools.hp, pools.hpMax);
+}
+
+/**
+ * Fixes a creature's Health scale on its first aggro (POW-M6-22). Health and maximum Health are
+ * multiplied and rounded. The scale is set once: members joining, leaving or falling later change
+ * nothing. A creature that resets drops it and takes a new one on its next engagement.
+ */
+function partyHealth(
+  state: SimState,
+  id: EntityId,
+  ai: Ai,
+  def: CreatureDef,
+  pools: { hp: number; hpMax: number },
+): void {
+  if (ai.target !== null && FIGHTING.has(ai.state)) {
+    if (ai.partyScale !== undefined) return;
+    const scale = scaleFor(memberCompetences(state), isBossLike(state, id, def.id));
+    ai.partyScale = scale;
+    if (scale !== 1) {
+      pools.hpMax = Math.round(pools.hpMax * scale);
+      pools.hp = Math.round(pools.hp * scale);
+    }
+  } else if (ai.state === 'idle' || ai.state === 'wander') {
+    dropPartyScale(ai, def, pools);
+  }
+}
+
 /**
  * Creature brains. Notice, approach, flee, leash and wander live here. The telegraph, strike and
  * recovery are the fighter's attack state, so the same hit rules apply to creatures and players.
@@ -325,6 +368,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   if (ai.state === 'burrow') f.invuln = Math.max(f.invuln, 2);
   if (f.hitstop > 0 || f.state !== 'idle') return;
   ai.t++;
+  partyHealth(state, id, ai, def, pools);
   // A skirmisher whose strike is done backs off.
   if (ai.skirm && ai.state === 'approach') {
     ai.skirm = false;
@@ -563,6 +607,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
     case 'leash': {
       walk(state, id, { x: homePx.x - me.x, y: homePx.y - me.y }, Math.round(speed * 1.2));
       if (toHome <= 3) {
+        dropPartyScale(ai, def, pools);
         if (!guardHurtRecently(state, id, def)) pools.hp = pools.hpMax;
         const s = getComp(state.entities, id, 'stagger');
         if (s) s.cur = 0;

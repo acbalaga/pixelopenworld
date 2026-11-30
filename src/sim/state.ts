@@ -422,6 +422,11 @@ export interface Ai {
    */
   calmUntil?: number;
   /**
+   * The Health scale this creature took when it first engaged (POW-M6-22). Fixed for the fight,
+   * and dropped when it resets. Absent means it has not engaged since it last reset.
+   */
+  partyScale?: number;
+  /**
    * A thief's take (m6): the stack it snatched and whose bag it came from. Absent means nothing
    * carried, so older saves load as they are. It comes back when the thief falls or the owner is
    * gone, so it is never lost.

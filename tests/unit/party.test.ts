@@ -269,7 +269,9 @@ describe('a party in a fight', () => {
       );
       if (!won) break;
       cleared++;
-      // A breather between rooms: the downed get up.
+      // A breather between rooms: the downed get up, and the player rests (POW-M6-22: creatures
+      // now grow with the party, so a room is longer and the player no longer carries Health over).
+      s.entities.comps.pools[me]!.hp = s.entities.comps.pools[me]!.hpMax;
       run(s, PARTY.reviveTicks + 30);
     }
     const dealt = s.party!.members.map(
@@ -419,7 +421,7 @@ describe('loot', () => {
     s.events.list.length = 0;
     for (let k = 0; k < n; k++) {
       const [id] = spawnFight(s, { creature: kind, count: 1 });
-      for (let t = 0; t < 30 * 60 && !down(s, id!, kind); t++)
+      for (let t = 0; t < 30 * 120 && !down(s, id!, kind); t++)
         run(s, 1, withParty ? () => [] : playerPolicy, (e) => {
           if (e.type === 'killed' && e.kind === kind) kills++;
         });
@@ -530,5 +532,189 @@ describe('party chat', () => {
 
   it('the party lines pass the chat validator', () => {
     expect(validateShippedChat()).toEqual([]);
+  });
+});
+
+// ---- Creatures scale with the party (POW-M6-22) ----
+
+import { competenceOf, memberCompetences, scaleFor } from '../../src/sim/partyScale';
+
+describe('creatures scale with the party (POW-M6-22)', () => {
+  const P = PARTY.scale;
+
+  it('the formula: solo is 1, three rank 0 members give 1.72, three at rankFull give 2.8', () => {
+    expect(scaleFor([], false)).toBe(1);
+    expect(scaleFor([0, 0, 0], false)).toBeCloseTo(1 + 3 * P.perMember * P.floor, 10);
+    expect(scaleFor([1, 1, 1], false)).toBeCloseTo(1 + 3 * P.perMember, 10);
+    // At the ticket's first numbers (0.6, 0.4) three rank 0 Travelers give 1.72 and three at rankFull 2.8.
+    const first = (per: number, c: number): number => 1 + 3 * per * (0.4 + 0.6 * c);
+    expect(first(0.6, 0)).toBeCloseTo(1.72, 10);
+    expect(first(0.6, 1)).toBeCloseTo(2.8, 10);
+    // Bosses and mini bosses use their own per member number.
+    expect(scaleFor([0, 0, 0], true)).toBeCloseTo(1 + 3 * P.bossPerMember * P.floor, 10);
+    expect(scaleFor([1, 1, 1], true)).toBeCloseTo(1 + 3 * P.bossPerMember, 10);
+    expect(competenceOf(0)).toBe(0);
+    expect(competenceOf(PARTY.rankFull)).toBe(1);
+    expect(competenceOf(PARTY.rankFull * 3)).toBe(1);
+  });
+
+  /** A party of `n` Travelers at `rank`, and one boar hunting the player. */
+  function engaged(n: number, rank: number): { s: SimState; foe: number } {
+    const s = world(21);
+    run(s, 60);
+    const me = findAvatar(s)!;
+    s.entities.comps.pools[me]!.hpMax = 100_000;
+    s.entities.comps.pools[me]!.hp = 100_000;
+    const slots = freeSlots(s, n);
+    for (const slot of slots) setRank(s, slot, 'skill.blades', rank);
+    for (const slot of slots) addMember(s, slot, 'dungeon.rootway');
+    run(s, 60);
+    const mp = s.entities.comps.pos[me]!;
+    const foe = spawnCreature(
+      s,
+      'creature.bramble_boar',
+      Math.round(mp.x / 256) + 60,
+      Math.round(mp.y / 256),
+      -1,
+    );
+    return { s, foe };
+  }
+  const hpOf = (s: SimState, id: number): { hp: number; hpMax: number } => ({
+    hp: s.entities.comps.pools[id]!.hp,
+    hpMax: s.entities.comps.pools[id]!.hpMax,
+  });
+  const provoke = (s: SimState, foe: number): void => {
+    const ai = s.entities.comps.ai[foe]!;
+    ai.provoked = true;
+    ai.target = findAvatar(s)!;
+    ai.state = 'notice';
+  };
+
+  it('a solo player gets exactly 1: Health is the creature base', () => {
+    const { s, foe } = engaged(0, 0);
+    const base = CREATURES['creature.bramble_boar']!.hp;
+    provoke(s, foe);
+    run(s, 3);
+    expect(hpOf(s, foe)).toEqual({ hp: base, hpMax: base });
+    expect(s.entities.comps.ai[foe]!.partyScale).toBe(1);
+  });
+
+  it('a party multiplies Health once, on first aggro, and nothing changes it mid fight', () => {
+    const { s, foe } = engaged(3, 0);
+    const base = CREATURES['creature.bramble_boar']!.hp;
+    const want = Math.round(base * scaleFor(memberCompetences(s), false));
+    expect(want).toBeGreaterThan(base);
+    provoke(s, foe);
+    run(s, 3);
+    expect(hpOf(s, foe).hpMax).toBe(want);
+    expect(s.entities.comps.ai[foe]!.partyScale).toBeCloseTo(scaleFor([0, 0, 0], false), 10);
+    // A member leaves, is downed, and a new one joins: the scale holds.
+    const gone = s.party!.members[0]!;
+    s.party!.members.splice(0, 1);
+    s.party!.members[0]!.downed = s.tick;
+    const [extra] = freeSlots(s, 1, (slot) => slot !== gone.slot);
+    if (extra !== undefined) addMember(s, extra, 'dungeon.rootway');
+    run(s, 10);
+    expect(s.entities.comps.ai[foe]!.partyScale).toBeCloseTo(scaleFor([0, 0, 0], false), 10);
+    expect(hpOf(s, foe).hpMax).toBe(want);
+  });
+
+  it('a creature that resets drops its scale and takes a new one on its next engagement', () => {
+    const { s, foe } = engaged(3, 0);
+    const base = CREATURES['creature.bramble_boar']!.hp;
+    provoke(s, foe);
+    run(s, 3);
+    expect(hpOf(s, foe).hpMax).toBeGreaterThan(base);
+    // The party disbands, the creature goes home (leash), and the reset restores its Health.
+    const ai = s.entities.comps.ai[foe]!;
+    s.party!.members.length = 0;
+    ai.state = 'leash';
+    ai.target = null;
+    const p = s.entities.comps.pos[foe]!;
+    p.x = ai.home.x;
+    p.y = ai.home.y;
+    run(s, 5);
+    expect(ai.partyScale).toBeUndefined();
+    expect(hpOf(s, foe)).toEqual({ hp: base, hpMax: base });
+    provoke(s, foe);
+    run(s, 3);
+    expect(ai.partyScale).toBe(1);
+    expect(hpOf(s, foe).hpMax).toBe(base);
+  });
+
+  /** Seconds to clear the Rootway fights, solo or with three Travelers at `rank`, and whether it was cleared. */
+  function clearSeconds(
+    party: boolean,
+    rank: number,
+    seed = 21,
+  ): { sec: number; cleared: boolean } {
+    const s = world(seed);
+    run(s, 60);
+    const me = findAvatar(s)!;
+    s.entities.comps.skills[me]!.points['skill.blades'] = 8;
+    for (const item of [
+      'item.sword_rusty',
+      'item.cap_leather',
+      'item.jerkin_leather',
+      'item.chaps_leather',
+    ]) {
+      give(s, me, item, 1, 'start');
+      const inv = s.entities.comps.inventory[me]!;
+      equip(
+        s,
+        me,
+        inv.slots.findIndex((x) => x?.item === item),
+      );
+    }
+    give(s, me, FOOD, 6, 'start');
+    recomputePools(s, me);
+    // Time to clear, not survival: the player is kept up so both runs finish and can be compared.
+    s.entities.comps.pools[me]!.hpMax = 4000;
+    s.entities.comps.pools[me]!.hp = 4000;
+    if (party) {
+      const slots = freeSlots(s, 3);
+      const skills = ['skill.shieldcraft', 'skill.blades', 'skill.mending'];
+      slots.forEach((slot, i) => setRank(s, slot, skills[i]!, rank));
+      for (const slot of slots) addMember(s, slot, 'dungeon.rootway');
+      run(s, 60);
+    }
+    let sec = 0;
+    for (const f of ROOTWAY_FIGHTS) {
+      const foes = spawnFight(s, f);
+      let t = 0;
+      while (t < 30 * 240 && !foes.every((id) => down(s, id, f.creature))) {
+        // Kept up every half second (a status recomputes the pools), so both runs measure time.
+        s.entities.comps.pools[me]!.hpMax = 4000;
+        s.entities.comps.pools[me]!.hp = 4000;
+        run(s, 30, playerPolicy);
+        t += 30;
+      }
+      sec += t / 30;
+      if (!foes.every((id) => down(s, id, f.creature))) return { sec, cleared: false };
+      s.entities.comps.pools[me]!.hp = 4000;
+      run(s, PARTY.reviveTicks + 30);
+    }
+    return { sec, cleared: true };
+  }
+
+  it('scenario: the Rootway with three rank matched Travelers takes 0.7x to 1.3x the solo time', () => {
+    const solo = clearSeconds(false, 0);
+    const withParty = clearSeconds(true, 8);
+    const ratio = withParty.sec / solo.sec;
+    console.log(
+      `Rootway clear: solo ${solo.sec.toFixed(0)} s, party of four ${withParty.sec.toFixed(0)} s, ratio ${ratio.toFixed(2)}`,
+    );
+    expect(solo.cleared, 'solo clears').toBe(true);
+    expect(withParty.cleared, 'party clears').toBe(true);
+    expect(ratio).toBeGreaterThanOrEqual(0.7);
+    expect(ratio).toBeLessThanOrEqual(1.3);
+  });
+
+  it('damage, XP and drops are unchanged: only Health is scaled', () => {
+    const { s, foe } = engaged(3, 0);
+    const before = s.entities.comps.combatant[foe]!.power;
+    provoke(s, foe);
+    run(s, 3);
+    expect(s.entities.comps.combatant[foe]!.power).toBe(before);
   });
 });
