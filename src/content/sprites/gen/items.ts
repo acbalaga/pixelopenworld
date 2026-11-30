@@ -1115,6 +1115,31 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(4, 4, 5, 8, ROSE[3]);
     im.rect(7, 4, 7, 8, ROSE[1]);
   }),
+  ...(['arrow_t0', 'arrow_t1', 'arrow_t2', 'arrow_bundle'] as const).map((name, k) =>
+    icon(name, (im) => {
+      const head = k === 1 ? COPPER[3] : k === 2 ? STEEL[3] : STONE[3];
+      // A bundle is three arrows side by side, the rest a single one.
+      const shifts = name === 'arrow_bundle' ? [-2, 0, 2] : [0];
+      for (const dx of shifts) {
+        for (let n = 0; n < 8; n++) {
+          const x = 2 + n + dx;
+          if (x >= 0 && x < 12) im.set(x, 9 - n, WOOD[2]);
+        }
+        const hx = 10 + dx;
+        if (hx >= 0 && hx < 12) {
+          im.set(hx, 1, head);
+          im.set(hx - 1, 1, head);
+          im.set(hx, 2, head);
+        }
+        const fx = 1 + dx;
+        if (fx >= 0 && fx < 12) {
+          im.set(fx, 10, SILK[3]);
+          im.set(fx + 1, 10, SILK[2]);
+          im.set(fx, 9, SILK[2]);
+        }
+      }
+    }),
+  ),
   icon('chalk_stub', (im) => {
     im.rect(4, 3, 7, 9, CREAM[3]);
     im.rect(4, 3, 5, 9, CREAM[2]);

@@ -10,6 +10,7 @@ import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { int, type Rng } from './kernel/rng';
 import { countItem, give, removeItem } from './items';
+import { roomFor } from './quiver';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
 import { activeMods, modAdd } from './mods';
@@ -221,6 +222,14 @@ export function startCraft(
     const piece = (inv.slots[target] as { item: string }).item;
     const at = units.indexOf(piece);
     rest = units.filter((_, i) => i !== at);
+  }
+
+  // Arrows go to the quiver, and a full quiver refuses the batch before anything is spent.
+  const made = recipeFor(station.kind, rest);
+  const ammo = made?.result ? ITEMS[made.result]?.ammo : undefined;
+  if (made && ammo && roomFor(state, who, ammo.tier) < ammo.per * made.qty) {
+    emit(state.events, { type: 'denied', id: who, reason: 'locked' });
+    return false;
   }
 
   // What the ingredients are worth, before they are used up.

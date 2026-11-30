@@ -343,6 +343,8 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       ...seedStock('shop.brin'),
       // Cooking (POW-M6-04): a cheap book of stall food.
       { item: COOKBOOKS.market, max: 1 },
+      // Arrows come in bundles of 50, into the quiver (POW-M6-32).
+      { item: 'item.arrow_bundle', max: 8 },
     ],
   },
   // Tier 1 trade for the new item set. Purses are small and capped, so no one buys without end.

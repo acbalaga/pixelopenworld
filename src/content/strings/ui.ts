@@ -172,6 +172,13 @@ export const UI_STRINGS = {
   detailBroken: 'Broken: half as strong until repaired',
   detailMark: 'Made by {handle}',
   detailAffixes: 'Affixes: {list}',
+  quiver: {
+    title: 'Quiver',
+    tiers: ['Plain', 'Copper-tipped', 'Iron-tipped'],
+    auto: 'Highest',
+    using: 'The bow shoots: {tier}',
+    pin: 'Shoot {tier}',
+  },
   detailStats: 'Power {power}. Defense {defense}',
   // How fast a weapon swings, as a word (POW-M6-31). Never a number.
   detailSpeed: { quick: 'Quick', steady: 'Steady', heavy: 'Heavy' },
@@ -642,6 +649,7 @@ export const UI_STRINGS = {
       XP_EXCEEDS_EARNED: 'A skill holds more experience than was ever earned.',
       ITEMS_EXCEED_MADE: 'The bag holds more of an item than was ever made.',
       HARVEST_IMPLAUSIBLE: 'More was harvested than the field could have grown.',
+      QUIVER_IMPLAUSIBLE: 'The quiver holds more arrows than were ever made, bought or granted.',
       ANIMAL_IMPLAUSIBLE: 'More came from the pens than the animals could have given.',
       MILL_MISMATCH: 'The flour milled does not match what the mill was paid.',
       HOME_LAYOUT: 'The furniture in a room breaks the rules of the room.',
@@ -767,6 +775,7 @@ export const UI_STRINGS = {
     deniedSkill:
       'Your skill is too low for this. If you are stuck, travel to a Waystone from the map.',
     deniedLocked: 'Cannot do that now.',
+    deniedAmmo: 'The quiver is empty.',
     coin: '{n} coin',
     gate: 'A gate rattles open.',
     waystone: 'The Waystone hums. You will wake here.',

@@ -32,6 +32,8 @@ export type Command =
   | { type: 'equip'; slot: number }
   /** Take off worn gear. */
   | { type: 'unequip'; slot: string }
+  /** Pins the arrow tier the bow shoots, 0 to 2, or -1 for the highest held (POW-M6-32). */
+  | { type: 'quiverPin'; tier: number }
   /** Drop all of bag slot `slot` on the ground. */
   | { type: 'drop'; slot: number }
   | { type: 'trash'; slot: number }
@@ -247,6 +249,10 @@ export function validateCommand(raw: unknown): Validated {
       if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 255)
         return { ok: false, reason: 'bad slot' };
       return { ok: true, command: { type: 'store', dir: r.dir, slot: r.slot as number } };
+    case 'quiverPin':
+      if (!Number.isInteger(r.tier) || (r.tier as number) < -1 || (r.tier as number) > 2)
+        return { ok: false, reason: 'bad tier' };
+      return { ok: true, command: { type: 'quiverPin', tier: r.tier as number } };
     case 'unequip':
       if (typeof r.slot !== 'string' || !EQUIP_SLOTS.includes(r.slot as never))
         return { ok: false, reason: 'bad slot' };

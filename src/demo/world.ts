@@ -115,6 +115,7 @@ import { TalkSheet } from '../ui/dom/talk';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
 import { quickCount, quickItem, quickNext, quickSlotOf } from '../ui/hud/quickSlot';
+import { quiverOf, tierInUse } from '../sim/quiver';
 import { calloutFor } from '../ui/combat/callout';
 import { lanesFor } from '../ui/messages/layout';
 import { MessageRouter } from '../ui/messages/router';
@@ -2028,6 +2029,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 requires: W_STR.deniedRequires,
                 skill: W_STR.deniedSkill,
                 locked: W_STR.deniedLocked,
+                ammo: W_STR.deniedAmmo,
               }[e.reason],
               `denied.${e.reason}`,
             );
@@ -2805,6 +2807,23 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               align: 'right',
               outline: DARK,
             });
+          }
+          if (slot === 0 && state.entities.comps.combatant[who]?.weapon === 'bow') {
+            // The arrows left in the tier the bow is using, beside the technique button (POW-M6-32).
+            const q = quiverOf(state, who);
+            const tier = q ? tierInUse(q) : -1;
+            const left = q && tier >= 0 ? q.n[tier]! : 0;
+            fonts.small.draw(
+              renderer,
+              String(left),
+              rect.x + rect.w - 2,
+              rect.y + rect.h - 8,
+              INK,
+              {
+                align: 'right',
+                outline: DARK,
+              },
+            );
           }
           if (cooling && slot !== undefined) {
             // The cooldown drains down the button: dark over what is still cooling.

@@ -1,5 +1,6 @@
 import { EVENT_STRINGS } from '../../content/strings/events';
 import { calendarOf } from '../../sim/worldEvents';
+import { tierInUse } from '../../sim/quiver';
 import { PIT_STRINGS } from '../../content/strings/pit';
 import type { Trust } from '../../save/integrity/reasons';
 import { togglePin } from '../hud/quickSlot';
@@ -1260,6 +1261,8 @@ export class MenuSheet {
       drawIcon: (c, id) => this.deps.drawIcon(c, id),
     });
     if (this.roomPanel.render()) this.body.appendChild(this.roomPanel.root);
+    const quiver = this.quiverBox(state, who);
+    if (quiver) this.body.appendChild(quiver);
     this.body.appendChild(
       el(
         'p',
@@ -1297,6 +1300,41 @@ export class MenuSheet {
     }
     this.body.appendChild(grid);
     if (v.slots.every((s) => !s.item)) this.body.appendChild(emptyState(S.bagNothingHere));
+  }
+
+  /** The quiver: arrows per tier and which tier the bow shoots (POW-M6-32). Null with no arrows and no bow. */
+  private quiverBox(state: SimState, who: number): HTMLElement | null {
+    const q = state.entities.comps.avatar[who]?.quiver;
+    const bow = state.entities.comps.combatant[who]?.weapon === 'bow';
+    if (!q && !bow) return null;
+    const n = q?.n ?? [0, 0, 0];
+    if (!bow && n[0] + n[1] + n[2] === 0) return null;
+    const Q = S.quiver;
+    const box = el('div', 'pow-quiver');
+    box.dataset.key = 'quiver';
+    put(box, el('h4', 'pow-h', Q.title));
+    const use = q ? tierInUse(q) : -1;
+    for (let t = 0; t < 3; t++)
+      put(box, el('p', 'pow-hint', `${Q.tiers[t]}: ${n[t]}${use === t ? ' *' : ''}`));
+    const pin = q?.pin ?? -1;
+    const choices: [number, string][] = [
+      [-1, Q.auto],
+      [0, Q.tiers[0] as string],
+      [1, Q.tiers[1] as string],
+      [2, Q.tiers[2] as string],
+    ];
+    for (const [t, label] of choices) {
+      const b = el('button', 'pow-button', label);
+      b.type = 'button';
+      b.dataset.key = `quiver-pin-${t}`;
+      b.setAttribute('aria-pressed', String(pin === t));
+      b.addEventListener('click', () => {
+        this.deps.send({ type: 'quiverPin', tier: t });
+        this.render(true);
+      });
+      put(box, b);
+    }
+    return box;
   }
 
   private roomPanel: RoomPanel | null = null;
