@@ -23,9 +23,11 @@ export const MAP_STRINGS = {
   minimap: 'Minimap. Tap to open the map.',
   you: 'You',
   stones: 'Waystones',
-  stonesNone: 'Touch a Waystone to attune it. Attuned stones let you travel between them for free.',
+  stonesNone:
+    'Touch a Waystone to attune it. Attuned stones let you travel between them, for a little coin.',
   travel: 'Travel',
   attuned: 'Attuned',
+  attunedCost: 'Attuned, {n} coin',
   travelTo: 'Travel to {name}',
   attunedToast: '{name} attuned.',
   arrived: 'You arrive at {name}.',
@@ -36,12 +38,27 @@ export const MAP_STRINGS = {
     combat: 'Not while fighting.',
     loading: 'The way is still opening.',
     here: 'You are already here.',
+    coin: 'Not enough coin for the trip.',
   },
   /** Names of places the map can show once seen, by id. */
   landmarks: {
     mill_sails: 'Windmill on the hill',
     bell_tower: 'Bell tower',
     quarry_crane: 'Quarry crane',
+  },
+  /** Named places the map marks once uncovered (`content/world/mapPlaces`). */
+  named: {
+    hearthford: 'Hearthford',
+    reeve_field: "The reeve's field",
+    millbrook: 'Millbrook',
+    mill: 'The mill',
+    farm_one: 'Millbrook farm',
+    farm_two: 'Millbrook south farm',
+    millbrook_fields: 'Millbrook fields',
+    barn: 'The barn',
+    reedmouth: 'Reedmouth',
+    stonecrop: 'Stonecrop',
+    quarry: 'The quarry',
   },
   waystones: {
     hearthford: 'Hearthford Waystone',

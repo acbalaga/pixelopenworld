@@ -47,3 +47,32 @@ describe('releasing input when a panel opens', () => {
     expect(sampler.sample(33).moveDir).not.toBeNull();
   });
 });
+
+/** G6a playtest: a walk that never stopped, and a stick that would not take a new finger. */
+describe('a stick whose finger never lifted', () => {
+  it('hands the stick to the next finger in the zone, which can then steer and stop', () => {
+    const touch = new TouchController(computeLayout(360, 800, false));
+    const sampler = new InputSampler(touch);
+    touch.down(1, 100, 600, 0);
+    touch.move(1, 170, 650);
+    expect(sampler.sample(33).moveDir).not.toBeNull();
+    // The first finger's lift is lost. A new touch takes the stick over.
+    touch.down(2, 100, 600, 100);
+    touch.move(2, 30, 600);
+    const west = sampler.sample(133);
+    expect(west.move.x).toBeLessThan(0);
+    touch.up(2, 30, 600, 200);
+    // Past the coast, nothing is left pushing.
+    expect(sampler.sample(2000).moveDir).toBeNull();
+  });
+
+  it('a lost pointer capture ends the stick and its coast', () => {
+    const touch = new TouchController(computeLayout(360, 800, false));
+    const sampler = new InputSampler(touch);
+    touch.down(1, 100, 600, 0);
+    touch.move(1, 170, 600);
+    expect(sampler.sample(33).moveDir).not.toBeNull();
+    touch.cancel(1);
+    expect(sampler.sample(66).moveDir).toBeNull();
+  });
+});

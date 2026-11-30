@@ -68,7 +68,11 @@ export class TouchController {
       moved: false,
       holdFired: false,
     };
-    if (!p.button && this.stickPointer === null && inRect(this.layout.stickZone, { x, y })) {
+    if (!p.button && inRect(this.layout.stickZone, { x, y })) {
+      // A new finger in the stick zone takes the stick over. A release that never arrived (a sheet
+      // opened over the canvas, the capture was lost) would otherwise leave the old finger owning
+      // it: the avatar keeps walking and no touch can steer it (G6a playtest).
+      if (this.stickPointer !== null) this.pointers.delete(this.stickPointer);
       p.stick = true;
       this.stickPointer = id;
       this.coastVec = null;
@@ -141,7 +145,10 @@ export class TouchController {
 
   cancel(id: number): void {
     const p = this.pointers.get(id);
-    if (p?.stick) this.stickPointer = null;
+    if (p?.stick) {
+      this.stickPointer = null;
+      this.coastVec = null;
+    }
     this.pointers.delete(id);
   }
 

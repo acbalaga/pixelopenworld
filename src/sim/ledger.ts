@@ -74,7 +74,8 @@ export type CoinSink =
   | 'marketFee'
   | 'marketBuy'
   | 'lease'
-  | 'mill';
+  | 'mill'
+  | 'travel';
 export type ItemSource =
   | 'start'
   | 'loot'

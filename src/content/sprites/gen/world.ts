@@ -127,6 +127,27 @@ function arch(): SpriteDef {
   return toSprite('tile.cave_arch', 'core', ORIGIN_TILE, { base: im });
 }
 
+/** A timber doorway standing open on a lit room: for the inside and outside of a house (G6a: the inn stairs read as a hole). */
+function openDoor(): SpriteDef {
+  const im = fill(WOOD[1]);
+  // Frame: lintel and posts.
+  im.rect(0, 0, 15, 1, WOOD[2]);
+  im.rect(0, 0, 1, 15, WOOD[0]);
+  im.rect(15, 0, 15, 15, WOOD[0]);
+  // The room beyond: warm wall above, boards below, a lit edge along the floor.
+  im.rect(1, 2, 14, 15, WOOD[1]);
+  im.rect(1, 2, 14, 3, WOOD[0]);
+  im.rect(1, 11, 14, 15, WOOD[2]);
+  im.rect(1, 11, 14, 11, WOOD[3]);
+  for (const x of [4, 8, 12]) im.rect(x, 12, x, 15, WOOD[1]);
+  // The leaf, swung back against the left post.
+  im.rect(1, 2, 3, 15, WOOD[1]);
+  im.rect(1, 2, 1, 15, WOOD[3]);
+  im.rect(3, 2, 3, 15, WOOD[0]);
+  im.set(2, 8, GOLD[2]);
+  return toSprite('tile.door_open', 'core', ORIGIN_TILE, { base: im });
+}
+
 type RoofColor = 'red' | 'slate';
 const ROOFS: Record<RoofColor, Tones4> = { red: FIRE, slate: [16, 17, 18, 19] };
 
@@ -996,6 +1017,7 @@ export function worldSprites(): SpriteDef[] {
     wallFace(false),
     wallFace(true),
     arch(),
+    openDoor(),
     ...(['red', 'slate'] as const).flatMap((c) =>
       ([0, 1] as const).flatMap((row) =>
         (['l', 'm', 'r'] as const).map((col) => roof(c, row, col)),

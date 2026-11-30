@@ -115,6 +115,8 @@ export const TILESET: readonly string[] = [
   'tile.hay_bale',
   'tile.reeds_0',
   'tile.reeds_1',
+  // Appended (G6a playtest): the lit doorway of the inn stairs.
+  'tile.door_open',
 ];
 
 /** Tile id for a tile definition id. Throws for unknown ids. */

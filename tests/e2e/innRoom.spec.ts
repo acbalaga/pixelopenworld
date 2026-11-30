@@ -34,7 +34,7 @@ test('the inn room empty and furnished, and the stair door', async ({ page }) =>
 
 test('the stair door leads in, and the way out leads back to the yard', async ({ page }) => {
   const problems = await watchProblems(page);
-  await page.goto('/?region=dawnmeadow&at=182,214&foes=0&nosave=1&kit=dev&crowd=0');
+  await page.goto('/?region=dawnmeadow&at=182,215&foes=0&nosave=1&kit=dev&crowd=0');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForTimeout(1500);
   await shot(page, 'm6-07-stairs');

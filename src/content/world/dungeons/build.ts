@@ -53,6 +53,8 @@ export interface DungeonSpec {
   origin: { x: number; y: number };
   /** Tiles in a grid cell. 32 by default; small rooms use 16 and pack four to a chunk. */
   cell?: number;
+  /** The tile drawn at each doorway inside the rooms. A cave arch unless a room is a house. */
+  doorway?: string;
   rooms: readonly RoomSpec[];
   edges: readonly DungeonEdge[];
   /** The way in from outside: the region tile of the mouth, and the tile in the entrance room that leads out. */
@@ -102,6 +104,7 @@ export function withDoorways(
   stamp: StampV2,
   s: Pick<RoomSpec, 'w' | 'h' | 'floor'>,
   tiles: readonly { x: number; y: number }[],
+  doorway = 'tile.cave_arch',
 ): StampV2 {
   const object = (stamp.layers.object ?? []).map((row) => [...row]);
   const wallAt = (x: number, y: number): boolean => object[y]?.[x] === '#';
@@ -123,7 +126,7 @@ export function withDoorways(
     ...stamp,
     legend: {
       ...stamp.legend,
-      [DOORWAY]: { ground: s.floor ?? Terrain.Cave, object: tilesetId('tile.cave_arch') },
+      [DOORWAY]: { ground: s.floor ?? Terrain.Cave, object: tilesetId(doorway) },
     },
     layers: { ...stamp.layers, object: object.map((r) => r.join('')) },
   };
@@ -270,6 +273,7 @@ export function defineDungeon(spec: DungeonSpec) {
       { ...r.stamp, objects: [...(r.stamp.objects ?? []), ...mine] },
       specOf(r.id),
       doorwaysOf(r.id),
+      spec.doorway,
     );
   });
 

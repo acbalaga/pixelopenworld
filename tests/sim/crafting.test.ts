@@ -307,8 +307,8 @@ describe('experimenting', () => {
   it('the start recipes are known from the first day, and the others are not', () => {
     const r = rig('anvil');
     const start = Object.values(RECIPES).filter((x) => x.learn === 'start');
-    // M6-07 adds eight furniture recipes, known from the start.
-    expect(start).toHaveLength(32);
+    // The eight furniture recipes are found by experiment, not taught up front (G6a playtest).
+    expect(start).toHaveLength(24);
     for (const x of start) expect(bag(r).recipes).toContain(x.id);
     expect(bag(r).recipes).not.toContain('recipe.sword_iron');
     expect(learnRecipe(r.s, r.me, 'recipe.sword_iron')).toBe(true);

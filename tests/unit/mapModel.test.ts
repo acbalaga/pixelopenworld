@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
+import { earnCoin } from '../../src/sim/ledger';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { addNote, hearRumor, regionFog } from '../../src/sim/systems/map';
 import { revealDisc } from '../../src/sim/world/fog';
+import { travelTo } from '../../src/sim/systems/waystones';
 import { mapView, type MapContext } from '../../src/ui/menu/mapModel';
 
 const ctx: MapContext = {
@@ -29,6 +31,7 @@ describe('map model: Waystones', () => {
   it('lists attuned stones with whether travel is possible', () => {
     const { s, me } = game();
     s.tick = 10_000;
+    earnCoin(s, me, 100, 'seed');
     expect(mapView(s, me, ctx).stones).toEqual([]);
     s.map.waystones.push('dawnmeadow:hearthford', 'dawnmeadow:millbrook');
     const v = mapView(s, me, ctx).stones;
@@ -41,6 +44,24 @@ describe('map model: Waystones', () => {
     expect(v[1]!.block).toBeNull();
     s.entities.comps.fighter[me]!.state = 'attack';
     expect(mapView(s, me, ctx).stones[1]!.block).toBe('combat');
+  });
+
+  it('charges coin for the trip by distance, and refuses without it', () => {
+    const { s, me } = game();
+    s.tick = 10_000;
+    s.map.waystones.push('dawnmeadow:hearthford', 'dawnmeadow:millbrook');
+    // The avatar has no coin: Millbrook is far, so the trip is refused for coin.
+    const broke = mapView(s, me, ctx).stones;
+    expect(broke[1]!.cost).toBeGreaterThan(2);
+    expect(broke[1]!.block).toBe('coin');
+    earnCoin(s, me, broke[1]!.cost, 'seed');
+    const paid = mapView(s, me, ctx).stones;
+    expect(paid[1]!.block).toBeNull();
+    // Travel takes the fee, and a nearer stone costs less than a farther one.
+    const before = s.entities.comps.avatar[me]!.coin;
+    expect(travelTo(s, me, 'millbrook')).toBe(true);
+    expect(s.entities.comps.avatar[me]!.coin).toBe(before - broke[1]!.cost);
+    expect(s.ledger.coinSpent.travel).toBe(broke[1]!.cost);
   });
 });
 
@@ -99,5 +120,18 @@ describe('map model', () => {
     const { s, me } = game();
     addNote(s, 4, 5, 'camp');
     expect(mapView(s, me, ctx).notes).toEqual([{ id: 1, x: 4, y: 5, text: 'camp' }]);
+  });
+});
+
+describe('map model: named places', () => {
+  it('marks Millbrook and its mill, farms and barn once their ground is uncovered', () => {
+    const { s, me } = game();
+    expect(mapView(s, me, ctx).places.map((p) => p.key)).toEqual([]);
+    reveal(s, 278, 112);
+    reveal(s, 293, 99);
+    const keys = mapView(s, me, ctx).places.map((p) => p.key);
+    expect(keys).toContain('place.mill');
+    expect(keys).toContain('place.farm_one');
+    expect(keys).not.toContain('place.quarry');
   });
 });

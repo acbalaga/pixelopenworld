@@ -7,6 +7,7 @@ import { memoryStore } from '../../src/platform/world/chunkStore';
 import { directLoader } from '../../src/platform/world/loader';
 import { ChunkStreamer } from '../../src/platform/world/streamer';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
+import { earnCoin } from '../../src/sim/ledger';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { attune, travelBlock } from '../../src/sim/systems/waystones';
@@ -27,6 +28,7 @@ describe('travel is blocked inside a dungeon', () => {
     s.world = { solidAt: () => 0 };
     const f = feetAt(room!.x0 + 1, room!.y0 + 1);
     const me = createAvatar(s, f.x, f.y);
+    earnCoin(s, me, 20000, 'seed');
     attune(s, me, 'dawnmeadow', 'hearthford');
     expect(travelBlock(s, me, 'hearthford')).toBe('dungeon');
     s.entities.comps.pos[me] = feetAt(stones[1]!.x, stones[1]!.y);
@@ -87,6 +89,7 @@ describe('travel across chunk streaming', () => {
     const first = stones[0]!;
     const f = feetAt(first.x, first.y + 1);
     const me = createAvatar(s, f.x, f.y);
+    earnCoin(s, me, 20000, 'seed');
     for (const w of stones) attune(s, me, 'dawnmeadow', w.id);
     streamer.update(Math.floor(first.x / 32), Math.floor(first.y / 32));
     await streamer.whenReady();
