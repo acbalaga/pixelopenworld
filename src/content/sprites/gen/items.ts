@@ -1117,25 +1117,59 @@ const BASE_ICONS: readonly SpriteDef[] = [
   }),
   ...(['arrow_t0', 'arrow_t1', 'arrow_t2', 'arrow_bundle'] as const).map((name, k) =>
     icon(name, (im) => {
-      const head = k === 1 ? COPPER[3] : k === 2 ? STEEL[3] : STONE[3];
+      // Each tier reads at a glance: T0 a slim shaft with a pale chip, T1 a copper head and a
+      // two-row fletch, T2 a thick shaft, a big dark iron head and a long red fletch.
+      const head = k === 1 ? COPPER[3] : k === 2 ? STEEL[1] : STONE[3];
+      const fletch = k === 2 ? RUST[3] : k === 1 ? LEAF[3] : SILK[3];
+      const thick = k === 2;
       // A bundle is three arrows side by side, the rest a single one.
       const shifts = name === 'arrow_bundle' ? [-2, 0, 2] : [0];
+      if (name === 'arrow_t0') {
+        // The plain arrow lies flat: a slim shaft, a pale chip at the tip and a white fletch.
+        for (let x = 2; x < 10; x++) im.set(x, 6, WOOD[2]);
+        im.set(10, 6, head);
+        im.set(9, 5, head);
+        im.set(9, 7, head);
+        im.set(1, 5, fletch);
+        im.set(2, 5, fletch);
+        im.set(1, 7, fletch);
+        im.set(2, 7, fletch);
+        return;
+      }
       for (const dx of shifts) {
-        for (let n = 0; n < 8; n++) {
+        // T0 is a short, slim arrow; the others run the full length of the icon.
+        for (let n = k === 0 ? 2 : 0; n < (k === 0 ? 7 : 8); n++) {
           const x = 2 + n + dx;
-          if (x >= 0 && x < 12) im.set(x, 9 - n, WOOD[2]);
+          if (x < 0 || x >= 12) continue;
+          im.set(x, 9 - n, WOOD[2]);
+          if (thick && 9 - n + 1 < 12) im.set(x, 10 - n, WOOD[1]);
         }
         const hx = 10 + dx;
-        if (hx >= 0 && hx < 12) {
+        if (hx >= 1 && hx < 12) {
           im.set(hx, 1, head);
-          im.set(hx - 1, 1, head);
-          im.set(hx, 2, head);
+          if (k >= 1) {
+            im.set(hx - 1, 1, head);
+            im.set(hx, 2, head);
+          }
+          if (k === 2) {
+            im.set(hx - 1, 2, head);
+            im.set(hx, 0, head);
+            im.set(hx - 2, 1, head);
+          }
         }
         const fx = 1 + dx;
-        if (fx >= 0 && fx < 12) {
-          im.set(fx, 10, SILK[3]);
-          im.set(fx + 1, 10, SILK[2]);
-          im.set(fx, 9, SILK[2]);
+        if (fx >= 0 && fx < 11) {
+          im.set(fx, 10, fletch);
+          im.set(fx + 1, 10, fletch);
+          if (k >= 1) {
+            im.set(fx, 9, fletch);
+            im.set(fx + 1, 11, fletch);
+          }
+          if (k === 2) {
+            im.set(fx - 0, 8, fletch);
+            im.set(fx + 2, 11, fletch);
+            im.set(fx + 1, 9, fletch);
+          }
         }
       }
     }),
