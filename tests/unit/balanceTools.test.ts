@@ -13,20 +13,9 @@ describe('content reachability', () => {
   const items = { 'item.a': { tier: 1 }, 'item.b': { tier: 2 }, 'item.c': { tier: 3 } };
   const none = new Set<string>();
 
-  it('passes the real content, with only the animal goods of M6-03 and their dishes allowlisted', () => {
+  it('passes the real content with nothing allowlisted: the pens of M6-03 supply the animal goods', () => {
     expect(validateReachability()).toEqual([]);
-    expect(Object.keys(ALLOWED).sort()).toEqual(
-      [
-        'item.duck_egg',
-        'item.egg',
-        'item.goat_milk',
-        'item.goat_porridge',
-        'item.milk',
-        'item.milk_bread',
-        'item.omelette',
-        'item.pancakes',
-      ].sort(),
-    );
+    expect(Object.keys(ALLOWED)).toEqual([]);
   });
 
   it('flags a tier 1 or 2 item with no source, and ignores tier 3', () => {

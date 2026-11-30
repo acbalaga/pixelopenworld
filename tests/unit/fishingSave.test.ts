@@ -119,6 +119,7 @@ describe('the save (M6-05)', () => {
     expect(s.fishing).toEqual(newFishing());
     delete (s as { fishing?: unknown }).fishing;
     delete (s as { home?: unknown }).home;
+    delete (s as { husbandry?: unknown }).husbandry;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

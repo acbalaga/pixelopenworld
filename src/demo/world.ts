@@ -25,6 +25,8 @@ import { PartySheet } from '../ui/dom/partySheet';
 import { GuildSheet } from '../ui/dom/guildSheet';
 import { PitSheet } from '../ui/dom/pitSheet';
 import { PlotSheet } from '../ui/dom/plotSheet';
+import { PenSheet } from '../ui/dom/penSheet';
+import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
 import { isDish } from '../sim/cooking';
 import { MarketSheet } from '../ui/dom/marketSheet';
@@ -99,6 +101,7 @@ import { Notices } from '../ui/dom/notices';
 import { FIXTURES } from '../content/world/fixtures';
 import { CROPS, CROP_NAMES } from '../content/farming/crops';
 import { SQUARES, isWet, stageOf } from '../sim/farming';
+import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
 import { roomAt as regionRoomAt, OUTDOORS } from '../content/world/rooms';
 import { UI_STRINGS } from '../content/strings/ui';
@@ -593,6 +596,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !guildOpen &&
       !pitOpen &&
       !plotOpen &&
+      !penOpen &&
       !marketOpen,
     insets: () => readSafeInsets(probe),
   });
@@ -919,6 +923,68 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   };
   /** How close the avatar must be for a ripe crop to twinkle, px. */
   const SPARKLE_PX = 56;
+  /** A small integer hash for where an animal wanders: the same pen looks the same on every device. */
+  const wander = (a: number, b: number): number => {
+    let h = Math.imul(a + 0x9e37, 0x85ebca6b) ^ Math.imul(b + 0x7f4a, 0xc2b2ae35);
+    h ^= h >>> 15;
+    return (h >>> 0) / 4294967296;
+  };
+  /** How long an animal takes to amble from one spot to the next, ms, and how long it stays. */
+  const AMBLE_MS = 3200;
+  /**
+   * A pen of the reeve's (M6-03), from the top left px of its inside: the feed and water troughs
+   * along the top, full or empty, and each animal ambling between spots on the grass below. Where an
+   * animal stands is drawing only: the sim does not move it.
+   */
+  const drawPen = (k: number, left: number, top: number, now: number): void => {
+    const pen = state.husbandry.pens[k];
+    if (!pen) return;
+    const n = pen.animals.length;
+    const trough = (what: 'feed' | 'water', amount: number, x: number): void =>
+      renderer.drawSprite(
+        Layer.Detail,
+        spriteFrame('pen.trough', `${what}_${amount > 0 ? 'full' : 'empty'}`),
+        x,
+        top + 2,
+      );
+    if (n > 0 || pen.paidUntil > 0) {
+      trough('feed', pen.feed, left);
+      trough('water', pen.water, left + (PEN_W - 1) * 16);
+    }
+    const x0 = left + 8;
+    const x1 = left + PEN_W * 16 - 8;
+    const y0 = top + 26;
+    const y1 = top + PEN_H * 16 - 2;
+    pen.animals.forEach((a, slot) => {
+      const id = a.kind;
+      if (id === 'animal.silkmoth') {
+        // The moth frames stand in a row along the back of the pen.
+        const fx = left + 24 + slot * 12;
+        renderer.drawSprite(
+          Layer.Objects,
+          spriteFrame(id, Math.floor(now / 900) % 2 ? 'r_b' : 'r_a'),
+          fx,
+          top + 40,
+        );
+        return;
+      }
+      const leg = Math.floor((now + slot * 977) / (AMBLE_MS * 2));
+      const t = ((now + slot * 977) % (AMBLE_MS * 2)) / AMBLE_MS;
+      const spot = (j: number): { x: number; y: number } => ({
+        x: x0 + wander(k * 8 + slot, j) * (x1 - x0),
+        y: y0 + wander(k * 8 + slot + 31, j) * (y1 - y0),
+      });
+      const from = spot(leg);
+      const to = spot(leg + 1);
+      const moving = t < 1;
+      const u = moving ? t : 1;
+      const x = Math.round(from.x + (to.x - from.x) * u);
+      const y = Math.round(from.y + (to.y - from.y) * u);
+      const side = to.x >= from.x ? 'r' : 'l';
+      const step = moving && Math.floor(now / 220) % 2 === 1 ? 'b' : 'a';
+      renderer.drawSprite(Layer.Objects, spriteFrame(id, `${side}_${step}`), x, y);
+    });
+  };
   const drawFixtures = (now: number): void => {
     const e = state.entities;
     for (const id of e.comps.fixture.keys()) {
@@ -927,6 +993,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const def = f ? FIXTURES[f.kind] : undefined;
       if (f && p && def?.type === 'plot' && def.plot !== undefined) {
         drawPlot(def.plot, Math.round(p.x / 256) - 8, Math.round(p.y / 256) - 16, now);
+        continue;
+      }
+      if (f && p && def?.type === 'pen' && def.pen !== undefined) {
+        drawPen(def.pen, Math.round(p.x / 256) - 8, Math.round(p.y / 256) - 16, now);
         continue;
       }
       if (!f || !p || !def?.sprite) continue;
@@ -1232,6 +1302,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       plotOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
+  // A pen at the reeve's field (M6-03).
+  let penOpen = false;
+  const penSheet = new PenSheet(root, {
+    read: () => ({ state, who }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      penOpen = open;
       if (open) input.sampler.releaseAll();
     },
   });
@@ -1730,6 +1810,25 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               const t = FARM_STRINGS.refused[e.why];
               if (t) notices.toast(t);
             } else if (e.type === 'canFilled') notices.toast(FARM_STRINGS.filled);
+            // Husbandry (M6-03): the pen sheet, an animal's card, and a word for each thing done.
+            else if (e.type === 'penOpened') penSheet.open(e.pen);
+            else if (e.type === 'penRefused') {
+              const t = PEN_STRINGS.refused[e.why];
+              if (t) notices.toast(t);
+            } else if (e.type === 'tended' && e.op === 'pet') penSheet.open(e.pen, e.slot);
+            else if (e.type === 'animalNamed') penSheet.open(e.pen);
+            else if (e.type === 'goodsCollected')
+              notices.toast(PEN_STRINGS.collected.replace('{n}', String(e.qty)));
+            else if (e.type === 'animalBought') {
+              const a = state.husbandry.pens[e.pen]?.animals.at(-1);
+              if (a)
+                notices.toast(
+                  PEN_STRINGS.bought
+                    .replace('{name}', a.name)
+                    .replace('{kind}', ANIMAL_NAMES[e.kind]?.one ?? e.kind)
+                    .replace('{n}', String(e.pen + 1)),
+                );
+            }
             // Cooking (M6-04).
             else if (e.type === 'campMeal' && e.who === who) notices.toast(COOK_STRINGS.campMeal);
             else if (e.type === 'milled') notices.toast(COOK_STRINGS.milled);

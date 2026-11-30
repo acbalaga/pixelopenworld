@@ -67,6 +67,8 @@ export type FixtureType =
   | 'guildHall'
   /** A plot of the reeve's field (POW-M6-02): 2 x 3 tiles from its top left. `plot` says which. */
   | 'plot'
+  /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
+  | 'pen'
   /** A placed piece of furniture with no use of its own (POW-M6-07): it blocks, unless its size is 0. */
   | 'decor';
 
@@ -92,6 +94,8 @@ export interface FixtureDef {
   hall?: number;
   /** Plot: its index in the field (`state.farm.plots`). */
   plot?: number;
+  /** Pen: its index in `state.husbandry.pens`. */
+  pen?: number;
   /** Atlas sprite id drawn for it, with `closed` and `open` frames where it has two states. */
   sprite?: string;
   /** Body size in px for things that block. Portals and plates have none. */
@@ -206,6 +210,9 @@ const LIST: readonly FixtureDef[] = [
     type: 'plot',
     plot,
   })),
+  // The reeve's two pens, south of the field (POW-M6-03). Placed at the top left tile inside the
+  // fence. No body: animals and the player stand in the pen.
+  ...[0, 1].map((pen): FixtureDef => ({ kind: `fixture.pen_${pen}`, type: 'pen', pen })),
 
   // Millbrook's scarecrow with a crow on it, and a mound of turned earth (M4-20). Both only record
   // being used. What they mean is in `content/singulars`.

@@ -190,6 +190,17 @@ export function advanceTracked(
         if (p.n >= o.distinct && p.t0 === 1) t.done();
       }
       return;
+    case 'goodsCollected':
+      if (e.who !== who || e.hearts <= 0) return;
+      for (const t of list) {
+        const { o, p } = t;
+        if (o.kind !== 'tend' || e.hearts < o.minHearts) continue;
+        const kinds = (p.crops ??= []);
+        if (!kinds.includes(e.kind)) kinds.push(e.kind);
+        p.n = kinds.length;
+        if (p.n >= o.kinds) t.done();
+      }
+      return;
     case 'parried':
       if (e.who === who) perform(state, who, list, 'parry');
       return;

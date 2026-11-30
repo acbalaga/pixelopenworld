@@ -105,6 +105,7 @@ describe('the save (M6-07)', () => {
     const s = deserializeState(at38.sim);
     expect(s.home).toEqual(newHome());
     delete (s as { home?: unknown }).home;
+    delete (s as { husbandry?: unknown }).husbandry;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

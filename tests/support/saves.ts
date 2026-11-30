@@ -167,6 +167,7 @@ export function asSchema5(s: SimState): SimState {
   delete (s as { farm?: unknown }).farm;
   delete (s as { fishing?: unknown }).fishing;
   delete (s as { home?: unknown }).home;
+  delete (s as { husbandry?: unknown }).husbandry;
   delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
   delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
   // Schema 24: the map (fog, notes, rumors).

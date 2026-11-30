@@ -51,6 +51,9 @@ export interface Ledger {
   eventsFired?: Tally;
   /** Harvests taken from plots (M6-02). Bounds the crops made by `harvest`. Absent before farming. */
   harvests?: number;
+  /** Goods collected from pens, and pens cleaned (M6-03). Bound the items made by `animal`. */
+  animalGoods?: number;
+  penCleans?: number;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -75,7 +78,8 @@ export type CoinSink =
   | 'marketBuy'
   | 'lease'
   | 'mill'
-  | 'travel';
+  | 'travel'
+  | 'animal';
 export type ItemSource =
   | 'start'
   | 'loot'
@@ -93,6 +97,7 @@ export type ItemSource =
   | 'market'
   | 'harvest'
   | 'mill'
+  | 'animal'
   | 'seed';
 
 /** An empty ledger. */

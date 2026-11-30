@@ -2585,6 +2585,20 @@ canvas {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A pen's animal (POW-M6-03): the name on its own line, the buttons in a row under it. */
+.pow-pen-row {
+  flex-wrap: wrap;
+}
+.pow-pen-row .pow-party-name {
+  flex: 1 0 100%;
+}
+.pow-pen-row .pow-party-btn {
+  flex: 1 1 0;
+  white-space: nowrap;
+}
+.pow-pen-card {
+  font-weight: 600;
+}
 .pow-party-frames {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 52px);

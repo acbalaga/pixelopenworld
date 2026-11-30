@@ -141,6 +141,16 @@ export const AUTHORED_TRIALS: readonly AuthoredTrial[] = [
     estMinutes: 90,
   },
   {
+    skill: 'skill.husbandry',
+    giver: 'npc.farmer',
+    objective: { kind: 'tend', kinds: 2, minHearts: 2 },
+    intro:
+      'Feeding an animal is easy. Getting it to trust you takes days. Bring me goods from two kinds of animal you have kept until they gave you two hearts.',
+    hint: 'Tamsin wants goods collected from two kinds of animal, each with two hearts or more.',
+    button: 'The husbandry test.',
+    estMinutes: 240,
+  },
+  {
     skill: 'skill.fishing',
     giver: 'npc.fisher',
     objective: { kind: 'gather', item: 'item.fish_river', count: 3 },

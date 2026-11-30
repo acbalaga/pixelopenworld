@@ -5,6 +5,7 @@ import { tileDirt, tileGrass0, tileGrass1, tileGrass2, tileWater } from './core/
 import { autotileSprite } from './gen/autotile';
 import { creatureSprites } from './gen/creatures';
 import { cropSprites } from './gen/crops';
+import { animalSprites } from './gen/animals';
 import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
 import { natureSprites } from './gen/nature';
@@ -33,6 +34,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...projectileSprites(),
   ...dawnmeadowSprites(),
   ...cropSprites(),
+  ...animalSprites(),
   ...dollLayers(),
   ...creatureSprites(),
   uiPanel,

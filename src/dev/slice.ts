@@ -9,7 +9,8 @@ import './dev.css';
 import type { ControlScheme, SettingsStore } from '../platform/settings';
 import { CROP_LIST } from '../content/farming/crops';
 import { DAY_TICKS, needOf } from '../sim/farming';
-import { seasonOf } from '../sim/time';
+import { dayIndex, seasonOf } from '../sim/time';
+import { ANIMAL_BY_ID, ANIMAL_NAMES } from '../content/husbandry/animals';
 import { spawnCreature } from '../sim/combat/enemy';
 import type { Command } from '../sim/kernel/commands';
 import { addItem, countItem, learnRecipe } from '../sim/items';
@@ -68,6 +69,11 @@ export interface PowDevApi {
    * ripe, one wet, so a screenshot shows every stage. Gives a hoe, a can and seeds.
    */
   stageField(): void;
+  /**
+   * Dev only (M6-03): leases both pens and fills them, four hens in one and four sheep in the other,
+   * at mixed moods and hearts, troughs full and goods waiting, for a screenshot of a full pen.
+   */
+  stagePens(): void;
   /** Dev only (M6-07): fills the inn room with all twelve pieces, or empties it, for a screenshot. */
   furnishRoom(full: boolean): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
@@ -456,6 +462,28 @@ export function installSliceHooks(ctx: SliceHookContext): void {
           p.watered = state.worldTick;
           p.wetFor = DAY_TICKS;
         }
+      });
+    },
+    stagePens() {
+      const kinds = ['animal.hen', 'animal.sheep'];
+      state.husbandry.pens.forEach((p, k) => {
+        const kind = kinds[k] ?? 'animal.hen';
+        p.paidUntil = state.worldTick + 7 * DAY_TICKS;
+        p.kind = kind;
+        p.day = dayIndex(state.worldTick) - 1;
+        p.animals = ANIMAL_NAMES.slice(k * 4, k * 4 + 4).map((name, i) => ({
+          kind,
+          name,
+          mood: [95, 70, 50, 35][i] ?? 50,
+          goodDays: [25, 12, 3, 0][i] ?? 0,
+          progress: 0,
+          fedAt: -1,
+          pettedAt: -1,
+          brushedAt: -1,
+        }));
+        p.feed = 28;
+        p.water = 28;
+        p.ready = [{ item: ANIMAL_BY_ID[kind]?.good ?? 'item.egg', q: 0, n: 3 }];
       });
     },
     stagePit() {

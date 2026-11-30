@@ -6,6 +6,8 @@ import { COOKING } from '../balance/cooking';
 import { PIECES } from '../furniture/pieces';
 import { COOKBOOKS, DISHES } from '../items/dishes';
 import { CROP_LIST } from '../farming/crops';
+import { HUSBANDRY } from '../balance/husbandry';
+import { ANIMALS } from '../husbandry/animals';
 import type { Choice, Cond, Dialogue, DialogueNode, NpcDef, ShopDef } from './types';
 
 export type * from './types';
@@ -379,6 +381,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.amulet_bone', max: 3 },
       { item: 'item.thread_spool', max: 10 },
       { item: 'item.flute_reed', max: 3 },
+      { item: 'item.mulberry_leaf', max: 30 },
       ...seedStock('shop.mara'),
     ],
   },
@@ -402,12 +405,20 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     ],
   },
   // Seed sellers (POW-M6-02, design/13 section 2). Small purses: they sell more than they buy.
-  'shop.aldo': seedShop('shop.aldo', 'npc.miller', ['food', 'materials']),
+  'shop.aldo': seedShop(
+    'shop.aldo',
+    'npc.miller',
+    ['food', 'materials'],
+    [{ item: 'item.hay', max: 40 }],
+  ),
   'shop.tamsin': seedShop(
     'shop.tamsin',
     'npc.farmer',
     ['food', 'materials'],
-    [{ item: 'item.compost', max: 10 }],
+    [
+      { item: 'item.compost', max: 10 },
+      { item: 'item.hay', max: 40 },
+    ],
   ),
   'shop.hesper': seedShop(
     'shop.hesper',
@@ -547,6 +558,70 @@ function leaseNodes(): Record<string, DialogueNode> {
 
 const LATER: Choice = { text: 'dlg.c_later', next: null };
 
+/**
+ * Edda's lease of the pens by the field (POW-M6-03): one pen or both, then how many weeks ahead.
+ * Each choice of weeks shows only when the purse holds the price, and pays it.
+ */
+function penLeaseNodes(): Record<string, DialogueNode> {
+  const H = HUSBANDRY;
+  const nodes: Record<string, DialogueNode> = {
+    pens: {
+      id: 'pens',
+      text: 'dlg.reeve.pens',
+      choices: [
+        ...Array.from({ length: H.pens }, (_, k) => k + 1).map((n): Choice => ({
+          text: `dlg.reeve.c_pens_${n}`,
+          next: `penweeks_${n}`,
+        })),
+        LATER,
+      ],
+    },
+    pensLeased: { id: 'pensLeased', text: 'dlg.reeve.pensLeased', next: null },
+  };
+  for (let n = 1; n <= H.pens; n++)
+    nodes[`penweeks_${n}`] = {
+      id: `penweeks_${n}`,
+      text: 'dlg.reeve.weeks',
+      choices: [
+        ...Array.from({ length: H.lease.maxWeeks }, (_, k) => k + 1).map((w): Choice => ({
+          text: `dlg.reeve.c_penlease_${n}_${w}`,
+          next: 'pensLeased',
+          if: [{ coin: n * w * H.lease.weekly }],
+          do: [{ leasePens: { pens: n, weeks: w } }],
+        })),
+        LATER,
+      ],
+    };
+  return nodes;
+}
+
+/** "Do you sell animals?": the door into a seller's animal list (POW-M6-03). */
+const ANIMAL_DOOR: Choice = { text: 'dlg.animals.c_ask', next: 'animals' };
+
+/**
+ * A seller's animals (design/13 section 3): one choice per kind they sell, shown when the purse holds
+ * the price. Buying puts the animal in a leased pen. If there is no room, nothing is paid and a toast
+ * says why.
+ */
+function animalNodes(npc: string, shop?: Choice): Record<string, DialogueNode> {
+  return {
+    animals: {
+      id: 'animals',
+      text: 'dlg.animals.list',
+      choices: [
+        ...(shop ? [shop] : []),
+        ...ANIMALS.filter((a) => a.seller === npc).map((a): Choice => ({
+          text: `dlg.animals.c_${a.id.replace(/^animal\./, '')}`,
+          next: null,
+          if: [{ coin: a.price }],
+          do: [{ buyAnimal: a.id }],
+        })),
+        LATER,
+      ],
+    },
+  };
+}
+
 const asked = { request: 'request.clear_pests' } as const;
 const pods = { request: 'request.ember_pods' } as const;
 
@@ -647,6 +722,7 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         do: [{ setFlag: 'met_mara' }],
         choices: [
           { text: 'dlg.mara.c_shop', next: null, do: [{ openShop: 'shop.mara' }] },
+          ANIMAL_DOOR,
           { text: 'dlg.c_bye', next: null },
         ],
       },
@@ -655,9 +731,11 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.mara.again',
         choices: [
           { text: 'dlg.mara.c_shop', next: null, do: [{ openShop: 'shop.mara' }] },
+          ANIMAL_DOOR,
           { text: 'dlg.c_bye', next: null },
         ],
       },
+      ...animalNodes('npc.outfitter'),
     },
   },
   'npc.herbalist': {
@@ -995,10 +1073,16 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         id: 'greet',
         text: 'dlg.miller.greet',
         choices: [
-          { text: 'dlg.miller.c_shop', next: null, do: [{ openShop: 'shop.aldo' }] },
+          // Seed grain, hay and animals are behind one door: Aldo's greeting has many (M6-03).
+          { text: 'dlg.miller.c_trade', next: 'animals' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
+      ...animalNodes('npc.miller', {
+        text: 'dlg.miller.c_shop',
+        next: null,
+        do: [{ openShop: 'shop.aldo' }],
+      }),
     },
   },
   'npc.farmer': {
@@ -1010,9 +1094,11 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.farmer.greet',
         choices: [
           { text: 'dlg.farmer.c_shop', next: null, do: [{ openShop: 'shop.tamsin' }] },
+          ANIMAL_DOOR,
           { text: 'dlg.c_bye', next: null },
         ],
       },
+      ...animalNodes('npc.farmer'),
     },
   },
   'npc.fisher': {
@@ -1022,8 +1108,9 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
       greet: {
         id: 'greet',
         text: 'dlg.fisher.greet',
-        choices: [{ text: 'dlg.c_bye', next: null }],
+        choices: [ANIMAL_DOOR, { text: 'dlg.c_bye', next: null }],
       },
+      ...animalNodes('npc.fisher'),
     },
   },
   'npc.foreman': {
@@ -1060,10 +1147,12 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.reeve.greet',
         choices: [
           { text: 'dlg.reeve.c_field', next: 'field' },
+          { text: 'dlg.reeve.c_pens', next: 'pens' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
       ...leaseNodes(),
+      ...penLeaseNodes(),
     },
   },
 };

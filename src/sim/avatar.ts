@@ -18,6 +18,7 @@ import { newSkills } from './skills';
 import { interactFixture } from './systems/fixtures';
 import { contextTarget } from './systems/interact';
 import { farmCommand, interactField } from './farming';
+import { interactPen, penCommand } from './husbandry';
 import { shareFood } from './cooking';
 import { hintSeen } from './systems/hints';
 import { interactNpc, talk } from './systems/npcs';
@@ -103,13 +104,17 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   }
   applyItemCommand(state, who, c);
   if (c.type === 'interact') {
-    // A plot or the water is used only when nothing else is in front (M6-02).
-    if (contextTarget(state, who) !== null || !interactField(state, who)) {
+    // A plot, a pen or the water is used only when nothing else is in front (M6-02, M6-03).
+    if (
+      contextTarget(state, who) !== null ||
+      (!interactPen(state, who) && !interactField(state, who))
+    ) {
       interactFixture(state, who);
       interactNpc(state, who);
       interactTraveler(state, who);
     }
   } else if (c.type === 'farm') farmCommand(state, who, c);
+  else if (c.type === 'pen') penCommand(state, who, c);
   else if (c.type === 'home') homeCommand(state, who, c);
   else if (c.type === 'shareFood') shareFood(state, who, c.slot);
   else if (c.type === 'hint') hintSeen(state, who, c.id);

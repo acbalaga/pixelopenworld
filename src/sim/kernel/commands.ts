@@ -2,6 +2,7 @@ import { CRAFTING } from '../../content/balance/crafting';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { isDirection, type Direction } from './fixed';
+import { validName } from '../penState';
 
 /** Commands are the only way the outside changes the sim. */
 export type Command =
@@ -110,6 +111,14 @@ export type Command =
     }
   /** Share a dish from the Bag with a Traveler here (M6-04, the "Share food" chip). */
   | { type: 'shareFood'; slot: number }
+  /** A pen at the reeve's field (M6-03): feed, water, clean, collect; pet, brush or name one animal. */
+  | {
+      type: 'pen';
+      op: 'feed' | 'water' | 'clean' | 'collect' | 'pet' | 'brush' | 'name';
+      pen: number;
+      slot?: number;
+      name?: string;
+    }
   /** Challenge a Traveler to a duel (M5-12). */
   | { type: 'duel'; slot: number }
   /** Poke a sleeping Traveler awake (M5-31). */
@@ -396,6 +405,23 @@ export function validateCommand(raw: unknown): Validated {
       if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 4095)
         return { ok: false, reason: 'bad traveler' };
       return { ok: true, command: { type: 'shareFood', slot: r.slot as number } };
+    case 'pen': {
+      const ops = ['feed', 'water', 'clean', 'collect', 'pet', 'brush', 'name'] as const;
+      const op = ops.find((o) => o === r.op);
+      if (!op) return { ok: false, reason: 'bad pen action' };
+      if (!Number.isInteger(r.pen) || (r.pen as number) < 0 || (r.pen as number) > 15)
+        return { ok: false, reason: 'bad pen' };
+      const pen = r.pen as number;
+      if (op === 'feed' || op === 'water' || op === 'clean' || op === 'collect')
+        return { ok: true, command: { type: 'pen', op, pen } };
+      if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 15)
+        return { ok: false, reason: 'bad animal' };
+      const slot = r.slot as number;
+      if (op !== 'name') return { ok: true, command: { type: 'pen', op, pen, slot } };
+      if (typeof r.name !== 'string' || !validName(r.name.trim()))
+        return { ok: false, reason: 'bad name' };
+      return { ok: true, command: { type: 'pen', op, pen, slot, name: r.name.trim() } };
+    }
     case 'guildAsk':
       if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 4095)
         return { ok: false, reason: 'bad traveler' };

@@ -1,4 +1,5 @@
 import { FARMING } from '../balance/farming';
+import { HUSBANDRY } from '../balance/husbandry';
 import { authoredTrialDefs } from './dawnmeadowTrials';
 import { MAP_BALANCE } from '../balance/map';
 import { SKILLS_BALANCE } from '../balance/skills';
@@ -125,7 +126,12 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         family: 'gathering',
         sources: [{ on: 'harvest', base: FARMING.xp.base, firstTime: FARMING.xp.firstTime }],
       },
-      { id: 'skill.husbandry', name: 'Husbandry', family: 'gathering', sources: [] },
+      {
+        id: 'skill.husbandry',
+        name: 'Husbandry',
+        family: 'gathering',
+        sources: [{ on: 'tend', base: HUSBANDRY.xp.base, firstTime: HUSBANDRY.xp.firstTime }],
+      },
       // Crafting.
       {
         id: 'skill.smithing',
@@ -267,7 +273,6 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
  */
 export const PENDING_SKILLS: string[] = [
   // Late skills, M4 to M6.
-  'skill.husbandry',
   'skill.leadership',
   'skill.taming',
 ];

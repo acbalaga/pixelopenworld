@@ -259,13 +259,15 @@ export function water(state: SimState, who: EntityId, i: number): boolean {
   return true;
 }
 
-/** Compost on an empty plot raises its soil by 1; on a growing crop it speeds it until harvest. */
+/** Compost or manure on an empty plot raises its soil by 1; on a growing crop it speeds it until harvest. */
 export function fertilize(state: SimState, who: EntityId, i: number): boolean {
   const p = state.farm.plots[i];
   const inv = getComp(state.entities, who, 'inventory');
   if (!p || !inv || !p.tilled) return false;
   if (!leased(state, p)) return fail(state, who, i, 'lease');
-  if (countItem(inv, 'item.compost') < 1) return fail(state, who, i, 'compost');
+  // Manure from the pens works as compost does (M6-03). Manure goes first: it is the cheaper.
+  const fert = countItem(inv, 'item.manure') > 0 ? 'item.manure' : 'item.compost';
+  if (countItem(inv, fert) < 1) return fail(state, who, i, 'compost');
   if (p.crop) {
     if (p.fert || isRipe(state, p)) return false;
     settle(state, p);
@@ -274,7 +276,7 @@ export function fertilize(state: SimState, who: EntityId, i: number): boolean {
     if (p.soil >= F.soilMax) return false;
     p.soil++;
   }
-  removeItem(inv, 'item.compost', 1);
+  removeItem(inv, fert, 1);
   emit(state.events, { type: 'farmed', who, plot: i, op: 'fertilize' });
   return true;
 }
@@ -466,7 +468,7 @@ export function plotAtTile(state: SimState, tx: number, ty: number): number {
 }
 
 /** The tile just ahead of the avatar's feet. */
-function tileAhead(state: SimState, who: EntityId): { tx: number; ty: number } | null {
+export function tileAhead(state: SimState, who: EntityId): { tx: number; ty: number } | null {
   const a = getComp(state.entities, who, 'avatar');
   const p = getComp(state.entities, who, 'pos');
   if (!a || !p) return null;

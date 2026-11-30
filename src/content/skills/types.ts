@@ -14,6 +14,8 @@ export type XpEvent =
   | 'gather'
   /** A crop harvested from a plot (M6-02). The first-time subject is the crop. */
   | 'harvest'
+  /** An animal tended: fed, watered, a pen cleaned, petted, brushed, goods collected (M6-03). The first-time subject is the kind. */
+  | 'tend'
   | 'craft'
   | 'repair'
   | 'haggle'
@@ -110,6 +112,8 @@ export type TrialObjective =
   | { kind: 'carry'; item: string; place: string; phases?: DayPhase[] }
   /** Harvest `distinct` different crops, at least one of them at `minQuality` or better (M6-02). */
   | { kind: 'harvest'; distinct: number; minQuality: Quality }
+  /** Collect goods from `kinds` different kinds of animal, each from a pen with an animal at `minHearts` or more (M6-03). */
+  | { kind: 'tend'; kinds: number; minHearts: number }
   /** Read `count` different tablets from this list (copying what they say). */
   | { kind: 'read'; fixtures: string[]; count: number };
 

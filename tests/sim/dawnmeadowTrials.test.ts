@@ -43,10 +43,10 @@ const passed = (s: SimState, me: number, skill: string): boolean =>
   trialPassed(s.entities.comps.skills[me]!, skill, 15);
 
 describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
-  it('are twenty seven, for twenty seven different skills that exist, each a rank 15 Trial of its own', () => {
-    // Twenty six from M4-12, and Farming with Tamsin from M6-02.
-    expect(AUTHORED_TRIALS).toHaveLength(27);
-    expect(new Set(AUTHORED_TRIALS.map((t) => t.skill)).size).toBe(27);
+  it('are twenty eight, for twenty eight different skills that exist, each a rank 15 Trial of its own', () => {
+    // Twenty six from M4-12, Farming with Tamsin from M6-02, and Husbandry with Tamsin from M6-03.
+    expect(AUTHORED_TRIALS).toHaveLength(28);
+    expect(new Set(AUTHORED_TRIALS.map((t) => t.skill)).size).toBe(28);
     for (const t of AUTHORED_TRIALS) {
       expect(SKILLS[t.skill], t.skill).toBeDefined();
       const def = TRIALS[`trial.${name(t.skill)}.15`]!;
@@ -219,6 +219,24 @@ describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
         feed(s, harvested(crops[crops.length - 1]!.id, 0));
         expect(passed(s, me, t.skill), 'ten crops, none Fine').toBe(false);
         feed(s, harvested(crops[2]!.id, o.minQuality));
+      } else if (o.kind === 'tend') {
+        // Goods from two kinds, each from a pen with an animal at two hearts. Below that, or the
+        // same kind twice, does not count.
+        const got = (kind: string, hearts: number): SimEvent => ({
+          type: 'goodsCollected',
+          who: me,
+          pen: 0,
+          kind,
+          qty: 2,
+          hearts,
+        });
+        feed(s, got('animal.hen', o.minHearts - 1));
+        feed(s, got('animal.cow', o.minHearts - 1));
+        expect(passed(s, me, t.skill), 'too few hearts').toBe(false);
+        feed(s, got('animal.hen', o.minHearts));
+        feed(s, got('animal.hen', o.minHearts + 1));
+        expect(passed(s, me, t.skill), 'one kind').toBe(false);
+        feed(s, got('animal.cow', o.minHearts));
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t.skill), 'passed').toBe(true);
     });
