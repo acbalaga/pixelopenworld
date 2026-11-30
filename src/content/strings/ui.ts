@@ -638,6 +638,7 @@ export const UI_STRINGS = {
       XP_EXCEEDS_EARNED: 'A skill holds more experience than was ever earned.',
       ITEMS_EXCEED_MADE: 'The bag holds more of an item than was ever made.',
       HARVEST_IMPLAUSIBLE: 'More was harvested than the field could have grown.',
+      ANIMAL_IMPLAUSIBLE: 'More came from the pens than the animals could have given.',
       MILL_MISMATCH: 'The flour milled does not match what the mill was paid.',
       HOME_LAYOUT: 'The furniture in a room breaks the rules of the room.',
       FISH_RECORD: 'The fishing records do not match the fish landed.',

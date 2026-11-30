@@ -16,6 +16,7 @@ import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
+import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
 import { newHome, normalHome, type HomeState } from './homeState';
 import { newFishing, normalFishing, type Fight, type FishingState } from './fishState';
 import { livesFromText, livesToText } from './travelers/codec';
@@ -331,7 +332,7 @@ export interface TrialProgress {
   n: number;
   t0: number;
   bad?: number[];
-  /** A `harvest` objective: the different crops harvested so far (M6-02). */
+  /** A `harvest` objective: the different crops harvested so far (M6-02). A `tend` objective: the kinds (M6-03). */
   crops?: string[];
 }
 
@@ -689,6 +690,8 @@ export interface SimState {
   fishing: FishingState;
   /** The furniture standing in the player's rooms (M6-07). */
   home: HomeState;
+  /** The pens at the reeve's field and the animals in them (M6-03). Saved. */
+  husbandry: HusbandryState;
   /** Transient. World events running now (M5-11): rebuilt from the calendar after a load. */
   worldEvents?: WorldEventsState | undefined;
   /** Transient. A market day is on (M5-11 sets it): more demand and more Traveler stock. */
@@ -780,6 +783,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     farm: newFarm(),
     fishing: newFishing(),
     home: newHome(),
+    husbandry: newHusbandry(),
     events: createEventQueue(),
     world: null,
   };
@@ -848,6 +852,7 @@ function persistent(state: SimState): Omit<
     farm: state.farm,
     fishing: state.fishing,
     home: state.home,
+    husbandry: state.husbandry,
   };
 }
 
@@ -873,6 +878,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     farm?: FarmState;
     fishing?: FishingState;
     home?: HomeState;
+    husbandry?: HusbandryState;
   };
   if (
     typeof raw?.tick !== 'number' ||
@@ -905,6 +911,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     fishing: normalFishing(raw.fishing),
     // A state from before rooms has the inn room as it begins: a bed and a chest.
     home: normalHome(raw.home),
+    // A state from before husbandry has two empty, unleased pens.
+    husbandry: normalHusbandry(raw.husbandry),
     events: createEventQueue(),
     world,
   };

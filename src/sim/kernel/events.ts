@@ -271,6 +271,20 @@ export type SimEvent =
   | { type: 'milled'; who: number }
   | { type: 'campMeal'; who: number; item: string; slots: number[] }
   | { type: 'foodShared'; who: number; slot: number; item: string }
+  /** Husbandry (M6-03): a pen was worked, opened, refused; an animal bought; goods collected; the lease. */
+  | {
+      type: 'tended';
+      who: number;
+      pen: number;
+      op: 'feed' | 'water' | 'clean' | 'collect' | 'pet' | 'brush';
+      kind: string;
+      slot: number;
+    }
+  | { type: 'penOpened'; who: number; pen: number }
+  | { type: 'penRefused'; who: number; pen: number; why: string }
+  | { type: 'animalBought'; who: number; pen: number; kind: string }
+  | { type: 'goodsCollected'; who: number; pen: number; kind: string; qty: number; hearts: number }
+  | { type: 'pensLeased'; who: number; pens: number; weeks: number; coin: number }
   /** The party finder in the square was used (M5-07). */
   | { type: 'partyBoardOpened'; id: number; who: number }
   /** A letter arrived, or a letter's gift was claimed (M5-12). */

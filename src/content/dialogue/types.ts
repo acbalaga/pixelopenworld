@@ -40,6 +40,10 @@ export type Effect =
   | { takeItem: string; qty: number }
   /** Leases the first `plots` plots of the reeve's field for `weeks` more weeks, paid now (M6-02). */
   | { lease: { plots: number; weeks: number } }
+  /** Leases the first `pens` pens for `weeks` more weeks, paid now (M6-03). */
+  | { leasePens: { pens: number; weeks: number } }
+  /** Buys one animal of this kind into a leased pen, paid now (M6-03). */
+  | { buyAnimal: string }
   /** Aldo mills wheat to flour for a fee (M6-04). */
   | { mill: true };
 

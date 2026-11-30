@@ -141,6 +141,7 @@ export const SKILLS_READS = [
   'parried',
   'gathered',
   'harvested',
+  'tended',
   'crafted',
   'repaired',
   'eaten',
@@ -317,6 +318,8 @@ export function skillsSystem(state: SimState): void {
         practice(state, who, { on: 'gather', tag: e.tag, tier: e.tier, subject: e.item });
       } else if (e.type === 'harvested' && e.who === who) {
         practice(state, who, { on: 'harvest', tag: undefined, tier: e.tier, subject: e.crop });
+      } else if (e.type === 'tended' && e.who === who) {
+        practice(state, who, { on: 'tend', tag: undefined, tier: 1, subject: e.kind });
       } else if (e.type === 'crafted' && e.id === who) {
         // Every craft sends the craft event with its own tag (cooking, smithing, ...).
         practice(state, who, { on: 'craft', tag: e.tag, tier: e.tier, subject: e.recipe });

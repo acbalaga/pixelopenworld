@@ -1,4 +1,5 @@
 import { FARMING } from '../../content/balance/farming';
+import { HUSBANDRY } from '../../content/balance/husbandry';
 import { CROP_LIST } from '../../content/farming/crops';
 
 /**
@@ -144,6 +145,8 @@ const RATES: Record<XpSource['on'], number> = {
   gather: GATHER_EVENTS_PER_SECOND,
   /** A harvest is one command a plot. */
   harvest: FARMING.harvestsPerSecond,
+  /** A tend is one command an animal or a pen. */
+  tend: HUSBANDRY.tendsPerSecond,
   craft: COOK_EVENTS_PER_SECOND,
   sprint: SPRINT_EVENTS_PER_SECOND,
   outdoorsNight: NIGHT_HOURS_PER_SECOND,

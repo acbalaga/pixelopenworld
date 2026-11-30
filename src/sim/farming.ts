@@ -466,7 +466,7 @@ export function plotAtTile(state: SimState, tx: number, ty: number): number {
 }
 
 /** The tile just ahead of the avatar's feet. */
-function tileAhead(state: SimState, who: EntityId): { tx: number; ty: number } | null {
+export function tileAhead(state: SimState, who: EntityId): { tx: number; ty: number } | null {
   const a = getComp(state.entities, who, 'avatar');
   const p = getComp(state.entities, who, 'pos');
   if (!a || !p) return null;

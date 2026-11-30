@@ -12,6 +12,7 @@ import { px } from '../kernel/fixed';
 import { offerTrial } from '../skills';
 import { addRenown } from '../renown';
 import { lease } from '../farming';
+import { buyAnimal, leasePens } from '../husbandry';
 import { mill } from '../cooking';
 import { onTalk, startRequest, turnIn } from './requests';
 import { deliverTrials } from './trials';
@@ -69,6 +70,8 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('renown' in e) addRenown(state, who, RB.homeRegion, e.renown);
   else if ('rumor' in e) hearRumor(state, who, e.rumor);
   else if ('lease' in e) lease(state, who, e.lease.plots, e.lease.weeks);
+  else if ('leasePens' in e) leasePens(state, who, e.leasePens.pens, e.leasePens.weeks);
+  else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('mill' in e) mill(state, who);
   else if ('takeItem' in e) {
     const inv = getComp(state.entities, who, 'inventory');

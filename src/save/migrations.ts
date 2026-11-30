@@ -775,6 +775,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 38, sim: serializeState(s) };
   },
+  /**
+   * 38 to 39 (M6-03): the sim gains `husbandry`, the pens at the reeve's field. A save made before
+   * has leased no pen and keeps no animal. Eggs, milk and truffles already in the bag were made by
+   * the ledger and stay.
+   */
+  38: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 39, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */
