@@ -319,8 +319,32 @@ function reeveField(): StampV2 {
   return b.toStamp('reeve_field');
 }
 
+/** Where each pen's inside starts in its stamp (its fixture's tile): two pens side by side. */
+export const PEN_ORIGINS: readonly (readonly [number, number])[] = [
+  [1, 1],
+  [9, 1],
+];
+
+/**
+ * The reeve's pens (POW-M6-03), south of the field: two fenced pens, each 5 x 4 tiles inside, a
+ * gate in the middle of the north fence, a path between them. The troughs and the animals are
+ * drawn from the pen's state.
+ */
+function reevePens(): StampV2 {
+  const b = new StampBuilder(15, 6);
+  PEN_ORIGINS.forEach(([x, y], i) => {
+    b.fence(x - 1, y - 1, x + 5, y - 1, [3]);
+    b.fence(x - 1, y + 4, x + 5, y + 4);
+    b.fence(x - 1, y - 1, x - 1, y + 4);
+    b.fence(x + 5, y - 1, x + 5, y + 4);
+    b.place(`fixture.pen_${i}`, x, y);
+  });
+  return b.toStamp('reeve_pens');
+}
+
 export const DAWNMEADOW_STAMPS: StampV2[] = [
   reeveField(),
+  reevePens(),
   whisperwoodEdge(),
   millbrook(),
   reedmouth(),

@@ -283,6 +283,7 @@ export type SimEvent =
   | { type: 'penOpened'; who: number; pen: number }
   | { type: 'penRefused'; who: number; pen: number; why: string }
   | { type: 'animalBought'; who: number; pen: number; kind: string }
+  | { type: 'animalNamed'; who: number; pen: number; slot: number }
   | { type: 'goodsCollected'; who: number; pen: number; kind: string; qty: number; hearts: number }
   | { type: 'pensLeased'; who: number; pens: number; weeks: number; coin: number }
   /** The party finder in the square was used (M5-07). */

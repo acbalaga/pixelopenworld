@@ -120,7 +120,10 @@ function penDay(state: SimState, k: number, p: Pen, d: number, gentle: boolean):
         a.progress -= H.unit;
         const bonus = hearts >= H.bonusHearts ? def.bonus : null;
         addReady(p, def.good, bonus?.kind === 'quality' ? bonus.q : 0);
-        if (bonus?.kind === 'extra' && hash01(state.seed, k * 8 + slot, 6303, d) * 100 < bonus.chancePct)
+        if (
+          bonus?.kind === 'extra' &&
+          hash01(state.seed, k * 8 + slot, 6303, d) * 100 < bonus.chancePct
+        )
           addReady(p, bonus.item, 0);
       }
       a.mood = Math.min(M.max, a.mood + M.fedDay);
@@ -196,7 +199,9 @@ export function buyAnimal(state: SimState, who: EntityId, kind: string): boolean
   const p = state.husbandry.pens[pen]!;
   spendCoin(state, who, def.price, 'animal');
   if (p.animals.length === 0) p.kind = kind;
-  const n = Math.floor(hash01(state.seed, pen * 8 + p.animals.length, 6301, state.worldTick) * ANIMAL_NAMES.length);
+  const n = Math.floor(
+    hash01(state.seed, pen * 8 + p.animals.length, 6301, state.worldTick) * ANIMAL_NAMES.length,
+  );
   p.animals.push({
     kind,
     name: ANIMAL_NAMES[n] ?? 'Clover',
@@ -297,7 +302,13 @@ export function clean(state: SimState, who: EntityId, k: number): boolean {
 }
 
 /** Pets or brushes one animal, each once an in-game day. */
-export function touch(state: SimState, who: EntityId, k: number, slot: number, op: 'pet' | 'brush'): boolean {
+export function touch(
+  state: SimState,
+  who: EntityId,
+  k: number,
+  slot: number,
+  op: 'pet' | 'brush',
+): boolean {
   const p = state.husbandry.pens[k];
   const a = p?.animals[slot];
   if (!p || !a) return false;
@@ -329,12 +340,18 @@ export function collect(state: SimState, who: EntityId, k: number): boolean {
   return tended(state, who, k, 'collect', p.kind ?? '');
 }
 
-
 /** Names one animal. */
-export function rename(state: SimState, k: number, slot: number, name: string): boolean {
+export function rename(
+  state: SimState,
+  who: EntityId,
+  k: number,
+  slot: number,
+  name: string,
+): boolean {
   const a = state.husbandry.pens[k]?.animals[slot];
   if (!a || !validName(name.trim())) return false;
   a.name = name.trim();
+  emit(state.events, { type: 'animalNamed', who, pen: k, slot });
   return true;
 }
 
@@ -357,7 +374,9 @@ export function penCommand(
     case 'brush':
       return c.slot !== undefined && touch(state, who, c.pen, c.slot, c.op);
     case 'name':
-      return c.slot !== undefined && c.name !== undefined && rename(state, c.pen, c.slot, c.name);
+      return (
+        c.slot !== undefined && c.name !== undefined && rename(state, who, c.pen, c.slot, c.name)
+      );
   }
 }
 
