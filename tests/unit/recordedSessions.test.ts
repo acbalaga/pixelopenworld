@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ITEMS } from '../../src/content/items';
+import { clearStatus } from '../../src/sim/statuses';
 import { validateSave } from '../../src/save/integrity';
 import { spawnNode } from '../../src/sim/items';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
@@ -244,7 +246,17 @@ describe('recorded sessions: honest play is never flagged', () => {
       if (!bossDown && loops === 3) {
         // Rested, and the boss already worn down: the fight itself is the real combat system.
         const pools = run.s.entities.comps.pools[run.me]!;
+        // Shaken (POW-M6-26) wears off with rest: the bot waits it out before the boss.
+        clearStatus(run.s, run.me, 'shaken');
+        // Deaths wear gear 15% each (POW-M6-26) and a broken weapon hits for half, so the bot has
+        // it mended at the smith, as a player would, before the boss.
+        for (const st of Object.values(run.s.entities.comps.inventory[run.me]!.equipment)) {
+          const max = st ? ITEMS[st.item]?.durability : undefined;
+          if (st && max !== undefined) st.dur = max;
+        }
         pools.hp = pools.hpMax;
+        pools.sta = pools.staMax;
+        pools.foc = pools.focMax;
         // The boss starts in reach: the bot never walks, and a boss that shells it from range turns
         // the fight into a race that any balance change can flip.
         run.fight(BOSS, { hpOverride: 8, eatBelow: 40, gap: 3 });
