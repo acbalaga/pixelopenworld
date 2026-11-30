@@ -11,19 +11,14 @@ import { buyPrice } from '../../src/sim/economy';
 /** Sim minutes the fight loop is measured over. The run is seeded, so the number is fixed. */
 const FIGHT_MINUTES = 20;
 
-/**
- * Coin the fight loop earns each minute: coin held plus coin spent, over the window. Coin left
- * as an Echo is not income the player kept (POW-M6-26 raised it to 20%), so it is not added back.
- */
+/** Coin the fight loop earns each minute: coin held plus coin spent, over the window. */
 function fightCoinPerMinute(): number {
   const run = new Run(FIGHT.seed);
   FIGHT.setup?.(run);
   let n = 0;
   while (run.ticks < FIGHT_MINUTES * TIME.ticksPerMinute) FIGHT.step(run, n++);
   const held = run.s.entities.comps.avatar[run.me]!.coin;
-  const spent = Object.entries(run.s.ledger.coinSpent)
-    .filter(([k]) => k !== 'echo')
-    .reduce((a, [, b]) => a + b, 0);
+  const spent = Object.values(run.s.ledger.coinSpent).reduce((a, b) => a + b, 0);
   return (held + spent) / (run.ticks / TIME.ticksPerMinute);
 }
 
