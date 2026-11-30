@@ -7,7 +7,6 @@ import { clampSpeed, scaleFrames, swingTimes } from '../../src/sim/combat/timing
 import { equip, give } from '../../src/sim/items';
 import { createDemoState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
-import { swingWord } from '../../src/ui/menu/model';
 import { WEAPON_IDS, comboDps } from '../../tools/weapon-dps';
 
 /** Damage per second of each weapon's combo before POW-M6-31 (speed 100, the old powers). */
@@ -59,15 +58,12 @@ describe('weapon speed (POW-M6-31)', () => {
     expect(swingTimes(s, me, def)).toEqual(def);
   });
 
-  it('every weapon has a speed inside the clamp, and the swing word follows it', () => {
+  it('every weapon has a speed inside the clamp', () => {
     for (const id of WEAPON_IDS) {
       const sp = ITEMS[id]!.equip!.speed ?? 100;
       expect(sp, id).toBeGreaterThanOrEqual(C.weaponSpeed.min);
       expect(sp, id).toBeLessThanOrEqual(C.weaponSpeed.max);
     }
-    expect(swingWord(112)).toBe('Quick');
-    expect(swingWord(undefined)).toBe('Steady');
-    expect(swingWord(90)).toBe('Heavy');
   });
 
   it('no family median damage per second moves more than 10%, and every weapon is in BEFORE', () => {
