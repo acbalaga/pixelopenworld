@@ -10,14 +10,14 @@ Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md
 
 ## Order of work
 
-| Wave  | Tickets                                    | Notes                                                                                                     |
-| ----- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| A     | 20, 21, 22, 23                             | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                          |
-| B     | 02, then 04. 05 and 07 in parallel with 02 | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                          |
-| G6a   | 12, then the owner check                   | 12 needs 02, 04, 05 and 07.                                                                               |
-| C     | 03, 13, 09, then 06, 08, 10, 11            | Starts after G6a passes. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. |
-| D     | 24 (done, PR #195), then 25 to 32          | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                              |
-| Close | the M6 review (D33)                        | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.    |
+| Wave  | Tickets                                                      | Notes                                                                                                                                                        |
+| ----- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A     | 20, 21, 22, 23                                               | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                             |
+| B     | 02, then 04. 05 and 07 in parallel with 02                   | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                                                                             |
+| G6a   | 12, then the owner check                                     | 12 needs 02, 04, 05 and 07.                                                                                                                                  |
+| C     | 03 (done, PR #197), 13, 09, then 06, 08, 10, 11, then 33, 34 | Started after G6a. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. 33 and 34 are the M6-03 loose ends and can run any time. |
+| D     | 24 (done, PR #195), then 25 to 32                            | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                                                                                 |
+| Close | the M6 review (D33)                                          | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.                                                       |
 
 **Save schema bumps serialize.** M6 starts at schema 35. Tickets 02, 03, 05, 06, 07, 08, 09, 10, 11 and 13 each bump it. Whichever merges later rebases, takes the next number, and re-exports its fixture from main as it stands then. One migration per step. Record the numbers here when the milestone closes.
 
@@ -49,6 +49,16 @@ Answers to the design queries in `docs/proposals/g6a-playtest-1.md` (section 2):
 - 2.8 Not reproduced. Watch for it in the M6 review; no ticket.
 - 2.9 Pell sells two pattern books (POW-M6-30).
 - 2.10 Map: a request that names a settlement marks it once accepted, and a found place label on the map can be tapped to highlight the place (POW-M6-28).
+
+## Decisions folded in (POW-M6-03 review, owner, 2026-11-30)
+
+Settled in PR #197 and kept. Every number is in `src/content/balance/husbandry.ts` and can be retuned without a planning decision.
+
+- A day without water counts as a day without feed (no good, mood falls).
+- The mood floor of 30 holds online as well as away, so one formula settles both.
+- A pen is tended from inside it or from outside facing its fence (`penAtTile` counts the fence ring).
+- Prices: hen 40, duck 50, rabbit 60, silk moths 90, sheep 120, goat 140, pig 160, cow 220. A pen is 15 coin a week.
+- Hay is sold by Aldo and Tamsin. Cutting it with a sickle is POW-M6-33.
 
 ## Decisions folded in (M5 closeout, 2026-11-27)
 
@@ -184,7 +194,7 @@ Acceptance: the owner can run it without help (the owner confirms in the PR).
 
 ### POW-M6-03 Husbandry
 
-Size: M Depends: POW-M6-02, Gate G6a Status: READY
+Size: M Depends: POW-M6-02, Gate G6a Status: DONE (PR #197, schema 39)
 Refs: design/05-life-systems (Farming and husbandry), design/13-life-content (3), design/11-skill-table (Husbandry)
 
 Goal: animals that produce and bond.
@@ -195,7 +205,7 @@ Scope:
 - **Animals** per 13 section 3, as data in `src/content/husbandry/animals.ts`. New items: every good, hay, mulberry leaf, manure (fertilizer, M6-02 reads it).
 - **Output** per the formula in 13 section 3, as a pure function of world ticks and pen state, online or offline the same.
 - **Bond** hearts per animal, shown on a small card when you pet one. Naming an animal.
-- **Husbandry Trial 15** with Tamsin: collect goods from 3 kinds of animal at bond 2.
+- **Husbandry Trial 15** with Tamsin: collect goods from 2 kinds of animal at bond 2. (Owner, 2026-11-30: three kinds was impossible with two pens of one kind each and the band 0 limit of two kinds.)
 
 Out of scope: breeding (later). Homestead pens (08).
 Save: pens (kind, animals with name, mood, bond, last fed and petted ticks, trough levels). Schema bump with a migration and a fixture test.
@@ -646,3 +656,56 @@ Acceptance:
 - Migration fixture test: an old save with a bow loads with 200 T0; one without a bow loads with none.
 - `balance:ci` re-run with T0 arrows: Archery DPS unchanged from POW-M6-31's baseline.
 - Phone screenshot of the quiver count on the HUD.
+
+## POW-M6-03 loose ends
+
+Two small tickets from the PR #197 follow-ups. Neither changes saved state. Both can run at any time, alone or in parallel.
+
+### POW-M6-33 Hay from the meadow, and rabbit wool spun to thread
+
+Size: S Depends: POW-M6-03 Status: READY
+Refs: design/13-life-content (3: "Hay comes from cutting grass on the field and homestead (sickle), or from Aldo"), `src/content/items/recipes.ts` (`NODES`, `make`, `MIN`), `src/content/sprites/gen/nodes.ts`, `src/content/world/regions/dawnmeadow/spec.ts` (`at(...)` placements), `tests/unit/items.test.ts`
+
+Goal: hay can be cut by hand, and rabbit wool has a use.
+Scope:
+
+- **A hay node.** Add `node.hay_meadow` to `NODES`, modelled on `node.flax_patch`: `tag: 'foraging'`, `workAnim: 'work_reach'`, `tier: 1`, `tool: 'sickle'`, `yields: [{ item: 'item.hay', weight: 1 }]`, `respawn: 24 * MIN` (half an in-game day; `MIN` is one real minute in ticks). Read how the gathering system uses `tool` before relying on it. If a node with a `tool` can still be worked without one, say so in the PR and keep it that way. Do not change the gathering system.
+- **Its sprites.** `node.hay_meadow` (tall pale gold grass, ready) and `node.hay_meadow_spent` (short stubble), drawn in `src/content/sprites/gen/nodes.ts` the way `flax_patch` is. They must pass the lookalike test.
+- **Three placements** next to the pens, on open grass south of them: `at('node.hay_meadow', 222, 218)`, `at('node.hay_meadow', 226, 218)`, `at('node.hay_meadow', 234, 218)` in the Dawnmeadow spec's placement list near the other `node.*` lines. Run `npm run bake:world`. If the bake reports a tile as blocked, move that node one tile along row 218 and say which in the PR.
+- **Rabbit wool to thread.** Add `make('tailoring', LOOM, 1, 'item.thread_spool', [['item.rabbit_wool', 2]], 'experiment', 2)` beside the silk cloth recipe. Check first that no recipe already has id `recipe.thread_spool` (`make` builds the id from the result). If one does, stop and raise a Design Query instead.
+- **Words.** Update the descriptions: `item.rabbit_wool.desc` in `src/content/strings/husbandry.ts` ("Two spin to thread at a loom."), and `item.hay.desc` ("Sheep, goats and cows eat it. Cut it by the pens with a sickle, or buy it from Aldo or Tamsin.").
+
+Out of scope: hay on the homestead (POW-M6-08 adds its own), any new tool, changes to the pen rules.
+Save: none (nodes are world objects; node state already rides in chunk deltas).
+Integrity: none new. Hay from the node is the `gather` source, and the integrity sources pick it up from `NODES` already (`src/save/integrity/sources.ts`). The thread recipe is `craft`.
+Acceptance:
+
+- `tests/unit/items.test.ts` node count goes from 16 to 17 and the recipe count from 202 to 203, each with a comment naming this ticket.
+- A sim test: an avatar with a sickle working `node.hay_meadow` gets `item.hay` from the `gather` source, and the node is spent until its respawn.
+- A test: crafting the thread recipe at a loom turns 2 rabbit wool into 2 thread spools.
+- `npm run bake`, `npm run bake:world`, then `bake:check` and `bake:world:check` report up to date.
+- The three nodes are in the baked world near the pens. The PR has the world tile list from the bake, and a dev-server screenshot at `?at=228,217` showing them.
+- `npm run verify` passes.
+
+### POW-M6-34 Travelers talk about their animals
+
+Size: S Depends: POW-M6-03 Status: READY
+Refs: design/12-travelers (4, chat), `src/content/chat/templates/season.ts` (the pattern to copy), `src/content/chat/slots.ts`, `src/content/chat/types.ts`, `src/content/chat/templates/index.ts`, `src/sim/chat/engine.ts` (`cropInSeason` and the `state.season` option), `src/content/husbandry/animals.ts`, `src/content/strings/husbandry.ts` (`ANIMAL_NAMES`)
+
+Goal: the crowd mentions pens and animals the way it mentions crops, so husbandry feels like something other people do too.
+Scope:
+
+- **A new trigger `state.animals`**, added the way POW-M6-02 added `state.season`: the trigger name in `src/content/chat/types.ts`, its slots in `src/content/chat/slots.ts` (`[...base, 'item', 'time', 'place']`), and the template list in `templates/index.ts`.
+- **The slot fill.** In `src/sim/chat/engine.ts`, beside `cropInSeason`, add `animalGood(c, d)`. It picks one entry of `ANIMALS` with the dice `d` and returns the item name of its `good` (for example "Egg", "Wool Tuft"). Use the same `itemName` helper. Never return a name that is not in `ANIMALS`.
+- **When it fires.** Push `['state.animals', 0.8, 'animals']` to the options under the same condition as `state.season` (a Traveler whose focus has a gathering or crafting skill). The weight 0.8 keeps it a little rarer than crop talk.
+- **Templates** in a new `src/content/chat/templates/animals.ts`: 8 templates, ids `animals.pen.n01` to `n08`, with the same `when` archetypes as `SEASON`. Mix kinds as in season.ts: 5 `banter`, 2 `trade`, 1 `question`. One to three variants each, lowercase chat register like the season lines, `{item}` used in at least six of them. Ideas to write from (do not copy word for word): collecting `{item}` before work, a hen that will not lay when nobody pets it, hay prices at Aldo's, selling `{item}` (trade), asking who sells mulberry leaf (question), naming an animal after a friend, a goat that ate someone's hat.
+- Every line follows the chat rules already tested: no em dashes, no hidden-layer words, nothing that names an unbaked region (D25).
+
+Out of scope: Travelers owning or tending animals in the sim, animal sprites near Travelers, new chat glyphs.
+Save: none. Integrity: none.
+Acceptance:
+
+- The existing chat template validators pass with the 8 new templates (ids unique, slots allowed for the trigger, no em dashes).
+- A unit test: `animalGood` over 200 dice values returns only item names of goods in `ANIMALS`, and returns each good at least once.
+- A unit test: with a gathering-focus Traveler in a seeded crowd, a `state.animals` line appears within a bounded number of chat rolls, and a Traveler with no gathering or crafting focus never says one. There is no `state.season` test to copy; build it the way `tests/unit/chatBrags.test.ts` drives the chat system, and state the roll bound you chose and why in the PR.
+- `npm run verify` passes. If a pinned template count in a test moves, the PR names the test and the new number.
