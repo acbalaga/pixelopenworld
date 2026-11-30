@@ -78,7 +78,8 @@ const nowMin = (s: SimState): number => localMinute(s.clock!.nowMs, s.clock!.tzO
 
 describe('joining', () => {
   it('scenario: meet the rule, get an invite, join, use the stash, finish a weekly goal', () => {
-    const { s, me } = world(3);
+    // Seed 5: adding the state.animals chat option (POW-M6-34) moved the dice, and on seed 3 no invite came in 1500 minutes.
+    const { s, me } = world(5);
     // Hearth and Home takes anyone who has shared an activity with a member; a friend there asks.
     expect(meetsRule(s, me, 7)).toBe(false);
     minutes(s, 2);

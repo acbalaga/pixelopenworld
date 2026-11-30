@@ -297,7 +297,7 @@ describe('chips over a simulated day', () => {
   it('every line that offers chips offers 2 to 4, each with a valid reply for that speaker', () => {
     const s = world(3);
     const ids = identitiesOf(3);
-    const seen = step(s, 30 * 60 * 6);
+    const seen = step(s, 30 * 60 * 18);
     const offered = seen.filter((l) => l.chips.length > 0);
     expect(offered.length).toBeGreaterThan(0);
     for (const l of offered) {
