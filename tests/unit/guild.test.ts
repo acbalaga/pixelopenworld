@@ -224,7 +224,8 @@ describe('the stash', () => {
 describe('guild chat', () => {
   /** Guild chat over an evening, 19:00 to 23:00, with the player in a guild. */
   function evening(guild: number): string[] {
-    const { s } = world(7);
+    // Seed 9: new items and recipes move the seeded dice, and seed 7 left the Lantern Players too few lines.
+    const { s } = world(9);
     s.guild = { ...newGuildState(), id: guild };
     const ids = identitiesOf(s.seed);
     const out: string[] = [];
