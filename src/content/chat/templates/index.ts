@@ -9,6 +9,7 @@ import { QA } from './qa';
 import { TALK } from './talk';
 import { TRADE } from './trade';
 import { WEATHER } from './weather';
+import { ANIMALS_CHAT } from './animals';
 import { SEASON } from './season';
 import { MEAL } from './meal';
 import { REACTIONS } from './reactions';
@@ -29,6 +30,7 @@ export const TEMPLATES: readonly ChatTemplate[] = [
   ...QA,
   ...WEATHER,
   ...SEASON,
+  ...ANIMALS_CHAT,
   ...MEAL,
   ...TALK,
   ...DEEDS,

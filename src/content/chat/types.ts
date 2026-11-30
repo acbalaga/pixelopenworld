@@ -48,6 +48,8 @@ export const TRIGGERS = [
   'state.phase',
   /** A crop in season (M6-02): `{item}` is one that can be planted now. */
   'state.season',
+  /** Animals at the pens (M6-34): `{item}` is the good one of them gives, such as an egg. */
+  'state.animals',
   /** The player cooked for the party at the camp pot (M6-04): `{item}` is the dish. */
   'party.meal',
   'state.idle',
