@@ -4,6 +4,7 @@ import { ATTACKS } from '../content/combat/attacks';
 import { PLACE_SPOTS } from '../content/people/placeSpots';
 import { findAvatar } from '../shared/summary';
 import { startComboStep } from './combat/commands';
+import { swingTimes } from './combat/timing';
 import type { EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
@@ -251,7 +252,8 @@ export function pitBoutSystem(state: SimState): void {
     ] as const) {
       const f = state.entities.comps.fighter[id];
       const def = f?.atk ? ATTACKS[f.atk] : undefined;
-      if (f && def && f.state === 'attack' && f.t === def.windup) land(state, bout, slot);
+      if (f && def && f.state === 'attack' && f.t === swingTimes(state, id, def).windup)
+        land(state, bout, slot);
     }
     const la = lost(bout.hp0.a, state.entities.comps.pools[ea]!.hp);
     const lb = lost(bout.hp0.b, state.entities.comps.pools[eb]!.hp);

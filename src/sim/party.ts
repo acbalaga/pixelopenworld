@@ -11,6 +11,7 @@ import { DUNGEONS } from '../content/world/dungeons';
 import { ACTIVITIES } from '../content/travelers/types';
 import { findAvatar } from '../shared/summary';
 import { applyFighterCommand, startComboStep } from './combat/commands';
+import { swingTimes } from './combat/timing';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { px, SUBPX, type Direction } from './kernel/fixed';
@@ -918,8 +919,8 @@ export function partyEntTick(
       ent.face = cardinal(tp.x - here.x, tp.y - here.y, ent.face);
       startComboStep(state, id);
       const def = f.atk ? ATTACKS[f.atk] : undefined;
-      m.nextSwing =
-        state.tick + (def ? def.windup + def.active + def.recover : 20) + k.swingGapTicks;
+      const t = def ? swingTimes(state, id, def) : null;
+      m.nextSwing = state.tick + (t ? t.windup + t.active + t.recover : 20) + k.swingGapTicks;
       ent.mode = 'fight';
       ent.still = 0;
       return true;

@@ -130,6 +130,8 @@ export interface Combatant {
   weapon: string;
   power: number;
   defense: number;
+  /** Swing speed of the held weapon, percent (POW-M6-31). Absent means 100. */
+  speed?: number;
   /** Skill points 0 to 100 for the weapon's skill, kept in step by the skills system. */
   skillRank: number;
   /** Name for the lock frame. */

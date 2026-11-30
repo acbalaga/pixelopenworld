@@ -1,3 +1,4 @@
+import { scaleFrames } from '../../sim/combat/timing';
 import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { CROP_LIST } from '../../content/farming/crops';
@@ -43,11 +44,19 @@ export const COIN_HARD_CAP = 1_000_000_000;
 export const MAX_BAG_SLOTS = 60;
 export const MAX_ENTITY_CAPACITY = 100_000;
 
-/** The fastest player swing, in ticks: windup, active and recover of the quickest attack. */
+/**
+ * The fastest player swing, in ticks: windup, active and recover of the quickest attack, with the
+ * fastest weapon speed (`COMBAT.weaponSpeed.max`) applied (POW-M6-31).
+ */
 export const SWING_TICKS_MIN = Math.min(
   ...Object.values(ATTACKS)
     .filter((a) => a.family !== 'creature')
-    .map((a) => a.windup + a.active + a.recover),
+    .map(
+      (a) =>
+        scaleFrames(a.windup, COMBAT.weaponSpeed.max) +
+        a.active +
+        scaleFrames(a.recover, COMBAT.weaponSpeed.max),
+    ),
 );
 
 /**

@@ -1,3 +1,4 @@
+import { clampSpeed } from './combat/timing';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { WEAPONS } from '../content/combat/attacks';
 import { ITEMS } from '../content/items';
@@ -297,6 +298,7 @@ export function recomputeGear(state: SimState, who: EntityId): void {
   let defense = 0;
   // Nothing in the main hand means bare hands.
   cb.weapon = 'fists';
+  delete cb.speed;
   cb.power = WEAPONS.fists?.power ?? cb.power;
   for (const slot of EQUIP_SLOTS) {
     const stack = inv.equipment[slot];
@@ -307,6 +309,8 @@ export function recomputeGear(state: SimState, who: EntityId): void {
     if (slot === 'main' && def.equip.weapon && WEAPONS[def.equip.weapon]) {
       cb.weapon = def.equip.weapon;
       cb.power = stats.power || cb.power;
+      const spd = clampSpeed(def.equip.speed);
+      if (spd !== 100) cb.speed = spd;
     }
   }
   cb.defense = defense;

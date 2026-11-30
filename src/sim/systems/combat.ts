@@ -5,6 +5,7 @@ import { activeMods, modAdd } from '../mods';
 import { applyStatus } from '../statuses';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
 import { startComboStep } from '../combat/commands';
+import { swingTimes } from '../combat/timing';
 import {
   cardinalOf,
   centerPx,
@@ -153,9 +154,10 @@ function advanceAttack(state: SimState, id: EntityId): void {
   const f = getComp(state.entities, id, 'fighter');
   const def = f?.atk ? ATTACKS[f.atk] : undefined;
   if (!f || !def) return;
-  const activeFrom = def.windup;
-  const activeTo = def.windup + def.active;
-  const end = activeTo + def.recover;
+  const times = swingTimes(state, id, def);
+  const activeFrom = times.windup;
+  const activeTo = times.windup + times.active;
+  const end = activeTo + times.recover;
 
   if (f.t >= activeFrom && f.t < activeTo) {
     if (def.dash) {

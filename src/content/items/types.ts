@@ -43,6 +43,8 @@ export interface EquipDef {
   /** Main hand only: the weapon family from `content/combat/attacks` and its base power. */
   weapon?: string;
   power?: number;
+  /** Main hand only: swing speed, percent. 100 when absent. See `COMBAT.weaponSpeed`. */
+  speed?: number;
   doll?: DollGear;
 }
 

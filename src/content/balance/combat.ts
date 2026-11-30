@@ -79,6 +79,11 @@ export const COMBAT = {
   },
   /** Flow auto attack target arc: half angle as cos*256 (128 is 60 degrees). */
   flowArcCos256: 128,
+  /**
+   * Weapon speed, percent (POW-M6-31). A weapon's `speed` scales the windup and recover of every
+   * attack and technique made with it. 125 is faster, 80 slower. Active frames are untouched.
+   */
+  weaponSpeed: { min: 80, max: 125 },
   death: {
     /** Ticks on the ground before respawn. */
     respawnDelay: 60,

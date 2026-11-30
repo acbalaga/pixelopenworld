@@ -632,6 +632,13 @@ function craftLines(state: SimState, who: number, def: ItemDef): string[] {
   return out;
 }
 
+/** A weapon's swing speed as a word: 105 and over is Quick, 94 and under Heavy (POW-M6-31). */
+export function swingWord(speed: number | undefined): string {
+  const w = UI_STRINGS.swingWords;
+  const s = speed ?? 100;
+  return s >= 105 ? w.quick : s <= 94 ? w.heavy : w.steady;
+}
+
 export function itemDetail(state: SimState, who: number, slot: number): ItemDetailView | null {
   const s = state.entities.comps.inventory[who]?.slots[slot];
   const def = s ? ITEMS[s.item] : undefined;
@@ -649,6 +656,8 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
   if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon)) {
     const g = gearStats(def, s);
     lines.push(fill(UI_STRINGS.detailStats, { power: g.power, defense: g.defense }));
+    if (def.equip.weapon)
+      lines.push(fill(UI_STRINGS.detailSwing, { word: swingWord(def.equip.speed) }));
   }
   if (s.affixes && s.affixes.length > 0)
     lines.push(
