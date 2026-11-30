@@ -149,15 +149,18 @@ function hearthford(): StampV2 {
   part('inn_yard', 'inn', 3, 47, 15, 7);
   // The cellar hatch (mini-dungeon m1, POW-M4-11): planks in the corner of the yard.
   b.rect(15, 51, 2, 2, Terrain.Planks);
-  // The stair to the inn room (POW-M6-07): an arch beside the yard. The bed that stood in the yard is upstairs now.
-  b.object(19, 50, 'tile.cave_arch');
+  // The stair to the inn room (POW-M6-07): a small stair house east of the yard, its lit door at
+  // (19, 50) and the way in the tile in front of it, (19, 51) (G6a playtest: the arch read as a hole). The bed
+  // that stood in the yard is upstairs now.
+  b.building(18, 47, 4, 4, { roof: 'red', door: 1, label: 'inn stair house' });
   b.place('fixture.mailbox', 4, 50);
   b.place('fixture.storage', 9, 50);
   b.place('prop.camp_pot', 12, 50);
   // The inn kitchen's oven (POW-M6-04): bread, pies and roasts.
   b.place('fixture.oven', 13, 48);
   b.place('fixture.mirror', 15, 50);
-  b.place('npc.cook', 10, 52);
+  // The cook stands by the oven, off the lane between the gap, the chest and the guild post.
+  b.place('npc.cook', 11, 48);
 
   // The market street: Brin's shop and two day stalls.
   b.building(18, 38, 8, 5, { roof: 'red', door: 3, shop: true, label: "Brin's shop facade" });

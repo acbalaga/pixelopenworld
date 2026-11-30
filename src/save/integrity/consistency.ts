@@ -66,6 +66,7 @@ const COIN_SINKS = [
   'marketBuy',
   'lease',
   'mill',
+  'travel',
 ];
 const ITEM_SOURCES = [
   'start',

@@ -45,6 +45,7 @@ export function defineInterior(spec: InteriorSpec) {
     prefix: spec.prefix,
     origin: INTERIOR_ORIGIN,
     cell: INTERIOR_CELL,
+    doorway: 'tile.door_open',
     rooms: [
       {
         id: 'room',
@@ -91,8 +92,8 @@ export const INN_ROOM = defineInterior({
   col: 0,
   row: 0,
   door: { x: 1 },
-  // Hearthford's origin is (164, 164): the stair arch stands east of the inn yard at (19, 50).
-  outside: { x: 183, y: 214 },
+  // Hearthford's origin is (164, 164): the stair house door is east of the inn yard, entered from (19, 51).
+  outside: { x: 183, y: 215 },
   kinds: { out: 'fixture.innroom_stairs', in: 'fixture.innroom_exit' },
 });
 

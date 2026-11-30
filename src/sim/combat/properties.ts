@@ -38,8 +38,9 @@ export function staggerPoints(tag: string, base: number): number {
  * so a common melee swipe cannot reach back.
  */
 export function knockPx(tag: string, base: number, dist: number): number {
-  if (tag !== 'polearms') return base;
-  return Math.max(base, Math.ceil(C.weapons.polearms.keepOutPx - dist));
+  const scaled = Math.round((base * C.knockPct) / 100);
+  if (tag !== 'polearms') return scaled;
+  return Math.max(scaled, Math.ceil(C.weapons.polearms.keepOutPx - dist));
 }
 
 /** Hits of this family on a raised guard break it instead of being blocked. */

@@ -112,7 +112,7 @@ All work in the dev build only. They are absent from production builds, and a bu
 
 - `?tick=N` starts the world clock N ticks later. There are 30 ticks a second, so one in-game day (48 minutes) is 86,400 ticks. Use it to test growth without waiting, then check it against the table in section 0.
 - `?time=dawn|day|dusk|night` freezes the time of day. `?weather=rain|storm|clear` sets the weather (rain waters the field and brings the tench; a storm brings the sea bass).
-- `?kit=dev` gives gear and coin. `?at=x,y` starts at a tile. The room floor is tiles 355 to 358 by 483 to 486; the stair arch is at 183,214.
+- `?kit=dev` gives gear and coin. `?at=x,y` starts at a tile. The room floor is tiles 355 to 358 by 483 to 486; the stair house door is at 183,214 and the way in is 183,215.
 - `__pow.stageField()` (dev overlay, Backquote) leases and plants the whole field at mixed stages. `__pow.furnishRoom(true)` fills the room with all twelve pieces, `furnishRoom(false)` empties it.
 - Add `&nosave=1` to start without saving.
 

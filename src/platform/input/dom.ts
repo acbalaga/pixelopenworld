@@ -88,6 +88,7 @@ export function attachInput(
     o,
   );
   surface.addEventListener('pointercancel', (e) => touch.cancel(e.pointerId), o);
+  surface.addEventListener('lostpointercapture', (e) => touch.cancel(e.pointerId), o);
   for (const type of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart'] as const) {
     surface.addEventListener(type, (e) => e.preventDefault(), noPassive);
   }
@@ -104,7 +105,25 @@ export function attachInput(
     noPassive,
   );
   window.addEventListener('keyup', (e) => sampler.keyboard.keyUp(e.code), o);
-  window.addEventListener('blur', () => sampler.keyboard.reset(), o);
+  window.addEventListener('blur', () => sampler.releaseAll(), o);
+  // A held key can lose its keyup: the tab goes to the background, the context menu opens, or the
+  // OS swallows the release while Meta is down (G6a playtest: a diagonal walk that never stopped).
+  // Dropping everything is safe, since a key that is still held repeats its keydown at once.
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) sampler.releaseAll();
+    },
+    o,
+  );
+  window.addEventListener('contextmenu', () => sampler.keyboard.reset(), o);
+  window.addEventListener(
+    'keyup',
+    (e) => {
+      if (e.key === 'Meta' || e.key === 'OS') sampler.keyboard.reset();
+    },
+    o,
+  );
 
   return { sampler, layout: () => layout, detach: () => ac.abort() };
 }

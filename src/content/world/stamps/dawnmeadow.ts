@@ -35,6 +35,10 @@ function millbrook(): StampV2 {
   b.rect(2, 19, 8, 2, Terrain.Dirt);
   // The barn, and three farms with fenced fields.
   b.place('npc.miller', 6, 20);
+  // A workbench and a loom between the mill and the barn, so a farm hand can work what the field gives
+  // without the walk back to Hearthford (G6a playtest).
+  b.place('fixture.workbench', 4, 21);
+  b.place('fixture.loom', 9, 21);
   b.place('npc.farmer', 21, 6);
   b.building(3, 22, 9, 6, { roof: 'thatch', door: 4, label: 'barn' });
   b.building(18, 1, 7, 5, { roof: 'thatch', door: 3, label: 'farm one' });

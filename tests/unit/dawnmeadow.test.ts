@@ -132,8 +132,17 @@ describe('Hearthford', () => {
       return found[0]!;
     };
     expect(inOrBeside(one('fixture.anvil'), 'smithy')).toBe(true);
-    expect(inOrBeside(one('fixture.workbench'), 'carpentry')).toBe(true);
-    expect(inOrBeside(one('fixture.loom'), 'tailor')).toBe(true);
+    // One of each in the workshop, and one more at Millbrook's mill (G6a playtest).
+    for (const [kind, part] of [
+      ['fixture.workbench', 'carpentry'],
+      ['fixture.loom', 'tailor'],
+    ] as const) {
+      expect(where(kind), kind).toHaveLength(2);
+      expect(
+        where(kind).filter((p) => inOrBeside(p, part)),
+        kind,
+      ).toHaveLength(1);
+    }
     expect(inOrBeside(one('fixture.alchemy_table'), 'apothecary')).toBe(true);
     expect(inOrBeside(one('fixture.tinker_bench'), 'tinker_shed')).toBe(true);
     expect(inOrBeside(one('fixture.rune_stone'), 'rune_house')).toBe(true);
