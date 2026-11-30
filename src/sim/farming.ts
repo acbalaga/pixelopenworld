@@ -20,7 +20,7 @@ import { next } from './kernel/rng';
 import { spendCoin } from './ledger';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
-import { fieldOf, soilCapOf, type Plot } from './farmState';
+import { soilCapOf, type Plot } from './farmState';
 
 export { newFarm, newPlot, normalFarm, type FarmState, type Plot } from './farmState';
 import { DAY_MINUTES, dayIndex, seasonOf, weatherOn } from './time';
