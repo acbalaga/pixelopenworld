@@ -566,6 +566,55 @@ function leaseNodes(): Record<string, DialogueNode> {
 const LATER: Choice = { text: 'dlg.c_later', next: null };
 
 /**
+ * Edda's lease of the Millbrook field (POW-M6-25): the same shape as the reeve's field. Her words
+ * name the price and the rank before anything is paid, and the plot choices show only to a farmer
+ * of Farming `minFarming`, so below it the only choice is later and nothing is taken.
+ */
+function millbrookLeaseNodes(): Record<string, DialogueNode> {
+  const M = FARMING.millbrook;
+  const rank: Cond = { skill: 'skill.farming', atLeast: M.minFarming };
+  const plots = (n: number): Choice => ({
+    text: `dlg.reeve.c_plots_${n}`,
+    next: `mweeks_${n}`,
+    if: [rank],
+  });
+  const nodes: Record<string, DialogueNode> = {
+    mfield: {
+      id: 'mfield',
+      text: 'dlg.reeve.mfield',
+      choices: [
+        plots(1),
+        plots(2),
+        plots(3),
+        { text: 'dlg.c_more', next: 'mfield2', if: [rank] },
+        LATER,
+      ],
+    },
+    mfield2: {
+      id: 'mfield2',
+      text: 'dlg.reeve.mfield',
+      choices: [plots(4), plots(5), plots(6), LATER],
+    },
+    mleased: { id: 'mleased', text: 'dlg.reeve.mleased', next: null },
+  };
+  for (let n = 1; n <= M.plots; n++)
+    nodes[`mweeks_${n}`] = {
+      id: `mweeks_${n}`,
+      text: 'dlg.reeve.weeks',
+      choices: [
+        ...Array.from({ length: M.lease.maxWeeks }, (_, k) => k + 1).map((w): Choice => ({
+          text: `dlg.reeve.c_mlease_${n}_${w}`,
+          next: 'mleased',
+          if: [{ coin: n * w * M.lease.weekly }],
+          do: [{ lease: { plots: n, weeks: w, field: 1 as const } }],
+        })),
+        LATER,
+      ],
+    };
+  return nodes;
+}
+
+/**
  * Edda's lease of the pens by the field (POW-M6-03): one pen or both, then how many weeks ahead.
  * Each choice of weeks shows only when the purse holds the price, and pays it.
  */
@@ -1154,11 +1203,13 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.reeve.greet',
         choices: [
           { text: 'dlg.reeve.c_field', next: 'field' },
+          { text: 'dlg.reeve.c_mfield', next: 'mfield' },
           { text: 'dlg.reeve.c_pens', next: 'pens' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
       ...leaseNodes(),
+      ...millbrookLeaseNodes(),
       ...penLeaseNodes(),
     },
   },

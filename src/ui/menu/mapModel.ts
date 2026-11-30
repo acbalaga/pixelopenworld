@@ -12,6 +12,7 @@ import { SUBPX } from '../../sim/kernel/fixed';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { NO_REGION } from '../../sim/systems/map';
+import { FARMING } from '../../content/balance/farming';
 import { REQUESTS } from '../../content/requests';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
 import { requestLog } from '../../sim/requestLog';
@@ -119,6 +120,11 @@ function progressOf(fog: Fog, ctx: MapContext): { n: number; percent: number } {
   return { n, percent: percentOf(n, total) };
 }
 
+/** True once any plot of the Millbrook field has ever been leased. */
+export function millbrookLeased(state: SimState): boolean {
+  return state.farm.plots.slice(FARMING.plots).some((p) => p.paidUntil > 0);
+}
+
 /**
  * Map places the requests in hand name, with the titles of those requests (POW-M6-28). A request
  * in hand is active or ready; done and dropped ones mark nothing.
@@ -175,7 +181,11 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
       places.push({
         key: `place.${m.id}`,
         kind: 'landmark',
-        name: S.named[m.id as keyof typeof S.named],
+        // The Millbrook field is named once Edda has leased it to you (POW-M6-25).
+        name:
+          m.id === 'millbrook_fields' && millbrookLeased(state)
+            ? S.leasedField
+            : S.named[m.id as keyof typeof S.named],
         x: m.x,
         y: m.y,
         // A found named place can be chosen and its area outlined (POW-M6-28). Never a hidden one.

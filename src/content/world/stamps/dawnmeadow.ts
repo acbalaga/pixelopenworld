@@ -18,6 +18,16 @@ function bar(b: StampBuilder, x: number, y: number, len: number): void {
   for (let i = 0; i < len; i++) b.object(x + i, y, 'tile.fence_h');
 }
 
+/** Where each Millbrook plot starts in the stamp: two across and three down (POW-M6-25). */
+export const MILLBROOK_PLOTS: readonly (readonly [number, number])[] = [
+  [22, 9],
+  [25, 9],
+  [22, 12],
+  [25, 12],
+  [22, 15],
+  [25, 15],
+];
+
 /** Millbrook: the mill with its sails (15 tiles tall), the pond and Waystone, three farms and the barn. */
 function millbrook(): StampV2 {
   const b = new StampBuilder(28, 28);
@@ -42,9 +52,17 @@ function millbrook(): StampV2 {
   b.place('npc.farmer', 21, 6);
   b.building(3, 22, 9, 6, { roof: 'thatch', door: 4, label: 'barn' });
   b.building(18, 1, 7, 5, { roof: 'thatch', door: 3, label: 'farm one' });
-  b.field(16, 7, 11, 5);
-  b.fence(16, 7, 26, 7);
-  b.fence(16, 11, 26, 11);
+  // The Millbrook field (POW-M6-25): six leased plots, two across and three down, on bare earth
+  // inside a fence. It replaces the barley that stood here. The pond keeps to the west.
+  // The Waystone stands just west of it, and the gap in the west fence faces the path.
+  b.fence(21, 7, 27, 7);
+  b.fence(21, 18, 27, 18);
+  b.fence(21, 7, 21, 18, [5, 6]);
+  b.fence(27, 7, 27, 18);
+  MILLBROOK_PLOTS.forEach(([x, y], i) => {
+    b.rect(x, y, 2, 3, Terrain.Dirt);
+    b.place(`fixture.field_plot_${6 + i}`, x, y);
+  });
   b.building(18, 22, 7, 5, { roof: 'thatch', door: 3, label: 'farm two' });
   b.field(1, 1, 10, 5);
   // Hay by the barn.

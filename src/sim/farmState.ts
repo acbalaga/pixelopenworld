@@ -46,7 +46,17 @@ export interface FarmState {
   water: number;
 }
 
-export function newPlot(): Plot {
+/** Plots in all: the reeve's field and the Millbrook field after it. */
+export const TOTAL_PLOTS = F.plots + F.millbrook.plots;
+
+/** 0 for a plot of the reeve's field, 1 for Millbrook's (POW-M6-25). */
+export const fieldOf = (plot: number): 0 | 1 => (plot < F.plots ? 0 : 1);
+
+/** The highest soil a plot can reach: 3 at the reeve's field, 4 at Millbrook. */
+export const soilCapOf = (plot: number): number =>
+  fieldOf(plot) === 0 ? F.soilMax : F.millbrook.soilMax;
+
+export function newPlot(i = 0): Plot {
   return {
     tilled: false,
     crop: null,
@@ -55,7 +65,7 @@ export function newPlot(): Plot {
     at: 0,
     watered: -1,
     wetFor: 0,
-    soil: F.soilStart,
+    soil: fieldOf(i) === 0 ? F.soilStart : F.millbrook.soilStart,
     fert: false,
     cuts: 0,
     paidUntil: 0,
@@ -65,13 +75,18 @@ export function newPlot(): Plot {
 }
 
 export function newFarm(): FarmState {
-  return { plots: Array.from({ length: F.plots }, newPlot), known: [], water: F.canCharges };
+  return {
+    plots: Array.from({ length: TOTAL_PLOTS }, (_, i) => newPlot(i)),
+    known: [],
+    water: F.canCharges,
+  };
 }
 
 /** A loaded field, or a new one if the save has none. Every plot the field has is present. */
 export function normalFarm(raw: FarmState | undefined): FarmState {
   if (!raw || !Array.isArray(raw.plots)) return newFarm();
-  const plots = Array.from({ length: F.plots }, (_, i) => ({ ...newPlot(), ...raw.plots[i] }));
+  // A save from before Millbrook has six plots: the other six are new, empty and unleased.
+  const plots = Array.from({ length: TOTAL_PLOTS }, (_, i) => ({ ...newPlot(i), ...raw.plots[i] }));
   return {
     plots,
     known: Array.isArray(raw.known) ? raw.known : [],

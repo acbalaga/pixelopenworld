@@ -20,7 +20,7 @@ import { next } from './kernel/rng';
 import { spendCoin } from './ledger';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
-import type { Plot } from './farmState';
+import { fieldOf, soilCapOf, type Plot } from './farmState';
 
 export { newFarm, newPlot, normalFarm, type FarmState, type Plot } from './farmState';
 import { DAY_MINUTES, dayIndex, seasonOf, weatherOn } from './time';
@@ -168,6 +168,9 @@ export const SHADED: readonly number[] = [5];
 export const SQUARES: readonly (readonly number[])[] = [
   [0, 1, 2, 3],
   [2, 3, 4, 5],
+  // The Millbrook field lays out the same way (POW-M6-25).
+  [6, 7, 8, 9],
+  [8, 9, 10, 11],
 ];
 
 /** The plots of each square that no other square shares. */
@@ -224,7 +227,7 @@ export function plant(state: SimState, who: EntityId, i: number, slot: number): 
   const now = state.worldTick;
   if (p.emptySince >= 0) {
     const fallow = Math.floor((now - p.emptySince) / DAY_TICKS);
-    p.soil = Math.min(F.soilMax, p.soil + fallow);
+    p.soil = Math.min(soilCapOf(i), p.soil + fallow);
   }
   p.crop = c.id;
   p.planted = now;
@@ -273,7 +276,7 @@ export function fertilize(state: SimState, who: EntityId, i: number): boolean {
     settle(state, p);
     p.fert = true;
   } else {
-    if (p.soil >= F.soilMax) return false;
+    if (p.soil >= soilCapOf(i)) return false;
     p.soil++;
   }
   removeItem(inv, fert, 1);
@@ -293,10 +296,10 @@ function yieldOf(state: SimState, p: Plot, regrown: boolean): number {
  * Rotation, once per planting (its first harvest): the same family again tires the soil, a
  * different one rests it.
  */
-function rotate(p: Plot, family: CropFamily): void {
+function rotate(p: Plot, family: CropFamily, cap: number): void {
   if (p.cuts > 0) return;
   if (p.family === family) p.soil = Math.max(0, p.soil - 1);
-  else if (p.family !== null) p.soil = Math.min(F.soilMax, p.soil + 1);
+  else if (p.family !== null) p.soil = Math.min(cap, p.soil + 1);
   p.family = family;
 }
 
@@ -335,7 +338,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
     for (const k of square) {
       const q = state.farm.plots[k];
       if (!q) continue;
-      rotate(q, c.family);
+      rotate(q, c.family, soilCapOf(k));
       clear(state, q);
     }
     emit(state.events, {
@@ -363,7 +366,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
       })
     : 0;
   give(state, who, c.result, qty, 'harvest', quality ? { q: quality } : {});
-  rotate(p, c.family);
+  rotate(p, c.family, soilCapOf(i));
   if (c.regrowDays) {
     p.growth = needOf(c) - c.regrowDays * DAY_TICKS * F.unitsPerTick;
     p.at = state.worldTick;
@@ -383,16 +386,33 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
   return true;
 }
 
-/** Leases the first `plots` plots for `weeks` more weeks each, from now or from when each runs out. */
-export function lease(state: SimState, who: EntityId, plots: number, weeks: number): boolean {
+/**
+ * Leases the first `plots` plots of a field for `weeks` more weeks each, from now or from when each
+ * runs out. Field 0 is the reeve's, field 1 Millbrook's, which needs Farming `minFarming` and
+ * takes nothing below it (POW-M6-25). One code path for both fields.
+ */
+export function lease(
+  state: SimState,
+  who: EntityId,
+  plots: number,
+  weeks: number,
+  field: 0 | 1 = 0,
+): boolean {
   const a = getComp(state.entities, who, 'avatar');
   if (!a || !Number.isInteger(plots) || !Number.isInteger(weeks)) return false;
-  if (plots < 1 || plots > F.plots || weeks < 1 || weeks > F.lease.maxWeeks) return false;
-  const cost = plots * weeks * F.lease.weekly;
+  const cfg =
+    field === 0
+      ? { plots: F.plots, ...F.lease }
+      : { plots: F.millbrook.plots, ...F.millbrook.lease };
+  const first = field === 0 ? 0 : F.plots;
+  if (plots < 1 || plots > cfg.plots || weeks < 1 || weeks > cfg.maxWeeks) return false;
+  if (field === 1 && pointsOf(state, who, 'skill.farming') < F.millbrook.minFarming)
+    return fail(state, who, first, 'rank');
+  const cost = plots * weeks * cfg.weekly;
   if (a.coin < cost) return false;
   spendCoin(state, who, cost, 'lease');
-  for (let i = 0; i < plots; i++) {
-    const p = state.farm.plots[i];
+  for (let n = 0; n < plots; n++) {
+    const p = state.farm.plots[first + n];
     if (!p) continue;
     // Growth up to the old end counts; the gap of a lapsed lease does not.
     settle(state, p);
@@ -511,7 +531,7 @@ export function checkGiants(state: SimState, who: EntityId): void {
     if (OWN[k]!.some((i) => plots[i]?.rolled)) return;
     const crop = ps[0]?.crop;
     const c = crop ? CROPS[crop] : undefined;
-    if (!c?.giant || ps.some((p) => p!.crop !== crop || p!.soil < F.soilMax)) return;
+    if (!c?.giant || ps.some((p) => p!.crop !== crop || p!.soil < F.giantSoil)) return;
     if (ps.some((p) => !isRipe(state, p!))) return;
     const pct =
       pointsOf(state, who, 'skill.farming') >= F.giant.highAt

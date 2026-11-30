@@ -205,7 +205,7 @@ const LIST: readonly FixtureDef[] = [
 
   // The reeve's field outside Hearthford's east gate (POW-M6-02): six plots, two across and three
   // down. Each is placed at its top left tile. No body: the plot is walked on and worked from.
-  ...[0, 1, 2, 3, 4, 5].map((plot): FixtureDef => ({
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((plot): FixtureDef => ({
     kind: `fixture.field_plot_${plot}`,
     type: 'plot',
     plot,

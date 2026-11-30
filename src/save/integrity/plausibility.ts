@@ -149,7 +149,9 @@ export function plausibility(v: View): Reason[] {
   // the world time the save has lived. No harvest gives more than a giant.
   const harvests = ledger.harvests ?? 0;
   const worldDays = Math.max(elapsed, seconds) / HARVEST_BOUND.realSecondsPerDay;
-  const most = FARMING.plots * (Math.ceil(worldDays / HARVEST_BOUND.fastestDays) + 1);
+  const most =
+    (FARMING.plots + FARMING.millbrook.plots) *
+    (Math.ceil(worldDays / HARVEST_BOUND.fastestDays) + 1);
   if (harvests > most) fail('HARVEST_IMPLAUSIBLE', `${harvests} harvests in ${worldDays} days`);
   const units = sum(ledger.itemsMade.harvest ?? {});
   if (units > harvests * HARVEST_BOUND.perHarvest)

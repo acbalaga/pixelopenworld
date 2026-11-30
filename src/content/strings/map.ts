@@ -10,6 +10,7 @@ export const MAP_STRINGS = {
   placesNone: 'Nothing marked yet. Walk, and the map draws itself.',
   seen: 'Seen',
   requested: 'Asked of you',
+  leasedField: 'The Millbrook field',
   requestsHere: 'Requests here: {list}',
   heard: 'Heard of',
   heardHint: 'Marked from what you were told. The mark may sit a little off.',

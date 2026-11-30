@@ -800,6 +800,14 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       ledger: s.ledger,
     };
   },
+  /**
+   * 40 to 41 (M6-25): the farm gains the Millbrook field, six more plots after the reeve's. A save
+   * made before has six empty, unleased Millbrook plots on richer soil, and nothing else moves.
+   */
+  40: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 41, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

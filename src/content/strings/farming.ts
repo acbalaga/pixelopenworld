@@ -76,6 +76,11 @@ function leaseStrings(): Record<string, string> {
       out[`dlg.reeve.c_lease_${n}_${w}`] =
         `${NUM[w]} week${w === 1 ? '' : 's'}, ${n * w * FARMING.lease.weekly} coin.`;
   }
+  // The Millbrook field's lease (POW-M6-25): the same plot counts, its own price.
+  for (let n = 1; n <= FARMING.millbrook.plots; n++)
+    for (let w = 1; w <= FARMING.millbrook.lease.maxWeeks; w++)
+      out[`dlg.reeve.c_mlease_${n}_${w}`] =
+        `${NUM[w]} week${w === 1 ? '' : 's'}, ${n * w * FARMING.millbrook.lease.weekly} coin.`;
   return out;
 }
 
@@ -92,6 +97,10 @@ export const FARM_DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   'dlg.miller.milled': 'There. Mind the sack, it splits.',
   'dlg.reeve.c_field': 'About the field past the east gate.',
   'dlg.reeve.field': `Six plots past the east gate, the first by the road. ${FARMING.lease.weekly} coin a plot for a week, paid ahead. Let it lapse and nothing is touched, it just stops growing until you pay. How many?`,
+  'dlg.reeve.c_mfield': 'About the Millbrook field.',
+  'dlg.reeve.mfield': `Six plots beside the barn at Millbrook, with richer soil. ${FARMING.millbrook.lease.weekly} coin a plot for a week, paid ahead, and I will not lease it to anyone below Farming ${FARMING.millbrook.minFarming}: it is a step after the first field, not a second start. The same rule as ever, let it lapse and nothing is touched. How many?`,
+  'dlg.reeve.mleased':
+    'Done. The soil there is good, and the same hours rule it as the first field.',
   'dlg.reeve.weeks': 'How far ahead do you want to pay?',
   'dlg.reeve.leased':
     'Done. The ground wants breaking first. Brin sells a hoe, and a can for the watering.',
@@ -134,6 +143,7 @@ export const FARM_STRINGS = {
     empty: 'The can is empty. Fill it at the well or the river.',
     compost: 'You have no compost or manure.',
     cannot: 'That will not grow here, now, or yet by your hand.',
+    rank: 'The Millbrook field wants a farmer of some standing.',
   } as Readonly<Record<string, string>>,
   filled: 'The can is full.',
   learned: 'The pod grew into {crop}. You know its seed now.',
