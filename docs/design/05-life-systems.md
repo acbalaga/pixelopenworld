@@ -29,7 +29,7 @@ A calm tension minigame (keep the marker in the band, one thumb). 96 species acr
 
 ## Farming and husbandry
 
-- Plots on leased land (the reeve's field outside Hearthford, from early play), in a house's kitchen garden, and on the homestead. Till, plant, water, wait, harvest. The crop, animal, fish, tameable and furniture lists are in 13-life-content.
+- Plots on leased land (the reeve's field outside Hearthford, from early play, and a better-soiled field at Millbrook after Farming 15), in a house's kitchen garden, and on the homestead. Till, plant, water, wait, harvest. The crop, animal, fish, tameable and furniture lists are in 13-life-content.
 - Crops grow in real time including offline (the clock keeps running). Growth takes 1 to 6 in-game days by crop. Season and weather matter. Rain waters for you.
 - Soil quality, crop rotation, and fertilizer give depth for those who want it. Ignoring them still grows food.
 - Animals (Husbandry) need feed and attention, produce daily goods, and bond with the player. Neglect lowers output. Animals never die of neglect.

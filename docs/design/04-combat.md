@@ -46,7 +46,9 @@ Five weapon families, each tied to an Arms skill, each with a distinct cadence, 
 
 Off-hand: shield (Shieldcraft, hold to block, timed block parries), focus orb (magic strength), tool (lantern, instrument), or nothing (faster dodge recovery).
 
-With a shield equipped, a Guard button appears next to dodge in both schemes. Hold it to block (slower walk, frontal hits reduced, Stamina per blocked hit). A block begun just before an impact is a parry. In Flow, the hold-versus-toggle setting lets the player guard while moving without a second touch. Bows have no ammunition.
+With a shield equipped, a Guard button appears next to dodge in both schemes. Hold it to block (slower walk, frontal hits reduced, Stamina per blocked hit). A block begun just before an impact is a parry. In Flow, the hold-versus-toggle setting lets the player guard while moving without a second touch. Bows spend arrows from a quiver: a count per tier on the avatar, not Bag slots, fletched 100 a batch at the workbench (D32). Slings need no ammunition.
+
+Within a family, each weapon has a speed (quick, steady, heavy) that scales its windup and recovery, not its active frames (D32). There are still no character stats.
 
 Two loadouts can be saved and swapped with one tap out of combat, with a short lockout in combat.
 
@@ -140,8 +142,9 @@ Party members (Travelers, tamed creatures, hired hands) fight by simple role AI:
 In-fiction the player "desyncs" and respawns.
 
 - Respawn at the last touched Waystone or bed.
-- Carried coin: 10% is left at the death spot as an Echo, recoverable. A second death before recovery loses it.
-- Equipped gear takes a durability hit. Nothing is destroyed. Repair at any smith or by Smithing.
+- Carried coin: 20% is left at the death spot as an Echo, recoverable. A second death before recovery loses it.
+- Equipped gear takes a durability hit (15% of maximum). Nothing is destroyed. Repair at any smith or by Smithing.
+- The player respawns Shaken: for a few minutes of play, maximum Focus and Stamina are lower (D32).
 - Dungeon progress stays.
 - No XP loss ever.
 

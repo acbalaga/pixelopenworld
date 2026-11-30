@@ -119,3 +119,7 @@ All work in the dev build only. They are absent from production builds, and a bu
 ## Findings to carry in
 
 - The plot sheet shows a stage name but no "ready in" time. The checklist uses the crop table and the clock instead. If you missed a time on the sheet, say so in the verdict, and the planning agent will decide whether to add one.
+
+## Recorded verdict (2026-11-30)
+
+**Adjust.** The owner played the field, the kitchen, fishing and the inn room on a phone. Farming drew no further comment. The first notes and the fixes made from them are in `docs/proposals/g6a-playtest-1.md`; the answers to its design queries are D32 in the master plan and wave D in `docs/tickets/M6-second-life.md` (POW-M6-24 to 32). Wave C starts.

@@ -69,7 +69,7 @@ Clear text is styled to belong: off-white on dark panel colors from the master p
 Minimal by default. Elements fade when unchanged for a few seconds, return on change.
 
 - Three pool bars, top left. Status icons under them.
-- Clock and weather glyph, top center. Tap for calendar.
+- Clock and weather glyph, top center. Tap for calendar, which opens with the date (season, day, year).
 - Minimap toggle, top right. Tap for full map.
 - Chat lane in the bottom corner on the stick's side (see Message lanes).
 - Build label in the opposite bottom corner, dim (alpha 0.45), never interactive.

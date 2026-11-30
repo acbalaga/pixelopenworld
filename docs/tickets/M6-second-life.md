@@ -4,16 +4,20 @@
 
 **Gate G6a (mid M6, D30):** once POW-M6-02, 04, 05 and 07 merge, the owner plays over at least three real days on a phone: plant, leave, come back, cook what grew, fish, and set up the inn room. Is coming back to the field and the room worth it, and does offline growth read right? Wave C does not start until it passes. Checklist: `docs/ops/gate-g6a.md` (written by POW-M6-12).
 
+**G6a verdict (owner, 2026-11-30): adjust.** Wave C starts. The playtest fixes and the design queries in `docs/proposals/g6a-playtest-1.md` become wave D (POW-M6-24 to 32), decided in D32.
+
 Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md` (the content tables every M6 ticket builds from). Decisions D28 to D31 in the master plan.
 
 ## Order of work
 
-| Wave | Tickets                                    | Notes                                                                                                     |
-| ---- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| A    | 20, 21, 22, 23                             | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                          |
-| B    | 02, then 04. 05 and 07 in parallel with 02 | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                          |
-| G6a  | 12, then the owner check                   | 12 needs 02, 04, 05 and 07.                                                                               |
-| C    | 03, 13, 09, then 06, 08, 10, 11            | Starts after G6a passes. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. |
+| Wave  | Tickets                                    | Notes                                                                                                     |
+| ----- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| A     | 20, 21, 22, 23                             | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                          |
+| B     | 02, then 04. 05 and 07 in parallel with 02 | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                          |
+| G6a   | 12, then the owner check                   | 12 needs 02, 04, 05 and 07.                                                                               |
+| C     | 03, 13, 09, then 06, 08, 10, 11            | Starts after G6a passes. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. |
+| D     | 24, then 25 to 32                          | G6a findings (D32). Runs in parallel with wave C. 24 merges first. 25 and 32 bump the schema.             |
+| Close | the M6 review (D33)                        | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.    |
 
 **Save schema bumps serialize.** M6 starts at schema 35. Tickets 02, 03, 05, 06, 07, 08, 09, 10, 11 and 13 each bump it. Whichever merges later rebases, takes the next number, and re-exports its fixture from main as it stands then. One migration per step. Record the numbers here when the milestone closes.
 
@@ -30,6 +34,21 @@ Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md
 ## Wave A: M5 review findings (D28)
 
 Ids 20 and up hold the M5 milestone review findings and the M5 closeout follow-ups, the way M5 reserved 20 and up for Gate G4. They are READY and do not wait for anything.
+
+## Decisions folded in (Gate G6a, owner, 2026-11-30)
+
+Answers to the design queries in `docs/proposals/g6a-playtest-1.md` (section 2):
+
+- 2.1 The lone cook pot on market street stays (it is a Singular). It is dressed so it reads as placed (POW-M6-30).
+- 2.2 Millbrook gets a second field of six better plots with its own lease (POW-M6-25). "Better" is soil, not speed: growth keeps the same clock as the reeve's field.
+- 2.3 No time skip (the world clock is trusted real time). A date readout now (POW-M6-27). Sleep that chooses a number of hours is parked for M7 refinement.
+- 2.4 Death: Echo 20% of carried coin, durability hit 15%, and a short Shaken status. No XP loss (POW-M6-26).
+- 2.5 A quiver, and arrows become ammunition (POW-M6-32). Fletching makes 100 arrows a batch, with three tiers by plank and ingot.
+- 2.6 Weapon speed per weapon (POW-M6-31).
+- 2.7 The uncovered percent counts only reachable ground (POW-M6-29).
+- 2.8 Not reproduced. Watch for it in the M6 review; no ticket.
+- 2.9 Pell sells two pattern books (POW-M6-30).
+- 2.10 Map: a request that names a settlement marks it once accepted, and a found place label on the map can be tapped to highlight the place (POW-M6-28).
 
 ## Decisions folded in (M5 closeout, 2026-11-27)
 
@@ -439,3 +458,191 @@ Acceptance:
 - Test: after a reload mid-raid, the raid has the same parties it had before.
 - Test: every rest point is reachable by the resting rule.
 - `npm run verify` passes.
+
+## Wave D: Gate G6a findings (D32)
+
+Ids 24 to 32 hold the G6a playtest fixes and the owner's answers to its design queries (`docs/proposals/g6a-playtest-1.md`). They run in parallel with wave C. POW-M6-24 merges first; the rest do not wait on each other except where **Depends** says so.
+
+### POW-M6-24 G6a playtest fixes
+
+Size: M Depends: POW-M6-12 Status: READY (built on `claude/blissful-davinci-oy2y1k`, in review)
+Refs: `docs/proposals/g6a-playtest-1.md` (section 1)
+
+Goal: land the fixes already made from the owner's first G6a phone notes.
+Scope: as section 1 of the proposal lists: knockback scale (`COMBAT.knockPct`), projectile sprites, input release on tab hide and lost pointer capture, Focus regeneration, coin cost for Waystone travel (a `travel` coin sink), salted fish bakes, map place labels (`content/world/mapPlaces.ts`), spread fishing spots, workbench and loom at Millbrook, the cook moved off the yard lane, cover in the Spitbloom room, dropped items centered by icon width, furniture recipes found by experiment, and the inn stair house with a real door.
+Out of scope: everything in the proposal's section 2. Those are POW-M6-25 to 32.
+Save: none (the proposal states the travel fee needs no bump).
+Integrity: the `travel` coin sink is in the ledger.
+Acceptance:
+
+- `npm run verify` passes on the branch rebased on `main`.
+- The two rewritten tests (knockback distance, start recipe count 32 to 24) are named in the PR with the reason each number changed.
+- Phone check by the owner: no stuck walking after a toast, a sheet or a tab switch.
+
+### POW-M6-25 The Millbrook field
+
+Size: M Depends: POW-M6-24 Status: READY
+Refs: design/05-life-systems (Farming), design/13-life-content (2), `src/content/balance/farming.ts`, `src/sim/farming.ts`, `src/sim/farmState.ts`, POW-M6-02
+
+Goal: a second, better field the player grows into.
+Scope:
+
+- Six plots at Millbrook, on the field beside the barn that today shows decoration barley. Ids `field_plot_6` to `field_plot_11` in `state.farm.plots`. The barley decoration on those tiles goes. Any barley left elsewhere at Millbrook reads as someone else's crop (a fence or a scarecrow around it).
+- **Better means soil, not speed.** Growth uses the same clock as the reeve's field, so stages still read against the crop table. Millbrook plots start at soil 2 and can reach soil 4. Extend `soilYieldPct` and `soilQualityStep` to five steps (soil 4: 55 and 55, tunable). Giant crops follow the existing soil 3 rule and also roll at soil 4.
+- **Its own lease.** Edda leases it from the same talk menu ("About the Millbrook field"). `FARMING.millbrook.lease` with `weekly: 20`, the same `weekDays` and `maxWeeks`. Leasing needs Farming rank 15 (`millbrook.minFarming`, tunable): the field is a step after the Farming Trial, not a second start. Edda names the price and the rank before anything is paid, as she does for the reeve's field.
+- The lease, the lapse rule ("Nothing is taken") and the plot sheet are the same code as the reeve's field, parameterised by field. No copy of the farming system.
+- The map place label for the field (from POW-M6-24) names it once it is leased.
+
+Out of scope: more fields elsewhere, the homestead (08), pens at Millbrook.
+Save: six more plots, the Millbrook lease. Schema bump with a migration (old saves get six empty, unleased Millbrook plots) and a fixture test from the previous schema.
+Integrity: crops from these plots flow through the existing crop ledger source. Raise its bound to twelve plots and the soil 4 yield. Test edits Millbrook crops up and is caught.
+Acceptance:
+
+- Test: a crop at Millbrook and the same crop at the reeve's field ripen on the same tick, watered and dry.
+- Test: soil reaches 4 at Millbrook and never above 3 at the reeve's field.
+- Test: leasing is refused below Farming 15 with Edda's line, and nothing is taken.
+- Test: one long offline step against many small ones gives the same Millbrook state (the M6 world clock rule).
+- Migration fixture test. Phone screenshot of the Millbrook field planted.
+
+### POW-M6-26 Death costs more, and Shaken
+
+Size: S Depends: none Status: READY
+Refs: design/04-combat (Death), `src/content/balance/combat.ts` (`echoPercent`), `src/content/balance/status.ts`
+
+Goal: a death matters without undoing the session.
+Scope:
+
+- `echoPercent` 10 to 20. The durability hit on worn gear on death 10% to 15% of maximum (tunable). Nothing is destroyed, as today.
+- New status **Shaken** applied at respawn: `shakenSecs` 180 of real play time, maximum Focus and Stamina at 80% while it lasts (tunables in `balance/status.ts`). It shows under the pool bars with the other statuses and its sheet says what it does. A second death while Shaken restarts it, does not stack.
+- Shaken ticks only while playing. It does not expire offline. (It is a status on the avatar, not a world-clock system.) Note it in the PR if the status system already decides this.
+- No XP loss, ever (design/04 holds).
+
+Out of scope: hardcore modes, item loss.
+Save: none if `StatusEntry` already carries any status id and its remaining time; say so in the PR. If not, schema bump with a migration and fixture test.
+Integrity: none.
+Acceptance:
+
+- Tests: death leaves 20% of carried coin as an Echo, takes 15% durability, applies Shaken; a second death resets Shaken; no skill XP changes on death.
+- Test: pools cap at 80% while Shaken and return to full maximum when it ends.
+- Phone screenshot of the Shaken icon and sheet.
+
+### POW-M6-27 The date on the clock
+
+Size: S Depends: none Status: READY
+Refs: design/09-ui-ux (HUD, text rules), design/02-world (time), `src/content/balance/time.ts`
+
+Goal: the player always knows the season, day and year.
+Scope:
+
+- The clock's calendar tap (design/09) opens with a date line at the top: "Autumn, day 4, year 2". Same line at the top of the Chronicle. Derived from `state.worldTick` only.
+- "Sleep here" on the Character tab: wording that says it is sleeping in the open (for example "Sleep in the open"), so it does not read as a bed far away. The behaviour is unchanged (M4-20 Singular, Survival XP).
+
+Out of scope: a time skip of any kind (the world clock is trusted real time, tech/02). Choosing how many hours to sleep (parked for M7 refinement, D32).
+Save: none. Integrity: none.
+Acceptance:
+
+- Test: the date line for tick 0, the last tick of a season, the first tick of the next, and a year boundary.
+- Phone screenshot of the calendar and the Chronicle header.
+
+### POW-M6-28 Map: request marks and tappable places
+
+Size: M Depends: POW-M6-24 Status: READY
+Refs: design/09-ui-ux (map), design/08-lore-SPOILERS (Delivery rules), `src/ui/menu/mapModel.ts`, `src/ui/dom/mapPane.ts`, `src/content/world/mapPlaces.ts`
+
+Goal: a player can find where a request sends them, and a place they have found.
+Scope:
+
+- **Request marks.** When a request whose text names a settlement or a map place (data on the request: `marks: placeId[]`) is accepted, those places get a small mark on the map and minimap until it is done or dropped. Requests that name no place mark nothing. Ground the player has not uncovered shows the mark at the place's label position only, nothing around it.
+- **Tappable places.** A place label the player has uncovered can be tapped (or chosen by keyboard). The map centers on it and highlights its area (outline of its tiles from `mapPlaces.ts`) for a few seconds. A second tap clears it. If an accepted request marks that place, the highlight sheet lists the request by name.
+- Hidden-layer places are never marked or highlighted (content test).
+
+Out of scope: marks for threads, Singulars, dungeons not named by a request, waypoints the player sets.
+Save: none (accepted requests are already saved; marks derive from them).
+Integrity: none.
+Acceptance:
+
+- Content test: every `marks` id exists in `mapPlaces.ts` and none is a hidden-layer place.
+- Tests: a mark appears on accept and goes on finish or drop; tapping a found label highlights it; an unfound label cannot be tapped.
+- Phone screenshot of a marked request and a highlighted place.
+
+### POW-M6-29 The uncovered percent counts only reachable ground
+
+Size: S Depends: none Status: READY
+Refs: tech/03-asset-pipeline (bake), `baked/world/*/manifest.json`, the map pane percent
+
+Goal: 100% is reachable.
+Scope: the bake records `reachableBlocks` per region (flood fill from the wake points and Waystones over walkable and swimmable ground as the movement code defines it) in the region manifest. The percent divides by it, and reveal counts only blocks in that set.
+Out of scope: changing the reveal radius.
+Save: none (the revealed set is unchanged; only the divisor changes). Integrity: none.
+Acceptance:
+
+- Test: a region with a lake and open sea reports a lower `reachableBlocks` than its total.
+- Test: a scripted walk over every reachable block reaches 100%.
+- `npm run bake` output is deterministic (two bakes, same manifest).
+
+### POW-M6-30 The market-street pot and Pell's pattern books
+
+Size: S Depends: POW-M6-24 Status: READY
+Refs: `docs/proposals/g6a-playtest-1.md` (2.1, 2.9), POW-M4-20 (the pot Singular), `src/content/items/recipes.ts`
+
+Goal: the pot reads as placed, and furniture recipes can be bought as well as found.
+Scope:
+
+- Dress the old cook pot on the empty house's porch with a fence and two crates (stamp change in `stamps/hearthford.ts`). The pot, its tile and the Singular are unchanged.
+- Pell sells a **Carpenter's Pattern Book** and a **Weaver's Pattern Book** on the furniture menu. Reading one teaches two of the eight household recipes (two workbench pieces, two loom pieces; which ones is data on the book). The others stay experiment-only. A recipe already known is skipped with a line. Price in `balance/shop.ts`.
+
+Out of scope: books for other crafts.
+Save: none (known recipes are saved already; books are items).
+Integrity: book purchases are a coin sink through the existing shop ledger.
+Acceptance:
+
+- Test: the pot Singular still starts and finishes at the same tile after the stamp change.
+- Test: a book teaches exactly its two recipes, once.
+- Phone screenshot of the dressed porch.
+
+### POW-M6-31 Weapon speed
+
+Size: M Depends: none Status: READY
+Refs: design/04-combat (weapon families), `src/content/combat/attacks.ts`, `src/content/items/weapons.ts`, `src/content/balance/combat.ts`, tech/04-quality (balance CI)
+
+Goal: within a family, a light weapon swings faster than a heavy one.
+Scope:
+
+- A `speed` percent on weapon items (default 100). It scales the `windup` and `recover` of the weapon's attacks and techniques; `active` frames are unchanged so hit timing reads the same. Clamp to `COMBAT.weaponSpeed` min 80, max 125.
+- Set it for every weapon in data: daggers fast, swords at 100, greatswords and mauls slow, polearms by length, bows by draw. The PR lists each weapon's value.
+- The item sheet shows it as a word ("Quick", "Steady", "Heavy"), not a number.
+
+Out of scope: character stats (design/03: there are none), attack speed buffs from food or Forms (M10).
+Save: none. Integrity: none.
+Acceptance:
+
+- Test: windup and recover scale and round as specified, active does not change, the clamp holds.
+- `npm run sim-bot` and `balance:ci` re-baselined, with the before and after DPS by weapon in the PR. No family's median DPS moves more than 10%; tune power to hold it.
+
+### POW-M6-32 The quiver and fletching
+
+Size: M Depends: POW-M6-31 Status: READY
+Refs: design/04-combat (weapons; this ticket replaces "Bows have no ammunition"), design/11-skill-table (Archery, Woodworking), `src/sim/systems/projectile.ts`, `src/content/items/recipes.ts`, tech/02-save-security (Ledger)
+
+Goal: arrows are made and spent, without being a chore.
+Finding: today bows have no ammunition and arrows are not items. This ticket introduces them.
+Scope:
+
+- **The quiver** is a count per arrow tier on the avatar, not Bag slots. Cap 999 per tier. The HUD shows the count of the tier in use beside the bow's technique button. A bow with an empty quiver for every tier cannot shoot, and says so once.
+- **Tiers** (owner, 2026-11-30): T0, T1, T2. Damage bonus 0, +10%, +20% (tunable in `balance/combat.ts`). The bow uses the highest tier it has unless the player pins a tier in the quiver sheet.
+- **Fletching at the workbench** (Woodworking XP), 100 arrows a batch:
+  - T0: 10 planks of any wood.
+  - T1: 10 oak planks and 1 copper ingot.
+  - T2: 10 ash planks and 1 iron ingot.
+- Brin sells T0 in bundles of 50. Volley (Archery band 15) spends one arrow per arrow fired.
+- **No one is locked out.** On migration, every character that owns a bow gets 200 T0. A new character's first bow comes with 50 T0.
+
+Out of scope: special arrows (fire, hexed), retrieving arrows from the ground, slings (they keep no ammunition).
+Save: the quiver (count per tier, pinned tier). Schema bump with a migration (the bow grant above) and a fixture test from the previous schema. Takes its number after POW-M6-25 if that merges first.
+Integrity: crafted arrows are a ledger source bounded by planks and ingots spent; bought arrows by coin. Test edits the quiver up and is caught.
+Acceptance:
+
+- Tests: each recipe makes 100 of its tier; the cap holds at 999; a shot spends one; Volley spends three; the empty quiver refuses the shot.
+- Migration fixture test: an old save with a bow loads with 200 T0; one without a bow loads with none.
+- `balance:ci` re-run with T0 arrows: Archery DPS unchanged from POW-M6-31's baseline.
+- Phone screenshot of the quiver count on the HUD.
