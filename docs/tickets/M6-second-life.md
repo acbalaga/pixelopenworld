@@ -16,7 +16,7 @@ Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md
 | B     | 02, then 04. 05 and 07 in parallel with 02 | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                          |
 | G6a   | 12, then the owner check                   | 12 needs 02, 04, 05 and 07.                                                                               |
 | C     | 03, 13, 09, then 06, 08, 10, 11            | Starts after G6a passes. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. |
-| D     | 24, then 25 to 32                          | G6a findings (D32). Runs in parallel with wave C. 24 merges first. 25 and 32 bump the schema.             |
+| D     | 24 (done, PR #195), then 25 to 32          | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                              |
 | Close | the M6 review (D33)                        | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.    |
 
 **Save schema bumps serialize.** M6 starts at schema 35. Tickets 02, 03, 05, 06, 07, 08, 09, 10, 11 and 13 each bump it. Whichever merges later rebases, takes the next number, and re-exports its fixture from main as it stands then. One migration per step. Record the numbers here when the milestone closes.
@@ -432,7 +432,7 @@ Out of scope: damage scaling, elite variants, new mechanics for party fights.
 Save: none (party state and fight state are session only). Integrity: none (no new value. A test confirms party loot stays within solo bounds, as POW-M5-07 required).
 Acceptance:
 
-- Unit tests of the formula: solo is 1.0, a party of three rank-0 Travelers gives 1 + 3 * 0.6 * 0.4 = 1.72, three at `rankFull` give 2.8, and bosses use `bossPerMember`.
+- Unit tests of the formula: solo is 1.0, a party of three rank-0 Travelers gives 1 + 3 _ 0.6 _ 0.4 = 1.72, three at `rankFull` give 2.8, and bosses use `bossPerMember`.
 - Tests: the scale does not change when a member joins, leaves or is downed mid-fight, and a reset creature rescales.
 - Scenario: time to clear the Rootway with the player plus three rank-matched Travelers is within 0.7x to 1.3x of the solo clear time (sim-bot or a sim scenario, numbers pasted). Tune the defaults in `balance/party.ts` until it holds and report the final values.
 - `npm run sim-bot` and `balance:ci` solo results unchanged from `main`.
@@ -461,11 +461,11 @@ Acceptance:
 
 ## Wave D: Gate G6a findings (D32)
 
-Ids 24 to 32 hold the G6a playtest fixes and the owner's answers to its design queries (`docs/proposals/g6a-playtest-1.md`). They run in parallel with wave C. POW-M6-24 merges first; the rest do not wait on each other except where **Depends** says so.
+Ids 24 to 32 hold the G6a playtest fixes and the owner's answers to its design queries (`docs/proposals/g6a-playtest-1.md`). They run in parallel with wave C. POW-M6-24 merged as PR #195; the rest do not wait on each other except where **Depends** says so.
 
 ### POW-M6-24 G6a playtest fixes
 
-Size: M Depends: POW-M6-12 Status: READY (built on `claude/blissful-davinci-oy2y1k`, in review)
+Size: M Depends: POW-M6-12 Status: DONE (PR #195)
 Refs: `docs/proposals/g6a-playtest-1.md` (section 1)
 
 Goal: land the fixes already made from the owner's first G6a phone notes.
