@@ -18,6 +18,7 @@ import { dayIndex } from '../sim/time';
 import { solutionMax } from '../sim/systems/requests';
 import { newDeeds } from '../sim/systems/deeds';
 import { newNpc } from '../sim/trade';
+import { grantQuiverToBowOwners } from '../sim/quiver';
 import { deserializeState, serializeState } from '../sim/state';
 import { DEFAULT_ORIGIN } from '../content/world/origins';
 import { normalizeDoll } from '../content/dolls/parts';
@@ -783,6 +784,21 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
   38: (old) => {
     const s = deserializeState(old.sim);
     return { ...old, schema: 39, sim: serializeState(s) };
+  },
+  /**
+   * 39 to 40 (M6-32): the avatar gains a quiver. Bows had no ammunition before, so every character
+   * who owns a bow gets 200 plain arrows (a `grant` in the ledger) and no one is locked out. One
+   * who owns none gets nothing, and their first bow brings 50.
+   */
+  39: (old) => {
+    const s = deserializeState(old.sim);
+    grantQuiverToBowOwners(s);
+    return {
+      ...old,
+      schema: 40,
+      sim: serializeState(s),
+      ledger: s.ledger,
+    };
   },
 };
 

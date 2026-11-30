@@ -18,6 +18,7 @@ import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { nextU32 } from './kernel/rng';
 import { earnCoin, madeItems, soldItems, spendCoin, type CoinSink } from './ledger';
+import { giveAmmo, noteBow, roomFor } from './quiver';
 import { noteBuyback, noteSale } from './renown';
 import { dayIndex } from './time';
 import { activeMods, applyMods, modPct } from './mods';
@@ -120,7 +121,8 @@ function completeBuy(
     deny(state, who, 'coin');
     return false;
   }
-  if (!canHold(inv, item, qty)) {
+  const ammo = ITEMS[item]?.ammo;
+  if (ammo ? roomFor(state, who, ammo.tier) < ammo.per * qty : !canHold(inv, item, qty)) {
     deny(state, who, 'bag');
     return false;
   }
@@ -129,9 +131,12 @@ function completeBuy(
   spendCoin(state, who, cost, sink);
   k.npc.purse = Math.min(k.max, k.npc.purse + cost);
   k.npc.stock[item] = (k.npc.stock[item] ?? 0) - qty;
-  const stack = newStack(item, qty);
-  addStack(inv.slots, stack);
-  madeItems(state, 'shop', item, qty);
+  noteBow(state, who, item);
+  if (ammo) giveAmmo(state, who, item, qty, 'shop');
+  else {
+    addStack(inv.slots, newStack(item, qty));
+    madeItems(state, 'shop', item, qty);
+  }
   emit(state.events, { type: 'bought', who, item, qty, coin: cost });
   return true;
 }

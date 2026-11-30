@@ -60,6 +60,18 @@ export interface Avatar {
    * its first line. Nothing else reads it, and the integrity checks do not trust it.
    */
   origin: string;
+  /** Arrows by tier and the pinned tier (POW-M6-32). Absent until first used. */
+  quiver?: Quiver;
+}
+
+/** Arrows held per tier (T0, T1, T2), and the tier the player pinned, or -1 for the highest held. */
+export interface Quiver {
+  n: [number, number, number];
+  pin: number;
+  /** Said once that the quiver is empty; cleared when arrows come back. */
+  told?: boolean;
+  /** The first-bow or migration grant has been made, so it is never made twice. */
+  granted?: true;
 }
 
 /** Health, Stamina and Focus. Health in points, Stamina and Focus in tenths. */

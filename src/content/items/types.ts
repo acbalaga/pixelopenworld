@@ -80,6 +80,8 @@ export interface ItemDef {
   /** Coin value when sold. */
   value: number;
   equip?: EquipDef;
+  /** Ammunition (POW-M6-32): never held in the Bag. It goes to the quiver, `per` arrows of `tier`. */
+  ammo?: { tier: 0 | 1 | 2; per: number };
   food?: FoodDef;
   /** This item can carry a quality. Others never do (`QUALITY_ON_PLAIN`). */
   quality?: true;

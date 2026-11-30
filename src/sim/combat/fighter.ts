@@ -14,6 +14,7 @@ import { blocking, facingOf, hitAngle256 } from './guard';
 import { breaksGuard, knockPx, propertyPct, refundOf, staggerPoints } from './properties';
 import { inShape, len } from './geometry';
 import { recordKill } from '../ledger';
+import { hasArrows } from '../quiver';
 import { isTravelerEntity } from '../travelers/kind';
 import { isPartyEnt } from '../party';
 import { elementPct } from '../weatherEffects';
@@ -174,6 +175,8 @@ export function startAttack(
   if (hasStatus(state, who, 'dazed')) return false;
   // A swap in combat locks every attack for a moment.
   if (state.tick < (f.lockUntil ?? 0)) return false;
+  // A bow with an empty quiver cannot shoot, and says so once (POW-M6-32).
+  if (def.family === 'archery' && def.projectile && !hasArrows(state, who)) return false;
   const me = centerPx(state, who);
   const av = getComp(state.entities, who, 'avatar');
   let aim: Vec | null = null;

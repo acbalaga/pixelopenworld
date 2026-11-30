@@ -79,6 +79,17 @@ export const COMBAT = {
   },
   /** Flow auto attack target arc: half angle as cos*256 (128 is 60 degrees). */
   flowArcCos256: 128,
+  /** The quiver (POW-M6-32): a count per arrow tier, never Bag slots. */
+  quiver: {
+    /** Most arrows held per tier. */
+    cap: 999,
+    /** Damage bonus by tier, percent: T0, T1, T2. */
+    tierBonusPct: [0, 10, 20] as readonly number[],
+    /** A save that owns a bow when the quiver arrives gets this many T0, so no one is locked out. */
+    migrationGrant: 200,
+    /** A new character's first bow comes with this many T0. */
+    firstBow: 50,
+  },
   /**
    * Weapon speed, percent (POW-M6-31). A weapon's `speed` scales the windup and recover of every
    * attack and technique made with it. 125 is faster, 80 slower. Active frames are untouched.
