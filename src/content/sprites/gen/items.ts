@@ -1174,6 +1174,24 @@ const BASE_ICONS: readonly SpriteDef[] = [
       }
     }),
   ),
+  // Pell's pattern books (POW-M6-30): a plank-brown cover with a saw, a violet one with a spool.
+  icon('pattern_carpenter', (im) => {
+    im.rect(2, 1, 9, 10, WOOD[1]);
+    im.rect(2, 1, 3, 10, WOOD[3]);
+    im.rect(4, 2, 8, 9, CREAM[2]);
+    im.rect(5, 4, 8, 4, METAL[3]);
+    im.set(5, 5, METAL[2]);
+    im.set(7, 5, METAL[2]);
+    im.rect(5, 7, 8, 7, WOOD[2]);
+  }),
+  icon('pattern_weaver', (im) => {
+    im.rect(2, 1, 9, 10, VIOLET[1]);
+    im.rect(2, 1, 3, 10, VIOLET[3]);
+    im.rect(4, 2, 8, 9, CREAM[3]);
+    im.rect(5, 3, 7, 3, ROSE[2]);
+    im.rect(5, 5, 7, 8, ROSE[3]);
+    im.rect(5, 6, 7, 6, VIOLET[2]);
+  }),
   icon('chalk_stub', (im) => {
     im.rect(4, 3, 7, 9, CREAM[3]);
     im.rect(4, 3, 5, 9, CREAM[2]);
