@@ -196,6 +196,8 @@ describe('the save (POW-M6-32)', () => {
     const at40 = migrate(await decode(f.plain), MIGRATIONS, 40);
     const s = deserializeState(at40.sim);
     for (const a of s.entities.comps.avatar) expect(a?.quiver).toBeUndefined();
+    // The Millbrook field came after this save (POW-M6-25): six plots, not twelve.
+    s.farm.plots = s.farm.plots.slice(0, 6);
     expect(hashState(s)).toBe(f.expectedHash);
     const now = migrate(await decode(f.plain));
     expect(now.schema).toBe(CURRENT_SCHEMA);

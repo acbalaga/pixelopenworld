@@ -120,6 +120,8 @@ describe('the save (M6-03)', () => {
     const s = deserializeState(at39.sim);
     expect(s.husbandry).toEqual(newHusbandry());
     delete (s as { husbandry?: unknown }).husbandry;
+    // The Millbrook field came after this save (POW-M6-25): six plots, not twelve.
+    s.farm.plots = s.farm.plots.slice(0, 6);
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

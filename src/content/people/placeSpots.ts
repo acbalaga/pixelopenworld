@@ -155,10 +155,10 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
   'millbrook.fields': {
     rect: { x: 289, y: 104, w: 9, h: 3 },
     slots: [
-      [293, 105],
+      [292, 105],
       [295, 105],
       [291, 105],
-      [297, 105],
+      [296, 105],
       [289, 105],
     ],
   },

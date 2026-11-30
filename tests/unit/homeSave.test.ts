@@ -106,6 +106,8 @@ describe('the save (M6-07)', () => {
     expect(s.home).toEqual(newHome());
     delete (s as { home?: unknown }).home;
     delete (s as { husbandry?: unknown }).husbandry;
+    // The Millbrook field came after this save (POW-M6-25): six plots, not twelve.
+    s.farm.plots = s.farm.plots.slice(0, 6);
     expect(hashState(s)).toBe(f.expectedHash);
   });
 
