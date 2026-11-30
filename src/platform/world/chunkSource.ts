@@ -16,6 +16,9 @@ export interface RegionManifest {
   hash: string;
   chunks: { w: number; h: number };
   files: ManifestFile[];
+  /** Blocks of ground the avatar can reach, and which they are, in fog layout (POW-M6-29). */
+  reachableBlocks?: number;
+  reachable?: Record<string, string>;
   /** Where a new character may start, in tiles. */
   wakePoints?: { id: string; x: number; y: number }[];
   waystones?: { id: string; x: number; y: number }[];

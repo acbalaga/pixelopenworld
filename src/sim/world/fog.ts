@@ -85,6 +85,23 @@ export function chunkBits(fog: Fog, cx: number, cy: number): Uint8Array {
   return out;
 }
 
+/** Number of revealed blocks that are also in `mask` (same layout), for example reachable ground. */
+export function countRevealedIn(fog: Fog, mask: Fog): number {
+  let n = 0;
+  for (const [key, bits] of Object.entries(fog)) {
+    const m = mask[key];
+    if (!m) continue;
+    for (let i = 0; i < BLOCKS_PER_CHUNK; i++) {
+      let v = parseInt(bits.slice(i * 2, i * 2 + 2), 16) & parseInt(m.slice(i * 2, i * 2 + 2), 16);
+      while (v) {
+        n += v & 1;
+        v >>= 1;
+      }
+    }
+  }
+  return n;
+}
+
 /** Number of revealed blocks. */
 export function countRevealed(fog: Fog): number {
   let n = 0;

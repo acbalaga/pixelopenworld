@@ -18,8 +18,10 @@ import {
   BLOCKS_PER_CHUNK,
   blockOf,
   countRevealed,
+  countRevealedIn,
   isRevealed,
   rumorMark,
+  type Fog,
 } from '../../sim/world/fog';
 
 /** A named spot in tiles. */
@@ -36,6 +38,9 @@ export interface MapContext {
   chunks: { w: number; h: number };
   landmarks: readonly Spot[];
   waystones: readonly Spot[];
+  /** Reachable ground from the bake (POW-M6-29). Without it the percent divides by every block. */
+  reachable?: Fog;
+  reachableBlocks?: number;
 }
 
 export type PlaceKind = 'landmark' | 'waystone' | 'rumor';
@@ -91,8 +96,21 @@ const percentOf = (n: number, total: number): number =>
 
 /** The percent of the region uncovered, for the Rankings and anything else that needs only that. */
 export function mapPercentOf(state: SimState, ctx: MapContext): number {
+  return progressOf(state.map.fog[ctx.region] ?? {}, ctx).percent;
+}
+
+/**
+ * Blocks counted and the percent. With the bake's reachable set only blocks in it count, so
+ * 100% can be reached; lake and sea blocks the reveal disc touches are drawn but not counted.
+ */
+function progressOf(fog: Fog, ctx: MapContext): { n: number; percent: number } {
+  if (ctx.reachable && ctx.reachableBlocks) {
+    const n = countRevealedIn(fog, ctx.reachable);
+    return { n, percent: percentOf(n, ctx.reachableBlocks) };
+  }
   const total = ctx.chunks.w * ctx.chunks.h * BLOCKS_PER_CHUNK * BLOCKS_PER_CHUNK;
-  return percentOf(countRevealed(state.map.fog[ctx.region] ?? {}), total);
+  const n = countRevealed(fog);
+  return { n, percent: percentOf(n, total) };
 }
 
 export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapView {
@@ -158,15 +176,15 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     });
   }
 
-  const total = ctx.chunks.w * ctx.chunks.h * BLOCKS_PER_CHUNK * BLOCKS_PER_CHUNK;
   const n = countRevealed(fog);
+  const { percent } = progressOf(fog, ctx);
   return {
     region: ctx.region,
     regionName: ctx.regionName,
     player: pos
       ? { x: Math.floor(pos.x / SUBPX / TILE), y: Math.floor((pos.y / SUBPX - 1) / TILE) }
       : null,
-    percent: percentOf(n, total),
+    percent,
     revealed: n,
     places,
     stones,
