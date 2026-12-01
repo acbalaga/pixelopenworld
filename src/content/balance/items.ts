@@ -27,7 +27,7 @@ export const ITEMS_BALANCE = {
    * 1 per `armorHits` hits taken, tools 1 per `toolUses` gathers. Every worn item also loses
    * `deathPct` percent of its maximum on death. Nothing is ever destroyed.
    */
-  wear: { weaponHits: 50, armorHits: 50, toolUses: 25, deathPct: 10 },
+  wear: { weaponHits: 50, armorHits: 50, toolUses: 25, deathPct: 15 },
   /** What a new avatar carries and wears. Item ids from `content/items`. */
   starter: {
     /** Kit 2 (M4-14): a wooden dagger and ragged clothes, and one bread. Nothing else. */

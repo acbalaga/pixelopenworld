@@ -286,6 +286,22 @@ const rested = icon('ui.status_rested', (im) => {
   im.set(10, 10, GOLD[3]);
 });
 
+/** Shaken: a jagged crack through a ring, so it reads as a shape and not a color. */
+const shaken = icon('ui.status_shaken', (im) => {
+  im.rect(3, 1, 8, 1, METAL);
+  im.rect(2, 2, 3, 3, METAL);
+  im.rect(8, 2, 9, 3, METAL);
+  im.rect(1, 4, 2, 7, METAL);
+  im.rect(9, 4, 10, 7, METAL);
+  im.rect(2, 8, 3, 9, METAL);
+  im.rect(8, 8, 9, 9, METAL);
+  im.rect(3, 10, 8, 10, METAL);
+  im.rect(6, 0, 6, 2, METAL_DARK);
+  im.rect(5, 3, 5, 5, METAL_DARK);
+  im.rect(6, 6, 6, 7, METAL_DARK);
+  im.rect(5, 8, 5, 11, METAL_DARK);
+});
+
 /** Buy: a coin purse, a round pouch cinched at the neck with a gold string and a coin on it. */
 const buy = icon('ui.icon_buy', (im) => {
   im.rect(2, 0, 8, 1, WOOD);
@@ -461,6 +477,7 @@ export const UI_ICONS: readonly SpriteDef[] = [
   dazed,
   warded,
   rested,
+  shaken,
   buy,
   haggle,
   slam,

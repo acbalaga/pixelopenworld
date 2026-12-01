@@ -25,6 +25,7 @@ import { launchProjectile } from './projectile';
 import { elementHitsWorld } from '../elements';
 import { hitFixtures } from './dungeon';
 import { earnCoin, spendCoin } from '../ledger';
+import { applyStatus } from '../statuses';
 
 /**
  * Ticks a dodge ends early: Quick Needle, while at least one worn piece of armor carries the
@@ -234,7 +235,7 @@ function advanceDeath(state: SimState, id: EntityId): void {
   if (f.deadT >= C.death.respawnDelay) respawn(state, id);
 }
 
-/** Leaves 10% of carried coin where the avatar fell. An older Echo is lost. */
+/** Leaves `echoPercent` of carried coin where the avatar fell. An older Echo is lost. */
 function dropEcho(state: SimState, id: EntityId): void {
   const a = getComp(state.entities, id, 'avatar');
   const p = getComp(state.entities, id, 'pos');
@@ -276,6 +277,7 @@ function respawn(state: SimState, id: EntityId): void {
   a.intent = null;
   a.full = false;
   a.winded = false;
+  applyStatus(state, id, 'shaken');
   emit(state.events, { type: 'respawned', id });
 }
 
