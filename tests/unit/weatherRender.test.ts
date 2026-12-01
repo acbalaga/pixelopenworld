@@ -12,7 +12,7 @@ import { lightLevel, phaseTint, weatherTint } from '../../src/render/grade';
 import type { Renderer } from '../../src/render/renderer';
 import { WeatherFx } from '../../src/render/weatherFx';
 import { createDemoState } from '../../src/sim/state';
-import { calendarView } from '../../src/ui/menu/model';
+import { calendarView, dateLine } from '../../src/ui/menu/model';
 
 const CYCLE = TIME.phases.reduce((n, p) => n + p.minutes, 0) * TIME.ticksPerMinute;
 
@@ -22,12 +22,26 @@ describe('the calendar view', () => {
     s.region = 'dawnmeadow';
     s.worldTick = 0;
     const v = calendarView(s);
-    expect(v.date).toBe('Year 1, Spring, day 1 of 7');
+    expect(v.date).toBe('Spring, day 1, year 1');
     expect(v.time).toMatch(/^Day, \d\d:\d\d$/);
     expect(v.today).toMatch(/^Weather today: /);
     expect(v.ahead).toHaveLength(6);
     // The week ahead agrees with the table.
     expect(v.ahead[0]).toContain('Spring 2: ');
+  });
+});
+
+describe('the date line', () => {
+  const day = CYCLE;
+  // Tick 0 is the start of full day, so day boundaries sit TIME.startMinute earlier.
+  const edge = (d: number) => d * day - TIME.startMinute * TIME.ticksPerMinute;
+  it('reads the season, day and year from the tick alone', () => {
+    expect(dateLine(0)).toBe('Spring, day 1, year 1');
+    expect(dateLine(edge(7) - 1)).toBe('Spring, day 7, year 1');
+    expect(dateLine(edge(7))).toBe('Summer, day 1, year 1');
+    expect(dateLine(edge(28) - 1)).toBe('Winter, day 7, year 1');
+    expect(dateLine(edge(28))).toBe('Spring, day 1, year 2');
+    expect(dateLine(edge(16))).toBe('Autumn, day 3, year 1');
   });
 });
 

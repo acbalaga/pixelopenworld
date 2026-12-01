@@ -749,10 +749,19 @@ export interface CalendarView {
 /** How many days ahead the calendar lists. */
 export const FORECAST_DAYS = 6;
 
+/** The date line, for example "Autumn, day 4, year 2". Derived from the world tick only. */
+export function dateLine(tick: number): string {
+  const C = UI_STRINGS.calendar;
+  const cal = calendarOf(tick);
+  return C.date
+    .replace('{year}', String(cal.year))
+    .replace('{season}', C.seasons[cal.season])
+    .replace('{day}', String(cal.day));
+}
+
 /** Builds the calendar for the world clock `state.worldTick`. Pure. */
 export function calendarView(state: SimState): CalendarView {
   const C = UI_STRINGS.calendar;
-  const cal = calendarOf(state.worldTick);
   const clock = clockView(state.worldTick);
   const dayTicks = TIME.phases.reduce((n, p) => n + p.minutes, 0) * TIME.ticksPerMinute;
   const ahead: string[] = [];
@@ -762,10 +771,7 @@ export function calendarView(state: SimState): CalendarView {
     ahead.push(`${C.seasons[c.season]} ${c.day}: ${C.weather[weatherOn(state, at)]}`);
   }
   return {
-    date: C.date
-      .replace('{year}', String(cal.year))
-      .replace('{season}', C.seasons[cal.season])
-      .replace('{day}', String(cal.day)),
+    date: dateLine(state.worldTick),
     time: C.time.replace('{phase}', clock.label).replace('{hhmm}', clock.hhmm),
     today: C.today.replace('{weather}', C.weather[weatherOn(state, state.worldTick)]),
     ahead,
