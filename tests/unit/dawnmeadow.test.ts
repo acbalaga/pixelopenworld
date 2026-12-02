@@ -6,6 +6,7 @@ import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW_CLUSTERS } from '../../src/content/world/regions/dawnmeadow/clusters';
 import { DAWNMEADOW, TOWN_ORIGIN } from '../../src/content/world/regions/dawnmeadow/spec';
 import type { RegionSpec } from '../../src/content/world/regions/types';
+import { inArea } from '../../src/content/world/areas';
 import { STAMPS } from '../../src/content/world/stamps';
 import { HEARTHFORD, TOWN_PARTS } from '../../src/content/world/stamps/hearthford';
 import { WAKE_IDS } from '../../src/content/world/wake';
@@ -155,6 +156,31 @@ describe('Hearthford', () => {
     expect(pots).toHaveLength(2);
     expect(pots.filter((p) => inOrBeside(p, 'inn_yard', 0))).toHaveLength(1);
     expect(inOrBeside(one('spawner.training_dummy'), 'guard_yard', 0)).toBe(true);
+    // The porch pot keeps its tile and stays in the Singular's area, now dressed (POW-M6-30).
+    const porch = pots.find((p) => !inOrBeside(p, 'inn_yard', 0))!;
+    expect(porch).toEqual({ kind: 'prop.camp_pot', x: TOWN_ORIGIN.x + 43, y: TOWN_ORIGIN.y + 44 });
+    expect(inArea('area.empty_house', 'dawnmeadow', porch.x, porch.y)).toBe(true);
+    const solid = (x: number, y: number): number => {
+      const cx = Math.floor(x / CHUNK_TILES);
+      const cy = Math.floor(y / CHUNK_TILES);
+      const f = files.get(`dawnmeadow/chunk-${cx}-${cy}.bin`) as Uint8Array;
+      return decodeChunk(f).object[(y - cy * CHUNK_TILES) * CHUNK_TILES + (x - cx * CHUNK_TILES)]!;
+    };
+    for (const [dx, dy] of [
+      [42, 44],
+      [42, 43],
+      [41, 45],
+      [42, 45],
+      [43, 45],
+      [44, 45],
+    ] as const)
+      expect(solid(TOWN_ORIGIN.x + dx, TOWN_ORIGIN.y + dy), `${dx},${dy}`).toBeGreaterThan(0);
+    // The pot's own tile and the two tiles beside it that the Singular is worked from stay clear.
+    for (const [dx, dy] of [
+      [44, 44],
+      [43, 43],
+    ] as const)
+      expect(solid(TOWN_ORIGIN.x + dx, TOWN_ORIGIN.y + dy), `${dx},${dy} open`).toBe(0);
     // The Waystone and the board stay in the square.
     const inSquare = (o: { x: number; y: number }): boolean => inOrBeside(o, 'square', 0);
     expect(where('fixture.waystone').some(inSquare)).toBe(true);

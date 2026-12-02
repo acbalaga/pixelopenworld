@@ -33,6 +33,12 @@ export const SHOP_BALANCE = {
 
   /** Buyback keeps this many of the last sold stacks until the next restock. */
   buybackSlots: 10,
+  /**
+   * The value of Pell's pattern books (POW-M6-30). Buying costs `buyPct` of it, so 120 and 90 coin.
+   * Reading one is a coin sink (the shop ledger's `recipe` sink), and the recipes it teaches can
+   * still be found by experiment.
+   */
+  patternBookValue: { carpenter: 80, weaver: 60 },
   /** Repair costs `value * (1 - dur / max) * repairPct / 100`, at least 1 coin. */
   repairPct: 60,
 } as const;

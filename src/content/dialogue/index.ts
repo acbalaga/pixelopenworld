@@ -4,6 +4,7 @@ import { AUTHORED_TRIALS } from '../skills/dawnmeadowTrials';
 import { FARMING } from '../balance/farming';
 import { COOKING } from '../balance/cooking';
 import { PIECES } from '../furniture/pieces';
+import { PATTERN_BOOKS } from '../items/furniture';
 import { COOKBOOKS, DISHES } from '../items/dishes';
 import { CROP_LIST } from '../farming/crops';
 import { HUSBANDRY } from '../balance/husbandry';
@@ -435,7 +436,12 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     buys: ['other'],
     firmness: 25,
     purse: { start: 60, max: 120 },
-    stock: PIECES.map((p) => ({ item: p.item, max: 3 })),
+    stock: [
+      ...PIECES.map((p) => ({ item: p.item, max: 3 })),
+      // Two pattern books (POW-M6-30): one copy each, like the cookbooks.
+      { item: PATTERN_BOOKS.carpenter.item, max: 1 },
+      { item: PATTERN_BOOKS.weaver.item, max: 1 },
+    ],
   },
 };
 

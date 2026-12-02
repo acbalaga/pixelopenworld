@@ -4,6 +4,8 @@ import { Img, outlined, toSprite } from './img';
 import {
   CREAM,
   FIRE,
+  METAL,
+  type Ramp,
   GOLD,
   LEAF,
   RUST,
@@ -142,7 +144,31 @@ function iconOf(p: PieceDef): SpriteDef {
   });
 }
 
+/** A pattern book (POW-M6-30): a cover, a band, and a sketch on the band that says which craft. */
+function patternBook(id: string, cover: Ramp, band: Ramp, saw: boolean): SpriteDef {
+  return icon(id.replace(/^item\./, ''), (im) => {
+    im.rect(2, 1, 9, 10, cover[2]);
+    im.rect(2, 1, 3, 10, cover[1]);
+    im.rect(10, 2, 10, 10, STONE[3]);
+    im.rect(4, 3, 8, 6, band[3]);
+    // A saw's teeth for the carpenter, a crossed thread for the weaver.
+    if (saw) for (const x of [4, 6, 8]) im.set(x, 7, band[1]);
+    else {
+      line(im, 4, 3, 8, 6, band[1]);
+      line(im, 8, 3, 4, 6, band[1]);
+    }
+  });
+}
+
 export function furnitureSprites(): SpriteDef[] {
+  return [
+    patternBook('item.pattern_carpenter', WOOD, METAL, true),
+    patternBook('item.pattern_weaver', VIOLET, GOLD, false),
+    ...pieceSprites(),
+  ];
+}
+
+function pieceSprites(): SpriteDef[] {
   return PIECES.flatMap((p) => {
     // `closed` is the storage frame the world asks for; every other fixture asks for `base`.
     const sprite = (turned: boolean): SpriteDef => {

@@ -178,6 +178,11 @@ function hearthford(): StampV2 {
   b.place('fixture.market_terminal', 36, 44);
   // An old cook pot on the porch of the empty house (home 5, below). Nothing marks it (M4-20).
   b.place('prop.camp_pot', 43, 44);
+  // Dressed so it reads as placed (POW-M6-30): a fence behind it and two crates beside it. The pot,
+  // its tile and its Singular are unchanged.
+  b.fence(41, 45, 44, 45);
+  b.object(42, 44, 'tile.crate');
+  b.object(42, 43, 'tile.crate');
 
   // Eight homes.
   const homes: [number, number, number, 'red' | 'slate' | 'thatch'][] = [
