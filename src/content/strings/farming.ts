@@ -79,8 +79,25 @@ function leaseStrings(): Record<string, string> {
   return out;
 }
 
+/** Edda's lease of the Millbrook field (POW-M6-25). */
+function millbrookLeaseStrings(): Record<string, string> {
+  const M = FARMING.millbrook;
+  const out: Record<string, string> = {};
+  for (let n = 1; n <= M.plots; n++) {
+    out[`dlg.reeve.c_mbplots_${n}`] = n === 1 ? 'One plot.' : `${NUM[n]} plots.`;
+    for (let w = 1; w <= M.lease.maxWeeks; w++)
+      out[`dlg.reeve.c_mblease_${n}_${w}`] =
+        `${NUM[w]} week${w === 1 ? '' : 's'}, ${n * w * M.lease.weekly} coin.`;
+  }
+  return out;
+}
+
 export const FARM_DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   ...leaseStrings(),
+  ...millbrookLeaseStrings(),
+  'dlg.reeve.c_mbfield': 'About the Millbrook field.',
+  'dlg.reeve.mbfield': `Six plots by the farm at Millbrook, with better soil. ${FARMING.millbrook.lease.weekly} coin a plot for a week, paid ahead, and I will only lease it to someone with Farming ${FARMING.millbrook.minFarming}: it is a step after the first field, not a second start. Let it lapse and nothing is touched, it just stops growing until you pay. How many?`,
+  'dlg.reeve.mbleased': 'Done. The same work as the first field, on better ground. Go and see it.',
   // Cooking (M6-04): the teachers' pages and Aldo's mill.
   ...Object.fromEntries(
     DISHES.filter((d) => d.learn === 'teach').map((d) => [`dlg.cook.t_${d.key}`, `${d.name}.`]),
@@ -111,7 +128,13 @@ export const FARM_STRINGS = {
   lapsed: 'The lease has run out. Nothing grows until it is paid. Nothing is taken.',
   untilled: 'The ground is hard. A hoe breaks it.',
   empty: 'Tilled and empty.',
-  soil: ['Soil: worn out', 'Soil: fair', 'Soil: good', 'Soil: rich'] as readonly string[],
+  soil: [
+    'Soil: worn out',
+    'Soil: fair',
+    'Soil: good',
+    'Soil: rich',
+    'Soil: the best there is',
+  ] as readonly string[],
   stage: ['just planted', 'sprouting', 'growing', 'ripe'] as readonly string[],
   crop: '{crop}, {stage}.',
   wet: 'Watered.',
@@ -129,6 +152,7 @@ export const FARM_STRINGS = {
   harvest: 'Harvest',
   refused: {
     lease: 'This plot is not leased. Ask Edda in the square.',
+    rank: 'Edda will not lease Millbrook yet. She wants someone who has learned the field first: Farming 15.',
     hoe: 'You need a hoe to break this ground.',
     can: 'You need a watering can.',
     empty: 'The can is empty. Fill it at the well or the river.',

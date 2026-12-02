@@ -19,7 +19,7 @@ export interface Plot {
   /** World tick of the last watering (-1 for never), and how many ticks it lasts. */
   watered: number;
   wetFor: number;
-  /** Soil quality 0 to 3. */
+  /** Soil quality 0 to 3 (0 to 4 at Millbrook). */
   soil: number;
   /** Fertilizer on the growing crop: it grows `fertBoost` faster until harvested. */
   fert: boolean;
@@ -46,7 +46,14 @@ export interface FarmState {
   water: number;
 }
 
-export function newPlot(): Plot {
+/** Plots in all: the reeve's field, then Millbrook's. */
+export const TOTAL_PLOTS = F.plots + F.millbrook.plots;
+
+/** The soil a new plot starts at: Millbrook's plots start better. */
+export const soilStartOf = (i: number): number =>
+  i >= F.millbrook.first ? F.millbrook.soilStart : F.soilStart;
+
+export function newPlot(soil: number = F.soilStart): Plot {
   return {
     tilled: false,
     crop: null,
@@ -55,7 +62,7 @@ export function newPlot(): Plot {
     at: 0,
     watered: -1,
     wetFor: 0,
-    soil: F.soilStart,
+    soil,
     fert: false,
     cuts: 0,
     paidUntil: 0,
@@ -65,13 +72,20 @@ export function newPlot(): Plot {
 }
 
 export function newFarm(): FarmState {
-  return { plots: Array.from({ length: F.plots }, newPlot), known: [], water: F.canCharges };
+  return {
+    plots: Array.from({ length: TOTAL_PLOTS }, (_, i) => newPlot(soilStartOf(i))),
+    known: [],
+    water: F.canCharges,
+  };
 }
 
 /** A loaded field, or a new one if the save has none. Every plot the field has is present. */
 export function normalFarm(raw: FarmState | undefined): FarmState {
   if (!raw || !Array.isArray(raw.plots)) return newFarm();
-  const plots = Array.from({ length: F.plots }, (_, i) => ({ ...newPlot(), ...raw.plots[i] }));
+  const plots = Array.from({ length: TOTAL_PLOTS }, (_, i) => ({
+    ...newPlot(soilStartOf(i)),
+    ...raw.plots[i],
+  }));
   return {
     plots,
     known: Array.isArray(raw.known) ? raw.known : [],

@@ -4,6 +4,7 @@
  * its true spot by an amount Cartography shrinks and goes away when the real place is found, and
  * a wake point is never marked.
  */
+import { FARMING } from '../../content/balance/farming';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
 import { RUMORS } from '../../content/world/rumors';
@@ -135,6 +136,12 @@ function percentCounted(fog: Fog, ctx: MapContext): number {
   return percentOf(countRevealed(fog), total);
 }
 
+/** True once any plot of the Millbrook field is leased (POW-M6-25), so the map names it as the player's. */
+const millbrookLeased = (state: SimState): boolean =>
+  state.farm.plots
+    .slice(FARMING.millbrook.first, FARMING.millbrook.first + FARMING.millbrook.plots)
+    .some((p) => state.worldTick < p.paidUntil);
+
 /**
  * The places named by requests the avatar has accepted and not finished. A request without `marks`
  * adds nothing. Only the place's spot is marked: no ground around it is drawn.
@@ -210,7 +217,10 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         key: `place.${m.id}`,
         placeId: m.id,
         kind: 'landmark',
-        name: S.named[m.id as keyof typeof S.named],
+        name:
+          m.id === 'millbrook_fields' && millbrookLeased(state)
+            ? S.millbrookLeased
+            : S.named[m.id as keyof typeof S.named],
         x: m.x,
         y: m.y,
       });

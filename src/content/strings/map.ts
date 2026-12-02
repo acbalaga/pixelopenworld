@@ -52,6 +52,8 @@ export const MAP_STRINGS = {
     bell_tower: 'Bell tower',
     quarry_crane: 'Quarry crane',
   },
+  /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
+  millbrookLeased: 'Your Millbrook field',
   /** Named places the map marks once uncovered (`content/world/mapPlaces`). */
   named: {
     hearthford: 'Hearthford',
