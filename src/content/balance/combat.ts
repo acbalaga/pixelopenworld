@@ -79,6 +79,8 @@ export const COMBAT = {
   },
   /** Flow auto attack target arc: half angle as cos*256 (128 is 60 degrees). */
   flowArcCos256: 128,
+  /** Weapon speed, percent (POW-M6-31): the range a weapon's `speed` is clamped to. 100 is normal. */
+  weaponSpeed: { min: 80, max: 125, quickFrom: 110, heavyBelow: 90 },
   death: {
     /** Ticks on the ground before respawn. */
     respawnDelay: 60,

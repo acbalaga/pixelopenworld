@@ -10,6 +10,7 @@ import { centerPx, foes, spend, startAttack } from './fighter';
 import { fireTechnique } from './techniques';
 import { len } from './geometry';
 import { setGuard } from './guard';
+import { attackTiming } from './timing';
 import { applyMods, hasStatus, statusMods } from '../mods';
 
 /** World point of the target a swing should face: the lock if there is one. */
@@ -51,7 +52,10 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       if (f.state === 'attack') {
         // Press during the tail of a swing queues the next combo step.
         const def = f.atk ? ATTACKS[f.atk] : undefined;
-        if (def && f.t >= def.windup + def.active + def.recover - w.chainWindow) f.queued = true;
+        if (def) {
+          const t = attackTiming(state, who, def);
+          if (f.t >= t.windup + t.active + t.recover - w.chainWindow) f.queued = true;
+        }
         return;
       }
       if (f.state !== 'idle') return;

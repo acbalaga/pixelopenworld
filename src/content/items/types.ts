@@ -43,6 +43,11 @@ export interface EquipDef {
   /** Main hand only: the weapon family from `content/combat/attacks` and its base power. */
   weapon?: string;
   power?: number;
+  /**
+   * Weapon speed percent, 100 when absent (POW-M6-31). Scales windup and recover, never the active
+   * frames. Clamped to `COMBAT.weaponSpeed`.
+   */
+  speed?: number;
   doll?: DollGear;
 }
 

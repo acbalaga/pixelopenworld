@@ -17,6 +17,7 @@ import { UI_STRINGS } from '../../content/strings/ui';
 import { PATH_LIST } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
 import { anyRequirementMet } from '../../sim/systems/deeds';
+import { COMBAT } from '../../content/balance/combat';
 import { TECHNIQUE_LIST, type TechniqueDef } from '../../content/combat/techniques';
 import { TECHNIQUE_STRINGS } from '../../content/strings/techniques';
 import { knows } from '../../sim/combat/techniques';
@@ -632,6 +633,16 @@ function craftLines(state: SimState, who: number, def: ItemDef): string[] {
   return out;
 }
 
+/** The word for a weapon speed percent (POW-M6-31): Quick, Steady or Heavy. */
+export function speedWord(speed: number | undefined): 'quick' | 'steady' | 'heavy' {
+  const s = speed ?? 100;
+  return s >= COMBAT.weaponSpeed.quickFrom
+    ? 'quick'
+    : s < COMBAT.weaponSpeed.heavyBelow
+      ? 'heavy'
+      : 'steady';
+}
+
 export function itemDetail(state: SimState, who: number, slot: number): ItemDetailView | null {
   const s = state.entities.comps.inventory[who]?.slots[slot];
   const def = s ? ITEMS[s.item] : undefined;
@@ -650,6 +661,7 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
     const g = gearStats(def, s);
     lines.push(fill(UI_STRINGS.detailStats, { power: g.power, defense: g.defense }));
   }
+  if (def.equip?.weapon) lines.push(UI_STRINGS.detailSpeed[speedWord(def.equip.speed)]);
   if (s.affixes && s.affixes.length > 0)
     lines.push(
       fill(UI_STRINGS.detailAffixes, {
