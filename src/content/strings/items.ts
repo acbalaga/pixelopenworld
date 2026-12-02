@@ -259,6 +259,11 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.furn_rug_red.name': 'Red Rug',
   'item.furn_rug_red.desc': 'Wool, dyed madder red. It lies under whatever stands on it.',
   'item.furn_rug_blue.name': 'Blue Rug',
+  'item.pattern_carpenter.name': "Carpenter's Pattern Book",
+  'item.pattern_carpenter.desc':
+    "Pell's sketches for a small chest and a small table. Read it to learn them.",
+  'item.pattern_weaver.name': "Weaver's Pattern Book",
+  'item.pattern_weaver.desc': "Pell's sketches for the red and blue rugs. Read it to learn them.",
   'item.furn_rug_blue.desc': 'Wool, dyed with woad. It lies under whatever stands on it.',
   'item.furn_potted_fern.name': 'Potted Fern',
   'item.furn_potted_fern.desc': 'A fern in a clay pot. It does well indoors.',
