@@ -13,6 +13,9 @@ import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { NO_REGION } from '../../sim/systems/map';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
+import { REQUESTS } from '../../content/requests';
+import { REQUEST_STRINGS as T } from '../../content/strings/requests';
+import { fill } from '../../content/strings/skills';
 import { attunedIn, travelBlock, travelCost, type TravelBlock } from '../../sim/systems/waystones';
 import {
   BLOCKS_PER_CHUNK,
@@ -46,11 +49,36 @@ export type PlaceKind = 'landmark' | 'waystone' | 'rumor';
 
 export interface PlaceView {
   key: string;
+  /** The id in `mapPlaces`, for a named place the player can tap. Absent for the rest. */
+  placeId?: string;
   kind: PlaceKind;
   name: string;
   /** Where it is drawn, in world tiles. For a rumor this is the mark, not the true spot. */
   x: number;
   y: number;
+}
+
+/** A place a request under way names. It shows at the place's own spot, whether or not it is uncovered. */
+export interface RequestMark {
+  placeId: string;
+  name: string;
+  x: number;
+  y: number;
+  /** Titles of the requests under way that name it. */
+  requests: string[];
+}
+
+/** What the map shows for a tapped place (POW-M6-28). */
+export interface Highlight {
+  key: string;
+  name: string;
+  /** The outline, in tiles. */
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Titles of the requests under way that name the place. */
+  requests: string[];
 }
 
 export interface StoneView {
@@ -80,6 +108,8 @@ export interface MapView {
   /** Blocks uncovered, so a view can tell when the picture changed. */
   revealed: number;
   places: PlaceView[];
+  /** Places named by a request under way (POW-M6-28), seen or not, with the requests' titles. */
+  marks: RequestMark[];
   /** Waystones attuned, with whether travel is possible now (M4-07). */
   stones: StoneView[];
   notes: NoteView[];
@@ -105,6 +135,59 @@ function percentCounted(fog: Fog, ctx: MapContext): number {
   return percentOf(countRevealed(fog), total);
 }
 
+/**
+ * The places named by requests the avatar has accepted and not finished. A request without `marks`
+ * adds nothing. Only the place's spot is marked: no ground around it is drawn.
+ */
+export function requestMarks(state: SimState, who: EntityId, ctx: MapContext): RequestMark[] {
+  const j = getComp(state.entities, who, 'journal');
+  if (!j) return [];
+  const places = MAP_PLACES[ctx.region] ?? [];
+  const byPlace = new Map<string, RequestMark>();
+  for (const [id, rec] of Object.entries(j.requests)) {
+    if (rec.state === 'done') continue;
+    const def = REQUESTS[id] ?? rec.gen;
+    if (!def) continue;
+    for (const placeId of def.marks ?? []) {
+      const p = places.find((x) => x.id === placeId);
+      if (!p || !(placeId in S.named)) continue;
+      const title = fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {});
+      const m = byPlace.get(placeId) ?? {
+        placeId,
+        name: S.named[placeId as keyof typeof S.named],
+        x: p.x,
+        y: p.y,
+        requests: [],
+      };
+      m.requests.push(title);
+      byPlace.set(placeId, m);
+    }
+  }
+  return [...byPlace.values()].sort((a, b) => a.placeId.localeCompare(b.placeId));
+}
+
+/**
+ * Taps a place label. Only a place in the view (uncovered) can be tapped, so ground the player has
+ * not found cannot be pointed at. Returns what to outline, or null for a place that is not in the
+ * view. Tapping the place already highlighted is the caller's second tap, which clears it.
+ */
+export function highlightOf(view: MapView, ctx: MapContext, key: string): Highlight | null {
+  const p = view.places.find((x) => x.key === key);
+  if (!p?.placeId) return null;
+  const def = (MAP_PLACES[ctx.region] ?? []).find((x) => x.id === p.placeId);
+  if (!def) return null;
+  const marked = view.marks.find((m) => m.placeId === p.placeId);
+  return {
+    key,
+    name: p.name,
+    x0: def.x - def.r,
+    y0: def.y - def.r,
+    x1: def.x + def.r,
+    y1: def.y + def.r,
+    requests: marked?.requests ?? [],
+  };
+}
+
 export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapView {
   const fog = state.map.fog[ctx.region] ?? {};
   const pos = getComp(state.entities, who, 'pos');
@@ -125,6 +208,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     if (seen(m.x, m.y) && m.id in S.named)
       places.push({
         key: `place.${m.id}`,
+        placeId: m.id,
         kind: 'landmark',
         name: S.named[m.id as keyof typeof S.named],
         x: m.x,
@@ -177,6 +261,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     percent: percentCounted(fog, ctx),
     revealed: countRevealed(fog),
     places,
+    marks: requestMarks(state, who, ctx),
     stones,
     notes: state.map.notes.map((x) => ({ ...x })),
     points,

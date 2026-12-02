@@ -40,6 +40,11 @@ export interface RequestDef {
   give?: { item: string; qty: number }[];
   /** The Thread this request is a stage of (M4-12). A stage is not counted as a request by the ledger. */
   thread?: string;
+  /**
+   * Map places the request's own words name (`content/world/mapPlaces`). While it is accepted and
+   * not done, each gets a mark on the map and the minimap (POW-M6-28). Absent: nothing is marked.
+   */
+  marks?: string[];
   /** A finished request can be taken again after this many in-game days. */
   repeat?: { cooldownDays: number };
   /** Minutes it takes, for the pacing ledger (M4-12). */

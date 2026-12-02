@@ -17,7 +17,14 @@ import type { Command } from '../../sim/kernel/commands';
 import { cleanNoteText } from '../../sim/kernel/commands';
 import type { SimState } from '../../sim/state';
 import type { Fog } from '../../sim/world/fog';
-import { mapView, type MapContext, type MapView, type PlaceView } from '../menu/mapModel';
+import {
+  highlightOf,
+  mapView,
+  type Highlight,
+  type MapContext,
+  type MapView,
+  type PlaceView,
+} from '../menu/mapModel';
 import { el, put } from './parts/dom';
 import { emptyState } from './parts/emptyState';
 import { header } from './parts/header';
@@ -36,6 +43,8 @@ export interface MapPaneDeps {
 const CELL_TILES = MAP_BALANCE.cellTiles;
 const MIN_SCALE = 1;
 const MAX_SCALE = 10;
+/** How long a tapped place stays outlined, in ms. A second tap clears it sooner. */
+const HIGHLIGHT_MS = 6000;
 
 const color = (i: number): string => PALETTE[i] as string;
 
@@ -46,6 +55,10 @@ export class MapPane {
   private readonly status: HTMLElement;
   private readonly stones: HTMLElement;
   private readonly places: HTMLElement;
+  private readonly sheet: HTMLElement;
+  private readonly asked: HTMLElement;
+  private highlight: Highlight | null = null;
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly notes: HTMLElement;
   private readonly input: HTMLInputElement;
   private readonly add: HTMLButtonElement;
@@ -91,6 +104,9 @@ export class MapPane {
 
     this.stones = el('div', 'pow-map-stones');
     this.places = el('div', 'pow-map-places');
+    this.sheet = el('div', 'pow-map-sheet');
+    this.sheet.setAttribute('aria-live', 'polite');
+    this.asked = el('div', 'pow-map-asked');
     this.notes = el('div', 'pow-map-notes');
     const form = el('form', 'pow-map-form');
     this.input = el('input', 'pow-map-input');
@@ -115,7 +131,9 @@ export class MapPane {
       header(S.title),
       this.status,
       this.canvas,
+      this.sheet,
       bar,
+      this.asked,
       this.stones,
       this.places,
       form,
@@ -325,6 +343,8 @@ export class MapPane {
     );
     for (const n of v.notes) this.mark(ctx, 'note', n.x, n.y);
     for (const p of v.places) this.mark(ctx, p.kind, p.x, p.y);
+    for (const m of v.marks) this.mark(ctx, 'request', m.x, m.y);
+    if (this.highlight) this.outline(ctx, this.highlight);
     if (v.player) this.mark(ctx, 'player', v.player.x, v.player.y);
     this.canvas.setAttribute('aria-label', fill(S.canvasLabel, { region: v.regionName }));
   }
@@ -332,7 +352,7 @@ export class MapPane {
   /** Draws one mark. Each kind has its own shape, so none depends on color alone. */
   private mark(
     ctx: CanvasRenderingContext2D,
-    kind: PlaceView['kind'] | 'player' | 'note',
+    kind: PlaceView['kind'] | 'player' | 'note' | 'request',
     tx: number,
     ty: number,
   ): void {
@@ -359,6 +379,15 @@ export class MapPane {
       ctx.lineTo(x + r, y);
       ctx.lineTo(x, y + r);
       ctx.lineTo(x - r, y);
+    } else if (kind === 'request') {
+      // A pennant on a pole: a request names this place. Its own shape, never color alone.
+      ctx.fillStyle = color(MAP_MARK.request);
+      ctx.moveTo(x, y - r * 2);
+      ctx.lineTo(x + r, y - r * 1.5);
+      ctx.lineTo(x, y - r);
+      ctx.lineTo(x, y + r / 2);
+      ctx.lineTo(x - 1, y + r / 2);
+      ctx.lineTo(x - 1, y - r * 2);
     } else if (kind === 'note') {
       ctx.fillStyle = color(MAP_MARK.note);
       ctx.rect(x - r / 2, y - r, r, r);
@@ -388,13 +417,80 @@ export class MapPane {
     }
   }
 
+  /** A dashed outline round a tapped place. It is the place's own tiles, nothing more. */
+  private outline(ctx: CanvasRenderingContext2D, h: Highlight): void {
+    const a = this.toScreen(h.x0, h.y0);
+    const b = this.toScreen(h.x1, h.y1);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color(MAP_MARK.request);
+    ctx.setLineDash([5, 3]);
+    ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1;
+  }
+
+  /** Taps a place label: centers on it and outlines it for a few seconds. A second tap clears it. */
+  private tapPlace(p: PlaceView): void {
+    const v = this.view;
+    if (!v) return;
+    if (this.highlight?.key === p.key) {
+      this.clearHighlight();
+      return;
+    }
+    const h = highlightOf(v, this.deps.ctx, p.key);
+    if (!h) {
+      this.centerOn(p, true);
+      return;
+    }
+    this.highlight = h;
+    if (this.highlightTimer) clearTimeout(this.highlightTimer);
+    this.highlightTimer = setTimeout(() => this.clearHighlight(), HIGHLIGHT_MS);
+    this.centerOn(p, false);
+    this.fillSheet();
+    this.draw();
+  }
+
+  private clearHighlight(): void {
+    this.highlight = null;
+    if (this.highlightTimer) clearTimeout(this.highlightTimer);
+    this.highlightTimer = null;
+    this.fillSheet();
+    if (this.root.isConnected) this.draw();
+  }
+
+  /** The line under the map for the tapped place, with the requests under way there. */
+  private fillSheet(): void {
+    this.sheet.textContent = '';
+    const h = this.highlight;
+    if (!h) return;
+    put(this.sheet, el('p', 'pow-map-highlight', fill(S.highlight, { place: h.name })));
+    if (h.requests.length > 0)
+      put(
+        this.sheet,
+        el('p', 'pow-part-hint', fill(S.highlightFor, { titles: h.requests.join(', ') })),
+      );
+  }
+
   // ---- Text ----
 
   private fillText(v: MapView): void {
     this.status.textContent = fill(S.regionLine, { region: v.regionName, pct: v.percent });
-    const sig = JSON.stringify([v.places, v.stones, v.notes, v.player && 1]);
+    const sig = JSON.stringify([v.places, v.marks, v.stones, v.notes, v.player && 1]);
     if (sig === this.listSig) return;
     this.listSig = sig;
+
+    this.asked.textContent = '';
+    if (v.marks.length > 0) {
+      put(this.asked, el('h4', 'pow-part-section-title', S.requestMarks));
+      const ul = el('ul', 'pow-map-list');
+      for (const m of v.marks) {
+        const li = el('li', 'pow-map-note');
+        li.dataset.key = `asked-${m.placeId}`;
+        li.textContent = fill(S.requestMarkLine, { place: m.name, titles: m.requests.join(', ') });
+        ul.appendChild(li);
+      }
+      put(this.asked, ul);
+    }
 
     this.stones.textContent = '';
     put(this.stones, el('h4', 'pow-part-section-title', S.stones));
@@ -440,7 +536,7 @@ export class MapPane {
           el('span', 'pow-map-place-name', p.name),
           el('span', 'pow-map-place-tag', p.kind === 'rumor' ? S.heard : S.seen),
         );
-        b.addEventListener('click', () => this.centerOn(p, true));
+        b.addEventListener('click', () => (p.placeId ? this.tapPlace(p) : this.centerOn(p, true)));
         li.appendChild(b);
         ul.appendChild(li);
       }

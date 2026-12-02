@@ -50,10 +50,16 @@ export class Minimap {
   }
 
   /** Redraws around tile (tx, ty). `revealed` lets it skip a frame when nothing changed. */
-  update(fog: Fog, tx: number, ty: number, revealed: number): void {
+  update(
+    fog: Fog,
+    tx: number,
+    ty: number,
+    revealed: number,
+    marks: readonly { x: number; y: number }[] = [],
+  ): void {
     const cx = Math.floor(tx / MAP_BALANCE.cellTiles);
     const cy = Math.floor(ty / MAP_BALANCE.cellTiles);
-    const sig = `${cx},${cy},${revealed},${this.image.cw}`;
+    const sig = `${cx},${cy},${revealed},${this.image.cw},${marks.map((m) => `${m.x}:${m.y}`).join(';')}`;
     if (sig === this.sig) return;
     this.sig = sig;
     const ctx = this.canvas.getContext('2d');
@@ -66,6 +72,16 @@ export class Minimap {
     const layer = this.layer();
     layer.putImageData(new ImageData(this.data, SPAN, SPAN), 0, 0);
     ctx.drawImage(layer.canvas, 0, 0);
+    // Places a request under way names (POW-M6-28): a small flag where it falls inside the window.
+    for (const m of marks) {
+      const mx = Math.floor(m.x / MAP_BALANCE.cellTiles) - (cx - half);
+      const my = Math.floor(m.y / MAP_BALANCE.cellTiles) - (cy - half);
+      if (mx < 1 || my < 3 || mx >= SPAN - 1 || my >= SPAN - 1) continue;
+      ctx.fillStyle = PALETTE[MAP_MARK.ink] as string;
+      ctx.fillRect(mx - 1, my - 3, 4, 5);
+      ctx.fillStyle = PALETTE[MAP_MARK.request] as string;
+      ctx.fillRect(mx, my - 2, 2, 3);
+    }
     // The avatar: a ringed dot in the middle.
     ctx.fillStyle = PALETTE[MAP_MARK.ink] as string;
     ctx.fillRect(half - 2, half - 2, 5, 5);
