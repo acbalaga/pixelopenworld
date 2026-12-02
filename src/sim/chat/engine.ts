@@ -23,6 +23,7 @@ import { emit, type SimEvent } from '../kernel/events';
 import type { SimState } from '../state';
 import { dayPhase, seasonOf, weatherOn } from '../time';
 import { CROP_LIST } from '../../content/farming/crops';
+import { ANIMALS } from '../../content/husbandry/animals';
 import { crowdOf, onlineCount } from '../travelers/crowd';
 import { startScene } from '../travelers/entities';
 import { addFlag, gateOpen, hasFlag } from '../travelers/pit';
@@ -583,6 +584,12 @@ function cropInSeason(c: Ctx, d: () => number): string | undefined {
   return crop ? itemName(crop.result) : undefined;
 }
 
+/** The daily good of one animal, by its item name, for a `state.animals` line. */
+export function animalGood(d: () => number): string | undefined {
+  const a = ANIMALS[Math.floor(d() * ANIMALS.length)];
+  return a ? itemName(a.good) : undefined;
+}
+
 /** Unprompted talk: the weather, the hour, someone away, someone looking for a group, a question. */
 function chatter(c: Ctx): void {
   const { state, chat } = c;
@@ -624,6 +631,8 @@ function chatter(c: Ctx): void {
       return fam === 'gathering' || fam === 'crafting';
     });
     if (grows) options.push(['state.season', 1.2, `season:${seasonOf(state.worldTick)}`]);
+    // The pens (M6-34): the same Travelers, a little rarer than crop talk.
+    if (grows) options.push(['state.animals', 0.8, 'animals']);
     let x = d() * options.reduce((a, o) => a + o[1], 0);
     let chosen = options[0]!;
     for (const o of options) {
@@ -638,7 +647,11 @@ function chatter(c: Ctx): void {
       c,
       t,
       trigger,
-      trigger === 'state.season' ? { item: cropInSeason(c, d) } : {},
+      trigger === 'state.season'
+        ? { item: cropInSeason(c, d) }
+        : trigger === 'state.animals'
+          ? { item: animalGood(d) }
+          : {},
     );
     if (!made || chat.tokens[made.tpl.channel] < 1) continue;
     chat.tokens[made.tpl.channel] -= 1;
