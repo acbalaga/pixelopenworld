@@ -81,7 +81,8 @@ describe('reachable blocks (POW-M6-29)', () => {
     const s = createDemoState(5, 0);
     s.region = 'dawnmeadow';
     revealBlock(regionFog(s, 'dawnmeadow'), 0, 0);
-    const { reachable: _r, ...old } = ctx;
+    const old: MapContext = { ...ctx };
+    delete old.reachable;
     expect(mapPercentOf(s, old)).toBe(1);
   });
 });
