@@ -23,6 +23,7 @@ import type { SimState } from './state';
 import type { Plot } from './farmState';
 
 export { newFarm, newPlot, normalFarm, type FarmState, type Plot } from './farmState';
+export type FarmField = 'reeve' | 'millbrook';
 import { DAY_MINUTES, dayIndex, seasonOf, weatherOn } from './time';
 import { hash01 } from './travelers/dice';
 
@@ -161,6 +162,13 @@ export function canPlant(state: SimState, who: EntityId, plot: number, c: CropDe
   return pointsOf(state, who, 'skill.farming') >= pointsFor(c);
 }
 
+/** The field a plot belongs to. */
+export const fieldOf = (i: number): FarmField => (i >= F.millbrook.first ? 'millbrook' : 'reeve');
+
+/** The most soil a plot can reach: Millbrook's go one step past the reeve's. */
+export const soilMaxOf = (i: number): number =>
+  fieldOf(i) === 'millbrook' ? F.millbrook.soilMax : F.soilMax;
+
 /** The plots under the shade of the field's oak, where a glowcap bed grows. */
 export const SHADED: readonly number[] = [5];
 
@@ -168,6 +176,9 @@ export const SHADED: readonly number[] = [5];
 export const SQUARES: readonly (readonly number[])[] = [
   [0, 1, 2, 3],
   [2, 3, 4, 5],
+  // Millbrook's plots run three across and two down, with the same spacing (POW-M6-25).
+  [6, 7, 9, 10],
+  [7, 8, 10, 11],
 ];
 
 /** The plots of each square that no other square shares. */
@@ -224,7 +235,7 @@ export function plant(state: SimState, who: EntityId, i: number, slot: number): 
   const now = state.worldTick;
   if (p.emptySince >= 0) {
     const fallow = Math.floor((now - p.emptySince) / DAY_TICKS);
-    p.soil = Math.min(F.soilMax, p.soil + fallow);
+    p.soil = Math.min(soilMaxOf(i), p.soil + fallow);
   }
   p.crop = c.id;
   p.planted = now;
@@ -273,7 +284,7 @@ export function fertilize(state: SimState, who: EntityId, i: number): boolean {
     settle(state, p);
     p.fert = true;
   } else {
-    if (p.soil >= F.soilMax) return false;
+    if (p.soil >= soilMaxOf(i)) return false;
     p.soil++;
   }
   removeItem(inv, fert, 1);
@@ -293,10 +304,10 @@ function yieldOf(state: SimState, p: Plot, regrown: boolean): number {
  * Rotation, once per planting (its first harvest): the same family again tires the soil, a
  * different one rests it.
  */
-function rotate(p: Plot, family: CropFamily): void {
+function rotate(p: Plot, family: CropFamily, max: number): void {
   if (p.cuts > 0) return;
   if (p.family === family) p.soil = Math.max(0, p.soil - 1);
-  else if (p.family !== null) p.soil = Math.min(F.soilMax, p.soil + 1);
+  else if (p.family !== null) p.soil = Math.min(max, p.soil + 1);
   p.family = family;
 }
 
@@ -335,7 +346,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
     for (const k of square) {
       const q = state.farm.plots[k];
       if (!q) continue;
-      rotate(q, c.family);
+      rotate(q, c.family, soilMaxOf(k));
       clear(state, q);
     }
     emit(state.events, {
@@ -363,7 +374,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
       })
     : 0;
   give(state, who, c.result, qty, 'harvest', quality ? { q: quality } : {});
-  rotate(p, c.family);
+  rotate(p, c.family, soilMaxOf(i));
   if (c.regrowDays) {
     p.growth = needOf(c) - c.regrowDays * DAY_TICKS * F.unitsPerTick;
     p.at = state.worldTick;
@@ -383,15 +394,28 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
   return true;
 }
 
-/** Leases the first `plots` plots for `weeks` more weeks each, from now or from when each runs out. */
-export function lease(state: SimState, who: EntityId, plots: number, weeks: number): boolean {
+/**
+ * Leases the first `plots` plots of a field for `weeks` more weeks each, from now or from when each
+ * runs out. The reeve's field is the default. Millbrook's needs Farming `minFarming` first: below
+ * it nothing is paid and Edda says why.
+ */
+export function lease(
+  state: SimState,
+  who: EntityId,
+  plots: number,
+  weeks: number,
+  field: FarmField = 'reeve',
+): boolean {
   const a = getComp(state.entities, who, 'avatar');
+  const cfg = field === 'millbrook' ? F.millbrook : { first: 0, plots: F.plots, lease: F.lease };
   if (!a || !Number.isInteger(plots) || !Number.isInteger(weeks)) return false;
-  if (plots < 1 || plots > F.plots || weeks < 1 || weeks > F.lease.maxWeeks) return false;
-  const cost = plots * weeks * F.lease.weekly;
+  if (plots < 1 || plots > cfg.plots || weeks < 1 || weeks > cfg.lease.maxWeeks) return false;
+  if (field === 'millbrook' && pointsOf(state, who, 'skill.farming') < F.millbrook.minFarming)
+    return fail(state, who, cfg.first, 'rank');
+  const cost = plots * weeks * cfg.lease.weekly;
   if (a.coin < cost) return false;
   spendCoin(state, who, cost, 'lease');
-  for (let i = 0; i < plots; i++) {
+  for (let i = cfg.first; i < cfg.first + plots; i++) {
     const p = state.farm.plots[i];
     if (!p) continue;
     // Growth up to the old end counts; the gap of a lapsed lease does not.
@@ -498,7 +522,7 @@ export function interactField(state: SimState, who: EntityId): boolean {
 
 /**
  * The giant check (13 section 2.2): when the four plants of a square are the same giant crop, all
- * ripe, all at soil 3, it runs once. The roll is a hash of the save and the plantings, so it comes
+ * ripe, all at soil 3 or better, it runs once. The roll is a hash of the save and the plantings, so it comes
  * out the same whenever it runs.
  */
 export function checkGiants(state: SimState, who: EntityId): void {
@@ -511,7 +535,7 @@ export function checkGiants(state: SimState, who: EntityId): void {
     if (OWN[k]!.some((i) => plots[i]?.rolled)) return;
     const crop = ps[0]?.crop;
     const c = crop ? CROPS[crop] : undefined;
-    if (!c?.giant || ps.some((p) => p!.crop !== crop || p!.soil < F.soilMax)) return;
+    if (!c?.giant || ps.some((p) => p!.crop !== crop || p!.soil < F.giant.minSoil)) return;
     if (ps.some((p) => !isRipe(state, p!))) return;
     const pct =
       pointsOf(state, who, 'skill.farming') >= F.giant.highAt

@@ -556,6 +556,47 @@ function leaseNodes(): Record<string, DialogueNode> {
   return nodes;
 }
 
+/**
+ * Edda's lease of the Millbrook field (POW-M6-25): the same two steps as the reeve's, with its own
+ * price. She names the price and the Farming it needs before anything is paid. The sim refuses
+ * below that rank and takes nothing.
+ */
+function millbrookLeaseNodes(): Record<string, DialogueNode> {
+  const M = FARMING.millbrook;
+  const plots = (n: number): Choice => ({
+    text: `dlg.reeve.c_mbplots_${n}`,
+    next: `mbweeks_${n}`,
+  });
+  const nodes: Record<string, DialogueNode> = {
+    mb_field: {
+      id: 'mb_field',
+      text: 'dlg.reeve.mbfield',
+      choices: [plots(1), plots(2), plots(3), { text: 'dlg.c_more', next: 'mb_field2' }, LATER],
+    },
+    mb_field2: {
+      id: 'mb_field2',
+      text: 'dlg.reeve.mbfield',
+      choices: [plots(4), plots(5), plots(6), LATER],
+    },
+    mb_leased: { id: 'mb_leased', text: 'dlg.reeve.mbleased', next: null },
+  };
+  for (let n = 1; n <= M.plots; n++)
+    nodes[`mbweeks_${n}`] = {
+      id: `mbweeks_${n}`,
+      text: 'dlg.reeve.weeks',
+      choices: [
+        ...Array.from({ length: M.lease.maxWeeks }, (_, k) => k + 1).map((w): Choice => ({
+          text: `dlg.reeve.c_mblease_${n}_${w}`,
+          next: 'mb_leased',
+          if: [{ coin: n * w * M.lease.weekly }],
+          do: [{ lease: { plots: n, weeks: w, field: 'millbrook' as const } }],
+        })),
+        LATER,
+      ],
+    };
+  return nodes;
+}
+
 const LATER: Choice = { text: 'dlg.c_later', next: null };
 
 /**
@@ -1147,11 +1188,13 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.reeve.greet',
         choices: [
           { text: 'dlg.reeve.c_field', next: 'field' },
+          { text: 'dlg.reeve.c_mbfield', next: 'mb_field' },
           { text: 'dlg.reeve.c_pens', next: 'pens' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
       ...leaseNodes(),
+      ...millbrookLeaseNodes(),
       ...penLeaseNodes(),
     },
   },

@@ -1,4 +1,5 @@
 import type { StampV2 } from '../../../sim/world/stamp';
+import { FARMING } from '../../balance/farming';
 import { Terrain } from '../tileset';
 import { StampBuilder } from './builder';
 
@@ -17,6 +18,16 @@ function pole(b: StampBuilder, x: number, y: number, len: number): void {
 function bar(b: StampBuilder, x: number, y: number, len: number): void {
   for (let i = 0; i < len; i++) b.object(x + i, y, 'tile.fence_h');
 }
+
+/** Where each of Millbrook's plots sits in its stamp: three across, two down, a path between. */
+export const MILLBROOK_PLOTS: readonly (readonly [number, number])[] = [
+  [17, 8],
+  [20, 8],
+  [23, 8],
+  [17, 12],
+  [20, 12],
+  [23, 12],
+];
 
 /** Millbrook: the mill with its sails (15 tiles tall), the pond and Waystone, three farms and the barn. */
 function millbrook(): StampV2 {
@@ -42,9 +53,18 @@ function millbrook(): StampV2 {
   b.place('npc.farmer', 21, 6);
   b.building(3, 22, 9, 6, { roof: 'thatch', door: 4, label: 'barn' });
   b.building(18, 1, 7, 5, { roof: 'thatch', door: 3, label: 'farm one' });
-  b.field(16, 7, 11, 5);
+  // The field by the farm, six leased plots (POW-M6-25), three across and two down, the same size
+  // and spacing as the reeve's. A fence round it with a gap on the barn side. The barley that stood
+  // here was decoration.
   b.fence(16, 7, 26, 7);
-  b.fence(16, 11, 26, 11);
+  b.fence(16, 15, 26, 15, [4, 5]);
+  b.fence(16, 7, 16, 15);
+  b.fence(26, 7, 26, 15);
+  // The barley left on the other farm's field reads as someone else's crop: a fence and a scarecrow.
+  MILLBROOK_PLOTS.forEach(([x, y], k) => {
+    b.rect(x, y, 2, 3, Terrain.Dirt);
+    b.place(`fixture.field_plot_${FARMING.millbrook.first + k}`, x, y);
+  });
   b.building(18, 22, 7, 5, { roof: 'thatch', door: 3, label: 'farm two' });
   b.field(1, 1, 10, 5);
   // Hay by the barn.

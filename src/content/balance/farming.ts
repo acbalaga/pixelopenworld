@@ -14,6 +14,20 @@ export const FARMING = {
   /** The reeve's field: how many plots, and the lease per plot per in-game week, paid ahead. */
   plots: 6,
   lease: { weekly: 12, weekDays: 7, maxWeeks: 4 },
+  /**
+   * The Millbrook field (POW-M6-25): six more plots, `first` being the index of the first in
+   * `state.farm.plots`. Better means soil, not speed: they grow on the same clock. They start at soil
+   * `soilStart` and can reach `soilMax`. Leasing needs `minFarming` points: it is a step after the
+   * Farming Trial, not a second start.
+   */
+  millbrook: {
+    first: 6,
+    plots: 6,
+    lease: { weekly: 20, weekDays: 7, maxWeeks: 4 },
+    soilStart: 2,
+    soilMax: 4,
+    minFarming: 15,
+  },
   /** Growth units for one tick at full rate (watered, or a rain day). */
   unitsPerTick: 1000,
   /** Share of full rate an unwatered plot grows at. */
@@ -31,19 +45,26 @@ export const FARMING = {
   stages: [0, 25, 60, 100] as readonly number[],
   /** Waterings a full watering can holds. Refilled at the well or the river. */
   canCharges: 10,
-  /** Soil 0 to 3. A new plot starts here. */
+  /** Soil 0 to 3 at the reeve's field (Millbrook reaches 4). A new plot there starts here. */
   soilStart: 1,
   soilMax: 3,
-  /** By soil 0 to 3: percent more yield, and the same steps added to the quality score. */
-  soilYieldPct: [0, 10, 25, 40] as readonly number[],
-  soilQualityStep: [0, 10, 25, 40] as readonly number[],
+  /** By soil 0 to 4: percent more yield, and the same steps added to the quality score. */
+  soilYieldPct: [0, 10, 25, 40, 55] as readonly number[],
+  soilQualityStep: [0, 10, 25, 40, 55] as readonly number[],
   /** Units of crop a harvest gives before soil: a first harvest, and each regrowth after. */
   yieldBase: 3,
   yieldRegrow: 2,
   /** Farming points needed to plant a crop of each tier (tier 1 is the band 0 passive). */
   tierPoints: { 1: 0, 2: 5, 3: 15, 4: 30 } as Readonly<Record<number, number>>,
   /** Giant crops (13 section 2.2): the chance four ripe plants at soil 3 merge, by Farming. */
-  giant: { chancePct: 15, chanceHighPct: 30, highAt: 50, qty: 12, quality: 3 as Quality },
+  giant: {
+    minSoil: 3,
+    chancePct: 15,
+    chanceHighPct: 30,
+    highAt: 50,
+    qty: 12,
+    quality: 3 as Quality,
+  },
   /** Harvest XP: per harvest (scaled by the crop's tier), and the first time for each crop. */
   xp: { base: 60, firstTime: 150 },
   /** Most harvest events a second, for the XP ceiling: one command each, like eating. */

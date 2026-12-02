@@ -784,6 +784,14 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 39, sim: serializeState(s) };
   },
+  /**
+   * 39 to 40 (M6-25): the farm gains six plots at Millbrook, ids 6 to 11 in `farm.plots`. A save made
+   * before has them empty and unleased, at soil 2. The reeve's field is untouched.
+   */
+  39: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 40, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

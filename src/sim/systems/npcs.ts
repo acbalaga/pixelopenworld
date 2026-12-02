@@ -69,7 +69,7 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
     emit(state.events, { type: 'shopOpened', who, shop: e.openShop });
   else if ('renown' in e) addRenown(state, who, RB.homeRegion, e.renown);
   else if ('rumor' in e) hearRumor(state, who, e.rumor);
-  else if ('lease' in e) lease(state, who, e.lease.plots, e.lease.weeks);
+  else if ('lease' in e) lease(state, who, e.lease.plots, e.lease.weeks, e.lease.field);
   else if ('leasePens' in e) leasePens(state, who, e.leasePens.pens, e.leasePens.weeks);
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('mill' in e) mill(state, who);

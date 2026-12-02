@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "dawnmeadow",
-  "hash": "a7bdc232f491d2ba",
+  "hash": "d1b2045e8dad198f",
   "seed": 20260101,
   "chunks": {
     "w": 12,
@@ -54,7 +54,6 @@
       "0,1": "ffffffffffffffff",
       "5,9": "fffffffffffffcfc",
       "9,6": "ffffffffffffffff",
-      "8,2": "f0f0f3fbfbfbfbff",
       "9,2": "3f3f3f3f3f3fffff",
       "8,6": "ffffffffffffffff",
       "6,4": "ffffffffffffffff",
@@ -71,6 +70,7 @@
       "6,7": "ffffffffffffffff",
       "10,7": "ffffffffffffffff",
       "4,3": "ffffffffffffffff",
+      "8,2": "f0f0f3fbfbfbfbff",
       "0,2": "ffffffffffffffff",
       "1,4": "ffffffffffffffff",
       "6,9": "ffffffffffffffff",
@@ -94,7 +94,6 @@
       "10,6": "ffffffffffffffff",
       "5,10": "0c0c000000000000",
       "3,3": "fffffffffcfcfcfc",
-      "8,1": "0000f0f03030f0f0",
       "4,0": "0000000000003c3c",
       "0,5": "ffff3f3fffffffff",
       "1,3": "3f3fffffffffffff",
@@ -102,6 +101,7 @@
       "3,2": "ffffffffffffffff",
       "10,5": "ffffffffffffffff",
       "11,7": "fffffffffffff0f0",
+      "8,1": "0000f0f03030f0f0",
       "7,9": "ffffffffffffffff",
       "6,10": "cfcf0000c0c00000",
       "1,8": "ffffffffffffffff",
@@ -406,7 +406,7 @@
       "file": "chunk-9-3.bin",
       "cx": 9,
       "cy": 3,
-      "hash": "a3b2d995b59f2772"
+      "hash": "cba098690849c028"
     },
     {
       "file": "chunk-10-3.bin",
