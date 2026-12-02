@@ -58,6 +58,19 @@ export const PARTY = {
     /** Ticks a member waits after a swing before the next one. */
     swingGapTicks: { low: 26, high: 4 },
   },
+  /**
+   * Creature Health scales with the party (POW-M6-22), so a group fight is about as hard as a solo
+   * one at the same tier. `scale = 1 + sum over members of perMember * (floor + (1 - floor) * c)`,
+   * where `c` is the member's competence from 0 to 1 (rank 0 up to `rankFull`). Bosses and mini
+   * bosses use `bossPerMember`. The scale is fixed when a creature first engages.
+   */
+  scale: {
+    perMember: 0.6,
+    floor: 0.4,
+    bossPerMember: 0.5,
+    /** Creatures that count as mini bosses, besides anything spawned as a boss encounter. */
+    miniBossKinds: ['creature.old_bramblehide', 'creature.hollowhorn'] as readonly string[],
+  },
   /** Formation spots around the player by role, px (x to the side, y behind). */
   formation: {
     vanguard: { x: 0, y: -18 },
