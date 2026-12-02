@@ -16,6 +16,11 @@ export interface RegionManifest {
   hash: string;
   chunks: { w: number; h: number };
   files: ManifestFile[];
+  /**
+   * The blocks (4 x 4 tiles) an avatar can reach, as a count and a fog shaped bit set. The map
+   * percent counts only these (POW-M6-29).
+   */
+  reachableBlocks?: { count: number; fog: Record<string, string> };
   /** Where a new character may start, in tiles. */
   wakePoints?: { id: string; x: number; y: number }[];
   waystones?: { id: string; x: number; y: number }[];

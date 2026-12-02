@@ -18,8 +18,10 @@ import {
   BLOCKS_PER_CHUNK,
   blockOf,
   countRevealed,
+  countRevealedIn,
   isRevealed,
   rumorMark,
+  type Fog,
 } from '../../sim/world/fog';
 
 /** A named spot in tiles. */
@@ -36,6 +38,8 @@ export interface MapContext {
   chunks: { w: number; h: number };
   landmarks: readonly Spot[];
   waystones: readonly Spot[];
+  /** The blocks that can be walked to. The percent counts and divides by these only (POW-M6-29). */
+  reachable?: { count: number; fog: Record<string, string> };
 }
 
 export type PlaceKind = 'landmark' | 'waystone' | 'rumor';
@@ -91,8 +95,14 @@ const percentOf = (n: number, total: number): number =>
 
 /** The percent of the region uncovered, for the Rankings and anything else that needs only that. */
 export function mapPercentOf(state: SimState, ctx: MapContext): number {
+  return percentCounted(state.map.fog[ctx.region] ?? {}, ctx);
+}
+
+/** The percent for a fog: only reachable blocks count when the manifest lists them. */
+function percentCounted(fog: Fog, ctx: MapContext): number {
+  if (ctx.reachable) return percentOf(countRevealedIn(fog, ctx.reachable.fog), ctx.reachable.count);
   const total = ctx.chunks.w * ctx.chunks.h * BLOCKS_PER_CHUNK * BLOCKS_PER_CHUNK;
-  return percentOf(countRevealed(state.map.fog[ctx.region] ?? {}), total);
+  return percentOf(countRevealed(fog), total);
 }
 
 export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapView {
@@ -158,16 +168,14 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     });
   }
 
-  const total = ctx.chunks.w * ctx.chunks.h * BLOCKS_PER_CHUNK * BLOCKS_PER_CHUNK;
-  const n = countRevealed(fog);
   return {
     region: ctx.region,
     regionName: ctx.regionName,
     player: pos
       ? { x: Math.floor(pos.x / SUBPX / TILE), y: Math.floor((pos.y / SUBPX - 1) / TILE) }
       : null,
-    percent: percentOf(n, total),
-    revealed: n,
+    percent: percentCounted(fog, ctx),
+    revealed: countRevealed(fog),
     places,
     stones,
     notes: state.map.notes.map((x) => ({ ...x })),

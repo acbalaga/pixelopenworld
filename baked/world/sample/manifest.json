@@ -8,6 +8,15 @@
     "h": 2
   },
   "bridgeTiles": 12,
+  "reachableBlocks": {
+    "count": 214,
+    "fog": {
+      "0,1": "ffffffffffffffff",
+      "0,0": "ffffffffffffffff",
+      "1,1": "ffff000000000707",
+      "1,0": "ffffffffffffffff"
+    }
+  },
   "files": [
     {
       "file": "chunk-0-0.bin",

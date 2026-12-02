@@ -1141,6 +1141,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         chunks: regionManifest.chunks,
         landmarks: regionManifest.landmarks ?? [],
         waystones: regionManifest.waystones ?? [],
+        ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
       },
       image: mapImage,
       travel: (stone) => {
@@ -1364,6 +1365,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         chunks: regionManifest.chunks,
         landmarks: [],
         waystones: [],
+        ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
       }),
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
