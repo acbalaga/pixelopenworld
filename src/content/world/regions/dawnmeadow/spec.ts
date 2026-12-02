@@ -235,6 +235,10 @@ const placements: Placement[] = [
   at('node.herb_patch', 200, 135),
   at('node.herb_patch', 208, 232),
   at('node.herb_patch', 150, 225),
+  // Hay by the pens, on open grass south of them (POW-M6-33).
+  at('node.hay_meadow', 222, 218),
+  at('node.hay_meadow', 226, 218),
+  at('node.hay_meadow', 234, 218),
   at('node.copper_vein', 175, 80),
   at('node.copper_vein', 180, 70),
   at('node.copper_vein', 165, 90),

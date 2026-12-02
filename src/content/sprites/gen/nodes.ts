@@ -175,6 +175,22 @@ const NODE_ART: readonly Node[] = [
     spent: ['....x....x..', '....wx...wx.', '..xxwxxxxwxx', '.gGGgxGGGGGg.'],
   },
   {
+    // Tall pale gold meadow grass, cut with a sickle (POW-M6-33). Stubble when spent.
+    name: 'hay_meadow',
+    ready: [
+      '.y...Y..y..Y.',
+      '.Y.y.Y..Y.y..',
+      'yY.yY.yYy.Yy.',
+      '.yYyY.yYyYyY.',
+      '.yYyYyYYyYyY.',
+      'yYyYyYyYyYyYy',
+      '.yYGyYyYGyYy.',
+      'gGyGGyGyGGyGg',
+      '.gGGgGGGgGGg.',
+    ],
+    spent: ['.y......y....', 'gGyGgGGyGgGg.', '.gGGGgGGGGg..'],
+  },
+  {
     // Tall thin stalks with small blue flowers.
     name: 'flax_patch',
     ready: [
