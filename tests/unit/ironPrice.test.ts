@@ -18,7 +18,10 @@ function fightCoinPerMinute(): number {
   let n = 0;
   while (run.ticks < FIGHT_MINUTES * TIME.ticksPerMinute) FIGHT.step(run, n++);
   const held = run.s.entities.comps.avatar[run.me]!.coin;
-  const spent = Object.values(run.s.ledger.coinSpent).reduce((a, b) => a + b, 0);
+  // An Echo is coin set down where the avatar fell, not coin spent, so it is not counted.
+  const spent = Object.entries(run.s.ledger.coinSpent)
+    .filter(([source]) => source !== 'echo')
+    .reduce((a, [, n]) => a + n, 0);
   return (held + spent) / (run.ticks / TIME.ticksPerMinute);
 }
 

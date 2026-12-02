@@ -15,6 +15,7 @@ export type StatusId =
   | 'warded'
   | 'fed'
   | 'rested'
+  | 'shaken'
   // Timed effects of techniques (M3-13).
   | 'tailwind'
   | 'courage'
@@ -51,6 +52,7 @@ export const STATUS_PRIORITY: readonly StatusId[] = [
   'warded',
   'fed',
   'rested',
+  'shaken',
   'hidden',
   'tailwind',
   'courage',
@@ -168,6 +170,17 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     stacks: 'refresh',
     mods: [{ stat: 'moveSpeed', pct: TB.hide.speedPct - 100 }],
     rule: 'hidden',
+  },
+  shaken: {
+    id: 'shaken',
+    iconKey: 'ui.status_shaken',
+    ticks: B.shaken.ticks,
+    stacks: 'refresh',
+    mods: [
+      { stat: 'staMax', pct: B.shaken.poolPct - 100 },
+      { stat: 'focMax', pct: B.shaken.poolPct - 100 },
+    ],
+    rule: 'shaken',
   },
   rested: {
     id: 'rested',

@@ -12,6 +12,12 @@ export const STATUS_BALANCE = {
   burning: { ticks: 150, every: 15, damage: 1 },
   poisoned: { ticks: 300, every: 30, damage: 1 },
   wet: { ticks: 300 },
+  /**
+   * Shaken, applied at respawn (POW-M6-26): 180 s of play time, 30 ticks a second. Maximum Stamina
+   * and Focus are `poolPct` percent of normal while it lasts. It counts sim ticks, so it does not
+   * run while the game is closed.
+   */
+  shaken: { ticks: 5400, poolPct: 80 },
   chilled: { ticks: 150, slowPct: -35 },
   staggered: { ticks: 45 },
   /** Hexed and Warded change defense by a flat amount, so they matter at a base of zero too. */

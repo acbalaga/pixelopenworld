@@ -85,7 +85,7 @@ export const COMBAT = {
     /** Ticks an enemy body stays before it is removed. */
     enemyLinger: 12,
     /** Percent of carried coin left as an Echo. */
-    echoPercent: 10,
+    echoPercent: 20,
     /** Reach, px, within which the avatar recovers an Echo. */
     echoPickup: 12,
   },

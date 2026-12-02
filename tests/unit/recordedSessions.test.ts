@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateSave } from '../../src/save/integrity';
+import { ITEMS } from '../../src/content/items';
+import { recomputePools } from '../../src/sim/skills';
 import { spawnNode } from '../../src/sim/items';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { tamper } from '../support/saves';
@@ -245,6 +247,12 @@ describe('recorded sessions: honest play is never flagged', () => {
         // Rested, and the boss already worn down: the fight itself is the real combat system.
         const pools = run.s.entities.comps.pools[run.me]!;
         pools.hp = pools.hpMax;
+        // Rested also means no longer Shaken, and the weapon has been to the smith: each fall above
+        // costs 15% of its durability (POW-M6-26), and a broken weapon hits for half.
+        const main = run.s.entities.comps.inventory[run.me]!.equipment.main!;
+        main.dur = ITEMS[main.item]!.durability!;
+        run.s.entities.comps.statuses[run.me] = null;
+        recomputePools(run.s, run.me);
         // The boss starts in reach: the bot never walks, and a boss that shells it from range turns
         // the fight into a race that any balance change can flip.
         run.fight(BOSS, { hpOverride: 8, eatBelow: 40, gap: 3 });

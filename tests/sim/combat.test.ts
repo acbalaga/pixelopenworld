@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COMBAT as C } from '../../src/content/balance/combat';
+import { STATUS_BALANCE } from '../../src/content/balance/status';
+import { applyStatus, clearStatus, hasStatus, statusesOf } from '../../src/sim/statuses';
+import { destroy } from '../../src/sim/kernel/entities';
 import { ATTACKS, WEAPONS } from '../../src/content/combat/attacks';
 import { CREATURES } from '../../src/content/creatures';
 import { computeDamage, skillFactor } from '../../src/sim/combat/damage';
@@ -337,7 +340,7 @@ describe('death and the Echo', () => {
     a.run(ATTACKS['attack.creature_swipe']!.windup + 4);
   }
 
-  it('moves the avatar to the Waystone and leaves 10% of coin as an Echo at the death spot', () => {
+  it('moves the avatar to the Waystone and leaves 20% of coin as an Echo at the death spot', () => {
     const a = arena();
     a.s.entities.comps.avatar[a.me]!.coin = 200;
     const spot = where(a.s, a.me);
@@ -348,12 +351,12 @@ describe('death and the Echo', () => {
     expect(fighter(a.s, a.me).state).toBe('idle');
     expect(where(a.s, a.me)).toEqual({ x: 100, y: 100 });
     expect(pools(a.s, a.me).hp).toBe(pools(a.s, a.me).hpMax);
-    expect(a.s.entities.comps.avatar[a.me]!.coin).toBe(180);
+    expect(a.s.entities.comps.avatar[a.me]!.coin).toBe(160);
     const drop = ofType(a.events, 'echoDropped');
     expect(drop).toHaveLength(1);
-    expect(drop[0]?.coin).toBe(20);
+    expect(drop[0]?.coin).toBe(40);
     const echoId = drop[0]!.id;
-    expect(a.s.entities.comps.echo[echoId]?.coin).toBe(20);
+    expect(a.s.entities.comps.echo[echoId]?.coin).toBe(40);
     const at = where(a.s, echoId);
     expect(Math.abs(at.x - spot.x)).toBeLessThan(16);
   });
@@ -387,7 +390,50 @@ describe('death and the Echo', () => {
     a.run(C.death.respawnDelay + 2);
     expect(ofType(a.events, 'echoLost')).toHaveLength(1);
     expect(ofType(a.events, 'echoDropped')).toHaveLength(2);
-    expect(a.s.entities.comps.avatar[a.me]!.coin).toBe(180 - 18);
+    expect(a.s.entities.comps.avatar[a.me]!.coin).toBe(160 - 32);
+  });
+
+  it('respawn applies Shaken, a second death restarts it, and no skill XP changes', () => {
+    const a = arena();
+    a.s.entities.comps.avatar[a.me]!.respawn = { x: px(100), y: px(100) };
+    const xpOf = () =>
+      JSON.stringify([
+        a.s.entities.comps.skills[a.me]!.points,
+        a.s.entities.comps.skills[a.me]!.xp,
+      ]);
+    const xp = xpOf();
+    kill(a);
+    a.run(C.death.respawnDelay + 2);
+    expect(hasStatus(a.s, a.me, 'shaken')).toBe(true);
+    const first = statusesOf(a.s, a.me).find((x) => x.id === 'shaken')!.until;
+    expect(first - a.s.tick).toBeLessThanOrEqual(STATUS_BALANCE.shaken.ticks);
+    expect(xpOf()).toBe(xp);
+    // Dying again while Shaken restarts the timer and does not stack.
+    a.run(300);
+    a.s.entities.comps.avatar[a.me]!.respawn = { x: px(100), y: px(100) };
+    for (const id of [...a.s.entities.comps.combatant.keys()])
+      if (a.s.entities.comps.fighter[id]?.team === 1) destroy(a.s.entities, id);
+    kill(a);
+    a.run(C.death.respawnDelay + 2);
+    const all = statusesOf(a.s, a.me).filter((x) => x.id === 'shaken');
+    expect(all).toHaveLength(1);
+    expect(all[0]!.until - a.s.tick).toBeGreaterThan(first - a.s.tick);
+  });
+
+  it('pools cap at 80% while Shaken and return to the full maximum when it ends', () => {
+    const a = arena();
+    const p = pools(a.s, a.me);
+    const sta = p.staMax;
+    const foc = p.focMax;
+    const hp = p.hpMax;
+    applyStatus(a.s, a.me, 'shaken');
+    expect(p.staMax).toBe(Math.floor((sta * 80) / 100));
+    expect(p.focMax).toBe(Math.floor((foc * 80) / 100));
+    expect(p.hpMax).toBe(hp);
+    expect(p.sta).toBeLessThanOrEqual(p.staMax);
+    clearStatus(a.s, a.me, 'shaken', 'expired');
+    expect(p.staMax).toBe(sta);
+    expect(p.focMax).toBe(foc);
   });
 
   it('no XP or progress is lost and an enemy death removes the body after a linger', () => {
