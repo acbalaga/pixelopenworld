@@ -414,6 +414,11 @@ export interface Ai {
    * means false, so saves from before M4-16 load as they are.
    */
   provoked?: boolean;
+  /**
+   * Party scale (POW-M6-22): set when a creature engages a party. `x` is the Health multiplier, `base`
+   * the Health before it. Absent for a solo fight, so saves from before M6 load as they are.
+   */
+  pscale?: { x: number; base: number };
   /** Skirmisher: it struck, and backs off once the strike is done. */
   skirm?: boolean;
   /**

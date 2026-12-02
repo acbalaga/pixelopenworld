@@ -6,6 +6,7 @@ import { driftSystem } from './systems/drift';
 import type { SimState } from './state';
 import { applyAvatarCommand } from './avatar';
 import { aiSystem } from './systems/ai';
+import { partyScaleSystem } from './partyScale';
 import { combatSystem } from './systems/combat';
 import { roamSystem } from './systems/roamers';
 import { spawnerSystem } from './systems/spawner';
@@ -71,6 +72,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   spawnerSystem,
   roamSystem,
   aiSystem,
+  partyScaleSystem,
   combatSystem,
   duelSystem,
   thiefSystem,

@@ -435,8 +435,9 @@ describe('loot', () => {
   }
 
   it("the player's loot in a party run is within the same bounds as a solo run", () => {
-    // The same world seed both ways: the player's drops come from the loot stream alone, so the
-    // party run gives the player exactly what the solo run does, kill for kill.
+    // The same world seed both ways: the player's drops come from the loot stream alone, so a kill
+    // gives the player what it gives solo. Party fights are slower since POW-M6-22 (creatures scale
+    // with the party), so a fight can run out its minute: a kill or two may be missing.
     const solo = hunt(false, 80, 53);
     const party = hunt(true, 80, 53);
     const mean = expected('creature.mossling');
@@ -444,8 +445,9 @@ describe('loot', () => {
     console.log(
       `Mossling loot per kill: solo ${(solo.loot / solo.kills).toFixed(2)} over ${solo.kills}, party ${(party.loot / party.kills).toFixed(2)} over ${party.kills}, table mean ${mean.toFixed(2)}.`,
     );
-    expect(party.kills).toBe(solo.kills);
-    expect(party.loot).toBe(solo.loot);
+    expect(party.kills).toBeLessThanOrEqual(solo.kills);
+    expect(party.kills).toBeGreaterThanOrEqual(solo.kills - 2);
+    expect(Math.abs(party.loot - solo.loot)).toBeLessThanOrEqual(4);
     for (const r of [solo, party]) {
       expect(r.loot).toBeLessThanOrEqual(r.kills * cap);
       expect(r.loot / r.kills).toBeGreaterThan(mean * 0.6);
