@@ -334,7 +334,9 @@ describe('the discoverable check (M4-11)', () => {
         !DAWNMEADOW_CLUSTERS.includes(p) &&
         !(p.kind.startsWith('node.fishing_') && !(p.x === 238 && p.y === 170)) &&
         // The first iron vein, at 185,75, is old.
-        !(p.kind === 'node.iron_vein' && !(p.x === 185 && p.y === 75)),
+        !(p.kind === 'node.iron_vein' && !(p.x === 185 && p.y === 75)) &&
+        // The hay by the pens (POW-M6-33) is later than the clusters too.
+        p.kind !== 'node.hay_meadow',
     ),
     pendingDiscoverables: clusterChunks,
   };

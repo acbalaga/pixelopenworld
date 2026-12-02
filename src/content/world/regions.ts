@@ -49,6 +49,8 @@ export const REGIONS: readonly RegionDef[] = [
         'node.fishing_pond',
         'node.fishing_marsh',
         'node.fishing_estuary',
+        // Hay by the pens (POW-M6-33).
+        'node.hay_meadow',
       ],
       spawners: [
         'spawner.training_dummy',

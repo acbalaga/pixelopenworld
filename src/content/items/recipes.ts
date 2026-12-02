@@ -331,6 +331,8 @@ const LIST: readonly RecipeDef[] = [
   make('tailoring', LOOM, 1, 'item.wool_cloth', [['item.wool_tuft', 2]]),
   // Silk floss from the moths at the reeve's pens spins to silk cloth (POW-M6-03).
   make('tailoring', LOOM, 2, 'item.silk_cloth', [['item.silk_floss', 3]]),
+  // Rabbit wool spins to thread (POW-M6-33).
+  make('tailoring', LOOM, 1, 'item.thread_spool', [['item.rabbit_wool', 2]], 'experiment', 2),
   make('tailoring', LOOM, 1, 'item.leather', [['item.hide_rough'], ['item.salt']]),
   make('tailoring', LOOM, 1, 'item.leather_strip', [['item.leather']], 'experiment', 2),
   make('tailoring', LOOM, 1, 'item.outfit_scholar', [
@@ -538,6 +540,18 @@ export const NODES: Record<string, NodeDef> = {
     yields: [{ item: 'item.flax_fiber', weight: 1 }],
     respawn: 4 * MIN,
     sprite: { ready: 'node.flax_patch', spent: 'node.flax_patch_spent' },
+  },
+  // Hay (POW-M6-33): cut by hand next to the pens. A sickle helps, and a node with a tool can still
+  // be worked without one (it is slower and gives one less), as every tool node can.
+  'node.hay_meadow': {
+    id: 'node.hay_meadow',
+    tag: 'foraging',
+    workAnim: 'work_reach',
+    tier: 1,
+    tool: 'sickle',
+    yields: [{ item: 'item.hay', weight: 1 }],
+    respawn: 24 * MIN,
+    sprite: { ready: 'node.hay_meadow', spent: 'node.hay_meadow_spent' },
   },
   'node.briar_tuft': {
     id: 'node.briar_tuft',

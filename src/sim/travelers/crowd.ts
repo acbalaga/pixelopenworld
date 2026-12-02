@@ -187,7 +187,8 @@ export function routeMinutes(from: number, to: number): number {
 
 // ---- Choosing ----
 
-const nodeIds = Object.keys(NODES);
+// Hay by the pens (POW-M6-33) is for the player: no new Traveler activity, so they do not cut it.
+const nodeIds = Object.keys(NODES).filter((id) => id !== 'node.hay_meadow');
 const nodeSkill = (id: string): number => skillIdx(`skill.${NODES[id]!.tag}`);
 const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
 // Travelers craft the recipe set they had before M6. They do not farm (POW-M6-02: no new
@@ -196,6 +197,8 @@ const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
 const NEWER = new Set(
   [...FARMING_ITEMS, ...DISH_ITEMS, ...FURNITURE_ITEMS, ...PATTERN_BOOK_ITEMS].map((i) => i.id),
 );
+// Thread spun from rabbit wool (POW-M6-33) is new in M6 too: Travelers do not make it.
+NEWER.add('item.thread_spool');
 const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );
