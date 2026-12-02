@@ -19,8 +19,22 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Wraps give breath back on every hit, so an Unarmed fight is either a clean run (about 50 s) or a long one (over 100 s). The median sits under the band and the spread over it.',
   'archery|creature.burrow_mole':
     'A Burrow Mole dives between strikes and an arrow cannot reach a diving target, so a bow spends most of the fight waiting for it to surface. Melee and spells punish the surface window.',
-  'tide|creature.reed_crab':
-    "Tide fights at range, past a guard's tether. The crab lets go and walks home, and a guard only heals if it has been left alone for 5 s (`guardHealAfterTicks`), so kiting no longer resets it, but every walk home costs the caster time (median 22 s, spread to 105 s against a 4 to 8 s band). Guards are meant to be fought up close.",
-  'unarmed|creature.bramble_boar':
-    'Wraps already sit at the top of the band against a Bramble Boar (8.6 s at step a). Boars in Hollow Downs are step b, which adds a tenth.',
+  // Strikes push at `knockPct` 45 since the G6a playtest (PR #195), so a creature a caster hits is
+  // no longer shoved back out of reach. It closes, and every blow it lands stops the cast for
+  // `hurtTicks`. Damage is not where the time goes: Flame Ring at +44% moves the Scout cell by
+  // about a second. Owner decision: list these and retune casters with Whisperwood.
+  'ember|creature.thornling_scout':
+    'Less knockback (knockPct 45) lets the Scout reach the caster, and Flame Ring buys little room: median 11.2 s at tier 2 against a 4 to 8 s band (Ember Bolt alone is 7.0 s). A tier 2 creature met early on purpose. Retune casters with Whisperwood.',
+  'ember|creature.thornling':
+    'Less knockback (knockPct 45) lets it reach the caster: median 9.3 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.',
+  'ember|creature.cinderback_boar':
+    'Less knockback (knockPct 45) lets it reach the caster: median 9.9 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.',
+  'tide|creature.thornling_scout':
+    'Less knockback (knockPct 45), and Splash is a short arc, so the caster stands where the Scout can reach: median 9.6 s at tier 2 against a 4 to 8 s band. A tier 2 creature met early on purpose. Retune casters with Whisperwood.',
+  'tide|creature.thornling':
+    'Less knockback (knockPct 45) lets it reach the caster: median 9.4 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.',
+  'tide|creature.downs_ram':
+    'Less knockback (knockPct 45) lets the Ram reach the caster between Splashes: median 8.8 s against a 4 to 8 s band, 0.05 s past the tolerance.',
+  'unarmed|creature.fox':
+    'Less knockback (knockPct 45): a Fox is skittish and wraps reach only a step, so the fight turns into a chase. Median 9.2 s against a 4 to 8 s band (6.3 s at full knockback).',
 };
