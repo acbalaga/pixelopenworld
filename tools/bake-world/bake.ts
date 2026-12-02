@@ -7,6 +7,7 @@ import { carveRivers, carveRoads } from './carve';
 import { fillScatter } from './fill/scatter';
 import { fillCliffs, fillTerrain } from './fill/terrain';
 import { Grid, Protect } from './grid';
+import { reachableBlocks } from './reach';
 import { parseRegionSpec } from './schema';
 import { checkRoamerRoutes, checkSpawnClearance, placeZoneSpawners } from './zones';
 
@@ -145,7 +146,12 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   const out: WorldFiles = new Map();
   const dir = `${spec.id}/`;
   const chunkList: { file: string; cx: number; cy: number; hash: string }[] = [];
-  for (const c of g.toChunks()) {
+  const baked = g.toChunks();
+  const reach = reachableBlocks(baked, spec.chunks.w, spec.chunks.h, [
+    ...spec.wakePoints,
+    ...spec.waystones,
+  ]);
+  for (const c of baked) {
     const bytes = encodeChunk(c);
     out.set(`${dir}${fileName(c.cx, c.cy)}`, bytes);
     chunkList.push({ file: fileName(c.cx, c.cy), cx: c.cx, cy: c.cy, hash: sha(bytes) });
@@ -189,6 +195,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
     seed: spec.seed,
     chunks: { w: spec.chunks.w, h: spec.chunks.h },
     bridgeTiles,
+    ...(reach ? { reachableBlocks: reach } : {}),
     files: chunkList,
     interiors,
     landmarks: spec.landmarks,

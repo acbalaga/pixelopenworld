@@ -99,6 +99,26 @@ export function countRevealed(fog: Fog): number {
   return n;
 }
 
+/**
+ * Number of revealed blocks that are also set in `mask`, a fog of the same shape (the blocks a
+ * region can be walked to). Blocks outside the mask never count.
+ */
+export function countRevealedIn(fog: Fog, mask: Fog): number {
+  let n = 0;
+  for (const [key, bits] of Object.entries(fog)) {
+    const m = mask[key];
+    if (!m) continue;
+    for (let i = 0; i < BLOCKS_PER_CHUNK; i++) {
+      let v = parseInt(bits.slice(i * 2, i * 2 + 2), 16) & parseInt(m.slice(i * 2, i * 2 + 2), 16);
+      while (v) {
+        n += v & 1;
+        v >>= 1;
+      }
+    }
+  }
+  return n;
+}
+
 /** Reveal radius in blocks for a Cartography rank in points. */
 export function revealRadius(points: number): number {
   let r: number = MAP_BALANCE.radius[0].blocks;
