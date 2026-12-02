@@ -11,6 +11,7 @@ import { CROP_LIST } from '../../content/farming/crops';
 import { SKILLS_BALANCE } from '../../content/balance/skills';
 import { TIME } from '../../content/balance/time';
 import { COMBAT } from '../../content/balance/combat';
+import { scaledTiming } from '../../sim/combat/timing';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { MAP_BALANCE, MAX_REVEAL_BLOCKS } from '../../content/balance/map';
 import { MOVEMENT } from '../../content/balance/movement';
@@ -47,7 +48,11 @@ export const MAX_ENTITY_CAPACITY = 100_000;
 export const SWING_TICKS_MIN = Math.min(
   ...Object.values(ATTACKS)
     .filter((a) => a.family !== 'creature')
-    .map((a) => a.windup + a.active + a.recover),
+    .map((a) => {
+      // The quickest weapon speed shortens windup and recover (POW-M6-31).
+      const t = scaledTiming(a, COMBAT.weaponSpeed.max);
+      return t.windup + t.active + t.recover;
+    }),
 );
 
 /**

@@ -173,6 +173,8 @@ export const UI_STRINGS = {
   detailMark: 'Made by {handle}',
   detailAffixes: 'Affixes: {list}',
   detailStats: 'Power {power}. Defense {defense}',
+  // How fast a weapon swings, as a word (POW-M6-31). Never a number.
+  detailSpeed: { quick: 'Quick', steady: 'Steady', heavy: 'Heavy' },
   /** What an item does, from its data (G4 playtest). Pools are named in `detailPools`. */
   detailRestores: 'Restores {list}',
   detailFed: 'Fed for {min} min: {list}',

@@ -12,6 +12,7 @@ const blade = (
   tier: number,
   power: number,
   weapon: 'sword' | 'spear',
+  speed = 100,
 ): ItemDef =>
   item(id, 'weapon', {
     value,
@@ -19,7 +20,7 @@ const blade = (
     quality: true,
     durability: tier === 1 ? 60 : 100,
     affixSlots: 2,
-    equip: { slot: 'main', weapon, power, doll: { mainHand: weapon } },
+    equip: { slot: 'main', weapon, power, speed, doll: { mainHand: weapon } },
   });
 
 /** A tier 1 weapon of a family with its own rules (M3-04). */
@@ -28,6 +29,7 @@ const family = (
   value: number,
   power: number,
   weapon: 'maul' | 'bow' | 'wraps',
+  speed = 100,
 ): ItemDef =>
   item(id, 'weapon', {
     value,
@@ -35,7 +37,7 @@ const family = (
     quality: true,
     durability: 60,
     affixSlots: 2,
-    equip: { slot: 'main', weapon, power, doll: { mainHand: weapon } },
+    equip: { slot: 'main', weapon, power, speed, doll: { mainHand: weapon } },
   });
 
 /** A tier 2 weapon of a family that had only tier 1 (M3-12): iron, longer, or leather. */
@@ -44,6 +46,7 @@ const family2 = (
   value: number,
   power: number,
   weapon: 'maul' | 'bow' | 'wraps',
+  speed = 100,
 ): ItemDef =>
   item(id, 'weapon', {
     value,
@@ -51,7 +54,7 @@ const family2 = (
     quality: true,
     durability: 100,
     affixSlots: 2,
-    equip: { slot: 'main', weapon, power, doll: { mainHand: weapon } },
+    equip: { slot: 'main', weapon, power, speed, doll: { mainHand: weapon } },
   });
 
 /**
@@ -64,24 +67,24 @@ const DAGGER_WOOD: ItemDef = item('item.dagger_wood', 'weapon', {
   quality: true,
   durability: 40,
   affixSlots: 1,
-  equip: { slot: 'main', weapon: 'sword', power: 5, doll: { mainHand: 'dagger' } },
+  equip: { slot: 'main', weapon: 'sword', power: 5, speed: 120, doll: { mainHand: 'dagger' } },
 });
 
 export const WEAPON_ITEMS: readonly ItemDef[] = [
   DAGGER_WOOD,
-  family2('item.maul_iron', 80, 15, 'maul'),
-  family2('item.bow_long', 85, 15, 'bow'),
-  family2('item.wraps_leather', 40, 12, 'wraps'),
-  family('item.maul_oak', 35, 12, 'maul'),
-  family('item.bow_short', 38, 10, 'bow'),
-  family('item.wraps_cloth', 15, 7, 'wraps'),
+  family2('item.maul_iron', 80, 18, 'maul', 80),
+  family2('item.bow_long', 85, 15, 'bow', 95),
+  family2('item.wraps_leather', 40, 11, 'wraps', 115),
+  family('item.maul_oak', 35, 14, 'maul', 85),
+  family('item.bow_short', 38, 10, 'bow', 105),
+  family('item.wraps_cloth', 15, 7, 'wraps', 110),
   // The rusty sword matches the base sword, so a new avatar fights as before.
   blade('item.sword_rusty', 6, 1, 10, 'sword'),
   blade('item.sword_bronze', 28, 1, 11, 'sword'),
   blade('item.sword_iron', 60, 2, 14, 'sword'),
   blade('item.sword_steel', 110, 2, 16, 'sword'),
   blade('item.spear_ash', 40, 1, 10, 'spear'),
-  blade('item.spear_hunter', 55, 1, 12, 'spear'),
-  blade('item.spear_iron', 90, 2, 15, 'spear'),
-  blade('item.spear_steel', 130, 2, 17, 'spear'),
+  blade('item.spear_hunter', 55, 1, 12, 'spear', 95),
+  blade('item.spear_iron', 90, 2, 17, 'spear', 90),
+  blade('item.spear_steel', 130, 2, 19, 'spear', 90),
 ];

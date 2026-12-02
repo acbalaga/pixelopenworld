@@ -3,6 +3,7 @@ import { ITEMS } from '../../content/items';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { activeMods, modAdd } from '../mods';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
+import { attackTiming } from '../combat/timing';
 import { startComboStep } from '../combat/commands';
 import {
   cardinalOf,
@@ -153,9 +154,10 @@ function advanceAttack(state: SimState, id: EntityId): void {
   const f = getComp(state.entities, id, 'fighter');
   const def = f?.atk ? ATTACKS[f.atk] : undefined;
   if (!f || !def) return;
-  const activeFrom = def.windup;
-  const activeTo = def.windup + def.active;
-  const end = activeTo + def.recover;
+  const timing = attackTiming(state, id, def);
+  const activeFrom = timing.windup;
+  const activeTo = timing.windup + timing.active;
+  const end = activeTo + timing.recover;
 
   if (f.t >= activeFrom && f.t < activeTo) {
     if (def.dash) {
