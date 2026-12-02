@@ -63,6 +63,8 @@ export const MAP_MARK = {
   waystone: 14,
   note: 21,
   rumor: 38,
+  /** A place a request names (POW-M6-28), and the outline of a place the player tapped. */
+  request: 44,
   ink: 0,
 } as const;
 

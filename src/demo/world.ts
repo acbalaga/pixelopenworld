@@ -159,7 +159,7 @@ import { travelBlock } from '../sim/systems/waystones';
 import { MapImage } from '../render/mapImage';
 import { REGIONS } from '../content/world/regions';
 import { countRevealed } from '../sim/world/fog';
-import { mapPercentOf } from '../ui/menu/mapModel';
+import { mapPercentOf, requestMarks } from '../ui/menu/mapModel';
 import {
   applyPaletteVars,
   applyPanelImages,
@@ -1131,18 +1131,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       atlas.height(handle),
     );
   };
+  const mapCtx = {
+    region: regionId,
+    regionName: REGIONS.find((r) => r.id === regionId)?.name ?? regionId,
+    chunks: regionManifest.chunks,
+    landmarks: regionManifest.landmarks ?? [],
+    waystones: regionManifest.waystones ?? [],
+    ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
+  };
   const menu = new MenuSheet(root, {
     region: regionId,
     openTraveler: (slot) => travelerCard.open(profileOf(state, slot), state),
     map: {
-      ctx: {
-        region: regionId,
-        regionName: REGIONS.find((r) => r.id === regionId)?.name ?? regionId,
-        chunks: regionManifest.chunks,
-        landmarks: regionManifest.landmarks ?? [],
-        waystones: regionManifest.waystones ?? [],
-        ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
-      },
+      ctx: mapCtx,
       image: mapImage,
       travel: (stone) => {
         const def = regionManifest.waystones?.find((w) => w.id === stone);
@@ -2741,6 +2742,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 Math.floor(me.x / 256 / 16),
                 Math.floor((me.y / 256 - 1) / 16),
                 mmRevealed,
+                requestMarks(state, who, mapCtx),
               );
             }
           }

@@ -30,6 +30,8 @@ export interface AuthoredRequest {
   estMinutes: number;
   /** Items handed over when the request is taken. */
   give?: { item: string; qty: number }[];
+  /** Map places the ask names (POW-M6-28): marked on the map while the request is under way. */
+  marks?: string[];
   /**
    * Shown and taken only when these hold (G4 playtest): a new character does not know the town's
    * troubles yet. A giver offers a job that needs a skill once the player has used it, and the
@@ -356,6 +358,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
   },
   {
     key: 'oil_quarry',
+    marks: ['quarry'],
     requires: [KNOWN_TOWN],
     row: 'r16',
     giver: 'npc.foreman',
@@ -427,6 +430,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
   },
   {
     key: 'grist_sluice',
+    marks: ['mill'],
     row: 'r6',
     giver: 'npc.miller',
     title: 'Grist and sluice',
@@ -482,6 +486,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
   },
   {
     key: 'cart_wheels',
+    marks: ['quarry'],
     requires: [KNOWN_TOWN],
     row: 'r15',
     giver: 'npc.foreman',
@@ -694,6 +699,7 @@ export function authoredDefs(): Record<string, RequestDef> {
         : {}),
       ...(a.thread ? { thread: a.thread.id } : {}),
       ...(a.give ? { give: a.give } : {}),
+      ...(a.marks ? { marks: a.marks } : {}),
       estMinutes: a.estMinutes,
     };
   }

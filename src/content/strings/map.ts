@@ -9,6 +9,12 @@ export const MAP_STRINGS = {
   places: 'Places',
   placesNone: 'Nothing marked yet. Walk, and the map draws itself.',
   seen: 'Seen',
+  /** A place named by a request under way (POW-M6-28). */
+  askedHere: 'Asked of you',
+  requestMarks: 'Requests',
+  requestMarkLine: '{place}: {titles}',
+  highlight: '{place}. Tap again to clear.',
+  highlightFor: 'Under way here: {titles}',
   heard: 'Heard of',
   heardHint: 'Marked from what you were told. The mark may sit a little off.',
   notes: 'Your notes',
