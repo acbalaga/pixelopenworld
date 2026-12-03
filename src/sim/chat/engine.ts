@@ -479,6 +479,15 @@ function fromEvent(c: Ctx, e: SimEvent, index: number): void {
     if (w && dd < deed.chance) say(w, deed.trigger, {}, 'deed');
     return;
   }
+  // A Traveler bought from the player's shop (M6-11): the buyer says so, naming the player.
+  if (e.type === 'shopSold') {
+    const buyer = c.ids[e.slot];
+    const name = itemName(e.item);
+    const dd = hash01(state.seed, 0x5709, state.tick, index);
+    if (buyer && name && dd < 0.5 && canSpeak(c, buyer.slot))
+      say(buyer, 'deed.shop', { item: name, qty: String(e.qty) }, 'deed');
+    return;
+  }
   // A market price moved (M5-10): someone online who trades or crafts says so, now and then.
   if (e.type === 'priceMoved') {
     const dd = hash01(state.seed, 0x9e1ce, state.tick, index);

@@ -174,6 +174,9 @@ function hearthford(): StampV2 {
   ] as const)
     b.object(x, y, x % 2 ? 'tile.crate' : 'tile.barrel');
   part('stalls', 'market', 31, 41, 5, 1);
+  // The two day stalls (POW-M6-11): a player with a license rents a day at one of them.
+  b.place('fixture.market_stall_0', 32, 42);
+  b.place('fixture.market_stall_1', 35, 42);
   // The market terminal (POW-M5-10): the auction board at the end of the stalls.
   b.place('fixture.market_terminal', 36, 44);
   // An old cook pot on the porch of the empty house (home 5, below). Nothing marks it (M4-20).

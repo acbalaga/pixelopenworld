@@ -94,6 +94,7 @@ describe('the save (M6-02)', () => {
     delete (s as { fishing?: unknown }).fishing;
     delete (s as { home?: unknown }).home;
     delete (s as { husbandry?: unknown }).husbandry;
+    delete (s as { shop?: unknown }).shop;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

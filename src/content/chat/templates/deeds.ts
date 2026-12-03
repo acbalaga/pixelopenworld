@@ -220,6 +220,29 @@ export const DEEDS: readonly ChatTemplate[] = [
     { when: { voice: ['dry', 'terse', 'veteran', 'lowercase'] }, cooldownMin: 10 },
   ),
 
+  // A Traveler bought from the player's shop (POW-M6-11, `shopSold`): the buyer says so, by name.
+  L(
+    'deed.shop.n01',
+    'deed',
+    'deed.shop',
+    ['bought {qty} {item} from {player} today', "got my {item} at {player}'s stall"],
+    { weight: 4, cooldownMin: 10 },
+  ),
+  L(
+    'deed.shop.n02',
+    'deed',
+    'deed.shop',
+    ['{player} has good {item}, fair price too', '{player} sells {item}. go and see'],
+    { cooldownMin: 10 },
+  ),
+  L(
+    'deed.shop.n03',
+    'deed',
+    'deed.shop',
+    ['picked up {item} from {player}. not bad', 'thanks {player}, the {item} is just right'],
+    { when: { voice: ['dry', 'terse', 'veteran', 'lowercase'] }, cooldownMin: 10 },
+  ),
+
   // A Traveler passed on a board (the rankings ticket emits `playerPassed`).
   L(
     'deed.passed.n01',

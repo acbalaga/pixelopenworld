@@ -14,7 +14,16 @@ export type PieceLayer = 'floor' | 'rug' | 'wall';
  * `planter` grows a tier 1 herb slowly.
  */
 export type PieceFunction =
-  'bed' | 'storage' | 'mirror' | 'station' | 'trophy' | 'tank' | 'bookshelf' | 'warmth' | 'planter';
+  | 'bed'
+  | 'storage'
+  | 'mirror'
+  | 'station'
+  | 'trophy'
+  | 'tank'
+  | 'bookshelf'
+  | 'warmth'
+  | 'planter'
+  | 'counter';
 
 /** Where a piece is crafted: the carpentry bench, the loom, the anvil or the tinker bench. */
 export type PieceBench = 'workbench' | 'loom' | 'anvil' | 'tinker';
@@ -254,6 +263,11 @@ export const PIECES: readonly PieceDef[] = [
   piece('dried_flowers', 1, 1, 'floor', 8, { made: [['item.sunwort'], ['item.flax_fiber']] }),
   piece('rocking_horse', 1, 1, 'floor', 45, {
     made: [['item.oak_plank', 2], ['item.wool_tuft']],
+  }),
+  // ---- The storefront (POW-M6-11) ----
+  piece('shop_counter', 2, 1, 'floor', 60, {
+    fn: 'counter',
+    made: [['item.oak_plank', 2], ['item.oak_log'], ['item.flax_fiber']],
   }),
 ];
 

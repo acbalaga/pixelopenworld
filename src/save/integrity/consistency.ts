@@ -1,4 +1,6 @@
+import type { Quality } from '../../content/items/types';
 import { boundsFor } from '../../sim/market';
+import { ceilOf } from '../../sim/shop';
 import { honorFor } from '../../content/balance/pit';
 import { SINGULARS } from '../../content/singulars';
 import { MAP_BALANCE } from '../../content/balance/map';
@@ -55,6 +57,7 @@ const COIN_SOURCES = [
   'guildRequest',
   'marketSale',
   'eventReward',
+  'stall',
 ];
 const COIN_SINKS = [
   'purchase',
@@ -69,6 +72,9 @@ const COIN_SINKS = [
   'travel',
   'animal',
   'house',
+  'license',
+  'rent',
+  'wage',
 ];
 const ITEM_SOURCES = [
   'start',
@@ -219,6 +225,25 @@ export function consistency(v: View): Reason[] {
       if (!b || !Number.isInteger(l.qty) || l.qty < 1 || l.price < b.floor || l.price > b.ceil)
         fail('MARKET_INCOME', `listing ${l.id} ${l.item} x${l.qty} at ${l.price}`);
     }
+  }
+  // The player's shop (M6-11): coin from stall sales is at most what the sold lines fetched, less the
+  // cut; items sold were stocked; the lines hold only goods that can be sold at a price in bounds.
+  {
+    const soldValue = ledger.stallSoldValue ?? 0;
+    if ((ledger.coinEarned.stall ?? 0) > soldValue)
+      fail('SHOP_INCOME', `shop sales ${ledger.coinEarned.stall} of ${soldValue} sold`);
+    for (const [item, q] of Object.entries(ledger.stallSoldQty ?? {}))
+      if (q > (ledger.itemsStocked?.[item] ?? 0))
+        fail('SHOP_INCOME', `${item}: sold ${q}, stocked ${ledger.itemsStocked?.[item] ?? 0}`);
+    for (const l of [...(sim.shop?.stall ?? []), ...(sim.shop?.counter ?? [])])
+      if (
+        !Number.isInteger(l.qty) ||
+        l.qty < 1 ||
+        !Number.isInteger(l.price) ||
+        l.price < 1 ||
+        l.price > ceilOf(l.item, (l.q ?? 0) as Quality)
+      )
+        fail('SHOP_INCOME', `line ${l.item} x${l.qty} at ${l.price}`);
   }
   // The Pit honor (M5-30) follows the Pit wins, and the Pit wins are duels won.
   const duels = sim.mail?.duels;

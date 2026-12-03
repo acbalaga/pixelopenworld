@@ -9,6 +9,7 @@ import { CROP_LIST } from '../../content/farming/crops';
  * says so, and it is generous: a legitimate player must never reach one.
  */
 import { SKILLS_BALANCE } from '../../content/balance/skills';
+import { PLAYER_SHOP as SHOP } from '../../content/balance/shop';
 import { TIME } from '../../content/balance/time';
 import { COMBAT } from '../../content/balance/combat';
 import { scaledTiming } from '../../sim/combat/timing';
@@ -269,6 +270,24 @@ export function coinCeiling(seconds: number, kills: number, spentOnPurchases: nu
     saleCeiling(seconds, spentOnPurchases)
   );
 }
+
+/**
+ * The shop bound (M6-11): the most units the player's venues can sell in one in-game hour. One line
+ * takes all the traffic, at the top demand, a fair price, a mark and the best quality, on a market
+ * day. Foot traffic and elapsed world time bound the units, so no edit can lift the income past it.
+ */
+export const SHOP_BOUND = {
+  realSecondsPerHour: TIME.hourTicks / TPS,
+  perHour:
+    (SHOP.traffic.stall +
+      SHOP.perOnline.stall * SHOP.onlineAvg +
+      SHOP.traffic.counter +
+      SHOP.perOnline.counter * SHOP.onlineAvg) *
+    SHOP.marketDayTraffic *
+    SHOP.demandRange[1] *
+    SHOP.markBoost *
+    Math.max(...SHOP.qualityBoost),
+};
 
 /**
  * The harvest bound (M6-02): real seconds in an in-game day, the shortest crop cycle in in-game

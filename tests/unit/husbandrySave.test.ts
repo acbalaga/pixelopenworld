@@ -120,12 +120,14 @@ describe('the save (M6-03)', () => {
     const s = deserializeState(at39.sim);
     expect(s.husbandry).toEqual(newHusbandry());
     delete (s as { husbandry?: unknown }).husbandry;
+    delete (s as { shop?: unknown }).shop;
     // The six Millbrook plots came later (M6-25): the saves of these schemas had only the reeve's.
     s.farm.plots.length = 6;
     // The house plot came later still (M6-13).
     delete (s.home as { house?: number }).house;
     delete (s.home as { nextVisit?: number }).nextVisit;
     delete (s.home as { visit?: unknown }).visit;
+    delete (s as { shop?: unknown }).shop;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

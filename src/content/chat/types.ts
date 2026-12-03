@@ -66,6 +66,8 @@ export const TRIGGERS = [
   'deed.singular',
   /** The player passed a Traveler on a board. Emitted by the rankings ticket (M5-09). */
   'deed.passed',
+  /** A Traveler bought from the player's stall or counter (M6-11, `shopSold`). */
+  'deed.shop',
   /** A market price rose or fell far enough to talk about (M5-10, `priceMoved`). */
   'price.up',
   'price.down',

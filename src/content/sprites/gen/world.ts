@@ -405,6 +405,19 @@ function marketTerminal(): SpriteDef {
   return toSprite('prop.market_terminal', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
+/** A day stall (POW-M6-11): a plank table under a striped awning, a cloth over the front. */
+function marketStall(): SpriteDef {
+  const im = new Img(16, 16);
+  for (let x = 1; x < 15; x += 2) im.rect(x, 1, x + 1, 4, x % 4 === 1 ? 3 : GOLD[3]);
+  im.rect(1, 4, 14, 5, METAL[1]);
+  im.rect(2, 5, 3, 15, WOOD[0]);
+  im.rect(12, 5, 13, 15, WOOD[0]);
+  im.rect(2, 9, 13, 15, WOOD[2]);
+  im.rect(2, 9, 13, 10, WOOD[3]);
+  im.rect(4, 11, 11, 14, WOOD[1]);
+  return toSprite('prop.market_stall', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
 /** The Pit's "Next" board (POW-M5-30): a slate on two posts with a chalked ladder of names. */
 function pitBoard(): SpriteDef {
   const im = new Img(16, 16);
@@ -1044,6 +1057,7 @@ export function worldSprites(): SpriteDef[] {
     partyBoard(),
     pitBoard(),
     marketTerminal(),
+    marketStall(),
     guildPost('prop.guild_lantern', WATER, 'lantern'),
     guildPost('prop.guild_hearth', FIRE, 'flame'),
     guildPost('prop.guild_board', WOOD, 'board'),

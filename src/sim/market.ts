@@ -1,4 +1,5 @@
 import { MARKET, SEASON_FACTOR, WEATHER_FACTOR } from '../content/balance/market';
+import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { TIME } from '../content/balance/time';
 import { ITEMS } from '../content/items';
 import { RECIPES } from '../content/items/recipes';
@@ -41,6 +42,8 @@ export interface MarketListing {
   price: number;
   /** In-game hour it went up. */
   at: number;
+  /** The in-game hour it expires into the collection box (M6-11). Older listings derive it. */
+  until?: number;
 }
 
 export interface MarketState {
@@ -292,7 +295,14 @@ export function listItem(
   const listed = (state.ledger.itemsListed ??= {});
   listed[st.item] = (listed[st.item] ?? 0) + qty;
   const id = m.nextId++;
-  m.listings.push({ id, item: st.item, qty, price, at: Math.max(0, m.hour) });
+  m.listings.push({
+    id,
+    item: st.item,
+    qty,
+    price,
+    at: Math.max(0, m.hour),
+    until: Math.max(0, m.hour) + SHOP.listingDays * 24,
+  });
   // Flooding: what the player puts up is supply this hour.
   pushPressure(state, st.item, -qty);
   emit(state.events, { type: 'marketListed', id, item: st.item, qty, price, fee });

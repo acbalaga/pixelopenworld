@@ -29,6 +29,8 @@ import { deliver } from '../sim/mail';
 import { makeFriends, remember } from '../sim/travelers/social';
 import { HOUSING } from '../content/balance/housing';
 import { FARMING } from '../content/balance/farming';
+import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
+import { ceilOf, fairOf, today } from '../sim/shop';
 import { HOUSE_1 } from '../content/world/interiors';
 import { travelerViews } from '../sim/travelers/entities';
 import { learnTechnique } from '../sim/combat/techniques';
@@ -83,6 +85,8 @@ export interface PowDevApi {
   furnishRoom(full: boolean): void;
   /** Owns house 1, furnished, with a friend due to call (POW-M6-13). Returns the friend's handle. */
   stageHouse(): string;
+  /** A licensed shop with today's stall booked and a few lines on it, for a screenshot (POW-M6-11). */
+  stageShop(): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
   fishing(): {
     phase: string;
@@ -221,6 +225,25 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       makeFriends(state.travelers[0]!, now);
       state.home.nextVisit = state.tick + 1;
       return identitiesOf(state.seed)[0]!.handle;
+    },
+    stageShop() {
+      const sh = state.shop;
+      sh.license = true;
+      state.ledger.coinSpent.license = SHOP.licenseCost;
+      sh.rented = [{ day: today(state), slot: 0 }];
+      sh.clerk = today(state) + 2;
+      const stock: [string, number][] = [
+        ['item.copper_ingot', 6],
+        ['item.oak_plank', 12],
+        ['item.sunwort', 9],
+      ];
+      sh.stall = stock.map(([item, qty]) => ({
+        item,
+        qty,
+        price: Math.max(1, Math.min(ceilOf(item), fairOf(state, item))),
+        acc: 0,
+      }));
+      state.ledger.itemsStocked = Object.fromEntries(stock);
     },
     furnishRoom(full) {
       state.home.rooms['interior.inn_room'] = (full ? FULL_INN_LAYOUT : []).map(

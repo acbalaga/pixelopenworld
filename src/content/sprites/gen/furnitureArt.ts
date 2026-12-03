@@ -407,6 +407,14 @@ export const FURNITURE_ART: Readonly<Record<string, Art>> = {
       disc(im, x, h - 15, 1, c);
     }
   },
+  shop_counter: (im, w, h) => {
+    im.rect(1, h - 9, w - 2, h - 2, WOOD[2]);
+    im.rect(1, h - 10, w - 2, h - 9, WOOD[3]);
+    im.rect(3, h - 7, w - 4, h - 3, WOOD[1]);
+    for (let x = 2; x < w - 2; x += 4)
+      im.rect(x, h - 13, x + 1, h - 10, x % 8 ? ROSE[2] : CREAM[2]);
+    im.set(w >> 1, h - 11, GOLD[3]);
+  },
   rocking_horse: (im, w, h) => {
     im.rect(1, h - 2, w - 2, h - 1, WOOD[1]);
     im.rect(4, h - 10, w - 5, h - 4, WOOD[3]);
