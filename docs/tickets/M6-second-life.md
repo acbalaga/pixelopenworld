@@ -10,14 +10,38 @@ Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md
 
 ## Order of work
 
-| Wave  | Tickets                                                      | Notes                                                                                                                                                        |
-| ----- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A     | 20, 21, 22, 23                                               | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                             |
-| B     | 02, then 04. 05 and 07 in parallel with 02                   | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                                                                             |
-| G6a   | 12, then the owner check                                     | 12 needs 02, 04, 05 and 07.                                                                                                                                  |
-| C     | 03 (done, PR #197), 13, 09, then 06, 08, 10, 11, then 33, 34 | Started after G6a. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. 33 and 34 are the M6-03 loose ends and can run any time. |
-| D     | 24 (done, PR #195), then 25 to 32                            | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                                                                                 |
-| Close | the M6 review (D33)                                          | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.                                                       |
+| Wave  | Tickets                                            | Notes                                                                                                                                                        |
+| ----- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A     | 20, 22, 23 done. Open: 21                          | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                             |
+| B     | Done (02, 04, 05, 07)                              | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                                                                             |
+| G6a   | Done (12; verdict adjust, 2026-11-30)              | 12 needs 02, 04, 05 and 07.                                                                                                                                  |
+| C     | 03, 33, 34 done. Open: 13, 09, then 06, 08, 10, 11 | Started after G6a. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. 33 and 34 are the M6-03 loose ends and can run any time. |
+| D     | 24 to 31 done. Open: 32                            | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                                                                                 |
+| Close | the M6 review (D33)                                | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.                                                       |
+
+## Where we left off (2026-12-03)
+
+`main` is at schema 40 and CI is green (PR #210 fixed the last e2e failure).
+
+Open tickets, and whether they can start now:
+
+| Ticket | Title                         | Can start? | Waits on  |
+| ------ | ----------------------------- | ---------- | --------- |
+| 21     | The Pit hall                  | Yes        |           |
+| 13     | House plots and furniture     | Yes        |           |
+| 09     | Relationships                 | Yes        |           |
+| 06     | Taming, companions, mounts    | Yes        |           |
+| 32     | The quiver and fletching      | Yes        |           |
+| 08     | Homestead                     | No         | 13        |
+| 11     | Player shops                  | No         | 13        |
+| 10     | The harvest fair, Performance | No         | 09 and 21 |
+
+Notes for the next executor:
+
+- **POW-M6-32 was built but never merged.** The work is on branch `claude/modest-turing-bnslr8` (commits from "POW-M6-32 The quiver and fletching" through "distinct arrow icons, pinned recipe counts, re-seed the guild tone test"). That branch also holds early copies of 22 and 25 to 34, which merged separately. Do not merge the branch. Start `ticket/pow-m6-32-quiver-and-fletching` from `main` and bring over only the M6-32 commits. On that branch M6-32 took schema 39 to 40, which `main` has since given to M6-25, so M6-32 takes 40 to 41 and re-exports its fixture from `main`. Delete `claude/modest-turing-bnslr8` once M6-32 merges.
+- **Iron ore price, owner to confirm.** The same branch has commit `3c939b7`, "POW-M6-26: iron ore value 12 to 13 (Brin's price 18 to 20), per owner". `main` still has 12 (Brin sells at 18); PR #200 kept the price and changed `tests/unit/ironPrice.test.ts` to leave the Echo out of income instead. Ask the owner whether the 13 still stands before porting it.
+- **Schema numbers so far:** 36 M6-02, 37 M6-05, 38 M6-07, 39 M6-03, 40 M6-25.
+- **Known slow test:** `tests/unit/dolls.test.ts` "composing from the baked atlas pixels matches composing from the definitions" runs a full bake, about 19 s against the 30 s Vitest timeout. It timed out once on a slow runner (PR #210). If it does again, raise it as a follow-up rather than re-running.
 
 **Save schema bumps serialize.** M6 starts at schema 35. Tickets 02, 03, 05, 06, 07, 08, 09, 10, 11 and 13 each bump it. Whichever merges later rebases, takes the next number, and re-exports its fixture from main as it stands then. One migration per step. Record the numbers here when the milestone closes.
 
@@ -79,7 +103,7 @@ Acceptance: owner approves the PR.
 
 ### POW-M6-02 Farming
 
-Size: L Depends: POW-M6-20 Status: READY
+Size: L Depends: POW-M6-20 Status: DONE (PR #189, follow-up #190, schema 36)
 Refs: design/05-life-systems (Farming and husbandry), design/13-life-content (1, 2), design/11-skill-table (Farming), tech/02-save-security (Ledger, trusted time), tech/03-asset-pipeline (sprites from data)
 
 Goal: plant, tend and harvest on the world clock, online or offline.
@@ -110,7 +134,7 @@ Acceptance:
 
 ### POW-M6-04 Cooking in full
 
-Size: M Depends: POW-M6-02 Status: READY
+Size: M Depends: POW-M6-02 Status: DONE (PR #191)
 Refs: design/05-life-systems (Cooking), design/13-life-content (2), design/11-skill-table (Cooking), POW-M5-07 (parties)
 
 Goal: cooking becomes the social craft, with about 100 dishes.
@@ -136,7 +160,7 @@ Acceptance:
 
 ### POW-M6-05 Fishing
 
-Size: M Depends: none Status: READY
+Size: M Depends: none Status: DONE (PR #192, schema 37)
 Refs: design/05-life-systems (Fishing), design/13-life-content (4), design/11-skill-table (Fishing), design/09-ui-ux (one thumb)
 
 Goal: a calm tension minigame and 14 Dawnmeadow fish plus a legend.
@@ -162,7 +186,7 @@ Acceptance:
 
 ### POW-M6-07 Interiors and the inn room
 
-Size: M Depends: none Status: READY
+Size: M Depends: none Status: DONE (PR #193, schema 38)
 Refs: design/05-life-systems (Housing), design/13-life-content (1, 6), POW-M5-20 (doorways), POW-M6-21 (the Pit hall uses the same idea), tech/01-architecture (World streaming)
 
 Goal: buildings can have insides, and the player has a room.
@@ -185,7 +209,7 @@ Acceptance:
 
 ### POW-M6-12 Gate G6a checklist
 
-Size: S Depends: POW-M6-02, POW-M6-04, POW-M6-05, POW-M6-07 Status: READY
+Size: S Depends: POW-M6-02, POW-M6-04, POW-M6-05, POW-M6-07 Status: DONE (PR #194)
 Refs: docs/ops/gate-g5a.md (the shape to copy), design/13-life-content
 
 Goal: a checklist the owner can run on a phone over three real days.
@@ -377,7 +401,7 @@ Acceptance:
 
 ### POW-M6-20 Stage the seeded scenario tests
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #186, follow-up #187)
 Refs: tests/unit/travelerScenes.test.ts, tests/unit/chat-templates.test.ts, tests/unit/travelerBehaviors.test.ts, `__pow.sendTo` in `src/dev/slice.ts` (PR #180), the `travelerSnore` test (PR #174)
 
 Goal: a change to chat or social dice no longer breaks unrelated scenario tests.
@@ -425,7 +449,7 @@ Acceptance:
 
 ### POW-M6-22 Creatures scale with the party
 
-Size: M Depends: none Status: READY
+Size: M Depends: none Status: DONE (PR #206)
 Refs: design/04-combat (Companions in combat, Party difficulty), design/07-simulated-mmo (Parties), master plan D29, `src/sim/party.ts` (`competence`), `src/sim/systems/spawner.ts`, `src/content/balance/party.ts`
 
 Goal: a party fight is about as hard as a solo fight at the same tier.
@@ -449,7 +473,7 @@ Acceptance:
 
 ### POW-M6-23 M5 loose ends
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #188)
 Refs: docs/proposals/m5-closeout.md (section 6), design/12-travelers (4.4)
 
 Goal: close the small M5 follow-ups in one pass.
@@ -491,7 +515,7 @@ Acceptance:
 
 ### POW-M6-25 The Millbrook field
 
-Size: M Depends: POW-M6-24 Status: READY
+Size: M Depends: POW-M6-24 Status: DONE (PR #208, schema 40)
 Refs: design/05-life-systems (Farming), design/13-life-content (2), `src/content/balance/farming.ts`, `src/sim/farming.ts`, `src/sim/farmState.ts`, POW-M6-02
 
 Goal: a second, better field the player grows into.
@@ -516,7 +540,7 @@ Acceptance:
 
 ### POW-M6-26 Death costs more, and Shaken
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #200)
 Refs: design/04-combat (Death), `src/content/balance/combat.ts` (`echoPercent`), `src/content/balance/status.ts`
 
 Goal: a death matters without undoing the session.
@@ -538,7 +562,7 @@ Acceptance:
 
 ### POW-M6-27 The date on the clock
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #199)
 Refs: design/09-ui-ux (HUD, text rules), design/02-world (time), `src/content/balance/time.ts`
 
 Goal: the player always knows the season, day and year.
@@ -556,7 +580,7 @@ Acceptance:
 
 ### POW-M6-28 Map: request marks and tappable places
 
-Size: M Depends: POW-M6-24 Status: READY
+Size: M Depends: POW-M6-24 Status: DONE (PR #207)
 Refs: design/09-ui-ux (map), design/08-lore-SPOILERS (Delivery rules), `src/ui/menu/mapModel.ts`, `src/ui/dom/mapPane.ts`, `src/content/world/mapPlaces.ts`
 
 Goal: a player can find where a request sends them, and a place they have found.
@@ -577,7 +601,7 @@ Acceptance:
 
 ### POW-M6-29 The uncovered percent counts only reachable ground
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #201)
 Refs: tech/03-asset-pipeline (bake), `baked/world/*/manifest.json`, the map pane percent
 
 Goal: 100% is reachable.
@@ -592,7 +616,7 @@ Acceptance:
 
 ### POW-M6-30 The market-street pot and Pell's pattern books
 
-Size: S Depends: POW-M6-24 Status: READY
+Size: S Depends: POW-M6-24 Status: DONE (PR #204)
 Refs: `docs/proposals/g6a-playtest-1.md` (2.1, 2.9), POW-M4-20 (the pot Singular), `src/content/items/recipes.ts`
 
 Goal: the pot reads as placed, and furniture recipes can be bought as well as found.
@@ -612,7 +636,7 @@ Acceptance:
 
 ### POW-M6-31 Weapon speed
 
-Size: M Depends: none Status: READY
+Size: M Depends: none Status: DONE (PR #205)
 Refs: design/04-combat (weapon families), `src/content/combat/attacks.ts`, `src/content/items/weapons.ts`, `src/content/balance/combat.ts`, tech/04-quality (balance CI)
 
 Goal: within a family, a light weapon swings faster than a heavy one.
@@ -631,7 +655,7 @@ Acceptance:
 
 ### POW-M6-32 The quiver and fletching
 
-Size: M Depends: POW-M6-31 Status: READY
+Size: M Depends: POW-M6-31 Status: READY (built on branch `claude/modest-turing-bnslr8`, never merged; see "Where we left off")
 Refs: design/04-combat (weapons; this ticket replaces "Bows have no ammunition"), design/11-skill-table (Archery, Woodworking), `src/sim/systems/projectile.ts`, `src/content/items/recipes.ts`, tech/02-save-security (Ledger)
 
 Goal: arrows are made and spent, without being a chore.
@@ -663,7 +687,7 @@ Two small tickets from the PR #197 follow-ups. Neither changes saved state. Both
 
 ### POW-M6-33 Hay from the meadow, and rabbit wool spun to thread
 
-Size: S Depends: POW-M6-03 Status: READY
+Size: S Depends: POW-M6-03 Status: DONE (PR #203)
 Refs: design/13-life-content (3: "Hay comes from cutting grass on the field and homestead (sickle), or from Aldo"), `src/content/items/recipes.ts` (`NODES`, `make`, `MIN`), `src/content/sprites/gen/nodes.ts`, `src/content/world/regions/dawnmeadow/spec.ts` (`at(...)` placements), `tests/unit/items.test.ts`
 
 Goal: hay can be cut by hand, and rabbit wool has a use.
@@ -689,7 +713,7 @@ Acceptance:
 
 ### POW-M6-34 Travelers talk about their animals
 
-Size: S Depends: POW-M6-03 Status: READY
+Size: S Depends: POW-M6-03 Status: DONE (PR #202)
 Refs: design/12-travelers (4, chat), `src/content/chat/templates/season.ts` (the pattern to copy), `src/content/chat/slots.ts`, `src/content/chat/types.ts`, `src/content/chat/templates/index.ts`, `src/sim/chat/engine.ts` (`cropInSeason` and the `state.season` option), `src/content/husbandry/animals.ts`, `src/content/strings/husbandry.ts` (`ANIMAL_NAMES`)
 
 Goal: the crowd mentions pens and animals the way it mentions crops, so husbandry feels like something other people do too.
