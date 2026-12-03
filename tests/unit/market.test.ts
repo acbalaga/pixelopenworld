@@ -269,6 +269,7 @@ describe('integrity and the save', () => {
     delete (s as { home?: unknown }).home;
     delete (s as { husbandry?: unknown }).husbandry;
     delete (s as { shop?: unknown }).shop;
+    delete (s as { friends?: unknown }).friends;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

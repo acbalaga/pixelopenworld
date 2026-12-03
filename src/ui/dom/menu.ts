@@ -49,6 +49,8 @@ import { finished, knownRecipes, underWay } from '../menu/journalModel';
 import { mapPercentOf } from '../menu/mapModel';
 import { factsOf } from '../../sim/rankings/system';
 import { FriendsPanel } from './friendsPanel';
+import { HEART_STRINGS } from '../../content/strings/hearts';
+import { heartsView } from '../menu/heartsModel';
 import { RoomPanel } from './roomPanel';
 import { homeView } from '../menu/homeModel';
 import { RankingsPanel } from './rankingsPanel';
@@ -409,6 +411,7 @@ export class MenuSheet {
           knownRecipes(state, who),
           chronicleLines(state, who),
           bestiaryView(state, who),
+          heartsView(state),
           closed,
           this.detail?.kind === 'request' || this.detail?.kind === 'trial' ? this.detail.id : '',
         ]);
@@ -588,7 +591,13 @@ export class MenuSheet {
     const nUnder = now.requests.length + now.trials.length;
     const nDone = done.requests.length + done.trials.length;
     if (
-      nUnder + nDone + recipes.length + lines.length + bestiary.rows.length + fishes.rows.length ===
+      nUnder +
+        nDone +
+        recipes.length +
+        lines.length +
+        bestiary.rows.length +
+        fishes.rows.length +
+        heartsView(state).rows.length ===
       0
     ) {
       put(this.body, emptyState(S.chronicleEmpty));
@@ -693,6 +702,44 @@ export class MenuSheet {
         put(ul, li);
       }
       put(this.body, ul);
+    }
+    const hv = heartsView(state);
+    if (hv.rows.length > 0) {
+      const ul = el('ul', 'pow-hearts');
+      for (const r of hv.rows) {
+        const li = el('li', 'pow-hearts-row');
+        put(
+          li,
+          el('span', 'pow-hearts-name', r.name),
+          el(
+            'span',
+            'pow-hearts-count',
+            r.helpReady ? `${r.label}. ${HEART_STRINGS.helpReady}` : r.label,
+          ),
+          el('span', 'pow-hearts-next', r.next),
+        );
+        put(ul, li);
+      }
+      const info = el(
+        'p',
+        'pow-bestiary-count',
+        hv.partner ? HEART_STRINGS.partner.replace('{name}', hv.partner) : HEART_STRINGS.noPartner,
+      );
+      put(this.body, header(HEART_STRINGS.title), info, ul);
+      if (hv.basket > 0 && hv.partner) {
+        const b = el('button', 'pow-button', HEART_STRINGS.collect);
+        b.type = 'button';
+        b.addEventListener('click', () => this.deps.send({ type: 'heart', op: 'basket' }));
+        put(
+          this.body,
+          el(
+            'p',
+            'pow-bestiary-count',
+            HEART_STRINGS.basket.replace('{name}', hv.partner).replace('{n}', String(hv.basket)),
+          ),
+          b,
+        );
+      }
     }
     if (lines.length > 0) {
       const ul = el('ul', 'pow-chronicle');

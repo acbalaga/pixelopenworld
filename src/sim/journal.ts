@@ -4,6 +4,7 @@ import type { Cond } from '../content/dialogue/types';
 import { TRIALS } from '../content/skills';
 import { countItem } from './items';
 import { renownIn } from './renown';
+import { heartsOf } from './friendship';
 import { trialPassed } from './skills';
 import { currentWeather, dayPhase, seasonOf } from './time';
 import { getComp, type EntityId } from './kernel/entities';
@@ -65,6 +66,12 @@ export function holds(state: SimState, who: EntityId, conds: readonly Cond[] | u
     if ('recipe' in c) return (inv?.recipes.includes(c.recipe) === true) !== (c.not === true);
     if ('coin' in c) return (getComp(state.entities, who, 'avatar')?.coin ?? 0) >= c.coin;
     if ('renown' in c) return renownIn(state, who, c.renown.region) >= c.renown.atLeast;
+    if ('hearts' in c) return heartsOf(state, c.hearts.npc) >= c.hearts.atLeast;
+    if ('partner' in c) {
+      const p = state.friends.partner;
+      return (c.partner === '*' ? p !== null : p === c.partner) !== (c.not === true);
+    }
+    if ('house' in c) return state.home.house > 0 === c.house;
     if ('phase' in c) return c.phase.includes(dayPhase(state.worldTick));
     if ('season' in c) return c.season.includes(seasonOf(state.worldTick));
     if ('weather' in c) return c.weather.includes(currentWeather(state));
@@ -73,8 +80,14 @@ export function holds(state: SimState, who: EntityId, conds: readonly Cond[] | u
 }
 
 /** The node a talk with `npc` starts at for `who`: the first entry whose conditions hold. */
-export function startNode(state: SimState, who: EntityId, npc: string): string | null {
+export function startNode(
+  state: SimState,
+  who: EntityId,
+  npc: string,
+  /** Leave out the friendship entries: where a heart event, a deed line or a partner talk goes next. */
+  plain = false,
+): string | null {
   const d = DIALOGUES[npc];
   if (!d) return null;
-  return d.entries.find((e) => holds(state, who, e.if))?.node ?? null;
+  return d.entries.find((e) => !(plain && e.friend) && holds(state, who, e.if))?.node ?? null;
 }

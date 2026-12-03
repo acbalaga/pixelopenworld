@@ -125,11 +125,14 @@ describe('the people of Dawnmeadow (M4-12)', () => {
     expect(whereIs('npc.nobody', 'day', 'clear')).toBeNull();
   });
 
-  it('like up to three real items each', () => {
+  it('love three, like five and dislike two real items each, with no item in two lists', () => {
     for (const p of Object.values(PEOPLE)) {
-      expect(p.likes.length, p.npc).toBeGreaterThan(0);
-      expect(p.likes.length, p.npc).toBeLessThanOrEqual(3);
-      for (const it of p.likes) expect(ITEMS[it], `${p.npc} ${it}`).toBeDefined();
+      expect(p.loved.length, p.npc).toBe(3);
+      expect(p.liked.length, p.npc).toBe(5);
+      expect(p.disliked.length, p.npc).toBe(2);
+      const all = [...p.loved, ...p.liked, ...p.disliked];
+      expect(new Set(all).size, p.npc).toBe(all.length);
+      for (const it of all) expect(ITEMS[it], `${p.npc} ${it}`).toBeDefined();
     }
   });
 });

@@ -310,7 +310,7 @@ describe('experimenting', () => {
     const start = Object.values(RECIPES).filter((x) => x.learn === 'start');
     // The eight furniture recipes are found by experiment, not taught up front (G6a playtest).
     // POW-M6-32 added the three arrow batches, known from the first day (24 before).
-    expect(start).toHaveLength(27);
+    expect(start).toHaveLength(28);
     for (const x of start) expect(bag(r).recipes).toContain(x.id);
     expect(bag(r).recipes).not.toContain('recipe.sword_iron');
     expect(learnRecipe(r.s, r.me, 'recipe.sword_iron')).toBe(true);
@@ -320,7 +320,7 @@ describe('experimenting', () => {
   it('there are 140 recipes: 23 smithing, 23 woodworking, 100 cooking', () => {
     const by = (c: string): number => Object.values(RECIPES).filter((x) => x.craft === c).length;
     // M6-02 added the hoe to Woodworking, M6-07 six furniture pieces; M6-04 brought Cooking to 100, M6-32 added three arrow batches.
-    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([25, 61, 100]);
+    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([25, 62, 100]);
     for (const x of Object.values(RECIPES))
       expect(expand(x.ingredients).length, x.id).toBeLessThanOrEqual(C.maxIngredients);
   });

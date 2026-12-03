@@ -826,6 +826,14 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 43, sim: serializeState(s) };
   },
+  /**
+   * 43 to 44 (POW-M6-09): friendships. A save from before has no points with anyone, no gifts,
+   * no unlocks fired, no partner and an empty basket, so it starts with nobody befriended.
+   */
+  43: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 44, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

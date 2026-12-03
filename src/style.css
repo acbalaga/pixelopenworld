@@ -691,6 +691,39 @@ canvas {
   color: var(--pal-18);
   text-align: right;
 }
+.pow-line-note {
+  color: var(--pal-18);
+  font-style: italic;
+}
+.pow-talk-name {
+  white-space: nowrap;
+}
+.pow-talk-hearts {
+  margin-left: auto;
+  margin-right: calc(var(--px) * 2);
+  font-size: 0.85em;
+}
+.pow-talk-gifthead {
+  margin: 0 0 0.4em;
+}
+.pow-hearts {
+  list-style: none;
+  margin: 0 0 1em;
+  padding: 0;
+}
+.pow-hearts-row {
+  display: grid;
+  gap: 0.15em;
+  padding: 0.4em 0;
+  border-bottom: 1px solid var(--pal-17);
+}
+.pow-hearts-name {
+  font-weight: 700;
+}
+.pow-hearts-next {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
 .pow-chat .pow-line-npc {
   padding: 0.3em 0.6em;
   background: var(--pal-0);

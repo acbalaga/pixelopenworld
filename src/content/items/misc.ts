@@ -83,4 +83,6 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.firebrick', 'misc', { value: 0, stack: 4 }),
   item('item.thread_spool', 'misc', { value: 5 }),
   item('item.chalk_stub', 'misc', { value: 2 }),
+  // Asks a partner to share the house (POW-M6-09). Carved at the workbench, Woodworking tier 2.
+  item('item.hearth_token', 'misc', { value: 30, stack: 1 }),
 ];

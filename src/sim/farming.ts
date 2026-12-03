@@ -275,6 +275,21 @@ export function water(state: SimState, who: EntityId, i: number): boolean {
   return true;
 }
 
+/**
+ * A hand that is not the player's waters the kitchen garden of a house (POW-M6-09: the partner's
+ * morning). No can, no charge. Only plots with a crop in the ground are watered.
+ */
+export function waterFree(state: SimState, house: number): void {
+  const first = F.garden.first + (house - 1) * F.garden.perHouse;
+  for (let i = first; i < first + F.garden.perHouse; i++) {
+    const p = state.farm.plots[i];
+    if (!p || !p.crop) continue;
+    settle(state, p);
+    p.watered = state.worldTick;
+    p.wetFor = Math.floor(F.waterDays * DAY_TICKS);
+  }
+}
+
 /** Compost or manure on an empty plot raises its soil by 1; on a growing crop it speeds it until harvest. */
 export function fertilize(state: SimState, who: EntityId, i: number): boolean {
   const p = state.farm.plots[i];

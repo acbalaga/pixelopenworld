@@ -23,6 +23,7 @@ import { interactPen, penCommand } from './husbandry';
 import { shareFood } from './cooking';
 import { hintSeen } from './systems/hints';
 import { interactNpc, talk } from './systems/npcs';
+import { claimHelp, collectBasket, giveGift } from './friendship';
 import { interactTraveler } from './travelers/interact';
 import { buy, buyback, haggle, mend, sell } from './trade';
 import { assign, swapLoadout } from './combat/techniques';
@@ -128,6 +129,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'guild') guildCommand(state, who, c);
   else if (c.type === 'market') marketCommand(state, who, c);
   else if (c.type === 'shop') shopCommand(state, who, c);
+  else if (c.type === 'heart') friendCommand(state, who, c);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);
@@ -161,4 +163,16 @@ export function feetAt(
   offY = 14,
 ): { x: number; y: number } {
   return { x: px(tileX * 16 + offX), y: px(tileY * 16 + offY) };
+}
+
+/** A friendship command (M6-09): a gift from a bag slot, a person's help, the partner's basket. */
+function friendCommand(
+  state: SimState,
+  who: EntityId,
+  c: { op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number },
+): void {
+  if (c.op === 'basket') collectBasket(state, who);
+  else if (c.op === 'gift' && c.npc !== undefined && c.slot !== undefined)
+    giveGift(state, who, c.npc, c.slot);
+  else if (c.op === 'help' && c.npc !== undefined) claimHelp(state, who, c.npc);
 }

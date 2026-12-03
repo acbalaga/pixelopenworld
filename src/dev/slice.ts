@@ -4,6 +4,8 @@
  * `import.meta.env.DEV`, so none of it reaches the production bundle (tools/check-dev-absent.ts).
  */
 
+import { FRIENDSHIP } from '../content/balance/people';
+import { addPoints } from '../sim/friendship';
 import { FULL_INN_LAYOUT } from '../content/furniture/pieces';
 import './dev.css';
 import type { ControlScheme, SettingsStore } from '../platform/settings';
@@ -87,6 +89,8 @@ export interface PowDevApi {
   stageHouse(): string;
   /** A licensed shop with today's stall booked and a few lines on it, for a screenshot (POW-M6-11). */
   stageShop(): void;
+  /** Brin at two hearts, a few friends begun, and a gift in the bag, for a screenshot (POW-M6-09). */
+  stageHearts(): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
   fishing(): {
     phase: string;
@@ -225,6 +229,16 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       makeFriends(state.travelers[0]!, now);
       state.home.nextVisit = state.tick + 1;
       return identitiesOf(state.seed)[0]!.handle;
+    },
+    stageHearts() {
+      const pts: [string, number][] = [
+        ['npc.shopkeeper', FRIENDSHIP.heartAt[1]!],
+        ['npc.smith', FRIENDSHIP.heartAt[2]!],
+        ['npc.cook', FRIENDSHIP.heartAt[0]!],
+        ['npc.carpenter', FRIENDSHIP.heartAt[4]!],
+      ];
+      for (const [npc, n] of pts) addPoints(state, who, npc, n);
+      give(state, who, 'item.honey_cake', 2, 'start');
     },
     stageShop() {
       const sh = state.shop;

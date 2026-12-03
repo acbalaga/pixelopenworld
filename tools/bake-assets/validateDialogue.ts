@@ -91,6 +91,10 @@ export function validateDialogue(
       errors.push(`${where}: unknown request ${c.request}`);
     if ('renown' in c && c.renown.region !== REQUEST_BALANCE.homeRegion)
       errors.push(`${where}: unknown region ${c.renown.region}`);
+    if ('hearts' in c && !refs.npcs[c.hearts.npc])
+      errors.push(`${where}: unknown person ${c.hearts.npc}`);
+    if ('partner' in c && c.partner !== '*' && !refs.npcs[c.partner])
+      errors.push(`${where}: unknown person ${c.partner}`);
     if ('phase' in c && c.phase.length === 0) errors.push(`${where}: empty phase list`);
     if ('season' in c && c.season.length === 0) errors.push(`${where}: empty season list`);
     if ('weather' in c && c.weather.length === 0) errors.push(`${where}: empty weather list`);
@@ -107,6 +111,8 @@ export function validateDialogue(
       errors.push(`${where}: unknown request ${e.turnIn}`);
     if ('openShop' in e && !refs.shops[e.openShop])
       errors.push(`${where}: unknown shop ${e.openShop}`);
+    if ('partner' in e && !refs.npcs[e.partner.npc])
+      errors.push(`${where}: unknown person ${e.partner.npc}`);
     if ('takeItem' in e && !refs.items.has(e.takeItem))
       errors.push(`${where}: unknown item ${e.takeItem}`);
     if ('renown' in e && !(e.renown >= 1 && Number.isInteger(e.renown)))
@@ -119,7 +125,7 @@ export function validateDialogue(
     if (!refs.npcs[d.npc]) errors.push(`${label}: no NPC ${d.npc}`);
     if (d.entries.length === 0) errors.push(`${label}: no entries`);
     const node = (where: string, id: string | null | undefined): void => {
-      if (id !== null && id !== undefined && !d.nodes[id])
+      if (id !== null && id !== undefined && id !== '@start' && !d.nodes[id])
         errors.push(`${where}: points at missing node ${id}`);
     };
     d.entries.forEach((e, i) => {

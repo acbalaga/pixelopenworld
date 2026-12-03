@@ -1179,6 +1179,11 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(4, 3, 5, 9, CREAM[2]);
     im.rect(6, 9, 7, 9, CREAM[1]);
   }),
+  icon('hearth_token', (im) => {
+    im.rect(5, 4, 10, 11, CREAM[2]);
+    im.rect(6, 5, 9, 10, CREAM[3]);
+    im.rect(7, 6, 8, 9, CREAM[1]);
+  }),
 ];
 
 const REDRAWN = new Set(DISTINCT_ICONS.map((s) => s.id));

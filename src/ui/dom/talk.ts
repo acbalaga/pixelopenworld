@@ -13,6 +13,10 @@ import { canBeIngredient, itemName, recipeName } from '../menu/recipeModel';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { holds, startNode } from '../../sim/journal';
+import { HEART_STRINGS as H } from '../../content/strings/hearts';
+import { PEOPLE } from '../../content/people';
+import { FRIENDS, friendKey } from '../../content/people/friendship';
+import { heartsOf, helpOf, helpReady } from '../../sim/friendship';
 import { addressOf } from '../../sim/systems/deeds';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
@@ -77,6 +81,8 @@ export class TalkSheet {
   private shopTab: 'buy' | 'sell' | 'buyback' | 'repair' = 'buy';
   private haggleNote = '';
   private ready = false;
+  private giftOpen = false;
+  private nodeId = '';
   private storageOpen = false;
   private restOpen = false;
   /** The rest panel is for a rest point in the wild: no Paths, a short rest (M5-25). */
@@ -155,7 +161,21 @@ export class TalkSheet {
     const close = el('button', 'pow-button pow-close', S.talk.close);
     close.type = 'button';
     close.addEventListener('click', () => this.close());
-    put(head, portrait, name, close);
+    put(head, portrait, name);
+    if (PEOPLE[npcId]) {
+      const hearts = el('span', 'pow-talk-hearts', '');
+      hearts.dataset.role = 'hearts';
+      put(head, hearts);
+      const gift = el('button', 'pow-button', H.gift);
+      gift.type = 'button';
+      gift.addEventListener('click', () => {
+        this.giftOpen = !this.giftOpen;
+        this.drawActions();
+      });
+      put(head, gift);
+    }
+    put(head, close);
+    this.giftOpen = false;
     this.log = el('div', 'pow-talk-log');
     this.log.setAttribute('role', 'log');
     this.log.setAttribute('aria-label', S.talk.log);
@@ -176,7 +196,13 @@ export class TalkSheet {
     this.log.scrollTop = this.log.scrollHeight;
   }
 
-  private show(id: string): void {
+  private show(at: string): void {
+    // `@start` is the node the talk would have begun at, without the friendship entries.
+    let id = at;
+    if (at === '@start') {
+      const r = this.deps.read();
+      id = startNode(r.state, r.who, this.npc, true) ?? '';
+    }
     const d = DIALOGUES[this.npc];
     const node = d?.nodes[id];
     if (!node || !this.actions) return this.close();
@@ -188,6 +214,20 @@ export class TalkSheet {
       'npc',
       (DIALOGUE_STRINGS[node.text] ?? node.text).split('{address}').join(addressOf(state, who)),
     );
+    this.nodeId = id;
+    this.drawActions();
+  }
+
+  /** The buttons under the line: the gift list while it is open, else this node's choices or its way on. */
+  private drawActions(): void {
+    const node = this.node;
+    const id = this.nodeId;
+    if (!node || !this.actions) return;
+    const { state, who } = this.deps.read();
+    const hearts = this.sheet?.querySelector('[data-role="hearts"]');
+    if (hearts && PEOPLE[this.npc])
+      hearts.textContent = H.headHearts.replace('{n}', String(heartsOf(state, this.npc)));
+    if (this.giftOpen) return this.drawGifts();
     this.actions.textContent = '';
     const choices = (node.choices ?? [])
       .map((c, i) => ({ c, i }))
@@ -211,11 +251,81 @@ export class TalkSheet {
       b.addEventListener('click', () => (next ? this.show(next) : this.close()));
       this.actions.appendChild(b);
     }
+    // At five hearts a person's help, once its period has passed (the smith mends at the shop instead).
+    const help = helpOf(state, this.npc);
+    if (help && help.kind !== 'repair' && helpReady(state, this.npc)) {
+      const b = el('button', 'pow-button pow-help', H.help);
+      b.type = 'button';
+      b.addEventListener('click', () =>
+        this.deps.send({ type: 'heart', op: 'help', npc: this.npc }),
+      );
+      this.actions.appendChild(b);
+    }
     this.actions.querySelector('button')?.focus();
+  }
+
+  /** The bag as a list of things to give. Nothing here says how the person will take it. */
+  private drawGifts(): void {
+    if (!this.actions) return;
+    const { state, who } = this.deps.read();
+    const inv = state.entities.comps.inventory[who];
+    this.actions.textContent = '';
+    const name = NPCS[this.npc]?.name ?? '';
+    this.actions.appendChild(el('p', 'pow-talk-gifthead', fill(H.giftTitle, { name })));
+    let n = 0;
+    inv?.slots.forEach((st, slot) => {
+      if (!st || (ITEMS[st.item]?.value ?? 0) <= 0) return;
+      n++;
+      const b = el('button', 'pow-button pow-choice', `${nameOf(st.item)} x${st.qty}`);
+      b.type = 'button';
+      b.addEventListener('click', () =>
+        this.deps.send({ type: 'heart', op: 'gift', npc: this.npc, slot }),
+      );
+      this.actions?.appendChild(b);
+    });
+    if (n === 0) this.actions.appendChild(el('p', 'pow-empty', H.giftNone));
+    const back = el('button', 'pow-button', H.giftBack);
+    back.type = 'button';
+    back.addEventListener('click', () => {
+      this.giftOpen = false;
+      this.drawActions();
+    });
+    this.actions.appendChild(back);
+  }
+
+  /** A line in the log that is not the person speaking: what the hearts did. */
+  private note(text: string): void {
+    if (!this.log) return;
+    const p = el('p', 'pow-line pow-line-note', text);
+    this.log.appendChild(p);
+    this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  /** Reacts to friendship events while a talk is open. */
+  private onHeartEvent(e: SimEvent): void {
+    const name = NPCS[this.npc]?.name ?? '';
+    if (e.type === 'giftGiven' && e.npc === this.npc) {
+      this.giftOpen = false;
+      const f = FRIENDS[this.npc];
+      this.addLine('npc', f ? (DIALOGUE_STRINGS[friendKey(this.npc, `gift_${e.kind}`)] ?? '') : '');
+      this.drawActions();
+    } else if (e.type === 'heartsUp' && e.npc === this.npc)
+      this.note(fill(H.line.heartsUp, { name, n: String(e.hearts) }));
+    else if (e.type === 'friendUnlock' && e.npc === this.npc) {
+      const line = DIALOGUE_STRINGS[friendKey(this.npc, `unlock_${e.at}`)];
+      if (line) this.note(line);
+    } else if (e.type === 'friendDenied' && e.npc === this.npc)
+      this.note(H.denied[e.reason as keyof typeof H.denied] ?? H.denied.item);
+    else if (e.type === 'helpGiven' && e.npc === this.npc) {
+      this.note(fill(H.line.helpGiven, { name }));
+      this.drawActions();
+    } else if (e.type === 'partnerChanged' && e.npc === this.npc)
+      this.note(fill(e.partner ? H.line.partnerYes : H.line.partnerEnd, { name }));
   }
 
   /** Reacts to sim events: opens the shop, and reports what happened there. */
   onEvent(e: SimEvent): void {
+    if (this.sheet) this.onHeartEvent(e);
     if (e.type === 'talkStarted') this.openTalk(e.npc);
     else if (e.type === 'shopOpened') this.openShop(e.shop);
     else if (e.type === 'storageOpened') this.openStorage();
@@ -380,7 +490,7 @@ export class TalkSheet {
         const locked = k?.locked.includes(item) ?? false;
         row(
           item,
-          payable(state, who, openBuy(shop.id, item)),
+          payable(state, who, openBuy(shop.id, item), shop.id),
           left > 0 ? S.shop.buyOne : S.shop.soldOut,
           ` ${fill(S.shop.left, { n: String(left) })}`,
           left > 0 ? () => this.deps.send({ type: 'buy', shop: shop.id, item, qty: 1 }) : null,
@@ -528,7 +638,7 @@ export class TalkSheet {
   /** What the price standing comes to for the avatar: the Haggler Path takes its share off a buy. */
   private pay(h: Haggle): number {
     const { state, who } = this.deps.read();
-    return h.dir === 'buy' ? payable(state, who, h.cur) : h.cur;
+    return h.dir === 'buy' ? payable(state, who, h.cur, h.shop) : h.cur;
   }
 
   /** The haggle panel: the price standing, the exchanges left, and the four choices. */

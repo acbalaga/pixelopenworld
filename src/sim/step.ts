@@ -40,6 +40,7 @@ import { guildSystem } from './guild';
 import { pitBoutSystem } from './pitBouts';
 import { marketSystem } from './market';
 import { shopSystem } from './shop';
+import { friendSystem } from './friendship';
 import { worldEventsSystem } from './worldEvents';
 import { farmSystem } from './farming';
 import { homeSystem } from './home';
@@ -105,6 +106,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   visitSystem,
   marketSystem,
   shopSystem,
+  friendSystem,
   chatSystem,
   rankingsSystem,
   socialSystem,

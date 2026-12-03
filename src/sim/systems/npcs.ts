@@ -19,6 +19,7 @@ import { deliverTrials } from './trials';
 import type { SimState } from '../state';
 import { contextTarget } from './interact';
 import { dayIndex } from '../time';
+import { friendTalk, setPartner } from '../friendship';
 import { near, newNpc } from '../trade';
 
 export { learnTechnique } from '../combat/techniques';
@@ -44,6 +45,7 @@ export function interactNpc(state: SimState, who: EntityId): void {
   const n = t === null ? undefined : getComp(state.entities, t, 'npc');
   if (n) {
     deliverTrials(state, who, n.id);
+    friendTalk(state, who, n.id);
     onTalk(state, who, n.id);
     emit(state.events, { type: 'talkStarted', who, npc: n.id });
   }
@@ -73,6 +75,7 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('leasePens' in e) leasePens(state, who, e.leasePens.pens, e.leasePens.weeks);
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('mill' in e) mill(state, who);
+  else if ('partner' in e) setPartner(state, who, e.partner.npc, e.partner.op);
   else if ('takeItem' in e) {
     const inv = getComp(state.entities, who, 'inventory');
     if (inv && countItem(inv, e.takeItem) >= e.qty) removeItem(inv, e.takeItem, e.qty);
