@@ -145,6 +145,9 @@ export type SimEvent =
   /** A house plot (POW-M6-13): the player walked into the door of one they do not own, bought one, or was refused. */
   | { type: 'houseOffered'; id: number; plot: number }
   | { type: 'houseBought'; id: number; plot: number }
+  | { type: 'pieceOpened'; id: number; who: number; piece: string }
+  | { type: 'potHarvested'; who: number; item: string }
+  | { type: 'potGrowing'; who: number; piece: string; ticksLeft: number }
   | { type: 'houseDenied'; id: number; reason: string }
   | { type: 'fishHooked'; id: number; node: number; item: string }
   | { type: 'fishLost'; id: number; node: number; reason: string }

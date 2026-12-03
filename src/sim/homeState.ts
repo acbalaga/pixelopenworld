@@ -16,6 +16,8 @@ export interface Placed {
   rot: number;
   /** The fixture entity that stands for it. 0 until the first tick has made it. */
   e: number;
+  /** A planter: the tick its herb began to grow. */
+  t?: number;
 }
 
 /** Every room the player has furnished, by interior id. Saved. */

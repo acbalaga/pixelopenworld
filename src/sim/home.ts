@@ -195,6 +195,7 @@ export function homeCommand(
     if (why) return deny(state, who, why);
     removeItem(inv, stack.item, 1);
     const o: Placed = { piece: p.id, x: c.x ?? 0, y: c.y ?? 0, rot: c.rot ?? 0, e: 0 };
+    if (p.fn === 'planter') o.t = state.tick;
     list.push(o);
     spawnPiece(state, room, o);
     emit(state.events, { type: 'furniturePlaced', id: who, piece: p.id });

@@ -26,6 +26,7 @@ import { GuildSheet } from '../ui/dom/guildSheet';
 import { PitSheet } from '../ui/dom/pitSheet';
 import { PlotSheet } from '../ui/dom/plotSheet';
 import { HouseSheet } from '../ui/dom/houseSheet';
+import { PieceSheet } from '../ui/dom/pieceSheet';
 import { PenSheet } from '../ui/dom/penSheet';
 import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
@@ -599,6 +600,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !pitOpen &&
       !plotOpen &&
       !houseOpen &&
+      !pieceOpen &&
       !penOpen &&
       !marketOpen,
     insets: () => readSafeInsets(probe),
@@ -1333,6 +1335,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
   });
+  // A trophy stand, a fish tank or a bookshelf (M6-13).
+  let pieceOpen = false;
+  const pieceSheet = new PieceSheet(root, {
+    read: () => ({ state, who }),
+    onOpenChange: (open) => {
+      pieceOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
   // A pen at the reeve's field (M6-03).
   let penOpen = false;
   const penSheet = new PenSheet(root, {
@@ -1839,6 +1850,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
             else if (e.type === 'houseDenied' && e.id === who)
               notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
+            else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
+            else if (e.type === 'potGrowing' && e.who === who)
+              notices.toast(FURNITURE_STRINGS.piece.potGrowing, 'pot.growing');
+            else if (e.type === 'potHarvested' && e.who === who)
+              notices.toast(FURNITURE_STRINGS.piece.potHarvested, 'pot.harvested');
             else if (e.type === 'houseBought' && e.id === who)
               notices.toast(FURNITURE_STRINGS.house.bought, 'house.bought');
             else if (e.type === 'farmRefused') {

@@ -99,6 +99,7 @@ export type ItemSource =
   | 'harvest'
   | 'mill'
   | 'animal'
+  | 'pot'
   | 'grant'
   | 'seed';
 

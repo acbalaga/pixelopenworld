@@ -1,4 +1,5 @@
 import { pointsOf } from '../skills';
+import { usePiece } from '../pieces';
 import { houseDoorOpen, housePlotOfDoor, restedBonusPct } from '../housing';
 import { attune, stoneOfFixture } from './waystones';
 import { wakePointAt } from './singulars';
@@ -515,6 +516,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
     case 'mirror':
       emit(state.events, { type: 'mirrorOpened', id: target, who });
       return;
+    case 'piece':
+      return usePiece(state, who, target);
     case 'element':
       // Only a revealed niche can be opened. The rest answer to elements, not to the button.
       if (f.revealed) useChest(state, who, target);
