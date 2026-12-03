@@ -13,7 +13,7 @@ import { dayIndex, seasonOf } from '../sim/time';
 import { ANIMAL_BY_ID, ANIMAL_NAMES } from '../content/husbandry/animals';
 import { spawnCreature } from '../sim/combat/enemy';
 import type { Command } from '../sim/kernel/commands';
-import { addItem, countItem, learnRecipe } from '../sim/items';
+import { addItem, countItem, equip, give, learnRecipe } from '../sim/items';
 import { earnCoin, madeItems } from '../sim/ledger';
 import { getComp, query, type EntityId } from '../sim/kernel/entities';
 import { addXp, offerTrial, passTrial } from '../sim/skills';
@@ -74,6 +74,8 @@ export interface PowDevApi {
    * at mixed moods and hearts, troughs full and goods waiting, for a screenshot of a full pen.
    */
   stagePens(): void;
+  /** Dev only (M6-32): puts a short bow in hand with a quiver, so the HUD shows the arrow count. */
+  stageBow(): void;
   /** Dev only (M6-07): fills the inn room with all twelve pieces, or empties it, for a screenshot. */
   furnishRoom(full: boolean): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
@@ -470,6 +472,15 @@ export function installSliceHooks(ctx: SliceHookContext): void {
           p.wetFor = DAY_TICKS;
         }
       });
+    },
+    stageBow() {
+      // The first bow brings its 50 plain arrows (noteBow), as it does for a player.
+      give(state, who, 'item.bow_short', 1, 'seed');
+      const inv = getComp(state.entities, who, 'inventory');
+      const slot = inv?.slots.findIndex((x) => x?.item === 'item.bow_short') ?? -1;
+      if (slot >= 0) equip(state, who, slot);
+      // The bow's own technique fills the first button once it is known.
+      learnTechnique(state, who, 'technique.archery_aimed', 'insight');
     },
     stagePens() {
       const kinds = ['animal.hen', 'animal.sheep'];
