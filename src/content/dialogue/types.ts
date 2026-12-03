@@ -18,6 +18,12 @@ export type Cond =
   | { coin: number }
   /** The avatar knows this recipe, or (with `not`) does not (M6-04, a person teaching). */
   | { recipe: string; not?: boolean }
+  /** The person has at least this many hearts with the avatar (POW-M6-09). */
+  | { hearts: { npc: string; atLeast: number } }
+  /** The person is the avatar's partner. `*` stands for anyone. With `not`, they are not (POW-M6-09). */
+  | { partner: string; not?: boolean }
+  /** The avatar owns a house (true) or does not (false) (POW-M6-09). */
+  | { house: boolean }
   | { phase: DayPhase[] }
   | { season: Season[] }
   | { weather: Weather[] };
@@ -45,7 +51,9 @@ export type Effect =
   /** Buys one animal of this kind into a leased pen, paid now (M6-03). */
   | { buyAnimal: string }
   /** Aldo mills wheat to flour for a fee (M6-04). */
-  | { mill: true };
+  | { mill: true }
+  /** Asks a person to move in (taking a hearth token), or ends it kindly (POW-M6-09). */
+  | { partner: { npc: string; op: 'ask' | 'end' } };
 
 export interface Choice {
   /** String key of the button label. */
@@ -60,7 +68,10 @@ export interface DialogueNode {
   id: string;
   /** String key of what the speaker says. */
   text: string;
-  /** Without choices: where a tap goes. Null or absent ends the conversation. */
+  /**
+   * Without choices: where a tap goes. Null or absent ends the conversation. `@start` goes to the
+   * node the talk would have started at, leaving out the friendship entries (POW-M6-09).
+   */
   next?: string | null;
   choices?: readonly Choice[];
   /** Runs once when the node is shown. */
@@ -72,7 +83,8 @@ export interface Dialogue {
   npc: string;
   /** `chat` looks like a chat message, for Travelers. `speech` is the default. */
   style?: 'speech' | 'chat';
-  entries: readonly { if?: readonly Cond[]; node: string }[];
+  /** An entry marked `friend` is a heart event, a deed line or a partner talk; `@start` skips them. */
+  entries: readonly { if?: readonly Cond[]; node: string; friend?: true }[];
   nodes: Readonly<Record<string, DialogueNode>>;
 }
 

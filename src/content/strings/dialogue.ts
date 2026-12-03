@@ -4,6 +4,8 @@ import { REQUEST_STRINGS } from './requests';
 import { TRIAL_STRINGS } from './skills';
 
 /** Dialogue, request and shop text. Plain voices, nothing about the world's hidden layer. No em dashes. */
+import { friendStrings } from '../people/friendship';
+
 export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   ...TRIAL_STRINGS,
   ...REQUEST_STRINGS,
@@ -139,4 +141,5 @@ export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   'dlg.pilgrim.deep_accepted': 'cool. its past the first rooms. dont stand still',
   'dlg.pilgrim.deep_progress': 'still stirring down there. 3 spitblooms or a song',
   'dlg.pilgrim.deep_report': 'quiet now. thanks. here, for the trouble',
+  ...friendStrings(),
 };

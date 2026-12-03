@@ -12,6 +12,7 @@ import { earnCoin } from '../ledger';
 import { addRenown } from '../renown';
 import type { Journal, RequestRecord, SimState } from '../state';
 import { dayIndex } from '../time';
+import { friendRequest } from '../friendship';
 import { advanceTracked, carryTracked, deliverTracked, reachTracked, type Tracked } from './trials';
 
 /**
@@ -254,6 +255,7 @@ export function turnIn(state: SimState, who: EntityId, rid: string): boolean {
   }
   if (j.pinned === rid) j.pinned = null;
   pruneStanding(j);
+  if ('npc' in def.giver) friendRequest(state, who, def.giver.npc);
   emit(state.events, { type: 'requestCompleted', who, request: rid });
   return true;
 }

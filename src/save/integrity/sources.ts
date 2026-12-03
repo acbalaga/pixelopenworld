@@ -4,6 +4,7 @@
  * dialogue gifts. The ledger records the source of every item the sim creates; a rule compares.
  */
 import { DIALOGUES, SHOPS } from '../../content/dialogue';
+import { FRIEND_LIST, PARTNER_GIFTS } from '../../content/people/friendship';
 import { REQUESTS } from '../../content/requests';
 import { CRAFTING } from '../../content/balance/crafting';
 import { ITEMS_BALANCE } from '../../content/balance/items';
@@ -67,6 +68,14 @@ function build(): Map<string, Set<ItemSource>> {
       for (const e of effects) if ('give' in e) add(e.give, 'dialogue');
     }
   }
+  // What friends give: the gifts at their hearts, their help, a partner's morning gift (M6-09).
+  for (const f of FRIEND_LIST) {
+    for (const u of f.unlocks) {
+      if (u.grant && 'item' in u.grant) add(u.grant.item, 'dialogue');
+      if (u.help?.kind === 'item') add(u.help.item, 'dialogue');
+    }
+  }
+  for (const g of Object.values(PARTNER_GIFTS)) add(g.item, 'dialogue');
   // Singular gifts and rewards (M4-20).
   for (const def of Object.values(SINGULARS))
     for (const e of [

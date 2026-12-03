@@ -1,3 +1,4 @@
+import { friendPrice, takeFreeMend } from './friendship';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
 import { SHOPS } from '../content/dialogue';
 import { ITEMS } from '../content/items';
@@ -91,9 +92,12 @@ const barteringPoints = (state: SimState, who: EntityId): number =>
   getComp(state.entities, who, 'skills')?.points['skill.bartering'] ?? 0;
 
 /** What a buy price comes to for `who`: the Haggler Path takes its share off, never below 1. */
-export function payable(state: SimState, who: EntityId, price: number): number {
+export function payable(state: SimState, who: EntityId, price: number, shopId?: string): number {
   const pct = modPct(activeMods(state, who), 'buyPct');
-  return pct === 0 ? price : Math.max(1, Math.ceil((price * (100 + pct)) / 100));
+  const own = pct === 0 ? price : Math.max(1, Math.ceil((price * (100 + pct)) / 100));
+  // A friend of the shopkeeper pays less (POW-M6-09, from the first heart).
+  const npc = shopId ? SHOPS[shopId]?.npc : undefined;
+  return npc ? friendPrice(state, npc, own) : own;
 }
 
 /** Buys `qty` at `each` coin. The caller has checked range. Emits `bought` or a denial. */
@@ -115,7 +119,7 @@ function completeBuy(
     return false;
   }
   // Haggler: the Path takes a share off whatever the price came to.
-  each = payable(state, who, each);
+  each = payable(state, who, each, shopId);
   const cost = each * qty;
   if (a.coin < cost) {
     deny(state, who, 'coin');
@@ -264,11 +268,16 @@ export function mend(
   const max = stack ? ITEMS[stack.item]?.durability : undefined;
   const cost = mendCost(state, who, c.from, c.slot);
   if (!stack || max === undefined || cost <= 0) return deny(state, who, 'nothing');
-  if (a.coin < cost) return deny(state, who, 'coin');
-  spendCoin(state, who, cost, 'repair');
-  k.npc.purse = Math.min(k.max, k.npc.purse + cost);
+  // At five hearts the smith mends one item a day on the house (POW-M6-09). Nothing is paid or earned.
+  const free = takeFreeMend(state, shop.npc);
+  const paid = free ? 0 : cost;
+  if (a.coin < paid) return deny(state, who, 'coin');
+  if (paid > 0) {
+    spendCoin(state, who, paid, 'repair');
+    k.npc.purse = Math.min(k.max, k.npc.purse + paid);
+  }
   stack.dur = max;
-  emit(state.events, { type: 'mended', who, item: stack.item, coin: cost });
+  emit(state.events, { type: 'mended', who, item: stack.item, coin: paid });
 }
 
 /** The haggle in progress for `who`, if any. */

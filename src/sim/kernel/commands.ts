@@ -119,6 +119,8 @@ export type Command =
       stall?: number;
       days?: number;
     }
+  /** Friendship (M6-09): give a bag item as a gift, claim a person's help, empty the partner's basket. */
+  | { type: 'heart'; op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -432,6 +434,23 @@ export function validateCommand(raw: unknown): Validated {
         if (!Number.isInteger(r[k]) || (r[k] as number) < 0 || (r[k] as number) > max)
           return { ok: false, reason: 'bad shop number' };
         out[k] = r[k];
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'heart': {
+      const ops = ['gift', 'help', 'basket'];
+      if (typeof r.op !== 'string' || !ops.includes(r.op))
+        return { ok: false, reason: 'bad friend action' };
+      const out: Record<string, unknown> = { type: 'heart', op: r.op };
+      if (r.npc !== undefined) {
+        if (typeof r.npc !== 'string' || !/^[a-z0-9_.]{1,60}$/.test(r.npc))
+          return { ok: false, reason: 'bad person' };
+        out.npc = r.npc;
+      }
+      if (r.slot !== undefined) {
+        if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 63)
+          return { ok: false, reason: 'bad slot' };
+        out.slot = r.slot;
       }
       return { ok: true, command: out as unknown as Command };
     }

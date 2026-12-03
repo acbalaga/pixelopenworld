@@ -15,6 +15,7 @@ import { newMailbox, normalMailbox, type Mailbox } from './mail';
 import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
 import { newShop, normalShop, type ShopState } from './shop';
+import { newFriends, normalFriends, type FriendState } from './friendship';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -716,6 +717,8 @@ export interface SimState {
   marketDay?: boolean;
   /** The player's license, stall days, stock, clerk and sales (M6-11). Saved. */
   shop: ShopState;
+  /** Hearts, gifts, unlocks, help and the partner (M6-09). Saved. */
+  friends: FriendState;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
   /** The party, if any (M5-07). Session only: never saved, so a party in progress at close is gone. */
@@ -800,6 +803,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     guild: newGuildState(),
     market: newMarket(),
     shop: newShop(),
+    friends: newFriends(),
     calendar: newCalendar(),
     farm: newFarm(),
     fishing: newFishing(),
@@ -870,6 +874,7 @@ function persistent(state: SimState): Omit<
     guild: state.guild,
     market: state.market,
     shop: state.shop,
+    friends: state.friends,
     calendar: state.calendar,
     farm: state.farm,
     fishing: state.fishing,
@@ -897,6 +902,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     guild?: GuildState;
     market?: MarketState;
     shop?: ShopState;
+    friends?: FriendState;
     calendar?: CalendarState;
     farm?: FarmState;
     fishing?: FishingState;
@@ -927,6 +933,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     // A state from before the market has none: it opens at the target prices on the first hour.
     market: raw.market ?? newMarket(),
     shop: normalShop(raw.shop),
+    // A state from before friendships has no points, no partner and an empty basket (M6-09).
+    friends: normalFriends(raw.friends),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
     // A state from before farming has an unleased, untilled field and a full can.

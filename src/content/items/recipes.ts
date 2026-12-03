@@ -125,6 +125,17 @@ const LIST: readonly RecipeDef[] = [
     [['item.oak_plank', 2], ['item.leather_strip']],
     'start',
   ),
+  make(
+    'woodworking',
+    BENCH,
+    2,
+    'item.hearth_token',
+    [
+      ['item.ash_plank', 2],
+      ['item.thread_spool', 2],
+    ],
+    'start',
+  ),
   make('woodworking', BENCH, 1, 'item.dagger_wood', [['item.oak_plank', 2]], 'start'),
   make('woodworking', BENCH, 1, 'item.shield_wood', [['item.oak_plank', 3]], 'start'),
   // Farming tools and compost (POW-M6-02).

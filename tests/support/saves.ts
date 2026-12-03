@@ -165,6 +165,7 @@ export function asSchema5(s: SimState): SimState {
   delete (s as { market?: unknown }).market;
   delete (s as { calendar?: unknown }).calendar;
   delete (s as { farm?: unknown }).farm;
+  delete (s as { friends?: unknown }).friends;
   delete (s as { fishing?: unknown }).fishing;
   delete (s as { home?: unknown }).home;
   delete (s as { husbandry?: unknown }).husbandry;

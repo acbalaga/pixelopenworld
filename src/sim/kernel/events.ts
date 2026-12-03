@@ -256,6 +256,20 @@ export type SimEvent =
     }
   | { type: 'shopDone'; op: string; item?: string; qty?: number }
   | { type: 'stallDenied'; reason: string }
+  /** Friendship (POW-M6-09): a gift was taken, hearts rose, an unlock fired, a help was given. */
+  | {
+      type: 'giftGiven';
+      who: number;
+      npc: string;
+      item: string;
+      kind: 'loved' | 'liked' | 'neutral' | 'disliked';
+    }
+  | { type: 'heartsUp'; who: number; npc: string; hearts: number }
+  | { type: 'friendUnlock'; who: number; npc: string; at: number }
+  | { type: 'friendDenied'; who: number; npc: string; reason: string }
+  | { type: 'helpGiven'; who: number; npc: string }
+  | { type: 'partnerChanged'; who: number; npc: string; partner: boolean }
+  | { type: 'partnerRoutine'; npc: string; days: number }
   | { type: 'stallOpened'; id: number; who: number; stall: number }
   /** The Pit (M5-30): a bout between Travelers, a cheer, the "Next" board, the player's honor. */
   | { type: 'pitBoutStarted'; a: number; b: number }
