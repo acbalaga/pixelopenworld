@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COMBAT as C } from '../../src/content/balance/combat';
+import { FARMING as F } from '../../src/content/balance/farming';
 import { ATTACKS } from '../../src/content/combat/attacks';
 import { RECIPES } from '../../src/content/items/recipes';
 import { JsonCodec } from '../../src/save/codec';
@@ -196,6 +197,9 @@ describe('the save (POW-M6-32)', () => {
     const at40 = migrate(await decode(f.plain), MIGRATIONS, 41);
     const s = deserializeState(at40.sim);
     for (const a of s.entities.comps.avatar) expect(a?.quiver).toBeUndefined();
+    // The gardens and the house came later (M6-13): a schema 40 hash knows neither.
+    s.farm.plots.length = F.plots + F.millbrook.plots;
+    delete (s.home as { house?: number }).house;
     expect(hashState(s)).toBe(f.expectedHash);
     const now = migrate(await decode(f.plain));
     expect(now.schema).toBe(CURRENT_SCHEMA);

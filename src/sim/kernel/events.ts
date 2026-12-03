@@ -142,6 +142,10 @@ export type SimEvent =
   /** Furniture (M6-07): a piece placed, moved or stored, or a move the rules refused. */
   | { type: 'furniturePlaced' | 'furnitureMoved' | 'furnitureStored'; id: number; piece: string }
   | { type: 'furnitureDenied'; id: number; reason: string }
+  /** A house plot (POW-M6-13): the player walked into the door of one they do not own, bought one, or was refused. */
+  | { type: 'houseOffered'; id: number; plot: number }
+  | { type: 'houseBought'; id: number; plot: number }
+  | { type: 'houseDenied'; id: number; reason: string }
   | { type: 'fishHooked'; id: number; node: number; item: string }
   | { type: 'fishLost'; id: number; node: number; reason: string }
   | {

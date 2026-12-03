@@ -880,13 +880,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
    * one plant on each of its six tiles at the crop's stage, or the giant over its square of four,
    * and a twinkle over a ripe crop when the avatar is near.
    */
-  const drawPlot = (i: number, left: number, top: number, now: number): void => {
+  const drawPlot = (
+    i: number,
+    left: number,
+    top: number,
+    now: number,
+    tiles: readonly [number, number] = [2, 3],
+  ): void => {
     const plot = state.farm.plots[i];
     if (!plot) return;
+    const small = tiles[0] === 1;
     if (plot.tilled)
       renderer.drawSprite(
         Layer.Detail,
-        spriteFrame('plot.soil', isWet(state, plot) ? 'wet' : 'dry'),
+        spriteFrame(small ? 'plot.soil_small' : 'plot.soil', isWet(state, plot) ? 'wet' : 'dry'),
         left,
         top,
       );
@@ -907,8 +914,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const stage = stageOf(state, plot);
     if (stage < 0) return;
     const h = spriteFrame(plot.crop, `stage_${stage}`);
-    for (let j = 0; j < 3; j++)
-      for (let k = 0; k < 2; k++)
+    for (let j = 0; j < tiles[1]; j++)
+      for (let k = 0; k < tiles[0]; k++)
         renderer.drawSprite(Layer.Objects, h, left + k * 16 + 8, top + j * 16 + 15);
     if (stage === 3 && apos) {
       const dx = apos.x / 256 - (left + 16);
@@ -993,7 +1000,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const p = e.comps.pos[id];
       const def = f ? FIXTURES[f.kind] : undefined;
       if (f && p && def?.type === 'plot' && def.plot !== undefined) {
-        drawPlot(def.plot, Math.round(p.x / 256) - 8, Math.round(p.y / 256) - 16, now);
+        drawPlot(
+          def.plot,
+          Math.round(p.x / 256) - 8,
+          Math.round(p.y / 256) - 16,
+          now,
+          def.plotTiles,
+        );
         continue;
       }
       if (f && p && def?.type === 'pen' && def.pen !== undefined) {

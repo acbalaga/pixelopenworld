@@ -97,5 +97,39 @@ export const INN_ROOM = defineInterior({
   kinds: { out: 'fixture.innroom_stairs', in: 'fixture.innroom_exit' },
 });
 
+/**
+ * The two house plots in Hearthford (POW-M6-13): an 8 by 6 floor each, in the next two cells of the
+ * interior block (the block is two cells wide: house 2 takes the second row). Hearthford's origin is (164, 164). House 1 stands in the north east strip, its
+ * door on the east street; house 2 in the south east, its door on the yard below it.
+ */
+export const HOUSE_1 = defineInterior({
+  id: 'interior.house_1',
+  prefix: 'house1',
+  w: 8,
+  h: 6,
+  col: 1,
+  row: 0,
+  door: { x: 3 },
+  outside: { x: 164 + 43, y: 164 + 26 },
+  kinds: { out: 'fixture.house1_door', in: 'fixture.house1_exit' },
+  floor: Terrain.Planks,
+});
+
+export const HOUSE_2 = defineInterior({
+  id: 'interior.house_2',
+  prefix: 'house2',
+  w: 8,
+  h: 6,
+  col: 0,
+  row: 1,
+  door: { x: 3 },
+  outside: { x: 164 + 51, y: 164 + 43 },
+  kinds: { out: 'fixture.house2_door', in: 'fixture.house2_exit' },
+  floor: Terrain.Planks,
+});
+
+/** The houses, in plot order (plot 1 is index 0). */
+export const HOUSES: readonly Interior[] = [HOUSE_1, HOUSE_2];
+
 /** Every interior. */
-export const INTERIORS: readonly Interior[] = [INN_ROOM];
+export const INTERIORS: readonly Interior[] = [INN_ROOM, HOUSE_1, HOUSE_2];

@@ -69,6 +69,8 @@ export type Command =
       y?: number;
       rot?: number;
     }
+  /** Buy house plot `plot` (1 or 2) in Hearthford (POW-M6-13). */
+  | { type: 'buyHouse'; plot: number }
   /** Repair the gear in bag slot `slot` at the anvil in front. */
   | { type: 'repair'; slot: number }
   /**
@@ -309,6 +311,9 @@ export function validateCommand(raw: unknown): Validated {
         },
       };
     }
+    case 'buyHouse':
+      if (r.plot !== 1 && r.plot !== 2) return { ok: false, reason: 'bad house' };
+      return { ok: true, command: { type: 'buyHouse', plot: r.plot } };
     case 'reel':
       if (typeof r.on !== 'boolean') return { ok: false, reason: 'bad reel' };
       return { ok: true, command: { type: 'reel', on: r.on } };

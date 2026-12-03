@@ -46,12 +46,16 @@ export interface FarmState {
   water: number;
 }
 
-/** Plots in all: the reeve's field, then Millbrook's. */
-export const TOTAL_PLOTS = F.plots + F.millbrook.plots;
+/** Plots in all: the reeve's field, Millbrook's, then the two kitchen gardens (POW-M6-13). */
+export const TOTAL_PLOTS = F.plots + F.millbrook.plots + F.garden.plots;
 
 /** The soil a new plot starts at: Millbrook's plots start better. */
 export const soilStartOf = (i: number): number =>
-  i >= F.millbrook.first ? F.millbrook.soilStart : F.soilStart;
+  i >= F.garden.first
+    ? F.garden.soilStart
+    : i >= F.millbrook.first
+      ? F.millbrook.soilStart
+      : F.soilStart;
 
 export function newPlot(soil: number = F.soilStart): Plot {
   return {

@@ -21,6 +21,8 @@ export interface Placed {
 /** Every room the player has furnished, by interior id. Saved. */
 export interface HomeState {
   rooms: Record<string, Placed[]>;
+  /** The house plot the player owns (1 or 2), or 0 for none. One house per player, kept forever. */
+  house: number;
 }
 
 /** The inn room as it begins: the straw bed along the back wall and the small chest by it. */
@@ -36,7 +38,7 @@ export function innStart(): Placed[] {
 }
 
 export function newHome(): HomeState {
-  return { rooms: { 'interior.inn_room': innStart() } };
+  return { rooms: { 'interior.inn_room': innStart() }, house: 0 };
 }
 
 /** A loaded home, or a new one if the save has none. Pieces the player stored stay stored. */
@@ -47,5 +49,6 @@ export function normalHome(raw: HomeState | undefined): HomeState {
     rooms[id] = Array.isArray(list)
       ? list.map((p) => ({ ...p, e: p.e ?? 0, rot: p.rot ?? 0 }))
       : [];
-  return { rooms };
+  const house = Number.isInteger(raw.house) && raw.house >= 0 && raw.house <= 2 ? raw.house : 0;
+  return { rooms, house };
 }

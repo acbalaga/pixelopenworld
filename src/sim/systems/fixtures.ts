@@ -1,4 +1,5 @@
 import { pointsOf } from '../skills';
+import { houseDoorOpen, housePlotOfDoor } from '../housing';
 import { attune, stoneOfFixture } from './waystones';
 import { wakePointAt } from './singulars';
 import { STATUSES } from '../../content/combat/statuses';
@@ -613,6 +614,11 @@ export function fixturesSystem(state: SimState): void {
         Math.abs(q.y - (p.y - px(TILE / 2))) / SUBPX > W.portalRadius
       )
         continue;
+      // The door of a house plot the player does not own offers it instead of opening (POW-M6-13).
+      if (!houseDoorOpen(state, f.kind)) {
+        emit(state.events, { type: 'houseOffered', id: a, plot: housePlotOfDoor(f.kind) });
+        continue;
+      }
       const dest = FIXTURES[def.to];
       const dp = portalTarget(state, def.to);
       if (!dest || !dp) continue;

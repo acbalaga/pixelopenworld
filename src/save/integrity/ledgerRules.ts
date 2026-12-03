@@ -1,6 +1,9 @@
 import { COMBAT } from '../../content/balance/combat';
 import { COOKING } from '../../content/balance/cooking';
 import { CRAFTING } from '../../content/balance/crafting';
+import { FARMING } from '../../content/balance/farming';
+import { HOUSING } from '../../content/balance/housing';
+import { HOUSES } from '../../content/world/interiors';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { REQUESTS } from '../../content/requests';
@@ -110,6 +113,23 @@ export function ledgerRules(v: View): Reason[] {
       if (why) fail('HOME_LAYOUT', `${room} ${o.piece} at ${o.x},${o.y}: ${why}`);
     });
   }
+
+  // A house (M6-13): owned only if it was paid for, once, at its price; and only the owned house
+  // has a furnished room. Its kitchen garden is leased for good, and nothing else is.
+  const house = v.sim.home.house;
+  const housePaid = ledger.coinSpent.house ?? 0;
+  if (house < 0 || house > HOUSES.length || housePaid !== (house > 0 ? HOUSING.price : 0))
+    fail('HOUSE_UNPAID', `house ${house}, ${housePaid} coin paid`);
+  HOUSES.forEach((h, k) => {
+    if (k + 1 !== house && (v.sim.home.rooms[h.id]?.length ?? 0) > 0)
+      fail('HOUSE_UNPAID', `${h.id} is furnished and not owned`);
+  });
+  v.sim.farm.plots.forEach((p, i) => {
+    if (i < FARMING.garden.first) return;
+    const mine =
+      house > 0 && Math.floor((i - FARMING.garden.first) / FARMING.garden.perHouse) === house - 1;
+    if (p.paidUntil > 0 && !mine) fail('HOUSE_UNPAID', `garden plot ${i} is leased and not yours`);
+  });
 
   // Every affix on a held piece came from an enchant: no more of them than Enchanting crafts made.
   let affixes = 0;
