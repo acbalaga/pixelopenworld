@@ -132,7 +132,10 @@ const alive = (state: SimState, id: EntityId): boolean =>
 /** Arenas: the doors close when the avatar steps in, waves come one after another, the doors open when the last falls. */
 function arenas(state: SimState): void {
   const avatars = query(state.entities, 'avatar', 'pos').filter((a) => alive(state, a));
-  const heroDied = state.events.list.some((e) => e.type === 'died' && e.team === 0);
+  // Only the avatar's fall counts: a companion or a party member going down does not (M6-06).
+  const heroDied = state.events.list.some(
+    (e) => e.type === 'died' && e.team === 0 && !!state.entities.comps.avatar[e.id],
+  );
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;

@@ -724,6 +724,23 @@ canvas {
   font-size: 0.9em;
   opacity: 0.85;
 }
+.pow-companions {
+  list-style: none;
+  margin: 0 0 1em;
+  padding: 0;
+}
+.pow-companion-row {
+  display: grid;
+  gap: 0.15em;
+  padding: 0.4em 0;
+  border-bottom: 1px solid var(--pal-17);
+}
+.pow-companion-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin-top: 0.3em;
+}
 .pow-chat .pow-line-npc {
   padding: 0.3em 0.6em;
   background: var(--pal-0);

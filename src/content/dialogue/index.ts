@@ -433,7 +433,8 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     ['food'],
     [{ item: COOKBOOKS.hearth, max: 1 }],
   ),
-  'shop.fen': seedShop('shop.fen', 'npc.hermit', ['materials']),
+  // Old Fen sells the grubs a burrow mole will cross a field for (POW-M6-06).
+  'shop.fen': seedShop('shop.fen', 'npc.hermit', ['materials'], [{ item: 'item.grub', max: 30 }]),
   // Pell sells the first twelve pieces of furniture (POW-M6-07, design/13 section 6).
   'shop.pell': {
     id: 'shop.pell',

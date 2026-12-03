@@ -142,6 +142,7 @@ export const UI_STRINGS = {
     equip: 'Wear',
     quick: 'Pin to quick slot',
     feed: 'Feed',
+    tame: 'Hold out',
     drop: 'Hold to drop',
     trash: 'Hold to throw away',
   },

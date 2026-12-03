@@ -1,4 +1,5 @@
 import { TECHNIQUES } from '../../content/combat/techniques';
+import { TAMEABLES } from '../../content/taming';
 import { FIXTURES } from '../../content/world/fixtures';
 import { RECIPES } from '../../content/items/recipes';
 import { PLACES } from '../../content/people/places';
@@ -201,6 +202,20 @@ export function advanceTracked(
         if (p.n >= o.kinds) t.done();
       }
       return;
+    case 'tamed': {
+      if (e.who !== who) return;
+      const cond = TAMEABLES[e.kind]?.cond.kind;
+      if (!cond) return;
+      for (const t of list) {
+        const { o, p } = t;
+        if (o.kind !== 'tame') continue;
+        const seen = (p.crops ??= []);
+        if (!seen.includes(cond)) seen.push(cond);
+        p.n = seen.length;
+        if (p.n >= o.conditions) t.done();
+      }
+      return;
+    }
     case 'parried':
       if (e.who === who) perform(state, who, list, 'parry');
       return;

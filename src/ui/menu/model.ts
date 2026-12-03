@@ -25,6 +25,7 @@ import { fill, TRIAL_STRINGS } from '../../content/strings/skills';
 import { NPCS } from '../../content/dialogue';
 import { AFFIXES, parseAffix } from '../../content/items/affixes';
 import { feedTarget } from '../../sim/creatureFeed';
+import { tameTarget } from '../../sim/taming';
 import { gearStats, isBroken } from '../../sim/items';
 import { statusesOf, visibleStatuses } from '../../sim/statuses';
 import { isAwake, masteryName, pendingTrial, trialPassed, xpToNext } from '../../sim/skills';
@@ -160,7 +161,7 @@ export interface SkillFamilyView {
   rows: SkillRowView[];
 }
 
-export type ItemAction = 'use' | 'equip' | 'quick' | 'feed' | 'drop' | 'trash';
+export type ItemAction = 'use' | 'equip' | 'quick' | 'feed' | 'tame' | 'drop' | 'trash';
 
 export type BagFilterId = 'all' | BagFilter;
 export type BagSortId = 'type' | 'tier' | 'value' | 'newest';
@@ -533,13 +534,17 @@ function atMostThree(actions: ItemAction[]): ItemAction[] {
   return actions.length > 3 ? actions.filter((a) => a !== 'quick') : actions;
 }
 
-/** Puts Feed before Drop in an item's actions when a creature in reach would take it. */
-function withFeed(actions: ItemAction[], can: boolean): ItemAction[] {
+/** Puts Feed (or Hold out, for a creature that can be tamed with it) before Drop when a creature in reach would take it. */
+function withFeed(
+  actions: ItemAction[],
+  can: boolean,
+  verb: 'feed' | 'tame' = 'feed',
+): ItemAction[] {
   if (!can) return actions;
   const i = actions.indexOf('drop');
   return [
     ...actions.slice(0, i < 0 ? actions.length : i),
-    'feed',
+    verb,
     ...actions.slice(i < 0 ? actions.length : i),
   ];
 }
@@ -684,7 +689,13 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
     value: fill(UI_STRINGS.detailValue, { n: def.value }),
     qty: fill(UI_STRINGS.detailStack, { n: s.qty }),
     // Feed is offered while a creature in front would take it, so it comes and goes as one walks.
-    actions: atMostThree(withFeed(itemActions(def), feedTarget(state, who, s.item) !== null)),
+    actions: atMostThree(
+      withFeed(
+        withFeed(itemActions(def), feedTarget(state, who, s.item) !== null),
+        tameTarget(state, who, s.item) !== null,
+        'tame',
+      ),
+    ),
     useLabel: useLabel(def),
     lines,
     broken,

@@ -151,6 +151,16 @@ export const AUTHORED_TRIALS: readonly AuthoredTrial[] = [
     estMinutes: 240,
   },
   {
+    skill: 'skill.taming',
+    giver: 'npc.hermit',
+    objective: { kind: 'tame', conditions: 2 },
+    intro:
+      'A creature comes to a hand for a reason, and the reason is never the same twice. Win over two, and let what each one wanted be different.',
+    hint: 'Old Fen wants two creatures won over, each for a different reason.',
+    button: 'The taming test.',
+    estMinutes: 20,
+  },
+  {
     skill: 'skill.fishing',
     giver: 'npc.fisher',
     objective: { kind: 'gather', item: 'item.fish_river', count: 3 },

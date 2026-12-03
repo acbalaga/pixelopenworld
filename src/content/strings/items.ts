@@ -493,6 +493,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.thread_spool.desc': 'Waxed thread on a wooden spool.',
   'item.chalk_stub.name': 'Chalk Stub',
   'item.chalk_stub.desc': 'For marking boards and doors.',
+  'item.grub.name': 'Fat Grub',
+  'item.grub.desc': 'Pale and wriggling. A mole will cross a field for one.',
   'item.hearth_token.name': 'Hearth Token',
   'item.hearth_token.desc':
     'A small carved token. You give it to someone you would like to share a home with.',
