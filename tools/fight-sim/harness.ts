@@ -1,3 +1,4 @@
+import { COMBAT } from '../../src/content/balance/combat';
 import { ATTACKS, WEAPONS } from '../../src/content/combat/attacks';
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -7,6 +8,7 @@ import { query } from '../../src/sim/kernel/entities';
 import { applyStep } from '../../src/sim/systems/spawner';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
 import { equip, give } from '../../src/sim/items';
+import { giveAmmo } from '../../src/sim/quiver';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { Direction } from '../../src/sim/kernel/fixed';
 import { createDemoState, type SimState } from '../../src/sim/state';
@@ -62,6 +64,9 @@ function dress(s: SimState, me: number, build: Build, tier: 1 | 2, rank: number)
       me,
       inv.slots.findIndex((x) => x?.item === weapon),
     );
+    // A full quiver of plain arrows (POW-M6-32): the bands measure the bow's damage, not how many
+    // arrows a first bow brings. A player who fletches has the same.
+    if (weapon.startsWith('item.bow')) giveAmmo(s, me, 'item.arrow_t0', COMBAT.quiver.cap, 'start');
   }
   for (const piece of ARMOR[tier]) {
     give(s, me, piece, 1, 'start');
