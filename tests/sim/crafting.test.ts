@@ -320,7 +320,7 @@ describe('experimenting', () => {
   it('there are 140 recipes: 23 smithing, 23 woodworking, 100 cooking', () => {
     const by = (c: string): number => Object.values(RECIPES).filter((x) => x.craft === c).length;
     // M6-02 added the hoe to Woodworking, M6-07 six furniture pieces; M6-04 brought Cooking to 100, M6-32 added three arrow batches.
-    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([25, 61, 100]);
+    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([25, 62, 100]); // POW-M6-09 added the hearth token
     for (const x of Object.values(RECIPES))
       expect(expand(x.ingredients).length, x.id).toBeLessThanOrEqual(C.maxIngredients);
   });

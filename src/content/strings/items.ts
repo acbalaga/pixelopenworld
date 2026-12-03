@@ -79,6 +79,9 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.foreman_key.desc': 'A heavy iron key on a loop of chain, stamped with a pick.',
   'item.fishing_net.name': 'Fishing Net',
   'item.fishing_net.desc': 'Knotted wool cord, tight enough to hold a river fish.',
+  'item.hearth_token.name': 'Hearth Token',
+  'item.hearth_token.desc':
+    'A small carved token of a shared fire. Offer it to someone you would like to share a home with.',
   'item.cart_wheel.name': 'Cart Wheel',
   'item.cart_wheel.desc': 'Two planks, doweled and rimmed. Heavy for its size.',
   'item.pilgrim_letter.name': "Pilgrim's Letter",

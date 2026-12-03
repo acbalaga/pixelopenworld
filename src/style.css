@@ -2875,3 +2875,71 @@ canvas {
   opacity: 0.8;
   font-size: 0.9em;
 }
+
+/* Hearts (POW-M6-09): five small hearts, the friend bar on a talk, and the Hearts page. */
+.pow-hearts {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.pow-heart {
+  display: inline-block;
+  width: 14px;
+  height: 13px;
+  background: rgba(255, 255, 255, 0.22);
+  clip-path: polygon(
+    50% 100%,
+    8% 52%,
+    0 30%,
+    6% 10%,
+    24% 0,
+    42% 6%,
+    50% 20%,
+    58% 6%,
+    76% 0,
+    94% 10%,
+    100% 30%,
+    92% 52%
+  );
+}
+.pow-heart-on {
+  background: #e0566b;
+}
+.pow-talk-friend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 4px 0 6px;
+}
+.pow-hearts-text {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+.pow-friend-action {
+  min-height: 44px;
+}
+.pow-talk-gift-hint {
+  margin: 0 0 6px;
+  opacity: 0.85;
+}
+.pow-hearts-page {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pow-hearts-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 6px 0;
+}
+.pow-hearts-name {
+  font-weight: 600;
+}
+.pow-hearts-line {
+  grid-column: 1 / -1;
+  opacity: 0.8;
+  font-size: 0.9em;
+}

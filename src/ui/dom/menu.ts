@@ -1,3 +1,5 @@
+import { HEART_STRINGS } from '../../content/strings/hearts';
+import { heartsView } from '../menu/heartsModel';
 import { EVENT_STRINGS } from '../../content/strings/events';
 import { calendarOf } from '../../sim/worldEvents';
 import { tierInUse } from '../../sim/quiver';
@@ -584,11 +586,18 @@ export class MenuSheet {
     const lines = chronicleLines(state, who);
     const bestiary = bestiaryView(state, who);
     const fishes = fishView(state);
+    const hearts = heartsView(state);
     put(this.body, header(S.tabs.chronicle), el('p', 'pow-cal-date', dateLine(state.worldTick)));
     const nUnder = now.requests.length + now.trials.length;
     const nDone = done.requests.length + done.trials.length;
     if (
-      nUnder + nDone + recipes.length + lines.length + bestiary.rows.length + fishes.rows.length ===
+      nUnder +
+        nDone +
+        recipes.length +
+        lines.length +
+        bestiary.rows.length +
+        fishes.rows.length +
+        hearts.rows.length ===
       0
     ) {
       put(this.body, emptyState(S.chronicleEmpty));
@@ -689,6 +698,32 @@ export class MenuSheet {
           this.icon(r.icon),
           el('span', 'pow-fish-name', r.name),
           el('span', 'pow-fish-line', r.line),
+        );
+        put(ul, li);
+      }
+      put(this.body, ul);
+    }
+    if (hearts.rows.length > 0) {
+      put(this.body, header(HEART_STRINGS.title));
+      const ul = el('ul', 'pow-hearts-page');
+      for (const r of hearts.rows) {
+        const li = el('li', 'pow-hearts-row');
+        const row = el('span', 'pow-hearts');
+        row.setAttribute('role', 'img');
+        row.setAttribute('aria-label', HEART_STRINGS.hearts.replace('{n}', String(r.hearts)));
+        for (let i = 0; i < 5; i++)
+          row.appendChild(el('i', i < r.hearts ? 'pow-heart pow-heart-on' : 'pow-heart'));
+        put(
+          li,
+          el('span', 'pow-hearts-name', `${r.name}, ${r.role}`),
+          row,
+          el(
+            'span',
+            'pow-hearts-line',
+            `${HEART_STRINGS.hearts.replace('{n}', String(r.hearts))}. ${r.points}`,
+          ),
+          el('span', 'pow-hearts-line', r.next),
+          ...(r.partner ? [el('span', 'pow-hearts-line', HEART_STRINGS.partnerTag)] : []),
         );
         put(ul, li);
       }

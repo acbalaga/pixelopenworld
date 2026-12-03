@@ -1,3 +1,4 @@
+import { onRequestDone } from '../friendship';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { REQUESTS } from '../../content/requests';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
@@ -255,6 +256,8 @@ export function turnIn(state: SimState, who: EntityId, rid: string): boolean {
   if (j.pinned === rid) j.pinned = null;
   pruneStanding(j);
   emit(state.events, { type: 'requestCompleted', who, request: rid });
+  // The person who gave it thinks the better of you (M6-09).
+  if ('npc' in def.giver) onRequestDone(state, who, def.giver.npc);
   return true;
 }
 

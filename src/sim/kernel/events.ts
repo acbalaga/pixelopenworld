@@ -256,6 +256,31 @@ export type SimEvent =
     }
   | { type: 'shopDone'; op: string; item?: string; qty?: number }
   | { type: 'stallDenied'; reason: string }
+  /** Hearts rose (M6-09). */
+  | { type: 'heartsUp'; who: number; npc: string; hearts: number }
+  /** A heart reached 1, 3 or 5 and its unlock fired. */
+  | { type: 'friendUnlock'; who: number; npc: string; level: 1 | 3 | 5 }
+  /** A gift was given and how it landed. */
+  | {
+      type: 'gifted';
+      who: number;
+      npc: string;
+      item: string;
+      kind: 'loved' | 'liked' | 'neutral' | 'disliked';
+    }
+  /** A gift, a request for help or for a home was refused, and why. */
+  | { type: 'giftDenied'; who: number; npc: string; reason: string }
+  /** A heart event was seen. */
+  | { type: 'sceneSeen'; who: number; npc: string; scene: string }
+  /** A person used their heart-5 help. */
+  | { type: 'helped'; who: number; npc: string; kind: string }
+  /** Someone asked to share a home with no house to share: they say so and wait. */
+  | { type: 'partnerWaits'; who: number; npc: string }
+  | { type: 'partnerMoved'; who: number; npc: string }
+  | { type: 'partnerParted'; who: number; npc: string }
+  /** The partner's morning: a gift (Rested) and a few words (`line` picks one of six). */
+  | { type: 'partnerGift'; who: number; npc: string }
+  | { type: 'partnerSays'; who: number; npc: string; line: number }
   | { type: 'stallOpened'; id: number; who: number; stall: number }
   /** The Pit (M5-30): a bout between Travelers, a cheer, the "Next" board, the player's honor. */
   | { type: 'pitBoutStarted'; a: number; b: number }

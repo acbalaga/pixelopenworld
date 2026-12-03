@@ -1,3 +1,4 @@
+import { FRIENDSHIP } from '../content/balance/people';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
 import { ITEMS } from '../content/items';
 import type { Quality } from '../content/items/types';
@@ -75,11 +76,12 @@ export function repairCost(item: string, dur: number, max: number): number {
 
 /** The lowest price anyone can ever buy for: a full haggle and the Haggler Path on the opening price. */
 export function lowestBuy(item: string, q: Quality = 0, region = 'dawnmeadow'): number {
-  const after = Math.max(
-    1,
-    Math.ceil((bestPrice('buy', buyPrice(item, q, region)) * (100 - B.hagglerPathPct)) / 100),
+  // A friend's discount (M6-09) comes off the price at the counter, on top of the Path.
+  const friends = 100 - FRIENDSHIP.discountPct - FRIENDSHIP.helpDiscountPct;
+  const base = Math.ceil(
+    (bestPrice('buy', buyPrice(item, q, region)) * (100 - B.hagglerPathPct)) / 100,
   );
-  return after;
+  return Math.max(1, Math.ceil((base * friends) / 100));
 }
 
 /** The highest price anyone can ever sell for: a full haggle on the opening price. */

@@ -18,6 +18,10 @@ export type Cond =
   | { coin: number }
   /** The avatar knows this recipe, or (with `not`) does not (M6-04, a person teaching). */
   | { recipe: string; not?: boolean }
+  /** A deed's count (or set size) is at least this (M6-09: a person remembers it). */
+  | { deed: string; atLeast: number }
+  /** A heart event whose hearts are reached and that has not played (M6-09). */
+  | { scene: string }
   | { phase: DayPhase[] }
   | { season: Season[] }
   | { weather: Weather[] };
@@ -45,7 +49,9 @@ export type Effect =
   /** Buys one animal of this kind into a leased pen, paid now (M6-03). */
   | { buyAnimal: string }
   /** Aldo mills wheat to flour for a fee (M6-04). */
-  | { mill: true };
+  | { mill: true }
+  /** Marks a heart event seen (M6-09). */
+  | { seeScene: string };
 
 export interface Choice {
   /** String key of the button label. */

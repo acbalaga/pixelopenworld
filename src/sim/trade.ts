@@ -19,6 +19,7 @@ import { SUBPX } from './kernel/fixed';
 import { nextU32 } from './kernel/rng';
 import { earnCoin, madeItems, soldItems, spendCoin, type CoinSink } from './ledger';
 import { giveAmmo, noteBow, roomFor } from './quiver';
+import { friendDiscountPct, freeRepair, useHelp } from './friendship';
 import { noteBuyback, noteSale } from './renown';
 import { dayIndex } from './time';
 import { activeMods, applyMods, modPct } from './mods';
@@ -91,9 +92,12 @@ const barteringPoints = (state: SimState, who: EntityId): number =>
   getComp(state.entities, who, 'skills')?.points['skill.bartering'] ?? 0;
 
 /** What a buy price comes to for `who`: the Haggler Path takes its share off, never below 1. */
-export function payable(state: SimState, who: EntityId, price: number): number {
+export function payable(state: SimState, who: EntityId, price: number, shopId?: string): number {
   const pct = modPct(activeMods(state, who), 'buyPct');
-  return pct === 0 ? price : Math.max(1, Math.ceil((price * (100 + pct)) / 100));
+  const path = pct === 0 ? price : Math.max(1, Math.ceil((price * (100 + pct)) / 100));
+  // A friend of the shopkeeper pays a little less (M6-09).
+  const off = shopId ? friendDiscountPct(state, SHOPS[shopId]?.npc ?? '') : 0;
+  return off === 0 ? path : Math.max(1, Math.ceil((path * (100 - off)) / 100));
 }
 
 /** Buys `qty` at `each` coin. The caller has checked range. Emits `bought` or a denial. */
@@ -115,7 +119,7 @@ function completeBuy(
     return false;
   }
   // Haggler: the Path takes a share off whatever the price came to.
-  each = payable(state, who, each);
+  each = payable(state, who, each, shopId);
   const cost = each * qty;
   if (a.coin < cost) {
     deny(state, who, 'coin');
@@ -262,10 +266,14 @@ export function mend(
   if (!near(state, who, shop.npc)) return deny(state, who, 'range');
   const stack = c.from === 'bag' ? inv.slots[c.slot] : inv.equipment[EQUIP_SLOTS[c.slot] as never];
   const max = stack ? ITEMS[stack.item]?.durability : undefined;
-  const cost = mendCost(state, who, c.from, c.slot);
-  if (!stack || max === undefined || cost <= 0) return deny(state, who, 'nothing');
+  const real = mendCost(state, who, c.from, c.slot);
+  if (!stack || max === undefined || real <= 0) return deny(state, who, 'nothing');
+  // A friend at five hearts mends for nothing, once a day (M6-09).
+  const free = freeRepair(state, shop.npc);
+  const cost = free ? 0 : real;
   if (a.coin < cost) return deny(state, who, 'coin');
-  spendCoin(state, who, cost, 'repair');
+  if (free) useHelp(state, shop.npc);
+  else spendCoin(state, who, cost, 'repair');
   k.npc.purse = Math.min(k.max, k.npc.purse + cost);
   stack.dur = max;
   emit(state.events, { type: 'mended', who, item: stack.item, coin: cost });

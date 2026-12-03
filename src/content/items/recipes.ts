@@ -127,6 +127,12 @@ const LIST: readonly RecipeDef[] = [
   ),
   make('woodworking', BENCH, 1, 'item.dagger_wood', [['item.oak_plank', 2]], 'start'),
   make('woodworking', BENCH, 1, 'item.shield_wood', [['item.oak_plank', 3]], 'start'),
+  // A hearth token, to ask someone to share a home (POW-M6-09, Woodworking tier 2).
+  make('woodworking', BENCH, 2, 'item.hearth_token', [
+    ['item.ash_plank'],
+    ['item.oak_plank'],
+    ['item.thread_spool'],
+  ]),
   // Farming tools and compost (POW-M6-02).
   make('woodworking', BENCH, 1, 'item.hoe', [['item.ash_log'], ['item.copper_ingot']]),
   make('woodworking', BENCH, 1, 'item.maul_oak', [['item.oak_plank', 3], ['item.copper_ingot']]),

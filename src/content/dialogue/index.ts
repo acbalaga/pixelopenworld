@@ -1,3 +1,4 @@
+import { withFriends } from '../people/dialogue';
 import { COLD_OVEN_FLAGS } from '../singulars';
 import { EVERY } from '../requests/dawnmeadow';
 import { AUTHORED_TRIALS } from '../skills/dawnmeadowTrials';
@@ -1404,6 +1405,6 @@ function withCooking(base: Readonly<Record<string, Dialogue>>): Record<string, D
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withAuthored(
-  withCooking(BASE_DIALOGUES),
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriends(
+  withAuthored(withCooking(BASE_DIALOGUES)),
 );

@@ -37,6 +37,8 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     icon: 'icon.scroll_recipe',
   }),
   item('item.whetstone', 'misc', { value: 8 }),
+  // A carved token of a shared hearth: the thing you offer when you ask someone to share a home (M6-09).
+  item('item.hearth_token', 'misc', { value: 30, stack: 5, bag: 'other', tier: 2 }),
   // Gadgets (M3-14): the Use button does their one thing. Tinkering makes them.
   ...(
     [

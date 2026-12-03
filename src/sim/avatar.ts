@@ -4,6 +4,7 @@ import { partyCommand } from './party';
 import { guildCommand } from './guild';
 import { marketCommand } from './market';
 import { shopCommand } from './shop';
+import { heartCommand } from './friendship';
 import { MOVEMENT as M } from '../content/balance/movement';
 import { addNote, removeNote } from './systems/map';
 import { travelTo } from './systems/waystones';
@@ -128,6 +129,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'guild') guildCommand(state, who, c);
   else if (c.type === 'market') marketCommand(state, who, c);
   else if (c.type === 'shop') shopCommand(state, who, c);
+  else if (c.type === 'heart') heartCommand(state, who, c);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);

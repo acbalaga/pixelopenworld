@@ -13,6 +13,7 @@ import { dayIndex, seasonOf } from '../sim/time';
 import { ANIMAL_BY_ID, ANIMAL_NAMES } from '../content/husbandry/animals';
 import { spawnCreature } from '../sim/combat/enemy';
 import type { Command } from '../sim/kernel/commands';
+import { addPoints } from '../sim/friendship';
 import { addItem, countItem, equip, give, learnRecipe } from '../sim/items';
 import { earnCoin, madeItems } from '../sim/ledger';
 import { getComp, query, type EntityId } from '../sim/kernel/entities';
@@ -85,6 +86,8 @@ export interface PowDevApi {
   furnishRoom(full: boolean): void;
   /** Owns house 1, furnished, with a friend due to call (POW-M6-13). Returns the friend's handle. */
   stageHouse(): string;
+  /** Dev only (POW-M6-09): friends at several hearts, a heart event waiting with Brin, gifts in the Bag. */
+  stageHearts(): void;
   /** A licensed shop with today's stall booked and a few lines on it, for a screenshot (POW-M6-11). */
   stageShop(): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
@@ -225,6 +228,21 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       makeFriends(state.travelers[0]!, now);
       state.home.nextVisit = state.tick + 1;
       return identitiesOf(state.seed)[0]!.handle;
+    },
+    stageHearts() {
+      const set: [string, number][] = [
+        ['npc.shopkeeper', 70],
+        ['npc.smith', 30],
+        ['npc.cook', 130],
+        ['npc.carpenter', 210],
+        ['npc.herbalist', 8],
+        ['npc.guard', 305],
+      ];
+      for (const [npc, pts] of set) addPoints(state, who, npc, pts);
+      state.events.list.length = 0;
+      give(state, who, 'item.honey_cake', 2, 'dialogue');
+      give(state, who, 'item.salt', 2, 'dialogue');
+      give(state, who, 'item.sludge', 1, 'dialogue');
     },
     stageShop() {
       const sh = state.shop;

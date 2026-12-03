@@ -1,3 +1,4 @@
+import { HEART_STRINGS } from '../../content/strings/hearts';
 import { COOK_STRINGS } from '../../content/strings/farming';
 import { GUILDS } from '../../content/travelers/guilds';
 import { SKILLS } from '../../content/skills';
@@ -26,6 +27,8 @@ export class TravelerCard {
       onOpenChange: (open: boolean) => void;
       /** Sends a friend action for the Traveler on the card (M5-06). */
       onFriend: (slot: number, op: 'request' | 'accept' | 'decline' | 'remove') => void;
+      /** Asks a Close Friend to share the home (M6-09). */
+      onPartner?: (slot: number) => void;
       /** Pokes a sleeping Traveler awake (M5-31). */
       onPoke: (slot: number) => void;
       /** Challenges the Traveler to a duel (M5-12). */
@@ -156,8 +159,19 @@ export class TravelerCard {
       });
       return b;
     };
-    if (card.friend)
-      return [el('p', 'pow-part-sheet-desc', F.card.isFriend), act(F.card.removeFriend, 'remove')];
+    if (card.friend) {
+      const ask = el('button', 'pow-button pow-card-action', HEART_STRINGS.card.ask);
+      ask.type = 'button';
+      ask.addEventListener('click', () => {
+        this.opts.onPartner?.(card.slot);
+        this.close();
+      });
+      return [
+        el('p', 'pow-part-sheet-desc', F.card.isFriend),
+        ...(card.tier >= 3 && this.opts.onPartner ? [ask] : []),
+        act(F.card.removeFriend, 'remove'),
+      ];
+    }
     if (card.requestIn)
       return [
         el('p', 'pow-part-sheet-desc', F.card.theyAsked),

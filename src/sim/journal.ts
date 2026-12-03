@@ -4,6 +4,8 @@ import type { Cond } from '../content/dialogue/types';
 import { TRIALS } from '../content/skills';
 import { countItem } from './items';
 import { renownIn } from './renown';
+import { pendingScene } from './friendship';
+import { deedValue } from './systems/deeds';
 import { trialPassed } from './skills';
 import { currentWeather, dayPhase, seasonOf } from './time';
 import { getComp, type EntityId } from './kernel/entities';
@@ -65,6 +67,11 @@ export function holds(state: SimState, who: EntityId, conds: readonly Cond[] | u
     if ('recipe' in c) return (inv?.recipes.includes(c.recipe) === true) !== (c.not === true);
     if ('coin' in c) return (getComp(state.entities, who, 'avatar')?.coin ?? 0) >= c.coin;
     if ('renown' in c) return renownIn(state, who, c.renown.region) >= c.renown.atLeast;
+    if ('deed' in c) {
+      const d = getComp(state.entities, who, 'deeds');
+      return d !== undefined && deedValue(d, c.deed) >= c.atLeast;
+    }
+    if ('scene' in c) return pendingScene(state, c.scene);
     if ('phase' in c) return c.phase.includes(dayPhase(state.worldTick));
     if ('season' in c) return c.season.includes(seasonOf(state.worldTick));
     if ('weather' in c) return c.weather.includes(currentWeather(state));

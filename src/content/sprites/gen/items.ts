@@ -1103,6 +1103,14 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.set(6, 6, STONE[0]);
     im.set(8, 4, STONE[0]);
   }),
+  icon('hearth_token', (im) => {
+    im.rect(3, 2, 8, 9, WOOD[2]);
+    im.rect(3, 2, 4, 9, WOOD[3]);
+    im.rect(3, 9, 8, 9, WOOD[1]);
+    im.rect(5, 4, 6, 7, GOLD[2]);
+    im.set(5, 3, GOLD[3]);
+    im.set(6, 3, GOLD[3]);
+  }),
   icon('whetstone', (im) => {
     im.rect(2, 4, 9, 8, STONE[2]);
     im.rect(2, 4, 9, 4, STONE[3]);

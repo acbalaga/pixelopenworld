@@ -106,6 +106,14 @@ export type Command =
       item?: string;
       seller?: number;
     }
+  /** Friendship (M6-09): give a gift, ask for help, ask to share a home, part kindly. */
+  | {
+      type: 'heart';
+      op: 'gift' | 'help' | 'ask' | 'part' | 'askTraveler';
+      npc?: string;
+      item?: string;
+      slot?: number;
+    }
   /** The player's shop (M6-11): license, rent a stall day, stock a bag slot, price, clerk, collect. */
   | {
       type: 'shop';
@@ -409,6 +417,31 @@ export function validateCommand(raw: unknown): Validated {
         };
       }
       return { ok: false, reason: 'bad market action' };
+    }
+    case 'heart': {
+      const name = /^[a-z0-9_.]{1,60}$/;
+      if (
+        r.op !== 'gift' &&
+        r.op !== 'help' &&
+        r.op !== 'ask' &&
+        r.op !== 'part' &&
+        r.op !== 'askTraveler'
+      )
+        return { ok: false, reason: 'bad heart action' };
+      if (r.op === 'askTraveler') {
+        if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 4095)
+          return { ok: false, reason: 'bad traveler' };
+        return { ok: true, command: { type: 'heart', op: 'askTraveler', slot: r.slot as number } };
+      }
+      if (r.op === 'part') return { ok: true, command: { type: 'heart', op: 'part' } };
+      if (typeof r.npc !== 'string' || !name.test(r.npc))
+        return { ok: false, reason: 'bad person' };
+      if (r.op === 'gift') {
+        if (typeof r.item !== 'string' || !/^item\.[a-z0-9_]{1,40}$/.test(r.item))
+          return { ok: false, reason: 'bad item' };
+        return { ok: true, command: { type: 'heart', op: 'gift', npc: r.npc, item: r.item } };
+      }
+      return { ok: true, command: { type: 'heart', op: r.op, npc: r.npc } };
     }
     case 'shop': {
       const ops = ['license', 'rent', 'stock', 'unstock', 'price', 'clerk', 'collect'];

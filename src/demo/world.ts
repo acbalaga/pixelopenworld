@@ -7,6 +7,7 @@
 //            Dev regions start with `dev_`.
 //   ?foes=N  number of practice creatures (default 3)
 //   ?at=x,y  start at a world tile (for screenshots)
+import { heartNotice } from '../ui/menu/heartsModel';
 import { fixtureFrame } from '../render/fixtureFrame';
 import manifest from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
@@ -1277,6 +1278,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
     onFriend: (slot, op) => pendingCommands.push({ type: 'friend', slot, op }),
+    onPartner: (slot) => pendingCommands.push({ type: 'heart', op: 'askTraveler', slot }),
     onPoke: (slot) => pendingCommands.push({ type: 'poke', slot }),
     onDuel: (slot) => pendingCommands.push({ type: 'duel', slot }),
     onGuildAsk: (slot) => pendingCommands.push({ type: 'guildAsk', slot }),
@@ -2207,6 +2209,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             e.type === 'trialPassed'
           )
             giverMarkDirty = true;
+          {
+            const hn = heartNotice(e, state, who);
+            if (hn) notices.toast(hn.text, hn.key);
+          }
           talk.onEvent(e);
           board.onEvent(e);
           const sfx = sfxFor(e, who, (id) => {

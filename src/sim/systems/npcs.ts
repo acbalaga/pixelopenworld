@@ -14,6 +14,7 @@ import { addRenown } from '../renown';
 import { lease } from '../farming';
 import { buyAnimal, leasePens } from '../husbandry';
 import { mill } from '../cooking';
+import { onTalkTo, seeScene } from '../friendship';
 import { onTalk, startRequest, turnIn } from './requests';
 import { deliverTrials } from './trials';
 import type { SimState } from '../state';
@@ -45,6 +46,7 @@ export function interactNpc(state: SimState, who: EntityId): void {
   if (n) {
     deliverTrials(state, who, n.id);
     onTalk(state, who, n.id);
+    onTalkTo(state, who, n.id);
     emit(state.events, { type: 'talkStarted', who, npc: n.id });
   }
 }
@@ -73,6 +75,7 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('leasePens' in e) leasePens(state, who, e.leasePens.pens, e.leasePens.weeks);
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('mill' in e) mill(state, who);
+  else if ('seeScene' in e) seeScene(state, who, e.seeScene);
   else if ('takeItem' in e) {
     const inv = getComp(state.entities, who, 'inventory');
     if (inv && countItem(inv, e.takeItem) >= e.qty) removeItem(inv, e.takeItem, e.qty);

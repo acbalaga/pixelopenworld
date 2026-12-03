@@ -200,6 +200,7 @@ describe('schema 42 to 43 (POW-M6-11)', () => {
     expect(s.shop.stall).toEqual([]);
     expect(s.shop.clerk).toBe(-1);
     delete (s as { shop?: unknown }).shop;
+    delete (s as { friends?: unknown }).friends;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 
