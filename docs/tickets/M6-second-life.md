@@ -12,36 +12,34 @@ Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md
 
 | Wave  | Tickets                                            | Notes                                                                                                                                                        |
 | ----- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A     | 20, 22, 23 done. Open: 21                          | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                             |
+| A     | Done (20, 21, 22, 23)                              | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                             |
 | B     | Done (02, 04, 05, 07)                              | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                                                                             |
 | G6a   | Done (12; verdict adjust, 2026-11-30)              | 12 needs 02, 04, 05 and 07.                                                                                                                                  |
-| C     | 03, 33, 34 done. Open: 13, 09, then 06, 08, 10, 11 | Started after G6a. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. 33 and 34 are the M6-03 loose ends and can run any time. |
-| D     | 24 to 31 done. Open: 32                            | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                                                                                 |
+| C     | 03, 11, 13, 33, 34 done. Open: 09, 06, 08, then 10 | Started after G6a. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. 33 and 34 are the M6-03 loose ends and can run any time. |
+| D     | 24 to 32 done. Open: 35, 36                        | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                                                                                 |
 | Close | the M6 review (D33)                                | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.                                                       |
 
-## Where we left off (2026-12-03)
+## Where we left off (2026-12-03, after PR #215)
 
-`main` is at schema 40 and CI is green (PR #210 fixed the last e2e failure).
+`main` is at schema 43. Waves A and B are done, and wave D is done apart from 35 and 36, which come out of the wave C design queries (see "Decisions folded in (wave C design queries)").
 
 Open tickets, and whether they can start now:
 
-| Ticket | Title                         | Can start? | Waits on  |
-| ------ | ----------------------------- | ---------- | --------- |
-| 21     | The Pit hall                  | Yes        |           |
-| 13     | House plots and furniture     | Yes        |           |
-| 09     | Relationships                 | Yes        |           |
-| 06     | Taming, companions, mounts    | Yes        |           |
-| 32     | The quiver and fletching      | Yes        |           |
-| 08     | Homestead                     | No         | 13        |
-| 11     | Player shops                  | No         | 13        |
-| 10     | The harvest fair, Performance | No         | 09 and 21 |
+| Ticket | Title                               | Can start? | Waits on |
+| ------ | ----------------------------------- | ---------- | -------- |
+| 09     | Relationships                       | Yes        |          |
+| 06     | Taming, companions, mounts          | Yes        |          |
+| 08     | Homestead                           | Yes        |          |
+| 35     | Market-day sales on the world clock | Yes        |          |
+| 36     | Brin points to the stall license    | Yes        |          |
+| 10     | The harvest fair, Performance       | No         | 09       |
 
 Notes for the next executor:
 
-- **POW-M6-32 was built but never merged.** The work is on branch `claude/modest-turing-bnslr8` (commits from "POW-M6-32 The quiver and fletching" through "distinct arrow icons, pinned recipe counts, re-seed the guild tone test"). That branch also holds early copies of 22 and 25 to 34, which merged separately. Do not merge the branch. Start `ticket/pow-m6-32-quiver-and-fletching` from `main` and bring over only the M6-32 commits. On that branch M6-32 took schema 39 to 40, which `main` has since given to M6-25, so M6-32 takes 40 to 41 and re-exports its fixture from `main`. Delete `claude/modest-turing-bnslr8` once M6-32 merges.
-- **Iron ore price: owner confirmed 20 (2026-12-03).** `main` still has ore value 12 (Brin sells at 18). Port commit `3c939b7` from `claude/modest-turing-bnslr8` ("POW-M6-26: iron ore value 12 to 13 (Brin's price 18 to 20), per owner") together with the M6-32 rescue: `item.iron_ore` value 13 in `src/content/items/materials.ts`. PR #200 changed `tests/unit/ironPrice.test.ts` to leave the Echo out of income; keep that change and check the test still passes at 13.
-- **Schema numbers so far:** 36 M6-02, 37 M6-05, 38 M6-07, 39 M6-03, 40 M6-25.
+- **Schema numbers so far:** 36 M6-02, 37 M6-05, 38 M6-07, 39 M6-03, 40 M6-25, 41 M6-32, 42 M6-13, 43 M6-11. M6-21 did not bump. 06, 08, 09 and 10 still bump; the next to merge takes 44.
+- **Branch `claude/modest-turing-bnslr8`** is no longer needed (M6-32 merged as PR #212, the iron ore port with it). The owner deletes it.
 - **Known slow test:** `tests/unit/dolls.test.ts` "composing from the baked atlas pixels matches composing from the definitions" runs a full bake, about 19 s against the 30 s Vitest timeout. It timed out once on a slow runner (PR #210). If it does again, raise it as a follow-up rather than re-running.
+- **Parked from PR #213, no ticket:** pantry, wardrobe and seed box share one storage (filtered containers need a save change); the bookshelf holds a placeholder line and no lore; the house visitor is drawn from the visit record, not a promoted Traveler. 08's storehouse is shared storage by design, so none of these block it.
 
 **Save schema bumps serialize.** M6 starts at schema 35. Tickets 02, 03, 05, 06, 07, 08, 09, 10, 11 and 13 each bump it. Whichever merges later rebases, takes the next number, and re-exports its fixture from main as it stands then. One migration per step. Record the numbers here when the milestone closes.
 
@@ -58,6 +56,18 @@ Notes for the next executor:
 ## Wave A: M5 review findings (D28)
 
 Ids 20 and up hold the M5 milestone review findings and the M5 closeout follow-ups, the way M5 reserved 20 and up for Gate G4. They are READY and do not wait for anything.
+
+## Decisions folded in (wave C design queries, owner, 2026-12-03)
+
+Answers to the design queries in PRs #213, #214 and #215.
+
+- **House price stays 10,000** (#213). The pricing report puts the mixed player at hour 21.9 with no spending and hour 36.6 with an assumed 40% spend, past the 30 hour line. The spend share is a guess, so the price holds and the M6 review (D33) checks it with measured spend: is the house a goal the owner can see reaching? The test pinning `HOUSING.price` stays.
+- **The stall license is bought in the stall sheet** (#214), not from Brin's dialogue. Brin gets a line that points players to it (POW-M6-36).
+- **The house counter is a craftable furniture piece** (#214), placed like any other. Bartering 15 is checked when stocking it, not when placing it. The stall sheet already names the lock (`needBartering`); POW-M6-36 pins it with a test.
+- **Market-day traffic must follow the world clock offline too** (#214). As built, away hours read the live `state.marketDay`, so online and offline sales differ across a market day, against the M6 world clock rule. Fixed in POW-M6-35. Not accepted as an exception.
+- **Pit bouts run only while the player is in the hall** (#215). A bout under way is called when the player leaves, HP restored, nothing lost. No abstract simulation while away.
+- **Travelers appear just inside the arch** when the player enters the hall and walk to their spots (#215). This stands in for "a Traveler walking to a bout goes through the doorway".
+- **The hall is 12 by 12** (#215): 144 tiles against the ring's 54, the largest floor the interior block holds. Accepted as "about three times".
 
 ## Decisions folded in (Gate G6a, owner, 2026-11-30)
 
@@ -242,7 +252,7 @@ Acceptance:
 
 ### POW-M6-13 House plots and furniture
 
-Size: L Depends: POW-M6-07, Gate G6a Status: READY
+Size: L Depends: POW-M6-07, Gate G6a Status: DONE (PR #213, schema 42)
 Refs: design/05-life-systems (Housing), design/13-life-content (1, 6), design/07-simulated-mmo (friends visit)
 
 Goal: a house of your own, furnished and visited.
@@ -373,7 +383,7 @@ Acceptance:
 
 ### POW-M6-11 Player shops
 
-Size: M Depends: POW-M6-13, POW-M5-10 Status: READY
+Size: M Depends: POW-M6-13, POW-M5-10 Status: DONE (PR #214, schema 43; design queries settled 2026-12-03, see "Decisions folded in")
 Refs: design/05-life-systems (Economy), design/07-simulated-mmo (market), `src/sim/market.ts`, tech/02-save-security (Ledger)
 
 Goal: sell your work from your own counter.
@@ -422,7 +432,7 @@ Acceptance:
 
 ### POW-M6-21 The Pit hall
 
-Size: M Depends: none Status: READY
+Size: M Depends: none Status: DONE (PR #215, no schema bump; design queries settled 2026-12-03, see "Decisions folded in")
 Refs: design/12-travelers (4.6), design/08-lore-SPOILERS (Delivery rules), POW-M5-29 (placement rule), POW-M5-30, POW-M5-20 (doorways), `src/content/balance/pit.ts`, `src/sim/pitBouts.ts`
 
 Goal: duels in the Pit have room, with the crowd watching from above.
@@ -495,7 +505,7 @@ Acceptance:
 
 ## Wave D: Gate G6a findings (D32)
 
-Ids 24 to 32 hold the G6a playtest fixes and the owner's answers to its design queries (`docs/proposals/g6a-playtest-1.md`). They run in parallel with wave C. POW-M6-24 merged as PR #195; the rest do not wait on each other except where **Depends** says so.
+Ids 24 to 32 hold the G6a playtest fixes and the owner's answers to its design queries (`docs/proposals/g6a-playtest-1.md`). They run in parallel with wave C. POW-M6-24 merged as PR #195; the rest do not wait on each other except where **Depends** says so. Ids 35 and 36 hold the fixes from the wave C design queries (owner, 2026-12-03); they wait on nothing.
 
 ### POW-M6-24 G6a playtest fixes
 
@@ -655,7 +665,7 @@ Acceptance:
 
 ### POW-M6-32 The quiver and fletching
 
-Size: M Depends: POW-M6-31 Status: READY (built on branch `claude/modest-turing-bnslr8`, never merged; see "Where we left off")
+Size: M Depends: POW-M6-31 Status: DONE (PR #212, schema 41)
 Refs: design/04-combat (weapons; this ticket replaces "Bows have no ammunition"), design/11-skill-table (Archery, Woodworking), `src/sim/systems/projectile.ts`, `src/content/items/recipes.ts`, tech/02-save-security (Ledger)
 
 Goal: arrows are made and spent, without being a chore.
@@ -733,3 +743,43 @@ Acceptance:
 - A unit test: `animalGood` over 200 dice values returns only item names of goods in `ANIMALS`, and returns each good at least once.
 - A unit test: with a gathering-focus Traveler in a seeded crowd, a `state.animals` line appears within a bounded number of chat rolls, and a Traveler with no gathering or crafting focus never says one. There is no `state.season` test to copy; build it the way `tests/unit/chatBrags.test.ts` drives the chat system, and state the roll bound you chose and why in the PR.
 - `npm run verify` passes. If a pinned template count in a test moves, the PR names the test and the new number.
+
+### POW-M6-35 Market-day sales on the world clock
+
+Size: S Depends: none Status: READY
+Refs: design/05-life-systems (Economy), `src/sim/shop.ts` (`trafficOf`, `shopSystem`, `sellHour`), `src/sim/worldEvents.ts` (`slotAt`, line setting `state.marketDay`), `src/sim/travelers/schedule.ts` (`localMinute`), `src/content/balance/events.ts` (`SCHEDULES.market`), `src/content/balance/time.ts` (`hourTicks`: an in-game hour is two real minutes), "Everything runs on the world clock" at the top of this file
+
+Goal: a shop sells the same through a market day whether the player watched it or not.
+Finding (owner, 2026-12-03, from PR #214): `trafficOf` reads the live `state.marketDay` for every hour `shopSystem` plays, including the away hours of a gap. Online and offline sales then differ across a market day, and a flag left on at logoff can boost a whole gap that was mostly not a market day.
+Scope:
+
+- A pure helper (suggested `marketDayAtHour(state, h)`) that says whether in-game hour `h` fell inside a market slot. It maps `h` to its local minute from the clock (`nowMs` less the real time between `h` and the current hour, plus `tzOffsetMin`, through `localMinute`) and asks `slotAt(state.seed, 'market', minute)`. It reads no `Date`.
+- `sellHour` takes the market-day answer for its own hour instead of `state.marketDay`. `trafficOf` takes it as an argument, so the sheet's live estimate and the settlement share one formula.
+- If the world clock and the event clock cannot be mapped hour by hour without new saved state, stop and raise a Design Query.
+
+Out of scope: market-day effects outside the player shop (Traveler listings, market demand in `market.ts`). Note in the PR whether they have the same problem.
+Save: none expected. If a saved field changes, bump the schema with a migration and a fixture test.
+Integrity: none new. Check the shop income bound still holds when a gap spans a market day.
+Acceptance:
+
+- Test: a gap that starts before a market day and ends inside it, played as one long step and as many one-hour steps, gives the same sales and the same `acc` carry.
+- Test: a gap that starts with `state.marketDay` true but lies mostly outside the market slot gets the bonus only for the hours inside it.
+- Test: the shop income integrity test still passes with a gap spanning a market day.
+
+### POW-M6-36 Brin points to the stall license
+
+Size: S Depends: none Status: READY
+Refs: `src/content/dialogue/index.ts` and `src/content/strings/dialogue.ts` (Brin's lines), `src/content/strings/stall.ts` (`needBartering`), `src/ui/dom/stallSheet.ts`, `src/sim/shop.ts` (`whyNotVenue`), design/09-ui-ux (text rules)
+
+Goal: a player can find the stall license, and the counter's Bartering lock stays explained.
+Scope:
+
+- **Brin's line.** Brin gets one dialogue line that tells the player a stall license is sold at the market-street stalls. Data only, in Brin's dialogue content. The license stays where POW-M6-11 put it.
+- **Pin the locked counter.** The stall sheet already shows `needBartering` when `whyNotVenue` returns `'bartering'`. Add a test that keeps it so. The gate stays at stocking, not placing. If the counter's sheet turns out not to show the line, fix that inside this ticket and say so in the PR.
+
+Out of scope: moving the license purchase, changing the Bartering gate.
+Save: none. Integrity: none.
+Acceptance:
+
+- Test: Brin's dialogue includes the license line and it passes the dialogue validators (no em dashes, no hidden-layer words).
+- Test: with Bartering under 15 and a counter placed, `whyNotVenue` returns `'bartering'`, stocking is refused, and the sheet renders the `needBartering` text. At 15 and over it does not.
