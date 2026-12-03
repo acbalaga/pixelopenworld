@@ -1,4 +1,5 @@
 import { HEART_STRINGS } from '../../content/strings/hearts';
+import { festivalLine } from '../menu/fairModel';
 import { heartsView } from '../menu/heartsModel';
 import { EVENT_STRINGS } from '../../content/strings/events';
 import { calendarOf } from '../../sim/worldEvents';
@@ -1560,6 +1561,7 @@ export class MenuSheet {
       el('p', 'pow-cal-date', cal.date),
       el('p', 'pow-cal-time', cal.time),
       el('p', 'pow-cal-today', cal.today),
+      el('p', 'pow-cal-festival', festivalLine(this.deps.read().state)),
       el('h4', 'pow-h', S.calendar.ahead),
       ...cal.ahead.map((l) => el('p', 'pow-hint pow-cal-ahead', l)),
     );

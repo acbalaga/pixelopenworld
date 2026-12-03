@@ -50,6 +50,8 @@ export const TRIGGERS = [
   'state.season',
   /** The pens (M6-34): `{item}` is the daily good of one animal. */
   'state.animals',
+  /** The harvest fair is on in the square (POW-M6-10). Only said while a baked festival runs. */
+  'state.fair',
   /** The player cooked for the party at the camp pot (M6-04): `{item}` is the dish. */
   'party.meal',
   'state.idle',

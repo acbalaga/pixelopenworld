@@ -38,7 +38,7 @@ function grows(seed: number, slot: number): boolean {
 }
 
 /** Minutes of staged chat run for each cast, and who spoke a pens line. */
-const MINUTES = 300;
+const MINUTES = 600;
 function penLines(seed: number, slots: readonly number[]): number[] {
   const s = world(seed);
   const cast: Cast = { slots };
@@ -81,7 +81,7 @@ describe('animal talk (POW-M6-34)', () => {
   });
 
   it('a gathering or crafting Traveler talks about the pens, and nobody else does', () => {
-    // Bound: 300 in-game minutes with 40 Travelers online. The weight is 0.8 of about 17 among a
+    // Bound: 600 in-game minutes with 40 Travelers online. The weight is 0.8 of about 17 among a
     // grower's options, so a pens line is a few percent of their chatter, and many speak each minute.
     for (const seed of stagedSeeds()) {
       const all = identitiesOf(seed)

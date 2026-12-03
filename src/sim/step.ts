@@ -42,6 +42,7 @@ import { marketSystem } from './market';
 import { shopSystem } from './shop';
 import { partnerSystem } from './friendship';
 import { fairSystem } from './festival';
+import { fairDressingSystem } from './fairDressing';
 import { worldEventsSystem } from './worldEvents';
 import { farmSystem } from './farming';
 import { homeSystem } from './home';
@@ -109,6 +110,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   shopSystem,
   partnerSystem,
   fairSystem,
+  fairDressingSystem,
   chatSystem,
   rankingsSystem,
   socialSystem,

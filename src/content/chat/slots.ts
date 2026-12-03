@@ -27,6 +27,7 @@ export const SLOTS_BY_TRIGGER: Readonly<Record<Trigger, readonly SlotName[]>> = 
   'state.phase': [...base, 'time', 'place'],
   'state.season': [...base, 'item', 'time', 'place'],
   'state.animals': [...base, 'item', 'time', 'place'],
+  'state.fair': [...base, 'time', 'place'],
   'party.meal': [...base, 'item'],
   'state.idle': [
     ...base,

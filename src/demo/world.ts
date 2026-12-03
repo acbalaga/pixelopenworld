@@ -24,6 +24,8 @@ import { visitorSpot } from '../sim/visits';
 import { demoteAll, profileOf, travelerViews } from '../sim/travelers/entities';
 import { MailSheet } from '../ui/dom/mailSheet';
 import { PartySheet } from '../ui/dom/partySheet';
+import { FairSheet } from '../ui/dom/fairSheet';
+import { FAIR_STRINGS } from '../content/strings/fair';
 import { GuildSheet } from '../ui/dom/guildSheet';
 import { PitSheet } from '../ui/dom/pitSheet';
 import { PlotSheet } from '../ui/dom/plotSheet';
@@ -606,7 +608,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !pieceOpen &&
       !penOpen &&
       !marketOpen &&
-      !stallOpen,
+      !stallOpen &&
+      !fairOpen,
     insets: () => readSafeInsets(probe),
   });
   let menuOpen = false;
@@ -1320,6 +1323,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
   });
+  // The fair stall, the stage and the busker's stone (M6-10).
+  let fairOpen = false;
+  const fairSheet = new FairSheet(root, {
+    read: () => ({ state }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      fairOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
   // The Pit's "Next" board (M5-30).
   let pitOpen = false;
   const pitSheet = new PitSheet(root, {
@@ -1924,6 +1937,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 FARM_STRINGS.learned.replace('{crop}', CROP_NAMES[e.crop]?.crop ?? e.crop),
               );
             else if (e.type === 'giantGrew') notices.toast(FARM_STRINGS.giantGrew);
+            else if (e.type === 'fairOpened') fairSheet.open();
+            else if (e.type === 'fairAttended') notices.toast(FAIR_STRINGS.notice.attended, 'fair');
+            else if (e.type === 'fairResult')
+              notices.toast(
+                FAIR_STRINGS.notice.result
+                  .replace('{contest}', FAIR_STRINGS.contest[e.contest]?.name ?? e.contest)
+                  .replace('{place}', String(e.place))
+                  .replace('{tokens}', String(e.tokens)),
+              );
+            else if (e.type === 'tipped')
+              notices.toast(FAIR_STRINGS.notice.tipped.replace('{coin}', String(e.coin)));
             else if (e.type === 'marketOpened') marketSheet.open();
             else if (e.type === 'stallOpened') stallSheet.open(e.stall);
             else if (e.type === 'stallDenied') stallSheet.deny(e.reason);

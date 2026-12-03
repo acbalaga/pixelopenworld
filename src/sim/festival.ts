@@ -266,7 +266,7 @@ export const isFairGood = (item: string): boolean =>
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
-import { give, removeItem } from './items';
+import { give } from './items';
 import { onFestival } from './friendship';
 import { earnedTally } from './festivalLedger';
 import { dayPhase } from './time';

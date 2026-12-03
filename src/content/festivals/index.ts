@@ -17,8 +17,8 @@ export interface FestivalDef {
   hub: string;
   /** False until the hub's world is baked. */
   baked: boolean;
-  /** Fixture kinds the square is dressed with while it runs. */
-  dressing: readonly string[];
+  /** What the hub is dressed with while it runs: fixture kind and world tile. */
+  dressing: readonly { kind: string; x: number; y: number }[];
   contests: readonly ContestId[];
   /** The stall's goods are the fair's `FAIR.stall`, or none. */
   stall: boolean;
@@ -51,7 +51,13 @@ export const FESTIVALS: readonly FestivalDef[] = [
     day: 4,
     hub: 'hearthford',
     baked: true,
-    dressing: ['fair.bunting', 'fair.stall', 'fair.stage'],
+    // Hearthford's square, in world tiles (the town's top left is 164, 164).
+    dressing: [
+      { kind: 'fixture.fair_stall', x: 188, y: 197 },
+      { kind: 'fixture.fair_stage', x: 200, y: 194 },
+      ...[183, 187, 197, 202].map((x) => ({ kind: 'fixture.fair_bunting', x, y: 187 })),
+      ...[190, 198].map((x) => ({ kind: 'fixture.fair_bunting', x, y: 200 })),
+    ],
     contests: CONTEST_IDS,
     stall: true,
   },

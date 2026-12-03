@@ -88,6 +88,8 @@ export interface PowDevApi {
   stageHouse(): string;
   /** Dev only (POW-M6-09): friends at several hearts, a heart event waiting with Brin, gifts in the Bag. */
   stageHearts(): void;
+  /** Dev only (POW-M6-10): a flute in the off hand, Performance 20, a dish, a crop, a giant grown. Tokens if asked. */
+  stageFair(tokens?: number): void;
   /** A licensed shop with today's stall booked and a few lines on it, for a screenshot (POW-M6-11). */
   stageShop(): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
@@ -243,6 +245,23 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       give(state, who, 'item.honey_cake', 2, 'dialogue');
       give(state, who, 'item.salt', 2, 'dialogue');
       give(state, who, 'item.sludge', 1, 'dialogue');
+    },
+    stageFair(tokens = 0) {
+      const sk = getComp(state.entities, who, 'skills');
+      if (sk) sk.points['skill.performance'] = 20;
+      give(state, who, 'item.flute_reed', 1, 'grant');
+      const inv = getComp(state.entities, who, 'inventory');
+      const at = inv?.slots.findIndex((s) => s?.item === 'item.flute_reed') ?? -1;
+      if (at >= 0) equip(state, who, at);
+      give(state, who, 'item.pumpkin_pie', 2, 'cook');
+      give(state, who, 'item.pumpkin', 2, 'harvest', { q: 3 });
+      state.ledger.giants = (state.ledger.giants ?? 0) + 1;
+      if (tokens > 0) {
+        state.fair.tokens += tokens;
+        state.fair.earnedYear += tokens;
+        state.ledger.fairTokensEarned = (state.ledger.fairTokensEarned ?? 0) + tokens;
+      }
+      state.events.list.length = 0;
     },
     stageShop() {
       const sh = state.shop;

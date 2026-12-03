@@ -1,4 +1,5 @@
 import { CHAT, PIT_RUMOR_BIAS, SCENES as SCENE_BALANCE } from '../../content/balance/chat';
+import { fairNow } from '../festival';
 import { FIGHT_AREAS } from '../../content/balance/travelers';
 import { CREATURES } from '../../content/creatures';
 import { ITEMS } from '../../content/items';
@@ -640,6 +641,8 @@ function chatter(c: Ctx): void {
       return fam === 'gathering' || fam === 'crafting';
     });
     if (grows) options.push(['state.season', 1.2, `season:${seasonOf(state.worldTick)}`]);
+    // The fair (M6-10): while it is on, anyone who is online may mention it.
+    if (fairNow(state.worldTick)?.def.baked) options.push(['state.fair', 4, 'fair:on']);
     // The pens (M6-34): the same Travelers, a little rarer than crop talk.
     if (grows) options.push(['state.animals', 0.8, 'animals']);
     let x = d() * options.reduce((a, o) => a + o[1], 0);

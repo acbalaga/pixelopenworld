@@ -43,6 +43,8 @@ import { createDemoState, deserializeState, hashState, type SimState } from '../
 import { DAY_MINUTES } from '../../src/sim/time';
 import { TIME } from '../../src/content/balance/time';
 import { plainFor } from '../support/saves';
+import { stepWorld } from '../../src/sim/step';
+import { findAvatar } from '../../src/shared/summary';
 
 const HARVEST = FESTIVALS.find((f) => f.id === 'festival.harvest')!;
 const CYCLE = DAY_MINUTES * TIME.ticksPerMinute;
@@ -400,5 +402,47 @@ describe('schema 44 to 45 (POW-M6-10)', () => {
     enterMusic(s, 1, 30);
     const back = deserializeState(plainFor(s).sim);
     expect(back.fair).toEqual(s.fair);
+  });
+});
+
+describe('the fair dresses the square (POW-M6-10)', () => {
+  const count = (s: SimState, kind: string): number =>
+    [...Array(s.entities.alive.length).keys()].filter(
+      (i) => s.entities.alive[i] && s.entities.comps.fixture[i]?.kind === kind,
+    ).length;
+  const step = (s: SimState, me: number, tick: number): void => {
+    s.worldTick = tick;
+    stepWorld(s, me, { commands: [], worldTick: tick, clock: undefined as never });
+  };
+
+  it('puts up the stall, the stage and the bunting on the day, and takes them down after', () => {
+    const { s, me } = rig();
+    const fair = fairIn(HARVEST, 1);
+    s.worldTick = fair.start - 30;
+    step(s, me, fair.start - 30);
+    expect(count(s, 'fixture.fair_stall')).toBe(0);
+    step(s, me, fair.start);
+    expect(count(s, 'fixture.fair_stall')).toBe(1);
+    expect(count(s, 'fixture.fair_stage')).toBe(1);
+    expect(count(s, 'fixture.fair_bunting')).toBe(
+      HARVEST.dressing.filter((d) => d.kind === 'fixture.fair_bunting').length,
+    );
+    // Raised once, not again every half second.
+    step(s, me, fair.start + 15);
+    expect(count(s, 'fixture.fair_stall')).toBe(1);
+    step(s, me, fair.end);
+    expect(count(s, 'fixture.fair_stall')).toBe(0);
+    expect(count(s, 'fixture.fair_bunting')).toBe(0);
+  });
+
+  it('the dressing is never saved as part of the world', () => {
+    const { s, me } = rig();
+    step(s, me, fairIn(HARVEST, 1).start);
+    expect(count(s, 'fixture.fair_stall')).toBe(1);
+    const text = plainFor(s).sim;
+    // Dressing is temporary: it is rebuilt from the clock after a load, never loaded as saved state.
+    const back = deserializeState(text);
+    step(back, findAvatar(back)!, back.worldTick + 15);
+    expect(count(back, 'fixture.fair_stall')).toBeLessThanOrEqual(1);
   });
 });

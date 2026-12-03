@@ -23,6 +23,8 @@ import {
   type Choice,
 } from '../../content/balance/travelers';
 import { CREATURES } from '../../content/creatures';
+import { FAIR } from '../../content/balance/festival';
+import { fairNow } from '../festival';
 import { ITEMS } from '../../content/items';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from '../../content/items/furniture';
@@ -418,6 +420,19 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       thing: '',
     };
   }
+  // On a baked fair day the square pulls the crowd (POW-M6-10). Dice on the seed and the hour.
+  const fair = fairNow(state.worldTick);
+  if (fair?.def.baked && hash01(crowd.seed, t.slot, 811, state.tick >> 9) < FAIR.festivalPull)
+    return {
+      kind: 'social',
+      place: placeIdx('hearthford.square'),
+      left: pickMinutes(state, 'social'),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
   // At night the inn pulls more of the crowd.
   const night = dayPhase(state.worldTick) === 'night';
   const spot = weighted(

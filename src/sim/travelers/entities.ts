@@ -1,4 +1,5 @@
 import { WEAPONS } from '../../content/combat/attacks';
+import { fairNow } from '../festival';
 import {
   ABSTRACT_TICKS,
   BEHAVIOR,
@@ -655,7 +656,9 @@ function noteDoing(state: SimState, crowd: Crowd, ent: TravelerEnt, d: Doing | n
   if (!d || d.kind !== 'social') return;
   const place = PLACES[PLACE_LIST[d.place] ?? ''];
   if (!place || place.indoors || place.spot?.focus) return;
-  const chance = BEHAVIOR.danceChance[phaseName(state)] ?? 0;
+  const chance =
+    (BEHAVIOR.danceChance[phaseName(state)] ?? 0) +
+    (fairNow(state.worldTick) ? BEHAVIOR.festivalDanceBoost : 0);
   ent.dancing = hash01(crowd.seed, ent.slot, 11, state.tick >> 6) < chance;
 }
 
