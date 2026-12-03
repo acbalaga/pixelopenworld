@@ -66,6 +66,8 @@ export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   'dlg.brin.greet': 'Welcome to the counter. Looking, buying, or selling?',
   'dlg.brin.again': 'Back again, {address}. What will it be?',
   'dlg.brin.c_shop': 'Show me what you have.',
+  'dlg.brin.license':
+    'If you ever want to sell your own goods, a stall license is sold at the market-street stalls. With it you can rent a day stall, or keep a counter at home once your Bartering is up to it.',
   'dlg.brin.c_anvil': 'Anything I can do for the shop?',
   'dlg.brin.c_anvil_remind': 'About the metal.',
   'dlg.brin.anvil_accepted': 'Ore or ingots, I do not mind which. Bring it to the counter.',
