@@ -14,6 +14,8 @@ import { pointsOf } from './skills';
 import type { ItemStack, SimState } from './state';
 import { dayIndex } from './time';
 import { hash01 } from './travelers/dice';
+import { localMinute } from './travelers/schedule';
+import { slotAt } from './worldEvents';
 import { identitiesOf } from './travelers/generate';
 import { houseRoom, isOwnHouse } from './housing';
 
@@ -140,10 +142,25 @@ export function priceFactor(price: number, fair: number): number {
   return ((P.priceCutoff - r) / (P.priceCutoff - 1)) ** P.priceSteep;
 }
 
-/** Buyers an hour brings to a venue. */
-export function trafficOf(state: SimState, venue: Venue): number {
+/**
+ * Did in-game hour `h` start inside a market slot? Read off the world clock, never the live
+ * `state.marketDay` flag, so an away hour and an online hour of the same time agree. The clock and
+ * `worldTick` advance together, so hour `h` began `worldTick - h * HOUR` ticks before `nowMs`.
+ * Without a clock no event runs, so no hour is a market day.
+ */
+export function marketDayAtHour(state: SimState, h: number): boolean {
+  const c = state.clock;
+  if (!c) return false;
+  const msAgo = ((state.worldTick - h * HOUR) / TIME.ticksPerMinute) * 60_000;
+  const minute = localMinute(c.nowMs - msAgo, c.tzOffsetMin);
+  const at = slotAt(state.seed, 'market', minute);
+  return !!at && minute >= at.start && minute < at.end;
+}
+
+/** Buyers an hour brings to a venue, on a market day or not. */
+export function trafficOf(state: SimState, venue: Venue, marketDay: boolean): number {
   const base = P.traffic[venue] + P.perOnline[venue] * P.onlineAvg;
-  return state.marketDay === true ? base * P.marketDayTraffic : base;
+  return marketDay ? base * P.marketDayTraffic : base;
 }
 
 /** The expected sales an hour of one line makes, in units, given how many lines the venue is selling. */
@@ -152,11 +169,12 @@ export function expectedPerHour(
   venue: Venue,
   line: ShopLine,
   lines: number,
+  marketDay: boolean = state.marketDay === true,
 ): number {
   const fair = fairOf(state, line.item, line.q ?? 0);
   const boost = (line.mark ? P.markBoost : 1) * (P.qualityBoost[line.q ?? 0] ?? 1);
   return (
-    (trafficOf(state, venue) / Math.max(1, lines)) *
+    (trafficOf(state, venue, marketDay) / Math.max(1, lines)) *
     demandOf(state, line.item, line.q ?? 0) *
     priceFactor(line.price, fair) *
     boost
@@ -226,13 +244,14 @@ function sellHour(
 ): void {
   const sh = state.shop;
   if (!present && !clerkOn(state, hour)) return;
+  const marketDay = marketDayAtHour(state, hour);
   for (const v of VENUES) {
     if (!venueOpen(state, v, hour)) continue;
     const lines = linesOf(state, v);
     const live = lines.filter((l) => l.qty > 0).length;
     if (live === 0) continue;
     for (const l of [...lines]) {
-      l.acc += Math.round(expectedPerHour(state, v, l, live) * 1000);
+      l.acc += Math.round(expectedPerHour(state, v, l, live, marketDay) * 1000);
       const k = Math.min(l.qty, Math.floor(l.acc / 1000));
       if (k <= 0) continue;
       l.acc = k === l.qty ? 0 : l.acc - k * 1000;
