@@ -2,7 +2,9 @@ import { COMBAT } from '../../content/balance/combat';
 import { COOKING } from '../../content/balance/cooking';
 import { CRAFTING } from '../../content/balance/crafting';
 import { FARMING } from '../../content/balance/farming';
-import { HOUSING } from '../../content/balance/housing';
+import { HUSBANDRY } from '../../content/balance/husbandry';
+import { HOMESTEAD, HOUSING, type HomeKind } from '../../content/balance/housing';
+import { footprint, totalCoin } from '../../sim/homestead';
 import { HOUSES } from '../../content/world/interiors';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
@@ -125,10 +127,52 @@ export function ledgerRules(v: View): Reason[] {
       fail('HOUSE_UNPAID', `${h.id} is furnished and not owned`);
   });
   v.sim.farm.plots.forEach((p, i) => {
-    if (i < FARMING.garden.first) return;
+    if (i < FARMING.garden.first || i >= FARMING.homestead.first) return;
     const mine =
       house > 0 && Math.floor((i - FARMING.garden.first) / FARMING.garden.perHouse) === house - 1;
     if (p.paidUntil > 0 && !mine) fail('HOUSE_UNPAID', `garden plot ${i} is leased and not yours`);
+  });
+
+  // The homestead (M6-08): every structure was paid for at its tiers, stands on the land, inside the
+  // caps, apart from the others, and the plots and pens it owns are the ones it built.
+  const hs = v.sim.homestead;
+  const hsPaid = ledger.coinSpent.homestead ?? 0;
+  const hsOwed = hs.built.reduce((a, b) => a + totalCoin(b), 0);
+  if (hsPaid !== hsOwed) fail('HOMESTEAD_UNPAID', `${hsPaid} coin paid, ${hsOwed} owed`);
+  if (!hs.deed && hs.built.length > 0) fail('HOMESTEAD_UNPAID', 'built without the deed');
+  const counts: Partial<Record<HomeKind, number>> = {};
+  const refs = new Set<number>();
+  hs.built.forEach((b, i) => {
+    const def = HOMESTEAD.kinds[b.kind];
+    counts[b.kind] = (counts[b.kind] ?? 0) + 1;
+    const f = footprint(b);
+    const s = HOMESTEAD.site;
+    if (b.tier < 1 || b.tier > def.tiers.length)
+      fail('HOMESTEAD_UNPAID', `${b.kind} at tier ${b.tier}`);
+    if (f.x < s.x || f.y < s.y || f.x + f.w > s.x + s.w || f.y + f.h > s.y + s.h)
+      fail('HOMESTEAD_UNPAID', `${b.kind} ${b.id} stands off the land`);
+    for (const o of hs.built.slice(0, i)) {
+      const g = footprint(o);
+      if (f.x < g.x + g.w && g.x < f.x + f.w && f.y < g.y + g.h && g.y < f.y + f.h)
+        fail('HOMESTEAD_UNPAID', `${b.kind} ${b.id} overlaps ${o.id}`);
+    }
+    if (b.kind === 'plot' || b.kind === 'pen') {
+      const first = b.kind === 'plot' ? FARMING.homestead.first : HUSBANDRY.homestead.first;
+      const n = b.kind === 'plot' ? FARMING.homestead.plots : HUSBANDRY.homestead.count;
+      if (b.ref < first || b.ref >= first + n || refs.has(b.ref + (b.kind === 'pen' ? 1000 : 0)))
+        fail('HOMESTEAD_UNPAID', `${b.kind} ${b.id} has the place ${b.ref}`);
+      refs.add(b.ref + (b.kind === 'pen' ? 1000 : 0));
+    }
+  });
+  for (const [k, n] of Object.entries(counts))
+    if (n > HOMESTEAD.kinds[k as HomeKind].max) fail('HOMESTEAD_UNPAID', `${n} of ${k}`);
+  v.sim.farm.plots.forEach((p, i) => {
+    if (i >= FARMING.homestead.first && p.paidUntil > 0 && !refs.has(i))
+      fail('HOMESTEAD_UNPAID', `plot ${i} is worked and not built`);
+  });
+  v.sim.husbandry.pens.forEach((p, i) => {
+    if (i >= HUSBANDRY.homestead.first && p.paidUntil > 0 && !refs.has(i + 1000))
+      fail('HOMESTEAD_UNPAID', `pen ${i} is kept and not built`);
   });
 
   // Every affix on a held piece came from an enchant: no more of them than Enchanting crafts made.

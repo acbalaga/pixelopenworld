@@ -292,6 +292,10 @@ describe('schema 42 to 43 (POW-M6-11)', () => {
     expect(s.shop.clerk).toBe(-1);
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
+    s.farm.plots.length = 16;
+    s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

@@ -43,10 +43,10 @@ const passed = (s: SimState, me: number, skill: string): boolean =>
   trialPassed(s.entities.comps.skills[me]!, skill, 15);
 
 describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
-  it('are twenty eight, for twenty eight different skills that exist, each a rank 15 Trial of its own', () => {
+  it('are twenty nine, for twenty nine different skills that exist, each a rank 15 Trial of its own', () => {
     // Twenty six from M4-12, Farming with Tamsin from M6-02, and Husbandry with Tamsin from M6-03.
-    expect(AUTHORED_TRIALS).toHaveLength(28);
-    expect(new Set(AUTHORED_TRIALS.map((t) => t.skill)).size).toBe(28);
+    expect(AUTHORED_TRIALS).toHaveLength(29);
+    expect(new Set(AUTHORED_TRIALS.map((t) => t.skill)).size).toBe(29);
     for (const t of AUTHORED_TRIALS) {
       expect(SKILLS[t.skill], t.skill).toBeDefined();
       const def = TRIALS[`trial.${name(t.skill)}.15`]!;
@@ -237,6 +237,20 @@ describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
         feed(s, got('animal.hen', o.minHearts + 1));
         expect(passed(s, me, t.skill), 'one kind').toBe(false);
         feed(s, got('animal.cow', o.minHearts));
+      } else if (o.kind === 'tame') {
+        // Two different conditions. The same condition twice, or another avatar's, does not count.
+        const tamed = (kind: string, who = me): SimEvent => ({
+          type: 'tamed',
+          who,
+          kind,
+          companion: 1,
+        });
+        feed(s, tamed('creature.meadow_hare'));
+        feed(s, tamed('creature.meadow_hare'));
+        expect(passed(s, me, t.skill), 'one condition').toBe(false);
+        feed(s, tamed('creature.fox', me + 99));
+        expect(passed(s, me, t.skill), "someone else's").toBe(false);
+        feed(s, tamed('creature.fox'));
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t.skill), 'passed').toBe(true);
     });

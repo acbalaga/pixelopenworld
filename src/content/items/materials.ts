@@ -44,6 +44,8 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.fish_silver', 14, 2),
   // Meat, hides and what creatures leave.
   mat('item.raw_meat', 5),
+  // The burrow mole's food (M6-06). Marsh leeches leave it now and then.
+  mat('item.grub', 2, 1, false),
   mat('item.moss_tuft', 2, 1, false),
   mat('item.seed_pod', 2, 1, false),
   mat('item.boar_hide', 8, 2),

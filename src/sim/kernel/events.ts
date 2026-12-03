@@ -270,6 +270,22 @@ export type SimEvent =
   | { type: 'helpGiven'; who: number; npc: string }
   | { type: 'partnerChanged'; who: number; npc: string; partner: boolean }
   | { type: 'partnerRoutine'; npc: string; days: number }
+  /** The homestead (M6-08): the deed was given, a structure built or raised, or a build was refused (`why` is a string key). */
+  | { type: 'deedGiven'; who: number }
+  | { type: 'homeBuilt'; who: number; id: number; kind: string; tier: number }
+  | { type: 'homeDenied'; who: number; why: string }
+  /** Taming (M6-06). A try began, was refused (`why` is a string key), landed, or got away. */
+  | { type: 'tameStarted'; who: number; id: number; kind: string }
+  | { type: 'tameDenied'; who: number; kind: string; why: string }
+  | { type: 'tameFed'; who: number; id: number; kind: string; fed: number; need: number }
+  | { type: 'tameFailed'; who: number; id: number; kind: string; fled: boolean }
+  | { type: 'tamed'; who: number; kind: string; companion: number }
+  | { type: 'companionOut'; who: number; companion: number; out: boolean }
+  | { type: 'companionBond'; who: number; companion: number; hearts: number }
+  | { type: 'companionDown'; id: number; companion: number }
+  | { type: 'companionUp'; id: number; companion: number }
+  | { type: 'mounted'; who: number; companion: number; on: boolean }
+  | { type: 'sniffed'; who: number; companion: number; x: number; y: number; what: string }
   | { type: 'stallOpened'; id: number; who: number; stall: number }
   /** The Pit (M5-30): a bout between Travelers, a cheer, the "Next" board, the player's honor. */
   | { type: 'pitBoutStarted'; a: number; b: number }

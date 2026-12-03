@@ -16,6 +16,8 @@ import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
 import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
+import { newTaming, normalTaming, type TamingState } from './tamingState';
+import { newHomestead, normalHomestead, type HomesteadState } from './homesteadState';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -451,6 +453,8 @@ export interface Ai {
    * pays the player. Absent means false.
    */
   noLoot?: true;
+  /** Taming (M6-06): feeds given to this creature so far, for a mole that must be fed three times. */
+  tameFeeds?: number;
   /** Brought by a world event (M5-11): a raid boss or an invader. */
   ev?: 'raid' | 'invasion';
 }
@@ -719,6 +723,14 @@ export interface SimState {
   shop: ShopState;
   /** Hearts, gifts, unlocks, help and the partner (M6-09). Saved. */
   friends: FriendState;
+  /** Tamed companions, the stable and the hurt memory (M6-06). */
+  taming: TamingState;
+  /** The homestead (M6-08): the deed and what stands on the land. */
+  homestead: HomesteadState;
+  /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */
+  tameTry?: { who: number; id: number; item: string; start: number } | undefined;
+  /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */
+  companionRt?: import('./taming').CompanionRt | undefined;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
   /** The party, if any (M5-07). Session only: never saved, so a party in progress at close is gone. */
@@ -804,6 +816,8 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     market: newMarket(),
     shop: newShop(),
     friends: newFriends(),
+    taming: newTaming(),
+    homestead: newHomestead(),
     calendar: newCalendar(),
     farm: newFarm(),
     fishing: newFishing(),
@@ -842,15 +856,20 @@ export function canonical(v: unknown): string {
  * The entity store as it is saved. Promoted Travelers (M5-04) are rebuilt from their lives, so
  * they never go into a save: a copy without them is written when any exist.
  */
+/** Bodies that are made again on load and never saved: Travelers and companions (M6-06). */
+function isSessionKind(kind: string | undefined): boolean {
+  return !!kind && (kind.startsWith('traveler:') || kind.startsWith('companion:'));
+}
+
 function entitiesForSave(state: SimState): EntityStore<Components> {
   const kinds = state.entities.comps.interactable;
   let any = false;
   for (let i = 0; i < kinds.length && !any; i++)
-    any = !!state.entities.alive[i] && (kinds[i]?.kind.startsWith('traveler:') ?? false);
+    any = !!state.entities.alive[i] && (isSessionKind(kinds[i]?.kind) ?? false);
   if (!any) return state.entities;
   const copy = structuredClone(state.entities);
   for (let i = 0; i < kinds.length; i++)
-    if (copy.alive[i] && copy.comps.interactable[i]?.kind.startsWith('traveler:')) destroy(copy, i);
+    if (copy.alive[i] && isSessionKind(copy.comps.interactable[i]?.kind)) destroy(copy, i);
   return copy;
 }
 
@@ -875,6 +894,8 @@ function persistent(state: SimState): Omit<
     market: state.market,
     shop: state.shop,
     friends: state.friends,
+    taming: state.taming,
+    homestead: state.homestead,
     calendar: state.calendar,
     farm: state.farm,
     fishing: state.fishing,
@@ -903,6 +924,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     market?: MarketState;
     shop?: ShopState;
     friends?: FriendState;
+    taming?: TamingState;
+    homestead?: HomesteadState;
     calendar?: CalendarState;
     farm?: FarmState;
     fishing?: FishingState;
@@ -935,6 +958,10 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     shop: normalShop(raw.shop),
     // A state from before friendships has no points, no partner and an empty basket (M6-09).
     friends: normalFriends(raw.friends),
+    // A state from before taming has no companions (M6-06).
+    taming: normalTaming(raw.taming),
+    // A state from before the homestead has no deed and no structures (M6-08).
+    homestead: normalHomestead(raw.homestead),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
     // A state from before farming has an unleased, untilled field and a full can.

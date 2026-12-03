@@ -142,6 +142,8 @@ describe('schema 25 to 26 migration (Singular progress)', () => {
     delete (s as { husbandry?: unknown }).husbandry;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);

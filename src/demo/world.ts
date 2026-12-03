@@ -73,6 +73,11 @@ import {
 } from '../platform/clock';
 import { worldTickAt } from '../sim/time';
 import { gatherSweep } from '../sim/gathering';
+import { FARMING } from '../content/balance/farming';
+import { TAMING } from '../content/balance/taming';
+import { companionDrawList, sweepAt } from '../sim/taming';
+import { tamingToast } from '../ui/menu/companionsModel';
+import { homesteadToast } from '../ui/menu/homesteadModel';
 import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
@@ -897,7 +902,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const plot = state.farm.plots[i];
     if (!plot) return;
     const small = tiles[0] === 1;
-    if (plot.tilled)
+    // A homestead plot is a prepared bed from the day it is built, so the land shows what stands on it (M6-08).
+    if (plot.tilled || i >= FARMING.homestead.first)
       renderer.drawSprite(
         Layer.Detail,
         spriteFrame(small ? 'plot.soil_small' : 'plot.soil', isWet(state, plot) ? 'wet' : 'dry'),
@@ -2153,6 +2159,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             notices.toast(W_STR.stolen.replace('{item}', itemName(e.item)), 'stolen');
           else if (e.type === 'itemReturned' && e.who === who)
             notices.toast(W_STR.returned.replace('{item}', itemName(e.item)), 'returned');
+          else if (tamingToast(state, e, who) !== null) notices.toast(tamingToast(state, e, who)!);
+          else if (homesteadToast(state, e, who) !== null)
+            notices.toast(homesteadToast(state, e, who)!);
           else if (e.type === 'bagGrew' && e.who === who)
             notices.toast(W_STR.bagGrew.replace('{n}', String(e.slots)));
           else if (e.type === 'bagOverflow' && e.id === who) {
@@ -2563,6 +2572,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         ] as const)
           renderer.drawRect(Layer.Overhead, sp.x + sx - 1, sp.y - 6 + sy, 2, 2, GOLD, 1 - age);
       }
+      // A companion is drawn like the creature it is, and a rider sits on it (M6-06).
+      for (const c of dark ? [] : companionDrawList(state)) {
+        const p = state.entities.comps.pos[c.id];
+        if (p) drawActor(c.sprite, c.id, now, Math.round(p.x / 256), Math.round(p.y / 256));
+      }
       for (const id of dark ? [] : state.entities.comps.ai.keys()) {
         const ai = state.entities.comps.ai[id];
         const p = state.entities.comps.pos[id];
@@ -2761,6 +2775,23 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               drawGatherMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
           }
         }
+        // A hand held out (M6-06): the same track as a gather, with the middle of the sweep gold.
+        const pos = sweepAt(state);
+        if (state.tameTry && pos !== null && draw === null) {
+          const r = meterRect(anchor, mvp, 'track');
+          const S = TAMING.sweep.sweepTicks;
+          const half = (TAMING.sweep.windowPct / 200) * S;
+          const view = {
+            total: S,
+            from: Math.round(S / 2 - half),
+            to: Math.round(S / 2 + half),
+            t: Math.min(S - 1, Math.round(pos * S)),
+            swing: 0,
+            swings: 1,
+          };
+          draw = (rr) =>
+            drawGatherMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
+        }
         const cs = state.entities.comps.craft[who];
         const st = cs ? STATIONS[cs.station] : undefined;
         if (cs && st) {
@@ -2860,7 +2891,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         };
         const held = new Set<string>(input.sampler.keyboard.held());
         const slotOf: Record<string, number> = { tech1: 0, tech2: 1, tech3: 2, tech4: 3 };
-        const hasTarget = contextTarget(state, who) !== null;
+        // A hand held out or a mount under you keeps the button up (M6-06).
+        const hasTarget =
+          contextTarget(state, who) !== null || state.tameTry !== undefined || state.taming.mounted;
         const guardUp = state.entities.comps.fighter[who]?.guard === true;
         const quickInv = state.entities.comps.inventory[who];
         const quickNow = quickItem(quickInv, settings.get());

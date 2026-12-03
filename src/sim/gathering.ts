@@ -8,6 +8,7 @@ import { int, weighted } from './kernel/rng';
 import { FISHING as FISH } from '../content/balance/fishing';
 import { bite, castWait, hook, land, lose, newFight, reelStep } from './fishing';
 import { give, useTool } from './items';
+import { gatherBonus } from './taming';
 import { pointsOf } from './skills';
 import { activeMods, modAdd } from './mods';
 import type { Inventory, SimState } from './state';
@@ -188,7 +189,9 @@ export function resolveGather(state: SimState, who: EntityId, hits: number): voi
   const qty =
     base +
     hits * sweep.sweetBonus +
-    (hits > 0 ? modAdd(activeMods(state, who), 'gatherYield', def.tag) : 0);
+    (hits > 0 ? modAdd(activeMods(state, who), 'gatherYield', def.tag) : 0) +
+    // A gathering companion standing near the node lends a hand (M6-06).
+    gatherBonus(state, who, g.node, def.tag, (pct) => int(state.rng.loot, 0, 99) < pct);
   // A sweet hit can lift the catch to Fine, more often with skill.
   let q: 0 | 1 = 0;
   if (hits > 0 && ITEMS[item]?.quality) {

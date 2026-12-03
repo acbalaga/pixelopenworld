@@ -1,3 +1,4 @@
+import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
 import { FARMING } from '../../content/balance/farming';
 import { CROPS, CROP_BY_SEED, CROP_NAMES } from '../../content/farming/crops';
 import { ITEMS } from '../../content/items';
@@ -43,8 +44,10 @@ export class PlotSheet {
     if (!p) return;
     const lines: string[] = [];
     const now = state.worldTick;
-    const garden = plot >= FARMING.garden.first;
-    if (garden) lines.push(leased(state, p) ? HS.gardenYours : HS.gardenNotYours);
+    const home = plot >= FARMING.homestead.first;
+    const garden = plot >= FARMING.garden.first && !home;
+    if (home) lines.push(HOME_S.plotLine);
+    else if (garden) lines.push(leased(state, p) ? HS.gardenYours : HS.gardenNotYours);
     else if (p.paidUntil <= 0) lines.push(S.unleased);
     else if (!leased(state, p)) lines.push(S.lapsed);
     else {
@@ -128,7 +131,11 @@ export class PlotSheet {
       });
 
     const sheet = detailSheet({
-      title: garden ? HS.gardenTitle : S.title.replace('{n}', String(plot + 1)),
+      title: home
+        ? HOME_S.plotTitle.replace('{n}', String(plot - FARMING.homestead.first + 1))
+        : garden
+          ? HS.gardenTitle
+          : S.title.replace('{n}', String(plot + 1)),
       extra,
       actions,
       onClose: () => this.close(),

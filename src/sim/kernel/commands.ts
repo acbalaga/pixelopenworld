@@ -3,6 +3,7 @@ import { MAP_BALANCE } from '../../content/balance/map';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { isDirection, type Direction } from './fixed';
 import { validName } from '../penState';
+import { validCompanionName } from '../tamingState';
 
 /** Commands are the only way the outside changes the sim. */
 export type Command =
@@ -121,6 +122,26 @@ export type Command =
     }
   /** Friendship (M6-09): give a bag item as a gift, claim a person's help, empty the partner's basket. */
   | { type: 'heart'; op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number }
+  /** The homestead (M6-08): build a structure at a tile, or raise one a tier. A workshop names its station. */
+  | {
+      type: 'homestead';
+      op: 'build' | 'upgrade';
+      kind?: string;
+      x?: number;
+      y?: number;
+      id?: number;
+      station?: string;
+    }
+  /** Taming (M6-06): hold out the food in a bag slot, then press as the sweep passes the middle. */
+  | { type: 'tame'; op: 'begin' | 'press'; slot?: number }
+  /** A companion (M6-06): bring one out or put it away, name it, set its role, mount or dismount. */
+  | {
+      type: 'companion';
+      op: 'out' | 'away' | 'name' | 'role' | 'mount' | 'dismount';
+      id?: number;
+      name?: string;
+      role?: 'fight' | 'carry' | 'gather' | 'ride' | 'sniff';
+    }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -451,6 +472,65 @@ export function validateCommand(raw: unknown): Validated {
         if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 63)
           return { ok: false, reason: 'bad slot' };
         out.slot = r.slot;
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'homestead': {
+      if (r.op !== 'build' && r.op !== 'upgrade') return { ok: false, reason: 'bad homestead op' };
+      const out: Record<string, unknown> = { type: 'homestead', op: r.op };
+      if (r.op === 'build') {
+        if (typeof r.kind !== 'string' || r.kind.length > 16)
+          return { ok: false, reason: 'bad homestead kind' };
+        out.kind = r.kind;
+        for (const k of ['x', 'y'] as const) {
+          const v = r[k];
+          if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 100_000)
+            return { ok: false, reason: 'bad homestead tile' };
+          out[k] = v;
+        }
+        if (r.station !== undefined) {
+          if (typeof r.station !== 'string' || r.station.length > 40)
+            return { ok: false, reason: 'bad homestead station' };
+          out.station = r.station;
+        }
+      } else {
+        if (!Number.isInteger(r.id) || (r.id as number) < 0 || (r.id as number) > 100_000)
+          return { ok: false, reason: 'bad homestead id' };
+        out.id = r.id;
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'tame': {
+      if (r.op === 'press') return { ok: true, command: { type: 'tame', op: 'press' } };
+      if (
+        r.op !== 'begin' ||
+        !Number.isInteger(r.slot) ||
+        (r.slot as number) < 0 ||
+        (r.slot as number) > 255
+      )
+        return { ok: false, reason: 'bad taming action' };
+      return { ok: true, command: { type: 'tame', op: 'begin', slot: r.slot as number } };
+    }
+    case 'companion': {
+      const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount'] as const;
+      const op = ops.find((o) => o === r.op);
+      if (!op) return { ok: false, reason: 'bad companion action' };
+      const out: Record<string, unknown> = { type: 'companion', op };
+      if (op === 'out' || op === 'name' || op === 'role') {
+        if (!Number.isInteger(r.id) || (r.id as number) < 1 || (r.id as number) > 100000)
+          return { ok: false, reason: 'bad companion' };
+        out.id = r.id;
+      }
+      if (op === 'name') {
+        if (typeof r.name !== 'string' || !validCompanionName(r.name.trim()))
+          return { ok: false, reason: 'bad name' };
+        out.name = r.name.trim();
+      }
+      if (op === 'role') {
+        const roles = ['fight', 'carry', 'gather', 'ride', 'sniff'];
+        if (typeof r.role !== 'string' || !roles.includes(r.role))
+          return { ok: false, reason: 'bad role' };
+        out.role = r.role;
       }
       return { ok: true, command: out as unknown as Command };
     }

@@ -33,6 +33,8 @@ export const FARMING = {
    * and two tall, `first` being the index of the first in `state.farm.plots`. House 1's are `first`
    * and `first + 1`, house 2's the next two. They need no lease: owning the house is the lease.
    */
+  /** The homestead's plots (POW-M6-08): plots 16 to 39, two across and three down, no lease. */
+  homestead: { first: 16, plots: 24, soilStart: 2 },
   garden: { first: 12, perHouse: 2, plots: 4, tilesW: 1, tilesH: 2, soilStart: 2, soilMax: 3 },
   /** Growth units for one tick at full rate (watered, or a rain day). */
   unitsPerTick: 1000,

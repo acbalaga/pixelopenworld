@@ -7,6 +7,8 @@ export interface WaystoneDef {
   id: string;
   x: number;
   y: number;
+  /** A stone the player builds (the homestead's, POW-M6-08). The map does not place it and the bake does not look for it. */
+  built?: true;
 }
 
 /** The town's top left in Dawnmeadow, which the Hearthford stamp is placed from. */
@@ -20,6 +22,8 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'stonecrop', x: 186, y: 51 },
     { id: 'fernside', x: 96, y: 172 },
     { id: 'cairnmoor', x: 49, y: 49 },
+    // The homestead's own stone, lit when the player builds it (POW-M6-08).
+    { id: 'homestead', x: 284, y: 156, built: true },
   ],
 };
 

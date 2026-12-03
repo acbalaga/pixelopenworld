@@ -29,8 +29,9 @@ import { onlineCount, routeMinutes } from '../sim/travelers/crowd';
 import { dayIndexOf, localMinute } from '../sim/travelers/schedule';
 import { deliver } from '../sim/mail';
 import { makeFriends, remember } from '../sim/travelers/social';
-import { HOUSING } from '../content/balance/housing';
+import { HOMESTEAD, HOUSING } from '../content/balance/housing';
 import { FARMING } from '../content/balance/farming';
+import { build, grantDeed } from '../sim/homestead';
 import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { ceilOf, fairOf, today } from '../sim/shop';
 import { HOUSE_1 } from '../content/world/interiors';
@@ -91,6 +92,10 @@ export interface PowDevApi {
   stageShop(): void;
   /** Brin at two hearts, a few friends begun, and a gift in the bag, for a screenshot (POW-M6-09). */
   stageHearts(): void;
+  /** Dev only (M6-08): the deed, a purse and materials, then the land built out: `full` fills every cap, else a few of each. Puts the avatar on the land. */
+  stageHomestead(full: boolean): void;
+  /** Dev only (M6-06): owns a ram and a moorhound; brings one out, riding it or not (POW-M6-06). */
+  stageCompanion(kind: 'ram' | 'moorhound', ride: boolean): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
   fishing(): {
     phase: string;
@@ -239,6 +244,64 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       ];
       for (const [npc, n] of pts) addPoints(state, who, npc, n);
       give(state, who, 'item.honey_cake', 2, 'start');
+    },
+    stageHomestead(full) {
+      const j = getComp(state.entities, who, 'journal');
+      if (j && !j.flags.includes(HOMESTEAD.bossFlag)) j.flags.push(HOMESTEAD.bossFlag);
+      const inv = getComp(state.entities, who, 'inventory');
+      if (inv) while (inv.slots.length < 140) inv.slots.push(null);
+      earnCoin(state, who, 200_000, 'seed');
+      for (const item of [
+        'item.oak_plank',
+        'item.iron_ingot',
+        'item.clay',
+        'item.leather',
+        'item.quartz',
+        'item.rune_dust',
+      ])
+        give(state, who, item, 200, 'start');
+      grantDeed(state, who);
+      const S = HOMESTEAD.site;
+      const spots: { x: number; y: number }[] = [];
+      for (let y = S.y + 2; y < S.y + S.h - 8; y += 7)
+        for (let x = S.x + 3; x < S.x + S.w - 8; x += 8) spots.push({ x, y });
+      let i = 0;
+      // Spots a tree or a rock holds are skipped: the next free one takes the structure.
+      const put = (kind: string, station?: string): void => {
+        while (i < spots.length) {
+          const p = spots[i++]!;
+          if (build(state, who, kind, p.x, p.y, station)) return;
+        }
+      };
+      const n = (k: number): number => (full ? k : Math.min(k, 3));
+      for (let k = 0; k < n(24); k++) put('plot');
+      for (let k = 0; k < n(4); k++) put('pen');
+      put('workshop', 'fixture.workbench');
+      put('workshop', 'fixture.anvil');
+      put('store');
+      put('stable');
+      build(state, who, 'waystone', 0, 0);
+      const pos = getComp(state.entities, who, 'pos');
+      if (pos) {
+        pos.x = ((S.x + 4) * 16 + 8) * 256;
+        pos.y = (S.y + 12) * 16 * 256;
+      }
+    },
+    stageCompanion(kind, ride) {
+      const tm = state.taming;
+      if (!tm.owned.some((c) => c.kind === kind)) {
+        tm.owned.push({
+          id: tm.next,
+          kind,
+          name: kind === 'ram' ? 'Bramble' : 'Tarn',
+          goodDays: 0,
+          role: kind === 'ram' ? 'ride' : 'fight',
+          countedDay: -1,
+        });
+        tm.next += 1;
+      }
+      tm.active = tm.owned.find((c) => c.kind === kind)!.id;
+      tm.mounted = ride;
     },
     stageShop() {
       const sh = state.shop;

@@ -528,6 +528,10 @@ describe('schema 43 to 44 (POW-M6-09)', () => {
       basket: [],
     });
     delete (s as { friends?: unknown }).friends;
+    delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
+    s.farm.plots.length = 16;
+    s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

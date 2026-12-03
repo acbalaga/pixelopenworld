@@ -8,6 +8,8 @@ export const TILE_FX = 16 * 256;
 export interface CollisionGrid {
   /** Collision value of a tile: 0 none, 1 full, 2 water. */
   solidAt(tx: number, ty: number): number;
+  /** Terrain id of a tile, where the world knows it (mounts read speed from it, M6-06). */
+  terrainAt?(tx: number, ty: number, fallback?: number): number;
 }
 
 /** An axis aligned box in sub-pixel units. `x`, `y` is the top left corner. */

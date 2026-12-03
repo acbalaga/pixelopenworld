@@ -15,6 +15,7 @@ import { findAvatar } from '../../shared/summary';
 import type { SimState } from '../state';
 import { removeSpawner } from '../systems/spawner';
 import { CHUNK_TILES, type Chunk } from './chunk';
+import { placeHomestead } from '../homestead';
 import {
   applyDelta,
   captureDelta,
@@ -156,6 +157,8 @@ function materialize(state: SimState, chunk: Chunk, spawners: boolean): void {
       if (d) applyDelta(state, id, d);
     },
   });
+  // What the player built on the homestead stands again when its chunk does (M6-08).
+  placeHomestead(state, key);
 }
 
 /** The avatar's chunk, or null if it has none. */

@@ -228,6 +228,24 @@ const LIST: readonly FixtureDef[] = [
     plot: FARMING.garden.first + k,
     plotTiles: [FARMING.garden.tilesW, FARMING.garden.tilesH],
   })),
+  // The homestead (POW-M6-08): plots 16 to 39 and pens 2 to 5, put where the player builds them. The
+  // same fixture types as the reeve's, so the same rules read them. Never placed by the map.
+  ...Array.from({ length: FARMING.homestead.plots }, (_, k): FixtureDef => ({
+    kind: `fixture.home_plot_${k}`,
+    type: 'plot',
+    plot: FARMING.homestead.first + k,
+  })),
+  ...Array.from({ length: 4 }, (_, k): FixtureDef => ({
+    kind: `fixture.home_pen_${k}`,
+    type: 'pen',
+    pen: 2 + k,
+  })),
+  // The storehouse opens the same chest as the inn's, the stable and the boundary posts are
+  // the land's own, and the Waystone is the one stone that is built (`WAYSTONES`, `built`).
+  { kind: 'fixture.home_store', type: 'storage', sprite: 'prop.chest', size: 14 },
+  { kind: 'fixture.home_stable', type: 'site', sprite: 'prop.market_stall', size: 14 },
+  { kind: 'fixture.home_post', type: 'site', sprite: 'prop.post_stand', size: 8 },
+  { kind: 'fixture.home_waystone', type: 'waystone', sprite: 'prop.waystone', size: 12 },
   // The reeve's two pens, south of the field (POW-M6-03). Placed at the top left tile inside the
   // fence. No body: animals and the player stand in the pen.
   ...[0, 1].map((pen): FixtureDef => ({ kind: `fixture.pen_${pen}`, type: 'pen', pen })),

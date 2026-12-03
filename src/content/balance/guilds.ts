@@ -12,6 +12,8 @@ export type JoinCond =
   | { kind: 'memberFriend' }
   | { kind: 'sharedActivity' }
   | { kind: 'duelWins'; min: number }
+  /** The player has tamed a creature (M6-06). */
+  | { kind: 'tamed' }
   | { kind: 'trial'; skill: string };
 
 /** A guild takes the player when every `all` holds and, if there is an `any`, one of those holds. */
@@ -59,7 +61,7 @@ export const JOIN_RULES: Readonly<Record<number, JoinRule>> = {
   7: { all: [{ kind: 'sharedActivity' }] },
   8: { any: [{ kind: 'skill', skills: ['skill.cooking', 'skill.farming'], min: 15 }] },
   9: { all: [{ kind: 'duelWins', min: 3 }] },
-  10: { any: [{ kind: 'skill', skills: ['skill.taming'], min: 15 }] },
+  10: { any: [{ kind: 'skill', skills: ['skill.taming'], min: 15 }, { kind: 'tamed' }] },
   11: { any: [{ kind: 'skill', skills: ['skill.alchemy', 'skill.stealth'], min: 25 }] },
   12: { all: [{ kind: 'trial', skill: 'skill.athletics' }] },
 };

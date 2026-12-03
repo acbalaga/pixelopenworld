@@ -93,6 +93,10 @@ function millbrookLeaseStrings(): Record<string, string> {
 }
 
 export const FARM_DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
+  // The homestead (POW-M6-08): Edda gives the deed once the Hedge Warden is settled.
+  'dlg.reeve.c_deed': 'The Hedge Warden is dealt with. About the land.',
+  'dlg.reeve.land':
+    'Past the Millbrook cart road, east of the Lark, there is a square of good ground nobody has farmed since the pass closed. Four posts mark it, and the deed is yours. Stand on it, face the spot, and build from the Chronicle. Plots and pens there need no lease. The ground is yours as long as you keep it.',
   ...leaseStrings(),
   ...millbrookLeaseStrings(),
   'dlg.reeve.c_mbfield': 'About the Millbrook field.',

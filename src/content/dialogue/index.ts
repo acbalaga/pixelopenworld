@@ -433,7 +433,8 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     ['food'],
     [{ item: COOKBOOKS.hearth, max: 1 }],
   ),
-  'shop.fen': seedShop('shop.fen', 'npc.hermit', ['materials']),
+  // Old Fen sells the grubs a burrow mole will cross a field for (POW-M6-06).
+  'shop.fen': seedShop('shop.fen', 'npc.hermit', ['materials'], [{ item: 'item.grub', max: 30 }]),
   // Pell sells the first twelve pieces of furniture (POW-M6-07, design/13 section 6).
   'shop.pell': {
     id: 'shop.pell',
@@ -1214,12 +1215,16 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           { text: 'dlg.reeve.c_field', next: 'field' },
           { text: 'dlg.reeve.c_mbfield', next: 'mb_field' },
           { text: 'dlg.reeve.c_pens', next: 'pens' },
+          // The land past the Millbrook cart road, once the Hedge Warden is settled (POW-M6-08).
+          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
           { text: 'dlg.c_bye', next: null },
         ],
       },
       ...leaseNodes(),
       ...millbrookLeaseNodes(),
       ...penLeaseNodes(),
+      // The deed is given on the way in, once. After that the node only repeats where the land is.
+      land: { id: 'land', text: 'dlg.reeve.land', next: null, do: [{ deed: true }] },
     },
   },
 };

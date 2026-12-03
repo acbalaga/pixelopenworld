@@ -340,6 +340,8 @@ describe('the save', () => {
     delete (s as { husbandry?: unknown }).husbandry;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 
