@@ -103,6 +103,8 @@ describe('the save (M6-25)', () => {
     s.farm.plots.length = F.plots;
     // The gardens and the house came later (M6-13): a schema 39 hash knows neither.
     delete (s.home as { house?: number }).house;
+    delete (s.home as { nextVisit?: number }).nextVisit;
+    delete (s.home as { visit?: unknown }).visit;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

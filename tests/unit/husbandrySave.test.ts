@@ -124,6 +124,8 @@ describe('the save (M6-03)', () => {
     s.farm.plots.length = 6;
     // The house plot came later still (M6-13).
     delete (s.home as { house?: number }).house;
+    delete (s.home as { nextVisit?: number }).nextVisit;
+    delete (s.home as { visit?: unknown }).visit;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

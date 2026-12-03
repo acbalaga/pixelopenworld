@@ -200,6 +200,8 @@ describe('the save (POW-M6-32)', () => {
     // The gardens and the house came later (M6-13): a schema 40 hash knows neither.
     s.farm.plots.length = F.plots + F.millbrook.plots;
     delete (s.home as { house?: number }).house;
+    delete (s.home as { nextVisit?: number }).nextVisit;
+    delete (s.home as { visit?: unknown }).visit;
     expect(hashState(s)).toBe(f.expectedHash);
     const now = migrate(await decode(f.plain));
     expect(now.schema).toBe(CURRENT_SCHEMA);
