@@ -7,7 +7,7 @@ test.use({ baseURL: 'http://127.0.0.1:5173', viewport: { width: 360, height: 800
 test.setTimeout(240_000);
 
 interface Pow {
-  crowd(): { entities: number; asleep: number };
+  crowd(): { entities: number; asleepHandles: string[] };
   putToSleep(): string | null;
 }
 
@@ -26,12 +26,11 @@ test('a sleeping Traveler shows a z, and a poke wakes them with a line', async (
     (window as unknown as { __pow: Pow }).__pow.putToSleep(),
   );
   expect(handle).not.toBeNull();
-  await expect
-    .poll(
-      async () => page.evaluate(() => (window as unknown as { __pow: Pow }).__pow.crowd().asleep),
-      { timeout: 60_000 },
-    )
-    .toBeGreaterThan(0);
+  // Wait on this Traveler by name. Another one may already be asleep on its own, and the one put
+  // to sleep may still be walking to its spot, which restarts its AFK count when it stops.
+  const asleepNow = () =>
+    page.evaluate(() => (window as unknown as { __pow: Pow }).__pow.crowd().asleepHandles);
+  await expect.poll(asleepNow, { timeout: 60_000 }).toContain(handle!);
   await page.keyboard.press('Backquote');
   await page.waitForTimeout(500);
   await shot(page, 'm5-31-asleep');
@@ -50,11 +49,6 @@ test('a sleeping Traveler shows a z, and a poke wakes them with a line', async (
   await expect(page.locator('.pow-chat-lane')).toContainText(handle!, { timeout: 15_000 });
   await page.waitForTimeout(600);
   await shot(page, 'm5-31-woke');
-  await expect
-    .poll(
-      async () => page.evaluate(() => (window as unknown as { __pow: Pow }).__pow.crowd().asleep),
-      { timeout: 10_000 },
-    )
-    .toBe(0);
+  await expect.poll(asleepNow, { timeout: 10_000 }).not.toContain(handle!);
   expect(problems.pageErrors).toEqual([]);
 });

@@ -101,6 +101,8 @@ export interface PowDevApi {
     atCamp: number;
     scenes: string[];
     asleep: number;
+    /** Handles of the promoted Travelers asleep right now, so a check can wait on one by name. */
+    asleepHandles: string[];
   };
   /** Makes the nearest promoted Traveler a friend, with a memory of a fight, for screenshots (M5-06). Returns the handle. */
   befriend(): string | null;
@@ -273,6 +275,11 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         handles: c ? travelerViews(state).map((v) => v.handle) : [],
         // Scenes in progress (M5-27): wish, dance, dummy.
         asleep: c ? travelerViews(state).filter((v) => v.asleep).length : 0,
+        asleepHandles: c
+          ? travelerViews(state)
+              .filter((v) => v.asleep)
+              .map((v) => v.handle)
+          : [],
         scenes: c ? [...c.ents.values()].flatMap((e) => (e.scene ? [e.scene.kind] : [])) : [],
         // Travelers seated or asleep within 3 tiles of the river camp's bedroll (POW-M5-26).
         atCamp: c
