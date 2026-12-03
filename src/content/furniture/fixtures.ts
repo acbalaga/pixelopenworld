@@ -17,7 +17,11 @@ function def(p: PieceDef, turned: boolean): FixtureDef {
         ? 'storage'
         : p.fn === 'mirror'
           ? 'mirror'
-          : 'decor';
+          : p.fn === 'station'
+            ? 'station'
+            : p.fn === 'trophy' || p.fn === 'tank' || p.fn === 'bookshelf' || p.fn === 'planter'
+              ? 'piece'
+              : 'decor';
   return {
     kind: furnKind(p.id, turned),
     type,

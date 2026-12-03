@@ -71,7 +71,9 @@ export type FixtureType =
   /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
   | 'pen'
   /** A placed piece of furniture with no use of its own (POW-M6-07): it blocks, unless its size is 0. */
-  | 'decor';
+  | 'decor'
+  /** A placed piece with a use of its own (POW-M6-13): a planter, a trophy stand, a fish tank, a bookshelf. */
+  | 'piece';
 
 /** What can press a plate (M4-08). The default is a block alone, as in the first cave. */
 export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall';

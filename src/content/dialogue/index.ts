@@ -385,6 +385,8 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.thread_spool', max: 10 },
       { item: 'item.flute_reed', max: 3 },
       { item: 'item.mulberry_leaf', max: 30 },
+      // The cloth pieces of furniture (POW-M6-13).
+      ...PIECES.filter((p) => p.soldBy === 'mara').map((p) => ({ item: p.item, max: 2 })),
       ...seedStock('shop.mara'),
     ],
   },
@@ -439,7 +441,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     firmness: 25,
     purse: { start: 60, max: 120 },
     stock: [
-      ...PIECES.map((p) => ({ item: p.item, max: 3 })),
+      ...PIECES.filter((p) => p.soldBy !== 'mara').map((p) => ({ item: p.item, max: 3 })),
       // Two pattern books (POW-M6-30): one copy each, like the cookbooks.
       { item: PATTERN_BOOKS.carpenter.item, max: 1 },
       { item: PATTERN_BOOKS.weaver.item, max: 1 },

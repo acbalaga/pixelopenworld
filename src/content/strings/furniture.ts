@@ -1,6 +1,33 @@
 /** Player-facing text for rooms and furniture (POW-M6-07). No em dashes. */
 export const FURNITURE_STRINGS = {
-  rooms: { 'interior.inn_room': 'Your room at the inn' } as Record<string, string>,
+  rooms: {
+    'interior.inn_room': 'Your room at the inn',
+    'interior.house_1': 'Your house',
+    'interior.house_2': 'Your house',
+  } as Record<string, string>,
+  /** The house plots in Hearthford (POW-M6-13). */
+  house: {
+    title: 'House plot {n}',
+    desc: 'An empty house with a yard and a small kitchen garden. Buy it once and it is yours for good.',
+    price: 'Price',
+    coin: '{n} coin',
+    renown: 'Renown in Dawnmeadow',
+    renownOf: '{have} of {need}',
+    yours: 'Your coin',
+    buy: 'Buy the house',
+    close: 'Not now',
+    denied: {
+      renown: 'The town does not know you well enough yet.',
+      coin: 'You cannot pay that yet.',
+      'one house': 'You already own a house.',
+      yours: 'This house is already yours.',
+      'no such house': 'There is no such house.',
+    } as Record<string, string>,
+    bought: 'The house is yours.',
+    gardenTitle: 'Kitchen garden',
+    gardenYours: 'Yours, for as long as the house is.',
+    gardenNotYours: 'This garden goes with a house that is not yours.',
+  },
   title: 'This room',
   placed: 'Standing here',
   nothingPlaced: 'The room is empty.',

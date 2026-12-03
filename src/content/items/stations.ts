@@ -1,3 +1,4 @@
+import { PIECES } from '../furniture/pieces';
 import type { WorkAnim } from '../dolls/parts';
 
 /** The crafts M3 builds on the engine, and the crafts M3-14 adds. */
@@ -15,9 +16,11 @@ export interface StationDef {
   step: StepKind;
   /** The avatar's work animation at this station. */
   workAnim: WorkAnim;
+  /** A piece of furniture standing in for a station (POW-M6-13): only tier 1 and 2 recipes work at it. */
+  home?: true;
 }
 
-export const STATIONS: Readonly<Record<string, StationDef>> = {
+const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
   camp_pot: { kind: 'camp_pot', craft: 'cooking', step: 'rhythm', workAnim: 'work_stir' },
   // The inn kitchen's oven (M6-04): bread, pies and roasts. Hold to the right heat.
   'fixture.oven': { kind: 'fixture.oven', craft: 'cooking', step: 'hold', workAnim: 'work_hands' },
@@ -57,4 +60,22 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     step: 'timing',
     workAnim: 'work_hands',
   },
+};
+
+/**
+ * The stations of the world, and the furniture pieces that stand in for them (POW-M6-13). A piece
+ * keeps the canonical `kind`, so its recipes are the station's recipes, and is marked `home`.
+ */
+export const STATIONS: Readonly<Record<string, StationDef>> = {
+  ...BASE_STATIONS,
+  ...Object.fromEntries(
+    PIECES.filter((p) => p.station).flatMap((p) => {
+      const base = BASE_STATIONS[p.station as string] as StationDef;
+      const def: StationDef = { ...base, home: true };
+      return [
+        [`fixture.furn_${p.id}`, def],
+        [`fixture.furn_${p.id}_s`, def],
+      ] as const;
+    }),
+  ),
 };

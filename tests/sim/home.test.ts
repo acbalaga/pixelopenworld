@@ -209,9 +209,44 @@ describe('the placement rules', () => {
     expect(new Set(FULL_INN_LAYOUT.map((p) => p[0])).size).toBe(12);
   });
 
-  it('twelve pieces: the starter pair, and ten more, each an item that sits in the Bag other filter', () => {
-    expect(PIECES).toHaveLength(12);
+  it('sixty pieces, each an item, each with a unique id and a footprint that fits a house', () => {
+    expect(PIECES).toHaveLength(60);
+    expect(new Set(PIECES.map((p) => p.id)).size).toBe(60);
     expect(INTERIORS.length).toBeGreaterThan(0);
+  });
+
+  it('the placement rules hold for all sixty pieces in all four rotations, in every room', () => {
+    for (const r of INTERIORS)
+      for (const p of PIECES)
+        for (const rot of [0, 1, 2, 3]) {
+          const turned = rot % 2 === 1;
+          const w = turned ? p.h : p.w;
+          const h = turned ? p.w : p.h;
+          const label = `${p.id} in ${r.id} rot ${rot}`;
+          if (p.layer === 'wall') {
+            expect(whyNot(r, p, 0, -1, rot, []), label).toBe(
+              rot === 0 ? null : 'wall pieces are not turned',
+            );
+            expect(whyNot(r, p, 0, 0, 0, []), label).toBe('wall pieces go on the wall');
+            continue;
+          }
+          // Off the grid is always refused.
+          expect(whyNot(r, p, -1, 0, rot, []), label).not.toBeNull();
+          expect(whyNot(r, p, r.w - w + 1, 0, rot, []), label).not.toBeNull();
+          expect(whyNot(r, p, 0, r.h - h + 1, rot, []), label).not.toBeNull();
+          // On the doorway row nothing blocks the door.
+          const [door] = doorTiles(r);
+          expect(whyNot(r, p, door!.x, door!.y, rot, []), label).not.toBeNull();
+          // Two of a kind never share a tile.
+          const first = firstSpot(r, p, []);
+          if (rot === 0) {
+            expect(first, label).not.toBeNull();
+            expect(
+              whyNot(r, p, first!.x, first!.y, 0, [piece(p.id, first!.x, first!.y)]),
+              label,
+            ).toBe('taken');
+          }
+        }
   });
 });
 

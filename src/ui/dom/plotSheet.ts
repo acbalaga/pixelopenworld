@@ -3,12 +3,15 @@ import { CROPS, CROP_BY_SEED, CROP_NAMES } from '../../content/farming/crops';
 import { ITEMS } from '../../content/items';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { FARM_STRINGS as S } from '../../content/strings/farming';
+import { FURNITURE_STRINGS } from '../../content/strings/furniture';
 import type { Command } from '../../sim/kernel/commands';
 import { DAY_TICKS, canPlant, isRipe, isWet, leased, podCrop, stageOf } from '../../sim/farming';
 import type { SimState } from '../../sim/state';
 import { seasonOf, weatherOn } from '../../sim/time';
 import type { EntityId } from '../../sim/kernel/entities';
 import { detailSheet, el, put, type SheetAction } from './parts';
+
+const HS = FURNITURE_STRINGS.house;
 
 /**
  * A plot of the reeve's field (POW-M6-02), opened by the context button when there is no one
@@ -40,7 +43,9 @@ export class PlotSheet {
     if (!p) return;
     const lines: string[] = [];
     const now = state.worldTick;
-    if (p.paidUntil <= 0) lines.push(S.unleased);
+    const garden = plot >= FARMING.garden.first;
+    if (garden) lines.push(leased(state, p) ? HS.gardenYours : HS.gardenNotYours);
+    else if (p.paidUntil <= 0) lines.push(S.unleased);
     else if (!leased(state, p)) lines.push(S.lapsed);
     else {
       const days = Math.floor((p.paidUntil - now) / DAY_TICKS);
@@ -123,7 +128,7 @@ export class PlotSheet {
       });
 
     const sheet = detailSheet({
-      title: S.title.replace('{n}', String(plot + 1)),
+      title: garden ? HS.gardenTitle : S.title.replace('{n}', String(plot + 1)),
       extra,
       actions,
       onClose: () => this.close(),

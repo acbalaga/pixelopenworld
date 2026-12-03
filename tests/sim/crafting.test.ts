@@ -278,8 +278,9 @@ describe('experimenting', () => {
       ['pot', 'item.burnt_mess'],
     ] as const) {
       const r = rig(kind);
-      stash(r, 'item.clay', 2);
-      r.tick({ type: 'craft', items: ['item.clay', 'item.clay'] });
+      stash(r, 'item.clay', 1);
+      stash(r, 'item.coal', 1);
+      r.tick({ type: 'craft', items: ['item.clay', 'item.coal'] });
       expect(ofType(r.events, 'craftFailed'), kind).toHaveLength(1);
       expect(count(r, fail), kind).toBe(1);
       expect(count(r, 'item.clay'), kind).toBe(0);
@@ -319,7 +320,7 @@ describe('experimenting', () => {
   it('there are 140 recipes: 23 smithing, 23 woodworking, 100 cooking', () => {
     const by = (c: string): number => Object.values(RECIPES).filter((x) => x.craft === c).length;
     // M6-02 added the hoe to Woodworking, M6-07 six furniture pieces; M6-04 brought Cooking to 100, M6-32 added three arrow batches.
-    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([23, 26, 100]);
+    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([25, 60, 100]);
     for (const x of Object.values(RECIPES))
       expect(expand(x.ingredients).length, x.id).toBeLessThanOrEqual(C.maxIngredients);
   });
