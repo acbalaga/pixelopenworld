@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { honorFor, PIT_DUELS } from '../../src/content/balance/pit';
 import { PIT } from '../../src/content/balance/travelers';
+import { PIT_HALL } from '../../src/content/world/interiors';
+import { onHallFloor } from '../../src/sim/travelers/hall';
 import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
 import { MEMORY_KINDS } from '../../src/content/travelers/types';
 import { JsonCodec } from '../../src/save/codec';
@@ -44,15 +46,20 @@ import { honestPlain, tamper } from '../support/saves';
  */
 const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const EVENING = (MON + 2) * 86_400_000 + 20 * 3_600_000;
-const RING = PLACE_SPOTS[PIT.place]!.rect;
+void PLACE_SPOTS;
 const PIT_IDX = PLACE_LIST.indexOf(PIT.place);
 
-/** A world with the Pit open and the avatar standing in it. */
+/** A world with the Pit open and the avatar standing in its hall (POW-M6-21), just inside the arch. */
 function world(seed: number): { s: SimState; me: number } {
   const s = createDemoState(seed, 0);
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
-  const me = createAvatar(s, px((RING.x + 2) * 16 + 8), px((RING.y + RING.h - 1) * 16 + 14));
+  s.region = 'dawnmeadow';
+  const me = createAvatar(
+    s,
+    px((PIT_HALL.floorOrigin.x + 5) * 16 + 8),
+    px((PIT_HALL.floorOrigin.y + 10) * 16 + 14),
+  );
   addFlag(s, PIT.flags.open);
   s.worldTick = 9000;
   s.clock = { nowMs: EVENING, epochMs: EVENING - 5 * 86_400_000, tzOffsetMin: 0 };
@@ -77,13 +84,13 @@ function step(s: SimState, ticks: number, seen?: (e: SimEvent) => void): void {
   }
 }
 
-/** Sends `n` promoted Travelers to wait at the Pit as duelists. */
+/** Sends `n` online Travelers to wait at the Pit as duelists. They come in by the hall's arch. */
 function toThePit(s: SimState, n: number): number[] {
   const crowd = crowdOf(s);
   const out: number[] = [];
-  for (const ent of crowd.ents.values()) {
-    if (out.length >= n) break;
-    crowd.doing[ent.slot] = {
+  for (let slot = 0; slot < crowd.online.length && out.length < n; slot++) {
+    if (crowd.online[slot] !== 1) continue;
+    crowd.doing[slot] = {
       kind: 'social',
       place: PIT_IDX,
       left: 1e6,
@@ -93,9 +100,10 @@ function toThePit(s: SimState, n: number): number[] {
       skill: -1,
       thing: '',
     };
-    s.travelers[ent.slot]!.guild = PIT.guilds[0]!;
-    out.push(ent.slot);
+    s.travelers[slot]!.guild = PIT.guilds[0]!;
+    out.push(slot);
   }
+  step(s, 240);
   return out;
 }
 
@@ -117,6 +125,11 @@ describe('bouts between Travelers', () => {
       const b = slots[(k + 1 + (k >> 2)) % 4 === k % 4 ? (k + 2) % 4 : (k + 1 + (k >> 2)) % 4]!;
       startBout(s, a, b);
       const bout = s.pitBouts!.bout!;
+      const at = (slot: number): boolean => {
+        const p = s.entities.comps.pos[crowdOf(s).entOf[slot]!]!;
+        return onHallFloor(p.x / 256, p.y / 256);
+      };
+      expect(at(a) && at(b), `bout ${k} starts on the hall floor`).toBe(true);
       const hp0 = { ...bout.hp0 };
       const winner = bout.winner;
       const ea = crowdOf(s).entOf[a]!;
@@ -136,6 +149,7 @@ describe('bouts between Travelers', () => {
           }
         });
       expect(ended).not.toBeNull();
+      expect(at(a) && at(b), `bout ${k} ends on the hall floor`).toBe(true);
       const e = ended as unknown as { winner: number; loser: number; called: boolean };
       done++;
       if (e.winner === winner) rollKept++;
@@ -162,7 +176,6 @@ describe('the player in the Pit', () => {
     const { s, me } = world(7);
     step(s, 120);
     const [slot] = toThePit(s, 1);
-    step(s, 60);
     expect(startDuel(s, slot!)).toBe(true);
     expect(s.duel?.pit).toBe(true);
     step(s, 70);

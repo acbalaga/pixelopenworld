@@ -3,6 +3,7 @@ import {
   ABSTRACT_TICKS,
   BEHAVIOR,
   ENTITY,
+  PIT,
   TRAVEL_TILES_PER_MINUTE,
   TRAVELER_COUNT,
   WELL_SPOT,
@@ -17,7 +18,8 @@ import type { DollSpec } from '../../content/dolls/parts';
 import { startComboStep } from '../combat/commands';
 import { duelFoeOf } from '../duel';
 import { memberOf, partyEntTick } from '../party';
-import { boutEntTick } from '../pitBouts';
+import { boutEntTick, hallStand } from '../pitBouts';
+import { hallActive, hallDoorPx } from './hall';
 import { newFighter, newPools } from '../combat/fighter';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { px, SUBPX } from '../kernel/fixed';
@@ -134,6 +136,9 @@ export function expectedPx(
 ): { x: number; y: number } | null {
   const life = state.travelers[slot]!;
   const d = crowd.doing[slot];
+  // With the player in the Pit hall, the Travelers at the Pit come in by its arch (POW-M6-21).
+  if (d && d.eta === 0 && d.place === PLACE_LIST.indexOf(PIT.place) && hallActive(state))
+    return hallStand(state, slot) ? hallDoorPx() : null;
   if (d && d.eta > 0 && d.total > 0) {
     const a = standPx(slot, d.from);
     const b = standPx(slot, d.place);
@@ -567,6 +572,8 @@ function formGroups(state: SimState, crowd: Crowd): void {
     ent.group = null;
     const d = crowd.doing[ent.slot];
     if (!d || d.eta > 0 || (d.kind !== 'social' && d.kind !== 'afk')) continue;
+    // The Pit's crowd in the hall keeps its own spots on the floor and ledges (POW-M6-21).
+    if (d.place === PLACE_LIST.indexOf(PIT.place) && hallActive(state)) continue;
     const list = byPlace.get(d.place) ?? [];
     list.push(ent.slot);
     byPlace.set(d.place, list);
@@ -759,7 +766,10 @@ export function entityTick(state: SimState, crowd: Crowd): void {
       }
     }
     // The goal: the trip's end, or where the work is.
-    const dest = standPx(ent.slot, d.place);
+    const dest =
+      d.eta === 0 && d.place === PLACE_LIST.indexOf(PIT.place) && hallActive(state)
+        ? hallStand(state, ent.slot)
+        : standPx(ent.slot, d.place);
     let goal = dest;
     let work = '';
     let facing: 0 | 2 | 4 | 6 | null = null;
