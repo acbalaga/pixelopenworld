@@ -150,6 +150,9 @@ describe('the Pit as baked', () => {
           'tile.wall_stone_h',
           'tile.wall_stone_post',
           'tile.torch',
+          // The arch to the hall and its door (M6-21).
+          'tile.cave_arch',
+          'fixture.pithall_door',
         ],
         `${kind} at ${k}`,
       ).toContain(kind);

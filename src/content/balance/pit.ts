@@ -15,8 +15,10 @@ export const PIT_DUELS = {
   loserHitPct: [3, 6] as readonly [number, number],
   /** The winner's loss is held under this share, so the 30% rule always ends it on the loser. */
   winnerCapPct: 22,
-  /** The ring: two spots this many px either side of the Pit's middle. */
-  ringHalfPx: 18,
+  /** The hall (POW-M6-21): the two fighters stand this many px either side of the fighting floor's middle. */
+  hallHalfPx: 56,
+  /** The most spectators the hall's ledges hold. They are promoted Travelers who are at the Pit. */
+  hallSpectators: 16,
   /** A Traveler rests this many in-game minutes between bouts. */
   restMinutes: 8,
   /** Player wins in the Pit for each honor tier: Pit regular, Pit champion. */

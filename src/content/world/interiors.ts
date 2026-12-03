@@ -11,6 +11,7 @@
 import { Terrain } from './tileset';
 import { defineDungeon } from './dungeons/build';
 import type { RoomDef } from './fixtures';
+import type { StampV2 } from '../../sim/world/stamp';
 
 /** Region tile of grid cell (0, 0) for interiors: chunk column 11, row 15, free of the dungeons. */
 export const INTERIOR_ORIGIN = { x: 11 * 32, y: 15 * 32 } as const;
@@ -35,6 +36,10 @@ export interface InteriorSpec {
   kinds: { out: string; in: string };
   floor?: number;
   wall?: string;
+  /** The tile drawn at the doorway inside. Default: an open house door. */
+  doorway?: string;
+  /** Last touch on the room stamp, after the doorway: ledges, torches. */
+  paint?: (stamp: StampV2) => StampV2;
 }
 
 /** The camera room and the way in and out of an interior, from its spec. */
@@ -45,7 +50,7 @@ export function defineInterior(spec: InteriorSpec) {
     prefix: spec.prefix,
     origin: INTERIOR_ORIGIN,
     cell: INTERIOR_CELL,
-    doorway: 'tile.door_open',
+    doorway: spec.doorway ?? 'tile.door_open',
     rooms: [
       {
         id: 'room',
@@ -73,7 +78,7 @@ export function defineInterior(spec: InteriorSpec) {
     /** The region tile of the floor's top left. */
     floorOrigin: { x: origin.x + 1, y: origin.y + 1 },
     fixtures: built.fixtures,
-    stamps: built.stamps,
+    stamps: spec.paint ? built.stamps.map(spec.paint) : built.stamps,
     placements: built.placements,
     outside: built.outside,
     rooms: (): RoomDef[] => built.rooms(),
@@ -133,3 +138,49 @@ export const HOUSES: readonly Interior[] = [HOUSE_1, HOUSE_2];
 
 /** Every interior. */
 export const INTERIORS: readonly Interior[] = [INN_ROOM, HOUSE_1, HOUSE_2];
+
+/**
+ * The Pit hall (POW-M6-21): the old working cut into the quarry wall, reached through an open arch on
+ * the Pit ring. One room, 12 by 12 floor tiles (about two and a half times the ring), with a fighting
+ * floor of dirt and raised cobble ledges on the west, east and north sides for the crowd. It is not a
+ * house and not a dungeon: nothing is placed in it and nothing lives in it. Its cell is the last free
+ * one in the interior block.
+ */
+export const HALL_LEDGE = 2;
+export const PIT_HALL = defineInterior({
+  id: 'interior.pit_hall',
+  prefix: 'pithall',
+  w: 12,
+  h: 12,
+  col: 1,
+  row: 1,
+  door: { x: 5 },
+  // The north rim of the Pit ring, which stands at region tile (190, 32): the arch is in its 8th column.
+  outside: { x: 197, y: 32 },
+  kinds: { out: 'fixture.pithall_door', in: 'fixture.pithall_exit' },
+  floor: Terrain.Dirt,
+  wall: 'tile.wall_stone_h',
+  doorway: 'tile.cave_arch',
+  paint: (stamp) => {
+    // Room coordinates: the floor starts at (1, 1). Ledges are the first two columns, the last two,
+    // and the first two rows, all of cobble; the rest is the dirt floor.
+    const rows = (stamp.layers.ground ?? []).map((row, y) =>
+      [...row]
+        .map((c, x) => {
+          const fx = x - 1;
+          const fy = y - 1;
+          const onFloor = fx >= 0 && fx < 12 && fy >= 0 && fy < 12;
+          return onFloor && (fx < HALL_LEDGE || fx >= 12 - HALL_LEDGE || fy < HALL_LEDGE) ? 'L' : c;
+        })
+        .join(''),
+    );
+    return {
+      ...stamp,
+      legend: { ...stamp.legend, L: { ground: Terrain.Cobble } },
+      layers: { ...stamp.layers, ground: rows },
+    };
+  },
+});
+
+/** Every interior the world builds: the homes and the hall. Only `INTERIORS` can be furnished. */
+export const WORLD_INTERIORS: readonly Interior[] = [...INTERIORS, PIT_HALL];

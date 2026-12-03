@@ -67,7 +67,7 @@ export interface PowSnapshot {
 /** Test and playtest access. Dev builds only. */
 export interface PowDevApi {
   snapshot(): PowSnapshot;
-  /** Dev only: opens the Pit, sends ten online Travelers there, and starts a bout once two are near (M5-30). */
+  /** Dev only: opens the Pit, sends four duelists and sixteen onlookers there, and starts a bout once two duelists are on screen (M5-30, M6-21). */
   stagePit(): number;
   /**
    * Dev only (M6-02): leases and tills the reeve's field and plants it at mixed stages, one plot
@@ -566,9 +566,16 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       if (!c) return 0;
       addFlag(state, PIT.flags.open);
       const idx = PLACE_LIST.indexOf(PIT.place);
-      const ten: number[] = [];
-      for (let slot = 0; slot < 240 && ten.length < 10; slot++) if (c.online[slot]) ten.push(slot);
-      for (const slot of ten) {
+      const ids = identitiesOf(state.seed);
+      // Four duelists, then as many onlookers as the ledges hold (not bold, so they only watch).
+      const duelists: number[] = [];
+      const crowd: number[] = [];
+      for (const t of ids) {
+        if (!c.online[t.slot]) continue;
+        if (duelists.length < 4) duelists.push(t.slot);
+        else if (t.temper !== 'bold' && crowd.length < 16) crowd.push(t.slot);
+      }
+      for (const slot of [...duelists, ...crowd]) {
         c.doing[slot] = {
           kind: 'social',
           place: idx,
@@ -580,10 +587,11 @@ export function installSliceHooks(ctx: SliceHookContext): void {
           thing: '',
         };
         state.travelers[slot]!.place = idx;
-        state.travelers[slot]!.guild = PIT.guilds[0]!;
+        state.travelers[slot]!.guild = duelists.includes(slot) ? PIT.guilds[0]! : 0;
       }
-      const near = ten.filter((slot) => (c.entOf[slot] ?? -1) >= 0);
-      if (near.length >= 2 && !state.pitBouts?.bout) startBout(state, near[0]!, near[1]!);
+      const near = [...duelists, ...crowd].filter((slot) => (c.entOf[slot] ?? -1) >= 0);
+      const two = duelists.filter((slot) => (c.entOf[slot] ?? -1) >= 0);
+      if (two.length >= 2 && !state.pitBouts?.bout) startBout(state, two[0]!, two[1]!);
       return near.length;
     },
     joinGuild(id) {

@@ -6,7 +6,7 @@
 import { MANUALS } from '../items/manuals';
 import { BUILT_DUNGEONS } from './dungeons/registry';
 import { FARMING } from '../balance/farming';
-import { INTERIORS } from './interiors';
+import { WORLD_INTERIORS } from './interiors';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SIGN_FIXTURES } from '../pois/signs';
@@ -655,7 +655,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SIGN_FIXTURES,
     ...REQUEST_FIXTURES,
     ...BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
-    ...INTERIORS.flatMap((i) => i.fixtures()),
+    ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );

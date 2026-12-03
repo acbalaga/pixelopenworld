@@ -1,5 +1,5 @@
 import { BUILT_DUNGEONS } from './dungeons/registry';
-import { INTERIORS } from './interiors';
+import { WORLD_INTERIORS } from './interiors';
 import type { RoomDef } from './fixtures';
 
 /**
@@ -48,7 +48,11 @@ export function roomsOf(region: string): readonly RoomDef[] {
   };
   const rooms =
     region === 'dawnmeadow'
-      ? [...BUILT_DUNGEONS.flatMap((d) => d.rooms()), ...INTERIORS.flatMap((i) => i.rooms()), open]
+      ? [
+          ...BUILT_DUNGEONS.flatMap((d) => d.rooms()),
+          ...WORLD_INTERIORS.flatMap((i) => i.rooms()),
+          open,
+        ]
       : [open];
   return (REGION_ROOMS[region] = rooms);
 }

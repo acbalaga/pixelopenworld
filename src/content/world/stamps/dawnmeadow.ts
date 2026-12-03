@@ -298,6 +298,8 @@ function quarryPit(): StampV2 {
   b.place('fixture.pit_crates', 0, 3);
   // The "Next" board at the north rim (POW-M5-30): who is waiting for a duel.
   b.place('fixture.pit_board', 5, 0);
+  // The hall's arch (POW-M6-21): an old working cut into the quarry wall at ring level, open to all.
+  b.object(7, 0, 'tile.cave_arch');
   for (const [x, y] of [
     [2, 1],
     [8, 1],

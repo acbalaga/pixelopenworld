@@ -13,11 +13,12 @@ import type { SimState } from './state';
 import { nudge } from './systems/movement';
 import { identitiesOf } from './travelers/generate';
 import { PLACE_LIST } from './travelers/lists';
+import { atThePit, floorSpot, hallActive, hallCenterPx, inHall, ledgeSpot } from './travelers/hall';
 import { pitOpen } from './travelers/pit';
 
 /**
  * The Pit's duels (POW-M5-30, design/07 Rivals and duels). Two duel-minded Travelers waiting at
- * the Pit fight a bout by M5-12's rule: the first to lose 30% of their Health loses. The winner is
+ * the Pit fight a bout, in the hall (POW-M6-21), by M5-12's rule: the first to lose 30% of their Health loses. The winner is
  * the abstract roll (the travelers stream, weighted by rank) and the bout is staged to match: both
  * stay on the player's side, so no real blow lands, and each swing that connects takes a scripted
  * share. The loser always reaches 30% first and nobody is ever downed. Spectators cheer by name.
@@ -52,14 +53,9 @@ const pitOf = (state: SimState): PitState =>
 
 const PIT_IDX = (): number => PLACE_LIST.indexOf(PIT.place);
 
-/** The Pit's middle, in px. */
-function ringPx(): { x: number; y: number } | null {
-  const r = PLACE_SPOTS[PIT.place]?.rect;
-  return r ? { x: (r.x + r.w / 2) * 16, y: (r.y + r.h / 2) * 16 + 6 } : null;
-}
-
-/** True if a px point is in the Pit (its place rectangle and a tile around it). */
+/** True if a px point is in the Pit: its ring (its place rectangle and a tile around it) or its hall. */
 export function inPit(x: number, y: number): boolean {
+  if (inHall(x, y)) return true;
   const r = PLACE_SPOTS[PIT.place]?.rect;
   if (!r) return false;
   const tx = Math.floor(x / 16);
@@ -75,6 +71,18 @@ export function duelMinded(state: SimState, slot: number): boolean {
     PIT.guilds.includes(state.travelers[slot]!.guild) ||
     PIT.handles.includes(t.handle)
   );
+}
+
+/**
+ * Where a Traveler at the Pit stands in the hall: a duelist on the fighting floor, waiting their turn,
+ * anyone else on a ledge. Null when the floor or the ledges are full.
+ */
+export function hallStand(state: SimState, slot: number): { x: number; y: number } | null {
+  const mine = duelMinded(state, slot);
+  const same = atThePit(state).filter((s) => duelMinded(state, s) === mine);
+  const n = same.indexOf(slot);
+  if (n < 0) return null;
+  return mine ? floorSpot(n) : ledgeSpot(n);
 }
 
 /** Duelists waiting at the Pit, on screen and free: the "Next" board lists them. */
@@ -191,13 +199,13 @@ export function boutEntTick(
 ): boolean {
   const bout = state.pitBouts?.bout;
   if (!bout || (ent.slot !== bout.a && ent.slot !== bout.b)) return false;
-  const ring = ringPx();
+  const ring = hallCenterPx();
   const p = state.entities.comps.pos[id];
   const f = state.entities.comps.fighter[id];
   if (!ring || !p || !f) return true;
   ent.emote = null;
   const left = ent.slot === bout.a;
-  const gx = ring.x + (left ? -PIT_DUELS.ringHalfPx : PIT_DUELS.ringHalfPx);
+  const gx = ring.x + (left ? -PIT_DUELS.hallHalfPx : PIT_DUELS.hallHalfPx);
   const x = p.x / SUBPX;
   const y = p.y / SUBPX;
   const dx = gx - x;
@@ -238,6 +246,11 @@ export function pitBoutSystem(state: SimState): void {
   if (!crowd || !state.clock || !pitOpen(state)) return;
   const pit = pitOf(state);
   const bout = pit.bout;
+  // Bouts are fought in the hall, so with the player outside it none runs, and one under way is called.
+  if (!hallActive(state)) {
+    if (bout) endBout(state, true);
+    return;
+  }
   if (bout) {
     const ea = entOf(state, bout.a);
     const eb = entOf(state, bout.b);
