@@ -542,6 +542,11 @@ function interact(state: SimState, who: EntityId): void {
     pressGather(state, who);
     return;
   }
+  // A song (M6-10): the press is a tap on the beat.
+  if (state.stage?.who === who) {
+    state.stage.taps.push(state.tick - state.stage.start);
+    return;
+  }
   // A hand held out (M6-06): the press lands the try.
   if (state.tameTry?.who === who) {
     pressTame(state, who);

@@ -58,6 +58,9 @@ export interface Ledger {
   itemsStocked?: Tally;
   stallSoldQty?: Tally;
   stallSoldValue?: number;
+  /** Fair tokens earned and spent (M6-10). Tokens held are the difference. Absent before the fair. */
+  tokensEarned?: number;
+  tokensSpent?: number;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -72,7 +75,8 @@ export type CoinSource =
   | 'mailGift'
   | 'guildRequest'
   | 'marketSale'
-  | 'eventReward';
+  | 'eventReward'
+  | 'tip';
 export type CoinSink =
   | 'purchase'
   | 'echo'
@@ -89,8 +93,7 @@ export type CoinSink =
   | 'license'
   | 'rent'
   | 'homestead'
-  | 'wage'
-  | 'homestead';
+  | 'wage';
 export type ItemSource =
   | 'start'
   | 'loot'
@@ -111,7 +114,8 @@ export type ItemSource =
   | 'animal'
   | 'pot'
   | 'grant'
-  | 'seed';
+  | 'seed'
+  | 'fair';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {

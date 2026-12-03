@@ -1,4 +1,11 @@
-import { DOLL_DRAWN_DIRS, WORK_ANIMS, type WorkAnim } from './parts';
+import {
+  DOLL_DRAWN_DIRS,
+  EMOTE_ANIMS,
+  EMOTE_FRAMES,
+  WORK_ANIMS,
+  type EmoteAnim,
+  type WorkAnim,
+} from './parts';
 
 /**
  * Doll poses: where every body part is in each frame. Shared by the layer generator (which draws
@@ -142,6 +149,51 @@ export function workPose(dir: Dir, work: WorkAnim, n: number): Pose {
   }
 }
 
+/**
+ * The emote frames (POW-M6-10). Sit tucks the legs and drops the whole figure; wave lifts one arm
+ * and swings it; bow drops the head and shoulders and comes back; dance bobs, swings both arms and
+ * alternates the feet. Each is a pose of the same parts, so every layer follows it.
+ */
+export function emotePose(dir: Dir, anim: EmoteAnim, n: number): Pose {
+  const side = dir === 'right';
+  const p = poseOf(dir, 'idle');
+  switch (anim) {
+    case 'pose_sit':
+      p.shiftY = 2;
+      p.legDy = [-2, -2];
+      p.armDy = [1, 1];
+      if (side) p.legX = [9, 14];
+      return p;
+    case 'pose_wave':
+      p.stance = 'rest';
+      if (side) p.armDx = [4, 2][n] as number;
+      else
+        p.armDy = [
+          [0, -6],
+          [0, -4],
+        ][n] as [number, number];
+      p.bob = n === 1 ? -1 : 0;
+      return p;
+    case 'pose_bow':
+      p.bob = [1, 2][n] as number;
+      p.shiftY = [1, 1][n] as number;
+      if (side) p.armDx = [1, 2][n] as number;
+      else
+        p.armDy = [
+          [1, 1],
+          [2, 2],
+        ][n] as [number, number];
+      return p;
+    case 'pose_dance':
+      p.bob = 0;
+      p.legX = n % 2 === 0 ? [8, 14] : [14, 8];
+      p.legDy = n % 2 === 0 ? [1, -1] : [-1, 1];
+      if (side) p.armDx = n % 2 === 0 ? -3 : 3;
+      else p.armDy = n % 2 === 0 ? [-5, 1] : [1, -5];
+      return p;
+  }
+}
+
 /** Every frame name with its pose, in the order the atlas stores them. */
 export const POSES: { name: string; pose: Pose }[] = [
   ...DOLL_DRAWN_DIRS.flatMap((d) =>
@@ -158,6 +210,14 @@ export const POSES: { name: string; pose: Pose }[] = [
   ...WORK_ANIMS.flatMap((w) =>
     DOLL_DRAWN_DIRS.flatMap((d) =>
       [0, 1, 2, 3].map((n) => ({ name: `${w}_${d}_${n}`, pose: workPose(d, w, n) })),
+    ),
+  ),
+  ...EMOTE_ANIMS.flatMap((e) =>
+    DOLL_DRAWN_DIRS.flatMap((d) =>
+      Array.from({ length: EMOTE_FRAMES[e] }, (_, n) => ({
+        name: `${e}_${d}_${n}`,
+        pose: emotePose(d, e, n),
+      })),
     ),
   ),
 ];

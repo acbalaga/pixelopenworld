@@ -168,6 +168,8 @@ export function asSchema5(s: SimState): SimState {
   delete (s as { friends?: unknown }).friends;
   delete (s as { taming?: unknown }).taming;
   delete (s as { homestead?: unknown }).homestead;
+  delete (s as { festival?: unknown }).festival;
+  delete (s as { perform?: unknown }).perform;
   delete (s as { fishing?: unknown }).fishing;
   delete (s as { home?: unknown }).home;
   delete (s as { husbandry?: unknown }).husbandry;

@@ -328,6 +328,15 @@ export const WORK_ANIMS = [
 ] as const;
 export type WorkAnim = (typeof WORK_ANIMS)[number];
 
+/**
+ * Emote poses (POW-M6-10): dedicated frames for sitting, waving, bowing and dancing, replacing the
+ * stand-ins POW-M5-14 borrowed from the work and hurt frames. The number is each one's frame count,
+ * kept small because every baked doll carries every frame and the core atlas is close to its limit.
+ */
+export const EMOTE_FRAMES = { pose_sit: 1, pose_wave: 2, pose_bow: 2, pose_dance: 2 } as const;
+export type EmoteAnim = keyof typeof EMOTE_FRAMES;
+export const EMOTE_ANIMS = Object.keys(EMOTE_FRAMES) as EmoteAnim[];
+
 /** Frame names every layer provides: walk 4, idle 1, attack 3, hurt 1, dodge 2, per drawn direction. */
 export const DOLL_FRAMES: readonly string[] = [
   ...DOLL_DRAWN_DIRS.flatMap((d) => range(4).map((n) => `walk_${d}_${n}`)),
@@ -337,6 +346,9 @@ export const DOLL_FRAMES: readonly string[] = [
   ...DOLL_DRAWN_DIRS.flatMap((d) => range(2).map((n) => `dodge_${d}_${n}`)),
   ...WORK_ANIMS.flatMap((w) =>
     DOLL_DRAWN_DIRS.flatMap((d) => range(4).map((n) => `${w}_${d}_${n}`)),
+  ),
+  ...EMOTE_ANIMS.flatMap((e) =>
+    DOLL_DRAWN_DIRS.flatMap((d) => range(EMOTE_FRAMES[e]).map((n) => `${e}_${d}_${n}`)),
   ),
 ];
 
@@ -357,6 +369,13 @@ export const DOLL_ANIMS: Readonly<Record<string, AnimDef>> = Object.fromEntries(
       [`dodge_${f}`, { fps: 8, frames: seq('dodge', 2), ...flip }],
       ...WORK_ANIMS.map(
         (w) => [`${w}_${f}`, { fps: 6, frames: seq(w, 4), ...flip }] as [string, AnimDef],
+      ),
+      ...EMOTE_ANIMS.map(
+        (e) =>
+          [
+            `${e}_${f}`,
+            { fps: e === 'pose_dance' ? 8 : 5, frames: seq(e, EMOTE_FRAMES[e]), ...flip },
+          ] as [string, AnimDef],
       ),
     ] as [string, AnimDef][];
   }),

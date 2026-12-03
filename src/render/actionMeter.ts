@@ -138,6 +138,61 @@ export function drawGatherMeter(
     );
 }
 
+/** A song's rhythm bar (POW-M6-10): its beats as gold marks, the cursor, and the taps so far. */
+export interface SongMeterView {
+  /** Ticks the bar runs: the last beat and a little after. */
+  total: number;
+  /** The beat times, and the window either side that counts, in ticks. */
+  beats: readonly number[];
+  window: number;
+  /** Ticks into the song, and the taps so far (ticks into the song). */
+  t: number;
+  taps: readonly number[];
+}
+
+/** Draws the song in `r` (a `track` rect): each beat a gold mark, taps in ink, the cursor sweeping. */
+export function drawSongMeter(
+  renderer: Draws,
+  r: MeterRect,
+  view: SongMeterView,
+  c: GatherMeterColors,
+  alpha = 1,
+): void {
+  const k = r.w / view.total;
+  renderer.drawRect(Layer.Hud, r.x - 1, r.y - 1, r.w + 2, r.h + 2, c.dark, alpha);
+  renderer.drawRect(Layer.Hud, r.x, r.y, r.w, r.h, c.track, alpha);
+  const mark = Math.max(2, Math.round(view.window * 2 * k));
+  for (const b of view.beats)
+    renderer.drawRect(
+      Layer.Hud,
+      r.x + Math.max(0, Math.min(r.w - mark, Math.round((b - view.window) * k))),
+      r.y,
+      mark,
+      r.h,
+      c.gold,
+      alpha,
+    );
+  for (const t of view.taps)
+    renderer.drawRect(
+      Layer.Hud,
+      r.x + Math.max(0, Math.min(r.w - 1, Math.round(t * k))),
+      r.y + (r.h >> 2),
+      1,
+      Math.max(2, r.h >> 1),
+      c.ink,
+      alpha,
+    );
+  renderer.drawRect(
+    Layer.Hud,
+    r.x + Math.min(r.w - 2, Math.round(Math.min(view.t, view.total) * k)),
+    r.y - 1,
+    2,
+    r.h + 2,
+    c.ink,
+    alpha,
+  );
+}
+
 /** The reel of a fish on the line (M6-05), all on the 0 to 1000 track. */
 export interface ReelMeterView {
   track: number;

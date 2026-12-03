@@ -850,6 +850,14 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 46, sim: serializeState(s) };
   },
+  /**
+   * 46 to 47 (POW-M6-10): the harvest fair and Performance. A save from before has no tokens, no
+   * ribbons, no songs played and no tips, and the ledger has no token tallies.
+   */
+  46: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 47, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

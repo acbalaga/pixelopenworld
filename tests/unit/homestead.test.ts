@@ -520,6 +520,8 @@ describe('the save', () => {
     for (const p of s.farm.plots.slice(F.homestead.first)) expect(p.paidUntil).toBe(0);
     expect(s.husbandry.pens).toHaveLength(HB.pens + HB.homestead.count);
     delete (s as { homestead?: unknown }).homestead;
+    delete (s as { festival?: unknown }).festival;
+    delete (s as { perform?: unknown }).perform;
     s.farm.plots.length = 16;
     s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);

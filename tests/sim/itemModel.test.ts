@@ -311,7 +311,7 @@ describe('item set', () => {
     expect(n((i) => i.tool !== undefined)).toBe(10);
     expect(n((i) => i.category === 'material')).toBe(45);
     expect(n((i) => i.category === 'consumable')).toBe(30);
-    expect(n((i) => i.equip?.slot === 'accessory')).toBe(8);
+    expect(n((i) => i.equip?.slot === 'accessory')).toBe(9);
     expect(n((i) => i.equip?.slot === 'off' && !!i.equip.doll?.offHand)).toBe(4);
     expect(ITEMS['item.flute_reed']?.equip?.slot).toBe('off');
   });

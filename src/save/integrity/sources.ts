@@ -17,6 +17,7 @@ import { ANIMAL_ITEMS } from '../../content/husbandry/animals';
 import { FISH } from '../../content/fishing/fish';
 import { PIECES } from '../../content/furniture/pieces';
 import { SINGULARS } from '../../content/singulars';
+import { STALL_GOODS } from '../../content/festivals';
 import type { ItemSource } from '../../sim/ledger';
 
 /** The item a failed cook makes. */
@@ -42,6 +43,8 @@ function build(): Map<string, Set<ItemSource>> {
   for (const p of PIECES) if (p.herb) add(p.herb, 'pot');
   // A character's first bow, or the migration to the quiver, grants plain arrows (M6-32).
   add('item.arrow_t0', 'grant');
+  // What the fair stall sells, for tokens (M6-10).
+  for (const g of STALL_GOODS) add(g.item, 'fair');
   // Aldo mills wheat to flour (M6-04).
   add('item.flour', 'mill');
   // Crafting pays under `craft`. Old saves recorded cooking under `cook`, so cooking keeps it.

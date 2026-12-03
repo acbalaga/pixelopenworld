@@ -132,6 +132,17 @@ export type Command =
       id?: number;
       station?: string;
     }
+  /** The fair (M6-10): enter a contest (a Bag slot or a song as it asks) or buy a stall good. */
+  | {
+      type: 'fair';
+      op: 'enter' | 'buy';
+      contest?: string;
+      slot?: number;
+      song?: string;
+      good?: string;
+    }
+  /** Performance (M6-10): begin a song, tap on a beat, or stop playing. */
+  | { type: 'perform'; op: 'start' | 'tap' | 'stop'; song?: string; contest?: boolean }
   /** Taming (M6-06): hold out the food in a bag slot, then press as the sweep passes the middle. */
   | { type: 'tame'; op: 'begin' | 'press'; slot?: number }
   /** A companion (M6-06): bring one out or put it away, name it, set its role, mount or dismount. */
@@ -498,6 +509,34 @@ export function validateCommand(raw: unknown): Validated {
           return { ok: false, reason: 'bad homestead id' };
         out.id = r.id;
       }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'fair': {
+      if (r.op !== 'enter' && r.op !== 'buy') return { ok: false, reason: 'bad fair op' };
+      const out: Record<string, unknown> = { type: 'fair', op: r.op };
+      for (const k of ['contest', 'song', 'good'] as const) {
+        const v = r[k];
+        if (v === undefined) continue;
+        if (typeof v !== 'string' || v.length > 40) return { ok: false, reason: `bad fair ${k}` };
+        out[k] = v;
+      }
+      if (r.slot !== undefined) {
+        if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 255)
+          return { ok: false, reason: 'bad fair slot' };
+        out.slot = r.slot;
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'perform': {
+      if (r.op !== 'start' && r.op !== 'tap' && r.op !== 'stop')
+        return { ok: false, reason: 'bad perform op' };
+      const out: Record<string, unknown> = { type: 'perform', op: r.op };
+      if (r.song !== undefined) {
+        if (typeof r.song !== 'string' || r.song.length > 40)
+          return { ok: false, reason: 'bad perform song' };
+        out.song = r.song;
+      }
+      if (r.contest === true) out.contest = true;
       return { ok: true, command: out as unknown as Command };
     }
     case 'tame': {

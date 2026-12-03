@@ -48,7 +48,7 @@ export interface PieceDef {
   /** A planter: the herb it grows. */
   herb?: string;
   /** Who sells it besides Pell, who sells the first twelve and every piece that is not marked. */
-  soldBy?: 'pell' | 'mara';
+  soldBy?: 'pell' | 'mara' | 'fair';
 }
 
 const piece = (
@@ -264,6 +264,13 @@ export const PIECES: readonly PieceDef[] = [
   piece('rocking_horse', 1, 1, 'floor', 45, {
     made: [['item.oak_plank', 2], ['item.wool_tuft']],
   }),
+  // ---- The fair stall (POW-M6-10): bought with fair tokens, never from a shop ----
+  piece('bunting', 2, 1, 'wall', 14, { soldBy: 'fair' }),
+  piece('scarecrow', 1, 2, 'floor', 28, { soldBy: 'fair' }),
+  piece('harvest_wreath', 1, 1, 'wall', 18, { soldBy: 'fair' }),
+  piece('lantern_string', 2, 1, 'wall', 20, { soldBy: 'fair' }),
+  piece('hay_seat', 1, 1, 'floor', 16, { soldBy: 'fair' }),
+  piece('pumpkin_lamp', 1, 1, 'floor', 22, { soldBy: 'fair' }),
   // ---- The storefront (POW-M6-11) ----
   piece('shop_counter', 2, 1, 'floor', 60, {
     fn: 'counter',

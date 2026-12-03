@@ -3,7 +3,7 @@ import type { ChatScene } from './types';
 /**
  * Lines for the small scenes of POW-M5-27. Plain, a little silly, never cruel (design/07 rule 4).
  * Nothing here explains the world or points at the hidden layer. `{handle}` is the other speaker.
- * The fountain is the well in the square.
+ * The fountain stands in the square beside the well (POW-M6-10 moved the wishes to it).
  */
 const S = (
   id: string,

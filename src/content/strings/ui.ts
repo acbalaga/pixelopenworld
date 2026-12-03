@@ -657,6 +657,8 @@ export const UI_STRINGS = {
       HOUSE_UNPAID: 'A house is owned that was never paid for, or furnished that is not owned.',
       HOMESTEAD_UNPAID:
         'The homestead holds a structure that was never paid for, or breaks the rules of the land.',
+      FAIR_IMPLAUSIBLE:
+        'The fair tokens, ribbons, songs or tips are more than the fair and the stage could have given.',
       FISH_RECORD: 'The fishing records do not match the fish landed.',
       ITEM_SOURCE_LOCKED: 'An item is recorded as coming from somewhere it cannot come from.',
       LOOT_WITHOUT_KILL: 'An item that creatures drop is recorded without the kills to drop it.',

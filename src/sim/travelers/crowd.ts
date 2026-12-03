@@ -1,3 +1,5 @@
+import { FAIR } from '../../content/balance/festivals';
+import { fairOnAt } from '../fairDay';
 import {
   CAMP,
   ABSTRACT_TICKS,
@@ -396,6 +398,21 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     return {
       kind: 'social',
       place: placeIdx(PIT.place),
+      left: pickMinutes(state, 'social'),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
+  // On fair day the square draws the crowd (POW-M6-10): `festivalPull` of their social stretches.
+  if (
+    fairOnAt(state.worldTick) &&
+    hash01(crowd.seed, t.slot, 804, state.tick >> 11) < FAIR.festivalPull
+  )
+    return {
+      kind: 'social',
+      place: placeIdx('hearthford.square'),
       left: pickMinutes(state, 'social'),
       eta: 0,
       from: 0,
