@@ -1,3 +1,4 @@
+import { COMBAT } from '../../content/balance/combat';
 import { COOKING } from '../../content/balance/cooking';
 import { CRAFTING } from '../../content/balance/crafting';
 import { ITEMS_BALANCE } from '../../content/balance/items';
@@ -117,6 +118,24 @@ export function ledgerRules(v: View): Reason[] {
   let enchants = 0;
   for (const [rid, n] of Object.entries(ledger.crafts)) if (RECIPES[rid]?.enchant) enchants += n;
   if (affixes > enchants) fail('AFFIX_WITHOUT_ENCHANT', `${affixes} affixes, ${enchants} enchants`);
+
+  // The quiver (POW-M6-32). Arrows held never exceed arrows made, bought or granted, tier by
+  // tier, and the grants are bounded: the migration's 200 or a first bow's 50, never both.
+  const q = avatar.quiver;
+  if (q) {
+    const made = [0, 0, 0];
+    for (const by of Object.values(ledger.itemsMade))
+      for (const [item, n] of Object.entries(by)) {
+        const ammo = ITEMS[item]?.ammo;
+        if (ammo) made[ammo.tier] = (made[ammo.tier] ?? 0) + n * ammo.per;
+      }
+    for (let t = 0; t < 3; t++)
+      if ((q.n[t] ?? 0) > (made[t] ?? 0))
+        fail('QUIVER_IMPLAUSIBLE', `tier ${t} holds ${q.n[t]}, ${made[t]} were made`);
+    const grant = ledger.itemsMade.grant?.['item.arrow_t0'] ?? 0;
+    if (grant > Math.max(COMBAT.quiver.migrationGrant, COMBAT.quiver.firstBow))
+      fail('QUIVER_IMPLAUSIBLE', `${grant} arrows granted`);
+  }
 
   // The starter kit is exactly the starter kit.
   // A save names the kit it began with. A missing field counts as the current kit, never the old.

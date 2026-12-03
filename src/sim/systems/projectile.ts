@@ -6,6 +6,7 @@ import { chargePct } from '../combat/properties';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
+import { takeArrows, tierDamagePct } from '../quiver';
 import type { SimState } from '../state';
 import { FIXTURES } from '../../content/world/fixtures';
 
@@ -26,7 +27,15 @@ export function launchProjectile(
   if (!f || !cb || !p) return;
   const l = len(f.aim);
   // A volley fans out around the aim: arrows at even angles either side of it.
-  const n = def.volley?.arrows ?? 1;
+  let n = def.volley?.arrows ?? 1;
+  // An archer's arrows come from the quiver: one each, and the tier sets the damage (POW-M6-32).
+  let tierPct = 100;
+  if (def.family === 'archery' && getComp(state.entities, owner, 'avatar')) {
+    const spent = takeArrows(state, owner, n);
+    if (spent.taken <= 0) return;
+    n = spent.taken;
+    tierPct = tierDamagePct(spent.tier);
+  }
   for (let k = 0; k < n; k++) {
     const turn = n === 1 ? 0 : ((k - (n - 1) / 2) * (def.volley?.spreadDeg ?? 0) * Math.PI) / 180;
     const ax = (f.aim.x * Math.cos(turn) - f.aim.y * Math.sin(turn)) / l;
@@ -40,7 +49,10 @@ export function launchProjectile(
       vy: Math.round(ay * proj.speed * SUBPX),
       ttl: proj.ttl,
       power: cb.power,
-      mult: def.family === 'archery' ? Math.floor((def.mult * chargePct(f.still)) / 100) : def.mult,
+      mult:
+        def.family === 'archery'
+          ? Math.floor((Math.floor((def.mult * chargePct(f.still)) / 100) * tierPct) / 100)
+          : def.mult,
       stagger: def.stagger,
       knock: def.knock,
       element: proj.element,

@@ -86,6 +86,7 @@ const ITEM_SOURCES = [
   'harvest',
   'mill',
   'animal',
+  'grant',
   'seed',
 ];
 

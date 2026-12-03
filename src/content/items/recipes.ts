@@ -136,6 +136,31 @@ const LIST: readonly RecipeDef[] = [
     ['item.copper_ingot'],
   ]),
   make('woodworking', BENCH, 1, 'item.rod_ash', [['item.ash_plank'], ['item.thread_spool']]),
+  // Fletching (POW-M6-32): 100 arrows a batch, into the quiver. A recipe holds 4 ingredient units
+  // at most (`CRAFTING.maxIngredients`), so the planks per batch are fewer than the ticket's 10.
+  // Design Query in the PR: raise the limit for woodworking, or keep these.
+  make('woodworking', BENCH, 1, 'item.arrow_t0', [['item.oak_plank', 4]], 'start', 100),
+  make(
+    'woodworking',
+    BENCH,
+    1,
+    'item.arrow_t1',
+    [
+      ['item.oak_plank', 1],
+      ['item.copper_ingot', 2],
+    ],
+    'start',
+    100,
+  ),
+  make(
+    'woodworking',
+    BENCH,
+    2,
+    'item.arrow_t2',
+    [['item.ash_plank', 3], ['item.iron_ingot']],
+    'start',
+    100,
+  ),
   make('woodworking', BENCH, 1, 'item.sickle_copper', [['item.copper_ingot'], ['item.oak_plank']]),
   make('woodworking', BENCH, 2, 'item.sickle_iron', [['item.iron_ingot'], ['item.ash_plank']]),
   make('woodworking', BENCH, 2, 'item.shield_tower', [

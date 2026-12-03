@@ -36,6 +36,8 @@ function build(): Map<string, Set<ItemSource>> {
   // Animals in pens give their goods, and a cleaned pen gives manure (M6-03).
   for (const i of ANIMAL_ITEMS) add(i, 'animal');
   add('item.manure', 'animal');
+  // A character's first bow, or the migration to the quiver, grants plain arrows (M6-32).
+  add('item.arrow_t0', 'grant');
   // Aldo mills wheat to flour (M6-04).
   add('item.flour', 'mill');
   // Crafting pays under `craft`. Old saves recorded cooking under `cook`, so cooking keeps it.

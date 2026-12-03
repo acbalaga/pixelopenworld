@@ -23,9 +23,8 @@ describe('item content', () => {
   it('the set has about 140 items, 100 recipes and sixteen node kinds', () => {
     expect(Object.keys(ITEMS).length).toBeGreaterThanOrEqual(110);
     // M6-02 added the hoe, the watering can and compost; M6-04 added 85 dishes; M6-03 silk cloth.
-    expect(Object.keys(RECIPES)).toHaveLength(203);
-    // M6-33 added node.hay_meadow (16 to 17 kinds) and the thread recipe (202 to 203).
-    expect(Object.keys(NODES)).toHaveLength(17);
+    expect(Object.keys(RECIPES)).toHaveLength(206); // POW-M6-33 added the thread recipe (202 before), POW-M6-32 three arrow batches.
+    expect(Object.keys(NODES)).toHaveLength(17); // POW-M6-33 added node.hay_meadow (16 before).
     const count = (c: string) => Object.values(ITEMS).filter((i) => i.category === c).length;
     expect(
       Object.values(ITEMS).filter((i) => i.equip?.slot === 'main' && i.equip.weapon === 'sword'),

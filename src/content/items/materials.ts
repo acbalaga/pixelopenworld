@@ -52,7 +52,7 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.leather', 14, 2),
   // Ores and metals.
   mat('item.copper_ore', 5),
-  mat('item.iron_ore', 12, 2),
+  mat('item.iron_ore', 13, 2),
   mat('item.coal', 4),
   mat('item.copper_ingot', 14),
   mat('item.iron_ingot', 32, 2),

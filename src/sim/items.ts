@@ -1,3 +1,4 @@
+import { giveAmmo, noteBow, pinTier } from './quiver';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { WEAPONS } from '../content/combat/attacks';
 import { ITEMS } from '../content/items';
@@ -339,6 +340,12 @@ export function give(
 ): void {
   const inv = getComp(state.entities, who, 'inventory');
   if (!inv) return;
+  noteBow(state, who, item);
+  // Arrows go to the quiver, never the Bag (POW-M6-32).
+  if (ITEMS[item]?.ammo) {
+    giveAmmo(state, who, item, qty, source);
+    return;
+  }
   madeItems(state, source, item, qty);
   let left = addItem(inv, item, qty, extra);
   if (source !== 'singular') emit(state.events, { type: 'itemGained', who, item, qty });
@@ -555,6 +562,9 @@ export function applyItemCommand(state: SimState, who: EntityId, c: Command): vo
       return;
     case 'unequip':
       unequip(state, who, c.slot as EquipSlot);
+      return;
+    case 'quiverPin':
+      pinTier(state, who, c.tier);
       return;
     case 'use':
       if (

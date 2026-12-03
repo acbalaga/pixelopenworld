@@ -98,6 +98,7 @@ export type ItemSource =
   | 'harvest'
   | 'mill'
   | 'animal'
+  | 'grant'
   | 'seed';
 
 /** An empty ledger. */
