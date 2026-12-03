@@ -22,7 +22,7 @@ const fighting = (page: import('@playwright/test').Page): Promise<Fight | null> 
 
 test('a cast, a bite, a reel and a landing', async ({ page }) => {
   const problems = await watchProblems(page);
-  await page.goto('/?region=dawnmeadow&at=237,170&foes=0&nosave=1&kit=dev&crowd=0');
+  await page.goto('/?region=dawnmeadow&at=244,176&foes=0&nosave=1&kit=dev&crowd=0');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForTimeout(1500);
   await page.keyboard.press('Backquote');

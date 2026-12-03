@@ -8,7 +8,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 - **Gaps between builds are accepted** (owner decision). A family that loses a pack fight that another wins is not a defect: each build is meant to help somewhere in its progression, and these tables show where it does not yet. The thresholds bound the average, not each family.
 - Damage taken is Health lost. Stamina and Focus are whole points spent. Fell is the share of fights where the avatar went down before the creatures did.
 
-**At par:** 177 of 192 cells are inside their target band. 15 are outside: 8 listed with a reason, 7 unlisted. A prepared character fell in 0 of 3520 fights against one common creature. Against a pack, prepared builds fell in 17% of fights and unprepared ones (tier 1 gear, rank 0) in 58%. 453 of 8640 fights over all ended in a fall.
+**At par:** 177 of 192 cells are inside their target band. 15 are outside: 15 listed with a reason, 0 unlisted. A prepared character fell in 0 of 3520 fights against one common creature. Against a pack, prepared builds fell in 17% of fights and unprepared ones (tier 1 gear, rank 0) in 58%. 453 of 8640 fights over all ended in a fall.
 
 ## Tier 1 (par rank 0)
 
@@ -115,7 +115,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Moor Wisp (critter) | 2.5 | 2.8 | 1 to 4 | 0 | 20 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Downs Ram (common) | 8.0 | 9.2 | 4 to 8 | 3 | 78 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Grain Rat (critter) | 1.6 | 1.9 | 1 to 4 | 1 | 19 | 0 | 0.0 | 0 | ok |
-| Unarmed (cloth wraps) | Fox (common) | 9.2 | 19.2 | 4 to 8 | 2 | 113 | 0 | 0.0 | 0 | DEVIATION |
+| Unarmed (cloth wraps) | Fox (common) | 9.2 | 19.2 | 4 to 8 | 2 | 113 | 0 | 0.0 | 0 | listed |
 | Unarmed (cloth wraps) | Strawman (common) | 5.8 | 7.4 | 4 to 8 | 1 | 56 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Burrow Mole (common) | 6.5 | 7.3 | 4 to 8 | 1 | 70 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Thistle Wasp (critter) | 1.9 | 2.2 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
@@ -161,7 +161,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | Meadow Hare (critter) | 2.2 | 2.6 | 1 to 4 | 0 | 23 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Hedge Sparrow (critter) | 2.2 | 2.3 | 1 to 4 | 0 | 24 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Moor Wisp (critter) | 3.1 | 3.6 | 1 to 4 | 0 | 26 | 25 | 0.0 | 0 | ok |
-| Tide (water) | Downs Ram (common) | 8.8 | 10.3 | 4 to 8 | 2 | 78 | 57 | 0.0 | 0 | DEVIATION |
+| Tide (water) | Downs Ram (common) | 8.8 | 10.3 | 4 to 8 | 2 | 78 | 57 | 0.0 | 0 | listed |
 | Tide (water) | Grain Rat (critter) | 1.7 | 2.0 | 1 to 4 | 0 | 14 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Fox (common) | 7.3 | 10.0 | 4 to 8 | 1 | 59 | 51 | 0.0 | 0 | ok |
 | Tide (water) | Strawman (common) | 7.4 | 8.7 | 4 to 8 | 1 | 61 | 51 | 0.0 | 0 | ok |
@@ -346,14 +346,14 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | Rubblet (common) | 6.9 | 7.7 | 4 to 8 | 2 | 66 | 65 | 0.1 | 0 | n/a |
 | Ember (fire) | Crag Hawk (common) | 4.1 | 5.0 | 4 to 8 | 1 | 26 | 50 | 0.0 | 0 | n/a |
 | Ember (fire) | Moorhound (common) | 4.7 | 5.1 | 4 to 8 | 1 | 54 | 45 | 0.0 | 0 | n/a |
-| Ember (fire) | Thornling Scout (common) | 11.2 | 13.8 | 4 to 8 | 3 | 118 | 110 | 0.7 | 0 | DEVIATION |
+| Ember (fire) | Thornling Scout (common) | 11.2 | 13.8 | 4 to 8 | 3 | 118 | 110 | 0.7 | 0 | listed |
 | Ember (fire) | Hollowhorn (miniboss) | 52.7 | 99.7 | 60 to 90 | 36 | 586 | 381 | 3.0 | 0 | n/a |
 | Ember (fire) | Mossling (common) | 5.4 | 5.8 | 4 to 8 | 2 | 66 | 62 | 0.1 | 0 | n/a |
 | Ember (fire) | Spitbloom (common) | 4.0 | 5.9 | 4 to 8 | 0 | 29 | 48 | 0.0 | 0 | n/a |
 | Ember (fire) | Bramble Boar (common) | 5.8 | 9.4 | 4 to 8 | 3 | 86 | 74 | 0.2 | 0 | n/a |
-| Ember (fire) | Thornling (common) | 9.3 | 11.0 | 4 to 8 | 2 | 139 | 111 | 0.6 | 0 | DEVIATION |
+| Ember (fire) | Thornling (common) | 9.3 | 11.0 | 4 to 8 | 2 | 139 | 111 | 0.6 | 0 | listed |
 | Ember (fire) | Fogcap (common) | 6.0 | 22.6 | 4 to 8 | 4 | 95 | 74 | 0.1 | 0 | ok |
-| Ember (fire) | Cinderback Boar (common) | 9.9 | 13.1 | 4 to 8 | 8 | 146 | 96 | 0.3 | 0 | DEVIATION |
+| Ember (fire) | Cinderback Boar (common) | 9.9 | 13.1 | 4 to 8 | 8 | 146 | 96 | 0.3 | 0 | listed |
 | Ember (fire) | Old Bramblehide (miniboss) | 82.9 | 130.8 | 60 to 90 | 57 | 1131 | 621 | 6.7 | 5 | ok |
 | Tide (water) | Meadow Hare (critter) | 3.0 | 3.3 | 1 to 4 | 0 | 49 | 40 | 0.0 | 0 | n/a |
 | Tide (water) | Hedge Sparrow (critter) | 1.9 | 2.0 | 1 to 4 | 0 | 26 | 40 | 0.0 | 0 | n/a |
@@ -370,12 +370,12 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | Rubblet (common) | 8.6 | 11.0 | 4 to 8 | 1 | 86 | 84 | 0.0 | 0 | n/a |
 | Tide (water) | Crag Hawk (common) | 4.1 | 7.2 | 4 to 8 | 1 | 29 | 48 | 0.0 | 0 | n/a |
 | Tide (water) | Moorhound (common) | 5.7 | 6.2 | 4 to 8 | 0 | 71 | 40 | 0.0 | 0 | n/a |
-| Tide (water) | Thornling Scout (common) | 9.6 | 14.9 | 4 to 8 | 3 | 115 | 110 | 0.3 | 0 | DEVIATION |
+| Tide (water) | Thornling Scout (common) | 9.6 | 14.9 | 4 to 8 | 3 | 115 | 110 | 0.3 | 0 | listed |
 | Tide (water) | Hollowhorn (miniboss) | 57.1 | 159.5 | 60 to 90 | 36 | 706 | 393 | 3.0 | 0 | n/a |
 | Tide (water) | Mossling (common) | 5.4 | 5.8 | 4 to 8 | 1 | 68 | 40 | 0.0 | 0 | n/a |
 | Tide (water) | Spitbloom (common) | 4.5 | 4.8 | 4 to 8 | 0 | 28 | 43 | 0.0 | 0 | n/a |
 | Tide (water) | Bramble Boar (common) | 6.0 | 8.5 | 4 to 8 | 4 | 86 | 47 | 0.0 | 0 | n/a |
-| Tide (water) | Thornling (common) | 9.4 | 13.3 | 4 to 8 | 4 | 141 | 72 | 0.1 | 0 | DEVIATION |
+| Tide (water) | Thornling (common) | 9.4 | 13.3 | 4 to 8 | 4 | 141 | 72 | 0.1 | 0 | listed |
 | Tide (water) | Fogcap (common) | 6.2 | 16.0 | 4 to 8 | 1 | 89 | 60 | 0.1 | 0 | ok |
 | Tide (water) | Cinderback Boar (common) | 8.3 | 13.3 | 4 to 8 | 11 | 126 | 55 | 0.0 | 0 | ok |
 | Tide (water) | Old Bramblehide (miniboss) | 77.8 | 132.3 | 60 to 90 | 38 | 876 | 495 | 4.8 | 0 | ok |
@@ -476,5 +476,10 @@ The first map does not make a character ready by itself. These are what the outs
 - `archery|creature.old_bramblehide`: A bow stands off a boss whose reach is short, so its damage is not interrupted. Fighting from a distance is what the family is for.
 - `unarmed|creature.old_bramblehide`: Wraps give breath back on every hit, so an Unarmed fight is either a clean run (about 50 s) or a long one (over 100 s). The median sits under the band and the spread over it.
 - `archery|creature.burrow_mole`: A Burrow Mole dives between strikes and an arrow cannot reach a diving target, so a bow spends most of the fight waiting for it to surface. Melee and spells punish the surface window.
-- `tide|creature.reed_crab`: Tide fights at range, past a guard's tether. The crab lets go and walks home, and a guard only heals if it has been left alone for 5 s (`guardHealAfterTicks`), so kiting no longer resets it, but every walk home costs the caster time (median 22 s, spread to 105 s against a 4 to 8 s band). Guards are meant to be fought up close.
-- `unarmed|creature.bramble_boar`: Wraps already sit at the top of the band against a Bramble Boar (8.6 s at step a). Boars in Hollow Downs are step b, which adds a tenth.
+- `ember|creature.thornling_scout`: Less knockback (knockPct 45) lets the Scout reach the caster, and Flame Ring buys little room: median 11.2 s at tier 2 against a 4 to 8 s band (Ember Bolt alone is 7.0 s). A tier 2 creature met early on purpose. Retune casters with Whisperwood.
+- `ember|creature.thornling`: Less knockback (knockPct 45) lets it reach the caster: median 9.3 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.
+- `ember|creature.cinderback_boar`: Less knockback (knockPct 45) lets it reach the caster: median 9.9 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.
+- `tide|creature.thornling_scout`: Less knockback (knockPct 45), and Splash is a short arc, so the caster stands where the Scout can reach: median 9.6 s at tier 2 against a 4 to 8 s band. A tier 2 creature met early on purpose. Retune casters with Whisperwood.
+- `tide|creature.thornling`: Less knockback (knockPct 45) lets it reach the caster: median 9.4 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.
+- `tide|creature.downs_ram`: Less knockback (knockPct 45) lets the Ram reach the caster between Splashes: median 8.8 s against a 4 to 8 s band, 0.05 s past the tolerance.
+- `unarmed|creature.fox`: Less knockback (knockPct 45): a Fox is skittish and wraps reach only a step, so the fight turns into a chase. Median 9.2 s against a 4 to 8 s band (6.3 s at full knockback).
