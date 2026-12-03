@@ -1,4 +1,5 @@
 import { RAID, SCHEDULES } from '../../content/balance/events';
+import { HOUSING } from '../../content/balance/housing';
 import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { MAIL } from '../../content/balance/mail';
@@ -150,12 +151,18 @@ export function plausibility(v: View): Reason[] {
   const harvests = ledger.harvests ?? 0;
   const worldDays = Math.max(elapsed, seconds) / HARVEST_BOUND.realSecondsPerDay;
   const most =
-    (FARMING.plots + FARMING.millbrook.plots) *
+    (FARMING.plots + FARMING.millbrook.plots + FARMING.garden.plots) *
     (Math.ceil(worldDays / HARVEST_BOUND.fastestDays) + 1);
   if (harvests > most) fail('HARVEST_IMPLAUSIBLE', `${harvests} harvests in ${worldDays} days`);
   const units = sum(ledger.itemsMade.harvest ?? {});
   if (units > harvests * HARVEST_BOUND.perHarvest)
     fail('HARVEST_IMPLAUSIBLE', `${units} crops from ${harvests} harvests`);
+  // POTTED HERBS (M6-13). A pot gives one herb every `potHerbDays` of world time, and a room holds
+  // at most `interior.w * interior.h` of them, so no save can have more than that many pots growing.
+  const pots = sum(ledger.itemsMade.pot ?? {});
+  const potCycles = Math.ceil(worldDays / HOUSING.potHerbDays) + 1;
+  if (pots > HOUSING.interior.w * HOUSING.interior.h * potCycles)
+    fail('HARVEST_IMPLAUSIBLE', `${pots} potted herbs in ${worldDays} days`);
   // ANIMAL GOODS (M6-03). An animal eats once an in-game day and gives at most one good and one
   // bond bonus that day, and a pen is cleaned at most once a day. So goods cannot pass two a day for
   // every animal the pens hold over the world time the save has lived, the items made by `animal`

@@ -39,7 +39,20 @@ describe("Pell's pattern books", () => {
     for (const id of taught[0]!) expect(RECIPES[id]!.station).toBe('fixture.workbench');
     for (const id of taught[1]!) expect(RECIPES[id]!.station).toBe('fixture.loom');
     // Four of the eight household recipes stay experiment-only.
-    const household = Object.values(RECIPES).filter((r) => r.id.startsWith('recipe.furn_'));
+    // (The 48 pieces POW-M6-13 added are not taught by these books.)
+    const first = [
+      'straw_bed',
+      'small_chest',
+      'stool',
+      'small_table',
+      'lantern',
+      'wardrobe',
+      'rug_red',
+      'rug_blue',
+    ];
+    const household = Object.values(RECIPES).filter((r) =>
+      first.some((id) => r.id === `recipe.furn_${id}`),
+    );
     expect(household).toHaveLength(8);
   });
 

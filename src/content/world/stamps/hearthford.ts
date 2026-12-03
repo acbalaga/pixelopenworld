@@ -199,6 +199,29 @@ function hearthford(): StampV2 {
     b.building(x, y, w, 5, { roof, door: Math.floor(w / 2), label: `home ${i + 1}` });
     part(`home_${i + 1}`, 'home', x, y, w, 5);
   });
+  // The two house plots (POW-M6-13), east side, inside the walls. House 1 is a four row facade on
+  // the east street with its yard beside it, house 2 a five row facade with its yard on the strip
+  // below. Each yard has a 2 x 2 kitchen garden of two plots, one tile wide and two tall. The door
+  // is a portal that offers the house until it is bought (`sim/housing.ts`).
+  b.building(40, 22, 8, 4, { roof: 'thatch', door: 3, label: 'house plot 1' });
+  part('house_plot_1', 'home', 40, 22, 8, 4);
+  b.claim(48, 22, 5, 4, 'house plot 1 yard');
+  b.rect(49, 23, 2, 2, Terrain.Dirt);
+  b.place('fixture.garden_plot_0', 49, 23);
+  b.place('fixture.garden_plot_1', 50, 23);
+  b.fence(48, 22, 52, 22);
+  b.fence(48, 22, 48, 25);
+  b.fence(52, 22, 52, 25);
+  b.fence(48, 25, 52, 25, [3]);
+  b.building(48, 38, 7, 5, { roof: 'slate', door: 3, label: 'house plot 2' });
+  part('house_plot_2', 'home', 48, 38, 7, 5);
+  b.claim(52, 44, 3, 3, 'house plot 2 yard');
+  b.rect(53, 44, 2, 2, Terrain.Dirt);
+  b.place('fixture.garden_plot_2', 53, 44);
+  b.place('fixture.garden_plot_3', 54, 44);
+  b.fence(52, 44, 52, 46);
+  b.fence(52, 46, 54, 46);
+
   // Guild halls (POW-M5-08): the Lantern Players meet before home 6, Hearth and Home before home 7,
   // each by a banner post with the guild's stash and goal board. The other guilds meet in the inn's
   // back room, the far end of the inn yard, until their own regions are baked.

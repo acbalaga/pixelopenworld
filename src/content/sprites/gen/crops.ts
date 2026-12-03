@@ -137,18 +137,18 @@ function giant(id: string, c: Ramp, mark: 'ribs' | 'stripes'): SpriteDef {
   return toSprite(id, 'core', [16, 31], { base: outlined(im) });
 }
 
-/** The tilled earth of one plot (2 x 3 tiles): furrows, dry and wet. Drawn from its top left. */
-function soil(): SpriteDef {
+/** The tilled earth of one plot (2 x 3 tiles, or 1 x 2 for a kitchen garden): furrows, dry and wet. Drawn from its top left. */
+function soil(id: string, w: number, h: number): SpriteDef {
   const frame = (wet: boolean): Img => {
-    const im = new Img(32, 48);
+    const im = new Img(w, h);
     const dark = wet ? 32 : WOOD[0];
     const mid = wet ? 4 : WOOD[1];
-    im.rect(1, 1, 30, 46, mid);
-    for (let y = 3; y < 46; y += 4) im.rect(2, y, 29, y, dark);
-    for (let y = 4; y < 46; y += 4) im.rect(2, y, 29, y, wet ? 5 : WOOD[2]);
+    im.rect(1, 1, w - 2, h - 2, mid);
+    for (let y = 3; y < h - 2; y += 4) im.rect(2, y, w - 3, y, dark);
+    for (let y = 4; y < h - 2; y += 4) im.rect(2, y, w - 3, y, wet ? 5 : WOOD[2]);
     return im;
   };
-  return toSprite('plot.soil', 'core', [0, 0], { dry: frame(false), wet: frame(true) });
+  return toSprite(id, 'core', [0, 0], { dry: frame(false), wet: frame(true) });
 }
 
 export function cropSprites(): SpriteDef[] {
@@ -156,6 +156,7 @@ export function cropSprites(): SpriteDef[] {
     ...CROP_LIST.map(cropSprite),
     giant('crop.giant_pumpkin', [20, 21, 22, 23], 'ribs'),
     giant('crop.giant_melon', [8, 10, 11, 11], 'stripes'),
-    soil(),
+    soil('plot.soil', 32, 48),
+    soil('plot.soil_small', 16, 32),
   ];
 }

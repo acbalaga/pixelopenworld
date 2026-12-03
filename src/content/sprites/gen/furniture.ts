@@ -1,6 +1,7 @@
 import { PIECES, type PieceDef } from '../../furniture/pieces';
 import type { SpriteDef } from '../types';
 import { Img, outlined, toSprite } from './img';
+import { FURNITURE_ART, type Art } from './furnitureArt';
 import {
   CREAM,
   FIRE,
@@ -27,9 +28,8 @@ import {
  */
 const T = 16;
 
-type Art = (im: Img, w: number, h: number) => void;
-
 const ART: Readonly<Record<string, Art>> = {
+  ...FURNITURE_ART,
   straw_bed: (im, w, h) => {
     im.rect(2, 2, w - 3, h - 2, WOOD[1]);
     im.rect(3, 3, w - 4, h - 4, CREAM[2]);

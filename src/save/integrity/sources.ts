@@ -14,6 +14,7 @@ import { FIXTURES } from '../../content/world/fixtures';
 import { CROP_LIST } from '../../content/farming/crops';
 import { ANIMAL_ITEMS } from '../../content/husbandry/animals';
 import { FISH } from '../../content/fishing/fish';
+import { PIECES } from '../../content/furniture/pieces';
 import { SINGULARS } from '../../content/singulars';
 import type { ItemSource } from '../../sim/ledger';
 
@@ -36,6 +37,8 @@ function build(): Map<string, Set<ItemSource>> {
   // Animals in pens give their goods, and a cleaned pen gives manure (M6-03).
   for (const i of ANIMAL_ITEMS) add(i, 'animal');
   add('item.manure', 'animal');
+  // A potted herb grows in a planter at home (M6-13).
+  for (const p of PIECES) if (p.herb) add(p.herb, 'pot');
   // A character's first bow, or the migration to the quiver, grants plain arrows (M6-32).
   add('item.arrow_t0', 'grant');
   // Aldo mills wheat to flour (M6-04).

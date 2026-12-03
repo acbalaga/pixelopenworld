@@ -23,7 +23,7 @@ import type { SimState } from './state';
 import type { Plot } from './farmState';
 
 export { newFarm, newPlot, normalFarm, type FarmState, type Plot } from './farmState';
-export type FarmField = 'reeve' | 'millbrook';
+export type FarmField = 'reeve' | 'millbrook' | 'garden';
 import { DAY_MINUTES, dayIndex, seasonOf, weatherOn } from './time';
 import { hash01 } from './travelers/dice';
 
@@ -163,11 +163,16 @@ export function canPlant(state: SimState, who: EntityId, plot: number, c: CropDe
 }
 
 /** The field a plot belongs to. */
-export const fieldOf = (i: number): FarmField => (i >= F.millbrook.first ? 'millbrook' : 'reeve');
+export const fieldOf = (i: number): FarmField =>
+  i >= F.garden.first ? 'garden' : i >= F.millbrook.first ? 'millbrook' : 'reeve';
 
-/** The most soil a plot can reach: Millbrook's go one step past the reeve's. */
+/** The most soil a plot can reach: Millbrook's go one step past the reeve's, a garden's the same. */
 export const soilMaxOf = (i: number): number =>
-  fieldOf(i) === 'millbrook' ? F.millbrook.soilMax : F.soilMax;
+  fieldOf(i) === 'millbrook'
+    ? F.millbrook.soilMax
+    : fieldOf(i) === 'garden'
+      ? F.garden.soilMax
+      : F.soilMax;
 
 /** The plots under the shade of the field's oak, where a glowcap bed grows. */
 export const SHADED: readonly number[] = [5];
@@ -404,7 +409,7 @@ export function lease(
   who: EntityId,
   plots: number,
   weeks: number,
-  field: FarmField = 'reeve',
+  field: Exclude<FarmField, 'garden'> = 'reeve',
 ): boolean {
   const a = getComp(state.entities, who, 'avatar');
   const cfg = field === 'millbrook' ? F.millbrook : { first: 0, plots: F.plots, lease: F.lease };
@@ -477,7 +482,7 @@ export function usePlot(state: SimState, who: EntityId, i: number): void {
   emit(state.events, { type: 'plotOpened', who, plot: i });
 }
 
-/** The plot (2 x 3 tiles from its fixture's top left tile) holding tile (tx, ty), or -1. */
+/** The plot (2 x 3 tiles, or 1 x 2 for a garden, from its fixture's top left tile) holding tile (tx, ty), or -1. */
 export function plotAtTile(state: SimState, tx: number, ty: number): number {
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
@@ -486,7 +491,8 @@ export function plotAtTile(state: SimState, tx: number, ty: number): number {
     const p = getComp(state.entities, id, 'pos')!;
     const x0 = Math.floor(p.x / SUBPX / TILE);
     const y0 = Math.floor(p.y / SUBPX / TILE) - 1;
-    if (tx >= x0 && tx < x0 + 2 && ty >= y0 && ty < y0 + 3) return def.plot;
+    const [tw, th] = def.plotTiles ?? [2, 3];
+    if (tx >= x0 && tx < x0 + tw && ty >= y0 && ty < y0 + th) return def.plot;
   }
   return -1;
 }

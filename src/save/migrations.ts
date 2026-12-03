@@ -808,6 +808,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       ledger: s.ledger,
     };
   },
+  /**
+   * 41 to 42 (M6-13): the home gains `house`, the house plot the player owns. A save made before
+   * owns none. The farm gains four garden plots (12 to 15), empty and unleased, at soil 2: they are
+   * leased by owning the house. The inn room and every plot made before are untouched.
+   */
+  41: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 42, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

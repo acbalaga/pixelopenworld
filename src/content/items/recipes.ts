@@ -210,11 +210,18 @@ const LIST: readonly RecipeDef[] = [
   ...DISH_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is found by trying its materials at the bench or loom.
-  ...PIECES.filter((p) => p.made).map((p) =>
-    p.layer === 'rug'
-      ? make('tailoring', LOOM, 1, p.item, p.made ?? [], 'experiment')
-      : make('woodworking', BENCH, 1, p.item, p.made ?? [], 'experiment'),
-  ),
+  // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the
+  // tinker bench, the rest at the carpentry bench.
+  ...PIECES.filter((p) => p.made).map((p) => {
+    const bench = p.bench ?? (p.layer === 'rug' ? 'loom' : 'workbench');
+    const [craft, station] = {
+      workbench: ['woodworking', BENCH],
+      loom: ['tailoring', LOOM],
+      anvil: ['smithing', ANVIL],
+      tinker: ['tinkering', TINK],
+    }[bench] as [RecipeDef['craft'], string];
+    return make(craft, station, 1, p.item, p.made ?? [], 'experiment');
+  }),
   make('cooking', POT, 2, 'item.silver_chowder', [
     ['item.fish_silver'],
     ['item.salt'],

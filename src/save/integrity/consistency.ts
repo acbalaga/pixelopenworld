@@ -68,6 +68,7 @@ const COIN_SINKS = [
   'mill',
   'travel',
   'animal',
+  'house',
 ];
 const ITEM_SOURCES = [
   'start',
@@ -86,6 +87,7 @@ const ITEM_SOURCES = [
   'harvest',
   'mill',
   'animal',
+  'pot',
   'grant',
   'seed',
 ];

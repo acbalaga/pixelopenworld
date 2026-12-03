@@ -79,7 +79,8 @@ export type CoinSink =
   | 'lease'
   | 'mill'
   | 'travel'
-  | 'animal';
+  | 'animal'
+  | 'house';
 export type ItemSource =
   | 'start'
   | 'loot'
@@ -98,6 +99,7 @@ export type ItemSource =
   | 'harvest'
   | 'mill'
   | 'animal'
+  | 'pot'
   | 'grant'
   | 'seed';
 

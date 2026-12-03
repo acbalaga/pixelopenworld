@@ -27,6 +27,9 @@ import { onlineCount, routeMinutes } from '../sim/travelers/crowd';
 import { dayIndexOf, localMinute } from '../sim/travelers/schedule';
 import { deliver } from '../sim/mail';
 import { makeFriends, remember } from '../sim/travelers/social';
+import { HOUSING } from '../content/balance/housing';
+import { FARMING } from '../content/balance/farming';
+import { HOUSE_1 } from '../content/world/interiors';
 import { travelerViews } from '../sim/travelers/entities';
 import { learnTechnique } from '../sim/combat/techniques';
 import { identitiesOf } from '../sim/travelers/generate';
@@ -78,6 +81,8 @@ export interface PowDevApi {
   stageBow(): void;
   /** Dev only (M6-07): fills the inn room with all twelve pieces, or empties it, for a screenshot. */
   furnishRoom(full: boolean): void;
+  /** Owns house 1, furnished, with a friend due to call (POW-M6-13). Returns the friend's handle. */
+  stageHouse(): string;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
   fishing(): {
     phase: string;
@@ -187,6 +192,35 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         recipes: [...(inv?.recipes ?? [])],
         held,
       };
+    },
+    stageHouse() {
+      state.home.house = 1;
+      state.ledger.coinSpent.house = HOUSING.price;
+      for (let k = 0; k < FARMING.garden.perHouse; k++)
+        state.farm.plots[FARMING.garden.first + k]!.paidUntil = Number.MAX_SAFE_INTEGER;
+      const layout: [string, number, number, number][] = [
+        ['four_poster', 0, 0, 0],
+        ['bookshelf', 3, 0, 0],
+        ['fireplace', 5, -1, 0],
+        ['rug_gold', 3, 3, 0],
+        ['armchair', 6, 2, 0],
+        ['tea_table', 5, 3, 0],
+        ['potted_sunwort', 7, 0, 0],
+        ['painting', 2, -1, 0],
+        ['trophy_stand', 0, 4, 0],
+        ['small_tree', 7, 4, 0],
+      ];
+      state.home.rooms[HOUSE_1.id] = layout.map(([piece, x, y, rot]) => ({
+        piece,
+        x,
+        y,
+        rot,
+        e: 0,
+      }));
+      const now = state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : 0;
+      makeFriends(state.travelers[0]!, now);
+      state.home.nextVisit = state.tick + 1;
+      return identitiesOf(state.seed)[0]!.handle;
     },
     furnishRoom(full) {
       state.home.rooms['interior.inn_room'] = (full ? FULL_INN_LAYOUT : []).map(

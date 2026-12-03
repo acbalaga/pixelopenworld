@@ -1,4 +1,6 @@
 import { pointsOf } from '../skills';
+import { usePiece } from '../pieces';
+import { houseDoorOpen, housePlotOfDoor, restedBonusPct } from '../housing';
 import { attune, stoneOfFixture } from './waystones';
 import { wakePointAt } from './singulars';
 import { STATUSES } from '../../content/combat/statuses';
@@ -356,7 +358,10 @@ export function sleep(state: SimState, who: EntityId): boolean {
     if (camp !== null) return sleepAtCamp(state, who, camp);
     return sleepOutdoors(state, who);
   }
-  if (!applyStatus(state, who, 'rested', -1)) return false;
+  const bonus = restedBonusPct(state, id);
+  const opts =
+    bonus > 0 ? { ticks: Math.floor((STATUSES.rested.ticks * (100 + bonus)) / 100) } : {};
+  if (!applyStatus(state, who, 'rested', -1, opts)) return false;
   emit(state.events, { type: 'slept', id, who });
   return true;
 }
@@ -511,6 +516,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
     case 'mirror':
       emit(state.events, { type: 'mirrorOpened', id: target, who });
       return;
+    case 'piece':
+      return usePiece(state, who, target);
     case 'element':
       // Only a revealed niche can be opened. The rest answer to elements, not to the button.
       if (f.revealed) useChest(state, who, target);
@@ -613,6 +620,11 @@ export function fixturesSystem(state: SimState): void {
         Math.abs(q.y - (p.y - px(TILE / 2))) / SUBPX > W.portalRadius
       )
         continue;
+      // The door of a house plot the player does not own offers it instead of opening (POW-M6-13).
+      if (!houseDoorOpen(state, f.kind)) {
+        emit(state.events, { type: 'houseOffered', id: a, plot: housePlotOfDoor(f.kind) });
+        continue;
+      }
       const dest = FIXTURES[def.to];
       const dp = portalTarget(state, def.to);
       if (!dest || !dp) continue;

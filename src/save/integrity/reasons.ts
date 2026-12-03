@@ -68,6 +68,7 @@ export const REASON_CODES = [
   'MILL_MISMATCH',
   'FISH_RECORD',
   'HOME_LAYOUT',
+  'HOUSE_UNPAID',
   // Snapshots.
   'CHAIN_BROKEN',
 ] as const;

@@ -1,6 +1,61 @@
 /** Player-facing text for rooms and furniture (POW-M6-07). No em dashes. */
 export const FURNITURE_STRINGS = {
-  rooms: { 'interior.inn_room': 'Your room at the inn' } as Record<string, string>,
+  rooms: {
+    'interior.inn_room': 'Your room at the inn',
+    'interior.house_1': 'Your house',
+    'interior.house_2': 'Your house',
+  } as Record<string, string>,
+  /** The house plots in Hearthford (POW-M6-13). */
+  house: {
+    title: 'House plot {n}',
+    desc: 'An empty house with a yard and a small kitchen garden. Buy it once and it is yours for good.',
+    price: 'Price',
+    coin: '{n} coin',
+    renown: 'Renown in Dawnmeadow',
+    renownOf: '{have} of {need}',
+    yours: 'Your coin',
+    buy: 'Buy the house',
+    close: 'Not now',
+    denied: {
+      renown: 'The town does not know you well enough yet.',
+      coin: 'You cannot pay that yet.',
+      'one house': 'You already own a house.',
+      yours: 'This house is already yours.',
+      'no such house': 'There is no such house.',
+    } as Record<string, string>,
+    bought: 'The house is yours.',
+    gardenTitle: 'Kitchen garden',
+    gardenYours: 'Yours, for as long as the house is.',
+    gardenNotYours: 'This garden goes with a house that is not yours.',
+  },
+  /** What a visiting friend says (POW-M6-13). `{furniture}` is the name of a piece in the room. */
+  visit: {
+    arrived: '{name} has come to call.',
+    lines: [
+      'I like what you have done with the {furniture}.',
+      'Is that a new {furniture}? It suits the room.',
+      'I could sit by the {furniture} all afternoon.',
+      'You did well to put the {furniture} just there.',
+      'The {furniture} is the first thing I noticed.',
+      'My place has no {furniture}. I may copy you.',
+      'It feels like a home in here. The {furniture} helps.',
+      'Where did you find the {furniture}?',
+    ],
+  },
+  /** What a piece shows when used (POW-M6-13). */
+  piece: {
+    trophyTitle: 'Trophy stand',
+    trophyNone: 'Nothing stands here yet. The great beasts of the dungeons leave something behind.',
+    trophyCount: '{n} brought down',
+    tankTitle: 'Fish tank',
+    tankNone: 'The tank is empty. Land a fish and it will be shown here.',
+    tankRow: '{name}: {cm} cm, {n} landed',
+    bookshelfTitle: 'Bookshelf',
+    bookshelfNone: 'A shelf of your own. Books you find can stand here.',
+    close: 'Close',
+    potGrowing: 'The herb is still growing.',
+    potHarvested: 'You pick a fresh herb from the pot.',
+  },
   title: 'This room',
   placed: 'Standing here',
   nothingPlaced: 'The room is empty.',

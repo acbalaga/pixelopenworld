@@ -5,6 +5,7 @@
 
 import { MANUALS } from '../items/manuals';
 import { BUILT_DUNGEONS } from './dungeons/registry';
+import { FARMING } from '../balance/farming';
 import { INTERIORS } from './interiors';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
@@ -70,7 +71,9 @@ export type FixtureType =
   /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
   | 'pen'
   /** A placed piece of furniture with no use of its own (POW-M6-07): it blocks, unless its size is 0. */
-  | 'decor';
+  | 'decor'
+  /** A placed piece with a use of its own (POW-M6-13): a planter, a trophy stand, a fish tank, a bookshelf. */
+  | 'piece';
 
 /** What can press a plate (M4-08). The default is a block alone, as in the first cave. */
 export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall';
@@ -94,6 +97,8 @@ export interface FixtureDef {
   hall?: number;
   /** Plot: its index in the field (`state.farm.plots`). */
   plot?: number;
+  /** Plot: tiles across and down from its top left. The reeve's and Millbrook's are 2 x 3; a kitchen garden's are 1 x 2. */
+  plotTiles?: readonly [number, number];
   /** Pen: its index in `state.husbandry.pens`. */
   pen?: number;
   /** Atlas sprite id drawn for it, with `closed` and `open` frames where it has two states. */
@@ -210,6 +215,14 @@ const LIST: readonly FixtureDef[] = [
     kind: `fixture.field_plot_${plot}`,
     type: 'plot',
     plot,
+  })),
+  // The kitchen gardens of the two house plots (POW-M6-13): plots 12 to 15, one tile wide and two
+  // tall, two to a yard.
+  ...[0, 1, 2, 3].map((k): FixtureDef => ({
+    kind: `fixture.garden_plot_${k}`,
+    type: 'plot',
+    plot: FARMING.garden.first + k,
+    plotTiles: [FARMING.garden.tilesW, FARMING.garden.tilesH],
   })),
   // The reeve's two pens, south of the field (POW-M6-03). Placed at the top left tile inside the
   // fence. No body: animals and the player stand in the pen.

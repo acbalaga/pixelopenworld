@@ -16,11 +16,36 @@ export interface Placed {
   rot: number;
   /** The fixture entity that stands for it. 0 until the first tick has made it. */
   e: number;
+  /** A planter: the tick its herb began to grow. */
+  t?: number;
 }
 
 /** Every room the player has furnished, by interior id. Saved. */
 export interface HomeState {
   rooms: Record<string, Placed[]>;
+  /** The house plot the player owns (1 or 2), or 0 for none. One house per player, kept forever. */
+  house: number;
+  /** The tick the next visit is due, or 0 until the player is first at home. */
+  nextVisit: number;
+  /** The friend who is visiting now, or null. */
+  visit: Visit | null;
+}
+
+/**
+ * A Traveler at Friend or better, visiting the player's house. Lines are stored as a template and
+ * the piece it names, so the text is the UI's and the sim keeps only what was said about what.
+ */
+export interface Visit {
+  /** The Traveler's slot. */
+  slot: number;
+  /** The tick the visit began and the tick it ends. */
+  from: number;
+  until: number;
+  /** The floor tile the visitor stands on. */
+  at: { x: number; y: number };
+  lines: { t: number; piece: string }[];
+  /** How many of the lines are said. */
+  said: number;
 }
 
 /** The inn room as it begins: the straw bed along the back wall and the small chest by it. */
@@ -36,7 +61,7 @@ export function innStart(): Placed[] {
 }
 
 export function newHome(): HomeState {
-  return { rooms: { 'interior.inn_room': innStart() } };
+  return { rooms: { 'interior.inn_room': innStart() }, house: 0, nextVisit: 0, visit: null };
 }
 
 /** A loaded home, or a new one if the save has none. Pieces the player stored stay stored. */
@@ -47,5 +72,12 @@ export function normalHome(raw: HomeState | undefined): HomeState {
     rooms[id] = Array.isArray(list)
       ? list.map((p) => ({ ...p, e: p.e ?? 0, rot: p.rot ?? 0 }))
       : [];
-  return { rooms };
+  const house = Number.isInteger(raw.house) && raw.house >= 0 && raw.house <= 2 ? raw.house : 0;
+  const nextVisit = Number.isSafeInteger(raw.nextVisit) && raw.nextVisit >= 0 ? raw.nextVisit : 0;
+  const v = raw.visit;
+  const visit =
+    v && Number.isInteger(v.slot) && Array.isArray(v.lines) && v.at && Number.isInteger(v.until)
+      ? v
+      : null;
+  return { rooms, house, nextVisit, visit };
 }

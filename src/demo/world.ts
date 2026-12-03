@@ -19,12 +19,15 @@ import { arrowFrame } from '../content/sprites/gen/projectiles';
 import { PALETTE } from '../content/sprites/palette';
 import { TRAVELER_SHIMMER } from '../content/sprites/travelerShimmer';
 import { identitiesOf } from '../sim/travelers/generate';
+import { visitorSpot } from '../sim/visits';
 import { demoteAll, profileOf, travelerViews } from '../sim/travelers/entities';
 import { MailSheet } from '../ui/dom/mailSheet';
 import { PartySheet } from '../ui/dom/partySheet';
 import { GuildSheet } from '../ui/dom/guildSheet';
 import { PitSheet } from '../ui/dom/pitSheet';
 import { PlotSheet } from '../ui/dom/plotSheet';
+import { HouseSheet } from '../ui/dom/houseSheet';
+import { PieceSheet } from '../ui/dom/pieceSheet';
 import { PenSheet } from '../ui/dom/penSheet';
 import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
@@ -597,6 +600,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !guildOpen &&
       !pitOpen &&
       !plotOpen &&
+      !houseOpen &&
+      !pieceOpen &&
       !penOpen &&
       !marketOpen,
     insets: () => readSafeInsets(probe),
@@ -880,13 +885,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
    * one plant on each of its six tiles at the crop's stage, or the giant over its square of four,
    * and a twinkle over a ripe crop when the avatar is near.
    */
-  const drawPlot = (i: number, left: number, top: number, now: number): void => {
+  const drawPlot = (
+    i: number,
+    left: number,
+    top: number,
+    now: number,
+    tiles: readonly [number, number] = [2, 3],
+  ): void => {
     const plot = state.farm.plots[i];
     if (!plot) return;
+    const small = tiles[0] === 1;
     if (plot.tilled)
       renderer.drawSprite(
         Layer.Detail,
-        spriteFrame('plot.soil', isWet(state, plot) ? 'wet' : 'dry'),
+        spriteFrame(small ? 'plot.soil_small' : 'plot.soil', isWet(state, plot) ? 'wet' : 'dry'),
         left,
         top,
       );
@@ -907,8 +919,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const stage = stageOf(state, plot);
     if (stage < 0) return;
     const h = spriteFrame(plot.crop, `stage_${stage}`);
-    for (let j = 0; j < 3; j++)
-      for (let k = 0; k < 2; k++)
+    for (let j = 0; j < tiles[1]; j++)
+      for (let k = 0; k < tiles[0]; k++)
         renderer.drawSprite(Layer.Objects, h, left + k * 16 + 8, top + j * 16 + 15);
     if (stage === 3 && apos) {
       const dx = apos.x / 256 - (left + 16);
@@ -993,7 +1005,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const p = e.comps.pos[id];
       const def = f ? FIXTURES[f.kind] : undefined;
       if (f && p && def?.type === 'plot' && def.plot !== undefined) {
-        drawPlot(def.plot, Math.round(p.x / 256) - 8, Math.round(p.y / 256) - 16, now);
+        drawPlot(
+          def.plot,
+          Math.round(p.x / 256) - 8,
+          Math.round(p.y / 256) - 16,
+          now,
+          def.plotTiles,
+        );
         continue;
       }
       if (f && p && def?.type === 'pen' && def.pen !== undefined) {
@@ -1305,6 +1323,25 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       plotOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
+  // The offer on the door of a house plot (M6-13).
+  let houseOpen = false;
+  const houseSheet = new HouseSheet(root, {
+    read: () => ({ state, who }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      houseOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
+  // A trophy stand, a fish tank or a bookshelf (M6-13).
+  let pieceOpen = false;
+  const pieceSheet = new PieceSheet(root, {
+    read: () => ({ state, who }),
+    onOpenChange: (open) => {
+      pieceOpen = open;
       if (open) input.sampler.releaseAll();
     },
   });
@@ -1810,6 +1847,32 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             else if (e.type === 'pitBoardOpened') pitSheet.open();
             // Farming (M6-02): the plot sheet, and a word when something cannot be done.
             else if (e.type === 'plotOpened') plotSheet.open(e.plot);
+            // Housing (M6-13): the offer on a house door, and a word when a sale is refused.
+            else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
+            else if (e.type === 'houseDenied' && e.id === who)
+              notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
+            else if (e.type === 'visitorArrived' && e.who === who)
+              notices.toast(
+                FURNITURE_STRINGS.visit.arrived.replace(
+                  '{name}',
+                  identitiesOf(state.seed)[e.slot]?.handle ?? '',
+                ),
+                'visit.arrived',
+              );
+            else if (e.type === 'visitorSays' && e.who === who) {
+              const piece = (ITEM_STRINGS[`item.furn_${e.piece}.name`] ?? e.piece).toLowerCase();
+              const text = (FURNITURE_STRINGS.visit.lines[e.t] ?? '').replace('{furniture}', piece);
+              notices.toast(
+                `${identitiesOf(state.seed)[e.slot]?.handle ?? ''}: ${text}`,
+                `visit.says.${e.t}`,
+              );
+            } else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
+            else if (e.type === 'potGrowing' && e.who === who)
+              notices.toast(FURNITURE_STRINGS.piece.potGrowing, 'pot.growing');
+            else if (e.type === 'potHarvested' && e.who === who)
+              notices.toast(FURNITURE_STRINGS.piece.potHarvested, 'pot.harvested');
+            else if (e.type === 'houseBought' && e.id === who)
+              notices.toast(FURNITURE_STRINGS.house.bought, 'house.bought');
             else if (e.type === 'farmRefused') {
               const t = FARM_STRINGS.refused[e.why];
               if (t) notices.toast(t);
@@ -2298,7 +2361,30 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         const ids = identitiesOf(state.seed);
         const names = settings.get().showNames && !talkOpen;
         const shim = TRAVELER_SHIMMER;
-        for (const tv of travelerViews(state)) {
+        const visitor = visitorSpot(state);
+        const crowdViews = travelerViews(state);
+        if (visitor) {
+          const t = ids[visitor.slot]!;
+          crowdViews.push({
+            id: -1,
+            slot: visitor.slot,
+            x: visitor.x,
+            y: visitor.y,
+            face: 4,
+            anim: 'idle',
+            handle: t.handle,
+            title: '',
+            afk: false,
+            asleep: false,
+            look: t.look,
+            mode: 'stand',
+            glyph: '',
+            dy: 0,
+            group: 0,
+          });
+          crowdViews.sort((a, b) => a.y - b.y || a.slot - b.slot);
+        }
+        for (const tv of crowdViews) {
           const doll = travelerDoll(tv.slot, tv.look);
           const a = animOf(doll, tv.anim, tv.face);
           const frame = atlas.animFrame(a, now);
