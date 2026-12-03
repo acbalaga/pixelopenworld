@@ -16,6 +16,7 @@ import {
   ceilOf,
   expectedPerHour,
   fairOf,
+  marketDayAtHour,
   priceFactor,
   shopCommand,
   shopSystem,
@@ -23,6 +24,7 @@ import {
 } from '../../src/sim/shop';
 import { deserializeState, hashState, createDemoState, type SimState } from '../../src/sim/state';
 import { TIME } from '../../src/content/balance/time';
+import { slotAt } from '../../src/sim/worldEvents';
 import { plainFor } from '../support/saves';
 
 const HOUR = TIME.hourTicks;
@@ -110,6 +112,95 @@ describe('the sales model (POW-M6-11)', () => {
       expect(top - cutFor(top, 1)).toBeLessThan(cheapest);
     }
     for (const [id, b] of TRADEABLE) expect(ceilOf(id)).toBeLessThanOrEqual(b.ceil);
+  });
+});
+
+describe('market-day sales follow the world clock (POW-M6-35)', () => {
+  const MIN_PER_HOUR = HOUR / TIME.ticksPerMinute;
+  const sync = (s: SimState, nowMs0: number, tick: number): void => {
+    s.worldTick = tick;
+    s.clock = { nowMs: nowMs0 + (tick / TIME.ticksPerMinute) * 60_000, epochMs: 0, tzOffsetMin: 0 };
+  };
+  /** A stall state whose clock puts in-game hour `pre` at the first minute of a market slot. */
+  const marketGap = (pre: number): { s: SimState; nowMs0: number; l: ShopLine } => {
+    const { s } = stalled(30);
+    const start = slotAt(s.seed, 'market', 10 * 1440)!.start;
+    const nowMs0 = (start - pre * MIN_PER_HOUR) * 60_000;
+    sync(s, nowMs0, 0);
+    s.shop.hour = 0;
+    const l = line(fairOf(s, ITEM));
+    s.shop.stall.push(l);
+    return { s, nowMs0, l };
+  };
+  /** The same stall with the clock a day after the slot ended, so no hour of a short gap is a market hour. */
+  const quietGap = (): { s: SimState; nowMs0: number; l: ShopLine } => {
+    const g = marketGap(0);
+    const start = slotAt(g.s.seed, 'market', 10 * 1440)!.start;
+    const nowMs0 = (start + 12 * 60 + 1440) * 60_000;
+    sync(g.s, nowMs0, 0);
+    return { ...g, nowMs0 };
+  };
+  const total = (l: ShopLine): number => (100_000 - l.qty) * 1000 + l.acc;
+
+  it('an hour is a market day by its own time, not by the live flag', () => {
+    const { s } = marketGap(10);
+    expect(marketDayAtHour(s, 9)).toBe(false);
+    expect(marketDayAtHour(s, 10)).toBe(true);
+    s.marketDay = true;
+    expect(marketDayAtHour(s, 9)).toBe(false);
+  });
+
+  it('a gap into a market day sells the same in one long step as in hourly steps, acc carry included', () => {
+    const a = marketGap(20);
+    const b = marketGap(20);
+    for (let h = 1; h <= 120; h++) {
+      sync(a.s, a.nowMs0, h * HOUR);
+      shopSystem(a.s);
+    }
+    sync(b.s, b.nowMs0, 120 * HOUR);
+    shopSystem(b.s);
+    expect(a.l.qty).toBe(b.l.qty);
+    expect(a.l.acc).toBe(b.l.acc);
+    expect(a.s.shop.log).toEqual(b.s.shop.log);
+    // And the market hours did sell more than a plain run would.
+    const plain = quietGap();
+    sync(plain.s, plain.nowMs0, 120 * HOUR);
+    shopSystem(plain.s);
+    expect(total(a.l)).toBeGreaterThan(total(plain.l));
+  });
+
+  it('a flag left on at logoff boosts only the hours inside the slot', () => {
+    const base = quietGap();
+    const boosted = quietGap();
+    const per = expectedPerHour(base.s, 'stall', base.l, 1, false);
+    const perMarket = expectedPerHour(base.s, 'stall', base.l, 1, true);
+    expect(perMarket).toBeGreaterThan(per);
+    const flagged = marketGap(60);
+    flagged.s.marketDay = true;
+    sync(flagged.s, flagged.nowMs0, 70 * HOUR);
+    shopSystem(flagged.s);
+    // Hours 1 to 59 are plain, hours 60 to 70 (eleven of them) are market hours.
+    expect(total(flagged.l)).toBe(59 * Math.round(per * 1000) + 11 * Math.round(perMarket * 1000));
+    // The flag alone does nothing for a gap wholly outside the slot.
+    boosted.s.marketDay = true;
+    sync(boosted.s, boosted.nowMs0, 70 * HOUR);
+    shopSystem(boosted.s);
+    expect(total(boosted.l)).toBe(70 * Math.round(per * 1000));
+  });
+
+  it('the shop income bound holds across a market day gap', () => {
+    const { s, l } = marketGap(20);
+    s.tick = 21_000;
+    l.qty = 5000;
+    s.ledger.itemsStocked = { [ITEM]: 5000 };
+    sync(s, (slotAt(s.seed, 'market', 10 * 1440)!.start - 40) * 60_000, 120 * HOUR);
+    shopSystem(s);
+    expect(s.ledger.stallSoldValue ?? 0).toBeGreaterThan(0);
+    const plain = plainFor(s, {
+      playSeconds: 700,
+      createdAt: 1_700_000_000_000 + 9 * 86_400_000,
+    });
+    expect(validateSave(plain).reasons).toEqual([]);
   });
 });
 
