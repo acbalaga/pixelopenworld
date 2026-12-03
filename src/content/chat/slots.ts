@@ -49,4 +49,5 @@ export const SLOTS_BY_TRIGGER: Readonly<Record<Trigger, readonly SlotName[]>> = 
   'deed.rank': [...base, 'handle'],
   'deed.singular': [...base, 'handle'],
   'deed.passed': [...base, 'handle'],
+  'deed.shop': [...base, 'item', 'qty'],
 };

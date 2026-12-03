@@ -14,6 +14,7 @@ import type { DuelState } from './duel';
 import { newMailbox, normalMailbox, type Mailbox } from './mail';
 import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
+import { newShop, normalShop, type ShopState } from './shop';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -713,6 +714,8 @@ export interface SimState {
   worldEvents?: WorldEventsState | undefined;
   /** Transient. A market day is on (M5-11 sets it): more demand and more Traveler stock. */
   marketDay?: boolean;
+  /** The player's license, stall days, stock, clerk and sales (M6-11). Saved. */
+  shop: ShopState;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
   /** The party, if any (M5-07). Session only: never saved, so a party in progress at close is gone. */
@@ -796,6 +799,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     mail: newMailbox(),
     guild: newGuildState(),
     market: newMarket(),
+    shop: newShop(),
     calendar: newCalendar(),
     farm: newFarm(),
     fishing: newFishing(),
@@ -865,6 +869,7 @@ function persistent(state: SimState): Omit<
     mail: state.mail,
     guild: state.guild,
     market: state.market,
+    shop: state.shop,
     calendar: state.calendar,
     farm: state.farm,
     fishing: state.fishing,
@@ -891,6 +896,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     mail?: Mailbox;
     guild?: GuildState;
     market?: MarketState;
+    shop?: ShopState;
     calendar?: CalendarState;
     farm?: FarmState;
     fishing?: FishingState;
@@ -920,6 +926,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     guild: raw.guild ?? newGuildState(),
     // A state from before the market has none: it opens at the target prices on the first hour.
     market: raw.market ?? newMarket(),
+    shop: normalShop(raw.shop),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
     // A state from before farming has an unleased, untilled field and a full can.

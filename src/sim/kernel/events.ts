@@ -245,6 +245,11 @@ export type SimEvent =
   | { type: 'marketBought'; item: string; qty: number; coin: number; slot: number }
   | { type: 'priceMoved'; item: string; from: number; to: number }
   | { type: 'marketOpened'; id: number; who: number }
+  /** The player's shop (M6-11): a sale, a done command (license, rent, stock, ...), a refusal. */
+  | { type: 'shopSold'; venue: 'stall' | 'counter'; item: string; qty: number; coin: number; slot: number }
+  | { type: 'shopDone'; op: string; item?: string; qty?: number }
+  | { type: 'stallDenied'; reason: string }
+  | { type: 'stallOpened'; id: number; who: number; stall: number }
   /** The Pit (M5-30): a bout between Travelers, a cheer, the "Next" board, the player's honor. */
   | { type: 'pitBoutStarted'; a: number; b: number }
   | { type: 'pitBoutEnded'; winner: number; loser: number; called: boolean }

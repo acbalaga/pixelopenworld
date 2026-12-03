@@ -62,6 +62,8 @@ export type FixtureType =
   | 'partyBoard'
   /** The market terminal on Hearthford's market street (POW-M5-10). */
   | 'market'
+  /** A day stall on the market street, or the counter in a house (POW-M6-11). */
+  | 'stall'
   /** The "Next" board at the Pit: who waits for a duel (POW-M5-30). */
   | 'pitBoard'
   /** A guild's hall post: its banner, stash and goal board (POW-M5-08). `hall` says whose. */
@@ -99,6 +101,8 @@ export interface FixtureDef {
   plot?: number;
   /** Plot: tiles across and down from its top left. The reeve's and Millbrook's are 2 x 3; a kitchen garden's are 1 x 2. */
   plotTiles?: readonly [number, number];
+  /** Stall: which of the two market street stalls it is (0 or 1). A counter in a house has none. */
+  stall?: number;
   /** Pen: its index in `state.husbandry.pens`. */
   pen?: number;
   /** Atlas sprite id drawn for it, with `closed` and `open` frames where it has two states. */
@@ -246,6 +250,21 @@ const LIST: readonly FixtureDef[] = [
   { kind: 'fixture.party_board', type: 'partyBoard', sprite: 'prop.party_board', size: 14 },
   // The market terminal on the market street (POW-M5-10).
   { kind: 'fixture.market_terminal', type: 'market', sprite: 'prop.market_terminal', size: 14 },
+  // The two day stalls on the market street (POW-M6-11).
+  {
+    kind: 'fixture.market_stall_0',
+    type: 'stall',
+    stall: 0,
+    sprite: 'prop.market_stall',
+    size: 14,
+  },
+  {
+    kind: 'fixture.market_stall_1',
+    type: 'stall',
+    stall: 1,
+    sprite: 'prop.market_stall',
+    size: 14,
+  },
   // The "Next" board at the Pit's north rim (POW-M5-30).
   { kind: 'fixture.pit_board', type: 'pitBoard', sprite: 'prop.pit_board', size: 12 },
   // Guild halls (POW-M5-08): Lantern Players and Hearth and Home in Hearthford, and the inn's back

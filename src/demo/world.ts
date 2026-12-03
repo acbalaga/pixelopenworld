@@ -33,6 +33,7 @@ import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
 import { isDish } from '../sim/cooking';
 import { MarketSheet } from '../ui/dom/marketSheet';
+import { StallSheet } from '../ui/dom/stallSheet';
 import { MARKET_STRINGS } from '../content/strings/market';
 import { EVENT_STRINGS } from '../content/strings/events';
 import { PLACE_NAMES } from '../content/chat/names';
@@ -603,7 +604,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !houseOpen &&
       !pieceOpen &&
       !penOpen &&
-      !marketOpen,
+      !marketOpen &&
+      !stallOpen,
     insets: () => readSafeInsets(probe),
   });
   let menuOpen = false;
@@ -1306,6 +1308,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
   });
+  // A market stall or the counter at home (M6-11).
+  let stallOpen = false;
+  const stallSheet = new StallSheet(root, {
+    read: () => ({ state, who }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      stallOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
   // The Pit's "Next" board (M5-30).
   let pitOpen = false;
   const pitSheet = new PitSheet(root, {
@@ -1911,6 +1923,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               );
             else if (e.type === 'giantGrew') notices.toast(FARM_STRINGS.giantGrew);
             else if (e.type === 'marketOpened') marketSheet.open();
+            else if (e.type === 'stallOpened') stallSheet.open(e.stall);
+            else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
+            else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
             // World events (M5-11): announced and begun in the System channel.
             else if (e.type === 'worldEventSoon') {
               const t = EVENT_STRINGS.soon[e.kind];

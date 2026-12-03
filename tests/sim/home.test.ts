@@ -209,13 +209,13 @@ describe('the placement rules', () => {
     expect(new Set(FULL_INN_LAYOUT.map((p) => p[0])).size).toBe(12);
   });
 
-  it('sixty pieces, each an item, each with a unique id and a footprint that fits a house', () => {
-    expect(PIECES).toHaveLength(60);
-    expect(new Set(PIECES.map((p) => p.id)).size).toBe(60);
+  it('sixty one pieces, each an item, each with a unique id and a footprint that fits a house', () => {
+    expect(PIECES).toHaveLength(61);
+    expect(new Set(PIECES.map((p) => p.id)).size).toBe(61);
     expect(INTERIORS.length).toBeGreaterThan(0);
   });
 
-  it('the placement rules hold for all sixty pieces in all four rotations, in every room', () => {
+  it('the placement rules hold for all sixty one pieces in all four rotations, in every room', () => {
     for (const r of INTERIORS)
       for (const p of PIECES)
         for (const rot of [0, 1, 2, 3]) {

@@ -106,6 +106,7 @@ describe('the save (M6-07)', () => {
     expect(s.home).toEqual(newHome());
     delete (s as { home?: unknown }).home;
     delete (s as { husbandry?: unknown }).husbandry;
+    delete (s as { shop?: unknown }).shop;
     // The six Millbrook plots came later (M6-25): the saves of these schemas had only the reeve's.
     s.farm.plots.length = 6;
     expect(hashState(s)).toBe(f.expectedHash);

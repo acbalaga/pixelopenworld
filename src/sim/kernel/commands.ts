@@ -106,6 +106,19 @@ export type Command =
       item?: string;
       seller?: number;
     }
+  /** The player's shop (M6-11): license, rent a stall day, stock a bag slot, price, clerk, collect. */
+  | {
+      type: 'shop';
+      op: 'license' | 'rent' | 'stock' | 'unstock' | 'price' | 'clerk' | 'collect';
+      venue?: 'stall' | 'counter';
+      slot?: number;
+      qty?: number;
+      price?: number;
+      line?: number;
+      day?: number;
+      stall?: number;
+      days?: number;
+    }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -396,6 +409,30 @@ export function validateCommand(raw: unknown): Validated {
         };
       }
       return { ok: false, reason: 'bad market action' };
+    }
+    case 'shop': {
+      const ops = ['license', 'rent', 'stock', 'unstock', 'price', 'clerk', 'collect'];
+      if (typeof r.op !== 'string' || !ops.includes(r.op)) return { ok: false, reason: 'bad shop action' };
+      const out: Record<string, unknown> = { type: 'shop', op: r.op };
+      if (r.venue !== undefined) {
+        if (r.venue !== 'stall' && r.venue !== 'counter') return { ok: false, reason: 'bad venue' };
+        out.venue = r.venue;
+      }
+      for (const [k, max] of [
+        ['slot', 63],
+        ['qty', 999],
+        ['price', 1_000_000],
+        ['line', 31],
+        ['day', 1_000_000],
+        ['stall', 1],
+        ['days', 30],
+      ] as const) {
+        if (r[k] === undefined) continue;
+        if (!Number.isInteger(r[k]) || (r[k] as number) < 0 || (r[k] as number) > max)
+          return { ok: false, reason: 'bad shop number' };
+        out[k] = r[k];
+      }
+      return { ok: true, command: out as unknown as Command };
     }
     case 'farm': {
       const ops = ['till', 'plant', 'water', 'fertilize', 'harvest'] as const;

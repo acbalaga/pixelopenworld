@@ -678,6 +678,7 @@ export const UI_STRINGS = {
       MAIL_IMPLAUSIBLE: 'The gifts from mail are more than the days played allow.',
       GUILD_IMPLAUSIBLE: 'The pay from guild goals is more than the weeks played allow.',
       PIT_HONOR: 'The Pit honor does not match the duels won there.',
+      SHOP_INCOME: 'The coin from shop sales is more than the stock sold.',
       MARKET_INCOME: 'The coin from market sales is more than the listings sold.',
       EVENT_IMPLAUSIBLE: 'The pay from world events is more than the events held allow.',
       CHAIN_BROKEN: 'The save and its backup do not follow on from each other.',

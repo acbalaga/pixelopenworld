@@ -817,6 +817,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 42, sim: serializeState(s) };
   },
+  /**
+   * 42 to 43 (POW-M6-11): the player's shop. A save from before has no license, rentals, stock,
+   * clerk or sales, so it starts with an empty shop, and no ledger tallies for it. Market listings
+   * made before carry no expiry hour and take one from the day they went up.
+   */
+  42: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 43, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

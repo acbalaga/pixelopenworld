@@ -286,6 +286,7 @@ describe('the save', () => {
     delete (before as { fishing?: unknown }).fishing;
     delete (before as { home?: unknown }).home;
     delete (before as { husbandry?: unknown }).husbandry;
+    delete (before as { shop?: unknown }).shop;
     // Newer than the fixture too: the Pit counts (M5-30).
     delete (before.mail.duels as { pit?: number }).pit;
     delete (before.mail.duels as { honor?: number }).honor;

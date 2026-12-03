@@ -49,3 +49,61 @@ export const SHOP_BALANCE = {
  * price reachable (opening price, a full haggle). With 150 and 50, that is 150 * 0.90 * 0.95 =
  * 128 against 50 * 1.10 = 55 for each 100 of value, so no loop of buy and sell makes coin.
  */
+
+/**
+ * The player's own shop (POW-M6-11, design/05 Economy). A day stall on the market street and a
+ * counter in the house. Sales accrue on the world clock, hour by hour, from foot traffic times the
+ * market's demand times a price factor, so online and offline play sell the same.
+ *
+ * The bound: a sale pays the price less the market's cut, and a price cannot be set above what keeps
+ * a sale under the cheapest an NPC shop ever sells the item for. So buying from a shop to sell from
+ * a stall never gains coin (checked for every item in tests/sim/shop.test.ts).
+ */
+export const PLAYER_SHOP = {
+  /** One-time license from Brin, in coin. */
+  licenseCost: 250,
+  /** Rent for one market-street day stall for one in-game day, in coin. */
+  stallRent: 40,
+  /** A stall can be booked this many days ahead (today included). */
+  stallDaysAhead: 3,
+  /** The share of days a Traveler already holds each of the two stalls, in percent. */
+  stallTakenPct: 35,
+  /** Bartering points that unlock the counter in the house. */
+  counterBartering: 15,
+  /** Lines of stock each venue holds. */
+  lines: { stall: 8, counter: 12 },
+  /**
+   * Buyers an in-game hour brings: a base for the people passing, and a share for each Traveler
+   * typically online in the hub (the population holds 18 to 48 online, so 30 is the middle).
+   */
+  traffic: { stall: 3.0, counter: 1.2 },
+  perOnline: { stall: 0.1, counter: 0.04 },
+  onlineAvg: 30,
+  /** A market day multiplies the traffic of the stall and the counter alike. */
+  marketDayTraffic: 1.6,
+  /**
+   * The price factor is 1 at or under the market price and falls smoothly to 0 at `cutoff` times it:
+   * `((cutoff - r) / (cutoff - 1)) ** steep` for a price `r` times the market's.
+   */
+  priceCutoff: 1.6,
+  priceSteep: 2,
+  /** Demand follows the market price against its base, kept between these. */
+  demandRange: [0.6, 1.6] as readonly [number, number],
+  /** A maker's mark sells this much faster. */
+  markBoost: 1.5,
+  /** Fine, Superior and Masterwork goods sell this much faster. */
+  qualityBoost: [1, 1.1, 1.25, 1.5] as readonly number[],
+  /** The clerk's wage per in-game day, and how many days can be paid ahead. */
+  clerkWage: 30,
+  clerkDaysAhead: 7,
+  /** Hours of an away gap the clerk sells through (the rest are lost, as with the market). */
+  clerkCatchUpHours: 24 * 7,
+  /** A listing on the terminal stays up this many in-game days, then goes to the collection box. */
+  listingDays: 3,
+  /** The box holds this many stacks. */
+  boxSlots: 24,
+  /** The sales log keeps this many lines. */
+  logLines: 20,
+  /** The hub: Hearthford, in region tiles. The player must be inside it for the shop to sell without a clerk. */
+  hub: { x0: 164, y0: 164, x1: 164 + 56, y1: 164 + 56 },
+} as const;

@@ -54,6 +54,10 @@ export interface Ledger {
   /** Goods collected from pens, and pens cleaned (M6-03). Bound the items made by `animal`. */
   animalGoods?: number;
   penCleans?: number;
+  /** The player's shop (M6-11): items stocked, by item; items sold and the coin they fetched. */
+  itemsStocked?: Tally;
+  stallSoldQty?: Tally;
+  stallSoldValue?: number;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -61,6 +65,7 @@ export type CoinSource =
   | 'loot'
   | 'chest'
   | 'request'
+  | 'stall'
   | 'sale'
   | 'echo'
   | 'seed'
@@ -80,7 +85,10 @@ export type CoinSink =
   | 'mill'
   | 'travel'
   | 'animal'
-  | 'house';
+  | 'house'
+  | 'license'
+  | 'rent'
+  | 'wage';
 export type ItemSource =
   | 'start'
   | 'loot'

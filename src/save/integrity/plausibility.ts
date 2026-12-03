@@ -12,6 +12,7 @@ import {
   COUNT_SLACK,
   GATHER_ITEMS_PER_SECOND,
   HARVEST_BOUND,
+  SHOP_BOUND,
   KILLS_PER_SECOND_MAX,
   PLAY_SLACK_SECONDS,
   coinCeiling,
@@ -157,6 +158,12 @@ export function plausibility(v: View): Reason[] {
   const units = sum(ledger.itemsMade.harvest ?? {});
   if (units > harvests * HARVEST_BOUND.perHarvest)
     fail('HARVEST_IMPLAUSIBLE', `${units} crops from ${harvests} harvests`);
+  // SHOP SALES (M6-11). Units sold cannot pass what the foot traffic allows in the world hours the
+  // save has lived, at the busiest venue mix, and each unit fetches at most the price ceiling.
+  const shopUnits = sum(ledger.stallSoldQty ?? {});
+  const shopHours = Math.ceil(Math.max(elapsed, seconds) / SHOP_BOUND.realSecondsPerHour) + 1;
+  if (shopUnits > shopHours * SHOP_BOUND.perHour)
+    fail('SHOP_INCOME', `${shopUnits} units sold in ${shopHours} hours`);
   // POTTED HERBS (M6-13). A pot gives one herb every `potHerbDays` of world time, and a room holds
   // at most `interior.w * interior.h` of them, so no save can have more than that many pots growing.
   const pots = sum(ledger.itemsMade.pot ?? {});
