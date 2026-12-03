@@ -344,10 +344,11 @@ export const FURNITURE_ART: Readonly<Record<string, Art>> = {
     }
   },
   small_tree: (im, w, h) => {
-    im.rect(6, h - 12, 9, h - 2, WOOD[1]);
+    im.rect(7, 12, 8, h - 2, WOOD[1]);
     pot(im, 3, w - 4, h);
-    disc(im, 8, 8, 6, LEAF);
-    disc(im, 5, 11, 3, LEAF);
+    disc(im, 8, 8, 7, LEAF);
+    disc(im, 4, 12, 3, LEAF);
+    disc(im, 12, 12, 3, LEAF);
   },
   hanging_basket: (im, w) => {
     line(im, 3, 0, 7, 5, METAL[1]);
