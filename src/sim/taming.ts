@@ -10,7 +10,6 @@ import { centerPx, foes, newFighter, nearestInArc, startAttack } from './combat/
 import { destroy, getComp, isAlive, setComp, spawn, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { dirStep, px, SUBPX } from './kernel/fixed';
-import { mountSpeed } from './mount';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { contextTarget } from './systems/interact';

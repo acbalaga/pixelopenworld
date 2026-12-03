@@ -28,6 +28,7 @@ import type { Inventory, ItemStack, SimState, Storage } from './state';
 import { activeMods, applyMods, modPct, stackMods } from './mods';
 import { contextTarget } from './systems/interact';
 import { pressGather, startGather } from './gathering';
+import { pressTame } from './taming';
 import { setReel } from './fishing';
 import { crafting, holdStep, repair, startCraft, tapStep, tracePoint } from './crafting';
 import { STATIONS } from '../content/items/stations';
@@ -539,6 +540,11 @@ function interact(state: SimState, who: EntityId): void {
   }
   if (g) {
     pressGather(state, who);
+    return;
+  }
+  // A hand held out (M6-06): the press lands the try.
+  if (state.tameTry?.who === who) {
+    pressTame(state, who);
     return;
   }
   if (!idle(state, who)) return;

@@ -116,6 +116,8 @@ export type TrialObjective =
   | { kind: 'harvest'; distinct: number; minQuality: Quality }
   /** Collect goods from `kinds` different kinds of animal, each from a pen with an animal at `minHearts` or more (M6-03). */
   | { kind: 'tend'; kinds: number; minHearts: number }
+  /** Tame creatures whose conditions differ: `conditions` different kinds of condition (M6-06). */
+  | { kind: 'tame'; conditions: number }
   /** Read `count` different tablets from this list (copying what they say). */
   | { kind: 'read'; fixtures: string[]; count: number };
 

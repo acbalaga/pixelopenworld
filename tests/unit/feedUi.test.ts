@@ -41,7 +41,7 @@ describe('feeding in the Bag and the Bestiary (M4-05)', () => {
     const slot = slotOf(r.s, r.me, 'item.raw_meat');
     expect(itemDetail(r.s, r.me, slot)!.actions).not.toContain('feed');
     r.place('creature.moorhound', 16);
-    expect(itemDetail(r.s, r.me, slot)!.actions).toEqual(['feed', 'drop']);
+    expect(itemDetail(r.s, r.me, slot)!.actions).toEqual(['feed', 'tame', 'drop']);
     // Cooked or raw, a food item that also feeds the avatar keeps its Use.
     addItem(inv, 'item.roast_meat', 1);
     const roast = slotOf(r.s, r.me, 'item.roast_meat');

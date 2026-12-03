@@ -112,9 +112,6 @@ function pressMiddle(r: Rig): void {
   r.run(1, [{ type: 'tame', op: 'press' }]);
 }
 
-const reasons = (r: Rig): string[] =>
-  r.events.flatMap((e) => (e.type === 'tameDenied' ? [e.why] : []));
-
 describe('the tameables', () => {
   it('are the eight of Dawnmeadow, each with food that exists and a creature that exists', () => {
     expect(Object.keys(TAMEABLES)).toHaveLength(8);

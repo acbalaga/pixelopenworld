@@ -91,6 +91,8 @@ export interface PowDevApi {
   stageShop(): void;
   /** Brin at two hearts, a few friends begun, and a gift in the bag, for a screenshot (POW-M6-09). */
   stageHearts(): void;
+  /** Dev only (M6-06): owns a ram and a moorhound; brings one out, riding it or not (POW-M6-06). */
+  stageCompanion(kind: 'ram' | 'moorhound', ride: boolean): void;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
   fishing(): {
     phase: string;
@@ -239,6 +241,22 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       ];
       for (const [npc, n] of pts) addPoints(state, who, npc, n);
       give(state, who, 'item.honey_cake', 2, 'start');
+    },
+    stageCompanion(kind, ride) {
+      const tm = state.taming;
+      if (!tm.owned.some((c) => c.kind === kind)) {
+        tm.owned.push({
+          id: tm.next,
+          kind,
+          name: kind === 'ram' ? 'Bramble' : 'Tarn',
+          goodDays: 0,
+          role: kind === 'ram' ? 'ride' : 'fight',
+          countedDay: -1,
+        });
+        tm.next += 1;
+      }
+      tm.active = tm.owned.find((c) => c.kind === kind)!.id;
+      tm.mounted = ride;
     },
     stageShop() {
       const sh = state.shop;

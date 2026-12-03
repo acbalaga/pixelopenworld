@@ -51,6 +51,10 @@ import { factsOf } from '../../sim/rankings/system';
 import { FriendsPanel } from './friendsPanel';
 import { HEART_STRINGS } from '../../content/strings/hearts';
 import { heartsView } from '../menu/heartsModel';
+import { companionsView } from '../menu/companionsModel';
+import { TAMING } from '../../content/balance/taming';
+import { validCompanionName } from '../../sim/tamingState';
+import { TAMING_STRINGS } from '../../content/strings/taming';
 import { RoomPanel } from './roomPanel';
 import { homeView } from '../menu/homeModel';
 import { RankingsPanel } from './rankingsPanel';
@@ -412,6 +416,7 @@ export class MenuSheet {
           chronicleLines(state, who),
           bestiaryView(state, who),
           heartsView(state),
+          companionsView(state),
           closed,
           this.detail?.kind === 'request' || this.detail?.kind === 'trial' ? this.detail.id : '',
         ]);
@@ -597,7 +602,8 @@ export class MenuSheet {
         lines.length +
         bestiary.rows.length +
         fishes.rows.length +
-        heartsView(state).rows.length ===
+        heartsView(state).rows.length +
+        companionsView(state).rows.length ===
       0
     ) {
       put(this.body, emptyState(S.chronicleEmpty));
@@ -740,6 +746,91 @@ export class MenuSheet {
           b,
         );
       }
+    }
+    const cv = companionsView(state);
+    if (cv.rows.length > 0) {
+      const ul = el('ul', 'pow-companions');
+      for (const r of cv.rows) {
+        const li = el('li', 'pow-companion-row');
+        const btn = (
+          label: string,
+          key: string,
+          msg: Parameters<typeof this.deps.send>[0],
+        ): HTMLElement => {
+          const b = el('button', 'pow-button', label);
+          (b as HTMLButtonElement).type = 'button';
+          b.dataset.key = `${key}-${r.id}`;
+          b.addEventListener('click', () => this.deps.send(msg));
+          return b;
+        };
+        put(
+          li,
+          el('span', 'pow-hearts-name', `${r.name} (${r.species})`),
+          el(
+            'span',
+            'pow-hearts-count',
+            `${r.label}. ${r.out ? TAMING_STRINGS.out : TAMING_STRINGS.stable}`,
+          ),
+          el('span', 'pow-hearts-next', r.roleLine),
+        );
+        const row = el('div', 'pow-companion-buttons');
+        put(
+          row,
+          r.out
+            ? btn(TAMING_STRINGS.away, 'away', { type: 'companion', op: 'away' })
+            : btn(TAMING_STRINGS.bring, 'out', { type: 'companion', op: 'out', id: r.id }),
+        );
+        if (r.canRide)
+          put(
+            row,
+            r.mounted
+              ? btn(TAMING_STRINGS.dismount, 'dismount', { type: 'companion', op: 'dismount' })
+              : btn(TAMING_STRINGS.mount, 'mount', { type: 'companion', op: 'mount' }),
+          );
+        if (r.roles.length > 1)
+          for (const ro of r.roles)
+            if (!ro.on)
+              put(
+                row,
+                btn(ro.label, `role-${ro.role}`, {
+                  type: 'companion',
+                  op: 'role',
+                  id: r.id,
+                  role: ro.role,
+                }),
+              );
+        const rn = el('button', 'pow-button', TAMING_STRINGS.rename);
+        rn.type = 'button';
+        rn.dataset.key = `rename-${r.id}`;
+        rn.addEventListener('click', () => {
+          li.replaceChildren();
+          const form = el('form', 'pow-map-form');
+          const input = el('input', 'pow-map-input');
+          input.type = 'text';
+          input.maxLength = TAMING.nameMax;
+          input.value = r.name;
+          input.autocomplete = 'off';
+          input.setAttribute('aria-label', TAMING_STRINGS.nameHint);
+          // Keys typed here never reach the game.
+          input.addEventListener('keydown', (e) => e.stopPropagation());
+          const ok = el('button', 'pow-button', TAMING_STRINGS.rename);
+          ok.type = 'submit';
+          ok.dataset.key = `rename-ok-${r.id}`;
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = input.value.trim();
+            if (!validCompanionName(name)) return;
+            this.deps.send({ type: 'companion', op: 'name', id: r.id, name });
+          });
+          put(form, input, ok);
+          li.appendChild(form);
+          input.focus();
+        });
+        put(row, rn);
+        put(li, row);
+        put(ul, li);
+      }
+      put(this.body, header(TAMING_STRINGS.title), ul);
     }
     if (lines.length > 0) {
       const ul = el('ul', 'pow-chronicle');
@@ -1241,7 +1332,10 @@ export class MenuSheet {
               label: a === 'use' ? d.useLabel : S.actions[a],
               key: `act-${a}`,
               primary: true,
-              onClick: () => this.deps.send({ type: a, slot }),
+              onClick: () =>
+                this.deps.send(
+                  a === 'tame' ? { type: 'tame', op: 'begin', slot } : { type: a, slot },
+                ),
             },
     );
     // The primary action sits last, on the thumb side.
