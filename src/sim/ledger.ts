@@ -58,6 +58,11 @@ export interface Ledger {
   itemsStocked?: Tally;
   stallSoldQty?: Tally;
   stallSoldValue?: number;
+  /** The fair (M6-10): tokens earned and spent, fair goods bought by item, giants harvested. */
+  fairTokensEarned?: number;
+  fairTokensSpent?: number;
+  fairGoods?: Tally;
+  giants?: number;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -72,7 +77,8 @@ export type CoinSource =
   | 'mailGift'
   | 'guildRequest'
   | 'marketSale'
-  | 'eventReward';
+  | 'eventReward'
+  | 'tip';
 export type CoinSink =
   | 'purchase'
   | 'echo'
@@ -109,7 +115,8 @@ export type ItemSource =
   | 'animal'
   | 'pot'
   | 'grant'
-  | 'seed';
+  | 'seed'
+  | 'fair';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {

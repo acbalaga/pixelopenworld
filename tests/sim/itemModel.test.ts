@@ -306,7 +306,7 @@ describe('item set', () => {
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));
     expect(all.length).toBeGreaterThanOrEqual(110);
-    expect(all.length).toBeLessThanOrEqual(180);
+    expect(all.length).toBeLessThanOrEqual(190);
     const n = (f: (i: (typeof all)[number]) => boolean) => all.filter(f).length;
     expect(n((i) => i.tool !== undefined)).toBe(10);
     expect(n((i) => i.category === 'material')).toBe(44);

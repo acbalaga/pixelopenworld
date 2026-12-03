@@ -114,6 +114,17 @@ export type Command =
       item?: string;
       slot?: number;
     }
+  /** The harvest fair (M6-10): enter a contest (a bag slot for cooking and crop), buy a good, weigh in. */
+  | {
+      type: 'fair';
+      op: 'enter' | 'buy' | 'claim' | 'race' | 'pit' | 'perform';
+      contest?: string;
+      slot?: number;
+      item?: string;
+      song?: string;
+      hits?: number;
+      beats?: number;
+    }
   /** The player's shop (M6-11): license, rent a stall day, stock a bag slot, price, clerk, collect. */
   | {
       type: 'shop';
@@ -442,6 +453,37 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: true, command: { type: 'heart', op: 'gift', npc: r.npc, item: r.item } };
       }
       return { ok: true, command: { type: 'heart', op: r.op, npc: r.npc } };
+    }
+    case 'fair': {
+      const ops = ['enter', 'buy', 'claim', 'race', 'pit', 'perform'];
+      if (typeof r.op !== 'string' || !ops.includes(r.op)) return { ok: false, reason: 'bad fair action' };
+      const out: Record<string, unknown> = { type: 'fair', op: r.op };
+      if (r.contest !== undefined) {
+        if (typeof r.contest !== 'string' || !/^[a-z]{3,12}$/.test(r.contest))
+          return { ok: false, reason: 'bad contest' };
+        out.contest = r.contest;
+      }
+      if (r.item !== undefined) {
+        if (typeof r.item !== 'string' || !/^item\.[a-z0-9_]{1,40}$/.test(r.item))
+          return { ok: false, reason: 'bad item' };
+        out.item = r.item;
+      }
+      if (r.song !== undefined) {
+        if (typeof r.song !== 'string' || !/^song\.[a-z0-9_]{1,30}$/.test(r.song))
+          return { ok: false, reason: 'bad song' };
+        out.song = r.song;
+      }
+      for (const [k, max] of [
+        ['slot', 63],
+        ['hits', 64],
+        ['beats', 64],
+      ] as const) {
+        if (r[k] === undefined) continue;
+        if (!Number.isInteger(r[k]) || (r[k] as number) < 0 || (r[k] as number) > max)
+          return { ok: false, reason: 'bad fair number' };
+        out[k] = r[k];
+      }
+      return { ok: true, command: out as unknown as Command };
     }
     case 'shop': {
       const ops = ['license', 'rent', 'stock', 'unstock', 'price', 'clerk', 'collect'];

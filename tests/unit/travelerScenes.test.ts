@@ -15,6 +15,7 @@ import { GLYPHS } from '../../src/content/chat/glyphs';
 import { RUMORS } from '../../src/content/chat/rumors';
 import { identitiesOf } from '../../src/sim/travelers/generate';
 import { hold, stagedSeeds, topPoints, type Cast } from '../support/stage';
+import { FOUNTAIN_SPOT } from '../../src/content/balance/travelers';
 
 /**
  * Small scenes (POW-M5-27): fountain wishes, inn dance-offs, camp ghost stories and arguments with
@@ -127,7 +128,7 @@ describe('an evening in Hearthford', () => {
   const idea = (s: Seen, kind: string): number =>
     [...s.templates].filter(([id]) => kindOf(id) === kind).reduce((a, [, n]) => a + n, 0);
 
-  it(`rate check: a wish at the well on ${RATE.wish} of ${RATE.seeds} seeds, under the cap, with the toss showing`, () => {
+  it(`rate check: a wish at the fountain on ${RATE.wish} of ${RATE.seeds} seeds, under the cap, with the toss showing`, () => {
     let hits = 0;
     let tossed = 0;
     for (let seed = 1; seed <= RATE.seeds; seed++) {
@@ -251,20 +252,32 @@ describe('a staged scene', () => {
       .filter((slot) => slot >= 24 && ok(slot))
       .slice(0, n);
 
-  it('a wish at the well, by one of the cast, with the toss showing', () => {
+  it('a wish at the fountain and never at the well, by one of the cast, with the toss showing', () => {
     for (const seed of stagedSeeds()) {
       const s = world(seed, centre('hearthford.square'), 19, 9000);
       const cast: Cast = { slots: pick(seed, 3), place: 'hearthford.square' };
       staged(s, cast);
       let toss = false;
+      const tossAt: { x: number; y: number }[] = [];
       const seen = run(
         s,
         14_400,
         () => {
-          for (const v of travelerViews(s)) if (v.glyph === '*' || v.glyph === '+') toss = true;
+          for (const v of travelerViews(s))
+            if (v.glyph === '*' || v.glyph === '+') {
+              toss = true;
+              tossAt.push({ x: v.x, y: v.y });
+            }
         },
         cast,
       );
+      // POW-M6-10: the coin lands at the fountain (196, 198), never at the well (185, 196).
+      const fountain = { x: FOUNTAIN_SPOT.x * 16 + 8, y: FOUNTAIN_SPOT.y * 16 + 14 };
+      const well = { x: 185 * 16 + 8, y: 196 * 16 + 8 };
+      for (const t of tossAt) {
+        expect(Math.hypot(t.x - fountain.x, t.y - fountain.y), `seed ${seed}`).toBeLessThan(40);
+        expect(Math.hypot(t.x - well.x, t.y - well.y), `seed ${seed}`).toBeGreaterThan(80);
+      }
       const wishes = startsOf(seen, 'wish');
       expect(wishes.length, `seed ${seed}`).toBeGreaterThan(0);
       for (const w of wishes) expect(cast.slots, `seed ${seed}`).toContain(w.slot);

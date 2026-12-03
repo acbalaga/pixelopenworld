@@ -442,7 +442,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     firmness: 25,
     purse: { start: 60, max: 120 },
     stock: [
-      ...PIECES.filter((p) => p.soldBy !== 'mara').map((p) => ({ item: p.item, max: 3 })),
+      ...PIECES.filter((p) => p.soldBy !== 'mara' && p.soldBy !== 'fair').map((p) => ({ item: p.item, max: 3 })),
       // Two pattern books (POW-M6-30): one copy each, like the cookbooks.
       { item: PATTERN_BOOKS.carpenter.item, max: 1 },
       { item: PATTERN_BOOKS.weaver.item, max: 1 },

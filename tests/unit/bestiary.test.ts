@@ -133,6 +133,7 @@ describe('schema 26 to 27 migration (the Bestiary)', () => {
     delete (s as { husbandry?: unknown }).husbandry;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { fair?: unknown }).fair;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);

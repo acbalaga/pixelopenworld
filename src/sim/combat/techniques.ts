@@ -1,3 +1,4 @@
+import { partyCourage } from '../performance';
 import { SKILLS_BALANCE } from '../../content/balance/skills';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
@@ -321,6 +322,7 @@ export function channelSystem(state: SimState): void {
     if (state.tick < ch.until) continue;
     state.entities.comps.channel[who] = null;
     for (const e of tech.effects ?? []) if (e.kind === 'dazeNear') dazeNear(state, who, e);
+    if (tech.id === 'technique.performance_hum') partyCourage(state, who);
     emit(state.events, { type: 'perform', who, technique: tech.id });
   }
 }

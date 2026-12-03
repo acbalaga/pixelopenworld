@@ -651,6 +651,8 @@ export const UI_STRINGS = {
       HARVEST_IMPLAUSIBLE: 'More was harvested than the field could have grown.',
       QUIVER_IMPLAUSIBLE: 'The quiver holds more arrows than were ever made, bought or granted.',
       ANIMAL_IMPLAUSIBLE: 'More came from the pens than the animals could have given.',
+      FAIR_TOKENS: 'The fair tokens do not add up to what the fairs could have paid.',
+      TIP_IMPLAUSIBLE: 'More tips were taken than the days allow.',
       MILL_MISMATCH: 'The flour milled does not match what the mill was paid.',
       HOME_LAYOUT: 'The furniture in a room breaks the rules of the room.',
       HOUSE_UNPAID: 'A house is owned that was never paid for, or furnished that is not owned.',

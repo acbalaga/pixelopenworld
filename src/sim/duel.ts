@@ -8,6 +8,7 @@ import type { SimState } from './state';
 import { crowdOf } from './travelers/crowd';
 import { regardNow } from './travelers/social';
 import { pitWin, playerInPit } from './pitBouts';
+import { fairBout } from './festival';
 
 /**
  * Duels (POW-M5-12, design/07 Rivals and duels). A duel is non-lethal: the first to lose 30% of
@@ -112,6 +113,8 @@ function endDuel(state: SimState, result: 'player' | 'traveler' | 'draw'): void 
   const herPools = getComp(state.entities, d.ent, 'pools');
   if (herPools) herPools.hp = Math.min(herPools.hpMax, Math.max(herPools.hp, d.hp0.them));
   const myPools = me === null ? undefined : getComp(state.entities, me, 'pools');
+  if (d.pit && myPools) fairBout(state, result, Math.round((1 - lost(d.hp0.me, myPools.hp)) * 100));
+  else if (d.pit) fairBout(state, result, 0);
   if (myPools) myPools.hp = Math.min(myPools.hpMax, Math.max(myPools.hp, d.hp0.me));
   if (result === 'player') {
     state.mail.duels.wins++;

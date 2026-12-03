@@ -747,8 +747,11 @@ export const YARD = {
   place: 'hearthford.guard_yard',
   chance: { Newbie: 0.3, Casual: 0.2 } as Partial<Record<Archetype, number>>,
 } as const;
-/** The tile south of the square's well, where wishes are made (POW-M5-27). It is open cobble. */
-export const WELL_SPOT = { x: 185, y: 198 } as const;
+/**
+ * The tile south of the square's fountain, where wishes are made (POW-M5-27, moved from the well by
+ * POW-M6-10). It is open cobble.
+ */
+export const FOUNTAIN_SPOT = { x: 196, y: 198 } as const;
 /**
  * The Pit (POW-M5-29). Once the player has slid the crates aside (journal flag `flag.pit_open`), a
  * Traveler who likes a duel may spend a social stretch there: any bold Traveler, the members of The

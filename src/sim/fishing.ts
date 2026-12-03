@@ -13,6 +13,7 @@ import { give, removeItem, useTool } from './items';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { dayPhase, seasonOf } from './time';
+import { onFishLanded } from './festival';
 
 /**
  * The fishing minigame (POW-M6-05), pure and on the sim clock. A cast waits for a bite (`wait`
@@ -243,6 +244,7 @@ export function land(
     place,
     record: better,
   });
+  onFishLanded(state, f.size);
   give(state, who, f.item, 1, 'gather', q ? { q } : {});
   if (g.tool >= 0) useTool(state, who, g.tool, def.tag);
   const tier = fd?.legend ? 3 : 1;

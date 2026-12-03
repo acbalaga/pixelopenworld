@@ -94,7 +94,7 @@ describe('Dawnmeadow secrets (M4-11)', () => {
     expect(flags(s, me)).toContain('secret.painter');
   });
 
-  it('bell stone and spring grotto: want Performance 15 and Athletics 20', () => {
+  it('bell stone and spring grotto: want Performance 15 with a song, and Athletics 20', () => {
     const { s, me } = world();
     spawnFixture(s, 'fixture.sec_bell_vigil', 10, 10);
     spawnFixture(s, 'fixture.sec_lark_vigil', 10, 10);
@@ -105,8 +105,12 @@ describe('Dawnmeadow secrets (M4-11)', () => {
     sk.points['skill.performance'] = 15;
     sk.points['skill.athletics'] = 20;
     at(s, minute(5));
-    expect(flags(s, me)).toContain('secret.bell_stone');
     expect(flags(s, me)).toContain('secret.lark_grotto');
+    // The bell stone wants a song (POW-M6-10, regions/01 section 13): standing there is not enough.
+    expect(flags(s, me)).not.toContain('secret.bell_stone');
+    s.performed = { song: 'song.bell_toll', tick: s.tick, who: me };
+    at(s, minute(5));
+    expect(flags(s, me)).toContain('secret.bell_stone');
   });
 
   it('beekeeper: the gate wants a honey cake', () => {

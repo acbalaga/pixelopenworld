@@ -29,6 +29,25 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     bag: 'gear',
     equip: { slot: 'off' },
   }),
+  // The lute and the drum (POW-M6-10): off-hand instruments, made at the carpentry bench.
+  item('item.lute_oak', 'misc', {
+    value: 45,
+    tier: 2,
+    quality: true,
+    durability: 60,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'off' },
+  }),
+  item('item.drum_hide', 'misc', {
+    value: 30,
+    tier: 1,
+    quality: true,
+    durability: 60,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'off' },
+  }),
   // A recipe scroll: read it to learn the recipe (M3-10). Sold by Brin.
   item('item.scroll_sword_iron', 'misc', {
     value: 40,

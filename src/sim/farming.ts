@@ -348,6 +348,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
     give(state, who, c.result, F.giant.qty, 'harvest', { q: F.giant.quality });
     const mw = l.masterworks;
     mw[c.result] = (mw[c.result] ?? 0) + F.giant.qty;
+    l.giants = (l.giants ?? 0) + 1;
     for (const k of square) {
       const q = state.farm.plots[k];
       if (!q) continue;

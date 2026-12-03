@@ -30,8 +30,17 @@ const OUTFIT_RAGGED: ItemDef = item('item.outfit_ragged', 'armor', {
   equip: { slot: 'body', defense: 0, doll: { top: 'tunic' } },
 });
 
+/** The fair's hat (POW-M6-10): bought with fair tokens, worn for how it looks. */
+const FAIR_HAT: ItemDef = item('item.fair_hat', 'armor', {
+  value: 20,
+  tier: 1,
+  noWear: true,
+  equip: { slot: 'head', defense: 0 },
+});
+
 export const ARMOR_ITEMS: readonly ItemDef[] = [
   OUTFIT_RAGGED,
+  FAIR_HAT,
   // Shields.
   piece('item.shield_wood', 'off', 1, 3, 25, 70, { offHand: 'shield' }),
   piece('item.shield_buckler', 'off', 1, 2, 18, 60, { offHand: 'shield' }),

@@ -415,6 +415,53 @@ export const FURNITURE_ART: Readonly<Record<string, Art>> = {
       im.rect(x, h - 13, x + 1, h - 10, x % 8 ? ROSE[2] : CREAM[2]);
     im.set(w >> 1, h - 11, GOLD[3]);
   },
+  fair_bunting: (im, w) => {
+    im.rect(1, 2, w - 2, 2, WOOD[1]);
+    for (let x = 2; x < w - 3; x += 4) {
+      im.rect(x, 3, x + 2, 6, x % 8 ? ROSE[2] : GOLD[2]);
+      im.rect(x + 1, 7, x + 1, 8, x % 8 ? ROSE[1] : GOLD[1]);
+    }
+  },
+  fair_scarecrow: (im, w, h) => {
+    im.rect(w >> 1, 4, w >> 1, h - 1, WOOD[1]);
+    im.rect(2, 12, w - 3, 13, WOOD[2]);
+    im.rect(4, 11, w - 5, 20, RUST[2]);
+    im.rect(5, 3, w - 6, 9, GOLD[3]);
+    im.rect(4, 1, w - 5, 3, WOOD[3]);
+    im.set(7, 6, STONE[0]);
+    im.set(10, 6, STONE[0]);
+  },
+  fair_wreath: (im, w, h) => {
+    disc(im, w >> 1, h >> 1, 5, LEAF);
+    disc(im, w >> 1, h >> 1, 2, STONE);
+    im.set(5, 4, RUST[3]);
+    im.set(10, 9, RUST[3]);
+    im.set(7, 11, GOLD[3]);
+  },
+  fair_lantern_string: (im, w) => {
+    im.rect(1, 2, w - 2, 2, STONE[1]);
+    for (let x = 4; x < w - 3; x += 8) {
+      im.rect(x, 3, x + 3, 8, GOLD[2]);
+      im.rect(x + 1, 4, x + 2, 7, FIRE[3]);
+    }
+  },
+  fair_hay_seat: (im, w, h) => {
+    im.rect(1, h - 10, w - 2, h - 2, GOLD[2]);
+    im.rect(1, h - 10, w - 2, h - 9, GOLD[3]);
+    for (let x = 3; x < w - 3; x += 3) im.set(x, h - 6, GOLD[1]);
+    im.rect(1, h - 5, w - 2, h - 4, RUST[2]);
+  },
+  fair_pumpkin_lamp: (im, w, h) => {
+    im.rect(1, h - 11, w - 2, h - 2, FIRE[2]);
+    im.rect(2, h - 12, w - 3, h - 12, FIRE[2]);
+    im.rect(1, h - 11, 3, h - 3, FIRE[1]);
+    im.rect(w - 4, h - 11, w - 2, h - 3, FIRE[1]);
+    for (const x of [5, 8, 11]) im.rect(x, h - 11, x, h - 3, FIRE[1]);
+    im.rect(7, h - 15, 8, h - 12, LEAF[1]);
+    im.rect(4, h - 9, 5, h - 8, GOLD[3]);
+    im.rect(10, h - 9, 11, h - 8, GOLD[3]);
+    im.rect(5, h - 5, 10, h - 4, GOLD[3]);
+  },
   rocking_horse: (im, w, h) => {
     im.rect(1, h - 2, w - 2, h - 1, WOOD[1]);
     im.rect(4, h - 10, w - 5, h - 4, WOOD[3]);

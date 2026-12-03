@@ -6,7 +6,7 @@ import {
   PIT,
   TRAVEL_TILES_PER_MINUTE,
   TRAVELER_COUNT,
-  WELL_SPOT,
+  FOUNTAIN_SPOT,
 } from '../../content/balance/travelers';
 import { PATH_LIST } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
@@ -706,8 +706,8 @@ export function startScene(
   return true;
 }
 
-/** The tile south of the well, as the spot to stand at to make a wish. */
-const WELL_PX = { x: WELL_SPOT.x * TILE + 8, y: WELL_SPOT.y * TILE + 14 };
+/** The tile south of the fountain, as the spot to stand at to make a wish. */
+const FOUNTAIN_PX = { x: FOUNTAIN_SPOT.x * TILE + 8, y: FOUNTAIN_SPOT.y * TILE + 14 };
 
 /** True while a Traveler is shown asleep: AFK for five in-game minutes and not poked awake (M5-31). */
 export const isAsleep = (ent: TravelerEnt): boolean =>
@@ -806,9 +806,9 @@ export function entityTick(state: SimState, crowd: Crowd): void {
         if (fire) facing = cardinal(fire.x - (goal?.x ?? x), fire.y - (goal?.y ?? y), ent.face);
       }
     }
-    // A wish: walk to the well, face it, and toss a coin.
+    // A wish: walk to the fountain, face it, and toss a coin.
     if (ent.scene?.kind === 'wish' && d.eta === 0) {
-      goal = WELL_PX;
+      goal = FOUNTAIN_PX;
       facing = 0;
     }
     if (!goal) {
@@ -895,9 +895,9 @@ export interface TravelerView {
 /** Every promoted Traveler, in draw order (by y), for the renderer. */
 /** The doll animation an emote plays, and the pixel text shown with it. Poses reuse the doll's frames. */
 const EMOTE_POSE: Readonly<Record<string, string>> = {
-  wave: 'work_reach',
+  wave: 'gest_wave',
   cheer: 'work_swing',
-  bow: 'hurt',
+  bow: 'gest_bow',
   laugh: 'idle',
   sleep: 'hurt',
 };
@@ -924,7 +924,9 @@ export function travelerViews(state: SimState): TravelerView[] {
     if (f.state === 'attack') anim = 'attack';
     else if (f.state === 'hurt' || f.state === 'stagger' || f.state === 'dead') anim = 'hurt';
     else if (pose !== undefined) anim = pose;
-    else if (ent.mode === 'walk' || ent.mode === 'dance') anim = 'walk';
+    else if (ent.mode === 'dance') anim = 'gest_dance';
+    else if (ent.mode === 'sit') anim = 'gest_sit';
+    else if (ent.mode === 'walk') anim = 'walk';
     else if (ent.mode === 'gather' || ent.mode === 'craft') anim = ent.work;
     else anim = 'idle';
     out.push({

@@ -317,6 +317,7 @@ describe('schema 43 to 44 (POW-M6-09)', () => {
     expect(s.friends.pts).toEqual({});
     expect(s.friends.partner).toBeNull();
     delete (s as { friends?: unknown }).friends;
+    delete (s as { fair?: unknown }).fair;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

@@ -117,6 +117,8 @@ export const TILESET: readonly string[] = [
   'tile.reeds_1',
   // Appended (G6a playtest): the lit doorway of the inn stairs.
   'tile.door_open',
+  // POW-M6-10: the ring of the square's fountain.
+  'tile.fountain_rim',
 ];
 
 /** Tile id for a tile definition id. Throws for unknown ids. */

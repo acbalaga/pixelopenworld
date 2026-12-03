@@ -106,7 +106,13 @@ export const SECRET_FIXTURES: readonly FixtureDef[] = [
   {
     kind: 'fixture.sec_sundial_vigil',
     type: 'vigil',
-    secret: { radius: 24, flag: 'secret.sundial', minutes: [17, 21], weather: 'clear' },
+    secret: {
+      radius: 24,
+      flag: 'secret.sundial',
+      minutes: [17, 21],
+      weather: 'clear',
+      song: 'song.sundial_hymn',
+    },
   },
   {
     kind: 'fixture.sec_bell_vigil',
@@ -115,6 +121,8 @@ export const SECRET_FIXTURES: readonly FixtureDef[] = [
       radius: 24,
       flag: 'secret.bell_stone',
       need: { skill: 'skill.performance', points: 15 },
+      song: 'song.bell_toll',
+      songOnly: true,
     },
   },
   {

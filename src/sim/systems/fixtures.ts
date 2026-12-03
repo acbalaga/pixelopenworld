@@ -481,6 +481,9 @@ export function interactFixture(state: SimState, who: EntityId): void {
     case 'guildHall':
       emit(state.events, { type: 'guildHallOpened', id: target, who, hall: def.hall ?? 0 });
       return;
+    case 'fair':
+      emit(state.events, { type: 'fairOpened', id: target, who });
+      return;
     case 'partyBoard':
       emit(state.events, { type: 'partyBoardOpened', id: target, who });
       return;

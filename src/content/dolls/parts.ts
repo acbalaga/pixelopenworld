@@ -328,6 +328,14 @@ export const WORK_ANIMS = [
 ] as const;
 export type WorkAnim = (typeof WORK_ANIMS)[number];
 
+/**
+ * Gestures (POW-M6-10): the dedicated frames that replace the stand-ins for sitting, waving, bowing
+ * and dancing (POW-M5-14). Two frames each, in every drawn facing, so the atlas stays inside its limit.
+ */
+export const GESTURES = ['gest_sit', 'gest_wave', 'gest_bow', 'gest_dance'] as const;
+export type Gesture = (typeof GESTURES)[number];
+export const GESTURE_FRAMES = 2;
+
 /** Frame names every layer provides: walk 4, idle 1, attack 3, hurt 1, dodge 2, per drawn direction. */
 export const DOLL_FRAMES: readonly string[] = [
   ...DOLL_DRAWN_DIRS.flatMap((d) => range(4).map((n) => `walk_${d}_${n}`)),
@@ -337,6 +345,9 @@ export const DOLL_FRAMES: readonly string[] = [
   ...DOLL_DRAWN_DIRS.flatMap((d) => range(2).map((n) => `dodge_${d}_${n}`)),
   ...WORK_ANIMS.flatMap((w) =>
     DOLL_DRAWN_DIRS.flatMap((d) => range(4).map((n) => `${w}_${d}_${n}`)),
+  ),
+  ...GESTURES.flatMap((g) =>
+    DOLL_DRAWN_DIRS.flatMap((d) => range(GESTURE_FRAMES).map((n) => `${g}_${d}_${n}`)),
   ),
 ];
 
@@ -357,6 +368,9 @@ export const DOLL_ANIMS: Readonly<Record<string, AnimDef>> = Object.fromEntries(
       [`dodge_${f}`, { fps: 8, frames: seq('dodge', 2), ...flip }],
       ...WORK_ANIMS.map(
         (w) => [`${w}_${f}`, { fps: 6, frames: seq(w, 4), ...flip }] as [string, AnimDef],
+      ),
+      ...GESTURES.map(
+        (g) => [`${g}_${f}`, { fps: 3, frames: seq(g, GESTURE_FRAMES), ...flip }] as [string, AnimDef],
       ),
     ] as [string, AnimDef][];
   }),

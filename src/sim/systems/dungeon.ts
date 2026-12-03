@@ -4,6 +4,7 @@
  * shortcut doors live in `fixtures.ts` beside the older pieces they extend. Persistence needs
  * nothing extra: a fixture's state is saved as a chunk delta, so solved stays solved.
  */
+import { playedRecently } from '../performance';
 import { WORLD_TUNABLES as W } from '../../content/balance/world';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
 import { DUNGEONS, dungeonOfRoom } from '../../content/world/dungeons';
@@ -289,12 +290,15 @@ function vigils(state: SimState): void {
       const flags = getComp(state.entities, a, 'journal')?.flags;
       if (!q || !flags || flags.includes(s.flag)) continue;
       if (len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) > s.radius) continue;
+      const sung = !!s.song && playedRecently(state, a, s.song);
+      if (s.songOnly && !sung) continue;
       if (s.need && pointsOf(state, a, s.need.skill) < s.need.points) continue;
-      if (s.minutes) {
+      // A song at the right place wakes the way at any hour and in any weather.
+      if (s.minutes && !sung) {
         const m = minuteOfDay(state.worldTick);
         if (m < s.minutes[0] || m >= s.minutes[1]) continue;
       }
-      if (s.weather === 'clear' && currentWeather(state) !== 'clear') continue;
+      if (s.weather === 'clear' && !sung && currentWeather(state) !== 'clear') continue;
       const give = (flag: string): void => {
         if (flags.includes(flag)) return;
         flags.push(flag);

@@ -133,6 +133,13 @@ const LIST: readonly RecipeDef[] = [
     ['item.oak_plank'],
     ['item.thread_spool'],
   ]),
+  // Instruments for the off hand (POW-M6-10): the flute reed is found, the lute and the drum are made.
+  make('woodworking', BENCH, 1, 'item.drum_hide', [['item.oak_plank'], ['item.leather_strip', 2]]),
+  make('woodworking', BENCH, 2, 'item.lute_oak', [
+    ['item.ash_plank', 2],
+    ['item.oak_plank'],
+    ['item.thread_spool'],
+  ]),
   // Farming tools and compost (POW-M6-02).
   make('woodworking', BENCH, 1, 'item.hoe', [['item.ash_log'], ['item.copper_ingot']]),
   make('woodworking', BENCH, 1, 'item.maul_oak', [['item.oak_plank', 3], ['item.copper_ingot']]),

@@ -270,6 +270,7 @@ describe('integrity and the save', () => {
     delete (s as { husbandry?: unknown }).husbandry;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { fair?: unknown }).fair;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

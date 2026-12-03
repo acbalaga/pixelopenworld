@@ -1,4 +1,11 @@
-import { DOLL_DRAWN_DIRS, WORK_ANIMS, type WorkAnim } from './parts';
+import {
+  DOLL_DRAWN_DIRS,
+  GESTURES,
+  GESTURE_FRAMES,
+  WORK_ANIMS,
+  type Gesture,
+  type WorkAnim,
+} from './parts';
 
 /**
  * Doll poses: where every body part is in each frame. Shared by the layer generator (which draws
@@ -142,6 +149,46 @@ export function workPose(dir: Dir, work: WorkAnim, n: number): Pose {
   }
 }
 
+/** Poses for the two frames of a gesture: sit, wave, bow and dance. */
+export function gesturePose(dir: Dir, g: Gesture, n: number): Pose {
+  const side = dir === 'right';
+  const p = poseOf(dir, 'idle');
+  const m = n % 2;
+  switch (g) {
+    case 'gest_sit':
+      // Lowered onto a seat, legs forward, a small settling sway.
+      p.bob = 3;
+      p.armDy = m === 0 ? [1, 1] : [1, 2];
+      if (side) {
+        p.legX = [11, 14];
+        p.armDx = m;
+      }
+      return p;
+    case 'gest_wave':
+      // One arm up and swinging.
+      p.armDy = m === 0 ? [0, -5] : [0, -6];
+      if (side) p.armDx = m === 0 ? 1 : 3;
+      return p;
+    case 'gest_bow':
+      // Down from the waist, then lower.
+      p.bob = m + 1;
+      p.shiftY = m + 1;
+      p.armDy = [m + 1, m + 1];
+      if (side) p.shiftX = m + 1;
+      return p;
+    case 'gest_dance':
+      // Arms up in turn, a step and a hop.
+      p.bob = m === 0 ? 0 : -1;
+      p.armDy = m === 0 ? [-3, 2] : [2, -3];
+      p.legDy = m === 0 ? [1, -1] : [-1, 1];
+      if (side) {
+        p.armDx = m === 0 ? -2 : 2;
+        p.legX = m === 0 ? [8, 14] : [14, 8];
+      }
+      return p;
+  }
+}
+
 /** Every frame name with its pose, in the order the atlas stores them. */
 export const POSES: { name: string; pose: Pose }[] = [
   ...DOLL_DRAWN_DIRS.flatMap((d) =>
@@ -158,6 +205,14 @@ export const POSES: { name: string; pose: Pose }[] = [
   ...WORK_ANIMS.flatMap((w) =>
     DOLL_DRAWN_DIRS.flatMap((d) =>
       [0, 1, 2, 3].map((n) => ({ name: `${w}_${d}_${n}`, pose: workPose(d, w, n) })),
+    ),
+  ),
+  ...GESTURES.flatMap((g) =>
+    DOLL_DRAWN_DIRS.flatMap((d) =>
+      Array.from({ length: GESTURE_FRAMES }, (_, n) => ({
+        name: `${g}_${d}_${n}`,
+        pose: gesturePose(d, g, n),
+      })),
     ),
   ),
 ];

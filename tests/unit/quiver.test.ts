@@ -204,6 +204,7 @@ describe('the save (POW-M6-32)', () => {
     delete (s.home as { visit?: unknown }).visit;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { fair?: unknown }).fair;
     expect(hashState(s)).toBe(f.expectedHash);
     const now = migrate(await decode(f.plain));
     expect(now.schema).toBe(CURRENT_SCHEMA);

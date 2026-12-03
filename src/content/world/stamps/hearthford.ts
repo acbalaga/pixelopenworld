@@ -71,6 +71,7 @@ function hearthford(): StampV2 {
   b.place('fixture.board', 34, 25);
   b.place('fixture.post_stand', 36, 25);
   b.place('fixture.party_board', 32, 25);
+  b.place('fixture.busker_stone', 25, 34);
   for (const x of [18, 19, 20]) b.object(x, 24, 'tile.board');
   // A well: water in a ring of barrels.
   b.ground(21, 32, Terrain.Water);
@@ -85,6 +86,19 @@ function hearthford(): StampV2 {
     [22, 32],
   ] as const)
     b.object(x, y, 'tile.barrel');
+  // The fountain (POW-M6-10): water in a ring of stone, east of the well. The fair's center.
+  b.ground(32, 32, Terrain.Water);
+  for (const [x, y] of [
+    [31, 31],
+    [32, 31],
+    [33, 31],
+    [31, 32],
+    [33, 32],
+    [31, 33],
+    [32, 33],
+    [33, 33],
+  ] as const)
+    b.object(x, y, 'tile.fountain_rim');
   // Benches, and the Pilgrim on one.
   b.object(34, 32, 'tile.crate');
   b.object(35, 32, 'tile.crate');

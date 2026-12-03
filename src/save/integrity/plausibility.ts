@@ -1,3 +1,4 @@
+import { FAIR } from '../../content/balance/festival';
 import { RAID, SCHEDULES } from '../../content/balance/events';
 import { HOUSING } from '../../content/balance/housing';
 import { FARMING } from '../../content/balance/farming';
@@ -187,5 +188,14 @@ export function plausibility(v: View): Reason[] {
     fail('ANIMAL_IMPLAUSIBLE', `${manure} manure from ${cleans} cleanings`);
   if (sum(made) - manure > goods)
     fail('ANIMAL_IMPLAUSIBLE', `${sum(made) - manure} animal items from ${goods} goods`);
+  // THE FAIR (M6-10). One fair a world year (28 in-game days) pays at most `perFairMax` tokens, and
+  // each good is sold once a fair. Tips pay at most `tipsPerDayMax` an in-game day.
+  const years = Math.ceil(worldDays / 28) + 1;
+  if ((ledger.fairTokensEarned ?? 0) > FAIR.tokens.perFairMax * years)
+    fail('FAIR_TOKENS', `${ledger.fairTokensEarned} tokens in ${years} fairs`);
+  for (const [item, n] of Object.entries(ledger.fairGoods ?? {}))
+    if (n > years) fail('FAIR_TOKENS', `${item} bought ${n} times in ${years} fairs`);
+  if ((e.tip ?? 0) > FAIR.tipsPerDayMax * penDays)
+    fail('TIP_IMPLAUSIBLE', `tips ${e.tip} in ${worldDays} days`);
   return out;
 }

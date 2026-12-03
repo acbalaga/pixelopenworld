@@ -128,6 +128,17 @@ function arch(): SpriteDef {
 }
 
 /** A timber doorway standing open on a lit room: for the inside and outside of a house (G6a: the inn stairs read as a hole). */
+/** A piece of the fountain's stone ring: a pale curb with a lit top edge and a wet inner side. */
+function fountainRim(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(0, 4, 15, 14, STONE[2]);
+  im.rect(0, 4, 15, 6, STONE[3]);
+  im.rect(0, 11, 15, 14, STONE[1]);
+  for (const x of [3, 7, 11]) im.rect(x, 7, x, 10, STONE[1]);
+  im.rect(0, 12, 15, 12, STONE[0]);
+  return toSprite('tile.fountain_rim', 'core', ORIGIN_TILE, { base: outlined(im) });
+}
+
 function openDoor(): SpriteDef {
   const im = fill(WOOD[1]);
   // Frame: lintel and posts.
@@ -403,6 +414,55 @@ function marketTerminal(): SpriteDef {
   im.rect(3, 13, 4, 15, WOOD[0]);
   im.rect(11, 13, 12, 15, WOOD[0]);
   return toSprite('prop.market_terminal', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** The fair stall (POW-M6-10): a red and cream striped awning over a counter of gourds. */
+function fairStall(): SpriteDef {
+  const im = new Img(16, 16);
+  for (let x = 1; x < 15; x += 2) im.rect(x, 0, x + 1, 4, x % 4 === 1 ? FIRE[2] : 3);
+  im.rect(1, 4, 14, 4, FIRE[1]);
+  im.rect(2, 5, 3, 15, WOOD[0]);
+  im.rect(12, 5, 13, 15, WOOD[0]);
+  im.rect(2, 9, 13, 15, WOOD[2]);
+  im.rect(2, 9, 13, 10, WOOD[3]);
+  for (const x of [4, 7, 10]) im.rect(x, 7, x + 1, 8, FIRE[3]);
+  return toSprite('prop.fair_stall', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** The fair stage: a low plank platform with a curtain pole and two hung pennants. */
+function fairStage(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(0, 10, 15, 15, WOOD[2]);
+  im.rect(0, 10, 15, 11, WOOD[3]);
+  im.rect(0, 14, 15, 15, WOOD[1]);
+  im.rect(1, 1, 1, 10, WOOD[0]);
+  im.rect(14, 1, 14, 10, WOOD[0]);
+  im.rect(1, 1, 14, 2, FIRE[2]);
+  for (let x = 2; x < 14; x += 3) im.rect(x, 3, x + 1, 5, x % 6 === 2 ? GOLD[3] : FIRE[2]);
+  return toSprite('prop.fair_stage', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** A string of pennants over the square. */
+function fairBunting(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(0, 2, 15, 2, WOOD[1]);
+  for (let x = 1; x < 15; x += 4) {
+    im.rect(x, 3, x + 2, 5, x % 8 === 1 ? FIRE[2] : GOLD[3]);
+    im.rect(x + 1, 6, x + 1, 6, x % 8 === 1 ? FIRE[1] : GOLD[2]);
+  }
+  return toSprite('prop.fair_bunting', 'core', ORIGIN_FEET, { base: im });
+}
+
+/** The busker's stone: a flat worn stone with a coin dish, where a song is played for tips. */
+function buskerStone(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(3, 8, 12, 14, STONE[2]);
+  im.rect(3, 8, 12, 9, STONE[3]);
+  im.rect(3, 13, 12, 14, STONE[1]);
+  im.rect(6, 5, 9, 7, WOOD[2]);
+  im.rect(6, 5, 9, 5, GOLD[3]);
+  im.set(7, 6, GOLD[2]);
+  return toSprite('prop.busker_stone', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
 /** A day stall (POW-M6-11): a plank table under a striped awning, a cloth over the front. */
@@ -1031,6 +1091,7 @@ export function worldSprites(): SpriteDef[] {
     wallFace(true),
     arch(),
     openDoor(),
+    fountainRim(),
     ...(['red', 'slate'] as const).flatMap((c) =>
       ([0, 1] as const).flatMap((row) =>
         (['l', 'm', 'r'] as const).map((col) => roof(c, row, col)),
@@ -1055,6 +1116,10 @@ export function worldSprites(): SpriteDef[] {
     mailbox(),
     postStand(),
     partyBoard(),
+    fairStall(),
+    fairStage(),
+    fairBunting(),
+    buskerStone(),
     pitBoard(),
     marketTerminal(),
     marketStall(),

@@ -141,6 +141,7 @@ describe('schema 41 to 42 (POW-M6-13)', () => {
     delete (s.home as { visit?: unknown }).visit;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { fair?: unknown }).fair;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

@@ -230,6 +230,13 @@ export type SimEvent =
   | { type: 'invasionWave'; wave: number }
   | { type: 'invasionRenown'; amount: number }
   | { type: 'eventRewarded'; kind: string; coin: number }
+  /** The harvest fair (M6-10): the player showed up, bought a good, or finished a contest. */
+  | { type: 'fairAttended'; year: number }
+  | { type: 'fairOpened'; id: number; who: number }
+  | { type: 'fairBought'; item: string }
+  | { type: 'fairResult'; contest: string; place: number; tokens: number }
+  | { type: 'songPlayed'; song: string; hits: number; beats: number }
+  | { type: 'tipped'; coin: number }
   /** The market (M5-10): listed, sold (proceeds by mail), cancelled, bought, a price moved, the terminal used. */
   | { type: 'marketListed'; id: number; item: string; qty: number; price: number; fee: number }
   | {

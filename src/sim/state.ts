@@ -16,6 +16,7 @@ import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
 import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
+import { newFair, normalFair, type FairState } from './festival';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -719,6 +720,10 @@ export interface SimState {
   shop: ShopState;
   /** Hearts, gifts, heart events seen and the partner (M6-09). Saved. */
   friends: FriendState;
+  /** The harvest fair: entries, tokens, ribbons and what was bought (M6-10). Saved. */
+  fair: FairState;
+  /** Transient. The song played last, for the vigils that wait on one (M6-10). */
+  performed?: import('./performance').Performed | undefined;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
   /** The party, if any (M5-07). Session only: never saved, so a party in progress at close is gone. */
@@ -804,6 +809,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     market: newMarket(),
     shop: newShop(),
     friends: newFriends(),
+    fair: newFair(),
     calendar: newCalendar(),
     farm: newFarm(),
     fishing: newFishing(),
@@ -875,6 +881,7 @@ function persistent(state: SimState): Omit<
     market: state.market,
     shop: state.shop,
     friends: state.friends,
+    fair: state.fair,
     calendar: state.calendar,
     farm: state.farm,
     fishing: state.fishing,
@@ -903,6 +910,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     market?: MarketState;
     shop?: ShopState;
     friends?: FriendState;
+    fair?: FairState;
     calendar?: CalendarState;
     farm?: FarmState;
     fishing?: FishingState;
@@ -935,6 +943,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     shop: normalShop(raw.shop),
     // A state from before friendship has met no one.
     friends: normalFriends(raw.friends),
+    fair: normalFair(raw.fair),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
     // A state from before farming has an unleased, untilled field and a full can.

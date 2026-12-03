@@ -14,6 +14,7 @@ import { FIXTURES } from '../../content/world/fixtures';
 import { CROP_LIST } from '../../content/farming/crops';
 import { ANIMAL_ITEMS } from '../../content/husbandry/animals';
 import { FISH } from '../../content/fishing/fish';
+import { FAIR } from '../../content/balance/festival';
 import { PIECES } from '../../content/furniture/pieces';
 import { SINGULARS } from '../../content/singulars';
 import type { ItemSource } from '../../sim/ledger';
@@ -39,6 +40,8 @@ function build(): Map<string, Set<ItemSource>> {
   add('item.manure', 'animal');
   // A potted herb grows in a planter at home (M6-13).
   for (const p of PIECES) if (p.herb) add(p.herb, 'pot');
+  // The fair stall sells its goods for tokens (M6-10).
+  for (const item of Object.keys(FAIR.stall)) add(item, 'fair');
   // A character's first bow, or the migration to the quiver, grants plain arrows (M6-32).
   add('item.arrow_t0', 'grant');
   // Aldo mills wheat to flour (M6-04).

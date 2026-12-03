@@ -43,6 +43,7 @@ import {
   TICK_SLACK_SECONDS,
   TPS,
 } from './bounds';
+import { FAIR } from '../../content/balance/festival';
 import type { Reason } from './reasons';
 import type { View } from './view';
 
@@ -58,6 +59,7 @@ const COIN_SOURCES = [
   'marketSale',
   'eventReward',
   'stall',
+  'tip',
 ];
 const COIN_SINKS = [
   'purchase',
@@ -96,6 +98,7 @@ const ITEM_SOURCES = [
   'pot',
   'grant',
   'seed',
+  'fair',
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */
@@ -244,6 +247,30 @@ export function consistency(v: View): Reason[] {
         l.price > ceilOf(l.item, (l.q ?? 0) as Quality)
       )
         fail('SHOP_INCOME', `line ${l.item} x${l.qty} at ${l.price}`);
+  }
+  // The fair (M6-10): tokens held are the tokens earned less the tokens spent, no fair paid more than
+  // `perFairMax`, the spend is the price of the goods bought, and only the stall's goods are made by
+  // `fair`. Giants entered were grown.
+  {
+    const f = sim.fair;
+    const earned = ledger.fairTokensEarned ?? 0;
+    const spent = ledger.fairTokensSpent ?? 0;
+    const goods = ledger.fairGoods ?? {};
+    if (f) {
+      if (!isCount(f.tokens) || f.tokens !== earned - spent)
+        fail('FAIR_TOKENS', `held ${f.tokens}, earned ${earned}, spent ${spent}`);
+      if (f.earnedYear > FAIR.tokens.perFairMax || f.earnedYear > earned)
+        fail('FAIR_TOKENS', `${f.earnedYear} tokens in one fair`);
+      if (f.giantsUsed > (ledger.giants ?? 0))
+        fail('FAIR_TOKENS', `${f.giantsUsed} giants entered of ${ledger.giants ?? 0} grown`);
+      if (f.tipped > FAIR.tipsPerDayMax) fail('TIP_IMPLAUSIBLE', `${f.tipped} in a day`);
+    }
+    let cost = 0;
+    for (const [item, n] of Object.entries(goods)) cost += (FAIR.stall[item] ?? 0) * n;
+    if (spent !== cost) fail('FAIR_TOKENS', `spent ${spent} for goods worth ${cost}`);
+    for (const [item, n] of Object.entries(ledger.itemsMade.fair ?? {}))
+      if (FAIR.stall[item] === undefined || n !== (goods[item] ?? 0))
+        fail('FAIR_TOKENS', `${item}: made ${n}, bought ${goods[item] ?? 0}`);
   }
   // The Pit honor (M5-30) follows the Pit wins, and the Pit wins are duels won.
   const duels = sim.mail?.duels;

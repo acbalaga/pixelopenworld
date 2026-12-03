@@ -145,6 +145,7 @@ const dawnmeadow: TileDef[] = [
   solidTile('tile.hay_bale', { tags: ['flammable'] }),
   ...[0, 1].map((v) => solidTile(`tile.reeds_${v}`, { collision: 'none', tags: ['flammable'] })),
   solidTile('tile.door_open', { collision: 'none' }),
+  solidTile('tile.fountain_rim'),
 ];
 
 /** Terrain, props and generated nature tiles for the core group. */

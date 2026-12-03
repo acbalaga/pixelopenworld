@@ -5,6 +5,8 @@ import { guildCommand } from './guild';
 import { marketCommand } from './market';
 import { shopCommand } from './shop';
 import { heartCommand } from './friendship';
+import { fairCommand, fairNow } from './festival';
+import { performSong } from './performance';
 import { MOVEMENT as M } from '../content/balance/movement';
 import { addNote, removeNote } from './systems/map';
 import { travelTo } from './systems/waystones';
@@ -130,6 +132,17 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'market') marketCommand(state, who, c);
   else if (c.type === 'shop') shopCommand(state, who, c);
   else if (c.type === 'heart') heartCommand(state, who, c);
+  else if (c.type === 'fair' && c.op === 'perform') {
+    if (c.song && c.hits !== undefined && c.beats !== undefined)
+      performSong(
+        state,
+        who,
+        c.song,
+        c.hits,
+        c.beats,
+        c.contest === 'music' && fairNow(state.worldTick) !== null,
+      );
+  } else if (c.type === 'fair') fairCommand(state, who, c);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);

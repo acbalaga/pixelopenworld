@@ -1103,6 +1103,26 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.set(6, 6, STONE[0]);
     im.set(8, 4, STONE[0]);
   }),
+  icon('fair_hat', (im) => {
+    im.rect(1, 7, 10, 8, WOOD[3]);
+    im.rect(3, 3, 8, 7, WOOD[2]);
+    im.rect(3, 6, 8, 6, RUST[2]);
+    im.set(4, 5, GOLD[3]);
+    im.set(7, 5, LEAF[2]);
+  }),
+  icon('lute_oak', (im) => {
+    im.rect(3, 6, 8, 10, WOOD[2]);
+    im.rect(3, 6, 4, 10, WOOD[3]);
+    im.rect(5, 1, 6, 6, WOOD[1]);
+    im.set(5, 8, STONE[0]);
+    im.rect(4, 3, 7, 3, GOLD[2]);
+  }),
+  icon('drum_hide', (im) => {
+    im.rect(2, 3, 9, 9, WOOD[2]);
+    im.rect(2, 3, 9, 5, CREAM[3]);
+    im.rect(2, 8, 9, 9, WOOD[1]);
+    for (const x of [3, 5, 7]) im.rect(x, 5, x, 8, RUST[2]);
+  }),
   icon('hearth_token', (im) => {
     im.rect(3, 2, 8, 9, WOOD[2]);
     im.rect(3, 2, 4, 9, WOOD[3]);

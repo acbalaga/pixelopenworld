@@ -60,6 +60,8 @@ export type FixtureType =
   | 'mailbox'
   /** The party finder: using it opens the listings (POW-M5-07). */
   | 'partyBoard'
+  /** The fair stall, the stage and the busker's stone: using one opens the fair and songs sheet (M6-10). */
+  | 'fair'
   /** The market terminal on Hearthford's market street (POW-M5-10). */
   | 'market'
   /** A day stall on the market street, or the counter in a house (POW-M6-11). */
@@ -169,6 +171,9 @@ export interface FixtureDef {
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
     weather?: 'clear';
+    /** A song that wakes it (POW-M6-10): played within `radius`. With `songOnly` nothing else does. */
+    song?: string;
+    songOnly?: true;
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
   };
   /** Ledge: climbing it needs this much of the skill and costs this much Stamina, and carries the avatar two tiles on. */
@@ -248,6 +253,11 @@ const LIST: readonly FixtureDef[] = [
   { kind: 'fixture.post_stand', type: 'mailbox', sprite: 'prop.post_stand', size: 12 },
   // The party finder beside the request board in the square (POW-M5-07).
   { kind: 'fixture.party_board', type: 'partyBoard', sprite: 'prop.party_board', size: 14 },
+  // The fair stall and stage, up only on fair day, and the busker's stone, always there (POW-M6-10).
+  { kind: 'fixture.fair_stall', type: 'fair', sprite: 'prop.fair_stall', size: 14 },
+  { kind: 'fixture.fair_stage', type: 'fair', sprite: 'prop.fair_stage', size: 14 },
+  { kind: 'fixture.fair_bunting', type: 'decor', sprite: 'prop.fair_bunting', size: 0 },
+  { kind: 'fixture.busker_stone', type: 'fair', sprite: 'prop.busker_stone', size: 12 },
   // The market terminal on the market street (POW-M5-10).
   { kind: 'fixture.market_terminal', type: 'market', sprite: 'prop.market_terminal', size: 14 },
   // The two day stalls on the market street (POW-M6-11).
