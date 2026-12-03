@@ -75,8 +75,7 @@ import { stepWorld } from '../../src/sim/step';
 import { plainFor as plainRaw, T0 } from '../support/saves';
 
 /** A save written 40 real days after it began, so the fair has come round many times. */
-const plainFor = (s: SimState): SavePlain =>
-  plainRaw(s, { startedAt: T0 - 40 * 86_400_000 });
+const plainFor = (s: SimState): SavePlain => plainRaw(s, { startedAt: T0 - 40 * 86_400_000 });
 
 /** The harvest fair and Performance (POW-M6-10). */
 const NO_SOLID = { solidAt: (): number => 0 };
@@ -171,7 +170,8 @@ describe('the calendar', () => {
       x >= h.x && y >= h.y && x < h.x + h.size && y < h.y + h.size;
     expect(inTown(FAIR.fountain.x, FAIR.fountain.y)).toBe(true);
     expect(inTown(FAIR.stageSpot.x, FAIR.stageSpot.y)).toBe(true);
-    for (const t of [SCORING.race.start, ...SCORING.race.corners]) expect(inTown(t.x, t.y)).toBe(true);
+    for (const t of [SCORING.race.start, ...SCORING.race.corners])
+      expect(inTown(t.x, t.y)).toBe(true);
   });
 });
 
@@ -181,11 +181,15 @@ describe('contest scoring', () => {
 
   it('cooking: tier and quality score, and each judge who likes the dish adds to it', () => {
     const base = scoreCooking(seed, day, dishItem, 0);
-    expect(scoreCooking(seed, day, dishItem, 2).score - base.score).toBe(2 * SCORING.cooking.quality);
+    expect(scoreCooking(seed, day, dishItem, 2).score - base.score).toBe(
+      2 * SCORING.cooking.quality,
+    );
     expect(scoreCooking(seed, day, dishItem, 0)).toEqual(base);
     // A dish Hesper loves scores her points on top, a dish she dislikes takes them off.
     const cook = PEOPLE['npc.cook']!;
-    const loved = cook.loved.find((i) => i.startsWith('item.') && !PEOPLE['npc.reeve']!.loved.includes(i))!;
+    const loved = cook.loved.find(
+      (i) => i.startsWith('item.') && !PEOPLE['npc.reeve']!.loved.includes(i),
+    )!;
     const hated = cook.disliked[0]!;
     const noRoll = (item: string): number => {
       for (let d = 0; d < 80; d++) {
@@ -296,7 +300,9 @@ describe('entering contests', () => {
     const { s, me } = rig();
     step(s, me);
     give(s, me, 'item.oak_plank', 1, 'seed');
-    const slot = s.entities.comps.inventory[me]!.slots.findIndex((x) => x?.item === 'item.oak_plank');
+    const slot = s.entities.comps.inventory[me]!.slots.findIndex(
+      (x) => x?.item === 'item.oak_plank',
+    );
     step(s, me, [{ type: 'fair', op: 'enter', contest: 'cooking', slot }]);
     expect(s.festival.entries.cooking).toBeUndefined();
     expect(s.entities.comps.inventory[me]!.slots[slot]).not.toBeNull();
@@ -357,13 +363,27 @@ describe('entering contests', () => {
   it('fishing: only fish landed after entering and before night count, the biggest wins', () => {
     const { s, me } = rig();
     step(s, me);
-    emit(s.events, { type: 'fishLanded', id: me, item: 'item.fish_river', size: 40, place: 'x', record: false });
+    emit(s.events, {
+      type: 'fishLanded',
+      id: me,
+      item: 'item.fish_river',
+      size: 40,
+      place: 'x',
+      record: false,
+    });
     festivalSystem(s);
     expect(s.festival.fishBest).toBe(0);
     fairCommand(s, me, { type: 'fair', op: 'enter', contest: 'fishing' });
     s.events.list.length = 0;
     for (const size of [20, 31, 25]) {
-      emit(s.events, { type: 'fishLanded', id: me, item: 'item.fish_river', size, place: 'x', record: false });
+      emit(s.events, {
+        type: 'fishLanded',
+        id: me,
+        item: 'item.fish_river',
+        size,
+        place: 'x',
+        record: false,
+      });
       festivalSystem(s);
       s.events.list.length = 0;
     }
@@ -495,7 +515,12 @@ describe('tokens and the stall', () => {
     const slotOf = (item: string): number => inv.slots.findIndex((x) => x?.item === item);
     // Cooking may not win outright with a plain dish: give the rivals no chance by checking the cap.
     fairCommand(s, me, { type: 'fair', op: 'enter', contest: 'cooking', slot: slotOf(dishItem) });
-    fairCommand(s, me, { type: 'fair', op: 'enter', contest: 'crop', slot: slotOf(pumpkin.result) });
+    fairCommand(s, me, {
+      type: 'fair',
+      op: 'enter',
+      contest: 'crop',
+      slot: slotOf(pumpkin.result),
+    });
   }
 
   it('a fair gives at most 30 tokens and a first place pays 5', () => {
@@ -541,7 +566,9 @@ describe('tokens and the stall', () => {
     for (let i = 0; i < FAIR.limit.seed + 2; i++)
       fairCommand(s, me, { type: 'fair', op: 'buy', good: seeds.id });
     expect(s.festival.bought[seeds.id]).toBe(FAIR.limit.seed);
-    expect(validateSave(plainFor(s)).reasons.filter((r) => r.code === 'FAIR_IMPLAUSIBLE')).toEqual([]);
+    expect(validateSave(plainFor(s)).reasons.filter((r) => r.code === 'FAIR_IMPLAUSIBLE')).toEqual(
+      [],
+    );
   });
 
   it('sells the six fair pieces, a hat and seeds, none of them from a shop', () => {
@@ -550,9 +577,7 @@ describe('tokens and the stall', () => {
     expect(kinds).toContain('hat');
     expect(kinds.filter((k) => k === 'seed')).toHaveLength(2);
     expect(PIECES.filter((p) => p.soldBy === 'fair')).toHaveLength(6);
-    const shops = JSON.stringify(
-      Object.values(SHOPS),
-    );
+    const shops = JSON.stringify(Object.values(SHOPS));
     for (const p of PIECES.filter((x) => x.soldBy === 'fair')) expect(shops).not.toContain(p.item);
   });
 });
@@ -642,8 +667,18 @@ describe('songs and the stage', () => {
     expect(t[0]).toBe(P.leadTicks);
     expect(rhythmScore(t, t)).toBe(100);
     expect(rhythmScore(t, [])).toBe(0);
-    expect(rhythmScore(t, t.map((x) => x + P.windowTicks))).toBe(100);
-    expect(rhythmScore(t, t.map((x) => x + P.windowTicks + 1))).toBe(0);
+    expect(
+      rhythmScore(
+        t,
+        t.map((x) => x + P.windowTicks),
+      ),
+    ).toBe(100);
+    expect(
+      rhythmScore(
+        t,
+        t.map((x) => x + P.windowTicks + 1),
+      ),
+    ).toBe(0);
     expect(rhythmScore(t, t.slice(0, 4))).toBe(Math.round((4 * 100) / t.length));
     expect(rhythmScore(t, [...t, ...t.map((x) => x + 3)])).toBe(100);
     // One tap cannot count for two beats.
