@@ -290,6 +290,8 @@ describe('the save', () => {
     delete (before as { friends?: unknown }).friends;
     delete (before as { taming?: unknown }).taming;
     delete (before as { homestead?: unknown }).homestead;
+    delete (before as { festival?: unknown }).festival;
+    delete (before as { perform?: unknown }).perform;
     // Newer than the fixture too: the Pit counts (M5-30).
     delete (before.mail.duels as { pit?: number }).pit;
     delete (before.mail.duels as { honor?: number }).honor;

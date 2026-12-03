@@ -159,8 +159,8 @@ export function emotePose(dir: Dir, anim: EmoteAnim, n: number): Pose {
   const p = poseOf(dir, 'idle');
   switch (anim) {
     case 'pose_sit':
-      p.shiftY = 3;
-      p.legDy = [-3, -3];
+      p.shiftY = 2;
+      p.legDy = [-2, -2];
       p.armDy = [1, 1];
       if (side) p.legX = [9, 14];
       return p;
@@ -175,8 +175,8 @@ export function emotePose(dir: Dir, anim: EmoteAnim, n: number): Pose {
       p.bob = n === 1 ? -1 : 0;
       return p;
     case 'pose_bow':
-      p.bob = [2, 3][n] as number;
-      p.shiftY = [1, 2][n] as number;
+      p.bob = [1, 2][n] as number;
+      p.shiftY = [1, 1][n] as number;
       if (side) p.armDx = [1, 2][n] as number;
       else
         p.armDy = [
@@ -185,7 +185,7 @@ export function emotePose(dir: Dir, anim: EmoteAnim, n: number): Pose {
         ][n] as [number, number];
       return p;
     case 'pose_dance':
-      p.bob = n % 2 === 0 ? 0 : -2;
+      p.bob = 0;
       p.legX = n % 2 === 0 ? [8, 14] : [14, 8];
       p.legDy = n % 2 === 0 ? [1, -1] : [-1, 1];
       if (side) p.armDx = n % 2 === 0 ? -3 : 3;

@@ -127,7 +127,7 @@ describe('an evening in Hearthford', () => {
   const idea = (s: Seen, kind: string): number =>
     [...s.templates].filter(([id]) => kindOf(id) === kind).reduce((a, [, n]) => a + n, 0);
 
-  it(`rate check: a wish at the well on ${RATE.wish} of ${RATE.seeds} seeds, under the cap, with the toss showing`, () => {
+  it(`rate check: a wish at the fountain on ${RATE.wish} of ${RATE.seeds} seeds, under the cap, with the toss showing`, () => {
     let hits = 0;
     let tossed = 0;
     for (let seed = 1; seed <= RATE.seeds; seed++) {
@@ -251,7 +251,7 @@ describe('a staged scene', () => {
       .filter((slot) => slot >= 24 && ok(slot))
       .slice(0, n);
 
-  it('a wish at the well, by one of the cast, with the toss showing', () => {
+  it('a wish at the fountain, by one of the cast, with the toss showing', () => {
     for (const seed of stagedSeeds()) {
       const s = world(seed, centre('hearthford.square'), 19, 9000);
       const cast: Cast = { slots: pick(seed, 3), place: 'hearthford.square' };

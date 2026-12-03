@@ -181,7 +181,8 @@ const LIST: readonly RecipeDef[] = [
   make('woodworking', BENCH, 1, 'item.flute_reed', [['item.oak_plank'], ['item.flax_fiber']]),
   make('woodworking', BENCH, 2, 'item.lute_oak', [
     ['item.oak_plank', 2],
-    ['item.flax_fiber', 2],
+    ['item.flax_fiber', 1],
+    ['item.hide_rough'],
   ]),
   make('woodworking', BENCH, 1, 'item.drum_hide', [['item.oak_plank'], ['item.hide_rough']]),
   // Cooking, 14, at the camp pot. The first four are the slice recipes.

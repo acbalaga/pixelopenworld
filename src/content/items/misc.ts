@@ -51,6 +51,7 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     value: 10,
     stack: 1,
     bag: 'gear',
+    durability: 60,
     equip: { slot: 'accessory' },
   }),
   // A recipe scroll: read it to learn the recipe (M3-10). Sold by Brin.
