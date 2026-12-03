@@ -679,7 +679,12 @@ const pods = { request: 'request.ember_pods' } as const;
 const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
   'npc.shopkeeper': {
     npc: 'npc.shopkeeper',
-    entries: [anvil.ready, { if: [{ flag: 'met_brin' }], node: 'again' }, { node: 'greet' }],
+    entries: [
+      anvil.ready,
+      { if: [{ flag: 'met_brin' }, { flag: 'told_brin_license', not: true }], node: 'license' },
+      { if: [{ flag: 'met_brin' }], node: 'again' },
+      { node: 'greet' },
+    ],
     nodes: {
       ...anvil.nodes,
       greet: {
@@ -690,6 +695,13 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           { text: 'dlg.brin.c_shop', next: null, do: [{ openShop: 'shop.brin' }] },
           { text: 'dlg.c_bye', next: null },
         ],
+      },
+      // Said once, the next time the player comes back (M6-36). Then on to the usual greeting.
+      license: {
+        id: 'license',
+        text: 'dlg.brin.license',
+        do: [{ setFlag: 'told_brin_license' }],
+        next: 'again',
       },
       again: {
         id: 'again',

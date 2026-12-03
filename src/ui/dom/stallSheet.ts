@@ -28,6 +28,17 @@ const fill = (t: string, v: Record<string, string | number>): string =>
   t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 /**
+ * The line the sheet shows in place of the stocking controls when a venue cannot take stock, or
+ * null when it can. One place for it so the sheet and its test read the same text.
+ */
+export function lockNote(state: SimState, who: number, venue: Venue): string | null {
+  const why = whyNotVenue(state, who, venue);
+  if (!why) return null;
+  const key = why === 'rent' ? 'needStall' : why === 'bartering' ? 'needBartering' : 'needCounter';
+  return fill(S[key as 'needStall'] ?? '', { n: P.counterBartering });
+}
+
+/**
  * The shop sheet (POW-M6-11): opened at a market street stall or at the counter in your own house.
  * It shows who keeps the stall, books a day, takes stock from the bag with a price, hires the clerk,
  * empties the collection box and lists the recent sales. Text is set with `textContent`.
@@ -177,13 +188,9 @@ export class StallSheet {
       out.push(
         el('p', 'pow-market-meta', fill(S.rate, { n: Math.round(expectedPerDay(state, venue)) })),
       );
-    const why = whyNotVenue(state, who, venue);
-    if (why) {
-      const key =
-        why === 'rent' ? 'needStall' : why === 'bartering' ? 'needBartering' : 'needCounter';
-      out.push(
-        el('p', 'pow-market-meta', fill(S[key as 'needStall'] ?? '', { n: P.counterBartering })),
-      );
+    const lock = lockNote(state, who, venue);
+    if (lock) {
+      out.push(el('p', 'pow-market-meta', lock));
       return out;
     }
     const inv = state.entities.comps.inventory[who];
