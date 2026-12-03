@@ -270,6 +270,10 @@ export type SimEvent =
   | { type: 'helpGiven'; who: number; npc: string }
   | { type: 'partnerChanged'; who: number; npc: string; partner: boolean }
   | { type: 'partnerRoutine'; npc: string; days: number }
+  /** The homestead (M6-08): the deed was given, a structure built or raised, or a build was refused (`why` is a string key). */
+  | { type: 'deedGiven'; who: number }
+  | { type: 'homeBuilt'; who: number; id: number; kind: string; tier: number }
+  | { type: 'homeDenied'; who: number; why: string }
   /** Taming (M6-06). A try began, was refused (`why` is a string key), landed, or got away. */
   | { type: 'tameStarted'; who: number; id: number; kind: string }
   | { type: 'tameDenied'; who: number; kind: string; why: string }

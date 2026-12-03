@@ -205,6 +205,8 @@ describe('the save (POW-M6-32)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
+    s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
     const now = migrate(await decode(f.plain));
     expect(now.schema).toBe(CURRENT_SCHEMA);

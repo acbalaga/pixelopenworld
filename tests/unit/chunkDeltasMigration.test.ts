@@ -39,6 +39,7 @@ describe('schema 20 to 21 migration (chunk deltas)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);
@@ -89,6 +90,7 @@ describe('schema 21 to 22 migration (dungeons and bosses)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);

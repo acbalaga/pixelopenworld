@@ -842,6 +842,14 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 45, sim: serializeState(s) };
   },
+  /**
+   * 45 to 46 (POW-M6-08): the homestead. A save from before has no deed and no structures, and the
+   * field and pens grow by the plots and pens a homestead can hold, all empty and unleased.
+   */
+  45: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 46, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

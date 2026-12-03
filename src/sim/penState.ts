@@ -51,6 +51,9 @@ export interface HusbandryState {
   pens: Pen[];
 }
 
+/** Pens in all: the reeve's two, then the homestead's four (POW-M6-08). */
+export const TOTAL_PENS = H.pens + H.homestead.count;
+
 export function newPen(): Pen {
   return {
     kind: null,
@@ -65,14 +68,14 @@ export function newPen(): Pen {
 }
 
 export function newHusbandry(): HusbandryState {
-  return { pens: Array.from({ length: H.pens }, newPen) };
+  return { pens: Array.from({ length: TOTAL_PENS }, newPen) };
 }
 
 /** Loaded pens, or new ones if the save has none. Every pen slot is present. */
 export function normalHusbandry(raw: HusbandryState | undefined): HusbandryState {
   if (!raw || !Array.isArray(raw.pens)) return newHusbandry();
   return {
-    pens: Array.from({ length: H.pens }, (_, i) => {
+    pens: Array.from({ length: TOTAL_PENS }, (_, i) => {
       const p = raw.pens[i];
       return p ? { ...newPen(), ...p, animals: p.animals ?? [], ready: p.ready ?? [] } : newPen();
     }),

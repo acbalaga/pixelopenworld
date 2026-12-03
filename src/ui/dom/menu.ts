@@ -52,6 +52,8 @@ import { FriendsPanel } from './friendsPanel';
 import { HEART_STRINGS } from '../../content/strings/hearts';
 import { heartsView } from '../menu/heartsModel';
 import { companionsView } from '../menu/companionsModel';
+import { homesteadView } from '../menu/homesteadModel';
+import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
 import { TAMING } from '../../content/balance/taming';
 import { validCompanionName } from '../../sim/tamingState';
 import { TAMING_STRINGS } from '../../content/strings/taming';
@@ -417,6 +419,7 @@ export class MenuSheet {
           bestiaryView(state, who),
           heartsView(state),
           companionsView(state),
+          homesteadView(state, who),
           closed,
           this.detail?.kind === 'request' || this.detail?.kind === 'trial' ? this.detail.id : '',
         ]);
@@ -603,7 +606,8 @@ export class MenuSheet {
         bestiary.rows.length +
         fishes.rows.length +
         heartsView(state).rows.length +
-        companionsView(state).rows.length ===
+        companionsView(state).rows.length +
+        Number(homesteadView(state, who).show) ===
       0
     ) {
       put(this.body, emptyState(S.chronicleEmpty));
@@ -831,6 +835,68 @@ export class MenuSheet {
         put(ul, li);
       }
       put(this.body, header(TAMING_STRINGS.title), ul);
+    }
+    const hsv = homesteadView(state, who);
+    if (hsv.show) {
+      const wrap = el('div', 'pow-homestead');
+      put(wrap, el('p', 'pow-bestiary-count', HOME_S.intro));
+      put(
+        wrap,
+        el(
+          'p',
+          'pow-hearts-next',
+          hsv.onLand && hsv.ahead
+            ? HOME_S.here.replace('{x}', String(hsv.ahead.x)).replace('{y}', String(hsv.ahead.y))
+            : HOME_S.offLand,
+        ),
+      );
+      const ul = el('ul', 'pow-companions');
+      for (const r of hsv.built) {
+        const li = el('li', 'pow-companion-row');
+        put(
+          li,
+          el('span', 'pow-hearts-name', r.label),
+          el('span', 'pow-hearts-count', HOME_S.tier.replace('{n}', String(r.tier))),
+        );
+        if (r.raiseCost) {
+          put(li, el('span', 'pow-hearts-next', r.raiseCost));
+          const b = el('button', 'pow-button', r.raiseLabel);
+          b.type = 'button';
+          b.dataset.key = `raise-${r.id}`;
+          b.addEventListener('click', () =>
+            this.deps.send({ type: 'homestead', op: 'upgrade', id: r.id }),
+          );
+          put(li, b);
+        } else put(li, el('span', 'pow-hearts-next', r.raiseLabel));
+        put(ul, li);
+      }
+      for (const o of hsv.options) {
+        const li = el('li', 'pow-companion-row');
+        put(
+          li,
+          el('span', 'pow-hearts-name', o.label),
+          el('span', 'pow-hearts-count', o.have),
+          el('span', 'pow-hearts-next', o.cost),
+        );
+        const b = el('button', 'pow-button', HOME_S.build);
+        b.type = 'button';
+        b.dataset.key = `build-${o.kind}${o.station ? `-${o.station}` : ''}`;
+        b.title = o.why ? (HOME_S.denied[o.why] ?? '') : '';
+        b.addEventListener('click', () => {
+          if (hsv.ahead)
+            this.deps.send({
+              type: 'homestead',
+              op: 'build',
+              kind: o.kind,
+              x: hsv.ahead.x,
+              y: hsv.ahead.y,
+              ...(o.station ? { station: o.station } : {}),
+            });
+        });
+        put(li, b);
+        put(ul, li);
+      }
+      put(this.body, header(HOME_S.title), wrap, ul);
     }
     if (lines.length > 0) {
       const ul = el('ul', 'pow-chronicle');

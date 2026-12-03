@@ -1203,12 +1203,16 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           { text: 'dlg.reeve.c_field', next: 'field' },
           { text: 'dlg.reeve.c_mbfield', next: 'mb_field' },
           { text: 'dlg.reeve.c_pens', next: 'pens' },
+          // The land past the Millbrook cart road, once the Hedge Warden is settled (POW-M6-08).
+          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
           { text: 'dlg.c_bye', next: null },
         ],
       },
       ...leaseNodes(),
       ...millbrookLeaseNodes(),
       ...penLeaseNodes(),
+      // The deed is given on the way in, once. After that the node only repeats where the land is.
+      land: { id: 'land', text: 'dlg.reeve.land', next: null, do: [{ deed: true }] },
     },
   },
 };

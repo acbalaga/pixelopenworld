@@ -541,6 +541,9 @@ describe('schema 44 to 45 (POW-M6-06)', () => {
       pack: 0,
     });
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
+    s.farm.plots.length = 16;
+    s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

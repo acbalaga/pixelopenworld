@@ -95,7 +95,7 @@ describe('the save (M6-25)', () => {
     const at40 = migrate(await decode(), MIGRATIONS, 40);
     expect(at40.schema).toBe(40);
     const s = deserializeState(at40.sim);
-    expect(s.farm.plots).toHaveLength(F.plots + M.plots + F.garden.plots);
+    expect(s.farm.plots).toHaveLength(F.plots + M.plots + F.garden.plots + F.homestead.plots);
     for (const p of s.farm.plots.slice(M.first)) expect(p).toEqual(newPlot(M.soilStart));
     // The reeve's field came through as it was: the fixture leased two plots.
     expect(s.farm.plots[0]!.paidUntil).toBeGreaterThan(0);
@@ -108,6 +108,8 @@ describe('the save (M6-25)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
+    s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

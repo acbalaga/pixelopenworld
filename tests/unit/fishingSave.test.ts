@@ -123,6 +123,7 @@ describe('the save (M6-05)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     // The six Millbrook plots came later (M6-25): the saves of these schemas had only the reeve's.
     s.farm.plots.length = 6;
     expect(hashState(s)).toBe(f.expectedHash);

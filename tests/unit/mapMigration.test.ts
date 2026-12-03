@@ -35,6 +35,7 @@ describe('schema 23 to 24 migration (the map)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);
@@ -74,6 +75,7 @@ describe('schema 24 to 25 migration (attuned Waystones)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);

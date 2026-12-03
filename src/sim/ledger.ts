@@ -88,7 +88,9 @@ export type CoinSink =
   | 'house'
   | 'license'
   | 'rent'
-  | 'wage';
+  | 'homestead'
+  | 'wage'
+  | 'homestead';
 export type ItemSource =
   | 'start'
   | 'loot'

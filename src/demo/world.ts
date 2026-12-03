@@ -73,9 +73,11 @@ import {
 } from '../platform/clock';
 import { worldTickAt } from '../sim/time';
 import { gatherSweep } from '../sim/gathering';
+import { FARMING } from '../content/balance/farming';
 import { TAMING } from '../content/balance/taming';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { tamingToast } from '../ui/menu/companionsModel';
+import { homesteadToast } from '../ui/menu/homesteadModel';
 import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
@@ -900,7 +902,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const plot = state.farm.plots[i];
     if (!plot) return;
     const small = tiles[0] === 1;
-    if (plot.tilled)
+    // A homestead plot is a prepared bed from the day it is built, so the land shows what stands on it (M6-08).
+    if (plot.tilled || i >= FARMING.homestead.first)
       renderer.drawSprite(
         Layer.Detail,
         spriteFrame(small ? 'plot.soil_small' : 'plot.soil', isWet(state, plot) ? 'wet' : 'dry'),
@@ -2157,6 +2160,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           else if (e.type === 'itemReturned' && e.who === who)
             notices.toast(W_STR.returned.replace('{item}', itemName(e.item)), 'returned');
           else if (tamingToast(state, e, who) !== null) notices.toast(tamingToast(state, e, who)!);
+          else if (homesteadToast(state, e, who) !== null)
+            notices.toast(homesteadToast(state, e, who)!);
           else if (e.type === 'bagGrew' && e.who === who)
             notices.toast(W_STR.bagGrew.replace('{n}', String(e.slots)));
           else if (e.type === 'bagOverflow' && e.id === who) {

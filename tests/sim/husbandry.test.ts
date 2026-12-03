@@ -321,7 +321,8 @@ describe('pens, the lease and buying', () => {
     expect(s.husbandry.pens[0]!.paidUntil).toBe(0);
     talk(s, me, { npc: 'npc.reeve', node: 'penweeks_2', choice: two });
     expect(s.entities.comps.avatar[me]!.coin).toBe(0);
-    for (const p of s.husbandry.pens) expect(p.paidUntil).toBe(s.worldTick + 2 * PEN_WEEK_TICKS);
+    for (const p of s.husbandry.pens.slice(0, H.pens))
+      expect(p.paidUntil).toBe(s.worldTick + 2 * PEN_WEEK_TICKS);
     expect(s.ledger.coinSpent.lease).toBe(2 * 2 * H.lease.weekly);
   });
 
@@ -331,7 +332,10 @@ describe('pens, the lease and buying', () => {
     expect(penFor(s, 'animal.hen').why).toBe('full');
     expect(buyAnimal(s, me, 'animal.hen')).toBe(false);
     expect(buyAnimal(s, me, 'animal.pig')).toBe(true);
-    expect(s.husbandry.pens.map((p) => p.kind)).toEqual(['animal.hen', 'animal.pig']);
+    expect(s.husbandry.pens.slice(0, H.pens).map((p) => p.kind)).toEqual([
+      'animal.hen',
+      'animal.pig',
+    ]);
     expect(penFor(s, 'animal.cow').why).toBe('kinds');
     const paid = H.perPen * ANIMAL_BY_ID['animal.hen']!.price + ANIMAL_BY_ID['animal.pig']!.price;
     expect(s.ledger.coinSpent.animal).toBe(paid);

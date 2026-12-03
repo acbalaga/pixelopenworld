@@ -396,7 +396,7 @@ export const DAWNMEADOW: RegionSpec = {
     { id: 'quarry_crane', x: 184, y: 37 },
   ],
   wakePoints: WAKE_IDS.map((id) => ({ id, ...DAWNMEADOW_WAKE_POINTS[id] })),
-  waystones: WAYSTONES['dawnmeadow'] ?? [],
+  waystones: (WAYSTONES['dawnmeadow'] ?? []).filter((w) => !w.built),
   districts,
   secrets: [
     ...DUNGEON_SECRETS,

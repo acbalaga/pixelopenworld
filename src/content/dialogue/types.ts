@@ -50,6 +50,8 @@ export type Effect =
   | { leasePens: { pens: number; weeks: number } }
   /** Buys one animal of this kind into a leased pen, paid now (M6-03). */
   | { buyAnimal: string }
+  /** Edda gives the deed to the homestead, once the Hedge Warden is settled (M6-08). */
+  | { deed: true }
   /** Aldo mills wheat to flour for a fee (M6-04). */
   | { mill: true }
   /** Asks a person to move in (taking a hearth token), or ends it kindly (POW-M6-09). */

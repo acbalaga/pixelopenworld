@@ -115,6 +115,7 @@ function nearestStone(region: string, x: number, y: number): string | null {
   let best: string | null = null;
   let d2 = Infinity;
   for (const w of WAYSTONES[region] ?? []) {
+    if (w.built) continue;
     const dx = x / SUBPX / TILE - w.x;
     const dy = y / SUBPX / TILE - w.y;
     if (dx * dx + dy * dy < d2) {

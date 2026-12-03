@@ -177,9 +177,10 @@ export function plausibility(v: View): Reason[] {
   const penDays = Math.ceil(worldDays) + 1;
   const goods = ledger.animalGoods ?? 0;
   const cleans = ledger.penCleans ?? 0;
-  if (goods > HUSBANDRY.pens * HUSBANDRY.perPen * 2 * penDays)
+  const allPens = HUSBANDRY.pens + HUSBANDRY.homestead.count;
+  if (goods > allPens * HUSBANDRY.perPen * 2 * penDays)
     fail('ANIMAL_IMPLAUSIBLE', `${goods} animal goods in ${worldDays} days`);
-  if (cleans > HUSBANDRY.pens * penDays)
+  if (cleans > allPens * penDays)
     fail('ANIMAL_IMPLAUSIBLE', `${cleans} pen cleanings in ${worldDays} days`);
   const made = ledger.itemsMade.animal ?? {};
   const manure = made['item.manure'] ?? 0;

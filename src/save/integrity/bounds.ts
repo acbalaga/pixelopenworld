@@ -1,4 +1,5 @@
 import { FARMING } from '../../content/balance/farming';
+import { HOMESTEAD } from '../../content/balance/housing';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { CROP_LIST } from '../../content/farming/crops';
 
@@ -132,7 +133,8 @@ export const KILLS_PER_SECOND_MAX = 2;
 
 /** One-off allowance for counts and lumps that do not scale with time. */
 /** Hard cap on storage chest slots, as for the bag. */
-export const MAX_STORAGE_SLOTS = ITEMS_BALANCE.storage.slots;
+export const MAX_STORAGE_SLOTS =
+  ITEMS_BALANCE.storage.slots + Math.max(...HOMESTEAD.tierStoreSlots);
 
 export const COUNT_SLACK = 20;
 export const XP_SLACK = 300;

@@ -10,6 +10,7 @@ import { centerPx, foes, newFighter, nearestInArc, startAttack } from './combat/
 import { destroy, getComp, isAlive, setComp, spawn, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { dirStep, px, SUBPX } from './kernel/fixed';
+import { stableSlots } from './homestead';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { contextTarget } from './systems/interact';
@@ -60,9 +61,9 @@ export function activeCompanion(state: SimState): Companion | null {
   return t.active < 0 ? null : (t.owned.find((c) => c.id === t.active) ?? null);
 }
 
-/** Companions that can be kept: one out and the stable's slots (`homestead` adds its stable). */
-export function maxCompanions(_state: SimState, homestead = false): number {
-  return 1 + T.stable.inn + (homestead ? T.stable.homestead : 0);
+/** Companions that can be kept: one out, the inn's stable and the homestead's (POW-M6-08). */
+export function maxCompanions(state: SimState): number {
+  return 1 + T.stable.inn + Math.min(T.stable.homestead, stableSlots(state));
 }
 
 /** Bag slots the companion that is out adds (a carrier). */

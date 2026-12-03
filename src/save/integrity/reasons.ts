@@ -70,6 +70,7 @@ export const REASON_CODES = [
   'FISH_RECORD',
   'HOME_LAYOUT',
   'HOUSE_UNPAID',
+  'HOMESTEAD_UNPAID',
   // Snapshots.
   'CHAIN_BROKEN',
 ] as const;

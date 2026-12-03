@@ -132,7 +132,9 @@ describe('schema 41 to 42 (POW-M6-13)', () => {
     const s = deserializeState(at42.sim);
     expect(s.home.house).toBe(0);
     expect(s.home.visit).toBeNull();
-    expect(s.farm.plots).toHaveLength(F.plots + F.millbrook.plots + F.garden.plots);
+    expect(s.farm.plots).toHaveLength(
+      F.plots + F.millbrook.plots + F.garden.plots + F.homestead.plots,
+    );
     for (let k = 0; k < F.garden.plots; k++)
       expect(s.farm.plots[F.garden.first + k]!.paidUntil).toBe(0);
     s.farm.plots.length = F.plots + F.millbrook.plots;
@@ -142,6 +144,8 @@ describe('schema 41 to 42 (POW-M6-13)', () => {
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
     delete (s as { taming?: unknown }).taming;
+    delete (s as { homestead?: unknown }).homestead;
+    s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

@@ -6,6 +6,8 @@
 export const HUSBANDRY = {
   /** Pen slots at the reeve's field, and the most animals one pen holds. */
   pens: 2,
+  /** The homestead's pens (POW-M6-08) follow the reeve's two in the list: the same rules, no lease. */
+  homestead: { first: 2, count: 4 },
   perPen: 4,
   /** The pen lease, per pen per in-game week, paid ahead. An expired lease pauses the pen. */
   lease: { weekly: 15, weekDays: 7, maxWeeks: 4 },

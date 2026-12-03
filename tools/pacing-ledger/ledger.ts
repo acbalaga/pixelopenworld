@@ -62,7 +62,8 @@ export function collectItems(): { items: LedgerItem[]; problems: string[] } {
   for (const r of ROUTES) add(r.id, r.region, 'extras', r.estMinutes);
   for (const r of Object.values(ROAMERS)) add(r.creature, r.region, 'extras', r.estMinutes);
   for (const [region, stones] of Object.entries(WAYSTONES))
-    for (const w of stones) add(`waystone.${region}.${w.id}`, region, 'extras', WAYSTONE_MINUTES);
+    for (const w of stones)
+      if (!w.built) add(`waystone.${region}.${w.id}`, region, 'extras', WAYSTONE_MINUTES);
   return { items, problems };
 }
 

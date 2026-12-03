@@ -17,6 +17,7 @@ import { newMarket, type MarketState } from './market';
 import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
 import { newTaming, normalTaming, type TamingState } from './tamingState';
+import { newHomestead, normalHomestead, type HomesteadState } from './homesteadState';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -724,6 +725,8 @@ export interface SimState {
   friends: FriendState;
   /** Tamed companions, the stable and the hurt memory (M6-06). */
   taming: TamingState;
+  /** The homestead (M6-08): the deed and what stands on the land. */
+  homestead: HomesteadState;
   /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */
   tameTry?: { who: number; id: number; item: string; start: number } | undefined;
   /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */
@@ -814,6 +817,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     shop: newShop(),
     friends: newFriends(),
     taming: newTaming(),
+    homestead: newHomestead(),
     calendar: newCalendar(),
     farm: newFarm(),
     fishing: newFishing(),
@@ -891,6 +895,7 @@ function persistent(state: SimState): Omit<
     shop: state.shop,
     friends: state.friends,
     taming: state.taming,
+    homestead: state.homestead,
     calendar: state.calendar,
     farm: state.farm,
     fishing: state.fishing,
@@ -920,6 +925,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     shop?: ShopState;
     friends?: FriendState;
     taming?: TamingState;
+    homestead?: HomesteadState;
     calendar?: CalendarState;
     farm?: FarmState;
     fishing?: FishingState;
@@ -954,6 +960,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     friends: normalFriends(raw.friends),
     // A state from before taming has no companions (M6-06).
     taming: normalTaming(raw.taming),
+    // A state from before the homestead has no deed and no structures (M6-08).
+    homestead: normalHomestead(raw.homestead),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
     // A state from before farming has an unleased, untilled field and a full can.

@@ -655,6 +655,8 @@ export const UI_STRINGS = {
       MILL_MISMATCH: 'The flour milled does not match what the mill was paid.',
       HOME_LAYOUT: 'The furniture in a room breaks the rules of the room.',
       HOUSE_UNPAID: 'A house is owned that was never paid for, or furnished that is not owned.',
+      HOMESTEAD_UNPAID:
+        'The homestead holds a structure that was never paid for, or breaks the rules of the land.',
       FISH_RECORD: 'The fishing records do not match the fish landed.',
       ITEM_SOURCE_LOCKED: 'An item is recorded as coming from somewhere it cannot come from.',
       LOOT_WITHOUT_KILL: 'An item that creatures drop is recorded without the kills to drop it.',

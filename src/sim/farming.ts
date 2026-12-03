@@ -1,4 +1,5 @@
 import { FARMING as F } from '../content/balance/farming';
+import { HOMESTEAD } from '../content/balance/housing';
 import { TIME, type Weather } from '../content/balance/time';
 import {
   CROPS,
@@ -23,7 +24,7 @@ import type { SimState } from './state';
 import type { Plot } from './farmState';
 
 export { newFarm, newPlot, normalFarm, type FarmState, type Plot } from './farmState';
-export type FarmField = 'reeve' | 'millbrook' | 'garden';
+export type FarmField = 'reeve' | 'millbrook' | 'garden' | 'homestead';
 import { DAY_MINUTES, dayIndex, seasonOf, weatherOn } from './time';
 import { hash01 } from './travelers/dice';
 
@@ -164,15 +165,26 @@ export function canPlant(state: SimState, who: EntityId, plot: number, c: CropDe
 
 /** The field a plot belongs to. */
 export const fieldOf = (i: number): FarmField =>
-  i >= F.garden.first ? 'garden' : i >= F.millbrook.first ? 'millbrook' : 'reeve';
+  i >= F.homestead.first
+    ? 'homestead'
+    : i >= F.garden.first
+      ? 'garden'
+      : i >= F.millbrook.first
+        ? 'millbrook'
+        : 'reeve';
 
 /** The most soil a plot can reach: Millbrook's go one step past the reeve's, a garden's the same. */
-export const soilMaxOf = (i: number): number =>
-  fieldOf(i) === 'millbrook'
-    ? F.millbrook.soilMax
-    : fieldOf(i) === 'garden'
-      ? F.garden.soilMax
-      : F.soilMax;
+export function soilMaxOf(i: number, state?: SimState): number {
+  const f = fieldOf(i);
+  if (f === 'millbrook') return F.millbrook.soilMax;
+  if (f === 'garden') return F.garden.soilMax;
+  // A homestead plot reaches as far as its tier allows (POW-M6-08).
+  if (f === 'homestead') {
+    const b = state?.homestead.built.find((x) => x.kind === 'plot' && x.ref === i);
+    return HOMESTEAD.tierSoilMax[(b?.tier ?? 1) - 1] ?? F.soilMax;
+  }
+  return F.soilMax;
+}
 
 /** The plots under the shade of the field's oak, where a glowcap bed grows. */
 export const SHADED: readonly number[] = [5];
@@ -240,7 +252,7 @@ export function plant(state: SimState, who: EntityId, i: number, slot: number): 
   const now = state.worldTick;
   if (p.emptySince >= 0) {
     const fallow = Math.floor((now - p.emptySince) / DAY_TICKS);
-    p.soil = Math.min(soilMaxOf(i), p.soil + fallow);
+    p.soil = Math.min(soilMaxOf(i, state), p.soil + fallow);
   }
   p.crop = c.id;
   p.planted = now;
@@ -304,7 +316,7 @@ export function fertilize(state: SimState, who: EntityId, i: number): boolean {
     settle(state, p);
     p.fert = true;
   } else {
-    if (p.soil >= soilMaxOf(i)) return false;
+    if (p.soil >= soilMaxOf(i, state)) return false;
     p.soil++;
   }
   removeItem(inv, fert, 1);
@@ -366,7 +378,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
     for (const k of square) {
       const q = state.farm.plots[k];
       if (!q) continue;
-      rotate(q, c.family, soilMaxOf(k));
+      rotate(q, c.family, soilMaxOf(k, state));
       clear(state, q);
     }
     emit(state.events, {
@@ -394,7 +406,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
       })
     : 0;
   give(state, who, c.result, qty, 'harvest', quality ? { q: quality } : {});
-  rotate(p, c.family, soilMaxOf(i));
+  rotate(p, c.family, soilMaxOf(i, state));
   if (c.regrowDays) {
     p.growth = needOf(c) - c.regrowDays * DAY_TICKS * F.unitsPerTick;
     p.at = state.worldTick;

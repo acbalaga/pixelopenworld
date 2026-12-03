@@ -13,6 +13,7 @@ import { offerTrial } from '../skills';
 import { addRenown } from '../renown';
 import { lease } from '../farming';
 import { buyAnimal, leasePens } from '../husbandry';
+import { grantDeed } from '../homestead';
 import { mill } from '../cooking';
 import { onTalk, startRequest, turnIn } from './requests';
 import { deliverTrials } from './trials';
@@ -74,6 +75,7 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('lease' in e) lease(state, who, e.lease.plots, e.lease.weeks, e.lease.field);
   else if ('leasePens' in e) leasePens(state, who, e.leasePens.pens, e.leasePens.weeks);
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
+  else if ('deed' in e) grantDeed(state, who);
   else if ('mill' in e) mill(state, who);
   else if ('partner' in e) setPartner(state, who, e.partner.npc, e.partner.op);
   else if ('takeItem' in e) {
