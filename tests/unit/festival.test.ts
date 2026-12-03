@@ -555,14 +555,14 @@ describe('tokens and the stall', () => {
     fairCommand(s, me, { type: 'fair', op: 'buy', good: hat.id });
     expect(s.ledger.itemsMade.fair?.[hat.item]).toBe(1);
     // Not enough tokens, an unknown good, and a bag with no room are all refused.
-    s.ledger.tokensEarned -= s.festival.tokens;
+    s.ledger.tokensEarned = (s.ledger.tokensEarned ?? 0) - s.festival.tokens;
     s.festival.tokens = 0;
     fairCommand(s, me, { type: 'fair', op: 'buy', good: 'good.scarecrow' });
     fairCommand(s, me, { type: 'fair', op: 'buy', good: 'good.nothing' });
     expect(s.ledger.itemsMade.fair?.['item.furn_scarecrow']).toBeUndefined();
     const seeds = STALL_GOODS.find((g) => g.kind === 'seed')!;
-    s.festival.tokens = s.ledger.tokensEarned - s.ledger.tokensSpent + 60;
-    s.ledger.tokensEarned += 60;
+    s.festival.tokens = (s.ledger.tokensEarned ?? 0) - (s.ledger.tokensSpent ?? 0) + 60;
+    s.ledger.tokensEarned = (s.ledger.tokensEarned ?? 0) + 60;
     for (let i = 0; i < FAIR.limit.seed + 2; i++)
       fairCommand(s, me, { type: 'fair', op: 'buy', good: seeds.id });
     expect(s.festival.bought[seeds.id]).toBe(FAIR.limit.seed);
