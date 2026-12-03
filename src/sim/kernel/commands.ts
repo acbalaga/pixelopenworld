@@ -3,6 +3,7 @@ import { MAP_BALANCE } from '../../content/balance/map';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { isDirection, type Direction } from './fixed';
 import { validName } from '../penState';
+import { validCompanionName } from '../tamingState';
 
 /** Commands are the only way the outside changes the sim. */
 export type Command =
@@ -121,6 +122,16 @@ export type Command =
     }
   /** Friendship (M6-09): give a bag item as a gift, claim a person's help, empty the partner's basket. */
   | { type: 'heart'; op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number }
+  /** Taming (M6-06): hold out the food in a bag slot, then press as the sweep passes the middle. */
+  | { type: 'tame'; op: 'begin' | 'press'; slot?: number }
+  /** A companion (M6-06): bring one out or put it away, name it, set its role, mount or dismount. */
+  | {
+      type: 'companion';
+      op: 'out' | 'away' | 'name' | 'role' | 'mount' | 'dismount';
+      id?: number;
+      name?: string;
+      role?: 'fight' | 'carry' | 'gather' | 'ride' | 'sniff';
+    }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -451,6 +462,40 @@ export function validateCommand(raw: unknown): Validated {
         if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 63)
           return { ok: false, reason: 'bad slot' };
         out.slot = r.slot;
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'tame': {
+      if (r.op === 'press') return { ok: true, command: { type: 'tame', op: 'press' } };
+      if (
+        r.op !== 'begin' ||
+        !Number.isInteger(r.slot) ||
+        (r.slot as number) < 0 ||
+        (r.slot as number) > 255
+      )
+        return { ok: false, reason: 'bad taming action' };
+      return { ok: true, command: { type: 'tame', op: 'begin', slot: r.slot as number } };
+    }
+    case 'companion': {
+      const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount'] as const;
+      const op = ops.find((o) => o === r.op);
+      if (!op) return { ok: false, reason: 'bad companion action' };
+      const out: Record<string, unknown> = { type: 'companion', op };
+      if (op === 'out' || op === 'name' || op === 'role') {
+        if (!Number.isInteger(r.id) || (r.id as number) < 1 || (r.id as number) > 100000)
+          return { ok: false, reason: 'bad companion' };
+        out.id = r.id;
+      }
+      if (op === 'name') {
+        if (typeof r.name !== 'string' || !validCompanionName(r.name.trim()))
+          return { ok: false, reason: 'bad name' };
+        out.name = r.name.trim();
+      }
+      if (op === 'role') {
+        const roles = ['fight', 'carry', 'gather', 'ride', 'sniff'];
+        if (typeof r.role !== 'string' || !roles.includes(r.role))
+          return { ok: false, reason: 'bad role' };
+        out.role = r.role;
       }
       return { ok: true, command: out as unknown as Command };
     }

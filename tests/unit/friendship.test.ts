@@ -528,6 +528,7 @@ describe('schema 43 to 44 (POW-M6-09)', () => {
       basket: [],
     });
     delete (s as { friends?: unknown }).friends;
+    delete (s as { taming?: unknown }).taming;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

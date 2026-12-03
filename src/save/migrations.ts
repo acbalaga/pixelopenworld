@@ -834,6 +834,14 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     return { ...old, schema: 44, sim: serializeState(s) };
   },
+  /**
+   * 44 to 45 (POW-M6-06): taming. A save from before has no companions, an empty stable and no
+   * memory of which creatures were hurt today, so nothing has been tamed.
+   */
+  44: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 45, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

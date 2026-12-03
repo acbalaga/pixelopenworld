@@ -16,6 +16,8 @@ export type XpEvent =
   | 'harvest'
   /** An animal tended: fed, watered, a pen cleaned, petted, brushed, goods collected (M6-03). The first-time subject is the kind. */
   | 'tend'
+  /** A creature tamed (M6-06). The first-time subject is the creature kind. */
+  | 'tame'
   | 'craft'
   | 'repair'
   | 'haggle'

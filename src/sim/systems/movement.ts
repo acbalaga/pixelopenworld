@@ -1,4 +1,5 @@
 import { MOVEMENT as M } from '../../content/balance/movement';
+import { mountSpeed } from '../mount';
 import { COMBAT } from '../../content/balance/combat';
 import { Dir, dirStep, type Direction } from '../kernel/fixed';
 import { getComp, query } from '../kernel/entities';
@@ -115,7 +116,12 @@ export function movementSystem(state: SimState): void {
         hasStatus(state, id, 'rooted');
       const swing = state_ === 'attack' ? COMBAT.attackMoveFactor : guardWalkPct(state, id);
       const base = a.sprinting ? Math.round((M.walkSpeed * M.sprintFactor256) / 256) : M.walkSpeed;
-      const speed = applyMods(Math.round((base * swing) / 100), 'moveSpeed', statusMods(state, id));
+      const ride = mountSpeed(state, id);
+      const speed = applyMods(
+        Math.round(((ride ?? base) * swing) / 100),
+        'moveSpeed',
+        statusMods(state, id),
+      );
       const t = frozen ? { x: 0, y: 0 } : targetVelocity(a.intent, speed);
       const accel = Math.ceil(speed / M.accelTicks);
       const decel = Math.ceil(M.walkSpeed / M.decelTicks);

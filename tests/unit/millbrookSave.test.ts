@@ -107,6 +107,7 @@ describe('the save (M6-25)', () => {
     delete (s.home as { visit?: unknown }).visit;
     delete (s as { shop?: unknown }).shop;
     delete (s as { friends?: unknown }).friends;
+    delete (s as { taming?: unknown }).taming;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

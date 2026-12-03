@@ -68,6 +68,8 @@ function holds(state: SimState, who: EntityId, c: JoinCond, guild: number): bool
       );
     case 'duelWins':
       return state.mail.duels.wins >= c.min;
+    case 'tamed':
+      return state.taming.owned.length > 0;
     case 'trial':
       return (getComp(state.entities, who, 'skills')?.passed ?? []).some((p) =>
         p.startsWith(`${c.skill}@`),

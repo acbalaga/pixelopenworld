@@ -180,6 +180,8 @@ const RATES: Record<XpSource['on'], number> = {
   sale: 2,
   perform: 2,
   sneak: 2,
+  /** A try needs food and a sweep: far under one a second. */
+  tame: 1,
 };
 
 const rateOf = (on: XpSource['on']): number => RATES[on];

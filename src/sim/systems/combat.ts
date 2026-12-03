@@ -230,6 +230,8 @@ function advanceDeath(state: SimState, id: EntityId): void {
   if (!avatar) {
     // A party member is downed, not gone: they get up after the fight (M5-07).
     if (isPartyEnt(state, id)) return;
+    // So is a companion (M6-06): it lies down and gets up, and is never removed by a fight.
+    if (getComp(state.entities, id, 'interactable')?.kind.startsWith('companion:')) return;
     if (f.deadT >= C.death.enemyLinger) destroy(state.entities, id);
     return;
   }

@@ -1,4 +1,5 @@
 import { queueChatCommand } from './chat/engine';
+import { beginTame, companionCommand, interactCompanion, pressTame } from './taming';
 import { claimLetter, readLetter } from './mail';
 import { partyCommand } from './party';
 import { guildCommand } from './guild';
@@ -108,7 +109,9 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   applyItemCommand(state, who, c);
   if (c.type === 'interact') {
     // A plot, a pen or the water is used only when nothing else is in front (M6-02, M6-03).
-    if (
+    if (interactCompanion(state, who)) {
+      // Mounted or dismounted: that was the press.
+    } else if (
       contextTarget(state, who) !== null ||
       (!interactPen(state, who) && !interactField(state, who))
     ) {
@@ -130,6 +133,10 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'market') marketCommand(state, who, c);
   else if (c.type === 'shop') shopCommand(state, who, c);
   else if (c.type === 'heart') friendCommand(state, who, c);
+  else if (c.type === 'tame') {
+    if (c.op === 'begin') beginTame(state, who, c.slot ?? -1);
+    else pressTame(state, who);
+  } else if (c.type === 'companion') companionCommand(state, who, c);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);

@@ -2,6 +2,7 @@ import { PARTY } from '../content/balance/party';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { rankOf } from './party';
 import type { SimState } from './state';
+import { activeCompanion, companionBody, companionCompetence } from './taming';
 
 /**
  * Creatures scale with the party (POW-M6-22). When a creature first engages (it gets a target), its
@@ -14,7 +15,7 @@ import type { SimState } from './state';
 /** Creatures that have engaged since they last reset. Session only: a load starts every fight afresh. */
 const engaged = new WeakMap<object, true>();
 
-/** The members that count: Travelers in the party now. A tamed companion is a hook for M6-06. */
+/** The members that count: Travelers in the party now. A tamed companion counts on its own below. */
 function memberSlots(state: SimState): number[] {
   return (state.party?.members ?? []).map((m) => m.slot);
 }
@@ -28,6 +29,10 @@ export function partyScale(state: SimState, boss: boolean): number {
     const c = Math.min(1, Math.max(0, rankOf(state, slot) / PARTY.rankFull));
     scale += per * (S.floor + (1 - S.floor) * c);
   }
+  // A companion that fights beside the player counts by its bond, and takes no Traveler's slot (M6-06).
+  const mine = activeCompanion(state);
+  if (mine && mine.role === 'fight' && companionBody(state) !== null && !state.taming.mounted)
+    scale += per * (S.floor + (1 - S.floor) * companionCompetence(state));
   return scale;
 }
 

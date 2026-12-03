@@ -53,6 +53,13 @@ const ZONE_OF: Record<string, { id: string; roster: string }> = {
   c: { id: 'cairnmoor', roster: 'roster.dm_cairnmoor' },
 };
 
+/** The spawn zone id (`cairnmoor`, `stonecrop`, ...) the region tile (tx, ty) falls in, or null (POW-M6-06: the moor and the crags). */
+export function zoneIdAtTile(tx: number, ty: number): string | null {
+  const row = CHUNKS[Math.floor(ty / 32)];
+  const letter = row?.[Math.floor(tx / 32)];
+  return (letter && ZONE_OF[letter]?.id) || null;
+}
+
 /** One square zone per sketch chunk that has a roster, named for its zone and chunk. */
 function zones(): SpawnZone[] {
   const out: SpawnZone[] = [];

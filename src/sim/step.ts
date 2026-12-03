@@ -1,4 +1,5 @@
 import { tick, type System, type TickInput } from './kernel/scheduler';
+import { tamingSystem } from './taming';
 import { dirStep } from './kernel/fixed';
 import { setComp, isAlive } from './kernel/entities';
 import type { Command } from './kernel/commands';
@@ -77,6 +78,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   aiSystem,
   partyScaleSystem,
   combatSystem,
+  tamingSystem,
   duelSystem,
   thiefSystem,
   movementSystem,
