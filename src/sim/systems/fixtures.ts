@@ -1,5 +1,5 @@
 import { pointsOf } from '../skills';
-import { houseDoorOpen, housePlotOfDoor } from '../housing';
+import { houseDoorOpen, housePlotOfDoor, restedBonusPct } from '../housing';
 import { attune, stoneOfFixture } from './waystones';
 import { wakePointAt } from './singulars';
 import { STATUSES } from '../../content/combat/statuses';
@@ -357,7 +357,10 @@ export function sleep(state: SimState, who: EntityId): boolean {
     if (camp !== null) return sleepAtCamp(state, who, camp);
     return sleepOutdoors(state, who);
   }
-  if (!applyStatus(state, who, 'rested', -1)) return false;
+  const bonus = restedBonusPct(state, id);
+  const opts =
+    bonus > 0 ? { ticks: Math.floor((STATUSES.rested.ticks * (100 + bonus)) / 100) } : {};
+  if (!applyStatus(state, who, 'rested', -1, opts)) return false;
   emit(state.events, { type: 'slept', id, who });
   return true;
 }

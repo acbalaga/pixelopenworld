@@ -1,7 +1,9 @@
 import { FARMING as F } from '../content/balance/farming';
 import { HOUSING as H } from '../content/balance/housing';
+import { PIECE_BY_ID } from '../content/furniture/pieces';
 import { HOUSES } from '../content/world/interiors';
-import { getComp, type EntityId } from './kernel/entities';
+import { roomAt } from '../content/world/rooms';
+import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { spendCoin } from './ledger';
 import { renownIn } from './renown';
@@ -71,3 +73,43 @@ export function houseDoorOpen(state: SimState, kind: string): boolean {
 /** The house plot whose outer door is `kind`, or 0. */
 export const housePlotOfDoor = (kind: string): number =>
   HOUSES.findIndex((h) => h.kinds.out === kind) + 1;
+
+const pieceOfKind = (kind: string | undefined): string | null => {
+  const m = /^fixture\.furn_(.+?)(_s)?$/.exec(kind ?? '');
+  return m ? (m[1] as string) : null;
+};
+
+/** The interior room id an entity stands in, or undefined outdoors. */
+function roomIdOf(state: SimState, id: EntityId): string | undefined {
+  const p = getComp(state.entities, id, 'pos');
+  if (!p) return undefined;
+  return roomAt(
+    Math.floor(p.x / 256 / 16),
+    Math.floor((p.y / 256 - 1) / 16),
+    state.region ?? 'slice',
+  )?.id;
+}
+
+/**
+ * How many percent longer a night's Rested lasts in bed `bed`: the bed's own bonus, plus the own
+ * bed bonus if it stands in the player's house, plus the cozy bonus if a fireplace stands in the
+ * same room. Only the player's own house counts, so a bed at the inn gives exactly what it did.
+ */
+export function restedBonusPct(state: SimState, bed: EntityId): number {
+  const piece = pieceOfKind(getComp(state.entities, bed, 'fixture')?.kind);
+  if (!piece || !PIECE_BY_ID[piece]) return 0;
+  const roomId = roomIdOf(state, bed);
+  const own =
+    state.home.house > 0 && roomId !== undefined && roomId === HOUSES[state.home.house - 1]?.roomId;
+  if (!own) return 0;
+  let pct = H.ownBedRestedPct + (H.bedRestedPct[piece as keyof typeof H.bedRestedPct] ?? 0);
+  for (const id of query(state.entities, 'fixture', 'pos'))
+    if (
+      pieceOfKind(getComp(state.entities, id, 'fixture')?.kind) === 'fireplace' &&
+      roomIdOf(state, id) === roomId
+    ) {
+      pct += H.cozyRestedPct;
+      break;
+    }
+  return pct;
+}
