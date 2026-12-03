@@ -19,6 +19,7 @@ import { arrowFrame } from '../content/sprites/gen/projectiles';
 import { PALETTE } from '../content/sprites/palette';
 import { TRAVELER_SHIMMER } from '../content/sprites/travelerShimmer';
 import { identitiesOf } from '../sim/travelers/generate';
+import { visitorSpot } from '../sim/visits';
 import { demoteAll, profileOf, travelerViews } from '../sim/travelers/entities';
 import { MailSheet } from '../ui/dom/mailSheet';
 import { PartySheet } from '../ui/dom/partySheet';
@@ -1850,7 +1851,22 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
             else if (e.type === 'houseDenied' && e.id === who)
               notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
-            else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
+            else if (e.type === 'visitorArrived' && e.who === who)
+              notices.toast(
+                FURNITURE_STRINGS.visit.arrived.replace(
+                  '{name}',
+                  identitiesOf(state.seed)[e.slot]?.handle ?? '',
+                ),
+                'visit.arrived',
+              );
+            else if (e.type === 'visitorSays' && e.who === who) {
+              const piece = (ITEM_STRINGS[`item.furn_${e.piece}.name`] ?? e.piece).toLowerCase();
+              const text = (FURNITURE_STRINGS.visit.lines[e.t] ?? '').replace('{furniture}', piece);
+              notices.toast(
+                `${identitiesOf(state.seed)[e.slot]?.handle ?? ''}: ${text}`,
+                `visit.says.${e.t}`,
+              );
+            } else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
             else if (e.type === 'potGrowing' && e.who === who)
               notices.toast(FURNITURE_STRINGS.piece.potGrowing, 'pot.growing');
             else if (e.type === 'potHarvested' && e.who === who)
@@ -2345,7 +2361,30 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         const ids = identitiesOf(state.seed);
         const names = settings.get().showNames && !talkOpen;
         const shim = TRAVELER_SHIMMER;
-        for (const tv of travelerViews(state)) {
+        const visitor = visitorSpot(state);
+        const crowdViews = travelerViews(state);
+        if (visitor) {
+          const t = ids[visitor.slot]!;
+          crowdViews.push({
+            id: -1,
+            slot: visitor.slot,
+            x: visitor.x,
+            y: visitor.y,
+            face: 4,
+            anim: 'idle',
+            handle: t.handle,
+            title: '',
+            afk: false,
+            asleep: false,
+            look: t.look,
+            mode: 'stand',
+            glyph: '',
+            dy: 0,
+            group: 0,
+          });
+          crowdViews.sort((a, b) => a.y - b.y || a.slot - b.slot);
+        }
+        for (const tv of crowdViews) {
           const doll = travelerDoll(tv.slot, tv.look);
           const a = animOf(doll, tv.anim, tv.face);
           const frame = atlas.animFrame(a, now);

@@ -28,6 +28,20 @@ export const FURNITURE_STRINGS = {
     gardenYours: 'Yours, for as long as the house is.',
     gardenNotYours: 'This garden goes with a house that is not yours.',
   },
+  /** What a visiting friend says (POW-M6-13). `{furniture}` is the name of a piece in the room. */
+  visit: {
+    arrived: '{name} has come to call.',
+    lines: [
+      'I like what you have done with the {furniture}.',
+      'Is that a new {furniture}? It suits the room.',
+      'I could sit by the {furniture} all afternoon.',
+      'You did well to put the {furniture} just there.',
+      'The {furniture} is the first thing I noticed.',
+      'My place has no {furniture}. I may copy you.',
+      'It feels like a home in here. The {furniture} helps.',
+      'Where did you find the {furniture}?',
+    ],
+  },
   /** What a piece shows when used (POW-M6-13). */
   piece: {
     trophyTitle: 'Trophy stand',
