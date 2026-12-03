@@ -53,6 +53,8 @@ import { HEART_STRINGS } from '../../content/strings/hearts';
 import { heartsView } from '../menu/heartsModel';
 import { companionsView } from '../menu/companionsModel';
 import { homesteadView } from '../menu/homesteadModel';
+import { fairView, songsView } from '../menu/fairModel';
+import { FESTIVAL_STRINGS as FAIR_S } from '../../content/strings/festivals';
 import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
 import { TAMING } from '../../content/balance/taming';
 import { validCompanionName } from '../../sim/tamingState';
@@ -420,6 +422,8 @@ export class MenuSheet {
           heartsView(state),
           companionsView(state),
           homesteadView(state, who),
+          fairView(state, who),
+          songsView(state, who),
           closed,
           this.detail?.kind === 'request' || this.detail?.kind === 'trial' ? this.detail.id : '',
         ]);
@@ -434,6 +438,7 @@ export class MenuSheet {
           factsOf(state, who, this.mapPercent()),
           closed,
           calendarOf(state).map((c) => [c.kind, c.inMin, c.on]),
+          fairView(state, who).next,
         ]);
       default:
         return '';
@@ -572,6 +577,14 @@ export class MenuSheet {
       }
       this.body.appendChild(this.sec('calendar', EVENT_STRINGS.calendar, undefined, ul));
     }
+    // The festivals, on the world clock: the next of each and when (POW-M6-10).
+    const fest = el('ul', 'pow-calendar');
+    for (const n of fairView(state, this.deps.read().who).next) {
+      const li = el('li', 'pow-calendar-row');
+      put(li, el('span', 'pow-calendar-name', n.name), el('span', 'pow-calendar-when', n.when));
+      fest.appendChild(li);
+    }
+    this.body.appendChild(this.sec('festivals', FAIR_S.calendarHeading, undefined, fest));
     this.friends ??= new FriendsPanel({
       read: () => this.deps.read(),
       send: (c) => this.deps.send(c),
@@ -607,7 +620,9 @@ export class MenuSheet {
         fishes.rows.length +
         heartsView(state).rows.length +
         companionsView(state).rows.length +
-        Number(homesteadView(state, who).show) ===
+        Number(homesteadView(state, who).show) +
+        Number(fairView(state, who).show) +
+        Number(songsView(state, who).show) ===
       0
     ) {
       put(this.body, emptyState(S.chronicleEmpty));
@@ -897,6 +912,75 @@ export class MenuSheet {
         put(ul, li);
       }
       put(this.body, header(HOME_S.title), wrap, ul);
+    }
+    const fv = fairView(state, who);
+    if (fv.show) {
+      const wrap = el('div', 'pow-fair');
+      put(
+        wrap,
+        el('p', 'pow-bestiary-count', FAIR_S.tabs.tokens.replace('{n}', String(fv.tokens))),
+      );
+      if (fv.ribbons.length > 0)
+        put(wrap, el('p', 'pow-hearts-next', `${FAIR_S.ribbonsHeading}: ${fv.ribbons.join(', ')}`));
+      const ul = el('ul', 'pow-companions');
+      for (const r of fv.contests) {
+        const li = el('li', 'pow-companion-row');
+        put(
+          li,
+          el('span', 'pow-hearts-name', r.name),
+          el('span', 'pow-hearts-count', r.status),
+          el('span', 'pow-hearts-next', r.desc),
+        );
+        for (const o of r.options) {
+          const b = el('button', 'pow-button', o.label);
+          b.type = 'button';
+          b.dataset.key = `enter-${r.contest}`;
+          b.addEventListener('click', () => this.deps.send(o.command));
+          put(li, b);
+        }
+        put(ul, li);
+      }
+      const stall = el('ul', 'pow-companions');
+      for (const g of fv.goods) {
+        const li = el('li', 'pow-companion-row');
+        put(
+          li,
+          el('span', 'pow-hearts-name', g.name),
+          el('span', 'pow-hearts-count', g.cost),
+          el('span', 'pow-hearts-next', g.left),
+        );
+        const b = el('button', 'pow-button', FAIR_S.stall.buy);
+        b.type = 'button';
+        b.dataset.key = `buy-${g.id}`;
+        b.title = g.why ? (FAIR_S.denied[g.why] ?? '') : '';
+        b.addEventListener('click', () => this.deps.send({ type: 'fair', op: 'buy', good: g.id }));
+        put(li, b);
+        put(stall, li);
+      }
+      put(this.body, header(FAIR_S.title), wrap, ul, header(FAIR_S.stall.heading), stall);
+    }
+    const sv = songsView(state, who);
+    if (sv.show) {
+      const ul = el('ul', 'pow-companions');
+      for (const r of sv.rows) {
+        const li = el('li', 'pow-companion-row');
+        put(
+          li,
+          el('span', 'pow-hearts-name', r.name),
+          el('span', 'pow-hearts-count', r.played),
+          el('span', 'pow-hearts-next', `${r.desc} ${r.need}`),
+        );
+        const b = el('button', 'pow-button', FAIR_S.perform.play);
+        b.type = 'button';
+        b.dataset.key = `play-${r.id}`;
+        b.title = r.why ? (FAIR_S.denied[r.why] ?? '') : '';
+        b.addEventListener('click', () =>
+          this.deps.send({ type: 'perform', op: 'start', song: r.id }),
+        );
+        put(li, b);
+        put(ul, li);
+      }
+      put(this.body, header(FAIR_S.perform.heading), ul);
     }
     if (lines.length > 0) {
       const ul = el('ul', 'pow-chronicle');

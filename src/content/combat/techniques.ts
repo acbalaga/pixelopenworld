@@ -58,7 +58,11 @@ export interface TechniqueDef {
 }
 
 /** Items that count as an instrument in the off hand. */
-export const INSTRUMENTS: readonly string[] = ['item.flute_reed'];
+export const INSTRUMENTS: readonly string[] = [
+  'item.flute_reed',
+  'item.lute_oak',
+  'item.drum_hide',
+];
 
 const LIST: readonly TechniqueDef[] = [
   // ---- Arms ----

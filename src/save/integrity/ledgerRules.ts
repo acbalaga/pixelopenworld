@@ -1,4 +1,5 @@
 import { COMBAT } from '../../content/balance/combat';
+import { worldBound } from './plausibility';
 import { COOKING } from '../../content/balance/cooking';
 import { CRAFTING } from '../../content/balance/crafting';
 import { FARMING } from '../../content/balance/farming';
@@ -17,6 +18,10 @@ import { PIECE_BY_ID, STARTER_PIECES } from '../../content/furniture/pieces';
 import { FISH_BY_ITEM } from '../../content/fishing/fish';
 import { FISH_PLACES } from '../../content/fishing/places';
 import { buyPrice, lowestBuy } from '../../sim/economy';
+import { CONTESTS, FAIR, PERFORM } from '../../content/balance/festivals';
+import { STALL_GOODS } from '../../content/festivals';
+import { SONG_BY_ID } from '../../content/festivals/songs';
+import { dayIndex } from '../../sim/time';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { xpToNext } from '../../sim/skills';
 import { maxItemPerKill } from './bounds';
@@ -174,6 +179,41 @@ export function ledgerRules(v: View): Reason[] {
     if (i >= HUSBANDRY.homestead.first && p.paidUntil > 0 && !refs.has(i + 1000))
       fail('HOMESTEAD_UNPAID', `pen ${i} is kept and not built`);
   });
+
+  // The fair (M6-10). Tokens held are tokens earned less tokens spent; what was spent is exactly
+  // what the stall's goods cost for the goods the ledger says it made; this fair's earnings and
+  // purchases are inside their caps; a ribbon was won with tokens that were earned; a song played
+  // is a song the Performance skill could play; and the day's tips are inside the day's cap.
+  const fest = v.sim.festival;
+  const tEarned = ledger.tokensEarned ?? 0;
+  const tSpent = ledger.tokensSpent ?? 0;
+  if (fest.tokens !== tEarned - tSpent)
+    fail('FAIR_IMPLAUSIBLE', `${fest.tokens} tokens held, ${tEarned} earned, ${tSpent} spent`);
+  let owed = 0;
+  for (const g of STALL_GOODS)
+    owed += Math.floor((ledger.itemsMade.fair?.[g.item] ?? 0) / g.qty) * g.tokens;
+  if (tSpent !== owed) fail('FAIR_IMPLAUSIBLE', `${tSpent} tokens spent, the goods cost ${owed}`);
+  if (fest.earnedFair > FAIR.tokens.perFair || fest.earnedFair > tEarned)
+    fail('FAIR_IMPLAUSIBLE', `${fest.earnedFair} tokens in one fair`);
+  for (const g of STALL_GOODS)
+    if ((fest.bought[g.id] ?? 0) > FAIR.limit[g.kind])
+      fail('FAIR_IMPLAUSIBLE', `${g.id} bought ${fest.bought[g.id]} times`);
+  for (const c of CONTESTS) {
+    const e = fest.entries[c];
+    if (e && (e.place < 0 || e.place > FAIR.rivals + 1))
+      fail('FAIR_IMPLAUSIBLE', `${c} place ${e.place}`);
+  }
+  if (fest.ribbons.length * FAIR.tokens.place[0]! > tEarned)
+    fail('FAIR_IMPLAUSIBLE', `${fest.ribbons.length} ribbons, ${tEarned} tokens earned`);
+  const perf = v.sim.perform;
+  for (const [id, n] of Object.entries(perf.plays)) {
+    const song = SONG_BY_ID[id];
+    if (!song || n < 1) fail('FAIR_IMPLAUSIBLE', `song ${id} played ${n} times`);
+    else if ((skills.points['skill.performance'] ?? 0) < song.points)
+      fail('FAIR_IMPLAUSIBLE', `song ${id} needs Performance ${song.points}`);
+  }
+  if (perf.tips > PERFORM.tipsPerDayMax || perf.tipsDay > dayIndex(worldBound(v)))
+    fail('FAIR_IMPLAUSIBLE', `${perf.tips} coin in tips on day ${perf.tipsDay}`);
 
   // Every affix on a held piece came from an enchant: no more of them than Enchanting crafts made.
   let affixes = 0;

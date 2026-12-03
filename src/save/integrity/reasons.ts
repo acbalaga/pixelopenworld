@@ -71,6 +71,7 @@ export const REASON_CODES = [
   'HOME_LAYOUT',
   'HOUSE_UNPAID',
   'HOMESTEAD_UNPAID',
+  'FAIR_IMPLAUSIBLE',
   // Snapshots.
   'CHAIN_BROKEN',
 ] as const;

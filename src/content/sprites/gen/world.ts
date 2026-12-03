@@ -878,6 +878,48 @@ function scarecrow(): SpriteDef {
   return toSprite('prop.scarecrow', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
+/** The fountain in Hearthford's square (POW-M6-10): a stone basin, a pillar and a little water. */
+function fountain(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 8, 14, 14, STONE[2]);
+  im.rect(1, 8, 14, 9, STONE[3]);
+  im.rect(2, 9, 13, 12, WATER[2]);
+  im.rect(3, 10, 8, 11, WATER[3]);
+  im.rect(1, 13, 14, 14, STONE[1]);
+  im.rect(7, 3, 8, 9, STONE[3]);
+  im.rect(6, 2, 9, 3, STONE[2]);
+  im.set(5, 5, WATER[3]);
+  im.set(10, 5, WATER[3]);
+  im.set(4, 7, WATER[2]);
+  im.set(11, 7, WATER[2]);
+  return toSprite('prop.fountain', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** Fair day dressing (POW-M6-10): a bunting post, a hay bale and a stage plank, one tile each. */
+function fairDressing(): SpriteDef[] {
+  const post = new Img(16, 16);
+  post.rect(7, 2, 8, 15, WOOD[1]);
+  for (let x = 1; x < 15; x += 4) {
+    const c = x % 8 === 1 ? 42 : GOLD[2];
+    post.rect(x, 2, x + 2, 3, c);
+    post.rect(x + 1, 4, x + 1, 5, c);
+  }
+  const hay = new Img(16, 16);
+  hay.rect(1, 7, 14, 14, GOLD[2]);
+  hay.rect(1, 7, 14, 8, GOLD[3]);
+  for (const y of [10, 12]) hay.rect(2, y, 13, y, GOLD[1]);
+  hay.rect(1, 10, 14, 10, WOOD[2]);
+  const plank = new Img(16, 16);
+  plank.rect(0, 0, 15, 15, WOOD[2]);
+  for (const y of [3, 7, 11, 15]) plank.rect(0, y, 15, y, WOOD[1]);
+  plank.rect(0, 0, 15, 1, WOOD[3]);
+  return [
+    toSprite('prop.fair_bunting', 'core', ORIGIN_FEET, { base: outlined(post) }),
+    toSprite('prop.fair_hay', 'core', ORIGIN_FEET, { base: outlined(hay) }),
+    toSprite('prop.fair_plank', 'core', [0, 0], { base: plank }),
+  ];
+}
+
 /** A low mound of turned earth with a few pebbles (M4-20). */
 function crowMound(): SpriteDef {
   const im = new Img(16, 16);
@@ -1085,6 +1127,8 @@ export function worldSprites(): SpriteDef[] {
     tinkerBench(),
     snareProp(),
     scarecrow(),
+    fountain(),
+    ...fairDressing(),
     crowMound(),
     torchProp(),
   ];

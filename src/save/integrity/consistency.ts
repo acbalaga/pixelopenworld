@@ -58,6 +58,7 @@ const COIN_SOURCES = [
   'marketSale',
   'eventReward',
   'stall',
+  'tip',
 ];
 const COIN_SINKS = [
   'purchase',
@@ -97,6 +98,7 @@ const ITEM_SOURCES = [
   'pot',
   'grant',
   'seed',
+  'fair',
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */

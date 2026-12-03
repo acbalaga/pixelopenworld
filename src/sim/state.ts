@@ -18,6 +18,14 @@ import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
 import { newTaming, normalTaming, type TamingState } from './tamingState';
 import { newHomestead, normalHomestead, type HomesteadState } from './homesteadState';
+import {
+  newFestival,
+  newPerform,
+  normalFestival,
+  normalPerform,
+  type FestivalState,
+  type PerformState,
+} from './festivalState';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -727,6 +735,23 @@ export interface SimState {
   taming: TamingState;
   /** The homestead (M6-08): the deed and what stands on the land. */
   homestead: HomesteadState;
+  /** The harvest fair (M6-10): this fair's entries, tokens, ribbons, the stall's counts. */
+  festival: FestivalState;
+  /** Performance (M6-10): songs played, and the day's tips. */
+  perform: PerformState;
+  /** Transient: a song being played (taps so far), the next tick one may start, a race lap running. Not saved. */
+  stage?:
+    | {
+        who: number;
+        song: string;
+        start: number;
+        times: number[];
+        taps: number[];
+        contest: boolean;
+      }
+    | undefined;
+  stageNext?: number | undefined;
+  fairRun?: { who: number; start: number; next: number } | undefined;
   /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */
   tameTry?: { who: number; id: number; item: string; start: number } | undefined;
   /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */
@@ -818,6 +843,8 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     friends: newFriends(),
     taming: newTaming(),
     homestead: newHomestead(),
+    festival: newFestival(),
+    perform: newPerform(),
     calendar: newCalendar(),
     farm: newFarm(),
     fishing: newFishing(),
@@ -896,6 +923,8 @@ function persistent(state: SimState): Omit<
     friends: state.friends,
     taming: state.taming,
     homestead: state.homestead,
+    festival: state.festival,
+    perform: state.perform,
     calendar: state.calendar,
     farm: state.farm,
     fishing: state.fishing,
@@ -926,6 +955,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     friends?: FriendState;
     taming?: TamingState;
     homestead?: HomesteadState;
+    festival?: FestivalState;
+    perform?: PerformState;
     calendar?: CalendarState;
     farm?: FarmState;
     fishing?: FishingState;
@@ -962,6 +993,9 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     taming: normalTaming(raw.taming),
     // A state from before the homestead has no deed and no structures (M6-08).
     homestead: normalHomestead(raw.homestead),
+    // A state from before the fair has no tokens, ribbons or songs played (M6-10).
+    festival: normalFestival(raw.festival),
+    perform: normalPerform(raw.perform),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
     // A state from before farming has an unleased, untilled field and a full can.

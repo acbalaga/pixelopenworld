@@ -425,4 +425,61 @@ export const FURNITURE_ART: Readonly<Record<string, Art>> = {
     im.rect(5, h - 4, 6, h - 2, WOOD[2]);
     im.rect(w - 8, h - 4, w - 7, h - 2, WOOD[2]);
   },
+  // ---- The fair stall's six (POW-M6-10) ----
+  bunting: (im, w) => {
+    line(im, 1, 3, w - 2, 3, WOOD[1]);
+    for (let x = 3; x < w - 3; x += 5) {
+      const c = (x / 5) % 2 === 0 ? ROSE[2] : GOLD[2];
+      im.rect(x, 4, x + 3, 5, c);
+      im.rect(x + 1, 6, x + 2, 7, c);
+      im.set(x + 1, 8, c);
+    }
+  },
+  scarecrow: (im, w, h) => {
+    im.rect(7, 5, 8, h - 2, WOOD[1]);
+    im.rect(1, 12, w - 2, 14, WOOD[2]);
+    disc(im, 8, 6, 3, GOLD);
+    im.rect(4, 2, 12, 3, WOOD[3]);
+    im.rect(6, 0, 10, 2, WOOD[2]);
+    im.rect(5, 14, 11, 24, ROSE[1]);
+    im.rect(5, 14, 7, 18, ROSE[2]);
+    im.set(7, 5, STONE[0]);
+    im.set(9, 5, STONE[0]);
+  },
+  harvest_wreath: (im) => {
+    disc(im, 8, 8, 6, GOLD);
+    disc(im, 8, 8, 3, LEAF);
+    for (const [x, y] of [
+      [3, 8],
+      [13, 8],
+      [8, 3],
+      [8, 13],
+    ] as const)
+      im.rect(x, y, x + 1, y + 1, FIRE[2]);
+    im.rect(7, 13, 9, 15, ROSE[2]);
+  },
+  lantern_string: (im, w) => {
+    line(im, 1, 3, w - 2, 5, STEEL[1]);
+    for (let x = 4; x < w - 3; x += 7) {
+      const y = 4 + Math.floor((x * 2) / w);
+      im.rect(x, y + 1, x + 3, y + 5, GOLD[2]);
+      im.rect(x + 1, y + 2, x + 2, y + 4, FIRE[3]);
+    }
+  },
+  hay_seat: (im, w, h) => {
+    im.rect(1, 5, w - 2, h - 2, GOLD[2]);
+    im.rect(1, 5, w - 2, 7, GOLD[3]);
+    for (let y = 8; y < h - 2; y += 3) line(im, 2, y, w - 3, y, GOLD[1]);
+    im.rect(1, 9, w - 2, 10, WOOD[2]);
+    im.rect(1, 13, w - 2, 14, WOOD[2]);
+  },
+  pumpkin_lamp: (im) => {
+    disc(im, 8, 10, 6, FIRE);
+    im.rect(7, 2, 8, 5, LEAF[1]);
+    im.rect(5, 8, 6, 9, GOLD[3]);
+    im.rect(10, 8, 11, 9, GOLD[3]);
+    im.rect(6, 12, 10, 12, GOLD[3]);
+    im.set(7, 13, GOLD[3]);
+    im.set(9, 13, GOLD[3]);
+  },
 };

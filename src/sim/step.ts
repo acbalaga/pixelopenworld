@@ -1,6 +1,8 @@
 import { tick, type System, type TickInput } from './kernel/scheduler';
 import { tamingSystem } from './taming';
 import { homesteadSystem } from './homestead';
+import { festivalSystem } from './festival';
+import { performanceSystem } from './performance';
 import { dirStep } from './kernel/fixed';
 import { setComp, isAlive } from './kernel/entities';
 import type { Command } from './kernel/commands';
@@ -111,6 +113,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   shopSystem,
   friendSystem,
   homesteadSystem,
+  festivalSystem,
+  performanceSystem,
   chatSystem,
   rankingsSystem,
   socialSystem,

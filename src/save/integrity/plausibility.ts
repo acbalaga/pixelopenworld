@@ -1,4 +1,7 @@
 import { RAID, SCHEDULES } from '../../content/balance/events';
+import { FAIR, PERFORM } from '../../content/balance/festivals';
+import { fairsThrough } from '../../sim/fairDay';
+import { dayIndex, worldTickAt } from '../../sim/time';
 import { HOUSING } from '../../content/balance/housing';
 import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
@@ -30,6 +33,18 @@ import type { View } from './view';
 const TRAVELER_DAY_SLACK = 2;
 
 const sum = (t: Record<string, number>): number => Object.values(t).reduce((a, b) => a + b, 0);
+
+/**
+ * The furthest the world clock can have reached. It is not saved (a load restarts it at the play
+ * tick), so the bound is the wall time since the epoch, or since the first save.
+ */
+export function worldBound(v: View): number {
+  const { plain } = v;
+  return Math.max(
+    v.sim.worldTick,
+    worldTickAt(plain.createdAt, Math.min(plain.time.epoch, plain.startedAt)),
+  );
+}
 
 /** Layer 3. The totals are possible in the recorded play time. */
 export function plausibility(v: View): Reason[] {
@@ -139,6 +154,15 @@ export function plausibility(v: View): Reason[] {
   if (raids > raidSlots) fail('EVENT_IMPLAUSIBLE', `${raids} raids in ${Math.ceil(days)} days`);
   if ((e.eventReward ?? 0) > raids * RAID.coin[1])
     fail('EVENT_IMPLAUSIBLE', `raid pay ${e.eventReward} for ${raids} raids`);
+  // THE FAIR (M6-10). Tokens come only from the fair's contests, at most `perFair` for each fair the
+  // world clock has seen, and tips are at most the day's cap for each in-game day it has lived.
+  const worldNow = worldBound(v);
+  const fairs = fairsThrough(worldNow);
+  if ((ledger.tokensEarned ?? 0) > fairs * FAIR.tokens.perFair)
+    fail('FAIR_IMPLAUSIBLE', `${ledger.tokensEarned} tokens in ${fairs} fairs`);
+  const tipDays = dayIndex(worldNow) + 1;
+  if ((e.tip ?? 0) > tipDays * PERFORM.tipsPerDayMax)
+    fail('FAIR_IMPLAUSIBLE', `tips ${e.tip} in ${tipDays} in-game days`);
   // GUILD REQUESTS (M5-08). A guild posts its goals once a real week, so the pay cannot pass the
   // weeks the save has lived times the most one week of goals can pay.
   const weeks = Math.ceil(days / 7) + 1;

@@ -274,6 +274,29 @@ export type SimEvent =
   | { type: 'deedGiven'; who: number }
   | { type: 'homeBuilt'; who: number; id: number; kind: string; tier: number }
   | { type: 'homeDenied'; who: number; why: string }
+  /** The fair (M6-10): welcomed, entered, placed, a ribbon, bought, refused, the race, the bracket, the fair over. */
+  | { type: 'fairAttended'; who: number }
+  | { type: 'fairEntered'; who: number; contest: string }
+  | {
+      type: 'fairPlaced';
+      who: number;
+      contest: string;
+      place: number;
+      tokens: number;
+      score: number;
+    }
+  | { type: 'fairRibbon'; who: number; contest: string }
+  | { type: 'fairBought'; who: number; good: string }
+  | { type: 'fairDenied'; who: number; why: string }
+  | { type: 'fairRace'; who: number; step: 'go' | 'corner' | 'done' | 'dropped'; n: number }
+  | { type: 'fairBout'; who: number; n: number; result: string }
+  | { type: 'fairOver'; who: number }
+  /** Performance (M6-10): a song began, was played through (percent on the beat), or fell apart. */
+  | { type: 'songStarted'; who: number; song: string }
+  | { type: 'songPlayed'; who: number; song: string; pct: number; tip: number }
+  | { type: 'songFailed'; who: number; song: string; pct: number }
+  | { type: 'songEffect'; who: number; song: string; effect: string }
+  | { type: 'songDenied'; who: number; why: string }
   /** Taming (M6-06). A try began, was refused (`why` is a string key), landed, or got away. */
   | { type: 'tameStarted'; who: number; id: number; kind: string }
   | { type: 'tameDenied'; who: number; kind: string; why: string }

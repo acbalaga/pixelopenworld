@@ -75,9 +75,12 @@ import { worldTickAt } from '../sim/time';
 import { gatherSweep } from '../sim/gathering';
 import { FARMING } from '../content/balance/farming';
 import { TAMING } from '../content/balance/taming';
+import { FAIR, PERFORM } from '../content/balance/festivals';
+import { fairOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { tamingToast } from '../ui/menu/companionsModel';
 import { homesteadToast } from '../ui/menu/homesteadModel';
+import { fairToast } from '../ui/menu/fairModel';
 import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
@@ -85,6 +88,7 @@ import { PIECE_BY_ID } from '../content/furniture/pieces';
 import { drawCraftStep } from '../render/craftStep';
 import {
   drawGatherMeter,
+  drawSongMeter,
   drawReelMeter,
   faded,
   meterRect,
@@ -1005,6 +1009,44 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const step = moving && Math.floor(now / 220) % 2 === 1 ? 'b' : 'a';
       renderer.drawSprite(Layer.Objects, spriteFrame(id, `${side}_${step}`), x, y);
     });
+  };
+  /**
+   * The square on fair day (POW-M6-10): bunting posts, stalls, hay and the stage. Dressing only: it
+   * is drawn from the calendar and holds no entity, so it comes and goes with the day and is never saved.
+   */
+  const drawFairDressing = (): void => {
+    if (!fairOnAt(state.worldTick)) return;
+    const D = FAIR.dressing;
+    for (const [x, y] of D.bunting!)
+      renderer.drawSprite(
+        Layer.Objects,
+        spriteFrame('prop.fair_bunting', 'base'),
+        x! * 16 + 8,
+        y! * 16 + 15,
+      );
+    for (const [x, y] of D.stalls!)
+      renderer.drawSprite(
+        Layer.Objects,
+        spriteFrame('prop.market_stall', 'base'),
+        x! * 16 + 8,
+        y! * 16 + 15,
+      );
+    for (const [x, y] of D.hay!)
+      renderer.drawSprite(
+        Layer.Objects,
+        spriteFrame('prop.fair_hay', 'base'),
+        x! * 16 + 8,
+        y! * 16 + 15,
+      );
+    const st = FAIR.stage;
+    for (let j = 0; j < st.h; j++)
+      for (let k = 0; k < st.w; k++)
+        renderer.drawSprite(
+          Layer.Detail,
+          spriteFrame('prop.fair_plank', 'base'),
+          (st.x + k) * 16,
+          (st.y + j) * 16,
+        );
   };
   const drawFixtures = (now: number): void => {
     const e = state.entities;
@@ -2162,6 +2204,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           else if (tamingToast(state, e, who) !== null) notices.toast(tamingToast(state, e, who)!);
           else if (homesteadToast(state, e, who) !== null)
             notices.toast(homesteadToast(state, e, who)!);
+          else if (fairToast(state, e, who) !== null) notices.toast(fairToast(state, e, who)!);
           else if (e.type === 'bagGrew' && e.who === who)
             notices.toast(W_STR.bagGrew.replace('{n}', String(e.slots)));
           else if (e.type === 'bagOverflow' && e.id === who) {
@@ -2284,6 +2327,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           dt,
         );
         drawFixtures(now);
+        drawFairDressing();
         drawClouds(now);
         // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
         // drawn: four bands of black cover the rest of the view.
@@ -2792,6 +2836,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           draw = (rr) =>
             drawGatherMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
         }
+        // A song (M6-10): the beats come at the cursor, and the context button taps.
+        if (state.stage && state.stage.who === who && draw === null) {
+          const r = meterRect(anchor, mvp, 'track');
+          const sg = state.stage;
+          const view = {
+            total: (sg.times[sg.times.length - 1] ?? 1) + PERFORM.windowTicks * 2,
+            beats: sg.times,
+            window: PERFORM.windowTicks,
+            t: state.tick - sg.start,
+            taps: sg.taps,
+          };
+          draw = (rr) =>
+            drawSongMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
+        }
         const cs = state.entities.comps.craft[who];
         const st = cs ? STATIONS[cs.station] : undefined;
         if (cs && st) {
@@ -2893,7 +2951,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         const slotOf: Record<string, number> = { tech1: 0, tech2: 1, tech3: 2, tech4: 3 };
         // A hand held out or a mount under you keeps the button up (M6-06).
         const hasTarget =
-          contextTarget(state, who) !== null || state.tameTry !== undefined || state.taming.mounted;
+          contextTarget(state, who) !== null ||
+          state.tameTry !== undefined ||
+          state.stage !== undefined ||
+          state.taming.mounted;
         const guardUp = state.entities.comps.fighter[who]?.guard === true;
         const quickInv = state.entities.comps.inventory[who];
         const quickNow = quickItem(quickInv, settings.get());

@@ -1,0 +1,82 @@
+import { CONTESTS } from '../balance/festivals';
+import type { FestivalDef, StallGood } from './types';
+
+export { SONGS, SONG_BY_ID, INSTRUMENT_ITEMS } from './songs';
+export type { FestivalDef, StallGood, SongDef, Instrument, SongEffect, StallKind } from './types';
+
+/**
+ * Stall goods of the autumn fair (design/13 section 8): seeds for pumpkin and honeyvine, six fair
+ * furniture pieces and a hat. Prices are in fair tokens; at most 30 are earned in a fair, so the
+ * whole stall is not buyable in one go.
+ */
+export const STALL_GOODS: readonly StallGood[] = [
+  { id: 'good.pumpkin', item: 'item.seed_pumpkin', kind: 'seed', tokens: 2, qty: 4 },
+  { id: 'good.honeyvine', item: 'item.seed_honeyvine', kind: 'seed', tokens: 2, qty: 4 },
+  { id: 'good.bunting', item: 'item.furn_bunting', kind: 'furniture', tokens: 3, qty: 1 },
+  { id: 'good.scarecrow', item: 'item.furn_scarecrow', kind: 'furniture', tokens: 6, qty: 1 },
+  { id: 'good.wreath', item: 'item.furn_harvest_wreath', kind: 'furniture', tokens: 4, qty: 1 },
+  {
+    id: 'good.lantern_string',
+    item: 'item.furn_lantern_string',
+    kind: 'furniture',
+    tokens: 4,
+    qty: 1,
+  },
+  { id: 'good.hay_seat', item: 'item.furn_hay_seat', kind: 'furniture', tokens: 5, qty: 1 },
+  { id: 'good.pumpkin_lamp', item: 'item.furn_pumpkin_lamp', kind: 'furniture', tokens: 5, qty: 1 },
+  { id: 'good.hat', item: 'item.fair_hat', kind: 'hat', tokens: 8, qty: 1 },
+];
+
+export const STALL_BY_ID: Readonly<Record<string, StallGood>> = Object.fromEntries(
+  STALL_GOODS.map((g) => [g.id, g]),
+);
+
+/**
+ * The four festivals, one a season. Only the autumn fair has a baked hub (Hearthford). The other
+ * three are records with a hub that is not baked yet (M8, M9): the calendar names them and nothing
+ * happens until the hub exists.
+ */
+export const FESTIVALS: readonly FestivalDef[] = [
+  {
+    id: 'festival.spring',
+    season: 'spring',
+    day: 4,
+    hub: 'hub.spring',
+    baked: false,
+    name: 'festival.spring',
+    contests: [],
+    stall: [],
+  },
+  {
+    id: 'festival.summer',
+    season: 'summer',
+    day: 4,
+    hub: 'hub.summer',
+    baked: false,
+    name: 'festival.summer',
+    contests: [],
+    stall: [],
+  },
+  {
+    id: 'festival.harvest',
+    season: 'autumn',
+    day: 4,
+    hub: 'hearthford',
+    baked: true,
+    name: 'festival.harvest',
+    contests: CONTESTS,
+    stall: STALL_GOODS.map((g) => g.id),
+  },
+  {
+    id: 'festival.winter',
+    season: 'winter',
+    day: 4,
+    hub: 'hub.winter',
+    baked: false,
+    name: 'festival.winter',
+    contests: [],
+    stall: [],
+  },
+];
+
+export const HARVEST_FAIR: FestivalDef = FESTIVALS.find((f) => f.id === 'festival.harvest')!;

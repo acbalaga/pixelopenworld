@@ -29,6 +29,30 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     bag: 'gear',
     equip: { slot: 'off' },
   }),
+  // More instruments for the off hand (POW-M6-10): a lute and a drum, Woodworking, and the fair hat.
+  item('item.lute_oak', 'misc', {
+    value: 48,
+    quality: true,
+    durability: 40,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'off' },
+  }),
+  item('item.drum_hide', 'misc', {
+    value: 30,
+    quality: true,
+    durability: 40,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'off' },
+  }),
+  // The fair hat is a keepsake worn in the accessory slot: it changes nothing but how you are seen.
+  item('item.fair_hat', 'misc', {
+    value: 10,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+  }),
   // A recipe scroll: read it to learn the recipe (M3-10). Sold by Brin.
   item('item.scroll_sword_iron', 'misc', {
     value: 40,

@@ -308,6 +308,8 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     hall: 0,
   },
+  // The fountain in Hearthford's square (POW-M6-10). Wishes are made at its foot.
+  { kind: 'fixture.fountain', type: 'site', sprite: 'prop.fountain', size: 14 },
   { kind: 'fixture.scarecrow', type: 'site', sprite: 'prop.scarecrow', size: 10 },
   { kind: 'fixture.crow_mound', type: 'site', sprite: 'prop.crow_mound', size: 10 },
   // A set of firebricks in a crate: a stand-in for the Rootway R9, the Deeps and the Undermill.

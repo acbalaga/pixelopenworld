@@ -1,3 +1,4 @@
+import { fairOnAt } from '../fairDay';
 import { WEAPONS } from '../../content/combat/attacks';
 import {
   ABSTRACT_TICKS,
@@ -6,7 +7,7 @@ import {
   PIT,
   TRAVEL_TILES_PER_MINUTE,
   TRAVELER_COUNT,
-  WELL_SPOT,
+  FOUNTAIN_SPOT,
 } from '../../content/balance/travelers';
 import { PATH_LIST } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
@@ -655,7 +656,10 @@ function noteDoing(state: SimState, crowd: Crowd, ent: TravelerEnt, d: Doing | n
   if (!d || d.kind !== 'social') return;
   const place = PLACES[PLACE_LIST[d.place] ?? ''];
   if (!place || place.indoors || place.spot?.focus) return;
-  const chance = BEHAVIOR.danceChance[phaseName(state)] ?? 0;
+  // On fair day the square dances more (POW-M6-10).
+  const chance =
+    (BEHAVIOR.danceChance[phaseName(state)] ?? 0) +
+    (fairOnAt(state.worldTick) ? BEHAVIOR.festivalDanceBoost : 0);
   ent.dancing = hash01(crowd.seed, ent.slot, 11, state.tick >> 6) < chance;
 }
 
@@ -707,7 +711,7 @@ export function startScene(
 }
 
 /** The tile south of the well, as the spot to stand at to make a wish. */
-const WELL_PX = { x: WELL_SPOT.x * TILE + 8, y: WELL_SPOT.y * TILE + 14 };
+const FOUNTAIN_PX = { x: FOUNTAIN_SPOT.x * TILE + 8, y: FOUNTAIN_SPOT.y * TILE + 14 };
 
 /** True while a Traveler is shown asleep: AFK for five in-game minutes and not poked awake (M5-31). */
 export const isAsleep = (ent: TravelerEnt): boolean =>
@@ -806,9 +810,9 @@ export function entityTick(state: SimState, crowd: Crowd): void {
         if (fire) facing = cardinal(fire.x - (goal?.x ?? x), fire.y - (goal?.y ?? y), ent.face);
       }
     }
-    // A wish: walk to the well, face it, and toss a coin.
+    // A wish: walk to the fountain, face it, and toss a coin.
     if (ent.scene?.kind === 'wish' && d.eta === 0) {
-      goal = WELL_PX;
+      goal = FOUNTAIN_PX;
       facing = 0;
     }
     if (!goal) {
@@ -893,13 +897,13 @@ export interface TravelerView {
 }
 
 /** Every promoted Traveler, in draw order (by y), for the renderer. */
-/** The doll animation an emote plays, and the pixel text shown with it. Poses reuse the doll's frames. */
+/** The doll animation an emote plays, and the pixel text shown with it (dedicated frames since POW-M6-10; cheer still borrows a swing). */
 const EMOTE_POSE: Readonly<Record<string, string>> = {
-  wave: 'work_reach',
+  wave: 'pose_wave',
   cheer: 'work_swing',
-  bow: 'hurt',
+  bow: 'pose_bow',
   laugh: 'idle',
-  sleep: 'hurt',
+  sleep: 'pose_sit',
 };
 const EMOTE_GLYPH: Readonly<Record<string, string>> = {
   wave: 'o/',
@@ -924,7 +928,10 @@ export function travelerViews(state: SimState): TravelerView[] {
     if (f.state === 'attack') anim = 'attack';
     else if (f.state === 'hurt' || f.state === 'stagger' || f.state === 'dead') anim = 'hurt';
     else if (pose !== undefined) anim = pose;
-    else if (ent.mode === 'walk' || ent.mode === 'dance') anim = 'walk';
+    else if (ent.mode === 'dance')
+      anim = ent.dancing || ent.scene?.kind === 'dance' ? 'pose_dance' : 'walk';
+    else if (ent.mode === 'sit') anim = 'pose_sit';
+    else if (ent.mode === 'walk') anim = 'walk';
     else if (ent.mode === 'gather' || ent.mode === 'craft') anim = ent.work;
     else anim = 'idle';
     out.push({
@@ -947,7 +954,7 @@ export function travelerViews(state: SimState): TravelerView[] {
             : '*'
           : (EMOTE_GLYPH[ent.emote.kind] ?? '')
         : '',
-      dy: ent.mode === 'sit' ? 3 : 0,
+      dy: 0,
       group: ent.group?.size ?? 0,
     });
   }

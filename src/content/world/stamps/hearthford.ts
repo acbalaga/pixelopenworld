@@ -85,6 +85,8 @@ function hearthford(): StampV2 {
     [22, 32],
   ] as const)
     b.object(x, y, 'tile.barrel');
+  // The fountain, beside the well: the middle of the square on fair day (POW-M6-10).
+  b.place('fixture.fountain', 25, 32);
   // Benches, and the Pilgrim on one.
   b.object(34, 32, 'tile.crate');
   b.object(35, 32, 'tile.crate');
