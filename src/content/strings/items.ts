@@ -373,7 +373,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.furn_rocking_horse.name': 'Rocking Horse',
   'item.furn_rocking_horse.desc': 'Painted eyes and worn rockers. Someone loved it.',
   'item.furn_shop_counter.name': 'Shop Counter',
-  'item.furn_shop_counter.desc': 'A plank counter with a cloth awning. Set your wares on it and name a price.',
+  'item.furn_shop_counter.desc':
+    'A plank counter with a cloth awning. Set your wares on it and name a price.',
   'item.old_gnarl.name': 'Old Gnarl',
   'item.old_gnarl.desc': 'The pike of Millbrook pond. Scarred, enormous, and older than the mill.',
   'item.coal.name': 'Coal',

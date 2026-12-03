@@ -412,7 +412,8 @@ export function validateCommand(raw: unknown): Validated {
     }
     case 'shop': {
       const ops = ['license', 'rent', 'stock', 'unstock', 'price', 'clerk', 'collect'];
-      if (typeof r.op !== 'string' || !ops.includes(r.op)) return { ok: false, reason: 'bad shop action' };
+      if (typeof r.op !== 'string' || !ops.includes(r.op))
+        return { ok: false, reason: 'bad shop action' };
       const out: Record<string, unknown> = { type: 'shop', op: r.op };
       if (r.venue !== undefined) {
         if (r.venue !== 'stall' && r.venue !== 'counter') return { ok: false, reason: 'bad venue' };
