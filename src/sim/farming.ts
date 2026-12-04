@@ -25,7 +25,7 @@ import type { Plot } from './farmState';
 
 export { newFarm, newPlot, normalFarm, type FarmState, type Plot } from './farmState';
 export type FarmField = 'reeve' | 'millbrook' | 'garden' | 'homestead';
-import { DAY_MINUTES, dayIndex, seasonOf, weatherOn } from './time';
+import { DAY_TICKS, dayIndex, seasonOf, weatherOn } from './time';
 import { hash01 } from './travelers/dice';
 
 /**
@@ -45,7 +45,7 @@ import { hash01 } from './travelers/dice';
 export type FarmOp = 'till' | 'plant' | 'water' | 'fertilize' | 'harvest';
 
 /** Ticks in one in-game day. */
-export const DAY_TICKS = DAY_MINUTES * TIME.ticksPerMinute;
+export { DAY_TICKS };
 /** Ticks in one in-game week, the lease period. */
 export const WEEK_TICKS = DAY_TICKS * F.lease.weekDays;
 const TILE = 16;

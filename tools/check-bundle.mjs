@@ -1,6 +1,10 @@
-// Fails if the gzip size of boot JS exceeds the budget in tools/budgets.json.
-// Boot JS = JS files referenced from dist/client/index.html (script and modulepreload).
-import { readFileSync, existsSync } from 'node:fs';
+// Fails if the gzip size of JS exceeds a budget in tools/budgets.json.
+// Shell JS = JS files referenced from dist/client/index.html (script and modulepreload): all the
+// page loads before it can paint, so it stays small (POW-M6-38).
+// Boot JS = every JS chunk the game needs to start: the shell plus the game chunks it imports on
+// load. It is the "shell plus core game" figure in docs/tech/04-quality.md. Region packs
+// (POW-M8-00) are not part of it and live under assets/region-*.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = process.env.DIST_DIR ?? join(root, 'dist', 'client');
 const budgets = JSON.parse(readFileSync(join(root, 'tools', 'budgets.json'), 'utf8'));
 const limit = Number(process.env.BOOT_JS_BUDGET ?? budgets.bootJsGzipBytes);
+const shellLimit = Number(process.env.SHELL_JS_BUDGET ?? budgets.shellJsGzipBytes);
 
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
 const files = new Set();
@@ -20,21 +25,48 @@ if (files.size === 0) {
   process.exit(1);
 }
 
-let total = 0;
+const gz = (f) => gzipSync(readFileSync(join(dist, f))).length;
+let shell = 0;
 for (const f of files) {
-  const p = join(dist, f);
-  if (!existsSync(p)) {
+  if (!existsSync(join(dist, f))) {
     console.error(`check-bundle: ${f} referenced but missing`);
     process.exit(1);
   }
-  const size = gzipSync(readFileSync(p)).length;
+  const size = gz(f);
+  shell += size;
+  console.log(`shell ${f}: ${size} B gzip`);
+}
+console.log(`shell JS total: ${shell} B gzip, budget ${shellLimit} B`);
+
+// The start path: the shell, the chunk main.ts imports for the default scene (world-*), the chunk
+// worker the world streams through, and whatever those import statically. The two demo scenes
+// (scene-*, ui-*) load only for `?scene=` and are not on it.
+const assets = join(dist, 'assets');
+const names = readdirSync(assets).filter((n) => n.endsWith('.js') && !n.startsWith('region-'));
+const roots = names.filter((n) => /^(world|chunkWorker)-/.test(n));
+const seen = new Set();
+const queue = [...[...files].map((f) => f.replace(/^assets\//, '')), ...roots];
+while (queue.length > 0) {
+  const n = queue.pop();
+  if (seen.has(n) || !existsSync(join(assets, n))) continue;
+  seen.add(n);
+  const src = readFileSync(join(assets, n), 'utf8');
+  for (const m of src.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)) queue.push(m[1]);
+}
+let total = 0;
+for (const n of seen) {
+  const size = gz(`assets/${n}`);
   total += size;
-  console.log(`${f}: ${size} B gzip`);
+  if (!files.has(`assets/${n}`)) console.log(`game assets/${n}: ${size} B gzip`);
 }
 console.log(`boot JS total: ${total} B gzip, budget ${limit} B`);
-if (total > limit) {
-  console.error(
-    `check-bundle: FAIL over budget by ${total - limit} B. Files: ${[...files].join(', ')}`,
-  );
-  process.exit(1);
+let failed = false;
+if (shell > shellLimit) {
+  console.error(`check-bundle: FAIL shell over budget by ${shell - shellLimit} B`);
+  failed = true;
 }
+if (total > limit) {
+  console.error(`check-bundle: FAIL boot JS over budget by ${total - limit} B`);
+  failed = true;
+}
+if (failed) process.exit(1);

@@ -37,6 +37,12 @@ export function minuteOfDay(tick: number): number {
 /** Minutes in one in-game day. */
 export const DAY_MINUTES = CYCLE_MIN;
 
+/**
+ * Ticks in one in-game day. It lives here, a leaf module, so modules that need it while they load
+ * (`POT_TICKS` in pieces.ts) never wait on the farming module's import cycle.
+ */
+export const DAY_TICKS = DAY_MINUTES * TIME.ticksPerMinute;
+
 /** The in-game day a tick falls in. A new day begins at dawn. Shops restock on it. */
 export function dayIndex(tick: number): number {
   const cycleTicks = CYCLE_MIN * TIME.ticksPerMinute;

@@ -27,6 +27,32 @@ body {
   display: grid;
   place-items: center;
 }
+/* Painted from the HTML while the game code downloads and parses (POW-M6-38). No text, so it needs
+   no font and no string. */
+#boot-splash {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #14121f;
+  z-index: 5;
+}
+#boot-splash::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: #c9c2d8;
+  animation: boot-pulse 1s steps(4, end) infinite;
+}
+@keyframes boot-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 canvas {
   display: block;
   image-rendering: pixelated;
