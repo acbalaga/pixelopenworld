@@ -8,7 +8,6 @@
 //   ?foes=N  number of practice creatures (default 3)
 //   ?at=x,y  start at a world tile (for screenshots)
 import { fixtureFrame } from '../render/fixtureFrame';
-import manifest from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
@@ -109,6 +108,7 @@ import {
   restoreSettings,
 } from '../platform/settingsStorage';
 import { loadAtlas, type Manifest } from '../render/atlas';
+import { loadBakedManifest } from '../render/bakedManifest';
 import { Camera } from '../render/camera';
 import { Notices } from '../ui/dom/notices';
 import { FIXTURES } from '../content/world/fixtures';
@@ -336,10 +336,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       restored = null;
     }
   }
-  const m = manifest as unknown as Manifest & {
-    fonts: typeof FONTS;
-    tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
-  };
+  const m = await loadBakedManifest<
+    Manifest & {
+      fonts: typeof FONTS;
+      tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
+    }
+  >();
   const atlas = await loadAtlas(m, { core: coreUrl, ui: uiUrl });
   // The world streams in around the avatar (M4-03). `?region=` picks another baked region, for
   // tools and tests (dev regions are served by the dev server and the preview only).
