@@ -1,6 +1,6 @@
 import { HOUSING as H } from '../content/balance/housing';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
-import { DAY_TICKS } from './farming';
+import { DAY_TICKS } from './time';
 import { INTERIORS } from '../content/world/interiors';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';

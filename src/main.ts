@@ -1,11 +1,12 @@
 import './style.css';
-import { startScene } from './demo/scene';
-import { startUiDemo } from './demo/ui';
-import { startWorldDemo } from './demo/world';
 
+// The shell: this file and the stylesheet are all the page loads up front. The game itself is a
+// separate chunk, fetched at once and started when it arrives, so the page paints its splash
+// before the game's code is parsed (POW-M6-38). The service worker precaches every chunk, so a
+// repeat or offline launch finds it without the network.
 function start(): void {
   // Dev pages exist only in dev builds. The whole branch is removed from production, which
-  // tools/check-dev-absent.mjs verifies.
+  // tools/check-dev-absent.ts verifies.
   if (import.meta.env.DEV) {
     void import('./dev/csp').then((m) => m.installCspReporter());
     const path = location.pathname.replace(/\/+$/, '');
@@ -27,9 +28,15 @@ function start(): void {
   // `?scene=drift` is the M0-05 drift scene (many moving rects), `?scene=ui` the M0-09 UI demo.
   // The default is the world demo.
   const scene = new URLSearchParams(location.search).get('scene');
-  if (scene === 'drift') void startScene(el);
-  else if (scene === 'ui') void startUiDemo(el);
-  else void startWorldDemo(el);
+  // The splash is the page's own and the game draws its title over it, so it goes the moment the
+  // game code has arrived, before the game's own startup (saves, title) begins.
+  const arrived = <T>(m: T): T => {
+    document.getElementById('boot-splash')?.remove();
+    return m;
+  };
+  if (scene === 'drift') void import('./demo/scene').then(arrived).then((m) => m.startScene(el));
+  else if (scene === 'ui') void import('./demo/ui').then(arrived).then((m) => m.startUiDemo(el));
+  else void import('./demo/world').then(arrived).then((m) => m.startWorldDemo(el));
 }
 
 start();

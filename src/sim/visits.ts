@@ -2,7 +2,7 @@ import { HOUSING as H } from '../content/balance/housing';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
 import { TIME } from '../content/balance/time';
 import { HOUSES } from '../content/world/interiors';
-import { DAY_TICKS } from './farming';
+import { DAY_TICKS } from './time';
 import { interiorOf, whyNot } from './home';
 import type { Placed } from './homeState';
 import { isOwnHouse } from './housing';
