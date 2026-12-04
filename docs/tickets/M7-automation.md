@@ -8,6 +8,38 @@ Every executor on this milestone reads design/06-automation in full.
 
 ---
 
+## Wave A: M6 review findings (D33, D35)
+
+The owner's M6 review play and an iPhone 13 tester found the Menu clunky on phones and oversized on desktops, and the start slow and blank. These three tickets come before the M7 refinement. Owner approved the shape on 2026-12-04: phones portrait only, three device classes, a staged splash with preload, one PR for the wave.
+
+### POW-M7-10 Device class and the portrait lock
+
+Size: S Depends: none Status: READY
+Refs: design/09 (Device class and orientation), tech/01
+
+Goal: the game knows whether it runs on a phone, a tablet or a desktop, and phones play upright.
+Scope: `src/platform/device.ts`: a pure `classifyDevice(probe)` (primary pointer, hover, touch points, screen short side, `?device=` override) and a browser wrapper that stamps `data-device` and `data-orient` on `<html>` at boot and keeps `data-orient` current. Physical orientation from `screen.orientation`, falling back to the screen's width and height. On phones: `screen.orientation.lock('portrait')` where allowed (failure ignored), and an upright card (DOM, clear text from `UI_STRINGS`, pixel phone glyph drawn from data) over everything while a phone is sideways. The frame loop holds while the card shows, the same way it holds for a hidden tab. Threshold in `src/content/balance/ui.ts`.
+Out of scope: changing controls per class; the manifest stays `orientation: any` because tablets rotate.
+Acceptance: unit tests for every class rule and the override. e2e: an iPhone 13 profile in landscape shows the card and the loop holds (no ticks), back to portrait removes it; a desktop at 915x412 shows no card. An on-screen-keyboard-sized window on a phone shows no card.
+
+### POW-M7-11 Menu layout pass
+
+Size: M Depends: POW-M7-10 Status: READY
+Refs: design/09 (UI unit, The Menu), docs/ops/m6-review.md
+
+Goal: the Menu reads cleanly at every size from a 320 px phone to a 1440 px desktop.
+Scope: a capped UI unit (`--ui-px`, 2 to 3 CSS px, `UI_BALANCE.layout`) that the Menu, sheets and the front end use instead of the canvas unit. Phone: one-row header (grip, square close button), safe-area tab bar, tab labels that fit. Tablet and desktop: the centered card with a dimmed backdrop, click-outside closes. Tighter Row spacing for read-outs (calendar, stats). No change to tab order, tab content or the aria structure beyond the visible title.
+Acceptance: a screenshot matrix (iPhone SE, iPhone 13, Pixel 5, iPad Mini both orientations, 1280x720, 1440x900) of the title and every tab, in the PR. e2e checks at each size: no tab label clips, no body scrolls sideways, the tab bar is inside the safe area and every tab is at least 44 px square, the card stays inside the window. Existing Menu e2e passes with its landscape case moved to a desktop and a tablet.
+
+### POW-M7-12 Staged splash and parallel boot
+
+Size: S Depends: none Status: READY
+Refs: design/09 (Startup), docs/proposals/boot-budget.md, tech/04
+
+Goal: from the first paint to the title the player sees progress, and the wait is shorter.
+Scope: the shell splash becomes a pixel portal mark and a ten-cell bar driven by `pow:boot` events (code, saves, art, region, title). The shell adds preload hints for the atlas images and the sprite table. `startWorldDemo` reads the save, the art and the region index at once. The splash stays until the title is drawn and fades out. On a failed code fetch, a reload button. Shell JS stays under 20 KB gzip.
+Acceptance: shell JS under budget (`check-bundle`). A measured cold start in the PR (time to title, before and after, dev and preview). e2e: the splash is up before the game code runs, the bar reaches full, the splash is gone once the title shows, no console errors.
+
 ### POW-M7-01 Refinement: M7 specs to READY
 
 Size: M Depends: M6 complete Status: DRAFT (design authority)

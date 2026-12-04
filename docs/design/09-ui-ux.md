@@ -29,9 +29,27 @@ Portrait first. The game renders to a low-resolution logical canvas and scales b
 
 The world renders full-screen behind the thumb zone. The camera is offset so the avatar sits in the center of the upper region and is never under the thumb.
 
-### Landscape and desktop
+### Device class and orientation (D35)
 
-World full screen, Classic controls on the sides, chat in the bottom corner on the stick's side, minimap top-right. Desktop adds keyboard, mouse, and gamepad. Menus open as a centered panel.
+The game decides once, at boot, which device it runs on, and lays itself out for that device. The class does not change while the page is open; only the orientation does.
+
+| Class   | How it is told                                                               | Orientation   | Menu              |
+| ------- | ---------------------------------------------------------------------------- | ------------- | ----------------- |
+| Phone   | Touch is the primary pointer and the screen's short side is under 600 CSS px | Portrait only | Full-height sheet |
+| Tablet  | Touch is the primary pointer and the short side is 600 CSS px or more        | Any           | Centered card     |
+| Desktop | A fine pointer that hovers is the primary pointer (mouse, trackpad)          | Any           | Centered card     |
+
+- **Portrait lock on phones.** The game asks the browser for a portrait lock where the browser allows it (an installed app on Android). Where it cannot (iOS Safari, a browser tab), a phone turned sideways shows a full-screen card, "Turn your phone upright to keep playing," with a pixel phone glyph. The world holds behind it exactly as it does when the tab is hidden: the world clock runs on and the gap is settled. Turning back removes the card at once.
+- The physical orientation is read from the screen, not the window, so an on-screen keyboard that shortens the window never shows the card.
+- The class is published on the page root (`data-device`) so layout rules name a class instead of guessing from a width. `?device=phone|tablet|desktop` overrides it, for testing and for a tablet that wants the phone layout.
+
+### Landscape (tablet and desktop)
+
+World full screen, Classic controls on the sides, chat in the bottom corner on the stick's side, minimap top-right. Desktop adds keyboard, mouse, and gamepad. Menus open as a centered card.
+
+### UI unit
+
+DOM chrome (the Menu, sheets, the title and setup screens) is sized on a UI unit, not on the canvas scale. The canvas scale is about 2 CSS px per logical px on a phone but 4 to 5 on a desktop, which made the Menu's tabs and frames two and a half times too big there. The UI unit is the canvas unit capped between 2 and 3 CSS px (`UI_BALANCE.layout`). HUD pieces that sit on the canvas keep the canvas unit so they line up with it.
 
 ## The text rule
 
@@ -112,6 +130,13 @@ While the Menu, a shop, dialogue or a craft panel is open, floaters and notices 
 ## The Menu
 
 Presented in-fiction as the game's system window (the player is "in a VR game"). Opens with the menu button or a swipe up from the bottom edge. Full-height sheet in portrait with a tab bar at the bottom. Rebuilt in M4 (D21) on a small set of shared parts so every tab behaves the same.
+
+**One structure, two sizes (D35).** Every device sees the same Menu: a slim header, the tab's content, and the tab bar at the bottom.
+
+- **Phone.** The sheet fills the screen inside the safe areas. The header is one 44 px row: the grip in the middle and a square close button (an X glyph, labelled "Close menu") on the right. The word "Menu" is for screen readers only; the tab's own header names what is open. The tab bar sits above the home indicator, never under it.
+- **Tablet and desktop.** The same sheet as a centered card, at most 40rem wide and 52rem tall (90% of the window when smaller), over a dimmed world. A click outside the card closes it, as Escape does.
+- **Tab bar.** Every enabled tab fits in one row with its icon and its full label at any width from 320 CSS px. Labels shrink to fit (down to 10 px) rather than clip; the text setting does not grow them past the cell. The open tab is filled gold, and a 2 px bar marks it for colorblind presets.
+- Lists inside tabs use the Row part (48 px). Calendar and similar read-outs are compact two-column rows, not one paragraph per line.
 
 | Tab       | Contents                                                                                                    |
 | --------- | ----------------------------------------------------------------------------------------------------------- |
@@ -194,6 +219,14 @@ A small glyph in the System tab and on the login screen shows trust state: Intac
 - Captions for meaningful sounds (off-screen telegraph cues appear as edge indicators).
 - All Menu and dialogue UI is DOM, so it is screen-reader navigable with proper roles and labels. The action world is not, and this is documented in Help.
 - Volume sliders for music, effects, ambience, UI. Game is fully playable muted.
+
+## Startup
+
+The page paints a splash from its own HTML and stylesheet before any game code arrives (POW-M6-38). It stays until the title is drawn, then fades out in 200 ms (none with reduced motion).
+
+- **What it shows.** A pixel portal mark and a progress bar of ten pixel cells. No text in the shell (D34). The bar fills by real stages: game code, saves read, art decoded, region index read, title drawn. A stage that is already done (a repeat visit, served from cache) fills at once. While the game code downloads, the longest wait on a slow line, the bar creeps a cell at a time up to the cell before "code", so it never looks stuck and never claims a stage that has not happened.
+- **What loads when.** The shell asks the browser to preload the atlas images and the sprite table while the game code downloads. The game then reads saves, art and the region index at the same time, not one after another. The region's chunks start downloading at the title, so Continue and Enter find the world ready.
+- **Failure.** If the game code cannot be fetched (offline on a first visit), the bar turns red and a reload button with a circular-arrow glyph appears under it (labelled "Reload" for screen readers).
 
 ## Onboarding
 
