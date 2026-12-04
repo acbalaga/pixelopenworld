@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createLoop } from '../../src/platform/loop';
+import { afterEach, vi } from 'vitest';
+import { createLoop, startBrowserLoop } from '../../src/platform/loop';
 
 function simulate(hz: number, seconds: number) {
   let ticks = 0;
@@ -44,5 +45,40 @@ describe('frame loop', () => {
     loop.frame(60_000);
     expect(loop.frame(60_034)).toBe(1);
     expect(ticks).toBe(1);
+  });
+});
+
+describe('browser loop hold (D35)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('runs no ticks while held, then resumes without a burst', () => {
+    let frameCb: ((t: number) => void) | null = null;
+    vi.stubGlobal('requestAnimationFrame', (cb: (t: number) => void) => {
+      frameCb = cb;
+      return 1;
+    });
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    vi.stubGlobal('document', {
+      hidden: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    });
+    let ticks = 0;
+    let held = false;
+    const stop = startBrowserLoop({ tick: () => ticks++, render: () => undefined }, () => held);
+    const run = (from: number, to: number): void => {
+      for (let t = from; t <= to; t += 1000 / 60) frameCb?.(t);
+    };
+    run(0, 1000);
+    const before = ticks;
+    expect(before).toBeGreaterThanOrEqual(29);
+    held = true;
+    run(1000 + 1000 / 60, 3000);
+    expect(ticks).toBe(before);
+    held = false;
+    // Two seconds were held: the first frame back discards them, as for a hidden tab.
+    run(3000 + 1000 / 60, 3100);
+    expect(ticks - before).toBeLessThanOrEqual(4);
+    stop();
   });
 });

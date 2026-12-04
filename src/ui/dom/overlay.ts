@@ -1,5 +1,6 @@
 import { PALETTE } from '../../content/sprites/palette';
 import type { Settings } from '../../platform/settings';
+import { uiUnit } from '../../platform/device';
 
 /**
  * The DOM layer above the canvas. Everything here is built with `textContent` and `createElement`
@@ -30,6 +31,8 @@ export function applyPanelImages(el: HTMLElement, base: string, pressed: string)
 /** CSS px per logical px, so frames drawn in DOM match the canvas scale. */
 export function applyPixelScale(el: HTMLElement, cssPerLogicalPx: number): void {
   el.style.setProperty('--px', `${cssPerLogicalPx}px`);
+  // DOM chrome (Menu, sheets) uses the UI unit, held to a band so desktops do not blow it up (D35).
+  el.style.setProperty('--ui-px', `${uiUnit(cssPerLogicalPx)}px`);
 }
 
 /** Publishes the settings the DOM layer reacts to. Font size follows `rem`, so the OS setting counts too. */

@@ -8,7 +8,7 @@ import { createBackupSection, type BackupDeps } from './backup';
 import { createDeviceSection } from './device';
 import { createSeal } from './seal';
 import { detailSheet, emptyState, gridCell, header, row, section, type SheetAction } from './parts';
-import { TAB_ICONS } from '../../content/ui/tabIcons';
+import { CLOSE_GLYPH, TAB_ICONS } from '../../content/ui/tabIcons';
 import { UI_BALANCE } from '../../content/balance/ui';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
@@ -122,12 +122,17 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** The 16 x 16 tab icon, drawn from `TAB_ICONS` in the text color. Decorative. */
 function tabIcon(tab: string): SVGElement {
+  return pixelSvg(TAB_ICONS[tab] ?? [], 'pow-tab-icon');
+}
+
+/** A pixel glyph from `#` rows as crisp SVG rects in the text color. Decorative. */
+function pixelSvg(rows: readonly string[], cls: string): SVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('class', 'pow-tab-icon');
+  svg.setAttribute('viewBox', `0 0 ${rows[0]?.length ?? 16} ${rows.length || 16}`);
+  svg.setAttribute('class', cls);
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('shape-rendering', 'crispEdges');
-  (TAB_ICONS[tab] ?? []).forEach((rowStr, y) => {
+  rows.forEach((rowStr, y) => {
     for (let x = 0; x < rowStr.length; x++) {
       if (rowStr[x] !== '#') continue;
       const r = document.createElementNS(SVG_NS, 'rect');
@@ -166,6 +171,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 export class MenuSheet {
   readonly root: HTMLElement;
   private sheet: HTMLElement;
+  private scrim: HTMLElement;
   private body: HTMLElement;
   private tabs = new Map<TabId, HTMLButtonElement>();
   private tab: TabId = 'character';
@@ -210,10 +216,14 @@ export class MenuSheet {
     this.head = head;
     const grip = el('div', 'pow-menu-grip');
     grip.setAttribute('aria-hidden', 'true');
-    const title = el('h2', 'pow-menu-title', S.menuTitle);
+    // The tab's own header names what is open, so the word "Menu" is for screen readers (D35).
+    const title = el('h2', 'pow-menu-title pow-sr', S.menuTitle);
     title.id = `${id}-title`;
-    const close = el('button', 'pow-button pow-close', S.close);
+    const close = el('button', 'pow-button pow-close pow-icon-button');
     close.type = 'button';
+    close.setAttribute('aria-label', S.close);
+    close.title = S.close;
+    close.appendChild(pixelSvg(CLOSE_GLYPH, 'pow-close-glyph') as unknown as HTMLElement);
     close.addEventListener('click', () => this.close());
     put(head, grip, title, close);
 
@@ -244,6 +254,13 @@ export class MenuSheet {
     }
     this.bar = bar;
     put(this.sheet, head, this.body, bar);
+    // On tablets and desktops the sheet is a card over a dimmed world; a click on the dim closes
+    // it, as Escape does (D35). Phones never show it: the sheet covers the screen.
+    this.scrim = el('div', 'pow-menu-scrim');
+    this.scrim.hidden = true;
+    this.scrim.setAttribute('aria-hidden', 'true');
+    this.scrim.addEventListener('click', () => this.close());
+    host.appendChild(this.scrim);
     host.appendChild(this.sheet);
     window.addEventListener('popstate', () => {
       if (this.ignorePops > 0) {
@@ -293,6 +310,7 @@ export class MenuSheet {
     this.returnFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.sheet.hidden = false;
+    this.scrim.hidden = false;
     this.pushHistory();
     if (!this.baselined) {
       this.baselined = true;
@@ -313,6 +331,7 @@ export class MenuSheet {
     this.detail = null;
     this.opened = false;
     this.sheet.hidden = true;
+    this.scrim.hidden = true;
     if (this.timer !== null) window.clearInterval(this.timer);
     this.timer = null;
     if (!fromPop && this.pushDepth > 0) {

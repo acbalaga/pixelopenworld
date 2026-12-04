@@ -1,13 +1,18 @@
 import './style.css';
+import { commitDevice } from './platform/device';
+import { reportBoot } from './shared/boot';
+import { dropSplash, failSplash, preloadArt, startSplash } from './shell/splash';
+
+// The page commits to one device class before anything paints (design/09, D35).
+commitDevice();
+// The splash fills by real stages, and the art downloads beside the game code (POW-M7-12).
+startSplash();
+preloadArt();
 
 // The shell: this file and the stylesheet are all the page loads up front. The game itself is a
 // separate chunk, fetched at once and started when it arrives, so the page paints its splash
 // before the game's code is parsed (POW-M6-38). The service worker precaches every chunk, so a
 // repeat or offline launch finds it without the network.
-const dropSplash = (): void => {
-  document.getElementById('boot-splash')?.remove();
-};
-
 function start(): void {
   // Dev pages exist only in dev builds. The whole branch is removed from production, which
   // tools/check-dev-absent.ts verifies.
@@ -34,15 +39,22 @@ function start(): void {
   // `?scene=drift` is the M0-05 drift scene (many moving rects), `?scene=ui` the M0-09 UI demo.
   // The default is the world demo.
   const scene = new URLSearchParams(location.search).get('scene');
-  // The splash is the page's own and the game draws its title over it, so it goes the moment the
-  // game code has arrived, before the game's own startup (saves, title) begins.
+  // The demo scenes have no title, so the splash goes when their code arrives. The world keeps it
+  // until its title is drawn: the game reports each stage and the splash fills its bar.
   const arrived = <T>(m: T): T => {
     dropSplash();
     return m;
   };
-  if (scene === 'drift') void import('./demo/scene').then(arrived).then((m) => m.startScene(el));
-  else if (scene === 'ui') void import('./demo/ui').then(arrived).then((m) => m.startUiDemo(el));
-  else void import('./demo/world').then(arrived).then((m) => m.startWorldDemo(el));
+  const failed = (): void => failSplash();
+  if (scene === 'drift')
+    void import('./demo/scene').then(arrived).then((m) => m.startScene(el), failed);
+  else if (scene === 'ui')
+    void import('./demo/ui').then(arrived).then((m) => m.startUiDemo(el), failed);
+  else
+    void import('./demo/world').then((m) => {
+      reportBoot('code');
+      return m.startWorldDemo(el);
+    }, failed);
 }
 
 start();

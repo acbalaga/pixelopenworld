@@ -72,18 +72,29 @@ export function createLoop(deps: LoopDeps): Loop {
 }
 
 /** Wires the loop to requestAnimationFrame and page visibility. Returns a stop function. */
-export function startBrowserLoop(deps: LoopDeps): () => void {
+export function startBrowserLoop(
+  deps: LoopDeps,
+  /** True while something covers the game and it must hold, as for a hidden tab (D35). */
+  held: () => boolean = () => false,
+): () => void {
   const loop = createLoop(deps);
   let id = 0;
   let stopped = false;
+  let holding = false;
   const onFrame = (t: number): void => {
     if (stopped) return;
+    const h = held();
+    if (h !== holding) {
+      holding = h;
+      if (h) loop.pause();
+      else if (!document.hidden) loop.resume();
+    }
     loop.frame(t);
     id = requestAnimationFrame(onFrame);
   };
   const onVisibility = (): void => {
     if (document.hidden) loop.pause();
-    else loop.resume();
+    else if (!holding) loop.resume();
   };
   document.addEventListener('visibilitychange', onVisibility);
   if (document.hidden) loop.pause();

@@ -18,3 +18,26 @@ test('the splash is in the page and is gone once the game code has loaded', asyn
   expect(problems.pageErrors).toEqual([]);
   expect(problems.console).toEqual([]);
 });
+
+// POW-M7-12: the splash fills by stages, stays until the title is drawn, then goes.
+test('the splash fills its bar by stages and goes once the title is drawn', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __stages: string[] };
+    w.__stages = [];
+    document.addEventListener('pow:boot', (e) =>
+      w.__stages.push(String((e as CustomEvent).detail)),
+    );
+  });
+  await page.goto('/?region=slice');
+  await expect(page.locator('#boot-splash .boot-bar i.on').first()).toBeAttached();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pixel');
+  await expect(page.locator('#boot-splash')).toHaveCount(0);
+  const stages = await page.evaluate(() => (window as unknown as { __stages: string[] }).__stages);
+  expect(stages).toEqual(['code', 'saves', 'art', 'region', 'title']);
+  // The shell asked for the art before the game code ran.
+  const preloads = await page.locator('link[rel="preload"]').count();
+  expect(preloads).toBe(3);
+  expect(problems.pageErrors).toEqual([]);
+  expect(problems.console).toEqual([]);
+});

@@ -32,35 +32,93 @@ body {
 #boot-splash {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
   background: #14121f;
-  z-index: 5;
+  z-index: 50;
+  opacity: 1;
+  transition: opacity 200ms linear;
 }
-#boot-splash::after {
-  content: '';
+#boot-splash.boot-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.boot-mark {
+  width: 100px;
+  height: 120px;
+  animation: boot-glow 1.6s steps(4, end) infinite;
+}
+@keyframes boot-glow {
+  0%,
+  100% {
+    filter: brightness(0.85);
+  }
+  50% {
+    filter: brightness(1.15);
+  }
+}
+.boot-bar {
+  display: flex;
+  gap: 4px;
+}
+.boot-bar i {
   width: 12px;
   height: 12px;
-  background: #c9c2d8;
+  background: #34374a;
+  transition: background-color 120ms steps(1, end);
+}
+.boot-bar i.on {
+  background: #dcb4f5;
+}
+.boot-bar i.on + i:not(.on) {
   animation: boot-pulse 1s steps(4, end) infinite;
+}
+#boot-splash.boot-failed .boot-bar i.on {
+  background: #c2402a;
+}
+#boot-splash.boot-failed .boot-mark {
+  animation: none;
+  filter: grayscale(1) brightness(0.7);
+}
+#boot-retry {
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+  color: #f1ebdf;
+  background: #34374a;
+  border: 2px solid #8c8d96;
+  border-radius: 0;
+  cursor: pointer;
+}
+#boot-retry[hidden] {
+  display: none;
+}
+#boot-retry svg {
+  width: 100%;
+  height: 100%;
 }
 @keyframes boot-pulse {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.35;
   }
   50% {
     opacity: 1;
   }
 }
-canvas {
-  display: block;
-  image-rendering: pixelated;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+@media (prefers-reduced-motion: reduce) {
+  #boot-splash,
+  .boot-bar i {
+    transition: none;
+  }
+  .boot-mark,
+  .boot-bar i {
+    animation: none !important;
+  }
 }
-/* Zero-size probe whose padding carries the device safe-area insets for JS to read. */
 #safe-probe {
   position: fixed;
   left: 0;
@@ -247,14 +305,6 @@ canvas {
 }
 .pow-menu[hidden] {
   display: none;
-}
-@media (orientation: landscape) and (min-height: 0px) {
-  .pow-menu {
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-    width: min(100%, 44rem);
-    height: min(100%, 100%);
-  }
 }
 .pow-menu-head {
   display: grid;
@@ -2951,4 +3001,180 @@ canvas {
 .pow-fish-line {
   opacity: 0.8;
   font-size: 0.9em;
+}
+
+/* ---- Upright card (D35): a phone held sideways. Above everything, the splash included. ---- */
+.pow-upright {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-right, 0px) + 24px)
+    calc(env(safe-area-inset-bottom, 0px) + 16px) calc(env(safe-area-inset-left, 0px) + 24px);
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--pal-3, #f1ebdf);
+  background: #14121f;
+  font-family:
+    'Atkinson Hyperlegible',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+.pow-upright[hidden] {
+  display: none;
+}
+.pow-upright h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--pal-47, #fbe58a);
+}
+.pow-upright p {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.pow-upright-glyph {
+  width: 112px;
+  height: 52px;
+  fill: currentColor;
+}
+
+/* ---- Menu layout pass (POW-M7-11, D35). One structure on every device, two sizes. ---- */
+:root {
+  /* The UI unit for DOM chrome. JS sets it beside --px, held to 2 to 3 CSS px. */
+  --ui-px: 2px;
+}
+/* Panels and sheets size on the UI unit, not the canvas unit, so a desktop's 5x canvas scale
+   does not blow the Menu up. HUD pieces on the canvas keep --px. */
+.pow-panel,
+.pow-sheet {
+  --px: var(--ui-px);
+}
+.pow-menu {
+  z-index: 21;
+  gap: calc(var(--px) * 2);
+}
+.pow-menu-head {
+  grid-template-columns: 44px 1fr 44px;
+  min-height: 44px;
+  gap: 0;
+}
+.pow-menu-grip {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+.pow-menu .pow-close {
+  grid-column: 3;
+  grid-row: 1;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+}
+.pow-close-glyph {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.pow-menu-body {
+  border-radius: 0;
+}
+.pow-tabs {
+  container-type: inline-size;
+  gap: 2px;
+}
+.pow-tab {
+  min-height: 54px;
+  padding: 5px 0 4px;
+  gap: 3px;
+  border-width: 1px;
+  overflow: hidden;
+}
+.pow-tab-icon {
+  /* 16 px art at exactly 2x, so every pixel stays square. */
+  width: 32px;
+  height: 32px;
+}
+.pow-tab-label {
+  /* Fits seven labels in a 320 px row; the text setting does not grow it past the cell. */
+  font-size: clamp(10px, 2.6vw, 13px);
+  font-size: clamp(10px, 2.15cqi, 13px);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+}
+.pow-tab[aria-selected='true']::before {
+  /* A shape as well as a color for the open tab, for the colorblind presets. */
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 0;
+  height: 3px;
+  background: var(--pal-0);
+}
+.pow-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: auto;
+  background: rgba(10, 8, 16, 0.55);
+}
+.pow-menu-scrim[hidden],
+html[data-device='phone'] .pow-menu-scrim {
+  display: none;
+}
+/* Tablet and desktop: the sheet as a centered card. */
+html:not([data-device='phone']) .pow-menu {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(calc(100vw - 32px), 40rem);
+  height: min(calc(100vh - 32px), 52rem);
+  height: min(calc(100dvh - 32px), 52rem);
+  padding: calc(var(--px) * 3);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+html:not([data-device='phone']) .pow-menu-grip {
+  visibility: hidden;
+}
+/* The sheet never scrolls itself: focusing the last tab must not slide the whole sheet. */
+.pow-menu {
+  overflow: clip;
+}
+/* 320 px phones: seven 44 px tabs fit only with no gaps between them. */
+@media (max-width: 340px) {
+  .pow-tabs {
+    gap: 0;
+  }
+}
+/* System calendar read-out: compact rows, not a paragraph per line (D35). */
+.pow-calendar p {
+  margin: 0;
+}
+.pow-cal-date {
+  font-weight: 600;
+}
+.pow-cal-time,
+.pow-cal-today {
+  padding-top: 2px;
+}
+.pow-calendar .pow-h {
+  margin: 0.8em 0 0.2em;
+}
+.pow-calendar .pow-cal-ahead {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--pal-18);
+  opacity: 1;
+}
+.pow-calendar .pow-cal-ahead:last-child {
+  border-bottom: 0;
 }

@@ -4,12 +4,13 @@ import { shot, watchProblems } from './helpers';
 const SIZES = [
   { name: '360x800', width: 360, height: 800 },
   { name: '412x915', width: 412, height: 915 },
-  { name: 'landscape-915x412', width: 915, height: 412 },
+  // Phones play upright (D35), so a short wide window is a desktop's.
+  { name: 'landscape-915x412', width: 915, height: 412, device: 'desktop' },
 ] as const;
 const TABS = ['character', 'skills', 'bag', 'system'] as const;
 
-async function boot(page: Page): Promise<void> {
-  await page.goto('/?region=slice&skip=1');
+async function boot(page: Page, device?: string): Promise<void> {
+  await page.goto(`/?region=slice&skip=1${device ? `&device=${device}` : ''}`);
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   // Input attaches a moment after the first frame; a tap straight away can be lost.
   await page.waitForTimeout(400);
@@ -60,7 +61,7 @@ for (const size of SIZES) {
   test(`HUD and every Menu tab at ${size.name}`, async ({ page }) => {
     const problems = await watchProblems(page);
     await page.setViewportSize({ width: size.width, height: size.height });
-    await boot(page);
+    await boot(page, 'device' in size ? size.device : undefined);
     await shot(page, `hud-${size.name}`);
     await openMenu(page);
     for (const t of TABS) {
@@ -183,7 +184,7 @@ test('the accessibility tree names ordered controls on each tab', async ({ page 
 test('text at 160% does not clip any tab', async ({ page }) => {
   for (const size of [SIZES[0], SIZES[2]]) {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await boot(page);
+    await boot(page, 'device' in size ? size.device : undefined);
     await openMenu(page);
     await goTab(page, 'system');
     await page.locator('.pow-range').first().fill('1.6');

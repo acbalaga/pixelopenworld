@@ -148,3 +148,19 @@ export const TAB_ICONS: Readonly<Record<string, readonly string[]>> = {
     '................',
   ],
 };
+
+/** The Menu's close button (D35): a 12 x 12 pixel X, in the text color. */
+export const CLOSE_GLYPH: readonly string[] = [
+  '............',
+  '.##......##.',
+  '.###....###.',
+  '..###..###..',
+  '...######...',
+  '....####....',
+  '....####....',
+  '...######...',
+  '..###..###..',
+  '.###....###.',
+  '.##......##.',
+  '............',
+];
