@@ -1,6 +1,5 @@
 // Temporary demo for M0-09: pixel HUD text, on-screen controls, and a clear text dialogue sheet.
 //   ?text=1.6  start with a text scale
-import manifest from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
@@ -12,6 +11,7 @@ import { computeLayout } from '../platform/input/layout';
 import { startBrowserLoop } from '../platform/loop';
 import { browserSettingsEnv, SettingsStore } from '../platform/settings';
 import { loadAtlas, type Manifest } from '../render/atlas';
+import { loadBakedManifest } from '../render/bakedManifest';
 import { Canvas2DRenderer, Layer } from '../render/renderer';
 import { readSafeInsets, watchViewport, type ViewportInfo } from '../render/viewport';
 import { PanelCache } from '../ui/panel';
@@ -45,7 +45,7 @@ const LABELS: Record<string, string> = {
 };
 
 export async function startUiDemo(canvas: HTMLCanvasElement): Promise<void> {
-  const m = manifest as unknown as Manifest & { fonts: typeof FONTS };
+  const m = await loadBakedManifest<Manifest & { fonts: typeof FONTS }>();
   const atlas = await loadAtlas(m, { core: coreUrl, ui: uiUrl });
   const uiImage = atlas.image(atlas.frame('ui.panel', 'base')) as HTMLImageElement;
 

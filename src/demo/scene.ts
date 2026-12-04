@@ -1,5 +1,4 @@
 // Temporary demo scene. Real world rendering arrives with M0-07.
-import manifest from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
 import { randomDoll, type DollSpec } from '../content/dolls/parts';
 import { BIOMES, type Biome, type Weighted } from '../content/nature/biomes';
@@ -8,6 +7,7 @@ import { attachInput } from '../platform/input/dom';
 import { toCommands } from '../platform/input/sampler';
 import { startBrowserLoop } from '../platform/loop';
 import { loadAtlas, type Atlas, type Manifest } from '../render/atlas';
+import { loadBakedManifest } from '../render/bakedManifest';
 import { Camera } from '../render/camera';
 import { DollFactory } from '../render/dollSprite';
 import { Interpolator } from '../render/interp';
@@ -152,7 +152,8 @@ function describe(s: DollSpec): string {
 
 /** Runs the demo: entity 0 follows input, the rest drift. `?n=500` sets the count. */
 export async function startScene(canvas: HTMLCanvasElement): Promise<void> {
-  const atlas = await loadAtlas(manifest as Manifest, { core: coreUrl });
+  const manifest = await loadBakedManifest<Manifest>();
+  const atlas = await loadAtlas(manifest, { core: coreUrl });
   const n = Number(new URLSearchParams(location.search).get('n')) || 30;
   const state = createDemoState(1, n);
   setComp(state.entities, 0, 'pos', { x: 512 * 256, y: 512 * 256 });
@@ -173,7 +174,7 @@ export async function startScene(canvas: HTMLCanvasElement): Promise<void> {
   const props = scatterProps(atlas, 11);
 
   // Characters: the player, plus a row of villagers standing near the start to show variety.
-  const dolls = new DollFactory(atlas, manifest as Manifest);
+  const dolls = new DollFactory(atlas, manifest);
   const pick = lcg(Math.floor(Math.random() * 1e9));
   let look = randomDoll(pick);
   const player = dolls.create('char.player', look);
