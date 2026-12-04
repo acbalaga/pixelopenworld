@@ -16,6 +16,10 @@ describe('the shell', () => {
       expect(main).toContain(`import('./demo/${scene}')`);
   });
 
+  it('removes the splash for the dev pages as well as the game', () => {
+    expect(main).toMatch(/startsWith\('\/dev\/'\)\) dropSplash\(\)/);
+  });
+
   it('has a text-free splash in the page', () => {
     const html = readFileSync(join(__dirname, '..', '..', 'index.html'), 'utf8');
     expect(html).toMatch(/<div id="boot-splash" aria-hidden="true"><\/div>/);
