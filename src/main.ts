@@ -4,12 +4,18 @@ import './style.css';
 // separate chunk, fetched at once and started when it arrives, so the page paints its splash
 // before the game's code is parsed (POW-M6-38). The service worker precaches every chunk, so a
 // repeat or offline launch finds it without the network.
+const dropSplash = (): void => {
+  document.getElementById('boot-splash')?.remove();
+};
+
 function start(): void {
   // Dev pages exist only in dev builds. The whole branch is removed from production, which
   // tools/check-dev-absent.ts verifies.
   if (import.meta.env.DEV) {
     void import('./dev/csp').then((m) => m.installCspReporter());
     const path = location.pathname.replace(/\/+$/, '');
+    // The dev pages draw their own page, so the splash must not sit over them.
+    if (path.startsWith('/dev/')) dropSplash();
     if (path === '/dev/sprites') {
       void import('./dev/sprites').then((m) => m.startSpritesPage());
       return;
@@ -31,7 +37,7 @@ function start(): void {
   // The splash is the page's own and the game draws its title over it, so it goes the moment the
   // game code has arrived, before the game's own startup (saves, title) begins.
   const arrived = <T>(m: T): T => {
-    document.getElementById('boot-splash')?.remove();
+    dropSplash();
     return m;
   };
   if (scene === 'drift') void import('./demo/scene').then(arrived).then((m) => m.startScene(el));

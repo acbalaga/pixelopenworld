@@ -2865,7 +2865,8 @@ canvas {
 }
 
 /* The calendar of world events (POW-M5-11). */
-.pow-calendar {
+.pow-calendar,
+.pow-festival-list {
   list-style: none;
   margin: 0 0 8px;
   padding: 0;
