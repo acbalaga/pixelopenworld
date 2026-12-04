@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BODY_TYPES,
@@ -16,10 +17,9 @@ import { BIOMES } from '../../src/content/nature/biomes';
 import { gridFromDef, TRANSPARENT } from '../../src/content/sprites/grid';
 import { rng } from '../../src/content/sprites/gen/img';
 import { natureSprites, TREE_SPECIES, VARIANTS } from '../../src/content/sprites/gen/nature';
-import { SPRITES, TILES } from '../../src/content/sprites';
+import { SPRITES } from '../../src/content/sprites';
 import { PALETTE } from '../../src/content/sprites/palette';
 import { composeFrame, recolor } from '../../src/render/doll';
-import { bakeAll } from '../../tools/bake-assets/bake';
 import { decodePng } from '../../tools/bake-assets/png';
 import type { Manifest } from '../../src/render/atlas';
 
@@ -187,9 +187,10 @@ describe('randomDoll', () => {
   });
 
   it('composing from the baked atlas pixels matches composing from the definitions', () => {
-    const out = bakeAll(SPRITES, TILES);
-    const m = JSON.parse(out.get('manifest.json') as string) as Manifest;
-    const atlas = decodePng(out.get('atlas-core.png') as Uint8Array);
+    // Reads the committed bake instead of baking again (the bake alone took ~19 s). Drift between
+    // baked/ and the definitions is caught by `npm run bake:check` and assets.test.ts.
+    const m = JSON.parse(readFileSync('baked/manifest.json', 'utf8')) as Manifest;
+    const atlas = decodePng(new Uint8Array(readFileSync('baked/atlas-core.png')));
     const lookup = new Map(PALETTE.map((h, i) => [h, i]));
     const fromAtlas = (id: string, frame: string): Uint8Array => {
       const r = m.sprites[id]!.frames[frame]!;

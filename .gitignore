@@ -9,3 +9,5 @@ e2e-screenshots
 *.whl
 .env
 .env.*
+
+*.powsave

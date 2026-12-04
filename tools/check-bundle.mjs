@@ -1,7 +1,7 @@
 // Fails if the gzip size of JS exceeds a budget in tools/budgets.json.
 // Shell JS = JS files referenced from dist/client/index.html (script and modulepreload): all the
 // page loads before it can paint, so it stays small (POW-M6-38).
-// Boot JS = every JS chunk the game needs to start: the shell plus the game chunks it imports on
+// Play-ready JS (budget key bootJsGzipBytes) = every JS chunk the game needs to start: the shell plus the game chunks it imports on
 // load. It is the "shell plus core game" figure in docs/tech/04-quality.md. Region packs
 // (POW-M8-00) are not part of it and live under assets/region-*.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -34,9 +34,9 @@ for (const f of files) {
   }
   const size = gz(f);
   shell += size;
-  console.log(`shell ${f}: ${size} B gzip`);
+  console.log(`Shell ${f}: ${size} B gzip`);
 }
-console.log(`shell JS total: ${shell} B gzip, budget ${shellLimit} B`);
+console.log(`Shell JS total: ${shell} B gzip, budget ${shellLimit} B`);
 
 // The start path: the shell, the chunk main.ts imports for the default scene (world-*), the chunk
 // worker the world streams through, and whatever those import statically. The two demo scenes
@@ -59,14 +59,14 @@ for (const n of seen) {
   total += size;
   if (!files.has(`assets/${n}`)) console.log(`game assets/${n}: ${size} B gzip`);
 }
-console.log(`boot JS total: ${total} B gzip, budget ${limit} B`);
+console.log(`Play-ready JS total: ${total} B gzip, budget ${limit} B`);
 let failed = false;
 if (shell > shellLimit) {
   console.error(`check-bundle: FAIL shell over budget by ${shell - shellLimit} B`);
   failed = true;
 }
 if (total > limit) {
-  console.error(`check-bundle: FAIL boot JS over budget by ${total - limit} B`);
+  console.error(`check-bundle: FAIL Play-ready JS over budget by ${total - limit} B`);
   failed = true;
 }
 if (failed) process.exit(1);
