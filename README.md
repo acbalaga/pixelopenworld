@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A pixel RPG that pretends to be an MMO.</b><br>
-  Mobile first, runs in the browser, plays offline. You become whatever you decide to be.
+  Mobile first, runs in the browser, plays offline. You become what you spend your time doing.
 </p>
 
 <p align="center">
@@ -37,9 +37,9 @@ You log into a world that feels like a living online game, full of other "player
 
 <p align="center"><sub>Captured from the current development build, phone portrait.</sub></p>
 
-## What makes it different
+## The game
 
-- **Become, don't pick.** No classes, no levels. Skills wake up the first time you use them and grow by use. A cook, a cartographer and a duelist are all complete lives.
+- **Classless.** No classes and no levels. A skill wakes up the first time you use it and grows from there. A cook, a cartographer and a duelist are all complete lives.
 - **A world that lives without you.** 240 simulated Travelers keep schedules, form parties and guilds, trade on a market, duel in the Pit and send you mail.
 - **Found, not told.** The world has a hidden layer. The game never explains it.
 - **One thumb, any clock.** Portrait-first touch controls. A three minute session and a three hour session both move you forward.
@@ -50,13 +50,14 @@ You log into a world that feels like a living online game, full of other "player
 
 ## Status
 
-| Milestone | What it delivers                                                                      | State   |
-| --------- | ------------------------------------------------------------------------------------- | ------- |
-| M0 to M2  | Engine, first playable slice, save security                                           | Done    |
-| M3        | Core RPG: skills, gathering, crafting, combat                                         | Done    |
-| M4        | World tech and the first region, Dawnmeadow                                           | Done    |
-| M5        | The simulated MMO crowd                                                               | Done    |
-| M6 to M12 | Life systems, automation, seven more regions, the hidden layer, the frontier, release | Planned |
+| Milestone | What it delivers                                                                                        | State            |
+| --------- | ------------------------------------------------------------------------------------------------------- | ---------------- |
+| M0 to M2  | Engine, first playable slice, save security                                                             | Done             |
+| M3        | Core RPG: skills, gathering, crafting, combat                                                           | Done             |
+| M4        | World tech and the first region, Dawnmeadow                                                             | Done             |
+| M5        | The simulated MMO crowd                                                                                 | Done             |
+| M6        | Life systems: farming, cooking, fishing, animals, taming, homes, relationships, shops, the harvest fair | Built, in review |
+| M7 to M12 | Automation, seven more regions, the hidden layer, the frontier, release                                 | Planned          |
 
 The full roadmap is in [docs/tickets/](docs/tickets/README.md).
 
@@ -81,11 +82,11 @@ npm ci
 npm run dev
 ```
 
-`npm run verify` runs lint, typecheck, unit tests, the build and the release checks. `npm run e2e` runs the Playwright smoke tests.
+`npm run verify` runs lint, typecheck, unit tests, the build and the release checks (seal, PWA, pacing, dependencies). `npm run e2e` runs the Playwright smoke tests.
 
 ## How it is built
 
-The game is built ticket by ticket from a fixed plan in `docs/`. Most implementation is done by AI coding agents working one ticket per pull request under the rules in [CLAUDE.md](CLAUDE.md). The owner sets direction, playtests at each gate, and approves every merge.
+The game is built ticket by ticket from a fixed plan in `docs/`. AI coding agents write most of the code, one ticket per pull request, under the rules in [CLAUDE.md](CLAUDE.md). The owner sets direction, playtests at each gate, and approves every merge.
 
 | If you are               | Read                                                                                |
 | ------------------------ | ----------------------------------------------------------------------------------- |

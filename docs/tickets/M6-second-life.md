@@ -10,36 +10,35 @@ Read first: `docs/design/05-life-systems.md` and `docs/design/13-life-content.md
 
 ## Order of work
 
-| Wave  | Tickets                                            | Notes                                                                                                                                                        |
-| ----- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A     | Done (20, 21, 22, 23)                              | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                             |
-| B     | Done (02, 04, 05, 07)                              | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                                                                             |
-| G6a   | Done (12; verdict adjust, 2026-11-30)              | 12 needs 02, 04, 05 and 07.                                                                                                                                  |
-| C     | 03, 11, 13, 33, 34 done. Open: 09, 06, 08, then 10 | Started after G6a. 06 needs 03 and 22. 08 needs 13 and 03. 10 needs 04, 05, 09 and 21. 11 needs 13. 33 and 34 are the M6-03 loose ends and can run any time. |
-| D     | 24 to 32 done. Open: 35, 36                        | G6a findings (D32). Runs in parallel with wave C. 25 and 32 bump the schema.                                                                                 |
-| Close | the M6 review (D33)                                | After waves C and D merge: the owner plays a preview build on a phone. Findings open M7 as its Wave A.                                                       |
+| Wave  | Tickets                                                                   | Notes                                                                                                                                                                                              |
+| ----- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A     | Done (20, 21, 22, 23)                                                     | M5 review findings. 20 merges before 02. The others run in parallel with wave B.                                                                                                                   |
+| B     | Done (02, 04, 05, 07)                                                     | 04 needs 02's crops. 07 builds interiors, which 13 and 08 reuse.                                                                                                                                   |
+| G6a   | Done (12; verdict adjust, 2026-11-30)                                     | 12 needs 02, 04, 05 and 07.                                                                                                                                                                        |
+| C     | Done (03, 06, 08, 09, 10, 11, 13, 33, 34)                                 | Started after G6a.                                                                                                                                                                                 |
+| D     | Done (24 to 32, 35, 36)                                                   | G6a findings (D32).                                                                                                                                                                                |
+| Close | 37 and 38 done (boot budget, D34). Open: 39, 40, then the M6 review (D33) | 39 prepares the review: a play sheet and a measured spend report. 40 is tooling and can run any time. After 39 merges, the owner plays a preview build on a phone. Findings open M7 as its Wave A. |
 
-## Where we left off (2026-12-03, after PR #215)
+## Where we left off (2026-12-04, after PR #226)
 
-`main` is at schema 43. Waves A and B are done, and wave D is done apart from 35 and 36, which come out of the wave C design queries (see "Decisions folded in (wave C design queries)").
+`main` is at schema 47. Waves A, B, C and D are done. Boot JS crossed its budget after #222. POW-M6-37 and 38 brought it back under, and the owner replaced the single boot figure with two (D34, `docs/proposals/boot-budget.md`).
 
 Open tickets, and whether they can start now:
 
-| Ticket | Title                               | Can start? | Waits on |
-| ------ | ----------------------------------- | ---------- | -------- |
-| 09     | Relationships                       | Yes        |          |
-| 06     | Taming, companions, mounts          | Yes        |          |
-| 08     | Homestead                           | Yes        |          |
-| 35     | Market-day sales on the world clock | Yes        |          |
-| 36     | Brin points to the stall license    | Yes        |          |
-| 10     | The harvest fair, Performance       | No         | 09       |
+| Ticket | Title                                    | Can start? | Waits on |
+| ------ | ---------------------------------------- | ---------- | -------- |
+| 39     | M6 review sheet and measured spend       | Yes        |          |
+| 40     | Import-cycle lint and the slow doll test | Yes        |          |
+
+After 39 merges, the owner runs the M6 review (D33). Its findings open M7 as Wave A, and POW-M7-01 (the M7 refinement) follows.
 
 Notes for the next executor:
 
-- **Schema numbers so far:** 36 M6-02, 37 M6-05, 38 M6-07, 39 M6-03, 40 M6-25, 41 M6-32, 42 M6-13, 43 M6-11. M6-21 did not bump. 06, 08, 09 and 10 still bump; the next to merge takes 44.
-- **Branch `claude/modest-turing-bnslr8`** is no longer needed (M6-32 merged as PR #212, the iron ore port with it). The owner deletes it.
-- **Known slow test:** `tests/unit/dolls.test.ts` "composing from the baked atlas pixels matches composing from the definitions" runs a full bake, about 19 s against the 30 s Vitest timeout. It timed out once on a slow runner (PR #210). If it does again, raise it as a follow-up rather than re-running.
-- **Parked from PR #213, no ticket:** pantry, wardrobe and seed box share one storage (filtered containers need a save change); the bookshelf holds a placeholder line and no lore; the house visitor is drawn from the visit record, not a promoted Traveler. 08's storehouse is shared storage by design, so none of these block it.
+- **Schema numbers:** 36 M6-02, 37 M6-05, 38 M6-07, 39 M6-03, 40 M6-25, 41 M6-32, 42 M6-13, 43 M6-11, 44 M6-09, 45 M6-06, 46 M6-08, 47 M6-10. M6-21, 35, 36, 37 and 38 did not bump. Neither 39 nor 40 should.
+- **JS budget:** `tools/budgets.json` `bootJsGzipBytes` is now 819200 (play-ready JS, 800 KB) and `shellJsGzipBytes` stays 20480. `tools/check-bundle.mjs` still labels the second figure "Boot JS"; POW-M6-40 renames it.
+- **Known slow test:** `tests/unit/dolls.test.ts` "composing from the baked atlas pixels matches composing from the definitions" runs a full bake, about 28 s against the 30 s Vitest timeout. POW-M6-40 fixes it.
+- **The prod-preview `smoke` e2e project** cannot start in the agent environment (the egress proxy refuses `workers.cloudflare.com`). CI covers it. Say so in the PR rather than retrying.
+- **Parked from PR #213, no ticket:** pantry, wardrobe and seed box share one storage (filtered containers need a save change); the bookshelf holds a placeholder line and no lore; the house visitor is drawn from the visit record, not a promoted Traveler. The M6 review decides whether any of these become M7 tickets.
 
 **Save schema bumps serialize.** M6 starts at schema 35. Tickets 02, 03, 05, 06, 07, 08, 09, 10, 11 and 13 each bump it. Whichever merges later rebases, takes the next number, and re-exports its fixture from main as it stands then. One migration per step. Record the numbers here when the milestone closes.
 
@@ -278,7 +277,7 @@ Acceptance:
 
 ### POW-M6-09 Relationships
 
-Size: L Depends: POW-M6-04, Gate G6a Status: READY
+Size: L Depends: POW-M6-04, Gate G6a Status: DONE (PR #219, schema 44)
 Refs: design/05-life-systems (Relationships), design/13-life-content (7), design/01-dawnmeadow (9 People), design/08-lore-SPOILERS (Delivery rules; read it for the Pilgrim, Wren and Old Fen), design/09-ui-ux (text rules)
 
 Goal: people become friends, and a few can become partners.
@@ -307,7 +306,7 @@ Acceptance:
 
 ### POW-M6-06 Taming, companions, mounts
 
-Size: L Depends: POW-M6-03, POW-M6-22 Status: READY
+Size: L Depends: POW-M6-03, POW-M6-22 Status: DONE (PR #220, schema 45)
 Refs: design/05-life-systems (Taming), design/04-combat (Companions in combat, Party difficulty), design/13-life-content (5), design/12-travelers (7, Wardens of the Fog)
 
 Goal: befriend a creature and bring it along.
@@ -335,7 +334,7 @@ Acceptance:
 
 ### POW-M6-08 Homestead
 
-Size: L Depends: POW-M6-13, POW-M6-03 Status: READY
+Size: L Depends: POW-M6-13, POW-M6-03 Status: DONE (PR #221, schema 46)
 Refs: design/05-life-systems (Housing), design/06-automation (a place for Routines), design/13-life-content (1), design/regions/01-dawnmeadow
 
 Goal: land outside town to build a working life on.
@@ -357,7 +356,7 @@ Acceptance:
 
 ### POW-M6-10 The harvest fair and Performance
 
-Size: L Depends: POW-M6-04, POW-M6-05, POW-M6-09, POW-M6-21, POW-M5-11 Status: READY
+Size: L Depends: POW-M6-04, POW-M6-05, POW-M6-09, POW-M6-21, POW-M5-11 Status: DONE (PR #222, schema 47)
 Refs: design/05-life-systems (Festivals, Performance), design/13-life-content (8), design/11-skill-table (Performance), design/12-travelers (4), POW-M5-27 (`festivalDanceBoost`, the well wishes)
 
 Goal: four days a year the world gathers, and a bard has a stage. M6 builds the first.
@@ -746,7 +745,7 @@ Acceptance:
 
 ### POW-M6-35 Market-day sales on the world clock
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #217)
 Refs: design/05-life-systems (Economy), `src/sim/shop.ts` (`trafficOf`, `shopSystem`, `sellHour`), `src/sim/worldEvents.ts` (`slotAt`, line setting `state.marketDay`), `src/sim/travelers/schedule.ts` (`localMinute`), `src/content/balance/events.ts` (`SCHEDULES.market`), `src/content/balance/time.ts` (`hourTicks`: an in-game hour is two real minutes), "Everything runs on the world clock" at the top of this file
 
 Goal: a shop sells the same through a market day whether the player watched it or not.
@@ -768,7 +767,7 @@ Acceptance:
 
 ### POW-M6-36 Brin points to the stall license
 
-Size: S Depends: none Status: READY
+Size: S Depends: none Status: DONE (PR #218)
 Refs: `src/content/dialogue/index.ts` and `src/content/strings/dialogue.ts` (Brin's lines), `src/content/strings/stall.ts` (`needBartering`), `src/ui/dom/stallSheet.ts`, `src/sim/shop.ts` (`whyNotVenue`), design/09-ui-ux (text rules)
 
 Goal: a player can find the stall license, and the counter's Bartering lock stays explained.
@@ -783,3 +782,69 @@ Acceptance:
 
 - Test: Brin's dialogue includes the license line and it passes the dialogue validators (no em dashes, no hidden-layer words).
 - Test: with Bartering under 15 and a counter placed, `whyNotVenue` returns `'bartering'`, stocking is refused, and the sheet renders the `needBartering` text. At 15 and over it does not.
+
+## M6 close
+
+### POW-M6-37 The atlas manifest is fetched, not bundled
+
+Size: S Depends: none Status: DONE (PR #223)
+
+The atlas frame table (`baked/manifest.json`) is fetched at runtime as a hashed asset the service worker precaches. Boot JS went from 493,317 B to 450,564 B gzip. See `docs/proposals/boot-budget.md`.
+
+### POW-M6-38 Shell first, game as a separate chunk
+
+Size: S Depends: POW-M6-37 Status: DONE (PR #225, e2e fixes in #226)
+
+`src/main.ts` imports only the stylesheet and starts the game chunk when it arrives. The page paints a text-free splash meanwhile. `tools/check-bundle.mjs` reports shell JS and the start-path figure separately. `DAY_TICKS` moved to `src/sim/time.ts` to break an import cycle the split exposed.
+
+### POW-M6-39 M6 review sheet and measured spend
+
+Size: M Depends: POW-M6-38 Status: READY
+Refs: D33 in `docs/MASTER_PLAN.md`, `docs/ops/gate-g6a.md` (the shape to copy, minus the verdict gate), `docs/proposals/g6a-playtest-1.md`, `reports/housing-pricing.md`, `tools/endurance-bot/housing.ts`, `src/sim/ledger.ts`, `src/save/integrity/consistency.ts` (`COIN_SINKS`), the export and import path in `src/save/`, design/05-life-systems, design/13-life-content, design/09-ui-ux (text rules)
+
+Goal: the owner can play a preview build on a phone and cover every M6 system without help, and the house price question (D33) is answered with measured spend, not an assumed 40 percent.
+
+Scope:
+
+- **`docs/ops/m6-review.md`.** A play sheet, not a gate. D33 says no G6b checklist, so there is no pass or fail and no verdict section. It has:
+  - **Before you start.** Which build to use (the Cloudflare preview URL of the latest `main`, or `npm run dev -- --host` as a fallback), a new character, no `?kit=dev`, and the time facts the owner needs (day length, season length, lease and house prices) read from `src/content/balance/`, never typed from memory.
+  - **One short section per M6 system,** in an order a new character can follow: field, kitchen and mill, fishing, inn room, animals, house plot and furniture, homestead, relationships, taming, companions and mounts, player shop, the Pit hall, the harvest fair. Each says where it starts (the NPC or place), the first two or three things to try, and one "Notice" line on what the owner should judge (for example "Is the first heart event worth the gifts it took?"). Every NPC name, place and price is checked against content data.
+  - **Re-checks from G6a.** One line per G6a finding fixed in wave D (POW-M6-24 to 32), saying where to look to confirm the fix in play, plus item 2.8 (not reproduced, watch for it).
+  - **The house question.** Before buying the house, export a save from the Menu and run the spend report (below). Note the hour, coin held and whether the house feels reachable.
+  - **How to send findings.** One line each, what happened against what was expected, sent to the planning agent. Findings open M7 as Wave A.
+  - **Known open items** so the owner does not report them as new: the three items parked from PR #213.
+- **`tools/spend-report/`** and an npm script `spend-report`. It reads an exported `.powsave` through the existing import and verify path (no new decode code, no seal material in output or logs), and writes `reports/m6-spend.md`: play time, coin earned by source and spent by sink from the save's ledger, the spend share (spent over earned), and the hour the player could pay for the house at the measured earn rate and spend share. It reuses the housing model in `tools/endurance-bot/housing.ts` with the measured share in place of the assumed 40 percent. A save that fails integrity is reported as such and not used.
+- Exported saves stay out of git. Add the pattern to `.gitignore` if it is not there.
+
+Out of scope: changing the house price or any balance number; a dev page or in-game readout; any save format change; fixing what the review finds.
+Save: none. Integrity: none (read only).
+Acceptance:
+
+- The sheet follows the design/09 text rules and has no em dashes. Every NPC, place and price in it matches content data (list the checks in the PR).
+- The sheet names every M6 system in the milestone's Result line.
+- Test: the spend report on a fixture save gives the earned and spent totals the fixture's ledger holds, and a spend share that matches them.
+- Test: a tampered export is refused and the report says so.
+- Test: no seal fragment or derived key appears in the report output.
+- `reports/m6-spend.md` is generated from a fixture and committed as an example, marked as a fixture run.
+- The owner can run the sheet and the report without help (the owner confirms in the PR).
+
+### POW-M6-40 Import-cycle lint and the slow doll test
+
+Size: S Depends: none Status: READY
+Refs: `docs/proposals/boot-budget.md` sections 3, 6 and 7, `eslint.config.js`, `tools/check-bundle.mjs`, `tests/unit/dolls.test.ts`
+
+Goal: an import cycle under `src/sim` fails lint before a load-order change can expose it, and the doll test stops flirting with its timeout.
+
+Scope:
+
+- **Lint.** Fail lint on import cycles under `src/sim`. Prefer a rule from the ESLint plugins already in dev dependencies. If none has one, a small script under `tools/` run by `npm run lint` is fine. A new dev dependency needs a line of justification in the PR. Fix any cycle it finds, without changing behaviour.
+- **Label.** `tools/check-bundle.mjs` and its output call the start-path figure "Play-ready JS", matching docs/tech/04-quality.md (D34). The budget key in `tools/budgets.json` may stay `bootJsGzipBytes`; say so in the PR if it does.
+- **Doll test.** Make "composing from the baked atlas pixels matches composing from the definitions" run well under 30 s, by baking once per file or sampling the frames it compares. Raising its timeout alone is acceptable only if the PR shows why the bake cannot be shared.
+
+Out of scope: other lint rules, other slow tests.
+Save: none. Integrity: none.
+Acceptance:
+
+- Test or recorded check: a deliberate cycle between two `src/sim` files fails `npm run lint`, and removing it passes.
+- `npm run verify` passes and the bundle check prints "Shell JS" and "Play-ready JS".
+- The doll test's time before and after, from a local run, is in the PR.
