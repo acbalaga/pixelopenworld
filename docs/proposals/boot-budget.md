@@ -1,5 +1,7 @@
 # Boot budget: input for one planning session
 
+**Decided 2026-12-04 (owner): D34.** All three design queries in section 6 take the recommendation: two figures at 20 KB and 800 KB, no title in the shell for now, and an import-cycle lint rule (POW-M6-40). The section 7 follow-ups are in POW-M6-40.
+
 **Audience:** the planning agent (design authority) and the owner. **Written by:** an executor session, 2026-12-04, after the M6 wave C merges (#217 to #222). **Purpose:** record why main's `build` check failed, what was done about it, and the budget change this needs the owner to approve. Nothing in `docs/design/` or `docs/tech/` was changed to produce this. The proposed edits are in section 5.
 
 ## 1. What happened
