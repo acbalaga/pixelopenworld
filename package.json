@@ -38,6 +38,7 @@
     "balance:ci": "tsx tools/fight-sim/index.ts --seeds 20 --check --no-write && tsx tools/fight-sim/rootway.ts --seeds 40 --check --no-write && tsx tools/sim-bot/index.ts --minutes 20 --cap 120 --check --no-write",
     "fight-sim:rootway": "tsx tools/fight-sim/rootway.ts",
     "pacing": "tsx tools/pacing-ledger/index.ts",
+    "spend-report": "tsx tools/spend-report/index.ts",
     "check:pacing": "tsx tools/pacing-ledger/index.ts --check --no-write"
   },
   "devDependencies": {
