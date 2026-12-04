@@ -284,7 +284,7 @@ test('bag: take gear off and wear it again, drop needs a held press, eating uses
   // Taking the dagger off puts it in the bag, and the Bag then wears it again from its sheet.
   await page.locator('[data-key="gear-main"]').click();
   await goTab(page, 'bag');
-  expect(await used()).toBe(2);
+  await expect.poll(used).toBe(2);
   await page.locator('[data-key="slot-1"]').click();
   await page.locator('[data-key="act-equip"]').click();
   await goTab(page, 'character');
@@ -298,7 +298,7 @@ test('bag: take gear off and wear it again, drop needs a held press, eating uses
   await page.waitForTimeout(150);
   await drop.dispatchEvent('pointerup');
   await page.waitForTimeout(400);
-  expect(await used()).toBe(1);
+  await expect.poll(used).toBe(1);
 
   // Holding it drops the whole slot.
   const box = (await drop.boundingBox())!;
