@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "lint": "eslint .",
+    "lint": "eslint . && tsx tools/check-cycles.ts",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "bench": "vitest run --config vitest.bench.config.ts",
