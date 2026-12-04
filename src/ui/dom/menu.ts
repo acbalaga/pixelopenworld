@@ -578,7 +578,7 @@ export class MenuSheet {
       this.body.appendChild(this.sec('calendar', EVENT_STRINGS.calendar, undefined, ul));
     }
     // The festivals, on the world clock: the next of each and when (POW-M6-10).
-    const fest = el('ul', 'pow-calendar');
+    const fest = el('ul', 'pow-festival-list');
     for (const n of fairView(state, this.deps.read().who).next) {
       const li = el('li', 'pow-calendar-row');
       put(li, el('span', 'pow-calendar-name', n.name), el('span', 'pow-calendar-when', n.when));
