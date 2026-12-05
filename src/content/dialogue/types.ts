@@ -59,7 +59,9 @@ export type Effect =
   /** Edda hires a hand (POW-M7-03). Needs Renown in Dawnmeadow and a free name. */
   | { hireHand: true }
   /** Edda takes wages for every hand, `days` ahead (POW-M7-03). */
-  | { payHands: number };
+  | { payHands: number }
+  /** Edda sells a gathering claim: Renown and coin, once (POW-M7-04). */
+  | { buyClaim: string };
 
 export interface Choice {
   /** String key of the button label. */

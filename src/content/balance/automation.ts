@@ -29,6 +29,8 @@ export const AUTOMATION = {
   qualityKeep: 20,
   /** A claimed gathering site (M7-04): what a claim costs and how much its crate holds. */
   claim: { price: 400, renown: 15, crateSlots: 20 },
+  /** Plots one hand tends (M7-04). From the M7-13 farm loop: 4 plots at 40% is 1.6, so 2 (the floor of 2). */
+  farm: { plotsPerWorker: 2 },
   /** Ticks between online steps of a Routine: once a second. */
   stepTicks: 30,
   /** Online play is full efficiency, in per mille. Offline efficiency is M7-07. */

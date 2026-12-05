@@ -1,4 +1,5 @@
 import { COLD_OVEN_FLAGS } from '../singulars';
+import { CLAIMS } from '../world/claims';
 import { EVERY } from '../requests/dawnmeadow';
 import { AUTHORED_TRIALS } from '../skills/dawnmeadowTrials';
 import { FARMING } from '../balance/farming';
@@ -1233,9 +1234,28 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
             next: 'hands',
             if: [{ renown: { region: 'dawnmeadow', atLeast: 10 } }],
           },
+          {
+            text: 'dlg.reeve.c_claims',
+            next: 'claims',
+            if: [{ renown: { region: 'dawnmeadow', atLeast: 15 } }],
+          },
           { text: 'dlg.c_bye', next: null },
         ],
       },
+      claims: {
+        id: 'claims',
+        text: 'dlg.reeve.claims',
+        choices: [
+          ...Object.keys(CLAIMS).map((id) => ({
+            text: `dlg.reeve.c_claim_${id}`,
+            next: 'claimed',
+            if: [{ flag: `claim:${id}`, not: true }, { coin: 400 }],
+            do: [{ buyClaim: id }],
+          })),
+          { text: 'dlg.c_bye', next: null },
+        ],
+      },
+      claimed: { id: 'claimed', text: 'dlg.reeve.claimed', next: null },
       hands: {
         id: 'hands',
         text: 'dlg.reeve.hands',

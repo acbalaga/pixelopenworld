@@ -40,3 +40,26 @@ Deferred, reported plainly (not done in this pass):
 
 - **Visible at the post** (worker doll standing at the place and playing work, idle and sitting animations, golem sprite) and its e2e screenshot pair. The sim state it needs (`Routine.state`, the worker kind and place) is in place. This is a render-only ticket-sized piece and is the first follow-up.
 - Companions on a Routine are not yet removed from the world while they work; the state only refuses enlisting the companion that is out.
+
+## M7-04 Routine activities and claims (executor notes)
+
+Done: claims (`src/content/world/claims.ts`, bought from Edda for 400 coin and Renown 15, one door per claim under "I want a place to work, a claim."), crate as the claim's store, activity rules for `gather`, `farm`, `pens`, `craft` and `sell`, the farm plot share, unit tests per activity for one in-game day, a 1000-seed property test over every activity, claim content tests.
+
+Claim rectangles (inclusive region tiles, each checked for at least 3 nodes of its kind and no point of interest):
+
+| Claim | Kind | Rectangle | Nodes |
+| --- | --- | --- | --- |
+| Stonecrop shaft (`quarry`) | copper vein | x 160 to 199, y 56 to 90 | 4 |
+| Lark oak grove (`grove`) | oak | x 246 to 270, y 132 to 174 | 4 |
+| Herb meadow (`meadow`) | herb patch | x 85 to 110, y 245 to 265 | 6 |
+| Lark bank (`lark`) | fishing spot | x 240 to 266, y 110 to 180 | 3 |
+
+Design Queries:
+
+1. **Reedmouth jetty.** The ticket names it. Reedmouth's own water has one estuary spot and two marsh spots, so no rectangle there holds 3 nodes of one kind. The fishing claim is the Lark bank instead (three river spots). Recommendation: keep it, or add fishing nodes at the jetty and move the claim.
+2. **Plots per worker** is 2 (`AUTOMATION.farm.plotsPerWorker`). The M7-13 farm loop kept four plots at 40% of the manual rate, 1.6, floored to the ticket's minimum of 2. A hand with fewer built plots makes a proportional share.
+3. **What a farm hand plants.** The first seed in the store, in slot order. The player picks the crop by what they stock. Crops grow on the abstract rate, not the real-time growth rule, so "ripe crops just wait" is not modelled for Routines (a known simplification, listed with the yields phase and season note).
+4. **Pens** feed the kinds the pens hold in turn, one feed item per good, from the store. Goods are one unit each at the measured pens rate. Animals are never touched.
+5. **Selling.** The clerk sells through `shop.ts` unchanged. The `sell` Routine makes no goods and shows `running` while the clerk is paid.
+
+Deferred: the claim e2e (buy a claim, assign a companion, watch the crate fill). The sim half of it is covered by `tests/sim/automationActivities.test.ts` and `tests/sim/automationWorkers.test.ts`.

@@ -1,4 +1,5 @@
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
+import { buyClaim } from '../automation/claims';
 import { hireHand, payHand } from '../automation/hands';
 import { DIALOGUES, SHOPS } from '../../content/dialogue';
 import { REQUESTS } from '../../content/requests';
@@ -78,6 +79,7 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('deed' in e) grantDeed(state, who);
   else if ('mill' in e) mill(state, who);
+  else if ('buyClaim' in e) buyClaim(state, who, e.buyClaim);
   else if ('hireHand' in e) hireHand(state, who);
   else if ('payHands' in e) {
     for (const w of state.automation.workers)

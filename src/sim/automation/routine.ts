@@ -7,7 +7,9 @@ import { madeItems } from '../ledger';
 import type { Routine, RoutineStop } from '../automationState';
 import { addXpExact, pointsOf } from '../skills';
 import type { SimState } from '../state';
-import { IMPLS } from './impls';
+import { IMPLS, stationBuilt } from './impls';
+import { CLAIMS } from '../../content/world/claims';
+import { RECIPES } from '../../content/items/recipes';
 import { workerCanDo, workerGate, workerOf, workerSlots } from './workers';
 import { held, put, room, storeOf, take } from './places';
 import { proofOf, rateOf, recOf, typicalQuality } from './rate';
@@ -82,13 +84,27 @@ export function whyNotRoutine(
   return null;
 }
 
+/** Plots the homestead has built. */
+const plotsBuilt = (state: SimState): number =>
+  state.homestead.built.filter((b) => b.kind === 'plot').length;
+
 /** Does the place name suit the activity, and does it exist? */
 export function placeFits(state: SimState, def: ActivityDef, place: string): boolean {
-  if (def.place === 'claim')
-    return place.startsWith('claim:') && !!state.automation.claims[place.slice(6)];
+  if (def.place === 'claim') {
+    const id = place.slice(6);
+    // A claim is for the kind of node it holds (a shaft is not a grove).
+    return (
+      place.startsWith('claim:') &&
+      !!state.automation.claims[id] &&
+      CLAIMS[id]?.kind === def.subject
+    );
+  }
   if (def.place === 'stall') return place === 'stall' && state.shop.license;
   const kind = def.place.slice('homestead:'.length);
-  return place === def.place && state.homestead.built.some((b) => b.kind === kind);
+  if (place !== def.place || !state.homestead.built.some((b) => b.kind === kind)) return false;
+  // A craft needs the workshop that holds the recipe's station.
+  const rec = def.key.startsWith('craft:') ? RECIPES[def.key.slice(6)] : undefined;
+  return !rec || stationBuilt(state, rec.station);
 }
 
 /** The region boss is settled (the Hedge Warden, by a fight or any other route). */
@@ -209,7 +225,10 @@ export function advanceRoutine(
   const pct = ratePct(state, who, r);
   const rec = recOf(state, r.activity);
   const q = routineQuality(state, r.activity, tier.cap);
-  let due = dueUnits(r, rec.rate, pct, worked, eff);
+  // One hand tends a set number of plots: fewer built plots, a smaller share of the rate.
+  const tended = r.activity === 'farm' ? Math.min(plotsBuilt(state), A.farm.plotsPerWorker) : 0;
+  const share = r.activity === 'farm' ? Math.floor((eff * tended) / A.farm.plotsPerWorker) : eff;
+  let due = dueUnits(r, rec.rate, pct, worked, share);
   // A Routine blocked from the start says why at once, even when no unit is due.
   const probe = impl(state, who, r, r.made, q);
   if ('stop' in probe) return stopped(probe.stop, probe.reason);
