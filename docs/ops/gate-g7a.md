@@ -120,6 +120,6 @@ The crafting row is the one to watch. Flatbread by hand pays 5919 coin an hour i
 - The sleeping avatar stays standing. There is no sleeping pose.
 - The welcome-back panel does not list shop sales or who is online.
 - Crops and animals do not run on their real time growth for a Routine: a farm hand uses the measured rate, not the plot clock.
-- A golem is built at a tinker bench from 6 iron ingots, 2 quartz and 1 copper ingot with Tinkering 15, with the `golem` command, but there is no menu button for it yet.
+- A golem is made from three parts (Golem Frame, Limbs and Core, each a tinker bench recipe) and joined at a tinker bench with Tinkering 15, with the `golem` command, but there is no menu button for the joining yet.
 
 Owner action: G7a.
