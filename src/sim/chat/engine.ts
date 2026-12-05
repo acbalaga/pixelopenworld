@@ -1,6 +1,7 @@
 import { CHAT, PIT_RUMOR_BIAS, SCENES as SCENE_BALANCE } from '../../content/balance/chat';
 import { FIGHT_AREAS } from '../../content/balance/travelers';
 import { CREATURES } from '../../content/creatures';
+import { WORKERS } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
 import { FURNITURE_ITEMS } from '../../content/items/furniture';
 import { NODES, RECIPES } from '../../content/items/recipes';
@@ -155,8 +156,16 @@ function diceFor(state: SimState, chat: ChatState, salt: number): () => number {
 
 // Furniture (M6-07) is not something Travelers talk about yet.
 const FURNITURE_RESULTS = new Set(FURNITURE_ITEMS.map((i) => i.id));
+// Nor are golem parts (POW-M7-03): they are not goods, and the talk stays as it was.
+const GOLEM_PARTS = new Set<string>(WORKERS.golemParts);
 const craftResults = Object.values(RECIPES)
-  .filter((r) => !r.enchant && r.result !== '' && !FURNITURE_RESULTS.has(r.result))
+  .filter(
+    (r) =>
+      !r.enchant &&
+      r.result !== '' &&
+      !FURNITURE_RESULTS.has(r.result) &&
+      !GOLEM_PARTS.has(r.result),
+  )
   .map((r) => ({ item: r.result, craft: `skill.${r.craft}` }));
 const gatherItems = Object.values(NODES).flatMap((n) =>
   n.yields.map((y) => ({ item: y.item, skill: `skill.${n.tag}` })),

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AUTOMATION as A, WORKERS as W } from '../../src/content/balance/automation';
+import { CRAFTING } from '../../src/content/balance/crafting';
+import { RECIPES } from '../../src/content/items/recipes';
 import { HOMESTEAD } from '../../src/content/balance/housing';
 import { HAND_NAMES } from '../../src/content/automation/hands';
 import { TAMEABLES } from '../../src/content/taming';
@@ -198,6 +200,29 @@ describe('golems', () => {
     const { s, me } = rig();
     workCommand(s, me, { type: 'work', op: 'golem' });
     expect(s.automation.workers.filter((w) => w.kind === 'golem')).toHaveLength(0);
+  });
+});
+
+describe('golem parts', () => {
+  it('are three recipes that each fit the crafting rule and add up to 5 iron ingots, 2 quartz and 2 copper ingots', () => {
+    const tot: Record<string, number> = {};
+    for (const id of W.golemParts) {
+      const r = Object.values(RECIPES).find((x) => x.result === id)!;
+      expect(r).toBeDefined();
+      const n = r.ingredients.reduce((a, i) => a + i.qty, 0);
+      expect(n).toBeGreaterThanOrEqual(1);
+      expect(n).toBeLessThanOrEqual(CRAFTING.maxIngredients);
+      for (const i of r.ingredients) tot[i.item] = (tot[i.item] ?? 0) + i.qty;
+    }
+    expect(tot).toEqual({ 'item.iron_ingot': 5, 'item.quartz': 2, 'item.copper_ingot': 2 });
+  });
+  it('are not spent when there is no bench to join them at', () => {
+    const { s, me } = rig();
+    const inv = getComp(s.entities, me, 'inventory')!;
+    for (const id of W.golemParts) put(inv.slots, id, 1);
+    workCommand(s, me, { type: 'work', op: 'golem' });
+    expect(s.automation.workers.filter((w) => w.kind === 'golem')).toHaveLength(0);
+    for (const id of W.golemParts) expect(held(inv.slots, id)).toBe(1);
   });
 });
 

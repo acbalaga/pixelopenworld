@@ -32,7 +32,7 @@ Done: slots (base, tier 2 store, Renown 30, cap 8), hired hands from Edda (talk 
 
 Design Queries:
 
-1. **Golem recipe.** The ticket asks for a recipe of 6 iron ingots, 2 quartz and 1 copper ingot (9 ingredient units). Crafting takes 1 to 4 units (`C.maxIngredients`, enforced by content validation and the craft step). I did not change that rule. A golem is built by the `work` command `golem` at a tinker bench (Tinkering 15), which takes the three materials straight from the bag. Recommendation: keep it, or approve a 4-unit recipe (for example 2 iron plates and 2 quartz) so it goes through the normal craft step.
+1. **Golem recipe (resolved).** The ticket's 9 ingredient units broke the 1 to 4 unit crafting rule, so the golem is now three parts, each its own tinker bench recipe (Tinkering tier 2, learned by experiment): Golem Frame (3 iron ingots), Golem Limbs (2 iron ingots, 1 copper ingot) and Golem Core (2 quartz, 1 copper ingot). The `work` command `golem` joins one of each at a tinker bench with Tinkering 15. Total stock is 5 iron, 2 quartz and 2 copper ingots (the limbs differ from the frame so no two recipes share an ingredient set). The parts are kept out of Traveler crafting and chatter, as other newer goods are.
 2. **Edda's greeting was full** (the validator caps a node at 6 choices), so the deed door moved under a new "Is there anything else?" door, shared with hands. The deed test follows.
 3. **Charcoal** does not exist in content. Fuel is `item.coal` (the copper vein also yields coal, so a golem on it partly feeds itself, which the 2 hour per coal rate keeps small).
 
@@ -47,12 +47,12 @@ Done: claims (`src/content/world/claims.ts`, bought from Edda for 400 coin and R
 
 Claim rectangles (inclusive region tiles, each checked for at least 3 nodes of its kind and no point of interest):
 
-| Claim | Kind | Rectangle | Nodes |
-| --- | --- | --- | --- |
-| Stonecrop shaft (`quarry`) | copper vein | x 160 to 199, y 56 to 90 | 4 |
-| Lark oak grove (`grove`) | oak | x 246 to 270, y 132 to 174 | 4 |
-| Herb meadow (`meadow`) | herb patch | x 85 to 110, y 245 to 265 | 6 |
-| Lark bank (`lark`) | fishing spot | x 240 to 266, y 110 to 180 | 3 |
+| Claim                      | Kind         | Rectangle                  | Nodes |
+| -------------------------- | ------------ | -------------------------- | ----- |
+| Stonecrop shaft (`quarry`) | copper vein  | x 160 to 199, y 56 to 90   | 4     |
+| Lark oak grove (`grove`)   | oak          | x 246 to 270, y 132 to 174 | 4     |
+| Herb meadow (`meadow`)     | herb patch   | x 85 to 110, y 245 to 265  | 6     |
+| Lark bank (`lark`)         | fishing spot | x 240 to 266, y 110 to 180 | 3     |
 
 Design Queries:
 

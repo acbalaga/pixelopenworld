@@ -367,6 +367,10 @@ const LIST: readonly RecipeDef[] = [
     ['item.thread_spool'],
     ['item.whetstone'],
   ]),
+  // A golem is three parts (each within the 4 ingredient rule), joined by the `golem` command.
+  make('tinkering', TINK, 2, 'item.golem_frame', [['item.iron_ingot', 3]]),
+  make('tinkering', TINK, 2, 'item.golem_limbs', [['item.iron_ingot', 2], ['item.copper_ingot']]),
+  make('tinkering', TINK, 2, 'item.golem_core', [['item.quartz', 2], ['item.copper_ingot']]),
   make('tinkering', TINK, 1, 'item.snare', [['item.thread_spool', 2], ['item.oak_plank']]),
   make('tinkering', TINK, 1, 'item.grit_pouch', [
     ['item.leather_strip'],

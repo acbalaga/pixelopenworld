@@ -77,8 +77,11 @@ export const WORKERS = {
   wage: { hand: 20, daysAhead: 7 },
   /** A golem burns 1 coal per this many in-game hours of work. */
   golem: { fuelHours: 2, fuelItem: 'item.coal', tinkering: 15 },
-  /** What the golem is built from: at the tinker bench, Tinkering 15. */
-  golemRecipe: { 'item.iron_ingot': 6, 'item.quartz': 2, 'item.copper_ingot': 1 },
+  /**
+   * The parts a golem is joined from, one each, at the tinker bench with Tinkering 15. Each part is
+   * its own recipe (6 iron ingots, 2 quartz and 1 copper ingot between them).
+   */
+  golemParts: ['item.golem_frame', 'item.golem_limbs', 'item.golem_core'],
   /** Upgrade levels 0 to 2: offline efficiency in per mille, and the costs of each step. */
   upgrade: {
     efficiency: [500, 625, 750],

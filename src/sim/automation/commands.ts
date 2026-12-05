@@ -58,17 +58,13 @@ export function workCommand(state: SimState, who: EntityId, c: WorkCommand): voi
   }
 }
 
-/**
- * Builds a golem at a tinker bench from raw materials (Design Query: the specified recipe has 9
- * ingredient units, the crafting step takes 1 to 4, so the bench takes the stock directly).
- */
+/** Joins a frame, limbs and a core into a golem, at a tinker bench with Tinkering 15. */
 function buildGolem(state: SimState, who: EntityId): void {
   const inv = getComp(state.entities, who, 'inventory');
   const bench = stationOf(state, who);
   if (!inv || bench?.craft !== 'tinkering') return;
   if (pointsOf(state, who, 'tinkering') < W.golem.tinkering) return;
-  const need = Object.entries(W.golemRecipe);
-  if (need.some(([item, qty]) => held(inv.slots, item) < qty)) return;
-  for (const [item, qty] of need) take(inv.slots, item, qty);
+  if (W.golemParts.some((item) => held(inv.slots, item) < 1)) return;
+  for (const item of W.golemParts) take(inv.slots, item, 1);
   addGolem(state);
 }

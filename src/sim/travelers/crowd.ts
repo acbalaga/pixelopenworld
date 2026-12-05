@@ -26,6 +26,7 @@ import {
 } from '../../content/balance/travelers';
 import { CREATURES } from '../../content/creatures';
 import { ITEMS } from '../../content/items';
+import { WORKERS } from '../../content/balance/automation';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from '../../content/items/furniture';
 import { FARMING_ITEMS } from '../../content/items/farming';
@@ -201,6 +202,8 @@ const NEWER = new Set(
 );
 // Thread spun from rabbit wool (POW-M6-33) is new in M6 too: Travelers do not make it.
 NEWER.add('item.thread_spool');
+// Golem parts (POW-M7-03) are the player's to build, not the Travelers'.
+for (const part of WORKERS.golemParts) NEWER.add(part);
 const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );

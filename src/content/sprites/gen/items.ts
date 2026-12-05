@@ -1069,6 +1069,29 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(5, 6, 6, 8, METAL[3]);
     im.rect(1, 9, 10, 9, LEATHER[0]);
   }),
+  icon('golem_frame', (im) => {
+    im.rect(2, 2, 9, 9, METAL[2]);
+    im.rect(2, 2, 9, 3, METAL[3]);
+    im.rect(4, 5, 7, 7, METAL[0]);
+    im.set(2, 9, METAL[1]);
+    im.set(9, 9, METAL[1]);
+  }),
+  icon('golem_limbs', (im) => {
+    im.rect(1, 1, 3, 6, METAL[2]);
+    im.rect(8, 1, 10, 6, METAL[2]);
+    im.rect(2, 7, 4, 10, METAL[1]);
+    im.rect(7, 7, 9, 10, METAL[1]);
+    im.set(2, 3, METAL[3]);
+    im.set(9, 3, METAL[3]);
+  }),
+  icon('golem_core', (im) => {
+    im.rect(1, 1, 10, 10, COPPER[1]);
+    im.rect(1, 1, 10, 2, COPPER[3]);
+    im.rect(3, 3, 8, 8, CREAM[3]);
+    im.rect(4, 4, 7, 7, METAL[3]);
+    im.rect(0, 5, 0, 6, COPPER[2]);
+    im.rect(11, 5, 11, 6, COPPER[2]);
+  }),
   icon('snare', (im) => {
     im.rect(2, 8, 9, 9, WOOD[1]);
     for (const [x, y] of [
