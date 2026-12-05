@@ -68,7 +68,7 @@ describe('the save, clerk to worker', () => {
     expect(s.automation.routines).toHaveLength(1);
     expect(s.automation.routines[0]).toMatchObject({ activity: 'sell', place: 'stall' });
     expect(s.shop.clerk).toBe(9);
-    s.automation = newAutomation();
+    delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 });
@@ -83,7 +83,23 @@ describe('the save, worker time', () => {
     expect(f.plain.schema).toBe(49);
     const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
     const s = deserializeState(migrate(plain, MIGRATIONS, 50).sim);
-    expect(s.automation).toEqual({ ...f.automation, active: 0 });
+    expect(s.automation).toEqual({ ...f.automation, active: 0, sleep: null });
+    delete (s as { automation?: unknown }).automation;
+    expect(hashState(s)).toBe(f.expectedHash);
+  });
+});
+
+/** A chosen sleep and the save (POW-M7-14): schema 50 saves are awake. */
+describe('the save, sleep', () => {
+  const f = JSON.parse(
+    readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-50.json'), 'utf8'),
+  ) as { plain: SavePlain; expectedHash: string; automation: Record<string, unknown> };
+
+  it('schema 50 to 51 keeps workers and starts awake', async () => {
+    expect(f.plain.schema).toBe(50);
+    const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
+    const s = deserializeState(migrate(plain, MIGRATIONS, 51).sim);
+    expect(s.automation).toEqual({ ...f.automation, active: 0, sleep: null });
     delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
   });

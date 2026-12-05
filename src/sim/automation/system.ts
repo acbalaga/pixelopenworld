@@ -9,7 +9,13 @@ import { advanceRoutine } from './routine';
  * function, so playing and closing the game make the same goods apart from the efficiency.
  */
 export function automationSystem(state: SimState): void {
-  if (state.automation.routines.length === 0 || state.tick % A.stepTicks !== 0) return;
+  // Asleep is away: the span settles at the offline efficiency on waking (M7-14).
+  if (
+    state.automation.sleep ||
+    state.automation.routines.length === 0 ||
+    state.tick % A.stepTicks !== 0
+  )
+    return;
   const who = query(state.entities, 'avatar')[0];
   if (who === undefined) return;
   for (const r of [...state.automation.routines]) advanceRoutine(state, who, r, r.at, state.tick);

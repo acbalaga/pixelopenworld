@@ -97,6 +97,8 @@ export interface AutomationState {
   settledAt: number;
   /** Worker ticks the Routines have worked in all (M7-08): what the integrity ceiling is built on. */
   active: number;
+  /** A chosen sleep (M7-14): trusted ms it began and the wake time. Null when awake. */
+  sleep: { from: number; until: number; bed: number } | null;
 }
 
 export function newAutomation(): AutomationState {
@@ -109,6 +111,7 @@ export function newAutomation(): AutomationState {
     next: 1,
     settledAt: 0,
     active: 0,
+    sleep: null,
   };
 }
 
@@ -144,5 +147,10 @@ export function normalAutomation(raw: AutomationState | undefined): AutomationSt
   );
   a.settledAt = whole(raw.settledAt);
   a.active = whole(raw.active);
+  const sl = raw.sleep;
+  a.sleep =
+    sl && typeof sl === 'object' && Number.isFinite(sl.from) && Number.isFinite(sl.until)
+      ? { from: whole(sl.from), until: whole(sl.until), bed: whole(sl.bed) }
+      : null;
   return a;
 }

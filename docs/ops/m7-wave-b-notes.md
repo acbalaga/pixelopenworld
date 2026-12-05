@@ -92,3 +92,9 @@ Not done, reported plainly:
 
 - The offline cap bar. The tab shows the cap in words ("up to N hours"); a bar needs the trusted time of the last visit in the Menu's deps.
 - The assign e2e and the screenshots at iPhone SE, iPhone 13 and 1280x720. The tab has not been looked at in a browser by me.
+
+## M7-14 Sleep that chooses hours (executor notes)
+
+Done: schema 51 (`automation.sleep`, fixture `schema-50.json`), `sleep` command with `hours` 0 (until dawn), 1, 4 or 8 at a bed in reach, `wake` command, input held while asleep, Routines not stepped online while asleep, the span settled at wake through `settle` at the offline efficiency, Rested full at the chosen time and scaled by the share slept, a sleep card (wake time on the world clock, Wake button), the bed sheet gains the four choices, a sleep running when the game closed settles from where it began and wakes in the bed once the time is up. Tests: `tests/sim/sleep.test.ts`. The old instant bedroll Sleep button is unchanged.
+
+Not done: the e2e (sleep one hour with `?tick=`, see the welcome panel, wake Rested), and a pose for the sleeping avatar (it stands in place with input held). Inn rooms and rented beds are covered only if their bed is a `bed` fixture within reach; I did not check each house and inn.

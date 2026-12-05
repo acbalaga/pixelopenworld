@@ -882,6 +882,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     s.automation.active = 0;
     return { ...old, schema: 50, sim: serializeState(s) };
   },
+  /** 50 to 51 (POW-M7-14): a chosen sleep is saved. An older save is awake. */
+  50: (old) => {
+    const s = deserializeState(old.sim);
+    s.automation.sleep = null;
+    return { ...old, schema: 51, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

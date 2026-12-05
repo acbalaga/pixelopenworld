@@ -151,7 +151,10 @@ import {
 } from '../save';
 import { showRecover, showUnsupported } from '../ui/dom/saveNotices';
 import { showWelcomeBack } from '../ui/dom/welcomeBack';
-import { capTicks, settle } from '../sim/settle';
+import { capTicks, settle, type SettleReport } from '../sim/settle';
+import { showSleepCard } from '../ui/dom/sleepCard';
+import { wake as wakeNow } from '../sim/automation/sleep';
+import { clockView } from '../ui/menu/model';
 import { collectAll } from '../sim/settle/collect';
 import { AUTOMATION as A } from '../content/balance/automation';
 import { validateSave, intact } from '../save/integrity';
@@ -763,16 +766,34 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const who = restored
     ? (findAvatar(restored) as number)
     : createAvatar(state, px(feet.x), px(feet.y), entry?.handle, entry?.origin);
+  // The sleep card (POW-M7-14): up while the avatar sleeps by choice, with one Wake button.
+  let sleepCard: { close: () => void } | null = null;
+  const closeSleepCard = (): void => {
+    sleepCard?.close();
+    sleepCard = null;
+  };
+  const openSleepCard = (): void => {
+    closeSleepCard();
+    const until = state.automation.sleep?.until ?? clock.trustedNow();
+    const left = Math.max(0, until - clock.trustedNow());
+    const at = clockView(state.worldTick + Math.round((left * 30) / 1000)).hhmm;
+    sleepCard = showSleepCard(root, at, () => pendingCommands.push({ type: 'wake' }));
+  };
   // Time away (POW-M7-07): the Routines work the gap at the offline efficiency, then one panel.
   const lastSession = mergeClockMemory(timeMemory, readDeviceClock());
   if (restored && lastSession) {
     const granted = clock.claimOffline((capTicks(state) / 30) * 1000);
-    const away = settle(state, lastSession.lastTrustedNow, lastSession.lastTrustedNow + granted);
+    // A sleep that was running when the game closed settles from where it began (M7-14).
+    const from = state.automation.sleep?.from ?? lastSession.lastTrustedNow;
+    const away = settle(state, from, lastSession.lastTrustedNow + granted);
     if (away.awayMs >= A.welcome.minMinutes * 60_000) {
       reportBoot('title');
       await showWelcomeBack(root, away, capTicks(state) / A.hourTicks);
     }
     collectAll(state, who);
+    // Still asleep: wake in the bed once the time is up, else show the card again.
+    const sl = state.automation.sleep;
+    if (sl && clock.trustedNow() >= sl.until) wakeNow(state, who);
   }
   if (wake) {
     const a = state.entities.comps.avatar[who];
@@ -1214,6 +1235,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
 
   // Control scheme changes from the Menu or the T key go to the sim as a command.
   const pendingCommands: Command[] = [];
+  if (state.automation.sleep) openSleepCard();
   const syncScheme = (): void => {
     pendingCommands.push({ type: 'scheme', scheme: settings.get().controlScheme });
   };
@@ -1945,7 +1967,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             for (const e of state.events.list) {
               if (e.type === 'travelerInspect') travelerCard.open(profileOf(state, e.slot), state);
               else if (e.type === 'mailOpened') mailSheet.open();
-              else if (e.type === 'partyBoardOpened') partySheet.open();
+              else if (e.type === 'sleepStarted' && e.who === who) openSleepCard();
+              else if (e.type === 'woke' && e.who === who) {
+                closeSleepCard();
+                const rep = e.report as SettleReport;
+                if (rep.awayMs >= A.welcome.minMinutes * 60_000)
+                  void showWelcomeBack(root, rep, capTicks(state) / A.hourTicks).then(() =>
+                    collectAll(state, who),
+                  );
+                else collectAll(state, who);
+              } else if (e.type === 'partyBoardOpened') partySheet.open();
               else if (e.type === 'guildHallOpened') guildSheet.open(e.hall);
               else if (e.type === 'pitBoardOpened') pitSheet.open();
               // Farming (M6-02): the plot sheet, and a word when something cannot be done.
