@@ -103,41 +103,96 @@ export function readSafeInsets(probe: HTMLElement): Insets {
   };
 }
 
+/** What the browser reports about the window, gathered so the size rule can be tested. */
+export interface WindowProbe {
+  innerWidth: number;
+  innerHeight: number;
+  /** `documentElement.clientWidth`: the layout width, never changed by zoom. */
+  clientWidth: number;
+  /** The visual viewport, if the browser has one. */
+  visual: { width: number; height: number; scale: number } | null;
+}
+
+/**
+ * The CSS size the game should fill. The visual viewport is the truth for the height (it leaves
+ * out the address bar), but only while it is not zoomed: iOS Safari can come back from a rotation
+ * still zoomed or mid-animation, and a zoomed visual viewport is a fraction of the screen. The
+ * game then laid out for the wrong size and the top-right buttons fell off (M6 review, iPhone 13).
+ */
+export function windowSize(p: WindowProbe): { w: number; h: number } {
+  const w = p.clientWidth > 0 ? p.clientWidth : p.innerWidth;
+  const v = p.visual;
+  if (v && Math.abs(v.scale - 1) < 0.01 && v.height > 0) return { w, h: v.height };
+  return { w, h: p.innerHeight };
+}
+
+/** Delays, in ms, at which the size is read again after a turn, because iOS settles late. */
+export const SETTLE_MS = [100, 300, 700] as const;
+
 /**
  * Watches window size, visual viewport (address bar), and rotation, and calls `onChange` with a
- * fresh {@link ViewportInfo}. Returns the first value and a stop function.
+ * fresh {@link ViewportInfo}. Returns the first value and a stop function. After a turn or a
+ * resize it reads again a few times while the browser settles, and a change of safe-area insets
+ * alone (the notch moving from the side to the top) counts as a change.
  */
 export function watchViewport(
   probe: HTMLElement,
   onChange: (v: ViewportInfo) => void,
 ): { current: ViewportInfo; stop: () => void } {
+  let insets = readSafeInsets(probe);
   const measure = (): ViewportInfo => {
     const vv = window.visualViewport;
-    const w = vv?.width ?? window.innerWidth;
-    const h = vv?.height ?? window.innerHeight;
-    return computeViewport(w, h, window.devicePixelRatio || 1, readSafeInsets(probe));
+    const { w, h } = windowSize({
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      clientWidth: document.documentElement.clientWidth,
+      visual: vv ? { width: vv.width, height: vv.height, scale: vv.scale } : null,
+    });
+    insets = readSafeInsets(probe);
+    return computeViewport(w, h, window.devicePixelRatio || 1, insets);
   };
   const ac = new AbortController();
   let last = measure();
+  let lastInsets = insets;
   const update = (): void => {
     const next = measure();
+    const insetsMoved =
+      insets.top !== lastInsets.top ||
+      insets.right !== lastInsets.right ||
+      insets.bottom !== lastInsets.bottom ||
+      insets.left !== lastInsets.left;
     if (
+      insetsMoved ||
       next.width !== last.width ||
       next.height !== last.height ||
       next.scale !== last.scale ||
       next.dpr !== last.dpr
     ) {
       last = next;
+      lastInsets = insets;
       onChange(next);
     }
   };
-  window.addEventListener('resize', update, { signal: ac.signal });
-  window.addEventListener('orientationchange', update, { signal: ac.signal });
+  let timers: number[] = [];
+  const settle = (): void => {
+    update();
+    // A turn can leave the page scrolled; the game never scrolls, so put it back.
+    if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+    for (const t of timers) window.clearTimeout(t);
+    timers = SETTLE_MS.map((ms) => window.setTimeout(update, ms));
+  };
+  window.addEventListener('resize', settle, { signal: ac.signal });
+  window.addEventListener('orientationchange', settle, { signal: ac.signal });
   window.visualViewport?.addEventListener('resize', update, { signal: ac.signal });
+  const so = (screen as Screen & { orientation?: ScreenOrientation }).orientation;
+  so?.addEventListener?.('change', settle, { signal: ac.signal });
   return {
     get current() {
       return last;
     },
-    stop: () => ac.abort(),
+    stop: () => {
+      ac.abort();
+      for (const t of timers) window.clearTimeout(t);
+    },
   };
 }
