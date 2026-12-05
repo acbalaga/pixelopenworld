@@ -1,4 +1,5 @@
 import { ITEMS_BALANCE as B } from '../content/balance/items';
+import { recordManual } from './automation/rate';
 import { ITEMS } from '../content/items';
 import { NODES } from '../content/items/recipes';
 import type { NodeDef, SweepDef, YieldDef } from '../content/items/types';
@@ -201,6 +202,7 @@ export function resolveGather(state: SimState, who: EntityId, hits: number): voi
   node.readyAt = state.worldTick + def.respawn;
   emit(state.events, { type: 'gatherResolved', id: who, node: g.node, sweet: hits > 0, item, qty });
   give(state, who, item, qty, 'gather', q ? { q } : {});
+  recordManual(state, who, `gather:${node.kind}`, { units: qty, q });
   if (g.tool >= 0) useTool(state, who, g.tool, def.tag);
   emit(state.events, { type: 'gathered', id: who, tag: def.tag, item, tier: def.tier, qty });
 }

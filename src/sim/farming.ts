@@ -1,4 +1,5 @@
 import { FARMING as F } from '../content/balance/farming';
+import { recordManual } from './automation/rate';
 import { HOMESTEAD } from '../content/balance/housing';
 import { TIME, type Weather } from '../content/balance/time';
 import {
@@ -373,6 +374,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
   if (p.giant !== undefined) {
     const square = SQUARES[p.giant] ?? [];
     give(state, who, c.result, F.giant.qty, 'harvest', { q: F.giant.quality });
+    recordManual(state, who, 'farm', { units: F.giant.qty, q: 2 });
     const mw = l.masterworks;
     mw[c.result] = (mw[c.result] ?? 0) + F.giant.qty;
     for (const k of square) {
@@ -406,6 +408,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
       })
     : 0;
   give(state, who, c.result, qty, 'harvest', quality ? { q: quality } : {});
+  recordManual(state, who, 'farm', { units: qty, q: quality });
   rotate(p, c.family, soilMaxOf(i, state));
   if (c.regrowDays) {
     p.growth = needOf(c) - c.regrowDays * DAY_TICKS * F.unitsPerTick;

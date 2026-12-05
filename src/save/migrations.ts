@@ -1,3 +1,4 @@
+import { clerkToWorker } from '../sim/automation/migrate';
 import { ITEMS_BALANCE } from '../content/balance/items';
 import { REQUEST_BALANCE } from '../content/balance/requests';
 import { TIME } from '../content/balance/time';
@@ -857,6 +858,23 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
   46: (old) => {
     const s = deserializeState(old.sim);
     return { ...old, schema: 47, sim: serializeState(s) };
+  },
+  /**
+   * 47 to 48 (POW-M7-02): automation. A save from before has done nothing counted as proof, has
+   * no measured rates, no workers and no Routines, and has never been settled.
+   */
+  47: (old) => {
+    const s = deserializeState(old.sim);
+    return { ...old, schema: 48, sim: serializeState(s) };
+  },
+  /**
+   * 48 to 49 (POW-M7-03): workers. The clerk of the stall becomes a hand on `sell`, with the days
+   * already paid. A save with no clerk gains no worker.
+   */
+  48: (old) => {
+    const s = deserializeState(old.sim);
+    clerkToWorker(s);
+    return { ...old, schema: 49, sim: serializeState(s) };
   },
 };
 

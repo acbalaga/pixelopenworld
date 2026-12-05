@@ -854,6 +854,7 @@ describe('the save', () => {
     expect(s.perform).toEqual({ plays: {}, tipsDay: -1, tips: 0 });
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
+    delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

@@ -1,4 +1,6 @@
 import { MARKET } from '../content/balance/market';
+import { setClerkPaid, startClerk } from './automation/migrate';
+import { recordManual } from './automation/rate';
 import { PLAYER_SHOP as P } from '../content/balance/shop';
 import { TIME } from '../content/balance/time';
 import { roomAt } from '../content/world/rooms';
@@ -264,6 +266,7 @@ function sellHour(
       const sold = (led.stallSoldQty ??= {});
       sold[l.item] = (sold[l.item] ?? 0) + k;
       if (who !== undefined) earnCoin(state, who, coin, 'stall');
+      if (present && who !== undefined) recordManual(state, who, 'sell', { units: k });
       sh.log.push({ hour, venue: v, item: l.item, qty: k, coin, slot });
       while (sh.log.length > P.logLines) sh.log.shift();
       emit(state.events, { type: 'shopSold', venue: v, item: l.item, qty: k, coin, slot });
@@ -468,6 +471,9 @@ export function shopCommand(state: SimState, who: EntityId, c: ShopCommand): voi
       if (a.coin < cost) return deny('coin');
       spendCoin(state, who, cost, 'wage');
       sh.clerk = to;
+      // The clerk is a hand on `sell` (M7-03): its paid days are the same days.
+      setClerkPaid(state, to);
+      if (!state.automation.routines.some((r) => r.activity === 'sell')) startClerk(state);
       emit(state.events, { type: 'shopDone', op: 'clerk', qty: to });
       return;
     }

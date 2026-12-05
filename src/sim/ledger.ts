@@ -115,7 +115,8 @@ export type ItemSource =
   | 'pot'
   | 'grant'
   | 'seed'
-  | 'fair';
+  | 'fair'
+  | 'routine';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {

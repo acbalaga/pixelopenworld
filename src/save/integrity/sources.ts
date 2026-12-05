@@ -92,6 +92,10 @@ function build(): Map<string, Set<ItemSource>> {
     for (const s of kit.bag) add(s.item, 'start');
     for (const item of Object.values(kit.equipment)) add(item, 'start');
   }
+  // A Routine (M7) repeats what its worker can make by hand: gathering, farming, pens and crafts.
+  for (const sources of out.values())
+    if (['gather', 'harvest', 'animal', 'craft'].some((k) => sources.has(k as ItemSource)))
+      sources.add('routine');
   return out;
 }
 

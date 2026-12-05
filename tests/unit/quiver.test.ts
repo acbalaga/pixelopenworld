@@ -208,6 +208,7 @@ describe('the save (POW-M6-32)', () => {
     delete (s as { homestead?: unknown }).homestead;
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
+    delete (s as { automation?: unknown }).automation;
     s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
     const now = migrate(await decode(f.plain));

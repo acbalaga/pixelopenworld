@@ -147,6 +147,7 @@ describe('schema 41 to 42 (POW-M6-13)', () => {
     delete (s as { homestead?: unknown }).homestead;
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
+    delete (s as { automation?: unknown }).automation;
     s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });
