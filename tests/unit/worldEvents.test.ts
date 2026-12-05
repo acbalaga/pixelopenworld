@@ -344,6 +344,7 @@ describe('the save', () => {
     delete (s as { homestead?: unknown }).homestead;
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
+    delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
   });
 

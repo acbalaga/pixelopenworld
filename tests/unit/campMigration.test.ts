@@ -42,6 +42,7 @@ describe('schema 28 to 29 migration (camps)', () => {
     delete (s as { homestead?: unknown }).homestead;
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
+    delete (s as { automation?: unknown }).automation;
     delete (s.mail?.duels as { pit?: number } | undefined)?.pit;
     delete (s.mail?.duels as { honor?: number } | undefined)?.honor;
     expect(hashState(s)).toBe(f.expectedHash);

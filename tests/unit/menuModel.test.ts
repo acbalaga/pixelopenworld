@@ -239,6 +239,7 @@ describe('menu tabs', () => {
       'system',
     ]);
     for (const t of TAB_IDS) expect(UI_STRINGS.tabs[t]).toBeTruthy();
+    // Routines is in the bar and hidden until the player has a worker (POW-M7-09).
     expect([...ENABLED_TABS]).toEqual([
       'character',
       'skills',
@@ -246,6 +247,7 @@ describe('menu tabs', () => {
       'map',
       'chronicle',
       'social',
+      'routines',
       'system',
     ]);
   });

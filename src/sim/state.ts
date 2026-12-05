@@ -30,6 +30,7 @@ import { newCalendar, type CalendarState, type WorldEventsState } from './worldE
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
 import { newHome, normalHome, type HomeState } from './homeState';
+import { newAutomation, normalAutomation, type AutomationState } from './automationState';
 import { newFishing, normalFishing, type Fight, type FishingState } from './fishState';
 import { livesFromText, livesToText } from './travelers/codec';
 import type { TravelerLife } from './travelers/types';
@@ -735,6 +736,8 @@ export interface SimState {
   taming: TamingState;
   /** The homestead (M6-08): the deed and what stands on the land. */
   homestead: HomesteadState;
+  /** Routines, workers, claims, proof and the measured manual rates (M7-02). Saved. */
+  automation: AutomationState;
   /** The harvest fair (M6-10): this fair's entries, tokens, ribbons, the stall's counts. */
   festival: FestivalState;
   /** Performance (M6-10): songs played, and the day's tips. */
@@ -843,6 +846,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     friends: newFriends(),
     taming: newTaming(),
     homestead: newHomestead(),
+    automation: newAutomation(),
     festival: newFestival(),
     perform: newPerform(),
     calendar: newCalendar(),
@@ -923,6 +927,7 @@ function persistent(state: SimState): Omit<
     friends: state.friends,
     taming: state.taming,
     homestead: state.homestead,
+    automation: state.automation,
     festival: state.festival,
     perform: state.perform,
     calendar: state.calendar,
@@ -955,6 +960,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     friends?: FriendState;
     taming?: TamingState;
     homestead?: HomesteadState;
+    automation?: AutomationState;
     festival?: FestivalState;
     perform?: PerformState;
     calendar?: CalendarState;
@@ -993,6 +999,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     taming: normalTaming(raw.taming),
     // A state from before the homestead has no deed and no structures (M6-08).
     homestead: normalHomestead(raw.homestead),
+    // A state from before automation has no proof, rates, workers or Routines (M7-02).
+    automation: normalAutomation(raw.automation),
     // A state from before the fair has no tokens, ribbons or songs played (M6-10).
     festival: normalFestival(raw.festival),
     perform: normalPerform(raw.perform),

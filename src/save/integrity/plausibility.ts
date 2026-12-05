@@ -1,3 +1,5 @@
+import { AUTOMATION } from '../../content/balance/automation';
+import { workerSlots } from '../../sim/automation/workers';
 import { RAID, SCHEDULES } from '../../content/balance/events';
 import { FAIR, PERFORM } from '../../content/balance/festivals';
 import { fairsThrough } from '../../sim/fairDay';
@@ -212,5 +214,33 @@ export function plausibility(v: View): Reason[] {
     fail('ANIMAL_IMPLAUSIBLE', `${manure} manure from ${cleans} cleanings`);
   if (sum(made) - manure > goods)
     fail('ANIMAL_IMPLAUSIBLE', `${sum(made) - manure} animal items from ${goods} goods`);
+  // ROUTINES (M7-08). The measured rate of an activity cannot pass its ceiling (twice the bot's),
+  // the output cannot pass what the worker time on record could make at the 80% ceiling plus the
+  // margin, and no more Routines run than the slots the save has earned.
+  const au = v.sim.automation;
+  const ceilingOf = (key: string): number | undefined =>
+    AUTOMATION.integrity.rateCeiling[key] ??
+    AUTOMATION.integrity.rateCeiling[key.split(':')[0] as string];
+  let best = 0;
+  for (const [key, rec] of Object.entries(au.rates)) {
+    const cap = ceilingOf(key);
+    if (cap === undefined) continue;
+    best = Math.max(best, cap);
+    if (rec.rate > cap) fail('ROUTINE_RATE_CEILING', `${key} measured ${rec.rate}, ceiling ${cap}`);
+  }
+  const routineItems = sum(ledger.itemsMade.routine ?? {});
+  const workerHours = au.active / AUTOMATION.hourTicks;
+  const allowed =
+    (1 + AUTOMATION.integrity.margin) *
+      AUTOMATION.integrity.unitQty *
+      workerHours *
+      (best / 1000) *
+      (AUTOMATION.expertMaxRate / 100) +
+    AUTOMATION.integrity.unitQty;
+  if (routineItems > allowed)
+    fail('ROUTINE_OUTPUT_EXCEEDS', `${routineItems} routine items in ${workerHours} worker hours`);
+  const running = au.routines.filter((r) => r.activity !== 'sell').length;
+  if (running > workerSlots(v.sim, v.who))
+    fail('ROUTINE_WORKERS', `${running} Routines on ${workerSlots(v.sim, v.who)} slots`);
   return out;
 }

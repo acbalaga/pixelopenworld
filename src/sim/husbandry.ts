@@ -1,4 +1,5 @@
 import { HUSBANDRY as H } from '../content/balance/husbandry';
+import { recordManual } from './automation/rate';
 import { TIME } from '../content/balance/time';
 import { ANIMAL_BY_ID, ANIMAL_NAMES, eats, type AnimalDef } from '../content/husbandry/animals';
 import { FIXTURES } from '../content/world/fixtures';
@@ -334,6 +335,7 @@ export function collect(state: SimState, who: EntityId, k: number): boolean {
     l.animalGoods = (l.animalGoods ?? 0) + g.n;
   }
   const n = readyCount(p);
+  recordManual(state, who, 'pens', { units: n });
   p.ready = [];
   const hearts = Math.max(0, ...p.animals.map(heartsOf));
   emit(state.events, { type: 'goodsCollected', who, pen: k, kind: p.kind ?? '', qty: n, hearts });

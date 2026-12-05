@@ -304,7 +304,7 @@ describe('the 40 recipes', () => {
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     expect(by('alchemy')).toHaveLength(15);
     expect(by('enchanting')).toHaveLength(8);
-    expect(by('tinkering')).toHaveLength(13);
+    expect(by('tinkering')).toHaveLength(16);
     for (const craft of ['tailoring', 'alchemy', 'enchanting', 'tinkering'])
       expect(
         by(craft).some((r) => r.learn === 'start'),

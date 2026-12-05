@@ -93,7 +93,8 @@ export type CoinSink =
   | 'license'
   | 'rent'
   | 'homestead'
-  | 'wage';
+  | 'wage'
+  | 'claim';
 export type ItemSource =
   | 'start'
   | 'loot'
@@ -115,7 +116,8 @@ export type ItemSource =
   | 'pot'
   | 'grant'
   | 'seed'
-  | 'fair';
+  | 'fair'
+  | 'routine';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {

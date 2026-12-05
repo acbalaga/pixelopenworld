@@ -1,4 +1,6 @@
 import { queueChatCommand } from './chat/engine';
+import { startSleep, wake } from './automation/sleep';
+import { workCommand } from './automation/commands';
 import { beginTame, companionCommand, interactCompanion, pressTame } from './taming';
 import { homesteadCommand } from './homestead';
 import { fairCommand } from './festival';
@@ -104,6 +106,8 @@ export function createAvatar(
 export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): void {
   const a = state.entities.comps.avatar[who];
   if (!a) return;
+  // A chosen sleep holds every input but waking (POW-M7-14).
+  if (state.automation.sleep && c.type !== 'wake') return;
   if (c.type === 'move') {
     a.intent = c.dir;
     a.full = c.dir !== null && c.full === true;
@@ -143,6 +147,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'homestead') homesteadCommand(state, who, c);
   else if (c.type === 'fair') fairCommand(state, who, c);
   else if (c.type === 'perform') performCommand(state, who, c);
+  else if (c.type === 'work') workCommand(state, who, c);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);
@@ -153,7 +158,10 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'mend') mend(state, who, c);
   else if (c.type === 'haggle') haggle(state, who, c);
   else if (c.type === 'loadout') swapLoadout(state, who);
-  else if (c.type === 'sleep') sleep(state, who);
+  else if (c.type === 'sleep') {
+    if (c.hours === undefined) sleep(state, who);
+    else startSleep(state, who, c.hours);
+  } else if (c.type === 'wake') wake(state, who);
   else if (c.type === 'takeRequest') takeFromBoard(state, who, c);
   else if (c.type === 'turnInRequest') handInAtBoard(state, who, c.id);
   else if (c.type === 'pinRequest') pinRequest(state, who, c.id);

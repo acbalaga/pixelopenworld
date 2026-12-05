@@ -76,6 +76,7 @@ const COIN_SINKS = [
   'license',
   'rent',
   'wage',
+  'claim',
   'homestead',
 ];
 const ITEM_SOURCES = [

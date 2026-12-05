@@ -111,6 +111,7 @@ describe('the save (M6-25)', () => {
     delete (s as { homestead?: unknown }).homestead;
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
+    delete (s as { automation?: unknown }).automation;
     s.husbandry.pens.length = 2;
     expect(hashState(s)).toBe(f.expectedHash);
   });

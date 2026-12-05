@@ -6,7 +6,10 @@ import { validName } from '../penState';
 import { validCompanionName } from '../tamingState';
 
 /** Commands are the only way the outside changes the sim. */
+import type { WorkCommand } from '../automation/commands';
+
 export type Command =
+  | WorkCommand
   | {
       type: 'move';
       dir: Direction | null;
@@ -180,7 +183,9 @@ export type Command =
   /** Sell from bag slot `slot` to the shop in front of you. */
   | { type: 'sell'; shop: string; slot: number; qty: number }
   /** At a bed: sleep, wear or take off a Path, choose the title shown. */
-  | { type: 'sleep' }
+  /** `hours` 0 sleeps until dawn, 1, 4 or 8 for that long (M7-14). No `hours`: the bedroll's night. */
+  | { type: 'sleep'; hours?: number }
+  | { type: 'wake' }
   | { type: 'wearPath'; path: string; on: boolean }
   | { type: 'showPath'; path: string | null }
   /** Take a request posted on the board in front of the avatar. */
@@ -511,6 +516,25 @@ export function validateCommand(raw: unknown): Validated {
       }
       return { ok: true, command: out as unknown as Command };
     }
+    case 'work': {
+      const ops = ['pay', 'enlist', 'golem', 'upgrade', 'dismiss', 'assign', 'unassign'];
+      if (typeof r.op !== 'string' || !ops.includes(r.op))
+        return { ok: false, reason: 'bad work op' };
+      const out: Record<string, unknown> = { type: 'work', op: r.op };
+      for (const k of ['worker', 'companion', 'days', 'routine'] as const) {
+        if (r[k] === undefined) continue;
+        if (!Number.isInteger(r[k]) || (r[k] as number) < 0 || (r[k] as number) > 1_000_000)
+          return { ok: false, reason: 'bad work number' };
+        out[k] = r[k];
+      }
+      for (const k of ['activity', 'place'] as const) {
+        if (r[k] === undefined) continue;
+        if (typeof r[k] !== 'string' || (r[k] as string).length > 48)
+          return { ok: false, reason: 'bad work name' };
+        out[k] = r[k];
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
     case 'fair': {
       if (r.op !== 'enter' && r.op !== 'buy') return { ok: false, reason: 'bad fair op' };
       const out: Record<string, unknown> = { type: 'fair', op: r.op };
@@ -684,7 +708,12 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad note' };
       return { ok: true, command: { type: 'noteRemove', id: r.id as number } };
     case 'sleep':
-      return { ok: true, command: { type: 'sleep' } };
+      if (r.hours === undefined) return { ok: true, command: { type: 'sleep' } };
+      if (r.hours !== 0 && r.hours !== 1 && r.hours !== 4 && r.hours !== 8)
+        return { ok: false, reason: 'bad sleep hours' };
+      return { ok: true, command: { type: 'sleep', hours: r.hours } };
+    case 'wake':
+      return { ok: true, command: { type: 'wake' } };
     case 'takeRequest':
       if (typeof r.board !== 'string' || !/^board\.[a-z0-9_]{1,40}$/.test(r.board))
         return { ok: false, reason: 'bad board' };

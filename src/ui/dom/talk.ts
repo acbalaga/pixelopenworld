@@ -1,4 +1,5 @@
 import { DIALOGUES, NPCS, SHOPS } from '../../content/dialogue';
+import { SLEEP_STRINGS } from '../../content/strings/sleep';
 import type { DialogueNode } from '../../content/dialogue/types';
 import { CRAFTING } from '../../content/balance/crafting';
 import { ITEMS } from '../../content/items';
@@ -600,11 +601,31 @@ export class TalkSheet {
       this.ready = true;
       return;
     }
+    // Sleep for a chosen time (POW-M7-14): no time skip, the workers keep at it.
+    const chosen = el('div', 'pow-sleep-choices');
+    put(chosen, el('h3', 'pow-heading', SLEEP_STRINGS.heading));
+    const options: [string, number][] = [
+      [SLEEP_STRINGS.dawn, 0],
+      [SLEEP_STRINGS.hours[1], 1],
+      [SLEEP_STRINGS.hours[4], 4],
+      [SLEEP_STRINGS.hours[8], 8],
+    ];
+    for (const [label, hours] of options) {
+      const b = el('button', 'pow-button pow-choice', label);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        this.deps.send({ type: 'sleep', hours });
+        this.close();
+      });
+      chosen.appendChild(b);
+    }
+    chosen.appendChild(el('p', 'pow-hint', SLEEP_STRINGS.note));
     put(
       s,
       head,
       msg,
       sleep,
+      chosen,
       el('h3', 'pow-heading', fill(S.rest.paths, { max: String(PATHS_BALANCE.maxWorn) })),
     );
     const list = el('ul', 'pow-shop-list');

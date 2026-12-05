@@ -110,4 +110,8 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.chalk_stub', 'misc', { value: 2 }),
   // Asks a partner to share the house (POW-M6-09). Carved at the workbench, Woodworking tier 2.
   item('item.hearth_token', 'misc', { value: 30, stack: 1 }),
+  // The three parts of a golem (POW-M7-03): made at the tinker bench, assembled by the player.
+  item('item.golem_frame', 'misc', { value: 110, stack: 5, tier: 2 }),
+  item('item.golem_limbs', 'misc', { value: 110, stack: 5, tier: 2 }),
+  item('item.golem_core', 'misc', { value: 60, stack: 5, tier: 2 }),
 ];

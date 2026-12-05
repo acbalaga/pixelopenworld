@@ -1,4 +1,5 @@
 import { FARM_DIALOGUE_STRINGS } from './farming';
+import { AUTOMATION_DIALOGUE_STRINGS } from './automation';
 import { HUSBANDRY_DIALOGUE_STRINGS } from './husbandry';
 import { REQUEST_STRINGS } from './requests';
 import { TRIAL_STRINGS } from './skills';
@@ -10,6 +11,7 @@ export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   ...TRIAL_STRINGS,
   ...REQUEST_STRINGS,
   ...FARM_DIALOGUE_STRINGS,
+  ...AUTOMATION_DIALOGUE_STRINGS,
   ...HUSBANDRY_DIALOGUE_STRINGS,
   'dlg.c_bye': 'Goodbye.',
   'dlg.carpenter.greet':

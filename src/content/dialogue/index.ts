@@ -1,4 +1,5 @@
 import { COLD_OVEN_FLAGS } from '../singulars';
+import { CLAIMS } from '../world/claims';
 import { EVERY } from '../requests/dawnmeadow';
 import { AUTHORED_TRIALS } from '../skills/dawnmeadowTrials';
 import { FARMING } from '../balance/farming';
@@ -1218,11 +1219,54 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           { text: 'dlg.reeve.c_field', next: 'field' },
           { text: 'dlg.reeve.c_mbfield', next: 'mb_field' },
           { text: 'dlg.reeve.c_pens', next: 'pens' },
-          // The land past the Millbrook cart road, once the Hedge Warden is settled (POW-M6-08).
-          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
+          // The land past the Millbrook cart road, and hands for it (POW-M6-08, POW-M7-03).
+          { text: 'dlg.reeve.c_more', next: 'more' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
+      more: {
+        id: 'more',
+        text: 'dlg.reeve.more',
+        choices: [
+          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
+          {
+            text: 'dlg.reeve.c_hands',
+            next: 'hands',
+            if: [{ renown: { region: 'dawnmeadow', atLeast: 10 } }],
+          },
+          {
+            text: 'dlg.reeve.c_claims',
+            next: 'claims',
+            if: [{ renown: { region: 'dawnmeadow', atLeast: 15 } }],
+          },
+          { text: 'dlg.c_bye', next: null },
+        ],
+      },
+      claims: {
+        id: 'claims',
+        text: 'dlg.reeve.claims',
+        choices: [
+          ...Object.keys(CLAIMS).map((id) => ({
+            text: `dlg.reeve.c_claim_${id}`,
+            next: 'claimed',
+            if: [{ flag: `claim:${id}`, not: true }, { coin: 400 }],
+            do: [{ buyClaim: id }],
+          })),
+          { text: 'dlg.c_bye', next: null },
+        ],
+      },
+      claimed: { id: 'claimed', text: 'dlg.reeve.claimed', next: null },
+      hands: {
+        id: 'hands',
+        text: 'dlg.reeve.hands',
+        choices: [
+          { text: 'dlg.reeve.c_hire', next: 'hired', do: [{ hireHand: true }] },
+          { text: 'dlg.reeve.c_pay', next: 'paid', do: [{ payHands: 7 }] },
+          { text: 'dlg.c_bye', next: null },
+        ],
+      },
+      hired: { id: 'hired', text: 'dlg.reeve.hired', next: null },
+      paid: { id: 'paid', text: 'dlg.reeve.paid', next: null },
       ...leaseNodes(),
       ...millbrookLeaseNodes(),
       ...penLeaseNodes(),

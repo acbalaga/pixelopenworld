@@ -365,6 +365,9 @@ body {
   display: flex;
   gap: calc(var(--px) * 1);
 }
+.pow-tab[hidden] {
+  display: none;
+}
 .pow-tab {
   position: relative;
   flex: 1 1 0;

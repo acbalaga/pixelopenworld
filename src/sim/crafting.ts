@@ -1,4 +1,5 @@
 import { CRAFTING as C } from '../content/balance/crafting';
+import { recordManual } from './automation/rate';
 import { SKILLS_BALANCE } from '../content/balance/skills';
 import { ITEMS } from '../content/items';
 import { AFFIXES, affixKey } from '../content/items/affixes';
@@ -406,6 +407,8 @@ export function finishCraft(state: SimState, who: EntityId): void {
       ...(marked ? { mark: 1 as const } : {}),
     });
   recordCraft(state, recipe.id);
+  if (s.source === 'manual')
+    recordManual(state, who, `craft:${recipe.id}`, { units: recipe.qty, q, proof: false });
   if (q === 3) {
     const l = state.ledger.masterworks;
     l[recipe.result] = (l[recipe.result] ?? 0) + recipe.qty;

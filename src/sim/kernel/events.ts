@@ -117,6 +117,10 @@ export type SimEvent =
   /** A status was applied (or refreshed) on `id`. `src` is -1 for none. */
   /** The avatar slept on a bedroll. */
   | { type: 'slept'; id: number; who: number }
+  /** A chosen sleep began (M7-14): the client shows the sleep card. */
+  | { type: 'sleepStarted'; who: number }
+  /** The avatar woke from a chosen sleep. `report` is the settlement of the span (a `SettleReport`). */
+  | { type: 'woke'; who: number; report: unknown }
   /** The bedroll was used: the client opens the Rest panel. */
   | { type: 'bedOpened'; id: number; who: number }
   /** The avatar used a rest point in the wild (POW-M5-25): the camp panel opens. */

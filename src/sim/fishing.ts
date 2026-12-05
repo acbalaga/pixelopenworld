@@ -1,4 +1,5 @@
 import { FISHING as F } from '../content/balance/fishing';
+import { recordManual } from './automation/rate';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { FISH_BY_ITEM, LEGEND_PLACE } from '../content/fishing/fish';
 import { placeOf } from '../content/fishing/places';
@@ -244,6 +245,8 @@ export function land(
     record: better,
   });
   give(state, who, f.item, 1, 'gather', q ? { q } : {});
+  const spot = getComp(state.entities, g.node, 'node');
+  if (spot) recordManual(state, who, `gather:${spot.kind}`, { units: 1, q });
   if (g.tool >= 0) useTool(state, who, g.tool, def.tag);
   const tier = fd?.legend ? 3 : 1;
   emit(state.events, { type: 'gathered', id: who, tag: def.tag, item: f.item, tier, qty: 1 });
