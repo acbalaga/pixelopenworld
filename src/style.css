@@ -15,6 +15,12 @@
   src: url('./assets/fonts/atkinson-hyperlegible-700.woff2') format('woff2');
 }
 
+html {
+  /* iOS Safari enlarges text when the phone turns sideways and does not always undo it on the way
+     back (M6 review, iPhone 13). The game sizes its own text. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 html,
 body {
   margin: 0;

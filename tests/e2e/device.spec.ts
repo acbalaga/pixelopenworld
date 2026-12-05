@@ -55,6 +55,55 @@ test.describe('iPhone 13', () => {
     expect(problems.console).toEqual([]);
   });
 
+  test('after a turn and back the game fills the screen and the menu button works (M6 review)', async ({
+    page,
+  }) => {
+    const problems = await watchProblems(page);
+    await page.goto(URL);
+    await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+    // iOS Safari never enlarges the game's text on a turn.
+    expect(
+      await page.evaluate(() => {
+        const cs = getComputedStyle(document.documentElement) as CSSStyleDeclaration & {
+          textSizeAdjust?: string;
+          webkitTextSizeAdjust?: string;
+        };
+        return cs.textSizeAdjust || cs.webkitTextSizeAdjust;
+      }),
+    ).toBe('100%');
+    const fill = (): Promise<{ cw: number; ch: number; ww: number; wh: number }> =>
+      page.evaluate(() => {
+        const r = (document.getElementById('game') as HTMLCanvasElement).getBoundingClientRect();
+        return { cw: r.width, ch: r.height, ww: innerWidth, wh: innerHeight };
+      });
+    const before = await fill();
+    await turn(page, true);
+    await expect(page.locator('.pow-upright')).toBeVisible();
+    await turn(page, false);
+    // Safari can come back still zoomed: the visual viewport is half the window.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+    await page.waitForTimeout(900);
+    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+    await expect(page.locator('.pow-upright')).toBeHidden();
+    await page.waitForTimeout(900);
+    const after = await fill();
+    expect(after.ww).toBe(before.ww);
+    // The canvas fills the window (less under one pixel step of letterbox), as before the turn.
+    expect(after.cw).toBeGreaterThan(after.ww - 4);
+    expect(after.ch).toBeGreaterThan(after.wh - 4);
+    expect(Math.abs(after.cw - before.cw)).toBeLessThan(1);
+    // The menu button, top right on the canvas, opens the Menu. The dev server puts its own
+    // scheme button and stats panel there; they do not ship, so they step aside here.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll<HTMLElement>('#pow-dev-overlay, #pow-dev-scheme'))
+        el.style.display = 'none';
+    });
+    await page.touchscreen.tap(after.ww - 12 - 22, 12 + 22);
+    await expect(page.locator('.pow-menu')).toBeVisible();
+    expect(problems.pageErrors).toEqual([]);
+  });
+
   test('a keyboard-short window is not a turn', async ({ page }) => {
     await page.goto(URL);
     await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
