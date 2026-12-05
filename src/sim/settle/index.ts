@@ -65,7 +65,8 @@ export function settle(state: SimState, fromTrusted: number, toTrusted: number):
   const a = state.automation;
   const start = Math.max(fromTrusted, a.settledAt);
   if (!(toTrusted > start)) return emptyReport();
-  a.settledAt = toTrusted;
+  // With nothing working there is nothing to key: loading a save with no Routines changes no state.
+  if (a.routines.length > 0) a.settledAt = toTrusted;
   const who = findAvatar(state);
   const report = emptyReport();
   if (who === null) return report;

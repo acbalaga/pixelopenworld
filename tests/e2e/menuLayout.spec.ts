@@ -71,6 +71,8 @@ function faults(page: Page): Promise<string[]> {
     const safeBottom = parseFloat(getComputedStyle(probe).paddingBottom) || 0;
     if (br.bottom > innerHeight - safeBottom + 1) out.push('the tab bar is under the home bar');
     for (const t of sheet.querySelectorAll<HTMLElement>('.pow-tab')) {
+      // A tab that is hidden (Routines, until a worker exists) is not a tap target.
+      if (t.hidden) continue;
       const r = t.getBoundingClientRect();
       if (r.width < 44 || r.height < 44) out.push(`tab ${t.dataset.tab} under 44 px`);
       const l = t.querySelector('.pow-tab-label') as HTMLElement;

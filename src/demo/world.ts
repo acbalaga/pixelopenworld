@@ -786,7 +786,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // A sleep that was running when the game closed settles from where it began (M7-14).
     const from = state.automation.sleep?.from ?? lastSession.lastTrustedNow;
     const away = settle(state, from, lastSession.lastTrustedNow + granted);
-    if (away.awayMs >= A.welcome.minMinutes * 60_000) {
+    // Nobody on a Routine means nothing to report: the game just opens.
+    if (away.workers.length > 0 && away.awayMs >= A.welcome.minMinutes * 60_000) {
       reportBoot('title');
       await showWelcomeBack(root, away, capTicks(state) / A.hourTicks);
     }
