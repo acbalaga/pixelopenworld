@@ -14,10 +14,10 @@ Automation is the reward for mastery. You automate what you have already proven 
 
 ### Routines
 
-1. **Mastery:** the skill is Expert (50) or higher.
+1. **Mastery:** the skill is Apprentice (15) or higher. The rank sets how good the Routine is (see "Mastery tiers" below). Expert (50) gives the full rates.
 2. **Proof:** the player has done this exact thing by hand. Gathered from this node type 50 times, crafted this recipe 20 times, harvested this crop 10 times.
 3. **A worker:** someone to do it. One of:
-   - a **hired hand** (NPC, paid a daily wage, hired with Leadership and Renown),
+   - a **hired hand** (NPC, paid a daily wage, hired with Renown, and with Leadership once Leadership earns XP),
    - a **companion** (tamed creature with the right role),
    - a **golem** (built with Tinkering, needs fuel).
 4. **A place:** homestead facilities for farming and crafting. A claimed gathering site (a mine shaft, a grove) for gathering. A stall or shop for selling.
@@ -29,7 +29,19 @@ Automation is the reward for mastery. You automate what you have already proven 
 3. The avatar's worn gear tier is at or above the zone tier.
 4. A Tactics set is saved.
 
-Worker slots start at 1 and grow to 8 through Leadership ranks, homestead upgrades, and Paths.
+Worker slots start at 1 and grow to 8 through Leadership ranks, homestead upgrades, Renown, and Paths. In Dawnmeadow alone a player can reach 3 (the base slot, a homestead upgrade, and Renown). Leadership ranks and Paths add the rest from M8.
+
+### Mastery tiers
+
+A Routine opens at Apprentice (15) so it can be earned in the first region. Each rank past that makes every Routine of that skill better. The tier is read live: passing a Trial improves the Routines already running.
+
+| Skill rank      | Output rate (of measured manual) | Skill XP (of manual) | Quality cap |
+| --------------- | -------------------------------- | -------------------- | ----------- |
+| Apprentice (15) | 40%                              | 15%                  | Fine        |
+| Journeyman (30) | 50%                              | 20%                  | Fine        |
+| Expert (50)     | 60%, up to 80% with upgrades     | 25%                  | Superior    |
+
+Worker upgrades add to the output rate, but only an Expert Routine can pass 60%. Below Expert, upgrades raise offline efficiency and cap time only.
 
 ## What automation can never do
 
@@ -43,14 +55,14 @@ Worker slots start at 1 and grow to 8 through Leadership ranks, homestead upgrad
 
 Automation is always worse than doing it yourself.
 
-| Item        | Rule                                                                                                     |
-| ----------- | -------------------------------------------------------------------------------------------------------- |
-| Output rate | 60% of the player's own measured manual rate for that activity, rising to 80% with worker upgrades       |
-| Skill XP    | 25% of manual. Banks at the next mastery threshold like all XP.                                          |
-| Quality     | Rolls one tier lower than the player's typical result, capped at Superior                                |
-| Costs       | Wages, fuel, feed, tool wear, and input materials are consumed. A Routine that runs out of inputs stops. |
-| Patrol loot | Common drop tables only. Coin and materials.                                                             |
-| Patrol risk | None. Patrol in a qualifying zone cannot kill the player.                                                |
+| Item        | Rule                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Output rate | A share of the player's own measured manual rate for that activity, set by the mastery tier (40% to 60%), rising to 80% with worker upgrades at Expert |
+| Skill XP    | A share of manual set by the mastery tier (15% to 25%). Banks at the next mastery threshold like all XP.                                               |
+| Quality     | Rolls one tier lower than the player's typical result, capped by the mastery tier (Fine, then Superior at Expert)                                      |
+| Costs       | Wages, fuel, feed, tool wear, and input materials are consumed. A Routine that runs out of inputs stops.                                               |
+| Patrol loot | Common drop tables only. Coin and materials.                                                                                                           |
+| Patrol risk | None. Patrol in a qualifying zone cannot kill the player.                                                                                              |
 
 The "measured manual rate" is recorded when the player does the activity by hand. Getting better by hand makes your Routines better. That is the loop.
 
