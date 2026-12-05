@@ -278,6 +278,7 @@ if (rates.length && !process.argv.includes('--no-write')) {
               activeShare: +r.activeShare.toFixed(3),
               coinPerHour: +r.coinPerHour.toFixed(1),
               inputCoinPerHour: +r.spentPerHour.toFixed(1),
+              xpPerHour: +r.xpPerHour.toFixed(1),
               routineUnitsPerHour: Object.fromEntries(
                 share.map((s) => [s, +((r.unitsPerHour * s) / 100).toFixed(2)]),
               ),

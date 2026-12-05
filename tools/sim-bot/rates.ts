@@ -84,6 +84,8 @@ export interface Measure {
   activeShare: number;
   coinPerHour: number;
   spentPerHour: number;
+  /** Skill XP per hour by hand, from the rate record the loop left (XP per 1000 units). */
+  xpPerHour: number;
   failures: string[];
 }
 
@@ -184,6 +186,7 @@ export async function measureLoop(loop: RateLoop, points: number): Promise<Measu
     activeShare: m.active / (run.ticks - start),
     coinPerHour: coin / hours,
     spentPerHour: ((run.s.ledger.coinSpent['purchase'] ?? 0) - bought0 + m.inputCoin) / hours,
+    xpPerHour: ((run.s.automation.rates[loop.activity]?.xpPerKilo ?? 0) * (units / hours)) / 1000,
     failures,
   };
 }
