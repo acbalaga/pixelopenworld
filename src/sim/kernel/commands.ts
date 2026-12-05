@@ -6,7 +6,10 @@ import { validName } from '../penState';
 import { validCompanionName } from '../tamingState';
 
 /** Commands are the only way the outside changes the sim. */
+import type { WorkCommand } from '../automation/commands';
+
 export type Command =
+  | WorkCommand
   | {
       type: 'move';
       dir: Direction | null;
@@ -508,6 +511,25 @@ export function validateCommand(raw: unknown): Validated {
         if (!Number.isInteger(r.id) || (r.id as number) < 0 || (r.id as number) > 100_000)
           return { ok: false, reason: 'bad homestead id' };
         out.id = r.id;
+      }
+      return { ok: true, command: out as unknown as Command };
+    }
+    case 'work': {
+      const ops = ['pay', 'enlist', 'golem', 'upgrade', 'dismiss', 'assign', 'unassign'];
+      if (typeof r.op !== 'string' || !ops.includes(r.op))
+        return { ok: false, reason: 'bad work op' };
+      const out: Record<string, unknown> = { type: 'work', op: r.op };
+      for (const k of ['worker', 'companion', 'days', 'routine'] as const) {
+        if (r[k] === undefined) continue;
+        if (!Number.isInteger(r[k]) || (r[k] as number) < 0 || (r[k] as number) > 1_000_000)
+          return { ok: false, reason: 'bad work number' };
+        out[k] = r[k];
+      }
+      for (const k of ['activity', 'place'] as const) {
+        if (r[k] === undefined) continue;
+        if (typeof r[k] !== 'string' || (r[k] as string).length > 48)
+          return { ok: false, reason: 'bad work name' };
+        out[k] = r[k];
       }
       return { ok: true, command: out as unknown as Command };
     }

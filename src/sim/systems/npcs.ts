@@ -1,4 +1,5 @@
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
+import { hireHand, payHand } from '../automation/hands';
 import { DIALOGUES, SHOPS } from '../../content/dialogue';
 import { REQUESTS } from '../../content/requests';
 import type { Effect } from '../../content/dialogue/types';
@@ -77,7 +78,11 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('deed' in e) grantDeed(state, who);
   else if ('mill' in e) mill(state, who);
-  else if ('partner' in e) setPartner(state, who, e.partner.npc, e.partner.op);
+  else if ('hireHand' in e) hireHand(state, who);
+  else if ('payHands' in e) {
+    for (const w of state.automation.workers)
+      if (w.kind === 'hand' && w.role !== 'clerk') payHand(state, who, w.id, e.payHands);
+  } else if ('partner' in e) setPartner(state, who, e.partner.npc, e.partner.op);
   else if ('takeItem' in e) {
     const inv = getComp(state.entities, who, 'inventory');
     if (inv && countItem(inv, e.takeItem) >= e.qty) removeItem(inv, e.takeItem, e.qty);

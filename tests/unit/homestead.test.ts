@@ -132,8 +132,9 @@ describe('the deed', () => {
     expect(grantDeed(s, me)).toBe(false);
     expect(s.homestead.deed).toBe(false);
     // The choice is not offered before, and the node gives the deed after.
-    const greet = DIALOGUES['npc.reeve']!.nodes['greet']!;
-    const door = greet.choices!.find((c) => c.text === 'dlg.reeve.c_deed')!;
+    // The door sits one step in, under "anything else" (POW-M7-03 made room for hands).
+    const more = DIALOGUES['npc.reeve']!.nodes['more']!;
+    const door = more.choices!.find((c) => c.text === 'dlg.reeve.c_deed')!;
     expect(door.if).toEqual([{ flag: HS.bossFlag }]);
     s.entities.comps.journal[me]!.flags.push(HS.bossFlag);
     applyEffect(s, me, { deed: true });

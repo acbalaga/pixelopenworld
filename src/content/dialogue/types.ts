@@ -55,7 +55,11 @@ export type Effect =
   /** Aldo mills wheat to flour for a fee (M6-04). */
   | { mill: true }
   /** Asks a person to move in (taking a hearth token), or ends it kindly (POW-M6-09). */
-  | { partner: { npc: string; op: 'ask' | 'end' } };
+  | { partner: { npc: string; op: 'ask' | 'end' } }
+  /** Edda hires a hand (POW-M7-03). Needs Renown in Dawnmeadow and a free name. */
+  | { hireHand: true }
+  /** Edda takes wages for every hand, `days` ahead (POW-M7-03). */
+  | { payHands: number };
 
 export interface Choice {
   /** String key of the button label. */

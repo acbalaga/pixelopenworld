@@ -1218,11 +1218,35 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           { text: 'dlg.reeve.c_field', next: 'field' },
           { text: 'dlg.reeve.c_mbfield', next: 'mb_field' },
           { text: 'dlg.reeve.c_pens', next: 'pens' },
-          // The land past the Millbrook cart road, once the Hedge Warden is settled (POW-M6-08).
-          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
+          // The land past the Millbrook cart road, and hands for it (POW-M6-08, POW-M7-03).
+          { text: 'dlg.reeve.c_more', next: 'more' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
+      more: {
+        id: 'more',
+        text: 'dlg.reeve.more',
+        choices: [
+          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
+          {
+            text: 'dlg.reeve.c_hands',
+            next: 'hands',
+            if: [{ renown: { region: 'dawnmeadow', atLeast: 10 } }],
+          },
+          { text: 'dlg.c_bye', next: null },
+        ],
+      },
+      hands: {
+        id: 'hands',
+        text: 'dlg.reeve.hands',
+        choices: [
+          { text: 'dlg.reeve.c_hire', next: 'hired', do: [{ hireHand: true }] },
+          { text: 'dlg.reeve.c_pay', next: 'paid', do: [{ payHands: 7 }] },
+          { text: 'dlg.c_bye', next: null },
+        ],
+      },
+      hired: { id: 'hired', text: 'dlg.reeve.hired', next: null },
+      paid: { id: 'paid', text: 'dlg.reeve.paid', next: null },
       ...leaseNodes(),
       ...millbrookLeaseNodes(),
       ...penLeaseNodes(),

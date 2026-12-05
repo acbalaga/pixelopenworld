@@ -1,4 +1,5 @@
 import { queueChatCommand } from './chat/engine';
+import { workCommand } from './automation/commands';
 import { beginTame, companionCommand, interactCompanion, pressTame } from './taming';
 import { homesteadCommand } from './homestead';
 import { fairCommand } from './festival';
@@ -143,6 +144,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'homestead') homesteadCommand(state, who, c);
   else if (c.type === 'fair') fairCommand(state, who, c);
   else if (c.type === 'perform') performCommand(state, who, c);
+  else if (c.type === 'work') workCommand(state, who, c);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);

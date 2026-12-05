@@ -25,3 +25,18 @@ Design Queries:
 - Schema 49: the stall clerk becomes a hand (`role: 'clerk'`) with a `sell` Routine. `shop.clerk` stays the authority for sales; the worker only mirrors its paid day. Fixture `schema-48.json` has a clerk paid to day 9.
 - Import cycle avoided: `shop.ts` reaches the clerk through `automation/migrate.ts` (a leaf), not `workers.ts`.
 - Charcoal does not exist in content, so golem fuel is `item.coal`. Design Query for the owner if charcoal was intended.
+
+## M7-03 Workers (executor notes)
+
+Done: slots (base, tier 2 store, Renown 30, cap 8), hired hands from Edda (talk door "Is there anything else?" then "I could use some help on the land", Renown 10, wages paid a week ahead), companions (`gather` role, fed once a day from the place's store, refused while out with the player), golems, upgrades (levels 0 to 2, numbers from `WORKERS.upgrade`), the `work` command (pay, enlist, golem, upgrade, dismiss, assign, unassign), the clerk as a hand on `sell` (schema 49), unit tests in `tests/sim/automationWorkers.test.ts`.
+
+Design Queries:
+
+1. **Golem recipe.** The ticket asks for a recipe of 6 iron ingots, 2 quartz and 1 copper ingot (9 ingredient units). Crafting takes 1 to 4 units (`C.maxIngredients`, enforced by content validation and the craft step). I did not change that rule. A golem is built by the `work` command `golem` at a tinker bench (Tinkering 15), which takes the three materials straight from the bag. Recommendation: keep it, or approve a 4-unit recipe (for example 2 iron plates and 2 quartz) so it goes through the normal craft step.
+2. **Edda's greeting was full** (the validator caps a node at 6 choices), so the deed door moved under a new "Is there anything else?" door, shared with hands. The deed test follows.
+3. **Charcoal** does not exist in content. Fuel is `item.coal` (the copper vein also yields coal, so a golem on it partly feeds itself, which the 2 hour per coal rate keeps small).
+
+Deferred, reported plainly (not done in this pass):
+
+- **Visible at the post** (worker doll standing at the place and playing work, idle and sitting animations, golem sprite) and its e2e screenshot pair. The sim state it needs (`Routine.state`, the worker kind and place) is in place. This is a render-only ticket-sized piece and is the first follow-up.
+- Companions on a Routine are not yet removed from the world while they work; the state only refuses enlisting the companion that is out.

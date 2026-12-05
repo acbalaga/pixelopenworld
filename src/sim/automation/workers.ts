@@ -1,22 +1,22 @@
 import { DAY_TICKS } from '../time';
 import { WORKERS as W, AUTOMATION as A } from '../../content/balance/automation';
 import { ACTIVITIES } from '../../content/automation/activities';
-import { HAND_NAMES } from '../../content/automation/hands';
 import { NODES } from '../../content/items/recipes';
 import { TAMEABLES } from '../../content/taming';
 import { getComp, type EntityId } from '../kernel/entities';
 import { spendCoin } from '../ledger';
-import { builtOf } from '../homestead';
 import { renownIn } from '../renown';
 import type { Routine, Worker } from '../automationState';
 import type { SimState } from '../state';
 import { dayIndex } from '../time';
-import { hash01 } from '../travelers/dice';
 import { held, storeOf, take } from './places';
+import { canHire, clerkOf, hireHand, payHand } from './hands';
+
+export { canHire, clerkOf, hireHand, payHand };
 
 /** Slots for workers (POW-M7-03): the base, a homestead store at tier 2, Renown 30. At most 8. */
 export function workerSlots(state: SimState, who: EntityId): number {
-  const store = builtOf(state, 'store')[0];
+  const store = state.homestead.built.find((b) => b.kind === 'store');
   return Math.min(
     W.slots.max,
     W.slots.base +
@@ -25,66 +25,15 @@ export function workerSlots(state: SimState, who: EntityId): number {
   );
 }
 
-/** Edda hires hands once the player has Renown in Dawnmeadow. */
-export const canHire = (state: SimState, who: EntityId): boolean =>
-  renownIn(state, who, W.slots.region) >= W.hireRenown;
-
-const today = (state: SimState): number => dayIndex(state.worldTick);
-
 /** The tick a world tick `t` is at, for a span ending now: the world clock runs with the sim. */
 export const worldAt = (state: SimState, tick: number): number =>
   state.worldTick - (state.tick - tick);
 
-/** Hires a hand with a name from the table. Returns it, or null. Wages are paid ahead afterwards. */
-export function hireHand(
-  state: SimState,
-  who: EntityId,
-  role: 'hand' | 'clerk' = 'hand',
-): Worker | null {
-  if (role === 'hand' && !canHire(state, who)) return null;
-  const a = state.automation;
-  const taken = new Set(a.workers.map((w) => w.name));
-  const start = Math.floor(hash01(state.seed, a.next, 77, 1) * HAND_NAMES.length);
-  let name = role === 'clerk' ? 'Clerk' : '';
-  for (let i = 0; !name && i < HAND_NAMES.length; i++) {
-    const n = HAND_NAMES[(start + i) % HAND_NAMES.length]!;
-    if (!taken.has(n)) name = n;
-  }
-  if (!name) name = `Hand ${a.next}`;
-  const w: Worker = { id: a.next++, kind: 'hand', name, level: 0, paidDay: today(state) - 1 };
-  if (role === 'clerk') w.role = 'clerk';
-  a.workers.push(w);
-  return w;
-}
-
-/** The clerk worker, made if there is none. */
-export function clerkOf(state: SimState, who: EntityId): Worker {
-  return state.automation.workers.find((w) => w.role === 'clerk') ?? hireHand(state, who, 'clerk')!;
-}
-
-/** Pays a hand `days` more days ahead. Returns false if it would pass the days ahead or the purse is short. */
-export function payHand(
-  state: SimState,
-  who: EntityId,
-  id: number,
-  days: number,
-  wage: number = W.wage.hand,
-): boolean {
-  const w = workerOf(state, id);
-  const avatar = getComp(state.entities, who, 'avatar');
-  if (!w || w.kind !== 'hand' || !avatar || !Number.isInteger(days) || days < 1) return false;
-  const d = today(state);
-  const from = Math.max(w.paidDay, d - 1);
-  const to = from + days;
-  if (to - d + 1 > W.wage.daysAhead || avatar.coin < wage * days) return false;
-  spendCoin(state, who, wage * days, 'wage');
-  w.paidDay = to;
-  return true;
-}
-
 /** Adds a tamed companion as a worker, if it can gather. */
 export function enlistCompanion(state: SimState, companionId: number): Worker | null {
   const c = state.taming.owned.find((x) => x.id === companionId);
+  // A companion on a Routine does not follow the player: the one that is out stays out of it.
+  if (state.taming.active === companionId) return null;
   const def = c ? TAMEABLES[c.kind] : undefined;
   if (!c || !def || !def.roles.includes('gather')) return null;
   const a = state.automation;
