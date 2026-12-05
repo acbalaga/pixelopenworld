@@ -83,3 +83,12 @@ Design Queries:
 1. **Rate ceilings are looser than "twice the bot".** Twice the M7-13 gather rates flagged the recorded smith, carpenter and cook session (384 oak logs an hour by hand against the bot's 148), so a rule at 2x would flag honest play. Gathering is capped at 800 an hour. Farm (500) and pens (200) are the units a full homestead could harvest or collect in one 5 minute window, since the bot kept only 4 plots. Crafts and selling keep 2x. Recommendation: keep, and revisit once the owner's G7a play shows real rates.
 2. **The output bound is ceiling-based, not a tight reconciliation.** It allows 110% of worker hours on record at 80% of the highest recorded activity ceiling, times 10 units per batch. A cheat inside that envelope is not caught. A tighter bound needs a per-activity record of worker time, which is a schema change for a later ticket.
 3. The three integrity "recorded sessions" additions (an endurance bot with three workers over 3 days) were not added; settlement and the honest session test stand in for them.
+
+## M7-09 The Routines tab (executor notes)
+
+Done: the tab (after Social, before System), hidden until the player has a worker; a card per worker (name, kind, level, what, where, pace per hour while playing, status in words, wages paid for N more days); assign in three taps (Assign, the work, the place); greyed work with the missing requirement in words (rank-locked work is not listed, to keep the list short); Stop work, Pay a week, Raise (upgrade with its cost). Model in `src/ui/menu/routinesModel.ts` with tests; the existing Menu e2e (10 tests) passes with the new tab in the bar.
+
+Not done, reported plainly:
+
+- The offline cap bar. The tab shows the cap in words ("up to N hours"); a bar needs the trusted time of the last visit in the Menu's deps.
+- The assign e2e and the screenshots at iPhone SE, iPhone 13 and 1280x720. The tab has not been looked at in a browser by me.

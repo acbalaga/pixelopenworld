@@ -62,6 +62,8 @@ import { TAMING_STRINGS } from '../../content/strings/taming';
 import { RoomPanel } from './roomPanel';
 import { homeView } from '../menu/homeModel';
 import { RankingsPanel } from './rankingsPanel';
+import { ROUTINES_STRINGS as RT } from '../../content/strings/routines';
+import { choicesFor, routinesView } from '../menu/routinesModel';
 
 export const TAB_IDS = [
   'character',
@@ -83,6 +85,7 @@ export const ENABLED_TABS: readonly TabId[] = [
   'map',
   'chronicle',
   'social',
+  'routines',
   'system',
 ];
 
@@ -368,7 +371,7 @@ export class MenuSheet {
   }
 
   private tabKey(e: KeyboardEvent, t: TabId): void {
-    const live = TAB_IDS.filter((x) => ENABLED_TABS.includes(x));
+    const live = TAB_IDS.filter((x) => ENABLED_TABS.includes(x) && !this.tabs.get(x)?.hidden);
     const i = live.indexOf(t);
     let next: TabId | undefined;
     if (e.key === 'ArrowRight') next = live[(i + 1) % live.length];
@@ -409,6 +412,10 @@ export class MenuSheet {
       const dot = b.querySelector<HTMLElement>('.pow-tab-dot');
       if (dot) dot.hidden = t === this.tab || this.tabSig(t) === (this.seen.get(t) ?? '');
     }
+    // The Routines tab shows once there is a worker (POW-M7-09).
+    const rb = this.tabs.get('routines');
+    if (rb)
+      rb.hidden = this.tab !== 'routines' && this.deps.read().state.automation.workers.length === 0;
   }
 
   /** Redraws the open tab if what it shows has changed. The System tab is left alone. */
@@ -499,6 +506,9 @@ export class MenuSheet {
       case 'social':
         this.renderSocial();
         break;
+      case 'routines':
+        this.renderRoutines();
+        break;
       case 'system':
         this.renderSystem();
         break;
@@ -561,6 +571,142 @@ export class MenuSheet {
       },
       ...kids,
     );
+  }
+
+  // ---- Routines (POW-M7-09) ----
+  /** The assign flow: a worker, then the work chosen, then the place. */
+  private draft: { worker: number; activity?: string } | null = null;
+
+  private renderRoutines(): void {
+    const { state, who } = this.deps.read();
+    const view = routinesView(state, who);
+    put(this.body, header(RT.title));
+    if (view.cards.length === 0) {
+      put(this.body, emptyState(RT.empty));
+      return;
+    }
+    put(
+      this.body,
+      el('p', 'pow-bestiary-count', view.slots),
+      el('p', 'pow-bestiary-count', view.cap),
+    );
+    const button = (label: string, key: string, on: () => void): HTMLButtonElement => {
+      const b = el('button', 'pow-button', label);
+      b.type = 'button';
+      b.dataset.key = key;
+      b.addEventListener('click', on);
+      return b;
+    };
+    if (this.draft) {
+      const draft = this.draft;
+      const card = view.cards.find((c) => c.id === draft.worker);
+      const choices = choicesFor(state, who, draft.worker);
+      const list = el('ul', 'pow-list');
+      const sel = draft.activity ? choices.find((c) => c.activity === draft.activity) : undefined;
+      put(
+        this.body,
+        el(
+          'p',
+          'pow-bestiary-count',
+          `${card?.name ?? ''}: ${sel ? RT.choosePlace : RT.chooseWork}`,
+        ),
+      );
+      if (sel) {
+        for (const p of sel.places)
+          put(
+            list,
+            put(
+              el('li', ''),
+              button(p.label, `place-${p.place}`, () => {
+                this.deps.send({
+                  type: 'work',
+                  op: 'assign',
+                  worker: draft.worker,
+                  activity: sel.activity,
+                  place: p.place,
+                });
+                this.draft = null;
+                this.render(true);
+              }),
+            ),
+          );
+      } else {
+        for (const c of choices) {
+          const li = el('li', '');
+          if (c.missing === null) {
+            put(
+              li,
+              button(c.label, `act-${c.activity}`, () => {
+                this.draft = { worker: draft.worker, activity: c.activity };
+                this.render(true);
+              }),
+            );
+          } else {
+            const b = el('button', 'pow-button', c.label);
+            b.type = 'button';
+            b.disabled = true;
+            put(li, b, el('span', 'pow-bestiary-count', ` ${c.missing}`));
+          }
+          list.appendChild(li);
+        }
+      }
+      put(
+        this.body,
+        list,
+        button(RT.back, 'back', () => {
+          this.draft = sel ? { worker: draft.worker } : null;
+          this.render(true);
+        }),
+      );
+      return;
+    }
+    for (const c of view.cards) {
+      const box = el('section', 'pow-card');
+      put(box, el('h3', 'pow-card-title', `${c.name}, ${c.kind}. ${c.level}`));
+      if (c.clerk) put(box, el('p', 'pow-bestiary-count', RT.clerk));
+      else if (c.routine)
+        put(
+          box,
+          el('p', '', `${c.routine.what} at ${c.routine.where}.`),
+          el('p', 'pow-bestiary-count', c.routine.perHour),
+          el('p', 'pow-bestiary-count', c.routine.status),
+        );
+      else put(box, el('p', 'pow-bestiary-count', RT.idle));
+      if (c.paid) put(box, el('p', 'pow-bestiary-count', c.paid));
+      if (!c.clerk) {
+        if (c.routine) {
+          const rid = c.routine.id;
+          put(
+            box,
+            button(RT.unassign, `stop-${c.id}`, () =>
+              this.deps.send({ type: 'work', op: 'unassign', routine: rid }),
+            ),
+          );
+        } else
+          put(
+            box,
+            button(RT.assign, `assign-${c.id}`, () => {
+              this.draft = { worker: c.id };
+              this.render(true);
+            }),
+          );
+        if (c.canPay)
+          put(
+            box,
+            button(RT.pay, `pay-${c.id}`, () =>
+              this.deps.send({ type: 'work', op: 'pay', worker: c.id, days: 7 }),
+            ),
+          );
+        if (c.upgrade)
+          put(
+            box,
+            button(`${RT.upgrade}: ${c.upgrade}`, `up-${c.id}`, () =>
+              this.deps.send({ type: 'work', op: 'upgrade', worker: c.id }),
+            ),
+          );
+      }
+      put(this.body, box);
+    }
   }
 
   // ---- Chronicle ----
