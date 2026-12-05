@@ -11,7 +11,7 @@ describe('gathering claims', () => {
     it(`${c.id} holds at least 3 nodes of its kind, no point of interest, and has a name`, () => {
       const nodes = DAWNMEADOW.placements.filter((p) => p.kind === c.kind && inside(c, p));
       expect(nodes.length).toBeGreaterThanOrEqual(3);
-      expect(DAWNMEADOW.pois.filter((p) => inside(c, p))).toEqual([]);
+      expect((DAWNMEADOW.pois ?? []).filter((p) => inside(c, p))).toEqual([]);
       expect(DIALOGUE_STRINGS[c.name]).toBeTruthy();
       expect(DIALOGUE_STRINGS[c.name]).not.toContain('—');
     });

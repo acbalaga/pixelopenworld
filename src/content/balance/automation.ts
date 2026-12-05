@@ -31,6 +31,10 @@ export const AUTOMATION = {
   claim: { price: 400, renown: 15, crateSlots: 20 },
   /** Plots one hand tends (M7-04). From the M7-13 farm loop: 4 plots at 40% is 1.6, so 2 (the floor of 2). */
   farm: { plotsPerWorker: 2 },
+  /** Offline accumulation cap in real hours: base, a tier 2 store, a tier 3 store (M7-07). */
+  offline: { capHours: [8, 10, 12] },
+  /** The welcome-back panel shows after this many minutes away. */
+  welcome: { minMinutes: 10 },
   /** Ticks between online steps of a Routine: once a second. */
   stepTicks: 30,
   /** Online play is full efficiency, in per mille. Offline efficiency is M7-07. */

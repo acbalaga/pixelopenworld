@@ -63,3 +63,13 @@ Design Queries:
 5. **Selling.** The clerk sells through `shop.ts` unchanged. The `sell` Routine makes no goods and shows `running` while the clerk is paid.
 
 Deferred: the claim e2e (buy a claim, assign a companion, watch the crate fill). The sim half of it is covered by `tests/sim/automationActivities.test.ts` and `tests/sim/automationWorkers.test.ts`.
+
+## M7-07 Offline settlement and the welcome-back panel (executor notes)
+
+Done: `settle(state, fromTrusted, toTrusted)` in `src/sim/settle/index.ts` (idempotent on `automation.settledAt`, zero for a backwards clock, one cap per gap: 8, 10 or 12 hours by the store tier, `idleAtCap` past it, worker efficiency 50 to 75%), the report (per worker units, items, coin value, XP, stop and when), the panel (`src/ui/dom/welcomeBack.ts`, shown at 10 minutes or more, one Collect all button) and `collectAll` (claim crates into the storehouse, nothing dropped). Wired at load in `src/demo/world.ts` through `clock.claimOffline`, so the existing one-cap-per-sync budget applies. Tests: `tests/sim/settle.test.ts`, `tests/unit/welcomeBack.test.ts`.
+
+Not done, reported plainly:
+
+- The panel's screenshots (iPhone 13, 1280x720) and a browser e2e. The panel reuses the sheet styles of the recover screen and has not been looked at in a browser by me.
+- "Who is online" and market sales rows. Crops ripe, pen goods and unread mail are in; shop sales and Travelers online are not.
+- Crops, pens, shop and mail are not run through a separate catch-up call. They already settle lazily from the world clock, and the report only counts what is waiting.

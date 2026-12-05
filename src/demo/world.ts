@@ -150,6 +150,10 @@ import {
   type SaveReason,
 } from '../save';
 import { showRecover, showUnsupported } from '../ui/dom/saveNotices';
+import { showWelcomeBack } from '../ui/dom/welcomeBack';
+import { capTicks, settle } from '../sim/settle';
+import { collectAll } from '../sim/settle/collect';
+import { AUTOMATION as A } from '../content/balance/automation';
 import { validateSave, intact } from '../save/integrity';
 import { exportBytes, exportFileName, planImport } from '../save/exportImport';
 import { warmSealMaterial } from '../save/seal/source';
@@ -759,6 +763,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const who = restored
     ? (findAvatar(restored) as number)
     : createAvatar(state, px(feet.x), px(feet.y), entry?.handle, entry?.origin);
+  // Time away (POW-M7-07): the Routines work the gap at the offline efficiency, then one panel.
+  const lastSession = mergeClockMemory(timeMemory, readDeviceClock());
+  if (restored && lastSession) {
+    const granted = clock.claimOffline((capTicks(state) / 30) * 1000);
+    const away = settle(state, lastSession.lastTrustedNow, lastSession.lastTrustedNow + granted);
+    if (away.awayMs >= A.welcome.minMinutes * 60_000) {
+      reportBoot('title');
+      await showWelcomeBack(root, away, capTicks(state) / A.hourTicks);
+    }
+    collectAll(state, who);
+  }
   if (wake) {
     const a = state.entities.comps.avatar[who];
     if (a) a.facing = wake.facing as typeof a.facing;
