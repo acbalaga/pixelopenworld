@@ -535,6 +535,11 @@ export const UI_STRINGS = {
       'The only request the game makes to its server is for the time, and it sends nothing about you. The server keeps nothing about players.',
     ],
   },
+  /** The card a phone shows while it is held sideways (design/09, D35). */
+  upright: {
+    title: 'Turn your phone upright',
+    body: 'This game plays in portrait on a phone. Turn it upright to keep playing. The world waits.',
+  },
   device: {
     heading: 'This device',
     storage: {

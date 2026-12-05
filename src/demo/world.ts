@@ -136,6 +136,8 @@ import { MessageView } from '../ui/messages/view';
 import { confirmRetire } from '../ui/dom/retire';
 import { BoardSheet } from '../ui/dom/board';
 import { runFrontEnd, type FrontEndResult } from '../ui/dom/frontEnd';
+import { installUprightCard } from '../ui/dom/upright';
+import { reportBoot } from '../shared/boot';
 import {
   AutoSaver,
   checkSaveSupport,
@@ -281,12 +283,32 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const fly = auto || params.get('fly') === '1';
   // Saves: `?nosave=1` turns loading and saving off (for screenshots and tools). Free flight never saves.
   const savesWanted = !(fly || params.get('nosave') === '1');
+  // Startup reads the art, the region index and the saves at once, not one after another
+  // (POW-M7-12). The shell already asked the browser to preload the art. Each finished part
+  // fills the splash bar.
+  const regionId = /^[a-z][a-z0-9_]*$/.test(params.get('region') ?? '')
+    ? (params.get('region') as string)
+    : 'dawnmeadow';
+  const artP = loadBakedManifest<
+    Manifest & {
+      fonts: typeof FONTS;
+      tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
+    }
+  >().then(async (m) => ({ m, atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl }) }));
+  const regionP = browserLoader().then(async (loader) => ({
+    loader,
+    regionManifest: await loader.manifest(regionId),
+  }));
+  // Neither is awaited on the unsupported-browser path below; keep a failure there quiet.
+  artP.catch(() => undefined);
+  regionP.catch(() => undefined);
   if (savesWanted) {
     // A browser that cannot keep a safe save says so. It never stores one in the clear.
     const support = await checkSaveSupport();
     if (!support.ok) {
       applyPaletteVars(document.documentElement);
       showUnsupported(support.missing);
+      reportBoot('title');
       return;
     }
   }
@@ -336,20 +358,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       restored = null;
     }
   }
-  const m = await loadBakedManifest<
-    Manifest & {
-      fonts: typeof FONTS;
-      tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
-    }
-  >();
-  const atlas = await loadAtlas(m, { core: coreUrl, ui: uiUrl });
+  reportBoot('saves');
+  const { m, atlas } = await artP;
+  reportBoot('art');
   // The world streams in around the avatar (M4-03). `?region=` picks another baked region, for
   // tools and tests (dev regions are served by the dev server and the preview only).
-  const regionId = /^[a-z][a-z0-9_]*$/.test(params.get('region') ?? '')
-    ? (params.get('region') as string)
-    : 'dawnmeadow';
-  const loader: ChunkLoader = await browserLoader();
-  const regionManifest = await loader.manifest(regionId);
+  const { loader, regionManifest } = (await regionP) as {
+    loader: ChunkLoader;
+    regionManifest: Awaited<ReturnType<ChunkLoader['manifest']>>;
+  };
+  reportBoot('region');
   // The world loads after the title, so a first launch starts the region download now, while the
   // player is at the title screen. Without it a first start that goes offline before login has no
   // chunks. Later launches find the region cached and this returns at once.
@@ -395,6 +413,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   attachAudioLifecycle(audio);
   // The DOM layer comes up first: the title and setup screens are DOM too.
   const root = createOverlay();
+  // A phone held sideways is covered by the upright card, and the world holds behind it (D35).
+  const upright = installUprightCard();
   applyPaletteVars(document.documentElement);
   applyPanelImages(document.documentElement, panelBase, panelPressed);
 
@@ -437,7 +457,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   if (!direct) {
     const savedAvatar = restored ? state0Avatar(restored) : null;
     previewDolls = dolls.create('char.setup', randomDoll(rand));
-    const result = await runFrontEnd({
+    const frontEnd = runFrontEnd({
       root,
       updated,
       importer: {
@@ -481,6 +501,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       },
       rand,
     });
+    // The title is drawn: the splash fades out over it.
+    reportBoot('title');
+    const result = await frontEnd;
     if (result.mode === 'new') {
       entry = result;
       // A new character starts a new game, even if an unreadable save was lying around.
@@ -490,6 +513,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   }
   // The newest save could not be used: say which one was loaded and why.
   if (!entry && restored && loaded?.report.fellBack) {
+    // A start that skipped the title still has the splash up: it must go, or it covers this screen.
+    reportBoot('title');
     await showRecover(root, loaded.report, loaded.plain.createdAt);
   }
   // The boot sync has had the whole title screen to finish. Offline or blocked, it just says no.
@@ -1756,1302 +1781,1338 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         ];
   let lastFrame = performance.now();
   let lastWorked = 0;
-  startBrowserLoop({
-    tick: () => {
-      meter?.tickBegin(performance.now());
-      prev = { x: apos.x, y: apos.y };
-      if (fly) {
-        // Free flight for the frame-rate check and for crossing the map: no collision, no sim step.
-        let mx = 0;
-        let my = 0;
-        if (auto) {
-          const target = loopPath[waypoint] as readonly [number, number];
-          const dx = target[0] - apos.x / 256;
-          const dy = target[1] - (apos.y / 256 - 14);
-          const d = Math.hypot(dx, dy);
-          if (d < 12) waypoint = (waypoint + 1) % loopPath.length;
-          else {
-            mx = dx / d;
-            my = dy / d;
+  startBrowserLoop(
+    {
+      tick: () => {
+        meter?.tickBegin(performance.now());
+        prev = { x: apos.x, y: apos.y };
+        if (fly) {
+          // Free flight for the frame-rate check and for crossing the map: no collision, no sim step.
+          let mx = 0;
+          let my = 0;
+          if (auto) {
+            const target = loopPath[waypoint] as readonly [number, number];
+            const dx = target[0] - apos.x / 256;
+            const dy = target[1] - (apos.y / 256 - 14);
+            const d = Math.hypot(dx, dy);
+            if (d < 12) waypoint = (waypoint + 1) % loopPath.length;
+            else {
+              mx = dx / d;
+              my = dy / d;
+            }
+          } else {
+            const rec = input.sampler.sample(performance.now());
+            mx = rec.move.x;
+            my = rec.move.y;
           }
+          apos.x += Math.round(mx * speedPx * 256);
+          apos.y += Math.round(my * speedPx * 256);
+          avatar.intent = mx !== 0 || my !== 0 ? 0 : null;
+          if (mx !== 0 || my !== 0)
+            avatar.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 2 : 6) : my > 0 ? 4 : 0;
         } else {
           const rec = input.sampler.sample(performance.now());
-          mx = rec.move.x;
-          my = rec.move.y;
-        }
-        apos.x += Math.round(mx * speedPx * 256);
-        apos.y += Math.round(my * speedPx * 256);
-        avatar.intent = mx !== 0 || my !== 0 ? 0 : null;
-        if (mx !== 0 || my !== 0)
-          avatar.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 2 : 6) : my > 0 ? 4 : 0;
-      } else {
-        const rec = input.sampler.sample(performance.now());
-        shieldWorn = hasShield(state, who);
-        mapper.guardToggle = settings.get().guardToggle;
-        // During a craft's step one tap anywhere in the lower zone is a hit (the context key
-        // and button are too, in the sim).
-        if (state.entities.comps.craft[who] && rec.targetTap) {
-          const h = canvas.getBoundingClientRect().height;
-          if (rec.targetTap.y > h * 0.5) pendingCommands.push({ type: 'craftStep' });
-          rec.targetTap = null;
-        }
-        // The trace and hold steps own the pointer: no walking, no dodge flick, and the sim is
-        // told where the pointer is, or whether it is down.
-        const cs0 = state.entities.comps.craft[who];
-        const st0 = cs0 ? STATIONS[cs0.station] : undefined;
-        if (cs0 && st0 && (st0.step === 'trace' || st0.step === 'hold')) {
-          const kb = input.sampler.keyboard.move();
-          rec.move = { x: 0, y: 0 };
-          rec.moveDir = null;
-          rec.full = false;
-          rec.dodge = null;
-          rec.targetTap = null;
-          if (st0.step === 'trace' && stepGeom) {
-            kbCursor = {
-              x: Math.min(1000, Math.max(0, kbCursor.x + kb.x * 18)),
-              y: Math.min(1000, Math.max(0, kbCursor.y + kb.y * 18)),
-            };
-            const g = stepGeom;
-            if (stepPtr.down)
-              pendingCommands.push({ type: 'craftPoint', ...stepPoint(stepPtr, g, g.k) });
-            else if (kb.x !== 0 || kb.y !== 0)
-              pendingCommands.push({ type: 'craftPoint', x: kbCursor.x, y: kbCursor.y });
-          } else if (st0.step === 'hold') {
+          shieldWorn = hasShield(state, who);
+          mapper.guardToggle = settings.get().guardToggle;
+          // During a craft's step one tap anywhere in the lower zone is a hit (the context key
+          // and button are too, in the sim).
+          if (state.entities.comps.craft[who] && rec.targetTap) {
+            const h = canvas.getBoundingClientRect().height;
+            if (rec.targetTap.y > h * 0.5) pendingCommands.push({ type: 'craftStep' });
+            rec.targetTap = null;
+          }
+          // The trace and hold steps own the pointer: no walking, no dodge flick, and the sim is
+          // told where the pointer is, or whether it is down.
+          const cs0 = state.entities.comps.craft[who];
+          const st0 = cs0 ? STATIONS[cs0.station] : undefined;
+          if (cs0 && st0 && (st0.step === 'trace' || st0.step === 'hold')) {
+            const kb = input.sampler.keyboard.move();
+            rec.move = { x: 0, y: 0 };
+            rec.moveDir = null;
+            rec.full = false;
+            rec.dodge = null;
+            rec.targetTap = null;
+            if (st0.step === 'trace' && stepGeom) {
+              kbCursor = {
+                x: Math.min(1000, Math.max(0, kbCursor.x + kb.x * 18)),
+                y: Math.min(1000, Math.max(0, kbCursor.y + kb.y * 18)),
+              };
+              const g = stepGeom;
+              if (stepPtr.down)
+                pendingCommands.push({ type: 'craftPoint', ...stepPoint(stepPtr, g, g.k) });
+              else if (kb.x !== 0 || kb.y !== 0)
+                pendingCommands.push({ type: 'craftPoint', x: kbCursor.x, y: kbCursor.y });
+            } else if (st0.step === 'hold') {
+              const want = stepPtr.down || input.sampler.keyboard.contextHeld();
+              if (want !== holdSent) {
+                holdSent = want;
+                pendingCommands.push({ type: 'craftHold', on: want });
+              }
+            }
+          } else {
+            holdSent = false;
+            kbCursor = { x: 500, y: 500 };
+          }
+          // A fish on the line (M6-05): the pointer anywhere, or the context key, holds the line.
+          // The walk, the flick and the lock are off while it fights, so a thumb on the screen only reels.
+          const fish0 = state.entities.comps.gather[who]?.fish;
+          if (fish0 && fish0.phase === 'reel') {
+            rec.move = { x: 0, y: 0 };
+            rec.moveDir = null;
+            rec.full = false;
+            rec.dodge = null;
+            rec.targetTap = null;
             const want = stepPtr.down || input.sampler.keyboard.contextHeld();
-            if (want !== holdSent) {
-              holdSent = want;
-              pendingCommands.push({ type: 'craftHold', on: want });
+            if (want !== reelSent) {
+              reelSent = want;
+              pendingCommands.push({ type: 'reel', on: want });
+            }
+          } else if (reelSent) {
+            reelSent = false;
+            pendingCommands.push({ type: 'reel', on: false });
+          }
+          mapper.syncGuard(state.entities.comps.fighter[who]?.guard === true);
+          if (rec.menu) menu.toggle();
+          if (rec.bag) menu.toggle('bag');
+          // The quick slot (G4 playtest): a tap uses its item, a long press steps it on.
+          if (rec.quickNext) {
+            const inv = state.entities.comps.inventory[who];
+            const next = quickNext(inv, settings.get());
+            if (next && next !== quickItem(inv, settings.get())) {
+              settings.set({ quickPick: next });
+              router.post({
+                lane: 'floater',
+                text: ITEM_STRINGS[ITEMS[next]?.nameKey ?? ''] ?? next,
+                key: 'quick',
+              });
             }
           }
-        } else {
-          holdSent = false;
-          kbCursor = { x: 500, y: 500 };
-        }
-        // A fish on the line (M6-05): the pointer anywhere, or the context key, holds the line.
-        // The walk, the flick and the lock are off while it fights, so a thumb on the screen only reels.
-        const fish0 = state.entities.comps.gather[who]?.fish;
-        if (fish0 && fish0.phase === 'reel') {
-          rec.move = { x: 0, y: 0 };
-          rec.moveDir = null;
-          rec.full = false;
-          rec.dodge = null;
-          rec.targetTap = null;
-          const want = stepPtr.down || input.sampler.keyboard.contextHeld();
-          if (want !== reelSent) {
-            reelSent = want;
-            pendingCommands.push({ type: 'reel', on: want });
+          if (rec.quick) {
+            const inv = state.entities.comps.inventory[who];
+            const item = quickItem(inv, settings.get());
+            const slot = item ? quickSlotOf(inv, item) : -1;
+            if (slot >= 0) pendingCommands.push({ type: 'use', slot });
           }
-        } else if (reelSent) {
-          reelSent = false;
-          pendingCommands.push({ type: 'reel', on: false });
-        }
-        mapper.syncGuard(state.entities.comps.fighter[who]?.guard === true);
-        if (rec.menu) menu.toggle();
-        if (rec.bag) menu.toggle('bag');
-        // The quick slot (G4 playtest): a tap uses its item, a long press steps it on.
-        if (rec.quickNext) {
-          const inv = state.entities.comps.inventory[who];
-          const next = quickNext(inv, settings.get());
-          if (next && next !== quickItem(inv, settings.get())) {
-            settings.set({ quickPick: next });
-            router.post({
-              lane: 'floater',
-              text: ITEM_STRINGS[ITEMS[next]?.nameKey ?? ''] ?? next,
-              key: 'quick',
-            });
+          const trustedNow = clock.trustedNow();
+          stepWorld(state, who, {
+            commands: [...pendingCommands.splice(0), ...mapper.map(rec)],
+            worldTick: worldNow(),
+            // Dev builds can put the crowd to sleep (`?crowd=0`), for frame-budget comparisons.
+            ...(crowdOff
+              ? {}
+              : {
+                  clock: {
+                    nowMs: trustedNow + localShiftMs,
+                    epochMs: worldEpoch,
+                    tzOffsetMin: tzOffset(trustedNow),
+                  },
+                }),
+          });
+          {
+            // Hints are notices with a glyph (design/09): posted once, retracted when acted on.
+            const hint = state.entities.comps.journal[who]?.hint?.id.replace('hint.', '') ?? null;
+            if (hint !== shownHint) {
+              if (shownHint) router.retract(`hint.${shownHint}`);
+              const text = hint ? (UI_STRINGS.hints as Record<string, string>)[hint] : undefined;
+              if (hint && text) router.post({ lane: 'hint', text, key: `hint.${hint}` });
+              shownHint = hint;
+            }
           }
-        }
-        if (rec.quick) {
-          const inv = state.entities.comps.inventory[who];
-          const item = quickItem(inv, settings.get());
-          const slot = item ? quickSlotOf(inv, item) : -1;
-          if (slot >= 0) pendingCommands.push({ type: 'use', slot });
-        }
-        const trustedNow = clock.trustedNow();
-        stepWorld(state, who, {
-          commands: [...pendingCommands.splice(0), ...mapper.map(rec)],
-          worldTick: worldNow(),
-          // Dev builds can put the crowd to sleep (`?crowd=0`), for frame-budget comparisons.
-          ...(crowdOff
-            ? {}
-            : {
-                clock: {
-                  nowMs: trustedNow + localShiftMs,
-                  epochMs: worldEpoch,
-                  tzOffsetMin: tzOffset(trustedNow),
-                },
-              }),
-        });
-        {
-          // Hints are notices with a glyph (design/09): posted once, retracted when acted on.
-          const hint = state.entities.comps.journal[who]?.hint?.id.replace('hint.', '') ?? null;
-          if (hint !== shownHint) {
-            if (shownHint) router.retract(`hint.${shownHint}`);
-            const text = hint ? (UI_STRINGS.hints as Record<string, string>)[hint] : undefined;
-            if (hint && text) router.post({ lane: 'hint', text, key: `hint.${hint}` });
-            shownHint = hint;
+          if (state.tick - lastSaveTick >= AUTOSAVE_TICKS) {
+            lastSaveTick = state.tick;
+            requestSave('timer');
+            if (state.tick / 30 >= PERSIST_AFTER_SECONDS) askPersistence();
           }
-        }
-        if (state.tick - lastSaveTick >= AUTOSAVE_TICKS) {
-          lastSaveTick = state.tick;
-          requestSave('timer');
-          if (state.tick / 30 >= PERSIST_AFTER_SECONDS) askPersistence();
-        }
-        const now = performance.now();
-        feedback.onEvents(state.events.list, now, centerOf, who, settings.get().reducedMotion);
-        {
-          const ids = identitiesOf(state.seed);
-          for (const e of state.events.list) {
-            if (e.type === 'travelerInspect') travelerCard.open(profileOf(state, e.slot), state);
-            else if (e.type === 'mailOpened') mailSheet.open();
-            else if (e.type === 'partyBoardOpened') partySheet.open();
-            else if (e.type === 'guildHallOpened') guildSheet.open(e.hall);
-            else if (e.type === 'pitBoardOpened') pitSheet.open();
-            // Farming (M6-02): the plot sheet, and a word when something cannot be done.
-            else if (e.type === 'plotOpened') plotSheet.open(e.plot);
-            // Housing (M6-13): the offer on a house door, and a word when a sale is refused.
-            else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
-            else if (e.type === 'houseDenied' && e.id === who)
-              notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
-            else if (e.type === 'visitorArrived' && e.who === who)
-              notices.toast(
-                FURNITURE_STRINGS.visit.arrived.replace(
-                  '{name}',
-                  identitiesOf(state.seed)[e.slot]?.handle ?? '',
-                ),
-                'visit.arrived',
-              );
-            else if (e.type === 'visitorSays' && e.who === who) {
-              const piece = (ITEM_STRINGS[`item.furn_${e.piece}.name`] ?? e.piece).toLowerCase();
-              const text = (FURNITURE_STRINGS.visit.lines[e.t] ?? '').replace('{furniture}', piece);
-              notices.toast(
-                `${identitiesOf(state.seed)[e.slot]?.handle ?? ''}: ${text}`,
-                `visit.says.${e.t}`,
-              );
-            } else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
-            else if (e.type === 'potGrowing' && e.who === who)
-              notices.toast(FURNITURE_STRINGS.piece.potGrowing, 'pot.growing');
-            else if (e.type === 'potHarvested' && e.who === who)
-              notices.toast(FURNITURE_STRINGS.piece.potHarvested, 'pot.harvested');
-            else if (e.type === 'houseBought' && e.id === who)
-              notices.toast(FURNITURE_STRINGS.house.bought, 'house.bought');
-            else if (e.type === 'farmRefused') {
-              const t = FARM_STRINGS.refused[e.why];
-              if (t) notices.toast(t);
-            } else if (e.type === 'canFilled') notices.toast(FARM_STRINGS.filled);
-            // Husbandry (M6-03): the pen sheet, an animal's card, and a word for each thing done.
-            else if (e.type === 'penOpened') penSheet.open(e.pen);
-            else if (e.type === 'penRefused') {
-              const t = PEN_STRINGS.refused[e.why];
-              if (t) notices.toast(t);
-            } else if (e.type === 'tended' && e.op === 'pet') penSheet.open(e.pen, e.slot);
-            else if (e.type === 'animalNamed') penSheet.open(e.pen);
-            else if (e.type === 'goodsCollected')
-              notices.toast(PEN_STRINGS.collected.replace('{n}', String(e.qty)));
-            else if (e.type === 'animalBought') {
-              const a = state.husbandry.pens[e.pen]?.animals.at(-1);
-              if (a)
+          const now = performance.now();
+          feedback.onEvents(state.events.list, now, centerOf, who, settings.get().reducedMotion);
+          {
+            const ids = identitiesOf(state.seed);
+            for (const e of state.events.list) {
+              if (e.type === 'travelerInspect') travelerCard.open(profileOf(state, e.slot), state);
+              else if (e.type === 'mailOpened') mailSheet.open();
+              else if (e.type === 'partyBoardOpened') partySheet.open();
+              else if (e.type === 'guildHallOpened') guildSheet.open(e.hall);
+              else if (e.type === 'pitBoardOpened') pitSheet.open();
+              // Farming (M6-02): the plot sheet, and a word when something cannot be done.
+              else if (e.type === 'plotOpened') plotSheet.open(e.plot);
+              // Housing (M6-13): the offer on a house door, and a word when a sale is refused.
+              else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
+              else if (e.type === 'houseDenied' && e.id === who)
+                notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
+              else if (e.type === 'visitorArrived' && e.who === who)
                 notices.toast(
-                  PEN_STRINGS.bought
-                    .replace('{name}', a.name)
-                    .replace('{kind}', ANIMAL_NAMES[e.kind]?.one ?? e.kind)
-                    .replace('{n}', String(e.pen + 1)),
+                  FURNITURE_STRINGS.visit.arrived.replace(
+                    '{name}',
+                    identitiesOf(state.seed)[e.slot]?.handle ?? '',
+                  ),
+                  'visit.arrived',
                 );
+              else if (e.type === 'visitorSays' && e.who === who) {
+                const piece = (ITEM_STRINGS[`item.furn_${e.piece}.name`] ?? e.piece).toLowerCase();
+                const text = (FURNITURE_STRINGS.visit.lines[e.t] ?? '').replace(
+                  '{furniture}',
+                  piece,
+                );
+                notices.toast(
+                  `${identitiesOf(state.seed)[e.slot]?.handle ?? ''}: ${text}`,
+                  `visit.says.${e.t}`,
+                );
+              } else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
+              else if (e.type === 'potGrowing' && e.who === who)
+                notices.toast(FURNITURE_STRINGS.piece.potGrowing, 'pot.growing');
+              else if (e.type === 'potHarvested' && e.who === who)
+                notices.toast(FURNITURE_STRINGS.piece.potHarvested, 'pot.harvested');
+              else if (e.type === 'houseBought' && e.id === who)
+                notices.toast(FURNITURE_STRINGS.house.bought, 'house.bought');
+              else if (e.type === 'farmRefused') {
+                const t = FARM_STRINGS.refused[e.why];
+                if (t) notices.toast(t);
+              } else if (e.type === 'canFilled') notices.toast(FARM_STRINGS.filled);
+              // Husbandry (M6-03): the pen sheet, an animal's card, and a word for each thing done.
+              else if (e.type === 'penOpened') penSheet.open(e.pen);
+              else if (e.type === 'penRefused') {
+                const t = PEN_STRINGS.refused[e.why];
+                if (t) notices.toast(t);
+              } else if (e.type === 'tended' && e.op === 'pet') penSheet.open(e.pen, e.slot);
+              else if (e.type === 'animalNamed') penSheet.open(e.pen);
+              else if (e.type === 'goodsCollected')
+                notices.toast(PEN_STRINGS.collected.replace('{n}', String(e.qty)));
+              else if (e.type === 'animalBought') {
+                const a = state.husbandry.pens[e.pen]?.animals.at(-1);
+                if (a)
+                  notices.toast(
+                    PEN_STRINGS.bought
+                      .replace('{name}', a.name)
+                      .replace('{kind}', ANIMAL_NAMES[e.kind]?.one ?? e.kind)
+                      .replace('{n}', String(e.pen + 1)),
+                  );
+              }
+              // Cooking (M6-04).
+              else if (e.type === 'campMeal' && e.who === who) notices.toast(COOK_STRINGS.campMeal);
+              else if (e.type === 'milled') notices.toast(COOK_STRINGS.milled);
+              else if (e.type === 'foodShared')
+                notices.toast(
+                  COOK_STRINGS.shared
+                    .replace('{item}', ITEM_STRINGS[`${e.item}.name`] ?? e.item)
+                    .replace('{handle}', identitiesOf(state.seed)[e.slot]?.handle ?? ''),
+                );
+              else if (e.type === 'seedLearned')
+                notices.toast(
+                  FARM_STRINGS.learned.replace('{crop}', CROP_NAMES[e.crop]?.crop ?? e.crop),
+                );
+              else if (e.type === 'giantGrew') notices.toast(FARM_STRINGS.giantGrew);
+              else if (e.type === 'marketOpened') marketSheet.open();
+              else if (e.type === 'stallOpened') stallSheet.open(e.stall);
+              else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
+              else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
+              // World events (M5-11): announced and begun in the System channel.
+              else if (e.type === 'worldEventSoon') {
+                const t = EVENT_STRINGS.soon[e.kind];
+                if (t)
+                  router.post({
+                    lane: 'chat',
+                    channel: 'system',
+                    text: t.replace('{m}', String(e.inMin)),
+                  });
+              } else if (e.type === 'worldEventStarted') {
+                const t = EVENT_STRINGS.started[e.kind];
+                if (t)
+                  router.post({
+                    lane: 'chat',
+                    channel: 'system',
+                    text: t.replace('{place}', PLACE_NAMES[e.site] ?? 'Hearthford'),
+                  });
+              } else if (e.type === 'raidEnded')
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: e.won ? EVENT_STRINGS.raidWon : EVENT_STRINGS.raidLost,
+                });
+              else if (e.type === 'eventRewarded')
+                notices.toast(EVENT_STRINGS.reward.replace('{coin}', String(e.coin)));
+              else if (e.type === 'invasionRenown') notices.toast(EVENT_STRINGS.renown);
+              else if (e.type === 'marketSold')
+                notices.toast(
+                  MARKET_STRINGS.sold
+                    .replace('{qty}', String(e.qty))
+                    .replace('{item}', ITEM_STRINGS[`${e.item}.name`] ?? e.item),
+                );
+              else if (e.type === 'pitHonor')
+                notices.toast(
+                  PIT_STRINGS.honorEarned.replace('{honor}', PIT_HONOR_NAMES[e.tier] ?? ''),
+                );
+              else if (e.type === 'guildJoined' || e.type === 'guildLeft') {
+                const name = GUILDS.find((g) => g.id === e.guild)?.name ?? '';
+                notices.toast(
+                  (e.type === 'guildJoined' ? GUILD_STRINGS.joined : GUILD_STRINGS.left).replace(
+                    '{guild}',
+                    name,
+                  ),
+                );
+                if (guildSheet.isOpen) guildSheet.refresh();
+              } else if (e.type === 'guildGoalDone')
+                notices.toast(GUILD_STRINGS.goalDone.replace('{coin}', String(e.coin)));
+              else if (e.type === 'partyLootRoll') partyFrames.showRoll(state, e, now);
+              else if (partySheet.isOpen && (e.type === 'partyJoined' || e.type === 'partyLeft'))
+                partySheet.refresh();
+              else if (e.type === 'mailArrived') notices.toast(MAIL_STRINGS.arrived);
+              else if (e.type === 'duelStarted') notices.toast(FRIEND_STRINGS.duel.begins);
+              else if (e.type === 'duelEnded')
+                notices.toast(
+                  e.result === 'player'
+                    ? FRIEND_STRINGS.duel.won
+                    : e.result === 'traveler'
+                      ? FRIEND_STRINGS.duel.lost
+                      : FRIEND_STRINGS.duel.draw,
+                );
+              else if (e.type === 'travelerSpoke') {
+                router.post({
+                  lane: 'chat',
+                  from: ids[e.slot]?.handle ?? 'someone',
+                  text: chatDebug ? `${e.text} [${e.template} ${e.source}]` : e.text,
+                  channel: e.channel,
+                });
+                if (e.chips.length > 0)
+                  messageView.offer({
+                    slot: e.slot,
+                    from: ids[e.slot]?.handle ?? 'someone',
+                    chips: e.chips,
+                    channel: e.channel === 'whisper' ? 'whisper' : 'local',
+                    until: performance.now() + UI_BALANCE.messages.chipShowMs,
+                  });
+              } else if (e.type === 'playerSpoke')
+                router.post({
+                  lane: 'chat',
+                  from: 'You',
+                  text: e.text,
+                  channel: e.channel,
+                });
             }
-            // Cooking (M6-04).
-            else if (e.type === 'campMeal' && e.who === who) notices.toast(COOK_STRINGS.campMeal);
-            else if (e.type === 'milled') notices.toast(COOK_STRINGS.milled);
-            else if (e.type === 'foodShared')
-              notices.toast(
-                COOK_STRINGS.shared
-                  .replace('{item}', ITEM_STRINGS[`${e.item}.name`] ?? e.item)
-                  .replace('{handle}', identitiesOf(state.seed)[e.slot]?.handle ?? ''),
-              );
-            else if (e.type === 'seedLearned')
-              notices.toast(
-                FARM_STRINGS.learned.replace('{crop}', CROP_NAMES[e.crop]?.crop ?? e.crop),
-              );
-            else if (e.type === 'giantGrew') notices.toast(FARM_STRINGS.giantGrew);
-            else if (e.type === 'marketOpened') marketSheet.open();
-            else if (e.type === 'stallOpened') stallSheet.open(e.stall);
-            else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
-            else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
-            // World events (M5-11): announced and begun in the System channel.
-            else if (e.type === 'worldEventSoon') {
-              const t = EVENT_STRINGS.soon[e.kind];
-              if (t)
-                router.post({
-                  lane: 'chat',
-                  channel: 'system',
-                  text: t.replace('{m}', String(e.inMin)),
-                });
-            } else if (e.type === 'worldEventStarted') {
-              const t = EVENT_STRINGS.started[e.kind];
-              if (t)
-                router.post({
-                  lane: 'chat',
-                  channel: 'system',
-                  text: t.replace('{place}', PLACE_NAMES[e.site] ?? 'Hearthford'),
-                });
-            } else if (e.type === 'raidEnded')
+          }
+          for (const e of state.events.list) {
+            const c = calloutFor(state, who, e);
+            if (c) feedback.callout(c.id, c.text, c.boss ? HURT : GOLD, now);
+          }
+          if (!settings.get().reducedMotion) {
+            const w = workOf();
+            if (w)
+              for (const e of state.events.list)
+                if (
+                  (e.type === 'craftTap' && e.id === who) ||
+                  ((e.type === 'gatherSwing' || e.type === 'gatherResolved') &&
+                    e.id === who &&
+                    e.sweet)
+                )
+                  sparks.push({ x: w.x, y: w.y, born: now });
+          }
+          skillFeed.ingest(state.events.list, who);
+          // Redress on any change of gear, taking an item off included, so an unarmed avatar holds nothing.
+          if (
+            state.events.list.some(
+              (ev) => (ev.type === 'equipped' || ev.type === 'unequipped') && ev.id === who,
+            )
+          )
+            player.draw(
+              dollWithGear(baseDoll, state.entities.comps.inventory[who]?.equipment ?? startGear),
+            );
+          for (const e of state.events.list) {
+            if (e.type === 'roomChanged' && e.who === who) {
+              const tx = Math.floor(apos.x / 256 / TILE_PX);
+              const ty = Math.floor((apos.y / 256 - 1) / TILE_PX);
+              enterRoom(roomAt(tx, ty) ?? regionRoom);
+              fadeAt = performance.now();
+              requestSave('transition');
+            } else if (e.type === 'trialPassed' && e.id === who) askPersistence();
+            else if (e.type === 'itemPickedUp' && e.id === who)
               router.post({
-                lane: 'chat',
-                channel: 'system',
-                text: e.won ? EVENT_STRINGS.raidWon : EVENT_STRINGS.raidLost,
+                lane: 'floater',
+                text: ITEM_STRINGS[ITEMS[e.item]?.nameKey ?? ''] ?? e.item,
+                key: e.item,
+                amount: e.qty,
               });
-            else if (e.type === 'eventRewarded')
-              notices.toast(EVENT_STRINGS.reward.replace('{coin}', String(e.coin)));
-            else if (e.type === 'invasionRenown') notices.toast(EVENT_STRINGS.renown);
-            else if (e.type === 'marketSold')
+            else if (e.type === 'gatherResolved' && e.id === who) lastGatherQty = e.qty;
+            else if (e.type === 'gatherBite' && e.id === who)
+              notices.toast(FISH_STRINGS.bite, 'fish.bite');
+            else if (e.type === 'fishHooked' && e.id === who)
+              notices.toast(FISH_STRINGS.hooked, 'fish.hooked');
+            else if (e.type === 'furnitureDenied' && e.id === who)
               notices.toast(
-                MARKET_STRINGS.sold
-                  .replace('{qty}', String(e.qty))
-                  .replace('{item}', ITEM_STRINGS[`${e.item}.name`] ?? e.item),
+                FURNITURE_STRINGS.denied[e.reason] ?? FURNITURE_STRINGS.denied.taken ?? '',
+                'furniture.denied',
               );
-            else if (e.type === 'pitHonor')
+            else if (e.type === 'furniturePlaced' && e.id === who)
               notices.toast(
-                PIT_STRINGS.honorEarned.replace('{honor}', PIT_HONOR_NAMES[e.tier] ?? ''),
+                FURNITURE_STRINGS.placedToast.replace(
+                  '{item}',
+                  itemName(PIECE_BY_ID[e.piece]?.item ?? ''),
+                ),
+                'furniture.placed',
               );
-            else if (e.type === 'guildJoined' || e.type === 'guildLeft') {
-              const name = GUILDS.find((g) => g.id === e.guild)?.name ?? '';
+            else if (e.type === 'furnitureStored' && e.id === who)
               notices.toast(
-                (e.type === 'guildJoined' ? GUILD_STRINGS.joined : GUILD_STRINGS.left).replace(
-                  '{guild}',
-                  name,
+                FURNITURE_STRINGS.storedToast.replace(
+                  '{item}',
+                  itemName(PIECE_BY_ID[e.piece]?.item ?? ''),
+                ),
+                'furniture.stored',
+              );
+            else if (e.type === 'fishBaited' && e.id === who)
+              notices.toast(FISH_STRINGS.baited, 'fish.baited');
+            else if (e.type === 'fishLost' && e.id === who)
+              notices.toast(
+                e.reason === 'slow' ? FISH_STRINGS.lostSlow : FISH_STRINGS.lostTired,
+                'fish.lost',
+              );
+            else if (e.type === 'fishLanded' && e.id === who && e.record)
+              notices.toast(
+                FISH_STRINGS.newBest
+                  .replace('{item}', itemName(e.item))
+                  .replace('{cm}', String(e.size)),
+                `fish.best.${e.item}`,
+              );
+            else if (e.type === 'gathered' && e.id === who)
+              notices.toast(
+                (e.tag === 'fishing' ? W_STR.caught : W_STR.gathered)
+                  .replace('{n}', String(lastGatherQty))
+                  .replace('{item}', itemName(e.item)),
+                `gather.${e.item}`,
+              );
+            else if (e.type === 'denied' && e.id === who)
+              notices.toast(
+                {
+                  cooldown: W_STR.deniedCooldown,
+                  stamina: W_STR.deniedStamina,
+                  focus: W_STR.deniedFocus,
+                  requires: W_STR.deniedRequires,
+                  skill: W_STR.deniedSkill,
+                  locked: W_STR.deniedLocked,
+                  ammo: W_STR.deniedAmmo,
+                }[e.reason],
+                `denied.${e.reason}`,
+              );
+            else if (e.type === 'signRead' && e.who === who)
+              notices.toast(SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? '', e.kind);
+            else if (e.type === 'roomReset' && e.who === who)
+              notices.toast(e.count > 0 ? W_STR.roomReset : W_STR.roomResetNone);
+            else if (e.type === 'doorLocked') notices.toast(W_STR.locked);
+            else if (e.type === 'doorOpened') {
+              openedAt.set(e.id, performance.now());
+              notices.toast(W_STR.unlocked);
+            } else if (e.type === 'chestOpened') {
+              openedAt.set(e.id, performance.now());
+              const def = FIXTURES[state.entities.comps.fixture[e.id]?.kind ?? ''];
+              const parts = (def?.loot?.items ?? []).map((l) =>
+                l.qty > 1 ? `${l.qty} ${itemName(l.item)}` : itemName(l.item),
+              );
+              if (def?.loot?.coin) parts.push(W_STR.coin.replace('{n}', String(def.loot.coin)));
+              notices.toast(
+                parts.length
+                  ? W_STR.chestFound.replace('{items}', parts.join(', '))
+                  : W_STR.chestEmpty,
+              );
+            } else if (e.type === 'slideOpened') {
+              openedAt.set(e.id, performance.now());
+              notices.toast(W_STR.slid);
+            } else if (e.type === 'shortcutOpened') notices.toast(W_STR.shortcut);
+            else if (e.type === 'pathEarned' && e.who === who) {
+              const def = PATHS[e.path];
+              notices.toast(
+                `${fill(UI_STRINGS.rest.banner, { name: PATH_STRINGS[def?.nameKey ?? ''] ?? e.path })}. ${PATH_STRINGS[def?.giftKey ?? ''] ?? ''}`,
+              );
+            } else if (e.type === 'techniqueLearned' && e.who === who)
+              notices.toast(
+                W_STR.learned.replace(
+                  '{name}',
+                  TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique,
                 ),
               );
-              if (guildSheet.isOpen) guildSheet.refresh();
-            } else if (e.type === 'guildGoalDone')
-              notices.toast(GUILD_STRINGS.goalDone.replace('{coin}', String(e.coin)));
-            else if (e.type === 'partyLootRoll') partyFrames.showRoll(state, e, now);
-            else if (partySheet.isOpen && (e.type === 'partyJoined' || e.type === 'partyLeft'))
-              partySheet.refresh();
-            else if (e.type === 'mailArrived') notices.toast(MAIL_STRINGS.arrived);
-            else if (e.type === 'duelStarted') notices.toast(FRIEND_STRINGS.duel.begins);
-            else if (e.type === 'duelEnded')
+            else if (e.type === 'skillAwakened' && e.id === who)
+              notices.toast(W_STR.awakens.replace('{skill}', SKILLS[e.skill]?.name ?? e.skill));
+            else if (e.type === 'itemStolen' && e.who === who)
+              notices.toast(W_STR.stolen.replace('{item}', itemName(e.item)), 'stolen');
+            else if (e.type === 'itemReturned' && e.who === who)
+              notices.toast(W_STR.returned.replace('{item}', itemName(e.item)), 'returned');
+            else if (tamingToast(state, e, who) !== null)
+              notices.toast(tamingToast(state, e, who)!);
+            else if (homesteadToast(state, e, who) !== null)
+              notices.toast(homesteadToast(state, e, who)!);
+            else if (fairToast(state, e, who) !== null) notices.toast(fairToast(state, e, who)!);
+            else if (e.type === 'bagGrew' && e.who === who)
+              notices.toast(W_STR.bagGrew.replace('{n}', String(e.slots)));
+            else if (e.type === 'bagOverflow' && e.id === who) {
               notices.toast(
-                e.result === 'player'
-                  ? FRIEND_STRINGS.duel.won
-                  : e.result === 'traveler'
-                    ? FRIEND_STRINGS.duel.lost
-                    : FRIEND_STRINGS.duel.draw,
+                W_STR.bagOverflow.replace('{n}', String(e.qty)).replace('{item}', itemName(e.item)),
               );
-            else if (e.type === 'travelerSpoke') {
-              router.post({
-                lane: 'chat',
-                from: ids[e.slot]?.handle ?? 'someone',
-                text: chatDebug ? `${e.text} [${e.template} ${e.source}]` : e.text,
-                channel: e.channel,
-              });
-              if (e.chips.length > 0)
-                messageView.offer({
-                  slot: e.slot,
-                  from: ids[e.slot]?.handle ?? 'someone',
-                  chips: e.chips,
-                  channel: e.channel === 'whisper' ? 'whisper' : 'local',
-                  until: performance.now() + UI_BALANCE.messages.chipShowMs,
-                });
-            } else if (e.type === 'playerSpoke')
-              router.post({
-                lane: 'chat',
-                from: 'You',
-                text: e.text,
-                channel: e.channel,
-              });
-          }
-        }
-        for (const e of state.events.list) {
-          const c = calloutFor(state, who, e);
-          if (c) feedback.callout(c.id, c.text, c.boss ? HURT : GOLD, now);
-        }
-        if (!settings.get().reducedMotion) {
-          const w = workOf();
-          if (w)
-            for (const e of state.events.list)
-              if (
-                (e.type === 'craftTap' && e.id === who) ||
-                ((e.type === 'gatherSwing' || e.type === 'gatherResolved') &&
-                  e.id === who &&
-                  e.sweet)
-              )
-                sparks.push({ x: w.x, y: w.y, born: now });
-        }
-        skillFeed.ingest(state.events.list, who);
-        // Redress on any change of gear, taking an item off included, so an unarmed avatar holds nothing.
-        if (
-          state.events.list.some(
-            (ev) => (ev.type === 'equipped' || ev.type === 'unequipped') && ev.id === who,
-          )
-        )
-          player.draw(
-            dollWithGear(baseDoll, state.entities.comps.inventory[who]?.equipment ?? startGear),
-          );
-        for (const e of state.events.list) {
-          if (e.type === 'roomChanged' && e.who === who) {
-            const tx = Math.floor(apos.x / 256 / TILE_PX);
-            const ty = Math.floor((apos.y / 256 - 1) / TILE_PX);
-            enterRoom(roomAt(tx, ty) ?? regionRoom);
-            fadeAt = performance.now();
-            requestSave('transition');
-          } else if (e.type === 'trialPassed' && e.id === who) askPersistence();
-          else if (e.type === 'itemPickedUp' && e.id === who)
-            router.post({
-              lane: 'floater',
-              text: ITEM_STRINGS[ITEMS[e.item]?.nameKey ?? ''] ?? e.item,
-              key: e.item,
-              amount: e.qty,
-            });
-          else if (e.type === 'gatherResolved' && e.id === who) lastGatherQty = e.qty;
-          else if (e.type === 'gatherBite' && e.id === who)
-            notices.toast(FISH_STRINGS.bite, 'fish.bite');
-          else if (e.type === 'fishHooked' && e.id === who)
-            notices.toast(FISH_STRINGS.hooked, 'fish.hooked');
-          else if (e.type === 'furnitureDenied' && e.id === who)
-            notices.toast(
-              FURNITURE_STRINGS.denied[e.reason] ?? FURNITURE_STRINGS.denied.taken ?? '',
-              'furniture.denied',
-            );
-          else if (e.type === 'furniturePlaced' && e.id === who)
-            notices.toast(
-              FURNITURE_STRINGS.placedToast.replace(
-                '{item}',
-                itemName(PIECE_BY_ID[e.piece]?.item ?? ''),
-              ),
-              'furniture.placed',
-            );
-          else if (e.type === 'furnitureStored' && e.id === who)
-            notices.toast(
-              FURNITURE_STRINGS.storedToast.replace(
-                '{item}',
-                itemName(PIECE_BY_ID[e.piece]?.item ?? ''),
-              ),
-              'furniture.stored',
-            );
-          else if (e.type === 'fishBaited' && e.id === who)
-            notices.toast(FISH_STRINGS.baited, 'fish.baited');
-          else if (e.type === 'fishLost' && e.id === who)
-            notices.toast(
-              e.reason === 'slow' ? FISH_STRINGS.lostSlow : FISH_STRINGS.lostTired,
-              'fish.lost',
-            );
-          else if (e.type === 'fishLanded' && e.id === who && e.record)
-            notices.toast(
-              FISH_STRINGS.newBest
-                .replace('{item}', itemName(e.item))
-                .replace('{cm}', String(e.size)),
-              `fish.best.${e.item}`,
-            );
-          else if (e.type === 'gathered' && e.id === who)
-            notices.toast(
-              (e.tag === 'fishing' ? W_STR.caught : W_STR.gathered)
-                .replace('{n}', String(lastGatherQty))
-                .replace('{item}', itemName(e.item)),
-              `gather.${e.item}`,
-            );
-          else if (e.type === 'denied' && e.id === who)
-            notices.toast(
-              {
-                cooldown: W_STR.deniedCooldown,
-                stamina: W_STR.deniedStamina,
-                focus: W_STR.deniedFocus,
-                requires: W_STR.deniedRequires,
-                skill: W_STR.deniedSkill,
-                locked: W_STR.deniedLocked,
-                ammo: W_STR.deniedAmmo,
-              }[e.reason],
-              `denied.${e.reason}`,
-            );
-          else if (e.type === 'signRead' && e.who === who)
-            notices.toast(SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? '', e.kind);
-          else if (e.type === 'roomReset' && e.who === who)
-            notices.toast(e.count > 0 ? W_STR.roomReset : W_STR.roomResetNone);
-          else if (e.type === 'doorLocked') notices.toast(W_STR.locked);
-          else if (e.type === 'doorOpened') {
-            openedAt.set(e.id, performance.now());
-            notices.toast(W_STR.unlocked);
-          } else if (e.type === 'chestOpened') {
-            openedAt.set(e.id, performance.now());
-            const def = FIXTURES[state.entities.comps.fixture[e.id]?.kind ?? ''];
-            const parts = (def?.loot?.items ?? []).map((l) =>
-              l.qty > 1 ? `${l.qty} ${itemName(l.item)}` : itemName(l.item),
-            );
-            if (def?.loot?.coin) parts.push(W_STR.coin.replace('{n}', String(def.loot.coin)));
-            notices.toast(
-              parts.length
-                ? W_STR.chestFound.replace('{items}', parts.join(', '))
-                : W_STR.chestEmpty,
-            );
-          } else if (e.type === 'slideOpened') {
-            openedAt.set(e.id, performance.now());
-            notices.toast(W_STR.slid);
-          } else if (e.type === 'shortcutOpened') notices.toast(W_STR.shortcut);
-          else if (e.type === 'pathEarned' && e.who === who) {
-            const def = PATHS[e.path];
-            notices.toast(
-              `${fill(UI_STRINGS.rest.banner, { name: PATH_STRINGS[def?.nameKey ?? ''] ?? e.path })}. ${PATH_STRINGS[def?.giftKey ?? ''] ?? ''}`,
-            );
-          } else if (e.type === 'techniqueLearned' && e.who === who)
-            notices.toast(
-              W_STR.learned.replace(
-                '{name}',
-                TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique,
-              ),
-            );
-          else if (e.type === 'skillAwakened' && e.id === who)
-            notices.toast(W_STR.awakens.replace('{skill}', SKILLS[e.skill]?.name ?? e.skill));
-          else if (e.type === 'itemStolen' && e.who === who)
-            notices.toast(W_STR.stolen.replace('{item}', itemName(e.item)), 'stolen');
-          else if (e.type === 'itemReturned' && e.who === who)
-            notices.toast(W_STR.returned.replace('{item}', itemName(e.item)), 'returned');
-          else if (tamingToast(state, e, who) !== null) notices.toast(tamingToast(state, e, who)!);
-          else if (homesteadToast(state, e, who) !== null)
-            notices.toast(homesteadToast(state, e, who)!);
-          else if (fairToast(state, e, who) !== null) notices.toast(fairToast(state, e, who)!);
-          else if (e.type === 'bagGrew' && e.who === who)
-            notices.toast(W_STR.bagGrew.replace('{n}', String(e.slots)));
-          else if (e.type === 'bagOverflow' && e.id === who) {
-            notices.toast(
-              W_STR.bagOverflow.replace('{n}', String(e.qty)).replace('{item}', itemName(e.item)),
-            );
-            if (e.free <= ITEMS_BALANCE.storage.nearlyFull) notices.toast(W_STR.chestFilling);
-          } else if (e.type === 'bagBigEnough' && e.who === who) notices.toast(W_STR.bagBigEnough);
-          else if (e.type === 'manualKnown' && e.who === who)
-            notices.toast(
-              W_STR.manualKnown.replace(
-                '{name}',
-                TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique,
-              ),
-            );
-          else if (e.type === 'campSettled' && e.who === who) notices.toast(W_STR.campSettled);
-          else if (e.type === 'campSpent' && e.who === who) notices.toast(W_STR.campSpent);
-          else if (e.type === 'gateOpened') {
-            openedAt.set(e.id, performance.now());
-            notices.toast(W_STR.gate);
-          } else if (e.type === 'waystoneSet') {
-            notices.toast(W_STR.waystone);
-            // A second stone makes travel possible, so the Map opens on it (M4-07).
-            if ((state.map.waystones.filter((k) => k.startsWith(`${regionId}:`)).length ?? 0) > 1)
-              menu.open('map');
-          } else if (
-            (e.type === 'singularStep' || e.type === 'worldFirst') &&
-            singularBanner(state, who, e)
-          ) {
-            notices.toast(singularBanner(state, who, e) as string);
-          } else if (e.type === 'waystoneAttuned' && e.who === who) {
-            const n = MAP_STRINGS.waystones[e.stone as keyof typeof MAP_STRINGS.waystones];
-            if (n) notices.toast(fill(MAP_STRINGS.attunedToast, { name: n }));
-          } else if (e.type === 'traveled' && e.who === who) {
-            fadeAt = performance.now();
-            const n = MAP_STRINGS.waystones[e.to as keyof typeof MAP_STRINGS.waystones];
-            if (n) notices.toast(fill(MAP_STRINGS.arrived, { name: n }));
-            requestSave('transition');
-          } else if (e.type === 'mirrorOpened') mirror.open();
-          else if (e.type === 'tabletRead') {
-            input.sampler.releaseAll();
-            notices.openTablet(
-              state.entities.comps.fixture[e.id]?.kind === 'fixture.tw_order'
-                ? BELL_ORDER
-                : undefined,
-            );
-          }
-          if (
-            e.type === 'requestStarted' ||
-            e.type === 'requestReady' ||
-            e.type === 'trialOffered' ||
-            e.type === 'trialPassed'
-          )
-            giverMarkDirty = true;
-          talk.onEvent(e);
-          board.onEvent(e);
-          const sfx = sfxFor(e, who, (id) => {
-            const c = state.entities.comps.ai[id]?.creature;
-            return c ? CREATURES[c]?.sounds : undefined;
-          });
-          if (sfx) audio.playSfx(sfx);
-          const h = hapticFor(e, who);
-          if (h !== null) vibrate(h, settings.get().haptics);
-        }
-      }
-      // The board redraws when what it shows changes, such as the bag (POW-M4-22A).
-      board.update();
-      meter?.tickEnd(performance.now());
-    },
-    render: (alpha) => {
-      const now = performance.now();
-      meter?.frameBegin(now);
-      const dt = now - lastFrame;
-      lastFrame = now;
-      const fx = (prev.x + (apos.x - prev.x) * alpha) / 256;
-      const fy = (prev.y + (apos.y - prev.y) * alpha) / 256;
-      const pxX = Math.round(fx);
-      const pxY = Math.round(fy);
-      // Rooms follow the avatar wherever it is, including a respawn at a Waystone in another room.
-      if (!fly) {
-        const here = roomAt(Math.floor(pxX / TILE_PX), Math.floor((pxY - 1) / TILE_PX));
-        if (here && here.id !== room.id) {
-          enterRoom(here);
-          fadeAt = now;
-        }
-      }
-      streamer.update(chunkOfPx(pxX), chunkOfPx(pxY));
-      // A portal whose far side is in a chunk that is not loaded (the Rootway, under the region)
-      // gets that ground loaded while the avatar is still near it, so the step through is instant.
-      if (now > nextPortalScan) {
-        nextPortalScan = now + 250;
-        for (const id of state.entities.comps.fixture.keys()) {
-          const f = state.entities.comps.fixture[id];
-          const p = state.entities.comps.pos[id];
-          const def = f ? FIXTURES[f.kind] : undefined;
-          const to = def?.type === 'portal' && def.to ? FIXTURES[def.to]?.at : undefined;
-          if (!to || !p || Math.hypot(p.x / 256 - pxX, p.y / 256 - pxY) > 160) continue;
-          void streamer
-            .preload(Math.floor(to.x / CHUNK_TILES), Math.floor(to.y / CHUNK_TILES))
-            .catch(() => {});
-        }
-      }
-      camera.follow(pxX, pxY - 14, dt);
-      const shake = feedback.shake(now);
-      renderer.begin(camera.x + shake.x, camera.y + shake.y);
-      // A dark room shows nothing but telegraphs, and the avatar, until a torch is lit or a
-      // lantern is held (M4-08). The world is not drawn at all, so nothing leaks through.
-      const dark = !fly && !litFor(state, who);
-      if (dark) {
-        renderer.drawRect(Layer.Ground, camera.x, camera.y, renderer.width, renderer.height, DARK);
-      } else {
-        chunkRenderer.drawVisible(
-          renderer,
-          camera.x,
-          camera.y,
-          renderer.width,
-          renderer.height,
-          Math.floor(now / 500),
-          { x: pxX, y: pxY },
-          dt,
-        );
-        drawFixtures(now);
-        drawFairDressing();
-        drawClouds(now);
-        // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
-        // drawn: four bands of black cover the rest of the view.
-        if (!room.outdoors) {
-          const x0 = room.x0 * ROOM_PX;
-          const y0 = room.y0 * ROOM_PX;
-          const x1 = room.x1 * ROOM_PX;
-          const y1 = room.y1 * ROOM_PX;
-          const vx1 = camera.x + renderer.width;
-          const vy1 = camera.y + renderer.height;
-          const band = (x: number, y: number, w: number, h: number): void => {
-            if (w > 0 && h > 0) renderer.drawRect(Layer.Overhead, x, y, w, h, DARK);
-          };
-          band(camera.x, camera.y, renderer.width, y0 - camera.y);
-          band(camera.x, y1, renderer.width, vy1 - y1);
-          band(
-            camera.x,
-            Math.max(y0, camera.y),
-            x0 - camera.x,
-            Math.min(y1, vy1) - Math.max(y0, camera.y),
-          );
-          band(x1, Math.max(y0, camera.y), vx1 - x1, Math.min(y1, vy1) - Math.max(y0, camera.y));
-        }
-      }
-      // People: they stand still and turn to face you when you are close.
-      const marksOn = !dark && settings.get().showGiverMarks && !talkOpen;
-      if (
-        marksOn &&
-        (giverMarkDirty || state.tick - giverMarkTick >= UI_BALANCE.giverMarkRecheckTicks)
-      ) {
-        giverMarkMap = giverMarks(state, who);
-        giverMarkTick = state.tick;
-        giverMarkDirty = false;
-      }
-      for (const id of dark ? [] : state.entities.comps.npc.keys()) {
-        const n = state.entities.comps.npc[id];
-        const np = state.entities.comps.pos[id];
-        const def = n ? NPCS[n.id] : undefined;
-        if (!n || !np || !def) continue;
-        const dx = apos.x - np.x;
-        const dy = apos.y - np.y;
-        const near = Math.hypot(dx, dy) / 256 < 48;
-        const face = near
-          ? Math.abs(dx) > Math.abs(dy)
-            ? dx > 0
-              ? 2
-              : 6
-            : dy > 0
-              ? 4
-              : 0
-          : FACING[def.facing];
-        const a = animOf(`char.${n.id}`, 'idle', face);
-        const frame = atlas.animFrame(a, now);
-        renderer.drawSprite(
-          Layer.Objects,
-          frame,
-          Math.round(np.x / 256),
-          Math.round(np.y / 256),
-          atlas.animFlip(a),
-        );
-        // A mark over a person who wants to talk, centered 2 px above the doll's head. Never
-        // over the person being talked to, and never anywhere but on screen (design/02).
-        const mark = marksOn ? giverMarkMap.get(n.id) : undefined;
-        if (mark && talk.speaker !== n.id) {
-          const bob = settings.get().reducedMotion
-            ? 0
-            : Math.sin((now / 1000) * Math.PI * 2) > 0
-              ? -1
-              : 0;
-          renderer.drawSprite(
-            Layer.Overhead,
-            atlas.frame(mark === 'ready' ? 'ui.mark_ready' : 'ui.mark_offer', 'base'),
-            Math.round(np.x / 256),
-            Math.round(np.y / 256) - atlas.originY(frame) + 3 - 2 + bob,
-          );
-        }
-      }
-      // A mark over each rest point near the player, so a place to rest reads from a distance (M5-25).
-      if (marksOn)
-        for (const id of state.entities.comps.fixture.keys()) {
-          const fx = state.entities.comps.fixture[id];
-          const fp = state.entities.comps.pos[id];
-          if (!fx || !fp || FIXTURES[fx.kind]?.type !== 'rest') continue;
-          if (Math.hypot(apos.x - fp.x, apos.y - fp.y) / 256 > 20 * 16) continue;
-          const bob = settings.get().reducedMotion
-            ? 0
-            : Math.sin((now / 1000) * Math.PI * 2) > 0
-              ? -1
-              : 0;
-          renderer.drawSprite(
-            Layer.Overhead,
-            atlas.frame('ui.mark_rest', 'base'),
-            Math.round(fp.x / 256),
-            Math.round(fp.y / 256) - 12 - 2 + bob,
-          );
-        }
-      // Travelers near the player (M5-04): dolls, shimmers, and names in pixel text over their heads.
-      if (!dark && state.crowd) {
-        const ids = identitiesOf(state.seed);
-        const names = settings.get().showNames && !talkOpen;
-        const shim = TRAVELER_SHIMMER;
-        const visitor = visitorSpot(state);
-        const crowdViews = travelerViews(state);
-        if (visitor) {
-          const t = ids[visitor.slot]!;
-          crowdViews.push({
-            id: -1,
-            slot: visitor.slot,
-            x: visitor.x,
-            y: visitor.y,
-            face: 4,
-            anim: 'idle',
-            handle: t.handle,
-            title: '',
-            afk: false,
-            asleep: false,
-            look: t.look,
-            mode: 'stand',
-            glyph: '',
-            dy: 0,
-            group: 0,
-          });
-          crowdViews.sort((a, b) => a.y - b.y || a.slot - b.slot);
-        }
-        for (const tv of crowdViews) {
-          const doll = travelerDoll(tv.slot, tv.look);
-          const a = animOf(doll, tv.anim, tv.face);
-          const frame = atlas.animFrame(a, now);
-          const wx = Math.round(tv.x);
-          const wy = Math.round(tv.y);
-          renderer.drawSprite(Layer.Objects, frame, wx, wy + tv.dy, atlas.animFlip(a));
-          if (!names && !tv.glyph && !tv.asleep) continue;
-          const font = chooseTextRenderer({
-            text: tv.handle,
-            lines: 1,
-            physicalMmPerLogicalPx: vp.current.mmPerLogicalPx,
-          });
-          if (font.renderer !== 'pixel') continue;
-          const sx = wx - Math.round(camera.x + shake.x);
-          const head = wy + tv.dy - Math.round(camera.y + shake.y) - atlas.originY(frame) - 2;
-          // Baked labels: one draw each (the outline is part of the sprite), centered over the head.
-          let y = head - 9;
-          if (names) {
-            if (tv.title) {
-              const lh = fonts.small.bake(tv.title, GREY, DARK);
-              renderer.drawSprite(Layer.Hud, lh, sx - (atlas.width(lh) >> 1), y);
-              y -= 9;
+              if (e.free <= ITEMS_BALANCE.storage.nearlyFull) notices.toast(W_STR.chestFilling);
+            } else if (e.type === 'bagBigEnough' && e.who === who)
+              notices.toast(W_STR.bagBigEnough);
+            else if (e.type === 'manualKnown' && e.who === who)
+              notices.toast(
+                W_STR.manualKnown.replace(
+                  '{name}',
+                  TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique,
+                ),
+              );
+            else if (e.type === 'campSettled' && e.who === who) notices.toast(W_STR.campSettled);
+            else if (e.type === 'campSpent' && e.who === who) notices.toast(W_STR.campSpent);
+            else if (e.type === 'gateOpened') {
+              openedAt.set(e.id, performance.now());
+              notices.toast(W_STR.gate);
+            } else if (e.type === 'waystoneSet') {
+              notices.toast(W_STR.waystone);
+              // A second stone makes travel possible, so the Map opens on it (M4-07).
+              if ((state.map.waystones.filter((k) => k.startsWith(`${regionId}:`)).length ?? 0) > 1)
+                menu.open('map');
+            } else if (
+              (e.type === 'singularStep' || e.type === 'worldFirst') &&
+              singularBanner(state, who, e)
+            ) {
+              notices.toast(singularBanner(state, who, e) as string);
+            } else if (e.type === 'waystoneAttuned' && e.who === who) {
+              const n = MAP_STRINGS.waystones[e.stone as keyof typeof MAP_STRINGS.waystones];
+              if (n) notices.toast(fill(MAP_STRINGS.attunedToast, { name: n }));
+            } else if (e.type === 'traveled' && e.who === who) {
+              fadeAt = performance.now();
+              const n = MAP_STRINGS.waystones[e.to as keyof typeof MAP_STRINGS.waystones];
+              if (n) notices.toast(fill(MAP_STRINGS.arrived, { name: n }));
+              requestSave('transition');
+            } else if (e.type === 'mirrorOpened') mirror.open();
+            else if (e.type === 'tabletRead') {
+              input.sampler.releaseAll();
+              notices.openTablet(
+                state.entities.comps.fixture[e.id]?.kind === 'fixture.tw_order'
+                  ? BELL_ORDER
+                  : undefined,
+              );
             }
-            const nh = fonts.small.bake(tv.handle, INK, DARK);
-            renderer.drawSprite(Layer.Hud, nh, sx - (atlas.width(nh) >> 1), y);
-            y -= 9;
-          }
-          // Asleep: a small z that floats up and down beside the head (M5-31).
-          if (tv.asleep) {
-            const bob = Math.round(Math.sin(now / 350) * 1.5);
-            renderer.drawSprite(
-              Layer.Hud,
-              atlas.frame('ui.mark_snore', 'base'),
-              sx + 9,
-              head + 2 + bob,
-            );
-          }
-          // An emote shows as a glyph over the name, with its pose.
-          if (tv.glyph) {
-            const gh = fonts.small.bake(tv.glyph, GOLD, DARK);
-            renderer.drawSprite(Layer.Hud, gh, sx - (atlas.width(gh) >> 1), y);
+            if (
+              e.type === 'requestStarted' ||
+              e.type === 'requestReady' ||
+              e.type === 'trialOffered' ||
+              e.type === 'trialPassed'
+            )
+              giverMarkDirty = true;
+            talk.onEvent(e);
+            board.onEvent(e);
+            const sfx = sfxFor(e, who, (id) => {
+              const c = state.entities.comps.ai[id]?.creature;
+              return c ? CREATURES[c]?.sounds : undefined;
+            });
+            if (sfx) audio.playSfx(sfx);
+            const h = hapticFor(e, who);
+            if (h !== null) vibrate(h, settings.get().haptics);
           }
         }
-        // Logging in and out: the doll fades while a column of light rises and thins.
-        for (const fx of state.crowd.fx) {
-          const doll = travelerDoll(fx.slot, ids[fx.slot]!.look);
-          const a = animOf(doll, 'idle', fx.face);
-          const frame = atlas.animFrame(a, now);
-          const k = Math.min(shim.ticks - 1, fx.t);
-          const alpha = shim.alpha[fx.kind === 'in' ? k : shim.ticks - 1 - k] ?? 1;
-          const wx = Math.round(fx.x);
-          const wy = Math.round(fx.y);
-          const w = shim.column[k] ?? 1;
-          renderer.drawRect(
-            Layer.Objects,
-            wx - (w >> 1),
-            wy - 30,
-            w,
-            30,
-            PALETTE[shim.glow] as string,
-            0.45 * (1 - k / shim.ticks),
-            'lighter',
-          );
-          renderer.drawSprite(Layer.Objects, frame, wx, wy, atlas.animFlip(a), alpha);
+        // The board redraws when what it shows changes, such as the bag (POW-M4-22A).
+        board.update();
+        meter?.tickEnd(performance.now());
+      },
+      render: (alpha) => {
+        const now = performance.now();
+        meter?.frameBegin(now);
+        const dt = now - lastFrame;
+        lastFrame = now;
+        const fx = (prev.x + (apos.x - prev.x) * alpha) / 256;
+        const fy = (prev.y + (apos.y - prev.y) * alpha) / 256;
+        const pxX = Math.round(fx);
+        const pxY = Math.round(fy);
+        // Rooms follow the avatar wherever it is, including a respawn at a Waystone in another room.
+        if (!fly) {
+          const here = roomAt(Math.floor(pxX / TILE_PX), Math.floor((pxY - 1) / TILE_PX));
+          if (here && here.id !== room.id) {
+            enterRoom(here);
+            fadeAt = now;
+          }
         }
-      }
-      // The sky: weather particles, the tint of the hour and the weather, and the lights of the
-      // night. Under open sky only: caves, dungeons and houses keep their own light (M4-09).
-      const outdoors =
-        fly ||
-        room.outdoors === true ||
-        roomAt(Math.floor(pxX / TILE_PX), Math.floor((pxY - 1) / TILE_PX)) === null;
-      const sky: Weather = outdoors ? currentWeather(state) : 'clear';
-      weatherFx.update(dt, sky, renderer.width, renderer.height, now);
-      if (outdoors) {
-        const gx = camera.x + shake.x;
-        const gy = camera.y + shake.y;
-        weatherFx.draw(renderer, gx, gy, sky, now);
-        const sky2 = skyOverlays(state.worldTick, sky);
-        if (sky2.multiply)
-          renderer.drawRect(
-            Layer.Grade,
-            gx,
-            gy,
-            renderer.width,
-            renderer.height,
-            sky2.multiply,
-            1,
-            'multiply',
-          );
-        if (sky2.haze)
-          renderer.drawRect(
-            Layer.Grade,
-            gx,
-            gy,
-            renderer.width,
-            renderer.height,
-            sky2.haze.color,
-            sky2.haze.alpha,
-          );
-        const level = lightLevel(state.worldTick);
-        if (level > 0) {
-          const glow = (
-            x: number,
-            y: number,
-            def: { radius: number; color: number; alpha: number },
-          ): void => {
-            const flicker = 1 + 0.05 * Math.sin(now / 140 + x * 0.7);
-            renderer.drawLight(
-              Layer.Grade,
-              x,
-              y,
-              def.radius * flicker,
-              PALETTE[def.color] as string,
-              def.alpha * level,
-            );
-          };
-          lightIndex.forVisible(gx, gy, renderer.width, renderer.height, 64, (l) =>
-            glow(l.x, l.y, l.def),
-          );
+        streamer.update(chunkOfPx(pxX), chunkOfPx(pxY));
+        // A portal whose far side is in a chunk that is not loaded (the Rootway, under the region)
+        // gets that ground loaded while the avatar is still near it, so the step through is instant.
+        if (now > nextPortalScan) {
+          nextPortalScan = now + 250;
           for (const id of state.entities.comps.fixture.keys()) {
             const f = state.entities.comps.fixture[id];
-            const fp = state.entities.comps.pos[id];
-            const t = f ? FIXTURES[f.kind]?.type : undefined;
-            if (!f || !fp || (t !== 'waystone' && !(t === 'torch' && f.open))) continue;
-            glow(
-              Math.round(fp.x / 256),
-              Math.round(fp.y / 256) - 8,
-              LIGHTS.fixtures[t as string] as never,
+            const p = state.entities.comps.pos[id];
+            const def = f ? FIXTURES[f.kind] : undefined;
+            const to = def?.type === 'portal' && def.to ? FIXTURES[def.to]?.at : undefined;
+            if (!to || !p || Math.hypot(p.x / 256 - pxX, p.y / 256 - pxY) > 160) continue;
+            void streamer
+              .preload(Math.floor(to.x / CHUNK_TILES), Math.floor(to.y / CHUNK_TILES))
+              .catch(() => {});
+          }
+        }
+        camera.follow(pxX, pxY - 14, dt);
+        const shake = feedback.shake(now);
+        renderer.begin(camera.x + shake.x, camera.y + shake.y);
+        // A dark room shows nothing but telegraphs, and the avatar, until a torch is lit or a
+        // lantern is held (M4-08). The world is not drawn at all, so nothing leaks through.
+        const dark = !fly && !litFor(state, who);
+        if (dark) {
+          renderer.drawRect(
+            Layer.Ground,
+            camera.x,
+            camera.y,
+            renderer.width,
+            renderer.height,
+            DARK,
+          );
+        } else {
+          chunkRenderer.drawVisible(
+            renderer,
+            camera.x,
+            camera.y,
+            renderer.width,
+            renderer.height,
+            Math.floor(now / 500),
+            { x: pxX, y: pxY },
+            dt,
+          );
+          drawFixtures(now);
+          drawFairDressing();
+          drawClouds(now);
+          // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
+          // drawn: four bands of black cover the rest of the view.
+          if (!room.outdoors) {
+            const x0 = room.x0 * ROOM_PX;
+            const y0 = room.y0 * ROOM_PX;
+            const x1 = room.x1 * ROOM_PX;
+            const y1 = room.y1 * ROOM_PX;
+            const vx1 = camera.x + renderer.width;
+            const vy1 = camera.y + renderer.height;
+            const band = (x: number, y: number, w: number, h: number): void => {
+              if (w > 0 && h > 0) renderer.drawRect(Layer.Overhead, x, y, w, h, DARK);
+            };
+            band(camera.x, camera.y, renderer.width, y0 - camera.y);
+            band(camera.x, y1, renderer.width, vy1 - y1);
+            band(
+              camera.x,
+              Math.max(y0, camera.y),
+              x0 - camera.x,
+              Math.min(y1, vy1) - Math.max(y0, camera.y),
+            );
+            band(x1, Math.max(y0, camera.y), vx1 - x1, Math.min(y1, vy1) - Math.max(y0, camera.y));
+          }
+        }
+        // People: they stand still and turn to face you when you are close.
+        const marksOn = !dark && settings.get().showGiverMarks && !talkOpen;
+        if (
+          marksOn &&
+          (giverMarkDirty || state.tick - giverMarkTick >= UI_BALANCE.giverMarkRecheckTicks)
+        ) {
+          giverMarkMap = giverMarks(state, who);
+          giverMarkTick = state.tick;
+          giverMarkDirty = false;
+        }
+        for (const id of dark ? [] : state.entities.comps.npc.keys()) {
+          const n = state.entities.comps.npc[id];
+          const np = state.entities.comps.pos[id];
+          const def = n ? NPCS[n.id] : undefined;
+          if (!n || !np || !def) continue;
+          const dx = apos.x - np.x;
+          const dy = apos.y - np.y;
+          const near = Math.hypot(dx, dy) / 256 < 48;
+          const face = near
+            ? Math.abs(dx) > Math.abs(dy)
+              ? dx > 0
+                ? 2
+                : 6
+              : dy > 0
+                ? 4
+                : 0
+            : FACING[def.facing];
+          const a = animOf(`char.${n.id}`, 'idle', face);
+          const frame = atlas.animFrame(a, now);
+          renderer.drawSprite(
+            Layer.Objects,
+            frame,
+            Math.round(np.x / 256),
+            Math.round(np.y / 256),
+            atlas.animFlip(a),
+          );
+          // A mark over a person who wants to talk, centered 2 px above the doll's head. Never
+          // over the person being talked to, and never anywhere but on screen (design/02).
+          const mark = marksOn ? giverMarkMap.get(n.id) : undefined;
+          if (mark && talk.speaker !== n.id) {
+            const bob = settings.get().reducedMotion
+              ? 0
+              : Math.sin((now / 1000) * Math.PI * 2) > 0
+                ? -1
+                : 0;
+            renderer.drawSprite(
+              Layer.Overhead,
+              atlas.frame(mark === 'ready' ? 'ui.mark_ready' : 'ui.mark_offer', 'base'),
+              Math.round(np.x / 256),
+              Math.round(np.y / 256) - atlas.originY(frame) + 3 - 2 + bob,
             );
           }
-          if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
-            glow(pxX, pxY - 8, LIGHTS.lantern);
         }
-      }
-      drawTelegraphs(renderer, state);
-      drawWarnings(renderer, state);
-      drawCommitMarks(renderer, state);
-      if (!dark) drawItemsWorld();
-      const worked = workOf();
-      if (worked) {
-        const [bx, by, bw, bh] = worked.box as [number, number, number, number];
-        renderer.drawRect(Layer.Overhead, bx, by, bw, 1, GOLD);
-        renderer.drawRect(Layer.Overhead, bx, by + bh - 1, bw, 1, GOLD);
-        renderer.drawRect(Layer.Overhead, bx, by + 1, 1, bh - 2, GOLD);
-        renderer.drawRect(Layer.Overhead, bx + bw - 1, by + 1, 1, bh - 2, GOLD);
-      }
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i] as (typeof sparks)[number];
-        const age = (now - sp.born) / UI_BALANCE.meter.sparkMs;
-        if (age >= 1) {
-          sparks.splice(i, 1);
-          continue;
+        // A mark over each rest point near the player, so a place to rest reads from a distance (M5-25).
+        if (marksOn)
+          for (const id of state.entities.comps.fixture.keys()) {
+            const fx = state.entities.comps.fixture[id];
+            const fp = state.entities.comps.pos[id];
+            if (!fx || !fp || FIXTURES[fx.kind]?.type !== 'rest') continue;
+            if (Math.hypot(apos.x - fp.x, apos.y - fp.y) / 256 > 20 * 16) continue;
+            const bob = settings.get().reducedMotion
+              ? 0
+              : Math.sin((now / 1000) * Math.PI * 2) > 0
+                ? -1
+                : 0;
+            renderer.drawSprite(
+              Layer.Overhead,
+              atlas.frame('ui.mark_rest', 'base'),
+              Math.round(fp.x / 256),
+              Math.round(fp.y / 256) - 12 - 2 + bob,
+            );
+          }
+        // Travelers near the player (M5-04): dolls, shimmers, and names in pixel text over their heads.
+        if (!dark && state.crowd) {
+          const ids = identitiesOf(state.seed);
+          const names = settings.get().showNames && !talkOpen;
+          const shim = TRAVELER_SHIMMER;
+          const visitor = visitorSpot(state);
+          const crowdViews = travelerViews(state);
+          if (visitor) {
+            const t = ids[visitor.slot]!;
+            crowdViews.push({
+              id: -1,
+              slot: visitor.slot,
+              x: visitor.x,
+              y: visitor.y,
+              face: 4,
+              anim: 'idle',
+              handle: t.handle,
+              title: '',
+              afk: false,
+              asleep: false,
+              look: t.look,
+              mode: 'stand',
+              glyph: '',
+              dy: 0,
+              group: 0,
+            });
+            crowdViews.sort((a, b) => a.y - b.y || a.slot - b.slot);
+          }
+          for (const tv of crowdViews) {
+            const doll = travelerDoll(tv.slot, tv.look);
+            const a = animOf(doll, tv.anim, tv.face);
+            const frame = atlas.animFrame(a, now);
+            const wx = Math.round(tv.x);
+            const wy = Math.round(tv.y);
+            renderer.drawSprite(Layer.Objects, frame, wx, wy + tv.dy, atlas.animFlip(a));
+            if (!names && !tv.glyph && !tv.asleep) continue;
+            const font = chooseTextRenderer({
+              text: tv.handle,
+              lines: 1,
+              physicalMmPerLogicalPx: vp.current.mmPerLogicalPx,
+            });
+            if (font.renderer !== 'pixel') continue;
+            const sx = wx - Math.round(camera.x + shake.x);
+            const head = wy + tv.dy - Math.round(camera.y + shake.y) - atlas.originY(frame) - 2;
+            // Baked labels: one draw each (the outline is part of the sprite), centered over the head.
+            let y = head - 9;
+            if (names) {
+              if (tv.title) {
+                const lh = fonts.small.bake(tv.title, GREY, DARK);
+                renderer.drawSprite(Layer.Hud, lh, sx - (atlas.width(lh) >> 1), y);
+                y -= 9;
+              }
+              const nh = fonts.small.bake(tv.handle, INK, DARK);
+              renderer.drawSprite(Layer.Hud, nh, sx - (atlas.width(nh) >> 1), y);
+              y -= 9;
+            }
+            // Asleep: a small z that floats up and down beside the head (M5-31).
+            if (tv.asleep) {
+              const bob = Math.round(Math.sin(now / 350) * 1.5);
+              renderer.drawSprite(
+                Layer.Hud,
+                atlas.frame('ui.mark_snore', 'base'),
+                sx + 9,
+                head + 2 + bob,
+              );
+            }
+            // An emote shows as a glyph over the name, with its pose.
+            if (tv.glyph) {
+              const gh = fonts.small.bake(tv.glyph, GOLD, DARK);
+              renderer.drawSprite(Layer.Hud, gh, sx - (atlas.width(gh) >> 1), y);
+            }
+          }
+          // Logging in and out: the doll fades while a column of light rises and thins.
+          for (const fx of state.crowd.fx) {
+            const doll = travelerDoll(fx.slot, ids[fx.slot]!.look);
+            const a = animOf(doll, 'idle', fx.face);
+            const frame = atlas.animFrame(a, now);
+            const k = Math.min(shim.ticks - 1, fx.t);
+            const alpha = shim.alpha[fx.kind === 'in' ? k : shim.ticks - 1 - k] ?? 1;
+            const wx = Math.round(fx.x);
+            const wy = Math.round(fx.y);
+            const w = shim.column[k] ?? 1;
+            renderer.drawRect(
+              Layer.Objects,
+              wx - (w >> 1),
+              wy - 30,
+              w,
+              30,
+              PALETTE[shim.glow] as string,
+              0.45 * (1 - k / shim.ticks),
+              'lighter',
+            );
+            renderer.drawSprite(Layer.Objects, frame, wx, wy, atlas.animFlip(a), alpha);
+          }
         }
-        const d = 2 + Math.round(5 * age);
-        for (const [sx, sy] of [
-          [-d, -d],
-          [d, -d],
-          [-d, d],
-          [d, d],
-        ] as const)
-          renderer.drawRect(Layer.Overhead, sp.x + sx - 1, sp.y - 6 + sy, 2, 2, GOLD, 1 - age);
-      }
-      // A companion is drawn like the creature it is, and a rider sits on it (M6-06).
-      for (const c of dark ? [] : companionDrawList(state)) {
-        const p = state.entities.comps.pos[c.id];
-        if (p) drawActor(c.sprite, c.id, now, Math.round(p.x / 256), Math.round(p.y / 256));
-      }
-      for (const id of dark ? [] : state.entities.comps.ai.keys()) {
-        const ai = state.entities.comps.ai[id];
-        const p = state.entities.comps.pos[id];
-        const def = ai ? CREATURES[ai.creature] : undefined;
-        if (ai && p && def && state.entities.alive[id])
-          drawActor(def.sprite, id, now, Math.round(p.x / 256), Math.round(p.y / 256));
-      }
-      if (fly) {
-        const moving = avatar.intent !== null;
-        const a = animOf('char.player', moving ? 'walk' : 'idle', avatar.facing);
-        renderer.drawSprite(Layer.Objects, atlas.animFrame(a, now), pxX, pxY, atlas.animFlip(a));
-      } else drawActor('char.player', who, now, pxX, pxY);
-      const b = born(now);
-      if (b < 1) {
-        // The materialize beam: wide and bright at first, narrowing to nothing as the avatar fills in.
-        const k = 1 - b;
-        const w = 2 + Math.round(12 * k);
-        renderer.drawRect(Layer.Objects, pxX - Math.floor(w / 2), pxY - 46, w, 46, GOLD, 0.5 * k);
-        renderer.drawRect(Layer.Objects, pxX - 1, pxY - 46, 2, 46, INK, 0.7 * k);
-      }
-      const target = contextTarget(state, who);
-      const tp = target === null ? undefined : state.entities.comps.pos[target];
-      if (tp) {
-        // Stand-in for the HUD context button (M1-06): a marker above whatever can be used.
-        const mx = Math.round(tp.x / 256);
-        const my = Math.round(tp.y / 256) - 20;
-        renderer.drawRect(Layer.Objects, mx - 2, my - 2, 4, 4, '#ffd96a');
-      }
-      for (const id of state.entities.comps.projectile.keys()) {
-        const bp = state.entities.comps.pos[id];
-        const pr = state.entities.comps.projectile[id];
-        if (bp && pr) {
-          const bx = Math.round(bp.x / 256);
-          const by = Math.round(bp.y / 256);
-          const kind = ['archery', 'ember', 'hexing', 'stone'].includes(pr.element)
-            ? pr.element
-            : 'none';
-          const frame =
-            kind === 'archery'
-              ? arrowFrame(pr.vx, pr.vy)
-              : Math.floor(now / 90) % 2 === 0
-                ? 'a'
-                : 'b';
-          renderer.drawSprite(Layer.Objects, spriteFrame(`proj.${kind}`, frame), bx, by);
-        }
-      }
-      for (const id of state.entities.comps.echo.keys()) {
-        const ep = state.entities.comps.pos[id];
-        if (ep && state.entities.comps.echo[id])
-          renderer.drawRect(
-            Layer.Objects,
-            Math.round(ep.x / 256) - 3,
-            Math.round(ep.y / 256) - 6,
-            6,
-            6,
-            '#ffd96a',
-          );
-      }
-      feedback.drawNumbers(
-        renderer,
-        fonts.large,
-        camera.x + shake.x,
-        camera.y + shake.y,
-        now,
-        DARK,
-      );
-      feedback.drawCallouts(
-        renderer,
-        fonts.large,
-        camera.x + shake.x,
-        camera.y + shake.y,
-        now,
-        DARK,
-        centerOf,
-        settings.get().reducedMotion,
-      );
-
-      // Screen space: bars, lock frame, controls.
-      const v = vp.current;
-      // The shown Path's title, above the avatar's head. Pixel text only where the text rule allows it.
-      const shownPath = state.entities.comps.paths[who]?.shown;
-      const titleKey = shownPath ? PATHS[shownPath]?.titleKey : undefined;
-      const title = titleKey ? PATH_STRINGS[titleKey] : undefined;
-      if (
-        title &&
-        chooseTextRenderer({ text: title, lines: 1, physicalMmPerLogicalPx: v.mmPerLogicalPx })
-          .renderer === 'pixel'
-      )
-        fonts.small.draw(
-          renderer,
-          title,
-          Math.round(pxX - camera.x - shake.x),
-          Math.round(pxY - camera.y - shake.y) - 40,
-          GOLD,
-          { align: 'center', outline: DARK },
-        );
-      hud.draw({
-        r: renderer,
-        fonts,
-        state,
-        who,
-        now,
-        safe: v.safe,
-        width: v.width,
-        mmPerLogicalPx: v.mmPerLogicalPx,
-        settings: settings.get(),
-        icon: iconOf,
-      });
-      drawLockFrame(renderer, fonts.small, state, who, Math.floor(v.width / 2), v.safe.y + 15);
-      // The message lanes (design/09): placed from the same control layout the HUD uses, so the
-      // lanes, the action meter and the thumb zone never overlap.
-      const cssBox = canvas.getBoundingClientRect();
-      const lay = computeLayout(cssBox.width, cssBox.height, settings.get().handedness === 'left', {
-        scheme: settings.get().controlScheme,
-        guard: shieldWorn,
-        hudScale: settings.get().hudScale,
-        buttonScale: settings.get().buttonScale,
-        insets: readSafeInsets(probe),
-      });
-      const lanes = lanesFor(v, lay, readSafeInsets(probe));
-      const kCss = v.cssWidth / v.width;
-      const craftNow = state.entities.comps.craft[who];
-      const stepNow = craftNow ? STATIONS[craftNow.station] : undefined;
-      // A trace or hold step is a panel over the avatar: lanes wait behind it like any panel.
-      const panelStep = !!stepNow && (stepNow.step === 'trace' || stepNow.step === 'hold');
-      router.update(
-        now,
-        menuOpen || talkOpen || mirrorOpen || notices.tabletOpen || messageView.open || panelStep,
-      );
-      messageView.setBusy(panelStep);
-      partyFrames.update(state, now);
-      messageView.layout(lanes, cssBox.height * (1 - UI_BALANCE.messages.sheetFraction));
-      messageView.render();
-      drawFloaters(renderer, fonts.small, router, {
-        x: lanes.floaters.x / kCss,
-        y: lanes.floaters.y / kCss,
-        h: lanes.floaters.h / kCss,
-      });
-      skillFeed.draw(
-        renderer,
-        fonts.small,
-        now,
-        v.safe.x + 3,
-        v.safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + 4,
-        settings.get().reducedMotion,
-      );
-      // The pinned request is clear text in the DOM (design/09), drawn below the HUD.
-      pinned.set(menuOpen || talkOpen ? null : pinnedLine(state, who));
-      // The action meter (design/09): over the avatar while it works, faded out over fadeMs after.
-      {
-        const feetY = Math.round(pxY - camera.y - shake.y);
-        const anchor = {
-          x: Math.round(pxX - camera.x - shake.x),
-          headY: feetY - UI_BALANCE.meter.headDy,
-          feetY,
-        };
-        const mvp = {
-          safe: v.safe,
-          // Under the status row and under the message lanes, so the meter never rises into them.
-          topLimit: Math.max(
-            v.safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + 4,
-            Math.ceil(lanes.meterTop / kCss),
-          ),
-          zoneTop: Math.round(lay.stickZone.y * (v.dpr / v.scale)),
-        };
-        let draw: ((r: Draws) => void) | null = null;
-        const gat = state.entities.comps.gather[who];
-        const gs = gat ? gatherSweep(state, who) : null;
-        if (gat && gs) {
-          const r = meterRect(anchor, mvp, 'track');
-          const fight = gat.fish;
-          if (fight && fight.phase === 'reel') {
-            // The fight (M6-05): the band, the marker and the catch bar.
-            const view = {
-              track: FISH_BAL.track,
-              center: FISH_BAL.center,
-              band: fight.band,
-              m: fight.m,
-              fill: fight.fill,
-              full: FISH_BAL.fill.full,
+        // The sky: weather particles, the tint of the hour and the weather, and the lights of the
+        // night. Under open sky only: caves, dungeons and houses keep their own light (M4-09).
+        const outdoors =
+          fly ||
+          room.outdoors === true ||
+          roomAt(Math.floor(pxX / TILE_PX), Math.floor((pxY - 1) / TILE_PX)) === null;
+        const sky: Weather = outdoors ? currentWeather(state) : 'clear';
+        weatherFx.update(dt, sky, renderer.width, renderer.height, now);
+        if (outdoors) {
+          const gx = camera.x + shake.x;
+          const gy = camera.y + shake.y;
+          weatherFx.draw(renderer, gx, gy, sky, now);
+          const sky2 = skyOverlays(state.worldTick, sky);
+          if (sky2.multiply)
+            renderer.drawRect(
+              Layer.Grade,
+              gx,
+              gy,
+              renderer.width,
+              renderer.height,
+              sky2.multiply,
+              1,
+              'multiply',
+            );
+          if (sky2.haze)
+            renderer.drawRect(
+              Layer.Grade,
+              gx,
+              gy,
+              renderer.width,
+              renderer.height,
+              sky2.haze.color,
+              sky2.haze.alpha,
+            );
+          const level = lightLevel(state.worldTick);
+          if (level > 0) {
+            const glow = (
+              x: number,
+              y: number,
+              def: { radius: number; color: number; alpha: number },
+            ): void => {
+              const flicker = 1 + 0.05 * Math.sin(now / 140 + x * 0.7);
+              renderer.drawLight(
+                Layer.Grade,
+                x,
+                y,
+                def.radius * flicker,
+                PALETTE[def.color] as string,
+                def.alpha * level,
+              );
             };
-            draw = (rr) =>
-              drawReelMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
-          } else {
-            // A cast fills while it waits, then the bite window is gold.
-            const total = gs.def.fishing ? gat.wait + FISH_BAL.biteTicks : gs.sweep.ticks;
+            lightIndex.forVisible(gx, gy, renderer.width, renderer.height, 64, (l) =>
+              glow(l.x, l.y, l.def),
+            );
+            for (const id of state.entities.comps.fixture.keys()) {
+              const f = state.entities.comps.fixture[id];
+              const fp = state.entities.comps.pos[id];
+              const t = f ? FIXTURES[f.kind]?.type : undefined;
+              if (!f || !fp || (t !== 'waystone' && !(t === 'torch' && f.open))) continue;
+              glow(
+                Math.round(fp.x / 256),
+                Math.round(fp.y / 256) - 8,
+                LIGHTS.fixtures[t as string] as never,
+              );
+            }
+            if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
+              glow(pxX, pxY - 8, LIGHTS.lantern);
+          }
+        }
+        drawTelegraphs(renderer, state);
+        drawWarnings(renderer, state);
+        drawCommitMarks(renderer, state);
+        if (!dark) drawItemsWorld();
+        const worked = workOf();
+        if (worked) {
+          const [bx, by, bw, bh] = worked.box as [number, number, number, number];
+          renderer.drawRect(Layer.Overhead, bx, by, bw, 1, GOLD);
+          renderer.drawRect(Layer.Overhead, bx, by + bh - 1, bw, 1, GOLD);
+          renderer.drawRect(Layer.Overhead, bx, by + 1, 1, bh - 2, GOLD);
+          renderer.drawRect(Layer.Overhead, bx + bw - 1, by + 1, 1, bh - 2, GOLD);
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i] as (typeof sparks)[number];
+          const age = (now - sp.born) / UI_BALANCE.meter.sparkMs;
+          if (age >= 1) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const d = 2 + Math.round(5 * age);
+          for (const [sx, sy] of [
+            [-d, -d],
+            [d, -d],
+            [-d, d],
+            [d, d],
+          ] as const)
+            renderer.drawRect(Layer.Overhead, sp.x + sx - 1, sp.y - 6 + sy, 2, 2, GOLD, 1 - age);
+        }
+        // A companion is drawn like the creature it is, and a rider sits on it (M6-06).
+        for (const c of dark ? [] : companionDrawList(state)) {
+          const p = state.entities.comps.pos[c.id];
+          if (p) drawActor(c.sprite, c.id, now, Math.round(p.x / 256), Math.round(p.y / 256));
+        }
+        for (const id of dark ? [] : state.entities.comps.ai.keys()) {
+          const ai = state.entities.comps.ai[id];
+          const p = state.entities.comps.pos[id];
+          const def = ai ? CREATURES[ai.creature] : undefined;
+          if (ai && p && def && state.entities.alive[id])
+            drawActor(def.sprite, id, now, Math.round(p.x / 256), Math.round(p.y / 256));
+        }
+        if (fly) {
+          const moving = avatar.intent !== null;
+          const a = animOf('char.player', moving ? 'walk' : 'idle', avatar.facing);
+          renderer.drawSprite(Layer.Objects, atlas.animFrame(a, now), pxX, pxY, atlas.animFlip(a));
+        } else drawActor('char.player', who, now, pxX, pxY);
+        const b = born(now);
+        if (b < 1) {
+          // The materialize beam: wide and bright at first, narrowing to nothing as the avatar fills in.
+          const k = 1 - b;
+          const w = 2 + Math.round(12 * k);
+          renderer.drawRect(Layer.Objects, pxX - Math.floor(w / 2), pxY - 46, w, 46, GOLD, 0.5 * k);
+          renderer.drawRect(Layer.Objects, pxX - 1, pxY - 46, 2, 46, INK, 0.7 * k);
+        }
+        const target = contextTarget(state, who);
+        const tp = target === null ? undefined : state.entities.comps.pos[target];
+        if (tp) {
+          // Stand-in for the HUD context button (M1-06): a marker above whatever can be used.
+          const mx = Math.round(tp.x / 256);
+          const my = Math.round(tp.y / 256) - 20;
+          renderer.drawRect(Layer.Objects, mx - 2, my - 2, 4, 4, '#ffd96a');
+        }
+        for (const id of state.entities.comps.projectile.keys()) {
+          const bp = state.entities.comps.pos[id];
+          const pr = state.entities.comps.projectile[id];
+          if (bp && pr) {
+            const bx = Math.round(bp.x / 256);
+            const by = Math.round(bp.y / 256);
+            const kind = ['archery', 'ember', 'hexing', 'stone'].includes(pr.element)
+              ? pr.element
+              : 'none';
+            const frame =
+              kind === 'archery'
+                ? arrowFrame(pr.vx, pr.vy)
+                : Math.floor(now / 90) % 2 === 0
+                  ? 'a'
+                  : 'b';
+            renderer.drawSprite(Layer.Objects, spriteFrame(`proj.${kind}`, frame), bx, by);
+          }
+        }
+        for (const id of state.entities.comps.echo.keys()) {
+          const ep = state.entities.comps.pos[id];
+          if (ep && state.entities.comps.echo[id])
+            renderer.drawRect(
+              Layer.Objects,
+              Math.round(ep.x / 256) - 3,
+              Math.round(ep.y / 256) - 6,
+              6,
+              6,
+              '#ffd96a',
+            );
+        }
+        feedback.drawNumbers(
+          renderer,
+          fonts.large,
+          camera.x + shake.x,
+          camera.y + shake.y,
+          now,
+          DARK,
+        );
+        feedback.drawCallouts(
+          renderer,
+          fonts.large,
+          camera.x + shake.x,
+          camera.y + shake.y,
+          now,
+          DARK,
+          centerOf,
+          settings.get().reducedMotion,
+        );
+
+        // Screen space: bars, lock frame, controls.
+        const v = vp.current;
+        // The shown Path's title, above the avatar's head. Pixel text only where the text rule allows it.
+        const shownPath = state.entities.comps.paths[who]?.shown;
+        const titleKey = shownPath ? PATHS[shownPath]?.titleKey : undefined;
+        const title = titleKey ? PATH_STRINGS[titleKey] : undefined;
+        if (
+          title &&
+          chooseTextRenderer({ text: title, lines: 1, physicalMmPerLogicalPx: v.mmPerLogicalPx })
+            .renderer === 'pixel'
+        )
+          fonts.small.draw(
+            renderer,
+            title,
+            Math.round(pxX - camera.x - shake.x),
+            Math.round(pxY - camera.y - shake.y) - 40,
+            GOLD,
+            { align: 'center', outline: DARK },
+          );
+        hud.draw({
+          r: renderer,
+          fonts,
+          state,
+          who,
+          now,
+          safe: v.safe,
+          width: v.width,
+          mmPerLogicalPx: v.mmPerLogicalPx,
+          settings: settings.get(),
+          icon: iconOf,
+        });
+        drawLockFrame(renderer, fonts.small, state, who, Math.floor(v.width / 2), v.safe.y + 15);
+        // The message lanes (design/09): placed from the same control layout the HUD uses, so the
+        // lanes, the action meter and the thumb zone never overlap.
+        const cssBox = canvas.getBoundingClientRect();
+        const lay = computeLayout(
+          cssBox.width,
+          cssBox.height,
+          settings.get().handedness === 'left',
+          {
+            scheme: settings.get().controlScheme,
+            guard: shieldWorn,
+            hudScale: settings.get().hudScale,
+            buttonScale: settings.get().buttonScale,
+            insets: readSafeInsets(probe),
+          },
+        );
+        const lanes = lanesFor(v, lay, readSafeInsets(probe));
+        const kCss = v.cssWidth / v.width;
+        const craftNow = state.entities.comps.craft[who];
+        const stepNow = craftNow ? STATIONS[craftNow.station] : undefined;
+        // A trace or hold step is a panel over the avatar: lanes wait behind it like any panel.
+        const panelStep = !!stepNow && (stepNow.step === 'trace' || stepNow.step === 'hold');
+        router.update(
+          now,
+          menuOpen || talkOpen || mirrorOpen || notices.tabletOpen || messageView.open || panelStep,
+        );
+        messageView.setBusy(panelStep);
+        partyFrames.update(state, now);
+        messageView.layout(lanes, cssBox.height * (1 - UI_BALANCE.messages.sheetFraction));
+        messageView.render();
+        drawFloaters(renderer, fonts.small, router, {
+          x: lanes.floaters.x / kCss,
+          y: lanes.floaters.y / kCss,
+          h: lanes.floaters.h / kCss,
+        });
+        skillFeed.draw(
+          renderer,
+          fonts.small,
+          now,
+          v.safe.x + 3,
+          v.safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + 4,
+          settings.get().reducedMotion,
+        );
+        // The pinned request is clear text in the DOM (design/09), drawn below the HUD.
+        pinned.set(menuOpen || talkOpen ? null : pinnedLine(state, who));
+        // The action meter (design/09): over the avatar while it works, faded out over fadeMs after.
+        {
+          const feetY = Math.round(pxY - camera.y - shake.y);
+          const anchor = {
+            x: Math.round(pxX - camera.x - shake.x),
+            headY: feetY - UI_BALANCE.meter.headDy,
+            feetY,
+          };
+          const mvp = {
+            safe: v.safe,
+            // Under the status row and under the message lanes, so the meter never rises into them.
+            topLimit: Math.max(
+              v.safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + 4,
+              Math.ceil(lanes.meterTop / kCss),
+            ),
+            zoneTop: Math.round(lay.stickZone.y * (v.dpr / v.scale)),
+          };
+          let draw: ((r: Draws) => void) | null = null;
+          const gat = state.entities.comps.gather[who];
+          const gs = gat ? gatherSweep(state, who) : null;
+          if (gat && gs) {
+            const r = meterRect(anchor, mvp, 'track');
+            const fight = gat.fish;
+            if (fight && fight.phase === 'reel') {
+              // The fight (M6-05): the band, the marker and the catch bar.
+              const view = {
+                track: FISH_BAL.track,
+                center: FISH_BAL.center,
+                band: fight.band,
+                m: fight.m,
+                fill: fight.fill,
+                full: FISH_BAL.fill.full,
+              };
+              draw = (rr) =>
+                drawReelMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
+            } else {
+              // A cast fills while it waits, then the bite window is gold.
+              const total = gs.def.fishing ? gat.wait + FISH_BAL.biteTicks : gs.sweep.ticks;
+              const view = {
+                total,
+                from: gs.def.fishing ? gat.wait : gs.sweep.sweetFrom,
+                to: gs.def.fishing ? total - 1 : gs.sweep.sweetTo,
+                t: gat.t,
+                swing: gat.swing,
+                swings: gs.sweep.swings,
+              };
+              draw = (rr) =>
+                drawGatherMeter(rr, r, view, {
+                  ink: INK,
+                  dark: DARK,
+                  gold: GOLD,
+                  track: '#3a3f46',
+                });
+            }
+          }
+          // A hand held out (M6-06): the same track as a gather, with the middle of the sweep gold.
+          const pos = sweepAt(state);
+          if (state.tameTry && pos !== null && draw === null) {
+            const r = meterRect(anchor, mvp, 'track');
+            const S = TAMING.sweep.sweepTicks;
+            const half = (TAMING.sweep.windowPct / 200) * S;
             const view = {
-              total,
-              from: gs.def.fishing ? gat.wait : gs.sweep.sweetFrom,
-              to: gs.def.fishing ? total - 1 : gs.sweep.sweetTo,
-              t: gat.t,
-              swing: gat.swing,
-              swings: gs.sweep.swings,
+              total: S,
+              from: Math.round(S / 2 - half),
+              to: Math.round(S / 2 + half),
+              t: Math.min(S - 1, Math.round(pos * S)),
+              swing: 0,
+              swings: 1,
             };
             draw = (rr) =>
               drawGatherMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
           }
-        }
-        // A hand held out (M6-06): the same track as a gather, with the middle of the sweep gold.
-        const pos = sweepAt(state);
-        if (state.tameTry && pos !== null && draw === null) {
-          const r = meterRect(anchor, mvp, 'track');
-          const S = TAMING.sweep.sweepTicks;
-          const half = (TAMING.sweep.windowPct / 200) * S;
-          const view = {
-            total: S,
-            from: Math.round(S / 2 - half),
-            to: Math.round(S / 2 + half),
-            t: Math.min(S - 1, Math.round(pos * S)),
-            swing: 0,
-            swings: 1,
-          };
-          draw = (rr) =>
-            drawGatherMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
-        }
-        // A song (M6-10): the beats come at the cursor, and the context button taps.
-        if (state.stage && state.stage.who === who && draw === null) {
-          const r = meterRect(anchor, mvp, 'track');
-          const sg = state.stage;
-          const view = {
-            total: (sg.times[sg.times.length - 1] ?? 1) + PERFORM.windowTicks * 2,
-            beats: sg.times,
-            window: PERFORM.windowTicks,
-            t: state.tick - sg.start,
-            taps: sg.taps,
-          };
-          draw = (rr) =>
-            drawSongMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
-        }
-        const cs = state.entities.comps.craft[who];
-        const st = cs ? STATIONS[cs.station] : undefined;
-        if (cs && st) {
-          const r: MeterRect = meterRect(
-            anchor,
-            mvp,
-            st.step === 'trace' || st.step === 'hold' ? 'panel' : 'track',
-          );
-          stepGeom = { ...r, h: r.w, k: v.dpr / v.scale };
-          const view = {
-            step: st.step,
-            t: state.tick - cs.start,
-            taps: cs.taps,
-            craft: st.craft,
-            samples: cs.samples ?? [],
-            held:
-              cs.holdFrom === undefined ? null : (cs.holdTo ?? state.tick - cs.start) - cs.holdFrom,
-          };
-          draw = (rr) =>
-            drawCraftStep(rr, r, view, {
-              ink: INK,
-              dark: DARK,
-              gold: GOLD,
-              track: '#3a3f46',
-              good: '#8a7a3a',
-            });
-        } else stepGeom = null;
-        if (draw) {
-          draw(renderer);
-          lastMeter = { draw, until: now + UI_BALANCE.meter.fadeMs };
-        } else if (lastMeter && now < lastMeter.until) {
-          const fade = Math.max(0, (lastMeter.until - now) / UI_BALANCE.meter.fadeMs);
-          lastMeter.draw(faded(renderer, fade));
-        } else lastMeter = null;
-      }
-      // Build id and time, so a refreshed page can be told from a stale one. Dim, in the bottom
-      // corner opposite the chat lane: right, or left when left-handed (owner, 2026-11-27).
-      const labelRight = settings.get().handedness !== 'left';
-      fonts.small.draw(
-        renderer,
-        BUILD_LABEL,
-        labelRight ? v.safe.x + v.safe.w - 3 : v.safe.x + 3,
-        v.safe.y + v.safe.h - 9,
-        GREY,
-        {
-          outline: DARK,
-          align: labelRight ? 'right' : 'left',
-          alpha: UI_BALANCE.messages.buildLabelAlpha,
-        },
-      );
-      if (!fly) {
-        const k = v.dpr / v.scale;
-        const css = canvas.getBoundingClientRect();
-        const layout = computeLayout(css.width, css.height, settings.get().handedness === 'left', {
-          scheme: settings.get().controlScheme,
-          guard: shieldWorn,
-          hudScale: settings.get().hudScale,
-          buttonScale: settings.get().buttonScale,
-          insets: readSafeInsets(probe),
-        });
-        {
-          // Under the top row, beside the loadout swap button (away from the screen edge), so it
-          // never covers the clock. Only when it is wanted.
-          const bag = layout.buttons.swap;
-          const size = 56 * settings.get().hudScale;
-          const left = settings.get().handedness === 'left';
-          minimap.hidden = !settings.get().minimap || menuOpen || talkOpen || mirrorOpen;
-          if (!minimap.button.hidden && bag) {
-            minimap.place(
-              css.left + (left ? bag.x + bag.w + 8 : bag.x - 8 - size),
-              css.top + bag.y,
+          // A song (M6-10): the beats come at the cursor, and the context button taps.
+          if (state.stage && state.stage.who === who && draw === null) {
+            const r = meterRect(anchor, mvp, 'track');
+            const sg = state.stage;
+            const view = {
+              total: (sg.times[sg.times.length - 1] ?? 1) + PERFORM.windowTicks * 2,
+              beats: sg.times,
+              window: PERFORM.windowTicks,
+              t: state.tick - sg.start,
+              taps: sg.taps,
+            };
+            draw = (rr) =>
+              drawSongMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
+          }
+          const cs = state.entities.comps.craft[who];
+          const st = cs ? STATIONS[cs.station] : undefined;
+          if (cs && st) {
+            const r: MeterRect = meterRect(
+              anchor,
+              mvp,
+              st.step === 'trace' || st.step === 'hold' ? 'panel' : 'track',
             );
-            const me = state.entities.comps.pos[who];
-            if (me) {
-              // Counting the fog is a few hundred reads, so it runs about four times a second.
-              if (now - mmRevealedAt > 250) {
-                mmRevealedAt = now;
-                mmRevealed = countRevealed(state.map.fog[regionId] ?? {});
-              }
-              minimap.update(
-                state.map.fog[regionId] ?? {},
-                Math.floor(me.x / 256 / 16),
-                Math.floor((me.y / 256 - 1) / 16),
-                mmRevealed,
-                requestMarks(state, who, mapCtx),
+            stepGeom = { ...r, h: r.w, k: v.dpr / v.scale };
+            const view = {
+              step: st.step,
+              t: state.tick - cs.start,
+              taps: cs.taps,
+              craft: st.craft,
+              samples: cs.samples ?? [],
+              held:
+                cs.holdFrom === undefined
+                  ? null
+                  : (cs.holdTo ?? state.tick - cs.start) - cs.holdFrom,
+            };
+            draw = (rr) =>
+              drawCraftStep(rr, r, view, {
+                ink: INK,
+                dark: DARK,
+                gold: GOLD,
+                track: '#3a3f46',
+                good: '#8a7a3a',
+              });
+          } else stepGeom = null;
+          if (draw) {
+            draw(renderer);
+            lastMeter = { draw, until: now + UI_BALANCE.meter.fadeMs };
+          } else if (lastMeter && now < lastMeter.until) {
+            const fade = Math.max(0, (lastMeter.until - now) / UI_BALANCE.meter.fadeMs);
+            lastMeter.draw(faded(renderer, fade));
+          } else lastMeter = null;
+        }
+        // Build id and time, so a refreshed page can be told from a stale one. Dim, in the bottom
+        // corner opposite the chat lane: right, or left when left-handed (owner, 2026-11-27).
+        const labelRight = settings.get().handedness !== 'left';
+        fonts.small.draw(
+          renderer,
+          BUILD_LABEL,
+          labelRight ? v.safe.x + v.safe.w - 3 : v.safe.x + 3,
+          v.safe.y + v.safe.h - 9,
+          GREY,
+          {
+            outline: DARK,
+            align: labelRight ? 'right' : 'left',
+            alpha: UI_BALANCE.messages.buildLabelAlpha,
+          },
+        );
+        if (!fly) {
+          const k = v.dpr / v.scale;
+          const css = canvas.getBoundingClientRect();
+          const layout = computeLayout(
+            css.width,
+            css.height,
+            settings.get().handedness === 'left',
+            {
+              scheme: settings.get().controlScheme,
+              guard: shieldWorn,
+              hudScale: settings.get().hudScale,
+              buttonScale: settings.get().buttonScale,
+              insets: readSafeInsets(probe),
+            },
+          );
+          {
+            // Under the top row, beside the loadout swap button (away from the screen edge), so it
+            // never covers the clock. Only when it is wanted.
+            const bag = layout.buttons.swap;
+            const size = 56 * settings.get().hudScale;
+            const left = settings.get().handedness === 'left';
+            minimap.hidden = !settings.get().minimap || menuOpen || talkOpen || mirrorOpen;
+            if (!minimap.button.hidden && bag) {
+              minimap.place(
+                css.left + (left ? bag.x + bag.w + 8 : bag.x - 8 - size),
+                css.top + bag.y,
               );
+              const me = state.entities.comps.pos[who];
+              if (me) {
+                // Counting the fog is a few hundred reads, so it runs about four times a second.
+                if (now - mmRevealedAt > 250) {
+                  mmRevealedAt = now;
+                  mmRevealed = countRevealed(state.map.fog[regionId] ?? {});
+                }
+                minimap.update(
+                  state.map.fog[regionId] ?? {},
+                  Math.floor(me.x / 256 / 16),
+                  Math.floor((me.y / 256 - 1) / 16),
+                  mmRevealed,
+                  requestMarks(state, who, mapCtx),
+                );
+              }
+            }
+          }
+          const kit: ButtonKit = {
+            panels,
+            fonts,
+            mmPerLogicalPx: v.mmPerLogicalPx,
+            ink: INK,
+            outline: DARK,
+            opacity: settings.get().hudOpacity,
+          };
+          const held = new Set<string>(input.sampler.keyboard.held());
+          const slotOf: Record<string, number> = { tech1: 0, tech2: 1, tech3: 2, tech4: 3 };
+          // A hand held out or a mount under you keeps the button up (M6-06).
+          const hasTarget =
+            contextTarget(state, who) !== null ||
+            state.tameTry !== undefined ||
+            state.stage !== undefined ||
+            state.taming.mounted;
+          const guardUp = state.entities.comps.fighter[who]?.guard === true;
+          const quickInv = state.entities.comps.inventory[who];
+          const quickNow = quickItem(quickInv, settings.get());
+          for (const [id, r] of Object.entries(layout.buttons)) {
+            // Slots with no technique and a context button with nothing to use are not shown.
+            const slot = slotOf[id];
+            if (slot !== undefined && !afight.slots[slot]) continue;
+            if (id === 'context' && !hasTarget) continue;
+            // The quick slot shows while the Bag holds something it can use.
+            if (id === 'quick' && !quickNow) continue;
+            const rect = {
+              x: Math.round(r.x * k),
+              y: Math.round(r.y * k),
+              w: Math.round(r.w * k),
+              h: Math.round(r.h * k),
+            };
+            const cooling = slot !== undefined && (afight.cooldowns[slot] ?? 0) > 0;
+            const iconId =
+              slot !== undefined
+                ? TECHNIQUES[afight.slots[slot] as string]?.icon
+                : id === 'quick'
+                  ? ITEMS[quickNow as string]?.icon
+                  : BUTTON_ICONS[id];
+            const icon = iconId
+              ? { handle: atlas.frame(iconId, 'base'), size: 12, alpha: cooling ? 0.45 : 1 }
+              : undefined;
+            drawCanvasButton(
+              renderer,
+              kit,
+              rect,
+              // The swap button shows which loadout is in use.
+              id === 'swap'
+                ? String((state.entities.comps.loadouts[who]?.active ?? 0) + 1)
+                : id === 'quick'
+                  ? String(Math.min(99, quickCount(quickInv, quickNow as string)))
+                  : (LABELS[id] ?? '?'),
+              held.has(id) || cooling || (id === 'guard' && guardUp),
+              'small',
+              icon,
+            );
+            if (id === 'quick' && quickNow) {
+              // How many are left, in the corner, since the icon takes the label's place.
+              const n = String(Math.min(99, quickCount(quickInv, quickNow)));
+              fonts.small.draw(renderer, n, rect.x + rect.w - 2, rect.y + rect.h - 8, INK, {
+                align: 'right',
+                outline: DARK,
+              });
+            }
+            if (slot === 0 && state.entities.comps.combatant[who]?.weapon === 'bow') {
+              // The arrows left in the tier the bow is using, beside the technique button (POW-M6-32).
+              const q = quiverOf(state, who);
+              const tier = q ? tierInUse(q) : -1;
+              const left = q && tier >= 0 ? q.n[tier]! : 0;
+              fonts.small.draw(
+                renderer,
+                String(left),
+                rect.x + rect.w - 2,
+                rect.y + rect.h - 8,
+                INK,
+                {
+                  align: 'right',
+                  outline: DARK,
+                },
+              );
+            }
+            if (cooling && slot !== undefined) {
+              // The cooldown drains down the button: dark over what is still cooling.
+              const total = TECHNIQUES[afight.slots[slot] as string]?.cooldown ?? 0;
+              const left = afight.cooldowns[slot] ?? 0;
+              const frac = total > 0 ? Math.min(1, left / total) : 1;
+              const hh = Math.round(rect.h * frac);
+              renderer.drawRect(Layer.Hud, rect.x, rect.y + rect.h - hh, rect.w, hh, DARK, 0.55);
             }
           }
         }
-        const kit: ButtonKit = {
-          panels,
-          fonts,
-          mmPerLogicalPx: v.mmPerLogicalPx,
-          ink: INK,
-          outline: DARK,
-          opacity: settings.get().hudOpacity,
-        };
-        const held = new Set<string>(input.sampler.keyboard.held());
-        const slotOf: Record<string, number> = { tech1: 0, tech2: 1, tech3: 2, tech4: 3 };
-        // A hand held out or a mount under you keeps the button up (M6-06).
-        const hasTarget =
-          contextTarget(state, who) !== null ||
-          state.tameTry !== undefined ||
-          state.stage !== undefined ||
-          state.taming.mounted;
-        const guardUp = state.entities.comps.fighter[who]?.guard === true;
-        const quickInv = state.entities.comps.inventory[who];
-        const quickNow = quickItem(quickInv, settings.get());
-        for (const [id, r] of Object.entries(layout.buttons)) {
-          // Slots with no technique and a context button with nothing to use are not shown.
-          const slot = slotOf[id];
-          if (slot !== undefined && !afight.slots[slot]) continue;
-          if (id === 'context' && !hasTarget) continue;
-          // The quick slot shows while the Bag holds something it can use.
-          if (id === 'quick' && !quickNow) continue;
-          const rect = {
-            x: Math.round(r.x * k),
-            y: Math.round(r.y * k),
-            w: Math.round(r.w * k),
-            h: Math.round(r.h * k),
-          };
-          const cooling = slot !== undefined && (afight.cooldowns[slot] ?? 0) > 0;
-          const iconId =
-            slot !== undefined
-              ? TECHNIQUES[afight.slots[slot] as string]?.icon
-              : id === 'quick'
-                ? ITEMS[quickNow as string]?.icon
-                : BUTTON_ICONS[id];
-          const icon = iconId
-            ? { handle: atlas.frame(iconId, 'base'), size: 12, alpha: cooling ? 0.45 : 1 }
-            : undefined;
-          drawCanvasButton(
-            renderer,
-            kit,
-            rect,
-            // The swap button shows which loadout is in use.
-            id === 'swap'
-              ? String((state.entities.comps.loadouts[who]?.active ?? 0) + 1)
-              : id === 'quick'
-                ? String(Math.min(99, quickCount(quickInv, quickNow as string)))
-                : (LABELS[id] ?? '?'),
-            held.has(id) || cooling || (id === 'guard' && guardUp),
-            'small',
-            icon,
-          );
-          if (id === 'quick' && quickNow) {
-            // How many are left, in the corner, since the icon takes the label's place.
-            const n = String(Math.min(99, quickCount(quickInv, quickNow)));
-            fonts.small.draw(renderer, n, rect.x + rect.w - 2, rect.y + rect.h - 8, INK, {
-              align: 'right',
-              outline: DARK,
-            });
-          }
-          if (slot === 0 && state.entities.comps.combatant[who]?.weapon === 'bow') {
-            // The arrows left in the tier the bow is using, beside the technique button (POW-M6-32).
-            const q = quiverOf(state, who);
-            const tier = q ? tierInUse(q) : -1;
-            const left = q && tier >= 0 ? q.n[tier]! : 0;
-            fonts.small.draw(
-              renderer,
-              String(left),
-              rect.x + rect.w - 2,
-              rect.y + rect.h - 8,
-              INK,
-              {
-                align: 'right',
-                outline: DARK,
-              },
-            );
-          }
-          if (cooling && slot !== undefined) {
-            // The cooldown drains down the button: dark over what is still cooling.
-            const total = TECHNIQUES[afight.slots[slot] as string]?.cooldown ?? 0;
-            const left = afight.cooldowns[slot] ?? 0;
-            const frac = total > 0 ? Math.min(1, left / total) : 1;
-            const hh = Math.round(rect.h * frac);
-            renderer.drawRect(Layer.Hud, rect.x, rect.y + rect.h - hh, rect.w, hh, DARK, 0.55);
-          }
+        // The save glyph: a small disk in the bottom right corner for a moment after each save.
+        const gk = 1 - (now - saveGlyphAt) / GLYPH_MS;
+        if (gk > 0) {
+          const gx = v.safe.x + v.safe.w - 12;
+          const gy = v.safe.y + v.safe.h - 12;
+          renderer.drawRect(Layer.Hud, gx - 1, gy - 1, 10, 10, DARK, gk);
+          renderer.drawRect(Layer.Hud, gx, gy, 8, 8, INK, gk);
+          renderer.drawRect(Layer.Hud, gx + 2, gy, 4, 3, DARK, gk);
+          renderer.drawRect(Layer.Hud, gx + 1, gy + 5, 6, 3, GOLD, gk);
         }
-      }
-      // The save glyph: a small disk in the bottom right corner for a moment after each save.
-      const gk = 1 - (now - saveGlyphAt) / GLYPH_MS;
-      if (gk > 0) {
-        const gx = v.safe.x + v.safe.w - 12;
-        const gy = v.safe.y + v.safe.h - 12;
-        renderer.drawRect(Layer.Hud, gx - 1, gy - 1, 10, 10, DARK, gk);
-        renderer.drawRect(Layer.Hud, gx, gy, 8, 8, INK, gk);
-        renderer.drawRect(Layer.Hud, gx + 2, gy, 4, 3, DARK, gk);
-        renderer.drawRect(Layer.Hud, gx + 1, gy + 5, 6, 3, GOLD, gk);
-      }
-      const fade = 1 - (now - fadeAt) / FADE_MS;
-      if (fade > 0) renderer.drawRect(Layer.Hud, 0, 0, v.width, v.height, '#000000', fade);
-      renderer.end();
-      // Input, the Menu and the first frame are all live. Tests and tools wait for this.
-      if (canvas.dataset.ready !== 'true') canvas.dataset.ready = 'true';
-      // The larger of this and the last frame's work, so one heavy frame holds painting back for two.
-      const frameWork = performance.now() - now;
-      chunkRenderer.lastFrameMs = Math.max(frameWork, lastWorked);
-      lastWorked = frameWork;
-      meter?.frameEnd(performance.now());
+        const fade = 1 - (now - fadeAt) / FADE_MS;
+        if (fade > 0) renderer.drawRect(Layer.Hud, 0, 0, v.width, v.height, '#000000', fade);
+        renderer.end();
+        // Input, the Menu and the first frame are all live. Tests and tools wait for this.
+        if (canvas.dataset.ready !== 'true') {
+          canvas.dataset.ready = 'true';
+          // A start that skips the title (`?skip=1`, dev paths) drops the splash here.
+          reportBoot('title');
+        }
+        // The larger of this and the last frame's work, so one heavy frame holds painting back for two.
+        const frameWork = performance.now() - now;
+        chunkRenderer.lastFrameMs = Math.max(frameWork, lastWorked);
+        lastWorked = frameWork;
+        meter?.frameEnd(performance.now());
+      },
     },
-  });
+    upright.held,
+  );
 }

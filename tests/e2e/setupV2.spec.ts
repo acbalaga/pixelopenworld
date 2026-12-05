@@ -113,8 +113,9 @@ test.describe('portrait', () => {
   });
 });
 
+// Phones play upright (D35): landscape is a tablet's or a desktop's, here a desktop window.
 test.describe('landscape', () => {
-  test.use({ viewport: { width: 915, height: 412 } });
+  test.use({ viewport: { width: 915, height: 412 }, hasTouch: false, isMobile: false });
   test('screenshots: setup', async ({ page }) => {
     await toSetup(page);
     await page.evaluate(

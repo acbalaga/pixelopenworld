@@ -4,12 +4,13 @@ import { shot, watchProblems } from './helpers';
 const SIZES = [
   { name: '360x800', width: 360, height: 800 },
   { name: '412x915', width: 412, height: 915 },
-  { name: 'landscape-915x412', width: 915, height: 412 },
+  // Phones play upright (D35), so a short wide window is a desktop's.
+  { name: 'landscape-915x412', width: 915, height: 412, device: 'desktop' },
 ] as const;
 const TABS = ['character', 'skills', 'bag', 'system'] as const;
 
-async function boot(page: Page): Promise<void> {
-  await page.goto('/?region=slice&skip=1');
+async function boot(page: Page, device?: string): Promise<void> {
+  await page.goto(`/?region=slice&skip=1${device ? `&device=${device}` : ''}`);
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   // Input attaches a moment after the first frame; a tap straight away can be lost.
   await page.waitForTimeout(400);
@@ -25,7 +26,12 @@ async function goTab(page: Page, tab: string): Promise<void> {
   await expect(page.locator(`[data-tab="${tab}"]`)).toHaveAttribute('aria-selected', 'true');
 }
 
-/** CDP touch swipe, straight line, `steps` moves over `ms`. */
+/**
+ * CDP touch swipe, straight line, `steps` moves over about `ms`. Each CDP touch event takes tens of
+ * ms to round-trip, so a fixed sleep per step made a "250 ms" swipe last about 700 ms, right at the
+ * swipe limit (`UI_BALANCE.menu.swipeMaxMs`), and the edge swipe failed on slow runners. The moves
+ * are paced against a deadline instead, and there are few of them.
+ */
 async function swipe(
   page: Page,
   from: { x: number; y: number },
@@ -33,7 +39,7 @@ async function swipe(
   ms = 250,
 ): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
-  const steps = 8;
+  const steps = 4;
   const send = (
     type: 'touchStart' | 'touchMove' | 'touchEnd',
     x: number,
@@ -43,9 +49,11 @@ async function swipe(
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
     });
+  const t0 = Date.now();
   await send('touchStart', from.x, from.y);
   for (let i = 1; i <= steps; i++) {
-    await page.waitForTimeout(ms / steps);
+    const wait = t0 + (ms * i) / steps - Date.now();
+    if (wait > 0) await page.waitForTimeout(wait);
     await send(
       'touchMove',
       from.x + ((to.x - from.x) * i) / steps,
@@ -60,7 +68,7 @@ for (const size of SIZES) {
   test(`HUD and every Menu tab at ${size.name}`, async ({ page }) => {
     const problems = await watchProblems(page);
     await page.setViewportSize({ width: size.width, height: size.height });
-    await boot(page);
+    await boot(page, 'device' in size ? size.device : undefined);
     await shot(page, `hud-${size.name}`);
     await openMenu(page);
     for (const t of TABS) {
@@ -183,7 +191,7 @@ test('the accessibility tree names ordered controls on each tab', async ({ page 
 test('text at 160% does not clip any tab', async ({ page }) => {
   for (const size of [SIZES[0], SIZES[2]]) {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await boot(page);
+    await boot(page, 'device' in size ? size.device : undefined);
     await openMenu(page);
     await goTab(page, 'system');
     await page.locator('.pow-range').first().fill('1.6');
