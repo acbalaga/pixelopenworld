@@ -26,7 +26,12 @@ async function goTab(page: Page, tab: string): Promise<void> {
   await expect(page.locator(`[data-tab="${tab}"]`)).toHaveAttribute('aria-selected', 'true');
 }
 
-/** CDP touch swipe, straight line, `steps` moves over `ms`. */
+/**
+ * CDP touch swipe, straight line, `steps` moves over about `ms`. Each CDP touch event takes tens of
+ * ms to round-trip, so a fixed sleep per step made a "250 ms" swipe last about 700 ms, right at the
+ * swipe limit (`UI_BALANCE.menu.swipeMaxMs`), and the edge swipe failed on slow runners. The moves
+ * are paced against a deadline instead, and there are few of them.
+ */
 async function swipe(
   page: Page,
   from: { x: number; y: number },
@@ -34,7 +39,7 @@ async function swipe(
   ms = 250,
 ): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
-  const steps = 8;
+  const steps = 4;
   const send = (
     type: 'touchStart' | 'touchMove' | 'touchEnd',
     x: number,
@@ -44,9 +49,11 @@ async function swipe(
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
     });
+  const t0 = Date.now();
   await send('touchStart', from.x, from.y);
   for (let i = 1; i <= steps; i++) {
-    await page.waitForTimeout(ms / steps);
+    const wait = t0 + (ms * i) / steps - Date.now();
+    if (wait > 0) await page.waitForTimeout(wait);
     await send(
       'touchMove',
       from.x + ((to.x - from.x) * i) / steps,
