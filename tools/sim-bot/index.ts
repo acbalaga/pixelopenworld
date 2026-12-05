@@ -17,6 +17,8 @@ import { Run, TPS } from '../../tests/support/bots';
 import { SKILLS } from '../../src/content/skills';
 import { pendingTrial, xpToNext } from '../../src/sim/skills';
 import { POLICIES, type Policy } from './policies';
+import { ALL_LOOPS, POINTS, measureLoop, type Measure } from './rates';
+import { AUTOMATION_SHARES } from './rateShares';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -130,6 +132,59 @@ const only = arg('--policy');
 const results: Result[] = [];
 for (const p of POLICIES) if (!only || p.id === only) results.push(await play(p));
 
+// ---- Manual rates (POW-M7-13) ----
+const rates: Measure[] = [];
+if (!only || only === 'rates')
+  for (const loop of ALL_LOOPS) for (const pts of POINTS) rates.push(await measureLoop(loop, pts));
+const rateFlags = rates.flatMap((r) => r.failures);
+const rateBreaches: string[] = [];
+for (const loop of ALL_LOOPS) {
+  const a = rates.find((r) => r.loop === loop.id && r.points === 15);
+  const b = rates.find((r) => r.loop === loop.id && r.points === 30);
+  if (a && b && b.unitsPerHour + 1e-9 < a.unitsPerHour)
+    rateBreaches.push(
+      `${loop.id}: ${b.unitsPerHour.toFixed(1)} units per hour at 30 points is below ${a.unitsPerHour.toFixed(1)} at 15`,
+    );
+}
+const f1 = (v: number): string => (Math.round(v * 10) / 10).toString();
+const share = AUTOMATION_SHARES;
+const rateRows = rates.map((r) => {
+  const d = share.map(
+    (p) => `${f1((r.unitsPerHour * p) / 100)} / ${Math.round((r.coinPerHour * p) / 100)}`,
+  );
+  return `| ${r.loop} | ${r.points} | ${f1(r.unitsPerHour)} | ${Math.round(r.activeShare * 100)}% | ${Math.round(r.coinPerHour)} | ${Math.round(r.spentPerHour)} | ${d.join(' | ')} |`;
+});
+const DAY_HOURS = 0.8;
+const WAGE = 20;
+const wageRows = ALL_LOOPS.flatMap((l) => {
+  const r = rates.find((x) => x.loop === l.id && x.points === 15);
+  if (!r) return [];
+  const perDay = (r.coinPerHour * share[0]! * DAY_HOURS) / 100;
+  const net = ((r.coinPerHour - r.spentPerHour) * share[0]! * DAY_HOURS) / 100;
+  return [
+    `| ${l.id} | ${Math.round(perDay)} | ${Math.round(net)} | ${WAGE} | ${perDay >= WAGE ? 'yes' : 'NO'} |`,
+  ];
+});
+const ratesMd = rates.length
+  ? `
+## Manual rates (POW-M7-13)
+
+Made by the rate runner in \`tools/sim-bot/rates.ts\`. Each loop runs for one real hour (the farm and the pens for three in-game days, the stall for one) at 15 and at 30 skill points, with the Trial flags set up to that rank so XP never carries it past. The bot never misses and takes every sweet spot. Walking is a fixed ${45} active ticks per action. Coin is the output at Brin's sell price (50% of value); his purse caps what he pays in one visit, so the bot values the stack and drops it. For the stall, coin is what the stall paid. Input cost is what the inputs would have sold for (or what they cost to buy). Routine values are units per hour / coin per hour at ${share.join('%, ')}%.
+
+| Loop | Points | Units per hour | Active share | Coin per hour | Input cost per hour | Routine ${share[0]}% | Routine ${share[1]}% | Routine ${share[2]}% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${rateRows.join('\n')}
+
+### Wage check
+
+Coin per in-game day (0.8 real hours) of an Apprentice Routine (${share[0]}%, online, from the 15 point rate) against the starting hand's wage of ${WAGE}. "Net" takes off the input cost. A NO is a Design Query for the planning agent, not tuning.
+
+| Loop | Routine coin per day | Net of inputs | Wage | Covers the wage |
+| --- | --- | --- | --- | --- |
+${wageRows.join('\n')}
+`
+  : '';
+
 const name = (id: string): string => SKILLS[id]?.name ?? id;
 const th = thresholds.simBot;
 const bandOf = (p: Policy): [number, number] => (p.pace === 'slow' ? th.timeTo15Slow : th.timeTo15);
@@ -156,7 +211,10 @@ const timeRows = results
       t === null ? `not in ${CAP}` : t.toFixed(1)
     } | ${lo} to ${hi} | ${t !== null && t >= lo && t <= hi ? 'yes' : 'NO'} |`;
   });
-const flagged = results.flatMap((r) => r.flags.map((f) => `${r.policy.id} ${f}`));
+const flagged = [
+  ...results.flatMap((r) => r.flags.map((f) => `${r.policy.id} ${f}`)),
+  ...rateFlags,
+];
 
 const md = `# Sim bot report
 
@@ -187,6 +245,7 @@ Coin per hour is the coin held at the end plus the coin spent, over the window. 
 | --- | --- | --- | --- | --- |
 ${coinRows.join('\n')}
 
+${ratesMd}
 ## Save summaries
 
 The summary of every snapshot is in \`reports/sim-bot-summaries.json\` (one per sim minute, per policy).
@@ -201,9 +260,44 @@ if (!process.argv.includes('--no-write')) {
       '\n',
   );
 }
+if (rates.length && !process.argv.includes('--no-write')) {
+  const loops: Record<string, unknown> = {};
+  for (const l of ALL_LOOPS) {
+    const at = (pts: number): Measure | undefined =>
+      rates.find((r) => r.loop === l.id && r.points === pts);
+    loops[l.id] = {
+      activity: l.activity,
+      skill: l.skill,
+      points: Object.fromEntries(
+        POINTS.map((p) => {
+          const r = at(p)!;
+          return [
+            p,
+            {
+              unitsPerHour: +r.unitsPerHour.toFixed(2),
+              activeShare: +r.activeShare.toFixed(3),
+              coinPerHour: +r.coinPerHour.toFixed(1),
+              inputCoinPerHour: +r.spentPerHour.toFixed(1),
+              routineUnitsPerHour: Object.fromEntries(
+                share.map((s) => [s, +((r.unitsPerHour * s) / 100).toFixed(2)]),
+              ),
+              routineCoinPerHour: Object.fromEntries(
+                share.map((s) => [s, +((r.coinPerHour * s) / 100).toFixed(1)]),
+              ),
+            },
+          ];
+        }),
+      ),
+    };
+  }
+  writeFileSync(
+    OUT.replace(/sim-bot\.md$/, 'manual-rates.json'),
+    JSON.stringify({ shares: share, wage: WAGE, dayHours: DAY_HOURS, loops }, null, 1) + '\n',
+  );
+}
 console.log(md);
 
-const bad: string[] = [];
+const bad: string[] = [...rateBreaches];
 if (flagged.length > th.maxFlags)
   bad.push(`${flagged.length} snapshots were flagged by the validator`);
 if (process.argv.includes('--check')) {
