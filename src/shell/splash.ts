@@ -61,6 +61,16 @@ export function startSplash(): void {
     splash.dataset.cells = String(had + 1);
     splash.querySelectorAll('.boot-bar i').forEach((c, i) => c.classList.toggle('on', i <= had));
   }, BOOT_CREEP_MS);
+  // Safety net: the moment the game puts any screen into its UI layer, the splash goes, even on a
+  // path that forgot to report. A splash over a screen would leave the player unable to tap it.
+  const watch = new MutationObserver(() => {
+    if (!splash.isConnected || splash.classList.contains('boot-done')) watch.disconnect();
+    else if (document.querySelector('#ui-root > :not([hidden])')) {
+      watch.disconnect();
+      dropSplash();
+    }
+  });
+  watch.observe(document.body, { childList: true, subtree: true });
   document.addEventListener(BOOT_EVENT, (e) => {
     const stage = (e as CustomEvent<unknown>).detail;
     if (!(BOOT_STAGES as readonly unknown[]).includes(stage)) return;

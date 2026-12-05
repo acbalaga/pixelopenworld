@@ -513,6 +513,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   }
   // The newest save could not be used: say which one was loaded and why.
   if (!entry && restored && loaded?.report.fellBack) {
+    // A start that skipped the title still has the splash up: it must go, or it covers this screen.
+    reportBoot('title');
     await showRecover(root, loaded.report, loaded.plain.createdAt);
   }
   // The boot sync has had the whole title screen to finish. Offline or blocked, it just says no.
