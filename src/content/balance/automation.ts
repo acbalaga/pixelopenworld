@@ -35,6 +35,27 @@ export const AUTOMATION = {
   offline: { capHours: [8, 10, 12] },
   /** The welcome-back panel shows after this many minutes away. */
   welcome: { minMinutes: 10 },
+  /**
+   * What the integrity validator allows (M7-08). Rates are units per 1000 hours: twice the M7-13 bot
+   * rate at 30 points (reports/manual-rates.json: mine 166.91, oak 147.96, herb 208.91, fishing 77.91,
+   * farm 4.99, pens 4.58, flatbread 1109.59, stall 86.25 per hour). A key not listed uses its family.
+   */
+  integrity: {
+    margin: 0.1,
+    /** The most units one recipe batch can hold, for crafts that make several. */
+    unitQty: 10,
+    rateCeiling: {
+      // The recorded smith, carpenter and cook session logged 384 an hour against the bot's 148, so
+      // twice the bot rate flags honest play. Gathering is bounded by 800 an hour (Design Query).
+      gather: 800_000,
+      // Farm and pens: the bot kept 4 plots and a pen, but a homestead holds up to 39 plots and 8
+      // pens, harvested in one window. The ceiling is that many units in one 5 minute window.
+      farm: 500_000,
+      pens: 200_000,
+      craft: 2_219_180,
+      sell: 172_500,
+    } as Readonly<Record<string, number>>,
+  },
   /** Ticks between online steps of a Routine: once a second. */
   stepTicks: 30,
   /** Online play is full efficiency, in per mille. Offline efficiency is M7-07. */

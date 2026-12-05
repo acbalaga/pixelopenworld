@@ -80,12 +80,14 @@ describe('hired hands', () => {
     expect(hireHand(s, me)).toBeNull();
     addRenown(s, me, W.slots.region, W.hireRenown);
     const names = new Set<string>();
-    for (let i = 0; i < HAND_NAMES.length; i++) {
+    for (let i = 0; i < W.slots.max + 1; i++) {
       const h = hireHand(s, me)!;
       expect(HAND_NAMES).toContain(h.name);
       names.add(h.name);
     }
-    expect(names.size).toBe(HAND_NAMES.length);
+    expect(names.size).toBe(W.slots.max + 1);
+    // No stockpiling: past the most slots there can be, Edda sends no one.
+    expect(hireHand(s, me)).toBeNull();
   });
 
   it('are paid ahead up to the limit, charged as a ledger sink, and stop at unpaid', () => {

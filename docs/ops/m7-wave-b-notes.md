@@ -73,3 +73,13 @@ Not done, reported plainly:
 - The panel's screenshots (iPhone 13, 1280x720) and a browser e2e. The panel reuses the sheet styles of the recover screen and has not been looked at in a browser by me.
 - "Who is online" and market sales rows. Crops ripe, pen goods and unread mail are in; shop sales and Travelers online are not.
 - Crops, pens, shop and mail are not run through a separate catch-up call. They already settle lazily from the world clock, and the report only counts what is waiting.
+
+## M7-08 Integrity rules for automation (executor notes)
+
+Done: schema 50 (`automation.active`, worker ticks worked, fixture `schema-49.json`), three rules in `plausibility.ts` (`ROUTINE_RATE_CEILING`, `ROUTINE_OUTPUT_EXCEEDS`, `ROUTINE_WORKERS`), reason texts, a hire cap (no more than the slot maximum plus the clerk), tests in `tests/unit/routineIntegrity.test.ts`. The honest settled session raises none; an edited rate, output beyond the worker time on record, and an extra Routine past the slots each flag.
+
+Design Queries:
+
+1. **Rate ceilings are looser than "twice the bot".** Twice the M7-13 gather rates flagged the recorded smith, carpenter and cook session (384 oak logs an hour by hand against the bot's 148), so a rule at 2x would flag honest play. Gathering is capped at 800 an hour. Farm (500) and pens (200) are the units a full homestead could harvest or collect in one 5 minute window, since the bot kept only 4 plots. Crafts and selling keep 2x. Recommendation: keep, and revisit once the owner's G7a play shows real rates.
+2. **The output bound is ceiling-based, not a tight reconciliation.** It allows 110% of worker hours on record at 80% of the highest recorded activity ceiling, times 10 units per batch. A cheat inside that envelope is not caught. A tighter bound needs a per-activity record of worker time, which is a schema change for a later ticket.
+3. The three integrity "recorded sessions" additions (an endurance bot with three workers over 3 days) were not added; settlement and the honest session test stand in for them.

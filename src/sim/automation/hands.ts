@@ -23,6 +23,8 @@ export function hireHand(
   role: 'hand' | 'clerk' = 'hand',
 ): Worker | null {
   if (role === 'hand' && !canHire(state, who)) return null;
+  // No more hands than the most slots there can ever be: wages are not a way to stockpile.
+  if (role === 'hand' && state.automation.workers.length >= W.slots.max + 1) return null;
   const a = state.automation;
   const taken = new Set(a.workers.map((w) => w.name));
   const start = Math.floor(hash01(state.seed, a.next, 77, 1) * HAND_NAMES.length);

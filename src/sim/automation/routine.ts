@@ -235,6 +235,7 @@ export function advanceRoutine(
   r.state = 'running';
   delete r.reason;
   delete r.stoppedAt;
+  state.automation.active += worked;
   while (due > 0) {
     const plan = impl(state, who, r, r.made, q);
     if ('stop' in plan) {

@@ -95,10 +95,21 @@ export interface AutomationState {
   next: number;
   /** Trusted ms the last settlement ran to (M7-07). 0 for never. */
   settledAt: number;
+  /** Worker ticks the Routines have worked in all (M7-08): what the integrity ceiling is built on. */
+  active: number;
 }
 
 export function newAutomation(): AutomationState {
-  return { proof: {}, rates: {}, routines: [], workers: [], claims: {}, next: 1, settledAt: 0 };
+  return {
+    proof: {},
+    rates: {},
+    routines: [],
+    workers: [],
+    claims: {},
+    next: 1,
+    settledAt: 0,
+    active: 0,
+  };
 }
 
 export function newRateRec(): RateRec {
@@ -132,5 +143,6 @@ export function normalAutomation(raw: AutomationState | undefined): AutomationSt
     ...a.routines.map((r) => r.id + 1),
   );
   a.settledAt = whole(raw.settledAt);
+  a.active = whole(raw.active);
   return a;
 }

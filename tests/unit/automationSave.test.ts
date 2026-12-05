@@ -72,3 +72,19 @@ describe('the save, clerk to worker', () => {
     expect(hashState(s)).toBe(f.expectedHash);
   });
 });
+
+/** The worker time counter and the save (POW-M7-08): schema 49 saves start it at zero. */
+describe('the save, worker time', () => {
+  const f = JSON.parse(
+    readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-49.json'), 'utf8'),
+  ) as { plain: SavePlain; expectedHash: string; automation: Record<string, unknown> };
+
+  it('schema 49 to 50 keeps workers and proof and starts the counter at zero', async () => {
+    expect(f.plain.schema).toBe(49);
+    const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
+    const s = deserializeState(migrate(plain, MIGRATIONS, 50).sim);
+    expect(s.automation).toEqual({ ...f.automation, active: 0 });
+    delete (s as { automation?: unknown }).automation;
+    expect(hashState(s)).toBe(f.expectedHash);
+  });
+});

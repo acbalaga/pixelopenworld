@@ -876,6 +876,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     clerkToWorker(s);
     return { ...old, schema: 49, sim: serializeState(s) };
   },
+  /** 49 to 50 (POW-M7-08): the automation section counts the worker time the Routines have worked. */
+  49: (old) => {
+    const s = deserializeState(old.sim);
+    s.automation.active = 0;
+    return { ...old, schema: 50, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */
