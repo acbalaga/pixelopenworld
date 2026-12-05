@@ -28,7 +28,7 @@ Size: M Depends: POW-M7-10 Status: READY
 Refs: design/09 (UI unit, The Menu), docs/ops/m6-review.md
 
 Goal: the Menu reads cleanly at every size from a 320 px phone to a 1440 px desktop.
-Scope: a capped UI unit (`--ui-px`, 2 to 3 CSS px, `UI_BALANCE.layout`) that the Menu, sheets and the front end use instead of the canvas unit. Phone: one-row header (grip, square close button), safe-area tab bar, tab labels that fit. Tablet and desktop: the centered card with a dimmed backdrop, click-outside closes. Tighter Row spacing for read-outs (calendar, stats). No change to tab order, tab content or the aria structure beyond the visible title.
+Scope: a capped UI unit (`--ui-px`, 2 to 3 CSS px, `UI_BALANCE.layout`) that the Menu, sheets and the front end use instead of the canvas unit. Phone: one-row header (grip, square close button), safe-area tab bar, tab labels that fit. Desktop and a sideways tablet: the centered card with a dimmed backdrop, click-outside closes. An upright tablet: the phone's full sheet (owner, 2026-12-05). Tighter Row spacing for read-outs (calendar, stats). No change to tab order, tab content or the aria structure beyond the visible title.
 Acceptance: a screenshot matrix (iPhone SE, iPhone 13, Pixel 5, iPad Mini both orientations, 1280x720, 1440x900) of the title and every tab, in the PR. e2e checks at each size: no tab label clips, no body scrolls sideways, the tab bar is inside the safe area and every tab is at least 44 px square, the card stays inside the window. Existing Menu e2e passes with its landscape case moved to a desktop and a tablet.
 
 ### POW-M7-12 Staged splash and parallel boot

@@ -33,11 +33,11 @@ The world renders full-screen behind the thumb zone. The camera is offset so the
 
 The game decides once, at boot, which device it runs on, and lays itself out for that device. The class does not change while the page is open; only the orientation does.
 
-| Class   | How it is told                                                               | Orientation   | Menu              |
-| ------- | ---------------------------------------------------------------------------- | ------------- | ----------------- |
-| Phone   | Touch is the primary pointer and the screen's short side is under 600 CSS px | Portrait only | Full-height sheet |
-| Tablet  | Touch is the primary pointer and the short side is 600 CSS px or more        | Any           | Centered card     |
-| Desktop | A fine pointer that hovers is the primary pointer (mouse, trackpad)          | Any           | Centered card     |
+| Class   | How it is told                                                               | Orientation   | Menu                              |
+| ------- | ---------------------------------------------------------------------------- | ------------- | --------------------------------- |
+| Phone   | Touch is the primary pointer and the screen's short side is under 600 CSS px | Portrait only | Full-height sheet                 |
+| Tablet  | Touch is the primary pointer and the short side is 600 CSS px or more        | Any           | Full sheet upright, card sideways |
+| Desktop | A fine pointer that hovers is the primary pointer (mouse, trackpad)          | Any           | Centered card                     |
 
 - **Portrait lock on phones.** The game asks the browser for a portrait lock where the browser allows it (an installed app on Android). Where it cannot (iOS Safari, a browser tab), a phone turned sideways shows a full-screen card, "Turn your phone upright to keep playing," with a pixel phone glyph. The world holds behind it exactly as it does when the tab is hidden: the world clock runs on and the gap is settled. Turning back removes the card at once.
 - The physical orientation is read from the screen, not the window, so an on-screen keyboard that shortens the window never shows the card.
@@ -133,8 +133,8 @@ Presented in-fiction as the game's system window (the player is "in a VR game").
 
 **One structure, two sizes (D35).** Every device sees the same Menu: a slim header, the tab's content, and the tab bar at the bottom.
 
-- **Phone.** The sheet fills the screen inside the safe areas. The header is one 44 px row: the grip in the middle and a square close button (an X glyph, labelled "Close menu") on the right. The word "Menu" is for screen readers only; the tab's own header names what is open. The tab bar sits above the home indicator, never under it.
-- **Tablet and desktop.** The same sheet as a centered card, at most 40rem wide and 52rem tall (90% of the window when smaller), over a dimmed world. A click outside the card closes it, as Escape does.
+- **Phone, and a tablet held upright.** The sheet fills the screen inside the safe areas. The header is one 44 px row: the grip in the middle and a square close button (an X glyph, labelled "Close menu") on the right. The word "Menu" is for screen readers only; the tab's own header names what is open. The tab bar sits above the home indicator, never under it. A tablet that turns switches between the two sizes at once (owner, 2026-12-05).
+- **Desktop, and a tablet held sideways.** The same sheet as a centered card, at most 40rem wide and 52rem tall (90% of the window when smaller), over a dimmed world. A click outside the card closes it, as Escape does.
 - **Tab bar.** Every enabled tab fits in one row with its icon and its full label at any width from 320 CSS px. Labels shrink to fit (down to 10 px) rather than clip; the text setting does not grow them past the cell. The open tab is filled gold, and a 2 px bar marks it for colorblind presets.
 - Lists inside tabs use the Row part (48 px). Calendar and similar read-outs are compact two-column rows, not one paragraph per line.
 

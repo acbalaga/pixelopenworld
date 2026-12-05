@@ -13,22 +13,44 @@ function as(name: keyof typeof devices): Omit<(typeof devices)[string], 'default
 test.setTimeout(120_000);
 
 const PROFILES = [
-  { name: 'iphone-se', use: as('iPhone SE'), device: 'phone' },
-  { name: 'iphone-13', use: as('iPhone 13'), device: 'phone' },
-  { name: 'pixel-5', use: as('Pixel 5'), device: 'phone' },
-  { name: 'ipad-mini', use: as('iPad Mini'), device: 'tablet' },
-  { name: 'ipad-mini-land', use: as('iPad Mini landscape'), device: 'tablet' },
+  { name: 'iphone-se', use: as('iPhone SE'), device: 'phone', layout: 'sheet' },
+  { name: 'iphone-13', use: as('iPhone 13'), device: 'phone', layout: 'sheet' },
+  { name: 'pixel-5', use: as('Pixel 5'), device: 'phone', layout: 'sheet' },
+  { name: 'ipad-mini', use: as('iPad Mini'), device: 'tablet', layout: 'sheet' },
+  {
+    name: 'ipad-mini-land',
+    use: as('iPad Mini landscape'),
+    device: 'tablet',
+    layout: 'card',
+    turn: true,
+  },
   {
     name: 'laptop-1280',
     use: { viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false },
     device: 'desktop',
+    layout: 'card',
   },
   {
     name: 'desktop-1440',
     use: { viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false },
     device: 'desktop',
+    layout: 'card',
   },
 ] as const;
+/** Turns the emulated screen, as a real turn reaches the page. */
+async function turnScreen(page: Page, landscape: boolean, w: number, h: number): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: landscape ? h : w,
+    height: landscape ? w : h,
+    deviceScaleFactor: 2,
+    mobile: true,
+    screenOrientation: landscape
+      ? { type: 'landscapePrimary', angle: 90 }
+      : { type: 'portraitPrimary', angle: 0 },
+  });
+}
+
 const TABS = ['character', 'skills', 'bag', 'map', 'chronicle', 'social', 'system'] as const;
 
 /** Everything that would make the Menu read as clunky, as a list of faults. */
@@ -73,6 +95,8 @@ for (const p of PROFILES) {
     test.use({ ...p.use });
     test(`Menu layout at ${p.name}`, async ({ page }) => {
       const problems = await watchProblems(page);
+      // Device emulation does not turn the screen; a real tablet does, so turn it here.
+      if ('turn' in p) await turnScreen(page, true, 768, 1024);
       await page.goto('/?region=slice&skip=1&nosave=1');
       await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
       await expect(page.locator('html')).toHaveAttribute('data-device', p.device);
@@ -86,8 +110,10 @@ for (const p of PROFILES) {
         await shot(page, `layout-${p.name}-${t}`);
         expect(await faults(page), `${t} at ${p.name}`).toEqual([]);
       }
-      if (p.device === 'phone') {
-        // The sheet fills the screen; there is no dim behind it.
+      if (p.layout === 'sheet') {
+        // Phones and upright tablets: the sheet fills the screen, with no dim behind it.
+        const box = (await sheet.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 1);
         await expect(page.locator('.pow-menu-scrim')).toBeHidden();
       } else {
         // A card over a dimmed world; a click on the dim closes it.
@@ -102,3 +128,27 @@ for (const p of PROFILES) {
     });
   });
 }
+
+// An upright tablet uses the phone's sheet; turned sideways the open Menu becomes the card at once.
+test.describe('tablet turning', () => {
+  test.use({ ...as('iPad Mini') });
+  test('the open Menu switches between sheet and card as the tablet turns', async ({ page }) => {
+    await page.goto('/?region=slice&skip=1&nosave=1');
+    await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    const sheet = page.locator('.pow-menu');
+    await expect(sheet).toBeVisible();
+    const scrim = page.locator('.pow-menu-scrim');
+    await expect(scrim).toBeHidden();
+    expect((await sheet.boundingBox())!.width).toBeGreaterThanOrEqual(767);
+    await turnScreen(page, true, 768, 1024);
+    await expect(page.locator('html')).toHaveAttribute('data-orient', 'landscape');
+    await expect(scrim).toBeVisible();
+    expect((await sheet.boundingBox())!.width).toBeLessThan(1000);
+    await shot(page, 'layout-ipad-turned-card');
+    await turnScreen(page, false, 768, 1024);
+    await expect(scrim).toBeHidden();
+    expect((await sheet.boundingBox())!.width).toBeGreaterThanOrEqual(767);
+  });
+});

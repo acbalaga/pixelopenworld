@@ -254,8 +254,9 @@ export class MenuSheet {
     }
     this.bar = bar;
     put(this.sheet, head, this.body, bar);
-    // On tablets and desktops the sheet is a card over a dimmed world; a click on the dim closes
-    // it, as Escape does (D35). Phones never show it: the sheet covers the screen.
+    // On desktops and sideways tablets the sheet is a card over a dimmed world; a click on the dim
+    // closes it, as Escape does (D35). Phones and upright tablets never show it: the sheet covers
+    // the screen.
     this.scrim = el('div', 'pow-menu-scrim');
     this.scrim.hidden = true;
     this.scrim.setAttribute('aria-hidden', 'true');

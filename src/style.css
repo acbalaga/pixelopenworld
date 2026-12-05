@@ -3130,11 +3130,14 @@ body {
   background: rgba(10, 8, 16, 0.55);
 }
 .pow-menu-scrim[hidden],
-html[data-device='phone'] .pow-menu-scrim {
+html[data-device='phone'] .pow-menu-scrim,
+html[data-device='tablet'][data-orient='portrait'] .pow-menu-scrim {
   display: none;
 }
-/* Tablet and desktop: the sheet as a centered card. */
-html:not([data-device='phone']) .pow-menu {
+/* Desktop, and a tablet held sideways: the sheet as a centered card. A tablet held upright gets
+   the phone's full-height sheet (owner, 2026-12-05). */
+html[data-device='desktop'] .pow-menu,
+html[data-device='tablet'][data-orient='landscape'] .pow-menu {
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
   width: min(calc(100vw - 32px), 40rem);
@@ -3143,7 +3146,8 @@ html:not([data-device='phone']) .pow-menu {
   padding: calc(var(--px) * 3);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
 }
-html:not([data-device='phone']) .pow-menu-grip {
+html[data-device='desktop'] .pow-menu-grip,
+html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   visibility: hidden;
 }
 /* The sheet never scrolls itself: focusing the last tab must not slide the whole sheet. */
