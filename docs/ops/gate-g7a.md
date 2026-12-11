@@ -126,7 +126,7 @@ Owner action: G7a.
 
 ## Recorded verdict (2026-12-11)
 
-**Adjust.** The owner played Wave B on a phone over real days and answered the five questions. Wave C starts. The one finding is POW-M7-19 (the welcome-back panel); the Wave C refinement and the owner calls it raised are D37 in the master plan and POW-M7-18 in `docs/tickets/M7-automation.md`.
+**Adjust.** The owner played Wave B on a phone over real days and answered the five questions. Wave C starts. The one finding is POW-M7-19 (more room at home); the Wave C refinement and the owner calls it raised are D37 in the master plan and POW-M7-18 in `docs/tickets/M7-automation.md`.
 
 The owner's answers, in his words:
 
@@ -136,4 +136,4 @@ The owner's answers, in his words:
 4. It’s an okay thing
 5. It didn’t. it was just enough
 
-Read by the planning agent: the Routine at 15 is earned and the climb by foraging is fine (no change to tiers or the route). The assign flow stands. Coming home reads as cramped, not as a full storehouse: POW-M7-19. A Routine stays below play by hand without being a reason to stop playing (no retune). Wages, the claim price and the 8 hour cap stay as they are.
+Read by the planning agent: the Routine at 15 is earned and the climb by foraging is fine (no change to tiers or the route). The assign flow stands. Coming home feels cramped: the owner meant the room or house itself, not the panel (2026-12-11). POW-M7-19 gives the inn room and the houses bigger floors. A Routine stays below play by hand without being a reason to stop playing (no retune). Wages, the claim price and the 8 hour cap stay as they are.

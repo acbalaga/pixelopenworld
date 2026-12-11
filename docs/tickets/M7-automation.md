@@ -199,7 +199,7 @@ Acceptance: the comparison table shows every Routine below manual for its loop a
 
 ## Wave C: Tactics and Patrol (after G7a)
 
-**G7a verdict (D37, 2026-12-11): adjust.** The Routine at 15 felt earned, the assign flow was clear, and nothing on wages, claims or the cap felt wrong. A Routine stays below play by hand. The one finding is that coming home "feels cramped": the welcome-back panel reads as a list of lines, not a full storehouse. That is POW-M7-19. No tier, wage or cap changes.
+**G7a verdict (D37, 2026-12-11): adjust.** The Routine at 15 felt earned, the assign flow was clear, and nothing on wages, claims or the cap felt wrong. A Routine stays below play by hand. The one finding is that coming home "feels cramped": the owner meant the room or house (2026-12-11), whose floors are 4 x 4 at the inn and 8 x 6 in a house. That is POW-M7-19. No tier, wage or cap changes.
 
 **Order of Wave C.** M7-19 and M7-20 first (they have no dependency and close what G7a and Wave B left). M7-05, then M7-06, then M7-17 last. M7-15 (filtered storage, Wave B, still open) can land any time before M7-17.
 
@@ -212,22 +212,22 @@ Size: S Depends: Gate G7a Status: DONE in this planning PR (owner approves)
 Goal: READY specs for M7-05, M7-06 and M7-17 with what G7a taught, and a ticket for each G7a finding.
 Acceptance: owner approves.
 
-### POW-M7-19 The welcome-back panel as a storehouse
+### POW-M7-19 More room at home
 
 Size: M Depends: none Status: READY
-Refs: design/06-automation (The welcome-back screen), design/09-ui-ux (text rules, UI unit, The Menu), docs/ops/gate-g7a.md (Recorded verdict)
+Refs: design/05-life-systems (Housing), design/13-life-content (sections 1 and 6), tech/02 (save compatibility), docs/ops/gate-g7a.md (Recorded verdict), docs/tickets/M6-second-life.md (POW-M6-07, POW-M6-13)
 
-Goal: coming home shows what is waiting, laid out like a storehouse, not a report in lines (G7a Q3: "The home feels cramped").
+Goal: the inn room and the houses have room to live in and to furnish (G7a Q3: "The home feels cramped", owner 2026-12-11: the room or house, not the welcome-back panel).
 Scope:
 
-- **Layout.** `src/ui/dom/welcomeBack.ts` becomes a sheet on the capped UI unit (POW-M7-11), in sections, each with a heading and room between rows: **Away** (time away, and the cap line if capped), **Workers** (one card per worker: name, what, where, status in plain words, then its goods), **Field and pens** (ripe crops, pen goods), **Shop** (sales while away: count and coin), **Letters**, **Around** (Travelers online now). A section with nothing in it is left out.
-- **Goods as goods.** Each worker's goods are tiles: item icon (12 x 12 through the Menu's `drawIcon`, drawn at the UI unit), the item's real name from `ITEM_STRINGS`, and the count. The id munging (`nameOf`, the activity key replace) goes. A total line at the top: "{n} goods and {coin} coin waiting" summed over every section.
-- **Fit.** The body scrolls inside the sheet. The title and the Collect all button stay in view at every size. Phone: full sheet. Desktop and a sideways tablet: the centered card with a dimmed backdrop, as the Menu does (D35).
-- **Data.** `SettleReport` gains `sales: { count: number; coin: number }` (summed from `shop.log` entries whose hour falls in the away span: the shop plays out missed hours in `shopSystem`) and `online: number` (Travelers online when the panel opens, `onlineCount` in `src/sim/travelers/crowd.ts`). `WorkerLine.items` is already there. No change to what settlement computes.
-- **Strings** in `src/content/strings/welcome.ts`, readable font, no em dashes.
+- **Bigger floors.** The inn room grows from 4 x 4 to 6 x 5 floor tiles. Each house grows from 8 x 6 to 9 x 7 (`HOUSING.interior`). Both fit the portrait view with their walls (8 and 11 tiles across against `MIN_LOGICAL` 180 px, 11 tiles), so the camera room never scrolls on a phone. The interior cells (16 tiles) already hold them.
+- **Grow right and down.** Floors grow to the right and downward from their top left (`floorOrigin` stays), so every placed piece keeps its floor coordinates. Each door keeps its x in the bottom wall, which moves down with the floor. The outside door fixtures do not move.
+- **Saves.** The door lane (`sim/home.ts`, the two floor tiles above the door) moves down one row, onto the old lane row and a new row, so no piece placed before can stand in it. No save schema change is needed. A test loads the previous fixture and checks that every placed piece is still valid (`whyNot` is null) at the same tile and rotation. If the work finds a case that needs a migration, it bumps the schema with a migration and a fixture test, and moves a piece only to the first free spot (`firstSpot`), never into the bag or away.
+- **Data.** `src/content/world/interiors.ts` (`INN_ROOM`, `HOUSE_1`, `HOUSE_2`), `balance/housing.ts`, and the region bake (`npm run bake:world`) for the interior block.
+- design/13 section 1 is updated by this planning PR (the room sizes).
 
-Out of scope: any change to rates, caps or settlement order. The Routines tab.
-Acceptance: unit tests for the panel model (sections left out when empty, item names from strings, the total line). e2e: after a staged 8 hour gap (`?tick=`, a fixture save with two workers, a ripe crop, a sale and a letter), the panel shows every section, Collect all is inside the window without scrolling, the body scrolls when the content is taller than the window, and no text clips. Screenshots at iPhone SE, iPhone 13 and 1280x720 in the PR, before and after.
+Out of scope: a new room, a second floor, room upgrades for coin, the homestead (outdoors), the welcome-back panel.
+Acceptance: unit tests: every interior fits its cell and the portrait view; the door lane is on the bottom two rows; a piece placed at the old size keeps its tile. e2e: walk into the inn room and a house on an iPhone 13 profile, the whole floor is in view, the door works both ways, and a piece placed before the change is where it was after loading a save made before the change. Screenshots of both rooms, before and after, furnished with the dev `furnishRoom(true)`.
 
 ### POW-M7-20 Wave B gaps
 
@@ -300,7 +300,7 @@ Scope:
 - **Online Patrol.** Started from the Routines tab ("Patrol here") while standing in a qualifying zone. The avatar walks to the nearest critter or common of the zone (A\* in `src/sim/travelers/path.ts`, bounded), fights it with `decide`, picks up its drops, and goes on. It stops, with a line on the HUD saying why, on any player input, on leaving the zone, on Health under `AUTOMATION.patrol.stopHpPct` (25%) after the set's own eating, when the bag is full, at night if the roster has no night list, or when an elite, miniboss or boss comes within 8 tiles.
 - **No risk.** While Patrol drives, a blow that would take the avatar under 1 Health leaves it at 1 and Patrol stops. The avatar never falls under Patrol.
 - **Common loot only.** A Patrol kill rolls only the creature's drops with a chance of `AUTOMATION.patrol.commonChancePct` (15) or more. No first discovery, no lore fragment, no request or Trial progress, no deed. Patrol kills give no skill XP (design/06 Yields: coin and materials). They are recorded in `automation.patrol.autoKills`.
-- **Offline Patrol.** Closing the game (or the tab) while Patrol runs keeps it running in the save (`automation.patrol.zone`). Settlement (`src/sim/settle`) advances it by formula, after Routines: kills an hour per zone from `reports/patrol-rates.json`, times the offline efficiency (50%, the base Routine figure; worker upgrades do not apply), inside the same cap as Routines. Each kill rolls the common drops with the seeded RNG. Food is not eaten offline and no risk applies. The welcome-back panel (M7-19) gains a **Patrol** section: zone, kills, goods.
+- **Offline Patrol.** Closing the game (or the tab) while Patrol runs keeps it running in the save (`automation.patrol.zone`). Settlement (`src/sim/settle`) advances it by formula, after Routines: kills an hour per zone from `reports/patrol-rates.json`, times the offline efficiency (50%, the base Routine figure; worker upgrades do not apply), inside the same cap as Routines. Each kill rolls the common drops with the seeded RNG. Food is not eaten offline and no risk applies. The welcome-back panel gains a **Patrol** section: zone, kills, goods.
 - **Rates.** `tools/fight-sim` gains a `--patrol` run: the default Tactics set at par for the zone's tier against each roster creature, kills an hour = 3600 / (median Tactics time to kill + `AUTOMATION.patrol.walkSeconds`), weighted by the roster (day and night lists half each). `walkSeconds` is measured: online Patrol on the baked Dawnmeadow map for one in-game day per zone, mean seconds from one kill to the next lock, written with the rates to `reports/patrol-rates.json`.
 - **Sleep and Patrol** do not run together: sleeping stops Patrol, and Patrol cannot start while asleep.
 - **Integrity.** The save summary gains the Patrol zone, `autoKills` and the Patrol hours on record. New rules: Patrol loot in the ledger (source `patrol`) is at most the zone's rate over the trusted time Patrol ran, plus the 10% margin; an item outside the zone's common drops with source `patrol` is flagged.
