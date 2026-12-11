@@ -11,6 +11,7 @@ import { canHold, collect, rollDrops, spawnPickup } from '../items';
 import type { SimState } from '../state';
 import { contextTarget } from './interact';
 import { madeItems } from '../ledger';
+import { commonDrops } from '../../content/automation/patrol';
 
 /** Creatures that died this tick leave their drops, scattered a little, popping out. */
 function dropLoot(state: SimState): void {
@@ -21,13 +22,20 @@ function dropLoot(state: SimState): void {
     const kind = getComp(state.entities, e.id, 'combatant')?.kind;
     const p = getComp(state.entities, e.id, 'pos');
     const def = kind ? CREATURES[kind] : undefined;
-    if (!def || !p || getComp(state.entities, e.id, 'ai')?.noLoot) continue;
-    for (const d of rollDrops(state.rng.loot, def.drops)) {
+    const ai = getComp(state.entities, e.id, 'ai');
+    if (!def || !p || !kind || ai?.noLoot) continue;
+    // A Patrol kill rolls only the common drops, recorded under `patrol` (POW-M7-06).
+    const patrol = !!ai?.patrol;
+    for (const d of rollDrops(state.rng.loot, patrol ? commonDrops(kind) : def.drops)) {
       const s = B.loot.scatterPx;
       const dx = int(state.rng.loot, -s, s) * SUBPX;
       const dy = int(state.rng.loot, -s, s) * SUBPX;
-      spawnPickup(state, d.item, d.qty, p.x + dx, p.y + dy);
-      if (d.item !== 'item.coin') madeItems(state, 'loot', d.item, d.qty);
+      const id = spawnPickup(state, d.item, d.qty, p.x + dx, p.y + dy);
+      if (patrol) {
+        const pk = getComp(state.entities, id, 'pickup');
+        if (pk) pk.patrol = true;
+      }
+      if (d.item !== 'item.coin') madeItems(state, patrol ? 'patrol' : 'loot', d.item, d.qty);
     }
   }
 }

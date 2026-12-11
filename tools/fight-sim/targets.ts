@@ -1,13 +1,14 @@
 import { CREATURES } from '../../src/content/creatures';
 import { ROSTERS } from '../../src/content/world/rosters';
+import { ROLES, type Role } from '../../src/content/creatures/roles';
+
+export { ROLES, type Role };
 
 /**
  * Time-to-kill targets at par, in seconds (design/04): common enemy 4 to 8, elite 20 to 40,
- * miniboss 60 to 90, regional boss 180 to 300. A creature's role is data here, so a new creature
- * is checked as soon as it is given one.
+ * miniboss 60 to 90, regional boss 180 to 300. A creature's role is data, so a new creature
+ * is checked as soon as it is given one. Roles are content (`content/creatures/roles.ts`, POW-M7-06).
  */
-export type Role = 'critter' | 'common' | 'elite' | 'miniboss' | 'boss';
-
 export const BANDS: Record<Role, [number, number]> = {
   /** One-hit swarm and flock creatures (hare, sparrow, rat, wasp, wisp). Not in design/04: see the M4-05 PR. */
   critter: [1, 4],
@@ -15,34 +16,6 @@ export const BANDS: Record<Role, [number, number]> = {
   elite: [20, 40],
   miniboss: [60, 90],
   boss: [180, 300],
-};
-
-export const ROLES: Readonly<Record<string, Role>> = {
-  'creature.mossling': 'common',
-  'creature.spitbloom': 'common',
-  'creature.bramble_boar': 'common',
-  'creature.old_bramblehide': 'miniboss',
-  'creature.thornling': 'common',
-  'creature.fogcap': 'common',
-  'creature.cinderback_boar': 'common',
-  // Dawnmeadow's roster (M4-05). Every one is a common enemy at its zone's step.
-  'creature.meadow_hare': 'critter',
-  'creature.hedge_sparrow': 'critter',
-  'creature.moor_wisp': 'critter',
-  'creature.downs_ram': 'common',
-  'creature.grain_rat': 'critter',
-  'creature.fox': 'common',
-  'creature.strawman': 'common',
-  'creature.burrow_mole': 'common',
-  'creature.thistle_wasp': 'critter',
-  'creature.barrow_bones': 'common',
-  'creature.reed_crab': 'common',
-  'creature.marsh_leech': 'common',
-  'creature.rubblet': 'common',
-  'creature.crag_hawk': 'common',
-  'creature.moorhound': 'common',
-  'creature.thornling_scout': 'common',
-  'creature.hollowhorn': 'miniboss',
 };
 
 /**

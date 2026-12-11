@@ -27,7 +27,7 @@ export default defineConfig({
     {
       name: 'dev-tools',
       testMatch:
-        /(devtools|requestsHandIn|stationSheet|sliceRun|streaming|weather|dawnmeadow|waystone|rootway|travelers|rankings|restPoint|travelerCamp|travelerScenes|travelerSocial|travelerSnore|pit|mailDuel|party|guild|pitDuels|market|worldEvents|farming|husbandry|fishing|innRoom|moreRoom|routines|quiver|house|shop|hearts|taming|homestead|festival|shell|device|menuLayout)\.spec\.ts/,
+        /(devtools|requestsHandIn|stationSheet|sliceRun|streaming|weather|dawnmeadow|waystone|rootway|travelers|rankings|restPoint|travelerCamp|travelerScenes|travelerSocial|travelerSnore|pit|mailDuel|party|guild|pitDuels|market|worldEvents|farming|husbandry|fishing|innRoom|moreRoom|routines|patrol|quiver|house|shop|hearts|taming|homestead|festival|shell|device|menuLayout)\.spec\.ts/,
       use: { baseURL: DEV },
     },
   ],

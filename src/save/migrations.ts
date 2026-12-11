@@ -21,6 +21,7 @@ import { newDeeds } from '../sim/systems/deeds';
 import { newNpc } from '../sim/trade';
 import { grantQuiverToBowOwners } from '../sim/quiver';
 import { deserializeState, serializeState } from '../sim/state';
+import { newPatrol } from '../sim/automationState';
 import { DEFAULT_ORIGIN } from '../content/world/origins';
 import { normalizeDoll } from '../content/dolls/parts';
 import { CURRENT_SCHEMA, type SavePlain } from './types';
@@ -893,6 +894,18 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     s.automation.tactics = { rules: [] };
     return { ...old, schema: 52, sim: serializeState(s) };
+  },
+  /** 52 to 53 (POW-M7-06): Patrol is saved. An older save is not patrolling and has no Patrol kills. */
+  52: (old) => {
+    const s = deserializeState(old.sim);
+    s.automation.patrol = newPatrol();
+    // The summary gains the Patrol zone, kills and hours.
+    return {
+      ...old,
+      schema: 53,
+      sim: serializeState(s),
+      summary: deriveSummary(s, old.playSeconds),
+    };
   },
 };
 

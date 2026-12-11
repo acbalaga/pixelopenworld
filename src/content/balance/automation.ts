@@ -84,6 +84,35 @@ export const AUTOMATION = {
     /** The most rules a set can hold, ELSE aside. */
     maxRules: 10,
   },
+  /**
+   * Patrol (POW-M7-06, design/06): the avatar fights a cleared zone's critters and commons for
+   * coin and materials, with no risk and only common loot.
+   */
+  patrol: {
+    /** Patrol stops when Health stays under this percent for `lowTicks` after the set's own eating. */
+    stopHpPct: 25,
+    lowTicks: 90,
+    /** Only drops with at least this chance roll on a Patrol kill. */
+    commonChancePct: 15,
+    /** Kills by hand of every creature on the zone's roster before it can be patrolled. */
+    handKills: 10,
+    /** An elite, miniboss or boss this many tiles away or nearer stops Patrol. */
+    threatTiles: 8,
+    /** How far Patrol looks for its next creature, and for drops to pick up, in tiles. */
+    searchTiles: 24,
+    pickupTiles: 6,
+    /** Most tiles one path search may open. */
+    pathBudget: 1500,
+    /** Offline Patrol works at the base Routine efficiency, per mille. Worker upgrades do not apply. */
+    offlinePermille: 500,
+    /**
+     * Mean over the Dawnmeadow zones of what a Patrol kill costs online beyond the duel time to
+     * kill: walking to the next creature, picking up, eating, and open-ground fights going worse
+     * than a duel. Measured by `npm run fight-sim -- --patrol` on the baked map
+     * (reports/patrol-rates.json keeps each zone's). A zone with no measurement uses it.
+     */
+    walkSeconds: 12.5,
+  },
 } as const;
 
 /** Tick counts a rate or a span is divided by: 1000 hours of sim ticks. */

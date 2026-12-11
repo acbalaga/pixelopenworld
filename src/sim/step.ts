@@ -45,6 +45,7 @@ import { pitBoutSystem } from './pitBouts';
 import { marketSystem } from './market';
 import { shopSystem } from './shop';
 import { automationSystem } from './automation/system';
+import { patrolSystem } from './patrol/rules';
 import { friendSystem } from './friendship';
 import { worldEventsSystem } from './worldEvents';
 import { farmSystem } from './farming';
@@ -113,6 +114,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   marketSystem,
   shopSystem,
   automationSystem,
+  patrolSystem,
   friendSystem,
   homesteadSystem,
   festivalSystem,

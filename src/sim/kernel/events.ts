@@ -378,6 +378,10 @@ export type SimEvent =
   /** A Tactics set saved, or refused whole with why (POW-M7-05). */
   | { type: 'tacticsSaved'; who: number; rules: number }
   | { type: 'tacticsRefused'; who: number; why: string }
+  /** Patrol (POW-M7-06): started in a zone, refused with the first requirement missing, or stopped. */
+  | { type: 'patrolStarted'; who: number; zone: string }
+  | { type: 'patrolRefused'; who: number; why: string; creature?: string }
+  | { type: 'patrolStopped'; who: number; why: string }
   | { type: 'waystoneSet'; id: number; who: number }
   /** The avatar uncovered `blocks` blocks of the map for the first time (M4-06). */
   | { type: 'revealed'; who: number; blocks: number }

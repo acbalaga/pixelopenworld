@@ -36,6 +36,7 @@ import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { ceilOf, fairOf, today } from '../sim/shop';
 import { HOUSE_1 } from '../content/world/interiors';
 import { AUTOMATION } from '../content/balance/automation';
+import { PATROL_ZONES } from '../content/automation/patrol';
 import { recOf } from '../sim/automation/rate';
 import { advanceRoutine } from '../sim/automation/routine';
 import { storeOf } from '../sim/automation/places';
@@ -107,6 +108,13 @@ export interface PowDevApi {
    * settled, Mining 15 with the copper vein proved and its pace measured, and a burrow mole enlisted.
    */
   stageRoutines(): void;
+  /**
+   * Dev only (POW-M7-06): ready to Patrol the commons: the Hedge Warden settled, ten hand kills of
+   * every creature there, an iron sword worn and a two-rule Tactics set.
+   */
+  stagePatrol(): void;
+  /** Dev only (POW-M7-06): the zone Patrol runs in (null when off) and the kills it has made. */
+  patrol(): { zone: string | null; kills: number };
   /** Dev only (POW-M7-20): stands the avatar on a tile of the current region, for a claim's crate. */
   toTile(tx: number, ty: number): void;
   /** Dev only (POW-M7-20): works every Routine `hours` in-game hours, as if that time had passed playing. */
@@ -347,6 +355,26 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       const mole = tm.owned.find((c) => c.kind === 'creature.burrow_mole')!;
       if (tm.active === mole.id) tm.active = -1;
       enlistCompanion(state, mole.id);
+    },
+    stagePatrol() {
+      const j = getComp(state.entities, who, 'journal');
+      if (j && !j.flags.includes(HOMESTEAD.bossFlag)) j.flags.push(HOMESTEAD.bossFlag);
+      for (const c of PATROL_ZONES.commons?.all ?? [])
+        state.ledger.kills[c] = Math.max(state.ledger.kills[c] ?? 0, 10);
+      const inv = getComp(state.entities, who, 'inventory');
+      if (inv && inv.equipment.main?.item !== 'item.sword_iron') {
+        if (countItem(inv, 'item.sword_iron') === 0) give(state, who, 'item.sword_iron', 1, 'seed');
+        const slot = inv.slots.findIndex((x) => x?.item === 'item.sword_iron');
+        if (slot >= 0) equip(state, who, slot);
+      }
+      state.automation.tactics.rules = [
+        { when: 'selfHpBelow', value: 40, act: 'eat' },
+        { when: 'telegraphNear', act: 'dodgeAway' },
+      ];
+    },
+    patrol() {
+      const p = state.automation.patrol;
+      return { zone: p.zone, kills: Object.values(p.autoKills).reduce((a, b) => a + b, 0) };
     },
     toTile(tx, ty) {
       const pos = getComp(state.entities, who, 'pos');

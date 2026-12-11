@@ -1,4 +1,5 @@
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
+import { isPatrolling } from '../patrol/state';
 import { REQUESTS } from '../../content/requests';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import type { TrialObjective } from '../../content/skills/types';
@@ -218,7 +219,9 @@ export function requestsSystem(state: SimState): void {
     const events = [...state.events.list];
     for (const [rid, rec] of Object.entries(j.requests)) {
       if (rec.state !== 'active') continue;
-      for (const e of events) advanceTracked(state, who, e, trackersOf(state, who, rid, rec));
+      // Patrol kills make no request progress (POW-M7-06).
+      if (!isPatrolling(state, who))
+        for (const e of events) advanceTracked(state, who, e, trackersOf(state, who, rid, rec));
       reachTracked(state, who, events, trackersOf(state, who, rid, rec));
       carryTracked(state, who, trackersOf(state, who, rid, rec));
     }
