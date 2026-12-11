@@ -1,3 +1,4 @@
+import { splitStorage, storageCaps } from '../../src/sim/storage';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -98,14 +99,17 @@ describe('schema 22 to 23 migration (the move to Dawnmeadow)', () => {
       // Schemas 26 and 27 give every journal an empty `singulars` and `bestiary`. Schema 29 gives
       // every skills record an empty `camp`.
       expect(after.entities.comps[k][b], k).toEqual(
-        k === 'journal'
-          ? { ...before.entities.comps[k][a], singulars: {}, bestiary: {} }
-          : k === 'skills'
-            ? {
-                ...before.entities.comps[k][a],
-                camp: { at: null, acc: 0, used: {}, sleepHour: -1 },
-              }
-            : before.entities.comps[k][a],
+        // Schema 54 sizes storage to its compartments and tags each slot (POW-M7-15).
+        k === 'storage'
+          ? splitStorage(before.entities.comps.storage[a]!, storageCaps(after))
+          : k === 'journal'
+            ? { ...before.entities.comps[k][a], singulars: {}, bestiary: {} }
+            : k === 'skills'
+              ? {
+                  ...before.entities.comps[k][a],
+                  camp: { at: null, acc: 0, used: {}, sleepHour: -1 },
+                }
+              : before.entities.comps[k][a],
       );
     expect(after.entities.comps.avatar[b]!.coin).toBe(before.entities.comps.avatar[a]!.coin);
     expect(after.ledger).toEqual(before.ledger);

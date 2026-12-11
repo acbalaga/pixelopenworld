@@ -1,4 +1,8 @@
 import { giveAmmo, noteBow, pinTier } from './quiver';
+import { addStack, sameStack, stackSize } from './stacks';
+import { fitStorage, freeSlots, layoutStorage, putAway } from './storage';
+
+export { addStack, sameStack, stackSize };
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { WEAPONS } from '../content/combat/attacks';
 import { ITEMS } from '../content/items';
@@ -65,16 +69,6 @@ export function extraOf(s: ItemStack): StackExtra {
   return out;
 }
 
-/** Two stacks merge only if every field except `qty` is equal. */
-export function sameStack(a: ItemStack, b: ItemStack): boolean {
-  return (
-    a.item === b.item &&
-    (a.q ?? 0) === (b.q ?? 0) &&
-    a.dur === b.dur &&
-    (a.mark ?? 0) === (b.mark ?? 0) &&
-    (a.affixes ?? []).join(',') === (b.affixes ?? []).join(',')
-  );
-}
 
 /** A new bag, with the starter kit worn and carried. */
 export function newInventory(): Inventory {
@@ -94,9 +88,9 @@ export function newInventory(): Inventory {
   return inv;
 }
 
-/** Grows a chest saved at an older size to the current one. Never shrinks it. */
-export function ensureStorage(store: Storage): void {
-  while (store.slots.length < B.storage.slots) store.slots.push(null);
+/** Brings the storage compartments to the sizes the player owns now (`sim/storage.ts`). */
+export function ensureStorage(state: SimState, store: Storage): void {
+  fitStorage(state, store);
 }
 
 /**
@@ -113,52 +107,25 @@ function sendToChest(
 ): number {
   const store = getComp(state.entities, who, 'storage');
   if (!store) return qty;
-  ensureStorage(store);
-  const left = addStack(store.slots, newStack(item, qty, extra));
+  const caps = fitStorage(state, store);
+  const left = putAway(store, caps, newStack(item, qty, extra));
   if (left < qty)
     emit(state.events, {
       type: 'bagOverflow',
       id: who,
       item,
       qty: qty - left,
-      free: store.slots.filter((s) => s === null).length,
+      free: freeSlots(store, caps),
     });
   return left;
 }
 
 /** An empty storage chest. */
 export function newStorage(): Storage {
-  return { slots: Array.from({ length: B.storage.slots }, () => null) };
-}
-
-/** Most of an item that fits in one slot. 0 for an unknown item. */
-export function stackSize(item: string): number {
-  return ITEMS[item]?.stack ?? 0;
-}
-
-/**
- * Adds a stack to a slot list: tops up equal stacks first, then fills empty slots from the first.
- * Returns how many did not fit. A stack with durability never merges, so it takes its own slot.
- */
-export function addStack(slots: (ItemStack | null)[], add: ItemStack): number {
-  const max = stackSize(add.item);
-  if (max === 0 || add.qty <= 0) return Math.max(0, add.qty);
-  let left = add.qty;
-  for (const s of slots) {
-    if (left === 0) break;
-    if (s && s.qty < max && sameStack(s, add)) {
-      const put = Math.min(max - s.qty, left);
-      s.qty += put;
-      left -= put;
-    }
-  }
-  for (let i = 0; i < slots.length && left > 0; i++) {
-    if (slots[i] !== null) continue;
-    const put = Math.min(max, left);
-    slots[i] = { ...add, qty: put, ...(add.affixes ? { affixes: [...add.affixes] } : {}) };
-    left -= put;
-  }
-  return left;
+  return {
+    slots: Array.from({ length: B.storage.slots }, () => null),
+    parts: Array.from({ length: B.storage.slots }, () => 'general' as const),
+  };
 }
 
 /**
@@ -670,16 +637,18 @@ export function moveStorage(
   const kind = target === null ? null : getComp(state.entities, target, 'fixture')?.kind;
   if (!inv || !store || !kind || FIXTURES[kind]?.type !== 'storage' || !idle(state, who))
     return false;
-  ensureStorage(store);
+  const caps = fitStorage(state, store);
   const from = dir === 'in' ? inv.slots : store.slots;
-  const to = dir === 'in' ? store.slots : inv.slots;
   const stack = from[slot];
   if (!stack) return false;
-  const left = addStack(to, stack);
+  // In: the first compartment that takes it, then `general`. Out: into the bag.
+  const left = dir === 'in' ? putAway(store, caps, stack) : addStack(inv.slots, stack);
   const moved = stack.qty - left;
   if (moved === 0) return false;
   if (left === 0) from[slot] = null;
   else stack.qty = left;
+  // A slot emptied in a compartment over its size goes, so it takes nothing back in.
+  if (dir === 'out') layoutStorage(store, caps);
   emit(state.events, { type: 'storageMoved', who, item: stack.item, qty: moved, dir });
   return true;
 }

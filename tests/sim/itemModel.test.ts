@@ -1,3 +1,4 @@
+import { fitStorage, slotsOf, storageCaps } from '../../src/sim/storage';
 import { describe, expect, it } from 'vitest';
 import { FARMING_ITEMS } from '../../src/content/items/farming';
 import { HUSBANDRY_ITEMS } from '../../src/content/items/husbandry';
@@ -258,8 +259,13 @@ describe('storage chest', () => {
   }
   it('holds the balance number of slots on the avatar', () => {
     const { s, me } = world();
-    expect(s.entities.comps.storage[me]!.slots).toHaveLength(B.storage.slots);
+    // The base chest is the balance number; the storehouse adds to general (POW-M7-15). A new
+    // avatar's storage starts at the sizes owned, so loading a save never has to grow it.
+    const store = s.entities.comps.storage[me]!;
     expect(B.storage.slots).toBe(80);
+    expect(storageCaps(s).general).toBeGreaterThanOrEqual(B.storage.slots);
+    expect(slotsOf(store, 'general')).toHaveLength(storageCaps(s).general);
+    expect(store.slots).toHaveLength(store.parts.length);
   });
   it('moves a stack in and out, never losing or making anything', () => {
     const { s, me } = atChest();
@@ -282,6 +288,7 @@ describe('storage chest', () => {
     expect(moveStorage(w.s, w.me, 'in', 3)).toBe(false);
     const { s, me } = atChest();
     const store = s.entities.comps.storage[me]!;
+    fitStorage(s, store);
     for (let k = 0; k < store.slots.length; k++) store.slots[k] = newStack('item.old_key', 1);
     addItem(inv(s, me), 'item.sunwort', 2);
     const slot = inv(s, me).slots.findIndex((x) => x?.item === 'item.sunwort');

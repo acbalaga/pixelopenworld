@@ -1,3 +1,5 @@
+import { COMPARTMENTS } from '../../content/furniture/storage';
+import { slotsOf, storageCaps } from '../../sim/storage';
 import { DIALOGUES, NPCS, SHOPS } from '../../content/dialogue';
 import { SLEEP_STRINGS } from '../../content/strings/sleep';
 import type { DialogueNode } from '../../content/dialogue/types';
@@ -1024,20 +1026,26 @@ export class TalkSheet {
     close.type = 'button';
     close.addEventListener('click', () => this.close());
     head.appendChild(close);
+    type Slot = { item: string; qty: number; q?: number } | null;
+    /** A list of stacks: the bag, or one compartment (`only` are the store slots it holds). */
     const column = (
       title: string,
-      slots: readonly ({ item: string; qty: number; q?: number } | null)[],
+      slots: readonly Slot[],
       dir: 'in' | 'out',
+      only?: { idx: readonly number[]; total: number; part: string },
     ): HTMLElement => {
       const col = el('section', 'pow-storage-col');
-      const used = slots.filter((x) => x).length;
+      if (only) col.dataset.part = only.part;
+      const idx = only ? only.idx : slots.map((_, i) => i);
+      const used = idx.filter((i) => slots[i]).length;
       put(
         col,
-        el('h3', 'pow-h', title),
-        el('p', 'pow-hint', fill(S.storage.count, { used, total: slots.length })),
+        el(only ? 'h4' : 'h3', 'pow-h', title),
+        el('p', 'pow-hint', fill(S.storage.count, { used, total: only?.total ?? slots.length })),
       );
       const list = el('ul', 'pow-shop-list');
-      slots.forEach((stack, slot) => {
+      idx.forEach((slot) => {
+        const stack = slots[slot];
         if (!stack) return;
         const li = el('li', 'pow-shop-row pow-part-listrow');
         const icon = el('canvas', 'pow-icon');
@@ -1059,12 +1067,21 @@ export class TalkSheet {
       col.appendChild(list);
       return col;
     };
+    // One section per compartment the player owns, or that still holds items (POW-M7-15).
+    const chest = el('section', 'pow-storage-col pow-storage-parts');
+    put(chest, el('h3', 'pow-h', S.storage.chest));
+    if (store) {
+      const caps = storageCaps(state);
+      for (const c of COMPARTMENTS) {
+        const idx = slotsOf(store, c);
+        if (caps[c] === 0 && !idx.some((i) => store.slots[i])) continue;
+        chest.appendChild(
+          column(S.storage.parts[c], store.slots, 'out', { idx, total: caps[c], part: c }),
+        );
+      }
+    }
     const cols = el('div', 'pow-storage-cols');
-    put(
-      cols,
-      column(S.storage.bag, inv?.slots ?? [], 'in'),
-      column(S.storage.chest, store?.slots ?? [], 'out'),
-    );
+    put(cols, column(S.storage.bag, inv?.slots ?? [], 'in'), chest);
     put(s, head, cols);
     (s.querySelector('.pow-shop-list button') as HTMLElement | null)?.focus();
   }

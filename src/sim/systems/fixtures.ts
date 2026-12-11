@@ -505,7 +505,7 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return;
     case 'storage': {
       const store = getComp(state.entities, who, 'storage');
-      if (store) ensureStorage(store);
+      if (store) ensureStorage(state, store);
       emit(state.events, { type: 'storageOpened', id: target, who });
       return;
     }

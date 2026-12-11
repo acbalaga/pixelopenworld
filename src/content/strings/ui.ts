@@ -254,6 +254,8 @@ export const UI_STRINGS = {
     empty: 'Empty.',
     full: 'No room.',
     count: '{used} of {total} slots',
+    /** The compartments (POW-M7-15). */
+    parts: { general: 'Chests', pantry: 'Pantry', wardrobe: 'Wardrobe', seeds: 'Seed box' },
   },
   categories: {
     weapon: 'Weapon',

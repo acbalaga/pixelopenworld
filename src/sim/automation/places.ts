@@ -4,6 +4,7 @@ import type { EntityId } from '../kernel/entities';
 import { getComp } from '../kernel/entities';
 import { addStack, countItem, removeItem, stackSize } from '../items';
 import type { Inventory, ItemStack, SimState } from '../state';
+import { fitStorage, putAway, roomFor } from '../storage';
 
 /**
  * The store of a place (POW-M7-02). A claim keeps a crate of its own. The homestead's plots, pens
@@ -52,4 +53,36 @@ export function put(slots: Slots, item: string, qty: number, q = 0): number {
   const stack: ItemStack = { item, qty };
   if (q > 0 && ITEMS[item]?.quality) stack.q = q as 1 | 2 | 3;
   return addStack(slots, stack);
+}
+
+/**
+ * Room for an output at a place: a claim's crate as it stands, the storehouse through its
+ * compartments (POW-M7-15), so a crop counts the pantry and `general` both.
+ */
+export function roomAt(
+  state: SimState,
+  who: EntityId,
+  place: string,
+  slots: Slots,
+  item: string,
+): number {
+  const store = place.startsWith('claim:') ? null : getComp(state.entities, who, 'storage');
+  return store ? roomFor(store, fitStorage(state, store), item) : room(slots, item);
+}
+
+/** Puts an output in a place's store, through the compartments at the storehouse. */
+export function putAt(
+  state: SimState,
+  who: EntityId,
+  place: string,
+  slots: Slots,
+  item: string,
+  qty: number,
+  q = 0,
+): number {
+  const store = place.startsWith('claim:') ? null : getComp(state.entities, who, 'storage');
+  if (!store) return put(slots, item, qty, q);
+  const stack: ItemStack = { item, qty };
+  if (q > 0 && ITEMS[item]?.quality) stack.q = q as 1 | 2 | 3;
+  return putAway(store, fitStorage(state, store), stack);
 }

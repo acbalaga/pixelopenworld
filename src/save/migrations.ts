@@ -22,6 +22,7 @@ import { newNpc } from '../sim/trade';
 import { grantQuiverToBowOwners } from '../sim/quiver';
 import { deserializeState, serializeState } from '../sim/state';
 import { newPatrol } from '../sim/automationState';
+import { splitStorage, storageCaps } from '../sim/storage';
 import { DEFAULT_ORIGIN } from '../content/world/origins';
 import { normalizeDoll } from '../content/dolls/parts';
 import { CURRENT_SCHEMA, type SavePlain } from './types';
@@ -906,6 +907,19 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       sim: serializeState(s),
       summary: deriveSummary(s, old.playSeconds),
     };
+  },
+  /**
+   * 53 to 54 (POW-M7-15): storage gains compartments. The shared chest is split by the filters into
+   * the pantry, wardrobe and seed box the player owns; the rest stays in `general`. Nothing is
+   * dropped.
+   */
+  53: (old) => {
+    const s = deserializeState(old.sim);
+    const caps = storageCaps(s);
+    s.entities.comps.storage.forEach((st, i) => {
+      if (st) s.entities.comps.storage[i] = splitStorage(st, caps);
+    });
+    return { ...old, schema: 54, sim: serializeState(s) };
   },
 };
 

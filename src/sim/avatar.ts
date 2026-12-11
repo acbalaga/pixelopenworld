@@ -40,6 +40,7 @@ import { newDeeds, showPath, wearPath } from './systems/deeds';
 import { bedNear, sleep } from './systems/fixtures';
 import { newJournal } from './journal';
 import { applyItemCommand, newInventory, newStorage, recomputeGear } from './items';
+import { fitStorage } from './storage';
 import { madeItems } from './ledger';
 import { homeCommand } from './home';
 import { buyHouse } from './housing';
@@ -99,7 +100,10 @@ export function createAvatar(
   setComp(state.entities, id, 'inventory', inv);
   for (const s of inv.slots) if (s) madeItems(state, 'start', s.item, s.qty);
   for (const st of Object.values(inv.equipment)) if (st) madeItems(state, 'start', st.item, 1);
-  setComp(state.entities, id, 'storage', newStorage());
+  // Storage starts at the sizes the player owns, so a later fit changes nothing (POW-M7-15).
+  const store = newStorage();
+  fitStorage(state, store);
+  setComp(state.entities, id, 'storage', store);
   setComp(state.entities, id, 'journal', newJournal());
   recomputeGear(state, id);
   return id;

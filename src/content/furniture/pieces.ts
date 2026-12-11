@@ -25,6 +25,9 @@ export type PieceFunction =
   | 'planter'
   | 'counter';
 
+/** A storage compartment (POW-M7-15). Filters and order are in `furniture/storage.ts`. */
+export type Compartment = 'general' | 'seeds' | 'pantry' | 'wardrobe';
+
 /** Where a piece is crafted: the carpentry bench, the loom, the anvil or the tinker bench. */
 export type PieceBench = 'workbench' | 'loom' | 'anvil' | 'tinker';
 
@@ -47,6 +50,10 @@ export interface PieceDef {
   station?: string;
   /** A planter: the herb it grows. */
   herb?: string;
+  /** Storage (POW-M7-15): the compartment it adds to, by its filter (`furniture/storage.ts`). */
+  holds?: Compartment;
+  /** Storage: the slots it adds to that compartment. */
+  slots?: number;
   /** Who sells it besides Pell, who sells the first twelve and every piece that is not marked. */
   soldBy?: 'pell' | 'mara' | 'fair';
 }
@@ -71,6 +78,8 @@ export const PIECES: readonly PieceDef[] = [
   }),
   piece('small_chest', 1, 1, 'floor', 14, {
     fn: 'storage',
+    holds: 'general',
+    slots: 8,
     made: [
       ['item.oak_plank', 2],
       ['item.copper_ingot', 2],
@@ -87,6 +96,8 @@ export const PIECES: readonly PieceDef[] = [
   piece('clock', 1, 1, 'wall', 18),
   piece('wardrobe', 1, 2, 'floor', 24, {
     fn: 'storage',
+    holds: 'wardrobe',
+    slots: 12,
     made: [['item.oak_plank', 3], ['item.thread_spool']],
   }),
 
@@ -111,14 +122,20 @@ export const PIECES: readonly PieceDef[] = [
   // ---- Storage (5 in all) ----
   piece('big_chest', 2, 1, 'floor', 40, {
     fn: 'storage',
+    holds: 'general',
+    slots: 16,
     made: [['item.oak_plank', 2], ['item.iron_ingot'], ['item.copper_ingot']],
   }),
   piece('pantry', 1, 2, 'floor', 55, {
     fn: 'storage',
+    holds: 'pantry',
+    slots: 10,
     made: [['item.oak_plank', 3], ['item.salt']],
   }),
   piece('seed_box', 1, 1, 'floor', 22, {
     fn: 'storage',
+    holds: 'seeds',
+    slots: 10,
     made: [['item.oak_plank'], ['item.flax_fiber', 2]],
   }),
 
