@@ -517,7 +517,7 @@ export function validateCommand(raw: unknown): Validated {
       return { ok: true, command: out as unknown as Command };
     }
     case 'work': {
-      const ops = ['pay', 'enlist', 'golem', 'upgrade', 'dismiss', 'assign', 'unassign'];
+      const ops = ['pay', 'enlist', 'golem', 'upgrade', 'dismiss', 'assign', 'unassign', 'crate'];
       if (typeof r.op !== 'string' || !ops.includes(r.op))
         return { ok: false, reason: 'bad work op' };
       const out: Record<string, unknown> = { type: 'work', op: r.op };
@@ -532,6 +532,15 @@ export function validateCommand(raw: unknown): Validated {
         if (typeof r[k] !== 'string' || (r[k] as string).length > 48)
           return { ok: false, reason: 'bad work name' };
         out[k] = r[k];
+      }
+      if (r.dir !== undefined) {
+        if (r.dir !== 'in' && r.dir !== 'out') return { ok: false, reason: 'bad work dir' };
+        out.dir = r.dir;
+      }
+      if (r.slot !== undefined) {
+        if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 255)
+          return { ok: false, reason: 'bad work slot' };
+        out.slot = r.slot;
       }
       return { ok: true, command: out as unknown as Command };
     }

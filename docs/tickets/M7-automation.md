@@ -241,6 +241,7 @@ Scope:
 - **Join golem parts** from the Routines tab: a button on the empty worker slot when the three parts are in the bag and Tinkering is 15, sending the existing `golem` command. Greyed with the missing part or rank in words otherwise.
 - **Browser e2e and screenshots** for the claim purchase and the Routines tab, which PR #232 did not run (the M7-04 and M7-09 e2e lines).
 - **Endurance-bot integrity run** (M7-08 scope): three workers over 3 days, joined to the zero-flag suite.
+- **Claim crate** (owner, Dec 11 2026: add to Wave B gaps): standing inside a bought claim, the Routines tab shows its crate with Put in and Take out, so a player can stock the tool, feed and fuel the Routines there need. A `work` command op `crate` moves one whole stack. The boot collection leaves tools, the golem's fuel and a working companion's food in the crate.
 
 Out of scope: drawing workers at their posts and the sleeping pose (art, M12 polish list).
 Acceptance: e2e for each bullet above. The endurance run shows zero flags in the PR.

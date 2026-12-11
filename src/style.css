@@ -457,6 +457,9 @@ body {
 .pow-meter-sta .pow-meter-fill {
   background: var(--pal-10);
 }
+.pow-meter-cap {
+  margin: calc(var(--px) * 2) 0;
+}
 .pow-meter-foc .pow-meter-fill {
   background: var(--pal-14);
 }
@@ -3190,4 +3193,15 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 }
 .pow-calendar .pow-cal-ahead:last-child {
   border-bottom: 0;
+}
+
+/* A claim's crate in the Routines tab (POW-M7-20): a stack and its button on one row. */
+.pow-crate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px) * 2);
+}
+.pow-crate-head {
+  margin-top: calc(var(--px) * 2);
 }

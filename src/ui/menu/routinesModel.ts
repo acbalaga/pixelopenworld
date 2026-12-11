@@ -1,12 +1,19 @@
 import { ACTIVITIES } from '../../content/automation/activities';
-import { AUTOMATION as A } from '../../content/balance/automation';
+import { AUTOMATION as A, WORKERS as W } from '../../content/balance/automation';
 import { ROUTINES_STRINGS as R } from '../../content/strings/routines';
 import { CLAIMS } from '../../content/world/claims';
+import { CLAIM_STRINGS } from '../../content/strings/claims';
 import { proofOf, recOf } from '../../sim/automation/rate';
 import { ratePct, whyNotRoutine, type Refusal } from '../../sim/automation/routine';
 import { capTicks } from '../../sim/settle';
 import { upgradeCost, workerSlots } from '../../sim/automation/workers';
 import { dayIndex } from '../../sim/time';
+import { claimAt } from '../../sim/automation/crate';
+import { held, storeOf } from '../../sim/automation/places';
+import { stationOf } from '../../sim/crafting';
+import { getComp } from '../../sim/kernel/entities';
+import { pointsOf } from '../../sim/skills';
+import { itemName } from './recipeModel';
 import type { SimState } from '../../sim/state';
 
 /** The name of an activity in words: the last part of its key. */
@@ -28,19 +35,108 @@ export interface WorkerCard {
   upgrade: string | null;
 }
 
-export interface RoutinesView {
-  slots: string;
-  cap: string;
-  cards: WorkerCard[];
-}
-
 const where = (place: string): string =>
   place.startsWith('claim:')
     ? (CLAIMS[place.slice(6)]?.id ?? place)
     : place.replace(/^homestead:/, '');
 
-/** What the tab shows: one card per worker. Pure. */
-export function routinesView(state: SimState, who: number): RoutinesView {
+export interface RoutinesView {
+  slots: string;
+  cap: string;
+  /** The offline cap as a bar (POW-M7-20): the last time away against the cap, 0 to 100. */
+  capBar: { pct: number; label: string; text: string | null };
+  /** Joining a golem: shown while the bag holds a golem part. `why` is null when it can be joined. */
+  golem: null | { why: string | null };
+  /** The crate of the claim the avatar stands in (POW-M7-20), or null outside every claim. */
+  crate: CrateView | null;
+  cards: WorkerCard[];
+}
+
+export interface CrateView {
+  /** The place name, `claim:<id>`, the command sends. */
+  place: string;
+  title: string;
+  /** Stacks in the crate, each with the crate slot it is taken out of. */
+  stored: { slot: number; label: string }[];
+  /** Stacks in the bag, each with the bag slot it is put in from. */
+  bag: { slot: number; label: string }[];
+}
+
+/** A claim's own name, as Edda sells it. */
+const claimName = (id: string): string => {
+  const key = CLAIMS[id]?.name;
+  return (key && CLAIM_STRINGS[key]) || id;
+};
+
+/** A stack in words: its name, and the count when there is more than one. */
+const stackLabel = (st: { item: string; qty: number }): string =>
+  st.qty > 1 ? `${itemName(st.item)} (${st.qty})` : itemName(st.item);
+
+/** The crate of the claim the avatar stands in, with what it and the bag hold. Pure. */
+export function crateOf(state: SimState, who: number): CrateView | null {
+  const id = claimAt(state, who);
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!id || !inv) return null;
+  const crate = storeOf(state, who, `claim:${id}`) ?? [];
+  const list = (slots: readonly ({ item: string; qty: number } | null)[]) =>
+    slots.flatMap((st, slot) => (st ? [{ slot, label: stackLabel(st) }] : []));
+  return {
+    place: `claim:${id}`,
+    title: R.crateTitle.replace('{claim}', claimName(id)),
+    stored: list(crate),
+    bag: list(inv.slots),
+  };
+}
+
+/** A stop reason in words: a tool kind, an item's name, or nothing. */
+function reasonText(reason: string | undefined): string {
+  if (!reason) return '';
+  if (reason.startsWith('tool:')) return R.toolWord.replace('{tool}', reason.slice(5));
+  if (reason.startsWith('item.')) return itemName(reason);
+  return reason.replace(/_/g, ' ');
+}
+
+/** Hours in words: whole hours, or one decimal place under ten. */
+const hoursText = (h: number): string =>
+  h >= 10 || Number.isInteger(h) ? String(Math.round(h)) : h.toFixed(1);
+
+/** The offline cap bar from the last time away (ms, or null when none this session). Pure. */
+export function capBarOf(capHours: number, awayMs: number | null): RoutinesView['capBar'] {
+  const label = R.capBar.replace('{h}', String(capHours));
+  if (awayMs === null || awayMs <= 0) return { pct: 0, label, text: null };
+  const hours = awayMs / 3_600_000;
+  const pct = Math.min(100, Math.round((hours / capHours) * 100));
+  const text =
+    hours >= capHours
+      ? R.capLastFull.replace('{a}', hoursText(hours)).replace('{h}', String(capHours))
+      : R.capLast.replace('{a}', hoursText(hours)).replace('{h}', String(capHours));
+  return { pct, label, text };
+}
+
+/** Whether a golem can be joined here, and what is missing in words. Null while no part is held. */
+export function golemOf(state: SimState, who: number): RoutinesView['golem'] {
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!inv) return null;
+  const missing = W.golemParts.filter((item) => held(inv.slots, item) < 1);
+  if (missing.length === W.golemParts.length) return null;
+  const needs: string[] = missing.map(itemName);
+  if (pointsOf(state, who, 'skill.tinkering') < W.golem.tinkering)
+    needs.push(R.golemRank.replace('{n}', String(W.golem.tinkering)));
+  if (needs.length > 0) return { why: R.golemNeeds.replace('{what}', listText(needs)) };
+  if (stationOf(state, who)?.craft !== 'tinkering') return { why: R.golemBench };
+  return { why: null };
+}
+
+/** "a", "a and b", "a, b and c". */
+const listText = (xs: readonly string[]): string =>
+  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+
+/** What the tab shows: one card per worker. Pure. `awayMs` is the last time away this session. */
+export function routinesView(
+  state: SimState,
+  who: number,
+  awayMs: number | null = null,
+): RoutinesView {
   const au = state.automation;
   const today = dayIndex(state.worldTick);
   const cards = au.workers.map((w): WorkerCard => {
@@ -54,7 +150,7 @@ export function routinesView(state: SimState, who: number): RoutinesView {
         what: activityLabel(r.activity),
         where: where(r.place),
         perHour: R.perHour.replace('{n}', String(per)),
-        status: stat.replace('{why}', (r.reason ?? '').replace(/^item\./, '').replace(/_/g, ' ')),
+        status: stat.replace('{why}', reasonText(r.reason)),
       };
     }
     const left = w.paidDay - today + 1;
@@ -80,6 +176,9 @@ export function routinesView(state: SimState, who: number): RoutinesView {
       .replace('{used}', String(au.routines.filter((r) => r.activity !== 'sell').length))
       .replace('{total}', String(workerSlots(state, who))),
     cap: R.capNote.replace('{h}', String(capTicks(state) / A.hourTicks)),
+    capBar: capBarOf(capTicks(state) / A.hourTicks, awayMs),
+    golem: golemOf(state, who),
+    crate: crateOf(state, who),
     cards,
   };
 }

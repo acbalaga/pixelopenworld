@@ -25,6 +25,8 @@ import { getComp } from '../../src/sim/kernel/entities';
 import { addRenown } from '../../src/sim/renown';
 import { DAY_TICKS } from '../../src/sim/time';
 import { createDemoState, type SimState } from '../../src/sim/state';
+import { spawnFixture } from '../../src/sim/systems/fixtures';
+import { stepWorld } from '../../src/sim/step';
 
 const KEY = 'gather:node.copper_vein';
 const PLACE = 'claim:quarry';
@@ -215,6 +217,26 @@ describe('golem parts', () => {
       for (const i of r.ingredients) tot[i.item] = (tot[i.item] ?? 0) + i.qty;
     }
     expect(tot).toEqual({ 'item.iron_ingot': 5, 'item.quartz': 2, 'item.copper_ingot': 2 });
+  });
+  it('join into a golem at a tinker bench with Tinkering 15 (POW-M7-20)', () => {
+    const s = createDemoState(5, 0);
+    s.world = { solidAt: () => 0 };
+    const f = feetAt(20, 20);
+    const me = createAvatar(s, f.x, f.y);
+    stepWorld(s, me, { commands: [{ type: 'scheme', scheme: 'classic' }] });
+    spawnFixture(s, 'fixture.tinker_bench', 20, 21);
+    stepWorld(s, me, { commands: [{ type: 'move', dir: 4 }] });
+    stepWorld(s, me, { commands: [{ type: 'move', dir: null }] });
+    for (let i = 0; i < 6; i++) stepWorld(s, me, { commands: [] });
+    const inv = getComp(s.entities, me, 'inventory')!;
+    for (const id of W.golemParts) put(inv.slots, id, 1);
+    getComp(s.entities, me, 'skills')!.points['skill.tinkering'] = W.golem.tinkering - 1;
+    workCommand(s, me, { type: 'work', op: 'golem' });
+    expect(s.automation.workers.filter((w) => w.kind === 'golem')).toHaveLength(0);
+    getComp(s.entities, me, 'skills')!.points['skill.tinkering'] = W.golem.tinkering;
+    workCommand(s, me, { type: 'work', op: 'golem' });
+    expect(s.automation.workers.filter((w) => w.kind === 'golem')).toHaveLength(1);
+    for (const id of W.golemParts) expect(held(inv.slots, id)).toBe(0);
   });
   it('are not spent when there is no bench to join them at', () => {
     const { s, me } = rig();

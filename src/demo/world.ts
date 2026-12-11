@@ -779,6 +779,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const at = clockView(state.worldTick + Math.round((left * 30) / 1000)).hhmm;
     sleepCard = showSleepCard(root, at, () => pendingCommands.push({ type: 'wake' }));
   };
+  /** The last time away this session, for the Routines tab's cap bar (POW-M7-20). */
+  let lastAwayMs: number | null = null;
   // Time away (POW-M7-07): the Routines work the gap at the offline efficiency, then one panel.
   const lastSession = mergeClockMemory(timeMemory, readDeviceClock());
   if (restored && lastSession) {
@@ -786,6 +788,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // A sleep that was running when the game closed settles from where it began (M7-14).
     const from = state.automation.sleep?.from ?? lastSession.lastTrustedNow;
     const away = settle(state, from, lastSession.lastTrustedNow + granted);
+    if (away.workers.length > 0) lastAwayMs = away.awayMs;
     // Nobody on a Routine means nothing to report: the game just opens.
     if (away.workers.length > 0 && away.awayMs >= A.welcome.minMinutes * 60_000) {
       reportBoot('title');
@@ -1274,6 +1277,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
   };
   const menu = new MenuSheet(root, {
+    lastAwayMs: () => lastAwayMs,
     region: regionId,
     openTraveler: (slot) => travelerCard.open(profileOf(state, slot), state),
     map: {
@@ -1972,6 +1976,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'woke' && e.who === who) {
                 closeSleepCard();
                 const rep = e.report as SettleReport;
+                lastAwayMs = rep.awayMs;
                 if (rep.awayMs >= A.welcome.minMinutes * 60_000)
                   void showWelcomeBack(root, rep, capTicks(state) / A.hourTicks).then(() =>
                     collectAll(state, who),
