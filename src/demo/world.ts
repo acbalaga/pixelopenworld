@@ -233,7 +233,7 @@ import { px } from '../sim/kernel/fixed';
 import { createDemoState, deserializeState, hashState, type SimState } from '../sim/state';
 import { stepWorld } from '../sim/step';
 import { TacticsAssist } from '../sim/tactics/assist';
-import { PatrolDriver } from '../sim/patrol/drive';
+import { PatrolDriver, takesControl } from '../sim/patrol/drive';
 import { anyInput, takesOver } from '../platform/input/actions';
 import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
@@ -1246,6 +1246,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const pendingCommands: Command[] = [];
   const assist = new TacticsAssist(state.seed);
   const patrol = new PatrolDriver(state.seed);
+  /** Dev builds: the inputs that last stopped Patrol, so a test can show why. */
+  let patrolStopBy: string[] = [];
   if (state.automation.sleep) openSleepCard();
   const syncScheme = (): void => {
     pendingCommands.push({ type: 'scheme', scheme: settings.get().controlScheme });
@@ -1720,6 +1722,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         who,
         settings,
         command: (c) => pendingCommands.push(c),
+        patrolStopBy: () => patrolStopBy,
         say: (from, text) => router.post({ lane: 'chat', from, text, channel: 'world' }),
       }),
     );
@@ -1948,7 +1951,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const touched = given.length > 0 || anyInput(rec);
           // Patrol (POW-M7-06) walks and fights on its own; any input stops it first, but opening or
           // closing the Menu does not.
-          const patrolled = patrol.step(state, who, given.length > 0 || takesOver(rec));
+          const takeover = takesControl(given) || takesOver(rec);
+          if (takeover && state.automation.patrol.zone !== null) {
+            patrolStopBy = [...given.map((c) => c.type), ...(takesOver(rec) ? ['keys'] : [])];
+          }
+          const patrolled = patrol.step(state, who, takeover);
           const assisted =
             state.automation.patrol.zone !== null && !touched
               ? []

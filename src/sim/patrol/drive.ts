@@ -20,6 +20,20 @@ import { findPath, type Tile } from '../travelers/path';
 import { zoneAt } from './requirements';
 import { isNight } from './rules';
 
+/**
+ * Whether the player's commands this tick take control back from Patrol. A hint (posted when the
+ * Menu opens), a control-scheme sync and a release (a move with no direction, the guard let go)
+ * are not the player acting, so they leave Patrol running.
+ */
+export function takesControl(cmds: readonly Command[]): boolean {
+  return cmds.some((c) => {
+    if (c.type === 'hint' || c.type === 'scheme') return false;
+    if (c.type === 'move' && c.dir === null) return false;
+    if (c.type === 'guard' && !c.on) return false;
+    return true;
+  });
+}
+
 const P = AUTOMATION.patrol;
 const TILE = 16;
 /** Close enough to a path point to take the next one, in px. */

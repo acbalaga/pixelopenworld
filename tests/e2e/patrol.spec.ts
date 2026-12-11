@@ -9,7 +9,7 @@ test.setTimeout(180_000);
 
 type Pow = {
   stagePatrol(): void;
-  patrol(): { zone: string | null; kills: number; stop: string | null };
+  patrol(): { zone: string | null; kills: number; stop: string | null; by: string[] };
   toTile(tx: number, ty: number): void;
 };
 const dev = {
@@ -57,11 +57,11 @@ test.describe('Patrol', () => {
       .poll(
         async () => {
           const p = await dev.patrol(page);
-          return { made2: p.kills - start >= 2, zone: p.zone, stop: p.stop };
+          return { made2: p.kills - start >= 2, zone: p.zone, stop: p.stop, by: p.by };
         },
         { timeout: 120_000 },
       )
-      .toEqual({ made2: true, zone: 'commons', stop: null });
+      .toEqual({ made2: true, zone: 'commons', stop: null, by: [] });
     expect((await dev.patrol(page)).zone).toBe('commons');
 
     // A direction hands control back.

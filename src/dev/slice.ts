@@ -62,6 +62,8 @@ export interface SliceHookContext {
   command: (c: Command) => void;
   /** Posts a World chat line (dev screenshots). */
   say: (from: string, text: string) => void;
+  /** The inputs that last stopped Patrol (POW-M7-06), for a failing test to show. */
+  patrolStopBy?: () => string[];
 }
 
 /** The view a test reads. Plain data, no live references. */
@@ -114,7 +116,7 @@ export interface PowDevApi {
    */
   stagePatrol(): void;
   /** Dev only (POW-M7-06): the zone Patrol runs in (null when off) and the kills it has made. */
-  patrol(): { zone: string | null; kills: number; stop: string | null };
+  patrol(): { zone: string | null; kills: number; stop: string | null; by: string[] };
   /** Dev only (POW-M7-20): stands the avatar on a tile of the current region, for a claim's crate. */
   toTile(tx: number, ty: number): void;
   /** Dev only (POW-M7-20): works every Routine `hours` in-game hours, as if that time had passed playing. */
@@ -380,7 +382,7 @@ export function installSliceHooks(ctx: SliceHookContext): void {
     patrol() {
       const p = state.automation.patrol;
       const kills = Object.values(p.autoKills).reduce((a, b) => a + b, 0);
-      return { zone: p.zone, kills, stop: p.stop };
+      return { zone: p.zone, kills, stop: p.stop, by: ctx.patrolStopBy?.() ?? [] };
     },
     toTile(tx, ty) {
       const pos = getComp(state.entities, who, 'pos');

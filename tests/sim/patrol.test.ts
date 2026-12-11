@@ -9,7 +9,7 @@ import { getComp } from '../../src/sim/kernel/entities';
 import { handKills, whyNotPatrol, zoneAt } from '../../src/sim/patrol/requirements';
 import { patrolStopWhy, startPatrol } from '../../src/sim/patrol/rules';
 import { advancePatrol } from '../../src/sim/patrol/settle';
-import { PatrolDriver, stayIn } from '../../src/sim/patrol/drive';
+import { PatrolDriver, stayIn, takesControl } from '../../src/sim/patrol/drive';
 import { patrolFloor } from '../../src/sim/patrol/state';
 import { settle } from '../../src/sim/settle';
 import { stepWorld } from '../../src/sim/step';
@@ -321,5 +321,20 @@ describe('Patrol zones', () => {
       expect(zoneStart(id)).toBeTruthy();
       expect(z.day.length, id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('what takes control back from Patrol', () => {
+  it('a hint, a scheme sync or a release does not', () => {
+    expect(takesControl([])).toBe(false);
+    expect(takesControl([{ type: 'hint', id: 'hint.menu' }])).toBe(false);
+    expect(takesControl([{ type: 'scheme', scheme: 'flow' }])).toBe(false);
+    expect(takesControl([{ type: 'move', dir: null }])).toBe(false);
+    expect(takesControl([{ type: 'guard', on: false }])).toBe(false);
+  });
+  it('a move, an attack or a Menu action does', () => {
+    expect(takesControl([{ type: 'hint', id: 'hint.menu' }, { type: 'attack' }])).toBe(true);
+    expect(takesControl([{ type: 'guard', on: true }])).toBe(true);
+    expect(takesControl([{ type: 'patrol', on: false }])).toBe(true);
   });
 });
