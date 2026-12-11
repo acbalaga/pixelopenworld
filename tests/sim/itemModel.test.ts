@@ -1,3 +1,4 @@
+import { fitStorage } from '../../src/sim/storage';
 import { describe, expect, it } from 'vitest';
 import { FARMING_ITEMS } from '../../src/content/items/farming';
 import { HUSBANDRY_ITEMS } from '../../src/content/items/husbandry';
@@ -282,6 +283,7 @@ describe('storage chest', () => {
     expect(moveStorage(w.s, w.me, 'in', 3)).toBe(false);
     const { s, me } = atChest();
     const store = s.entities.comps.storage[me]!;
+    fitStorage(s, store);
     for (let k = 0; k < store.slots.length; k++) store.slots[k] = newStack('item.old_key', 1);
     addItem(inv(s, me), 'item.sunwort', 2);
     const slot = inv(s, me).slots.findIndex((x) => x?.item === 'item.sunwort');

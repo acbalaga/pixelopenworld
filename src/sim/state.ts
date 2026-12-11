@@ -1,3 +1,4 @@
+import type { Compartment } from '../content/furniture/pieces';
 import { createStore, destroy, spawn, setComp, type EntityStore } from './kernel/entities';
 import { createEventQueue, type EventQueue } from './kernel/events';
 import { createStreams, int, type RngStreams } from './kernel/rng';
@@ -179,9 +180,13 @@ export interface ItemStack {
   affixes?: string[];
 }
 
-/** The storage chest's slots, held on the avatar (M3-05). */
+/**
+ * The character's storage, held on the avatar (M3-05): one list of slots, each in a compartment
+ * (POW-M7-15). `parts[i]` is the compartment of `slots[i]`; `sim/storage.ts` keeps them in step.
+ */
 export interface Storage {
   slots: (ItemStack | null)[];
+  parts: Compartment[];
 }
 
 /** The bag, what is worn, and the recipes the avatar knows. Coin is `avatar.coin`, not a slot. */

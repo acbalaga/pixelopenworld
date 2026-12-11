@@ -11,7 +11,7 @@ import { IMPLS, stationBuilt } from './impls';
 import { CLAIMS } from '../../content/world/claims';
 import { RECIPES } from '../../content/items/recipes';
 import { workerCanDo, workerGate, workerOf, workerSlots } from './workers';
-import { held, put, room, storeOf, take } from './places';
+import { held, putAt, roomAt, storeOf, take } from './places';
 import { proofOf, rateOf, recOf, typicalQuality } from './rate';
 import type { UnitPlan } from './types';
 
@@ -242,7 +242,7 @@ export function advanceRoutine(
       stopped(plan.stop, plan.reason);
       break;
     }
-    const why = commit(state, store, plan, r, pct);
+    const why = commit(state, who, store, plan, r, pct);
     if (why) {
       stopped(why.stop, why.reason);
       break;
@@ -262,6 +262,7 @@ export function advanceRoutine(
 /** Takes a unit's inputs and wear, puts its outputs in the store. Null on success, a stop if not. */
 function commit(
   state: SimState,
+  who: EntityId,
   slots: NonNullable<ReturnType<typeof storeOf>>,
   plan: UnitPlan,
   r: Routine,
@@ -270,7 +271,8 @@ function commit(
   for (const i of plan.inputs)
     if (held(slots, i.item) < i.qty) return { stop: 'waitingInputs', reason: i.item };
   for (const o of plan.outputs)
-    if (room(slots, o.item) < o.qty) return { stop: 'storageFull', reason: o.item };
+    if (roomAt(state, who, r.place, slots, o.item) < o.qty)
+      return { stop: 'storageFull', reason: o.item };
   let tool = -1;
   if (plan.tool) {
     tool = slots.findIndex(
@@ -291,7 +293,7 @@ function commit(
     }
   }
   for (const o of plan.outputs) {
-    put(slots, o.item, o.qty, o.q ?? 0);
+    putAt(state, who, r.place, slots, o.item, o.qty, o.q ?? 0);
     madeItems(state, 'routine', o.item, o.qty);
   }
   return null;

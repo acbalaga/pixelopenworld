@@ -2,7 +2,7 @@ import { WORKERS as W } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
 import { TAMEABLES } from '../../content/taming';
 import { workerOf } from '../automation/workers';
-import { addStack } from '../items';
+import { fitStorage, putAway } from '../storage';
 import { getComp, type EntityId } from '../kernel/entities';
 import type { SimState } from '../state';
 
@@ -31,6 +31,7 @@ export function crateKeeps(state: SimState, claim: string): Set<string> {
 export function collectAll(state: SimState, who: EntityId): number {
   const store = getComp(state.entities, who, 'storage');
   if (!store) return 0;
+  const caps = fitStorage(state, store);
   let moved = 0;
   for (const c of Object.values(state.automation.claims)) {
     const keep = crateKeeps(state, c.id);
@@ -38,7 +39,7 @@ export function collectAll(state: SimState, who: EntityId): number {
       const stack = c.crate[i];
       if (!stack || ITEMS[stack.item]?.tool || keep.has(stack.item)) continue;
       const before = stack.qty;
-      const left = addStack(store.slots, { ...stack });
+      const left = putAway(store, caps, { ...stack });
       moved += before - left;
       c.crate[i] = left > 0 ? { ...stack, qty: left } : null;
     }

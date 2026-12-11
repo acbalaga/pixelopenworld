@@ -59,7 +59,8 @@ describe('schema 6 to 7 migration', () => {
     });
     expect(inv.equipment.off?.item).toBe('item.shield_wood');
     expect(inv.wear).toEqual({ hits: 0, taken: 0, uses: 0 });
-    expect(s.entities.comps.storage[me]!.slots).toHaveLength(ITEMS_BALANCE.storage.slots);
+    // The square chest and the inn room's small chest, since schema 54 (POW-M7-15).
+    expect(s.entities.comps.storage[me]!.slots).toHaveLength(ITEMS_BALANCE.storage.slots + 8);
     for (const st of inv.slots) {
       const max = ITEMS[st!.item]!.durability;
       expect(st!.dur).toBe(max);

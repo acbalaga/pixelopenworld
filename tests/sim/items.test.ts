@@ -1,3 +1,4 @@
+import { fitStorage, storageCaps } from '../../src/sim/storage';
 import { DISHES } from '../../src/content/items/dishes';
 import { describe, expect, it } from 'vitest';
 import { COMBAT as C } from '../../src/content/balance/combat';
@@ -364,7 +365,9 @@ describe('gathering nodes', () => {
   it('with the Bag and the chest both full, an overflowing gather leaves the rest at the feet', () => {
     const r = rig();
     inv(r).slots.fill({ item: 'item.old_key', qty: 1 });
-    r.s.entities.comps.storage[r.me]!.slots.fill({ item: 'item.old_key', qty: 1 });
+    const store = r.s.entities.comps.storage[r.me]!;
+    fitStorage(r.s, store);
+    store.slots.fill({ item: 'item.old_key', qty: 1 });
     nodeInFront(r);
     r.tick({ type: 'interact' });
     r.tick({ type: 'interact' });
@@ -378,11 +381,14 @@ describe('gathering nodes', () => {
     // A chest saved at the old size of 40 grows to the current one when it is used.
     chest.slots.length = 40;
     give(r.s, r.me, 'item.sunwort', 5, 'gather');
-    expect(chest.slots.length).toBe(B.storage.slots);
+    // The square chest's slots and the small chest standing in the inn room (POW-M7-15).
+    const size = storageCaps(r.s).general;
+    expect(size).toBe(B.storage.slots + 8);
+    expect(chest.slots.length).toBe(size);
     expect(chest.slots.find((x) => x?.item === 'item.sunwort')?.qty).toBe(5);
     const o = ofType(r.s.events.list, 'bagOverflow');
     expect(o).toHaveLength(1);
-    expect(o[0]).toMatchObject({ item: 'item.sunwort', qty: 5, free: B.storage.slots - 1 });
+    expect(o[0]).toMatchObject({ item: 'item.sunwort', qty: 5, free: size - 1 });
     expect(ofType(r.s.events.list, 'bagFull')).toHaveLength(0);
     // A second batch of another quality takes another chest slot; the ledger counts both.
     give(r.s, r.me, 'item.potion_health_s', 3, 'craft', { q: 1 });
@@ -393,6 +399,7 @@ describe('gathering nodes', () => {
     const r = rig();
     inv(r).slots.fill({ item: 'item.old_key', qty: 1 });
     const chest = r.s.entities.comps.storage[r.me]!;
+    fitStorage(r.s, chest);
     chest.slots.fill({ item: 'item.old_key', qty: 1 });
     chest.slots[0] = { item: 'item.sunwort', qty: 18 };
     give(r.s, r.me, 'item.sunwort', 5, 'gather');

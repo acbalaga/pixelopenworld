@@ -32,6 +32,8 @@ import { EQUIP_SLOTS } from '../../content/items/types';
 import { RECIPES } from '../../content/items/recipes';
 import { SKILLS, TRIALS, trialCount } from '../../content/skills';
 import { deriveSummary } from '../../shared/summary';
+import { COMPARTMENTS } from '../../content/furniture/storage';
+import { partOf, storageCaps } from '../../sim/storage';
 import { stackSize } from '../../sim/items';
 import { recomputePools, pendingTrial, trialPassed, xpToNext } from '../../sim/skills';
 import { canonical, deserializeState } from '../../sim/state';
@@ -221,7 +223,18 @@ export function consistency(v: View): Reason[] {
     if (st.q === 3) masterHeld[st.item] = (masterHeld[st.item] ?? 0) + st.qty;
   };
   for (const st of inv.slots) if (st) checkStack(st, false);
-  if (storage.slots.length > MAX_STORAGE_SLOTS) fail('BAG_SIZE', `storage ${storage.slots.length}`);
+  // Each compartment is at most the size the player owns (POW-M7-15). One past its size holds
+  // only items, from an older save split by the filters or a piece taken up.
+  const caps = storageCaps(sim);
+  if (storage.parts && storage.parts.length !== storage.slots.length)
+    fail('BAG_SIZE', `storage parts ${storage.parts.length} for ${storage.slots.length}`);
+  for (const c of COMPARTMENTS) {
+    const idx = storage.slots.map((_, i) => i).filter((i) => partOf(storage, i) === c);
+    if (idx.length > caps[c] && idx.some((i) => storage.slots[i] === null))
+      fail('BAG_SIZE', `storage ${c} ${idx.length} of ${caps[c]}`);
+  }
+  if (plain.schema < 54 && storage.slots.length > MAX_STORAGE_SLOTS)
+    fail('BAG_SIZE', `storage ${storage.slots.length}`);
   for (const st of storage.slots) if (st) checkStack(st, false);
   // The market (M5-10): coin from sales is at most what the sold listings fetched, items sold were
   // listed, items bought are the items the market made, and no listing is out of its bounds.

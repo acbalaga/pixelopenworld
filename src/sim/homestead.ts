@@ -1,4 +1,3 @@
-import { ITEMS_BALANCE } from '../content/balance/items';
 import {
   HOME_KINDS,
   HOMESTEAD as HS,
@@ -13,6 +12,7 @@ import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { countItem, removeItem } from './items';
+import { fitStorage } from './storage';
 import { spendCoin } from './ledger';
 import { spawnFixture } from './systems/fixtures';
 import { dayIndex } from './time';
@@ -225,8 +225,7 @@ function applyEffects(state: SimState, who: EntityId, b: Built): void {
     }
   } else if (b.kind === 'store') {
     const store = getComp(state.entities, who, 'storage');
-    const want = ITEMS_BALANCE.storage.slots + storeExtra(state);
-    if (store) while (store.slots.length < want) store.slots.push(null);
+    if (store) fitStorage(state, store);
   }
 }
 

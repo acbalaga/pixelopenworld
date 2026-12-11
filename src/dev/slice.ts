@@ -37,6 +37,7 @@ import { ceilOf, fairOf, today } from '../sim/shop';
 import { HOUSE_1 } from '../content/world/interiors';
 import { AUTOMATION } from '../content/balance/automation';
 import { PATROL_ZONES } from '../content/automation/patrol';
+import { partOf } from '../sim/storage';
 import { recOf } from '../sim/automation/rate';
 import { advanceRoutine } from '../sim/automation/routine';
 import { storeOf } from '../sim/automation/places';
@@ -117,6 +118,13 @@ export interface PowDevApi {
   stagePatrol(): void;
   /** Dev only (POW-M7-06): the zone Patrol runs in (null when off) and the kills it has made. */
   patrol(): { zone: string | null; kills: number; stop: string | null; by: string[] };
+  /**
+   * Dev only (POW-M7-15): a pantry and a seed box in the inn room, raw meat and turnip seeds in
+   * the bag, and the avatar facing the storage chest in the square. False if no chest is here.
+   */
+  stageStorage(): boolean;
+  /** Dev only (POW-M7-15): what each storage compartment holds, by item. */
+  storage(): Record<string, Record<string, number>>;
   /** Dev only (POW-M7-20): stands the avatar on a tile of the current region, for a claim's crate. */
   toTile(tx: number, ty: number): void;
   /** Dev only (POW-M7-20): works every Routine `hours` in-game hours, as if that time had passed playing. */
@@ -383,6 +391,37 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       const p = state.automation.patrol;
       const kills = Object.values(p.autoKills).reduce((a, b) => a + b, 0);
       return { zone: p.zone, kills, stop: p.stop, by: ctx.patrolStopBy?.() ?? [] };
+    },
+    stageStorage() {
+      const room = (state.home.rooms['interior.inn_room'] ??= []);
+      for (const [piece, x] of [
+        ['pantry', 0],
+        ['seed_box', 1],
+      ] as const)
+        if (!room.some((o) => o.piece === piece)) room.push({ piece, x, y: 0, rot: 0, e: 0 });
+      give(state, who, 'item.raw_meat', 4, 'seed');
+      give(state, who, 'item.seed_turnip', 3, 'seed');
+      const chest = query(state.entities, 'fixture').find(
+        (id) => getComp(state.entities, id, 'fixture')?.kind === 'fixture.storage',
+      );
+      const at = chest === undefined ? undefined : getComp(state.entities, chest, 'pos');
+      const pos = getComp(state.entities, who, 'pos');
+      const av = getComp(state.entities, who, 'avatar');
+      if (!at || !pos || !av) return false;
+      pos.x = at.x;
+      pos.y = at.y + TILE * 256;
+      av.facing = 0;
+      return true;
+    },
+    storage() {
+      const out: Record<string, Record<string, number>> = {};
+      const store = getComp(state.entities, who, 'storage');
+      store?.slots.forEach((slot, i) => {
+        if (!slot) return;
+        const c = (out[partOf(store, i)] ??= {});
+        c[slot.item] = (c[slot.item] ?? 0) + slot.qty;
+      });
+      return out;
     },
     toTile(tx, ty) {
       const pos = getComp(state.entities, who, 'pos');
