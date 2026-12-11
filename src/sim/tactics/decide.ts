@@ -133,6 +133,8 @@ export function decide(
   const holds = (r: TacticRule): boolean => {
     const v = r.value ?? 0;
     switch (r.when) {
+      case 'always':
+        return true;
       case 'selfHpBelow':
         return pct(pools.hp, pools.hpMax) < v;
       case 'selfStaBelow':

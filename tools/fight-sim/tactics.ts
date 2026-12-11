@@ -18,16 +18,15 @@ import { PAR_TIER, ROLES, STEP_OF, TARGETS } from './targets';
 export const TACTICS_MARGINS = { ttkLongerPct: 10, damageMorePct: 20, maxFallPct: 2 } as const;
 
 /**
- * The default set (ticket POW-M7-05). `technique` 1 "when affordable" needs a condition that
- * always holds; the vocabulary has none, so the harness uses Health under 101%, which a player
- * cannot pick (values run 10 to 90). The affordability is the action's own check.
+ * The default set (ticket POW-M7-05). `technique` 1 "when affordable" is the `always` condition;
+ * the affordability is the action's own check.
  */
 export function defaultSet(build: Build): TacticRule[] {
   return [
     { when: 'selfHpBelow', value: 40, act: 'eat' },
     { when: 'telegraphNear', act: 'dodgeAway' },
     ...(build.kind === 'magic'
-      ? [{ when: 'selfHpBelow', value: 101, act: 'technique', slot: 1 }]
+      ? [{ when: 'always', act: 'technique', slot: 1 }]
       : []),
   ];
 }

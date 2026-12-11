@@ -115,7 +115,7 @@ export class TacticsPanel {
             `${TS.actions.technique} ${i + 1}`,
             row.slots.map((n) => ({
               id: String(n),
-              label: TS.slot.replace('{n}', String(n)),
+              label: n === 0 ? TS.signature : TS.slot.replace('{n}', String(n)),
               locked: false,
             })),
             String(row.rule.slot ?? 1),

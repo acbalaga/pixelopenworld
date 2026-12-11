@@ -15,13 +15,15 @@ export interface ConditionDef {
 
 export interface ActionDef {
   id: string;
-  /** The action takes a technique slot (1 to 3, the slots a loadout has). */
+  /** The action takes a technique slot: 0 the weapon's signature move, 1 to 3 a loadout's. */
   slot: boolean;
 }
 
 const PCT = { min: 10, max: 90, step: 10 };
 
 export const TACTIC_CONDITIONS: readonly ConditionDef[] = [
+  // Holds every tick, for a rule like "use technique 1 when affordable" (G7 design call 5).
+  { id: 'always', value: null, unlock: 'start' },
   { id: 'selfHpBelow', value: PCT, unlock: 'start' },
   { id: 'selfStaBelow', value: PCT, unlock: 'start' },
   { id: 'telegraphNear', value: null, unlock: 'start' },
@@ -41,8 +43,12 @@ export const TACTIC_ACTIONS: readonly ActionDef[] = [
   { id: 'backOff', slot: false },
 ];
 
-/** Technique slots a rule may name: the three a loadout has (`assign` takes 1 to 3). */
+/**
+ * Technique slots a rule may name: 0 the weapon's signature move, then the three a loadout has
+ * (`assign` takes 1 to 3). The owner picked the signature in (G7 design call 2).
+ */
 export const TACTIC_TECHNIQUE_SLOTS = 3;
+export const TACTIC_SLOT_CHOICES: readonly number[] = [0, 1, 2, 3];
 
 export const conditionDef = (id: string): ConditionDef | undefined =>
   TACTIC_CONDITIONS.find((c) => c.id === id);

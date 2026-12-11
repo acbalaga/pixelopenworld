@@ -2,7 +2,7 @@ import { AUTOMATION } from '../../content/balance/automation';
 import {
   actionDef,
   conditionDef,
-  TACTIC_TECHNIQUE_SLOTS,
+  TACTIC_SLOT_CHOICES,
   type TacticsUnlock,
 } from '../../content/automation/tactics';
 import { SKILLS } from '../../content/skills';
@@ -79,8 +79,7 @@ export function checkRules(
       if (
         r.slot === undefined ||
         !Number.isInteger(r.slot) ||
-        r.slot < 1 ||
-        r.slot > TACTIC_TECHNIQUE_SLOTS
+        !TACTIC_SLOT_CHOICES.includes(r.slot)
       )
         return 'slot';
     } else if (r.slot !== undefined) return 'slot';

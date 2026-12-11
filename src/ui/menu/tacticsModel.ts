@@ -5,7 +5,7 @@
 import {
   TACTIC_ACTIONS,
   TACTIC_CONDITIONS,
-  TACTIC_TECHNIQUE_SLOTS,
+  TACTIC_SLOT_CHOICES,
   conditionDef,
   actionDef,
 } from '../../content/automation/tactics';
@@ -64,7 +64,7 @@ export function fitRule(r: TacticRule): TacticRule {
   const vals = valuesOf(r.when);
   if (vals) out.value = r.value !== undefined && vals.includes(r.value) ? r.value : vals[0]!;
   if (actionDef(r.act)?.slot)
-    out.slot = r.slot !== undefined && r.slot >= 1 && r.slot <= TACTIC_TECHNIQUE_SLOTS ? r.slot : 1;
+    out.slot = r.slot !== undefined && TACTIC_SLOT_CHOICES.includes(r.slot) ? r.slot : 1;
   return out;
 }
 
@@ -100,7 +100,7 @@ export function tacticsView(
       rule,
       values: valuesOf(rule.when),
       slots: actionDef(rule.act)?.slot
-        ? Array.from({ length: TACTIC_TECHNIQUE_SLOTS }, (_, i) => i + 1)
+        ? [...TACTIC_SLOT_CHOICES]
         : null,
     })),
     why: why ? (TS.refused[why] ?? why) : null,

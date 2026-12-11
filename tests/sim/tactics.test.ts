@@ -80,6 +80,14 @@ describe('Tactics: the order of rules (POW-M7-05)', () => {
     expect(out.some((c) => c.type === 'technique')).toBe(false);
   });
 
+  it('an always rule fires every tick it can act', () => {
+    const { s, me } = arena();
+    give(s, me, 'item.dish_bread', 3, 'start');
+    spawnCreature(s, 'creature.mossling', 31 * 16 + 8, 30 * 16 + 14, -1);
+    const out = decide(s, me, [{ when: 'always', act: 'eat' }], newTacticsMemory(1));
+    expect(out.some((c) => c.type === 'use')).toBe(true);
+  });
+
   it('with no creature near the ELSE stands still', () => {
     const { s, me } = arena();
     expect(decide(s, me, [], newTacticsMemory(1))).toEqual([{ type: 'move', dir: null }]);
@@ -121,6 +129,9 @@ describe('Tactics: slots and unlocks', () => {
     expect(checkRules(s, me, [{ when: 'telegraphNear', act: 'technique' }])).toBe('slot');
     expect(checkRules(s, me, [{ when: 'telegraphNear', act: 'technique', slot: 4 }])).toBe('slot');
     expect(checkRules(s, me, [{ when: 'nope', act: 'eat' }])).toBe('unknown');
+    // The owner's G7 picks: the signature move (slot 0) is a choice, and `always` takes no value.
+    expect(checkRules(s, me, [{ when: 'always', act: 'technique', slot: 0 }])).toBeNull();
+    expect(checkRules(s, me, [{ when: 'always', value: 40, act: 'eat' }])).toBe('value');
     stepWorld(s, me, { commands: [{ type: 'tactics', rules: [eat, eat, eat, eat] }] });
     expect(s.automation.tactics.rules).toEqual([]);
     stepWorld(s, me, { commands: [{ type: 'tactics', rules: [eat] }] });
