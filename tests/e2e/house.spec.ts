@@ -26,7 +26,7 @@ test('the door of an unowned house offers it', async ({ page }) => {
 
 test('a furnished house with a friend calling', async ({ page }) => {
   const problems = await watchProblems(page);
-  // House 1's floor is tiles 371..378 by 483..488.
+  // House 1's floor is tiles 371..379 by 483..489 (POW-M7-19).
   await page.goto('/?region=dawnmeadow&at=374,485&foes=0&nosave=1&kit=dev&crowd=0');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForTimeout(1500);

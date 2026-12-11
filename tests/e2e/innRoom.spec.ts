@@ -12,7 +12,7 @@ const furnish = (page: import('@playwright/test').Page, full: boolean): Promise<
 
 test('the inn room empty and furnished, and the stair door', async ({ page }) => {
   const problems = await watchProblems(page);
-  // The room's floor is tiles 355..358 by 483..486. Stand on it.
+  // The room's floor is tiles 355..360 by 483..487 (POW-M7-19). Stand on it.
   await page.goto('/?region=dawnmeadow&at=357,485&foes=0&nosave=1&kit=dev&crowd=0');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForTimeout(1500);

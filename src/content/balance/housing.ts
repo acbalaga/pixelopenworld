@@ -10,8 +10,8 @@ export const HOUSING = {
   region: 'dawnmeadow',
   /** House plots in Hearthford. */
   plots: 2,
-  /** Interior floor tiles across and down. */
-  interior: { w: 8, h: 6 },
+  /** Interior floor tiles across and down (POW-M7-19: 8 by 6 felt cramped at G7a). */
+  interior: { w: 9, h: 7 },
   /** Rested from a bed in your own house lasts this percent longer than at the inn. */
   ownBedRestedPct: 25,
   /** More, by bed, on top of `ownBedRestedPct` (percent of a night's Rested). */

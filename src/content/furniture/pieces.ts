@@ -290,7 +290,7 @@ export const STARTER_PIECES: readonly string[] = ['straw_bed', 'small_chest'];
 
 /**
  * All twelve pieces in the inn room at once: for the screenshot and a test that the layout follows
- * the rules. Each is `[piece, x, y, rot]` on the 4 by 4 floor, wall pieces at y -1.
+ * the rules. Each is `[piece, x, y, rot]` on the floor (laid out for the first 4 by 4 inn room, still valid on 6 by 5), wall pieces at y -1.
  */
 export const FULL_INN_LAYOUT: readonly (readonly [string, number, number, number])[] = [
   ['rug_blue', 0, 0, 0],
