@@ -83,7 +83,12 @@ describe('the save, worker time', () => {
     expect(f.plain.schema).toBe(49);
     const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
     const s = deserializeState(migrate(plain, MIGRATIONS, 50).sim);
-    expect(s.automation).toEqual({ ...f.automation, active: 0, sleep: null });
+    expect(s.automation).toEqual({
+      ...f.automation,
+      active: 0,
+      sleep: null,
+      tactics: { rules: [] },
+    });
     delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
   });
@@ -99,8 +104,36 @@ describe('the save, sleep', () => {
     expect(f.plain.schema).toBe(50);
     const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
     const s = deserializeState(migrate(plain, MIGRATIONS, 51).sim);
-    expect(s.automation).toEqual({ ...f.automation, active: 0, sleep: null });
+    expect(s.automation).toEqual({
+      ...f.automation,
+      active: 0,
+      sleep: null,
+      tactics: { rules: [] },
+    });
     delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
+  });
+});
+
+/** The Tactics set and the save (POW-M7-05): schema 51 saves have none. */
+describe('the save, tactics', () => {
+  const f = JSON.parse(
+    readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-51.json'), 'utf8'),
+  ) as { plain: SavePlain; expectedHash: string; automation: Record<string, unknown> };
+
+  it('schema 51 to 52 keeps automation and starts with an empty set', async () => {
+    expect(f.plain.schema).toBe(51);
+    const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
+    const s = deserializeState(migrate(plain, MIGRATIONS, 52).sim);
+    expect(s.automation).toEqual({ ...f.automation, tactics: { rules: [] } });
+    delete (s as { automation?: unknown }).automation;
+    expect(hashState(s)).toBe(f.expectedHash);
+  });
+
+  it('a saved set comes back from a save', () => {
+    const s = deserializeState(serializeState(deserializeState(f.plain.sim)));
+    s.automation.tactics = { rules: [{ when: 'selfHpBelow', value: 40, act: 'eat' }] };
+    const back = deserializeState(serializeState(s));
+    expect(back.automation.tactics.rules).toEqual([{ when: 'selfHpBelow', value: 40, act: 'eat' }]);
   });
 });

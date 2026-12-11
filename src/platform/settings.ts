@@ -48,6 +48,8 @@ export interface Settings {
   quickItems: string[];
   /** The item showing on the quick slot, or ''. */
   quickPick: string;
+  /** Tactics Assist (POW-M7-05): with no input, the saved Tactics set fights. Off by default. */
+  tacticsAssist: boolean;
 }
 
 export const TEXT_SCALE_RANGE = [0.8, 1.6] as const;
@@ -92,6 +94,7 @@ export class SettingsStore {
       pinnedRegions: [],
       quickItems: [],
       quickPick: '',
+      tacticsAssist: false,
     };
   }
 
@@ -125,6 +128,7 @@ export class SettingsStore {
       next.showGiverMarks === this.value.showGiverMarks &&
       next.showNames === this.value.showNames &&
       next.prefetchRegions === this.value.prefetchRegions &&
+      next.tacticsAssist === this.value.tacticsAssist &&
       next.pinnedRegions.length === this.value.pinnedRegions.length &&
       next.pinnedRegions.every((x, i) => x === this.value.pinnedRegions[i]) &&
       next.quickPick === this.value.quickPick &&

@@ -888,6 +888,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     s.automation.sleep = null;
     return { ...old, schema: 51, sim: serializeState(s) };
   },
+  /** 51 to 52 (POW-M7-05): the Tactics set is saved. An older save has none. */
+  51: (old) => {
+    const s = deserializeState(old.sim);
+    s.automation.tactics = { rules: [] };
+    return { ...old, schema: 52, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

@@ -65,6 +65,8 @@ import { RankingsPanel } from './rankingsPanel';
 import { ROUTINES_STRINGS as RT } from '../../content/strings/routines';
 import { claimAt } from '../../sim/automation/crate';
 import { choicesFor, golemOf, routinesView } from '../menu/routinesModel';
+import { tacticsShown } from '../menu/tacticsModel';
+import { TacticsPanel } from './tacticsPanel';
 
 export const TAB_IDS = [
   'character',
@@ -124,9 +126,13 @@ export interface MenuDeps {
 
 let uid = 0;
 
-/** The Routines tab shows once there is a worker (POW-M7-09), or a golem part to join (M7-20). */
+/**
+ * The Routines tab shows once there is a worker (POW-M7-09), a golem part to join (M7-20), or a
+ * weapon or magic skill awake, for the Tactics editor (M7-05).
+ */
 const hasRoutines = ({ state, who }: { state: SimState; who: number }): boolean =>
   state.automation.workers.length > 0 ||
+  tacticsShown(state, who) ||
   golemOf(state, who) !== null ||
   claimAt(state, who) !== null;
 
@@ -481,6 +487,7 @@ export class MenuSheet {
           routinesView(state, who, this.deps.lastAwayMs?.() ?? null),
           this.draft ? choicesFor(state, who, this.draft.worker) : null,
           this.draft,
+          this.tactics?.signature() ?? null,
         ]);
       default:
         return '';
@@ -591,6 +598,21 @@ export class MenuSheet {
   // ---- Routines (POW-M7-09) ----
   /** The assign flow: a worker, then the work chosen, then the place. */
   private draft: { worker: number; activity?: string } | null = null;
+  /** The Tactics editor (POW-M7-05): kept so its draft lasts between redraws. */
+  private tactics: TacticsPanel | null = null;
+
+  /** The Tactics editor, once a weapon or magic skill has woken. */
+  private tacticsCard(): HTMLElement | null {
+    const { state, who } = this.deps.read();
+    if (!tacticsShown(state, who)) return null;
+    this.tactics ??= new TacticsPanel({
+      read: () => this.deps.read(),
+      send: (c) => this.deps.send(c),
+      settings: this.deps.settings,
+    });
+    this.tactics.render();
+    return this.tactics.root;
+  }
 
   private renderRoutines(): void {
     const { state, who } = this.deps.read();
@@ -651,6 +673,7 @@ export class MenuSheet {
       put(this.body, emptyState(RT.empty));
       const g = golem();
       if (g) put(this.body, g);
+      put(this.body, this.tacticsCard());
       return;
     }
     const bar = el('div', 'pow-meter pow-meter-cap');
@@ -781,6 +804,7 @@ export class MenuSheet {
     }
     const g = golem();
     if (g) put(this.body, g);
+    put(this.body, this.tacticsCard());
   }
 
   // ---- Chronicle ----
@@ -2009,6 +2033,11 @@ export class MenuSheet {
       sys.showNames,
       () => st.get().showNames,
       (v) => st.set({ showNames: v }),
+    );
+    toggle(
+      sys.tacticsAssist,
+      () => st.get().tacticsAssist,
+      (v) => st.set({ tacticsAssist: v }),
     );
     toggle(
       sys.haptics,

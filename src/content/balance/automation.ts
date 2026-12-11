@@ -62,6 +62,28 @@ export const AUTOMATION = {
   onlinePermille: 1000,
   /** Ticks per hour, for rates kept per 1000 hours. */
   hourTicks: 108_000,
+  /**
+   * Tactics (POW-M7-05, design/06): a short rule list that fights for the avatar, worse than a
+   * competent player by design. Ranks are skill points.
+   */
+  tactics: {
+    /** Rule slots: `base`, +1 at each rank of the best arms or magic skill, +1 at each Leadership rank. */
+    slots: { base: 3, arms: [15, 30, 50, 75], leadership: [15, 30, 50], max: 10 },
+    /** The rank of any arms or magic skill (or Taming) that opens the later conditions. */
+    unlockRank: 15,
+    /** Ticks a creature is read late: `max(minTicks, baseTicks - floor(evasion / perRanks))`. */
+    reaction: { baseTicks: 9, perRanks: 10, minTicks: 3 },
+    /** Tiles that count as near for `telegraphNear` and `foesNear`. */
+    nearTiles: 5,
+    /** No rule fires with a boss this many tiles away or nearer. */
+    bossTiles: 8,
+    /** How long `backOff` moves away: 1 s. */
+    backOffTicks: 30,
+    /** After the player's own input, assist waits this long with no input before it fights again. */
+    assistResumeTicks: 60,
+    /** The most rules a set can hold, ELSE aside. */
+    maxRules: 10,
+  },
 } as const;
 
 /** Tick counts a rate or a span is divided by: 1000 hours of sim ticks. */

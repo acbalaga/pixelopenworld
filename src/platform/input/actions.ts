@@ -88,6 +88,27 @@ export function emptyRecord(): InputRecord {
   };
 }
 
+/** True when a record holds any input at all: a move, a button, a held button or a tap. */
+export function anyInput(r: InputRecord): boolean {
+  return (
+    r.moveDir !== null ||
+    r.technique.some(Boolean) ||
+    r.techniqueHeld.some(Boolean) ||
+    r.dodge !== null ||
+    r.attack ||
+    r.guardTouch ||
+    r.guardHeld ||
+    r.context ||
+    r.menu ||
+    r.bag ||
+    r.swap ||
+    r.quick ||
+    r.quickNext ||
+    r.targetTap !== null ||
+    r.longPress !== null
+  );
+}
+
 /** Quantizes an analog vector to one of 8 directions, or null under the threshold. */
 export function quantizeDir(x: number, y: number, threshold: number): Direction | null {
   if (Math.hypot(x, y) < threshold) return null;
