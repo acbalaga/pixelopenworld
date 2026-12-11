@@ -3,6 +3,7 @@ import { getComp, type EntityId } from '../kernel/entities';
 import type { SimState } from '../state';
 import { stationOf } from '../crafting';
 import { pointsOf } from '../skills';
+import { moveCrate } from './crate';
 import { held, take } from './places';
 import { startRoutine, stopRoutine } from './routine';
 import { addGolem, enlistCompanion, payHand, upgradeWorker, workerOf } from './workers';
@@ -13,13 +14,16 @@ import { addGolem, enlistCompanion, payHand, upgradeWorker, workerOf } from './w
  */
 export interface WorkCommand {
   type: 'work';
-  op: 'pay' | 'enlist' | 'golem' | 'upgrade' | 'dismiss' | 'assign' | 'unassign';
+  op: 'pay' | 'enlist' | 'golem' | 'upgrade' | 'dismiss' | 'assign' | 'unassign' | 'crate';
   worker?: number;
   companion?: number;
   days?: number;
   activity?: string;
   place?: string;
   routine?: number;
+  /** `crate` (M7-20): the claim's place name, which way the stack goes, and its slot. */
+  dir?: 'in' | 'out';
+  slot?: number;
 }
 
 /** Applies a work command for `who`. Anything not allowed does nothing. */
@@ -49,6 +53,10 @@ export function workCommand(state: SimState, who: EntityId, c: WorkCommand): voi
       if (c.worker !== undefined && c.activity && c.place)
         startRoutine(state, who, c.worker, c.activity, c.place);
       return;
+    case 'crate':
+      if (c.place?.startsWith('claim:') && c.dir && c.slot !== undefined)
+        moveCrate(state, who, c.place.slice(6), c.dir, c.slot);
+      return;
     case 'unassign': {
       const r = state.automation.routines.find((x) => x.id === c.routine);
       const w = r ? workerOf(state, r.worker) : undefined;
@@ -63,7 +71,7 @@ function buildGolem(state: SimState, who: EntityId): void {
   const inv = getComp(state.entities, who, 'inventory');
   const bench = stationOf(state, who);
   if (!inv || bench?.craft !== 'tinkering') return;
-  if (pointsOf(state, who, 'tinkering') < W.golem.tinkering) return;
+  if (pointsOf(state, who, 'skill.tinkering') < W.golem.tinkering) return;
   if (W.golemParts.some((item) => held(inv.slots, item) < 1)) return;
   for (const item of W.golemParts) take(inv.slots, item, 1);
   addGolem(state);

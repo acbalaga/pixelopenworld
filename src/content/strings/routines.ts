@@ -3,6 +3,24 @@ export const ROUTINES_STRINGS = {
   title: 'Routines',
   slots: '{used} of {total} places at work.',
   capNote: 'Away from the game, workers keep at it for up to {h} hours.',
+  /** The offline cap bar (POW-M7-20): the last time away, against the cap. */
+  capBar: 'Time away against the {h} hour limit',
+  capLast: 'Last time away: {a} of {h} hours worked.',
+  capLastFull: 'Last time away: {a} hours. Work stopped at the {h} hour limit.',
+  /** Joining a golem from its three parts (POW-M7-20). */
+  golem: 'Join a golem',
+  golemNeeds: 'Needs {what}.',
+  golemRank: 'Tinkering at rank {n}',
+  golemBench: 'Stand at a tinker bench to join it.',
+  /** A claim's crate (POW-M7-20), shown while you stand inside the claim. */
+  crateTitle: 'The crate at {claim}',
+  crateNote: 'Workers here take their tools, feed and fuel from this crate.',
+  crateStored: 'In the crate',
+  crateBag: 'In your bag',
+  crateIn: 'Put in',
+  crateOut: 'Take out',
+  crateEmpty: 'Nothing here.',
+  toolWord: 'a {tool}',
   empty: 'No one works for you yet. Edda hires hands once the people here know you.',
   assign: 'Assign',
   unassign: 'Stop work',
@@ -20,7 +38,7 @@ export const ROUTINES_STRINGS = {
   kinds: { hand: 'Hand', companion: 'Companion', golem: 'Golem' },
   status: {
     running: 'Working.',
-    waitingInputs: 'Waiting: out of {why}.',
+    waitingInputs: 'Waiting: needs {why}.',
     storageFull: 'Stopped: the store is full.',
     unpaid: 'Stopped: wages not paid.',
     idleAtCap: 'Resting at the limit.',

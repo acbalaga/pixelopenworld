@@ -35,6 +35,12 @@ import { build, grantDeed } from '../sim/homestead';
 import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { ceilOf, fairOf, today } from '../sim/shop';
 import { HOUSE_1 } from '../content/world/interiors';
+import { AUTOMATION } from '../content/balance/automation';
+import { recOf } from '../sim/automation/rate';
+import { advanceRoutine } from '../sim/automation/routine';
+import { storeOf } from '../sim/automation/places';
+import { enlistCompanion } from '../sim/automation/workers';
+import { addRenown } from '../sim/renown';
 import { travelerViews } from '../sim/travelers/entities';
 import { learnTechnique } from '../sim/combat/techniques';
 import { identitiesOf } from '../sim/travelers/generate';
@@ -96,6 +102,19 @@ export interface PowDevApi {
   stageHomestead(full: boolean): void;
   /** Dev only (M6-06): owns a ram and a moorhound; brings one out, riding it or not (POW-M6-06). */
   stageCompanion(kind: 'ram' | 'moorhound', ride: boolean): void;
+  /**
+   * Dev only (POW-M7-20): ready for a first Routine: Renown 20 and coin for a claim, the Hedge Warden
+   * settled, Mining 15 with the copper vein proved and its pace measured, and a burrow mole enlisted.
+   */
+  stageRoutines(): void;
+  /** Dev only (POW-M7-20): stands the avatar on a tile of the current region, for a claim's crate. */
+  toTile(tx: number, ty: number): void;
+  /** Dev only (POW-M7-20): works every Routine `hours` in-game hours, as if that time had passed playing. */
+  workHours(hours: number): void;
+  /** Dev only (POW-M7-20): what a claim's crate holds, by item. */
+  crate(id: string): Record<string, number>;
+  /** Dev only (POW-M7-20): stands the avatar one tile south of a person, facing them. False if not here. */
+  standBy(npc: string): boolean;
   /** Dev only (M6-05): the fight on the line right now, or null when nothing is cast. For a bot that plays a catch. */
   fishing(): {
     phase: string;
@@ -302,6 +321,62 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       }
       tm.active = tm.owned.find((c) => c.kind === kind)!.id;
       tm.mounted = ride;
+    },
+    stageRoutines() {
+      const j = getComp(state.entities, who, 'journal');
+      if (j && !j.flags.includes(HOMESTEAD.bossFlag)) j.flags.push(HOMESTEAD.bossFlag);
+      addRenown(state, who, 'dawnmeadow', 20);
+      earnCoin(state, who, 2000, 'seed');
+      const sk = getComp(state.entities, who, 'skills');
+      if (sk) sk.points['skill.mining'] = Math.max(sk.points['skill.mining'] ?? 0, 15);
+      const key = 'gather:node.copper_vein';
+      state.automation.proof[key] = 50;
+      recOf(state, key).rate = 72_000;
+      const tm = state.taming;
+      if (!tm.owned.some((c) => c.kind === 'creature.burrow_mole')) {
+        tm.owned.push({
+          id: tm.next,
+          kind: 'creature.burrow_mole',
+          name: 'Moss',
+          goodDays: 0,
+          role: 'gather',
+          countedDay: -1,
+        });
+        tm.next += 1;
+      }
+      const mole = tm.owned.find((c) => c.kind === 'creature.burrow_mole')!;
+      if (tm.active === mole.id) tm.active = -1;
+      enlistCompanion(state, mole.id);
+    },
+    toTile(tx, ty) {
+      const pos = getComp(state.entities, who, 'pos');
+      if (!pos) return;
+      pos.x = (tx * TILE + TILE / 2) * 256;
+      pos.y = (ty * TILE + TILE - 2) * 256;
+    },
+    workHours(hours) {
+      const span = Math.round(hours * AUTOMATION.hourTicks);
+      for (const r of [...state.automation.routines])
+        advanceRoutine(state, who, r, state.tick - span, state.tick);
+    },
+    standBy(npc) {
+      const e = query(state.entities, 'npc').find(
+        (id) => getComp(state.entities, id, 'npc')?.id === npc,
+      );
+      const at = e === undefined ? undefined : getComp(state.entities, e, 'pos');
+      const pos = getComp(state.entities, who, 'pos');
+      const av = getComp(state.entities, who, 'avatar');
+      if (!at || !pos || !av) return false;
+      pos.x = at.x;
+      pos.y = at.y + TILE * 256;
+      av.facing = 0;
+      return true;
+    },
+    crate(id) {
+      const out: Record<string, number> = {};
+      const crate = storeOf(state, who, `claim:${id}`);
+      for (const slot of crate ?? []) if (slot) out[slot.item] = (out[slot.item] ?? 0) + slot.qty;
+      return out;
     },
     stageShop() {
       const sh = state.shop;
