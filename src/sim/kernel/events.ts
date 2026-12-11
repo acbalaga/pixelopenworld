@@ -375,6 +375,9 @@ export type SimEvent =
   | { type: 'storageOpened'; id: number; who: number }
   | { type: 'boardOpened'; id: number; who: number; board: string }
   | { type: 'storageMoved'; who: number; item: string; qty: number; dir: 'in' | 'out' }
+  /** A Tactics set saved, or refused whole with why (POW-M7-05). */
+  | { type: 'tacticsSaved'; who: number; rules: number }
+  | { type: 'tacticsRefused'; who: number; why: string }
   | { type: 'waystoneSet'; id: number; who: number }
   /** The avatar uncovered `blocks` blocks of the map for the first time (M4-06). */
   | { type: 'revealed'; who: number; blocks: number }

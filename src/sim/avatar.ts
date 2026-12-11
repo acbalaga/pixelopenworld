@@ -1,3 +1,4 @@
+import { setTactics } from './tactics/rules';
 import { queueChatCommand } from './chat/engine';
 import { startSleep, wake } from './automation/sleep';
 import { workCommand } from './automation/commands';
@@ -148,6 +149,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'fair') fairCommand(state, who, c);
   else if (c.type === 'perform') performCommand(state, who, c);
   else if (c.type === 'work') workCommand(state, who, c);
+  else if (c.type === 'tactics') setTactics(state, who, c.rules);
   else if (c.type === 'guildAsk') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);

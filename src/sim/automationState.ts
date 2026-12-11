@@ -77,6 +77,17 @@ export interface Routine {
   stoppedAt?: number;
 }
 
+/**
+ * One Tactics rule (POW-M7-05): IF `when` (with `value` where the condition takes one) THEN `act`
+ * (with `slot` for a technique). The fixed ELSE `attack` is not stored.
+ */
+export interface TacticRule {
+  when: string;
+  value?: number;
+  act: string;
+  slot?: number;
+}
+
 /** A claimed gathering site (M7-04). */
 export interface Claim {
   id: string;
@@ -99,6 +110,8 @@ export interface AutomationState {
   active: number;
   /** A chosen sleep (M7-14): trusted ms it began and the wake time. Null when awake. */
   sleep: { from: number; until: number; bed: number } | null;
+  /** The one Tactics set (POW-M7-05). */
+  tactics: { rules: TacticRule[] };
 }
 
 export function newAutomation(): AutomationState {
@@ -112,6 +125,7 @@ export function newAutomation(): AutomationState {
     settledAt: 0,
     active: 0,
     sleep: null,
+    tactics: { rules: [] },
   };
 }
 
@@ -152,5 +166,16 @@ export function normalAutomation(raw: AutomationState | undefined): AutomationSt
     sl && typeof sl === 'object' && Number.isFinite(sl.from) && Number.isFinite(sl.until)
       ? { from: whole(sl.from), until: whole(sl.until), bed: whole(sl.bed) }
       : null;
+  const rules = raw.tactics && Array.isArray(raw.tactics.rules) ? raw.tactics.rules : [];
+  a.tactics = {
+    rules: rules
+      .filter((r) => r && typeof r.when === 'string' && typeof r.act === 'string')
+      .map((r) => ({
+        when: r.when,
+        act: r.act,
+        ...(Number.isFinite(r.value) ? { value: r.value as number } : {}),
+        ...(Number.isFinite(r.slot) ? { slot: r.slot as number } : {}),
+      })),
+  };
   return a;
 }

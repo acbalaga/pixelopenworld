@@ -8,6 +8,7 @@
  *   --check       exit 1 when a number is past `tools/balance-thresholds.json`
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
+ *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
  *   --start NAME  how fights begin: `engaged` (default, the par measure) or a temperament
  *                 (hostile, territorial, defensive, skittish, passive, curious)
  */
@@ -19,6 +20,7 @@ import { BUILDS } from './builds';
 import { DEVIATIONS } from './deviations';
 import { fight, type FightResult, type FightStart } from './harness';
 import { BANDS, PAR_TIER, ROLES, STEP_OF, TARGETS } from './targets';
+import { runTactics } from './tactics';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -36,6 +38,17 @@ const thresholds = JSON.parse(readFileSync('tools/balance-thresholds.json', 'utf
     toleranceSec: number;
   };
 };
+
+// Tactics mode (POW-M7-05): its own cells and report, then done.
+if (process.argv.includes('--tactics')) {
+  runTactics(
+    SEEDS,
+    arg('--out') ?? 'reports/fight-sim-tactics.md',
+    process.argv.includes('--check'),
+    !process.argv.includes('--no-write'),
+  );
+  process.exit(0);
+}
 
 const par = SKILLS_BALANCE.challenge.parRank;
 const TIERS = [1, 2] as const;

@@ -231,6 +231,8 @@ import { hasShield } from '../sim/combat/guard';
 import { px } from '../sim/kernel/fixed';
 import { createDemoState, deserializeState, hashState, type SimState } from '../sim/state';
 import { stepWorld } from '../sim/step';
+import { TacticsAssist } from '../sim/tactics/assist';
+import { anyInput } from '../platform/input/actions';
 import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
@@ -1239,6 +1241,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
 
   // Control scheme changes from the Menu or the T key go to the sim as a command.
   const pendingCommands: Command[] = [];
+  const assist = new TacticsAssist(state.seed);
   if (state.automation.sleep) openSleepCard();
   const syncScheme = (): void => {
     pendingCommands.push({ type: 'scheme', scheme: settings.get().controlScheme });
@@ -1936,8 +1939,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             if (slot >= 0) pendingCommands.push({ type: 'use', slot });
           }
           const trustedNow = clock.trustedNow();
+          // Tactics Assist (POW-M7-05): with no input this tick, the saved set fights.
+          const given = [...pendingCommands.splice(0), ...mapper.map(rec)];
+          const touched = given.length > 0 || anyInput(rec);
+          const assisted = assist.step(state, who, settings.get().tacticsAssist, touched);
           stepWorld(state, who, {
-            commands: [...pendingCommands.splice(0), ...mapper.map(rec)],
+            commands: [...assisted, ...given],
             worldTick: worldNow(),
             // Dev builds can put the crowd to sleep (`?crowd=0`), for frame-budget comparisons.
             ...(crowdOff

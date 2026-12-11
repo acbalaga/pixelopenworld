@@ -7,9 +7,13 @@ import { validCompanionName } from '../tamingState';
 
 /** Commands are the only way the outside changes the sim. */
 import type { WorkCommand } from '../automation/commands';
+import type { TacticRule } from '../automationState';
+import { AUTOMATION } from '../../content/balance/automation';
 
 export type Command =
   | WorkCommand
+  /** Save the Tactics set (POW-M7-05): checked against slots and unlocks, refused whole. */
+  | { type: 'tactics'; rules: TacticRule[] }
   | {
       type: 'move';
       dir: Direction | null;
@@ -543,6 +547,31 @@ export function validateCommand(raw: unknown): Validated {
         out.slot = r.slot;
       }
       return { ok: true, command: out as unknown as Command };
+    }
+    case 'tactics': {
+      if (!Array.isArray(r.rules) || r.rules.length > AUTOMATION.tactics.maxRules)
+        return { ok: false, reason: 'bad tactics rules' };
+      const rules: TacticRule[] = [];
+      for (const raw of r.rules as unknown[]) {
+        if (!raw || typeof raw !== 'object') return { ok: false, reason: 'bad tactics rule' };
+        const x = raw as Record<string, unknown>;
+        if (
+          typeof x.when !== 'string' ||
+          x.when.length > 32 ||
+          typeof x.act !== 'string' ||
+          x.act.length > 32
+        )
+          return { ok: false, reason: 'bad tactics rule' };
+        const rule: TacticRule = { when: x.when, act: x.act };
+        for (const k of ['value', 'slot'] as const) {
+          if (x[k] === undefined) continue;
+          if (!Number.isInteger(x[k]) || (x[k] as number) < 0 || (x[k] as number) > 100)
+            return { ok: false, reason: `bad tactics ${k}` };
+          rule[k] = x[k] as number;
+        }
+        rules.push(rule);
+      }
+      return { ok: true, command: { type: 'tactics', rules } };
     }
     case 'fair': {
       if (r.op !== 'enter' && r.op !== 'buy') return { ok: false, reason: 'bad fair op' };

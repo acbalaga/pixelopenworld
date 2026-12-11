@@ -3205,3 +3205,58 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 .pow-crate-head {
   margin-top: calc(var(--px) * 2);
 }
+
+/* The Tactics editor (POW-M7-05): one row per rule, every control at least 44 px. */
+.pow-tactics-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+}
+.pow-tactics-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 2) 0;
+  border-bottom: 1px solid var(--pal-16);
+}
+.pow-tactics-else {
+  min-height: 44px;
+  color: var(--pal-47);
+}
+.pow-tactics-dragging {
+  outline: calc(var(--px) * 1) dashed var(--pal-47);
+}
+.pow-tactics-handle {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  color: var(--pal-3);
+  background: transparent;
+  border: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.pow-tactics-select {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  font: inherit;
+  color: var(--pal-3);
+  background: var(--pal-16);
+  border: 1px solid var(--pal-18);
+  border-radius: 0;
+}
+.pow-tactics-tools,
+.pow-tactics-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 2);
+  margin-left: auto;
+}
+.pow-tactics-actions {
+  margin: calc(var(--px) * 3) 0 0;
+}

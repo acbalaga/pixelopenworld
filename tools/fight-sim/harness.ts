@@ -14,6 +14,8 @@ import type { Direction } from '../../src/sim/kernel/fixed';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { recomputePools } from '../../src/sim/skills';
 import { stepWorld } from '../../src/sim/step';
+import type { TacticRule } from '../../src/sim/automationState';
+import { decide, newTacticsMemory } from '../../src/sim/tactics/decide';
 import { CREATURES } from '../../src/content/creatures';
 import type { CreatureDef, Temperament } from '../../src/content/creatures/types';
 import { ARMOR, type Build } from './builds';
@@ -109,6 +111,7 @@ export function fight(
   count = 1,
   start: FightStart = 'engaged',
   step?: 'a' | 'b' | 'c',
+  tactics?: readonly TacticRule[],
 ): FightResult {
   const all = CREATURES as Record<string, CreatureDef>;
   const real = all[creature] as CreatureDef;
@@ -123,7 +126,7 @@ export function fight(
     };
   }
   try {
-    return fightOnce(build, tier, rank, creature, seed, count, start, step);
+    return fightOnce(build, tier, rank, creature, seed, count, start, step, tactics);
   } finally {
     all[creature] = real;
   }
@@ -138,6 +141,7 @@ function fightOnce(
   count: number,
   start: FightStart,
   step?: 'a' | 'b' | 'c',
+  tactics?: readonly TacticRule[],
 ): FightResult {
   return runScript({
     build,
@@ -146,6 +150,7 @@ function fightOnce(
     seed,
     start,
     encounters: [{ creature, count, ...(step ? { step } : {}) }],
+    ...(tactics ? { tactics } : {}),
   });
 }
 
@@ -174,6 +179,11 @@ export interface ScriptOptions {
   food?: number;
   /** Armor worn over the build's own (the tier 1 gear a character has crafted). */
   armor?: string[];
+  /**
+   * A tactics set (POW-M7-05): the avatar is driven by its rules (`sim/tactics/decide`) instead
+   * of the scripted policy, as a player with Assist on and no hand on the controls.
+   */
+  tactics?: readonly TacticRule[];
 }
 
 /** A script's outcome: how far it got, and the cost. `ttk` is the seconds of the whole script. */
@@ -287,6 +297,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
   // while a spell is ready and affordable, and to the blade's reach when it is not.
   const meleeEngage = (weapon?.family === 'archery' ? 90 : (weapon?.reach ?? 20)) * 0.85;
   const spellEngage = Math.min(90, Math.min(...spells.map(reachOf), 90) * 0.7);
+  const memory = newTacticsMemory(seed);
   let ttk: number | null = null;
   let died = false;
   let eaten = 0;
@@ -324,6 +335,16 @@ export function runScript(o: ScriptOptions): ScriptResult {
     if (s.entities.comps.fighter[me]?.state === 'dead') {
       died = true;
       break;
+    }
+    if (o.tactics) {
+      const cmds = decide(s, me, o.tactics, memory);
+      eaten += cmds.filter((c) => c.type === 'use').length;
+      tick(...cmds);
+      if (pools.sta < sta) staSpent += sta - pools.sta;
+      if (pools.foc < foc) focSpent += foc - pools.foc;
+      sta = pools.sta;
+      foc = pools.foc;
+      continue;
     }
     const cmds: Command[] = [];
     const mp = here(me);

@@ -279,6 +279,7 @@ export const UI_STRINGS = {
     minimap: 'Show the minimap',
     giverMarks: 'Show who has work',
     showNames: 'Show names over people',
+    tacticsAssist: 'Tactics Assist: your Tactics fight when you are not touching the controls',
     prefetchRegions: 'Download the region for offline play',
     pinRegion: 'Keep this region for offline play',
     scheme: 'Controls',
