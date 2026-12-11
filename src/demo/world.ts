@@ -234,7 +234,7 @@ import { createDemoState, deserializeState, hashState, type SimState } from '../
 import { stepWorld } from '../sim/step';
 import { TacticsAssist } from '../sim/tactics/assist';
 import { PatrolDriver } from '../sim/patrol/drive';
-import { anyInput } from '../platform/input/actions';
+import { anyInput, takesOver } from '../platform/input/actions';
 import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
@@ -1946,8 +1946,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           // Tactics Assist (POW-M7-05): with no input this tick, the saved set fights.
           const given = [...pendingCommands.splice(0), ...mapper.map(rec)];
           const touched = given.length > 0 || anyInput(rec);
-          // Patrol (POW-M7-06) walks and fights on its own; any input stops it first.
-          const patrolled = patrol.step(state, who, touched);
+          // Patrol (POW-M7-06) walks and fights on its own; any input stops it first, but opening or
+          // closing the Menu does not.
+          const patrolled = patrol.step(state, who, given.length > 0 || takesOver(rec));
           const assisted =
             state.automation.patrol.zone !== null && !touched
               ? []
