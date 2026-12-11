@@ -61,7 +61,7 @@ Automation is always worse than doing it yourself.
 | Skill XP    | A share of manual set by the mastery tier (15% to 25%). Banks at the next mastery threshold like all XP.                                               |
 | Quality     | Rolls one tier lower than the player's typical result, capped by the mastery tier (Fine, then Superior at Expert)                                      |
 | Costs       | Wages, fuel, feed, tool wear, and input materials are consumed. A Routine that runs out of inputs stops.                                               |
-| Patrol loot | Common drop tables only. Coin and materials.                                                                                                           |
+| Patrol loot | Common drop tables only (drops of 15% chance or more). Coin and materials. No skill XP, no request, Trial or deed progress.                            |
 | Patrol risk | None. Patrol in a qualifying zone cannot kill the player.                                                                                              |
 
 The "measured manual rate" is recorded when the player does the activity by hand. Getting better by hand makes your Routines better. That is the loop.
@@ -96,6 +96,16 @@ A small rule list, evaluated top to bottom, in the style of a gambit system.
 - Tactics drive Patrol, and can optionally drive the avatar in normal play (an "assist" toggle the player can interrupt with any input). This is also an accessibility feature.
 - Tactics dodge worse than a good player by design: a reaction delay that shrinks with Evasion rank and never reaches zero.
 - Tactics are refused inside dungeons and against bosses.
+- Rule slots by source: 3 at start; +1 at rank 15, 30, 50 and 75 of the best arms or magic skill; +1 at Leadership 15, 30 and 50. A Dawnmeadow character reaches 4.
+- The reaction delay starts at 9 ticks and falls 1 tick per 10 ranks of Evasion, never under 3. A dodge lands off by up to that many ticks.
+- Assist gives the normal XP of the fights it plays: it fights worse than the player and it is an accessibility feature.
+
+## Patrol
+
+- A Patrol zone is one spawn zone of a region. Patrol fights only its critters and commons, and stops when an elite, miniboss or boss comes near, on any input, on leaving the zone, on low Health or a full bag.
+- "Defeated by hand" for the bestiary requirement excludes kills made while Patrol drove the avatar.
+- The worn gear tier is the main-hand weapon's tier while tier 1 has no armor in content.
+- Offline, Patrol settles after Routines at the base offline efficiency (50%), inside the same cap. Worker upgrades do not apply to it. Patrol and sleep do not run together.
 
 ## Interface
 
