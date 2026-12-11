@@ -123,3 +123,17 @@ The crafting row is the one to watch. Flatbread by hand pays 5919 coin an hour i
 - A golem is made from three parts (Golem Frame, Limbs and Core, each a tinker bench recipe) and joined at a tinker bench with Tinkering 15, with the `golem` command, but there is no menu button for the joining yet.
 
 Owner action: G7a.
+
+## Recorded verdict (2026-12-11)
+
+**Adjust.** The owner played Wave B on a phone over real days and answered the five questions. Wave C starts. The one finding is POW-M7-19 (more room at home); the Wave C refinement and the owner calls it raised are D37 in the master plan and POW-M7-18 in `docs/tickets/M7-automation.md`.
+
+The owner's answers, in his words:
+
+1. It felt earned, Foraging can boost your way to rank 15
+2. Yes, it was clear
+3. The home feels cramped
+4. It’s an okay thing
+5. It didn’t. it was just enough
+
+Read by the planning agent: the Routine at 15 is earned and the climb by foraging is fine (no change to tiers or the route). The assign flow stands. Coming home feels cramped: the owner meant the room or house itself, not the panel (2026-12-11). POW-M7-19 gives the inn room and the houses bigger floors. A Routine stays below play by hand without being a reason to stop playing (no retune). Wages, the claim price and the 8 hour cap stay as they are.

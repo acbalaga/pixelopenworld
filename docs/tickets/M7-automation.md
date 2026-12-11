@@ -199,38 +199,133 @@ Acceptance: the comparison table shows every Routine below manual for its loop a
 
 ## Wave C: Tactics and Patrol (after G7a)
 
-These stay DRAFT. POW-M7-18 refines them after the G7a verdict, with anything G7a changes.
+**G7a verdict (D37, 2026-12-11): adjust.** The Routine at 15 felt earned, the assign flow was clear, and nothing on wages, claims or the cap felt wrong. A Routine stays below play by hand. The one finding is that coming home "feels cramped": the owner meant the room or house (2026-12-11), whose floors are 4 x 4 at the inn and 8 x 6 in a house. That is POW-M7-19. No tier, wage or cap changes.
+
+**Order of Wave C.** M7-19 and M7-20 first (they have no dependency and close what G7a and Wave B left). M7-05, then M7-06, then M7-17 last. M7-15 (filtered storage, Wave B, still open) can land any time before M7-17.
+
+**Numbers.** Every Wave C number goes in `src/content/balance/automation.ts`, under `AUTOMATION.tactics` and `AUTOMATION.patrol`. As in Wave B, where a ticket gives a formula the executor computes the value from the named report and shows the arithmetic in the PR. A value that breaks a stated bound is a Design Query.
 
 ### POW-M7-18 Refinement: Wave C to READY
 
-Size: S Depends: Gate G7a Status: DRAFT (design authority)
+Size: S Depends: Gate G7a Status: DONE in this planning PR (owner approves)
 
-Goal: READY specs for M7-05, M7-06 and M7-17 with what G7a taught.
+Goal: READY specs for M7-05, M7-06 and M7-17 with what G7a taught, and a ticket for each G7a finding.
 Acceptance: owner approves.
+
+### POW-M7-19 More room at home
+
+Size: M Depends: none Status: READY
+Refs: design/05-life-systems (Housing), design/13-life-content (sections 1 and 6), tech/02 (save compatibility), docs/ops/gate-g7a.md (Recorded verdict), docs/tickets/M6-second-life.md (POW-M6-07, POW-M6-13)
+
+Goal: the inn room and the houses have room to live in and to furnish (G7a Q3: "The home feels cramped", owner 2026-12-11: the room or house, not the welcome-back panel).
+Scope:
+
+- **Bigger floors.** The inn room grows from 4 x 4 to 6 x 5 floor tiles. Each house grows from 8 x 6 to 9 x 7 (`HOUSING.interior`). Both fit the portrait view with their walls (8 and 11 tiles across against `MIN_LOGICAL` 180 px, 11 tiles), so the camera room never scrolls on a phone. The interior cells (16 tiles) already hold them.
+- **Grow right and down.** Floors grow to the right and downward from their top left (`floorOrigin` stays), so every placed piece keeps its floor coordinates. Each door keeps its x in the bottom wall, which moves down with the floor. The outside door fixtures do not move.
+- **Saves.** The door lane (`sim/home.ts`, the two floor tiles above the door) moves down one row, onto the old lane row and a new row, so no piece placed before can stand in it. No save schema change is needed. A test loads the previous fixture and checks that every placed piece is still valid (`whyNot` is null) at the same tile and rotation. If the work finds a case that needs a migration, it bumps the schema with a migration and a fixture test, and moves a piece only to the first free spot (`firstSpot`), never into the bag or away.
+- **Data.** `src/content/world/interiors.ts` (`INN_ROOM`, `HOUSE_1`, `HOUSE_2`), `balance/housing.ts`, and the region bake (`npm run bake:world`) for the interior block.
+- design/13 section 1 is updated by this planning PR (the room sizes).
+
+Out of scope: a new room, a second floor, room upgrades for coin, the homestead (outdoors), the welcome-back panel.
+Acceptance: unit tests: every interior fits its cell and the portrait view; the door lane is on the bottom two rows; a piece placed at the old size keeps its tile. e2e: walk into the inn room and a house on an iPhone 13 profile, the whole floor is in view, the door works both ways, and a piece placed before the change is where it was after loading a save made before the change. Screenshots of both rooms, before and after, furnished with the dev `furnishRoom(true)`.
+
+### POW-M7-20 Wave B gaps
+
+Size: S Depends: none Status: READY
+Refs: design/06-automation (Interface), PR #232 (Follow-ups), docs/ops/gate-g7a.md (Known gaps)
+
+Goal: the gaps Wave B listed are closed before Gate G7, so G7 judges the finished Routines.
+Scope:
+
+- **Offline cap bar** on the Routines tab (design/06 Interface): time since the last visit against the cap for the current store tier, in words and as a bar.
+- **Join golem parts** from the Routines tab: a button on the empty worker slot when the three parts are in the bag and Tinkering is 15, sending the existing `golem` command. Greyed with the missing part or rank in words otherwise.
+- **Browser e2e and screenshots** for the claim purchase and the Routines tab, which PR #232 did not run (the M7-04 and M7-09 e2e lines).
+- **Endurance-bot integrity run** (M7-08 scope): three workers over 3 days, joined to the zero-flag suite.
+
+Out of scope: drawing workers at their posts and the sleeping pose (art, M12 polish list).
+Acceptance: e2e for each bullet above. The endurance run shows zero flags in the PR.
 
 ### POW-M7-05 Tactics engine and editor
 
-Size: L Depends: M7-18 Status: DRAFT
-Refs: design/06-automation (Tactics)
+Size: L Depends: M7-18 Status: READY
+Refs: design/06-automation (Tactics), design/04-combat, design/09-ui-ux (The Menu, UI unit), tools/fight-sim/harness.ts, reports/fight-sim.md
 
-Goal: rule-based combat control.
-Scope: condition and action vocabulary. Top-to-bottom evaluation. Rule slots from 3 to 10 and condition unlocks by skill ranks. Reaction delay that shrinks with Evasion and never reaches zero. Editor UI (DOM, large touch targets, drag to reorder). Assist toggle for normal play, interrupted by any input. Refused in dungeons and boss fights. A Tactics entry on the Routines tab.
-Acceptance: evaluation order tests. A Tactics-driven avatar performs worse than scripted competent input by a stated margin in the fight sim. Editor usable one-handed (screenshots).
+Goal: a short rule list that fights for the avatar, worse than a competent player by design.
+Scope:
+
+- **Vocabulary (data).** `src/content/automation/tactics.ts`. Conditions:
+
+  | Id                 | Reads                                                         | Unlock                     |
+  | ------------------ | ------------------------------------------------------------- | -------------------------- |
+  | `selfHpBelow`      | own Health under a percent (10 to 90, step 10)                | start                      |
+  | `selfStaBelow`     | own Stamina under a percent                                   | start                      |
+  | `telegraphNear`    | a creature within 5 tiles is winding up a blow                | start                      |
+  | `selfFocBelow`     | own Focus under a percent                                     | any arms or magic skill 15 |
+  | `targetStatus`     | the locked target has a status (staggered, burning, wet, ...) | any arms or magic skill 15 |
+  | `foesNear`         | at least N hostile creatures within 5 tiles (2 to 4)          | any arms or magic skill 15 |
+  | `companionHpBelow` | the fighting companion's Health under a percent               | Taming 15                  |
+
+  Actions: `attack` (lock the nearest hostile, close to reach, swing), `technique` (slot 1 to 4, aimed at the lock), `dodgeAway` (dodge sideways to the nearest blow's line), `eat` (the best food in the bag), `drink` (a Focus potion), `feedCompanion` (the existing `shareFood`), `backOff` (move away from the nearest hostile for 1 s). The last line of every set is a fixed ELSE `attack` that takes no slot.
+
+- **Slots (data, `AUTOMATION.tactics.slots`).** 3 at start. +1 at rank 15, 30, 50 and 75 of the best arms or magic skill. +1 at Leadership 15, 30 and 50 (no source of Leadership XP yet, so data only until M8). Most 10. In Dawnmeadow a player can reach 4.
+- **Engine.** `src/sim/tactics/`: `decide(state, who, set, memory) -> Command[]`, pure (sim rules), top to bottom, every tick. The first rule whose condition holds and whose action can be taken now (affordable, off cooldown, item in the bag) fires. A rule that cannot act is skipped. It issues the same commands a player's input does, so replays and saves need nothing new.
+- **Reaction.** Conditions that read a creature (`telegraphNear`, `targetStatus`) see it `reactionTicks` late: `max(AUTOMATION.tactics.reaction.minTicks, baseTicks - floor(evasion / perRanks))`, starting at 9 ticks, 1 tick less per 10 ranks of Evasion, never under 3. A dodge is aimed at the last frames of the wind-up and lands off by a seeded error of up to `reactionTicks` ticks either way (seeded RNG in `memory`, so it replays).
+- **Refused.** `decide` returns nothing in a dungeon room (`dungeonOfRoom`), and when the lock or any creature within 8 tiles carries a `boss` component.
+- **Saved set.** One set per character in the save (`automation.tactics: { rules: Rule[] }`), set by a new command `{ type: 'tactics'; rules }` that the sim checks against slots and unlocks (a rule over the slots or a locked condition is refused whole). Save schema bump with a migration (empty set) and a fixture test.
+- **Assist.** A toggle on the Tactics sheet and in System settings (device setting, default off). With it on and no player input this tick, `src/demo/world.ts` sends `decide`'s commands instead of the mapper's. Any input hands control back at once; assist resumes after `AUTOMATION.tactics.assistResumeTicks` (60, 2 s) with no input. Fights under assist give normal XP (it is an accessibility feature and fights worse than the player).
+- **Editor.** A Tactics entry on the Routines tab, shown from the first combat skill awake (the tab itself shows from then on too, not only with a worker). DOM, on the capped UI unit: one row per rule, `IF <condition> <value> THEN <action> <slot>`, every control at least 44 px, a drag handle and up and down buttons on each row (one-handed), add and remove, the ELSE row fixed at the bottom. A locked condition is listed greyed with its unlock in words. Strings in `src/content/strings/tactics.ts`.
+
+Out of scope: Tactics for companions' own choices (they keep their AI). More than one saved set. Patrol (M7-06).
+Acceptance:
+
+- Unit tests: evaluation order (first fit wins, unaffordable rules skipped, ELSE last); every unlock and slot count; a refused rule set; the reaction delay at Evasion 0, 30 and 90 (9, 6 and 3); no commands in a dungeon room or near a boss.
+- Fight sim: a new `npm run fight-sim -- --tactics` mode drives the harness avatar with the default set (`eat` at Health 40, `dodgeAway` on `telegraphNear`, `technique` 1 when affordable for magic builds, ELSE `attack`) instead of the scripted policy. Over the tier 1 par cells against one common creature: the median time to kill is at least 10% longer and Health lost at least 20% more in total than the scripted policy, and the Tactics avatar falls in no more than 2% of fights. Both tables in `reports/fight-sim-tactics.md`. A margin that cannot be met with the delay rule above is a Design Query.
+- e2e: build a three-rule set in the editor with one thumb's reach (a 390 px wide window, taps only), save it, reload, it is still there. Screenshots of the editor at iPhone SE, iPhone 13 and 1280x720.
 
 ### POW-M7-06 Patrol
 
-Size: M Depends: M7-05 Status: DRAFT
-Refs: design/06-automation (Patrol)
+Size: L Depends: M7-05 Status: READY
+Refs: design/06-automation (Patrol, Yields, Offline gains), tech/02-save-security (Ledger, Integrity validator), src/content/world/regions/dawnmeadow/spec.ts (`zoneIdAtTile`), src/content/world/rosters.ts
 
-Goal: auto-fight in zones you have truly cleared.
-Scope: requirement checks (boss resolved, bestiary complete at 10 each, gear tier, saved Tactics). Online Patrol runs the real fights visibly. Offline Patrol is settled by formula from fight-sim-derived rates, through the M7-07 settlement. Common tables only. No risk. Integrity rules extended to Patrol gains.
-Acceptance: Patrol unavailable until every requirement holds (test each). Online and offline yields agree within tolerance. Patrol gains bounded by the validator.
+Goal: the avatar fights for you in a zone you have truly cleared, open or closed, with no risk and only common loot.
+Scope:
+
+- **Zones.** A Patrol zone is a spawn zone (`zoneIdAtTile`: commons, millbrook_fields, hollow_downs, reedmouth, stonecrop, fernside, cairnmoor). Its creatures are its roster's day and night lists. Its tier is the region's.
+- **Roles in content.** The creature roles in `tools/fight-sim/targets.ts` (critter, common, elite, miniboss, boss) move to `src/content/creatures/roles.ts` and the fight sim reads them from there. Patrol fights only critters and commons.
+- **Requirements** (`src/sim/patrol/requirements.ts`, each with a reason in words):
+  1. the region boss is settled (`bossSettled`);
+  2. the zone's bestiary is complete: every creature on its roster killed 10 times by hand (`ledger.kills` less `automation.patrol.autoKills`, the kills made while Patrol drove the avatar);
+  3. the worn main-hand weapon's tier is at or above the zone's tier (tier 1 has no armor in content, so armor does not count yet);
+  4. a saved Tactics set.
+- **Online Patrol.** Started from the Routines tab ("Patrol here") while standing in a qualifying zone. The avatar walks to the nearest critter or common of the zone (A\* in `src/sim/travelers/path.ts`, bounded), fights it with `decide`, picks up its drops, and goes on. It stops, with a line on the HUD saying why, on any player input, on leaving the zone, on Health under `AUTOMATION.patrol.stopHpPct` (25%) after the set's own eating, when the bag is full, at night if the roster has no night list, or when an elite, miniboss or boss comes within 8 tiles.
+- **No risk.** While Patrol drives, a blow that would take the avatar under 1 Health leaves it at 1 and Patrol stops. The avatar never falls under Patrol.
+- **Common loot only.** A Patrol kill rolls only the creature's drops with a chance of `AUTOMATION.patrol.commonChancePct` (15) or more. No first discovery, no lore fragment, no request or Trial progress, no deed. Patrol kills give no skill XP (design/06 Yields: coin and materials). They are recorded in `automation.patrol.autoKills`.
+- **Offline Patrol.** Closing the game (or the tab) while Patrol runs keeps it running in the save (`automation.patrol.zone`). Settlement (`src/sim/settle`) advances it by formula, after Routines: kills an hour per zone from `reports/patrol-rates.json`, times the offline efficiency (50%, the base Routine figure; worker upgrades do not apply), inside the same cap as Routines. Each kill rolls the common drops with the seeded RNG. Food is not eaten offline and no risk applies. The welcome-back panel gains a **Patrol** section: zone, kills, goods.
+- **Rates.** `tools/fight-sim` gains a `--patrol` run: the default Tactics set at par for the zone's tier against each roster creature, kills an hour = 3600 / (median Tactics time to kill + `AUTOMATION.patrol.walkSeconds`), weighted by the roster (day and night lists half each). `walkSeconds` is measured: online Patrol on the baked Dawnmeadow map for one in-game day per zone, mean seconds from one kill to the next lock, written with the rates to `reports/patrol-rates.json`.
+- **Sleep and Patrol** do not run together: sleeping stops Patrol, and Patrol cannot start while asleep.
+- **Integrity.** The save summary gains the Patrol zone, `autoKills` and the Patrol hours on record. New rules: Patrol loot in the ledger (source `patrol`) is at most the zone's rate over the trusted time Patrol ran, plus the 10% margin; an item outside the zone's common drops with source `patrol` is flagged.
+- Save schema bump with a migration and a fixture test.
+
+Out of scope: Patrol outside Dawnmeadow (each M8 region adds its zones to the rates run). Companions on Patrol (they follow as usual and fight on their own AI).
+Acceptance:
+
+- Unit tests: Patrol refused until every requirement holds, one test per requirement, each naming its reason; kills under Patrol do not count toward requirement 2; the stop rules; the 1 Health floor; drops under the common chance never roll.
+- Online and offline agree: a headless online Patrol of 2 in-game hours in one zone, and the settlement formula for the same span at efficiency 100%, give kills and goods within 15% of each other.
+- Settlement: an 8 hour gap of Patrol stops at the cap and settles once (twice yields nothing).
+- Integrity: an honest 3 day Patrol save has zero flags; Patrol loot edited up 20% is flagged; a rare drop with source `patrol` is flagged.
+- e2e: start Patrol in the commons with a fixture save that meets the requirements, watch two kills, press a direction and see it stop.
 
 ### POW-M7-17 Tuning pass and Gate G7
 
-Size: M Depends: M7-06 Status: DRAFT
-Refs: design/06-automation, design/09-ui-ux
+Size: M Depends: M7-06, M7-19, M7-20 Status: READY
+Refs: design/06-automation, design/09-ui-ux, docs/ops/gate-g7a.md (shape), reports/manual-rates.json, reports/patrol-rates.json
 
-Goal: a build to judge.
-Scope: tuning pass using bot reports comparing manual and automated income and XP, Patrol included. `docs/ops/gate-g7.md` owner checklist (earn a Routine from scratch, leave overnight, Patrol a cleared zone, judge the return).
-Acceptance: report shows automation below manual in every activity. Owner action: G7.
+Goal: a build to judge, and the evidence that automation stays below play by hand everywhere.
+Scope:
+
+- **Report.** `npm run automation-report` writes `reports/automation-vs-manual.md` from the existing reports: for every Routine loop at each tier and for Patrol in each Dawnmeadow zone, coin and XP an hour by hand against online and offline automation. Manual combat in a zone is the scripted fight-sim policy with the same `walkSeconds`.
+- **Tuning.** A loop where automation is not below manual is brought below by changing its numbers in `balance/automation.ts` only, with the before and after in the PR. The crafting row G7a flagged as the strongest (flatbread) is checked again; the owner did not call it too strong (G7a Q4), so it stays unless the report shows it at or above manual.
+- **Gate sheet.** `docs/ops/gate-g7.md`, in the shape of the G7a sheet: new character, earn a Routine from scratch, save a Tactics set and try assist, clear a zone's bestiary and Patrol it, leave the game overnight with a Routine and Patrol running, judge the welcome-back panel again (the G7a finding), and the questions: does automation feel earned, is the game still worth playing by hand, is Patrol worth its requirements. Includes the report's table and a Dev shortcuts section.
+
+Out of scope: new content.
+Acceptance: the report shows automation below manual in every activity, Patrol included, at every tier. Owner action: G7.

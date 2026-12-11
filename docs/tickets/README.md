@@ -11,7 +11,7 @@ One file per milestone. Each ticket is one PR.
 | [M4-world-1.md](M4-world-1.md)             | Playtest fixes, world tech and region 1 | READY                   |
 | [M5-the-crowd.md](M5-the-crowd.md)         | Simulated MMO                           | DONE                    |
 | [M6-second-life.md](M6-second-life.md)     | Life systems                            | READY                   |
-| [M7-automation.md](M7-automation.md)       | Automation                              | Wave B READY            |
+| [M7-automation.md](M7-automation.md)       | Automation                              | Wave C READY            |
 | [M8-world-2.md](M8-world-2.md)             | Regions 2 to 4                          | DRAFT (POW-M8-00 READY) |
 | [M9-world-3.md](M9-world-3.md)             | Regions 5 to 8, Undercroft              | DRAFT                   |
 | [M10-hidden-layer.md](M10-hidden-layer.md) | Lore and completion                     | DRAFT                   |

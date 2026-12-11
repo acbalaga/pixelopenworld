@@ -9,8 +9,8 @@ Time words: an **in-game day** is 48 real minutes, a **season** is 7 in-game day
 | Place               | What                                                                                                | Opens                                          | Ticket |
 | ------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------ |
 | The reeve's field   | 6 leased plots (2 x 3 tiles each) and, from M6-03, 2 pen slots, just outside Hearthford's east gate | Talk to Edda. Weekly lease in coin             | 02, 03 |
-| Inn room            | Upstairs at the inn: bed, chest, 4 x 4 tile floor for furniture                                     | Free, from the start                           | 07     |
-| House plots         | 2 empty lots inside Hearthford's walls (east side), fixed footprint, 8 x 6 tile interior            | Renown and coin                                | 13     |
+| Inn room            | Upstairs at the inn: bed, chest, 6 x 5 tile floor for furniture                                     | Free, from the start                           | 07     |
+| House plots         | 2 empty lots inside Hearthford's walls (east side), fixed footprint, 9 x 7 tile interior            | Renown and coin                                | 13     |
 | Homestead           | A larger plot outside town, about 2 x 2 chunks, farm plots, pens, workshops, a Waystone             | After the Hedge Warden is resolved (any route) | 08     |
 | Market street stall | One of the two day stalls, rentable on days it is free                                              | Stall license                                  | 11     |
 | The square fountain | New prop beside the well. Wishes move to it                                                         | Built by M6-10                                 | 10     |
