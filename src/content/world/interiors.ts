@@ -12,6 +12,7 @@ import { Terrain } from './tileset';
 import { defineDungeon } from './dungeons/build';
 import type { RoomDef } from './fixtures';
 import type { StampV2 } from '../../sim/world/stamp';
+import { HOUSING } from '../balance/housing';
 
 /** Region tile of grid cell (0, 0) for interiors: chunk column 11, row 15, free of the dungeons. */
 export const INTERIOR_ORIGIN = { x: 11 * 32, y: 15 * 32 } as const;
@@ -88,12 +89,15 @@ export function defineInterior(spec: InteriorSpec) {
 
 export type Interior = ReturnType<typeof defineInterior>;
 
-/** The inn room (design/13 section 1): upstairs at the inn, a 4 by 4 floor. */
+/**
+ * The inn room (design/13 section 1): upstairs at the inn, a 6 by 5 floor (POW-M7-19: 4 by 4 felt
+ * cramped). Rooms grow right and down from their top left, so placed pieces keep their tiles.
+ */
 export const INN_ROOM = defineInterior({
   id: 'interior.inn_room',
   prefix: 'innroom',
-  w: 4,
-  h: 4,
+  w: 6,
+  h: 5,
   col: 0,
   row: 0,
   door: { x: 1 },
@@ -103,15 +107,14 @@ export const INN_ROOM = defineInterior({
 });
 
 /**
- * The two house plots in Hearthford (POW-M6-13): an 8 by 6 floor each, in the next two cells of the
+ * The two house plots in Hearthford (POW-M6-13): a 9 by 7 floor each (`HOUSING.interior`, POW-M7-19), in the next two cells of the
  * interior block (the block is two cells wide: house 2 takes the second row). Hearthford's origin is (164, 164). House 1 stands in the north east strip, its
  * door on the east street; house 2 in the south east, its door on the yard below it.
  */
 export const HOUSE_1 = defineInterior({
   id: 'interior.house_1',
   prefix: 'house1',
-  w: 8,
-  h: 6,
+  ...HOUSING.interior,
   col: 1,
   row: 0,
   door: { x: 3 },
@@ -123,8 +126,7 @@ export const HOUSE_1 = defineInterior({
 export const HOUSE_2 = defineInterior({
   id: 'interior.house_2',
   prefix: 'house2',
-  w: 8,
-  h: 6,
+  ...HOUSING.interior,
   col: 0,
   row: 1,
   door: { x: 3 },

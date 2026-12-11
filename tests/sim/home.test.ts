@@ -74,16 +74,16 @@ const can = (id: string, x: number, y: number, rot = 0, others: Placed[] = []): 
   whyNot(room, PIECE_BY_ID[id]!, x, y, rot, others);
 
 describe('the inn room', () => {
-  it('is a 4 by 4 floor in a camera room of its own, and the avatar is in it', () => {
-    expect(room.w).toBe(4);
-    expect(room.h).toBe(4);
+  it('is a 6 by 5 floor in a camera room of its own, and the avatar is in it', () => {
+    expect(room.w).toBe(6);
+    expect(room.h).toBe(5);
     const { s, me } = inRoom();
     expect(interiorOf(s, me)?.id).toBe('interior.inn_room');
     const r = roomAt(room.floorOrigin.x, room.floorOrigin.y, 'dawnmeadow');
     expect(r?.id).toBe(room.roomId);
     expect(r?.outdoors).toBeFalsy();
-    expect(r!.x1 - r!.x0).toBe(6);
-    expect(r!.y1 - r!.y0).toBe(6);
+    expect(r!.x1 - r!.x0).toBe(8);
+    expect(r!.y1 - r!.y0).toBe(7);
   });
 
   it('starts with the straw bed and the small chest standing in it', () => {
@@ -189,7 +189,7 @@ describe('the placement rules', () => {
     expect(can('mirror', 0, -1)).toBeNull();
     expect(can('clock', 3, -1)).toBeNull();
     expect(can('mirror', 0, 0)).toBe('wall pieces go on the wall');
-    expect(can('mirror', 4, -1)).toBe('wall pieces go on the wall');
+    expect(can('mirror', room.w, -1)).toBe('wall pieces go on the wall');
     expect(can('mirror', 0, -1, 1)).toBe('wall pieces are not turned');
     expect(can('clock', 0, -1, 0, [piece('mirror', 0, -1)])).toBe('taken');
     // A floor piece is not on the wall.
