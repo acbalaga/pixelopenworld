@@ -10,7 +10,6 @@ type Pow = {
   stageStorage(): boolean;
   storage(): Record<string, Record<string, number>>;
 };
-const pow = (w: Window): Pow => (w as unknown as { __pow: Pow }).__pow;
 
 test('food put away goes to the pantry, a seed to the seed box', async ({ page }) => {
   const problems = await watchProblems(page);
@@ -18,7 +17,7 @@ test('food put away goes to the pantry, a seed to the seed box', async ({ page }
   await page.goto('/?region=dawnmeadow&at=173,215&foes=0&nosave=1&kit=dev&crowd=0');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => pow(window).stageStorage())).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { __pow: Pow }).__pow.stageStorage())).toBe(true);
   await page.keyboard.press('KeyE');
   const sheet = page.locator('.pow-storage');
   await expect(sheet).toBeVisible();
@@ -32,7 +31,7 @@ test('food put away goes to the pantry, a seed to the seed box', async ({ page }
   await expect(pantry).toContainText('Raw Meat');
   await sheet.getByRole('button', { name: 'Store Turnip Seeds' }).first().click();
   await expect(seeds).toContainText('Turnip Seeds');
-  const held = await page.evaluate(() => pow(window).storage());
+  const held = await page.evaluate(() => (window as unknown as { __pow: Pow }).__pow.storage());
   expect(held.pantry?.['item.raw_meat']).toBeGreaterThan(0);
   expect(held.seeds?.['item.seed_turnip']).toBeGreaterThan(0);
   expect(held.general?.['item.raw_meat']).toBeUndefined();

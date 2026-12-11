@@ -9,6 +9,7 @@ import type { Command } from './kernel/commands';
 import { px } from './kernel/fixed';
 import { addItem, canHold, removeItem } from './items';
 import { spawnFixture } from './systems/fixtures';
+import { fitStorage } from './storage';
 import type { Placed } from './homeState';
 import type { SimState } from './state';
 
@@ -178,6 +179,15 @@ function deny(state: SimState, who: EntityId, reason: string): void {
 }
 
 /** The Home commands: place from the bag, move, turn and store. */
+/**
+ * A storage piece placed or taken up changes the compartment sizes at once (POW-M7-15), so the
+ * saved storage always has its owned layout and nothing changes it later on load.
+ */
+function refitStorage(state: SimState, who: EntityId): void {
+  const store = getComp(state.entities, who, 'storage');
+  if (store) fitStorage(state, store);
+}
+
 export function homeCommand(
   state: SimState,
   who: EntityId,
@@ -198,6 +208,7 @@ export function homeCommand(
     if (p.fn === 'planter') o.t = state.tick;
     list.push(o);
     spawnPiece(state, room, o);
+    if (p.fn === 'storage') refitStorage(state, who);
     emit(state.events, { type: 'furniturePlaced', id: who, piece: p.id });
     return;
   }
@@ -210,6 +221,7 @@ export function homeCommand(
     dropPiece(state, o);
     list.splice(list.indexOf(o), 1);
     addItem(inv, p.item, 1);
+    if (p.fn === 'storage') refitStorage(state, who);
     emit(state.events, { type: 'furnitureStored', id: who, piece: p.id });
     return;
   }

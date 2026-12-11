@@ -31,6 +31,7 @@ import {
   type SimState,
 } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
+import { fitStorage, slotsOf, storageCaps } from '../../src/sim/storage';
 import { spawnFixture, bedNear } from '../../src/sim/systems/fixtures';
 
 /**
@@ -270,6 +271,31 @@ describe('the commands', () => {
     expect(placedIn(s, room.id)).toHaveLength(before);
     expect(bag.slots.some((x) => x?.item === 'item.furn_stool')).toBe(true);
     expect(events.filter((e) => e.type === 'furnitureDenied')).toHaveLength(0);
+  });
+
+  it('a storage piece placed or stored changes the storage at once, so a later fit changes nothing', () => {
+    // POW-M7-15: the saved storage always has its owned layout, so loading a save never changes it.
+    const { s, me, tick } = inRoom();
+    const store = s.entities.comps.storage[me]!;
+    const fitted = (): boolean => {
+      const before = JSON.stringify(store);
+      fitStorage(s, store);
+      return JSON.stringify(store) === before;
+    };
+    expect(fitted()).toBe(true);
+    give(s, me, 'item.furn_pantry', 1, 'craft');
+    const slot = s.entities.comps.inventory[me]!.slots.findIndex(
+      (x) => x?.item === 'item.furn_pantry',
+    );
+    tick({ type: 'home', op: 'place', room: room.id, slot, x: 0, y: 2, rot: 0 });
+    const i = placedIn(s, room.id).findIndex((p) => p.piece === 'pantry');
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(slotsOf(store, 'pantry').length).toBe(storageCaps(s).pantry);
+    expect(storageCaps(s).pantry).toBeGreaterThan(0);
+    expect(fitted()).toBe(true);
+    tick({ type: 'home', op: 'store', room: room.id, i });
+    expect(slotsOf(store, 'pantry')).toHaveLength(0);
+    expect(fitted()).toBe(true);
   });
 
   it('turning the bed makes it lie across the floor, and a refused move changes nothing', () => {
