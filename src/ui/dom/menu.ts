@@ -65,6 +65,7 @@ import { RankingsPanel } from './rankingsPanel';
 import { ROUTINES_STRINGS as RT } from '../../content/strings/routines';
 import { claimAt } from '../../sim/automation/crate';
 import { choicesFor, golemOf, routinesView } from '../menu/routinesModel';
+import { patrolView } from '../menu/patrolModel';
 import { tacticsShown } from '../menu/tacticsModel';
 import { TacticsPanel } from './tacticsPanel';
 
@@ -127,14 +128,15 @@ export interface MenuDeps {
 let uid = 0;
 
 /**
- * The Routines tab shows once there is a worker (POW-M7-09), a golem part to join (M7-20), or a
- * weapon or magic skill awake, for the Tactics editor (M7-05).
+ * The Routines tab shows once there is a worker (POW-M7-09), a golem part to join (M7-20), a
+ * weapon or magic skill awake, for the Tactics editor (M7-05), or a Patrol zone underfoot (M7-06).
  */
 const hasRoutines = ({ state, who }: { state: SimState; who: number }): boolean =>
   state.automation.workers.length > 0 ||
   tacticsShown(state, who) ||
   golemOf(state, who) !== null ||
-  claimAt(state, who) !== null;
+  claimAt(state, who) !== null ||
+  patrolView(state, who) !== null;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -488,6 +490,7 @@ export class MenuSheet {
           this.draft ? choicesFor(state, who, this.draft.worker) : null,
           this.draft,
           this.tactics?.signature() ?? null,
+          patrolView(state, who),
         ]);
       default:
         return '';
@@ -638,6 +641,25 @@ export class MenuSheet {
       if (view.golem.why) put(box, el('p', 'pow-bestiary-count', view.golem.why));
       return box;
     };
+    // Patrol (POW-M7-06): standing in a zone, its requirements and the button; while it runs, Stop.
+    const pv = patrolView(state, who);
+    if (pv) {
+      const box = el('section', 'pow-card pow-patrol');
+      put(box, el('h3', '', pv.title), el('p', 'pow-bestiary-count', pv.note));
+      if (pv.needs.length > 0) {
+        const list = el('ul', 'pow-list');
+        for (const n of pv.needs)
+          put(list, el('li', n.ok ? 'pow-patrol-met' : 'pow-patrol-unmet', `${n.mark}: ${n.text}`));
+        put(box, list);
+      }
+      const b = button(pv.button, 'patrol', () => {
+        this.deps.send({ type: 'patrol', on: !pv.running });
+        this.render(true);
+      });
+      b.disabled = !pv.canPress;
+      put(box, b);
+      put(this.body, box);
+    }
     // A claim's crate (POW-M7-20): while standing inside the claim, stacks move whole both ways.
     if (view.crate) {
       const cr = view.crate;

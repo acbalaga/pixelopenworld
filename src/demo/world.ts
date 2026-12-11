@@ -151,6 +151,7 @@ import {
 } from '../save';
 import { showRecover, showUnsupported } from '../ui/dom/saveNotices';
 import { showWelcomeBack } from '../ui/dom/welcomeBack';
+import { patrolNotice } from '../ui/menu/patrolModel';
 import { capTicks, settle, type SettleReport } from '../sim/settle';
 import { showSleepCard } from '../ui/dom/sleepCard';
 import { wake as wakeNow } from '../sim/automation/sleep';
@@ -232,7 +233,8 @@ import { px } from '../sim/kernel/fixed';
 import { createDemoState, deserializeState, hashState, type SimState } from '../sim/state';
 import { stepWorld } from '../sim/step';
 import { TacticsAssist } from '../sim/tactics/assist';
-import { anyInput } from '../platform/input/actions';
+import { PatrolDriver, takesControl } from '../sim/patrol/drive';
+import { anyInput, takesOver } from '../platform/input/actions';
 import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
@@ -790,9 +792,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // A sleep that was running when the game closed settles from where it began (M7-14).
     const from = state.automation.sleep?.from ?? lastSession.lastTrustedNow;
     const away = settle(state, from, lastSession.lastTrustedNow + granted);
-    if (away.workers.length > 0) lastAwayMs = away.awayMs;
-    // Nobody on a Routine means nothing to report: the game just opens.
-    if (away.workers.length > 0 && away.awayMs >= A.welcome.minMinutes * 60_000) {
+    const worked = away.workers.length > 0 || away.patrol !== undefined;
+    if (worked) lastAwayMs = away.awayMs;
+    // Nobody on a Routine or on Patrol means nothing to report: the game just opens.
+    if (worked && away.awayMs >= A.welcome.minMinutes * 60_000) {
       reportBoot('title');
       await showWelcomeBack(root, away, capTicks(state) / A.hourTicks);
     }
@@ -1242,6 +1245,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Control scheme changes from the Menu or the T key go to the sim as a command.
   const pendingCommands: Command[] = [];
   const assist = new TacticsAssist(state.seed);
+  const patrol = new PatrolDriver(state.seed);
+  /** Dev builds: the inputs that last stopped Patrol, so a test can show why. */
+  let patrolStopBy: string[] = [];
   if (state.automation.sleep) openSleepCard();
   const syncScheme = (): void => {
     pendingCommands.push({ type: 'scheme', scheme: settings.get().controlScheme });
@@ -1716,6 +1722,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         who,
         settings,
         command: (c) => pendingCommands.push(c),
+        patrolStopBy: () => patrolStopBy,
         say: (from, text) => router.post({ lane: 'chat', from, text, channel: 'world' }),
       }),
     );
@@ -1942,9 +1949,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           // Tactics Assist (POW-M7-05): with no input this tick, the saved set fights.
           const given = [...pendingCommands.splice(0), ...mapper.map(rec)];
           const touched = given.length > 0 || anyInput(rec);
-          const assisted = assist.step(state, who, settings.get().tacticsAssist, touched);
+          // Patrol (POW-M7-06) walks and fights on its own; any input stops it first, but opening or
+          // closing the Menu does not.
+          const takeover = takesControl(given) || takesOver(rec);
+          if (takeover && state.automation.patrol.zone !== null) {
+            patrolStopBy = [...given.map((c) => c.type), ...(takesOver(rec) ? ['keys'] : [])];
+          }
+          const patrolled = patrol.step(state, who, takeover);
+          const assisted =
+            state.automation.patrol.zone !== null && !touched
+              ? []
+              : assist.step(state, who, settings.get().tacticsAssist, touched);
           stepWorld(state, who, {
-            commands: [...assisted, ...given],
+            commands: [...patrolled, ...assisted, ...given],
             worldTick: worldNow(),
             // Dev builds can put the crowd to sleep (`?crowd=0`), for frame-budget comparisons.
             ...(crowdOff
@@ -1989,6 +2006,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                     collectAll(state, who),
                   );
                 else collectAll(state, who);
+              } else if (
+                (e.type === 'patrolStarted' ||
+                  e.type === 'patrolStopped' ||
+                  e.type === 'patrolRefused') &&
+                e.who === who
+              ) {
+                const t = patrolNotice(state, e);
+                if (t) notices.toast(t, 'patrol');
               } else if (e.type === 'partyBoardOpened') partySheet.open();
               else if (e.type === 'guildHallOpened') guildSheet.open(e.hall);
               else if (e.type === 'pitBoardOpened') pitSheet.open();

@@ -14,6 +14,8 @@ export type Command =
   | WorkCommand
   /** Save the Tactics set (POW-M7-05): checked against slots and unlocks, refused whole. */
   | { type: 'tactics'; rules: TacticRule[] }
+  /** Patrol (POW-M7-06): start it in the zone the avatar stands in, or stop it. */
+  | { type: 'patrol'; on: boolean }
   | {
       type: 'move';
       dir: Direction | null;
@@ -573,6 +575,9 @@ export function validateCommand(raw: unknown): Validated {
       }
       return { ok: true, command: { type: 'tactics', rules } };
     }
+    case 'patrol':
+      if (typeof r.on !== 'boolean') return { ok: false, reason: 'bad patrol' };
+      return { ok: true, command: { type: 'patrol', on: r.on } };
     case 'fair': {
       if (r.op !== 'enter' && r.op !== 'buy') return { ok: false, reason: 'bad fair op' };
       const out: Record<string, unknown> = { type: 'fair', op: r.op };

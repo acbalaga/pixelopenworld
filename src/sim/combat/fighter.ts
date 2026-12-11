@@ -1,3 +1,4 @@
+import { patrolFloor } from '../patrol/state';
 import { duelFloor } from '../duel';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
 import { COMBAT as C } from '../../content/balance/combat';
@@ -304,7 +305,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
       amount = Math.max(1, Math.floor((amount * elementPct(state, h.elem, at.x, at.y)) / 100));
   }
   // In a duel neither side can fall (M5-12): health stops at 1 for the two of them.
-  pools.hp = Math.max(duelFloor(state, dst), pools.hp - amount);
+  // Under Patrol (POW-M7-06) the avatar never falls: it is left at 1 and Patrol stops.
+  const after = pools.hp - amount;
+  pools.hp = Math.max(duelFloor(state, dst), patrolFloor(state, dst, after), after, 0);
   if (h.src !== dst) provoke(state, dst, h.src);
   pools.lastCombat = state.tick;
   const srcPools = getComp(e, h.src, 'pools');
@@ -383,7 +386,8 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     }
     kill(state, dst);
     const kind = getComp(e, dst, 'combatant')?.kind;
-    if (kind && f.team === 1)
+    // A Patrol kill feeds no request, Trial, deed or guild count (POW-M7-06).
+    if (kind && f.team === 1 && !getComp(e, dst, 'ai')?.patrol)
       emit(state.events, { type: 'killed', src: h.src, dst, kind, tag: h.tag });
     return;
   }
@@ -451,9 +455,16 @@ export function kill(state: SimState, id: EntityId): void {
   f.atk = null;
   f.dv = { x: 0, y: 0 };
   f.lock = null;
-  if (f.team === 1 && !getComp(state.entities, id, 'ai')?.noLoot) {
+  const ai = getComp(state.entities, id, 'ai');
+  if (f.team === 1 && !ai?.noLoot) {
     const kind = getComp(state.entities, id, 'combatant')?.kind;
     if (kind) recordKill(state, kind);
+    // Whatever falls while Patrol drives is a Patrol kill: common loot only, counted apart.
+    const p = state.automation.patrol;
+    if (kind && ai && p.zone !== null) {
+      ai.patrol = true;
+      p.autoKills[kind] = (p.autoKills[kind] ?? 0) + 1;
+    }
   }
   emit(state.events, { type: 'died', id, team: f.team });
 }

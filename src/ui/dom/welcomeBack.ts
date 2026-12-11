@@ -1,6 +1,7 @@
 import { ACTIVITIES } from '../../content/automation/activities';
 import { AUTOMATION as A } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
+import { PATROL_STRINGS as PS } from '../../content/strings/patrol';
 import { WELCOME_STRINGS as W } from '../../content/strings/welcome';
 import type { SettleReport } from '../../sim/settle';
 
@@ -16,6 +17,23 @@ export function awayText(ms: number): string {
 const nameOf = (item: string): string =>
   ITEMS[item]?.id.replace(/^item\./, '').replace(/_/g, ' ') ?? item;
 
+/** The welcome-back panel's Patrol section (POW-M7-06): zone, kills, goods. */
+export function patrolLines(p: NonNullable<SettleReport['patrol']>): string[] {
+  const zone = PS.zones[p.zone] ?? p.zone;
+  const out = [
+    PS.welcome.head,
+    fill(p.kills > 0 ? PS.welcome.kills : PS.welcome.none, { zone, kills: p.kills }),
+  ];
+  const goods = Object.entries(p.items)
+    .filter(([, n]) => n > 0)
+    .map(([item, n]) => `${n} ${nameOf(item)}`);
+  if (goods.length > 0) out.push(fill(PS.welcome.goods, { list: goods.join(', ') }));
+  if (p.coin > 0) out.push(fill(PS.welcome.coin, { n: p.coin }));
+  if (p.stop === 'bagFull') out.push(PS.welcome.bagFull);
+  if (p.stop === 'cap') out.push(PS.welcome.cap);
+  return out;
+}
+
 /** The panel's lines as data, so they can be tested without a DOM. */
 export function welcomeLines(
   report: SettleReport,
@@ -23,7 +41,7 @@ export function welcomeLines(
 ): string[] {
   const out = [fill(W.away, { time: awayText(report.awayMs) })];
   if (report.capped) out.push(fill(W.capped, { cap: capHours }));
-  if (report.workers.length === 0) out.push(W.none);
+  if (report.workers.length === 0 && !report.patrol) out.push(W.none);
   for (const w of report.workers) {
     const what =
       ACTIVITIES[w.activity]?.key
@@ -35,6 +53,7 @@ export function welcomeLines(
     if (stop) line += ` ${fill(stop, { why: nameOf(w.reason ?? '') })}`;
     out.push(line.trim());
   }
+  if (report.patrol) out.push(...patrolLines(report.patrol));
   if (report.ripe > 0) out.push(fill(W.ripe, { n: report.ripe }));
   if (report.penGoods > 0) out.push(fill(W.pens, { n: report.penGoods }));
   if (report.mail > 0) out.push(fill(W.mail, { n: report.mail }));

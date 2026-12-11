@@ -5,7 +5,7 @@ import { JsonCodec } from '../../src/save/codec';
 import { validateSave } from '../../src/save/integrity';
 import { MIGRATIONS, migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
-import { newAutomation } from '../../src/sim/automationState';
+import { newAutomation, newPatrol } from '../../src/sim/automationState';
 import { deserializeState, hashState, serializeState } from '../../src/sim/state';
 
 /** Automation and the save (POW-M7-02): schema 47 saves gain an empty automation section. */
@@ -88,6 +88,7 @@ describe('the save, worker time', () => {
       active: 0,
       sleep: null,
       tactics: { rules: [] },
+      patrol: newPatrol(),
     });
     delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
@@ -109,6 +110,7 @@ describe('the save, sleep', () => {
       active: 0,
       sleep: null,
       tactics: { rules: [] },
+      patrol: newPatrol(),
     });
     delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
@@ -125,7 +127,7 @@ describe('the save, tactics', () => {
     expect(f.plain.schema).toBe(51);
     const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
     const s = deserializeState(migrate(plain, MIGRATIONS, 52).sim);
-    expect(s.automation).toEqual({ ...f.automation, tactics: { rules: [] } });
+    expect(s.automation).toEqual({ ...f.automation, tactics: { rules: [] }, patrol: newPatrol() });
     delete (s as { automation?: unknown }).automation;
     expect(hashState(s)).toBe(f.expectedHash);
   });
@@ -135,5 +137,31 @@ describe('the save, tactics', () => {
     s.automation.tactics = { rules: [{ when: 'selfHpBelow', value: 40, act: 'eat' }] };
     const back = deserializeState(serializeState(s));
     expect(back.automation.tactics.rules).toEqual([{ when: 'selfHpBelow', value: 40, act: 'eat' }]);
+  });
+});
+
+/** Patrol and the save (POW-M7-06): schema 52 saves are not patrolling and have no Patrol kills. */
+describe('the save, patrol', () => {
+  const f = JSON.parse(
+    readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-52.json'), 'utf8'),
+  ) as { plain: SavePlain; expectedHash: string; automation: Record<string, unknown> };
+
+  it('schema 52 to 53 keeps automation and starts with Patrol off', async () => {
+    expect(f.plain.schema).toBe(52);
+    const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
+    const s = deserializeState(migrate(plain, MIGRATIONS, 53).sim);
+    expect(s.automation).toEqual({ ...f.automation, patrol: newPatrol() });
+    delete (s as { automation?: unknown }).automation;
+    expect(hashState(s)).toBe(f.expectedHash);
+  });
+
+  it('a running Patrol and its kills come back from a save', () => {
+    const s = deserializeState(serializeState(deserializeState(f.plain.sim)));
+    s.automation.patrol = { ...newPatrol(), zone: 'commons', autoKills: { 'creature.mossling': 4 } };
+    s.automation.patrol.ticks = 900;
+    const back = deserializeState(serializeState(s));
+    expect(back.automation.patrol.zone).toBe('commons');
+    expect(back.automation.patrol.autoKills).toEqual({ 'creature.mossling': 4 });
+    expect(back.automation.patrol.ticks).toBe(900);
   });
 });

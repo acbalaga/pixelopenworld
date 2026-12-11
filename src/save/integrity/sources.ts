@@ -18,6 +18,7 @@ import { FISH } from '../../content/fishing/fish';
 import { PIECES } from '../../content/furniture/pieces';
 import { SINGULARS } from '../../content/singulars';
 import { STALL_GOODS } from '../../content/festivals';
+import { PATROL_ZONES, commonDrops } from '../../content/automation/patrol';
 import type { ItemSource } from '../../sim/ledger';
 
 /** The item a failed cook makes. */
@@ -92,6 +93,10 @@ function build(): Map<string, Set<ItemSource>> {
     for (const s of kit.bag) add(s.item, 'start');
     for (const item of Object.values(kit.equipment)) add(item, 'start');
   }
+  // Patrol (M7-06) rolls only the common drops of the critters and commons of a zone.
+  for (const z of Object.values(PATROL_ZONES))
+    for (const c of [...z.day, ...(z.night ?? [])])
+      for (const d of commonDrops(c)) add(d.item, 'patrol');
   // A Routine (M7) repeats what its worker can make by hand: gathering, farming, pens and crafts.
   for (const sources of out.values())
     if (['gather', 'harvest', 'animal', 'craft'].some((k) => sources.has(k as ItemSource)))

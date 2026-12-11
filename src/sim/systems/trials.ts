@@ -1,4 +1,5 @@
 import { TECHNIQUES } from '../../content/combat/techniques';
+import { isPatrolling } from '../patrol/state';
 import { TAMEABLES } from '../../content/taming';
 import { FIXTURES } from '../../content/world/fixtures';
 import { RECIPES } from '../../content/items/recipes';
@@ -435,7 +436,8 @@ export function trialsSystem(state: SimState): void {
   for (const who of query(state.entities, 'avatar', 'skills')) {
     trackFight(state, who);
     const events = [...state.events.list];
-    for (const e of events) advanceTrials(state, who, e, 'manual');
+    // Patrol drives the avatar, so nothing it does is manual play (POW-M7-06).
+    if (!isPatrolling(state, who)) for (const e of events) advanceTrials(state, who, e, 'manual');
     reachTracked(state, who, events, trialTrackers(state, who));
     carryTracked(state, who, trialTrackers(state, who));
   }

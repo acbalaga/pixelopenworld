@@ -54,7 +54,7 @@ export interface FightResult {
 export const MAX_SECONDS = 240;
 
 /** Dresses the avatar for a build at a tier's par rank. */
-function dress(s: SimState, me: number, build: Build, tier: 1 | 2, rank: number): string[] {
+export function dress(s: SimState, me: number, build: Build, tier: 1 | 2, rank: number): string[] {
   const sk = s.entities.comps.skills[me]!;
   sk.points[build.skill] = rank;
   const weapon = build.weapon?.[tier];

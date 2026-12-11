@@ -88,6 +88,41 @@ export interface TacticRule {
   slot?: number;
 }
 
+/** Patrol (POW-M7-06): the avatar fighting a cleared zone for coin and materials. */
+export interface PatrolState {
+  /** The zone it runs in, or null when it is off. Saved, so it runs on while the game is closed. */
+  zone: string | null;
+  /** Kills made while Patrol drove the avatar, online and offline, by creature id. */
+  autoKills: Tally;
+  /** Ticks of Patrol on record, online and offline: what the integrity ceiling is built on. */
+  ticks: number;
+  /** Why it last stopped, or null. */
+  stop: string | null;
+  /** Ticks in a row with Health under `stopHpPct`. */
+  low: number;
+  /** A part kill carried between settlements, per mille, and kills settled offline (the dice index). */
+  banked: number;
+  rolled: number;
+  /**
+   * After a blow stopped Patrol at 1 Health, the tick until which blows still leave 1: a second
+   * for the player to take over, so the avatar does not fall the instant Patrol lets go.
+   */
+  guard: number;
+}
+
+export function newPatrol(): PatrolState {
+  return {
+    zone: null,
+    autoKills: {},
+    ticks: 0,
+    stop: null,
+    low: 0,
+    banked: 0,
+    rolled: 0,
+    guard: 0,
+  };
+}
+
 /** A claimed gathering site (M7-04). */
 export interface Claim {
   id: string;
@@ -112,6 +147,8 @@ export interface AutomationState {
   sleep: { from: number; until: number; bed: number } | null;
   /** The one Tactics set (POW-M7-05). */
   tactics: { rules: TacticRule[] };
+  /** Patrol (POW-M7-06). */
+  patrol: PatrolState;
 }
 
 export function newAutomation(): AutomationState {
@@ -126,6 +163,7 @@ export function newAutomation(): AutomationState {
     active: 0,
     sleep: null,
     tactics: { rules: [] },
+    patrol: newPatrol(),
   };
 }
 
@@ -177,5 +215,17 @@ export function normalAutomation(raw: AutomationState | undefined): AutomationSt
         ...(Number.isFinite(r.slot) ? { slot: r.slot as number } : {}),
       })),
   };
+  const pt = raw.patrol;
+  if (pt && typeof pt === 'object') {
+    a.patrol.zone = typeof pt.zone === 'string' ? pt.zone : null;
+    if (pt.autoKills && typeof pt.autoKills === 'object')
+      for (const [k, v] of Object.entries(pt.autoKills)) a.patrol.autoKills[k] = whole(v);
+    a.patrol.ticks = whole(pt.ticks);
+    a.patrol.stop = typeof pt.stop === 'string' ? pt.stop : null;
+    a.patrol.low = whole(pt.low);
+    a.patrol.banked = whole(pt.banked);
+    a.patrol.rolled = whole(pt.rolled);
+    a.patrol.guard = whole(pt.guard);
+  }
   return a;
 }

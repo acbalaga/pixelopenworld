@@ -59,6 +59,7 @@ const COIN_SOURCES = [
   'eventReward',
   'stall',
   'tip',
+  'patrol',
 ];
 const COIN_SINKS = [
   'purchase',
@@ -102,6 +103,8 @@ const ITEM_SOURCES = [
   'fair',
   // Routine output (M7-02). Missing until the M7-20 endurance run: every automated save was flagged.
   'routine',
+  // A Patrol kill's common drops (M7-06).
+  'patrol',
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */
@@ -174,6 +177,12 @@ export function consistency(v: View): Reason[] {
   if (plain.schema < 30) {
     delete want.travelerPoints;
     delete want.travelerCoin;
+  }
+  // A save below schema 53 predates Patrol (M7-06), so its fields are left out of its summary.
+  if (plain.schema < 53) {
+    delete want.patrolZone;
+    delete want.autoKills;
+    delete want.patrolHours;
   }
   if (canonical(plain.summary) !== canonical(want))
     fail('SUMMARY_MISMATCH', 'stored summary differs from the one recomputed from the sim');

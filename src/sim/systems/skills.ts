@@ -1,4 +1,5 @@
 import { SKILLS_BALANCE as B } from '../../content/balance/skills';
+import { isPatrolling } from '../patrol/state';
 import { TIME } from '../../content/balance/time';
 import { ITEMS } from '../../content/items';
 import { roomAt } from '../../content/world/rooms';
@@ -257,6 +258,8 @@ function camping(state: SimState, who: EntityId, eventCount: number): void {
 export function skillsSystem(state: SimState): void {
   const count = state.events.list.length;
   for (const who of query(state.entities, 'avatar', 'skills')) {
+    // Patrol pays coin and materials only, no skill XP (design/06 Yields, POW-M7-06).
+    if (isPatrolling(state, who)) continue;
     for (let i = 0; i < count; i++) {
       const e = state.events.list[i];
       if (!e) continue;

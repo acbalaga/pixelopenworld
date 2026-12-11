@@ -1,4 +1,5 @@
 import { PATHS_BALANCE as B } from '../../content/balance/paths';
+import { isPatrolling } from '../patrol/state';
 import { DEED_LIST, MEET, type DeedDef, type EventMatcher } from '../../content/paths/deeds';
 import { PATH_LIST, PATHS, type PathDef } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
@@ -53,6 +54,8 @@ export function deedsSystem(state: SimState): void {
   for (const who of query(state.entities, 'avatar', 'deeds')) {
     const d = getComp(state.entities, who, 'deeds');
     if (!d) continue;
+    // A deed is the avatar's own doing, so nothing counts while Patrol drives it (POW-M7-06).
+    if (isPatrolling(state, who)) continue;
     watchFight(state, who, d);
     watchMeetings(state, who, d);
     // The list grows while it is read: an untouched fight sent above is counted in this same pass.

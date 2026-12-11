@@ -1,3 +1,4 @@
+import { patrolFloor } from './patrol/state';
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { STATUS_PRIORITY, STATUSES, type StatusId } from '../content/combat/statuses';
 import { kill } from './combat/fighter';
@@ -103,7 +104,7 @@ export function drain(
 ): void {
   const pools = getComp(state.entities, dst, 'pools');
   if (!pools || !alive(state, dst) || amount <= 0) return;
-  pools.hp = Math.max(0, pools.hp - amount);
+  pools.hp = Math.max(0, patrolFloor(state, dst, pools.hp - amount), pools.hp - amount);
   pools.lastCombat = state.tick;
   emit(state.events, {
     type: 'damageDealt',

@@ -76,7 +76,9 @@ export type CoinSource =
   | 'guildRequest'
   | 'marketSale'
   | 'eventReward'
-  | 'tip';
+  | 'tip'
+  /** A Patrol kill's coin (POW-M7-06). */
+  | 'patrol';
 export type CoinSink =
   | 'purchase'
   | 'echo'
@@ -117,7 +119,9 @@ export type ItemSource =
   | 'grant'
   | 'seed'
   | 'fair'
-  | 'routine';
+  | 'routine'
+  /** A Patrol kill's common drops (POW-M7-06). */
+  | 'patrol';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {

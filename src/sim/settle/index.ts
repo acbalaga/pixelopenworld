@@ -6,6 +6,8 @@ import { advanceRoutine } from '../automation/routine';
 import { efficiencyOf, workerOf } from '../automation/workers';
 import type { RoutineStop } from '../automationState';
 import type { SimState } from '../state';
+import { advancePatrol, type PatrolLine } from '../patrol/settle';
+import { stopPatrol } from '../patrol/state';
 
 /** One worker's line of the report: what the Routine made while the game was closed. */
 export interface WorkerLine {
@@ -34,6 +36,8 @@ export interface SettleReport {
   ripe: number;
   penGoods: number;
   mail: number;
+  /** Offline Patrol over the gap (POW-M7-06), when it was running. */
+  patrol?: PatrolLine;
 }
 
 const TPS = 30;
@@ -66,7 +70,7 @@ export function settle(state: SimState, fromTrusted: number, toTrusted: number):
   const start = Math.max(fromTrusted, a.settledAt);
   if (!(toTrusted > start)) return emptyReport();
   // With nothing working there is nothing to key: loading a save with no Routines changes no state.
-  if (a.routines.length > 0) a.settledAt = toTrusted;
+  if (a.routines.length > 0 || a.patrol.zone !== null) a.settledAt = toTrusted;
   const who = findAvatar(state);
   const report = emptyReport();
   if (who === null) return report;
@@ -98,6 +102,16 @@ export function settle(state: SimState, fromTrusted: number, toTrusted: number):
     if (r.stoppedAt !== undefined && r.state !== 'running')
       line.stoppedAtMs = Math.round(((r.stoppedAt - begin) * 1000) / TPS);
     report.workers.push(line);
+  }
+  // Patrol settles after Routines, inside the same cap (POW-M7-06).
+  const patrol = advancePatrol(state, who, worked);
+  if (patrol) {
+    if (report.capped && patrol.stop === null) {
+      patrol.stop = 'cap';
+      patrol.stoppedAt = worked;
+      stopPatrol(state, who, 'cap');
+    }
+    report.patrol = patrol;
   }
   report.ripe = state.farm.plots.filter((p) => p.crop !== null && isRipe(state, p)).length;
   report.penGoods = state.husbandry.pens.reduce(

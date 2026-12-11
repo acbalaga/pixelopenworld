@@ -9,6 +9,7 @@
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
+ *   --patrol      Patrol kills an hour for each Dawnmeadow zone (POW-M7-06)
  *   --start NAME  how fights begin: `engaged` (default, the par measure) or a temperament
  *                 (hostile, territorial, defensive, skittish, passive, curious)
  */
@@ -20,6 +21,7 @@ import { BUILDS } from './builds';
 import { DEVIATIONS } from './deviations';
 import { fight, type FightResult, type FightStart } from './harness';
 import { BANDS, PAR_TIER, ROLES, STEP_OF, TARGETS } from './targets';
+import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
 
 const arg = (name: string): string | undefined => {
@@ -38,6 +40,16 @@ const thresholds = JSON.parse(readFileSync('tools/balance-thresholds.json', 'utf
     toleranceSec: number;
   };
 };
+
+// Patrol mode (POW-M7-06): the rates settlement reads, then done.
+if (process.argv.includes('--patrol')) {
+  runPatrol(
+    Number(arg('--seeds') ?? 5),
+    arg('--out') ?? 'reports/patrol-rates.json',
+    !process.argv.includes('--no-write'),
+  );
+  process.exit(0);
+}
 
 // Tactics mode (POW-M7-05): its own cells and report, then done.
 if (process.argv.includes('--tactics')) {

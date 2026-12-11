@@ -53,6 +53,11 @@ const ZONE_OF: Record<string, { id: string; roster: string }> = {
   c: { id: 'cairnmoor', roster: 'roster.dm_cairnmoor' },
 };
 
+/** Each spawn zone's roster, by zone id (POW-M7-06: Patrol fights a zone's roster). */
+export const ZONE_ROSTERS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.values(ZONE_OF).map((z) => [z.id, z.roster]),
+);
+
 /** The spawn zone id (`cairnmoor`, `stonecrop`, ...) the region tile (tx, ty) falls in, or null (POW-M6-06: the moor and the crags). */
 export function zoneIdAtTile(tx: number, ty: number): string | null {
   const row = CHUNKS[Math.floor(ty / 32)];

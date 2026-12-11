@@ -109,6 +109,14 @@ export function anyInput(r: InputRecord): boolean {
   );
 }
 
+/**
+ * True when a record takes control back from Patrol (POW-M7-06): any input but opening or closing
+ * the Menu or the bag. Patrol is started from the Menu, so the key that closes it does not stop it.
+ */
+export function takesOver(r: InputRecord): boolean {
+  return anyInput({ ...r, menu: false, bag: false });
+}
+
 /** Quantizes an analog vector to one of 8 directions, or null under the threshold. */
 export function quantizeDir(x: number, y: number, threshold: number): Direction | null {
   if (Math.hypot(x, y) < threshold) return null;

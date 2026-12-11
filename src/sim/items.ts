@@ -630,7 +630,7 @@ export function collect(state: SimState, who: EntityId, pickupId: EntityId): boo
   const p = getComp(state.entities, pickupId, 'pickup');
   if (!inv || !a || !p) return false;
   if (p.item === 'item.coin') {
-    earnCoin(state, who, p.qty, 'loot');
+    earnCoin(state, who, p.qty, p.patrol ? 'patrol' : 'loot');
     emit(state.events, { type: 'itemPickedUp', id: who, item: p.item, qty: p.qty });
     destroy(state.entities, pickupId);
     return true;

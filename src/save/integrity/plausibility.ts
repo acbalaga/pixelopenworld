@@ -1,4 +1,5 @@
 import { AUTOMATION } from '../../content/balance/automation';
+import { MAX_KILLS_PER_HOUR, goodsPerKill } from '../../content/automation/patrol';
 import { workerSlots } from '../../sim/automation/workers';
 import { RAID, SCHEDULES } from '../../content/balance/events';
 import { FAIR, PERFORM } from '../../content/balance/festivals';
@@ -20,6 +21,7 @@ import {
   SHOP_BOUND,
   KILLS_PER_SECOND_MAX,
   PLAY_SLACK_SECONDS,
+  TPS,
   coinCeiling,
   maxCoinPerKill,
   saleCeiling,
@@ -33,6 +35,9 @@ import type { View } from './view';
 
 /** Real days of slack on a Traveler's expected build: the trusted epoch and the wall clock differ. */
 const TRAVELER_DAY_SLACK = 2;
+
+/** Patrol kills and goods allowed past the formula: a few kills' worth for a short patrol. */
+const PATROL_SLACK = 10;
 
 const sum = (t: Record<string, number>): number => Object.values(t).reduce((a, b) => a + b, 0);
 
@@ -86,8 +91,8 @@ export function plausibility(v: View): Reason[] {
       fail('XP_IMPLAUSIBLE', `${id} earned ${earned}, ceiling ${xpCeiling(id, seconds)}`);
   }
 
-  // Kills and crafts per second.
-  const kills = sum(ledger.kills);
+  // Kills and crafts per second. Patrol's kills (M7-06), made offline too, have their own rule below.
+  const kills = Math.max(0, sum(ledger.kills) - sum(v.sim.automation.patrol.autoKills));
   if (kills > KILLS_PER_SECOND_MAX * seconds + COUNT_SLACK)
     fail('KILLS_IMPLAUSIBLE', `${kills} kills in ${seconds} s`);
   if (sum(ledger.crafts) > COOK_EVENTS_PER_SECOND * seconds + COUNT_SLACK)
@@ -239,6 +244,29 @@ export function plausibility(v: View): Reason[] {
     AUTOMATION.integrity.unitQty;
   if (routineItems > allowed)
     fail('ROUTINE_OUTPUT_EXCEEDS', `${routineItems} routine items in ${workerHours} worker hours`);
+  // PATROL (M7-06). Its hours on record cannot pass the time the save has lived, its kills cannot
+  // pass the fastest zone's rate over those hours, nor any creature's kills on record, and the goods
+  // it took cannot pass what those kills drop on average, plus the margin and a few kills' worth.
+  const pt = au.patrol;
+  const patrolHours = pt.ticks / AUTOMATION.hourTicks;
+  const autoKills = sum(pt.autoKills);
+  if (pt.ticks / TPS > Math.max(elapsed, seconds) + PLAY_SLACK_SECONDS)
+    fail(
+      'PATROL_KILLS_EXCEED',
+      `${patrolHours.toFixed(1)} Patrol hours in ${Math.round(elapsed)} s`,
+    );
+  if (
+    autoKills >
+    (1 + AUTOMATION.integrity.margin) * MAX_KILLS_PER_HOUR * patrolHours + PATROL_SLACK
+  )
+    fail('PATROL_KILLS_EXCEED', `${autoKills} Patrol kills in ${patrolHours.toFixed(1)} hours`);
+  for (const [c, n] of Object.entries(pt.autoKills))
+    if (n > (ledger.kills[c] ?? 0))
+      fail('PATROL_KILLS_EXCEED', `${c}: ${n} Patrol kills of ${ledger.kills[c] ?? 0}`);
+  const patrolGoods = sum(ledger.itemsMade.patrol ?? {});
+  const expected = Object.entries(pt.autoKills).reduce((n, [c, k]) => n + k * goodsPerKill(c), 0);
+  if (patrolGoods > (1 + AUTOMATION.integrity.margin) * expected + PATROL_SLACK)
+    fail('PATROL_LOOT_EXCEEDS', `${patrolGoods} Patrol goods from ${autoKills} kills`);
   const running = au.routines.filter((r) => r.activity !== 'sell').length;
   if (running > workerSlots(v.sim, v.who))
     fail('ROUTINE_WORKERS', `${running} Routines on ${workerSlots(v.sim, v.who)} slots`);

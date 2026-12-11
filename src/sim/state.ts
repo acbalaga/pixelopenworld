@@ -202,6 +202,8 @@ export interface Pickup {
   blocked: boolean;
   /** Quality, durability, mark and affixes of a dropped item, so they survive the drop. */
   stack?: ItemStack;
+  /** Dropped by a Patrol kill: its coin is recorded under `patrol` (POW-M7-06). */
+  patrol?: true;
 }
 
 /** A gathering node. Ready when the tick reaches `readyAt`. */
@@ -462,6 +464,8 @@ export interface Ai {
    * pays the player. Absent means false.
    */
   noLoot?: true;
+  /** Killed while Patrol drove the avatar (POW-M7-06): it drops only common loot. Absent means false. */
+  patrol?: true;
   /** Taming (M6-06): feeds given to this creature so far, for a mole that must be fed three times. */
   tameFeeds?: number;
   /** Brought by a world event (M5-11): a raid boss or an invader. */
