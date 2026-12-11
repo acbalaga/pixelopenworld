@@ -1,0 +1,68 @@
+# Automation against play by hand (POW-M7-17)
+
+Written by `npm run automation-report`. Do not edit by hand. Every figure is per real hour.
+
+**Verdict:** automation is below play by hand in all 39 rows, Patrol included.
+
+## Routines
+
+From `reports/manual-rates.json` (the M7-13 bot by hand). Coin is net of inputs, at the shop's sell price. Online a Routine makes the tier's share of the manual units and pays its XP share on each unit; offline it runs at the worker's efficiency (500 per mille, 750 with both upgrades). Expert rows use the 30 point manual rate. "Expert, upgraded" is the most a Routine can reach: 80% with both worker upgrades.
+
+| Activity | Tier | By hand coin | By hand XP | Online coin | Online XP | Offline coin | Offline XP | Online coin of by hand | Below |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mine | Apprentice | 365 | 87 | 146 | 5 | 73 | 3 | 40% | yes |
+| mine | Journeyman | 407 | 87 | 203 | 9 | 102 | 4 | 50% | yes |
+| mine | Expert | 407 | 87 | 244 | 13 | 122 | 7 | 60% | yes |
+| mine | Expert, upgraded | 407 | 87 | 325 | 17 | 244 | 13 | 80% | yes |
+| log | Apprentice | 296 | 360 | 118 | 22 | 59 | 11 | 40% | yes |
+| log | Journeyman | 296 | 360 | 148 | 36 | 74 | 18 | 50% | yes |
+| log | Expert | 296 | 360 | 178 | 54 | 89 | 27 | 60% | yes |
+| log | Expert, upgraded | 296 | 360 | 237 | 72 | 178 | 54 | 80% | yes |
+| farm | Apprentice | 3 | 0 | 1 | 0 | 1 | 0 | 40% | yes |
+| farm | Journeyman | 3 | 0 | 2 | 0 | 1 | 0 | 50% | yes |
+| farm | Expert | 3 | 0 | 2 | 0 | 1 | 0 | 60% | yes |
+| farm | Expert, upgraded | 3 | 0 | 3 | 0 | 2 | 0 | 80% | yes |
+| pens | Apprentice | 11 | 0 | 5 | 0 | 2 | 0 | 40% | yes |
+| pens | Journeyman | 11 | 0 | 6 | 0 | 3 | 0 | 50% | yes |
+| pens | Expert | 11 | 0 | 7 | 0 | 3 | 0 | 60% | yes |
+| pens | Expert, upgraded | 11 | 0 | 9 | 0 | 7 | 0 | 80% | yes |
+| workshop | Apprentice | 2212 | 18863 | 885 | 1132 | 442 | 566 | 40% | yes |
+| workshop | Journeyman | 2212 | 18863 | 1106 | 1886 | 553 | 943 | 50% | yes |
+| workshop | Expert | 2212 | 18863 | 1327 | 2829 | 664 | 1415 | 60% | yes |
+| workshop | Expert, upgraded | 2212 | 18863 | 1770 | 3773 | 1327 | 2829 | 80% | yes |
+| stall | Apprentice | 649 | 0 | 260 | 0 | 130 | 0 | 40% | yes |
+| stall | Journeyman | 649 | 0 | 324 | 0 | 162 | 0 | 50% | yes |
+| stall | Expert | 649 | 0 | 389 | 0 | 195 | 0 | 60% | yes |
+| stall | Expert, upgraded | 649 | 0 | 519 | 0 | 389 | 0 | 80% | yes |
+| gather | Apprentice | 118 | 1811 | 47 | 109 | 24 | 54 | 40% | yes |
+| gather | Journeyman | 118 | 1811 | 59 | 181 | 29 | 91 | 50% | yes |
+| gather | Expert | 118 | 1811 | 71 | 272 | 35 | 136 | 60% | yes |
+| gather | Expert, upgraded | 118 | 1811 | 94 | 362 | 71 | 272 | 80% | yes |
+| fish | Apprentice | 52 | 1656 | 21 | 99 | 10 | 50 | 40% | yes |
+| fish | Journeyman | 56 | 1656 | 28 | 166 | 14 | 83 | 50% | yes |
+| fish | Expert | 56 | 1656 | 34 | 248 | 17 | 124 | 60% | yes |
+| fish | Expert, upgraded | 56 | 1656 | 45 | 331 | 34 | 248 | 80% | yes |
+
+## Patrol
+
+From `reports/patrol-rates.json`. By hand is the scripted fight-sim policy at the zone's par rank (3 fights per build and creature), over the creatures Patrol met there (its kill mix: by hand fights whatever is near, as Patrol does), with the same walk seconds as Patrol, every drop at the shop's sell price (coin at face) and the skill XP a kill paid once the creature's first-time bonus is spent. Patrol kills at its measured rate, rolls only drops of 15% or more over its kill mix, and pays no XP. Offline Patrol runs at 500 per mille.
+
+| Activity | Tier | By hand coin | By hand XP | Online coin | Online XP | Offline coin | Offline XP | Online coin of by hand | Below |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| commons | region tier 1 | 939 | 14785 | 782 | 0 | 391 | 0 | 83% | yes |
+| millbrook_fields | region tier 1 | 727 | 22303 | 680 | 0 | 340 | 0 | 93% | yes |
+| hollow_downs | region tier 1 | 504 | 10648 | 383 | 0 | 192 | 0 | 76% | yes |
+| reedmouth | region tier 1 | 629 | 19278 | 567 | 0 | 284 | 0 | 90% | yes |
+| stonecrop | region tier 1 | 724 | 17962 | 595 | 0 | 297 | 0 | 82% | yes |
+| fernside | region tier 1 | 644 | 21429 | 539 | 0 | 269 | 0 | 84% | yes |
+| cairnmoor | region tier 1 | 454 | 12926 | 422 | 0 | 211 | 0 | 93% | yes |
+
+| Zone | By hand time to kill (s) | Walk (s) | By hand kills an hour | Patrol kills an hour | Coin a kill by hand | Coin a Patrol kill |
+| --- | --- | --- | --- | --- | --- | --- |
+| commons | 2.7 | 7.6 | 348 | 290 | 2.7 | 2.7 |
+| millbrook_fields | 6.2 | 8.4 | 247 | 231 | 2.9 | 2.9 |
+| hollow_downs | 6.3 | 23.9 | 119 | 91 | 4.2 | 4.2 |
+| reedmouth | 4.6 | 8.2 | 280 | 253 | 2.2 | 2.2 |
+| stonecrop | 7.1 | 12.6 | 183 | 151 | 3.9 | 3.9 |
+| fernside | 5.3 | 8.3 | 264 | 221 | 2.4 | 2.4 |
+| cairnmoor | 5.6 | 18.5 | 149 | 139 | 3.0 | 3.0 |

@@ -30,6 +30,7 @@
     "seal:gen": "tsx tools/gen-seal-material.ts",
     "map:png": "tsx tools/render-map.ts",
     "xp-report": "tsx tools/xp-report.ts",
+    "automation-report": "tsx tools/automation-report/index.ts",
     "traveler-gallery": "tsx tools/traveler-gallery.ts",
     "crowd-report": "tsx tools/crowd-report/index.ts",
     "fight-sim": "tsx tools/fight-sim/index.ts",

@@ -48,6 +48,8 @@ export interface FightResult {
   died: boolean;
   /** Pieces of bread eaten. */
   eaten: number;
+  /** Skill XP the avatar was paid over the fight, every skill together. */
+  xp: number;
 }
 
 /** The longest a fight may last, in seconds, before it counts as not won. */
@@ -208,8 +210,10 @@ export function runScript(o: ScriptOptions): ScriptResult {
   s.world = OPEN;
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y, 'Sim_1');
+  let xp = 0;
   const tick = (...cmds: Command[]): void => {
     stepWorld(s, me, { commands: cmds, worldTick: s.tick + 1 });
+    for (const e of s.events.list) if (e.type === 'skillXp' && e.id === me) xp += e.amount;
   };
   tick({ type: 'scheme', scheme: 'classic' });
   tick({ type: 'move', dir: E });
@@ -449,6 +453,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
     focSpent: Math.round(focSpent / 10),
     died,
     eaten,
+    xp,
     won: enc,
     seconds,
   };
