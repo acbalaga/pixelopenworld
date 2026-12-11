@@ -6,6 +6,7 @@
  * pure: it reads the sim, keeps only its own memory, and its commands are a player's commands.
  */
 import { AUTOMATION } from '../../content/balance/automation';
+import { COMBAT } from '../../content/balance/combat';
 import { PATROL_ZONES } from '../../content/automation/patrol';
 import { roleOf } from '../../content/creatures/roles';
 import { centerPx } from '../combat/fighter';
@@ -74,6 +75,48 @@ function waypoints(state: SimState, zone: string): Pt[] {
   return out;
 }
 
+/**
+ * The last guard before Patrol's commands go out: a step that would put the avatar's feet outside
+ * the zone is held, and a dodge (which carries it `COMBAT.dodge.distance` px, three tiles) that
+ * would land outside is turned to the nearest direction that lands inside, or dropped. Leaving
+ * stops Patrol, so without this the set's `dodgeAway` and a walk that aims the body's middle at a
+ * tile on the edge (the feet sit lower) stopped it.
+ */
+export function stayIn(state: SimState, who: EntityId, zone: string, out: Command[]): Command[] {
+  const pos = state.entities.comps.pos[who];
+  if (!pos) return out;
+  const fx = pos.x / SUBPX;
+  const fy = pos.y / SUBPX;
+  const inside = (dir: number, dist: number): boolean => {
+    const [dx, dy] = STEP[dir]!;
+    const k = dx !== 0 && dy !== 0 ? Math.SQRT1_2 : 1;
+    const x = fx + dx * dist * k;
+    const y = fy + dy * dist * k;
+    return zoneAt(state, Math.floor(x / TILE), Math.floor((y - 1) / TILE)) === zone;
+  };
+  const lands = (dir: number): boolean =>
+    inside(dir, COMBAT.dodge.distance / 2 + EDGE_PX) &&
+    inside(dir, COMBAT.dodge.distance + EDGE_PX);
+  const res: Command[] = [];
+  for (const c of out) {
+    if (c.type === 'move' && c.dir !== null && !inside(c.dir, EDGE_PX)) {
+      res.push({ type: 'move', dir: null });
+      continue;
+    }
+    if (c.type !== 'dodge') {
+      res.push(c);
+      continue;
+    }
+    // A dodge with no direction goes the way the avatar faces.
+    const dir = c.dir ?? state.entities.comps.avatar[who]?.facing ?? 0;
+    const turn = [0, 1, -1, 2, -2, 3, -3, 4]
+      .map((n) => ((dir + n + 8) % 8) as Direction)
+      .find((d) => lands(d));
+    if (turn !== undefined) res.push({ ...c, dir: turn });
+  }
+  return res;
+}
+
 export class PatrolDriver {
   private memory: TacticsMemory;
   private goal: EntityId | null = null;
@@ -115,6 +158,12 @@ export class PatrolDriver {
     this.moving = true;
     const me = centerPx(state, who);
     if (!me) return [{ type: 'move', dir: null }];
+    return stayIn(state, who, p.zone, this.drive(state, who, p.zone, me));
+  }
+
+  /** One tick's moves while Patrol runs, before a dodge is kept inside the zone. */
+  private drive(state: SimState, who: EntityId, zone: string, me: Pt): Command[] {
+    const p = { zone };
     const foe = this.zoneFight(state, who, p.zone, me);
     if (foe && this.stalled(state, foe, me)) {
       this.skip.set(foe.id, state.tick + SKIP_TICKS);
@@ -133,7 +182,8 @@ export class PatrolDriver {
       this.goal = null;
       return this.keepIn(state, p.zone, me, out);
     }
-    const g = this.pickup(state, me) ?? this.prey(state, p.zone, me) ?? this.roam(state, p.zone, me);
+    const g =
+      this.pickup(state, me) ?? this.prey(state, p.zone, me) ?? this.roam(state, p.zone, me);
     if (!g) {
       this.goal = null;
       return [{ type: 'move', dir: null }];

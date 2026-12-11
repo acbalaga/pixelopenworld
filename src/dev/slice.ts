@@ -114,7 +114,7 @@ export interface PowDevApi {
    */
   stagePatrol(): void;
   /** Dev only (POW-M7-06): the zone Patrol runs in (null when off) and the kills it has made. */
-  patrol(): { zone: string | null; kills: number };
+  patrol(): { zone: string | null; kills: number; stop: string | null };
   /** Dev only (POW-M7-20): stands the avatar on a tile of the current region, for a claim's crate. */
   toTile(tx: number, ty: number): void;
   /** Dev only (POW-M7-20): works every Routine `hours` in-game hours, as if that time had passed playing. */
@@ -367,6 +367,11 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         const slot = inv.slots.findIndex((x) => x?.item === 'item.sword_iron');
         if (slot >= 0) equip(state, who, slot);
       }
+      // Something to eat and the kit's vest worn, so a long wait does not end on low Health.
+      if (inv && countItem(inv, 'item.dish_bread') < 5)
+        give(state, who, 'item.dish_bread', 5, 'seed');
+      const vest = inv ? inv.slots.findIndex((x) => x?.item === 'item.outfit_leather') : -1;
+      if (vest >= 0) equip(state, who, vest);
       state.automation.tactics.rules = [
         { when: 'selfHpBelow', value: 40, act: 'eat' },
         { when: 'telegraphNear', act: 'dodgeAway' },
@@ -374,7 +379,8 @@ export function installSliceHooks(ctx: SliceHookContext): void {
     },
     patrol() {
       const p = state.automation.patrol;
-      return { zone: p.zone, kills: Object.values(p.autoKills).reduce((a, b) => a + b, 0) };
+      const kills = Object.values(p.autoKills).reduce((a, b) => a + b, 0);
+      return { zone: p.zone, kills, stop: p.stop };
     },
     toTile(tx, ty) {
       const pos = getComp(state.entities, who, 'pos');

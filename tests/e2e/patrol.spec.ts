@@ -9,7 +9,7 @@ test.setTimeout(180_000);
 
 type Pow = {
   stagePatrol(): void;
-  patrol(): { zone: string | null; kills: number };
+  patrol(): { zone: string | null; kills: number; stop: string | null };
   toTile(tx: number, ty: number): void;
 };
 const dev = {
@@ -52,9 +52,16 @@ test.describe('Patrol', () => {
 
     // Two kills with no input.
     const start = (await dev.patrol(page)).kills;
+    // Polls the whole state, so a failure shows whether Patrol stopped and why.
     await expect
-      .poll(async () => (await dev.patrol(page)).kills - start, { timeout: 120_000 })
-      .toBeGreaterThanOrEqual(2);
+      .poll(
+        async () => {
+          const p = await dev.patrol(page);
+          return { made2: p.kills - start >= 2, zone: p.zone, stop: p.stop };
+        },
+        { timeout: 120_000 },
+      )
+      .toEqual({ made2: true, zone: 'commons', stop: null });
     expect((await dev.patrol(page)).zone).toBe('commons');
 
     // A direction hands control back.

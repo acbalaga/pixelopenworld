@@ -6,10 +6,10 @@ import { PATROL_ZONES, commonDrops, killMix } from '../../src/content/automation
 import { PATROL_STRINGS as PS } from '../../src/content/strings/patrol';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { getComp } from '../../src/sim/kernel/entities';
-import { handKills, whyNotPatrol } from '../../src/sim/patrol/requirements';
+import { handKills, whyNotPatrol, zoneAt } from '../../src/sim/patrol/requirements';
 import { patrolStopWhy, startPatrol } from '../../src/sim/patrol/rules';
 import { advancePatrol } from '../../src/sim/patrol/settle';
-import { PatrolDriver } from '../../src/sim/patrol/drive';
+import { PatrolDriver, stayIn } from '../../src/sim/patrol/drive';
 import { patrolFloor } from '../../src/sim/patrol/state';
 import { settle } from '../../src/sim/settle';
 import { stepWorld } from '../../src/sim/step';
@@ -166,6 +166,36 @@ describe('Patrol stop rules', () => {
     const { s, me } = running();
     s.automation.sleep = { from: 0, until: 1, bed: 0 };
     expect(patrolStopWhy(s, me)).toBe('asleep');
+  });
+});
+
+describe('Patrol keeps to its zone', () => {
+  // A tile on the commons' south edge: the commons on it, not on the tile below.
+  const edge = (s: SimState): { x: number; y: number } => {
+    const t = zoneStart(ZONE);
+    let y = t.y;
+    while (zoneAt(s, t.x, y + 1) === ZONE) y++;
+    return { x: t.x, y };
+  };
+  const onEdge = (): { s: SimState; me: number } => {
+    const { s, me } = game();
+    const t = edge(s);
+    s.entities.comps.pos[me] = { x: (t.x * 16 + 8) * 256, y: (t.y * 16 + 15) * 256 };
+    return { s, me };
+  };
+
+  it('holds a step that would take the feet out of the zone, and keeps one that would not', () => {
+    const { s, me } = onEdge();
+    expect(stayIn(s, me, ZONE, [{ type: 'move', dir: 4 }])).toEqual([{ type: 'move', dir: null }]);
+    expect(stayIn(s, me, ZONE, [{ type: 'move', dir: 0 }])).toEqual([{ type: 'move', dir: 0 }]);
+  });
+
+  it('turns a dodge that would land outside the zone to one that lands inside', () => {
+    const { s, me } = onEdge();
+    const [d] = stayIn(s, me, ZONE, [{ type: 'dodge', dir: 4 }]);
+    expect(d?.type).toBe('dodge');
+    const dir = d?.type === 'dodge' ? d.dir : null;
+    expect([3, 4, 5]).not.toContain(dir);
   });
 });
 
