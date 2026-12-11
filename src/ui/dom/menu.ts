@@ -63,7 +63,8 @@ import { RoomPanel } from './roomPanel';
 import { homeView } from '../menu/homeModel';
 import { RankingsPanel } from './rankingsPanel';
 import { ROUTINES_STRINGS as RT } from '../../content/strings/routines';
-import { choicesFor, routinesView } from '../menu/routinesModel';
+import { claimAt } from '../../sim/automation/crate';
+import { choicesFor, golemOf, routinesView } from '../menu/routinesModel';
 
 export const TAB_IDS = [
   'character',
@@ -117,9 +118,17 @@ export interface MenuDeps {
   region?: string;
   /** What the Map tab draws from (M4-06). Without it the tab says there is no map. */
   map?: Pick<MapPaneDeps, 'ctx' | 'image' | 'fill' | 'travel'>;
+  /** The last time away this session in ms, for the Routines cap bar (POW-M7-20). */
+  lastAwayMs?: () => number | null;
 }
 
 let uid = 0;
+
+/** The Routines tab shows once there is a worker (POW-M7-09), or a golem part to join (M7-20). */
+const hasRoutines = ({ state, who }: { state: SimState; who: number }): boolean =>
+  state.automation.workers.length > 0 ||
+  golemOf(state, who) !== null ||
+  claimAt(state, who) !== null;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -414,8 +423,7 @@ export class MenuSheet {
     }
     // The Routines tab shows once there is a worker (POW-M7-09).
     const rb = this.tabs.get('routines');
-    if (rb)
-      rb.hidden = this.tab !== 'routines' && this.deps.read().state.automation.workers.length === 0;
+    if (rb) rb.hidden = this.tab !== 'routines' && !hasRoutines(this.deps.read());
   }
 
   /** Redraws the open tab if what it shows has changed. The System tab is left alone. */
@@ -466,6 +474,13 @@ export class MenuSheet {
           closed,
           calendarOf(state).map((c) => [c.kind, c.inMin, c.on]),
           fairView(state, who).next,
+        ]);
+      case 'routines':
+        // Redraws once a crate, golem or assign command has applied (POW-M7-20).
+        return JSON.stringify([
+          routinesView(state, who, this.deps.lastAwayMs?.() ?? null),
+          this.draft ? choicesFor(state, who, this.draft.worker) : null,
+          this.draft,
         ]);
       default:
         return '';
@@ -579,17 +594,8 @@ export class MenuSheet {
 
   private renderRoutines(): void {
     const { state, who } = this.deps.read();
-    const view = routinesView(state, who);
+    const view = routinesView(state, who, this.deps.lastAwayMs?.() ?? null);
     put(this.body, header(RT.title));
-    if (view.cards.length === 0) {
-      put(this.body, emptyState(RT.empty));
-      return;
-    }
-    put(
-      this.body,
-      el('p', 'pow-bestiary-count', view.slots),
-      el('p', 'pow-bestiary-count', view.cap),
-    );
     const button = (label: string, key: string, on: () => void): HTMLButtonElement => {
       const b = el('button', 'pow-button', label);
       b.type = 'button';
@@ -597,6 +603,72 @@ export class MenuSheet {
       b.addEventListener('click', on);
       return b;
     };
+    // Joining a golem (POW-M7-20): the parts are tinker bench recipes; the join is the `golem` command.
+    const golem = (): HTMLElement | null => {
+      if (!view.golem) return null;
+      const box = el('section', 'pow-card pow-golem');
+      const b = button(RT.golem, 'golem', () => {
+        this.deps.send({ type: 'work', op: 'golem' });
+        this.render(true);
+      });
+      b.disabled = view.golem.why !== null;
+      put(box, b);
+      if (view.golem.why) put(box, el('p', 'pow-bestiary-count', view.golem.why));
+      return box;
+    };
+    // A claim's crate (POW-M7-20): while standing inside the claim, stacks move whole both ways.
+    if (view.crate) {
+      const cr = view.crate;
+      const box = el('section', 'pow-card pow-crate');
+      const rows = (
+        head: string,
+        items: { slot: number; label: string }[],
+        verb: string,
+        dir: 'in' | 'out',
+      ): HTMLElement[] => {
+        const list = el('ul', 'pow-list');
+        if (items.length === 0) put(list, el('li', 'pow-bestiary-count', RT.crateEmpty));
+        for (const it of items) {
+          const b = button(verb, `crate-${dir}-${it.slot}`, () => {
+            this.deps.send({ type: 'work', op: 'crate', place: cr.place, dir, slot: it.slot });
+            this.render(true);
+          });
+          b.setAttribute('aria-label', `${verb}: ${it.label}`);
+          put(list, put(el('li', 'pow-crate-row'), el('span', '', it.label), b));
+        }
+        return [el('h3', 'pow-crate-head', head), list];
+      };
+      put(
+        box,
+        el('h3', '', cr.title),
+        el('p', 'pow-bestiary-count', RT.crateNote),
+        ...rows(RT.crateStored, cr.stored, RT.crateOut, 'out'),
+        ...rows(RT.crateBag, cr.bag, RT.crateIn, 'in'),
+      );
+      put(this.body, box);
+    }
+    if (view.cards.length === 0) {
+      put(this.body, emptyState(RT.empty));
+      const g = golem();
+      if (g) put(this.body, g);
+      return;
+    }
+    const bar = el('div', 'pow-meter pow-meter-cap');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', view.capBar.label);
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    bar.setAttribute('aria-valuenow', String(view.capBar.pct));
+    const fill = el('div', 'pow-meter-fill');
+    fill.style.setProperty('--fill', `${view.capBar.pct}%`);
+    bar.appendChild(fill);
+    put(
+      this.body,
+      el('p', 'pow-bestiary-count', view.slots),
+      el('p', 'pow-bestiary-count', view.cap),
+      bar,
+    );
+    if (view.capBar.text) put(this.body, el('p', 'pow-bestiary-count', view.capBar.text));
     if (this.draft) {
       const draft = this.draft;
       const card = view.cards.find((c) => c.id === draft.worker);
@@ -707,6 +779,8 @@ export class MenuSheet {
       }
       put(this.body, box);
     }
+    const g = golem();
+    if (g) put(this.body, g);
   }
 
   // ---- Chronicle ----

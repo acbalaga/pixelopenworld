@@ -100,6 +100,8 @@ const ITEM_SOURCES = [
   'grant',
   'seed',
   'fair',
+  // Routine output (M7-02). Missing until the M7-20 endurance run: every automated save was flagged.
+  'routine',
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */

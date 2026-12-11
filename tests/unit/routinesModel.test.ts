@@ -8,7 +8,15 @@ import { recordManual } from '../../src/sim/automation/rate';
 import { startRoutine } from '../../src/sim/automation/routine';
 import { getComp } from '../../src/sim/kernel/entities';
 import { createDemoState } from '../../src/sim/state';
-import { choicesFor, routinesView } from '../../src/ui/menu/routinesModel';
+import { WORKERS as W } from '../../src/content/balance/automation';
+import {
+  capBarOf,
+  choicesFor,
+  crateOf,
+  golemOf,
+  routinesView,
+} from '../../src/ui/menu/routinesModel';
+import { CLAIMS } from '../../src/content/world/claims';
 
 const KEY = 'gather:node.copper_vein';
 
@@ -57,5 +65,80 @@ describe('the Routines tab model', () => {
 
   it('has no em dash in any word it shows', () => {
     expect(JSON.stringify(R)).not.toContain('—');
+  });
+});
+
+describe('the offline cap bar (POW-M7-20)', () => {
+  const HOUR = 3_600_000;
+  it('is empty with no time away this session', () => {
+    expect(capBarOf(8, null)).toMatchObject({ pct: 0, text: null });
+  });
+  it('fills by the last time away against the cap, in words too', () => {
+    const half = capBarOf(8, 4 * HOUR);
+    expect(half.pct).toBe(50);
+    expect(half.text).toBe('Last time away: 4 of 8 hours worked.');
+    expect(capBarOf(10, 2.5 * HOUR).text).toBe('Last time away: 2.5 of 10 hours worked.');
+  });
+  it('stops at full and says the limit stopped the work', () => {
+    const over = capBarOf(8, 20 * HOUR);
+    expect(over.pct).toBe(100);
+    expect(over.text).toBe('Last time away: 20 hours. Work stopped at the 8 hour limit.');
+  });
+  it('shows on the tab view, labelled with the cap', () => {
+    const r = rig();
+    const v = routinesView(r.s, r.me, 2 * HOUR);
+    expect(v.capBar.pct).toBe(25);
+    expect(v.capBar.label).toContain('8 hour');
+  });
+});
+
+describe('joining a golem from the tab (POW-M7-20)', () => {
+  it('is not shown with no golem part in the bag', () => {
+    const r = rig();
+    expect(golemOf(r.s, r.me)).toBeNull();
+  });
+  it('names the missing parts and the rank in words', () => {
+    const r = rig();
+    put(getComp(r.s.entities, r.me, 'inventory')!.slots, W.golemParts[0]!, 1);
+    const g = golemOf(r.s, r.me)!;
+    expect(g.why).toBe('Needs Golem Limbs, Golem Core and Tinkering at rank 15.');
+  });
+  it('asks for the tinker bench once the parts and the rank are there', () => {
+    const r = rig();
+    const inv = getComp(r.s.entities, r.me, 'inventory')!;
+    for (const id of W.golemParts) put(inv.slots, id, 1);
+    getComp(r.s.entities, r.me, 'skills')!.points['skill.tinkering'] = W.golem.tinkering;
+    expect(golemOf(r.s, r.me)!.why).toBe(R.golemBench);
+    expect(routinesView(r.s, r.me).golem).toEqual({ why: R.golemBench });
+  });
+});
+
+describe('a claim crate in the tab (POW-M7-20)', () => {
+  it('shows only inside a claim, with the crate and the bag in words', () => {
+    const r = rig();
+    expect(crateOf(r.s, r.me)).toBeNull();
+    const q = CLAIMS['quarry']!;
+    const p = getComp(r.s.entities, r.me, 'pos')!;
+    const f = feetAt(q.x0 + 1, q.y0 + 1);
+    p.x = f.x;
+    p.y = f.y;
+    getComp(r.s.entities, r.me, 'inventory')!.slots[2] = { item: 'item.coal', qty: 4 };
+    const v = crateOf(r.s, r.me)!;
+    expect(v.title).toBe('The crate at Stonecrop shaft');
+    expect(v.place).toBe('claim:quarry');
+    expect(v.stored).toEqual([{ slot: 0, label: 'Copper Pick' }]);
+    expect(v.bag).toContainEqual({ slot: 2, label: 'Coal (4)' });
+    expect(routinesView(r.s, r.me).crate).toEqual(v);
+  });
+
+  it('says what a stalled Routine needs in plain words', () => {
+    const r = rig();
+    startRoutine(r.s, r.me, r.worker, KEY, 'claim:quarry');
+    const ro = r.s.automation.routines[0]!;
+    ro.state = 'waitingInputs';
+    ro.reason = 'tool:pick';
+    expect(routinesView(r.s, r.me).cards[0]!.routine!.status).toBe('Waiting: needs a pick.');
+    ro.reason = 'item.grub';
+    expect(routinesView(r.s, r.me).cards[0]!.routine!.status).toBe('Waiting: needs Fat Grub.');
   });
 });
