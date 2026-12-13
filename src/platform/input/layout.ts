@@ -155,6 +155,36 @@ export function computeLayout(
   return { stickZone, buttons: buttons as ControlLayout['buttons'] };
 }
 
+/**
+ * Where the context button sits this frame (owner, 2026-12-13): centered just under the avatar,
+ * below the action meter, so the eye on a gather, cast or song and the thumb on the button stay
+ * together, away from the technique buttons. `under` is the point below the avatar in CSS px: the
+ * feet, or the bottom of the meter when it has flipped below them. The button never rises past
+ * `minY`, never goes lower than its fixed spot from `computeLayout`, and falls back to that spot
+ * whenever it would touch another button. Pure.
+ */
+export function contextNear(
+  layout: ControlLayout,
+  width: number,
+  under: ScreenPoint,
+  minY = 0,
+): Rect {
+  const home = layout.buttons.context;
+  const size = home.w;
+  const margin = 12;
+  const x = Math.min(width - margin - size, Math.max(margin, Math.round(under.x - size / 2)));
+  const y = Math.min(home.y, Math.max(minY + margin, Math.round(under.y + CONTEXT_GAP_PX)));
+  const r: Rect = { x, y, w: size, h: size };
+  for (const [id, o] of Object.entries(layout.buttons) as [string, Rect | undefined][]) {
+    if (id === 'context' || !o) continue;
+    if (r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h) return home;
+  }
+  return r;
+}
+
+/** Space between the avatar's feet (or the meter under them) and the context button, CSS px. */
+const CONTEXT_GAP_PX = 6;
+
 /** Finds the button under a point. Later buttons win on overlap. A hidden button takes no touch. */
 export function buttonAt(
   layout: ControlLayout,

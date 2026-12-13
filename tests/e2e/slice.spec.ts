@@ -78,8 +78,17 @@ test.describe('touch', () => {
     await page.keyboard.down('KeyA');
     await page.waitForTimeout(250);
     await page.keyboard.up('KeyA');
-    // The context button sits near the bottom center in Flow, shown while the sign is in reach.
-    await page.touchscreen.tap(167, 699);
+    // The context button hangs just under the avatar while the sign is in reach (POW-M7-22).
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-context', /\d/);
+    const at = await game.evaluate((el) => {
+      const [x, y, w, h] = (el.dataset.context ?? '').split(',').map(Number);
+      const box = el.getBoundingClientRect();
+      return { x: box.left + x! + w! / 2, y: box.top + y! + h! / 2, h: box.height };
+    });
+    // Above the lower half of the screen, clear of the technique buttons.
+    expect(at.y).toBeLessThan(at.h * 0.6);
+    await page.touchscreen.tap(at.x, at.y);
     const tablet = page.locator('.pow-tablet');
     await expect(tablet).toBeVisible();
     // A drag on the screen goes to the overlay, not the stick: the tablet is still there.
