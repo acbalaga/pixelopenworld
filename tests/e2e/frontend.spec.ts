@@ -102,11 +102,22 @@ test('the first hint appears on its own, is one line, and is not a dialog', asyn
   expect(await page.locator('.pow-notices').getAttribute('role')).toBe('status');
   await shot(page, 'frontend-hint');
   // Doing the thing clears it. Walking can bring a node or a creature into reach, and then the next
-  // hint (gather, lock) may show: only the move hint has to be gone.
-  await page.keyboard.down('KeyD');
-  await page.waitForTimeout(1500);
-  await page.keyboard.up('KeyD');
-  await expect(hint.filter({ hasText: 'Drag on the lower left' })).toHaveCount(0);
+  // hint (gather, lock) may show: only the move hint has to be gone. A fresh profile gets a fresh
+  // world seed, so a tree can stand a step from the spawn on any side and stop the avatar short of
+  // the 32 px the hint asks for. Walk east, and turn if that way is blocked.
+  // Four tries of 4 s stay inside the hint's own 25 s expiry, so it is the walk that clears it.
+  const move = hint.filter({ hasText: 'Drag on the lower left' });
+  let cleared = false;
+  for (const key of ['KeyD', 'KeyS', 'KeyA', 'KeyW']) {
+    await page.keyboard.down(key);
+    cleared = await expect(move)
+      .toHaveCount(0, { timeout: 4000 })
+      .then(() => true)
+      .catch(() => false);
+    await page.keyboard.up(key);
+    if (cleared) break;
+  }
+  expect(cleared, 'walking cleared the move hint').toBe(true);
 });
 
 test('settings outlive Log Out: muted audio stays muted on the next login', async ({ page }) => {

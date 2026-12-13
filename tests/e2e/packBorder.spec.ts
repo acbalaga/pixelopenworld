@@ -61,10 +61,23 @@ test('the avatar waits at a region edge until its pack lands, then crosses', asy
   await page.keyboard.down('KeyD');
   await expect.poll(() => asked, { timeout: 30_000 }).toBeGreaterThan(0);
   // The avatar comes to a stop at the edge of column 3 and stays there while the pack is held.
+  // Near the edge is not stopped: on a slow machine it is still a tile or two short when it first
+  // gets there, so wait for two reads half a second apart to agree before taking the edge tile.
   await expect
     .poll(() => tileX(page), { timeout: 30_000 })
     .toBeGreaterThanOrEqual(BORDER * CHUNK - 3);
-  const atEdge = await tileX(page);
+  let atEdge = -1;
+  await expect
+    .poll(
+      async () => {
+        const before = await tileX(page);
+        await page.waitForTimeout(500);
+        atEdge = await tileX(page);
+        return atEdge === before;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
   await page.waitForTimeout(2000);
   expect(await tileX(page)).toBe(atEdge);
   expect(atEdge).toBeLessThan(BORDER * CHUNK);
