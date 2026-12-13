@@ -362,6 +362,10 @@ const LIST: readonly RecipeDef[] = [
     ['item.lantern_oil'],
     ['item.quartz'],
   ]),
+  make('tinkering', TINK, 1, 'item.hanging_lantern', [
+    ['item.copper_ingot'],
+    ['item.lantern_oil'],
+  ]),
   make('tinkering', TINK, 1, 'item.repair_kit', [
     ['item.leather_strip'],
     ['item.thread_spool'],

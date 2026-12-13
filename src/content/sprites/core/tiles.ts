@@ -196,6 +196,17 @@ const whisperwood: TileDef[] = [
   solidTile('tile.bell_drowned'),
   solidTile('tile.serpent_hump'),
   solidTile('tile.ladder_bark'),
+  // The forest canopy (POW-M8-02 part B): leaves overhead that the avatar walks under.
+  ...[0, 1, 2, 3].map(
+    (v): TileDef => ({
+      id: `tile.canopy_${v}`,
+      sprite: `tile.canopy_${v}`,
+      frame: 'base',
+      layer: 'overhead',
+      collision: 'none',
+      tags: [],
+    }),
+  ),
 ];
 
 /** Terrain, props and generated nature tiles for the core group. */

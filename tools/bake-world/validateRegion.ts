@@ -1,3 +1,4 @@
+import { LANDMARK_BALANCE } from '../../src/content/balance/landmarks';
 import { SKILLS } from '../../src/content/skills';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import type { RegionSpec } from '../../src/content/world/regions/types';
@@ -65,7 +66,8 @@ class Baked {
  * - a civic square holds no crafting station, bed or shop counter;
  * - a street is at least 3 tiles wide and has nothing solid in it;
  * - every landmark is tall enough, and can be seen from two chunks away in at least two directions
- *   (nothing higher than its foot stands in the way along the line).
+ *   (nothing higher than its foot stands in the way along the line);
+ * - in a region with landmark markers, every land chunk has a landmark within the marker range.
  */
 export function validateRegion(spec: RegionSpec, files: WorldFiles): string[] {
   const errors: string[] = [];
@@ -160,9 +162,39 @@ export function validateRegion(spec: RegionSpec, files: WorldFiles): string[] {
       );
   }
 
+  if (spec.landmarkMarkers) errors.push(...validateMarkers(spec, baked).map(at));
   errors.push(...validateDiscoverables(spec));
   errors.push(...validatePois(spec, baked));
   errors.push(...validateSecrets(spec));
+  return errors;
+}
+
+/**
+ * Landmark markers (POW-M8-02 part B): from the middle of every land chunk (one with any open
+ * ground) some landmark is within the marker range, so a marker or the landmark itself is always
+ * on screen. Returns the chunks that have none, as `cx,cy`, with the nearest landmark's distance.
+ */
+function validateMarkers(spec: RegionSpec, baked: Baked): string[] {
+  const errors: string[] = [];
+  if (spec.landmarks.length === 0)
+    return ['landmark markers are on but the region has no landmarks'];
+  const range = LANDMARK_BALANCE.markerRangeChunks * CHUNK_TILES;
+  for (let cy = 0; cy < spec.chunks.h; cy++)
+    for (let cx = 0; cx < spec.chunks.w; cx++) {
+      let land = false;
+      for (let y = 0; y < CHUNK_TILES && !land; y++)
+        for (let x = 0; x < CHUNK_TILES && !land; x++)
+          land = baked.collision(cx * CHUNK_TILES + x, cy * CHUNK_TILES + y) === Solid.None;
+      if (!land) continue;
+      const mx = cx * CHUNK_TILES + CHUNK_TILES / 2;
+      const my = cy * CHUNK_TILES + CHUNK_TILES / 2;
+      let best = Infinity;
+      for (const l of spec.landmarks) best = Math.min(best, Math.hypot(l.x - mx, l.y - my));
+      if (best > range)
+        errors.push(
+          `land chunk ${cx},${cy} has no landmark within ${LANDMARK_BALANCE.markerRangeChunks} chunks (nearest ${Math.round(best)} tiles)`,
+        );
+    }
   return errors;
 }
 

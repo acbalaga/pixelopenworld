@@ -921,6 +921,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     });
     return { ...old, schema: 54, sim: serializeState(s) };
   },
+  /** 54 to 55 (POW-M8-02): hung lanterns are saved (tile, region, week). An older save has none hung. */
+  54: (old) => {
+    const s = deserializeState(old.sim);
+    s.lanterns = [];
+    return { ...old, schema: 55, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

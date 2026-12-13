@@ -126,4 +126,14 @@ export interface RegionSpec {
   secrets?: readonly { id: string; skill?: string }[];
   /** Landmarks tall enough to see from afar, with their height in tiles. Checked by the bake. */
   landmarkHeights?: Readonly<Record<string, number>>;
+  /**
+   * The map shows every road from the start, uncovered or not (POW-M8-02 part B: under
+   * Whisperwood's canopy the Root Walk is always shown). The bake lists the road cells.
+   */
+  mapShowsRoads?: boolean;
+  /**
+   * Off-screen landmarks show as markers at the screen edge (POW-M8-02 part B). The bake checks
+   * that every land chunk has a landmark within the marker range, in place of the height check.
+   */
+  landmarkMarkers?: boolean;
 }

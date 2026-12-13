@@ -1,9 +1,11 @@
 import { WAYSTONES } from '../../waystones';
 import {
   BARKHOLLOW_STONE,
+  CAUSEWAY_BEACON,
   EAVES_STONE,
   FOG_RING_STONE,
   GLIMMER_STONE,
+  HOLLOW_OAK_TRUNK,
   LODGE_STONE,
   MOSSGATE_PARTS,
   MOSSGATE_SIZE,
@@ -15,8 +17,8 @@ import { CHUNKS } from './zones';
 /*
  * Whisperwood (POW-M8-02 part A, regions/02-whisperwood). 12 x 12 chunks. This file is
  * authoritative for coordinates; the region doc is authoritative for intent, names and counts.
- * Creatures, people, nodes and places of interest come with POW-M8-03; the canopy, the six
- * landmarks and lanterns with POW-M8-02 part B.
+ * Creatures, people, nodes and places of interest come with POW-M8-03. The canopy, the six
+ * landmarks and the hung lanterns are POW-M8-02 part B.
  */
 
 /** Biome by sketch letter. */
@@ -110,6 +112,7 @@ const AT = {
   causeway: { x: 2, y: 258 },
   reedwalk: { x: 2, y: 280 },
   jetty: { x: 139, y: 336 },
+  hollowOak: { x: 294, y: 205 },
 } as const;
 
 /**
@@ -312,6 +315,7 @@ const placements: Placement[] = [
   stamp('floating_stones', 104, 2),
   stamp('drowned_bell', 12, 232),
   stamp('serpent_back', 168, 362),
+  stamp('hollow_oak', AT.hollowOak.x, AT.hollowOak.y),
   ...lanternPosts(),
 ];
 
@@ -327,11 +331,35 @@ export const WHISPERWOOD_STONES = {
   fog_ring: { x: AT.fogRing.x + FOG_RING_STONE.x, y: AT.fogRing.y + FOG_RING_STONE.y },
 } as const;
 
+/**
+ * The six landmarks (regions/02 section 3), each at the tile its sprite stands on: the middle of
+ * the trunk for the trees, the Waystone in the Fog Ring, the middle of the lake for the shine, the
+ * tower's foot for the beacon, the southmost stone for the Fog Ring. They are drawn above the canopy, and when off screen within range
+ * a marker shows at the screen edge (Fred's pick, Dec 13, 2026). The bake checks every land chunk
+ * has one within range.
+ */
+export const WHISPERWOOD_LANDMARKS = [
+  { id: 'great_bole', x: M.x + 48, y: M.y + 29 },
+  { id: 'lookout_pine', x: AT.lodge.x + 31, y: AT.lodge.y + 9 },
+  {
+    id: 'hollow_oak',
+    x: AT.hollowOak.x + HOLLOW_OAK_TRUNK.x,
+    y: AT.hollowOak.y + HOLLOW_OAK_TRUNK.y,
+  },
+  // The ring stands on its southmost stone, six tiles south of the Waystone in its middle.
+  { id: 'fog_ring', x: AT.fogRing.x + FOG_RING_STONE.x, y: AT.fogRing.y + FOG_RING_STONE.y + 6 },
+  { id: 'glimmerpool_shine', x: 80, y: 110 },
+  {
+    id: 'causeway_beacon',
+    x: AT.causeway.x + CAUSEWAY_BEACON.x,
+    y: AT.causeway.y + CAUSEWAY_BEACON.y,
+  },
+] as const;
+
 /** Land chunks with no discoverable yet. POW-M8-03's nodes, places of interest and dungeons take them off. */
 export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [
   '1,1',
   '2,1',
-  '4,1',
   '5,1',
   '6,1',
   '7,1',
@@ -379,7 +407,6 @@ export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [
   '5,6',
   '7,6',
   '8,6',
-  '9,6',
   '10,6',
   '11,6',
   '1,7',
@@ -446,11 +473,13 @@ export const WHISPERWOOD: RegionSpec = {
   placements,
   zones: [],
   interiors: [],
-  landmarks: [],
+  landmarks: WHISPERWOOD_LANDMARKS,
   wakePoints: [],
   waystones: (WAYSTONES['whisperwood'] ?? []).filter((w) => !w.built),
   districts,
   secrets: [],
   pois: [],
+  mapShowsRoads: true,
+  landmarkMarkers: true,
   pendingDiscoverables: WHISPERWOOD_PENDING_DISCOVERABLES,
 };

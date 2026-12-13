@@ -116,6 +116,7 @@ import { Notices } from '../ui/dom/notices';
 import { FIXTURES } from '../content/world/fixtures';
 import { CROPS, CROP_NAMES } from '../content/farming/crops';
 import { SQUARES, isWet, stageOf } from '../sim/farming';
+import { HANGING_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
 import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
 import { roomAt as regionRoomAt, OUTDOORS } from '../content/world/rooms';
@@ -205,6 +206,7 @@ import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
 import { WeatherFx } from '../render/weatherFx';
 import { LIGHTS } from '../content/world/atmosphere';
+import { BEACON_LIT_FLAG, LANDMARK_BALANCE } from '../content/balance/landmarks';
 import { TIME } from '../content/balance/time';
 import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
@@ -212,6 +214,8 @@ import { currentWeather } from '../sim/time';
 import { DollFactory } from '../render/dollSprite';
 import type { DevOverlay } from '../dev/overlay';
 import { Canvas2DRenderer, Layer } from '../render/renderer';
+import { edgeMarkers, type LandmarkBox } from '../render/edgeMarkers';
+import { FOG_RING_BOX, MARKER_PX, fogRingStones } from '../content/sprites/gen/landmarks';
 import { readSafeInsets, watchViewport } from '../render/viewport';
 import { createAvatar } from '../sim/avatar';
 import { giverMarks, type GiverMark } from '../sim/giverMarks';
@@ -429,6 +433,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // The map picture reads each chunk as it arrives. Ground uncovered in an earlier session is read
   // from the chunk cache when the Map opens (M4-06).
   const mapImage = new MapImage(regionManifest.chunks.w, regionManifest.chunks.h);
+  if (regionManifest.roadCells) mapImage.setAlwaysShown(regionManifest.roadCells);
   streamer.onChunk = (c) => {
     lightIndex.add(c);
     mapImage.setChunk(c);
@@ -920,9 +925,79 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     }
     return h;
   };
+  // Whisperwood's landmarks (POW-M8-02 part B): drawn above the canopy, lit at night, and marked at
+  // the screen edge when off screen within range (Fred's pick, Dec 13, 2026). Each stands on its
+  // tile: its sprite's bottom middle at the tile's bottom middle.
+  const landmarkBoxes: (LandmarkBox & { handle: number })[] = regionManifest.landmarkMarkers
+    ? (regionManifest.landmarks ?? []).map((l) => {
+        const handle = atlas.frame(`landmark.${l.id}`, 'base');
+        const ring = l.id === 'fog_ring';
+        const w = ring ? FOG_RING_BOX.w : atlas.width(handle);
+        const h = ring ? FOG_RING_BOX.h : atlas.height(handle);
+        return {
+          id: l.id,
+          handle,
+          w,
+          h,
+          x: l.x * TILE_PX + 8 - (w >> 1),
+          y: (l.y + 1) * TILE_PX - h,
+        };
+      })
+    : [];
+  const beaconLit = (): boolean =>
+    state.entities.comps.journal[who]?.flags.includes(BEACON_LIT_FLAG) === true;
+  const landmarkHandle = (b: (typeof landmarkBoxes)[number]): number =>
+    b.id === 'causeway_beacon' && beaconLit()
+      ? atlas.frame('landmark.causeway_beacon', 'lit')
+      : b.handle;
+  const ringStones = fogRingStones();
+  /** The landmarks over the canopy, faded while the avatar stands under one, as crowns fade. */
+  const drawLandmarks = (ax: number, ay: number): void => {
+    for (const b of landmarkBoxes) {
+      // The ring's stones are thin and stand round the avatar, so they never fade.
+      const under =
+        b.id !== 'fog_ring' && ax >= b.x && ax < b.x + b.w && ay >= b.y && ay < b.y + b.h;
+      const L = LANDMARK_BALANCE;
+      const alpha = (b.id === 'glimmerpool_shine' ? L.shineAlpha : 1) * (under ? L.underAlpha : 1);
+      if (b.id === 'fog_ring')
+        for (const p of ringStones)
+          renderer.drawSprite(Layer.Overhead, b.handle, b.x + p.x, b.y + p.y, false, alpha);
+      else renderer.drawSprite(Layer.Overhead, landmarkHandle(b), b.x, b.y, false, alpha);
+    }
+  };
+  /** Markers at the screen edge for landmarks off screen within range. */
+  const drawLandmarkMarkers = (cx: number, cy: number, ax: number, ay: number): void => {
+    if (landmarkBoxes.length === 0) return;
+    const L = LANDMARK_BALANCE;
+    const marks = edgeMarkers(
+      { cx, cy, w: renderer.width, h: renderer.height },
+      { x: ax, y: ay },
+      landmarkBoxes,
+      {
+        rangePx: L.markerRangeChunks * CHUNK_TILES * TILE_PX,
+        max: L.markersShown,
+        size: MARKER_PX,
+        inset: L.markerInsetPx,
+        top: L.markerTopPx,
+        bottom: L.markerBottomPx,
+      },
+    );
+    for (const m of marks)
+      renderer.drawSprite(Layer.Hud, iconOf(`mark.${m.id}`), m.x, m.y, false, 0.9);
+  };
   /** Nodes, the camp pot and drops lying in the world. Drops arc out for a few ticks. */
   const drawItemsWorld = (): void => {
     const e = state.entities;
+    // Hung lanterns (POW-M8-02) hang on the trunk, over it, under the roofs and crowns' fade.
+    for (const l of liveLanterns(state)) {
+      const h = iconOf(`icon.${HANGING_LANTERN.slice('item.'.length)}`);
+      renderer.drawSprite(
+        Layer.Overhead,
+        h,
+        l.x * 16 + 8 - Math.floor(atlas.width(h) / 2),
+        l.y * 16 + 3,
+      );
+    }
     for (const id of e.comps.node.keys()) {
       const n = e.comps.node[id];
       const p = e.comps.pos[id];
@@ -2701,6 +2776,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         if (outdoors) {
           const gx = camera.x + shake.x;
           const gy = camera.y + shake.y;
+          drawLandmarks(pxX, pxY - 8);
+          drawLandmarkMarkers(gx, gy, pxX, pxY);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
           if (sky2.multiply)
@@ -2757,6 +2834,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             }
             if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
               glow(pxX, pxY - 8, LIGHTS.lantern);
+            for (const l of liveLanterns(state)) glow(l.x * 16 + 8, l.y * 16 + 8, LIGHTS.hung);
+            for (const b of landmarkBoxes)
+              for (const l of LIGHTS.landmarks[b.id] ?? [])
+                if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
         drawTelegraphs(renderer, state);
@@ -3142,6 +3223,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           // A hand held out or a mount under you keeps the button up (M6-06).
           const hasTarget =
             contextTarget(state, who) !== null ||
+            lanternAhead(state, who) !== null ||
             state.tameTry !== undefined ||
             state.stage !== undefined ||
             state.taming.mounted;

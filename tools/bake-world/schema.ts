@@ -86,6 +86,8 @@ const specSchema = z
     secrets: z.array(z.object({ id: z.string(), skill: z.string().optional() })).optional(),
     pendingDiscoverables: z.array(z.string().regex(/^\d+,\d+$/)).optional(),
     landmarkHeights: z.record(id, z.number().int().min(1)).optional(),
+    mapShowsRoads: z.boolean().optional(),
+    landmarkMarkers: z.boolean().optional(),
   })
   .strict();
 

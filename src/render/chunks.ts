@@ -1,5 +1,5 @@
 import { WORLD_TUNABLES } from '../content/balance/world';
-import { GRASS_VARIANTS, TERRAINS, TILESET } from '../content/world/tileset';
+import { GRASS_VARIANTS, TERRAINS, TILESET, isCanopyTile } from '../content/world/tileset';
 import { blobIndex } from '../shared/autotile';
 import { CHUNK_TILES, tileIndex, type Chunk } from '../sim/world/chunk';
 import type { TileWorld } from '../sim/world/world';
@@ -34,13 +34,16 @@ interface PaintJob {
   total: number;
 }
 
+/** How near the avatar, in px, canopy tiles fade (about three tiles each way). */
+const CANOPY_FADE_PX = 44;
+
 /** Fades roofs and canopies that an entity stands under. State is kept only while a fade is active. */
 export class OverheadFader {
   private alpha = new Map<number, number>();
   /** Alpha to draw with this frame. `covering` is whether the entity is beneath the tile's overhead sprite. */
-  step(key: number, covering: boolean, dtMs: number): number {
+  step(key: number, covering: boolean, dtMs: number, low = 0.4): number {
     const cur = this.alpha.get(key) ?? 1;
-    const target = covering ? 0.4 : 1;
+    const target = covering ? low : 1;
     const next =
       cur < target ? Math.min(target, cur + dtMs / 250) : Math.max(target, cur - dtMs / 250);
     if (next >= 1 && !covering) this.alpha.delete(key);
@@ -375,14 +378,17 @@ export class ChunkRenderer {
         if (h !== 0 && this.show.overhead) {
           const off = this.tileOffset[h - 1] as readonly [number, number];
           const oy = ay + off[1];
+          // The canopy fades in a ring round the avatar, so the ground it stands on shows.
+          const leaf = isCanopyTile(h);
           const covering =
             target !== null &&
-            Math.abs(target.x - ax) < 14 &&
-            target.y - 8 > oy - 32 &&
-            target.y - 8 < oy;
-          const alpha = this.fader.step(ty * 100000 + tx, covering, dtMs);
+            (leaf
+              ? Math.abs(target.x - ax) < CANOPY_FADE_PX &&
+                Math.abs(target.y - 8 - ay) < CANOPY_FADE_PX
+              : Math.abs(target.x - ax) < 14 && target.y - 8 > oy - 32 && target.y - 8 < oy);
+          const alpha = this.fader.step(ty * 100000 + tx, covering, dtMs, leaf ? 0.15 : 0.4);
           r.drawSprite(
-            Layer.Overhead,
+            leaf ? Layer.Canopy : Layer.Overhead,
             this.tileFrame[h - 1] as number,
             ax + off[0],
             oy,

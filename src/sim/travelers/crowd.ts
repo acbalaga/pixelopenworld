@@ -203,6 +203,8 @@ const NEWER = new Set(
 NEWER.add('item.thread_spool');
 // Golem parts (POW-M7-03) are the player's to build, not the Travelers'.
 for (const part of WORKERS.golemParts) NEWER.add(part);
+// The hanging lantern (POW-M8-02) is Whisperwood's: Travelers do not make it.
+NEWER.add('item.hanging_lantern');
 const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );

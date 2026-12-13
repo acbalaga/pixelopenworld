@@ -10,6 +10,7 @@ import type { SimState } from './state';
 import { applyStatus } from './statuses';
 import { scare } from './systems/ai';
 import { spawnFixture } from './systems/fixtures';
+import { hangLantern } from './lanterns';
 
 /**
  * Gadgets (M3-14): the Use button on an item with a `gadget` does its one thing and uses it up.
@@ -53,6 +54,8 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   const me = centerPx(state, who);
   if (!at || !me) return false;
   const item = stack.item;
+  // A hanging lantern (POW-M8-02) goes on the tree trunk ahead and is used up there.
+  if (kind === 'hang') return hangLantern(state, who, slot);
 
   if (kind === 'spark' || kind === 'flask') {
     const element = kind === 'spark' ? 'ember' : 'tide';

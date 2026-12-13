@@ -26,6 +26,10 @@ export interface RegionManifest {
   waystones?: { id: string; x: number; y: number }[];
   /** Tall landmarks, in tiles. The map shows each one once its ground is uncovered (M4-06). */
   landmarks?: { id: string; x: number; y: number }[];
+  /** Map cells the map always shows (the Root Walk under a canopy), as runs `x,y,length,cell;...`. */
+  roadCells?: string;
+  /** Off-screen landmarks show as markers at the screen edge (POW-M8-02 part B). */
+  landmarkMarkers?: boolean;
 }
 
 const dec = new TextDecoder();

@@ -53,6 +53,9 @@ export type SimEvent =
   | { type: 'pathEarned'; who: number; path: string }
   | { type: 'pathWorn'; who: number; path: string; on: boolean }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
+  | { type: 'lanternHung'; who: number; x: number; y: number; hung: number }
+  | { type: 'lanternTakenDown'; who: number; x: number; y: number }
+  | { type: 'lanternRefused'; who: number; reason: 'trunk' | 'taken' | 'full' }
   | { type: 'snareSprung'; id: number; foe: number }
   | { type: 'loadoutSwapped'; who: number; active: number; locked: boolean }
   | { type: 'died'; id: number; team: 0 | 1 }

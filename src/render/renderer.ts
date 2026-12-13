@@ -6,14 +6,16 @@ export const Layer = {
   Ground: 0,
   Detail: 1,
   Objects: 2,
-  Overhead: 3,
-  Weather: 4,
-  Grade: 5,
-  Hud: 6,
+  /** The forest canopy (POW-M8-02 part B): under roofs, tree crowns and landmarks. */
+  Canopy: 3,
+  Overhead: 4,
+  Weather: 5,
+  Grade: 6,
+  Hud: 7,
 } as const;
 /** A draw layer. */
 export type LayerId = (typeof Layer)[keyof typeof Layer];
-const LAYER_COUNT = 7;
+const LAYER_COUNT = 8;
 
 /** A grid of tile indices drawn in one call. */
 export interface TileGrid {

@@ -17,6 +17,8 @@ import { SUBPX } from '../kernel/fixed';
 import { isAwake, pointsOf } from '../skills';
 import type { SimState } from '../state';
 import { blockOf, countRevealed, revealDisc, revealRadius, type Fog } from '../world/fog';
+import { CHUNK_TILES, tileIndex } from '../world/chunk';
+import { isCanopyTile } from '../../content/world/tileset';
 
 const TILE = 16;
 
@@ -28,6 +30,13 @@ export function regionFog(state: SimState, region: string = currentRegion(state)
 /** The last place each state revealed from, so a still avatar costs one comparison a tick. */
 const last = new WeakMap<object, { bx: number; by: number; r: number; region: string }>();
 
+/** True if the tile has the forest canopy overhead, in the chunks the stream holds. */
+export function underCanopy(state: SimState, tx: number, ty: number): boolean {
+  const c = state.stream?.source.chunk(Math.floor(tx / CHUNK_TILES), Math.floor(ty / CHUNK_TILES));
+  if (!c) return false;
+  return isCanopyTile(c.overhead[tileIndex(tx - c.cx * CHUNK_TILES, ty - c.cy * CHUNK_TILES)] ?? 0);
+}
+
 /** Uncovers the map around every avatar. */
 export function mapSystem(state: SimState): void {
   for (const who of query(state.entities, 'avatar', 'pos')) {
@@ -37,7 +46,10 @@ export function mapSystem(state: SimState): void {
     const region = currentRegion(state);
     const bx = blockOf(Math.floor(pos.x / SUBPX / TILE));
     const by = blockOf(Math.floor((pos.y / SUBPX - 1) / TILE));
-    const r = revealRadius(pointsOf(state, who, 'skill.cartography'));
+    const tx = Math.floor(pos.x / SUBPX / TILE);
+    const ty = Math.floor((pos.y / SUBPX - 1) / TILE);
+    const full = revealRadius(pointsOf(state, who, 'skill.cartography'));
+    const r = underCanopy(state, tx, ty) ? Math.max(1, full - MAP_BALANCE.canopyRadiusCut) : full;
     const was = last.get(state);
     if (was && was.bx === bx && was.by === by && was.r === r && was.region === region) continue;
     last.set(state, { bx, by, r, region });

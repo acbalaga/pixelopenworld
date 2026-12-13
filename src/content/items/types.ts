@@ -96,7 +96,7 @@ export interface ItemDef {
   affixSlots?: 0 | 1 | 2;
   tool?: { kind: ToolKind; tier: number };
   /** A gadget: the Use button does this (M3-14). `lantern` is worn in the off hand instead. */
-  gadget?: 'spark' | 'flask' | 'smoke' | 'bell' | 'repair' | 'snare' | 'grit' | 'lantern';
+  gadget?: 'spark' | 'flask' | 'smoke' | 'bell' | 'repair' | 'snare' | 'grit' | 'lantern' | 'hang';
   /** Using it (eating or drinking) clears these statuses and may apply one. */
   status?: { clear?: readonly string[]; apply?: { status: string; ticks: number } };
   /** Reading it (the Use button) teaches this recipe, or each of these (a cookbook), and uses it up. */
