@@ -383,6 +383,21 @@ describe('haggling', () => {
     r.tick(haggleCmd('accept'));
     expect(ofType(r.events, 'sold')[0]).toMatchObject({ item: 'item.moss_tuft', coin: open });
   });
+
+  it('selling a cheap item can still win coin: every offer moves at least one coin up', () => {
+    for (const kind of ['low', 'fair'] as const) {
+      for (let open = 1; open <= 60; open++) {
+        expect(offerPrice('sell', open, kind)).toBeGreaterThan(open);
+      }
+    }
+    const r = rig();
+    addItem(inv(r), 'item.moss_tuft', 1);
+    const slot = inv(r).slots.findIndex((x) => x?.item === 'item.moss_tuft');
+    r.tick({ type: 'haggle', shop: BRIN, step: 'start', dir: 'sell', slot });
+    r.tick(haggleCmd('low'));
+    // The shopkeeper answered with a step, not a silent sale at the opening price.
+    expect(ofType(r.events, 'haggleStep').length).toBeGreaterThan(1);
+  });
 });
 
 describe('buyback', () => {

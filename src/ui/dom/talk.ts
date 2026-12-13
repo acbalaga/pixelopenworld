@@ -364,7 +364,10 @@ export class TalkSheet {
       this.haggleNote = '';
       // A walk away or a purchase that failed has its own message, or none.
       if (e.won)
-        this.shopMsg = fill(S.shop.haggle.won, { item: nameOf(e.item), n: String(e.price) });
+        this.shopMsg = fill(this.shopTab === 'sell' ? S.shop.haggle.wonSell : S.shop.haggle.won, {
+          item: nameOf(e.item),
+          n: String(e.price),
+        });
       else if (e.refused) this.shopMsg = S.shop.haggle.lost;
       this.renderShop();
     } else if (this.shopId && e.type === 'shopDenied') {

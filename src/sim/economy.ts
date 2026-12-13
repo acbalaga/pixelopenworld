@@ -22,12 +22,16 @@ export function sellPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): 
   return Math.floor((v * B.sellPct * regionPct(region) * qualityPct(q)) / 1_000_000);
 }
 
-/** The price `pct` percent of the way to the best the player can win. Rounds toward the shop. */
+/**
+ * The price `pct` percent of the way to the best the player can win. Rounds toward the shop.
+ * A sale always moves at least one coin up: selling prices are small, and without that a
+ * percent of 5 coin rounds back to 5 and the haggle could never win anything.
+ */
 export function movedPrice(dir: 'buy' | 'sell', open: number, pctOfMax: number): number {
   const move = (B.haggleMaxPct * pctOfMax) / 100;
   return dir === 'buy'
     ? Math.max(1, Math.ceil((open * (100 - move)) / 100))
-    : Math.floor((open * (100 + move)) / 100);
+    : Math.max(open + (pctOfMax > 0 && open > 0 ? 1 : 0), Math.floor((open * (100 + move)) / 100));
 }
 
 /** The most a haggle can win: the best price in the player's favor. */
