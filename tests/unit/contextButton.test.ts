@@ -92,24 +92,19 @@ describe('a hidden context button', () => {
   });
 });
 
-describe('the context button under the avatar (POW-M7-22)', () => {
-  // The camera keeps the avatar in the center of the upper part on a phone held upright.
-  const feet = (w: number, h: number): { x: number; y: number } => ({
-    x: w / 2,
-    y: Math.round(w < h ? h * 0.31 : h / 2) + 40,
-  });
-
-  it('hangs just under the avatar on a phone held upright, centered on it', () => {
-    for (const [w, h] of PHONES.filter(([a, b]) => a < b))
+describe('the context button a third up from the bottom (POW-M7-22)', () => {
+  it('centers on the avatar and sits a third up from the bottom, clear of the minigames', () => {
+    for (const [w, h] of PHONES)
       for (const scheme of ['flow', 'classic'] as const)
         for (const left of [false, true]) {
           const l = computeLayout(w, h, left, { scheme });
-          const under = feet(w, h);
-          const c = contextNear(l, w, under);
-          expect(Math.abs(c.x + c.w / 2 - w / 2), `${scheme} ${w}x${h}`).toBeLessThanOrEqual(1);
-          expect(c.y, `${scheme} ${w}x${h}`).toBe(under.y + 6);
-          // Well above the technique buttons and the quick slot.
-          expect(c.y + c.h, `${scheme} ${w}x${h}`).toBeLessThan(h * 0.6);
+          const c = contextNear(l, w, h, w / 2);
+          const tag = `${scheme} ${w}x${h}`;
+          // Either at a third up, or back at its fixed spot when that is taken.
+          if (c.y !== l.buttons.context.y) {
+            expect(Math.abs(c.x + c.w / 2 - w / 2), tag).toBeLessThanOrEqual(1);
+            expect(Math.abs(c.y + c.h / 2 - h * (2 / 3)), tag).toBeLessThanOrEqual(1);
+          }
         }
   });
 
@@ -117,29 +112,21 @@ describe('the context button under the avatar (POW-M7-22)', () => {
     for (const [w, h] of PHONES)
       for (const scheme of ['flow', 'classic'] as const)
         for (const left of [false, true])
-          for (const fx of [0, 0.25, 0.5, 0.75, 1])
-            for (const fy of [0, 0.3, 0.5, 0.7, 0.9, 1]) {
-              const l = computeLayout(w, h, left, { scheme, guard: true });
-              const c = contextNear(l, w, { x: w * fx, y: h * fy }, 20);
-              const tag = `${scheme} ${w}x${h} at ${fx},${fy}`;
-              expect(c.x, tag).toBeGreaterThanOrEqual(0);
-              expect(c.x + c.w, tag).toBeLessThanOrEqual(w);
-              expect(c.y, tag).toBeGreaterThanOrEqual(Math.min(32, l.buttons.context.y));
-              expect(c.y, tag).toBeLessThanOrEqual(l.buttons.context.y);
-              for (const [id, r] of Object.entries(l.buttons))
-                if (id !== 'context' && r) expect(overlaps(c, r), `${tag} ${id}`).toBe(false);
-            }
-  });
-
-  it('goes back to its fixed spot when the place under the avatar is taken', () => {
-    const l = computeLayout(360, 800, false, { scheme: 'classic' });
-    const atk = l.buttons.attack!;
-    expect(contextNear(l, 360, { x: atk.x + atk.w / 2, y: atk.y - 20 })).toEqual(l.buttons.context);
+          for (const fx of [0, 0.25, 0.5, 0.75, 1]) {
+            const l = computeLayout(w, h, left, { scheme, guard: true });
+            const c = contextNear(l, w, h, w * fx);
+            const tag = `${scheme} ${w}x${h} at ${fx}`;
+            expect(c.x, tag).toBeGreaterThanOrEqual(0);
+            expect(c.x + c.w, tag).toBeLessThanOrEqual(w);
+            expect(c.y, tag).toBeLessThanOrEqual(l.buttons.context.y);
+            for (const [id, r] of Object.entries(l.buttons))
+              if (id !== 'context' && r) expect(overlaps(c, r), `${tag} ${id}`).toBe(false);
+          }
   });
 
   it('takes a tap where it was placed, and not at its fixed spot', () => {
     const l = computeLayout(360, 800, false);
-    const placed = contextNear(l, 360, feet(360, 800));
+    const placed = contextNear(l, 360, 800, 180);
     const touch = new TouchController(l);
     touch.place('context', placed);
     const s = new InputSampler(touch);

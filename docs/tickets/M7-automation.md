@@ -342,5 +342,5 @@ Acceptance: on every phone size in both schemes it overlaps no other button or m
 
 Size: S Depends: POW-M7-21 Status: DONE (owner feedback on POW-M7-21, 2026-12-13: "put it slightly below where we put the minigames for gathering, etc., don't put it near the skills")
 
-Goal: while shown, the context button hangs just under the avatar, below the action meter (gather, cast, song, craft), so it sits by the minigame and away from the technique buttons. The bottom-center spot from POW-M7-21 stays as the fallback when the place under the avatar is taken.
-Acceptance: centered under the avatar on phones held upright and in the upper part of the screen; it never touches another button or leaves the screen in either scheme; the touch layer answers where it is drawn; `npm run verify` passes.
+Goal: while shown, the context button sits on the avatar's column, a third up from the bottom (owner follow-up, 2026-12-13: hanging under the avatar blocked the alchemy and leatherwork minigames). That is clear of the minigames and away from the technique buttons. The bottom-center spot from POW-M7-21 stays as the fallback when the place is taken.
+Acceptance: centered on the avatar's column with its center a third up from the bottom; it never touches another button or leaves the screen in either scheme; the touch layer answers where it is drawn; `npm run verify` passes.
