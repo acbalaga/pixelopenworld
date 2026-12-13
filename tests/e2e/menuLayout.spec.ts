@@ -172,7 +172,11 @@ function placeOf(page: Page, tab: string) {
     const r = b.getBoundingClientRect();
     return {
       inBar: r.left >= br.left - 0.5 && r.right <= br.right + 0.5,
-      inWindow: r.left >= -0.5 && r.right <= innerWidth + 0.5,
+      inWindow:
+        r.left >= -0.5 &&
+        r.right <= innerWidth + 0.5 &&
+        r.top >= -0.5 &&
+        r.bottom <= innerHeight + 0.5,
       scrolls: bar.scrollWidth > bar.clientWidth + 1,
     };
   }, tab);
@@ -206,14 +210,21 @@ for (const n of NARROW) {
         expect((await placeOf(page, 'system')).inBar).toBe(false);
         const box = (await page.locator('.pow-tabs').boundingBox())!;
         const cdp = await page.context().newCDPSession(page);
-        await cdp.send('Input.synthesizeScrollGesture', {
-          x: Math.round(box.x + box.width * 0.75),
-          y: Math.round(box.y + box.height / 2),
-          xDistance: -Math.round(box.width),
-          yDistance: 0,
-          gestureSourceType: 'touch',
-          speed: 1200,
-        });
+        const y = Math.round(box.y + box.height / 2);
+        const x0 = Math.round(box.x + box.width * 0.85);
+        const x1 = Math.round(box.x + box.width * 0.1);
+        const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
+          cdp.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+          });
+        await touch('touchStart', x0);
+        for (let i = 1; i <= 10; i++) {
+          await page.waitForTimeout(30);
+          await touch('touchMove', Math.round(x0 + ((x1 - x0) * i) / 10));
+        }
+        await touch('touchEnd', x1);
+        await cdp.detach();
         await expect.poll(async () => (await placeOf(page, 'system')).inBar).toBe(true);
       }
       expect(await placeOf(page, 'system')).toMatchObject({ inBar: true, inWindow: true });

@@ -3182,6 +3182,8 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
    narrower screen the bar scrolls sideways (a swipe), so every tab can still be reached. */
 @media (max-width: 479px) {
   .pow-tabs {
+    /* A scrolling box may shrink to nothing in the sheet's column; the bar keeps its height. */
+    flex: none;
     gap: 0;
     margin-inline: calc(var(--px) * -3);
     overflow-x: auto;
