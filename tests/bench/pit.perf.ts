@@ -19,7 +19,7 @@ const R = PLACE_SPOTS[PIT.place]!.rect;
 const IDX = PLACE_LIST.indexOf(PIT.place);
 
 function scene(bout: boolean): { mean: number; max: number; promoted: number } {
-  const s: SimState = createDemoState(5, 0);
+  const s: SimState = createDemoState(5, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const me = createAvatar(s, px((R.x + 2) * 16 + 8), px((R.y + R.h - 1) * 16 + 14));
   addFlag(s, PIT.flags.open);

@@ -14,7 +14,7 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 const Q = CLAIMS['quarry']!;
 
 function rig(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(Q.x0 + 2, Q.y0 + 2);
   const me = createAvatar(s, f.x, f.y);

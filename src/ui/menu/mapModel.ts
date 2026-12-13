@@ -12,7 +12,7 @@ import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { SUBPX } from '../../sim/kernel/fixed';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
-import { NO_REGION } from '../../sim/systems/map';
+import { currentRegion } from '../../sim/region';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
 import { REQUESTS } from '../../content/requests';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
@@ -280,7 +280,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
 
 /** The region the sim is playing, for callers that have no manifest. */
 export function regionOf(state: SimState): string {
-  return state.region ?? NO_REGION;
+  return currentRegion(state);
 }
 
 /** True if another note fits. */

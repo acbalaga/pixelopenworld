@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 /**
  * Waystones (POW-M4-07). Touching a stone attunes it, binds the respawn point to it and heals.
  * Between attuned stones of one region travel is free, from a Waystone or from the map, except
@@ -16,7 +17,6 @@ import type { SimState } from '../state';
 import { chunkOfPx } from '../world/window';
 
 const TILE = 16;
-const NO_REGION = 'slice';
 
 /**
  * Why travel is refused. `combat` means the avatar is fighting or has been within the time Health
@@ -46,12 +46,12 @@ export function stoneOfFixture(state: SimState, id: EntityId): string | null {
   if (!p) return null;
   const tx = Math.floor(p.x / SUBPX / TILE);
   const ty = Math.floor((p.y / SUBPX - 1) / TILE);
-  return stoneAtTile(state.region ?? NO_REGION, tx, ty)?.id ?? null;
+  return stoneAtTile(currentRegion(state), tx, ty)?.id ?? null;
 }
 
 /** Coin a trip from where the avatar stands to `stone` costs. */
 export function travelCost(state: SimState, who: EntityId, stone: string): number {
-  const def = WAYSTONES[state.region ?? NO_REGION]?.find((w) => w.id === stone);
+  const def = WAYSTONES[currentRegion(state)]?.find((w) => w.id === stone);
   const pos = getComp(state.entities, who, 'pos');
   if (!def || !pos) return 0;
   const dx = pos.x / SUBPX / TILE - def.x;
@@ -61,7 +61,7 @@ export function travelCost(state: SimState, who: EntityId, stone: string): numbe
 
 /** Whether the avatar may travel to `stone` now. */
 export function travelBlock(state: SimState, who: EntityId, stone: string): TravelBlock | null {
-  const region = state.region ?? NO_REGION;
+  const region = currentRegion(state);
   const def = WAYSTONES[region]?.find((w) => w.id === stone);
   const pos = getComp(state.entities, who, 'pos');
   const f = getComp(state.entities, who, 'fighter');
@@ -88,7 +88,7 @@ export function travelBlock(state: SimState, who: EntityId, stone: string): Trav
 /** Moves the avatar to just south of an attuned stone. Returns whether it went. */
 export function travelTo(state: SimState, who: EntityId, stone: string): boolean {
   if (travelBlock(state, who, stone) !== null) return false;
-  const region = state.region ?? NO_REGION;
+  const region = currentRegion(state);
   const def = WAYSTONES[region]?.find((w) => w.id === stone);
   const pos = getComp(state.entities, who, 'pos');
   const vel = getComp(state.entities, who, 'vel');

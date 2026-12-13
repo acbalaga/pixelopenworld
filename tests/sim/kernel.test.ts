@@ -20,7 +20,7 @@ const script = (t: number): unknown[] =>
       ? [{ type: 'move', dir: null }]
       : [];
 
-function run(seed: number, from: number, to: number, state = createDemoState(seed, 50)) {
+function run(seed: number, from: number, to: number, state = createDemoState(seed, 50, 'slice')) {
   for (let t = from; t < to; t++) step(state, { commands: script(t) });
   return state;
 }
@@ -40,7 +40,7 @@ describe('determinism', () => {
   });
 
   it('events are cleared each tick and do not affect the hash', () => {
-    const s = createDemoState(3, 20);
+    const s = createDemoState(3, 20, 'slice');
     for (let i = 0; i < 2000; i++) step(s, { commands: [] });
     const h = hashState(s);
     s.events.list.push({ type: 'bounce', id: 0, axis: 'x' });
@@ -111,7 +111,7 @@ describe('commands', () => {
     expect(validateCommand({ type: 'move', dir: 9 }).ok).toBe(false);
     expect(validateCommand({ type: 'fly' }).ok).toBe(false);
     expect(validateCommand(null).ok).toBe(false);
-    const s = createDemoState(1, 1);
+    const s = createDemoState(1, 1, 'slice');
     expect(
       step(s, {
         commands: [

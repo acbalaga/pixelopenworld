@@ -29,7 +29,7 @@ const map = (): Loaded => (baked ??= loadDawnmeadow());
 /** A walkable tile of the zone, nearest the middle of its first sketch chunk. */
 export function zoneStart(zone: string): { x: number; y: number } {
   const L = map();
-  const s = createDemoState(1, 0);
+  const s = createDemoState(1, 0, 'slice');
   s.region = 'dawnmeadow';
   let best: { x: number; y: number; d: number } | null = null;
   for (let cy = 0; cy < L.h / CHUNK_TILES; cy++)
@@ -55,7 +55,7 @@ export function zoneStart(zone: string): { x: number; y: number } {
 /** A character who may Patrol `zone`, stood in it on the baked map, at par for tier 1. */
 export function patrolGame(zone: string, seed: number): { s: SimState; me: number } {
   const L = map();
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.region = 'dawnmeadow';
   s.world = L.grid;
   s.stream = newStream(L.grid, true);

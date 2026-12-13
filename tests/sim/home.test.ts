@@ -48,7 +48,7 @@ function inRoom(
   fx = 2,
   fy = 2,
 ): { s: SimState; me: number; events: SimEvent[]; tick: (...c: Command[]) => void } {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = OPEN;
   s.region = 'dawnmeadow';
   const me = createAvatar(s, 0, 0);

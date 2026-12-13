@@ -13,7 +13,7 @@ import { createDemoState } from '../../src/sim/state';
 const books = Object.entries(PATTERN_BOOKS);
 
 function bagged(item: string): { s: ReturnType<typeof createDemoState>; me: number; slot: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
   give(s, me, item, 1, 'start');

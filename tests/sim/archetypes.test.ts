@@ -76,7 +76,7 @@ interface Arena {
   run: (n: number) => void;
 }
 function arena(wall = false): Arena {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = grid(wall);
   const me = createAvatar(s, feetAt(30, 30).x, feetAt(30, 30).y);
   s.entities.comps.avatar[me]!.facing = 2;

@@ -25,7 +25,7 @@ function gridWith(block: { x: number; y: number; on: boolean }): SimState['world
 }
 
 function world(block: { x: number; y: number; on: boolean }): SimState {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   s.world = gridWith(block);
   createAvatar(s, px(SQUARE.x), px(SQUARE.y));
   s.clock = { nowMs: EVENING, epochMs: EVENING - 5 * 86_400_000, tzOffsetMin: 0 };
@@ -60,7 +60,7 @@ describe('open spots', () => {
   });
 
   it('skips a one-tile pocket inside a building', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     // Everything solid except one pocket tile at (5, 5) and open ground from x >= 8.
     s.world = {
       solidAt: (tx: number, ty: number): number => (tx >= 8 || (tx === 5 && ty === 5) ? 0 : 1),

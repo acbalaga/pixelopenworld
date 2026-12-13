@@ -14,7 +14,7 @@ describe('miniboss rematch', () => {
     const def = SPAWNERS['spawner.old_bramblehide']!;
     expect(def.respawn).toBeLessThanOrEqual(60 * TPS);
 
-    let s = createDemoState(5, 0);
+    let s = createDemoState(5, 0, 'slice');
     s.world = OPEN;
     const f = feetAt(10, 10);
     const me = createAvatar(s, f.x, f.y);
@@ -32,6 +32,7 @@ describe('miniboss rematch', () => {
 
     // Logging out and back in keeps the timer.
     s = deserializeState(serializeState(s), OPEN);
+    s.region = 'slice';
     run(Math.ceil(def.respawn / 2) + 2);
     expect(members()).toBe(1);
   });

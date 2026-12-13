@@ -45,7 +45,7 @@ describe('origins are data and give nothing but flavor', () => {
     for (const o of Object.values(ORIGINS)) {
       const seen = new Set<string>();
       for (let seed = 1; seed <= 1000; seed++) {
-        const s = createDemoState(seed, 0);
+        const s = createDemoState(seed, 0, 'slice');
         const w = chooseWake(s, o.wakes);
         expect(o.wakes, `${o.id} seed ${seed}`).toContain(w.id);
         seen.add(w.id);
@@ -57,7 +57,7 @@ describe('origins are data and give nothing but flavor', () => {
 
   it('a new character is identical across origins apart from position, look and the origin id', () => {
     const make = (origin: string): string => {
-      const s = createDemoState(777, 0);
+      const s = createDemoState(777, 0, 'slice');
       // Where it wakes follows the origin. Everything below is masked or must match.
       const wake = chooseWake(s, wakesFor(origin));
       const me = createAvatar(s, px(wake.x * TILE + 8), px(wake.y * TILE + 14), 'Same_1', origin);
@@ -71,7 +71,7 @@ describe('origins are data and give nothing but flavor', () => {
     const base = make(DEFAULT_ORIGIN);
     for (const id of ORIGIN_IDS) expect(make(id), id).toBe(base);
     // And the avatar really does carry the chosen origin.
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     const me = createAvatar(s, 0, 0, 'X_1', 'origin.farmhand');
     expect(s.entities.comps.avatar[me]!.origin).toBe('origin.farmhand');
     for (const id of WAKE_IDS) expect(WAKE_POINTS[id]).toBeDefined();

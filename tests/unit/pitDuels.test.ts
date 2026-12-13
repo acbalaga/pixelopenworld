@@ -51,7 +51,7 @@ const PIT_IDX = PLACE_LIST.indexOf(PIT.place);
 
 /** A world with the Pit open and the avatar standing in its hall (POW-M6-21), just inside the arch. */
 function world(seed: number): { s: SimState; me: number } {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
   s.region = 'dawnmeadow';

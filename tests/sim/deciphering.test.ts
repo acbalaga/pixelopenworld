@@ -15,7 +15,7 @@ const TABLETS = loadDawnmeadow().objects.filter((o) => FIXTURES[o.kind]?.type ==
 const MANUALS = Object.values(ITEMS).filter((i) => i.manual);
 
 function rig(): { s: SimState; me: number; ids: number[] } {
-  const s = createDemoState(51, 0);
+  const s = createDemoState(51, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(5, 5);
   const me = createAvatar(s, f.x, f.y);

@@ -34,7 +34,7 @@ import type { Storage } from '../../src/sim/state';
 const base = ITEMS_BALANCE.storage.slots;
 
 function withPieces(...pieces: string[]): SimState {
-  const s = createDemoState(1, 0);
+  const s = createDemoState(1, 0, 'slice');
   const room = (s.home.rooms['interior.inn_room'] ??= []);
   pieces.forEach((piece, i) => room.push({ piece, x: i, y: 0, rot: 0, e: 0 }));
   return s;
@@ -77,7 +77,7 @@ describe('the filters', () => {
 
 describe('the sizes', () => {
   it('general is the square chest and the inn room chest; the others start at none', () => {
-    expect(storageCaps(createDemoState(1, 0))).toEqual({
+    expect(storageCaps(createDemoState(1, 0, 'slice'))).toEqual({
       general: base + 8,
       pantry: 0,
       wardrobe: 0,

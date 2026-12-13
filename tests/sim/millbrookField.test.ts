@@ -35,7 +35,7 @@ function seasonStart(season: Season): number {
 
 /** A field hand with coin, tools and the given Farming points. Nothing is leased yet. */
 function hand(points: number): { s: SimState; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   s.world = OPEN;
   s.weatherOverride = 'clear';
   s.worldTick = seasonStart('spring');

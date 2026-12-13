@@ -780,7 +780,10 @@ export interface SimState {
   events: EventQueue;
   /** Transient. The tile collision source for the current area. Null in demos with no map. */
   world: CollisionGrid | null;
-  /** Transient. The region being played, for its weather table. Absent means the slice. */
+  /**
+   * Transient. The region being played (its rooms, weather and content). Set by whoever makes or
+   * loads the state; absent is an error, never a default (POW-M8-00).
+   */
   region?: string;
   /** Transient. Dev only: forces the weather, for screenshots and tests. */
   weatherOverride?: import('../content/balance/time').Weather;
@@ -836,8 +839,11 @@ export const COMPONENT_KEYS: readonly (keyof Components)[] = [
 /** Demo box size in sub-pixel units. */
 export const DEMO_BOX: Vec = { x: px(1024), y: px(1024) };
 
-/** Creates a demo state with `entityCount` entities drifting in the box. */
-export function createDemoState(seed: number, entityCount: number): SimState {
+/**
+ * Creates a demo state with `entityCount` entities drifting in the box, playing `region`. The
+ * region has no default (POW-M8-00): whoever makes a state says where it is.
+ */
+export function createDemoState(seed: number, entityCount: number, region: string): SimState {
   const state: SimState = {
     seed: seed >>> 0,
     tick: 0,
@@ -865,6 +871,7 @@ export function createDemoState(seed: number, entityCount: number): SimState {
     husbandry: newHusbandry(),
     events: createEventQueue(),
     world: null,
+    region,
   };
   for (let i = 0; i < entityCount; i++) {
     const id = spawn(state.entities);

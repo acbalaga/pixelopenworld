@@ -155,7 +155,7 @@ export async function startScene(canvas: HTMLCanvasElement): Promise<void> {
   const manifest = await loadBakedManifest<Manifest>();
   const atlas = await loadAtlas(manifest, { core: coreUrl });
   const n = Number(new URLSearchParams(location.search).get('n')) || 30;
-  const state = createDemoState(1, n);
+  const state = createDemoState(1, n, 'dawnmeadow');
   setComp(state.entities, 0, 'pos', { x: 512 * 256, y: 512 * 256 });
   setComp(state.entities, 0, 'vel', { x: 0, y: 0 });
 

@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 /**
  * The Tactics engine (POW-M7-05, design/06 Tactics). `decide` reads the sim and returns the same
  * commands a player's input would, so replays and saves need nothing new. Pure: it changes only
@@ -71,7 +72,7 @@ export function tacticsRefused(state: SimState, who: EntityId): 'dungeon' | 'bos
   if (!p) return 'dungeon';
   const tx = Math.floor(p.x / 256 / TILE);
   const ty = Math.floor((p.y / 256 - 1) / TILE);
-  const room = roomAt(tx, ty, state.region ?? 'slice');
+  const room = roomAt(tx, ty, currentRegion(state));
   if (room && dungeonOfRoom(room.id)) return 'dungeon';
   const me = centerPx(state, who);
   if (!me) return 'dungeon';

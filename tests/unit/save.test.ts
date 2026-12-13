@@ -38,7 +38,7 @@ const LOOK: DollSpec = {
 };
 
 function game(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(10, 10);
   const me = createAvatar(s, f.x, f.y);

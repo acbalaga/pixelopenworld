@@ -25,7 +25,7 @@ const OPEN = { solidAt: (): number => 0 };
 
 /** A state with open ground, an avatar at (x, y) px, and the clock set. */
 function world(seed: number, at: { x: number; y: number }): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   createAvatar(s, px(at.x), px(at.y));
   s.clock = { nowMs: EVENING, epochMs: EVENING - 5 * 86_400_000, tzOffsetMin: 0 };
@@ -233,7 +233,7 @@ describe('walking', () => {
 
 describe('profile card', () => {
   it('shows handle, guild and three top skills by band, never exact points', () => {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     const card = profileOf(s, 12); // Marrow
     expect(card.handle).toBe('Marrow');
     expect(card.guild).toBe(2);

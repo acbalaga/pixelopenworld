@@ -33,7 +33,7 @@ import { spawnFixture } from '../../src/sim/systems/fixtures';
 const OPEN = { solidAt: (): number => 0 };
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   return { s, me: createAvatar(s, f.x, f.y) };

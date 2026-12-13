@@ -12,7 +12,7 @@ import {
 import { sanitizeSettings } from '../../src/platform/settingsStorage';
 
 function fresh(): { s: ReturnType<typeof createDemoState>; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   const f = feetAt(30, 30);
   return { s, me: createAvatar(s, f.x, f.y, 'Sim_1') };
 }

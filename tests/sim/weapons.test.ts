@@ -29,7 +29,7 @@ interface Rig {
 
 /** An arena with the avatar at tile (20, 20), a log of every event, and a chosen scheme. */
 function rig(scheme: 'flow' | 'classic' = 'flow'): Rig {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

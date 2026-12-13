@@ -42,7 +42,7 @@ for (const [name, v] of files) {
 
 describe('the crates', () => {
   const setup = () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     const me = createAvatar(s, px(10 * 16 + 8), px(11 * 16 + 16));
     getComp(s.entities, me, 'avatar')!.facing = 0;
@@ -70,7 +70,7 @@ describe('the crates', () => {
     interactFixture(s, me);
     const delta = captureDelta(s, id, 'fixture', 'fixture.pit_crates', 10, 10);
     expect(delta).not.toBeNull();
-    const t = createDemoState(5, 0);
+    const t = createDemoState(5, 0, 'slice');
     const again = spawnFixture(t, 'fixture.pit_crates', 10, 10);
     expect(getComp(t.entities, again, 'body')!.solid).toBe(true);
     applyDelta(t, again, delta!);
@@ -215,14 +215,14 @@ describe('the rumors', () => {
   });
 
   it('count a visit to the quarry as having been there', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     const q = PLACE_SPOTS[PIT.visitPlace]!.rect;
     createAvatar(s, px(q.x * 16 + 8), px(q.y * 16 + 8));
     expect(hasFlag(s, PIT.flags.quarry)).toBe(false);
     s.tick = 30;
     pitSystem(s);
     expect(hasFlag(s, PIT.flags.quarry)).toBe(true);
-    const far = createDemoState(5, 0);
+    const far = createDemoState(5, 0, 'slice');
     createAvatar(far, px(20 * 16), px(20 * 16));
     far.tick = 30;
     pitSystem(far);
@@ -234,7 +234,7 @@ const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const START = (MON + 2) * 86_400_000 + 8 * 3_600_000;
 
 function world(seed: number): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   createAvatar(s, px(192 * 16 + 8), px(193 * 16 + 8));
   s.weatherOverride = 'clear';

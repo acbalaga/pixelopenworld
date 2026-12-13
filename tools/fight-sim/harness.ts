@@ -204,7 +204,7 @@ export interface ScriptResult extends FightResult {
 export function runScript(o: ScriptOptions): ScriptResult {
   const { build, tier, rank, seed, start, encounters } = o;
   let creature = encounters[0]!.creature;
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   // Time-to-kill targets are for clear weather. Weather has its own tests (M4-09).
   s.weatherOverride = 'clear';
   s.world = OPEN;

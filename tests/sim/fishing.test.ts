@@ -43,7 +43,7 @@ interface Rig {
 
 /** An avatar at tile (tx, ty) with a node of `kind` one step east. */
 function rig(seed: number, kind: string, tx = 20, ty = 20): Rig & { node: number } {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(tx, ty);
   const me = createAvatar(s, f.x, f.y);
@@ -69,7 +69,7 @@ function rig(seed: number, kind: string, tx = 20, ty = 20): Rig & { node: number
 
 describe('the fight', () => {
   it('holding the line lifts the marker and letting go lets it sink', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     const up = newFight(false);
     up.item = 'item.fish_river';
     up.phase = 'reel';
@@ -87,7 +87,7 @@ describe('the fight', () => {
   });
 
   it('the catch bar rises in the band, falls outside it, and a full bar lands the fish', () => {
-    const s = createDemoState(2, 0);
+    const s = createDemoState(2, 0, 'slice');
     const f = newFight(false);
     f.item = 'item.fish_river';
     f.phase = 'reel';
@@ -122,7 +122,7 @@ describe('the fight', () => {
   });
 
   it('a fight that runs out of time is lost', () => {
-    const s = createDemoState(2, 0);
+    const s = createDemoState(2, 0, 'slice');
     const f = newFight(false);
     f.item = 'item.fish_river';
     f.phase = 'reel';
@@ -224,7 +224,7 @@ describe('the table', () => {
   });
 
   it('every fish can be caught: its water has a spot, and its phase, season and weather all occur together', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.region = 'dawnmeadow';
     // Two years of days, each sampled at the middle of every phase.
     const seen = new Set<string>();
@@ -255,7 +255,7 @@ describe('the table', () => {
   });
 
   it('a spot never runs dry: some fish is open in every phase, season and weather', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     for (const w of WATERS) {
       const node = Object.values(NODES).find((n) => n.water === w)!;
       expect(
@@ -435,6 +435,7 @@ describe('the fight and the save', () => {
       if (split) {
         const s2 = deserializeState(serializeState(r.s));
         s2.world = OPEN;
+        s2.region = 'slice';
         r = { ...r, s: s2, tick: r.tick };
         const offset = r.offset;
         r.tick = (...cmds) => {

@@ -47,7 +47,7 @@ const FOOD = 'item.dish_bread';
 const SQUARE = standPx(0, PLACE_LIST.indexOf('hearthford.square'))!;
 
 function world(seed: number, at = SQUARE): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   s.weatherOverride = 'clear';
   createAvatar(s, px(at.x), px(at.y));

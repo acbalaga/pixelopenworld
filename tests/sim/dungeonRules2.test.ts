@@ -10,7 +10,7 @@ import { tideLow } from '../../src/sim/time';
 
 const OPEN = { solidAt: (): number => 0 };
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(10, 10);
   return { s, me: createAvatar(s, f.x, f.y) };

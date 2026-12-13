@@ -43,7 +43,7 @@ const OPEN = { solidAt: (): number => 0 };
 
 /** A keeper: an avatar with coin, a can, both pens leased for four weeks, at the start of a day. */
 function keeper(o: { seed?: number; points?: number } = {}): { s: SimState; me: number } {
-  const s = createDemoState(o.seed ?? 3, 0);
+  const s = createDemoState(o.seed ?? 3, 0, 'slice');
   s.world = OPEN;
   s.weatherOverride = 'clear';
   s.worldTick = dayStart(10) + 100;
@@ -307,7 +307,7 @@ describe('bond and the bond bonus', () => {
 
 describe('pens, the lease and buying', () => {
   it('Edda leases pens by the week, a choice shows only when it can be paid, and the pen lease is a coin sink', () => {
-    const s = createDemoState(4, 0);
+    const s = createDemoState(4, 0, 'slice');
     s.world = OPEN;
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
@@ -342,7 +342,7 @@ describe('pens, the lease and buying', () => {
   });
 
   it('nothing is bought without a leased pen, and nothing is paid', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.world = OPEN;
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
@@ -423,7 +423,7 @@ describe('pens, the lease and buying', () => {
 
 describe('reaching a pen', () => {
   it('its inside and its fence ring count, so a pen can be tended from outside, facing in', () => {
-    const s = createDemoState(6, 0);
+    const s = createDemoState(6, 0, 'slice');
     s.world = OPEN;
     spawnFixture(s, 'fixture.pen_1', 10, 10);
     // Inside is 10..14 by 10..13; the fence ring is one tile around it.

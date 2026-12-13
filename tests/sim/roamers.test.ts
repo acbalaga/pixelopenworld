@@ -66,7 +66,7 @@ function rig(minute: number): {
   run: (n: number, at?: number) => void;
   now: () => number;
 } {
-  const s = createDemoState(4, 0);
+  const s = createDemoState(4, 0, 'slice');
   s.world = OPEN;
   s.region = 'dawnmeadow';
   // The avatar waits far away: the boss only has to follow its schedule.

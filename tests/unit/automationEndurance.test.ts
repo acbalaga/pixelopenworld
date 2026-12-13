@@ -96,7 +96,7 @@ function stock(s: SimState, me: number, claim: string, item: string): void {
 
 /** The history: play on record, skills, coin, the Hedge Warden, a storehouse at tier 2, Renown 30. */
 function history(): { s: SimState; me: number; clock: Clock } {
-  const s = createDemoState(909, 0);
+  const s = createDemoState(909, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y, 'Bot_1');

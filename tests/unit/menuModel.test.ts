@@ -24,7 +24,7 @@ import {
 } from '../../src/ui/menu/model';
 
 function rig(): { s: SimState; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   const f = feetAt(10, 10);
   return { s, me: createAvatar(s, f.x, f.y) };
 }

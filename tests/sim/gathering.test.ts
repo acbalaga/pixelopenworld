@@ -32,7 +32,7 @@ interface Rig {
 }
 
 function rig(seed = 7): Rig {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
@@ -296,6 +296,7 @@ describe('respawn runs on the world clock', () => {
     const respawn = NODES['node.herb_patch']!.respawn;
     expect(node.readyAt).toBeGreaterThanOrEqual(r.s.worldTick + respawn - 40);
     const back = deserializeState(serializeState(r.s));
+    back.region = 'slice';
     const spent = back.entities.comps.node[id]!;
     expect(spent.readyAt).toBe(node.readyAt);
     // Just after the save: still spent. A world clock moved past the respawn: ready.
@@ -344,7 +345,7 @@ describe('variants: day phase, season, weather', () => {
   const items = (s: SimState): string[] => yieldsFor(test, s).map((y) => y.item);
 
   it('a yield restricted to dusk is on offer only at dusk', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.worldTick = find((t) => dayPhase(t) === 'day');
     expect(items(s)).not.toContain('item.fish_silver');
     s.worldTick = find((t) => dayPhase(t) === 'dusk');
@@ -373,7 +374,7 @@ describe('variants: day phase, season, weather', () => {
     expect(landed()).not.toContain('item.fish_trout');
   }, 60_000);
   it('a season restricts a yield, and weather is clear for now', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.worldTick = find((t) => seasonOf(t) === 'winter');
     expect(items(s)).toContain('item.coal');
     s.worldTick = find((t) => seasonOf(t) === 'spring');
@@ -381,7 +382,7 @@ describe('variants: day phase, season, weather', () => {
     expect(items(s)).not.toContain('item.clay');
   });
   it('a node never runs dry: with nothing open it falls back to the unrestricted yields', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     const only: NodeDef = {
       ...test,
       yields: [

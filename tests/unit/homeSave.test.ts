@@ -23,7 +23,7 @@ import { plainFor, tamper } from '../support/saves';
 
 describe('Room integrity (M6-07)', () => {
   function honest(): SavePlain {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

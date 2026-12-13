@@ -49,7 +49,9 @@ describe('Traveler identities', () => {
       return canonical([identitiesOf(999).map((t) => t), initialLives(999)]);
     };
     expect(run()).toBe(run());
-    expect(serializeState(createDemoState(999, 0))).toBe(serializeState(createDemoState(999, 0)));
+    expect(serializeState(createDemoState(999, 0, 'slice'))).toBe(
+      serializeState(createDemoState(999, 0, 'slice')),
+    );
   });
 
   it('has no duplicate handles, no blocklist hit and no content name across 1,000 seeds', () => {
@@ -265,7 +267,7 @@ describe('the binary Traveler encoding', () => {
 
 describe('the state and the save', () => {
   it('round trips the lives through the sim text', () => {
-    const s = createDemoState(4242, 0);
+    const s = createDemoState(4242, 0, 'slice');
     s.travelers[3]!.coin += 17;
     s.travelers[200]!.memory.push({ kind: 2, subject: 9, day: 5 });
     const back = deserializeState(serializeState(s));
@@ -274,7 +276,7 @@ describe('the state and the save', () => {
   });
 
   it('has traveler totals in the summary', () => {
-    const s = createDemoState(4242, 0);
+    const s = createDemoState(4242, 0, 'slice');
     const d = deriveSummary(s, 0);
     expect(d.travelerPoints).toBeGreaterThan(0);
     expect(d.travelerCoin).toBe(s.travelers.reduce((a, l) => a + l.coin, 0));

@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 /**
  * The map (POW-M4-06). Each tick the avatar uncovers the fog around it, by a radius that grows
  * with Cartography, and Cartography earns XP for every block uncovered for the first time (once
@@ -18,11 +19,9 @@ import type { SimState } from '../state';
 import { blockOf, countRevealed, revealDisc, revealRadius, type Fog } from '../world/fog';
 
 const TILE = 16;
-/** Key of the fog kept when no region is named (the slice, tests). */
-export const NO_REGION = 'slice';
 
 /** The fog of the region being played. Made on first use. */
-export function regionFog(state: SimState, region: string = state.region ?? NO_REGION): Fog {
+export function regionFog(state: SimState, region: string = currentRegion(state)): Fog {
   return (state.map.fog[region] ??= {});
 }
 
@@ -35,7 +34,7 @@ export function mapSystem(state: SimState): void {
     const pos = getComp(state.entities, who, 'pos');
     const f = getComp(state.entities, who, 'fighter');
     if (!pos || f?.state === 'dead') continue;
-    const region = state.region ?? NO_REGION;
+    const region = currentRegion(state);
     const bx = blockOf(Math.floor(pos.x / SUBPX / TILE));
     const by = blockOf(Math.floor((pos.y / SUBPX - 1) / TILE));
     const r = revealRadius(pointsOf(state, who, 'skill.cartography'));

@@ -40,7 +40,7 @@ export interface Rig {
 
 /** The avatar at tile (20, 20) facing east. `giver` stands behind them; whoever is wanted ahead is `front`. */
 export function rig(giver: string, night = false): Rig {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = OPEN;
   if (night) s.tick = NIGHT_TICK;
   const f = feetAt(20, 20);

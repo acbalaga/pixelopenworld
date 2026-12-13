@@ -34,7 +34,7 @@ interface Rig {
 /** Everything a Routine of `key` needs, at Apprentice, with a measured rate of 24 units an hour. */
 function rig(key: string, seed = 5): Rig {
   const def = ACTIVITIES[key] as ActivityDef;
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

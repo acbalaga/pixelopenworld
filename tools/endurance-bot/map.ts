@@ -120,7 +120,7 @@ bfs(wake.x, wake.y, (x, y) => {
 });
 const totalBlocks = (W / 4) * (H / 4);
 
-const s = createDemoState(7, 0);
+const s = createDemoState(7, 0, 'slice');
 s.region = REGION;
 s.world = g;
 s.stream = newStream(g, FOES);

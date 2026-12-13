@@ -7,7 +7,7 @@ import { createDemoState } from '../../src/sim/state';
 import { finished, knownRecipes, underWay } from '../../src/ui/menu/journalModel';
 
 function world() {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   return { s, me, j: s.entities.comps.journal[me]!, inv: s.entities.comps.inventory[me]! };
 }

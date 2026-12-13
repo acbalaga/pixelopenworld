@@ -20,7 +20,7 @@ const ctx: MapContext = {
 };
 
 function game(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.region = 'dawnmeadow';
   s.world = { solidAt: () => 0 };
   const f = feetAt(185, 160);

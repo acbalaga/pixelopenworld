@@ -53,7 +53,7 @@ export class Run {
   private lastCommit = 0;
 
   constructor(seed: number) {
-    this.s = createDemoState(seed, 0);
+    this.s = createDemoState(seed, 0, 'slice');
     this.s.world = OPEN;
     const f = feetAt(30, 30);
     this.me = createAvatar(this.s, f.x, f.y, 'Bot_1');

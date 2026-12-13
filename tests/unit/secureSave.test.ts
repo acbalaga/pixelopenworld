@@ -40,7 +40,7 @@ const LOOK: DollSpec = {
 };
 
 function playedState(): SimState {
-  const s = createDemoState(4, 0);
+  const s = createDemoState(4, 0, 'slice');
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y, 'Sealed_1');
   addItem(s.entities.comps.inventory[me]!, 'item.sunwort', 4);

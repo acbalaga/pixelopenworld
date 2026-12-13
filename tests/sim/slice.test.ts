@@ -35,7 +35,7 @@ const STEP: Record<Dir, [number, number]> = { 0: [0, -1], 2: [1, 0], 4: [0, 1], 
 
 /** The slice world with every fixture, no creatures, and the avatar on the player spawn. */
 function world(): Bot {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   s.world = new TileWorld(chunks);
   for (const o of objects) if (FIXTURES[o.kind]) spawnFixture(s, o.kind, o.x, o.y);
   const sp = at('spawn.player');

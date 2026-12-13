@@ -4,7 +4,7 @@ import { step } from '../../src/sim/step';
 
 // Not part of `verify` (timing depends on the machine). Run with `npm run bench`.
 it('tick cost, 500 demo entities', () => {
-  const state = createDemoState(1, 500);
+  const state = createDemoState(1, 500, 'slice');
   for (let i = 0; i < 500; i++) step(state, { commands: [] });
   const N = 3000;
   const samples: number[] = [];

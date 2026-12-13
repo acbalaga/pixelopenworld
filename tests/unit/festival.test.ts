@@ -90,7 +90,7 @@ interface Rig {
 }
 
 function rig(opts: { tick?: number; at?: { x: number; y: number } } = {}): Rig {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = NO_SOLID;
   s.region = 'dawnmeadow';
   const at = opts.at ?? { x: 192, y: 193 };
@@ -483,7 +483,7 @@ describe('entering contests', () => {
     expect(s.friends.points['npc.cook']).toBe(pts);
     expect(heartsOf(s, 'npc.cook')).toBe(hearts);
     // The call itself is M6-09's.
-    const t = createDemoState(5, 0);
+    const t = createDemoState(5, 0, 'slice');
     t.world = NO_SOLID;
     const m = createAvatar(t, 0, 0);
     friendFair(t, m);

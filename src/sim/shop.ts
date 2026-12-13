@@ -1,3 +1,4 @@
+import { currentRegion } from './region';
 import { MARKET } from '../content/balance/market';
 import { setClerkPaid, startClerk } from './automation/migrate';
 import { recordManual } from './automation/rate';
@@ -222,7 +223,7 @@ export function inHub(state: SimState, who: EntityId): boolean {
   const ty = Math.floor((p.y / 256 - 1) / 16);
   const h = P.hub;
   if (tx >= h.x0 && tx < h.x1 && ty >= h.y0 && ty < h.y1) return true;
-  return isOwnHouse(state, roomAt(tx, ty, state.region ?? 'slice')?.id);
+  return isOwnHouse(state, roomAt(tx, ty, currentRegion(state))?.id);
 }
 
 const linesOf = (state: SimState, v: Venue): ShopLine[] => state.shop[v];

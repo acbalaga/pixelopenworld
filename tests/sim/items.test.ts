@@ -44,7 +44,7 @@ interface Rig {
 
 /** The avatar at tile (20, 20), facing south, with a log of every event. */
 function rig(): Rig {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

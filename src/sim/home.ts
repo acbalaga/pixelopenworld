@@ -1,3 +1,4 @@
+import { currentRegion } from './region';
 import { furnKind } from '../content/furniture/fixtures';
 import { PIECE_BY_ID, PIECE_BY_ITEM, type PieceDef } from '../content/furniture/pieces';
 import { FIXTURES } from '../content/world/fixtures';
@@ -112,7 +113,7 @@ export function interiorOf(state: SimState, who: EntityId): Interior | null {
   if (!p) return null;
   const tx = Math.floor(p.x / 256 / TILE);
   const ty = Math.floor((p.y / 256 - 1) / TILE);
-  const room = roomAt(tx, ty, state.region ?? 'slice');
+  const room = roomAt(tx, ty, currentRegion(state));
   return INTERIORS.find((i) => i.roomId === room?.id) ?? null;
 }
 

@@ -50,7 +50,7 @@ interface Rig {
 
 /** The avatar at tile (20, 20) with Brin one tile north, a purse of coin, and a log of events. */
 function rig(seed = 7, coin = 500): Rig {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   s.entities.comps.avatar[me]!.coin = coin;

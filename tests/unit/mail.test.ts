@@ -41,7 +41,7 @@ const gift = (day = 100) => ({
 });
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(9, 0);
+  const s = createDemoState(9, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const me = createAvatar(s, px(100), px(100));
   return { s, me };

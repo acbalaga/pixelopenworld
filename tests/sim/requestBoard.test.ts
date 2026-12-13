@@ -166,7 +166,7 @@ interface Rig {
 
 /** A region with a herb patch, a Mossling spawner, a shopkeeper with an empty shelf, and a board in front. */
 function boardRig(): Rig {
-  const s = createDemoState(21, 0);
+  const s = createDemoState(21, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

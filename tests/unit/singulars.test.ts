@@ -28,7 +28,7 @@ function at(day: number, phase: DayPhase): number {
 }
 
 function game(): { s: SimState; me: number } {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.region = 'dawnmeadow';
   s.world = { solidAt: () => 0 };
   const f = feetAt(300, 300);

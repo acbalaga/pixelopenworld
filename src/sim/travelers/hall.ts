@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 import { PIT_DUELS } from '../../content/balance/pit';
 import { PIT } from '../../content/balance/travelers';
 import { HALL_LEDGE, PIT_HALL } from '../../content/world/interiors';
@@ -27,7 +28,7 @@ export function hallActive(state: SimState): boolean {
   const room = roomAt(
     Math.floor(p.x / SUBPX / TILE),
     Math.floor((p.y / SUBPX - 1) / TILE),
-    state.region ?? 'slice',
+    currentRegion(state),
   );
   return room !== null && room.id === PIT_HALL.roomId;
 }

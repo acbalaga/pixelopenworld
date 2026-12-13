@@ -7,7 +7,7 @@ import { committed, warnMarkers } from '../../src/render/warning';
 
 describe('warning markers', () => {
   it('a warning draws the territory edge around home, and a chase commit draws a "!"', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.world = { solidAt: () => 0 };
     const f = feetAt(30, 30);
     const me = createAvatar(s, f.x, f.y);

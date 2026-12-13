@@ -14,7 +14,7 @@ import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { kill } from '../../src/sim/combat/fighter';
 
 function fight(): { s: SimState; me: number; boss: number; log: SimEvent[] } {
-  const s = createDemoState(21, 0);
+  const s = createDemoState(21, 0, 'slice');
   const me = createAvatar(s, px(200), px(300));
   const boss = spawnBoss(s, 'boss.sample', 300, 300);
   return { s, me, boss, log: [] };

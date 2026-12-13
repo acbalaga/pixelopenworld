@@ -94,7 +94,7 @@ describe('schema 16 to 17 migration (requests v2)', () => {
 
 describe('Renown from Trials', () => {
   it('passing a Trial raises the home region by the amount in balance', () => {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
     expect(renownIn(s, me, RB.homeRegion)).toBe(0);
     expect(passTrial(s, me, 'trial.blades.15')).toBe(true);

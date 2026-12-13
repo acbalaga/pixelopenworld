@@ -203,7 +203,7 @@ const EVENING = (MON + 2) * 86_400_000 + 20 * 3_600_000;
 const OPEN = { solidAt: (): number => 0 };
 
 function world(seed: number): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   createAvatar(s, px(192 * 16 + 8), px(193 * 16 + 8));
   s.worldTick = 9000;

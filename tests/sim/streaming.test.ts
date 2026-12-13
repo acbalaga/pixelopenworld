@@ -34,7 +34,7 @@ function strip(n: number): TileWorld {
 }
 
 function game(n: number, atChunk: number) {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   const w = strip(n);
   s.world = w;
   s.stream = newStream(w, false);
@@ -187,7 +187,7 @@ describe('daily spawners across a chunk leaving and returning', () => {
       if (cx === 0) c.objects.push({ x: 8, y: 8, kind: 'spawner.test_daily2' });
       chunks.push(c);
     }
-    const s = createDemoState(7, 0);
+    const s = createDemoState(7, 0, 'slice');
     const w = new TileWorld(chunks);
     s.world = w;
     s.stream = newStream(w, true);

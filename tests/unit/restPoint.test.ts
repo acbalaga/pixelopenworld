@@ -11,7 +11,7 @@ import type { Command } from '../../src/sim/kernel/commands';
 
 /** Rest points in the wild are used from the front, and a night there is a short Rested (POW-M5-25). */
 function world(withCamp: boolean): { s: SimState; me: number; camp: number | null } {
-  const s = createDemoState(1, 0);
+  const s = createDemoState(1, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y);

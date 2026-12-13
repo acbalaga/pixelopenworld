@@ -30,7 +30,7 @@ interface Rig {
 
 /** An avatar at tile (20, 20) facing south, with the station of `kind` (or nothing) one tile south. */
 function rig(kind: string | null, seed = 7): Rig {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   const r: Rig = {

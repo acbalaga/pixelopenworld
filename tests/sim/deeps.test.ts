@@ -11,7 +11,7 @@ import { validateDungeon } from '../../tools/bake-world/validateDungeon';
 
 const OPEN = { solidAt: (): number => 0 };
 function world(): { s: SimState; me: number; run: (n: number) => void } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(10, 10);
   const me = createAvatar(s, f.x, f.y);

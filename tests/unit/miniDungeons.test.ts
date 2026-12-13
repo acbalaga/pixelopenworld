@@ -88,7 +88,7 @@ describe('Dawnmeadow mini-dungeons (M4-11)', () => {
 
 describe('scripted runs through the mini-dungeons', () => {
   function game(): { s: SimState; me: number } {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = grid;
@@ -137,7 +137,7 @@ describe('scripted run through the Undermill', () => {
     const { UNDERMILL_BUILT } = await import('../../src/content/world/dungeons/undermill');
     const { give } = await import('../../src/sim/items');
     const m = UNDERMILL_BUILT;
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = grid;
@@ -169,7 +169,7 @@ describe('scripted run through Stonecrop Deeps', () => {
     const { DEEPS_BUILT } = await import('../../src/content/world/dungeons/deeps');
     const { give } = await import('../../src/sim/items');
     const m = DEEPS_BUILT;
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = grid;
@@ -207,7 +207,7 @@ describe('entering and leaving a built dungeon', () => {
   };
   for (const d of BUILT_DUNGEONS) {
     it(`${d.def.id}: the avatar lands on open floor both ways, never inside a wall`, () => {
-      const s = createDemoState(5, 0);
+      const s = createDemoState(5, 0, 'slice');
       s.region = 'dawnmeadow';
       s.tick = 10_000;
       s.world = grid;

@@ -55,7 +55,7 @@ const DAY = 48 * TIME.ticksPerMinute;
 
 /** A state with the avatar, standing next to every person who is given a spot. */
 function world(...npcs: string[]): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   const me = createAvatar(s, 0, 0);
   for (const n of npcs) spawnNpc(s, n, 0, 0);
   s.worldTick = 10 * DAY;

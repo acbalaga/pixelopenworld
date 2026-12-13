@@ -21,7 +21,7 @@ import { plainFor, tamper } from '../support/saves';
 describe('Fishing integrity (M6-05)', () => {
   /** An honest save: a river fish and a carp landed, each with its record. */
   function fished(): SavePlain {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

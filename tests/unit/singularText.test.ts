@@ -17,7 +17,7 @@ import { chronicleLines, singularBanner } from '../../src/ui/menu/singularModel'
 const IDS = Object.keys(SINGULARS);
 
 function fresh() {
-  const s = createDemoState(2, 0);
+  const s = createDemoState(2, 0, 'slice');
   const f = feetAt(10, 10);
   return { s, me: createAvatar(s, f.x, f.y) };
 }

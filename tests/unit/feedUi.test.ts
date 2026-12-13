@@ -9,7 +9,7 @@ import { itemDetail } from '../../src/ui/menu/model';
 import { stepWorld } from '../../src/sim/step';
 
 function rig(): { s: SimState; me: number; place: (creature: string, px: number) => number } {
-  const s = createDemoState(9, 0);
+  const s = createDemoState(9, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y);

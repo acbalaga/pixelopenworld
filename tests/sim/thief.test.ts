@@ -12,7 +12,7 @@ import { createSpawner, spawnerSystem } from '../../src/sim/systems/spawner';
 import { thiefSystem } from '../../src/sim/systems/thief';
 
 function game(): { s: SimState; me: number; fox: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   const me = createAvatar(s, px(160), px(160));
   // A fox from Fox Hollow's spawner, which is the thief.
   const sp = createSpawner(s, 'spawner.dg_fox', 170, 150);

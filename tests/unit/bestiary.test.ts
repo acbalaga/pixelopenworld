@@ -13,7 +13,7 @@ import { bestiarySystem } from '../../src/sim/systems/bestiary';
 import { bestiaryView } from '../../src/ui/menu/bestiaryModel';
 
 function rig() {
-  const s = createDemoState(2, 0);
+  const s = createDemoState(2, 0, 'slice');
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y, 'Dex_1');
   return { s, me };

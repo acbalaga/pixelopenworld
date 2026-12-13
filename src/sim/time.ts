@@ -1,3 +1,4 @@
+import { currentRegion } from './region';
 import {
   DAYS_PER_SEASON,
   SEASONS,
@@ -89,7 +90,7 @@ export function calendarOf(tick: number): { day: number; season: Season; year: n
 
 /** The weather of the region on the day a tick falls in. */
 export function weatherOn(state: SimState, tick: number): Weather {
-  return state.weatherOverride ?? weatherFor(state.region ?? 'slice', state.seed, dayIndex(tick));
+  return state.weatherOverride ?? weatherFor(currentRegion(state), state.seed, dayIndex(tick));
 }
 
 /** The weather in the region now. */
@@ -105,7 +106,7 @@ export function weatherAt(state: SimState, x: number, y: number): Weather {
   const room = roomAt(
     Math.floor(x / 256 / 16),
     Math.floor((y / 256 - 1) / 16),
-    state.region ?? 'slice',
+    currentRegion(state),
   );
   return room && !room.outdoors ? 'clear' : currentWeather(state);
 }

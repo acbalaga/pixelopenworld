@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 import { SKILLS_BALANCE as B } from '../../content/balance/skills';
 import { isPatrolling } from '../patrol/state';
 import { TIME } from '../../content/balance/time';
@@ -117,7 +118,7 @@ function outdoorsNight(state: SimState, who: EntityId): void {
   const room = roomAt(
     Math.floor(p.x / SUBPX / TILE),
     Math.floor((p.y / SUBPX - 1) / TILE),
-    state.region ?? 'slice',
+    currentRegion(state),
   );
   if (!room?.outdoors) return;
   s.nightAcc += 1;
@@ -224,7 +225,7 @@ function camping(state: SimState, who: EntityId, eventCount: number): void {
   if (getComp(state.entities, who, 'fighter')?.state !== 'idle' || a.intent !== null || hurt)
     return stop();
   const { tx, ty } = feetTile(p);
-  const region = state.region ?? 'slice';
+  const region = currentRegion(state);
   if (!roomAt(tx, ty, region)?.outdoors || inSettlement(region, tx, ty)) return stop();
   const camp = campNear(state, tx, ty);
   if (camp === null) return stop();

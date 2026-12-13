@@ -20,7 +20,7 @@ const AFTER = WORLD_SYSTEMS.slice(WORLD_SYSTEMS.indexOf(skillsSystem) + 1);
 
 /** A state with an avatar, a few events of the kinds the late systems react to, and a fed fog. */
 function scripted(): SimState {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(40, 40);
   const me = createAvatar(s, f.x, f.y);

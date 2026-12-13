@@ -30,7 +30,7 @@ interface Rig {
 
 /** A player at Apprentice mining with proof and a measured rate, a hand, a claim with a pick in its crate. */
 function rig(o: { seed?: number; points?: number; proof?: boolean } = {}): Rig {
-  const s = createDemoState(o.seed ?? 5, 0);
+  const s = createDemoState(o.seed ?? 5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

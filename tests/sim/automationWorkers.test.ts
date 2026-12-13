@@ -37,7 +37,7 @@ const REAL_HOUR = A.hourTicks;
 
 /** A player at Apprentice mining with proof and a rate, and a claim with a pick in its crate. */
 function rig(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
@@ -219,7 +219,7 @@ describe('golem parts', () => {
     expect(tot).toEqual({ 'item.iron_ingot': 5, 'item.quartz': 2, 'item.copper_ingot': 2 });
   });
   it('join into a golem at a tinker bench with Tinkering 15 (POW-M7-20)', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.world = { solidAt: () => 0 };
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

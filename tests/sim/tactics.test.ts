@@ -19,7 +19,7 @@ const OPEN = {
 };
 
 function arena(): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.weatherOverride = 'clear';
   s.world = OPEN;
   const f = feetAt(30, 30);

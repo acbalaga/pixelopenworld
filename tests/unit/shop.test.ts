@@ -32,7 +32,7 @@ const ITEM = [...TRADEABLE.keys()][0] as string;
 
 /** A licensed player with a stall booked for the first `days` days and a clerk paid for as long. */
 function stalled(days = 8): { s: SimState; me: number } {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   const me = createAvatar(s, 0, 0);
   s.shop.license = true;
   for (let d = 0; d < days; d++) s.shop.rented.push({ day: d, slot: 0 });
@@ -206,7 +206,7 @@ describe('market-day sales follow the world clock (POW-M6-35)', () => {
 
 describe('listing expiry (POW-M6-11)', () => {
   it('an expired listing returns its items to the collection box, never lost', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     const me = createAvatar(s, 0, 0);
     earnCoin(s, me, 5000, 'seed');
     give(s, me, ITEM, 7, 'loot');

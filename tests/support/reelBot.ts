@@ -23,7 +23,7 @@ export function fight(
   lag: number,
   opts: { tier?: number; patient?: boolean } = {},
 ): boolean {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   const f = newFight(false);
   f.item = FISH_OF_DIFFICULTY[difficulty] as string;
   f.phase = 'reel';

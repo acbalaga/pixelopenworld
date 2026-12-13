@@ -51,7 +51,7 @@ describe('reachable blocks (POW-M6-29)', () => {
   });
 
   it('a walk over every reachable block reaches 100%, and one block short does not', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     const fog = regionFog(s, 'dawnmeadow');
     const list = reachableList();
@@ -65,7 +65,7 @@ describe('reachable blocks (POW-M6-29)', () => {
   });
 
   it('blocks outside the set never count', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     const fog = regionFog(s, 'dawnmeadow');
     let outside = 0;
@@ -78,7 +78,7 @@ describe('reachable blocks (POW-M6-29)', () => {
   });
 
   it('a manifest without the set keeps dividing by every block', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     revealBlock(regionFog(s, 'dawnmeadow'), 0, 0);
     const old: MapContext = { ...ctx };

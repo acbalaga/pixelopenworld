@@ -32,7 +32,7 @@ interface Arena {
 
 /** An arena with the avatar at tile (20, 20) and a log of every event. */
 function arena(scheme: 'flow' | 'classic' = 'flow'): Arena {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
@@ -674,7 +674,7 @@ describe('time to kill', () => {
 
 describe('a new character', () => {
   it('knows no technique at all, so nothing sits in a slot', () => {
-    const s = createDemoState(7, 0);
+    const s = createDemoState(7, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
     expect(fighter(s, me).slots).toEqual([null, null, null, null]);

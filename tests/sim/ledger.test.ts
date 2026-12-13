@@ -6,7 +6,7 @@ import { addXp, xpToNext } from '../../src/sim/skills';
 import { createDemoState, deserializeState, serializeState } from '../../src/sim/state';
 
 function fresh(): { s: ReturnType<typeof createDemoState>; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   const f = feetAt(5, 5);
   return { s, me: createAvatar(s, f.x, f.y) };
 }

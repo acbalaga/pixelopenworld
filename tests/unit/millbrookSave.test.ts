@@ -26,7 +26,7 @@ const M = F.millbrook;
 describe('Millbrook integrity (M6-25)', () => {
   /** An honest save: Millbrook leased, one plot tilled, one turnip crop harvested. */
   function farmed(): SavePlain {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     s.weatherOverride = 'clear';
     let t = 0;
@@ -123,7 +123,7 @@ describe('the save (M6-25)', () => {
   });
 
   it('Millbrook plots round trip through a save exactly', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     const at = feetAt(20, 20);
     const me = createAvatar(s, at.x, at.y);
