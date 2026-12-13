@@ -147,5 +147,62 @@ const dawnmeadow: TileDef[] = [
   solidTile('tile.door_open', { collision: 'none' }),
 ];
 
+/**
+ * Whisperwood's own tiles (POW-M8-02): the giant roots and their arches, bark walls under moss
+ * roofs, moss, ferns and mushrooms, the Root Walk's lantern posts, camp props and the far sights.
+ */
+const detailTile = (id: string): TileDef => ({
+  id,
+  sprite: id,
+  frame: 'base',
+  layer: 'detail',
+  collision: 'none',
+  tags: ['flammable'],
+});
+const whisperwood: TileDef[] = [
+  solidTile('tile.root_h'),
+  solidTile('tile.root_v'),
+  solidTile('tile.root_knot'),
+  {
+    id: 'tile.root_arch',
+    sprite: 'tile.root_arch',
+    frame: 'base',
+    layer: 'overhead',
+    collision: 'none',
+    tags: [],
+  },
+  ...['', '_window', '_door'].map((k) => solidTile(`tile.wall_bark${k}`, { tags: ['flammable'] })),
+  ...([0, 1] as const).flatMap((row) =>
+    (['l', 'm', 'r'] as const).map((col) => solidTile(`tile.roof_moss_${row}${col}`)),
+  ),
+  detailTile('tile.moss_0'),
+  detailTile('tile.moss_1'),
+  detailTile('tile.fern_0'),
+  detailTile('tile.fern_1'),
+  { ...detailTile('tile.mushroom_0'), tags: [] },
+  solidTile('tile.lantern_post'),
+  solidTile('tile.stilts'),
+  solidTile('tile.drying_rack', { tags: ['flammable'] }),
+  solidTile('tile.rack_fish', { tags: ['flammable'] }),
+  solidTile('tile.log_pile', { tags: ['flammable'] }),
+  solidTile('tile.stump', { collision: 'half_bottom', tags: ['flammable'] }),
+  solidTile('tile.target_straw', { tags: ['flammable'] }),
+  solidTile('tile.loom_cloth', { tags: ['flammable'] }),
+  solidTile('tile.white_stone'),
+  solidTile('tile.driftwood', { collision: 'half_bottom' }),
+  solidTile('tile.trough'),
+  solidTile('tile.reed_pole'),
+  solidTile('tile.bole_bark'),
+  solidTile('tile.bell_drowned'),
+  solidTile('tile.serpent_hump'),
+  solidTile('tile.ladder_bark'),
+];
+
 /** Terrain, props and generated nature tiles for the core group. */
-export const CORE_TILES: readonly TileDef[] = [...terrain, ...generated, ...slice, ...dawnmeadow];
+export const CORE_TILES: readonly TileDef[] = [
+  ...terrain,
+  ...generated,
+  ...slice,
+  ...dawnmeadow,
+  ...whisperwood,
+];

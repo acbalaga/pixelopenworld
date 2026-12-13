@@ -75,6 +75,12 @@ export const MAP_STRINGS = {
     stonecrop: 'Stonecrop Waystone',
     fernside: 'Fernside Waystone',
     cairnmoor: 'Cairnmoor Waystone',
+    mossgate: 'Mossgate Waystone',
+    barkhollow: 'Barkhollow Waystone',
+    glimmerpool: 'Glimmerpool Waystone',
+    wardens_lodge: "Wardens' Lodge Waystone",
+    eaves: 'Eaves Waystone',
+    fog_ring: 'Fog Ring Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

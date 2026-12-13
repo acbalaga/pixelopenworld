@@ -72,8 +72,8 @@ export const MAP_MARK = {
 function kindOfTile(def: string): number {
   if (/^tile\.(tree_|bush_)/.test(def)) return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
-  if (/^tile\.(wall_|fence_)/.test(def)) return Cell.Wall;
-  if (/^tile\.(rock|cave_wall)/.test(def)) return Cell.Rock;
+  if (/^tile\.(wall_|fence_|root_[hvk]|bole_)/.test(def)) return Cell.Wall;
+  if (/^tile\.(rock|cave_wall|white_stone)/.test(def)) return Cell.Rock;
   if (/^tile\.(crop_|hay_|reeds_)/.test(def)) return Cell.Crop;
   return Cell.Unknown;
 }

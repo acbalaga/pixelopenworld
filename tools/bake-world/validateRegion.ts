@@ -195,7 +195,16 @@ function validatePois(spec: RegionSpec, baked: Baked): string[] {
 }
 
 /** Settlement stamps, which count as a discoverable for the chunk they stand in. */
-const SETTLEMENT_STAMPS = new Set(['hearthford', 'millbrook', 'reedmouth', 'stonecrop']);
+const SETTLEMENT_STAMPS = new Set([
+  'hearthford',
+  'millbrook',
+  'reedmouth',
+  'stonecrop',
+  'mossgate',
+  'barkhollow',
+  'glimmerpool_camp',
+  'wardens_lodge',
+]);
 
 /**
  * Every land chunk holds at least one discoverable (regions/01 section 12): a point of interest,

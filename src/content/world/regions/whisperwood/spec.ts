@@ -1,0 +1,456 @@
+import { WAYSTONES } from '../../waystones';
+import {
+  BARKHOLLOW_STONE,
+  EAVES_STONE,
+  FOG_RING_STONE,
+  GLIMMER_STONE,
+  LODGE_STONE,
+  MOSSGATE_PARTS,
+  MOSSGATE_SIZE,
+  MOSSGATE_STONE,
+} from '../../stamps/whisperwood';
+import type { District, Placement, RegionSpec } from '../types';
+import { CHUNKS } from './zones';
+
+/*
+ * Whisperwood (POW-M8-02 part A, regions/02-whisperwood). 12 x 12 chunks. This file is
+ * authoritative for coordinates; the region doc is authoritative for intent, names and counts.
+ * Creatures, people, nodes and places of interest come with POW-M8-03; the canopy, the six
+ * landmarks and lanterns with POW-M8-02 part B.
+ */
+
+/** Biome by sketch letter. */
+const BIOME_OF: Record<string, string> = {
+  '^': 'r',
+  o: 'o',
+  c: 'o',
+  w: 'w',
+  W: 'w',
+  S: 'w',
+  r: 'o',
+  h: 'o',
+  L: 'l',
+  G: 'l',
+  B: 'l',
+  M: 'l',
+  g: 'x',
+  b: 'b',
+  e: 'e',
+  '1': 'e',
+  '2': 'e',
+  '3': 'e',
+  s: 'f',
+  P: 'f',
+  d: 's',
+  D: 's',
+  '~': 'x',
+};
+
+/** Elevation by sketch letter: the northern cliffs and the Greyfell scarp are a true wall; the Fern ledge steps up. */
+const HEIGHT_OF: Record<string, string> = { '^': '3', c: '1', '1': '1' };
+
+const ROWS = 12;
+
+/** A small stable hash, for the ragged edges between chunks and the sinkholes. */
+function hash(a: number, b: number, c: number, d: number): number {
+  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647) + d) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * Expands the chunk sketch to the 48 x 48 mask the baker wants (4 x 4 cells a chunk). A cell on a
+ * chunk's edge takes the neighbor's letter about a third of the time, so borders are ragged. In the
+ * Sinks about one cell in six is open water: the sinkholes.
+ */
+function masks(): { biomes: string[]; elevation: string[] } {
+  const letter = (cx: number, cy: number): string =>
+    (CHUNKS[Math.max(0, Math.min(ROWS - 1, cy))] as string)[
+      Math.max(0, Math.min(11, cx))
+    ] as string;
+  const biomes: string[] = [];
+  const elevation: string[] = [];
+  for (let y = 0; y < ROWS * 4; y++) {
+    let b = '';
+    let e = '';
+    for (let x = 0; x < 48; x++) {
+      const cx = Math.floor(x / 4);
+      const cy = Math.floor(y / 4);
+      let l = letter(cx, cy);
+      const ix = x % 4;
+      const iy = y % 4;
+      const nx = ix === 0 ? -1 : ix === 3 ? 1 : 0;
+      const ny = iy === 0 ? -1 : iy === 3 ? 1 : 0;
+      const pick = (dx: number, dy: number, salt: number): void => {
+        if ((dx !== 0 || dy !== 0) && hash(x, y, salt, 92) % 100 < 34) l = letter(cx + dx, cy + dy);
+      };
+      pick(nx, 0, 1);
+      pick(0, ny, 2);
+      let bio = BIOME_OF[l] ?? 'o';
+      if (l === 's' && hash(x, y, 3, 92) % 6 === 0) bio = 'x';
+      b += bio;
+      e += HEIGHT_OF[l] ?? '0';
+    }
+    biomes.push(b);
+    elevation.push(e);
+  }
+  return { biomes, elevation };
+}
+
+/** Mossgate's top left. Its middle is (208, 208), inside chunks 5 to 7 both ways. */
+export const MOSSGATE_ORIGIN = { x: 168, y: 168 } as const;
+
+/** Top left of each camp and smaller stamp. */
+const AT = {
+  barkhollow: { x: 60, y: 162 },
+  glimmerpool: { x: 96, y: 121 },
+  lodge: { x: 100, y: 40 },
+  eaves: { x: 297, y: 173 },
+  fogRing: { x: 270, y: 40 },
+  causeway: { x: 2, y: 258 },
+  reedwalk: { x: 2, y: 280 },
+  jetty: { x: 139, y: 336 },
+} as const;
+
+/**
+ * Where the routes from Dawnmeadow come out (regions/02 section 5). Not wake points: new characters
+ * wake only in Dawnmeadow (D19). The portals that lead here are joined up in POW-M8-10. The bake
+ * checks each is open ground.
+ */
+export const WHISPERWOOD_ARRIVALS = {
+  /** A1, the Fern ledge, top of the Fernside climb. */
+  fern_ledge: { x: 346, y: 112 },
+  /** A2, the end of the Thornwall road. */
+  thornwall_road: { x: 380, y: 144 },
+  /** A3, the mouth of the badger tunnels. */
+  badger_tunnels: { x: 380, y: 208 },
+} as const;
+
+const districts: District[] = MOSSGATE_PARTS.map((p) => ({
+  id: p.id,
+  kind: p.kind,
+  x: MOSSGATE_ORIGIN.x + p.rect.x,
+  y: MOSSGATE_ORIGIN.y + p.rect.y,
+  w: p.rect.w,
+  h: p.rect.h,
+}));
+
+const stamp = (id: string, x: number, y: number): Placement => ({ kind: id, stamp: id, x, y });
+
+/** The Root Walk: a boardwalk ring round Mossgate, with a spoke to each root arch. */
+const M = MOSSGATE_ORIGIN;
+const MID = M.x + MOSSGATE_SIZE / 2;
+const nodes = {
+  mg_n: { x: MID, y: M.y - 1 },
+  mg_s: { x: MID, y: M.y + MOSSGATE_SIZE },
+  mg_w: { x: M.x - 1, y: MID },
+  mg_e: { x: M.x + MOSSGATE_SIZE, y: MID },
+  rw_nw: { x: 156, y: 156 },
+  rw_n: { x: MID, y: 156 },
+  rw_ne: { x: 260, y: 156 },
+  rw_e: { x: 260, y: MID },
+  rw_se: { x: 260, y: 260 },
+  rw_s: { x: MID, y: 260 },
+  rw_sw: { x: 156, y: 260 },
+  rw_w: { x: 156, y: MID },
+  // The Eaves milestone, just below its stone, where the routes from Dawnmeadow meet the Root Walk.
+  eaves: { x: AT.eaves.x + EAVES_STONE.x, y: AT.eaves.y + 7 },
+  eaves_w: { x: 280, y: 195 },
+  a1: WHISPERWOOD_ARRIVALS.fern_ledge,
+  f1: { x: 330, y: 142 },
+  a2: WHISPERWOOD_ARRIVALS.thornwall_road,
+  t1: { x: 340, y: 162 },
+  a3: WHISPERWOOD_ARRIVALS.badger_tunnels,
+  f3: { x: 332, y: 200 },
+  // The north road to the Wardens' Lodge, with its branch west to Glimmerpool.
+  n1: { x: 196, y: 120 },
+  n2: { x: 160, y: 90 },
+  lodge: { x: AT.lodge.x + 41, y: AT.lodge.y + 12 },
+  g1: { x: 150, y: 126 },
+  glim_e: { x: AT.glimmerpool.x + 33, y: AT.glimmerpool.y + 15 },
+  // The west path to Barkhollow, and on to Glimmerpool's shore.
+  w1: { x: 124, y: 196 },
+  bark_e: { x: AT.barkhollow.x + 41, y: AT.barkhollow.y + 14 },
+  bark_n: { x: AT.barkhollow.x + 24, y: AT.barkhollow.y - 2 },
+  glim_s: { x: AT.glimmerpool.x + 14, y: AT.glimmerpool.y + 23 },
+  // Barkhollow's south road through the Sinks to the causeway.
+  bark_s: { x: AT.barkhollow.x + 20, y: AT.barkhollow.y + 27 },
+  sinks1: { x: 84, y: 236 },
+  sinks2: { x: 74, y: 266 },
+  causeway: { x: AT.causeway.x + 65, y: AT.causeway.y + 10 },
+  // The south road to Driftwood Cove, and the shore path from the Reedwalk's end.
+  s1: { x: 196, y: 292 },
+  s2: { x: 172, y: 318 },
+  cove: { x: AT.jetty.x + 3, y: AT.jetty.y - 2 },
+  reed_end: { x: 100, y: 301 },
+  sh1: { x: 120, y: 322 },
+} as const;
+type NodeId = keyof typeof nodes;
+
+const RING: [NodeId, NodeId][] = [
+  ['rw_nw', 'rw_n'],
+  ['rw_n', 'rw_ne'],
+  ['rw_ne', 'rw_e'],
+  ['rw_e', 'rw_se'],
+  ['rw_se', 'rw_s'],
+  ['rw_s', 'rw_sw'],
+  ['rw_sw', 'rw_w'],
+  ['rw_w', 'rw_nw'],
+  ['mg_n', 'rw_n'],
+  ['mg_s', 'rw_s'],
+  ['mg_w', 'rw_w'],
+  ['mg_e', 'rw_e'],
+  ['eaves', 'eaves_w'],
+  ['eaves_w', 'rw_e'],
+];
+const TRAILS: [NodeId, NodeId, number][] = [
+  ['a2', 't1', 3],
+  ['t1', 'eaves', 3],
+  ['a1', 'f1', 2],
+  ['f1', 'eaves', 2],
+  ['a3', 'f3', 2],
+  ['f3', 'eaves', 2],
+  ['rw_n', 'n1', 3],
+  ['n1', 'n2', 3],
+  ['n2', 'lodge', 3],
+  ['n2', 'g1', 2],
+  ['g1', 'glim_e', 2],
+  ['rw_w', 'w1', 3],
+  ['w1', 'bark_e', 3],
+  ['bark_n', 'glim_s', 2],
+  ['bark_s', 'sinks1', 3],
+  ['sinks1', 'sinks2', 3],
+  ['sinks2', 'causeway', 3],
+  ['rw_s', 's1', 3],
+  ['s1', 's2', 3],
+  ['s2', 'cove', 3],
+  ['sinks1', 'reed_end', 2],
+  ['reed_end', 'sh1', 2],
+  ['sh1', 'cove', 2],
+];
+
+/** The Hushbrook: out of Glimmerpool's east end, round the north of Mossgate, south past the Hollow Oak to the sea. */
+const HUSHBROOK = [
+  { x: 128, y: 112 },
+  { x: 160, y: 128 },
+  { x: 220, y: 140 },
+  { x: 272, y: 150 },
+  { x: 282, y: 190 },
+  { x: 280, y: 240 },
+  { x: 264, y: 276 },
+  { x: 228, y: 302 },
+  { x: 194, y: 326 },
+  { x: 166, y: 348 },
+  { x: 160, y: 362 },
+];
+
+type P = { x: number; y: number };
+function distToSegment(p: P, a: P, b: P): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const t = Math.max(
+    0,
+    Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)),
+  );
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+/**
+ * A lantern post every 24 tiles beside the Root Walk's boards (regions/02 section 2), on the side
+ * away from Mossgate, skipping any spot that would stand on another road, the river or a stamp.
+ */
+function lanternPosts(): Placement[] {
+  const segs = [...RING, ...TRAILS].map(([a, b]) => [nodes[a], nodes[b]] as const);
+  const keepOut = (p: P): boolean =>
+    segs.some(([a, b]) => distToSegment(p, a, b) < 2.5) ||
+    HUSHBROOK.some((q, i) => i > 0 && distToSegment(p, HUSHBROOK[i - 1] as P, q) < 4) ||
+    (p.x >= M.x - 1 &&
+      p.x <= M.x + MOSSGATE_SIZE &&
+      p.y >= M.y - 1 &&
+      p.y <= M.y + MOSSGATE_SIZE) ||
+    (p.x >= AT.eaves.x - 1 &&
+      p.x <= AT.eaves.x + 7 &&
+      p.y >= AT.eaves.y - 1 &&
+      p.y <= AT.eaves.y + 7);
+  const out: Placement[] = [];
+  for (const [ai, bi] of RING) {
+    const a = nodes[ai];
+    const b = nodes[bi];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const ux = (b.x - a.x) / len;
+    const uy = (b.y - a.y) / len;
+    for (let d = 12; d < len; d += 24) {
+      const cx = a.x + ux * d;
+      const cy = a.y + uy * d;
+      // The side away from Mossgate's middle.
+      let px = -uy;
+      let py = ux;
+      if ((cx - MID) * px + (cy - MID) * py < 0) {
+        px = -px;
+        py = -py;
+      }
+      const p = { x: Math.round(cx + px * 3), y: Math.round(cy + py * 3) };
+      if (!keepOut(p)) out.push(stamp('ww_lantern_post', p.x, p.y));
+    }
+  }
+  return out;
+}
+
+const placements: Placement[] = [
+  stamp('mossgate', M.x, M.y),
+  stamp('barkhollow', AT.barkhollow.x, AT.barkhollow.y),
+  stamp('glimmerpool_camp', AT.glimmerpool.x, AT.glimmerpool.y),
+  stamp('wardens_lodge', AT.lodge.x, AT.lodge.y),
+  stamp('eaves_milestone', AT.eaves.x, AT.eaves.y),
+  stamp('fog_ring', AT.fogRing.x, AT.fogRing.y),
+  // The way south-west: the causeway's outer end and the closed yard, and the Reedwalk into it.
+  stamp('ww_causeway', AT.causeway.x, AT.causeway.y),
+  stamp('ww_reedwalk', AT.reedwalk.x, AT.reedwalk.y),
+  // The way south: Driftwood Cove's jetty, idle until boats (POW-M8-05).
+  stamp('cove_jetty', AT.jetty.x, AT.jetty.y),
+  // Above-tier sights (regions/02 section 7).
+  stamp('floating_stones', 104, 2),
+  stamp('drowned_bell', 12, 232),
+  stamp('serpent_back', 168, 362),
+  ...lanternPosts(),
+];
+
+const { biomes, elevation } = masks();
+
+/** The six Waystones, from the stamps that stand them (waystones.ts holds the same tiles). */
+export const WHISPERWOOD_STONES = {
+  mossgate: { x: M.x + MOSSGATE_STONE.x, y: M.y + MOSSGATE_STONE.y },
+  barkhollow: { x: AT.barkhollow.x + BARKHOLLOW_STONE.x, y: AT.barkhollow.y + BARKHOLLOW_STONE.y },
+  glimmerpool: { x: AT.glimmerpool.x + GLIMMER_STONE.x, y: AT.glimmerpool.y + GLIMMER_STONE.y },
+  wardens_lodge: { x: AT.lodge.x + LODGE_STONE.x, y: AT.lodge.y + LODGE_STONE.y },
+  eaves: { x: AT.eaves.x + EAVES_STONE.x, y: AT.eaves.y + EAVES_STONE.y },
+  fog_ring: { x: AT.fogRing.x + FOG_RING_STONE.x, y: AT.fogRing.y + FOG_RING_STONE.y },
+} as const;
+
+/** Land chunks with no discoverable yet. POW-M8-03's nodes, places of interest and dungeons take them off. */
+export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [
+  '1,1',
+  '2,1',
+  '4,1',
+  '5,1',
+  '6,1',
+  '7,1',
+  '9,1',
+  '1,2',
+  '2,2',
+  '3,2',
+  '4,2',
+  '5,2',
+  '6,2',
+  '7,2',
+  '8,2',
+  '9,2',
+  '10,2',
+  '1,3',
+  '4,3',
+  '5,3',
+  '6,3',
+  '7,3',
+  '8,3',
+  '9,3',
+  '10,3',
+  '11,3',
+  '1,4',
+  '3,4',
+  '4,4',
+  '5,4',
+  '6,4',
+  '7,4',
+  '8,4',
+  '9,4',
+  '10,4',
+  '11,4',
+  '3,5',
+  '4,5',
+  '6,5',
+  '7,5',
+  '8,5',
+  '10,5',
+  '11,5',
+  '1,6',
+  '2,6',
+  '3,6',
+  '4,6',
+  '5,6',
+  '7,6',
+  '8,6',
+  '9,6',
+  '10,6',
+  '11,6',
+  '1,7',
+  '2,7',
+  '3,7',
+  '4,7',
+  '5,7',
+  '6,7',
+  '7,7',
+  '8,7',
+  '9,7',
+  '10,7',
+  '11,7',
+  '1,8',
+  '2,8',
+  '3,8',
+  '4,8',
+  '5,8',
+  '6,8',
+  '7,8',
+  '8,8',
+  '9,8',
+  '10,8',
+  '2,9',
+  '3,9',
+  '4,9',
+  '5,9',
+  '6,9',
+  '7,9',
+  '8,9',
+  '9,9',
+  '3,10',
+  '4,10',
+  '5,10',
+  '6,10',
+  '7,10',
+];
+
+export const WHISPERWOOD: RegionSpec = {
+  id: 'whisperwood',
+  seed: 20260202,
+  chunks: { w: 12, h: ROWS },
+  biomeLegend: {
+    o: 'oldwood',
+    w: 'deepwood',
+    e: 'eaves',
+    b: 'barkwood',
+    f: 'fen',
+    s: 'shore',
+    l: 'glade',
+    r: 'rise',
+    x: 'sea',
+  },
+  biomes,
+  elevation,
+  roads: {
+    nodes,
+    edges: [
+      ...RING.map(([a, b]) => ({ a, b, width: 3, surface: 'planks' as const })),
+      ...TRAILS.map(([a, b, width]) => ({ a, b, width, surface: 'dirt' as const })),
+    ],
+  },
+  rivers: [{ id: 'hushbrook', width: 3, points: HUSHBROOK }],
+  placements,
+  zones: [],
+  interiors: [],
+  landmarks: [],
+  wakePoints: [],
+  waystones: (WAYSTONES['whisperwood'] ?? []).filter((w) => !w.built),
+  districts,
+  secrets: [],
+  pois: [],
+  pendingDiscoverables: WHISPERWOOD_PENDING_DISCOVERABLES,
+};

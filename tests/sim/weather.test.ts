@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WEATHER, TIME, type Weather } from '../../src/content/balance/time';
 import { WEATHER_BALANCE } from '../../src/content/balance/weather';
-import { REGION_WEATHER, weatherFor } from '../../src/content/world/weather';
+import { REGION_WEATHER, weatherFor, withMorning } from '../../src/content/world/weather';
 import { createAvatar } from '../../src/sim/avatar';
 import { createDemoState } from '../../src/sim/state';
 import { px } from '../../src/sim/kernel/fixed';
@@ -154,5 +154,25 @@ describe('weather effects', () => {
     const s = at('rain');
     createAvatar(s, px(10), px(10));
     expect(elementPct(s, 'tide', 0, 0)).toBe(125);
+  });
+
+  it('Whisperwood: fog is the most common kind, and a clear day starts in fog until mid-morning', () => {
+    const t = REGION_WEATHER.whisperwood ?? {};
+    const top = Math.max(...Object.values(t).map((n) => n ?? 0));
+    expect(t.fog).toBe(top);
+    const s = createDemoState(9, 0, 'slice');
+    s.region = 'whisperwood';
+    const minute = TIME.ticksPerMinute;
+    const clearDay = Array.from({ length: 40 }, (_, d) => d).find(
+      (d) => d > 0 && weatherFor('whisperwood', 9, d) === 'clear',
+    ) as number;
+    const dawn = clearDay * CYCLE - TIME.startMinute * minute;
+    expect(dayIndex(dawn)).toBe(clearDay);
+    expect(weatherOn(s, dawn)).toBe('fog');
+    expect(weatherOn(s, dawn + 11 * minute)).toBe('fog');
+    expect(weatherOn(s, dawn + 12 * minute)).toBe('clear');
+    // A rainy morning stays rain, and other regions have no morning rule.
+    expect(withMorning('whisperwood', 'rain', 0)).toBe('rain');
+    expect(withMorning('dawnmeadow', 'clear', 0)).toBe('clear');
   });
 });

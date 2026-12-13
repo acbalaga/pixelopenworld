@@ -10,7 +10,11 @@ import {
   TrackCursor,
 } from '../../src/platform/audio/tracker';
 import { SFX } from '../../src/content/audio/sfx';
-import { THEME_TRACK } from '../../src/content/audio/music';
+import {
+  THEME_TRACK,
+  WHISPERWOOD_DAY_TRACK,
+  WHISPERWOOD_NIGHT_TRACK,
+} from '../../src/content/audio/music';
 import { playForEvents } from '../../src/platform/audio/mapping';
 
 class FakeParam {
@@ -192,6 +196,15 @@ describe('tracker', () => {
     expect(len).toBeGreaterThanOrEqual(30);
     expect(len).toBeLessThanOrEqual(45);
     expect(compileTrack(THEME_TRACK).length).toBeGreaterThan(100);
+  });
+
+  it('the Whisperwood day and night tracks compile, every pattern fills its rows, and each loops in 20 to 45 seconds', () => {
+    for (const t of [WHISPERWOOD_DAY_TRACK, WHISPERWOOD_NIGHT_TRACK]) {
+      for (const p of Object.values(t.patterns)) parsePattern(p, t.rowsPerPattern);
+      expect(loopSeconds(t)).toBeGreaterThanOrEqual(20);
+      expect(loopSeconds(t)).toBeLessThanOrEqual(45);
+      expect(compileTrack(t).length).toBeGreaterThan(20);
+    }
   });
 
   it('rejects a short pattern', () => {

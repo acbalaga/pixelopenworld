@@ -12,6 +12,7 @@ import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
 import { projectileSprites } from './gen/projectiles';
 import { dawnmeadowSprites } from './gen/dawnmeadow';
+import { whisperwoodSprites } from './gen/whisperwood';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
 import { MARK_SPRITES } from './ui/marks';
@@ -33,6 +34,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...worldSprites(),
   ...projectileSprites(),
   ...dawnmeadowSprites(),
+  ...whisperwoodSprites(),
   ...cropSprites(),
   ...animalSprites(),
   ...dollLayers(),

@@ -140,6 +140,122 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.rock', weight: 2 },
     ],
   },
+  // Whisperwood (POW-M8-02). Old wood: tall oaks over moss and ferns, light through the gaps.
+  oldwood: {
+    id: 'oldwood',
+    ground: Terrain.Grass,
+    detailRate: 0.09,
+    details: [
+      { detail: 'tile.moss_0', weight: 4 },
+      { detail: 'tile.fern_0', weight: 3 },
+      { detail: 'tile.fern_1', weight: 2 },
+      { detail: 'tile.mushroom_0', weight: 1 },
+      flower('white', 1),
+    ],
+    objectRate: 0.15,
+    objects: [
+      tree('oak_0', 3),
+      tree('oak_1', 3),
+      tree('oak_2', 3),
+      tree('birch_1', 1),
+      tree('pine_2', 1),
+      { object: 'tile.bush_green_1', weight: 2 },
+      { object: 'tile.bush_green_2', weight: 1 },
+      { object: 'tile.stump', weight: 1 },
+    ],
+  },
+  // Deep wood: the thickest part of the forest, more trunk than gap, ferns everywhere.
+  deepwood: {
+    id: 'deepwood',
+    ground: Terrain.Grass,
+    detailRate: 0.14,
+    details: [
+      { detail: 'tile.fern_0', weight: 4 },
+      { detail: 'tile.fern_1', weight: 3 },
+      { detail: 'tile.moss_1', weight: 3 },
+      { detail: 'tile.mushroom_0', weight: 2 },
+    ],
+    objectRate: 0.21,
+    objects: [
+      tree('oak_2', 4),
+      tree('pine_0', 2),
+      tree('pine_1', 2),
+      tree('pine_2', 3),
+      tree('dead_1', 1),
+      { object: 'tile.bush_green_2', weight: 2 },
+    ],
+  },
+  // The Eaves: the forest's sunny edge, thinner trees and berry bushes.
+  eaves: {
+    id: 'eaves',
+    ground: Terrain.Grass,
+    detailRate: 0.06,
+    details: [flower('white', 2), flower('violet', 1), { detail: 'tile.fern_1', weight: 2 }],
+    objectRate: 0.08,
+    objects: [
+      tree('oak_0', 2),
+      tree('oak_1', 2),
+      tree('birch_0', 2),
+      tree('birch_1', 1),
+      { object: 'tile.bush_berry_0', weight: 2 },
+      { object: 'tile.bush_berry_1', weight: 1 },
+      { object: 'tile.bush_green_1', weight: 1 },
+    ],
+  },
+  // Barkhollow woods: worked forest, stumps and log piles between the standing trees.
+  barkwood: {
+    id: 'barkwood',
+    ground: Terrain.Grass,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.moss_0', weight: 2 },
+      { detail: 'tile.fern_0', weight: 1 },
+    ],
+    objectRate: 0.11,
+    objects: [
+      tree('oak_0', 2),
+      tree('oak_2', 2),
+      tree('pine_1', 2),
+      { object: 'tile.stump', weight: 3 },
+      { object: 'tile.log_pile', weight: 1 },
+    ],
+  },
+  // The Sinks: wet ground between the trees, reeds, pale birch and dead snags.
+  fen: {
+    id: 'fen',
+    ground: Terrain.Grass,
+    detailRate: 0.06,
+    details: [{ detail: 'tile.moss_1', weight: 3 }, flower('white', 1)],
+    objectRate: 0.09,
+    objects: [
+      { object: 'tile.reeds_0', weight: 3 },
+      { object: 'tile.reeds_1', weight: 3 },
+      { object: 'tile.bush_green_1', weight: 2 },
+      tree('birch_1', 1),
+      tree('dead_1', 2),
+    ],
+  },
+  // Shore: sand-coloured earth, driftwood and rocks.
+  shore: {
+    id: 'shore',
+    ground: Terrain.Dirt,
+    detailRate: 0.01,
+    details: [flower('ochre', 1)],
+    objectRate: 0.025,
+    objects: [
+      { object: 'tile.driftwood', weight: 3 },
+      { object: 'tile.rock', weight: 2 },
+    ],
+  },
+  // A clearing for a settlement or camp: grass, flowers and moss, almost no trees.
+  glade: {
+    id: 'glade',
+    ground: Terrain.Grass,
+    detailRate: 0.06,
+    details: [flower('white', 2), flower('violet', 1), { detail: 'tile.moss_0', weight: 2 }],
+    objectRate: 0.01,
+    objects: [{ object: 'tile.bush_green_1', weight: 2 }, tree('birch_1', 1)],
+  },
 };
 
 /** Tiles a drop in elevation turns into. The face is the wall you see from the south. */

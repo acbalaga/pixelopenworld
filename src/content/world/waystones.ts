@@ -25,6 +25,25 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     // The homestead's own stone, lit when the player builds it (POW-M6-08).
     { id: 'homestead', x: 284, y: 156, built: true },
   ],
+  // Whisperwood (POW-M8-02, regions/02 section 6). The tiles match the stamps that stand them.
+  whisperwood: [
+    { id: 'mossgate', x: 197, y: 198 },
+    { id: 'barkhollow', x: 76, y: 170 },
+    { id: 'glimmerpool', x: 126, y: 122 },
+    { id: 'wardens_lodge', x: 122, y: 57 },
+    { id: 'eaves', x: 300, y: 176 },
+    { id: 'fog_ring', x: 278, y: 48 },
+  ],
+};
+
+/**
+ * The stone a region starts a character at when there is no wake point and no saved place: its
+ * hub's. Dawnmeadow's wake points come first (D19); Whisperwood has none, so arriving by
+ * `?region=whisperwood` before the portals are joined (POW-M8-10) starts at Mossgate.
+ */
+export const HUB_STONES: Readonly<Record<string, string>> = {
+  dawnmeadow: 'hearthford',
+  whisperwood: 'mossgate',
 };
 
 /** The key a stone is saved under: its region and id. */
