@@ -21,6 +21,7 @@ import {
 import { newHome } from '../../src/sim/homeState';
 import type { Placed } from '../../src/sim/homeState';
 import { give } from '../../src/sim/items';
+import { earnCoin } from '../../src/sim/ledger';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { px } from '../../src/sim/kernel/fixed';
@@ -120,7 +121,8 @@ describe('the inn room', () => {
     tick();
     expect(interiorOf(s, me)).toBeNull();
     expect(events.filter((x) => x.type === 'roomChanged')).toHaveLength(1);
-    // In again: stand on the stairs.
+    // In again: stand on the stairs. The room is not the player's home, so it takes a coin.
+    earnCoin(s, me, 5, 'seed');
     const st = s.entities.comps.pos[stairsId]!;
     pos.x = st.x;
     pos.y = st.y - px(T / 2);

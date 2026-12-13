@@ -139,15 +139,28 @@ function hearthford(): StampV2 {
   b.object(5, 33, 'tile.crate');
   b.place('npc.guard', 13, 32);
 
-  // The inn: facade, and a yard behind it with the bed, the chest, the pot and the mirror.
+  // The inn: a facade, and behind it the common room, a timber building with a planked floor and a
+  // three tile doorway on its north wall. The bed is upstairs (the stair house, below); the chest,
+  // the pot, the oven, the mirror, the mailbox and the cook stand inside. The tiles are those of
+  // the old yard, so the crowd's work spots keep their places.
   b.building(3, 41, 15, 5, { roof: 'red', door: 7, label: 'inn facade' });
   part('inn', 'inn', 3, 41, 15, 5);
-  b.rect(3, 47, 15, 7, Terrain.Dirt);
-  b.claim(3, 47, 15, 7, 'inn yard');
-  b.fence(3, 47, 17, 47, [6, 7, 8]);
-  b.fence(3, 53, 17, 53);
-  b.fence(3, 47, 3, 53);
-  b.fence(17, 47, 17, 53);
+  b.rect(3, 47, 15, 7, Terrain.Planks);
+  b.claim(3, 47, 15, 7, 'inn common room');
+  const wallH = (y: number, gaps: readonly number[] = []): void => {
+    for (let x = 3; x <= 17; x++)
+      if (!gaps.includes(x - 3))
+        b.object(x, y, x % 2 === 0 && y === 53 ? 'tile.wall_timber_window' : 'tile.wall_timber');
+  };
+  wallH(47, [6, 7, 8]);
+  wallH(53);
+  for (let y = 48; y <= 52; y++) {
+    b.object(3, y, 'tile.wall_timber');
+    b.object(17, y, 'tile.wall_timber');
+  }
+  // The doorway: a lintel of door tiles either side of the opening.
+  b.object(8, 47, 'tile.wall_timber_door');
+  b.object(12, 47, 'tile.wall_timber_door');
   part('inn_yard', 'inn', 3, 47, 15, 7);
   // The cellar hatch (mini-dungeon m1, POW-M4-11): planks in the corner of the yard.
   b.rect(15, 51, 2, 2, Terrain.Planks);

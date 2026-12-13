@@ -75,6 +75,27 @@ export function houseDoorOpen(state: SimState, kind: string): boolean {
 export const housePlotOfDoor = (kind: string): number =>
   HOUSES.findIndex((h) => h.kinds.out === kind) + 1;
 
+/** The door of the inn room: the stair house east of the inn. */
+export const INN_STAIRS = 'fixture.innroom_stairs';
+
+/**
+ * The stair door of the inn room takes a fee, since the room is not the player's home. True if the
+ * door may open: the fee is paid (a sink in the ledger), or the door is not the inn stair. Every way
+ * out and every other door is free.
+ */
+export function payInnFee(state: SimState, who: EntityId, kind: string): boolean {
+  if (kind !== INN_STAIRS) return true;
+  const a = getComp(state.entities, who, 'avatar');
+  if (!a) return false;
+  if (a.coin < H.innFee) {
+    emit(state.events, { type: 'houseDenied', id: who, reason: 'inn' });
+    return false;
+  }
+  spendCoin(state, who, H.innFee, 'rent');
+  emit(state.events, { type: 'innPaid', id: who, coin: H.innFee });
+  return true;
+}
+
 const pieceOfKind = (kind: string | undefined): string | null => {
   const m = /^fixture\.furn_(.+?)(_s)?$/.exec(kind ?? '');
   return m ? (m[1] as string) : null;

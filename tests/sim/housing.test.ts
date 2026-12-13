@@ -11,7 +11,9 @@ import {
   houseDoorOpen,
   housePlotOfDoor,
   houseRoom,
+  INN_STAIRS,
   isOwnHouse,
+  payInnFee,
   whyNotHouse,
 } from '../../src/sim/housing';
 import { earnCoin } from '../../src/sim/ledger';
@@ -102,5 +104,25 @@ describe('buying a house', () => {
     expect(houseDoorOpen(s, HOUSES[1]!.kinds.out)).toBe(false);
     expect(housePlotOfDoor(HOUSES[1]!.kinds.out)).toBe(2);
     expect(housePlotOfDoor('fixture.innroom_stairs')).toBe(0);
+  });
+});
+
+describe('the inn room fee', () => {
+  it('takes one coin at the stair door, as a rent sink, and nothing at any other door', () => {
+    expect(H.innFee).toBe(1);
+    const { s, me } = buyer(3, 0);
+    expect(payInnFee(s, me, INN_STAIRS)).toBe(true);
+    expect(coinOf(s, me)).toBe(3 - H.innFee);
+    expect(s.ledger.coinSpent.rent).toBe(H.innFee);
+    expect(payInnFee(s, me, 'fixture.innroom_exit')).toBe(true);
+    expect(payInnFee(s, me, HOUSES[0]!.kinds.in)).toBe(true);
+    expect(coinOf(s, me)).toBe(3 - H.innFee);
+  });
+
+  it('refuses with an empty purse and takes nothing', () => {
+    const { s, me } = buyer(0, 0);
+    expect(payInnFee(s, me, INN_STAIRS)).toBe(false);
+    expect(coinOf(s, me)).toBe(0);
+    expect(s.ledger.coinSpent.rent ?? 0).toBe(0);
   });
 });

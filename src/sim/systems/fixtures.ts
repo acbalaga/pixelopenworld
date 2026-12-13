@@ -1,7 +1,7 @@
 import { currentRegion } from '../region';
 import { pointsOf } from '../skills';
 import { usePiece } from '../pieces';
-import { houseDoorOpen, housePlotOfDoor, restedBonusPct } from '../housing';
+import { houseDoorOpen, housePlotOfDoor, payInnFee, restedBonusPct } from '../housing';
 import { attune, stoneOfFixture } from './waystones';
 import { wakePointAt } from './singulars';
 import { STATUSES } from '../../content/combat/statuses';
@@ -629,6 +629,9 @@ export function fixturesSystem(state: SimState): void {
       const dest = FIXTURES[def.to];
       const dp = portalTarget(state, def.to);
       if (!dest || !dp) continue;
+      // The inn room is not the player's home: the stair door takes a coin (checked after the
+      // target resolves, so a missing target never costs one).
+      if (!payInnFee(state, a, f.kind)) continue;
       const off = dest.arrive ?? [0, 0];
       const from = roomOfPos(state, q.x, q.y);
       q.x = dp.x + px(off[0]);
