@@ -1,6 +1,6 @@
 import { INPUT_TUNABLES, type InputTunables } from '../../content/balance/input';
 import { quantizeDir, type ButtonId, type ScreenPoint } from './actions';
-import { buttonAt, inRect, type ControlLayout } from './layout';
+import { buttonAt, inRect, type ControlLayout, type Rect } from './layout';
 import type { Direction } from '../../sim/kernel/fixed';
 
 /** Gesture outputs gathered between samples. */
@@ -45,6 +45,7 @@ export class TouchController {
   private tap: ScreenPoint | null = null;
   private long: ScreenPoint | null = null;
   private hidden: ReadonlySet<ButtonId> = new Set();
+  private placed = new Map<ButtonId, Rect>();
 
   constructor(
     private layout: ControlLayout,
@@ -64,6 +65,24 @@ export class TouchController {
     this.hidden = ids;
   }
 
+  /**
+   * Moves one button for now, over the layout's spot: the context button follows the avatar
+   * (owner, 2026-12-13). `null` puts it back. Kept across `setLayout`.
+   */
+  place(id: ButtonId, rect: Rect | null): void {
+    if (rect) this.placed.set(id, rect);
+    else this.placed.delete(id);
+  }
+
+  /** The layout with any placed buttons over it. */
+  private view(): ControlLayout {
+    if (this.placed.size === 0) return this.layout;
+    return {
+      ...this.layout,
+      buttons: { ...this.layout.buttons, ...Object.fromEntries(this.placed) },
+    };
+  }
+
   down(id: number, x: number, y: number, t: number): void {
     const p: Pointer = {
       id,
@@ -72,7 +91,7 @@ export class TouchController {
       x,
       y,
       t0: t,
-      button: buttonAt(this.layout, { x, y }, this.hidden),
+      button: buttonAt(this.view(), { x, y }, this.hidden),
       stick: false,
       moved: false,
       holdFired: false,
@@ -117,7 +136,7 @@ export class TouchController {
     }
 
     if (p.button) {
-      const stillOn = buttonAt(this.layout, { x, y }, this.hidden) === p.button;
+      const stillOn = buttonAt(this.view(), { x, y }, this.hidden) === p.button;
       if (stillOn && !p.holdFired && dur <= this.tun.tapMaxMs) this.pressed.push(p.button);
       return;
     }

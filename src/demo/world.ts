@@ -49,7 +49,7 @@ import { BUILD_LABEL } from '../shared/version';
 import { attachInput } from '../platform/input/dom';
 import { sfxFor, hapticFor, vibrate } from '../platform/combatFx';
 import { CommandMapper } from '../platform/input/sampler';
-import { computeLayout } from '../platform/input/layout';
+import { computeLayout, contextNear, type Rect } from '../platform/input/layout';
 import type { ButtonId } from '../platform/input/actions';
 import { startBrowserLoop } from '../platform/loop';
 import {
@@ -949,6 +949,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // The trace and hold steps read the pointer directly: where it is, in the step's 1000 by 1000 space.
   const stepPtr = { down: false, x: 0, y: 0 };
   let stepGeom: { x: number; y: number; w: number; h: number; k: number } | null = null;
+  /** The point under the avatar (and its meter) in CSS px, where the context button hangs. */
+  let contextUnder: { x: number; y: number } | null = null;
+  /** The context button as drawn this frame, CSS px in the canvas, or null while hidden. */
+  let shownContext: Rect | null = null;
   let holdSent = false;
   let reelSent = false;
   let lastMeter: { draw: (r: Draws) => void; until: number } | null = null;
@@ -2920,6 +2924,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             ),
             zoneTop: Math.round(lay.stickZone.y * (v.dpr / v.scale)),
           };
+          // The context button hangs just under the avatar, below the meter when it flips down.
+          {
+            const crafting = state.entities.comps.craft[who];
+            const step = crafting ? STATIONS[crafting.station]?.step : undefined;
+            const mr = meterRect(
+              anchor,
+              mvp,
+              step === 'trace' || step === 'hold' ? 'panel' : 'track',
+            );
+            const under =
+              mr.y >= anchor.feetY ? mr.y + mr.h + UI_BALANCE.meter.tailPx : anchor.feetY;
+            contextUnder = { x: anchor.x * kCss, y: under * kCss };
+          }
           let draw: ((r: Draws) => void) | null = null;
           const gat = state.entities.comps.gather[who];
           const gs = gat ? gatherSweep(state, who) : null;
@@ -3103,10 +3120,22 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             state.taming.mounted;
           // A hidden context button takes no touch: the stick can start where it would be.
           input.sampler.touch.setHidden(hasTarget ? NO_HIDDEN : CONTEXT_HIDDEN);
+          // It hangs under the avatar while shown (owner, 2026-12-13), in the drawing and for touch.
+          const contextRect = contextUnder
+            ? contextNear(layout, css.width, contextUnder, readSafeInsets(probe).top)
+            : layout.buttons.context;
+          input.sampler.touch.place('context', contextUnder ? contextRect : null);
+          shownContext = hasTarget ? contextRect : null;
+          // Where it is, for tests that tap it (CSS px in the canvas, empty while hidden).
+          const tag = shownContext
+            ? `${shownContext.x},${shownContext.y},${shownContext.w},${shownContext.h}`
+            : '';
+          if (canvas.dataset.context !== tag) canvas.dataset.context = tag;
           const guardUp = state.entities.comps.fighter[who]?.guard === true;
           const quickInv = state.entities.comps.inventory[who];
           const quickNow = quickItem(quickInv, settings.get());
-          for (const [id, r] of Object.entries(layout.buttons)) {
+          for (const [id, laid] of Object.entries(layout.buttons)) {
+            const r = id === 'context' ? contextRect : laid;
             // Slots with no technique and a context button with nothing to use are not shown.
             const slot = slotOf[id];
             if (slot !== undefined && !afight.slots[slot]) continue;

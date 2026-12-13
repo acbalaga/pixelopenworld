@@ -337,3 +337,10 @@ Size: S Depends: POW-M7-17 Status: DONE (owner request at the G7 playtest, 2026-
 
 Goal: the context button (gather, fish, talk, open) sits near the bottom center, above the chat lane, and shows only while there is something to use.
 Acceptance: on every phone size in both schemes it overlaps no other button or message lane; while hidden it takes no touch, so the stick can start there; `npm run verify` passes.
+
+### POW-M7-22 Action button under the avatar
+
+Size: S Depends: POW-M7-21 Status: DONE (owner feedback on POW-M7-21, 2026-12-13: "put it slightly below where we put the minigames for gathering, etc., don't put it near the skills")
+
+Goal: while shown, the context button hangs just under the avatar, below the action meter (gather, cast, song, craft), so it sits by the minigame and away from the technique buttons. The bottom-center spot from POW-M7-21 stays as the fallback when the place under the avatar is taken.
+Acceptance: centered under the avatar on phones held upright and in the upper part of the screen; it never touches another button or leaves the screen in either scheme; the touch layer answers where it is drawn; `npm run verify` passes.
