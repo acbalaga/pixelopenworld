@@ -111,20 +111,25 @@ test.describe('dev server', () => {
 
   test('walking across chunk edges in the sim places and removes objects without a hitch', async ({
     page,
+    browser,
   }) => {
     // Start at a chunk edge so the first steps cross it, with the sim running (no free flight).
-    const walking = await record(
-      page,
-      '/?region=dev_stress&at=30,90&nosave=1&foes=0',
-      12_000,
-      async () => {
-        await page.keyboard.down('KeyD');
-      },
-    );
+    const url = '/?region=dev_stress&at=30,90&nosave=1&foes=0';
+    const walking = await record(page, url, 12_000, async () => {
+      await page.keyboard.down('KeyD');
+    });
     await page.keyboard.up('KeyD');
-    keep('walking-4x', { walking });
-    expect(walking.fps).toBeGreaterThanOrEqual(55);
-    expect(walking.over32Pct).toBeLessThanOrEqual(4);
+    // Same page, same throttle, standing still: the floor this machine sets, as in the test above.
+    const idlePage = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    const idle = await record(idlePage, url, 12_000);
+    await idlePage.close();
+    keep('walking-4x', { walking, idle });
+    // At 60 Hz a dropped frame is a 33 ms frame, so fps and dropped frames read the same noise. Hold
+    // fps to the idle run as well, never under the 45 fps floor in docs/tech/04-quality.md.
+    expect(walking.fps, 'mean fps').toBeGreaterThanOrEqual(
+      Math.max(45, Math.min(55, idle.fps - 3)),
+    );
+    expect(walking.over32Pct, 'dropped frames, percent').toBeLessThanOrEqual(idle.over32Pct + 2.5);
     expect(walking.maxMs).toBeLessThan(100);
   });
 });

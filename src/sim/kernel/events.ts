@@ -158,6 +158,7 @@ export type SimEvent =
   | { type: 'potHarvested'; who: number; item: string }
   | { type: 'potGrowing'; who: number; piece: string; ticksLeft: number }
   | { type: 'houseDenied'; id: number; reason: string }
+  | { type: 'innPaid'; id: number; coin: number }
   | { type: 'fishHooked'; id: number; node: number; item: string }
   | { type: 'fishLost'; id: number; node: number; reason: string }
   | {

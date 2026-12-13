@@ -57,6 +57,10 @@ test('the bigger inn room, furnished, and its door both ways', async ({ page }) 
   await shot(page, 'm7-19-inn-out');
   // And back in by the stair door.
   await open(page, '182,215');
+  // The stair door takes a coin: the inn room is not the player's home.
+  await page.evaluate(() =>
+    (window as unknown as { __pow: { giveCoin(n: number): void } }).__pow.giveCoin(5),
+  );
   await page.keyboard.down('KeyD');
   await page.waitForTimeout(500);
   await page.keyboard.up('KeyD');

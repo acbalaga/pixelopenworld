@@ -8,6 +8,8 @@ export const HOUSING = {
   price: 10_000,
   renown: 20,
   region: 'dawnmeadow',
+  /** Coin to go up to the inn room. It is not your home, so each way in from the yard costs this. */
+  innFee: 1,
   /** House plots in Hearthford. */
   plots: 2,
   /** Interior floor tiles across and down (POW-M7-19: 8 by 6 felt cramped at G7a). */

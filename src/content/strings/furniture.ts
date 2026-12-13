@@ -19,11 +19,13 @@ export const FURNITURE_STRINGS = {
     denied: {
       renown: 'The town does not know you well enough yet.',
       coin: 'You cannot pay that yet.',
+      inn: 'A room at the inn costs a coin, and your purse is empty.',
       'one house': 'You already own a house.',
       yours: 'This house is already yours.',
       'no such house': 'There is no such house.',
     } as Record<string, string>,
     bought: 'The house is yours.',
+    innPaid: 'You pay {coin} coin for the room.',
     gardenTitle: 'Kitchen garden',
     gardenYours: 'Yours, for as long as the house is.',
     gardenNotYours: 'This garden goes with a house that is not yours.',

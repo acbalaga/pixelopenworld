@@ -2147,6 +2147,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
               else if (e.type === 'houseDenied' && e.id === who)
                 notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
+              else if (e.type === 'innPaid' && e.id === who)
+                notices.toast(
+                  FURNITURE_STRINGS.house.innPaid.replace('{coin}', String(e.coin)),
+                  'house.inn',
+                );
               else if (e.type === 'visitorArrived' && e.who === who)
                 notices.toast(
                   FURNITURE_STRINGS.visit.arrived.replace(
