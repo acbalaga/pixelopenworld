@@ -4,8 +4,10 @@ const PROD = 'http://127.0.0.1:4173';
 const DEV = 'http://127.0.0.1:5173';
 const mobile = devices['Pixel 5'];
 
-// Two projects. `smoke` runs against the production build served by `vite preview` (the Worker
-// and static assets exactly as shipped). `dev-tools` runs against the dev server, because the
+// Two projects. `smoke` runs against a build served by `vite preview` (the Worker and static
+// assets as shipped). It is an e2e build (`vite build --mode e2e`): the production build with the
+// slice pack added, because the smoke specs open `?region=slice` and a production build never
+// carries the slice (POW-M8-00). `dev-tools` runs against the dev server, because the
 // dev pages and overlay do not exist in the production build.
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -33,10 +35,11 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+      command:
+        'node tools/ensure-e2e-build.mjs && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
       url: `${PROD}/api/health`,
       reuseExistingServer: !process.env.CI,
-      timeout: 60_000,
+      timeout: 180_000,
     },
     {
       command: 'npx vite --host 127.0.0.1 --port 5173 --strictPort',
