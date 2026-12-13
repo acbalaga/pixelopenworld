@@ -76,12 +76,7 @@ export function computeLayout(
   // Classic puts attack under the thumb and moves context beside it. In Flow attack has no button.
   const classic = opts.scheme === 'classic';
   if (classic) buttons.attack = mirror({ x: baseX, y: baseY, w: size, h: size });
-  buttons.context = mirror(
-    classic
-      ? { x: baseX - (size + gap), y: baseY, w: size, h: size }
-      : { x: baseX, y: baseY, w: size, h: size },
-  );
-  // Guard goes where it overlaps nothing. In Flow that is left of the context button. Classic has
+  // Guard goes where it overlaps nothing. In Flow that is left of the thumb rest. Classic has
   // attack, context, dodge and the technique arc around the thumb, and the one free spot is on the
   // rim of the arc between technique 2 and 3.
   if (opts.guard)
@@ -123,6 +118,36 @@ export function computeLayout(
     h: min,
   });
 
+  // The context button (gather, fish, talk, open) sits at the bottom center, just above the chat
+  // lane, so it reads as "do this here" and leaves the thumb arc to combat (owner, 2026-12-13). On
+  // a narrow screen the arc reaches the middle, so it slides toward the stick side until it is clear
+  // of every other button. It shows, and takes touches, only while there is something to use
+  // (`TouchController.setHidden`).
+  const m = UI_BALANCE.messages;
+  const chatTop =
+    height - UI_BALANCE.menu.edgePx - ins.bottom - m.laneGap - m.chatRowH * m.chatLines;
+  const context: Rect = {
+    x: Math.round((width - size) / 2),
+    y: chatTop - m.laneGap - size,
+    w: size,
+    h: size,
+  };
+  const others = Object.values(buttons).filter((r): r is Rect => !!r);
+  for (let moved = true; moved; ) {
+    moved = false;
+    for (const r of others) {
+      const hit =
+        context.x < r.x + r.w + gap &&
+        r.x < context.x + context.w + gap &&
+        context.y < r.y + r.h &&
+        r.y < context.y + context.h;
+      if (!hit) continue;
+      context.x = leftHanded ? r.x + r.w + gap : r.x - gap - size;
+      moved = true;
+    }
+  }
+  buttons.context = context;
+
   const zoneH = Math.round(height * INPUT_TUNABLES.stickZoneFraction);
   // The bottom edge belongs to the swipe up that opens the Menu, so the stick cannot start there.
   const edge = UI_BALANCE.menu.edgePx + ins.bottom;
@@ -130,12 +155,18 @@ export function computeLayout(
   return { stickZone, buttons: buttons as ControlLayout['buttons'] };
 }
 
-/** Finds the button under a point. Later buttons win on overlap. */
-export function buttonAt(layout: ControlLayout, p: ScreenPoint): ButtonId | null {
+/** Finds the button under a point. Later buttons win on overlap. A hidden button takes no touch. */
+export function buttonAt(
+  layout: ControlLayout,
+  p: ScreenPoint,
+  hidden: ReadonlySet<ButtonId> = NO_BUTTONS,
+): ButtonId | null {
   let hit: ButtonId | null = null;
   for (const id of Object.keys(layout.buttons) as (keyof ControlLayout['buttons'])[]) {
     const r = layout.buttons[id];
-    if (r && inRect(r, p)) hit = id;
+    if (r && !hidden.has(id) && inRect(r, p)) hit = id;
   }
   return hit;
 }
+
+const NO_BUTTONS: ReadonlySet<ButtonId> = new Set();

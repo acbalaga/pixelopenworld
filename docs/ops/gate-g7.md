@@ -147,4 +147,12 @@ Only on the dev server (`npm run dev`), for checking a step again. Not for the r
 - Workers are not drawn at their posts, and the sleeping avatar stays standing (art, on the M12 polish list).
 - Patrol and Tactics are measured in Dawnmeadow only. Each M8 region adds its zones to the report.
 
-Owner action: G7.
+## Result (2026-12-13)
+
+Verdict: **pass** (owner, 2026-12-13: "It's a pass on Gate G7").
+
+Owner's answers to the five questions: "Yes, it does on all points." On question 2 (play by hand) and question 4 (Tactics Assist): "Still worth doing it; somehow the tactics took control but I can do other pressing matters." Hand play stays worth doing, and Tactics Assist taking control is welcome because it frees the owner for other things.
+
+Owner request from the same playtest: the context (action) button for gathering, fishing and the rest moves to the bottom center and shows only while there is something to use (POW-M7-21).
+
+Owner action: G7 (done, pass).

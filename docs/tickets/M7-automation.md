@@ -330,3 +330,10 @@ Scope:
 
 Out of scope: new content.
 Acceptance: the report shows automation below manual in every activity, Patrol included, at every tier. Owner action: G7.
+
+### POW-M7-21 Action button at the bottom center
+
+Size: S Depends: POW-M7-17 Status: DONE (owner request at the G7 playtest, 2026-12-13)
+
+Goal: the context button (gather, fish, talk, open) sits near the bottom center, above the chat lane, and shows only while there is something to use.
+Acceptance: on every phone size in both schemes it overlaps no other button or message lane; while hidden it takes no touch, so the stick can start there; `npm run verify` passes.

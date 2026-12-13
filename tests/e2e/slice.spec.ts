@@ -78,8 +78,8 @@ test.describe('touch', () => {
     await page.keyboard.down('KeyA');
     await page.waitForTimeout(250);
     await page.keyboard.up('KeyA');
-    // The context button sits at the bottom right in Flow.
-    await page.touchscreen.tap(323, 763);
+    // The context button sits near the bottom center in Flow, shown while the sign is in reach.
+    await page.touchscreen.tap(167, 699);
     const tablet = page.locator('.pow-tablet');
     await expect(tablet).toBeVisible();
     // A drag on the screen goes to the overlay, not the stick: the tablet is still there.

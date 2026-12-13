@@ -44,6 +44,7 @@ export class TouchController {
   private dodge: { dir: Direction | null } | null = null;
   private tap: ScreenPoint | null = null;
   private long: ScreenPoint | null = null;
+  private hidden: ReadonlySet<ButtonId> = new Set();
 
   constructor(
     private layout: ControlLayout,
@@ -55,6 +56,14 @@ export class TouchController {
     this.layout = layout;
   }
 
+  /**
+   * Buttons not shown now, such as the context button with nothing to use. A touch there goes
+   * to the stick or the world, as if the button were not there.
+   */
+  setHidden(ids: ReadonlySet<ButtonId>): void {
+    this.hidden = ids;
+  }
+
   down(id: number, x: number, y: number, t: number): void {
     const p: Pointer = {
       id,
@@ -63,7 +72,7 @@ export class TouchController {
       x,
       y,
       t0: t,
-      button: buttonAt(this.layout, { x, y }),
+      button: buttonAt(this.layout, { x, y }, this.hidden),
       stick: false,
       moved: false,
       holdFired: false,
@@ -108,7 +117,7 @@ export class TouchController {
     }
 
     if (p.button) {
-      const stillOn = buttonAt(this.layout, { x, y }) === p.button;
+      const stillOn = buttonAt(this.layout, { x, y }, this.hidden) === p.button;
       if (stillOn && !p.holdFired && dur <= this.tun.tapMaxMs) this.pressed.push(p.button);
       return;
     }

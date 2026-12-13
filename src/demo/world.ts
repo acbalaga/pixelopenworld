@@ -50,6 +50,7 @@ import { attachInput } from '../platform/input/dom';
 import { sfxFor, hapticFor, vibrate } from '../platform/combatFx';
 import { CommandMapper } from '../platform/input/sampler';
 import { computeLayout } from '../platform/input/layout';
+import type { ButtonId } from '../platform/input/actions';
 import { startBrowserLoop } from '../platform/loop';
 import {
   PERSIST_AFTER_SECONDS,
@@ -242,6 +243,10 @@ import { ChunkStreamer } from '../platform/world/streamer';
 import { newStream } from '../sim/world/stream';
 import { chunkOfPx } from '../sim/world/window';
 import { CHUNK_TILES } from '../sim/world/chunk';
+
+/** Buttons the touch layer skips: none, or the context button when there is nothing to use. */
+const NO_HIDDEN: ReadonlySet<ButtonId> = new Set();
+const CONTEXT_HIDDEN: ReadonlySet<ButtonId> = new Set<ButtonId>(['context']);
 
 /** Auto flight: a loop through the nine chunks, in world px, one waypoint per entry. */
 const LOOP: readonly [number, number][] = [
@@ -3096,6 +3101,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             state.tameTry !== undefined ||
             state.stage !== undefined ||
             state.taming.mounted;
+          // A hidden context button takes no touch: the stick can start where it would be.
+          input.sampler.touch.setHidden(hasTarget ? NO_HIDDEN : CONTEXT_HIDDEN);
           const guardUp = state.entities.comps.fighter[who]?.guard === true;
           const quickInv = state.entities.comps.inventory[who];
           const quickNow = quickItem(quickInv, settings.get());
