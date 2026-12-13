@@ -202,6 +202,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
     files: chunkList,
     interiors,
     landmarks: spec.landmarks,
+    ...(spec.landmarkMarkers ? { landmarkMarkers: true } : {}),
     ...(spec.mapShowsRoads ? { roadCells: roadCells(g) } : {}),
     wakePoints: spec.wakePoints,
     waystones: spec.waystones,

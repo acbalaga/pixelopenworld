@@ -80,6 +80,25 @@ export const LIGHTS = {
   lantern: { radius: 56, color: 23, alpha: 0.8 } as LightDef,
   /** A lantern hung on a tree trunk (POW-M8-02). */
   hung: { radius: 52, color: 23, alpha: 0.8 } as LightDef,
+  /**
+   * The Whisperwood landmarks' night lights (POW-M8-02 part B), at px from the top left of each
+   * landmark's sprite. The beacon's flame burns only once the Veiled Stag is resolved.
+   */
+  landmarks: {
+    great_bole: [
+      { x: 30, y: 55, radius: 34, color: 23, alpha: 0.8 },
+      { x: 62, y: 31, radius: 34, color: 23, alpha: 0.8 },
+      { x: 96, y: 65, radius: 34, color: 23, alpha: 0.8 },
+      { x: 124, y: 21, radius: 34, color: 23, alpha: 0.8 },
+      { x: 158, y: 53, radius: 34, color: 23, alpha: 0.8 },
+      { x: 192, y: 37, radius: 34, color: 23, alpha: 0.8 },
+    ],
+    lookout_pine: [{ x: 21, y: 20, radius: 34, color: 23, alpha: 0.7 }],
+    hollow_oak: [{ x: 57, y: 62, radius: 30, color: 26, alpha: 0.6 }],
+    fog_ring: [{ x: 104, y: 128, radius: 90, color: 26, alpha: 0.45 }],
+    glimmerpool_shine: [{ x: 48, y: 32, radius: 64, color: 15, alpha: 0.5 }],
+    causeway_beacon: [{ x: 12, y: 7, radius: 70, color: 23, alpha: 0.9 }],
+  } as Record<string, readonly (LightDef & { x: number; y: number })[]>,
 } as const;
 
 /**

@@ -131,4 +131,9 @@ export interface RegionSpec {
    * Whisperwood's canopy the Root Walk is always shown). The bake lists the road cells.
    */
   mapShowsRoads?: boolean;
+  /**
+   * Off-screen landmarks show as markers at the screen edge (POW-M8-02 part B). The bake checks
+   * that every land chunk has a landmark within the marker range, in place of the height check.
+   */
+  landmarkMarkers?: boolean;
 }

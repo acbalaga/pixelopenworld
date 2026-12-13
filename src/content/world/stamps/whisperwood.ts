@@ -144,7 +144,7 @@ function mossgate(): StampV2 {
   for (let x = st.x - 1; x <= st.x + 1; x++) b.object(x, st.y - 2, 'tile.root_h');
   b.place('fixture.waystone', st.x, st.y);
   // The Great Bole: the trunk the village is built round, in the square's north-east. Its crown
-  // and lanterns are drawn with the canopy (POW-M8-02 part B).
+  // and lanterns are drawn as a landmark (POW-M8-02 part B).
   for (let y = 26; y <= 32; y++)
     for (let x = 45; x <= 52; x++) {
       const corner = (y === 26 || y === 32) && (x === 45 || x === 52);
@@ -362,8 +362,8 @@ function glimmerCamp(): StampV2 {
 /**
  * The Wardens' Lodge (regions/02 section 4): a long timber hall at the foot of the Lookout Pine,
  * pens for tamed creatures with a feeding trough, and the Waystone at the pens. The pine's trunk
- * stands east of the hall; its crown comes with the landmarks (POW-M8-02 part B) and the
- * Lookout Pine mini-dungeon.
+ * stands east of the hall; its crown is drawn as a landmark (POW-M8-02 part B), and the Lookout
+ * Pine mini-dungeon comes with POW-M8-03.
  */
 export const LODGE_STONE = { x: 22, y: 17 } as const;
 function wardensLodge(): StampV2 {
@@ -439,6 +439,8 @@ function fogRing(): StampV2 {
  * dungeon itself comes with POW-M8-03. The yard's south wall has a gap where the Reedwalk comes in.
  */
 export const CAUSEWAY_SIZE = { w: 64, h: 22 } as const;
+/** The beacon tower's foot in the landing yard, by the causeway's mouth. */
+export const CAUSEWAY_BEACON = { x: 12, y: 5 } as const;
 function causeway(): StampV2 {
   const { w, h } = CAUSEWAY_SIZE;
   const b = new StampBuilder(w, h);
@@ -455,6 +457,8 @@ function causeway(): StampV2 {
   b.wall(0, h - 1, 15, h - 1, [7, 8]);
   b.wall(15, 0, 15, h - 1, [9, 10, 11, 12]);
   b.object(4, 4, 'tile.sign_post');
+  // The beacon tower's foot (its tower and brazier are drawn as a landmark, POW-M8-02 part B).
+  b.object(CAUSEWAY_BEACON.x, CAUSEWAY_BEACON.y, 'tile.wall_stone_post');
   b.object(3, 10, 'tile.crate');
   b.object(3, 11, 'tile.barrel');
   b.place('fixture.rest_point', 7, 15);
@@ -555,6 +559,40 @@ function serpentBack(): StampV2 {
   return b.toStamp('serpent_back');
 }
 
+/**
+ * The Hollow Oak (regions/02 section 3): a broad old oak by the Hushbrook, its trunk hollow, its
+ * roots spreading over the ground. Spinner's Deep opens under its south roots (POW-M8-03). The
+ * crown is drawn as a landmark.
+ */
+export const HOLLOW_OAK_SIZE = { w: 12, h: 10 } as const;
+/** The middle of the oak's trunk, where its landmark stands. */
+export const HOLLOW_OAK_TRUNK = { x: 6, y: 5 } as const;
+function hollowOak(): StampV2 {
+  const { w, h } = HOLLOW_OAK_SIZE;
+  const b = new StampBuilder(w, h, Terrain.Grass);
+  for (let y = 2; y <= 6; y++)
+    for (let x = 3; x <= 8; x++) {
+      const corner = (y === 2 || y === 6) && (x === 3 || x === 8);
+      // The hollow: the trunk's middle bottom stays open, dark earth under it.
+      const hollowAt = y === 6 && (x === 5 || x === 6);
+      if (hollowAt) b.ground(x, y, Terrain.Dirt);
+      else if (!corner) b.object(x, y, 'tile.bole_bark');
+    }
+  for (const [x, y] of [
+    [2, 5],
+    [2, 6],
+    [9, 5],
+    [9, 6],
+    [4, 7],
+    [7, 7],
+    [3, 8],
+    [8, 8],
+  ] as const)
+    b.object(x, y, 'tile.root_knot');
+  for (let k = 0; k < 6; k++) b.detail(1 + k * 2, 9, 'tile.moss_1');
+  return b.toStamp('hollow_oak');
+}
+
 /** One lantern post on the Root Walk, placed beside the boards every 24 tiles. */
 function lanternPost(): StampV2 {
   const b = new StampBuilder(1, 1);
@@ -574,5 +612,6 @@ export const WHISPERWOOD_STAMPS: StampV2[] = [
   coveJetty(),
   drownedBell(),
   serpentBack(),
+  hollowOak(),
   lanternPost(),
 ];
