@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { pinEvening, shot, watchProblems } from './helpers';
 
 // POW-M5-27: four small funny things the player can see. Dev server (`window.__pow`, `?at=`,
 // `?time=`). Phone portrait. Each waits for the scene to start, then takes a screenshot.
@@ -40,10 +40,7 @@ async function stage(page: Page, place: string, n: number, maxRank?: number): Pr
 }
 
 async function evening(page: Page, url: string): Promise<void> {
-  const when = new Date();
-  when.setDate(when.getDate() + ((3 - when.getDay() + 7) % 7));
-  when.setHours(21, 10, 0, 0);
-  await page.clock.install({ time: when });
+  await pinEvening(page);
   await page.goto(url);
   await page.clock.resume();
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
