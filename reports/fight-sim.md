@@ -1,14 +1,14 @@
 # Fight simulator report
 
-Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on the real sim: 20 seeds per cell, 8640 fights. The avatar stands at the start of a fight with the creatures a tile or so away. The policy is the same for every build: lock the nearest, close in, swing, cast the best affordable spell, eat when hurt, and dodge a blow as its telegraph runs out (`tools/fight-sim/harness.ts`). The seed varies the starting distance and the first swing, so each cell is a spread.
+Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on the real sim: 20 seeds per cell, 15360 fights. The avatar stands at the start of a fight with the creatures a tile or so away. The policy is the same for every build: lock the nearest, close in, swing, cast the best affordable spell, eat when hurt, and dodge a blow as its telegraph runs out (`tools/fight-sim/harness.ts`). The seed varies the starting distance and the first swing, so each cell is a spread.
 
 - Par ranks (`balance/skills.ts`): tier 1 is 0, tier 2 is 15. Each build wears the best gear of its tier the content has. Mages carry Focus potions and everyone carries bread; both count under Food. Every family has a tier 2 weapon.
 - Targets (design/04): common 4 to 8 s, elite 20 to 40 s, miniboss 60 to 90 s, regional boss 180 to 300 s, with 0.75 s of give on either side for a median of a spread. Targets are checked at par: a build of the creature's own tier against one creature. The cave miniboss is the gate out of the first map, so it is met by a tier 2 build (rank 15, tier 2 gear).
-- **Outside the first map.** The 4 tier 2 creatures belong to Whisperwood (`content/world/regions.ts`), which has no map yet. They are tuned for rank 15 and tier 2 gear, and they are not kind to anyone else: see the packs below.
+- **Outside the first map.** The 23 tier 2 creatures belong to Whisperwood (`content/world/regions.ts`), which has no map yet. They are tuned for rank 15 and tier 2 gear, and they are not kind to anyone else: see the packs below.
 - **Gaps between builds are accepted** (owner decision). A family that loses a pack fight that another wins is not a defect: each build is meant to help somewhere in its progression, and these tables show where it does not yet. The thresholds bound the average, not each family.
 - Damage taken is Health lost. Stamina and Focus are whole points spent. Fell is the share of fights where the avatar went down before the creatures did.
 
-**At par:** 177 of 192 cells are inside their target band. 15 are outside: 15 listed with a reason, 0 unlisted. A prepared character fell in 0 of 3520 fights against one common creature. Against a pack, prepared builds fell in 17% of fights and unprepared ones (tier 1 gear, rank 0) in 58%. 453 of 8640 fights over all ended in a fall.
+**At par:** 332 of 352 cells are inside their target band. 20 are outside: 20 listed with a reason, 0 unlisted. A prepared character fell in 0 of 6400 fights against one common creature. Against a pack, prepared builds fell in 13% of fights and unprepared ones (tier 1 gear, rank 0) in 45%. 564 of 15360 fights over all ended in a fall.
 
 ## Tier 1 (par rank 0)
 
@@ -38,6 +38,26 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Blades (sword) | Fogcap (common) | 6.1 | 7.0 | 4 to 8 | 1 | 38 | 0 | 0.0 | 0 | n/a |
 | Blades (sword) | Cinderback Boar (common) | 8.0 | 9.6 | 4 to 8 | 17 | 94 | 0 | 0.1 | 0 | n/a |
 | Blades (sword) | Old Bramblehide (miniboss) | 115.1 | 159.6 | 60 to 90 | 54 | 888 | 0 | 3.1 | 1 | n/a |
+| Blades (sword) | Moss Deer (common) | 6.4 | 7.0 | 4 to 8 | 5 | 48 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Nutcache Squirrel (critter) | 1.6 | 3.7 | 1 to 4 | 0 | 8 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Willow Wisp (critter) | 2.7 | 2.9 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Lantern Moth (critter) | 1.6 | 2.7 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Barkback Beetle (common) | 8.9 | 9.8 | 4 to 8 | 7 | 81 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Hollow Owl (common) | 6.7 | 7.2 | 4 to 8 | 4 | 21 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Root Weasel (common) | 7.6 | 8.5 | 4 to 8 | 7 | 40 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Mire Toad (common) | 9.5 | 10.8 | 4 to 8 | 4 | 73 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Pale Crayfish (common) | 8.6 | 10.8 | 4 to 8 | 7 | 76 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Stumpwalker (common) | 8.3 | 9.1 | 4 to 8 | 7 | 75 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Sporeling (critter) | 1.6 | 2.9 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Fog Wolf (common) | 8.2 | 8.8 | 4 to 8 | 5 | 54 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Briar Lynx (common) | 8.2 | 11.1 | 4 to 8 | 10 | 46 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Gloom Spider (common) | 7.9 | 8.9 | 4 to 8 | 6 | 41 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Sinkfly (critter) | 1.6 | 2.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Mireling (elite) | 39.7 | 42.3 | 20 to 40 | 45 | 335 | 0 | 0.9 | 5 | n/a |
+| Blades (sword) | Driftgull (critter) | 1.0 | 2.3 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Rootling (common) | 6.6 | 10.8 | 4 to 8 | 5 | 71 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Hush Bat (critter) | 1.6 | 2.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
+| Blades (sword) | Greymaw (miniboss) | 98.3 | 164.2 | 60 to 90 | 76 | 1310 | 0 | 5.0 | 8 | n/a |
 | Polearms (spear) | Meadow Hare (critter) | 1.3 | 2.5 | 1 to 4 | 0 | 13 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Hedge Sparrow (critter) | 1.3 | 2.0 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Moor Wisp (critter) | 2.8 | 3.2 | 1 to 4 | 0 | 26 | 0 | 0.0 | 0 | ok |
@@ -62,6 +82,26 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Polearms (spear) | Fogcap (common) | 8.8 | 10.2 | 4 to 8 | 4 | 101 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Cinderback Boar (common) | 8.0 | 10.2 | 4 to 8 | 8 | 104 | 0 | 0.1 | 0 | n/a |
 | Polearms (spear) | Old Bramblehide (miniboss) | 93.8 | 238.7 | 60 to 90 | 94 | 1424 | 0 | 6.8 | 17 | n/a |
+| Polearms (spear) | Moss Deer (common) | 7.2 | 8.1 | 4 to 8 | 0 | 68 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Nutcache Squirrel (critter) | 3.2 | 3.8 | 1 to 4 | 0 | 14 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Willow Wisp (critter) | 3.4 | 3.8 | 1 to 4 | 1 | 26 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Lantern Moth (critter) | 1.3 | 2.0 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Barkback Beetle (common) | 7.7 | 8.4 | 4 to 8 | 0 | 29 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Hollow Owl (common) | 7.6 | 9.3 | 4 to 8 | 1 | 40 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Root Weasel (common) | 6.3 | 7.7 | 4 to 8 | 0 | 29 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Mire Toad (common) | 10.4 | 10.9 | 4 to 8 | 0 | 69 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Pale Crayfish (common) | 8.2 | 8.3 | 4 to 8 | 0 | 26 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Stumpwalker (common) | 8.7 | 9.4 | 4 to 8 | 0 | 74 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Sporeling (critter) | 2.0 | 2.7 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Fog Wolf (common) | 9.0 | 9.5 | 4 to 8 | 0 | 74 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Briar Lynx (common) | 9.5 | 12.1 | 4 to 8 | 0 | 65 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Gloom Spider (common) | 9.1 | 9.6 | 4 to 8 | 0 | 58 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Sinkfly (critter) | 1.3 | 2.0 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Mireling (elite) | 41.2 | 43.7 | 20 to 40 | 37 | 324 | 0 | 0.3 | 1 | n/a |
+| Polearms (spear) | Driftgull (critter) | 1.3 | 2.5 | 1 to 4 | 0 | 13 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Rootling (common) | 12.8 | 19.5 | 4 to 8 | 8 | 128 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Hush Bat (critter) | 2.0 | 2.1 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Polearms (spear) | Greymaw (miniboss) | 99.7 | 167.6 | 60 to 90 | 94 | 848 | 0 | 6.3 | 16 | n/a |
 | Heavy Arms (maul) | Meadow Hare (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Hedge Sparrow (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Moor Wisp (critter) | 1.2 | 1.2 | 1 to 4 | 0 | 0 | 0 | 0.0 | 0 | ok |
@@ -84,8 +124,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Heavy Arms (maul) | Bramble Boar (common) | 6.0 | 10.8 | 4 to 8 | 3 | 66 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Thornling (common) | 7.7 | 9.1 | 4 to 8 | 3 | 51 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Fogcap (common) | 5.8 | 7.0 | 4 to 8 | 2 | 28 | 0 | 0.0 | 0 | n/a |
-| Heavy Arms (maul) | Cinderback Boar (common) | 8.6 | 12.1 | 4 to 8 | 13 | 111 | 0 | 0.1 | 0 | n/a |
+| Heavy Arms (maul) | Cinderback Boar (common) | 8.6 | 12.6 | 4 to 8 | 14 | 111 | 0 | 0.1 | 0 | n/a |
 | Heavy Arms (maul) | Old Bramblehide (miniboss) | 86.5 | 170.7 | 60 to 90 | 90 | 863 | 0 | 6.0 | 14 | n/a |
+| Heavy Arms (maul) | Moss Deer (common) | 5.8 | 6.2 | 4 to 8 | 2 | 34 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Nutcache Squirrel (critter) | 2.3 | 5.9 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Willow Wisp (critter) | 2.3 | 2.3 | 1 to 4 | 0 | 0 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Lantern Moth (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Barkback Beetle (common) | 9.2 | 9.5 | 4 to 8 | 15 | 63 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Hollow Owl (common) | 6.9 | 8.9 | 4 to 8 | 3 | 34 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Root Weasel (common) | 5.2 | 5.2 | 4 to 8 | 0 | 0 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Mire Toad (common) | 8.6 | 9.6 | 4 to 8 | 2 | 31 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Pale Crayfish (common) | 6.8 | 6.9 | 4 to 8 | 3 | 23 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Stumpwalker (common) | 7.6 | 8.1 | 4 to 8 | 6 | 50 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Sporeling (critter) | 2.3 | 2.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Fog Wolf (common) | 7.5 | 8.9 | 4 to 8 | 4 | 33 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Briar Lynx (common) | 7.4 | 9.9 | 4 to 8 | 8 | 38 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Gloom Spider (common) | 7.6 | 7.8 | 4 to 8 | 4 | 24 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Sinkfly (critter) | 1.2 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Mireling (elite) | 38.9 | 40.9 | 20 to 40 | 39 | 259 | 0 | 1.1 | 1 | n/a |
+| Heavy Arms (maul) | Driftgull (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Rootling (common) | 8.3 | 16.4 | 4 to 8 | 9 | 114 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Hush Bat (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
+| Heavy Arms (maul) | Greymaw (miniboss) | 90.9 | 94.7 | 60 to 90 | 94 | 815 | 0 | 6.7 | 16 | n/a |
 | Archery (bow) | Meadow Hare (critter) | 2.1 | 2.4 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Hedge Sparrow (critter) | 1.8 | 2.3 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Moor Wisp (critter) | 3.0 | 3.1 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
@@ -110,6 +170,26 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Archery (bow) | Fogcap (common) | 11.4 | 14.1 | 4 to 8 | 7 | 143 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Cinderback Boar (common) | 7.4 | 9.2 | 4 to 8 | 8 | 83 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Old Bramblehide (miniboss) | 63.9 | 113.5 | 60 to 90 | 26 | 546 | 0 | 0.6 | 0 | n/a |
+| Archery (bow) | Moss Deer (common) | 7.3 | 7.6 | 4 to 8 | 10 | 70 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Nutcache Squirrel (critter) | 3.5 | 3.7 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Willow Wisp (critter) | 3.1 | 3.8 | 1 to 4 | 2 | 24 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Lantern Moth (critter) | 2.8 | 3.0 | 1 to 4 | 1 | 24 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Barkback Beetle (common) | 7.9 | 8.8 | 4 to 8 | 5 | 64 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Hollow Owl (common) | 7.4 | 8.5 | 4 to 8 | 7 | 54 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Root Weasel (common) | 5.7 | 7.8 | 4 to 8 | 4 | 31 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Mire Toad (common) | 7.7 | 8.3 | 4 to 8 | 1 | 53 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Pale Crayfish (common) | 9.3 | 10.2 | 4 to 8 | 7 | 51 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Stumpwalker (common) | 7.2 | 7.3 | 4 to 8 | 7 | 48 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Sporeling (critter) | 2.8 | 3.0 | 1 to 4 | 2 | 24 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Fog Wolf (common) | 7.1 | 8.0 | 4 to 8 | 7 | 58 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Briar Lynx (common) | 6.2 | 8.3 | 4 to 8 | 5 | 30 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Gloom Spider (common) | 7.7 | 8.1 | 4 to 8 | 3 | 59 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Sinkfly (critter) | 2.3 | 2.7 | 1 to 4 | 2 | 21 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Mireling (elite) | 30.6 | 32.9 | 20 to 40 | 30 | 184 | 0 | 0.2 | 0 | n/a |
+| Archery (bow) | Driftgull (critter) | 2.1 | 2.3 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Rootling (common) | 12.7 | 20.5 | 4 to 8 | 13 | 119 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Hush Bat (critter) | 2.7 | 2.9 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | Greymaw (miniboss) | 68.1 | 129.1 | 60 to 90 | 40 | 595 | 0 | 1.7 | 2 | n/a |
 | Unarmed (cloth wraps) | Meadow Hare (critter) | 2.2 | 2.5 | 1 to 4 | 0 | 23 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Hedge Sparrow (critter) | 1.6 | 1.9 | 1 to 4 | 0 | 23 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Moor Wisp (critter) | 2.5 | 2.8 | 1 to 4 | 0 | 20 | 0 | 0.0 | 0 | ok |
@@ -134,6 +214,26 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Fogcap (common) | 8.1 | 9.4 | 4 to 8 | 3 | 86 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Cinderback Boar (common) | 13.3 | 18.3 | 4 to 8 | 14 | 211 | 0 | 0.1 | 0 | n/a |
 | Unarmed (cloth wraps) | Old Bramblehide (miniboss) | 80.9 | 148.6 | 60 to 90 | 42 | 681 | 0 | 2.3 | 1 | n/a |
+| Unarmed (cloth wraps) | Moss Deer (common) | 6.3 | 7.4 | 4 to 8 | 2 | 55 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Nutcache Squirrel (critter) | 3.1 | 8.1 | 1 to 4 | 1 | 38 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Willow Wisp (critter) | 3.0 | 3.1 | 1 to 4 | 0 | 20 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Lantern Moth (critter) | 2.1 | 2.3 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Barkback Beetle (common) | 11.2 | 12.1 | 4 to 8 | 7 | 145 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Hollow Owl (common) | 6.6 | 7.0 | 4 to 8 | 1 | 26 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Root Weasel (common) | 9.4 | 14.4 | 4 to 8 | 6 | 89 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Mire Toad (common) | 10.4 | 11.8 | 4 to 8 | 9 | 93 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Pale Crayfish (common) | 11.0 | 11.9 | 4 to 8 | 7 | 136 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Stumpwalker (common) | 8.4 | 8.9 | 4 to 8 | 6 | 79 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Sporeling (critter) | 2.5 | 2.8 | 1 to 4 | 2 | 23 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Fog Wolf (common) | 8.5 | 9.6 | 4 to 8 | 6 | 85 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Briar Lynx (common) | 9.7 | 18.0 | 4 to 8 | 10 | 93 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Gloom Spider (common) | 8.9 | 10.2 | 4 to 8 | 9 | 83 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Sinkfly (critter) | 2.2 | 2.6 | 1 to 4 | 2 | 21 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Mireling (elite) | 49.2 | 53.6 | 20 to 40 | 45 | 598 | 0 | 0.9 | 2 | n/a |
+| Unarmed (cloth wraps) | Driftgull (critter) | 2.0 | 2.3 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Rootling (common) | 6.8 | 8.3 | 4 to 8 | 4 | 74 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Hush Bat (critter) | 2.3 | 2.6 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | n/a |
+| Unarmed (cloth wraps) | Greymaw (miniboss) | 117.8 | 175.4 | 60 to 90 | 81 | 1516 | 0 | 5.2 | 9 | n/a |
 | Ember (fire) | Meadow Hare (critter) | 2.2 | 2.4 | 1 to 4 | 0 | 24 | 30 | 0.0 | 0 | ok |
 | Ember (fire) | Hedge Sparrow (critter) | 1.7 | 1.8 | 1 to 4 | 0 | 23 | 30 | 0.0 | 0 | ok |
 | Ember (fire) | Moor Wisp (critter) | 2.5 | 2.8 | 1 to 4 | 1 | 23 | 30 | 0.0 | 0 | ok |
@@ -156,8 +256,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | Bramble Boar (common) | 6.2 | 9.0 | 4 to 8 | 5 | 76 | 42 | 0.0 | 0 | ok |
 | Ember (fire) | Thornling (common) | 9.9 | 11.4 | 4 to 8 | 9 | 125 | 57 | 0.0 | 0 | n/a |
 | Ember (fire) | Fogcap (common) | 6.7 | 7.5 | 4 to 8 | 3 | 53 | 30 | 0.0 | 0 | n/a |
-| Ember (fire) | Cinderback Boar (common) | 8.1 | 10.8 | 4 to 8 | 16 | 103 | 48 | 0.1 | 0 | n/a |
+| Ember (fire) | Cinderback Boar (common) | 8.1 | 10.8 | 4 to 8 | 17 | 103 | 48 | 0.1 | 0 | n/a |
 | Ember (fire) | Old Bramblehide (miniboss) | 81.0 | 162.1 | 60 to 90 | 51 | 804 | 297 | 3.5 | 5 | n/a |
+| Ember (fire) | Moss Deer (common) | 6.6 | 7.4 | 4 to 8 | 5 | 63 | 35 | 0.0 | 0 | n/a |
+| Ember (fire) | Nutcache Squirrel (critter) | 3.0 | 3.3 | 1 to 4 | 1 | 24 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Willow Wisp (critter) | 3.0 | 3.2 | 1 to 4 | 2 | 23 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Lantern Moth (critter) | 2.2 | 2.4 | 1 to 4 | 2 | 21 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Barkback Beetle (common) | 9.3 | 10.6 | 4 to 8 | 15 | 88 | 44 | 0.0 | 0 | n/a |
+| Ember (fire) | Hollow Owl (common) | 6.3 | 7.0 | 4 to 8 | 7 | 20 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Root Weasel (common) | 7.8 | 10.6 | 4 to 8 | 3 | 59 | 42 | 0.0 | 0 | n/a |
+| Ember (fire) | Mire Toad (common) | 9.3 | 10.7 | 4 to 8 | 3 | 93 | 39 | 0.0 | 0 | n/a |
+| Ember (fire) | Pale Crayfish (common) | 8.5 | 10.8 | 4 to 8 | 9 | 80 | 39 | 0.0 | 0 | n/a |
+| Ember (fire) | Stumpwalker (common) | 7.9 | 9.7 | 4 to 8 | 6 | 75 | 44 | 0.0 | 0 | n/a |
+| Ember (fire) | Sporeling (critter) | 2.2 | 2.9 | 1 to 4 | 1 | 24 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Fog Wolf (common) | 7.5 | 8.1 | 4 to 8 | 4 | 54 | 33 | 0.0 | 0 | n/a |
+| Ember (fire) | Briar Lynx (common) | 8.4 | 19.2 | 4 to 8 | 8 | 84 | 57 | 0.1 | 0 | n/a |
+| Ember (fire) | Gloom Spider (common) | 8.0 | 8.7 | 4 to 8 | 5 | 55 | 36 | 0.0 | 0 | n/a |
+| Ember (fire) | Sinkfly (critter) | 1.6 | 2.3 | 1 to 4 | 0 | 6 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Mireling (elite) | 40.5 | 43.1 | 20 to 40 | 42 | 363 | 97 | 0.4 | 4 | n/a |
+| Ember (fire) | Driftgull (critter) | 2.2 | 2.4 | 1 to 4 | 1 | 24 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Rootling (common) | 6.9 | 10.4 | 4 to 8 | 3 | 88 | 33 | 0.0 | 0 | n/a |
+| Ember (fire) | Hush Bat (critter) | 2.2 | 2.3 | 1 to 4 | 1 | 25 | 30 | 0.0 | 0 | n/a |
+| Ember (fire) | Greymaw (miniboss) | 101.4 | 116.1 | 60 to 90 | 67 | 1220 | 382 | 6.2 | 3 | n/a |
 | Tide (water) | Meadow Hare (critter) | 2.2 | 2.6 | 1 to 4 | 0 | 23 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Hedge Sparrow (critter) | 2.2 | 2.3 | 1 to 4 | 0 | 24 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Moor Wisp (critter) | 3.1 | 3.6 | 1 to 4 | 0 | 26 | 25 | 0.0 | 0 | ok |
@@ -180,8 +300,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | Bramble Boar (common) | 6.5 | 10.8 | 4 to 8 | 7 | 89 | 39 | 0.0 | 0 | ok |
 | Tide (water) | Thornling (common) | 10.8 | 13.0 | 4 to 8 | 9 | 133 | 51 | 0.0 | 0 | n/a |
 | Tide (water) | Fogcap (common) | 7.1 | 7.5 | 4 to 8 | 6 | 491 | 38 | 0.3 | 1 | n/a |
-| Tide (water) | Cinderback Boar (common) | 10.1 | 11.9 | 4 to 8 | 27 | 111 | 42 | 0.3 | 0 | n/a |
+| Tide (water) | Cinderback Boar (common) | 10.1 | 11.9 | 4 to 8 | 28 | 111 | 42 | 0.3 | 0 | n/a |
 | Tide (water) | Old Bramblehide (miniboss) | 122.3 | 214.2 | 60 to 90 | 66 | 1291 | 462 | 5.3 | 8 | n/a |
+| Tide (water) | Moss Deer (common) | 7.8 | 8.7 | 4 to 8 | 2 | 68 | 40 | 0.0 | 0 | n/a |
+| Tide (water) | Nutcache Squirrel (critter) | 3.5 | 5.6 | 1 to 4 | 1 | 28 | 30 | 0.0 | 0 | n/a |
+| Tide (water) | Willow Wisp (critter) | 3.6 | 3.8 | 1 to 4 | 1 | 26 | 25 | 0.0 | 0 | n/a |
+| Tide (water) | Lantern Moth (critter) | 2.2 | 2.6 | 1 to 4 | 1 | 25 | 25 | 0.0 | 0 | n/a |
+| Tide (water) | Barkback Beetle (common) | 10.6 | 12.9 | 4 to 8 | 6 | 124 | 58 | 0.0 | 0 | n/a |
+| Tide (water) | Hollow Owl (common) | 7.1 | 9.3 | 4 to 8 | 3 | 35 | 29 | 0.0 | 0 | n/a |
+| Tide (water) | Root Weasel (common) | 8.5 | 11.2 | 4 to 8 | 7 | 54 | 45 | 0.0 | 0 | n/a |
+| Tide (water) | Mire Toad (common) | 10.5 | 12.0 | 4 to 8 | 3 | 89 | 51 | 0.0 | 0 | n/a |
+| Tide (water) | Pale Crayfish (common) | 10.1 | 70.3 | 4 to 8 | 7 | 145 | 81 | 0.1 | 0 | n/a |
+| Tide (water) | Stumpwalker (common) | 9.9 | 11.6 | 4 to 8 | 3 | 88 | 62 | 0.0 | 0 | n/a |
+| Tide (water) | Sporeling (critter) | 2.8 | 3.1 | 1 to 4 | 1 | 25 | 25 | 0.0 | 0 | n/a |
+| Tide (water) | Fog Wolf (common) | 8.3 | 10.0 | 4 to 8 | 5 | 74 | 29 | 0.0 | 0 | n/a |
+| Tide (water) | Briar Lynx (common) | 10.8 | 17.0 | 4 to 8 | 10 | 76 | 56 | 0.0 | 0 | n/a |
+| Tide (water) | Gloom Spider (common) | 8.3 | 10.0 | 4 to 8 | 5 | 59 | 30 | 0.0 | 0 | n/a |
+| Tide (water) | Sinkfly (critter) | 2.0 | 2.6 | 1 to 4 | 1 | 10 | 25 | 0.0 | 0 | n/a |
+| Tide (water) | Mireling (elite) | 44.3 | 47.5 | 20 to 40 | 24 | 404 | 174 | 0.6 | 0 | n/a |
+| Tide (water) | Driftgull (critter) | 2.2 | 2.6 | 1 to 4 | 1 | 25 | 25 | 0.0 | 0 | n/a |
+| Tide (water) | Rootling (common) | 7.7 | 15.9 | 4 to 8 | 4 | 108 | 62 | 0.1 | 0 | n/a |
+| Tide (water) | Hush Bat (critter) | 2.2 | 3.0 | 1 to 4 | 1 | 23 | 25 | 0.0 | 0 | n/a |
+| Tide (water) | Greymaw (miniboss) | 120.7 | 149.7 | 60 to 90 | 87 | 1203 | 551 | 9.2 | 13 | n/a |
 | Stone (earth) | Meadow Hare (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
 | Stone (earth) | Hedge Sparrow (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
 | Stone (earth) | Moor Wisp (critter) | 1.8 | 1.8 | 1 to 4 | 0 | 0 | 35 | 0.0 | 0 | ok |
@@ -204,8 +344,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Stone (earth) | Bramble Boar (common) | 6.8 | 10.6 | 4 to 8 | 3 | 95 | 53 | 0.1 | 0 | ok |
 | Stone (earth) | Thornling (common) | 9.5 | 10.9 | 4 to 8 | 6 | 105 | 51 | 0.0 | 0 | n/a |
 | Stone (earth) | Fogcap (common) | 6.1 | 6.2 | 4 to 8 | 1 | 28 | 35 | 0.0 | 0 | n/a |
-| Stone (earth) | Cinderback Boar (common) | 8.2 | 16.1 | 4 to 8 | 11 | 118 | 58 | 0.3 | 0 | n/a |
+| Stone (earth) | Cinderback Boar (common) | 8.2 | 16.1 | 4 to 8 | 12 | 119 | 58 | 0.3 | 0 | n/a |
 | Stone (earth) | Old Bramblehide (miniboss) | 92.5 | 149.4 | 60 to 90 | 43 | 699 | 246 | 2.9 | 4 | n/a |
+| Stone (earth) | Moss Deer (common) | 5.6 | 6.5 | 4 to 8 | 1 | 34 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Nutcache Squirrel (critter) | 1.8 | 2.2 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Willow Wisp (critter) | 1.8 | 1.8 | 1 to 4 | 0 | 0 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Lantern Moth (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Barkback Beetle (common) | 8.7 | 10.1 | 4 to 8 | 5 | 84 | 44 | 0.0 | 0 | n/a |
+| Stone (earth) | Hollow Owl (common) | 5.7 | 7.7 | 4 to 8 | 0 | 10 | 39 | 0.0 | 0 | n/a |
+| Stone (earth) | Root Weasel (common) | 4.7 | 5.2 | 4 to 8 | 0 | 3 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Mire Toad (common) | 8.7 | 9.0 | 4 to 8 | 2 | 51 | 37 | 0.0 | 0 | n/a |
+| Stone (earth) | Pale Crayfish (common) | 8.4 | 10.7 | 4 to 8 | 3 | 79 | 51 | 0.0 | 0 | n/a |
+| Stone (earth) | Stumpwalker (common) | 8.0 | 8.9 | 4 to 8 | 6 | 66 | 49 | 0.0 | 0 | n/a |
+| Stone (earth) | Sporeling (critter) | 1.8 | 2.2 | 1 to 4 | 0 | 4 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Fog Wolf (common) | 7.1 | 8.7 | 4 to 8 | 3 | 40 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Briar Lynx (common) | 5.7 | 5.7 | 4 to 8 | 0 | 1 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Gloom Spider (common) | 7.1 | 8.3 | 4 to 8 | 3 | 41 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Sinkfly (critter) | 1.8 | 2.2 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Mireling (elite) | 40.4 | 44.0 | 20 to 40 | 34 | 381 | 115 | 0.3 | 1 | n/a |
+| Stone (earth) | Driftgull (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Rootling (common) | 5.2 | 10.2 | 4 to 8 | 2 | 58 | 46 | 0.1 | 0 | n/a |
+| Stone (earth) | Hush Bat (critter) | 1.8 | 2.2 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
+| Stone (earth) | Greymaw (miniboss) | 109.2 | 118.2 | 60 to 90 | 81 | 1309 | 443 | 8.1 | 10 | n/a |
 
 ## Tier 2 (par rank 15)
 
@@ -233,8 +393,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Blades (sword) | Bramble Boar (common) | 5.2 | 6.0 | 4 to 8 | 4 | 65 | 0 | 0.0 | 0 | n/a |
 | Blades (sword) | Thornling (common) | 6.4 | 7.7 | 4 to 8 | 4 | 83 | 0 | 0.0 | 0 | ok |
 | Blades (sword) | Fogcap (common) | 4.2 | 5.4 | 4 to 8 | 1 | 33 | 0 | 0.0 | 0 | ok |
-| Blades (sword) | Cinderback Boar (common) | 6.6 | 8.6 | 4 to 8 | 13 | 93 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Cinderback Boar (common) | 6.6 | 8.6 | 4 to 8 | 14 | 93 | 0 | 0.0 | 0 | ok |
 | Blades (sword) | Old Bramblehide (miniboss) | 59.8 | 127.8 | 60 to 90 | 54 | 766 | 0 | 1.9 | 1 | ok |
+| Blades (sword) | Moss Deer (common) | 4.6 | 5.0 | 4 to 8 | 4 | 36 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Nutcache Squirrel (critter) | 1.0 | 2.9 | 1 to 4 | 0 | 8 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Willow Wisp (critter) | 2.3 | 2.4 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Lantern Moth (critter) | 1.0 | 1.9 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Barkback Beetle (common) | 5.8 | 6.9 | 4 to 8 | 6 | 54 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Hollow Owl (common) | 4.7 | 4.9 | 4 to 8 | 3 | 20 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Root Weasel (common) | 5.9 | 7.0 | 4 to 8 | 5 | 40 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Mire Toad (common) | 6.4 | 7.1 | 4 to 8 | 4 | 54 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Pale Crayfish (common) | 5.8 | 8.6 | 4 to 8 | 6 | 55 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Stumpwalker (common) | 5.4 | 5.9 | 4 to 8 | 2 | 50 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Sporeling (critter) | 1.0 | 2.0 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Fog Wolf (common) | 5.7 | 6.0 | 4 to 8 | 4 | 46 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Briar Lynx (common) | 6.2 | 9.6 | 4 to 8 | 8 | 46 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Gloom Spider (common) | 6.0 | 6.2 | 4 to 8 | 5 | 40 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Sinkfly (critter) | 1.0 | 2.0 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Mireling (elite) | 26.1 | 28.0 | 20 to 40 | 26 | 248 | 0 | 0.1 | 0 | ok |
+| Blades (sword) | Driftgull (critter) | 1.0 | 1.9 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Rootling (common) | 5.7 | 9.9 | 4 to 8 | 4 | 70 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Hush Bat (critter) | 1.0 | 2.0 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Greymaw (miniboss) | 64.0 | 71.1 | 60 to 90 | 57 | 754 | 0 | 1.8 | 0 | ok |
 | Polearms (spear) | Meadow Hare (critter) | 0.8 | 1.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Hedge Sparrow (critter) | 0.8 | 1.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Moor Wisp (critter) | 1.7 | 2.1 | 1 to 4 | 0 | 25 | 0 | 0.0 | 0 | n/a |
@@ -259,6 +439,26 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Polearms (spear) | Fogcap (common) | 6.0 | 7.5 | 4 to 8 | 1 | 93 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Cinderback Boar (common) | 5.8 | 7.3 | 4 to 8 | 4 | 83 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Old Bramblehide (miniboss) | 74.9 | 149.3 | 60 to 90 | 67 | 973 | 0 | 2.6 | 1 | ok |
+| Polearms (spear) | Moss Deer (common) | 4.4 | 4.8 | 4 to 8 | 0 | 58 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Nutcache Squirrel (critter) | 2.3 | 2.8 | 1 to 4 | 0 | 13 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Willow Wisp (critter) | 2.4 | 2.8 | 1 to 4 | 1 | 26 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Lantern Moth (critter) | 0.8 | 1.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Barkback Beetle (common) | 6.0 | 6.4 | 4 to 8 | 0 | 50 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Hollow Owl (common) | 4.9 | 6.8 | 4 to 8 | 1 | 36 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Root Weasel (common) | 5.5 | 6.6 | 4 to 8 | 0 | 40 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Mire Toad (common) | 6.1 | 6.6 | 4 to 8 | 0 | 49 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Pale Crayfish (common) | 6.4 | 6.8 | 4 to 8 | 0 | 53 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Stumpwalker (common) | 5.4 | 5.8 | 4 to 8 | 0 | 38 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Sporeling (critter) | 1.5 | 2.1 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Fog Wolf (common) | 5.6 | 6.4 | 4 to 8 | 0 | 58 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Briar Lynx (common) | 6.5 | 9.7 | 4 to 8 | 0 | 59 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Gloom Spider (common) | 5.8 | 6.3 | 4 to 8 | 0 | 46 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Sinkfly (critter) | 1.5 | 2.1 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Mireling (elite) | 24.9 | 26.6 | 20 to 40 | 25 | 215 | 0 | 0.1 | 0 | ok |
+| Polearms (spear) | Driftgull (critter) | 0.8 | 1.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Rootling (common) | 6.0 | 13.1 | 4 to 8 | 6 | 65 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Hush Bat (critter) | 1.5 | 2.1 | 1 to 4 | 0 | 13 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | Greymaw (miniboss) | 59.7 | 66.0 | 60 to 90 | 67 | 693 | 0 | 1.9 | 1 | ok |
 | Heavy Arms (maul) | Meadow Hare (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Hedge Sparrow (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Moor Wisp (critter) | 1.3 | 1.3 | 1 to 4 | 0 | 0 | 0 | 0.0 | 0 | n/a |
@@ -281,8 +481,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Heavy Arms (maul) | Bramble Boar (common) | 6.5 | 10.2 | 4 to 8 | 3 | 81 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Thornling (common) | 6.8 | 9.9 | 4 to 8 | 2 | 66 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Fogcap (common) | 6.1 | 6.8 | 4 to 8 | 1 | 45 | 0 | 0.0 | 0 | ok |
-| Heavy Arms (maul) | Cinderback Boar (common) | 7.7 | 10.1 | 4 to 8 | 6 | 93 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Cinderback Boar (common) | 7.7 | 10.8 | 4 to 8 | 6 | 94 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Old Bramblehide (miniboss) | 81.3 | 138.2 | 60 to 90 | 65 | 946 | 0 | 4.0 | 5 | ok |
+| Heavy Arms (maul) | Moss Deer (common) | 5.0 | 6.2 | 4 to 8 | 1 | 34 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Nutcache Squirrel (critter) | 1.3 | 5.0 | 1 to 4 | 0 | 6 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Willow Wisp (critter) | 1.3 | 1.3 | 1 to 4 | 0 | 0 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Lantern Moth (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Barkback Beetle (common) | 7.4 | 7.7 | 4 to 8 | 5 | 55 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Hollow Owl (common) | 6.1 | 6.8 | 4 to 8 | 2 | 34 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Root Weasel (common) | 4.4 | 8.3 | 4 to 8 | 0 | 9 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Mire Toad (common) | 8.1 | 9.4 | 4 to 8 | 2 | 49 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Pale Crayfish (common) | 6.0 | 9.5 | 4 to 8 | 2 | 46 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Stumpwalker (common) | 6.7 | 7.4 | 4 to 8 | 3 | 51 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Sporeling (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Fog Wolf (common) | 8.0 | 8.3 | 4 to 8 | 3 | 60 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Briar Lynx (common) | 6.6 | 10.0 | 4 to 8 | 4 | 46 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Gloom Spider (common) | 6.8 | 8.3 | 4 to 8 | 2 | 40 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Sinkfly (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Mireling (elite) | 31.9 | 35.5 | 20 to 40 | 23 | 220 | 0 | 0.1 | 0 | ok |
+| Heavy Arms (maul) | Driftgull (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Rootling (common) | 8.4 | 11.8 | 4 to 8 | 9 | 109 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Hush Bat (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
+| Heavy Arms (maul) | Greymaw (miniboss) | 77.6 | 80.2 | 60 to 90 | 79 | 919 | 0 | 6.2 | 8 | ok |
 | Archery (bow) | Meadow Hare (critter) | 1.5 | 1.9 | 1 to 4 | 0 | 21 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Hedge Sparrow (critter) | 1.4 | 1.7 | 1 to 4 | 0 | 19 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Moor Wisp (critter) | 2.4 | 2.5 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
@@ -305,8 +525,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Archery (bow) | Bramble Boar (common) | 4.5 | 4.7 | 4 to 8 | 2 | 54 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Thornling (common) | 6.1 | 6.7 | 4 to 8 | 3 | 68 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Fogcap (common) | 7.6 | 9.3 | 4 to 8 | 3 | 119 | 0 | 0.0 | 0 | ok |
-| Archery (bow) | Cinderback Boar (common) | 4.6 | 6.3 | 4 to 8 | 3 | 59 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Cinderback Boar (common) | 4.6 | 6.3 | 4 to 8 | 4 | 59 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Old Bramblehide (miniboss) | 39.5 | 43.9 | 60 to 90 | 15 | 318 | 0 | 0.0 | 0 | listed |
+| Archery (bow) | Moss Deer (common) | 4.6 | 5.0 | 4 to 8 | 3 | 56 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Nutcache Squirrel (critter) | 2.2 | 2.7 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Willow Wisp (critter) | 2.4 | 2.5 | 1 to 4 | 2 | 23 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Lantern Moth (critter) | 1.6 | 1.9 | 1 to 4 | 1 | 20 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Barkback Beetle (common) | 5.3 | 5.6 | 4 to 8 | 3 | 41 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Hollow Owl (common) | 5.8 | 6.5 | 4 to 8 | 3 | 46 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Root Weasel (common) | 4.5 | 5.5 | 4 to 8 | 4 | 30 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Mire Toad (common) | 5.8 | 6.4 | 4 to 8 | 2 | 50 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Pale Crayfish (common) | 4.9 | 5.7 | 4 to 8 | 3 | 33 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Stumpwalker (common) | 4.2 | 4.7 | 4 to 8 | 4 | 28 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Sporeling (critter) | 2.1 | 2.4 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Fog Wolf (common) | 5.8 | 6.1 | 4 to 8 | 4 | 58 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Briar Lynx (common) | 4.9 | 6.3 | 4 to 8 | 3 | 30 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Gloom Spider (common) | 5.6 | 5.9 | 4 to 8 | 2 | 53 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Sinkfly (critter) | 1.9 | 2.4 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Mireling (elite) | 19.6 | 20.4 | 20 to 40 | 15 | 120 | 0 | 0.3 | 0 | ok |
+| Archery (bow) | Driftgull (critter) | 1.5 | 1.9 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Rootling (common) | 10.2 | 15.9 | 4 to 8 | 12 | 100 | 0 | 0.0 | 0 | listed |
+| Archery (bow) | Hush Bat (critter) | 1.9 | 2.3 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Greymaw (miniboss) | 40.6 | 44.8 | 60 to 90 | 31 | 315 | 0 | 0.3 | 0 | listed |
 | Unarmed (cloth wraps) | Meadow Hare (critter) | 1.5 | 1.5 | 1 to 4 | 0 | 15 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Hedge Sparrow (critter) | 0.5 | 1.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Moor Wisp (critter) | 1.6 | 2.0 | 1 to 4 | 0 | 19 | 0 | 0.0 | 0 | n/a |
@@ -329,8 +569,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Bramble Boar (common) | 5.2 | 8.0 | 4 to 8 | 2 | 86 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Thornling (common) | 7.3 | 8.2 | 4 to 8 | 2 | 125 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Fogcap (common) | 4.8 | 6.2 | 4 to 8 | 0 | 61 | 0 | 0.0 | 0 | ok |
-| Unarmed (cloth wraps) | Cinderback Boar (common) | 6.7 | 9.9 | 4 to 8 | 7 | 113 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Cinderback Boar (common) | 6.7 | 9.9 | 4 to 8 | 8 | 113 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Old Bramblehide (miniboss) | 57.7 | 92.3 | 60 to 90 | 39 | 633 | 0 | 0.5 | 0 | listed |
+| Unarmed (cloth wraps) | Moss Deer (common) | 4.2 | 5.1 | 4 to 8 | 3 | 51 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Nutcache Squirrel (critter) | 2.2 | 3.2 | 1 to 4 | 1 | 19 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Willow Wisp (critter) | 2.1 | 2.4 | 1 to 4 | 0 | 19 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Lantern Moth (critter) | 1.5 | 1.7 | 1 to 4 | 0 | 18 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Barkback Beetle (common) | 6.2 | 7.3 | 4 to 8 | 3 | 89 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Hollow Owl (common) | 4.2 | 4.6 | 4 to 8 | 0 | 26 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Root Weasel (common) | 5.7 | 9.7 | 4 to 8 | 3 | 66 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Mire Toad (common) | 5.5 | 6.7 | 4 to 8 | 2 | 56 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Pale Crayfish (common) | 5.8 | 7.1 | 4 to 8 | 3 | 83 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Stumpwalker (common) | 5.2 | 6.1 | 4 to 8 | 0 | 71 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Sporeling (critter) | 1.5 | 1.8 | 1 to 4 | 0 | 18 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Fog Wolf (common) | 4.9 | 5.9 | 4 to 8 | 3 | 60 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Briar Lynx (common) | 7.4 | 12.6 | 4 to 8 | 3 | 85 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Gloom Spider (common) | 5.1 | 5.8 | 4 to 8 | 3 | 54 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Sinkfly (critter) | 1.5 | 1.8 | 1 to 4 | 0 | 18 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Mireling (elite) | 24.4 | 28.8 | 20 to 40 | 18 | 300 | 0 | 0.1 | 0 | ok |
+| Unarmed (cloth wraps) | Driftgull (critter) | 1.5 | 1.5 | 1 to 4 | 0 | 15 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Rootling (common) | 5.3 | 7.2 | 4 to 8 | 3 | 74 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Hush Bat (critter) | 1.5 | 1.7 | 1 to 4 | 0 | 18 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Greymaw (miniboss) | 59.8 | 73.8 | 60 to 90 | 33 | 779 | 0 | 0.1 | 0 | ok |
 | Ember (fire) | Meadow Hare (critter) | 2.3 | 2.4 | 1 to 4 | 0 | 24 | 45 | 0.0 | 0 | n/a |
 | Ember (fire) | Hedge Sparrow (critter) | 1.6 | 1.8 | 1 to 4 | 0 | 25 | 45 | 0.0 | 0 | n/a |
 | Ember (fire) | Moor Wisp (critter) | 2.8 | 3.1 | 1 to 4 | 1 | 26 | 45 | 0.0 | 0 | n/a |
@@ -353,8 +613,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | Bramble Boar (common) | 5.8 | 9.4 | 4 to 8 | 3 | 86 | 74 | 0.2 | 0 | n/a |
 | Ember (fire) | Thornling (common) | 9.3 | 11.0 | 4 to 8 | 2 | 139 | 111 | 0.6 | 0 | listed |
 | Ember (fire) | Fogcap (common) | 6.0 | 22.6 | 4 to 8 | 4 | 95 | 74 | 0.1 | 0 | ok |
-| Ember (fire) | Cinderback Boar (common) | 9.9 | 13.1 | 4 to 8 | 8 | 146 | 96 | 0.3 | 0 | listed |
+| Ember (fire) | Cinderback Boar (common) | 9.9 | 13.1 | 4 to 8 | 9 | 146 | 96 | 0.3 | 0 | listed |
 | Ember (fire) | Old Bramblehide (miniboss) | 82.9 | 130.8 | 60 to 90 | 57 | 1131 | 621 | 6.7 | 5 | ok |
+| Ember (fire) | Moss Deer (common) | 5.3 | 6.1 | 4 to 8 | 2 | 55 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Nutcache Squirrel (critter) | 3.4 | 6.6 | 1 to 4 | 0 | 45 | 71 | 0.1 | 0 | ok |
+| Ember (fire) | Willow Wisp (critter) | 2.8 | 3.5 | 1 to 4 | 1 | 26 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Lantern Moth (critter) | 2.2 | 2.5 | 1 to 4 | 0 | 26 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Barkback Beetle (common) | 7.4 | 8.5 | 4 to 8 | 7 | 78 | 61 | 0.0 | 0 | ok |
+| Ember (fire) | Hollow Owl (common) | 5.6 | 6.5 | 4 to 8 | 2 | 29 | 51 | 0.0 | 0 | ok |
+| Ember (fire) | Root Weasel (common) | 7.0 | 12.6 | 4 to 8 | 3 | 63 | 78 | 0.3 | 0 | ok |
+| Ember (fire) | Mire Toad (common) | 7.9 | 9.0 | 4 to 8 | 1 | 74 | 51 | 0.0 | 0 | ok |
+| Ember (fire) | Pale Crayfish (common) | 7.3 | 11.7 | 4 to 8 | 6 | 96 | 65 | 0.1 | 0 | ok |
+| Ember (fire) | Stumpwalker (common) | 7.1 | 7.7 | 4 to 8 | 4 | 68 | 54 | 0.0 | 0 | ok |
+| Ember (fire) | Sporeling (critter) | 2.4 | 3.7 | 1 to 4 | 0 | 31 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Fog Wolf (common) | 6.1 | 7.2 | 4 to 8 | 1 | 65 | 56 | 0.0 | 0 | ok |
+| Ember (fire) | Briar Lynx (common) | 11.0 | 16.3 | 4 to 8 | 8 | 116 | 117 | 0.8 | 0 | listed |
+| Ember (fire) | Gloom Spider (common) | 6.2 | 7.3 | 4 to 8 | 2 | 56 | 48 | 0.0 | 0 | ok |
+| Ember (fire) | Sinkfly (critter) | 2.0 | 2.2 | 1 to 4 | 0 | 24 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Mireling (elite) | 31.2 | 41.8 | 20 to 40 | 34 | 298 | 171 | 1.8 | 0 | ok |
+| Ember (fire) | Driftgull (critter) | 2.1 | 2.2 | 1 to 4 | 0 | 24 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Rootling (common) | 7.5 | 12.8 | 4 to 8 | 2 | 114 | 70 | 0.1 | 0 | ok |
+| Ember (fire) | Hush Bat (critter) | 2.4 | 3.6 | 1 to 4 | 0 | 30 | 45 | 0.0 | 0 | ok |
+| Ember (fire) | Greymaw (miniboss) | 86.2 | 143.6 | 60 to 90 | 60 | 1131 | 648 | 7.7 | 4 | ok |
 | Tide (water) | Meadow Hare (critter) | 3.0 | 3.3 | 1 to 4 | 0 | 49 | 40 | 0.0 | 0 | n/a |
 | Tide (water) | Hedge Sparrow (critter) | 1.9 | 2.0 | 1 to 4 | 0 | 26 | 40 | 0.0 | 0 | n/a |
 | Tide (water) | Moor Wisp (critter) | 2.5 | 3.4 | 1 to 4 | 1 | 26 | 43 | 0.0 | 0 | n/a |
@@ -377,8 +657,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | Bramble Boar (common) | 6.0 | 8.5 | 4 to 8 | 4 | 86 | 47 | 0.0 | 0 | n/a |
 | Tide (water) | Thornling (common) | 9.4 | 13.3 | 4 to 8 | 4 | 141 | 72 | 0.1 | 0 | listed |
 | Tide (water) | Fogcap (common) | 6.2 | 16.0 | 4 to 8 | 1 | 89 | 60 | 0.1 | 0 | ok |
-| Tide (water) | Cinderback Boar (common) | 8.3 | 13.3 | 4 to 8 | 11 | 126 | 55 | 0.0 | 0 | ok |
+| Tide (water) | Cinderback Boar (common) | 8.3 | 13.3 | 4 to 8 | 12 | 126 | 55 | 0.0 | 0 | ok |
 | Tide (water) | Old Bramblehide (miniboss) | 77.8 | 132.3 | 60 to 90 | 38 | 876 | 495 | 4.8 | 0 | ok |
+| Tide (water) | Moss Deer (common) | 6.6 | 7.0 | 4 to 8 | 2 | 74 | 54 | 0.0 | 0 | ok |
+| Tide (water) | Nutcache Squirrel (critter) | 4.7 | 5.9 | 1 to 4 | 1 | 39 | 59 | 0.0 | 0 | ok |
+| Tide (water) | Willow Wisp (critter) | 3.0 | 3.4 | 1 to 4 | 1 | 26 | 43 | 0.0 | 0 | ok |
+| Tide (water) | Lantern Moth (critter) | 2.3 | 2.5 | 1 to 4 | 1 | 26 | 40 | 0.0 | 0 | ok |
+| Tide (water) | Barkback Beetle (common) | 7.6 | 9.8 | 4 to 8 | 3 | 93 | 54 | 0.0 | 0 | ok |
+| Tide (water) | Hollow Owl (common) | 6.1 | 8.2 | 4 to 8 | 2 | 35 | 45 | 0.0 | 0 | ok |
+| Tide (water) | Root Weasel (common) | 8.1 | 12.1 | 4 to 8 | 6 | 56 | 76 | 0.1 | 0 | ok |
+| Tide (water) | Mire Toad (common) | 8.0 | 9.8 | 4 to 8 | 1 | 74 | 57 | 0.0 | 0 | ok |
+| Tide (water) | Pale Crayfish (common) | 8.1 | 14.3 | 4 to 8 | 4 | 100 | 69 | 0.1 | 0 | ok |
+| Tide (water) | Stumpwalker (common) | 8.4 | 11.1 | 4 to 8 | 5 | 88 | 89 | 0.1 | 0 | ok |
+| Tide (water) | Sporeling (critter) | 2.4 | 2.5 | 1 to 4 | 1 | 26 | 40 | 0.0 | 0 | ok |
+| Tide (water) | Fog Wolf (common) | 7.3 | 7.8 | 4 to 8 | 4 | 81 | 44 | 0.0 | 0 | ok |
+| Tide (water) | Briar Lynx (common) | 9.1 | 14.4 | 4 to 8 | 10 | 94 | 94 | 0.3 | 0 | listed |
+| Tide (water) | Gloom Spider (common) | 7.2 | 7.9 | 4 to 8 | 1 | 73 | 43 | 0.0 | 0 | ok |
+| Tide (water) | Sinkfly (critter) | 2.4 | 2.5 | 1 to 4 | 1 | 26 | 40 | 0.0 | 0 | ok |
+| Tide (water) | Mireling (elite) | 34.3 | 38.5 | 20 to 40 | 26 | 330 | 192 | 0.6 | 0 | ok |
+| Tide (water) | Driftgull (critter) | 2.3 | 2.5 | 1 to 4 | 0 | 25 | 40 | 0.0 | 0 | ok |
+| Tide (water) | Rootling (common) | 7.7 | 12.6 | 4 to 8 | 3 | 104 | 69 | 0.1 | 0 | ok |
+| Tide (water) | Hush Bat (critter) | 2.4 | 3.2 | 1 to 4 | 1 | 30 | 40 | 0.0 | 0 | ok |
+| Tide (water) | Greymaw (miniboss) | 88.9 | 98.1 | 60 to 90 | 58 | 1089 | 630 | 7.0 | 1 | ok |
 | Stone (earth) | Meadow Hare (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
 | Stone (earth) | Hedge Sparrow (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
 | Stone (earth) | Moor Wisp (critter) | 1.3 | 1.3 | 1 to 4 | 0 | 0 | 35 | 0.0 | 0 | n/a |
@@ -401,8 +701,28 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Stone (earth) | Bramble Boar (common) | 5.0 | 9.6 | 4 to 8 | 2 | 75 | 46 | 0.1 | 0 | n/a |
 | Stone (earth) | Thornling (common) | 7.8 | 9.3 | 4 to 8 | 3 | 95 | 49 | 0.0 | 0 | ok |
 | Stone (earth) | Fogcap (common) | 4.6 | 4.7 | 4 to 8 | 1 | 28 | 35 | 0.0 | 0 | ok |
-| Stone (earth) | Cinderback Boar (common) | 6.9 | 15.1 | 4 to 8 | 8 | 108 | 56 | 0.1 | 0 | ok |
+| Stone (earth) | Cinderback Boar (common) | 7.3 | 15.1 | 4 to 8 | 8 | 108 | 56 | 0.1 | 0 | ok |
 | Stone (earth) | Old Bramblehide (miniboss) | 82.2 | 123.3 | 60 to 90 | 53 | 891 | 295 | 3.9 | 6 | ok |
+| Stone (earth) | Moss Deer (common) | 4.5 | 5.5 | 4 to 8 | 1 | 33 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Nutcache Squirrel (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Willow Wisp (critter) | 1.3 | 1.3 | 1 to 4 | 0 | 0 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Lantern Moth (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Barkback Beetle (common) | 7.5 | 8.6 | 4 to 8 | 3 | 79 | 44 | 0.0 | 0 | ok |
+| Stone (earth) | Hollow Owl (common) | 3.8 | 3.8 | 4 to 8 | 0 | 0 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Root Weasel (common) | 3.2 | 3.7 | 4 to 8 | 0 | 3 | 35 | 0.0 | 0 | listed |
+| Stone (earth) | Mire Toad (common) | 5.9 | 6.9 | 4 to 8 | 1 | 36 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Pale Crayfish (common) | 7.3 | 8.9 | 4 to 8 | 2 | 78 | 51 | 0.0 | 0 | ok |
+| Stone (earth) | Stumpwalker (common) | 5.6 | 5.8 | 4 to 8 | 3 | 40 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Sporeling (critter) | 1.3 | 1.8 | 1 to 4 | 0 | 4 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Fog Wolf (common) | 5.2 | 6.0 | 4 to 8 | 2 | 38 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Briar Lynx (common) | 3.8 | 3.8 | 4 to 8 | 0 | 1 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Gloom Spider (common) | 5.6 | 6.4 | 4 to 8 | 2 | 40 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Sinkfly (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Mireling (elite) | 29.6 | 32.5 | 20 to 40 | 19 | 288 | 94 | 0.1 | 0 | ok |
+| Stone (earth) | Driftgull (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Rootling (common) | 3.7 | 9.7 | 4 to 8 | 2 | 50 | 44 | 0.0 | 0 | ok |
+| Stone (earth) | Hush Bat (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
+| Stone (earth) | Greymaw (miniboss) | 75.0 | 100.3 | 60 to 90 | 53 | 939 | 291 | 3.6 | 0 | ok |
 
 ## Packs: prepared (tier 2 builds, rank 15)
 
@@ -412,28 +732,36 @@ A pack is as many as the creature's spawner keeps standing together.
 | --- | --- | --- | --- | --- | --- |
 | Blades (sword) | Thornling x4 | 43.4 | 65 | 1.0 | 30% |
 | Blades (sword) | Fogcap x3 | 16.6 | 59 | 1.3 | 5% |
-| Blades (sword) | Cinderback Boar x2 | 13.7 | 40 | 0.5 | 0% |
+| Blades (sword) | Cinderback Boar x2 | 13.7 | 40 | 0.7 | 0% |
+| Blades (sword) | Lantern Moth x2 | 3.7 | 1 | 0.0 | 0% |
 | Polearms (spear) | Thornling x4 | 11.6 | 14 | 0.1 | 0% |
 | Polearms (spear) | Fogcap x3 | 14.5 | 20 | 0.0 | 0% |
-| Polearms (spear) | Cinderback Boar x2 | 10.9 | 24 | 0.1 | 0% |
+| Polearms (spear) | Cinderback Boar x2 | 10.9 | 24 | 0.3 | 0% |
+| Polearms (spear) | Lantern Moth x2 | 2.4 | 1 | 0.0 | 0% |
 | Heavy Arms (maul) | Thornling x4 | 46.7 | 95 | 3.5 | 85% |
 | Heavy Arms (maul) | Fogcap x3 | 22.5 | 69 | 4.3 | 20% |
-| Heavy Arms (maul) | Cinderback Boar x2 | 15.3 | 59 | 2.5 | 15% |
+| Heavy Arms (maul) | Cinderback Boar x2 | 15.3 | 61 | 2.5 | 15% |
+| Heavy Arms (maul) | Lantern Moth x2 | 5.1 | 2 | 0.0 | 0% |
 | Archery (bow) | Thornling x4 | 24.3 | 67 | 1.1 | 30% |
 | Archery (bow) | Fogcap x3 | 26.7 | 44 | 0.4 | 0% |
-| Archery (bow) | Cinderback Boar x2 | 10.2 | 13 | 0.2 | 0% |
+| Archery (bow) | Cinderback Boar x2 | 10.0 | 16 | 0.2 | 0% |
+| Archery (bow) | Lantern Moth x2 | 3.0 | 4 | 0.0 | 0% |
 | Unarmed (cloth wraps) | Thornling x4 | 44.1 | 73 | 2.4 | 35% |
 | Unarmed (cloth wraps) | Fogcap x3 | 15.4 | 36 | 0.1 | 0% |
-| Unarmed (cloth wraps) | Cinderback Boar x2 | 12.9 | 50 | 1.6 | 5% |
+| Unarmed (cloth wraps) | Cinderback Boar x2 | 13.1 | 53 | 1.6 | 10% |
+| Unarmed (cloth wraps) | Lantern Moth x2 | 3.4 | 3 | 0.0 | 0% |
 | Ember (fire) | Thornling x4 | 40.8 | 53 | 3.9 | 20% |
 | Ember (fire) | Fogcap x3 | 22.0 | 45 | 2.0 | 0% |
-| Ember (fire) | Cinderback Boar x2 | 16.4 | 63 | 2.1 | 25% |
+| Ember (fire) | Cinderback Boar x2 | 16.4 | 65 | 2.4 | 25% |
+| Ember (fire) | Lantern Moth x2 | 4.1 | 2 | 0.0 | 0% |
 | Tide (water) | Thornling x4 | 52.1 | 72 | 5.2 | 40% |
 | Tide (water) | Fogcap x3 | 29.7 | 58 | 3.0 | 5% |
-| Tide (water) | Cinderback Boar x2 | 18.6 | 52 | 2.1 | 10% |
+| Tide (water) | Cinderback Boar x2 | 18.6 | 56 | 2.3 | 10% |
+| Tide (water) | Lantern Moth x2 | 5.5 | 5 | 0.0 | 0% |
 | Stone (earth) | Thornling x4 | 56.2 | 81 | 2.6 | 65% |
 | Stone (earth) | Fogcap x3 | 17.8 | 61 | 2.4 | 15% |
-| Stone (earth) | Cinderback Boar x2 | 18.0 | 49 | 2.4 | 0% |
+| Stone (earth) | Cinderback Boar x2 | 18.0 | 50 | 2.6 | 0% |
+| Stone (earth) | Lantern Moth x2 | 4.1 | 1 | 0.0 | 0% |
 
 ## Packs: unprepared (tier 1 builds, rank 0)
 
@@ -443,28 +771,36 @@ The first map does not make a character ready by itself. These are what the outs
 | --- | --- | --- | --- | --- | --- |
 | Blades (sword) | Thornling x4 | 74.9 | 82 | 2.4 | 70% |
 | Blades (sword) | Fogcap x3 | 24.4 | 89 | 3.8 | 70% |
-| Blades (sword) | Cinderback Boar x2 | 20.7 | 64 | 3.5 | 30% |
+| Blades (sword) | Cinderback Boar x2 | 20.7 | 66 | 3.1 | 40% |
+| Blades (sword) | Lantern Moth x2 | 4.4 | 1 | 0.0 | 0% |
 | Polearms (spear) | Thornling x4 | 19.4 | 22 | 0.7 | 10% |
 | Polearms (spear) | Fogcap x3 | 20.4 | 44 | 1.9 | 5% |
 | Polearms (spear) | Cinderback Boar x2 | 16.7 | 43 | 1.4 | 15% |
+| Polearms (spear) | Lantern Moth x2 | 3.3 | 1 | 0.0 | 0% |
 | Heavy Arms (maul) | Thornling x4 | 51.3 | 97 | 4.0 | 95% |
 | Heavy Arms (maul) | Fogcap x3 | 28.8 | 97 | 4.6 | 90% |
-| Heavy Arms (maul) | Cinderback Boar x2 | 18.4 | 81 | 3.0 | 55% |
+| Heavy Arms (maul) | Cinderback Boar x2 | 18.5 | 85 | 2.7 | 60% |
+| Heavy Arms (maul) | Lantern Moth x2 | 5.0 | 2 | 0.0 | 0% |
 | Archery (bow) | Thornling x4 | 40.1 | 84 | 2.0 | 75% |
 | Archery (bow) | Fogcap x3 | 48.1 | 56 | 1.6 | 30% |
-| Archery (bow) | Cinderback Boar x2 | 14.9 | 70 | 3.0 | 45% |
+| Archery (bow) | Cinderback Boar x2 | 14.9 | 71 | 2.7 | 45% |
+| Archery (bow) | Lantern Moth x2 | 5.1 | 15 | 0.0 | 0% |
 | Unarmed (cloth wraps) | Thornling x4 | never | 100 | 2.5 | 100% |
 | Unarmed (cloth wraps) | Fogcap x3 | 29.7 | 88 | 3.9 | 65% |
-| Unarmed (cloth wraps) | Cinderback Boar x2 | 25.0 | 81 | 1.7 | 70% |
+| Unarmed (cloth wraps) | Cinderback Boar x2 | 25.0 | 85 | 1.5 | 75% |
+| Unarmed (cloth wraps) | Lantern Moth x2 | 5.4 | 6 | 0.0 | 0% |
 | Ember (fire) | Thornling x4 | 71.9 | 77 | 3.5 | 60% |
 | Ember (fire) | Fogcap x3 | 25.2 | 89 | 4.5 | 70% |
-| Ember (fire) | Cinderback Boar x2 | 21.4 | 67 | 3.5 | 35% |
+| Ember (fire) | Cinderback Boar x2 | 21.4 | 68 | 3.5 | 35% |
+| Ember (fire) | Lantern Moth x2 | 5.0 | 8 | 0.0 | 0% |
 | Tide (water) | Thornling x4 | 74.6 | 84 | 2.5 | 70% |
 | Tide (water) | Fogcap x3 | 25.5 | 90 | 4.5 | 75% |
-| Tide (water) | Cinderback Boar x2 | 24.9 | 93 | 4.2 | 85% |
+| Tide (water) | Cinderback Boar x2 | 26.1 | 96 | 3.5 | 90% |
+| Tide (water) | Lantern Moth x2 | 5.7 | 4 | 0.0 | 0% |
 | Stone (earth) | Thornling x4 | 83.9 | 96 | 3.3 | 90% |
 | Stone (earth) | Fogcap x3 | 23.2 | 84 | 4.5 | 55% |
-| Stone (earth) | Cinderback Boar x2 | 22.2 | 65 | 3.9 | 35% |
+| Stone (earth) | Cinderback Boar x2 | 22.2 | 67 | 3.9 | 35% |
+| Stone (earth) | Lantern Moth x2 | 5.1 | 2 | 0.0 | 0% |
 
 ## Listed deviations
 
@@ -483,3 +819,8 @@ The first map does not make a character ready by itself. These are what the outs
 - `tide|creature.thornling`: Less knockback (knockPct 45) lets it reach the caster: median 9.4 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.
 - `tide|creature.downs_ram`: Less knockback (knockPct 45) lets the Ram reach the caster between Splashes: median 8.8 s against a 4 to 8 s band, 0.05 s past the tolerance.
 - `unarmed|creature.fox`: Less knockback (knockPct 45): a Fox is skittish and wraps reach only a step, so the fight turns into a chase. Median 9.2 s against a 4 to 8 s band (6.3 s at full knockback).
+- `stone|creature.root_weasel`: Stone Fist is a point-blank burst on a fixed cadence, so a creature this small dies to the same number of casts whatever its Health within a few points (3.2 s, just under the band). A gap between builds, accepted (owner decision, see the report notes).
+- `archery|creature.rootling`: A Rootling burrows between strikes, as a Burrow Mole does, and an arrow cannot reach it underground, so a bow spends much of the fight waiting for it to surface. Melee and spells punish the surface window.
+- `archery|creature.greymaw`: A bow stands off a field boss whose reach is short, so its damage is not interrupted (about 45 s against a 60 to 90 s band), as with Hollowhorn. Fighting from a distance is what the family is for.
+- `ember|creature.briar_lynx`: Less knockback (knockPct 45) lets the Lynx reach the caster: median about 11 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `tide|creature.briar_lynx`: Less knockback (knockPct 45) lets the Lynx reach the caster: median about 9 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).

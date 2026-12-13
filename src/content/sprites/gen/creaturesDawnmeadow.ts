@@ -19,11 +19,11 @@ const STRAW: Tones4 = [44, 45, 46, 47];
 const BONE: Tones4 = [1, 2, 3, 3];
 const WATER: Tones4 = [12, 13, 14, 15];
 
-type Ears = 'long' | 'point' | 'round' | 'none';
-type Horns = 'ram' | 'antler' | 'none';
-type Tail = 'bush' | 'short' | 'long' | 'none';
+export type Ears = 'long' | 'point' | 'round' | 'none';
+export type Horns = 'ram' | 'antler' | 'none';
+export type Tail = 'bush' | 'short' | 'long' | 'none';
 
-interface QuadLook {
+export interface QuadLook {
   size: number;
   body: Tones4;
   snout: number;
@@ -38,7 +38,7 @@ interface QuadLook {
 }
 
 /** A four legged animal. Side view is the main drawing; front and back are narrower. */
-function quadMaker(id: string, look: QuadLook): Maker {
+export function quadMaker(id: string, look: QuadLook): Maker {
   const k = look.size / 16;
   const s = (n: number): number => Math.round(n * k);
   const size = look.size;
@@ -176,7 +176,7 @@ function quadMaker(id: string, look: QuadLook): Maker {
   };
 }
 
-interface BirdLook {
+export interface BirdLook {
   size: number;
   body: Tones4;
   wing: Tones4;
@@ -187,7 +187,7 @@ interface BirdLook {
 }
 
 /** A bird or a wasp, hovering. Wings beat with the walk step and the idle bob. */
-function birdMaker(id: string, look: BirdLook): Maker {
+export function birdMaker(id: string, look: BirdLook): Maker {
   const size = look.size;
   const k = size / 16;
   const s = (n: number): number => Math.round(n * k);
@@ -250,7 +250,8 @@ function birdMaker(id: string, look: BirdLook): Maker {
 }
 
 /** A moor wisp: a glowing orb with a wavering tail, bobbing. */
-function wispMaker(id: string): Maker {
+/** A wisp. `glow` is its ramp, dark to light: water blue on the moor, foliage green in the wood. */
+export function wispMaker(id: string, glow: Tones4 = WATER): Maker {
   return {
     id,
     size: 16,
@@ -266,13 +267,13 @@ function wispMaker(id: string): Maker {
         const tx = Math.round(
           cx + (p.view === 'right' ? -i : (i % 2 === wave ? 1 : -1) * (i > 2 ? 1 : 0)),
         );
-        im.set(tx, Math.round(cy + 3 + i), i < 2 ? WATER[2] : i < 4 ? WATER[1] : WATER[0]);
+        im.set(tx, Math.round(cy + 3 + i), i < 2 ? glow[2] : i < 4 ? glow[1] : glow[0]);
       }
-      shadedEllipse(im, cx, cy, 4, 4, [13, 14, 15, 15]);
-      shadedEllipse(im, cx, cy, 2.4, 2.4, [15, 15, 15, 15]);
+      shadedEllipse(im, cx, cy, 4, 4, [glow[1], glow[2], glow[3], glow[3]]);
+      shadedEllipse(im, cx, cy, 2.4, 2.4, [glow[3], glow[3], glow[3], glow[3]]);
       im.set(Math.round(cx) - 1, Math.round(cy) - 1, 3);
       if (p.view !== 'up') {
-        const e = p.hurt ? 0 : 12;
+        const e = p.hurt ? 0 : glow[0];
         im.set(Math.round(cx) - 1 + (p.view === 'right' ? 1 : 0), Math.round(cy), e);
         if (p.view === 'down') im.set(Math.round(cx) + 1, Math.round(cy), e);
         if (p.open) im.set(Math.round(cx), Math.round(cy) + 1, e);
@@ -282,13 +283,13 @@ function wispMaker(id: string): Maker {
   };
 }
 
-interface CrabLook {
+export interface CrabLook {
   body: Tones4;
   claw: Tones4;
 }
 
 /** A reed crab: wide shell, two claws raised to the front, four legs. */
-function crabMaker(id: string, look: CrabLook): Maker {
+export function crabMaker(id: string, look: CrabLook): Maker {
   return {
     id,
     size: 16,
@@ -335,7 +336,7 @@ function crabMaker(id: string, look: CrabLook): Maker {
 }
 
 /** A leech: a long segmented slug that humps along. */
-function leechMaker(
+export function leechMaker(
   id: string,
   tones: readonly [number, number, number, number] = [
     ROSE[1],
@@ -376,7 +377,7 @@ function leechMaker(
 
 type Figure = 'strawman' | 'bones' | 'rubblet';
 
-interface FigureLook {
+export interface FigureLook {
   figure: Figure;
   body: Tones4;
   accent: Tones4;
@@ -384,7 +385,7 @@ interface FigureLook {
 }
 
 /** A standing figure: a head, a trunk, two arms and two legs. The head and the build make the kind. */
-function figureMaker(id: string, look: FigureLook): Maker {
+export function figureMaker(id: string, look: FigureLook): Maker {
   const size = look.size ?? 16;
   return {
     id,

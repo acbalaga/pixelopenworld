@@ -10,6 +10,8 @@ import { findCreature, findNpc, npcTable } from '../content/registry';
 //   ?at=x,y  start at a world tile (for screenshots)
 import { fixtureFrame } from '../render/fixtureFrame';
 import coreUrl from '../../baked/atlas-core.png?url';
+// Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
+import region2Url from '../../baked/atlas-region-2.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
@@ -316,7 +318,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       fonts: typeof FONTS;
       tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
     }
-  >().then(async (m) => ({ m, atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl }) }));
+  >().then(async (m) => ({ m, atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url }) }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
   // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
   // reads them. Offline they come from the service worker's precache.

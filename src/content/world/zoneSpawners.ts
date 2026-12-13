@@ -1,7 +1,6 @@
-import { SPAWNS } from '../../../balance/world';
-import { ROSTERS, type SpawnStep } from '../../../world/rosters';
-import { DAWNMEADOW_CREATURES } from './dawnmeadow';
-import type { SpawnerDef } from '../../../creatures/types';
+import { SPAWNS } from '../balance/world';
+import { ROSTERS, type SpawnStep } from './rosters';
+import type { CreatureDef, SpawnerDef } from '../creatures/types';
 
 /**
  * The spawner kind the baker places in a zone for one creature at one step and time of day, for
@@ -24,17 +23,21 @@ export function rosterSpawnerKinds(rosterId: string): string[] {
   ];
 }
 
-/** Pack and flock creatures that spawn as a group. The older three are known here by id. */
-function isPack(creature: string): boolean {
-  return DAWNMEADOW_CREATURES[creature]?.pack !== undefined;
-}
-
-/** One spawner kind for every creature, step and time of day the rosters with a step name. */
-export function zoneSpawners(): Record<string, SpawnerDef> {
+/**
+ * One spawner kind for every creature, step and time of day that a region's rosters with a step
+ * name. A region's rosters share an id prefix (`roster.dm_`, `roster.ww_`), and `creatures` is its
+ * pack's creature table: a pack or flock creature keeps a bigger group. `thieves` are creatures
+ * whose spawners snatch from the bag, as the Fox Hollow foxes do (POW-M4-11).
+ */
+export function zoneSpawners(
+  prefix: string,
+  creatures: Readonly<Record<string, CreatureDef>>,
+  thieves: readonly string[] = [],
+): Record<string, SpawnerDef> {
   const out: Record<string, SpawnerDef> = {};
   for (const r of Object.values(ROSTERS)) {
     const step = r.step;
-    if (!step) continue;
+    if (!step || !r.id.startsWith(prefix)) continue;
     const lists: ['day' | 'night' | undefined, readonly string[]][] = r.night
       ? [
           ['day', r.creatures],
@@ -47,12 +50,13 @@ export function zoneSpawners(): Record<string, SpawnerDef> {
         out[kind] = {
           kind,
           creature,
-          cap: isPack(creature) ? SPAWNS.packCap : SPAWNS.cap,
+          cap: creatures[creature]?.pack !== undefined ? SPAWNS.packCap : SPAWNS.cap,
           respawn: SPAWNS.respawn,
           radius: SPAWNS.radius,
           step,
           // A roster with no night list spawns its day list at all hours.
           ...(when ? { when } : {}),
+          ...(thieves.includes(creature) ? { steals: true as const } : {}),
         };
       }
   }

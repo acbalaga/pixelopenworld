@@ -4,7 +4,7 @@ import { CREATURES, SPAWNERS } from '../support/content';
 import {
   rosterSpawnerKinds,
   zoneSpawnerKind,
-} from '../../src/content/regions/dawnmeadow/creatures/zoneSpawners';
+} from '../../src/content/world/zoneSpawners';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { getComp } from '../../src/sim/kernel/entities';
 import { createDemoState } from '../../src/sim/state';

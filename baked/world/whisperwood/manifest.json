@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "whisperwood",
-  "hash": "513c5da7d3c81463",
+  "hash": "a43c829223feb625",
   "seed": 20260202,
   "chunks": {
     "w": 12,
@@ -65,10 +65,10 @@
       "10,1": "0000030300000000",
       "6,4": "ffffffffffffffff",
       "9,3": "ffffffffffff3f3f",
+      "8,3": "ffffffffffffffff",
       "7,7": "fffffff4f7ffffff",
       "11,5": "ffffffffffffffff",
       "9,7": "ffffffffffffffff",
-      "8,3": "ffffffffffffffff",
       "2,7": "ffff3f3f3f7fffdf",
       "1,3": "fffffcfcffffffff",
       "2,3": "ffff030300000303",
@@ -215,13 +215,13 @@
       "file": "chunk-1-1.bin",
       "cx": 1,
       "cy": 1,
-      "hash": "b4e413ea26323806"
+      "hash": "ba0f112989166711"
     },
     {
       "file": "chunk-2-1.bin",
       "cx": 2,
       "cy": 1,
-      "hash": "ac703428564572fc"
+      "hash": "1c7efab94ec1d939"
     },
     {
       "file": "chunk-3-1.bin",
@@ -239,19 +239,19 @@
       "file": "chunk-5-1.bin",
       "cx": 5,
       "cy": 1,
-      "hash": "18539129ebd0b018"
+      "hash": "2c5a8d4e536f8f9a"
     },
     {
       "file": "chunk-6-1.bin",
       "cx": 6,
       "cy": 1,
-      "hash": "4801ed6ab03bfdd6"
+      "hash": "8ed4488c1926b8af"
     },
     {
       "file": "chunk-7-1.bin",
       "cx": 7,
       "cy": 1,
-      "hash": "10dc505104e3ca88"
+      "hash": "684de8ef633fc4f3"
     },
     {
       "file": "chunk-8-1.bin",
@@ -263,7 +263,7 @@
       "file": "chunk-9-1.bin",
       "cx": 9,
       "cy": 1,
-      "hash": "9fbe204aff9888ea"
+      "hash": "ac84cd59992e7723"
     },
     {
       "file": "chunk-10-1.bin",
@@ -287,13 +287,13 @@
       "file": "chunk-1-2.bin",
       "cx": 1,
       "cy": 2,
-      "hash": "fa682991b0960696"
+      "hash": "f752d395af463b46"
     },
     {
       "file": "chunk-2-2.bin",
       "cx": 2,
       "cy": 2,
-      "hash": "2006107788eee46f"
+      "hash": "5f125d598e4fd7b8"
     },
     {
       "file": "chunk-3-2.bin",
@@ -305,7 +305,7 @@
       "file": "chunk-4-2.bin",
       "cx": 4,
       "cy": 2,
-      "hash": "4898714a90e209e9"
+      "hash": "d7c1300aff5a4eb2"
     },
     {
       "file": "chunk-5-2.bin",
@@ -317,25 +317,25 @@
       "file": "chunk-6-2.bin",
       "cx": 6,
       "cy": 2,
-      "hash": "0af6d0206a1f47ee"
+      "hash": "cda7672af358e78e"
     },
     {
       "file": "chunk-7-2.bin",
       "cx": 7,
       "cy": 2,
-      "hash": "a9c6bfb1a380fc02"
+      "hash": "43891136b5e50267"
     },
     {
       "file": "chunk-8-2.bin",
       "cx": 8,
       "cy": 2,
-      "hash": "548ad21672f59bf4"
+      "hash": "384dd15a8466bbc6"
     },
     {
       "file": "chunk-9-2.bin",
       "cx": 9,
       "cy": 2,
-      "hash": "8d294320b386a70d"
+      "hash": "446ad05017abb020"
     },
     {
       "file": "chunk-10-2.bin",
@@ -359,7 +359,7 @@
       "file": "chunk-1-3.bin",
       "cx": 1,
       "cy": 3,
-      "hash": "f4163b6f751d9634"
+      "hash": "ce1801117527cc56"
     },
     {
       "file": "chunk-2-3.bin",
@@ -371,13 +371,13 @@
       "file": "chunk-3-3.bin",
       "cx": 3,
       "cy": 3,
-      "hash": "18179bf6c972d380"
+      "hash": "78fb9fd93cfc88c5"
     },
     {
       "file": "chunk-4-3.bin",
       "cx": 4,
       "cy": 3,
-      "hash": "b0a59804d6f18426"
+      "hash": "d9109bb94928f8cc"
     },
     {
       "file": "chunk-5-3.bin",
@@ -395,19 +395,19 @@
       "file": "chunk-7-3.bin",
       "cx": 7,
       "cy": 3,
-      "hash": "276fb8b9c4e1238a"
+      "hash": "55f3e0c2f66d66ef"
     },
     {
       "file": "chunk-8-3.bin",
       "cx": 8,
       "cy": 3,
-      "hash": "8c694f3fa191e521"
+      "hash": "2d75ebfef92a637f"
     },
     {
       "file": "chunk-9-3.bin",
       "cx": 9,
       "cy": 3,
-      "hash": "aa8bf0035356915c"
+      "hash": "762a9e555a9f2497"
     },
     {
       "file": "chunk-10-3.bin",
@@ -419,7 +419,7 @@
       "file": "chunk-11-3.bin",
       "cx": 11,
       "cy": 3,
-      "hash": "900873c976e91edc"
+      "hash": "7537020a470e4216"
     },
     {
       "file": "chunk-0-4.bin",
@@ -431,7 +431,7 @@
       "file": "chunk-1-4.bin",
       "cx": 1,
       "cy": 4,
-      "hash": "8e5d3a56f7fd0a37"
+      "hash": "2ed353b333da44fb"
     },
     {
       "file": "chunk-2-4.bin",
@@ -443,19 +443,19 @@
       "file": "chunk-3-4.bin",
       "cx": 3,
       "cy": 4,
-      "hash": "abd8c94cce79b5c8"
+      "hash": "71df524c4b73e26d"
     },
     {
       "file": "chunk-4-4.bin",
       "cx": 4,
       "cy": 4,
-      "hash": "e7af26bf1a17da58"
+      "hash": "28094a0b3b494f9b"
     },
     {
       "file": "chunk-5-4.bin",
       "cx": 5,
       "cy": 4,
-      "hash": "771911e874b508e8"
+      "hash": "b809beddd7f193cd"
     },
     {
       "file": "chunk-6-4.bin",
@@ -467,31 +467,31 @@
       "file": "chunk-7-4.bin",
       "cx": 7,
       "cy": 4,
-      "hash": "cdd0952363cb5fee"
+      "hash": "cff0c0aa7a97ec38"
     },
     {
       "file": "chunk-8-4.bin",
       "cx": 8,
       "cy": 4,
-      "hash": "0f91965bcffd81f8"
+      "hash": "55f8a3153dc4aab5"
     },
     {
       "file": "chunk-9-4.bin",
       "cx": 9,
       "cy": 4,
-      "hash": "1c85f32796501ce7"
+      "hash": "def637635f87de48"
     },
     {
       "file": "chunk-10-4.bin",
       "cx": 10,
       "cy": 4,
-      "hash": "9b3adf7bbd6f7fff"
+      "hash": "5f98e0d4e7152c02"
     },
     {
       "file": "chunk-11-4.bin",
       "cx": 11,
       "cy": 4,
-      "hash": "325d507abada8d0f"
+      "hash": "4e3b6dae4611fddf"
     },
     {
       "file": "chunk-0-5.bin",
@@ -503,7 +503,7 @@
       "file": "chunk-1-5.bin",
       "cx": 1,
       "cy": 5,
-      "hash": "5b744c6599cfd18b"
+      "hash": "c8d8cd86234d8fff"
     },
     {
       "file": "chunk-2-5.bin",
@@ -521,7 +521,7 @@
       "file": "chunk-4-5.bin",
       "cx": 4,
       "cy": 5,
-      "hash": "3b4cb8dbb12ce986"
+      "hash": "c0cad093f2a97226"
     },
     {
       "file": "chunk-5-5.bin",
@@ -545,7 +545,7 @@
       "file": "chunk-8-5.bin",
       "cx": 8,
       "cy": 5,
-      "hash": "6df2a5111eb82497"
+      "hash": "8a2f68ea8fb818d9"
     },
     {
       "file": "chunk-9-5.bin",
@@ -557,13 +557,13 @@
       "file": "chunk-10-5.bin",
       "cx": 10,
       "cy": 5,
-      "hash": "dc88df832fcc7c55"
+      "hash": "34c05beaf72854a9"
     },
     {
       "file": "chunk-11-5.bin",
       "cx": 11,
       "cy": 5,
-      "hash": "12b3766fb7bf2809"
+      "hash": "f881595c8303fa46"
     },
     {
       "file": "chunk-0-6.bin",
@@ -575,7 +575,7 @@
       "file": "chunk-1-6.bin",
       "cx": 1,
       "cy": 6,
-      "hash": "a561d5aaece862bd"
+      "hash": "9491c0cd46a4f958"
     },
     {
       "file": "chunk-2-6.bin",
@@ -587,7 +587,7 @@
       "file": "chunk-3-6.bin",
       "cx": 3,
       "cy": 6,
-      "hash": "3fa3949fac010af0"
+      "hash": "1a7356948e273a5d"
     },
     {
       "file": "chunk-4-6.bin",
@@ -629,13 +629,13 @@
       "file": "chunk-10-6.bin",
       "cx": 10,
       "cy": 6,
-      "hash": "0591512ebe0df81f"
+      "hash": "5e3fa1cadd6a1f46"
     },
     {
       "file": "chunk-11-6.bin",
       "cx": 11,
       "cy": 6,
-      "hash": "61f6dd39ffcca9b2"
+      "hash": "c0748032080347e3"
     },
     {
       "file": "chunk-0-7.bin",
@@ -647,7 +647,7 @@
       "file": "chunk-1-7.bin",
       "cx": 1,
       "cy": 7,
-      "hash": "1bd455ffdaca7c8e"
+      "hash": "b3ae2dbb0021a275"
     },
     {
       "file": "chunk-2-7.bin",
@@ -659,13 +659,13 @@
       "file": "chunk-3-7.bin",
       "cx": 3,
       "cy": 7,
-      "hash": "d0b963e5a45bf810"
+      "hash": "223d9fab31aea928"
     },
     {
       "file": "chunk-4-7.bin",
       "cx": 4,
       "cy": 7,
-      "hash": "66bd82d93dfd2eb6"
+      "hash": "ddf62b595fc2a54a"
     },
     {
       "file": "chunk-5-7.bin",
@@ -701,13 +701,13 @@
       "file": "chunk-10-7.bin",
       "cx": 10,
       "cy": 7,
-      "hash": "76c4131974794252"
+      "hash": "56a7d012cf775119"
     },
     {
       "file": "chunk-11-7.bin",
       "cx": 11,
       "cy": 7,
-      "hash": "985c1dfe1b026339"
+      "hash": "60882b3680e9f631"
     },
     {
       "file": "chunk-0-8.bin",
@@ -719,31 +719,31 @@
       "file": "chunk-1-8.bin",
       "cx": 1,
       "cy": 8,
-      "hash": "e358bc24afca104f"
+      "hash": "6756be94c5fbc4b9"
     },
     {
       "file": "chunk-2-8.bin",
       "cx": 2,
       "cy": 8,
-      "hash": "0cd168ad6a3d1c53"
+      "hash": "b274a22808f62c26"
     },
     {
       "file": "chunk-3-8.bin",
       "cx": 3,
       "cy": 8,
-      "hash": "377913dc81bd2931"
+      "hash": "76e2e5aa64c7b788"
     },
     {
       "file": "chunk-4-8.bin",
       "cx": 4,
       "cy": 8,
-      "hash": "203fe1d6b21835aa"
+      "hash": "e9bd67f1246aced5"
     },
     {
       "file": "chunk-5-8.bin",
       "cx": 5,
       "cy": 8,
-      "hash": "9553d9d32caed542"
+      "hash": "8794544a4d57fe0e"
     },
     {
       "file": "chunk-6-8.bin",
@@ -755,13 +755,13 @@
       "file": "chunk-7-8.bin",
       "cx": 7,
       "cy": 8,
-      "hash": "7852166ff0237d63"
+      "hash": "d7ab5cbf64db4866"
     },
     {
       "file": "chunk-8-8.bin",
       "cx": 8,
       "cy": 8,
-      "hash": "962964814ca918e0"
+      "hash": "cba730f40483af19"
     },
     {
       "file": "chunk-9-8.bin",
@@ -773,7 +773,7 @@
       "file": "chunk-10-8.bin",
       "cx": 10,
       "cy": 8,
-      "hash": "be6c7a8620878995"
+      "hash": "7c345fa6860dbef8"
     },
     {
       "file": "chunk-11-8.bin",
@@ -797,25 +797,25 @@
       "file": "chunk-2-9.bin",
       "cx": 2,
       "cy": 9,
-      "hash": "e9961aaa0ea0d587"
+      "hash": "e303e43447514c52"
     },
     {
       "file": "chunk-3-9.bin",
       "cx": 3,
       "cy": 9,
-      "hash": "cafd40634f69b5dd"
+      "hash": "49fc0e5494ccaf36"
     },
     {
       "file": "chunk-4-9.bin",
       "cx": 4,
       "cy": 9,
-      "hash": "f280452afa1286e7"
+      "hash": "70707f905039d8d6"
     },
     {
       "file": "chunk-5-9.bin",
       "cx": 5,
       "cy": 9,
-      "hash": "8f3154ef55a4bf28"
+      "hash": "6cca2cd5ff771f77"
     },
     {
       "file": "chunk-6-9.bin",
@@ -827,19 +827,19 @@
       "file": "chunk-7-9.bin",
       "cx": 7,
       "cy": 9,
-      "hash": "01ef02e950800ca7"
+      "hash": "96e7728af4a94a5e"
     },
     {
       "file": "chunk-8-9.bin",
       "cx": 8,
       "cy": 9,
-      "hash": "6d438ac66d5922b3"
+      "hash": "b3885c92b4f5ad91"
     },
     {
       "file": "chunk-9-9.bin",
       "cx": 9,
       "cy": 9,
-      "hash": "803a78bfcebc3a34"
+      "hash": "a8bbb890d7734a3e"
     },
     {
       "file": "chunk-10-9.bin",
@@ -875,31 +875,31 @@
       "file": "chunk-3-10.bin",
       "cx": 3,
       "cy": 10,
-      "hash": "edca89980260023b"
+      "hash": "cd8e362e4bb1507a"
     },
     {
       "file": "chunk-4-10.bin",
       "cx": 4,
       "cy": 10,
-      "hash": "9851f6b0a7f01254"
+      "hash": "f40cd9eb3800a39a"
     },
     {
       "file": "chunk-5-10.bin",
       "cx": 5,
       "cy": 10,
-      "hash": "24011bfd93df842c"
+      "hash": "ce0f7a0348484db9"
     },
     {
       "file": "chunk-6-10.bin",
       "cx": 6,
       "cy": 10,
-      "hash": "721362a18ed93784"
+      "hash": "a4c8b60d8e1290ec"
     },
     {
       "file": "chunk-7-10.bin",
       "cx": 7,
       "cy": 10,
-      "hash": "27f77fa6cccec2be"
+      "hash": "49537651b1263897"
     },
     {
       "file": "chunk-8-10.bin",
@@ -1066,5 +1066,1722 @@
       "y": 48
     }
   ],
-  "zones": []
+  "zones": [
+    {
+      "id": "old_wood_1_1",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 32
+        },
+        {
+          "x": 63,
+          "y": 32
+        },
+        {
+          "x": 63,
+          "y": 63
+        },
+        {
+          "x": 32,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "old_wood_2_1",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 32
+        },
+        {
+          "x": 95,
+          "y": 32
+        },
+        {
+          "x": 95,
+          "y": 63
+        },
+        {
+          "x": 64,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "old_wood_5_1",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 32
+        },
+        {
+          "x": 191,
+          "y": 32
+        },
+        {
+          "x": 191,
+          "y": 63
+        },
+        {
+          "x": 160,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "old_wood_6_1",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 32
+        },
+        {
+          "x": 223,
+          "y": 32
+        },
+        {
+          "x": 223,
+          "y": 63
+        },
+        {
+          "x": 192,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_7_1",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 32
+        },
+        {
+          "x": 255,
+          "y": 32
+        },
+        {
+          "x": 255,
+          "y": 63
+        },
+        {
+          "x": 224,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_8_1",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 32
+        },
+        {
+          "x": 287,
+          "y": 32
+        },
+        {
+          "x": 287,
+          "y": 63
+        },
+        {
+          "x": 256,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_9_1",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 32
+        },
+        {
+          "x": 319,
+          "y": 32
+        },
+        {
+          "x": 319,
+          "y": 63
+        },
+        {
+          "x": 288,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "old_wood_1_2",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 64
+        },
+        {
+          "x": 63,
+          "y": 64
+        },
+        {
+          "x": 63,
+          "y": 95
+        },
+        {
+          "x": 32,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "old_wood_2_2",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 64
+        },
+        {
+          "x": 95,
+          "y": 64
+        },
+        {
+          "x": 95,
+          "y": 95
+        },
+        {
+          "x": 64,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "old_wood_4_2",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 64
+        },
+        {
+          "x": 159,
+          "y": 64
+        },
+        {
+          "x": 159,
+          "y": 95
+        },
+        {
+          "x": 128,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "old_wood_5_2",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 64
+        },
+        {
+          "x": 191,
+          "y": 64
+        },
+        {
+          "x": 191,
+          "y": 95
+        },
+        {
+          "x": 160,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_6_2",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 64
+        },
+        {
+          "x": 223,
+          "y": 64
+        },
+        {
+          "x": 223,
+          "y": 95
+        },
+        {
+          "x": 192,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_7_2",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 64
+        },
+        {
+          "x": 255,
+          "y": 64
+        },
+        {
+          "x": 255,
+          "y": 95
+        },
+        {
+          "x": 224,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_8_2",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 64
+        },
+        {
+          "x": 287,
+          "y": 64
+        },
+        {
+          "x": 287,
+          "y": 95
+        },
+        {
+          "x": 256,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_9_2",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 64
+        },
+        {
+          "x": 319,
+          "y": 64
+        },
+        {
+          "x": 319,
+          "y": 95
+        },
+        {
+          "x": 288,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "old_wood_1_3",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 96
+        },
+        {
+          "x": 63,
+          "y": 96
+        },
+        {
+          "x": 63,
+          "y": 127
+        },
+        {
+          "x": 32,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "glimmerpool_2_3",
+      "roster": "roster.ww_glimmerpool",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 96
+        },
+        {
+          "x": 95,
+          "y": 96
+        },
+        {
+          "x": 95,
+          "y": 127
+        },
+        {
+          "x": 64,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "glimmerpool_3_3",
+      "roster": "roster.ww_glimmerpool",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 96
+        },
+        {
+          "x": 127,
+          "y": 96
+        },
+        {
+          "x": 127,
+          "y": 127
+        },
+        {
+          "x": 96,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "old_wood_4_3",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 96
+        },
+        {
+          "x": 159,
+          "y": 96
+        },
+        {
+          "x": 159,
+          "y": 127
+        },
+        {
+          "x": 128,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "old_wood_5_3",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 96
+        },
+        {
+          "x": 191,
+          "y": 96
+        },
+        {
+          "x": 191,
+          "y": 127
+        },
+        {
+          "x": 160,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_6_3",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 96
+        },
+        {
+          "x": 223,
+          "y": 96
+        },
+        {
+          "x": 223,
+          "y": 127
+        },
+        {
+          "x": 192,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "deep_wood_7_3",
+      "roster": "roster.ww_deep_wood",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 96
+        },
+        {
+          "x": 255,
+          "y": 96
+        },
+        {
+          "x": 255,
+          "y": 127
+        },
+        {
+          "x": 224,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "eaves_8_3",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 96
+        },
+        {
+          "x": 287,
+          "y": 96
+        },
+        {
+          "x": 287,
+          "y": 127
+        },
+        {
+          "x": 256,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "eaves_9_3",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 96
+        },
+        {
+          "x": 319,
+          "y": 96
+        },
+        {
+          "x": 319,
+          "y": 127
+        },
+        {
+          "x": 288,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "eaves_11_3",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 352,
+          "y": 96
+        },
+        {
+          "x": 383,
+          "y": 96
+        },
+        {
+          "x": 383,
+          "y": 127
+        },
+        {
+          "x": 352,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_1_4",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 128
+        },
+        {
+          "x": 63,
+          "y": 128
+        },
+        {
+          "x": 63,
+          "y": 159
+        },
+        {
+          "x": 32,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "glimmerpool_2_4",
+      "roster": "roster.ww_glimmerpool",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 128
+        },
+        {
+          "x": 95,
+          "y": 128
+        },
+        {
+          "x": 95,
+          "y": 159
+        },
+        {
+          "x": 64,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "glimmerpool_3_4",
+      "roster": "roster.ww_glimmerpool",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 128
+        },
+        {
+          "x": 127,
+          "y": 128
+        },
+        {
+          "x": 127,
+          "y": 159
+        },
+        {
+          "x": 96,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "old_wood_4_4",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 128
+        },
+        {
+          "x": 159,
+          "y": 128
+        },
+        {
+          "x": 159,
+          "y": 159
+        },
+        {
+          "x": 128,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "root_walk_5_4",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 128
+        },
+        {
+          "x": 191,
+          "y": 128
+        },
+        {
+          "x": 191,
+          "y": 159
+        },
+        {
+          "x": 160,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "root_walk_6_4",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 128
+        },
+        {
+          "x": 223,
+          "y": 128
+        },
+        {
+          "x": 223,
+          "y": 159
+        },
+        {
+          "x": 192,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "eaves_7_4",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 128
+        },
+        {
+          "x": 255,
+          "y": 128
+        },
+        {
+          "x": 255,
+          "y": 159
+        },
+        {
+          "x": 224,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "eaves_8_4",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 128
+        },
+        {
+          "x": 287,
+          "y": 128
+        },
+        {
+          "x": 287,
+          "y": 159
+        },
+        {
+          "x": 256,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "eaves_9_4",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 128
+        },
+        {
+          "x": 319,
+          "y": 128
+        },
+        {
+          "x": 319,
+          "y": 159
+        },
+        {
+          "x": 288,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "eaves_10_4",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 128
+        },
+        {
+          "x": 351,
+          "y": 128
+        },
+        {
+          "x": 351,
+          "y": 159
+        },
+        {
+          "x": 320,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "eaves_11_4",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 352,
+          "y": 128
+        },
+        {
+          "x": 383,
+          "y": 128
+        },
+        {
+          "x": 383,
+          "y": 159
+        },
+        {
+          "x": 352,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_1_5",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 160
+        },
+        {
+          "x": 63,
+          "y": 160
+        },
+        {
+          "x": 63,
+          "y": 191
+        },
+        {
+          "x": 32,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_2_5",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 160
+        },
+        {
+          "x": 95,
+          "y": 160
+        },
+        {
+          "x": 95,
+          "y": 191
+        },
+        {
+          "x": 64,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_3_5",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 160
+        },
+        {
+          "x": 127,
+          "y": 160
+        },
+        {
+          "x": 127,
+          "y": 191
+        },
+        {
+          "x": 96,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "root_walk_4_5",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 160
+        },
+        {
+          "x": 159,
+          "y": 160
+        },
+        {
+          "x": 159,
+          "y": 191
+        },
+        {
+          "x": 128,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "eaves_8_5",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 160
+        },
+        {
+          "x": 287,
+          "y": 160
+        },
+        {
+          "x": 287,
+          "y": 191
+        },
+        {
+          "x": 256,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "eaves_9_5",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 160
+        },
+        {
+          "x": 319,
+          "y": 160
+        },
+        {
+          "x": 319,
+          "y": 191
+        },
+        {
+          "x": 288,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "eaves_10_5",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 160
+        },
+        {
+          "x": 351,
+          "y": 160
+        },
+        {
+          "x": 351,
+          "y": 191
+        },
+        {
+          "x": 320,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "eaves_11_5",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 352,
+          "y": 160
+        },
+        {
+          "x": 383,
+          "y": 160
+        },
+        {
+          "x": 383,
+          "y": 191
+        },
+        {
+          "x": 352,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_1_6",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 192
+        },
+        {
+          "x": 63,
+          "y": 192
+        },
+        {
+          "x": 63,
+          "y": 223
+        },
+        {
+          "x": 32,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_2_6",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 192
+        },
+        {
+          "x": 95,
+          "y": 192
+        },
+        {
+          "x": 95,
+          "y": 223
+        },
+        {
+          "x": 64,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_3_6",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 192
+        },
+        {
+          "x": 127,
+          "y": 192
+        },
+        {
+          "x": 127,
+          "y": 223
+        },
+        {
+          "x": 96,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "root_walk_4_6",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 192
+        },
+        {
+          "x": 159,
+          "y": 192
+        },
+        {
+          "x": 159,
+          "y": 223
+        },
+        {
+          "x": 128,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "eaves_10_6",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 192
+        },
+        {
+          "x": 351,
+          "y": 192
+        },
+        {
+          "x": 351,
+          "y": 223
+        },
+        {
+          "x": 320,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "eaves_11_6",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 352,
+          "y": 192
+        },
+        {
+          "x": 383,
+          "y": 192
+        },
+        {
+          "x": 383,
+          "y": 223
+        },
+        {
+          "x": 352,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "sinks_1_7",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 224
+        },
+        {
+          "x": 63,
+          "y": 224
+        },
+        {
+          "x": 63,
+          "y": 255
+        },
+        {
+          "x": 32,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "sinks_2_7",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 224
+        },
+        {
+          "x": 95,
+          "y": 224
+        },
+        {
+          "x": 95,
+          "y": 255
+        },
+        {
+          "x": 64,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "barkhollow_3_7",
+      "roster": "roster.ww_barkhollow",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 224
+        },
+        {
+          "x": 127,
+          "y": 224
+        },
+        {
+          "x": 127,
+          "y": 255
+        },
+        {
+          "x": 96,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "root_walk_4_7",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 224
+        },
+        {
+          "x": 159,
+          "y": 224
+        },
+        {
+          "x": 159,
+          "y": 255
+        },
+        {
+          "x": 128,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "eaves_10_7",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 224
+        },
+        {
+          "x": 351,
+          "y": 224
+        },
+        {
+          "x": 351,
+          "y": 255
+        },
+        {
+          "x": 320,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "eaves_11_7",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 352,
+          "y": 224
+        },
+        {
+          "x": 383,
+          "y": 224
+        },
+        {
+          "x": 383,
+          "y": 255
+        },
+        {
+          "x": 352,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "sinks_1_8",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 256
+        },
+        {
+          "x": 63,
+          "y": 256
+        },
+        {
+          "x": 63,
+          "y": 287
+        },
+        {
+          "x": 32,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "sinks_2_8",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 256
+        },
+        {
+          "x": 95,
+          "y": 256
+        },
+        {
+          "x": 95,
+          "y": 287
+        },
+        {
+          "x": 64,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "sinks_3_8",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 256
+        },
+        {
+          "x": 127,
+          "y": 256
+        },
+        {
+          "x": 127,
+          "y": 287
+        },
+        {
+          "x": 96,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "sinks_4_8",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 256
+        },
+        {
+          "x": 159,
+          "y": 256
+        },
+        {
+          "x": 159,
+          "y": 287
+        },
+        {
+          "x": 128,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "root_walk_5_8",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 256
+        },
+        {
+          "x": 191,
+          "y": 256
+        },
+        {
+          "x": 191,
+          "y": 287
+        },
+        {
+          "x": 160,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "old_wood_6_8",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 256
+        },
+        {
+          "x": 223,
+          "y": 256
+        },
+        {
+          "x": 223,
+          "y": 287
+        },
+        {
+          "x": 192,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "old_wood_7_8",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 256
+        },
+        {
+          "x": 255,
+          "y": 256
+        },
+        {
+          "x": 255,
+          "y": 287
+        },
+        {
+          "x": 224,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "old_wood_8_8",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 256
+        },
+        {
+          "x": 287,
+          "y": 256
+        },
+        {
+          "x": 287,
+          "y": 287
+        },
+        {
+          "x": 256,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "eaves_10_8",
+      "roster": "roster.ww_eaves",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 256
+        },
+        {
+          "x": 351,
+          "y": 256
+        },
+        {
+          "x": 351,
+          "y": 287
+        },
+        {
+          "x": 320,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "sinks_2_9",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 288
+        },
+        {
+          "x": 95,
+          "y": 288
+        },
+        {
+          "x": 95,
+          "y": 319
+        },
+        {
+          "x": 64,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "sinks_3_9",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 288
+        },
+        {
+          "x": 127,
+          "y": 288
+        },
+        {
+          "x": 127,
+          "y": 319
+        },
+        {
+          "x": 96,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "sinks_4_9",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 288
+        },
+        {
+          "x": 159,
+          "y": 288
+        },
+        {
+          "x": 159,
+          "y": 319
+        },
+        {
+          "x": 128,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "root_walk_5_9",
+      "roster": "roster.ww_root_walk",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 288
+        },
+        {
+          "x": 191,
+          "y": 288
+        },
+        {
+          "x": 191,
+          "y": 319
+        },
+        {
+          "x": 160,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "old_wood_6_9",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 288
+        },
+        {
+          "x": 223,
+          "y": 288
+        },
+        {
+          "x": 223,
+          "y": 319
+        },
+        {
+          "x": 192,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "old_wood_7_9",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 288
+        },
+        {
+          "x": 255,
+          "y": 288
+        },
+        {
+          "x": 255,
+          "y": 319
+        },
+        {
+          "x": 224,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "old_wood_8_9",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 288
+        },
+        {
+          "x": 287,
+          "y": 288
+        },
+        {
+          "x": 287,
+          "y": 319
+        },
+        {
+          "x": 256,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "old_wood_9_9",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 288
+        },
+        {
+          "x": 319,
+          "y": 288
+        },
+        {
+          "x": 319,
+          "y": 319
+        },
+        {
+          "x": 288,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "sinks_3_10",
+      "roster": "roster.ww_sinks",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 320
+        },
+        {
+          "x": 127,
+          "y": 320
+        },
+        {
+          "x": 127,
+          "y": 351
+        },
+        {
+          "x": 96,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "shore_4_10",
+      "roster": "roster.ww_shore",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 320
+        },
+        {
+          "x": 159,
+          "y": 320
+        },
+        {
+          "x": 159,
+          "y": 351
+        },
+        {
+          "x": 128,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "shore_5_10",
+      "roster": "roster.ww_shore",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 320
+        },
+        {
+          "x": 191,
+          "y": 320
+        },
+        {
+          "x": 191,
+          "y": 351
+        },
+        {
+          "x": 160,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "shore_6_10",
+      "roster": "roster.ww_shore",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 320
+        },
+        {
+          "x": 223,
+          "y": 320
+        },
+        {
+          "x": 223,
+          "y": 351
+        },
+        {
+          "x": 192,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "old_wood_7_10",
+      "roster": "roster.ww_old_wood",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 320
+        },
+        {
+          "x": 255,
+          "y": 320
+        },
+        {
+          "x": 255,
+          "y": 351
+        },
+        {
+          "x": 224,
+          "y": 351
+        }
+      ]
+    }
+  ]
 }

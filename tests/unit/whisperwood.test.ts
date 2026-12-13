@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { NODES } from '../../src/content/items/recipes';
+import { CREATURES, SPAWNERS } from '../support/content';
+import { WHISPERWOOD_ROAMERS as ROAMERS } from '../../src/content/regions/whisperwood/roamers';
+import { ROSTERS } from '../../src/content/world/rosters';
+import { rosterSpawnerKinds } from '../../src/content/world/zoneSpawners';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import {
   MOSSGATE_ORIGIN,
@@ -73,6 +77,7 @@ describe('the Whisperwood spec (POW-M8-02 part A)', () => {
       const known =
         (o.kind.startsWith('fixture.') && FIXTURES[o.kind]) ||
         (o.kind.startsWith('node.') && NODES[o.kind]) ||
+        (o.kind.startsWith('spawner.') && SPAWNERS[o.kind]) ||
         o.kind === 'prop.camp_pot';
       expect(known, `${o.kind} at ${o.x}, ${o.y}`).toBeTruthy();
     }
@@ -141,5 +146,46 @@ describe('Mossgate', () => {
         where(k).some((o) => inRect(o, yard)),
         k,
       ).toBe(true);
+  });
+});
+
+describe('Whisperwood creatures (POW-M8-03)', () => {
+  const ww = Object.values(ROSTERS).filter((r) => r.id.startsWith('roster.ww_'));
+
+  it('has eight zone rosters, each with a step and day and night lists of known creatures', () => {
+    expect(ww).toHaveLength(8);
+    for (const r of ww) {
+      expect(r.step).toMatch(/^[abc]$/);
+      expect(r.creatures.length).toBeGreaterThan(0);
+      expect(r.night?.length).toBeGreaterThan(0);
+      for (const c of [...r.creatures, ...(r.night ?? [])]) expect(CREATURES[c]).toBeDefined();
+    }
+  });
+
+  it('has a spawner for every creature, step and time of day its rosters name', () => {
+    for (const r of ww)
+      for (const kind of rosterSpawnerKinds(r.id)) expect(SPAWNERS[kind]?.kind).toBe(kind);
+  });
+
+  it("gives the Nutcache Squirrel's spawners the thief rule, and no other Whisperwood spawner", () => {
+    const zone = Object.values(SPAWNERS).filter((s) =>
+      ww.some((r) => rosterSpawnerKinds(r.id).includes(s.kind)),
+    );
+    for (const s of zone)
+      expect(s.steals === true).toBe(s.creature === 'creature.nutcache_squirrel');
+    expect(zone.some((s) => s.steals)).toBe(true);
+  });
+
+  it('walks Greymaw round a loop it can finish in a day, starting and ending at its den', () => {
+    const g = ROAMERS['creature.greymaw']!;
+    expect(g.region).toBe('whisperwood');
+    expect(SPAWNERS[g.spawner]?.creature).toBe('creature.greymaw');
+    const first = g.stops[0]!;
+    const last = g.stops[g.stops.length - 1]!;
+    expect(last.leave).toBeLessThanOrEqual(48);
+    for (let i = 1; i < g.stops.length; i++)
+      expect(g.stops[i]!.arrive).toBeGreaterThan(g.stops[i - 1]!.leave);
+    // The last stop sits next to the den, a short walk back after midnight.
+    expect(Math.abs(last.x - first.x) + Math.abs(last.y - first.y)).toBeLessThanOrEqual(16);
   });
 });

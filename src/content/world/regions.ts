@@ -1,7 +1,7 @@
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
-import { rosterSpawnerKinds } from '../regions/dawnmeadow/creatures/zoneSpawners';
+import { rosterSpawnerKinds } from './zoneSpawners';
 import { MANUALS } from '../items/manuals';
 import { ROSTERS } from './rosters';
 /**
@@ -112,7 +112,23 @@ export const REGIONS: readonly RegionDef[] = [
         'node.river_bank',
         'node.silk_web',
       ],
-      spawners: ['spawner.thornling', 'spawner.fogcap', 'spawner.cinderback_boar'],
+      spawners: [
+        'spawner.thornling',
+        'spawner.fogcap',
+        'spawner.cinderback_boar',
+        // Greymaw, the field boss on its nightly route (POW-M8-03).
+        'spawner.greymaw',
+        // Lantern Moths: the sim places one at each hung lantern (POW-M8-03).
+        'spawner.lantern_moth',
+        // Zone spawners (POW-M8-03): every kind Whisperwood's rosters can place.
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.ww_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
       chests: ['fixture.chest_cairn', 'fixture.chest_hollow'],
     },
   },

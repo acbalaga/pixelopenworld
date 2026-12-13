@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RANKINGS } from '../../src/content/balance/rankings';
+import { CREATURE_IDS } from '../../src/content/regionIndex';
 import { SKILLS } from '../../src/content/skills';
 import {
   ALL_BOARDS,
@@ -124,10 +125,12 @@ describe('boards', () => {
   it('never lets a Traveler reach the cap of a capped board, so a player can top it', () => {
     const s = stateAt(4, 4000);
     const ids = identitiesOf(4);
+    // The Bestiary's size grows with each region's roster, so its cap follows the creature list.
+    const entries = CREATURE_IDS.filter((c) => !c.endsWith('training_dummy')).length;
     for (const id of ['bestiary', 'map'] as const)
       for (const t of ids) {
         const v = travelerValue(id, t, s.travelers[t.slot]!);
-        expect(v).toBeLessThanOrEqual(id === 'map' ? 100 * RANKINGS.travelerCap : 40);
+        expect(v).toBeLessThanOrEqual((id === 'map' ? 100 : entries) * RANKINGS.travelerCap);
       }
   });
 });

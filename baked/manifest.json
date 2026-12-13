@@ -6,6 +6,11 @@
       "image": "atlas-core.png",
       "width": 2048
     },
+    "region-2": {
+      "height": 265,
+      "image": "atlas-region-2.png",
+      "width": 1024
+    },
     "ui": {
       "height": 230,
       "image": "atlas-ui.png",
@@ -56928,6 +56933,6386 @@
       "origin": [
         8,
         14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.barkback_beetle": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.briar_lynx": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 247,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_1": {
+          "x": 268,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_2": {
+          "x": 289,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_0": {
+          "x": 310,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_1": {
+          "x": 331,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_2": {
+          "x": 352,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_0": {
+          "x": 373,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_1": {
+          "x": 394,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_2": {
+          "x": 415,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_down": {
+          "x": 436,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_right": {
+          "x": 457,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_up": {
+          "x": 478,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_0": {
+          "x": 499,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_1": {
+          "x": 520,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_0": {
+          "x": 541,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_1": {
+          "x": 562,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_0": {
+          "x": 583,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_1": {
+          "x": 604,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_0": {
+          "x": 625,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_1": {
+          "x": 646,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_2": {
+          "x": 667,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_3": {
+          "x": 688,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_0": {
+          "x": 709,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_1": {
+          "x": 730,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_2": {
+          "x": 751,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_3": {
+          "x": 772,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_0": {
+          "x": 793,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_1": {
+          "x": 814,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_2": {
+          "x": 835,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_3": {
+          "x": 856,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        10,
+        16
+      ],
+      "size": [
+        20,
+        20
+      ]
+    },
+    "creature.driftgull": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.fog_wolf": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 877,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_1": {
+          "x": 898,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_2": {
+          "x": 919,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_0": {
+          "x": 940,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_1": {
+          "x": 961,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_2": {
+          "x": 982,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_0": {
+          "x": 1003,
+          "y": 42,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_1": {
+          "x": 1,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_2": {
+          "x": 22,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_down": {
+          "x": 43,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_right": {
+          "x": 64,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_up": {
+          "x": 85,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_0": {
+          "x": 106,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_1": {
+          "x": 127,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_0": {
+          "x": 148,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_1": {
+          "x": 169,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_0": {
+          "x": 190,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_1": {
+          "x": 211,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_0": {
+          "x": 232,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_1": {
+          "x": 253,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_2": {
+          "x": 274,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_3": {
+          "x": 295,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_0": {
+          "x": 316,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_1": {
+          "x": 337,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_2": {
+          "x": 358,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_3": {
+          "x": 379,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_0": {
+          "x": 400,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_1": {
+          "x": 421,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_2": {
+          "x": 442,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_3": {
+          "x": 463,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        10,
+        16
+      ],
+      "size": [
+        20,
+        20
+      ]
+    },
+    "creature.gloom_spider": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.greymaw": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 1,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_down_1": {
+          "x": 42,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_down_2": {
+          "x": 83,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_right_0": {
+          "x": 124,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_right_1": {
+          "x": 165,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_right_2": {
+          "x": 206,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_up_0": {
+          "x": 247,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_up_1": {
+          "x": 288,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "attack_up_2": {
+          "x": 329,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "hurt_down": {
+          "x": 370,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "hurt_right": {
+          "x": 411,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "hurt_up": {
+          "x": 452,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "idle_down_0": {
+          "x": 493,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "idle_down_1": {
+          "x": 534,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "idle_right_0": {
+          "x": 575,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "idle_right_1": {
+          "x": 616,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "idle_up_0": {
+          "x": 657,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "idle_up_1": {
+          "x": 698,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_down_0": {
+          "x": 739,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_down_1": {
+          "x": 780,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_down_2": {
+          "x": 821,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_down_3": {
+          "x": 862,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_right_0": {
+          "x": 903,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_right_1": {
+          "x": 944,
+          "y": 1,
+          "w": 40,
+          "h": 40
+        },
+        "walk_right_2": {
+          "x": 1,
+          "y": 42,
+          "w": 40,
+          "h": 40
+        },
+        "walk_right_3": {
+          "x": 42,
+          "y": 42,
+          "w": 40,
+          "h": 40
+        },
+        "walk_up_0": {
+          "x": 83,
+          "y": 42,
+          "w": 40,
+          "h": 40
+        },
+        "walk_up_1": {
+          "x": 124,
+          "y": 42,
+          "w": 40,
+          "h": 40
+        },
+        "walk_up_2": {
+          "x": 165,
+          "y": 42,
+          "w": 40,
+          "h": 40
+        },
+        "walk_up_3": {
+          "x": 206,
+          "y": 42,
+          "w": 40,
+          "h": 40
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        20,
+        33
+      ],
+      "size": [
+        40,
+        40
+      ]
+    },
+    "creature.hollow_owl": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 484,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_1": {
+          "x": 505,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_2": {
+          "x": 526,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_0": {
+          "x": 547,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_1": {
+          "x": 568,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_2": {
+          "x": 589,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_0": {
+          "x": 610,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_1": {
+          "x": 631,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_2": {
+          "x": 652,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_down": {
+          "x": 673,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_right": {
+          "x": 694,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_up": {
+          "x": 715,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_0": {
+          "x": 736,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_1": {
+          "x": 757,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_0": {
+          "x": 778,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_1": {
+          "x": 799,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_0": {
+          "x": 820,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_1": {
+          "x": 841,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_0": {
+          "x": 862,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_1": {
+          "x": 883,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_2": {
+          "x": 904,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_3": {
+          "x": 925,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_0": {
+          "x": 946,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_1": {
+          "x": 967,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_2": {
+          "x": 988,
+          "y": 83,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_3": {
+          "x": 1,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_0": {
+          "x": 22,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_1": {
+          "x": 43,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_2": {
+          "x": 64,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_3": {
+          "x": 85,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        10,
+        17
+      ],
+      "size": [
+        20,
+        20
+      ]
+    },
+    "creature.hush_bat": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 146,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.lantern_moth": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.mire_toad": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 163,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.mireling": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.moss_deer": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 106,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_1": {
+          "x": 127,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_2": {
+          "x": 148,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_0": {
+          "x": 169,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_1": {
+          "x": 190,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_2": {
+          "x": 211,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_0": {
+          "x": 232,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_1": {
+          "x": 253,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_2": {
+          "x": 274,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_down": {
+          "x": 295,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_right": {
+          "x": 316,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_up": {
+          "x": 337,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_0": {
+          "x": 358,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_1": {
+          "x": 379,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_0": {
+          "x": 400,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_1": {
+          "x": 421,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_0": {
+          "x": 442,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_1": {
+          "x": 463,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_0": {
+          "x": 484,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_1": {
+          "x": 505,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_2": {
+          "x": 526,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_3": {
+          "x": 547,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_0": {
+          "x": 568,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_1": {
+          "x": 589,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_2": {
+          "x": 610,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_3": {
+          "x": 631,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_0": {
+          "x": 652,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_1": {
+          "x": 673,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_2": {
+          "x": 694,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_3": {
+          "x": 715,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        10,
+        16
+      ],
+      "size": [
+        20,
+        20
+      ]
+    },
+    "creature.nutcache_squirrel": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 180,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        12
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.pale_crayfish": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.root_weasel": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 197,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        12
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.rootling": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.sinkfly": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 214,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.sporeling": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 358,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 375,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 392,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 409,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 426,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 443,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 460,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 477,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 494,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 511,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 528,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 545,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 562,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 579,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 596,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 613,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 630,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 647,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 664,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 681,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 698,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 715,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 732,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 749,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 766,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 783,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 800,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 817,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 834,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 851,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "creature.stumpwalker": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 736,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_1": {
+          "x": 757,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_down_2": {
+          "x": 778,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_0": {
+          "x": 799,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_1": {
+          "x": 820,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_right_2": {
+          "x": 841,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_0": {
+          "x": 862,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_1": {
+          "x": 883,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "attack_up_2": {
+          "x": 904,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_down": {
+          "x": 925,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_right": {
+          "x": 946,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "hurt_up": {
+          "x": 967,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_0": {
+          "x": 988,
+          "y": 104,
+          "w": 20,
+          "h": 20
+        },
+        "idle_down_1": {
+          "x": 1,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_0": {
+          "x": 22,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "idle_right_1": {
+          "x": 43,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_0": {
+          "x": 64,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "idle_up_1": {
+          "x": 85,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_0": {
+          "x": 106,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_1": {
+          "x": 127,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_2": {
+          "x": 148,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_down_3": {
+          "x": 169,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_0": {
+          "x": 190,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_1": {
+          "x": 211,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_2": {
+          "x": 232,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_right_3": {
+          "x": 253,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_0": {
+          "x": 274,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_1": {
+          "x": 295,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_2": {
+          "x": 316,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        },
+        "walk_up_3": {
+          "x": 337,
+          "y": 125,
+          "w": 20,
+          "h": 20
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        10,
+        18
+      ],
+      "size": [
+        20,
+        20
+      ]
+    },
+    "creature.willow_wisp": {
+      "anims": {
+        "attack_down": {
+          "fps": 12,
+          "frames": [
+            "attack_down_0",
+            "attack_down_1",
+            "attack_down_2"
+          ]
+        },
+        "attack_left": {
+          "fps": 12,
+          "flipX": true,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_right": {
+          "fps": 12,
+          "frames": [
+            "attack_right_0",
+            "attack_right_1",
+            "attack_right_2"
+          ]
+        },
+        "attack_up": {
+          "fps": 12,
+          "frames": [
+            "attack_up_0",
+            "attack_up_1",
+            "attack_up_2"
+          ]
+        },
+        "hurt_down": {
+          "fps": 4,
+          "frames": [
+            "hurt_down"
+          ]
+        },
+        "hurt_left": {
+          "fps": 4,
+          "flipX": true,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_right": {
+          "fps": 4,
+          "frames": [
+            "hurt_right"
+          ]
+        },
+        "hurt_up": {
+          "fps": 4,
+          "frames": [
+            "hurt_up"
+          ]
+        },
+        "idle_down": {
+          "fps": 2,
+          "frames": [
+            "idle_down_0",
+            "idle_down_1"
+          ]
+        },
+        "idle_left": {
+          "fps": 2,
+          "flipX": true,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_right": {
+          "fps": 2,
+          "frames": [
+            "idle_right_0",
+            "idle_right_1"
+          ]
+        },
+        "idle_up": {
+          "fps": 2,
+          "frames": [
+            "idle_up_0",
+            "idle_up_1"
+          ]
+        },
+        "walk_down": {
+          "fps": 8,
+          "frames": [
+            "walk_down_0",
+            "walk_down_1",
+            "walk_down_2",
+            "walk_down_3"
+          ]
+        },
+        "walk_left": {
+          "fps": 8,
+          "flipX": true,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_right": {
+          "fps": 8,
+          "frames": [
+            "walk_right_0",
+            "walk_right_1",
+            "walk_right_2",
+            "walk_right_3"
+          ]
+        },
+        "walk_up": {
+          "fps": 8,
+          "frames": [
+            "walk_up_0",
+            "walk_up_1",
+            "walk_up_2",
+            "walk_up_3"
+          ]
+        }
+      },
+      "frames": {
+        "attack_down_0": {
+          "x": 868,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_1": {
+          "x": 885,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_down_2": {
+          "x": 902,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_0": {
+          "x": 919,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_1": {
+          "x": 936,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_right_2": {
+          "x": 953,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_0": {
+          "x": 970,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_1": {
+          "x": 987,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "attack_up_2": {
+          "x": 1004,
+          "y": 231,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_down": {
+          "x": 1,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_right": {
+          "x": 18,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "hurt_up": {
+          "x": 35,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_0": {
+          "x": 52,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "idle_down_1": {
+          "x": 69,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_0": {
+          "x": 86,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "idle_right_1": {
+          "x": 103,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_0": {
+          "x": 120,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "idle_up_1": {
+          "x": 137,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_0": {
+          "x": 154,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_1": {
+          "x": 171,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_2": {
+          "x": 188,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_down_3": {
+          "x": 205,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_0": {
+          "x": 222,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_1": {
+          "x": 239,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_2": {
+          "x": 256,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_right_3": {
+          "x": 273,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_0": {
+          "x": 290,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_1": {
+          "x": 307,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_2": {
+          "x": 324,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        },
+        "walk_up_3": {
+          "x": 341,
+          "y": 248,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-2",
+      "origin": [
+        8,
+        13
       ],
       "size": [
         16,

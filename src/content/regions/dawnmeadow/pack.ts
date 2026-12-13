@@ -15,7 +15,7 @@ import { ROAMERS } from './creatures/roamers';
 import { ROOTWAY_CREATURES } from './creatures/rootway';
 import { THORNWALL_CREATURES } from './creatures/thornwall';
 import { UNDERMILL_CREATURES } from './creatures/undermill';
-import { zoneSpawners } from './creatures/zoneSpawners';
+import { zoneSpawners } from '../../world/zoneSpawners';
 import { DIALOGUES, NPCS, SHOPS } from './dialogue';
 import { RUMORS as MAP_RUMORS } from './mapRumors';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
@@ -53,7 +53,7 @@ export const PACK: RegionPack = {
     roamers: ROAMERS,
     feeds: FEEDS,
   },
-  spawners: { ...zoneSpawners(), ...dungeonSpawners(), ...MEADOW_SPAWNERS },
+  spawners: { ...zoneSpawners('roster.dm_', DAWNMEADOW_CREATURES), ...dungeonSpawners(), ...MEADOW_SPAWNERS },
   requests: { ...FIRST_MAP_REQUESTS, ...authoredDefs() },
   threads: THREADS,
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
