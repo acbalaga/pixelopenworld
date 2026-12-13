@@ -5,8 +5,6 @@
  */
 import manifestUrl from '../../baked/manifest.json?url';
 import coreUrl from '../../baked/atlas-core.png?url';
-// Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
-import region2Url from '../../baked/atlas-region-2.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import { BOOT_CELLS, BOOT_CREEP_MS, BOOT_EVENT, BOOT_STAGES, type BootStage } from '../shared/boot';
 
@@ -24,7 +22,7 @@ export function preloadArt(): void {
   add(manifestUrl, 'fetch');
   // Only what the game reads at once. The panel frames are drawn only when a panel opens, and a
   // preload unused for a few seconds is a console warning.
-  for (const u of [coreUrl, uiUrl, region2Url]) add(u, 'image');
+  for (const u of [coreUrl, uiUrl]) add(u, 'image');
 }
 
 /** Lights the bar to `stage`. Stages only move forward. */
