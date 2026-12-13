@@ -304,7 +304,8 @@ describe('the 40 recipes', () => {
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     expect(by('alchemy')).toHaveLength(15);
     expect(by('enchanting')).toHaveLength(8);
-    expect(by('tinkering')).toHaveLength(16);
+    // POW-M8-02 added the hanging lantern (Tinkering).
+    expect(by('tinkering')).toHaveLength(17);
     for (const craft of ['tailoring', 'alchemy', 'enchanting', 'tinkering'])
       expect(
         by(craft).some((r) => r.learn === 'start'),
@@ -514,7 +515,8 @@ describe('gadgets', () => {
   it('the Lantern is worn in the off hand, and every gadget is an item with a Use', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
-    expect(gadgets).toHaveLength(8);
+    // POW-M8-02 added the hanging lantern.
+    expect(gadgets).toHaveLength(9);
     for (const g of gadgets)
       expect(
         Object.values(RECIPES).some((r) => r.result === g.id),

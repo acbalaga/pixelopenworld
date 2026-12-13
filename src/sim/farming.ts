@@ -15,7 +15,8 @@ import { rollQuality } from './crafting';
 import { countItem, give, removeItem } from './items';
 import { FIXTURES } from '../content/world/fixtures';
 import { getComp, query, type EntityId } from './kernel/entities';
-import { SUBPX, dirStep } from './kernel/fixed';
+import { SUBPX } from './kernel/fixed';
+import { tileAhead } from './ahead';
 import { Solid } from './world/chunk';
 import { emit } from './kernel/events';
 import { next } from './kernel/rng';
@@ -50,8 +51,6 @@ export { DAY_TICKS };
 /** Ticks in one in-game week, the lease period. */
 export const WEEK_TICKS = DAY_TICKS * F.lease.weekDays;
 const TILE = 16;
-/** How far ahead of the feet the context button reaches for a plot or the water, px. */
-const AHEAD_PX = 16;
 /** World tick at which day 0 begins (tick 0 is part way into day 0). */
 const DAY0 = -TIME.startMinute * TIME.ticksPerMinute;
 
@@ -527,17 +526,7 @@ export function plotAtTile(state: SimState, tx: number, ty: number): number {
   return -1;
 }
 
-/** The tile just ahead of the avatar's feet. */
-export function tileAhead(state: SimState, who: EntityId): { tx: number; ty: number } | null {
-  const a = getComp(state.entities, who, 'avatar');
-  const p = getComp(state.entities, who, 'pos');
-  if (!a || !p) return null;
-  const f = dirStep(a.facing);
-  return {
-    tx: Math.floor((p.x / SUBPX + f.x * AHEAD_PX) / TILE),
-    ty: Math.floor((p.y / SUBPX - 1 + f.y * AHEAD_PX) / TILE),
-  };
-}
+export { tileAhead } from './ahead';
 
 /**
  * The context button with nothing else in front: works the plot underfoot or ahead, or fills the

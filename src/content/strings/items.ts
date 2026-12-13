@@ -556,6 +556,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.snare.desc': 'Set it on the ground. The first creature to step in is rooted.',
   'item.grit_pouch.name': 'Grit Pouch',
   'item.grit_pouch.desc': 'Throw it ahead. Whatever it hits is dazed for a second.',
+  'item.hanging_lantern.name': 'Hanging Lantern',
+  'item.hanging_lantern.desc': 'Use it facing a tree trunk to hang it there. It lights the spot at night until the week ends.',
   'item.lantern.name': 'Lantern',
   'item.lantern.desc': 'Held in the off hand. It lights dark rooms.',
   'affix.power_1.name': 'of Might',

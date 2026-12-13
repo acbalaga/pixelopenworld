@@ -26,6 +26,7 @@ import { WEAPONS } from '../content/combat/attacks';
 import type { SimState } from './state';
 import { newSkills } from './skills';
 import { interactFixture } from './systems/fixtures';
+import { takeDownLantern } from './lanterns';
 import { contextTarget } from './systems/interact';
 import { farmCommand, interactField } from './farming';
 import { interactPen, penCommand } from './husbandry';
@@ -127,7 +128,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
       // Mounted or dismounted: that was the press.
     } else if (
       contextTarget(state, who) !== null ||
-      (!interactPen(state, who) && !interactField(state, who))
+      (!interactPen(state, who) && !interactField(state, who) && !takeDownLantern(state, who))
     ) {
       interactFixture(state, who);
       interactNpc(state, who);

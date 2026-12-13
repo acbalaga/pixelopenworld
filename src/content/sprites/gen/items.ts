@@ -1119,6 +1119,14 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(4, 4, 7, 7, FIRE[3]);
     im.rect(3, 9, 8, 10, METAL[1]);
   }),
+  icon('hanging_lantern', (im) => {
+    im.rect(5, 0, 6, 2, METAL[1]);
+    im.rect(4, 3, 7, 3, METAL[2]);
+    im.rect(3, 4, 8, 9, GOLD[1]);
+    im.rect(4, 5, 7, 8, FIRE[3]);
+    im.rect(5, 6, 6, 7, FIRE[2]);
+    im.rect(4, 10, 7, 10, METAL[1]);
+  }),
   icon('flute_reed', (im) => {
     line(im, 1, 9, 10, 3, LEAF[2]);
     line(im, 1, 10, 10, 4, LEAF[1]);

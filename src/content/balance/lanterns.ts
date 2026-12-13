@@ -1,0 +1,10 @@
+/**
+ * Hung lanterns (POW-M8-02 part B). A lantern made at the tinker bench hangs on a tree trunk, lights
+ * its spot at night, and is gone when the next in-game week begins.
+ */
+export const LANTERN_BALANCE = {
+  /** Most lanterns hung at once, over every region. */
+  maxHung: 12,
+  /** In-game days in a week: a hung lantern lasts until the week it was hung in is over. */
+  weekDays: 7,
+} as const;

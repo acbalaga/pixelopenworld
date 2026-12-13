@@ -27,6 +27,7 @@ import {
   type FestivalState,
   type PerformState,
 } from './festivalState';
+import type { HungLantern } from './lanterns';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -725,6 +726,8 @@ export interface SimState {
   market: MarketState;
   /** The last world event fired per kind, and the last raid paid (M5-11). Saved. */
   calendar: CalendarState;
+  /** Lanterns hung on tree trunks, by region, tile and week (POW-M8-02). Saved. */
+  lanterns: HungLantern[];
   /** The reeve's field, the seeds the player knows, the water in the can (M6-02). Saved. */
   farm: FarmState;
   /** What the player has landed, and whether Old Gnarl is caught (M6-05). */
@@ -865,6 +868,7 @@ export function createDemoState(seed: number, entityCount: number, region: strin
     festival: newFestival(),
     perform: newPerform(),
     calendar: newCalendar(),
+    lanterns: [],
     farm: newFarm(),
     fishing: newFishing(),
     home: newHome(),
@@ -922,9 +926,10 @@ function entitiesForSave(state: SimState): EntityStore<Components> {
 
 function persistent(state: SimState): Omit<
   SimState,
-  'events' | 'world' | 'worldTick' | 'stream' | 'travelers'
+  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns'
 > & {
   travelers: string | undefined;
+  lanterns: HungLantern[] | undefined;
 } {
   return {
     seed: state.seed,
@@ -947,6 +952,8 @@ function persistent(state: SimState): Omit<
     festival: state.festival,
     perform: state.perform,
     calendar: state.calendar,
+    // Written only while one is hung, so a save with none reads as it did before lanterns.
+    lanterns: state.lanterns.length > 0 ? state.lanterns : undefined,
     farm: state.farm,
     fishing: state.fishing,
     home: state.home,
@@ -980,6 +987,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     festival?: FestivalState;
     perform?: PerformState;
     calendar?: CalendarState;
+    lanterns?: HungLantern[];
     farm?: FarmState;
     fishing?: FishingState;
     home?: HomeState;
@@ -1022,6 +1030,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     perform: normalPerform(raw.perform),
     // A state from before world events has fired none: the next slot fires at its time.
     calendar: raw.calendar ?? newCalendar(),
+    // A state from before hung lanterns has none hung.
+    lanterns: raw.lanterns ?? [],
     // A state from before farming has an unleased, untilled field and a full can.
     farm: normalFarm(raw.farm),
     // A state from before the minigame has landed nothing and met no legend.

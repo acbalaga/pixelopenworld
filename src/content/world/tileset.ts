@@ -185,6 +185,12 @@ export function tilesetId(defId: string): number {
   return i + 1;
 }
 
+const TRUNK_IDS = new Set(TILESET.filter((t) => t.endsWith('_trunk')).map(tilesetId));
+/** True if a tile id (as the object layer holds it) is a tree's trunk: a hung lantern can go there. */
+export function isTrunkTile(id: number): boolean {
+  return TRUNK_IDS.has(id);
+}
+
 const CANOPY_IDS = new Set(CANOPY_TILES.map(tilesetId));
 /** True if a tile id (as the overhead layer holds it) is the forest canopy. */
 export function isCanopyTile(id: number): boolean {

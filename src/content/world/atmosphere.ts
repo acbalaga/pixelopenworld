@@ -78,6 +78,8 @@ export const LIGHTS = {
     torch: { radius: 44, color: 23, alpha: 0.75 },
   } as Record<string, LightDef>,
   lantern: { radius: 56, color: 23, alpha: 0.8 } as LightDef,
+  /** A lantern hung on a tree trunk (POW-M8-02). */
+  hung: { radius: 52, color: 23, alpha: 0.8 } as LightDef,
 } as const;
 
 /**

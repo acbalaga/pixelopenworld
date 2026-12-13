@@ -89,6 +89,14 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     gadget: 'lantern',
     equip: { slot: 'off' },
   }),
+  // A hanging lantern (POW-M8-02) goes on a tree trunk and lights it at night until the week ends.
+  item('item.hanging_lantern', 'misc', {
+    value: 18,
+    stack: 12,
+    bag: 'tools',
+    tier: 1,
+    gadget: 'hang',
+  }),
   // Singular rewards and parts (M4-20).
   item('item.crow_feather_charm', 'misc', {
     value: 0,

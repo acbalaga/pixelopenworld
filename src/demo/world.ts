@@ -116,6 +116,7 @@ import { Notices } from '../ui/dom/notices';
 import { FIXTURES } from '../content/world/fixtures';
 import { CROPS, CROP_NAMES } from '../content/farming/crops';
 import { SQUARES, isWet, stageOf } from '../sim/farming';
+import { HANGING_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
 import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
 import { roomAt as regionRoomAt, OUTDOORS } from '../content/world/rooms';
@@ -924,6 +925,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   /** Nodes, the camp pot and drops lying in the world. Drops arc out for a few ticks. */
   const drawItemsWorld = (): void => {
     const e = state.entities;
+    // Hung lanterns (POW-M8-02) hang on the trunk, over it, under the roofs and crowns' fade.
+    for (const l of liveLanterns(state)) {
+      const h = iconOf(`icon.${HANGING_LANTERN.slice('item.'.length)}`);
+      renderer.drawSprite(
+        Layer.Overhead,
+        h,
+        l.x * 16 + 8 - Math.floor(atlas.width(h) / 2),
+        l.y * 16 + 3,
+      );
+    }
     for (const id of e.comps.node.keys()) {
       const n = e.comps.node[id];
       const p = e.comps.pos[id];
@@ -2758,6 +2769,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             }
             if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
               glow(pxX, pxY - 8, LIGHTS.lantern);
+            for (const l of liveLanterns(state)) glow(l.x * 16 + 8, l.y * 16 + 8, LIGHTS.hung);
           }
         }
         drawTelegraphs(renderer, state);
@@ -3154,6 +3166,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           // A hand held out or a mount under you keeps the button up (M6-06).
           const hasTarget =
             contextTarget(state, who) !== null ||
+            lanternAhead(state, who) !== null ||
             state.tameTry !== undefined ||
             state.stage !== undefined ||
             state.taming.mounted;
