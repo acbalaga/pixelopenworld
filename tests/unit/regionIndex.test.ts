@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest';
+import { PLACE_NAMES } from '../../src/content/chat/names';
+import { PACKS } from '../../src/content/packs';
+import {
+  CREATURE_IDS,
+  INDEX_BOSSES,
+  INDEX_CREATURES,
+  INDEX_PLACES,
+  INDEX_POIS,
+  INDEX_REGIONS,
+  PLACE_IDS,
+  indexOf,
+  type IndexEntry,
+} from '../../src/content/regionIndex';
+import { POI_STRINGS } from '../../src/content/strings/pois';
+
+/**
+ * The region index (POW-M8-00) is kept by hand and stays in the boot bundle. These hold it to the
+ * packs: every id a pack has is in the index under that pack's region, with its name and tier, and
+ * the index has nothing a pack does not.
+ */
+
+// The saved orders: a Traveler's memory names a creature by its place in the list, and a
+// Traveler's place is an index into the place list, so these only ever grow at the end.
+const SAVED_CREATURE_ORDER = [
+  'creature.meadow_hare',
+  'creature.hedge_sparrow',
+  'creature.moor_wisp',
+  'creature.downs_ram',
+  'creature.grain_rat',
+  'creature.fox',
+  'creature.strawman',
+  'creature.burrow_mole',
+  'creature.thistle_wasp',
+  'creature.barrow_bones',
+  'creature.reed_crab',
+  'creature.marsh_leech',
+  'creature.rubblet',
+  'creature.crag_hawk',
+  'creature.moorhound',
+  'creature.thornling_scout',
+  'creature.hollowhorn',
+  'creature.root_grub',
+  'creature.glowcap',
+  'creature.boarlet',
+  'creature.millrace_eel',
+  'creature.foremans_engine',
+  'creature.hedge_warden',
+  'creature.mossling',
+  'creature.spitbloom',
+  'creature.bramble_boar',
+  'creature.thornling',
+  'creature.fogcap',
+  'creature.cinderback_boar',
+  'creature.training_dummy',
+  'creature.old_bramblehide',
+];
+
+const SAVED_PLACE_ORDER = [
+  'hearthford.square',
+  'hearthford.market_street',
+  'hearthford.brin_shop',
+  'hearthford.smithy',
+  'hearthford.carpentry',
+  'hearthford.tailor',
+  'hearthford.apothecary',
+  'hearthford.tinker_shed',
+  'hearthford.rune_house',
+  'hearthford.bell_tower',
+  'hearthford.guard_yard',
+  'hearthford.inn',
+  'millbrook.mill',
+  'millbrook.farm_one',
+  'millbrook.fields',
+  'reedmouth.jetty',
+  'reedmouth.hut',
+  'stonecrop.quarry',
+  'stonecrop.foreman_tent',
+  'cairnmoor.well',
+  'cairnmoor.shelter',
+  'wayside.chapel',
+  'wayside.river_camp',
+  'wayside.meadow_camp',
+  'stonecrop.pit',
+  'hearthford.hall_lantern',
+  'hearthford.hall_hearth',
+  'hearthford.inn_back_room',
+  'hearthford.gate_n',
+  'wayside.woods_camp',
+];
+
+const tierOf = (region: string): number => INDEX_REGIONS.find((r) => r.id === region)!.tier;
+const byId = (list: readonly IndexEntry[]): Map<string, IndexEntry> =>
+  new Map(list.map((e) => [e.id, e]));
+const readable = (id: string): string => (id.split('.').pop() ?? id).replace(/_/g, ' ');
+
+describe('the region index', () => {
+  it('names every region that has a pack, once', () => {
+    const ids = INDEX_REGIONS.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of PACKS) expect(ids, p.region).toContain(p.region);
+  });
+
+  it('has every creature of every pack, with its region, name and tier, and nothing else', () => {
+    const index = byId(INDEX_CREATURES);
+    let n = 0;
+    for (const p of PACKS)
+      for (const c of Object.values(p.creatures.defs)) {
+        n++;
+        expect(index.get(c.id), c.id).toEqual({
+          id: c.id,
+          region: p.region,
+          name: c.name,
+          tier: c.tier,
+        });
+      }
+    expect(INDEX_CREATURES.length).toBe(n);
+    expect(index.size).toBe(n);
+  });
+
+  it('has every boss of every pack, named and tiered as its creature', () => {
+    const index = byId(INDEX_BOSSES);
+    const creatures = byId(INDEX_CREATURES);
+    let n = 0;
+    for (const p of PACKS)
+      for (const b of Object.values(p.creatures.bosses)) {
+        n++;
+        const c = creatures.get(b.creature)!;
+        expect(c, b.creature).toBeDefined();
+        expect(index.get(b.id), b.id).toEqual({
+          id: b.id,
+          region: p.region,
+          name: c.name,
+          tier: c.tier,
+        });
+      }
+    expect(INDEX_BOSSES.length).toBe(n);
+  });
+
+  it('has every place and POI of every pack, with its region, name and the region tier', () => {
+    const places = byId(INDEX_PLACES);
+    const pois = byId(INDEX_POIS);
+    let np = 0;
+    let nq = 0;
+    for (const p of PACKS) {
+      for (const id of Object.keys(p.places.defs)) {
+        np++;
+        expect(places.get(id), id).toEqual({
+          id,
+          region: p.region,
+          name: PLACE_NAMES[id] ?? readable(id),
+          tier: tierOf(p.region),
+        });
+      }
+      for (const id of Object.keys(p.pois.defs)) {
+        nq++;
+        expect(pois.get(id), id).toEqual({
+          id,
+          region: p.region,
+          name: POI_STRINGS[id] ?? id,
+          tier: tierOf(p.region),
+        });
+      }
+    }
+    expect(INDEX_PLACES.length).toBe(np);
+    expect(INDEX_POIS.length).toBe(nq);
+  });
+
+  it('keeps the saved creature and place orders, only ever appending', () => {
+    expect(CREATURE_IDS.slice(0, SAVED_CREATURE_ORDER.length)).toEqual(SAVED_CREATURE_ORDER);
+    expect(PLACE_IDS.slice(0, SAVED_PLACE_ORDER.length)).toEqual(SAVED_PLACE_ORDER);
+    // A pack's places keep the saved order too.
+    const fromPacks = PACKS.flatMap((p) => Object.keys(p.places.defs));
+    expect(fromPacks).toEqual([...PLACE_IDS]);
+  });
+
+  it('lists a region by kind in index order', () => {
+    expect(indexOf('whisperwood', 'creature').map((e) => e.id)).toEqual(
+      CREATURE_IDS.filter(
+        (id) => INDEX_CREATURES.find((e) => e.id === id)!.region === 'whisperwood',
+      ),
+    );
+    expect(indexOf('whisperwood', 'creature').length).toBeGreaterThan(0);
+  });
+});
