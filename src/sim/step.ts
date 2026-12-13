@@ -14,6 +14,7 @@ import { partyScaleSystem } from './partyScale';
 import { combatSystem } from './systems/combat';
 import { roamSystem } from './systems/roamers';
 import { spawnerSystem } from './systems/spawner';
+import { lanternMothSystem } from './systems/lanternMoths';
 import { streamSystem } from './world/stream';
 import { dungeonSystem } from './systems/dungeon';
 import { thiefSystem } from './systems/thief';
@@ -78,6 +79,7 @@ export function step(state: SimState, input: TickInput): number {
 /** Systems for a world with an avatar, in run order. */
 export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   streamSystem,
+  lanternMothSystem,
   spawnerSystem,
   roamSystem,
   aiSystem,

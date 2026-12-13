@@ -1,16 +1,20 @@
 import { SPAWNS } from '../../src/content/balance/world';
 import { CREATURES, SPAWNERS } from '../../tests/support/content';
-import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
+import { ROAMERS as DM_ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
+import { WHISPERWOOD_ROAMERS } from '../../src/content/regions/whisperwood/roamers';
 import { routeAt } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';
-import { zoneSpawnerKind } from '../../src/content/regions/dawnmeadow/creatures/zoneSpawners';
+import { zoneSpawnerKind } from '../../src/content/world/zoneSpawners';
 import { ROSTERS } from '../../src/content/world/rosters';
+import { WAYSTONES } from '../../src/content/world/waystones';
 import type { RegionSpec, TilePoint } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
 import { Solid } from '../../src/sim/world/chunk';
 import { collisionOfCell } from '../bake-assets/world';
 import { Grid, Protect } from './grid';
 import { h32 } from './rng';
+
+const ROAMERS = { ...DM_ROAMERS, ...WHISPERWOOD_ROAMERS };
 
 const SALT = { jitterX: 0x5a01, jitterY: 0x5a02 } as const;
 
@@ -29,7 +33,7 @@ function inPolygon(poly: readonly TilePoint[], x: number, y: number): boolean {
 }
 
 /**
- * Tiles from the nearest road, wall or town (any stamped tile) or wake point, by king moves. A
+ * Tiles from the nearest road, wall or town (any stamped tile), wake point or Waystone, by king moves. A
  * king's step is never longer than a straight line, so this never overstates the distance. A
  * single placement (a Waystone, a spawner) marks its tile as stamped but is not a wall, so it does
  * not count.
@@ -46,7 +50,8 @@ export function clearance(spec: RegionSpec, g: Grid): Uint16Array {
       dist[i] = 0;
       queue.push(i);
     }
-  for (const p of spec.wakePoints)
+  // Wake points and Waystones, built or not (regions/02-whisperwood section 3).
+  for (const p of [...spec.wakePoints, ...(WAYSTONES[spec.id] ?? [])])
     if (g.inside(p.x, p.y) && dist[g.at(p.x, p.y)] !== 0) {
       dist[g.at(p.x, p.y)] = 0;
       queue.push(g.at(p.x, p.y));
@@ -78,7 +83,7 @@ export const ZONE_CLEAR = SPAWNS.clearTiles + REACH;
 export const CALM_CLEAR = SPAWNS.calmClearTiles + REACH;
 
 /** A tile a creature can stand on and walk away from: it and its eight neighbors are open land. */
-function openGround(g: Grid, x: number, y: number): boolean {
+export function openGround(g: Grid, x: number, y: number): boolean {
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) {
       const nx = x + dx;

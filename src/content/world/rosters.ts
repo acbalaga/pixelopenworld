@@ -75,6 +75,57 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.moorhound', 'creature.crag_hawk'],
         night: ['creature.moorhound'],
       },
+      // Whisperwood's tier 2 zones (POW-M8-03, regions/02-whisperwood section 3). Greymaw is a
+      // roamer, not a roster entry; Rootling and Hush Bat live only in dungeons; Lantern Moths also
+      // gather at hung lanterns at night (`balance/lanterns.ts`).
+      {
+        id: 'roster.ww_eaves',
+        step: 'a',
+        creatures: ['creature.moss_deer', 'creature.nutcache_squirrel', 'creature.willow_wisp'],
+        night: ['creature.lantern_moth', 'creature.fogcap'],
+      },
+      {
+        id: 'roster.ww_root_walk',
+        step: 'a',
+        creatures: ['creature.moss_deer', 'creature.barkback_beetle', 'creature.nutcache_squirrel'],
+        night: ['creature.lantern_moth', 'creature.hollow_owl'],
+      },
+      {
+        id: 'roster.ww_barkhollow',
+        step: 'b',
+        creatures: ['creature.cinderback_boar', 'creature.root_weasel', 'creature.barkback_beetle'],
+        night: ['creature.cinderback_boar', 'creature.hollow_owl'],
+      },
+      {
+        id: 'roster.ww_glimmerpool',
+        step: 'b',
+        creatures: ['creature.mire_toad', 'creature.pale_crayfish', 'creature.willow_wisp'],
+        night: ['creature.lantern_moth', 'creature.willow_wisp'],
+      },
+      {
+        id: 'roster.ww_old_wood',
+        step: 'b',
+        creatures: ['creature.stumpwalker', 'creature.sporeling', 'creature.fogcap'],
+        night: ['creature.hollow_owl', 'creature.fog_wolf'],
+      },
+      {
+        id: 'roster.ww_deep_wood',
+        step: 'c',
+        creatures: ['creature.thornling', 'creature.briar_lynx', 'creature.gloom_spider'],
+        night: ['creature.fog_wolf', 'creature.thornling'],
+      },
+      {
+        id: 'roster.ww_sinks',
+        step: 'c',
+        creatures: ['creature.mire_toad', 'creature.sinkfly', 'creature.mireling'],
+        night: ['creature.fog_wolf', 'creature.willow_wisp'],
+      },
+      {
+        id: 'roster.ww_shore',
+        step: 'a',
+        creatures: ['creature.driftgull', 'creature.pale_crayfish'],
+        night: ['creature.willow_wisp'],
+      },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),
 );

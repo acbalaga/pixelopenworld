@@ -144,7 +144,11 @@ describe('bake', { timeout: 120_000 }, () => {
 
 describe('runtime atlas', () => {
   const m = JSON.parse(bakeAll(SPRITES, TILES).get('manifest.json') as string) as Manifest;
-  const atlas = new Atlas(m, { core: {} as CanvasImageSource, ui: {} as CanvasImageSource });
+  const atlas = new Atlas(m, {
+    core: {} as CanvasImageSource,
+    ui: {} as CanvasImageSource,
+    'region-2': {} as CanvasImageSource,
+  });
 
   it('resolves handles and rejects unknown names', () => {
     const h = atlas.frame('doll.body_a', 'walk_down_0');

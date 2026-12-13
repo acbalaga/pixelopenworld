@@ -37,4 +37,15 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Less knockback (knockPct 45) lets the Ram reach the caster between Splashes: median 8.8 s against a 4 to 8 s band, 0.05 s past the tolerance.',
   'unarmed|creature.fox':
     'Less knockback (knockPct 45): a Fox is skittish and wraps reach only a step, so the fight turns into a chase. Median 9.2 s against a 4 to 8 s band (6.3 s at full knockback).',
+  // Whisperwood's roster (POW-M8-03).
+  'stone|creature.root_weasel':
+    'Stone Fist is a point-blank burst on a fixed cadence, so a creature this small dies to the same number of casts whatever its Health within a few points (3.2 s, just under the band). A gap between builds, accepted (owner decision, see the report notes).',
+  'archery|creature.rootling':
+    'A Rootling burrows between strikes, as a Burrow Mole does, and an arrow cannot reach it underground, so a bow spends much of the fight waiting for it to surface. Melee and spells punish the surface window.',
+  'archery|creature.greymaw':
+    'A bow stands off a field boss whose reach is short, so its damage is not interrupted (about 45 s against a 60 to 90 s band), as with Hollowhorn. Fighting from a distance is what the family is for.',
+  'ember|creature.briar_lynx':
+    'Less knockback (knockPct 45) lets the Lynx reach the caster: median about 11 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'tide|creature.briar_lynx':
+    'Less knockback (knockPct 45) lets the Lynx reach the caster: median about 9 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
 };

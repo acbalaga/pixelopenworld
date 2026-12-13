@@ -60,6 +60,27 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.cinderback_boar', region: 'whisperwood', name: 'Cinderback Boar', tier: 2 },
   { id: 'creature.training_dummy', region: 'dawnmeadow', name: 'Training Dummy', tier: 1 },
   { id: 'creature.old_bramblehide', region: 'dawnmeadow', name: 'Old Bramblehide', tier: 1 },
+  // Whisperwood's roster (POW-M8-03).
+  { id: 'creature.moss_deer', region: 'whisperwood', name: 'Moss Deer', tier: 2 },
+  { id: 'creature.nutcache_squirrel', region: 'whisperwood', name: 'Nutcache Squirrel', tier: 2 },
+  { id: 'creature.willow_wisp', region: 'whisperwood', name: 'Willow Wisp', tier: 2 },
+  { id: 'creature.lantern_moth', region: 'whisperwood', name: 'Lantern Moth', tier: 2 },
+  { id: 'creature.barkback_beetle', region: 'whisperwood', name: 'Barkback Beetle', tier: 2 },
+  { id: 'creature.hollow_owl', region: 'whisperwood', name: 'Hollow Owl', tier: 2 },
+  { id: 'creature.root_weasel', region: 'whisperwood', name: 'Root Weasel', tier: 2 },
+  { id: 'creature.mire_toad', region: 'whisperwood', name: 'Mire Toad', tier: 2 },
+  { id: 'creature.pale_crayfish', region: 'whisperwood', name: 'Pale Crayfish', tier: 2 },
+  { id: 'creature.stumpwalker', region: 'whisperwood', name: 'Stumpwalker', tier: 2 },
+  { id: 'creature.sporeling', region: 'whisperwood', name: 'Sporeling', tier: 2 },
+  { id: 'creature.fog_wolf', region: 'whisperwood', name: 'Fog Wolf', tier: 2 },
+  { id: 'creature.briar_lynx', region: 'whisperwood', name: 'Briar Lynx', tier: 2 },
+  { id: 'creature.gloom_spider', region: 'whisperwood', name: 'Gloom Spider', tier: 2 },
+  { id: 'creature.sinkfly', region: 'whisperwood', name: 'Sinkfly', tier: 2 },
+  { id: 'creature.mireling', region: 'whisperwood', name: 'Mireling', tier: 3 },
+  { id: 'creature.driftgull', region: 'whisperwood', name: 'Driftgull', tier: 2 },
+  { id: 'creature.rootling', region: 'whisperwood', name: 'Rootling', tier: 2 },
+  { id: 'creature.hush_bat', region: 'whisperwood', name: 'Hush Bat', tier: 2 },
+  { id: 'creature.greymaw', region: 'whisperwood', name: 'Greymaw', tier: 2 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

@@ -196,6 +196,20 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.bush_green_2', weight: 2 },
     ],
   },
+  // Greymaw's walk (POW-M8-03): the track the old bear treads every night through the old and deep
+  // wood. Trampled bare of trees and open to the sky, so it shows from the Lookout Pine.
+  bearwalk: {
+    id: 'bearwalk',
+    ground: Terrain.Grass,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.moss_0', weight: 3 },
+      { detail: 'tile.moss_1', weight: 2 },
+      { detail: 'tile.mushroom_0', weight: 1 },
+    ],
+    objectRate: 0,
+    objects: [],
+  },
   // The Eaves: the forest's sunny edge, thinner trees and berry bushes.
   eaves: {
     id: 'eaves',

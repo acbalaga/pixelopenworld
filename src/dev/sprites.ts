@@ -1,6 +1,8 @@
 import { PACK_REGIONS, packs } from '../platform/world/packs';
 import manifestJson from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
+// Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
+import region2Url from '../../baked/atlas-region-2.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import { randomDoll } from '../content/dolls/parts';
 import { loadAtlas, type Atlas, type Manifest } from '../render/atlas';
@@ -59,7 +61,7 @@ export async function startSpritesPage(): Promise<void> {
   await packs.loadAll(PACK_REGIONS);
   const main = mountDevPage('Sprites');
   main.id = 'pow-dev-sprites';
-  const atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl });
+  const atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl, 'region-2': region2Url });
 
   // Composed characters (the doll kit) are runtime sprites, so they are not in the manifest.
   const dolls = new DollFactory(atlas, manifest);

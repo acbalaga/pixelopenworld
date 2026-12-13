@@ -11,8 +11,8 @@ import {
   MOSSGATE_SIZE,
   MOSSGATE_STONE,
 } from '../../stamps/whisperwood';
-import type { District, Placement, RegionSpec } from '../types';
-import { CHUNKS } from './zones';
+import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { CHUNKS, ZONE_OF } from './zones';
 
 /*
  * Whisperwood (POW-M8-02 part A, regions/02-whisperwood). 12 x 12 chunks. This file is
@@ -52,6 +52,19 @@ const BIOME_OF: Record<string, string> = {
 const HEIGHT_OF: Record<string, string> = { '^': '3', c: '1', '1': '1' };
 
 const ROWS = 12;
+
+/**
+ * Greymaw's walk (POW-M8-03), as 8 x 8 mask cells: a loop through the deep wood and the old wood
+ * that its route (`regions/whisperwood/roamers`) follows down the middle. The cells are trodden
+ * bare, so the route is open ground and can be watched from the Lookout Pine.
+ */
+export const GREYMAW_WALK: readonly (readonly [number, number])[] = (() => {
+  const cells: [number, number][] = [];
+  for (let cx = 24; cx <= 37; cx++) cells.push([cx, 10]); // the deep wood, east to west
+  for (let cy = 6; cy <= 9; cy++) cells.push([24, cy], [28, cy]); // up into the old wood and back
+  for (let cx = 25; cx <= 27; cx++) cells.push([cx, 6]); // across the old wood
+  return cells;
+})();
 
 /** A small stable hash, for the ragged edges between chunks and the sinkholes. */
 function hash(a: number, b: number, c: number, d: number): number {
@@ -96,6 +109,8 @@ function masks(): { biomes: string[]; elevation: string[] } {
     biomes.push(b);
     elevation.push(e);
   }
+  for (const [cx, cy] of GREYMAW_WALK)
+    biomes[cy] = `${biomes[cy]!.slice(0, cx)}k${biomes[cy]!.slice(cx + 1)}`;
   return { biomes, elevation };
 }
 
@@ -300,6 +315,8 @@ function lanternPosts(): Placement[] {
 }
 
 const placements: Placement[] = [
+  // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).
+  { kind: 'spawner.greymaw', x: 212, y: 52 },
   stamp('mossgate', M.x, M.y),
   stamp('barkhollow', AT.barkhollow.x, AT.barkhollow.y),
   stamp('glimmerpool_camp', AT.glimmerpool.x, AT.glimmerpool.y),
@@ -445,6 +462,31 @@ export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [
   '7,10',
 ];
 
+/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
+function zones(): SpawnZone[] {
+  const out: SpawnZone[] = [];
+  const t = 32;
+  CHUNKS.forEach((row, cy) => {
+    for (let cx = 0; cx < row.length; cx++) {
+      const z = ZONE_OF[row[cx] as string];
+      if (!z) continue;
+      const x0 = cx * t;
+      const y0 = cy * t;
+      out.push({
+        id: `${z.id}_${cx}_${cy}`,
+        roster: z.roster,
+        polygon: [
+          { x: x0, y: y0 },
+          { x: x0 + t - 1, y: y0 },
+          { x: x0 + t - 1, y: y0 + t - 1 },
+          { x: x0, y: y0 + t - 1 },
+        ],
+      });
+    }
+  });
+  return out;
+}
+
 export const WHISPERWOOD: RegionSpec = {
   id: 'whisperwood',
   seed: 20260202,
@@ -457,6 +499,7 @@ export const WHISPERWOOD: RegionSpec = {
     f: 'fen',
     s: 'shore',
     l: 'glade',
+    k: 'bearwalk',
     r: 'rise',
     x: 'sea',
   },
@@ -471,7 +514,7 @@ export const WHISPERWOOD: RegionSpec = {
   },
   rivers: [{ id: 'hushbrook', width: 3, points: HUSHBROOK }],
   placements,
-  zones: [],
+  zones: zones(),
   interiors: [],
   landmarks: WHISPERWOOD_LANDMARKS,
   wakePoints: [],

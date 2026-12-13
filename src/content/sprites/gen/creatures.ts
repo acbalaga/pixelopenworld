@@ -1,6 +1,7 @@
-import type { AnimDef, SpriteDef } from '../types';
+import type { AnimDef, AtlasGroup, SpriteDef } from '../types';
 import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from './img';
 import { dawnmeadowCreatureSprites } from './creaturesDawnmeadow';
+import { whisperwoodCreatureSprites } from './creaturesWhisperwood';
 
 /**
  * Creature generators. Each draws three views (down, up, right; left is the right view mirrored)
@@ -109,7 +110,12 @@ function anims(walks: boolean): Record<string, AnimDef> {
 }
 
 export function sprite(m: Maker): SpriteDef {
-  return toSprite(m.id, 'core', m.origin, frames(m), anims(m.walks));
+  return regionSprite(m, 'core');
+}
+
+/** A creature sprite in another atlas group (a region's own atlas, `region-N`). */
+export function regionSprite(m: Maker, group: AtlasGroup): SpriteDef {
+  return toSprite(m.id, group, m.origin, frames(m), anims(m.walks));
 }
 
 const FOLIAGE: Tones4 = [8, 9, 10, 11];
@@ -455,5 +461,6 @@ export function creatureSprites(): SpriteDef[] {
       hedgeWarden,
     ].map(sprite),
     ...dawnmeadowCreatureSprites(),
+    ...whisperwoodCreatureSprites(),
   ];
 }

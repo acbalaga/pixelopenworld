@@ -7,4 +7,12 @@ export const LANTERN_BALANCE = {
   maxHung: 12,
   /** In-game days in a week: a hung lantern lasts until the week it was hung in is over. */
   weekDays: 7,
+  /**
+   * Lantern Moths (POW-M8-03). At night each hung lantern in these regions draws up to `mothCap`
+   * moths, within `mothRadius` px of its trunk, one every `mothRespawn` ticks while below the cap.
+   */
+  mothRegions: ['whisperwood'],
+  mothCap: 2,
+  mothRadius: 32,
+  mothRespawn: 600,
 } as const;

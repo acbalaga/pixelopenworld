@@ -31,6 +31,27 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.moorhound': 'common',
   'creature.thornling_scout': 'common',
   'creature.hollowhorn': 'miniboss',
+  // Whisperwood's roster (M8-03). The Mireling is a tier 3 visitor, an elite to a tier 2 build.
+  'creature.nutcache_squirrel': 'critter',
+  'creature.willow_wisp': 'critter',
+  'creature.lantern_moth': 'critter',
+  'creature.sporeling': 'critter',
+  'creature.sinkfly': 'critter',
+  'creature.driftgull': 'critter',
+  'creature.hush_bat': 'critter',
+  'creature.moss_deer': 'common',
+  'creature.barkback_beetle': 'common',
+  'creature.hollow_owl': 'common',
+  'creature.root_weasel': 'common',
+  'creature.mire_toad': 'common',
+  'creature.pale_crayfish': 'common',
+  'creature.stumpwalker': 'common',
+  'creature.fog_wolf': 'common',
+  'creature.briar_lynx': 'common',
+  'creature.gloom_spider': 'common',
+  'creature.rootling': 'common',
+  'creature.mireling': 'elite',
+  'creature.greymaw': 'miniboss',
 };
 
 
