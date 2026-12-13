@@ -37,6 +37,26 @@ export async function watchProblems(page: Page): Promise<Problems> {
   return p;
 }
 
+/**
+ * Sets the page to a weekday evening on the device clock, when the Travelers' crowd is at its
+ * peak, and makes `/api/time` agree. The game takes the server's time over the device's, so a
+ * faked device clock alone leaves the crowd on the real hour of the run: the square thins out at
+ * night, UTC, and specs that need a crowd fail depending on when CI happens to run.
+ */
+export async function pinEvening(page: Page): Promise<void> {
+  const evening = new Date();
+  evening.setDate(evening.getDate() + ((3 - evening.getDay() + 7) % 7));
+  evening.setHours(21, 10, 0, 0);
+  const shift = evening.getTime() - Date.now();
+  await page.route('**/api/time', (route) =>
+    route.fulfill({
+      json: { now: Date.now() + shift },
+      headers: { 'cache-control': 'no-store' },
+    }),
+  );
+  await page.clock.install({ time: evening });
+}
+
 /** Saves a full-page screenshot as `e2e-screenshots/<name>.png` and returns the PNG bytes. */
 export async function shot(page: Page, name: string): Promise<Buffer> {
   mkdirSync(SHOT_DIR, { recursive: true });
