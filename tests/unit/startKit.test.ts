@@ -12,7 +12,7 @@ import { plainFor } from '../support/saves';
 
 describe('start kit integrity', () => {
   const sealed = (kit: 1 | 2, item: string): SavePlain => {
-    const s = createDemoState(6, 0);
+    const s = createDemoState(6, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y, 'Kit_1');
     s.ledger.startKit = kit;
@@ -27,7 +27,7 @@ describe('start kit integrity', () => {
   });
 
   it('a kit 1 save holding one does not', () => {
-    const s = createDemoState(6, 0);
+    const s = createDemoState(6, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
     const inv = s.entities.comps.inventory[me]!;

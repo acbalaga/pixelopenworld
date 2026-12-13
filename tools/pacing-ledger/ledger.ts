@@ -11,9 +11,8 @@ import {
   WAYSTONE_MINUTES,
   type PacingCategory,
 } from '../../src/content/balance/pacing';
-import { POIS } from '../../src/content/pois';
+import { POIS, REQUESTS } from '../../tests/support/content';
 import { ROAMERS } from '../../src/content/creatures/roamers';
-import { REQUESTS } from '../../src/content/requests';
 import { THREADS } from '../../src/content/requests/threads';
 import { TRIALS } from '../../src/content/skills';
 import { SINGULARS } from '../../src/content/singulars';

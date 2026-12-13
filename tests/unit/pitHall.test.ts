@@ -66,7 +66,7 @@ describe('the Pit hall', () => {
   });
 
   it('stays reachable and the player stays in it after a reload with the Pit open', () => {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     s.region = 'dawnmeadow';
     createAvatar(

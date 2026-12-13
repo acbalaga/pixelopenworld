@@ -1,4 +1,4 @@
-import { CREATURES } from '../content/creatures';
+import { findCreature } from '../content/registry';
 import { territoryOf } from '../sim/combat/temperament';
 import { SUBPX } from '../sim/kernel/fixed';
 import type { SimState } from '../sim/state';
@@ -23,7 +23,7 @@ export function warnMarkers(state: SimState): WarnMarker[] {
     const a = ai[id];
     const p = pos[id];
     if (!state.entities.alive[id] || !a || !p || a.state !== 'warn') continue;
-    const def = CREATURES[a.creature];
+    const def = findCreature(a.creature);
     if (!def) continue;
     const terr = territoryOf(def);
     out.push({

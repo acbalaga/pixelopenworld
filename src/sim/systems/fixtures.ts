@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 import { pointsOf } from '../skills';
 import { usePiece } from '../pieces';
 import { houseDoorOpen, housePlotOfDoor, restedBonusPct } from '../housing';
@@ -127,11 +128,8 @@ function overlap(a: Box, b: Box): boolean {
 
 function roomOfPos(state: SimState, x: number, y: number): string {
   return (
-    roomAt(
-      Math.floor(x / SUBPX / TILE),
-      Math.floor((y / SUBPX - 1) / TILE),
-      state.region ?? 'slice',
-    )?.id ?? 'none'
+    roomAt(Math.floor(x / SUBPX / TILE), Math.floor((y / SUBPX - 1) / TILE), currentRegion(state))
+      ?.id ?? 'none'
   );
 }
 
@@ -391,7 +389,7 @@ export function canSleepOutdoors(state: SimState, who: EntityId): boolean {
   const room = roomAt(
     Math.floor(p.x / SUBPX / TILE),
     Math.floor((p.y / SUBPX - 1) / TILE),
-    state.region ?? 'slice',
+    currentRegion(state),
   );
   return !room || !!room.outdoors;
 }
@@ -418,7 +416,7 @@ function useWaystone(state: SimState, who: EntityId, id: EntityId): void {
     pools.foc = pools.focMax;
   }
   const stone = stoneOfFixture(state, id);
-  if (stone) attune(state, who, state.region ?? 'slice', stone);
+  if (stone) attune(state, who, currentRegion(state), stone);
   emit(state.events, { type: 'waystoneSet', id, who });
 }
 

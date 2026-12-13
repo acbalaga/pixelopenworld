@@ -16,7 +16,7 @@ import { TileWorld } from '../../src/sim/world/world';
 import { aiSystem } from '../../src/sim/systems/ai';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { findAvatar } from '../../src/shared/summary';
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../support/content';
 import { kill } from '../../src/sim/combat/fighter';
 import { spawnerSystem } from '../../src/sim/systems/spawner';
 import { dayIndex } from '../../src/sim/time';
@@ -34,7 +34,7 @@ function strip(n: number): TileWorld {
 }
 
 function game(n: number, atChunk: number) {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   const w = strip(n);
   s.world = w;
   s.stream = newStream(w, false);
@@ -187,7 +187,7 @@ describe('daily spawners across a chunk leaving and returning', () => {
       if (cx === 0) c.objects.push({ x: 8, y: 8, kind: 'spawner.test_daily2' });
       chunks.push(c);
     }
-    const s = createDemoState(7, 0);
+    const s = createDemoState(7, 0, 'slice');
     const w = new TileWorld(chunks);
     s.world = w;
     s.stream = newStream(w, true);

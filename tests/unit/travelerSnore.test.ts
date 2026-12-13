@@ -20,7 +20,7 @@ const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const EVENING = (MON + 2) * 86_400_000 + 20 * 3_600_000;
 
 function world(seed: number): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   createAvatar(s, px(192 * 16 + 8), px(193 * 16 + 8));
   s.worldTick = 54_500;

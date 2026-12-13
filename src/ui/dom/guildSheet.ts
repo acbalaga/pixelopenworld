@@ -1,4 +1,4 @@
-import { CREATURES } from '../../content/creatures';
+import { findCreature } from '../../content/registry';
 import { ITEMS } from '../../content/items';
 import { GUILD_STRINGS as GS } from '../../content/strings/guild';
 import { ITEM_STRINGS } from '../../content/strings/items';
@@ -113,7 +113,7 @@ export class GuildSheet {
                 .replace('{item}', itemName(x.def.thing))
             : GS.goalClear
                 .replace('{qty}', String(x.def.qty))
-                .replace('{creature}', CREATURES[x.def.thing]?.name ?? x.def.thing);
+                .replace('{creature}', findCreature(x.def.thing)?.name ?? x.def.thing);
         const info = el('div', 'pow-guild-text');
         put(
           info,

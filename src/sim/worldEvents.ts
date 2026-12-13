@@ -1,6 +1,6 @@
+import { derived, findPlaceSpot } from '../content/registry';
 import { EVENT_KINDS, INVASION, RAID, SCHEDULES, type EventKind } from '../content/balance/events';
 import { FIGHT_AREAS } from '../content/balance/travelers';
-import { PLACE_SPOTS } from '../content/people/placeSpots';
 import { findAvatar } from '../shared/summary';
 import { spawnCreature } from './combat/enemy';
 import { destroy, getComp, type EntityId } from './kernel/entities';
@@ -130,12 +130,14 @@ export function announceMaintenance(state: SimState, inMin: number): void {
 
 // ---- Raids ----
 
-const sitesWithSpots = FIGHT_AREAS.map((a) => a.place).filter(
-  (p, i, all) => all.indexOf(p) === i && PLACE_SPOTS[p]?.rect,
+const sitesWithSpots = derived(() =>
+  FIGHT_AREAS.map((a) => a.place).filter(
+    (p, i, all) => all.indexOf(p) === i && findPlaceSpot(p)?.rect,
+  ),
 );
 
 function sitePx(site: string): { x: number; y: number } | null {
-  const r = PLACE_SPOTS[site]?.rect;
+  const r = findPlaceSpot(site)?.rect;
   return r ? { x: (r.x + r.w / 2) * 16, y: (r.y + r.h / 2) * 16 + 8 } : null;
 }
 
@@ -325,7 +327,7 @@ function fire(
   const ev: ActiveEvent = { kind, slot: at.slot, start: at.start, end: at.end };
   if (kind === 'raid') {
     ev.site =
-      sitesWithSpots[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sitesWithSpots.length)]!;
+      sitesWithSpots()[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sitesWithSpots().length)]!;
     ev.parties = formParties(state, at.slot, at.start);
     sendRaiders(state, ev, 'hearthford.gate_n', 'social');
   }
@@ -344,7 +346,7 @@ function resume(
   const ev: ActiveEvent = { kind, slot: at.slot, start: at.start, end: at.end, walked: true };
   if (kind === 'raid') {
     ev.site =
-      sitesWithSpots[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sitesWithSpots.length)]!;
+      sitesWithSpots()[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sitesWithSpots().length)]!;
     // The same parties as before the load, back at the muster or out at the fight (POW-M6-23).
     ev.parties = formParties(state, at.slot, at.start);
     const minute = state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : at.start;

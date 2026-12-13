@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COOKING } from '../../src/content/balance/cooking';
-import { DIALOGUES, SHOPS } from '../../src/content/dialogue';
+import { DIALOGUES, SHOPS } from '../support/content';
 import { CROP_LIST } from '../../src/content/farming/crops';
 import { ITEMS } from '../../src/content/items';
 import { ANIMAL_GOODS, COOKBOOKS, DISHES } from '../../src/content/items/dishes';
@@ -39,7 +39,7 @@ const EVENING = (MON + 2) * 86_400_000 + 20 * 3_600_000;
 const SQUARE = standPx(0, PLACE_LIST.indexOf('hearthford.square'))!;
 
 function world(seed: number): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
   createAvatar(s, px(SQUARE.x), px(SQUARE.y));

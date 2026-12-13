@@ -48,7 +48,7 @@ describe('readable signs', () => {
   });
 
   it('send their text when read from the front', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     const me = createAvatar(s, px(10 * 16 + 8), px(11 * 16 + 16));
     getComp(s.entities, me, 'avatar')!.facing = 0;

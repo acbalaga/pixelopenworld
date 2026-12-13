@@ -3,7 +3,7 @@ import { DISHES } from '../../src/content/items/dishes';
 import { describe, expect, it } from 'vitest';
 import { COMBAT as C } from '../../src/content/balance/combat';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { WEAPONS } from '../../src/content/combat/attacks';
 import { ITEMS } from '../../src/content/items';
 import { NODES, RECIPES, expand } from '../../src/content/items/recipes';
@@ -44,7 +44,7 @@ interface Rig {
 
 /** The avatar at tile (20, 20), facing south, with a log of every event. */
 function rig(): Rig {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

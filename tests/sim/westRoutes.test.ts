@@ -29,7 +29,7 @@ import { bakeRegion } from '../../tools/bake-world/bake';
 
 const OPEN = { solidAt: (): number => 0 };
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(10, 10);
   const me = createAvatar(s, f.x, f.y);
@@ -134,7 +134,7 @@ describe('the closed yard at the west edge', () => {
   });
 
   const game = (): { s: SimState; me: number } => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = grid;

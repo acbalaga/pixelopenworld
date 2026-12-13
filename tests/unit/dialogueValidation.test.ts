@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIALOGUES, NPCS } from '../../src/content/dialogue';
+import { DIALOGUES, NPCS } from '../support/content';
 import type { Dialogue } from '../../src/content/dialogue/types';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { validateDialogue } from '../../tools/bake-assets/validateDialogue';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import { learnTechnique } from '../../src/sim/combat/techniques';
 import { knowQuiet } from '../support/know';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -15,7 +15,7 @@ import { emit } from '../../src/sim/kernel/events';
 const OPEN = { solidAt: (): number => 0 };
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
@@ -30,7 +30,7 @@ const bagSlot = (s: SimState, me: number, item: string): number =>
 
 describe('the lunge follows the weapon', () => {
   it('a blade gives the Blades lunge once it is known, and nothing is known at the start', () => {
-    const s = createDemoState(7, 0);
+    const s = createDemoState(7, 0, 'slice');
     s.world = OPEN;
     const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
     expect(slots(s, me)).toEqual([null, null, null, null]);

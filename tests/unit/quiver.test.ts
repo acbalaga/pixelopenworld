@@ -32,7 +32,7 @@ import { plainFor, tamper } from '../support/saves';
 
 /** The quiver and fletching (POW-M6-32). */
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   stepWorld(s, me, { commands: [{ type: 'scheme', scheme: 'classic' }] });

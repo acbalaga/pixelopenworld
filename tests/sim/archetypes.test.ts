@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { TEMPERAMENT as TP } from '../../src/content/balance/temperament';
 import { ARCHETYPE as AR } from '../../src/content/balance/archetypes';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import type { CreatureDef } from '../../src/content/creatures/types';
 import { SFX } from '../../src/content/audio/sfx';
 import { SPRITES } from '../../src/content/sprites';
@@ -76,7 +76,7 @@ interface Arena {
   run: (n: number) => void;
 }
 function arena(wall = false): Arena {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = grid(wall);
   const me = createAvatar(s, feetAt(30, 30).x, feetAt(30, 30).y);
   s.entities.comps.avatar[me]!.facing = 2;

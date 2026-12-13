@@ -1,4 +1,4 @@
-import { SPAWNERS } from '../../content/creatures';
+import { findSpawner } from '../../content/registry';
 import { SPAWNS } from '../../content/balance/world';
 import { spawnCreature } from '../combat/enemy';
 import { spawnBoss } from './boss';
@@ -13,7 +13,7 @@ import { spawnTicks } from '../weatherEffects';
 
 /** Places a spawner at a position in whole px. It fills to its cap on the first tick. */
 export function createSpawner(state: SimState, kind: string, xPx: number, yPx: number): EntityId {
-  const def = SPAWNERS[kind];
+  const def = findSpawner(kind);
   if (!def) throw new Error(`unknown spawner ${kind}`);
   const id = spawn(state.entities);
   setComp(state.entities, id, 'pos', { x: px(xPx), y: px(yPx) });
@@ -29,7 +29,7 @@ export function spawnerSystem(state: SimState): void {
   for (const id of query(state.entities, 'spawner', 'pos')) {
     const sp = getComp(state.entities, id, 'spawner');
     const p = getComp(state.entities, id, 'pos');
-    const def = sp ? SPAWNERS[sp.kind] : undefined;
+    const def = sp ? findSpawner(sp.kind) : undefined;
     if (!sp || !p || !def || frozenAt(state, p.x, p.y)) continue;
     const had = sp.members.length;
     sp.members = sp.members.filter((m) => state.entities.alive[m] === true);

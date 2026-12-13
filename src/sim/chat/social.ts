@@ -1,3 +1,4 @@
+import { CREATURE_IDS, creatureName } from '../../content/regionIndex';
 import { FRIENDS, MEMORY } from '../../content/balance/social';
 import {
   CHIPS,
@@ -18,7 +19,6 @@ import {
 } from '../../content/chat/social';
 import { TEMPLATES } from '../../content/chat/templates';
 import type { Category, ChipIntent } from '../../content/chat/types';
-import { CREATURES } from '../../content/creatures';
 import { SKILLS, TRIALS } from '../../content/skills';
 import { ITEMS } from '../../content/items';
 import { ITEM_STRINGS } from '../../content/strings/items';
@@ -156,7 +156,6 @@ export const whisperFor = (
   d: () => number,
 ): string => pickReply(WHISPERS[kind], t, d);
 
-const creatureIds = Object.keys(CREATURES);
 const boardIds: readonly string[] = [...SKILL_LIST, ...OTHER_BOARDS];
 
 const boardName = (idx: number): string => {
@@ -167,7 +166,7 @@ const boardName = (idx: number): string => {
 /** The name a memory subject reads as in a line. */
 export function subjectName(kind: number, subject: number): string {
   const k = MEMORY_KINDS[kind];
-  if (k === 'foughtNear') return CREATURES[creatureIds[subject] ?? '']?.name ?? '';
+  if (k === 'foughtNear') return creatureName(CREATURE_IDS[subject] ?? '') ?? '';
   if (k === 'passedOnBoard') return boardName(subject);
   return '';
 }
@@ -265,7 +264,7 @@ export function recordMemories(c: Ctx, events: readonly SimEvent[]): void {
   if (me === null) return;
   for (const e of events) {
     if (e.type === 'killed' && e.src === me) {
-      const idx = creatureIds.indexOf(e.kind);
+      const idx = CREATURE_IDS.indexOf(e.kind);
       if (idx < 0) continue;
       for (const slot of nearSlots(c, MEMORY.nearPx)) rememberOnce(c, slot, 'foughtNear', idx);
     } else if (e.type === 'playerPassed') {
@@ -782,8 +781,8 @@ const ACTIVITY_WORD: Readonly<Record<string, string>> = { area: 'a hunt', trial:
 /** The name of a party's activity inside a line. */
 function activityWord(id: string): string {
   if (DUNGEON_NAMES[id]) return DUNGEON_NAMES[id];
-  const c = CREATURES[id];
-  if (c) return `${c.name} hunting`;
+  const creature = creatureName(id);
+  if (creature) return `${creature} hunting`;
   const t = TRIALS[id];
   if (t) return `the ${SKILLS[t.skill]?.name ?? ''} Trial`.replace('  ', ' ');
   return ACTIVITY_WORD[id] ?? 'a run';

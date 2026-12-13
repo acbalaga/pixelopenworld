@@ -2,8 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REQUEST_BALANCE as RB } from '../../src/content/balance/requests';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
-import { SHOPS } from '../../src/content/dialogue';
+import { CREATURES, SPAWNERS, SHOPS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { NODES } from '../../src/content/items/recipes';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -166,7 +165,7 @@ interface Rig {
 
 /** A region with a herb patch, a Mossling spawner, a shopkeeper with an empty shelf, and a board in front. */
 function boardRig(): Rig {
-  const s = createDemoState(21, 0);
+  const s = createDemoState(21, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

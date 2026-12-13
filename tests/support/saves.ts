@@ -1,6 +1,6 @@
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { RECIPES } from '../../src/content/items/recipes';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from './content';
 import type { DollSpec } from '../../src/content/dolls/parts';
 import { deriveSummary, findAvatar } from '../../src/shared/summary';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
@@ -81,7 +81,7 @@ export function plainFor(
  * gathering, a cook, a purchase, a sale, a finished request and some XP. 100 simulated seconds.
  */
 export function honestState(): SimState {
-  const s = createDemoState(6, 0);
+  const s = createDemoState(6, 0, 'slice');
   const f = feetAt(20, 20);
   createAvatar(s, f.x, f.y, 'Honest_1');
   const me = findAvatar(s)!;

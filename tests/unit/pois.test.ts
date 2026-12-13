@@ -10,7 +10,8 @@ import {
 import { CHUNK_TILES, decodeChunk, Solid, tileIndex } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { MANUALS } from '../../src/content/items/manuals';
-import { POIS, poiChest, poisOf } from '../../src/content/pois';
+import { POIS, poisOf } from '../support/content';
+import { poiChest } from '../../src/content/pois';
 import { DAWNMEADOW_PENDING_DISCOVERABLES } from '../../src/content/pois/pending';
 import { POI_STRINGS } from '../../src/content/strings/pois';
 import { FIXTURES } from '../../src/content/world/fixtures';

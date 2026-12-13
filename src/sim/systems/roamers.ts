@@ -1,10 +1,12 @@
+import { findRoamer } from '../../content/registry';
+import { currentRegion } from '../region';
 /**
  * Roamers (POW-M4-05). A roamer keeps to a schedule (`content/creatures/roamers`): the creature's
  * home is where the schedule says it should be at this minute of the day, and it drifts after it.
  * Pure of everything but the clock, so the route is the same every day and a test can ask where
  * it is at any minute.
  */
-import { ROAMERS, type RoamerDef } from '../../content/creatures/roamers';
+import { type RoamerDef } from '../../content/creatures/roamers';
 import { getComp, query } from '../kernel/entities';
 import { px } from '../kernel/fixed';
 import type { SimState } from '../state';
@@ -43,8 +45,8 @@ export function roamSystem(state: SimState): void {
   for (const e of state.events.list) if (e.type === 'spawned') made.add(e.id);
   for (const id of query(state.entities, 'ai', 'pos')) {
     const ai = getComp(state.entities, id, 'ai');
-    const def = ai ? ROAMERS[ai.creature] : undefined;
-    if (!ai || !def || def.region !== (state.region ?? 'slice')) continue;
+    const def = ai ? findRoamer(ai.creature) : undefined;
+    if (!ai || !def || def.region !== currentRegion(state)) continue;
     const pos = getComp(state.entities, id, 'pos');
     if (!pos) continue;
     // In a fight, or on its way back from one, it stays where it was.

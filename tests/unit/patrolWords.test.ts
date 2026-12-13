@@ -6,7 +6,7 @@ import { patrolNotice } from '../../src/ui/menu/patrolModel';
 
 // POW-M7-06: the words a Patrol refusal or stop puts on screen.
 describe('Patrol notices', () => {
-  const s = createDemoState(1, 0);
+  const s = createDemoState(1, 0, 'slice');
 
   it('says why a start was refused', () => {
     for (const why of ['boss', 'weapon', 'tactics'] as const)

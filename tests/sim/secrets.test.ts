@@ -16,7 +16,7 @@ import { validateRegion } from '../../tools/bake-world/validateRegion';
 
 const OPEN = { solidAt: (): number => 0 };
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   s.region = 'dawnmeadow';
   s.weatherOverride = 'clear';

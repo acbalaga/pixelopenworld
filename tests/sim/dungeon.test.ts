@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../support/content';
 import type { RoomDef } from '../../src/content/world/fixtures';
 import { createAvatar } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
@@ -18,7 +18,7 @@ import { skillsSystem } from '../../src/sim/systems/skills';
 
 /** A state with an avatar standing at a tile's feet, facing `facing` (0 N, 2 E, 4 S, 6 W). */
 function game(tx = 10, ty = 10, facing: 0 | 2 | 4 | 6 = 0): { s: SimState; me: number } {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   const me = createAvatar(s, px(tx * 16 + 8), px(ty * 16 + 16));
   const a = getComp(s.entities, me, 'avatar');
   if (a) a.facing = facing;

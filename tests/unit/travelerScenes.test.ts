@@ -44,7 +44,7 @@ function world(
   hour: number,
   phaseTick: number,
 ): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   createAvatar(s, px(at.x * 16 + 8), px(at.y * 16 + 8));
   s.worldTick = phaseTick;

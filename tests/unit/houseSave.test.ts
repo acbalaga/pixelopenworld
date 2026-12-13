@@ -33,7 +33,7 @@ const T = 16;
 
 /** A character who bought house 1 and furnished it by the real commands. */
 function furnished(): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.region = 'dawnmeadow';
   const me = createAvatar(s, 0, 0);

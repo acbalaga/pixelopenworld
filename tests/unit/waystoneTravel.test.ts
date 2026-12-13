@@ -22,7 +22,7 @@ describe('travel is blocked inside a dungeon', () => {
   it('refuses from a dungeon room and allows it outside', () => {
     const room = roomsOf('dawnmeadow').find((r) => !r.outdoors);
     expect(room, 'the Rootway is a set of closed rooms').toBeDefined();
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = { solidAt: () => 0 };
@@ -38,7 +38,7 @@ describe('travel is blocked inside a dungeon', () => {
 
 describe('integrity of attuned stones', () => {
   const codes = (edit: (s: SimState) => void): string[] => {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     createAvatar(s, feetAt(5, 5).x, feetAt(5, 5).y);
     edit(s);
     return validateSave(plainFor(s)).reasons.map((r) => r.code);
@@ -81,7 +81,7 @@ describe('travel across chunk streaming', () => {
       manifest,
       grid,
     );
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = grid;

@@ -1,5 +1,5 @@
+import { findCreature } from '../../content/registry';
 import { DUNGEON_NAMES } from '../../content/chat/names';
-import { CREATURES } from '../../content/creatures';
 import { SKILLS, TRIALS } from '../../content/skills';
 import { PARTY_STRINGS as P } from '../../content/strings/party';
 import { PARTY } from '../../content/balance/party';
@@ -13,7 +13,7 @@ import { detailSheet, el, put } from './parts';
 export function activityName(id: string): string {
   const d = DUNGEON_NAMES[id];
   if (d) return d.replace(/^the /, 'The ');
-  const c = CREATURES[id];
+  const c = findCreature(id);
   if (c) return P.hunt.replace('{creature}', c.name);
   const t = TRIALS[id];
   if (t) return P.trial.replace('{skill}', SKILLS[t.skill]?.name ?? '');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import { MAP_STRINGS } from '../../src/content/strings/map';
 import { MAP_PLACES } from '../../src/content/world/mapPlaces';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
@@ -20,7 +20,7 @@ const ctx: MapContext = {
 };
 
 function game(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.region = 'dawnmeadow';
   s.world = { solidAt: () => 0 };
   const f = feetAt(185, 160);

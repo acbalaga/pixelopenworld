@@ -1,3 +1,4 @@
+import { currentRegion } from './region';
 import { FARMING as F } from '../content/balance/farming';
 import { HOUSING as H } from '../content/balance/housing';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
@@ -83,11 +84,8 @@ const pieceOfKind = (kind: string | undefined): string | null => {
 function roomIdOf(state: SimState, id: EntityId): string | undefined {
   const p = getComp(state.entities, id, 'pos');
   if (!p) return undefined;
-  return roomAt(
-    Math.floor(p.x / 256 / 16),
-    Math.floor((p.y / 256 - 1) / 16),
-    state.region ?? 'slice',
-  )?.id;
+  return roomAt(Math.floor(p.x / 256 / 16), Math.floor((p.y / 256 - 1) / 16), currentRegion(state))
+    ?.id;
 }
 
 /**

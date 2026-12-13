@@ -5,7 +5,7 @@ import { FARMING as F } from '../../src/content/balance/farming';
 import { HOME_KINDS, HOMESTEAD as HS, type HomeKind } from '../../src/content/balance/housing';
 import { HUSBANDRY as HB } from '../../src/content/balance/husbandry';
 import { TAMING as T } from '../../src/content/balance/taming';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { stoneAtTile } from '../../src/content/world/waystones';
 import { JsonCodec } from '../../src/save/codec';
@@ -74,7 +74,7 @@ interface Rig {
 
 /** A character with the Hedge Warden settled, rich enough to build anything, standing on the land. */
 function rig(opts: { deed?: boolean; small?: boolean } = {}): Rig {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = NO_SOLID;
   s.region = 'dawnmeadow';
   const me = createAvatar(s, feetAt(S.x + 10, S.y + 10).x, feetAt(S.x + 10, S.y + 10).y);
@@ -126,7 +126,7 @@ const standing = (s: SimState, kind: string): number =>
 
 describe('the deed', () => {
   it('is not given while the Hedge Warden is unsettled, and Edda gives it once it is', () => {
-    const s = createDemoState(11, 0);
+    const s = createDemoState(11, 0, 'slice');
     s.world = NO_SOLID;
     const me = createAvatar(s, 0, 0);
     expect(grantDeed(s, me)).toBe(false);
@@ -587,7 +587,7 @@ describe('streaming', () => {
         chunks.push(c);
       }
     const w = new TileWorld(chunks);
-    const s = createDemoState(11, 0);
+    const s = createDemoState(11, 0, 'slice');
     s.world = w;
     s.region = 'dawnmeadow';
     s.stream = newStream(w, false);

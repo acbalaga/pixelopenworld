@@ -19,7 +19,7 @@ it('a field raid with 15 promoted Travelers holds the tick budget', () => {
   const site = 'millbrook.fields';
   const r = PLACE_SPOTS[site]!.rect;
   const at = { x: (r.x + r.w / 2) * 16, y: (r.y + r.h / 2) * 16 };
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
   const me = createAvatar(s, px(at.x), px(at.y + 60));

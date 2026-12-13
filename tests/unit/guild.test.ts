@@ -47,7 +47,7 @@ const EVENING = (MON + 2) * 86_400_000 + 19 * 3_600_000;
 
 /** A world with an avatar standing south of a guild hall post, facing it. */
 function world(seed: number, hall = 'fixture.guild_hall_hearth'): { s: SimState; me: number } {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
   spawnFixture(s, hall, 10, 10);

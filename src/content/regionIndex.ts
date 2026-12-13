@@ -1,0 +1,177 @@
+/**
+ * The region index (POW-M8-00): what every region has, whether its pack is loaded or not. Per
+ * region, the ids, display names and tiers of its creatures, bosses, places and POIs, and nothing
+ * else. It stays in the boot bundle, so the abstract crowd (Travelers in a region the player is
+ * not in) and World chat about other regions can name things without the region's pack, and a
+ * lookup of something whose pack is not loaded can say which region it is in.
+ *
+ * Kept by hand, and held to the packs by a test (`tests/unit/regionIndex.test.ts`). The order of
+ * the creatures and of the places is saved (a Traveler's memory names a creature by its place in
+ * the list; a Traveler's place is an index), so new ones are only ever appended.
+ */
+
+export type IndexKind = 'creature' | 'boss' | 'place' | 'poi' | 'region';
+
+export interface IndexEntry {
+  id: string;
+  region: string;
+  name: string;
+  tier: number;
+}
+
+/** The regions with packs. A place's or a POI's tier is its region's. */
+export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[] = [
+  { id: 'dawnmeadow', name: 'Dawnmeadow', tier: 1 },
+  { id: 'whisperwood', name: 'Whisperwood', tier: 2 },
+  // The developer and test map (dev and test builds).
+  { id: 'slice', name: 'The slice', tier: 1 },
+];
+
+/** Every creature, in its saved order: append only. */
+export const INDEX_CREATURES: readonly IndexEntry[] = [
+  { id: 'creature.meadow_hare', region: 'dawnmeadow', name: 'Meadow Hare', tier: 1 },
+  { id: 'creature.hedge_sparrow', region: 'dawnmeadow', name: 'Hedge Sparrow', tier: 1 },
+  { id: 'creature.moor_wisp', region: 'dawnmeadow', name: 'Moor Wisp', tier: 1 },
+  { id: 'creature.downs_ram', region: 'dawnmeadow', name: 'Downs Ram', tier: 1 },
+  { id: 'creature.grain_rat', region: 'dawnmeadow', name: 'Grain Rat', tier: 1 },
+  { id: 'creature.fox', region: 'dawnmeadow', name: 'Fox', tier: 1 },
+  { id: 'creature.strawman', region: 'dawnmeadow', name: 'Strawman', tier: 1 },
+  { id: 'creature.burrow_mole', region: 'dawnmeadow', name: 'Burrow Mole', tier: 1 },
+  { id: 'creature.thistle_wasp', region: 'dawnmeadow', name: 'Thistle Wasp', tier: 1 },
+  { id: 'creature.barrow_bones', region: 'dawnmeadow', name: 'Barrow Bones', tier: 1 },
+  { id: 'creature.reed_crab', region: 'dawnmeadow', name: 'Reed Crab', tier: 1 },
+  { id: 'creature.marsh_leech', region: 'dawnmeadow', name: 'Marsh Leech', tier: 1 },
+  { id: 'creature.rubblet', region: 'dawnmeadow', name: 'Rubblet', tier: 1 },
+  { id: 'creature.crag_hawk', region: 'dawnmeadow', name: 'Crag Hawk', tier: 1 },
+  { id: 'creature.moorhound', region: 'dawnmeadow', name: 'Moorhound', tier: 1 },
+  { id: 'creature.thornling_scout', region: 'dawnmeadow', name: 'Thornling Scout', tier: 2 },
+  { id: 'creature.hollowhorn', region: 'dawnmeadow', name: 'Hollowhorn', tier: 1 },
+  { id: 'creature.root_grub', region: 'dawnmeadow', name: 'Root Grub', tier: 1 },
+  { id: 'creature.glowcap', region: 'dawnmeadow', name: 'Glowcap', tier: 1 },
+  { id: 'creature.boarlet', region: 'dawnmeadow', name: 'Boarlet', tier: 1 },
+  { id: 'creature.millrace_eel', region: 'dawnmeadow', name: 'Millrace Eel', tier: 1 },
+  { id: 'creature.foremans_engine', region: 'dawnmeadow', name: "Foreman's Engine", tier: 1 },
+  { id: 'creature.hedge_warden', region: 'dawnmeadow', name: 'Hedge Warden', tier: 1 },
+  { id: 'creature.mossling', region: 'dawnmeadow', name: 'Mossling', tier: 1 },
+  { id: 'creature.spitbloom', region: 'dawnmeadow', name: 'Spitbloom', tier: 1 },
+  { id: 'creature.bramble_boar', region: 'dawnmeadow', name: 'Bramble Boar', tier: 1 },
+  { id: 'creature.thornling', region: 'whisperwood', name: 'Thornling', tier: 2 },
+  { id: 'creature.fogcap', region: 'whisperwood', name: 'Fogcap', tier: 2 },
+  { id: 'creature.cinderback_boar', region: 'whisperwood', name: 'Cinderback Boar', tier: 2 },
+  { id: 'creature.training_dummy', region: 'dawnmeadow', name: 'Training Dummy', tier: 1 },
+  { id: 'creature.old_bramblehide', region: 'dawnmeadow', name: 'Old Bramblehide', tier: 1 },
+];
+
+/** Every boss. Its name and tier are its creature's. */
+export const INDEX_BOSSES: readonly IndexEntry[] = [
+  { id: 'boss.sample', region: 'slice', name: 'Old Bramblehide', tier: 1 },
+  { id: 'boss.old_bramblehide', region: 'dawnmeadow', name: 'Old Bramblehide', tier: 1 },
+  { id: 'boss.millrace_eel', region: 'dawnmeadow', name: 'Millrace Eel', tier: 1 },
+  { id: 'boss.foremans_engine', region: 'dawnmeadow', name: "Foreman's Engine", tier: 1 },
+  { id: 'boss.hedge_warden', region: 'dawnmeadow', name: 'Hedge Warden', tier: 1 },
+];
+
+/** Every place people and Travelers spend their hours at, in its saved order: append only. */
+export const INDEX_PLACES: readonly IndexEntry[] = [
+  { id: 'hearthford.square', region: 'dawnmeadow', name: 'the square', tier: 1 },
+  { id: 'hearthford.market_street', region: 'dawnmeadow', name: 'market street', tier: 1 },
+  { id: 'hearthford.brin_shop', region: 'dawnmeadow', name: "Brin's shop", tier: 1 },
+  { id: 'hearthford.smithy', region: 'dawnmeadow', name: 'the smithy', tier: 1 },
+  { id: 'hearthford.carpentry', region: 'dawnmeadow', name: 'the carpentry', tier: 1 },
+  { id: 'hearthford.tailor', region: 'dawnmeadow', name: 'the tailor', tier: 1 },
+  { id: 'hearthford.apothecary', region: 'dawnmeadow', name: 'the apothecary', tier: 1 },
+  { id: 'hearthford.tinker_shed', region: 'dawnmeadow', name: 'the tinker shed', tier: 1 },
+  { id: 'hearthford.rune_house', region: 'dawnmeadow', name: 'the rune house', tier: 1 },
+  { id: 'hearthford.bell_tower', region: 'dawnmeadow', name: 'the bell tower', tier: 1 },
+  { id: 'hearthford.guard_yard', region: 'dawnmeadow', name: 'the guard yard', tier: 1 },
+  { id: 'hearthford.inn', region: 'dawnmeadow', name: 'the inn', tier: 1 },
+  { id: 'millbrook.mill', region: 'dawnmeadow', name: 'the mill', tier: 1 },
+  { id: 'millbrook.farm_one', region: 'dawnmeadow', name: 'the farm', tier: 1 },
+  { id: 'millbrook.fields', region: 'dawnmeadow', name: 'Millbrook fields', tier: 1 },
+  { id: 'reedmouth.jetty', region: 'dawnmeadow', name: 'the Reedmouth jetty', tier: 1 },
+  { id: 'reedmouth.hut', region: 'dawnmeadow', name: 'the Reedmouth hut', tier: 1 },
+  { id: 'stonecrop.quarry', region: 'dawnmeadow', name: 'the quarry', tier: 1 },
+  { id: 'stonecrop.foreman_tent', region: 'dawnmeadow', name: "the foreman's tent", tier: 1 },
+  { id: 'cairnmoor.well', region: 'dawnmeadow', name: 'the Cairnmoor well', tier: 1 },
+  { id: 'cairnmoor.shelter', region: 'dawnmeadow', name: 'the Cairnmoor shelter', tier: 1 },
+  { id: 'wayside.chapel', region: 'dawnmeadow', name: 'the wayside chapel', tier: 1 },
+  { id: 'wayside.river_camp', region: 'dawnmeadow', name: 'the river camp', tier: 1 },
+  { id: 'wayside.meadow_camp', region: 'dawnmeadow', name: 'the meadow camp', tier: 1 },
+  { id: 'stonecrop.pit', region: 'dawnmeadow', name: 'pit', tier: 1 },
+  { id: 'hearthford.hall_lantern', region: 'dawnmeadow', name: 'hall lantern', tier: 1 },
+  { id: 'hearthford.hall_hearth', region: 'dawnmeadow', name: 'hall hearth', tier: 1 },
+  { id: 'hearthford.inn_back_room', region: 'dawnmeadow', name: 'inn back room', tier: 1 },
+  { id: 'hearthford.gate_n', region: 'dawnmeadow', name: 'gate n', tier: 1 },
+  { id: 'wayside.woods_camp', region: 'dawnmeadow', name: 'the woods camp', tier: 1 },
+];
+
+/** Every point of interest. */
+export const INDEX_POIS: readonly IndexEntry[] = [
+  { id: 'poi.river_shrine', region: 'dawnmeadow', name: 'River shrine', tier: 1 },
+  { id: 'poi.wayside_chapel', region: 'dawnmeadow', name: 'Wayside chapel', tier: 1 },
+  { id: 'poi.windmill_hill_cairn', region: 'dawnmeadow', name: 'Windmill Hill cairn', tier: 1 },
+  { id: 'poi.quarry_altar', region: 'dawnmeadow', name: 'Quarry camp altar', tier: 1 },
+  { id: 'poi.burnt_shed', region: 'dawnmeadow', name: 'Burnt-out shed', tier: 1 },
+  { id: 'poi.mill_loft', region: 'dawnmeadow', name: 'Old Mill loft', tier: 1 },
+  { id: 'poi.inn_songsheet', region: 'dawnmeadow', name: 'Inn cellar songsheet', tier: 1 },
+  { id: 'poi.guardhouse_notes', region: 'dawnmeadow', name: 'Guardhouse notes', tier: 1 },
+  { id: 'poi.roadside_idol', region: 'dawnmeadow', name: 'Roadside idol', tier: 1 },
+  { id: 'poi.tree_shrine', region: 'dawnmeadow', name: 'Tree shrine', tier: 1 },
+  { id: 'poi.windmill_hill', region: 'dawnmeadow', name: 'Windmill Hill', tier: 1 },
+  { id: 'poi.sea_cliffs', region: 'dawnmeadow', name: 'The sea cliffs', tier: 1 },
+  { id: 'poi.crane_top', region: 'dawnmeadow', name: 'Stonecrop crane top', tier: 1 },
+  { id: 'poi.lark_spring', region: 'dawnmeadow', name: 'The Lark spring', tier: 1 },
+  { id: 'poi.delta_lookout', region: 'dawnmeadow', name: 'Delta lookout', tier: 1 },
+  { id: 'poi.cart_in_the_ditch', region: 'dawnmeadow', name: 'Cart in the ditch', tier: 1 },
+  { id: 'poi.fallen_tower', region: 'dawnmeadow', name: 'Fallen tower', tier: 1 },
+  { id: 'poi.beached_boat', region: 'dawnmeadow', name: 'Beached boat', tier: 1 },
+  { id: 'poi.burnt_barn', region: 'dawnmeadow', name: 'Burnt barn', tier: 1 },
+  { id: 'poi.painter_cliffs', region: 'dawnmeadow', name: "Painter's cliff", tier: 1 },
+  { id: 'poi.beekeeper', region: 'dawnmeadow', name: "Beekeeper's garden", tier: 1 },
+  { id: 'poi.travelers_camp', region: 'dawnmeadow', name: "Lost traveler's camp", tier: 1 },
+  { id: 'poi.stone_circle', region: 'dawnmeadow', name: 'Stone circle', tier: 1 },
+  { id: 'poi.lever_pond', region: 'dawnmeadow', name: 'Lever pond', tier: 1 },
+  { id: 'poi.sundial', region: 'dawnmeadow', name: 'Sundial', tier: 1 },
+  { id: 'poi.hedge_maze', region: 'dawnmeadow', name: 'Hedge maze', tier: 1 },
+  { id: 'poi.bell_stone', region: 'dawnmeadow', name: 'Bell stone', tier: 1 },
+  { id: 'poi.scarecrow_line', region: 'dawnmeadow', name: 'Scarecrow line', tier: 1 },
+  { id: 'poi.old_fen_well', region: 'dawnmeadow', name: "Old Fen's well", tier: 1 },
+  { id: 'poi.cairnmoor_ring', region: 'dawnmeadow', name: 'Cairnmoor ring', tier: 1 },
+];
+
+const LISTS: Readonly<Record<Exclude<IndexKind, 'region'>, readonly IndexEntry[]>> = {
+  creature: INDEX_CREATURES,
+  boss: INDEX_BOSSES,
+  place: INDEX_PLACES,
+  poi: INDEX_POIS,
+};
+
+const BY_ID: Readonly<Record<IndexKind, ReadonlyMap<string, IndexEntry>>> = {
+  creature: new Map(INDEX_CREATURES.map((e) => [e.id, e])),
+  boss: new Map(INDEX_BOSSES.map((e) => [e.id, e])),
+  place: new Map(INDEX_PLACES.map((e) => [e.id, e])),
+  poi: new Map(INDEX_POIS.map((e) => [e.id, e])),
+  region: new Map(INDEX_REGIONS.map((r) => [r.id, { ...r, region: r.id }])),
+};
+
+/** The index entry of an id, or undefined for one no region has. */
+export const indexed = (kind: IndexKind, id: string): IndexEntry | undefined => BY_ID[kind].get(id);
+
+/** The region an id belongs to, or undefined for one no region has. */
+export const indexedRegion = (kind: IndexKind, id: string): string | undefined =>
+  BY_ID[kind].get(id)?.region;
+
+/** A region's entries of one kind, in index order. */
+export const indexOf = (
+  region: string,
+  kind: Exclude<IndexKind, 'region'>,
+): readonly IndexEntry[] => LISTS[kind].filter((e) => e.region === region);
+
+/** Creature ids in their saved order. */
+export const CREATURE_IDS: readonly string[] = INDEX_CREATURES.map((c) => c.id);
+
+/** Place ids in their saved order: a Traveler's place is an index into this list. */
+export const PLACE_IDS: readonly string[] = INDEX_PLACES.map((p) => p.id);
+
+/** A creature's display name from the index, or undefined for an id no region has. */
+export const creatureName = (id: string): string | undefined => BY_ID.creature.get(id)?.name;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../src/content/creatures/bosses';
+import { BOSSES } from '../support/content';
 import { CALLOUT_STRINGS } from '../../src/content/strings/callouts';
 import { CombatFeedback } from '../../src/render/feedback';
 import type { SimState } from '../../src/sim/state';

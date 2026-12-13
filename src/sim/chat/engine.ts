@@ -1,12 +1,12 @@
+import { rumorList } from '../../content/registry';
+import { creatureName } from '../../content/regionIndex';
 import { CHAT, PIT_RUMOR_BIAS, SCENES as SCENE_BALANCE } from '../../content/balance/chat';
 import { FIGHT_AREAS } from '../../content/balance/travelers';
-import { CREATURES } from '../../content/creatures';
 import { WORKERS } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
 import { FURNITURE_ITEMS } from '../../content/items/furniture';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { DUNGEON_NAMES, PLACE_NAMES, TIME_WORDS } from '../../content/chat/names';
-import { RUMORS } from '../../content/chat/rumors';
 import { SLOTS_BY_TRIGGER } from '../../content/chat/slots';
 import { BY_TRIGGER, EXCHANGES } from '../../content/chat/templates';
 import type {
@@ -240,7 +240,7 @@ function slotsFor(
   if (allowed.has('item') && out.item === undefined) out.item = itemName(itemFor(t, d));
   if (allowed.has('creature') && out.creature === undefined) {
     const area = FIGHT_AREAS[Math.floor(d() * FIGHT_AREAS.length)]!;
-    out.creature = CREATURES[area.creature]?.name;
+    out.creature = creatureName(area.creature);
   }
   if (allowed.has('dungeon') && out.dungeon === undefined) {
     const names = Object.values(DUNGEON_NAMES);
@@ -367,7 +367,7 @@ function speak(
   }
   // A trail rumor said aloud is a rumor the player has heard (M5-29).
   if (slots.rumor !== undefined) {
-    const heard = RUMORS.find((r) => r.gate !== undefined && r.text === slots.rumor);
+    const heard = rumorList().find((r) => r.gate !== undefined && r.text === slots.rumor);
     if (heard?.gate) addFlag(state, heard.gate.sets);
   }
   chat.lastSpoke[slot] = state.tick;
@@ -547,7 +547,7 @@ function fromEvent(c: Ctx, e: SimEvent, index: number): void {
           {
             ...(itemName(e.item) ? { item: itemName(e.item) as string } : {}),
             qty: String(e.qty),
-            ...(CREATURES[e.creature] ? { creature: CREATURES[e.creature]!.name } : {}),
+            ...(creatureName(e.creature) ? { creature: creatureName(e.creature)! } : {}),
           },
           undefined,
           false,
@@ -581,7 +581,7 @@ function fromEvent(c: Ctx, e: SimEvent, index: number): void {
       break;
     case 'travelerDied': {
       const facts: Slots = {
-        ...(CREATURES[e.creature] ? { creature: CREATURES[e.creature]!.name } : {}),
+        ...(creatureName(e.creature) ? { creature: creatureName(e.creature)! } : {}),
         ...(placeName(e.place) ? { place: placeName(e.place) as string } : {}),
       };
       if (canSpeak(c, e.slot, true) && dice < 0.6) say(t, 'travelerDied', facts, 'complaint');
@@ -692,7 +692,7 @@ function chatter(c: Ctx): void {
       const answerer = witnessOrAny(c, t.slot, d);
       // Rumors of the Pit trail join the pool only once the player's journal has what they need,
       // and are preferred when one can be told (POW-M5-29).
-      const told = RUMORS.filter(
+      const told = rumorList().filter(
         (r2) =>
           r2.about === topic &&
           (!r2.gate || (gateOpen(state, r2.gate.needs) && !hasFlag(state, r2.gate.sets))),

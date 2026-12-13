@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHOP_BALANCE as B } from '../../src/content/balance/shop';
-import { SHOPS } from '../../src/content/dialogue';
+import { SHOPS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { taughtBy } from '../../src/content/items/types';
 import { RECIPES } from '../../src/content/items/recipes';
@@ -50,7 +50,7 @@ interface Rig {
 
 /** The avatar at tile (20, 20) with Brin one tile north, a purse of coin, and a log of events. */
 function rig(seed = 7, coin = 500): Rig {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   s.entities.comps.avatar[me]!.coin = coin;

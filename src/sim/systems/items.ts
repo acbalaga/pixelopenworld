@@ -1,5 +1,5 @@
+import { findCreature } from '../../content/registry';
 import { ITEMS_BALANCE as B } from '../../content/balance/items';
-import { CREATURES } from '../../content/creatures';
 import { NODES } from '../../content/items/recipes';
 import { len } from '../combat/geometry';
 import { destroy, getComp, query } from '../kernel/entities';
@@ -21,7 +21,7 @@ function dropLoot(state: SimState): void {
     if (!e || e.type !== 'died' || e.team !== 1) continue;
     const kind = getComp(state.entities, e.id, 'combatant')?.kind;
     const p = getComp(state.entities, e.id, 'pos');
-    const def = kind ? CREATURES[kind] : undefined;
+    const def = kind ? findCreature(kind) : undefined;
     const ai = getComp(state.entities, e.id, 'ai');
     if (!def || !p || !kind || ai?.noLoot) continue;
     // A Patrol kill rolls only the common drops, recorded under `patrol` (POW-M7-06).

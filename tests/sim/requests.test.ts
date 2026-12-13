@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import type { RequestDef } from '../../src/content/requests/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
@@ -34,7 +34,7 @@ interface Rig {
  * other people of the slice stand around, never ahead.
  */
 function rig(front?: string): Rig {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

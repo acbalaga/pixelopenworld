@@ -1,9 +1,9 @@
+import { findPlace } from '../../content/registry';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { isPatrolling } from '../patrol/state';
 import { TAMEABLES } from '../../content/taming';
 import { FIXTURES } from '../../content/world/fixtures';
 import { RECIPES } from '../../content/items/recipes';
-import { PLACES } from '../../content/people/places';
 import { TRIALS } from '../../content/skills';
 import type { TrialObjective } from '../../content/skills/types';
 import { fightId, trackFight } from '../fight';
@@ -394,7 +394,7 @@ export function carryTracked(state: SimState, who: EntityId, list: readonly Trac
     const o = t.o;
     if (o.kind !== 'carry' || (t.live && !t.live())) continue;
     if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
-    const rect = PLACES[o.place]?.spot?.rect;
+    const rect = findPlace(o.place)?.spot?.rect;
     if (!rect || countItem(inv, o.item) < 1) continue;
     const tx = Math.floor(pos.x / SUBPX / 16);
     const ty = Math.floor((pos.y / SUBPX - 1) / 16);

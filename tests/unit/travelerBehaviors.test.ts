@@ -16,7 +16,7 @@ const SQUARE = standPx(0, PLACE_LIST.indexOf('hearthford.square'))!;
 const DUSK = 54_100;
 
 function world(seed: number, worldTick = 0): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   createAvatar(s, px(SQUARE.x), px(SQUARE.y));
   // Brin's counter: the shopkeeper stands where the shop is.
@@ -133,7 +133,7 @@ describe('weather and the hour', () => {
   it('draws the social crowd to the inn at night', () => {
     const inn = PLACE_LIST.indexOf('hearthford.inn');
     const share = (tick: number): number => {
-      const s = createDemoState(5, 0);
+      const s = createDemoState(5, 0, 'slice');
       s.worldTick = tick;
       const crowd = newCrowd(5);
       const t = identitiesOf(5).find((x) => x.archetype === 'Socializer')!;

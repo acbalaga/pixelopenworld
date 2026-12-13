@@ -22,7 +22,7 @@ type Spoke = Extract<SimEvent, { type: 'travelerSpoke' }>;
 
 function world(seed: number): SimState {
   const T0 = (MON + 2) * 86_400_000 + 20 * 3_600_000;
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   createAvatar(s, px(3000), px(3000), 'Fred');
   s.weatherOverride = 'clear';

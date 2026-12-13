@@ -22,7 +22,7 @@ interface Rig {
 }
 
 function rig(): Rig {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

@@ -21,7 +21,7 @@ const OPEN = {
 };
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   return { s, me: createAvatar(s, f.x, f.y) };
@@ -83,6 +83,7 @@ describe('schema 5 to 6 migration', () => {
     const now = await migrated();
     expect(now.schema).toBe(CURRENT_SCHEMA);
     const s = deserializeState(now.sim);
+    s.region = 'slice';
     const me = findAvatar(s)!;
     const sk = s.entities.comps.skills[me]!;
     expect(sk.seen).toContain('skill.cooking:craft:recipe.herb_tea');

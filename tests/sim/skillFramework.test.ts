@@ -19,7 +19,7 @@ const OPEN = {
 };
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   return { s, me: createAvatar(s, f.x, f.y) };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SFX } from '../../src/content/audio/sfx';
 import { WEAPONS } from '../../src/content/combat/attacks';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { NODES, RECIPES, recipeFor } from '../../src/content/items/recipes';
 import { PIECES } from '../../src/content/furniture/pieces';

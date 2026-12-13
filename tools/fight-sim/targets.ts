@@ -1,4 +1,4 @@
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../../tests/support/content';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { ROLES, type Role } from '../../src/content/creatures/roles';
 

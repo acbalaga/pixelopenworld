@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS_BALANCE as SB } from '../../src/content/balance/skills';
 import { TECHNIQUES, type TechniqueDef } from '../../src/content/combat/techniques';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { MANUALS } from '../../src/content/items/manuals';
 import { PENDING_SKILLS } from '../../src/content/skills';
@@ -26,7 +26,7 @@ interface Rig {
 }
 
 function rig(): Rig {
-  const s = createDemoState(13, 0);
+  const s = createDemoState(13, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

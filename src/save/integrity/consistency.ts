@@ -1,3 +1,4 @@
+import { creatureTable, dialogueTable, findMapRumor, findRequest } from '../../content/registry';
 import type { Quality } from '../../content/items/types';
 import { boundsFor } from '../../sim/market';
 import { ceilOf } from '../../sim/shop';
@@ -5,14 +6,12 @@ import { honorFor } from '../../content/balance/pit';
 import { SINGULARS } from '../../content/singulars';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { WAYSTONES } from '../../content/world/waystones';
-import { RUMORS } from '../../content/world/rumors';
 import { validFogBits } from '../../sim/world/fog';
 import { parseChunkKey } from '../../sim/world/window';
 import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
 import { STATUS_BALANCE as SBAL } from '../../content/balance/status';
 import { STATUSES, type StatusId } from '../../content/combat/statuses';
 import { TECHNIQUES } from '../../content/combat/techniques';
-import { DIALOGUES } from '../../content/dialogue';
 import type { RequestDef } from '../../content/requests/types';
 import { PATHS } from '../../content/paths';
 import { PATHS_BALANCE } from '../../content/balance/paths';
@@ -20,11 +19,9 @@ import { requirementsMet } from '../../sim/systems/deeds';
 import { knows } from '../../sim/combat/techniques';
 import { HINTS } from '../../content/hints';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
-import { REQUESTS } from '../../content/requests';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { STANDING_TEMPLATES } from '../../content/requests/templates';
 import { solutionMax, stepWeight } from '../../sim/systems/requests';
-import { CREATURES } from '../../content/creatures';
 import { validAffix } from '../../content/items/affixes';
 import { ITEMS } from '../../content/items';
 import type { ItemStack } from '../../sim/state';
@@ -110,7 +107,8 @@ const ITEM_SOURCES = [
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */
-const DIALOGUE_RENOWN = Object.values(DIALOGUES).reduce(
+const dialogueRenown = (): number =>
+  Object.values(dialogueTable()).reduce(
   (n, d) =>
     n +
     Object.values(d.nodes).reduce(
@@ -352,12 +350,12 @@ export function consistency(v: View): Reason[] {
   // Requests: each is known (or a standing one that looks like something the generator makes),
   // and its steps and counts are ones its solutions can have.
   for (const [id, r] of Object.entries(journal.requests)) {
-    const def = REQUESTS[id] ?? r.gen;
+    const def = findRequest(id) ?? r.gen;
     if (!def) {
       fail('UNKNOWN_ID', id);
       continue;
     }
-    if (r.gen && (REQUESTS[id] || !standingLooksRight(r.gen, id)))
+    if (r.gen && (findRequest(id) || !standingLooksRight(r.gen, id)))
       fail('REQUEST_STATE', `${id} carries a definition the generator does not make`);
     const where = `${id} ${r.state}`;
     if (!isCount(r.progress)) fail('REQUEST_STATE', `${where} progress ${r.progress}`);
@@ -393,13 +391,13 @@ export function consistency(v: View): Reason[] {
   const standingPaid = ledger.requestRewards?.n ?? 0;
   let renownMax = standingPaid * RB.renown.standing + skills.passed.length * RB.renown.perTrial;
   for (const [id, r] of Object.entries(journal.requests))
-    if (r.state === 'done' && REQUESTS[id]) renownMax += REQUESTS[id].reward.renown;
+    if (r.state === 'done') renownMax += findRequest(id)?.reward.renown ?? 0;
   for (const [region, n] of Object.entries(journal.renown)) {
     const trade = Math.floor((journal.tradeCoin[region] ?? 0) / RB.renown.tradeCoin);
     if (!isCount(n) || n > RB.renown.max || region !== RB.homeRegion)
       fail('RENOWN_RANGE', `${region} ${n}`);
-    else if (n > renownMax + trade + DIALOGUE_RENOWN)
-      fail('RENOWN_RANGE', `${region} ${n} exceeds ${renownMax + trade + DIALOGUE_RENOWN}`);
+    else if (n > renownMax + trade + dialogueRenown())
+      fail('RENOWN_RANGE', `${region} ${n} exceeds ${renownMax + trade + dialogueRenown()}`);
   }
   for (const [region, n] of Object.entries(journal.tradeCoin))
     if (!isCount(n) || region !== RB.homeRegion) fail('RENOWN_RANGE', `trade ${region} ${n}`);
@@ -436,7 +434,7 @@ export function consistency(v: View): Reason[] {
       fail('MAP_STATE', `waystone ${k.slice(0, 60)}`);
     stones.add(k);
   }
-  if (new Set(map.rumors).size !== map.rumors.length || map.rumors.some((r) => !RUMORS[r]))
+  if (new Set(map.rumors).size !== map.rumors.length || map.rumors.some((r) => !findMapRumor(r)))
     fail('MAP_STATE', 'rumors');
 
   // Singulars (M4-20): known ids, a step within range, done only when past the last.
@@ -519,7 +517,7 @@ export function consistency(v: View): Reason[] {
     [ledger.coinEarned, COIN_SOURCES, null],
     [ledger.coinSpent, COIN_SINKS, null],
     [ledger.xpEarned, null, SKILLS],
-    [ledger.kills, null, CREATURES],
+    [ledger.kills, null, creatureTable()],
     [ledger.itemsSold, null, ITEMS],
     [ledger.crafts, null, RECIPES],
   ];

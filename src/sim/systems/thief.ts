@@ -1,3 +1,4 @@
+import { findSpawner } from '../../content/registry';
 /**
  * Thieves (POW-M4-11, m6 Fox Hollow). A creature whose spawner has `steals` that lands a hit on an avatar takes
  * one unit from a bag slot and runs. The unit lives on the creature's brain (`ai.loot`) and is never
@@ -6,7 +7,6 @@
  * item left the bag and comes back as the same stack.
  */
 import { TEMPERAMENT as TB } from '../../content/balance/temperament';
-import { SPAWNERS } from '../../content/creatures';
 import { ITEMS } from '../../content/items';
 import { addStack, spawnPickup } from '../items';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
@@ -63,7 +63,7 @@ export function thiefSystem(state: SimState): void {
     if (e.type !== 'damageDealt') continue;
     const ai = getComp(state.entities, e.src, 'ai');
     const home = ai ? getComp(state.entities, ai.spawner, 'spawner') : undefined;
-    if (!ai || !home || !SPAWNERS[home.kind]?.steals || ai.loot) continue;
+    if (!ai || !home || !findSpawner(home.kind)?.steals || ai.loot) continue;
     if (!getComp(state.entities, e.dst, 'avatar') || !alive(state, e.dst)) continue;
     const stack = take(state, e.dst);
     if (!stack) continue;

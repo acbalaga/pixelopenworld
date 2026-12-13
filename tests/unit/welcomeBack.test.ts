@@ -52,7 +52,7 @@ describe('the welcome-back panel', () => {
 
 describe('collect all', () => {
   it('moves crate goods into the storehouse and drops nothing', () => {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     const me = createAvatar(s, feetAt(5, 5).x, feetAt(5, 5).y);
     s.automation.claims['quarry'] = {
       id: 'quarry',

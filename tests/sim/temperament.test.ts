@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { TEMPERAMENT as TB } from '../../src/content/balance/temperament';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import type { CreatureDef, Temperament } from '../../src/content/creatures/types';
 import { without } from '../support/temperament';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -61,7 +61,7 @@ interface Arena {
   run: (n: number, ...cmds: { type: 'attack' }[]) => void;
 }
 function arena(): Arena {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y);

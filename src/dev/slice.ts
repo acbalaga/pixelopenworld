@@ -1,3 +1,4 @@
+import { creatureTable, findPlaceSpot } from '../content/registry';
 /**
  * Dev-only slice hooks for the Gate G1 playtest and the scripted e2e run: a control scheme toggle
  * on the HUD and a small read-only view of the run on `window.__pow`. Imported only behind
@@ -23,8 +24,6 @@ import type { SimState } from '../sim/state';
 import type { StatusId } from '../content/combat/statuses';
 import { elementHitsWorld } from '../sim/elements';
 import { applyStatus } from '../sim/statuses';
-import { PLACE_SPOTS } from '../content/people/placeSpots';
-import { CREATURES } from '../content/creatures';
 import { onlineCount, routeMinutes } from '../sim/travelers/crowd';
 import { dayIndexOf, localMinute } from '../sim/travelers/schedule';
 import { deliver } from '../sim/mail';
@@ -53,7 +52,7 @@ import { PIT } from '../content/balance/travelers';
 import { PLACE_LIST, placeIdx } from '../sim/travelers/lists';
 
 /** What the hooks need from the running scene. */
-const CAMP_FIRE = PLACE_SPOTS['wayside.river_camp']!.focus!;
+const campFire = (): readonly [number, number] => findPlaceSpot('wayside.river_camp')!.focus!;
 
 export interface SliceHookContext {
   state: SimState;
@@ -572,7 +571,7 @@ export function installSliceHooks(ctx: SliceHookContext): void {
           ? travelerViews(state).filter(
               (v) =>
                 (v.mode === 'sit' || v.mode === 'afk') &&
-                Math.hypot(v.x - (CAMP_FIRE[0] * 16 + 8), v.y - (CAMP_FIRE[1] * 16 + 8)) < 48,
+                Math.hypot(v.x - (campFire()[0] * 16 + 8), v.y - (campFire()[1] * 16 + 8)) < 48,
             ).length
           : 0,
       };
@@ -641,7 +640,7 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       remember(
         life,
         'foughtNear',
-        Object.keys(CREATURES).indexOf('creature.mossling'),
+        Object.keys(creatureTable()).indexOf('creature.mossling'),
         dayIndexOf(now),
         now,
       );
@@ -699,7 +698,7 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       remember(
         life,
         'foughtNear',
-        Object.keys(CREATURES).indexOf('creature.mossling'),
+        Object.keys(creatureTable()).indexOf('creature.mossling'),
         dayIndexOf(now),
         now,
       );

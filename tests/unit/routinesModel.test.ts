@@ -21,7 +21,7 @@ import { CLAIMS } from '../../src/content/world/claims';
 const KEY = 'gather:node.copper_vein';
 
 function rig() {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   getComp(s.entities, me, 'skills')!.points['skill.mining'] = 15;

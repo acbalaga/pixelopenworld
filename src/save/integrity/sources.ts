@@ -1,14 +1,20 @@
+import {
+  creatureTable,
+  derived,
+  dialogueTable,
+  friendList,
+  partnerGiftTable,
+  requestTable,
+  shopTable,
+} from '../../content/registry';
 /**
  * Where each item can legitimately come from, derived from content so it cannot drift from the
  * game: creature drop tables, gathering nodes, recipes, request rewards, chests, shop stock and
  * dialogue gifts. The ledger records the source of every item the sim creates; a rule compares.
  */
-import { DIALOGUES, SHOPS } from '../../content/dialogue';
-import { FRIEND_LIST, PARTNER_GIFTS } from '../../content/people/friendship';
-import { REQUESTS } from '../../content/requests';
+
 import { CRAFTING } from '../../content/balance/crafting';
 import { ITEMS_BALANCE } from '../../content/balance/items';
-import { CREATURES } from '../../content/creatures';
 import { ITEMS } from '../../content/items';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { FIXTURES } from '../../content/world/fixtures';
@@ -31,7 +37,7 @@ function build(): Map<string, Set<ItemSource>> {
     if (!s) out.set(item, (s = new Set()));
     s.add(source);
   };
-  for (const c of Object.values(CREATURES)) for (const d of c.drops) add(d.item, 'loot');
+  for (const c of Object.values(creatureTable())) for (const d of c.drops) add(d.item, 'loot');
   for (const n of Object.values(NODES)) for (const y of n.yields) add(y.item, 'gather');
   // Every fish, the legend included, is landed through gathering (M6-05).
   for (const f of FISH) add(f.item, 'gather');
@@ -56,30 +62,30 @@ function build(): Map<string, Set<ItemSource>> {
   }
   add(BURNT, 'cook');
   for (const fail of Object.values(CRAFTING.failItem)) add(fail, 'craft');
-  for (const r of Object.values(REQUESTS)) {
+  for (const r of Object.values(requestTable())) {
     for (const i of r.reward.items) add(i.item, 'request');
     // Items handed over when the request is taken (a letter to carry).
     for (const i of r.give ?? []) add(i.item, 'request');
   }
   for (const f of Object.values(FIXTURES))
     for (const i of f.loot?.items ?? []) add(i.item, 'chest');
-  for (const s of Object.values(SHOPS)) for (const i of s.stock) add(i.item, 'shop');
+  for (const s of Object.values(shopTable())) for (const i of s.stock) add(i.item, 'shop');
   // Anything with a value can be sold and bought back.
   for (const i of Object.values(ITEMS)) if (i.value > 0) add(i.id, 'buyback');
-  for (const d of Object.values(DIALOGUES)) {
+  for (const d of Object.values(dialogueTable())) {
     for (const n of Object.values(d.nodes)) {
       const effects = [...(n.do ?? []), ...(n.choices ?? []).flatMap((c) => c.do ?? [])];
       for (const e of effects) if ('give' in e) add(e.give, 'dialogue');
     }
   }
   // What friends give: the gifts at their hearts, their help, a partner's morning gift (M6-09).
-  for (const f of FRIEND_LIST) {
+  for (const f of friendList()) {
     for (const u of f.unlocks) {
       if (u.grant && 'item' in u.grant) add(u.grant.item, 'dialogue');
       if (u.help?.kind === 'item') add(u.help.item, 'dialogue');
     }
   }
-  for (const g of Object.values(PARTNER_GIFTS)) add(g.item, 'dialogue');
+  for (const g of Object.values(partnerGiftTable())) add(g.item, 'dialogue');
   // Singular gifts and rewards (M4-20).
   for (const def of Object.values(SINGULARS))
     for (const e of [
@@ -104,22 +110,22 @@ function build(): Map<string, Set<ItemSource>> {
   return out;
 }
 
-const SOURCES = build();
+const sources = derived(build);
 
 /** Whether `item` can come from `source`. `seed` is allowed for anything: see the plausibility layer. */
 export function canCome(item: string, source: string): boolean {
   if (source === 'seed') return true;
-  return SOURCES.get(item)?.has(source as ItemSource) ?? false;
+  return sources().get(item)?.has(source as ItemSource) ?? false;
 }
 
 /** Creatures whose drop table includes `item`. */
 export function droppedBy(item: string): string[] {
-  return Object.values(CREATURES)
+  return Object.values(creatureTable())
     .filter((c) => c.drops.some((d) => d.item === item))
     .map((c) => c.id);
 }
 
 /** Every source `item` can come from, as the ledger names them. Empty when nothing makes it. */
 export function sourcesOf(item: string): ItemSource[] {
-  return [...(SOURCES.get(item) ?? [])];
+  return [...(sources().get(item) ?? [])];
 }

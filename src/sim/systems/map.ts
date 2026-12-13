@@ -1,3 +1,5 @@
+import { findMapRumor } from '../../content/registry';
+import { currentRegion } from '../region';
 /**
  * The map (POW-M4-06). Each tick the avatar uncovers the fog around it, by a radius that grows
  * with Cartography, and Cartography earns XP for every block uncovered for the first time (once
@@ -8,7 +10,6 @@
  * edge does not fill the saved fog with ground that is not there.
  */
 import { MAP_BALANCE } from '../../content/balance/map';
-import { RUMORS } from '../../content/world/rumors';
 import { cleanNoteText } from '../kernel/commands';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -18,11 +19,9 @@ import type { SimState } from '../state';
 import { blockOf, countRevealed, revealDisc, revealRadius, type Fog } from '../world/fog';
 
 const TILE = 16;
-/** Key of the fog kept when no region is named (the slice, tests). */
-export const NO_REGION = 'slice';
 
 /** The fog of the region being played. Made on first use. */
-export function regionFog(state: SimState, region: string = state.region ?? NO_REGION): Fog {
+export function regionFog(state: SimState, region: string = currentRegion(state)): Fog {
   return (state.map.fog[region] ??= {});
 }
 
@@ -35,7 +34,7 @@ export function mapSystem(state: SimState): void {
     const pos = getComp(state.entities, who, 'pos');
     const f = getComp(state.entities, who, 'fighter');
     if (!pos || f?.state === 'dead') continue;
-    const region = state.region ?? NO_REGION;
+    const region = currentRegion(state);
     const bx = blockOf(Math.floor(pos.x / SUBPX / TILE));
     const by = blockOf(Math.floor((pos.y / SUBPX - 1) / TILE));
     const r = revealRadius(pointsOf(state, who, 'skill.cartography'));
@@ -91,7 +90,7 @@ export function removeNote(state: SimState, id: number): boolean {
 
 /** Records a rumor the avatar was told. Unknown ids and repeats change nothing. */
 export function hearRumor(state: SimState, who: EntityId, id: string): boolean {
-  if (!RUMORS[id] || state.map.rumors.includes(id)) return false;
+  if (!findMapRumor(id) || state.map.rumors.includes(id)) return false;
   state.map.rumors.push(id);
   emit(state.events, { type: 'rumorHeard', who, rumor: id });
   return true;

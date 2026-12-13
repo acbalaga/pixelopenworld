@@ -1,5 +1,5 @@
+import { findDialogue } from '../content/registry';
 import { isAwake } from './skills';
-import { DIALOGUES } from '../content/dialogue';
 import type { Cond } from '../content/dialogue/types';
 import { TRIALS } from '../content/skills';
 import { countItem } from './items';
@@ -87,7 +87,7 @@ export function startNode(
   /** Leave out the friendship entries: where a heart event, a deed line or a partner talk goes next. */
   plain = false,
 ): string | null {
-  const d = DIALOGUES[npc];
+  const d = findDialogue(npc);
   if (!d) return null;
   return d.entries.find((e) => !(plain && e.friend) && holds(state, who, e.if))?.node ?? null;
 }

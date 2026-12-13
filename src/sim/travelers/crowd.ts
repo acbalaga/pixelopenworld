@@ -1,3 +1,4 @@
+import { findCreature, findPlace } from '../../content/registry';
 import { FAIR } from '../../content/balance/festivals';
 import { fairOnAt } from '../fairDay';
 import {
@@ -24,14 +25,12 @@ import {
   YARD,
   type Choice,
 } from '../../content/balance/travelers';
-import { CREATURES } from '../../content/creatures';
 import { ITEMS } from '../../content/items';
 import { WORKERS } from '../../content/balance/automation';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from '../../content/items/furniture';
 import { FARMING_ITEMS } from '../../content/items/farming';
 import { DISH_ITEMS } from '../../content/items/dishes';
-import { PLACES } from '../../content/people/places';
 import { ACTIVITIES } from '../../content/travelers/types';
 import { chance, int, next, pick, weighted } from '../kernel/rng';
 import { buyPrice, sellPrice } from '../economy';
@@ -172,7 +171,7 @@ const actIdx = (k: Doing['kind']): number => ACTIVITIES.indexOf(k);
 // ---- Routes ----
 
 const centerOf = (place: number): { x: number; y: number } | null => {
-  const def = PLACES[PLACE_LIST[place] ?? ''];
+  const def = findPlace(PLACE_LIST[place] ?? '');
   const spot = def?.spot as { rect?: { x: number; y: number; w: number; h: number } } | undefined;
   const r = spot?.rect;
   return r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null;
@@ -530,7 +529,7 @@ function work(
     }
     case 'fight': {
       if (phase % OUTCOME.fightEvery !== 0) break;
-      const c = CREATURES[d.thing];
+      const c = findCreature(d.thing);
       if (!c) break;
       life.coin = Math.min(
         PROGRESS.coinCap,
@@ -706,7 +705,7 @@ function stepTraveler(
     (d.kind === 'social' || d.kind === 'afk') &&
     !d.sheltered &&
     BEHAVIOR.shelterWeather.includes(weatherOn(state, state.worldTick)) &&
-    !PLACES[PLACE_LIST[d.place] ?? '']?.indoors
+    !findPlace(PLACE_LIST[d.place] ?? '')?.indoors
   ) {
     d.place = placeIdx(weighted(state.rng.travelers, BEHAVIOR.shelterPlaces));
     d.sheltered = true;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHAT } from '../../src/content/balance/chat';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { GLYPHS } from '../../src/content/chat/glyphs';
 import { DUNGEON_NAMES, PLACE_NAMES } from '../../src/content/chat/names';
 import { RUMORS } from '../../src/content/chat/rumors';
@@ -139,7 +139,7 @@ interface Line {
 
 function world(seed: number, hour = 20): SimState {
   const T0 = (MON + 2) * 86_400_000 + hour * 3_600_000;
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   createAvatar(s, px(3000), px(3000), 'Fred');
   s.clock = { nowMs: T0, epochMs: T0 - 5 * 86_400_000, tzOffsetMin: 0 };
@@ -327,7 +327,7 @@ describe('the chat engine over a simulated day', () => {
         l.lastSeen = 0;
       }
     expect(serializeState(a)).toBe(serializeState(b));
-    const c = createDemoState(7, 0);
+    const c = createDemoState(7, 0, 'slice');
     chatSystem(c);
     expect(c.chat).toBeUndefined();
   });

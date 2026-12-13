@@ -19,7 +19,7 @@ interface Rig {
 
 /** The avatar at tile (20, 20) facing south, an open world, a guard and a shopkeeper beside. */
 function rig(): Rig {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

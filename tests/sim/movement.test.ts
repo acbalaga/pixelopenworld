@@ -25,7 +25,7 @@ const OPEN = grid(
 );
 
 function world(g: CollisionGrid, tx = 20, ty = 20): { s: SimState; id: number } {
-  const s = createDemoState(1, 0);
+  const s = createDemoState(1, 0, 'slice');
   s.world = g;
   const f = feetAt(tx, ty);
   const id = createAvatar(s, f.x, f.y);

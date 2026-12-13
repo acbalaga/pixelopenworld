@@ -57,7 +57,7 @@ describe('weapon speed', () => {
   });
 
   it('an avatar swings at the speed of the weapon in its main hand, and a creature at 100', () => {
-    const s = createDemoState(7, 0);
+    const s = createDemoState(7, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
     give(s, me, 'item.maul_iron', 1, 'start');
@@ -79,7 +79,7 @@ describe('weapon speed', () => {
 
   it('through the real loop: a swing lasts the scaled number of ticks', () => {
     const swing = (item: string): number => {
-      const s = createDemoState(7, 0);
+      const s = createDemoState(7, 0, 'slice');
       s.world = { solidAt: (): number => 0 };
       const f = feetAt(20, 20);
       const me = createAvatar(s, f.x, f.y);

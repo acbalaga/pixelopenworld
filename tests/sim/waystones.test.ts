@@ -16,7 +16,7 @@ const stone = (id: string): { x: number; y: number } =>
   WAYSTONES['dawnmeadow']!.find((w) => w.id === id)!;
 
 function game(): { s: SimState; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   s.region = 'dawnmeadow';
   s.tick = 10_000;
   s.world = { solidAt: () => 0 };

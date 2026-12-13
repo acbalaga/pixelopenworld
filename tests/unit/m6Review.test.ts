@@ -6,8 +6,7 @@ import { HOUSING } from '../../src/content/balance/housing';
 import { HUSBANDRY } from '../../src/content/balance/husbandry';
 import { PLAYER_SHOP, SHOP_BALANCE as SHOP } from '../../src/content/balance/shop';
 import { ANIMALS } from '../../src/content/husbandry/animals';
-import { NPCS } from '../../src/content/dialogue';
-import { PEOPLE } from '../../src/content/people';
+import { NPCS, PEOPLE } from '../support/content';
 import { DAY_MINUTES } from '../../src/sim/time';
 import { DAYS_PER_SEASON } from '../../src/content/balance/time';
 

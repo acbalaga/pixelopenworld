@@ -1,3 +1,4 @@
+import { registerBootPacks } from '../content/packs';
 // Temporary demo scene. Real world rendering arrives with M0-07.
 import coreUrl from '../../baked/atlas-core.png?url';
 import { randomDoll, type DollSpec } from '../content/dolls/parts';
@@ -152,10 +153,11 @@ function describe(s: DollSpec): string {
 
 /** Runs the demo: entity 0 follows input, the rest drift. `?n=500` sets the count. */
 export async function startScene(canvas: HTMLCanvasElement): Promise<void> {
+  registerBootPacks();
   const manifest = await loadBakedManifest<Manifest>();
   const atlas = await loadAtlas(manifest, { core: coreUrl });
   const n = Number(new URLSearchParams(location.search).get('n')) || 30;
-  const state = createDemoState(1, n);
+  const state = createDemoState(1, n, 'dawnmeadow');
   setComp(state.entities, 0, 'pos', { x: 512 * 256, y: 512 * 256 });
   setComp(state.entities, 0, 'vel', { x: 0, y: 0 });
 

@@ -113,7 +113,7 @@ describe('the Rootway graph', () => {
 describe('scripted clears through the portals', () => {
   /** A game with the whole region baked in and the avatar at a room's tile. */
   function game(): { s: SimState; me: number } {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     s.tick = 10_000;
     s.world = grid;

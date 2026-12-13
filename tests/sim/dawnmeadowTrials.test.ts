@@ -1,6 +1,6 @@
 import { CROPS, CROP_LIST } from '../../src/content/farming/crops';
 import { describe, expect, it } from 'vitest';
-import { DIALOGUES, NPCS } from '../../src/content/dialogue';
+import { DIALOGUES, NPCS } from '../support/content';
 import { AUTHORED_TRIALS } from '../../src/content/skills/dawnmeadowTrials';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { TECHNIQUES } from '../../src/content/combat/techniques';
@@ -20,7 +20,7 @@ const OPEN = { solidAt: (): number => 0 };
 const name = (skill: string): string => skill.replace(/^skill\./, '');
 
 function world(giver: string): { s: SimState; me: number } {
-  const s = createDemoState(9, 0);
+  const s = createDemoState(9, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

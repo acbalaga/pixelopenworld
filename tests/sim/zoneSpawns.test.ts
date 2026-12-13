@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPAWNS } from '../../src/content/balance/world';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../support/content';
 import { rosterSpawnerKinds, zoneSpawnerKind } from '../../src/content/creatures/zoneSpawners';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { getComp } from '../../src/sim/kernel/entities';
@@ -33,7 +33,7 @@ describe('zone spawners (M4-05)', () => {
   });
 
   it('scales Health and Power by the step', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.worldTick = tickIn(['day']);
     const sp = createSpawner(s, zoneSpawnerKind('creature.bramble_boar', 'b', 'day'), 300, 300);
     spawnerSystem(s);
@@ -48,7 +48,7 @@ describe('zone spawners (M4-05)', () => {
   });
 
   it('a day spawner fills by day, its creatures go to ground at dusk, and it fills again at dawn', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     const kind = zoneSpawnerKind('creature.meadow_hare', 'a', 'day');
     s.worldTick = tickIn(['day']);
     const sp = createSpawner(s, kind, 300, 300);
@@ -69,7 +69,7 @@ describe('zone spawners (M4-05)', () => {
   });
 
   it('a creature in a fight stays out past its hours', () => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.worldTick = tickIn(['day']);
     const sp = createSpawner(s, zoneSpawnerKind('creature.fox', 'a', 'day'), 300, 300);
     spawnerSystem(s);

@@ -36,7 +36,7 @@ const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 
 function world(seed: number, hour: number, day = 2): SimState {
   const T0 = (MON + day) * 86_400_000 + hour * 3_600_000;
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   createAvatar(s, px(3000), px(3000), 'Fred');
   s.clock = { nowMs: T0, epochMs: T0 - 5 * 86_400_000, tzOffsetMin: 0 };

@@ -27,7 +27,7 @@ interface Rig {
 
 /** An avatar at tile (20, 20) with the station of `kind` one tile south, facing it. */
 function rig(kind: 'anvil' | 'bench' | 'pot', seed = 7): Rig {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

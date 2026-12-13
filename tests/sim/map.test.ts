@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { MAP_BALANCE } from '../../src/content/balance/map';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { trialKey } from '../../src/content/skills';
 import { RUMORS } from '../../src/content/world/rumors';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -61,7 +61,7 @@ function awakeCartography(s: SimState, me: number): void {
 }
 
 function world(tx = 40, ty = 40): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(tx, ty);
   return { s, me: createAvatar(s, f.x, f.y) };
@@ -108,7 +108,7 @@ describe('fog storage budget', () => {
   // The continent is about 40 x 40 chunks (design/02). The save budget is 500 KB, and fog may use 8%.
   const BUDGET = 40 * 1024;
   const sim = (fog: Fog): string => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.map.fog = { continent: fog };
     return serializeState(s);
   };

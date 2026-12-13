@@ -1,10 +1,10 @@
+import { findFeed } from '../content/registry';
 /**
  * Feeding a creature (POW-M4-05). What each kind accepts is data (`content/creatures/interactions`);
  * how long the calm lasts and how near the hand must be is balance (`TEMPERAMENT.feed`). Calm itself
  * lives on the creature's brain (`ai.calmUntil`) and is read where a creature would notice someone.
  */
 import { TEMPERAMENT as TB } from '../content/balance/temperament';
-import { FEEDS } from '../content/creatures/interactions';
 import { ITEMS } from '../content/items';
 import { centerPx, nearestInArc } from './combat/fighter';
 import { getComp, type EntityId } from './kernel/entities';
@@ -26,7 +26,7 @@ export function feedTarget(state: SimState, who: EntityId, item: string): Entity
   const theirs = getComp(state.entities, id, 'fighter');
   // It must be on its feet and still: a creature mid-strike or running is not taking food.
   if (!ai || !theirs || theirs.state !== 'idle' || ai.state === 'flee') return null;
-  return FEEDS[ai.creature]?.items.includes(item) ? id : null;
+  return findFeed(ai.creature)?.items.includes(item) ? id : null;
 }
 
 /** Feeds the item in bag slot `slot` to the creature in front. False, using nothing, if none will take it. */

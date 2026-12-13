@@ -1,14 +1,13 @@
+import { bossTable } from '../../content/registry';
 import { TECHNIQUES } from '../../content/combat/techniques';
-import { BOSSES } from '../../content/creatures/bosses';
 import { CALLOUT_STRINGS } from '../../content/strings/callouts';
 import { TECHNIQUE_STRINGS } from '../../content/strings/techniques';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
 
-/** Boss callouts by the creature kind each boss fights as. */
-const BY_CREATURE: ReadonlyMap<string, Readonly<Record<string, string>>> = new Map(
-  Object.values(BOSSES).flatMap((b) => (b.callouts ? [[b.creature, b.callouts] as const] : [])),
-);
+/** The callouts of the boss a creature kind fights as, from the loaded packs. */
+const calloutsOf = (creature: string): Readonly<Record<string, string>> | undefined =>
+  Object.values(bossTable()).find((b) => b.creature === creature && b.callouts)?.callouts;
 
 /**
  * What to shout over someone's head for one sim event (G4 playtest), or null: the avatar's own
@@ -27,7 +26,7 @@ export function calloutFor(
   }
   if (e.type === 'attackStarted') {
     const kind = state.entities.comps.combatant[e.id]?.kind;
-    const key = kind ? BY_CREATURE.get(kind)?.[e.attack] : undefined;
+    const key = kind ? calloutsOf(kind)?.[e.attack] : undefined;
     const text = key ? CALLOUT_STRINGS[key] : undefined;
     return text ? { id: e.id, text, boss: true } : null;
   }

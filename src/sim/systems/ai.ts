@@ -1,5 +1,5 @@
+import { findCreature } from '../../content/registry';
 import { ATTACKS } from '../../content/combat/attacks';
-import { CREATURES } from '../../content/creatures';
 import type { CreatureDef } from '../../content/creatures/types';
 import { centerPx, startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
@@ -176,7 +176,7 @@ function alertSwarm(state: SimState, id: EntityId, def: CreatureDef, target: Ent
   for (const other of query(state.entities, 'ai', 'pos')) {
     if (other === id) continue;
     const oai = getComp(state.entities, other, 'ai');
-    const odef = oai ? CREATURES[oai.creature] : undefined;
+    const odef = oai ? findCreature(oai.creature) : undefined;
     const o = centerPx(state, other);
     if (!oai || !odef || !o || odef.pack?.id !== def.pack.id) continue;
     if (oai.state !== 'idle' && oai.state !== 'wander') continue;
@@ -309,7 +309,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   const f = getComp(state.entities, id, 'fighter');
   const pos = getComp(state.entities, id, 'pos');
   const pools = getComp(state.entities, id, 'pools');
-  const def = ai ? CREATURES[ai.creature] : undefined;
+  const def = ai ? findCreature(ai.creature) : undefined;
   const me = centerPx(state, id);
   if (!ai || !f || !pos || !pools || !def || !me) return;
   if (f.state === 'dead') return;

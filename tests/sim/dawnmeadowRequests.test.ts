@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AUTHORED } from '../../src/content/requests/dawnmeadow';
-import { REQUESTS } from '../../src/content/requests';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { REQUESTS, DIALOGUES } from '../support/content';
 import { meet, playRequest, rig, say, state } from '../support/requestPlay';
 
 describe('Dawnmeadow requests: every way of every one finishes it (M4-12)', () => {

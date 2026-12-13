@@ -8,7 +8,7 @@ import { FULL_CHUNK } from '../../src/sim/world/fog';
 import { plainFor } from '../support/saves';
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const f = feetAt(40, 40);
   return { s, me: createAvatar(s, f.x, f.y) };

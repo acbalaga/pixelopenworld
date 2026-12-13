@@ -34,7 +34,7 @@ function dice(seed: number): () => number {
 }
 
 function stateAt(seed: number, hours: number): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   catchUp(seed, s.travelers, hours, hours / 3);
   return s;
 }

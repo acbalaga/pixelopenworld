@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 /**
  * Dungeon rules (M4-08) that sit on top of fixtures: breakable walls, torches and dark rooms,
  * arenas, and the Delving events. Locks and keys, plates, switches, gates, blocks, drops and
@@ -62,7 +63,7 @@ function roomAtPx(rooms: readonly RoomDef[], x: number, y: number): RoomDef | nu
 export function litFor(
   state: SimState,
   who: EntityId,
-  rooms: readonly RoomDef[] = roomsOf(state.region ?? 'slice'),
+  rooms: readonly RoomDef[] = roomsOf(currentRegion(state)),
 ): boolean {
   const p = getComp(state.entities, who, 'pos');
   const room = p ? roomAtPx(rooms, p.x, p.y) : null;

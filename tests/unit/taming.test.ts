@@ -7,7 +7,7 @@ import { MIGRATIONS, migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { TAMING as T } from '../../src/content/balance/taming';
 import { TIME } from '../../src/content/balance/time';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { TAMEABLES } from '../../src/content/taming';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -61,7 +61,7 @@ interface Rig {
 
 /** An avatar on a tile of Dawnmeadow, at a given hour and weather. */
 function rig(tx = 30, ty = 100, phase: keyof typeof AT = 'day', weather?: 'fog' | 'rain'): Rig {
-  const s = createDemoState(9, 0);
+  const s = createDemoState(9, 0, 'slice');
   s.world = OPEN;
   s.region = 'dawnmeadow';
   if (weather) s.weatherOverride = weather;

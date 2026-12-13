@@ -1,3 +1,4 @@
+import { currentRegion } from '../region';
 /**
  * Singulars (POW-M4-20). Rare hidden questlines whose triggers and steps are data
  * (`content/singulars`). The system reads the tick's events, and only the ones a Singular's step
@@ -74,7 +75,7 @@ function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
 /** The wake point the avatar is at, if any, from the region's wake table. */
 export function wakePointAt(state: SimState, who: EntityId): string | null {
   const p = getComp(state.entities, who, 'pos');
-  const table = WAKE_TABLES[state.region ?? 'slice'];
+  const table = WAKE_TABLES[currentRegion(state)];
   if (!p || !table) return null;
   const tx = p.x / SUBPX / TILE;
   const ty = p.y / SUBPX / TILE;
@@ -106,7 +107,7 @@ function holds(state: SimState, who: EntityId, p: SingularPred, s: Seen): boolea
     }
     return false;
   }
-  if ('area' in p) return inArea(p.area, state.region ?? 'slice', tx, ty);
+  if ('area' in p) return inArea(p.area, currentRegion(state), tx, ty);
   if ('wake' in p) return s.place !== null;
   if ('skill' in p)
     return pointsOf(state, who, p.skill.id) >= p.skill.atLeast && !!SKILLS[p.skill.id];
@@ -222,7 +223,7 @@ function advance(state: SimState, who: EntityId, def: SingularDef, p: SingularPr
  * systems sent this tick.
  */
 export function singularsSystem(state: SimState): void {
-  const region = state.region ?? 'slice';
+  const region = currentRegion(state);
   const defs = Object.values(SINGULARS).filter((d) => d.region === region);
   if (defs.length === 0) return;
   const count = state.events.list.length;

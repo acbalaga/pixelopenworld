@@ -14,7 +14,7 @@ const DAY = 24 * HOUR;
  * the night, and the next morning the bag is emptied (sold) before it is started again.
  */
 function threeDays(): SimState {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   s.region = 'dawnmeadow';
   const me = createAvatar(s, feetAt(24, 24).x, feetAt(24, 24).y);

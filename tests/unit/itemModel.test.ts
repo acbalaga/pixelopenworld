@@ -116,7 +116,7 @@ describe('item integrity rules', () => {
 
 describe('bag view', () => {
   function rig(): { s: SimState; me: number } {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     const f = feetAt(10, 10);
     const me = createAvatar(s, f.x, f.y);
     const inv = s.entities.comps.inventory[me]!;

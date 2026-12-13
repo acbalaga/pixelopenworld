@@ -30,7 +30,7 @@ const CAMP_ID = 'wayside.river_camp';
 const CAMP_IDXS = new Set(CAMP.places.map((id) => PLACE_LIST.indexOf(id)));
 
 function world(seed: number, worldTick: number, at = { x: 192, y: 193 }): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = OPEN;
   createAvatar(s, px(at.x * 16 + 8), px(at.y * 16 + 8));
   s.worldTick = worldTick;
@@ -133,7 +133,7 @@ describe('the camp place', () => {
 
 describe('choosing a camp', () => {
   const choices = (weather: 'clear' | 'rain' | 'storm', tick: number): number => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.worldTick = tick;
     s.weatherOverride = weather;
     const crowd = newCrowd(5);

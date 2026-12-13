@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES, REQUESTS } from '../support/content';
 import type { Cond, Dialogue, Effect } from '../../src/content/dialogue/types';
-import { REQUESTS } from '../../src/content/requests';
 import type { RequestDef } from '../../src/content/requests/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { giverMark, giverMarks } from '../../src/sim/giverMarks';
@@ -18,7 +17,7 @@ const NIGHT = (() => {
 })();
 
 function world(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   return { s, me };
 }

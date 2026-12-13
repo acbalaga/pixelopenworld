@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { validateSave } from '../../src/save/integrity';
 import {

@@ -1,6 +1,6 @@
+import { findShop, shopTable } from '../content/registry';
 import { friendPrice, takeFreeMend } from './friendship';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
-import { SHOPS } from '../content/dialogue';
 import { ITEMS } from '../content/items';
 import { EQUIP_SLOTS, type Quality } from '../content/items/types';
 import {
@@ -27,7 +27,7 @@ import type { Haggle, Npc, SimState } from './state';
 
 /** A shopkeeper's starting state: a full shelf and their opening purse. Non shopkeepers hold nothing. */
 export function newNpc(id: string, day = 0): Npc {
-  const shop = Object.values(SHOPS).find((x) => x.npc === id);
+  const shop = Object.values(shopTable()).find((x) => x.npc === id);
   const stock: Record<string, number> = {};
   for (const s of shop?.stock ?? []) stock[s.item] = s.max;
   return { id, purse: shop?.purse.start ?? 0, stock, day, locked: [], buyback: [] };
@@ -35,7 +35,7 @@ export function newNpc(id: string, day = 0): Npc {
 
 /** The npc component of the shopkeeper for a shop, if they are in the world. */
 export function keeper(state: SimState, shopId: string): { npc: Npc; max: number } | null {
-  const shop = SHOPS[shopId];
+  const shop = findShop(shopId);
   if (!shop) return null;
   for (const id of query(state.entities, 'npc')) {
     const n = getComp(state.entities, id, 'npc');
@@ -73,19 +73,19 @@ const deny = (state: SimState, who: EntityId, reason: Denied): void =>
 
 /** Whether this shop will buy this stack: it has a value and sits in a Bag filter the shop takes. */
 export function shopTakes(shopId: string, item: string): boolean {
-  const shop = SHOPS[shopId];
+  const shop = findShop(shopId);
   const def = ITEMS[item];
   return !!shop && !!def && item !== 'item.coin' && shop.buys.includes(def.bag);
 }
 
 /** The opening price to buy one here. */
 export function openBuy(shopId: string, item: string): number {
-  return buyPrice(item, 0, SHOPS[shopId]?.region);
+  return buyPrice(item, 0, findShop(shopId)?.region);
 }
 
 /** The opening price the shop pays for one of this stack. */
 export function openSell(shopId: string, item: string, q: Quality = 0): number {
-  return sellPrice(item, q, SHOPS[shopId]?.region);
+  return sellPrice(item, q, findShop(shopId)?.region);
 }
 
 const barteringPoints = (state: SimState, who: EntityId): number =>
@@ -96,7 +96,7 @@ export function payable(state: SimState, who: EntityId, price: number, shopId?: 
   const pct = modPct(activeMods(state, who), 'buyPct');
   const own = pct === 0 ? price : Math.max(1, Math.ceil((price * (100 + pct)) / 100));
   // A friend of the shopkeeper pays less (POW-M6-09, from the first heart).
-  const npc = shopId ? SHOPS[shopId]?.npc : undefined;
+  const npc = shopId ? findShop(shopId)?.npc : undefined;
   return npc ? friendPrice(state, npc, own) : own;
 }
 
@@ -109,7 +109,7 @@ function completeBuy(
   qty: number,
   each: number,
 ): boolean {
-  const shop = SHOPS[shopId];
+  const shop = findShop(shopId);
   const a = getComp(state.entities, who, 'avatar');
   const inv = getComp(state.entities, who, 'inventory');
   const k = keeper(state, shopId);
@@ -151,7 +151,7 @@ export function buy(
   who: EntityId,
   c: { shop: string; item: string; qty: number },
 ): void {
-  const shop = SHOPS[c.shop];
+  const shop = findShop(c.shop);
   if (!shop || !getComp(state.entities, who, 'avatar')) return;
   if (!near(state, who, shop.npc)) return deny(state, who, 'range');
   completeBuy(state, who, c.shop, c.item, c.qty, openBuy(c.shop, c.item));
@@ -187,7 +187,7 @@ function completeSell(
   if (stack.qty === 0) inv.slots[slot] = null;
   k.npc.purse -= each * qty;
   earnCoin(state, who, each * qty, 'sale');
-  noteSale(state, who, SHOPS[shopId]?.region ?? '', each * qty);
+  noteSale(state, who, findShop(shopId)?.region ?? '', each * qty);
   soldItems(state, item, qty);
   // The last stacks sold stay behind the counter until the next restock.
   k.npc.buyback.push({ stack: sold, price: each });
@@ -202,7 +202,7 @@ export function sell(
   who: EntityId,
   c: { shop: string; slot: number; qty: number },
 ): void {
-  const shop = SHOPS[c.shop];
+  const shop = findShop(c.shop);
   const stack = getComp(state.entities, who, 'inventory')?.slots[c.slot];
   if (!shop || !stack) return;
   if (!near(state, who, shop.npc)) return deny(state, who, 'range');
@@ -211,7 +211,7 @@ export function sell(
 
 /** Buys back a stack sold here, at the price it fetched, until the next restock. */
 export function buyback(state: SimState, who: EntityId, c: { shop: string; index: number }): void {
-  const shop = SHOPS[c.shop];
+  const shop = findShop(c.shop);
   const a = getComp(state.entities, who, 'avatar');
   const inv = getComp(state.entities, who, 'inventory');
   const k = keeper(state, c.shop);
@@ -258,7 +258,7 @@ export function mend(
   who: EntityId,
   c: { shop: string; from: 'bag' | 'worn'; slot: number },
 ): void {
-  const shop = SHOPS[c.shop];
+  const shop = findShop(c.shop);
   const a = getComp(state.entities, who, 'avatar');
   const inv = getComp(state.entities, who, 'inventory');
   const k = keeper(state, c.shop);
@@ -318,7 +318,7 @@ export function haggle(
     slot?: number;
   },
 ): void {
-  const shop = SHOPS[c.shop];
+  const shop = findShop(c.shop);
   const inv = getComp(state.entities, who, 'inventory');
   const k = keeper(state, c.shop);
   if (!shop || !inv || !k || !getComp(state.entities, who, 'avatar')) return;
@@ -459,14 +459,14 @@ export function haggle(
 export function tradeSystem(state: SimState): void {
   for (const who of query(state.entities, 'haggle')) {
     const h = haggleOf(state, who);
-    const shop = h ? SHOPS[h.shop] : undefined;
+    const shop = h ? findShop(h.shop) : undefined;
     if (!h || !shop || !near(state, who, shop.npc)) endHaggle(state, who);
   }
   const day = dayIndex(state.worldTick);
   const regen = state.tick !== 0 && state.tick % B.purseRegenEvery === 0;
   for (const id of query(state.entities, 'npc')) {
     const n = getComp(state.entities, id, 'npc');
-    const shop = n ? Object.values(SHOPS).find((s) => s.npc === n.id) : undefined;
+    const shop = n ? Object.values(shopTable()).find((s) => s.npc === n.id) : undefined;
     if (!n || !shop) continue;
     // Fair Dealer: shopkeepers refill faster for an avatar who wears the Path.
     const who = query(state.entities, 'avatar')[0];

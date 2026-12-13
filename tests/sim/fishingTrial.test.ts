@@ -7,7 +7,7 @@ import { trialsSystem } from '../../src/sim/systems/trials';
 
 describe('the Fishing Trial at rank 14 (POW-M4-23B)', () => {
   it('is passed by three river fish, and the full bar then pays out to rank 15', () => {
-    const s = createDemoState(21, 0);
+    const s = createDemoState(21, 0, 'slice');
     s.world = { solidAt: () => 0 };
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

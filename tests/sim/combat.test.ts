@@ -4,7 +4,7 @@ import { STATUS_BALANCE } from '../../src/content/balance/status';
 import { applyStatus, clearStatus, hasStatus, statusesOf } from '../../src/sim/statuses';
 import { destroy } from '../../src/sim/kernel/entities';
 import { ATTACKS, WEAPONS } from '../../src/content/combat/attacks';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { computeDamage, skillFactor } from '../../src/sim/combat/damage';
 import { spawnEnemy } from '../../src/sim/combat/enemy';
 import { startAttack } from '../../src/sim/combat/fighter';
@@ -32,7 +32,7 @@ interface Arena {
 
 /** An arena with the avatar at tile (20, 20) and a log of every event. */
 function arena(scheme: 'flow' | 'classic' = 'flow'): Arena {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
@@ -674,7 +674,7 @@ describe('time to kill', () => {
 
 describe('a new character', () => {
   it('knows no technique at all, so nothing sits in a slot', () => {
-    const s = createDemoState(7, 0);
+    const s = createDemoState(7, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
     expect(fighter(s, me).slots).toEqual([null, null, null, null]);

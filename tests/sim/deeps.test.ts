@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../src/content/creatures/bosses';
+import { BOSSES } from '../support/content';
 import { DEEPS_BUILT } from '../../src/content/world/dungeons/deeps';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { getComp } from '../../src/sim/kernel/entities';
@@ -11,7 +11,7 @@ import { validateDungeon } from '../../tools/bake-world/validateDungeon';
 
 const OPEN = { solidAt: (): number => 0 };
 function world(): { s: SimState; me: number; run: (n: number) => void } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(10, 10);
   const me = createAvatar(s, f.x, f.y);

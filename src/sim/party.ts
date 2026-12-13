@@ -1,8 +1,9 @@
+import { findCreature } from '../content/registry';
+import { indexed } from '../content/regionIndex';
 import { PARTY } from '../content/balance/party';
 import { MOVEMENT } from '../content/balance/movement';
 import { ABSTRACT_TICKS, FIGHT_AREAS } from '../content/balance/travelers';
 import { ATTACKS, WEAPONS } from '../content/combat/attacks';
-import { CREATURES } from '../content/creatures';
 import { DUNGEON_NAMES } from '../content/chat/names';
 import { ITEMS } from '../content/items';
 import { RECIPES } from '../content/items/recipes';
@@ -109,7 +110,10 @@ export interface TravelerListing {
 
 // ---- Activities ----
 
-const creatureTier = (id: string): number => CREATURES[id]?.tier ?? 1;
+// From the region index (POW-M8-00): the activity list is made at import, before any pack is
+// registered, and parties name activities in every region.
+const creatureTier = (id: string): number => indexed('creature', id)?.tier ?? 1;
+const known = (id: string): boolean => indexed('creature', id) !== undefined;
 
 /** Everything a party can be for, in a stable order: dungeons, creature areas, Trials. */
 export const PARTY_ACTIVITIES: readonly PartyActivity[] = (() => {
@@ -118,13 +122,13 @@ export const PARTY_ACTIVITIES: readonly PartyActivity[] = (() => {
     if (DUNGEONS[id]) out.push({ id, kind: 'dungeon', tier: PARTY.dungeonTier[id] ?? 1 });
   const seen = new Set<string>();
   for (const a of FIGHT_AREAS) {
-    if (seen.has(a.creature) || !CREATURES[a.creature]) continue;
+    if (seen.has(a.creature) || !known(a.creature)) continue;
     seen.add(a.creature);
     out.push({ id: a.creature, kind: 'area', tier: creatureTier(a.creature) });
   }
   for (const t of Object.values(TRIALS)) {
     const o = t.objective as { kind: string; creature?: string };
-    if (o.kind === 'defeat' && o.creature && CREATURES[o.creature])
+    if (o.kind === 'defeat' && o.creature && known(o.creature))
       out.push({ id: t.id, kind: 'trial', tier: creatureTier(o.creature) });
   }
   return out;
@@ -575,7 +579,7 @@ function needs(state: SimState, slot: number, item: string): boolean {
 function shareLoot(state: SimState, creature: EntityId, kind: string): void {
   const p = state.party!;
   const crowd = state.crowd!;
-  const def = CREATURES[kind];
+  const def = findCreature(kind);
   const at = posPx(state, creature);
   if (!def || !at) return;
   const near = p.members.filter((m) => {

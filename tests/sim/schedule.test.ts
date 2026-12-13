@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PEOPLE } from '../../src/content/people';
+import { PEOPLE } from '../support/content';
 import { PLACES } from '../../src/content/people/places';
 import { PEOPLE_BALANCE as PB } from '../../src/content/balance/people';
 import { TIME } from '../../src/content/balance/time';
@@ -20,7 +20,7 @@ const phaseTick = (phase: string): number => {
 };
 
 function world(avatarAt: [number, number]): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   s.region = 'dawnmeadow';
   s.weatherOverride = 'clear';

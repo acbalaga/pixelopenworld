@@ -51,6 +51,7 @@ describe('trust through the save manager', () => {
     expect(got!.plain.trust.flaggedAt).toBe(clock.t);
     // It still loads as a game and runs.
     const sim = deserializeState(got!.plain.sim);
+    sim.region = 'slice';
     const me = findAvatar(sim)!;
     for (let i = 0; i < 30; i++) stepWorld(sim, me, { commands: [] });
     expect(sim.tick).toBe(s.tick + 30);

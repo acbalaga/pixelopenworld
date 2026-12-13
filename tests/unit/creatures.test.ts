@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SFX } from '../../src/content/audio/sfx';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../support/content';
 import { minTelegraphMs, minTelegraphTicks } from '../../src/content/creatures/rules';
 import type { CreatureDef } from '../../src/content/creatures/types';
 import { SPRITES } from '../../src/content/sprites';

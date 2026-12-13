@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COLD_OVEN_FLAGS, SINGULARS } from '../../src/content/singulars';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { SINGULAR_TEXT, WORLD_FIRST_LINE } from '../../src/content/strings/singulars';
 import { DIALOGUE_STRINGS as STRINGS_DLG } from '../../src/content/strings/dialogue';
 import { JsonCodec } from '../../src/save/codec';
@@ -17,7 +17,7 @@ import { chronicleLines, singularBanner } from '../../src/ui/menu/singularModel'
 const IDS = Object.keys(SINGULARS);
 
 function fresh() {
-  const s = createDemoState(2, 0);
+  const s = createDemoState(2, 0, 'slice');
   const f = feetAt(10, 10);
   return { s, me: createAvatar(s, f.x, f.y) };
 }

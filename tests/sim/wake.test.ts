@@ -43,7 +43,7 @@ describe('the creation seed and the start stream', () => {
   it('over 1,000 seeds every wake point is chosen, none more than twice as often as another', () => {
     const tally: Record<string, number> = Object.fromEntries(WAKE_IDS.map((w) => [w, 0]));
     for (let seed = 1; seed <= 1000; seed++) {
-      const s = createDemoState(seed * 2654435761, 0);
+      const s = createDemoState(seed * 2654435761, 0, 'slice');
       tally[chooseWake(s).id]!++;
     }
     const counts = Object.values(tally);
@@ -52,9 +52,13 @@ describe('the creation seed and the start stream', () => {
   });
 
   it('the same seed wakes in the same place, and an allowed list narrows the choice', () => {
-    expect(chooseWake(createDemoState(99, 0))).toEqual(chooseWake(createDemoState(99, 0)));
+    expect(chooseWake(createDemoState(99, 0, 'slice'))).toEqual(
+      chooseWake(createDemoState(99, 0, 'slice')),
+    );
     for (let seed = 1; seed <= 50; seed++)
-      expect(['w3', 'w5']).toContain(chooseWake(createDemoState(seed, 0), ['w3', 'w5']).id);
+      expect(['w3', 'w5']).toContain(
+        chooseWake(createDemoState(seed, 0, 'slice'), ['w3', 'w5']).id,
+      );
   });
 
   it('the character faces the nearest landmark', () => {
@@ -139,17 +143,19 @@ describe('the eight wake points in Dawnmeadow', () => {
   );
 
   it('the default region is Dawnmeadow, and the slice still wakes from its own table', () => {
-    const s = createDemoState(77, 0);
+    const s = createDemoState(77, 0, 'slice');
     const w = chooseWake(s);
     expect(w).toMatchObject(DAWNMEADOW_WAKE_POINTS[w.id]);
-    const sl = chooseWake(createDemoState(77, 0), WAKE_IDS, 'slice');
+    const sl = chooseWake(createDemoState(77, 0, 'slice'), WAKE_IDS, 'slice');
     expect(sl.id).toBe(w.id);
     expect(sl).toMatchObject(WAKE_POINTS[sl.id]);
-    expect(() => chooseWake(createDemoState(1, 0), WAKE_IDS, 'dev_stress')).toThrow(/no wake/);
+    expect(() => chooseWake(createDemoState(1, 0, 'slice'), WAKE_IDS, 'dev_stress')).toThrow(
+      /no wake/,
+    );
   });
 
   it('a new character who dies before a Waystone or bed respawns at the wake point', () => {
-    const s = createDemoState(8, 0);
+    const s = createDemoState(8, 0, 'slice');
     const w = chooseWake(s);
     const f = feetAt(w.x, w.y);
     const me = createAvatar(s, f.x, f.y);
@@ -159,7 +165,7 @@ describe('the eight wake points in Dawnmeadow', () => {
 
 describe('the bare kit', () => {
   it('a new character holds one bread, the wooden dagger and ragged clothes, and nothing else', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
     const inv = s.entities.comps.inventory[me]!;
@@ -180,7 +186,7 @@ describe('the bare kit', () => {
 
 describe('dying before a Waystone or bed', () => {
   it('respawns at the wake point', () => {
-    const s = createDemoState(8, 0);
+    const s = createDemoState(8, 0, 'slice');
     s.world = new TileWorld(chunks);
     const p = WAKE_POINTS.w2;
     const f = feetAt(p.x, p.y);

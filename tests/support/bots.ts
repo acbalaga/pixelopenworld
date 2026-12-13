@@ -1,4 +1,4 @@
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from './content';
 import { ITEMS } from '../../src/content/items';
 import { JsonCodec } from '../../src/save/codec';
 import { SaveManager, type LoadResult } from '../../src/save/manager';
@@ -53,7 +53,7 @@ export class Run {
   private lastCommit = 0;
 
   constructor(seed: number) {
-    this.s = createDemoState(seed, 0);
+    this.s = createDemoState(seed, 0, 'slice');
     this.s.world = OPEN;
     const f = feetAt(30, 30);
     this.me = createAvatar(this.s, f.x, f.y, 'Bot_1');

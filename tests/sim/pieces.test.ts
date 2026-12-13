@@ -13,7 +13,7 @@ import { stepWorld } from '../../src/sim/step';
 const T = 16;
 
 function home(): { s: SimState; me: number; tick: () => void } {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.region = 'dawnmeadow';
   s.home.house = 1;

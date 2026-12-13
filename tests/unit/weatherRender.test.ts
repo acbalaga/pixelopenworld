@@ -18,7 +18,7 @@ const CYCLE = TIME.phases.reduce((n, p) => n + p.minutes, 0) * TIME.ticksPerMinu
 
 describe('the calendar view', () => {
   it('the calendar view names the date, the hour, today and the days ahead', () => {
-    const s = createDemoState(12345, 0);
+    const s = createDemoState(12345, 0, 'slice');
     s.region = 'dawnmeadow';
     s.worldTick = 0;
     const v = calendarView(s);

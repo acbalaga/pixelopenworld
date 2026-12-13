@@ -34,7 +34,7 @@ import { plainFor, tamper } from '../support/saves';
 describe('Husbandry integrity (M6-03)', () => {
   /** An honest save: both pens leased, two hens fed for three days, eggs collected, a pen cleaned. */
   function kept(): SavePlain {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     s.worldTick = dayStart(4) + 100;
     const f = feetAt(20, 20);
@@ -150,7 +150,7 @@ describe('the save (M6-03)', () => {
   });
 
   it('pens round trip through a save exactly', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

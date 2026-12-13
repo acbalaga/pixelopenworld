@@ -78,7 +78,7 @@ describe('MANUAL_READ_UNSOURCED', () => {
 
 describe('the Skills tab and the Techniques list', () => {
   it('are empty for a new character, and show only awake skills with where each technique comes from', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);
     expect(skillsView(s, me)).toEqual([]);

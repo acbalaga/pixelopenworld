@@ -148,7 +148,7 @@ function run(s: SimState, from: number, minutes: number, events?: string[]): voi
 
 describe('the crowd system', () => {
   it('sleeps with no clock, and wakes with one', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     for (let i = 0; i < 200; i++) {
       s.tick++;
       s.worldTick++;
@@ -160,10 +160,11 @@ describe('the crowd system', () => {
   });
 
   it('gives the same online set after a reload at the same trusted time and offset', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     run(s, startMs, 30);
     const before = [...crowdOf(s).online];
     const reloaded = deserializeState(serializeState(s));
+    reloaded.region = 'slice';
     reloaded.worldTick = s.worldTick;
     reloaded.tick = s.tick;
     run(reloaded, startMs + 29 * 60_000, 1);
@@ -171,15 +172,15 @@ describe('the crowd system', () => {
   });
 
   it('keeps the same run byte-identical (same seed, same inputs)', () => {
-    const a = createDemoState(21, 0);
-    const b = createDemoState(21, 0);
+    const a = createDemoState(21, 0, 'slice');
+    const b = createDemoState(21, 0, 'slice');
     run(a, startMs, 90);
     run(b, startMs, 90);
     expect(serializeState(a)).toBe(serializeState(b));
   });
 
   it('logs people in and out and moves them, and everyone stays on a real place', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     const seen: string[] = [];
     run(s, startMs, 6 * 60, seen);
     for (const type of ['travelerLoggedIn', 'travelerLoggedOut', 'travelerArrived', 'travelerSold'])
@@ -189,7 +190,7 @@ describe('the crowd system', () => {
   });
 
   it('skips a promoted Traveler', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     run(s, startMs, 20);
     const c = crowdOf(s);
     const slot = c.online.findIndex((v) => v === 1);
@@ -216,7 +217,7 @@ describe('a crafter low on stock', () => {
     const ids = identitiesOf(9);
     const t = ids[18]!; // Petra.k, a Crafter on Tinkering and Smithing
     expect(t.archetype).toBe('Crafter');
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     s.worldTick = 4 * 1800;
     const crowd = newCrowd(9);
     s.travelers[18]!.coin = 5000;
@@ -299,7 +300,7 @@ describe('progress', () => {
   });
 
   it('runs the login catch-up once, on the first clocked tick', () => {
-    const s = createDemoState(4, 0);
+    const s = createDemoState(4, 0, 'slice');
     s.tick = 40 * 3600 * 30;
     const events: string[] = [];
     run(s, startMs, 3, events);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHOP_BALANCE } from '../../src/content/balance/shop';
-import { SHOPS } from '../../src/content/dialogue';
+import { SHOPS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { PATTERN_BOOKS } from '../../src/content/items/furniture';
 import { RECIPES } from '../../src/content/items/recipes';
@@ -13,7 +13,7 @@ import { createDemoState } from '../../src/sim/state';
 const books = Object.entries(PATTERN_BOOKS);
 
 function bagged(item: string): { s: ReturnType<typeof createDemoState>; me: number; slot: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
   give(s, me, item, 1, 'start');

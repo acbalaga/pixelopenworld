@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../src/content/creatures/bosses';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { BOSSES, CREATURES, SPAWNERS } from '../support/content';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { kill } from '../../src/sim/combat/fighter';
 import { getComp, query } from '../../src/sim/kernel/entities';
@@ -13,7 +12,7 @@ import { createSpawner } from '../../src/sim/systems/spawner';
 const OPEN = { solidAt: (): number => 0 };
 
 function den(): { s: SimState; me: number; sp: number; log: SimEvent[]; run: (n: number) => void } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(10, 10);
   const me = createAvatar(s, f.x, f.y);

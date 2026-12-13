@@ -9,7 +9,7 @@ import { stepWorld } from '../../src/sim/step';
 import { itemActions, itemDetail, itemName } from '../../src/ui/menu/model';
 
 function setup(): { s: SimState; me: number; slotOf: (item: string) => number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);
   const slotOf = (item: string): number =>

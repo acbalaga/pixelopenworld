@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_SHOP as P } from '../../src/content/balance/shop';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { STALL_STRINGS as S } from '../../src/content/strings/stall';
 import { createAvatar } from '../../src/sim/avatar';
@@ -31,7 +31,7 @@ describe('Brin points to the stall license (POW-M6-36)', () => {
 
 describe('the locked counter stays explained (POW-M6-36)', () => {
   const withCounter = (bartering: number): { s: SimState; me: number } => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     const me = createAvatar(s, 0, 0);
     s.shop.license = true;
     s.home.house = 1;

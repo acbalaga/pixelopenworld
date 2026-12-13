@@ -1,7 +1,7 @@
+import { findPlaceSpot } from '../content/registry';
 import { honorFor, PIT_DUELS } from '../content/balance/pit';
 import { PIT } from '../content/balance/travelers';
 import { ATTACKS } from '../content/combat/attacks';
-import { PLACE_SPOTS } from '../content/people/placeSpots';
 import { findAvatar } from '../shared/summary';
 import { startComboStep } from './combat/commands';
 import { attackTiming } from './combat/timing';
@@ -56,7 +56,7 @@ const PIT_IDX = (): number => PLACE_LIST.indexOf(PIT.place);
 /** True if a px point is in the Pit: its ring (its place rectangle and a tile around it) or its hall. */
 export function inPit(x: number, y: number): boolean {
   if (inHall(x, y)) return true;
-  const r = PLACE_SPOTS[PIT.place]?.rect;
+  const r = findPlaceSpot(PIT.place)?.rect;
   if (!r) return false;
   const tx = Math.floor(x / 16);
   const ty = Math.floor((y - 1) / 16);

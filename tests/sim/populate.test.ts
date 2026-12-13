@@ -16,20 +16,20 @@ const opts = { spawners: true, onlyMissing: true };
 
 /** A game as it was saved by an older build: populated, played a little, written out, read back. */
 function savedGame(): ReturnType<typeof createDemoState> {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   populateMap(s, BASE, { spawners: true, onlyMissing: false });
   return deserializeState(serializeState(s));
 }
 
 describe('populateMap', () => {
   it('a new game gets every object', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     expect(populateMap(s, BASE, { spawners: true, onlyMissing: false })).toBe(5);
     expect(all(s)).toBe(5);
   });
 
   it('spawners can be left out', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     expect(populateMap(s, BASE, { spawners: false, onlyMissing: false })).toBe(4);
   });
 
@@ -84,7 +84,7 @@ describe('populateMap', () => {
   });
 
   it('ignores kinds the content does not know', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     expect(
       populateMap(s, [{ kind: 'fixture.nope', tx: 1, ty: 1 }], { ...opts, onlyMissing: false }),
     ).toBe(0);

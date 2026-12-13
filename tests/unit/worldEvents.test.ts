@@ -35,7 +35,7 @@ const T0 = (MON + 1) * DAY;
 const HF = { x: (164 + 28) * 16, y: (164 + 28) * 16 };
 
 function world(seed: number, at = HF, nowMs = T0): SimState {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
   createAvatar(s, px(at.x), px(at.y));
@@ -104,6 +104,7 @@ describe('the scheduler', () => {
     expect(next.slot + 1).toBeGreaterThan(lastRaid + 1);
     // A reload in the middle of it: the slot is saved as fired, so it is resumed, not refired.
     const back = deserializeState(serializeState(s));
+    back.region = 'slice';
     back.clock = s.clock;
     advance(back, 5, 1, (e) => e.type === 'worldEventStarted' && fired.push(e.slot));
     expect(fired).toEqual([next.slot + 1]);
@@ -191,6 +192,7 @@ describe('a field raid', () => {
       const before = s.worldEvents!.active.find((a) => a.kind === 'raid')!;
       expect(before.parties!.length, `seed ${seed}`).toBeGreaterThan(0);
       const back = deserializeState(serializeState(s));
+      back.region = 'slice';
       back.clock = s.clock!;
       back.worldEvents = undefined;
       // Both run one more minute: the saved game reloaded, and the one that kept going.
@@ -243,6 +245,7 @@ describe('a field raid', () => {
     expect(s.ledger.coinEarned.eventReward).toBe(paid[0]);
     expect(validateSave(plainFor(s)).reasons.map((x) => x.code)).not.toContain('EVENT_IMPLAUSIBLE');
     const back = deserializeState(serializeState(s));
+    back.region = 'slice';
     back.clock = s.clock;
     back.worldEvents = undefined;
     advance(back, 2, 1, (e) => e.type === 'eventRewarded' && paid.push(e.coin));

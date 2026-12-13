@@ -16,7 +16,7 @@ const HOUR = 3_600_000;
 
 /** A save with one hand mining at the quarry that has been settled for 8 hours. */
 function session(): SimState {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   getComp(s.entities, me, 'skills')!.points['skill.mining'] = 15;

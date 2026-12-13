@@ -1,6 +1,4 @@
-import { CREATURES } from '../content/creatures';
-import { NPCS } from '../content/dialogue';
-import { REQUESTS } from '../content/requests';
+import { findCreature, findNpc, findRequest } from '../content/registry';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
 import { ITEM_STRINGS } from '../content/strings/items';
 import { REQUEST_STRINGS as T } from '../content/strings/requests';
@@ -62,13 +60,13 @@ const itemName = (id: string): string => ITEM_STRINGS[`${id}.name`] ?? id;
 export function objectiveText(o: RequestObjective): string {
   switch (o.kind) {
     case 'defeat': {
-      const what = o.creature ? (CREATURES[o.creature]?.name ?? o.creature) : 'creatures';
+      const what = o.creature ? (findCreature(o.creature)?.name ?? o.creature) : 'creatures';
       return o.count === 1
         ? fill(T['request.step.defeat.one'] as string, { what })
         : fill(T['request.step.defeat'] as string, { n: o.count, what: `${what}s` });
     }
     case 'feed': {
-      const what = o.creature ? (CREATURES[o.creature]?.name ?? o.creature) : 'creatures';
+      const what = o.creature ? (findCreature(o.creature)?.name ?? o.creature) : 'creatures';
       return o.count === 1
         ? fill(T['request.step.feed.one'] as string, { what })
         : fill(T['request.step.feed'] as string, { n: o.count, what: `${what}s` });
@@ -87,7 +85,7 @@ export function objectiveText(o: RequestObjective): string {
       return fill(T['request.step.deliver'] as string, {
         n: o.qty,
         what: itemName(o.item),
-        who: NPCS[o.to]?.name ?? '',
+        who: findNpc(o.to)?.name ?? '',
       });
     case 'craft':
       return fill(T['request.step.craft'] as string, { what: o.recipe });
@@ -109,7 +107,7 @@ export function objectiveText(o: RequestObjective): string {
     case 'read':
       return fill(T['request.step.read'] as string, { n: o.count });
     case 'talk':
-      return fill(T['request.step.talk'] as string, { who: NPCS[o.npc]?.name ?? '' });
+      return fill(T['request.step.talk'] as string, { who: findNpc(o.npc)?.name ?? '' });
     case 'flag':
       return T[`${o.flag}.step`] ?? (T['request.step.other'] as string);
     default:
@@ -172,7 +170,7 @@ export function requestLog(state: SimState, who: EntityId): RequestView[] {
   if (!j) return [];
   const out: RequestView[] = [];
   for (const [id, rec] of Object.entries(j.requests)) {
-    const def = REQUESTS[id] ?? rec.gen;
+    const def = findRequest(id) ?? rec.gen;
     if (!def) continue;
     const vars = def.vars ?? {};
     out.push({
@@ -183,7 +181,7 @@ export function requestLog(state: SimState, who: EntityId): RequestView[] {
       pinned: j.pinned === id,
       giver:
         'npc' in def.giver
-          ? (NPCS[def.giver.npc]?.name ?? '')
+          ? (findNpc(def.giver.npc)?.name ?? '')
           : (T['request.board.title'] as string),
       board: 'board' in def.giver ? def.giver.board : '',
       ways: waysOf(def, rec, getComp(state.entities, who, 'inventory') ?? undefined),
@@ -216,7 +214,7 @@ export function boardReady(state: SimState, who: EntityId, boardId: string): str
   if (!j) return [];
   return Object.entries(j.requests)
     .filter(([id, r]) => {
-      const def = REQUESTS[id] ?? r.gen;
+      const def = findRequest(id) ?? r.gen;
       if (!def || !('board' in def.giver) || def.giver.board !== boardId) return false;
       if (r.state === 'ready') return true;
       // A job that is a delivery to this board and the bag can satisfy now.
@@ -247,7 +245,7 @@ export function pinnedLine(
   const pick = open.find(([id]) => id === j.pinned) ?? open[0];
   if (!pick) return null;
   const [id, rec] = pick;
-  const def = REQUESTS[id] ?? rec.gen;
+  const def = findRequest(id) ?? rec.gen;
   if (!def) return null;
   const vars = def.vars ?? {};
   return { text: fill(T[def.askKey] ?? def.askKey, vars), ready: rec.state === 'ready' };

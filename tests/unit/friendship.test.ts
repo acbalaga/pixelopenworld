@@ -3,13 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FRIENDSHIP as F } from '../../src/content/balance/people';
 import { TIME } from '../../src/content/balance/time';
-import { BOSSES } from '../../src/content/creatures/bosses';
-import { CREATURES } from '../../src/content/creatures';
-import { DIALOGUES, NPCS, SHOPS } from '../../src/content/dialogue';
+import { BOSSES, CREATURES, DIALOGUES, NPCS, SHOPS, PEOPLE, REQUESTS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
-import { PEOPLE } from '../../src/content/people';
 import { FRIEND_LIST, friendFlag } from '../../src/content/people/friendship';
-import { REQUESTS } from '../../src/content/requests';
 import { THREADS } from '../../src/content/requests/threads';
 import { SINGULARS } from '../../src/content/singulars';
 import { TRIALS } from '../../src/content/skills';
@@ -55,7 +51,7 @@ const DAY = 48 * TIME.ticksPerMinute;
 
 /** A state with the avatar, standing next to every person who is given a spot. */
 function world(...npcs: string[]): { s: SimState; me: number } {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   const me = createAvatar(s, 0, 0);
   for (const n of npcs) spawnNpc(s, n, 0, 0);
   s.worldTick = 10 * DAY;

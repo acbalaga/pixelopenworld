@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TIME, WEATHER } from '../../src/content/balance/time';
-import { DIALOGUES, NPCS } from '../../src/content/dialogue';
+import { DIALOGUES, NPCS, PEOPLE, PLACES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
-import { FOUL, PEOPLE, PLACES } from '../../src/content/people';
+import { FOUL } from '../../src/content/people';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { STAMPS } from '../../src/content/world/stamps';
 import { TOWN_PARTS } from '../../src/content/world/stamps/hearthford';

@@ -18,7 +18,7 @@ const HOUR = 3_600_000;
 const T0 = 1_000_000_000_000;
 
 function rig(withWorker = true): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   spawnFixture(s, 'fixture.bed', 20, 21);
   const f = feetAt(20, 20);

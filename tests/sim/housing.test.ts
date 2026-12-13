@@ -21,7 +21,7 @@ import { stepWorld } from '../../src/sim/step';
 
 /** A character with the coin and Renown a house needs, or less. */
 function buyer(coin: number, renown: number): { s: SimState; me: number } {
-  const s = createDemoState(3, 0);
+  const s = createDemoState(3, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../support/content';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { px } from '../../src/sim/kernel/fixed';
@@ -33,7 +33,7 @@ interface Arena {
 
 /** The avatar stands at tile (30, 30) doing nothing. `events` collects everything, `at` the tick of each. */
 function arena(): Arena {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = OPEN;
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y);
@@ -334,7 +334,7 @@ describe('determinism', () => {
 
 describe('training dummy', () => {
   it('takes hits but never notices, moves or fights, and knockback does not move it', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.world = { solidAt: () => 0 };
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

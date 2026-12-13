@@ -1,4 +1,4 @@
-import { CREATURES } from '../../content/creatures';
+import { findCreature } from '../../content/registry';
 import { FISH_BY_ITEM } from '../../content/fishing/fish';
 import { FURNITURE_STRINGS } from '../../content/strings/furniture';
 import { ITEM_STRINGS } from '../../content/strings/items';
@@ -40,7 +40,7 @@ export class PieceSheet {
       for (const f of flags)
         if (f.startsWith(BOSS_CLEARED)) {
           const id = f.slice(BOSS_CLEARED.length);
-          lines.push(CREATURES[id]?.name ?? id);
+          lines.push(findCreature(id)?.name ?? id);
         }
       lines.unshift(
         lines.length ? S.trophyCount.replace('{n}', String(lines.length)) : S.trophyNone,

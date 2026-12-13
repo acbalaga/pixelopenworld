@@ -42,7 +42,7 @@ interface Rig {
   run: (n: number, ...cmds: Command[]) => void;
 }
 function rig(): Rig {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.world = OPEN;
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   const events: SimEvent[] = [];

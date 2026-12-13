@@ -105,7 +105,7 @@ describe('the clock and the calendar', () => {
 
 describe('weather effects', () => {
   const at = (w: Weather) => {
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.weatherOverride = w;
     return s;
   };
@@ -141,7 +141,7 @@ describe('weather effects', () => {
   });
 
   it('follows the day: the same day gives the same weather, another day may not', () => {
-    const s = createDemoState(9, 0);
+    const s = createDemoState(9, 0, 'slice');
     s.region = 'sample';
     s.worldTick = 0;
     const today = currentWeather(s);

@@ -1,3 +1,4 @@
+import { packRooms } from '../registry';
 import { BUILT_DUNGEONS } from './dungeons/registry';
 import { WORLD_INTERIORS } from './interiors';
 import type { RoomDef } from './fixtures';
@@ -30,12 +31,14 @@ export const ROOMS: readonly RoomDef[] = [OUTDOORS, ...CAVE_ROOMS];
 const REGION_ROOMS: Record<string, readonly RoomDef[]> = {};
 
 /**
- * The rooms of a region (M4-21). The slice has its square and its cave. Dawnmeadow has the
- * Rootway's rooms, and everything else in it is open ground. Another region is open ground all
- * over. Rooms come before the open ground, so a room wins where they overlap.
+ * The rooms of a region (M4-21). The slice has its square and its cave, which come with its pack
+ * (POW-M8-00). Dawnmeadow has the Rootway's rooms, and everything else in it is open ground.
+ * Another region is open ground all over. Rooms come before the open ground, so a room wins where
+ * they overlap.
  */
 export function roomsOf(region: string): readonly RoomDef[] {
-  if (region === 'slice') return ROOMS;
+  const own = packRooms(region);
+  if (own) return own;
   const cached = REGION_ROOMS[region];
   if (cached) return cached;
   const open: RoomDef = {
@@ -57,8 +60,8 @@ export function roomsOf(region: string): readonly RoomDef[] {
   return (REGION_ROOMS[region] = rooms);
 }
 
-/** The room containing a tile, or null in the rock between rooms. The region defaults to the slice. */
-export function roomAt(tx: number, ty: number, region = 'slice'): RoomDef | null {
+/** The room containing a tile in a region, or null in the rock between rooms. */
+export function roomAt(tx: number, ty: number, region: string): RoomDef | null {
   for (const r of roomsOf(region)) if (tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1) return r;
   return null;
 }

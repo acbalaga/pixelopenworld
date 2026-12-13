@@ -1,7 +1,8 @@
+import { registerBootPacks } from '../content/packs';
+import { findCreature } from '../content/registry';
 import manifestJson from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
-import { CREATURES } from '../content/creatures';
 import type { Temperament } from '../content/creatures/types';
 import { ROSTERS } from '../content/world/rosters';
 import { STAMPS } from '../content/world/stamps';
@@ -78,7 +79,7 @@ const SEVERITY: Temperament[] = [
 export function rosterTemperaments(roster: string): Temperament[] {
   const out = new Set<Temperament>();
   for (const c of ROSTERS[roster]?.creatures ?? []) {
-    const t = CREATURES[c]?.temperament;
+    const t = findCreature(c)?.temperament;
     if (t) out.add(t);
   }
   return SEVERITY.filter((t) => out.has(t));
@@ -95,6 +96,7 @@ async function fetchChunks(region: string, files: { file: string }[], dir = ''):
 
 /** `/dev/map`: pan and zoom the baked world, toggle layers and overlays, edit stamps. */
 export async function startMapPage(): Promise<void> {
+  registerBootPacks();
   const main = mountDevPage('World map');
   main.id = 'pow-dev-map';
   const atlas: Atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl });

@@ -24,7 +24,7 @@ interface Rig {
 }
 
 function rig(): Rig {
-  const s = createDemoState(9, 0);
+  const s = createDemoState(9, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const f = feetAt(20, 20);
   const me = createAvatar(s, f.x, f.y);

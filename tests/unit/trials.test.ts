@@ -64,7 +64,7 @@ describe('TRIAL_PROGRESS_ORPHAN', () => {
 
 describe('Trial log', () => {
   it('shows the giver, the intro and progress for an offered Trial, and a seal once passed', () => {
-    const s = createDemoState(2, 0);
+    const s = createDemoState(2, 0, 'slice');
     const f = feetAt(10, 10);
     const me = createAvatar(s, f.x, f.y);
     expect(trialLog(s, me)).toEqual([]);

@@ -21,7 +21,7 @@ const ctx: MapContext = {
 
 describe('the Millbrook field on the map', () => {
   it('reads as "Millbrook fields" until the field is leased, then as the player\'s', () => {
-    const s = createDemoState(5, 0);
+    const s = createDemoState(5, 0, 'slice');
     s.region = 'dawnmeadow';
     s.world = { solidAt: () => 0 };
     const f = feetAt(185, 160);

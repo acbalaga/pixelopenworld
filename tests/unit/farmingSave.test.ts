@@ -24,7 +24,7 @@ import { plainFor, tamper } from '../support/saves';
 describe('Farming integrity (M6-02)', () => {
   /** An honest save: a field leased and tilled, one turnip crop harvested, the tools paid for. */
   function farmed(): SavePlain {
-    const s = createDemoState(3, 0);
+    const s = createDemoState(3, 0, 'slice');
     s.world = { solidAt: (): number => 0 };
     s.weatherOverride = 'clear';
     let t = 0;

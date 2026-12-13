@@ -1,6 +1,5 @@
-import { CREATURES } from '../../content/creatures';
-import { NPCS } from '../../content/dialogue';
-import { PLACES } from '../../content/people/places';
+import { npcTable } from '../../content/registry';
+import { INDEX_CREATURES, PLACE_IDS } from '../../content/regionIndex';
 import { SKILLS } from '../../content/skills';
 import {
   MAIN_HANDS,
@@ -68,10 +67,10 @@ function reservedNames(): Set<string> {
   const add = (s: string): void => {
     out.add(normalizeHandle(s));
   };
-  for (const n of Object.values(NPCS)) add(n.name);
-  for (const c of Object.values(CREATURES)) add(c.name);
+  for (const n of Object.values(npcTable())) add(n.name);
+  for (const c of INDEX_CREATURES) add(c.name);
   for (const s of Object.values(SKILLS)) add(s.name);
-  for (const id of Object.keys(PLACES)) add((id.split('.').pop() ?? id).replace(/_/g, ' '));
+  for (const id of PLACE_IDS) add((id.split('.').pop() ?? id).replace(/_/g, ' '));
   contentNames = out;
   return out;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FARMING as F } from '../../src/content/balance/farming';
 import type { Season, Weather } from '../../src/content/balance/time';
-import { DIALOGUES, SHOPS } from '../../src/content/dialogue';
+import { DIALOGUES, SHOPS } from '../support/content';
 import { CROPS, CROP_LIST, type CropDef } from '../../src/content/farming/crops';
 import { ITEMS } from '../../src/content/items';
 import { RECIPES } from '../../src/content/items/recipes';
@@ -50,7 +50,7 @@ function farm(o: { seed?: number; at?: number; points?: number } = {}): {
   s: SimState;
   me: number;
 } {
-  const s = createDemoState(o.seed ?? 3, 0);
+  const s = createDemoState(o.seed ?? 3, 0, 'slice');
   s.world = OPEN;
   s.weatherOverride = 'clear';
   s.worldTick = o.at ?? seasonStart('spring');
@@ -170,7 +170,7 @@ describe('nothing is destroyed (M6-02)', () => {
   });
 
   it('a lapsed lease pauses growth, keeps the crop and the soil, and growth resumes when paid', () => {
-    const s0 = createDemoState(3, 0);
+    const s0 = createDemoState(3, 0, 'slice');
     s0.world = OPEN;
     s0.weatherOverride = 'clear';
     s0.worldTick = seasonStart('spring');
@@ -437,7 +437,7 @@ describe('seeds and seasons (M6-02)', () => {
 
 describe('the lease, the can and the context button (M6-02)', () => {
   it('Edda leases plots by the week for coin, and a choice shows only when it can be paid', () => {
-    const s = createDemoState(4, 0);
+    const s = createDemoState(4, 0, 'slice');
     s.world = OPEN;
     const f = feetAt(20, 20);
     const me = createAvatar(s, f.x, f.y);

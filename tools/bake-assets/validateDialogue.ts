@@ -1,9 +1,7 @@
 import { PATHS } from '../../src/content/paths';
 import { SHOP_BALANCE } from '../../src/content/balance/shop';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES, DIALOGUES, NPCS, SHOPS, REQUESTS } from '../../tests/support/content';
 import { REQUEST_BALANCE } from '../../src/content/balance/requests';
-import { DIALOGUES, NPCS, SHOPS } from '../../src/content/dialogue';
-import { REQUESTS } from '../../src/content/requests';
 import type { RequestDef } from '../../src/content/requests/types';
 import type {
   Choice,

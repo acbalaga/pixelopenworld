@@ -14,7 +14,7 @@ import {
   STALL_GOODS,
 } from '../../src/content/festivals';
 import { DISHES } from '../../src/content/items/dishes';
-import { PEOPLE } from '../../src/content/people';
+import { PEOPLE, SHOPS } from '../support/content';
 import { PIECES } from '../../src/content/furniture/pieces';
 import { HEARTHFORD, HEARTHFORD_SIZE } from '../../src/content/world/stamps/hearthford';
 import { TOWN_ORIGIN } from '../../src/content/world/regions/dawnmeadow/spec';
@@ -50,7 +50,6 @@ import { friendFair, heartsOf } from '../../src/sim/friendship';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { emit } from '../../src/sim/kernel/events';
 import { give } from '../../src/sim/items';
-import { SHOPS } from '../../src/content/dialogue';
 import { earnCoin } from '../../src/sim/ledger';
 import {
   beatTimes,
@@ -90,7 +89,7 @@ interface Rig {
 }
 
 function rig(opts: { tick?: number; at?: { x: number; y: number } } = {}): Rig {
-  const s = createDemoState(11, 0);
+  const s = createDemoState(11, 0, 'slice');
   s.world = NO_SOLID;
   s.region = 'dawnmeadow';
   const at = opts.at ?? { x: 192, y: 193 };
@@ -483,7 +482,7 @@ describe('entering contests', () => {
     expect(s.friends.points['npc.cook']).toBe(pts);
     expect(heartsOf(s, 'npc.cook')).toBe(hearts);
     // The call itself is M6-09's.
-    const t = createDemoState(5, 0);
+    const t = createDemoState(5, 0, 'slice');
     t.world = NO_SOLID;
     const m = createAvatar(t, 0, 0);
     friendFair(t, m);

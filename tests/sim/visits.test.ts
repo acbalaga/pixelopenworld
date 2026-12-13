@@ -27,7 +27,7 @@ function house(
   seed: number,
   friends = 1,
 ): { s: SimState; me: number; events: SimEvent[]; run: (n: number) => void } {
-  const s = createDemoState(seed, 0);
+  const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.region = 'dawnmeadow';
   s.home.house = 1;

@@ -1,3 +1,5 @@
+import { creatureTable, findCreature, requestTable, shopTable } from '../../content/registry';
+import { CREATURE_IDS } from '../../content/regionIndex';
 import { FARMING } from '../../content/balance/farming';
 import { HOMESTEAD } from '../../content/balance/housing';
 import { HUSBANDRY } from '../../content/balance/husbandry';
@@ -19,11 +21,8 @@ import { MAP_BALANCE, MAX_REVEAL_BLOCKS } from '../../content/balance/map';
 import { MOVEMENT } from '../../content/balance/movement';
 import { SHOP_BALANCE } from '../../content/balance/shop';
 import { ATTACKS } from '../../content/combat/attacks';
-import { CREATURES } from '../../content/creatures';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { ITEMS } from '../../content/items';
-import { SHOPS } from '../../content/dialogue';
-import { REQUESTS } from '../../content/requests';
 import { FIXTURES } from '../../content/world/fixtures';
 import { SKILLS } from '../../content/skills';
 import type { XpSource } from '../../content/skills/types';
@@ -194,7 +193,7 @@ const perEvent = (s: XpSource): number =>
 
 /** Things a first-time lump can key on: creatures, items, recipes and fixture kinds. */
 const FIRST_TIME_SUBJECTS =
-  Object.keys(CREATURES).length +
+  CREATURE_IDS.length +
   Object.keys(ITEMS).length +
   Object.keys(RECIPES).length +
   Object.keys(FIXTURES).length;
@@ -227,14 +226,14 @@ export function xpCeiling(skill: string, seconds: number): number {
 
 /** The most coin one kill of a creature can drop: the top of every coin entry in its table. */
 export function maxCoinPerKill(creature: string): number {
-  return (CREATURES[creature]?.drops ?? [])
+  return (findCreature(creature)?.drops ?? [])
     .filter((d) => d.item === 'item.coin')
     .reduce((n, d) => n + d.max, 0);
 }
 
 /** The most of an item one kill of a creature can drop. */
 export function maxItemPerKill(creature: string, item: string): number {
-  return (CREATURES[creature]?.drops ?? [])
+  return (findCreature(creature)?.drops ?? [])
     .filter((d) => d.item === item)
     .reduce((n, d) => n + d.max, 0);
 }
@@ -245,15 +244,16 @@ export const CHEST_COIN_TOTAL = Object.values(FIXTURES).reduce(
   0,
 );
 
-/** Coin paid by every request, each once. */
-export const REQUEST_COIN_TOTAL = Object.values(REQUESTS).reduce((n, r) => n + r.reward.coin, 0);
+/** Coin paid by every loaded request, each once. */
+const requestCoinTotal = (): number =>
+  Object.values(requestTable()).reduce((n, r) => n + r.reward.coin, 0);
 
 /**
  * The most coin shops can pay out in `seconds`: what they start with, what they earn back on
  * their regen timer, and what the player has paid them (their purse refills from purchases).
  */
 export function saleCeiling(seconds: number, spentOnPurchases: number): number {
-  const shops = Object.values(SHOPS);
+  const shops = Object.values(shopTable());
   const start = shops.reduce((n, s) => n + s.purse.start, 0);
   const regens = Math.floor(seconds / (SHOP_BALANCE.purseRegenEvery / TPS)) + 1;
   // The Fair Dealer Path (M3-08) doubles the top up. That ticket changes the factor here.
@@ -266,11 +266,11 @@ export function saleCeiling(seconds: number, spentOnPurchases: number): number {
  * migrated from before the ledger, which has no history to break down.
  */
 export function coinCeiling(seconds: number, kills: number, spentOnPurchases: number): number {
-  const perKill = Math.max(0, ...Object.keys(CREATURES).map(maxCoinPerKill));
+  const perKill = Math.max(0, ...Object.keys(creatureTable()).map(maxCoinPerKill));
   return (
     Math.max(kills, KILLS_PER_SECOND_MAX * seconds + COUNT_SLACK) * perKill +
     CHEST_COIN_TOTAL +
-    REQUEST_COIN_TOTAL +
+    requestCoinTotal() +
     saleCeiling(seconds, spentOnPurchases)
   );
 }

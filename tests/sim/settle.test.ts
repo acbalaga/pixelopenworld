@@ -15,7 +15,7 @@ const HOUR = 60 * MIN;
 const T0 = 1_000_000_000_000;
 
 function rig(): { s: SimState; me: number } {
-  const s = createDemoState(5, 0);
+  const s = createDemoState(5, 0, 'slice');
   s.world = { solidAt: () => 0 };
   const me = createAvatar(s, feetAt(20, 20).x, feetAt(20, 20).y);
   getComp(s.entities, me, 'skills')!.points['skill.mining'] = 15;

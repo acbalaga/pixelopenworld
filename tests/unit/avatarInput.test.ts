@@ -11,7 +11,7 @@ describe('touch to motion', () => {
   it('a thumb drag moves the avatar by the next sim tick (limit: 2 ticks)', () => {
     const touch = new TouchController(computeLayout(360, 800, false));
     const sampler = new InputSampler(touch);
-    const s = createDemoState(1, 0);
+    const s = createDemoState(1, 0, 'slice');
     s.world = { solidAt: () => 0 };
     const f = feetAt(5, 5);
     const id = createAvatar(s, f.x, f.y);

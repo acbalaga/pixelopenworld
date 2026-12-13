@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
 import { SAMPLE_REGION } from '../../src/content/world/regions/sample/spec';
 import { ROSTERS } from '../../src/content/world/rosters';

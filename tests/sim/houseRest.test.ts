@@ -16,7 +16,7 @@ function sleepIn(
   owned: number,
   pieces: { piece: string; x: number; y: number }[],
 ): number {
-  const s: SimState = createDemoState(11, 0);
+  const s: SimState = createDemoState(11, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.region = 'dawnmeadow';
   s.home.house = owned;

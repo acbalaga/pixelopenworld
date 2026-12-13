@@ -9,7 +9,7 @@ const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const evening = (MON + 2) * 86_400_000 + 21 * 3_600_000;
 
 it('abstract tick, full population at the evening peak', () => {
-  const s = createDemoState(7, 0);
+  const s = createDemoState(7, 0, 'slice');
   s.clock = { nowMs: evening, epochMs: evening - 10 * 86_400_000, tzOffsetMin: 0 };
   // Warm up to a populated, mid-activity crowd.
   for (let m = 0; m < 120; m++) {
