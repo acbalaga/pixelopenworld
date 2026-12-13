@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { SECURITY_HEADERS } from './src/shared/headers';
@@ -119,10 +119,54 @@ function serviceWorker(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [cloudflare(), worldFiles(), serviceWorker()],
+/**
+ * Writes `dist/chunk-report.json` next to the client output (never into it): every emitted JS
+ * chunk with its file name, whether it is an entry or a dynamic entry, the modules it holds (repo
+ * paths and their rendered sizes) and the chunks it imports. `tools/check-packs.ts` reads it to
+ * prove region packs stay out of the boot chunks (POW-M8-00); the Vite manifest lists only
+ * entries, not every module of a chunk, so it cannot answer that.
+ */
+function chunkReport(mode: string): Plugin {
+  return {
+    name: 'pow-chunk-report',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      if (this.environment?.name !== 'client' || !options.dir) return;
+      const root = process.cwd();
+      const rel = (id: string): string =>
+        posix
+          .normalize(id.replace(/\\/g, '/').replace(/^\0/, ''))
+          .replace(`${root.replace(/\\/g, '/')}/`, '');
+      const chunks = Object.values(bundle)
+        .filter((c) => c.type === 'chunk')
+        .map((c) => ({
+          file: c.fileName,
+          name: c.name,
+          isEntry: c.isEntry,
+          isDynamicEntry: c.isDynamicEntry,
+          facade: c.facadeModuleId ? rel(c.facadeModuleId) : null,
+          imports: c.imports,
+          dynamicImports: c.dynamicImports,
+          modules: Object.fromEntries(
+            Object.entries(c.modules).map(([id, m]) => [rel(id), m.renderedLength]),
+          ),
+        }))
+        .sort((a, b) => a.file.localeCompare(b.file));
+      writeFileSync(
+        join(options.dir, '..', 'chunk-report.json'),
+        `${JSON.stringify({ mode, chunks }, null, 1)}\n`,
+      );
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [cloudflare(), worldFiles(), serviceWorker(), chunkReport(mode)],
   define: {
     __SEAL_ENV__: JSON.stringify(sealEnv()),
+    // The slice pack (the developer and test map) ships in dev and in `--mode e2e` builds, never
+    // in a production build (POW-M8-00; tools/check-packs.ts fails a production build that has it).
+    __SLICE_PACK__: JSON.stringify(mode !== 'production'),
     __APP_VERSION__: JSON.stringify(gitSha()),
     // UTC, to the minute, so a refreshed page can be told apart from a stale one.
     __BUILD_TIME__: JSON.stringify(new Date().toISOString().slice(5, 16).replace('T', ' ')),
@@ -138,5 +182,18 @@ export default defineConfig({
         .replace("connect-src 'self'", "connect-src 'self' ws://127.0.0.1:* ws://localhost:*"),
     },
   },
-  build: { target: 'es2022', sourcemap: false },
-});
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Each region's content pack is a chunk of its own, named for its region, so the budget
+        // check and the pack check can find it (POW-M8-00).
+        chunkFileNames: (chunk: { facadeModuleId?: string | null }): string => {
+          const m = /content\/regions\/([a-z0-9_]+)\/pack\.ts$/.exec(chunk.facadeModuleId ?? '');
+          return m ? `assets/region-${m[1]}-[hash].js` : 'assets/[name]-[hash].js';
+        },
+      },
+    },
+  },
+}));

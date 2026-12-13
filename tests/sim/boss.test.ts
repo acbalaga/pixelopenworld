@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_BOSS } from '../../src/content/creatures/bosses/sample';
+import { SAMPLE_BOSS } from '../../src/content/regions/slice/boss';
 import { createAvatar } from '../../src/sim/avatar';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import { emit, type SimEvent } from '../../src/sim/kernel/events';

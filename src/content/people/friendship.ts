@@ -1,26 +1,14 @@
 import type { Season } from '../balance/time';
-import { FRIENDS_A } from './friendshipA';
-import { FRIENDS_B } from './friendshipB';
-import type { FriendDef, UnlockDef } from './friendshipTypes';
+import type { FriendDef } from './friendshipTypes';
 
 export type * from './friendshipTypes';
 
 /**
- * The text and unlock data for every named person's five hearts (POW-M6-09, design/13 section 7).
- * The rules and numbers are in `sim/friendship.ts` and `balance/people.ts`; the likes are on the
- * person in `people/index.ts`. Text only here: nothing explains anything about the hidden layer.
+ * Friendship keys and text helpers (POW-M6-09, design/13 section 7). The rules and numbers are in
+ * `sim/friendship.ts` and `balance/people.ts`. Each person's five hearts of text is region content
+ * (POW-M8-00): Dawnmeadow's is in its pack (`regions/dawnmeadow/people/friendship.ts`), and its
+ * strings come with the pack. Nothing here explains anything about the hidden layer.
  */
-export const FRIEND_LIST: readonly FriendDef[] = [...FRIENDS_A, ...FRIENDS_B];
-
-export const FRIENDS: Readonly<Record<string, FriendDef>> = Object.fromEntries(
-  FRIEND_LIST.map((f) => [f.npc, f]),
-);
-
-/** The morning gift a partner leaves, one per day: the goods the partner makes or finds. */
-export const PARTNER_GIFTS: Readonly<Record<string, { item: string; qty: number }>> = {
-  'npc.carpenter': { item: 'item.oak_plank', qty: 1 },
-  'npc.tinker': { item: 'item.spark_flint', qty: 1 },
-};
 
 export const SEASON_KEYS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
@@ -33,22 +21,21 @@ export const friendFlag = (npc: string, what: string): string => `fr.${slugOf(np
 /** The string key of a line of the friendship content. */
 export const friendKey = (npc: string, what: string): string => `fr.${slugOf(npc)}.${what}`;
 
-/** The unlock of a person at a threshold, if there is one. */
-export const unlockAt = (npc: string, at: number): UnlockDef | undefined =>
-  FRIENDS[npc]?.unlocks.find((u) => u.at === at);
+/** The choices every person's friendship talk shares, for the dialogue string table. */
+export const FRIEND_BASE_STRINGS: Readonly<Record<string, string>> = {
+  'fr.c_go_on': 'Go on.',
+  'fr.c_yes': 'Yes. I would like us to share a home.',
+  'fr.c_not_yet': 'Not just yet.',
+  'fr.c_end_yes': 'Yes. I am sure.',
+  'fr.c_end_no': 'No. Forget I asked.',
+  'fr.end_sure':
+    'If that is what you want, I will listen. Nothing is lost, and we stay friends. Are you sure?',
+};
 
-/** Every string of the friendship content by its key, for the dialogue string table. */
-export function friendStrings(): Record<string, string> {
-  const out: Record<string, string> = {
-    'fr.c_go_on': 'Go on.',
-    'fr.c_yes': 'Yes. I would like us to share a home.',
-    'fr.c_not_yet': 'Not just yet.',
-    'fr.c_end_yes': 'Yes. I am sure.',
-    'fr.c_end_no': 'No. Forget I asked.',
-    'fr.end_sure':
-      'If that is what you want, I will listen. Nothing is lost, and we stay friends. Are you sure?',
-  };
-  for (const f of FRIEND_LIST) {
+/** Every string of a region's friendship content by its key, for its pack's dialogue strings. */
+export function friendStrings(list: readonly FriendDef[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of list) {
     const n = f.npc;
     for (const k of ['loved', 'liked', 'neutral', 'disliked'] as const)
       out[friendKey(n, `gift_${k}`)] = f.reply[k];

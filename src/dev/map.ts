@@ -1,4 +1,4 @@
-import { registerBootPacks } from '../content/packs';
+import { PACK_REGIONS, packs } from '../platform/world/packs';
 import { findCreature } from '../content/registry';
 import manifestJson from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
@@ -96,7 +96,8 @@ async function fetchChunks(region: string, files: { file: string }[], dir = ''):
 
 /** `/dev/map`: pan and zoom the baked world, toggle layers and overlays, edit stamps. */
 export async function startMapPage(): Promise<void> {
-  registerBootPacks();
+  // The dev map shows every region, so it loads every pack this build carries.
+  await packs.loadAll(PACK_REGIONS);
   const main = mountDevPage('World map');
   main.id = 'pow-dev-map';
   const atlas: Atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl });

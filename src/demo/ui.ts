@@ -1,4 +1,4 @@
-import { registerBootPacks } from '../content/packs';
+import { packs } from '../platform/world/packs';
 // Temporary demo for M0-09: pixel HUD text, on-screen controls, and a clear text dialogue sheet.
 //   ?text=1.6  start with a text scale
 import coreUrl from '../../baked/atlas-core.png?url';
@@ -46,7 +46,7 @@ const LABELS: Record<string, string> = {
 };
 
 export async function startUiDemo(canvas: HTMLCanvasElement): Promise<void> {
-  registerBootPacks();
+  await packs.load('dawnmeadow');
   const m = await loadBakedManifest<Manifest & { fonts: typeof FONTS }>();
   const atlas = await loadAtlas(m, { core: coreUrl, ui: uiUrl });
   const uiImage = atlas.image(atlas.frame('ui.panel', 'base')) as HTMLImageElement;

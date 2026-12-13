@@ -12,8 +12,8 @@ import {
   type PacingCategory,
 } from '../../src/content/balance/pacing';
 import { POIS, REQUESTS } from '../../tests/support/content';
-import { ROAMERS } from '../../src/content/creatures/roamers';
-import { THREADS } from '../../src/content/requests/threads';
+import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
+import { THREADS } from '../../src/content/regions/dawnmeadow/requests/threads';
 import { TRIALS } from '../../src/content/skills';
 import { SINGULARS } from '../../src/content/singulars';
 import { ROUTES } from '../../src/content/world/routes';

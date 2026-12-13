@@ -7,7 +7,7 @@ import { chooseNext, crowdOf, newCrowd, travelersSystem } from '../../src/sim/tr
 import { hash01, standPx, travelerViews } from '../../src/sim/travelers/entities';
 import { identitiesOf } from '../../src/sim/travelers/generate';
 import { PLACE_LIST } from '../../src/sim/travelers/lists';
-import { PLACES } from '../../src/content/people/places';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
 
 const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const EVENING = (MON + 2) * 86_400_000 + 20 * 3_600_000;

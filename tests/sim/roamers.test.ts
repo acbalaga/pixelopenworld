@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROAMERS } from '../../src/content/creatures/roamers';
+import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { kill } from '../../src/sim/combat/fighter';
 import { getComp } from '../../src/sim/kernel/entities';

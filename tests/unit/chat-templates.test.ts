@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '../../src/content/chat/types';
-import { RUMORS } from '../../src/content/chat/rumors';
+import { RUMORS } from '../../src/content/regions/dawnmeadow/chat/rumors';
 import { EXCHANGES, TEMPLATES } from '../../src/content/chat/templates';
 import { validateShippedChat } from '../../src/content/chat/validate';
 import { HAND_TUNED } from '../../src/content/travelers/handTuned';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem, pairPool, templatesFor } from '../../src/sim/chat/engine';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { TIME, type Weather } from '../../src/content/balance/time';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { px } from '../../src/sim/kernel/fixed';

@@ -11,8 +11,8 @@ import { HEARTHFORD, TOWN_PARTS } from '../../src/content/world/stamps/hearthfor
 import { WAKE_IDS } from '../../src/content/world/wake';
 import { CHUNK_TILES, decodeChunk } from '../../src/sim/world/chunk';
 import { bakeRegion, type WorldFiles } from '../../tools/bake-world/bake';
-import { rosterSpawnerKinds } from '../../src/content/creatures/zoneSpawners';
-import { ROAMERS } from '../../src/content/creatures/roamers';
+import { rosterSpawnerKinds } from '../../src/content/regions/dawnmeadow/creatures/zoneSpawners';
+import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
 import { ROSTERS } from '../../src/content/world/rosters';
 import {
   MIN_LANDMARK_HEIGHT,

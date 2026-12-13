@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CREATURES, NPCS } from '../support/content';
-import { PLACES } from '../../src/content/people/places';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
 import { SKILLS } from '../../src/content/skills';
 import { HAND_TUNED } from '../../src/content/travelers/handTuned';
 import { GUILDS } from '../../src/content/travelers/guilds';

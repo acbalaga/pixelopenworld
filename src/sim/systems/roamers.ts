@@ -6,7 +6,7 @@ import { currentRegion } from '../region';
  * Pure of everything but the clock, so the route is the same every day and a test can ask where
  * it is at any minute.
  */
-import { type RoamerDef } from '../../content/creatures/roamers';
+import type { RoamerDef } from '../../content/creatures/types';
 import { getComp, query } from '../kernel/entities';
 import { px } from '../kernel/fixed';
 import type { SimState } from '../state';

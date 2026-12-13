@@ -1,9 +1,9 @@
 import { SPAWNS } from '../../src/content/balance/world';
 import { CREATURES, SPAWNERS } from '../../tests/support/content';
-import { ROAMERS } from '../../src/content/creatures/roamers';
+import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
 import { routeAt } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';
-import { zoneSpawnerKind } from '../../src/content/creatures/zoneSpawners';
+import { zoneSpawnerKind } from '../../src/content/regions/dawnmeadow/creatures/zoneSpawners';
 import { ROSTERS } from '../../src/content/world/rosters';
 import type { RegionSpec, TilePoint } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';

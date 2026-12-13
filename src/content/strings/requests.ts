@@ -1,11 +1,15 @@
-import { authoredStrings } from '../requests/dawnmeadow';
+import { onPackRegistered } from '../registry';
 /**
  * Request text (M3-11): titles at most 24 characters, the asker's own words, one line per way to
  * finish, and the templates the log and the board fill in. Plain voices, nothing about the
  * world's hidden layer. No em dashes.
  */
-export const REQUEST_STRINGS: Readonly<Record<string, string>> = {
-  ...authoredStrings(),
+const TABLE: Record<string, string> = {
+  // The choices every request giver shares. Each region's requests bring their own lines in their
+  // pack, added when the pack is registered (POW-M8-00).
+  'dlg.c_work': 'Is there any work for me?',
+  'dlg.c_more': 'Anything else?',
+  'dlg.rq.work': 'There is always something. Ask.',
   // Pests in the meadow (the first request).
   'request.clear_pests.title': 'Pests in the meadow',
   'request.clear_pests.ask':
@@ -113,3 +117,16 @@ export const REQUEST_STRINGS: Readonly<Record<string, string>> = {
   'request.standing.defeat.ask': 'The {what} are getting bold. Put {n} down and tell the board.',
   'request.standing.defeat.way': 'Put them down',
 };
+
+/** Adds a pack's strings to a table. A key the table already has keeps its text. */
+export function addPackStrings(
+  table: Record<string, string>,
+  add: Readonly<Record<string, string>>,
+): void {
+  for (const [k, v] of Object.entries(add)) if (!(k in table)) table[k] = v;
+}
+
+onPackRegistered((p) => addPackStrings(TABLE, p.strings.requests));
+
+/** Request text: the shared lines and those of every registered pack. */
+export const REQUEST_STRINGS: Readonly<Record<string, string>> = TABLE;

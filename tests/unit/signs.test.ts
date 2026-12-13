@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PLACED_SIGNS, SIGN_IDS, signKind } from '../../src/content/pois/signs';
+import { SIGN_IDS, signKind } from '../../src/content/pois/signs';
+import { PLACED_SIGNS } from '../../src/content/world/regions/dawnmeadow/signs';
 import { SIGN_STRINGS } from '../../src/content/strings/signs';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';

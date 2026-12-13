@@ -102,6 +102,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node tools/check-bundle.mjs
+      - run: npm run check:packs
       - run: npm run check:dev
       - run: npm run check:seal
       - run: npm run check:pwa
@@ -125,7 +126,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # The e2e build: production plus the slice pack the smoke specs open (POW-M8-00). The
+      # deploy build stays a plain production build.
+      - run: npm run build:e2e
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
         env:

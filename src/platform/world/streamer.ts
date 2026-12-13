@@ -5,6 +5,22 @@ import type { TileWorld } from '../../sim/world/world';
 import type { ManifestFile, RegionManifest } from './chunkSource';
 import type { ChunkLoader } from './loader';
 
+/** What the streamer needs of the pack loader (`platform/world/packs`). */
+export interface PackGate {
+  load(region: string): Promise<void>;
+}
+
+export interface StreamerOptions {
+  /**
+   * Region content (POW-M8-00): a chunk joins the world only once its region's pack is registered.
+   * The pack fetch starts when the loaded window first reaches a chunk of that region, beside the
+   * chunk's own fetch, so it is in hand before the avatar can step there.
+   */
+  packs?: PackGate;
+  /** The region a chunk's content belongs to. Defaults to the manifest's region. */
+  regionOf?: (cx: number, cy: number) => string;
+}
+
 /**
  * Keeps the tile world equal to the loaded window around the avatar (M4-03): 5 x 5 chunks, fetched
  * and decoded off the main thread, the nearest and the ones ahead of travel first, with a few
@@ -33,8 +49,18 @@ export class ChunkStreamer {
     private readonly loader: ChunkLoader,
     readonly manifest: RegionManifest,
     private readonly world: TileWorld,
+    private readonly options: StreamerOptions = {},
   ) {
     for (const f of manifest.files) this.index.set(chunkKey(f.cx, f.cy), f);
+  }
+
+  /** Fetches a chunk and, beside it, its region's pack. Resolves with the chunk once both are in. */
+  private fetch(f: ManifestFile): Promise<Chunk> {
+    const chunk = this.loader.load(this.manifest.region, f);
+    const packs = this.options.packs;
+    if (!packs) return chunk;
+    const region = this.options.regionOf?.(f.cx, f.cy) ?? this.manifest.region;
+    return Promise.all([chunk, packs.load(region)]).then(([c]) => c);
   }
 
   /** True for chunk coordinates outside the region. */
@@ -93,7 +119,8 @@ export class ChunkStreamer {
       const key = chunkKey(c.cx, c.cy);
       const f = this.index.get(key);
       if (!f || this.world.chunk(c.cx, c.cy) || this.inflight.has(key)) continue;
-      // A failed chunk is tried again after a pause, so a dropped connection recovers by itself.
+      // A failed chunk (or pack) is tried again after a pause, so a dropped connection recovers by
+      // itself. Until then the chunk is not there, and the avatar waits at its edge.
       if ((this.failed.get(key) ?? 0) > this.tick) {
         wantsMore = true;
         continue;
@@ -104,7 +131,7 @@ export class ChunkStreamer {
       }
       this.inflight.add(key);
       wantsMore = true;
-      void this.loader.load(this.manifest.region, f).then(
+      void this.fetch(f).then(
         (chunk) => {
           this.inflight.delete(key);
           // The avatar may have moved on while it was in flight.
@@ -128,7 +155,8 @@ export class ChunkStreamer {
 
   /**
    * Loads the active window around a chunk the avatar is about to be moved to (Waystone travel),
-   * so it lands on ground that is there. Chunks already in, or in flight, are left alone.
+   * so it lands on ground that is there, with the pack of the region it lands in registered.
+   * Chunks already in, or in flight, are left alone.
    */
   async preload(cx: number, cy: number): Promise<void> {
     const jobs: Promise<void>[] = [];
@@ -137,7 +165,7 @@ export class ChunkStreamer {
       const f = this.index.get(key);
       if (!f || this.world.chunk(c.cx, c.cy)) continue;
       jobs.push(
-        this.loader.load(this.manifest.region, f).then((chunk) => {
+        this.fetch(f).then((chunk) => {
           if (this.world.chunk(chunk.cx, chunk.cy)) return;
           this.world.set(chunk);
           this.fetched++;

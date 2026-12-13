@@ -1,7 +1,10 @@
-import { DAWNMEADOW_POIS, poiChest } from '../../../pois/dawnmeadow';
+import { poiChest } from '../../../pois/types';
+import { DAWNMEADOW_POIS } from '../../../regions/dawnmeadow/pois/pois';
 import { PAGE_SITES, REQUEST_VIGILS } from '../../../pois/requestSites';
-import { PLACED_SIGNS, signKind } from '../../../pois/signs';
-import { BEE_DOOR, DUNGEON_SECRETS, REGION_SECRETS } from '../../../pois/secrets';
+import { signKind } from '../../../pois/signs';
+import { PLACED_SIGNS } from './signs';
+import { BEE_DOOR, DUNGEON_SECRETS } from '../../../pois/secrets';
+import { REGION_SECRETS } from '../../../regions/dawnmeadow/pois/secrets';
 import { FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { DAWNMEADOW_PENDING_DISCOVERABLES } from '../../../pois/pending';
 import { DAWNMEADOW_CLUSTERS } from './clusters';
@@ -16,54 +19,12 @@ import { HEARTHFORD_SIZE, TOWN_PARTS } from '../../stamps/hearthford';
 import { DAWNMEADOW_WAKE_POINTS, WAKE_IDS } from '../../wake';
 import { WAYSTONES } from '../../waystones';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { CHUNKS, ZONE_OF } from './zones';
 
 /*
  * Dawnmeadow (POW-M4-04, regions/01-dawnmeadow). 12 x 12 chunks. This file is authoritative for
  * coordinates; the region doc is authoritative for intent, names and counts.
  */
-
-/** The map sketch: one letter per chunk (regions/01 section 2). */
-const CHUNKS = [
-  '^^^^^^^^^^^^',
-  'CCCssSssr^^^',
-  'CCcsssssrm^^',
-  'FFcdddsrMmm~',
-  'TFFddhhrmmmE',
-  'TFFdhHHrmmmE',
-  'TFddhHHrmmRE',
-  'FFdddhhrrRRE',
-  'FdddddddrRR~',
-  '~ddddddrRR~~',
-  '~~dd~~~RR~~~',
-  '~~~~~~~~~~~~',
-];
-
-/**
- * Spawn zones by sketch letter (regions/01 section 3). Settlements (H, M, S), the river, the pass,
- * the coast road, the cliffs and the sea have none.
- */
-const ZONE_OF: Record<string, { id: string; roster: string }> = {
-  h: { id: 'commons', roster: 'roster.dm_commons' },
-  m: { id: 'millbrook_fields', roster: 'roster.dm_millbrook_fields' },
-  d: { id: 'hollow_downs', roster: 'roster.dm_hollow_downs' },
-  R: { id: 'reedmouth', roster: 'roster.dm_reedmouth' },
-  s: { id: 'stonecrop', roster: 'roster.dm_stonecrop' },
-  F: { id: 'fernside', roster: 'roster.dm_fernside' },
-  C: { id: 'cairnmoor', roster: 'roster.dm_cairnmoor' },
-  c: { id: 'cairnmoor', roster: 'roster.dm_cairnmoor' },
-};
-
-/** Each spawn zone's roster, by zone id (POW-M7-06: Patrol fights a zone's roster). */
-export const ZONE_ROSTERS: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.values(ZONE_OF).map((z) => [z.id, z.roster]),
-);
-
-/** The spawn zone id (`cairnmoor`, `stonecrop`, ...) the region tile (tx, ty) falls in, or null (POW-M6-06: the moor and the crags). */
-export function zoneIdAtTile(tx: number, ty: number): string | null {
-  const row = CHUNKS[Math.floor(ty / 32)];
-  const letter = row?.[Math.floor(tx / 32)];
-  return (letter && ZONE_OF[letter]?.id) || null;
-}
 
 /** One square zone per sketch chunk that has a roster, named for its zone and chunk. */
 function zones(): SpawnZone[] {

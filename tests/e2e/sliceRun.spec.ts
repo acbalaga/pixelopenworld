@@ -74,9 +74,9 @@ test('slice run: create, take the request, fight, turn in, cook, reload', async 
   await face(page, 'KeyS');
   for (let i = 1; i <= 4; i++) {
     await page.evaluate(() =>
-      (window as unknown as { __pow: { spawnFoeAhead(id: string): void } }).__pow.spawnFoeAhead(
-        'creature.mossling',
-      ),
+      (
+        window as unknown as { __pow: { spawnFoeAhead(id: string): Promise<void> } }
+      ).__pow.spawnFoeAhead('creature.mossling'),
     );
     await expect
       .poll(

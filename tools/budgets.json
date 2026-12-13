@@ -1,4 +1,5 @@
 {
   "bootJsGzipBytes": 819200,
-  "shellJsGzipBytes": 20480
+  "shellJsGzipBytes": 20480,
+  "regionPackJsGzipBytes": 122880
 }

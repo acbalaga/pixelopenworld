@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { PIT } from '../../src/content/balance/travelers';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { createAvatar } from '../../src/sim/avatar';
 import { px } from '../../src/sim/kernel/fixed';
 import { startBout } from '../../src/sim/pitBouts';

@@ -3,7 +3,7 @@ import { CHAT } from '../../src/content/balance/chat';
 import { CREATURES } from '../support/content';
 import { GLYPHS } from '../../src/content/chat/glyphs';
 import { DUNGEON_NAMES, PLACE_NAMES } from '../../src/content/chat/names';
-import { RUMORS } from '../../src/content/chat/rumors';
+import { RUMORS } from '../../src/content/regions/dawnmeadow/chat/rumors';
 import { EXCHANGES, TEMPLATES } from '../../src/content/chat/templates';
 import {
   validateChat,

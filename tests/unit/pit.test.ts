@@ -2,11 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PIT } from '../../src/content/balance/travelers';
-import { PIT_RUMORS } from '../../src/content/chat/rumorsPit';
-import { RUMORS } from '../../src/content/chat/rumors';
+import { PIT_RUMORS } from '../../src/content/regions/dawnmeadow/chat/rumorsPit';
+import { RUMORS } from '../../src/content/regions/dawnmeadow/chat/rumors';
 import { validateShippedChat } from '../../src/content/chat/validate';
-import { PLACES } from '../../src/content/people/places';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { STAMPS } from '../../src/content/world/stamps';
@@ -168,10 +168,10 @@ describe('the Pit as baked', () => {
 describe('nothing else needs the Pit', () => {
   const ALLOWED = [
     'balance/travelers.ts',
-    'chat/rumorsPit.ts',
-    'chat/rumors.ts',
-    'people/places.ts',
-    'people/placeSpots.ts',
+    'regions/dawnmeadow/chat/rumorsPit.ts',
+    'regions/dawnmeadow/chat/rumors.ts',
+    'regions/dawnmeadow/people/places.ts',
+    'regions/dawnmeadow/people/placeSpots.ts',
     'regionIndex.ts',
     'world/fixtures.ts',
     'world/stamps/dawnmeadow.ts',

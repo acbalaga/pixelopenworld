@@ -1,12 +1,11 @@
 import { HAND_TUNED } from '../travelers/handTuned';
 import { ACTIVITIES, ARCHETYPES, TIE_KINDS, VOICE_IDS } from '../travelers/types';
 import { isBlocked } from '../travelers/blocklist';
-import { PLACES } from '../people/places';
+import { findPlace, rumorList } from '../registry';
 import { DUNGEONS } from '../world/dungeons';
 import { GLYPHS } from './glyphs';
 import { DUNGEON_NAMES, PLACE_NAMES, UNBAKED_NAMES } from './names';
 import { SLOTS_BY_TRIGGER } from './slots';
-import { RUMORS } from './rumors';
 import {
   LETTERS,
   LETTER_KINDS,
@@ -208,7 +207,7 @@ export function validateChat(c: ChatContent): string[] {
       if (!HAND_TUNED.some((x) => x.handle === h)) errors.push(`${w}: handle ${h}`);
     for (const a of t.when?.doing ?? [])
       if (!(ACTIVITIES as readonly string[]).includes(a)) errors.push(`${w}: doing ${a}`);
-    for (const pl of t.when?.place ?? []) if (!PLACES[pl]) errors.push(`${w}: place ${pl}`);
+    for (const pl of t.when?.place ?? []) if (!findPlace(pl)) errors.push(`${w}: place ${pl}`);
   }
   // Banter is carried by the exchanges, so it needs no single-line template.
   for (const cat of CATEGORIES)
@@ -282,7 +281,7 @@ export function validateChat(c: ChatContent): string[] {
   validateLetters(c.letters ?? [], errors, glyphIds);
   validateScenes(c.scenes ?? [], errors, glyphIds, new Set(c.exchanges.map((x) => x.id)));
   for (const id of Object.keys(PLACE_NAMES))
-    if (!PLACES[id]) errors.push(`place name ${id}: no such place`);
+    if (!findPlace(id)) errors.push(`place name ${id}: no such place`);
   for (const id of Object.keys(DUNGEON_NAMES))
     if (!DUNGEONS[id]) errors.push(`dungeon name ${id}: no such dungeon`);
   return errors;
@@ -295,7 +294,7 @@ export const validateShippedChat = (): string[] =>
     exchanges: EXCHANGES,
     voices: VOICES,
     glyphs: GLYPHS,
-    rumors: RUMORS,
+    rumors: rumorList(),
     scenes: SCENES,
     wake: [...WAKE.grumpy, ...WAKE.friendly].map((r) => r.text),
     letters: LETTERS,

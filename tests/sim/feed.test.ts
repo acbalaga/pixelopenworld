@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPERAMENT as TB } from '../../src/content/balance/temperament';
 import { CREATURES } from '../support/content';
-import { FEEDS } from '../../src/content/creatures/interactions';
+import { FEEDS } from '../../src/content/regions/dawnmeadow/creatures/interactions';
 import { ITEMS } from '../../src/content/items';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';

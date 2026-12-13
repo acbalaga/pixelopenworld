@@ -1,4 +1,3 @@
-import { registerBootPacks } from '../content/packs';
 import { findCreature, findNpc, npcTable } from '../content/registry';
 // Temporary demo: the 3 x 3 chunk test map with the sim avatar and three practice creatures.
 // Walk, fight (Flow or Classic, button top right), dodge with the button or Space, lock by tapping.
@@ -155,6 +154,9 @@ import { showRecover, showUnsupported } from '../ui/dom/saveNotices';
 import { showWelcomeBack } from '../ui/dom/welcomeBack';
 import { patrolNotice } from '../ui/menu/patrolModel';
 import { capTicks, settle, type SettleReport } from '../sim/settle';
+import { packs, settleWhenPacksLoad } from '../platform/world/packs';
+import { WELCOME_STRINGS } from '../content/strings/welcome';
+import { CROWD_HOME, indexed } from '../content/regionIndex';
 import { showSleepCard } from '../ui/dom/sleepCard';
 import { wake as wakeNow } from '../sim/automation/sleep';
 import { clockView } from '../ui/menu/model';
@@ -183,7 +185,6 @@ import { singularBanner } from '../ui/menu/singularModel';
 import { MAP_STRINGS } from '../content/strings/map';
 import { travelBlock } from '../sim/systems/waystones';
 import { MapImage } from '../render/mapImage';
-import { REGIONS } from '../content/world/regions';
 import { countRevealed } from '../sim/world/fog';
 import { mapPercentOf, requestMarks } from '../ui/menu/mapModel';
 import {
@@ -290,8 +291,6 @@ function state0Avatar(st: SimState): { handle: string } | null {
 }
 
 export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
-  // Region content (POW-M8-00): every pack is registered before anything reads it.
-  registerBootPacks();
   const params = new URLSearchParams(location.search);
   // Installable and offline (M2-05). The note says a new build took over since the last launch.
   registerServiceWorker();
@@ -313,6 +312,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
     }
   >().then(async (m) => ({ m, atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl }) }));
+  // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
+  // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
+  // reads them. Offline they come from the service worker's precache.
+  const packsP = packs.loadAll([CROWD_HOME, regionId]).then((missing) => {
+    if (missing.length > 0) throw new Error(`region content did not load: ${missing.join(', ')}`);
+  });
   const regionP = browserLoader().then(async (loader) => ({
     loader,
     regionManifest: await loader.manifest(regionId),
@@ -320,6 +325,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Neither is awaited on the unsupported-browser path below; keep a failure there quiet.
   artP.catch(() => undefined);
   regionP.catch(() => undefined);
+  packsP.catch(() => undefined);
   if (savesWanted) {
     // A browser that cannot keep a safe save says so. It never stores one in the clear.
     const support = await checkSaveSupport();
@@ -358,6 +364,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     : null;
   // Fetch the seal material now, while online, so an import at the title works with no network.
   if (savesWanted) void warmSealMaterial();
+  await packsP;
   let loaded = null as Awaited<ReturnType<SaveManager['load']>>;
   let loadFailed = false;
   if (saves) {
@@ -393,7 +400,21 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     if (!st.complete) void loader.prefetch(regionManifest).catch(() => {});
   });
   const world = new TileWorld();
-  const streamer = new ChunkStreamer(loader, regionManifest, world);
+  // No chunk is put in the world before its region's pack is registered (POW-M8-00). There are no
+  // borders between baked regions yet, so dev builds can fake one for tests: `?packborder=
+  // whisperwood@12` treats chunks from column 12 east as Whisperwood's.
+  const border = import.meta.env.DEV
+    ? /^([a-z][a-z0-9_]*)@(\d+)$/.exec(params.get('packborder') ?? '')
+    : null;
+  const streamer = new ChunkStreamer(loader, regionManifest, world, {
+    packs,
+    ...(border
+      ? {
+          regionOf: (cx: number): string =>
+            cx >= Number(border[2]) ? (border[1] as string) : regionManifest.region,
+        }
+      : {}),
+  });
   const worldW = regionManifest.chunks.w * CHUNK_TILES * TILE_PX;
   const worldH = regionManifest.chunks.h * CHUNK_TILES * TILE_PX;
 
@@ -795,21 +816,33 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Time away (POW-M7-07): the Routines work the gap at the offline efficiency, then one panel.
   const lastSession = mergeClockMemory(timeMemory, readDeviceClock());
   if (restored && lastSession) {
-    const granted = clock.claimOffline((capTicks(state) / 30) * 1000);
-    // A sleep that was running when the game closed settles from where it began (M7-14).
-    const from = state.automation.sleep?.from ?? lastSession.lastTrustedNow;
-    const away = settle(state, from, lastSession.lastTrustedNow + granted);
-    const worked = away.workers.length > 0 || away.patrol !== undefined;
-    if (worked) lastAwayMs = away.awayMs;
+    // Settlement reads the crowd's home and this region (POW-M8-00). Boot has already loaded both
+    // packs; if one were missing, time away would not be counted this session, nothing would be
+    // guessed, and the System channel would say so.
+    const away = await settleWhenPacksLoad(
+      packs,
+      [CROWD_HOME, state.region],
+      () => {
+        const granted = clock.claimOffline((capTicks(state) / 30) * 1000);
+        // A sleep that was running when the game closed settles from where it began (M7-14).
+        const from = state.automation.sleep?.from ?? lastSession.lastTrustedNow;
+        return settle(state, from, lastSession.lastTrustedNow + granted);
+      },
+      () => router.post({ lane: 'chat', channel: 'system', text: WELCOME_STRINGS.deferred }),
+    );
+    const worked = away !== null && (away.workers.length > 0 || away.patrol !== undefined);
+    if (away && worked) lastAwayMs = away.awayMs;
     // Nobody on a Routine or on Patrol means nothing to report: the game just opens.
-    if (worked && away.awayMs >= A.welcome.minMinutes * 60_000) {
+    if (away && worked && away.awayMs >= A.welcome.minMinutes * 60_000) {
       reportBoot('title');
       await showWelcomeBack(root, away, capTicks(state) / A.hourTicks);
     }
-    collectAll(state, who);
-    // Still asleep: wake in the bed once the time is up, else show the card again.
-    const sl = state.automation.sleep;
-    if (sl && clock.trustedNow() >= sl.until) wakeNow(state, who);
+    if (away) {
+      collectAll(state, who);
+      // Still asleep: wake in the bed once the time is up, else show the card again.
+      const sl = state.automation.sleep;
+      if (sl && clock.trustedNow() >= sl.until) wakeNow(state, who);
+    }
   }
   if (wake) {
     const a = state.entities.comps.avatar[who];
@@ -1290,7 +1323,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   };
   const mapCtx = {
     region: regionId,
-    regionName: REGIONS.find((r) => r.id === regionId)?.name ?? regionId,
+    regionName: indexed('region', regionId)?.name ?? regionId,
     chunks: regionManifest.chunks,
     landmarks: regionManifest.landmarks ?? [],
     waystones: regionManifest.waystones ?? [],
@@ -1735,6 +1768,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         command: (c) => pendingCommands.push(c),
         patrolStopBy: () => patrolStopBy,
         say: (from, text) => router.post({ lane: 'chat', from, text, channel: 'world' }),
+        loadPack: (region) => packs.load(region),
       }),
     );
   }

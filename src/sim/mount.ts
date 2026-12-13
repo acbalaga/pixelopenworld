@@ -1,7 +1,7 @@
 import { MOVEMENT } from '../content/balance/movement';
 import { TAMING as T } from '../content/balance/taming';
 import { Terrain } from '../content/world/tileset';
-import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/spec';
+import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/zones';
 import { getComp, type EntityId } from './kernel/entities';
 import { SUBPX } from './kernel/fixed';
 import type { SimState } from './state';

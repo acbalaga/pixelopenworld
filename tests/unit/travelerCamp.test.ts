@@ -6,8 +6,8 @@ import { chooseNext, crowdOf, newCrowd, travelersSystem } from '../../src/sim/tr
 import { standPx, travelerViews } from '../../src/sim/travelers/entities';
 import { identitiesOf } from '../../src/sim/travelers/generate';
 import { PLACE_LIST } from '../../src/sim/travelers/lists';
-import { PLACES } from '../../src/content/people/places';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { CAMP } from '../../src/content/balance/travelers';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { STAMPS } from '../../src/content/world/stamps';

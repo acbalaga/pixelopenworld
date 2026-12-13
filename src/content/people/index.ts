@@ -1,5 +1,5 @@
 import type { DayPhase, Weather } from '../balance/time';
-export type { PlaceDef } from './places';
+export type { PlaceDef, PlaceSpot } from './placeTypes';
 
 /**
  * People types (POW-M4-12): where each lives and works, where they are at each hour and in bad

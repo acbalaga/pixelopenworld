@@ -5,7 +5,7 @@ import {
   SLICE_PACK,
   WHISPERWOOD_PACK,
   registerBootPacks,
-} from '../../src/content/packs';
+} from '../support/packs';
 import {
   creatureDef,
   creatureTable,
@@ -31,6 +31,7 @@ const empty = (region: string): RegionPack => ({
   pois: { defs: {}, secrets: [] },
   dialogue: { npcs: {}, shops: {}, dialogues: {} },
   chat: { rumors: [], mapRumors: {} },
+  strings: { requests: {}, dialogue: {} },
 });
 
 describe('the content registry (POW-M8-00)', () => {

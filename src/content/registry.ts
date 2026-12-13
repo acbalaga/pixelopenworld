@@ -1,19 +1,14 @@
 import type { BossDef } from './creatures/bosses/types';
-import type { FeedDef } from './creatures/interactions';
-import type { RoamerDef } from './creatures/roamers';
-import type { CreatureDef, SpawnerDef } from './creatures/types';
+import type { CreatureDef, FeedDef, RoamerDef, SpawnerDef } from './creatures/types';
 import type { Rumor } from './chat/types';
 import type { Dialogue, NpcDef, ShopDef } from './dialogue/types';
 import type { FriendDef } from './people/friendshipTypes';
 import type { PersonDef } from './people/index';
-import type { PlaceDef } from './people/places';
-import type { PlaceSpot } from './people/placeSpots';
-import type { SecretDef } from './pois/secrets';
-import type { PoiDef } from './pois/types';
-import type { ThreadDef } from './requests/threads';
-import type { RequestDef } from './requests/types';
+import type { PlaceDef, PlaceSpot } from './people/placeTypes';
+import type { PoiDef, SecretDef } from './pois/types';
+import type { RequestDef, ThreadDef } from './requests/types';
 import type { RoomDef } from './world/fixtures';
-import type { RumorDef } from './world/rumors';
+import type { RumorDef } from './world/rumorTypes';
 import { indexedRegion, INDEX_CREATURES, type IndexKind } from './regionIndex';
 
 /**
@@ -69,6 +64,14 @@ export interface RegionPack {
     rumors: readonly Rumor[];
     /** Places told on the map (POW-M4-06), by id. */
     mapRumors: Table<RumorDef>;
+  };
+  /**
+   * Text the pack brings, added to the string tables when it is registered: request lines (also
+   * shown in talk) and dialogue lines (friendship). A key a shared table already has keeps its text.
+   */
+  strings: {
+    requests: Table<string>;
+    dialogue: Table<string>;
   };
   /** Rooms of a region whose rooms are its own (the slice). Absent: the world's rooms. */
   rooms?: readonly RoomDef[];
@@ -179,11 +182,13 @@ const partnerGifts = new Kind<{ item: string; qty: number }>('partner gift');
 const places = new Kind<PlaceDef>('place', 'place');
 const placeSpots = new Kind<PlaceSpot>('place spot', 'place');
 const pois = new Kind<PoiDef>('poi', 'poi');
-const npcs = new Kind<NpcDef>('npc');
+const npcs = new Kind<NpcDef>('npc', 'npc');
 const shops = new Kind<ShopDef>('shop');
 const dialogues = new Kind<Dialogue>('dialogue');
 const mapRumors = new Kind<RumorDef>('map rumor');
 const friends = new Kind<FriendDef>('friend');
+const requestStrings = new Kind<string>('request string');
+const dialogueStrings = new Kind<string>('dialogue string');
 
 /** Every keyed kind with the part of a pack it reads. */
 const KEYED: readonly [Kind<unknown>, (p: RegionPack) => Table<unknown>][] = [
@@ -203,6 +208,8 @@ const KEYED: readonly [Kind<unknown>, (p: RegionPack) => Table<unknown>][] = [
   [dialogues, (p) => p.dialogue.dialogues],
   [mapRumors, (p) => p.chat.mapRumors],
   [friends, (p) => Object.fromEntries(p.people.friends.map((f) => [f.npc, f]))],
+  [requestStrings, (p) => p.strings.requests],
+  [dialogueStrings, (p) => p.strings.dialogue],
 ] as [Kind<unknown>, (p: RegionPack) => Table<unknown>][];
 
 /** The ids of the list kinds, so two packs cannot both define one. */
@@ -239,6 +246,18 @@ export function registerPack(pack: RegionPack): void {
   order.push(pack);
   relist();
   generation++;
+  for (const l of listeners) l(pack);
+}
+
+const listeners: ((pack: RegionPack) => void)[] = [];
+
+/**
+ * Calls `listener` with every pack registered so far, then with each one registered later. For
+ * tables outside the registry that a pack adds to (the string tables).
+ */
+export function onPackRegistered(listener: (pack: RegionPack) => void): void {
+  listeners.push(listener);
+  for (const p of order) listener(p);
 }
 
 /** Counts registrations and resets, so a table made from region content knows when to make itself again. */
@@ -372,3 +391,25 @@ export function packRooms(region: string): readonly RoomDef[] | undefined {
     );
   return undefined;
 }
+
+/** A pack with nothing in it yet, for a region whose content is only partly written. */
+export function emptyPack(region: string): RegionPack {
+  const none = {} as const;
+  return {
+    region,
+    creatures: { defs: none, bosses: none, roamers: none, feeds: none },
+    spawners: none,
+    requests: none,
+    threads: [],
+    people: { defs: none, friends: [], partnerGifts: none },
+    places: { defs: none, spots: none },
+    pois: { defs: none, secrets: [] },
+    dialogue: { npcs: none, shops: none, dialogues: none },
+    chat: { rumors: [], mapRumors: none },
+    strings: { requests: none, dialogue: none },
+  };
+}
+
+/** A keyed table of a list, by id. For packs. */
+export const byId = <T extends { id: string }>(list: readonly T[]): Readonly<Record<string, T>> =>
+  Object.fromEntries(list.map((x) => [x.id, x]));

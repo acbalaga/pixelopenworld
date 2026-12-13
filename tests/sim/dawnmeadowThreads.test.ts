@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { EVERY } from '../../src/content/requests/dawnmeadow';
+import { EVERY } from '../../src/content/regions/dawnmeadow/requests/authored';
 import { REQUESTS } from '../support/content';
-import { THREAD_STAGES, THREADS } from '../../src/content/requests/threads';
+import { THREAD_STAGES, THREADS } from '../../src/content/regions/dawnmeadow/requests/threads';
 import { startRequest } from '../../src/sim/systems/requests';
 import { journal, kill, NIGHT_TICK, playRequest, rig, say, state } from '../support/requestPlay';
 

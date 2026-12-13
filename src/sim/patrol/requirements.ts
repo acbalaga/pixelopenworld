@@ -1,7 +1,7 @@
 import { AUTOMATION } from '../../content/balance/automation';
 import { PATROL_ZONES } from '../../content/automation/patrol';
 import { ITEMS } from '../../content/items';
-import { zoneIdAtTile } from '../../content/world/regions/dawnmeadow/spec';
+import { zoneIdAtTile } from '../../content/world/regions/dawnmeadow/zones';
 import { bossSettled } from '../automation/routine';
 import { getComp, type EntityId } from '../kernel/entities';
 import { SUBPX } from '../kernel/fixed';

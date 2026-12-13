@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PIT_DUELS } from '../../src/content/balance/pit';
 import { PIT } from '../../src/content/balance/travelers';
-import { DUNGEON_SPAWNS } from '../../src/content/creatures/dungeonSpawners';
+import { DUNGEON_SPAWNS } from '../../src/content/regions/dawnmeadow/creatures/dungeonSpawners';
 import { ROOMS, roomAt } from '../../src/content/world/rooms';
 import { BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
 import { HOUSES, INTERIORS, PIT_HALL, WORLD_INTERIORS } from '../../src/content/world/interiors';

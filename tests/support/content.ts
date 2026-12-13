@@ -1,4 +1,4 @@
-import { registerBootPacks } from '../../src/content/packs';
+import { registerBootPacks } from './packs';
 import {
   bossTable,
   creatureTable,
