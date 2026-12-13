@@ -1,4 +1,5 @@
 import { creatureTable, findPlaceSpot, registeredRegions } from '../content/registry';
+import { indexedRegion } from '../content/regionIndex';
 /**
  * Dev-only slice hooks for the Gate G1 playtest and the scripted e2e run: a control scheme toggle
  * on the HUD and a small read-only view of the run on `window.__pow`. Imported only behind
@@ -64,6 +65,8 @@ export interface SliceHookContext {
   say: (from: string, text: string) => void;
   /** The inputs that last stopped Patrol (POW-M7-06), for a failing test to show. */
   patrolStopBy?: () => string[];
+  /** Loads a region's content pack, so a dev spawn can bring in a creature from it (POW-M8-00). */
+  loadPack?: (region: string) => Promise<void>;
 }
 
 /** The view a test reads. Plain data, no live references. */
@@ -150,7 +153,8 @@ export interface PowDevApi {
   /** The party (M5-07): member handles, and the listings on the finder. */
   party(): { members: string[]; listings: number };
   /** Places a creature one tile from the avatar, in the direction it faces. */
-  spawnFoeAhead(creatureId: string): void;
+  /** Loads the creature's region pack first when it is not registered yet (POW-M8-00). */
+  spawnFoeAhead(creatureId: string): Promise<void>;
   /** Posts a line to the World chat as a named speaker, for screenshots of glyph lines. */
   say(from: string, text: string): void;
   /** The crowd (M5-04): who is online, who is an entity, and their handles. */
@@ -841,7 +845,9 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         listings: travelerListings(state).length,
       };
     },
-    spawnFoeAhead(creatureId) {
+    async spawnFoeAhead(creatureId) {
+      const region = indexedRegion('creature', creatureId);
+      if (region && !registeredRegions().includes(region)) await ctx.loadPack?.(region);
       const pos = getComp(state.entities, who, 'pos');
       const facing = getComp(state.entities, who, 'avatar')?.facing ?? 4;
       if (!pos) return;

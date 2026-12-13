@@ -1768,6 +1768,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         command: (c) => pendingCommands.push(c),
         patrolStopBy: () => patrolStopBy,
         say: (from, text) => router.post({ lane: 'chat', from, text, channel: 'world' }),
+        loadPack: (region) => packs.load(region),
       }),
     );
   }

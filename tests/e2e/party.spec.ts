@@ -9,7 +9,7 @@ test.setTimeout(300_000);
 interface Pow {
   crowd(): { entities: number };
   party(): { members: string[]; listings: number };
-  spawnFoeAhead(id: string): void;
+  spawnFoeAhead(id: string): Promise<void>;
 }
 
 async function ready(page: Page): Promise<void> {

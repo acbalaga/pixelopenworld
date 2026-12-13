@@ -28,15 +28,7 @@ test('the avatar waits at a region edge until its pack lands, then crosses', asy
   page.on('console', (m) => {
     if (m.type() === 'error') consoleErrors.push(m.text());
   });
-  // A slow connection for everything, and the Whisperwood pack held until released.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', {
-    offline: false,
-    latency: 150,
-    downloadThroughput: (400 * 1024) / 8,
-    uploadThroughput: (400 * 1024) / 8,
-  });
+  // The Whisperwood pack is held until released.
   let asked = 0;
   let release: () => void = () => {};
   const released = new Promise<void>((r) => (release = r));
@@ -53,6 +45,16 @@ test('the avatar waits at a region edge until its pack lands, then crosses', asy
   await page.waitForFunction(() => 'packs' in ((window as unknown as { __pow?: Dev }).__pow ?? {}));
   expect(asked).toBe(0);
   expect(await packs(page)).not.toContain('whisperwood');
+  // A slow connection from here on. Not before: the dev server sends the game as hundreds of
+  // separate modules, which a throttled boot does not finish inside the ready timeout.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (400 * 1024) / 8,
+    uploadThroughput: (400 * 1024) / 8,
+  });
 
   // Walk east. Entering column 1 brings column 3 into the window and starts the pack fetch.
   await page.keyboard.down('KeyD');
