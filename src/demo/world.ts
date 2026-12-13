@@ -429,6 +429,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // The map picture reads each chunk as it arrives. Ground uncovered in an earlier session is read
   // from the chunk cache when the Map opens (M4-06).
   const mapImage = new MapImage(regionManifest.chunks.w, regionManifest.chunks.h);
+  if (regionManifest.roadCells) mapImage.setAlwaysShown(regionManifest.roadCells);
   streamer.onChunk = (c) => {
     lightIndex.add(c);
     mapImage.setChunk(c);

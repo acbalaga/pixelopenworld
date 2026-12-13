@@ -36,6 +36,12 @@ export const MAP_BALANCE = {
   rumor: { maxOffsetTiles: 48, preciseAt: 75 },
   /** The map image: tiles per map pixel (one pixel is a 2 x 2 tile cell). */
   cellTiles: 2,
+  /**
+   * Under the forest canopy (POW-M8-02 part B, regions/02 section 3) the map uncovers only the
+   * ground near the avatar: the reveal radius loses this many blocks, but never drops below 1, so
+   * Cartography still widens it.
+   */
+  canopyRadiusCut: 2,
   /** Minimap: cells shown each side of the avatar, and its edge in logical px. */
   mini: { halfCells: 24, size: 48 },
 } as const;

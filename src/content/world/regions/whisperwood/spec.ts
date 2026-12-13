@@ -452,5 +452,6 @@ export const WHISPERWOOD: RegionSpec = {
   districts,
   secrets: [],
   pois: [],
+  mapShowsRoads: true,
   pendingDiscoverables: WHISPERWOOD_PENDING_DISCOVERABLES,
 };

@@ -341,6 +341,24 @@ function barkOfBole(): Img {
   return im;
 }
 
+/**
+ * The forest canopy seen from below the crowns: clumps of leaves with sky and ground showing
+ * between them, so the floor still reads through. Four variants break up the pattern.
+ */
+function canopy(v: number): SpriteDef {
+  const r = rng(1000 + v);
+  const im = new Img(16, 16);
+  for (let k = 0; k < 4; k++) {
+    const cx = 2 + r() * 12;
+    const cy = 2 + r() * 12;
+    const rx = 2.5 + r() * 2.5;
+    const ry = 2 + r() * 2;
+    shadedEllipse(im, cx, cy, rx, ry, [LEAF[0], LEAF[1], LEAF[2], LEAF[1]]);
+  }
+  speckle(im, r, LEAF[3], 0.04);
+  return sprite(`tile.canopy_${v}`, im);
+}
+
 /** A ladder of lashed rungs up the bark of the Lookout Pine. */
 function barkLadder(): SpriteDef {
   const im = barkOfBole();
@@ -413,5 +431,6 @@ export function whisperwoodSprites(): SpriteDef[] {
     drownedBell(),
     serpentHump(),
     barkLadder(),
+    ...[0, 1, 2, 3].map(canopy),
   ];
 }

@@ -77,4 +77,15 @@ describe('the map image', () => {
     expect(drawn).toBe(img.cw * img.ch);
     expect(colors.size).toBeGreaterThan(6);
   });
+  it('shows the cells it is told to always show, even under fog (POW-M8-02 part B)', () => {
+    const img = new MapImage(2, 2);
+    img.setChunk(createChunk(0, 0));
+    img.setAlwaysShown('3,4,3,2;bad;5,6,1,2');
+    const out = new Uint8ClampedArray(32 * 32 * 4);
+    img.paint({}, 0, 0, 32, 32, out);
+    const on: number[] = [];
+    for (let i = 0; i < 32 * 32; i++) if (alpha(out, i) === 255) on.push(i);
+    expect(on).toEqual([4 * 32 + 3, 4 * 32 + 4, 4 * 32 + 5, 6 * 32 + 5]);
+  });
 });
+

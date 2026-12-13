@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
+import { MAP_BALANCE } from '../../src/content/balance/map';
+import { terrainCell } from '../../src/content/world/mapStyle';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
 import { encodeChunk } from '../../src/sim/world/chunk';
 import { resolveStamp, type ResolvedStamp, type StampV2 } from '../../src/sim/world/stamp';
 import { carveRivers, carveRoads } from './carve';
-import { fillScatter } from './fill/scatter';
+import { fillCanopy, fillScatter } from './fill/scatter';
 import { fillCliffs, fillTerrain } from './fill/terrain';
 import { Grid, Protect } from './grid';
 import { reachableBlocks } from './reach';
@@ -138,6 +140,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   for (const z of spec.zones)
     for (const p of z.polygon) inRegion(g, src, `zones ${z.id}`, p, 'a polygon point');
   fillScatter(spec, g);
+  fillCanopy(spec, g);
   // 4. Zone spawners on what is open, then the spawn check (no fights picked near a road or wall).
   placeZoneSpawners(spec, g);
   const spawnProblems = [...checkSpawnClearance(spec, g), ...checkRoamerRoutes(spec, g)];
@@ -199,10 +202,43 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
     files: chunkList,
     interiors,
     landmarks: spec.landmarks,
+    ...(spec.mapShowsRoads ? { roadCells: roadCells(g) } : {}),
     wakePoints: spec.wakePoints,
     waystones: spec.waystones,
     zones: spec.zones,
   };
   out.set(`${dir}manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
   return out;
+}
+
+/**
+ * The map cells (`MAP_BALANCE.cellTiles` square) that hold a road, as runs along each row:
+ * `x,y,length,cell` joined by `;`, where `cell` is the map cell kind of the road's surface.
+ */
+function roadCells(g: Grid): string {
+  const n = MAP_BALANCE.cellTiles;
+  const cw = Math.ceil(g.w / n);
+  const ch = Math.ceil(g.h / n);
+  const runs: string[] = [];
+  for (let y = 0; y < ch; y++) {
+    let start = -1;
+    let kind = 0;
+    for (let x = 0; x <= cw; x++) {
+      let k = 0;
+      if (x < cw)
+        for (let dy = 0; dy < n && k === 0; dy++)
+          for (let dx = 0; dx < n && k === 0; dx++) {
+            const tx = x * n + dx;
+            const ty = y * n + dy;
+            if (g.inside(tx, ty) && g.has(g.at(tx, ty), Protect.Road))
+              k = terrainCell(g.ground[g.at(tx, ty)] as number);
+          }
+      if (k !== kind || x === cw) {
+        if (kind !== 0) runs.push(`${start},${y},${x - start},${kind}`);
+        start = x;
+        kind = k;
+      }
+    }
+  }
+  return runs.join(';');
 }

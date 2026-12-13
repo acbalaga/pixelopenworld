@@ -32,6 +32,8 @@ export class MapImage {
   readonly ch: number;
   private readonly cells: Uint8Array;
   private readonly loaded = new Set<number>();
+  /** Cells shown whether uncovered or not (POW-M8-02 part B), with their cell kind. */
+  private readonly always = new Map<number, number>();
 
   constructor(
     readonly chunksW: number,
@@ -75,6 +77,16 @@ export class MapImage {
       }
     }
     this.loaded.add(this.key(c.cx, c.cy));
+  }
+
+  /** Reads the cells the map always shows, as the bake lists them: runs `x,y,length,cell;...`. */
+  setAlwaysShown(runs: string): void {
+    for (const run of runs.split(';')) {
+      const [x, y, n, kind] = run.split(',').map(Number) as [number, number, number, number];
+      if (![x, y, n, kind].every(Number.isInteger)) continue;
+      for (let k = 0; k < n; k++)
+        if (x + k < this.cw && y < this.ch) this.always.set(y * this.cw + x + k, kind);
+    }
   }
 
   /** Chunks with uncovered ground whose cells have not been read yet. */
@@ -123,8 +135,15 @@ export class MapImage {
       for (let i = 0; i < w; i++) {
         const x = x0 + i;
         const y = y0 + j;
-        if (!seen(x, y)) continue;
-        const rgb = PALETTE_RGB[this.color(x, y, seen)] as readonly [number, number, number];
+        let pal: number;
+        if (seen(x, y)) pal = this.color(x, y, seen);
+        else {
+          const kind =
+            x >= 0 && y >= 0 && x < this.cw ? this.always.get(y * this.cw + x) : undefined;
+          if (kind === undefined) continue;
+          pal = CELL_COLOR[kind]?.fill ?? MAP_UNDRAWN;
+        }
+        const rgb = PALETTE_RGB[pal] as readonly [number, number, number];
         const o = (j * w + i) * 4;
         out[o] = rgb[0];
         out[o + 1] = rgb[1];

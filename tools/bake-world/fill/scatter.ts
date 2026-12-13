@@ -1,10 +1,11 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
 import { FILL_BIOMES, scatterIds } from '../../../src/content/world/fill';
-import { Grid } from '../grid';
+import { Grid, Protect } from '../grid';
+import { tilesetId } from '../../../src/content/world/tileset';
 import { pickWeighted, roll } from '../rng';
 import { MASK_CELL } from './terrain';
 
-const SALT = { detail: 11, detailPick: 12, object: 21, objectPick: 22 } as const;
+const SALT = { detail: 11, detailPick: 12, object: 21, objectPick: 22, canopy: 31 } as const;
 
 /**
  * Trees, bushes, rocks and flowers by biome, on tiles nothing else claimed. A tile that is
@@ -34,6 +35,36 @@ export function fillScatter(spec: RegionSpec, g: Grid): void {
           pickWeighted(biome.details, roll(spec.seed, x, y, SALT.detailPick)),
         ).detail;
       }
+    }
+  }
+}
+
+/**
+ * The forest canopy (POW-M8-02 part B): an overhead tile on every open tile of a biome that has
+ * one. A tile that is protected, has a crown overhead already, or is next to a road stays open,
+ * so the Root Walk and its verges always show.
+ */
+export function fillCanopy(spec: RegionSpec, g: Grid): void {
+  const nearRoad = (x: number, y: number): boolean => {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++)
+        if (g.inside(x + dx, y + dy) && g.has(g.at(x + dx, y + dy), Protect.Road)) return true;
+    return false;
+  };
+  for (let y = 0; y < g.h; y++) {
+    for (let x = 0; x < g.w; x++) {
+      const i = g.at(x, y);
+      if (g.protect[i] !== 0 || g.overhead[i] !== 0) continue;
+      const id =
+        spec.biomeLegend[
+          (spec.biomes[Math.floor(y / MASK_CELL)] as string)[Math.floor(x / MASK_CELL)] as string
+        ];
+      const biome = id ? FILL_BIOMES[id] : undefined;
+      const list = biome?.canopy;
+      if (!biome || !list || list.length === 0 || g.ground[i] !== biome.ground) continue;
+      if (nearRoad(x, y)) continue;
+      const pick = list[Math.floor(roll(spec.seed, x, y, SALT.canopy) * list.length)] as string;
+      g.overhead[i] = tilesetId(pick);
     }
   }
 }

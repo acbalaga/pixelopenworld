@@ -24,7 +24,16 @@ export interface FillBiome {
   /** Chance a tile gets an object (trees, bushes, rocks). */
   objectRate: number;
   objects: readonly ScatterEntry[];
+  /**
+   * Canopy tiles (POW-M8-02 part B), laid overhead on every open tile of the biome that no tree
+   * crown already covers. Roads, rivers, stamps and cliffs, and a tile either side of a road, stay
+   * open to the sky.
+   */
+  canopy?: readonly string[];
 }
+
+/** The forest canopy's variants, for the biomes that have one. */
+const CANOPY = ['tile.canopy_0', 'tile.canopy_1', 'tile.canopy_2', 'tile.canopy_3'] as const;
 
 const tree = (name: string, weight: number): ScatterEntry => ({
   object: `tile.tree_${name}_trunk`,
@@ -143,6 +152,7 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
   // Whisperwood (POW-M8-02). Old wood: tall oaks over moss and ferns, light through the gaps.
   oldwood: {
     id: 'oldwood',
+    canopy: CANOPY,
     ground: Terrain.Grass,
     detailRate: 0.09,
     details: [
@@ -167,6 +177,7 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
   // Deep wood: the thickest part of the forest, more trunk than gap, ferns everywhere.
   deepwood: {
     id: 'deepwood',
+    canopy: CANOPY,
     ground: Terrain.Grass,
     detailRate: 0.14,
     details: [

@@ -52308,25 +52308,25 @@
       "anims": {},
       "frames": {
         "feed_empty": {
-          "x": 360,
+          "x": 428,
           "y": 1891,
           "w": 16,
           "h": 8
         },
         "feed_full": {
-          "x": 377,
+          "x": 445,
           "y": 1891,
           "w": 16,
           "h": 8
         },
         "water_empty": {
-          "x": 394,
+          "x": 462,
           "y": 1891,
           "w": 16,
           "h": 8
         },
         "water_full": {
-          "x": 411,
+          "x": 479,
           "y": 1891,
           "w": 16,
           "h": 8
@@ -52398,49 +52398,49 @@
       "anims": {},
       "frames": {
         "d0": {
-          "x": 120,
+          "x": 188,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d1": {
-          "x": 135,
+          "x": 203,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d2": {
-          "x": 150,
+          "x": 218,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d3": {
-          "x": 165,
+          "x": 233,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d4": {
-          "x": 180,
+          "x": 248,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d5": {
-          "x": 195,
+          "x": 263,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d6": {
-          "x": 210,
+          "x": 278,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "d7": {
-          "x": 225,
+          "x": 293,
           "y": 1891,
           "w": 14,
           "h": 14
@@ -52460,13 +52460,13 @@
       "anims": {},
       "frames": {
         "a": {
-          "x": 240,
+          "x": 308,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "b": {
-          "x": 255,
+          "x": 323,
           "y": 1891,
           "w": 14,
           "h": 14
@@ -52486,13 +52486,13 @@
       "anims": {},
       "frames": {
         "a": {
-          "x": 270,
+          "x": 338,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "b": {
-          "x": 285,
+          "x": 353,
           "y": 1891,
           "w": 14,
           "h": 14
@@ -52512,13 +52512,13 @@
       "anims": {},
       "frames": {
         "a": {
-          "x": 300,
+          "x": 368,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "b": {
-          "x": 315,
+          "x": 383,
           "y": 1891,
           "w": 14,
           "h": 14
@@ -52538,13 +52538,13 @@
       "anims": {},
       "frames": {
         "a": {
-          "x": 330,
+          "x": 398,
           "y": 1891,
           "w": 14,
           "h": 14
         },
         "b": {
-          "x": 345,
+          "x": 413,
           "y": 1891,
           "w": 14,
           "h": 14
@@ -53198,7 +53198,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 428,
+          "x": 496,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53218,7 +53218,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 437,
+          "x": 505,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53238,7 +53238,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 446,
+          "x": 514,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53258,7 +53258,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 455,
+          "x": 523,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53278,7 +53278,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 464,
+          "x": 532,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53298,7 +53298,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 473,
+          "x": 541,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53318,7 +53318,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 482,
+          "x": 550,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -53338,7 +53338,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 491,
+          "x": 559,
           "y": 1891,
           "w": 8,
           "h": 8
@@ -54880,7 +54880,7 @@
         16
       ]
     },
-    "tile.cave_arch": {
+    "tile.canopy_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -54900,7 +54900,7 @@
         16
       ]
     },
-    "tile.cave_floor_0": {
+    "tile.canopy_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -54912,15 +54912,15 @@
       },
       "group": "core",
       "origin": [
-        0,
-        0
+        8,
+        14
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.cave_floor_1": {
+    "tile.canopy_2": {
       "anims": {},
       "frames": {
         "base": {
@@ -54932,15 +54932,15 @@
       },
       "group": "core",
       "origin": [
-        0,
-        0
+        8,
+        14
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.cave_wall_face": {
+    "tile.canopy_3": {
       "anims": {},
       "frames": {
         "base": {
@@ -54960,7 +54960,7 @@
         16
       ]
     },
-    "tile.cave_wall_top": {
+    "tile.cave_arch": {
       "anims": {},
       "frames": {
         "base": {
@@ -54980,7 +54980,7 @@
         16
       ]
     },
-    "tile.cobble_0": {
+    "tile.cave_floor_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55000,7 +55000,7 @@
         16
       ]
     },
-    "tile.cobble_1": {
+    "tile.cave_floor_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55020,7 +55020,7 @@
         16
       ]
     },
-    "tile.crate": {
+    "tile.cave_wall_face": {
       "anims": {},
       "frames": {
         "base": {
@@ -55040,7 +55040,7 @@
         16
       ]
     },
-    "tile.crop_barley_0": {
+    "tile.cave_wall_top": {
       "anims": {},
       "frames": {
         "base": {
@@ -55060,7 +55060,7 @@
         16
       ]
     },
-    "tile.crop_barley_1": {
+    "tile.cobble_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55072,15 +55072,15 @@
       },
       "group": "core",
       "origin": [
-        8,
-        14
+        0,
+        0
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.dirt": {
+    "tile.cobble_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55100,7 +55100,7 @@
         16
       ]
     },
-    "tile.door_open": {
+    "tile.crate": {
       "anims": {},
       "frames": {
         "base": {
@@ -55120,7 +55120,7 @@
         16
       ]
     },
-    "tile.driftwood": {
+    "tile.crop_barley_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55140,7 +55140,7 @@
         16
       ]
     },
-    "tile.drying_rack": {
+    "tile.crop_barley_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55160,7 +55160,7 @@
         16
       ]
     },
-    "tile.fence_h": {
+    "tile.dirt": {
       "anims": {},
       "frames": {
         "base": {
@@ -55172,15 +55172,15 @@
       },
       "group": "core",
       "origin": [
-        8,
-        14
+        0,
+        0
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.fence_post": {
+    "tile.door_open": {
       "anims": {},
       "frames": {
         "base": {
@@ -55200,7 +55200,7 @@
         16
       ]
     },
-    "tile.fence_v": {
+    "tile.driftwood": {
       "anims": {},
       "frames": {
         "base": {
@@ -55220,7 +55220,7 @@
         16
       ]
     },
-    "tile.fern_0": {
+    "tile.drying_rack": {
       "anims": {},
       "frames": {
         "base": {
@@ -55240,7 +55240,7 @@
         16
       ]
     },
-    "tile.fern_1": {
+    "tile.fence_h": {
       "anims": {},
       "frames": {
         "base": {
@@ -55260,7 +55260,7 @@
         16
       ]
     },
-    "tile.grass_0": {
+    "tile.fence_post": {
       "anims": {},
       "frames": {
         "base": {
@@ -55272,15 +55272,15 @@
       },
       "group": "core",
       "origin": [
-        0,
-        0
+        8,
+        14
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.grass_1": {
+    "tile.fence_v": {
       "anims": {},
       "frames": {
         "base": {
@@ -55292,15 +55292,15 @@
       },
       "group": "core",
       "origin": [
-        0,
-        0
+        8,
+        14
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.grass_2": {
+    "tile.fern_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55312,15 +55312,15 @@
       },
       "group": "core",
       "origin": [
-        0,
-        0
+        8,
+        14
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.hay_bale": {
+    "tile.fern_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55340,7 +55340,7 @@
         16
       ]
     },
-    "tile.ladder_bark": {
+    "tile.grass_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55352,15 +55352,15 @@
       },
       "group": "core",
       "origin": [
-        8,
-        14
+        0,
+        0
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.lantern_post": {
+    "tile.grass_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55372,15 +55372,15 @@
       },
       "group": "core",
       "origin": [
-        8,
-        14
+        0,
+        0
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.log_pile": {
+    "tile.grass_2": {
       "anims": {},
       "frames": {
         "base": {
@@ -55392,15 +55392,15 @@
       },
       "group": "core",
       "origin": [
-        8,
-        14
+        0,
+        0
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.loom_cloth": {
+    "tile.hay_bale": {
       "anims": {},
       "frames": {
         "base": {
@@ -55420,7 +55420,7 @@
         16
       ]
     },
-    "tile.moss_0": {
+    "tile.ladder_bark": {
       "anims": {},
       "frames": {
         "base": {
@@ -55440,7 +55440,7 @@
         16
       ]
     },
-    "tile.moss_1": {
+    "tile.lantern_post": {
       "anims": {},
       "frames": {
         "base": {
@@ -55460,7 +55460,7 @@
         16
       ]
     },
-    "tile.mushroom_0": {
+    "tile.log_pile": {
       "anims": {},
       "frames": {
         "base": {
@@ -55480,7 +55480,7 @@
         16
       ]
     },
-    "tile.planks_0": {
+    "tile.loom_cloth": {
       "anims": {},
       "frames": {
         "base": {
@@ -55492,15 +55492,15 @@
       },
       "group": "core",
       "origin": [
-        0,
-        0
+        8,
+        14
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.rack_fish": {
+    "tile.moss_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55520,7 +55520,7 @@
         16
       ]
     },
-    "tile.reed_pole": {
+    "tile.moss_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55540,7 +55540,7 @@
         16
       ]
     },
-    "tile.reeds_0": {
+    "tile.mushroom_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55560,7 +55560,7 @@
         16
       ]
     },
-    "tile.reeds_1": {
+    "tile.planks_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55572,15 +55572,15 @@
       },
       "group": "core",
       "origin": [
-        8,
-        14
+        0,
+        0
       ],
       "size": [
         16,
         16
       ]
     },
-    "tile.roof_moss_0l": {
+    "tile.rack_fish": {
       "anims": {},
       "frames": {
         "base": {
@@ -55600,7 +55600,7 @@
         16
       ]
     },
-    "tile.roof_moss_0m": {
+    "tile.reed_pole": {
       "anims": {},
       "frames": {
         "base": {
@@ -55620,7 +55620,7 @@
         16
       ]
     },
-    "tile.roof_moss_0r": {
+    "tile.reeds_0": {
       "anims": {},
       "frames": {
         "base": {
@@ -55640,7 +55640,7 @@
         16
       ]
     },
-    "tile.roof_moss_1l": {
+    "tile.reeds_1": {
       "anims": {},
       "frames": {
         "base": {
@@ -55660,7 +55660,7 @@
         16
       ]
     },
-    "tile.roof_moss_1m": {
+    "tile.roof_moss_0l": {
       "anims": {},
       "frames": {
         "base": {
@@ -55680,7 +55680,7 @@
         16
       ]
     },
-    "tile.roof_moss_1r": {
+    "tile.roof_moss_0m": {
       "anims": {},
       "frames": {
         "base": {
@@ -55700,7 +55700,7 @@
         16
       ]
     },
-    "tile.roof_red_0l": {
+    "tile.roof_moss_0r": {
       "anims": {},
       "frames": {
         "base": {
@@ -55720,7 +55720,7 @@
         16
       ]
     },
-    "tile.roof_red_0m": {
+    "tile.roof_moss_1l": {
       "anims": {},
       "frames": {
         "base": {
@@ -55740,7 +55740,7 @@
         16
       ]
     },
-    "tile.roof_red_0r": {
+    "tile.roof_moss_1m": {
       "anims": {},
       "frames": {
         "base": {
@@ -55760,7 +55760,7 @@
         16
       ]
     },
-    "tile.roof_red_1l": {
+    "tile.roof_moss_1r": {
       "anims": {},
       "frames": {
         "base": {
@@ -55780,7 +55780,7 @@
         16
       ]
     },
-    "tile.roof_red_1m": {
+    "tile.roof_red_0l": {
       "anims": {},
       "frames": {
         "base": {
@@ -55800,7 +55800,7 @@
         16
       ]
     },
-    "tile.roof_red_1r": {
+    "tile.roof_red_0m": {
       "anims": {},
       "frames": {
         "base": {
@@ -55820,7 +55820,7 @@
         16
       ]
     },
-    "tile.roof_slate_0l": {
+    "tile.roof_red_0r": {
       "anims": {},
       "frames": {
         "base": {
@@ -55840,7 +55840,7 @@
         16
       ]
     },
-    "tile.roof_slate_0m": {
+    "tile.roof_red_1l": {
       "anims": {},
       "frames": {
         "base": {
@@ -55860,7 +55860,7 @@
         16
       ]
     },
-    "tile.roof_slate_0r": {
+    "tile.roof_red_1m": {
       "anims": {},
       "frames": {
         "base": {
@@ -55880,7 +55880,7 @@
         16
       ]
     },
-    "tile.roof_slate_1l": {
+    "tile.roof_red_1r": {
       "anims": {},
       "frames": {
         "base": {
@@ -55900,7 +55900,7 @@
         16
       ]
     },
-    "tile.roof_slate_1m": {
+    "tile.roof_slate_0l": {
       "anims": {},
       "frames": {
         "base": {
@@ -55920,7 +55920,7 @@
         16
       ]
     },
-    "tile.roof_slate_1r": {
+    "tile.roof_slate_0m": {
       "anims": {},
       "frames": {
         "base": {
@@ -55940,7 +55940,7 @@
         16
       ]
     },
-    "tile.roof_thatch_0l": {
+    "tile.roof_slate_0r": {
       "anims": {},
       "frames": {
         "base": {
@@ -55960,7 +55960,7 @@
         16
       ]
     },
-    "tile.roof_thatch_0m": {
+    "tile.roof_slate_1l": {
       "anims": {},
       "frames": {
         "base": {
@@ -55980,7 +55980,7 @@
         16
       ]
     },
-    "tile.roof_thatch_0r": {
+    "tile.roof_slate_1m": {
       "anims": {},
       "frames": {
         "base": {
@@ -56000,7 +56000,7 @@
         16
       ]
     },
-    "tile.roof_thatch_1l": {
+    "tile.roof_slate_1r": {
       "anims": {},
       "frames": {
         "base": {
@@ -56020,7 +56020,7 @@
         16
       ]
     },
-    "tile.roof_thatch_1m": {
+    "tile.roof_thatch_0l": {
       "anims": {},
       "frames": {
         "base": {
@@ -56040,7 +56040,7 @@
         16
       ]
     },
-    "tile.roof_thatch_1r": {
+    "tile.roof_thatch_0m": {
       "anims": {},
       "frames": {
         "base": {
@@ -56060,7 +56060,7 @@
         16
       ]
     },
-    "tile.root_arch": {
+    "tile.roof_thatch_0r": {
       "anims": {},
       "frames": {
         "base": {
@@ -56080,7 +56080,7 @@
         16
       ]
     },
-    "tile.root_h": {
+    "tile.roof_thatch_1l": {
       "anims": {},
       "frames": {
         "base": {
@@ -56100,7 +56100,7 @@
         16
       ]
     },
-    "tile.root_knot": {
+    "tile.roof_thatch_1m": {
       "anims": {},
       "frames": {
         "base": {
@@ -56120,7 +56120,7 @@
         16
       ]
     },
-    "tile.root_v": {
+    "tile.roof_thatch_1r": {
       "anims": {},
       "frames": {
         "base": {
@@ -56140,7 +56140,7 @@
         16
       ]
     },
-    "tile.serpent_hump": {
+    "tile.root_arch": {
       "anims": {},
       "frames": {
         "base": {
@@ -56160,7 +56160,7 @@
         16
       ]
     },
-    "tile.sign_post": {
+    "tile.root_h": {
       "anims": {},
       "frames": {
         "base": {
@@ -56180,7 +56180,7 @@
         16
       ]
     },
-    "tile.stilts": {
+    "tile.root_knot": {
       "anims": {},
       "frames": {
         "base": {
@@ -56200,7 +56200,7 @@
         16
       ]
     },
-    "tile.stump": {
+    "tile.root_v": {
       "anims": {},
       "frames": {
         "base": {
@@ -56220,11 +56220,91 @@
         16
       ]
     },
-    "tile.target_straw": {
+    "tile.serpent_hump": {
       "anims": {},
       "frames": {
         "base": {
           "x": 1820,
+          "y": 1874,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.sign_post": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1837,
+          "y": 1874,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.stilts": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1854,
+          "y": 1874,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.stump": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1871,
+          "y": 1874,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.target_straw": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1888,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56252,13 +56332,13 @@
       },
       "frames": {
         "flame_0": {
-          "x": 1837,
+          "x": 1905,
           "y": 1874,
           "w": 16,
           "h": 16
         },
         "flame_1": {
-          "x": 1854,
+          "x": 1922,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56278,7 +56358,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1871,
+          "x": 1939,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56298,7 +56378,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1888,
+          "x": 1956,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56318,7 +56398,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1905,
+          "x": 1973,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56338,7 +56418,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1922,
+          "x": 1990,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56358,7 +56438,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1939,
+          "x": 2007,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56378,7 +56458,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1956,
+          "x": 2024,
           "y": 1874,
           "w": 16,
           "h": 16
@@ -56398,86 +56478,6 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 1973,
-          "y": 1874,
-          "w": 16,
-          "h": 16
-        }
-      },
-      "group": "core",
-      "origin": [
-        8,
-        14
-      ],
-      "size": [
-        16,
-        16
-      ]
-    },
-    "tile.wall_stone_h": {
-      "anims": {},
-      "frames": {
-        "base": {
-          "x": 1990,
-          "y": 1874,
-          "w": 16,
-          "h": 16
-        }
-      },
-      "group": "core",
-      "origin": [
-        8,
-        14
-      ],
-      "size": [
-        16,
-        16
-      ]
-    },
-    "tile.wall_stone_post": {
-      "anims": {},
-      "frames": {
-        "base": {
-          "x": 2007,
-          "y": 1874,
-          "w": 16,
-          "h": 16
-        }
-      },
-      "group": "core",
-      "origin": [
-        8,
-        14
-      ],
-      "size": [
-        16,
-        16
-      ]
-    },
-    "tile.wall_stone_v": {
-      "anims": {},
-      "frames": {
-        "base": {
-          "x": 2024,
-          "y": 1874,
-          "w": 16,
-          "h": 16
-        }
-      },
-      "group": "core",
-      "origin": [
-        8,
-        14
-      ],
-      "size": [
-        16,
-        16
-      ]
-    },
-    "tile.wall_timber": {
-      "anims": {},
-      "frames": {
-        "base": {
           "x": 1,
           "y": 1891,
           "w": 16,
@@ -56494,7 +56494,7 @@
         16
       ]
     },
-    "tile.wall_timber_door": {
+    "tile.wall_stone_h": {
       "anims": {},
       "frames": {
         "base": {
@@ -56514,7 +56514,7 @@
         16
       ]
     },
-    "tile.wall_timber_window": {
+    "tile.wall_stone_post": {
       "anims": {},
       "frames": {
         "base": {
@@ -56534,11 +56534,91 @@
         16
       ]
     },
-    "tile.wall_window": {
+    "tile.wall_stone_v": {
       "anims": {},
       "frames": {
         "base": {
           "x": 52,
+          "y": 1891,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_timber": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 69,
+          "y": 1891,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_timber_door": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 86,
+          "y": 1891,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_timber_window": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 103,
+          "y": 1891,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "core",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_window": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 120,
           "y": 1891,
           "w": 16,
           "h": 16
@@ -56566,13 +56646,13 @@
       },
       "frames": {
         "flow_0": {
-          "x": 69,
+          "x": 137,
           "y": 1891,
           "w": 16,
           "h": 16
         },
         "flow_1": {
-          "x": 86,
+          "x": 154,
           "y": 1891,
           "w": 16,
           "h": 16
@@ -56592,7 +56672,7 @@
       "anims": {},
       "frames": {
         "base": {
-          "x": 103,
+          "x": 171,
           "y": 1891,
           "w": 16,
           "h": 16
@@ -67929,6 +68009,38 @@
       "tags": [
         "flammable"
       ]
+    },
+    "tile.canopy_0": {
+      "id": "tile.canopy_0",
+      "sprite": "tile.canopy_0",
+      "frame": "base",
+      "layer": "overhead",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.canopy_1": {
+      "id": "tile.canopy_1",
+      "sprite": "tile.canopy_1",
+      "frame": "base",
+      "layer": "overhead",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.canopy_2": {
+      "id": "tile.canopy_2",
+      "sprite": "tile.canopy_2",
+      "frame": "base",
+      "layer": "overhead",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.canopy_3": {
+      "id": "tile.canopy_3",
+      "sprite": "tile.canopy_3",
+      "frame": "base",
+      "layer": "overhead",
+      "collision": "none",
+      "tags": []
     },
     "tile.cave_arch": {
       "id": "tile.cave_arch",

@@ -161,6 +161,21 @@ export const TILESET: readonly string[] = [
   'tile.bell_drowned',
   'tile.serpent_hump',
   'tile.ladder_bark',
+  'tile.canopy_0',
+  'tile.canopy_1',
+  'tile.canopy_2',
+  'tile.canopy_3',
+];
+
+/**
+ * The forest canopy's tiles (POW-M8-02 part B). They draw on their own layer under roofs and tree
+ * crowns, fade over a wider ring round the avatar, and under them the map uncovers less.
+ */
+export const CANOPY_TILES: readonly string[] = [
+  'tile.canopy_0',
+  'tile.canopy_1',
+  'tile.canopy_2',
+  'tile.canopy_3',
 ];
 
 /** Tile id for a tile definition id. Throws for unknown ids. */
@@ -168,6 +183,12 @@ export function tilesetId(defId: string): number {
   const i = TILESET.indexOf(defId);
   if (i < 0) throw new Error(`tile ${defId} is not in the tileset`);
   return i + 1;
+}
+
+const CANOPY_IDS = new Set(CANOPY_TILES.map(tilesetId));
+/** True if a tile id (as the overhead layer holds it) is the forest canopy. */
+export function isCanopyTile(id: number): boolean {
+  return CANOPY_IDS.has(id);
 }
 
 /**
