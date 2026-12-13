@@ -81,6 +81,8 @@ export interface PowDevApi {
   snapshot(): PowSnapshot;
   /** The regions whose content packs are registered, in the order they arrived (POW-M8-00). */
   packs(): readonly string[];
+  /** The tile the avatar stands on, or null (POW-M8-00, for the region border spec). */
+  tile(): { x: number; y: number } | null;
   /** Dev only: opens the Pit, sends four duelists and sixteen onlookers there, and starts a bout once two duelists are on screen (M5-30, M6-21). */
   stagePit(): number;
   /**
@@ -232,6 +234,10 @@ export function installSliceHooks(ctx: SliceHookContext): void {
   const api: PowDevApi = {
     packs() {
       return [...registeredRegions()];
+    },
+    tile() {
+      const pos = getComp(state.entities, who, 'pos');
+      return pos ? { x: Math.floor(pos.x / 256 / TILE), y: Math.floor(pos.y / 256 / TILE) } : null;
     },
     snapshot() {
       const inv = getComp(state.entities, who, 'inventory');
