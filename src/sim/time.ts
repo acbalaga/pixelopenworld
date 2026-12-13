@@ -9,7 +9,7 @@ import {
 } from '../content/balance/time';
 import { TIDE } from '../content/balance/dungeons';
 import { roomAt } from '../content/world/rooms';
-import { weatherFor } from '../content/world/weather';
+import { weatherFor, withMorning } from '../content/world/weather';
 import type { SimState } from './state';
 
 const CYCLE_MIN = TIME.phases.reduce((n, p) => n + p.minutes, 0);
@@ -88,9 +88,11 @@ export function calendarOf(tick: number): { day: number; season: Season; year: n
   };
 }
 
-/** The weather of the region on the day a tick falls in. */
+/** The weather of the region at a tick: the day's kind, with the region's morning kind on a clear morning. */
 export function weatherOn(state: SimState, tick: number): Weather {
-  return state.weatherOverride ?? weatherFor(currentRegion(state), state.seed, dayIndex(tick));
+  if (state.weatherOverride) return state.weatherOverride;
+  const region = currentRegion(state);
+  return withMorning(region, weatherFor(region, state.seed, dayIndex(tick)), minuteOfDay(tick));
 }
 
 /** The weather in the region now. */

@@ -13,7 +13,25 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   dawnmeadow: { clear: 55, rain: 25, fog: 12, storm: 8 },
   dev_stress: { clear: 30, rain: 25, fog: 15, storm: 15, snow: 5, heat: 5, sandstorm: 5 },
   sample: { clear: 40, rain: 30, fog: 15, storm: 15 },
+  // Whisperwood (regions/02 section 3): fog is the most common kind, then clear, then rain.
+  whisperwood: { fog: 40, clear: 30, rain: 22, storm: 8 },
 };
+
+/**
+ * A region whose mornings bring their own kind (regions/02: fog is Whisperwood's morning default).
+ * On a clear day the morning kind holds from the start of the in-game day (dawn) until
+ * `untilMinute` minutes into it. A day of rain or storm stays as it is.
+ */
+export const REGION_MORNING: Readonly<Record<string, { kind: Weather; untilMinute: number }>> = {
+  // Dawn is minutes 0 to 4; the fog lifts 8 minutes into full day (four in-game hours).
+  whisperwood: { kind: 'fog', untilMinute: 12 },
+};
+
+/** The weather at a minute of the day, given the day's kind: a clear morning takes the region's morning kind. */
+export function withMorning(region: string, dayKind: Weather, minuteOfDay: number): Weather {
+  const m = REGION_MORNING[region];
+  return m && dayKind === 'clear' && minuteOfDay < m.untilMinute ? m.kind : dayKind;
+}
 
 /** The table for a region that has none of its own. */
 export const DEFAULT_WEATHER: WeatherTable = { clear: 70, rain: 20, fog: 10 };

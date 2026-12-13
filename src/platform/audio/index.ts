@@ -1,5 +1,9 @@
 import { SFX } from '../../content/audio/sfx';
-import { THEME_TRACK } from '../../content/audio/music';
+import {
+  THEME_TRACK,
+  WHISPERWOOD_DAY_TRACK,
+  WHISPERWOOD_NIGHT_TRACK,
+} from '../../content/audio/music';
 import { AudioEngine } from './engine';
 
 /** Builds the game's engine from content. Nothing is created until the first user gesture. */
@@ -8,7 +12,9 @@ export function createGameAudio(): AudioEngine {
     createContext: () => new AudioContext({ latencyHint: 'interactive' }),
     rand: Math.random,
     sfx: new Map(SFX.map((s) => [s.id, s])),
-    tracks: new Map([[THEME_TRACK.id, THEME_TRACK]]),
+    tracks: new Map(
+      [THEME_TRACK, WHISPERWOOD_DAY_TRACK, WHISPERWOOD_NIGHT_TRACK].map((t) => [t.id, t]),
+    ),
   });
 }
 

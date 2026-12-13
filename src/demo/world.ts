@@ -184,6 +184,7 @@ import { Minimap } from '../ui/dom/minimap';
 import { singularBanner } from '../ui/menu/singularModel';
 import { MAP_STRINGS } from '../content/strings/map';
 import { travelBlock } from '../sim/systems/waystones';
+import { HUB_STONES } from '../content/world/waystones';
 import { MapImage } from '../render/mapImage';
 import { countRevealed } from '../sim/world/fog';
 import { mapPercentOf, requestMarks } from '../ui/menu/mapModel';
@@ -754,9 +755,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       ? chooseWake(state, wakesFor(entry.origin), regionId)
       : null;
   const savedPos = restored ? restored.entities.comps.pos[findAvatar(restored) as number] : null;
-  // A start with no choice behind it (`?skip=1`, a dev path) stands by the region's Hearthford
-  // Waystone when it has one, else at its first wake point.
-  const hub = regionManifest.waystones?.find((w) => w.id === 'hearthford');
+  // A start with no choice behind it (`?skip=1`, a dev path) stands by the region's hub Waystone
+  // (Hearthford, Mossgate) when it has one, else at its first wake point.
+  const hubId = HUB_STONES[regionId] ?? 'hearthford';
+  const hub = regionManifest.waystones?.find((w) => w.id === hubId);
   const regionWake = hub ? { x: hub.x, y: hub.y + 2 } : regionManifest.wakePoints?.[0];
   const spawnTile = hasAt
     ? { x: (at as number[])[0] as number, y: (at as number[])[1] as number }
