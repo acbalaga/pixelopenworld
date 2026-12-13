@@ -172,6 +172,7 @@ describe('nothing else needs the Pit', () => {
     'chat/rumors.ts',
     'people/places.ts',
     'people/placeSpots.ts',
+    'regionIndex.ts',
     'world/fixtures.ts',
     'world/stamps/dawnmeadow.ts',
     'world/regions/dawnmeadow/spec.ts',

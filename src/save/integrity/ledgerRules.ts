@@ -1,3 +1,4 @@
+import { findRequest } from '../../content/registry';
 import { COMBAT } from '../../content/balance/combat';
 import { worldBound } from './plausibility';
 import { COOKING } from '../../content/balance/cooking';
@@ -9,7 +10,6 @@ import { footprint, totalCoin } from '../../sim/homestead';
 import { HOUSES } from '../../content/world/interiors';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
-import { REQUESTS } from '../../content/requests';
 import { RECIPES } from '../../content/items/recipes';
 import { SINGULARS } from '../../content/singulars';
 import { ITEMS } from '../../content/items';
@@ -297,7 +297,7 @@ export function ledgerRules(v: View): Reason[] {
   let coin = 0;
   const gifts: Record<string, number> = {};
   for (const [id, r] of Object.entries(journal.requests)) {
-    const def = REQUESTS[id] ?? r.gen;
+    const def = findRequest(id) ?? r.gen;
     if (!def) continue;
     if (r.state !== 'done' && r.state !== 'ready') continue;
     const sol = def.solutions.find((s) => s.id === r.solution);

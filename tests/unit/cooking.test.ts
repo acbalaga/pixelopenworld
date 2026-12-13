@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COOKING } from '../../src/content/balance/cooking';
-import { DIALOGUES, SHOPS } from '../../src/content/dialogue';
+import { DIALOGUES, SHOPS } from '../support/content';
 import { CROP_LIST } from '../../src/content/farming/crops';
 import { ITEMS } from '../../src/content/items';
 import { ANIMAL_GOODS, COOKBOOKS, DISHES } from '../../src/content/items/dishes';

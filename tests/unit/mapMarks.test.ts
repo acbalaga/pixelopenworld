@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import { MAP_STRINGS } from '../../src/content/strings/map';
 import { MAP_PLACES } from '../../src/content/world/mapPlaces';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';

@@ -1,4 +1,4 @@
-import { CREATURES } from '../../content/creatures';
+import { findCreature } from '../../content/registry';
 import { setComp, spawn, type EntityId } from '../kernel/entities';
 import { px } from '../kernel/fixed';
 import type { SimState } from '../state';
@@ -16,7 +16,7 @@ export function spawnCreature(
   spawner = -1,
   brain = true,
 ): EntityId {
-  const def = CREATURES[creatureId];
+  const def = findCreature(creatureId);
   if (!def) throw new Error(`unknown creature ${creatureId}`);
   const id = spawn(state.entities);
   setComp(state.entities, id, 'pos', { x: px(xPx), y: px(yPx) });

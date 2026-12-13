@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HUSBANDRY as H } from '../../src/content/balance/husbandry';
-import { DIALOGUES, SHOPS } from '../../src/content/dialogue';
+import { DIALOGUES, SHOPS } from '../support/content';
 import {
   ANIMALS,
   ANIMAL_BY_ID,

@@ -1,8 +1,9 @@
+import { findCreature } from '../../content/registry';
 /**
  * What the Companions page shows (POW-M6-06): every companion with its hearts, its role, what the
  * buttons can do now, and the Bag that a carrier adds. Pure: it reads the state and nothing else.
  */
-import { CREATURES } from '../../content/creatures';
+
 import { TAMEABLES, type CompanionRole } from '../../content/taming';
 import { TAMING_STRINGS as S } from '../../content/strings/taming';
 import { bondHearts } from '../../sim/tamingState';
@@ -44,7 +45,7 @@ export function companionsView(state: SimState): CompanionsView {
       id: c.id,
       name: c.name,
       kind: c.kind,
-      species: CREATURES[c.kind]?.name ?? c.kind,
+      species: findCreature(c.kind)?.name ?? c.kind,
       hearts,
       label: fill(S.bond, { n: hearts }),
       out,
@@ -70,7 +71,7 @@ export function tamingToast(state: SimState, e: SimEvent, who: number): string |
       return e.who === who ? (S.denied[e.why as keyof typeof S.denied] ?? S.denied.notCalm) : null;
     case 'tameFed':
       return e.who === who
-        ? fill(S.line.fed, { name: CREATURES[e.kind]?.name ?? '', n: e.fed, need: e.need })
+        ? fill(S.line.fed, { name: findCreature(e.kind)?.name ?? '', n: e.fed, need: e.need })
         : null;
     case 'tameFailed':
       return e.who === who ? (e.fled ? S.line.failed : S.line.softFailed) : null;

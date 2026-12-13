@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
-import { NPCS } from '../../src/content/dialogue';
+import { CREATURES, SPAWNERS, NPCS, PEOPLE, PLACES } from '../support/content';
 import { NODES } from '../../src/content/items/recipes';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW_CLUSTERS } from '../../src/content/world/regions/dawnmeadow/clusters';
@@ -14,7 +13,6 @@ import { CHUNK_TILES, decodeChunk } from '../../src/sim/world/chunk';
 import { bakeRegion, type WorldFiles } from '../../tools/bake-world/bake';
 import { rosterSpawnerKinds } from '../../src/content/creatures/zoneSpawners';
 import { ROAMERS } from '../../src/content/creatures/roamers';
-import { PEOPLE, PLACES } from '../../src/content/people';
 import { ROSTERS } from '../../src/content/world/rosters';
 import {
   MIN_LANDMARK_HEIGHT,

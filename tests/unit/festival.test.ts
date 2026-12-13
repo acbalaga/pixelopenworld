@@ -14,7 +14,7 @@ import {
   STALL_GOODS,
 } from '../../src/content/festivals';
 import { DISHES } from '../../src/content/items/dishes';
-import { PEOPLE } from '../../src/content/people';
+import { PEOPLE, SHOPS } from '../support/content';
 import { PIECES } from '../../src/content/furniture/pieces';
 import { HEARTHFORD, HEARTHFORD_SIZE } from '../../src/content/world/stamps/hearthford';
 import { TOWN_ORIGIN } from '../../src/content/world/regions/dawnmeadow/spec';
@@ -50,7 +50,6 @@ import { friendFair, heartsOf } from '../../src/sim/friendship';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { emit } from '../../src/sim/kernel/events';
 import { give } from '../../src/sim/items';
-import { SHOPS } from '../../src/content/dialogue';
 import { earnCoin } from '../../src/sim/ledger';
 import {
   beatTimes,

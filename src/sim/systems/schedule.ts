@@ -1,3 +1,4 @@
+import { findPerson, findPlace, derived, peopleTable } from '../../content/registry';
 /**
  * People keep their schedules (POW-M4-12). Every `checkTicks`, each named person is asked where
  * the schedule puts them now. If they are not there, and neither the spot they stand at nor the
@@ -6,8 +7,7 @@
  * Cairnmoor well) leaves its people where they are. The region's map only: other maps place
  * their people by hand. Nothing here is saved; where a person stands is already in their position.
  */
-import { PEOPLE } from '../../content/people';
-import { PLACES } from '../../content/people/places';
+
 import { PEOPLE_BALANCE as PB } from '../../content/balance/people';
 import { getComp, query } from '../kernel/entities';
 import { px } from '../kernel/fixed';
@@ -18,28 +18,28 @@ import { currentWeather, dayPhase } from '../time';
 const TILE = 16;
 
 /** Who stands where: each place's visitors in a fixed order, so each takes their own slot. */
-const VISITORS: Map<string, string[]> = (() => {
+const visitors = derived((): Map<string, string[]> => {
   const m = new Map<string, string[]>();
-  for (const p of Object.values(PEOPLE))
+  for (const p of Object.values(peopleTable()))
     for (const place of new Set([p.home, p.work, ...p.schedule.map((s) => s.place)])) {
       const list = m.get(place) ?? [];
       list.push(p.npc);
       m.set(place, list);
     }
   return m;
-})();
+});
 
 /** The tile a person stands on at a place, or null if the place has no standing tiles. */
 export function slotFor(npc: string, place: string): readonly [number, number] | null {
-  const slots = PLACES[place]?.spot?.slots;
+  const slots = findPlace(place)?.spot?.slots;
   if (!slots || slots.length === 0) return null;
-  const rank = Math.max(0, (VISITORS.get(place) ?? []).indexOf(npc));
+  const rank = Math.max(0, (visitors().get(place) ?? []).indexOf(npc));
   return slots[rank % slots.length] ?? null;
 }
 
 /** How many people share a place, for the test that each has a slot of their own. */
 export function visitorsOf(place: string): readonly string[] {
-  return VISITORS.get(place) ?? [];
+  return visitors().get(place) ?? [];
 }
 
 function seen(watchers: readonly { x: number; y: number }[], x: number, y: number): boolean {
@@ -62,7 +62,7 @@ export function scheduleSystem(state: SimState): void {
   for (const id of query(state.entities, 'npc', 'pos')) {
     const n = getComp(state.entities, id, 'npc');
     const pos = getComp(state.entities, id, 'pos');
-    const person = n ? PEOPLE[n.id] : undefined;
+    const person = n ? findPerson(n.id) : undefined;
     if (!n || !pos || !person) continue;
     const slot = slotFor(n.id, placeOf(person, phase, weather));
     if (!slot) continue;

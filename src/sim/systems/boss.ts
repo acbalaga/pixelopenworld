@@ -1,9 +1,10 @@
+import { findBoss } from '../../content/registry';
 /**
  * Boss runtime (M4-08): phases, scripted attack patterns, hazards, health gates and the
  * non-combat objective route. All of it reads `content/creatures/bosses`. A boss is an ordinary
  * creature with a `boss` component, so every combat rule still applies to it.
  */
-import { BOSSES } from '../../content/creatures/bosses';
+
 import type { BossDef, ObjectiveDone, Summon } from '../../content/creatures/bosses/types';
 import { centerPx, kill, startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
@@ -25,7 +26,7 @@ export function spawnBoss(
   yPx: number,
   spawner = -1,
 ): EntityId {
-  const def = BOSSES[bossId];
+  const def = findBoss(bossId);
   if (!def) throw new Error(`unknown boss ${bossId}`);
   const id = spawnCreature(state, def.creature, xPx, yPx, spawner);
   setComp(state.entities, id, 'boss', {
@@ -44,7 +45,7 @@ export function spawnBoss(
 /** True while a boss's phase has a pattern, so the creature's own attack choice stands aside. */
 export function patternDriven(state: SimState, id: EntityId): boolean {
   const b = getComp(state.entities, id, 'boss');
-  const def = b ? BOSSES[b.id] : undefined;
+  const def = b ? findBoss(b.id) : undefined;
   return !!b && !!def && (def.phases[b.phase]?.pattern.length ?? 0) > 0;
 }
 
@@ -134,7 +135,7 @@ export function bossSystem(state: SimState): void {
     const b = getComp(state.entities, id, 'boss');
     const f = getComp(state.entities, id, 'fighter');
     const pools = getComp(state.entities, id, 'pools');
-    const def = b ? BOSSES[b.id] : undefined;
+    const def = b ? findBoss(b.id) : undefined;
     if (!b || !f || !pools || !def) continue;
     if (b.resolved) continue;
     if (f.state === 'dead') {

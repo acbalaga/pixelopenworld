@@ -1,3 +1,5 @@
+import { registerBootPacks } from '../content/packs';
+import { findCreature, findNpc, npcTable } from '../content/registry';
 // Temporary demo: the 3 x 3 chunk test map with the sim avatar and three practice creatures.
 // Walk, fight (Flow or Classic, button top right), dodge with the button or Space, lock by tapping.
 // Keys: WASD move, J attack (Classic), Space dodge, 1 and 2 techniques (hold to aim), T scheme.
@@ -123,7 +125,6 @@ import { PATHS } from '../content/paths';
 import { PATH_STRINGS } from '../content/strings/paths';
 import { chooseTextRenderer } from '../ui/text/rule';
 import { fill } from '../content/strings/skills';
-import { NPCS } from '../content/dialogue';
 import { pinnedLine } from '../sim/requestLog';
 import { TalkSheet } from '../ui/dom/talk';
 import { PinnedLine } from '../ui/dom/ambient';
@@ -195,7 +196,6 @@ import {
 import { attachSwipe } from '../platform/input/swipe';
 import { SkillFeed } from '../ui/hud/skillFeed';
 import { PixelFont } from '../ui/text/pixelFont';
-import { CREATURES } from '../content/creatures';
 import { drawTelegraphs, telegraphOf } from '../render/telegraph';
 import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
@@ -290,6 +290,8 @@ function state0Avatar(st: SimState): { handle: string } | null {
 }
 
 export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
+  // Region content (POW-M8-00): every pack is registered before anything reads it.
+  registerBootPacks();
   const params = new URLSearchParams(location.search);
   // Installable and offline (M2-05). The note says a new build took over since the last launch.
   registerServiceWorker();
@@ -550,7 +552,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   let baseDoll = entry ? entry.look : restored && loaded ? loaded.plain.look : randomDoll(rand);
   const startGear = startGear0;
   const player = dolls.create('char.player', dollWithGear(baseDoll, startGear));
-  for (const n of Object.values(NPCS)) dolls.create(`char.${n.id}`, n.doll);
+  for (const n of Object.values(npcTable())) dolls.create(`char.${n.id}`, n.doll);
   // Anim handles by sprite, action and facing, looked up once. A missing action (a rooted plant
   // has no walk) falls back to idle.
   const animCache = new Map<string, number>();
@@ -2385,7 +2387,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             board.onEvent(e);
             const sfx = sfxFor(e, who, (id) => {
               const c = state.entities.comps.ai[id]?.creature;
-              return c ? CREATURES[c]?.sounds : undefined;
+              return c ? findCreature(c)?.sounds : undefined;
             });
             if (sfx) audio.playSfx(sfx);
             const h = hapticFor(e, who);
@@ -2494,7 +2496,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         for (const id of dark ? [] : state.entities.comps.npc.keys()) {
           const n = state.entities.comps.npc[id];
           const np = state.entities.comps.pos[id];
-          const def = n ? NPCS[n.id] : undefined;
+          const def = n ? findNpc(n.id) : undefined;
           if (!n || !np || !def) continue;
           const dx = apos.x - np.x;
           const dy = apos.y - np.y;
@@ -2753,7 +2755,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         for (const id of dark ? [] : state.entities.comps.ai.keys()) {
           const ai = state.entities.comps.ai[id];
           const p = state.entities.comps.pos[id];
-          const def = ai ? CREATURES[ai.creature] : undefined;
+          const def = ai ? findCreature(ai.creature) : undefined;
           if (ai && p && def && state.entities.alive[id])
             drawActor(def.sprite, id, now, Math.round(p.x / 256), Math.round(p.y / 256));
         }

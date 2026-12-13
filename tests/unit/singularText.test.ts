@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COLD_OVEN_FLAGS, SINGULARS } from '../../src/content/singulars';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { SINGULAR_TEXT, WORLD_FIRST_LINE } from '../../src/content/strings/singulars';
 import { DIALOGUE_STRINGS as STRINGS_DLG } from '../../src/content/strings/dialogue';
 import { JsonCodec } from '../../src/save/codec';

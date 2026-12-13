@@ -7,7 +7,7 @@ import { bakeAll } from './bake';
 import { bakePwa } from './pwa';
 import { decodePng } from './png';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { SFX } from '../../src/content/audio/sfx';
 import { validateDefs } from './validate';
 import { validateCreatures } from './validateCreatures';

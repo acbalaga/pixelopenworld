@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import { learnTechnique } from '../../src/sim/combat/techniques';
 import { knowQuiet } from '../support/know';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

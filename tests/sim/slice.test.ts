@@ -72,7 +72,7 @@ class Bot {
 
   room(): string {
     const t = this.tile();
-    return roomAt(t.x, t.y)?.id ?? 'none';
+    return roomAt(t.x, t.y, 'slice')?.id ?? 'none';
   }
 
   count(type: SimEvent['type']): number {
@@ -200,7 +200,7 @@ describe('slice map data', () => {
     const w = new TileWorld(chunks);
     for (const o of objects) {
       if (!o.kind.startsWith('fixture.') && !o.kind.startsWith('spawner.')) continue;
-      expect(roomAt(o.x, o.y), `${o.kind} at ${o.x},${o.y}`).not.toBeNull();
+      expect(roomAt(o.x, o.y, 'slice'), `${o.kind} at ${o.x},${o.y}`).not.toBeNull();
       const type = FIXTURES[o.kind]?.type;
       if (type !== 'portal' && type !== 'arrival') expect(w.solidAt(o.x, o.y), o.kind).toBe(0);
     }

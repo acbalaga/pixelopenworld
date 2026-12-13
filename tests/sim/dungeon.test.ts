@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../support/content';
 import type { RoomDef } from '../../src/content/world/fixtures';
 import { createAvatar } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';

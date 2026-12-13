@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
 import { MINIS } from '../../src/content/world/dungeons/minis';

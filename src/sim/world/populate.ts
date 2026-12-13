@@ -1,7 +1,6 @@
+import { findNpc, findSpawner } from '../../content/registry';
 import { FIXTURES } from '../../content/world/fixtures';
 import { NODES } from '../../content/items/recipes';
-import { SPAWNERS } from '../../content/creatures';
-import { NPCS } from '../../content/dialogue';
 import { query } from '../kernel/entities';
 import { px } from '../kernel/fixed';
 import { spawnCampPot, spawnNode } from '../items';
@@ -70,7 +69,7 @@ export function populateMap(
       if (!wanted(`node:${kind}@${px(x)},${px(y)}`)) continue;
       const id = spawnNode(state, kind, x, y);
       opts.onSpawn?.(id, o);
-    } else if (kind.startsWith('npc.') && NPCS[kind]) {
+    } else if (kind.startsWith('npc.') && findNpc(kind)) {
       if (!wanted(`npc:${kind}`, true)) continue;
       spawnNpc(state, kind, tx, ty);
     } else if (kind === 'prop.camp_pot') {
@@ -83,7 +82,7 @@ export function populateMap(
   }
   if (opts.spawners) {
     for (const o of objects) {
-      if (!o.kind.startsWith('spawner.') || !SPAWNERS[o.kind]) continue;
+      if (!o.kind.startsWith('spawner.') || !findSpawner(o.kind)) continue;
       const x = o.tx * TILE + 8;
       const y = o.ty * TILE + 14;
       if (!wanted(`spawner:${o.kind}@${px(x)},${px(y)}`)) continue;

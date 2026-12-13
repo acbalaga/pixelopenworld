@@ -1,6 +1,6 @@
+import { findRequest } from '../../content/registry';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { isPatrolling } from '../patrol/state';
-import { REQUESTS } from '../../content/requests';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import type { TrialObjective } from '../../content/skills/types';
 import { learnTechnique } from '../combat/techniques';
@@ -31,7 +31,7 @@ const BOARD_PX = 28;
 
 /** A request's definition: an authored one from the tables, or the standing one it carries. */
 export function requestDefOf(rec: RequestRecord | undefined, id: string): RequestDef | undefined {
-  return REQUESTS[id] ?? rec?.gen;
+  return findRequest(id) ?? rec?.gen;
 }
 
 const isTracked = (o: RequestObjective): o is TrialObjective =>

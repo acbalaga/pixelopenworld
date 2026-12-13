@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS_BALANCE as SB } from '../../src/content/balance/skills';
 import { TECHNIQUES, type TechniqueDef } from '../../src/content/combat/techniques';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { MANUALS } from '../../src/content/items/manuals';
 import { PENDING_SKILLS } from '../../src/content/skills';

@@ -1,5 +1,5 @@
+import { findPlaceSpot } from '../../content/registry';
 import { PIT } from '../../content/balance/travelers';
-import { PLACE_SPOTS } from '../../content/people/placeSpots';
 import { findAvatar } from '../../shared/summary';
 import { getComp } from '../kernel/entities';
 import { SUBPX } from '../kernel/fixed';
@@ -37,7 +37,7 @@ export function pitSystem(state: SimState): void {
   if (state.tick % 30 !== 0) return;
   const me = findAvatar(state);
   const p = me === null ? undefined : state.entities.comps.pos[me];
-  const r = PLACE_SPOTS[PIT.visitPlace]?.rect;
+  const r = findPlaceSpot(PIT.visitPlace)?.rect;
   if (!p || !r || hasFlag(state, PIT.flags.quarry)) return;
   const tx = Math.floor(p.x / SUBPX / 16);
   const ty = Math.floor(p.y / SUBPX / 16);

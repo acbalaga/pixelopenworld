@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../support/content';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { destroy } from '../../src/sim/kernel/entities';
 import { createDemoState, deserializeState, serializeState } from '../../src/sim/state';

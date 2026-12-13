@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FARMING as F } from '../../src/content/balance/farming';
 import type { Season, Weather } from '../../src/content/balance/time';
-import { DIALOGUES, SHOPS } from '../../src/content/dialogue';
+import { DIALOGUES, SHOPS } from '../support/content';
 import { CROPS, CROP_LIST, type CropDef } from '../../src/content/farming/crops';
 import { ITEMS } from '../../src/content/items';
 import { RECIPES } from '../../src/content/items/recipes';

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES, REQUESTS } from '../support/content';
 import type { Cond, Dialogue, Effect } from '../../src/content/dialogue/types';
-import { REQUESTS } from '../../src/content/requests';
 import type { RequestDef } from '../../src/content/requests/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { giverMark, giverMarks } from '../../src/sim/giverMarks';

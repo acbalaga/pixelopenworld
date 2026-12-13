@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HOUSING } from '../../src/content/balance/housing';
 import { REQUEST_BALANCE as RB } from '../../src/content/balance/requests';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../../tests/support/content';
 
 /** Coin per hour by activity, measured by the sim bot (`reports/sim-bot.md`, Coin per hour). */
 const COIN_PER_HOUR = { fight: 801, gather: 224, craft: 225, fish: 220 } as const;

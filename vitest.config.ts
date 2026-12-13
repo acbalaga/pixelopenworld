@@ -8,5 +8,10 @@ export default defineConfig({
     __BUILD_TIME__: JSON.stringify('01-01 00:00'),
   },
   // The bake test files run the whole asset bake, which takes a few seconds on a slow runner.
-  test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    testTimeout: 30_000,
+    // Region packs are registered the way boot registers them (POW-M8-00).
+    setupFiles: ['tests/support/setup.ts'],
+  },
 });

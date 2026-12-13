@@ -1,3 +1,4 @@
+import { findMapRumor, findRequest } from '../../content/registry';
 /**
  * What the Map tab and the minimap show, as plain data (POW-M4-06). No DOM. The rules live here
  * so they are tested: a landmark appears only once its block is uncovered, a rumor mark sits off
@@ -7,14 +8,12 @@
 import { FARMING } from '../../content/balance/farming';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
-import { RUMORS } from '../../content/world/rumors';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { SUBPX } from '../../sim/kernel/fixed';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { currentRegion } from '../../sim/region';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
-import { REQUESTS } from '../../content/requests';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
 import { attunedIn, travelBlock, travelCost, type TravelBlock } from '../../sim/systems/waystones';
@@ -153,7 +152,7 @@ export function requestMarks(state: SimState, who: EntityId, ctx: MapContext): R
   const byPlace = new Map<string, RequestMark>();
   for (const [id, rec] of Object.entries(j.requests)) {
     if (rec.state === 'done') continue;
-    const def = REQUESTS[id] ?? rec.gen;
+    const def = findRequest(id) ?? rec.gen;
     if (!def) continue;
     for (const placeId of def.marks ?? []) {
       const p = places.find((x) => x.id === placeId);
@@ -234,7 +233,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         y: w.y,
       });
   for (const id of state.map.rumors) {
-    const r = RUMORS[id];
+    const r = findMapRumor(id);
     // Heard of in this region, and not found yet: once the real place is uncovered the mark goes.
     if (!r || r.region !== ctx.region || seen(r.x, r.y)) continue;
     const m = rumorMark(state.seed, id, r.x, r.y, points);

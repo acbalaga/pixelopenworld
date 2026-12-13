@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_SHOP as P } from '../../src/content/balance/shop';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { STALL_STRINGS as S } from '../../src/content/strings/stall';
 import { createAvatar } from '../../src/sim/avatar';

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { TEMPERAMENT as TP } from '../../src/content/balance/temperament';
 import { ARCHETYPE as AR } from '../../src/content/balance/archetypes';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import type { CreatureDef } from '../../src/content/creatures/types';
 import { SFX } from '../../src/content/audio/sfx';
 import { SPRITES } from '../../src/content/sprites';

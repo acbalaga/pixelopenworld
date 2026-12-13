@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../support/content';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { px } from '../../src/sim/kernel/fixed';

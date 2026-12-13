@@ -25,7 +25,7 @@ import {
   killsPerHour,
   PATROL_ZONES,
 } from '../../src/content/automation/patrol';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../../tests/support/content';
 import type { DropDef } from '../../src/content/creatures/types';
 import { ITEMS } from '../../src/content/items';
 import { BUILDS } from '../fight-sim/builds';

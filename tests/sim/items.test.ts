@@ -3,7 +3,7 @@ import { DISHES } from '../../src/content/items/dishes';
 import { describe, expect, it } from 'vitest';
 import { COMBAT as C } from '../../src/content/balance/combat';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { WEAPONS } from '../../src/content/combat/attacks';
 import { ITEMS } from '../../src/content/items';
 import { NODES, RECIPES, expand } from '../../src/content/items/recipes';

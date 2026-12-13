@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { MAP_BALANCE } from '../../src/content/balance/map';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { trialKey } from '../../src/content/skills';
 import { RUMORS } from '../../src/content/world/rumors';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

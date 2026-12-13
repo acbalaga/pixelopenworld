@@ -1,6 +1,6 @@
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { RECIPES } from '../../src/content/items/recipes';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from './content';
 import type { DollSpec } from '../../src/content/dolls/parts';
 import { deriveSummary, findAvatar } from '../../src/shared/summary';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';

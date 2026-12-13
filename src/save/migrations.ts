@@ -1,8 +1,8 @@
+import { findRequest } from '../content/registry';
 import { clerkToWorker } from '../sim/automation/migrate';
 import { ITEMS_BALANCE } from '../content/balance/items';
 import { REQUEST_BALANCE } from '../content/balance/requests';
 import { TIME } from '../content/balance/time';
-import { REQUESTS } from '../content/requests';
 import { ITEMS } from '../content/items';
 import { TECHNIQUES, TECHNIQUE_LIST } from '../content/combat/techniques';
 import { SKILLS } from '../content/skills';
@@ -449,7 +449,7 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       let renown = 0;
       const requests: Record<string, unknown> = {};
       for (const [id, r] of Object.entries(j.requests as Record<string, OldRec>)) {
-        const def = REQUESTS[id];
+        const def = findRequest(id);
         const sol = def?.solutions[0];
         if (!def || !sol) {
           requests[id] = { state: r.state, solution: null, prog: {}, progress: r.progress };

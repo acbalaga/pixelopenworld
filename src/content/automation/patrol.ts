@@ -1,6 +1,6 @@
+import { findCreature } from '../registry';
 import RATES from '../../../reports/patrol-rates.json';
 import { AUTOMATION } from '../balance/automation';
-import { CREATURES } from '../creatures';
 import type { DropDef } from '../creatures/types';
 import { roleOf } from '../creatures/roles';
 import { ROSTERS } from '../world/rosters';
@@ -49,7 +49,7 @@ export const PATROL_ZONES: Readonly<Record<string, PatrolZone>> = Object.fromEnt
 
 /** The drops a Patrol kill may roll: those with at least `commonChancePct` chance. */
 export function commonDrops(creature: string): DropDef[] {
-  return (CREATURES[creature]?.drops ?? []).filter(
+  return (findCreature(creature)?.drops ?? []).filter(
     (d) => d.chance >= AUTOMATION.patrol.commonChancePct,
   );
 }

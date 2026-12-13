@@ -1,5 +1,5 @@
+import { findCreature } from '../../content/registry';
 import { AUTOMATION } from '../../content/balance/automation';
-import { CREATURES } from '../../content/creatures';
 import { PATROL_STRINGS as PS } from '../../content/strings/patrol';
 import type { SimEvent } from '../../sim/kernel/events';
 import { handKills, patrolChecks, zoneHere } from '../../sim/patrol/requirements';
@@ -10,7 +10,7 @@ const fill = (t: string, v: Record<string, string | number>): string =>
 
 /** A zone's name in words. */
 export const zoneName = (zone: string): string => PS.zones[zone] ?? zone;
-const creatureName = (id: string): string => CREATURES[id]?.name ?? id;
+const creatureName = (id: string): string => findCreature(id)?.name ?? id;
 
 /** The Routines tab's Patrol card (POW-M7-06). */
 export interface PatrolView {

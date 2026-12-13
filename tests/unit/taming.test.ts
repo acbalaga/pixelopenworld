@@ -7,7 +7,7 @@ import { MIGRATIONS, migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { TAMING as T } from '../../src/content/balance/taming';
 import { TIME } from '../../src/content/balance/time';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { TAMEABLES } from '../../src/content/taming';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

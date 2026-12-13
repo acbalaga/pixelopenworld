@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPERAMENT as TB } from '../../src/content/balance/temperament';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { FEEDS } from '../../src/content/creatures/interactions';
 import { ITEMS } from '../../src/content/items';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

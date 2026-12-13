@@ -9,7 +9,7 @@ import { emit } from '../../src/sim/kernel/events';
 import { destroy } from '../../src/sim/kernel/entities';
 import { requestState } from '../../src/sim/journal';
 import { startRequest } from '../../src/sim/systems/requests';
-import { REQUESTS } from '../../src/content/requests';
+import { REQUESTS } from '../support/content';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { requestsSystem } from '../../src/sim/systems/requests';
 import { SUBPX } from '../../src/sim/kernel/fixed';

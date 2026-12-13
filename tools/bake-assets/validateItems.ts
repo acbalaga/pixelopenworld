@@ -1,5 +1,5 @@
 import { ITEM_STRINGS } from '../../src/content/strings/items';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../../tests/support/content';
 import { ITEMS } from '../../src/content/items';
 import { CRAFTING } from '../../src/content/balance/crafting';
 import { AFFIXES } from '../../src/content/items/affixes';

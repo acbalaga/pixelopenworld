@@ -1,8 +1,6 @@
+import { findCreature, poiTable, secretList } from '../content/registry';
 import { TAMING as T } from '../content/balance/taming';
 import { ATTACKS } from '../content/combat/attacks';
-import { CREATURES } from '../content/creatures';
-import { DAWNMEADOW_POIS } from '../content/pois/dawnmeadow';
-import { REGION_SECRETS } from '../content/pois/secrets';
 import { COMPANION_NAMES, TAMEABLES, type CompanionRole, type TameCond } from '../content/taming';
 import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/spec';
 import { findAvatar } from '../shared/summary';
@@ -95,7 +93,7 @@ function tileOf(state: SimState, id: EntityId): { x: number; y: number } | null 
 export function onHighSpot(state: SimState, who: EntityId): boolean {
   const t = tileOf(state, who);
   if (!t || state.region !== 'dawnmeadow') return false;
-  return DAWNMEADOW_POIS.some(
+  return Object.values(poiTable()).some(
     (p) => p.kind === 'vista' && Math.hypot(p.x - t.x, p.y - t.y) <= T.highSpotTiles,
   );
 }
@@ -431,11 +429,11 @@ export function companionDrawList(state: SimState): { id: EntityId; sprite: stri
   const rt = rtOf(state);
   const c = activeCompanion(state);
   if (!rt || !c || !isAlive(state.entities, rt.ent)) return [];
-  return [{ id: rt.ent, sprite: CREATURES[c.kind]?.sprite ?? c.kind }];
+  return [{ id: rt.ent, sprite: findCreature(c.kind)?.sprite ?? c.kind }];
 }
 
 function spawnBody(state: SimState, c: Companion, at: { x: number; y: number }): EntityId {
-  const def = CREATURES[c.kind]!;
+  const def = findCreature(c.kind)!;
   const k = (T.strengthPct[heartsOfCompanion(c)] ?? 100) / 100;
   const id = spawn(state.entities);
   setComp(state.entities, id, 'pos', { x: px(at.x), y: px(at.y) });
@@ -515,7 +513,7 @@ function fight(state: SimState, c: Companion, rt: CompanionRt, me: EntityId): vo
   const id = rt.ent;
   const f = getComp(state.entities, id, 'fighter');
   const def = TAMEABLES[c.kind];
-  const cdef = CREATURES[c.kind];
+  const cdef = findCreature(c.kind);
   const here = centerPx(state, id);
   const mp = centerPx(state, me);
   if (!f || !def || !cdef || !here || !mp || f.state !== 'idle') return;
@@ -562,7 +560,7 @@ function sniff(state: SimState, c: Companion, rt: CompanionRt, me: EntityId): vo
   const range = T.sniff.rangePx / TILE;
   let best: { x: number; y: number; id: string } | null = null;
   let bestD = range;
-  for (const s of REGION_SECRETS) {
+  for (const s of secretList()) {
     const d = Math.hypot(s.chest.x - mt.x, s.chest.y - mt.y);
     if (d <= bestD) {
       bestD = d;
@@ -607,7 +605,7 @@ export function tamingSystem(state: SimState): void {
       emit(state.events, { type: 'companionBond', who: me, companion: c.id, hearts: after });
   }
   if (!rt) {
-    const def = CREATURES[c.kind];
+    const def = findCreature(c.kind);
     if (!def) return;
     const ent = spawnBody(state, c, { x: mp.x + 14, y: mp.y + 10 });
     rt = state.companionRt = {

@@ -16,7 +16,7 @@ import { recomputePools } from '../../src/sim/skills';
 import { stepWorld } from '../../src/sim/step';
 import type { TacticRule } from '../../src/sim/automationState';
 import { decide, newTacticsMemory } from '../../src/sim/tactics/decide';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../../tests/support/content';
 import type { CreatureDef, Temperament } from '../../src/content/creatures/types';
 import { ARMOR, type Build } from './builds';
 

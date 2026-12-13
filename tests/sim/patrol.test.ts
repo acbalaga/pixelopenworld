@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AUTOMATION as A } from '../../src/content/balance/automation';
 import { HOMESTEAD } from '../../src/content/balance/housing';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { PATROL_ZONES, commonDrops, killMix } from '../../src/content/automation/patrol';
 import { PATROL_STRINGS as PS } from '../../src/content/strings/patrol';
 import { spawnCreature } from '../../src/sim/combat/enemy';

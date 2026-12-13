@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PEOPLE } from '../../src/content/people';
+import { PEOPLE } from '../support/content';
 import { PLACES } from '../../src/content/people/places';
 import { PEOPLE_BALANCE as PB } from '../../src/content/balance/people';
 import { TIME } from '../../src/content/balance/time';

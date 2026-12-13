@@ -1,5 +1,5 @@
 import { SPAWNS } from '../../src/content/balance/world';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { ROAMERS } from '../../src/content/creatures/roamers';
 import { routeAt } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';

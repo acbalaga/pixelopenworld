@@ -1,8 +1,7 @@
+import { findDialogue, findRequest, findShop } from '../../content/registry';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { buyClaim } from '../automation/claims';
 import { hireHand, payHand } from '../automation/hands';
-import { DIALOGUES, SHOPS } from '../../content/dialogue';
-import { REQUESTS } from '../../content/requests';
 import type { Effect } from '../../content/dialogue/types';
 import { countItem, give, learnRecipe, removeItem } from '../items';
 import { learnTechnique } from '../combat/techniques';
@@ -66,11 +65,11 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('learnRecipe' in e) learnRecipe(state, who, e.learnRecipe);
   else if ('offerTrial' in e) offerTrial(state, who, e.offerTrial);
   else if ('startRequest' in e) {
-    const def = REQUESTS[e.startRequest];
+    const def = findRequest(e.startRequest);
     if (def) startRequest(state, who, def);
   } else if ('turnIn' in e) turnIn(state, who, e.turnIn);
   else if ('learnTechnique' in e) learnTechnique(state, who, e.learnTechnique);
-  else if ('openShop' in e && SHOPS[e.openShop])
+  else if ('openShop' in e && findShop(e.openShop))
     emit(state.events, { type: 'shopOpened', who, shop: e.openShop });
   else if ('renown' in e) addRenown(state, who, RB.homeRegion, e.renown);
   else if ('rumor' in e) hearRumor(state, who, e.rumor);
@@ -97,7 +96,7 @@ export function talk(
   who: EntityId,
   c: { npc: string; node: string; choice: number },
 ): void {
-  const d = DIALOGUES[c.npc];
+  const d = findDialogue(c.npc);
   const node = d?.nodes[c.node];
   if (!d || !node || !near(state, who, c.npc)) return;
   if (c.choice === -1) {

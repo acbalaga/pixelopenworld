@@ -1,5 +1,5 @@
+import { findCreature } from '../../content/registry';
 import { TEMPERAMENT as TB } from '../../content/balance/temperament';
-import { CREATURES } from '../../content/creatures';
 import type { CreatureDef, Temperament } from '../../content/creatures/types';
 import { getComp, query } from '../kernel/entities';
 import { SUBPX } from '../kernel/fixed';
@@ -28,7 +28,7 @@ export function provenTier(passed: readonly string[], flags: readonly string[]):
   }
   for (const f of flags) {
     if (!f.startsWith(BOSS_FLAG)) continue;
-    const tier = CREATURES[f.slice(BOSS_FLAG.length)]?.tier;
+    const tier = findCreature(f.slice(BOSS_FLAG.length))?.tier;
     if (tier) best = Math.max(best, tier);
   }
   return best;
@@ -89,7 +89,7 @@ export function temperamentNow(def: CreatureDef, worldTick: number, proven: numb
  */
 export function provoke(state: SimState, dst: number, src: number): void {
   const ai = getComp(state.entities, dst, 'ai');
-  const def = ai ? CREATURES[ai.creature] : undefined;
+  const def = ai ? findCreature(ai.creature) : undefined;
   if (!ai || !def) return;
   mark(state, dst, src);
   if (!def.pack) return;
@@ -100,14 +100,14 @@ export function provoke(state: SimState, dst: number, src: number): void {
     if (o === dst) continue;
     const oai = getComp(state.entities, o, 'ai');
     const op = getComp(state.entities, o, 'pos');
-    if (!oai || !op || CREATURES[oai.creature]?.pack?.id !== def.pack.id) continue;
+    if (!oai || !op || findCreature(oai.creature)?.pack?.id !== def.pack.id) continue;
     if (Math.hypot(op.x - at.x, op.y - at.y) <= reach) mark(state, o, src);
   }
 }
 
 function mark(state: SimState, id: number, src: number): void {
   const ai = getComp(state.entities, id, 'ai');
-  const def = ai ? CREATURES[ai.creature] : undefined;
+  const def = ai ? findCreature(ai.creature) : undefined;
   const f = getComp(state.entities, id, 'fighter');
   // A hit ends the calm of a fed creature, whatever its temperament.
   if (ai) delete ai.calmUntil;

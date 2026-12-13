@@ -1,3 +1,4 @@
+import { findNpc } from '../../content/registry';
 import { PIT_HONOR_NAMES } from '../../content/strings/pit';
 import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
 import { TIME } from '../../content/balance/time';
@@ -22,7 +23,6 @@ import { TECHNIQUE_LIST, type TechniqueDef } from '../../content/combat/techniqu
 import { TECHNIQUE_STRINGS } from '../../content/strings/techniques';
 import { knows } from '../../sim/combat/techniques';
 import { fill, TRIAL_STRINGS } from '../../content/strings/skills';
-import { NPCS } from '../../content/dialogue';
 import { AFFIXES, parseAffix } from '../../content/items/affixes';
 import { feedTarget } from '../../sim/creatureFeed';
 import { tameTarget } from '../../sim/taming';
@@ -297,7 +297,7 @@ export function trialLog(state: SimState, who: number): TrialLogRow[] {
   for (const id of s?.offered ?? []) {
     const t = TRIALS[id];
     if (!t || !s) continue;
-    const giver = 'npc' in t.giver ? (NPCS[t.giver.npc]?.name ?? '') : '';
+    const giver = 'npc' in t.giver ? (findNpc(t.giver.npc)?.name ?? '') : '';
     const n = s.trial[id]?.n ?? 0;
     const count = trialCount(t.objective);
     const intro = TRIAL_STRINGS[t.intro] ?? '';

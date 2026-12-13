@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PARTY } from '../../src/content/balance/party';
 import { validateShippedChat } from '../../src/content/chat/validate';
 import { ABSTRACT_TICKS } from '../../src/content/balance/travelers';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { createAvatar } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { query } from '../../src/sim/kernel/entities';

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll } from 'vitest';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from './content';
 import type { CreatureDef } from '../../src/content/creatures/types';
 
 /** A copy of a creature without the named optional fields. */

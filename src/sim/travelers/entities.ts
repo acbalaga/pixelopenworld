@@ -1,3 +1,4 @@
+import { findPlace, findShop } from '../../content/registry';
 import { fairOnAt } from '../fairDay';
 import { WEAPONS } from '../../content/combat/attacks';
 import {
@@ -11,9 +12,7 @@ import {
 } from '../../content/balance/travelers';
 import { PATH_LIST } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
-import { PLACES } from '../../content/people/places';
 import { RECIPES } from '../../content/items/recipes';
-import { SHOPS } from '../../content/dialogue';
 import { dayPhase } from '../time';
 import type { DollSpec } from '../../content/dolls/parts';
 import { startComboStep } from '../combat/commands';
@@ -110,7 +109,7 @@ const TILE = 16;
 
 /** Feet position in px of a Traveler standing at a place, or null if the place has no spot yet. */
 export function standPx(slot: number, place: number): { x: number; y: number } | null {
-  const spot = PLACES[PLACE_LIST[place] ?? '']?.spot;
+  const spot = findPlace(PLACE_LIST[place] ?? '')?.spot;
   if (!spot) return null;
   const n = spot.slots.length;
   const tile =
@@ -125,7 +124,7 @@ export function standPx(slot: number, place: number): { x: number; y: number } |
 
 /** The tile a place's people face (a camp's bedroll), as a px point, or null. */
 function focusPx(place: number): { x: number; y: number } | null {
-  const f = PLACES[PLACE_LIST[place] ?? '']?.spot?.focus;
+  const f = findPlace(PLACE_LIST[place] ?? '')?.spot?.focus;
   return f ? { x: f[0] * TILE + 8, y: f[1] * TILE + 8 } : null;
 }
 
@@ -654,7 +653,7 @@ function noteDoing(state: SimState, crowd: Crowd, ent: TravelerEnt, d: Doing | n
   ent.woke = false;
   ent.afkFor = 0;
   if (!d || d.kind !== 'social') return;
-  const place = PLACES[PLACE_LIST[d.place] ?? ''];
+  const place = findPlace(PLACE_LIST[d.place] ?? '');
   if (!place || place.indoors || place.spot?.focus) return;
   // On fair day the square dances more (POW-M6-10).
   const chance =
@@ -794,7 +793,7 @@ export function entityTick(state: SimState, crowd: Crowd): void {
         if (at) goal = at;
         facing = 0;
       } else if (d.kind === 'trade') {
-        const at = counterOf(state, SHOPS['shop.brin']?.npc ?? 'npc.shopkeeper');
+        const at = counterOf(state, findShop('shop.brin')?.npc ?? 'npc.shopkeeper');
         if (at) {
           goal = { x: at.x + (ent.slot % 3) * 6 - 6, y: at.y };
           facing = 0;

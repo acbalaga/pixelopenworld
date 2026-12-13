@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHAT } from '../../src/content/balance/chat';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { GLYPHS } from '../../src/content/chat/glyphs';
 import { DUNGEON_NAMES, PLACE_NAMES } from '../../src/content/chat/names';
 import { RUMORS } from '../../src/content/chat/rumors';

@@ -1,6 +1,6 @@
+import { CREATURE_IDS } from '../../content/regionIndex';
 import { DUELS } from '../../content/balance/mail';
 import { RANKINGS } from '../../content/balance/rankings';
-import { CREATURES } from '../../content/creatures';
 import { SKILLS } from '../../content/skills';
 import type { Archetype } from '../../content/travelers/types';
 import { identitiesOf } from '../travelers/generate';
@@ -67,7 +67,8 @@ export interface Board {
   playerValue: number;
 }
 
-const BESTIARY_ENTRIES = Object.keys(CREATURES).filter((c) => !c.endsWith('training_dummy')).length;
+/** Every creature a Bestiary can hold, in every region (the index: whatever packs are loaded). */
+const BESTIARY_ENTRIES = CREATURE_IDS.filter((c) => !c.endsWith('training_dummy')).length;
 const pointsIn = (life: TravelerLife, skill: string): number => {
   const i = SKILL_LIST.indexOf(skill);
   if (i < 0) return 0;

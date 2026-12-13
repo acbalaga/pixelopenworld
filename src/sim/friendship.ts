@@ -1,3 +1,4 @@
+import { findFriend, findPartnerGift, findPerson, peopleTable } from '../content/registry';
 /**
  * Friendship (POW-M6-09, design/13 section 7): five hearts for each named person, gifts, heart
  * events, unlocks, help at five hearts, and a partner who shares the house. Everything here runs
@@ -6,14 +7,7 @@
  * `content/people`, the words in `content/people/friendship*`.
  */
 import { FRIENDSHIP as F } from '../content/balance/people';
-import { PEOPLE } from '../content/people';
-import {
-  FRIENDS,
-  PARTNER_GIFTS,
-  friendFlag,
-  type HelpDef,
-  type UnlockDef,
-} from '../content/people/friendship';
+import { friendFlag, type HelpDef, type UnlockDef } from '../content/people/friendship';
 import { ITEMS } from '../content/items';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -61,7 +55,7 @@ const rec = (v: unknown): Record<string, number> => {
   const out: Record<string, number> = {};
   if (v && typeof v === 'object')
     for (const [k, n] of Object.entries(v as Record<string, unknown>))
-      if (PEOPLE[k] && typeof n === 'number' && Number.isFinite(n) && n >= 0)
+      if (findPerson(k) && typeof n === 'number' && Number.isFinite(n) && n >= 0)
         out[k] = Math.floor(n);
   return out;
 };
@@ -77,7 +71,7 @@ export function normalFriends(raw: Partial<FriendState> | undefined): FriendStat
   f.helped = rec(raw.helped);
   if (Array.isArray(raw.fired))
     f.fired = raw.fired.filter((x): x is string => typeof x === 'string');
-  if (typeof raw.partner === 'string' && PEOPLE[raw.partner]?.partner) f.partner = raw.partner;
+  if (typeof raw.partner === 'string' && findPerson(raw.partner)?.partner) f.partner = raw.partner;
   if (typeof raw.routineDay === 'number' && Number.isFinite(raw.routineDay))
     f.routineDay = Math.floor(raw.routineDay);
   if (Array.isArray(raw.basket))
@@ -105,7 +99,7 @@ const today = (state: SimState): number => dayIndex(state.worldTick);
 
 /** How a person takes an item: loved, liked, disliked, or neutral. */
 export function giftKind(npc: string, item: string): 'loved' | 'liked' | 'neutral' | 'disliked' {
-  const p = PEOPLE[npc];
+  const p = findPerson(npc);
   if (!p) return 'neutral';
   if (p.loved.includes(item)) return 'loved';
   if (p.liked.includes(item)) return 'liked';
@@ -128,18 +122,18 @@ function fireUnlock(state: SimState, who: EntityId, npc: string, u: UnlockDef): 
 
 /** Adds points (a loss never takes a person under 0) and fires every unlock the new hearts reach. */
 export function addPoints(state: SimState, who: EntityId, npc: string, n: number): void {
-  if (!PEOPLE[npc] || n === 0) return;
+  if (!findPerson(npc) || n === 0) return;
   const f = state.friends;
   const before = heartsOfPoints(f.points[npc] ?? 0);
   f.points[npc] = Math.max(0, (f.points[npc] ?? 0) + n);
   const after = heartsOfPoints(f.points[npc]!);
   if (after > before) emit(state.events, { type: 'heartsUp', who, npc, hearts: after });
-  for (const u of FRIENDS[npc]?.unlocks ?? []) if (after >= u.at) fireUnlock(state, who, npc, u);
+  for (const u of findFriend(npc)?.unlocks ?? []) if (after >= u.at) fireUnlock(state, who, npc, u);
 }
 
 /** A talk: the first of the in-game day gives a few points. Called when a talk begins. */
 export function friendTalk(state: SimState, who: EntityId, npc: string): void {
-  if (!PEOPLE[npc]) return;
+  if (!findPerson(npc)) return;
   const d = today(state);
   if (state.friends.talked[npc] === d) return;
   state.friends.talked[npc] = d;
@@ -148,7 +142,7 @@ export function friendTalk(state: SimState, who: EntityId, npc: string): void {
 
 /** A finished request of theirs: points, at most once per in-game day per person. */
 export function friendRequest(state: SimState, who: EntityId, npc: string): void {
-  if (!PEOPLE[npc]) return;
+  if (!findPerson(npc)) return;
   const d = today(state);
   if (state.friends.asked[npc] === d) return;
   state.friends.asked[npc] = d;
@@ -157,7 +151,7 @@ export function friendRequest(state: SimState, who: EntityId, npc: string): void
 
 /** Showing up at the festival (POW-M6-10 calls this once per fair): points with everyone. */
 export function friendFair(state: SimState, who: EntityId): void {
-  for (const npc of Object.keys(PEOPLE)) addPoints(state, who, npc, F.fair);
+  for (const npc of Object.keys(peopleTable())) addPoints(state, who, npc, F.fair);
 }
 
 /** Why a gift did not go. */
@@ -168,7 +162,7 @@ export function giveGift(state: SimState, who: EntityId, npc: string, slot: numb
   const deny = (reason: GiftDenied): void =>
     void emit(state.events, { type: 'friendDenied', who, npc, reason });
   const inv = getComp(state.entities, who, 'inventory');
-  if (!inv || !PEOPLE[npc]) return deny('person');
+  if (!inv || !findPerson(npc)) return deny('person');
   if (!near(state, who, npc)) return deny('range');
   const d = today(state);
   if (state.friends.gifted[npc] === d) return deny('today');
@@ -188,7 +182,7 @@ export function giveGift(state: SimState, who: EntityId, npc: string, slot: numb
 
 /** Percent off the shop of a person: 5 from their first heart, if the unlock says so. */
 export function friendDiscountPct(state: SimState, npc: string): number {
-  const u = FRIENDS[npc]?.unlocks.find((x) => x.discount);
+  const u = findFriend(npc)?.unlocks.find((x) => x.discount);
   return u && heartsOf(state, npc) >= u.at ? F.discountPct : 0;
 }
 
@@ -200,7 +194,7 @@ export function friendPrice(state: SimState, npc: string, price: number): number
 
 /** The help a person offers once they are at five hearts, or undefined. */
 export function helpOf(state: SimState, npc: string): HelpDef | undefined {
-  const u = FRIENDS[npc]?.unlocks.find((x) => x.help);
+  const u = findFriend(npc)?.unlocks.find((x) => x.help);
   return u && heartsOf(state, npc) >= u.at ? u.help : undefined;
 }
 
@@ -259,7 +253,7 @@ export function setPartner(
   }
   const j = getComp(state.entities, who, 'journal');
   const inv = getComp(state.entities, who, 'inventory');
-  if (!PEOPLE[npc]?.partner || !j || !inv || f.partner) return false;
+  if (!findPerson(npc)?.partner || !j || !inv || f.partner) return false;
   if (heartsOf(state, npc) < F.partnerHearts) return false;
   if (!j.flags.includes(friendFlag(npc, 'pscene'))) return false;
   if (state.home.house === 0) return false;
@@ -301,7 +295,7 @@ export function friendSystem(state: SimState): void {
     return;
   }
   const days = Math.min(d - f.routineDay, F.partnerCatchUpDays);
-  const gift = PARTNER_GIFTS[f.partner];
+  const gift = findPartnerGift(f.partner);
   for (let i = 0; i < days && gift; i++) {
     const have = f.basket.find((b) => b.item === gift.item);
     if (have) have.qty += gift.qty;

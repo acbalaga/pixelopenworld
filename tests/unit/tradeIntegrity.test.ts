@@ -8,7 +8,7 @@ import type { SavePlain } from '../../src/save/types';
 import { buyPrice, lowestBuy } from '../../src/sim/economy';
 import { createStream } from '../../src/sim/kernel/rng';
 import { deserializeState } from '../../src/sim/state';
-import { SHOPS } from '../../src/content/dialogue';
+import { SHOPS } from '../support/content';
 import { honestPlain, tamper } from '../support/saves';
 import { LAST_SLICE_SCHEMA } from '../support/saves';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../src/content/creatures/bosses';
+import { BOSSES } from '../support/content';
 import { THORNWALL_BUILT } from '../../src/content/world/dungeons/thornwall';
 import { BELL_ORDER } from '../../src/content/world/dungeons/west';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

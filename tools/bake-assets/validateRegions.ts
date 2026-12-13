@@ -1,4 +1,4 @@
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../../tests/support/content';
 import { NODES } from '../../src/content/items/recipes';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGIONS, type RegionDef } from '../../src/content/world/regions';

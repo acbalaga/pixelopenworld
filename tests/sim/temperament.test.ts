@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { TEMPERAMENT as TB } from '../../src/content/balance/temperament';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import type { CreatureDef, Temperament } from '../../src/content/creatures/types';
 import { without } from '../support/temperament';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

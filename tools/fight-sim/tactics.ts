@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../../tests/support/content';
 import type { TacticRule } from '../../src/sim/automationState';
 import { BUILDS, type Build } from './builds';
 import { fight, type FightResult } from './harness';

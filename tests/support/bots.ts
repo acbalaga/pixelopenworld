@@ -1,4 +1,4 @@
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from './content';
 import { ITEMS } from '../../src/content/items';
 import { JsonCodec } from '../../src/save/codec';
 import { SaveManager, type LoadResult } from '../../src/save/manager';

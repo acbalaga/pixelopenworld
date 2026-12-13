@@ -1,9 +1,10 @@
+import { findNpc } from '../../content/registry';
 /**
  * The Chronicle as the journal (POW-M4-22B): what is under way, what is finished, and the recipes
  * the avatar knows. Words only: no position leaves the sim (design/02). Unknown recipes are never
  * listed and no total is given, so discovery is not given away.
  */
-import { NPCS } from '../../content/dialogue';
+
 import { ITEMS } from '../../content/items';
 import { RECIPES } from '../../content/items/recipes';
 import type { Craft } from '../../content/items/stations';
@@ -79,7 +80,7 @@ export function finished(state: SimState, who: number): FinishedView {
     // A passed key with no matching Trial is skipped.
     if (!t) continue;
     const skill = SKILLS[t.skill]?.name ?? '';
-    const giver = 'npc' in t.giver ? (NPCS[t.giver.npc]?.name ?? '') : '';
+    const giver = 'npc' in t.giver ? (findNpc(t.giver.npc)?.name ?? '') : '';
     trials.push({
       kind: 'trial',
       key: t.id,

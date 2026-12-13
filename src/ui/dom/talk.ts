@@ -1,6 +1,6 @@
+import { findDialogue, findFriend, findNpc, findPerson, findShop } from '../../content/registry';
 import { COMPARTMENTS } from '../../content/furniture/storage';
 import { slotsOf, storageCaps } from '../../sim/storage';
-import { DIALOGUES, NPCS, SHOPS } from '../../content/dialogue';
 import { SLEEP_STRINGS } from '../../content/strings/sleep';
 import type { DialogueNode } from '../../content/dialogue/types';
 import { CRAFTING } from '../../content/balance/crafting';
@@ -17,8 +17,7 @@ import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { holds, startNode } from '../../sim/journal';
 import { HEART_STRINGS as H } from '../../content/strings/hearts';
-import { PEOPLE } from '../../content/people';
-import { FRIENDS, friendKey } from '../../content/people/friendship';
+import { friendKey } from '../../content/people/friendship';
 import { heartsOf, helpOf, helpReady } from '../../sim/friendship';
 import { addressOf } from '../../sim/systems/deeds';
 import type { Command } from '../../sim/kernel/commands';
@@ -147,8 +146,8 @@ export class TalkSheet {
 
   /** Starts a conversation with an NPC at the node its conditions pick. */
   openTalk(npcId: string): void {
-    const d = DIALOGUES[npcId];
-    const npc = NPCS[npcId];
+    const d = findDialogue(npcId);
+    const npc = findNpc(npcId);
     const { state, who } = this.deps.read();
     const first = startNode(state, who, npcId);
     if (!d || !npc || !first) return;
@@ -165,7 +164,7 @@ export class TalkSheet {
     close.type = 'button';
     close.addEventListener('click', () => this.close());
     put(head, portrait, name);
-    if (PEOPLE[npcId]) {
+    if (findPerson(npcId)) {
       const hearts = el('span', 'pow-talk-hearts', '');
       hearts.dataset.role = 'hearts';
       put(head, hearts);
@@ -190,8 +189,8 @@ export class TalkSheet {
   private addLine(who: 'npc' | 'you', text: string): void {
     if (!this.log) return;
     const p = el('p', `pow-line pow-line-${who}`);
-    const name = who === 'you' ? S.talk.you : (NPCS[this.npc]?.name ?? '');
-    if (DIALOGUES[this.npc]?.style === 'chat' && who === 'npc') {
+    const name = who === 'you' ? S.talk.you : (findNpc(this.npc)?.name ?? '');
+    if (findDialogue(this.npc)?.style === 'chat' && who === 'npc') {
       p.appendChild(el('span', 'pow-line-name', name));
       p.appendChild(document.createTextNode(` ${text}`));
     } else p.textContent = text;
@@ -206,7 +205,7 @@ export class TalkSheet {
       const r = this.deps.read();
       id = startNode(r.state, r.who, this.npc, true) ?? '';
     }
-    const d = DIALOGUES[this.npc];
+    const d = findDialogue(this.npc);
     const node = d?.nodes[id];
     if (!node || !this.actions) return this.close();
     this.node = node;
@@ -228,7 +227,7 @@ export class TalkSheet {
     if (!node || !this.actions) return;
     const { state, who } = this.deps.read();
     const hearts = this.sheet?.querySelector('[data-role="hearts"]');
-    if (hearts && PEOPLE[this.npc])
+    if (hearts && findPerson(this.npc))
       hearts.textContent = H.headHearts.replace('{n}', String(heartsOf(state, this.npc)));
     if (this.giftOpen) return this.drawGifts();
     this.actions.textContent = '';
@@ -273,7 +272,7 @@ export class TalkSheet {
     const { state, who } = this.deps.read();
     const inv = state.entities.comps.inventory[who];
     this.actions.textContent = '';
-    const name = NPCS[this.npc]?.name ?? '';
+    const name = findNpc(this.npc)?.name ?? '';
     this.actions.appendChild(el('p', 'pow-talk-gifthead', fill(H.giftTitle, { name })));
     let n = 0;
     inv?.slots.forEach((st, slot) => {
@@ -306,10 +305,10 @@ export class TalkSheet {
 
   /** Reacts to friendship events while a talk is open. */
   private onHeartEvent(e: SimEvent): void {
-    const name = NPCS[this.npc]?.name ?? '';
+    const name = findNpc(this.npc)?.name ?? '';
     if (e.type === 'giftGiven' && e.npc === this.npc) {
       this.giftOpen = false;
-      const f = FRIENDS[this.npc];
+      const f = findFriend(this.npc);
       this.addLine('npc', f ? (DIALOGUE_STRINGS[friendKey(this.npc, `gift_${e.kind}`)] ?? '') : '');
       this.drawActions();
     } else if (e.type === 'heartsUp' && e.npc === this.npc)
@@ -370,14 +369,14 @@ export class TalkSheet {
       this.renderShop();
     } else if (this.shopId && e.type === 'shopDenied') {
       this.shopMsg = fill(S.shop.denied[e.reason], {
-        name: NPCS[SHOPS[this.shopId]?.npc ?? '']?.name ?? '',
+        name: findNpc(findShop(this.shopId)?.npc ?? '')?.name ?? '',
       });
       this.renderShop();
     }
   }
 
   openShop(shopId: string): void {
-    if (!SHOPS[shopId]) return;
+    if (!findShop(shopId)) return;
     this.mount('pow-shop', S.shop.title);
     this.shopId = shopId;
     this.shopMsg = '';
@@ -389,7 +388,7 @@ export class TalkSheet {
   private renderShop(): void {
     const s = this.sheet;
     const id = this.shopId;
-    const shop = id ? SHOPS[id] : undefined;
+    const shop = id ? findShop(id) : undefined;
     if (!s || !shop) return;
     const { state, who } = this.deps.read();
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
@@ -398,7 +397,7 @@ export class TalkSheet {
     const head = el('header', 'pow-shop-head');
     put(
       head,
-      el('h2', 'pow-talk-name', `${NPCS[shop.npc]?.name ?? ''}: ${S.shop.title}`),
+      el('h2', 'pow-talk-name', `${findNpc(shop.npc)?.name ?? ''}: ${S.shop.title}`),
       el('span', 'pow-shop-coin', fill(S.shop.coin, { n: String(coin) })),
     );
     const close = el('button', 'pow-button pow-close', S.shop.close);
@@ -426,7 +425,7 @@ export class TalkSheet {
       'p',
       'pow-hint',
       fill(S.shop.purse, {
-        name: NPCS[shop.npc]?.name ?? '',
+        name: findNpc(shop.npc)?.name ?? '',
         n: String(shopPurse(state, shop.id)),
       }),
     );
@@ -667,7 +666,7 @@ export class TalkSheet {
   /** The haggle panel: the price standing, the exchanges left, and the four choices. */
   private renderHaggle(h: Haggle, firmness: number): HTMLElement {
     const box = el('section', 'pow-haggle');
-    const name = SHOPS[h.shop] ? (NPCS[SHOPS[h.shop]?.npc ?? '']?.name ?? '') : '';
+    const name = findShop(h.shop) ? (findNpc(findShop(h.shop)?.npc ?? '')?.name ?? '') : '';
     put(
       box,
       el(

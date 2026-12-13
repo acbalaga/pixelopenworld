@@ -1,9 +1,10 @@
+import { creatureTable, findCreature } from '../../content/registry';
 /**
  * What the player sees of the Bestiary (POW-M4-05). An entry opens on a first kill (the ledger
  * counts them) or a first friend. It names the temperaments the avatar has actually seen the kind
  * act on, and nothing the avatar has not witnessed.
  */
-import { CREATURES } from '../../content/creatures';
+
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
@@ -31,11 +32,11 @@ const S = UI_STRINGS.bestiary;
 /** The entries the avatar has opened, in the order the content lists the creatures. */
 export function bestiaryView(state: SimState, who: EntityId): BestiaryView {
   const j = getComp(state.entities, who, 'journal');
-  const ids = Object.keys(CREATURES).filter((id) => CREATURES[id]?.archetype !== 'dummy');
+  const ids = Object.keys(creatureTable()).filter((id) => findCreature(id)?.archetype !== 'dummy');
   const known = (id: string): boolean =>
     (state.ledger.kills[id] ?? 0) > 0 || j?.bestiary?.[id]?.befriended === true;
   const rows = ids.filter(known).map((id): BestiaryRowView => {
-    const def = CREATURES[id]!;
+    const def = findCreature(id)!;
     const entry = j?.bestiary?.[id];
     const seen = (entry?.temperaments ?? [])
       .map((t) => (S.temperament as Record<string, string | undefined>)[t])

@@ -16,7 +16,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { BUILDS } from './builds';
 import { DEVIATIONS } from './deviations';
 import { fight, type FightResult, type FightStart } from './harness';

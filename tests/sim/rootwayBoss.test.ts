@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../src/content/creatures/bosses';
-import { CREATURES, SPAWNERS } from '../../src/content/creatures';
+import { BOSSES, CREATURES, SPAWNERS } from '../support/content';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { kill } from '../../src/sim/combat/fighter';
 import { getComp, query } from '../../src/sim/kernel/entities';

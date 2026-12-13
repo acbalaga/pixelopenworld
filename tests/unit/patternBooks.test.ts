@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHOP_BALANCE } from '../../src/content/balance/shop';
-import { SHOPS } from '../../src/content/dialogue';
+import { SHOPS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { PATTERN_BOOKS } from '../../src/content/items/furniture';
 import { RECIPES } from '../../src/content/items/recipes';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../../src/content/creatures/bosses';
+import { BOSSES } from '../support/content';
 import { DEEPS_BUILT } from '../../src/content/world/dungeons/deeps';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { getComp } from '../../src/sim/kernel/entities';

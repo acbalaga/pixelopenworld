@@ -1,6 +1,5 @@
-import { DIALOGUES } from '../content/dialogue';
+import { dialogueTable, findDialogue, findRequest } from '../content/registry';
 import type { DialogueNode, Effect } from '../content/dialogue/types';
-import { REQUESTS } from '../content/requests';
 import { TRIALS } from '../content/skills';
 import { REQUEST_BALANCE as RB } from '../content/balance/requests';
 import { holds, startNode } from './journal';
@@ -20,7 +19,7 @@ export type GiverMark = 'offer' | 'ready';
 
 /** Every node the avatar could reach from the start, with the effects met on the way. */
 function reachable(state: SimState, who: EntityId, npc: string): { effects: Effect[] } {
-  const d = DIALOGUES[npc];
+  const d = findDialogue(npc);
   const out: Effect[] = [];
   const first = startNode(state, who, npc);
   if (!d || first === null) return { effects: out };
@@ -76,7 +75,7 @@ export function giverMark(state: SimState, who: EntityId, npc: string): GiverMar
   const offer = effects.some((e) => {
     if ('offerTrial' in e) return canOfferTrial(state, who, e.offerTrial);
     if ('startRequest' in e) {
-      const def = REQUESTS[e.startRequest];
+      const def = findRequest(e.startRequest);
       return !!def && canStartRequest(state, who, def, { ignoreCap: true });
     }
     return false;
@@ -87,7 +86,7 @@ export function giverMark(state: SimState, who: EntityId, npc: string): GiverMar
 /** The marks for every person with a dialogue. */
 export function giverMarks(state: SimState, who: EntityId): Map<string, GiverMark> {
   const out = new Map<string, GiverMark>();
-  for (const npc of Object.keys(DIALOGUES)) {
+  for (const npc of Object.keys(dialogueTable())) {
     const m = giverMark(state, who, npc);
     if (m) out.set(npc, m);
   }

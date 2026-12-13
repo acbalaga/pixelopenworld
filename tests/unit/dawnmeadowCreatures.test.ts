@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../../src/content/combat/attacks';
 import { SFX } from '../../src/content/audio/sfx';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { DAWNMEADOW_CREATURES } from '../../src/content/creatures/dawnmeadow';
 import { minTelegraphTicks } from '../../src/content/creatures/rules';
 import type { Archetype, Temperament } from '../../src/content/creatures/types';

@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CREATURES } from '../../src/content/creatures';
-import { NPCS } from '../../src/content/dialogue';
+import { CREATURES, NPCS } from '../support/content';
 import { PLACES } from '../../src/content/people/places';
 import { SKILLS } from '../../src/content/skills';
 import { HAND_TUNED } from '../../src/content/travelers/handTuned';

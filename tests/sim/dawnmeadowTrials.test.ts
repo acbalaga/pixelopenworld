@@ -1,6 +1,6 @@
 import { CROPS, CROP_LIST } from '../../src/content/farming/crops';
 import { describe, expect, it } from 'vitest';
-import { DIALOGUES, NPCS } from '../../src/content/dialogue';
+import { DIALOGUES, NPCS } from '../support/content';
 import { AUTHORED_TRIALS } from '../../src/content/skills/dawnmeadowTrials';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { TECHNIQUES } from '../../src/content/combat/techniques';

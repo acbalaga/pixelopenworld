@@ -5,7 +5,7 @@ import { FARMING as F } from '../../src/content/balance/farming';
 import { HOME_KINDS, HOMESTEAD as HS, type HomeKind } from '../../src/content/balance/housing';
 import { HUSBANDRY as HB } from '../../src/content/balance/husbandry';
 import { TAMING as T } from '../../src/content/balance/taming';
-import { DIALOGUES } from '../../src/content/dialogue';
+import { DIALOGUES } from '../support/content';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { stoneAtTile } from '../../src/content/world/waystones';
 import { JsonCodec } from '../../src/save/codec';

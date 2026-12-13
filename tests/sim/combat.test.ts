@@ -4,7 +4,7 @@ import { STATUS_BALANCE } from '../../src/content/balance/status';
 import { applyStatus, clearStatus, hasStatus, statusesOf } from '../../src/sim/statuses';
 import { destroy } from '../../src/sim/kernel/entities';
 import { ATTACKS, WEAPONS } from '../../src/content/combat/attacks';
-import { CREATURES } from '../../src/content/creatures';
+import { CREATURES } from '../support/content';
 import { computeDamage, skillFactor } from '../../src/sim/combat/damage';
 import { spawnEnemy } from '../../src/sim/combat/enemy';
 import { startAttack } from '../../src/sim/combat/fighter';

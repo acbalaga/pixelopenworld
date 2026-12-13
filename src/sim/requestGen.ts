@@ -1,6 +1,5 @@
+import { findCreature, findNpc, findSpawner, shopTable } from '../content/registry';
 import { REQUEST_BALANCE as RB } from '../content/balance/requests';
-import { CREATURES, SPAWNERS } from '../content/creatures';
-import { NPCS, SHOPS } from '../content/dialogue';
 import { ITEMS } from '../content/items';
 import { NODES, RECIPES } from '../content/items/recipes';
 import { STANDING_TEMPLATES } from '../content/requests/templates';
@@ -41,13 +40,13 @@ export function regionFacts(state: SimState): RegionFacts {
   const creatures = new Set<string>();
   for (const id of query(state.entities, 'spawner')) {
     const sp = c.spawner[id];
-    const cr = sp ? SPAWNERS[sp.kind]?.creature : undefined;
+    const cr = sp ? findSpawner(sp.kind)?.creature : undefined;
     if (cr) creatures.add(cr);
   }
   const outOfStock: { npc: string; item: string }[] = [];
   for (const id of query(state.entities, 'npc')) {
     const n = c.npc[id];
-    const shop = n ? Object.values(SHOPS).find((s) => s.npc === n.id) : undefined;
+    const shop = n ? Object.values(shopTable()).find((s) => s.npc === n.id) : undefined;
     if (!n || !shop) continue;
     for (const line of shop.stock)
       if ((n.stock[line.item] ?? 0) === 0) outOfStock.push({ npc: n.id, item: line.item });
@@ -63,7 +62,7 @@ export function regionFacts(state: SimState): RegionFacts {
 export function itemSources(facts: RegionFacts): Set<string> {
   const out = new Set<string>();
   for (const k of facts.nodes) for (const y of NODES[k]?.yields ?? []) out.add(y.item);
-  for (const k of facts.creatures) for (const d of CREATURES[k]?.drops ?? []) out.add(d.item);
+  for (const k of facts.creatures) for (const d of findCreature(k)?.drops ?? []) out.add(d.item);
   for (const r of Object.values(RECIPES)) if (r.result) out.add(r.result);
   return out;
 }
@@ -168,7 +167,7 @@ function make(
     const value = (itemJob(o.item) as { value: number }).value;
     return {
       ...base,
-      vars: { n, what: itemName(o.item), who: NPCS[o.npc]?.name ?? o.npc },
+      vars: { n, what: itemName(o.item), who: findNpc(o.npc)?.name ?? o.npc },
       solutions: [
         {
           id: 'way',
@@ -184,10 +183,13 @@ function make(
       estMinutes: 5,
     };
   }
-  const pool = facts.creatures.filter((c) => CREATURES[c] && CREATURES[c].archetype !== 'dummy');
+  const pool = facts.creatures.filter((c) => {
+    const def = findCreature(c);
+    return def !== undefined && def.archetype !== 'dummy';
+  });
   if (pool.length === 0) return null;
   const creature = pool[int(rng, 0, pool.length - 1)] as string;
-  const def = CREATURES[creature];
+  const def = findCreature(creature);
   if (!def) return null;
   const B = RB.standing.defeat;
   const n = int(rng, B.qty[0], B.qty[1]);

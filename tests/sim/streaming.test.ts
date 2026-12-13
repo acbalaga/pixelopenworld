@@ -16,7 +16,7 @@ import { TileWorld } from '../../src/sim/world/world';
 import { aiSystem } from '../../src/sim/systems/ai';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { findAvatar } from '../../src/shared/summary';
-import { SPAWNERS } from '../../src/content/creatures';
+import { SPAWNERS } from '../support/content';
 import { kill } from '../../src/sim/combat/fighter';
 import { spawnerSystem } from '../../src/sim/systems/spawner';
 import { dayIndex } from '../../src/sim/time';
