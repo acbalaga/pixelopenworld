@@ -76,23 +76,68 @@ Size: L Depends: M7 complete Status: DRAFT (design authority)
 Goal: region design documents for Whisperwood, Saltreach, and Ironvale in `docs/design/regions/`, following the Dawnmeadow pattern, and READY specs for M8.
 Scope note: Dawnmeadow sets no rank 30 Trials (planning decision on PR #111). Across the three regions and POW-M8-09, every wired skill gets a rank 30 Trial giver. Each region doc's people table names which, and its pacing table has a rank 30 line.
 Acceptance: owner approves each region doc. A check over the Trial data: every wired skill has a rank 30 Trial.
+Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. Saltreach, Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
+Design query for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Proposed: crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first. The alternative, one continuous map, would change every saved position.
 
 ### POW-M8-02 Whisperwood: world
 
-Size: L Depends: M8-01 Status: DRAFT
-Refs: docs/design/regions/02-whisperwood.md, template above
+Size: L (two parts) Depends: POW-M8-00, region doc approved Status: READY (refined 2026-12-13, owner approved regions/02-whisperwood the same day)
+Refs: docs/design/regions/02-whisperwood.md (sections 1 to 7), template above, design/02-world (hub rules, D18, D19), POW-M4-04 (the Dawnmeadow pattern)
 
-Goal: tier 2 forest. Fog, giant roots, Mossgate tree village.
-Scope: template. Region-specific: dense canopy overhead layers, fog weather, paths that are easy to lose (landmark design matters most here).
-Acceptance: template.
+Goal: tier 2 forest. Fog, giant roots, Mossgate tree village, and paths that are easy to lose.
+
+**How to run this ticket.** Two PRs, A then B. Title: `POW-M8-02<letter> <part title>`. Until POW-M8-10 joins the regions, Whisperwood is reached in dev and tests with `?region=whisperwood`, and its pack loads as POW-M8-00 set up.
+
+#### Part A. The land, Mossgate and the camps
+
+Scope:
+
+- Region spec in `src/content/world/regions/whisperwood/`, 12 x 12 chunks, following the map sketch (section 2): the Crown cliffs and Greyfell scarp as true walls, Glimmerpool and the Hushbrook, the Sinks, the shore and Driftwood Cove, biome and elevation masks.
+- The Root Walk as the region's roads: three tiles wide, a lantern post every 24 tiles. The Thornwall road from the east edge to Mossgate's east arch. North, west and south roads as drawn.
+- Mossgate as district stamps by the hub rules (section 4): Root Square with its Waystone hollow, board, notice wall and spring pool. Burl Row with six workshops. The Lantern Hollow inn (bed, storage, cook pot, mirror). Bough Market. Eight root-hollow homes and one player house plot (M6 rules). Four root arches as gates. One ground level: decks and bridges are ground tiles drawn as raised boards.
+- Barkhollow (sawpit, racks, bowyer's shed, archery range at 10, 20 and 30 tiles), Glimmerpool camp (stilt huts, jetty, smoking racks) and the Wardens' Lodge (hall, pens, trough, Lookout Pine ladder).
+- Six Waystones (section 6) and the three arrival points A1 to A3 (section 5) as positions. No wake points (D19).
+- Route ends (section 7): the Greywater Causeway entrance, the Reedwalk poles and rest points, Driftwood Cove's jetty (inactive until POW-M8-05), and a closed landing yard past the causeway for the Sunken Mire, as `west.ts` was for Whisperwood.
+- The three above-tier sights as set dressing.
+- Tile and prop art for the biome (roots, moss, ferns, boardwalk, stilt huts, silk loom cloth, root arches). Day and night look. Region day and night music.
+- Weather table for the region: `fog` most common and the morning default (section 3). No new weather type.
+
+Acceptance: region PNG and phone screenshots of Mossgate's districts and each camp. Hub rule bake check (no station, bed or counter in Root Square). Chunk coverage check. Art contact sheets. `npm run verify` passes.
+
+#### Part B. Canopy and landmarks
+
+Scope:
+
+- **Canopy.** An overhead layer drawn over the deep wood, old wood and Mossgate's crown, faded out over the avatar as roofs are. Under it the minimap shows only chunks the player has walked or mapped with Cartography. The Root Walk always shows.
+- **Landmarks.** The six in section 3 (the Great Bole, the Lookout Pine, the Hollow Oak, the Fog Ring stones, the Glimmerpool shine, the Causeway beacon), drawn above the canopy, lit at night. Bake check: from every land chunk at least one landmark is on screen within 10 seconds of walking in any direction (the walk speed from balance).
+- **Lanterns.** A lantern item (Tinkering, tier 1 recipe) can be hung on a tree trunk tile. Up to 12 hung at once. Each stays until the next week starts, then is gone. A hung lantern lights its tiles at night and draws Lantern Moths (the spawn hook lands with POW-M8-03). Taking one down gives the item back.
+
+Save: schema bump for hung lanterns (tile, region, week).
+Acceptance: the landmark bake check. Unit tests for the lantern limit, the weekly expiry and take-down. Phone screenshots by day, at night and in fog, with and without the canopy over the avatar. `npm run verify` passes.
 
 ### POW-M8-03 Whisperwood: content
 
-Size: L Depends: M8-02 Status: DRAFT
-Refs: region doc, template
+Size: L (three parts) Depends: POW-M8-02 Part A Status: READY (refined 2026-12-13)
+Refs: docs/design/regions/02-whisperwood.md (sections 3, 8 to 14), template above, POW-M4-05, POW-M4-11, POW-M4-12, POW-M4-20 (the Dawnmeadow pattern)
 
 Goal: template. Signature activities: Foraging, Taming, Archery. Trainers and rank 30 to 50 Trials for those skills live here.
-Acceptance: template.
+
+**How to run this ticket.** Three PRs, A to C, in order. Title: `POW-M8-03<letter> <part title>`. All content goes in the Whisperwood pack (`src/content/regions/whisperwood/`) and the region index.
+
+#### Part A. Creatures and spawns
+
+Scope: the 18 new tier 2 creatures and the Mireling (section 3), with temperaments, telegraphs, drops, sprites and sounds, on existing archetypes only. Day and night rosters by zone with the a, b, c ramp. The Briar Lynx uses the existing notice rules. Greymaw as the roaming field boss. The two dungeon-only creatures. The Nutcache Squirrel's stealing uses the Fox's thief rule. Lantern Moths spawn near hung lanterns at night. Bestiary entries.
+Acceptance: fight-sim report for the roster against the tier 2 time-to-kill targets. Spawn check: no hostile or territorial spawn within 12 tiles of the Root Walk, a Waystone or Mossgate's roots. Contact sheets.
+
+#### Part B. Dungeons, mini-dungeons, bosses
+
+Scope: the Wending, Spinner's Deep, the Hollow Oak and the Greywater Causeway pass dungeon with the Veiled Stag and its non-combat resolution (six Warden's Lanterns in song order, Taming 30 and a Fine moss cake), each on the POW-M4-08 framework. The 12 mini-dungeons. The Causeway beacon lights once the Veiled Stag is resolved.
+Acceptance: dungeon validator clean. Each boss has a fight-sim line. The non-combat resolution has a sim test from first step to resolution. Screenshots of every boss room.
+
+#### Part C. People, requests, Trials and the rest
+
+Scope: the 19 people with schedules and friendship content (section 9), including the rank 30 Trial givers for the 12 skills named there and rank 50 for Foraging, Taming and Archery. The 25 requests, 5 Threads and 3 Singulars (sections 10 and 11). The 30 POIs and the secret and fragment slots (sections 12 and 13). Homestead plot and the Wardens of the Fog's hall. Region chat templates and Traveler activity hooks.
+Acceptance: pacing ledger for Whisperwood at budget (section 14). A check over the Trial data that each rank 30 giver named in section 9 exists. Content validation clean. Phone screenshots of each person at their day spot.
 
 ### POW-M8-04 Saltreach: world
 
