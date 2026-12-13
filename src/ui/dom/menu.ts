@@ -385,6 +385,21 @@ export class MenuSheet {
     this.body.scrollTop = scroll;
     this.seen.set(tab, this.tabSig(tab));
     this.paintBadges();
+    this.revealTab();
+  }
+
+  /**
+   * Brings the open tab fully into view. On a narrow phone the eight tabs do not fit at 44 px and
+   * the bar scrolls sideways, so a tab picked by a button or reopened from settings may sit past
+   * the edge. Scrolls the bar only, never the sheet.
+   */
+  private revealTab(): void {
+    const b = this.tabs.get(this.tab);
+    if (!b || this.bar.scrollWidth <= this.bar.clientWidth + 1) return;
+    const br = this.bar.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    if (r.left < br.left) this.bar.scrollLeft -= br.left - r.left;
+    else if (r.right > br.right) this.bar.scrollLeft += r.right - br.right;
   }
 
   private tabKey(e: KeyboardEvent, t: TabId): void {

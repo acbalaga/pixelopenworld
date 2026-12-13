@@ -38,9 +38,10 @@ test('the avatar waits at a region edge until its pack lands, then crosses', asy
     await route.continue();
   });
 
-  // dev_stress has no content of its own and an open row at y 90. Column 0 is two chunks short of
-  // the border, so the start window does not reach it.
-  await page.goto(`/?region=dev_stress&at=30,90&nosave=1&foes=0&packborder=whisperwood@${BORDER}`);
+  // dev_stress has no content of its own. Its road runs along y 96 with nothing solid on it, a
+  // bridge included (row 90 has a tree at x 33 and the brook at x 93). Column 0 is two chunks short
+  // of the border, so the start window does not reach it.
+  await page.goto(`/?region=dev_stress&at=30,96&nosave=1&foes=0&packborder=whisperwood@${BORDER}`);
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForFunction(() => 'packs' in ((window as unknown as { __pow?: Dev }).__pow ?? {}));
   expect(asked).toBe(0);

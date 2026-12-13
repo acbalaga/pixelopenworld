@@ -154,3 +154,100 @@ test.describe('tablet turning', () => {
     expect((await sheet.boundingBox())!.width).toBeGreaterThanOrEqual(767);
   });
 });
+
+// Owner's report (2026-12-13): held upright on a phone, the tab bar stopped at Routines and System
+// could not be reached. With Routines showing there are eight tabs. At 360 px all eight fit in one
+// row; at 320 px they do not fit at 44 px, so the bar scrolls sideways under a swipe.
+const NARROW = [
+  { name: 'galaxy-s8', use: as('Galaxy S8'), fits: true },
+  { name: 'galaxy-s9-plus', use: as('Galaxy S9+'), fits: false },
+] as const;
+
+/** Where a tab sits against the tab bar and the window. */
+function placeOf(page: Page, tab: string) {
+  return page.evaluate((t) => {
+    const bar = document.querySelector('.pow-tabs') as HTMLElement;
+    const b = bar.querySelector(`[data-tab="${t}"]`) as HTMLElement;
+    const br = bar.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    return {
+      inBar: r.left >= br.left - 0.5 && r.right <= br.right + 0.5,
+      inWindow:
+        r.left >= -0.5 &&
+        r.right <= innerWidth + 0.5 &&
+        r.top >= -0.5 &&
+        r.bottom <= innerHeight + 0.5,
+      scrolls: bar.scrollWidth > bar.clientWidth + 1,
+    };
+  }, tab);
+}
+
+for (const n of NARROW) {
+  test.describe(`eight tabs at ${n.name}`, () => {
+    test.use({ ...n.use });
+    test('every tab, System included, can be reached in portrait', async ({ page }) => {
+      const problems = await watchProblems(page);
+      // The commons: a Patrol zone underfoot shows the Routines tab (M7-06).
+      await page.goto('/?region=dawnmeadow&at=176,144&nosave=1&kit=dev&crowd=0');
+      await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', {
+        timeout: 60_000,
+      });
+      await expect(page.locator('html')).toHaveAttribute('data-device', 'phone');
+      await expect(page.locator('html')).toHaveAttribute('data-orient', 'portrait');
+      await page.waitForTimeout(1500);
+      await page.evaluate(() =>
+        (window as unknown as { __pow: { stagePatrol(): void } }).__pow.stagePatrol(),
+      );
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.pow-menu')).toBeVisible();
+      await expect(page.locator('[data-tab="routines"]')).toBeVisible();
+      await expect(page.locator('.pow-tab:not([hidden])')).toHaveCount(8);
+      expect((await placeOf(page, 'system')).scrolls).toBe(!n.fits);
+
+      if (!n.fits) {
+        // System starts past the edge; a thumb swipe left along the bar brings it in.
+        expect((await placeOf(page, 'system')).inBar).toBe(false);
+        const box = (await page.locator('.pow-tabs').boundingBox())!;
+        const cdp = await page.context().newCDPSession(page);
+        const y = Math.round(box.y + box.height / 2);
+        const x0 = Math.round(box.x + box.width * 0.85);
+        const x1 = Math.round(box.x + box.width * 0.1);
+        const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
+          cdp.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+          });
+        await touch('touchStart', x0);
+        for (let i = 1; i <= 10; i++) {
+          await page.waitForTimeout(30);
+          await touch('touchMove', Math.round(x0 + ((x1 - x0) * i) / 10));
+        }
+        await touch('touchEnd', x1);
+        await cdp.detach();
+        await expect.poll(async () => (await placeOf(page, 'system')).inBar).toBe(true);
+      }
+      expect(await placeOf(page, 'system')).toMatchObject({ inBar: true, inWindow: true });
+      await page.locator('[data-tab="system"]').tap();
+      await expect(page.locator('[data-tab="system"]')).toHaveAttribute('aria-selected', 'true');
+      await shot(page, `layout-${n.name}-eight-tabs-system`);
+      expect(await faults(page), `system at ${n.name}`).toEqual([]);
+
+      // Back to the first tab, then the Menu reopens on System with System in view.
+      await page.locator('[data-tab="character"]').focus();
+      await page.keyboard.press('Home');
+      await expect(page.locator('[data-tab="character"]')).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('End');
+      await expect(page.locator('[data-tab="system"]')).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.pow-menu')).toBeHidden();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.pow-menu')).toBeVisible();
+      await expect(page.locator('[data-tab="system"]')).toHaveAttribute('aria-selected', 'true');
+      expect(await placeOf(page, 'system')).toMatchObject({ inBar: true, inWindow: true });
+
+      expect(problems.pageErrors).toEqual([]);
+      expect(problems.console).toEqual([]);
+    });
+  });
+}
