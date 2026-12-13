@@ -132,3 +132,33 @@ export interface SpawnerDef {
   /** Zone spawners: fills only by day (dawn, day) or only by night (dusk, night). Absent: always. */
   when?: 'day' | 'night';
 }
+
+/** What a creature will take from a hand (POW-M4-05): item ids it accepts. */
+export interface FeedDef {
+  /** Item ids the creature accepts. */
+  items: readonly string[];
+}
+
+/** A creature that roams a daily route (POW-M4-05). Positions are region tiles, times minutes of the day. */
+export interface RoamStop {
+  x: number;
+  y: number;
+  /** Minute of the day it gets here, and the minute it sets off for the next stop. */
+  arrive: number;
+  leave: number;
+}
+
+export interface RoamerDef {
+  creature: string;
+  /** The region whose map it roams. */
+  region: string;
+  /** The spawner kind placed in the region's spec. */
+  spawner: string;
+  /**
+   * The stops in order. It walks from each to the next between `leave` and the next `arrive`, and
+   * from the last back to the first (its `arrive` taken as a minute of the next day).
+   */
+  stops: readonly RoamStop[];
+  /** Minutes to find, read and beat or avoid it, for the pacing ledger (M4-12). */
+  estMinutes: number;
+}

@@ -12,6 +12,9 @@ export const WELCOME_STRINGS = {
   collect: 'Collect all',
   hours: '{h} h {m} min',
   minutes: '{m} min',
+  // Posted in the System channel when a region's content could not be loaded, so time away is not
+  // counted this session (POW-M8-00). The next session that loads it counts the whole gap.
+  deferred: 'Time away is not counted yet: part of the world could not load. It will be next time.',
   stops: {
     running: '',
     waitingInputs: 'Out of {why}.',

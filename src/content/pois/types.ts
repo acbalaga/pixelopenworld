@@ -26,3 +26,23 @@ export interface PoiDef {
   /** A stamp that gives the place its shape, at its top left in region tiles. */
   stamp?: { id: string; x: number; y: number };
 }
+
+/** A secret (POW-M4-11): a chest that stays shut until a condition is met. */
+export interface SecretDef {
+  id: string;
+  /** How it is found, for the doc and the tests. */
+  how: 'patience' | 'noon' | 'skill' | 'vigil' | 'item';
+  /** The non-combat skill that reaches it, if the route is a skill route. */
+  skill?: string;
+  /** Region tiles: the chest, and the vigil or door that wakes it. */
+  chest: { x: number; y: number };
+  trigger?: { x: number; y: number };
+  /** The fixture kind of the vigil at the trigger. */
+  vigil?: string;
+  /** Journal flag the chest waits for. */
+  flag?: string;
+}
+
+/** The chest fixture that holds a POI's manual. */
+export const poiChest = (manual: string): string =>
+  `fixture.chest_${manual.replace(/^item\./, '')}`;

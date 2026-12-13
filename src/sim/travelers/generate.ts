@@ -1,5 +1,4 @@
-import { npcTable } from '../../content/registry';
-import { INDEX_CREATURES, PLACE_IDS } from '../../content/regionIndex';
+import { INDEX_CREATURES, INDEX_NPCS, PLACE_IDS } from '../../content/regionIndex';
 import { SKILLS } from '../../content/skills';
 import {
   MAIN_HANDS,
@@ -67,7 +66,8 @@ function reservedNames(): Set<string> {
   const add = (s: string): void => {
     out.add(normalizeHandle(s));
   };
-  for (const n of Object.values(npcTable())) add(n.name);
+  // From the region index, so the set never depends on which packs are loaded (POW-M8-00).
+  for (const n of INDEX_NPCS) add(n.name);
   for (const c of INDEX_CREATURES) add(c.name);
   for (const s of Object.values(SKILLS)) add(s.name);
   for (const id of PLACE_IDS) add((id.split('.').pop() ?? id).replace(/_/g, ' '));

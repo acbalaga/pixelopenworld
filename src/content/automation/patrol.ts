@@ -4,7 +4,7 @@ import { AUTOMATION } from '../balance/automation';
 import type { DropDef } from '../creatures/types';
 import { roleOf } from '../creatures/roles';
 import { ROSTERS } from '../world/rosters';
-import { ZONE_ROSTERS } from '../world/regions/dawnmeadow/spec';
+import { ZONE_ROSTERS } from '../world/regions/dawnmeadow/zones';
 
 /**
  * Patrol zones (POW-M7-06, design/06 Patrol). A zone is a spawn zone of the region; its creatures

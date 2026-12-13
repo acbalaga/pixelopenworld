@@ -5,7 +5,7 @@ import { honorFor, PIT_DUELS } from '../../src/content/balance/pit';
 import { PIT } from '../../src/content/balance/travelers';
 import { PIT_HALL } from '../../src/content/world/interiors';
 import { onHallFloor } from '../../src/sim/travelers/hall';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { MEMORY_KINDS } from '../../src/content/travelers/types';
 import { JsonCodec } from '../../src/save/codec';
 import { validateSave } from '../../src/save/integrity';

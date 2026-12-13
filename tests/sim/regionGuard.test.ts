@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DAWNMEADOW_PACK, WHISPERWOOD_PACK, registerBootPacks } from '../../src/content/packs';
+import { DAWNMEADOW_PACK, WHISPERWOOD_PACK, registerBootPacks } from '../support/packs';
 import { registerPack, resetRegistry, type RegionPack } from '../../src/content/registry';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem } from '../../src/sim/chat/engine';
@@ -53,29 +53,28 @@ describe('Travelers and chat read other regions only from the index', () => {
 
   it('import no pack module: what they know of a region they have from the index', () => {
     const root = join(process.cwd(), 'src');
-    const packFile = join(root, 'content', 'packs.ts');
+    const regions = join(root, 'content', 'regions');
     const imported = (file: string): string[] =>
       [...readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)'/g)].map((m) =>
         resolve(dirname(file), m[1]!),
       );
-    // The modules the packs are made of. The room machinery also holds the slice's rooms, and is
-    // read through its region (`roomsOf`), so it is not one of them here.
-    const packModules = new Set(
-      imported(packFile).filter(
-        (p) => !/content\/(registry|world\/rooms)$/.test(p) && !p.endsWith('/types'),
-      ),
-    );
-    expect(packModules.size).toBeGreaterThan(10);
+    let checked = 0;
     for (const dir of ['travelers', 'chat']) {
       const d = join(root, 'sim', dir);
       for (const f of readdirSync(d).filter((n) => n.endsWith('.ts'))) {
         const file = join(d, f);
-        for (const p of imported(file)) {
-          expect(packModules.has(p), `${dir}/${f} imports ${p}`).toBe(false);
-          expect(p.endsWith('content/packs'), `${dir}/${f} imports the packs`).toBe(false);
-        }
+        checked++;
+        for (const p of imported(file))
+          expect(p.startsWith(regions), `${dir}/${f} imports ${p}`).toBe(false);
       }
     }
+    expect(checked).toBeGreaterThan(5);
+  });
+
+  it('run a day in Whisperwood with its pack and the crowd home pack registered', () => {
+    const s = alone('whisperwood', WHISPERWOOD_PACK, 3);
+    registerPack(DAWNMEADOW_PACK);
+    expect(day(s, 6 * 60)).toBeGreaterThanOrEqual(0);
   });
 
   it('run a day in Dawnmeadow with only its pack registered', () => {
@@ -87,8 +86,8 @@ describe('Travelers and chat read other regions only from the index', () => {
 
   // Known gap, reported with POW-M8-00A: the abstract crowd lives in Dawnmeadow's places, and its
   // routes, shelter and fight takings read Dawnmeadow's place and creature data from the pack,
-  // which is not in the index. Today every pack is registered, so nothing changes for a player;
-  // part B has to settle it before a region can load without Dawnmeadow. `it.fails` turns red the
+  // which is not in the index. Part B settles it by always loading Dawnmeadow's pack at boot as
+  // the crowd's home (`CROWD_HOME`), so a player is never without it. `it.fails` turns red the
   // day the crowd stops reaching into Dawnmeadow's pack, to be made a plain `it` then.
   it.fails('run a day in Whisperwood with only its pack registered', () => {
     const s = alone('whisperwood', WHISPERWOOD_PACK, 3);

@@ -1,0 +1,24 @@
+/**
+ * Place types (POW-M4-12). A region's places and where they stand are in its pack.
+ */
+
+/** Where a place stands, in region tiles: `rect` is the place, `slots` are open tiles in it. */
+export interface PlaceSpot {
+  rect: { x: number; y: number; w: number; h: number };
+  slots: readonly (readonly [number, number])[];
+  /** A tile the people at this place face and keep off: the fire or bedroll of a camp. */
+  focus?: readonly [number, number];
+}
+
+/** A named spot in a settlement or the countryside where people spend their hours. */
+export interface PlaceDef {
+  id: string;
+  /** The settlement or area it is in. */
+  area: 'hearthford' | 'millbrook' | 'reedmouth' | 'stonecrop' | 'cairnmoor' | 'wayside';
+  /** Indoors places shelter from weather. */
+  indoors: boolean;
+  /** The stamp part that makes up a Hearthford place. Absent for the rest. */
+  part?: string;
+  /** Its tile rectangle and standing tiles in the region. Absent until the place is built. */
+  spot?: PlaceSpot;
+}

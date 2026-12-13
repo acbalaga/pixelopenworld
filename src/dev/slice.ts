@@ -1,4 +1,4 @@
-import { creatureTable, findPlaceSpot } from '../content/registry';
+import { creatureTable, findPlaceSpot, registeredRegions } from '../content/registry';
 /**
  * Dev-only slice hooks for the Gate G1 playtest and the scripted e2e run: a control scheme toggle
  * on the HUD and a small read-only view of the run on `window.__pow`. Imported only behind
@@ -79,6 +79,8 @@ export interface PowSnapshot {
 /** Test and playtest access. Dev builds only. */
 export interface PowDevApi {
   snapshot(): PowSnapshot;
+  /** The regions whose content packs are registered, in the order they arrived (POW-M8-00). */
+  packs(): readonly string[];
   /** Dev only: opens the Pit, sends four duelists and sixteen onlookers there, and starts a bout once two duelists are on screen (M5-30, M6-21). */
   stagePit(): number;
   /**
@@ -228,6 +230,9 @@ export function installSliceHooks(ctx: SliceHookContext): void {
   document.body.appendChild(button);
 
   const api: PowDevApi = {
+    packs() {
+      return [...registeredRegions()];
+    },
     snapshot() {
       const inv = getComp(state.entities, who, 'inventory');
       const j = getComp(state.entities, who, 'journal');

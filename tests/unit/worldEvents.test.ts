@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INVASION, RAID, SCHEDULES } from '../../src/content/balance/events';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { JsonCodec } from '../../src/save/codec';
 import { validateSave } from '../../src/save/integrity';
 import { MIGRATIONS, migrate } from '../../src/save/migrations';

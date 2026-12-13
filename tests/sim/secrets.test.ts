@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TIME } from '../../src/content/balance/time';
-import { REGION_SECRETS, DUNGEON_SECRETS, BEE_DOOR } from '../../src/content/pois/secrets';
+import { DUNGEON_SECRETS, BEE_DOOR } from '../../src/content/pois/secrets';
+import { REGION_SECRETS } from '../../src/content/regions/dawnmeadow/pois/secrets';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { STAMPS } from '../../src/content/world/stamps';
 import { FIXTURES } from '../../src/content/world/fixtures';

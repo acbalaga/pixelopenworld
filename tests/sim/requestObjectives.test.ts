@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAGE_SITES, REQUEST_VIGILS } from '../../src/content/pois/requestSites';
-import { PLACES } from '../../src/content/people/places';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { STAMPS } from '../../src/content/world/stamps';
@@ -16,7 +16,7 @@ import { SUBPX } from '../../src/sim/kernel/fixed';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { rig, journal, meet } from '../support/requestPlay';
-import { AUTHORED } from '../../src/content/requests/dawnmeadow';
+import { AUTHORED } from '../../src/content/regions/dawnmeadow/requests/authored';
 
 const NIGHT = (() => {
   for (let t = 0; ; t += 1800) if (t % (48 * 1800) >= 40 * 1800) return t;

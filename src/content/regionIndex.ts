@@ -1,7 +1,7 @@
 /**
  * The region index (POW-M8-00): what every region has, whether its pack is loaded or not. Per
- * region, the ids, display names and tiers of its creatures, bosses, places and POIs, and nothing
- * else. It stays in the boot bundle, so the abstract crowd (Travelers in a region the player is
+ * region, the ids, display names and tiers of its creatures, bosses, places, POIs and named
+ * people, and nothing else. It stays in the boot bundle, so the abstract crowd (Travelers in a region the player is
  * not in) and World chat about other regions can name things without the region's pack, and a
  * lookup of something whose pack is not loaded can say which region it is in.
  *
@@ -10,7 +10,7 @@
  * the list; a Traveler's place is an index), so new ones are only ever appended.
  */
 
-export type IndexKind = 'creature' | 'boss' | 'place' | 'poi' | 'region';
+export type IndexKind = 'creature' | 'boss' | 'place' | 'poi' | 'npc' | 'region';
 
 export interface IndexEntry {
   id: string;
@@ -139,11 +139,41 @@ export const INDEX_POIS: readonly IndexEntry[] = [
   { id: 'poi.cairnmoor_ring', region: 'dawnmeadow', name: 'Cairnmoor ring', tier: 1 },
 ];
 
+/**
+ * Every named person (NPC), so a Traveler's handle never takes a person's name whichever packs are
+ * loaded (POW-M8-00). Order is not saved.
+ */
+export const INDEX_NPCS: readonly IndexEntry[] = [
+  { id: 'npc.shopkeeper', region: 'dawnmeadow', name: 'Brin', tier: 1 },
+  { id: 'npc.smith', region: 'dawnmeadow', name: 'Tobin', tier: 1 },
+  { id: 'npc.outfitter', region: 'dawnmeadow', name: 'Mara', tier: 1 },
+  { id: 'npc.herbalist', region: 'dawnmeadow', name: 'Ilse', tier: 1 },
+  { id: 'npc.cook', region: 'dawnmeadow', name: 'Hesper', tier: 1 },
+  { id: 'npc.guard', region: 'dawnmeadow', name: 'Orla', tier: 1 },
+  { id: 'npc.scholar', region: 'dawnmeadow', name: 'Wren', tier: 1 },
+  { id: 'npc.pilgrim', region: 'dawnmeadow', name: 'Pilgrim', tier: 1 },
+  { id: 'npc.carpenter', region: 'dawnmeadow', name: 'Pell', tier: 1 },
+  { id: 'npc.tinker', region: 'dawnmeadow', name: 'Juniper', tier: 1 },
+  { id: 'npc.miller', region: 'dawnmeadow', name: 'Aldo', tier: 1 },
+  { id: 'npc.farmer', region: 'dawnmeadow', name: 'Tamsin', tier: 1 },
+  { id: 'npc.fisher', region: 'dawnmeadow', name: 'Nessa', tier: 1 },
+  { id: 'npc.foreman', region: 'dawnmeadow', name: 'Garrick', tier: 1 },
+  { id: 'npc.hermit', region: 'dawnmeadow', name: 'Old Fen', tier: 1 },
+  { id: 'npc.reeve', region: 'dawnmeadow', name: 'Edda', tier: 1 },
+];
+
+/**
+ * The crowd's home (POW-M8-00): the abstract crowd reads this region's places, drops and pit, and
+ * every claim, house and Patrol zone is here, so its pack is always loaded, wherever the player is.
+ */
+export const CROWD_HOME = 'dawnmeadow';
+
 const LISTS: Readonly<Record<Exclude<IndexKind, 'region'>, readonly IndexEntry[]>> = {
   creature: INDEX_CREATURES,
   boss: INDEX_BOSSES,
   place: INDEX_PLACES,
   poi: INDEX_POIS,
+  npc: INDEX_NPCS,
 };
 
 const BY_ID: Readonly<Record<IndexKind, ReadonlyMap<string, IndexEntry>>> = {
@@ -151,6 +181,7 @@ const BY_ID: Readonly<Record<IndexKind, ReadonlyMap<string, IndexEntry>>> = {
   boss: new Map(INDEX_BOSSES.map((e) => [e.id, e])),
   place: new Map(INDEX_PLACES.map((e) => [e.id, e])),
   poi: new Map(INDEX_POIS.map((e) => [e.id, e])),
+  npc: new Map(INDEX_NPCS.map((e) => [e.id, e])),
   region: new Map(INDEX_REGIONS.map((r) => [r.id, { ...r, region: r.id }])),
 };
 

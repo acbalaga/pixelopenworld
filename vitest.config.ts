@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   define: {
     __SEAL_ENV__: JSON.stringify(''),
+    __SLICE_PACK__: JSON.stringify(true),
     __APP_VERSION__: JSON.stringify('test'),
     __BUILD_TIME__: JSON.stringify('01-01 00:00'),
   },

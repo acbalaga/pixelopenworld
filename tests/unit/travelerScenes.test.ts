@@ -8,11 +8,11 @@ import { travelerViews } from '../../src/sim/travelers/entities';
 import { SCENES } from '../../src/content/chat/scenes';
 import { SCENES as BAL } from '../../src/content/balance/chat';
 import { validateChat, validateShippedChat } from '../../src/content/chat/validate';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { TEMPLATES, EXCHANGES } from '../../src/content/chat/templates';
 import { VOICES } from '../../src/content/chat/voices';
 import { GLYPHS } from '../../src/content/chat/glyphs';
-import { RUMORS } from '../../src/content/chat/rumors';
+import { RUMORS } from '../../src/content/regions/dawnmeadow/chat/rumors';
 import { identitiesOf } from '../../src/sim/travelers/generate';
 import { hold, stagedSeeds, topPoints, type Cast } from '../support/stage';
 

@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import { afterEach, describe, expect, it } from 'vitest';
 import { PLACE_NAMES } from '../../src/content/chat/names';
-import { PACKS } from '../../src/content/packs';
+import { resetRegistry } from '../../src/content/registry';
+import { identitiesOf } from '../../src/sim/travelers/generate';
+import { PACKS, registerBootPacks } from '../support/packs';
 import {
   CREATURE_IDS,
   INDEX_BOSSES,
   INDEX_CREATURES,
+  INDEX_NPCS,
   INDEX_PLACES,
   INDEX_POIS,
   INDEX_REGIONS,
@@ -181,5 +185,43 @@ describe('the region index', () => {
       ),
     );
     expect(indexOf('whisperwood', 'creature').length).toBeGreaterThan(0);
+  });
+
+  it('has every named person of every pack, in pack order, with its region and name', () => {
+    // Traveler handles keep clear of these names, so the order and the names are load-bearing.
+    const fromPacks = PACKS.flatMap((p) =>
+      Object.values(p.dialogue.npcs).map((n) => ({
+        id: n.id,
+        region: p.region,
+        name: n.name,
+        tier: tierOf(p.region),
+      })),
+    );
+    expect([...INDEX_NPCS]).toEqual(fromPacks);
+  });
+});
+
+describe('Traveler handles', () => {
+  afterEach(() => {
+    resetRegistry();
+    registerBootPacks();
+  });
+
+  // Hashes of each seed's handles as POW-M8-00A made them, when the handles read the named
+  // people's names from Dawnmeadow's pack. Now they read them from the index, with no pack loaded.
+  const PART_A: Record<number, string> = {
+    1: '870ac940393e7200552c03dfe38229b4a57d97be178c17caaffda4ae5aba0a59',
+    42: '2dfccb17fec8dfa27792c19e255a8066b14fb2f570641668ccf1a805b4294562',
+    99991: '44f106d7ff45ed31db784f3e18a092c70722d30e77dfd4b9ee5c613ba96df905',
+  };
+
+  it('are the same as before packs loaded with their region, with no pack registered', () => {
+    resetRegistry();
+    for (const [seed, hash] of Object.entries(PART_A)) {
+      const handles = identitiesOf(Number(seed))
+        .map((t) => t.handle)
+        .join(',');
+      expect(createHash('sha256').update(handles).digest('hex'), `seed ${seed}`).toBe(hash);
+    }
   });
 });

@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import type { AuthoredRequest } from '../../src/content/requests/dawnmeadow';
+import type { AuthoredRequest } from '../../src/content/regions/dawnmeadow/requests/authored';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
@@ -13,7 +13,7 @@ import { awaken } from '../../src/sim/skills';
 import type { Cond } from '../../src/content/dialogue/types';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
-import { PLACES } from '../../src/content/people/places';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
 import { dayPhase } from '../../src/sim/time';
 import { destroy } from '../../src/sim/kernel/entities';
 import { emit } from '../../src/sim/kernel/events';

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { RAID } from '../../src/content/balance/events';
-import { PLACE_SPOTS } from '../../src/content/people/placeSpots';
+import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { createAvatar } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { px } from '../../src/sim/kernel/fixed';

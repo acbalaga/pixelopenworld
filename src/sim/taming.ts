@@ -2,7 +2,7 @@ import { findCreature, poiTable, secretList } from '../content/registry';
 import { TAMING as T } from '../content/balance/taming';
 import { ATTACKS } from '../content/combat/attacks';
 import { COMPANION_NAMES, TAMEABLES, type CompanionRole, type TameCond } from '../content/taming';
-import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/spec';
+import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/zones';
 import { findAvatar } from '../shared/summary';
 import { centerPx, foes, newFighter, nearestInArc, startAttack } from './combat/fighter';
 import { destroy, getComp, isAlive, setComp, spawn, type EntityId } from './kernel/entities';

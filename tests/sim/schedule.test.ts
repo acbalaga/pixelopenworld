@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PEOPLE } from '../support/content';
-import { PLACES } from '../../src/content/people/places';
+import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
 import { PEOPLE_BALANCE as PB } from '../../src/content/balance/people';
 import { TIME } from '../../src/content/balance/time';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

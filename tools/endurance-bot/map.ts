@@ -10,7 +10,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { DAWNMEADOW_WAKE_POINTS } from '../../src/content/world/wake';
-import { DAWNMEADOW_POIS } from '../../src/content/pois/dawnmeadow';
+import { DAWNMEADOW_POIS } from '../../src/content/regions/dawnmeadow/pois/pois';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { SUBPX } from '../../src/sim/kernel/fixed';

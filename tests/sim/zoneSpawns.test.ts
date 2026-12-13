@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SPAWNS } from '../../src/content/balance/world';
 import { CREATURES, SPAWNERS } from '../support/content';
-import { rosterSpawnerKinds, zoneSpawnerKind } from '../../src/content/creatures/zoneSpawners';
+import {
+  rosterSpawnerKinds,
+  zoneSpawnerKind,
+} from '../../src/content/regions/dawnmeadow/creatures/zoneSpawners';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { getComp } from '../../src/sim/kernel/entities';
 import { createDemoState } from '../../src/sim/state';

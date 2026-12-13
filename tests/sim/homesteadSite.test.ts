@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOMESTEAD as HS } from '../../src/content/balance/housing';
-import { DAWNMEADOW_POIS } from '../../src/content/pois/dawnmeadow';
+import { DAWNMEADOW_POIS } from '../../src/content/regions/dawnmeadow/pois/pois';
 import { Terrain } from '../../src/content/world/tileset';
 import { DAWNMEADOW_WAKE_POINTS } from '../../src/content/world/wake';
 import { WAYSTONES } from '../../src/content/world/waystones';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MAP_BALANCE } from '../../src/content/balance/map';
 import { DIALOGUES } from '../support/content';
 import { trialKey } from '../../src/content/skills';
-import { RUMORS } from '../../src/content/world/rumors';
+import { RUMORS } from '../../src/content/regions/dawnmeadow/mapRumors';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { addXp, isAwake, pointsOf, xpToNext } from '../../src/sim/skills';

@@ -1,13 +1,14 @@
 import { FARM_DIALOGUE_STRINGS } from './farming';
 import { AUTOMATION_DIALOGUE_STRINGS } from './automation';
 import { HUSBANDRY_DIALOGUE_STRINGS } from './husbandry';
-import { REQUEST_STRINGS } from './requests';
+import { REQUEST_STRINGS, addPackStrings } from './requests';
+import { onPackRegistered } from '../registry';
 import { TRIAL_STRINGS } from './skills';
 
 /** Dialogue, request and shop text. Plain voices, nothing about the world's hidden layer. No em dashes. */
-import { friendStrings } from '../people/friendship';
+import { FRIEND_BASE_STRINGS } from '../people/friendship';
 
-export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
+const TABLE: Record<string, string> = {
   ...TRIAL_STRINGS,
   ...REQUEST_STRINGS,
   ...FARM_DIALOGUE_STRINGS,
@@ -145,5 +146,14 @@ export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
   'dlg.pilgrim.deep_accepted': 'cool. its past the first rooms. dont stand still',
   'dlg.pilgrim.deep_progress': 'still stirring down there. 3 spitblooms or a song',
   'dlg.pilgrim.deep_report': 'quiet now. thanks. here, for the trouble',
-  ...friendStrings(),
+  ...FRIEND_BASE_STRINGS,
 };
+
+// A region's request and friendship lines come with its pack (POW-M8-00).
+onPackRegistered((p) => {
+  addPackStrings(TABLE, p.strings.requests);
+  addPackStrings(TABLE, p.strings.dialogue);
+});
+
+/** Dialogue text: the shared lines and those of every registered pack. */
+export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = TABLE;

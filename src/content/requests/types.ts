@@ -50,3 +50,16 @@ export interface RequestDef {
   /** Minutes it takes, for the pacing ledger (M4-12). */
   estMinutes: number;
 }
+
+/** A Thread: a longer job told in stages (POW-M4-12). */
+export interface ThreadDef {
+  id: string;
+  title: string;
+  /** What the Thread is about, one line, for the log. */
+  blurb: string;
+  giver: string;
+  /** The stage keys, in order. */
+  stages: readonly string[];
+  /** Minutes the whole Thread takes, for the pacing ledger. */
+  estMinutes: number;
+}

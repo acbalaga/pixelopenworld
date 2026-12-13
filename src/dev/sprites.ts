@@ -1,4 +1,4 @@
-import { registerBootPacks } from '../content/packs';
+import { PACK_REGIONS, packs } from '../platform/world/packs';
 import manifestJson from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
@@ -56,7 +56,7 @@ function blit(
 
 /** `/dev/sprites`: every sprite and animation at 1x, 2x, 4x on light, dark and terrain. */
 export async function startSpritesPage(): Promise<void> {
-  registerBootPacks();
+  await packs.loadAll(PACK_REGIONS);
   const main = mountDevPage('Sprites');
   main.id = 'pow-dev-sprites';
   const atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl });

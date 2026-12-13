@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../../src/content/combat/attacks';
-import { DAWNMEADOW_CREATURES } from '../../src/content/creatures/dawnmeadow';
+import { DAWNMEADOW_CREATURES } from '../../src/content/regions/dawnmeadow/creatures/dawnmeadow';
 import { ITEMS } from '../../src/content/items';
 import { computeDamage } from '../../src/sim/combat/damage';
 

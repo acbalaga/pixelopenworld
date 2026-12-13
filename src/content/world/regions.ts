@@ -1,7 +1,7 @@
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
-import { DUNGEON_SPAWNS } from '../creatures/dungeonSpawners';
-import { rosterSpawnerKinds } from '../creatures/zoneSpawners';
+import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
+import { rosterSpawnerKinds } from '../regions/dawnmeadow/creatures/zoneSpawners';
 import { MANUALS } from '../items/manuals';
 import { ROSTERS } from './rosters';
 /**

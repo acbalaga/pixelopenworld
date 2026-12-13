@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUTHORED } from '../../src/content/requests/dawnmeadow';
+import { AUTHORED } from '../../src/content/regions/dawnmeadow/requests/authored';
 import { REQUESTS, DIALOGUES } from '../support/content';
 import { meet, playRequest, rig, say, state } from '../support/requestPlay';
 
