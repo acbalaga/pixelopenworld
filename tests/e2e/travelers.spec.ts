@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { watchProblems } from './helpers';
+import { pinEvening, watchProblems } from './helpers';
 
 // Travelers near the player (POW-M5-04). Runs against the dev server, which has `window.__pow`.
 // Phone screenshots go to docs/ops/evidence/pow-m5-04/ when POW_EVIDENCE=1.
@@ -20,10 +20,7 @@ test('the square at the evening peak holds real Travelers, and one fights a Moss
 }) => {
   const problems = await watchProblems(page);
   // A weekday evening on the device clock, so the crowd is at its peak.
-  const evening = new Date();
-  evening.setDate(evening.getDate() + ((3 - evening.getDay() + 7) % 7));
-  evening.setHours(21, 10, 0, 0);
-  await page.clock.install({ time: evening });
+  await pinEvening(page);
   await page.goto('/?region=dawnmeadow&at=192,193&time=dusk&weather=clear&foes=0&nosave=1&kit=dev');
   await page.clock.resume();
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
@@ -62,10 +59,7 @@ test('the square at the evening peak holds real Travelers, and one fights a Moss
 
 /** Loads the square in rain at dusk, throttles the CPU, opens the chat sheet and reads the overlay. */
 async function measure(page: Page, asleep: boolean): Promise<Record<string, number>> {
-  const evening = new Date();
-  evening.setDate(evening.getDate() + ((3 - evening.getDay() + 7) % 7));
-  evening.setHours(21, 10, 0, 0);
-  await page.clock.install({ time: evening });
+  await pinEvening(page);
   await page.goto(
     `/?region=dawnmeadow&at=192,193&time=dusk&weather=rain&foes=0&nosave=1&kit=dev${asleep ? '&crowd=0' : ''}`,
   );
@@ -138,10 +132,7 @@ Budgets (tech/04): 60 fps in a busy hub, never below 45; render under 8 ms; tick
 
 test('a minute of the square at the evening peak, as a frame sequence', async ({ page }) => {
   const problems = await watchProblems(page);
-  const evening = new Date();
-  evening.setDate(evening.getDate() + ((3 - evening.getDay() + 7) % 7));
-  evening.setHours(21, 10, 0, 0);
-  await page.clock.install({ time: evening });
+  await pinEvening(page);
   await page.goto('/?region=dawnmeadow&at=192,196&time=dusk&weather=clear&foes=0&nosave=1&kit=dev');
   await page.clock.resume();
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
@@ -167,10 +158,7 @@ test('Travelers talk: the ticker and the chat sheet fill with real lines, glyphs
   page,
 }) => {
   const problems = await watchProblems(page);
-  const evening = new Date();
-  evening.setDate(evening.getDate() + ((3 - evening.getDay() + 7) % 7));
-  evening.setHours(21, 10, 0, 0);
-  await page.clock.install({ time: evening });
+  await pinEvening(page);
   await page.goto('/?region=dawnmeadow&at=192,196&time=dusk&weather=clear&foes=0&nosave=1&kit=dev');
   await page.clock.resume();
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
