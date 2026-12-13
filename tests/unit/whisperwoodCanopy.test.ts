@@ -7,13 +7,7 @@ import { STAMPS } from '../../src/content/world/stamps';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { createDemoState } from '../../src/sim/state';
 import { mapSystem, regionFog, underCanopy } from '../../src/sim/systems/map';
-import {
-  CHUNK_TILES,
-  createChunk,
-  decodeChunk,
-  tileIndex,
-  type Chunk,
-} from '../../src/sim/world/chunk';
+import { CHUNK_TILES, createChunk, decodeChunk, type Chunk } from '../../src/sim/world/chunk';
 import { countRevealed, revealRadius } from '../../src/sim/world/fog';
 import { newStream } from '../../src/sim/world/stream';
 import { TileWorld } from '../../src/sim/world/world';
