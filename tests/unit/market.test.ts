@@ -163,7 +163,7 @@ describe('prices', () => {
   it('buying up an item raises its price (cornering), bounded', () => {
     const { s, me } = world(13);
     earnCoin(s, me, 1_000_000, 'seed');
-    const item = 'item.salt';
+    const item = 'item.copper_ingot';
     const before = priceOf(s, item);
     for (let h = 0; h < 6; h++) {
       for (const o of travelerOffers(s, item)) buyFrom(s, me, item, o.slot, o.qty);

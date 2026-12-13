@@ -747,6 +747,7 @@ export const UI_STRINGS = {
         refuse: 'No. The price stands, and I am done haggling on this one today.',
       },
       won: 'Haggled {item} down to {n} coin.',
+      wonSell: 'Haggled {item} up to {n} coin.',
       lost: 'The price stands. The shopkeeper will not haggle on it again today.',
     },
     price: '{n} coin',
