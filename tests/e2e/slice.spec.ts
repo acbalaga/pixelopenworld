@@ -79,23 +79,12 @@ test.describe('touch', () => {
     await page.waitForTimeout(250);
     await page.keyboard.up('KeyA');
     // The context button hangs just under the avatar while the sign is in reach (POW-M7-22).
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (window as unknown as { __pow: { snapshot(): { context: unknown } } }).__pow.snapshot()
-              .context,
-        ),
-      )
-      .not.toBeNull();
-    const at = await page.evaluate(() => {
-      const c = (
-        window as unknown as {
-          __pow: { snapshot(): { context: { x: number; y: number; w: number; h: number } } };
-        }
-      ).__pow.snapshot().context;
-      const box = document.getElementById('game')!.getBoundingClientRect();
-      return { x: box.left + c.x + c.w / 2, y: box.top + c.y + c.h / 2, h: box.height };
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-context', /\d/);
+    const at = await game.evaluate((el) => {
+      const [x, y, w, h] = (el.dataset.context ?? '').split(',').map(Number);
+      const box = el.getBoundingClientRect();
+      return { x: box.left + x! + w! / 2, y: box.top + y! + h! / 2, h: box.height };
     });
     // Above the lower half of the screen, clear of the technique buttons.
     expect(at.y).toBeLessThan(at.h * 0.6);

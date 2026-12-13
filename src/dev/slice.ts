@@ -65,8 +65,6 @@ export interface SliceHookContext {
   say: (from: string, text: string) => void;
   /** The inputs that last stopped Patrol (POW-M7-06), for a failing test to show. */
   patrolStopBy?: () => string[];
-  /** The context button as drawn, CSS px in the canvas, or null while hidden (POW-M7-22). */
-  contextButton?: () => { x: number; y: number; w: number; h: number } | null;
 }
 
 /** The view a test reads. Plain data, no live references. */
@@ -77,8 +75,6 @@ export interface PowSnapshot {
   coin: number;
   recipes: string[];
   held: Record<string, number>;
-  /** The context button as drawn, CSS px in the canvas, or null while hidden. */
-  context: { x: number; y: number; w: number; h: number } | null;
 }
 
 /** Test and playtest access. Dev builds only. */
@@ -245,7 +241,6 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         coin: getComp(state.entities, who, 'avatar')?.coin ?? 0,
         recipes: [...(inv?.recipes ?? [])],
         held,
-        context: ctx.contextButton?.() ?? null,
       };
     },
     stageHouse() {

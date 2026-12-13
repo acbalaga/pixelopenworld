@@ -1732,7 +1732,6 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         settings,
         command: (c) => pendingCommands.push(c),
         patrolStopBy: () => patrolStopBy,
-        contextButton: () => (shownContext ? { ...shownContext } : null),
         say: (from, text) => router.post({ lane: 'chat', from, text, channel: 'world' }),
       }),
     );
@@ -3127,6 +3126,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             : layout.buttons.context;
           input.sampler.touch.place('context', contextUnder ? contextRect : null);
           shownContext = hasTarget ? contextRect : null;
+          // Where it is, for tests that tap it (CSS px in the canvas, empty while hidden).
+          const tag = shownContext
+            ? `${shownContext.x},${shownContext.y},${shownContext.w},${shownContext.h}`
+            : '';
+          if (canvas.dataset.context !== tag) canvas.dataset.context = tag;
           const guardUp = state.entities.comps.fighter[who]?.guard === true;
           const quickInv = state.entities.comps.inventory[who];
           const quickNow = quickItem(quickInv, settings.get());
