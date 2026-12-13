@@ -78,7 +78,7 @@ test.describe('touch', () => {
     await page.keyboard.down('KeyA');
     await page.waitForTimeout(250);
     await page.keyboard.up('KeyA');
-    // The context button hangs just under the avatar while the sign is in reach (POW-M7-22).
+    // The context button sits a third up from the bottom while the sign is in reach (POW-M7-22).
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-context', /\d/);
     const at = await game.evaluate((el) => {
@@ -86,8 +86,9 @@ test.describe('touch', () => {
       const box = el.getBoundingClientRect();
       return { x: box.left + x! + w! / 2, y: box.top + y! + h! / 2, h: box.height };
     });
-    // Above the lower half of the screen, clear of the technique buttons.
-    expect(at.y).toBeLessThan(at.h * 0.6);
+    // About a third up from the bottom, clear of the minigames and the technique buttons.
+    expect(at.y).toBeGreaterThan(at.h * 0.5);
+    expect(at.y).toBeLessThan(at.h * 0.8);
     await page.touchscreen.tap(at.x, at.y);
     const tablet = page.locator('.pow-tablet');
     await expect(tablet).toBeVisible();

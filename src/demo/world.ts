@@ -984,8 +984,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // The trace and hold steps read the pointer directly: where it is, in the step's 1000 by 1000 space.
   const stepPtr = { down: false, x: 0, y: 0 };
   let stepGeom: { x: number; y: number; w: number; h: number; k: number } | null = null;
-  /** The point under the avatar (and its meter) in CSS px, where the context button hangs. */
-  let contextUnder: { x: number; y: number } | null = null;
+  /** The avatar's column in CSS px, which the context button centers on; null before the first frame. */
+  let contextUnder: { x: number } | null = null;
   /** The context button as drawn this frame, CSS px in the canvas, or null while hidden. */
   let shownContext: Rect | null = null;
   let holdSent = false;
@@ -2960,19 +2960,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             ),
             zoneTop: Math.round(lay.stickZone.y * (v.dpr / v.scale)),
           };
-          // The context button hangs just under the avatar, below the meter when it flips down.
-          {
-            const crafting = state.entities.comps.craft[who];
-            const step = crafting ? STATIONS[crafting.station]?.step : undefined;
-            const mr = meterRect(
-              anchor,
-              mvp,
-              step === 'trace' || step === 'hold' ? 'panel' : 'track',
-            );
-            const under =
-              mr.y >= anchor.feetY ? mr.y + mr.h + UI_BALANCE.meter.tailPx : anchor.feetY;
-            contextUnder = { x: anchor.x * kCss, y: under * kCss };
-          }
+          // The context button sits on the avatar's column, a third up from the bottom.
+          contextUnder = { x: anchor.x * kCss };
           let draw: ((r: Draws) => void) | null = null;
           const gat = state.entities.comps.gather[who];
           const gs = gat ? gatherSweep(state, who) : null;
@@ -3158,7 +3147,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           input.sampler.touch.setHidden(hasTarget ? NO_HIDDEN : CONTEXT_HIDDEN);
           // It hangs under the avatar while shown (owner, 2026-12-13), in the drawing and for touch.
           const contextRect = contextUnder
-            ? contextNear(layout, css.width, contextUnder, readSafeInsets(probe).top)
+            ? contextNear(layout, css.width, css.height, contextUnder.x)
             : layout.buttons.context;
           input.sampler.touch.place('context', contextUnder ? contextRect : null);
           shownContext = hasTarget ? contextRect : null;
