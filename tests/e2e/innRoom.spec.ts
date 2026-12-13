@@ -38,6 +38,10 @@ test('the stair door leads in, and the way out leads back to the yard', async ({
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
   await page.waitForTimeout(1500);
   await shot(page, 'm6-07-stairs');
+  // The room is not the player's home, so the stair door takes a coin.
+  await page.evaluate(() =>
+    (window as unknown as { __pow: { giveCoin(n: number): void } }).__pow.giveCoin(5),
+  );
   await page.keyboard.down('KeyD');
   await page.waitForTimeout(500);
   await page.keyboard.up('KeyD');
