@@ -133,7 +133,7 @@ export function computeLayout(
     h: size,
   };
   const others = Object.values(buttons).filter((r): r is Rect => !!r);
-  for (let moved = true; moved; ) {
+  for (let moved = true; moved;) {
     moved = false;
     for (const r of others) {
       const hit =
