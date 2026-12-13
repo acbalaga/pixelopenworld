@@ -3176,6 +3176,32 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
     gap: 0;
   }
 }
+/* Narrow phones held upright. With Routines there are eight tabs, and eight 44 px tabs with their
+   gaps need 366 px, more than a 360 px phone has inside the sheet's padding, so System was cut off.
+   Here the bar runs to the sheet's edges with no gaps, which fits all eight from 352 px. On a
+   narrower screen the bar scrolls sideways (a swipe), so every tab can still be reached. */
+@media (max-width: 479px) {
+  .pow-tabs {
+    gap: 0;
+    margin-inline: calc(var(--px) * -3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+  .pow-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .pow-tabs .pow-tab {
+    scroll-snap-align: start;
+  }
+  .pow-tabs .pow-tab:focus-visible {
+    /* Inside the bar, so the scrolling bar does not cut the focus ring off. */
+    outline-offset: -2px;
+  }
+}
 /* System calendar read-out: compact rows, not a paragraph per line (D35). */
 .pow-calendar p {
   margin: 0;
