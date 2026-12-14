@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexedRegion } from '../../src/content/regionIndex';
 import { TIME, WEATHER } from '../../src/content/balance/time';
 import { DIALOGUES, NPCS, PEOPLE, PLACES } from '../support/content';
 import { ITEMS } from '../../src/content/items';
@@ -34,7 +35,9 @@ const NAMES = [
 
 describe('the people of Dawnmeadow (M4-12)', () => {
   it('are the sixteen of regions/01 section 9, each a real NPC with something to say', () => {
-    const people = Object.values(PEOPLE);
+    const people = Object.values(PEOPLE).filter(
+      (p) => indexedRegion('npc', p.npc) === 'dawnmeadow',
+    );
     expect(people).toHaveLength(16);
     expect(people.map((p) => NPCS[p.npc]?.name).sort()).toEqual([...NAMES].sort());
     for (const p of people) {

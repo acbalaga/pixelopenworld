@@ -1,11 +1,12 @@
 import { findPerson, findPlace, derived, peopleTable } from '../../content/registry';
+import { indexedRegion } from '../../content/regionIndex';
 /**
  * People keep their schedules (POW-M4-12). Every `checkTicks`, each named person is asked where
  * the schedule puts them now. If they are not there, and neither the spot they stand at nor the
  * one they should be at can be seen by any avatar, they are set down on their slot at the new
  * place. No one walks, and no one ever moves in view. A place with no standing tiles yet (the
- * Cairnmoor well) leaves its people where they are. The region's map only: other maps place
- * their people by hand. Nothing here is saved; where a person stands is already in their position.
+ * Cairnmoor well) leaves its people where they are. Each region's people on their own region's
+ * map only (POW-M8-03C): other maps, and the slice, place their people by hand. Nothing here is saved; where a person stands is already in their position.
  */
 
 import { PEOPLE_BALANCE as PB } from '../../content/balance/people';
@@ -50,7 +51,6 @@ function seen(watchers: readonly { x: number; y: number }[], x: number, y: numbe
 }
 
 export function scheduleSystem(state: SimState): void {
-  if (state.region !== 'dawnmeadow') return;
   if (state.worldTick % PB.checkTicks !== 0) return;
   const phase = dayPhase(state.worldTick);
   const weather = currentWeather(state);
@@ -63,7 +63,7 @@ export function scheduleSystem(state: SimState): void {
     const n = getComp(state.entities, id, 'npc');
     const pos = getComp(state.entities, id, 'pos');
     const person = n ? findPerson(n.id) : undefined;
-    if (!n || !pos || !person) continue;
+    if (!n || !pos || !person || indexedRegion('npc', n.id) !== state.region) continue;
     const slot = slotFor(n.id, placeOf(person, phase, weather));
     if (!slot) continue;
     const tx = Math.floor(pos.x / px(TILE));

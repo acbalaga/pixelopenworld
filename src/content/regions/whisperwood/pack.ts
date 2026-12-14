@@ -1,5 +1,6 @@
 import { LANTERN_BALANCE as L } from '../../balance/lanterns';
 import type { BossDef } from '../../creatures/bosses/types';
+import { friendStrings } from '../../people/friendship';
 import { byId, emptyPack, type RegionPack } from '../../registry';
 import {
   WHISPERWOOD_BOSS_CREATURES,
@@ -11,6 +12,11 @@ import { zoneSpawners } from '../../world/zoneSpawners';
 import { WHISPERWOOD_CREATURES, WHISPERWOOD_SPAWNERS } from './creatures';
 import { WHISPERWOOD_NEW_CREATURES, WHISPERWOOD_THIEVES } from './creaturesNew';
 import { WHISPERWOOD_ROAMERS, WHISPERWOOD_ROAMER_SPAWNERS } from './roamers';
+import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
+import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
+import { PEOPLE } from './people/people';
+import { PLACES } from './people/places';
+import { PLACE_SPOTS } from './people/placeSpots';
 
 const DEFS = { ...WHISPERWOOD_CREATURES, ...WHISPERWOOD_NEW_CREATURES };
 
@@ -25,7 +31,8 @@ const FEEDS = {
 
 /**
  * Whisperwood's pack (POW-M8-00), tier 2. Its creatures, zone spawners and Greymaw (POW-M8-03
- * part A), and its dungeons' bosses and room spawners (part B).
+ * part A), its dungeons' bosses and room spawners (part B), and its people: their places,
+ * schedules, NPCs, shops, Trial doors and five hearts (part C1).
  */
 export const PACK: RegionPack = {
   ...emptyPack('whisperwood'),
@@ -50,5 +57,12 @@ export const PACK: RegionPack = {
       radius: L.mothRadius,
       when: 'night',
     },
+  },
+  people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
+  places: { defs: PLACES, spots: PLACE_SPOTS },
+  dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  strings: {
+    ...emptyPack('whisperwood').strings,
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
   },
 };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NODES } from '../../src/content/items/recipes';
-import { CREATURES, SPAWNERS } from '../support/content';
+import { CREATURES, NPCS, SPAWNERS } from '../support/content';
 import { WHISPERWOOD_ROAMERS as ROAMERS } from '../../src/content/regions/whisperwood/roamers';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { rosterSpawnerKinds } from '../../src/content/world/zoneSpawners';
@@ -80,6 +80,8 @@ describe('the Whisperwood spec (POW-M8-02 part A)', () => {
         (o.kind.startsWith('fixture.') && FIXTURES[o.kind]) ||
         (o.kind.startsWith('node.') && NODES[o.kind]) ||
         (o.kind.startsWith('spawner.') && SPAWNERS[o.kind]) ||
+        // The people (POW-M8-03C).
+        (o.kind.startsWith('npc.') && NPCS[o.kind]) ||
         // Empty lore fragment slots in the dungeons (POW-M8-03 part B).
         o.kind.startsWith('marker.fragment.') ||
         o.kind === 'prop.camp_pot';

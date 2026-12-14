@@ -484,9 +484,12 @@ describe('entering contests', () => {
     // The call itself is M6-09's.
     const t = createDemoState(5, 0, 'slice');
     t.world = NO_SOLID;
+    t.region = 'dawnmeadow';
     const m = createAvatar(t, 0, 0);
     friendFair(t, m);
     expect(t.friends.points['npc.cook']).toBeGreaterThan(0);
+    // Only the fair's own region's people are there (POW-M8-03C).
+    expect(t.friends.points['npc.tansy']).toBeUndefined();
   });
 });
 

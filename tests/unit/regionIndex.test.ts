@@ -207,12 +207,14 @@ describe('Traveler handles', () => {
     registerBootPacks();
   });
 
-  // Hashes of each seed's handles as POW-M8-00A made them, when the handles read the named
-  // people's names from Dawnmeadow's pack. Now they read them from the index, with no pack loaded.
+  // Hashes of each seed's handles, read from the index with no pack loaded. POW-M8-00A pinned
+  // them; POW-M8-03C put Whisperwood's people in the index, which rerolled the handles that drew a
+  // name now taken (Wynn at seed 1 slot 181, seed 42 slot 72 and seed 99991 slot 61, and xKestrelx
+  // at seed 42 slot 167). Nothing else moved.
   const PART_A: Record<number, string> = {
-    1: '870ac940393e7200552c03dfe38229b4a57d97be178c17caaffda4ae5aba0a59',
-    42: '2dfccb17fec8dfa27792c19e255a8066b14fb2f570641668ccf1a805b4294562',
-    99991: '44f106d7ff45ed31db784f3e18a092c70722d30e77dfd4b9ee5c613ba96df905',
+    1: 'ee06b028bb8b4a74fd9c200430f259b31ea7b2e606d7d1d008857d939db11558',
+    42: '06c059bb0f796005e9a01121302edf452887049afa563d82563bde979c7bd4ce',
+    99991: 'a108b07f6abcfeead2e0572c4b73f8ae13dfbb0cf2b77b8cdf2e67fdf6b4f495',
   };
 
   it('are the same as before packs loaded with their region, with no pack registered', () => {

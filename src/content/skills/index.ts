@@ -2,6 +2,7 @@ import { FARMING } from '../balance/farming';
 import { HUSBANDRY } from '../balance/husbandry';
 import { TAMING } from '../balance/taming';
 import { authoredTrialDefs } from './dawnmeadowTrials';
+import { whisperwoodTrialDefs } from './whisperwoodTrials';
 import { MAP_BALANCE } from '../balance/map';
 import { SKILLS_BALANCE } from '../balance/skills';
 import type { SkillDef, TrialDef } from './types';
@@ -370,6 +371,8 @@ export const TRIALS: Record<string, TrialDef> = {
 
 // Dawnmeadow's rank 15 Trials for the skills the first map did not test (M4-12).
 Object.assign(TRIALS, authoredTrialDefs());
+// Whisperwood's rank 30 and rank 50 Trials (POW-M8-03C).
+Object.assign(TRIALS, whisperwoodTrialDefs());
 
 /** Adds or replaces a skill. For content that loads later, and for tests. */
 export function registerSkill(def: SkillDef): void {

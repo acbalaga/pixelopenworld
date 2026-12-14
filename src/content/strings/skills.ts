@@ -1,4 +1,5 @@
 import { authoredTrialStrings } from '../skills/dawnmeadowTrials';
+import { whisperwoodTrialStrings } from '../skills/whisperwoodTrials';
 /** Player-facing text for skills. No em dashes. */
 export const SKILL_STRINGS = {
   /** HUD tick after XP is earned. `{n}` is the amount, `{skill}` the skill name. */
@@ -18,6 +19,7 @@ export const SKILL_STRINGS = {
  */
 export const TRIAL_STRINGS: Readonly<Record<string, string>> = {
   ...authoredTrialStrings(),
+  ...whisperwoodTrialStrings(),
   'trial.blades.15.intro':
     'Three Mosslings, one after another, with a blade, and not one of them lands a hit on you. Then I will believe your edge.',
   'trial.blades.15.hint': 'Orla, at the gate, wants a clean fight with a blade.',

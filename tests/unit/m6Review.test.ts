@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indexedRegion } from '../../src/content/regionIndex';
 import { FARMING } from '../../src/content/balance/farming';
 import { COOKING } from '../../src/content/balance/cooking';
 import { HOUSING } from '../../src/content/balance/housing';
@@ -54,7 +55,11 @@ describe('docs/ops/m6-review.md', () => {
   });
 
   it('names only people that exist, and names the ones its sections start from', () => {
-    const names = new Set(Object.values(PEOPLE).map((p) => NPCS[p.npc]!.name));
+    const names = new Set(
+      Object.values(PEOPLE)
+        .filter((p) => indexedRegion('npc', p.npc) === 'dawnmeadow')
+        .map((p) => NPCS[p.npc]!.name),
+    );
     for (const n of [
       'Edda',
       'Brin',

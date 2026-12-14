@@ -322,6 +322,27 @@ function lanternPosts(): Placement[] {
 const placements: Placement[] = [
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).
   { kind: 'spawner.greymaw', x: 212, y: 52 },
+  // The people (POW-M8-03C), each at the slot they hold at their day place. The schedule moves
+  // them from there; a test holds each spot to the person's day slot.
+  { kind: 'npc.thessaly', x: 204, y: 208 }, // mossgate.root_square
+  { kind: 'npc.sorrel', x: 226, y: 229 }, // mossgate.stalls
+  { kind: 'npc.ysolde', x: 110, y: 56 }, // lodge.pens
+  { kind: 'npc.hob', x: 64, y: 182 }, // barkhollow.range
+  { kind: 'npc.corran', x: 70, y: 172 }, // barkhollow.sawpit
+  { kind: 'npc.pim', x: 187, y: 178 }, // mossgate.carpentry
+  { kind: 'npc.wick', x: 226, y: 189 }, // mossgate.home_3
+  { kind: 'npc.greythorn', x: 113, y: 50 }, // lodge.hall
+  { kind: 'npc.nightjar', x: 237, y: 189 }, // mossgate.home_4
+  { kind: 'npc.ondine', x: 238, y: 178 }, // mossgate.rune_house
+  { kind: 'npc.liss', x: 226, y: 178 }, // mossgate.apothecary
+  { kind: 'npc.kestrel', x: 129, y: 50 }, // lodge.lookout
+  { kind: 'npc.tansy', x: 181, y: 218 }, // mossgate.inn
+  { kind: 'npc.osric', x: 216, y: 231 }, // mossgate.osric_counter
+  { kind: 'npc.edwy', x: 176, y: 178 }, // mossgate.smithy
+  { kind: 'npc.wynn', x: 215, y: 178 }, // mossgate.tailor
+  { kind: 'npc.fidget', x: 198, y: 178 }, // mossgate.tinker_shed
+  { kind: 'npc.hale', x: 125, y: 128 }, // glimmerpool.jetty
+  { kind: 'npc.agaric', x: 281, y: 81 }, // whisperwood.hermit_stump
   stamp('mossgate', M.x, M.y),
   stamp('barkhollow', AT.barkhollow.x, AT.barkhollow.y),
   stamp('glimmerpool_camp', AT.glimmerpool.x, AT.glimmerpool.y),
