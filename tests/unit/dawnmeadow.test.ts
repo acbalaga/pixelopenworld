@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexedRegion } from '../../src/content/regionIndex';
 import { CREATURES, SPAWNERS, NPCS, PEOPLE, PLACES } from '../support/content';
 import { NODES } from '../../src/content/items/recipes';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -461,12 +462,13 @@ describe('Dawnmeadow people (M4-12)', () => {
     const grid = new Map<string, Uint8Array>();
     for (const [name, v] of files) if (name.endsWith('.bin')) grid.set(name, v as Uint8Array);
     const npcs = objects.filter((o) => o.kind.startsWith('npc.'));
-    for (const id of Object.keys(PEOPLE))
+    const people = Object.keys(PEOPLE).filter((id) => indexedRegion('npc', id) === 'dawnmeadow');
+    for (const id of people)
       expect(
         npcs.filter((o) => o.kind === id),
         id,
       ).toHaveLength(1);
-    expect(npcs).toHaveLength(Object.keys(PEOPLE).length);
+    expect(npcs).toHaveLength(people.length);
     // Each stands on a tile nothing solid occupies.
     for (const o of npcs) {
       const c = decodeChunk(
@@ -492,6 +494,7 @@ describe('Dawnmeadow people (M4-12)', () => {
       );
     };
     for (const [id, p] of Object.entries(PLACES)) {
+      if (indexedRegion('place', id) !== 'dawnmeadow') continue;
       expect(p.spot, id).toBeDefined();
       const { rect, slots } = p.spot!;
       if (p.part) expect(rect, id).toEqual(part(p.part));

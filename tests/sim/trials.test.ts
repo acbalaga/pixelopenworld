@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WHISPERWOOD_TRIALS, rankTrialId } from '../../src/content/skills/whisperwoodTrials';
 import { SKILLS_BALANCE as B } from '../../src/content/balance/skills';
 import { TIME } from '../../src/content/balance/time';
 import { COMBAT as C } from '../../src/content/balance/combat';
@@ -437,9 +438,11 @@ describe('every authored Trial has a scripted run', () => {
     },
   };
   // Dawnmeadow's own rank 15 Trials (M4-12) have their scripted runs in dawnmeadowTrials.test.ts.
-  const authored = new Set(
-    AUTHORED_TRIALS.map((t) => `trial.${t.skill.replace(/^skill\./, '')}.15`),
-  );
+  const authored = new Set([
+    ...AUTHORED_TRIALS.map((t) => `trial.${t.skill.replace(/^skill\./, '')}.15`),
+    // Whisperwood's rank 30 and 50 Trials have their own runs (whisperwoodTrials.test.ts).
+    ...WHISPERWOOD_TRIALS.map(rankTrialId),
+  ]);
   const m3 = Object.keys(TRIALS).filter((id) => !authored.has(id));
   it.each(m3)('%s', (id) => {
     const script = SCRIPTS[id];

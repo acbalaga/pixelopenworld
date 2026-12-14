@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexedRegion } from '../../src/content/regionIndex';
 import { FRIENDSHIP as F } from '../../src/content/balance/people';
 import { TIME } from '../../src/content/balance/time';
 import { BOSSES, CREATURES, DIALOGUES, NPCS, SHOPS, PEOPLE, REQUESTS } from '../support/content';
@@ -96,14 +97,16 @@ describe('hearts and points (POW-M6-09)', () => {
     expect(heartsOf(s, 'npc.cook')).toBe(3);
   });
 
-  it('a finished request of theirs gives points once a day, and the fair gives everyone points', () => {
+  it('a finished request of theirs gives points once a day, and the fair gives everyone of its region points', () => {
     const { s, me } = world();
+    s.region = 'dawnmeadow';
     friendRequest(s, me, 'npc.miller');
     friendRequest(s, me, 'npc.miller');
     expect(s.friends.points['npc.miller']).toBe(F.request);
     friendFair(s, me);
     expect(s.friends.points['npc.miller']).toBe(F.request + F.fair);
-    expect(Object.keys(s.friends.points)).toHaveLength(Object.keys(PEOPLE).length);
+    const home = Object.keys(PEOPLE).filter((n) => indexedRegion('npc', n) === 'dawnmeadow');
+    expect(Object.keys(s.friends.points).sort()).toEqual(home.sort());
   });
 });
 
@@ -240,7 +243,9 @@ describe('heart events and deed lines', () => {
 
   it('every person has 2 scenes of 4 to 8 lines and 2 or more deed lines, all valid, none with an em dash', () => {
     expect(FRIEND_LIST).toHaveLength(16);
-    expect(new Set(FRIEND_LIST.map((f) => f.npc))).toEqual(new Set(Object.keys(PEOPLE)));
+    expect(new Set(FRIEND_LIST.map((f) => f.npc))).toEqual(
+      new Set(Object.keys(PEOPLE).filter((n) => indexedRegion('npc', n) === 'dawnmeadow')),
+    );
     for (const f of FRIEND_LIST) {
       for (const h of [2, 4] as const) {
         expect(f.events[h].length, `${f.npc} ${h}`).toBeGreaterThanOrEqual(4);
@@ -442,7 +447,14 @@ describe('who can be a partner (content)', () => {
     const partners = Object.values(PEOPLE)
       .filter((p) => p.partner)
       .map((p) => p.npc);
-    expect(partners.sort()).toEqual(['npc.carpenter', 'npc.tinker']);
+    expect(partners.sort()).toEqual([
+      'npc.carpenter',
+      'npc.hale',
+      'npc.pim',
+      'npc.tansy',
+      'npc.tinker',
+      'npc.wynn',
+    ]);
     const named = new Set(
       strings([REQUESTS, THREADS, DUNGEONS, BOSSES, SINGULARS, CREATURES]).filter((x) =>
         x.startsWith('npc.'),

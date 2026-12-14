@@ -5,7 +5,8 @@ export const SHOP_BALANCE = {
   /** Selling pays this percent of an item's value, rounded down. */
   sellPct: 50,
   /** Percent of the price by region. Prices differ a little between hubs. */
-  regionPct: { dawnmeadow: 100 } as Readonly<Record<string, number>>,
+  // Whisperwood (POW-M8-03C): a tier 2 region, a little dearer (design/05: small regional differences).
+  regionPct: { dawnmeadow: 100, whisperwood: 105 } as Readonly<Record<string, number>>,
   /** Percent of the price by item quality (Common, Fine, Superior, Masterwork). Buy and sell alike. */
   qualityPct: [100, 125, 160, 250] as readonly number[],
   /** A shopkeeper who holds less than their starting coin earns back this much every interval. */

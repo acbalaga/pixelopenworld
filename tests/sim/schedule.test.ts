@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexedRegion } from '../../src/content/regionIndex';
 import { PEOPLE } from '../support/content';
 import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
 import { PEOPLE_BALANCE as PB } from '../../src/content/balance/people';
@@ -74,6 +75,8 @@ describe('people keep their schedules (M4-12)', () => {
       for (const phase of ['dawn', 'day', 'dusk', 'night'] as const)
         for (const weather of ['clear', 'rain'] as const) {
           const { s } = world([2, 2]);
+          // Each person on their own region's map (POW-M8-03C).
+          s.region = indexedRegion('npc', person.npc)!;
           spawnNpc(s, person.npc, 300, 300);
           s.weatherOverride = weather;
           s.worldTick = phaseTick(phase);

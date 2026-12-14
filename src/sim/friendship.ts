@@ -1,4 +1,5 @@
 import { findFriend, findPartnerGift, findPerson, peopleTable } from '../content/registry';
+import { indexedRegion } from '../content/regionIndex';
 /**
  * Friendship (POW-M6-09, design/13 section 7): five hearts for each named person, gifts, heart
  * events, unlocks, help at five hearts, and a partner who shares the house. Everything here runs
@@ -149,9 +150,11 @@ export function friendRequest(state: SimState, who: EntityId, npc: string): void
   addPoints(state, who, npc, F.request);
 }
 
-/** Showing up at the festival (POW-M6-10 calls this once per fair): points with everyone. */
+/** Showing up at the festival (POW-M6-10 calls this once per fair): points with everyone of its region. */
 export function friendFair(state: SimState, who: EntityId): void {
-  for (const npc of Object.keys(peopleTable())) addPoints(state, who, npc, F.fair);
+  // The people of the region the fair is held in (POW-M8-03C): another region's people are not there.
+  for (const npc of Object.keys(peopleTable()))
+    if (indexedRegion('npc', npc) === state.region) addPoints(state, who, npc, F.fair);
 }
 
 /** Why a gift did not go. */

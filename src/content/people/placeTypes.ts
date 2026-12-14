@@ -14,7 +14,19 @@ export interface PlaceSpot {
 export interface PlaceDef {
   id: string;
   /** The settlement or area it is in. */
-  area: 'hearthford' | 'millbrook' | 'reedmouth' | 'stonecrop' | 'cairnmoor' | 'wayside';
+  area:
+    | 'hearthford'
+    | 'millbrook'
+    | 'reedmouth'
+    | 'stonecrop'
+    | 'cairnmoor'
+    | 'wayside'
+    // Whisperwood (POW-M8-03C): the hub, the two camps, the Lodge and the wood itself.
+    | 'mossgate'
+    | 'barkhollow'
+    | 'glimmerpool'
+    | 'lodge'
+    | 'whisperwood';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */
