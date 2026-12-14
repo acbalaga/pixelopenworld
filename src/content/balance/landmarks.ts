@@ -21,7 +21,8 @@ export const LANDMARK_BALANCE = {
 } as const;
 
 /**
- * The journal flag set when the Veiled Stag is resolved, by fight or by the Warden's Lanterns
- * (POW-M8-03 sets it). Until then the Causeway beacon stands unlit.
+ * The journal flag set when the Veiled Stag is resolved, by fight or by the Warden's Lanterns: the
+ * boss's own `cleared:` flag (POW-M8-03B), which the dungeon system sets either way. Until then the
+ * Causeway beacon stands unlit.
  */
-export const BEACON_LIT_FLAG = 'whisperwood.veiled_stag_resolved';
+export const BEACON_LIT_FLAG = 'cleared:boss.veiled_stag';

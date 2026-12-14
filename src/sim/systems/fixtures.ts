@@ -550,6 +550,8 @@ export function fixturesSystem(state: SimState): void {
     if (!f || !def || !p) continue;
     // A switch that is on counts as a pressed plate of its own kind.
     if (def.type === 'switch' && f.open) pressedKinds.add(f.kind);
+    // So does a broken breakable: a target shot down in the Hollow Oak lowers its bridge.
+    if (def.type === 'breakable' && f.open) pressedKinds.add(f.kind);
     if (def.type === 'plate') {
       const c = { x: p.x / SUBPX, y: p.y / SUBPX - TILE / 2 };
       const near = (e: EntityId, lift: number): boolean => {

@@ -567,6 +567,13 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(5, 3, 6, 4, FIRE[2]);
     im.set(5, 2, GOLD[3]);
   }),
+  icon('moss_cake', (im) => {
+    im.rect(2, 6, 9, 9, GOLD[1]);
+    im.rect(2, 4, 9, 6, LEAF[2]);
+    im.rect(2, 4, 4, 5, LEAF[3]);
+    im.set(5, 3, LEAF[1]);
+    im.set(8, 3, LEAF[1]);
+  }),
   icon('coin', (im) => {
     disc(im, 6, 6, 4, GOLD);
     im.rect(5, 4, 6, 8, GOLD[1]);

@@ -1,3 +1,4 @@
+import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
@@ -120,6 +121,9 @@ export const REGIONS: readonly RegionDef[] = [
         'spawner.greymaw',
         // Lantern Moths: the sim places one at each hung lantern (POW-M8-03).
         'spawner.lantern_moth',
+        // Its dungeons' room and boss spawners (POW-M8-03 part B).
+        ...WW_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...WW_BOSS_SPAWNS,
         // Zone spawners (POW-M8-03): every kind Whisperwood's rosters can place.
         ...[
           ...new Set(

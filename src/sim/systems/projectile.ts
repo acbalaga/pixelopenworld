@@ -1,6 +1,7 @@
 import type { AttackDef } from '../../content/combat/attacks';
 import { dealDamage, centerPx, foes } from '../combat/fighter';
 import { elementHitsWorld } from '../elements';
+import { hitFixtures } from './dungeon';
 import { len } from '../combat/geometry';
 import { chargePct } from '../combat/properties';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
@@ -100,8 +101,12 @@ export function projectileSystem(state: SimState): void {
       destroy(state.entities, id);
       continue;
     }
-    // A bolt of an element that changes a fixture is spent on it.
-    if (elementHitsWorld(state, pr.element, here) > 0) {
+    // A bolt of an element that changes a fixture is spent on it, and so is any shot that breaks a
+    // target (a fixture that breaks to `shot`). A creature's shot breaks nothing.
+    if (
+      elementHitsWorld(state, pr.element, here) > 0 ||
+      (pr.team === 0 && hitFixtures(state, 'shot', here) > 0)
+    ) {
       destroy(state.entities, id);
       continue;
     }

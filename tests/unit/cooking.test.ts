@@ -57,10 +57,11 @@ function run(s: SimState, ticks: number): void {
 }
 
 describe('the recipe set (M6-04)', () => {
-  it('has 100 cooking recipes: 30 at tier 1, 30 at tier 2, 25 at tier 3 and 15 at tier 4', () => {
-    expect(COOKS).toHaveLength(100);
+  it('has 101 cooking recipes: 30 at tier 1, 31 at tier 2, 25 at tier 3 and 15 at tier 4', () => {
+    // POW-M8-03B added the moss cake (tier 2), the dish that calms the Veiled Stag.
+    expect(COOKS).toHaveLength(101);
     const at = (t: number): number => COOKS.filter((r) => r.tier === t).length;
-    expect([at(1), at(2), at(3), at(4)]).toEqual([30, 30, 25, 15]);
+    expect([at(1), at(2), at(3), at(4)]).toEqual([30, 31, 25, 15]);
     // The oven bakes bread, pies and roasts; the rest are at the pot.
     expect(STATIONS['fixture.oven']?.craft).toBe('cooking');
     expect(COOKS.filter((r) => r.station === 'fixture.oven').length).toBeGreaterThan(25);

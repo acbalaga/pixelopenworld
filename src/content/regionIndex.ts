@@ -81,6 +81,12 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.rootling', region: 'whisperwood', name: 'Rootling', tier: 2 },
   { id: 'creature.hush_bat', region: 'whisperwood', name: 'Hush Bat', tier: 2 },
   { id: 'creature.greymaw', region: 'whisperwood', name: 'Greymaw', tier: 2 },
+  // Whisperwood's dungeon bosses (POW-M8-03 part B).
+  { id: 'creature.mothwife', region: 'whisperwood', name: 'the Mothwife', tier: 2 },
+  { id: 'creature.mother_gloom', region: 'whisperwood', name: 'Mother Gloom', tier: 2 },
+  { id: 'creature.canopy_talon', region: 'whisperwood', name: 'the Canopy Talon', tier: 2 },
+  { id: 'creature.veiled_stag', region: 'whisperwood', name: 'the Veiled Stag', tier: 2 },
+  { id: 'creature.stag_image', region: 'whisperwood', name: 'Fog Image', tier: 2 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -90,6 +96,10 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.millrace_eel', region: 'dawnmeadow', name: 'Millrace Eel', tier: 1 },
   { id: 'boss.foremans_engine', region: 'dawnmeadow', name: "Foreman's Engine", tier: 1 },
   { id: 'boss.hedge_warden', region: 'dawnmeadow', name: 'Hedge Warden', tier: 1 },
+  { id: 'boss.mothwife', region: 'whisperwood', name: 'the Mothwife', tier: 2 },
+  { id: 'boss.mother_gloom', region: 'whisperwood', name: 'Mother Gloom', tier: 2 },
+  { id: 'boss.canopy_talon', region: 'whisperwood', name: 'the Canopy Talon', tier: 2 },
+  { id: 'boss.veiled_stag', region: 'whisperwood', name: 'the Veiled Stag', tier: 2 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */

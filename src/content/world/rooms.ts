@@ -1,5 +1,5 @@
 import { packRooms } from '../registry';
-import { BUILT_DUNGEONS } from './dungeons/registry';
+import { builtDungeonsOf } from './dungeons/registry';
 import { WORLD_INTERIORS } from './interiors';
 import type { RoomDef } from './fixtures';
 
@@ -32,8 +32,8 @@ const REGION_ROOMS: Record<string, readonly RoomDef[]> = {};
 
 /**
  * The rooms of a region (M4-21). The slice has its square and its cave, which come with its pack
- * (POW-M8-00). Dawnmeadow has the Rootway's rooms, and everything else in it is open ground.
- * Another region is open ground all over. Rooms come before the open ground, so a room wins where
+ * (POW-M8-00). Dawnmeadow and Whisperwood have their dungeons' rooms (and Dawnmeadow its
+ * interiors), and everything else in them is open ground. Another region is open ground all over. Rooms come before the open ground, so a room wins where
  * they overlap.
  */
 export function roomsOf(region: string): readonly RoomDef[] {
@@ -45,18 +45,15 @@ export function roomsOf(region: string): readonly RoomDef[] {
     id: 'room.region',
     x0: 0,
     y0: 0,
-    x1: region === 'dawnmeadow' ? 12 * 32 : 4096,
-    y1: region === 'dawnmeadow' ? 16 * 32 : 4096,
+    x1: region === 'dawnmeadow' || region === 'whisperwood' ? 12 * 32 : 4096,
+    y1: region === 'dawnmeadow' || region === 'whisperwood' ? 16 * 32 : 4096,
     outdoors: true,
   };
-  const rooms =
-    region === 'dawnmeadow'
-      ? [
-          ...BUILT_DUNGEONS.flatMap((d) => d.rooms()),
-          ...WORLD_INTERIORS.flatMap((i) => i.rooms()),
-          open,
-        ]
-      : [open];
+  const rooms = [
+    ...builtDungeonsOf(region).flatMap((d) => d.rooms()),
+    ...(region === 'dawnmeadow' ? WORLD_INTERIORS.flatMap((i) => i.rooms()) : []),
+    open,
+  ];
   return (REGION_ROOMS[region] = rooms);
 }
 

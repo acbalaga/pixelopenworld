@@ -317,7 +317,7 @@ describe('item set', () => {
     const n = (f: (i: (typeof all)[number]) => boolean) => all.filter(f).length;
     expect(n((i) => i.tool !== undefined)).toBe(10);
     expect(n((i) => i.category === 'material')).toBe(45);
-    expect(n((i) => i.category === 'consumable')).toBe(30);
+    expect(n((i) => i.category === 'consumable')).toBe(31); // POW-M8-03B added the moss cake.
     expect(n((i) => i.equip?.slot === 'accessory')).toBe(9);
     expect(n((i) => i.equip?.slot === 'off' && !!i.equip.doll?.offHand)).toBe(4);
     expect(ITEMS['item.flute_reed']?.equip?.slot).toBe('off');

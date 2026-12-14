@@ -1,5 +1,5 @@
 import type { StampV2 } from '../../../sim/world/stamp';
-import { BUILT_DUNGEONS } from '../dungeons/registry';
+import { ALL_BUILT_DUNGEONS } from '../dungeons/registry';
 import { WORLD_INTERIORS } from '../interiors';
 import { DAWNMEADOW_STAMPS } from './dawnmeadow';
 import { HEARTHFORD } from './hearthford';
@@ -18,7 +18,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...WHISPERWOOD_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,
-    ...BUILT_DUNGEONS.flatMap((d) => d.stamps),
+    ...ALL_BUILT_DUNGEONS.flatMap((d) => d.stamps),
     ...WORLD_INTERIORS.flatMap((i) => i.stamps),
   ].map((s) => [s.id, s]),
 );
