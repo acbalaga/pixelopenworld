@@ -119,7 +119,7 @@ describe('fixture rules added for Whisperwood', () => {
       stagger: 0,
       knock: 0,
       shape: { kind: 'line', reach: 0, halfWidth: 0 },
-      projectile: { speed: 6, ttl: 60 },
+      projectile: { speed: 6, ttl: 60, element: 'archery' },
     };
     try {
       const { s, me, run } = world();
