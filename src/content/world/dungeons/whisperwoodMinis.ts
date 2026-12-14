@@ -275,7 +275,8 @@ const wm5 = mini({
       objects: [
         { x: 7, y: 2, kind: 'fixture.torch' },
         { x: 4, y: 5, kind: 'fixture.wm5_spores' },
-        { x: 10, y: 4, kind: 'spawner.wdgp_sporeling' },
+        { x: 10, y: 4, kind: 'spawner.wdg_sporeling' },
+        { x: 12, y: 5, kind: 'spawner.wdg_sporeling' },
       ],
       extra: { dark: true, start: { x: 7, y: 7 } },
     }),
@@ -363,7 +364,8 @@ const wm8 = mini({
     room('t1', 6, 1, 14, 10, {
       walls: [...column(10, 1, 3), ...column(10, 5, 8)],
       objects: [
-        { x: 4, y: 3, kind: 'spawner.wdgp_driftgull' },
+        { x: 4, y: 3, kind: 'spawner.wdg_driftgull' },
+        { x: 6, y: 4, kind: 'spawner.wdg_driftgull' },
         { x: 10, y: 4, kind: 'fixture.wm8_tide' },
       ],
       extra: { start: { x: 7, y: 7 } },
@@ -403,7 +405,8 @@ const wm9 = mini({
       objects: [
         { x: 3, y: 3, kind: 'fixture.wm9_note_b' },
         { x: 9, y: 3, kind: 'fixture.wm9_note_c' },
-        { x: 8, y: 6, kind: 'spawner.wdgp_sporeling' },
+        { x: 8, y: 6, kind: 'spawner.wdg_sporeling' },
+        { x: 10, y: 7, kind: 'spawner.wdg_sporeling' },
       ],
     }),
     room('a3', 0, 2, 10, 8, {

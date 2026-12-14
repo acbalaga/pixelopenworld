@@ -126,7 +126,8 @@ const WENDING_ROOMS: readonly RoomSpec[] = [
     h: 14,
     walls: [...row(7, 4, 15, [9, 10])],
     objects: [
-      { x: 5, y: 3, kind: 'spawner.wdgp_hush_bat' },
+      { x: 5, y: 3, kind: 'spawner.wdg_hush_bat' },
+      { x: 7, y: 4, kind: 'spawner.wdg_hush_bat' },
       { x: 14, y: 10, kind: 'spawner.wdg_rootling' },
     ],
     extra: { dark: true },
@@ -144,7 +145,8 @@ const WENDING_ROOMS: readonly RoomSpec[] = [
       { x: 12, y: 3, kind: 'fixture.wd_fog_low' },
       { x: 12, y: 10, kind: 'fixture.wd_fog_high' },
       { x: 16, y: 4, kind: 'fixture.wd_fog_high' },
-      { x: 5, y: 5, kind: 'spawner.wdgp_hush_bat' },
+      { x: 5, y: 5, kind: 'spawner.wdg_hush_bat' },
+      { x: 7, y: 6, kind: 'spawner.wdg_hush_bat' },
       { x: 15, y: 9, kind: 'spawner.wdg_rootling' },
     ],
     extra: { dark: true },
@@ -641,9 +643,17 @@ const gatehouse = (
 });
 
 const GREYWATER_ROOMS: readonly RoomSpec[] = [
-  gatehouse(1, 0, [{ x: 4, y: 6, kind: 'spawner.wdgp_sinkfly' }], {
-    extra: { dark: true, start: { x: 10, y: 8 } },
-  }),
+  gatehouse(
+    1,
+    0,
+    [
+      { x: 4, y: 6, kind: 'spawner.wdg_sinkfly' },
+      { x: 6, y: 7, kind: 'spawner.wdg_sinkfly' },
+    ],
+    {
+      extra: { dark: true, start: { x: 10, y: 8 } },
+    },
+  ),
   gatehouse(2, 1, [
     { x: 5, y: 7, kind: 'spawner.wdg_mire_toad' },
     { x: 15, y: 7, kind: 'spawner.wdg_mire_toad' },
@@ -652,7 +662,10 @@ const GREYWATER_ROOMS: readonly RoomSpec[] = [
     { x: 6, y: 8, kind: 'spawner.wdg_fog_wolf' },
     { x: 3, y: 9, kind: 'fixture.rest_point' },
   ]),
-  gatehouse(4, 3, [{ x: 14, y: 7, kind: 'spawner.wdgp_sinkfly' }]),
+  gatehouse(4, 3, [
+    { x: 14, y: 7, kind: 'spawner.wdg_sinkfly' },
+    { x: 16, y: 8, kind: 'spawner.wdg_sinkfly' },
+  ]),
   gatehouse(5, 4, [
     { x: 5, y: 7, kind: 'spawner.wdg_fog_wolf' },
     { x: 15, y: 7, kind: 'spawner.wdg_mire_toad' },

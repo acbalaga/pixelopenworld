@@ -48,4 +48,32 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Less knockback (knockPct 45) lets the Lynx reach the caster: median about 11 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
   'tide|creature.briar_lynx':
     'Less knockback (knockPct 45) lets the Lynx reach the caster: median about 9 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  // Whisperwood's dungeon bosses (POW-M8-03 part B). The casters are the open retune above. A bow
+  // keeps a chaser or a flyer that dives at the archer at arm's length, as with Greymaw.
+  'ember|creature.mothwife':
+    'Less knockback (knockPct 45) lets the Mothwife reach the caster: median about 104 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'tide|creature.mothwife':
+    'Less knockback (knockPct 45) lets the Mothwife reach the caster: median about 111 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'ember|creature.mother_gloom':
+    'Less knockback (knockPct 45) lets Mother Gloom reach the caster: median about 103 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'tide|creature.mother_gloom':
+    'Less knockback (knockPct 45) lets Mother Gloom reach the caster: median about 107 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'ember|creature.canopy_talon':
+    'Less knockback (knockPct 45) lets the Talon reach the caster: median about 97 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'tide|creature.canopy_talon':
+    'Less knockback (knockPct 45) lets the Talon reach the caster: median about 98 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
+  'archery|creature.mother_gloom':
+    'A bow kites a chaser whose reach is short, so its damage is not interrupted (about 42 s against a 60 to 90 s band), as with Greymaw. Fighting from a distance is what the family is for.',
+  'archery|creature.canopy_talon':
+    'A bow shoots the Talon on every dive and is never under it (about 45 s against a 60 to 90 s band), as with Greymaw. Fighting from a distance is what the family is for.',
+  'polearms|creature.mother_gloom':
+    'The spear outreaches a chaser this low to the ground: about 58 s, a second under the band. Raising her Health to lift it pushes the maul and Stone over. A gap between builds, accepted as the others are.',
+  'stone|creature.canopy_talon':
+    'Stone Fist is point-blank and the Talon spends its dives out of reach, so the median sits just over the band (about 94 s) and the spread is wide. A gap between builds, accepted as the others are.',
+  'heavy|creature.canopy_talon':
+    "The maul swings late at a diving flyer: about 91 s, a quarter second past the give on a 60 to 90 s band. Lowering the Talon's Health to bring it in drops the spear under. A gap between builds, accepted as the others are.",
+  'unarmed|creature.veiled_stag':
+    'Wraps give breath back on every hit, so an Unarmed fight runs short: about 171 s against a 180 to 300 s band, as with Old Bramblehide.',
+  'polearms|creature.veiled_stag':
+    'Open: at par the spear build loses the Veiled Stag in most seeds. The fight runs past three minutes on six bread, and the charge outranges the poke. Raised as a design query in POW-M8-03B. The stag can also be calmed without a fight.',
 };

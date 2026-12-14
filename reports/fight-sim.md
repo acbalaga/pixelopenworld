@@ -1,14 +1,14 @@
 # Fight simulator report
 
-Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on the real sim: 20 seeds per cell, 15360 fights. The avatar stands at the start of a fight with the creatures a tile or so away. The policy is the same for every build: lock the nearest, close in, swing, cast the best affordable spell, eat when hurt, and dodge a blow as its telegraph runs out (`tools/fight-sim/harness.ts`). The seed varies the starting distance and the first swing, so each cell is a spread.
+Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on the real sim: 20 seeds per cell, 16640 fights. The avatar stands at the start of a fight with the creatures a tile or so away. The policy is the same for every build: lock the nearest, close in, swing, cast the best affordable spell, eat when hurt, and dodge a blow as its telegraph runs out (`tools/fight-sim/harness.ts`). The seed varies the starting distance and the first swing, so each cell is a spread.
 
 - Par ranks (`balance/skills.ts`): tier 1 is 0, tier 2 is 15. Each build wears the best gear of its tier the content has. Mages carry Focus potions and everyone carries bread; both count under Food. Every family has a tier 2 weapon.
 - Targets (design/04): common 4 to 8 s, elite 20 to 40 s, miniboss 60 to 90 s, regional boss 180 to 300 s, with 0.75 s of give on either side for a median of a spread. Targets are checked at par: a build of the creature's own tier against one creature. The cave miniboss is the gate out of the first map, so it is met by a tier 2 build (rank 15, tier 2 gear).
-- **Outside the first map.** The 23 tier 2 creatures belong to Whisperwood (`content/world/regions.ts`). They are tuned for rank 15 and tier 2 gear, and they are not kind to anyone else: see the packs below.
+- **Outside the first map.** The 28 tier 2 creatures belong to Whisperwood (`content/world/regions.ts`). They are tuned for rank 15 and tier 2 gear, and they are not kind to anyone else: see the packs below.
 - **Gaps between builds are accepted** (owner decision). A family that loses a pack fight that another wins is not a defect: each build is meant to help somewhere in its progression, and these tables show where it does not yet. The thresholds bound the average, not each family.
 - Damage taken is Health lost. Stamina and Focus are whole points spent. Fell is the share of fights where the avatar went down before the creatures did.
 
-**At par:** 332 of 352 cells are inside their target band. 20 are outside: 20 listed with a reason, 0 unlisted. A prepared character fell in 0 of 6400 fights against one common creature. Against a pack, prepared builds fell in 13% of fights and unprepared ones (tier 1 gear, rank 0) in 45%. 564 of 15360 fights over all ended in a fall.
+**At par:** 351 of 384 cells are inside their target band. 33 are outside: 33 listed with a reason, 0 unlisted. A prepared character fell in 0 of 6400 fights against one common creature. Against a pack, prepared builds fell in 13% of fights and unprepared ones (tier 1 gear, rank 0) in 45%. 796 of 16640 fights over all ended in a fall.
 
 ## Tier 1 (par rank 0)
 
@@ -58,6 +58,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Blades (sword) | Rootling (common) | 6.6 | 10.8 | 4 to 8 | 5 | 71 | 0 | 0.0 | 0 | n/a |
 | Blades (sword) | Hush Bat (critter) | 1.6 | 2.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
 | Blades (sword) | Greymaw (miniboss) | 98.3 | 164.2 | 60 to 90 | 76 | 1310 | 0 | 5.0 | 8 | n/a |
+| Blades (sword) | the Mothwife (miniboss) | 110.2 | 115.7 | 60 to 90 | 37 | 1428 | 0 | 2.1 | 0 | n/a |
+| Blades (sword) | Mother Gloom (miniboss) | 115.0 | 121.0 | 60 to 90 | 47 | 1943 | 0 | 3.0 | 2 | n/a |
+| Blades (sword) | the Canopy Talon (miniboss) | 119.8 | 200.9 | 60 to 90 | 51 | 2123 | 0 | 2.5 | 0 | n/a |
+| Blades (sword) | the Veiled Stag (boss) | 225.0 | 225.0 | 180 to 300 | 81 | 1305 | 0 | 5.2 | 11 | n/a |
 | Polearms (spear) | Meadow Hare (critter) | 1.3 | 2.5 | 1 to 4 | 0 | 13 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Hedge Sparrow (critter) | 1.3 | 2.0 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Moor Wisp (critter) | 2.8 | 3.2 | 1 to 4 | 0 | 26 | 0 | 0.0 | 0 | ok |
@@ -102,6 +106,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Polearms (spear) | Rootling (common) | 12.8 | 19.5 | 4 to 8 | 8 | 128 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Hush Bat (critter) | 2.0 | 2.1 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Greymaw (miniboss) | 99.7 | 167.6 | 60 to 90 | 94 | 848 | 0 | 6.3 | 16 | n/a |
+| Polearms (spear) | the Mothwife (miniboss) | 99.4 | 103.6 | 60 to 90 | 45 | 1301 | 0 | 2.1 | 2 | n/a |
+| Polearms (spear) | Mother Gloom (miniboss) | 95.5 | 97.8 | 60 to 90 | 26 | 1394 | 0 | 0.2 | 0 | n/a |
+| Polearms (spear) | the Canopy Talon (miniboss) | 97.7 | 103.5 | 60 to 90 | 28 | 1425 | 0 | 0.4 | 0 | n/a |
+| Polearms (spear) | the Veiled Stag (boss) | never | never | 180 to 300 | 98 | 1254 | 0 | 6.5 | 19 | n/a |
 | Heavy Arms (maul) | Meadow Hare (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Hedge Sparrow (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Moor Wisp (critter) | 1.2 | 1.2 | 1 to 4 | 0 | 0 | 0 | 0.0 | 0 | ok |
@@ -146,6 +154,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Heavy Arms (maul) | Rootling (common) | 8.3 | 16.4 | 4 to 8 | 9 | 114 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Hush Bat (critter) | 1.2 | 2.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Greymaw (miniboss) | 90.9 | 94.7 | 60 to 90 | 94 | 815 | 0 | 6.7 | 16 | n/a |
+| Heavy Arms (maul) | the Mothwife (miniboss) | 104.7 | 110.0 | 60 to 90 | 75 | 1126 | 0 | 5.5 | 8 | n/a |
+| Heavy Arms (maul) | Mother Gloom (miniboss) | 105.2 | 114.3 | 60 to 90 | 77 | 1570 | 0 | 5.5 | 8 | n/a |
+| Heavy Arms (maul) | the Canopy Talon (miniboss) | 108.1 | 194.7 | 60 to 90 | 82 | 1643 | 0 | 5.8 | 10 | n/a |
+| Heavy Arms (maul) | the Veiled Stag (boss) | never | never | 180 to 300 | 87 | 611 | 0 | 6.4 | 12 | n/a |
 | Archery (bow) | Meadow Hare (critter) | 2.1 | 2.4 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Hedge Sparrow (critter) | 1.8 | 2.3 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Moor Wisp (critter) | 3.0 | 3.1 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | ok |
@@ -190,6 +202,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Archery (bow) | Rootling (common) | 12.7 | 20.5 | 4 to 8 | 13 | 119 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Hush Bat (critter) | 2.7 | 2.9 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Greymaw (miniboss) | 68.1 | 129.1 | 60 to 90 | 40 | 595 | 0 | 1.7 | 2 | n/a |
+| Archery (bow) | the Mothwife (miniboss) | 108.3 | 115.7 | 60 to 90 | 32 | 1619 | 0 | 0.4 | 0 | n/a |
+| Archery (bow) | Mother Gloom (miniboss) | 70.2 | 72.6 | 60 to 90 | 21 | 712 | 0 | 0.3 | 0 | n/a |
+| Archery (bow) | the Canopy Talon (miniboss) | 73.2 | 75.7 | 60 to 90 | 25 | 734 | 0 | 0.0 | 0 | n/a |
+| Archery (bow) | the Veiled Stag (boss) | never | never | 180 to 300 | 70 | 1355 | 0 | 4.8 | 7 | n/a |
 | Unarmed (cloth wraps) | Meadow Hare (critter) | 2.2 | 2.5 | 1 to 4 | 0 | 23 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Hedge Sparrow (critter) | 1.6 | 1.9 | 1 to 4 | 0 | 23 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Moor Wisp (critter) | 2.5 | 2.8 | 1 to 4 | 0 | 20 | 0 | 0.0 | 0 | ok |
@@ -234,6 +250,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Rootling (common) | 6.8 | 8.3 | 4 to 8 | 4 | 74 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Hush Bat (critter) | 2.3 | 2.6 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Greymaw (miniboss) | 117.8 | 175.4 | 60 to 90 | 81 | 1516 | 0 | 5.2 | 9 | n/a |
+| Unarmed (cloth wraps) | the Mothwife (miniboss) | 125.1 | 130.9 | 60 to 90 | 34 | 1710 | 0 | 1.4 | 0 | n/a |
+| Unarmed (cloth wraps) | Mother Gloom (miniboss) | 129.0 | 131.6 | 60 to 90 | 83 | 1947 | 0 | 5.6 | 11 | n/a |
+| Unarmed (cloth wraps) | the Canopy Talon (miniboss) | 141.4 | 153.5 | 60 to 90 | 74 | 2371 | 0 | 5.2 | 6 | n/a |
+| Unarmed (cloth wraps) | the Veiled Stag (boss) | never | never | 180 to 300 | 66 | 996 | 0 | 3.9 | 10 | n/a |
 | Ember (fire) | Meadow Hare (critter) | 2.2 | 2.4 | 1 to 4 | 0 | 24 | 30 | 0.0 | 0 | ok |
 | Ember (fire) | Hedge Sparrow (critter) | 1.7 | 1.8 | 1 to 4 | 0 | 23 | 30 | 0.0 | 0 | ok |
 | Ember (fire) | Moor Wisp (critter) | 2.5 | 2.8 | 1 to 4 | 1 | 23 | 30 | 0.0 | 0 | ok |
@@ -278,6 +298,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | Rootling (common) | 6.9 | 10.4 | 4 to 8 | 3 | 88 | 33 | 0.0 | 0 | n/a |
 | Ember (fire) | Hush Bat (critter) | 2.2 | 2.3 | 1 to 4 | 1 | 25 | 30 | 0.0 | 0 | n/a |
 | Ember (fire) | Greymaw (miniboss) | 101.4 | 116.1 | 60 to 90 | 67 | 1220 | 382 | 6.2 | 3 | n/a |
+| Ember (fire) | the Mothwife (miniboss) | 113.3 | 122.4 | 60 to 90 | 47 | 1430 | 378 | 2.4 | 1 | n/a |
+| Ember (fire) | Mother Gloom (miniboss) | 122.7 | 130.7 | 60 to 90 | 58 | 2150 | 568 | 6.5 | 2 | n/a |
+| Ember (fire) | the Canopy Talon (miniboss) | 127.3 | 135.1 | 60 to 90 | 69 | 1994 | 537 | 7.1 | 6 | n/a |
+| Ember (fire) | the Veiled Stag (boss) | 236.8 | 239.9 | 180 to 300 | 64 | 1340 | 619 | 7.5 | 9 | n/a |
 | Tide (water) | Meadow Hare (critter) | 2.2 | 2.6 | 1 to 4 | 0 | 23 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Hedge Sparrow (critter) | 2.2 | 2.3 | 1 to 4 | 0 | 24 | 25 | 0.0 | 0 | ok |
 | Tide (water) | Moor Wisp (critter) | 3.1 | 3.6 | 1 to 4 | 0 | 26 | 25 | 0.0 | 0 | ok |
@@ -322,6 +346,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | Rootling (common) | 7.7 | 15.9 | 4 to 8 | 4 | 108 | 62 | 0.1 | 0 | n/a |
 | Tide (water) | Hush Bat (critter) | 2.2 | 3.0 | 1 to 4 | 1 | 23 | 25 | 0.0 | 0 | n/a |
 | Tide (water) | Greymaw (miniboss) | 120.7 | 149.7 | 60 to 90 | 87 | 1203 | 551 | 9.2 | 13 | n/a |
+| Tide (water) | the Mothwife (miniboss) | 167.3 | 184.4 | 60 to 90 | 44 | 2191 | 252 | 3.0 | 3 | n/a |
+| Tide (water) | Mother Gloom (miniboss) | 142.7 | 152.6 | 60 to 90 | 78 | 2230 | 541 | 6.5 | 7 | n/a |
+| Tide (water) | the Canopy Talon (miniboss) | 133.7 | 142.5 | 60 to 90 | 60 | 2054 | 430 | 4.5 | 2 | n/a |
+| Tide (water) | the Veiled Stag (boss) | 232.3 | 232.3 | 180 to 300 | 81 | 1301 | 532 | 6.0 | 12 | n/a |
 | Stone (earth) | Meadow Hare (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
 | Stone (earth) | Hedge Sparrow (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
 | Stone (earth) | Moor Wisp (critter) | 1.8 | 1.8 | 1 to 4 | 0 | 0 | 35 | 0.0 | 0 | ok |
@@ -366,6 +394,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Stone (earth) | Rootling (common) | 5.2 | 10.2 | 4 to 8 | 2 | 58 | 46 | 0.1 | 0 | n/a |
 | Stone (earth) | Hush Bat (critter) | 1.8 | 2.2 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
 | Stone (earth) | Greymaw (miniboss) | 109.2 | 118.2 | 60 to 90 | 81 | 1309 | 443 | 8.1 | 10 | n/a |
+| Stone (earth) | the Mothwife (miniboss) | 114.3 | 124.5 | 60 to 90 | 42 | 1406 | 354 | 1.9 | 2 | n/a |
+| Stone (earth) | Mother Gloom (miniboss) | 122.7 | 130.3 | 60 to 90 | 53 | 2169 | 389 | 4.3 | 1 | n/a |
+| Stone (earth) | the Canopy Talon (miniboss) | 128.2 | 186.8 | 60 to 90 | 61 | 2349 | 443 | 5.8 | 2 | n/a |
+| Stone (earth) | the Veiled Stag (boss) | 224.4 | 224.4 | 180 to 300 | 77 | 1008 | 373 | 5.9 | 12 | n/a |
 
 ## Tier 2 (par rank 15)
 
@@ -415,6 +447,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Blades (sword) | Rootling (common) | 5.7 | 9.9 | 4 to 8 | 4 | 70 | 0 | 0.0 | 0 | ok |
 | Blades (sword) | Hush Bat (critter) | 1.0 | 2.0 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | ok |
 | Blades (sword) | Greymaw (miniboss) | 64.0 | 71.1 | 60 to 90 | 57 | 754 | 0 | 1.8 | 0 | ok |
+| Blades (sword) | the Mothwife (miniboss) | 71.7 | 77.1 | 60 to 90 | 25 | 945 | 0 | 0.0 | 0 | ok |
+| Blades (sword) | Mother Gloom (miniboss) | 73.9 | 78.2 | 60 to 90 | 38 | 1269 | 0 | 0.5 | 0 | ok |
+| Blades (sword) | the Canopy Talon (miniboss) | 77.3 | 82.6 | 60 to 90 | 36 | 1301 | 0 | 0.1 | 0 | ok |
+| Blades (sword) | the Veiled Stag (boss) | 199.7 | 221.7 | 180 to 300 | 84 | 1574 | 0 | 5.0 | 7 | ok |
 | Polearms (spear) | Meadow Hare (critter) | 0.8 | 1.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Hedge Sparrow (critter) | 0.8 | 1.4 | 1 to 4 | 0 | 5 | 0 | 0.0 | 0 | n/a |
 | Polearms (spear) | Moor Wisp (critter) | 1.7 | 2.1 | 1 to 4 | 0 | 25 | 0 | 0.0 | 0 | n/a |
@@ -459,6 +495,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Polearms (spear) | Rootling (common) | 6.0 | 13.1 | 4 to 8 | 6 | 65 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Hush Bat (critter) | 1.5 | 2.1 | 1 to 4 | 0 | 13 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | Greymaw (miniboss) | 59.7 | 66.0 | 60 to 90 | 67 | 693 | 0 | 1.9 | 1 | ok |
+| Polearms (spear) | the Mothwife (miniboss) | 61.6 | 67.3 | 60 to 90 | 27 | 828 | 0 | 0.1 | 0 | ok |
+| Polearms (spear) | Mother Gloom (miniboss) | 57.9 | 61.1 | 60 to 90 | 15 | 898 | 0 | 0.0 | 0 | listed |
+| Polearms (spear) | the Canopy Talon (miniboss) | 59.6 | 64.1 | 60 to 90 | 15 | 913 | 0 | 0.0 | 0 | ok |
+| Polearms (spear) | the Veiled Stag (boss) | never | never | 180 to 300 | 111 | 1596 | 0 | 6.9 | 18 | listed |
 | Heavy Arms (maul) | Meadow Hare (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Hedge Sparrow (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Heavy Arms (maul) | Moor Wisp (critter) | 1.3 | 1.3 | 1 to 4 | 0 | 0 | 0 | 0.0 | 0 | n/a |
@@ -503,6 +543,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Heavy Arms (maul) | Rootling (common) | 8.4 | 11.8 | 4 to 8 | 9 | 109 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Hush Bat (critter) | 1.3 | 2.4 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | ok |
 | Heavy Arms (maul) | Greymaw (miniboss) | 77.6 | 80.2 | 60 to 90 | 79 | 919 | 0 | 6.2 | 8 | ok |
+| Heavy Arms (maul) | the Mothwife (miniboss) | 87.5 | 95.7 | 60 to 90 | 45 | 1068 | 0 | 1.8 | 0 | ok |
+| Heavy Arms (maul) | Mother Gloom (miniboss) | 89.8 | 99.7 | 60 to 90 | 49 | 1533 | 0 | 2.5 | 0 | ok |
+| Heavy Arms (maul) | the Canopy Talon (miniboss) | 91.0 | 103.6 | 60 to 90 | 56 | 1449 | 0 | 2.9 | 0 | listed |
+| Heavy Arms (maul) | the Veiled Stag (boss) | 216.3 | 234.6 | 180 to 300 | 79 | 791 | 0 | 5.7 | 12 | ok |
 | Archery (bow) | Meadow Hare (critter) | 1.5 | 1.9 | 1 to 4 | 0 | 21 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Hedge Sparrow (critter) | 1.4 | 1.7 | 1 to 4 | 0 | 19 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | Moor Wisp (critter) | 2.4 | 2.5 | 1 to 4 | 1 | 23 | 0 | 0.0 | 0 | n/a |
@@ -547,6 +591,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Archery (bow) | Rootling (common) | 10.2 | 15.9 | 4 to 8 | 12 | 100 | 0 | 0.0 | 0 | listed |
 | Archery (bow) | Hush Bat (critter) | 1.9 | 2.3 | 1 to 4 | 1 | 21 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | Greymaw (miniboss) | 40.6 | 44.8 | 60 to 90 | 31 | 315 | 0 | 0.3 | 0 | listed |
+| Archery (bow) | the Mothwife (miniboss) | 63.7 | 68.0 | 60 to 90 | 21 | 955 | 0 | 0.0 | 0 | ok |
+| Archery (bow) | Mother Gloom (miniboss) | 41.7 | 45.5 | 60 to 90 | 16 | 409 | 0 | 0.0 | 0 | listed |
+| Archery (bow) | the Canopy Talon (miniboss) | 45.1 | 49.1 | 60 to 90 | 13 | 468 | 0 | 0.0 | 0 | listed |
+| Archery (bow) | the Veiled Stag (boss) | 181.5 | 182.6 | 180 to 300 | 77 | 1396 | 0 | 3.1 | 2 | ok |
 | Unarmed (cloth wraps) | Meadow Hare (critter) | 1.5 | 1.5 | 1 to 4 | 0 | 15 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Hedge Sparrow (critter) | 0.5 | 1.3 | 1 to 4 | 0 | 3 | 0 | 0.0 | 0 | n/a |
 | Unarmed (cloth wraps) | Moor Wisp (critter) | 1.6 | 2.0 | 1 to 4 | 0 | 19 | 0 | 0.0 | 0 | n/a |
@@ -591,6 +639,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Rootling (common) | 5.3 | 7.2 | 4 to 8 | 3 | 74 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Hush Bat (critter) | 1.5 | 1.7 | 1 to 4 | 0 | 18 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | Greymaw (miniboss) | 59.8 | 73.8 | 60 to 90 | 33 | 779 | 0 | 0.1 | 0 | ok |
+| Unarmed (cloth wraps) | the Mothwife (miniboss) | 68.0 | 74.0 | 60 to 90 | 23 | 949 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | Mother Gloom (miniboss) | 67.9 | 76.0 | 60 to 90 | 23 | 1295 | 0 | 0.0 | 0 | ok |
+| Unarmed (cloth wraps) | the Canopy Talon (miniboss) | 81.0 | 91.7 | 60 to 90 | 37 | 1549 | 0 | 0.5 | 0 | ok |
+| Unarmed (cloth wraps) | the Veiled Stag (boss) | 171.4 | 194.2 | 180 to 300 | 68 | 1244 | 0 | 3.3 | 3 | listed |
 | Ember (fire) | Meadow Hare (critter) | 2.3 | 2.4 | 1 to 4 | 0 | 24 | 45 | 0.0 | 0 | n/a |
 | Ember (fire) | Hedge Sparrow (critter) | 1.6 | 1.8 | 1 to 4 | 0 | 25 | 45 | 0.0 | 0 | n/a |
 | Ember (fire) | Moor Wisp (critter) | 2.8 | 3.1 | 1 to 4 | 1 | 26 | 45 | 0.0 | 0 | n/a |
@@ -635,6 +687,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | Rootling (common) | 7.5 | 12.8 | 4 to 8 | 2 | 114 | 70 | 0.1 | 0 | ok |
 | Ember (fire) | Hush Bat (critter) | 2.4 | 3.6 | 1 to 4 | 0 | 30 | 45 | 0.0 | 0 | ok |
 | Ember (fire) | Greymaw (miniboss) | 86.2 | 143.6 | 60 to 90 | 60 | 1131 | 648 | 7.7 | 4 | ok |
+| Ember (fire) | the Mothwife (miniboss) | 103.8 | 118.6 | 60 to 90 | 26 | 1400 | 582 | 2.8 | 0 | listed |
+| Ember (fire) | Mother Gloom (miniboss) | 103.4 | 110.4 | 60 to 90 | 49 | 1748 | 835 | 7.9 | 0 | listed |
+| Ember (fire) | the Canopy Talon (miniboss) | 97.3 | 119.1 | 60 to 90 | 42 | 1705 | 696 | 6.5 | 0 | listed |
+| Ember (fire) | the Veiled Stag (boss) | 225.8 | 228.6 | 180 to 300 | 81 | 1620 | 1031 | 11.8 | 11 | ok |
 | Tide (water) | Meadow Hare (critter) | 3.0 | 3.3 | 1 to 4 | 0 | 49 | 40 | 0.0 | 0 | n/a |
 | Tide (water) | Hedge Sparrow (critter) | 1.9 | 2.0 | 1 to 4 | 0 | 26 | 40 | 0.0 | 0 | n/a |
 | Tide (water) | Moor Wisp (critter) | 2.5 | 3.4 | 1 to 4 | 1 | 26 | 43 | 0.0 | 0 | n/a |
@@ -679,6 +735,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | Rootling (common) | 7.7 | 12.6 | 4 to 8 | 3 | 104 | 69 | 0.1 | 0 | ok |
 | Tide (water) | Hush Bat (critter) | 2.4 | 3.2 | 1 to 4 | 1 | 30 | 40 | 0.0 | 0 | ok |
 | Tide (water) | Greymaw (miniboss) | 88.9 | 98.1 | 60 to 90 | 58 | 1089 | 630 | 7.0 | 1 | ok |
+| Tide (water) | the Mothwife (miniboss) | 111.2 | 122.6 | 60 to 90 | 34 | 1465 | 522 | 1.9 | 0 | listed |
+| Tide (water) | Mother Gloom (miniboss) | 107.0 | 119.0 | 60 to 90 | 52 | 1840 | 689 | 6.3 | 0 | listed |
+| Tide (water) | the Canopy Talon (miniboss) | 98.2 | 110.4 | 60 to 90 | 38 | 1661 | 608 | 4.1 | 0 | listed |
+| Tide (water) | the Veiled Stag (boss) | 209.8 | 226.2 | 180 to 300 | 73 | 1567 | 967 | 10.0 | 8 | ok |
 | Stone (earth) | Meadow Hare (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
 | Stone (earth) | Hedge Sparrow (critter) | 0.9 | 1.3 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | n/a |
 | Stone (earth) | Moor Wisp (critter) | 1.3 | 1.3 | 1 to 4 | 0 | 0 | 35 | 0.0 | 0 | n/a |
@@ -723,6 +783,10 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Stone (earth) | Rootling (common) | 3.7 | 9.7 | 4 to 8 | 2 | 50 | 44 | 0.0 | 0 | ok |
 | Stone (earth) | Hush Bat (critter) | 1.3 | 1.7 | 1 to 4 | 0 | 3 | 35 | 0.0 | 0 | ok |
 | Stone (earth) | Greymaw (miniboss) | 75.0 | 100.3 | 60 to 90 | 53 | 939 | 291 | 3.6 | 0 | ok |
+| Stone (earth) | the Mothwife (miniboss) | 82.3 | 90.5 | 60 to 90 | 27 | 1069 | 272 | 1.1 | 0 | ok |
+| Stone (earth) | Mother Gloom (miniboss) | 90.6 | 96.1 | 60 to 90 | 40 | 1604 | 298 | 1.2 | 0 | ok |
+| Stone (earth) | the Canopy Talon (miniboss) | 94.5 | 151.5 | 60 to 90 | 42 | 1646 | 323 | 2.2 | 0 | listed |
+| Stone (earth) | the Veiled Stag (boss) | 198.6 | 239.1 | 180 to 300 | 68 | 1429 | 515 | 5.6 | 6 | ok |
 
 ## Packs: prepared (tier 2 builds, rank 15)
 
@@ -824,3 +888,16 @@ The first map does not make a character ready by itself. These are what the outs
 - `archery|creature.greymaw`: A bow stands off a field boss whose reach is short, so its damage is not interrupted (about 45 s against a 60 to 90 s band), as with Hollowhorn. Fighting from a distance is what the family is for.
 - `ember|creature.briar_lynx`: Less knockback (knockPct 45) lets the Lynx reach the caster: median about 11 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).
 - `tide|creature.briar_lynx`: Less knockback (knockPct 45) lets the Lynx reach the caster: median about 9 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `ember|creature.mothwife`: Less knockback (knockPct 45) lets the Mothwife reach the caster: median about 104 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `tide|creature.mothwife`: Less knockback (knockPct 45) lets the Mothwife reach the caster: median about 111 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `ember|creature.mother_gloom`: Less knockback (knockPct 45) lets Mother Gloom reach the caster: median about 103 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `tide|creature.mother_gloom`: Less knockback (knockPct 45) lets Mother Gloom reach the caster: median about 107 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `ember|creature.canopy_talon`: Less knockback (knockPct 45) lets the Talon reach the caster: median about 97 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `tide|creature.canopy_talon`: Less knockback (knockPct 45) lets the Talon reach the caster: median about 98 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).
+- `archery|creature.mother_gloom`: A bow kites a chaser whose reach is short, so its damage is not interrupted (about 42 s against a 60 to 90 s band), as with Greymaw. Fighting from a distance is what the family is for.
+- `archery|creature.canopy_talon`: A bow shoots the Talon on every dive and is never under it (about 45 s against a 60 to 90 s band), as with Greymaw. Fighting from a distance is what the family is for.
+- `polearms|creature.mother_gloom`: The spear outreaches a chaser this low to the ground: about 58 s, a second under the band. Raising her Health to lift it pushes the maul and Stone over. A gap between builds, accepted as the others are.
+- `stone|creature.canopy_talon`: Stone Fist is point-blank and the Talon spends its dives out of reach, so the median sits just over the band (about 94 s) and the spread is wide. A gap between builds, accepted as the others are.
+- `heavy|creature.canopy_talon`: The maul swings late at a diving flyer: about 91 s, a quarter second past the give on a 60 to 90 s band. Lowering the Talon's Health to bring it in drops the spear under. A gap between builds, accepted as the others are.
+- `unarmed|creature.veiled_stag`: Wraps give breath back on every hit, so an Unarmed fight runs short: about 171 s against a 180 to 300 s band, as with Old Bramblehide.
+- `polearms|creature.veiled_stag`: Open: at par the spear build loses the Veiled Stag in most seeds. The fight runs past three minutes on six bread, and the charge outranges the poke. Raised as a design query in POW-M8-03B. The stag can also be calmed without a fight.
