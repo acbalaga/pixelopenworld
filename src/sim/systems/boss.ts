@@ -79,7 +79,11 @@ function stepDone(state: SimState, done: ObjectiveDone, who: EntityId | null): b
     return false;
   }
   const inv = who === null ? undefined : getComp(state.entities, who, 'inventory');
-  return !!inv && countItem(inv, done.item) >= done.qty;
+  if (!inv) return false;
+  if (done.q === undefined) return countItem(inv, done.item) >= done.qty;
+  let n = 0;
+  for (const st of inv.slots) if (st?.item === done.item && (st.q ?? 0) >= done.q) n += st.qty;
+  return n >= done.qty;
 }
 
 /** Calls a phase's creatures in a ring around the boss, on open ground where there is any. */

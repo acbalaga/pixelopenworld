@@ -51,7 +51,10 @@ export interface BossPhase {
 
 /** What shows a step of an objective graph is done: a world fact the player made happen. */
 export type ObjectiveDone =
-  { fixtureOpen: string } | { flag: string } | { item: string; qty: number };
+  | { fixtureOpen: string }
+  | { flag: string }
+  /** Holding `qty` of an item, of quality `q` or better when it is given (1 is Fine). */
+  | { item: string; qty: number; q?: number };
 
 export interface ObjectiveStep {
   id: string;

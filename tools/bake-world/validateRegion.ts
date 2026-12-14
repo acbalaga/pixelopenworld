@@ -179,7 +179,8 @@ function validateMarkers(spec: RegionSpec, baked: Baked): string[] {
   if (spec.landmarks.length === 0)
     return ['landmark markers are on but the region has no landmarks'];
   const range = LANDMARK_BALANCE.markerRangeChunks * CHUNK_TILES;
-  for (let cy = 0; cy < spec.chunks.h; cy++)
+  // Dungeon rooms under the region are underground: no landmark is seen from there.
+  for (let cy = 0; cy < (spec.surfaceRows ?? spec.chunks.h); cy++)
     for (let cx = 0; cx < spec.chunks.w; cx++) {
       let land = false;
       for (let y = 0; y < CHUNK_TILES && !land; y++)

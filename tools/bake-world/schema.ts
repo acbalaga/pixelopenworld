@@ -88,6 +88,7 @@ const specSchema = z
     landmarkHeights: z.record(id, z.number().int().min(1)).optional(),
     mapShowsRoads: z.boolean().optional(),
     landmarkMarkers: z.boolean().optional(),
+    surfaceRows: z.number().int().min(1).optional(),
   })
   .strict();
 

@@ -4,7 +4,7 @@
  */
 
 import { MANUALS } from '../items/manuals';
-import { BUILT_DUNGEONS } from './dungeons/registry';
+import { ALL_BUILT_DUNGEONS } from './dungeons/registry';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
@@ -80,8 +80,11 @@ export type FixtureType =
 /** What can press a plate (M4-08). The default is a block alone, as in the first cave. */
 export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall';
 
-/** Kinds of hit that break a wall: a heavy weapon swing, a Stone hit, an Ember hit. */
-export type HitKind = 'heavy' | 'stone' | 'ember' | 'tide';
+/**
+ * Kinds of hit that break a wall: a heavy weapon swing, a Stone hit, an Ember hit, a Tide hit, and
+ * `shot`: any arrow, bolt or thrown thing that reaches it (a target in the Hollow Oak).
+ */
+export type HitKind = 'heavy' | 'stone' | 'ember' | 'tide' | 'shot';
 
 /** A side of a door, for a shortcut that opens from one side only. */
 export type Side = 'N' | 'E' | 'S' | 'W';
@@ -180,8 +183,11 @@ export interface FixtureDef {
   bell?: { group: string; order: number };
   /** Switch: the avatar must have at least this many points in the skill to throw it. */
   needs?: { skill: string; points: number };
-  /** Gate: shut except while the tide is out (m4). No plate needed. */
-  tide?: 'low';
+  /**
+   * Gate: shut except while the tide is out (`low`, m4), or except while it is in (`high`). No
+   * plate needed. The Wending's fog lifts and falls on the same clock.
+   */
+  tide?: 'low' | 'high';
   /** Vent: every `period` ticks it shows for `telegraph` ticks, then bursts, hurting an avatar within `radius` px. */
   vent?: {
     radius: number;
@@ -674,7 +680,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SECRET_FIXTURES,
     ...SIGN_FIXTURES,
     ...REQUEST_FIXTURES,
-    ...BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
+    ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),

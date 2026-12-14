@@ -10,4 +10,11 @@ export const CALLOUT_STRINGS: Readonly<Record<string, string>> = {
   'callout.foremans_engine.steam': 'Pressure Vent',
   'callout.hedge_warden.lash': 'Hedge Lash',
   'callout.hedge_warden.thorns': 'Wall of Thorns',
+  'callout.mothwife.spark': 'Moth Glow',
+  'callout.mothwife.dive': 'Wingfall',
+  'callout.mother_gloom.spit': 'Web Spit',
+  'callout.mother_gloom.bite': 'Gloom Fang',
+  'callout.canopy_talon.dive': 'Talon Dive',
+  'callout.veiled_stag.charge': 'Out of the Fog',
+  'callout.veiled_stag.stamp': 'Fog Stamp',
 };

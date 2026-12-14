@@ -52,6 +52,12 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.rootling': 'common',
   'creature.mireling': 'elite',
   'creature.greymaw': 'miniboss',
+  // Whisperwood's dungeon bosses (M8-03 part B): the three dungeon bosses are minibosses, as the
+  // Rootway's is; the Veiled Stag is the region's boss. The Fog Image is a summon with no line.
+  'creature.mothwife': 'miniboss',
+  'creature.mother_gloom': 'miniboss',
+  'creature.canopy_talon': 'miniboss',
+  'creature.veiled_stag': 'boss',
 };
 
 

@@ -734,6 +734,61 @@ function witheredVine(): SpriteDef {
   });
 }
 
+/** A practice target on a post (the Hollow Oak, POW-M8-03B). Shot, it hangs split and swung down. */
+function target(): SpriteDef {
+  const closed = new Img(16, 16);
+  closed.rect(7, 9, 8, 14, WOOD[1]);
+  closed.rect(3, 1, 12, 10, WOOD[2]);
+  closed.rect(4, 2, 11, 9, FIRE[2]);
+  closed.rect(5, 3, 10, 8, GOLD[3]);
+  closed.rect(6, 4, 9, 7, FIRE[2]);
+  closed.rect(7, 5, 8, 6, DARK);
+  const open = new Img(16, 16);
+  open.rect(7, 9, 8, 14, WOOD[1]);
+  open.rect(9, 9, 14, 12, WOOD[2]);
+  open.rect(10, 10, 13, 11, FIRE[1]);
+  open.rect(2, 12, 5, 13, WOOD[2]);
+  return toSprite('prop.target', 'core', ORIGIN_FEET, {
+    closed: outlined(closed),
+    open: outlined(open),
+  });
+}
+
+/** A great bird's perch post, a crossbar at the top. Shot through, a splintered stump. */
+function perch(): SpriteDef {
+  const closed = new Img(16, 16);
+  closed.rect(7, 3, 8, 14, WOOD[1]);
+  closed.rect(6, 3, 6, 14, WOOD[0]);
+  closed.rect(2, 2, 13, 3, WOOD[2]);
+  closed.rect(2, 2, 13, 2, WOOD[3]);
+  const open = new Img(16, 16);
+  open.rect(6, 10, 8, 14, WOOD[1]);
+  open.set(6, 9, WOOD[2]);
+  open.set(8, 8, WOOD[2]);
+  open.rect(10, 13, 14, 14, WOOD[2]);
+  return toSprite('prop.perch', 'core', ORIGIN_FEET, {
+    closed: outlined(closed),
+    open: outlined(open),
+  });
+}
+
+/** A Warden's lamp post on the causeway. Lit, its glass burns gold. */
+function lampPost(): SpriteDef {
+  const draw = (lit: boolean): Img => {
+    const im = new Img(16, 16);
+    im.rect(7, 5, 8, 14, STONE[1]);
+    im.rect(6, 13, 9, 14, STONE[0]);
+    im.rect(5, 1, 10, 5, STONE[2]);
+    im.rect(6, 2, 9, 4, lit ? GOLD[3] : STONE[0]);
+    if (lit) im.rect(7, 3, 8, 3, FIRE[3]);
+    return im;
+  };
+  return toSprite('prop.lamp_post', 'core', ORIGIN_FEET, {
+    up: outlined(draw(false)),
+    down: outlined(draw(true)),
+  });
+}
+
 /** A niche in a wall that was always there: a violet glow, and a small chest inside, then empty. */
 function hiddenNiche(): SpriteDef {
   const closed = new Img(16, 16);
@@ -1118,6 +1173,9 @@ export function worldSprites(): SpriteDef[] {
     windmillGate(),
     stoneGap(),
     witheredVine(),
+    target(),
+    perch(),
+    lampPost(),
     hiddenNiche(),
     bedroll(),
     earthWall(),

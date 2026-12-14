@@ -214,16 +214,22 @@ function delving(state: SimState): void {
   }
 }
 
-/** Tide gates stand open while the tide is out and shut while it is in. */
+/**
+ * Tide gates stand open while the tide is out and shut while it is in. A `high` gate is the other
+ * way round (the Wending's fog keeps the same clock: lifted while the tide is out, down while in).
+ */
 function tides(state: SimState): void {
   const low = tideLow(state.worldTick);
   for (const id of query(state.entities, 'fixture')) {
     const f = getComp(state.entities, id, 'fixture');
-    if (!f || FIXTURES[f.kind]?.tide !== 'low' || f.open === low) continue;
-    f.open = low;
+    const tide = f ? FIXTURES[f.kind]?.tide : undefined;
+    if (!f || !tide) continue;
+    const open = tide === 'low' ? low : !low;
+    if (f.open === open) continue;
+    f.open = open;
     const body = getComp(state.entities, id, 'body');
-    if (body) body.solid = !low;
-    emit(state.events, { type: low ? 'gateOpened' : 'gateClosed', id });
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
   }
 }
 

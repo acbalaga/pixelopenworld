@@ -69,6 +69,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.dish_bread.desc': 'A plain loaf, still a little warm.',
   'item.honey_cake.name': 'Honey Cake',
   'item.honey_cake.desc': 'Dense and golden. Clears the head.',
+  'item.moss_cake.name': 'Moss Cake',
+  'item.moss_cake.desc': 'Honey cake rolled in sweet moss. Wild things lean in to smell it.',
   'item.coin.name': 'Coin',
   'item.coin.desc': 'Stamped with a small sun.',
   'item.burnt_mess.name': 'Burnt Mess',

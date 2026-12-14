@@ -49,9 +49,11 @@ const partRect = (id: string) => {
 
 describe('the Whisperwood spec (POW-M8-02 part A)', () => {
   it('is 12 by 12 chunks, with six Waystones, no wake points and Mossgate as its hub', () => {
-    expect(WHISPERWOOD.chunks).toEqual({ w: 12, h: 12 });
-    expect(WHISPERWOOD.biomes).toHaveLength(48);
-    expect(WHISPERWOOD.elevation).toHaveLength(48);
+    // 12 rows of land and sea, and 4 under them for the dungeons' rooms (POW-M8-03 part B).
+    expect(WHISPERWOOD.chunks).toEqual({ w: 12, h: 16 });
+    expect(WHISPERWOOD.surfaceRows).toBe(12);
+    expect(WHISPERWOOD.biomes).toHaveLength(64);
+    expect(WHISPERWOOD.elevation).toHaveLength(64);
     expect(WHISPERWOOD.wakePoints).toEqual([]);
     expect(WAYSTONES.whisperwood?.map((w) => w.id)).toEqual([
       'mossgate',
@@ -68,7 +70,7 @@ describe('the Whisperwood spec (POW-M8-02 part A)', () => {
     const again = bakeRegion(WHISPERWOOD, STAMPS);
     expect([...again.keys()]).toEqual([...files.keys()]);
     for (const [n, v] of files) expect(again.get(n), n).toEqual(v);
-    expect(chunks.size).toBe(144);
+    expect(chunks.size).toBe(192);
     expect(validateRegion(WHISPERWOOD, files)).toEqual([]);
   });
 
@@ -78,6 +80,8 @@ describe('the Whisperwood spec (POW-M8-02 part A)', () => {
         (o.kind.startsWith('fixture.') && FIXTURES[o.kind]) ||
         (o.kind.startsWith('node.') && NODES[o.kind]) ||
         (o.kind.startsWith('spawner.') && SPAWNERS[o.kind]) ||
+        // Empty lore fragment slots in the dungeons (POW-M8-03 part B).
+        o.kind.startsWith('marker.fragment.') ||
         o.kind === 'prop.camp_pot';
       expect(known, `${o.kind} at ${o.x}, ${o.y}`).toBeTruthy();
     }

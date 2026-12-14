@@ -1,6 +1,6 @@
 import type { SpriteDef } from '../types';
-import type { Tones4 } from './img';
-import { regionSprite } from './creatures';
+import { Img, type Tones4 } from './img';
+import { regionSprite, type Maker } from './creatures';
 import {
   birdMaker,
   crabMaker,
@@ -29,6 +29,22 @@ const WATER: Tones4 = [12, 13, 14, 15];
 const PALE: Tones4 = [2, 3, 3, 3];
 
 const GROUP = 'region-2' as const;
+
+/** A maker drawn twice the size, pixel for pixel: Mother Gloom is a Gloom Spider grown huge. */
+function doubled(m: Maker): Maker {
+  return {
+    ...m,
+    size: m.size * 2,
+    origin: [m.origin[0] * 2, m.origin[1] * 2],
+    draw(p) {
+      const src = m.draw(p);
+      const out = new Img(src.w * 2, src.h * 2);
+      for (let y = 0; y < src.h; y++)
+        for (let x = 0; x < src.w; x++) out.rect(x * 2, y * 2, x * 2 + 1, y * 2 + 1, src.get(x, y));
+      return out;
+    },
+  };
+}
 
 export function whisperwoodCreatureSprites(): SpriteDef[] {
   return [
@@ -110,6 +126,32 @@ export function whisperwoodCreatureSprites(): SpriteDef[] {
       horns: 'none',
       tail: 'short',
       pale: 19,
+    }),
+    // The dungeon bosses (POW-M8-03 part B).
+    birdMaker('creature.mothwife', { size: 32, body: OCHRE, wing: VIOLET, beak: 0 }),
+    doubled(crabMaker('creature.mother_gloom', { body: [24, 24, 25, 26], claw: STONE })),
+    birdMaker('creature.canopy_talon', { size: 32, body: BARK, wing: WOOD, beak: 46, crest: true }),
+    quadMaker('creature.veiled_stag', {
+      size: 40,
+      body: PALE,
+      snout: 18,
+      eye: 26,
+      ears: 'point',
+      horns: 'antler',
+      tail: 'short',
+      pale: 3,
+      lean: true,
+    }),
+    quadMaker('creature.stag_image', {
+      size: 32,
+      body: FOG,
+      snout: 18,
+      eye: 3,
+      ears: 'point',
+      horns: 'antler',
+      tail: 'short',
+      pale: 3,
+      lean: true,
     }),
   ].map((m) => regionSprite(m, GROUP));
 }

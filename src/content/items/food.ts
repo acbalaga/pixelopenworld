@@ -40,6 +40,13 @@ export const FOOD_ITEMS: readonly ItemDef[] = [
     quality: true,
     food: { hp: 10, sta: 0, foc: 250, fed: { ticks: 2 * T, hpMax: 0, staMax: 0, focMax: 150 } },
   }),
+  // Whisperwood's calming dish: the Veiled Stag takes a Fine one (regions/02 section 8).
+  item('item.moss_cake', 'consumable', {
+    value: 30,
+    tier: 2,
+    quality: true,
+    food: { hp: 18, sta: 150, foc: 200, fed: { ticks: 4 * T, hpMax: 10, staMax: 50, focMax: 100 } },
+  }),
   // Still edible, just poor: it restores a little and gives no buff.
   item('item.burnt_mess', 'consumable', {
     value: 0,

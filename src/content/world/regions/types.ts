@@ -136,4 +136,9 @@ export interface RegionSpec {
    * that every land chunk has a landmark within the marker range, in place of the height check.
    */
   landmarkMarkers?: boolean;
+  /**
+   * Chunk rows of open world, from the top. Rows below are rock that holds dungeon rooms
+   * (POW-M8-03): the landmark check leaves them out. All rows when absent.
+   */
+  surfaceRows?: number;
 }

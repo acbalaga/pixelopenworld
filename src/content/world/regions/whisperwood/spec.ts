@@ -12,6 +12,9 @@ import {
   MOSSGATE_STONE,
 } from '../../stamps/whisperwood';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { WHISPERWOOD_BUILT } from '../../dungeons/registry';
+import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
+import { WW_MOUTHS } from '../../dungeons/whisperwoodMinis';
 import { CHUNKS, ZONE_OF } from './zones';
 
 /*
@@ -51,7 +54,8 @@ const BIOME_OF: Record<string, string> = {
 /** Elevation by sketch letter: the northern cliffs and the Greyfell scarp are a true wall; the Fern ledge steps up. */
 const HEIGHT_OF: Record<string, string> = { '^': '3', c: '1', '1': '1' };
 
-const ROWS = 12;
+/** Chunk rows in the region: 12 of land and sea, and 4 underground for the dungeons (POW-M8-03). */
+const ROWS = 16;
 
 /**
  * Greymaw's walk (POW-M8-03), as 8 x 8 mask cells: a loop through the deep wood and the old wood
@@ -80,7 +84,7 @@ function hash(a: number, b: number, c: number, d: number): number {
  */
 function masks(): { biomes: string[]; elevation: string[] } {
   const letter = (cx: number, cy: number): string =>
-    (CHUNKS[Math.max(0, Math.min(ROWS - 1, cy))] as string)[
+    (CHUNKS[Math.max(0, Math.min(CHUNKS.length - 1, cy))] as string)[
       Math.max(0, Math.min(11, cx))
     ] as string;
   const biomes: string[] = [];
@@ -154,6 +158,7 @@ const districts: District[] = MOSSGATE_PARTS.map((p) => ({
 }));
 
 const stamp = (id: string, x: number, y: number): Placement => ({ kind: id, stamp: id, x, y });
+const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 /** The Root Walk: a boardwalk ring round Mossgate, with a spoke to each root arch. */
 const M = MOSSGATE_ORIGIN;
@@ -334,6 +339,12 @@ const placements: Placement[] = [
   stamp('serpent_back', 168, 362),
   stamp('hollow_oak', AT.hollowOak.x, AT.hollowOak.y),
   ...lanternPosts(),
+  // The dungeons and mini-dungeons (POW-M8-03 part B): their rooms under the region, their
+  // portals and back doors outside, and a stamp to mark each mouth.
+  ...WHISPERWOOD_BUILT.flatMap((d) => d.placements().map((r) => stamp(r.stamp, r.x, r.y))),
+  ...WHISPERWOOD_BUILT.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
+  ...Object.values(WW_DUNGEON_MOUTHS).map((m) => stamp(m.stamp, m.x, m.y)),
+  ...Object.values(WW_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m.x, m.y)] : [])),
 ];
 
 const { biomes, elevation } = masks();
@@ -524,5 +535,6 @@ export const WHISPERWOOD: RegionSpec = {
   pois: [],
   mapShowsRoads: true,
   landmarkMarkers: true,
+  surfaceRows: CHUNKS.length,
   pendingDiscoverables: WHISPERWOOD_PENDING_DISCOVERABLES,
 };

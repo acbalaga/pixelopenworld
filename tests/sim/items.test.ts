@@ -541,21 +541,22 @@ describe('cooking and experiments', () => {
     expect(countItem(inv(r), 'item.sunwort')).toBe(1);
     expect(ofType(r.events, 'craftFailed')).toHaveLength(0);
   });
-  it('all fifteen slice cooking recipes work at the pot, and cooking pays Cooking skill XP', () => {
+  it('all sixteen slice cooking recipes work at the pot, and cooking pays Cooking skill XP', () => {
+    // Fifteen slice dishes, plus the moss cake of POW-M8-03B.
     const r = atPot();
     // The dishes of M6-04 are covered by tests/unit/cooking.test.ts.
     const dishes = new Set(DISHES.map((d) => `recipe.${d.key}`));
     const cooking = Object.values(RECIPES).filter(
       (x) => x.craft === 'cooking' && !dishes.has(x.id),
     );
-    expect(cooking).toHaveLength(15);
+    expect(cooking).toHaveLength(16);
     for (const rec of cooking) {
       const units = expand(rec.ingredients);
       for (const i of units) stash(r, i);
       r.tick({ type: 'cook', items: units });
       expect(countItem(inv(r), rec.result), rec.id).toBeGreaterThanOrEqual(rec.qty);
     }
-    expect(inv(r).recipes.filter((id) => RECIPES[id]?.craft === 'cooking')).toHaveLength(15);
+    expect(inv(r).recipes.filter((id) => RECIPES[id]?.craft === 'cooking')).toHaveLength(16);
     const skills = r.s.entities.comps.skills[r.me]!;
     expect(skills.points['skill.cooking']! + skills.xp['skill.cooking']!).toBeGreaterThan(0);
   });
