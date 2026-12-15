@@ -2,6 +2,7 @@ import { REQUEST_BALANCE as RB } from '../../../balance/requests';
 import { UNDERMILL_BUILT } from '../../../world/dungeons/undermill';
 import { THREAD_STAGES } from './threads';
 import type { Cond } from '../../../dialogue/types';
+import { requestDefs, requestStrings, type AuthoredRequest } from '../../../requests/authored';
 import type { RequestDef, RequestObjective } from '../../../requests/types';
 
 /** The town has come to know the player: enough Renown at home for the far and weighty jobs. */
@@ -17,32 +18,7 @@ const KNOWN_TOWN: Cond = { renown: { region: RB.homeRegion, atLeast: RB.knownTow
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-export interface AuthoredRequest {
-  /** `request.<key>`; also names its dialogue nodes. */
-  key: string;
-  /** The row of the region doc's table it stands for. */
-  row: string;
-  giver: string;
-  title: string;
-  ask: string;
-  ways: { id: string; label: string; steps: RequestObjective[] }[];
-  reward: { coin: number; renown: number; items?: { item: string; qty: number }[] };
-  estMinutes: number;
-  /** Items handed over when the request is taken. */
-  give?: { item: string; qty: number }[];
-  /** Map places the ask names (POW-M6-28): marked on the map while the request is under way. */
-  marks?: string[];
-  /**
-   * Shown and taken only when these hold (G4 playtest): a new character does not know the town's
-   * troubles yet. A giver offers a job that needs a skill once the player has used it, and the
-   * far or weighty ones once the town has come to know them (Renown).
-   */
-  requires?: Cond[];
-  /** A Thread stage: the Thread it belongs to, and the stage before it, which must be done first. */
-  thread?: { id: string; after?: string };
-  /** What the giver says. `offer` and `remind` are the player's two buttons. */
-  talk: { offer: string; remind: string; accepted: string; progress: string; report: string };
-}
+export type { AuthoredRequest };
 
 const deliver = (
   item: string,
@@ -670,58 +646,10 @@ export const AUTHORED: readonly AuthoredRequest[] = [
 ];
 
 /** The request defs the tables make. */
-export function authoredDefs(): Record<string, RequestDef> {
-  const out: Record<string, RequestDef> = {};
-  for (const a of EVERY) {
-    const id = `request.${a.key}`;
-    out[id] = {
-      id,
-      giver: { npc: a.giver },
-      kind: 'authored',
-      region: RB.homeRegion,
-      titleKey: `${id}.title`,
-      askKey: `${id}.ask`,
-      solutions: a.ways.map((w) => ({
-        id: w.id,
-        labelKey: `${id}.${w.id}`,
-        steps: w.steps,
-      })),
-      reward: { coin: a.reward.coin, items: a.reward.items ?? [], renown: a.reward.renown },
-      ...(a.thread?.after || a.requires
-        ? {
-            requires: [
-              ...(a.requires ?? []),
-              ...(a.thread?.after
-                ? [{ request: `request.${a.thread.after}`, is: 'done' as const }]
-                : []),
-            ],
-          }
-        : {}),
-      ...(a.thread ? { thread: a.thread.id } : {}),
-      ...(a.give ? { give: a.give } : {}),
-      ...(a.marks ? { marks: a.marks } : {}),
-      estMinutes: a.estMinutes,
-    };
-  }
-  return out;
-}
+export const authoredDefs = (): Record<string, RequestDef> => requestDefs(EVERY, RB.homeRegion);
 
 /** The strings the tables make: titles, asks, ways, and the giver's lines. They come with the pack. */
-export function authoredStrings(): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const a of EVERY) {
-    const id = `request.${a.key}`;
-    out[`${id}.title`] = a.title;
-    out[`${id}.ask`] = a.ask;
-    for (const w of a.ways) out[`${id}.${w.id}`] = w.label;
-    out[`dlg.rq.c_${a.key}`] = a.talk.offer;
-    out[`dlg.rq.c_${a.key}_remind`] = a.talk.remind;
-    out[`dlg.rq.${a.key}_accepted`] = a.talk.accepted;
-    out[`dlg.rq.${a.key}_progress`] = a.talk.progress;
-    out[`dlg.rq.${a.key}_report`] = a.talk.report;
-  }
-  return out;
-}
+export const authoredStrings = (): Record<string, string> => requestStrings(EVERY);
 
 /** Every authored request the builders and the dialogue read: the single ones, then Thread stages. */
 export const EVERY: readonly AuthoredRequest[] = [...AUTHORED, ...THREAD_STAGES];

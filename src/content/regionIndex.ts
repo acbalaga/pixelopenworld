@@ -27,6 +27,14 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
 
+/**
+ * The regions a player can earn Renown in: every region with a pack but the developer map
+ * (POW-M8-03C2). Requests, Trials, trade and dialogue name one of these.
+ */
+export const RENOWN_REGIONS: ReadonlySet<string> = new Set(
+  INDEX_REGIONS.filter((r) => r.id !== 'slice').map((r) => r.id),
+);
+
 /** Every creature, in its saved order: append only. */
 export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.meadow_hare', region: 'dawnmeadow', name: 'Meadow Hare', tier: 1 },

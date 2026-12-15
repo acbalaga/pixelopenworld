@@ -16,6 +16,7 @@ import { WHISPERWOOD_BUILT } from '../../dungeons/registry';
 import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
 import { WW_MOUTHS } from '../../dungeons/whisperwoodMinis';
 import { CHUNKS, ZONE_OF } from './zones';
+import { WW_REQUEST_SITES } from '../../../pois/whisperwoodRequestSites';
 
 /*
  * Whisperwood (POW-M8-02 part A, regions/02-whisperwood). 12 x 12 chunks. This file is
@@ -364,6 +365,8 @@ const placements: Placement[] = [
   // portals and back doors outside, and a stamp to mark each mouth.
   ...WHISPERWOOD_BUILT.flatMap((d) => d.placements().map((r) => stamp(r.stamp, r.x, r.y))),
   ...WHISPERWOOD_BUILT.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
+  // What the requests and Threads send people to (POW-M8-03C2).
+  ...WW_REQUEST_SITES.map((v) => at(v.kind, v.x, v.y)),
   ...Object.values(WW_DUNGEON_MOUTHS).map((m) => stamp(m.stamp, m.x, m.y)),
   ...Object.values(WW_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m.x, m.y)] : [])),
 ];

@@ -19,6 +19,7 @@ import { requirementsMet } from '../../sim/systems/deeds';
 import { knows } from '../../sim/combat/techniques';
 import { HINTS } from '../../content/hints';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
+import { RENOWN_REGIONS } from '../../content/regionIndex';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { STANDING_TEMPLATES } from '../../content/requests/templates';
 import { solutionMax, stepWeight } from '../../sim/systems/requests';
@@ -386,21 +387,21 @@ export function consistency(v: View): Reason[] {
   if (journal.pinned !== null && !journal.requests[journal.pinned])
     fail('REQUEST_STATE', `pinned ${journal.pinned} is not held`);
 
-  // Renown: whole numbers, in a known region, and no more than requests, Trials, trade and
-  // dialogue could have given.
+  // Renown: whole numbers, in a region a player can earn it in (`RENOWN_REGIONS`), and no more
+  // than requests, Trials, trade and dialogue could have given.
   const standingPaid = ledger.requestRewards?.n ?? 0;
   let renownMax = standingPaid * RB.renown.standing + skills.passed.length * RB.renown.perTrial;
   for (const [id, r] of Object.entries(journal.requests))
     if (r.state === 'done') renownMax += findRequest(id)?.reward.renown ?? 0;
   for (const [region, n] of Object.entries(journal.renown)) {
     const trade = Math.floor((journal.tradeCoin[region] ?? 0) / RB.renown.tradeCoin);
-    if (!isCount(n) || n > RB.renown.max || region !== RB.homeRegion)
+    if (!isCount(n) || n > RB.renown.max || !RENOWN_REGIONS.has(region))
       fail('RENOWN_RANGE', `${region} ${n}`);
     else if (n > renownMax + trade + dialogueRenown())
       fail('RENOWN_RANGE', `${region} ${n} exceeds ${renownMax + trade + dialogueRenown()}`);
   }
   for (const [region, n] of Object.entries(journal.tradeCoin))
-    if (!isCount(n) || region !== RB.homeRegion) fail('RENOWN_RANGE', `trade ${region} ${n}`);
+    if (!isCount(n) || !RENOWN_REGIONS.has(region)) fail('RENOWN_RANGE', `trade ${region} ${n}`);
 
   // Map (M4-06): fog entries are 16 hex characters at a real chunk, notes and rumors are within
   // their caps and known. None of it is value, so this only keeps a damaged save from loading garbage.

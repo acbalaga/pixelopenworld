@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import type { AuthoredRequest } from '../../src/content/regions/dawnmeadow/requests/authored';
+import type { AuthoredRequest } from '../../src/content/requests/authored';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
@@ -13,7 +13,8 @@ import { awaken } from '../../src/sim/skills';
 import type { Cond } from '../../src/content/dialogue/types';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
-import { PLACES } from '../../src/content/regions/dawnmeadow/people/places';
+import { feedTable, placeTable, requestTable } from '../../src/content/registry';
+import { TAMEABLES } from '../../src/content/taming';
 import { dayPhase } from '../../src/sim/time';
 import { destroy } from '../../src/sim/kernel/entities';
 import { emit } from '../../src/sim/kernel/events';
@@ -133,12 +134,26 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
     } else if (o.kind === 'defeat') {
       for (let i = 0; i < o.count; i++) kill(r, o.creature ?? 'creature.mossling');
     } else if (o.kind === 'feed') {
-      give(r.s, r.me, 'item.berry_red', 1, 'start');
-      spawnCreature(r.s, o.creature!, 20 * 16 + 8 + 14, 20 * 16 + 14, -1);
-      const slot = r.s.entities.comps.inventory[r.me]!.slots.findIndex(
-        (x) => x?.item === 'item.berry_red',
-      );
-      r.tick({ type: 'feed', slot });
+      // Something the creature takes from a hand.
+      const food = feedTable()[o.creature!]?.items[0] ?? 'item.berry_red';
+      for (let i = 0; i < o.count; i++) {
+        give(r.s, r.me, food, 1, 'start');
+        const c = spawnCreature(r.s, o.creature!, 20 * 16 + 8 + 14, 20 * 16 + 14, -1);
+        const slot = r.s.entities.comps.inventory[r.me]!.slots.findIndex((x) => x?.item === food);
+        r.tick({ type: 'feed', slot });
+        destroy(r.s.entities, c);
+      }
+    } else if (o.kind === 'tame') {
+      // Creatures of as many different taming conditions, each tamed.
+      const seen = new Set<string>();
+      for (const [kind, t] of Object.entries(TAMEABLES)) {
+        if (seen.size >= o.conditions) break;
+        if (seen.has(t.cond.kind)) continue;
+        seen.add(t.cond.kind);
+        r.s.events.list.length = 0;
+        emit(r.s.events, { type: 'tamed', who: r.me, kind, companion: 0 });
+        requestsSystem(r.s);
+      }
     } else if (o.kind === 'perform') {
       r.s.entities.comps.skills[r.me]!.points['skill.performance'] = 1;
       learnTechnique(r.s, r.me, o.technique!);
@@ -187,7 +202,7 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         requestsSystem(r.s);
       }
     } else if (o.kind === 'carry') {
-      const rect = PLACES[o.place]!.spot!.rect;
+      const rect = placeTable()[o.place]!.spot!.rect;
       const ticksPerMin = 1800;
       const before = r.s.worldTick;
       const home = { ...r.s.entities.comps.pos[r.me]! };
@@ -228,13 +243,14 @@ export function playRequest(r: Rig, a: AuthoredRequest, wayId: string): void {
   expect(journal(r).requests[id]?.solution).toBe(wayId);
   r.front(a.giver);
   const coin0 = r.s.entities.comps.avatar[r.me]!.coin;
-  const renown0 = renownIn(r.s, r.me, 'dawnmeadow');
+  const region = requestTable()[id]!.region;
+  const renown0 = renownIn(r.s, r.me, region);
   const node = startNode(r.s, r.me, a.giver);
   expect(node, `${a.giver} takes it in`).toBe(`${a.key}_report`);
   r.tick(say(a.giver, node as string, -1));
   expect(state(r, id)).toBe('done');
   expect(r.s.entities.comps.avatar[r.me]!.coin).toBe(coin0 + a.reward.coin);
-  expect(renownIn(r.s, r.me, 'dawnmeadow')).toBeGreaterThanOrEqual(renown0 + a.reward.renown);
+  expect(renownIn(r.s, r.me, region)).toBeGreaterThanOrEqual(renown0 + a.reward.renown);
   for (const it of a.reward.items ?? [])
     expect(countItem(r.s.entities.comps.inventory[r.me]!, it.item)).toBeGreaterThanOrEqual(it.qty);
 }

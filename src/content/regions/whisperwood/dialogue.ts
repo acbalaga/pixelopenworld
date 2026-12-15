@@ -1,6 +1,8 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withRequests } from '../../requests/authored';
+import { WW_EVERY } from './requests/authored';
 import { WHISPERWOOD_TRIALS, rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { FRIEND_LIST } from './people/friendship';
 
@@ -181,7 +183,10 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(base(), FRIEND_LIST);
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
+  withRequests(base(), WW_EVERY),
+  FRIEND_LIST,
+);
 
 /** The words of the first talks and the shop doors. */
 export const STRINGS: Readonly<Record<string, string>> = {

@@ -17,6 +17,8 @@ import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
+import { wwRequestDefs, wwRequestStrings } from './requests/authored';
+import { WW_THREADS } from './requests/threads';
 
 const DEFS = { ...WHISPERWOOD_CREATURES, ...WHISPERWOOD_NEW_CREATURES };
 
@@ -27,12 +29,17 @@ const DEFS = { ...WHISPERWOOD_CREATURES, ...WHISPERWOOD_NEW_CREATURES };
 const FEEDS = {
   'creature.barkback_beetle': { items: ['item.honeygrape', 'item.honey_cake'] },
   'creature.fog_wolf': { items: ['item.raw_meat', 'item.roast_meat'] },
+  // Squirrels sit for berries instead of stealing, and a Moss Deer takes them from a slow hand
+  // (requests r2 and r6, POW-M8-03C2).
+  'creature.nutcache_squirrel': { items: ['item.berry_red', 'item.berry_blue', 'item.seed_pod'] },
+  'creature.moss_deer': { items: ['item.berry_red', 'item.berry_blue', 'item.moss_cake'] },
 } as const;
 
 /**
  * Whisperwood's pack (POW-M8-00), tier 2. Its creatures, zone spawners and Greymaw (POW-M8-03
  * part A), its dungeons' bosses and room spawners (part B), and its people: their places,
- * schedules, NPCs, shops, Trial doors and five hearts (part C1).
+ * schedules, NPCs, shops, Trial doors and five hearts (part C1), and their requests and Threads
+ * (part C2).
  */
 export const PACK: RegionPack = {
   ...emptyPack('whisperwood'),
@@ -58,11 +65,13 @@ export const PACK: RegionPack = {
       when: 'night',
     },
   },
+  requests: wwRequestDefs(),
+  threads: WW_THREADS,
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
   places: { defs: PLACES, spots: PLACE_SPOTS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   strings: {
-    ...emptyPack('whisperwood').strings,
+    requests: wwRequestStrings(),
     dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
   },
 };
