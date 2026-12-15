@@ -246,6 +246,25 @@ describe('integrity: standing requests and Renown', () => {
     ).toContain('RENOWN_RANGE');
   });
 
+  it('takes Renown and trade in any region a player can earn it in, and nowhere else (POW-M8-03C2)', () => {
+    const at =
+      (region: string, renown: number, trade = 0) =>
+      (s: Sim, me: number): void => {
+        const j = s.entities.comps.journal[me]!;
+        j.renown[region] = renown;
+        if (trade > 0) j.tradeCoin[region] = trade;
+      };
+    // Whisperwood: requests and the counters at Mossgate pay there.
+    expect(codes(tamper(plain, at('whisperwood', 2, 400)))).toEqual([]);
+    // The same cap holds there as at home.
+    expect(codes(tamper(plain, at('whisperwood', 5)))).toContain('RENOWN_RANGE');
+    // The developer map is not a place to earn Renown.
+    expect(codes(tamper(plain, at('slice', 1)))).toContain('RENOWN_RANGE');
+    expect(
+      codes(tamper(plain, (s, me) => (s.entities.comps.journal[me]!.tradeCoin.nowhere = 10))),
+    ).toContain('RENOWN_RANGE');
+  });
+
   it('trade Renown counts toward what is allowed', () => {
     const edit = (s: Sim, me: number): void => {
       const j = s.entities.comps.journal[me]!;

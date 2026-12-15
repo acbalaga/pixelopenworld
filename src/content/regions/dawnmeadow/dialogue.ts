@@ -11,6 +11,7 @@ import { CROP_LIST } from '../../farming/crops';
 import { HUSBANDRY } from '../../balance/husbandry';
 import { ANIMALS } from '../../husbandry/animals';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { requestFlow } from '../../requests/flow';
 import { FRIEND_LIST } from './people/friendship';
 import type { Choice, Cond, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 
@@ -453,58 +454,6 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     ],
   },
 };
-
-/**
- * One request's conversation: the four nodes (ask, accepted, progress, report), the entry that
- * turns it in, and the two choices that reach it. The ask line is the request's own text.
- */
-function requestFlow(
-  key: string,
-  request: string,
-  npc: string,
-  askText: string,
-): {
-  nodes: Record<string, DialogueNode>;
-  ready: { if: readonly Cond[]; node: string };
-  offer: Choice;
-  remind: Choice;
-} {
-  const is = (state: 'none' | 'active' | 'ready'): { request: string; is: typeof state } => ({
-    request,
-    is: state,
-  });
-  return {
-    nodes: {
-      [`${key}_ask`]: {
-        id: `${key}_ask`,
-        text: askText,
-        choices: [
-          { text: 'dlg.c_accept', next: `${key}_accepted`, do: [{ startRequest: request }] },
-          { text: 'dlg.c_later', next: null },
-        ],
-      },
-      [`${key}_accepted`]: {
-        id: `${key}_accepted`,
-        text: `dlg.${npc}.${key}_accepted`,
-        next: null,
-      },
-      [`${key}_progress`]: {
-        id: `${key}_progress`,
-        text: `dlg.${npc}.${key}_progress`,
-        next: null,
-      },
-      [`${key}_report`]: {
-        id: `${key}_report`,
-        text: `dlg.${npc}.${key}_report`,
-        do: [{ turnIn: request }],
-        next: null,
-      },
-    },
-    ready: { if: [is('ready')], node: `${key}_report` },
-    offer: { text: `dlg.${npc}.c_${key}`, next: `${key}_ask`, if: [is('none')] },
-    remind: { text: `dlg.${npc}.c_${key}_remind`, next: `${key}_progress`, if: [is('active')] },
-  };
-}
 
 const boar = requestFlow('boar', 'request.cave_boar', 'orla', 'request.cave_boar.ask');
 const lamps = requestFlow('lamps', 'request.old_lamps', 'wren', 'request.old_lamps.ask');

@@ -9,6 +9,7 @@ import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
+import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SIGN_FIXTURES } from '../pois/signs';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { WEST_FIXTURES } from './dungeons/west';
@@ -680,6 +681,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SECRET_FIXTURES,
     ...SIGN_FIXTURES,
     ...REQUEST_FIXTURES,
+    ...WW_REQUEST_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...FURNITURE_FIXTURES,

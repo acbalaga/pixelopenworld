@@ -13,7 +13,7 @@ import {
 } from '../../src/content/balance/pacing';
 import { POIS, REQUESTS } from '../../tests/support/content';
 import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
-import { THREADS } from '../../src/content/regions/dawnmeadow/requests/threads';
+import { threadList } from '../../src/content/registry';
 import { TRIALS } from '../../src/content/skills';
 import { SINGULARS } from '../../src/content/singulars';
 import { ROUTES } from '../../src/content/world/routes';
@@ -49,7 +49,9 @@ export function collectItems(): { items: LedgerItem[]; problems: string[] } {
   // A Thread stage is counted in its Thread, not here.
   for (const r of Object.values(REQUESTS))
     if (r.kind === 'authored' && !r.thread) add(r.id, r.region, 'requests', r.estMinutes);
-  for (const t of THREADS) add(t.id, HOME_REGION, 'threads', t.estMinutes);
+  // A Thread is its region's: the region its first stage raises Renown in.
+  for (const t of threadList())
+    add(t.id, REQUESTS[`request.${t.stages[0]}`]?.region ?? HOME_REGION, 'threads', t.estMinutes);
   // Rank 15 Trials. They carry no region: the first map's are Dawnmeadow's.
   for (const t of Object.values(TRIALS))
     if (t.threshold === 15) add(t.id, HOME_REGION, 'trials15', t.estMinutes);

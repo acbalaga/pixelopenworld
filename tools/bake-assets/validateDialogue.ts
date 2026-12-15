@@ -2,6 +2,7 @@ import { PATHS } from '../../src/content/paths';
 import { SHOP_BALANCE } from '../../src/content/balance/shop';
 import { CREATURES, DIALOGUES, NPCS, SHOPS, REQUESTS } from '../../tests/support/content';
 import { REQUEST_BALANCE } from '../../src/content/balance/requests';
+import { RENOWN_REGIONS } from '../../src/content/regionIndex';
 import type { RequestDef } from '../../src/content/requests/types';
 import type {
   Choice,
@@ -87,7 +88,7 @@ export function validateDialogue(
       errors.push(`${where}: unknown trial ${c.trial}`);
     if ('request' in c && !refs.requests[c.request])
       errors.push(`${where}: unknown request ${c.request}`);
-    if ('renown' in c && c.renown.region !== REQUEST_BALANCE.homeRegion)
+    if ('renown' in c && !RENOWN_REGIONS.has(c.renown.region))
       errors.push(`${where}: unknown region ${c.renown.region}`);
     if ('hearts' in c && !refs.npcs[c.hearts.npc])
       errors.push(`${where}: unknown person ${c.hearts.npc}`);
@@ -205,8 +206,7 @@ export function validateDialogue(
           errors.push(`${label}: ${r.giver.npc} never takes it in`);
       }
     }
-    if (r.region !== REQUEST_BALANCE.homeRegion)
-      errors.push(`${label}: unknown region ${r.region}`);
+    if (!RENOWN_REGIONS.has(r.region)) errors.push(`${label}: unknown region ${r.region}`);
     text(label, r.titleKey);
     text(label, r.askKey);
     const title = (refs.strings[r.titleKey] ?? '').length;
