@@ -12,6 +12,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SIGN_FIXTURES } from '../pois/signs';
 import { SECRET_FIXTURES } from '../pois/secrets';
+import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { WEST_FIXTURES } from './dungeons/west';
 import type { ElementId } from '../combat/statuses';
 
@@ -679,6 +680,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...MANUAL_CHESTS,
     ...WEST_FIXTURES,
     ...SECRET_FIXTURES,
+    ...WW_SECRET_FIXTURES,
     ...SIGN_FIXTURES,
     ...REQUEST_FIXTURES,
     ...WW_REQUEST_FIXTURES,

@@ -19,6 +19,8 @@ import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
 import { wwRequestDefs, wwRequestStrings } from './requests/authored';
 import { WW_THREADS } from './requests/threads';
+import { WHISPERWOOD_POIS } from './pois/pois';
+import { WW_REGION_SECRETS } from './pois/secrets';
 
 const DEFS = { ...WHISPERWOOD_CREATURES, ...WHISPERWOOD_NEW_CREATURES };
 
@@ -67,6 +69,7 @@ export const PACK: RegionPack = {
   },
   requests: wwRequestDefs(),
   threads: WW_THREADS,
+  pois: { defs: byId(WHISPERWOOD_POIS), secrets: WW_REGION_SECRETS },
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
   places: { defs: PLACES, spots: PLACE_SPOTS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },

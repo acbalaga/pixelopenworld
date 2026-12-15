@@ -40,3 +40,28 @@ export const FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 ];
 
 export const fragmentMarker = (id: string): string => `marker.fragment.${id}`;
+
+/**
+ * Whisperwood's lore fragment slots (POW-M8-03C3, regions/02-whisperwood section 13): WW-F01 to
+ * WW-F18, empty markers like Dawnmeadow's. Four are in dungeon rooms; the rest stand in the open.
+ */
+export const WW_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('ww_f01', 215, 201), // the Great Bole's crown
+  open('ww_f02', 178, 190), // Thessaly's house
+  open('ww_f03', 287, 50), // the Fog Ring
+  open('ww_f04', 300, 143), // the stag stone
+  inside('ww_f05', 'dungeon.wending'), // the Wending's fogless room
+  inside('ww_f06', 'dungeon.spinners_deep'), // Spinner's Deep, the silk vault
+  open('ww_f07', 109, 208), // the woodcarver's workshop
+  inside('ww_f08', 'dungeon.hollow_oak'), // the Hollow Oak heartwood
+  inside('ww_f09', 'dungeon.greywater'), // the causeway toll-keeper's room
+  open('ww_f10', 51, 276), // the drowned gatehouse cellar
+  open('ww_f11', 40, 81), // the abandoned Warden camp
+  open('ww_f12', 246, 29), // the fallen giant tree
+  open('ww_f13', 241, 271), // the echo stones' chamber
+  open('ww_f14', 277, 236), // the Hushbrook falls cave
+  open('ww_f15', 32, 240), // the drowned bell tower sightline
+  open('ww_f16', 181, 333), // the beached longboat
+  open('ww_f17', 362, 248), // the glade outside the map
+  open('ww_f18', 134, 59), // the Lookout Pine top
+];
