@@ -14,4 +14,9 @@ export const ROUTES: readonly RouteDef[] = [
   { id: 'route.fernside_climb', region: 'dawnmeadow', estMinutes: 15 },
   // The Badger Sett's back door, past the sleeping sett mother (the badger tunnels).
   { id: 'route.badger_tunnels', region: 'dawnmeadow', estMinutes: 15 },
+  // regions/02-whisperwood section 14: the two harder ways in (POW-M8-03C3).
+  // Survival 30 across the Sinks at night, poles and two rest points (the Reedwalk stamp).
+  { id: 'route.reedwalk', region: 'whisperwood', estMinutes: 15 },
+  // The Fog Ring's hidden approach, opened by the clear-weather vigil (secret `ww_fog_approach`).
+  { id: 'route.fog_ring_approach', region: 'whisperwood', estMinutes: 15 },
 ];

@@ -103,7 +103,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Tamers and foragers.',
     tone: 'glyphy, warm, creature talk',
     home: 2,
-    hall: null,
+    // The inner hall of the Wardens' Lodge (POW-M8-03C3).
+    hall: 'lodge.hall',
     joinsBy: 'Taming 15 or a tamed creature',
     voices: ['glyphy', 'kind', 'chatty'],
   },

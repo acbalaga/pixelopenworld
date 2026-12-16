@@ -141,6 +141,11 @@ const SHOP_OF: Readonly<Record<string, string>> = {
  * The first-talk node of each person: a greeting, a shop door where they keep one, a "Could you
  * test me?" door where they give Trials, and the way out.
  */
+/** Map rumors a person tells (POW-M8-03C3): Kestrel sees the Fog Ring and the Hollow Oak from the pine. */
+const TELLS: Readonly<Record<string, readonly string[]>> = {
+  'npc.kestrel': ['rumor.ww_fog_ring', 'rumor.ww_hollow_oak'],
+};
+
 function base(): Record<string, Dialogue> {
   const out: Record<string, Dialogue> = {};
   for (const [id] of LOOKS) {
@@ -175,6 +180,16 @@ function base(): Record<string, Dialogue> {
         choices: [...offers, { text: 'dlg.c_bye', next: null }],
       };
       choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
+    }
+    // Places a person marks on the player's map (POW-M8-03C3).
+    const tells = TELLS[npc];
+    if (tells) {
+      nodes['tell'] = { id: 'tell', text: `dlg.${id}.tell`, next: null };
+      choices.push({
+        text: `dlg.${id}.c_tell`,
+        next: 'tell',
+        do: tells.map((rumor) => ({ rumor })),
+      });
     }
     choices.push({ text: 'dlg.c_bye', next: null });
     nodes['greet'] = { id: 'greet', text: `dlg.${id}.greet`, choices };
@@ -211,6 +226,9 @@ export const STRINGS: Readonly<Record<string, string>> = {
     'Cut, sting or fever? Tell me which and I will tell you what to drink, and what not to.',
   'dlg.kestrel.greet':
     'The wind comes over the pine first. I hear it before Mossgate does. Today it is mild.',
+  'dlg.kestrel.c_tell': 'What can you see from the pine?',
+  'dlg.kestrel.tell':
+    'North east, white stones standing in the fog. South, an oak so big a family could live in it. I will mark both on your map.',
   'dlg.tansy.greet':
     'Welcome to the Lantern Hollow. Warm by the hearth, cold at the door, and soup always on.',
   'dlg.osric.greet':

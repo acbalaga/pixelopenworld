@@ -11,6 +11,8 @@ export type PacingCategory =
   | 'requests'
   | 'threads'
   | 'trials15'
+  | 'trials30'
+  | 'trials50'
   | 'singulars'
   | 'extras';
 
@@ -28,6 +30,8 @@ export const PACING_LABELS: Readonly<Record<PacingCategory, string>> = {
   requests: 'Requests',
   threads: 'Threads',
   trials15: 'Rank 15 Trials',
+  trials30: 'Rank 30 Trials',
+  trials50: 'Rank 50 Trials',
   singulars: 'Singulars',
   extras: 'Field boss, Waystones, routes',
 };
@@ -40,6 +44,8 @@ export const PACING_ORDER: readonly PacingCategory[] = [
   'requests',
   'threads',
   'trials15',
+  'trials30',
+  'trials50',
   'singulars',
   'extras',
 ];
@@ -55,6 +61,23 @@ export const PACING_BUDGETS: Readonly<
     requests: { count: 25, minutes: 260 },
     threads: { count: 5, minutes: 225 },
     trials15: { count: 32, minutes: 192 },
+    // Dawnmeadow sets no rank 30 or 50 Trials (planning decision on PR #111).
+    trials30: { count: 0, minutes: 0 },
+    trials50: { count: 0, minutes: 0 },
+    singulars: { count: 3, minutes: 90 },
+    extras: { count: 0, minutes: 90 },
+  },
+  // regions/02-whisperwood section 14: 1,171 minutes, about 20 hours. Its rank 15 Trials are
+  // Dawnmeadow's (the first map's), so it budgets none here.
+  whisperwood: {
+    dungeons: { count: 4, minutes: 130 },
+    miniDungeons: { count: 12, minutes: 96 },
+    pois: { count: 30, minutes: 120 },
+    requests: { count: 25, minutes: 255 },
+    threads: { count: 5, minutes: 225 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 12, minutes: 120 },
+    trials50: { count: 3, minutes: 45 },
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },

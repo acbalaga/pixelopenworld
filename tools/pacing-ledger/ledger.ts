@@ -12,8 +12,8 @@ import {
   type PacingCategory,
 } from '../../src/content/balance/pacing';
 import { POIS, REQUESTS } from '../../tests/support/content';
-import { ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
-import { threadList } from '../../src/content/registry';
+import { indexedRegion } from '../../src/content/regionIndex';
+import { roamerTable, threadList } from '../../src/content/registry';
 import { TRIALS } from '../../src/content/skills';
 import { SINGULARS } from '../../src/content/singulars';
 import { ROUTES } from '../../src/content/world/routes';
@@ -52,16 +52,21 @@ export function collectItems(): { items: LedgerItem[]; problems: string[] } {
   // A Thread is its region's: the region its first stage raises Renown in.
   for (const t of threadList())
     add(t.id, REQUESTS[`request.${t.stages[0]}`]?.region ?? HOME_REGION, 'threads', t.estMinutes);
-  // Rank 15 Trials. They carry no region: the first map's are Dawnmeadow's.
-  for (const t of Object.values(TRIALS))
+  // Rank 15 Trials. They carry no region: the first map's are Dawnmeadow's. A rank 30 or 50
+  // Trial is its giver's region (POW-M8-03C3).
+  for (const t of Object.values(TRIALS)) {
+    const giver = 'npc' in t.giver ? indexedRegion('npc', t.giver.npc) : undefined;
     if (t.threshold === 15) add(t.id, HOME_REGION, 'trials15', t.estMinutes);
+    else if (t.threshold === 30 || t.threshold === 50)
+      add(t.id, giver ?? HOME_REGION, t.threshold === 30 ? 'trials30' : 'trials50', t.estMinutes);
+  }
   for (const s of Object.values(SINGULARS)) add(s.id, s.region, 'singulars', s.estMinutes);
   // Dungeons with a region (the sample used by the framework tests has none).
   for (const d of Object.values(DUNGEONS))
     if (d.region) add(d.id, d.region, d.mini ? 'miniDungeons' : 'dungeons', d.estMinutes);
   for (const p of Object.values(POIS)) add(p.id, p.region, 'pois', p.estMinutes);
   for (const r of ROUTES) add(r.id, r.region, 'extras', r.estMinutes);
-  for (const r of Object.values(ROAMERS)) add(r.creature, r.region, 'extras', r.estMinutes);
+  for (const r of Object.values(roamerTable())) add(r.creature, r.region, 'extras', r.estMinutes);
   for (const [region, stones] of Object.entries(WAYSTONES))
     for (const w of stones)
       if (!w.built) add(`waystone.${region}.${w.id}`, region, 'extras', WAYSTONE_MINUTES);

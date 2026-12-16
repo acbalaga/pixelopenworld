@@ -1,5 +1,5 @@
 import { WENDING_BUILT } from '../../../world/dungeons/whisperwood';
-import { WW_REQUEST_FLAGS } from '../../../pois/whisperwoodRequestSites';
+import { WW_REQUEST_FLAGS, WW_ROAD_MARKS } from '../../../pois/whisperwoodRequestSites';
 import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { deliver, KNOWN_WOOD, reach } from './shared';
@@ -10,8 +10,8 @@ import { deliver, KNOWN_WOOD, reach } from './shared';
  * stage before it is done; the last stage pays the most. The ledger counts the Thread, not its
  * stages.
  *
- * Three of the five are here. The Mapmaker's Road (t4) walks the region's points of interest, so
- * it comes with them in part C3. Silk and Salt (t5) ends at Port Brine, so it waits for Saltreach
+ * Four of the five are here. The Mapmaker's Road (t4) walks the region's points of interest, so
+ * it came with them in part C3. Silk and Salt (t5) ends at Port Brine, so it waits for Saltreach
  * (POW-M8-04 and 05). Wynn is partner-eligible, so t5 will be Osric's alone (design/13).
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
@@ -48,6 +48,15 @@ export const WW_THREADS: readonly ThreadDef[] = [
       'Hob wants a stave from a yew old enough for a master bow, cut without killing the tree.',
     giver: 'npc.hob',
     stages: ['yew_find', 'yew_stave', 'yew_bow'],
+    estMinutes: 45,
+  },
+  {
+    id: 'thread.mapmakers_road',
+    title: "The Mapmaker's Road",
+    blurb:
+      'A Warden went out to chart an old road across the wood and did not come back. Greythorn wants her map finished.',
+    giver: 'npc.greythorn',
+    stages: ['road_map', 'road_marks', 'road_end'],
     estMinutes: 45,
   },
 ];
@@ -277,6 +286,83 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
         progress: 'A longbow, Superior or better.',
         report:
           "That is a bowyer's work. Come and see the yew strung when it is dry. Take these meanwhile.",
+      },
+    },
+  ]),
+  ...stages('thread.mapmakers_road', [
+    {
+      key: 'road_map',
+      row: 't4',
+      giver: 'npc.greythorn',
+      title: 'Road: the map',
+      ask: 'One of ours went out to chart the old road and never came back to the Lodge. Her last camp was west of here, past the pines. If anything of her map is left there, I want to see it.',
+      ways: [
+        {
+          id: 'camp',
+          label: "Find the Warden's old camp",
+          steps: [{ kind: 'flag', flag: WW_REQUEST_FLAGS.mapCamp }],
+        },
+      ],
+      reward: { coin: 50, renown: 1 },
+      estMinutes: 15,
+      requires: [KNOWN_WOOD, { awake: 'skill.cartography' }],
+      talk: {
+        offer: 'Who charted the old road?',
+        remind: 'About the camp.',
+        accepted:
+          'West, then a little north. Look for a cold fire and a crate nobody came back for.',
+        progress: "The Warden's old camp, west of the Lodge.",
+        report:
+          'Half a map, and her marks on it. She cut a sign at every turn of the road. Find them.',
+      },
+    },
+    {
+      key: 'road_marks',
+      row: 't4',
+      giver: 'npc.greythorn',
+      title: 'Road: the marks',
+      ask: 'Her map shows four marks: by a fallen giant, by a stump cut with names, by the stag stone and by the deer stones. Read three and I can draw the road between them.',
+      ways: [
+        {
+          id: 'read',
+          label: 'Read three of the road marks',
+          steps: [{ kind: 'read', fixtures: WW_ROAD_MARKS, count: 3 }],
+        },
+      ],
+      reward: { coin: 60, renown: 1 },
+      estMinutes: 15,
+      talk: {
+        offer: 'Where are the marks?',
+        remind: 'About the marks.',
+        accepted: 'The giant is north east of the Lodge. The stones are east, past the Hushbrook.',
+        progress: 'Three of the four road marks.',
+        report: 'That is the road, near enough. It runs east to the edge of the wood.',
+      },
+    },
+    {
+      key: 'road_end',
+      row: 't4',
+      giver: 'npc.greythorn',
+      title: 'Road: the end',
+      ask: 'Walk it, and walk wide of it, so the map has the ground round it as well. The road ends on the Fern ledge. Stand there with a mapmaker eye and tell me what you see.',
+      ways: [
+        {
+          id: 'walk',
+          label: 'Chart the wood, then stand at the road end',
+          steps: [
+            { kind: 'explore', blocks: 40 },
+            { kind: 'flag', flag: WW_REQUEST_FLAGS.roadEnd },
+          ],
+        },
+      ],
+      reward: { coin: 160, renown: 3, items: [{ item: 'item.potion_swift', qty: 2 }] },
+      estMinutes: 15,
+      talk: {
+        offer: 'Where does the road end?',
+        remind: 'About the road end.',
+        accepted: 'The Fern ledge, far east. Chart as you go.',
+        progress: 'Chart the wood, then the Fern ledge.',
+        report: 'Her map is whole. It goes on the wall in the hall, with her name on it.',
       },
     },
   ]),
