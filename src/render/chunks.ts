@@ -1,6 +1,6 @@
 import { WORLD_TUNABLES } from '../content/balance/world';
-import { GRASS_VARIANTS, TERRAINS, TILESET, isCanopyTile } from '../content/world/tileset';
-import { blobIndex } from '../shared/autotile';
+import { GRASS_VARIANTS, TERRAINS, TILESET, Terrain, isCanopyTile } from '../content/world/tileset';
+import { NB, blobIndex } from '../shared/autotile';
 import { CHUNK_TILES, tileIndex, type Chunk } from '../sim/world/chunk';
 import type { TileWorld } from '../sim/world/world';
 import type { Atlas } from './atlas';
@@ -68,6 +68,10 @@ export class ChunkRenderer {
   private fader = new OverheadFader();
   /** Layers to draw. Tools turn them off one at a time. Ground includes the detail layer. */
   show = { ground: true, objects: true, overhead: true };
+  /** A storm is over the region: whitecaps draw over the sea and the surf is heavier. */
+  storm = false;
+  private whitecaps: number[] = [];
+  private readonly tidal = new WeakMap<Chunk, boolean>();
   /** Chunks painted since creation. Painting is the expensive step and happens once per chunk. */
   chunksBuilt = 0;
   /** Chunks that scrolled into view before they were painted and had to be finished at once. */
@@ -107,6 +111,13 @@ export class ChunkRenderer {
         );
     }
     this.grass = GRASS_VARIANTS.map((id) => atlas.frame(id, 'base'));
+    this.whitecaps = [0, 1].flatMap((v) => {
+      try {
+        return [atlas.frame(`fx.whitecap_${v}`, 'base')];
+      } catch {
+        return [];
+      }
+    });
     for (const t of TERRAINS) {
       if (!t.overlay) continue;
       const frames: number[] = [];
@@ -312,6 +323,100 @@ export class ChunkRenderer {
     return list[phase % list.length] ?? null;
   }
 
+  /** True if any chunk in view has a tidal tile. Each chunk is scanned once. */
+  private anyTidal(camX: number, camY: number, viewW: number, viewH: number): boolean {
+    for (
+      let cy = Math.floor(camY / CHUNK_PX);
+      cy <= Math.floor((camY + viewH - 1) / CHUNK_PX);
+      cy++
+    )
+      for (
+        let cx = Math.floor(camX / CHUNK_PX);
+        cx <= Math.floor((camX + viewW - 1) / CHUNK_PX);
+        cx++
+      ) {
+        const c = this.world.chunk(cx, cy);
+        if (!c) continue;
+        let t = this.tidal.get(c);
+        if (t === undefined) {
+          t = c.tide.some((b) => b !== 0);
+          this.tidal.set(c, t);
+        }
+        if (t) return true;
+      }
+    return false;
+  }
+
+  /**
+   * The tide and the storm over the sea (POW-M8-04 part C). A flooded tidal tile draws as shallow
+   * sea over the sand it covers. In a storm, whitecaps break over open sea tiles and a heavier foam
+   * runs along the shore. Chunks with no tidal tile cost one lookup, and a calm sea costs nothing.
+   */
+  private drawSea(
+    r: Renderer,
+    camX: number,
+    camY: number,
+    viewW: number,
+    viewH: number,
+    phase: number,
+  ): void {
+    const h = this.world.tideHeight;
+    if (h < 0 && !this.storm) return;
+    if (!this.storm && !this.anyTidal(camX, camY, viewW, viewH)) return;
+    const tx0 = Math.floor(camX / TILE_PX);
+    const tx1 = Math.floor((camX + viewW - 1) / TILE_PX);
+    const ty0 = Math.floor(camY / TILE_PX);
+    const ty1 = Math.floor((camY + viewH - 1) / TILE_PX);
+    const caps = this.whitecaps;
+    const seaInfo = this.terrainInfo[Terrain.Sea];
+    const sea = seaInfo?.overlay ? this.blob.get(seaInfo.key) : undefined;
+    const seaPhases = seaInfo?.overlay?.phases ?? 1;
+    for (let ty = ty0; ty <= ty1; ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const hash = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 7;
+        if (h >= 0 && sea && this.world.isFloodedAt(tx, ty)) {
+          // Shallow sea over the sand: the sea's own surf frames, shaped by the sea and the flood
+          // round the tile, drawn a little clear so the sand shows through.
+          const wet = (dx: number, dy: number): boolean =>
+            this.world.terrainAt(tx + dx, ty + dy, Terrain.Sea) === Terrain.Sea ||
+            this.world.isFloodedAt(tx + dx, ty + dy);
+          const mask =
+            (wet(0, -1) ? NB.N : 0) |
+            (wet(1, -1) ? NB.NE : 0) |
+            (wet(1, 0) ? NB.E : 0) |
+            (wet(1, 1) ? NB.SE : 0) |
+            (wet(0, 1) ? NB.S : 0) |
+            (wet(-1, 1) ? NB.SW : 0) |
+            (wet(-1, 0) ? NB.W : 0) |
+            (wet(-1, -1) ? NB.NW : 0);
+          r.drawSprite(
+            Layer.Detail,
+            sea[blobIndex(mask) * seaPhases + (phase % seaPhases)] as number,
+            tx * TILE_PX,
+            ty * TILE_PX,
+            false,
+            0.85,
+          );
+        }
+        if (!this.storm || caps.length === 0) continue;
+        const t = this.world.terrainAt(tx, ty, 0);
+        if (t !== Terrain.Sea && !this.world.isFloodedAt(tx, ty)) continue;
+        const shore =
+          this.world.terrainAt(tx + 1, ty, Terrain.Sea) !== Terrain.Sea ||
+          this.world.terrainAt(tx - 1, ty, Terrain.Sea) !== Terrain.Sea ||
+          this.world.terrainAt(tx, ty + 1, Terrain.Sea) !== Terrain.Sea ||
+          this.world.terrainAt(tx, ty - 1, Terrain.Sea) !== Terrain.Sea;
+        if (hash % (shore ? 3 : 11) === phase % (shore ? 3 : 11))
+          r.drawSprite(
+            Layer.Detail,
+            caps[(hash >> 3) % caps.length] as number,
+            tx * TILE_PX,
+            ty * TILE_PX,
+          );
+      }
+    }
+  }
+
   /**
    * Queues everything visible: one blit per visible chunk, plus sprites for object and overhead
    * tiles in view. `phase` is the global animation phase (for example floor(time / 500)).
@@ -344,6 +449,7 @@ export class ChunkRenderer {
           r.drawBlit(Layer.Ground, canvas, cx * CHUNK_PX, cy * CHUNK_PX);
       }
     }
+    if (this.show.ground) this.drawSea(r, camX, camY, viewW, viewH, phase);
     // Overhead sprites reach up to 32 px above their tile, so scan a few extra rows below the view.
     const tx0 = Math.floor(camX / TILE_PX) - 2;
     const tx1 = Math.floor((camX + viewW) / TILE_PX) + 2;
@@ -366,7 +472,8 @@ export class ChunkRenderer {
         const ax = tx * TILE_PX + 8;
         const ay = ty * TILE_PX + 14;
         const o = chunk.object[i] as number;
-        if (o !== 0 && this.show.objects) {
+        const under = this.world.isFloodedAt(tx, ty);
+        if (o !== 0 && this.show.objects && !under) {
           const anim = this.tileAnim[o - 1] as number;
           const handle =
             anim >= 0

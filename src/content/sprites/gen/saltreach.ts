@@ -395,6 +395,28 @@ function roofCopper(row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
   return toSprite(`tile.roof_copper_${row}${col}`, 'core', ORIGIN_TILE, { base: im });
 }
 
+/** A whitecap on open water in a storm: a broken dash of foam. Drawn over sea tiles, no outline. */
+function whitecap(v: number): SpriteDef {
+  const im = new Img(16, 16);
+  const dashes: [number, number, number][] =
+    v === 0
+      ? [
+          [2, 5, 5],
+          [8, 9, 4],
+          [4, 12, 3],
+        ]
+      : [
+          [6, 3, 4],
+          [1, 8, 4],
+          [9, 12, 5],
+        ];
+  for (const [x, y, w] of dashes) {
+    im.rect(x, y, x + w - 1, y, PALE);
+    im.rect(x + 1, y + 1, x + w - 2, y + 1, WATER[3]);
+  }
+  return toSprite(`fx.whitecap_${v}`, 'core', [0, 0], { base: im });
+}
+
 export function saltreachSprites(): SpriteDef[] {
   return [
     sand(0),
@@ -437,6 +459,8 @@ export function saltreachSprites(): SpriteDef[] {
     shipLantern(),
     farFurnace(),
     gullPerch(),
+    whitecap(0),
+    whitecap(1),
     ...([0, 1] as const).flatMap((row) =>
       (['l', 'm', 'r'] as const).map((col) => roofCopper(row, col)),
     ),

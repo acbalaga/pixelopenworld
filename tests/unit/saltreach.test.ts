@@ -334,3 +334,41 @@ describe('the weather and the music', () => {
     });
   });
 });
+
+describe('the tide mask (POW-M8-04 part C)', () => {
+  const band = (x: number, y: number): number => chunkAt(x, y).tide[idx(x, y)] as number;
+  const all = [...chunks.values()].flatMap((c) => Array.from(c.tide));
+
+  it('bakes the flats and the causeway as band 6, with lower beaches at 7 and pools at 3', () => {
+    const counts = new Map<number, number>();
+    for (const b of all) counts.set(b, (counts.get(b) ?? 0) + 1);
+    for (const b of [6, 7, 3, 1]) expect(counts.get(b) ?? 0, `band ${b}`).toBeGreaterThan(0);
+    for (const b of counts.keys()) expect(b).toBeLessThanOrEqual(9);
+    const cw2 = SALTREACH.roads.nodes['cw2']!;
+    expect(band(cw2.x, cw2.y)).toBe(6);
+  });
+
+  it('keeps Waystones, arrivals and every road node but the causeway dry', () => {
+    for (const w of SALTREACH.waystones) expect(band(w.x, w.y), w.id).toBe(0);
+    for (const a of Object.values(SALTREACH_ARRIVALS)) expect(band(a.x, a.y)).toBe(0);
+    for (const [id, p] of Object.entries(SALTREACH.roads.nodes))
+      if (!(SALTREACH.tideCauseway ?? []).includes(id)) expect(band(p.x, p.y), id).toBe(0);
+  });
+
+  it('keeps Port Brine and its piers dry at the highest tide', () => {
+    const P = AT.portBrine;
+    for (let y = 0; y < PORT_BRINE_SIZE; y += 3)
+      for (let x = 0; x < PORT_BRINE_SIZE; x += 3) expect(band(P.x + x, P.y + y)).toBe(0);
+    const a2 = SALTREACH_ARRIVALS.port_brine_docks;
+    expect(band(a2.x, a2.y)).toBe(0);
+  });
+
+  it('fails the bake when a Waystone stands on a tidal tile', () => {
+    const bad = {
+      ...SALTREACH,
+      waystones: [...SALTREACH.waystones, { id: 'in_the_flats', x: 190, y: 220 }],
+    };
+    const errs = validateRegion(bad, bakeRegion(bad, STAMPS));
+    expect(errs.some((e) => e.includes('tidal'))).toBe(true);
+  });
+});

@@ -1,0 +1,41 @@
+/**
+ * The tide (POW-M8-04 part C, regions/03-saltreach section 3). A pure function of the world tick, so
+ * nothing about it is saved. One in-game minute is 60 sim ticks (a day is 1440 of them in 86400
+ * ticks), so every figure below is in in-game minutes unless it says ticks.
+ */
+export const TIDE_CLOCK = {
+  /** Sim ticks in one in-game minute. */
+  minuteTicks: 60,
+  /**
+   * Minutes from one low to the next: 745, so the tide is low twice in 24 h 50 min and each low
+   * falls about 50 minutes later each day.
+   */
+  periodMinutes: 745,
+  /** Height runs 0 (lowest) to 100 (highest), the middle at 50. */
+  mid: 50,
+  /**
+   * How far the range swells and shrinks over the in-game week (spring and neap), as a share of the
+   * full range: 1 at the spring end (low 0, high 100), `neap` at the neap end (low 30, high 70).
+   */
+  neap: 0.4,
+  /** Tick, within the week, of the spring peak: mid week, so the week's lowest low is never cut off. */
+  springAtDays: 3.5,
+  /** A tile of band `b` floods while the height is at least `b * floodStep`. */
+  floodStep: 10,
+  /** The lowest tide window opens and closes this many in-game minutes either side of the low. */
+  lowestWindowMinutes: 60,
+  /** Lampwick's bell rings this many in-game minutes before the causeway floods. */
+  warnMinutes: 60,
+  /** The causeway's band, and the others the map names. */
+  bands: { causeway: 6, flats: 6, lowerBeach: 7, tidePool: 3, lowest: 1 },
+} as const;
+
+/**
+ * Fishing by the tide (regions/03 section 3). The percent added to a bite's chance at each tide
+ * state. The keys exist and every value is 0 until POW-M8-06 fills them.
+ */
+export const TIDE_FISHING = {
+  /** Within this much of the top or bottom of the range the tide counts as high or low. */
+  nearPct: 20,
+  fishingBitePct: { low: 0, rising: 0, high: 0, falling: 0 },
+} as const;

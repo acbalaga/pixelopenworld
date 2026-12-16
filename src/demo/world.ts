@@ -213,6 +213,8 @@ import { TIME } from '../content/balance/time';
 import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
+import { entityFlooded, nextTurns } from '../sim/tide';
+import { TIDE_STRINGS } from '../content/strings/tide';
 import { DollFactory } from '../render/dollSprite';
 import type { DevOverlay } from '../dev/overlay';
 import { Canvas2DRenderer, Layer } from '../render/renderer';
@@ -318,7 +320,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       fonts: typeof FONTS;
       tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
     }
-  >().then(async (m) => ({ m, atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url }) }));
+  >().then(async (m) => ({
+    m,
+    atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url }),
+  }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
   // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
   // reads them. Offline they come from the service worker's precache.
@@ -1004,7 +1009,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const n = e.comps.node[id];
       const p = e.comps.pos[id];
       const def = n ? NODES[n.kind] : undefined;
-      if (!n || !p || !def) continue;
+      if (!n || !p || !def || entityFlooded(state, id)) continue;
       const sprite = state.worldTick >= n.readyAt ? def.sprite.ready : def.sprite.spent;
       // Feet at the node: centered across, with two px under the sprite's bottom edge (a 12 px icon
       // lands where it always did; a tall tree stands on its own trunk).
@@ -1249,6 +1254,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const f = e.comps.fixture[id];
       const p = e.comps.pos[id];
       const def = f ? FIXTURES[f.kind] : undefined;
+      // Under the tide a fixture is hidden until the tile dries (POW-M8-04 part C).
+      if (entityFlooded(state, id)) continue;
       if (f && p && def?.type === 'plot' && def.plot !== undefined) {
         drawPlot(
           def.plot,
@@ -2218,6 +2225,27 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'stallOpened') stallSheet.open(e.stall);
               else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
               else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
+              // The tide (POW-M8-04 part C): the bells and the washed-up line go to System.
+              else if (e.type === 'tideBell')
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text:
+                    e.bell === 'harbor'
+                      ? TIDE_STRINGS.harborBell[e.kind === 'high' ? 'high' : 'low']
+                      : TIDE_STRINGS.lampwickBell[e.kind === 'warn' ? 'warn' : 'flood'],
+                });
+              else if (e.type === 'tideStranded' && e.who === who)
+                router.post({ lane: 'chat', channel: 'system', text: TIDE_STRINGS.stranded });
+              else if (e.type === 'fixtureUsed' && e.who === who && e.kind === 'fixture.tide_board')
+                notices.toast(
+                  nextTurns(state.worldTick, 2)
+                    .map((t) =>
+                      TIDE_STRINGS.board[t.kind].replace('{time}', clockView(t.tick).hhmm),
+                    )
+                    .join(' '),
+                  e.kind,
+                );
               // World events (M5-11): announced and begun in the System channel.
               else if (e.type === 'worldEventSoon') {
                 const t = EVENT_STRINGS.soon[e.kind];
@@ -2780,6 +2808,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           roomAt(Math.floor(pxX / TILE_PX), Math.floor((pxY - 1) / TILE_PX)) === null;
         const sky: Weather = outdoors ? currentWeather(state) : 'clear';
         weatherFx.update(dt, sky, renderer.width, renderer.height, now);
+        chunkRenderer.storm = state.region === 'saltreach' && sky === 'storm';
         if (outdoors) {
           const gx = camera.x + shake.x;
           const gy = camera.y + shake.y;
@@ -2809,6 +2838,26 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               sky2.haze.alpha,
             );
           const level = lightLevel(state.worldTick);
+          // The lighthouse lamp turns at night and in storms (POW-M8-04 part C): a beam of glows
+          // swept round it, one turn every few seconds.
+          if (state.region === 'saltreach' && (level > 0 || sky === 'storm')) {
+            const lamp = LIGHTS.tiles['tile.lighthouse_lamp'];
+            const turn = (now / 3200) * Math.PI * 2;
+            const k = Math.max(level, 0.7);
+            if (lamp)
+              lightIndex.forVisible(gx, gy, renderer.width, renderer.height, 200, (l) => {
+                if (l.def !== lamp) return;
+                for (let i = 1; i <= 5; i++)
+                  renderer.drawLight(
+                    Layer.Grade,
+                    l.x + Math.cos(turn) * i * 26,
+                    l.y + Math.sin(turn) * i * 26,
+                    16 + i * 4,
+                    PALETTE[lamp.color] as string,
+                    0.32 * k * (1 - i / 7),
+                  );
+              });
+          }
           if (level > 0) {
             const glow = (
               x: number,

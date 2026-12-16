@@ -31,6 +31,7 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
             c.overhead.buffer,
             c.collision.buffer,
             c.elevation.buffer,
+            c.tide.buffer,
           ]);
           break;
         }

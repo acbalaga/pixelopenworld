@@ -8,6 +8,7 @@ import {
   type Weather,
 } from '../content/balance/time';
 import { TIDE } from '../content/balance/dungeons';
+import { LANTERN_BALANCE } from '../content/balance/lanterns';
 import { roomAt } from '../content/world/rooms';
 import { weatherFor, withMorning } from '../content/world/weather';
 import type { SimState } from './state';
@@ -48,6 +49,11 @@ export const DAY_TICKS = DAY_MINUTES * TIME.ticksPerMinute;
 export function dayIndex(tick: number): number {
   const cycleTicks = CYCLE_MIN * TIME.ticksPerMinute;
   return Math.floor((tick + TIME.startMinute * TIME.ticksPerMinute) / cycleTicks);
+}
+
+/** The in-game week a tick falls in. A week begins at dawn of every seventh day. */
+export function weekOf(tick: number): number {
+  return Math.floor(dayIndex(tick) / LANTERN_BALANCE.weekDays);
 }
 
 /** The season a tick falls in: seven in-game days each, four seasons a year. */

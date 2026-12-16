@@ -1,5 +1,8 @@
 import { NB } from '../../shared/autotile';
+import { TIDE_CLOCK } from '../../content/balance/tide';
 import { CHUNK_TILES, Solid, tileIndex, type Chunk } from './chunk';
+
+const TIDE_FLOOD_STEP = TIDE_CLOCK.floodStep;
 
 /** Floor division that rounds toward negative infinity, for negative tile coordinates. */
 export function floorDiv(a: number, b: number): number {
@@ -14,6 +17,12 @@ function chunkKey(cx: number, cy: number): number {
 /** A set of loaded chunks with tile-level queries. */
 export class TileWorld {
   private chunks = new Map<number, Chunk>();
+  /**
+   * The tide height now (0 to 100), set once a tick by the tide system from the world tick. A tile
+   * of tide band b is flooded while this is at least b * 10, and then reads as water. Below 0 means
+   * no tide is set, so no tile is flooded (tools and tests that never run the sim).
+   */
+  tideHeight = -1;
 
   constructor(chunks: Iterable<Chunk> = []) {
     for (const c of chunks) this.set(c);
@@ -67,10 +76,37 @@ export class TileWorld {
     return t ? (t.c.ground[t.i] as number) : fallback;
   }
 
-  /** Collision value at a tile. Outside the loaded world counts as solid so nothing walks off the map. */
+  /**
+   * Collision value at a tile. Outside the loaded world counts as solid so nothing walks off the
+   * map. A flooded tidal tile reads as water, so walking, spawning and aiming all see it shut.
+   */
   solidAt(tx: number, ty: number): number {
     const t = this.at(tx, ty);
+    if (!t) return Solid.Full;
+    const v = t.c.collision[t.i] as number;
+    if (v === Solid.None) {
+      const band = t.c.tide[t.i] as number;
+      if (band !== 0 && this.tideHeight >= band * TIDE_FLOOD_STEP) return Solid.Water;
+    }
+    return v;
+  }
+
+  /** Collision value ignoring the tide: what a tile is at low water. */
+  lowSolidAt(tx: number, ty: number): number {
+    const t = this.at(tx, ty);
     return t ? (t.c.collision[t.i] as number) : Solid.Full;
+  }
+
+  /** Tide band of a tile (0 when it never floods, or outside the loaded world). */
+  tideBandAt(tx: number, ty: number): number {
+    const t = this.at(tx, ty);
+    return t ? (t.c.tide[t.i] as number) : 0;
+  }
+
+  /** True while a tidal tile is under water at the tide height last set. */
+  isFloodedAt(tx: number, ty: number): boolean {
+    const band = this.tideBandAt(tx, ty);
+    return band !== 0 && this.tideHeight >= band * TIDE_FLOOD_STEP;
   }
 
   /**

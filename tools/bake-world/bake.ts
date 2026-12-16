@@ -121,6 +121,8 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   }
   // 2. Terrain, cliffs, rivers, roads. Each skips what an earlier step protected.
   fillTerrain(spec, g);
+  // A stamp is built, not flooded: the tide mask never reaches under one.
+  for (let i = 0; i < g.tide.length; i++) if (g.has(i, Protect.Stamp)) g.tide[i] = 0;
   fillCliffs(g);
   carveRivers(spec, g);
   const { bridgeTiles } = carveRoads(spec, g);

@@ -285,6 +285,50 @@ export const SALTREACH_PIER_PARTS = PIER_PARTS.map((p) => ({
 
 const { biomes, elevation } = masks();
 
+/** Road nodes of the causeway, which the tide may cover: the flats from Port Brine's south road to Lampwick. */
+export const CAUSEWAY_NODES = ['pb_s', 'cw1', 'cw2', 'cw3', 'cw4'] as const;
+
+/**
+ * The tide mask (POW-M8-04 part C, regions/03 section 3), one digit per 8 x 8 tiles. The flats and
+ * the causeway are band 6, the lower beaches 7 (a few of them tide pools at 3, and two spots by the
+ * Tidewell at 1, open only at the lowest tides). Never under a Waystone, an arrival or a road node
+ * but the causeway's, and never at Port Brine, whose south road stays dry as far as the flats.
+ */
+function tideMask(bio: readonly string[]): string[] {
+  const rows = bio.length;
+  const at = (x: number, y: number): string => bio[y]?.[x] ?? '';
+  const keep = new Set<string>();
+  const cellOf = (p: { x: number; y: number }): string =>
+    `${Math.floor(p.x / 8)},${Math.floor(p.y / 8)}`;
+  for (const w of WAYSTONES['saltreach'] ?? []) keep.add(cellOf(w));
+  for (const a of Object.values(SALTREACH_ARRIVALS)) keep.add(cellOf(a));
+  for (const [id, n] of Object.entries(nodes))
+    if (!(CAUSEWAY_NODES as readonly string[]).includes(id)) keep.add(cellOf(n));
+  keep.add(cellOf(nodes.pb_s));
+  const out: string[] = [];
+  for (let y = 0; y < rows; y++) {
+    let r = '';
+    for (let x = 0; x < 48; x++) {
+      const here = at(x, y);
+      const nb = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
+      let b = '0';
+      const portBrine = x >= 16 && x <= 31 && y >= 12 && y <= 24;
+      if (!keep.has(`${x},${y}`) && !portBrine) {
+        if (here === 't') b = nb.includes('x') && hash(x, y, 1, 404) % 4 === 0 ? '1' : '6';
+        else if (
+          (here === 'd' || here === 's') &&
+          nb.includes('x') &&
+          nb.filter((c) => c !== 'x' && c !== '').length >= 2
+        )
+          b = hash(x, y, 7, 909) % 5 === 0 ? '3' : '7';
+      }
+      r += b;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
 /** The six Waystones' tiles, from the stamps that stand them (waystones.ts holds the same tiles). */
 export const SALTREACH_STONES = {
   harbor_square: { x: AT.portBrine.x + PORT_BRINE_STONE.x, y: AT.portBrine.y + PORT_BRINE_STONE.y },
@@ -361,6 +405,9 @@ export const SALTREACH: RegionSpec = {
     },
     { id: 'pier_lamp', x: AT.piers.x + PIER_LAMP_FOOT.x, y: AT.piers.y + PIER_LAMP_FOOT.y },
   ],
+  tide: tideMask(biomes),
+  tideCauseway: [...CAUSEWAY_NODES],
+  arrivals: Object.entries(SALTREACH_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   landmarkHeights: { harbor_bell_tower: 10, market_hall_roof: 8, pier_lamp: 9 },
   wakePoints: [],
   waystones: (WAYSTONES['saltreach'] ?? []).filter((w) => !w.built),

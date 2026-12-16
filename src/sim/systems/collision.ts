@@ -10,6 +10,10 @@ export interface CollisionGrid {
   solidAt(tx: number, ty: number): number;
   /** Terrain id of a tile, where the world knows it (mounts read speed from it, M6-06). */
   terrainAt?(tx: number, ty: number, fallback?: number): number;
+  /** Collision value ignoring the tide, where the world has one (POW-M8-04 part C). */
+  lowSolidAt?(tx: number, ty: number): number;
+  /** Tide band of a tile: 0 never floods, 1 to 9 floods at band * 10 tide height. */
+  tideBandAt?(tx: number, ty: number): number;
 }
 
 /** An axis aligned box in sub-pixel units. `x`, `y` is the top left corner. */

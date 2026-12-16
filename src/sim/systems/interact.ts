@@ -1,4 +1,5 @@
 import { MOVEMENT as M } from '../../content/balance/movement';
+import { entityFlooded } from '../tide';
 import { dirStep, SUBPX } from '../kernel/fixed';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import type { SimState } from '../state';
@@ -24,6 +25,8 @@ export function contextTarget(state: SimState, who: EntityId): EntityId | null {
   let bestAhead = Infinity;
   for (const id of query(state.entities, 'interactable', 'pos')) {
     if (id === who) continue;
+    // A fixture on a flooded tile is hidden and cannot be used (POW-M8-04 part C).
+    if (entityFlooded(state, id)) continue;
     const q = getComp(state.entities, id, 'pos');
     if (!q) continue;
     const dx = q.x - p.x;
