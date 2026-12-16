@@ -12,6 +12,8 @@ export const TIDE_STRINGS = {
   },
   /** The avatar is moved out of a flooding tile. */
   stranded: 'The water rises round your feet and carries you back to dry ground. You are winded.',
+  /** Out of breath in the shallows: carried to the nearest dry ground. */
+  washedAshore: 'You tire in the water and the swell carries you to the shore. You are winded.',
   /** The tide board in Harbor Square: the next two turns. */
   board: {
     title: 'Tide board',

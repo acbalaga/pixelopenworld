@@ -214,6 +214,8 @@ import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
+import { isSwimming } from '../sim/swim';
+import { SWIM } from '../content/balance/swim';
 import { TIDE_STRINGS } from '../content/strings/tide';
 import { DollFactory } from '../render/dollSprite';
 import type { DevOverlay } from '../dev/overlay';
@@ -1908,6 +1910,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   /** Hit sparks at the thing being worked: render only, off under reduced motion. */
   const sparks: { x: number; y: number; born: number }[] = [];
 
+  const swimFrames = {
+    ring: [0, 1].map((v) => atlas.frame(`fx.swim_ring_${v}`, 'base')),
+    wave: [0, 1].map((v) => atlas.frame(`fx.swim_wave_${v}`, 'base')),
+  };
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
     const f = state.entities.comps.fighter[id];
     const v = state.entities.comps.vel[id];
@@ -1942,14 +1948,23 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // A creature winding up an attack flashes: the telegraph for close strikes.
     const winding = f?.team === 1 && f.state === 'attack' && telegraphOf(state, id) !== null;
     const blink = feedback.flashing(id, now) || (winding && Math.floor(now / 90) % 2 === 0);
+    // Swimming: the body bobs on a two-phase stroke, the water hides the legs to the waist and a
+    // ripple spreads from the feet (POW-M8-05). The doll layers are one sprite, so the waist line
+    // is the water strip drawn over the lower body, not a clipped redraw.
+    const swim = id === who && isSwimming(state, id);
+    const stroke = Math.floor(now / (SWIM.strokeTicks * (1000 / 30))) % 2;
     renderer.drawSprite(
       Layer.Objects,
       atlas.animFrame(a, t),
       x,
-      y,
+      swim ? y + 4 - stroke : y,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
     );
+    if (swim) {
+      renderer.drawSprite(Layer.Detail, swimFrames.ring[stroke] as number, x, y, false, 0.8);
+      renderer.drawSprite(Layer.Objects, swimFrames.wave[stroke] as number, x, y + 6, false, 1);
+    }
   };
 
   // Auto flight: the slice's fixed loop, or a back and forth sweep across any other region.
@@ -2236,7 +2251,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                       : TIDE_STRINGS.lampwickBell[e.kind === 'warn' ? 'warn' : 'flood'],
                 });
               else if (e.type === 'tideStranded' && e.who === who)
-                router.post({ lane: 'chat', channel: 'system', text: TIDE_STRINGS.stranded });
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: e.cause === 'swim' ? TIDE_STRINGS.washedAshore : TIDE_STRINGS.stranded,
+                });
               else if (e.type === 'fixtureUsed' && e.who === who && e.kind === 'fixture.tide_board')
                 notices.toast(
                   nextTurns(state.worldTick, 2)

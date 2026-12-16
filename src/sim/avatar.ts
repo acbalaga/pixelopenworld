@@ -1,4 +1,5 @@
 import { setTactics } from './tactics/rules';
+import { isSwimming } from './swim';
 import { startPatrol } from './patrol/rules';
 import { stopPatrol } from './patrol/state';
 import { queueChatCommand } from './chat/engine';
@@ -110,6 +111,26 @@ export function createAvatar(
   return id;
 }
 
+/** Commands that do nothing while the avatar swims. Eating and using items stay allowed. */
+const SWIM_BLOCKED: ReadonlySet<string> = new Set([
+  'attack',
+  'dodge',
+  'technique',
+  'guard',
+  'interact',
+  'reel',
+  'craft',
+  'cook',
+  'craftStep',
+  'craftPoint',
+  'craftHold',
+  'farm',
+  'pen',
+  'tame',
+  'perform',
+  'work',
+]);
+
 /** Applies a command to the avatar entity `who`. */
 export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): void {
   const a = state.entities.comps.avatar[who];
@@ -120,6 +141,10 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
     a.intent = c.dir;
     a.full = c.dir !== null && c.full === true;
     return;
+  }
+  // In the water the hands are busy: no fighting, gathering, crafting, tending or riding (POW-M8-05).
+  if (SWIM_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) {
+    if (isSwimming(state, who)) return;
   }
   applyItemCommand(state, who, c);
   if (c.type === 'interact') {

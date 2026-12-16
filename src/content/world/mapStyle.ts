@@ -94,6 +94,7 @@ export function terrainCell(id: number): number {
       return Cell.Dirt;
     case Terrain.Water:
     case Terrain.Sea:
+    case Terrain.Shallows:
       return Cell.Water;
     case Terrain.Cobble:
       return Cell.Cobble;

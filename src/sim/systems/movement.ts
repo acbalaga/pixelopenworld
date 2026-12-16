@@ -4,9 +4,13 @@ import { COMBAT } from '../../content/balance/combat';
 import { Dir, dirStep, type Direction } from '../kernel/fixed';
 import { getComp, query } from '../kernel/entities';
 import type { SimState } from '../state';
-import { moveBoxSolid, type Box } from './collision';
+import { moveBoxSolid, type Box, type CollisionGrid } from './collision';
+import { Solid } from '../world/chunk';
+import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
 import { applyMods, hasStatus, statusMods } from '../mods';
+import { isSwimming, swimSpeedPct } from '../swim';
+import { pointsOf } from '../skills';
 
 /** Target velocity for a direction at a cardinal speed. Diagonals use 1/sqrt(2), so they are not faster. */
 export function targetVelocity(dir: Direction | null, speed: number): { x: number; y: number } {
@@ -33,6 +37,21 @@ export function facingFor(dir: Direction, current: Direction): Direction {
 
 /** A grid with nothing in it, for bodies that pass over or under the tiles. */
 const NO_TILES = { solidAt: (): number => 0 };
+
+const LAND_GRIDS = new WeakMap<object, CollisionGrid>();
+
+/** The world as a land creature sees it: the shallows read as water. Cached per world. */
+function landGrid(w: CollisionGrid): CollisionGrid {
+  let g = LAND_GRIDS.get(w);
+  if (!g) {
+    g = {
+      solidAt: (tx, ty) =>
+        w.terrainAt?.(tx, ty, 0) === Terrain.Shallows ? Solid.Water : w.solidAt(tx, ty),
+    };
+    LAND_GRIDS.set(w, g);
+  }
+  return g;
+}
 
 /** Solid bodies other than `self`, as boxes in sub-pixel units. */
 function solidBoxes(state: SimState, self: number): Box[] {
@@ -62,7 +81,10 @@ export function nudge(
   if (!p || !b || (dx === 0 && dy === 0)) return { x: 0, y: 0 };
   const from: Box = { x: p.x - (b.w >> 1), y: p.y - b.h, w: b.w, h: b.h };
   // Bodies that pass (flyers, a burrower underground) ignore tiles but still push on bodies.
-  const grid = b.pass ? NO_TILES : state.world;
+  // Land creatures never wade into the shallows; the avatar and fellow walkers (who swim) may.
+  const world =
+    state.world && !getComp(state.entities, id, 'avatar') ? landGrid(state.world) : state.world;
+  const grid = b.pass ? NO_TILES : world;
   const to = grid
     ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))
     : { ...from, x: from.x + dx, y: from.y + dy };
@@ -87,9 +109,14 @@ export function movementSystem(state: SimState): void {
     if (!a || !v || !pools) continue;
     if (f && f.hitstop > 0) continue;
 
+    const swimming = isSwimming(state, id);
     a.fullTicks = a.intent !== null && a.full ? a.fullTicks + 1 : 0;
     const sprint =
-      a.fullTicks >= M.sprintHoldTicks && !a.winded && pools.sta > 0 && (!f || f.state === 'idle');
+      !swimming &&
+      a.fullTicks >= M.sprintHoldTicks &&
+      !a.winded &&
+      pools.sta > 0 &&
+      (!f || f.state === 'idle');
     if (sprint) {
       a.sprinting = true;
       pools.sta = Math.max(0, pools.sta - M.sprintDrain);
@@ -116,7 +143,9 @@ export function movementSystem(state: SimState): void {
         hasStatus(state, id, 'rooted');
       const swing = state_ === 'attack' ? COMBAT.attackMoveFactor : guardWalkPct(state, id);
       const base = a.sprinting ? Math.round((M.walkSpeed * M.sprintFactor256) / 256) : M.walkSpeed;
-      const ride = mountSpeed(state, id);
+      const ride = swimming
+        ? Math.round((M.walkSpeed * swimSpeedPct(pointsOf(state, id, 'skill.athletics'))) / 100)
+        : mountSpeed(state, id);
       const speed = applyMods(
         Math.round(((ride ?? base) * swing) / 100),
         'moveSpeed',

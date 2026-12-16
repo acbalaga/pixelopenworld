@@ -1,6 +1,6 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
 import { FILL_BIOMES, CLIFF_TILES } from '../../../src/content/world/fill';
-import { tilesetId } from '../../../src/content/world/tileset';
+import { Terrain, tilesetId } from '../../../src/content/world/tileset';
 import { BakeError } from '../../../src/sim/world/bakeError';
 import { Grid, Protect } from '../grid';
 
@@ -10,7 +10,7 @@ export const MASK_CELL = 8;
 /** Checks a mask grid has the size the region asks for. Names the first bad row. */
 function checkMask(
   spec: RegionSpec,
-  name: 'biomes' | 'elevation' | 'tide',
+  name: 'biomes' | 'elevation' | 'tide' | 'shallows',
   rows: readonly string[],
 ): void {
   const src = `region ${spec.id} spec`;
@@ -32,6 +32,7 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
   checkMask(spec, 'biomes', spec.biomes);
   checkMask(spec, 'elevation', spec.elevation);
   if (spec.tide) checkMask(spec, 'tide', spec.tide);
+  if (spec.shallows) checkMask(spec, 'shallows', spec.shallows);
   const src = `region ${spec.id} spec`;
   for (let cy = 0; cy < spec.biomes.length; cy++) {
     const row = spec.biomes[cy] as string;
@@ -49,13 +50,18 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
       const t = spec.tide?.[cy]?.[cx];
       if (t !== undefined && !/^[0-9]$/.test(t))
         throw new BakeError(src, 'tide', `'${t}' is not a digit`, { x: cx, y: cy });
+      const shallowsCell = spec.shallows?.[cy]?.[cx];
       const tideCell = t === undefined ? undefined : Number(t);
       for (let y = cy * MASK_CELL; y < (cy + 1) * MASK_CELL; y++)
         for (let x = cx * MASK_CELL; x < (cx + 1) * MASK_CELL; x++) {
           const i = g.at(x, y);
           g.elevation[i] = Number(e);
           if (tideCell !== undefined) g.tide[i] = tideCell;
-          if (g.ground[i] === 0) g.ground[i] = biome.ground;
+          if (g.ground[i] === 0)
+            g.ground[i] =
+              biome.ground === Terrain.Sea && shallowsCell === '1'
+                ? Terrain.Shallows
+                : biome.ground;
         }
     }
   }

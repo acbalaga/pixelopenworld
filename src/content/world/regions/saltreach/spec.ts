@@ -329,6 +329,25 @@ function tideMask(bio: readonly string[]): string[] {
   return out;
 }
 
+/**
+ * The shallows mask (POW-M8-05 part A): sea cells that touch land, including at a corner, so a
+ * ring of swimmable water runs round the coast and every islet. Open sea stays deep.
+ */
+function shallowsMask(bio: readonly string[]): string[] {
+  const at = (x: number, y: number): string => bio[y]?.[x] ?? 'x';
+  return bio.map((row, y) => {
+    let r = '';
+    for (let x = 0; x < row.length; x++) {
+      let b = '0';
+      if (at(x, y) === 'x')
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy) !== 'x') b = '1';
+      r += b;
+    }
+    return r;
+  });
+}
+
 /** The six Waystones' tiles, from the stamps that stand them (waystones.ts holds the same tiles). */
 export const SALTREACH_STONES = {
   harbor_square: { x: AT.portBrine.x + PORT_BRINE_STONE.x, y: AT.portBrine.y + PORT_BRINE_STONE.y },
@@ -406,6 +425,7 @@ export const SALTREACH: RegionSpec = {
     { id: 'pier_lamp', x: AT.piers.x + PIER_LAMP_FOOT.x, y: AT.piers.y + PIER_LAMP_FOOT.y },
   ],
   tide: tideMask(biomes),
+  shallows: shallowsMask(biomes),
   tideCauseway: [...CAUSEWAY_NODES],
   arrivals: Object.entries(SALTREACH_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   landmarkHeights: { harbor_bell_tower: 10, market_hall_roof: 8, pier_lamp: 9 },

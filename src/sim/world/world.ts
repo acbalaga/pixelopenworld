@@ -1,5 +1,6 @@
 import { NB } from '../../shared/autotile';
 import { TIDE_CLOCK } from '../../content/balance/tide';
+import { Terrain } from '../../content/world/tileset';
 import { CHUNK_TILES, Solid, tileIndex, type Chunk } from './chunk';
 
 const TIDE_FLOOD_STEP = TIDE_CLOCK.floodStep;
@@ -116,6 +117,9 @@ export class TileWorld {
   neighborMask(tx: number, ty: number, terrain: number): number {
     const same = (dx: number, dy: number): boolean => {
       const t = this.terrainAt(tx + dx, ty + dy, terrain);
+      // The sea and its shallows are one body of water, so neither foams where it meets the other.
+      if (t === Terrain.Shallows && terrain === Terrain.Sea) return true;
+      if (t === Terrain.Sea && terrain === Terrain.Shallows) return true;
       return t === 0 || t === terrain;
     };
     return (

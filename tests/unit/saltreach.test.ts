@@ -1,3 +1,4 @@
+import { Terrain } from '../../src/content/world/tileset';
 import { describe, expect, it } from 'vitest';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import {
@@ -41,6 +42,7 @@ const chunkAt = (x: number, y: number): Chunk => {
 };
 const idx = (x: number, y: number): number => (y % CHUNK_TILES) * CHUNK_TILES + (x % CHUNK_TILES);
 const solid = (x: number, y: number): number => chunkAt(x, y).collision[idx(x, y)] as number;
+const ground = (x: number, y: number): number => chunkAt(x, y).ground[idx(x, y)] as number;
 const open = (x: number, y: number): boolean =>
   x >= 0 && y >= 0 && x < W && y < H && !blocks(solid(x, y));
 const objects = [...chunks.values()].flatMap((c) =>
@@ -171,7 +173,7 @@ describe('the land, the coast and the way between', () => {
       expect(from.has(r.y * W + r.x), `${r.x},${r.y}`).toBe(true);
   });
 
-  it('puts every dock site on open land with the sea within three tiles', () => {
+  it('puts every dock site on open land with the sea or its shallows within three tiles', () => {
     for (const [id, p] of Object.entries(SALTREACH_DOCK_SITES)) {
       expect(open(p.x, p.y), id).toBe(true);
       let sea = false;
@@ -179,7 +181,8 @@ describe('the land, the coast and the way between', () => {
         for (let dx = -3; dx <= 3 && !sea; dx++) {
           const x = p.x + dx;
           const y = p.y + dy;
-          if (x >= 0 && y >= 0 && x < W && y < H) sea = solid(x, y) === Solid.Water;
+          if (x >= 0 && y >= 0 && x < W && y < H)
+            sea = solid(x, y) === Solid.Water || ground(x, y) === Terrain.Shallows;
         }
       expect(sea, id).toBe(true);
     }

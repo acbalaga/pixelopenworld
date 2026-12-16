@@ -193,6 +193,18 @@ export const SFX: readonly SfxDef[] = [
   },
   {
     ...base,
+    id: 'sfx.splash',
+    wave: 'noise',
+    sustain: 0.05,
+    decay: 0.16,
+    freq: 700,
+    slide: -0.45,
+    lowpass: 0.45,
+    gain: 0.3,
+    variance: 0.2,
+  },
+  {
+    ...base,
     id: 'sfx.hit_light',
     wave: 'noise',
     sustain: 0.03,

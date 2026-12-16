@@ -235,7 +235,8 @@ describe('stranding', () => {
     const { s, me } = strip();
     const hp = getComp(s.entities, me, 'pools')!.hp;
     const items = JSON.stringify(getComp(s.entities, me, 'inventory'));
-    expect(getComp(s.entities, me, 'pools')!.sta).toBeGreaterThan(0);
+    // With stamina in the bar a flooding tile starts a swim (swim.test.ts). With none, it strands.
+    getComp(s.entities, me, 'pools')!.sta = 0;
     s.worldTick = risesTo(60);
     clearEvents(s.events);
     tideSystem(s);
@@ -248,6 +249,7 @@ describe('stranding', () => {
 
   it('never lands across open sea it could not have walked to', () => {
     const { s, me } = strip({ water: [10, 11, 12] });
+    getComp(s.entities, me, 'pools')!.sta = 0;
     s.worldTick = risesTo(60);
     tideSystem(s);
     expect(tileOfAvatar(s, me)).toEqual({ x: 0, y: 10 });
@@ -267,6 +269,7 @@ describe('stranding', () => {
   it('is the same offline as online for a still avatar across a tide turn', () => {
     const run = (online: boolean): { x: number; y: number; sta: number; h: number } => {
       const { s, me, w } = strip();
+      getComp(s.entities, me, 'pools')!.sta = 0;
       const t0 = risesTo(60) - 400;
       const t1 = t0 + 2 * TIDE_HALF_TICKS;
       const at = (t: number): void => {

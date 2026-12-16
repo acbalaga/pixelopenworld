@@ -22,6 +22,7 @@ const specSchema = z
     biomes: z.array(z.string()),
     elevation: z.array(z.string()),
     tide: z.array(z.string()).optional(),
+    shallows: z.array(z.string()).optional(),
     roads: z
       .object({
         nodes: z.record(id, point),

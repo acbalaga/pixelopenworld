@@ -1,3 +1,4 @@
+import { Terrain } from '../../content/world/tileset';
 import type { CollisionGrid } from '../systems/collision';
 import { blocks } from '../systems/collision';
 
@@ -63,6 +64,7 @@ export function findPath(
       const goal = nx === to.x && ny === to.y;
       // A Traveler never walks a tidal tile, flooded or not (POW-M8-04 part C).
       if ((grid.tideBandAt?.(nx, ny) ?? 0) !== 0) continue;
+      if (grid.terrainAt?.(nx, ny, 0) === Terrain.Shallows) continue;
       if (!goal && blocks(grid.solidAt(nx, ny))) continue;
       const g = cur.g + 1;
       const k = key(nx, ny);

@@ -1,3 +1,4 @@
+import { Terrain } from '../../content/world/tileset';
 import { findSpawner } from '../../content/registry';
 import { SPAWNS } from '../../content/balance/world';
 import { spawnCreature } from '../combat/enemy';
@@ -70,8 +71,11 @@ export function spawnerSystem(state: SimState): void {
       const y =
         Math.round(p.y / SUBPX) +
         (def.radius > 0 ? int(state.rng.world, -def.radius, def.radius + 1) : 0);
-      if (state.world && state.world.solidAt(Math.floor(x / 16), Math.floor((y - 4) / 16)) !== 0)
-        continue;
+      const tx = Math.floor(x / 16);
+      const ty = Math.floor((y - 4) / 16);
+      if (state.world && state.world.solidAt(tx, ty) !== 0) continue;
+      // Land creatures stay out of the shallows (POW-M8-05).
+      if (state.world?.terrainAt?.(tx, ty, 0) === Terrain.Shallows) continue;
       const c = def.boss
         ? spawnBoss(state, def.boss, x, y, id)
         : spawnCreature(state, def.creature, x, y, id);

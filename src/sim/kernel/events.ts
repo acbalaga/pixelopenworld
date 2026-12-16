@@ -53,8 +53,9 @@ export type SimEvent =
   | { type: 'pathEarned'; who: number; path: string }
   | { type: 'pathWorn'; who: number; path: string; on: boolean }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
-  | { type: 'tideStranded'; who: number }
+  | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
   | { type: 'tideSplash'; x: number; y: number }
+  | { type: 'swimSplash'; who: number; enter: boolean }
   | { type: 'tideBell'; bell: 'harbor' | 'lampwick'; kind: 'low' | 'high' | 'warn' | 'flood' }
   | { type: 'lanternHung'; who: number; x: number; y: number; hung: number }
   | { type: 'lanternTakenDown'; who: number; x: number; y: number }

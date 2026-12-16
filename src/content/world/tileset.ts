@@ -15,6 +15,8 @@ export const Terrain = {
   WetSand: 8,
   Salt: 9,
   Sea: 10,
+  // Shallows (POW-M8-05): sea the avatar can swim, painted by a region's shallows mask.
+  Shallows: 11,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -65,6 +67,14 @@ export const TERRAINS: readonly TerrainInfo[] = [
     collision: 'water',
     bases: ['tile.sand_0', 'tile.sand_1'],
     overlay: { sprite: 'auto.surf', phases: 2 },
+  },
+  // Shallows: light water over sand. Walkable, and walking in starts a swim (src/sim/swim.ts).
+  {
+    id: Terrain.Shallows,
+    key: 'shallows',
+    collision: 'none',
+    bases: ['tile.sand_0', 'tile.sand_1'],
+    overlay: { sprite: 'auto.shallows', phases: 2 },
   },
 ];
 
@@ -297,6 +307,7 @@ export const TILE_FLAGS: Readonly<Record<string, readonly TileFlag[]>> = {
 export const TERRAIN_FLAGS: Readonly<Record<number, readonly TileFlag[]>> = {
   [Terrain.Water]: ['water'],
   [Terrain.Sea]: ['water'],
+  [Terrain.Shallows]: ['water'],
 };
 
 /** True if the tile definition id carries the flag. */

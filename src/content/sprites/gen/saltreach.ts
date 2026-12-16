@@ -375,6 +375,68 @@ function seaSource(): SpriteDef {
   return toSprite('tile.sea', 'core', [0, 0], frames);
 }
 
+/**
+ * Shallows: light water over the sand. Most of the tile is a pale blue with foam flecks that move
+ * between two phases, and a scatter of holes lets the sand base show through, so it reads as water
+ * you can see the bottom of. The rim is the blob autotile's edge, so it follows the shore.
+ */
+function shallowsSource(): SpriteDef {
+  const frames: Record<string, Img> = {};
+  for (const phase of [0, 1]) {
+    const r = rng(1330);
+    const im = new Img(16, 16);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const sandy = r() < 0.1;
+        if (!sandy) im.set(x, y, (x * 3 + y * 7) % 11 === 0 ? WATER[3] : WATER[2]);
+      }
+    for (let k = 0; k < 5; k++) {
+      const x = Math.floor(r() * 12);
+      const y = Math.floor(r() * 15);
+      im.rect(x + phase * 2, y, x + phase * 2 + 2, y, PALE);
+    }
+    frames[`flow_${phase}`] = im;
+  }
+  return toSprite('tile.shallows', 'core', [0, 0], frames);
+}
+
+/**
+ * The water the avatar swims in, drawn over the lower body: an opaque strip that hides the legs
+ * to the waist, with a foam crest whose waves swap between two phases (the stroke).
+ */
+function swimWave(v: number): SpriteDef {
+  const im = new Img(16, 13);
+  im.rect(0, 2, 15, 12, WATER[2]);
+  im.rect(0, 8, 15, 12, WATER[1]);
+  for (let x = 0; x < 16; x++) {
+    const up = (x + v * 2) % 4 < 2;
+    im.set(x, up ? 0 : 1, PALE);
+    im.set(x, up ? 1 : 2, WATER[3]);
+  }
+  for (let x = 1 + v; x < 15; x += 4) {
+    im.set(x, 5, WATER[3]);
+    im.set((x + 2) % 16, 9, WATER[2]);
+  }
+  return toSprite(`fx.swim_wave_${v}`, 'core', [8, 12], { base: im });
+}
+
+/** A ripple ring that spreads from the swimmer: a broken ellipse, wider on the second phase. */
+function swimRing(v: number): SpriteDef {
+  const rx = 7 + v * 3;
+  const ry = 3 + v * 1;
+  const im = new Img(24, 12);
+  for (let a = 0; a < 48; a++) {
+    if (a % 6 === 5) continue;
+    const t = (a / 48) * Math.PI * 2;
+    im.set(
+      12 + Math.round(Math.cos(t) * rx),
+      6 + Math.round(Math.sin(t) * ry),
+      v === 0 ? PALE : WATER[3],
+    );
+  }
+  return toSprite(`fx.swim_ring_${v}`, 'core', [12, 6], { base: im });
+}
+
 /** The Market Hall's copper roof: standing seams in a warm orange, a bright ridge, a dark eave. */
 function roofCopper(row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
   const t = FLAME;
@@ -431,6 +493,16 @@ export function saltreachSprites(): SpriteDef[] {
       frames: ['flow_0', 'flow_1'],
       rim: PALE,
     }),
+    autotileSprite({
+      id: 'auto.shallows',
+      source: shallowsSource(),
+      frames: ['flow_0', 'flow_1'],
+      rim: PALE,
+    }),
+    swimWave(0),
+    swimWave(1),
+    swimRing(0),
+    swimRing(1),
     duneGrass(0),
     duneGrass(1),
     heather(0),

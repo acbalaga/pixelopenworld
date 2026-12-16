@@ -57,6 +57,8 @@ export function sfxFor(
       return 'sfx.chime';
     case 'dodgeStarted':
       return 'sfx.step';
+    case 'swimSplash':
+      return e.who === playerId ? 'sfx.splash' : null;
     case 'denied':
       return e.id === playerId ? 'sfx.error' : null;
     case 'echoRecovered':

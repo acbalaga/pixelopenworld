@@ -8,6 +8,7 @@ import { currentRegion } from './region';
 import type { SimState } from './state';
 import { DAY_TICKS, weekOf } from './time';
 import { TileWorld } from './world/world';
+import { Terrain } from '../content/world/tileset';
 
 /**
  * The tide (POW-M8-04 part C, regions/03-saltreach section 3). Everything here is a pure function of
@@ -120,6 +121,18 @@ export function entityFlooded(state: SimState, id: EntityId): boolean {
   return floodedAt(tideHeight(state.worldTick), band);
 }
 
+/** The tile under a body's feet. */
+export function feetTile(p: { x: number; y: number }): { x: number; y: number } {
+  return { x: Math.floor(p.x / SUBPX / 16), y: Math.floor((p.y / SUBPX - 1) / 16) };
+}
+
+/** True if the tile is water the avatar can swim: Shallows, or a tidal tile under the tide. */
+export function swimmableAt(state: SimState, tx: number, ty: number): boolean {
+  const w = state.world;
+  if (!w) return false;
+  return w.terrainAt?.(tx, ty, 0) === Terrain.Shallows || isFlooded(state, tx, ty);
+}
+
 const NSEW: readonly (readonly [number, number])[] = [
   [0, -1],
   [1, 0],
@@ -146,7 +159,11 @@ export function nearestDryTile(
   seen.add(key(from.x, from.y));
   for (let i = 0; i < q.length && i < maxTiles; i++) {
     const c = q[i] as { x: number; y: number; d: number };
-    if (!isFlooded(state, c.x, c.y) && !blocks(w.solidAt(c.x, c.y)))
+    if (
+      !isFlooded(state, c.x, c.y) &&
+      w.terrainAt?.(c.x, c.y, 0) !== Terrain.Shallows &&
+      !blocks(w.solidAt(c.x, c.y))
+    )
       return { x: c.x, y: c.y, steps: c.d };
     for (const [dx, dy] of NSEW) {
       const x = c.x + dx;
@@ -161,23 +178,25 @@ export function nearestDryTile(
 }
 
 /**
- * Moves the avatar to the nearest dry tile when the tile under it floods: stamina to 0, no loss of
+ * Washes the avatar ashore: moves it to the nearest dry tile when it is in water with no stamina
+ * left (swimming, or a tile flooding under it with nothing in the bar). Stamina stays 0, no loss of
  * Health or items, never drowned. A mounted avatar moves with its mount (the mount is a state of
- * the avatar, not a body of its own). Returns true if it moved.
+ * the avatar, not a body of its own). Returns true if it moved. `cause` is `tide` when the tile it
+ * stood on is a tidal tile under water, `swim` when it was swimming the shallows.
  */
 export function strandAvatar(state: SimState, who: EntityId): boolean {
   const p = getComp(state.entities, who, 'pos');
   if (!p) return false;
-  const tx = Math.floor(p.x / SUBPX / 16);
-  const ty = Math.floor((p.y / SUBPX - 1) / 16);
-  if (!isFlooded(state, tx, ty)) return false;
+  const { x: tx, y: ty } = feetTile(p);
+  if (!swimmableAt(state, tx, ty)) return false;
+  const cause = isFlooded(state, tx, ty) ? 'tide' : 'swim';
   const to = nearestDryTile(state, { x: tx, y: ty });
   if (!to) return false;
   p.x = (to.x * 16 + 8) * SUBPX;
   p.y = (to.y * 16 + 16 - 1) * SUBPX;
   const pools = getComp(state.entities, who, 'pools');
   if (pools) pools.sta = 0;
-  emit(state.events, { type: 'tideStranded', who });
+  emit(state.events, { type: 'tideStranded', who, cause });
   return true;
 }
 
@@ -209,7 +228,9 @@ export function tideSystem(state: SimState): void {
   const tick = state.worldTick;
   const h = tideHeight(tick);
   w.tideHeight = h;
-  for (const id of query(state.entities, 'avatar', 'pos')) strandAvatar(state, id);
+  // A tile flooding under the avatar starts a swim (swimSystem). Only an empty bar strands it.
+  for (const id of query(state.entities, 'avatar', 'pos', 'pools'))
+    if ((getComp(state.entities, id, 'pools')?.sta ?? 1) <= 0) strandAvatar(state, id);
   const lvl = Math.floor(h / T.floodStep);
   const prev = Math.floor(tideHeight(tick - 1) / T.floodStep);
   if (lvl > prev) sweepCreatures(state, prev, lvl);

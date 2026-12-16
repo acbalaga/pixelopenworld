@@ -103,6 +103,11 @@ export interface RegionSpec {
    * to 9 floods while the tide height is at least b * 10. Absent for a region with no tide.
    */
   tide?: readonly string[];
+  /**
+   * The shallows mask (POW-M8-05 part A), the same grid: 1 turns the sea tiles of the cell into
+   * Shallows (swimmable), anything else leaves them as sea. Absent for a region with no shallows.
+   */
+  shallows?: readonly string[];
   /** Road nodes that may stand on a tidal tile: the causeway's (the bake check allows only these). */
   tideCauseway?: readonly string[];
   /** Places routes arrive at (not wake points), for the bake checks that keep them dry. */
