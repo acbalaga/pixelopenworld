@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "saltreach",
-  "hash": "f3310a136f850554",
+  "hash": "014466473ba08b04",
   "seed": 20260316,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 0,
   "reachableBlocks": {
-    "count": 3625,
+    "count": 3601,
     "fog": {
       "5,4": "ffffffffffffffff",
       "2,3": "ffcffffffffffd9f",
@@ -19,34 +19,34 @@
       "9,6": "003c7e7e7e7e3c30",
       "8,1": "ffffffffffffffff",
       "2,5": "ffffffffffffffff",
-      "6,4": "ffffffffffffffff",
+      "6,4": "fdffffffffffffff",
       "3,3": "ffffffffffffffff",
       "3,4": "ffffffffffffffff",
       "2,4": "ffffffffffffffff",
-      "5,5": "ffffffffffffffff",
-      "5,3": "ffffffffffffffff",
-      "6,5": "ffffffffffffffff",
-      "6,3": "ffffffffffffffff",
+      "5,5": "ff38f8ffffffffff",
+      "5,3": "ff9cffffffffbdff",
+      "6,5": "fffeffffffffffff",
+      "6,3": "ffc4fffffffffffd",
       "2,2": "ffffffffffffffff",
       "1,3": "ffffffffffffffff",
       "3,6": "ffffffffffffffff",
       "5,7": "ffffffffffffffff",
       "2,6": "ffffffffffffffff",
       "7,2": "ffffffffffffffff",
-      "4,4": "ffffffffffffffff",
+      "4,4": "fffffffffff1ffff",
       "3,2": "fcfcffffffffffff",
       "8,2": "ffffffffffffffff",
       "1,4": "ffffffffffffffff",
-      "7,4": "0f0f0f0f0f0f0f0f",
+      "7,4": "0f0f1f1f1f0fff6f",
       "6,1": "ffffffffffffffff",
       "1,5": "ffffffffffffffff",
       "1,2": "ffffffffffffffff",
-      "4,5": "ffffffffffffffff",
-      "4,3": "ffffffffffffffff",
+      "4,5": "ff1f1fffffffffff",
+      "4,3": "ff89ffffffff29ff",
       "5,6": "ffffffffffffffff",
       "5,8": "0f0f000000000000",
       "6,6": "ffff3f3fffff3f3f",
-      "7,5": "0f0f0f0f0f0f0f0f",
+      "7,5": "6f6f3f3f0f0f0f0f",
       "7,3": "ffffffffffffffff",
       "4,6": "ffffffffffffffff",
       "6,0": "000000000000003c",
@@ -324,19 +324,19 @@
       "file": "chunk-4-3.bin",
       "cx": 4,
       "cy": 3,
-      "hash": "ab91210ed382025c"
+      "hash": "9da219e7131677f9"
     },
     {
       "file": "chunk-5-3.bin",
       "cx": 5,
       "cy": 3,
-      "hash": "f5689639318ef4c4"
+      "hash": "5a3c189d562fe606"
     },
     {
       "file": "chunk-6-3.bin",
       "cx": 6,
       "cy": 3,
-      "hash": "71efd5f121ac2cc0"
+      "hash": "708fd3ba63d1100c"
     },
     {
       "file": "chunk-7-3.bin",
@@ -396,25 +396,25 @@
       "file": "chunk-4-4.bin",
       "cx": 4,
       "cy": 4,
-      "hash": "3b1c77c4ea4480da"
+      "hash": "1680887ec686b810"
     },
     {
       "file": "chunk-5-4.bin",
       "cx": 5,
       "cy": 4,
-      "hash": "e4b54c8a62a99fc1"
+      "hash": "678232b033c72935"
     },
     {
       "file": "chunk-6-4.bin",
       "cx": 6,
       "cy": 4,
-      "hash": "f8a0b633330f055f"
+      "hash": "24dbe64af74d659e"
     },
     {
       "file": "chunk-7-4.bin",
       "cx": 7,
       "cy": 4,
-      "hash": "84db65627a31c18a"
+      "hash": "f955dfe329eb7c65"
     },
     {
       "file": "chunk-8-4.bin",
@@ -468,25 +468,25 @@
       "file": "chunk-4-5.bin",
       "cx": 4,
       "cy": 5,
-      "hash": "2025357e1695702e"
+      "hash": "c1f9cfd98432efd7"
     },
     {
       "file": "chunk-5-5.bin",
       "cx": 5,
       "cy": 5,
-      "hash": "554c707b4e36ec8f"
+      "hash": "ce9c9973d8038724"
     },
     {
       "file": "chunk-6-5.bin",
       "cx": 6,
       "cy": 5,
-      "hash": "3e1d8b7f24b9cb18"
+      "hash": "037eeaedcd2e4e1c"
     },
     {
       "file": "chunk-7-5.bin",
       "cx": 7,
       "cy": 5,
-      "hash": "fb10aff98fd36824"
+      "hash": "4712d8ed963f9d10"
     },
     {
       "file": "chunk-8-5.bin",
@@ -946,7 +946,23 @@
     }
   ],
   "interiors": [],
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "harbor_bell_tower",
+      "x": 198,
+      "y": 131
+    },
+    {
+      "id": "market_hall_roof",
+      "x": 161,
+      "y": 166
+    },
+    {
+      "id": "pier_lamp",
+      "x": 254,
+      "y": 151
+    }
+  ],
   "wakePoints": [],
   "waystones": [
     {

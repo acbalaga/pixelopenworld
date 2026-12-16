@@ -57,6 +57,9 @@ export const MAP_STRINGS = {
     fog_ring: 'The Fog Ring',
     glimmerpool_shine: 'The Glimmerpool shine',
     causeway_beacon: 'The Causeway beacon',
+    harbor_bell_tower: 'Harbor bell tower',
+    market_hall_roof: 'Market Hall roof',
+    pier_lamp: 'The pier lamp',
   },
   /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
   millbrookLeased: 'Your Millbrook field',

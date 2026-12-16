@@ -244,6 +244,9 @@ const saltreach: TileDef[] = [
   solidTile('tile.ship_lantern', { collision: 'none' }),
   solidTile('tile.far_furnace', { collision: 'none' }),
   solidTile('tile.gull_perch'),
+  ...([0, 1] as const).flatMap((row) =>
+    (['l', 'm', 'r'] as const).map((col) => solidTile(`tile.roof_copper_${row}${col}`)),
+  ),
 ];
 
 export const CORE_TILES: readonly TileDef[] = [

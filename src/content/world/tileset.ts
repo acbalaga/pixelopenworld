@@ -215,6 +215,10 @@ export const TILESET: readonly string[] = [
   'tile.ship_lantern',
   'tile.far_furnace',
   'tile.gull_perch',
+  // Port Brine (part B): the Market Hall's copper roof.
+  ...([0, 1] as const).flatMap((row) =>
+    (['l', 'm', 'r'] as const).map((col) => `tile.roof_copper_${row}${col}`),
+  ),
 ];
 
 /**

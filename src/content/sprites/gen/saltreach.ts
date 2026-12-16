@@ -375,6 +375,26 @@ function seaSource(): SpriteDef {
   return toSprite('tile.sea', 'core', [0, 0], frames);
 }
 
+/** The Market Hall's copper roof: standing seams in a warm orange, a bright ridge, a dark eave. */
+function roofCopper(row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
+  const t = FLAME;
+  const im = fill(t[2]);
+  for (let x = 1; x < 16; x += 4) im.rect(x, 0, x, 15, t[1]);
+  for (let x = 2; x < 16; x += 4) im.rect(x, 0, x, 15, t[3]);
+  if (row === 0) {
+    im.rect(0, 0, 15, 2, t[3]);
+    im.rect(0, 3, 15, 3, t[1]);
+  }
+  if (row === 1) {
+    im.rect(0, 13, 15, 15, WOOD[0]);
+    im.rect(0, 12, 15, 12, t[0]);
+  }
+  if (col === 'l') im.rect(0, 0, 0, 15, DARK);
+  if (col === 'r') im.rect(15, 0, 15, 15, DARK);
+  if (row === 0) im.rect(0, 0, 15, 0, DARK);
+  return toSprite(`tile.roof_copper_${row}${col}`, 'core', ORIGIN_TILE, { base: im });
+}
+
 export function saltreachSprites(): SpriteDef[] {
   return [
     sand(0),
@@ -417,5 +437,8 @@ export function saltreachSprites(): SpriteDef[] {
     shipLantern(),
     farFurnace(),
     gullPerch(),
+    ...([0, 1] as const).flatMap((row) =>
+      (['l', 'm', 'r'] as const).map((col) => roofCopper(row, col)),
+    ),
   ];
 }

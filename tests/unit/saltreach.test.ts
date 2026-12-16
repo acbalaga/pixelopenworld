@@ -12,7 +12,12 @@ import {
   SALTREACH_TIDEWELL_HATCH,
 } from '../../src/content/world/regions/saltreach/spec';
 import { STAMPS } from '../../src/content/world/stamps';
-import { PORT_BRINE_PARTS, PORT_BRINE_SIZE } from '../../src/content/world/stamps/saltreach';
+import {
+  PORT_BRINE_PARTS,
+  PORT_BRINE_SIZE,
+  QUAY_STALLS,
+  SHIPWRIGHT_BAY,
+} from '../../src/content/world/stamps/portBrine';
 import { HUB_STONES, WAYSTONES } from '../../src/content/world/waystones';
 import { REGION_WEATHER, DEFAULT_WEATHER } from '../../src/content/world/weather';
 import { REGION_MUSIC } from '../../src/content/audio/music';
@@ -120,7 +125,8 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
   });
 
   it('places only fixtures the game knows', () => {
-    for (const o of objects) expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+    for (const o of objects.filter((x) => !x.kind.startsWith('prop.')))
+      expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
   });
 
   it('places no spawner, creature or person: spawn zones come with POW-M8-06', () => {
@@ -189,16 +195,124 @@ describe('the land, the coast and the way between', () => {
   });
 });
 
-describe('Port Brine placeholder', () => {
+describe('Port Brine', () => {
+  const objs = (STAMPS['port_brine']?.objects ?? []) as { x: number; y: number; kind: string }[];
+  const inPart = (id: string): typeof objs => {
+    const r = PORT_BRINE_PARTS.find((p) => p.id === id)?.rect;
+    if (!r) throw new Error(`no part ${id}`);
+    return objs.filter((o) => o.x >= r.x && o.y >= r.y && o.x < r.x + r.w && o.y < r.y + r.h);
+  };
+
   it('is 96 tiles square, walled with a gate north, west and south, and open to the east', () => {
     expect(PORT_BRINE_SIZE).toBe(96);
-    expect(PORT_BRINE_PARTS.map((p) => p.id).sort()).toEqual(['gate_n', 'gate_s', 'gate_w']);
     const P = AT.portBrine;
-    // A tile of wall between the gates is solid; the east edge is open.
     expect(open(P.x + 10, P.y)).toBe(false);
     expect(open(P.x, P.y + 10)).toBe(false);
     expect(open(P.x + 10, P.y + PORT_BRINE_SIZE - 1)).toBe(false);
     expect(open(P.x + PORT_BRINE_SIZE - 1, P.y + 10)).toBe(true);
+    for (const g of Object.values(PORT_BRINE_GATES)) expect(open(g.x, g.y)).toBe(true);
+  });
+
+  it('has every district the hub layout names', () => {
+    const kinds = new Set(PORT_BRINE_PARTS.map((p) => p.kind));
+    for (const k of [
+      'square',
+      'street',
+      'craft_row',
+      'rune_house',
+      'inn',
+      'market',
+      'home',
+      'gate',
+      'hall',
+    ])
+      expect(kinds.has(k as never)).toBe(true);
+    expect(
+      PORT_BRINE_PARTS.filter((p) => p.kind === 'home' && p.id.startsWith('home_')),
+    ).toHaveLength(12);
+    expect(PORT_BRINE_PARTS.filter((p) => p.id.startsWith('house_plot_'))).toHaveLength(2);
+  });
+
+  it('keeps the stations on Ropewalk Street and out of Harbor Square', () => {
+    const stations = objs.filter((o) =>
+      /fixture\.(anvil|workbench|loom|alchemy_table|tinker_bench|rune_stone|tablet)$/.test(o.kind),
+    );
+    expect(stations.map((o) => o.kind).sort()).toEqual([
+      'fixture.alchemy_table',
+      'fixture.anvil',
+      'fixture.loom',
+      'fixture.rune_stone',
+      'fixture.tablet',
+      'fixture.tinker_bench',
+      'fixture.workbench',
+    ]);
+    const rope = PORT_BRINE_PARTS.find((p) => p.id === 'ropewalk_street')?.rect;
+    for (const o of stations) expect(o.y).toBeLessThanOrEqual((rope?.y ?? 0) + (rope?.h ?? 0));
+    const sq = inPart('harbor_square').map((o) => o.kind);
+    expect(sq).toContain('fixture.waystone');
+    expect(sq).toContain('fixture.tide_board');
+    for (const k of sq)
+      expect(k).not.toMatch(/anvil|workbench|loom|bed|oven|prop\.camp_pot|market_terminal/);
+  });
+
+  it('puts the inn, the market terminal and eight empty quay stalls where the layout says', () => {
+    const inn = inPart('inn_yard').map((o) => o.kind);
+    for (const k of [
+      'fixture.bed',
+      'fixture.storage',
+      'prop.camp_pot',
+      'fixture.oven',
+      'fixture.mirror',
+      'fixture.mailbox',
+    ])
+      expect(inn).toContain(k);
+    expect(objs.filter((o) => o.kind === 'fixture.market_terminal')).toHaveLength(1);
+    const stalls = objs.filter((o) => o.kind === 'fixture.quay_stall');
+    expect(stalls).toHaveLength(8);
+    expect(stalls).toHaveLength(QUAY_STALLS.length);
+    for (const k of ['fixture.quay_stall', 'fixture.tide_board']) {
+      const f = FIXTURES[k];
+      expect(f?.type).toBe('site');
+    }
+  });
+
+  it('keeps a dry dock bay for the shipwright, the main dock for A2, and three landmarks', () => {
+    expect(SHIPWRIGHT_BAY.w * SHIPWRIGHT_BAY.h).toBeGreaterThanOrEqual(80);
+    const a2 = SALTREACH_ARRIVALS.port_brine_docks;
+    expect(open(a2.x, a2.y)).toBe(true);
+    expect(SALTREACH.landmarks.map((l) => l.id).sort()).toEqual([
+      'harbor_bell_tower',
+      'market_hall_roof',
+      'pier_lamp',
+    ]);
+    for (const l of SALTREACH.landmarks)
+      expect(SALTREACH.landmarkHeights?.[l.id] ?? 0).toBeGreaterThanOrEqual(8);
+  });
+
+  it('is walkable from the west gate to the quay and every shop door', () => {
+    const P = AT.portBrine;
+    const start = { x: P.x + 1, y: P.y + 47 };
+    const seen = new Set<string>([`${start.x},${start.y}`]);
+    const q = [start];
+    while (q.length) {
+      const c = q.pop() as { x: number; y: number };
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const n = { x: c.x + dx, y: c.y + dy };
+        const k = `${n.x},${n.y}`;
+        if (seen.has(k) || !open(n.x, n.y)) continue;
+        seen.add(k);
+        q.push(n);
+      }
+    }
+    for (const [x, y] of QUAY_STALLS) expect(seen.has(`${P.x + x - 1},${P.y + y}`)).toBe(true);
+    const mt = objs.find((o) => o.kind === 'fixture.market_terminal');
+    expect(seen.has(`${P.x + (mt?.x ?? 0)},${P.y + (mt?.y ?? 0) + 1}`)).toBe(true);
+    expect(seen.has(`${P.x + 60},${P.y + 49}`)).toBe(true);
   });
 });
 

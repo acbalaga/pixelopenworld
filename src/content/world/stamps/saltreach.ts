@@ -1,60 +1,23 @@
 import type { StampV2 } from '../../../sim/world/stamp';
 import { Terrain } from '../tileset';
 import { StampBuilder } from './builder';
-import type { TownPart } from './hearthford';
 
 /*
- * Saltreach's stamps (POW-M8-04 part A, regions/03-saltreach sections 4 to 7): the placeholder
- * shell of Port Brine, Brinefield, Gullrock, Lampwick Isle, the salt pans' weigh house, the closed
+ * Saltreach's stamps (POW-M8-04 part A, regions/03-saltreach sections 4 to 7): Brinefield, Gullrock, Lampwick Isle, the salt pans' weigh house, the closed
  * route ends, the islands and the far sights. People, stalls and the Market come with the later
  * parts and tickets, so these place no one to run anything yet. Nothing here sails and no tile is
  * swum (POW-M8-05).
  */
 
-/** Port Brine is 96 x 96 tiles: three chunks both ways. The region spec places its top left. */
-export const PORT_BRINE_SIZE = 96;
-
-/** Port Brine's districts, in town tiles, for the hub rule checks (design/02). Part B adds the rest. */
-export const PORT_BRINE_PARTS: TownPart[] = [];
-
-/** The middle of each gate, in town tiles: 4 wide, from `lo` to `hi`. */
-export const PORT_BRINE_GATE = { lo: 46, hi: 49 } as const;
-
-/** Where Harbor Square's Waystone stands, in town tiles. Part B builds the square round it. */
-export const PORT_BRINE_STONE = { x: 60, y: 48 } as const;
-
-/**
- * Port Brine's placeholder: cobbles, and a wall on the landward sides (north, west and south) with
- * a gate in each. The east side is open to the piers, which Part B lays. Part B stamps the town
- * into this footprint and keeps the gates and the stone where they are.
- */
-function portBrineShell(): StampV2 {
-  const S = PORT_BRINE_SIZE;
-  const b = new StampBuilder(S, S, Terrain.Cobble);
-  const { lo, hi } = PORT_BRINE_GATE;
-  const gap = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
-  b.wall(0, 0, S - 1, 0, gap);
-  b.wall(0, S - 1, S - 1, S - 1, gap);
-  b.wall(0, 0, 0, S - 1, gap);
-  for (const [id, x, y, w, h] of [
-    ['gate_n', lo, 0, 4, 1],
-    ['gate_s', lo, S - 1, 4, 1],
-    ['gate_w', 0, lo, 1, 4],
-  ] as const)
-    PORT_BRINE_PARTS.push({ id, kind: 'gate', rect: { x, y, w, h } });
-  b.place('fixture.waystone', PORT_BRINE_STONE.x, PORT_BRINE_STONE.y);
-  return b.toStamp('port_brine');
-}
-
 /** A limewashed house: lime walls, a slate or thatch roof over the top two rows, a door at `door`. */
-function limeHouse(
+export function limeHouse(
   b: StampBuilder,
   x: number,
   y: number,
   w: number,
   h: number,
   door: number,
-  roof: 'slate' | 'thatch',
+  roof: 'slate' | 'thatch' | 'copper',
   label: string,
   floor: number = Terrain.Dirt,
 ): void {
@@ -411,7 +374,6 @@ function farLantern(): StampV2 {
 }
 
 export const SALTREACH_STAMPS: StampV2[] = [
-  portBrineShell(),
   brinefield(),
   gullrock(),
   lampwick(),

@@ -4,6 +4,7 @@ import { WORLD_INTERIORS } from '../interiors';
 import { DAWNMEADOW_STAMPS } from './dawnmeadow';
 import { HEARTHFORD } from './hearthford';
 import { MOUTH_STAMPS } from './mouths';
+import { PORT_BRINE_STAMPS } from './portBrine';
 import { POI_STAMPS } from './pois';
 import { SAMPLE_CELLAR, SAMPLE_HOUSE } from './sample';
 import { WHISPERWOOD_STAMPS } from './whisperwood';
@@ -19,6 +20,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...DAWNMEADOW_STAMPS,
     ...WHISPERWOOD_STAMPS,
     ...SALTREACH_STAMPS,
+    ...PORT_BRINE_STAMPS,
     ...WW_POI_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,

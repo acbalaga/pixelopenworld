@@ -6,13 +6,20 @@ import {
   GULLROCK_STONE,
   LAMPWICK_HATCH,
   LAMPWICK_STONE,
+  WEIGH_HOUSE_STONE,
+  WRECK_ISLE_STONE,
+} from '../../stamps/saltreach';
+import {
+  BELL_TOWER_FOOT,
+  MAIN_DOCK,
+  MARKET_ROOF,
+  PIER_LAMP_FOOT,
   PORT_BRINE_GATE,
   PORT_BRINE_PARTS,
   PORT_BRINE_SIZE,
   PORT_BRINE_STONE,
-  WEIGH_HOUSE_STONE,
-  WRECK_ISLE_STONE,
-} from '../../stamps/saltreach';
+  PIER_PARTS,
+} from '../../stamps/portBrine';
 import type { District, Placement, RegionSpec } from '../types';
 import { CHUNKS } from './zones';
 
@@ -138,6 +145,7 @@ function masks(): { biomes: string[]; elevation: string[] } {
 /** Top left of each placed stamp. */
 export const AT = {
   portBrine: { x: 128, y: 96 },
+  piers: { x: 224, y: 118 },
   brinefield: { x: 64, y: 98 },
   gullrock: { x: 226, y: 34 },
   lampwick: { x: 200, y: 232 },
@@ -156,16 +164,16 @@ export const AT = {
 /**
  * Where the routes arrive (regions/03 section 5). Not wake points: new characters wake only in
  * Dawnmeadow (D19). A1 is the coast road's milestone. A2 is a place on Port Brine's docks: here it
- * stands on the harbor beach, and part B moves it onto the main dock.
+ * stands on the main dock.
  */
 export const SALTREACH_ARRIVALS = {
   coast_road: { x: 4, y: 176 },
-  port_brine_docks: { x: 232, y: 140 },
+  port_brine_docks: { x: 224 + MAIN_DOCK.x, y: 118 + MAIN_DOCK.y },
 } as const;
 
 /**
  * Where a boat ties up or beaches (POW-M8-05 reads these). Each is an open land tile that has the
- * sea within three tiles, named for the shore it is on. Port Brine's own docks are part B.
+ * sea within three tiles, named for the shore it is on. Port Brine's main dock is in `SALTREACH_ARRIVALS`.
  */
 export const SALTREACH_DOCK_SITES = {
   dunes_beach: { x: 94, y: 262 },
@@ -234,6 +242,7 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
 
 const placements: Placement[] = [
   stamp('port_brine', AT.portBrine),
+  stamp('port_brine_piers', AT.piers),
   stamp('brinefield', AT.brinefield),
   stamp('gullrock', AT.gullrock),
   stamp('lampwick', AT.lampwick),
@@ -255,12 +264,21 @@ const placements: Placement[] = [
   stamp('far_furnace', { x: 244, y: 2 }),
 ];
 
-/** Port Brine's districts, as the hub rule checks read them. Part B adds the rest. */
+/** Port Brine's districts, as the hub rule checks read them. The piers are walked, not checked. */
 const districts: District[] = PORT_BRINE_PARTS.map((p) => ({
   id: p.id,
   kind: p.kind,
   x: AT.portBrine.x + p.rect.x,
   y: AT.portBrine.y + p.rect.y,
+  w: p.rect.w,
+  h: p.rect.h,
+}));
+
+/** The piers' parts in region tiles, for the map and the checks. */
+export const SALTREACH_PIER_PARTS = PIER_PARTS.map((p) => ({
+  id: p.id,
+  x: AT.piers.x + p.rect.x,
+  y: AT.piers.y + p.rect.y,
   w: p.rect.w,
   h: p.rect.h,
 }));
@@ -330,7 +348,20 @@ export const SALTREACH: RegionSpec = {
   placements,
   zones: [],
   interiors: [],
-  landmarks: [],
+  landmarks: [
+    {
+      id: 'harbor_bell_tower',
+      x: AT.portBrine.x + BELL_TOWER_FOOT.x,
+      y: AT.portBrine.y + BELL_TOWER_FOOT.y,
+    },
+    {
+      id: 'market_hall_roof',
+      x: AT.portBrine.x + MARKET_ROOF.x,
+      y: AT.portBrine.y + MARKET_ROOF.y,
+    },
+    { id: 'pier_lamp', x: AT.piers.x + PIER_LAMP_FOOT.x, y: AT.piers.y + PIER_LAMP_FOOT.y },
+  ],
+  landmarkHeights: { harbor_bell_tower: 10, market_hall_roof: 8, pier_lamp: 9 },
   wakePoints: [],
   waystones: (WAYSTONES['saltreach'] ?? []).filter((w) => !w.built),
   districts,
