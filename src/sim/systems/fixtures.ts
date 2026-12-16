@@ -174,9 +174,34 @@ function useDoor(state: SimState, who: EntityId, id: EntityId): void {
   const def = f ? FIXTURES[f.kind] : undefined;
   const inv = getComp(state.entities, who, 'inventory');
   if (f && def?.opensFrom && !f.open) return useShortcut(state, who, id);
+  if (f && def?.opensFor && !f.open) return useOathDoor(state, who, id, def.opensFor);
   if (!f || !def?.key || !inv || f.open) return;
   if (!removeItem(inv, def.key, 1)) {
     emit(state.events, { type: 'doorLocked', id, who, key: def.key });
+    return;
+  }
+  f.open = true;
+  const body = getComp(state.entities, id, 'body');
+  if (body) body.solid = false;
+  state.entities.comps.interactable[id] = null;
+  emit(state.events, { type: 'doorOpened', id, who });
+}
+
+/** A door that opens for a finished request or a guild's members (POW-M8-03C3), for good. */
+function useOathDoor(
+  state: SimState,
+  who: EntityId,
+  id: EntityId,
+  rule: { request?: string; guild?: number },
+): void {
+  const f = getComp(state.entities, id, 'fixture');
+  if (!f) return;
+  const done =
+    rule.request !== undefined &&
+    getComp(state.entities, who, 'journal')?.requests[rule.request]?.state === 'done';
+  const member = rule.guild !== undefined && state.guild.id === rule.guild;
+  if (!done && !member) {
+    emit(state.events, { type: 'doorLocked', id, who, key: rule.request ?? '' });
     return;
   }
   f.open = true;

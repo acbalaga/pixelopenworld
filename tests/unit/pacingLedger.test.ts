@@ -49,10 +49,11 @@ describe('the pacing ledger (M4-12)', () => {
     const l = sum([item('a', 'requests', 100)]);
     const floor = (minutes: number, enforceBudget = false): Floor => ({
       dawnmeadow: { minutes, enforceBudget },
+      whisperwood: { minutes: 0, enforceBudget: false },
     });
     expect(check(l, floor(100))).toEqual([]);
     expect(check(l, floor(101)).join()).toMatch(/under its floor of 101/);
-    expect(check(l, {}).join()).toMatch(/no entry/);
+    expect(check(l, {}).join()).toMatch(/dawnmeadow: no entry/);
   });
 
   it('holds the budget once enforced, in total and in each category', () => {
@@ -60,7 +61,10 @@ describe('the pacing ledger (M4-12)', () => {
     const full: LedgerItem[] = Object.entries(budget).map(([c, b]) =>
       item(`c.${c}`, c as LedgerItem['category'], b.minutes),
     );
-    const floor: Floor = { dawnmeadow: { minutes: 0, enforceBudget: true } };
+    const floor: Floor = {
+      dawnmeadow: { minutes: 0, enforceBudget: true },
+      whisperwood: { minutes: 0, enforceBudget: false },
+    };
     expect(check(sum(full), floor)).toEqual([]);
     // One category short, though the others are over.
     const short = full.map((i) => (i.category === 'pois' ? { ...i, minutes: i.minutes - 1 } : i));
@@ -84,6 +88,25 @@ describe('the pacing ledger (M4-12)', () => {
       expect(cats.has(c), c).toBe(true);
     const floor = JSON.parse(readFileSync('tools/pacing-floor.json', 'utf8')) as Floor;
     expect(check(sum(items), floor)).toEqual([]);
+  });
+
+  it("files Whisperwood's rank 30 and 50 Trials, routes and Greymaw under Whisperwood (POW-M8-03C3)", () => {
+    const { items } = collectItems();
+    const ww = sum(items).find((l) => l.region === 'whisperwood')!;
+    // regions/02-whisperwood section 14: 1,171 minutes.
+    expect(ww.budgetMinutes).toBe(1171);
+    const row = (c: string) => ww.rows.find((r) => r.category === c)!;
+    expect(row('trials30')).toMatchObject({ count: 12, minutes: 120 });
+    expect(row('trials50')).toMatchObject({ count: 3, minutes: 45 });
+    expect(row('pois')).toMatchObject({ count: 30, minutes: 120 });
+    expect(row('requests')).toMatchObject({ count: 25, minutes: 255 });
+    const extras = items.filter((i) => i.region === 'whisperwood' && i.category === 'extras');
+    expect(extras.map((i) => i.id)).toEqual(
+      expect.arrayContaining(['route.reedwalk', 'route.fog_ring_approach', 'creature.greymaw']),
+    );
+    // No Whisperwood piece lands in Dawnmeadow's rank 15 table.
+    const dm = sum(items).find((l) => l.region === 'dawnmeadow')!;
+    expect(dm.rows.find((r) => r.category === 'trials30')!.count).toBe(0);
   });
 
   it('rejects an estimate that is missing, zero, negative or fractional', () => {

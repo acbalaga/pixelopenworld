@@ -120,6 +120,11 @@ export interface FixtureDef {
   arrive?: readonly [number, number];
   /** Door: the item that opens it. The key is used up. */
   key?: string;
+  /**
+   * Door: opens, with no key, for an avatar who has finished this request or belongs to this guild
+   * (POW-M8-03C3, the Wardens' inner hall). It stays open, like a door opened by a key.
+   */
+  opensFor?: { request?: string; guild?: number };
   /** Chest: stays shut until the avatar holds this journal flag (a boss's `cleared:` flag). */
   needsFlag?: string;
   /** Gate: the plate kind that opens it. A gate stays open once opened. */
@@ -308,6 +313,22 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.guild_hearth',
     size: 12,
     hall: 7,
+  },
+  // The Wardens of the Fog's hall post, in the Lodge's inner hall (POW-M8-03C3), and the oath door
+  // that keeps the inner hall until Ysolde's oath is sworn or the player is a Warden.
+  {
+    kind: 'fixture.guild_hall_wardens',
+    type: 'guildHall',
+    sprite: 'prop.guild_wardens',
+    size: 12,
+    hall: 10,
+  },
+  {
+    kind: 'fixture.ww_oath_door',
+    type: 'door',
+    sprite: 'prop.door_locked',
+    size: 16,
+    opensFor: { request: 'request.oath_watch', guild: 10 },
   },
   {
     kind: 'fixture.guild_back_room',

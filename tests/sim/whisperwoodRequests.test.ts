@@ -144,11 +144,13 @@ describe('Whisperwood request sites', () => {
 });
 
 describe('Whisperwood Threads (POW-M8-03C2)', () => {
-  it('are t1 to t3, each a chain of stages done by the minutes the ledger counts', () => {
+  it('are t1 to t4, each a chain of stages done by the minutes the ledger counts', () => {
     expect(WW_THREADS.map((t) => t.id)).toEqual([
       'thread.root_walk',
       'thread.wardens_oath',
       'thread.bowyers_yew',
+      // The Mapmaker's Road came with the places of interest (POW-M8-03C3).
+      'thread.mapmakers_road',
     ]);
     for (const t of WW_THREADS) {
       expect(t.estMinutes, t.id).toBe(45);

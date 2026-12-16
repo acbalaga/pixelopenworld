@@ -363,9 +363,18 @@ function glimmerCamp(): StampV2 {
  * The Wardens' Lodge (regions/02 section 4): a long timber hall at the foot of the Lookout Pine,
  * pens for tamed creatures with a feeding trough, and the Waystone at the pens. The pine's trunk
  * stands east of the hall; its crown is drawn as a landmark (POW-M8-02 part B), and the Lookout
- * Pine mini-dungeon comes with POW-M8-03.
+ * Pine mini-dungeon comes with POW-M8-03. The inner hall, east of the pens, is POW-M8-03C3.
  */
 export const LODGE_STONE = { x: 22, y: 17 } as const;
+/** The inner hall's walls (stamp tiles), its door in the bottom wall, and the hall post inside. */
+export const LODGE_INNER_HALL: Readonly<{ x: number; y: number; w: number; h: number }> = {
+  x: 19,
+  y: 11,
+  w: 9,
+  h: 5,
+};
+export const LODGE_OATH_DOOR: Readonly<{ x: number; y: number }> = { x: 23, y: 15 };
+export const LODGE_HALL_POST: Readonly<{ x: number; y: number }> = { x: 23, y: 12 };
 function wardensLodge(): StampV2 {
   const b = new StampBuilder(40, 28, Terrain.Grass);
   b.building(4, 3, 22, 6, { roof: 'thatch', door: 11, label: "the Wardens' hall" });
@@ -386,6 +395,21 @@ function wardensLodge(): StampV2 {
   b.object(10, 18, 'tile.trough');
   b.place('fixture.waystone', LODGE_STONE.x, LODGE_STONE.y);
   b.place('fixture.rest_point', 26, 22);
+  // The inner hall (POW-M8-03C3): a bark-walled court east of the pens, its one door shut until
+  // Ysolde's oath is sworn (Thread t2) or the player is a Warden. The Wardens' hall post is inside.
+  const { x: ix, y: iy, w: iw, h: ih } = LODGE_INNER_HALL;
+  b.claim(ix, iy, iw, ih, 'the inner hall');
+  b.rect(ix + 1, iy + 1, iw - 2, ih - 2, Terrain.Planks);
+  for (let x = ix; x < ix + iw; x++) {
+    b.object(x, iy, 'tile.wall_bark');
+    if (x !== LODGE_OATH_DOOR.x) b.object(x, iy + ih - 1, 'tile.wall_bark');
+  }
+  for (let y = iy + 1; y < iy + ih - 1; y++) {
+    b.object(ix, y, 'tile.wall_bark');
+    b.object(ix + iw - 1, y, 'tile.wall_bark');
+  }
+  b.place('fixture.ww_oath_door', LODGE_OATH_DOOR.x, LODGE_OATH_DOOR.y);
+  b.place('fixture.guild_hall_wardens', LODGE_HALL_POST.x, LODGE_HALL_POST.y);
   return b.toStamp('wardens_lodge');
 }
 

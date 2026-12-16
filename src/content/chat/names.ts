@@ -29,6 +29,19 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'wayside.river_camp': 'the river camp',
   'wayside.meadow_camp': 'the meadow camp',
   'wayside.woods_camp': 'the woods camp',
+  // Whisperwood (POW-M8-03C3).
+  'mossgate.root_square': 'Root Square',
+  'mossgate.burl_row': 'Burl Row',
+  'mossgate.smithy': 'the Mossgate smithy',
+  'mossgate.inn': 'the Lantern Hollow',
+  'mossgate.stalls': 'the Bough Market',
+  'barkhollow.sawpit': 'the Barkhollow sawpit',
+  'barkhollow.range': 'the Barkhollow range',
+  'glimmerpool.jetty': 'the Glimmerpool jetty',
+  'lodge.hall': "the Wardens' Lodge",
+  'lodge.pens': "the Wardens' pens",
+  'whisperwood.root_walk': 'the Root Walk',
+  'whisperwood.eaves': 'the Eaves',
 };
 
 /** Dungeons a Traveler may look for a group in. */
