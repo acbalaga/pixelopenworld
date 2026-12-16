@@ -76,7 +76,7 @@ Size: L Depends: M7 complete Status: DRAFT (design authority)
 Goal: region design documents for Whisperwood, Saltreach, and Ironvale in `docs/design/regions/`, following the Dawnmeadow pattern, and READY specs for M8.
 Scope note: Dawnmeadow sets no rank 30 Trials (planning decision on PR #111). Across the three regions and POW-M8-09, every wired skill gets a rank 30 Trial giver. Each region doc's people table names which, and its pacing table has a rank 30 line.
 Acceptance: owner approves each region doc. A check over the Trial data: every wired skill has a rank 30 Trial.
-Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04 and POW-M8-05 refined to READY on 2026-12-16. The rest of Saltreach, Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
+Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04, POW-M8-05 and POW-M8-06 refined to READY on 2026-12-16. Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
 Design query for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Proposed: crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first. The alternative, one continuous map, would change every saved position.
 Swimming (decided 2026-12-16): built in POW-M8-05 Part A, as design/02 says. Shallow sea and flooded tidal tiles are swum, deep sea is boat only, so the Tidewell's and m6's swim rooms stand in POW-M8-06.
 
@@ -281,7 +281,7 @@ Scope:
 - In a storm, a Sloop on open sea loses hull at a slow steady rate (balance). A Cutter does not.
 - **Hazards.** Rocks and reefs as tiles that hit the hull on contact and stop the boat. Reefs are tidal (POW-M8-04 Part C bands): a reef awash at high tide is sailable, so the Twins' channel (section 13) opens at high tide. Breaking surf near the Shrieking Stacks pushes boats toward the rocks on the gust beats (data only here; the dungeon is POW-M8-06).
 - **Sea creatures** (section 3), on existing archetypes, with sprites, sounds, drops and Bestiary entries: **Reef Eel** (hostile, near rocks, open and coastal), **Jellyfloat** (territorial, shallows, stings swimmers and drifts into hulls), **Reef Shark** (hostile, open sea far from land, circles a boat and hits the hull), **Coilback** (hostile sea serpent, open sea, at night in storms only, a hull-breaker a Cutter can outrun). Creatures that attack a boat target its hull. Spawn rule: no hostile within 12 tiles of a dock or a beach landing.
-- **Sea fishing.** New water kind `sea` in `src/content/fishing/fish.ts` with a tier 3 sea table of six fish (names and stats in balance and content). Sea shoals are fishing spots placed on sea tiles by the region spec (at least 12, coastal and open). A spot can be fished from the deck, a pier or the shore within cast range. POW-M8-06 fills the tide bite values that POW-M8-04 Part C left at 0.
+- **Sea fishing.** New water kind `sea` in `src/content/fishing/fish.ts` with a tier 3 sea table of six of design/13's Saltreach fish: mackerel, herring, sardine, sea bream, cod and squid (night). The other ten land with POW-M8-06 Part A. Sea shoals are fishing spots placed on sea tiles by the region spec (at least 12, coastal and open). A spot can be fished from the deck, a pier or the shore within cast range. POW-M8-06 fills the tide bite values that POW-M8-04 Part C left at 0.
 - **Island landings.** Every island (Lampwick Isle, the Twins, Wreck Isle, Gannet Rock) has at least one beach landing, and the Wreck Isle Waystone (POW-M8-04 Part A) is reachable from one. Port Brine's docks, Lampwick's jetty and Brinefield's slip are docks.
 - **Sailing times.** A tool run (`npm run bake` or a sim script) that sails the fastest legal route between every pair of docks and landings for each tier and writes a table into the PR. The region doc's pacing ledger did not count sailing time (section 14); this table is the measure.
 
@@ -298,11 +298,69 @@ Acceptance:
 
 ### POW-M8-06 Saltreach: content
 
-Size: L Depends: M8-04, M8-05 Status: DRAFT
-Refs: region doc, template
+Size: L (five parts) Depends: POW-M8-04 and POW-M8-05 (all parts) Status: READY (refined 2026-12-16, owner decisions on the dungeon mechanics, buy orders, the summer festival and the split the same day)
+Refs: docs/design/regions/03-saltreach.md (sections 3, 8 to 14), template above, design/05-life-systems (the Market, festivals), design/13-life-content (section 4 fish, section 8 festival framework), design/12-travelers (guilds 5 and 6), tech/02-save-security (ledger), POW-M8-03 (the Whisperwood pattern)
 
-Goal: template. Signature: Fishing, Bartering, sailing. The full Market hall. Market day event.
-Acceptance: template.
+Goal: template. Signature activities: Fishing, Bartering, sailing. Trainers and rank 30 to 50 Trials for Fishing and Bartering live here. The Market Hall is the Market's hub. Port Brine hosts the summer festival.
+
+**How to run this ticket.** Five PRs in order: A, B1, B2, C1, C2. Title: `POW-M8-06<part> <part title>`. All region content goes in the Saltreach pack (`src/content/regions/saltreach/`) and the region index. C2 may split again along its seams (Market Hall, festival, the rest), as POW-M8-03C did.
+
+#### Part A. Creatures, spawns and fish
+
+Scope:
+
+- The 17 tier 3 land and shore creatures in section 3 not authored by POW-M8-05 Part C, the Slagback as the tier 4 visitor on the cliff top, and the two dungeon-only creatures (Coral Crawler, Cave Shrieker), with temperaments, telegraphs, drops, sprites and sounds, on existing archetypes only. Day and night rosters by zone with the a, b, c ramp. The Gull Raider steals fish by the Fox's thief rule. The Kelp Lurker waits in tide pools and is only there while its tile is dry. Bestiary entries.
+- **Kingclaw**, the field boss: walks the tide line from the salt pans to the dunes at each low tide, digs in at high tide (reads the tide clock from POW-M8-04 Part C). Two phases. Calmed with Taming 30 and a basket of fresh fish at low tide only.
+- **Fish.** The other ten Saltreach fish in design/13 section 4 (red snapper, crab, shrimp, octopus, tuna in storms, swordfish, pufferfish, moonfish at night, sunfish, and the legendary **Old Brine**, once per save), with their water, weights, sizes, difficulty and conditions. Crab and shrimp are rod catches at pier and shore spots in M8 (pots and nets are not a system yet; noted for POW-M8-09). The tide bite values POW-M8-04 Part C left at 0 are filled: bites up near high tide.
+
+Acceptance: fight-sim report for the roster and Kingclaw against the tier 3 time-to-kill targets, and the Slagback against tier 4. Spawn check: no hostile or territorial spawn within 12 tiles of a road, a Waystone, Port Brine's walls, a dock or a beach landing. Unit test: Kingclaw is on the tide line at low tide and dug in at high tide over a simulated week. Fish table validation clean, and Old Brine lands once per save (test). Contact sheets.
+
+#### Part B1. The Tidewell, the Wreck of the Merrow, and the tilting deck
+
+Scope:
+
+- **New fixture kind `tilt`** (a deck): three states (port, level, starboard), set by the weight on each side. Weight is the avatar, pushed cargo blocks and cut ballast lines (a `switch`). When the deck tips, loose objects (blocks, barrels) and creatures on it slide to the low side until they hit something. Rules and numbers in `src/content/balance/dungeons.ts`. Reusable by any later dungeon.
+- **The Tidewell** under Lampwick lighthouse, on the POW-M4-08 framework. Its rooms flood and drain with the tide clock (tidal bands from POW-M8-04 Part C, swum by POW-M8-05 Part A rules). The old keeper's sluice holds the water at its level for one turn, once per visit. Boss: the Sea Hag's Crab, faster in water. Return secret: the deepest grotto, open only while `isLowestTide` holds, with fragment slot SR-F06 and a Tide manual's second source.
+- **The Wreck of the Merrow** on Wreck Isle, reached by boat. Decks built from `tilt`. Boss: the Drowned Captain, who slides and is open at each tip. Return secret: the captain's sea chest, reached by tilting the flagship with two barrels brought from Port Brine (SR-F07).
+
+Acceptance: dungeon validator clean for both. Each boss has a fight-sim line. Unit tests for `tilt`: weight on each side sets the state; a tip slides blocks and creatures to the low side and stops them at walls; cutting a ballast line tips the deck. Sim test: the Tidewell is entered and finished at a low tide and at a high tide; the sluice holds one turn only once per visit; the grotto opens only while `isLowestTide` holds. Screenshots of both boss rooms.
+
+#### Part B2. The Shrieking Stacks, the Wyrmstair, Old Coil, and the mini-dungeons
+
+Scope:
+
+- **New fixture kind `gust`**: a wind source that pushes units along one direction on a beat (period and strength in balance), shown by flags a beat ahead. Rock tiles and shelter fixtures block it. A Gale technique cancels one gust. A gap marked as a gust crossing carries the player over on the beat.
+- **New fixture kind `mover`**: a platform that moves along a fixed tile path on a cycle, carrying what stands on it. It can be stopped by a switch or a boss state. Old Coil's coils are movers that act as bridges, walls and lifts.
+- **The Shrieking Stacks**: rope bridges and caves through the stacks, built from `gust`. Boss: the Razorbeak Queen, diving on the gust beats. Non-combat route: Stealth past the nests on the beats. Return secret: the eye of the stack, open only in a storm, the door held by Gale 30 (SR-F08).
+- **The Wyrmstair** (pass dungeon) with **Old Coil**, the regional boss, in three phases (strikes from the water, coils as moving walls, flooded cave fought from the surface), 3 to 5 minutes at par. Non-combat resolution: **the Feeding Pool**. Five rare fish, each caught at its own tide and weather (Fishing 30), then the keepers' shanty performed at the pool (words on a plaque in the Quiet Hooks hall). Old Coil sleeps and its coils become a still bridge. Same reward as the fight, a different title line. Return secret: the keepers' room, reached only by the goat path (SR-F09). Resolving Old Coil opens the closed landing yard toward Ironvale.
+- The 12 mini-dungeons (section 8), on existing pieces plus the three new kinds. m4 Smugglers' Run is tide-gated. m10 the Bell Buoy is boat only.
+
+Acceptance: dungeon validator clean for all. Each boss has a fight-sim line. Unit tests for `gust` (push direction and timing, shelter blocks it, a Gale technique cancels it, a gust crossing lands on the far side) and `mover` (carries a standing unit, stops on its switch, never crushes: a blocked mover waits). Sim test for the Feeding Pool from first step to resolution, and for the fight path. Screenshots of every boss room and of each mini-dungeon's entrance.
+
+#### Part C1. People, Trials, guild halls and the homestead
+
+Scope:
+
+- The 18 people (section 9) with homes, schedules, likes and friendship content, including partners (Dagny, Perrin, Sprat, Iona) under design/13's rule.
+- Trials: rank 30 for the 12 skills in section 9 (Fishing, Bartering, Tide, Cooking, Tailoring, Alchemy, Polearms, Unarmed, Evasion, Athletics, Deciphering, Farming) and rank 50 for Fishing and Bartering, in `src/content/skills/saltreachTrials.ts` on the Whisperwood pattern.
+- Guild halls: the Quiet Hooks hall on the long pier (guild 5) and the Brine Ledger Company in the Ledger house (guild 6), on the Wardens of the Fog's pattern (POW-M8-03C3B), with their join rules from design/12.
+- Brinefield's leased plots after Farming 15 as the region's homestead plot.
+
+Acceptance: a check over the Trial data that each giver named in section 9 exists and offers their Trial. Content validation clean. Sim tests for joining each guild. Phone screenshots of each person at their day spot.
+
+#### Part C2. Requests, Threads, POIs, the Market Hall, the summer festival, and the rest
+
+Scope:
+
+- The 25 requests, 5 Threads and 3 Singulars (sections 10 and 11). t1 Your First Keel walks the player through building a Skiff (POW-M8-05 Part B). t5 The Keepers' Shanty leads to the Feeding Pool.
+- The 30 POIs, at least two discoverables on each island, the region secrets (section 13) and fragment slots SR-F01 to SR-F18 by position.
+- **The Market Hall's buy orders.** Only at Port Brine's terminal. Travelers post buy orders for items under demand pressure (more on market day, counts in `balance/market.ts`). The player fills one for its posted price plus a premium. The player can post their own: the coin is held from posting until the order fills or is cancelled, and Traveler listings at or under the order's price fill it. Each fill and each premium adds ledger entries, and the integrity check reconciles held coin (tech/02). Save: schema bump for open orders, with a migration and fixture test. Other hubs' terminals do not show buy orders.
+- **Market day** in Port Brine: the quay stalls stock by weekday, double on market day, and the dawn fish market sells the night's catch.
+- **The summer festival at Port Brine** on the festival framework (design/13 section 8): the `festival.summer` record gets its hub, dressing, stall and contests. Contests: the fishing derby (existing `fishing` kind, sea table) and a new `boatRace` kind around a buoy course in the harbor, timed, against Traveler times. Travelers pull to Port Brine that day as they do for the harvest fair.
+- Region chat templates and Traveler activity hooks (sea fishing, market day, buy orders, the festival).
+- Pacing ledger for Saltreach (section 14), with sailing time from POW-M8-05 Part C's table listed beside it.
+
+Acceptance: pacing ledger for Saltreach at budget. Content validation clean. Unit tests for buy orders (a Traveler order filled pays price plus premium and adds its ledger entries; a player order holds its coin, fills from a cheaper listing, refunds on cancel; the validator stays clean across all three). Save migration test. Sim test of a summer festival day: both contests run and score, Travelers gather. Phone screenshots of the Market Hall on market day, the quay stalls, and the festival.
 
 ### POW-M8-07 Ironvale: world
 
