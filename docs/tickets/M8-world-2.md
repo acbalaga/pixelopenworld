@@ -76,7 +76,7 @@ Size: L Depends: M7 complete Status: DRAFT (design authority)
 Goal: region design documents for Whisperwood, Saltreach, and Ironvale in `docs/design/regions/`, following the Dawnmeadow pattern, and READY specs for M8.
 Scope note: Dawnmeadow sets no rank 30 Trials (planning decision on PR #111). Across the three regions and POW-M8-09, every wired skill gets a rank 30 Trial giver. Each region doc's people table names which, and its pacing table has a rank 30 line.
 Acceptance: owner approves each region doc. A check over the Trial data: every wired skill has a rank 30 Trial.
-Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04, POW-M8-05 and POW-M8-06 refined to READY on 2026-12-16. Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
+Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04 to POW-M8-07 refined to READY on 2026-12-16. POW-M8-08, POW-M8-09 and POW-M8-10 are refined before their builds start.
 Design query for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Proposed: crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first. The alternative, one continuous map, would change every saved position.
 Swimming (decided 2026-12-16): built in POW-M8-05 Part A, as design/02 says. Shallow sea and flooded tidal tiles are swum, deep sea is boat only, so the Tidewell's and m6's swim rooms stand in POW-M8-06.
 
@@ -364,12 +364,89 @@ Acceptance: pacing ledger for Saltreach at budget. Content validation clean. Uni
 
 ### POW-M8-07 Ironvale: world
 
-Size: L Depends: M8-01 Status: DRAFT
-Refs: docs/design/regions/04-ironvale.md, template
+Size: L (four parts) Depends: POW-M8-00, region doc approved Status: READY (refined 2026-12-16, owner decisions on the split, cart riding, the mine map and where a player resumes the same day)
+Refs: docs/design/regions/04-ironvale.md (sections 1 to 7), template above, design/02-world (hub rules, D18, D19), POW-M4-08 (the dungeon framework, dark rooms), POW-M6-06 (riding, `streamLead`), POW-M8-02 and POW-M8-04 (the region world pattern)
 
-Goal: tier 4 foothills. Mines, quarries, Anvil Rest.
-Scope: template. Region-specific: multi-level mine interiors, minecart rails as a traversal toy.
-Acceptance: template.
+Goal: tier 4 foothills. Anvil Rest and its rail yards, mines that go down in levels, and a minecart network that is a toy to ride.
+
+**How to run this ticket.** Four PRs, A to D, in order. Title: `POW-M8-07<letter> <part title>`. Until POW-M8-10 joins the regions, Ironvale is reached in dev and tests with `?region=ironvale`, and its pack loads as POW-M8-00 set up. Dungeons (Number Nine, the Switchyard, the Forge of Ash, the Highgate) are POW-M8-08; this ticket gives them their entrances, their rock rows and the systems they stand on.
+
+#### Part A. The land, the roads and the small settlements
+
+Scope:
+
+- Region spec in `src/content/world/regions/ironvale/`, 12 x 12 surface chunks, following the map sketch (section 2): the peaks and scarps as true walls but for the Highgate, the Fells, the quarries and the Quarry Cut, the mine heads, the old works, the hot springs, the gorge and the Emberrun, the lower hills, biome and elevation masks. Anvil Rest's chunks (the A cells) and the rail yards (r) are reserved, filled with a placeholder wall and gates only, for Part B.
+- Rock rows below the surface (`surfaceRows`) sized for the mines and the four dungeons, at least as deep as the surface. Part C fills them.
+- Roads as drawn: the stair road from the top of the Wyrmstair (A1) to Anvil Rest's south gate, the west road to Copperbottom and the mine heads, the east road to Cinderwell, the north road over the Fells to Oathhold, branching to the high pass approach. Rail lines are laid as tiles in Part D, not here; Part A leaves their corridors clear (positions in the spec).
+- Copperbottom (huts, canteen with its Waystone, the shift bell, Number Nine's entrance above the camp, closed until POW-M8-08), Cinderwell (bathhouses, smelters, steaming pools, the main pool's Waystone, hot spring fishing spots, the Forge of Ash's entrance under the largest spring, closed), Oathhold (walled hilltop fort, training yard with its Waystone, raid muster ground, the Iron Oath's hall as a closed building).
+- Six Waystones (section 6) and the three arrival points A1 to A3 (section 5) as positions. No wake points (D19).
+- Route ends (section 7): the Wyrmstair's top (the far end of Saltreach's pass), the goat path cairn and the drift mouth, the Highgate's entrance (closed until POW-M8-08), the ice chimney's rest points, and a closed landing yard past the Highgate for Frostspine. The sealed iron door at the end of the west rail corridor.
+- The three above-tier sights (section 7) as set dressing. The beast in the blizzard is a sprite, not an entity.
+- Tile and prop art for the biome (scree, slate, heather, quarry faces, spoil heaps, headframes, sleepers and rail, hot spring pools with steam, smelter brick, dressed stone). Day and night look. Region day and night music.
+- Weather table for the region: clear most common, then fog, rain, storm and a little snow. No morning kind. No new weather type.
+
+Acceptance: region PNG and phone screenshots of Copperbottom, Cinderwell, Oathhold, the quarries and the lower hills. Chunk coverage check. Spawn-free check from section 3 (no hostile or territorial spawn within 12 tiles of a road, a rail corridor, a Waystone or a settlement). Art contact sheets. `npm run verify` passes.
+
+#### Part B. Anvil Rest and the rail yards
+
+Scope:
+
+- Anvil Rest as district stamps by the hub rules (section 4) inside the Part A footprint, walled in dressed stone with north, west, south and east gates, the rail yards against its east side.
+- Stamp Square: the Waystone, request board, guild notice wall, the spring-fed fountain, benches, the old stamp mill as a landmark (its wheel turns).
+- Forge Street: the great forge (anvil and forge), carpentry, tailor, apothecary, rune house. Station kinds are the existing ones.
+- The Brass Union works (tinker benches; the Union's hall as a closed building, POW-M8-08).
+- The Broken Pick inn (bed, storage chest, cook pot, mirror), walled as the Mossgate inn is after #254.
+- Assay Row: Marta's counter, the assay office (a closed counter until POW-M8-08), two day stalls, one `fixture.market_terminal`.
+- The mayor's house, ten homes and two player house plots (M6 rules, Renown).
+- The rail yards' buildings: the cart depot, the main switch tower (a landmark), and the station sites Part D wires.
+- Landmarks named in section 4 as world landmarks: the great forge's chimney (smoke by day, glow at night), the stamp mill's wheel, the switch tower.
+
+Acceptance: hub rule bake check (no station, bed or counter in Stamp Square). Phone screenshots of each district by day and at night. Render cost in Stamp Square with the promoted-Traveler cap reached under 8 ms per frame at p95 on the reference profile (tech/04), numbers in the PR. Pack size within `regionPackJsGzipBytes`. `npm run verify` passes.
+
+#### Part C. Underground
+
+Scope:
+
+- **Mine levels.** A mine is a stack of levels. Each level is a room graph in the rock rows on the POW-M4-08 framework, the same as a dungeon's, with a `mine` and `level` on its rooms (`src/content/world/regions/types.ts`). Levels are joined by ladders (portals) and lifts.
+- **Lifts.** A lift is a portal pair with a call lever at each end and a short ride (balance). Lifts and ladders always work both ways. A bake check fails any mine level that cannot be left upward by a ladder or lift from every room in it, so a player is never stranded below.
+- **Light.** Deep levels are dark rooms (the existing `dark` flag). They are lit by a lantern in the off hand, a lit torch fixture in the room (existing), or an Ember technique: casting one lights the caster's room for a time (balance), so a lantern is not the only way.
+- **The six claimable shafts** (section 3) as mine interiors of two to three levels each: two at Copperbottom, two at the mine heads, one in the Quarry Cut, one at the old works. Ore nodes by tier on each level. Claiming, leases and Routines are POW-M8-08; here each shaft has a headframe, an entrance and a claim sign as a closed fixture.
+- **The mine map.** Underground, the map shows the current level as its own sheet: the rooms of that level the player has entered, their ladders, lifts and rails, and a label ("Copperbottom shaft 1, level 2"). Rooms never entered are not shown. The sheet reads the region's existing map fog over the rock rows. If that fog does not cover the rock rows, stop and raise a Design Query rather than adding saved state.
+- **Resume.** A save made underground resumes where the player stood, as a save in a dungeon does today.
+- Mine art: timbered galleries, ladders, lift cages, ore seams by tier, rock falls, puddles, the lit and unlit look.
+
+Acceptance:
+
+- The bake check for every mine level (every room can reach the top).
+- Unit tests: a lift and a ladder each work both ways; an Ember technique lights a dark room for its time and then the room is dark again; a lantern in the off hand lights it; a save underground resumes in the same room.
+- Unit test: the mine map shows only entered rooms of the current level and switches sheets on a ladder or lift.
+- Phone screenshots of a shaft's levels lit and dark, a lift, a ladder and the mine map.
+- `npm run verify` passes.
+
+#### Part D. Rails and carts
+
+Scope:
+
+- **Rails.** Rail tiles form a graph of track, junctions, stations, cart stops and buffers, from data in the region spec. The network (section 2) links the rail yards, the mine heads, Copperbottom, the Quarry Cut and Cinderwell on the surface, and runs into the shafts' cart levels underground. The west line ends at the sealed iron door. No spawn on a rail or within 2 tiles of one (section 3, a bake check).
+- **Switch levers.** A lever fixture at each junction sets which branch a cart takes. Lever states persist as fixture deltas (no new saved state).
+- **Carts.** A cart is not owned. One waits at every station and cart stop, and a cart left anywhere returns to its depot when the player leaves the network. Cart speed and acceleration in new `src/content/balance/rails.ts`; top speed at most `TAMING.mountMaxSpeed`, so `streamLead` holds.
+- **Station rides.** At a station the player picks a destination station and the cart rides there on its own along the network, at cart speed, setting the junctions it passes for that ride only. It is a real ride, not a teleport.
+- **Free rides.** From a cart stop the cart follows the levers as they are set. Braking stops it anywhere. A stopped cart can be left onto a walkable tile beside the track, and refuses when there is none. At a buffer it always stops. Carts never leave the rails and never run off the map edge.
+- Aboard a cart: no sprint, no melee, no gathering. Ranged and magic are allowed.
+- **Resume.** A save made on a moving cart resumes on foot at the cart's last station or stop.
+- Cart and rail art (four-direction carts, sleepers, junction frogs, buffers, levers both ways, station boards) and sounds (the rail tick, brakes, levers).
+- Rail stations count as quick travel inside the network; they are not Waystones and do not attune.
+
+Out of scope: creatures riding carts and the Switchyard's rules (POW-M8-08), claiming shafts (POW-M8-08).
+
+Acceptance:
+
+- Unit tests: a cart follows a lever's branch, and the other branch when the lever is thrown; a station ride reaches its destination by the network and leaves every lever as it was; a cart stops at every buffer; braking stops it; leaving onto a walkable tile works and leaving with none beside the track is refused; a save on a moving cart resumes at the last station or stop.
+- Unit test: no cart's top speed exceeds `mountMaxSpeed`.
+- Bake check: every station reaches every other station; no spawn within 2 tiles of a rail; every line ends at a station, a stop or a buffer.
+- e2e: a station ride from the rail yards to Cinderwell and one to Copperbottom with throttled network never shows an unloaded chunk and logs no console errors.
+- Phone screenshots of a cart under way, a junction lever both ways, a station's destination picker, and the sealed iron door.
+- `npm run verify` passes.
 
 ### POW-M8-08 Ironvale: content
 
