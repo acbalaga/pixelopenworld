@@ -60,12 +60,12 @@ Total distinct creatures: 21 tier 3 and one tier 4 visitor (Slagback, from Ironv
 Rules (Dawnmeadow's rules hold, plus these):
 
 - No hostile or territorial spawn within 12 tiles of a road, a Waystone, Port Brine's walls or a dock.
-- The tide flats and the lower beaches flood at high tide. Nothing that spawns there can strand the player: the tide warns by a bell from Lampwick Isle 10 in-game minutes before the flats close, and a player caught on the flats is floated to the nearest shore at the cost of their stamina, never drowned.
+- The tide flats and the lower beaches flood at high tide. Nothing that spawns there can strand the player: the tide warns by a bell from Lampwick Isle one in-game hour (two real minutes) before the flats close, and a player caught on the flats is floated to the nearest shore at the cost of their stamina, never drowned.
 - The Slagback on the cliff top is a tier 4 creature visiting tier 3 land, the region's "early is allowed, and it hurts" sample.
 
 ### The tide clock
 
-The tide is a daily cycle (POW-M8-04): low tide twice a day, at in-game times that move by about an hour a day, so the week has early and late tides. Low tide opens the Lampwick causeway, the sunken chapel (m7), tide pools full of shellfish, and two beach caves. High tide floods them and brings fish in close. The tide table is a POI in Port Brine's square (a carved board that always shows the next two tides), and the harbor bell rings at each turn.
+The tide is a daily cycle (POW-M8-04): low tide twice a day, at in-game times that move by about an hour a day, so the week has early and late tides. The range swells and shrinks over the week: some lows are shallow, and one low each week is the lowest, which a few secrets wait for. Low tide opens the Lampwick causeway, the sunken chapel (m7), tide pools full of shellfish, and two beach caves. High tide floods them and brings fish in close. The tide table is a POI in Port Brine's square (a carved board that always shows the next two tides), and the harbor bell rings at each turn.
 
 ## 4. Settlements
 

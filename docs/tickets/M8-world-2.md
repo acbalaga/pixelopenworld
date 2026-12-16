@@ -76,8 +76,9 @@ Size: L Depends: M7 complete Status: DRAFT (design authority)
 Goal: region design documents for Whisperwood, Saltreach, and Ironvale in `docs/design/regions/`, following the Dawnmeadow pattern, and READY specs for M8.
 Scope note: Dawnmeadow sets no rank 30 Trials (planning decision on PR #111). Across the three regions and POW-M8-09, every wired skill gets a rank 30 Trial giver. Each region doc's people table names which, and its pacing table has a rank 30 line.
 Acceptance: owner approves each region doc. A check over the Trial data: every wired skill has a rank 30 Trial.
-Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. Saltreach, Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
+Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04 refined to READY on 2026-12-16. The rest of Saltreach, Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
 Design query for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Proposed: crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first. The alternative, one continuous map, would change every saved position.
+Design query for POW-M8-05 and POW-M8-06: swimming. The Saltreach doc has rooms reached only by swimming at high tide (the Tidewell, m6 Kelp Forest Grotto) and there is no swim system. POW-M8-04 adds flooded tiles that block walking, and nothing else. Proposed: swimming lands with boats in POW-M8-05 (shallow sea tiles walkable at a stamina drain, deep sea boat only), or those rooms are reworked to air pockets and the sluice in POW-M8-06.
 
 ### POW-M8-02 Whisperwood: world
 
@@ -141,12 +142,83 @@ Acceptance: pacing ledger for Whisperwood at budget (section 14). A check over t
 
 ### POW-M8-04 Saltreach: world
 
-Size: L Depends: M8-01 Status: DRAFT
-Refs: docs/design/regions/03-saltreach.md, template
+Size: L (three parts) Depends: POW-M8-00, region doc approved Status: READY (refined 2026-12-16, owner decisions on the split, the bell, the tide model and stranding the same day)
+Refs: docs/design/regions/03-saltreach.md (sections 1 to 7), template above, design/02-world (hub rules, D18, D19, weather), tech/04-quality (frame budget), POW-M8-02 (the Whisperwood pattern)
 
-Goal: tier 3 coast. Cliffs, islands, Port Brine harbor city (largest hub, home of the Market).
-Scope: template. Region-specific: sea tiles, tides as a daily cycle that opens and closes paths, storm weather.
-Acceptance: template. Port Brine with a market-day crowd holds the frame budget.
+Goal: tier 3 coast. Cliffs, islands, Port Brine (the largest hub, home of the Market), and a tide that opens and closes the land twice a day.
+
+**How to run this ticket.** Three PRs, A to C, in order. Title: `POW-M8-04<letter> <part title>`. Until POW-M8-10 joins the regions, Saltreach is reached in dev and tests with `?region=saltreach`, and its pack loads as POW-M8-00 set up. Boats are POW-M8-05: nothing here sails, and no tile here is swum.
+
+#### Part A. The land, the coast and the small settlements
+
+Scope:
+
+- Region spec in `src/content/world/regions/saltreach/`, 12 x 12 chunks, following the map sketch (section 2): the foothill cliffs as a true wall but for the Wyrmstair, the cliff top and sea stacks, the heath, the Brinefield farms, the salt pans, the dunes, the tide flats, the four islands (Lampwick Isle, the Twins, Wreck Isle, Gannet Rock) and the open sea. Biome and elevation masks. Port Brine's chunks (the B and H cells of the sketch) are reserved, filled with a placeholder town wall and gates only, so Part B stamps into a fixed footprint.
+- Roads as drawn: the coast road from the west edge (A1) past the dunes and salt pans to Port Brine's west gate, the farm road to Brinefield, the cliff road from the north gate to Gullrock and along the cliff top to the foot of the Wyrmstair. The Lampwick causeway is laid as a path across the flats; in Part A it is always walkable (Part C floods it).
+- Brinefield (three farms, barn, goat pens, the well and its Waystone, leased plot sites as positions), Gullrock (cliff houses, rope ladders to egg ledges as set dressing, the lookout and its Waystone), and Lampwick Isle (lighthouse with its door Waystone, keeper's cottage, the Tidewell's entrance as a closed hatch until POW-M8-06).
+- Six Waystones (section 6) and the two arrival points A1 and A2 (section 5) as positions. A2 is a position on Port Brine's dock, placed in Part B. No wake points (D19). The Wreck Isle Waystone is placed but unreachable until POW-M8-05.
+- Route ends (section 7): the Wyrmstair's entrance (closed until POW-M8-06), the goat path's rest points, the salt mine's entrance (m3, closed until POW-M8-06), and a closed landing yard past the Wyrmstair for Ironvale. Dock and beach sites for boats as named positions only (POW-M8-05 reads them).
+- The three above-tier sights (section 7) as set dressing. The ship's lantern far out at sea is a night-only sprite, not an entity.
+- Tile and prop art for the biome (sand, dune grass, salt crust and pans, wet sand, tide pools, kelp, rock shelf, shingle, cliff face, sea stacks, heath, driftwood, nets, buoys, lobster pots). Sea tiles with a two-phase surf at the shore line. Day and night look. Region day and night music.
+- Weather table for the region: clear most common, then rain, fog and storm, with storm at least twice Dawnmeadow's weight. No morning kind. No new weather type.
+
+Acceptance: region PNG and phone screenshots of Brinefield, Gullrock, Lampwick Isle, the dunes, the salt pans and the flats. Chunk coverage check. Spawn-free check from section 3 (no hostile or territorial spawn within 12 tiles of a road, a Waystone, a dock site, or Port Brine's placeholder wall). Art contact sheets. `npm run verify` passes.
+
+#### Part B. Port Brine
+
+Scope:
+
+- Port Brine as district stamps by the hub rules (section 4) inside the Part A footprint, walled on the landward side with north, west and south gates, the piers along its east edge.
+- Harbor Square: the Waystone, request board, guild notice wall, fountain, the tide board and the harbor bell tower. The tide board is a fixture with a placeholder face in Part B (Part C gives it its reading).
+- Ropewalk Street: smithy, shipwright's yard (workbench, a dry dock bay for boat building that POW-M8-05 wires), sail loft (loom), apothecary, tinker's shed, rune house. Station kinds are the existing ones.
+- The Salted Anchor inn (bed, storage chest, cook pot, mirror), walled as the Mossgate inn is after #254.
+- The Market Hall: a large hall of counters and one `fixture.market_terminal`. Hearthford's terminal stays as it is. The hall's counters are set dressing; market day fills the hall with Travelers by the existing rules.
+- Quay stalls: eight day-stall fixtures along the quay and the fish market quay. Stock by weekday and the dawn fish market are POW-M8-06; here the stalls are placed and empty.
+- The Ledger house and the Quiet Hooks hall on the long pier, as closed buildings with their doors (guild halls are POW-M8-06).
+- Twelve homes and two player house plots (M6 rules, Renown).
+- Piers: the long pier with its lamp, the boat docks (dock sites as in Part A, and A2 on the main dock), the fish market quay.
+- Landmarks named in section 4 as world landmarks: the harbor bell tower, the Market Hall's copper roof, the long pier's lamp (lit at night).
+- Port Brine's district and street names for the map.
+
+Acceptance:
+
+- Hub rule bake check (no station, bed or counter in Harbor Square).
+- Phone screenshots of each district, by day and at night.
+- **Market-day frame budget.** A recorded e2e run on the reference profile (tech/04): Port Brine on market day, the avatar walked through Harbor Square, the Market Hall and the quay with the promoted-Traveler cap (`ENTITY.cap`, 30) reached and every stall fixture in view at least once. Render cost under 8 ms per frame at p95, no GC pause over 10 ms. Numbers in the PR.
+- Boot JS unchanged within 1 KB gzip (Port Brine is pack and chunk data). Pack size within `regionPackJsGzipBytes`.
+- `npm run verify` passes.
+
+#### Part C. The tide clock, storms and the bell
+
+Scope:
+
+- **Tide clock.** New `src/sim/tide.ts`, pure, a function of `worldTick` only. Numbers in new `src/content/balance/tide.ts`. Not saved, so no save schema bump.
+  - Height `h(tick)` from 0 (lowest) to 100 (highest): a semidiurnal wave of period 745 in-game minutes (two lows and two highs in 24 h 50 min, so each low comes about 50 in-game minutes later each day), with a range that swells and shrinks over the in-game week (spring and neap). At the spring end the low reaches 0 and the high 100. At the neap end the low stays near 30 and the high near 70.
+  - `nextTurns(tick, n)`: the next `n` lows and highs, with their time and height. The tide board reads two.
+  - `lowestOfWeek(week)`: the tick of the lowest low in an in-game week (`weekOf` from `src/sim/lanterns.ts`, moved to `src/sim/time.ts`), and `isLowestTide(tick)`: true from one in-game hour before that low to one hour after. Content in POW-M8-06 (the Tidewell grotto, the tide-gated door, the Message in Glass) gates on this, never on its own reading of `h`.
+  - The tide is the same in every region's clock, but only Saltreach has tidal tiles until a later region adds some.
+- **Tidal tiles.** The region spec gains a tide mask: one digit per 8 x 8 tiles, as the elevation mask, 0 for never floods and 1 to 9 for a band. A tile floods while `h >= band * 10`. The bake writes a per-tile tide band into chunk format version 3 (a u8 layer after elevation). Versions 1 and 2 still decode with no tidal tiles. Bands on the map: the flats and the causeway at 6, the lower beaches at 7, tide pools and the beach caves' mouths at 3 (open only at the lower lows), and the lowest-tide spots at 1.
+- A flooded tile blocks walking and spawning, and draws as shallow sea. Collision, movement, spawners, Traveler paths and the map all read one `isFlooded(state, tx, ty)`. Travelers never path through a tidal tile, flooded or not. A map object on a flooded tile (a node, a fixture) is hidden and cannot be used until the tile dries; it is not removed and keeps its delta.
+- A creature standing on a tile as it floods despawns with a splash and is replaced by its spawner's usual rules. Nothing drops.
+- **Stranding.** When the tile under the avatar floods, the avatar is moved to the nearest dry tile, searched breadth-first over tiles that are walkable at low tide (so it never lands across open sea or a wall), ties broken north, east, south, west, its stamina is set to 0, and a line goes to the System log. No Health or item loss. Never drowned. The same rule moves a mounted avatar and its mount together.
+- **The bells.** The harbor bell rings at each turn (high and low). Lampwick's bell rings one in-game hour (`tide.warnMinutes`, 60) before the causeway band floods, and again at the flood, both heard across the region with a System log line. The words of both log lines are strings, not tide numbers.
+- **The tide board.** The Harbor Square board shows the next two turns as a time of day and "low" or "high", in the text font (design/09).
+- **Storms.** A storm over Saltreach draws whitecaps over sea tiles and a heavier surf at the shore. Lampwick's lighthouse lamp turns at night and in storms. No new weather type.
+- Region tide hooks for fishing (`fishingBitePct` by tide: up near high tide, as section 3 says) as balance data that POW-M8-06 fills; Part C adds the key and the lookup and leaves every value at 0.
+
+Out of scope: swimming (the Tidewell's high-tide rooms and m6 need it; see the Design Query on POW-M8-05), boats, the sluice, tide-gated content (POW-M8-06).
+
+Acceptance:
+
+- Unit tests for the tide: two lows and two highs in every 24 h 50 min; each day's first low falls 40 to 60 in-game minutes after the day before's; exactly one lowest low per week, and `isLowestTide` holds for two in-game hours around it; spring lows reach 0 and neap lows stay within 25 to 35; the same tick gives the same height across runs and on a resumed state.
+- Unit tests for flooding: a band 6 tile floods at `h = 60` and dries below it; spawners place nothing on a flooded tile; a Traveler path never crosses a tidal tile; a node on a flooded tile cannot be gathered and is back with its delta when the tile dries.
+- Unit tests for stranding: the avatar on a flooding tile ends on the nearest reachable dry tile (fixture map with a tie), stamina 0, Health and inventory unchanged, one System log line; never on a tile across water it could not have walked to.
+- Unit test: the Lampwick warning fires exactly 60 in-game minutes before the causeway floods, on every turn of a simulated week.
+- Bake check: no Waystone, road node other than the causeway, arrival point, door or station stands on a tidal tile. From every tidal tile the stranding search ends within 64 tiles at the highest tide.
+- Chunk format: a version 2 chunk decodes with no tidal tiles (test).
+- Offline settlement across a tide turn gives the same result as the online run for the same seed (sim test).
+- Phone screenshots of the flats and the causeway at low and high tide, the tide board, a storm by day and the lighthouse at night.
+- `npm run verify` passes.
 
 ### POW-M8-05 Boats and the sea
 
