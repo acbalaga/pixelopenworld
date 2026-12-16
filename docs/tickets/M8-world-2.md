@@ -76,8 +76,8 @@ Size: L Depends: M7 complete Status: DRAFT (design authority)
 Goal: region design documents for Whisperwood, Saltreach, and Ironvale in `docs/design/regions/`, following the Dawnmeadow pattern, and READY specs for M8.
 Scope note: Dawnmeadow sets no rank 30 Trials (planning decision on PR #111). Across the three regions and POW-M8-09, every wired skill gets a rank 30 Trial giver. Each region doc's people table names which, and its pacing table has a rank 30 line.
 Acceptance: owner approves each region doc. A check over the Trial data: every wired skill has a rank 30 Trial.
-Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04, POW-M8-05 and POW-M8-06 refined to READY on 2026-12-16. Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
-Design query for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Proposed: crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first. The alternative, one continuous map, would change every saved position.
+Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04 to POW-M8-10 refined to READY on 2026-12-16, with design/14 (tiers 2 to 4 shared content) drafted for POW-M8-09. M8 is fully refined.
+Decided 2026-12-16 for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first (POW-M8-10 Part A). One continuous map was rejected: it would change every saved position.
 Swimming (decided 2026-12-16): built in POW-M8-05 Part A, as design/02 says. Shallow sea and flooded tidal tiles are swum, deep sea is boat only, so the Tidewell's and m6's swim rooms stand in POW-M8-06.
 
 ### POW-M8-02 Whisperwood: world
@@ -222,7 +222,7 @@ Acceptance:
 
 ### POW-M8-05 Boats and the sea
 
-Size: L (three parts) Depends: POW-M8-04 (all three parts) Status: READY (refined 2026-12-16, owner decisions on swimming, wrecks, mooring and boat tiers the same day)
+Size: L (three parts) Depends: POW-M8-04 (all three parts), POW-M8-09 Part A (for Part B) Status: READY (refined 2026-12-16, owner decisions on swimming, wrecks, mooring and boat tiers the same day)
 Refs: design/02-world (Travel), docs/design/regions/03-saltreach.md (sections 2, 3, 6, 7, 10 t1), tech/02-save-security (ledger, storage), POW-M6-06 (riding, `streamLead`), POW-M6-05 (fishing), POW-M8-04 Part C (the tide clock, stranding)
 
 Goal: swim the shallows, build a boat, and sail between Saltreach's islands without ever being stranded.
@@ -253,7 +253,7 @@ Acceptance:
 Scope:
 
 - **Three boat tiers** as items and data in new `src/content/boats/`: the **Skiff** (coastal water only), the **Sloop** (open sea, faster, a 12-slot hold), the **Cutter** (open sea in storms, fastest, a 20-slot hold). Speed, hull points, hold size and where each may sail are in new `src/content/balance/boats.ts`. Top speed of every tier is at most `TAMING.mountMaxSpeed`, so `streamLead` holds without new streaming code (a unit test reads both).
-- **Building.** Woodworking recipes at the shipwright's dry dock in Port Brine (the bay POW-M8-04 Part B placed): Skiff at Woodworking 15, Sloop at 30, Cutter at 45. Inputs are timber, pitch, rope and sail canvas. Use items that exist where they do; add the rest (pitch, tarred plank, rope, tier 3 sail canvas) with their recipes, and list them in the PR. A built boat is not an inventory item. It is registered to the player with a home dock (Port Brine's) and shows at its berth. One boat of each tier at most.
+- **Building.** Woodworking recipes at the shipwright's dry dock in Port Brine (the bay POW-M8-04 Part B placed): Skiff at Woodworking 15, Sloop at 30, Cutter at 45. Inputs are tier 3 materials from POW-M8-09 Part A (black pine plank, pitch, tarred plank, rope, sail canvas). A built boat is not an inventory item. It is registered to the player with a home dock (Port Brine's) and shows at its berth. One boat of each tier at most.
 - **Boarding and leaving.** Board at a dock fixture or a beach landing (a named position from the region spec, POW-M8-04 Part A), only when the boat is there or the player's home dock is that dock. Leave at any dock or landing. The avatar steps off onto the landing's walkable tile; if that tile is flooded, the landing refuses and says so. Boarding from water, leaving onto water and leaving anywhere that is not a dock or landing are refused.
 - **Steering.** The boat moves on `Water` and `Shallows` only, with the movement input, a short acceleration and a turn rate (balance). Land and rocks block it. Aboard: no sprint, no melee, no gathering. Ranged weapons, magic and fishing are allowed from the deck.
 - **Hull.** Hits from rocks, reefs, sea creatures and storms (Part C) land on the hull, not on the player. The player's Health is untouched aboard.
@@ -298,7 +298,7 @@ Acceptance:
 
 ### POW-M8-06 Saltreach: content
 
-Size: L (five parts) Depends: POW-M8-04 and POW-M8-05 (all parts) Status: READY (refined 2026-12-16, owner decisions on the dungeon mechanics, buy orders, the summer festival and the split the same day)
+Size: L (five parts) Depends: POW-M8-04 and POW-M8-05 (all parts), POW-M8-09 Part A Status: READY (refined 2026-12-16, owner decisions on the dungeon mechanics, buy orders, the summer festival and the split the same day)
 Refs: docs/design/regions/03-saltreach.md (sections 3, 8 to 14), template above, design/05-life-systems (the Market, festivals), design/13-life-content (section 4 fish, section 8 festival framework), design/12-travelers (guilds 5 and 6), tech/02-save-security (ledger), POW-M8-03 (the Whisperwood pattern)
 
 Goal: template. Signature activities: Fishing, Bartering, sailing. Trainers and rank 30 to 50 Trials for Fishing and Bartering live here. The Market Hall is the Market's hub. Port Brine hosts the summer festival.
@@ -364,35 +364,260 @@ Acceptance: pacing ledger for Saltreach at budget. Content validation clean. Uni
 
 ### POW-M8-07 Ironvale: world
 
-Size: L Depends: M8-01 Status: DRAFT
-Refs: docs/design/regions/04-ironvale.md, template
+Size: L (four parts) Depends: POW-M8-00, region doc approved Status: READY (refined 2026-12-16, owner decisions on the split, cart riding, the mine map and where a player resumes the same day)
+Refs: docs/design/regions/04-ironvale.md (sections 1 to 7), template above, design/02-world (hub rules, D18, D19), POW-M4-08 (the dungeon framework, dark rooms), POW-M6-06 (riding, `streamLead`), POW-M8-02 and POW-M8-04 (the region world pattern)
 
-Goal: tier 4 foothills. Mines, quarries, Anvil Rest.
-Scope: template. Region-specific: multi-level mine interiors, minecart rails as a traversal toy.
-Acceptance: template.
+Goal: tier 4 foothills. Anvil Rest and its rail yards, mines that go down in levels, and a minecart network that is a toy to ride.
+
+**How to run this ticket.** Four PRs, A to D, in order. Title: `POW-M8-07<letter> <part title>`. Until POW-M8-10 joins the regions, Ironvale is reached in dev and tests with `?region=ironvale`, and its pack loads as POW-M8-00 set up. Dungeons (Number Nine, the Switchyard, the Forge of Ash, the Highgate) are POW-M8-08; this ticket gives them their entrances, their rock rows and the systems they stand on.
+
+#### Part A. The land, the roads and the small settlements
+
+Scope:
+
+- Region spec in `src/content/world/regions/ironvale/`, 12 x 12 surface chunks, following the map sketch (section 2): the peaks and scarps as true walls but for the Highgate, the Fells, the quarries and the Quarry Cut, the mine heads, the old works, the hot springs, the gorge and the Emberrun, the lower hills, biome and elevation masks. Anvil Rest's chunks (the A cells) and the rail yards (r) are reserved, filled with a placeholder wall and gates only, for Part B.
+- Rock rows below the surface (`surfaceRows`) sized for the mines and the four dungeons, at least as deep as the surface. Part C fills them.
+- Roads as drawn: the stair road from the top of the Wyrmstair (A1) to Anvil Rest's south gate, the west road to Copperbottom and the mine heads, the east road to Cinderwell, the north road over the Fells to Oathhold, branching to the high pass approach. Rail lines are laid as tiles in Part D, not here; Part A leaves their corridors clear (positions in the spec).
+- Copperbottom (huts, canteen with its Waystone, the shift bell, Number Nine's entrance above the camp, closed until POW-M8-08), Cinderwell (bathhouses, smelters, steaming pools, the main pool's Waystone, hot spring fishing spots, the Forge of Ash's entrance under the largest spring, closed), Oathhold (walled hilltop fort, training yard with its Waystone, raid muster ground, the Iron Oath's hall as a closed building).
+- Six Waystones (section 6) and the three arrival points A1 to A3 (section 5) as positions. No wake points (D19).
+- Route ends (section 7): the Wyrmstair's top (the far end of Saltreach's pass), the goat path cairn and the drift mouth, the Highgate's entrance (closed until POW-M8-08), the ice chimney's rest points, and a closed landing yard past the Highgate for Frostspine. The sealed iron door at the end of the west rail corridor.
+- The three above-tier sights (section 7) as set dressing. The beast in the blizzard is a sprite, not an entity.
+- Tile and prop art for the biome (scree, slate, heather, quarry faces, spoil heaps, headframes, sleepers and rail, hot spring pools with steam, smelter brick, dressed stone). Day and night look. Region day and night music.
+- Weather table for the region: clear most common, then fog, rain, storm and a little snow. No morning kind. No new weather type.
+
+Acceptance: region PNG and phone screenshots of Copperbottom, Cinderwell, Oathhold, the quarries and the lower hills. Chunk coverage check. Spawn-free check from section 3 (no hostile or territorial spawn within 12 tiles of a road, a rail corridor, a Waystone or a settlement). Art contact sheets. `npm run verify` passes.
+
+#### Part B. Anvil Rest and the rail yards
+
+Scope:
+
+- Anvil Rest as district stamps by the hub rules (section 4) inside the Part A footprint, walled in dressed stone with north, west, south and east gates, the rail yards against its east side.
+- Stamp Square: the Waystone, request board, guild notice wall, the spring-fed fountain, benches, the old stamp mill as a landmark (its wheel turns).
+- Forge Street: the great forge (anvil and forge), carpentry, tailor, apothecary, rune house. Station kinds are the existing ones.
+- The Brass Union works (tinker benches; the Union's hall as a closed building, POW-M8-08).
+- The Broken Pick inn (bed, storage chest, cook pot, mirror), walled as the Mossgate inn is after #254.
+- Assay Row: Marta's counter, the assay office (a closed counter until POW-M8-08), two day stalls, one `fixture.market_terminal`.
+- The mayor's house, ten homes and two player house plots (M6 rules, Renown).
+- The rail yards' buildings: the cart depot, the main switch tower (a landmark), and the station sites Part D wires.
+- Landmarks named in section 4 as world landmarks: the great forge's chimney (smoke by day, glow at night), the stamp mill's wheel, the switch tower.
+
+Acceptance: hub rule bake check (no station, bed or counter in Stamp Square). Phone screenshots of each district by day and at night. Render cost in Stamp Square with the promoted-Traveler cap reached under 8 ms per frame at p95 on the reference profile (tech/04), numbers in the PR. Pack size within `regionPackJsGzipBytes`. `npm run verify` passes.
+
+#### Part C. Underground
+
+Scope:
+
+- **Mine levels.** A mine is a stack of levels. Each level is a room graph in the rock rows on the POW-M4-08 framework, the same as a dungeon's, with a `mine` and `level` on its rooms (`src/content/world/regions/types.ts`). Levels are joined by ladders (portals) and lifts.
+- **Lifts.** A lift is a portal pair with a call lever at each end and a short ride (balance). Lifts and ladders always work both ways. A bake check fails any mine level that cannot be left upward by a ladder or lift from every room in it, so a player is never stranded below.
+- **Light.** Deep levels are dark rooms (the existing `dark` flag). They are lit by a lantern in the off hand, a lit torch fixture in the room (existing), or an Ember technique: casting one lights the caster's room for a time (balance), so a lantern is not the only way.
+- **The six claimable shafts** (section 3) as mine interiors of two to three levels each: two at Copperbottom, two at the mine heads, one in the Quarry Cut, one at the old works. Ore nodes by tier on each level. Claiming, leases and Routines are POW-M8-08; here each shaft has a headframe, an entrance and a claim sign as a closed fixture.
+- **The mine map.** Underground, the map shows the current level as its own sheet: the rooms of that level the player has entered, their ladders, lifts and rails, and a label ("Copperbottom shaft 1, level 2"). Rooms never entered are not shown. The sheet reads the region's existing map fog over the rock rows. If that fog does not cover the rock rows, stop and raise a Design Query rather than adding saved state.
+- **Resume.** A save made underground resumes where the player stood, as a save in a dungeon does today.
+- Mine art: timbered galleries, ladders, lift cages, ore seams by tier, rock falls, puddles, the lit and unlit look.
+
+Acceptance:
+
+- The bake check for every mine level (every room can reach the top).
+- Unit tests: a lift and a ladder each work both ways; an Ember technique lights a dark room for its time and then the room is dark again; a lantern in the off hand lights it; a save underground resumes in the same room.
+- Unit test: the mine map shows only entered rooms of the current level and switches sheets on a ladder or lift.
+- Phone screenshots of a shaft's levels lit and dark, a lift, a ladder and the mine map.
+- `npm run verify` passes.
+
+#### Part D. Rails and carts
+
+Scope:
+
+- **Rails.** Rail tiles form a graph of track, junctions, stations, cart stops and buffers, from data in the region spec. The network (section 2) links the rail yards, the mine heads, Copperbottom, the Quarry Cut and Cinderwell on the surface, and runs into the shafts' cart levels underground. The west line ends at the sealed iron door. No spawn on a rail or within 2 tiles of one (section 3, a bake check).
+- **Switch levers.** A lever fixture at each junction sets which branch a cart takes. Lever states persist as fixture deltas (no new saved state).
+- **Carts.** A cart is not owned. One waits at every station and cart stop, and a cart left anywhere returns to its depot when the player leaves the network. Cart speed and acceleration in new `src/content/balance/rails.ts`; top speed at most `TAMING.mountMaxSpeed`, so `streamLead` holds.
+- **Station rides.** At a station the player picks a destination station and the cart rides there on its own along the network, at cart speed, setting the junctions it passes for that ride only. It is a real ride, not a teleport.
+- **Free rides.** From a cart stop the cart follows the levers as they are set. Braking stops it anywhere. A stopped cart can be left onto a walkable tile beside the track, and refuses when there is none. At a buffer it always stops. Carts never leave the rails and never run off the map edge.
+- Aboard a cart: no sprint, no melee, no gathering. Ranged and magic are allowed.
+- **Resume.** A save made on a moving cart resumes on foot at the cart's last station or stop.
+- Cart and rail art (four-direction carts, sleepers, junction frogs, buffers, levers both ways, station boards) and sounds (the rail tick, brakes, levers).
+- Rail stations count as quick travel inside the network; they are not Waystones and do not attune.
+
+Out of scope: creatures riding carts and the Switchyard's rules (POW-M8-08), claiming shafts (POW-M8-08).
+
+Acceptance:
+
+- Unit tests: a cart follows a lever's branch, and the other branch when the lever is thrown; a station ride reaches its destination by the network and leaves every lever as it was; a cart stops at every buffer; braking stops it; leaving onto a walkable tile works and leaving with none beside the track is refused; a save on a moving cart resumes at the last station or stop.
+- Unit test: no cart's top speed exceeds `mountMaxSpeed`.
+- Bake check: every station reaches every other station; no spawn within 2 tiles of a rail; every line ends at a station, a stop or a buffer.
+- e2e: a station ride from the rail yards to Cinderwell and one to Copperbottom with throttled network never shows an unloaded chunk and logs no console errors.
+- Phone screenshots of a cart under way, a junction lever both ways, a station's destination picker, and the sealed iron door.
+- `npm run verify` passes.
 
 ### POW-M8-08 Ironvale: content
 
-Size: L Depends: M8-07 Status: DRAFT
-Refs: region doc, template
+Size: L (five parts) Depends: POW-M8-07 (all parts), POW-M8-06 Part B2 (`mover`), POW-M8-09 Part A Status: READY (refined 2026-12-16, owner decisions on the dungeon mechanics, shaft claims, the guild halls and the split the same day)
+Refs: docs/design/regions/04-ironvale.md (sections 3, 8 to 14), template above, design/06 (Routines, claims), design/12-travelers (guilds 1 and 2), design/13-life-content (section 4 fish), tech/02-save-security (ledger), POW-M7-04 (claims), POW-M8-03 and POW-M8-06 (the region content pattern)
 
-Goal: template. Signature: Mining, Smithing, Tinkering. First large guild halls. Claimable mine shafts for Routines.
-Acceptance: template.
+Goal: template. Signature activities: Mining, Smithing, Tinkering. Trainers and rank 30 to 50 Trials for those skills live here. The Iron Oath and the Brass Union get their halls, each with a duty. Six shafts can be claimed for Routines.
+
+**How to run this ticket.** Five PRs in order: A, B1, B2, C1, C2. Title: `POW-M8-08<part> <part title>`. All region content goes in the Ironvale pack (`src/content/regions/ironvale/`) and the region index. Any part may split again along its seams.
+
+#### Part A. Creatures, spawns and fish
+
+Scope:
+
+- The 19 tier 4 creatures in section 3 (the Slagback already exists from POW-M8-06 Part A and is reused), the Rimeback as the tier 5 visitor on the high pass approach, and the two dungeon-only creatures (Tunnel Crawler, Deep Shrieker), with temperaments, telegraphs, drops, sprites and sounds, on existing archetypes only. Day and night rosters by zone with the a, b, c ramp. The Stone Sentinel is territorial by day and hostile at night. Tunnel Rats spawn only in sheds. Bestiary entries.
+- **Cinderwing**, the field boss: roams the Fells and the quarries by day, roosts on the Ashhawk Spire at night. Two phases. Calmed with Taming 30 and a whole roast while it roosts.
+- **Fish.** Ironvale's eight fish in design/13 section 4 (char, cave fish, ember carp and sulfur eel in the hot springs, stonefish, mountain trout, ice perch in winter, and the legendary **Furnace Koi**, once per save). New water kind `hot spring`. Cinderwell's spots from POW-M8-07 Part A get their tables.
+
+Acceptance: fight-sim report for the roster and Cinderwing against the tier 4 time-to-kill targets, and the Rimeback against tier 5. Spawn check: no hostile or territorial spawn within 12 tiles of a road, a Waystone or a settlement, none on or within 2 tiles of a rail. Fish table validation clean, and the Furnace Koi lands once per save (test). Contact sheets.
+
+#### Part B1. Number Nine, the Switchyard, firedamp and cart riders
+
+Scope:
+
+- **New fixture kind `firedamp`**: a gas pocket in a room, shown by a shimmer and a smell line. An open flame inside its radius sets it off: a lit torch, an Ember technique, or a burning unit. A lantern with a glass guard (a Tinkering item) is safe. A blast hurts everything in its radius and clears any `breakable` rock fall in it. A pocket refills after a time (balance). Reusable by later dungeons.
+- **Cart riders.** Creatures can ride carts (POW-M8-07 Part D): a rider is carried along the track, follows the levers as set, and is thrown off at a buffer, stunned. A lever thrown ahead of a ridden cart sends the rider down the other branch.
+- **Number Nine**: five mine levels above Copperbottom (on POW-M8-07 Part C's mine levels), firedamp in the low galleries. Boss: the Firedamp, a creature of living gas, fought in the flooded level where it cannot burn, or with no flame at all. Return secret: the sealed lowest level, reached by the deep rail line, with fragment slot IV-F06 and the start of the Delving 30 route north.
+- **The Switchyard**: a buried junction under the rail yards, built on POW-M8-07 Part D's rails. Some rooms only at cart speed, some only on foot. Boss: Clatterjaw, a cart-sized rock beetle that charges along the rails; switches run it into a dead end, where it is stunned. Non-combat route: Tinkering 25 to repair a brake line and stop it for good. Return secret: the lost line's terminus, reached by riding the whole network in one run (IV-F07), with the key to the gorge door.
+
+Acceptance: dungeon validator clean for both. Each boss has a fight-sim line. Unit tests for `firedamp` (each flame source sets it off; a guarded lantern does not; a blast clears a rock fall and hurts units in its radius; it refills) and for cart riders (a rider follows the levers, takes the thrown branch, is stunned at a buffer). Sim test for Clatterjaw by the switch route and by the brake line. Screenshots of both boss rooms.
+
+#### Part B2. The Forge of Ash, the Highgate, the Gatekeeper, the Sentinels, and the mini-dungeons
+
+Scope:
+
+- **Heat rooms**: a room flag `hot` that drains stamina while the player stands in it (balance), less with heat cloth worn.
+- **New fixture kind `molten`**: a flow that blocks and burns. A Tide technique or a steam valve (`switch`) quenches it into a walkable crust for a time (balance), then it melts again. A unit standing on it when it melts is pushed to the nearest safe tile and burned, never killed by the melt alone.
+- **Watching statues**: a creature behavior `unseen` for the Stone Sentinels in m7. They move only while outside the avatar's facing cone (balance) or while the room is dark, and freeze in view.
+- **The Forge of Ash**: under Cinderwell's largest spring, heat rooms and molten flows. A working forge inside: Smithing 25 makes a key that opens a side way. Boss: the Slag Golem, fast when hot, slow and cracking when quenched. Return secret: the master smith's anvil, woken by a Fine tier 4 hammer, with a Smithing manual's second source and fragment slot IV-F08.
+- **The Highgate** (pass dungeon): gears, counterweights and pistons as `mover`s (POW-M8-06 Part B2) and gates on cycles. Regional boss **the Gatekeeper** in three phases (sweeping arm on a fixed rhythm, pistons that change the floor, overdrive with scalding vents), 3 to 5 minutes at par. Non-combat resolution: **the Master Key**. Three control parts from the gate's three towers, the key blank forged (Smithing 30), cut to the gate's pattern (Tinkering 30), and turned in the Gatekeeper's chest plate while it rests between cycles. It stands down and opens the gate. Same reward as the fight, a different title line. Resolving it opens the closed landing yard toward Frostspine. Return secret: the engineers' room, reached only by the ice chimney (IV-F09).
+- The 12 mini-dungeons (section 8), on existing pieces plus the new ones. m2 is pumped out (Tinkering) or dived (swimming, POW-M8-05 Part A). m3's hammers fall on a rhythm.
+
+Acceptance: dungeon validator clean for all. Each boss has a fight-sim line. Unit tests for `hot` (drain, less with heat cloth), `molten` (blocks, quenches for its time, melts again, a unit on it is moved and burned, not killed by the melt alone) and `unseen` (moves out of view, freezes in view, moves in the dark). Sim test for the Master Key from first step to resolution, and for the fight path. Screenshots of every boss room and of each mini-dungeon's entrance.
+
+#### Part C1. People, Trials, guild halls and shaft claims
+
+Scope:
+
+- The 19 people (section 9) with homes, schedules, likes and friendship content, including partners (Hogg, Fen, Lark, Sabine) under design/13's rule.
+- Trials: rank 30 for the 11 skills in section 9 (Mining, Smithing, Tinkering, Heavy Arms, Shieldcraft, Blades, Stone, Ember, Enchanting, Delving, Husbandry) and rank 50 for Mining, Smithing and Tinkering, in `src/content/skills/ironvaleTrials.ts`.
+- **The Iron Oath's hall** at Oathhold (guild 1) and **the Brass Union's hall** at the works (guild 2), on the Wardens of the Fog's pattern (POW-M8-03C3B), with their join rules from design/12. Each has one duty:
+  - **Iron Oath: the muster.** The field raid (`RAID` in `balance/events.ts`) becomes per region. Dawnmeadow's stays as it is. Ironvale's brings a scaled Cinderwing and musters at Oathhold's muster ground. An Iron Oath member who is on the muster ground when the parties set out gets a muster share on top of the raid pay (balance), with its ledger entry.
+  - **Brass Union: quality commissions.** The guild's weekly goals gain a goal kind `give` with a minimum quality. The Union's weekly table holds at least two quality commissions. Paid as goals are paid today.
+- **Shaft claims.** POW-M7-04's claims are generalized by region and seller: a claim names its region (for the Renown check) and its seller. Ironvale's six shafts (POW-M8-07 Part C) are claimed from Greta for Ironvale Renown and a one-time price, kept forever, with a crate, as in M7. Claimed shafts take the existing hired-hand limits and pay ore by tier. Claim prices, Renown and ore rates in `src/content/balance/automation.ts`. Dawnmeadow's claims behave exactly as before (existing tests pass unchanged). Save: if the claim record changes shape, schema bump with a migration and fixture test.
+
+Acceptance: a check over the Trial data that each giver named in section 9 exists and offers their Trial. Content validation clean. Sim tests: joining each guild; a raid in Ironvale musters at Oathhold and pays the muster share to a member there and not to a non-member; a quality commission refuses an item under its quality and pays one at it; claiming an Ironvale shaft needs Ironvale Renown and Greta, and a Routine on it fills its crate with ore by tier online and offline. Phone screenshots of each person at their day spot and of both halls.
+
+#### Part C2. Requests, Threads, POIs and the rest
+
+Scope:
+
+- The 25 requests, 5 Threads and 3 Singulars (sections 10 and 11). t1 Your Own Shaft ends with the first ore delivered by a Routine on a claimed shaft. t4 The Lost Line rides and repairs the network to the Switchyard's terminus. Every Junction counts levers thrown across the network.
+- The 30 POIs, the region secrets (section 13) and fragment slots IV-F01 to IV-F18 by position. The puzzle POIs use existing pieces and those from Parts B1 and B2.
+- The assay office on Assay Row grades and buys ore (Marta). Grades by quality, prices in balance, with ledger entries.
+- Region chat templates and Traveler activity hooks (mining, carts, the muster, the hot springs).
+- Pacing ledger for Ironvale (section 14). Shaft Routine time is not counted.
+
+Acceptance: pacing ledger for Ironvale at budget. Content validation clean. Unit test: the assay office pays by quality and adds its ledger entry. Phone screenshots of the assay office and a Singular's trigger spot.
 
 ### POW-M8-09 Tier 2 to 4 systems content
 
-Size: L Depends: M8-01 Status: DRAFT
-Refs: design/03-progression, design/05-life-systems, design/10-content-budget
+Size: L (four parts) Depends: design/14 approved (Part A, Part B); see each part Status: READY (refined 2026-12-16, design/14 drafted the same day; owner decisions on the gear order and the rank 50 givers)
+Refs: docs/design/14-tiers-2-to-4.md (all), design/03-progression (Paths, Trials), design/11-skill-table, design/13-life-content (sections 4 and 5), design/10-content-budget, tech/02-save-security (ledger)
 
-Goal: the items, recipes, techniques, Trials, and Paths that tiers 2 to 4 need.
-Scope: about 300 items, 120 recipes, third technique band for all active skills, Trials at 30 and 50 not hosted by a specific region ticket, 16 more Paths with counterparts, crops, fish, and tameables for these regions.
-Acceptance: content validation clean. Fight-sim and bot reports for tiers 2 to 4 inside targets. Every new recipe is reachable.
+Goal: the materials, gear, consumables, techniques, Paths, rank 50 Trials and tameables that tiers 2 to 4 need, as design/14 lists them.
+
+**How to run this ticket.** Four PRs. Title: `POW-M8-09<letter> <part title>`. Part A must merge before the region content that fights or crafts at tier 3 and 4: POW-M8-05 Part B, POW-M8-06 and POW-M8-08 depend on it. Part B can run any time. Parts C and D come last.
+
+#### Part A. Materials, gear, consumables and recipes
+
+Depends: design/14 approved.
+
+Scope:
+
+- The tier 3 and 4 materials in design/14 section 2, each with a source named (a node kind, a creature drop id, a crop, a fish) and its refining recipe. A source owned by a region ticket that has not merged yet is a placeholder entry in the region index's drop table, listed in the PR, filled by that ticket.
+- The gear in section 3, on the stat curve in `balance/items.ts`, with recipes at the right station and skill rank, sprites and doll layers.
+- The consumables in section 4, with recipes. Dishes use the tier 3 and 4 crops (they exist) and the region fish by id (the recipe validates once the fish exist; until then the recipe is marked pending, as pending skills are).
+- Target loadouts for the fight-sim at tiers 3 and 4 (`tools/fight-sim`) use the common line of section 3.
+
+Acceptance: content validation clean. Every new recipe is reachable: its station exists, its skill rank is under 75, and every input has a source (a check). Fight-sim report: the tier 3 and 4 loadouts against the existing tier 3 and 4 targets, inside targets. Item count reported. Contact sheets of the new gear on the doll.
+
+#### Part B. The third technique band
+
+Depends: design/14 approved.
+
+Scope: the 15 techniques in design/14 section 5, unlocked at rank 30, with telegraphs, sprites, sounds and balance. The new status Bleeding. Fire Field lights a dark room (POW-M8-07 Part C's rule). Bubble quenches `molten` and Cyclone cancels `gust`: the fixture kinds read a technique tag, so Part B adds the tags and the fixture tickets (POW-M8-06 Part B2, POW-M8-08 Part B2) read them; whichever lands second wires the link and tests it.
+
+Acceptance: unit tests for each technique's rule (Rend's longer Bleeding on Staggered, Quake breaking a guard, Vault refusing walls, water and gaps, Counter Grip's catch window, Reflect turning a projectile, Riposte's crit window, Stoneskin's two hits, Cleanse removing Bleeding, Echo's half repeat, Pickpocket once per creature). Fight-sim lines for the damaging ones. `npm run verify` passes.
+
+#### Part C. Tameables and Whisperwood's fish
+
+Depends: POW-M8-06 Part A and POW-M8-08 Part A (their creatures).
+
+Scope: the 18 tameables in design/14 section 8 with liked foods, taming tiers and, for the rideable ones, `TAMING.mount` rows at most `mountMaxSpeed`. The Cliff Goat takes the goat path's ledges without the Athletics check. Whisperwood's eight fish (section 9) on the `lake` and `river` waters, the Fogking once per save.
+
+Acceptance: unit tests: each tameable can be tamed at its tier with its food; each mount row is under the cap; a mounted Cliff Goat climbs a goat path ledge without the check. Fish table validation clean.
+
+#### Part D. Paths and rank 50 Trials
+
+Depends: POW-M8-06 and POW-M8-08 (all parts), POW-M8-03.
+
+Scope: the 16 Paths in design/14 section 6, with requirement counters on the events that exist (sailing time, levels reached, musters, orders, lanterns, swims, climbs), gifts, address forms and Skills tab hints. The 27 rank 50 Trials in section 7, each given by its skill's rank 30 giver, about 15 minutes, with `estMinutes` in its region's ledger.
+
+Acceptance: a check over the Trial data: every wired skill (35) has a rank 30 and a rank 50 Trial, and every giver exists. A check over the Path data: every Path has its opposite, and no requirement names an event that nothing emits. Sim tests for one Path from each pair. Content validation clean. `npm run verify` passes.
 
 ### POW-M8-10 Integration and pacing check
 
-Size: M Depends: M8-02 to M8-09 Status: DRAFT
-Refs: design/10-content-budget, tech/04-quality
+Size: L (three parts) Depends: POW-M8-02 to POW-M8-09 (all parts) Status: READY (refined 2026-12-16, owner decision on how regions join the same day)
+Refs: design/02-world (Travel), design/07-simulated-mmo, design/10-content-budget, design/12-travelers (homes, guilds), tech/01-architecture (World streaming, PWA), tech/04-quality, POW-M8-00 (packs)
 
 Goal: four regions that play as one world.
-Scope: cross-region travel, Traveler distribution across regions, market items from new regions, rankings updated, chat templates referencing new places. Pacing ledger for regions 1 to 4. Soak test of a long bot run across all four. Save size check against budget. Fix defects only.
-Acceptance: ledger at budget for each region. Soak shows no memory growth and no plausibility flags. Save size reported and within the trajectory for 500 KB at 200 hours.
+
+**How to run this ticket.** Three PRs, A to C, in order. Title: `POW-M8-10<letter> <part title>`. Part C fixes defects only.
+
+#### Part A. Crossing between regions
+
+Scope:
+
+- **A region change.** One path for every way between regions: the target region's pack loads (POW-M8-00), its chunks around the arrival point load, then `state.region` changes, the old region's chunks unload with their deltas folded into the save, and the avatar is placed at the arrival point. A short travel card shows while it loads. Nothing is ticked in either region while it runs. It is the same path boot uses to start in a region.
+- **Route ends become crossings.** Walking past a route end is a region change to the matching arrival point:
+
+| From                                                 | To                                     |
+| ---------------------------------------------------- | -------------------------------------- |
+| Dawnmeadow's coast road east edge (E)                | Saltreach A1, and back                 |
+| Dawnmeadow's Thornwall Pass (after the Hedge Warden) | Whisperwood A2, and back               |
+| Dawnmeadow's Fernside climb                          | Whisperwood A1, and back               |
+| Dawnmeadow's badger tunnels (behind the Badger Sett) | Whisperwood A3, and back               |
+| Saltreach's Wyrmstair top (after Old Coil)           | Ironvale A1, and back                  |
+| Saltreach's goat path top                            | Ironvale A2, and back down             |
+| Saltreach's salt mine drift                          | Ironvale A3, and back                  |
+| Saltreach's west sea edge (by boat)                  | Whisperwood's Driftwood Cove, and back |
+
+- A crossing that is still closed (the Wyrmstair before Old Coil, a closed landing yard) stays closed: it is a wall with its existing line.
+- **Boats across regions.** Sailing out of Saltreach's west sea edge lands at Driftwood Cove's jetty, which becomes the boat's berth there until it goes home by POW-M8-05's mooring rule.
+- **Waystones between regions.** The Waystone menu and the map list attuned stones in every region. Travel to a stone in another region is a region change to that stone. Cost and rules as within a region.
+- **Offline settlement** for a region the player is not in settles from its pack, as POW-M8-00 Part B set out.
+- `?region=` stays for dev and tests.
+
+Acceptance: e2e: walk from Hearthford to Port Brine by the coast road; ride the Wyrmstair up to Anvil Rest after Old Coil; sail from Port Brine to Driftwood Cove; Waystone from Mossgate to Anvil Rest. Each with throttled network, no console errors, the avatar at the right arrival point, deltas in both regions kept (a chest opened before the crossing is still open after it). Unit test: a closed crossing refuses. Save migration test if `state.region` or the waystone list changes shape.
+
+#### Part B. The crowd across four regions
+
+Scope:
+
+- Travelers live in their home regions (design/12 table), not all in Dawnmeadow. The abstract crowd walks, works and logs in by region, reading only the region index for regions the player is not in (POW-M8-00 Part A's rule). Some Travelers travel between regions on a schedule.
+- Guild members meet in their halls now that all four M8 halls exist (design/12: until then, the Hearthford inn's back room).
+- Market items from the new regions enter Traveler listings and demand.
+- Rankings boards take the new fish, bestiary entries, map chunks and festival wins.
+- Chat templates for the new places (World channel about other regions reads only the index).
+- The lost Traveler's camps (Saltreach and Ironvale hermit POIs) get their Travelers.
+
+Acceptance: sim test: a week with the player in each region in turn: every region has Travelers active, none reads another region's pack. Rankings show the new categories. Chat validation clean (no place named before its region exists, D25).
+
+#### Part C. Pacing, soak and save size
+
+Scope: defects only.
+
+- Pacing ledger for regions 1 to 4, each at budget.
+- A soak test: a long sim-bot run across all four regions, with region changes, boats, carts and Routines.
+- Save size check against the budget.
+- Content counts against design/10 and design/14 (items added in M8, Trials, Paths, techniques).
+- Every fight-sim report for tiers 2 to 4 re-run with the final gear.
+
+Acceptance: ledger at budget for each region. Soak shows no memory growth and no plausibility flags. Save size reported and within the trajectory for 500 KB at 200 hours. Content counts reported. Fight-sim inside targets. `npm run verify` passes.
