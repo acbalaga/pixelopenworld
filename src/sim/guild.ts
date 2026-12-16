@@ -43,7 +43,12 @@ export const guildDef = (id: number): (typeof GUILDS)[number] | undefined =>
   GUILDS.find((g) => g.id === id);
 
 /** The hall a guild meets in: its own (4, 7) or the inn's back room (0). */
-export const hallOf = (guild: number): number => (guild === 4 || guild === 7 ? guild : 0);
+/**
+ * The hall a guild meets in, as the guild's own id, or 0 for the Hearthford inn's back room. The
+ * Hearthford two have halls (POW-M5-08); any other guild has one once its `hall` place is set.
+ */
+export const hallOf = (guild: number): number =>
+  guild === 4 || guild === 7 || GUILDS.find((g) => g.id === guild)?.hall ? guild : 0;
 
 const MEM_PARTIED = MEMORY_KINDS.indexOf('partied');
 const MEM_FOUGHT = MEMORY_KINDS.indexOf('foughtNear');

@@ -639,6 +639,8 @@ const FLAG_STEPS: Readonly<Record<string, string>> = {
   [`${WW_REQUEST_FLAGS.crown}.step`]: "Cross Mossgate's crown at night unseen",
   [`${WW_REQUEST_FLAGS.yew}.step`]: 'Stand under the old yew in the old wood',
   [`${WW_REQUEST_FLAGS.stave}.step`]: 'Cut a stave from the living yew',
+  [`${WW_REQUEST_FLAGS.mapCamp}.step`]: "Find the mapmaker's old camp on the west edge",
+  [`${WW_REQUEST_FLAGS.roadEnd}.step`]: 'Follow the old road to where it ends',
 };
 
 export const wwRequestStrings = (): Record<string, string> => ({

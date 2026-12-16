@@ -52,6 +52,7 @@ export interface PostedView {
 /** Names of the places a step may send the player to, in words (no position). */
 const PLACE_NAMES: Record<string, string> = {
   'wayside.chapel': 'the wayside chapel',
+  'whisperwood.root_walk': 'the Root Walk',
 };
 
 const itemName = (id: string): string => ITEM_STRINGS[`${id}.name`] ?? id;

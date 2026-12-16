@@ -91,5 +91,7 @@ export const MAP_STRINGS = {
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',
     'rumor.mill_sails': 'Sails turning on a hill',
+    'rumor.ww_fog_ring': 'White stones in the fog',
+    'rumor.ww_hollow_oak': 'An oak bigger than a house',
   },
 } as const;

@@ -4,6 +4,7 @@ import { MAP_BALANCE } from '../../src/content/balance/map';
 import { DIALOGUES } from '../support/content';
 import { trialKey } from '../../src/content/skills';
 import { RUMORS } from '../../src/content/regions/dawnmeadow/mapRumors';
+import { findMapRumor } from '../../src/content/registry';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { addXp, isAwake, pointsOf, xpToNext } from '../../src/sim/skills';
@@ -340,6 +341,7 @@ describe('rumor marks', () => {
   it('only names rumors dialogue can tell', () => {
     for (const d of Object.values(DIALOGUES))
       for (const e of JSON.stringify(d).matchAll(/"rumor":"([^"]+)"/g))
-        expect(RUMORS[e[1]!]).toBeDefined();
+        // Any region's map rumor (Whisperwood's came with POW-M8-03C3).
+        expect(findMapRumor(e[1]!), e[1]).toBeDefined();
   });
 });
