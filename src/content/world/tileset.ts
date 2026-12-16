@@ -10,6 +10,11 @@ export const Terrain = {
   Cobble: 4,
   Planks: 5,
   Cave: 6,
+  // Saltreach (POW-M8-04): sand, wet sand, salt crust, and the sea (water with sand under its edge).
+  Sand: 7,
+  WetSand: 8,
+  Salt: 9,
+  Sea: 10,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -44,6 +49,22 @@ export const TERRAINS: readonly TerrainInfo[] = [
     key: 'cave',
     collision: 'none',
     bases: ['tile.cave_floor_0', 'tile.cave_floor_1'],
+  },
+  { id: Terrain.Sand, key: 'sand', collision: 'none', bases: ['tile.sand_0', 'tile.sand_1'] },
+  {
+    id: Terrain.WetSand,
+    key: 'wetsand',
+    collision: 'none',
+    bases: ['tile.wetsand_0', 'tile.wetsand_1'],
+  },
+  { id: Terrain.Salt, key: 'salt', collision: 'none', bases: ['tile.salt_0', 'tile.salt_1'] },
+  // The sea: water that foams at the shore over sand, two phases (surf).
+  {
+    id: Terrain.Sea,
+    key: 'sea',
+    collision: 'water',
+    bases: ['tile.sand_0', 'tile.sand_1'],
+    overlay: { sprite: 'auto.surf', phases: 2 },
   },
 ];
 
@@ -165,6 +186,35 @@ export const TILESET: readonly string[] = [
   'tile.canopy_1',
   'tile.canopy_2',
   'tile.canopy_3',
+  // Saltreach (POW-M8-04): its own art, after the canopy tiles. Appended: chunk files store these ids by position.
+  'tile.dune_grass_0',
+  'tile.dune_grass_1',
+  'tile.heather_0',
+  'tile.heather_1',
+  'tile.salt_crust',
+  'tile.tide_pool',
+  'tile.kelp',
+  'tile.shell',
+  'tile.rock_shelf',
+  'tile.sea_stack',
+  'tile.net_rack',
+  'tile.buoy',
+  'tile.lobster_pot',
+  'tile.wall_lime',
+  'tile.wall_lime_window',
+  'tile.wall_lime_door',
+  'tile.lighthouse_band_a',
+  'tile.lighthouse_band_b',
+  'tile.lighthouse_lamp',
+  'tile.sealed_gate',
+  'tile.bollard',
+  'tile.rope_ladder',
+  'tile.pan_edge',
+  'tile.salt_heap',
+  'tile.kelp_rack',
+  'tile.ship_lantern',
+  'tile.far_furnace',
+  'tile.gull_perch',
 ];
 
 /**
@@ -231,11 +281,18 @@ export const TILE_FLAGS: Readonly<Record<string, readonly TileFlag[]>> = {
   'tile.bush_green_1': ['flammable'],
   'tile.bush_green_2': ['flammable'],
   'tile.bush_berry_1': ['flammable'],
+  'tile.net_rack': ['flammable'],
+  'tile.kelp_rack': ['flammable'],
+  'tile.dune_grass_0': ['flammable'],
+  'tile.dune_grass_1': ['flammable'],
+  'tile.heather_0': ['flammable'],
+  'tile.heather_1': ['flammable'],
 };
 
 /** Flags of a terrain id. Water is `water`. */
 export const TERRAIN_FLAGS: Readonly<Record<number, readonly TileFlag[]>> = {
   [Terrain.Water]: ['water'],
+  [Terrain.Sea]: ['water'],
 };
 
 /** True if the tile definition id carries the flag. */

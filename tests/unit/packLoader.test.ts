@@ -100,7 +100,7 @@ describe('the pack loader', () => {
   });
 
   it('carries Dawnmeadow, Whisperwood and, outside production, the slice', () => {
-    expect([...PACK_REGIONS].sort()).toEqual(['dawnmeadow', 'slice', 'whisperwood']);
+    expect([...PACK_REGIONS].sort()).toEqual(['dawnmeadow', 'saltreach', 'slice', 'whisperwood']);
   });
 });
 

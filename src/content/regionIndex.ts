@@ -23,6 +23,7 @@ export interface IndexEntry {
 export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[] = [
   { id: 'dawnmeadow', name: 'Dawnmeadow', tier: 1 },
   { id: 'whisperwood', name: 'Whisperwood', tier: 2 },
+  { id: 'saltreach', name: 'Saltreach', tier: 3 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];

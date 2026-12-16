@@ -272,6 +272,116 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.rock', weight: 2 },
     ],
   },
+  // Saltreach (POW-M8-04). The sea: water with foam at the shore, sand under its edge.
+  brine_sea: {
+    id: 'brine_sea',
+    ground: Terrain.Sea,
+    detailRate: 0,
+    details: [],
+    objectRate: 0,
+    objects: [],
+  },
+  // Dunes and the beach: sand, dune grass, driftwood and shells.
+  dunes: {
+    id: 'dunes',
+    ground: Terrain.Sand,
+    detailRate: 0.07,
+    details: [
+      { detail: 'tile.dune_grass_0', weight: 4 },
+      { detail: 'tile.dune_grass_1', weight: 3 },
+      { detail: 'tile.shell', weight: 1 },
+    ],
+    objectRate: 0.012,
+    objects: [
+      { object: 'tile.driftwood', weight: 3 },
+      { object: 'tile.rock', weight: 2 },
+      { object: 'tile.bush_dry_0', weight: 1 },
+    ],
+  },
+  // Salt pans: white crust ground in the pans, a few heaps and rocks.
+  saltpan: {
+    id: 'saltpan',
+    ground: Terrain.Salt,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.salt_crust', weight: 3 },
+      { detail: 'tile.shell', weight: 1 },
+    ],
+    objectRate: 0.008,
+    objects: [
+      { object: 'tile.salt_heap', weight: 2 },
+      { object: 'tile.rock', weight: 1 },
+    ],
+  },
+  // Tide flats: wet sand, pools, kelp and shells, rock shelves.
+  tideflat: {
+    id: 'tideflat',
+    ground: Terrain.WetSand,
+    detailRate: 0.08,
+    details: [
+      { detail: 'tile.tide_pool', weight: 2 },
+      { detail: 'tile.kelp', weight: 3 },
+      { detail: 'tile.shell', weight: 3 },
+    ],
+    objectRate: 0.02,
+    objects: [{ object: 'tile.rock_shelf', weight: 3 }],
+  },
+  // Heath: dry ground, heather and low scrub, rocks.
+  heath: {
+    id: 'heath',
+    ground: Terrain.Grass,
+    detailRate: 0.1,
+    details: [
+      { detail: 'tile.heather_0', weight: 4 },
+      { detail: 'tile.heather_1', weight: 3 },
+      flower('violet', 1),
+    ],
+    objectRate: 0.035,
+    objects: [
+      { object: 'tile.bush_dry_0', weight: 4 },
+      { object: 'tile.rock', weight: 3 },
+      tree('dead_0', 1),
+    ],
+  },
+  // Brinefield: farmland fed with kelp, salt-wind grass and hedgerow.
+  brinefarm: {
+    id: 'brinefarm',
+    ground: Terrain.Grass,
+    detailRate: 0.06,
+    details: [flower('white', 2), flower('ochre', 2), { detail: 'tile.dune_grass_0', weight: 2 }],
+    objectRate: 0.02,
+    objects: [
+      { object: 'tile.bush_green_1', weight: 3 },
+      { object: 'tile.rock', weight: 1 },
+      tree('oak_1', 1),
+    ],
+  },
+  // Cliff top: short turf and bare rock, gull perches, little cover.
+  clifftop: {
+    id: 'clifftop',
+    ground: Terrain.Grass,
+    detailRate: 0.05,
+    details: [{ detail: 'tile.heather_0', weight: 2 }, flower('white', 2), flower('ochre', 1)],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.rock', weight: 4 },
+      { object: 'tile.bush_dry_0', weight: 2 },
+      { object: 'tile.gull_perch', weight: 1 },
+    ],
+  },
+  // Cliffs and sea stacks: bare rock rising out of the water.
+  stacks: {
+    id: 'stacks',
+    ground: Terrain.Dirt,
+    detailRate: 0,
+    details: [],
+    objectRate: 0.09,
+    objects: [
+      { object: 'tile.sea_stack', weight: 3 },
+      { object: 'tile.rock', weight: 3 },
+      { object: 'tile.gull_perch', weight: 1 },
+    ],
+  },
   // A clearing for a settlement or camp: grass, flowers and moss, almost no trees.
   glade: {
     id: 'glade',

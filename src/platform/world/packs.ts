@@ -18,6 +18,7 @@ export type PackSources = Readonly<Record<string, () => Promise<PackModule>>>;
 const SOURCES: PackSources = {
   dawnmeadow: () => import('../../content/regions/dawnmeadow/pack'),
   whisperwood: () => import('../../content/regions/whisperwood/pack'),
+  saltreach: () => import('../../content/regions/saltreach/pack'),
   ...(__SLICE_PACK__ ? { slice: () => import('../../content/regions/slice/pack') } : {}),
 };
 

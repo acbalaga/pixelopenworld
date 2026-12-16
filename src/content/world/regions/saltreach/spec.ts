@@ -1,0 +1,339 @@
+import { WAYSTONES } from '../../waystones';
+import {
+  BRINEFIELD_PLOTS,
+  BRINEFIELD_STONE,
+  GOAT_PATH_REST,
+  GULLROCK_STONE,
+  LAMPWICK_HATCH,
+  LAMPWICK_STONE,
+  PORT_BRINE_GATE,
+  PORT_BRINE_PARTS,
+  PORT_BRINE_SIZE,
+  PORT_BRINE_STONE,
+  WEIGH_HOUSE_STONE,
+  WRECK_ISLE_STONE,
+} from '../../stamps/saltreach';
+import type { District, Placement, RegionSpec } from '../types';
+import { CHUNKS } from './zones';
+
+/*
+ * Saltreach (POW-M8-04 part A, regions/03-saltreach). 12 x 12 chunks. This file is authoritative
+ * for coordinates; the region doc is authoritative for intent, names and counts. Port Brine is a
+ * placeholder footprint (its wall and gates) until part B. The tide, the causeway's flooding and
+ * the bell are part C; the sea is for boats (POW-M8-05); creatures, people and the dungeons come
+ * with POW-M8-06.
+ */
+
+/** Biome by sketch letter (see `biomeLegend`). */
+const BIOME_OF: Record<string, string> = {
+  '^': 'r',
+  P: 'r',
+  h: 'h',
+  k: 'k',
+  G: 'k',
+  c: 'c',
+  S: 'c',
+  f: 'f',
+  F: 'f',
+  b: 'f',
+  B: 'd',
+  H: 'd',
+  s: 's',
+  d: 'd',
+  t: 't',
+  E: 'd',
+  L: 'd',
+  T: 'd',
+  W: 'd',
+  g: 'c',
+  '~': 'x',
+};
+
+/** Elevation by sketch letter: the foothill cliffs are a true wall, the cliff top steps up. */
+const HEIGHT_OF: Record<string, string> = { '^': '4', P: '4', k: '2', G: '2' };
+
+/** The islands: which of a chunk's 4 x 4 mask cells are land, as `x,y`. The rest is sea. */
+const ISLAND_CELLS: Record<string, readonly string[]> = {
+  // Lampwick Isle, with the flats running up to its west shore for the causeway (part C floods it).
+  L: ['0,1', '0,2', '1,1', '2,1', '3,1', '1,2', '2,2', '3,2', '1,3', '2,3', '3,3'],
+  // The Twins: two islets.
+  T: ['0,1', '1,1', '1,2', '2,2', '3,2', '3,3'],
+  // Wreck Isle.
+  W: ['1,1', '2,1', '1,2', '2,2', '2,3'],
+  // Gannet Rock.
+  g: ['1,1', '2,1', '1,2'],
+  // The harbor: beach on its landward half, sea beyond (the piers go out over it).
+  H: ['0,0', '0,1', '0,2', '0,3', '1,0', '1,1', '1,2', '1,3'],
+  // The Shrieking Stacks stand off the shore.
+  S: ['0,0', '1,0', '2,0', '0,1', '1,1', '2,1', '3,1', '0,2', '1,2', '2,2', '1,3', '2,3'],
+};
+
+/** The pass cells of the Wyrmstair chunk: two 8 x 8 cells wide, at the elevation of the cliff top. */
+const PASS_CELLS = new Set(['1', '2']);
+
+/** A small stable hash, for the ragged edges between chunks. */
+function hash(a: number, b: number, c: number, d: number): number {
+  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647) + d) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * Expands the chunk sketch to the 48 x 48 mask the baker wants (4 x 4 cells a chunk). A cell on a
+ * chunk's edge takes the neighbor's letter about a third of the time, so coasts and borders are
+ * ragged, except against the wall of the foothills, the islands and the harbor, which stay as drawn.
+ */
+function masks(): { biomes: string[]; elevation: string[] } {
+  const rows = CHUNKS.length;
+  const letter = (cx: number, cy: number): string =>
+    (CHUNKS[Math.max(0, Math.min(rows - 1, cy))] as string)[
+      Math.max(0, Math.min(11, cx))
+    ] as string;
+  const fixed = (l: string): boolean => l === '^' || l === 'P' || l in ISLAND_CELLS;
+  const biomes: string[] = [];
+  const elevation: string[] = [];
+  for (let y = 0; y < rows * 4; y++) {
+    let b = '';
+    let e = '';
+    for (let x = 0; x < 48; x++) {
+      const cx = Math.floor(x / 4);
+      const cy = Math.floor(y / 4);
+      const ix = x % 4;
+      const iy = y % 4;
+      let l = letter(cx, cy);
+      const own = l;
+      if (!fixed(l)) {
+        const nx = ix === 0 ? -1 : ix === 3 ? 1 : 0;
+        const ny = iy === 0 ? -1 : iy === 3 ? 1 : 0;
+        const pick = (dx: number, dy: number, salt: number): void => {
+          if (dx === 0 && dy === 0) return;
+          const n = letter(cx + dx, cy + dy);
+          if (!fixed(n) && hash(x, y, salt, 303) % 100 < 34) l = n;
+        };
+        pick(nx, 0, 1);
+        pick(0, ny, 2);
+      }
+      let bio = BIOME_OF[l] ?? 'x';
+      let h = HEIGHT_OF[l] ?? '0';
+      const cells = ISLAND_CELLS[own];
+      if (cells) {
+        if (!cells.includes(`${ix},${iy}`)) bio = 'x';
+        else if (own === 'L' && ix === 0) bio = 't';
+        else if (own === 'g' || own === 'S') bio = 'c';
+        h = '0';
+      }
+      if (own === 'P' && PASS_CELLS.has(String(ix))) {
+        bio = 'k';
+        h = '2';
+      }
+      b += bio;
+      e += h;
+    }
+    biomes.push(b);
+    elevation.push(e);
+  }
+  return { biomes, elevation };
+}
+
+/** Top left of each placed stamp. */
+export const AT = {
+  portBrine: { x: 128, y: 96 },
+  brinefield: { x: 64, y: 98 },
+  gullrock: { x: 226, y: 34 },
+  lampwick: { x: 200, y: 232 },
+  weighHouse: { x: 92, y: 160 },
+  saltMine: { x: 56, y: 172 },
+  wyrmstairFoot: { x: 200, y: 26 },
+  ironvaleYard: { x: 200, y: 2 },
+  goatPath: { x: 248, y: 62 },
+  twins: { x: 324, y: 138 },
+  wreckIsle: { x: 292, y: 196 },
+  gannetRock: { x: 264, y: 264 },
+  coastMilestone: { x: 1, y: 173 },
+  shriekingStacks: { x: 260, y: 100 },
+} as const;
+
+/**
+ * Where the routes arrive (regions/03 section 5). Not wake points: new characters wake only in
+ * Dawnmeadow (D19). A1 is the coast road's milestone. A2 is a place on Port Brine's docks: here it
+ * stands on the harbor beach, and part B moves it onto the main dock.
+ */
+export const SALTREACH_ARRIVALS = {
+  coast_road: { x: 4, y: 176 },
+  port_brine_docks: { x: 232, y: 140 },
+} as const;
+
+/**
+ * Where a boat ties up or beaches (POW-M8-05 reads these). Each is an open land tile that has the
+ * sea within three tiles, named for the shore it is on. Port Brine's own docks are part B.
+ */
+export const SALTREACH_DOCK_SITES = {
+  dunes_beach: { x: 94, y: 262 },
+  salt_shore: { x: 153, y: 252 },
+  lampwick_landing: { x: 217, y: 254 },
+  harbor_beach: { x: 238, y: 148 },
+  gullrock_cove: { x: 278, y: 118 },
+  twins_beach: { x: 334, y: 145 },
+  wreck_isle_beach: { x: 311, y: 212 },
+  gannet_ledge: { x: 273, y: 276 },
+} as const;
+
+const P = AT.portBrine;
+const nodes = {
+  // The coast road from Dawnmeadow, past the dunes and the salt pans, to Port Brine's west gate.
+  a1: SALTREACH_ARRIVALS.coast_road,
+  co1: { x: 34, y: 198 },
+  co2: { x: 68, y: 184 },
+  co3: { x: 100, y: 166 },
+  co4: { x: 118, y: 150 },
+  pb_w: { x: P.x - 2, y: P.y + 47 },
+  // The farm road north to Brinefield.
+  bf1: { x: 88, y: 140 },
+  bf2: { x: 86, y: 126 },
+  // The cliff road from Port Brine's north gate to Gullrock, and on to the Wyrmstair's foot.
+  pb_n: { x: P.x + 47, y: P.y - 1 },
+  cl1: { x: 180, y: 80 },
+  cl2: { x: 204, y: 64 },
+  cl3: { x: 214, y: 50 },
+  gr_w: { x: 226, y: 47 },
+  wf: { x: 208, y: 39 },
+  // The way south from the south gate: the causeway across the flats to Lampwick Isle.
+  pb_s: { x: P.x + 47, y: P.y + PORT_BRINE_SIZE + 1 },
+  cw1: { x: 176, y: 212 },
+  cw2: { x: 184, y: 236 },
+  cw3: { x: 194, y: 244 },
+  cw4: { x: AT.lampwick.x + 1, y: AT.lampwick.y + 14 },
+} as const;
+type NodeId = keyof typeof nodes;
+
+const ROADS: [NodeId, NodeId, number][] = [
+  ['a1', 'co1', 3],
+  ['co1', 'co2', 3],
+  ['co2', 'co3', 3],
+  ['co3', 'co4', 3],
+  ['co4', 'pb_w', 3],
+  ['co4', 'bf1', 3],
+  ['bf1', 'bf2', 3],
+  ['pb_n', 'cl1', 3],
+  ['cl1', 'cl2', 3],
+  ['cl2', 'cl3', 3],
+  ['cl3', 'gr_w', 3],
+  ['cl3', 'wf', 2],
+  ['pb_s', 'cw1', 3],
+  ['cw1', 'cw2', 3],
+  ['cw2', 'cw3', 3],
+  ['cw3', 'cw4', 3],
+];
+
+const stamp = (id: string, o: { x: number; y: number }): Placement => ({
+  kind: id,
+  stamp: id,
+  x: o.x,
+  y: o.y,
+});
+
+const placements: Placement[] = [
+  stamp('port_brine', AT.portBrine),
+  stamp('brinefield', AT.brinefield),
+  stamp('gullrock', AT.gullrock),
+  stamp('lampwick', AT.lampwick),
+  stamp('weigh_house', AT.weighHouse),
+  stamp('salt_mine_mouth', AT.saltMine),
+  stamp('wyrmstair_foot', AT.wyrmstairFoot),
+  stamp('ironvale_yard', AT.ironvaleYard),
+  stamp('goat_path', AT.goatPath),
+  stamp('twins', AT.twins),
+  stamp('wreck_isle', AT.wreckIsle),
+  stamp('gannet_rock', AT.gannetRock),
+  stamp('coast_milestone', AT.coastMilestone),
+  stamp('shrieking_stacks', AT.shriekingStacks),
+  // Above-tier sights (regions/03 section 7). Coilback's back and the far lantern stand far out
+  // at sea where nothing sails yet; the furnace glow is on the northern skyline above Gullrock.
+  stamp('floating_stones', { x: 8, y: 4 }),
+  stamp('serpent_back', { x: 300, y: 330 }),
+  stamp('far_lantern', { x: 372, y: 300 }),
+  stamp('far_furnace', { x: 244, y: 2 }),
+];
+
+/** Port Brine's districts, as the hub rule checks read them. Part B adds the rest. */
+const districts: District[] = PORT_BRINE_PARTS.map((p) => ({
+  id: p.id,
+  kind: p.kind,
+  x: AT.portBrine.x + p.rect.x,
+  y: AT.portBrine.y + p.rect.y,
+  w: p.rect.w,
+  h: p.rect.h,
+}));
+
+const { biomes, elevation } = masks();
+
+/** The six Waystones' tiles, from the stamps that stand them (waystones.ts holds the same tiles). */
+export const SALTREACH_STONES = {
+  harbor_square: { x: AT.portBrine.x + PORT_BRINE_STONE.x, y: AT.portBrine.y + PORT_BRINE_STONE.y },
+  brinefield: { x: AT.brinefield.x + BRINEFIELD_STONE.x, y: AT.brinefield.y + BRINEFIELD_STONE.y },
+  gullrock: { x: AT.gullrock.x + GULLROCK_STONE.x, y: AT.gullrock.y + GULLROCK_STONE.y },
+  lampwick: { x: AT.lampwick.x + LAMPWICK_STONE.x, y: AT.lampwick.y + LAMPWICK_STONE.y },
+  weigh_house: {
+    x: AT.weighHouse.x + WEIGH_HOUSE_STONE.x,
+    y: AT.weighHouse.y + WEIGH_HOUSE_STONE.y,
+  },
+  wreck_isle: { x: AT.wreckIsle.x + WRECK_ISLE_STONE.x, y: AT.wreckIsle.y + WRECK_ISLE_STONE.y },
+} as const;
+
+/** The six leased plot sites, in region tiles (top left of each 3 x 3 plot). */
+export const SALTREACH_PLOT_SITES = BRINEFIELD_PLOTS.map(([x, y]) => ({
+  x: AT.brinefield.x + x,
+  y: AT.brinefield.y + y,
+}));
+
+/** The goat path's rest points, in region tiles. */
+export const SALTREACH_GOAT_REST = GOAT_PATH_REST.map(([x, y]) => ({
+  x: AT.goatPath.x + x,
+  y: AT.goatPath.y + y,
+}));
+
+/** Where the Tidewell's hatch stands, closed until POW-M8-06, in region tiles. */
+export const SALTREACH_TIDEWELL_HATCH = {
+  x: AT.lampwick.x + LAMPWICK_HATCH.x,
+  y: AT.lampwick.y + LAMPWICK_HATCH.y,
+} as const;
+
+/** Port Brine's gates, as the open tiles of the wall, for the checks that walk in. */
+export const PORT_BRINE_GATES = {
+  north: { x: P.x + PORT_BRINE_GATE.lo, y: P.y },
+  south: { x: P.x + PORT_BRINE_GATE.lo, y: P.y + PORT_BRINE_SIZE - 1 },
+  west: { x: P.x, y: P.y + PORT_BRINE_GATE.lo },
+} as const;
+
+export const SALTREACH: RegionSpec = {
+  id: 'saltreach',
+  seed: 20260316,
+  chunks: { w: 12, h: 12 },
+  biomeLegend: {
+    r: 'rise',
+    h: 'heath',
+    k: 'clifftop',
+    c: 'stacks',
+    f: 'brinefarm',
+    d: 'dunes',
+    s: 'saltpan',
+    t: 'tideflat',
+    x: 'brine_sea',
+  },
+  biomes,
+  elevation,
+  roads: {
+    nodes,
+    edges: ROADS.map(([a, b, width]) => ({ a, b, width, surface: 'dirt' as const })),
+  },
+  rivers: [],
+  placements,
+  zones: [],
+  interiors: [],
+  landmarks: [],
+  wakePoints: [],
+  waystones: (WAYSTONES['saltreach'] ?? []).filter((w) => !w.built),
+  districts,
+  // Discoverables, POIs and secrets are POW-M8-06 content.
+  mapShowsRoads: false,
+};

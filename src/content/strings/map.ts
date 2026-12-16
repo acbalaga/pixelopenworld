@@ -87,6 +87,12 @@ export const MAP_STRINGS = {
     wardens_lodge: "Wardens' Lodge Waystone",
     eaves: 'Eaves Waystone',
     fog_ring: 'Fog Ring Waystone',
+    harbor_square: 'Harbor Square Waystone',
+    brinefield: 'Brinefield Waystone',
+    gullrock: 'Gullrock Waystone',
+    lampwick: 'Lampwick Waystone',
+    weigh_house: 'Weigh House Waystone',
+    wreck_isle: 'Wreck Isle Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

@@ -34,6 +34,17 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'eaves', x: 300, y: 176 },
     { id: 'fog_ring', x: 278, y: 48 },
   ],
+  // Saltreach (POW-M8-04, regions/03 section 6). The tiles match the stamps that stand them. The
+  // Wreck Isle stone is placed but cannot be reached until boats (POW-M8-05); Lampwick's can be
+  // walked to at low tide once part C floods the causeway.
+  saltreach: [
+    { id: 'harbor_square', x: 188, y: 144 },
+    { id: 'brinefield', x: 86, y: 116 },
+    { id: 'gullrock', x: 254, y: 40 },
+    { id: 'lampwick', x: 212, y: 250 },
+    { id: 'weigh_house', x: 98, y: 169 },
+    { id: 'wreck_isle', x: 302, y: 212 },
+  ],
 };
 
 /**
@@ -44,6 +55,7 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
 export const HUB_STONES: Readonly<Record<string, string>> = {
   dawnmeadow: 'hearthford',
   whisperwood: 'mossgate',
+  saltreach: 'harbor_square',
 };
 
 /** The key a stone is saved under: its region and id. */

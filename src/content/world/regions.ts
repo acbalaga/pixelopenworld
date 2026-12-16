@@ -142,6 +142,14 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
+  // Saltreach (POW-M8-04): the land is baked, its supply comes with POW-M8-06.
+  {
+    id: 'saltreach',
+    name: 'Saltreach',
+    tier: 3,
+    status: 'planned',
+    supply: { nodes: [], spawners: [], chests: [] },
+  },
 ];
 
 /** The region a node, spawner or chest kind belongs to, or undefined. */

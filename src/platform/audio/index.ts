@@ -1,5 +1,7 @@
 import { SFX } from '../../content/audio/sfx';
 import {
+  SALTREACH_DAY_TRACK,
+  SALTREACH_NIGHT_TRACK,
   THEME_TRACK,
   WHISPERWOOD_DAY_TRACK,
   WHISPERWOOD_NIGHT_TRACK,
@@ -13,7 +15,13 @@ export function createGameAudio(): AudioEngine {
     rand: Math.random,
     sfx: new Map(SFX.map((s) => [s.id, s])),
     tracks: new Map(
-      [THEME_TRACK, WHISPERWOOD_DAY_TRACK, WHISPERWOOD_NIGHT_TRACK].map((t) => [t.id, t]),
+      [
+        THEME_TRACK,
+        WHISPERWOOD_DAY_TRACK,
+        WHISPERWOOD_NIGHT_TRACK,
+        SALTREACH_DAY_TRACK,
+        SALTREACH_NIGHT_TRACK,
+      ].map((t) => [t.id, t]),
     ),
   });
 }
