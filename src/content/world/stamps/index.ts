@@ -7,6 +7,7 @@ import { MOUTH_STAMPS } from './mouths';
 import { POI_STAMPS } from './pois';
 import { SAMPLE_CELLAR, SAMPLE_HOUSE } from './sample';
 import { WHISPERWOOD_STAMPS } from './whisperwood';
+import { WW_POI_STAMPS } from './whisperwoodPois';
 
 /** Every v2 stamp the region baker can place, by id. */
 export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
@@ -16,6 +17,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     HEARTHFORD,
     ...DAWNMEADOW_STAMPS,
     ...WHISPERWOOD_STAMPS,
+    ...WW_POI_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => d.stamps),

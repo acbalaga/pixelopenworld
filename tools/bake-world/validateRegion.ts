@@ -1,6 +1,8 @@
 import { LANDMARK_BALANCE } from '../../src/content/balance/landmarks';
 import { SKILLS } from '../../src/content/skills';
 import { FIXTURES } from '../../src/content/world/fixtures';
+import { STAMPS } from '../../src/content/world/stamps';
+import { resolveStamp } from '../../src/sim/world/stamp';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { Solid, tileIndex, CHUNK_TILES, type Chunk } from '../../src/sim/world/chunk';
 import type { WorldFiles } from './bake';
@@ -227,7 +229,7 @@ function validatePois(spec: RegionSpec, baked: Baked): string[] {
   return out;
 }
 
-/** Settlement stamps, which count as a discoverable for the chunk they stand in. */
+/** Settlement stamps, which count as a discoverable for every chunk they cover. */
 const SETTLEMENT_STAMPS = new Set([
   'hearthford',
   'millbrook',
@@ -268,8 +270,22 @@ function validateDiscoverables(spec: RegionSpec): string[] {
   for (const p of spec.pois ?? []) bump(where(p), 2);
   for (const p of [...spec.waystones, ...spec.landmarks]) bump(where(p), 2);
   for (const pl of spec.placements) {
-    if (pl.stamp !== undefined && SETTLEMENT_STAMPS.has(pl.stamp)) bump(where(pl), 2);
-    else if (pl.kind.startsWith('node.')) bump(where(pl));
+    if (pl.stamp !== undefined && SETTLEMENT_STAMPS.has(pl.stamp)) {
+      // A settlement is a discoverable for every chunk it covers, not only its corner's.
+      const st = STAMPS[pl.stamp];
+      const r = st
+        ? resolveStamp(st, {
+            ...(pl.variant !== undefined ? { variant: pl.variant } : {}),
+            ...(pl.rotate !== undefined ? { rotate: pl.rotate } : {}),
+          })
+        : { w: 1, h: 1, anchor: { x: 0, y: 0 } };
+      const ox = pl.x - r.anchor.x;
+      const oy = pl.y - r.anchor.y;
+      const keys = new Set<string>();
+      for (let y = oy; y < oy + r.h; y++)
+        for (let x = ox; x < ox + r.w; x++) keys.add(where({ x, y }));
+      for (const k of keys) bump(k, 2);
+    } else if (pl.kind.startsWith('node.')) bump(where(pl));
   }
   const pending = new Set(spec.pendingDiscoverables ?? []);
   const out: string[] = [];

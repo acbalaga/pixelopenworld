@@ -17,6 +17,11 @@ import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
 import { WW_MOUTHS } from '../../dungeons/whisperwoodMinis';
 import { CHUNKS, ZONE_OF } from './zones';
 import { WW_REQUEST_SITES } from '../../../pois/whisperwoodRequestSites';
+import { WHISPERWOOD_POIS } from '../../../regions/whisperwood/pois/pois';
+import { WW_REGION_SECRETS } from '../../../regions/whisperwood/pois/secrets';
+import { WW_CARVER_DOOR, WW_DUNGEON_SECRETS } from '../../../pois/whisperwoodSecrets';
+import { WW_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
+import { WHISPERWOOD_CLUSTERS } from './clusters';
 
 /*
  * Whisperwood (POW-M8-02 part A, regions/02-whisperwood). 12 x 12 chunks. This file is
@@ -367,6 +372,22 @@ const placements: Placement[] = [
   ...WHISPERWOOD_BUILT.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
   // What the requests and Threads send people to (POW-M8-03C2).
   ...WW_REQUEST_SITES.map((v) => at(v.kind, v.x, v.y)),
+
+  // The places of interest that have a shape of their own (POW-M8-03C3).
+  ...WHISPERWOOD_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp.x, p.stamp.y)] : [])),
+
+  // Secrets in the open (regions/02 section 13): a chest each, and what wakes it.
+  ...WW_REGION_SECRETS.flatMap((s) => [
+    at(`fixture.sec_${s.id}_chest`, s.chest.x, s.chest.y),
+    ...(s.trigger && s.vigil ? [at(s.vigil, s.trigger.x, s.trigger.y)] : []),
+  ]),
+  at('fixture.sec_ww_carver_door', WW_CARVER_DOOR.x, WW_CARVER_DOOR.y),
+
+  // Lore fragment slots: empty markers (content arrives in M10).
+  ...WW_FRAGMENT_SLOTS.flatMap((f) => (f.at ? [at(fragmentMarker(f.id), f.at.x, f.at.y)] : [])),
+
+  // A node cluster in every land chunk with no other discoverable.
+  ...WHISPERWOOD_CLUSTERS,
   ...Object.values(WW_DUNGEON_MOUTHS).map((m) => stamp(m.stamp, m.x, m.y)),
   ...Object.values(WW_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m.x, m.y)] : [])),
 ];
@@ -408,94 +429,8 @@ export const WHISPERWOOD_LANDMARKS = [
   },
 ] as const;
 
-/** Land chunks with no discoverable yet. POW-M8-03's nodes, places of interest and dungeons take them off. */
-export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [
-  '1,1',
-  '2,1',
-  '5,1',
-  '6,1',
-  '7,1',
-  '9,1',
-  '1,2',
-  '2,2',
-  '3,2',
-  '4,2',
-  '5,2',
-  '6,2',
-  '7,2',
-  '8,2',
-  '9,2',
-  '10,2',
-  '1,3',
-  '4,3',
-  '5,3',
-  '6,3',
-  '7,3',
-  '8,3',
-  '9,3',
-  '10,3',
-  '11,3',
-  '1,4',
-  '3,4',
-  '4,4',
-  '5,4',
-  '6,4',
-  '7,4',
-  '8,4',
-  '9,4',
-  '10,4',
-  '11,4',
-  '3,5',
-  '4,5',
-  '6,5',
-  '7,5',
-  '8,5',
-  '10,5',
-  '11,5',
-  '1,6',
-  '2,6',
-  '3,6',
-  '4,6',
-  '5,6',
-  '7,6',
-  '8,6',
-  '10,6',
-  '11,6',
-  '1,7',
-  '2,7',
-  '3,7',
-  '4,7',
-  '5,7',
-  '6,7',
-  '7,7',
-  '8,7',
-  '9,7',
-  '10,7',
-  '11,7',
-  '1,8',
-  '2,8',
-  '3,8',
-  '4,8',
-  '5,8',
-  '6,8',
-  '7,8',
-  '8,8',
-  '9,8',
-  '10,8',
-  '2,9',
-  '3,9',
-  '4,9',
-  '5,9',
-  '6,9',
-  '7,9',
-  '8,9',
-  '9,9',
-  '3,10',
-  '4,10',
-  '5,10',
-  '6,10',
-  '7,10',
-];
+/** Land chunks with no discoverable yet: none, since POW-M8-03C3 placed the POIs and node clusters. */
+export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [];
 
 /** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
 function zones(): SpawnZone[] {
@@ -555,8 +490,11 @@ export const WHISPERWOOD: RegionSpec = {
   wakePoints: [],
   waystones: (WAYSTONES['whisperwood'] ?? []).filter((w) => !w.built),
   districts,
-  secrets: [],
-  pois: [],
+  secrets: [
+    ...WW_DUNGEON_SECRETS,
+    ...WW_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
+  pois: WHISPERWOOD_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   mapShowsRoads: true,
   landmarkMarkers: true,
   surfaceRows: CHUNKS.length,

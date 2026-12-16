@@ -352,6 +352,7 @@ const SPINNERS_ROOMS: readonly RoomSpec[] = [
       { x: 5, y: 4, kind: 'fixture.sp_cocoon_gate' },
       { x: 9, y: 5, kind: 'fixture.sp_cocoon' },
       { x: 5, y: 2, kind: 'fixture.sp_chest_vault' },
+      { x: 8, y: 2, kind: 'marker.fragment.ww_f06' },
     ],
   },
 ];
@@ -702,7 +703,10 @@ const GREYWATER_ROOMS: readonly RoomSpec[] = [
     row: 1,
     w: 12,
     h: 8,
-    objects: [{ x: 6, y: 3, kind: 'fixture.gc_chest_toll' }],
+    objects: [
+      { x: 6, y: 3, kind: 'fixture.gc_chest_toll' },
+      { x: 9, y: 5, kind: 'marker.fragment.ww_f09' },
+    ],
     extra: { outsideOnly: true },
   },
 ];

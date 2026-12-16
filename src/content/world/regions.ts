@@ -1,6 +1,7 @@
 import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
+import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
 import { rosterSpawnerKinds } from './zoneSpawners';
 import { MANUALS } from '../items/manuals';
@@ -133,7 +134,12 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      chests: ['fixture.chest_cairn', 'fixture.chest_hollow'],
+      chests: [
+        'fixture.chest_cairn',
+        'fixture.chest_hollow',
+        // The secrets in the open (POW-M8-03C3).
+        ...WW_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+      ],
     },
   },
 ];

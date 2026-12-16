@@ -4,7 +4,11 @@ import { CREATURES, SPAWNERS, NPCS, PEOPLE, PLACES } from '../support/content';
 import { NODES } from '../../src/content/items/recipes';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW_CLUSTERS } from '../../src/content/world/regions/dawnmeadow/clusters';
-import { DAWNMEADOW, TOWN_ORIGIN } from '../../src/content/world/regions/dawnmeadow/spec';
+import {
+  DAWNMEADOW,
+  TOWN_ORIGIN,
+  TOWN_SIZE,
+} from '../../src/content/world/regions/dawnmeadow/spec';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { inArea } from '../../src/content/world/areas';
 import { STAMPS } from '../../src/content/world/stamps';
@@ -322,8 +326,13 @@ describe('the discoverable check (M4-11)', () => {
   const chunkOf = (p: { x: number; y: number }): string =>
     `${Math.floor(p.x / CHUNK_TILES)},${Math.floor(p.y / CHUNK_TILES)}`;
   const poiChunks = new Set((DAWNMEADOW.pois ?? []).map(chunkOf));
+  // Hearthford is a discoverable for every chunk it covers (POW-M8-03C3), so clusters there are extra.
+  const townChunks = new Set<string>();
+  for (let y = TOWN_ORIGIN.y; y < TOWN_ORIGIN.y + TOWN_SIZE; y++)
+    for (let x = TOWN_ORIGIN.x; x < TOWN_ORIGIN.x + TOWN_SIZE; x++)
+      townChunks.add(chunkOf({ x, y }));
   const clusterChunks = [...new Set(DAWNMEADOW_CLUSTERS.map(chunkOf))].filter(
-    (k) => !poiChunks.has(k),
+    (k) => !poiChunks.has(k) && !townChunks.has(k),
   );
   const bare: RegionSpec = {
     ...DAWNMEADOW,
