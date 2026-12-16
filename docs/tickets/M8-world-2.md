@@ -76,9 +76,9 @@ Size: L Depends: M7 complete Status: DRAFT (design authority)
 Goal: region design documents for Whisperwood, Saltreach, and Ironvale in `docs/design/regions/`, following the Dawnmeadow pattern, and READY specs for M8.
 Scope note: Dawnmeadow sets no rank 30 Trials (planning decision on PR #111). Across the three regions and POW-M8-09, every wired skill gets a rank 30 Trial giver. Each region doc's people table names which, and its pacing table has a rank 30 line.
 Acceptance: owner approves each region doc. A check over the Trial data: every wired skill has a rank 30 Trial.
-Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04 refined to READY on 2026-12-16. The rest of Saltreach, Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
+Progress: the owner approved the three region docs on 2026-12-13 (PRs #244 to #246). POW-M8-02 and POW-M8-03 refined to READY the same day. POW-M8-04 and POW-M8-05 refined to READY on 2026-12-16. The rest of Saltreach, Ironvale, POW-M8-09 and POW-M8-10 are refined before their builds start.
 Design query for POW-M8-10: how regions join. Each region is its own baked map with its own tile coordinates, and `state.region` is set once at boot. Proposed: crossing at a route end (a road edge, a climb, a portal) is a region change, the same as Waystone travel between regions, with the target pack and chunks loaded first. The alternative, one continuous map, would change every saved position.
-Design query for POW-M8-05 and POW-M8-06: swimming. The Saltreach doc has rooms reached only by swimming at high tide (the Tidewell, m6 Kelp Forest Grotto) and there is no swim system. POW-M8-04 adds flooded tiles that block walking, and nothing else. Proposed: swimming lands with boats in POW-M8-05 (shallow sea tiles walkable at a stamina drain, deep sea boat only), or those rooms are reworked to air pockets and the sluice in POW-M8-06.
+Swimming (decided 2026-12-16): built in POW-M8-05 Part A, as design/02 says. Shallow sea and flooded tidal tiles are swum, deep sea is boat only, so the Tidewell's and m6's swim rooms stand in POW-M8-06.
 
 ### POW-M8-02 Whisperwood: world
 
@@ -222,12 +222,79 @@ Acceptance:
 
 ### POW-M8-05 Boats and the sea
 
-Size: L Depends: M8-04 Status: DRAFT
-Refs: design/02-world (Travel)
+Size: L (three parts) Depends: POW-M8-04 (all three parts) Status: READY (refined 2026-12-16, owner decisions on swimming, wrecks, mooring and boat tiers the same day)
+Refs: design/02-world (Travel), docs/design/regions/03-saltreach.md (sections 2, 3, 6, 7, 10 t1), tech/02-save-security (ledger, storage), POW-M6-06 (riding, `streamLead`), POW-M6-05 (fishing), POW-M8-04 Part C (the tide clock, stranding)
 
-Goal: sail between islands.
-Scope: boat as a vehicle (board, steer, dock). Sea chunks and streaming at boat speed. Sea creatures and hazards. Sea fishing. Islands with secrets. Crafted boat tiers through Woodworking.
-Acceptance: boarding and docking cannot strand the player (tests for every dock and beach rule). Streaming holds at boat speed.
+Goal: swim the shallows, build a boat, and sail between Saltreach's islands without ever being stranded.
+
+**How to run this ticket.** Three PRs, A to C, in order. Title: `POW-M8-05<letter> <part title>`. The sea route west to Whisperwood's Driftwood Cove is a region change and waits for POW-M8-10. Inside Saltreach every island is reachable by the end of Part C.
+
+#### Part A. Swimming and the shallows
+
+Scope:
+
+- New terrain `Shallows` in `src/content/world/tileset.ts`, drawn as light water over sand or rock. The region spec gains a shallows mask (one digit per 8 x 8 tiles, as the tide mask; 1 means shallows), and the bake turns sea tiles under it to `Shallows`. Only Saltreach paints shallows in M8. Rivers, ponds and the sea in Dawnmeadow and Whisperwood stay as they are.
+- A flooded tidal tile (POW-M8-04 Part C) counts as `Shallows` while it is flooded.
+- **Swimming** (design/02: Athletics-gated, slow and stamina-hungry at low rank, never forbidden). Walking onto `Shallows` starts swimming; walking onto land ends it. Swim speed and stamina drain per tick come from Athletics points by a table in new `src/content/balance/swim.ts`, so rank 0 swims at about 40% of walk speed and drains a full bar in about 20 s, and rank 50 swims at about 70% and drains it in about 90 s. No sprint, no attacks, no techniques, no gathering, no mount while swimming. Stamina does not regenerate in water. Swimming earns Athletics XP by distance (balance data).
+- **Out of stamina in the water** uses POW-M8-04 Part C's stranding rule: moved to the nearest dry tile (the same search), stamina 0, a System log line, no Health or item loss. With swimming in, a tile flooding under the avatar starts a swim instead of stranding at once. That is the only change to Part C's behavior, and Part C's tests are updated to match.
+- Deep water (`Water`) is never swum. It blocks as it does today.
+- Creatures: a land creature never enters `Shallows`. Jellyfloat (authored in Part C) lives there.
+- Swim look: the avatar drawn to the waist in water with a two-phase stroke, a ripple ring, and splash sounds. The doll layers are clipped, not redrawn.
+
+Acceptance:
+
+- Unit tests: swim speed and drain at Athletics 0, 25 and 50 match the table; stamina at 0 in the water strands to the nearest dry tile with Health and inventory unchanged; a tile flooding under the avatar starts a swim; no attack, technique, gather or mount action is accepted while swimming; `Water` stays solid.
+- Unit test: Dawnmeadow and Whisperwood bake byte-identical chunks before and after (no shallows outside Saltreach).
+- Phone screenshots of the avatar swimming by day and at night, and on a flooded flat at high tide.
+- `npm run verify` passes.
+
+#### Part B. Boats
+
+Scope:
+
+- **Three boat tiers** as items and data in new `src/content/boats/`: the **Skiff** (coastal water only), the **Sloop** (open sea, faster, a 12-slot hold), the **Cutter** (open sea in storms, fastest, a 20-slot hold). Speed, hull points, hold size and where each may sail are in new `src/content/balance/boats.ts`. Top speed of every tier is at most `TAMING.mountMaxSpeed`, so `streamLead` holds without new streaming code (a unit test reads both).
+- **Building.** Woodworking recipes at the shipwright's dry dock in Port Brine (the bay POW-M8-04 Part B placed): Skiff at Woodworking 15, Sloop at 30, Cutter at 45. Inputs are timber, pitch, rope and sail canvas. Use items that exist where they do; add the rest (pitch, tarred plank, rope, tier 3 sail canvas) with their recipes, and list them in the PR. A built boat is not an inventory item. It is registered to the player with a home dock (Port Brine's) and shows at its berth. One boat of each tier at most.
+- **Boarding and leaving.** Board at a dock fixture or a beach landing (a named position from the region spec, POW-M8-04 Part A), only when the boat is there or the player's home dock is that dock. Leave at any dock or landing. The avatar steps off onto the landing's walkable tile; if that tile is flooded, the landing refuses and says so. Boarding from water, leaving onto water and leaving anywhere that is not a dock or landing are refused.
+- **Steering.** The boat moves on `Water` and `Shallows` only, with the movement input, a short acceleration and a turn rate (balance). Land and rocks block it. Aboard: no sprint, no melee, no gathering. Ranged weapons, magic and fishing are allowed from the deck.
+- **Hull.** Hits from rocks, reefs, sea creatures and storms (Part C) land on the hull, not on the player. The player's Health is untouched aboard.
+- **Wreck rule.** A hull at 0 is holed. The player and the boat are carried to the dock they last launched from, stamina set to 0, a System log line. No item is lost, the hold included. A holed boat cannot launch until it is repaired at the dry dock (Woodworking, materials by tier, in balance), which restores the full hull.
+- **Mooring.** A boat left at a beach landing, an island or any dock but its home goes back to its home dock when the player takes a Waystone, sleeps, logs out, or the session ends. On load, a player saved aboard is placed at the home dock with the boat. A boat is never stranded and only its home dock is saved.
+- **The hold.** A boat's hold is storage under tech/02's storage rules (no new value created; moves are ledger-neutral, the integrity check counts hold items with the rest). It is reachable only aboard or at the berth.
+- Boat sprites for the three tiers, four directions, a wake, sail up and down, oar and sail sounds.
+- **Save.** Schema bump: boats owned (tier, hull, holed, home dock) and hold contents. Migration from schema 55 (or the current schema when this lands) with a fixture test: an old save loads with no boats.
+
+Acceptance:
+
+- Unit tests for every boarding and leaving rule above, one test per rule: at a dock, at a landing, at a flooded landing, from water, onto water, away from any landing, boat not present, wrong home dock.
+- Unit tests for the wreck rule (carried to the last launch dock, stamina 0, hold intact, cannot launch until repaired) and the mooring rule (Waystone, sleep, logout and a save made aboard each end with the boat at its home dock and the player able to walk away).
+- Unit test: no tier's top speed exceeds `mountMaxSpeed`.
+- Save migration test from the previous schema fixture.
+- Integrity: moving items into and out of a hold leaves the validator clean (test).
+- Phone screenshots of each tier at its berth and under way, by day and at night.
+- `npm run verify` passes.
+
+#### Part C. The sea
+
+Scope:
+
+- **Sea zones** from a mask in the region spec: `coastal` (within about two chunks of land, and every `Shallows` tile), `open` (the rest of the map's sea), and `storm` (open sea while the region's weather is `storm`). A boat that steers into water its tier may not sail turns back with a short line ("the swell is too much for a skiff"), as a soft wall, never a teleport. The map edge is a wall; the far sea stays closed in M8.
+- In a storm, a Sloop on open sea loses hull at a slow steady rate (balance). A Cutter does not.
+- **Hazards.** Rocks and reefs as tiles that hit the hull on contact and stop the boat. Reefs are tidal (POW-M8-04 Part C bands): a reef awash at high tide is sailable, so the Twins' channel (section 13) opens at high tide. Breaking surf near the Shrieking Stacks pushes boats toward the rocks on the gust beats (data only here; the dungeon is POW-M8-06).
+- **Sea creatures** (section 3), on existing archetypes, with sprites, sounds, drops and Bestiary entries: **Reef Eel** (hostile, near rocks, open and coastal), **Jellyfloat** (territorial, shallows, stings swimmers and drifts into hulls), **Reef Shark** (hostile, open sea far from land, circles a boat and hits the hull), **Coilback** (hostile sea serpent, open sea, at night in storms only, a hull-breaker a Cutter can outrun). Creatures that attack a boat target its hull. Spawn rule: no hostile within 12 tiles of a dock or a beach landing.
+- **Sea fishing.** New water kind `sea` in `src/content/fishing/fish.ts` with a tier 3 sea table of six fish (names and stats in balance and content). Sea shoals are fishing spots placed on sea tiles by the region spec (at least 12, coastal and open). A spot can be fished from the deck, a pier or the shore within cast range. POW-M8-06 fills the tide bite values that POW-M8-04 Part C left at 0.
+- **Island landings.** Every island (Lampwick Isle, the Twins, Wreck Isle, Gannet Rock) has at least one beach landing, and the Wreck Isle Waystone (POW-M8-04 Part A) is reachable from one. Port Brine's docks, Lampwick's jetty and Brinefield's slip are docks.
+- **Sailing times.** A tool run (`npm run bake` or a sim script) that sails the fastest legal route between every pair of docks and landings for each tier and writes a table into the PR. The region doc's pacing ledger did not count sailing time (section 14); this table is the measure.
+
+Out of scope: the far sea, the sea route to Whisperwood (POW-M8-10), island POIs and secrets (POW-M8-06), Traveler boats.
+
+Acceptance:
+
+- Fight-sim lines for the four sea creatures against tier 3 targets, with the hull as the target where they attack boats.
+- Unit tests: each tier is turned back at the zone it may not enter; a Sloop in a storm loses hull and a Cutter does not; a reef blocks at low tide and is sailable at high tide; Coilback spawns only at night in storms.
+- Bake check: every island has a landing; every landing and dock is reachable by a Skiff from Port Brine through coastal water, so no tier is needed to get home; no hostile spawn within 12 tiles of a dock or landing.
+- **Streaming at boat speed.** e2e: a Cutter sailed at top speed around the whole coast with throttled network (as in POW-M8-00 Part B) never shows an unloaded chunk and logs no console errors.
+- The sailing-time table, and phone screenshots of each sea creature, a storm at sea, and a boat fishing.
+- `npm run verify` passes.
 
 ### POW-M8-06 Saltreach: content
 
