@@ -13,7 +13,8 @@ import type { Fight } from './fishState';
 import { give, removeItem, useTool } from './items';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
-import { dayPhase, seasonOf } from './time';
+import { currentWeather, dayPhase, seasonOf } from './time';
+import { tideFishingBitePct } from './tide';
 
 /**
  * The fishing minigame (POW-M6-05), pure and on the sim clock. A cast waits for a bite (`wait`
@@ -44,9 +45,19 @@ export function newFight(bait: boolean): Fight {
  * Rolls the wait for a bite, and takes a minnow from the bag if there is one (it shortens the
  * wait). The first value is the wait in ticks, the second whether bait was used.
  */
-export function castWait(state: SimState, who: EntityId): { wait: number; bait: boolean } {
+export function castWait(
+  state: SimState,
+  who: EntityId,
+  water?: string,
+): { wait: number; bait: boolean } {
   const inv = getComp(state.entities, who, 'inventory');
-  const base = int(state.rng.world, B.gather.fishWaitMin, B.gather.fishWaitMax);
+  const rolled = int(state.rng.world, B.gather.fishWaitMin, B.gather.fishWaitMax);
+  // The sea bites sooner as the tide comes in and nearer the top of it (`TIDE_FISHING`): the wait is
+  // that much shorter. Fresh water has no tide.
+  const base =
+    water === 'sea'
+      ? Math.max(1, Math.floor((rolled * (100 - tideFishingBitePct(state.worldTick))) / 100))
+      : rolled;
   if (inv && removeItem(inv, F.bait.item, 1)) {
     emit(state.events, { type: 'fishBaited', id: who });
     return { wait: Math.max(1, Math.floor((base * F.bait.waitPct) / 100)), bait: true };
@@ -103,6 +114,17 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.legend.pct
   )
     return 'item.old_gnarl';
+  // Old Brine: any sea spot, on a night in a storm, for a Fishing 40 hand who has not landed him.
+  // Landed once per save: his record is the mark (`records` keeps one for every species landed).
+  if (
+    def.water === 'sea' &&
+    state.fishing.records['item.old_brine'] === undefined &&
+    dayPhase(state.worldTick) === 'night' &&
+    currentWeather(state) === 'storm' &&
+    pointsOf(state, who, 'skill.fishing') >= F.brine.skill &&
+    int(state.rng.loot, 0, 99) < F.brine.pct
+  )
+    return 'item.old_brine';
   return weighted(
     state.rng.loot,
     open.map((y) => [y.item, y.weight] as const),

@@ -21,8 +21,8 @@ import {
   PORT_BRINE_STONE,
   PIER_PARTS,
 } from '../../stamps/portBrine';
-import type { District, Placement, RegionSpec } from '../types';
-import { CHUNKS } from './zones';
+import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { CHUNKS, ZONE_OF } from './zones';
 
 /*
  * Saltreach (POW-M8-04 part A, regions/03-saltreach). 12 x 12 chunks. This file is authoritative
@@ -266,6 +266,8 @@ const placements: Placement[] = [
   // The sea (POW-M8-05 part C): its fishing shoals and the spawners of its creatures.
   ...SHOALS['saltreach']!.map((s) => ({ kind: 'node.fishing_sea', x: s.x, y: s.y })),
   ...SEA_SPAWNS['saltreach']!.map((s) => ({ kind: s.kind, x: s.x, y: s.y })),
+  // Kingclaw's spawner, at the salt pans end of its tide line (regions/saltreach/roamers.ts).
+  { kind: 'spawner.kingclaw', x: 112, y: 200 },
 ];
 
 /** Port Brine's districts, as the hub rule checks read them. The piers are walked, not checked. */
@@ -390,6 +392,31 @@ export const PORT_BRINE_GATES = {
   west: { x: P.x, y: P.y + PORT_BRINE_GATE.lo },
 } as const;
 
+/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
+function zones(): SpawnZone[] {
+  const out: SpawnZone[] = [];
+  const t = 32;
+  CHUNKS.forEach((row, cy) => {
+    for (let cx = 0; cx < row.length; cx++) {
+      const z = ZONE_OF[row[cx] as string];
+      if (!z) continue;
+      const x0 = cx * t;
+      const y0 = cy * t;
+      out.push({
+        id: `${z.id}_${cx}_${cy}`,
+        roster: z.roster,
+        polygon: [
+          { x: x0, y: y0 },
+          { x: x0 + t - 1, y: y0 },
+          { x: x0 + t - 1, y: y0 + t - 1 },
+          { x: x0, y: y0 + t - 1 },
+        ],
+      });
+    }
+  });
+  return out;
+}
+
 export const SALTREACH: RegionSpec = {
   id: 'saltreach',
   seed: 20260316,
@@ -413,7 +440,7 @@ export const SALTREACH: RegionSpec = {
   },
   rivers: [],
   placements,
-  zones: [],
+  zones: zones(),
   interiors: [],
   landmarks: [
     {

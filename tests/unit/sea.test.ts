@@ -362,17 +362,20 @@ describe('the placements and the fishing of the sea', () => {
     expect(shoals.some((p) => zone(p.x, p.y) === 'open')).toBe(true);
   });
 
-  it('give the sea a tier 3 table of six that never runs dry and has a time for every fish', () => {
+  it('give the sea a tier 3 table of fifteen that never runs dry and has a time for every fish', () => {
     const node = NODES['node.fishing_sea']!;
     expect(node.fishing).toBe(true);
     expect(node.water).toBe('sea');
     expect(node.tier).toBe(3);
-    expect(node.yields).toHaveLength(6);
+    expect(node.yields).toHaveLength(15);
     expect(node.yields.some((y) => !y.phases && !y.seasons && !y.weather)).toBe(true);
     const names = FISH.filter((f) => f.water.includes('sea')).map((f) =>
       f.item.replace('item.fish_', ''),
     );
-    expect(names.sort()).toEqual(['cod', 'herring', 'mackerel', 'sardine', 'sea_bream', 'squid']);
+    // Part C's six lead the table; POW-M8-06 part A adds nine and Old Brine (the legend, in no table).
+    for (const n of ['cod', 'herring', 'mackerel', 'sardine', 'sea_bream', 'squid'])
+      expect(names).toContain(n);
+    expect(names).toHaveLength(16);
     // The squid is a night catch; every fish has an hour and a weather in Saltreach's table.
     expect(FISH.find((f) => f.item === 'item.fish_squid')!.phases).toEqual(['night']);
     const w = REGION_WEATHER['saltreach']!;

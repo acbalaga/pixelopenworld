@@ -58,6 +58,17 @@ export function nextTurns(tick: number, n: number): TideTurn[] {
   return out;
 }
 
+/**
+ * How far through the low-tide window a tick is, 0 to 1, or null at high tide. The window is the
+ * half period around a low (the height below the middle), so it opens a quarter period before the
+ * low and closes a quarter period after it. Kingclaw walks its line by this.
+ */
+export function lowWindow(tick: number): number | null {
+  const p =
+    (((tick + TIDE_PERIOD_TICKS / 4) % TIDE_PERIOD_TICKS) + TIDE_PERIOD_TICKS) % TIDE_PERIOD_TICKS;
+  return p < TIDE_HALF_TICKS ? p / TIDE_HALF_TICKS : null;
+}
+
 /** True when the tide is coming in at this tick, false when it is going out. */
 export function isRising(tick: number): boolean {
   return Math.floor(tick / TIDE_HALF_TICKS) % 2 === 0;

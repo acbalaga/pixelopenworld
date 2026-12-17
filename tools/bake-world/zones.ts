@@ -2,10 +2,12 @@ import { SPAWNS } from '../../src/content/balance/world';
 import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { ROAMERS as DM_ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
 import { WHISPERWOOD_ROAMERS } from '../../src/content/regions/whisperwood/roamers';
-import { routeAt } from '../../src/sim/systems/roamers';
+import { SALTREACH_ROAMERS } from '../../src/content/regions/saltreach/roamers';
+import { routeAt, tideRouteAt, TIDE_WALK_SHARE } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';
 import { zoneSpawnerKind } from '../../src/content/world/zoneSpawners';
 import { ROSTERS } from '../../src/content/world/rosters';
+import { DOCKS } from '../../src/content/boats';
 import { WAYSTONES } from '../../src/content/world/waystones';
 import type { RegionSpec, TilePoint } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
@@ -14,7 +16,7 @@ import { collisionOfCell } from '../bake-assets/world';
 import { Grid, Protect } from './grid';
 import { h32 } from './rng';
 
-const ROAMERS = { ...DM_ROAMERS, ...WHISPERWOOD_ROAMERS };
+const ROAMERS = { ...DM_ROAMERS, ...WHISPERWOOD_ROAMERS, ...SALTREACH_ROAMERS };
 
 const SALT = { jitterX: 0x5a01, jitterY: 0x5a02 } as const;
 
@@ -50,8 +52,10 @@ export function clearance(spec: RegionSpec, g: Grid): Uint16Array {
       dist[i] = 0;
       queue.push(i);
     }
-  // Wake points and Waystones, built or not (regions/02-whisperwood section 3).
-  for (const p of [...spec.wakePoints, ...(WAYSTONES[spec.id] ?? [])])
+  // Wake points and Waystones, built or not (regions/02-whisperwood section 3), and the docks and
+  // landings of a region with boats (regions/03-saltreach section 3).
+  const docks = DOCKS.filter((d) => d.region === spec.id);
+  for (const p of [...spec.wakePoints, ...(WAYSTONES[spec.id] ?? []), ...docks])
     if (g.inside(p.x, p.y) && dist[g.at(p.x, p.y)] !== 0) {
       dist[g.at(p.x, p.y)] = 0;
       queue.push(g.at(p.x, p.y));
@@ -217,8 +221,12 @@ export function checkRoamerRoutes(spec: RegionSpec, g: Grid): string[] {
   for (const def of Object.values(ROAMERS)) {
     if (def.region !== spec.id) continue;
     const bad = new Set<string>();
-    for (let m = 0; m < DAY_MINUTES; m += 0.5) {
-      const at = routeAt(def, m);
+    // A tide roamer's line is sampled end to end; the others every half minute of the day.
+    const samples = def.tide ? 200 : DAY_MINUTES * 2;
+    for (let s = 0; s < samples; s++) {
+      const at = def.tide
+        ? tideRouteAt(def, (s / (samples - 1)) * TIDE_WALK_SHARE)
+        : routeAt(def, s / 2);
       const x = Math.round(at.x);
       const y = Math.round(at.y);
       const where = `${def.creature} route at ${x}, ${y}`;

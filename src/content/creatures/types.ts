@@ -138,6 +138,8 @@ export interface SpawnerDef {
   when?: 'day' | 'night';
   /** Fills only while the weather is a storm, and its creatures go to ground when it ends. */
   weather?: 'storm';
+  /** Fills only at low tide (the tide below half), and its creature digs in when the tide turns (Kingclaw). */
+  tide?: 'low';
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */
@@ -168,4 +170,10 @@ export interface RoamerDef {
   stops: readonly RoamStop[];
   /** Minutes to find, read and beat or avoid it, for the pacing ledger (M4-12). */
   estMinutes: number;
+  /**
+   * A tide roamer (POW-M8-06): the stops are a line it walks evenly across each low tide, from the
+   * first to the last, and the `arrive` and `leave` minutes are ignored. At high tide it is dug in
+   * (its spawner has `tide: 'low'`).
+   */
+  tide?: true;
 }

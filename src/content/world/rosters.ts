@@ -126,6 +126,52 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.driftgull', 'creature.pale_crayfish'],
         night: ['creature.willow_wisp'],
       },
+      // Saltreach's tier 3 zones (POW-M8-06, regions/03-saltreach section 3). The sea's creatures have
+      // their own spawners (POW-M8-05 part C); Kingclaw is a tide roamer; the Coral Crawler and the
+      // Cave Shrieker live only in dungeons. The Jellyfloat of the tide flats is a sea creature and
+      // keeps to the sea spawners' shallows.
+      {
+        id: 'roster.sr_dunes',
+        step: 'a',
+        creatures: ['creature.sand_hopper', 'creature.shore_otter', 'creature.shellback_tortoise'],
+        night: ['creature.saltwisp', 'creature.dune_jackal'],
+      },
+      {
+        id: 'roster.sr_salt_pans',
+        step: 'a',
+        creatures: ['creature.saltcrab', 'creature.brine_slug', 'creature.sand_hopper'],
+        night: ['creature.saltwisp', 'creature.brine_slug'],
+      },
+      {
+        id: 'roster.sr_farms',
+        step: 'a',
+        creatures: ['creature.cliff_goat', 'creature.gull_raider', 'creature.dune_jackal'],
+        night: ['creature.dune_jackal', 'creature.wreck_rat'],
+      },
+      {
+        id: 'roster.sr_flats',
+        step: 'b',
+        creatures: ['creature.saltcrab', 'creature.kelp_lurker'],
+        night: ['creature.drowned_sailor', 'creature.kelp_lurker'],
+      },
+      {
+        id: 'roster.sr_heath',
+        step: 'b',
+        creatures: ['creature.cliff_goat', 'creature.storm_petrel', 'creature.barnacle_brute'],
+        night: ['creature.dune_jackal', 'creature.saltwisp'],
+      },
+      {
+        id: 'roster.sr_cliff_top',
+        step: 'c',
+        creatures: ['creature.razorbeak', 'creature.cliff_goat', 'creature.slagback'],
+        night: ['creature.razorbeak', 'creature.drowned_sailor'],
+      },
+      {
+        id: 'roster.sr_islands',
+        step: 'c',
+        creatures: ['creature.barnacle_brute', 'creature.razorbeak', 'creature.wreck_rat'],
+        night: ['creature.drowned_sailor', 'creature.saltwisp'],
+      },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),
 );

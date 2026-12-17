@@ -257,6 +257,31 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.fish_cod.desc': 'Heavy and slow, and it likes the grey weather.',
   'item.fish_squid.name': 'Squid',
   'item.fish_squid.desc': 'It follows the light after dark and leaves ink on the line.',
+  'item.fish_red_snapper.name': 'Red Snapper',
+  'item.fish_red_snapper.desc':
+    'Bright as a coal and firm on the line. It keeps to the reef edge by day.',
+  'item.fish_crab.name': 'Crab',
+  'item.fish_crab.desc':
+    'It sidles off the pier piles at the turn of the light and holds the bait in a claw.',
+  'item.fish_shrimp.name': 'Shrimp',
+  'item.fish_shrimp.desc': 'Small, pink and quick. It comes in to the dock lamps before dawn.',
+  'item.fish_octopus.name': 'Octopus',
+  'item.fish_octopus.desc': 'It takes the bait and then the hook, and has to be argued with.',
+  'item.fish_tuna.name': 'Tuna',
+  'item.fish_tuna.desc': 'Dark and dense with muscle. It runs when the sea is rough.',
+  'item.fish_swordfish.name': 'Swordfish',
+  'item.fish_swordfish.desc': 'A long bill and a long fight. It shows at dusk on a calm sea.',
+  'item.fish_pufferfish.name': 'Pufferfish',
+  'item.fish_pufferfish.desc':
+    'It swells when it is hauled in. The cooks of Port Brine will not touch it raw.',
+  'item.fish_moonfish.name': 'Moonfish',
+  'item.fish_moonfish.desc': 'A pale disc that rises with the lamps on a clear night.',
+  'item.fish_sunfish.name': 'Sunfish',
+  'item.fish_sunfish.desc':
+    'Wide, flat and slow. It lies at the top of the water in the summer sun.',
+  'item.old_brine.name': 'Old Brine',
+  'item.old_brine.desc':
+    'Older than the harbor lamps, and crusted like a pier pile. It is let go or it is kept, and only once.',
   'item.furn_straw_bed.name': 'Straw Bed',
   'item.furn_straw_bed.desc':
     'A frame, a tick of straw and a blanket. Sleeping in it gives Rested.',
@@ -579,7 +604,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.grit_pouch.name': 'Grit Pouch',
   'item.grit_pouch.desc': 'Throw it ahead. Whatever it hits is dazed for a second.',
   'item.hanging_lantern.name': 'Hanging Lantern',
-  'item.hanging_lantern.desc': 'Use it facing a tree trunk to hang it there. It lights the spot at night until the week ends.',
+  'item.hanging_lantern.desc':
+    'Use it facing a tree trunk to hang it there. It lights the spot at night until the week ends.',
   'item.lantern.name': 'Lantern',
   'item.lantern.desc': 'Held in the off hand. It lights dark rooms.',
   'affix.power_1.name': 'of Might',

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TIDE_CLOCK } from '../../src/content/balance/tide';
+import { TIDE_CLOCK, TIDE_FISHING } from '../../src/content/balance/tide';
 import { NODES } from '../../src/content/items/recipes';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnNode } from '../../src/sim/items';
@@ -21,6 +21,7 @@ import {
   nextTurns,
   tideFishingBitePct,
   tideHeight,
+  tideState,
   tideSystem,
 } from '../../src/sim/tide';
 import { DAY_TICKS, dayIndex, weekOf } from '../../src/sim/time';
@@ -114,8 +115,14 @@ describe('the tide clock (POW-M8-04 part C)', () => {
     }
   });
 
-  it('reads no bite change from the tide yet (every value is 0 until POW-M8-06)', () => {
-    for (const t of [0, 10_000, 22_350, 33_000]) expect(tideFishingBitePct(t)).toBe(0);
+  it('reads a bite change from the tide: none near low, most near high (POW-M8-06)', () => {
+    let low = 0;
+    while (tideState(low) !== 'low') low += TIDE_HALF_TICKS;
+    let high = TIDE_HALF_TICKS;
+    while (tideState(high) !== 'high') high += TIDE_HALF_TICKS * 2;
+    expect(tideFishingBitePct(low)).toBe(0);
+    expect(tideFishingBitePct(high)).toBe(TIDE_FISHING.fishingBitePct.high);
+    expect(TIDE_FISHING.fishingBitePct.high).toBeGreaterThan(TIDE_FISHING.fishingBitePct.rising);
   });
 });
 

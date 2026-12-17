@@ -25,6 +25,7 @@ import { REGION_MUSIC } from '../../src/content/audio/music';
 import { blocks } from '../../src/sim/systems/collision';
 import { CHUNK_TILES, Solid, decodeChunk, type Chunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
+import { ROSTERS } from '../../src/content/world/rosters';
 import { validateRegion } from '../../tools/bake-world/validateRegion';
 
 const files = bakeRegion(SALTREACH, STAMPS);
@@ -137,14 +138,10 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
       expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
   });
 
-  it("places no zone, creature or person but the sea's four spawners: land spawn zones come with POW-M8-06", () => {
-    expect(SALTREACH.zones).toEqual([]);
-    for (const o of objects)
-      expect(
-        /^(creature|npc)\./.test(o.kind) ||
-          (o.kind.startsWith('spawner.') && !o.kind.startsWith('spawner.sr_')),
-        o.kind,
-      ).toBe(false);
+  it("places no creature or person by hand: spawners are the sea's, the zones' and Kingclaw's", () => {
+    for (const o of objects) expect(/^(creature|npc)\./.test(o.kind), o.kind).toBe(false);
+    // Every zone names a roster that exists.
+    for (const z of SALTREACH.zones) expect(ROSTERS[z.roster], z.roster).toBeDefined();
   });
 });
 

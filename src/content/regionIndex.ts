@@ -101,6 +101,26 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.jellyfloat', region: 'saltreach', name: 'Jellyfloat', tier: 3 },
   { id: 'creature.reef_shark', region: 'saltreach', name: 'Reef Shark', tier: 3 },
   { id: 'creature.coilback', region: 'saltreach', name: 'Coilback', tier: 3 },
+  // Saltreach's land and shore roster (POW-M8-06 part A).
+  { id: 'creature.sand_hopper', region: 'saltreach', name: 'Sand Hopper', tier: 3 },
+  { id: 'creature.shore_otter', region: 'saltreach', name: 'Shore Otter', tier: 3 },
+  { id: 'creature.shellback_tortoise', region: 'saltreach', name: 'Shellback Tortoise', tier: 3 },
+  { id: 'creature.saltwisp', region: 'saltreach', name: 'Saltwisp', tier: 3 },
+  { id: 'creature.dune_jackal', region: 'saltreach', name: 'Dune Jackal', tier: 3 },
+  { id: 'creature.saltcrab', region: 'saltreach', name: 'Saltcrab', tier: 3 },
+  { id: 'creature.brine_slug', region: 'saltreach', name: 'Brine Slug', tier: 3 },
+  { id: 'creature.cliff_goat', region: 'saltreach', name: 'Cliff Goat', tier: 3 },
+  { id: 'creature.gull_raider', region: 'saltreach', name: 'Gull Raider', tier: 3 },
+  { id: 'creature.wreck_rat', region: 'saltreach', name: 'Wreck Rat', tier: 3 },
+  { id: 'creature.kelp_lurker', region: 'saltreach', name: 'Kelp Lurker', tier: 3 },
+  { id: 'creature.drowned_sailor', region: 'saltreach', name: 'Drowned Sailor', tier: 3 },
+  { id: 'creature.storm_petrel', region: 'saltreach', name: 'Storm Petrel', tier: 3 },
+  { id: 'creature.barnacle_brute', region: 'saltreach', name: 'Barnacle Brute', tier: 3 },
+  { id: 'creature.razorbeak', region: 'saltreach', name: 'Razorbeak', tier: 3 },
+  { id: 'creature.slagback', region: 'saltreach', name: 'Slagback', tier: 4 },
+  { id: 'creature.coral_crawler', region: 'saltreach', name: 'Coral Crawler', tier: 3 },
+  { id: 'creature.cave_shrieker', region: 'saltreach', name: 'Cave Shrieker', tier: 3 },
+  { id: 'creature.kingclaw', region: 'saltreach', name: 'Kingclaw', tier: 3 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

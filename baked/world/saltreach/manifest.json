@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "saltreach",
-  "hash": "65ab76f078d48b3a",
+  "hash": "80d823ea8b98301d",
   "seed": 20260316,
   "chunks": {
     "w": 12,
@@ -174,31 +174,31 @@
       "file": "chunk-1-1.bin",
       "cx": 1,
       "cy": 1,
-      "hash": "df9e5bfe52cedb3f"
+      "hash": "4f17273b39b44099"
     },
     {
       "file": "chunk-2-1.bin",
       "cx": 2,
       "cy": 1,
-      "hash": "2f514ff7abbfc3ac"
+      "hash": "9c86b048a3c0cb15"
     },
     {
       "file": "chunk-3-1.bin",
       "cx": 3,
       "cy": 1,
-      "hash": "65b23f1268a2e2b5"
+      "hash": "575138bc5dd6218e"
     },
     {
       "file": "chunk-4-1.bin",
       "cx": 4,
       "cy": 1,
-      "hash": "3fa256b4323b89ae"
+      "hash": "7920bc110a38122f"
     },
     {
       "file": "chunk-5-1.bin",
       "cx": 5,
       "cy": 1,
-      "hash": "156fa6e625534a14"
+      "hash": "abf6e9c09d31462d"
     },
     {
       "file": "chunk-6-1.bin",
@@ -216,7 +216,7 @@
       "file": "chunk-8-1.bin",
       "cx": 8,
       "cy": 1,
-      "hash": "04a61f2d17f0618e"
+      "hash": "be2e78c28aaf1109"
     },
     {
       "file": "chunk-9-1.bin",
@@ -240,31 +240,31 @@
       "file": "chunk-0-2.bin",
       "cx": 0,
       "cy": 2,
-      "hash": "e68e0c2c0764ff43"
+      "hash": "f44b2f3915d69277"
     },
     {
       "file": "chunk-1-2.bin",
       "cx": 1,
       "cy": 2,
-      "hash": "4f7f354199347e46"
+      "hash": "7f0d2cb6c60af5e0"
     },
     {
       "file": "chunk-2-2.bin",
       "cx": 2,
       "cy": 2,
-      "hash": "328a4b38b8eac6a3"
+      "hash": "1392d51c68894b8f"
     },
     {
       "file": "chunk-3-2.bin",
       "cx": 3,
       "cy": 2,
-      "hash": "b2d1b15bd0ba54ea"
+      "hash": "e9b29f1e8ffdde9b"
     },
     {
       "file": "chunk-4-2.bin",
       "cx": 4,
       "cy": 2,
-      "hash": "5e2446366208682e"
+      "hash": "63efde843c4fd9f5"
     },
     {
       "file": "chunk-5-2.bin",
@@ -276,19 +276,19 @@
       "file": "chunk-6-2.bin",
       "cx": 6,
       "cy": 2,
-      "hash": "41c2baea989be68d"
+      "hash": "6792a8fe81136bd6"
     },
     {
       "file": "chunk-7-2.bin",
       "cx": 7,
       "cy": 2,
-      "hash": "939a1e0101260503"
+      "hash": "3899f8fe8e98c342"
     },
     {
       "file": "chunk-8-2.bin",
       "cx": 8,
       "cy": 2,
-      "hash": "18f998593bd1bf29"
+      "hash": "4c73b5b3829226fa"
     },
     {
       "file": "chunk-9-2.bin",
@@ -312,13 +312,13 @@
       "file": "chunk-0-3.bin",
       "cx": 0,
       "cy": 3,
-      "hash": "85054fef2a5edfea"
+      "hash": "b75b66ae4ea370f9"
     },
     {
       "file": "chunk-1-3.bin",
       "cx": 1,
       "cy": 3,
-      "hash": "18c0a7ac6d473b11"
+      "hash": "6081f89eb274fc2f"
     },
     {
       "file": "chunk-2-3.bin",
@@ -354,7 +354,7 @@
       "file": "chunk-7-3.bin",
       "cx": 7,
       "cy": 3,
-      "hash": "cbfdceb6f01681e7"
+      "hash": "a4571361a718982e"
     },
     {
       "file": "chunk-8-3.bin",
@@ -384,25 +384,25 @@
       "file": "chunk-0-4.bin",
       "cx": 0,
       "cy": 4,
-      "hash": "00b01c888e4b3e2f"
+      "hash": "6655c817c3e5d50f"
     },
     {
       "file": "chunk-1-4.bin",
       "cx": 1,
       "cy": 4,
-      "hash": "74656e1962a456b9"
+      "hash": "93ff6d04fd71f6ad"
     },
     {
       "file": "chunk-2-4.bin",
       "cx": 2,
       "cy": 4,
-      "hash": "869d6fab45f9cbaf"
+      "hash": "524bb6c82ce83844"
     },
     {
       "file": "chunk-3-4.bin",
       "cx": 3,
       "cy": 4,
-      "hash": "bda11661cd9cf778"
+      "hash": "e156d47c9cf39192"
     },
     {
       "file": "chunk-4-4.bin",
@@ -444,7 +444,7 @@
       "file": "chunk-10-4.bin",
       "cx": 10,
       "cy": 4,
-      "hash": "0761dfabed59aec9"
+      "hash": "3bc732179a9c3f99"
     },
     {
       "file": "chunk-11-4.bin",
@@ -462,7 +462,7 @@
       "file": "chunk-1-5.bin",
       "cx": 1,
       "cy": 5,
-      "hash": "ea3acb56d41f3ea1"
+      "hash": "9ea4a39bf33ddacf"
     },
     {
       "file": "chunk-2-5.bin",
@@ -474,7 +474,7 @@
       "file": "chunk-3-5.bin",
       "cx": 3,
       "cy": 5,
-      "hash": "33ecbc75d31de1e6"
+      "hash": "728e2cc1bcb88d08"
     },
     {
       "file": "chunk-4-5.bin",
@@ -528,31 +528,31 @@
       "file": "chunk-0-6.bin",
       "cx": 0,
       "cy": 6,
-      "hash": "a09bfcb22800d1e0"
+      "hash": "e8339634d34fe8f2"
     },
     {
       "file": "chunk-1-6.bin",
       "cx": 1,
       "cy": 6,
-      "hash": "cc79cb191bc72c64"
+      "hash": "806af22a79c9fffb"
     },
     {
       "file": "chunk-2-6.bin",
       "cx": 2,
       "cy": 6,
-      "hash": "eb9cc967a02801af"
+      "hash": "43fc8d34cf85d8eb"
     },
     {
       "file": "chunk-3-6.bin",
       "cx": 3,
       "cy": 6,
-      "hash": "eeecd3e808b401ac"
+      "hash": "c055364b6e8b5952"
     },
     {
       "file": "chunk-4-6.bin",
       "cx": 4,
       "cy": 6,
-      "hash": "c8bee186f30853f0"
+      "hash": "4f83a27b1970a2e6"
     },
     {
       "file": "chunk-5-6.bin",
@@ -564,7 +564,7 @@
       "file": "chunk-6-6.bin",
       "cx": 6,
       "cy": 6,
-      "hash": "fabba149994a094f"
+      "hash": "e0d3b8c6498b00ed"
     },
     {
       "file": "chunk-7-6.bin",
@@ -600,43 +600,43 @@
       "file": "chunk-0-7.bin",
       "cx": 0,
       "cy": 7,
-      "hash": "83c5d3d971ea1287"
+      "hash": "f5a46d1b560275f4"
     },
     {
       "file": "chunk-1-7.bin",
       "cx": 1,
       "cy": 7,
-      "hash": "62c7c306440812a6"
+      "hash": "0672a7ba95ae10f8"
     },
     {
       "file": "chunk-2-7.bin",
       "cx": 2,
       "cy": 7,
-      "hash": "ba95ff3b1f9c3ce9"
+      "hash": "af44f688bce3de4d"
     },
     {
       "file": "chunk-3-7.bin",
       "cx": 3,
       "cy": 7,
-      "hash": "17d562e1ec5b5096"
+      "hash": "87909892eef17a29"
     },
     {
       "file": "chunk-4-7.bin",
       "cx": 4,
       "cy": 7,
-      "hash": "3f5fe6bbe800281a"
+      "hash": "253f9b3c5fd718be"
     },
     {
       "file": "chunk-5-7.bin",
       "cx": 5,
       "cy": 7,
-      "hash": "5ba036e2dfead5a9"
+      "hash": "49a71f7e7b135d91"
     },
     {
       "file": "chunk-6-7.bin",
       "cx": 6,
       "cy": 7,
-      "hash": "d891ff9103dcc182"
+      "hash": "cb23d39d2f1a3f6d"
     },
     {
       "file": "chunk-7-7.bin",
@@ -678,13 +678,13 @@
       "file": "chunk-1-8.bin",
       "cx": 1,
       "cy": 8,
-      "hash": "0119b13d0dd67594"
+      "hash": "9062c2a0e7d9478a"
     },
     {
       "file": "chunk-2-8.bin",
       "cx": 2,
       "cy": 8,
-      "hash": "6eea83db4944f894"
+      "hash": "5e524c4d902b79fc"
     },
     {
       "file": "chunk-3-8.bin",
@@ -1008,5 +1008,1084 @@
       "y": 212
     }
   ],
-  "zones": []
+  "zones": [
+    {
+      "id": "heath_1_1",
+      "roster": "roster.sr_heath",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 32
+        },
+        {
+          "x": 63,
+          "y": 32
+        },
+        {
+          "x": 63,
+          "y": 63
+        },
+        {
+          "x": 32,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "heath_2_1",
+      "roster": "roster.sr_heath",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 32
+        },
+        {
+          "x": 95,
+          "y": 32
+        },
+        {
+          "x": 95,
+          "y": 63
+        },
+        {
+          "x": 64,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_3_1",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 32
+        },
+        {
+          "x": 127,
+          "y": 32
+        },
+        {
+          "x": 127,
+          "y": 63
+        },
+        {
+          "x": 96,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_4_1",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 32
+        },
+        {
+          "x": 159,
+          "y": 32
+        },
+        {
+          "x": 159,
+          "y": 63
+        },
+        {
+          "x": 128,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_5_1",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 32
+        },
+        {
+          "x": 191,
+          "y": 32
+        },
+        {
+          "x": 191,
+          "y": 63
+        },
+        {
+          "x": 160,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_6_1",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 32
+        },
+        {
+          "x": 223,
+          "y": 32
+        },
+        {
+          "x": 223,
+          "y": 63
+        },
+        {
+          "x": 192,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_7_1",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 32
+        },
+        {
+          "x": 255,
+          "y": 32
+        },
+        {
+          "x": 255,
+          "y": 63
+        },
+        {
+          "x": 224,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_8_1",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 32
+        },
+        {
+          "x": 287,
+          "y": 32
+        },
+        {
+          "x": 287,
+          "y": 63
+        },
+        {
+          "x": 256,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "heath_0_2",
+      "roster": "roster.sr_heath",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 64
+        },
+        {
+          "x": 31,
+          "y": 64
+        },
+        {
+          "x": 31,
+          "y": 95
+        },
+        {
+          "x": 0,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "heath_1_2",
+      "roster": "roster.sr_heath",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 64
+        },
+        {
+          "x": 63,
+          "y": 64
+        },
+        {
+          "x": 63,
+          "y": 95
+        },
+        {
+          "x": 32,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "farms_2_2",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 64
+        },
+        {
+          "x": 95,
+          "y": 64
+        },
+        {
+          "x": 95,
+          "y": 95
+        },
+        {
+          "x": 64,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "farms_3_2",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 64
+        },
+        {
+          "x": 127,
+          "y": 64
+        },
+        {
+          "x": 127,
+          "y": 95
+        },
+        {
+          "x": 96,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_4_2",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 64
+        },
+        {
+          "x": 159,
+          "y": 64
+        },
+        {
+          "x": 159,
+          "y": 95
+        },
+        {
+          "x": 128,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_5_2",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 64
+        },
+        {
+          "x": 191,
+          "y": 64
+        },
+        {
+          "x": 191,
+          "y": 95
+        },
+        {
+          "x": 160,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_6_2",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 64
+        },
+        {
+          "x": 223,
+          "y": 64
+        },
+        {
+          "x": 223,
+          "y": 95
+        },
+        {
+          "x": 192,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_7_2",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 64
+        },
+        {
+          "x": 255,
+          "y": 64
+        },
+        {
+          "x": 255,
+          "y": 95
+        },
+        {
+          "x": 224,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "cliff_top_8_2",
+      "roster": "roster.sr_cliff_top",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 64
+        },
+        {
+          "x": 287,
+          "y": 64
+        },
+        {
+          "x": 287,
+          "y": 95
+        },
+        {
+          "x": 256,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "heath_0_3",
+      "roster": "roster.sr_heath",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 96
+        },
+        {
+          "x": 31,
+          "y": 96
+        },
+        {
+          "x": 31,
+          "y": 127
+        },
+        {
+          "x": 0,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "farms_1_3",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 96
+        },
+        {
+          "x": 63,
+          "y": 96
+        },
+        {
+          "x": 63,
+          "y": 127
+        },
+        {
+          "x": 32,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "farms_2_3",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 96
+        },
+        {
+          "x": 95,
+          "y": 96
+        },
+        {
+          "x": 95,
+          "y": 127
+        },
+        {
+          "x": 64,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "farms_3_3",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 96
+        },
+        {
+          "x": 127,
+          "y": 96
+        },
+        {
+          "x": 127,
+          "y": 127
+        },
+        {
+          "x": 96,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "farms_7_3",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 96
+        },
+        {
+          "x": 255,
+          "y": 96
+        },
+        {
+          "x": 255,
+          "y": 127
+        },
+        {
+          "x": 224,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "dunes_0_4",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 128
+        },
+        {
+          "x": 31,
+          "y": 128
+        },
+        {
+          "x": 31,
+          "y": 159
+        },
+        {
+          "x": 0,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "farms_1_4",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 128
+        },
+        {
+          "x": 63,
+          "y": 128
+        },
+        {
+          "x": 63,
+          "y": 159
+        },
+        {
+          "x": 32,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "farms_2_4",
+      "roster": "roster.sr_farms",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 128
+        },
+        {
+          "x": 95,
+          "y": 128
+        },
+        {
+          "x": 95,
+          "y": 159
+        },
+        {
+          "x": 64,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "salt_pans_3_4",
+      "roster": "roster.sr_salt_pans",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 128
+        },
+        {
+          "x": 127,
+          "y": 128
+        },
+        {
+          "x": 127,
+          "y": 159
+        },
+        {
+          "x": 96,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "islands_10_4",
+      "roster": "roster.sr_islands",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 128
+        },
+        {
+          "x": 351,
+          "y": 128
+        },
+        {
+          "x": 351,
+          "y": 159
+        },
+        {
+          "x": 320,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "dunes_0_5",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 160
+        },
+        {
+          "x": 31,
+          "y": 160
+        },
+        {
+          "x": 31,
+          "y": 191
+        },
+        {
+          "x": 0,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "salt_pans_1_5",
+      "roster": "roster.sr_salt_pans",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 160
+        },
+        {
+          "x": 63,
+          "y": 160
+        },
+        {
+          "x": 63,
+          "y": 191
+        },
+        {
+          "x": 32,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "salt_pans_2_5",
+      "roster": "roster.sr_salt_pans",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 160
+        },
+        {
+          "x": 95,
+          "y": 160
+        },
+        {
+          "x": 95,
+          "y": 191
+        },
+        {
+          "x": 64,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "salt_pans_3_5",
+      "roster": "roster.sr_salt_pans",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 160
+        },
+        {
+          "x": 127,
+          "y": 160
+        },
+        {
+          "x": 127,
+          "y": 191
+        },
+        {
+          "x": 96,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "dunes_0_6",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 192
+        },
+        {
+          "x": 31,
+          "y": 192
+        },
+        {
+          "x": 31,
+          "y": 223
+        },
+        {
+          "x": 0,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "dunes_1_6",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 192
+        },
+        {
+          "x": 63,
+          "y": 192
+        },
+        {
+          "x": 63,
+          "y": 223
+        },
+        {
+          "x": 32,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "dunes_2_6",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 192
+        },
+        {
+          "x": 95,
+          "y": 192
+        },
+        {
+          "x": 95,
+          "y": 223
+        },
+        {
+          "x": 64,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "salt_pans_3_6",
+      "roster": "roster.sr_salt_pans",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 192
+        },
+        {
+          "x": 127,
+          "y": 192
+        },
+        {
+          "x": 127,
+          "y": 223
+        },
+        {
+          "x": 96,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "salt_pans_4_6",
+      "roster": "roster.sr_salt_pans",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 192
+        },
+        {
+          "x": 159,
+          "y": 192
+        },
+        {
+          "x": 159,
+          "y": 223
+        },
+        {
+          "x": 128,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "flats_5_6",
+      "roster": "roster.sr_flats",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 192
+        },
+        {
+          "x": 191,
+          "y": 192
+        },
+        {
+          "x": 191,
+          "y": 223
+        },
+        {
+          "x": 160,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "flats_6_6",
+      "roster": "roster.sr_flats",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 192
+        },
+        {
+          "x": 223,
+          "y": 192
+        },
+        {
+          "x": 223,
+          "y": 223
+        },
+        {
+          "x": 192,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "islands_9_6",
+      "roster": "roster.sr_islands",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 192
+        },
+        {
+          "x": 319,
+          "y": 192
+        },
+        {
+          "x": 319,
+          "y": 223
+        },
+        {
+          "x": 288,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "dunes_0_7",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 0,
+          "y": 224
+        },
+        {
+          "x": 31,
+          "y": 224
+        },
+        {
+          "x": 31,
+          "y": 255
+        },
+        {
+          "x": 0,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "dunes_1_7",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 224
+        },
+        {
+          "x": 63,
+          "y": 224
+        },
+        {
+          "x": 63,
+          "y": 255
+        },
+        {
+          "x": 32,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "dunes_2_7",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 224
+        },
+        {
+          "x": 95,
+          "y": 224
+        },
+        {
+          "x": 95,
+          "y": 255
+        },
+        {
+          "x": 64,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "dunes_3_7",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 224
+        },
+        {
+          "x": 127,
+          "y": 224
+        },
+        {
+          "x": 127,
+          "y": 255
+        },
+        {
+          "x": 96,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "flats_4_7",
+      "roster": "roster.sr_flats",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 224
+        },
+        {
+          "x": 159,
+          "y": 224
+        },
+        {
+          "x": 159,
+          "y": 255
+        },
+        {
+          "x": 128,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "flats_5_7",
+      "roster": "roster.sr_flats",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 224
+        },
+        {
+          "x": 191,
+          "y": 224
+        },
+        {
+          "x": 191,
+          "y": 255
+        },
+        {
+          "x": 160,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "islands_6_7",
+      "roster": "roster.sr_islands",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 224
+        },
+        {
+          "x": 223,
+          "y": 224
+        },
+        {
+          "x": 223,
+          "y": 255
+        },
+        {
+          "x": 192,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "dunes_1_8",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 256
+        },
+        {
+          "x": 63,
+          "y": 256
+        },
+        {
+          "x": 63,
+          "y": 287
+        },
+        {
+          "x": 32,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "dunes_2_8",
+      "roster": "roster.sr_dunes",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 256
+        },
+        {
+          "x": 95,
+          "y": 256
+        },
+        {
+          "x": 95,
+          "y": 287
+        },
+        {
+          "x": 64,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "islands_8_8",
+      "roster": "roster.sr_islands",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 256
+        },
+        {
+          "x": 287,
+          "y": 256
+        },
+        {
+          "x": 287,
+          "y": 287
+        },
+        {
+          "x": 256,
+          "y": 287
+        }
+      ]
+    }
+  ]
 }

@@ -156,6 +156,16 @@ export const REGIONS: readonly RegionDef[] = [
         'spawner.sr_jellyfloat',
         'spawner.sr_reef_shark',
         'spawner.sr_coilback',
+        // Kingclaw, the field boss on the tide line (POW-M8-06).
+        'spawner.kingclaw',
+        // Zone spawners (POW-M8-06): every kind Saltreach's rosters can place.
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.sr_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
       ],
       chests: [],
     },

@@ -34,6 +34,8 @@ export const FISHING = {
   /** The wait for a bite is `ITEMS_BALANCE.gather.fishWaitMin` to `fishWaitMax` ticks (2 to 6 seconds). */
   /** Old Gnarl: the chance a qualifying bite is her, in percent, and the skill it asks for. */
   legend: { pct: 25, skill: 25 },
+  /** Old Brine (Saltreach): the chance a night storm bite at sea is him, in percent, and the skill it asks for. */
+  brine: { pct: 12, skill: 40 },
   /** A fight landed within this many ticks of the fewest it can take may lift the catch to Fine. */
   cleanSlack: 20,
   /** A catch rolls its size from two draws, averaged, so the middle is common and the ends are rare. */

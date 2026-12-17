@@ -11,6 +11,7 @@ import { int } from '../kernel/rng';
 import type { SimState } from '../state';
 import { frozenAt } from '../world/stream';
 import { currentWeather, dayIndex, dayPhase } from '../time';
+import { lowWindow } from '../tide';
 import { spawnTicks } from '../weatherEffects';
 
 /** Places a spawner at a position in whole px. It fills to its cap on the first tick. */
@@ -43,12 +44,14 @@ export function spawnerSystem(state: SimState): void {
       if (had > 0 && sp.members.length === 0 && sp.clearedDay === undefined) sp.clearedDay = today;
       if (sp.clearedDay !== undefined && today <= sp.clearedDay) continue;
     }
-    if (def.when || def.weather) {
+    if (def.when || def.weather || def.tide) {
       const phase = dayPhase(state.worldTick);
       const now = phase === 'dusk' || phase === 'night' ? 'night' : 'day';
       // A storm spawner (the Coilback's) is out of its hours when the weather is not a storm.
       const stormy = def.weather === undefined || currentWeather(state) === 'storm';
-      if ((def.when !== undefined && now !== def.when) || !stormy) {
+      // A tide spawner (Kingclaw's) is out of its hours at high tide: it has dug in.
+      const dry = def.tide === undefined || lowWindow(state.worldTick) !== null;
+      if ((def.when !== undefined && now !== def.when) || !stormy || !dry) {
         // Out of its hours: members not in a fight go to ground, and none come until its hours.
         sp.members = sp.members.filter((m) => {
           const ai = state.entities.comps.ai[m];

@@ -1,7 +1,14 @@
 import type { SpriteDef } from '../types';
 import { Img, shadedEllipse, type Tones4 } from './img';
 import { regionSprite, type Maker } from './creatures';
-import { leechMaker, wispMaker } from './creaturesDawnmeadow';
+import {
+  birdMaker,
+  crabMaker,
+  figureMaker,
+  leechMaker,
+  quadMaker,
+  wispMaker,
+} from './creaturesDawnmeadow';
 
 /**
  * Saltreach's creatures (POW-M8-05 part C: the four of the sea), in the `region-3` atlas so the core
@@ -13,6 +20,12 @@ const STONE: Tones4 = [16, 17, 18, 19];
 const VIOLET: Tones4 = [24, 25, 26, 27];
 const FLAME: Tones4 = [20, 21, 22, 23];
 const PALE = 3;
+const SAND: Tones4 = [44, 45, 46, 47];
+const SHELL: Tones4 = [32, 33, 34, 35];
+const WATER: Tones4 = [12, 13, 14, 15];
+const KELP: Tones4 = [8, 9, 10, 11];
+const BONE: Tones4 = [2, 3, 3, 3];
+const WOOD: Tones4 = [4, 5, 6, 7];
 
 const GROUP = 'region-3' as const;
 
@@ -101,6 +114,22 @@ function serpentMaker(id: string): Maker {
   };
 }
 
+/** A maker drawn twice the size, pixel for pixel: Kingclaw is a Saltcrab grown huge. */
+function doubled(m: Maker): Maker {
+  return {
+    ...m,
+    size: m.size * 2,
+    origin: [m.origin[0] * 2, m.origin[1] * 2],
+    draw(p) {
+      const src = m.draw(p);
+      const out = new Img(src.w * 2, src.h * 2);
+      for (let y = 0; y < src.h; y++)
+        for (let x = 0; x < src.w; x++) out.rect(x * 2, y * 2, x * 2 + 1, y * 2 + 1, src.get(x, y));
+      return out;
+    },
+  };
+}
+
 export function saltreachCreatureSprites(): SpriteDef[] {
   return [
     // The Reef Eel: a long dark body with a green sheen and a pale throat.
@@ -109,6 +138,91 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     wispMaker('creature.jellyfloat', [24, 25, 26, 27]),
     sharkMaker('creature.reef_shark'),
     serpentMaker('creature.coilback'),
+    // POW-M8-06 part A: the land and shore roster, in the coast's sand, shell, kelp and slag.
+    quadMaker('creature.sand_hopper', {
+      size: 16,
+      body: SAND,
+      snout: 2,
+      eye: 0,
+      ears: 'round',
+      horns: 'none',
+      tail: 'short',
+      pale: 3,
+      lean: true,
+    }),
+    quadMaker('creature.shore_otter', {
+      size: 16,
+      body: WOOD,
+      snout: 3,
+      eye: 0,
+      ears: 'round',
+      horns: 'none',
+      tail: 'long',
+      pale: 7,
+      lean: true,
+    }),
+    crabMaker('creature.shellback_tortoise', { body: KELP, claw: SHELL }),
+    wispMaker('creature.saltwisp', [2, 3, 12, 13]),
+    quadMaker('creature.dune_jackal', {
+      size: 20,
+      body: SAND,
+      snout: 1,
+      eye: 22,
+      ears: 'point',
+      horns: 'none',
+      tail: 'bush',
+      pale: 3,
+      lean: true,
+    }),
+    crabMaker('creature.saltcrab', { body: [2, 3, 3, 3], claw: SHELL }),
+    leechMaker('creature.brine_slug', [44, 45, 46, 47]),
+    quadMaker('creature.cliff_goat', {
+      size: 20,
+      body: STONE,
+      snout: 3,
+      eye: 9,
+      ears: 'point',
+      horns: 'ram',
+      tail: 'short',
+      pale: 3,
+    }),
+    birdMaker('creature.gull_raider', { size: 16, body: [2, 3, 3, 3], wing: STONE, beak: 46 }),
+    quadMaker('creature.wreck_rat', {
+      size: 16,
+      body: STONE,
+      snout: 3,
+      eye: 22,
+      ears: 'round',
+      horns: 'none',
+      tail: 'long',
+      pale: 7,
+      lean: true,
+    }),
+    leechMaker('creature.kelp_lurker', KELP),
+    figureMaker('creature.drowned_sailor', { figure: 'bones', body: WATER, accent: KELP }),
+    birdMaker('creature.storm_petrel', { size: 16, body: STONE, wing: [17, 18, 19, 3], beak: 0 }),
+    figureMaker('creature.barnacle_brute', {
+      figure: 'rubblet',
+      body: STONE,
+      accent: BONE,
+      size: 20,
+    }),
+    birdMaker('creature.razorbeak', {
+      size: 20,
+      body: STONE,
+      wing: [16, 17, 18, 19],
+      beak: 46,
+      crest: true,
+    }),
+    figureMaker('creature.slagback', { figure: 'rubblet', body: FLAME, accent: STONE, size: 20 }),
+    crabMaker('creature.coral_crawler', { body: [20, 21, 22, 23], claw: [24, 25, 26, 27] }),
+    birdMaker('creature.cave_shrieker', {
+      size: 16,
+      body: VIOLET,
+      wing: [24, 24, 25, 25],
+      beak: 0,
+    }),
+    // Kingclaw: a saltcrab the size of a fishing boat, drawn twice the size.
+    doubled(crabMaker('creature.kingclaw', { body: SHELL, claw: [20, 21, 22, 23] })),
   ].map((m) => regionSprite(m, GROUP));
 }
-

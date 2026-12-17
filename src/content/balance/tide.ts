@@ -32,10 +32,10 @@ export const TIDE_CLOCK = {
 
 /**
  * Fishing by the tide (regions/03 section 3). The percent added to a bite's chance at each tide
- * state. The keys exist and every value is 0 until POW-M8-06 fills them.
+ * state. POW-M8-06 filled them: the sea bites sooner as the tide comes in (the wait for a bite is that many percent shorter), most near high water and not at all near low.
  */
 export const TIDE_FISHING = {
   /** Within this much of the top or bottom of the range the tide counts as high or low. */
   nearPct: 20,
-  fishingBitePct: { low: 0, rising: 0, high: 0, falling: 0 },
+  fishingBitePct: { low: 0, rising: 20, high: 35, falling: 15 },
 } as const;

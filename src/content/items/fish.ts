@@ -9,7 +9,7 @@ import type { ItemDef } from './types';
 const VALUE: Readonly<Record<number, number>> = { 1: 6, 2: 13, 3: 24, 4: 52, 5: 0 };
 const OLD = new Set(['item.fish_river', 'item.fish_silver']);
 /** The sea's catches are worth more: it is tier 3 water (POW-M8-05 part C). */
-const SEA_VALUE: Readonly<Record<number, number>> = { 1: 12, 2: 26, 3: 48 };
+const SEA_VALUE: Readonly<Record<number, number>> = { 1: 12, 2: 26, 3: 48, 4: 80, 5: 0 };
 
 export const FISH_ITEMS: readonly ItemDef[] = [
   ...FISH.filter((f) => !OLD.has(f.item) && !f.legend).map((f) =>

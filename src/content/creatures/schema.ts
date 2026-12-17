@@ -92,4 +92,5 @@ export const spawnerSchema = z.object({
   step: z.enum(['a', 'b', 'c']).optional(),
   when: z.enum(['day', 'night']).optional(),
   weather: z.literal('storm').optional(),
+  tide: z.literal('low').optional(),
 });
