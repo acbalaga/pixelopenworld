@@ -70,6 +70,11 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.linen_cloth', 10),
   mat('item.wool_cloth', 12),
   mat('item.silk_cloth', 30, 2),
+  // The boatwright's stores (POW-M8-05 part B): pitch, tarred plank, rope and tier 3 sail canvas.
+  mat('item.pitch', 7, 2, false),
+  mat('item.tarred_plank', 16, 2),
+  mat('item.rope', 8, 2),
+  mat('item.sail_canvas', 24, 3),
   // Reagents and essences.
   mat('item.clay', 3, 1, false),
   mat('item.salt', 4, 1, false),

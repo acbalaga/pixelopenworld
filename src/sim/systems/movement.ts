@@ -10,6 +10,8 @@ import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
 import { applyMods, hasStatus, statusMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
+import { boatGrid } from '../boatMoor';
+import { BOATS_BALANCE } from '../../content/balance/boats';
 import { pointsOf } from '../skills';
 
 /** Target velocity for a direction at a cardinal speed. Diagonals use 1/sqrt(2), so they are not faster. */
@@ -83,7 +85,11 @@ export function nudge(
   // Bodies that pass (flyers, a burrower underground) ignore tiles but still push on bodies.
   // Land creatures never wade into the shallows; the avatar and fellow walkers (who swim) may.
   const world =
-    state.world && !getComp(state.entities, id, 'avatar') ? landGrid(state.world) : state.world;
+    state.world && !getComp(state.entities, id, 'avatar')
+      ? landGrid(state.world)
+      : state.world && state.boats?.aboard
+        ? boatGrid(state.world)
+        : state.world;
   const grid = b.pass ? NO_TILES : world;
   const to = grid
     ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))
@@ -109,10 +115,13 @@ export function movementSystem(state: SimState): void {
     if (!a || !v || !pools) continue;
     if (f && f.hitstop > 0) continue;
 
+    const boatTier = state.boats?.aboard ?? null;
+    const boat = boatTier ? BOATS_BALANCE[boatTier] : null;
     const swimming = isSwimming(state, id);
     a.fullTicks = a.intent !== null && a.full ? a.fullTicks + 1 : 0;
     const sprint =
       !swimming &&
+      !boat &&
       a.fullTicks >= M.sprintHoldTicks &&
       !a.winded &&
       pools.sta > 0 &&
@@ -143,17 +152,21 @@ export function movementSystem(state: SimState): void {
         hasStatus(state, id, 'rooted');
       const swing = state_ === 'attack' ? COMBAT.attackMoveFactor : guardWalkPct(state, id);
       const base = a.sprinting ? Math.round((M.walkSpeed * M.sprintFactor256) / 256) : M.walkSpeed;
-      const ride = swimming
-        ? Math.round((M.walkSpeed * swimSpeedPct(pointsOf(state, id, 'skill.athletics'))) / 100)
-        : mountSpeed(state, id);
+      const ride = boat
+        ? boat.topSpeed
+        : swimming
+          ? Math.round((M.walkSpeed * swimSpeedPct(pointsOf(state, id, 'skill.athletics'))) / 100)
+          : mountSpeed(state, id);
       const speed = applyMods(
         Math.round(((ride ?? base) * swing) / 100),
         'moveSpeed',
         statusMods(state, id),
       );
       const t = frozen ? { x: 0, y: 0 } : targetVelocity(a.intent, speed);
-      const accel = Math.ceil(speed / M.accelTicks);
-      const decel = Math.ceil(M.walkSpeed / M.decelTicks);
+      const accel = Math.ceil(speed / (boat?.accelTicks ?? M.accelTicks));
+      const decel = Math.ceil(
+        (boat ? boat.topSpeed : M.walkSpeed) / (boat?.coastTicks ?? M.decelTicks),
+      );
       // Both axes moving means a diagonal: scale the steps so the speed ramps no faster than a cardinal.
       const diag = (t.x !== 0 && t.y !== 0) || (v.x !== 0 && v.y !== 0);
       const k = (n: number): number => (diag ? Math.ceil((n * M.diagonal256) / 256) : n);

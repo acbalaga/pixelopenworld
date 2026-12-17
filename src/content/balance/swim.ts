@@ -28,5 +28,7 @@ export const SWIM = {
   xpPerAward: 1,
   /** Ticks between two splash sounds while stroking, and the stroke's two phases (ticks per phase). */
   splashEvery: 14,
+  /** Ticks between two oar sounds while a boat moves (part B). */
+  boatStrokeEvery: 22,
   strokeTicks: 8,
 } as const;

@@ -957,6 +957,11 @@ const BASE_ICONS: readonly SpriteDef[] = [
   cloth('linen_cloth', CREAM),
   cloth('wool_cloth', STONE),
   cloth('silk_cloth', SILK),
+  // The boatwright's stores (POW-M8-05 part B).
+  dust('pitch', [0, 0, 1, 1]),
+  plank('tarred_plank', STONE),
+  fiber('rope', LEATHER),
+  cloth('sail_canvas', GOLD),
   dust('clay', STONE),
   dust('salt', CREAM),
   dust('spark_dust', FIRE),

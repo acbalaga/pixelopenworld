@@ -56,6 +56,16 @@ export type SimEvent =
   | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
   | { type: 'tideSplash'; x: number; y: number }
   | { type: 'swimSplash'; who: number; enter: boolean }
+  | { type: 'boatBoarded'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; dock: string }
+  | { type: 'boatLeft'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; dock: string }
+  | { type: 'boatBuilt'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'boatRepaired'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'boatWrecked'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'hullHit'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; hull: number }
+  | { type: 'boatRefused'; who: number; reason: string }
+  | { type: 'boatStroke'; who: number }
+  | { type: 'boatSheet'; who: number; mode: 'aboard' | 'dock' | 'yard' }
+  | { type: 'boatHold'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
   | { type: 'tideBell'; bell: 'harbor' | 'lampwick'; kind: 'low' | 'high' | 'warn' | 'flood' }
   | { type: 'lanternHung'; who: number; x: number; y: number; hung: number }
   | { type: 'lanternTakenDown'; who: number; x: number; y: number }

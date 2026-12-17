@@ -186,7 +186,8 @@ export function nearestDryTile(
  */
 export function strandAvatar(state: SimState, who: EntityId): boolean {
   const p = getComp(state.entities, who, 'pos');
-  if (!p) return false;
+  // A boat floats: the tide never strands a player aboard.
+  if (!p || state.boats?.aboard) return false;
   const { x: tx, y: ty } = feetTile(p);
   if (!swimmableAt(state, tx, ty)) return false;
   const cause = isFlooded(state, tx, ty) ? 'tide' : 'swim';

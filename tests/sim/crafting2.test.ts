@@ -300,7 +300,7 @@ describe('the 40 recipes', () => {
   // M3-12 added 6 Tailoring (cloth, leather, a scholar's outfit and leather wraps) and 4 Alchemy recipes.
   it('are 20 Tailoring, 14 Alchemy, 8 Enchanting and 8 Tinkering, each with a station and a start', () => {
     // M6-07 added the two rugs, M6-03 silk cloth spun from floss, M6-33 thread from rabbit wool. M6-13 added furniture at the loom and the tinker bench.
-    expect(by('tailoring')).toHaveLength(31);
+    expect(by('tailoring')).toHaveLength(33);
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     expect(by('alchemy')).toHaveLength(15);
     expect(by('enchanting')).toHaveLength(8);

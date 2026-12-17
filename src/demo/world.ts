@@ -31,6 +31,8 @@ import { PlotSheet } from '../ui/dom/plotSheet';
 import { HouseSheet } from '../ui/dom/houseSheet';
 import { PieceSheet } from '../ui/dom/pieceSheet';
 import { PenSheet } from '../ui/dom/penSheet';
+import { BoatSheet } from '../ui/dom/boatSheet';
+import { BOAT_STRINGS } from '../content/strings/boats';
 import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
 import { isDish } from '../sim/cooking';
@@ -215,6 +217,10 @@ import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
+import { berthTile } from '../sim/boats';
+import { newBoat } from '../sim/boatState';
+import { BOAT_TIERS } from '../content/balance/boats';
+import { DOCK_BY_ID } from '../content/boats';
 import { SWIM } from '../content/balance/swim';
 import { TIDE_STRINGS } from '../content/strings/tide';
 import { DollFactory } from '../render/dollSprite';
@@ -694,6 +700,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !houseOpen &&
       !pieceOpen &&
       !penOpen &&
+      !boatOpen &&
       !marketOpen &&
       !stallOpen,
     insets: () => readSafeInsets(probe),
@@ -886,6 +893,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     ] as const) {
       addItem(bag, item, qty);
       madeItems(state, 'seed', item, qty);
+    }
+  }
+  // `?boats=skiff,sloop,cutter` (dev builds only) registers boats at their dock. `?aboard=<tier>`
+  // boards one on the first tick, which needs the avatar at a dock.
+  const boatParam = restored || !import.meta.env.DEV ? null : params.get('boats');
+  if (boatParam) {
+    for (const t of boatParam.split(',')) {
+      if ((BOAT_TIERS as readonly string[]).includes(t)) {
+        const tier = t as (typeof BOAT_TIERS)[number];
+        state.boats.owned[tier] = newBoat(tier);
+      }
     }
   }
   // Demo keys until the Menu exists (M1-06): G wear the next piece of gear. F is the quick slot now.
@@ -1376,6 +1394,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
 
   // Control scheme changes from the Menu or the T key go to the sim as a command.
   const pendingCommands: Command[] = [];
+  const aboardParam = restored || !import.meta.env.DEV ? null : params.get('aboard');
+  // Chunks stream in after the first tick, so the boarding waits a moment for the sea to be there.
+  if (aboardParam && (BOAT_TIERS as readonly string[]).includes(aboardParam))
+    setTimeout(() => {
+      pendingCommands.push({
+        type: 'boat',
+        op: 'board',
+        tier: aboardParam as (typeof BOAT_TIERS)[number],
+      });
+    }, 1000);
   const assist = new TacticsAssist(state.seed);
   const patrol = new PatrolDriver(state.seed);
   /** Dev builds: the inputs that last stopped Patrol, so a test can show why. */
@@ -1622,6 +1650,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       penOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
+  // Boats (POW-M8-05 part B): the dry dock, a dock and the deck.
+  let boatOpen = false;
+  const boatSheet = new BoatSheet(root, {
+    read: () => ({ state, who }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      boatOpen = open;
       if (open) input.sampler.releaseAll();
     },
   });
@@ -1914,6 +1952,53 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     ring: [0, 1].map((v) => atlas.frame(`fx.swim_ring_${v}`, 'base')),
     wave: [0, 1].map((v) => atlas.frame(`fx.swim_wave_${v}`, 'base')),
   };
+  // The three boats' frames by facing and sail, found once (POW-M8-05 part B).
+  const boatFrames = {
+    wake: [0, 1].map((v) => atlas.frame(`fx.wake_${v}`, 'base')),
+    hull: new Map<string, number>(),
+  };
+  const boatFrame = (tier: string, dir: string, sail: string): number => {
+    const key = `${tier}.${dir}_${sail}`;
+    let h = boatFrames.hull.get(key);
+    if (h === undefined) {
+      h = atlas.frame(`boat.${tier}`, `${dir}_${sail}`);
+      boatFrames.hull.set(key, h);
+    }
+    return h;
+  };
+  /** Draws a boat at a tile-foot point. `face` is the avatar's facing (0 north, 2 east, 4 south, 6 west). */
+  const drawBoat = (tier: string, face: number, sailUp: boolean, x: number, y: number): void => {
+    const dir = face === 0 ? 'n' : face === 4 ? 's' : 'e';
+    renderer.drawSprite(
+      Layer.Objects,
+      boatFrame(tier, dir, sailUp ? 'up' : 'down'),
+      x,
+      y,
+      face === 6,
+      1,
+    );
+  };
+  const berths = new Map<string, { x: number; y: number }>();
+  /** The boats lying at their berths in view, sails down, bow east. */
+  const drawBerthed = (): void => {
+    if (state.region !== 'saltreach') return;
+    for (const t of BOAT_TIERS) {
+      const boat = state.boats.owned[t];
+      if (!boat || !boat.at) continue;
+      const dock = DOCK_BY_ID[boat.at];
+      if (!dock) continue;
+      let b = berths.get(dock.id);
+      if (!b) {
+        const found = berthTile(state, dock);
+        if (!found) continue;
+        b = found;
+        berths.set(dock.id, b);
+      }
+      // Tiers lying at one berth stand a little apart so each can be seen.
+      const off = BOAT_TIERS.indexOf(t) * 6;
+      drawBoat(t, 2, false, b.x * 16 + 8, b.y * 16 + 14 + off);
+    }
+  };
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
     const f = state.entities.comps.fighter[id];
     const v = state.entities.comps.vel[id];
@@ -1952,12 +2037,32 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // ripple spreads from the feet (POW-M8-05). The doll layers are one sprite, so the waist line
     // is the water strip drawn over the lower body, not a clipped redraw.
     const swim = id === who && isSwimming(state, id);
+    // Aboard: the boat under the avatar, who sits a little higher, with a wake while it moves.
+    const aboard = id === who ? state.boats.aboard : null;
+    if (aboard) {
+      const moving = !!v && (v.x !== 0 || v.y !== 0);
+      const face = state.entities.comps.avatar[id]?.facing ?? 4;
+      drawBoat(aboard, face, moving, x, y - 1);
+      if (moving) {
+        const k = Math.floor(now / 160) % 2;
+        const back = face === 2 ? -1 : face === 6 ? 1 : 0;
+        const down = face === 0 ? 1 : face === 4 ? -1 : 0;
+        renderer.drawSprite(
+          Layer.Detail,
+          boatFrames.wake[k] as number,
+          x + back * 14,
+          y + down * 10,
+          false,
+          0.9,
+        );
+      }
+    }
     const stroke = Math.floor(now / (SWIM.strokeTicks * (1000 / 30))) % 2;
     renderer.drawSprite(
       Layer.Objects,
       atlas.animFrame(a, t),
       x,
-      swim ? y + 4 - stroke : y,
+      swim ? y + 4 - stroke : aboard ? y - 2 : y,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
     );
@@ -2255,6 +2360,52 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   lane: 'chat',
                   channel: 'system',
                   text: e.cause === 'swim' ? TIDE_STRINGS.washedAshore : TIDE_STRINGS.stranded,
+                });
+              // Boats (POW-M8-05 part B): the sheet, and a System line for each thing that happens.
+              else if (e.type === 'boatSheet' && e.who === who) boatSheet.open(e.mode);
+              else if (e.type === 'boatRefused' && e.who === who) {
+                const t = BOAT_STRINGS.refused[e.reason];
+                if (t) router.post({ lane: 'chat', channel: 'system', text: t });
+              } else if (e.type === 'boatHold' && e.who === who) boatSheet.open();
+              else if (e.type === 'boatBuilt' && e.who === who) {
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.built.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+                boatSheet.open();
+              } else if (e.type === 'boatRepaired' && e.who === who) {
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.repaired.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+                boatSheet.open();
+              } else if (e.type === 'boatBoarded' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.boarded.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+              else if (e.type === 'boatLeft' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.left.replace(
+                    '{dock}',
+                    BOAT_STRINGS.docks[e.dock as keyof typeof BOAT_STRINGS.docks] ?? '',
+                  ),
+                });
+              else if (e.type === 'boatWrecked' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.wrecked.replace(
+                    '{dock}',
+                    BOAT_STRINGS.docks[
+                      (state.boats.owned[e.tier]?.at ?? '') as keyof typeof BOAT_STRINGS.docks
+                    ] ?? '',
+                  ),
                 });
               else if (e.type === 'fixtureUsed' && e.who === who && e.kind === 'fixture.tide_board')
                 notices.toast(
@@ -2915,6 +3066,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
+        drawBerthed();
         drawTelegraphs(renderer, state);
         drawWarnings(renderer, state);
         drawCommitMarks(renderer, state);

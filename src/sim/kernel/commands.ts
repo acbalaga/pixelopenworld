@@ -12,6 +12,13 @@ import { AUTOMATION } from '../../content/balance/automation';
 
 export type Command =
   | WorkCommand
+  /** A boat (POW-M8-05 part B): build or repair at the dry dock, board, leave, move hold items. */
+  | {
+      type: 'boat';
+      op: 'build' | 'repair' | 'board' | 'leave' | 'put' | 'take';
+      tier?: 'skiff' | 'sloop' | 'cutter';
+      slot?: number;
+    }
   /** Save the Tactics set (POW-M7-05): checked against slots and unlocks, refused whole. */
   | { type: 'tactics'; rules: TacticRule[] }
   /** Patrol (POW-M7-06): start it in the zone the avatar stands in, or stop it. */
@@ -616,6 +623,19 @@ export function validateCommand(raw: unknown): Validated {
       )
         return { ok: false, reason: 'bad taming action' };
       return { ok: true, command: { type: 'tame', op: 'begin', slot: r.slot as number } };
+    }
+    case 'boat': {
+      const ops = ['build', 'repair', 'board', 'leave', 'put', 'take'] as const;
+      const op = ops.find((o) => o === r.op);
+      if (!op) return { ok: false, reason: 'bad boat action' };
+      if (op === 'leave') return { ok: true, command: { type: 'boat', op } };
+      const tiers = ['skiff', 'sloop', 'cutter'] as const;
+      const tier = tiers.find((t) => t === r.tier);
+      if (!tier) return { ok: false, reason: 'bad boat' };
+      if (op !== 'put' && op !== 'take') return { ok: true, command: { type: 'boat', op, tier } };
+      if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 63)
+        return { ok: false, reason: 'bad slot' };
+      return { ok: true, command: { type: 'boat', op, tier, slot: r.slot as number } };
     }
     case 'companion': {
       const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount'] as const;

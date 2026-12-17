@@ -106,6 +106,18 @@ const LIST: readonly RecipeDef[] = [
   make('smithing', ANVIL, 1, 'item.coif_mail', [['item.copper_ingot', 2]]),
   make('smithing', ANVIL, 2, 'item.helm_iron', [['item.iron_ingot', 2], ['item.leather_strip']]),
   make('smithing', ANVIL, 2, 'item.shield_iron', [['item.iron_ingot', 3], ['item.leather_strip']]),
+  // The boatwright's stores (POW-M8-05 part B).
+  make('woodworking', BENCH, 2, 'item.pitch', [['item.oak_log', 2], ['item.coal']], 'start', 2),
+  make('woodworking', BENCH, 2, 'item.tarred_plank', [['item.ash_plank'], ['item.pitch']], 'start'),
+  make('tailoring', LOOM, 2, 'item.rope', [['item.flax_fiber', 3]], 'start'),
+  make(
+    'tailoring',
+    LOOM,
+    3,
+    'item.sail_canvas',
+    [['item.linen_cloth', 3], ['item.pitch']],
+    'start',
+  ),
   // Woodworking, 12, at the workbench.
   make('woodworking', BENCH, 1, 'item.oak_plank', [['item.oak_log', 2]], 'start', 2),
   make('woodworking', BENCH, 2, 'item.ash_plank', [['item.ash_log', 2]], 'start', 2),
@@ -363,10 +375,7 @@ const LIST: readonly RecipeDef[] = [
     ['item.lantern_oil'],
     ['item.quartz'],
   ]),
-  make('tinkering', TINK, 1, 'item.hanging_lantern', [
-    ['item.copper_ingot'],
-    ['item.lantern_oil'],
-  ]),
+  make('tinkering', TINK, 1, 'item.hanging_lantern', [['item.copper_ingot'], ['item.lantern_oil']]),
   make('tinkering', TINK, 1, 'item.repair_kit', [
     ['item.leather_strip'],
     ['item.thread_spool'],

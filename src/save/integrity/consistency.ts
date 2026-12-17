@@ -18,6 +18,7 @@ import { PATHS_BALANCE } from '../../content/balance/paths';
 import { requirementsMet } from '../../sim/systems/deeds';
 import { knows } from '../../sim/combat/techniques';
 import { HINTS } from '../../content/hints';
+import { BOATS_BALANCE, BOAT_TIERS } from '../../content/balance/boats';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { RENOWN_REGIONS } from '../../content/regionIndex';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
@@ -285,6 +286,22 @@ export function consistency(v: View): Reason[] {
   for (const slots of Object.values(sim.guild?.stashes ?? {})) {
     if (!Array.isArray(slots) || slots.length > 64) fail('BAG_SIZE', 'guild stash');
     else for (const st of slots) if (st) checkStack(st, false);
+  }
+  // A boat's hold is storage (POW-M8-05 part B): the same stack rules, sized by the tier, and the
+  // items in it are counted with the rest (marked and masterwork stacks need their craft).
+  for (const t of BOAT_TIERS) {
+    const boat = sim.boats?.owned?.[t];
+    if (!boat) continue;
+    const bal = BOATS_BALANCE[t];
+    if (!isCount(boat.hull) || boat.hull > bal.hull) fail('BAD_QUANTITY', `${t} hull ${boat.hull}`);
+    if (!Array.isArray(boat.hold) || boat.hold.length > bal.hold) fail('BAG_SIZE', `${t} hold`);
+    else
+      for (const st of boat.hold)
+        if (st) {
+          checkStack(st, false);
+          if (st.mark) markedHeld[st.item] = (markedHeld[st.item] ?? 0) + st.qty;
+          if (st.q === 3) masterHeld[st.item] = (masterHeld[st.item] ?? 0) + st.qty;
+        }
   }
   if (
     !Number.isInteger(sim.guild?.id ?? 0) ||

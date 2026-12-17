@@ -46,6 +46,8 @@ export function swimDrainTicks(points: number): number {
 
 /** True while the entity stands in swimmable water. */
 export function isSwimming(state: SimState, who: EntityId): boolean {
+  // Aboard a boat the water is under the keel, not around the body.
+  if (state.boats?.aboard) return false;
   const p = getComp(state.entities, who, 'pos');
   if (!p) return false;
   const t = feetTile(p);
@@ -72,6 +74,14 @@ export function swimSystem(state: SimState): void {
     const p = getComp(state.entities, id, 'pos');
     const pools = getComp(state.entities, id, 'pools');
     if (!p || !pools) continue;
+    if (state.boats?.aboard) {
+      m?.delete(id);
+      // The oars and the bow wave: a sound every so often while the boat moves.
+      const v = getComp(state.entities, id, 'vel');
+      if (v && (v.x !== 0 || v.y !== 0) && state.tick % SWIM.boatStrokeEvery === 0)
+        emit(state.events, { type: 'boatStroke', who: id });
+      continue;
+    }
     const tile = feetTile(p);
     if (!swimmableAt(state, tile.x, tile.y)) {
       m?.delete(id);

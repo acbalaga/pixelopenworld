@@ -1,4 +1,5 @@
 import { currentRegion } from '../region';
+import { moorBoats } from '../boatMoor';
 import { pointsOf } from '../skills';
 import { usePiece } from '../pieces';
 import { houseDoorOpen, housePlotOfDoor, payInnFee, restedBonusPct } from '../housing';
@@ -373,6 +374,13 @@ export function bedNear(state: SimState, who: EntityId): EntityId | null {
 
 /** Sleeping on the bedroll: Rested for a night's length. */
 export function sleep(state: SimState, who: EntityId): boolean {
+  const ok = sleepIn(state, who);
+  // The boat goes home while the player sleeps (POW-M8-05 part B).
+  if (ok) moorBoats(state, who);
+  return ok;
+}
+
+function sleepIn(state: SimState, who: EntityId): boolean {
   const id = bedNear(state, who);
   if (getComp(state.entities, who, 'fighter')?.state !== 'idle') return false;
   if (id === null) {
