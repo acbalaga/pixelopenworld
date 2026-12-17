@@ -10,7 +10,7 @@ import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
 import { applyMods, hasStatus, statusMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
-import { boatGrid } from '../boatMoor';
+import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
 import { pointsOf } from '../skills';
 
@@ -85,11 +85,13 @@ export function nudge(
   // Bodies that pass (flyers, a burrower underground) ignore tiles but still push on bodies.
   // Land creatures never wade into the shallows; the avatar and fellow walkers (who swim) may.
   const world =
-    state.world && !getComp(state.entities, id, 'avatar')
-      ? landGrid(state.world)
-      : state.world && state.boats?.aboard
-        ? boatGrid(state.world)
-        : state.world;
+    state.world && b.sea
+      ? seaCreatureGrid(state.world, state.region ?? '')
+      : state.world && !getComp(state.entities, id, 'avatar')
+        ? landGrid(state.world)
+        : state.world && state.boats?.aboard
+          ? boatGrid(state.world, state.region ?? '', state.boats.aboard)
+          : state.world;
   const grid = b.pass ? NO_TILES : world;
   const to = grid
     ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))

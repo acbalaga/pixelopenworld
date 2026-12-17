@@ -17,6 +17,7 @@ import { spawnerSystem } from './systems/spawner';
 import { lanternMothSystem } from './systems/lanternMoths';
 import { streamSystem } from './world/stream';
 import { tideSystem } from './tide';
+import { seaSystem } from './sea';
 import { swimSystem } from './swim';
 import { dungeonSystem } from './systems/dungeon';
 import { thiefSystem } from './systems/thief';
@@ -93,6 +94,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   thiefSystem,
   movementSystem,
   swimSystem,
+  seaSystem,
   fixturesSystem,
   bossSystem,
   dungeonSystem,

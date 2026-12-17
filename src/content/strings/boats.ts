@@ -60,6 +60,15 @@ export const BOAT_STRINGS = {
   repaired: 'The hull is made good. Your {boat} is sound again.',
   boarded: 'You step aboard the {boat}.',
   left: 'You step ashore at {dock}.',
+  /** The swell at the edge of the water a boat may sail (POW-M8-05 part C). */
+  turnedBack: {
+    skiff: 'The swell is too much for a skiff. The open sea is for a bigger hull.',
+    sloop: 'The swell is too much for a sloop.',
+    cutter: 'The swell is too much for a cutter.',
+  } as Readonly<Record<string, string>>,
+  rock: 'The hull scrapes a rock.',
+  reef: 'The hull grinds over the reef. It is too shallow here at this tide.',
+  storm: 'The storm batters the {boat}. She is not built for open water in this.',
   wrecked:
     'The hull gives way. The sea carries you and the boat back to {dock}, winded. Nothing is lost.',
 } as const;

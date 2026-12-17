@@ -26,6 +26,7 @@ export function spawnCreature(
     h: px(def.bodyH),
     solid: true,
     ...(def.archetype === 'flyer' ? { pass: true } : {}),
+    ...(def.habitat === 'sea' ? { sea: true } : {}),
   });
   setComp(state.entities, id, 'pools', {
     hp: def.hp,

@@ -192,6 +192,9 @@ export function checkSpawnClearance(spec: RegionSpec, g: Grid): string[] {
   for (const o of g.objects) {
     const def = SPAWNERS[o.kind];
     if (!def || !picksFights(def.creature, def.when) || !g.inside(o.x, o.y)) continue;
+    // A sea creature cannot come ashore: its rule is the dock and landing clearance (`SEA.hostileClear`,
+    // checked on the placements by the sea tests), not distance from a road or a stamp.
+    if (CREATURES[def.creature]?.habitat === 'sea') continue;
     const i = g.at(o.x, o.y);
     const authored = g.has(i, Protect.Stamp) && !single.has(`${o.kind}@${o.x},${o.y}`);
     if (authored) continue;

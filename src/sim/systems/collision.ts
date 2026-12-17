@@ -14,6 +14,8 @@ export interface CollisionGrid {
   lowSolidAt?(tx: number, ty: number): number;
   /** Tide band of a tile: 0 never floods, 1 to 9 floods at band * 10 tide height. */
   tideBandAt?(tx: number, ty: number): number;
+  /** The tide height now, 0 to 100, or below 0 when no tide is set (POW-M8-05 part C reads it for reefs). */
+  tideHeight?: number;
 }
 
 /** An axis aligned box in sub-pixel units. `x`, `y` is the top left corner. */

@@ -142,13 +142,23 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
-  // Saltreach (POW-M8-04): the land is baked, its supply comes with POW-M8-06.
+  // Saltreach (POW-M8-04): the land is baked. The sea's creatures and fishing spots are here
+  // (POW-M8-05 part C); the rest of its supply comes with POW-M8-06.
   {
     id: 'saltreach',
     name: 'Saltreach',
     tier: 3,
     status: 'planned',
-    supply: { nodes: [], spawners: [], chests: [] },
+    supply: {
+      nodes: ['node.fishing_sea'],
+      spawners: [
+        'spawner.sr_reef_eel',
+        'spawner.sr_jellyfloat',
+        'spawner.sr_reef_shark',
+        'spawner.sr_coilback',
+      ],
+      chests: [],
+    },
   },
 ];
 

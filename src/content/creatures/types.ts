@@ -109,6 +109,11 @@ export interface CreatureDef {
   drops: readonly DropDef[];
   /** Sound effect ids. */
   sounds: { notice: string; die: string };
+  /**
+   * A sea creature (POW-M8-05 part C): it moves on water and in the shallows and never on land. What
+   * it hits while the player is aboard a boat lands on the hull.
+   */
+  habitat?: 'sea';
 }
 
 /** A placed spawner: keeps up to `cap` of a creature alive near a point. */
@@ -131,6 +136,8 @@ export interface SpawnerDef {
   step?: 'a' | 'b' | 'c';
   /** Zone spawners: fills only by day (dawn, day) or only by night (dusk, night). Absent: always. */
   when?: 'day' | 'night';
+  /** Fills only while the weather is a storm, and its creatures go to ground when it ends. */
+  weather?: 'storm';
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */

@@ -127,13 +127,24 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
   });
 
   it('places only fixtures the game knows', () => {
-    for (const o of objects.filter((x) => !x.kind.startsWith('prop.')))
+    // The shoals are fishing nodes (POW-M8-05 part C); the rest are fixtures.
+    for (const o of objects.filter(
+      (x) =>
+        !x.kind.startsWith('prop.') &&
+        !x.kind.startsWith('node.') &&
+        !x.kind.startsWith('spawner.'),
+    ))
       expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
   });
 
-  it('places no spawner, creature or person: spawn zones come with POW-M8-06', () => {
+  it("places no zone, creature or person but the sea's four spawners: land spawn zones come with POW-M8-06", () => {
     expect(SALTREACH.zones).toEqual([]);
-    for (const o of objects) expect(/^(spawner|creature|npc)\./.test(o.kind), o.kind).toBe(false);
+    for (const o of objects)
+      expect(
+        /^(creature|npc)\./.test(o.kind) ||
+          (o.kind.startsWith('spawner.') && !o.kind.startsWith('spawner.sr_')),
+        o.kind,
+      ).toBe(false);
   });
 });
 

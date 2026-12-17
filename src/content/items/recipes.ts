@@ -598,6 +598,8 @@ export const NODES: Record<string, NodeDef> = {
   'node.fishing_pond': fishingNode('node.fishing_pond', 'pond'),
   'node.fishing_marsh': fishingNode('node.fishing_marsh', 'marsh'),
   'node.fishing_estuary': fishingNode('node.fishing_estuary', 'estuary'),
+  // Saltreach's sea shoals (POW-M8-05 part C): a tier 3 water, fished from a deck, a pier or the shore.
+  'node.fishing_sea': { ...fishingNode('node.fishing_sea', 'sea'), tier: 3 },
   // ---- Whisperwood supply (M3-12): tier 2 materials, placed by that region's map, not the first one. ----
   'node.flax_patch': {
     id: 'node.flax_patch',

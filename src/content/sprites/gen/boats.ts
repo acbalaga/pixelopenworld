@@ -160,6 +160,64 @@ function wake(v: number): SpriteDef {
   return toSprite(`fx.wake_${v}`, 'core', [10, 4], { base: im });
 }
 
+/** A rock standing in the sea: a heap of dark stone with a ring of foam. Light from the top left. */
+function rock(): SpriteDef {
+  const im = new Img(16, 16);
+  for (const [x0, y0, x1, y1] of [
+    [3, 8, 12, 13],
+    [5, 5, 11, 9],
+    [6, 3, 9, 6],
+  ] as [number, number, number, number][])
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const edge = x === x0 || y === y1;
+        im.set(x, y, edge ? STONE[0] : x + y < x0 + y0 + 4 ? STONE[3] : STONE[1]);
+      }
+  for (const [x, y] of [
+    [2, 13],
+    [3, 14],
+    [12, 14],
+    [13, 13],
+    [8, 14],
+  ] as const)
+    im.set(x, y, PALE);
+  return toSprite('sea.rock', 'core', [8, 14], { base: im });
+}
+
+/** A reef: low flat rock just under the surface. Dry (breaking) and awash (the tide over it). */
+function reef(awash: boolean): SpriteDef {
+  const im = new Img(16, 16);
+  for (let y = 5; y <= 12; y++)
+    for (let x = 1; x <= 14; x++) {
+      const inside = ((x - 7.5) / 7) ** 2 + ((y - 8.5) / 3.6) ** 2 <= 1;
+      if (!inside) continue;
+      im.set(x, y, awash ? WATER[2] : (x + y) % 3 === 0 ? STONE[2] : STONE[1]);
+    }
+  for (const [x, y] of awash
+    ? ([
+        [4, 7],
+        [9, 10],
+        [11, 7],
+      ] as const)
+    : ([
+        [3, 10],
+        [7, 6],
+        [11, 11],
+        [12, 8],
+      ] as const))
+    im.set(x, y, PALE);
+  return toSprite(`sea.reef_${awash ? 'awash' : 'dry'}`, 'core', [8, 14], { base: im });
+}
+
 export function boatSprites(): SpriteDef[] {
-  return [boat('skiff'), boat('sloop'), boat('cutter'), wake(0), wake(1)];
+  return [
+    boat('skiff'),
+    boat('sloop'),
+    boat('cutter'),
+    wake(0),
+    wake(1),
+    rock(),
+    reef(false),
+    reef(true),
+  ];
 }

@@ -1,5 +1,5 @@
 import { BOATS_BALANCE, BOAT_RULES, BOAT_TIERS, type BoatTierId } from '../content/balance/boats';
-import { DOCKS, DOCK_BY_ID, DRY_DOCK, HOME_DOCK, type Dock } from '../content/boats';
+import { DOCKS, DOCK_BY_ID, DRY_DOCK, type Dock } from '../content/boats';
 import { Terrain } from '../content/world/tileset';
 import { boatPassable, isAboard, moorBoats, placeOnTile } from './boatMoor';
 import { newBoat, type OwnedBoat } from './boatState';
@@ -213,26 +213,7 @@ export function repair(state: SimState, who: EntityId, tier: BoatTierId): boolea
   return true;
 }
 
-/**
- * Hits on the hull, from rocks, reefs, sea creatures and storms. The player's Health is never
- * touched aboard. A hull at 0 is holed: the player and the boat are carried to the dock they last
- * launched from with stamina 0, and nothing is lost, the hold included.
- */
-export function damageHull(state: SimState, who: EntityId, amount: number): void {
-  const boat = aboardBoat(state);
-  if (!boat || amount <= 0) return;
-  boat.hull = Math.max(0, boat.hull - Math.floor(amount));
-  emit(state.events, { type: 'hullHit', who, tier: boat.tier, hull: boat.hull });
-  if (boat.hull > 0) return;
-  boat.holed = true;
-  const dock = DOCK_BY_ID[state.boats.launched ?? HOME_DOCK] ?? DOCK_BY_ID[HOME_DOCK];
-  state.boats.aboard = null;
-  boat.at = dock?.id ?? boat.home;
-  if (dock) placeOnTile(state, who, dock.x, dock.y);
-  const pools = getComp(state.entities, who, 'pools');
-  if (pools) pools.sta = 0;
-  emit(state.events, { type: 'boatWrecked', who, tier: boat.tier });
-}
+export { damageHull } from './boatMoor';
 
 /** Moves a bag stack into the hold (`put`) or a hold stack into the bag (`take`). Ledger-neutral. */
 export function moveHold(

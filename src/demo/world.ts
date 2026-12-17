@@ -12,6 +12,7 @@ import { fixtureFrame } from '../render/fixtureFrame';
 import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
 import region2Url from '../../baked/atlas-region-2.png?url';
+import region3Url from '../../baked/atlas-region-3.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
@@ -218,6 +219,7 @@ import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
 import { berthTile } from '../sim/boats';
+import { HAZARDS, hazardBlocks } from '../content/sea';
 import { newBoat } from '../sim/boatState';
 import { BOAT_TIERS } from '../content/balance/boats';
 import { DOCK_BY_ID } from '../content/boats';
@@ -330,7 +332,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     }
   >().then(async (m) => ({
     m,
-    atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url }),
+    atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url, 'region-3': region3Url }),
   }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
   // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
@@ -1978,6 +1980,32 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       1,
     );
   };
+  const hazardFrames = {
+    rock: atlas.frame('sea.rock', 'base'),
+    dry: atlas.frame('sea.reef_dry', 'base'),
+    awash: atlas.frame('sea.reef_awash', 'base'),
+  };
+  /** Rocks and reefs in view (POW-M8-05 part C): a reef the tide has covered is drawn pale and flat. */
+  const drawHazards = (): void => {
+    const list = HAZARDS[state.region ?? ''];
+    if (!list) return;
+    const x0 = camera.x - 16;
+    const y0 = camera.y - 16;
+    const x1 = camera.x + renderer.width + 16;
+    const y1 = camera.y + renderer.height + 32;
+    for (const h of list) {
+      const x = h.x * 16 + 8;
+      const y = h.y * 16 + 14;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      const f =
+        h.kind === 'rock'
+          ? hazardFrames.rock
+          : hazardBlocks(h, state.world?.tideHeight ?? -1)
+            ? hazardFrames.dry
+            : hazardFrames.awash;
+      renderer.drawSprite(Layer.Objects, f, x, y, false, 1);
+    }
+  };
   const berths = new Map<string, { x: number; y: number }>();
   /** The boats lying at their berths in view, sails down, bow east. */
   const drawBerthed = (): void => {
@@ -2395,6 +2423,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                     '{dock}',
                     BOAT_STRINGS.docks[e.dock as keyof typeof BOAT_STRINGS.docks] ?? '',
                   ),
+                });
+              else if (e.type === 'boatTurnedBack' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.turnedBack[e.tier] ?? '',
+                });
+              else if (e.type === 'seaHazard' && e.who === who)
+                router.post({ lane: 'chat', channel: 'system', text: BOAT_STRINGS[e.kind] });
+              else if (e.type === 'seaStorm' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.storm.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
                 });
               else if (e.type === 'boatWrecked' && e.who === who)
                 router.post({
@@ -3066,6 +3108,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
+        drawHazards();
         drawBerthed();
         drawTelegraphs(renderer, state);
         drawWarnings(renderer, state);

@@ -1,3 +1,4 @@
+import { SEA_SPAWNS, SHOALS } from '../../../sea';
 import { WAYSTONES } from '../../waystones';
 import {
   BRINEFIELD_PLOTS,
@@ -262,6 +263,9 @@ const placements: Placement[] = [
   stamp('serpent_back', { x: 300, y: 330 }),
   stamp('far_lantern', { x: 372, y: 300 }),
   stamp('far_furnace', { x: 244, y: 2 }),
+  // The sea (POW-M8-05 part C): its fishing shoals and the spawners of its creatures.
+  ...SHOALS['saltreach']!.map((s) => ({ kind: 'node.fishing_sea', x: s.x, y: s.y })),
+  ...SEA_SPAWNS['saltreach']!.map((s) => ({ kind: s.kind, x: s.x, y: s.y })),
 ];
 
 /** Port Brine's districts, as the hub rule checks read them. The piers are walked, not checked. */

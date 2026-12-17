@@ -794,6 +794,69 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(5, 2, 8, 2, METAL[1]);
     im.set(10, 3, METAL[1]);
   }),
+  icon('fish_herring', (im) => {
+    // Long and thin: a silver bar with a dark back and a forked tail.
+    im.rect(1, 5, 9, 6, STEEL[3]);
+    im.rect(2, 4, 8, 4, STEEL[1]);
+    im.rect(2, 7, 7, 7, CREAM[3]);
+    im.set(10, 4, STEEL[1]);
+    im.set(10, 7, STEEL[1]);
+    im.set(10, 5, STEEL[2]);
+    im.set(10, 6, STEEL[2]);
+    im.set(2, 5, 0);
+  }),
+  icon('fish_sardine', (im) => {
+    // Three small fish in a shoal.
+    for (const [x, y] of [
+      [2, 3],
+      [5, 6],
+      [3, 9],
+    ] as const) {
+      im.rect(x, y, x + 4, y + 1, WATER[3]);
+      im.set(x + 5, y, WATER[2]);
+      im.set(x + 5, y + 1, WATER[2]);
+      im.set(x + 1, y, CREAM[3]);
+    }
+  }),
+  icon('fish_mackerel', (im) => {
+    // A spindle, blue-green on top with dark bars, a pale belly, and a row of finlets on the back.
+    im.rect(2, 5, 9, 6, WATER[2]);
+    im.rect(3, 4, 8, 4, WATER[3]);
+    im.rect(3, 7, 8, 7, CREAM[3]);
+    im.rect(4, 8, 6, 8, CREAM[2]);
+    for (const x of [3, 5, 7, 9]) im.set(x, 5, VIOLET[0]);
+    for (const x of [4, 6, 8]) im.set(x, 4, VIOLET[1]);
+    for (const x of [5, 6, 7, 8]) im.set(x, 3, WATER[1]);
+    im.set(10, 4, WATER[1]);
+    im.set(10, 7, WATER[1]);
+    im.set(1, 5, 0);
+  }),
+  icon('fish_sea_bream', (im) => {
+    fishShape(im, ROSE, CREAM[3]);
+    im.rect(3, 9, 7, 9, ROSE[1]);
+    im.rect(4, 2, 7, 2, ROSE[2]);
+    im.set(6, 3, 0);
+  }),
+  icon('fish_cod', (im) => {
+    fishShape(im, COPPER, CREAM[3]);
+    for (const [x, y] of [
+      [4, 4],
+      [6, 5],
+      [7, 4],
+      [5, 6],
+    ] as const)
+      im.set(x, y, COPPER[0]);
+    im.set(2, 8, CREAM[3]);
+  }),
+  icon('fish_squid', (im) => {
+    im.rect(5, 1, 7, 6, VIOLET[2]);
+    im.rect(4, 3, 8, 5, VIOLET[2]);
+    im.set(5, 2, VIOLET[3]);
+    im.rect(4, 7, 8, 7, VIOLET[1]);
+    for (const x of [4, 5, 6, 7, 8]) im.set(x, 8 + (x % 2), VIOLET[1]);
+    im.set(5, 5, CREAM[3]);
+    im.set(7, 5, CREAM[3]);
+  }),
   icon('old_gnarl', (im) => {
     im.rect(0, 4, 9, 7, STONE[2]);
     im.rect(1, 3, 8, 3, STONE[1]);

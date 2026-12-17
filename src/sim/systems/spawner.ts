@@ -1,5 +1,6 @@
 import { Terrain } from '../../content/world/tileset';
-import { findSpawner } from '../../content/registry';
+import { findCreature, findSpawner } from '../../content/registry';
+import { boatPassable } from '../boatMoor';
 import { SPAWNS } from '../../content/balance/world';
 import { spawnCreature } from '../combat/enemy';
 import { spawnBoss } from './boss';
@@ -9,7 +10,7 @@ import { px, SUBPX } from '../kernel/fixed';
 import { int } from '../kernel/rng';
 import type { SimState } from '../state';
 import { frozenAt } from '../world/stream';
-import { dayIndex, dayPhase } from '../time';
+import { currentWeather, dayIndex, dayPhase } from '../time';
 import { spawnTicks } from '../weatherEffects';
 
 /** Places a spawner at a position in whole px. It fills to its cap on the first tick. */
@@ -42,10 +43,12 @@ export function spawnerSystem(state: SimState): void {
       if (had > 0 && sp.members.length === 0 && sp.clearedDay === undefined) sp.clearedDay = today;
       if (sp.clearedDay !== undefined && today <= sp.clearedDay) continue;
     }
-    if (def.when) {
+    if (def.when || def.weather) {
       const phase = dayPhase(state.worldTick);
       const now = phase === 'dusk' || phase === 'night' ? 'night' : 'day';
-      if (now !== def.when) {
+      // A storm spawner (the Coilback's) is out of its hours when the weather is not a storm.
+      const stormy = def.weather === undefined || currentWeather(state) === 'storm';
+      if ((def.when !== undefined && now !== def.when) || !stormy) {
         // Out of its hours: members not in a fight go to ground, and none come until its hours.
         sp.members = sp.members.filter((m) => {
           const ai = state.entities.comps.ai[m];
@@ -73,9 +76,14 @@ export function spawnerSystem(state: SimState): void {
         (def.radius > 0 ? int(state.rng.world, -def.radius, def.radius + 1) : 0);
       const tx = Math.floor(x / 16);
       const ty = Math.floor((y - 4) / 16);
-      if (state.world && state.world.solidAt(tx, ty) !== 0) continue;
-      // Land creatures stay out of the shallows (POW-M8-05).
-      if (state.world?.terrainAt?.(tx, ty, 0) === Terrain.Shallows) continue;
+      if (findCreature(def.creature)?.habitat === 'sea') {
+        // A sea creature appears on water, in the shallows or deep, and never on land (POW-M8-05 part C).
+        if (state.world && !boatPassable(state.world, tx, ty)) continue;
+      } else {
+        if (state.world && state.world.solidAt(tx, ty) !== 0) continue;
+        // Land creatures stay out of the shallows (POW-M8-05).
+        if (state.world?.terrainAt?.(tx, ty, 0) === Terrain.Shallows) continue;
+      }
       const c = def.boss
         ? spawnBoss(state, def.boss, x, y, id)
         : spawnCreature(state, def.creature, x, y, id);

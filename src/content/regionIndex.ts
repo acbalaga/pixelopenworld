@@ -96,6 +96,11 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.canopy_talon', region: 'whisperwood', name: 'the Canopy Talon', tier: 2 },
   { id: 'creature.veiled_stag', region: 'whisperwood', name: 'the Veiled Stag', tier: 2 },
   { id: 'creature.stag_image', region: 'whisperwood', name: 'Fog Image', tier: 2 },
+  // The creatures of Saltreach's sea (POW-M8-05 part C).
+  { id: 'creature.reef_eel', region: 'saltreach', name: 'Reef Eel', tier: 3 },
+  { id: 'creature.jellyfloat', region: 'saltreach', name: 'Jellyfloat', tier: 3 },
+  { id: 'creature.reef_shark', region: 'saltreach', name: 'Reef Shark', tier: 3 },
+  { id: 'creature.coilback', region: 'saltreach', name: 'Coilback', tier: 3 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

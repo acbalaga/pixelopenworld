@@ -64,6 +64,9 @@ export type SimEvent =
   | { type: 'hullHit'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; hull: number }
   | { type: 'boatRefused'; who: number; reason: string }
   | { type: 'boatStroke'; who: number }
+  | { type: 'boatTurnedBack'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'seaHazard'; who: number; kind: 'rock' | 'reef' }
+  | { type: 'seaStorm'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
   | { type: 'boatSheet'; who: number; mode: 'aboard' | 'dock' | 'yard' }
   | { type: 'boatHold'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
   | { type: 'tideBell'; bell: 'harbor' | 'lampwick'; kind: 'low' | 'high' | 'warn' | 'flood' }

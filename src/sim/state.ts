@@ -51,6 +51,8 @@ export interface Body {
   solid: boolean;
   /** Passes over or under tiles: flyers, and burrowers while they tunnel. */
   pass?: boolean;
+  /** A sea creature: it moves on water and in the shallows only (POW-M8-05 part C). */
+  sea?: boolean;
 }
 
 /** State of the player-controlled avatar. */

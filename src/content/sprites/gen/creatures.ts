@@ -2,6 +2,7 @@ import type { AnimDef, AtlasGroup, SpriteDef } from '../types';
 import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from './img';
 import { dawnmeadowCreatureSprites } from './creaturesDawnmeadow';
 import { whisperwoodCreatureSprites } from './creaturesWhisperwood';
+import { saltreachCreatureSprites } from './creaturesSaltreach';
 
 /**
  * Creature generators. Each draws three views (down, up, right; left is the right view mirrored)
@@ -462,5 +463,6 @@ export function creatureSprites(): SpriteDef[] {
     ].map(sprite),
     ...dawnmeadowCreatureSprites(),
     ...whisperwoodCreatureSprites(),
+    ...saltreachCreatureSprites(),
   ];
 }

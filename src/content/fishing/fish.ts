@@ -2,7 +2,8 @@ import type { DayPhase } from '../balance/time';
 import type { Season, Weather } from '../balance/time';
 
 /** The water a fishing spot sits on (design/13 section 4). Dawnmeadow has four of the seven. */
-export type Water = 'river' | 'pond' | 'marsh' | 'estuary';
+export type Water = 'river' | 'pond' | 'marsh' | 'estuary' | 'sea';
+/** Dawnmeadow's four waters. The sea (POW-M8-05 part C) is Saltreach's. */
 export const WATERS: readonly Water[] = ['river', 'pond', 'marsh', 'estuary'];
 
 /** One species (design/13 section 4). Names and descriptions are the item's, in `strings/items.ts`. */
@@ -111,6 +112,42 @@ export const FISH: readonly FishDef[] = [
     size: [35, 85],
     difficulty: 4,
     weather: ['storm'],
+  },
+  // The sea (POW-M8-05 part C, design/13 section 4): six of Saltreach's sixteen. The other ten come
+  // with POW-M8-06 part A. Herring and sardine bite in every hour, so a sea spot never runs dry.
+  { item: 'item.fish_herring', water: ['sea'], weight: 9, size: [20, 32], difficulty: 1 },
+  { item: 'item.fish_sardine', water: ['sea'], weight: 8, size: [12, 22], difficulty: 1 },
+  {
+    item: 'item.fish_mackerel',
+    water: ['sea'],
+    weight: 8,
+    size: [25, 45],
+    difficulty: 2,
+    phases: ['dawn', 'day'],
+  },
+  {
+    item: 'item.fish_sea_bream',
+    water: ['sea'],
+    weight: 5,
+    size: [30, 60],
+    difficulty: 3,
+    phases: ['day', 'dusk'],
+  },
+  {
+    item: 'item.fish_cod',
+    water: ['sea'],
+    weight: 4,
+    size: [50, 110],
+    difficulty: 3,
+    weather: ['rain', 'fog', 'storm'],
+  },
+  {
+    item: 'item.fish_squid',
+    water: ['sea'],
+    weight: 4,
+    size: [20, 50],
+    difficulty: 3,
+    phases: ['night'],
   },
   {
     item: 'item.old_gnarl',

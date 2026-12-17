@@ -58,6 +58,11 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.mother_gloom': 'miniboss',
   'creature.canopy_talon': 'miniboss',
   'creature.veiled_stag': 'boss',
+  // The sea's creatures (POW-M8-05 part C).
+  'creature.reef_eel': 'common',
+  'creature.jellyfloat': 'common',
+  'creature.reef_shark': 'elite',
+  'creature.coilback': 'elite',
 };
 
 
