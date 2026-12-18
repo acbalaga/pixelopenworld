@@ -156,6 +156,8 @@ export type SimEvent =
   | { type: 'fedStarted'; id: number; item: string; replaced: string | null }
   | { type: 'fedEnded'; id: number; item: string }
   | { type: 'gatherStarted'; id: number; node: number }
+  /** A node was tried and cannot be worked: it needs a tool of this kind in the bag. */
+  | { type: 'gatherRefused'; id: number; node: number; tool: string }
   | { type: 'gatherCancelled'; id: number; node: number }
   /** One sweep of a node that takes several is done. */
   | { type: 'gatherSwing'; id: number; node: number; sweet: boolean }

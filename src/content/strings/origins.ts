@@ -33,4 +33,39 @@ export const ORIGIN_STRINGS: Readonly<Record<string, string>> = {
     'You grew up between shrines and roadside benches, always on the way.',
   'origin.pilgrims_child.first':
     'A bench, a few flowers, a bell somewhere far off. You know this kind of place.',
+
+  'origin.fog_born.name': 'Fog-born',
+  'origin.fog_born.blurb':
+    'Raised where the wood meets the fog, and you still walk slowly out of habit.',
+  'origin.fog_born.first':
+    'Damp air, the smell of moss, and a lantern lit somewhere you cannot see.',
+
+  'origin.lamp_minder.name': 'Lamp-minder',
+  'origin.lamp_minder.blurb':
+    'You trimmed wicks before you could read. A flame, even a far one, steadies you.',
+  'origin.lamp_minder.first': 'A low light at the edge of sight. It is only a lamp in a window.',
+
+  'origin.dockhands_kin.name': "Dockhand's kin",
+  'origin.dockhands_kin.blurb':
+    'Raised on rope and tar, with a ready word for anyone lifting wrong.',
+  'origin.dockhands_kin.first':
+    'Salt on the wind, though no sea is near. A coil of rope lies by your hand.',
+
+  'origin.tinkers_foundling.name': "Tinker's foundling",
+  'origin.tinkers_foundling.blurb':
+    'Raised on a cart of odd parts, and quick to find a use for them.',
+  'origin.tinkers_foundling.first':
+    'A wheel turns somewhere, slowly. A loose spoke clicks with each turn.',
+
+  'origin.herb_wifes_charge.name': "Herb-wife's charge",
+  'origin.herb_wifes_charge.blurb':
+    'Taught to tell a cure from a poison by smell, and not to say which you prefer.',
+  'origin.herb_wifes_charge.first':
+    'Crushed mint under your cheek. Someone has been drying herbs close by.',
+
+  'origin.far_shore.name': 'Far-shore born',
+  'origin.far_shore.blurb':
+    'Born across the water. You came as far inland as the road would carry you.',
+  'origin.far_shore.first':
+    'You listen for gulls, but the sky holds only crows. The road smells of rain.',
 };

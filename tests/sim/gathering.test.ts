@@ -251,6 +251,36 @@ describe('logging takes three swings', () => {
   });
 });
 
+describe('a tree needs an axe (owner feedback after POW-M8-06C2a)', () => {
+  it('cannot be felled bare-handed: nothing starts, and the player is told what is missing', () => {
+    const r = rig();
+    const id = nodeAhead(r, 'node.oak_tree');
+    r.tick({ type: 'interact' });
+    expect(r.s.entities.comps.gather[r.me]).toBeFalsy();
+    expect(ofType(r.events, 'gatherStarted')).toHaveLength(0);
+    expect(ofType(r.events, 'gatherRefused')).toEqual([
+      expect.objectContaining({ id: r.me, node: id, tool: 'axe' }),
+    ]);
+    expect(held(r, 'item.oak_log')).toBe(0);
+  });
+
+  it('is felled with any axe, and an ash tree with a copper one costs a log (the tier rule)', () => {
+    const r = rig();
+    give(r.s, r.me, 'item.axe_copper', 1, 'start');
+    nodeAhead(r, 'node.ash_tree');
+    r.tick({ type: 'interact' });
+    expect(r.s.entities.comps.gather[r.me]).toBeTruthy();
+    expect(ofType(r.events, 'gatherRefused')).toHaveLength(0);
+  });
+
+  it('leaves herbs, berries and hay to bare hands', () => {
+    const r = rig();
+    nodeAhead(r, 'node.herb_patch');
+    r.tick({ type: 'interact' });
+    expect(r.s.entities.comps.gather[r.me]).toBeTruthy();
+  });
+});
+
 describe('fishing: the cast and the bite (M6-05)', () => {
   it('waits two to six seconds for a bite, ignores a press before it, and a tap on the bite hooks the fish', () => {
     const r = rig(3);

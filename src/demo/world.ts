@@ -332,7 +332,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     }
   >().then(async (m) => ({
     m,
-    atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url, 'region-3': region3Url }),
+    atlas: await loadAtlas(m, {
+      core: coreUrl,
+      ui: uiUrl,
+      'region-2': region2Url,
+      'region-3': region3Url,
+    }),
   }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
   // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
@@ -892,6 +897,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       ['item.outfit_leather', 1],
       ['item.shield_wood', 1],
       ['item.raw_meat', 2],
+      // A tree cannot be felled without one.
+      ['item.axe_copper', 1],
     ] as const) {
       addItem(bag, item, qty);
       madeItems(state, 'seed', item, qty);
@@ -2391,6 +2398,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 });
               // Boats (POW-M8-05 part B): the sheet, and a System line for each thing that happens.
               else if (e.type === 'boatSheet' && e.who === who) boatSheet.open(e.mode);
+              else if (e.type === 'gatherRefused' && e.id === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: UI_STRINGS.needsTool.replace(
+                    '{tool}',
+                    UI_STRINGS.toolNames[e.tool] ?? `a ${e.tool}`,
+                  ),
+                });
               else if (e.type === 'boatRefused' && e.who === who) {
                 const t = BOAT_STRINGS.refused[e.reason];
                 if (t) router.post({ lane: 'chat', channel: 'system', text: t });

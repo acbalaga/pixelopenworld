@@ -186,6 +186,30 @@ export class Run {
     this.tick({ type: 'buy', shop: 'shop.brin', item, qty });
   }
 
+  /**
+   * Gets a copper axe the way a new character does (a tree cannot be felled bare-handed): forages the
+   * herb patches, sells the herbs at the shop, and buys the axe at the smith's. Every coin and item
+   * is on the ledger, so the save still validates.
+   */
+  getAxe(): void {
+    const smith = spawnNpc(this.s, 'npc.smith', 37, 34);
+    void smith;
+    for (let round = 0; round < 40 && this.count('item.axe_copper') === 0; round++) {
+      for (const y of [30, 32, 34]) {
+        // The patches grow back at once: this is the setup of the test, not a rule under test.
+        for (const id of this.s.entities.comps.node.keys()) {
+          const n = this.s.entities.comps.node[id];
+          if (n) n.readyAt = 0;
+        }
+        this.gather(25, y, true);
+      }
+      this.sellAll('item.sunwort');
+      this.sellAll('item.dewmint');
+      this.stand(37, 35, 0);
+      this.tick({ type: 'buy', shop: 'shop.tobin', item: 'item.axe_copper', qty: 1 });
+    }
+  }
+
   /** Works a node: starts the sweep, and either takes the sweet spot or lets it run out. */
   gather(tx: number, ty: number, sweet: boolean): void {
     this.stand(tx + 1, ty, W);

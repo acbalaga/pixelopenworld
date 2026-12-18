@@ -286,12 +286,58 @@ const NODE_ART: readonly Node[] = [
   },
 ];
 
+/** How far left (negative) or right the ink of `im` sits from the canvas center, by its box and by its mass. */
+function offCenter(im: Img): { box: number; mass: number } {
+  let lo = im.w;
+  let hi = -1;
+  let sum = 0;
+  let n = 0;
+  for (let y = 0; y < im.h; y++)
+    for (let x = 0; x < im.w; x++)
+      if (im.get(x, y) !== null) {
+        lo = Math.min(lo, x);
+        hi = Math.max(hi, x);
+        sum += x + 0.5;
+        n++;
+      }
+  return n === 0
+    ? { box: 0, mass: 0 }
+    : { box: (lo + hi + 1) / 2 - im.w / 2, mass: sum / n - im.w / 2 };
+}
+
+/** `im` moved `dx` pixels along the row. */
+function shifted(im: Img, dx: number): Img {
+  if (dx === 0) return im;
+  const out = new Img(im.w, im.h);
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) out.set(x + dx, y, im.get(x, y));
+  return out;
+}
+
+/**
+ * Centers a plant and its stripped twin on the node, together so the pair never jumps when the
+ * plant is picked (feedback after POW-M8-06C2a: hay, flax and nightshade stood left of the node).
+ * A shape of odd width cannot sit exactly on the 16 px canvas, so the whole pixel that leaves the
+ * ink nearest the middle, by its box and by its mass, is chosen.
+ */
+function centered(ready: Img, spent: Img): [Img, Img] {
+  const cost = (dx: number): number =>
+    [ready, spent]
+      .map(offCenter)
+      .reduce((t, o) => t + Math.abs(o.box + dx) + Math.abs(o.mass + dx), 0);
+  const best = [0, 1, -1].reduce((a, dx) => (cost(dx) < cost(a) - 1e-9 ? dx : a), 0);
+  return [shifted(ready, best), shifted(spent, best)];
+}
+
 /** `node.<name>` and `node.<name>_spent` for every plant node. */
 export function nodeSprites(): SpriteDef[] {
-  return NODE_ART.flatMap((n) => [
-    toSprite(`node.${n.name}`, 'core', [8, 14], { base: draw(n.ready) }),
-    toSprite(`node.${n.name}_spent`, 'core', [8, 14], {
-      base: n.spent === 'derive' ? draw(n.ready, true) : draw(n.spent),
-    }),
-  ]);
+  return NODE_ART.flatMap((n) => {
+    const [ready, spent] = centered(
+      draw(n.ready),
+      n.spent === 'derive' ? draw(n.ready, true) : draw(n.spent),
+    );
+    return [
+      toSprite(`node.${n.name}`, 'core', [8, 14], { base: ready }),
+      toSprite(`node.${n.name}_spent`, 'core', [8, 14], { base: spent }),
+    ];
+  });
 }

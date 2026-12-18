@@ -570,13 +570,15 @@ export const NODES: Record<string, NodeDef> = {
     sweep: { sweetFrom: 15, sweetTo: 17, sweetBonus: 2 },
     sprite: { ready: 'icon.node_vein_iron', spent: 'icon.node_vein_spent' },
   },
-  // Logging: three swings to a tree, and each sweet hit adds a log.
+  // Logging: three swings to a tree, and each sweet hit adds a log. A tree cannot be felled
+  // bare-handed: the player needs an axe (owner feedback after POW-M8-06C2a).
   'node.oak_tree': {
     id: 'node.oak_tree',
     tag: 'logging',
     workAnim: 'work_swing',
     tier: 1,
     tool: 'axe',
+    needsTool: true,
     yields: [{ item: 'item.oak_log', weight: 1 }],
     respawn: 4 * MIN,
     sweep: { swings: 3, baseMin: 1, baseMax: 2 },
@@ -588,6 +590,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 2,
     tool: 'axe',
+    needsTool: true,
     yields: [{ item: 'item.ash_log', weight: 1 }],
     respawn: 8 * MIN,
     sweep: { swings: 3, baseMin: 1, baseMax: 2 },

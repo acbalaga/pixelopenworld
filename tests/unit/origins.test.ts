@@ -21,8 +21,8 @@ import { composeFrame } from '../../src/render/doll';
 const TILE = 16;
 
 describe('origins are data and give nothing but flavor', () => {
-  it('has the six origins, and every string they name exists with no em dash', () => {
-    expect(ORIGIN_IDS).toHaveLength(6);
+  it('has the twelve origins, and every string they name exists with no em dash', () => {
+    expect(ORIGIN_IDS).toHaveLength(12);
     for (const o of Object.values(ORIGINS))
       for (const k of [o.nameKey, o.blurbKey, o.firstLineKey]) {
         expect(ORIGIN_STRINGS[k], k).toBeTruthy();
@@ -37,6 +37,13 @@ describe('origins are data and give nothing but flavor', () => {
     expect([...wakesFor('origin.hunters_ward')]).toEqual(['w4', 'w7']);
     expect([...wakesFor('origin.river_found')]).toEqual(['w3', 'w6']);
     expect([...wakesFor('origin.pilgrims_child')]).toEqual(['w5', 'w8']);
+    // The six that came with the Whisperwood and Saltreach expansion. Each wakes in Dawnmeadow.
+    expect([...wakesFor('origin.fog_born')]).toEqual(['w4', 'w5']);
+    expect([...wakesFor('origin.lamp_minder')]).toEqual(['w2', 'w3']);
+    expect([...wakesFor('origin.dockhands_kin')]).toEqual(['w1', 'w6']);
+    expect([...wakesFor('origin.tinkers_foundling')]).toEqual(['w3', 'w7']);
+    expect([...wakesFor('origin.herb_wifes_charge')]).toEqual(['w5', 'w6']);
+    expect([...wakesFor('origin.far_shore')]).toEqual(['w2', 'w7']);
     // A save from a newer build with an origin this build does not know draws from all eight.
     expect(wakesFor('origin.from_the_future')).toEqual(wakesFor(DEFAULT_ORIGIN));
   });

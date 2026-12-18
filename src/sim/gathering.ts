@@ -109,6 +109,10 @@ export function startGather(state: SimState, who: EntityId, target: EntityId): b
   const inv = getComp(state.entities, who, 'inventory');
   if (!node || !def || !inv || !nodeReady(state, target)) return false;
   const tool = def.tool ? bestTool(inv, def.tool) : null;
+  if (def.needsTool && def.tool && !tool) {
+    emit(state.events, { type: 'gatherRefused', id: who, node: target, tool: def.tool });
+    return false;
+  }
   // A cast waits for a bite, with a minnow on the hook if there is one (M6-05).
   const cast = def.fishing ? castWait(state, who, def.water) : null;
   setComp(state.entities, who, 'gather', {

@@ -4,7 +4,9 @@ import { WAKE_IDS } from './wake';
 /**
  * Origins (M4-19, D22). Flavor only: an origin narrows which wake points a new character can wake
  * at and sets the first line it sees. It gives no item, stat, XP, technique, coin or reputation.
- * The subsets are the table in `docs/design/regions/01-dawnmeadow.md` section 5.
+ * The first six subsets are the table in `docs/design/regions/01-dawnmeadow.md` section 5. The six
+ * after them (Fog-born, Lamp-minder, Dockhand's kin, Tinker's foundling, Herb-wife's charge, Far-shore
+ * born) came with the Whisperwood and Saltreach expansion; every character still wakes in Dawnmeadow.
  */
 export interface OriginDef {
   id: string;
@@ -68,6 +70,54 @@ export const ORIGINS: Readonly<Record<string, OriginDef>> = {
     wakes: ['w5', 'w8'],
     firstLineKey: 'origin.pilgrims_child.first',
     ground: 18,
+  },
+  'origin.fog_born': {
+    id: 'origin.fog_born',
+    nameKey: 'origin.fog_born.name',
+    blurbKey: 'origin.fog_born.blurb',
+    wakes: ['w4', 'w5'],
+    firstLineKey: 'origin.fog_born.first',
+    ground: 8,
+  },
+  'origin.lamp_minder': {
+    id: 'origin.lamp_minder',
+    nameKey: 'origin.lamp_minder.name',
+    blurbKey: 'origin.lamp_minder.blurb',
+    wakes: ['w2', 'w3'],
+    firstLineKey: 'origin.lamp_minder.first',
+    ground: 13,
+  },
+  'origin.dockhands_kin': {
+    id: 'origin.dockhands_kin',
+    nameKey: 'origin.dockhands_kin.name',
+    blurbKey: 'origin.dockhands_kin.blurb',
+    wakes: ['w1', 'w6'],
+    firstLineKey: 'origin.dockhands_kin.first',
+    ground: 12,
+  },
+  'origin.tinkers_foundling': {
+    id: 'origin.tinkers_foundling',
+    nameKey: 'origin.tinkers_foundling.name',
+    blurbKey: 'origin.tinkers_foundling.blurb',
+    wakes: ['w3', 'w7'],
+    firstLineKey: 'origin.tinkers_foundling.first',
+    ground: 15,
+  },
+  'origin.herb_wifes_charge': {
+    id: 'origin.herb_wifes_charge',
+    nameKey: 'origin.herb_wifes_charge.name',
+    blurbKey: 'origin.herb_wifes_charge.blurb',
+    wakes: ['w5', 'w6'],
+    firstLineKey: 'origin.herb_wifes_charge.first',
+    ground: 19,
+  },
+  'origin.far_shore': {
+    id: 'origin.far_shore',
+    nameKey: 'origin.far_shore.name',
+    blurbKey: 'origin.far_shore.blurb',
+    wakes: ['w2', 'w7'],
+    firstLineKey: 'origin.far_shore.first',
+    ground: 7,
   },
 };
 

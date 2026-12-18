@@ -13,7 +13,7 @@ async function toSetup(page: Page, path = '/?region=slice'): Promise<void> {
 test.describe('portrait', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('the editor has a die per group, a turning preview and the six origins', async ({
+  test('the editor has a die per group, a turning preview and the twelve origins', async ({
     page,
   }) => {
     const problems = await watchProblems(page);
@@ -26,9 +26,9 @@ test.describe('portrait', () => {
     await expect(page.getByRole('img', { name: 'Preview of your character' })).toBeVisible();
     await page.getByRole('button', { name: 'Turn right' }).click();
     await page.getByRole('button', { name: 'Turn left' }).click();
-    // Six origins, Unremembered chosen to begin with.
+    // Twelve origins, Unremembered chosen to begin with.
     const origins = page.getByRole('radiogroup', { name: 'Origin' }).getByRole('radio');
-    await expect(origins).toHaveCount(6);
+    await expect(origins).toHaveCount(12);
     await expect(origins.first()).toHaveAttribute('aria-checked', 'true');
     await origins.nth(2).click();
     await expect(origins.nth(2)).toHaveAttribute('aria-checked', 'true');
