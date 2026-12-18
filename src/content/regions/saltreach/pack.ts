@@ -12,6 +12,7 @@ import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
+import { srRequestDefs, srRequestStrings } from './requests/authored';
 
 const DEFS = {
   ...SALTREACH_LAND_CREATURES,
@@ -22,7 +23,7 @@ const DEFS = {
  * Saltreach's pack (POW-M8-00), tier 3. The land is baked (POW-M8-04 part A) and the four creatures
  * of the sea are here (POW-M8-05 part C); its land creatures, bosses and dungeons are POW-M8-06
  * parts A and B, and its people (places, schedules, NPCs, shops, Trial doors and five hearts) are
- * part C1. Requests and Threads come with part C2.
+ * part C1. Its requests are part C2 (Threads, Singulars and the rest follow in later commits).
  */
 export const PACK: RegionPack = {
   ...emptyPack('saltreach'),
@@ -39,8 +40,12 @@ export const PACK: RegionPack = {
     ...srDungeonSpawners({ ...DEFS, ...SALTREACH_BOSS_CREATURES }),
     ...SALTREACH_BOSS_SPAWNERS,
   },
+  requests: srRequestDefs(),
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
   places: { defs: PLACES, spots: PLACE_SPOTS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
-  strings: { requests: {}, dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) } },
+  strings: {
+    requests: srRequestStrings(),
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
+  },
 };
