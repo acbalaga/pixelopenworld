@@ -10,6 +10,9 @@ export const SR_DUNGEON_SPAWNS: readonly string[] = [
   'sdg_barnacle_brute',
   'sdg_wreck_rat',
   'sdg_drowned_sailor',
+  'sdg_gull_raider',
+  'sdg_storm_petrel',
+  'sdg_razorbeak',
   'sdw_saltcrab',
   'sdw_brine_slug',
   'sdw_coral_crawler',
@@ -17,4 +20,4 @@ export const SR_DUNGEON_SPAWNS: readonly string[] = [
 ];
 
 /** Each dungeon boss's spawner in its arena. */
-export const SR_BOSS_SPAWNS: readonly string[] = ['spawner.tdw_crab', 'spawner.mr_captain'];
+export const SR_BOSS_SPAWNS: readonly string[] = ['spawner.tdw_crab', 'spawner.mr_captain', 'spawner.sk_queen'];

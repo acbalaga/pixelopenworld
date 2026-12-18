@@ -1,7 +1,11 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { MERROW_BUILT, TIDEWELL_BUILT } from '../../src/content/world/dungeons/saltreach';
+import {
+  MERROW_BUILT,
+  STACKS_BUILT,
+  TIDEWELL_BUILT,
+} from '../../src/content/world/dungeons/saltreach';
 import { watchProblems } from './helpers';
 
 // The Tidewell and the Wreck of the Merrow (POW-M8-06 part B1): each boss room draws with its boss
@@ -11,11 +15,13 @@ test.use({ baseURL: 'http://127.0.0.1:5173', viewport: { width: 360, height: 640
 test.setTimeout(180_000);
 
 const DIR = join(process.cwd(), 'docs', 'ops', 'evidence', 'pow-m8-06b1');
+const DIR2 = join(process.cwd(), 'docs', 'ops', 'evidence', 'pow-m8-06b2');
 
 const ROOMS = [
   ['tidewell-t6-sea-hags-crab-low-tide', TIDEWELL_BUILT, 't6', 12, 12, 100],
   ['tidewell-t6-sea-hags-crab-high-tide', TIDEWELL_BUILT, 't6', 12, 12, 22350],
   ['merrow-m4-drowned-captain', MERROW_BUILT, 'm4', 12, 12, 100],
+  ['stacks-k5-razorbeak-queen', STACKS_BUILT, 'k5', 14, 12, 100],
 ] as const;
 
 test('each Saltreach boss room draws with its boss', async ({ page }) => {
@@ -34,8 +40,9 @@ test('each Saltreach boss room draws with its boss', async ({ page }) => {
     const png = await page.screenshot();
     expect(png.length, name).toBeGreaterThan(8_000);
     if (process.env['POW_EVIDENCE']) {
-      mkdirSync(DIR, { recursive: true });
-      await page.screenshot({ path: join(DIR, `${name}.png`) });
+      const dir = name.startsWith('stacks') || name.startsWith('wyrm') ? DIR2 : DIR;
+      mkdirSync(dir, { recursive: true });
+      await page.screenshot({ path: join(dir, `${name}.png`) });
     }
   }
   expect(problems.pageErrors).toEqual([]);

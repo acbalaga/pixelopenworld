@@ -46,6 +46,10 @@ export type FixtureType =
   | 'arena'
   | 'ledge'
   | 'rest'
+  /** A wind source: pushes what is in its lane on a beat (POW-M8-06 part B2). */
+  | 'gust'
+  /** A platform that rides a tile path and carries what stands on it (POW-M8-06 part B2). */
+  | 'mover'
   /** A tilting deck: it tips toward the heavier side, and loose things slide to the low side (POW-M8-06 part B1). */
   | 'tilt'
   /** A stack of something that never runs out: using it tops up what is carried to `supply.upTo` (POW-M8-06 part B1). */
@@ -220,6 +224,40 @@ export interface FixtureDef {
    * (east) halves sets which side is low. `ballast` is weight that hangs on a side while a fixture
    * of that kind is shut (a ballast line not yet cut) or open (a barrel stowed).
    */
+  /**
+   * A gust (`gust`): the lane is `w` by `h` tiles from the fixture's tile, blowing toward `dir` (0, 2,
+   * 4, 6: N, E, S, W). `phase` shifts its beat. `crossing` carries a unit standing in the lane to the
+   * tile offset when the gust blows (a gap crossed by riding the wind).
+   */
+  gust?: {
+    dir: 0 | 2 | 4 | 6;
+    w: number;
+    h: number;
+    phase?: number;
+    crossing?: { dx: number; dy: number };
+  };
+  /**
+   * A storm gate: open while the weather is a storm and the avatar's `skill` is at `rank` or more
+   * (Gale 30 holds the door against the wind, POW-M8-06 part B2).
+   */
+  stormGate?: { skill: string; rank: number };
+  /** True for a fixture that stops a gust behind it (a wind break). */
+  shelter?: true;
+  /**
+   * A mover (`mover`): a `w` by `h` platform riding `path` (tile offsets from where it starts, run
+   * there and back). It halts while a fixture of kind `stopsOn` is open, or while the journal holds
+   * `stopFlag`. `wall` makes its body solid, so it blocks as well as carries.
+   */
+  mover?: {
+    w: number;
+    h: number;
+    path: readonly (readonly [number, number])[];
+    ticksPerTile?: number;
+    pauseTicks?: number;
+    stopsOn?: string;
+    stopFlag?: string;
+    wall?: true;
+  };
   tilt?: {
     w: number;
     h: number;

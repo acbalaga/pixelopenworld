@@ -111,6 +111,12 @@ function saltreachDeviations(): Record<string, string> {
     'A bow stands off a swordsman whose deck slides him about: about 40 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
   out['tide|creature.drowned_captain'] =
     'Splash is a short arc and the captain closes on the caster between tips: about 93 s against a 60 to 90 s band, 3 s past the give. The same case as the Thornling. Retune casters (open).';
+  out['polearms|creature.razorbeak_queen'] =
+    'The spear outreaches a diver and strikes at the top of every stoop: about 58 s, just under a 60 to 90 s band. Raising her Health to lift it pushes Tide and the maul over.';
+  out['archery|creature.razorbeak_queen'] =
+    'A bow shoots a flyer on every dive and is never under it: about 59 s, just under the band, as with the Canopy Talon.';
+  out['tide|creature.razorbeak_queen'] =
+    'Splash is a short arc and a diver is out of reach between stoops, and less knockback lets her close: about 101 s against a 60 to 90 s band. Retune casters (open).';
   out['ember|creature.coilback'] =
     'Less knockback lets the Coilback reach the caster: about 53 s against a 20 to 40 s band. The same case as the Thornling.';
   out['heavy|creature.coilback'] =

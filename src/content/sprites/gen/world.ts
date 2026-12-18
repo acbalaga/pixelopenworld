@@ -1063,6 +1063,47 @@ function ballastLine(): SpriteDef {
   });
 }
 
+/** A wind flag: slack while the air is still, streaming on the beat before a gust. */
+function windFlag(): SpriteDef {
+  const slack = new Img(16, 16);
+  slack.rect(3, 1, 4, 15, WOOD[3]);
+  slack.rect(5, 2, 7, 8, GOLD[2]);
+  slack.rect(5, 2, 7, 2, GOLD[3]);
+  const streaming = new Img(16, 16);
+  streaming.rect(3, 1, 4, 15, WOOD[3]);
+  streaming.rect(5, 2, 14, 5, GOLD[2]);
+  streaming.rect(5, 2, 14, 2, GOLD[3]);
+  streaming.rect(12, 6, 14, 6, GOLD[1]);
+  return toSprite('prop.wind_flag', 'core', ORIGIN_FEET, {
+    base: outlined(slack),
+    up: outlined(slack),
+    down: outlined(streaming),
+  });
+}
+
+/** A moving platform: planks on two runners. */
+function moverPlank(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(0, 4, 15, 13, WOOD[2]);
+  im.rect(0, 4, 15, 5, WOOD[3]);
+  im.rect(0, 8, 15, 8, WOOD[1]);
+  im.rect(0, 12, 15, 13, WOOD[1]);
+  im.rect(1, 3, 2, 14, METAL[1]);
+  im.rect(13, 3, 14, 14, METAL[1]);
+  return toSprite('prop.mover_plank', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** A coil of the sea serpent Old Coil: a scaled, banded loop of body. */
+function coilSegment(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 3, 14, 14, STONE[2]);
+  im.rect(0, 5, 15, 12, STONE[2]);
+  im.rect(2, 4, 13, 6, STONE[3]);
+  im.rect(2, 9, 13, 10, STONE[1]);
+  for (let x = 2; x < 14; x += 4) im.rect(x, 5, x + 1, 12, STONE[1]);
+  return toSprite('prop.coil', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
 /** The old keeper's sluice: a hand wheel on a brass stem over a weir. Open once thrown. */
 function sluice(): SpriteDef {
   const shut = new Img(16, 16);
@@ -1218,6 +1259,9 @@ export function worldSprites(): SpriteDef[] {
     cargoBarrel(),
     ballastLine(),
     sluice(),
+    windFlag(),
+    moverPlank(),
+    coilSegment(),
     chest(),
     anvil(),
     oven(),

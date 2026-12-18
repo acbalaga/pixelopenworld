@@ -35,7 +35,7 @@ import { CHUNKS, ZONE_OF } from './zones';
  */
 
 /** Chunk rows in the region: 12 of land and sea, and 4 under them for the dungeons (POW-M8-06). */
-const ROWS = 16;
+const ROWS = 18;
 
 /** Biome by sketch letter (see `biomeLegend`). */
 const BIOME_OF: Record<string, string> = {

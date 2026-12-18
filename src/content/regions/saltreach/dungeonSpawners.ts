@@ -20,6 +20,7 @@ export function srDungeonSpawners(
       respawn: 600,
       radius: 0,
       daily: true,
+      ...(creature === 'creature.gull_raider' ? { steals: true as const } : {}),
       ...(short.startsWith('sdw_') ? { tide: 'low' as const } : {}),
     };
   }

@@ -54,6 +54,8 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type === 'vigil' ||
     def.type === 'vent' ||
     def.type === 'tilt' ||
+    def.type === 'gust' ||
+    (def.type === 'mover' && !def.mover?.wall) ||
     def.type === 'plot' ||
     def.type === 'pen'
   )

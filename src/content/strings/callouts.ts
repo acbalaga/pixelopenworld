@@ -12,6 +12,8 @@ export const CALLOUT_STRINGS: Readonly<Record<string, string>> = {
   'callout.hedge_warden.thorns': 'Wall of Thorns',
   'callout.sea_hags_crab.pinch': 'Bell Pinch',
   'callout.sea_hags_crab.slam': 'Shell Slam',
+  'callout.razorbeak_queen.dive': 'Stoop',
+  'callout.razorbeak_queen.rush': 'Gale Rush',
   'callout.drowned_captain.slash': 'Cutlass',
   'callout.drowned_captain.slam': 'Capstan Swing',
   'callout.mothwife.spark': 'Moth Glow',

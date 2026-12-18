@@ -24,6 +24,8 @@ import type { DungeonEdge } from './types';
 /** Where each dungeon's grid starts: chunk rows 12 and 13 for the Tidewell, 14 and 15 for the Merrow. */
 export const TIDEWELL_ORIGIN = { x: 0, y: 12 * 32 } as const;
 export const MERROW_ORIGIN = { x: 0, y: 14 * 32 } as const;
+/** The Shrieking Stacks take chunk rows 16 and 17. */
+export const STACKS_ORIGIN = { x: 0, y: 16 * 32 } as const;
 
 /** The mouth of each dungeon in the open world: region tiles of the portal. */
 export const SR_DUNGEON_MOUTHS = {
@@ -31,6 +33,8 @@ export const SR_DUNGEON_MOUTHS = {
   tidewell: { x: 206, y: 249 },
   // The planked hatch on Wreck Isle's flagship (wreck isle at 292, 196).
   merrow: { x: 304, y: 206 },
+  // The planked landing on the largest stack (stamps/saltreach `STACKS_HATCH`, stacks at 260, 100).
+  stacks: { x: 271, y: 112 },
 } as const;
 
 /** The Tidewell's wet rooms and the tide band of each: a tile floods while the tide is at least band * 10. */
@@ -551,5 +555,200 @@ export const MERROW_BUILT = defineDungeon({
   parts: MERROW_PARTS,
 });
 
-/** Saltreach's dungeons so far (B2 adds the Shrieking Stacks, the Wyrmstair and the minis). */
-export const SALTREACH_MAIN_DUNGEONS = [TIDEWELL_BUILT, MERROW_BUILT] as const;
+// ---------------------------------------------------------------------------------------------
+// The Shrieking Stacks (POW-M8-06 part B2)
+// ---------------------------------------------------------------------------------------------
+
+const SK = 'dungeon.stacks';
+const STONE = { floor: Terrain.Cobble } as const;
+
+const STACKS_ROOMS: readonly RoomSpec[] = [
+  {
+    // The landing on the first stack: out of the wind, with a rest point and the first gulls.
+    id: 'k1',
+    col: 0,
+    row: 0,
+    w: 20,
+    h: 12,
+    ...STONE,
+    objects: [
+      { x: 6, y: 4, kind: 'spawner.sdg_gull_raider' },
+      { x: 14, y: 5, kind: 'spawner.sdg_gull_raider' },
+      { x: 4, y: 8, kind: 'fixture.rest_point' },
+    ],
+    extra: { start: { x: 9, y: 8 } },
+  },
+  {
+    // The first rope bridge: a headwind on a beat. Walk in the lulls, or stand behind a windbreak.
+    id: 'k2',
+    col: 1,
+    row: 0,
+    w: 30,
+    h: 10,
+    ...STONE,
+    walls: [...row(2, 2, 27), ...row(7, 2, 27)],
+    objects: [
+      { x: 2, y: 3, kind: 'fixture.sk_gust_a' },
+      { x: 8, y: 3, kind: 'fixture.sk_windbreak' },
+      { x: 8, y: 4, kind: 'fixture.sk_windbreak' },
+      { x: 16, y: 5, kind: 'fixture.sk_windbreak' },
+      { x: 16, y: 6, kind: 'fixture.sk_windbreak' },
+      { x: 23, y: 3, kind: 'fixture.sk_windbreak' },
+      { x: 23, y: 4, kind: 'fixture.sk_windbreak' },
+      { x: 12, y: 3, kind: 'spawner.sdg_storm_petrel' },
+    ],
+  },
+  {
+    // The gap: five tiles of nothing between two stacks. Stand in the lane and ride the gust over.
+    id: 'k3',
+    col: 2,
+    row: 0,
+    w: 26,
+    h: 10,
+    ...STONE,
+    walls: [...column(11, 1, 8), ...column(12, 1, 8), ...column(13, 1, 8)],
+    objects: [
+      { x: 9, y: 4, kind: 'fixture.sk_cross_a' },
+      { x: 9, y: 5, kind: 'fixture.sk_cross_b' },
+      { x: 4, y: 7, kind: 'fixture.rest_point' },
+      { x: 19, y: 4, kind: 'spawner.sdg_gull_raider' },
+    ],
+  },
+  {
+    // The roost: three nests, a gull asleep by each. Slip past each on the beat and the Queen
+    // is met without a fight.
+    id: 'k4',
+    col: 3,
+    row: 0,
+    w: 26,
+    h: 14,
+    ...STONE,
+    objects: [
+      { x: 5, y: 3, kind: 'fixture.sk_nest_a' },
+      { x: 7, y: 3, kind: 'spawner.sdg_gull_raider' },
+      { x: 13, y: 8, kind: 'fixture.sk_nest_b' },
+      { x: 15, y: 8, kind: 'spawner.sdg_gull_raider' },
+      { x: 20, y: 3, kind: 'fixture.sk_nest_c' },
+      { x: 18, y: 3, kind: 'spawner.sdg_razorbeak' },
+      { x: 12, y: 11, kind: 'fixture.sk_gust_b' },
+    ],
+  },
+  {
+    // The Queen's crown: the top of the tallest stack, wind on every beat.
+    id: 'k5',
+    col: 0,
+    row: 1,
+    w: 28,
+    h: 18,
+    ...STONE,
+    walls: row(15, 1, 26, [14]),
+    objects: [
+      { x: 14, y: 8, kind: 'spawner.sk_queen' },
+      { x: 3, y: 3, kind: 'fixture.sk_gust_c' },
+      { x: 3, y: 13, kind: 'fixture.sk_chest_boss' },
+      { x: 14, y: 15, kind: 'fixture.sk_storm_door' },
+    ],
+  },
+  {
+    // The eye of the stack: calm, and open only while a storm is on and the door is held.
+    id: 'k6',
+    col: 1,
+    row: 1,
+    w: 16,
+    h: 10,
+    ...STONE,
+    objects: [
+      { x: 8, y: 3, kind: 'fixture.sk_chest_secret' },
+      // A fragment slot, empty (SR-F08). Lore arrives in M10.
+      { x: 12, y: 5, kind: 'marker.fragment.sr_f08' },
+    ],
+  },
+];
+
+const STACKS_EDGES: readonly DungeonEdge[] = [
+  open('k1', 'k2', [18, 5], [1, 5]),
+  open('k2', 'k3', [28, 5], [1, 5]),
+  open('k3', 'k4', [24, 5], [1, 6]),
+  open('k4', 'k5', [24, 12], [14, 1]),
+  // Behind the Queen's crown, through the storm door.
+  open('k5', 'k6', [14, 16], [8, 1]),
+];
+
+const gustFixture = (kind: string, gust: NonNullable<FixtureDef['gust']>): FixtureDef => ({
+  kind,
+  type: 'gust',
+  dungeon: SK,
+  sprite: 'prop.wind_flag',
+  size: 8,
+  gust,
+});
+
+const STACKS_PARTS: FixtureDef[] = [
+  // A headwind along the first bridge, from the east (blowing west), 26 tiles by 4.
+  gustFixture('fixture.sk_gust_a', { dir: 6, w: 26, h: 4 }),
+  // The lane at the gap: standing in it on the beat carries you seven tiles east, over the wall.
+  gustFixture('fixture.sk_cross_a', { dir: 2, w: 2, h: 1, crossing: { dx: 7, dy: 0 } }),
+  gustFixture('fixture.sk_cross_b', { dir: 2, w: 2, h: 1, crossing: { dx: 7, dy: 0 } }),
+  // The roost's updraft, shoving north across the middle.
+  gustFixture('fixture.sk_gust_b', { dir: 0, w: 4, h: 8, phase: 90 }),
+  // The crown's gale, shoving east across the arena on every beat.
+  gustFixture('fixture.sk_gust_c', { dir: 2, w: 22, h: 14, phase: 45 }),
+  {
+    kind: 'fixture.sk_windbreak',
+    type: 'decor',
+    dungeon: SK,
+    sprite: 'prop.block',
+    size: 14,
+    shelter: true,
+  },
+  ...['a', 'b', 'c'].map((k): FixtureDef => ({
+    kind: `fixture.sk_nest_${k}`,
+    type: 'plate',
+    dungeon: SK,
+    sprite: 'prop.plate',
+    size: 12,
+    holds: ['avatar'],
+  })),
+  gate('fixture.sk_storm_door', { dungeon: SK, stormGate: { skill: 'skill.gale', rank: 30 } }),
+  chest(
+    SK,
+    'fixture.sk_chest_boss',
+    {
+      items: [
+        { item: 'item.essence_gale', qty: 2 },
+        { item: 'item.crow_feather', qty: 4 },
+      ],
+      coin: 150,
+    },
+    { needsFlag: 'cleared:boss.razorbeak_queen' },
+  ),
+  chest(SK, 'fixture.sk_chest_secret', {
+    items: [{ item: 'item.essence_gale', qty: 3 }],
+    coin: 110,
+  }),
+];
+
+export const STACKS_BUILT = defineDungeon({
+  id: SK,
+  prefix: 'sk',
+  origin: STACKS_ORIGIN,
+  rooms: STACKS_ROOMS,
+  edges: STACKS_EDGES,
+  mouth: {
+    at: SR_DUNGEON_MOUTHS.stacks,
+    exit: { x: 10, y: 1 },
+    kind: 'fixture.sk_mouth',
+    exitKind: 'fixture.sk_exit',
+  },
+  def: {
+    skills: [],
+    entrance: 'k1',
+    boss: 'boss.razorbeak_queen',
+    region: 'saltreach',
+    estMinutes: 25,
+  },
+  parts: STACKS_PARTS,
+});
+
+/** Saltreach's dungeons so far (B2 adds the Wyrmstair and the minis). */
+export const SALTREACH_MAIN_DUNGEONS = [TIDEWELL_BUILT, MERROW_BUILT, STACKS_BUILT] as const;

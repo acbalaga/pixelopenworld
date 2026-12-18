@@ -90,10 +90,10 @@ const canReach = (p: { x: number; y: number }): boolean =>
   from.has((p.y - 1) * W + p.x);
 
 describe('the Saltreach spec (POW-M8-04 part A)', () => {
-  it('is 12 by 16 chunks (12 of land and sea, 4 of rock under it), with six Waystones, no wake points and Harbor Square as its hub', () => {
-    expect(SALTREACH.chunks).toEqual({ w: 12, h: 16 });
-    expect(SALTREACH.biomes).toHaveLength(64);
-    expect(SALTREACH.elevation).toHaveLength(64);
+  it('is 12 by 18 chunks (12 of land and sea, 6 of rock under it), with six Waystones, no wake points and Harbor Square as its hub', () => {
+    expect(SALTREACH.chunks).toEqual({ w: 12, h: 18 });
+    expect(SALTREACH.biomes).toHaveLength(72);
+    expect(SALTREACH.elevation).toHaveLength(72);
     expect(SALTREACH.wakePoints).toEqual([]);
     expect(WAYSTONES.saltreach?.map((w) => w.id)).toEqual([
       'harbor_square',
@@ -110,7 +110,7 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
     const again = bakeRegion(SALTREACH, STAMPS);
     expect([...again.keys()]).toEqual([...files.keys()]);
     for (const [n, v] of files) expect(again.get(n), n).toEqual(v);
-    expect(chunks.size).toBe(192);
+    expect(chunks.size).toBe(216);
     expect(validateRegion(SALTREACH, files)).toEqual([]);
   });
 

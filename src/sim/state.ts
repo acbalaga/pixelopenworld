@@ -518,6 +518,10 @@ export interface Fixture {
   arena?: { state: 'idle' | 'live' | 'done'; wave: number; foes: number[] };
   /** Tilting deck: which side is low now (POW-M8-06 part B1). Read from the weight each tick; absent means level. */
   tilt?: 'port' | 'level' | 'starboard';
+  /** Gust: the beat index of a gust a Gale technique has cancelled (POW-M8-06 part B2). */
+  calm?: number;
+  /** Mover: where it is on its path, `i` the waypoint it left, `dir` its way, `s` ticks along the leg, `wait` ticks paused. */
+  mv?: { i: number; dir: 1 | -1; s: number; wait: number };
 }
 
 /**

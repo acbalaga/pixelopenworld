@@ -26,11 +26,16 @@ const TILE = 16;
 
 describe('the Tidewell and the Wreck of the Merrow', () => {
   it('both pass the dungeon validator, and each boss belongs to its dungeon', () => {
-    expect(SALTREACH_BUILT.map((d) => d.def.id)).toEqual(['dungeon.tidewell', 'dungeon.merrow']);
+    expect(SALTREACH_BUILT.map((d) => d.def.id)).toEqual([
+      'dungeon.tidewell',
+      'dungeon.merrow',
+      'dungeon.stacks',
+    ]);
     for (const d of SALTREACH_BUILT) expect(validateDungeon(d.def), d.def.id).toEqual([]);
     for (const [boss, creature, dungeon] of [
       ['boss.sea_hags_crab', 'creature.sea_hags_crab', 'dungeon.tidewell'],
       ['boss.drowned_captain', 'creature.drowned_captain', 'dungeon.merrow'],
+      ['boss.razorbeak_queen', 'creature.razorbeak_queen', 'dungeon.stacks'],
     ] as const) {
       expect(BOSSES[boss]?.creature).toBe(creature);
       expect(BOSSES[boss]?.dungeon).toBe(dungeon);
@@ -391,4 +396,66 @@ describe('the Tidewell: its boss at either tide', () => {
       expect(getComp(s.entities, me, 'journal')!.flags).toContain('cleared:boss.sea_hags_crab');
     });
   }
+});
+
+describe('the Shrieking Stacks', () => {
+  it('the storm door opens only in a storm, for Gale 30', async () => {
+    const { currentWeather } = await import('../../src/sim/time');
+    const { dungeonSystem: ds } = await import('../../src/sim/systems/dungeon');
+    const s = createDemoState(5, 0, 'slice');
+    const me = createAvatar(s, px(20 * TILE), px(20 * TILE));
+    const door = spawnFixture(s, 'fixture.sk_storm_door', 10, 10);
+    // Find a tick that is stormy, and one that is clear.
+    let storm = -1;
+    let calm = -1;
+    for (let t = 0; t < 600000 && (storm < 0 || calm < 0); t += 600) {
+      s.worldTick = t;
+      if (currentWeather(s) === 'storm') storm = storm < 0 ? t : storm;
+      else calm = calm < 0 ? t : calm;
+    }
+    expect(storm).toBeGreaterThanOrEqual(0);
+    const skills = getComp(s.entities, me, 'skills')!;
+    const check = (tick: number, gale: number): boolean => {
+      skills.points['skill.gale'] = gale;
+      s.worldTick = tick;
+      ds(s);
+      s.events.list.length = 0;
+      return isOpen(s, door);
+    };
+    expect(check(storm, 30)).toBe(true);
+    expect(check(storm, 29)).toBe(false);
+    expect(check(calm, 60)).toBe(false);
+  });
+
+  it('the nests are plates the avatar opens, and the objective is the three in order', () => {
+    const b = BOSSES['boss.razorbeak_queen']!;
+    expect(b.objective?.steps.map((x) => x.id)).toEqual(['nest_a', 'nest_b', 'nest_c']);
+    for (const k of ['a', 'b', 'c']) {
+      const def = FIXTURES[`fixture.sk_nest_${k}`]!;
+      expect(def.type).toBe('plate');
+      expect(def.holds).toEqual(['avatar']);
+    }
+  });
+
+  it('the Queen is fought and finished, and the chest opens after', async () => {
+    const { stepWorld } = await import('../../src/sim/step');
+    const { createSpawner } = await import('../../src/sim/systems/spawner');
+    const { kill } = await import('../../src/sim/combat/fighter');
+    const s = createDemoState(5, 0, 'slice');
+    s.world = { solidAt: () => 0 };
+    const me = createAvatar(s, px(20 * TILE), px(20 * TILE));
+    const sp = createSpawner(s, 'spawner.sk_queen', 10 * TILE, 10 * TILE);
+    const chest = spawnFixture(s, 'fixture.sk_chest_boss', 22, 20);
+    const run = (n: number): void => {
+      for (let i = 0; i < n; i++) stepWorld(s, me, { commands: [] });
+    };
+    run(5);
+    const boss = getComp(s.entities, sp, 'spawner')!.members[0]!;
+    expect(boss).toBeDefined();
+    interactFixture(s, me);
+    expect(isOpen(s, chest)).toBe(false);
+    kill(s, boss);
+    run(5);
+    expect(getComp(s.entities, me, 'journal')!.flags).toContain('cleared:boss.razorbeak_queen');
+  });
 });

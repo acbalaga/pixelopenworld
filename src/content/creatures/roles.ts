@@ -57,6 +57,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.mothwife': 'miniboss',
   'creature.sea_hags_crab': 'miniboss',
   'creature.drowned_captain': 'miniboss',
+  'creature.razorbeak_queen': 'miniboss',
   'creature.mother_gloom': 'miniboss',
   'creature.canopy_talon': 'miniboss',
   'creature.veiled_stag': 'boss',

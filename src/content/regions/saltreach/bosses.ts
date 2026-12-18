@@ -95,6 +95,36 @@ const LIST: CreatureDef[] = [
     ],
     voice: 'rattle',
   }),
+  make({
+    id: 'creature.razorbeak_queen',
+    name: 'the Razorbeak Queen',
+    // The stacks' old matriarch. She rides the wind and dives on the gust beats (flags show them).
+    temperament: 'territorial',
+    territory: { radius: 160, warnTicks: 60 },
+    archetype: 'flyer',
+    hp: 1650,
+    defense: 18,
+    power: 24,
+    speed: 220,
+    notice: 170,
+    lose: 260,
+    leash: 300,
+    staggerMax: 220,
+    bodyW: 22,
+    bodyH: 16,
+    attacks: [
+      { attack: 'attack.hawk_dive', range: 110, cooldown: 70 },
+      { attack: 'attack.boss_charge', range: 120, cooldown: 140, phase: 1 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 120 }],
+    drops: [
+      drop('item.crow_feather', 100, 3, 5),
+      drop('item.essence_gale', 100, 2, 3),
+      drop('item.bone_shard', 100, 2, 3),
+      coin(100, 150, 200),
+    ],
+    voice: 'screech',
+  }),
 ];
 
 export const SALTREACH_BOSS_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
@@ -170,7 +200,59 @@ export const DROWNED_CAPTAIN_BOSS: BossDef = {
   ],
 };
 
-export const SALTREACH_BOSSES: readonly BossDef[] = [SEA_HAGS_CRAB_BOSS, DROWNED_CAPTAIN_BOSS];
+export const RAZORBEAK_QUEEN_BOSS: BossDef = {
+  id: 'boss.razorbeak_queen',
+  creature: 'creature.razorbeak_queen',
+  title: 'boss.razorbeak_queen.title',
+  dungeon: 'dungeon.stacks',
+  callouts: {
+    'attack.hawk_dive': 'callout.razorbeak_queen.dive',
+    'attack.boss_charge': 'callout.razorbeak_queen.rush',
+  },
+  phases: [
+    {
+      enter: { hpPct: 100 },
+      pattern: [
+        { attack: 'attack.hawk_dive', wait: 50 },
+        { attack: 'attack.hawk_dive', wait: 40 },
+      ],
+      // The dive lanes: she stoops down the arena's middle on each gust beat, flags a beat ahead.
+      hazards: [
+        {
+          tiles: [-1, 0, 1].flatMap((x): [number, number][] =>
+            [-3, -2, -1, 0, 1, 2, 3].map((y): [number, number] => [x, y]),
+          ),
+          telegraph: 45,
+          active: 12,
+          period: 180,
+          damage: 30,
+        },
+      ],
+    },
+    {
+      enter: { hpPct: 50 },
+      pattern: [
+        { attack: 'attack.hawk_dive', wait: 30 },
+        { attack: 'attack.boss_charge', wait: 50 },
+      ],
+    },
+  ],
+  // Past the nests unseen: the brood left asleep, the roost's three nests passed on the beats.
+  objective: {
+    title: 'boss.razorbeak_queen.slipped',
+    steps: [
+      { id: 'nest_a', requires: [], done: { fixtureOpen: 'fixture.sk_nest_a' } },
+      { id: 'nest_b', requires: ['nest_a'], done: { fixtureOpen: 'fixture.sk_nest_b' } },
+      { id: 'nest_c', requires: ['nest_b'], done: { fixtureOpen: 'fixture.sk_nest_c' } },
+    ],
+  },
+};
+
+export const SALTREACH_BOSSES: readonly BossDef[] = [
+  SEA_HAGS_CRAB_BOSS,
+  DROWNED_CAPTAIN_BOSS,
+  RAZORBEAK_QUEEN_BOSS,
+];
 
 /** Each boss's spawner in its arena. Back the next in-game day, as Whisperwood's are. */
 export const SALTREACH_BOSS_SPAWNERS: Readonly<Record<string, SpawnerDef>> = Object.fromEntries(
@@ -178,6 +260,7 @@ export const SALTREACH_BOSS_SPAWNERS: Readonly<Record<string, SpawnerDef>> = Obj
     [
       ['spawner.tdw_crab', 'creature.sea_hags_crab', 'boss.sea_hags_crab'],
       ['spawner.mr_captain', 'creature.drowned_captain', 'boss.drowned_captain'],
+      ['spawner.sk_queen', 'creature.razorbeak_queen', 'boss.razorbeak_queen'],
     ] as const
   ).map(([kind, creature, boss]) => [
     kind,

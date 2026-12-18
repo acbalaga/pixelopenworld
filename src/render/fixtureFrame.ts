@@ -6,7 +6,8 @@ import type { FixtureDef } from '../content/world/fixtures';
  * the caller. Kept apart from the drawing so a test can hold every fixture to a frame that exists.
  */
 export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
-  if (type === 'plate' || type === 'switch' || type === 'vent') return open ? 'down' : 'up';
+  if (type === 'plate' || type === 'switch' || type === 'vent' || type === 'gust')
+    return open ? 'down' : 'up';
   // The reset post borrows the plate sprite and always shows it raised: it is never pressed down.
   if (type === 'resetpost') return 'up';
   if (type === 'element' || type === 'breakable') return open ? 'open' : 'closed';

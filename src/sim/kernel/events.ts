@@ -202,6 +202,9 @@ export type SimEvent =
   | { type: 'doorLocked'; id: number; who: number; key: string }
   | { type: 'gateOpened'; id: number }
   | { type: 'gateClosed'; id: number }
+  /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */
+  | { type: 'gustBlew'; id: number; dir: number }
+  | { type: 'gustCarried'; id: number; who: number }
   /** A tilting deck settled on a new side: the low side is `to` (POW-M8-06 part B1). */
   | { type: 'deckTilted'; id: number; to: 'port' | 'level' | 'starboard' }
   /** The avatar read a sign (`kind` is the sign's fixture kind). */

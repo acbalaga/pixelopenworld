@@ -260,6 +260,25 @@ function tideGates(state: SimState): void {
   }
 }
 
+/** Storm gates (the eye of the stack): open in a storm for an avatar who holds the skill. */
+function stormGates(state: SimState): void {
+  const storm = currentWeather(state) === 'storm';
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const rule = f ? FIXTURES[f.kind]?.stormGate : undefined;
+    if (!f || !rule) continue;
+    let held = false;
+    for (const who of query(state.entities, 'avatar'))
+      if (pointsOf(state, who, rule.skill) >= rule.rank) held = true;
+    const open = storm && held;
+    if (f.open === open) continue;
+    f.open = open;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+  }
+}
+
 /** The sluice is once a visit: leaving the well by any way sets it ready for the next one. */
 function sluices(state: SimState): void {
   for (const e of state.events.list) {
@@ -379,6 +398,7 @@ export function dungeonSystem(state: SimState): void {
   arenas(state);
   tides(state);
   tideGates(state);
+  stormGates(state);
   sluices(state);
   waters(state);
   vents(state);

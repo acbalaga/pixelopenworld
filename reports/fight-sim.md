@@ -1,6 +1,6 @@
 # Fight simulator report
 
-Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on the real sim: 20 seeds per cell, 24640 fights. The avatar stands at the start of a fight with the creatures a tile or so away. The policy is the same for every build: lock the nearest, close in, swing, cast the best affordable spell, eat when hurt, and dodge a blow as its telegraph runs out (`tools/fight-sim/harness.ts`). The seed varies the starting distance and the first swing, so each cell is a spread.
+Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on the real sim: 20 seeds per cell, 24960 fights. The avatar stands at the start of a fight with the creatures a tile or so away. The policy is the same for every build: lock the nearest, close in, swing, cast the best affordable spell, eat when hurt, and dodge a blow as its telegraph runs out (`tools/fight-sim/harness.ts`). The seed varies the starting distance and the first swing, so each cell is a spread.
 
 - Par ranks (`balance/skills.ts`): tier 1 is 0, tier 2 is 15. Each build wears the best gear of its tier the content has. Mages carry Focus potions and everyone carries bread; both count under Food. Every family has a tier 2 weapon.
 - Targets (design/04): common 4 to 8 s, elite 20 to 40 s, miniboss 60 to 90 s, regional boss 180 to 300 s, with 0.75 s of give on either side for a median of a spread. Targets are checked at par: a build of the creature's own tier against one creature. The cave miniboss is the gate out of the first map, so it is met by a tier 2 build (rank 15, tier 2 gear).
@@ -8,7 +8,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 - **Gaps between builds are accepted** (owner decision). A family that loses a pack fight that another wins is not a defect: each build is meant to help somewhere in its progression, and these tables show where it does not yet. The thresholds bound the average, not each family.
 - Damage taken is Health lost. Stamina and Focus are whole points spent. Fell is the share of fights where the avatar went down before the creatures did.
 
-**At par:** 532 of 584 cells are inside their target band. 52 are outside: 52 listed with a reason, 0 unlisted. A prepared character fell in 0 of 9440 fights against one common creature. Against a pack, prepared builds fell in 13% of fights and unprepared ones (tier 1 gear, rank 0) in 45%. 1442 of 24640 fights over all ended in a fall.
+**At par:** 537 of 592 cells are inside their target band. 55 are outside: 55 listed with a reason, 0 unlisted. A prepared character fell in 0 of 9440 fights against one common creature. Against a pack, prepared builds fell in 13% of fights and unprepared ones (tier 1 gear, rank 0) in 45%. 1468 of 24960 fights over all ended in a fall.
 
 ## Tier 1 (par rank 0)
 
@@ -61,6 +61,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Blades (sword) | the Mothwife (miniboss) | 110.2 | 115.7 | 60 to 90 | 37 | 1428 | 0 | 2.1 | 0 | n/a |
 | Blades (sword) | the Sea Hag's Crab (miniboss) | 106.0 | 164.3 | 60 to 90 | 83 | 1176 | 0 | 5.5 | 11 | n/a |
 | Blades (sword) | the Drowned Captain (miniboss) | 116.3 | 116.3 | 60 to 90 | 98 | 1036 | 0 | 7.0 | 19 | n/a |
+| Blades (sword) | the Razorbeak Queen (miniboss) | 104.5 | 183.1 | 60 to 90 | 38 | 974 | 0 | 1.3 | 0 | n/a |
 | Blades (sword) | Mother Gloom (miniboss) | 115.0 | 121.0 | 60 to 90 | 47 | 1943 | 0 | 3.0 | 2 | n/a |
 | Blades (sword) | the Canopy Talon (miniboss) | 119.8 | 200.9 | 60 to 90 | 51 | 2123 | 0 | 2.5 | 0 | n/a |
 | Blades (sword) | the Veiled Stag (boss) | 225.0 | 225.0 | 180 to 300 | 81 | 1305 | 0 | 5.2 | 11 | n/a |
@@ -134,6 +135,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Polearms (spear) | the Mothwife (miniboss) | 99.4 | 103.6 | 60 to 90 | 45 | 1301 | 0 | 2.1 | 2 | n/a |
 | Polearms (spear) | the Sea Hag's Crab (miniboss) | 100.2 | 104.2 | 60 to 90 | 52 | 1618 | 0 | 2.6 | 2 | n/a |
 | Polearms (spear) | the Drowned Captain (miniboss) | 97.6 | 99.0 | 60 to 90 | 78 | 1078 | 0 | 6.3 | 6 | n/a |
+| Polearms (spear) | the Razorbeak Queen (miniboss) | 100.4 | 205.1 | 60 to 90 | 76 | 1333 | 0 | 3.6 | 8 | n/a |
 | Polearms (spear) | Mother Gloom (miniboss) | 95.5 | 97.8 | 60 to 90 | 26 | 1394 | 0 | 0.2 | 0 | n/a |
 | Polearms (spear) | the Canopy Talon (miniboss) | 97.7 | 103.5 | 60 to 90 | 28 | 1425 | 0 | 0.4 | 0 | n/a |
 | Polearms (spear) | the Veiled Stag (boss) | never | never | 180 to 300 | 98 | 1254 | 0 | 6.5 | 19 | n/a |
@@ -207,6 +209,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Heavy Arms (maul) | the Mothwife (miniboss) | 104.7 | 110.0 | 60 to 90 | 75 | 1126 | 0 | 5.5 | 8 | n/a |
 | Heavy Arms (maul) | the Sea Hag's Crab (miniboss) | 97.6 | 110.7 | 60 to 90 | 94 | 886 | 0 | 6.3 | 17 | n/a |
 | Heavy Arms (maul) | the Drowned Captain (miniboss) | never | never | 60 to 90 | 100 | 671 | 0 | 7.0 | 20 | n/a |
+| Heavy Arms (maul) | the Razorbeak Queen (miniboss) | 99.8 | 107.2 | 60 to 90 | 74 | 815 | 0 | 5.2 | 8 | n/a |
 | Heavy Arms (maul) | Mother Gloom (miniboss) | 105.2 | 114.3 | 60 to 90 | 77 | 1570 | 0 | 5.5 | 8 | n/a |
 | Heavy Arms (maul) | the Canopy Talon (miniboss) | 108.1 | 194.7 | 60 to 90 | 82 | 1643 | 0 | 5.8 | 10 | n/a |
 | Heavy Arms (maul) | the Veiled Stag (boss) | never | never | 180 to 300 | 87 | 611 | 0 | 6.4 | 12 | n/a |
@@ -280,6 +283,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Archery (bow) | the Mothwife (miniboss) | 108.3 | 115.7 | 60 to 90 | 32 | 1619 | 0 | 0.4 | 0 | n/a |
 | Archery (bow) | the Sea Hag's Crab (miniboss) | 67.4 | 74.6 | 60 to 90 | 19 | 430 | 0 | 0.5 | 0 | n/a |
 | Archery (bow) | the Drowned Captain (miniboss) | 63.7 | 65.2 | 60 to 90 | 39 | 374 | 0 | 1.4 | 0 | n/a |
+| Archery (bow) | the Razorbeak Queen (miniboss) | 97.7 | 104.6 | 60 to 90 | 25 | 1231 | 0 | 0.3 | 0 | n/a |
 | Archery (bow) | Mother Gloom (miniboss) | 70.2 | 72.6 | 60 to 90 | 21 | 712 | 0 | 0.3 | 0 | n/a |
 | Archery (bow) | the Canopy Talon (miniboss) | 73.2 | 75.7 | 60 to 90 | 25 | 734 | 0 | 0.0 | 0 | n/a |
 | Archery (bow) | the Veiled Stag (boss) | never | never | 180 to 300 | 70 | 1355 | 0 | 4.8 | 7 | n/a |
@@ -353,6 +357,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | the Mothwife (miniboss) | 125.1 | 130.9 | 60 to 90 | 34 | 1710 | 0 | 1.4 | 0 | n/a |
 | Unarmed (cloth wraps) | the Sea Hag's Crab (miniboss) | 108.0 | 125.3 | 60 to 90 | 84 | 1228 | 0 | 5.8 | 12 | n/a |
 | Unarmed (cloth wraps) | the Drowned Captain (miniboss) | 125.2 | 125.2 | 60 to 90 | 100 | 1035 | 0 | 7.0 | 19 | n/a |
+| Unarmed (cloth wraps) | the Razorbeak Queen (miniboss) | 103.2 | 164.7 | 60 to 90 | 47 | 900 | 0 | 1.7 | 1 | n/a |
 | Unarmed (cloth wraps) | Mother Gloom (miniboss) | 129.0 | 131.6 | 60 to 90 | 83 | 1947 | 0 | 5.6 | 11 | n/a |
 | Unarmed (cloth wraps) | the Canopy Talon (miniboss) | 141.4 | 153.5 | 60 to 90 | 74 | 2371 | 0 | 5.2 | 6 | n/a |
 | Unarmed (cloth wraps) | the Veiled Stag (boss) | never | never | 180 to 300 | 66 | 996 | 0 | 3.9 | 10 | n/a |
@@ -426,6 +431,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | the Mothwife (miniboss) | 113.3 | 122.4 | 60 to 90 | 47 | 1430 | 378 | 2.4 | 1 | n/a |
 | Ember (fire) | the Sea Hag's Crab (miniboss) | 97.9 | 131.0 | 60 to 90 | 81 | 1051 | 312 | 6.7 | 11 | n/a |
 | Ember (fire) | the Drowned Captain (miniboss) | never | never | 60 to 90 | 100 | 890 | 205 | 7.0 | 20 | n/a |
+| Ember (fire) | the Razorbeak Queen (miniboss) | 106.2 | 176.4 | 60 to 90 | 48 | 1013 | 416 | 3.3 | 2 | n/a |
 | Ember (fire) | Mother Gloom (miniboss) | 122.7 | 130.7 | 60 to 90 | 58 | 2150 | 568 | 6.5 | 2 | n/a |
 | Ember (fire) | the Canopy Talon (miniboss) | 127.3 | 135.1 | 60 to 90 | 69 | 1994 | 537 | 7.1 | 6 | n/a |
 | Ember (fire) | the Veiled Stag (boss) | 236.8 | 239.9 | 180 to 300 | 64 | 1340 | 619 | 7.5 | 9 | n/a |
@@ -499,6 +505,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | the Mothwife (miniboss) | 167.3 | 184.4 | 60 to 90 | 44 | 2191 | 252 | 3.0 | 3 | n/a |
 | Tide (water) | the Sea Hag's Crab (miniboss) | 109.4 | 178.7 | 60 to 90 | 83 | 1164 | 306 | 6.2 | 12 | n/a |
 | Tide (water) | the Drowned Captain (miniboss) | never | never | 60 to 90 | 100 | 950 | 289 | 8.1 | 20 | n/a |
+| Tide (water) | the Razorbeak Queen (miniboss) | 138.1 | 157.3 | 60 to 90 | 55 | 1343 | 215 | 3.0 | 4 | n/a |
 | Tide (water) | Mother Gloom (miniboss) | 142.7 | 152.6 | 60 to 90 | 78 | 2230 | 541 | 6.5 | 7 | n/a |
 | Tide (water) | the Canopy Talon (miniboss) | 133.7 | 142.5 | 60 to 90 | 60 | 2054 | 430 | 4.5 | 2 | n/a |
 | Tide (water) | the Veiled Stag (boss) | 232.3 | 232.3 | 180 to 300 | 81 | 1301 | 532 | 6.0 | 12 | n/a |
@@ -572,6 +579,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Stone (earth) | the Mothwife (miniboss) | 114.3 | 124.5 | 60 to 90 | 42 | 1406 | 354 | 1.9 | 2 | n/a |
 | Stone (earth) | the Sea Hag's Crab (miniboss) | 109.0 | 128.1 | 60 to 90 | 73 | 1316 | 344 | 5.8 | 8 | n/a |
 | Stone (earth) | the Drowned Captain (miniboss) | 120.6 | 120.6 | 60 to 90 | 98 | 991 | 222 | 7.0 | 19 | n/a |
+| Stone (earth) | the Razorbeak Queen (miniboss) | 108.7 | 115.3 | 60 to 90 | 52 | 1011 | 330 | 2.5 | 2 | n/a |
 | Stone (earth) | Mother Gloom (miniboss) | 122.7 | 130.3 | 60 to 90 | 53 | 2169 | 389 | 4.3 | 1 | n/a |
 | Stone (earth) | the Canopy Talon (miniboss) | 128.2 | 186.8 | 60 to 90 | 61 | 2349 | 443 | 5.8 | 2 | n/a |
 | Stone (earth) | the Veiled Stag (boss) | 224.4 | 224.4 | 180 to 300 | 77 | 1008 | 373 | 5.9 | 12 | n/a |
@@ -650,6 +658,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Blades (sword) | the Mothwife (miniboss) | 71.7 | 77.1 | 60 to 90 | 25 | 945 | 0 | 0.0 | 0 | ok |
 | Blades (sword) | the Sea Hag's Crab (miniboss) | 72.7 | 83.6 | 60 to 90 | 62 | 943 | 0 | 2.0 | 1 | ok |
 | Blades (sword) | the Drowned Captain (miniboss) | 74.8 | 77.7 | 60 to 90 | 88 | 1009 | 0 | 5.6 | 3 | ok |
+| Blades (sword) | the Razorbeak Queen (miniboss) | 67.7 | 130.3 | 60 to 90 | 25 | 624 | 0 | 0.1 | 0 | ok |
 | Blades (sword) | Mother Gloom (miniboss) | 73.9 | 78.2 | 60 to 90 | 38 | 1269 | 0 | 0.5 | 0 | ok |
 | Blades (sword) | the Canopy Talon (miniboss) | 77.3 | 82.6 | 60 to 90 | 36 | 1301 | 0 | 0.1 | 0 | ok |
 | Blades (sword) | the Veiled Stag (boss) | 199.7 | 221.7 | 180 to 300 | 84 | 1574 | 0 | 5.0 | 7 | ok |
@@ -723,6 +732,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Polearms (spear) | the Mothwife (miniboss) | 61.6 | 67.3 | 60 to 90 | 27 | 828 | 0 | 0.1 | 0 | ok |
 | Polearms (spear) | the Sea Hag's Crab (miniboss) | 60.9 | 65.3 | 60 to 90 | 17 | 798 | 0 | 0.1 | 0 | ok |
 | Polearms (spear) | the Drowned Captain (miniboss) | 59.9 | 62.5 | 60 to 90 | 64 | 715 | 0 | 1.6 | 0 | ok |
+| Polearms (spear) | the Razorbeak Queen (miniboss) | 57.5 | 62.9 | 60 to 90 | 36 | 663 | 0 | 0.8 | 0 | listed |
 | Polearms (spear) | Mother Gloom (miniboss) | 57.9 | 61.1 | 60 to 90 | 15 | 898 | 0 | 0.0 | 0 | listed |
 | Polearms (spear) | the Canopy Talon (miniboss) | 59.6 | 64.1 | 60 to 90 | 15 | 913 | 0 | 0.0 | 0 | ok |
 | Polearms (spear) | the Veiled Stag (boss) | never | never | 180 to 300 | 111 | 1596 | 0 | 6.9 | 18 | listed |
@@ -796,6 +806,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Heavy Arms (maul) | the Mothwife (miniboss) | 87.5 | 95.7 | 60 to 90 | 45 | 1068 | 0 | 1.8 | 0 | ok |
 | Heavy Arms (maul) | the Sea Hag's Crab (miniboss) | 84.3 | 95.4 | 60 to 90 | 72 | 1139 | 0 | 4.7 | 6 | ok |
 | Heavy Arms (maul) | the Drowned Captain (miniboss) | 83.8 | 87.5 | 60 to 90 | 95 | 954 | 0 | 7.0 | 15 | ok |
+| Heavy Arms (maul) | the Razorbeak Queen (miniboss) | 82.9 | 90.9 | 60 to 90 | 58 | 800 | 0 | 3.5 | 1 | ok |
 | Heavy Arms (maul) | Mother Gloom (miniboss) | 89.8 | 99.7 | 60 to 90 | 49 | 1533 | 0 | 2.5 | 0 | ok |
 | Heavy Arms (maul) | the Canopy Talon (miniboss) | 91.0 | 103.6 | 60 to 90 | 56 | 1449 | 0 | 2.9 | 0 | listed |
 | Heavy Arms (maul) | the Veiled Stag (boss) | 216.3 | 234.6 | 180 to 300 | 79 | 791 | 0 | 5.7 | 12 | ok |
@@ -869,6 +880,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Archery (bow) | the Mothwife (miniboss) | 63.7 | 68.0 | 60 to 90 | 21 | 955 | 0 | 0.0 | 0 | ok |
 | Archery (bow) | the Sea Hag's Crab (miniboss) | 41.6 | 45.7 | 60 to 90 | 10 | 293 | 0 | 0.1 | 0 | listed |
 | Archery (bow) | the Drowned Captain (miniboss) | 39.6 | 41.4 | 60 to 90 | 18 | 240 | 0 | 0.0 | 0 | listed |
+| Archery (bow) | the Razorbeak Queen (miniboss) | 58.8 | 70.0 | 60 to 90 | 22 | 651 | 0 | 0.0 | 0 | listed |
 | Archery (bow) | Mother Gloom (miniboss) | 41.7 | 45.5 | 60 to 90 | 16 | 409 | 0 | 0.0 | 0 | listed |
 | Archery (bow) | the Canopy Talon (miniboss) | 45.1 | 49.1 | 60 to 90 | 13 | 468 | 0 | 0.0 | 0 | listed |
 | Archery (bow) | the Veiled Stag (boss) | 181.5 | 182.6 | 180 to 300 | 77 | 1396 | 0 | 3.1 | 2 | ok |
@@ -942,6 +954,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | the Mothwife (miniboss) | 68.0 | 74.0 | 60 to 90 | 23 | 949 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | the Sea Hag's Crab (miniboss) | 66.0 | 76.6 | 60 to 90 | 54 | 928 | 0 | 0.7 | 0 | ok |
 | Unarmed (cloth wraps) | the Drowned Captain (miniboss) | 64.8 | 70.4 | 60 to 90 | 89 | 948 | 0 | 5.6 | 4 | ok |
+| Unarmed (cloth wraps) | the Razorbeak Queen (miniboss) | 59.7 | 107.9 | 60 to 90 | 24 | 563 | 0 | 0.2 | 0 | ok |
 | Unarmed (cloth wraps) | Mother Gloom (miniboss) | 67.9 | 76.0 | 60 to 90 | 23 | 1295 | 0 | 0.0 | 0 | ok |
 | Unarmed (cloth wraps) | the Canopy Talon (miniboss) | 81.0 | 91.7 | 60 to 90 | 37 | 1549 | 0 | 0.5 | 0 | ok |
 | Unarmed (cloth wraps) | the Veiled Stag (boss) | 171.4 | 194.2 | 180 to 300 | 68 | 1244 | 0 | 3.3 | 3 | listed |
@@ -1015,6 +1028,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Ember (fire) | the Mothwife (miniboss) | 103.8 | 118.6 | 60 to 90 | 26 | 1400 | 582 | 2.8 | 0 | listed |
 | Ember (fire) | the Sea Hag's Crab (miniboss) | 90.3 | 163.2 | 60 to 90 | 59 | 1230 | 591 | 6.8 | 2 | ok |
 | Ember (fire) | the Drowned Captain (miniboss) | 90.5 | 93.5 | 60 to 90 | 82 | 1205 | 466 | 7.8 | 8 | ok |
+| Ember (fire) | the Razorbeak Queen (miniboss) | 83.1 | 154.1 | 60 to 90 | 44 | 823 | 490 | 3.3 | 0 | ok |
 | Ember (fire) | Mother Gloom (miniboss) | 103.4 | 110.4 | 60 to 90 | 49 | 1748 | 835 | 7.9 | 0 | listed |
 | Ember (fire) | the Canopy Talon (miniboss) | 97.3 | 119.1 | 60 to 90 | 42 | 1705 | 696 | 6.5 | 0 | listed |
 | Ember (fire) | the Veiled Stag (boss) | 225.8 | 228.6 | 180 to 300 | 81 | 1620 | 1031 | 11.8 | 11 | ok |
@@ -1088,6 +1102,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Tide (water) | the Mothwife (miniboss) | 111.2 | 122.6 | 60 to 90 | 34 | 1465 | 522 | 1.9 | 0 | listed |
 | Tide (water) | the Sea Hag's Crab (miniboss) | 87.5 | 98.6 | 60 to 90 | 59 | 1089 | 470 | 6.0 | 2 | ok |
 | Tide (water) | the Drowned Captain (miniboss) | 93.0 | 107.6 | 60 to 90 | 85 | 1185 | 506 | 8.8 | 10 | listed |
+| Tide (water) | the Razorbeak Queen (miniboss) | 101.3 | 232.6 | 60 to 90 | 37 | 1111 | 546 | 2.4 | 0 | listed |
 | Tide (water) | Mother Gloom (miniboss) | 107.0 | 119.0 | 60 to 90 | 52 | 1840 | 689 | 6.3 | 0 | listed |
 | Tide (water) | the Canopy Talon (miniboss) | 98.2 | 110.4 | 60 to 90 | 38 | 1661 | 608 | 4.1 | 0 | listed |
 | Tide (water) | the Veiled Stag (boss) | 209.8 | 226.2 | 180 to 300 | 73 | 1567 | 967 | 10.0 | 8 | ok |
@@ -1161,6 +1176,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Stone (earth) | the Mothwife (miniboss) | 82.3 | 90.5 | 60 to 90 | 27 | 1069 | 272 | 1.1 | 0 | ok |
 | Stone (earth) | the Sea Hag's Crab (miniboss) | 85.5 | 130.2 | 60 to 90 | 50 | 1141 | 286 | 3.2 | 1 | ok |
 | Stone (earth) | the Drowned Captain (miniboss) | 88.1 | 92.2 | 60 to 90 | 79 | 1161 | 253 | 6.9 | 7 | ok |
+| Stone (earth) | the Razorbeak Queen (miniboss) | 81.2 | 146.2 | 60 to 90 | 25 | 751 | 258 | 0.6 | 0 | ok |
 | Stone (earth) | Mother Gloom (miniboss) | 90.6 | 96.1 | 60 to 90 | 40 | 1604 | 298 | 1.2 | 0 | ok |
 | Stone (earth) | the Canopy Talon (miniboss) | 94.5 | 151.5 | 60 to 90 | 42 | 1646 | 323 | 2.2 | 0 | listed |
 | Stone (earth) | the Veiled Stag (boss) | 198.6 | 239.1 | 180 to 300 | 68 | 1429 | 515 | 5.6 | 6 | ok |
@@ -1313,6 +1329,9 @@ The first map does not make a character ready by itself. These are what the outs
 - `archery|creature.sea_hags_crab`: A bow stands off a chaser with a short reach, and the crab walks slowly on dry sand: about 42 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.
 - `archery|creature.drowned_captain`: A bow stands off a swordsman whose deck slides him about: about 40 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.
 - `tide|creature.drowned_captain`: Splash is a short arc and the captain closes on the caster between tips: about 93 s against a 60 to 90 s band, 3 s past the give. The same case as the Thornling. Retune casters (open).
+- `polearms|creature.razorbeak_queen`: The spear outreaches a diver and strikes at the top of every stoop: about 58 s, just under a 60 to 90 s band. Raising her Health to lift it pushes Tide and the maul over.
+- `archery|creature.razorbeak_queen`: A bow shoots a flyer on every dive and is never under it: about 59 s, just under the band, as with the Canopy Talon.
+- `tide|creature.razorbeak_queen`: Splash is a short arc and a diver is out of reach between stoops, and less knockback lets her close: about 101 s against a 60 to 90 s band. Retune casters (open).
 - `ember|creature.coilback`: Less knockback lets the Coilback reach the caster: about 53 s against a 20 to 40 s band. The same case as the Thornling.
 - `heavy|creature.coilback`: The maul swings late at a fast serpent: about 43 s against a 20 to 40 s band.
 - `polearms|creature.reef_shark`: The spear outreaches a circling skirmisher that closes to bite: about 17.6 s against a 20 to 40 s band.

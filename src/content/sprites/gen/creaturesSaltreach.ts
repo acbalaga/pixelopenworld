@@ -228,6 +228,14 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     doubled(
       crabMaker('creature.sea_hags_crab', { body: [44, 45, 46, 47], claw: [28, 29, 30, 31] }),
     ),
+    // The Razorbeak Queen: a razorbeak half again the size, in pale stone with a gold beak.
+    birdMaker('creature.razorbeak_queen', {
+      size: 24,
+      body: [20, 21, 22, 23],
+      wing: [16, 17, 18, 19],
+      beak: 46,
+      crest: true,
+    }),
     // The Drowned Captain: a taller drowned figure in kelp and bone.
     figureMaker('creature.drowned_captain', {
       figure: 'bones',

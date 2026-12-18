@@ -341,6 +341,9 @@ function coastMilestone(): StampV2 {
   return b.toStamp('coast_milestone');
 }
 
+/** The planked landing on the largest stack: the Stacks' mouth (POW-M8-06 part B2). */
+export const STACKS_HATCH = { x: 11, y: 12 } as const;
+
 /** The Shrieking Stacks (regions/03 section 3): a cluster of stacks standing off Gullrock. */
 function shriekingStacks(): StampV2 {
   const b = new StampBuilder(24, 20);
@@ -360,6 +363,7 @@ function shriekingStacks(): StampV2 {
     b.object(x, y, 'tile.sea_stack');
     b.object(x, y + 1, 'tile.sea_stack');
   }
+  b.ground(STACKS_HATCH.x, STACKS_HATCH.y, Terrain.Planks);
   return b.toStamp('shrieking_stacks');
 }
 

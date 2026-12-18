@@ -18,6 +18,8 @@ import { lanternMothSystem } from './systems/lanternMoths';
 import { streamSystem } from './world/stream';
 import { tideSystem } from './tide';
 import { sluiceSystem } from './sluice';
+import { gustSystem } from './systems/gust';
+import { moverSystem } from './systems/mover';
 import { tiltSystem } from './systems/tilt';
 import { seaSystem } from './sea';
 import { swimSystem } from './swim';
@@ -100,6 +102,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   seaSystem,
   fixturesSystem,
   tiltSystem,
+  gustSystem,
+  moverSystem,
   bossSystem,
   dungeonSystem,
   snareSystem,
