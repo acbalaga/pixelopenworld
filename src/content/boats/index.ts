@@ -25,6 +25,7 @@ export const DOCKS: readonly Dock[] = [
   { id: 'twins_beach', kind: 'landing', region: 'saltreach', x: 334, y: 145 },
   { id: 'wreck_isle_beach', kind: 'landing', region: 'saltreach', x: 311, y: 212 },
   { id: 'gannet_ledge', kind: 'landing', region: 'saltreach', x: 273, y: 276 },
+  { id: 'bell_buoy_beach', kind: 'landing', region: 'saltreach', x: 293, y: 165 },
 ];
 
 export const DOCK_BY_ID: Readonly<Record<string, Dock>> = Object.fromEntries(

@@ -23,6 +23,7 @@ import {
 } from '../../stamps/portBrine';
 import { SALTREACH_BUILT } from '../../dungeons/registry';
 import { TIDEWELL_BANDS, TIDEWELL_BUILT } from '../../dungeons/saltreach';
+import { BELL_BUOY, SR_MINI_MOUTHS } from '../../dungeons/saltreachMinis';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
 
@@ -35,7 +36,7 @@ import { CHUNKS, ZONE_OF } from './zones';
  */
 
 /** Chunk rows in the region: 12 of land and sea, and 4 under them for the dungeons (POW-M8-06). */
-const ROWS = 21;
+const ROWS = 24;
 
 /** Biome by sketch letter (see `biomeLegend`). */
 const BIOME_OF: Record<string, string> = {
@@ -191,6 +192,7 @@ export const SALTREACH_DOCK_SITES = {
   twins_beach: { x: 334, y: 145 },
   wreck_isle_beach: { x: 311, y: 212 },
   gannet_ledge: { x: 273, y: 276 },
+  bell_buoy_beach: { x: 293, y: 165 },
 } as const;
 
 const P = AT.portBrine;
@@ -257,6 +259,8 @@ const placements: Placement[] = [
   stamp('salt_mine_mouth', AT.saltMine),
   stamp('wyrmstair_foot', AT.wyrmstairFoot),
   stamp('ironvale_yard', AT.ironvaleYard),
+  stamp('bell_buoy', { x: BELL_BUOY.x, y: BELL_BUOY.y }),
+  ...Object.values(SR_MINI_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
   stamp('goat_path', AT.goatPath),
   stamp('twins', AT.twins),
   stamp('wreck_isle', AT.wreckIsle),
@@ -322,6 +326,11 @@ function tideMask(bio: readonly string[]): string[] {
   for (const [id, n] of Object.entries(nodes))
     if (!(CAUSEWAY_NODES as readonly string[]).includes(id)) keep.add(cellOf(n));
   keep.add(cellOf(nodes.pb_s));
+  // A mini-dungeon's mouth is dry at every tide.
+  for (const m of Object.values(SR_MINI_MOUTHS)) {
+    keep.add(cellOf({ x: m.x, y: m.y }));
+    keep.add(cellOf({ x: m.x + 2, y: m.y + 1 }));
+  }
   const out: string[] = [];
   for (let y = 0; y < rows; y++) {
     let r = '';

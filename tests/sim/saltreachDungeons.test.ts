@@ -31,6 +31,7 @@ describe('the Tidewell and the Wreck of the Merrow', () => {
       'dungeon.merrow',
       'dungeon.stacks',
       'dungeon.wyrmstair',
+      ...Array.from({ length: 12 }, (_v, i) => `dungeon.sm${i + 1}`),
     ]);
     for (const d of SALTREACH_BUILT) expect(validateDungeon(d.def), d.def.id).toEqual([]);
     for (const [boss, creature, dungeon] of [
@@ -613,5 +614,46 @@ describe('the Wyrmstair and the Feeding Pool', () => {
     const still = x();
     for (let i = 0; i < 100; i++) moverSystem(s);
     expect(x()).toBe(still);
+  });
+});
+
+describe('the twelve mini-dungeons', () => {
+  it('each is a mini, passes the validator, has a mouth in the open world and a chest', async () => {
+    const { SR_MINIS, SR_MINI_MOUTHS, srMouthPortal } =
+      await import('../../src/content/world/dungeons/saltreachMinis');
+    expect(SR_MINIS).toHaveLength(12);
+    const portals = new Set<string>();
+    for (const d of SR_MINIS) {
+      expect(d.def.mini, d.def.id).toBe(true);
+      expect(d.def.region).toBe('saltreach');
+      expect(validateDungeon(d.def), d.def.id).toEqual([]);
+      const n = d.def.id.replace('dungeon.', '');
+      expect(SR_MINI_MOUTHS[n], n).toBeDefined();
+      const at = srMouthPortal(n);
+      portals.add(`${at.x},${at.y}`);
+      expect(FIXTURES[`fixture.${n}_mouth`]?.type).toBe('portal');
+      expect(FIXTURES[`fixture.${n}_chest`]?.type, n).toBe('chest');
+    }
+    expect(portals.size).toBe(12);
+  });
+
+  it('the tunnel (sm4) and the chapel (sm7) open at low tide, the grotto (sm6) at high', () => {
+    expect(FIXTURES['fixture.sm4_tide_gate']?.tideGate).toEqual({ band: 4, opensWhen: 'dry' });
+    expect(FIXTURES['fixture.sm7_tide_gate']?.tideGate).toEqual({ band: 6, opensWhen: 'dry' });
+    expect(FIXTURES['fixture.sm6_tide_gate']?.tideGate).toEqual({ band: 4, opensWhen: 'flooded' });
+  });
+
+  it('the Bell Buoy is reached by a boat landing and the Crab Warren by Gannet Rock', async () => {
+    const { DOCK_BY_ID } = await import('../../src/content/boats');
+    const { BELL_BUOY, srMouthPortal } =
+      await import('../../src/content/world/dungeons/saltreachMinis');
+    const landing = DOCK_BY_ID['bell_buoy_beach']!;
+    expect(landing.kind).toBe('landing');
+    expect({ x: landing.x, y: landing.y }).toEqual({
+      x: BELL_BUOY.x + BELL_BUOY.landing.x,
+      y: BELL_BUOY.y + BELL_BUOY.landing.y,
+    });
+    expect(Math.abs(srMouthPortal('sm10').y - landing.y)).toBeLessThan(5);
+    expect(srMouthPortal('sm8').x).toBeGreaterThan(264);
   });
 });

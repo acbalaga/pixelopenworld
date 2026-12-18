@@ -4,6 +4,7 @@ import { DEEPS_BUILT } from './deeps';
 import { THORNWALL_BUILT } from './thornwall';
 import { UNDERMILL_BUILT } from './undermill';
 import { SALTREACH_MAIN_DUNGEONS } from './saltreach';
+import { SR_MINIS } from './saltreachMinis';
 import { WHISPERWOOD_MAIN_DUNGEONS } from './whisperwood';
 import { WW_MINIS } from './whisperwoodMinis';
 
@@ -20,7 +21,7 @@ export const BUILT_DUNGEONS = [
 export const WHISPERWOOD_BUILT = [...WHISPERWOOD_MAIN_DUNGEONS, ...WW_MINIS] as const;
 
 /** Saltreach's dungeons (POW-M8-06 part B1): the Tidewell and the Wreck of the Merrow so far. */
-export const SALTREACH_BUILT = [...SALTREACH_MAIN_DUNGEONS] as const;
+export const SALTREACH_BUILT = [...SALTREACH_MAIN_DUNGEONS, ...SR_MINIS] as const;
 
 /** Every built dungeon of every region. */
 export const ALL_BUILT_DUNGEONS = [

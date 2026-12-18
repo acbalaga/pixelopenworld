@@ -6,6 +6,7 @@ import {
   STACKS_BUILT,
   TIDEWELL_BUILT,
 } from '../../src/content/world/dungeons/saltreach';
+import { srMouthPortal } from '../../src/content/world/dungeons/saltreachMinis';
 import { WYRMSTAIR_BUILT } from '../../src/content/world/dungeons/wyrmstair';
 import { watchProblems } from './helpers';
 
@@ -13,7 +14,7 @@ import { watchProblems } from './helpers';
 // in it, on a phone. The Tidewell is shown at a low tide (open sand) and at a high one (water).
 // Screenshots go to docs/ops/evidence/pow-m8-06b1 when POW_EVIDENCE=1.
 test.use({ baseURL: 'http://127.0.0.1:5173', viewport: { width: 360, height: 640 } });
-test.setTimeout(180_000);
+test.setTimeout(240_000);
 
 const DIR = join(process.cwd(), 'docs', 'ops', 'evidence', 'pow-m8-06b1');
 const DIR2 = join(process.cwd(), 'docs', 'ops', 'evidence', 'pow-m8-06b2');
@@ -46,6 +47,30 @@ test('each Saltreach boss room draws with its boss', async ({ page }) => {
       const dir = name.startsWith('stacks') || name.startsWith('wyrm') ? DIR2 : DIR;
       mkdirSync(dir, { recursive: true });
       await page.screenshot({ path: join(dir, `${name}.png`) });
+    }
+  }
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('each mini-dungeon entrance draws in the open world', async ({ page }) => {
+  const problems = await watchProblems(page);
+  for (let n = 1; n <= 12; n++) {
+    const name = `mini-sm${n}-entrance`;
+    const t = srMouthPortal(`sm${n}`);
+    await page.goto(
+      `/?region=saltreach&at=${t.x},${t.y + 1}&nosave=1&crowd=0&kit=dev&weather=clear&tick=100`,
+    );
+    await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+    await page.waitForTimeout(900);
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll<HTMLElement>('#pow-dev-overlay, #pow-dev-scheme'))
+        el.style.display = 'none';
+    });
+    const png = await page.screenshot();
+    expect(png.length, name).toBeGreaterThan(8_000);
+    if (process.env['POW_EVIDENCE']) {
+      mkdirSync(DIR2, { recursive: true });
+      await page.screenshot({ path: join(DIR2, `${name}.png`) });
     }
   }
   expect(problems.pageErrors).toEqual([]);

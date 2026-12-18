@@ -20,6 +20,7 @@ export const BOAT_STRINGS = {
     twins_beach: 'Twins beach',
     wreck_isle_beach: 'Wreck Isle beach',
     gannet_ledge: 'Gannet ledge',
+    bell_buoy_beach: 'Bell Buoy beach',
   },
   notBuilt: 'Not built. Needs Woodworking {rank}.',
   needs: 'Needs: {list}.',

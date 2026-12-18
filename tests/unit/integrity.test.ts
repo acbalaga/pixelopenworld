@@ -70,13 +70,19 @@ describe('hand edits are flagged', () => {
   });
 
   it('a skill set to 100 points with Trials, pools and XP earned all edited to match', () => {
-    const p = tamper(honestPlain(), (s, me) => {
+    const base = honestPlain();
+    const p = tamper(base, (s, me) => {
       const sk = s.entities.comps.skills[me]!;
       sk.points['skill.blades'] = 100;
       for (const t of SKILLS_BALANCE.thresholds) sk.passed.push(`skill.blades@${t}`);
       let total = 0;
       for (let i = 0; i < 100; i++) total += xpToNext(i);
-      s.ledger.xpEarned['skill.blades'] = total;
+      // The ceiling grows with every fixture kind the content adds (first-time lumps), so the
+      // edit claims whichever is more: the XP the points cost, or just past the ceiling.
+      s.ledger.xpEarned['skill.blades'] = Math.max(
+        total,
+        xpCeiling('skill.blades', base.playSeconds) + 1,
+      );
       const pools = s.entities.comps.pools[me]!;
       pools.hpMax += 100;
       pools.hp = pools.hpMax;

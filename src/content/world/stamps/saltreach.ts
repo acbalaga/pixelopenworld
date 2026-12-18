@@ -205,7 +205,8 @@ function saltMineMouth(): StampV2 {
   b.object(8, 1, 'tile.rock');
   b.object(1, 1, 'tile.pan_edge');
   b.object(7, 1, 'tile.pan_edge');
-  b.object(4, 2, 'tile.sealed_gate');
+  // The mine's door, a planked threshold: the mouth of m3 (POW-M8-06 part B2c).
+  b.ground(4, 2, Terrain.Planks);
   b.object(2, 3, 'tile.sign_post');
   b.object(6, 4, 'tile.salt_heap');
   return b.toStamp('salt_mine_mouth');
@@ -333,6 +334,8 @@ function gannetRock(): StampV2 {
   ] as const)
     b.object(x, y, 'tile.gull_perch');
   b.object(4, 10, 'tile.rock');
+  // The hatch down into the Crab Warren (m8, POW-M8-06 part B2c).
+  b.ground(7, 6, Terrain.Planks);
   return b.toStamp('gannet_rock');
 }
 
@@ -372,6 +375,15 @@ function shriekingStacks(): StampV2 {
   return b.toStamp('shrieking_stacks');
 }
 
+/** The Bell Buoy's islet (POW-M8-06 part B2c): a sand rock with a planked hatch, reached only by boat. */
+function bellBuoy(): StampV2 {
+  const b = new StampBuilder(7, 7);
+  for (let y = 0; y < 7; y++)
+    for (let x = 0; x < 7; x++) if ((x - 3) ** 2 + (y - 3) ** 2 <= 9) b.ground(x, y, Terrain.Sand);
+  b.ground(3, 2, Terrain.Planks);
+  return b.toStamp('bell_buoy');
+}
+
 /** Ironvale's furnace glow, far on the northern skyline (regions/03 section 7). Light by night only. */
 function farFurnace(): StampV2 {
   const b = new StampBuilder(1, 1);
@@ -394,6 +406,7 @@ export const SALTREACH_STAMPS: StampV2[] = [
   saltMineMouth(),
   wyrmstairFoot(),
   ironvaleYard(),
+  bellBuoy(),
   goatPath(),
   twins(),
   wreckIsle(),
