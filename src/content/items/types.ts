@@ -149,6 +149,8 @@ export interface YieldDef {
   phases?: readonly DayPhase[];
   seasons?: readonly Season[];
   weather?: readonly Weather[];
+  /** Fishing: bites only near low or near high tide. */
+  tide?: 'low' | 'high';
 }
 
 /** The timing of one sweep. A node overrides any part of the default in `balance/items.ts`. */

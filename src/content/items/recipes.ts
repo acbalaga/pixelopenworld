@@ -505,6 +505,7 @@ function fishingNode(id: string, water: Water): NodeDef {
       ...(f.phases ? { phases: f.phases } : {}),
       ...(f.seasons ? { seasons: f.seasons } : {}),
       ...(f.weather ? { weather: f.weather } : {}),
+      ...(f.tide ? { tide: f.tide } : {}),
     })),
     respawn: 3 * MIN,
     fishing: true,

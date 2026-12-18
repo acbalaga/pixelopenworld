@@ -20,6 +20,7 @@ import type { FixtureDef } from '../fixtures';
 import { Terrain } from '../tileset';
 import { defineDungeon, type RoomSpec } from './build';
 import type { DungeonEdge } from './types';
+import { WYRMSTAIR_BUILT } from './wyrmstair';
 
 /** Where each dungeon's grid starts: chunk rows 12 and 13 for the Tidewell, 14 and 15 for the Merrow. */
 export const TIDEWELL_ORIGIN = { x: 0, y: 12 * 32 } as const;
@@ -750,5 +751,10 @@ export const STACKS_BUILT = defineDungeon({
   parts: STACKS_PARTS,
 });
 
-/** Saltreach's dungeons so far (B2 adds the Wyrmstair and the minis). */
-export const SALTREACH_MAIN_DUNGEONS = [TIDEWELL_BUILT, MERROW_BUILT, STACKS_BUILT] as const;
+/** Saltreach's dungeons so far (B2c adds the minis). */
+export const SALTREACH_MAIN_DUNGEONS = [
+  TIDEWELL_BUILT,
+  MERROW_BUILT,
+  STACKS_BUILT,
+  WYRMSTAIR_BUILT,
+] as const;

@@ -20,4 +20,4 @@ export const SR_DUNGEON_SPAWNS: readonly string[] = [
 ];
 
 /** Each dungeon boss's spawner in its arena. */
-export const SR_BOSS_SPAWNS: readonly string[] = ['spawner.tdw_crab', 'spawner.mr_captain', 'spawner.sk_queen'];
+export const SR_BOSS_SPAWNS: readonly string[] = ['spawner.tdw_crab', 'spawner.mr_captain', 'spawner.sk_queen', 'spawner.wy_coil'];

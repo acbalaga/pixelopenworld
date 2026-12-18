@@ -6,7 +6,7 @@ import { MERROW_BUILT, TIDEWELL_BUILT } from '../../src/content/world/dungeons/s
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { createAvatar } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
-import { addItem, countItem } from '../../src/sim/items';
+import { addItem, countItem, removeItem } from '../../src/sim/items';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import { emit } from '../../src/sim/kernel/events';
 import { px } from '../../src/sim/kernel/fixed';
@@ -30,12 +30,14 @@ describe('the Tidewell and the Wreck of the Merrow', () => {
       'dungeon.tidewell',
       'dungeon.merrow',
       'dungeon.stacks',
+      'dungeon.wyrmstair',
     ]);
     for (const d of SALTREACH_BUILT) expect(validateDungeon(d.def), d.def.id).toEqual([]);
     for (const [boss, creature, dungeon] of [
       ['boss.sea_hags_crab', 'creature.sea_hags_crab', 'dungeon.tidewell'],
       ['boss.drowned_captain', 'creature.drowned_captain', 'dungeon.merrow'],
       ['boss.razorbeak_queen', 'creature.razorbeak_queen', 'dungeon.stacks'],
+      ['boss.old_coil', 'creature.old_coil', 'dungeon.wyrmstair'],
     ] as const) {
       expect(BOSSES[boss]?.creature).toBe(creature);
       expect(BOSSES[boss]?.dungeon).toBe(dungeon);
@@ -457,5 +459,159 @@ describe('the Shrieking Stacks', () => {
     kill(s, boss);
     run(5);
     expect(getComp(s.entities, me, 'journal')!.flags).toContain('cleared:boss.razorbeak_queen');
+  });
+});
+
+describe('the Wyrmstair and the Feeding Pool', () => {
+  const addFish = (s: SimState, me: number, items: readonly string[]): void => {
+    for (const it of items) addItem(getComp(s.entities, me, 'inventory')!, it, 1);
+  };
+  const world = async () => {
+    const { stepWorld } = await import('../../src/sim/step');
+    const { createSpawner } = await import('../../src/sim/systems/spawner');
+    const s = createDemoState(5, 0, 'slice');
+    s.world = { solidAt: () => 0 };
+    const me = createAvatar(s, px(20 * TILE), px(20 * TILE));
+    const sp = createSpawner(s, 'spawner.wy_coil', 10 * TILE, 10 * TILE);
+    const pool = spawnFixture(s, 'fixture.wy_pool', 20, 18);
+    const run = (n: number): void => {
+      for (let i = 0; i < n; i++) stepWorld(s, me, { commands: [] });
+    };
+    return { s, me, sp, pool, run };
+  };
+
+  it('has three phases, a fed-and-sung objective, and the same chest for both ends', () => {
+    const b = BOSSES['boss.old_coil']!;
+    expect(b.phases.map((p) => (p.enter as { hpPct: number }).hpPct)).toEqual([100, 66, 33]);
+    expect(b.objective?.steps.map((x) => x.id)).toEqual(['fed', 'sung']);
+    expect(FIXTURES['fixture.wy_chest_boss']?.needsFlag).toBe('cleared:boss.old_coil');
+  });
+
+  it('the pool wants five fish, each with its own tide and weather', async () => {
+    const { POOL_FISH } = await import('../../src/content/world/dungeons/wyrmstairPool');
+    const { FISH } = await import('../../src/content/fishing/fish');
+    expect(POOL_FISH).toHaveLength(5);
+    const seen = new Set<string>();
+    for (const item of POOL_FISH) {
+      const f = FISH.find((x) => x.item === item)!;
+      expect(f.tide, item).toBeDefined();
+      const key = `${f.tide}|${(f.weather ?? []).join()}|${(f.phases ?? []).join()}`;
+      expect(seen.has(key), key).toBe(false);
+      seen.add(key);
+    }
+  });
+
+  it('each pool fish bites at its own tide, weather and hour, and only then', async () => {
+    const { yieldsFor } = await import('../../src/sim/gathering');
+    const { NODES } = await import('../../src/content/items/recipes');
+    const { FISH } = await import('../../src/content/fishing/fish');
+    const { POOL_FISH } = await import('../../src/content/world/dungeons/wyrmstairPool');
+    const { tideState } = await import('../../src/sim/tide');
+    const { dayPhase } = await import('../../src/sim/time');
+    const node = NODES['node.fishing_sea']!;
+    const s = createDemoState(5, 0, 'slice');
+    for (const item of POOL_FISH) {
+      const f = FISH.find((x) => x.item === item)!;
+      let hits = 0;
+      for (const weather of ['clear', 'rain', 'fog', 'storm'] as const) {
+        s.weatherOverride = weather;
+        for (let t = 0; t < 1500000; t += 60) {
+          s.worldTick = t;
+          const bites = yieldsFor(node, s).some((y) => y.item === item);
+          const fits =
+            tideState(t) === f.tide &&
+            (!f.weather || f.weather.includes(weather)) &&
+            (!f.phases || f.phases.includes(dayPhase(t)));
+          if (bites) {
+            expect(fits, `${item} at ${t} in ${weather}`).toBe(true);
+            hits++;
+          }
+        }
+      }
+      expect(hits, item).toBeGreaterThan(0);
+    }
+  });
+
+  it('feeding the pool: skill first, then a fish at a time, and it opens on the fifth', async () => {
+    const { POOL_FISH } = await import('../../src/content/world/dungeons/wyrmstairPool');
+    const { s, me, pool, run } = await world();
+    addFish(s, me, POOL_FISH);
+    const skills = getComp(s.entities, me, 'skills')!;
+    skills.points['skill.fishing'] = 29;
+    flip(s, me, pool);
+    expect(isOpen(s, pool)).toBe(false);
+    expect(countItem(getComp(s.entities, me, 'inventory')!, POOL_FISH[0]!)).toBe(1);
+    skills.points['skill.fishing'] = 30;
+    // Two fish first; the rest are held back until they are caught.
+    const inv = getComp(s.entities, me, 'inventory')!;
+    for (const it of POOL_FISH.slice(2)) expect(removeItem(inv, it, 1)).toBe(true);
+    flip(s, me, pool);
+    expect(getComp(s.entities, pool, 'fixture')!.fed).toEqual([POOL_FISH[0], POOL_FISH[1]]);
+    expect(isOpen(s, pool)).toBe(false);
+    // The same fish is not taken twice.
+    addItem(inv, POOL_FISH[0]!, 1);
+    flip(s, me, pool);
+    expect(countItem(inv, POOL_FISH[0]!)).toBe(1);
+    addFish(s, me, POOL_FISH.slice(2));
+    flip(s, me, pool);
+    expect(isOpen(s, pool)).toBe(true);
+    run(2);
+  });
+
+  it('fed and sung, Old Coil sleeps: the boss resolves by the objective and the chest opens', async () => {
+    const { POOL_FISH, POOL_TILE } = await import('../../src/content/world/dungeons/wyrmstairPool');
+    const { SONG_BY_ID } = await import('../../src/content/festivals/songs');
+    const song = SONG_BY_ID['song.keepers_shanty']!;
+    expect(song.effect).toBe('secret');
+    expect(song.opens).toEqual({
+      flag: 'flag.feeding_shanty',
+      x: POOL_TILE.x,
+      y: POOL_TILE.y,
+      radius: 5,
+    });
+    const { s, me, sp, pool, run } = await world();
+    run(5);
+    const boss = getComp(s.entities, sp, 'spawner')!.members[0]!;
+    expect(boss).toBeDefined();
+    const journal = getComp(s.entities, me, 'journal')!;
+    // The shanty alone is not enough: the pool comes first.
+    journal.flags.push('flag.feeding_shanty');
+    run(5);
+    expect(journal.flags).not.toContain('cleared:boss.old_coil');
+    addFish(s, me, POOL_FISH);
+    getComp(s.entities, me, 'skills')!.points['skill.fishing'] = 30;
+    flip(s, me, pool);
+    run(5);
+    expect(journal.flags).toContain('cleared:boss.old_coil');
+  });
+
+  it('the fight path: Old Coil falls and the same flag is set', async () => {
+    const { kill } = await import('../../src/sim/combat/fighter');
+    const { s, me, sp, run } = await world();
+    run(5);
+    const boss = getComp(s.entities, sp, 'spawner')!.members[0]!;
+    kill(s, boss);
+    run(5);
+    expect(getComp(s.entities, me, 'journal')!.flags).toContain('cleared:boss.old_coil');
+  });
+
+  it('the landing yard gate and the coils answer to the cleared flag', async () => {
+    const { moverSystem } = await import('../../src/sim/systems/mover');
+    const s = createDemoState(5, 0, 'slice');
+    const me = createAvatar(s, px(20 * TILE), px(20 * TILE));
+    const gate = spawnFixture(s, 'fixture.wy_yard_gate_a', 10, 10);
+    const coil = spawnFixture(s, 'fixture.wy_coil_a1', 4, 4);
+    const x = (): number => getComp(s.entities, coil, 'pos')!.x;
+    dungeonSystem(s);
+    expect(isOpen(s, gate)).toBe(false);
+    const x0 = x();
+    for (let i = 0; i < 100; i++) moverSystem(s);
+    expect(x()).toBeGreaterThan(x0);
+    getComp(s.entities, me, 'journal')!.flags.push('cleared:boss.old_coil');
+    dungeonSystem(s);
+    expect(isOpen(s, gate)).toBe(true);
+    const still = x();
+    for (let i = 0; i < 100; i++) moverSystem(s);
+    expect(x()).toBe(still);
   });
 });

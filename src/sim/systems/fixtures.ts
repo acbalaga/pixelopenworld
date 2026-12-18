@@ -260,6 +260,37 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   emit(state.events, { type: 'switchChanged', id, on: f.open });
 }
 
+/**
+ * The Feeding Pool (POW-M8-06 part B2): gives the water one of each fish it wants that the avatar
+ * carries. It takes the fish only once it is fed, so a fish is never lost to a pool already full.
+ */
+function useFeedingPool(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const pool = f ? FIXTURES[f.kind]?.pool : undefined;
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!f || !pool || !inv || f.open) return;
+  if (pointsOf(state, who, pool.skill) < pool.points) {
+    emit(state.events, { type: 'denied', id: who, reason: 'skill' });
+    return;
+  }
+  const fed = (f.fed ??= []);
+  let gave = false;
+  for (const fish of pool.fish) {
+    if (fed.includes(fish) || !removeItem(inv, fish, 1)) continue;
+    fed.push(fish);
+    gave = true;
+    emit(state.events, { type: 'poolFed', id, who, fish, left: pool.fish.length - fed.length });
+  }
+  if (!gave) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  if (fed.length >= pool.fish.length) {
+    f.open = true;
+    emit(state.events, { type: 'poolFilled', id, who });
+  }
+}
+
 /** Climbs a ledge: Athletics and Stamina buy two tiles in the direction the avatar faces. */
 function useLedge(state: SimState, who: EntityId, id: EntityId): void {
   const f = getComp(state.entities, id, 'fixture');
@@ -544,6 +575,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return useResetPost(state, who, target);
     case 'switch':
       return useSwitch(state, who, target);
+    case 'pool':
+      return useFeedingPool(state, who, target);
     case 'ledge':
       return useLedge(state, who, target);
     case 'tablet':

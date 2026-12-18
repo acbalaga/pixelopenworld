@@ -145,5 +145,9 @@ export const FESTIVAL_STRINGS = {
     'song.drumline': { name: 'Drumline', desc: 'A steady roll for a party on the road.' },
     'song.bell_toll': { name: 'Bell Toll', desc: 'Low notes, spaced like a slow bell.' },
     'song.noon_round': { name: 'Noon Round', desc: 'A round that wants a bright sky.' },
+    'song.keepers_shanty': {
+      name: "Keepers' Shanty",
+      desc: 'A hauling song. The water seems to know it.',
+    },
   } as Record<string, { name: string; desc: string }>,
 };

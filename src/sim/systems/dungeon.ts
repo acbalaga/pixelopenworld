@@ -279,6 +279,23 @@ function stormGates(state: SimState): void {
   }
 }
 
+/** Flag gates (the landing yard): open for an avatar whose journal holds the flag. */
+function flagGates(state: SimState): void {
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const flag = f ? FIXTURES[f.kind]?.flagGate : undefined;
+    if (!f || !flag) continue;
+    let open = false;
+    for (const who of query(state.entities, 'avatar'))
+      if (getComp(state.entities, who, 'journal')?.flags.includes(flag)) open = true;
+    if (f.open === open) continue;
+    f.open = open;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+  }
+}
+
 /** The sluice is once a visit: leaving the well by any way sets it ready for the next one. */
 function sluices(state: SimState): void {
   for (const e of state.events.list) {
@@ -399,6 +416,7 @@ export function dungeonSystem(state: SimState): void {
   tides(state);
   tideGates(state);
   stormGates(state);
+  flagGates(state);
   sluices(state);
   waters(state);
   vents(state);

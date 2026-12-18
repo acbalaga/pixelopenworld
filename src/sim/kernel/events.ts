@@ -205,6 +205,9 @@ export type SimEvent =
   /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */
   | { type: 'gustBlew'; id: number; dir: number }
   | { type: 'gustCarried'; id: number; who: number }
+  /** The Feeding Pool took a fish (`fish` is its item), and filled when all were in (POW-M8-06 part B2). */
+  | { type: 'poolFed'; id: number; who: number; fish: string; left: number }
+  | { type: 'poolFilled'; id: number; who: number }
   /** A tilting deck settled on a new side: the low side is `to` (POW-M8-06 part B1). */
   | { type: 'deckTilted'; id: number; to: 'port' | 'level' | 'starboard' }
   /** The avatar read a sign (`kind` is the sign's fixture kind). */

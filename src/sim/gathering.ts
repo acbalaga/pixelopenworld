@@ -1,5 +1,5 @@
 import { ITEMS_BALANCE as B } from '../content/balance/items';
-import { entityFlooded } from './tide';
+import { entityFlooded, tideState } from './tide';
 import { recordManual } from './automation/rate';
 import { ITEMS } from '../content/items';
 import { NODES } from '../content/items/recipes';
@@ -68,14 +68,16 @@ export function yieldsFor(def: NodeDef, state: SimState): readonly YieldDef[] {
   const phase = dayPhase(state.worldTick);
   const season = seasonOf(state.worldTick);
   const weather = currentWeather(state);
+  const tide = tideState(state.worldTick);
   const open = def.yields.filter(
     (y) =>
       (!y.phases || y.phases.includes(phase)) &&
       (!y.seasons || y.seasons.includes(season)) &&
-      (!y.weather || y.weather.includes(weather)),
+      (!y.weather || y.weather.includes(weather)) &&
+      (!y.tide || y.tide === tide),
   );
   if (open.length > 0) return open;
-  return def.yields.filter((y) => !y.phases && !y.seasons && !y.weather);
+  return def.yields.filter((y) => !y.phases && !y.seasons && !y.weather && !y.tide);
 }
 
 /** True when the node is ready to work. Respawn counts in world ticks, so it runs while closed. */

@@ -1124,6 +1124,18 @@ function sluice(): SpriteDef {
   });
 }
 
+/** The Feeding Pool: a still dark basin ringed with worn keepers' stone, one fish scale on the water. */
+function feedingPool(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 4, 14, 13, STONE[2]);
+  im.rect(2, 5, 13, 12, STONE[1]);
+  im.rect(3, 6, 12, 11, WATER[0]);
+  im.rect(4, 7, 11, 10, WATER[1]);
+  im.rect(7, 8, 8, 8, WATER[3]);
+  im.rect(1, 13, 14, 14, STONE[0]);
+  return toSprite('prop.feeding_pool', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
 function chest(): SpriteDef {
   const closed = new Img(16, 16);
   closed.rect(2, 6, 13, 14, WOOD[2]);
@@ -1259,6 +1271,7 @@ export function worldSprites(): SpriteDef[] {
     cargoBarrel(),
     ballastLine(),
     sluice(),
+    feedingPool(),
     windFlag(),
     moverPlank(),
     coilSegment(),

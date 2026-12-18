@@ -521,6 +521,8 @@ export interface Fixture {
   /** Gust: the beat index of a gust a Gale technique has cancelled (POW-M8-06 part B2). */
   calm?: number;
   /** Mover: where it is on its path, `i` the waypoint it left, `dir` its way, `s` ticks along the leg, `wait` ticks paused. */
+  /** Pool: the fish items already given (POW-M8-06 part B2). */
+  fed?: string[];
   mv?: { i: number; dir: 1 | -1; s: number; wait: number };
 }
 

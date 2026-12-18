@@ -1,4 +1,5 @@
 import type { Instrument, SongDef } from './types';
+import { POOL_TILE } from '../world/dungeons/wyrmstairPool';
 
 /**
  * The eight songs (POW-M6-10). Tips in towns, party Stamina, calm for creatures, and two that open
@@ -71,6 +72,17 @@ export const SONGS: readonly SongDef[] = [
     points: 12,
     gaps: [1, 2, 1, 2, 1, 1, 1, 2, 1, 1],
     opens: { flag: 'secret.sundial', x: 201, y: 239, radius: 4 },
+  },
+  // The keepers' shanty (POW-M8-06 part B2): the words are on a plaque in the Quiet Hooks hall.
+  // Sung at the Feeding Pool once it is fed, it quiets Old Coil.
+  {
+    id: 'song.keepers_shanty',
+    tier: 3,
+    instrument: 'flute',
+    effect: 'secret',
+    points: 30,
+    gaps: [2, 1, 1, 2, 2, 1, 1, 2, 1, 2],
+    opens: { flag: 'flag.feeding_shanty', x: POOL_TILE.x, y: POOL_TILE.y, radius: 5 },
   },
 ];
 

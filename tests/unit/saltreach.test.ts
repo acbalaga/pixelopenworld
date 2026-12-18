@@ -90,10 +90,10 @@ const canReach = (p: { x: number; y: number }): boolean =>
   from.has((p.y - 1) * W + p.x);
 
 describe('the Saltreach spec (POW-M8-04 part A)', () => {
-  it('is 12 by 18 chunks (12 of land and sea, 6 of rock under it), with six Waystones, no wake points and Harbor Square as its hub', () => {
-    expect(SALTREACH.chunks).toEqual({ w: 12, h: 18 });
-    expect(SALTREACH.biomes).toHaveLength(72);
-    expect(SALTREACH.elevation).toHaveLength(72);
+  it('is 12 by 21 chunks (12 of land and sea, 9 of rock under it), with six Waystones, no wake points and Harbor Square as its hub', () => {
+    expect(SALTREACH.chunks).toEqual({ w: 12, h: 21 });
+    expect(SALTREACH.biomes).toHaveLength(84);
+    expect(SALTREACH.elevation).toHaveLength(84);
     expect(SALTREACH.wakePoints).toEqual([]);
     expect(WAYSTONES.saltreach?.map((w) => w.id)).toEqual([
       'harbor_square',
@@ -110,7 +110,7 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
     const again = bakeRegion(SALTREACH, STAMPS);
     expect([...again.keys()]).toEqual([...files.keys()]);
     for (const [n, v] of files) expect(again.get(n), n).toEqual(v);
-    expect(chunks.size).toBe(216);
+    expect(chunks.size).toBe(252);
     expect(validateRegion(SALTREACH, files)).toEqual([]);
   });
 
@@ -174,6 +174,7 @@ describe('the land, the coast and the way between', () => {
   it('keeps the Wyrmstair and the salt mine shut, and the goat path walkable', () => {
     // The pass above the foot of the stair is behind its sealed gate.
     const gate = { x: AT.wyrmstairFoot.x + 8, y: AT.wyrmstairFoot.y + 3 };
+    // The door at x + 7 is the Wyrmstair's mouth (POW-M8-06 part B2b), a way in; its neighbours stay sealed.
     expect(open(gate.x, gate.y)).toBe(false);
     expect(from.has((gate.y - 3) * W + gate.x)).toBe(false);
     expect(open(AT.saltMine.x + 4, AT.saltMine.y + 2)).toBe(false);

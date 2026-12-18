@@ -215,12 +215,17 @@ function saltMineMouth(): StampV2 {
  * The foot of the Wyrmstair (regions/03 section 7): a planked landing under the pass, the stair's
  * door sealed until POW-M8-06 builds the pass dungeon. 16 wide, the width of the pass.
  */
+export const WYRMSTAIR_DOOR = { x: 7, y: 3 } as const;
 function wyrmstairFoot(): StampV2 {
   const b = new StampBuilder(16, 12);
   b.rect(0, 4, 16, 8, Terrain.Cobble);
   b.rect(5, 0, 6, 4, Terrain.Planks);
   for (let x = 0; x < 16; x++) if (x < 5 || x > 10) b.object(x, 3, 'tile.rock');
-  for (let x = 5; x <= 10; x++) b.object(x, 3, 'tile.sealed_gate');
+  for (let x = 5; x <= 10; x++) if (x !== WYRMSTAIR_DOOR.x) b.object(x, 3, 'tile.sealed_gate');
+  // The stair's door, a planked threshold: the Wyrmstair's mouth (POW-M8-06 part B2b).
+  b.ground(WYRMSTAIR_DOOR.x, WYRMSTAIR_DOOR.y, Terrain.Planks);
+  // The pass above is the stair's, not the open world's: rock shuts it off from the door tile.
+  for (let x = 6; x <= 8; x++) b.object(x, 2, 'tile.rock');
   b.object(4, 3, 'tile.wall_stone_post');
   b.object(11, 3, 'tile.wall_stone_post');
   b.object(3, 6, 'tile.sign_post');

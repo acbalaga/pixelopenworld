@@ -125,6 +125,42 @@ const LIST: CreatureDef[] = [
     ],
     voice: 'screech',
   }),
+  make({
+    id: 'creature.old_coil',
+    name: 'Old Coil',
+    // The pass's old tenant: a serpent as long as the Wyrmstair, quick in water. It strikes from the
+    // pool with long tells, drags its coils across the cave, and last comes up through the flood.
+    temperament: 'territorial',
+    territory: { radius: 180, warnTicks: 60 },
+    archetype: 'chaser',
+    hp: 5000,
+    defense: 22,
+    power: 13,
+    speed: 120,
+    notice: 190,
+    lose: 280,
+    leash: 320,
+    staggerMax: 400,
+    bodyW: 36,
+    bodyH: 24,
+    amphibious: { waterSpeedPct: 130 },
+    attacks: [
+      { attack: 'attack.rock_slam', range: 48, cooldown: 120 },
+      { attack: 'attack.boss_slam', range: 56, cooldown: 140, phase: 1 },
+      { attack: 'attack.boss_charge', range: 140, cooldown: 160, phase: 2 },
+    ],
+    phases: [
+      { hpPct: 66, speedPct: 110 },
+      { hpPct: 33, speedPct: 125 },
+    ],
+    drops: [
+      drop('item.essence_tide', 100, 3, 4),
+      drop('item.bone_shard', 100, 3, 5),
+      drop('item.salt', 100, 6, 8),
+      coin(100, 200, 280),
+    ],
+    voice: 'rattle',
+  }),
 ];
 
 export const SALTREACH_BOSS_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
@@ -248,10 +284,87 @@ export const RAZORBEAK_QUEEN_BOSS: BossDef = {
   },
 };
 
+/** The ring of tiles round the arena's middle, which the flood covers in phase 3. */
+const FLOOD_RING: [number, number][] = [];
+for (let y = -4; y <= 4; y++)
+  for (let x = -6; x <= 6; x++)
+    if (Math.max(Math.abs(x) - 3, Math.abs(y) - 1) === 3) FLOOD_RING.push([x, y]);
+
+export const OLD_COIL_BOSS: BossDef = {
+  id: 'boss.old_coil',
+  creature: 'creature.old_coil',
+  title: 'boss.old_coil.title',
+  dungeon: 'dungeon.wyrmstair',
+  callouts: {
+    'attack.rock_slam': 'callout.old_coil.strike',
+    'attack.boss_slam': 'callout.old_coil.slam',
+    'attack.boss_charge': 'callout.old_coil.charge',
+  },
+  phases: [
+    {
+      // From the water: long tells, and a column of surge up the middle on a slow beat.
+      enter: { hpPct: 100 },
+      pattern: [
+        { attack: 'attack.rock_slam', wait: 90 },
+        { attack: 'attack.rock_slam', wait: 70 },
+      ],
+      hazards: [
+        {
+          tiles: [-1, 0, 1].flatMap((x): [number, number][] =>
+            [-2, -1, 0, 1, 2].map((y): [number, number] => [x, y]),
+          ),
+          telegraph: 75,
+          active: 14,
+          period: 270,
+          damage: 16,
+        },
+      ],
+    },
+    {
+      // The coils are dragged across the cave (the arena's moving walls), and it turns on the room.
+      enter: { hpPct: 66 },
+      pattern: [
+        { attack: 'attack.boss_slam', wait: 60 },
+        { attack: 'attack.rock_slam', wait: 50 },
+        { attack: 'attack.boss_slam', wait: 55 },
+      ],
+      hazards: [
+        {
+          tiles: [-8, -7, -6, 6, 7, 8].flatMap((x): [number, number][] =>
+            [-1, 0, 1].map((y): [number, number] => [x, y]),
+          ),
+          telegraph: 60,
+          active: 14,
+          period: 210,
+          damage: 16,
+        },
+      ],
+    },
+    {
+      // The cave floods: the ring of water round the middle burns the standing, and it comes up fast.
+      enter: { hpPct: 33 },
+      pattern: [
+        { attack: 'attack.boss_charge', wait: 55 },
+        { attack: 'attack.rock_slam', wait: 40 },
+      ],
+      hazards: [{ tiles: FLOOD_RING, telegraph: 60, active: 20, period: 180, damage: 16 }],
+    },
+  ],
+  // Fed and sung to sleep: the pool filled, then the shanty. The coils stand still as a bridge.
+  objective: {
+    title: 'boss.old_coil.fed',
+    steps: [
+      { id: 'fed', requires: [], done: { fixtureOpen: 'fixture.wy_pool' } },
+      { id: 'sung', requires: ['fed'], done: { flag: 'flag.feeding_shanty' } },
+    ],
+  },
+};
+
 export const SALTREACH_BOSSES: readonly BossDef[] = [
   SEA_HAGS_CRAB_BOSS,
   DROWNED_CAPTAIN_BOSS,
   RAZORBEAK_QUEEN_BOSS,
+  OLD_COIL_BOSS,
 ];
 
 /** Each boss's spawner in its arena. Back the next in-game day, as Whisperwood's are. */
@@ -261,6 +374,7 @@ export const SALTREACH_BOSS_SPAWNERS: Readonly<Record<string, SpawnerDef>> = Obj
       ['spawner.tdw_crab', 'creature.sea_hags_crab', 'boss.sea_hags_crab'],
       ['spawner.mr_captain', 'creature.drowned_captain', 'boss.drowned_captain'],
       ['spawner.sk_queen', 'creature.razorbeak_queen', 'boss.razorbeak_queen'],
+      ['spawner.wy_coil', 'creature.old_coil', 'boss.old_coil'],
     ] as const
   ).map(([kind, creature, boss]) => [
     kind,

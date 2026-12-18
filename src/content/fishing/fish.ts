@@ -21,6 +21,8 @@ export interface FishDef {
   phases?: readonly DayPhase[];
   seasons?: readonly Season[];
   weather?: readonly Weather[];
+  /** The tide it bites at: near low or near high (`tideState`). POW-M8-06 part B2b. */
+  tide?: 'low' | 'high';
   /** The legendary one: never in a spot's ordinary table. Once per save. */
   legend?: true;
 }
@@ -182,6 +184,8 @@ export const FISH: readonly FishDef[] = [
     size: [40, 110],
     difficulty: 4,
     phases: ['night'],
+    weather: ['fog'],
+    tide: 'low',
   },
   {
     item: 'item.fish_tuna',
@@ -190,6 +194,7 @@ export const FISH: readonly FishDef[] = [
     size: [100, 220],
     difficulty: 4,
     weather: ['storm'],
+    tide: 'high',
   },
   {
     item: 'item.fish_swordfish',
@@ -199,6 +204,7 @@ export const FISH: readonly FishDef[] = [
     difficulty: 5,
     phases: ['dusk'],
     weather: ['clear'],
+    tide: 'high',
   },
   {
     item: 'item.fish_pufferfish',
@@ -208,6 +214,7 @@ export const FISH: readonly FishDef[] = [
     difficulty: 3,
     phases: ['day'],
     weather: ['clear'],
+    tide: 'high',
   },
   {
     item: 'item.fish_moonfish',
@@ -217,6 +224,7 @@ export const FISH: readonly FishDef[] = [
     difficulty: 4,
     phases: ['night'],
     weather: ['clear'],
+    tide: 'low',
   },
   {
     item: 'item.fish_sunfish',

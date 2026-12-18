@@ -115,6 +115,10 @@ function saltreachDeviations(): Record<string, string> {
     'The spear outreaches a diver and strikes at the top of every stoop: about 58 s, just under a 60 to 90 s band. Raising her Health to lift it pushes Tide and the maul over.';
   out['archery|creature.razorbeak_queen'] =
     'A bow shoots a flyer on every dive and is never under it: about 59 s, just under the band, as with the Canopy Talon.';
+  out['archery|creature.old_coil'] =
+    'A bow stands off a serpent that fights from the pool and is never in reach between strikes: about 150 s against a 180 to 300 s band. Fighting from a distance is what the family is for, as with the Veiled Stag.';
+  out['unarmed|creature.old_coil'] =
+    'Wraps give breath back on every hit, so an Unarmed fight runs short: about 158 s against a 180 to 300 s band, as with the Veiled Stag.';
   out['tide|creature.razorbeak_queen'] =
     'Splash is a short arc and a diver is out of reach between stoops, and less knockback lets her close: about 101 s against a 60 to 90 s band. Retune casters (open).';
   out['ember|creature.coilback'] =

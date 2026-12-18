@@ -236,6 +236,8 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       beak: 46,
       crest: true,
     }),
+    // Old Coil: the Coilback's kind, grown to the size of the pass.
+    doubled(serpentMaker('creature.old_coil')),
     // The Drowned Captain: a taller drowned figure in kelp and bone.
     figureMaker('creature.drowned_captain', {
       figure: 'bones',

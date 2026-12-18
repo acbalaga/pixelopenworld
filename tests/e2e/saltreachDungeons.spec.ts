@@ -6,6 +6,7 @@ import {
   STACKS_BUILT,
   TIDEWELL_BUILT,
 } from '../../src/content/world/dungeons/saltreach';
+import { WYRMSTAIR_BUILT } from '../../src/content/world/dungeons/wyrmstair';
 import { watchProblems } from './helpers';
 
 // The Tidewell and the Wreck of the Merrow (POW-M8-06 part B1): each boss room draws with its boss
@@ -22,6 +23,8 @@ const ROOMS = [
   ['tidewell-t6-sea-hags-crab-high-tide', TIDEWELL_BUILT, 't6', 12, 12, 22350],
   ['merrow-m4-drowned-captain', MERROW_BUILT, 'm4', 12, 12, 100],
   ['stacks-k5-razorbeak-queen', STACKS_BUILT, 'k5', 14, 12, 100],
+  ['wyrmstair-w4-old-coil', WYRMSTAIR_BUILT, 'w4', 15, 12, 100],
+  ['wyrmstair-w1-feeding-pool', WYRMSTAIR_BUILT, 'w1', 14, 8, 100],
 ] as const;
 
 test('each Saltreach boss room draws with its boss', async ({ page }) => {

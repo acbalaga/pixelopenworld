@@ -52,6 +52,8 @@ export type FixtureType =
   | 'mover'
   /** A tilting deck: it tips toward the heavier side, and loose things slide to the low side (POW-M8-06 part B1). */
   | 'tilt'
+  /** The Feeding Pool: takes one of each fish named, then opens (POW-M8-06 part B2). */
+  | 'pool'
   /** A stack of something that never runs out: using it tops up what is carried to `supply.upTo` (POW-M8-06 part B1). */
   | 'supply'
   /** A sign: using it shows its text. */
@@ -241,6 +243,8 @@ export interface FixtureDef {
    * (Gale 30 holds the door against the wind, POW-M8-06 part B2).
    */
   stormGate?: { skill: string; rank: number };
+  /** Gate: open once the avatar's journal holds this flag, shut before (Old Coil's landing yard). */
+  flagGate?: string;
   /** True for a fixture that stops a gust behind it (a wind break). */
   shelter?: true;
   /**
@@ -275,6 +279,8 @@ export interface FixtureDef {
    * to not including) at the level it stands at, for a tide turn, once a visit.
    */
   sluice?: { rows: readonly [number, number] };
+  /** Pool: the fish it wants, one of each, and the skill the offering takes. */
+  pool?: { fish: readonly string[]; skill: string; points: number };
   /**
    * Gate: opens and shuts with the water in its own row (not the surface clock, so a held level
    * counts). It stands open while the water is `dry` of the band, or while it is `flooded`, or
