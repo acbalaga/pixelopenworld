@@ -134,13 +134,17 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
         !x.kind.startsWith('prop.') &&
         !x.kind.startsWith('marker.') &&
         !x.kind.startsWith('node.') &&
+        // The people are NPCs, not fixtures (POW-M8-06 part C1).
+        !x.kind.startsWith('npc.') &&
         !x.kind.startsWith('spawner.'),
     ))
       expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
   });
 
-  it("places no creature or person by hand: spawners are the sea's, the zones' and Kingclaw's", () => {
-    for (const o of objects) expect(/^(creature|npc)\./.test(o.kind), o.kind).toBe(false);
+  it("places no creature by hand, and only the eighteen people: spawners are the sea's, the zones' and Kingclaw's", () => {
+    for (const o of objects) expect(/^creature\./.test(o.kind), o.kind).toBe(false);
+    // The people stand at their day places (POW-M8-06 part C1, saltreachPeople.test.ts).
+    expect(objects.filter((o) => o.kind.startsWith('npc.'))).toHaveLength(18);
     // Every zone names a roster that exists.
     for (const z of SALTREACH.zones) expect(ROSTERS[z.roster], z.roster).toBeDefined();
   });

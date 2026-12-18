@@ -193,6 +193,12 @@ function portBrine(): StampV2 {
   limeHouse(b, 56, 68, 12, 5, 5, 'slate', 'ledger house facade', Terrain.Cobble);
   part('ledger_house', 'hall', 56, 68, 12, 5);
   b.object(55, 73, 'tile.sign_post');
+  // The Company's hall post, on the cobbles before the door (POW-M8-06 part C1).
+  b.place('fixture.guild_hall_ledger', 59, 74);
+
+  // The guard house at the west gate, north of the west-east street: Halvard's post (part C1).
+  limeHouse(b, 2, 41, 10, 5, 4, 'slate', 'guard house facade', Terrain.Cobble);
+  part('guard_house', 'hall', 2, 41, 10, 5);
 
   // Twelve homes and two player house plots (M6 rules, Renown), eight wide, door in the middle.
   const homes: [number, number][] = [
@@ -257,6 +263,9 @@ function piers(): StampV2 {
   part('long_pier', 0, 34, w - 1, 4);
   limeHouse(b, 18, 29, 12, 5, 5, 'thatch', 'quiet hooks hall facade', Terrain.Planks);
   part('quiet_hooks_hall', 18, 29, 12, 5);
+  // The hall post, and the plaque with the keepers' words, before the door (POW-M8-06 part C1).
+  b.place('fixture.guild_hall_quiet_hooks', 26, 35);
+  b.place('fixture.sign_qh_plaque', 20, 35);
   const lamp = PIER_LAMP_FOOT;
   b.object(lamp.x, lamp.y, 'tile.lighthouse_band_a');
   for (let k = 1; k < 8; k++)

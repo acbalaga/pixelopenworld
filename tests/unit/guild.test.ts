@@ -119,7 +119,11 @@ describe('joining', () => {
           ? 'fixture.guild_hall_hearth'
           : joinedGuild === 10
             ? 'fixture.guild_hall_wardens'
-            : 'fixture.guild_back_room',
+            : joinedGuild === 5
+              ? 'fixture.guild_hall_quiet_hooks'
+              : joinedGuild === 6
+                ? 'fixture.guild_hall_ledger'
+                : 'fixture.guild_back_room',
     );
     h.guild = structuredClone(s.guild);
     const inv = h.entities.comps.inventory[hme]!;

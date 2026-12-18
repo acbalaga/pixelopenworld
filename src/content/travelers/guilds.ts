@@ -53,7 +53,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Fishing club. Records, patience.',
     tone: 'slow, kind, fish jokes',
     home: 3,
-    hall: null,
+    // The hall on the long pier (POW-M8-06 part C1).
+    hall: 'piers.quiet_hooks',
     joinsBy: 'Fishing 20',
     voices: ['chatty', 'kind', 'sleepy'],
   },
@@ -63,7 +64,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Merchant house. Prices, margins, rivals.',
     tone: 'merchant, brisk',
     home: 3,
-    hall: null,
+    // The Ledger house (POW-M8-06 part C1).
+    hall: 'portbrine.ledger_house',
     joinsBy: 'Bartering 20 and coin held',
     voices: ['merchant', 'dry'],
   },

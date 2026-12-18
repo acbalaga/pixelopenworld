@@ -1,3 +1,4 @@
+import { friendStrings } from '../../people/friendship';
 import { byId, emptyPack, type RegionPack } from '../../registry';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import type { BossDef } from '../../creatures/bosses/types';
@@ -6,6 +7,11 @@ import { srDungeonSpawners } from './dungeonSpawners';
 import { SALTREACH_LAND_CREATURES, SALTREACH_THIEVES } from './creatures';
 import { SALTREACH_ROAMER_SPAWNERS, SALTREACH_ROAMERS } from './roamers';
 import { SEA_CREATURES, SEA_SPAWNERS } from './seaCreatures';
+import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
+import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
+import { PEOPLE } from './people/people';
+import { PLACES } from './people/places';
+import { PLACE_SPOTS } from './people/placeSpots';
 
 const DEFS = {
   ...SALTREACH_LAND_CREATURES,
@@ -14,8 +20,9 @@ const DEFS = {
 
 /**
  * Saltreach's pack (POW-M8-00), tier 3. The land is baked (POW-M8-04 part A) and the four creatures
- * of the sea are here (POW-M8-05 part C); its land creatures, people, requests and dungeons come
- * with POW-M8-06.
+ * of the sea are here (POW-M8-05 part C); its land creatures, bosses and dungeons are POW-M8-06
+ * parts A and B, and its people (places, schedules, NPCs, shops, Trial doors and five hearts) are
+ * part C1. Requests and Threads come with part C2.
  */
 export const PACK: RegionPack = {
   ...emptyPack('saltreach'),
@@ -32,4 +39,8 @@ export const PACK: RegionPack = {
     ...srDungeonSpawners({ ...DEFS, ...SALTREACH_BOSS_CREATURES }),
     ...SALTREACH_BOSS_SPAWNERS,
   },
+  people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
+  places: { defs: PLACES, spots: PLACE_SPOTS },
+  dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  strings: { requests: {}, dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) } },
 };

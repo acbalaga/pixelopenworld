@@ -158,6 +158,8 @@ export const AT = {
   gullrock: { x: 226, y: 34 },
   lampwick: { x: 200, y: 232 },
   weighHouse: { x: 92, y: 160 },
+  // The sea shrine on the flats, off the south road above the causeway (POW-M8-06 part C1).
+  tideShrine: { x: 192, y: 222 },
   saltMine: { x: 56, y: 172 },
   wyrmstairFoot: { x: 200, y: 26 },
   ironvaleYard: { x: 200, y: 2 },
@@ -256,6 +258,7 @@ const placements: Placement[] = [
   stamp('gullrock', AT.gullrock),
   stamp('lampwick', AT.lampwick),
   stamp('weigh_house', AT.weighHouse),
+  stamp('tide_shrine', AT.tideShrine),
   stamp('salt_mine_mouth', AT.saltMine),
   stamp('wyrmstair_foot', AT.wyrmstairFoot),
   stamp('ironvale_yard', AT.ironvaleYard),
@@ -283,6 +286,25 @@ const placements: Placement[] = [
   ...SALTREACH_BUILT.flatMap((d) => d.placements().map((r) => stamp(r.stamp, r))),
   ...SALTREACH_BUILT.flatMap((d) => d.outside().map((o) => ({ kind: o.kind, x: o.x, y: o.y }))),
   { kind: 'fixture.pb_barrel_stack', x: AT.portBrine.x + 91, y: AT.portBrine.y + 48 },
+  // The people (POW-M8-06 part C1): each at their slot of their day place.
+  { kind: 'npc.quill', x: 198, y: 133 }, // portbrine.bell_tower
+  { kind: 'npc.gannet', x: 236, y: 153 }, // piers.long_pier
+  { kind: 'npc.ottilie', x: 191, y: 169 }, // portbrine.ledger_house
+  { kind: 'npc.ebb', x: 196, y: 226 }, // tideflats.shrine
+  { kind: 'npc.dagny', x: 141, y: 153 }, // portbrine.inn
+  { kind: 'npc.perrin', x: 164, y: 105 }, // portbrine.sail_loft
+  { kind: 'npc.vell', x: 186, y: 105 }, // portbrine.apothecary
+  { kind: 'npc.halvard', x: 134, y: 143 }, // portbrine.guard_house
+  { kind: 'npc.brannagh', x: 217, y: 136 }, // portbrine.quay
+  { kind: 'npc.sprat', x: 174, y: 105 }, // portbrine.rope_loft
+  { kind: 'npc.maren', x: 234, y: 47 }, // gullrock.ledge
+  { kind: 'npc.abel', x: 211, y: 251 }, // lampwick.lighthouse
+  { kind: 'npc.ruth', x: 82, y: 112 }, // brinefield.yard
+  { kind: 'npc.dunstan', x: 150, y: 105 }, // portbrine.shipwright
+  { kind: 'npc.orrin', x: 162, y: 174 }, // portbrine.market_hall
+  { kind: 'npc.iona', x: 137, y: 105 }, // portbrine.smithy
+  { kind: 'npc.tibbet', x: 198, y: 105 }, // portbrine.tinker_shed
+  { kind: 'npc.juno', x: 208, y: 105 }, // portbrine.rune_house
 ];
 
 /** Port Brine's districts, as the hub rule checks read them. The piers are walked, not checked. */
@@ -326,6 +348,14 @@ function tideMask(bio: readonly string[]): string[] {
   for (const [id, n] of Object.entries(nodes))
     if (!(CAUSEWAY_NODES as readonly string[]).includes(id)) keep.add(cellOf(n));
   keep.add(cellOf(nodes.pb_s));
+  // The shrine's pad is dry at every tide.
+  for (const [dx, dy] of [
+    [0, 0],
+    [8, 0],
+    [0, 6],
+    [8, 6],
+  ] as const)
+    keep.add(cellOf({ x: AT.tideShrine.x + dx, y: AT.tideShrine.y + dy }));
   // A mini-dungeon's mouth is dry at every tide.
   for (const m of Object.values(SR_MINI_MOUTHS)) {
     keep.add(cellOf({ x: m.x, y: m.y }));

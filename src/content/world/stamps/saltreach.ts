@@ -183,6 +183,32 @@ function lampwick(): StampV2 {
   return b.toStamp('lampwick');
 }
 
+/** The sea shrine on the flats is 9 x 7 tiles. */
+export const TIDE_SHRINE_SIZE = { w: 9, h: 7 } as const;
+
+/**
+ * The shrine on the tide flats (regions/03 section 9, POW-M8-06 part C1): a cobbled pad with a
+ * buoy for a stone, a lantern post at each corner and a bollard at the seaward side. Sister Ebb
+ * keeps it. The pad is dry at every tide.
+ */
+function tideShrine(): StampV2 {
+  const { w, h } = TIDE_SHRINE_SIZE;
+  const b = new StampBuilder(w, h);
+  b.rect(0, 0, w, h, Terrain.Cobble);
+  b.claim(0, 0, w, h, 'tide shrine');
+  b.object(4, 1, 'tile.buoy');
+  for (const [x, y] of [
+    [0, 0],
+    [8, 0],
+    [0, 6],
+    [8, 6],
+  ] as const)
+    b.object(x, y, 'tile.lantern_post');
+  b.object(2, 1, 'tile.bollard');
+  b.object(6, 1, 'tile.bollard');
+  return b.toStamp('tide_shrine');
+}
+
 /** The salt pans' weigh house: a small stone hall by the road with its Waystone. */
 export const WEIGH_HOUSE_STONE = { x: 6, y: 9 } as const;
 function weighHouse(): StampV2 {
@@ -403,6 +429,7 @@ export const SALTREACH_STAMPS: StampV2[] = [
   gullrock(),
   lampwick(),
   weighHouse(),
+  tideShrine(),
   saltMineMouth(),
   wyrmstairFoot(),
   ironvaleYard(),

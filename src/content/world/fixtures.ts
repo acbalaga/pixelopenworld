@@ -411,6 +411,22 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     hall: 10,
   },
+  // The Quiet Hooks' hall post on the long pier, and the Brine Ledger Company's in the Ledger house
+  // yard (POW-M8-06 part C1).
+  {
+    kind: 'fixture.guild_hall_quiet_hooks',
+    type: 'guildHall',
+    sprite: 'prop.guild_quiet_hooks',
+    size: 12,
+    hall: 5,
+  },
+  {
+    kind: 'fixture.guild_hall_ledger',
+    type: 'guildHall',
+    sprite: 'prop.guild_ledger',
+    size: 12,
+    hall: 6,
+  },
   {
     kind: 'fixture.ww_oath_door',
     type: 'door',
