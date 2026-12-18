@@ -1032,6 +1032,110 @@ function block(): SpriteDef {
   return toSprite('prop.block', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
+/** A cargo barrel: bands and staves. The merchantmen's ballast, pushed about on the decks of the Merrow. */
+function cargoBarrel(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(3, 2, 12, 14, WOOD[2]);
+  im.rect(2, 4, 13, 12, WOOD[2]);
+  im.rect(3, 2, 5, 14, WOOD[3]);
+  im.rect(10, 3, 12, 14, WOOD[1]);
+  im.rect(2, 5, 13, 5, METAL[1]);
+  im.rect(2, 10, 13, 10, METAL[1]);
+  im.rect(6, 2, 9, 2, WOOD[3]);
+  return toSprite('prop.barrel', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** A ballast line: a rope hung with a weight. Shut it holds the deck; cut it hangs slack. */
+function ballastLine(): SpriteDef {
+  const hung = new Img(16, 16);
+  hung.rect(7, 0, 8, 7, WOOD[3]);
+  hung.rect(4, 7, 11, 14, STONE[1]);
+  hung.rect(5, 8, 10, 13, STONE[2]);
+  hung.rect(5, 8, 10, 8, STONE[3]);
+  const cut = new Img(16, 16);
+  cut.rect(7, 0, 8, 3, WOOD[3]);
+  cut.rect(4, 13, 11, 14, STONE[1]);
+  cut.rect(5, 12, 10, 13, STONE[2]);
+  cut.rect(3, 14, 5, 14, WOOD[3]);
+  return toSprite('prop.ballast_line', 'core', ORIGIN_FEET, {
+    up: outlined(hung),
+    down: outlined(cut),
+  });
+}
+
+/** A wind flag: slack while the air is still, streaming on the beat before a gust. */
+function windFlag(): SpriteDef {
+  const slack = new Img(16, 16);
+  slack.rect(3, 1, 4, 15, WOOD[3]);
+  slack.rect(5, 2, 7, 8, GOLD[2]);
+  slack.rect(5, 2, 7, 2, GOLD[3]);
+  const streaming = new Img(16, 16);
+  streaming.rect(3, 1, 4, 15, WOOD[3]);
+  streaming.rect(5, 2, 14, 5, GOLD[2]);
+  streaming.rect(5, 2, 14, 2, GOLD[3]);
+  streaming.rect(12, 6, 14, 6, GOLD[1]);
+  return toSprite('prop.wind_flag', 'core', ORIGIN_FEET, {
+    base: outlined(slack),
+    up: outlined(slack),
+    down: outlined(streaming),
+  });
+}
+
+/** A moving platform: planks on two runners. */
+function moverPlank(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(0, 4, 15, 13, WOOD[2]);
+  im.rect(0, 4, 15, 5, WOOD[3]);
+  im.rect(0, 8, 15, 8, WOOD[1]);
+  im.rect(0, 12, 15, 13, WOOD[1]);
+  im.rect(1, 3, 2, 14, METAL[1]);
+  im.rect(13, 3, 14, 14, METAL[1]);
+  return toSprite('prop.mover_plank', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** A coil of the sea serpent Old Coil: a scaled, banded loop of body. */
+function coilSegment(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 3, 14, 14, STONE[2]);
+  im.rect(0, 5, 15, 12, STONE[2]);
+  im.rect(2, 4, 13, 6, STONE[3]);
+  im.rect(2, 9, 13, 10, STONE[1]);
+  for (let x = 2; x < 14; x += 4) im.rect(x, 5, x + 1, 12, STONE[1]);
+  return toSprite('prop.coil', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** The old keeper's sluice: a hand wheel on a brass stem over a weir. Open once thrown. */
+function sluice(): SpriteDef {
+  const shut = new Img(16, 16);
+  shut.rect(4, 8, 11, 14, STONE[1]);
+  shut.rect(5, 9, 10, 13, WATER[1]);
+  shut.rect(7, 3, 8, 8, METAL[2]);
+  shut.rect(3, 2, 12, 3, GOLD[2]);
+  shut.rect(6, 1, 9, 4, GOLD[3]);
+  const thrown = new Img(16, 16);
+  thrown.rect(4, 8, 11, 14, STONE[1]);
+  thrown.rect(5, 12, 10, 13, WATER[1]);
+  thrown.rect(7, 5, 8, 8, METAL[2]);
+  thrown.rect(3, 4, 12, 5, GOLD[2]);
+  thrown.rect(6, 3, 9, 6, GOLD[3]);
+  return toSprite('prop.sluice', 'core', ORIGIN_FEET, {
+    up: outlined(shut),
+    down: outlined(thrown),
+  });
+}
+
+/** The Feeding Pool: a still dark basin ringed with worn keepers' stone, one fish scale on the water. */
+function feedingPool(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 4, 14, 13, STONE[2]);
+  im.rect(2, 5, 13, 12, STONE[1]);
+  im.rect(3, 6, 12, 11, WATER[0]);
+  im.rect(4, 7, 11, 10, WATER[1]);
+  im.rect(7, 8, 8, 8, WATER[3]);
+  im.rect(1, 13, 14, 14, STONE[0]);
+  return toSprite('prop.feeding_pool', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
 function chest(): SpriteDef {
   const closed = new Img(16, 16);
   closed.rect(2, 6, 13, 14, WOOD[2]);
@@ -1159,11 +1263,20 @@ export function worldSprites(): SpriteDef[] {
     guildPost('prop.guild_hearth', FIRE, 'flame'),
     guildPost('prop.guild_board', WOOD, 'board'),
     guildPost('prop.guild_wardens', LEAF, 'lantern'),
+    guildPost('prop.guild_quiet_hooks', WATER, 'flame'),
+    guildPost('prop.guild_ledger', VIOLET, 'lantern'),
     waystone(),
     lockedDoor(),
     gate(),
     plate(),
     block(),
+    cargoBarrel(),
+    ballastLine(),
+    sluice(),
+    feedingPool(),
+    windFlag(),
+    moverPlank(),
+    coilSegment(),
     chest(),
     anvil(),
     oven(),

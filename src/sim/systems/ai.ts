@@ -17,6 +17,7 @@ import { provenTierOf, temperamentNow, territoryOf } from '../combat/temperament
 import { frozenAt } from '../world/stream';
 import { patternDriven } from './boss';
 import { noticePct } from '../weatherEffects';
+import { entityFlooded } from '../tide';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
 /** Ticks a creature spends noticing before it commits (about a third of a second). */
@@ -338,7 +339,8 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
     emit(state.events, { type: 'phaseChanged', id, phase: ai.phase });
   }
   const speedPct = ai.phase > 0 ? (ph[ai.phase - 1] as { speedPct: number }).speedPct : 100;
-  const speed = Math.round((def.speed * speedPct) / 100);
+  const wet = def.amphibious && entityFlooded(state, id) ? def.amphibious.waterSpeedPct : 100;
+  const speed = Math.round((def.speed * speedPct * wet) / 10000);
   const homePx = {
     x: ai.home.x / SUBPX,
     y: ai.home.y / SUBPX - (getComp(state.entities, id, 'body')?.h ?? 0) / SUBPX / 2,

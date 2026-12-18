@@ -15,6 +15,9 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   sample: { clear: 40, rain: 30, fog: 15, storm: 15 },
   // Whisperwood (regions/02 section 3): fog is the most common kind, then clear, then rain.
   whisperwood: { fog: 40, clear: 30, rain: 22, storm: 8 },
+  // Saltreach (regions/03 section 3): clear most often, then rain, fog and storm, with storm well
+  // above Dawnmeadow's weight. No morning kind.
+  saltreach: { clear: 46, rain: 20, fog: 12, storm: 22 },
 };
 
 /**

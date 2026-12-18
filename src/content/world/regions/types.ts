@@ -98,6 +98,20 @@ export interface RegionSpec {
   biomes: readonly string[];
   /** Same grid, digits 0 to 9. A drop between neighbors becomes a cliff. */
   elevation: readonly string[];
+  /**
+   * The tide mask (POW-M8-04 part C), the same grid, digits 0 to 9: 0 never floods, a band b from 1
+   * to 9 floods while the tide height is at least b * 10. Absent for a region with no tide.
+   */
+  tide?: readonly string[];
+  /**
+   * The shallows mask (POW-M8-05 part A), the same grid: 1 turns the sea tiles of the cell into
+   * Shallows (swimmable), anything else leaves them as sea. Absent for a region with no shallows.
+   */
+  shallows?: readonly string[];
+  /** Road nodes that may stand on a tidal tile: the causeway's (the bake check allows only these). */
+  tideCauseway?: readonly string[];
+  /** Places routes arrive at (not wake points), for the bake checks that keep them dry. */
+  arrivals?: readonly NamedPoint[];
   roads: {
     nodes: Readonly<Record<string, TilePoint>>;
     edges: readonly RoadEdge[];

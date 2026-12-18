@@ -28,6 +28,8 @@ import {
   type PerformState,
 } from './festivalState';
 import type { HungLantern } from './lanterns';
+import { hasBoats, newBoats, normalBoats, type BoatState } from './boatState';
+import { moorBoats } from './boatMoor';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -49,6 +51,10 @@ export interface Body {
   solid: boolean;
   /** Passes over or under tiles: flyers, and burrowers while they tunnel. */
   pass?: boolean;
+  /** A sea creature: it moves on water and in the shallows only (POW-M8-05 part C). */
+  sea?: boolean;
+  /** Walks and swims alike: a flooded tile does not stop it, and the tide never sweeps it off (the Sea Hag's Crab). */
+  amphibious?: boolean;
 }
 
 /** State of the player-controlled avatar. */
@@ -510,6 +516,14 @@ export interface Fixture {
   temp?: true;
   /** Arena trigger: idle, live (waves running) or done. `foes` are the creatures of the wave in play (M4-08). */
   arena?: { state: 'idle' | 'live' | 'done'; wave: number; foes: number[] };
+  /** Tilting deck: which side is low now (POW-M8-06 part B1). Read from the weight each tick; absent means level. */
+  tilt?: 'port' | 'level' | 'starboard';
+  /** Gust: the beat index of a gust a Gale technique has cancelled (POW-M8-06 part B2). */
+  calm?: number;
+  /** Mover: where it is on its path, `i` the waypoint it left, `dir` its way, `s` ticks along the leg, `wait` ticks paused. */
+  /** Pool: the fish items already given (POW-M8-06 part B2). */
+  fed?: string[];
+  mv?: { i: number; dir: 1 | -1; s: number; wait: number };
 }
 
 /**
@@ -728,6 +742,8 @@ export interface SimState {
   calendar: CalendarState;
   /** Lanterns hung on tree trunks, by region, tile and week (POW-M8-02). Saved. */
   lanterns: HungLantern[];
+  /** The boats the player owns, and whether they are aboard (POW-M8-05). Saved. */
+  boats: BoatState;
   /** The reeve's field, the seeds the player knows, the water in the can (M6-02). Saved. */
   farm: FarmState;
   /** What the player has landed, and whether Old Gnarl is caught (M6-05). */
@@ -869,6 +885,7 @@ export function createDemoState(seed: number, entityCount: number, region: strin
     perform: newPerform(),
     calendar: newCalendar(),
     lanterns: [],
+    boats: newBoats(),
     farm: newFarm(),
     fishing: newFishing(),
     home: newHome(),
@@ -926,10 +943,11 @@ function entitiesForSave(state: SimState): EntityStore<Components> {
 
 function persistent(state: SimState): Omit<
   SimState,
-  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns'
+  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns' | 'boats'
 > & {
   travelers: string | undefined;
   lanterns: HungLantern[] | undefined;
+  boats: BoatState | undefined;
 } {
   return {
     seed: state.seed,
@@ -954,6 +972,8 @@ function persistent(state: SimState): Omit<
     calendar: state.calendar,
     // Written only while one is hung, so a save with none reads as it did before lanterns.
     lanterns: state.lanterns.length > 0 ? state.lanterns : undefined,
+    // Written only once a boat is built, so a save with none reads as it did before boats.
+    boats: hasBoats(state.boats) ? state.boats : undefined,
     farm: state.farm,
     fishing: state.fishing,
     home: state.home,
@@ -988,6 +1008,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     perform?: PerformState;
     calendar?: CalendarState;
     lanterns?: HungLantern[];
+    boats?: BoatState;
     farm?: FarmState;
     fishing?: FishingState;
     home?: HomeState;
@@ -1002,7 +1023,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     throw new Error('malformed sim state');
   }
   // A state written before the ledger existed has none. The save migration seeds the real one.
-  return {
+  const out: SimState = {
     ...raw,
     worldTick: raw.tick,
     ledger: raw.ledger ?? newLedger(),
@@ -1032,6 +1053,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     calendar: raw.calendar ?? newCalendar(),
     // A state from before hung lanterns has none hung.
     lanterns: raw.lanterns ?? [],
+    // A state from before boats owns none.
+    boats: normalBoats(raw.boats),
     // A state from before farming has an unleased, untilled field and a full can.
     farm: normalFarm(raw.farm),
     // A state from before the minigame has landed nothing and met no legend.
@@ -1043,6 +1066,9 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     events: createEventQueue(),
     world,
   };
+  // A player saved aboard wakes at the home dock with the boat (POW-M8-05 part B).
+  if (out.boats.aboard !== null) moorBoats(out);
+  return out;
 }
 
 /** Stable 53-bit hash of the saved state, as 14 hex chars. For tests and save checks. */

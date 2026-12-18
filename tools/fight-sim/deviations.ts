@@ -76,4 +76,64 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Wraps give breath back on every hit, so an Unarmed fight runs short: about 171 s against a 180 to 300 s band, as with Old Bramblehide.',
   'polearms|creature.veiled_stag':
     'Open: at par the spear build loses the Veiled Stag in most seeds. The fight runs past three minutes on six bread, and the charge outranges the poke. Raised as a design query in POW-M8-03B. The stag can also be calmed without a fight.',
+  ...saltreachDeviations(),
 };
+
+/**
+ * Saltreach's roster (POW-M8-05 part C and POW-M8-06 part A). They are tier 3 creatures, checked by
+ * the simulator against a tier 2 build because it has no tier 3 build (precedent: the Mireling), so
+ * the numbers show the shape of each fight and not a final tuning. The casters are the open retune
+ * above (knockPct 45). A bow or a spear outranges a short-reach chaser and a swimmer, as with Greymaw.
+ */
+function saltreachDeviations(): Record<string, string> {
+  const caster =
+    'Less knockback (knockPct 45) lets it reach the caster: median 8 to 12 s against a 4 to 8 s band at step b or c. The same case as the Thornling. Retune casters (open, see above).';
+  const out: Record<string, string> = {};
+  for (const c of [
+    'reef_eel',
+    'shore_otter',
+    'shellback_tortoise',
+    'brine_slug',
+    'barnacle_brute',
+    'coral_crawler',
+  ])
+    out[`tide|creature.${c}`] = caster;
+  out['tide|creature.kingclaw'] =
+    'Splash cannot reach a crab that digs in and erupts, and less knockback lets it close on the caster: about 165 s against a 60 to 90 s band. The same case as the Mothwife. Retune casters (open).';
+  out['ember|creature.kingclaw'] =
+    'Less knockback lets Kingclaw reach the caster and its burrowing phase is out of reach of a bolt: about 104 s against a 60 to 90 s band. The same case as the Mothwife.';
+  out['polearms|creature.kingclaw'] =
+    'The spear outreaches the claws: about 55 s, just under the band, as with Mother Gloom. Raising its Health to lift it pushes the other builds over.';
+  // The dungeon bosses (POW-M8-06 part B1), tier 3 against a tier 2 build.
+  out['archery|creature.sea_hags_crab'] =
+    'A bow stands off a chaser with a short reach, and the crab walks slowly on dry sand: about 42 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
+  out['archery|creature.drowned_captain'] =
+    'A bow stands off a swordsman whose deck slides him about: about 40 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
+  out['tide|creature.drowned_captain'] =
+    'Splash is a short arc and the captain closes on the caster between tips: about 93 s against a 60 to 90 s band, 3 s past the give. The same case as the Thornling. Retune casters (open).';
+  out['polearms|creature.razorbeak_queen'] =
+    'The spear outreaches a diver and strikes at the top of every stoop: about 58 s, just under a 60 to 90 s band. Raising her Health to lift it pushes Tide and the maul over.';
+  out['archery|creature.razorbeak_queen'] =
+    'A bow shoots a flyer on every dive and is never under it: about 59 s, just under the band, as with the Canopy Talon.';
+  out['archery|creature.old_coil'] =
+    'A bow stands off a serpent that fights from the pool and is never in reach between strikes: about 150 s against a 180 to 300 s band. Fighting from a distance is what the family is for, as with the Veiled Stag.';
+  out['unarmed|creature.old_coil'] =
+    'Wraps give breath back on every hit, so an Unarmed fight runs short: about 158 s against a 180 to 300 s band, as with the Veiled Stag.';
+  out['tide|creature.razorbeak_queen'] =
+    'Splash is a short arc and a diver is out of reach between stoops, and less knockback lets her close: about 101 s against a 60 to 90 s band. Retune casters (open).';
+  out['ember|creature.coilback'] =
+    'Less knockback lets the Coilback reach the caster: about 53 s against a 20 to 40 s band. The same case as the Thornling.';
+  out['heavy|creature.coilback'] =
+    'The maul swings late at a fast serpent: about 43 s against a 20 to 40 s band.';
+  out['polearms|creature.reef_shark'] =
+    'The spear outreaches a circling skirmisher that closes to bite: about 17.6 s against a 20 to 40 s band.';
+  out['archery|creature.reef_shark'] =
+    'A bow shoots a skirmisher on every pass: about 15 s against a 20 to 40 s band, as with Greymaw.';
+  out['archery|creature.coral_crawler'] =
+    'A Coral Crawler burrows between strikes, as a Burrow Mole does, and an arrow cannot reach it underground: about 12 s against a 4 to 8 s band.';
+  out['ember|creature.shore_otter'] =
+    'Less knockback (knockPct 45) lets a curious skirmisher reach the caster: about 4.8 s against a 1 to 4 s critter band.';
+  out['stone|creature.cave_shrieker'] =
+    'Stone Fist is point-blank on a fixed cadence, so a creature this small dies to the same number of casts: about 3.2 s, just under the band.';
+  return out;
+}

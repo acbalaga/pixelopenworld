@@ -1,4 +1,5 @@
 import { STATUSES } from '../../content/combat/statuses';
+import { moorBoats } from '../boatMoor';
 import { getComp, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { restedBonusPct } from '../housing';
@@ -43,6 +44,7 @@ export function startSleep(state: SimState, who: EntityId, hours: number): boole
   avatar.intent = null;
   avatar.full = false;
   emit(state.events, { type: 'sleepStarted', who });
+  moorBoats(state, who);
   return true;
 }
 

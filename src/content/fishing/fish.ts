@@ -2,7 +2,8 @@ import type { DayPhase } from '../balance/time';
 import type { Season, Weather } from '../balance/time';
 
 /** The water a fishing spot sits on (design/13 section 4). Dawnmeadow has four of the seven. */
-export type Water = 'river' | 'pond' | 'marsh' | 'estuary';
+export type Water = 'river' | 'pond' | 'marsh' | 'estuary' | 'sea';
+/** Dawnmeadow's four waters. The sea (POW-M8-05 part C) is Saltreach's. */
 export const WATERS: readonly Water[] = ['river', 'pond', 'marsh', 'estuary'];
 
 /** One species (design/13 section 4). Names and descriptions are the item's, in `strings/items.ts`. */
@@ -20,6 +21,8 @@ export interface FishDef {
   phases?: readonly DayPhase[];
   seasons?: readonly Season[];
   weather?: readonly Weather[];
+  /** The tide it bites at: near low or near high (`tideState`). POW-M8-06 part B2b. */
+  tide?: 'low' | 'high';
   /** The legendary one: never in a spot's ordinary table. Once per save. */
   legend?: true;
 }
@@ -111,6 +114,136 @@ export const FISH: readonly FishDef[] = [
     size: [35, 85],
     difficulty: 4,
     weather: ['storm'],
+  },
+  // The sea (POW-M8-05 part C, design/13 section 4): six of Saltreach's sixteen. The other ten
+  // follow after them. Herring and sardine bite in every hour, so a sea spot never runs dry.
+  { item: 'item.fish_herring', water: ['sea'], weight: 9, size: [20, 32], difficulty: 1 },
+  { item: 'item.fish_sardine', water: ['sea'], weight: 8, size: [12, 22], difficulty: 1 },
+  {
+    item: 'item.fish_mackerel',
+    water: ['sea'],
+    weight: 8,
+    size: [25, 45],
+    difficulty: 2,
+    phases: ['dawn', 'day'],
+  },
+  {
+    item: 'item.fish_sea_bream',
+    water: ['sea'],
+    weight: 5,
+    size: [30, 60],
+    difficulty: 3,
+    phases: ['day', 'dusk'],
+  },
+  {
+    item: 'item.fish_cod',
+    water: ['sea'],
+    weight: 4,
+    size: [50, 110],
+    difficulty: 3,
+    weather: ['rain', 'fog', 'storm'],
+  },
+  {
+    item: 'item.fish_squid',
+    water: ['sea'],
+    weight: 4,
+    size: [20, 50],
+    difficulty: 3,
+    phases: ['night'],
+  },
+  // The other ten of the sea (POW-M8-06 part A, design/13 section 4). Crab and shrimp are rod catches
+  // at the pier and the shore: pots and nets are not a system yet (noted for POW-M8-09).
+  {
+    item: 'item.fish_red_snapper',
+    water: ['sea'],
+    weight: 5,
+    size: [30, 75],
+    difficulty: 3,
+    phases: ['day'],
+  },
+  {
+    item: 'item.fish_crab',
+    water: ['sea'],
+    weight: 5,
+    size: [10, 26],
+    difficulty: 2,
+    phases: ['dawn', 'dusk'],
+  },
+  {
+    item: 'item.fish_shrimp',
+    water: ['sea'],
+    weight: 6,
+    size: [3, 9],
+    difficulty: 1,
+    phases: ['dawn', 'night'],
+  },
+  {
+    item: 'item.fish_octopus',
+    water: ['sea'],
+    weight: 3,
+    size: [40, 110],
+    difficulty: 4,
+    phases: ['night'],
+    weather: ['fog'],
+    tide: 'low',
+  },
+  {
+    item: 'item.fish_tuna',
+    water: ['sea'],
+    weight: 3,
+    size: [100, 220],
+    difficulty: 4,
+    weather: ['storm'],
+    tide: 'high',
+  },
+  {
+    item: 'item.fish_swordfish',
+    water: ['sea'],
+    weight: 1,
+    size: [150, 320],
+    difficulty: 5,
+    phases: ['dusk'],
+    weather: ['clear'],
+    tide: 'high',
+  },
+  {
+    item: 'item.fish_pufferfish',
+    water: ['sea'],
+    weight: 3,
+    size: [15, 40],
+    difficulty: 3,
+    phases: ['day'],
+    weather: ['clear'],
+    tide: 'high',
+  },
+  {
+    item: 'item.fish_moonfish',
+    water: ['sea'],
+    weight: 2,
+    size: [40, 90],
+    difficulty: 4,
+    phases: ['night'],
+    weather: ['clear'],
+    tide: 'low',
+  },
+  {
+    item: 'item.fish_sunfish',
+    water: ['sea'],
+    weight: 2,
+    size: [100, 200],
+    difficulty: 4,
+    phases: ['day'],
+    seasons: ['summer'],
+  },
+  {
+    item: 'item.old_brine',
+    water: ['sea'],
+    weight: 0,
+    size: [220, 300],
+    difficulty: 5,
+    phases: ['night'],
+    weather: ['storm'],
+    legend: true,
   },
   {
     item: 'item.old_gnarl',

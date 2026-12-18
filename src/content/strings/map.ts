@@ -57,6 +57,9 @@ export const MAP_STRINGS = {
     fog_ring: 'The Fog Ring',
     glimmerpool_shine: 'The Glimmerpool shine',
     causeway_beacon: 'The Causeway beacon',
+    harbor_bell_tower: 'Harbor bell tower',
+    market_hall_roof: 'Market Hall roof',
+    pier_lamp: 'The pier lamp',
   },
   /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
   millbrookLeased: 'Your Millbrook field',
@@ -87,6 +90,12 @@ export const MAP_STRINGS = {
     wardens_lodge: "Wardens' Lodge Waystone",
     eaves: 'Eaves Waystone',
     fog_ring: 'Fog Ring Waystone',
+    harbor_square: 'Harbor Square Waystone',
+    brinefield: 'Brinefield Waystone',
+    gullrock: 'Gullrock Waystone',
+    lampwick: 'Lampwick Waystone',
+    weigh_house: 'Weigh House Waystone',
+    wreck_isle: 'Wreck Isle Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

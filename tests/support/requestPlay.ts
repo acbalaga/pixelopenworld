@@ -154,6 +154,37 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         emit(r.s.events, { type: 'tamed', who: r.me, kind, companion: 0 });
         requestsSystem(r.s);
       }
+    } else if (o.kind === 'perform' && o.action === 'haggle') {
+      for (let i = 0; i < o.count; i++) {
+        emit(r.s.events, {
+          type: 'haggleWon',
+          who: r.me,
+          shop: 'shop.test',
+          item: 'item.salt',
+          price: 1,
+        });
+        requestsSystem(r.s);
+      }
+    } else if (o.kind === 'gather') {
+      // Gathered in the phase the step names, as the Trials code watches for.
+      const before = r.s.worldTick;
+      for (let t = 0; t < 48 * 1800; t += 1800)
+        if (!o.phases || o.phases.includes(dayPhase(t))) {
+          r.s.worldTick = t;
+          break;
+        }
+      for (let i = 0; i < o.count; i++) {
+        emit(r.s.events, {
+          type: 'gathered',
+          id: r.me,
+          tag: o.tag ?? 'fishing',
+          item: o.item ?? 'item.fish_trout',
+          tier: 2,
+          qty: 1,
+        });
+        requestsSystem(r.s);
+      }
+      r.s.worldTick = before;
     } else if (o.kind === 'perform') {
       r.s.entities.comps.skills[r.me]!.points['skill.performance'] = 1;
       learnTechnique(r.s, r.me, o.technique!);

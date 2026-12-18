@@ -1,4 +1,8 @@
 import { setTactics } from './tactics/rules';
+import { boatCommand, interactDock } from './boats';
+import { isAboard } from './boatMoor';
+import { NODES } from '../content/items/recipes';
+import { isSwimming } from './swim';
 import { startPatrol } from './patrol/rules';
 import { stopPatrol } from './patrol/state';
 import { queueChatCommand } from './chat/engine';
@@ -18,7 +22,7 @@ import { addNote, removeNote } from './systems/map';
 import { travelTo } from './systems/waystones';
 import { pinRequest, handInAtBoard, takeFromBoard } from './systems/requests';
 import { Dir, px } from './kernel/fixed';
-import { setComp, spawn, type EntityId } from './kernel/entities';
+import { getComp, setComp, spawn, type EntityId } from './kernel/entities';
 import type { Command } from './kernel/commands';
 import { applyFighterCommand } from './combat/commands';
 import { newFighter, newPools } from './combat/fighter';
@@ -110,6 +114,59 @@ export function createAvatar(
   return id;
 }
 
+/** Commands that do nothing while the avatar swims. Eating and using items stay allowed. */
+const SWIM_BLOCKED: ReadonlySet<string> = new Set([
+  'attack',
+  'dodge',
+  'technique',
+  'guard',
+  'interact',
+  'reel',
+  'craft',
+  'cook',
+  'craftStep',
+  'craftPoint',
+  'craftHold',
+  'farm',
+  'pen',
+  'tame',
+  'perform',
+  'work',
+]);
+
+/** Commands that do nothing aboard a boat: no sprint, melee, gathering, crafting or tending. */
+const BOAT_BLOCKED: ReadonlySet<string> = new Set([
+  'dodge',
+  'craft',
+  'cook',
+  'craftStep',
+  'craftPoint',
+  'craftHold',
+  'farm',
+  'pen',
+  'tame',
+  'perform',
+  'work',
+]);
+
+/**
+ * True if a command is refused aboard. Ranged weapons, magic and fishing work from the deck, so a
+ * bow's attack, any technique and a press on a fishing spot go through; a press anywhere else is
+ * the step ashore.
+ */
+function aboardRefuses(state: SimState, who: EntityId, c: Command): boolean {
+  if (BOAT_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return true;
+  if (c.type === 'attack') return getComp(state.entities, who, 'combatant')?.weapon !== 'bow';
+  if (c.type === 'interact') {
+    const t = contextTarget(state, who);
+    const node = t === null ? undefined : getComp(state.entities, t, 'node');
+    if (node && NODES[node.kind]?.fishing) return false;
+    interactDock(state, who);
+    return true;
+  }
+  return false;
+}
+
 /** Applies a command to the avatar entity `who`. */
 export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): void {
   const a = state.entities.comps.avatar[who];
@@ -120,6 +177,23 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
     a.intent = c.dir;
     a.full = c.dir !== null && c.full === true;
     return;
+  }
+  // A boat (POW-M8-05 part B): the commands that board, leave, build and stow, and the press at a dock.
+  if (c.type === 'boat') {
+    boatCommand(state, who, c);
+    return;
+  }
+  if (isAboard(state) && aboardRefuses(state, who, c)) return;
+  if (
+    c.type === 'interact' &&
+    !isAboard(state) &&
+    contextTarget(state, who) === null &&
+    interactDock(state, who)
+  )
+    return;
+  // In the water the hands are busy: no fighting, gathering, crafting, tending or riding (POW-M8-05).
+  if (SWIM_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) {
+    if (isSwimming(state, who)) return;
   }
   applyItemCommand(state, who, c);
   if (c.type === 'interact') {

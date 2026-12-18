@@ -102,7 +102,7 @@ describe('the content registry (POW-M8-00)', () => {
     const before = Object.keys(creatureTable()).length;
     expect(() => registerPack(DAWNMEADOW_PACK)).not.toThrow();
     expect(() => registerBootPacks()).not.toThrow();
-    expect(registeredRegions()).toEqual(['dawnmeadow', 'whisperwood', 'slice']);
+    expect(registeredRegions()).toEqual(['dawnmeadow', 'whisperwood', 'saltreach', 'slice']);
     registerPack(DAWNMEADOW_PACK);
     expect(Object.keys(creatureTable()).length).toBeGreaterThan(before);
   });
@@ -110,7 +110,7 @@ describe('the content registry (POW-M8-00)', () => {
   it('keeps the boot packs apart: no id is in two of them', () => {
     resetRegistry();
     for (const p of PACKS) expect(() => registerPack(p)).not.toThrow();
-    expect(PACKS.map((p) => p.region)).toEqual(['dawnmeadow', 'whisperwood', 'slice']);
+    expect(PACKS.map((p) => p.region)).toEqual(['dawnmeadow', 'whisperwood', 'saltreach', 'slice']);
     expect(SLICE_PACK.rooms?.length).toBeGreaterThan(0);
   });
 });

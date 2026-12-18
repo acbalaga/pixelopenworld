@@ -19,6 +19,7 @@ import { int } from '../kernel/rng';
 import { drain } from '../statuses';
 import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
+import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { pointsOf } from '../skills';
 
 const TILE = 16;
@@ -233,6 +234,85 @@ function tides(state: SimState): void {
   }
 }
 
+/**
+ * Tide gates (the Tidewell): open while the water in the gate's own row is below its band (`dry`)
+ * or at it (`flooded`). The row's water is the held level while the sluice holds it.
+ */
+function tideGates(state: SimState): void {
+  for (const id of query(state.entities, 'fixture', 'pos')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const rule = f ? FIXTURES[f.kind]?.tideGate : undefined;
+    const p = getComp(state.entities, id, 'pos');
+    if (!f || !rule || !p) continue;
+    const ty = Math.floor((p.y / SUBPX - 1) / TILE);
+    const flooded = floodedAt(heightAtRow(state, ty), rule.band ?? 0);
+    const open =
+      rule.opensWhen === 'lowest'
+        ? isLowestTide(state.worldTick)
+        : rule.opensWhen === 'flooded'
+          ? flooded
+          : !flooded;
+    if (f.open === open) continue;
+    f.open = open;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+  }
+}
+
+/** Storm gates (the eye of the stack): open in a storm for an avatar who holds the skill. */
+function stormGates(state: SimState): void {
+  const storm = currentWeather(state) === 'storm';
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const rule = f ? FIXTURES[f.kind]?.stormGate : undefined;
+    if (!f || !rule) continue;
+    let held = false;
+    for (const who of query(state.entities, 'avatar'))
+      if (pointsOf(state, who, rule.skill) >= rule.rank) held = true;
+    const open = storm && held;
+    if (f.open === open) continue;
+    f.open = open;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+  }
+}
+
+/** Flag gates (the landing yard): open for an avatar whose journal holds the flag. */
+function flagGates(state: SimState): void {
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const flag = f ? FIXTURES[f.kind]?.flagGate : undefined;
+    if (!f || !flag) continue;
+    let open = false;
+    for (const who of query(state.entities, 'avatar'))
+      if (getComp(state.entities, who, 'journal')?.flags.includes(flag)) open = true;
+    if (f.open === open) continue;
+    f.open = open;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+  }
+}
+
+/** The sluice is once a visit: leaving the well by any way sets it ready for the next one. */
+function sluices(state: SimState): void {
+  for (const e of state.events.list) {
+    if (e.type !== 'roomChanged') continue;
+    const from = dungeonOfRoom(e.from);
+    if (!from || dungeonOfRoom(e.to) === from) continue;
+    for (const id of query(state.entities, 'fixture')) {
+      const f = getComp(state.entities, id, 'fixture');
+      const rule = f ? FIXTURES[f.kind]?.sluice : undefined;
+      if (!f || !rule || !f.open) continue;
+      if (FIXTURES[f.kind]?.dungeon !== from) continue;
+      f.open = false;
+      delete f.until;
+    }
+  }
+}
+
 /** True if any fixture of this kind is open (a switch on, a basin filled). */
 function anyOpen(state: SimState, kind: string): boolean {
   for (const id of query(state.entities, 'fixture')) {
@@ -334,6 +414,10 @@ function wakings(state: SimState): void {
 export function dungeonSystem(state: SimState): void {
   arenas(state);
   tides(state);
+  tideGates(state);
+  stormGates(state);
+  flagGates(state);
+  sluices(state);
   waters(state);
   vents(state);
   vigils(state);

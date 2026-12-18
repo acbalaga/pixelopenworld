@@ -77,7 +77,12 @@ describe('the people of Whisperwood (POW-M8-03C)', () => {
           expect(DIALOGUE_STRINGS[t!.intro], id).toBeTruthy();
         }
     expect(want).toHaveLength(15);
-    const ranked = Object.values(TRIALS).filter((t) => t.threshold === 30 || t.threshold === 50);
+    const ranked = Object.values(TRIALS).filter(
+      (t) =>
+        (t.threshold === 30 || t.threshold === 50) &&
+        'npc' in t.giver &&
+        indexedRegion('npc', t.giver.npc) === 'whisperwood',
+    );
     expect(ranked.map((t) => t.id).sort()).toEqual(want.sort());
   });
 

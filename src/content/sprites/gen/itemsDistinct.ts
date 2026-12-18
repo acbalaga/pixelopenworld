@@ -375,6 +375,7 @@ const MANUAL_BOOKS: readonly [string, readonly [number, number], readonly string
   ['manual_light_feet', [8, 9], ['#...', '##..', '..#.', '..##']],
   ['manual_kindling', [20, 21], ['..#.', '.##.', '####', '.##.']],
   ['manual_splash', [12, 13], ['....', '##.#', '.###', '####']],
+  ['manual_undertow', [12, 14], ['.#.#', '###.', '#.##', '.###']],
   ['manual_gust', [14, 15], ['###.', '#..#', '..#.', '...#']],
   ['manual_stone_fist', [16, 17], ['..##', '.###', '####', '####']],
   ['manual_mend', [40, 41], ['#.#.', '.#.#', '#.#.', '.#.#']],

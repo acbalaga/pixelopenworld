@@ -10,6 +10,7 @@ import { WORLD_INTERIORS } from './interiors';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
+import { SR_REQUEST_FIXTURES } from '../pois/saltreachRequestSites';
 import { SIGN_FIXTURES } from '../pois/signs';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
@@ -46,6 +47,16 @@ export type FixtureType =
   | 'arena'
   | 'ledge'
   | 'rest'
+  /** A wind source: pushes what is in its lane on a beat (POW-M8-06 part B2). */
+  | 'gust'
+  /** A platform that rides a tile path and carries what stands on it (POW-M8-06 part B2). */
+  | 'mover'
+  /** A tilting deck: it tips toward the heavier side, and loose things slide to the low side (POW-M8-06 part B1). */
+  | 'tilt'
+  /** The Feeding Pool: takes one of each fish named, then opens (POW-M8-06 part B2). */
+  | 'pool'
+  /** A stack of something that never runs out: using it tops up what is carried to `supply.upTo` (POW-M8-06 part B1). */
+  | 'supply'
   /** A sign: using it shows its text. */
   | 'sign'
   /** A place where something is found by being there the right way (a secret): sets a journal flag. */
@@ -211,6 +222,74 @@ export interface FixtureDef {
   arenaDoor?: boolean;
   /** Arena trigger: the avatar this close (px) starts it. The doors are the gate kinds named. */
   arena?: { radius: number; doors: readonly string[]; waves: readonly ArenaWave[] };
+  /**
+   * Tilt: a deck `w` by `h` tiles from the fixture's tile. Weight on its port (west) and starboard
+   * (east) halves sets which side is low. `ballast` is weight that hangs on a side while a fixture
+   * of that kind is shut (a ballast line not yet cut) or open (a barrel stowed).
+   */
+  /**
+   * A gust (`gust`): the lane is `w` by `h` tiles from the fixture's tile, blowing toward `dir` (0, 2,
+   * 4, 6: N, E, S, W). `phase` shifts its beat. `crossing` carries a unit standing in the lane to the
+   * tile offset when the gust blows (a gap crossed by riding the wind).
+   */
+  gust?: {
+    dir: 0 | 2 | 4 | 6;
+    w: number;
+    h: number;
+    phase?: number;
+    crossing?: { dx: number; dy: number };
+  };
+  /**
+   * A storm gate: open while the weather is a storm and the avatar's `skill` is at `rank` or more
+   * (Gale 30 holds the door against the wind, POW-M8-06 part B2).
+   */
+  stormGate?: { skill: string; rank: number };
+  /** Gate: open once the avatar's journal holds this flag, shut before (Old Coil's landing yard). */
+  flagGate?: string;
+  /** True for a fixture that stops a gust behind it (a wind break). */
+  shelter?: true;
+  /**
+   * A mover (`mover`): a `w` by `h` platform riding `path` (tile offsets from where it starts, run
+   * there and back). It halts while a fixture of kind `stopsOn` is open, or while the journal holds
+   * `stopFlag`. `wall` makes its body solid, so it blocks as well as carries.
+   */
+  mover?: {
+    w: number;
+    h: number;
+    path: readonly (readonly [number, number])[];
+    ticksPerTile?: number;
+    pauseTicks?: number;
+    stopsOn?: string;
+    stopFlag?: string;
+    wall?: true;
+  };
+  tilt?: {
+    w: number;
+    h: number;
+    /** How much more one side must weigh to tip it. Bigger decks ask for more than the avatar's weight. */
+    margin?: number;
+    ballast?: readonly {
+      kind: string;
+      side: 'port' | 'starboard';
+      weight: number;
+      while: 'shut' | 'open';
+    }[];
+  };
+  /**
+   * Switch: the old keeper's sluice. Throwing it holds the water in region tile rows `rows` (from,
+   * to not including) at the level it stands at, for a tide turn, once a visit.
+   */
+  sluice?: { rows: readonly [number, number] };
+  /** Pool: the fish it wants, one of each, and the skill the offering takes. */
+  pool?: { fish: readonly string[]; skill: string; points: number };
+  /**
+   * Gate: opens and shuts with the water in its own row (not the surface clock, so a held level
+   * counts). It stands open while the water is `dry` of the band, or while it is `flooded`, or
+   * (`lowest`, no band) only while the lowest tide of the week is on.
+   */
+  tideGate?: { band?: number; opensWhen: 'dry' | 'flooded' | 'lowest' };
+  /** Supply: the avatar carries at most this many of the `loot` item after using it. */
+  supply?: { upTo: number };
   /** A fixture that belongs to one dungeon's own rooms. The region supply check leaves it out (M4-21). */
   dungeon?: string;
   /**
@@ -223,6 +302,16 @@ export interface FixtureDef {
 }
 
 const LIST: readonly FixtureDef[] = [
+  // Port Brine's quay (POW-M8-06 part B1): ballast for the Merrow's flagship. Two at a time, free
+  // and worth nothing, so it can never be run out of or sold.
+  {
+    kind: 'fixture.pb_barrel_stack',
+    type: 'supply',
+    sprite: 'prop.barrel',
+    size: 14,
+    supply: { upTo: 2 },
+    loot: { items: [{ item: 'item.ballast_barrel', qty: 1 }] },
+  },
   { kind: 'fixture.waystone', type: 'waystone', sprite: 'prop.waystone', size: 12 },
 
   // The reeve's field outside Hearthford's east gate (POW-M6-02): six plots, two across and three
@@ -323,6 +412,22 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     hall: 10,
   },
+  // The Quiet Hooks' hall post on the long pier, and the Brine Ledger Company's in the Ledger house
+  // yard (POW-M8-06 part C1).
+  {
+    kind: 'fixture.guild_hall_quiet_hooks',
+    type: 'guildHall',
+    sprite: 'prop.guild_quiet_hooks',
+    size: 12,
+    hall: 5,
+  },
+  {
+    kind: 'fixture.guild_hall_ledger',
+    type: 'guildHall',
+    sprite: 'prop.guild_ledger',
+    size: 12,
+    hall: 6,
+  },
   {
     kind: 'fixture.ww_oath_door',
     type: 'door',
@@ -339,6 +444,10 @@ const LIST: readonly FixtureDef[] = [
   },
   // The fountain in Hearthford's square (POW-M6-10). Wishes are made at its foot.
   { kind: 'fixture.fountain', type: 'site', sprite: 'prop.fountain', size: 14 },
+  // Port Brine (POW-M8-04 part B). The tide board reads the tide in part C; the quay stalls are
+  // placed and inert until renting and stock arrive with POW-M8-06.
+  { kind: 'fixture.tide_board', type: 'site', sprite: 'prop.board', size: 14 },
+  { kind: 'fixture.quay_stall', type: 'site', sprite: 'prop.market_stall', size: 14 },
   { kind: 'fixture.scarecrow', type: 'site', sprite: 'prop.scarecrow', size: 10 },
   { kind: 'fixture.crow_mound', type: 'site', sprite: 'prop.crow_mound', size: 10 },
   // A set of firebricks in a crate: a stand-in for the Rootway R9, the Deeps and the Undermill.
@@ -684,7 +793,7 @@ const LIST: readonly FixtureDef[] = [
  * One chest for each manual (M4-15), named for the manual: `fixture.chest_manual_lunge`. They are
  * stand-ins on the slice map until POW-M4-11 and POW-M4-21 move each to its place in the region.
  */
-const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => m.via !== 'singular').map(
+const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => !m.via).map(
   (m) => ({
     kind: `fixture.chest_${m.id.replace(/^item\./, '')}`,
     type: 'chest',
@@ -705,6 +814,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SIGN_FIXTURES,
     ...REQUEST_FIXTURES,
     ...WW_REQUEST_FIXTURES,
+    ...SR_REQUEST_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...FURNITURE_FIXTURES,

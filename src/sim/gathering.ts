@@ -1,4 +1,5 @@
 import { ITEMS_BALANCE as B } from '../content/balance/items';
+import { entityFlooded, tideState } from './tide';
 import { recordManual } from './automation/rate';
 import { ITEMS } from '../content/items';
 import { NODES } from '../content/items/recipes';
@@ -67,20 +68,23 @@ export function yieldsFor(def: NodeDef, state: SimState): readonly YieldDef[] {
   const phase = dayPhase(state.worldTick);
   const season = seasonOf(state.worldTick);
   const weather = currentWeather(state);
+  const tide = tideState(state.worldTick);
   const open = def.yields.filter(
     (y) =>
       (!y.phases || y.phases.includes(phase)) &&
       (!y.seasons || y.seasons.includes(season)) &&
-      (!y.weather || y.weather.includes(weather)),
+      (!y.weather || y.weather.includes(weather)) &&
+      (!y.tide || y.tide === tide),
   );
   if (open.length > 0) return open;
-  return def.yields.filter((y) => !y.phases && !y.seasons && !y.weather);
+  return def.yields.filter((y) => !y.phases && !y.seasons && !y.weather && !y.tide);
 }
 
 /** True when the node is ready to work. Respawn counts in world ticks, so it runs while closed. */
 export function nodeReady(state: SimState, id: EntityId): boolean {
   const n = getComp(state.entities, id, 'node');
-  return !!n && state.worldTick >= n.readyAt;
+  // A node on a tile under the tide cannot be worked until the tile dries (POW-M8-04 part C).
+  return !!n && state.worldTick >= n.readyAt && !entityFlooded(state, id);
 }
 
 /** The sweep and yield penalty of a gather in progress, from the node and the tool it picked. */
@@ -106,7 +110,7 @@ export function startGather(state: SimState, who: EntityId, target: EntityId): b
   if (!node || !def || !inv || !nodeReady(state, target)) return false;
   const tool = def.tool ? bestTool(inv, def.tool) : null;
   // A cast waits for a bite, with a minnow on the hook if there is one (M6-05).
-  const cast = def.fishing ? castWait(state, who) : null;
+  const cast = def.fishing ? castWait(state, who, def.water) : null;
   setComp(state.entities, who, 'gather', {
     node: target,
     t: 0,

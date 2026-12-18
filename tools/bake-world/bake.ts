@@ -3,7 +3,7 @@ import { MAP_BALANCE } from '../../src/content/balance/map';
 import { terrainCell } from '../../src/content/world/mapStyle';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
-import { encodeChunk } from '../../src/sim/world/chunk';
+import { CHUNK_TILES, encodeChunk } from '../../src/sim/world/chunk';
 import { resolveStamp, type ResolvedStamp, type StampV2 } from '../../src/sim/world/stamp';
 import { carveRivers, carveRoads } from './carve';
 import { fillCanopy, fillScatter } from './fill/scatter';
@@ -121,6 +121,12 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   }
   // 2. Terrain, cliffs, rivers, roads. Each skips what an earlier step protected.
   fillTerrain(spec, g);
+  // A stamp is built, not flooded: the tide mask never reaches under one on the surface. The rooms
+  // of a dungeon below the surface rows are the exception: a wet room is a stamp the tide fills
+  // (the Tidewell, POW-M8-06 part B1).
+  const surfaceEnd = (spec.surfaceRows ?? spec.chunks.h) * CHUNK_TILES * g.w;
+  for (let i = 0; i < Math.min(g.tide.length, surfaceEnd); i++)
+    if (g.has(i, Protect.Stamp)) g.tide[i] = 0;
   fillCliffs(g);
   carveRivers(spec, g);
   const { bridgeTiles } = carveRoads(spec, g);

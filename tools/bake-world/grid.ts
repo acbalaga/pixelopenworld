@@ -12,6 +12,7 @@ export class Grid {
   readonly object: Uint16Array;
   readonly overhead: Uint16Array;
   readonly elevation: Uint8Array;
+  readonly tide: Uint8Array;
   readonly protect: Uint8Array;
   readonly objects: { x: number; y: number; kind: string }[] = [];
 
@@ -25,6 +26,7 @@ export class Grid {
     this.object = new Uint16Array(n);
     this.overhead = new Uint16Array(n);
     this.elevation = new Uint8Array(n);
+    this.tide = new Uint8Array(n);
     this.protect = new Uint8Array(n);
   }
 
@@ -86,6 +88,7 @@ export class Grid {
             c.object[j] = this.object[i] as number;
             c.overhead[j] = this.overhead[i] as number;
             c.elevation[j] = this.elevation[i] as number;
+            c.tide[j] = this.tide[i] as number;
             c.collision[j] =
               c.ground[j] === 0
                 ? Solid.Full

@@ -449,8 +449,12 @@ describe('who can be a partner (content)', () => {
       .map((p) => p.npc);
     expect(partners.sort()).toEqual([
       'npc.carpenter',
+      'npc.dagny',
       'npc.hale',
+      'npc.iona',
+      'npc.perrin',
       'npc.pim',
+      'npc.sprat',
       'npc.tansy',
       'npc.tinker',
       'npc.wynn',

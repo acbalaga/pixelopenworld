@@ -26,7 +26,14 @@ export interface PlaceDef {
     | 'barkhollow'
     | 'glimmerpool'
     | 'lodge'
-    | 'whisperwood';
+    | 'whisperwood'
+    // Saltreach (POW-M8-06 part C1): the port, its piers and the shrine, and the three outlying places.
+    | 'portbrine'
+    | 'piers'
+    | 'tideflats'
+    | 'brinefield'
+    | 'gullrock'
+    | 'lampwick';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

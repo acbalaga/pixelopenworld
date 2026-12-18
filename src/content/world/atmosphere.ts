@@ -72,6 +72,12 @@ export const LIGHTS = {
   tiles: {
     'tile.torch': { radius: 44, color: 23, alpha: 0.75 },
     'tile.wall_window': { radius: 26, color: 47, alpha: 0.55 },
+    // Saltreach (POW-M8-04): lit windows, the lighthouse lamp, and the ship's lantern far out at sea,
+    // which is a speck by day and a light by night.
+    'tile.wall_lime_window': { radius: 26, color: 47, alpha: 0.55 },
+    'tile.lighthouse_lamp': { radius: 110, color: 47, alpha: 0.85 },
+    'tile.ship_lantern': { radius: 40, color: 22, alpha: 0.7 },
+    'tile.far_furnace': { radius: 70, color: 21, alpha: 0.6 },
   } as Record<string, LightDef>,
   fixtures: {
     waystone: { radius: 60, color: 26, alpha: 0.7 },

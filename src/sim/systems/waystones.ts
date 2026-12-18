@@ -4,6 +4,7 @@ import { currentRegion } from '../region';
  * Between attuned stones of one region travel is free, from a Waystone or from the map, except
  * in a dungeon or soon after a fight.
  */
+import { moorBoats } from '../boatMoor';
 import { COMBAT as C } from '../../content/balance/combat';
 import { WORLD_TUNABLES as W } from '../../content/balance/world';
 import { spendCoin } from '../ledger';
@@ -96,6 +97,8 @@ export function travelTo(state: SimState, who: EntityId, stone: string): boolean
   const f = getComp(state.entities, who, 'fighter');
   if (!def || !pos || !a || !f) return false;
   const from = nearestStone(region, pos.x, pos.y);
+  // The boat goes home, and a player aboard steps onto the dock first (POW-M8-05 part B).
+  moorBoats(state, who);
   spendCoin(state, who, travelCost(state, who, stone), 'travel');
   // Wake just south of the stone, as a respawn does.
   pos.x = px(def.x * TILE + TILE / 2);

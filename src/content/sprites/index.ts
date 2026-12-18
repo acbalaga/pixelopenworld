@@ -14,6 +14,8 @@ import { projectileSprites } from './gen/projectiles';
 import { dawnmeadowSprites } from './gen/dawnmeadow';
 import { landmarkSprites } from './gen/landmarks';
 import { whisperwoodSprites } from './gen/whisperwood';
+import { saltreachSprites } from './gen/saltreach';
+import { boatSprites } from './gen/boats';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
 import { MARK_SPRITES } from './ui/marks';
@@ -36,6 +38,8 @@ export const SPRITES: readonly SpriteDef[] = [
   ...projectileSprites(),
   ...dawnmeadowSprites(),
   ...whisperwoodSprites(),
+  ...saltreachSprites(),
+  ...boatSprites(),
   ...landmarkSprites(),
   ...cropSprites(),
   ...animalSprites(),

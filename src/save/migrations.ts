@@ -1,4 +1,5 @@
 import { findRequest } from '../content/registry';
+import { newBoats } from '../sim/boatState';
 import { clerkToWorker } from '../sim/automation/migrate';
 import { ITEMS_BALANCE } from '../content/balance/items';
 import { REQUEST_BALANCE } from '../content/balance/requests';
@@ -926,6 +927,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     s.lanterns = [];
     return { ...old, schema: 55, sim: serializeState(s) };
+  },
+  /** 55 to 56 (POW-M8-05 part B): boats are saved (owned, hull, home dock, hold). An older save owns none. */
+  55: (old) => {
+    const s = deserializeState(old.sim);
+    s.boats = newBoats();
+    return { ...old, schema: 56, sim: serializeState(s) };
   },
 };
 

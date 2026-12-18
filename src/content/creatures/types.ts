@@ -109,6 +109,18 @@ export interface CreatureDef {
   drops: readonly DropDef[];
   /** Sound effect ids. */
   sounds: { notice: string; die: string };
+  /**
+   * A sea creature (POW-M8-05 part C): it moves on water and in the shallows and never on land. What
+   * it hits while the player is aboard a boat lands on the hull.
+   */
+  habitat?: 'sea';
+  /**
+   * Walks and swims alike (POW-M8-06 part B1). The tide's flooding does not block it or sweep it
+   * away, and it moves this percent as fast while the tile it stands on is under water.
+   */
+  amphibious?: { waterSpeedPct: number };
+  /** Thrown off balance, and so open to hits, each time a deck it stands on tips (POW-M8-06 part B1). */
+  openOnTilt?: true;
 }
 
 /** A placed spawner: keeps up to `cap` of a creature alive near a point. */
@@ -131,6 +143,10 @@ export interface SpawnerDef {
   step?: 'a' | 'b' | 'c';
   /** Zone spawners: fills only by day (dawn, day) or only by night (dusk, night). Absent: always. */
   when?: 'day' | 'night';
+  /** Fills only while the weather is a storm, and its creatures go to ground when it ends. */
+  weather?: 'storm';
+  /** Fills only at low tide (the tide below half), and its creature digs in when the tide turns (Kingclaw). */
+  tide?: 'low';
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */
@@ -161,4 +177,10 @@ export interface RoamerDef {
   stops: readonly RoamStop[];
   /** Minutes to find, read and beat or avoid it, for the pacing ledger (M4-12). */
   estMinutes: number;
+  /**
+   * A tide roamer (POW-M8-06): the stops are a line it walks evenly across each low tide, from the
+   * first to the last, and the `arrive` and `leave` minutes are ignored. At high tide it is dug in
+   * (its spawner has `tide: 'low'`).
+   */
+  tide?: true;
 }

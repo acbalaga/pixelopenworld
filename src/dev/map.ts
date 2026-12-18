@@ -4,6 +4,7 @@ import manifestJson from '../../baked/manifest.json';
 import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
 import region2Url from '../../baked/atlas-region-2.png?url';
+import region3Url from '../../baked/atlas-region-3.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import type { Temperament } from '../content/creatures/types';
 import { ROSTERS } from '../content/world/rosters';
@@ -102,7 +103,7 @@ export async function startMapPage(): Promise<void> {
   await packs.loadAll(PACK_REGIONS);
   const main = mountDevPage('World map');
   main.id = 'pow-dev-map';
-  const atlas: Atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl, 'region-2': region2Url });
+  const atlas: Atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl, 'region-2': region2Url, 'region-3': region3Url });
 
   // ---- Toolbar -------------------------------------------------------------------------------
   const bar = el('div', 'dev-bar');

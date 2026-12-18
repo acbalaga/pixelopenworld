@@ -21,6 +21,8 @@ const specSchema = z
     biomeLegend: z.record(z.string().length(1), id),
     biomes: z.array(z.string()),
     elevation: z.array(z.string()),
+    tide: z.array(z.string()).optional(),
+    shallows: z.array(z.string()).optional(),
     roads: z
       .object({
         nodes: z.record(id, point),
@@ -54,6 +56,8 @@ const specSchema = z
     interiors: z.array(z.object({ id, stamp: id }).strict()),
     landmarks: z.array(named),
     wakePoints: z.array(named),
+    arrivals: z.array(named).optional(),
+    tideCauseway: z.array(id).optional(),
     waystones: z.array(named),
     districts: z
       .array(

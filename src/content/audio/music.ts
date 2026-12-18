@@ -107,7 +107,64 @@ export const WHISPERWOOD_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// Saltreach (regions/03 section 1): salt wind and a busy harbor. Day is A mixolydian, a bright
+// triangle lead over a walking bass in A and G; night slows to a sine lead and a long pad over A and F.
+export const SALTREACH_DAY_TRACK: TrackDef = {
+  id: 'music.saltreach_day',
+  bpm: 104,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.02, release: 0.18, gain: 0.18 } },
+    { name: 'bass', instrument: { wave: 'triangle', attack: 0.01, release: 0.1, gain: 0.26 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.2, release: 0.5, gain: 0.1 } },
+    { name: 'perc', instrument: { wave: 'noise', attack: 0, release: 0.05, gain: 0.07 } },
+  ],
+  patterns: {
+    lead1: ['A5:2', 'C#6:2', 'E6:2', 'D6:2', 'C#6:3', 'B5:1', 'A5:4'],
+    lead2: ['G5:2', 'B5:2', 'D6:2', 'C#6:2', 'B5:3', 'A5:1', 'G5:4'],
+    lead3: ['E6:3', 'D6:1', 'C#6:2', 'B5:2', 'A5:2', 'G5:2', 'A5:4'],
+    lead4: ['A5:4', 'E5:4', 'G5:4', 'A5:4'],
+    bassAG: ['A2:4', 'E3:4', 'G2:4', 'D3:4'],
+    bassGA: ['G2:4', 'D3:4', 'A2:4', 'E3:4'],
+    padAG: ['E4:8', 'D4:8'],
+    padGA: ['D4:8', 'E4:8'],
+    perc: ['C7:2', '.:2', 'C7:2', 'C7:2', '.:2', 'C7:2', 'C7:4'],
+  },
+  order: [
+    ['lead1', 'bassAG', 'padAG', 'perc'],
+    ['lead2', 'bassGA', 'padGA', 'perc'],
+    ['lead3', 'bassAG', 'padAG', 'perc'],
+    ['lead4', 'bassGA', 'padGA', 'perc'],
+  ],
+};
+
+export const SALTREACH_NIGHT_TRACK: TrackDef = {
+  id: 'music.saltreach_night',
+  bpm: 70,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'sine', attack: 0.06, release: 0.5, gain: 0.16 } },
+    { name: 'bass', instrument: { wave: 'triangle', attack: 0.04, release: 0.3, gain: 0.2 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.5, release: 1, gain: 0.1 } },
+  ],
+  patterns: {
+    lead1: ['E5:4', 'A5:4', 'G5:4', '.:4'],
+    lead2: ['C6:4', 'B5:2', 'A5:2', 'E5:8'],
+    lead3: ['A5:4', 'C6:4', 'D6:4', 'C6:2', 'B5:2'],
+    lead4: ['A5:12', '.:4'],
+    bassAF: ['A2:8', 'F2:8'],
+    padAF: ['E3:8', 'F3:8'],
+  },
+  order: [
+    ['lead1', 'bassAF', 'padAF'],
+    ['lead2', 'bassAF', 'padAF'],
+    ['lead3', 'bassAF', 'padAF'],
+    ['lead4', 'bassAF', 'padAF'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
+  saltreach: { day: SALTREACH_DAY_TRACK.id, night: SALTREACH_NIGHT_TRACK.id },
 };

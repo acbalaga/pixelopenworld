@@ -53,6 +53,23 @@ export type SimEvent =
   | { type: 'pathEarned'; who: number; path: string }
   | { type: 'pathWorn'; who: number; path: string; on: boolean }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
+  | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
+  | { type: 'tideSplash'; x: number; y: number }
+  | { type: 'swimSplash'; who: number; enter: boolean }
+  | { type: 'boatBoarded'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; dock: string }
+  | { type: 'boatLeft'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; dock: string }
+  | { type: 'boatBuilt'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'boatRepaired'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'boatWrecked'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'hullHit'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; hull: number }
+  | { type: 'boatRefused'; who: number; reason: string }
+  | { type: 'boatStroke'; who: number }
+  | { type: 'boatTurnedBack'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'seaHazard'; who: number; kind: 'rock' | 'reef' }
+  | { type: 'seaStorm'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'boatSheet'; who: number; mode: 'aboard' | 'dock' | 'yard' }
+  | { type: 'boatHold'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
+  | { type: 'tideBell'; bell: 'harbor' | 'lampwick'; kind: 'low' | 'high' | 'warn' | 'flood' }
   | { type: 'lanternHung'; who: number; x: number; y: number; hung: number }
   | { type: 'lanternTakenDown'; who: number; x: number; y: number }
   | { type: 'lanternRefused'; who: number; reason: 'trunk' | 'taken' | 'full' }
@@ -185,6 +202,14 @@ export type SimEvent =
   | { type: 'doorLocked'; id: number; who: number; key: string }
   | { type: 'gateOpened'; id: number }
   | { type: 'gateClosed'; id: number }
+  /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */
+  | { type: 'gustBlew'; id: number; dir: number }
+  | { type: 'gustCarried'; id: number; who: number }
+  /** The Feeding Pool took a fish (`fish` is its item), and filled when all were in (POW-M8-06 part B2). */
+  | { type: 'poolFed'; id: number; who: number; fish: string; left: number }
+  | { type: 'poolFilled'; id: number; who: number }
+  /** A tilting deck settled on a new side: the low side is `to` (POW-M8-06 part B1). */
+  | { type: 'deckTilted'; id: number; to: 'port' | 'level' | 'starboard' }
   /** The avatar read a sign (`kind` is the sign's fixture kind). */
   | { type: 'signRead'; who: number; id: number; kind: string }
   /** The avatar climbed a ledge (Fernside climb, the Bell Wall). */

@@ -16,6 +16,13 @@ import { roamSystem } from './systems/roamers';
 import { spawnerSystem } from './systems/spawner';
 import { lanternMothSystem } from './systems/lanternMoths';
 import { streamSystem } from './world/stream';
+import { tideSystem } from './tide';
+import { sluiceSystem } from './sluice';
+import { gustSystem } from './systems/gust';
+import { moverSystem } from './systems/mover';
+import { tiltSystem } from './systems/tilt';
+import { seaSystem } from './sea';
+import { swimSystem } from './swim';
 import { dungeonSystem } from './systems/dungeon';
 import { thiefSystem } from './systems/thief';
 import { bossSystem } from './systems/boss';
@@ -79,6 +86,8 @@ export function step(state: SimState, input: TickInput): number {
 /** Systems for a world with an avatar, in run order. */
 export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   streamSystem,
+  sluiceSystem,
+  tideSystem,
   lanternMothSystem,
   spawnerSystem,
   roamSystem,
@@ -89,7 +98,12 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   duelSystem,
   thiefSystem,
   movementSystem,
+  swimSystem,
+  seaSystem,
   fixturesSystem,
+  tiltSystem,
+  gustSystem,
+  moverSystem,
   bossSystem,
   dungeonSystem,
   snareSystem,

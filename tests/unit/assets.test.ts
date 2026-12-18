@@ -148,6 +148,7 @@ describe('runtime atlas', () => {
     core: {} as CanvasImageSource,
     ui: {} as CanvasImageSource,
     'region-2': {} as CanvasImageSource,
+    'region-3': {} as CanvasImageSource,
   });
 
   it('resolves handles and rejects unknown names', () => {

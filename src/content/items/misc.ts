@@ -19,6 +19,8 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.crow_feather', 'misc', { value: 2 }),
   item('item.bone_shard', 'misc', { value: 2 }),
   item('item.lantern_oil', 'misc', { value: 5 }),
+  // Ballast from Port Brine's quay (POW-M8-06 part B1): worth nothing, and carried two at a time.
+  item('item.ballast_barrel', 'misc', { value: 0, stack: 2 }),
   item('item.worn_map', 'misc', { value: 0, stack: 1 }),
   // A tier 1 instrument for the off hand. Performance (M3-13) needs one for the Lullaby.
   item('item.flute_reed', 'misc', {

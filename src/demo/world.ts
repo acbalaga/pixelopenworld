@@ -12,6 +12,7 @@ import { fixtureFrame } from '../render/fixtureFrame';
 import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
 import region2Url from '../../baked/atlas-region-2.png?url';
+import region3Url from '../../baked/atlas-region-3.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
@@ -31,6 +32,8 @@ import { PlotSheet } from '../ui/dom/plotSheet';
 import { HouseSheet } from '../ui/dom/houseSheet';
 import { PieceSheet } from '../ui/dom/pieceSheet';
 import { PenSheet } from '../ui/dom/penSheet';
+import { BoatSheet } from '../ui/dom/boatSheet';
+import { BOAT_STRINGS } from '../content/strings/boats';
 import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
 import { isDish } from '../sim/cooking';
@@ -213,6 +216,15 @@ import { TIME } from '../content/balance/time';
 import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
+import { entityFlooded, nextTurns } from '../sim/tide';
+import { isSwimming } from '../sim/swim';
+import { berthTile } from '../sim/boats';
+import { HAZARDS, hazardBlocks } from '../content/sea';
+import { newBoat } from '../sim/boatState';
+import { BOAT_TIERS } from '../content/balance/boats';
+import { DOCK_BY_ID } from '../content/boats';
+import { SWIM } from '../content/balance/swim';
+import { TIDE_STRINGS } from '../content/strings/tide';
 import { DollFactory } from '../render/dollSprite';
 import type { DevOverlay } from '../dev/overlay';
 import { Canvas2DRenderer, Layer } from '../render/renderer';
@@ -318,7 +330,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       fonts: typeof FONTS;
       tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
     }
-  >().then(async (m) => ({ m, atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url }) }));
+  >().then(async (m) => ({
+    m,
+    atlas: await loadAtlas(m, { core: coreUrl, ui: uiUrl, 'region-2': region2Url, 'region-3': region3Url }),
+  }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
   // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
   // reads them. Offline they come from the service worker's precache.
@@ -687,6 +702,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !houseOpen &&
       !pieceOpen &&
       !penOpen &&
+      !boatOpen &&
       !marketOpen &&
       !stallOpen,
     insets: () => readSafeInsets(probe),
@@ -881,6 +897,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       madeItems(state, 'seed', item, qty);
     }
   }
+  // `?boats=skiff,sloop,cutter` (dev builds only) registers boats at their dock. `?aboard=<tier>`
+  // boards one on the first tick, which needs the avatar at a dock.
+  const boatParam = restored || !import.meta.env.DEV ? null : params.get('boats');
+  if (boatParam) {
+    for (const t of boatParam.split(',')) {
+      if ((BOAT_TIERS as readonly string[]).includes(t)) {
+        const tier = t as (typeof BOAT_TIERS)[number];
+        state.boats.owned[tier] = newBoat(tier);
+      }
+    }
+  }
   // Demo keys until the Menu exists (M1-06): G wear the next piece of gear. F is the quick slot now.
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
@@ -1004,7 +1031,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const n = e.comps.node[id];
       const p = e.comps.pos[id];
       const def = n ? NODES[n.kind] : undefined;
-      if (!n || !p || !def) continue;
+      if (!n || !p || !def || entityFlooded(state, id)) continue;
       const sprite = state.worldTick >= n.readyAt ? def.sprite.ready : def.sprite.spent;
       // Feet at the node: centered across, with two px under the sprite's bottom edge (a 12 px icon
       // lands where it always did; a tall tree stands on its own trunk).
@@ -1249,6 +1276,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const f = e.comps.fixture[id];
       const p = e.comps.pos[id];
       const def = f ? FIXTURES[f.kind] : undefined;
+      // Under the tide a fixture is hidden until the tile dries (POW-M8-04 part C).
+      if (entityFlooded(state, id)) continue;
       if (f && p && def?.type === 'plot' && def.plot !== undefined) {
         drawPlot(
           def.plot,
@@ -1367,6 +1396,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
 
   // Control scheme changes from the Menu or the T key go to the sim as a command.
   const pendingCommands: Command[] = [];
+  const aboardParam = restored || !import.meta.env.DEV ? null : params.get('aboard');
+  // Chunks stream in after the first tick, so the boarding waits a moment for the sea to be there.
+  if (aboardParam && (BOAT_TIERS as readonly string[]).includes(aboardParam))
+    setTimeout(() => {
+      pendingCommands.push({
+        type: 'boat',
+        op: 'board',
+        tier: aboardParam as (typeof BOAT_TIERS)[number],
+      });
+    }, 1000);
   const assist = new TacticsAssist(state.seed);
   const patrol = new PatrolDriver(state.seed);
   /** Dev builds: the inputs that last stopped Patrol, so a test can show why. */
@@ -1613,6 +1652,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       penOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
+  // Boats (POW-M8-05 part B): the dry dock, a dock and the deck.
+  let boatOpen = false;
+  const boatSheet = new BoatSheet(root, {
+    read: () => ({ state, who }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      boatOpen = open;
       if (open) input.sampler.releaseAll();
     },
   });
@@ -1901,6 +1950,83 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   /** Hit sparks at the thing being worked: render only, off under reduced motion. */
   const sparks: { x: number; y: number; born: number }[] = [];
 
+  const swimFrames = {
+    ring: [0, 1].map((v) => atlas.frame(`fx.swim_ring_${v}`, 'base')),
+    wave: [0, 1].map((v) => atlas.frame(`fx.swim_wave_${v}`, 'base')),
+  };
+  // The three boats' frames by facing and sail, found once (POW-M8-05 part B).
+  const boatFrames = {
+    wake: [0, 1].map((v) => atlas.frame(`fx.wake_${v}`, 'base')),
+    hull: new Map<string, number>(),
+  };
+  const boatFrame = (tier: string, dir: string, sail: string): number => {
+    const key = `${tier}.${dir}_${sail}`;
+    let h = boatFrames.hull.get(key);
+    if (h === undefined) {
+      h = atlas.frame(`boat.${tier}`, `${dir}_${sail}`);
+      boatFrames.hull.set(key, h);
+    }
+    return h;
+  };
+  /** Draws a boat at a tile-foot point. `face` is the avatar's facing (0 north, 2 east, 4 south, 6 west). */
+  const drawBoat = (tier: string, face: number, sailUp: boolean, x: number, y: number): void => {
+    const dir = face === 0 ? 'n' : face === 4 ? 's' : 'e';
+    renderer.drawSprite(
+      Layer.Objects,
+      boatFrame(tier, dir, sailUp ? 'up' : 'down'),
+      x,
+      y,
+      face === 6,
+      1,
+    );
+  };
+  const hazardFrames = {
+    rock: atlas.frame('sea.rock', 'base'),
+    dry: atlas.frame('sea.reef_dry', 'base'),
+    awash: atlas.frame('sea.reef_awash', 'base'),
+  };
+  /** Rocks and reefs in view (POW-M8-05 part C): a reef the tide has covered is drawn pale and flat. */
+  const drawHazards = (): void => {
+    const list = HAZARDS[state.region ?? ''];
+    if (!list) return;
+    const x0 = camera.x - 16;
+    const y0 = camera.y - 16;
+    const x1 = camera.x + renderer.width + 16;
+    const y1 = camera.y + renderer.height + 32;
+    for (const h of list) {
+      const x = h.x * 16 + 8;
+      const y = h.y * 16 + 14;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      const f =
+        h.kind === 'rock'
+          ? hazardFrames.rock
+          : hazardBlocks(h, state.world?.tideHeight ?? -1)
+            ? hazardFrames.dry
+            : hazardFrames.awash;
+      renderer.drawSprite(Layer.Objects, f, x, y, false, 1);
+    }
+  };
+  const berths = new Map<string, { x: number; y: number }>();
+  /** The boats lying at their berths in view, sails down, bow east. */
+  const drawBerthed = (): void => {
+    if (state.region !== 'saltreach') return;
+    for (const t of BOAT_TIERS) {
+      const boat = state.boats.owned[t];
+      if (!boat || !boat.at) continue;
+      const dock = DOCK_BY_ID[boat.at];
+      if (!dock) continue;
+      let b = berths.get(dock.id);
+      if (!b) {
+        const found = berthTile(state, dock);
+        if (!found) continue;
+        b = found;
+        berths.set(dock.id, b);
+      }
+      // Tiers lying at one berth stand a little apart so each can be seen.
+      const off = BOAT_TIERS.indexOf(t) * 6;
+      drawBoat(t, 2, false, b.x * 16 + 8, b.y * 16 + 14 + off);
+    }
+  };
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
     const f = state.entities.comps.fighter[id];
     const v = state.entities.comps.vel[id];
@@ -1935,14 +2061,43 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // A creature winding up an attack flashes: the telegraph for close strikes.
     const winding = f?.team === 1 && f.state === 'attack' && telegraphOf(state, id) !== null;
     const blink = feedback.flashing(id, now) || (winding && Math.floor(now / 90) % 2 === 0);
+    // Swimming: the body bobs on a two-phase stroke, the water hides the legs to the waist and a
+    // ripple spreads from the feet (POW-M8-05). The doll layers are one sprite, so the waist line
+    // is the water strip drawn over the lower body, not a clipped redraw.
+    const swim = id === who && isSwimming(state, id);
+    // Aboard: the boat under the avatar, who sits a little higher, with a wake while it moves.
+    const aboard = id === who ? state.boats.aboard : null;
+    if (aboard) {
+      const moving = !!v && (v.x !== 0 || v.y !== 0);
+      const face = state.entities.comps.avatar[id]?.facing ?? 4;
+      drawBoat(aboard, face, moving, x, y - 1);
+      if (moving) {
+        const k = Math.floor(now / 160) % 2;
+        const back = face === 2 ? -1 : face === 6 ? 1 : 0;
+        const down = face === 0 ? 1 : face === 4 ? -1 : 0;
+        renderer.drawSprite(
+          Layer.Detail,
+          boatFrames.wake[k] as number,
+          x + back * 14,
+          y + down * 10,
+          false,
+          0.9,
+        );
+      }
+    }
+    const stroke = Math.floor(now / (SWIM.strokeTicks * (1000 / 30))) % 2;
     renderer.drawSprite(
       Layer.Objects,
       atlas.animFrame(a, t),
       x,
-      y,
+      swim ? y + 4 - stroke : aboard ? y - 2 : y,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
     );
+    if (swim) {
+      renderer.drawSprite(Layer.Detail, swimFrames.ring[stroke] as number, x, y, false, 0.8);
+      renderer.drawSprite(Layer.Objects, swimFrames.wave[stroke] as number, x, y + 6, false, 1);
+    }
   };
 
   // Auto flight: the slice's fixed loop, or a back and forth sweep across any other region.
@@ -2218,6 +2373,91 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'stallOpened') stallSheet.open(e.stall);
               else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
               else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
+              // The tide (POW-M8-04 part C): the bells and the washed-up line go to System.
+              else if (e.type === 'tideBell')
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text:
+                    e.bell === 'harbor'
+                      ? TIDE_STRINGS.harborBell[e.kind === 'high' ? 'high' : 'low']
+                      : TIDE_STRINGS.lampwickBell[e.kind === 'warn' ? 'warn' : 'flood'],
+                });
+              else if (e.type === 'tideStranded' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: e.cause === 'swim' ? TIDE_STRINGS.washedAshore : TIDE_STRINGS.stranded,
+                });
+              // Boats (POW-M8-05 part B): the sheet, and a System line for each thing that happens.
+              else if (e.type === 'boatSheet' && e.who === who) boatSheet.open(e.mode);
+              else if (e.type === 'boatRefused' && e.who === who) {
+                const t = BOAT_STRINGS.refused[e.reason];
+                if (t) router.post({ lane: 'chat', channel: 'system', text: t });
+              } else if (e.type === 'boatHold' && e.who === who) boatSheet.open();
+              else if (e.type === 'boatBuilt' && e.who === who) {
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.built.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+                boatSheet.open();
+              } else if (e.type === 'boatRepaired' && e.who === who) {
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.repaired.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+                boatSheet.open();
+              } else if (e.type === 'boatBoarded' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.boarded.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+              else if (e.type === 'boatLeft' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.left.replace(
+                    '{dock}',
+                    BOAT_STRINGS.docks[e.dock as keyof typeof BOAT_STRINGS.docks] ?? '',
+                  ),
+                });
+              else if (e.type === 'boatTurnedBack' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.turnedBack[e.tier] ?? '',
+                });
+              else if (e.type === 'seaHazard' && e.who === who)
+                router.post({ lane: 'chat', channel: 'system', text: BOAT_STRINGS[e.kind] });
+              else if (e.type === 'seaStorm' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.storm.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
+                });
+              else if (e.type === 'boatWrecked' && e.who === who)
+                router.post({
+                  lane: 'chat',
+                  channel: 'system',
+                  text: BOAT_STRINGS.wrecked.replace(
+                    '{dock}',
+                    BOAT_STRINGS.docks[
+                      (state.boats.owned[e.tier]?.at ?? '') as keyof typeof BOAT_STRINGS.docks
+                    ] ?? '',
+                  ),
+                });
+              else if (e.type === 'fixtureUsed' && e.who === who && e.kind === 'fixture.tide_board')
+                notices.toast(
+                  nextTurns(state.worldTick, 2)
+                    .map((t) =>
+                      TIDE_STRINGS.board[t.kind].replace('{time}', clockView(t.tick).hhmm),
+                    )
+                    .join(' '),
+                  e.kind,
+                );
               // World events (M5-11): announced and begun in the System channel.
               else if (e.type === 'worldEventSoon') {
                 const t = EVENT_STRINGS.soon[e.kind];
@@ -2780,6 +3020,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           roomAt(Math.floor(pxX / TILE_PX), Math.floor((pxY - 1) / TILE_PX)) === null;
         const sky: Weather = outdoors ? currentWeather(state) : 'clear';
         weatherFx.update(dt, sky, renderer.width, renderer.height, now);
+        chunkRenderer.storm = state.region === 'saltreach' && sky === 'storm';
         if (outdoors) {
           const gx = camera.x + shake.x;
           const gy = camera.y + shake.y;
@@ -2809,6 +3050,26 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               sky2.haze.alpha,
             );
           const level = lightLevel(state.worldTick);
+          // The lighthouse lamp turns at night and in storms (POW-M8-04 part C): a beam of glows
+          // swept round it, one turn every few seconds.
+          if (state.region === 'saltreach' && (level > 0 || sky === 'storm')) {
+            const lamp = LIGHTS.tiles['tile.lighthouse_lamp'];
+            const turn = (now / 3200) * Math.PI * 2;
+            const k = Math.max(level, 0.7);
+            if (lamp)
+              lightIndex.forVisible(gx, gy, renderer.width, renderer.height, 200, (l) => {
+                if (l.def !== lamp) return;
+                for (let i = 1; i <= 5; i++)
+                  renderer.drawLight(
+                    Layer.Grade,
+                    l.x + Math.cos(turn) * i * 26,
+                    l.y + Math.sin(turn) * i * 26,
+                    16 + i * 4,
+                    PALETTE[lamp.color] as string,
+                    0.32 * k * (1 - i / 7),
+                  );
+              });
+          }
           if (level > 0) {
             const glow = (
               x: number,
@@ -2847,6 +3108,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
+        drawHazards();
+        drawBerthed();
         drawTelegraphs(renderer, state);
         drawWarnings(renderer, state);
         drawCommitMarks(renderer, state);

@@ -72,8 +72,8 @@ export const MAP_MARK = {
 function kindOfTile(def: string): number {
   if (/^tile\.(tree_|bush_)/.test(def)) return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
-  if (/^tile\.(wall_|fence_|root_[hvk]|bole_)/.test(def)) return Cell.Wall;
-  if (/^tile\.(rock|cave_wall|white_stone)/.test(def)) return Cell.Rock;
+  if (/^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_)/.test(def)) return Cell.Wall;
+  if (/^tile\.(rock|cave_wall|white_stone|sea_stack|salt_heap)/.test(def)) return Cell.Rock;
   if (/^tile\.(crop_|hay_|reeds_)/.test(def)) return Cell.Crop;
   return Cell.Unknown;
 }
@@ -88,8 +88,13 @@ export const TILE_CELL: Uint8Array = Uint8Array.from([
 export function terrainCell(id: number): number {
   switch (id) {
     case Terrain.Dirt:
+    case Terrain.Sand:
+    case Terrain.WetSand:
+    case Terrain.Salt:
       return Cell.Dirt;
     case Terrain.Water:
+    case Terrain.Sea:
+    case Terrain.Shallows:
       return Cell.Water;
     case Terrain.Cobble:
       return Cell.Cobble;

@@ -794,6 +794,203 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(5, 2, 8, 2, METAL[1]);
     im.set(10, 3, METAL[1]);
   }),
+  icon('fish_herring', (im) => {
+    // Long and thin: a silver bar with a dark back and a forked tail.
+    im.rect(1, 5, 9, 6, STEEL[3]);
+    im.rect(2, 4, 8, 4, STEEL[1]);
+    im.rect(2, 7, 7, 7, CREAM[3]);
+    im.set(10, 4, STEEL[1]);
+    im.set(10, 7, STEEL[1]);
+    im.set(10, 5, STEEL[2]);
+    im.set(10, 6, STEEL[2]);
+    im.set(2, 5, 0);
+  }),
+  icon('fish_sardine', (im) => {
+    // Three small fish in a shoal.
+    for (const [x, y] of [
+      [2, 3],
+      [5, 6],
+      [3, 9],
+    ] as const) {
+      im.rect(x, y, x + 4, y + 1, WATER[3]);
+      im.set(x + 5, y, WATER[2]);
+      im.set(x + 5, y + 1, WATER[2]);
+      im.set(x + 1, y, CREAM[3]);
+    }
+  }),
+  icon('fish_mackerel', (im) => {
+    // A spindle, blue-green on top with dark bars, a pale belly, and a row of finlets on the back.
+    im.rect(2, 5, 9, 6, WATER[2]);
+    im.rect(3, 4, 8, 4, WATER[3]);
+    im.rect(3, 7, 8, 7, CREAM[3]);
+    im.rect(4, 8, 6, 8, CREAM[2]);
+    for (const x of [3, 5, 7, 9]) im.set(x, 5, VIOLET[0]);
+    for (const x of [4, 6, 8]) im.set(x, 4, VIOLET[1]);
+    for (const x of [5, 6, 7, 8]) im.set(x, 3, WATER[1]);
+    im.set(10, 4, WATER[1]);
+    im.set(10, 7, WATER[1]);
+    im.set(1, 5, 0);
+  }),
+  icon('fish_sea_bream', (im) => {
+    fishShape(im, ROSE, CREAM[3]);
+    im.rect(3, 9, 7, 9, ROSE[1]);
+    im.rect(4, 2, 7, 2, ROSE[2]);
+    im.set(6, 3, 0);
+  }),
+  icon('fish_cod', (im) => {
+    fishShape(im, COPPER, CREAM[3]);
+    for (const [x, y] of [
+      [4, 4],
+      [6, 5],
+      [7, 4],
+      [5, 6],
+    ] as const)
+      im.set(x, y, COPPER[0]);
+    im.set(2, 8, CREAM[3]);
+  }),
+  icon('fish_squid', (im) => {
+    im.rect(5, 1, 7, 6, VIOLET[2]);
+    im.rect(4, 3, 8, 5, VIOLET[2]);
+    im.set(5, 2, VIOLET[3]);
+    im.rect(4, 7, 8, 7, VIOLET[1]);
+    for (const x of [4, 5, 6, 7, 8]) im.set(x, 8 + (x % 2), VIOLET[1]);
+    im.set(5, 5, CREAM[3]);
+    im.set(7, 5, CREAM[3]);
+  }),
+  // The other ten of the sea (POW-M8-06 part A).
+  icon('fish_red_snapper', (im) => {
+    // Deep-bodied, bright red, with a spiny dorsal fin along the top and a pale belly stripe.
+    im.rect(2, 4, 8, 8, FIRE[2]);
+    im.rect(3, 3, 7, 3, FIRE[3]);
+    for (const x of [3, 4, 5, 6, 7]) im.set(x, 2, FIRE[1]);
+    im.rect(3, 8, 8, 8, ROSE[3]);
+    im.rect(9, 5, 10, 7, FIRE[1]);
+    im.set(11, 4, FIRE[1]);
+    im.set(11, 8, FIRE[1]);
+    im.set(3, 5, 0);
+  }),
+  icon('fish_crab', (im) => {
+    im.rect(4, 5, 8, 8, FIRE[2]);
+    im.rect(5, 4, 7, 4, FIRE[3]);
+    im.rect(2, 3, 3, 5, FIRE[1]);
+    im.rect(9, 3, 10, 5, FIRE[1]);
+    for (const y of [6, 8]) {
+      im.set(3, y, FIRE[1]);
+      im.set(9, y, FIRE[1]);
+    }
+    im.set(5, 4, CREAM[3]);
+    im.set(7, 4, CREAM[3]);
+  }),
+  icon('fish_shrimp', (im) => {
+    // A curled body, pink, with a fan tail and long feelers.
+    for (const [x, y] of [
+      [3, 8],
+      [4, 8],
+      [5, 8],
+      [6, 7],
+      [7, 6],
+      [7, 5],
+      [6, 4],
+      [5, 4],
+    ] as const) {
+      im.rect(x, y, x + 1, y + 1, ROSE[2]);
+    }
+    im.rect(2, 9, 3, 10, ROSE[1]);
+    im.set(4, 3, ROSE[3]);
+    im.set(3, 2, ROSE[3]);
+    im.set(5, 5, 0);
+  }),
+  icon('fish_octopus', (im) => {
+    im.rect(4, 1, 8, 5, VIOLET[2]);
+    im.rect(3, 3, 9, 5, VIOLET[2]);
+    im.rect(5, 1, 6, 2, VIOLET[3]);
+    im.set(5, 4, CREAM[3]);
+    im.set(8, 4, CREAM[3]);
+    for (const x of [3, 4, 5, 6, 7, 8, 9]) {
+      im.set(x, 6, VIOLET[1]);
+      im.set(x + (x % 2 ? 1 : -1), 7, VIOLET[1]);
+      im.set(x, 8 + (x % 2), VIOLET[1]);
+    }
+  }),
+  icon('fish_tuna', (im) => {
+    // A torpedo, dark blue on top and silver below, with a sickle tail.
+    im.rect(1, 5, 9, 7, STEEL[2]);
+    im.rect(2, 4, 8, 4, WATER[1]);
+    im.rect(3, 3, 7, 3, WATER[1]);
+    im.rect(2, 8, 8, 8, STEEL[3]);
+    im.rect(10, 3, 11, 4, WATER[1]);
+    im.rect(10, 8, 11, 9, WATER[1]);
+    im.set(10, 6, WATER[1]);
+    im.set(2, 5, 0);
+    im.rect(5, 6, 5, 7, FIRE[3]);
+  }),
+  icon('fish_swordfish', (im) => {
+    im.rect(4, 5, 10, 7, STEEL[1]);
+    im.rect(5, 4, 9, 4, WATER[2]);
+    im.rect(7, 2, 8, 3, WATER[1]);
+    im.rect(5, 8, 9, 8, STEEL[3]);
+    im.rect(0, 6, 3, 6, STEEL[3]);
+    im.set(11, 4, WATER[1]);
+    im.set(11, 8, WATER[1]);
+    im.set(4, 5, 0);
+  }),
+  icon('fish_pufferfish', (im) => {
+    disc(im, 6, 6, 4, LEAF);
+    im.rect(4, 8, 8, 9, CREAM[3]);
+    for (const [x, y] of [
+      [2, 6],
+      [6, 1],
+      [10, 6],
+      [3, 3],
+      [9, 3],
+      [3, 9],
+      [9, 9],
+    ] as const)
+      im.set(x, y, GOLD[3]);
+    im.set(4, 5, 0);
+    im.set(8, 5, 0);
+    im.set(6, 7, ROSE[2]);
+  }),
+  icon('fish_moonfish', (im) => {
+    // A round, flat pale disc with tall fins above and below, silver-blue.
+    disc(im, 6, 6, 4, CREAM);
+    im.rect(6, 0, 7, 2, STEEL[2]);
+    im.rect(6, 10, 7, 11, STEEL[2]);
+    im.rect(4, 4, 8, 7, STEEL[3]);
+    im.set(4, 5, 0);
+    im.set(10, 6, STEEL[1]);
+  }),
+  icon('fish_sunfish', (im) => {
+    // The same flat disc, grey and wide, with a stub tail and a pale belly.
+    im.rect(1, 3, 10, 8, STONE[2]);
+    im.rect(3, 2, 8, 2, STONE[1]);
+    im.rect(2, 9, 9, 9, STONE[1]);
+    im.rect(10, 4, 11, 7, STONE[3]);
+    im.rect(3, 6, 8, 8, CREAM[3]);
+    im.set(2, 5, 0);
+    im.rect(5, 0, 6, 1, STONE[1]);
+  }),
+  icon('ballast_barrel', (im) => {
+    // A squat cask: pale staves, two dark hoops and a flat lid.
+    im.rect(2, 2, 9, 10, WOOD[2]);
+    im.rect(1, 4, 10, 8, WOOD[2]);
+    im.rect(2, 2, 3, 10, WOOD[3]);
+    im.rect(8, 3, 9, 10, WOOD[1]);
+    im.rect(1, 4, 10, 4, STEEL[1]);
+    im.rect(1, 8, 10, 8, STEEL[1]);
+    im.rect(4, 1, 7, 1, WOOD[3]);
+  }),
+  icon('old_brine', (im) => {
+    // A long dark flank with a gold belly and a barnacled crest, a great eye and a battered tail.
+    im.rect(0, 4, 9, 7, STEEL[0]);
+    im.rect(1, 3, 8, 3, STEEL[1]);
+    im.rect(1, 8, 8, 8, GOLD[3]);
+    im.rect(10, 2, 11, 9, STEEL[1]);
+    for (const x of [2, 4, 6, 8]) im.set(x, 2, CREAM[3]);
+    im.rect(3, 5, 7, 5, CREAM[2]);
+    im.set(1, 5, GOLD[2]);
+    im.set(0, 8, CREAM[3]);
+  }),
   icon('old_gnarl', (im) => {
     im.rect(0, 4, 9, 7, STONE[2]);
     im.rect(1, 3, 8, 3, STONE[1]);
@@ -957,6 +1154,11 @@ const BASE_ICONS: readonly SpriteDef[] = [
   cloth('linen_cloth', CREAM),
   cloth('wool_cloth', STONE),
   cloth('silk_cloth', SILK),
+  // The boatwright's stores (POW-M8-05 part B).
+  dust('pitch', [0, 0, 1, 1]),
+  plank('tarred_plank', STONE),
+  fiber('rope', LEATHER),
+  cloth('sail_canvas', GOLD),
   dust('clay', STONE),
   dust('salt', CREAM),
   dust('spark_dust', FIRE),

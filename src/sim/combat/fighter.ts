@@ -10,6 +10,8 @@ import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
 import { nextU32 } from '../kernel/rng';
 import type { Fighter, Pools, SimState } from '../state';
 import { computeDamage } from './damage';
+import { damageHull, isAboard } from '../boatMoor';
+import { SEA } from '../../content/balance/sea';
 import { provoke } from './temperament';
 import { blocking, facingOf, hitAngle256 } from './guard';
 import { breaksGuard, knockPx, propertyPct, refundOf, staggerPoints } from './properties';
@@ -248,6 +250,17 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
         C.dodge.perfectWindow + modAdd(activeMods(state, dst), 'perfectWindow')
     )
       emit(state.events, { type: 'perfectDodge', id: dst, src: h.src });
+    return;
+  }
+
+  // Aboard a boat, what a creature lands goes to the hull, not the person (POW-M8-05 part C).
+  if (h.src !== dst && isAboard(state) && getComp(e, dst, 'avatar')) {
+    const raw = computeDamage(h.power, h.mult, h.rank, 0, h.element, {
+      crit: false,
+      staggered: false,
+      pct: 100,
+    });
+    damageHull(state, dst, Math.max(1, Math.floor((raw * SEA.hullHitPct) / 100)));
     return;
   }
 

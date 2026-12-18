@@ -78,6 +78,9 @@ export const creatureSchema = z.object({
     }),
   ),
   sounds: z.object({ notice: id, die: id }),
+  habitat: z.literal('sea').optional(),
+  openOnTilt: z.literal(true).optional(),
+  amphibious: z.object({ waterSpeedPct: z.number().int().min(50).max(300) }).optional(),
 });
 
 export const spawnerSchema = z.object({
@@ -90,4 +93,6 @@ export const spawnerSchema = z.object({
   steals: z.literal(true).optional(),
   step: z.enum(['a', 'b', 'c']).optional(),
   when: z.enum(['day', 'night']).optional(),
+  weather: z.literal('storm').optional(),
+  tide: z.literal('low').optional(),
 });

@@ -10,8 +10,11 @@ export const MANUALS: readonly {
   id: string;
   technique: string;
   skill: string;
-  /** `singular`: given by a Singular, so it has no chest (M4-20). */
-  via?: 'singular';
+  /**
+   * `singular`: given by a Singular, so it has no chest (M4-20). `dungeon`: held by a chest the
+   * dungeon places itself, so it has no stand-in chest and no POI (M8-06).
+   */
+  via?: 'singular' | 'dungeon';
 }[] = [
   { id: 'item.manual_lunge', technique: 'technique.blades_lunge', skill: 'skill.blades' },
   { id: 'item.manual_palm', technique: 'technique.unarmed_palm', skill: 'skill.unarmed' },
@@ -22,6 +25,13 @@ export const MANUALS: readonly {
   },
   { id: 'item.manual_kindling', technique: 'technique.ember_bolt', skill: 'skill.ember' },
   { id: 'item.manual_splash', technique: 'technique.tide_splash', skill: 'skill.tide' },
+  // The second source of Undertow is the Tidewell's deepest grotto (POW-M8-06 part B1).
+  {
+    id: 'item.manual_undertow',
+    technique: 'technique.tide_undertow',
+    skill: 'skill.tide',
+    via: 'dungeon',
+  },
   { id: 'item.manual_gust', technique: 'technique.gale_gust', skill: 'skill.gale' },
   { id: 'item.manual_stone_fist', technique: 'technique.stone_fist', skill: 'skill.stone' },
   { id: 'item.manual_mend', technique: 'technique.mending_mend', skill: 'skill.mending' },

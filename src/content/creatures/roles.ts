@@ -55,9 +55,39 @@ export const ROLES: Readonly<Record<string, Role>> = {
   // Whisperwood's dungeon bosses (M8-03 part B): the three dungeon bosses are minibosses, as the
   // Rootway's is; the Veiled Stag is the region's boss. The Fog Image is a summon with no line.
   'creature.mothwife': 'miniboss',
+  'creature.sea_hags_crab': 'miniboss',
+  'creature.drowned_captain': 'miniboss',
+  'creature.razorbeak_queen': 'miniboss',
+  'creature.old_coil': 'boss',
   'creature.mother_gloom': 'miniboss',
   'creature.canopy_talon': 'miniboss',
   'creature.veiled_stag': 'boss',
+  // Saltreach's land and shore roster (POW-M8-06 part A). The Slagback is a tier 4 visitor, an elite
+  // to a tier 3 build. Kingclaw is the field boss, a miniboss as Greymaw is.
+  'creature.sand_hopper': 'critter',
+  'creature.shore_otter': 'critter',
+  'creature.saltwisp': 'critter',
+  'creature.gull_raider': 'critter',
+  'creature.wreck_rat': 'critter',
+  'creature.storm_petrel': 'critter',
+  'creature.shellback_tortoise': 'common',
+  'creature.dune_jackal': 'common',
+  'creature.saltcrab': 'common',
+  'creature.brine_slug': 'common',
+  'creature.cliff_goat': 'common',
+  'creature.kelp_lurker': 'common',
+  'creature.drowned_sailor': 'common',
+  'creature.barnacle_brute': 'common',
+  'creature.razorbeak': 'common',
+  'creature.coral_crawler': 'common',
+  'creature.cave_shrieker': 'common',
+  'creature.slagback': 'elite',
+  'creature.kingclaw': 'miniboss',
+  // The sea's creatures (POW-M8-05 part C).
+  'creature.reef_eel': 'common',
+  'creature.jellyfloat': 'common',
+  'creature.reef_shark': 'elite',
+  'creature.coilback': 'elite',
 };
 
 

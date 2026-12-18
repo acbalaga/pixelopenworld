@@ -7,7 +7,7 @@ import { emit } from './kernel/events';
 import { tileAhead } from './ahead';
 import { currentRegion } from './region';
 import type { SimState } from './state';
-import { dayIndex } from './time';
+import { weekOf } from './time';
 import { CHUNK_TILES, tileIndex } from './world/chunk';
 
 /**
@@ -27,10 +27,7 @@ export interface HungLantern {
   week: number;
 }
 
-/** The in-game week a tick falls in. A week begins at dawn of every seventh day. */
-export function weekOf(tick: number): number {
-  return Math.floor(dayIndex(tick) / L.weekDays);
-}
+export { weekOf };
 
 /** Drops the lanterns from weeks gone by. */
 function expire(state: SimState): void {

@@ -205,8 +205,11 @@ describe('the table', () => {
   );
 
   it('has 14 species and a legend, each with an item, a size range and a difficulty from 1 to 5', () => {
-    expect(FISH.filter((f) => !f.legend)).toHaveLength(14);
-    expect(FISH.filter((f) => f.legend)).toHaveLength(1);
+    // And the six of the sea (POW-M8-05 part C).
+    expect(FISH.filter((f) => !f.legend && !f.water.includes('sea'))).toHaveLength(14);
+    // And the sixteen of the sea (POW-M8-06 part A), with Old Brine, the second legend.
+    expect(FISH.filter((f) => f.water.includes('sea'))).toHaveLength(16);
+    expect(FISH.filter((f) => f.legend)).toHaveLength(2);
     for (const f of FISH) {
       expect(ITEMS[f.item], f.item).toBeDefined();
       expect(f.size[0]).toBeLessThan(f.size[1]);
@@ -239,7 +242,7 @@ describe('the table', () => {
         seen.add(key);
       }
     }
-    for (const f of FISH.filter((x) => !x.legend)) {
+    for (const f of FISH.filter((x) => !x.legend && !x.water.includes('sea'))) {
       const spot = f.water.some((w) => [...dawnWaters].some((k) => NODES[k]?.water === w));
       expect(spot, `${f.item} has a spot`).toBe(true);
       const ok = [...seen].some((k) => {

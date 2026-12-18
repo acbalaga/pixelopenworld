@@ -1,4 +1,5 @@
 import { currentRegion } from '../region';
+import { moorBoats } from '../boatMoor';
 import { pointsOf } from '../skills';
 import { usePiece } from '../pieces';
 import { houseDoorOpen, housePlotOfDoor, payInnFee, restedBonusPct } from '../housing';
@@ -12,12 +13,13 @@ import { roomAt } from '../../content/world/rooms';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { dirStep, px, SUBPX } from '../kernel/fixed';
-import { ensureStorage, give, removeItem } from '../items';
+import { countItem, ensureStorage, give, removeItem } from '../items';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
 import { contextTarget } from './interact';
 import { earnCoin } from '../ledger';
+import { SLUICE_HOLD_TICKS } from '../sluice';
 
 const TILE = 16;
 
@@ -51,6 +53,9 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type === 'arena' ||
     def.type === 'vigil' ||
     def.type === 'vent' ||
+    def.type === 'tilt' ||
+    def.type === 'gust' ||
+    (def.type === 'mover' && !def.mover?.wall) ||
     def.type === 'plot' ||
     def.type === 'pen'
   )
@@ -250,7 +255,40 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
     return;
   }
   f.open = !f.open;
+  // The sluice holds the water for a turn from now. It latches: once a visit.
+  if (def.sluice && f.open) f.until = state.worldTick + SLUICE_HOLD_TICKS;
   emit(state.events, { type: 'switchChanged', id, on: f.open });
+}
+
+/**
+ * The Feeding Pool (POW-M8-06 part B2): gives the water one of each fish it wants that the avatar
+ * carries. It takes the fish only once it is fed, so a fish is never lost to a pool already full.
+ */
+function useFeedingPool(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const pool = f ? FIXTURES[f.kind]?.pool : undefined;
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!f || !pool || !inv || f.open) return;
+  if (pointsOf(state, who, pool.skill) < pool.points) {
+    emit(state.events, { type: 'denied', id: who, reason: 'skill' });
+    return;
+  }
+  const fed = (f.fed ??= []);
+  let gave = false;
+  for (const fish of pool.fish) {
+    if (fed.includes(fish) || !removeItem(inv, fish, 1)) continue;
+    fed.push(fish);
+    gave = true;
+    emit(state.events, { type: 'poolFed', id, who, fish, left: pool.fish.length - fed.length });
+  }
+  if (!gave) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  if (fed.length >= pool.fish.length) {
+    f.open = true;
+    emit(state.events, { type: 'poolFilled', id, who });
+  }
 }
 
 /** Climbs a ledge: Athletics and Stamina buy two tiles in the direction the avatar faces. */
@@ -324,6 +362,21 @@ function useChest(state: SimState, who: EntityId, id: EntityId): void {
   emit(state.events, { type: 'chestOpened', id, who });
 }
 
+/** A supply stack tops up what is carried, so it never runs out and never gives more than it names. */
+function useSupply(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const def = f ? FIXTURES[f.kind] : undefined;
+  const inv = getComp(state.entities, who, 'inventory');
+  const item = def?.loot?.items[0]?.item;
+  if (!def?.supply || !inv || !item) return;
+  const have = countItem(inv, item);
+  if (have >= def.supply.upTo) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  give(state, who, item, def.supply.upTo - have, 'chest');
+}
+
 /** Crates slide aside, for good: they stop blocking and the flag they carry is set (M5-29). */
 function useSlide(state: SimState, who: EntityId, id: EntityId): void {
   const f = getComp(state.entities, id, 'fixture');
@@ -373,6 +426,13 @@ export function bedNear(state: SimState, who: EntityId): EntityId | null {
 
 /** Sleeping on the bedroll: Rested for a night's length. */
 export function sleep(state: SimState, who: EntityId): boolean {
+  const ok = sleepIn(state, who);
+  // The boat goes home while the player sleeps (POW-M8-05 part B).
+  if (ok) moorBoats(state, who);
+  return ok;
+}
+
+function sleepIn(state: SimState, who: EntityId): boolean {
   const id = bedNear(state, who);
   if (getComp(state.entities, who, 'fighter')?.state !== 'idle') return false;
   if (id === null) {
@@ -509,10 +569,14 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return;
     case 'block':
       return pushBlock(state, who, target);
+    case 'supply':
+      return useSupply(state, who, target);
     case 'resetpost':
       return useResetPost(state, who, target);
     case 'switch':
       return useSwitch(state, who, target);
+    case 'pool':
+      return useFeedingPool(state, who, target);
     case 'ledge':
       return useLedge(state, who, target);
     case 'tablet':

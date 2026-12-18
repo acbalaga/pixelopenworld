@@ -32,6 +32,8 @@ interface Grid {
   h: number;
   walk: boolean[];
   blocks: number[];
+  /** The room has a tilting deck: its blocks slide, so a push search says nothing about it (`tests/sim/merrow` proves each). */
+  tilts: boolean;
   /** Tiles holding a reset post. A room with blocks must have one. */
   posts: number[];
   plates: number[];
@@ -47,9 +49,11 @@ function grid(room: DungeonRoom, edges: readonly DungeonEdge[]): Grid {
   const posts: number[] = [];
   const plates: number[] = [];
   const noPush = new Set<number>();
+  let tilts = false;
   for (const o of r.objects) {
     const def = FIXTURES[o.kind];
     if (!def) continue;
+    if (def.type === 'tilt') tilts = true;
     const i = idx(o.x, o.y);
     if (def.type === 'block') blocks.push(i);
     else if (def.type === 'resetpost') {
@@ -70,7 +74,7 @@ function grid(room: DungeonRoom, edges: readonly DungeonEdge[]): Grid {
     if (e.from === room.id) mark(noPush, e.at.x, e.at.y, r.w, r.h);
     if (e.to === room.id) mark(noPush, e.arrive.x, e.arrive.y, r.w, r.h);
   }
-  return { w: r.w, h: r.h, walk, blocks, posts, plates, noPush };
+  return { w: r.w, h: r.h, walk, blocks, posts, plates, noPush, tilts };
 }
 
 function mark(set: Set<number>, x: number, y: number, w: number, h: number): void {
@@ -122,7 +126,7 @@ function blockPuzzle(room: DungeonRoom, g: Grid, start: number): string[] {
         Math.abs(Math.floor(post / g.w) - Math.floor(b / g.w)) <= 1
       )
         return [`${where}: the reset post is beside a block's start tile`];
-  if (g.plates.length === 0) return [];
+  if (g.plates.length === 0 || g.tilts) return [];
   if (g.blocks.length > MAX_BLOCKS)
     return [
       `${where}: ${g.blocks.length} blocks is more than the validator checks (${MAX_BLOCKS})`,

@@ -51,6 +51,10 @@ class Baked {
     const c = this.chunk(tx, ty);
     return c ? (c.elevation[this.index(tx, ty)] as number) : 0;
   }
+  tide(tx: number, ty: number): number {
+    const c = this.chunk(tx, ty);
+    return c ? (c.tide[this.index(tx, ty)] as number) : 0;
+  }
   /** Every placed object by world tile. */
   objects(): { kind: string; x: number; y: number }[] {
     const out: { kind: string; x: number; y: number }[] = [];
@@ -116,6 +120,8 @@ export function validateRegion(spec: RegionSpec, files: WorldFiles): string[] {
           }
     }
   }
+
+  if (spec.tide) errors.push(...validateTide(spec, baked, objects));
 
   // Landmarks. A region that declares no heights opts out (the baker's own fixtures do).
   for (const l of spec.landmarkHeights ? spec.landmarks : []) {
@@ -306,4 +312,86 @@ function validateDiscoverables(spec: RegionSpec): string[] {
     if (!isLand(cx, cy)) out.push(`${spec.id}: pending chunk ${key} is not land`);
   }
   return out;
+}
+
+/** How far from a tidal tile the nearest dry ground may be at the highest tide (POW-M8-04 part C). */
+export const MAX_STRAND_TILES = 64;
+
+/**
+ * The tide checks. No Waystone, arrival, door or station stands on a tidal tile, and no road node
+ * but the causeway's. From every tidal tile that can be walked at low water, the nearest tile that
+ * stays dry at the highest tide is within 64 tiles (the stranding search always ends).
+ */
+function validateTide(
+  spec: RegionSpec,
+  baked: Baked,
+  objects: { kind: string; x: number; y: number }[],
+): string[] {
+  const errors: string[] = [];
+  const at = (m: string): string => `${spec.id}: ${m}`;
+  const tidal = (p: { x: number; y: number }): boolean => baked.tide(p.x, p.y) !== 0;
+  for (const w of spec.waystones)
+    if (tidal(w)) errors.push(at(`Waystone ${w.id} at ${w.x}, ${w.y} stands on a tidal tile`));
+  for (const a of spec.arrivals ?? [])
+    if (tidal(a)) errors.push(at(`arrival ${a.id} at ${a.x}, ${a.y} stands on a tidal tile`));
+  const causeway = new Set(spec.tideCauseway ?? []);
+  for (const [id, p] of Object.entries(spec.roads.nodes))
+    if (!causeway.has(id) && tidal(p))
+      errors.push(at(`road node ${id} at ${p.x}, ${p.y} stands on a tidal tile`));
+  for (const o of objects) {
+    if (!tidal(o)) continue;
+    const type = FIXTURES[o.kind]?.type;
+    if (o.kind.startsWith('door.') || type === 'station' || type === 'door')
+      errors.push(at(`${o.kind} at ${o.x}, ${o.y} stands on a tidal tile`));
+  }
+  // Reach: a breadth first search outward from every dry walkable tile, through tidal tiles that
+  // are walkable at low water.
+  const W = baked.w;
+  const H = baked.h;
+  const dist = new Int16Array(W * H).fill(-1);
+  const q: number[] = [];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (baked.tide(x, y) === 0 && baked.collision(x, y) === Solid.None) {
+        dist[y * W + x] = 0;
+        q.push(y * W + x);
+      }
+  for (let i = 0; i < q.length; i++) {
+    const c = q[i] as number;
+    const d = dist[c] as number;
+    if (d >= MAX_STRAND_TILES) continue;
+    const x = c % W;
+    const y = (c - x) / W;
+    for (const [dx, dy] of [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ] as const) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || dist[ny * W + nx] !== -1) continue;
+      if (baked.collision(nx, ny) !== Solid.None) continue;
+      dist[ny * W + nx] = d + 1;
+      q.push(ny * W + nx);
+    }
+  }
+  let stranded = 0;
+  let first = '';
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (
+        baked.tide(x, y) !== 0 &&
+        baked.collision(x, y) === Solid.None &&
+        dist[y * W + x] === -1
+      ) {
+        if (stranded++ === 0) first = `${x}, ${y}`;
+      }
+  if (stranded > 0)
+    errors.push(
+      at(
+        `${stranded} tidal tiles have no dry ground within ${MAX_STRAND_TILES} tiles (first at ${first})`,
+      ),
+    );
+  return errors;
 }

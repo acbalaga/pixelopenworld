@@ -114,7 +114,7 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
   it('every manual that is not a Singular reward is at a POI or in the Rootway, once', () => {
     const atPoi = new Set(pois.flatMap((p) => (p.manual ? [p.manual] : [])));
     const rootway = ['item.manual_palm', 'item.manual_hide'];
-    for (const m of MANUALS.filter((x) => x.via !== 'singular')) {
+    for (const m of MANUALS.filter((x) => !x.via)) {
       const places = (atPoi.has(m.id) ? 1 : 0) + (rootway.includes(m.id) ? 1 : 0);
       expect(places, m.id).toBe(1);
     }

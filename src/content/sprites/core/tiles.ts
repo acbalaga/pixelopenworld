@@ -197,23 +197,63 @@ const whisperwood: TileDef[] = [
   solidTile('tile.serpent_hump'),
   solidTile('tile.ladder_bark'),
   // The forest canopy (POW-M8-02 part B): leaves overhead that the avatar walks under.
-  ...[0, 1, 2, 3].map(
-    (v): TileDef => ({
-      id: `tile.canopy_${v}`,
-      sprite: `tile.canopy_${v}`,
-      frame: 'base',
-      layer: 'overhead',
-      collision: 'none',
-      tags: [],
-    }),
-  ),
+  ...[0, 1, 2, 3].map((v): TileDef => ({
+    id: `tile.canopy_${v}`,
+    sprite: `tile.canopy_${v}`,
+    frame: 'base',
+    layer: 'overhead',
+    collision: 'none',
+    tags: [],
+  })),
 ];
 
 /** Terrain, props and generated nature tiles for the core group. */
+
+/**
+ * Saltreach's own tiles (POW-M8-04): sand, wet sand and salt ground, dune grass and heather, tide
+ * pools, rock shelves and sea stacks, limewashed walls, the lighthouse, and the harbor's props.
+ */
+const saltreach: TileDef[] = [
+  ...['sand_0', 'sand_1', 'wetsand_0', 'wetsand_1', 'salt_0', 'salt_1'].map((n) =>
+    baseTile(`tile.${n}`),
+  ),
+  ...['dune_grass_0', 'dune_grass_1', 'heather_0', 'heather_1'].map((n) => ({
+    ...detailTile(`tile.${n}`),
+  })),
+  { ...detailTile('tile.salt_crust'), tags: [] },
+  { ...detailTile('tile.tide_pool'), tags: [] },
+  { ...detailTile('tile.kelp'), tags: [] },
+  { ...detailTile('tile.shell'), tags: [] },
+  solidTile('tile.rock_shelf'),
+  solidTile('tile.sea_stack'),
+  solidTile('tile.net_rack', { tags: ['flammable'] }),
+  solidTile('tile.buoy', { collision: 'half_bottom' }),
+  solidTile('tile.lobster_pot', { collision: 'half_bottom' }),
+  solidTile('tile.wall_lime'),
+  solidTile('tile.wall_lime_window'),
+  solidTile('tile.wall_lime_door'),
+  solidTile('tile.lighthouse_band_a'),
+  solidTile('tile.lighthouse_band_b'),
+  solidTile('tile.lighthouse_lamp'),
+  solidTile('tile.sealed_gate'),
+  solidTile('tile.bollard', { collision: 'half_bottom' }),
+  solidTile('tile.rope_ladder', { collision: 'none', tags: ['climbable'] }),
+  solidTile('tile.pan_edge', { collision: 'half_bottom' }),
+  solidTile('tile.salt_heap'),
+  solidTile('tile.kelp_rack', { tags: ['flammable'] }),
+  solidTile('tile.ship_lantern', { collision: 'none' }),
+  solidTile('tile.far_furnace', { collision: 'none' }),
+  solidTile('tile.gull_perch'),
+  ...([0, 1] as const).flatMap((row) =>
+    (['l', 'm', 'r'] as const).map((col) => solidTile(`tile.roof_copper_${row}${col}`)),
+  ),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
   ...slice,
   ...dawnmeadow,
   ...whisperwood,
+  ...saltreach,
 ];

@@ -106,6 +106,18 @@ const LIST: readonly RecipeDef[] = [
   make('smithing', ANVIL, 1, 'item.coif_mail', [['item.copper_ingot', 2]]),
   make('smithing', ANVIL, 2, 'item.helm_iron', [['item.iron_ingot', 2], ['item.leather_strip']]),
   make('smithing', ANVIL, 2, 'item.shield_iron', [['item.iron_ingot', 3], ['item.leather_strip']]),
+  // The boatwright's stores (POW-M8-05 part B).
+  make('woodworking', BENCH, 2, 'item.pitch', [['item.oak_log', 2], ['item.coal']], 'start', 2),
+  make('woodworking', BENCH, 2, 'item.tarred_plank', [['item.ash_plank'], ['item.pitch']], 'start'),
+  make('tailoring', LOOM, 2, 'item.rope', [['item.flax_fiber', 3]], 'start'),
+  make(
+    'tailoring',
+    LOOM,
+    3,
+    'item.sail_canvas',
+    [['item.linen_cloth', 3], ['item.pitch']],
+    'start',
+  ),
   // Woodworking, 12, at the workbench.
   make('woodworking', BENCH, 1, 'item.oak_plank', [['item.oak_log', 2]], 'start', 2),
   make('woodworking', BENCH, 2, 'item.ash_plank', [['item.ash_log', 2]], 'start', 2),
@@ -363,10 +375,7 @@ const LIST: readonly RecipeDef[] = [
     ['item.lantern_oil'],
     ['item.quartz'],
   ]),
-  make('tinkering', TINK, 1, 'item.hanging_lantern', [
-    ['item.copper_ingot'],
-    ['item.lantern_oil'],
-  ]),
+  make('tinkering', TINK, 1, 'item.hanging_lantern', [['item.copper_ingot'], ['item.lantern_oil']]),
   make('tinkering', TINK, 1, 'item.repair_kit', [
     ['item.leather_strip'],
     ['item.thread_spool'],
@@ -496,6 +505,7 @@ function fishingNode(id: string, water: Water): NodeDef {
       ...(f.phases ? { phases: f.phases } : {}),
       ...(f.seasons ? { seasons: f.seasons } : {}),
       ...(f.weather ? { weather: f.weather } : {}),
+      ...(f.tide ? { tide: f.tide } : {}),
     })),
     respawn: 3 * MIN,
     fishing: true,
@@ -589,6 +599,8 @@ export const NODES: Record<string, NodeDef> = {
   'node.fishing_pond': fishingNode('node.fishing_pond', 'pond'),
   'node.fishing_marsh': fishingNode('node.fishing_marsh', 'marsh'),
   'node.fishing_estuary': fishingNode('node.fishing_estuary', 'estuary'),
+  // Saltreach's sea shoals (POW-M8-05 part C): a tier 3 water, fished from a deck, a pier or the shore.
+  'node.fishing_sea': { ...fishingNode('node.fishing_sea', 'sea'), tier: 3 },
   // ---- Whisperwood supply (M3-12): tier 2 materials, placed by that region's map, not the first one. ----
   'node.flax_patch': {
     id: 'node.flax_patch',
