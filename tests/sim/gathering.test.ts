@@ -281,6 +281,26 @@ describe('a tree needs an axe (owner feedback after POW-M8-06C2a)', () => {
   });
 });
 
+describe('the avatar stands square to the node it works (owner feedback)', () => {
+  it.each(['node.herb_patch', 'node.hay_meadow', 'node.oak_tree'])(
+    'steps in line with %s before the sweep, from either side',
+    (kind) => {
+      for (const off of [-10, 9]) {
+        const r = rig();
+        give(r.s, r.me, 'item.axe_copper', 1, 'start');
+        const id = nodeAhead(r, kind);
+        const q = r.s.entities.comps.pos[id]!;
+        const p = r.s.entities.comps.pos[r.me]!;
+        // Within the sideways reach of the press, but not on the node's column.
+        p.y = q.y + off * 256;
+        r.tick({ type: 'interact' });
+        expect(r.s.entities.comps.gather[r.me], `${kind} ${off}`).toBeTruthy();
+        expect(r.s.entities.comps.pos[r.me]!.y).toBe(q.y);
+      }
+    },
+  );
+});
+
 describe('fishing: the cast and the bite (M6-05)', () => {
   it('waits two to six seconds for a bite, ignores a press before it, and a tap on the bite hooks the fish', () => {
     const r = rig(3);
