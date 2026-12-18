@@ -24,6 +24,11 @@ export class TileWorld {
    * no tide is set, so no tile is flooded (tools and tests that never run the sim).
    */
   tideHeight = -1;
+  /**
+   * Rows of tiles (`y0` up to, not including, `y1`) where the water is held at `height` instead of
+   * following the tide: the Tidewell's sluice (POW-M8-06 part B1). Null when nothing is held.
+   */
+  hold: { y0: number; y1: number; height: number } | null = null;
 
   constructor(chunks: Iterable<Chunk> = []) {
     for (const c of chunks) this.set(c);
@@ -87,9 +92,15 @@ export class TileWorld {
     const v = t.c.collision[t.i] as number;
     if (v === Solid.None) {
       const band = t.c.tide[t.i] as number;
-      if (band !== 0 && this.tideHeight >= band * TIDE_FLOOD_STEP) return Solid.Water;
+      if (band !== 0 && this.heightAt(ty) >= band * TIDE_FLOOD_STEP) return Solid.Water;
     }
     return v;
+  }
+
+  /** The water height that governs a row of tiles: the held height inside the sluice's rows. */
+  heightAt(ty: number): number {
+    const h = this.hold;
+    return h && ty >= h.y0 && ty < h.y1 ? h.height : this.tideHeight;
   }
 
   /** Collision value ignoring the tide: what a tile is at low water. */
@@ -107,7 +118,7 @@ export class TileWorld {
   /** True while a tidal tile is under water at the tide height last set. */
   isFloodedAt(tx: number, ty: number): boolean {
     const band = this.tideBandAt(tx, ty);
-    return band !== 0 && this.tideHeight >= band * TIDE_FLOOD_STEP;
+    return band !== 0 && this.heightAt(ty) >= band * TIDE_FLOOD_STEP;
   }
 
   /**

@@ -90,10 +90,10 @@ const canReach = (p: { x: number; y: number }): boolean =>
   from.has((p.y - 1) * W + p.x);
 
 describe('the Saltreach spec (POW-M8-04 part A)', () => {
-  it('is 12 by 12 chunks, with six Waystones, no wake points and Harbor Square as its hub', () => {
-    expect(SALTREACH.chunks).toEqual({ w: 12, h: 12 });
-    expect(SALTREACH.biomes).toHaveLength(48);
-    expect(SALTREACH.elevation).toHaveLength(48);
+  it('is 12 by 16 chunks (12 of land and sea, 4 of rock under it), with six Waystones, no wake points and Harbor Square as its hub', () => {
+    expect(SALTREACH.chunks).toEqual({ w: 12, h: 16 });
+    expect(SALTREACH.biomes).toHaveLength(64);
+    expect(SALTREACH.elevation).toHaveLength(64);
     expect(SALTREACH.wakePoints).toEqual([]);
     expect(WAYSTONES.saltreach?.map((w) => w.id)).toEqual([
       'harbor_square',
@@ -110,7 +110,7 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
     const again = bakeRegion(SALTREACH, STAMPS);
     expect([...again.keys()]).toEqual([...files.keys()]);
     for (const [n, v] of files) expect(again.get(n), n).toEqual(v);
-    expect(chunks.size).toBe(144);
+    expect(chunks.size).toBe(192);
     expect(validateRegion(SALTREACH, files)).toEqual([]);
   });
 
@@ -132,6 +132,7 @@ describe('the Saltreach spec (POW-M8-04 part A)', () => {
     for (const o of objects.filter(
       (x) =>
         !x.kind.startsWith('prop.') &&
+        !x.kind.startsWith('marker.') &&
         !x.kind.startsWith('node.') &&
         !x.kind.startsWith('spawner.'),
     ))
@@ -170,13 +171,14 @@ describe('the land, the coast and the way between', () => {
     expect(canReach(SALTREACH_STONES.wreck_isle)).toBe(false);
   });
 
-  it('keeps the Wyrmstair, the salt mine and the Tidewell hatch shut, and the goat path walkable', () => {
+  it('keeps the Wyrmstair and the salt mine shut, and the goat path walkable', () => {
     // The pass above the foot of the stair is behind its sealed gate.
     const gate = { x: AT.wyrmstairFoot.x + 8, y: AT.wyrmstairFoot.y + 3 };
     expect(open(gate.x, gate.y)).toBe(false);
     expect(from.has((gate.y - 3) * W + gate.x)).toBe(false);
     expect(open(AT.saltMine.x + 4, AT.saltMine.y + 2)).toBe(false);
-    expect(open(SALTREACH_TIDEWELL_HATCH.x, SALTREACH_TIDEWELL_HATCH.y)).toBe(false);
+    // The Tidewell hatch is a way in from part B1 on (a portal on a planks tile), not a wall.
+    expect(open(SALTREACH_TIDEWELL_HATCH.x, SALTREACH_TIDEWELL_HATCH.y)).toBe(true);
     for (const r of SALTREACH_GOAT_REST)
       expect(from.has(r.y * W + r.x), `${r.x},${r.y}`).toBe(true);
   });

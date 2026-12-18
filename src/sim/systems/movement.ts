@@ -55,6 +55,18 @@ function landGrid(w: CollisionGrid): CollisionGrid {
   return g;
 }
 
+const AMPHIBIOUS_GRIDS = new WeakMap<object, CollisionGrid>();
+
+/** The world as an amphibious creature sees it: the tide's flooding does not stop it, walls do. */
+function amphibiousGrid(w: CollisionGrid): CollisionGrid {
+  let g = AMPHIBIOUS_GRIDS.get(w);
+  if (!g) {
+    g = { solidAt: (tx, ty) => w.lowSolidAt?.(tx, ty) ?? w.solidAt(tx, ty) };
+    AMPHIBIOUS_GRIDS.set(w, g);
+  }
+  return g;
+}
+
 /** Solid bodies other than `self`, as boxes in sub-pixel units. */
 function solidBoxes(state: SimState, self: number): Box[] {
   const out: Box[] = [];
@@ -87,7 +99,9 @@ export function nudge(
   const world =
     state.world && b.sea
       ? seaCreatureGrid(state.world, state.region ?? '')
-      : state.world && !getComp(state.entities, id, 'avatar')
+      : state.world && b.amphibious
+        ? amphibiousGrid(state.world)
+        : state.world && !getComp(state.entities, id, 'avatar')
         ? landGrid(state.world)
         : state.world && state.boats?.aboard
           ? boatGrid(state.world, state.region ?? '', state.boats.aboard)

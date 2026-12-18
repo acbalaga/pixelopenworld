@@ -175,8 +175,8 @@ function lampwick(): StampV2 {
   b.place('fixture.waystone', st.x, st.y);
   // The keeper's cottage, east of the tower.
   limeHouse(b, 16, 10, 6, 5, 2, 'slate', "keeper's cottage", Terrain.Sand);
-  // The Tidewell's hatch: a sealed gate in the sand, closed until POW-M8-06 opens it.
-  b.object(LAMPWICK_HATCH.x, LAMPWICK_HATCH.y, 'tile.sealed_gate');
+  // The Tidewell's hatch (POW-M8-06): a plank cover in the sand, with a portal on it.
+  b.ground(LAMPWICK_HATCH.x, LAMPWICK_HATCH.y, Terrain.Planks);
   b.object(LAMPWICK_HATCH.x + 2, LAMPWICK_HATCH.y, 'tile.sign_post');
   b.object(5, 20, 'tile.buoy');
   b.object(19, 19, 'tile.lobster_pot');
@@ -291,6 +291,8 @@ function twins(): StampV2 {
 
 /** Wreck Isle's Waystone and the hulls lashed beside it. The dungeon is POW-M8-06. */
 export const WRECK_ISLE_STONE = { x: 10, y: 16 } as const;
+/** The hatch down into the Wreck of the Merrow, in stamp tiles. */
+export const WRECK_HATCH = { x: 12, y: 10 } as const;
 function wreckIsle(): StampV2 {
   const b = new StampBuilder(24, 24);
   for (let y = 0; y < 24; y++)
@@ -302,6 +304,8 @@ function wreckIsle(): StampV2 {
   b.rect(8, 9, 10, 3, Terrain.Planks);
   for (const x of [6, 9, 12, 15]) b.object(x, 4, 'tile.wall_stone_post');
   for (const x of [9, 12, 15]) b.object(x, 11, 'tile.wall_stone_post');
+  // The flagship's hatch (POW-M8-06): the Merrow's way down, a plank cover on the longer deck.
+  b.ground(WRECK_HATCH.x, WRECK_HATCH.y, Terrain.Planks);
   b.object(11, 6, 'tile.crate');
   b.object(13, 6, 'tile.barrel');
   b.object(14, 14, 'tile.driftwood');

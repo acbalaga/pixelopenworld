@@ -1032,6 +1032,57 @@ function block(): SpriteDef {
   return toSprite('prop.block', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
+/** A cargo barrel: bands and staves. The merchantmen's ballast, pushed about on the decks of the Merrow. */
+function cargoBarrel(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(3, 2, 12, 14, WOOD[2]);
+  im.rect(2, 4, 13, 12, WOOD[2]);
+  im.rect(3, 2, 5, 14, WOOD[3]);
+  im.rect(10, 3, 12, 14, WOOD[1]);
+  im.rect(2, 5, 13, 5, METAL[1]);
+  im.rect(2, 10, 13, 10, METAL[1]);
+  im.rect(6, 2, 9, 2, WOOD[3]);
+  return toSprite('prop.barrel', 'core', ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** A ballast line: a rope hung with a weight. Shut it holds the deck; cut it hangs slack. */
+function ballastLine(): SpriteDef {
+  const hung = new Img(16, 16);
+  hung.rect(7, 0, 8, 7, WOOD[3]);
+  hung.rect(4, 7, 11, 14, STONE[1]);
+  hung.rect(5, 8, 10, 13, STONE[2]);
+  hung.rect(5, 8, 10, 8, STONE[3]);
+  const cut = new Img(16, 16);
+  cut.rect(7, 0, 8, 3, WOOD[3]);
+  cut.rect(4, 13, 11, 14, STONE[1]);
+  cut.rect(5, 12, 10, 13, STONE[2]);
+  cut.rect(3, 14, 5, 14, WOOD[3]);
+  return toSprite('prop.ballast_line', 'core', ORIGIN_FEET, {
+    up: outlined(hung),
+    down: outlined(cut),
+  });
+}
+
+/** The old keeper's sluice: a hand wheel on a brass stem over a weir. Open once thrown. */
+function sluice(): SpriteDef {
+  const shut = new Img(16, 16);
+  shut.rect(4, 8, 11, 14, STONE[1]);
+  shut.rect(5, 9, 10, 13, WATER[1]);
+  shut.rect(7, 3, 8, 8, METAL[2]);
+  shut.rect(3, 2, 12, 3, GOLD[2]);
+  shut.rect(6, 1, 9, 4, GOLD[3]);
+  const thrown = new Img(16, 16);
+  thrown.rect(4, 8, 11, 14, STONE[1]);
+  thrown.rect(5, 12, 10, 13, WATER[1]);
+  thrown.rect(7, 5, 8, 8, METAL[2]);
+  thrown.rect(3, 4, 12, 5, GOLD[2]);
+  thrown.rect(6, 3, 9, 6, GOLD[3]);
+  return toSprite('prop.sluice', 'core', ORIGIN_FEET, {
+    up: outlined(shut),
+    down: outlined(thrown),
+  });
+}
+
 function chest(): SpriteDef {
   const closed = new Img(16, 16);
   closed.rect(2, 6, 13, 14, WOOD[2]);
@@ -1164,6 +1215,9 @@ export function worldSprites(): SpriteDef[] {
     gate(),
     plate(),
     block(),
+    cargoBarrel(),
+    ballastLine(),
+    sluice(),
     chest(),
     anvil(),
     oven(),

@@ -104,6 +104,13 @@ function saltreachDeviations(): Record<string, string> {
     'Less knockback lets Kingclaw reach the caster and its burrowing phase is out of reach of a bolt: about 104 s against a 60 to 90 s band. The same case as the Mothwife.';
   out['polearms|creature.kingclaw'] =
     'The spear outreaches the claws: about 55 s, just under the band, as with Mother Gloom. Raising its Health to lift it pushes the other builds over.';
+  // The dungeon bosses (POW-M8-06 part B1), tier 3 against a tier 2 build.
+  out['archery|creature.sea_hags_crab'] =
+    'A bow stands off a chaser with a short reach, and the crab walks slowly on dry sand: about 42 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
+  out['archery|creature.drowned_captain'] =
+    'A bow stands off a swordsman whose deck slides him about: about 40 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
+  out['tide|creature.drowned_captain'] =
+    'Splash is a short arc and the captain closes on the caster between tips: about 93 s against a 60 to 90 s band, 3 s past the give. The same case as the Thornling. Retune casters (open).';
   out['ember|creature.coilback'] =
     'Less knockback lets the Coilback reach the caster: about 53 s against a 20 to 40 s band. The same case as the Thornling.';
   out['heavy|creature.coilback'] =

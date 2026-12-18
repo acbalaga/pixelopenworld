@@ -1,3 +1,4 @@
+import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
 import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
@@ -94,9 +95,7 @@ export const REGIONS: readonly RegionDef[] = [
         ...SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
         ...REQUEST_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
         // Manuals (M4-15), stand-ins until M4-11 and M4-21 place them.
-        ...MANUALS.filter((m) => m.via !== 'singular').map(
-          (m) => `fixture.chest_${m.id.replace(/^item\./, '')}`,
-        ),
+        ...MANUALS.filter((m) => !m.via).map((m) => `fixture.chest_${m.id.replace(/^item\./, '')}`),
       ],
     },
   },
@@ -158,6 +157,9 @@ export const REGIONS: readonly RegionDef[] = [
         'spawner.sr_coilback',
         // Kingclaw, the field boss on the tide line (POW-M8-06).
         'spawner.kingclaw',
+        // Its dungeons' room and boss spawners (POW-M8-06 part B1).
+        ...SR_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...SR_BOSS_SPAWNS,
         // Zone spawners (POW-M8-06): every kind Saltreach's rosters can place.
         ...[
           ...new Set(

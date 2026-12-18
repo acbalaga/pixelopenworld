@@ -79,6 +79,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.old_key.desc': 'The teeth are worn smooth.',
   'item.foreman_key.name': "Foreman's Key",
   'item.foreman_key.desc': 'A heavy iron key on a loop of chain, stamped with a pick.',
+  'item.ballast_barrel.name': 'Ballast Barrel',
+  'item.ballast_barrel.desc': 'A small cask packed with shingle. Heavy for its size.',
   'item.fishing_net.name': 'Fishing Net',
   'item.fishing_net.desc': 'Knotted wool cord, tight enough to hold a river fish.',
   'item.cart_wheel.name': 'Cart Wheel',
@@ -499,6 +501,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.manual_kindling.name': 'Kindling',
   'item.manual_kindling.desc':
     'A thin book on lighting what is not meant to burn. Read it to learn Ember Bolt.',
+  'item.manual_undertow.name': "The Keeper's Tide Table",
+  'item.manual_undertow.desc': 'A damp ledger of pulls and slacks, margins full of arrows. Read it to learn Undertow.',
   'item.manual_splash.name': "The River Shrine's Verse",
   'item.manual_splash.desc': 'Verses left at a shrine by the water. Read them to learn Splash.',
   'item.manual_gust.name': "A Miller's Winds",

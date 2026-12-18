@@ -1,4 +1,4 @@
-import { WHISPERWOOD_BUILT } from '../../src/content/world/dungeons/registry';
+import { SALTREACH_BUILT, WHISPERWOOD_BUILT } from '../../src/content/world/dungeons/registry';
 import { describe, expect, it } from 'vitest';
 import {
   ROOTWAY,
@@ -96,9 +96,10 @@ describe('the Rootway graph', () => {
 
   it('stands every portal on open floor in the baked region', () => {
     const solid = (x: number, y: number): number => grid.solidAt(x, y);
-    // Whisperwood's portals stand in its own map (tests/unit/whisperwoodDungeons).
+    // Whisperwood's and Saltreach's portals stand in their own maps (tests/unit/whisperwoodDungeons,
+    // tests/sim/saltreachDungeons).
     const elsewhere = new Set(
-      WHISPERWOOD_BUILT.flatMap((d) => d.fixtures().map((f) => f.kind)),
+      [...WHISPERWOOD_BUILT, ...SALTREACH_BUILT].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
     for (const f of Object.values(FIXTURES)) {
       if (elsewhere.has(f.kind)) continue;

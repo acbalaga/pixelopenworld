@@ -224,5 +224,16 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     }),
     // Kingclaw: a saltcrab the size of a fishing boat, drawn twice the size.
     doubled(crabMaker('creature.kingclaw', { body: SHELL, claw: [20, 21, 22, 23] })),
+    // The Sea Hag's Crab: a hermit crab in a wrecked bell, in verdigris bronze.
+    doubled(
+      crabMaker('creature.sea_hags_crab', { body: [44, 45, 46, 47], claw: [28, 29, 30, 31] }),
+    ),
+    // The Drowned Captain: a taller drowned figure in kelp and bone.
+    figureMaker('creature.drowned_captain', {
+      figure: 'bones',
+      body: STONE,
+      accent: SAND,
+      size: 20,
+    }),
   ].map((m) => regionSprite(m, GROUP));
 }

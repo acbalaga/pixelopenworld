@@ -53,6 +53,8 @@ export interface Body {
   pass?: boolean;
   /** A sea creature: it moves on water and in the shallows only (POW-M8-05 part C). */
   sea?: boolean;
+  /** Walks and swims alike: a flooded tile does not stop it, and the tide never sweeps it off (the Sea Hag's Crab). */
+  amphibious?: boolean;
 }
 
 /** State of the player-controlled avatar. */
@@ -514,6 +516,8 @@ export interface Fixture {
   temp?: true;
   /** Arena trigger: idle, live (waves running) or done. `foes` are the creatures of the wave in play (M4-08). */
   arena?: { state: 'idle' | 'live' | 'done'; wave: number; foes: number[] };
+  /** Tilting deck: which side is low now (POW-M8-06 part B1). Read from the weight each tick; absent means level. */
+  tilt?: 'port' | 'level' | 'starboard';
 }
 
 /**

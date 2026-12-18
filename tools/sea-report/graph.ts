@@ -19,7 +19,7 @@ for (const [name, v] of files) {
   if (m) chunks.set(`${m[1]},${m[2]}`, decodeChunk(v as Uint8Array));
 }
 export const W = SALTREACH.chunks.w * CHUNK_TILES;
-export const H = SALTREACH.chunks.h * CHUNK_TILES;
+export const H = (SALTREACH.surfaceRows ?? SALTREACH.chunks.h) * CHUNK_TILES;
 void SEA_CHUNKS;
 
 const at = (x: number, y: number): { solid: number; ground: number } | null => {

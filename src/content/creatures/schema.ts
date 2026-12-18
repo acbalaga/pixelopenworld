@@ -79,6 +79,8 @@ export const creatureSchema = z.object({
   ),
   sounds: z.object({ notice: id, die: id }),
   habitat: z.literal('sea').optional(),
+  openOnTilt: z.literal(true).optional(),
+  amphibious: z.object({ waterSpeedPct: z.number().int().min(50).max(300) }).optional(),
 });
 
 export const spawnerSchema = z.object({

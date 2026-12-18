@@ -970,6 +970,16 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.set(2, 5, 0);
     im.rect(5, 0, 6, 1, STONE[1]);
   }),
+  icon('ballast_barrel', (im) => {
+    // A squat cask: pale staves, two dark hoops and a flat lid.
+    im.rect(2, 2, 9, 10, WOOD[2]);
+    im.rect(1, 4, 10, 8, WOOD[2]);
+    im.rect(2, 2, 3, 10, WOOD[3]);
+    im.rect(8, 3, 9, 10, WOOD[1]);
+    im.rect(1, 4, 10, 4, STEEL[1]);
+    im.rect(1, 8, 10, 8, STEEL[1]);
+    im.rect(4, 1, 7, 1, WOOD[3]);
+  }),
   icon('old_brine', (im) => {
     // A long dark flank with a gold belly and a barnacled crest, a great eye and a battered tail.
     im.rect(0, 4, 9, 7, STEEL[0]);

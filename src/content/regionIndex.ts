@@ -92,6 +92,8 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.greymaw', region: 'whisperwood', name: 'Greymaw', tier: 2 },
   // Whisperwood's dungeon bosses (POW-M8-03 part B).
   { id: 'creature.mothwife', region: 'whisperwood', name: 'the Mothwife', tier: 2 },
+  { id: 'creature.sea_hags_crab', region: 'saltreach', name: "the Sea Hag's Crab", tier: 3 },
+  { id: 'creature.drowned_captain', region: 'saltreach', name: 'the Drowned Captain', tier: 3 },
   { id: 'creature.mother_gloom', region: 'whisperwood', name: 'Mother Gloom', tier: 2 },
   { id: 'creature.canopy_talon', region: 'whisperwood', name: 'the Canopy Talon', tier: 2 },
   { id: 'creature.veiled_stag', region: 'whisperwood', name: 'the Veiled Stag', tier: 2 },
@@ -131,6 +133,8 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.foremans_engine', region: 'dawnmeadow', name: "Foreman's Engine", tier: 1 },
   { id: 'boss.hedge_warden', region: 'dawnmeadow', name: 'Hedge Warden', tier: 1 },
   { id: 'boss.mothwife', region: 'whisperwood', name: 'the Mothwife', tier: 2 },
+  { id: 'boss.sea_hags_crab', region: 'saltreach', name: "the Sea Hag's Crab", tier: 3 },
+  { id: 'boss.drowned_captain', region: 'saltreach', name: 'the Drowned Captain', tier: 3 },
   { id: 'boss.mother_gloom', region: 'whisperwood', name: 'Mother Gloom', tier: 2 },
   { id: 'boss.canopy_talon', region: 'whisperwood', name: 'the Canopy Talon', tier: 2 },
   { id: 'boss.veiled_stag', region: 'whisperwood', name: 'the Veiled Stag', tier: 2 },

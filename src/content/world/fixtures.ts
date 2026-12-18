@@ -46,6 +46,10 @@ export type FixtureType =
   | 'arena'
   | 'ledge'
   | 'rest'
+  /** A tilting deck: it tips toward the heavier side, and loose things slide to the low side (POW-M8-06 part B1). */
+  | 'tilt'
+  /** A stack of something that never runs out: using it tops up what is carried to `supply.upTo` (POW-M8-06 part B1). */
+  | 'supply'
   /** A sign: using it shows its text. */
   | 'sign'
   /** A place where something is found by being there the right way (a secret): sets a journal flag. */
@@ -211,6 +215,36 @@ export interface FixtureDef {
   arenaDoor?: boolean;
   /** Arena trigger: the avatar this close (px) starts it. The doors are the gate kinds named. */
   arena?: { radius: number; doors: readonly string[]; waves: readonly ArenaWave[] };
+  /**
+   * Tilt: a deck `w` by `h` tiles from the fixture's tile. Weight on its port (west) and starboard
+   * (east) halves sets which side is low. `ballast` is weight that hangs on a side while a fixture
+   * of that kind is shut (a ballast line not yet cut) or open (a barrel stowed).
+   */
+  tilt?: {
+    w: number;
+    h: number;
+    /** How much more one side must weigh to tip it. Bigger decks ask for more than the avatar's weight. */
+    margin?: number;
+    ballast?: readonly {
+      kind: string;
+      side: 'port' | 'starboard';
+      weight: number;
+      while: 'shut' | 'open';
+    }[];
+  };
+  /**
+   * Switch: the old keeper's sluice. Throwing it holds the water in region tile rows `rows` (from,
+   * to not including) at the level it stands at, for a tide turn, once a visit.
+   */
+  sluice?: { rows: readonly [number, number] };
+  /**
+   * Gate: opens and shuts with the water in its own row (not the surface clock, so a held level
+   * counts). It stands open while the water is `dry` of the band, or while it is `flooded`, or
+   * (`lowest`, no band) only while the lowest tide of the week is on.
+   */
+  tideGate?: { band?: number; opensWhen: 'dry' | 'flooded' | 'lowest' };
+  /** Supply: the avatar carries at most this many of the `loot` item after using it. */
+  supply?: { upTo: number };
   /** A fixture that belongs to one dungeon's own rooms. The region supply check leaves it out (M4-21). */
   dungeon?: string;
   /**
@@ -223,6 +257,16 @@ export interface FixtureDef {
 }
 
 const LIST: readonly FixtureDef[] = [
+  // Port Brine's quay (POW-M8-06 part B1): ballast for the Merrow's flagship. Two at a time, free
+  // and worth nothing, so it can never be run out of or sold.
+  {
+    kind: 'fixture.pb_barrel_stack',
+    type: 'supply',
+    sprite: 'prop.barrel',
+    size: 14,
+    supply: { upTo: 2 },
+    loot: { items: [{ item: 'item.ballast_barrel', qty: 1 }] },
+  },
   { kind: 'fixture.waystone', type: 'waystone', sprite: 'prop.waystone', size: 12 },
 
   // The reeve's field outside Hearthford's east gate (POW-M6-02): six plots, two across and three
@@ -688,7 +732,7 @@ const LIST: readonly FixtureDef[] = [
  * One chest for each manual (M4-15), named for the manual: `fixture.chest_manual_lunge`. They are
  * stand-ins on the slice map until POW-M4-11 and POW-M4-21 move each to its place in the region.
  */
-const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => m.via !== 'singular').map(
+const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => !m.via).map(
   (m) => ({
     kind: `fixture.chest_${m.id.replace(/^item\./, '')}`,
     type: 'chest',

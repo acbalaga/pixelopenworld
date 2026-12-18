@@ -114,6 +114,13 @@ export interface CreatureDef {
    * it hits while the player is aboard a boat lands on the hull.
    */
   habitat?: 'sea';
+  /**
+   * Walks and swims alike (POW-M8-06 part B1). The tide's flooding does not block it or sweep it
+   * away, and it moves this percent as fast while the tile it stands on is under water.
+   */
+  amphibious?: { waterSpeedPct: number };
+  /** Thrown off balance, and so open to hits, each time a deck it stands on tips (POW-M8-06 part B1). */
+  openOnTilt?: true;
 }
 
 /** A placed spawner: keeps up to `cap` of a creature alive near a point. */

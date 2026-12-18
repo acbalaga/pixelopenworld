@@ -1,5 +1,8 @@
 import { byId, emptyPack, type RegionPack } from '../../registry';
 import { zoneSpawners } from '../../world/zoneSpawners';
+import type { BossDef } from '../../creatures/bosses/types';
+import { SALTREACH_BOSS_CREATURES, SALTREACH_BOSS_SPAWNERS, SALTREACH_BOSSES } from './bosses';
+import { srDungeonSpawners } from './dungeonSpawners';
 import { SALTREACH_LAND_CREATURES, SALTREACH_THIEVES } from './creatures';
 import { SALTREACH_ROAMER_SPAWNERS, SALTREACH_ROAMERS } from './roamers';
 import { SEA_CREATURES, SEA_SPAWNERS } from './seaCreatures';
@@ -17,8 +20,8 @@ const DEFS = {
 export const PACK: RegionPack = {
   ...emptyPack('saltreach'),
   creatures: {
-    defs: DEFS,
-    bosses: {},
+    defs: { ...DEFS, ...SALTREACH_BOSS_CREATURES },
+    bosses: byId<BossDef>(SALTREACH_BOSSES),
     roamers: SALTREACH_ROAMERS,
     feeds: {},
   },
@@ -26,5 +29,7 @@ export const PACK: RegionPack = {
     ...Object.fromEntries(SEA_SPAWNERS.map((s) => [s.kind, s])),
     ...zoneSpawners('roster.sr_', DEFS, SALTREACH_THIEVES),
     ...SALTREACH_ROAMER_SPAWNERS,
+    ...srDungeonSpawners({ ...DEFS, ...SALTREACH_BOSS_CREATURES }),
+    ...SALTREACH_BOSS_SPAWNERS,
   },
 };

@@ -21,6 +21,8 @@ import {
   PORT_BRINE_STONE,
   PIER_PARTS,
 } from '../../stamps/portBrine';
+import { SALTREACH_BUILT } from '../../dungeons/registry';
+import { TIDEWELL_BANDS, TIDEWELL_BUILT } from '../../dungeons/saltreach';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
 
@@ -31,6 +33,9 @@ import { CHUNKS, ZONE_OF } from './zones';
  * the bell are part C; the sea is for boats (POW-M8-05); creatures, people and the dungeons come
  * with POW-M8-06.
  */
+
+/** Chunk rows in the region: 12 of land and sea, and 4 under them for the dungeons (POW-M8-06). */
+const ROWS = 16;
 
 /** Biome by sketch letter (see `biomeLegend`). */
 const BIOME_OF: Record<string, string> = {
@@ -92,11 +97,12 @@ function hash(a: number, b: number, c: number, d: number): number {
  * ragged, except against the wall of the foothills, the islands and the harbor, which stay as drawn.
  */
 function masks(): { biomes: string[]; elevation: string[] } {
-  const rows = CHUNKS.length;
+  const rows = ROWS;
+  // The rows under the surface are rock: a true wall that the dungeon rooms are cut into.
   const letter = (cx: number, cy: number): string =>
-    (CHUNKS[Math.max(0, Math.min(rows - 1, cy))] as string)[
-      Math.max(0, Math.min(11, cx))
-    ] as string;
+    cy >= CHUNKS.length
+      ? '^'
+      : ((CHUNKS[Math.max(0, cy)] as string)[Math.max(0, Math.min(11, cx))] as string);
   const fixed = (l: string): boolean => l === '^' || l === 'P' || l in ISLAND_CELLS;
   const biomes: string[] = [];
   const elevation: string[] = [];
@@ -268,6 +274,11 @@ const placements: Placement[] = [
   ...SEA_SPAWNS['saltreach']!.map((s) => ({ kind: s.kind, x: s.x, y: s.y })),
   // Kingclaw's spawner, at the salt pans end of its tide line (regions/saltreach/roamers.ts).
   { kind: 'spawner.kingclaw', x: 112, y: 200 },
+  // The dungeons (POW-M8-06 part B1): their rooms under the region, and the portals outside. The
+  // quay's barrel stack is the ballast the Merrow's flagship asks for.
+  ...SALTREACH_BUILT.flatMap((d) => d.placements().map((r) => stamp(r.stamp, r))),
+  ...SALTREACH_BUILT.flatMap((d) => d.outside().map((o) => ({ kind: o.kind, x: o.x, y: o.y }))),
+  { kind: 'fixture.pb_barrel_stack', x: AT.portBrine.x + 91, y: AT.portBrine.y + 48 },
 ];
 
 /** Port Brine's districts, as the hub rule checks read them. The piers are walked, not checked. */
@@ -331,6 +342,21 @@ function tideMask(bio: readonly string[]): string[] {
       r += b;
     }
     out.push(r);
+  }
+  // The Tidewell's wet rooms (POW-M8-06 part B1): each has the band its flooding asks for, over
+  // the 8 x 8 cells its floor covers. The rooms sit on 32 tile cells, so no two share a cell.
+  for (const room of TIDEWELL_BUILT.spec.rooms) {
+    const band = TIDEWELL_BANDS[room.id];
+    if (band === undefined) continue;
+    const o = TIDEWELL_BUILT.roomOrigin(room.id);
+    for (let cy = Math.floor(o.y / 8); cy <= Math.floor((o.y + room.h - 1) / 8); cy++) {
+      const line = out[cy];
+      if (line === undefined) continue;
+      let next = line;
+      for (let cx = Math.floor(o.x / 8); cx <= Math.floor((o.x + room.w - 1) / 8); cx++)
+        next = `${next.slice(0, cx)}${band}${next.slice(cx + 1)}`;
+      out[cy] = next;
+    }
   }
   return out;
 }
@@ -420,7 +446,8 @@ function zones(): SpawnZone[] {
 export const SALTREACH: RegionSpec = {
   id: 'saltreach',
   seed: 20260316,
-  chunks: { w: 12, h: 12 },
+  chunks: { w: 12, h: ROWS },
+  surfaceRows: CHUNKS.length,
   biomeLegend: {
     r: 'rise',
     h: 'heath',

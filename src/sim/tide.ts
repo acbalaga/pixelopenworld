@@ -121,15 +121,26 @@ export function tideBandOf(state: SimState, tx: number, ty: number): number {
  * renderer all read this one answer (the loaded world carries the same height, set once a tick).
  */
 export function isFlooded(state: SimState, tx: number, ty: number): boolean {
-  return floodedAt(tideHeight(state.worldTick), tideBandOf(state, tx, ty));
+  return floodedAt(heightAtRow(state, ty), tideBandOf(state, tx, ty));
+}
+
+/**
+ * The water height that governs a row of tiles: the tide, or the level a sluice holds in its own
+ * rows (POW-M8-06 part B1). Without a loaded tile world it is the tide.
+ */
+export function heightAtRow(state: SimState, ty: number): number {
+  const w = state.world;
+  const hold = w instanceof TileWorld ? w.hold : null;
+  return hold && ty >= hold.y0 && ty < hold.y1 ? hold.height : tideHeight(state.worldTick);
 }
 
 /** True while the map object `id` (a node or a fixture) stands on a flooded tile. */
 export function entityFlooded(state: SimState, id: EntityId): boolean {
   const p = getComp(state.entities, id, 'pos');
   if (!p) return false;
-  const band = tideBandOf(state, Math.floor(p.x / SUBPX / 16), Math.floor((p.y / SUBPX - 1) / 16));
-  return floodedAt(tideHeight(state.worldTick), band);
+  const tx = Math.floor(p.x / SUBPX / 16);
+  const ty = Math.floor((p.y / SUBPX - 1) / 16);
+  return floodedAt(heightAtRow(state, ty), tideBandOf(state, tx, ty));
 }
 
 /** The tile under a body's feet. */
@@ -217,11 +228,13 @@ function sweepCreatures(state: SimState, lo: number, hi: number): void {
   for (const id of query(state.entities, 'ai', 'pos')) {
     const p = getComp(state.entities, id, 'pos');
     if (!p) continue;
-    const band = tideBandOf(
-      state,
-      Math.floor(p.x / SUBPX / 16),
-      Math.floor((p.y / SUBPX - 1) / 16),
-    );
+    // An amphibious creature wades; a held level (the sluice) is not rising.
+    if (getComp(state.entities, id, 'body')?.amphibious) continue;
+    const ty = Math.floor((p.y / SUBPX - 1) / 16);
+    const w = state.world;
+    const held = w instanceof TileWorld && w.hold !== null && ty >= w.hold.y0 && ty < w.hold.y1;
+    if (held) continue;
+    const band = tideBandOf(state, Math.floor(p.x / SUBPX / 16), ty);
     if (band <= lo || band > hi) continue;
     emit(state.events, { type: 'tideSplash', x: p.x / SUBPX, y: p.y / SUBPX });
     destroy(state.entities, id);

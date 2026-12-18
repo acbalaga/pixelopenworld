@@ -83,7 +83,14 @@ export function spawnerSystem(state: SimState): void {
         // A sea creature appears on water, in the shallows or deep, and never on land (POW-M8-05 part C).
         if (state.world && !boatPassable(state.world, tx, ty)) continue;
       } else {
-        if (state.world && state.world.solidAt(tx, ty) !== 0) continue;
+        // An amphibious creature (the Sea Hag's Crab) also stands where the tide has flooded.
+        const solid = findCreature(def.creature)?.amphibious
+          ? (state.world as { lowSolidAt?: (x: number, y: number) => number } | null)?.lowSolidAt?.(
+              tx,
+              ty,
+            )
+          : undefined;
+        if (state.world && (solid ?? state.world.solidAt(tx, ty)) !== 0) continue;
         // Land creatures stay out of the shallows (POW-M8-05).
         if (state.world?.terrainAt?.(tx, ty, 0) === Terrain.Shallows) continue;
       }

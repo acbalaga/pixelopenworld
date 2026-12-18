@@ -16,6 +16,8 @@ export interface CollisionGrid {
   tideBandAt?(tx: number, ty: number): number;
   /** The tide height now, 0 to 100, or below 0 when no tide is set (POW-M8-05 part C reads it for reefs). */
   tideHeight?: number;
+  /** The water height that governs a row of tiles (a held level differs from the tide). */
+  heightAt?(ty: number): number;
 }
 
 /** An axis aligned box in sub-pixel units. `x`, `y` is the top left corner. */

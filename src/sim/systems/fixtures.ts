@@ -13,12 +13,13 @@ import { roomAt } from '../../content/world/rooms';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { dirStep, px, SUBPX } from '../kernel/fixed';
-import { ensureStorage, give, removeItem } from '../items';
+import { countItem, ensureStorage, give, removeItem } from '../items';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
 import { contextTarget } from './interact';
 import { earnCoin } from '../ledger';
+import { SLUICE_HOLD_TICKS } from '../sluice';
 
 const TILE = 16;
 
@@ -52,6 +53,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type === 'arena' ||
     def.type === 'vigil' ||
     def.type === 'vent' ||
+    def.type === 'tilt' ||
     def.type === 'plot' ||
     def.type === 'pen'
   )
@@ -251,6 +253,8 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
     return;
   }
   f.open = !f.open;
+  // The sluice holds the water for a turn from now. It latches: once a visit.
+  if (def.sluice && f.open) f.until = state.worldTick + SLUICE_HOLD_TICKS;
   emit(state.events, { type: 'switchChanged', id, on: f.open });
 }
 
@@ -323,6 +327,21 @@ function useChest(state: SimState, who: EntityId, id: EntityId): void {
   const j = getComp(state.entities, who, 'journal');
   if (j && def.setsFlag && !j.flags.includes(def.setsFlag)) j.flags.push(def.setsFlag);
   emit(state.events, { type: 'chestOpened', id, who });
+}
+
+/** A supply stack tops up what is carried, so it never runs out and never gives more than it names. */
+function useSupply(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const def = f ? FIXTURES[f.kind] : undefined;
+  const inv = getComp(state.entities, who, 'inventory');
+  const item = def?.loot?.items[0]?.item;
+  if (!def?.supply || !inv || !item) return;
+  const have = countItem(inv, item);
+  if (have >= def.supply.upTo) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  give(state, who, item, def.supply.upTo - have, 'chest');
 }
 
 /** Crates slide aside, for good: they stop blocking and the flag they carry is set (M5-29). */
@@ -517,6 +536,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return;
     case 'block':
       return pushBlock(state, who, target);
+    case 'supply':
+      return useSupply(state, who, target);
     case 'resetpost':
       return useResetPost(state, who, target);
     case 'switch':
