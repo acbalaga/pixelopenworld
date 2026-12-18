@@ -83,8 +83,10 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
       expect(p.y).toBeLessThan(12 * 32);
     }
     expect(new Set(pois.map((p) => p.id)).size).toBe(pois.length);
-    // Every POI in the table is Dawnmeadow's or Whisperwood's (POW-M8-03C3).
-    expect(Object.keys(POIS)).toHaveLength(pois.length + poisOf('whisperwood').length);
+    // Every POI in the table is Dawnmeadow's, Whisperwood's or Saltreach's.
+    expect(Object.keys(POIS)).toHaveLength(
+      pois.length + poisOf('whisperwood').length + poisOf('saltreach').length,
+    );
   });
 
   it('each manual POI holds a real manual in a chest the region places on it', () => {

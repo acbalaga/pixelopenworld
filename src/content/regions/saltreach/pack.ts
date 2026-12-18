@@ -9,6 +9,8 @@ import { SALTREACH_ROAMER_SPAWNERS, SALTREACH_ROAMERS } from './roamers';
 import { SEA_CREATURES, SEA_SPAWNERS } from './seaCreatures';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
+import { SALTREACH_POIS } from './pois/pois';
+import { SR_REGION_SECRETS } from './pois/secrets';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
@@ -43,6 +45,7 @@ export const PACK: RegionPack = {
   },
   requests: srRequestDefs(),
   threads: SR_THREADS,
+  pois: { defs: byId(SALTREACH_POIS), secrets: SR_REGION_SECRETS },
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
   places: { defs: PLACES, spots: PLACE_SPOTS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },

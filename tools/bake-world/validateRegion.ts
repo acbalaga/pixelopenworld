@@ -265,7 +265,7 @@ function validateDiscoverables(spec: RegionSpec): string[] {
     for (let y = 0; y < 4; y++)
       for (let x = 0; x < 4; x++) {
         const [b, e] = cell(cx, cy, x, y);
-        if (spec.biomeLegend[b] !== 'sea' && Number(e) < 3) dry++;
+        if (!(spec.biomeLegend[b] ?? '').endsWith('sea') && Number(e) < 3) dry++;
       }
     return dry >= 8;
   };

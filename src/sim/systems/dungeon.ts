@@ -385,6 +385,7 @@ function vigils(state: SimState): void {
         if (m < s.minutes[0] || m >= s.minutes[1]) continue;
       }
       if (s.weather === 'clear' && currentWeather(state) !== 'clear') continue;
+      if (s.tide === 'lowest' && !isLowestTide(state.worldTick)) continue;
       const give = (flag: string): void => {
         if (flags.includes(flag)) return;
         flags.push(flag);

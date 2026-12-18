@@ -11,6 +11,7 @@ import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SR_REQUEST_FIXTURES } from '../pois/saltreachRequestSites';
+import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { SR_SINGULAR_FIXTURES } from '../pois/saltreachSingularSites';
 import { SIGN_FIXTURES } from '../pois/signs';
 import { SECRET_FIXTURES } from '../pois/secrets';
@@ -191,6 +192,8 @@ export interface FixtureDef {
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
     weather?: 'clear';
+    /** Wakes only while the week's lowest tide holds (`isLowestTide`). */
+    tide?: 'lowest';
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
   };
   /** Ledge: climbing it needs this much of the skill and costs this much Stamina, and carries the avatar two tiles on. */
@@ -817,6 +820,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...WW_REQUEST_FIXTURES,
     ...SR_REQUEST_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
+    ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...FURNITURE_FIXTURES,
