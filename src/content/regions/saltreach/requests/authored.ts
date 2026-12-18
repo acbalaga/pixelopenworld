@@ -3,6 +3,8 @@ import { SR_REQUEST_FLAGS } from '../../../pois/saltreachRequestSites';
 import { requestDefs, requestStrings, type AuthoredRequest } from '../../../requests/authored';
 import type { RequestDef } from '../../../requests/types';
 import { deliver, KNOWN_BRINE, reach, REGION } from './shared';
+import { SR_THREAD_STAGES } from './threads';
+import { BOAT_BUILT_FLAG } from '../../../balance/boats';
 
 const [SM1, SM2, , , SM5, , , , SM9] = SR_MINIS;
 
@@ -600,8 +602,8 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
   },
 ];
 
-/** Every Saltreach authored request the builders and the dialogue read: the single ones, then Thread stages (part C2b). */
-export const SR_EVERY: readonly AuthoredRequest[] = [...SR_AUTHORED];
+/** Every Saltreach authored request the builders and the dialogue read: the single ones, then Thread stages. */
+export const SR_EVERY: readonly AuthoredRequest[] = [...SR_AUTHORED, ...SR_THREAD_STAGES];
 
 export const srRequestDefs = (): Record<string, RequestDef> => requestDefs(SR_EVERY, REGION);
 
@@ -609,6 +611,14 @@ export const srRequestDefs = (): Record<string, RequestDef> => requestDefs(SR_EV
 const FLAG_STEPS: Readonly<Record<string, string>> = {
   [`${SR_REQUEST_FLAGS.pierSong}.step`]:
     "Sing the keepers' shanty at the end of the long pier at dusk",
+  [`${BOAT_BUILT_FLAG}.skiff.step`]: 'Build a skiff at the dry dock',
+  [`${SR_REQUEST_FLAGS.maiden}.step`]: "Put in at the Twins' beach",
+  [`${SR_REQUEST_FLAGS.verseTwins}.step`]: 'Read the verse stone at the Twins',
+  [`${SR_REQUEST_FLAGS.verseLampwick}.step`]: 'Read the verse stone on Lampwick Isle',
+  [`${SR_REQUEST_FLAGS.verseWreck}.step`]: 'Read the verse stone on Wreck Isle',
+  [`${SR_REQUEST_FLAGS.verseGannet}.step`]: 'Read the verse stone on Gannet Rock',
+  'cleared:boss.drowned_captain.step': 'Put the Drowned Captain down',
+  'flag.feeding_shanty.step': "Sing the keepers' shanty at the Feeding Pool",
 };
 
 export const srRequestStrings = (): Record<string, string> => ({

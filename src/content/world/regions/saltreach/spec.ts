@@ -24,6 +24,7 @@ import {
 import { SALTREACH_BUILT } from '../../dungeons/registry';
 import { TIDEWELL_BANDS, TIDEWELL_BUILT } from '../../dungeons/saltreach';
 import { SR_REQUEST_SITES } from '../../../pois/saltreachRequestSites';
+import { SR_SINGULAR_SITES } from '../../../pois/saltreachSingularSites';
 import { BELL_BUOY, SR_MINI_MOUTHS } from '../../dungeons/saltreachMinis';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
@@ -289,6 +290,7 @@ const placements: Placement[] = [
   { kind: 'fixture.pb_barrel_stack', x: AT.portBrine.x + 91, y: AT.portBrine.y + 48 },
   // The places its requests send people to (POW-M8-06 part C2).
   ...SR_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  ...SR_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
   // The people (POW-M8-06 part C1): each at their slot of their day place.
   { kind: 'npc.quill', x: 198, y: 133 }, // portbrine.bell_tower
   { kind: 'npc.gannet', x: 236, y: 153 }, // piers.long_pier

@@ -115,6 +115,23 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     noWear: true,
   }),
   item('item.bakers_peel', 'misc', { value: 0, stack: 1 }),
+  // Saltreach Singular rewards (POW-M8-06 part C2b). None can be sold or made.
+  item('item.sea_pennant', 'misc', { value: 0, stack: 1 }),
+  item('item.cave_chart', 'misc', { value: 0, stack: 1 }),
+  item('item.gull_feather_charm', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
+  item('item.keepers_coat', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
   item('item.firebrick', 'misc', { value: 0, stack: 4 }),
   item('item.thread_spool', 'misc', { value: 5 }),
   item('item.chalk_stub', 'misc', { value: 2 }),

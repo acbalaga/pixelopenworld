@@ -36,6 +36,8 @@ export type SingularPred =
   | { skill: { id: string; atLeast: number } }
   /** The event's item carries this tag (`shiny`). */
   | { itemTag: 'shiny' }
+  /** `turn`: within a few in-game minutes of a tide turn. `lowest`: the week's lowest tide window. */
+  | { tide: 'turn' | 'lowest' }
   | { flag: string; not?: boolean };
 
 /** What a step or a reward does to the avatar. */
@@ -45,8 +47,13 @@ export type SingularEffect =
 /** What the step counts. `by` names the thing that must differ between counts. */
 export interface SingularCount {
   n: number;
-  /** `day`: one count per in-game day. `item`: one per item id. `place`: one per wake point. `none`: every event. */
-  by: 'day' | 'item' | 'place' | 'none';
+  /**
+   * `day`: one count per in-game day. `item`: one per item id. `place`: one per wake point. `spot`:
+   * one per fixture tile. `turn`: one per tide turn. `none`: every event.
+   */
+  by: 'day' | 'item' | 'place' | 'spot' | 'turn' | 'none';
+  /** Only a run of `n` days (or tide turns) one after another counts. For `day` and `turn`. */
+  consecutive?: true;
   /** Also at most one count for each in-game day, whatever `by` is. */
   oncePerDay?: boolean;
 }

@@ -1,4 +1,10 @@
-import { BOATS_BALANCE, BOAT_RULES, BOAT_TIERS, type BoatTierId } from '../content/balance/boats';
+import {
+  BOATS_BALANCE,
+  BOAT_BUILT_FLAG,
+  BOAT_RULES,
+  BOAT_TIERS,
+  type BoatTierId,
+} from '../content/balance/boats';
 import { DOCKS, DOCK_BY_ID, DRY_DOCK, type Dock } from '../content/boats';
 import { Terrain } from '../content/world/tileset';
 import { boatPassable, isAboard, moorBoats, placeOnTile } from './boatMoor';
@@ -188,6 +194,10 @@ export function build(state: SimState, who: EntityId, tier: BoatTierId): boolean
   for (const [item, n] of b.build) removeItem(inv, item, n);
   state.boats.owned[tier] = newBoat(tier);
   addXp(state, who, 'skill.woodworking', BOAT_RULES.buildXp[BOAT_TIERS.indexOf(tier)] ?? 0);
+  // The first keel is a Thread step (POW-M8-06 part C2b): the journal remembers each tier built.
+  const j = getComp(state.entities, who, 'journal');
+  const flag = `${BOAT_BUILT_FLAG}.${tier}`;
+  if (j && !j.flags.includes(flag)) j.flags.push(flag);
   emit(state.events, { type: 'boatBuilt', who, tier });
   return true;
 }

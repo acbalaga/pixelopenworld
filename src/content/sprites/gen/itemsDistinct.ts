@@ -612,6 +612,36 @@ export const DISTINCT_ICONS: readonly SpriteDef[] = [
     im.rect(6, 2, 8, 3, 17);
     im.set(5, 3, 45);
   }),
+  icon('sea_pennant', (im) => {
+    im.rect(2, 1, 2, 10, WOOD[2]);
+    im.rect(3, 2, 9, 3, WATER[2]);
+    im.rect(3, 4, 7, 5, WATER[1]);
+    im.rect(3, 6, 5, 6, WATER[2]);
+    im.set(5, 3, 46);
+  }),
+  icon('cave_chart', (im) => {
+    im.rect(1, 2, 10, 9, CREAM[3]);
+    im.rect(1, 2, 10, 2, CREAM[2]);
+    line(im, 2, 8, 5, 4, WOOD[2]);
+    line(im, 5, 4, 9, 7, WOOD[2]);
+    im.set(8, 6, 46);
+  }),
+  icon('gull_feather_charm', (im) => {
+    im.rect(4, 0, 7, 0, 1);
+    im.rect(4, 1, 4, 2, 1);
+    im.rect(7, 1, 7, 2, 1);
+    line(im, 5, 10, 7, 3, CREAM[3]);
+    line(im, 6, 10, 8, 3, CREAM[2]);
+    im.rect(6, 2, 8, 3, WATER[1]);
+  }),
+  icon('keepers_coat', (im) => {
+    for (let y = 1; y <= 10; y++) im.rect(3, y, 8, y, y < 4 ? WOOD[2] : WOOD[1]);
+    im.rect(5, 1, 6, 10, WOOD[3]);
+    im.rect(1, 3, 2, 8, WOOD[1]);
+    im.rect(9, 3, 10, 8, WOOD[1]);
+    im.set(5, 5, 46);
+    im.set(6, 5, 47);
+  }),
   icon('wayfarers_cloak', (im) => {
     disc(im, 5.5 | 0, 3, 2, WATER);
     for (let y = 4; y <= 10; y++) {

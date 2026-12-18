@@ -24,6 +24,8 @@ export const TIDE_CLOCK = {
   floodStep: 10,
   /** The lowest tide window opens and closes this many in-game minutes either side of the low. */
   lowestWindowMinutes: 60,
+  /** Minutes either side of a tide turn that count as standing at the turn (a Singular asks this). */
+  turnWindowMinutes: 20,
   /** Lampwick's bell rings this many in-game minutes before the causeway floods. */
   warnMinutes: 60,
   /** The causeway's band, and the others the map names. */
