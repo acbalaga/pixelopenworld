@@ -1938,7 +1938,23 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         settings,
         command: (c) => pendingCommands.push(c),
         patrolStopBy: () => patrolStopBy,
-        say: (from, text) => router.post({ lane: 'chat', from, text, channel: 'world' }),
+        say: (from, text, opts) => {
+          router.post({
+            lane: 'chat',
+            from,
+            text,
+            channel: opts?.offer ? 'local' : 'world',
+            toYou: opts?.toYou === true,
+          });
+          if (opts?.offer)
+            messageView.offer({
+              slot: 0,
+              from,
+              chips: opts.offer,
+              channel: 'local',
+              until: performance.now() + UI_BALANCE.messages.chipShowMs,
+            });
+        },
         loadPack: (region) => packs.load(region),
       }),
     );
@@ -2577,6 +2593,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   from: ids[e.slot]?.handle ?? 'someone',
                   text: chatDebug ? `${e.text} [${e.template} ${e.source}]` : e.text,
                   channel: e.channel,
+                  toYou: e.toYou === true,
                 });
                 if (e.chips.length > 0)
                   messageView.offer({
