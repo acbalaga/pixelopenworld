@@ -2,6 +2,7 @@ import { CREATURE_IDS, creatureName } from '../../content/regionIndex';
 import { FRIENDS, MEMORY } from '../../content/balance/social';
 import {
   CHIPS,
+  CHIP_ALTS,
   CHIP_SETS,
   DUEL_CHIPS,
   DUEL_LINES,
@@ -113,11 +114,20 @@ const TEMPLATE_OF = new Map(TEMPLATES.map((t) => [t.id, t]));
  * The chips for a line of a category (or of an intent, when its category is too broad), trimmed
  * or added to by regard tier. Always 2 to 4.
  */
-export function chipsFor(kind: Category | ChipIntent, tier: number): string[] {
-  return finishChips(
+export function chipsFor(kind: Category | ChipIntent, tier: number, seed?: number): string[] {
+  const base = finishChips(
     kind in INTENT_SETS ? INTENT_SETS[kind as ChipIntent] : CHIP_SETS[kind as Category],
     tier,
   );
+  if (seed === undefined) return base;
+  // One alternate in another tone may join the base set. The seed picks which, or none.
+  const alts = (CHIP_ALTS[kind] ?? []).filter(
+    (id) => !base.includes(id) && (tier > 0 || (id !== 'joke' && id !== 'steal')),
+  );
+  const at = Math.abs(Math.floor(seed)) % (alts.length + 1);
+  const alt = alts[at];
+  if (alt === undefined) return base;
+  return base.length < 4 ? [...base, alt] : [...base.slice(0, 3), alt];
 }
 
 function finishChips(base: readonly string[], tier: number): string[] {
@@ -140,9 +150,14 @@ const pickReply = (list: readonly Reply[], t: TravelerIdentity, d: () => number)
 };
 
 /** A Traveler's answer to a chip, in their temper. Voice is applied by the caller. */
-export const replyFor = (chip: string, t: TravelerIdentity, d: () => number): string | null => {
+export const replyFor = (
+  chip: string,
+  t: TravelerIdentity,
+  d: () => number,
+  player = 'friend',
+): string | null => {
   const list = REPLIES[chip];
-  return list && list.length > 0 ? pickReply(list, t, d) : null;
+  return list && list.length > 0 ? pickReply(list, t, d).replace('{player}', player) : null;
 };
 
 /** What a Traveler says when poked awake: grumpy, or friendlier to a Friend (POW-M5-31). */
@@ -201,7 +216,7 @@ export function offerFor(
   const category = tpl.category;
   const life = c.state.travelers[slot];
   if (!life) return [];
-  const ids = chipsFor(tpl.answers ?? category, tierNow(life, c.real));
+  const ids = chipsFor(tpl.answers ?? category, tierNow(life, c.real), slot * 31 + c.minute);
   putOffer(c.chat, { slot, category, chips: ids, channel, minute: c.minute });
   return ids.map((id) => ({ id, text: CHIPS[id]!.text }));
 }
@@ -577,7 +592,7 @@ export function processInbox(c: Ctx, h: Helpers): void {
       c.chat.asked.delete(slot);
       emit(c.state.events, { type: 'friendChanged', slot, change: 'declined' });
     }
-    const text = replyFor(it.chip, t, d);
+    const text = replyFor(it.chip, t, d, c.player);
     if (text === null || crowd.online[slot] !== 1) continue;
     h.enqueue(c, {
       due: c.minute + 1,

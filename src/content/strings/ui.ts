@@ -493,6 +493,9 @@ export const UI_STRINGS = {
     },
     dismiss: 'Tap to dismiss',
     replyWaiting: 'Someone is waiting for your reply',
+    forYou: 'For you',
+    mentions: 'for you',
+    quick: 'Quick reply',
   },
   hints: {
     move: 'Drag on the lower left of the screen to walk. Hold it out to run.',

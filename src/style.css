@@ -1277,18 +1277,50 @@ body {
 .pow-chat-lane {
   pointer-events: none;
 }
-/* Its Reply and hide buttons sit in a row just above the lines, at the lane's outer edge, so the
-   lines keep the lane's whole width in the corner. */
-.pow-chat-lane > .pow-chat-reply,
-.pow-chat-lane > .pow-chat-collapse {
+/* Its hide, Reply and quick-reply buttons sit in one row just above the lines, at the lane's
+   outer edge, so the lines keep the lane's whole width in the corner. */
+.pow-chat-actions {
   position: absolute;
-  bottom: calc(100% + 4px);
-}
-.pow-chat-lane > .pow-chat-collapse {
   left: 0;
+  bottom: calc(100% + 4px);
+  display: flex;
+  /* The quick reply wraps to a row of its own above the two small buttons, with the lane's width. */
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  pointer-events: none;
 }
-.pow-chat-lane > .pow-chat-reply {
-  left: 34px;
+.pow-chat-quick {
+  /* Takes the whole row and may wrap to two lines, so a long chip reads whole. */
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 8px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: inherit;
+  line-height: 1.15;
+  text-align: left;
+  color: var(--pal-3);
+  background: rgba(26, 22, 20, 0.92);
+  border: 1px solid var(--pal-47);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pow-chat-quick[hidden] {
+  display: none;
+}
+/* A line for the player: a gold bar and an "@", so it reads at a glance and not by colour alone. */
+.pow-chat-you {
+  border-left: 3px solid var(--pal-47);
+}
+.pow-chat-at {
+  margin-right: 0.35em;
+  font-weight: 700;
+  color: var(--pal-47);
 }
 .pow-chat-lane button,
 .pow-chat-unread,
@@ -1327,8 +1359,9 @@ body {
 .pow-chat-collapse,
 .pow-chat-unread,
 .pow-chat-close {
-  min-width: 28px;
-  min-height: 28px;
+  /* 44 px is the spec's minimum touch target (design/09), so a thumb hits them on a phone. */
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   font: inherit;
   font-weight: 700;
@@ -1338,8 +1371,22 @@ body {
   cursor: pointer;
 }
 .pow-chat-unread {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
+}
+/* A reply is waiting while the chat is folded: the same gold edge and dot the tabs use. */
+.pow-chat-unread-reply {
+  border-color: var(--pal-47);
+}
+.pow-chat-unread-reply::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pal-47);
 }
 .pow-chat-sheet {
   position: fixed;
@@ -1372,7 +1419,7 @@ body {
   overflow-x: auto;
 }
 .pow-chat-tab {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 0.8em;
   font: inherit;
   color: var(--pal-3);
@@ -1386,7 +1433,7 @@ body {
 }
 /* A tab holding a line that waits for the player's reply: a gold edge and dot. */
 .pow-chat-tab-reply {
-  border-color: var(--pal-4, #fc6);
+  border-color: var(--pal-47);
 }
 .pow-chat-tab-reply::after {
   content: '';
@@ -1396,10 +1443,10 @@ body {
   margin-left: 6px;
   vertical-align: middle;
   border-radius: 50%;
-  background: var(--pal-4, #fc6);
+  background: var(--pal-47);
 }
 .pow-chat-close {
-  min-width: 40px;
+  min-width: 44px;
 }
 .pow-chat-list {
   flex: 1;
@@ -2583,7 +2630,7 @@ body {
   font: inherit;
   color: var(--pal-3, #eee);
   background: var(--pal-1, #223);
-  border: 1px solid var(--pal-4, #fc6);
+  border: 1px solid var(--pal-47);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -2612,7 +2659,7 @@ body {
   cursor: pointer;
 }
 .pow-chip:focus-visible {
-  outline: 2px solid var(--pal-4, #fc6);
+  outline: 2px solid var(--pal-47);
   outline-offset: 1px;
 }
 
