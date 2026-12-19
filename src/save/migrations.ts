@@ -934,6 +934,13 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     s.boats = newBoats();
     return { ...old, schema: 56, sim: serializeState(s) };
   },
+  /** 56 to 57 (POW-M8-06 C2d): the market saves buy orders. An older save has none posted or filled. */
+  56: (old) => {
+    const s = deserializeState(old.sim);
+    s.market.orders = [];
+    s.market.orderFilled = {};
+    return { ...old, schema: 57, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

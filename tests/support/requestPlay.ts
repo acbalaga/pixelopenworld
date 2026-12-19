@@ -165,6 +165,20 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         });
         requestsSystem(r.s);
       }
+    } else if (o.kind === 'perform' && o.action === 'fillOrder') {
+      // Orders fill on a market day, five of them, one event each.
+      r.s.marketDay = true;
+      for (let i = 0; i < o.count; i++) {
+        emit(r.s.events, {
+          type: 'orderFilled',
+          who: r.me,
+          item: 'item.salt',
+          qty: 1,
+          coin: 1,
+          slot: 0,
+        });
+        requestsSystem(r.s);
+      }
     } else if (o.kind === 'craft') {
       emit(r.s.events, {
         type: 'crafted',

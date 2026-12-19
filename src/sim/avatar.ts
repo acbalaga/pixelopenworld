@@ -16,6 +16,7 @@ import { claimLetter, readLetter } from './mail';
 import { partyCommand } from './party';
 import { guildCommand } from './guild';
 import { marketCommand } from './market';
+import { orderCommand } from './buyOrders';
 import { shopCommand } from './shop';
 import { MOVEMENT as M } from '../content/balance/movement';
 import { addNote, removeNote } from './systems/map';
@@ -220,6 +221,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   } else if (c.type === 'party') partyCommand(state, c);
   else if (c.type === 'guild') guildCommand(state, who, c);
   else if (c.type === 'market') marketCommand(state, who, c);
+  else if (c.type === 'order') orderCommand(state, who, c);
   else if (c.type === 'shop') shopCommand(state, who, c);
   else if (c.type === 'heart') friendCommand(state, who, c);
   else if (c.type === 'tame') {

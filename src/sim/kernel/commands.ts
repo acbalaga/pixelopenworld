@@ -123,6 +123,16 @@ export type Command =
       item?: string;
       seller?: number;
     }
+  /** Buy orders at the Market Hall (C2d): fill a Traveler's, post one, take it down, collect. */
+  | {
+      type: 'order';
+      op: 'fill' | 'post' | 'cancel' | 'collect';
+      key?: string;
+      id?: number;
+      item?: string;
+      qty?: number;
+      price?: number;
+    }
   /** The player's shop (M6-11): license, rent a stall day, stock a bag slot, price, clerk, collect. */
   | {
       type: 'shop';
@@ -461,6 +471,36 @@ export function validateCommand(raw: unknown): Validated {
         };
       }
       return { ok: false, reason: 'bad market action' };
+    }
+    case 'order': {
+      const n = (v: unknown, max: number): boolean =>
+        Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max;
+      const item = typeof r.item === 'string' && /^item\.[a-z0-9_]{1,40}$/.test(r.item);
+      if (r.op === 'fill') {
+        if (typeof r.key !== 'string' || !/^\d{1,9}\|\d{1,2}$/.test(r.key) || !n(r.qty, 99))
+          return { ok: false, reason: 'bad order' };
+        return {
+          ok: true,
+          command: { type: 'order', op: 'fill', key: r.key, qty: r.qty as number },
+        };
+      }
+      if (r.op === 'post') {
+        if (!item || !n(r.qty, 99) || !n(r.price, 1_000_000))
+          return { ok: false, reason: 'bad order' };
+        return {
+          ok: true,
+          command: {
+            type: 'order',
+            op: 'post',
+            item: r.item as string,
+            qty: r.qty as number,
+            price: r.price as number,
+          },
+        };
+      }
+      if ((r.op === 'cancel' || r.op === 'collect') && n(r.id, 1_000_000))
+        return { ok: true, command: { type: 'order', op: r.op, id: r.id as number } };
+      return { ok: false, reason: 'bad order' };
     }
     case 'shop': {
       const ops = ['license', 'rent', 'stock', 'unstock', 'price', 'clerk', 'collect'];

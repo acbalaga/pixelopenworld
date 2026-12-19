@@ -40,6 +40,26 @@ export const MARKET = {
   marketDayListings: 7,
 } as const;
 
+/**
+ * Buy orders (POW-M8-06 part C2d). Only the Market Hall terminal at Port Brine shows them. Each
+ * in-game day a few Travelers post orders for tradeable items, more on a market day, each for the
+ * market price. The player who fills one is paid that price plus a premium, which is coin the
+ * order creates, so it is bounded here and in the integrity check.
+ */
+export const BUY_ORDERS = {
+  /** The region whose terminal shows them. */
+  region: 'saltreach',
+  /** Traveler orders posted in a day, and on a market day. */
+  perDay: 3,
+  marketDayPerDay: 7,
+  /** Units each Traveler order wants, inclusive. */
+  qty: [2, 6] as readonly [number, number],
+  /** Percent of the order's value paid on top when the player fills it, rounded up. */
+  premiumPct: 12,
+  /** The most open orders the player can have posted. */
+  maxPlayerOrders: 6,
+} as const;
+
 /** Target price factors by season and by weather, per item category. 1 is the base price. */
 export const SEASON_FACTOR: Readonly<Record<Season, { material: number; consumable: number }>> = {
   spring: { material: 1, consumable: 0.95 },

@@ -26,6 +26,7 @@ import { SINGULARS } from '../../content/singulars';
 import { STALL_GOODS } from '../../content/festivals';
 import { PATROL_ZONES, commonDrops } from '../../content/automation/patrol';
 import type { ItemSource } from '../../sim/ledger';
+import { boundsFor } from '../../sim/market';
 
 /** The item a failed cook makes. */
 export const BURNT = 'item.burnt_mess';
@@ -70,6 +71,8 @@ function build(): Map<string, Set<ItemSource>> {
   for (const f of Object.values(FIXTURES))
     for (const i of f.loot?.items ?? []) add(i.item, 'chest');
   for (const s of Object.values(shopTable())) for (const i of s.stock) add(i.item, 'shop');
+  // What the market trades can be bought from a Traveler's listing or a buy order (M5-10, C2d).
+  for (const id of Object.keys(ITEMS)) if (boundsFor(id)) add(id, 'market');
   // Anything with a value can be sold and bought back.
   for (const i of Object.values(ITEMS)) if (i.value > 0) add(i.id, 'buyback');
   for (const d of Object.values(dialogueTable())) {
@@ -115,7 +118,11 @@ const sources = derived(build);
 /** Whether `item` can come from `source`. `seed` is allowed for anything: see the plausibility layer. */
 export function canCome(item: string, source: string): boolean {
   if (source === 'seed') return true;
-  return sources().get(item)?.has(source as ItemSource) ?? false;
+  return (
+    sources()
+      .get(item)
+      ?.has(source as ItemSource) ?? false
+  );
 }
 
 /** Creatures whose drop table includes `item`. */

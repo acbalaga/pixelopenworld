@@ -127,6 +127,7 @@ function perform(
   for (const t of list) {
     const { o, p } = t;
     if (o.kind !== 'perform' || o.action !== action) continue;
+    if (o.onMarketDay && state.marketDay !== true) continue;
     if (action === 'technique') {
       // A technique with no attack of its own (a song) counts when it finishes, not when it starts.
       if (o.technique && !TECHNIQUES[o.technique]?.attack) continue;
@@ -222,6 +223,9 @@ export function advanceTracked(
       return;
     case 'haggleWon':
       if (e.who === who) perform(state, who, list, 'haggle');
+      return;
+    case 'orderFilled':
+      if (e.who === who) perform(state, who, list, 'fillOrder');
       return;
     case 'sleptOutdoors':
       if (e.who === who) perform(state, who, list, 'sleepOutdoors');

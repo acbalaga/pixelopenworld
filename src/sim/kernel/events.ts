@@ -280,6 +280,12 @@ export type SimEvent =
   | { type: 'marketBought'; item: string; qty: number; coin: number; slot: number }
   | { type: 'priceMoved'; item: string; from: number; to: number }
   | { type: 'marketOpened'; id: number; who: number }
+  /** Buy orders (C2d): a Traveler order filled, a player order posted, bought into, cancelled, collected. */
+  | { type: 'orderFilled'; who: number; item: string; qty: number; coin: number; slot: number }
+  | { type: 'orderPosted'; id: number; item: string; qty: number; price: number }
+  | { type: 'orderBought'; id: number; item: string; qty: number; coin: number }
+  | { type: 'orderCancelled'; id: number }
+  | { type: 'orderCollected'; id: number }
   /** The player's shop (M6-11): a sale, a done command (license, rent, stock, ...), a refusal. */
   | {
       type: 'shopSold';

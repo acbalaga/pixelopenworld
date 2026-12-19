@@ -13,8 +13,8 @@ import { startRequest } from '../../src/sim/systems/requests';
 import { renownIn } from '../../src/sim/renown';
 import { journal, meet, playRequest, rig, state } from '../support/requestPlay';
 
-/** The rows of regions/03 section 10's request table. Row r20 waits for the buy orders (part C2c). */
-const ROWS = Array.from({ length: 25 }, (_, i) => `r${i + 1}`).filter((r) => r !== 'r20');
+/** The rows of regions/03 section 10's request table. */
+const ROWS = Array.from({ length: 25 }, (_, i) => `r${i + 1}`);
 
 describe('Saltreach requests (POW-M8-06C2): every way of every one finishes it', () => {
   for (const a of SR_AUTHORED) {
@@ -31,7 +31,7 @@ describe('Saltreach requests (POW-M8-06C2): every way of every one finishes it',
 });
 
 describe('Saltreach requests: the table', () => {
-  it('is the rows of regions/03 section 10 (all but r20), one request each, all Saltreach Renown', () => {
+  it('is the rows of regions/03 section 10, one request each, all Saltreach Renown', () => {
     expect(SR_AUTHORED.map((a) => a.row)).toEqual(ROWS);
     expect(new Set(SR_EVERY.map((a) => a.key)).size).toBe(SR_EVERY.length);
     for (const a of SR_EVERY) {

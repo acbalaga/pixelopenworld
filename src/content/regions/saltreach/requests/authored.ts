@@ -15,8 +15,8 @@ const [SM1, SM2, , , SM5, , , , SM9] = SR_MINIS;
  *
  * Givers: a person who may become a partner (Dagny, Perrin, Sprat, Iona) names no request
  * (design/13), so their rows are given by someone near their trade: Orrin (r2), Quill (r3), Dunstan
- * (r4), Brannagh (r19) and Tibbet (r21), as in Whisperwood. Row r20 (Market Day Rush) waits for the
- * Market Hall's buy orders (part C2c).
+ * (r4), Brannagh (r19) and Tibbet (r21), as in Whisperwood. Row r20 (Market Day Rush) counts the Market Hall's
+ * buy orders filled on a market day (part C2d).
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
@@ -475,6 +475,29 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
       accepted: 'The loft is by the ropewalk, high up. The ropes swing. Pick your time.',
       progress: 'The Rope Loft, top to bottom.',
       report: 'Across, and dry. I owe you a drink. Here, coin will do.',
+    },
+  },
+  {
+    key: 'sr_market_rush',
+    row: 'r20',
+    giver: 'npc.orrin',
+    title: 'Market Day Rush',
+    ask: 'Market day, and the Hall board is covered in orders nobody has time to fill. Take five off it, goods from your own bag, and the Travelers pay a little over the price for the trouble. I will add to it.',
+    ways: [
+      {
+        id: 'orders',
+        label: 'Fill five buy orders on market day',
+        steps: [{ kind: 'perform', action: 'fillOrder', count: 5, onMarketDay: true }],
+      },
+    ],
+    reward: { coin: 80, renown: 1 },
+    estMinutes: 10,
+    talk: {
+      offer: 'Is the Hall board full?',
+      remind: 'About the board.',
+      accepted: 'The terminal in the Hall has an Orders tab. Market day is when they pile up.',
+      progress: 'Five orders filled, on a market day.',
+      report: 'That board has not been that clear in a year. Here.',
     },
   },
   {

@@ -1,5 +1,6 @@
 import { creatureTable, dialogueTable, findMapRumor, findRequest } from '../../content/registry';
 import type { Quality } from '../../content/items/types';
+import { BUY_ORDERS } from '../../content/balance/market';
 import { boundsFor } from '../../sim/market';
 import { ceilOf } from '../../sim/shop';
 import { honorFor } from '../../content/balance/pit';
@@ -61,6 +62,9 @@ const COIN_SOURCES = [
   'stall',
   'tip',
   'patrol',
+  'buyOrder',
+  'buyOrderPremium',
+  'marketRefund',
 ];
 const COIN_SINKS = [
   'purchase',
@@ -80,6 +84,7 @@ const COIN_SINKS = [
   'wage',
   'claim',
   'homestead',
+  'marketHold',
 ];
 const ITEM_SOURCES = [
   'start',
@@ -248,6 +253,28 @@ export function consistency(v: View): Reason[] {
     for (const [item, q] of Object.entries(ledger.itemsBought ?? {}))
       if (q !== (ledger.itemsMade.market?.[item] ?? 0))
         fail('MARKET_INCOME', `${item}: bought ${q}, made ${ledger.itemsMade.market?.[item] ?? 0}`);
+    // Buy orders (C2d): the premium is at most its share of what the orders paid, the goods
+    // delivered are the units filled, and the coin held by the player's orders is exactly what was
+    // put on hold less what came back and what went to goods.
+    const paid = ledger.coinEarned.buyOrder ?? 0;
+    const prem = ledger.coinEarned.buyOrderPremium ?? 0;
+    // Each fill rounds its premium up by under a coin, and a fill is at least one unit.
+    const units = Object.values(ledger.ordersFilledQty ?? {}).reduce((x, y) => x + y, 0);
+    if (prem > (paid * BUY_ORDERS.premiumPct) / 100 + units)
+      fail('MARKET_INCOME', `order premium ${prem} on ${paid}`);
+    let cap = 0;
+    for (const [item, q] of Object.entries(ledger.ordersFilledQty ?? {}))
+      cap += q * (boundsFor(item)?.ceil ?? 0);
+    if (paid > cap) fail('MARKET_INCOME', `buy orders paid ${paid} for at most ${cap}`);
+    {
+      let held = 0;
+      for (const o of sim.market?.orders ?? []) held += o.price * o.qty + o.refund;
+      const should =
+        (ledger.coinSpent.marketHold ?? 0) -
+        (ledger.coinEarned.marketRefund ?? 0) -
+        (ledger.orderSpent ?? 0);
+      if (held !== should) fail('MARKET_INCOME', `held order coin ${held}, ledger ${should}`);
+    }
     for (const l of sim.market?.listings ?? []) {
       const b = boundsFor(l.item);
       if (!b || !Number.isInteger(l.qty) || l.qty < 1 || l.price < b.floor || l.price > b.ceil)
