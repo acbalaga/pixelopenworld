@@ -770,12 +770,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const m = import.meta.env.DEV
       ? /^(\d{1,2}):(\d{2})$/.exec(params.get('localtime') ?? '')
       : null;
-    if (!m) return 0;
+    // `?localshift=<minutes>` moves the same clock forward by a whole number of minutes, so a
+    // screenshot can stand on a given weekday (dev builds only).
+    const extra = import.meta.env.DEV
+      ? Math.max(0, Math.floor(Number(params.get('localshift')) || 0)) * 60_000
+      : 0;
+    if (!m) return extra;
     const target = Number(m[1]) * 60 + Number(m[2]);
     if (Number(m[1]) > 23 || Number(m[2]) > 59) return 0;
     const now = clock.trustedNow();
     const cur = (((Math.floor(now / 60_000) + tzOffset(now)) % 1440) + 1440) % 1440;
-    return ((target - cur + 1440) % 1440) * 60_000;
+    return ((target - cur + 1440) % 1440) * 60_000 + extra;
   })();
   state.worldTick = worldNow();
   // A new character wakes at one of the wake points, outside town and facing it (M4-14). A
