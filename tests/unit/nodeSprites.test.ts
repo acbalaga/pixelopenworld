@@ -19,4 +19,9 @@ describe('plant node sprites', () => {
       expect(Math.abs((lo + hi + 1) / 2 - s.size[0] / 2)).toBeLessThanOrEqual(0.5);
     });
   }
+  it('has no origin of its own: the world draw already offsets by width and height', () => {
+    // drawSprite subtracts the origin too. A [8, 14] origin drew every plant 8 px left and 14 px
+    // high of its node (owner feedback: shrubs and hay stood left of the avatar).
+    for (const s of nodeSprites()) expect(s.origin).toEqual([0, 0]);
+  });
 });

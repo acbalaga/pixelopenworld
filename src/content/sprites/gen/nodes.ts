@@ -336,8 +336,8 @@ export function nodeSprites(): SpriteDef[] {
       n.spent === 'derive' ? draw(n.ready, true) : draw(n.spent),
     );
     return [
-      toSprite(`node.${n.name}`, 'core', [8, 14], { base: ready }),
-      toSprite(`node.${n.name}_spent`, 'core', [8, 14], { base: spent }),
+      toSprite(`node.${n.name}`, 'core', [0, 0], { base: ready }),
+      toSprite(`node.${n.name}_spent`, 'core', [0, 0], { base: spent }),
     ];
   });
 }
