@@ -60,6 +60,8 @@ export const UI_BALANCE = {
     /** Chat lines in the lane, and how long a line stays in it. */
     chatLines: 2,
     chatShowMs: 14_000,
+    /** A line for the player stays bright this many times as long as the others. */
+    chatMentionFactor: 2,
     /** The System log keeps everything since login, up to this many entries. */
     logMax: 2000,
     /** Layout, CSS px. */

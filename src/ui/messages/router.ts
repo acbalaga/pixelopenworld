@@ -23,6 +23,8 @@ export interface Message {
   /** Chat: who said it and where. */
   from?: string;
   channel?: Channel;
+  /** Chat: the line is for the player (a whisper, a mention, a question to them). */
+  toYou?: boolean;
 }
 
 export interface NoticeView {
@@ -47,6 +49,8 @@ export interface ChatLine {
   at: number;
   /** Older than `chatShowMs`: the lane still shows it, dimmed, until newer lines replace it. */
   old?: boolean;
+  /** For the player: the lane and sheet mark it, and it stays bright for twice as long. */
+  toYou?: boolean;
 }
 export interface LogEntry {
   lane: Lane;
@@ -94,6 +98,7 @@ export class MessageRouter {
   private chat: ChatLine[] = [];
   private logList: LogEntry[] = [];
   private unreadCount = 0;
+  private mentionCount = 0;
   private chatOpen = false;
   private held = false;
 
@@ -181,7 +186,11 @@ export class MessageRouter {
     return this.chat
       .filter((l) => l.channel !== 'system')
       .slice(-B.chatLines)
-      .map((l) => (this.t - l.at >= B.chatShowMs ? { ...l, old: true } : l));
+      .map((l) =>
+        this.t - l.at >= B.chatShowMs * (l.toYou ? B.chatMentionFactor : 1)
+          ? { ...l, old: true }
+          : l,
+      );
   }
 
   /** Chat lines posted while the lane was collapsed and not yet seen. */
@@ -189,10 +198,18 @@ export class MessageRouter {
     return this.unreadCount;
   }
 
+  /** Of those, how many were for the player. */
+  get unreadMentions(): number {
+    return this.mentionCount;
+  }
+
   /** The player has the lane open, or the sheet: new lines are read as they come. */
   setChatSeen(open: boolean): void {
     this.chatOpen = open;
-    if (open) this.unreadCount = 0;
+    if (open) {
+      this.unreadCount = 0;
+      this.mentionCount = 0;
+    }
   }
 
   /** The System log: every notice, banner and pickup since login, oldest first. */
@@ -288,8 +305,12 @@ export class MessageRouter {
       text: m.text,
       channel: m.channel ?? 'world',
       at: this.t,
+      ...(m.toYou ? { toYou: true } : {}),
     });
-    if (!this.chatOpen) this.unreadCount++;
+    if (!this.chatOpen) {
+      this.unreadCount++;
+      if (m.toYou) this.mentionCount++;
+    }
   }
 }
 

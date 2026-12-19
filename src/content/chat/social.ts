@@ -41,6 +41,20 @@ export const CHIPS: Readonly<Record<string, Chip>> = Object.fromEntries(
       ['anytime', 'Any time', 'reply'],
       ['goodtimes', 'Good times', 'reply'],
       ['sorry', 'Sorry about that', 'reply'],
+      ['impressed', 'Impressive', 'reply'],
+      ['envy', 'I am jealous', 'reply'],
+      ['modest', 'Just doing my thing', 'reply'],
+      ['same', 'Same here', 'reply'],
+      ['where', 'Where to next?', 'reply'],
+      ['careful', 'Stay safe out there', 'reply'],
+      ['fairp', 'Fair price', 'reply'],
+      ['steep', 'A bit steep for me', 'reply'],
+      ['rest', 'Get some rest', 'reply'],
+      ['cozy', 'Nice weather for it', 'reply'],
+      ['wish', 'Wish I knew too', 'reply'],
+      ['goodtoknow', 'Good to know', 'reply'],
+      ['steal', 'Stealing that one', 'reply'],
+      ['wow', 'Wow', 'reply'],
       ['wave', 'Wave', 'emote'],
       ['cheer', 'Cheer', 'emote'],
       ['bow', 'Bow', 'emote'],
@@ -74,6 +88,30 @@ export const CHIP_SETS: Readonly<Record<Category, readonly string[]>> = {
   farewell: ['gl', 'hi'],
   afk: ['gl', 'hi'],
   complaint: ['help', 'joke', 'no'],
+};
+
+/**
+ * Other things a player might say to a line of this category: a different tone, not a different
+ * meaning. One may join the base chips (or take the last place when they are four), picked by the
+ * line's seed, so the same hello does not always offer the same buttons. An alternate never says
+ * something the base chips rule out: no "Tell me more" after praise, no joking with a stranger.
+ */
+export const CHIP_ALTS: Readonly<Partial<Record<Category | ChipIntent, readonly string[]>>> = {
+  greet: ['where', 'same'],
+  lfg: ['careful'],
+  trade: ['fairp', 'steep'],
+  brag: ['impressed', 'envy'],
+  question: ['wish'],
+  answer: ['goodtoknow'],
+  joke: ['steal'],
+  banter: ['same'],
+  weather: ['cozy', 'same'],
+  event: ['wow', 'where'],
+  deed: ['modest', 'impressed'],
+  farewell: ['careful', 'later'],
+  afk: ['rest'],
+  complaint: ['same'],
+  howGoes: ['same'],
 };
 
 /**
@@ -123,10 +161,16 @@ const R = (text: string, temper?: Temper): Reply => (temper ? { text, temper } :
 
 /** The Traveler's side of each chip. Every chip has at least one reply every temper can give. */
 export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
-  hi: [R('hey'), R('hello there'), R('hey, good to see you', 'bold'), R('oh. hi', 'shy')],
+  hi: [
+    R('hey'),
+    R('hello there'),
+    R('hey {player}'),
+    R('hey, good to see you', 'bold'),
+    R('oh. hi', 'shy'),
+  ],
   how: [
     R('not bad, you?'),
-    R('busy, but good'),
+    R('busy, but good. you, {player}?'),
     R('great, thanks for asking', 'bold'),
     R('fine. thanks', 'shy'),
   ],
@@ -137,7 +181,13 @@ export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
     R('oh, um, thanks. i can manage', 'shy'),
   ],
   joke: [R('ha'), R('i try'), R('i will be here all week', 'bold'), R('heh', 'shy')],
-  thanks: [R('no problem'), R('any time'), R('happy to help', 'bold'), R('np', 'shy')],
+  thanks: [
+    R('no problem'),
+    R('any time'),
+    R('any time, {player}'),
+    R('happy to help', 'bold'),
+    R('np', 'shy'),
+  ],
   no: [R('no worries'), R('another time then'), R('fair enough', 'bold'), R('ok', 'shy')],
   more: [
     R('long story, ask me later'),
@@ -145,9 +195,16 @@ export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
     R('where do i even start', 'bold'),
     R('it is a bit much to type', 'shy'),
   ],
-  gl: [R('thanks, you too'), R('cheers'), R('i will need it', 'bold'), R('thanks', 'shy')],
+  gl: [
+    R('thanks, you too'),
+    R('cheers'),
+    R('thanks {player}, you too'),
+    R('i will need it', 'bold'),
+    R('thanks', 'shy'),
+  ],
   congrats: [
     R('thanks'),
+    R('thank you, {player}'),
     R('i got lucky'),
     R('i have been working at it', 'bold'),
     R('oh. ty', 'shy'),
@@ -222,6 +279,80 @@ export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
     R('all good, really', 'bold'),
     R('oh. it is ok', 'shy'),
   ],
+  impressed: [
+    R('thanks, it took a while'),
+    R('i will take that'),
+    R('i thought so too', 'bold'),
+    R('oh. thank you', 'shy'),
+  ],
+  envy: [
+    R('your turn will come'),
+    R('keep at it, you will get there'),
+    R('i would trade it for your luck', 'bold'),
+    R('oh. do not be. you are doing fine', 'shy'),
+  ],
+  modest: [
+    R('ha, fair enough'),
+    R('it showed'),
+    R('a good thing to be doing', 'bold'),
+    R('heh. nice', 'shy'),
+  ],
+  same: [R('good to know it is not just me'), R('ha, same'), R('right?', 'bold'), R('yeah', 'shy')],
+  where: [
+    R('wherever the day takes me'),
+    R('not sure yet, maybe the next spot over'),
+    R('i will know when i get there', 'bold'),
+    R('oh. just wandering, really', 'shy'),
+  ],
+  careful: [
+    R('you too'),
+    R('will do, thanks'),
+    R('i always do', 'bold'),
+    R('oh. thanks. you too', 'shy'),
+  ],
+  fairp: [
+    R('glad it works for you'),
+    R('i try to keep it fair'),
+    R('always, that is how i trade', 'bold'),
+    R('oh. good', 'shy'),
+  ],
+  steep: [
+    R('fair, it moves with the market'),
+    R('check back later, it may drop'),
+    R('then shop around, i will not mind', 'bold'),
+    R('oh. sorry', 'shy'),
+  ],
+  rest: [
+    R('thanks, i will be back soon'),
+    R('good idea, brb'),
+    R('you are kind. i will', 'bold'),
+    R('oh. ok. thanks', 'shy'),
+  ],
+  cozy: [
+    R('the best kind'),
+    R('could not ask for better'),
+    R('perfect for staying out late', 'bold'),
+    R('yes. it is nice', 'shy'),
+  ],
+  wish: [
+    R('someone will know'),
+    R('we will work it out'),
+    R('ask around, somebody must', 'bold'),
+    R('oh. ok', 'shy'),
+  ],
+  goodtoknow: [
+    R('glad it helped'),
+    R('that is why i said it'),
+    R('i am usually right, ha', 'bold'),
+    R('oh. good', 'shy'),
+  ],
+  steal: [
+    R('go ahead, it is yours'),
+    R('i want credit though'),
+    R('i accept payment in coin', 'bold'),
+    R('heh. ok', 'shy'),
+  ],
+  wow: [R('i know!'), R('right? look at that'), R('worth the walk', 'bold'), R('yeah. wow', 'shy')],
   wave: [R('o/'), R('hey'), R('hi hi', 'bold'), R('hi', 'shy')],
   cheer: [R('yeah!'), R('woo'), R('let us go', 'bold'), R('hehe', 'shy')],
   bow: [R('o7'), R('very polite'), R('a gentleperson, i see', 'bold'), R('o7', 'shy')],

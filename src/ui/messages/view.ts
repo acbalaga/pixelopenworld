@@ -29,6 +29,8 @@ export class MessageView {
   private readonly laneLines: HTMLElement;
   private readonly collapse: HTMLButtonElement;
   private readonly replyBtn: HTMLButtonElement;
+  private readonly quickBtn: HTMLButtonElement;
+  private sigQuick = '';
   private readonly unread: HTMLButtonElement;
   private readonly sheet: HTMLElement;
   private readonly tabs: HTMLElement;
@@ -120,7 +122,22 @@ export class MessageView {
       this.sigTabs = '';
       this.openSheet();
     });
-    add(this.lane, this.laneLines, this.replyBtn, this.collapse);
+    // One tap answers with the top chip, so a greeting never needs the sheet. Only plain replies
+    // qualify: a friend request, a duel or a guild offer is answered in the sheet, with both
+    // choices in view.
+    this.quickBtn = el('button', 'pow-chat-quick');
+    this.quickBtn.type = 'button';
+    this.quickBtn.hidden = true;
+    this.quickBtn.addEventListener('click', () => {
+      const o = this.newestOffer();
+      const first = o?.chips[0];
+      if (!o || !first || !isPlainChip(first.id)) return;
+      this.onChip(o.slot, first.id);
+      this.clearOffer(o.channel);
+    });
+    const actions = el('div', 'pow-chat-actions');
+    add(actions, this.collapse, this.replyBtn, this.quickBtn);
+    add(this.lane, this.laneLines, actions);
 
     this.sheet = el('section', 'pow-chat-sheet');
     this.sheet.setAttribute('role', 'region');
@@ -142,6 +159,8 @@ export class MessageView {
     this.chipBar.setAttribute('role', 'group');
     add(this.sheet, head, this.list, this.chipBar);
     add(root, this.stack, this.banner, this.lane, this.unread, this.sheet);
+    // With the lane on show, new lines are read as they come.
+    this.router.setChatSeen(!this.settings.get().chatCollapsed);
     window.addEventListener('keydown', (e) => {
       if (this.sheetOpen && e.code === 'Escape') this.closeSheet();
     });
@@ -167,6 +186,8 @@ export class MessageView {
 
   private setCollapsed(c: boolean): void {
     this.settings.set({ chatCollapsed: c });
+    // Whatever the lane showed until now was read: the badge counts from the fold on.
+    this.router.setChatSeen(true);
     this.router.setChatSeen(!c);
   }
 
@@ -190,6 +211,7 @@ export class MessageView {
 
   private offersChanged(): void {
     this.replyBtn.hidden = this.chipOffers.size === 0;
+    this.sigLane = '';
     this.chipEmotes = false;
     this.sigChips = '';
     this.sigTabs = '';
@@ -216,7 +238,7 @@ export class MessageView {
     place(this.lane, r.chat);
     // The unread glyph takes the lane's corner when it is folded.
     this.unread.style.left = `${Math.round(r.chat.x)}px`;
-    this.unread.style.top = `${Math.round(r.chat.y + r.chat.h - 28)}px`;
+    this.unread.style.top = `${Math.round(r.chat.y + r.chat.h - 44)}px`;
     this.sheet.style.top = `${Math.round(sheetTop)}px`;
   }
 
@@ -254,7 +276,7 @@ export class MessageView {
     }
     // Chat lane.
     const lines = this.router.chatLane();
-    const sl = `${collapsed}|${this.router.unread}|${lines.map((l) => `${l.at}${l.text}${l.old}`).join('|')}`;
+    const sl = `${collapsed}|${this.router.unread}|${this.router.unreadMentions}|${lines.map((l) => `${l.at}${l.text}${l.old}${l.toYou}`).join('|')}`;
     if (sl !== this.sigLane) {
       this.sigLane = sl;
       // No lane until something has been said: a lone button over the world helps nobody.
@@ -263,7 +285,11 @@ export class MessageView {
       this.collapse.setAttribute('aria-label', S.chat.collapse);
       this.laneLines.replaceChildren(
         ...lines.map((l) => {
-          const p = el('p', l.old ? 'pow-chat-line pow-chat-old' : 'pow-chat-line');
+          const p = el(
+            'p',
+            `pow-chat-line${l.old ? ' pow-chat-old' : ''}${l.toYou ? ' pow-chat-you' : ''}`,
+          );
+          if (l.toYou) add(p, atMark());
           if (l.from) {
             const n = el('span', 'pow-chat-name');
             n.textContent = `${l.from}:`;
@@ -273,11 +299,22 @@ export class MessageView {
         }),
       );
       this.unread.hidden = !collapsed || this.router.channels().length === 0;
+      // A line for the player shows as "@" on the folded badge, a plain count otherwise.
       this.unread.textContent =
-        this.router.unread > 0 ? String(Math.min(99, this.router.unread)) : 'c';
+        this.router.unreadMentions > 0
+          ? '@'
+          : this.router.unread > 0
+            ? String(Math.min(99, this.router.unread))
+            : 'c';
+      // A reply waiting shows on the folded badge too, so it is not missed with the lane hidden.
+      const waiting = this.chipOffers.size > 0;
+      this.unread.classList.toggle(
+        'pow-chat-unread-reply',
+        waiting || this.router.unreadMentions > 0,
+      );
       this.unread.setAttribute(
         'aria-label',
-        `${S.chat.expand}. ${this.router.unread} ${S.chat.unread}`,
+        `${S.chat.expand}. ${this.router.unread} ${S.chat.unread}, ${this.router.unreadMentions} ${S.chat.mentions}${waiting ? `. ${S.chat.replyWaiting}` : ''}`,
       );
     }
     this.renderChips();
@@ -291,6 +328,7 @@ export class MessageView {
   private renderChips(): void {
     const now = performance.now();
     for (const [ch, o] of this.chipOffers) if (now > o.until) this.clearOffer(ch);
+    this.renderQuick();
     const tab = this.activeTab();
     const cur = tab === 'local' || tab === 'whisper' ? (this.chipOffers.get(tab) ?? null) : null;
     const sig = cur
@@ -342,6 +380,20 @@ export class MessageView {
     this.chipBar.replaceChildren(head, row);
   }
 
+  /** The lane's quick reply: the newest open offer's top chip, if it is a plain reply. */
+  private renderQuick(): void {
+    const o = this.newestOffer();
+    const first = o?.chips[0];
+    const show = !!o && !!first && isPlainChip(first.id);
+    const sig = show ? `${o.slot}|${first.id}` : '';
+    if (sig === this.sigQuick) return;
+    this.sigQuick = sig;
+    this.quickBtn.hidden = !show;
+    if (!show) return;
+    this.quickBtn.textContent = first.text;
+    this.quickBtn.setAttribute('aria-label', `${S.chat.quick}: ${first.text}`);
+  }
+
   private toggleEmotes(on: boolean): void {
     this.chipEmotes = on;
     this.sigChips = '';
@@ -381,7 +433,8 @@ export class MessageView {
       const atEnd = this.list.scrollTop + this.list.clientHeight >= this.list.scrollHeight - 4;
       this.list.replaceChildren(
         ...lines.map((l) => {
-          const p = el('p', 'pow-chat-row');
+          const p = el('p', l.toYou ? 'pow-chat-row pow-chat-you' : 'pow-chat-row');
+          if (l.toYou) add(p, atMark());
           if (l.from) {
             const n = el('span', 'pow-chat-name');
             n.textContent = `${l.from}:`;
@@ -404,6 +457,18 @@ export interface ChipOffer {
   /** The chat tab the line is in. */
   channel: 'local' | 'whisper';
   until: number;
+}
+
+/** A chip that is just a reply: not a friend request, a duel or a guild answer. */
+const isPlainChip = (id: string): boolean => CHIPS[id]?.kind === 'reply';
+
+/** The "@" that marks a line for the player: a shape, so it does not rely on colour alone. */
+function atMark(): HTMLElement {
+  const m = el('span', 'pow-chat-at');
+  m.textContent = '@';
+  m.setAttribute('role', 'img');
+  m.setAttribute('aria-label', S.chat.forYou);
+  return m;
 }
 
 /** Appends children in order. (`append` is typed against the Worker libs here, so use appendChild.) */

@@ -62,7 +62,11 @@ export interface SliceHookContext {
   /** Queues a command for the next tick, the way the UI does. */
   command: (c: Command) => void;
   /** Posts a World chat line (dev screenshots). */
-  say: (from: string, text: string) => void;
+  say: (
+    from: string,
+    text: string,
+    opts?: { toYou?: boolean; offer?: { id: string; text: string }[] },
+  ) => void;
   /** The inputs that last stopped Patrol (POW-M7-06), for a failing test to show. */
   patrolStopBy?: () => string[];
   /** Loads a region's content pack, so a dev spawn can bring in a creature from it (POW-M8-00). */
@@ -156,7 +160,11 @@ export interface PowDevApi {
   /** Loads the creature's region pack first when it is not registered yet (POW-M8-00). */
   spawnFoeAhead(creatureId: string): Promise<void>;
   /** Posts a line to the World chat as a named speaker, for screenshots of glyph lines. */
-  say(from: string, text: string): void;
+  say(
+    from: string,
+    text: string,
+    opts?: { toYou?: boolean; offer?: { id: string; text: string }[] },
+  ): void;
   /** The crowd (M5-04): who is online, who is an entity, and their handles. */
   crowd(): {
     online: number;
@@ -564,8 +572,8 @@ export function installSliceHooks(ctx: SliceHookContext): void {
     giveXp(skill, amount) {
       addXp(state, who, skill, amount);
     },
-    say(from, text) {
-      ctx.say(from, text);
+    say(from, text, opts) {
+      ctx.say(from, text, opts);
     },
     crowd() {
       const c = state.crowd;

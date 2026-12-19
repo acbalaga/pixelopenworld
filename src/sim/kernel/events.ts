@@ -555,6 +555,8 @@ export type SimEvent =
       slots: Record<string, string>;
       /** Reply chips the player may answer with (M5-06): 2 to 4, or none for a line nobody answers. */
       chips: { id: string; text: string }[];
+      /** The line is for the player: a whisper, one that names them, or one they can answer. Absent when not. */
+      toYou?: true;
     }
   /** Parties (M5-07). A Traveler joined, answered the player's listing, or left; notice, downs and loot. */
   | { type: 'partyJoined'; slot: number; activity: string }

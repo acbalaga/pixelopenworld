@@ -20,9 +20,15 @@ test('the lanes show a floater, notices, a banner, and the chat lane folds and o
   // the e2e waits it out below).
   const lane = page.locator('.pow-chat-lane');
   await expect(lane).toBeVisible({ timeout: 40_000 });
+  // Every chat button is at least 44 x 44 CSS px, the spec's touch minimum (design/09).
+  const small = await page.locator('.pow-chat-collapse').boundingBox();
+  expect(small!.width).toBeGreaterThanOrEqual(44);
+  expect(small!.height).toBeGreaterThanOrEqual(44);
   // Collapse leaves the unread glyph, and the glyph brings it back.
   await page.locator('.pow-chat-collapse').click();
   await expect(page.locator('.pow-chat-unread')).toBeVisible();
+  const badge = await page.locator('.pow-chat-unread').boundingBox();
+  expect(badge!.width).toBeGreaterThanOrEqual(44);
   await shot(page, 'm4-17-chat-collapsed');
   await page.locator('.pow-chat-unread').click();
   await expect(lane).toBeVisible();

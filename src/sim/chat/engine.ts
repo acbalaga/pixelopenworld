@@ -348,6 +348,7 @@ function speak(
   const { state, chat } = c;
   // A Local line from a template can be answered: the chips come from its category and regard.
   const offered = chips ?? (reply ? [] : offerFor(c, slot, template, channel, slots));
+  const toYou = channel === 'whisper' || slots.player !== undefined || offered.length > 0;
   emit(state.events, {
     type: 'travelerSpoke',
     channel,
@@ -359,6 +360,7 @@ function speak(
     reply,
     slots,
     chips: offered,
+    ...(toYou ? { toYou: true as const } : {}),
   });
   if (channel === 'world' || channel === 'local') {
     const r = chat.recent[channel];
