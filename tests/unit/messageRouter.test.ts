@@ -34,6 +34,40 @@ describe('notices', () => {
     expect(r.notices()).toHaveLength(2);
   });
 
+  it('a repeat of a notice that is still waiting joins it instead of queueing twice', () => {
+    const r = new MessageRouter();
+    r.update(0, false);
+    for (const t of ['one', 'two', 'three']) r.post({ lane: 'notice', text: t });
+    const t = run(r, 0, B.mergeMs + 100);
+    r.post({ lane: 'notice', text: 'three' });
+    run(r, t, noticeMs('one') + 100);
+    const shown = r.notices().filter((n) => n.text === 'three');
+    expect(shown).toHaveLength(1);
+    expect(shown[0]?.count).toBe(2);
+  });
+
+  it('the count stops climbing past noticeCountMax', () => {
+    const r = new MessageRouter();
+    r.update(0, false);
+    for (let i = 0; i < 40; i++) r.post({ lane: 'notice', text: 'Too heavy', key: 'full' });
+    expect(r.notices()[0]?.count).toBe(B.noticeCountMax + 1);
+  });
+
+  it('the waiting queue is bounded', () => {
+    const r = new MessageRouter();
+    r.update(0, false);
+    for (let i = 0; i < 20; i++) r.post({ lane: 'notice', text: `line ${i}` });
+    const seen = new Set(r.notices().map((n) => n.text));
+    let t = 0;
+    for (let i = 0; i < 20; i++) {
+      t = run(r, t, 250);
+      for (const n of r.notices()) seen.add(n.text);
+    }
+    run(r, t, 60_000);
+    for (const n of r.notices()) seen.add(n.text);
+    expect(seen.size).toBeLessThanOrEqual(B.noticeMax + B.noticeQueueMax);
+  });
+
   it('shows at most noticeMax at once, newest on top, and the rest wait their turn', () => {
     const r = new MessageRouter();
     r.update(0, false);
