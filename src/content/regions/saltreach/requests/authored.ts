@@ -3,6 +3,8 @@ import { SR_REQUEST_FLAGS } from '../../../pois/saltreachRequestSites';
 import { requestDefs, requestStrings, type AuthoredRequest } from '../../../requests/authored';
 import type { RequestDef } from '../../../requests/types';
 import { deliver, KNOWN_BRINE, reach, REGION } from './shared';
+import { SR_THREAD_STAGES } from './threads';
+import { BOAT_BUILT_FLAG } from '../../../balance/boats';
 
 const [SM1, SM2, , , SM5, , , , SM9] = SR_MINIS;
 
@@ -13,8 +15,8 @@ const [SM1, SM2, , , SM5, , , , SM9] = SR_MINIS;
  *
  * Givers: a person who may become a partner (Dagny, Perrin, Sprat, Iona) names no request
  * (design/13), so their rows are given by someone near their trade: Orrin (r2), Quill (r3), Dunstan
- * (r4), Brannagh (r19) and Tibbet (r21), as in Whisperwood. Row r20 (Market Day Rush) waits for the
- * Market Hall's buy orders (part C2c).
+ * (r4), Brannagh (r19) and Tibbet (r21), as in Whisperwood. Row r20 (Market Day Rush) counts the Market Hall's
+ * buy orders filled on a market day (part C2d).
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
@@ -476,6 +478,29 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     },
   },
   {
+    key: 'sr_market_rush',
+    row: 'r20',
+    giver: 'npc.orrin',
+    title: 'Market Day Rush',
+    ask: 'Market day, and the Hall board is covered in orders nobody has time to fill. Take five off it, goods from your own bag, and the Travelers pay a little over the price for the trouble. I will add to it.',
+    ways: [
+      {
+        id: 'orders',
+        label: 'Fill five buy orders on market day',
+        steps: [{ kind: 'perform', action: 'fillOrder', count: 5, onMarketDay: true }],
+      },
+    ],
+    reward: { coin: 80, renown: 1 },
+    estMinutes: 10,
+    talk: {
+      offer: 'Is the Hall board full?',
+      remind: 'About the board.',
+      accepted: 'The terminal in the Hall has an Orders tab. Market day is when they pile up.',
+      progress: 'Five orders filled, on a market day.',
+      report: 'That board has not been that clear in a year. Here.',
+    },
+  },
+  {
     key: 'sr_nails',
     row: 'r21',
     giver: 'npc.tibbet',
@@ -600,8 +625,8 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
   },
 ];
 
-/** Every Saltreach authored request the builders and the dialogue read: the single ones, then Thread stages (part C2b). */
-export const SR_EVERY: readonly AuthoredRequest[] = [...SR_AUTHORED];
+/** Every Saltreach authored request the builders and the dialogue read: the single ones, then Thread stages. */
+export const SR_EVERY: readonly AuthoredRequest[] = [...SR_AUTHORED, ...SR_THREAD_STAGES];
 
 export const srRequestDefs = (): Record<string, RequestDef> => requestDefs(SR_EVERY, REGION);
 
@@ -609,6 +634,14 @@ export const srRequestDefs = (): Record<string, RequestDef> => requestDefs(SR_EV
 const FLAG_STEPS: Readonly<Record<string, string>> = {
   [`${SR_REQUEST_FLAGS.pierSong}.step`]:
     "Sing the keepers' shanty at the end of the long pier at dusk",
+  [`${BOAT_BUILT_FLAG}.skiff.step`]: 'Build a skiff at the dry dock',
+  [`${SR_REQUEST_FLAGS.maiden}.step`]: "Put in at the Twins' beach",
+  [`${SR_REQUEST_FLAGS.verseTwins}.step`]: 'Read the verse stone at the Twins',
+  [`${SR_REQUEST_FLAGS.verseLampwick}.step`]: 'Read the verse stone on Lampwick Isle',
+  [`${SR_REQUEST_FLAGS.verseWreck}.step`]: 'Read the verse stone on Wreck Isle',
+  [`${SR_REQUEST_FLAGS.verseGannet}.step`]: 'Read the verse stone on Gannet Rock',
+  'cleared:boss.drowned_captain.step': 'Put the Drowned Captain down',
+  'flag.feeding_shanty.step': "Sing the keepers' shanty at the Feeding Pool",
 };
 
 export const srRequestStrings = (): Record<string, string> => ({

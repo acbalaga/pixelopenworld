@@ -51,10 +51,10 @@ export const FESTIVALS: readonly FestivalDef[] = [
     id: 'festival.summer',
     season: 'summer',
     day: 4,
-    hub: 'hub.summer',
-    baked: false,
+    hub: 'portbrine',
+    baked: true,
     name: 'festival.summer',
-    contests: [],
+    contests: ['fishing', 'boatRace'],
     stall: [],
   },
   {
@@ -64,7 +64,7 @@ export const FESTIVALS: readonly FestivalDef[] = [
     hub: 'hearthford',
     baked: true,
     name: 'festival.harvest',
-    contests: CONTESTS,
+    contests: CONTESTS.filter((c) => c !== 'boatRace'),
     stall: STALL_GOODS.map((g) => g.id),
   },
   {
@@ -80,3 +80,4 @@ export const FESTIVALS: readonly FestivalDef[] = [
 ];
 
 export const HARVEST_FAIR: FestivalDef = FESTIVALS.find((f) => f.id === 'festival.harvest')!;
+export const SUMMER_FESTIVAL: FestivalDef = FESTIVALS.find((f) => f.id === 'festival.summer')!;

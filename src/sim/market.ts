@@ -16,6 +16,7 @@ import { hash01 } from './travelers/dice';
 import { identitiesOf } from './travelers/generate';
 import { dayIndexOf, localMinute } from './travelers/schedule';
 import { PROGRESS } from '../content/balance/travelers';
+import type { PlayerOrder } from './buyOrders';
 
 /**
  * The market (POW-M5-10, design/05 Economy, design/07 Market). An auction house at the terminal on
@@ -60,6 +61,13 @@ export interface MarketState {
   pressure: Record<string, number>;
   listings: MarketListing[];
   nextId: number;
+  /** The player's posted buy orders (C2d). Absent before schema 57. */
+  orders?: PlayerOrder[];
+  nextOrderId?: number;
+  /** Units filled on today's Traveler orders, by `day|n` (C2d). */
+  orderFilled?: Record<string, number>;
+  /** The market hour the orders last played out. Transient. */
+  orderHour?: number;
 }
 
 export function newMarket(): MarketState {

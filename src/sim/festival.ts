@@ -1,9 +1,9 @@
-import { CONTESTS, FAIR, SCORING, type Contest } from '../content/balance/festivals';
+import { CONTESTS, FAIR, SCORING, SUMMER, type Contest } from '../content/balance/festivals';
 import { CROP_LIST } from '../content/farming/crops';
-import { HARVEST_FAIR, STALL_BY_ID } from '../content/festivals';
+import { SUMMER_FESTIVAL, STALL_BY_ID, type FestivalDef } from '../content/festivals';
 import { DISHES } from '../content/items/dishes';
 import { ITEMS } from '../content/items';
-import { fairOnAt, fairsThrough } from './fairDay';
+import { festivalAt, fairsThrough } from './fairDay';
 import { giftKind, friendFair } from './friendship';
 import { canHold, countItem, give, removeItem } from './items';
 import { getComp, type EntityId } from './kernel/entities';
@@ -17,7 +17,7 @@ import { inPit } from './pitBouts';
 import { startSong } from './performance';
 import type { SimState } from './state';
 
-export { fairOnAt, fairsThrough } from './fairDay';
+export { fairOnAt, fairsThrough, summerOnAt } from './fairDay';
 
 /**
  * The harvest fair (POW-M6-10, design/13 section 8). Four rules carry it:
@@ -43,8 +43,9 @@ const h32 = (s: string): number => {
 };
 
 /** The fair day now (its day index), or null when there is no fair. */
-export function fairNow(state: SimState): { day: number } | null {
-  return fairOnAt(state.worldTick) ? { day: dayIndex(state.worldTick) } : null;
+export function fairNow(state: SimState): { day: number; fest: FestivalDef } | null {
+  const fest = festivalAt(state.worldTick);
+  return fest ? { day: dayIndex(state.worldTick), fest } : null;
 }
 
 /** True if a point (px) is inside Hearthford's walls. */
@@ -55,6 +56,15 @@ export function inHubPx(x: number, y: number): boolean {
   return tx >= h.x && ty >= h.y && tx < h.x + h.size && ty < h.y + h.size;
 }
 
+/** True if a point (px) is inside the hub of a festival: Hearthford's walls, or Port Brine and its piers. */
+export function inFestivalHubPx(fest: FestivalDef, x: number, y: number): boolean {
+  if (fest !== SUMMER_FESTIVAL) return inHubPx(x, y);
+  const h = SUMMER.hub;
+  const tx = Math.floor(x / TILE);
+  const ty = Math.floor(y / TILE);
+  return tx >= h.x && ty >= h.y && tx < h.x + h.w && ty < h.y + h.h;
+}
+
 /** The avatar's feet, px, or null. */
 export function feetPx(state: SimState, who: EntityId): { x: number; y: number } | null {
   const p = getComp(state.entities, who, 'pos');
@@ -63,7 +73,8 @@ export function feetPx(state: SimState, who: EntityId): { x: number; y: number }
 
 export function inHub(state: SimState, who: EntityId): boolean {
   const p = feetPx(state, who);
-  return !!p && inHubPx(p.x, p.y);
+  const on = fairNow(state);
+  return !!p && !!on && inFestivalHubPx(on.fest, p.x, p.y);
 }
 
 // ---- Scoring: every contest a pure function ----
@@ -174,7 +185,7 @@ function place(state: SimState, who: EntityId, contest: Contest, score: number):
 /** A music-stage performance finished: scored and placed. Called by Performance. */
 export function placeMusic(state: SimState, who: EntityId, pct: number, tier: number): void {
   const f = state.festival;
-  if (fairNow(state) === null || f.entries.music?.place) return;
+  if (!fairNow(state)?.fest.contests.includes('music') || f.entries.music?.place) return;
   place(state, who, 'music', scoreMusic(pct, tier));
 }
 
@@ -226,12 +237,12 @@ export function fairCommand(
 ): void {
   const on = fairNow(state);
   if (!on) return deny(state, who, 'day');
-  if (!inHub(state, who)) return deny(state, who, 'place');
+  if (!inHub(state, who)) return deny(state, who, on.fest === SUMMER_FESTIVAL ? 'harbor' : 'place');
   const f = state.festival;
   if (f.fair !== on.day) rollFair(state, who);
-  if (c.op === 'buy') return buy(state, who, c.good ?? '');
+  if (c.op === 'buy') return buy(state, who, c.good ?? '', on.fest);
   const contest = CONTESTS.find((x) => x === c.contest);
-  if (!contest || !HARVEST_FAIR.contests.includes(contest)) return deny(state, who, 'good');
+  if (!contest || !on.fest.contests.includes(contest)) return deny(state, who, 'good');
   if (f.entries[contest]) return deny(state, who, 'entered');
   if (contest === 'cooking' || contest === 'crop')
     return enterItem(state, who, contest, c.slot ?? -1);
@@ -255,6 +266,23 @@ export function fairCommand(
     emit(state.events, { type: 'fairEntered', who, contest });
     return;
   }
+  if (contest === 'boatRace') {
+    // The boat race: aboard a boat, at the buoy line.
+    if (state.fairRun) return deny(state, who, 'busy');
+    const p = feetPx(state, who);
+    const B = SCORING.boatRace;
+    if (!state.boats.aboard) return deny(state, who, 'aboard');
+    if (
+      !p ||
+      Math.hypot(p.x - (B.start.x * TILE + 8), p.y - (B.start.y * TILE + 8)) > B.near * TILE
+    )
+      return deny(state, who, 'aboard');
+    f.entries.boatRace = { score: null, place: 0 };
+    state.fairRun = { who, start: state.tick, next: 0, contest: 'boatRace' };
+    emit(state.events, { type: 'fairEntered', who, contest });
+    emit(state.events, { type: 'fairRace', who, step: 'go', n: 0 });
+    return;
+  }
   // The race: stand at the line.
   if (state.fairRun) return deny(state, who, 'busy');
   const p = feetPx(state, who);
@@ -267,9 +295,9 @@ export function fairCommand(
   emit(state.events, { type: 'fairRace', who, step: 'go', n: 0 });
 }
 
-function buy(state: SimState, who: EntityId, id: string): void {
+function buy(state: SimState, who: EntityId, id: string, fest: FestivalDef): void {
   const g = STALL_BY_ID[id];
-  if (!g || !HARVEST_FAIR.stall.includes(id)) return deny(state, who, 'good');
+  if (!g || !fest.stall.includes(id)) return deny(state, who, 'good');
   const f = state.festival;
   const cap = FAIR.limit[g.kind];
   if ((f.bought[id] ?? 0) >= cap) return deny(state, who, 'limit');
@@ -374,13 +402,15 @@ export function festivalSystem(state: SimState): void {
 function raceTick(state: SimState, who: EntityId): void {
   const run = state.fairRun;
   if (!run || run.who !== who) return;
-  const R = SCORING.race;
+  const boat = run.contest === 'boatRace';
+  const contest: Contest = boat ? 'boatRace' : 'race';
+  const R = boat ? SCORING.boatRace : SCORING.race;
   const p = feetPx(state, who);
   const ticks = state.tick - run.start;
-  if (!p || ticks > R.maxTicks || !fairNow(state)) {
-    state.festival.entries.race = state.festival.entries.race ?? { score: 0, place: 0 };
+  if (!p || ticks > R.maxTicks || !fairNow(state) || (boat && !state.boats.aboard)) {
+    state.festival.entries[contest] = state.festival.entries[contest] ?? { score: 0, place: 0 };
     state.fairRun = undefined;
-    place(state, who, 'race', 0);
+    place(state, who, contest, 0);
     emit(state.events, { type: 'fairRace', who, step: 'dropped', n: 0 });
     return;
   }
@@ -393,7 +423,7 @@ function raceTick(state: SimState, who: EntityId): void {
     }
   } else if (at(R.start)) {
     state.fairRun = undefined;
-    place(state, who, 'race', scoreRace(ticks));
+    place(state, who, contest, Math.max(0, R.cap - ticks));
     emit(state.events, { type: 'fairRace', who, step: 'done', n: ticks });
   }
 }

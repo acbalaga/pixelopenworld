@@ -39,6 +39,34 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     chronicle:
       'I lit the cold oven in the empty house. It had been waiting for someone to bring it bricks.',
   },
+  'singular.message_in_glass': {
+    steps: [
+      'The note is in a hand you almost know. Six more bottles are out there, each in its own place.',
+      'The last bottle names a landing and an hour. Dawn, then.',
+    ],
+    done: 'A stranger hands you a flag and a chart, and pushes off before you can ask.',
+    chronicle:
+      'I opened a bottle on the dunes at the lowest tide. It took seven to find the one who wrote them.',
+  },
+  'singular.gull_who_owes_you': {
+    steps: [
+      'The gull has one leg and a long memory. It will want the same again tomorrow.',
+      'It hops ahead of you and looks back. It means for you to follow.',
+    ],
+    done: 'On a ledge no boat could reach, a white feather is wedged in the stone for you.',
+    chronicle:
+      'I fed a one-legged gull for seven days. On the eighth it showed me where it keeps what it is owed.',
+  },
+  'singular.every_tide_table': {
+    steps: [
+      'The board is right every time. You are beginning to see why.',
+      'Four turns, all told true. The isle keeps its own hours. Sleep there.',
+      'You wake as the water leaves. Something is cut into the rock below.',
+    ],
+    done: 'The Keeper kept the tide for you as well. The coat fits.',
+    chronicle:
+      'I stood at the board at each turn of the tide. At the lowest low there was a stair, and a coat at the bottom of it.',
+  },
 };
 
 export const WORLD_FIRST_LINE = 'A world first.';

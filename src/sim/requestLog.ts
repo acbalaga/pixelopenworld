@@ -91,6 +91,8 @@ export function objectiveText(o: RequestObjective): string {
     case 'craft':
       return fill(T['request.step.craft'] as string, { what: o.recipe });
     case 'perform': {
+      if (o.action === 'fillOrder')
+        return fill(T['request.step.fillOrder'] as string, { n: o.count });
       const what = o.technique ? (TECHNIQUE_STRINGS[`${o.technique}.name`] ?? '') : '';
       return o.count === 1
         ? fill(T['request.step.perform'] as string, { what })

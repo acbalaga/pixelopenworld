@@ -155,6 +155,7 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         requestsSystem(r.s);
       }
     } else if (o.kind === 'perform' && o.action === 'haggle') {
+      if (o.onMarketDay) r.s.marketDay = true;
       for (let i = 0; i < o.count; i++) {
         emit(r.s.events, {
           type: 'haggleWon',
@@ -165,6 +166,33 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         });
         requestsSystem(r.s);
       }
+    } else if (o.kind === 'perform' && o.action === 'fillOrder') {
+      // Orders fill on a market day, five of them, one event each.
+      r.s.marketDay = true;
+      for (let i = 0; i < o.count; i++) {
+        emit(r.s.events, {
+          type: 'orderFilled',
+          who: r.me,
+          item: 'item.salt',
+          qty: 1,
+          coin: 1,
+          slot: 0,
+        });
+        requestsSystem(r.s);
+      }
+    } else if (o.kind === 'craft') {
+      emit(r.s.events, {
+        type: 'crafted',
+        id: r.me,
+        tag: 'x',
+        recipe: o.recipe,
+        tier: 2,
+        item: 'item.x',
+        qty: 1,
+        quality: o.minQuality,
+        source: 'manual',
+      });
+      requestsSystem(r.s);
     } else if (o.kind === 'gather') {
       // Gathered in the phase the step names, as the Trials code watches for.
       const before = r.s.worldTick;
@@ -276,7 +304,12 @@ export function playRequest(r: Rig, a: AuthoredRequest, wayId: string): void {
   const coin0 = r.s.entities.comps.avatar[r.me]!.coin;
   const region = requestTable()[id]!.region;
   const renown0 = renownIn(r.s, r.me, region);
-  const node = startNode(r.s, r.me, a.giver);
+  let node = startNode(r.s, r.me, a.giver);
+  // A friendship deed the giver has noticed is told first, once; the report follows on the next talk.
+  while (/^deed_/.test(node as string)) {
+    r.tick(say(a.giver, node as string, -1));
+    node = startNode(r.s, r.me, a.giver);
+  }
   expect(node, `${a.giver} takes it in`).toBe(`${a.key}_report`);
   r.tick(say(a.giver, node as string, -1));
   expect(state(r, id)).toBe('done');

@@ -51,6 +51,7 @@ import { partySystem } from './party';
 import { guildSystem } from './guild';
 import { pitBoutSystem } from './pitBouts';
 import { marketSystem } from './market';
+import { buyOrdersSystem } from './buyOrders';
 import { shopSystem } from './shop';
 import { automationSystem } from './automation/system';
 import { patrolSystem } from './patrol/rules';
@@ -128,6 +129,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   homeSystem,
   visitSystem,
   marketSystem,
+  buyOrdersSystem,
   shopSystem,
   automationSystem,
   patrolSystem,

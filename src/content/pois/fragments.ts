@@ -65,3 +65,29 @@ export const WW_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('ww_f17', 362, 248), // the glade outside the map
   open('ww_f18', 134, 59), // the Lookout Pine top
 ];
+
+/**
+ * Saltreach's lore fragment slots (POW-M8-06 part C2c, regions/03-saltreach section 13): SR-F01 to
+ * SR-F18, empty markers like the other regions'. SR-F06 to SR-F09 stand in the rooms of their
+ * dungeons (the markers are in `world/dungeons`); the rest stand in the open.
+ */
+export const SR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('sr_f01', 192, 128), // the harbor bell tower
+  open('sr_f02', 157, 180), // the Market Hall cellar
+  open('sr_f03', 204, 150), // the tide board
+  open('sr_f04', 192, 172), // the Ledger house's doorless room
+  open('sr_f05', 206, 244), // Lampwick lighthouse gallery
+  inside('sr_f06', 'dungeon.tidewell'), // the Tidewell's deepest grotto
+  inside('sr_f07', 'dungeon.merrow'), // the Merrow's captain's chest
+  inside('sr_f08', 'dungeon.stacks'), // the eye of the stack
+  inside('sr_f09', 'dungeon.wyrmstair'), // the Wyrmstair keepers' room
+  open('sr_f10', 196, 225), // the sea shrine
+  open('sr_f11', 52, 173), // the salt mine's crystal room
+  open('sr_f12', 83, 252), // the whaler's ribs
+  open('sr_f13', 340, 154), // the Twins' hidden cove
+  open('sr_f14', 267, 263), // Gannet Rock's summit
+  open('sr_f15', 315, 145), // the far lantern sightline
+  open('sr_f16', 331, 151), // the capsized ferry
+  open('sr_f17', 171, 237), // the drowned bell
+  open('sr_f18', 122, 169), // the retired captain's house
+];

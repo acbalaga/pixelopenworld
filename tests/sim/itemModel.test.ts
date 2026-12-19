@@ -313,12 +313,12 @@ describe('item set', () => {
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));
     expect(all.length).toBeGreaterThanOrEqual(110);
-    expect(all.length).toBeLessThanOrEqual(195);
+    expect(all.length).toBeLessThanOrEqual(200);
     const n = (f: (i: (typeof all)[number]) => boolean) => all.filter(f).length;
     expect(n((i) => i.tool !== undefined)).toBe(10);
     expect(n((i) => i.category === 'material')).toBe(49); // POW-M8-05B added four boat materials.
     expect(n((i) => i.category === 'consumable')).toBe(31); // POW-M8-03B added the moss cake.
-    expect(n((i) => i.equip?.slot === 'accessory')).toBe(9);
+    expect(n((i) => i.equip?.slot === 'accessory')).toBe(11);
     expect(n((i) => i.equip?.slot === 'off' && !!i.equip.doll?.offHand)).toBe(4);
     expect(ITEMS['item.flute_reed']?.equip?.slot).toBe('off');
   });

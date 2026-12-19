@@ -23,13 +23,13 @@ export default defineConfig({
     {
       name: 'smoke',
       testMatch:
-        /(smoke|menu|slice|talk|save|frontend|secure|backup|time|pwa|hardening|requests|actionMeter|temperament|messages|menuParts|setupV2|streamingOffline|map|tactics|packsOffline)\.spec\.ts/,
+        /(smoke|menu|slice|talk|save|frontend|secure|backup|time|pwa|hardening|requests|temperament|messages|menuParts|setupV2|streamingOffline|map|tactics|packsOffline)\.spec\.ts/,
       use: { baseURL: PROD },
     },
     {
       name: 'dev-tools',
       testMatch:
-        /(devtools|requestsHandIn|stationSheet|sliceRun|streaming|weather|dawnmeadow|waystone|rootway|travelers|rankings|restPoint|travelerCamp|travelerScenes|travelerSocial|travelerSnore|pit|mailDuel|party|guild|pitDuels|market|worldEvents|farming|husbandry|fishing|innRoom|moreRoom|routines|patrol|storage|quiver|house|shop|hearts|taming|homestead|festival|shell|device|menuLayout|packBorder|whisperwoodDungeons|whisperwoodPeople|saltreachTide|saltreachSwim|saltreachBoats|saltreachSea|saltreachDungeons|saltreachPeople)\.spec\.ts/,
+        /(devtools|actionMeter|requestsHandIn|stationSheet|sliceRun|streaming|weather|dawnmeadow|waystone|rootway|travelers|rankings|restPoint|travelerCamp|travelerScenes|travelerSocial|travelerSnore|pit|mailDuel|party|guild|pitDuels|market|worldEvents|farming|husbandry|fishing|innRoom|moreRoom|routines|patrol|storage|quiver|house|shop|hearts|taming|homestead|festival|shell|device|menuLayout|packBorder|whisperwoodDungeons|whisperwoodPeople|saltreachTide|saltreachSwim|saltreachBoats|saltreachSea|saltreachDungeons|saltreachPeople|saltreachMarket)\.spec\.ts/,
       use: { baseURL: DEV },
     },
   ],

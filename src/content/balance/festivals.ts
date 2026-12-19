@@ -2,7 +2,8 @@
  * The harvest fair and Performance (POW-M6-10, design/13 section 8, design/05). Every number is
  * data. Times are sim ticks (30 a second), distances tiles, scores plain numbers where more wins.
  */
-export const CONTESTS = ['cooking', 'crop', 'fishing', 'music', 'pit', 'race'] as const;
+// The boat race (POW-M8-06 C2e) comes last so the rivals' hashes of the older contests are unchanged.
+export const CONTESTS = ['cooking', 'crop', 'fishing', 'music', 'pit', 'race', 'boatRace'] as const;
 export type Contest = (typeof CONTESTS)[number];
 
 /** How a contest is entered: now, with something from the Bag, or by playing it out. */
@@ -52,6 +53,28 @@ export const FAIR = {
   limit: { seed: 6, furniture: 1, hat: 1 },
   /** The ribbon each first place pins on the trophy stand. */
   ribbons: { place: 1 },
+} as const;
+
+/**
+ * The summer festival at Port Brine (POW-M8-06 C2e, design/13 section 8). One in-game day on the
+ * same footing as the harvest fair: a hub, dressing and two contests, the fishing derby (the sea
+ * table counts) and the boat race. Its tokens are the fair's tokens, within the same cap, and are
+ * spent at the harvest fair's stall.
+ */
+export const SUMMER = {
+  /** Port Brine and its piers, in region tiles. */
+  hub: { x: 128, y: 96, w: 128, h: 96 },
+  /** Dressing, as region tiles of the harbor square (drawn on the day only, never saved). */
+  dressing: {
+    bunting: [
+      [180, 133],
+      [188, 133],
+      [196, 133],
+      [204, 133],
+      [180, 154],
+      [204, 154],
+    ],
+  } as { bunting: number[][] },
 } as const;
 
 /** Contest scoring. All higher-is-better. */
@@ -105,6 +128,21 @@ export const SCORING = {
     /** A run is dropped if it takes longer than this (ticks). */
     maxTicks: 2400,
   },
+  /**
+   * The boat race: a buoy course in the harbor, sailed aboard any boat. `start` is the line (the
+   * first and last buoy), `corners` the buoys to round in order. Score is `cap` less the ticks.
+   */
+  boatRace: {
+    cap: 5400,
+    start: { x: 246, y: 138 },
+    corners: [
+      { x: 292, y: 126 },
+      { x: 312, y: 146 },
+      { x: 292, y: 172 },
+    ],
+    near: 4,
+    maxTicks: 4500,
+  },
   /** What a Traveler scores, as a spread around a mean, by contest. */
   rival: {
     cooking: { mean: 55, spread: 40 },
@@ -113,6 +151,7 @@ export const SCORING = {
     music: { mean: 55, spread: 40 },
     pit: { mean: 150, spread: 200 },
     race: { mean: 1900, spread: 600 },
+    boatRace: { mean: 2900, spread: 900 },
   } as Record<string, { mean: number; spread: number; giantChance?: number }>,
 } as const;
 

@@ -274,7 +274,7 @@ describe('Port Brine', () => {
       expect(k).not.toMatch(/anvil|workbench|loom|bed|oven|prop\.camp_pot|market_terminal/);
   });
 
-  it('puts the inn, the market terminal and eight empty quay stalls where the layout says', () => {
+  it('puts the inn, the market terminal and the eight quay stalls where the layout says', () => {
     const inn = inPart('inn_yard').map((o) => o.kind);
     for (const k of [
       'fixture.bed',
@@ -289,10 +289,9 @@ describe('Port Brine', () => {
     const stalls = objs.filter((o) => o.kind === 'fixture.quay_stall');
     expect(stalls).toHaveLength(8);
     expect(stalls).toHaveLength(QUAY_STALLS.length);
-    for (const k of ['fixture.quay_stall', 'fixture.tide_board']) {
-      const f = FIXTURES[k];
-      expect(f?.type).toBe('site');
-    }
+    // The quay stalls carry their weekday stock (POW-M8-06 C2e); the tide board only records use.
+    expect(FIXTURES['fixture.quay_stall']?.type).toBe('quay');
+    expect(FIXTURES['fixture.tide_board']?.type).toBe('site');
   });
 
   it('keeps a dry dock bay for the shipwright, the main dock for A2, and three landmarks', () => {

@@ -156,6 +156,8 @@ export type SimEvent =
   | { type: 'fedStarted'; id: number; item: string; replaced: string | null }
   | { type: 'fedEnded'; id: number; item: string }
   | { type: 'gatherStarted'; id: number; node: number }
+  /** A node was tried and cannot be worked: it needs a tool of this kind in the bag. */
+  | { type: 'gatherRefused'; id: number; node: number; tool: string }
   | { type: 'gatherCancelled'; id: number; node: number }
   /** One sweep of a node that takes several is done. */
   | { type: 'gatherSwing'; id: number; node: number; sweet: boolean }
@@ -278,6 +280,15 @@ export type SimEvent =
   | { type: 'marketBought'; item: string; qty: number; coin: number; slot: number }
   | { type: 'priceMoved'; item: string; from: number; to: number }
   | { type: 'marketOpened'; id: number; who: number }
+  /** A quay stall opened (stall counted north to south) and a good bought from it (C2e). */
+  | { type: 'quayOpened'; id: number; who: number; stall: number }
+  | { type: 'quayBought'; who: number; stall: number; item: string; qty: number; coin: number }
+  /** Buy orders (C2d): a Traveler order filled, a player order posted, bought into, cancelled, collected. */
+  | { type: 'orderFilled'; who: number; item: string; qty: number; coin: number; slot: number }
+  | { type: 'orderPosted'; id: number; item: string; qty: number; price: number }
+  | { type: 'orderBought'; id: number; item: string; qty: number; coin: number }
+  | { type: 'orderCancelled'; id: number }
+  | { type: 'orderCollected'; id: number }
   /** The player's shop (M6-11): a sale, a done command (license, rent, stock, ...), a refusal. */
   | {
       type: 'shopSold';

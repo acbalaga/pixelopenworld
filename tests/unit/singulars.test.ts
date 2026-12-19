@@ -318,11 +318,11 @@ describe('Singular data', () => {
   });
 
   it('has a Singular for each of the three, in Dawnmeadow', () => {
-    expect(Object.keys(SINGULARS).sort()).toEqual([
+    const mine = Object.values(SINGULARS).filter((d) => d.region === 'dawnmeadow');
+    expect(mine.map((d) => d.id).sort()).toEqual([
       'singular.cold_oven',
       'singular.crows_due',
       'singular.eight_beds',
     ]);
-    expect(Object.values(SINGULARS).every((d) => d.region === 'dawnmeadow')).toBe(true);
   });
 });

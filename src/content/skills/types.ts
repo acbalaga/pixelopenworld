@@ -95,11 +95,20 @@ export type TrialObjective =
   | {
       kind: 'perform';
       /** `haggle` is a better price won at a counter, `sleepOutdoors` a night under the sky, `readManual` a technique read from a book. */
-      action: 'perfectDodge' | 'parry' | 'technique' | 'haggle' | 'sleepOutdoors' | 'readManual';
+      action:
+        | 'perfectDodge'
+        | 'parry'
+        | 'technique'
+        | 'haggle'
+        | 'sleepOutdoors'
+        | 'readManual'
+        | 'fillOrder';
       technique?: string;
       count: number;
       /** All within one fight (see `src/sim/fight.ts`). */
       inOneFight?: boolean;
+      /** Only counts while a market day is on (`fillOrder`). */
+      onMarketDay?: boolean;
     }
   | { kind: 'craft'; recipe: string; minQuality: Quality }
   /** Uncover this many 4 by 4 tile blocks of the map (Cartography). */

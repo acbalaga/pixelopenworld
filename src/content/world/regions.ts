@@ -2,6 +2,7 @@ import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
 import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
+import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
 import { rosterSpawnerKinds } from './zoneSpawners';
@@ -169,7 +170,10 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      chests: [],
+      chests: [
+        // The secrets in the open (POW-M8-06 part C2c).
+        ...SR_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+      ],
     },
   },
 ];

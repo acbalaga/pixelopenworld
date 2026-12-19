@@ -3,6 +3,9 @@
  * tick at 30 Hz, like `MOVEMENT`. The top speed of every tier stays at or under
  * `TAMING.mountMaxSpeed`, so the streaming lead that holds for a rider holds for a boat.
  */
+/** The journal flag a built boat leaves, `boat.built.<tier>`. Requests read it (POW-M8-06 part C2b). */
+export const BOAT_BUILT_FLAG = 'boat.built';
+
 export type BoatTierId = 'skiff' | 'sloop' | 'cutter';
 
 /** Where a tier may sail: coastal water only, open sea, or open sea in a storm (part C zones). */

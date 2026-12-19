@@ -1,9 +1,18 @@
-import { MARKET } from '../../content/balance/market';
+import { BUY_ORDERS, MARKET } from '../../content/balance/market';
 import { ITEMS } from '../../content/items';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { MARKET_STRINGS as M } from '../../content/strings/market';
 import type { Command } from '../../sim/kernel/commands';
-import { cutFor, feeFor, netFor, priceOf, TRADEABLE, travelerOffers } from '../../sim/market';
+import { hasBuyOrders, premiumFor, travelerOrders } from '../../sim/buyOrders';
+import {
+  boundsFor,
+  cutFor,
+  feeFor,
+  netFor,
+  priceOf,
+  TRADEABLE,
+  travelerOffers,
+} from '../../sim/market';
 import type { SimState } from '../../sim/state';
 import { identitiesOf } from '../../sim/travelers/generate';
 import { detailSheet, el, put } from './parts';
@@ -15,7 +24,7 @@ const nameOf = (id: string): string => {
 const fill = (t: string, v: Record<string, string | number>): string =>
   t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
-type Tab = 'browse' | 'sell' | 'mine';
+type Tab = 'browse' | 'sell' | 'mine' | 'orders';
 
 /**
  * The market terminal sheet (POW-M5-10): browse items with their price now, a 14 day sparkline and
@@ -29,6 +38,9 @@ export class MarketSheet {
   private item: string | null = null;
   private sellSlot = -1;
   private sellPrice = 0;
+  private postItem: string | null = null;
+  private postQty = 1;
+  private postPrice = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -100,13 +112,18 @@ export class MarketSheet {
 
   private tabs(): HTMLElement {
     const row = el('div', 'pow-market-tabs');
-    for (const t of ['browse', 'sell', 'mine'] as const) {
+    const { state } = this.opts.read();
+    const tabs = hasBuyOrders(state)
+      ? (['browse', 'sell', 'mine', 'orders'] as const)
+      : (['browse', 'sell', 'mine'] as const);
+    for (const t of tabs) {
       const b = this.button(
         M.tabs[t],
         () => {
           this.tab = t;
           this.item = null;
           this.sellSlot = -1;
+          this.postItem = null;
           this.refresh();
         },
         'pow-market-tab',
@@ -258,6 +275,139 @@ export class MarketSheet {
     return [ul, el('p', 'pow-market-meta', `${ls.length} / ${MARKET.maxListings}`)];
   }
 
+  private orders(state: SimState, who: number): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    const inv = state.entities.comps.inventory[who];
+    if (this.postItem) {
+      const item = this.postItem;
+      const b = boundsFor(item)!;
+      if (this.postPrice < b.floor || this.postPrice > b.ceil)
+        this.postPrice = priceOf(state, item);
+      const p = this.postPrice;
+      const q = this.postQty;
+      out.push(this.button(M.back, () => ((this.postItem = null), this.refresh())));
+      out.push(el('h4', 'pow-market-head', nameOf(item)));
+      out.push(el('p', 'pow-part-sheet-desc', fill(M.now, { price: priceOf(state, item) })));
+      const qrow = el('div', 'pow-market-price');
+      put(
+        qrow,
+        this.button(M.fewer, () => ((this.postQty = Math.max(1, q - 1)), this.refresh())),
+        el('span', 'pow-market-name', fill(M.qtyN, { qty: q })),
+        this.button(M.more, () => ((this.postQty = Math.min(99, q + 1)), this.refresh())),
+      );
+      out.push(qrow);
+      const row = el('div', 'pow-market-price');
+      put(
+        row,
+        this.button(M.lower, () => ((this.postPrice = Math.max(b.floor, p - 1)), this.refresh())),
+        el('span', 'pow-market-name', fill(M.price, { price: p })),
+        this.button(M.higher, () => ((this.postPrice = Math.min(b.ceil, p + 1)), this.refresh())),
+      );
+      out.push(row);
+      out.push(el('p', 'pow-market-meta', fill(M.hold, { hold: p * q })));
+      out.push(
+        this.button(fill(M.post, { price: p }), () => {
+          this.act({ type: 'order', op: 'post', item, qty: q, price: p });
+          this.postItem = null;
+        }),
+      );
+      return out;
+    }
+    const ids = identitiesOf(state.seed);
+    out.push(el('h4', 'pow-market-head', M.wanted));
+    const wanted = travelerOrders(state);
+    if (wanted.length === 0) out.push(el('p', 'pow-empty', M.noWanted));
+    const ul = el('ul', 'pow-market-list');
+    for (const o of wanted) {
+      const have = (inv?.slots ?? []).reduce(
+        (n, s) => (s && s.item === o.item && !s.q && !s.mark && !s.affixes?.length ? n + s.qty : n),
+        0,
+      );
+      const give = Math.min(o.qty, have);
+      const li = el('li', 'pow-market-row');
+      put(
+        li,
+        el(
+          'span',
+          'pow-market-text',
+          fill(M.wants, {
+            who: ids[o.slot]?.handle ?? '',
+            qty: o.qty,
+            item: nameOf(o.item),
+            price: o.price,
+            premium: premiumFor(o.price, o.qty),
+          }),
+        ),
+        give > 0
+          ? this.button(fill(M.fillN, { qty: give }), () =>
+              this.act({ type: 'order', op: 'fill', key: o.key, qty: give }),
+            )
+          : el('span', 'pow-market-meta', M.haveNone),
+      );
+      ul.appendChild(li);
+    }
+    out.push(ul);
+    out.push(el('h4', 'pow-market-head', M.yourOrders));
+    const mine = state.market.orders ?? [];
+    if (mine.length === 0) out.push(el('p', 'pow-empty', M.noOrders));
+    const ml = el('ul', 'pow-market-list');
+    for (const o of mine) {
+      const li = el('li', 'pow-market-row');
+      const text = el('div', 'pow-market-text');
+      put(
+        text,
+        el(
+          'span',
+          'pow-market-name',
+          fill(M.order, { qty: o.qty, item: nameOf(o.item), price: o.price }),
+        ),
+        ...(o.got > 0 || o.refund > 0
+          ? [el('span', 'pow-market-meta', fill(M.orderGot, { got: o.got, refund: o.refund }))]
+          : []),
+      );
+      put(li, text);
+      if (o.got > 0 || o.refund > 0)
+        li.appendChild(
+          this.button(M.collect, () => this.act({ type: 'order', op: 'collect', id: o.id })),
+        );
+      if (o.qty > 0)
+        li.appendChild(
+          this.button(M.cancel, () => this.act({ type: 'order', op: 'cancel', id: o.id })),
+        );
+      ml.appendChild(li);
+    }
+    out.push(ml);
+    out.push(
+      el(
+        'p',
+        'pow-market-meta',
+        fill(M.orderCap, { n: mine.length, max: BUY_ORDERS.maxPlayerOrders }),
+      ),
+    );
+    out.push(el('h4', 'pow-market-head', M.postOrder));
+    const pick = el('ul', 'pow-market-list');
+    for (const item of TRADEABLE.keys()) {
+      const li = el('li', 'pow-market-row');
+      const b = el('button', 'pow-market-pick');
+      b.type = 'button';
+      put(
+        b,
+        el('span', 'pow-market-name', nameOf(item)),
+        el('span', 'pow-market-meta', fill(M.now, { price: priceOf(state, item) })),
+      );
+      b.addEventListener('click', () => {
+        this.postItem = item;
+        this.postQty = 1;
+        this.postPrice = priceOf(state, item);
+        this.refresh();
+      });
+      li.appendChild(b);
+      pick.appendChild(li);
+    }
+    out.push(pick);
+    return out;
+  }
+
   private build(): void {
     const { state, who } = this.opts.read();
     const body =
@@ -265,7 +415,9 @@ export class MarketSheet {
         ? this.browse(state)
         : this.tab === 'sell'
           ? this.sell(state, who)
-          : this.mine(state);
+          : this.tab === 'orders'
+            ? this.orders(state, who)
+            : this.mine(state);
     const sheet = detailSheet({
       title: M.title,
       extra: [this.tabs(), ...body],

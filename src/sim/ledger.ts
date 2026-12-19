@@ -61,6 +61,13 @@ export interface Ledger {
   /** Fair tokens earned and spent (M6-10). Tokens held are the difference. Absent before the fair. */
   tokensEarned?: number;
   tokensSpent?: number;
+  /**
+   * Buy orders (POW-M8-06 C2d): units the player delivered to Traveler orders, by item, and the
+   * held coin of the player's own orders that went to goods. Coin still held is
+   * `coinSpent.marketHold - coinEarned.marketRefund - orderSpent`.
+   */
+  ordersFilledQty?: Tally;
+  orderSpent?: number;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -78,7 +85,12 @@ export type CoinSource =
   | 'eventReward'
   | 'tip'
   /** A Patrol kill's coin (POW-M7-06). */
-  | 'patrol';
+  | 'patrol'
+  /** A Traveler's buy order filled by the player, and its premium (C2d). */
+  | 'buyOrder'
+  | 'buyOrderPremium'
+  /** Held coin handed back from a player buy order (C2d). */
+  | 'marketRefund';
 export type CoinSink =
   | 'purchase'
   | 'echo'
@@ -96,7 +108,9 @@ export type CoinSink =
   | 'rent'
   | 'homestead'
   | 'wage'
-  | 'claim';
+  | 'claim'
+  /** Coin held by a player buy order until it fills or is cancelled (C2d). */
+  | 'marketHold';
 export type ItemSource =
   | 'start'
   | 'loot'

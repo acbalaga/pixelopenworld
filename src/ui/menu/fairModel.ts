@@ -5,7 +5,7 @@
  */
 import { CONTESTS, FAIR, type Contest } from '../../content/balance/festivals';
 import { CROP_LIST } from '../../content/farming/crops';
-import { FESTIVALS, SONGS, STALL_GOODS } from '../../content/festivals';
+import { FESTIVALS, HARVEST_FAIR, SONGS, STALL_GOODS } from '../../content/festivals';
 import { DISHES } from '../../content/items/dishes';
 import { ITEMS } from '../../content/items';
 import { FESTIVAL_STRINGS as S } from '../../content/strings/festivals';
@@ -100,12 +100,15 @@ export function fairView(state: SimState, who: number): FairView {
     });
     return out.slice(0, 4);
   };
-  const contests: ContestRow[] = CONTESTS.map((c) => {
+  const active = (fairNow(state)?.fest ?? HARVEST_FAIR).contests;
+  const contests: ContestRow[] = CONTESTS.filter((c) => active.includes(c)).map((c) => {
     const e = f.entries[c];
     const T = S.contests[c]!;
     let status: string = S.status.open;
     if (e && e.place > 0) status = fill(S.status.done, { n: e.place, tokens: tokensFor(e.place) });
-    else if (e) status = c === 'race' && state.fairRun ? S.status.running : S.status.entered;
+    else if (e)
+      status =
+        (c === 'race' || c === 'boatRace') && state.fairRun ? S.status.running : S.status.entered;
     if (!on) status = S.status.closed;
     const options: EntryOption[] = [];
     if (on && !e) {
@@ -213,6 +216,11 @@ export function fairToast(state: SimState, e: SimEvent, who: number): string | n
       return e.who === who ? (S.denied[e.why] ?? S.denied.day ?? null) : null;
     case 'fairRace':
       if (e.who !== who) return null;
+      if (fairNow(state)?.fest.contests.includes('boatRace')) {
+        if (e.step === 'go') return L.boatGo;
+        if (e.step === 'corner') return fill(L.boatBuoy, { n: e.n });
+        if (e.step === 'done') return fill(L.boatDone, { s: Math.round(e.n / 30) });
+      }
       if (e.step === 'go') return L.raceGo;
       if (e.step === 'corner') return fill(L.raceCorner, { n: e.n });
       if (e.step === 'done') return fill(L.raceDone, { s: Math.round(e.n / 30) });

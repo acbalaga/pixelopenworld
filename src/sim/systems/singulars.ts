@@ -24,11 +24,18 @@ import { SUBPX } from '../kernel/fixed';
 import { countItem, give, learnRecipe } from '../items';
 import { pointsOf } from '../skills';
 import { dayPhase, dayIndex, weatherOn } from '../time';
+import { isLowestTide, TIDE_HALF_TICKS } from '../tide';
+import { TIDE_CLOCK } from '../../content/balance/tide';
 import type { SimState, SingularProgress } from '../state';
 
 const TILE = 16;
 /** The scarecrow's reach: the same as the Crow's Due asks for (`content/singulars`). */
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
+/** The one-legged gull's reach and what it eats: the same as The Gull Who Owes You asks for. */
+const GULL_FEED = {
+  item: 'item.bread',
+  near: { fixture: 'fixture.sr_pier_gull', px: 40 },
+} as const;
 /** How near a wake point (tiles) counts as being at it. */
 export const WAKE_RADIUS_TILES = 12;
 
@@ -38,34 +45,42 @@ interface Seen {
   subject: string | null;
   item: string | null;
   place: string | null;
+  /** The tile of the fixture used, as `x,y`. */
+  spot: string | null;
 }
 
 function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
   switch (e.type) {
     case 'itemDropped':
       return e.who === who
-        ? { kind: 'itemDropped', subject: e.item, item: e.item, place: null }
+        ? { kind: 'itemDropped', subject: e.item, item: e.item, place: null, spot: null }
         : null;
     case 'sleptOutdoors':
-      return e.who === who ? { kind: 'slept', subject: null, item: null, place: e.wake } : null;
+      return e.who === who
+        ? { kind: 'slept', subject: null, item: null, place: e.wake, spot: null }
+        : null;
     case 'stationOpened': {
       return e.who === who
-        ? { kind: 'stationUsed', subject: e.station, item: null, place: null }
+        ? { kind: 'stationUsed', subject: e.station, item: null, place: null, spot: null }
         : null;
     }
-    case 'fixtureUsed':
-      return e.who === who
-        ? { kind: 'fixtureUsed', subject: e.kind, item: null, place: null }
-        : null;
+    case 'fixtureUsed': {
+      if (e.who !== who) return null;
+      const q = getComp(state.entities, e.id, 'pos');
+      const spot = q ? `${Math.floor(q.x / SUBPX / TILE)},${Math.floor(q.y / SUBPX / TILE)}` : null;
+      return { kind: 'fixtureUsed', subject: e.kind, item: null, place: null, spot };
+    }
     case 'itemGained':
       return e.who === who
-        ? { kind: 'itemGained', subject: e.item, item: e.item, place: null }
+        ? { kind: 'itemGained', subject: e.item, item: e.item, place: null, spot: null }
         : null;
     case 'flagSet':
-      return e.who === who ? { kind: 'flagSet', subject: e.flag, item: null, place: null } : null;
+      return e.who === who
+        ? { kind: 'flagSet', subject: e.flag, item: null, place: null, spot: null }
+        : null;
     case 'manualRead':
       return e.who === who
-        ? { kind: 'manualRead', subject: e.item, item: e.item, place: null }
+        ? { kind: 'manualRead', subject: e.item, item: e.item, place: null, spot: null }
         : null;
     default:
       return null;
@@ -108,6 +123,13 @@ function holds(state: SimState, who: EntityId, p: SingularPred, s: Seen): boolea
     return false;
   }
   if ('area' in p) return inArea(p.area, currentRegion(state), tx, ty);
+  if ('tide' in p) {
+    if (p.tide === 'lowest') return isLowestTide(state.worldTick);
+    const off = Math.abs(
+      state.worldTick - Math.round(state.worldTick / TIDE_HALF_TICKS) * TIDE_HALF_TICKS,
+    );
+    return off <= TIDE_CLOCK.turnWindowMinutes * TIDE_CLOCK.minuteTicks;
+  }
   if ('wake' in p) return s.place !== null;
   if ('skill' in p)
     return pointsOf(state, who, p.skill.id) >= p.skill.atLeast && !!SKILLS[p.skill.id];
@@ -145,11 +167,18 @@ function crowTakes(state: SimState, who: EntityId, item: string, pickup: EntityI
       state,
       who,
       { near: SCARECROW },
-      { kind: 'itemDropped', subject: item, item, place: null },
+      { kind: 'itemDropped', subject: item, item, place: null, spot: null },
     )
   )
     return;
   destroy(state.entities, pickup);
+}
+
+/** The gull on the long pier takes bread left beside it, so it cannot be picked up and left again. */
+function gullTakes(state: SimState, who: EntityId, item: string, pickup: EntityId): void {
+  if (item !== GULL_FEED.item || !getComp(state.entities, pickup, 'pickup')) return;
+  const s: Seen = { kind: 'itemDropped', subject: item, item, place: null, spot: null };
+  if (holds(state, who, { near: GULL_FEED.near }, s)) destroy(state.entities, pickup);
 }
 
 /** The step of a Singular in hand: the trigger before it fires, then each step in turn. */
@@ -177,14 +206,30 @@ function counts(state: SimState, step: SingularStep, p: SingularProgress, s: See
         ? s.item
         : c.by === 'place'
           ? s.place
-          : `${state.tick}:${list.length}`;
+          : c.by === 'spot'
+            ? s.spot
+            : c.by === 'turn'
+              ? String(Math.round(state.worldTick / TIDE_HALF_TICKS))
+              : `${state.tick}:${list.length}`;
   if (key === null || list.includes(key)) {
     // A count that was refused must not use up the day.
     if (c.oncePerDay) (p.counters[`${step.id}#day`] ??= []).pop();
-    return list.length >= c.n;
+    return c.consecutive ? runOf(list) >= c.n : list.length >= c.n;
   }
   list.push(key);
-  return list.length >= c.n;
+  return c.consecutive ? runOf(list) >= c.n : list.length >= c.n;
+}
+
+/** The longest run of consecutive whole numbers among the keys. */
+function runOf(keys: readonly string[]): number {
+  const k = [...new Set(keys.map(Number))].sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  for (let i = 0; i < k.length; i++) {
+    run = i > 0 && k[i] === (k[i - 1] as number) + 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+  }
+  return best;
 }
 
 /** Whether a step that waits for a thing the avatar may already have is met by what it holds. */
@@ -237,7 +282,10 @@ export function singularsSystem(state: SimState): void {
       if (!e) continue;
       const raw = seen(state, who, e);
       if (!raw) continue;
-      if (e.type === 'itemDropped') crowTakes(state, who, e.item, e.pickup);
+      if (e.type === 'itemDropped') {
+        crowTakes(state, who, e.item, e.pickup);
+        gullTakes(state, who, e.item, e.pickup);
+      }
       const s = raw;
       for (const def of defs) {
         let p = j.singulars[def.id];

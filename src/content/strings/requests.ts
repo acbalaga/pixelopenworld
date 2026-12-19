@@ -63,6 +63,7 @@ const TABLE: Record<string, string> = {
   'request.step.craft': 'Make a {what}',
   'request.step.perform': 'Finish {what}',
   'request.step.perform.n': 'Do {what} {n} times',
+  'request.step.fillOrder': 'Fill {n} buy orders at the Market Hall',
   'request.step.talk': 'Speak with {who}',
   'request.step.feed': 'Feed {n} {what}',
   'request.step.feed.one': 'Feed the {what}',

@@ -1,5 +1,6 @@
 import { findRequest } from '../content/registry';
 import { newBoats } from '../sim/boatState';
+import { newQuay } from '../sim/quayState';
 import { clerkToWorker } from '../sim/automation/migrate';
 import { ITEMS_BALANCE } from '../content/balance/items';
 import { REQUEST_BALANCE } from '../content/balance/requests';
@@ -933,6 +934,19 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const s = deserializeState(old.sim);
     s.boats = newBoats();
     return { ...old, schema: 56, sim: serializeState(s) };
+  },
+  /** 56 to 57 (POW-M8-06 C2d): the market saves buy orders. An older save has none posted or filled. */
+  56: (old) => {
+    const s = deserializeState(old.sim);
+    s.market.orders = [];
+    s.market.orderFilled = {};
+    return { ...old, schema: 57, sim: serializeState(s) };
+  },
+  /** 57 to 58 (POW-M8-06 C2e): the quay stalls remember today's purchases. An older save bought none. */
+  57: (old) => {
+    const s = deserializeState(old.sim);
+    s.quay = newQuay();
+    return { ...old, schema: 58, sim: serializeState(s) };
   },
 };
 

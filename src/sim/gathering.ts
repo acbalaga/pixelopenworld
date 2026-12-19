@@ -5,6 +5,8 @@ import { ITEMS } from '../content/items';
 import { NODES } from '../content/items/recipes';
 import type { NodeDef, SweepDef, YieldDef } from '../content/items/types';
 import { getComp, setComp, type EntityId } from './kernel/entities';
+import { dirStep, SUBPX } from './kernel/fixed';
+import { blocks } from './systems/collision';
 import { emit } from './kernel/events';
 import { int, weighted } from './kernel/rng';
 import { FISHING as FISH } from '../content/balance/fishing';
@@ -102,6 +104,28 @@ export function gatherSweep(
   return { ...sweepFor(def, tier), def };
 }
 
+/**
+ * Steps the avatar sideways so it stands square in front of the node it works. The press reaches
+ * a little to either side of the line ahead, so without this the avatar can end up half a tile
+ * off to one side of a shrub, a haystack or a trunk. Cardinal facings only, and never into a
+ * blocked tile.
+ */
+function centerOn(state: SimState, who: EntityId, target: EntityId): void {
+  const a = getComp(state.entities, who, 'avatar');
+  const p = getComp(state.entities, who, 'pos');
+  const q = getComp(state.entities, target, 'pos');
+  if (!a || !p || !q) return;
+  const f = dirStep(a.facing);
+  if (f.x !== 0 && f.y !== 0) return;
+  const nx = f.x === 0 ? q.x : p.x;
+  const ny = f.y === 0 ? q.y : p.y;
+  if (nx === p.x && ny === p.y) return;
+  const tile = (v: number): number => Math.floor(v / SUBPX / 16);
+  if (state.world && blocks(state.world.solidAt(tile(nx), tile(ny - SUBPX)))) return;
+  p.x = nx;
+  p.y = ny;
+}
+
 /** Starts working a ready node. Picks the best tool in the bag and, for a rod, casts. */
 export function startGather(state: SimState, who: EntityId, target: EntityId): boolean {
   const node = getComp(state.entities, target, 'node');
@@ -109,6 +133,11 @@ export function startGather(state: SimState, who: EntityId, target: EntityId): b
   const inv = getComp(state.entities, who, 'inventory');
   if (!node || !def || !inv || !nodeReady(state, target)) return false;
   const tool = def.tool ? bestTool(inv, def.tool) : null;
+  if (def.needsTool && def.tool && !tool) {
+    emit(state.events, { type: 'gatherRefused', id: who, node: target, tool: def.tool });
+    return false;
+  }
+  if (!def.fishing) centerOn(state, who, target);
   // A cast waits for a bite, with a minnow on the hook if there is one (M6-05).
   const cast = def.fishing ? castWait(state, who, def.water) : null;
   setComp(state.entities, who, 'gather', {

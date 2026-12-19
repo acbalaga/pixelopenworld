@@ -102,9 +102,12 @@ describe('recorded sessions: honest play is never flagged', () => {
     expect(report(run)).toBe('ok');
   }, 120_000);
 
-  it('miner, logger and angler: works veins, trees and a pond for 30 minutes, bare handed, so every sweep is slow', async () => {
+  it('miner, logger and angler: works veins, trees and a pond for 30 minutes, with a bought axe and bare hands elsewhere, so every sweep is slow', async () => {
     const run = new Run(404);
     await run.save();
+    // A tree needs an axe: forage, sell and buy one first, as a new character does.
+    run.getAxe();
+    expect(run.count('item.axe_copper')).toBe(1);
     const at = (kind: string, tx: number, ty: number): void => {
       spawnNode(run.s, kind, tx * 16 + 8, ty * 16 + 14);
     };
@@ -152,6 +155,8 @@ describe('recorded sessions: honest play is never flagged', () => {
   it('smith, carpenter and cook: gathers, smelts, saws, forges, mends and cooks for 30 minutes', async () => {
     const run = new Run(505);
     await run.save();
+    run.getAxe();
+    expect(run.count('item.axe_copper')).toBe(1);
     const at = (kind: string, tx: number, ty: number): void => {
       spawnNode(run.s, kind, tx * 16 + 8, ty * 16 + 14);
     };

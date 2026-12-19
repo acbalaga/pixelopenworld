@@ -11,6 +11,8 @@ import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SR_REQUEST_FIXTURES } from '../pois/saltreachRequestSites';
+import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
+import { SR_SINGULAR_FIXTURES } from '../pois/saltreachSingularSites';
 import { SIGN_FIXTURES } from '../pois/signs';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
@@ -77,6 +79,8 @@ export type FixtureType =
   | 'market'
   /** A day stall on the market street, or the counter in a house (POW-M6-11). */
   | 'stall'
+  /** A quay stall at Port Brine: stock by weekday, the fish market at dawn (POW-M8-06 C2e). */
+  | 'quay'
   /** The "Next" board at the Pit: who waits for a duel (POW-M5-30). */
   | 'pitBoard'
   /** A guild's hall post: its banner, stash and goal board (POW-M5-08). `hall` says whose. */
@@ -190,6 +194,8 @@ export interface FixtureDef {
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
     weather?: 'clear';
+    /** Wakes only while the week's lowest tide holds (`isLowestTide`). */
+    tide?: 'lowest';
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
   };
   /** Ledge: climbing it needs this much of the skill and costs this much Stamina, and carries the avatar two tiles on. */
@@ -447,7 +453,7 @@ const LIST: readonly FixtureDef[] = [
   // Port Brine (POW-M8-04 part B). The tide board reads the tide in part C; the quay stalls are
   // placed and inert until renting and stock arrive with POW-M8-06.
   { kind: 'fixture.tide_board', type: 'site', sprite: 'prop.board', size: 14 },
-  { kind: 'fixture.quay_stall', type: 'site', sprite: 'prop.market_stall', size: 14 },
+  { kind: 'fixture.quay_stall', type: 'quay', sprite: 'prop.market_stall', size: 14 },
   { kind: 'fixture.scarecrow', type: 'site', sprite: 'prop.scarecrow', size: 10 },
   { kind: 'fixture.crow_mound', type: 'site', sprite: 'prop.crow_mound', size: 10 },
   // A set of firebricks in a crate: a stand-in for the Rootway R9, the Deeps and the Undermill.
@@ -815,6 +821,8 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...REQUEST_FIXTURES,
     ...WW_REQUEST_FIXTURES,
     ...SR_REQUEST_FIXTURES,
+    ...SR_SINGULAR_FIXTURES,
+    ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...FURNITURE_FIXTURES,

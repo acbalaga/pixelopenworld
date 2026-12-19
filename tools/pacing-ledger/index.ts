@@ -5,6 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { PACING_LABELS } from '../../src/content/balance/pacing';
+import { sailingTable } from '../sea-report/report';
 import { check, collectItems, sum, type Floor } from './ledger';
 
 const arg = (name: string): string | undefined => {
@@ -40,7 +41,7 @@ ${l.rows
       `| ${PACING_LABELS[r.category]} | ${r.count} | ${r.budgetCount === 0 ? 'n/a' : r.budgetCount} | ${r.minutes} | ${r.budgetMinutes} | ${pct(r.minutes, r.budgetMinutes)} |`,
   )
   .join('\n')}
-`;
+${l.region === 'saltreach' ? `\nSailing time is not counted above (regions/03-saltreach section 14). Measured by \`tools/sea-report\` (POW-M8-05 part C), in seconds from the home dock:\n\n${sailingTable()}\n` : ''}`;
   })
   .join('\n')}
 ${problems.length > 0 ? `## Problems\n\n${problems.map((p) => `- ${p}`).join('\n')}\n` : ''}`;

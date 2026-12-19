@@ -1,6 +1,11 @@
 /** HUD and Menu text. No em dashes. Skill and item text live in their own files. */
 export const UI_STRINGS = {
   menuTitle: 'Menu',
+  /** A node that cannot be worked without a tool (a tree without an axe). `{tool}` is its name. */
+  needsTool: 'You need {tool} for this.',
+  toolNames: { axe: 'an axe', pick: 'a pick', sickle: 'a sickle', rod: 'a rod' } as Readonly<
+    Record<string, string>
+  >,
   close: 'Close menu',
   menuButton: 'Menu',
   bagButton: 'Bag',

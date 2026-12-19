@@ -14,6 +14,8 @@ import type {
 } from '../../src/content/dialogue/types';
 import { ITEMS } from '../../src/content/items';
 import { FIXTURES } from '../../src/content/world/fixtures';
+import { BOAT_BUILT_FLAG } from '../../src/content/balance/boats';
+import { SONGS } from '../../src/content/festivals/songs';
 import { RECIPES } from '../../src/content/items/recipes';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
@@ -194,6 +196,10 @@ export function validateDialogue(
       ...(f.secret ? [f.secret.flag] : []),
     ]),
   );
+  // Flags the sim sets itself: a boss clear, a boat built, a song that opens a place.
+  const songFlags = new Set(Object.values(SONGS).flatMap((x) => (x.opens ? [x.opens.flag] : [])));
+  const simFlag = (f: string): boolean =>
+    f.startsWith('cleared:boss.') || f.startsWith(`${BOAT_BUILT_FLAG}.`) || songFlags.has(f);
   for (const [key, r] of Object.entries(refs.requests)) {
     const label = `request ${key}`;
     if (r.id !== key) errors.push(`${label}: id ${r.id} does not match its key`);
@@ -234,7 +240,7 @@ export function validateDialogue(
         if (o.kind === 'deliver' && !refs.npcs[o.to]) errors.push(`${sw}: no NPC ${o.to}`);
         if (o.kind === 'talk' && !refs.npcs[o.npc]) errors.push(`${sw}: no NPC ${o.npc}`);
         if (o.kind === 'flag') {
-          if (!flagsSet.has(o.flag) && !fixtureFlags.has(o.flag))
+          if (!flagsSet.has(o.flag) && !fixtureFlags.has(o.flag) && !simFlag(o.flag))
             errors.push(`${sw}: nothing sets flag ${o.flag}`);
           text(sw, `${o.flag}.step`);
         }

@@ -24,6 +24,13 @@ import {
 import { SALTREACH_BUILT } from '../../dungeons/registry';
 import { TIDEWELL_BANDS, TIDEWELL_BUILT } from '../../dungeons/saltreach';
 import { SR_REQUEST_SITES } from '../../../pois/saltreachRequestSites';
+import { SALTREACH_POIS } from '../../../regions/saltreach/pois/pois';
+import { SR_REGION_SECRETS } from '../../../regions/saltreach/pois/secrets';
+import { SR_CAPTAIN_AT } from '../../../pois/saltreachSecrets';
+import { SR_CAPTAIN_PARTS } from '../../stamps/saltreachPois';
+import { SR_DUNGEON_SECRETS } from '../../../pois/saltreachSecrets';
+import { SR_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
+import { SR_SINGULAR_SITES } from '../../../pois/saltreachSingularSites';
 import { BELL_BUOY, SR_MINI_MOUTHS } from '../../dungeons/saltreachMinis';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
@@ -289,6 +296,25 @@ const placements: Placement[] = [
   { kind: 'fixture.pb_barrel_stack', x: AT.portBrine.x + 91, y: AT.portBrine.y + 48 },
   // The places its requests send people to (POW-M8-06 part C2).
   ...SR_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  ...SR_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  // The places of interest that have a shape of their own (POW-M8-06 part C2c).
+  ...SALTREACH_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
+  // Secrets in the open (regions/03 section 13): a chest each, and what wakes it. The captain's
+  // chest is inside his house, behind a door.
+  stamp('sr_poi_captain_house', SR_CAPTAIN_AT),
+  {
+    kind: 'fixture.sec_sr_captain_door',
+    x: SR_CAPTAIN_AT.x + SR_CAPTAIN_PARTS.door.x,
+    y: SR_CAPTAIN_AT.y + SR_CAPTAIN_PARTS.door.y,
+  },
+  ...SR_REGION_SECRETS.flatMap((s) => [
+    { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
+    ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
+  ]),
+  // Lore fragment slots: empty markers (content arrives in M10).
+  ...SR_FRAGMENT_SLOTS.flatMap((f) =>
+    f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
+  ),
   // The people (POW-M8-06 part C1): each at their slot of their day place.
   { kind: 'npc.quill', x: 198, y: 133 }, // portbrine.bell_tower
   { kind: 'npc.gannet', x: 236, y: 153 }, // piers.long_pier
@@ -485,6 +511,54 @@ function zones(): SpawnZone[] {
   return out;
 }
 
+/** Land chunks with no discoverable yet. Node clusters and the last POIs of POW-M8-10 only shrink it. */
+export const SALTREACH_PENDING_DISCOVERABLES: readonly string[] = [
+  '6,0',
+  '1,1',
+  '2,1',
+  '3,1',
+  '4,1',
+  '5,1',
+  '8,1',
+  '0,2',
+  '1,2',
+  '2,2',
+  '3,2',
+  '4,2',
+  '5,2',
+  '6,2',
+  '8,2',
+  '0,3',
+  '1,3',
+  '3,3',
+  '4,3',
+  '5,3',
+  '6,3',
+  '7,3',
+  '0,4',
+  '1,4',
+  '2,4',
+  '3,4',
+  '4,4',
+  '0,5',
+  '1,5',
+  '2,5',
+  '4,5',
+  '6,5',
+  '7,5',
+  '0,6',
+  '1,6',
+  '2,6',
+  '3,6',
+  '4,6',
+  '5,6',
+  '6,6',
+  '0,7',
+  '1,7',
+  '1,8',
+  '2,8',
+];
+
 export const SALTREACH: RegionSpec = {
   id: 'saltreach',
   seed: 20260316,
@@ -532,6 +606,11 @@ export const SALTREACH: RegionSpec = {
   wakePoints: [],
   waystones: (WAYSTONES['saltreach'] ?? []).filter((w) => !w.built),
   districts,
-  // Discoverables, POIs and secrets are POW-M8-06 content.
+  secrets: [
+    ...SR_DUNGEON_SECRETS,
+    ...SR_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
+  pois: SALTREACH_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
+  pendingDiscoverables: SALTREACH_PENDING_DISCOVERABLES,
   mapShowsRoads: false,
 };

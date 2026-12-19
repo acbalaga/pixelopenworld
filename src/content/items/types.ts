@@ -176,8 +176,10 @@ export interface NodeDef {
   tier: number;
   /** The avatar's work animation while it gathers here. */
   workAnim: WorkAnim;
-  /** The tool that helps. Without one the node needs none. */
+  /** The tool that helps. Without one the node needs none, unless `needsTool` says it cannot be worked bare-handed. */
   tool?: ToolKind;
+  /** The node cannot be worked at all without a tool of `tool` in the bag (a tree wants an axe). */
+  needsTool?: true;
   yields: readonly YieldDef[];
   /** World ticks until the node can be worked again. */
   respawn: number;

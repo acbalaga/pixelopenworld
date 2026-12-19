@@ -56,6 +56,8 @@ export const TRIGGERS = [
   'state.afk',
   'state.lfg',
   'state.question',
+  /** The coast (POW-M8-06 C2e): talk about Port Brine, the quay, boats and the sea. Only while the player is in Saltreach. */
+  'state.sea',
   'state.answer',
   /** A generic nod to a public deed of the player. */
   'playerDeed',
