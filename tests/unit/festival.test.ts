@@ -118,10 +118,13 @@ const dishItem = `item.${dish.key}`;
 const pumpkin = CROP_LIST.find((c) => c.id === 'crop.pumpkin')!;
 
 describe('the calendar', () => {
-  it('has four festivals as data, and only the harvest fair has a baked hub', () => {
+  it('has four festivals as data, and only the harvest fair and the summer festival have a baked hub', () => {
     expect(FESTIVALS.map((f) => f.season).sort()).toEqual(['autumn', 'spring', 'summer', 'winter']);
-    expect(FESTIVALS.filter((f) => f.baked).map((f) => f.id)).toEqual(['festival.harvest']);
-    expect(HARVEST_FAIR.contests).toEqual(CONTESTS);
+    expect(FESTIVALS.filter((f) => f.baked).map((f) => f.id)).toEqual([
+      'festival.summer',
+      'festival.harvest',
+    ]);
+    expect(HARVEST_FAIR.contests).toEqual(CONTESTS.filter((c) => c !== 'boatRace'));
     for (const f of FESTIVALS.filter((x) => !x.baked)) {
       expect(f.contests).toEqual([]);
       expect(f.stall).toEqual([]);
@@ -156,7 +159,8 @@ describe('the calendar', () => {
     expect(nextFestival(fairTick(), HARVEST_FAIR).on).toBe(true);
     const after = nextFestival(dayStartTick(FAIR_DAY() + 1) + 5, HARVEST_FAIR);
     expect(after.day).toBe(FAIR_DAY(2));
-    expect(fairsThrough(fairTick(3))).toBe(3);
+    // Three harvest fairs and the three summer festivals before them (POW-M8-06 C2e).
+    expect(fairsThrough(fairTick(3))).toBe(6);
     expect(fairsThrough(dayStartTick(5))).toBe(0);
   });
 
@@ -527,7 +531,7 @@ describe('tokens and the stall', () => {
 
   it('a fair gives at most 30 tokens and a first place pays 5', () => {
     expect(FAIR.tokens.perFair).toBe(30);
-    expect(FAIR.tokens.place[0]! * CONTESTS.length).toBe(FAIR.tokens.perFair);
+    expect(FAIR.tokens.place[0]! * HARVEST_FAIR.contests.length).toBe(FAIR.tokens.perFair);
     const { s, me } = rig();
     step(s, me);
     winEverything(s, me);

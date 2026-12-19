@@ -38,6 +38,7 @@ import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
 import { isDish } from '../sim/cooking';
 import { MarketSheet } from '../ui/dom/marketSheet';
+import { QuaySheet } from '../ui/dom/quaySheet';
 import { StallSheet } from '../ui/dom/stallSheet';
 import { MARKET_STRINGS } from '../content/strings/market';
 import { EVENT_STRINGS } from '../content/strings/events';
@@ -81,8 +82,9 @@ import { worldTickAt } from '../sim/time';
 import { gatherSweep } from '../sim/gathering';
 import { FARMING } from '../content/balance/farming';
 import { TAMING } from '../content/balance/taming';
-import { FAIR, PERFORM } from '../content/balance/festivals';
-import { fairOnAt } from '../sim/fairDay';
+import { FAIR, PERFORM, SCORING, SUMMER } from '../content/balance/festivals';
+import { hasPack } from '../content/registry';
+import { fairOnAt, summerOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { tamingToast } from '../ui/menu/companionsModel';
 import { homesteadToast } from '../ui/menu/homesteadModel';
@@ -709,6 +711,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !penOpen &&
       !boatOpen &&
       !marketOpen &&
+      !quayOpen &&
       !stallOpen,
     insets: () => readSafeInsets(probe),
   });
@@ -1277,6 +1280,24 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           (st.y + j) * 16,
         );
   };
+  /** The harbor square on the summer festival: bunting and the three buoys, from the calendar only. */
+  const drawSummerDressing = (): void => {
+    if (!summerOnAt(state.worldTick) || !hasPack('saltreach')) return;
+    for (const [x, y] of SUMMER.dressing.bunting)
+      renderer.drawSprite(
+        Layer.Objects,
+        spriteFrame('prop.fair_bunting', 'base'),
+        x! * 16 + 8,
+        y! * 16 + 15,
+      );
+    for (const c of SCORING.boatRace.corners)
+      renderer.drawSprite(
+        Layer.Objects,
+        spriteFrame('prop.fair_bunting', 'base'),
+        c.x * 16 + 8,
+        c.y * 16 + 15,
+      );
+  };
   const drawFixtures = (now: number): void => {
     const e = state.entities;
     for (const id of e.comps.fixture.keys()) {
@@ -1600,6 +1621,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       marketOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
+  // A quay stall at Port Brine (POW-M8-06 C2e).
+  let quayOpen = false;
+  const quaySheet = new QuaySheet(root, {
+    read: () => ({ state, who }),
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      quayOpen = open;
       if (open) input.sampler.releaseAll();
     },
   });
@@ -2377,6 +2408,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 );
               else if (e.type === 'giantGrew') notices.toast(FARM_STRINGS.giantGrew);
               else if (e.type === 'marketOpened') marketSheet.open();
+              else if (e.type === 'quayOpened') quaySheet.open(e.stall);
               else if (e.type === 'stallOpened') stallSheet.open(e.stall);
               else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
               else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
@@ -2837,6 +2869,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           );
           drawFixtures(now);
           drawFairDressing();
+          drawSummerDressing();
           drawClouds(now);
           // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
           // drawn: four bands of black cover the rest of the view.

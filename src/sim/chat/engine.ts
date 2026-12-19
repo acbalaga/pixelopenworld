@@ -643,6 +643,8 @@ function chatter(c: Ctx): void {
       ['state.question', t.archetype === 'Newbie' ? 3 : 0.8, 'asking'],
     ];
     if (afk) options.push(['state.afk', 6, 'doing:afk']);
+    // The coast (POW-M8-06 C2e): the sea, the quay and the Hall, while the player is in Saltreach.
+    if (state.region === 'saltreach') options.push(['state.sea', 3, 'coast']);
     // Crops in season (M6-02): only a Traveler who gathers or crafts talks about them.
     const grows = t.focus.some((f) => {
       const fam = SKILLS[f]?.family;

@@ -1,6 +1,7 @@
-import { findCreature, findPlace } from '../../content/registry';
+import { findCreature, findPlace, hasPack } from '../../content/registry';
 import { FAIR } from '../../content/balance/festivals';
-import { fairOnAt } from '../fairDay';
+import { COAST_HOOKS } from '../../content/balance/quay';
+import { fairOnAt, summerOnAt } from '../fairDay';
 import {
   CAMP,
   ABSTRACT_TICKS,
@@ -417,6 +418,55 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     return {
       kind: 'social',
       place: placeIdx('hearthford.square'),
+      left: pickMinutes(state, 'social'),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
+  // On the summer festival the harbor square draws the crowd.
+  if (
+    hasPack(COAST_HOOKS.region) &&
+    summerOnAt(state.worldTick) &&
+    hash01(crowd.seed, t.slot, 806, state.tick >> 11) < FAIR.festivalPull
+  )
+    return {
+      kind: 'social',
+      place: placeIdx(COAST_HOOKS.seaPlace),
+      left: pickMinutes(state, 'social'),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
+  // On a market day part of the crowd goes to Port Brine's Market Hall, and Travelers who fish
+  // spend the dawn by the harbor (POW-M8-06 C2e). Dice on the seed and the hour.
+  if (
+    hasPack(COAST_HOOKS.region) &&
+    state.marketDay === true &&
+    hash01(crowd.seed, t.slot, 805, state.tick >> 11) < COAST_HOOKS.marketDayPull
+  )
+    return {
+      kind: 'social',
+      place: placeIdx(COAST_HOOKS.marketPlace),
+      left: pickMinutes(state, 'social'),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
+  if (
+    hasPack(COAST_HOOKS.region) &&
+    t.focus.includes('skill.fishing') &&
+    dayPhase(state.worldTick) === COAST_HOOKS.seaFishPhase &&
+    hash01(crowd.seed, t.slot, 806, state.tick >> 11) < COAST_HOOKS.seaFishPull
+  )
+    return {
+      kind: 'social',
+      place: placeIdx(COAST_HOOKS.seaPlace),
       left: pickMinutes(state, 'social'),
       eta: 0,
       from: 0,

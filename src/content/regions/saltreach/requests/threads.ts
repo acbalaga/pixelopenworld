@@ -281,13 +281,13 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ottilie',
       title: 'Seat: the bargain',
-      ask: "A seat is a bargain struck in public. Win three more better prices where the whole market can see, then bring me ten salt as the Company's first stock under your name.",
+      ask: "A seat is a bargain struck in public, and the public is in the Hall on market day. Win three better prices on a market day, then bring me ten salt as the Company's first stock under your name.",
       ways: [
         {
           id: 'strike',
-          label: 'Win three better prices, then bring ten salt',
+          label: 'Win three better prices on a market day, then bring ten salt',
           steps: [
-            { kind: 'perform', action: 'haggle', count: 3 },
+            { kind: 'perform', action: 'haggle', count: 3, onMarketDay: true },
             deliver('item.salt', 10, 'npc.ottilie'),
           ],
         },
@@ -297,8 +297,8 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the bargain struck?',
         remind: 'About the seat.',
-        accepted: 'Do it where people watch. A seat is as much reputation as coin.',
-        progress: 'Three better prices, then ten salt.',
+        accepted: 'Market day, where people watch. A seat is as much reputation as coin.',
+        progress: 'Three better prices on a market day, then ten salt.',
         report: 'Your name is in the Ledger. Sit down, and mind the books.',
       },
     },

@@ -36,3 +36,34 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Singulars | 0 | 3 | 0 | 90 | 0% |
 | Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
 
+## saltreach
+
+**1176 of 1143 minutes** (103%, 19.6 h of 19.1 h). Floor 1176. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 4 | 4 | 120 | 125 | 96% |
+| Mini-dungeons | 12 | 12 | 96 | 96 | 100% |
+| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Requests | 25 | 25 | 247 | 247 | 100% |
+| Threads | 5 | 5 | 225 | 225 | 100% |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 12 | 12 | 123 | 120 | 102% |
+| Rank 50 Trials | 2 | 2 | 40 | 30 | 133% |
+| Singulars | 3 | 3 | 115 | 90 | 128% |
+| Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
+
+Sailing time is not counted above (regions/03-saltreach section 14). Measured by `tools/sea-report` (POW-M8-05 part C), in seconds from the home dock:
+
+| from port_brine_docks to | tiles | skiff s | sloop s | cutter s |
+|---|---|---|---|---|
+| dunes_beach | 276 / 276 / 276 | 50 | 40 | 33 |
+| salt_shore | 217 / 217 / 217 | 39 | 32 | 26 |
+| lampwick_landing | 123 / 123 / 123 | 22 | 18 | 15 |
+| harbor_beach | 0 / 0 / 0 | 0 | 0 | 0 |
+| gullrock_cove | 16 / 16 / 16 | 3 | 2 | 2 |
+| twins_beach | 70 / 70 / 70 | 13 | 10 | 8 |
+| wreck_isle_beach | 99 / 99 / 99 | 18 | 14 | 12 |
+| gannet_ledge | 127 / 127 / 127 | 23 | 18 | 15 |
+| bell_buoy_beach | 34 / 34 / 34 | 6 | 5 | 4 |
+

@@ -12,7 +12,7 @@ export const FESTIVAL_STRINGS = {
   /** The calendar line: the name, then when. */
   calendar: {
     next: '{name}: {when}',
-    on: '{name}: on now in Hearthford',
+    on: '{name}: on now',
     soon: 'in {m} min',
     hours: 'in {h} h {m} min',
     days: 'in {d} days',
@@ -52,6 +52,11 @@ export const FESTIVAL_STRINGS = {
       desc: 'One lap of the town wall. The clock runs from the first step.',
       enter: 'Toe the line',
     },
+    boatRace: {
+      name: 'Boat race',
+      desc: 'Round the three buoys in the harbor, aboard any boat. The clock runs from the line.',
+      enter: 'Take the line',
+    },
   } as Record<string, { name: string; desc: string; enter: string }>,
   status: {
     open: 'Open',
@@ -70,6 +75,9 @@ export const FESTIVAL_STRINGS = {
     raceCorner: 'Corner {n} of 3.',
     raceDone: 'Lap done in {s} seconds.',
     raceDropped: 'The lap took too long. No time was set.',
+    boatGo: 'Go. Round the buoys.',
+    boatBuoy: 'Buoy {n} of 3.',
+    boatDone: 'Course sailed in {s} seconds.',
     derbyOn: 'The derby is on. Your biggest fish counts.',
     pitBout: 'Bracket bout {n} of 3: {result}.',
     bought: 'Bought {name}.',
@@ -78,6 +86,8 @@ export const FESTIVAL_STRINGS = {
   denied: {
     day: 'There is no fair today.',
     place: 'The fair is in Hearthford square.',
+    harbor: 'The festival is at the harbor in Port Brine.',
+    aboard: 'The boat race is sailed aboard a boat, at the line.',
     entered: 'You entered that already.',
     item: 'That cannot be entered.',
     stage: 'Stand at the stage to play.',
@@ -106,6 +116,7 @@ export const FESTIVAL_STRINGS = {
     music: 'Stage ribbon',
     pit: 'Bracket ribbon',
     race: 'Race ribbon',
+    boatRace: 'Boat race ribbon',
   } as Record<string, string>,
   ribbonsHeading: 'Ribbons',
   /** Fountain and wishes. */

@@ -6,5 +6,9 @@
   "whisperwood": {
     "minutes": 1035,
     "enforceBudget": false
+  },
+  "saltreach": {
+    "minutes": 1176,
+    "enforceBudget": false
   }
 }

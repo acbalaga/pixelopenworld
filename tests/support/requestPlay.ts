@@ -155,6 +155,7 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         requestsSystem(r.s);
       }
     } else if (o.kind === 'perform' && o.action === 'haggle') {
+      if (o.onMarketDay) r.s.marketDay = true;
       for (let i = 0; i < o.count; i++) {
         emit(r.s.events, {
           type: 'haggleWon',

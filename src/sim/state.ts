@@ -15,6 +15,7 @@ import type { DuelState } from './duel';
 import { newMailbox, normalMailbox, type Mailbox } from './mail';
 import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
+import { newQuay, normalQuay, type QuayState } from './quayState';
 import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
 import { newTaming, normalTaming, type TamingState } from './tamingState';
@@ -744,6 +745,8 @@ export interface SimState {
   lanterns: HungLantern[];
   /** The boats the player owns, and whether they are aboard (POW-M8-05). Saved. */
   boats: BoatState;
+  /** What was bought from the quay stalls today (POW-M8-06 C2e). Saved while any was. */
+  quay: QuayState;
   /** The reeve's field, the seeds the player knows, the water in the can (M6-02). Saved. */
   farm: FarmState;
   /** What the player has landed, and whether Old Gnarl is caught (M6-05). */
@@ -782,7 +785,7 @@ export interface SimState {
       }
     | undefined;
   stageNext?: number | undefined;
-  fairRun?: { who: number; start: number; next: number } | undefined;
+  fairRun?: { who: number; start: number; next: number; contest?: 'boatRace' } | undefined;
   /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */
   tameTry?: { who: number; id: number; item: string; start: number } | undefined;
   /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */
@@ -886,6 +889,7 @@ export function createDemoState(seed: number, entityCount: number, region: strin
     calendar: newCalendar(),
     lanterns: [],
     boats: newBoats(),
+    quay: newQuay(),
     farm: newFarm(),
     fishing: newFishing(),
     home: newHome(),
@@ -943,11 +947,12 @@ function entitiesForSave(state: SimState): EntityStore<Components> {
 
 function persistent(state: SimState): Omit<
   SimState,
-  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns' | 'boats'
+  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns' | 'boats' | 'quay'
 > & {
   travelers: string | undefined;
   lanterns: HungLantern[] | undefined;
   boats: BoatState | undefined;
+  quay: QuayState | undefined;
 } {
   return {
     seed: state.seed,
@@ -974,6 +979,8 @@ function persistent(state: SimState): Omit<
     lanterns: state.lanterns.length > 0 ? state.lanterns : undefined,
     // Written only once a boat is built, so a save with none reads as it did before boats.
     boats: hasBoats(state.boats) ? state.boats : undefined,
+    // Written only while today's purchases are kept, so an older save reads as it did.
+    quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
     farm: state.farm,
     fishing: state.fishing,
     home: state.home,
@@ -1009,6 +1016,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     calendar?: CalendarState;
     lanterns?: HungLantern[];
     boats?: BoatState;
+    quay?: QuayState;
     farm?: FarmState;
     fishing?: FishingState;
     home?: HomeState;
@@ -1055,6 +1063,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     lanterns: raw.lanterns ?? [],
     // A state from before boats owns none.
     boats: normalBoats(raw.boats),
+    // A state from before the quay stalls bought nothing there.
+    quay: normalQuay(raw.quay),
     // A state from before farming has an unleased, untilled field and a full can.
     farm: normalFarm(raw.farm),
     // A state from before the minigame has landed nothing and met no legend.

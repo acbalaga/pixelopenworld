@@ -280,6 +280,9 @@ export type SimEvent =
   | { type: 'marketBought'; item: string; qty: number; coin: number; slot: number }
   | { type: 'priceMoved'; item: string; from: number; to: number }
   | { type: 'marketOpened'; id: number; who: number }
+  /** A quay stall opened (stall counted north to south) and a good bought from it (C2e). */
+  | { type: 'quayOpened'; id: number; who: number; stall: number }
+  | { type: 'quayBought'; who: number; stall: number; item: string; qty: number; coin: number }
   /** Buy orders (C2d): a Traveler order filled, a player order posted, bought into, cancelled, collected. */
   | { type: 'orderFilled'; who: number; item: string; qty: number; coin: number; slot: number }
   | { type: 'orderPosted'; id: number; item: string; qty: number; price: number }

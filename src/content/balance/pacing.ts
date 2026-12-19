@@ -81,6 +81,20 @@ export const PACING_BUDGETS: Readonly<
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
+  // regions/03-saltreach section 14: 1,143 minutes, about 19 hours. Sailing time between islands is
+  // not counted: POW-M8-05 measures it (`npm run sea-report`) and the ledger lists it beside this.
+  saltreach: {
+    dungeons: { count: 4, minutes: 125 },
+    miniDungeons: { count: 12, minutes: 96 },
+    pois: { count: 30, minutes: 120 },
+    requests: { count: 25, minutes: 247 },
+    threads: { count: 5, minutes: 225 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 12, minutes: 120 },
+    trials50: { count: 2, minutes: 30 },
+    singulars: { count: 3, minutes: 90 },
+    extras: { count: 0, minutes: 90 },
+  },
 };
 
 /** A Waystone found, read and attuned, in minutes (counted under `extras`). */

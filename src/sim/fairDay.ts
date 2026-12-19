@@ -1,5 +1,5 @@
 import { DAYS_PER_SEASON, SEASONS, TIME } from '../content/balance/time';
-import { FESTIVALS, HARVEST_FAIR, type FestivalDef } from '../content/festivals';
+import { FESTIVALS, HARVEST_FAIR, SUMMER_FESTIVAL, type FestivalDef } from '../content/festivals';
 import { DAY_MINUTES, dayIndex } from './time';
 
 /**
@@ -23,6 +23,9 @@ export function festivalAt(tick: number): FestivalDef | null {
 
 /** True while the autumn harvest fair's day is on. */
 export const fairOnAt = (tick: number): boolean => festivalAt(tick) === HARVEST_FAIR;
+
+/** True while the summer festival's day is on (POW-M8-06 C2e). */
+export const summerOnAt = (tick: number): boolean => festivalAt(tick) === SUMMER_FESTIVAL;
 
 /** The tick an in-game day (by index) begins. */
 export const dayStartTick = (d: number): number =>
@@ -49,9 +52,14 @@ export function nextFestival(
   };
 }
 
-/** How many times the harvest fair has come round up to and including a tick's day. */
-export function fairsThrough(tick: number): number {
+/** How many times a festival has come round up to and including a tick's day. */
+export function timesThrough(tick: number, f: FestivalDef): number {
   const d = dayIndex(tick);
-  const t = dayOfYear(HARVEST_FAIR);
+  const t = dayOfYear(f);
   return d < t ? 0 : Math.floor((d - t) / YEAR_DAYS) + 1;
+}
+
+/** How many festivals with a baked hub the world has had by a tick: the bound on fair tokens. */
+export function fairsThrough(tick: number): number {
+  return FESTIVALS.filter((f) => f.baked).reduce((n, f) => n + timesThrough(tick, f), 0);
 }

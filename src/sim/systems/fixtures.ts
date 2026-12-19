@@ -555,6 +555,19 @@ export function interactFixture(state: SimState, who: EntityId): void {
     case 'market':
       emit(state.events, { type: 'marketOpened', id: target, who });
       return;
+    case 'quay': {
+      // Stalls are counted north to south along the quay, so the same stall is the same number.
+      const me = getComp(state.entities, target, 'pos');
+      let stall = 0;
+      for (const id of state.entities.comps.fixture.keys()) {
+        const o = state.entities.comps.fixture[id];
+        const p = state.entities.comps.pos[id];
+        if (o?.kind === def.kind && p && me && (p.y < me.y || (p.y === me.y && p.x < me.x)))
+          stall++;
+      }
+      emit(state.events, { type: 'quayOpened', id: target, who, stall });
+      return;
+    }
     case 'stall':
       emit(state.events, { type: 'stallOpened', id: target, who, stall: def.stall ?? -1 });
       return;

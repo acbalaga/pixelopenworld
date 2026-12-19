@@ -19,4 +19,9 @@ export const ROUTES: readonly RouteDef[] = [
   { id: 'route.reedwalk', region: 'whisperwood', estMinutes: 15 },
   // The Fog Ring's hidden approach, opened by the clear-weather vigil (secret `ww_fog_approach`).
   { id: 'route.fog_ring_approach', region: 'whisperwood', estMinutes: 15 },
+  // regions/03-saltreach section 14: the two harder ways north (POW-M8-06 C2e).
+  // The goat path up the cliff, with its rest points (the goat path stamp).
+  { id: 'route.goat_path', region: 'saltreach', estMinutes: 15 },
+  // The salt mine's drift, through the workings to the cliff top (the salt mine mouth).
+  { id: 'route.salt_mine_drift', region: 'saltreach', estMinutes: 15 },
 ];

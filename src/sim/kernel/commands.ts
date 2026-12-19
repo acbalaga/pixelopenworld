@@ -123,6 +123,8 @@ export type Command =
       item?: string;
       seller?: number;
     }
+  /** Buy from a quay stall's table at Port Brine (C2e). */
+  | { type: 'quay'; stall: number; item: string; qty: number }
   /** Buy orders at the Market Hall (C2d): fill a Traveler's, post one, take it down, collect. */
   | {
       type: 'order';
@@ -471,6 +473,27 @@ export function validateCommand(raw: unknown): Validated {
         };
       }
       return { ok: false, reason: 'bad market action' };
+    }
+    case 'quay': {
+      const ok =
+        Number.isInteger(r.stall) &&
+        (r.stall as number) >= 0 &&
+        (r.stall as number) < 16 &&
+        typeof r.item === 'string' &&
+        /^item\.[a-z0-9_]{1,40}$/.test(r.item) &&
+        Number.isInteger(r.qty) &&
+        (r.qty as number) >= 1 &&
+        (r.qty as number) <= 99;
+      if (!ok) return { ok: false, reason: 'bad quay buy' };
+      return {
+        ok: true,
+        command: {
+          type: 'quay',
+          stall: r.stall as number,
+          item: r.item as string,
+          qty: r.qty as number,
+        },
+      };
     }
     case 'order': {
       const n = (v: unknown, max: number): boolean =>
