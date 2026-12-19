@@ -1288,7 +1288,7 @@ body {
   left: 0;
 }
 .pow-chat-lane > .pow-chat-reply {
-  left: 34px;
+  left: 50px;
 }
 .pow-chat-lane button,
 .pow-chat-unread,
@@ -1327,8 +1327,9 @@ body {
 .pow-chat-collapse,
 .pow-chat-unread,
 .pow-chat-close {
-  min-width: 28px;
-  min-height: 28px;
+  /* 44 px is the spec's minimum touch target (design/09), so a thumb hits them on a phone. */
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   font: inherit;
   font-weight: 700;
@@ -1338,8 +1339,22 @@ body {
   cursor: pointer;
 }
 .pow-chat-unread {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
+}
+/* A reply is waiting while the chat is folded: the same gold edge and dot the tabs use. */
+.pow-chat-unread-reply {
+  border-color: var(--pal-4, #fc6);
+}
+.pow-chat-unread-reply::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pal-4, #fc6);
 }
 .pow-chat-sheet {
   position: fixed;
@@ -1372,7 +1387,7 @@ body {
   overflow-x: auto;
 }
 .pow-chat-tab {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 0.8em;
   font: inherit;
   color: var(--pal-3);
@@ -1399,7 +1414,7 @@ body {
   background: var(--pal-4, #fc6);
 }
 .pow-chat-close {
-  min-width: 40px;
+  min-width: 44px;
 }
 .pow-chat-list {
   flex: 1;

@@ -190,6 +190,7 @@ export class MessageView {
 
   private offersChanged(): void {
     this.replyBtn.hidden = this.chipOffers.size === 0;
+    this.sigLane = '';
     this.chipEmotes = false;
     this.sigChips = '';
     this.sigTabs = '';
@@ -216,7 +217,7 @@ export class MessageView {
     place(this.lane, r.chat);
     // The unread glyph takes the lane's corner when it is folded.
     this.unread.style.left = `${Math.round(r.chat.x)}px`;
-    this.unread.style.top = `${Math.round(r.chat.y + r.chat.h - 28)}px`;
+    this.unread.style.top = `${Math.round(r.chat.y + r.chat.h - 44)}px`;
     this.sheet.style.top = `${Math.round(sheetTop)}px`;
   }
 
@@ -275,9 +276,12 @@ export class MessageView {
       this.unread.hidden = !collapsed || this.router.channels().length === 0;
       this.unread.textContent =
         this.router.unread > 0 ? String(Math.min(99, this.router.unread)) : 'c';
+      // A reply waiting shows on the folded badge too, so it is not missed with the lane hidden.
+      const waiting = this.chipOffers.size > 0;
+      this.unread.classList.toggle('pow-chat-unread-reply', waiting);
       this.unread.setAttribute(
         'aria-label',
-        `${S.chat.expand}. ${this.router.unread} ${S.chat.unread}`,
+        `${S.chat.expand}. ${this.router.unread} ${S.chat.unread}${waiting ? `. ${S.chat.replyWaiting}` : ''}`,
       );
     }
     this.renderChips();
