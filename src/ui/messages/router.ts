@@ -230,8 +230,10 @@ export class MessageRouter {
     const hint = m.lane === 'hint';
     for (const n of [...this.visible, ...this.waiting]) {
       if (n.key !== key) continue;
-      if (this.t - n.postedAt < B.mergeMs || hint) {
-        n.count = hint ? 1 : n.count + 1;
+      // A repeat of one still waiting for a slot always joins it: queueing the same line twice
+      // only makes the player read it twice.
+      if (this.t - n.postedAt < B.mergeMs || hint || this.waiting.includes(n)) {
+        n.count = hint ? 1 : Math.min(B.noticeCountMax + 1, n.count + 1);
         n.postedAt = this.t;
         if (!hint) n.left = Math.max(n.left, noticeMs(n.text));
         return;

@@ -43,6 +43,10 @@ export const UI_BALANCE = {
     noticeCapMs: 6000,
     /** Notices on screen at once. More wait their turn. */
     noticeMax: 2,
+    /** Notices that wait their turn. Past this the oldest waiting one is dropped (it stays in the log). */
+    noticeQueueMax: 4,
+    /** A merged notice shows its count up to this, then "x9+" instead of a number that keeps climbing. */
+    noticeCountMax: 9,
     /** The same key posted again within this long adds a count instead of a new message. */
     mergeMs: 1500,
     bannerMs: 3000,
