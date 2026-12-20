@@ -2960,6 +2960,69 @@ body {
   margin: 4px 0;
 }
 
+.pow-market-controls {
+  margin-bottom: 8px;
+}
+.pow-market-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.pow-market-chip {
+  min-height: 44px;
+  padding: 0 10px;
+}
+.pow-market-chip[aria-pressed='true'] {
+  outline: 2px solid #e9c46a;
+}
+.pow-market-pick {
+  align-items: center;
+  gap: 8px;
+}
+.pow-market-pick .pow-market-text:not(.pow-market-priceblock),
+.pow-market-grow {
+  flex: 1;
+  min-width: 0;
+}
+.pow-market-priceblock {
+  align-items: flex-end;
+  flex: none;
+}
+.pow-market-headrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pow-market-trend {
+  font-size: 0.85rem;
+}
+.pow-market-up {
+  color: #f4a261;
+}
+.pow-market-down {
+  color: #8ecae6;
+}
+/* Where the price sits between the floor (left, cheap) and the ceiling (right, dear). */
+.pow-market-bar {
+  display: block;
+  position: relative;
+  height: 4px;
+  margin-top: 4px;
+  background: var(--pal-18, #445);
+}
+.pow-market-bar::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: var(--at, 0%);
+  width: 4px;
+  height: 8px;
+  margin-left: -2px;
+  background: #e9c46a;
+}
+
 /* The M5 sheets (party finder, guild hall, Pit board, market) sit over the game like the profile card. */
 .pow-party,
 .pow-guild,
