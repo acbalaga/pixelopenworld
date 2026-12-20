@@ -1624,6 +1624,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const marketSheet = new MarketSheet(root, {
     read: () => ({ state, who }),
     send: (c) => pendingCommands.push(c),
+    drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
     onOpenChange: (open) => {
       marketOpen = open;
       if (open) input.sampler.releaseAll();
