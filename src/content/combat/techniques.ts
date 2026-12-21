@@ -16,7 +16,27 @@ export type TechniqueEffect =
   /** The caster lands behind the locked target (Shadowstep). */
   | { kind: 'shadowstep' }
   /** At the end of the channel, creatures in range of `maxTier` or lower are Dazed (Lullaby). */
-  | { kind: 'dazeNear'; radius: number; maxTier: number; ticks: number };
+  | { kind: 'dazeNear'; radius: number; maxTier: number; ticks: number }
+  // ---- The third band (POW-M8-09 part B) ----
+  /** Leaps `px` forward before the attack, over units, never over walls, water or gaps (Vault). */
+  | { kind: 'vault'; px: number; iframes: number }
+  /** A circle of burning ground `ahead` px in front of the caster, for `ticks` (Fire Field). */
+  | { kind: 'fireField'; radius: number; ticks: number; ahead: number }
+  /** Harmful statuses off the caster and companions within `radius`, and `heal` Health (Cleanse). */
+  | { kind: 'cleanse'; heal: number; radius: number }
+  /** Marks the locked target with `status` if it carries `needs` (Echo). */
+  | { kind: 'mark'; status: StatusId; needs: StatusId }
+  /** One roll of an unaware creature's drop table, once per creature (Pickpocket). */
+  | { kind: 'pickpocket'; reach: number }
+  /** Courage to party and Travelers near the song; tips in a town square when it ends (Rally). */
+  | { kind: 'rally'; radius: number };
+
+/**
+ * What a technique is to the world's fixtures (design/14 section 5): `light` lights a dark room
+ * (Fire Field), `quench` quenches `molten` (Bubble), `calm` cancels a `gust` (Cyclone). The fixture
+ * rules read the tag, not the technique id.
+ */
+export type TechniqueTag = 'light' | 'quench' | 'calm';
 
 export interface TechniqueDef {
   /** `technique.<skill>_<name>`. */
@@ -55,6 +75,7 @@ export interface TechniqueDef {
   passive?: readonly Mod[];
   /** Ticks of channel, for songs. Moving or being hurt cancels it. */
   channel?: number;
+  tags?: readonly TechniqueTag[];
 }
 
 /** Items that count as an instrument in the off hand. */
@@ -492,6 +513,221 @@ const LIST: readonly TechniqueDef[] = [
         maxTier: TB.lullaby.maxTier,
         ticks: TB.lullaby.ticks,
       },
+    ],
+  },
+  // ---- The third band, rank 30 (POW-M8-09 part B, design/14 section 5). Each is the rank 30
+  // Trial's to give: points never reach 30 without it passed. ----
+  {
+    id: 'technique.blades_rend',
+    skill: 'skill.blades',
+    band: 30,
+    source: 'trial',
+    ...text('blades_rend'),
+    icon: 'ui.icon_rend',
+    kind: 'active',
+    cost: { pool: 'sta', amount: 350 },
+    cooldown: 90,
+    aim: 'cone',
+    attack: 'technique.blades_rend',
+    requires: { main: 'blades' },
+  },
+  {
+    id: 'technique.heavy_quake',
+    skill: 'skill.heavy_arms',
+    band: 30,
+    source: 'trial',
+    ...text('heavy_quake'),
+    icon: 'ui.icon_quake',
+    kind: 'active',
+    cost: { pool: 'sta', amount: 550 },
+    cooldown: 150,
+    aim: 'line',
+    attack: 'technique.heavy_quake',
+    requires: { main: 'heavy' },
+  },
+  {
+    id: 'technique.polearms_vault',
+    skill: 'skill.polearms',
+    band: 30,
+    source: 'trial',
+    ...text('polearms_vault'),
+    icon: 'ui.icon_vault',
+    kind: 'active',
+    cost: { pool: 'sta', amount: 400 },
+    cooldown: 120,
+    aim: 'cone',
+    attack: 'technique.polearms_vault',
+    requires: { main: 'polearms' },
+    effects: [{ kind: 'vault', px: TB.vault.px, iframes: TB.vault.iframes }],
+  },
+  {
+    id: 'technique.archery_pinning',
+    skill: 'skill.archery',
+    band: 30,
+    source: 'trial',
+    ...text('archery_pinning'),
+    icon: 'ui.icon_pinning',
+    kind: 'active',
+    cost: { pool: 'sta', amount: 400 },
+    cooldown: 120,
+    aim: 'line',
+    attack: 'technique.archery_pinning',
+    requires: { main: 'archery' },
+  },
+  {
+    id: 'technique.unarmed_counter_grip',
+    skill: 'skill.unarmed',
+    band: 30,
+    source: 'trial',
+    ...text('unarmed_counter_grip'),
+    icon: 'ui.icon_counter_grip',
+    kind: 'active',
+    cost: { pool: 'sta', amount: 250 },
+    cooldown: 90,
+    aim: 'self',
+    requires: { main: 'unarmed' },
+    effects: [{ kind: 'selfStatus', status: 'gripping' }],
+  },
+  {
+    id: 'technique.shieldcraft_reflect',
+    skill: 'skill.shieldcraft',
+    band: 30,
+    source: 'trial',
+    ...text('shieldcraft_reflect'),
+    icon: 'ui.icon_reflect',
+    kind: 'active',
+    cost: { pool: 'sta', amount: 300 },
+    cooldown: 150,
+    aim: 'self',
+    requires: { off: 'shield' },
+    effects: [{ kind: 'selfStatus', status: 'reflecting' }],
+  },
+  {
+    id: 'technique.evasion_riposte',
+    skill: 'skill.evasion',
+    band: 30,
+    source: 'trial',
+    ...text('evasion_riposte'),
+    icon: 'ui.icon_riposte',
+    kind: 'passive',
+  },
+  {
+    id: 'technique.ember_fire_field',
+    skill: 'skill.ember',
+    band: 30,
+    source: 'trial',
+    ...text('ember_fire_field'),
+    icon: 'ui.icon_fire_field',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 550 },
+    cooldown: 240,
+    aim: 'circle',
+    tags: ['light'],
+    effects: [
+      {
+        kind: 'fireField',
+        radius: TB.fireField.radius,
+        ticks: TB.fireField.ticks,
+        ahead: TB.fireField.ahead,
+      },
+    ],
+  },
+  {
+    id: 'technique.tide_bubble',
+    skill: 'skill.tide',
+    band: 30,
+    source: 'trial',
+    ...text('tide_bubble'),
+    icon: 'ui.icon_bubble',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 400 },
+    cooldown: 120,
+    aim: 'line',
+    attack: 'technique.tide_bubble',
+    tags: ['quench'],
+  },
+  {
+    id: 'technique.gale_cyclone',
+    skill: 'skill.gale',
+    band: 30,
+    source: 'trial',
+    ...text('gale_cyclone'),
+    icon: 'ui.icon_cyclone',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 500 },
+    cooldown: 180,
+    aim: 'circle',
+    attack: 'technique.gale_cyclone',
+    tags: ['calm'],
+  },
+  {
+    id: 'technique.stone_stoneskin',
+    skill: 'skill.stone',
+    band: 30,
+    source: 'trial',
+    ...text('stone_stoneskin'),
+    icon: 'ui.icon_stoneskin',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 450 },
+    cooldown: 360,
+    aim: 'self',
+    effects: [{ kind: 'selfStatus', status: 'stoneskin' }],
+  },
+  {
+    id: 'technique.mending_cleanse',
+    skill: 'skill.mending',
+    band: 30,
+    source: 'trial',
+    ...text('mending_cleanse'),
+    icon: 'ui.icon_cleanse',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 400 },
+    cooldown: 240,
+    aim: 'self',
+    effects: [{ kind: 'cleanse', heal: TB.cleanse.heal, radius: TB.cleanse.radius }],
+  },
+  {
+    id: 'technique.hexing_echo',
+    skill: 'skill.hexing',
+    band: 30,
+    source: 'trial',
+    ...text('hexing_echo'),
+    icon: 'ui.icon_echo',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 400 },
+    cooldown: 180,
+    aim: 'target',
+    requires: { target: true },
+    effects: [{ kind: 'mark', status: 'echoed', needs: 'hexed' }],
+  },
+  {
+    id: 'technique.stealth_pickpocket',
+    skill: 'skill.stealth',
+    band: 30,
+    source: 'trial',
+    ...text('stealth_pickpocket'),
+    icon: 'ui.icon_pickpocket',
+    kind: 'active',
+    cooldown: 60,
+    aim: 'target',
+    requires: { hidden: true },
+    effects: [{ kind: 'pickpocket', reach: TB.pickpocket.reachPx }],
+  },
+  {
+    id: 'technique.performance_rally',
+    skill: 'skill.performance',
+    band: 30,
+    source: 'trial',
+    ...text('performance_rally'),
+    icon: 'ui.icon_rally',
+    kind: 'active',
+    cost: { pool: 'foc', amount: 350 },
+    cooldown: 300,
+    aim: 'self',
+    channel: 90,
+    effects: [
+      { kind: 'selfStatus', status: 'courage' },
+      { kind: 'rally', radius: TB.rally.radius },
     ],
   },
 ];

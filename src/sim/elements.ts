@@ -147,7 +147,8 @@ export function inSteam(state: SimState, at: Vec): boolean {
   for (const id of query(state.entities, 'cloud', 'pos')) {
     const c = getComp(state.entities, id, 'cloud');
     const p = getComp(state.entities, id, 'pos');
-    if (c && p && len({ x: p.x / SUBPX - at.x, y: p.y / SUBPX - at.y }) <= c.radius) return true;
+    if (c?.kind !== 'steam') continue;
+    if (p && len({ x: p.x / SUBPX - at.x, y: p.y / SUBPX - at.y }) <= c.radius) return true;
   }
   return false;
 }
@@ -160,7 +161,7 @@ export function sightBlocked(state: SimState, a: Vec, b: Vec): boolean {
   for (const id of query(state.entities, 'cloud', 'pos')) {
     const c = getComp(state.entities, id, 'cloud');
     const p = getComp(state.entities, id, 'pos');
-    if (!c || !p) continue;
+    if (!c || !p || c.kind !== 'steam') continue;
     const cx = p.x / SUBPX;
     const cy = p.y / SUBPX;
     const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((cx - a.x) * dx + (cy - a.y) * dy) / l2));
@@ -189,7 +190,7 @@ export function elementsSystem(state: SimState): void {
       destroy(state.entities, id);
       continue;
     }
-    if (state.tick % B.steam.every === 0)
+    if (c.kind === 'steam' && state.tick % B.steam.every === 0)
       for (const u of unitsNear(state, { x: p.x / SUBPX, y: p.y / SUBPX }, c.radius))
         drain(state, u, B.steam.damage, c.src, 'reaction.steam');
   }

@@ -260,7 +260,14 @@ export class MessageView {
             g.textContent = '?';
             add(d, g);
           }
-          add(d, document.createTextNode(n.count > 1 ? `${n.text} x${n.count > B.noticeCountMax ? `${B.noticeCountMax}+` : n.count}` : n.text));
+          add(
+            d,
+            document.createTextNode(
+              n.count > 1
+                ? `${n.text} x${n.count > B.noticeCountMax ? `${B.noticeCountMax}+` : n.count}`
+                : n.text,
+            ),
+          );
           d.addEventListener('click', () => this.router.dismiss(n.id));
           return d;
         }),

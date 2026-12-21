@@ -112,7 +112,8 @@ describe('schema 22 to 23 migration (the move to Dawnmeadow)', () => {
               : before.entities.comps[k][a],
       );
     expect(after.entities.comps.avatar[b]!.coin).toBe(before.entities.comps.avatar[a]!.coin);
-    expect(after.ledger).toEqual(before.ledger);
+    // Schema 59 gives the ledger an empty `picks` (POW-M8-09B).
+    expect(after.ledger).toEqual({ ...before.ledger, picks: {} });
     const verdict = validateSave(now);
     expect(verdict.reasons).toEqual([]);
     expect(verdict.ok).toBe(true);

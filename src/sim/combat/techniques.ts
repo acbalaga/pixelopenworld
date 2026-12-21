@@ -24,6 +24,7 @@ import { len } from './geometry';
 import { hasShield } from './guard';
 import { knows, learnedFlag, syncSignature } from './knowledge';
 import { awaken } from '../skills';
+import { castThirdBand, freshStoneskin, vaultLanding } from './thirdBandCast';
 
 /**
  * Techniques (M3-13): which are known, what the slots hold, using one, channels and loadouts.
@@ -169,6 +170,14 @@ export function requirementsMet(state: SimState, who: EntityId, t: TechniqueDef)
 function applyEffect(state: SimState, who: EntityId, e: TechniqueEffect): void {
   if (e.kind === 'selfStatus') {
     applyStatus(state, who, e.status, who, e.ticks !== undefined ? { ticks: e.ticks } : {});
+    // Stoneskin starts with its full count of hits, cast fresh or again.
+    if (e.status === 'stoneskin') freshStoneskin(state, who);
+  } else if (e.kind === 'vault' || e.kind === 'fireField') {
+    castThirdBand(state, who, e);
+  } else if (e.kind === 'mark') {
+    // Echo: the locked target is marked only if it already carries `needs` (Hexed).
+    const t = getComp(state.entities, who, 'fighter')?.lock ?? null;
+    if (t !== null && hasStatus(state, t, e.needs)) applyStatus(state, t, e.status, who);
   } else if (e.kind === 'spawnFixture') {
     const a = getComp(state.entities, who, 'avatar');
     const p = getComp(state.entities, who, 'pos');
@@ -257,6 +266,12 @@ export function fireTechnique(
     emit(state.events, { type: 'denied', id: who, reason: 'requires' });
     return;
   }
+  // Vault refuses a leap that would cross a wall, water or a gap, before anything is spent.
+  const vault = tech.effects?.find((e) => e.kind === 'vault');
+  if (vault?.kind === 'vault' && !vaultLanding(state, who, vault.px)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
   const me = centerPx(state, who);
   const a = getComp(state.entities, who, 'avatar');
   if (!me || !a) return;
@@ -279,6 +294,8 @@ export function fireTechnique(
   if (tech.cost && !spend(state, who, tech.cost.pool, cost)) return;
   f.cooldowns[slot] = tech.cooldown ?? 0;
   emit(state.events, { type: 'techniqueUsed', who, technique: tech.id });
+  // Vault leaps first and lands in its sweep.
+  if (vault) applyEffect(state, who, vault);
   if (tech.attack && ATTACKS[tech.attack]) startAttack(state, who, tech.attack, point, tech.id);
   if (tech.channel) {
     // Busker: songs last longer.
@@ -288,12 +305,13 @@ export function fireTechnique(
       technique: tech.id,
       until: state.tick + channel,
     };
-    // A song's own effect (courage) starts with it, and ends if it is cut short.
+    // A song's own effect (courage) starts with it, and ends if it is cut short. Rally gives it to
+    // those near as it starts.
     for (const e of tech.effects ?? []) if (e.kind === 'selfStatus') applyEffect(state, who, e);
     emit(state.events, { type: 'channelStarted', who, technique: tech.id, ticks: channel });
     return;
   }
-  for (const e of tech.effects ?? []) applyEffect(state, who, e);
+  for (const e of tech.effects ?? []) if (e.kind !== 'vault') applyEffect(state, who, e);
 }
 
 /** A song ends when its time is up, and is cut short by moving, a hit or another action. */

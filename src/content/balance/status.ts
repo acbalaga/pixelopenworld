@@ -11,6 +11,8 @@ export const STATUS_BALANCE = {
   /** Burning and Poisoned: damage dealt every `every` ticks. */
   burning: { ticks: 150, every: 15, damage: 1 },
   poisoned: { ticks: 300, every: 30, damage: 1 },
+  /** Bleeding (design/14 section 5): damage over time, removed by Cleanse. */
+  bleeding: { ticks: 180, every: 20, damage: 2 },
   wet: { ticks: 300 },
   /**
    * Shaken, applied at respawn (POW-M6-26): 180 s of play time, 30 ticks a second. Maximum Stamina
@@ -33,6 +35,8 @@ export const STATUS_BALANCE = {
   maxShown: 4,
   /** Steam: how long the cloud stays, its radius, and how often it hurts what stands in it. */
   steam: { ticks: 90, radius: 20, every: 15, damage: 1 },
+  /** Fire Field: a circle of burning ground. Units in it are set Burning every `every` ticks. */
+  fireField: { every: 15 },
   /** Chill burst from Wet meeting Gale. A shatter does `shatterDamage` once. */
   shatterDamage: 8,
   /** Burning spreads to every unit within this radius when Gale blows on a burning unit. */

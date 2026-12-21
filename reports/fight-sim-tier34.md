@@ -1,6 +1,6 @@
 # Fight simulator: tiers 3 and 4
 
-Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 20 seeds per cell. Each tier 3 creature with a role, met alone by every build at the par rank of tiers 2, 3 and 4 (15, 22, 30) in that tier's gear (`tools/fight-sim/builds.ts`). Each cell is the median time to kill in seconds, then fights lost over fights. Magic builds cast their tier 2 spells at every tier: no rank 30 technique exists before POW-M8-09B.
+Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 20 seeds per cell. Each tier 3 creature with a role, met alone by every build at the par rank of tiers 2, 3 and 4 (15, 22, 30) in that tier's gear (`tools/fight-sim/builds.ts`). Each cell is the median time to kill in seconds, then fights lost over fights. Magic builds cast their tier 2 spells at tiers 2 and 3; at tier 4 (rank 30) Ember and Tide add their rank 30 spell (POW-M8-09B).
 
 **At tier 3 par:** 179 of 216 cells inside the target band (0.75 s of give). The avatar fell in 91 of 4320 fights.
 
@@ -141,60 +141,60 @@ Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 20 se
 | Unarmed (cloth wraps) | Coral Crawler (common) | 4 to 8 | 5.6 (0/20) | 4.8 (0/20) | 3.9 (0/20) |
 | Unarmed (cloth wraps) | Cave Shrieker (common) | 4 to 8 | 3.5 (0/20) | 2.7 (0/20) | 2.3 (0/20) |
 | Unarmed (cloth wraps) | Kingclaw (miniboss) | 60 to 90 | 66.9 (0/20) | 48.7 (1/20) | 38.5 (0/20) |
-| Ember (fire) | Mireling (elite) | 20 to 40 | 31.2 (0/20) | 24.9 (0/20) | 20.1 (0/20) |
-| Ember (fire) | the Sea Hag's Crab (miniboss) | 60 to 90 | 90.3 (2/20) | 73.5 (0/20) | 65.6 (1/20) |
-| Ember (fire) | the Drowned Captain (miniboss) | 60 to 90 | 90.5 (8/20) | 72.2 (1/20) | 56.9 (0/20) |
-| Ember (fire) | the Razorbeak Queen (miniboss) | 60 to 90 | 83.1 (0/20) | 69.2 (0/20) | 59.0 (0/20) |
-| Ember (fire) | Old Coil (boss) | 180 to 300 | 231.9 (6/20) | 200.3 (5/20) | 173.2 (3/20) |
-| Ember (fire) | Reef Eel (common) | 4 to 8 | 8.0 (0/20) | 6.1 (0/20) | 5.7 (0/20) |
+| Ember (fire) | Mireling (elite) | 20 to 40 | 31.2 (0/20) | 24.9 (0/20) | 21.9 (0/20) |
+| Ember (fire) | the Sea Hag's Crab (miniboss) | 60 to 90 | 90.3 (2/20) | 73.5 (0/20) | 66.5 (0/20) |
+| Ember (fire) | the Drowned Captain (miniboss) | 60 to 90 | 90.5 (8/20) | 72.2 (1/20) | 58.7 (4/20) |
+| Ember (fire) | the Razorbeak Queen (miniboss) | 60 to 90 | 83.1 (0/20) | 69.2 (0/20) | 58.2 (0/20) |
+| Ember (fire) | Old Coil (boss) | 180 to 300 | 231.9 (6/20) | 200.3 (5/20) | 204.0 (11/20) |
+| Ember (fire) | Reef Eel (common) | 4 to 8 | 8.0 (0/20) | 6.1 (0/20) | 5.5 (0/20) |
 | Ember (fire) | Jellyfloat (common) | 4 to 8 | 5.9 (0/20) | 5.0 (0/20) | 4.6 (0/20) |
-| Ember (fire) | Reef Shark (elite) | 20 to 40 | 31.1 (0/20) | 21.2 (0/20) | 16.7 (0/20) |
-| Ember (fire) | Coilback (elite) | 20 to 40 | 48.1 (5/20) | 40.7 (5/20) | 34.4 (0/20) |
-| Ember (fire) | Sand Hopper (critter) | 1 to 4 | 2.3 (0/20) | 2.3 (0/20) | 1.8 (0/20) |
-| Ember (fire) | Shore Otter (critter) | 1 to 4 | 5.3 (0/20) | 5.1 (0/20) | 4.7 (0/20) |
+| Ember (fire) | Reef Shark (elite) | 20 to 40 | 31.1 (0/20) | 21.2 (0/20) | 27.3 (0/20) |
+| Ember (fire) | Coilback (elite) | 20 to 40 | 48.1 (5/20) | 40.7 (5/20) | 57.2 (2/20) |
+| Ember (fire) | Sand Hopper (critter) | 1 to 4 | 2.3 (0/20) | 2.3 (0/20) | 1.9 (0/20) |
+| Ember (fire) | Shore Otter (critter) | 1 to 4 | 5.3 (0/20) | 5.1 (0/20) | 4.4 (0/20) |
 | Ember (fire) | Shellback Tortoise (common) | 4 to 8 | 8.2 (0/20) | 6.0 (0/20) | 5.5 (0/20) |
 | Ember (fire) | Saltwisp (critter) | 1 to 4 | 3.0 (0/20) | 2.8 (0/20) | 2.5 (0/20) |
-| Ember (fire) | Dune Jackal (common) | 4 to 8 | 7.5 (0/20) | 6.5 (0/20) | 5.5 (0/20) |
-| Ember (fire) | Saltcrab (common) | 4 to 8 | 7.9 (0/20) | 6.0 (0/20) | 5.1 (0/20) |
-| Ember (fire) | Brine Slug (common) | 4 to 8 | 7.9 (0/20) | 5.9 (0/20) | 5.2 (0/20) |
-| Ember (fire) | Cliff Goat (common) | 4 to 8 | 7.8 (0/20) | 6.7 (0/20) | 5.6 (0/20) |
-| Ember (fire) | Gull Raider (critter) | 1 to 4 | 2.4 (0/20) | 2.4 (0/20) | 2.2 (0/20) |
+| Ember (fire) | Dune Jackal (common) | 4 to 8 | 7.5 (0/20) | 6.5 (0/20) | 5.6 (0/20) |
+| Ember (fire) | Saltcrab (common) | 4 to 8 | 7.9 (0/20) | 6.0 (0/20) | 5.2 (0/20) |
+| Ember (fire) | Brine Slug (common) | 4 to 8 | 7.9 (0/20) | 5.9 (0/20) | 5.4 (0/20) |
+| Ember (fire) | Cliff Goat (common) | 4 to 8 | 7.8 (0/20) | 6.7 (0/20) | 5.7 (0/20) |
+| Ember (fire) | Gull Raider (critter) | 1 to 4 | 2.4 (0/20) | 2.4 (0/20) | 2.4 (0/20) |
 | Ember (fire) | Wreck Rat (critter) | 1 to 4 | 2.9 (0/20) | 2.4 (0/20) | 2.4 (0/20) |
-| Ember (fire) | Kelp Lurker (common) | 4 to 8 | 8.2 (0/20) | 6.4 (0/20) | 5.6 (0/20) |
-| Ember (fire) | Drowned Sailor (common) | 4 to 8 | 7.9 (0/20) | 6.1 (0/20) | 5.4 (0/20) |
+| Ember (fire) | Kelp Lurker (common) | 4 to 8 | 8.2 (0/20) | 6.4 (0/20) | 5.7 (0/20) |
+| Ember (fire) | Drowned Sailor (common) | 4 to 8 | 7.9 (0/20) | 6.1 (0/20) | 5.2 (0/20) |
 | Ember (fire) | Storm Petrel (critter) | 1 to 4 | 2.3 (0/20) | 2.3 (0/20) | 1.9 (0/20) |
-| Ember (fire) | Barnacle Brute (common) | 4 to 8 | 8.2 (0/20) | 6.9 (0/20) | 6.1 (0/20) |
+| Ember (fire) | Barnacle Brute (common) | 4 to 8 | 8.2 (0/20) | 6.9 (0/20) | 5.9 (0/20) |
 | Ember (fire) | Razorbeak (common) | 4 to 8 | 6.7 (0/20) | 5.1 (0/20) | 4.7 (0/20) |
-| Ember (fire) | Coral Crawler (common) | 4 to 8 | 7.1 (0/20) | 6.1 (0/20) | 5.6 (0/20) |
-| Ember (fire) | Cave Shrieker (common) | 4 to 8 | 4.8 (0/20) | 3.8 (0/20) | 3.4 (0/20) |
-| Ember (fire) | Kingclaw (miniboss) | 60 to 90 | 108.0 (12/20) | 88.4 (5/20) | 69.9 (2/20) |
-| Tide (water) | Mireling (elite) | 20 to 40 | 34.3 (0/20) | 28.8 (0/20) | 22.5 (0/20) |
-| Tide (water) | the Sea Hag's Crab (miniboss) | 60 to 90 | 87.5 (2/20) | 75.6 (1/20) | 59.7 (0/20) |
-| Tide (water) | the Drowned Captain (miniboss) | 60 to 90 | 93.0 (10/20) | 72.0 (3/20) | 58.3 (0/20) |
-| Tide (water) | the Razorbeak Queen (miniboss) | 60 to 90 | 101.3 (0/20) | 71.0 (0/20) | 59.4 (0/20) |
-| Tide (water) | Old Coil (boss) | 180 to 300 | 222.0 (11/20) | 208.3 (7/20) | 161.4 (0/20) |
-| Tide (water) | Reef Eel (common) | 4 to 8 | 8.9 (0/20) | 6.4 (0/20) | 5.9 (0/20) |
-| Tide (water) | Jellyfloat (common) | 4 to 8 | 6.1 (0/20) | 6.2 (0/20) | 5.8 (0/20) |
-| Tide (water) | Reef Shark (elite) | 20 to 40 | 27.3 (0/20) | 21.4 (0/20) | 15.8 (0/20) |
-| Tide (water) | Coilback (elite) | 20 to 40 | 39.3 (17/20) | 60.4 (16/20) | 27.5 (15/20) |
+| Ember (fire) | Coral Crawler (common) | 4 to 8 | 7.1 (0/20) | 6.1 (0/20) | 5.5 (0/20) |
+| Ember (fire) | Cave Shrieker (common) | 4 to 8 | 4.8 (0/20) | 3.8 (0/20) | 3.5 (0/20) |
+| Ember (fire) | Kingclaw (miniboss) | 60 to 90 | 108.0 (12/20) | 88.4 (5/20) | 71.5 (7/20) |
+| Tide (water) | Mireling (elite) | 20 to 40 | 34.3 (0/20) | 28.8 (0/20) | 22.3 (0/20) |
+| Tide (water) | the Sea Hag's Crab (miniboss) | 60 to 90 | 87.5 (2/20) | 75.6 (1/20) | 70.4 (0/20) |
+| Tide (water) | the Drowned Captain (miniboss) | 60 to 90 | 93.0 (10/20) | 72.0 (3/20) | 61.5 (0/20) |
+| Tide (water) | the Razorbeak Queen (miniboss) | 60 to 90 | 101.3 (0/20) | 71.0 (0/20) | 61.0 (0/20) |
+| Tide (water) | Old Coil (boss) | 180 to 300 | 222.0 (11/20) | 208.3 (7/20) | 183.7 (1/20) |
+| Tide (water) | Reef Eel (common) | 4 to 8 | 8.9 (0/20) | 6.4 (0/20) | 6.4 (0/20) |
+| Tide (water) | Jellyfloat (common) | 4 to 8 | 6.1 (0/20) | 6.2 (0/20) | 6.4 (0/20) |
+| Tide (water) | Reef Shark (elite) | 20 to 40 | 27.3 (0/20) | 21.4 (0/20) | 22.6 (0/20) |
+| Tide (water) | Coilback (elite) | 20 to 40 | 39.3 (17/20) | 60.4 (16/20) | 54.1 (6/20) |
 | Tide (water) | Sand Hopper (critter) | 1 to 4 | 2.3 (0/20) | 2.3 (0/20) | 2.3 (0/20) |
-| Tide (water) | Shore Otter (critter) | 1 to 4 | 5.8 (0/20) | 5.5 (0/20) | 5.2 (0/20) |
-| Tide (water) | Shellback Tortoise (common) | 4 to 8 | 10.1 (0/20) | 7.8 (0/20) | 7.2 (0/20) |
-| Tide (water) | Saltwisp (critter) | 1 to 4 | 3.4 (0/20) | 3.0 (0/20) | 2.5 (0/20) |
-| Tide (water) | Dune Jackal (common) | 4 to 8 | 7.7 (0/20) | 6.9 (0/20) | 5.6 (0/20) |
-| Tide (water) | Saltcrab (common) | 4 to 8 | 8.7 (0/20) | 6.6 (0/20) | 5.7 (0/20) |
-| Tide (water) | Brine Slug (common) | 4 to 8 | 9.0 (0/20) | 7.4 (0/20) | 6.6 (0/20) |
-| Tide (water) | Cliff Goat (common) | 4 to 8 | 8.3 (0/20) | 7.3 (0/20) | 6.0 (0/20) |
-| Tide (water) | Gull Raider (critter) | 1 to 4 | 3.6 (0/20) | 3.4 (0/20) | 2.9 (0/20) |
-| Tide (water) | Wreck Rat (critter) | 1 to 4 | 2.9 (0/20) | 2.3 (0/20) | 2.3 (0/20) |
-| Tide (water) | Kelp Lurker (common) | 4 to 8 | 8.7 (0/20) | 7.2 (0/20) | 6.1 (0/20) |
-| Tide (water) | Drowned Sailor (common) | 4 to 8 | 8.7 (0/20) | 6.6 (0/20) | 6.0 (0/20) |
+| Tide (water) | Shore Otter (critter) | 1 to 4 | 5.8 (0/20) | 5.5 (0/20) | 2.9 (0/20) |
+| Tide (water) | Shellback Tortoise (common) | 4 to 8 | 10.1 (0/20) | 7.8 (0/20) | 7.7 (0/20) |
+| Tide (water) | Saltwisp (critter) | 1 to 4 | 3.4 (0/20) | 3.0 (0/20) | 2.7 (0/20) |
+| Tide (water) | Dune Jackal (common) | 4 to 8 | 7.7 (0/20) | 6.9 (0/20) | 6.0 (0/20) |
+| Tide (water) | Saltcrab (common) | 4 to 8 | 8.7 (0/20) | 6.6 (0/20) | 6.1 (0/20) |
+| Tide (water) | Brine Slug (common) | 4 to 8 | 9.0 (0/20) | 7.4 (0/20) | 6.4 (0/20) |
+| Tide (water) | Cliff Goat (common) | 4 to 8 | 8.3 (0/20) | 7.3 (0/20) | 6.2 (0/20) |
+| Tide (water) | Gull Raider (critter) | 1 to 4 | 3.6 (0/20) | 3.4 (0/20) | 3.0 (0/20) |
+| Tide (water) | Wreck Rat (critter) | 1 to 4 | 2.9 (0/20) | 2.3 (0/20) | 2.4 (0/20) |
+| Tide (water) | Kelp Lurker (common) | 4 to 8 | 8.7 (0/20) | 7.2 (0/20) | 6.9 (0/20) |
+| Tide (water) | Drowned Sailor (common) | 4 to 8 | 8.7 (0/20) | 6.6 (0/20) | 6.1 (0/20) |
 | Tide (water) | Storm Petrel (critter) | 1 to 4 | 2.3 (0/20) | 2.3 (0/20) | 2.3 (0/20) |
-| Tide (water) | Barnacle Brute (common) | 4 to 8 | 8.9 (0/20) | 6.7 (0/20) | 6.3 (0/20) |
-| Tide (water) | Razorbeak (common) | 4 to 8 | 7.3 (0/20) | 6.3 (0/20) | 4.7 (0/20) |
-| Tide (water) | Coral Crawler (common) | 4 to 8 | 10.1 (0/20) | 8.1 (0/20) | 7.7 (0/20) |
-| Tide (water) | Cave Shrieker (common) | 4 to 8 | 5.3 (0/20) | 4.3 (0/20) | 3.8 (0/20) |
-| Tide (water) | Kingclaw (miniboss) | 60 to 90 | 156.7 (13/20) | 107.2 (5/20) | 88.9 (2/20) |
+| Tide (water) | Barnacle Brute (common) | 4 to 8 | 8.9 (0/20) | 6.7 (0/20) | 6.4 (0/20) |
+| Tide (water) | Razorbeak (common) | 4 to 8 | 7.3 (0/20) | 6.3 (0/20) | 4.8 (0/20) |
+| Tide (water) | Coral Crawler (common) | 4 to 8 | 10.1 (0/20) | 8.1 (0/20) | 8.1 (0/20) |
+| Tide (water) | Cave Shrieker (common) | 4 to 8 | 5.3 (0/20) | 4.3 (0/20) | 4.4 (0/20) |
+| Tide (water) | Kingclaw (miniboss) | 60 to 90 | 156.7 (13/20) | 107.2 (5/20) | 88.7 (2/20) |
 | Stone (earth) | Mireling (elite) | 20 to 40 | 29.6 (0/20) | 23.7 (0/20) | 18.7 (0/20) |
 | Stone (earth) | the Sea Hag's Crab (miniboss) | 60 to 90 | 85.5 (1/20) | 72.5 (0/20) | 58.0 (0/20) |
 | Stone (earth) | the Drowned Captain (miniboss) | 60 to 90 | 88.1 (7/20) | 69.3 (1/20) | 56.2 (0/20) |
@@ -222,3 +222,24 @@ Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 20 se
 | Stone (earth) | Coral Crawler (common) | 4 to 8 | 6.8 (0/20) | 4.8 (0/20) | 4.3 (0/20) |
 | Stone (earth) | Cave Shrieker (common) | 4 to 8 | 3.2 (0/20) | 2.8 (0/20) | 2.3 (0/20) |
 | Stone (earth) | Kingclaw (miniboss) | 60 to 90 | 83.8 (7/20) | 65.9 (6/20) | 50.0 (0/20) |
+
+## Technique lines (POW-M8-09B)
+
+One cast at rank 30 in tier 4 gear on a Mireling that stands still, with the damage its statuses do over the next 10 s, beside the band 15 technique of the same skill. Cost is in whole points.
+
+| Technique | Band | Damage in 10 s | Cost | Damage per 100 | Cooldown |
+| --- | --- | --- | --- | --- | --- |
+| blades_rend | 30 | 47 | 35 Stamina | 134.3 | 3.0 s |
+| blades_crosscut | 15 | 44 | 30 Stamina | 146.7 | 2.0 s |
+| heavy_quake | 30 | 57 | 55 Stamina | 103.6 | 5.0 s |
+| heavy_whirl | 15 | 40 | 50 Stamina | 80.0 | 4.0 s |
+| polearms_vault | 30 | 37 | 40 Stamina | 92.5 | 4.0 s |
+| polearms_sweep | 15 | 32 | 30 Stamina | 106.7 | 2.3 s |
+| archery_pinning | 30 | 38 | 40 Stamina | 95.0 | 4.0 s |
+| archery_scatter | 15 | 17 | 40 Stamina | 42.5 | 3.0 s |
+| ember_fire_field | 30 | 20 | 55 Focus | 36.4 | 8.0 s |
+| ember_flame_ring | 15 | 25 | 45 Focus | 55.6 | 5.0 s |
+| tide_bubble | 30 | 8 | 40 Focus | 20.0 | 4.0 s |
+| tide_undertow | 15 | 10 | 40 Focus | 25.0 | 4.0 s |
+| gale_cyclone | 30 | 12 | 50 Focus | 24.0 | 6.0 s |
+| gale_gust | 0 | 8 | 25 Focus | 32.0 | 2.0 s |

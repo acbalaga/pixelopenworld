@@ -55,6 +55,20 @@ export function sfxFor(
     case 'perfectDodge':
     case 'parried':
       return 'sfx.chime';
+    // The third technique band (POW-M8-09 part B).
+    case 'caught':
+    case 'fireFieldSet':
+      return 'sfx.slam';
+    case 'absorbed':
+      return 'sfx.hit_heavy';
+    case 'reflected':
+    case 'cleansed':
+      return 'sfx.chime';
+    case 'vaulted':
+      return e.who === playerId ? 'sfx.charge' : null;
+    case 'pickpocketed':
+    case 'rallyTipped':
+      return e.who === playerId ? 'sfx.pickup' : null;
     case 'dodgeStarted':
       return 'sfx.step';
     case 'swimSplash':

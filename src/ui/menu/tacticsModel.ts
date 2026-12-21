@@ -99,9 +99,7 @@ export function tacticsView(
     rows: draft.map((rule) => ({
       rule,
       values: valuesOf(rule.when),
-      slots: actionDef(rule.act)?.slot
-        ? [...TACTIC_SLOT_CHOICES]
-        : null,
+      slots: actionDef(rule.act)?.slot ? [...TACTIC_SLOT_CHOICES] : null,
     })),
     why: why ? (TS.refused[why] ?? why) : null,
     dirty: !same(draft, state.automation.tactics.rules),

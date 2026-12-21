@@ -21,7 +21,8 @@ export interface Build {
   potion?: { 1: string; 2: string; 3?: string; 4?: string };
   /**
    * Spells to learn and slot, best first, by tier. The harness casts the first affordable one. A
-   * tier with none listed casts the tier 2 set (no rank 30 technique exists before POW-M8-09B).
+   * tier with none listed casts the tier 2 set. Rank 30 (POW-M8-09B) is tier 4's par, so only
+   * tier 4 lists the third band.
    */
   spells?: { 1: string[]; 2: string[]; 3?: string[]; 4?: string[] };
 }
@@ -108,6 +109,8 @@ export const BUILDS: readonly Build[] = [
     spells: {
       1: ['technique.ember_bolt'],
       2: ['technique.ember_flame_ring', 'technique.ember_bolt'],
+      // Rank 30 is tier 4's par: Fire Field joins (POW-M8-09B).
+      4: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
     },
   },
   {
@@ -131,6 +134,7 @@ export const BUILDS: readonly Build[] = [
     spells: {
       1: ['technique.tide_splash'],
       2: ['technique.tide_undertow', 'technique.tide_splash'],
+      4: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
     },
   },
   {

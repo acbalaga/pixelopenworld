@@ -37,7 +37,10 @@ function expire(state: SimState): void {
 }
 
 /** The lanterns hung now in a region (this week's only). */
-export function liveLanterns(state: SimState, region: string = currentRegion(state)): HungLantern[] {
+export function liveLanterns(
+  state: SimState,
+  region: string = currentRegion(state),
+): HungLantern[] {
   const week = weekOf(state.worldTick);
   return state.lanterns.filter((l) => l.region === region && l.week === week);
 }

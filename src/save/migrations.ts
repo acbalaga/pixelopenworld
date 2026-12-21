@@ -948,6 +948,18 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     s.quay = newQuay();
     return { ...old, schema: 58, sim: serializeState(s) };
   },
+  /**
+   * 58 to 59 (POW-M8-09 part B): the third technique band. The ledger counts creatures picked from
+   * Hide, which bounds what Pickpocket made. A creature may carry `picked`, a Stoneskin status the
+   * hits it has left, and a projectile the statuses it inflicts; absent means none. An older save
+   * has picked nothing.
+   */
+  58: (old) => {
+    const s = deserializeState(old.sim);
+    s.ledger.picks = {};
+    // The save keeps a copy of the ledger beside the sim, and the two must agree.
+    return { ...old, schema: 59, ledger: { ...old.ledger, picks: {} }, sim: serializeState(s) };
+  },
 };
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

@@ -2,6 +2,7 @@ import { patrolFloor } from '../patrol/state';
 import { duelFloor } from '../duel';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
 import { COMBAT as C } from '../../content/balance/combat';
+import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
 import { ATTACKS, type AttackDef, WEAPONS } from '../../content/combat/attacks';
 import { emit } from '../kernel/events';
@@ -232,6 +233,18 @@ export interface HitInfo {
   crit?: boolean;
   /** Count the target as staggered for the damage bonus. */
   asStaggered?: boolean;
+  /** Statuses the hit puts on the target (POW-M8-09B), applied by `thirdBandSystem`. */
+  inflict?: readonly { status: string; ticks?: number; staggeredPct?: number }[];
+}
+
+/** The melee families Counter Grip can catch: a blow struck in reach, not a bolt or an arrow. */
+const MELEE = new Set(['blades', 'heavy', 'polearms', 'unarmed', 'creature', 'shield']);
+
+/** Takes one status entry off a unit without the status module (which imports this one). */
+function dropStatus(state: SimState, who: EntityId, id: string): void {
+  const list = getComp(state.entities, who, 'statuses');
+  const i = list ? list.findIndex((s) => s.id === id) : -1;
+  if (list && i >= 0) list.splice(i, 1);
 }
 
 /** Applies one hit to `dst`: i-frames, perfect dodge, damage, stagger, knockback, hit pause, death. */
@@ -267,6 +280,45 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const wasStaggered = f.state === 'stagger';
   const mid = centerPx(state, dst) ?? { x: 0, y: 0 };
 
+  // Counter Grip (POW-M8-09B): a melee blow taken in the stance is caught. No damage; the attacker
+  // is thrown back and Dazed (`thirdBandSystem` reads `caught`).
+  if (h.src !== dst && MELEE.has(h.tag) && hasStatus(state, dst, 'gripping')) {
+    dropStatus(state, dst, 'gripping');
+    const sp = getComp(e, h.src, 'pos');
+    const sm = centerPx(state, h.src);
+    if (sp && sm) {
+      const dx = sm.x - mid.x;
+      const dy = sm.y - mid.y;
+      const l = len({ x: dx, y: dy }) || 1;
+      const per = (TB.counterGrip.throwPx * SUBPX) / C.knockTicks;
+      e.comps.knock[h.src] = {
+        x: Math.round((dx / l) * per),
+        y: Math.round((dy / l) * per),
+        ttl: C.knockTicks,
+      };
+    }
+    const sf = getComp(e, h.src, 'fighter');
+    if (sf && sf.state === 'attack') {
+      sf.state = 'idle';
+      sf.t = 0;
+      sf.atk = null;
+      sf.dv = { x: 0, y: 0 };
+    }
+    pools.lastCombat = state.tick;
+    emit(state.events, { type: 'caught', who: dst, src: h.src });
+    return;
+  }
+  // Stoneskin (POW-M8-09B): the hit is absorbed whole while it has hits left.
+  if (h.src !== dst && hasStatus(state, dst, 'stoneskin')) {
+    const entry = getComp(e, dst, 'statuses')?.find((s) => s.id === 'stoneskin');
+    const left = (entry?.n ?? TB.stoneskin.hits) - 1;
+    if (entry) entry.n = left;
+    if (left <= 0) dropStatus(state, dst, 'stoneskin');
+    pools.lastCombat = state.tick;
+    emit(state.events, { type: 'absorbed', who: dst, src: h.src, left: Math.max(0, left) });
+    return;
+  }
+
   // A raised guard turns a frontal hit: a parry if it was raised just before, a guard break from
   // a heavy weapon, else a block that costs Stamina. With no Stamina left it fails.
   let through = 100;
@@ -296,7 +348,10 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const roll =
     nextU32(state.rng.combat) % 100 <
     C.crit.chancePct + modAdd(activeMods(state, h.src), 'critPct');
-  const crit = roll || h.crit === true;
+  // Riposte (POW-M8-09B): the first attack in the window after a perfect dodge is a crit.
+  const riposte = h.src !== dst && hasStatus(state, h.src, 'riposte');
+  if (riposte) dropStatus(state, h.src, 'riposte');
+  const crit = roll || h.crit === true || riposte;
   // Pestward: more damage to creatures of a tier. The mod's `arg` is the tier.
   const tierPct = 100 + modPct(activeMods(state, h.src), 'tierDamagePct', String(cb?.tier ?? 0));
   const prop = Math.floor(
@@ -335,6 +390,7 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     heavy: h.heavy,
     tag: h.tag,
     ...(h.elem ? { elem: h.elem, applies: h.applies === true } : {}),
+    ...(h.inflict && !blocked ? { inflict: h.inflict } : {}),
   });
   if (blocked) emit(state.events, { type: 'blocked', who: dst, src: h.src, amount });
   // Drain: the caster is healed for a share of what the hit did.
@@ -503,6 +559,13 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
   const weaponPower = cb.power;
   for (const { id } of chosen) {
     f.hit.push(id);
+    // Cyclone draws in only what is small enough; the rest it only strikes.
+    const big =
+      def.pullMaxBodyPx !== undefined &&
+      Math.max(
+        (getComp(state.entities, id, 'body')?.w ?? 0) / SUBPX,
+        (getComp(state.entities, id, 'body')?.h ?? 0) / SUBPX,
+      ) > def.pullMaxBodyPx;
     dealDamage(state, id, {
       src: who,
       from: me,
@@ -510,7 +573,7 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
       rank: cb.skillRank,
       mult: def.mult,
       stagger: def.stagger,
-      knock: def.knock,
+      knock: big ? 0 : def.knock,
       element: 100,
       heavy: def.heavy === true,
       // A spell pays XP to its element, a blow to its weapon family.
@@ -520,6 +583,7 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
       ...(def.drain ? { drain: def.drain } : {}),
       ...(def.crit ? { crit: true } : {}),
       ...(def.lastHitStaggers && lastHit ? { asStaggered: true } : {}),
+      ...(def.inflict ? { inflict: def.inflict } : {}),
     });
   }
 }

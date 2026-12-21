@@ -69,7 +69,6 @@ export function extraOf(s: ItemStack): StackExtra {
   return out;
 }
 
-
 /** A new bag, with the starter kit worn and carried. */
 export function newInventory(): Inventory {
   const inv: Inventory = {

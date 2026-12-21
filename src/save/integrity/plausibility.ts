@@ -136,6 +136,11 @@ export function plausibility(v: View): Reason[] {
   const e = ledger.coinEarned;
   if ((e.loot ?? 0) > loot)
     fail('COIN_IMPLAUSIBLE', `loot ${e.loot} from kills worth at most ${loot}`);
+  // Pickpocket (POW-M8-09B): each pick rolls a creature's drop table once, as a kill does.
+  let picked = 0;
+  for (const [c, n] of Object.entries(ledger.picks ?? {})) picked += n * maxCoinPerKill(c);
+  if ((e.pickpocket ?? 0) > picked)
+    fail('COIN_IMPLAUSIBLE', `pickpocket ${e.pickpocket} from picks worth at most ${picked}`);
   if ((e.chest ?? 0) > CHEST_COIN_TOTAL)
     fail('COIN_IMPLAUSIBLE', `chests ${e.chest}, all chests hold ${CHEST_COIN_TOTAL}`);
   // SALE_RATE. Every shopkeeper holds a purse, so lifetime sale coin cannot pass what the purses

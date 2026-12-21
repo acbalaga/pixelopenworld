@@ -10,6 +10,7 @@ import { SUBPX } from '../kernel/fixed';
 import { takeArrows, tierDamagePct } from '../quiver';
 import type { SimState } from '../state';
 import { FIXTURES } from '../../content/world/fixtures';
+import { hasStatus } from '../mods';
 
 /** Bolt radius in px: how close to a body center counts as a hit. */
 const HIT_RADIUS = 6;
@@ -59,6 +60,7 @@ export function launchProjectile(
       element: proj.element,
       ...(def.applies ? { applies: true } : {}),
       ...(def.drain ? { drain: def.drain } : {}),
+      ...(def.inflict ? { inflict: def.inflict } : {}),
     });
     emit(state.events, { type: 'projectileLaunched', id, owner });
   }
@@ -113,6 +115,17 @@ export function projectileSystem(state: SimState): void {
     for (const target of foes(state, pr.team)) {
       const c = centerPx(state, target);
       if (!c || len({ x: c.x - here.x, y: c.y - here.y }) > HIT_RADIUS) continue;
+      // Reflect (POW-M8-09B): a raised shield turns the bolt back at its source, now the shield's.
+      if (hasStatus(state, target, 'reflecting')) {
+        const tf = getComp(state.entities, target, 'fighter');
+        pr.vx = -pr.vx;
+        pr.vy = -pr.vy;
+        pr.team = tf?.team ?? pr.team;
+        pr.owner = target;
+        pr.ttl = Math.max(pr.ttl, 12);
+        emit(state.events, { type: 'reflected', who: target, id });
+        break;
+      }
       const owner = getComp(state.entities, pr.owner, 'combatant');
       dealDamage(state, target, {
         src: pr.owner,
@@ -128,6 +141,7 @@ export function projectileSystem(state: SimState): void {
         elem: pr.element,
         applies: pr.applies === true,
         ...(pr.drain ? { drain: pr.drain } : {}),
+        ...(pr.inflict ? { inflict: pr.inflict } : {}),
       });
       destroy(state.entities, id);
       break;

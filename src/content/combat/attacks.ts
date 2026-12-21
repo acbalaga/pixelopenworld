@@ -1,3 +1,6 @@
+import { TECHNIQUE_BALANCE as TB } from '../balance/techniques';
+import type { StatusId } from './statuses';
+
 /** Attack and technique data. Hitboxes are shapes in the attacker's aim frame, active on listed ticks. */
 
 /** A hit region. Measured from the attacker's feet, along the aim vector. All px. */
@@ -50,6 +53,13 @@ export interface AttackDef {
   crit?: true;
   /** Heavy hits add to hit pause. */
   heavy?: boolean;
+  /**
+   * Statuses a landed hit puts on the target (POW-M8-09B), for `ticks` (the status's own length
+   * when absent). `staggeredPct` lengthens it on a target that was Staggered (Rend).
+   */
+  inflict?: readonly { status: StatusId; ticks?: number; staggeredPct?: number }[];
+  /** With `pull`: only units no wider or taller than this many px are drawn in (Cyclone). */
+  pullMaxBodyPx?: number;
 }
 
 export const ATTACKS: Readonly<Record<string, AttackDef>> = {
@@ -611,6 +621,95 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 6,
     shape: { kind: 'arc', reach: 22, cos256: 100 },
     crit: true,
+  },
+  // ---- The third band, rank 30 (POW-M8-09 part B, design/14 section 5) ----
+  /** Blades 30: a drawing cut. Bleeding, twice as long on a Staggered target. */
+  'technique.blades_rend': {
+    id: 'technique.blades_rend',
+    family: 'blades',
+    windup: 5,
+    active: 3,
+    recover: 8,
+    mult: 130,
+    stagger: 8,
+    knock: 4,
+    shape: { kind: 'arc', reach: 26, cos256: 100 },
+    inflict: [
+      { status: 'bleeding', ticks: TB.rend.bleedTicks, staggeredPct: TB.rend.staggeredPct },
+    ],
+  },
+  /** Heavy Arms 30: a slam that runs a shockwave along a line. Dazed; a heavy hit breaks a guard. */
+  'technique.heavy_quake': {
+    id: 'technique.heavy_quake',
+    family: 'heavy',
+    windup: 12,
+    active: 4,
+    recover: 14,
+    mult: 200,
+    stagger: 20,
+    knock: 8,
+    shape: { kind: 'line', reach: 80, halfWidth: 10 },
+    pierce: true,
+    heavy: true,
+    inflict: [{ status: 'dazed', ticks: TB.quake.dazedTicks }],
+  },
+  /** Polearms 30: the sweep the vault lands in. */
+  'technique.polearms_vault': {
+    id: 'technique.polearms_vault',
+    family: 'polearms',
+    windup: 4,
+    active: 3,
+    recover: 10,
+    mult: 140,
+    stagger: 12,
+    knock: 20,
+    shape: { kind: 'circle', radius: 30 },
+    pierce: true,
+  },
+  /** Archery 30: a heavy arrow that roots. Charges like Aimed Shot. */
+  'technique.archery_pinning': {
+    id: 'technique.archery_pinning',
+    family: 'archery',
+    windup: 12,
+    active: 1,
+    recover: 10,
+    mult: 160,
+    stagger: 14,
+    knock: 4,
+    shape: { kind: 'line', reach: 0, halfWidth: 0 },
+    projectile: { speed: 6, ttl: 36, element: 'archery' },
+    inflict: [{ status: 'rooted', ticks: TB.pinning.rootedTicks }],
+  },
+  /** Tide 30: wraps a target in water. Wet and Rooted for a moment. */
+  'technique.tide_bubble': {
+    id: 'technique.tide_bubble',
+    family: 'magic',
+    windup: 8,
+    active: 1,
+    recover: 10,
+    mult: 50,
+    stagger: 0,
+    knock: 0,
+    shape: { kind: 'line', reach: 0, halfWidth: 0 },
+    projectile: { speed: 5, ttl: 30, element: 'tide' },
+    applies: true,
+    inflict: [{ status: 'rooted', ticks: TB.bubble.rootedTicks }],
+  },
+  /** Gale 30: a whirlwind that draws small units to the caster. */
+  'technique.gale_cyclone': {
+    id: 'technique.gale_cyclone',
+    family: 'magic',
+    windup: 10,
+    active: 3,
+    recover: 12,
+    mult: 70,
+    stagger: 6,
+    knock: 30,
+    shape: { kind: 'circle', radius: 56 },
+    pierce: true,
+    pull: true,
+    pullMaxBodyPx: TB.cyclone.maxBodyPx,
+    element: 'gale',
   },
   /** A common creature's swipe. Telegraph of 12 ticks is 400 ms, above the 350 ms tier 1 minimum. */
   'attack.creature_swipe': {

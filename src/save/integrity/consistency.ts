@@ -62,6 +62,7 @@ const COIN_SOURCES = [
   'stall',
   'tip',
   'patrol',
+  'pickpocket',
   'buyOrder',
   'buyOrderPremium',
   'marketRefund',
@@ -111,24 +112,26 @@ const ITEM_SOURCES = [
   'routine',
   // A Patrol kill's common drops (M7-06).
   'patrol',
+  // One roll of a creature's drop table from Hide (POW-M8-09B).
+  'pickpocket',
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */
 const dialogueRenown = (): number =>
   Object.values(dialogueTable()).reduce(
-  (n, d) =>
-    n +
-    Object.values(d.nodes).reduce(
-      (m, node) =>
-        m +
-        [...(node.do ?? []), ...(node.choices ?? []).flatMap((c) => c.do ?? [])].reduce(
-          (k, e) => k + ('renown' in e ? e.renown : 0),
-          0,
-        ),
-      0,
-    ),
-  0,
-);
+    (n, d) =>
+      n +
+      Object.values(d.nodes).reduce(
+        (m, node) =>
+          m +
+          [...(node.do ?? []), ...(node.choices ?? []).flatMap((c) => c.do ?? [])].reduce(
+            (k, e) => k + ('renown' in e ? e.renown : 0),
+            0,
+          ),
+        0,
+      ),
+    0,
+  );
 
 /**
  * A standing request as the generator makes it: one solution of one step, inside its caps. The
@@ -563,6 +566,7 @@ export function consistency(v: View): Reason[] {
     [ledger.coinSpent, COIN_SINKS, null],
     [ledger.xpEarned, null, SKILLS],
     [ledger.kills, null, creatureTable()],
+    [ledger.picks ?? {}, null, creatureTable()],
     [ledger.itemsSold, null, ITEMS],
     [ledger.crafts, null, RECIPES],
   ];

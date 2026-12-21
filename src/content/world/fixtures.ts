@@ -799,15 +799,13 @@ const LIST: readonly FixtureDef[] = [
  * One chest for each manual (M4-15), named for the manual: `fixture.chest_manual_lunge`. They are
  * stand-ins on the slice map until POW-M4-11 and POW-M4-21 move each to its place in the region.
  */
-const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => !m.via).map(
-  (m) => ({
-    kind: `fixture.chest_${m.id.replace(/^item\./, '')}`,
-    type: 'chest',
-    sprite: 'prop.chest',
-    size: 12,
-    loot: { items: [{ item: m.id, qty: 1 }] },
-  }),
-);
+const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => !m.via).map((m) => ({
+  kind: `fixture.chest_${m.id.replace(/^item\./, '')}`,
+  type: 'chest',
+  sprite: 'prop.chest',
+  size: 12,
+  loot: { items: [{ item: m.id, qty: 1 }] },
+}));
 
 /** Every fixture kind. */
 export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries(

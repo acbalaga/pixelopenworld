@@ -291,6 +291,16 @@ export function ledgerRules(v: View): Reason[] {
       fail('LOOT_WITHOUT_KILL', `${item} x${n} from ${kills} kills of ${from.join(', ')}`);
   }
 
+  // Pickpocket (POW-M8-09B): items taken need picks of something that drops them, in numbers one
+  // roll of the table each could give.
+  for (const [item, n] of Object.entries(ledger.itemsMade.pickpocket ?? {})) {
+    const from = droppedBy(item);
+    const picks = from.reduce((a, c) => a + (ledger.picks?.[c] ?? 0), 0);
+    const most = from.reduce((a, c) => a + (ledger.picks?.[c] ?? 0) * maxItemPerKill(c, item), 0);
+    if (n > 0 && (picks === 0 || n > most))
+      fail('LOOT_WITHOUT_KILL', `${item} x${n} picked from ${picks} picks of ${from.join(', ')}`);
+  }
+
   // Requests: a finished request paid out exactly its reward, and its kill steps were met. A
   // standing request is made at the board, so its reward is counted in `requestRewards` as it is
   // paid, and that tally is bounded by what a board can post.

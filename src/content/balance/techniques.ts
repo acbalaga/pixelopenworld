@@ -26,6 +26,40 @@ export const TECHNIQUE_BALANCE = {
   lightFeetTicks: 2,
   /** Scatter: arrows in the volley and the angle between them, in degrees. */
   scatter: { arrows: 3, spreadDeg: 16 },
+  // ---- The third band, rank 30 (POW-M8-09 part B, design/14 section 5) ----
+  /** Rend: Bleeding ticks, and the percent it lasts on a Staggered target. */
+  rend: { bleedTicks: 180, staggeredPct: 200 },
+  /** Quake: how long Dazed lasts on what the shockwave reaches. */
+  quake: { dazedTicks: 45 },
+  /** Vault: how far the leap goes (three tiles) and the invulnerable ticks in the air. */
+  vault: { px: 48, iframes: 10 },
+  /** Pinning Shot: how long Rooted lasts. */
+  pinning: { rootedTicks: 90 },
+  /** Counter Grip: the stance's catch window, the throw distance and how long the thrown one is Dazed. */
+  counterGrip: { ticks: 24, throwPx: 36, dazedTicks: 60 },
+  /** Reflect: how long the raised shield turns projectiles. */
+  reflect: { ticks: 30 },
+  /** Riposte: after a perfect dodge, the first attack inside this window is a crit. */
+  riposte: { ticks: 30 },
+  /** Fire Field: radius, how long it burns, and how far ahead of the caster it is set. */
+  fireField: { radius: 30, ticks: 180, ahead: 40 },
+  /** Bubble: how long Rooted holds the wrapped target. */
+  bubble: { rootedTicks: 45 },
+  /** Cyclone: units no larger than this many px across are pulled in. */
+  cyclone: { maxBodyPx: 16 },
+  /** Stoneskin: hits absorbed, how long it holds, and the move speed change while it does. */
+  stoneskin: { hits: 2, ticks: 300, speedPct: -30 },
+  /** Cleanse: Health healed, and the radius in which companions are cleansed too. */
+  cleanse: { heal: 15, radius: 64 },
+  /** Echo: how long the mark lasts, and the percent of the next hit dealt again. */
+  echo: { ticks: 240, pct: 50 },
+  /** Pickpocket: how close the creature must be, px. */
+  pickpocket: { reachPx: 24 },
+  /**
+   * Rally: radius of the song, and the chance in percent that each Traveler near the player in a
+   * town square tips when it ends. A tip is `tipCoin`, inside Performance's daily tip cap.
+   */
+  rally: { radius: 80, tipPct: 25, tipCoin: 3 },
   /** Busker (M3-08) makes songs last this much longer. Reserved for that ticket's Path. */
   buskerPct: 50,
 } as const;

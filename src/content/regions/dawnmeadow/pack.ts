@@ -53,7 +53,11 @@ export const PACK: RegionPack = {
     roamers: ROAMERS,
     feeds: FEEDS,
   },
-  spawners: { ...zoneSpawners('roster.dm_', DAWNMEADOW_CREATURES), ...dungeonSpawners(), ...MEADOW_SPAWNERS },
+  spawners: {
+    ...zoneSpawners('roster.dm_', DAWNMEADOW_CREATURES),
+    ...dungeonSpawners(),
+    ...MEADOW_SPAWNERS,
+  },
   requests: { ...FIRST_MAP_REQUESTS, ...authoredDefs() },
   threads: THREADS,
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
