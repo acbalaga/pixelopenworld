@@ -2,6 +2,7 @@ import { FISH, type Water } from '../fishing/fish';
 import { PIECES } from '../furniture/pieces';
 import { DISH_RECIPES } from './dishes';
 import { TIER34_GEAR_RECIPES } from './gearTier34';
+import { TIER34_POTION_RECIPES } from './consumablesTier34';
 import type { NodeDef, RecipeDef } from './types';
 
 type Ing = readonly [item: string, qty?: number];
@@ -323,6 +324,7 @@ const LIST: readonly RecipeDef[] = [
   // Cooking in full (M6-04): 85 dishes from the dish table, at the pot and the oven.
   ...DISH_RECIPES,
   ...TIER34_GEAR_RECIPES,
+  ...TIER34_POTION_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is found by trying its materials at the bench or loom.
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the

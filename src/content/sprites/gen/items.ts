@@ -1504,6 +1504,57 @@ const BASE_ICONS: readonly SpriteDef[] = [
     line(im, 0, 7, 2, 11, CREAM[3]);
     im.set(1, 6, CREAM[3]);
   }),
+  // Tier 3 and 4 potions (design/14 section 4): a banded jug at tier 3, a cut decanter at tier 4.
+  ...(
+    [
+      ['potion_health_l', FIRE],
+      ['potion_stamina_l', LEAF],
+      ['potion_focus_l', WATER],
+      ['potion_ward_l', STONE],
+      ['potion_clarity_l', VIOLET],
+    ] as const
+  ).map(([n, c]) =>
+    icon(n, (im) => {
+      im.rect(5, 0, 6, 0, WOOD[2]);
+      im.rect(5, 1, 6, 3, c[3]);
+      im.rect(2, 4, 9, 10, c[2]);
+      im.rect(2, 4, 9, 4, c[3]);
+      im.rect(2, 10, 9, 10, c[1]);
+      im.rect(2, 7, 9, 7, WOOD[2]);
+      im.set(10, 5, METAL[2]);
+      im.set(11, 6, METAL[2]);
+      im.set(10, 8, METAL[2]);
+      im.set(11, 7, METAL[2]);
+    }),
+  ),
+  ...(
+    [
+      ['potion_health_xl', FIRE],
+      ['potion_stamina_xl', LEAF],
+      ['potion_focus_xl', WATER],
+      ['potion_ward_xl', STONE],
+      ['potion_vigor_xl', GOLD],
+    ] as const
+  ).map(([n, c]) =>
+    icon(n, (im) => {
+      im.rect(5, 0, 6, 1, GOLD[3]);
+      im.rect(4, 2, 7, 2, METAL[3]);
+      for (let y = 3; y <= 10; y++) {
+        const half = y <= 6 ? y - 1 : 12 - y;
+        im.rect(6 - half, y, 5 + half, y, c[2]);
+        im.set(6 - half, y, c[3]);
+        im.set(5 + half, y, c[1]);
+      }
+    }),
+  ),
+  icon('burn_salve', (im) => {
+    im.rect(1, 4, 10, 5, GOLD[3]);
+    im.rect(1, 6, 10, 9, WATER[2]);
+    im.rect(1, 6, 10, 6, WATER[3]);
+    im.rect(1, 9, 10, 9, WATER[1]);
+    im.set(4, 7, FIRE[2]);
+    im.set(7, 8, FIRE[2]);
+  }),
   // Tier 3 and 4 materials (design/14 section 2, POW-M8-09 part A).
   chunkOre('cobalt_ore', STONE, COBALT),
   chunkOre('deepiron_ore', [16, 28, 17, 29], VIOLET, true),

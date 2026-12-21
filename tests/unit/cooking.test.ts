@@ -3,7 +3,7 @@ import { COOKING } from '../../src/content/balance/cooking';
 import { DIALOGUES, SHOPS } from '../support/content';
 import { CROP_LIST } from '../../src/content/farming/crops';
 import { ITEMS } from '../../src/content/items';
-import { ANIMAL_GOODS, COOKBOOKS, DISHES } from '../../src/content/items/dishes';
+import { ANIMAL_GOODS, COOKBOOKS, DISHES, TIER34_DISH_KEYS } from '../../src/content/items/dishes';
 import { RECIPES } from '../../src/content/items/recipes';
 import { STATIONS } from '../../src/content/items/stations';
 import { taughtBy } from '../../src/content/items/types';
@@ -30,6 +30,8 @@ import { plainFor, tamper } from '../support/saves';
 
 /** Cooking in full (POW-M6-04). */
 const COOKS = Object.values(RECIPES).filter((r) => r.craft === 'cooking');
+/** The M6-04 set: the cooking recipes before design/14 section 4 (POW-M8-09 part A). */
+const M604 = COOKS.filter((r) => !TIER34_DISH_KEYS.has(r.result.replace(/^item\./, '')));
 const ANIMAL = new Set(ANIMAL_GOODS);
 const animalDish = (r: (typeof COOKS)[number]): boolean =>
   r.ingredients.some((i) => ANIMAL.has(i.item));
@@ -59,16 +61,22 @@ function run(s: SimState, ticks: number): void {
 describe('the recipe set (M6-04)', () => {
   it('has 101 cooking recipes: 30 at tier 1, 31 at tier 2, 25 at tier 3 and 15 at tier 4', () => {
     // POW-M8-03B added the moss cake (tier 2), the dish that calms the Veiled Stag.
-    expect(COOKS).toHaveLength(101);
-    const at = (t: number): number => COOKS.filter((r) => r.tier === t).length;
+    expect(M604).toHaveLength(101);
+    const at = (t: number): number => M604.filter((r) => r.tier === t).length;
     expect([at(1), at(2), at(3), at(4)]).toEqual([30, 31, 25, 15]);
+    // POW-M8-09A added 12 tier 3 fish dishes and 10 tier 4 dishes, all by experiment.
+    const all = (t: number): number => COOKS.filter((r) => r.tier === t).length;
+    expect(COOKS).toHaveLength(123);
+    expect([all(3), all(4)]).toEqual([37, 25]);
+    for (const r of COOKS.filter((c) => !M604.includes(c)))
+      expect(r.learn, r.id).toBe('experiment');
     // The oven bakes bread, pies and roasts; the rest are at the pot.
     expect(STATIONS['fixture.oven']?.craft).toBe('cooking');
     expect(COOKS.filter((r) => r.station === 'fixture.oven').length).toBeGreaterThan(25);
   });
 
   it('learns about 60% by experiment, 20% taught, 10% bought and 10% found', () => {
-    const n = (l: string): number => COOKS.filter((r) => r.learn === l).length;
+    const n = (l: string): number => M604.filter((r) => r.learn === l).length;
     expect(n('experiment')).toBeGreaterThanOrEqual(55);
     expect(n('experiment')).toBeLessThanOrEqual(65);
     // Hesper's herb tea is taught by her in dialogue, as it was before M6-04.
@@ -78,7 +86,7 @@ describe('the recipe set (M6-04)', () => {
   });
 
   it('writes ten dishes of animal goods, which the pens of M6-03 supply', () => {
-    expect(COOKS.filter(animalDish)).toHaveLength(10);
+    expect(M604.filter(animalDish)).toHaveLength(10);
     for (const r of COOKS.filter(animalDish)) expect(r.learn, r.id).toBe('experiment');
   });
 

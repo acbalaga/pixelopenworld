@@ -7,6 +7,7 @@ import { FISH_ITEMS } from './fish';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from './furniture';
 import { FOOD_ITEMS } from './food';
 import { TIER34_GEAR } from './gearTier34';
+import { TIER34_POTIONS } from './consumablesTier34';
 import { MANUAL_ITEMS } from './manuals';
 import { MATERIAL_ITEMS } from './materials';
 import { AMMO_ITEMS } from './ammo';
@@ -39,6 +40,7 @@ const LIST: readonly ItemDef[] = [
   ...FURNITURE_ITEMS,
   ...PATTERN_BOOK_ITEMS,
   ...TIER34_GEAR,
+  ...TIER34_POTIONS,
 ];
 
 /** Things a crow likes (M4-20). Tagged here so the item tables stay as they were. */
