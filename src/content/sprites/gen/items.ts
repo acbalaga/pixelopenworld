@@ -362,6 +362,53 @@ function gem(name: string, c: Ramp): SpriteDef {
   });
 }
 
+/** Tier 3 and 4 ramps (POW-M8-09 part A). */
+const COBALT: Ramp = [12, 13, 14, 31];
+const DEEPIRON: Ramp = [16, 24, 17, 29];
+const PINE: Ramp = [8, 16, 1, 9];
+const LARCH: Ramp = [20, 5, 22, 47];
+const SHARK: Ramp = [16, 17, 29, 30];
+const GARNET: Ramp = [20, 40, 21, 42];
+const OPAL: Ramp = [21, 22, 26, 23];
+
+/** A rough chunk of ore with a vein across it (`thick` for the heavier tier 4 seam). */
+function chunkOre(name: string, rock: Ramp, vein: Ramp, thick = false): SpriteDef {
+  return icon(name, (im) => {
+    im.rect(2, 4, 9, 9, rock[2]);
+    im.rect(3, 3, 7, 3, rock[3]);
+    im.rect(9, 5, 10, 8, rock[1]);
+    im.rect(3, 10, 8, 10, rock[1]);
+    line(im, 3, 8, 9, 4, vein[2]);
+    line(im, 3, 9, 9, 5, vein[1]);
+    if (thick) line(im, 2, 7, 8, 3, vein[3]);
+    im.set(5, 6, vein[3]);
+  });
+}
+
+/** A deep essence: the orb in a stoppered round flask. */
+function deepEssence(name: string, c: Ramp): SpriteDef {
+  return icon(name, (im) => {
+    im.rect(5, 0, 6, 1, WOOD[2]);
+    im.rect(5, 2, 6, 2, STONE[3]);
+    disc(im, 6, 7, 4, STONE);
+    disc(im, 6, 7, 3, c);
+    im.set(4, 5, 3);
+  });
+}
+
+/** A true essence: a cut crystal of it, with a spark at the top. */
+function trueEssence(name: string, c: Ramp): SpriteDef {
+  return icon(name, (im) => {
+    for (let y = 1; y <= 10; y++) {
+      const half = y <= 5 ? y - 1 : 10 - y;
+      im.rect(6 - half, y, 5 + half, y, y <= 5 ? c[3] : c[1]);
+      im.rect(6 - half, y, 5, y, c[2]);
+    }
+    im.set(9, 1, GOLD[3]);
+    im.set(10, 2, GOLD[3]);
+  });
+}
+
 function mushroom(name: string, cap: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(5, 6, 6, 10, CREAM[3]);
@@ -444,6 +491,26 @@ function tallTree(name: string, leaf: Ramp, wood: Ramp): SpriteDef {
   return icon28(name, im);
 }
 
+/** A tall conifer (POW-M8-09 part A): stacked tiers of needles over a straight trunk. */
+function tallConifer(name: string, needles: Ramp, wood: Ramp): SpriteDef {
+  const im = new Img(28, 44);
+  im.rect(12, 26, 15, 40, wood[1]);
+  im.rect(12, 26, 13, 40, wood[2]);
+  im.rect(10, 38, 17, 41, wood[1]);
+  for (const [top, base] of [
+    [2, 14],
+    [9, 22],
+    [16, 30],
+  ] as const)
+    for (let y: number = top; y <= base; y++) {
+      const half = Math.floor(((y - top) * 12) / (base - top)) + 1;
+      im.rect(14 - half, y, 13 + half, y, needles[2]);
+      im.rect(14 - half, y, 13, y, needles[3]);
+      if (y === base) im.rect(14 - half, y, 13 + half, y, needles[1]);
+    }
+  return icon28(name, im);
+}
+
 /** What is left of a tall tree: a knee-high stump with a cut face. */
 function tallStump(name: string, wood: Ramp): SpriteDef {
   const im = new Img(28, 44);
@@ -463,6 +530,10 @@ const BASE_ICONS: readonly SpriteDef[] = [
   tallTree('node_ash_tall', [LEAF[0], LEAF[2], LEAF[3], GOLD[3]], STONE),
   tallStump('node_stump_oak', WOOD),
   tallStump('node_stump_ash', STONE),
+  tallConifer('node_pine_tall', [8, 8, 9, 16], [4, 1, 16, 5]),
+  tallConifer('node_larch_tall', [9, 10, 11, 47], LARCH),
+  tallStump('node_stump_pine', [4, 1, 16, 5]),
+  tallStump('node_stump_larch', LARCH),
   icon('dagger_wood', (im) => {
     line(im, 8, 3, 5, 7, WOOD[2]);
     line(im, 9, 4, 6, 8, WOOD[1]);
@@ -1028,6 +1099,36 @@ const BASE_ICONS: readonly SpriteDef[] = [
       im.rect(x, y, x + 1, y + 1, RUST[2]);
     im.set(7, 4, STEEL[2]);
   }),
+  // Tier 3 and 4 veins, seams and vents (POW-M8-09 part A).
+  ...(
+    [
+      ['node_vein_cobalt', COBALT],
+      ['node_vein_deepiron', VIOLET],
+    ] as const
+  ).map(([n, c]) =>
+    icon(n, (im) => {
+      im.rect(1, 3, 10, 10, STONE[1]);
+      im.rect(2, 2, 9, 3, STONE[2]);
+      im.rect(1, 3, 3, 8, STONE[2]);
+      line(im, 3, 9, 9, 3, c[2]);
+      line(im, 4, 9, 10, 3, c[1]);
+      im.set(6, 6, c[3]);
+    }),
+  ),
+  icon('node_seam_coal', (im) => {
+    im.rect(1, 3, 10, 10, STONE[2]);
+    im.rect(2, 2, 9, 3, STONE[3]);
+    im.rect(1, 5, 10, 6, 1);
+    im.rect(1, 8, 10, 8, 16);
+  }),
+  icon('node_vent_ember', (im) => {
+    im.rect(1, 5, 10, 10, STONE[1]);
+    im.rect(2, 4, 9, 5, STONE[2]);
+    im.rect(4, 5, 7, 7, FIRE[1]);
+    im.rect(5, 5, 6, 6, FIRE[3]);
+    im.set(5, 2, STONE[3]);
+    im.set(6, 1, STONE[3]);
+  }),
   icon('node_vein_spent', (im) => {
     im.rect(1, 5, 10, 10, STONE[1]);
     im.rect(2, 4, 9, 5, STONE[2]);
@@ -1167,6 +1268,53 @@ const BASE_ICONS: readonly SpriteDef[] = [
   orb('essence_tide', WATER),
   orb('essence_gale', CREAM),
   orb('essence_stone', STONE),
+  // Tier 3 and 4 materials (design/14 section 2, POW-M8-09 part A).
+  chunkOre('cobalt_ore', STONE, COBALT),
+  chunkOre('deepiron_ore', [16, 28, 17, 29], VIOLET, true),
+  ingot('cobalt_ingot', COBALT),
+  ingot('deepiron_ingot', DEEPIRON),
+  dust('sea_coal', [16, 16, 17, 28]),
+  icon('ember_coal', (im) => {
+    disc(im, 4, 7, 3, [1, 1, 16, 17]);
+    disc(im, 8, 6, 3, [1, 1, 16, 17]);
+    im.set(4, 7, FIRE[2]);
+    im.set(5, 8, FIRE[1]);
+    im.set(8, 5, FIRE[3]);
+    im.set(9, 6, FIRE[2]);
+    im.set(7, 7, FIRE[1]);
+  }),
+  log('black_pine_log', PINE, GOLD),
+  log('larch_log', LARCH, CREAM),
+  plank('black_pine_plank', PINE),
+  plank('larch_plank', LARCH),
+  bottle('pine_resin', GOLD, false),
+  fiber('sharkskin', SHARK),
+  cloth('sharkskin_leather', SHARK),
+  fiber('bear_hide', [32, 33, 34, 35]),
+  cloth('heavy_leather', [32, 33, 34, 35]),
+  fiber('hemp', [8, 9, 10, 44]),
+  fiber('spring_wool', ROSE),
+  cloth('heat_cloth', FIRE),
+  gem('sea_glass', LEAF),
+  gem('garnet', GARNET),
+  gem('fire_opal', OPAL),
+  orb('pearl', [2, 39, 3, 3]),
+  icon('rivets', (im) => {
+    for (const [x, y] of [
+      [2, 3],
+      [6, 2],
+      [3, 7],
+      [8, 6],
+    ] as const) {
+      im.rect(x, y, x + 2, y, DEEPIRON[3]);
+      im.rect(x + 1, y + 1, x + 1, y + 3, DEEPIRON[1]);
+    }
+  }),
+  ring('brass_fittings', GOLD, BRONZE),
+  ...(['ember', 'tide', 'gale', 'stone'] as const).flatMap((e, k) => {
+    const c = [FIRE, WATER, CREAM, STONE][k] as Ramp;
+    return [deepEssence(`essence_${e}_deep`, c), trueEssence(`essence_${e}_true`, c)];
+  }),
   icon('roast_meat', (im) => {
     disc(im, 6, 6, 3, WOOD);
     im.rect(3, 5, 8, 7, WOOD[2]);

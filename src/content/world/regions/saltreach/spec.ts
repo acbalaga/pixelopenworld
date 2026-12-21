@@ -34,6 +34,7 @@ import { SR_SINGULAR_SITES } from '../../../pois/saltreachSingularSites';
 import { BELL_BUOY, SR_MINI_MOUTHS } from '../../dungeons/saltreachMinis';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
+import { SALTREACH_CLUSTERS } from './clusters';
 
 /*
  * Saltreach (POW-M8-04 part A, regions/03-saltreach). 12 x 12 chunks. This file is authoritative
@@ -284,6 +285,8 @@ const placements: Placement[] = [
   stamp('serpent_back', { x: 300, y: 330 }),
   stamp('far_lantern', { x: 372, y: 300 }),
   stamp('far_furnace', { x: 244, y: 2 }),
+  // A node cluster in every land chunk that had no other discoverable (POW-M8-09 part A).
+  ...SALTREACH_CLUSTERS,
   // The sea (POW-M8-05 part C): its fishing shoals and the spawners of its creatures.
   ...SHOALS['saltreach']!.map((s) => ({ kind: 'node.fishing_sea', x: s.x, y: s.y })),
   ...SEA_SPAWNS['saltreach']!.map((s) => ({ kind: s.kind, x: s.x, y: s.y })),
@@ -511,52 +514,17 @@ function zones(): SpawnZone[] {
   return out;
 }
 
-/** Land chunks with no discoverable yet. Node clusters and the last POIs of POW-M8-10 only shrink it. */
+/** Land chunks with no discoverable yet. The last POIs of POW-M8-10 only shrink it. */
 export const SALTREACH_PENDING_DISCOVERABLES: readonly string[] = [
+  // The Wyrmstair pass, and Port Brine's town and harbor chunks: POW-M8-10's last POIs.
   '6,0',
-  '1,1',
-  '2,1',
-  '3,1',
-  '4,1',
-  '5,1',
-  '8,1',
-  '0,2',
-  '1,2',
-  '2,2',
-  '3,2',
-  '4,2',
-  '5,2',
-  '6,2',
-  '8,2',
-  '0,3',
-  '1,3',
-  '3,3',
   '4,3',
   '5,3',
   '6,3',
-  '7,3',
-  '0,4',
-  '1,4',
-  '2,4',
-  '3,4',
   '4,4',
-  '0,5',
-  '1,5',
-  '2,5',
   '4,5',
   '6,5',
   '7,5',
-  '0,6',
-  '1,6',
-  '2,6',
-  '3,6',
-  '4,6',
-  '5,6',
-  '6,6',
-  '0,7',
-  '1,7',
-  '1,8',
-  '2,8',
 ];
 
 export const SALTREACH: RegionSpec = {

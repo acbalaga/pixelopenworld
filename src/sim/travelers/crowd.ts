@@ -28,7 +28,8 @@ import {
 } from '../../content/balance/travelers';
 import { ITEMS } from '../../content/items';
 import { WORKERS } from '../../content/balance/automation';
-import { NODES, RECIPES } from '../../content/items/recipes';
+import { NODES, RECIPES, TIER34_NODES } from '../../content/items/recipes';
+import { TIER34_ITEMS } from '../../content/items/tier34';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from '../../content/items/furniture';
 import { FARMING_ITEMS } from '../../content/items/farming';
 import { DISH_ITEMS } from '../../content/items/dishes';
@@ -191,7 +192,10 @@ export function routeMinutes(from: number, to: number): number {
 // ---- Choosing ----
 
 // Hay by the pens (POW-M6-33) is for the player: no new Traveler activity, so they do not cut it.
-const nodeIds = Object.keys(NODES).filter((id) => id !== 'node.hay_meadow');
+// The tier 3 and 4 nodes and materials (POW-M8-09 part A) wait for the crowd across four regions
+// (POW-M8-10 part B): no new Traveler activity before then.
+const LATE_NODES = new Set(TIER34_NODES);
+const nodeIds = Object.keys(NODES).filter((id) => id !== 'node.hay_meadow' && !LATE_NODES.has(id));
 const nodeSkill = (id: string): number => skillIdx(`skill.${NODES[id]!.tag}`);
 const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
 // Travelers craft the recipe set they had before M6. They do not farm (POW-M6-02: no new
@@ -206,6 +210,7 @@ NEWER.add('item.thread_spool');
 for (const part of WORKERS.golemParts) NEWER.add(part);
 // The hanging lantern (POW-M8-02) is Whisperwood's: Travelers do not make it.
 NEWER.add('item.hanging_lantern');
+for (const i of TIER34_ITEMS) NEWER.add(i.id);
 const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );

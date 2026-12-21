@@ -97,6 +97,8 @@ export const SEA_CREATURES: readonly CreatureDef[] = [
     attacks: [{ attack: 'attack.bite', range: 26, cooldown: 54 }],
     drops: [
       drop('item.raw_meat', 80, 2, 3),
+      // Its hide is Saltreach's tier 3 leather (design/14 section 2).
+      drop('item.sharkskin', 75, 1, 2),
       drop('item.essence_tide', 30),
       drop('item.coin', 70, 8, 16),
     ],
