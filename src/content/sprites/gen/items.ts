@@ -208,10 +208,10 @@ function belt(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function pick(name: string, head: Ramp): SpriteDef {
+function pick(name: string, head: Ramp, grip?: Ramp): SpriteDef {
   return icon(name, (im) => {
-    line(im, 3, 10, 8, 3, WOOD[2]);
-    line(im, 4, 10, 9, 3, WOOD[1]);
+    line(im, 3, 10, 8, 3, grip ? grip[2] : WOOD[2]);
+    line(im, 4, 10, 9, 3, grip ? grip[1] : WOOD[1]);
     line(im, 2, 3, 6, 1, head[2]);
     line(im, 6, 1, 10, 4, head[2]);
     line(im, 2, 4, 6, 2, head[3]);
@@ -231,10 +231,10 @@ function axe(name: string, head: Ramp): SpriteDef {
   });
 }
 
-function sickle(name: string, blade: Ramp): SpriteDef {
+function sickle(name: string, blade: Ramp, grip?: Ramp): SpriteDef {
   return icon(name, (im) => {
-    line(im, 2, 10, 5, 6, WOOD[2]);
-    line(im, 3, 10, 6, 6, WOOD[1]);
+    line(im, 2, 10, 5, 6, grip ? grip[2] : WOOD[2]);
+    line(im, 3, 10, 6, 6, grip ? grip[1] : WOOD[1]);
     line(im, 5, 5, 6, 2, blade[2]);
     line(im, 6, 2, 9, 1, blade[3]);
     line(im, 9, 1, 10, 4, blade[2]);
@@ -364,9 +364,9 @@ function gem(name: string, c: Ramp): SpriteDef {
 
 /** Tier 3 and 4 ramps (POW-M8-09 part A). */
 const COBALT: Ramp = [12, 13, 14, 31];
-const DEEPIRON: Ramp = [16, 24, 17, 29];
+const DEEPIRON: Ramp = [16, 24, 25, 26];
 const PINE: Ramp = [8, 16, 1, 9];
-const LARCH: Ramp = [20, 5, 22, 47];
+const LARCH: Ramp = [20, 21, 22, 47];
 const SHARK: Ramp = [16, 17, 29, 30];
 const GARNET: Ramp = [20, 40, 21, 42];
 const OPAL: Ramp = [21, 22, 26, 23];
@@ -382,6 +382,49 @@ function chunkOre(name: string, rock: Ramp, vein: Ramp, thick = false): SpriteDe
     line(im, 3, 9, 9, 5, vein[1]);
     if (thick) line(im, 2, 7, 8, 3, vein[3]);
     im.set(5, 6, vein[3]);
+  });
+}
+
+/** A sword with a crossguard of its own color, so a tier 3 or 4 blade reads at a glance. */
+function swordGuarded(name: string, blade: Ramp, guard: Ramp): SpriteDef {
+  return icon(name, (im) => {
+    line(im, 10, 1, 4, 7, blade[2]);
+    line(im, 11, 2, 5, 8, blade[1]);
+    line(im, 9, 1, 4, 6, blade[3]);
+    line(im, 2, 6, 6, 10, guard[2]);
+    line(im, 3, 6, 6, 9, guard[3]);
+    line(im, 4, 8, 1, 11, WOOD[1]);
+  });
+}
+
+/** A maul: a haft and a block head (POW-M8-09 part A tier lines). */
+function maulIcon(name: string, haft: Ramp, head: Ramp): SpriteDef {
+  return icon(name, (im) => {
+    line(im, 3, 10, 8, 4, haft[2]);
+    line(im, 4, 10, 9, 4, haft[1]);
+    im.rect(5, 0, 11, 4, head[2]);
+    im.rect(5, 0, 11, 0, head[3]);
+    im.rect(5, 4, 11, 4, head[1]);
+  });
+}
+
+function bowIcon(name: string, wood: Ramp, string: number): SpriteDef {
+  return icon(name, (im) => {
+    line(im, 5, 0, 9, 5, wood[2]);
+    line(im, 9, 5, 5, 11, wood[2]);
+    line(im, 6, 0, 10, 5, wood[3]);
+    line(im, 5, 0, 5, 11, string);
+  });
+}
+
+function wrapsIcon(name: string, c: Ramp): SpriteDef {
+  return icon(name, (im) => {
+    im.rect(2, 4, 9, 8, c[2]);
+    im.rect(2, 4, 9, 5, c[3]);
+    im.rect(2, 8, 9, 8, c[1]);
+    im.rect(4, 4, 4, 8, c[0]);
+    im.rect(7, 4, 7, 8, c[0]);
+    im.rect(9, 9, 10, 10, c[1]);
   });
 }
 
@@ -1268,6 +1311,199 @@ const BASE_ICONS: readonly SpriteDef[] = [
   orb('essence_tide', WATER),
   orb('essence_gale', CREAM),
   orb('essence_stone', STONE),
+  // Tier 3 and 4 gear (design/14 section 3, POW-M8-09 part A). The common line recolors its
+  // family's shape (a tier variant); each finer piece has a shape of its own.
+  swordGuarded('sword_cobalt', COBALT, GOLD),
+  swordGuarded('sword_deepiron', DEEPIRON, ROSE),
+  icon('cutlass', (im) => {
+    for (const [x, y] of [
+      [9, 1],
+      [9, 2],
+      [8, 3],
+      [8, 4],
+      [7, 5],
+      [6, 6],
+      [5, 7],
+    ] as const) {
+      im.set(x, y, COBALT[3]);
+      im.set(x + 1, y + 1, COBALT[2]);
+    }
+    im.rect(2, 7, 6, 7, GOLD[2]);
+    line(im, 4, 8, 2, 10, SHARK[1]);
+    im.set(3, 8, GOLD[3]);
+  }),
+  icon('oathblade', (im) => {
+    line(im, 11, 0, 4, 7, DEEPIRON[3]);
+    line(im, 11, 1, 5, 7, DEEPIRON[2]);
+    line(im, 10, 0, 4, 6, DEEPIRON[1]);
+    line(im, 2, 5, 6, 9, GOLD[2]);
+    line(im, 4, 8, 2, 10, WOOD[1]);
+    disc(im, 1, 10, 1, GARNET);
+  }),
+  maulIcon('maul_cobalt', PINE, COBALT),
+  maulIcon('maul_deepiron', LARCH, DEEPIRON),
+  icon('maul_anchor', (im) => {
+    line(im, 2, 10, 6, 6, WOOD[2]);
+    im.rect(6, 0, 7, 7, METAL[2]);
+    im.rect(4, 1, 9, 1, METAL[3]);
+    line(im, 3, 5, 6, 8, METAL[1]);
+    line(im, 10, 5, 7, 8, METAL[1]);
+    im.set(3, 4, METAL[3]);
+    im.set(10, 4, METAL[3]);
+    line(im, 1, 11, 4, 7, CREAM[2]);
+  }),
+  icon('maul_forge', (im) => {
+    line(im, 2, 11, 7, 5, LARCH[1]);
+    im.rect(4, 0, 11, 5, DEEPIRON[2]);
+    im.rect(4, 0, 11, 0, DEEPIRON[3]);
+    im.rect(4, 2, 11, 2, GOLD[2]);
+    im.rect(4, 4, 11, 4, GOLD[2]);
+    im.rect(4, 5, 11, 5, DEEPIRON[1]);
+  }),
+  spear('spear_cobalt', PINE, COBALT),
+  spear('spear_deepiron', LARCH, DEEPIRON),
+  icon('harpoon', (im) => {
+    line(im, 1, 11, 8, 4, PINE[2]);
+    line(im, 2, 11, 9, 4, PINE[3]);
+    im.rect(8, 1, 10, 3, COBALT[3]);
+    im.set(11, 0, COBALT[3]);
+    im.set(7, 2, COBALT[2]);
+    im.set(10, 5, COBALT[2]);
+    for (const [x, y] of [
+      [3, 7],
+      [4, 8],
+      [5, 7],
+      [6, 8],
+      [2, 8],
+      [3, 9],
+      [4, 10],
+      [1, 9],
+    ] as const)
+      im.set(x, y, CREAM[3]);
+  }),
+  icon('halberd', (im) => {
+    line(im, 1, 11, 9, 3, LARCH[2]);
+    line(im, 2, 11, 10, 3, LARCH[1]);
+    im.rect(10, 0, 11, 2, DEEPIRON[3]);
+    im.rect(5, 1, 8, 5, DEEPIRON[2]);
+    im.rect(5, 1, 6, 5, DEEPIRON[3]);
+    im.set(4, 2, DEEPIRON[1]);
+    im.set(4, 4, DEEPIRON[1]);
+  }),
+  bowIcon('bow_black_pine', PINE, CREAM[2]),
+  bowIcon('bow_larch', LARCH, ROSE[3]),
+  icon('bow_recurve', (im) => {
+    line(im, 6, 1, 9, 5, PINE[2]);
+    line(im, 9, 6, 6, 10, PINE[2]);
+    im.set(5, 0, SHARK[2]);
+    im.set(4, 1, SHARK[2]);
+    im.set(5, 11, SHARK[2]);
+    im.set(4, 10, SHARK[2]);
+    line(im, 5, 1, 5, 10, CREAM[3]);
+    im.rect(9, 5, 10, 6, SHARK[1]);
+  }),
+  icon('bow_horn', (im) => {
+    line(im, 4, 2, 8, 5, CREAM[3]);
+    line(im, 8, 6, 4, 9, CREAM[3]);
+    line(im, 5, 2, 9, 5, LARCH[1]);
+    line(im, 9, 6, 5, 9, LARCH[1]);
+    im.rect(8, 5, 10, 6, [32, 33, 34, 35][1] as number);
+    line(im, 4, 2, 4, 9, 2);
+  }),
+  wrapsIcon('wraps_sharkskin', SHARK),
+  wrapsIcon('wraps_heavy', [32, 33, 34, 35]),
+  icon('knuckle_bands', (im) => {
+    im.rect(1, 3, 10, 9, SHARK[2]);
+    im.rect(1, 3, 10, 4, SHARK[3]);
+    for (const x of [2, 5, 8]) {
+      im.rect(x, 2, x + 1, 5, COBALT[2]);
+      im.set(x, 2, COBALT[3]);
+    }
+  }),
+  icon('cestus_deepiron', (im) => {
+    im.rect(2, 5, 9, 10, [32, 33, 34, 35][2] as number);
+    im.rect(1, 1, 10, 5, DEEPIRON[2]);
+    im.rect(1, 1, 10, 1, DEEPIRON[3]);
+    for (const x of [2, 5, 8]) im.set(x, 3, GOLD[3]);
+  }),
+  // Shields.
+  shield('buckler_cobalt', COBALT, PINE),
+  shield('shield_kite', PINE, COBALT),
+  shield('shield_deepiron', [32, 33, 34, 35], DEEPIRON),
+  icon('shield_wall', (im) => {
+    im.rect(2, 0, 9, 11, LARCH[2]);
+    im.rect(2, 0, 3, 11, LARCH[3]);
+    im.rect(2, 2, 9, 2, DEEPIRON[2]);
+    im.rect(2, 9, 9, 9, DEEPIRON[2]);
+    disc(im, 6, 5, 1, DEEPIRON);
+  }),
+  // Caster cloth, light leather, heavy metal.
+  hood('hood_sailcloth', CREAM),
+  tunic('robe_sailcloth', CREAM),
+  skirt('skirt_sailcloth', CREAM),
+  hood('hood_heat', FIRE),
+  tunic('robe_heat', FIRE),
+  skirt('skirt_heat', FIRE),
+  hood('cap_sharkskin', SHARK),
+  tunic('jerkin_sharkskin', SHARK, false),
+  trousers('chaps_sharkskin', SHARK),
+  hood('cap_heavy', [32, 33, 34, 35]),
+  tunic('jerkin_heavy', [32, 33, 34, 35], false),
+  trousers('chaps_heavy', [32, 33, 34, 35]),
+  helm('helm_cobalt', COBALT, true),
+  mail('cuirass_cobalt', COBALT),
+  trousers('greaves_cobalt', COBALT),
+  helm('helm_deepiron', DEEPIRON, true),
+  mail('cuirass_deepiron', DEEPIRON),
+  trousers('greaves_deepiron', DEEPIRON),
+  // Accessories.
+  icon('ring_pearl', (im) => {
+    disc(im, 6, 7, 3, COBALT);
+    disc(im, 6, 7, 1, [0, 0, 0, 0]);
+    im.set(6, 7, null);
+    disc(im, 6, 3, 2, [2, 39, 3, 3]);
+  }),
+  charm('charm_sea_glass', LEAF),
+  icon('belt_rope', (im) => {
+    for (let x = 1; x <= 10; x++) im.set(x, 5 + (x % 2), CREAM[x % 2 === 0 ? 3 : 2]);
+    for (let x = 1; x <= 10; x++) im.set(x, 6 - (x % 2), CREAM[1]);
+    im.rect(4, 4, 7, 7, SHARK[2]);
+    line(im, 8, 7, 10, 10, CREAM[2]);
+  }),
+  ring('ring_garnet', GOLD, GARNET),
+  amulet('amulet_fire_opal', GOLD, OPAL),
+  icon('band_rivet', (im) => {
+    im.rect(0, 4, 11, 7, 33);
+    im.rect(0, 4, 11, 4, 34);
+    for (const x of [1, 4, 7, 10]) im.set(x, 6, DEEPIRON[3]);
+  }),
+  // Tools.
+  pick('pick_cobalt', COBALT, PINE),
+  pick('pick_deepiron', DEEPIRON, LARCH),
+  axe('axe_cobalt', COBALT),
+  axe('axe_deepiron', DEEPIRON),
+  sickle('sickle_cobalt', COBALT, PINE),
+  sickle('sickle_deepiron', DEEPIRON, LARCH),
+  rod('rod_black_pine', PINE),
+  rod('rod_larch', LARCH),
+  hammer('hammer_cobalt', COBALT),
+  hammer('hammer_deepiron', DEEPIRON),
+  icon('lantern_guarded', (im) => {
+    im.rect(5, 0, 6, 1, COBALT[2]);
+    im.rect(2, 2, 9, 2, COBALT[1]);
+    im.rect(2, 3, 9, 9, LEAF[3]);
+    im.rect(4, 4, 7, 8, FIRE[3]);
+    im.rect(2, 3, 2, 9, COBALT[2]);
+    im.rect(9, 3, 9, 9, COBALT[2]);
+    im.rect(2, 10, 9, 11, COBALT[1]);
+  }),
+  icon('climbing_pick', (im) => {
+    line(im, 2, 11, 7, 4, LARCH[2]);
+    line(im, 4, 2, 11, 5, DEEPIRON[2]);
+    line(im, 4, 1, 10, 4, DEEPIRON[3]);
+    line(im, 0, 7, 2, 11, CREAM[3]);
+    im.set(1, 6, CREAM[3]);
+  }),
   // Tier 3 and 4 materials (design/14 section 2, POW-M8-09 part A).
   chunkOre('cobalt_ore', STONE, COBALT),
   chunkOre('deepiron_ore', [16, 28, 17, 29], VIOLET, true),
@@ -1286,7 +1522,7 @@ const BASE_ICONS: readonly SpriteDef[] = [
   log('black_pine_log', PINE, GOLD),
   log('larch_log', LARCH, CREAM),
   plank('black_pine_plank', PINE),
-  plank('larch_plank', LARCH),
+  plank('larch_plank', GARNET),
   bottle('pine_resin', GOLD, false),
   fiber('sharkskin', SHARK),
   cloth('sharkskin_leather', SHARK),
@@ -1310,7 +1546,15 @@ const BASE_ICONS: readonly SpriteDef[] = [
       im.rect(x + 1, y + 1, x + 1, y + 3, DEEPIRON[1]);
     }
   }),
-  ring('brass_fittings', GOLD, BRONZE),
+  icon('brass_fittings', (im) => {
+    im.rect(1, 2, 5, 9, GOLD[2]);
+    im.rect(1, 2, 5, 2, GOLD[3]);
+    im.set(3, 4, GOLD[0]);
+    im.set(3, 7, GOLD[0]);
+    disc(im, 8, 4, 2, BRONZE);
+    im.set(8, 4, null);
+    disc(im, 9, 9, 1, GOLD);
+  }),
   ...(['ember', 'tide', 'gale', 'stone'] as const).flatMap((e, k) => {
     const c = [FIRE, WATER, CREAM, STONE][k] as Ramp;
     return [deepEssence(`essence_${e}_deep`, c), trueEssence(`essence_${e}_true`, c)];
