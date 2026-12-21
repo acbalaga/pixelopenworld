@@ -6,18 +6,24 @@
  * and 15), wearing the best gear of that tier the content has. A family that has no tier 2 weapon
  * yet wears its tier 1 one at both ranks.
  */
+/** The gear tiers a build can be dressed at. Tiers 3 and 4 are run by `--tier34` (POW-M8-09A). */
+export type SimTier = 1 | 2 | 3 | 4;
+
 export interface Build {
   id: string;
   label: string;
   /** The skill whose rank the build is run at. */
   skill: string;
   kind: 'weapon' | 'magic';
-  /** Main-hand weapon by tier (1, 2). Missing means bare hands. */
-  weapon?: { 1?: string; 2?: string };
+  /** Main-hand weapon by tier. Missing means bare hands. */
+  weapon?: Partial<Record<SimTier, string>>;
   /** What the character carries besides bread, by tier: mages carry Focus potions. */
-  potion?: { 1: string; 2: string };
-  /** Spells to learn and slot, best first, by tier. The harness casts the first affordable one. */
-  spells?: { 1: string[]; 2: string[] };
+  potion?: { 1: string; 2: string; 3?: string; 4?: string };
+  /**
+   * Spells to learn and slot, best first, by tier. The harness casts the first affordable one. A
+   * tier with none listed casts the tier 2 set (no rank 30 technique exists before POW-M8-09B).
+   */
+  spells?: { 1: string[]; 2: string[]; 3?: string[]; 4?: string[] };
 }
 
 export const BUILDS: readonly Build[] = [
@@ -26,35 +32,60 @@ export const BUILDS: readonly Build[] = [
     label: 'Blades (sword)',
     skill: 'skill.blades',
     kind: 'weapon',
-    weapon: { 1: 'item.sword_rusty', 2: 'item.sword_iron' },
+    weapon: {
+      1: 'item.sword_rusty',
+      2: 'item.sword_iron',
+      3: 'item.sword_cobalt',
+      4: 'item.sword_deepiron',
+    },
   },
   {
     id: 'polearms',
     label: 'Polearms (spear)',
     skill: 'skill.polearms',
     kind: 'weapon',
-    weapon: { 1: 'item.spear_ash', 2: 'item.spear_iron' },
+    weapon: {
+      1: 'item.spear_ash',
+      2: 'item.spear_iron',
+      3: 'item.spear_cobalt',
+      4: 'item.spear_deepiron',
+    },
   },
   {
     id: 'heavy',
     label: 'Heavy Arms (maul)',
     skill: 'skill.heavy',
     kind: 'weapon',
-    weapon: { 1: 'item.maul_oak', 2: 'item.maul_iron' },
+    weapon: {
+      1: 'item.maul_oak',
+      2: 'item.maul_iron',
+      3: 'item.maul_cobalt',
+      4: 'item.maul_deepiron',
+    },
   },
   {
     id: 'archery',
     label: 'Archery (bow)',
     skill: 'skill.archery',
     kind: 'weapon',
-    weapon: { 1: 'item.bow_short', 2: 'item.bow_long' },
+    weapon: {
+      1: 'item.bow_short',
+      2: 'item.bow_long',
+      3: 'item.bow_black_pine',
+      4: 'item.bow_larch',
+    },
   },
   {
     id: 'unarmed',
     label: 'Unarmed (cloth wraps)',
     skill: 'skill.unarmed',
     kind: 'weapon',
-    weapon: { 1: 'item.wraps_cloth', 2: 'item.wraps_leather' },
+    weapon: {
+      1: 'item.wraps_cloth',
+      2: 'item.wraps_leather',
+      3: 'item.wraps_sharkskin',
+      4: 'item.wraps_heavy',
+    },
   },
   {
     id: 'ember',
@@ -62,8 +93,18 @@ export const BUILDS: readonly Build[] = [
     skill: 'skill.ember',
     kind: 'magic',
     // Spell power follows the weapon in hand (no focus orb exists yet), so a mage carries a blade.
-    weapon: { 1: 'item.sword_rusty', 2: 'item.sword_iron' },
-    potion: { 1: 'item.potion_focus', 2: 'item.potion_focus_m' },
+    weapon: {
+      1: 'item.sword_rusty',
+      2: 'item.sword_iron',
+      3: 'item.sword_cobalt',
+      4: 'item.sword_deepiron',
+    },
+    potion: {
+      1: 'item.potion_focus',
+      2: 'item.potion_focus_m',
+      3: 'item.potion_focus_l',
+      4: 'item.potion_focus_xl',
+    },
     spells: {
       1: ['technique.ember_bolt'],
       2: ['technique.ember_flame_ring', 'technique.ember_bolt'],
@@ -75,8 +116,18 @@ export const BUILDS: readonly Build[] = [
     skill: 'skill.tide',
     kind: 'magic',
     // Spell power follows the weapon in hand (no focus orb exists yet), so a mage carries a blade.
-    weapon: { 1: 'item.sword_rusty', 2: 'item.sword_iron' },
-    potion: { 1: 'item.potion_focus', 2: 'item.potion_focus_m' },
+    weapon: {
+      1: 'item.sword_rusty',
+      2: 'item.sword_iron',
+      3: 'item.sword_cobalt',
+      4: 'item.sword_deepiron',
+    },
+    potion: {
+      1: 'item.potion_focus',
+      2: 'item.potion_focus_m',
+      3: 'item.potion_focus_l',
+      4: 'item.potion_focus_xl',
+    },
     spells: {
       1: ['technique.tide_splash'],
       2: ['technique.tide_undertow', 'technique.tide_splash'],
@@ -88,8 +139,18 @@ export const BUILDS: readonly Build[] = [
     skill: 'skill.stone',
     kind: 'magic',
     // Spell power follows the weapon in hand (no focus orb exists yet), so a mage carries a blade.
-    weapon: { 1: 'item.sword_rusty', 2: 'item.sword_iron' },
-    potion: { 1: 'item.potion_focus', 2: 'item.potion_focus_m' },
+    weapon: {
+      1: 'item.sword_rusty',
+      2: 'item.sword_iron',
+      3: 'item.sword_cobalt',
+      4: 'item.sword_deepiron',
+    },
+    potion: {
+      1: 'item.potion_focus',
+      2: 'item.potion_focus_m',
+      3: 'item.potion_focus_l',
+      4: 'item.potion_focus_xl',
+    },
     spells: { 1: ['technique.stone_fist'], 2: ['technique.stone_fist'] },
   },
 ];
@@ -98,7 +159,10 @@ export const BUILDS: readonly Build[] = [
  * What every build wears: nothing at tier 1 (a new character has no armor), and head, body and
  * legs of iron at tier 2, which is what the first map is meant to lead to.
  */
-export const ARMOR: Record<1 | 2, string[]> = {
+export const ARMOR: Record<SimTier, string[]> = {
   1: [],
   2: ['item.helm_iron', 'item.cuirass_iron', 'item.greaves_iron'],
+  // POW-M8-09A: the metal sets of tiers 3 and 4.
+  3: ['item.helm_cobalt', 'item.cuirass_cobalt', 'item.greaves_cobalt'],
+  4: ['item.helm_deepiron', 'item.cuirass_deepiron', 'item.greaves_deepiron'],
 };

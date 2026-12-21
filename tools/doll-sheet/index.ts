@@ -19,7 +19,10 @@ import {
   type DollSpec,
   type Height,
 } from '../../src/content/dolls/parts';
+import { TIER34_GEAR } from '../../src/content/items/gearTier34';
+import { EQUIP_SLOTS, type EquipSlot } from '../../src/content/items/types';
 import { SPRITES } from '../../src/content/sprites';
+import { dollWithGear } from '../../src/render/gearDoll';
 import { gridFromDef, TRANSPARENT } from '../../src/content/sprites/grid';
 import { PALETTE } from '../../src/content/sprites/palette';
 import { composeFrame } from '../../src/render/doll';
@@ -103,6 +106,37 @@ const groups: Group[] = [
     ],
   },
 ];
+
+/**
+ * The tier 3 and 4 gear (POW-M8-09A) as the doll wears it: one row per armor set (head, body and
+ * legs of one material, named by the id's last word), then one row per weapon or shield.
+ */
+const wearing = (items: string[]): Partial<DollSpec> => {
+  const eq = Object.fromEntries(EQUIP_SLOTS.map((k) => [k, null])) as Record<
+    EquipSlot,
+    { item: string } | null
+  >;
+  for (const id of items) {
+    const slot = TIER34_GEAR.find((g) => g.id === id)?.equip?.slot;
+    if (slot) eq[slot] = { item: id };
+  }
+  return dollWithGear(BASE, eq);
+};
+const armor = TIER34_GEAR.filter((g) => ['head', 'body', 'legs'].includes(g.equip?.slot ?? ''));
+const sets = [...new Set(armor.map((g) => g.id.split('_').at(-1) as string))];
+groups.push({
+  name: 'gear-tier34',
+  rows: [
+    ...sets.map((m) => {
+      const ids = armor.filter((g) => g.id.endsWith(`_${m}`)).map((g) => g.id);
+      return { label: `${m} set: ${ids.join(', ')}`, patch: wearing(ids) };
+    }),
+    ...TIER34_GEAR.filter((g) => g.equip?.doll?.mainHand || g.equip?.doll?.offHand).map((g) => ({
+      label: g.id,
+      patch: wearing([g.id]),
+    })),
+  ],
+});
 
 const OUT = 'docs/ops/doll-sheets';
 mkdirSync(OUT, { recursive: true });

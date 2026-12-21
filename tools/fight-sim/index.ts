@@ -9,6 +9,7 @@
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
+ *   --tier34      the tier 3 and 4 builds against the tier 3 roster (POW-M8-09A)
  *   --patrol      Patrol kills an hour for each Dawnmeadow zone (POW-M7-06)
  *   --start NAME  how fights begin: `engaged` (default, the par measure) or a temperament
  *                 (hostile, territorial, defensive, skittish, passive, curious)
@@ -23,6 +24,7 @@ import { fight, type FightResult, type FightStart } from './harness';
 import { BANDS, PAR_TIER, ROLES, STEP_OF, TARGETS } from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
+import { runTier34 } from './tier34';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -46,6 +48,16 @@ if (process.argv.includes('--patrol')) {
   runPatrol(
     Number(arg('--seeds') ?? 5),
     arg('--out') ?? 'reports/patrol-rates.json',
+    !process.argv.includes('--no-write'),
+  );
+  process.exit(0);
+}
+
+// Tier 3 and 4 mode (POW-M8-09A): the new gear curve against the tier 3 roster, then done.
+if (process.argv.includes('--tier34')) {
+  runTier34(
+    Number(arg('--seeds') ?? 10),
+    arg('--out') ?? 'reports/fight-sim-tier34.md',
     !process.argv.includes('--no-write'),
   );
   process.exit(0);

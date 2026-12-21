@@ -18,7 +18,7 @@ import type { TacticRule } from '../../src/sim/automationState';
 import { decide, newTacticsMemory } from '../../src/sim/tactics/decide';
 import { CREATURES } from '../../tests/support/content';
 import type { CreatureDef, Temperament } from '../../src/content/creatures/types';
-import { ARMOR, type Build } from './builds';
+import { ARMOR, type Build, type SimTier } from './builds';
 
 /**
  * How a fight begins. `engaged` is the par measure: the creatures are already on the avatar, so
@@ -56,7 +56,13 @@ export interface FightResult {
 export const MAX_SECONDS = 240;
 
 /** Dresses the avatar for a build at a tier's par rank. */
-export function dress(s: SimState, me: number, build: Build, tier: 1 | 2, rank: number): string[] {
+export function dress(
+  s: SimState,
+  me: number,
+  build: Build,
+  tier: SimTier,
+  rank: number,
+): string[] {
   const sk = s.entities.comps.skills[me]!;
   sk.points[build.skill] = rank;
   const weapon = build.weapon?.[tier];
@@ -81,7 +87,7 @@ export function dress(s: SimState, me: number, build: Build, tier: 1 | 2, rank: 
       inv.slots.findIndex((x) => x?.item === piece),
     );
   }
-  const spells = build.spells?.[tier] ?? [];
+  const spells = build.spells?.[tier] ?? build.spells?.[2] ?? [];
   spells.forEach((id, i) => {
     const t = TECHNIQUES[id]!;
     if (t.band <= rank) {
@@ -106,7 +112,7 @@ export function dress(s: SimState, me: number, build: Build, tier: 1 | 2, rank: 
  */
 export function fight(
   build: Build,
-  tier: 1 | 2,
+  tier: SimTier,
   rank: number,
   creature: string,
   seed: number,
@@ -136,7 +142,7 @@ export function fight(
 
 function fightOnce(
   build: Build,
-  tier: 1 | 2,
+  tier: SimTier,
   rank: number,
   creature: string,
   seed: number,
@@ -170,7 +176,7 @@ export interface Encounter {
 /** What a script starts with. `bare` is the kit a new character wakes with. */
 export interface ScriptOptions {
   build: Build;
-  tier: 1 | 2;
+  tier: SimTier;
   rank: number;
   seed: number;
   start: FightStart;
@@ -236,7 +242,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
   }
   // The bare kit keeps the one bread a new character carries.
   if (!bare) give(s, me, FOOD, o.food ?? 6, 'start');
-  const potion = bare ? undefined : build.potion?.[tier];
+  const potion = bare ? undefined : (build.potion?.[tier] ?? build.potion?.[2]);
   if (potion) give(s, me, potion, 6, 'start');
   // The seed varies how the fight starts: how far the creatures stand (14 to 22 px) and how long
   // the player waits before the first swing (0 to 9 ticks), so a run is a spread, not one number.

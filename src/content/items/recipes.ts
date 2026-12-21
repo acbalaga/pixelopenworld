@@ -1,6 +1,8 @@
 import { FISH, type Water } from '../fishing/fish';
 import { PIECES } from '../furniture/pieces';
 import { DISH_RECIPES } from './dishes';
+import { TIER34_GEAR_RECIPES } from './gearTier34';
+import { TIER34_POTION_RECIPES } from './consumablesTier34';
 import type { NodeDef, RecipeDef } from './types';
 
 type Ing = readonly [item: string, qty?: number];
@@ -118,6 +120,89 @@ const LIST: readonly RecipeDef[] = [
     [['item.linen_cloth', 3], ['item.pitch']],
     'start',
   ),
+  // Tier 3 and 4 refining (design/14 section 2, POW-M8-09 part A).
+  make(
+    'smithing',
+    ANVIL,
+    3,
+    'item.cobalt_ingot',
+    [['item.cobalt_ore', 2], ['item.sea_coal']],
+    'start',
+  ),
+  make(
+    'smithing',
+    ANVIL,
+    4,
+    'item.deepiron_ingot',
+    [['item.deepiron_ore', 2], ['item.ember_coal']],
+    'start',
+  ),
+  make('smithing', ANVIL, 4, 'item.rivets', [['item.deepiron_ingot']], 'start', 4),
+  make(
+    'smithing',
+    ANVIL,
+    4,
+    'item.brass_fittings',
+    [['item.copper_ingot', 2], ['item.cobalt_ingot']],
+    'start',
+    2,
+  ),
+  make('woodworking', BENCH, 3, 'item.black_pine_plank', [['item.black_pine_log', 2]], 'start', 2),
+  make('woodworking', BENCH, 4, 'item.larch_plank', [['item.larch_log', 2]], 'start', 2),
+  make(
+    'tailoring',
+    LOOM,
+    3,
+    'item.sharkskin_leather',
+    [['item.sharkskin', 2], ['item.salt']],
+    'start',
+  ),
+  make(
+    'tailoring',
+    LOOM,
+    4,
+    'item.heavy_leather',
+    [['item.bear_hide', 2], ['item.pine_resin']],
+    'start',
+  ),
+  make(
+    'tailoring',
+    LOOM,
+    4,
+    'item.heat_cloth',
+    [['item.spring_wool', 3], ['item.essence_ember']],
+    'start',
+  ),
+  // Deep and true essences: three of a weaker strength and a catalyst, at the alchemy table.
+  make('alchemy', ALCH, 3, 'item.essence_ember_deep', [
+    ['item.essence_ember', 3],
+    ['item.sea_coal'],
+  ]),
+  make('alchemy', ALCH, 3, 'item.essence_tide_deep', [['item.essence_tide', 3], ['item.pearl']]),
+  make('alchemy', ALCH, 3, 'item.essence_gale_deep', [
+    ['item.essence_gale', 3],
+    ['item.sea_glass'],
+  ]),
+  make('alchemy', ALCH, 3, 'item.essence_stone_deep', [
+    ['item.essence_stone', 3],
+    ['item.cobalt_ore'],
+  ]),
+  make('alchemy', ALCH, 4, 'item.essence_ember_true', [
+    ['item.essence_ember_deep', 2],
+    ['item.fire_opal'],
+  ]),
+  make('alchemy', ALCH, 4, 'item.essence_tide_true', [
+    ['item.essence_tide_deep', 2],
+    ['item.fire_opal'],
+  ]),
+  make('alchemy', ALCH, 4, 'item.essence_gale_true', [
+    ['item.essence_gale_deep', 2],
+    ['item.garnet'],
+  ]),
+  make('alchemy', ALCH, 4, 'item.essence_stone_true', [
+    ['item.essence_stone_deep', 2],
+    ['item.garnet'],
+  ]),
   // Woodworking, 12, at the workbench.
   make('woodworking', BENCH, 1, 'item.oak_plank', [['item.oak_log', 2]], 'start', 2),
   make('woodworking', BENCH, 2, 'item.ash_plank', [['item.ash_log', 2]], 'start', 2),
@@ -238,6 +323,8 @@ const LIST: readonly RecipeDef[] = [
   make('cooking', POT, 1, 'item.dish_bread', [['item.flax_fiber', 2], ['item.salt']]),
   // Cooking in full (M6-04): 85 dishes from the dish table, at the pot and the oven.
   ...DISH_RECIPES,
+  ...TIER34_GEAR_RECIPES,
+  ...TIER34_POTION_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is found by trying its materials at the bench or loom.
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the
@@ -515,6 +602,19 @@ function fishingNode(id: string, water: Water): NodeDef {
 }
 
 /** Gathering nodes. Common ones come back in minutes (design/05). */
+/** The node kinds design/14 section 2 adds (POW-M8-09 part A): Saltreach's and Ironvale's. */
+export const TIER34_NODES: readonly string[] = [
+  'node.cobalt_vein',
+  'node.sea_coal_seam',
+  'node.black_pine',
+  'node.hemp_patch',
+  'node.driftline',
+  'node.oyster_bed',
+  'node.deepiron_vein',
+  'node.ember_vent',
+  'node.larch_tree',
+];
+
 export const NODES: Record<string, NodeDef> = {
   'node.herb_patch': {
     id: 'node.herb_patch',
@@ -595,6 +695,132 @@ export const NODES: Record<string, NodeDef> = {
     respawn: 8 * MIN,
     sweep: { swings: 3, baseMin: 1, baseMax: 2 },
     sprite: { ready: 'icon.node_ash_tall', spent: 'icon.node_stump_ash' },
+  },
+  // Tier 3, Saltreach (POW-M8-09 part A): cliff veins and seams, black pine on the heath, hemp
+  // on the farms, and what the tide leaves on the dunes and the flats.
+  'node.cobalt_vein': {
+    id: 'node.cobalt_vein',
+    tag: 'mining',
+    workAnim: 'work_swing',
+    tier: 3,
+    tool: 'pick',
+    yields: [
+      { item: 'item.cobalt_ore', weight: 5 },
+      { item: 'item.sea_coal', weight: 2 },
+      { item: 'item.quartz', weight: 1 },
+    ],
+    respawn: 10 * MIN,
+    sweep: { sweetFrom: 15, sweetTo: 17, sweetBonus: 2 },
+    sprite: { ready: 'icon.node_vein_cobalt', spent: 'icon.node_vein_spent' },
+  },
+  'node.sea_coal_seam': {
+    id: 'node.sea_coal_seam',
+    tag: 'mining',
+    workAnim: 'work_swing',
+    tier: 3,
+    tool: 'pick',
+    yields: [
+      { item: 'item.sea_coal', weight: 5 },
+      { item: 'item.cobalt_ore', weight: 1 },
+    ],
+    respawn: 8 * MIN,
+    sweep: { sweetFrom: 15, sweetTo: 17, sweetBonus: 2 },
+    sprite: { ready: 'icon.node_seam_coal', spent: 'icon.node_vein_spent' },
+  },
+  'node.black_pine': {
+    id: 'node.black_pine',
+    tag: 'logging',
+    workAnim: 'work_swing',
+    tier: 3,
+    tool: 'axe',
+    needsTool: true,
+    yields: [
+      { item: 'item.black_pine_log', weight: 4 },
+      { item: 'item.pine_resin', weight: 1 },
+    ],
+    respawn: 10 * MIN,
+    sweep: { swings: 3, baseMin: 1, baseMax: 2 },
+    sprite: { ready: 'icon.node_pine_tall', spent: 'icon.node_stump_pine' },
+  },
+  'node.hemp_patch': {
+    id: 'node.hemp_patch',
+    tag: 'foraging',
+    workAnim: 'work_reach',
+    tier: 3,
+    tool: 'sickle',
+    yields: [{ item: 'item.hemp', weight: 1 }],
+    respawn: 5 * MIN,
+    sprite: { ready: 'node.hemp_patch', spent: 'node.hemp_patch_spent' },
+  },
+  'node.driftline': {
+    id: 'node.driftline',
+    tag: 'foraging',
+    workAnim: 'work_reach',
+    tier: 3,
+    yields: [
+      { item: 'item.sea_glass', weight: 3 },
+      { item: 'item.salt', weight: 2 },
+      { item: 'item.sea_coal', weight: 2 },
+    ],
+    respawn: 6 * MIN,
+    sprite: { ready: 'node.driftline', spent: 'node.driftline_spent' },
+  },
+  'node.oyster_bed': {
+    id: 'node.oyster_bed',
+    tag: 'foraging',
+    workAnim: 'work_reach',
+    tier: 3,
+    yields: [
+      { item: 'item.sea_glass', weight: 3 },
+      { item: 'item.pearl', weight: 1 },
+    ],
+    respawn: 12 * MIN,
+    sprite: { ready: 'node.oyster_bed', spent: 'node.oyster_bed_spent' },
+  },
+  // Tier 4, Ironvale (planned): POW-M8-07 places them.
+  'node.deepiron_vein': {
+    id: 'node.deepiron_vein',
+    tag: 'mining',
+    workAnim: 'work_swing',
+    tier: 4,
+    tool: 'pick',
+    yields: [
+      { item: 'item.deepiron_ore', weight: 5 },
+      { item: 'item.ember_coal', weight: 1 },
+      { item: 'item.garnet', weight: 1 },
+    ],
+    respawn: 12 * MIN,
+    sweep: { sweetFrom: 15, sweetTo: 17, sweetBonus: 2 },
+    sprite: { ready: 'icon.node_vein_deepiron', spent: 'icon.node_vein_spent' },
+  },
+  'node.ember_vent': {
+    id: 'node.ember_vent',
+    tag: 'mining',
+    workAnim: 'work_swing',
+    tier: 4,
+    tool: 'pick',
+    yields: [
+      { item: 'item.ember_coal', weight: 6 },
+      { item: 'item.fire_opal', weight: 1 },
+    ],
+    respawn: 12 * MIN,
+    sweep: { sweetFrom: 15, sweetTo: 17, sweetBonus: 2 },
+    sprite: { ready: 'icon.node_vent_ember', spent: 'icon.node_vein_spent' },
+  },
+  'node.larch_tree': {
+    id: 'node.larch_tree',
+    tag: 'logging',
+    workAnim: 'work_swing',
+    tier: 4,
+    tool: 'axe',
+    needsTool: true,
+    yields: [
+      { item: 'item.larch_log', weight: 4 },
+      { item: 'item.pine_resin', weight: 1 },
+    ],
+    respawn: 12 * MIN,
+    sweep: { swings: 3, baseMin: 1, baseMax: 2 },
+    sprite: { ready: 'icon.node_larch_tall', spent: 'icon.node_stump_larch' },
   },
   // Fishing (M6-05): one node kind per water. The yields are the species table, so the ledger
   // and the bounds see every fish; the fight itself is `sim/fishing.ts`.

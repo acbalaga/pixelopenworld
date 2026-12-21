@@ -1,4 +1,4 @@
-import type { SpriteDef } from '../types';
+import type { AtlasGroup, SpriteDef } from '../types';
 import { Img, toSprite } from './img';
 
 /**
@@ -92,6 +92,8 @@ function outline(im: Img): void {
 }
 
 interface Node {
+  /** Atlas group: core unless the plant grows in one region only (its pack's atlas). */
+  group?: AtlasGroup;
   name: string;
   ready: readonly string[];
   /** `derive` strips the berries from the ready art and thins the leaves. */
@@ -255,6 +257,38 @@ const NODE_ART: readonly Node[] = [
     ],
   },
   {
+    // Tall coarse stalks with fan leaves (POW-M8-09 part A).
+    name: 'hemp_patch',
+    group: 'region-3',
+    ready: [
+      '..l...l...l..',
+      '.lml.lml.lml.',
+      'l.m.l.m.l.m.l',
+      '..m...m...m..',
+      '.lml.lml.lml.',
+      '..m...m...m..',
+      '..m...m...m..',
+      '..mG..mG..mG.',
+      '.GGGGGGGGGGG.',
+      '.gGGgGGGgGGg.',
+    ],
+    spent: ['..m...m...m..', '..mG..mG..mG.', '.GGGGGGGGGGG.', '.gGGgGGGgGGg.'],
+  },
+  {
+    // A tide line of weed and wrack with glass glinting in it.
+    name: 'driftline',
+    group: 'region-3',
+    ready: ['...C....c...', '..kGkC.GkcG.', '.GkgGkGgGkGk', 'kGsSkGgkCsGk', 'SsSSsSsSSsSs'],
+    spent: ['..kGk..GkG..', '.GkgGkGgGkGk', 'SsSSsSsSSsSs'],
+  },
+  {
+    // A low bed of ridged oyster shells in the wet sand.
+    name: 'oyster_bed',
+    group: 'region-3',
+    ready: ['..sSs...sSs..', '.sSwSs.sSwSs.', 'sSwwwSsSwwwSs', '.sSsSbsSsSs..', 'bbcbbbcbbbcbb'],
+    spent: ['..s.s...s.s..', '.sSsSsbsSsSs.', 'bbcbbbcbbbcbb'],
+  },
+  {
     // A web strung between two twigs.
     name: 'silk_web',
     ready: [
@@ -336,8 +370,8 @@ export function nodeSprites(): SpriteDef[] {
       n.spent === 'derive' ? draw(n.ready, true) : draw(n.spent),
     );
     return [
-      toSprite(`node.${n.name}`, 'core', [0, 0], { base: ready }),
-      toSprite(`node.${n.name}_spent`, 'core', [0, 0], { base: spent }),
+      toSprite(`node.${n.name}`, n.group ?? 'core', [0, 0], { base: ready }),
+      toSprite(`node.${n.name}_spent`, n.group ?? 'core', [0, 0], { base: spent }),
     ];
   });
 }

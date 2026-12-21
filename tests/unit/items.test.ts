@@ -23,14 +23,16 @@ describe('item content', () => {
   it('the set has about 140 items, 100 recipes and sixteen node kinds', () => {
     expect(Object.keys(ITEMS).length).toBeGreaterThanOrEqual(110);
     // M6-02 added the hoe, the watering can and compost; M6-04 added 85 dishes; M6-03 silk cloth.
-    expect(Object.keys(RECIPES)).toHaveLength(265); // POW-M8-05B added the four boat materials. POW-M8-03B added the moss cake. POW-M8-02 added the hanging lantern. POW-M7-03 added the three golem parts; POW-M6-10 added the lute and the drum. POW-M6-13 added 46 furniture recipes (206 before), POW-M6-11 one more, POW-M6-09 the hearth token.
-    expect(Object.keys(NODES)).toHaveLength(18); // POW-M6-33 added node.hay_meadow (16 before), POW-M8-05C node.fishing_sea.
+    // POW-M8-09A added 110 recipes: tier 3 and 4 refining, 61 gear, 22 dishes and 11 potions.
+    expect(Object.keys(RECIPES)).toHaveLength(375); // POW-M8-05B added the four boat materials. POW-M8-03B added the moss cake. POW-M8-02 added the hanging lantern. POW-M7-03 added the three golem parts; POW-M6-10 added the lute and the drum. POW-M6-13 added 46 furniture recipes (206 before), POW-M6-11 one more, POW-M6-09 the hearth token.
+    // POW-M8-09A added nine tier 3 and 4 node kinds.
+    expect(Object.keys(NODES)).toHaveLength(27); // POW-M6-33 added node.hay_meadow (16 before), POW-M8-05C node.fishing_sea.
     const count = (c: string) => Object.values(ITEMS).filter((i) => i.category === c).length;
     expect(
       Object.values(ITEMS).filter((i) => i.equip?.slot === 'main' && i.equip.weapon === 'sword'),
-    ).toHaveLength(5);
-    expect(Object.values(ITEMS).filter((i) => i.equip?.weapon === 'spear')).toHaveLength(4);
-    expect(Object.values(ITEMS).filter((i) => i.equip?.slot === 'body')).toHaveLength(8);
+    ).toHaveLength(9); // POW-M8-09A added four tier 3 and 4 blades.
+    expect(Object.values(ITEMS).filter((i) => i.equip?.weapon === 'spear')).toHaveLength(8);
+    expect(Object.values(ITEMS).filter((i) => i.equip?.slot === 'body')).toHaveLength(14);
     expect(count('consumable')).toBeGreaterThanOrEqual(6);
   });
   it('has a name and a description for every item, and an icon in the atlas', () => {

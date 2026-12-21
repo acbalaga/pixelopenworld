@@ -1,12 +1,49 @@
 import type { ItemDef } from './types';
 import { item } from './define';
 
-/** 36 materials: ores, ingots, logs, planks, fibers, cloth, hides, leather, herbs, reagents, essences. */
+/** Materials of tiers 1 to 4: ores, ingots, logs, planks, fibers, cloth, hides, leather, herbs, reagents, essences. */
 const mat = (id: string, value: number, tier = 1, quality = true): ItemDef =>
   item(id, 'material', { value, tier, ...(quality ? { quality: true as const } : {}) });
 
 /** What a failed craft leaves: nothing to sell, nothing to make (G4 playtest: it can be thrown away). */
 const junk = (id: string): ItemDef => ({ ...mat(id, 0, 1, false), junk: true });
+
+/** Tier 3 (Saltreach) and tier 4 (Ironvale) materials: design/14 section 2, POW-M8-09 part A. */
+export const TIER34_MATERIALS: readonly ItemDef[] = [
+  mat('item.cobalt_ore', 22, 3),
+  mat('item.cobalt_ingot', 52, 3),
+  mat('item.sea_coal', 7, 3),
+  mat('item.black_pine_log', 15, 3),
+  mat('item.black_pine_plank', 30, 3),
+  mat('item.pine_resin', 12, 3),
+  mat('item.sharkskin', 20, 3),
+  mat('item.sharkskin_leather', 44, 3),
+  mat('item.hemp', 6, 3),
+  mat('item.sea_glass', 26, 3),
+  mat('item.pearl', 60, 3),
+  mat('item.essence_ember_deep', 80, 3, false),
+  mat('item.essence_tide_deep', 80, 3, false),
+  mat('item.essence_gale_deep', 80, 3, false),
+  mat('item.essence_stone_deep', 80, 3, false),
+  // Tier 4, Ironvale. Sources come with POW-M8-07 and POW-M8-08 (`content/items/sources.ts`).
+  mat('item.deepiron_ore', 34, 4),
+  mat('item.deepiron_ingot', 80, 4),
+  mat('item.ember_coal', 11, 4),
+  mat('item.larch_log', 22, 4),
+  mat('item.larch_plank', 46, 4),
+  mat('item.bear_hide', 30, 4),
+  mat('item.heavy_leather', 66, 4),
+  mat('item.spring_wool', 14, 4),
+  mat('item.heat_cloth', 58, 4),
+  mat('item.garnet', 70, 4),
+  mat('item.fire_opal', 110, 4),
+  mat('item.rivets', 20, 4),
+  mat('item.brass_fittings', 64, 4),
+  mat('item.essence_ember_true', 200, 4, false),
+  mat('item.essence_tide_true', 200, 4, false),
+  mat('item.essence_gale_true', 200, 4, false),
+  mat('item.essence_stone_true', 200, 4, false),
+];
 
 export const MATERIAL_ITEMS: readonly ItemDef[] = [
   // Herbs and berries gathered from the meadow. Edible as found (Survival XP).
@@ -84,4 +121,5 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.essence_tide', 24, 2, false),
   mat('item.essence_gale', 24, 2, false),
   mat('item.essence_stone', 24, 2, false),
+  ...TIER34_MATERIALS,
 ];

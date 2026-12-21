@@ -5,6 +5,7 @@ import { HUSBANDRY_ITEMS } from '../../src/content/items/husbandry';
 import { FISH_ITEMS } from '../../src/content/items/fish';
 import { FURNITURE_ITEMS } from '../../src/content/items/furniture';
 import { DISH_ITEMS } from '../../src/content/items/dishes';
+import { TIER34_ITEMS } from '../../src/content/items/tier34';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
 import { AFFIXES } from '../../src/content/items/affixes';
 import { ITEMS } from '../../src/content/items';
@@ -305,11 +306,16 @@ describe('storage chest', () => {
 describe('item set', () => {
   it('has about 120 items split into the target kinds', () => {
     // The farming (M6-02), husbandry (M6-03), cooking (M6-04) and fish (M6-05) items are counted on
-    // their own below.
+    // their own below, and so are the tier 3 and 4 materials, gear and potions (POW-M8-09A).
     const farm = new Set(
-      [...FARMING_ITEMS, ...HUSBANDRY_ITEMS, ...DISH_ITEMS, ...FISH_ITEMS, ...FURNITURE_ITEMS].map(
-        (i) => i.id,
-      ),
+      [
+        ...FARMING_ITEMS,
+        ...HUSBANDRY_ITEMS,
+        ...DISH_ITEMS,
+        ...FISH_ITEMS,
+        ...FURNITURE_ITEMS,
+        ...TIER34_ITEMS,
+      ].map((i) => i.id),
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));
     expect(all.length).toBeGreaterThanOrEqual(110);
@@ -323,7 +329,8 @@ describe('item set', () => {
     expect(ITEMS['item.flute_reed']?.equip?.slot).toBe('off');
   });
   it('adds the cooking items: 85 dishes, flour, five animal goods and four cookbooks (M6-04)', () => {
-    expect(DISH_ITEMS).toHaveLength(95);
+    // POW-M8-09A added 22 dishes (95 before).
+    expect(DISH_ITEMS).toHaveLength(117);
     for (const i of DISH_ITEMS) expect(ITEMS[i.id]).toBe(i);
   });
   it('adds the farming items: 26 new crops, 30 seeds, compost, the hoe and the can (M6-02)', () => {

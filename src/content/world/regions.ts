@@ -150,7 +150,16 @@ export const REGIONS: readonly RegionDef[] = [
     tier: 3,
     status: 'planned',
     supply: {
-      nodes: ['node.fishing_sea'],
+      nodes: [
+        'node.fishing_sea',
+        // The land clusters (POW-M8-09 part A, design/14 section 2).
+        'node.cobalt_vein',
+        'node.sea_coal_seam',
+        'node.black_pine',
+        'node.hemp_patch',
+        'node.driftline',
+        'node.oyster_bed',
+      ],
       spawners: [
         'spawner.sr_reef_eel',
         'spawner.sr_jellyfloat',
@@ -174,6 +183,19 @@ export const REGIONS: readonly RegionDef[] = [
         // The secrets in the open (POW-M8-06 part C2c).
         ...SR_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
       ],
+    },
+  },
+  // Ironvale has no map yet (POW-M8-07). Its tier 4 nodes exist so design/14's materials have a
+  // source to name; POW-M8-07 places them and adds its spawners and chests (POW-M8-09 part A).
+  {
+    id: 'ironvale',
+    name: 'Ironvale',
+    tier: 4,
+    status: 'planned',
+    supply: {
+      nodes: ['node.deepiron_vein', 'node.ember_vent', 'node.larch_tree'],
+      spawners: [],
+      chests: [],
     },
   },
 ];
