@@ -65,3 +65,33 @@ Made by `npm run doll-sheet`. Each row is a variant. Left to right: body a short
 - colors row 16: hair white
 - colors row 17: hair ginger
 - colors row 18: tips
+- gear-tier34 row 1: sailcloth set: item.hood_sailcloth, item.robe_sailcloth, item.skirt_sailcloth
+- gear-tier34 row 2: heat set: item.hood_heat, item.robe_heat, item.skirt_heat
+- gear-tier34 row 3: sharkskin set: item.cap_sharkskin, item.jerkin_sharkskin, item.chaps_sharkskin
+- gear-tier34 row 4: heavy set: item.cap_heavy, item.jerkin_heavy, item.chaps_heavy
+- gear-tier34 row 5: cobalt set: item.helm_cobalt, item.cuirass_cobalt, item.greaves_cobalt
+- gear-tier34 row 6: deepiron set: item.helm_deepiron, item.cuirass_deepiron, item.greaves_deepiron
+- gear-tier34 row 7: item.sword_cobalt
+- gear-tier34 row 8: item.cutlass
+- gear-tier34 row 9: item.maul_cobalt
+- gear-tier34 row 10: item.maul_anchor
+- gear-tier34 row 11: item.spear_cobalt
+- gear-tier34 row 12: item.harpoon
+- gear-tier34 row 13: item.bow_black_pine
+- gear-tier34 row 14: item.bow_recurve
+- gear-tier34 row 15: item.wraps_sharkskin
+- gear-tier34 row 16: item.knuckle_bands
+- gear-tier34 row 17: item.sword_deepiron
+- gear-tier34 row 18: item.oathblade
+- gear-tier34 row 19: item.maul_deepiron
+- gear-tier34 row 20: item.maul_forge
+- gear-tier34 row 21: item.spear_deepiron
+- gear-tier34 row 22: item.halberd
+- gear-tier34 row 23: item.bow_larch
+- gear-tier34 row 24: item.bow_horn
+- gear-tier34 row 25: item.wraps_heavy
+- gear-tier34 row 26: item.cestus_deepiron
+- gear-tier34 row 27: item.buckler_cobalt
+- gear-tier34 row 28: item.shield_kite
+- gear-tier34 row 29: item.shield_deepiron
+- gear-tier34 row 30: item.shield_wall

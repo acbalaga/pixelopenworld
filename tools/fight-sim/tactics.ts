@@ -25,9 +25,7 @@ export function defaultSet(build: Build): TacticRule[] {
   return [
     { when: 'selfHpBelow', value: 40, act: 'eat' },
     { when: 'telegraphNear', act: 'dodgeAway' },
-    ...(build.kind === 'magic'
-      ? [{ when: 'always', act: 'technique', slot: 1 }]
-      : []),
+    ...(build.kind === 'magic' ? [{ when: 'always', act: 'technique', slot: 1 }] : []),
   ];
 }
 
