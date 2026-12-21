@@ -317,7 +317,12 @@ export const INDEX_POIS: readonly IndexEntry[] = [
   { id: 'poi.shell_circle', region: 'saltreach', name: 'Shell circle', tier: 3 },
   { id: 'poi.gullrock_lookout', region: 'saltreach', name: 'Gullrock lookout', tier: 3 },
   { id: 'poi.lighthouse_gallery', region: 'saltreach', name: 'Lighthouse gallery', tier: 3 },
-  { id: 'poi.wyrmstair_landing', region: 'saltreach', name: "The Wyrmstair's first landing", tier: 3 },
+  {
+    id: 'poi.wyrmstair_landing',
+    region: 'saltreach',
+    name: "The Wyrmstair's first landing",
+    tier: 3,
+  },
   { id: 'poi.gannet_summit', region: 'saltreach', name: 'Gannet Rock summit', tier: 3 },
   { id: 'poi.dunes_sunset', region: 'saltreach', name: 'The dunes at sunset', tier: 3 },
   { id: 'poi.market_roof', region: 'saltreach', name: 'Market Hall roof', tier: 3 },

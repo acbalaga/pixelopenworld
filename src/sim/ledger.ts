@@ -68,6 +68,11 @@ export interface Ledger {
    */
   ordersFilledQty?: Tally;
   orderSpent?: number;
+  /**
+   * Pickpocket (POW-M8-09B): creatures picked, by creature id. Each pick rolls the drop table once,
+   * so it bounds the coin and items made by `pickpocket` as kills bound loot.
+   */
+  picks?: Tally;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -86,6 +91,8 @@ export type CoinSource =
   | 'tip'
   /** A Patrol kill's coin (POW-M7-06). */
   | 'patrol'
+  /** One roll of a creature's drop table taken from Hide (POW-M8-09B). */
+  | 'pickpocket'
   /** A Traveler's buy order filled by the player, and its premium (C2d). */
   | 'buyOrder'
   | 'buyOrderPremium'
@@ -135,7 +142,9 @@ export type ItemSource =
   | 'fair'
   | 'routine'
   /** A Patrol kill's common drops (POW-M7-06). */
-  | 'patrol';
+  | 'patrol'
+  /** One roll of a creature's drop table taken from Hide (POW-M8-09B). */
+  | 'pickpocket';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {
@@ -145,6 +154,7 @@ export function newLedger(): Ledger {
     xpEarned: {},
     itemsMade: {},
     kills: {},
+    picks: {},
     crafts: {},
     masterworks: {},
     marked: {},

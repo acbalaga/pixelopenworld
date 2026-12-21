@@ -66,4 +66,48 @@ export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
   // Taught by Wren.
   taughtBy: 'Taught by Wren',
   notYet: 'Reach {skill} {n} to learn it.',
+  // The third band, rank 30 (POW-M8-09 part B).
+  'technique.blades_rend.name': 'Rend',
+  'technique.blades_rend.desc':
+    'A drawing cut that leaves the target Bleeding, twice as long if it is Staggered.',
+  'technique.heavy_quake.name': 'Quake',
+  'technique.heavy_quake.desc':
+    'A slam that runs a shockwave along a line. Dazes, and breaks a raised guard.',
+  'technique.polearms_vault.name': 'Vault',
+  'technique.polearms_vault.desc':
+    'Leap three tiles forward over anyone in the way and land in a sweep. Not over walls, water or gaps.',
+  'technique.archery_pinning.name': 'Pinning Shot',
+  'technique.archery_pinning.desc':
+    'A heavy arrow that roots what it hits. Charges like Aimed Shot.',
+  'technique.unarmed_counter_grip.name': 'Counter Grip',
+  'technique.unarmed_counter_grip.desc':
+    'A short stance. A melee hit taken in it is caught, and the attacker thrown and Dazed.',
+  'technique.shieldcraft_reflect.name': 'Reflect',
+  'technique.shieldcraft_reflect.desc':
+    'Raise the shield for a second. Projectiles that strike it fly back at their source.',
+  'technique.evasion_riposte.name': 'Riposte',
+  'technique.evasion_riposte.desc':
+    'The first attack within a second of a perfect dodge is a critical hit.',
+  'technique.ember_fire_field.name': 'Fire Field',
+  'technique.ember_fire_field.desc':
+    'Sets a circle of ground burning for a time. Anything in it catches fire. It gives light.',
+  'technique.tide_bubble.name': 'Bubble',
+  'technique.tide_bubble.desc': 'Wraps a target in water: Wet, and Rooted for a moment.',
+  'technique.gale_cyclone.name': 'Cyclone',
+  'technique.gale_cyclone.desc': 'A whirlwind around you that pulls small creatures to its center.',
+  'technique.stone_stoneskin.name': 'Stoneskin',
+  'technique.stone_stoneskin.desc':
+    'Your skin turns to stone: the next two hits are absorbed. You move slower.',
+  'technique.mending_cleanse.name': 'Cleanse',
+  'technique.mending_cleanse.desc':
+    'Removes harmful statuses from you and companions near you, and heals a little.',
+  'technique.hexing_echo.name': 'Echo',
+  'technique.hexing_echo.desc':
+    'Marks a Hexed target. The next damage it takes lands again at half.',
+  'technique.stealth_pickpocket.name': 'Pickpocket',
+  'technique.stealth_pickpocket.desc':
+    'From Hide, take something from a creature that has not noticed you. Once per creature.',
+  'technique.performance_rally.name': 'Rally',
+  'technique.performance_rally.desc':
+    'A song that gives Courage to your party and Travelers near you. In a town, Travelers may tip.',
 };

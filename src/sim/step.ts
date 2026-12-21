@@ -42,6 +42,7 @@ import { skillsSystem } from './systems/skills';
 import { trialsSystem } from './systems/trials';
 import { craftSystem } from './crafting';
 import { elementsSystem } from './elements';
+import { thirdBandSystem } from './combat/thirdBand';
 import { tradeSystem } from './trade';
 import { scheduleSystem } from './systems/schedule';
 import { travelersSystem } from './travelers/crowd';
@@ -112,6 +113,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   projectileSystem,
   channelSystem,
   elementsSystem,
+  thirdBandSystem,
   statusSystem,
   poolsSystem,
   itemsSystem,

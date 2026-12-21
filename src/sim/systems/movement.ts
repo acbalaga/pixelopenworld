@@ -102,10 +102,10 @@ export function nudge(
       : state.world && b.amphibious
         ? amphibiousGrid(state.world)
         : state.world && !getComp(state.entities, id, 'avatar')
-        ? landGrid(state.world)
-        : state.world && state.boats?.aboard
-          ? boatGrid(state.world, state.region ?? '', state.boats.aboard)
-          : state.world;
+          ? landGrid(state.world)
+          : state.world && state.boats?.aboard
+            ? boatGrid(state.world, state.region ?? '', state.boats.aboard)
+            : state.world;
   const grid = b.pass ? NO_TILES : world;
   const to = grid
     ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))

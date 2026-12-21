@@ -103,7 +103,12 @@ export async function startMapPage(): Promise<void> {
   await packs.loadAll(PACK_REGIONS);
   const main = mountDevPage('World map');
   main.id = 'pow-dev-map';
-  const atlas: Atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl, 'region-2': region2Url, 'region-3': region3Url });
+  const atlas: Atlas = await loadAtlas(manifest, {
+    core: coreUrl,
+    ui: uiUrl,
+    'region-2': region2Url,
+    'region-3': region3Url,
+  });
 
   // ---- Toolbar -------------------------------------------------------------------------------
   const bar = el('div', 'dev-bar');

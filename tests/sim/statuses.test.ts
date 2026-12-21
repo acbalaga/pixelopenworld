@@ -223,7 +223,8 @@ describe('status framework: the same rules for the avatar and for creatures', ()
   });
 
   it('every status has its own icon and its own rule', () => {
-    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(15);
+    // POW-M8-09B added Bleeding and five timed effects of the third technique band (15 before).
+    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(21);
     for (const id of IDS) expect(STATUS_PRIORITY).toContain(id);
   });
 });

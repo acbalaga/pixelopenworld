@@ -46,4 +46,3 @@ export function addStack(slots: (ItemStack | null)[], add: ItemStack): number {
   }
   return left;
 }
-

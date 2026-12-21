@@ -2,7 +2,7 @@ import type { Mod } from '../items/affixes';
 import { STATUS_BALANCE as B } from '../balance/status';
 import { TECHNIQUE_BALANCE as TB } from '../balance/techniques';
 
-/** The eleven statuses of design/04. Each has one icon with its own shape and one clear rule. */
+/** The statuses of design/04 (Bleeding from design/14). Each has one icon with its own shape and one clear rule. */
 export type StatusId =
   | 'burning'
   | 'wet'
@@ -20,7 +20,14 @@ export type StatusId =
   | 'tailwind'
   | 'courage'
   | 'mending'
-  | 'hidden';
+  | 'hidden'
+  // Bleeding, and the timed effects of the third technique band (POW-M8-09 part B).
+  | 'bleeding'
+  | 'gripping'
+  | 'reflecting'
+  | 'riposte'
+  | 'stoneskin'
+  | 'echoed';
 
 /** The six schools, as the element ids attacks and fixtures use. */
 export type ElementId = 'ember' | 'tide' | 'gale' | 'stone' | 'mending' | 'hexing';
@@ -45,11 +52,17 @@ export const STATUS_PRIORITY: readonly StatusId[] = [
   'rooted',
   'burning',
   'poisoned',
+  'bleeding',
   'hexed',
+  'echoed',
   'chilled',
   'dazed',
   'wet',
   'warded',
+  'stoneskin',
+  'gripping',
+  'reflecting',
+  'riposte',
   'fed',
   'rested',
   'shaken',
@@ -97,6 +110,14 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     stacks: 'refresh',
     tickEffect: { every: B.poisoned.every, damage: B.poisoned.damage },
     rule: 'poisoned',
+  },
+  bleeding: {
+    id: 'bleeding',
+    iconKey: 'ui.status_bleeding',
+    ticks: B.bleeding.ticks,
+    stacks: 'refresh',
+    tickEffect: { every: B.bleeding.every, damage: B.bleeding.damage },
+    rule: 'bleeding',
   },
   hexed: {
     id: 'hexed',
@@ -171,6 +192,44 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     mods: [{ stat: 'moveSpeed', pct: TB.hide.speedPct - 100 }],
     rule: 'hidden',
   },
+  gripping: {
+    id: 'gripping',
+    iconKey: 'ui.icon_counter_grip',
+    ticks: TB.counterGrip.ticks,
+    stacks: 'none',
+    rule: 'gripping',
+  },
+  reflecting: {
+    id: 'reflecting',
+    iconKey: 'ui.icon_reflect',
+    ticks: TB.reflect.ticks,
+    stacks: 'none',
+    rule: 'reflecting',
+  },
+  riposte: {
+    id: 'riposte',
+    iconKey: 'ui.icon_riposte',
+    ticks: TB.riposte.ticks,
+    stacks: 'refresh',
+    rule: 'riposte',
+  },
+  /** Absorbs the next `TB.stoneskin.hits` hits; the entry's `n` counts what is left. */
+  stoneskin: {
+    id: 'stoneskin',
+    iconKey: 'ui.icon_stoneskin',
+    ticks: TB.stoneskin.ticks,
+    stacks: 'refresh',
+    mods: [{ stat: 'moveSpeed', pct: TB.stoneskin.speedPct }],
+    rule: 'stoneskin',
+  },
+  /** The next damage this unit takes is dealt again at `TB.echo.pct` percent. */
+  echoed: {
+    id: 'echoed',
+    iconKey: 'ui.icon_echo',
+    ticks: TB.echo.ticks,
+    stacks: 'refresh',
+    rule: 'echoed',
+  },
   shaken: {
     id: 'shaken',
     iconKey: 'ui.status_shaken',
@@ -199,6 +258,19 @@ export const ELEMENT_STATUS: Readonly<Partial<Record<ElementId, StatusId>>> = {
   mending: 'warded',
   hexing: 'hexed',
 };
+
+/** The statuses Cleanse removes: everything that hurts or hinders (design/14 section 5). */
+export const HARMFUL_STATUSES: readonly StatusId[] = [
+  'burning',
+  'wet',
+  'chilled',
+  'poisoned',
+  'bleeding',
+  'hexed',
+  'rooted',
+  'dazed',
+  'shaken',
+];
 
 export function isElement(e: string | undefined): e is ElementId {
   return (

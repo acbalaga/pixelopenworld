@@ -18,11 +18,31 @@ export type SimEvent =
       /** The element the hit carried, and whether it applies the paired status (M3-09). */
       elem?: string;
       applies?: boolean;
+      /** Statuses the hit puts on the target (POW-M8-09B). `bonus` lengthens them where they say. */
+      inflict?: readonly { status: string; ticks?: number; staggeredPct?: number }[];
     }
   | { type: 'dodgeStarted'; id: number }
   /** An attack found the target inside its invulnerable frames. */
   | { type: 'dodged'; src: number; dst: number }
   | { type: 'perfectDodge'; id: number; src: number }
+  // ---- The third technique band (POW-M8-09 part B) ----
+  /** Counter Grip caught `src`'s blow: no damage, and `src` is thrown and Dazed. */
+  | { type: 'caught'; who: number; src: number }
+  /** Stoneskin absorbed a hit. `left` is how many more it takes. */
+  | { type: 'absorbed'; who: number; src: number; left: number }
+  /** Reflect turned projectile `id` back at its source. */
+  | { type: 'reflected'; who: number; id: number }
+  | { type: 'vaulted'; who: number }
+  | { type: 'fireFieldSet'; who: number; id: number }
+  | { type: 'cleansed'; who: number }
+  | {
+      type: 'pickpocketed';
+      who: number;
+      target: number;
+      kind: string;
+      items: { item: string; qty: number }[];
+    }
+  | { type: 'rallyTipped'; who: number; coin: number }
   | { type: 'staggerBreak'; id: number }
   /** A hit landed on a raised guard from the front. `who` blocked it, `src` swung. `amount` is what got through. */
   | { type: 'blocked'; who: number; src: number; amount: number }

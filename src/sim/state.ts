@@ -273,6 +273,8 @@ export interface StatusEntry {
   item?: string;
   /** Hidden: creatures that would have noticed the unit and did not, so each counts once (`sneak`). */
   ids?: number[];
+  /** Stoneskin (POW-M8-09B): hits it still absorbs. */
+  n?: number;
 }
 
 /**
@@ -406,6 +408,8 @@ export interface Projectile {
   applies?: boolean;
   /** Percent of the damage that heals the owner. */
   drain?: number;
+  /** Statuses the hit puts on its target (POW-M8-09B): Pinning Shot's Rooted, Bubble's. */
+  inflict?: readonly { status: string; ticks?: number; staggeredPct?: number }[];
 }
 
 /** Coin left behind by a death. */
@@ -454,6 +458,8 @@ export interface Ai {
    * means false, so saves from before M4-16 load as they are.
    */
   provoked?: boolean;
+  /** Pickpocket (POW-M8-09B): picked once already. Absent means not, so older saves load as they are. */
+  picked?: boolean;
   /**
    * Party scale (POW-M6-22): set when a creature engages a party. `x` is the Health multiplier, `base`
    * the Health before it. Absent for a solo fight, so saves from before M6 load as they are.

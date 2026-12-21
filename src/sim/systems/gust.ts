@@ -9,6 +9,7 @@
 import { GUST } from '../../content/balance/dungeons';
 import { findCreature } from '../../content/registry';
 import { FIXTURES } from '../../content/world/fixtures';
+import { TECHNIQUES } from '../../content/combat/techniques';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
@@ -84,7 +85,9 @@ function movable(state: SimState): EntityId[] {
 export function gustSystem(state: SimState): void {
   const casts = state.events.list.filter(
     (e): e is { type: 'techniqueUsed'; who: number; technique: string } =>
-      e.type === 'techniqueUsed' && e.technique.startsWith(GUST.cancelSkill),
+      e.type === 'techniqueUsed' &&
+      (e.technique.startsWith(GUST.cancelSkill) ||
+        TECHNIQUES[e.technique]?.tags?.includes('calm') === true),
   );
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');

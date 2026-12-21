@@ -90,6 +90,5 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.coilback': 'elite',
 };
 
-
 /** A creature's role, or undefined for one that has none yet. */
 export const roleOf = (id: string): Role | undefined => ROLES[id];

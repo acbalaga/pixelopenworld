@@ -59,6 +59,17 @@ const BADGES: readonly (readonly [number, number][])[] = [
     [10, 9],
     [9, 10],
   ],
+  // The third band, rank 30 (POW-M8-09 part B): a ring.
+  [
+    [8, 8],
+    [9, 8],
+    [10, 8],
+    [8, 9],
+    [10, 9],
+    [8, 10],
+    [9, 10],
+    [10, 10],
+  ],
 ];
 
 /**
@@ -66,7 +77,7 @@ const BADGES: readonly (readonly [number, number][])[] = [
  * that reuses a status picture). It is the same art with a small badge on a dark corner, so the
  * button changes when the player swaps one for the other (G4 playtest).
  */
-function variant(id: string, baseId: string, badge: 0 | 1 | 2): SpriteDef {
+function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3): SpriteDef {
   const base = DRAWN.get(baseId);
   if (!base) throw new Error(`no icon ${baseId} to vary`);
   return icon(id, (im) => {
@@ -233,6 +244,20 @@ const poisoned = icon('ui.status_poisoned', (im) => {
   disc(im, 5, 2, 1, LEAF[3]);
   im.set(3, 7, LEAF[1]);
   im.set(7, 4, LEAF[1]);
+});
+
+/** Bleeding (POW-M8-09 part B): three falling drops, a large one below two small. */
+const bleeding = icon('ui.status_bleeding', (im) => {
+  im.rect(5, 0, 6, 1, FIRE_DARK);
+  im.rect(4, 2, 7, 3, FIRE_DARK);
+  im.set(1, 4, FIRE_DARK);
+  im.rect(0, 5, 2, 6, FIRE_DARK);
+  im.set(10, 5, FIRE_DARK);
+  im.rect(9, 6, 11, 7, FIRE_DARK);
+  im.rect(4, 6, 7, 6, FIRE);
+  im.rect(3, 7, 8, 10, FIRE);
+  im.rect(4, 11, 7, 11, FIRE_DARK);
+  im.rect(4, 8, 4, 9, FIRE_LIGHT);
 });
 
 /** Hexed: an eye, an almond with a slit pupil. */
@@ -455,6 +480,22 @@ const VARIANTS: readonly SpriteDef[] = [
   variant('ui.icon_earth_wall', 'ui.icon_stone', 1),
   variant('ui.icon_drain', 'ui.status_hexed', 1),
   variant('ui.icon_lullaby', 'ui.icon_note', 1),
+  // The third band, rank 30 (POW-M8-09 part B): the family's art with a ring badge.
+  variant('ui.icon_rend', 'ui.icon_attack', 3),
+  variant('ui.icon_quake', 'ui.icon_slam', 3),
+  variant('ui.icon_vault', 'ui.icon_lunge', 3),
+  variant('ui.icon_pinning', 'ui.icon_arrow', 3),
+  variant('ui.icon_counter_grip', 'ui.icon_palm', 3),
+  variant('ui.icon_reflect', 'ui.icon_guard', 3),
+  variant('ui.icon_riposte', 'ui.icon_dodge', 3),
+  variant('ui.icon_fire_field', 'ui.icon_ember', 3),
+  variant('ui.icon_bubble', 'ui.icon_splash', 3),
+  variant('ui.icon_cyclone', 'ui.icon_gust', 3),
+  variant('ui.icon_stoneskin', 'ui.icon_stone', 3),
+  variant('ui.icon_cleanse', 'ui.icon_heart', 3),
+  variant('ui.icon_echo', 'ui.status_hexed', 3),
+  variant('ui.icon_pickpocket', 'ui.icon_hide', 3),
+  variant('ui.icon_rally', 'ui.icon_note', 3),
 ];
 
 export const UI_ICONS: readonly SpriteDef[] = [
@@ -472,6 +513,7 @@ export const UI_ICONS: readonly SpriteDef[] = [
   chilled,
   staggered,
   poisoned,
+  bleeding,
   hexed,
   rooted,
   dazed,

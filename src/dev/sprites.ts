@@ -62,7 +62,12 @@ export async function startSpritesPage(): Promise<void> {
   await packs.loadAll(PACK_REGIONS);
   const main = mountDevPage('Sprites');
   main.id = 'pow-dev-sprites';
-  const atlas = await loadAtlas(manifest, { core: coreUrl, ui: uiUrl, 'region-2': region2Url, 'region-3': region3Url });
+  const atlas = await loadAtlas(manifest, {
+    core: coreUrl,
+    ui: uiUrl,
+    'region-2': region2Url,
+    'region-3': region3Url,
+  });
 
   // Composed characters (the doll kit) are runtime sprites, so they are not in the manifest.
   const dolls = new DollFactory(atlas, manifest);

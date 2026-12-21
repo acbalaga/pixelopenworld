@@ -97,7 +97,9 @@ const dmg = (r: Rig) => ofType(r.events, 'damageDealt');
 
 describe('the table', () => {
   it('has the 29 actives and the passive of design/11', () => {
-    const actives = TECHNIQUE_LIST.filter((t) => t.kind === 'active');
+    // The third band (rank 30, POW-M8-09B) has its own tests in thirdBand.test.ts.
+    const design11 = TECHNIQUE_LIST.filter((t) => t.band < 30);
+    const actives = design11.filter((t) => t.kind === 'active');
     expect(actives).toHaveLength(29);
     const by = (p: string) => actives.filter((t) => t.skill.startsWith(p)).length;
     expect(
@@ -111,11 +113,11 @@ describe('the table', () => {
         'skill.evasion',
       ].reduce((n, p) => n + by(p), 0),
     ).toBe(13);
-    expect(TECHNIQUE_LIST.filter((t) => t.kind === 'passive').map((t) => t.id)).toEqual([
+    expect(design11.filter((t) => t.kind === 'passive').map((t) => t.id)).toEqual([
       'technique.evasion_light_feet',
     ]);
     for (const t of TECHNIQUE_LIST) {
-      expect([0, 15]).toContain(t.band);
+      expect([0, 15, 30]).toContain(t.band);
       if (t.attack) expect(ATTACKS[t.attack], t.id).toBeDefined();
       // Cost and cooldown live on the technique, not on the attack.
       if (t.attack)

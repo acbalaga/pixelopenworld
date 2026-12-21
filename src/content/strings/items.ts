@@ -103,9 +103,11 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.wayfarers_cloak.desc':
     'Straw clings to it. Sleeping out under it rests you half as well as a bed.',
   'item.sea_pennant.name': 'Sea Pennant',
-  'item.sea_pennant.desc': 'A salt-stiff flag sewn with a stranger\'s mark. It would look right at a masthead.',
+  'item.sea_pennant.desc':
+    "A salt-stiff flag sewn with a stranger's mark. It would look right at a masthead.",
   'item.cave_chart.name': 'Cave Chart',
-  'item.cave_chart.desc': 'A hand-drawn chart of a cliff face. One mark is inked in red, low on the rock.',
+  'item.cave_chart.desc':
+    'A hand-drawn chart of a cliff face. One mark is inked in red, low on the rock.',
   'item.gull_feather_charm.name': 'Gull Feather',
   'item.gull_feather_charm.desc': 'A white feather with a grey tip. Wind finds it first.',
   'item.keepers_coat.name': "Keeper's Coat",
@@ -511,7 +513,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.manual_kindling.desc':
     'A thin book on lighting what is not meant to burn. Read it to learn Ember Bolt.',
   'item.manual_undertow.name': "The Keeper's Tide Table",
-  'item.manual_undertow.desc': 'A damp ledger of pulls and slacks, margins full of arrows. Read it to learn Undertow.',
+  'item.manual_undertow.desc':
+    'A damp ledger of pulls and slacks, margins full of arrows. Read it to learn Undertow.',
   'item.manual_splash.name': "The River Shrine's Verse",
   'item.manual_splash.desc': 'Verses left at a shrine by the water. Read them to learn Splash.',
   'item.manual_gust.name': "A Miller's Winds",
