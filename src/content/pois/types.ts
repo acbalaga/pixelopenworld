@@ -31,7 +31,8 @@ export interface PoiDef {
 export interface SecretDef {
   id: string;
   /** How it is found, for the doc and the tests. */
-  how: 'patience' | 'noon' | 'skill' | 'vigil' | 'item';
+  /** `puzzle`: a puzzle in the open opens it (POW-M8-08 part C2, the rail turntable's pit). */
+  how: 'patience' | 'noon' | 'skill' | 'vigil' | 'item' | 'puzzle';
   /** The non-combat skill that reaches it, if the route is a skill route. */
   skill?: string;
   /** Region tiles: the chest, and the vigil or door that wakes it. */

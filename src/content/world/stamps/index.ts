@@ -14,6 +14,7 @@ import { ANVIL_REST_STAMPS } from './anvilRest';
 import { IRONVALE_STAMPS } from './ironvale';
 import { SR_CAPTAIN_STAMP, SR_POI_STAMPS } from './saltreachPois';
 import { WW_POI_STAMPS } from './whisperwoodPois';
+import { IV_POI_STAMPS } from './ironvalePois';
 
 /** Every v2 stamp the region baker can place, by id. */
 export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
@@ -30,6 +31,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     SR_CAPTAIN_STAMP,
     ...PORT_BRINE_STAMPS,
     ...WW_POI_STAMPS,
+    ...IV_POI_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => d.stamps),

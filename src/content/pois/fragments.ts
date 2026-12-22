@@ -91,3 +91,33 @@ export const SR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('sr_f17', 171, 237), // the drowned bell
   open('sr_f18', 122, 169), // the retired captain's house
 ];
+
+/** A slot in a dungeon that is not built yet: placed when its rooms are. */
+const later = (id: string, dungeon: string): FragmentSlot => ({ id, dungeon, pending: true });
+
+/**
+ * Ironvale's lore fragment slots (POW-M8-08 part C2, regions/04-ironvale section 13): IV-F01 to
+ * IV-F18, empty markers like the other regions'. IV-F06 to IV-F09 stand in Number Nine, the
+ * Switchyard, the Forge of Ash and the Highgate, which are not built yet; the rest stand in the
+ * open, beside the place each is named for.
+ */
+export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('iv_f01', 160, 208), // the mayor's house
+  open('iv_f02', 194, 164), // the stamp mill
+  open('iv_f03', 196, 144), // the Brass Union works
+  open('iv_f04', 295, 40), // Oathhold's chapel
+  open('iv_f05', 281, 186), // the switch tower
+  later('iv_f06', 'dungeon.number_nine'), // Number Nine's sealed level
+  later('iv_f07', 'dungeon.switchyard'), // the Switchyard terminus
+  later('iv_f08', 'dungeon.forge_of_ash'), // the master smith's anvil
+  later('iv_f09', 'dungeon.highgate'), // the Highgate engineers' room
+  open('iv_f10', 85, 152), // the miners' shrine
+  open('iv_f11', 177, 230), // the derailed ore train
+  open('iv_f12', 81, 264), // the gorge door
+  open('iv_f13', 209, 106), // the engineer's workshop
+  open('iv_f14', 345, 152), // the steam organ
+  open('iv_f15', 40, 182), // the sealed iron door sightline
+  open('iv_f16', 153, 116), // the burnt winding house
+  open('iv_f17', 177, 80), // the frozen supply cart
+  open('iv_f18', 229, 226), // the rail turntable's pit
+];

@@ -36,6 +36,15 @@ import { CHUNKS, ZONE_OF } from './zones';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
 import { IV_REQUEST_SITES } from '../../../pois/ironvaleRequestSites';
 import { IV_SINGULAR_SITES } from '../../../pois/ironvaleSingularSites';
+import { IRONVALE_POIS } from '../../../regions/ironvale/pois/pois';
+import { IV_REGION_SECRETS } from '../../../regions/ironvale/pois/secrets';
+import {
+  IV_DUNGEON_SECRETS,
+  IV_ENGINEER_AT,
+  IV_PIT_AT,
+  IV_PUZZLE_SITES,
+} from '../../../pois/ironvaleSecrets';
+import { IV_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
@@ -478,6 +487,20 @@ const placements: Placement[] = [
   // The places its requests send people to (POW-M8-08 part C2).
   ...IV_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
   ...IV_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  // Secrets in the open (regions/04 section 13): a chest each, and what wakes it. The engineer's
+  // chest is in his walled yard behind a locked door; the turntable pit's behind a gate its four
+  // tracks open, beside the canteen's four bells that teach their order.
+  stamp('iv_poi_yard', IV_ENGINEER_AT),
+  stamp('iv_poi_yard', IV_PIT_AT),
+  ...IV_PUZZLE_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  ...IV_REGION_SECRETS.flatMap((s) => [
+    { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
+    ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
+  ]),
+  // Lore fragment slots: empty markers (content arrives in M10). Four wait on their dungeons.
+  ...IV_FRAGMENT_SLOTS.flatMap((f) =>
+    f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
+  ),
 ];
 
 const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>
@@ -551,54 +574,28 @@ export const IRONVALE_FISHING_SPOTS = CINDERWELL_FISHING.map(([x, y]) =>
   at(AT.cinderwell, { x, y }),
 );
 
-/** Land chunks with no discoverable yet. Parts B to D and POW-M8-08 only shrink it. */
+/**
+ * Land chunks with no discoverable yet. Parts B to D and POW-M8-08 only shrink it: part C2's thirty
+ * points of interest took thirty of them, and the dungeons and POW-M8-10 take more.
+ */
 export const IRONVALE_PENDING_DISCOVERABLES: readonly string[] = [
   '5,0',
   '1,1',
-  '2,1',
-  '3,1',
   '4,1',
-  '5,1',
   '7,1',
   '10,1',
   '1,2',
-  '2,2',
-  '3,2',
   '4,2',
-  '5,2',
-  '6,2',
-  '7,2',
-  '10,2',
   '1,3',
-  '2,3',
-  '4,3',
   '5,3',
-  '6,3',
-  '7,3',
-  '10,3',
-  '1,4',
-  '2,4',
   '3,4',
-  '7,4',
-  '10,4',
-  '1,5',
   '2,5',
-  '3,5',
   '10,5',
   '1,6',
-  '10,6',
-  '1,7',
-  '2,7',
-  '3,7',
   '4,7',
-  '5,7',
-  '6,7',
-  '7,7',
   '8,7',
-  '9,7',
   '10,7',
   '1,8',
-  '2,8',
   '3,8',
   '4,8',
   '5,8',
@@ -611,7 +608,6 @@ export const IRONVALE_PENDING_DISCOVERABLES: readonly string[] = [
   '3,9',
   '4,9',
   '5,9',
-  '6,9',
   '7,9',
   '8,9',
   '9,9',
@@ -693,6 +689,10 @@ export const IRONVALE: RegionSpec = {
   arrivals: Object.entries(IRONVALE_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['ironvale'] ?? [],
-  pois: [],
+  secrets: [
+    ...IV_DUNGEON_SECRETS,
+    ...IV_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
+  pois: IRONVALE_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   pendingDiscoverables: IRONVALE_PENDING_DISCOVERABLES,
 };
