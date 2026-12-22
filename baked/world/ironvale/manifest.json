@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "ironvale",
-  "hash": "4bc3d0a44f2da878",
+  "hash": "e750cb054e9ba368",
   "seed": 20260407,
   "chunks": {
     "w": 12,
@@ -199,19 +199,19 @@
       "file": "chunk-2-1.bin",
       "cx": 2,
       "cy": 1,
-      "hash": "9eae331dbbb0fe2b"
+      "hash": "29fd6e65036a2111"
     },
     {
       "file": "chunk-3-1.bin",
       "cx": 3,
       "cy": 1,
-      "hash": "138c2e4e5acd74c8"
+      "hash": "a89e7c6493c493ea"
     },
     {
       "file": "chunk-4-1.bin",
       "cx": 4,
       "cy": 1,
-      "hash": "c3a08f189957f137"
+      "hash": "8628957e319a2b63"
     },
     {
       "file": "chunk-5-1.bin",
@@ -229,7 +229,7 @@
       "file": "chunk-7-1.bin",
       "cx": 7,
       "cy": 1,
-      "hash": "16ebc1e5fd4da2d3"
+      "hash": "545d29c31d3fbc45"
     },
     {
       "file": "chunk-8-1.bin",
@@ -247,7 +247,7 @@
       "file": "chunk-10-1.bin",
       "cx": 10,
       "cy": 1,
-      "hash": "f80db9e5a5d4d970"
+      "hash": "405ff30d73da87d4"
     },
     {
       "file": "chunk-11-1.bin",
@@ -265,31 +265,31 @@
       "file": "chunk-1-2.bin",
       "cx": 1,
       "cy": 2,
-      "hash": "f2d4a31d9db5e846"
+      "hash": "0d69b05e8b150ba1"
     },
     {
       "file": "chunk-2-2.bin",
       "cx": 2,
       "cy": 2,
-      "hash": "7bb89da8f60240f8"
+      "hash": "0a9b03289827b90f"
     },
     {
       "file": "chunk-3-2.bin",
       "cx": 3,
       "cy": 2,
-      "hash": "816e6d897a92c53d"
+      "hash": "25718025f3643978"
     },
     {
       "file": "chunk-4-2.bin",
       "cx": 4,
       "cy": 2,
-      "hash": "10fcf397ddbc39df"
+      "hash": "7da92bdcdd91653b"
     },
     {
       "file": "chunk-5-2.bin",
       "cx": 5,
       "cy": 2,
-      "hash": "8e74725b12bc24e6"
+      "hash": "f3e4e53eabc283fb"
     },
     {
       "file": "chunk-6-2.bin",
@@ -301,25 +301,25 @@
       "file": "chunk-7-2.bin",
       "cx": 7,
       "cy": 2,
-      "hash": "29feb8cb4832ae6c"
+      "hash": "4fefc63398d3c3e7"
     },
     {
       "file": "chunk-8-2.bin",
       "cx": 8,
       "cy": 2,
-      "hash": "7a96893e019e277e"
+      "hash": "324e0164d5453b08"
     },
     {
       "file": "chunk-9-2.bin",
       "cx": 9,
       "cy": 2,
-      "hash": "910d3d2760e6978c"
+      "hash": "590b5446e0aee606"
     },
     {
       "file": "chunk-10-2.bin",
       "cx": 10,
       "cy": 2,
-      "hash": "a9623d28823986c1"
+      "hash": "e246a8f9230456e8"
     },
     {
       "file": "chunk-11-2.bin",
@@ -337,7 +337,7 @@
       "file": "chunk-1-3.bin",
       "cx": 1,
       "cy": 3,
-      "hash": "c67b8a65bc5d20e4"
+      "hash": "7fc6070aeb87b855"
     },
     {
       "file": "chunk-2-3.bin",
@@ -367,25 +367,25 @@
       "file": "chunk-6-3.bin",
       "cx": 6,
       "cy": 3,
-      "hash": "131d27506442dae3"
+      "hash": "7ff2d16e4ead8a95"
     },
     {
       "file": "chunk-7-3.bin",
       "cx": 7,
       "cy": 3,
-      "hash": "81955c100d59ebf8"
+      "hash": "60ff91d5dd884fff"
     },
     {
       "file": "chunk-8-3.bin",
       "cx": 8,
       "cy": 3,
-      "hash": "efad741d818447c6"
+      "hash": "6cea0f6143f2b424"
     },
     {
       "file": "chunk-9-3.bin",
       "cx": 9,
       "cy": 3,
-      "hash": "657755a495882882"
+      "hash": "2362c96683805b4c"
     },
     {
       "file": "chunk-10-3.bin",
@@ -409,7 +409,7 @@
       "file": "chunk-1-4.bin",
       "cx": 1,
       "cy": 4,
-      "hash": "6cc95ca99f7e27a5"
+      "hash": "8ddb275431ae2fd6"
     },
     {
       "file": "chunk-2-4.bin",
@@ -445,13 +445,13 @@
       "file": "chunk-7-4.bin",
       "cx": 7,
       "cy": 4,
-      "hash": "34b82185ce47a0e1"
+      "hash": "beb156fec6118928"
     },
     {
       "file": "chunk-8-4.bin",
       "cx": 8,
       "cy": 4,
-      "hash": "bdff8d6f5647aaf4"
+      "hash": "d70d9356816708ea"
     },
     {
       "file": "chunk-9-4.bin",
@@ -463,7 +463,7 @@
       "file": "chunk-10-4.bin",
       "cx": 10,
       "cy": 4,
-      "hash": "e0abf32e94a68b09"
+      "hash": "0f2cf3f2bcc58813"
     },
     {
       "file": "chunk-11-4.bin",
@@ -535,7 +535,7 @@
       "file": "chunk-10-5.bin",
       "cx": 10,
       "cy": 5,
-      "hash": "d3e0e8fc3b0e13f0"
+      "hash": "8c12347bde593ad8"
     },
     {
       "file": "chunk-11-5.bin",
@@ -553,7 +553,7 @@
       "file": "chunk-1-6.bin",
       "cx": 1,
       "cy": 6,
-      "hash": "336e1ee58f84a299"
+      "hash": "87421c5d48907d09"
     },
     {
       "file": "chunk-2-6.bin",
@@ -589,13 +589,13 @@
       "file": "chunk-7-6.bin",
       "cx": 7,
       "cy": 6,
-      "hash": "eec2577ce0a9de28"
+      "hash": "541c10d019407c39"
     },
     {
       "file": "chunk-8-6.bin",
       "cx": 8,
       "cy": 6,
-      "hash": "c7f2d1c3be19f5a6"
+      "hash": "b153a85388079e63"
     },
     {
       "file": "chunk-9-6.bin",
@@ -607,7 +607,7 @@
       "file": "chunk-10-6.bin",
       "cx": 10,
       "cy": 6,
-      "hash": "014e428e43915adb"
+      "hash": "ff0a1d264eea7328"
     },
     {
       "file": "chunk-11-6.bin",
@@ -625,13 +625,13 @@
       "file": "chunk-1-7.bin",
       "cx": 1,
       "cy": 7,
-      "hash": "c0414dd9595a9595"
+      "hash": "cacaf9ba40e43faf"
     },
     {
       "file": "chunk-2-7.bin",
       "cx": 2,
       "cy": 7,
-      "hash": "14b6486a6f459be8"
+      "hash": "73c90786a2732f6a"
     },
     {
       "file": "chunk-3-7.bin",
@@ -643,7 +643,7 @@
       "file": "chunk-4-7.bin",
       "cx": 4,
       "cy": 7,
-      "hash": "7d92e01b0cf0dd38"
+      "hash": "7f24586d58906776"
     },
     {
       "file": "chunk-5-7.bin",
@@ -655,31 +655,31 @@
       "file": "chunk-6-7.bin",
       "cx": 6,
       "cy": 7,
-      "hash": "7e9f36437adf7883"
+      "hash": "6a201ee925670d6b"
     },
     {
       "file": "chunk-7-7.bin",
       "cx": 7,
       "cy": 7,
-      "hash": "9f088f33c80733e1"
+      "hash": "e69c60846bea0cbd"
     },
     {
       "file": "chunk-8-7.bin",
       "cx": 8,
       "cy": 7,
-      "hash": "d0a3af862e019484"
+      "hash": "3c489404de1fcb37"
     },
     {
       "file": "chunk-9-7.bin",
       "cx": 9,
       "cy": 7,
-      "hash": "f286a47e93bb50ff"
+      "hash": "6de3ff1104c392df"
     },
     {
       "file": "chunk-10-7.bin",
       "cx": 10,
       "cy": 7,
-      "hash": "5f96e180bee19ed3"
+      "hash": "d6460e9e58d552df"
     },
     {
       "file": "chunk-11-7.bin",
@@ -697,13 +697,13 @@
       "file": "chunk-1-8.bin",
       "cx": 1,
       "cy": 8,
-      "hash": "cad84e5c0cf2cf4a"
+      "hash": "0a52ce26fac49826"
     },
     {
       "file": "chunk-2-8.bin",
       "cx": 2,
       "cy": 8,
-      "hash": "fd9180d624c4df11"
+      "hash": "59207b7707fcff60"
     },
     {
       "file": "chunk-3-8.bin",
@@ -715,43 +715,43 @@
       "file": "chunk-4-8.bin",
       "cx": 4,
       "cy": 8,
-      "hash": "01eecd6133745664"
+      "hash": "bbe95230c6ce8469"
     },
     {
       "file": "chunk-5-8.bin",
       "cx": 5,
       "cy": 8,
-      "hash": "af98a972e9389fc2"
+      "hash": "4dbf7dde4f80c6ac"
     },
     {
       "file": "chunk-6-8.bin",
       "cx": 6,
       "cy": 8,
-      "hash": "7cc1fec425129741"
+      "hash": "67ac747338c0f5d2"
     },
     {
       "file": "chunk-7-8.bin",
       "cx": 7,
       "cy": 8,
-      "hash": "53273f2f7dcf20ef"
+      "hash": "a53106aa577e4efb"
     },
     {
       "file": "chunk-8-8.bin",
       "cx": 8,
       "cy": 8,
-      "hash": "0d1a44000a22e57f"
+      "hash": "25d243d4429e71d9"
     },
     {
       "file": "chunk-9-8.bin",
       "cx": 9,
       "cy": 8,
-      "hash": "1bce7050c0abdb7e"
+      "hash": "a52a8d411d20a03e"
     },
     {
       "file": "chunk-10-8.bin",
       "cx": 10,
       "cy": 8,
-      "hash": "4194dad970e84c3c"
+      "hash": "150b7258061f5c2e"
     },
     {
       "file": "chunk-11-8.bin",
@@ -781,43 +781,43 @@
       "file": "chunk-3-9.bin",
       "cx": 3,
       "cy": 9,
-      "hash": "5f41079a08628e1d"
+      "hash": "eea6cda7e9dbfe10"
     },
     {
       "file": "chunk-4-9.bin",
       "cx": 4,
       "cy": 9,
-      "hash": "858bfccb1a64b0b8"
+      "hash": "757de650a15e3f67"
     },
     {
       "file": "chunk-5-9.bin",
       "cx": 5,
       "cy": 9,
-      "hash": "fd0b2462867de8af"
+      "hash": "86f50c773fcc0917"
     },
     {
       "file": "chunk-6-9.bin",
       "cx": 6,
       "cy": 9,
-      "hash": "3d5cc0809b919666"
+      "hash": "6340fd4b84a603db"
     },
     {
       "file": "chunk-7-9.bin",
       "cx": 7,
       "cy": 9,
-      "hash": "54071e324f222509"
+      "hash": "b4504c4d413fc4bc"
     },
     {
       "file": "chunk-8-9.bin",
       "cx": 8,
       "cy": 9,
-      "hash": "2b002737fb598e60"
+      "hash": "124283ac46e14e86"
     },
     {
       "file": "chunk-9-9.bin",
       "cx": 9,
       "cy": 9,
-      "hash": "85249d4145862ba1"
+      "hash": "f0af77a4c4c6f565"
     },
     {
       "file": "chunk-10-9.bin",
@@ -853,37 +853,37 @@
       "file": "chunk-3-10.bin",
       "cx": 3,
       "cy": 10,
-      "hash": "b0561392c42d3759"
+      "hash": "2863c6e2fa2cc8a7"
     },
     {
       "file": "chunk-4-10.bin",
       "cx": 4,
       "cy": 10,
-      "hash": "8280596f1f81f3f7"
+      "hash": "5772c020191117e3"
     },
     {
       "file": "chunk-5-10.bin",
       "cx": 5,
       "cy": 10,
-      "hash": "db81f2ae7c70fc9a"
+      "hash": "f572dd4efa095539"
     },
     {
       "file": "chunk-6-10.bin",
       "cx": 6,
       "cy": 10,
-      "hash": "b53523362d940f44"
+      "hash": "1a1ded2bd486b9fe"
     },
     {
       "file": "chunk-7-10.bin",
       "cx": 7,
       "cy": 10,
-      "hash": "add5c20131aa5b9a"
+      "hash": "ae5dcfec10fc09ce"
     },
     {
       "file": "chunk-8-10.bin",
       "cx": 8,
       "cy": 10,
-      "hash": "d3a9f3d93bce87a8"
+      "hash": "2485d71ce7c268b0"
     },
     {
       "file": "chunk-9-10.bin",
@@ -2179,5 +2179,1876 @@
       "y": 45
     }
   ],
-  "zones": []
+  "zones": [
+    {
+      "id": "old_works_1_1",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 32
+        },
+        {
+          "x": 63,
+          "y": 32
+        },
+        {
+          "x": 63,
+          "y": 63
+        },
+        {
+          "x": 32,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "old_works_2_1",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 32
+        },
+        {
+          "x": 95,
+          "y": 32
+        },
+        {
+          "x": 95,
+          "y": 63
+        },
+        {
+          "x": 64,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "fells_3_1",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 32
+        },
+        {
+          "x": 127,
+          "y": 32
+        },
+        {
+          "x": 127,
+          "y": 63
+        },
+        {
+          "x": 96,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "fells_4_1",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 32
+        },
+        {
+          "x": 159,
+          "y": 32
+        },
+        {
+          "x": 159,
+          "y": 63
+        },
+        {
+          "x": 128,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "high_pass_5_1",
+      "roster": "roster.iv_high_pass",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 32
+        },
+        {
+          "x": 191,
+          "y": 32
+        },
+        {
+          "x": 191,
+          "y": 63
+        },
+        {
+          "x": 160,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "high_pass_6_1",
+      "roster": "roster.iv_high_pass",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 32
+        },
+        {
+          "x": 223,
+          "y": 32
+        },
+        {
+          "x": 223,
+          "y": 63
+        },
+        {
+          "x": 192,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "fells_7_1",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 32
+        },
+        {
+          "x": 255,
+          "y": 32
+        },
+        {
+          "x": 255,
+          "y": 63
+        },
+        {
+          "x": 224,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "fells_8_1",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 32
+        },
+        {
+          "x": 287,
+          "y": 32
+        },
+        {
+          "x": 287,
+          "y": 63
+        },
+        {
+          "x": 256,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "fells_9_1",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 32
+        },
+        {
+          "x": 319,
+          "y": 32
+        },
+        {
+          "x": 319,
+          "y": 63
+        },
+        {
+          "x": 288,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "fells_10_1",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 32
+        },
+        {
+          "x": 351,
+          "y": 32
+        },
+        {
+          "x": 351,
+          "y": 63
+        },
+        {
+          "x": 320,
+          "y": 63
+        }
+      ]
+    },
+    {
+      "id": "old_works_1_2",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 64
+        },
+        {
+          "x": 63,
+          "y": 64
+        },
+        {
+          "x": 63,
+          "y": 95
+        },
+        {
+          "x": 32,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "quarries_2_2",
+      "roster": "roster.iv_quarries",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 64
+        },
+        {
+          "x": 95,
+          "y": 64
+        },
+        {
+          "x": 95,
+          "y": 95
+        },
+        {
+          "x": 64,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "quarries_3_2",
+      "roster": "roster.iv_quarries",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 64
+        },
+        {
+          "x": 127,
+          "y": 64
+        },
+        {
+          "x": 127,
+          "y": 95
+        },
+        {
+          "x": 96,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "fells_4_2",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 64
+        },
+        {
+          "x": 159,
+          "y": 64
+        },
+        {
+          "x": 159,
+          "y": 95
+        },
+        {
+          "x": 128,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "fells_5_2",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 64
+        },
+        {
+          "x": 191,
+          "y": 64
+        },
+        {
+          "x": 191,
+          "y": 95
+        },
+        {
+          "x": 160,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "high_pass_6_2",
+      "roster": "roster.iv_high_pass",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 64
+        },
+        {
+          "x": 223,
+          "y": 64
+        },
+        {
+          "x": 223,
+          "y": 95
+        },
+        {
+          "x": 192,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "fells_7_2",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 64
+        },
+        {
+          "x": 255,
+          "y": 64
+        },
+        {
+          "x": 255,
+          "y": 95
+        },
+        {
+          "x": 224,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "fells_8_2",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 64
+        },
+        {
+          "x": 287,
+          "y": 64
+        },
+        {
+          "x": 287,
+          "y": 95
+        },
+        {
+          "x": 256,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "fells_9_2",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 64
+        },
+        {
+          "x": 319,
+          "y": 64
+        },
+        {
+          "x": 319,
+          "y": 95
+        },
+        {
+          "x": 288,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "fells_10_2",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 64
+        },
+        {
+          "x": 351,
+          "y": 64
+        },
+        {
+          "x": 351,
+          "y": 95
+        },
+        {
+          "x": 320,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "quarries_1_3",
+      "roster": "roster.iv_quarries",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 96
+        },
+        {
+          "x": 63,
+          "y": 96
+        },
+        {
+          "x": 63,
+          "y": 127
+        },
+        {
+          "x": 32,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "quarries_2_3",
+      "roster": "roster.iv_quarries",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 96
+        },
+        {
+          "x": 95,
+          "y": 96
+        },
+        {
+          "x": 95,
+          "y": 127
+        },
+        {
+          "x": 64,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "quarries_3_3",
+      "roster": "roster.iv_quarries",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 96
+        },
+        {
+          "x": 127,
+          "y": 96
+        },
+        {
+          "x": 127,
+          "y": 127
+        },
+        {
+          "x": 96,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_4_3",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 96
+        },
+        {
+          "x": 159,
+          "y": 96
+        },
+        {
+          "x": 159,
+          "y": 127
+        },
+        {
+          "x": 128,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_5_3",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 96
+        },
+        {
+          "x": 191,
+          "y": 96
+        },
+        {
+          "x": 191,
+          "y": 127
+        },
+        {
+          "x": 160,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "fells_6_3",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 96
+        },
+        {
+          "x": 223,
+          "y": 96
+        },
+        {
+          "x": 223,
+          "y": 127
+        },
+        {
+          "x": 192,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_7_3",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 96
+        },
+        {
+          "x": 255,
+          "y": 96
+        },
+        {
+          "x": 255,
+          "y": 127
+        },
+        {
+          "x": 224,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_8_3",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 96
+        },
+        {
+          "x": 287,
+          "y": 96
+        },
+        {
+          "x": 287,
+          "y": 127
+        },
+        {
+          "x": 256,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_9_3",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 96
+        },
+        {
+          "x": 319,
+          "y": 96
+        },
+        {
+          "x": 319,
+          "y": 127
+        },
+        {
+          "x": 288,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_10_3",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 96
+        },
+        {
+          "x": 351,
+          "y": 96
+        },
+        {
+          "x": 351,
+          "y": 127
+        },
+        {
+          "x": 320,
+          "y": 127
+        }
+      ]
+    },
+    {
+      "id": "quarries_1_4",
+      "roster": "roster.iv_quarries",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 128
+        },
+        {
+          "x": 63,
+          "y": 128
+        },
+        {
+          "x": 63,
+          "y": 159
+        },
+        {
+          "x": 32,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_2_4",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 128
+        },
+        {
+          "x": 95,
+          "y": 128
+        },
+        {
+          "x": 95,
+          "y": 159
+        },
+        {
+          "x": 64,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_3_4",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 128
+        },
+        {
+          "x": 127,
+          "y": 128
+        },
+        {
+          "x": 127,
+          "y": 159
+        },
+        {
+          "x": 96,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_7_4",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 128
+        },
+        {
+          "x": 255,
+          "y": 128
+        },
+        {
+          "x": 255,
+          "y": 159
+        },
+        {
+          "x": 224,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_8_4",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 128
+        },
+        {
+          "x": 287,
+          "y": 128
+        },
+        {
+          "x": 287,
+          "y": 159
+        },
+        {
+          "x": 256,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_9_4",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 128
+        },
+        {
+          "x": 319,
+          "y": 128
+        },
+        {
+          "x": 319,
+          "y": 159
+        },
+        {
+          "x": 288,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "hot_springs_10_4",
+      "roster": "roster.iv_hot_springs",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 128
+        },
+        {
+          "x": 351,
+          "y": 128
+        },
+        {
+          "x": 351,
+          "y": 159
+        },
+        {
+          "x": 320,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_1_5",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 160
+        },
+        {
+          "x": 63,
+          "y": 160
+        },
+        {
+          "x": 63,
+          "y": 191
+        },
+        {
+          "x": 32,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_2_5",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 160
+        },
+        {
+          "x": 95,
+          "y": 160
+        },
+        {
+          "x": 95,
+          "y": 191
+        },
+        {
+          "x": 64,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_3_5",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 160
+        },
+        {
+          "x": 127,
+          "y": 160
+        },
+        {
+          "x": 127,
+          "y": 191
+        },
+        {
+          "x": 96,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_7_5",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 160
+        },
+        {
+          "x": 255,
+          "y": 160
+        },
+        {
+          "x": 255,
+          "y": 191
+        },
+        {
+          "x": 224,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_8_5",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 160
+        },
+        {
+          "x": 287,
+          "y": 160
+        },
+        {
+          "x": 287,
+          "y": 191
+        },
+        {
+          "x": 256,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_9_5",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 160
+        },
+        {
+          "x": 319,
+          "y": 160
+        },
+        {
+          "x": 319,
+          "y": 191
+        },
+        {
+          "x": 288,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "fells_10_5",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 160
+        },
+        {
+          "x": 351,
+          "y": 160
+        },
+        {
+          "x": 351,
+          "y": 191
+        },
+        {
+          "x": 320,
+          "y": 191
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_1_6",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 192
+        },
+        {
+          "x": 63,
+          "y": 192
+        },
+        {
+          "x": 63,
+          "y": 223
+        },
+        {
+          "x": 32,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_2_6",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 192
+        },
+        {
+          "x": 95,
+          "y": 192
+        },
+        {
+          "x": 95,
+          "y": 223
+        },
+        {
+          "x": 64,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_3_6",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 192
+        },
+        {
+          "x": 127,
+          "y": 192
+        },
+        {
+          "x": 127,
+          "y": 223
+        },
+        {
+          "x": 96,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_7_6",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 192
+        },
+        {
+          "x": 255,
+          "y": 192
+        },
+        {
+          "x": 255,
+          "y": 223
+        },
+        {
+          "x": 224,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_9_6",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 192
+        },
+        {
+          "x": 319,
+          "y": 192
+        },
+        {
+          "x": 319,
+          "y": 223
+        },
+        {
+          "x": 288,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "fells_10_6",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 192
+        },
+        {
+          "x": 351,
+          "y": 192
+        },
+        {
+          "x": 351,
+          "y": 223
+        },
+        {
+          "x": 320,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "old_works_1_7",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 224
+        },
+        {
+          "x": 63,
+          "y": 224
+        },
+        {
+          "x": 63,
+          "y": 255
+        },
+        {
+          "x": 32,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_2_7",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 224
+        },
+        {
+          "x": 95,
+          "y": 224
+        },
+        {
+          "x": 95,
+          "y": 255
+        },
+        {
+          "x": 64,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "mine_heads_3_7",
+      "roster": "roster.iv_mine_heads",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 224
+        },
+        {
+          "x": 127,
+          "y": 224
+        },
+        {
+          "x": 127,
+          "y": 255
+        },
+        {
+          "x": 96,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_4_7",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 224
+        },
+        {
+          "x": 159,
+          "y": 224
+        },
+        {
+          "x": 159,
+          "y": 255
+        },
+        {
+          "x": 128,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_5_7",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 224
+        },
+        {
+          "x": 191,
+          "y": 224
+        },
+        {
+          "x": 191,
+          "y": 255
+        },
+        {
+          "x": 160,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_6_7",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 224
+        },
+        {
+          "x": 223,
+          "y": 224
+        },
+        {
+          "x": 223,
+          "y": 255
+        },
+        {
+          "x": 192,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_7_7",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 224
+        },
+        {
+          "x": 255,
+          "y": 224
+        },
+        {
+          "x": 255,
+          "y": 255
+        },
+        {
+          "x": 224,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "rail_yards_8_7",
+      "roster": "roster.iv_rail_yards",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 224
+        },
+        {
+          "x": 287,
+          "y": 224
+        },
+        {
+          "x": 287,
+          "y": 255
+        },
+        {
+          "x": 256,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "fells_9_7",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 224
+        },
+        {
+          "x": 319,
+          "y": 224
+        },
+        {
+          "x": 319,
+          "y": 255
+        },
+        {
+          "x": 288,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "fells_10_7",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 224
+        },
+        {
+          "x": 351,
+          "y": 224
+        },
+        {
+          "x": 351,
+          "y": 255
+        },
+        {
+          "x": 320,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "old_works_1_8",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 32,
+          "y": 256
+        },
+        {
+          "x": 63,
+          "y": 256
+        },
+        {
+          "x": 63,
+          "y": 287
+        },
+        {
+          "x": 32,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "old_works_2_8",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 256
+        },
+        {
+          "x": 95,
+          "y": 256
+        },
+        {
+          "x": 95,
+          "y": 287
+        },
+        {
+          "x": 64,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_3_8",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 256
+        },
+        {
+          "x": 127,
+          "y": 256
+        },
+        {
+          "x": 127,
+          "y": 287
+        },
+        {
+          "x": 96,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_4_8",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 256
+        },
+        {
+          "x": 159,
+          "y": 256
+        },
+        {
+          "x": 159,
+          "y": 287
+        },
+        {
+          "x": 128,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_5_8",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 256
+        },
+        {
+          "x": 191,
+          "y": 256
+        },
+        {
+          "x": 191,
+          "y": 287
+        },
+        {
+          "x": 160,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_6_8",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 256
+        },
+        {
+          "x": 223,
+          "y": 256
+        },
+        {
+          "x": 223,
+          "y": 287
+        },
+        {
+          "x": 192,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_7_8",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 256
+        },
+        {
+          "x": 255,
+          "y": 256
+        },
+        {
+          "x": 255,
+          "y": 287
+        },
+        {
+          "x": 224,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_8_8",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 256
+        },
+        {
+          "x": 287,
+          "y": 256
+        },
+        {
+          "x": 287,
+          "y": 287
+        },
+        {
+          "x": 256,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "fells_9_8",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 256
+        },
+        {
+          "x": 319,
+          "y": 256
+        },
+        {
+          "x": 319,
+          "y": 287
+        },
+        {
+          "x": 288,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "fells_10_8",
+      "roster": "roster.iv_fells",
+      "polygon": [
+        {
+          "x": 320,
+          "y": 256
+        },
+        {
+          "x": 351,
+          "y": 256
+        },
+        {
+          "x": 351,
+          "y": 287
+        },
+        {
+          "x": 320,
+          "y": 287
+        }
+      ]
+    },
+    {
+      "id": "old_works_2_9",
+      "roster": "roster.iv_old_works",
+      "polygon": [
+        {
+          "x": 64,
+          "y": 288
+        },
+        {
+          "x": 95,
+          "y": 288
+        },
+        {
+          "x": 95,
+          "y": 319
+        },
+        {
+          "x": 64,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_3_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 288
+        },
+        {
+          "x": 127,
+          "y": 288
+        },
+        {
+          "x": 127,
+          "y": 319
+        },
+        {
+          "x": 96,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_4_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 288
+        },
+        {
+          "x": 159,
+          "y": 288
+        },
+        {
+          "x": 159,
+          "y": 319
+        },
+        {
+          "x": 128,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_5_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 288
+        },
+        {
+          "x": 191,
+          "y": 288
+        },
+        {
+          "x": 191,
+          "y": 319
+        },
+        {
+          "x": 160,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_6_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 288
+        },
+        {
+          "x": 223,
+          "y": 288
+        },
+        {
+          "x": 223,
+          "y": 319
+        },
+        {
+          "x": 192,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_7_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 288
+        },
+        {
+          "x": 255,
+          "y": 288
+        },
+        {
+          "x": 255,
+          "y": 319
+        },
+        {
+          "x": 224,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_8_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 288
+        },
+        {
+          "x": 287,
+          "y": 288
+        },
+        {
+          "x": 287,
+          "y": 319
+        },
+        {
+          "x": 256,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_9_9",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 288,
+          "y": 288
+        },
+        {
+          "x": 319,
+          "y": 288
+        },
+        {
+          "x": 319,
+          "y": 319
+        },
+        {
+          "x": 288,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_3_10",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 96,
+          "y": 320
+        },
+        {
+          "x": 127,
+          "y": 320
+        },
+        {
+          "x": 127,
+          "y": 351
+        },
+        {
+          "x": 96,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_4_10",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 128,
+          "y": 320
+        },
+        {
+          "x": 159,
+          "y": 320
+        },
+        {
+          "x": 159,
+          "y": 351
+        },
+        {
+          "x": 128,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_5_10",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 160,
+          "y": 320
+        },
+        {
+          "x": 191,
+          "y": 320
+        },
+        {
+          "x": 191,
+          "y": 351
+        },
+        {
+          "x": 160,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_6_10",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 320
+        },
+        {
+          "x": 223,
+          "y": 320
+        },
+        {
+          "x": 223,
+          "y": 351
+        },
+        {
+          "x": 192,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_7_10",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 224,
+          "y": 320
+        },
+        {
+          "x": 255,
+          "y": 320
+        },
+        {
+          "x": 255,
+          "y": 351
+        },
+        {
+          "x": 224,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_8_10",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 256,
+          "y": 320
+        },
+        {
+          "x": 287,
+          "y": 320
+        },
+        {
+          "x": 287,
+          "y": 351
+        },
+        {
+          "x": 256,
+          "y": 351
+        }
+      ]
+    },
+    {
+      "id": "lower_hills_6_11",
+      "roster": "roster.iv_lower_hills",
+      "polygon": [
+        {
+          "x": 192,
+          "y": 352
+        },
+        {
+          "x": 223,
+          "y": 352
+        },
+        {
+          "x": 223,
+          "y": 383
+        },
+        {
+          "x": 192,
+          "y": 383
+        }
+      ]
+    }
+  ]
 }

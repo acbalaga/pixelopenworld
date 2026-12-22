@@ -4,6 +4,7 @@ import { ball, eyeAt, frontLift, gait, pair, reachOf, sculpt, stroke, tube } fro
 import { dawnmeadowCreatureSprites } from './creaturesDawnmeadow';
 import { whisperwoodCreatureSprites } from './creaturesWhisperwood';
 import { saltreachCreatureSprites } from './creaturesSaltreach';
+import { ironvaleCreatureSprites } from './creaturesIronvale';
 
 /**
  * Creature generators. Each draws three views (down, up, right; left is the right view mirrored)
@@ -719,5 +720,6 @@ export function creatureSprites(): SpriteDef[] {
     ...dawnmeadowCreatureSprites(),
     ...whisperwoodCreatureSprites(),
     ...saltreachCreatureSprites(),
+    ...ironvaleCreatureSprites(),
   ];
 }

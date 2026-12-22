@@ -2,7 +2,7 @@ import type { DayPhase } from '../balance/time';
 import type { Season, Weather } from '../balance/time';
 
 /** The water a fishing spot sits on (design/13 section 4). Dawnmeadow has four of the seven. */
-export type Water = 'river' | 'pond' | 'marsh' | 'estuary' | 'sea';
+export type Water = 'river' | 'pond' | 'marsh' | 'estuary' | 'sea' | 'hot_spring';
 /** Dawnmeadow's four waters. The sea (POW-M8-05 part C) is Saltreach's. */
 export const WATERS: readonly Water[] = ['river', 'pond', 'marsh', 'estuary'];
 
@@ -25,6 +25,12 @@ export interface FishDef {
   tide?: 'low' | 'high';
   /** The legendary one: never in a spot's ordinary table. Once per save. */
   legend?: true;
+  /**
+   * Lives only in this region's waters of its kind (POW-M8-08 part A): Ironvale's cold streams are
+   * `river` water, but its fish do not bite in Dawnmeadow's river. A spot of a region-only node
+   * gives only that region's fish; an ordinary spot gives none of them.
+   */
+  region?: string;
 }
 
 export const FISH: readonly FishDef[] = [
@@ -243,6 +249,70 @@ export const FISH: readonly FishDef[] = [
     difficulty: 5,
     phases: ['night'],
     weather: ['storm'],
+    legend: true,
+  },
+  // Ironvale (POW-M8-08 part A, design/13 section 4). Ember carp, sulfur eel and the Furnace Koi
+  // live in Cinderwell's hot springs; the rest in the region's cold streams and pools.
+  {
+    item: 'item.fish_char',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 8,
+    size: [25, 55],
+    difficulty: 2,
+  },
+  {
+    item: 'item.fish_cave',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 5,
+    size: [8, 18],
+    difficulty: 2,
+    phases: ['dusk', 'night'],
+  },
+  {
+    item: 'item.fish_stonefish',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 5,
+    size: [15, 32],
+    difficulty: 3,
+    phases: ['day'],
+  },
+  {
+    item: 'item.fish_mountain_trout',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 6,
+    size: [25, 60],
+    difficulty: 3,
+    phases: ['dawn', 'dusk'],
+  },
+  {
+    item: 'item.fish_ice_perch',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 7,
+    size: [15, 32],
+    difficulty: 2,
+    seasons: ['winter'],
+  },
+  { item: 'item.fish_ember_carp', water: ['hot_spring'], weight: 9, size: [20, 45], difficulty: 2 },
+  {
+    item: 'item.fish_sulfur_eel',
+    water: ['hot_spring'],
+    weight: 6,
+    size: [40, 90],
+    difficulty: 3,
+  },
+  {
+    item: 'item.furnace_koi',
+    water: ['hot_spring'],
+    weight: 0,
+    size: [70, 110],
+    difficulty: 5,
+    phases: ['dawn'],
+    seasons: ['winter'],
     legend: true,
   },
   {

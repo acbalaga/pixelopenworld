@@ -180,7 +180,7 @@ import { patrolNotice } from '../ui/menu/patrolModel';
 import { capTicks, settle, type SettleReport } from '../sim/settle';
 import { packs, settleWhenPacksLoad } from '../platform/world/packs';
 import { WELCOME_STRINGS } from '../content/strings/welcome';
-import { CROWD_HOME, indexed } from '../content/regionIndex';
+import { indexed, packsFor } from '../content/regionIndex';
 import { showSleepCard } from '../ui/dom/sleepCard';
 import { wake as wakeNow } from '../sim/automation/sleep';
 import { clockView } from '../ui/menu/model';
@@ -387,10 +387,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       dungeon: dungeonUrl,
     }),
   }));
-  // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
-  // home (Dawnmeadow) are fetched now, beside the art and the saves, and registered before anything
-  // reads them. Offline they come from the service worker's precache.
-  const packsP = packs.loadAll([CROWD_HOME, regionId]).then((missing) => {
+  // Region content loads with its region (POW-M8-00): the packs for this region, for the crowd's
+  // home (Dawnmeadow) and for any region whose creatures visit it (`packsFor`) are fetched now,
+  // beside the art and the saves, and registered before anything reads them. Offline they come from
+  // the service worker's precache.
+  const packsP = packs.loadAll(packsFor(regionId)).then((missing) => {
     if (missing.length > 0) throw new Error(`region content did not load: ${missing.join(', ')}`);
   });
   const regionP = browserLoader().then(async (loader) => ({
@@ -932,7 +933,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // guessed, and the System channel would say so.
     const away = await settleWhenPacksLoad(
       packs,
-      [CROWD_HOME, state.region],
+      packsFor(state.region),
       () => {
         const granted = clock.claimOffline((capTicks(state) / 30) * 1000);
         // A sleep that was running when the game closed settles from where it began (M7-14).

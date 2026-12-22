@@ -155,16 +155,20 @@ describe('the Ironvale spec (POW-M8-07 part A)', () => {
     }
   });
 
-  it('places only fixtures the game knows, and nodes only in the shafts: no creature or person yet', () => {
+  it('places only fixtures, nodes and spawners the game knows; ore only in the shafts', () => {
     // The inn's cook pot is the one prop with no fixture entry, as in every inn.
     for (const o of objects)
       if (o.kind.startsWith('node.')) {
-        // Ore stands in the shafts alone (part C). Nodes above ground come later.
         expect(NODES[o.kind], o.kind).toBeDefined();
-        expect(roomAt(o.x, o.y, 'ironvale')?.mine, `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
-      } else if (o.kind !== 'prop.camp_pot')
+        // Ore stands in the shafts alone (part C). Above ground there is fishing (POW-M8-08 part A).
+        if (!o.kind.startsWith('node.fishing'))
+          expect(roomAt(o.x, o.y, 'ironvale')?.mine, `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+      } else if (o.kind.startsWith('spawner.'))
+        expect(SPAWNERS[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+      else if (o.kind !== 'prop.camp_pot')
         expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
-    expect(IRONVALE.zones).toEqual([]);
+    // The creatures' zones (POW-M8-08 part A).
+    expect(IRONVALE.zones.length).toBeGreaterThan(0);
   });
 });
 
@@ -464,8 +468,11 @@ describe('the spawn-free rule (regions/04 section 3)', () => {
     placements: [...IRONVALE.placements, { kind: hostile, x: p.x, y: p.y }],
   });
 
-  it('has no spawner anywhere yet, so none is near a road, rail, Waystone or settlement', () => {
-    expect(objects.filter((o) => o.kind.startsWith('spawner.'))).toEqual([]);
+  it('has the spawners of part A, every one the bake let through its spawn check', () => {
+    // The bake above throws for any hostile spawner near a road, rail, Waystone or settlement.
+    const spawners = objects.filter((o) => o.kind.startsWith('spawner.'));
+    expect(spawners.length).toBeGreaterThan(0);
+    for (const o of spawners) expect(SPAWNERS[o.kind], o.kind).toBeDefined();
   });
 
   it('fails the bake for a hostile spawner within 12 tiles of a rail corridor', () => {

@@ -8,7 +8,6 @@
  * `node.ember_vent`, `node.larch_tree`) in Ironvale's planned supply, so they are not listed.
  */
 export const PENDING_SOURCES: Readonly<Record<string, { region: string; source: string }>> = {
-  'item.bear_hide': { region: 'ironvale', source: 'Crag Bear drop (POW-M8-08 part A)' },
   'item.spring_wool': {
     region: 'ironvale',
     source: 'Cinderwell felting at the hot springs (POW-M8-07, POW-M8-08)',

@@ -185,17 +185,36 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
-  // Ironvale's land is built (POW-M8-07 part A) and nothing is placed on it yet. Its tier 4 nodes
-  // exist so design/14's materials have a source to name (POW-M8-09 part A); POW-M8-08 adds its
-  // spawners and chests.
+  // Ironvale's land is built (POW-M8-07). Its tier 4 nodes exist so design/14's materials have a
+  // source to name (POW-M8-09 part A). Its creatures, waters and Cinderwing are POW-M8-08 part A;
+  // its chests come with the later parts.
   {
     id: 'ironvale',
     name: 'Ironvale',
     tier: 4,
     status: 'planned',
     supply: {
-      nodes: ['node.deepiron_vein', 'node.ember_vent', 'node.larch_tree'],
-      spawners: [],
+      nodes: [
+        'node.deepiron_vein',
+        'node.ember_vent',
+        'node.larch_tree',
+        // Its waters (POW-M8-08 part A).
+        'node.fishing_hot_spring',
+        'node.fishing_ironvale',
+      ],
+      spawners: [
+        // Cinderwing, the field boss on its daily route, and the depot's Tunnel Rats (POW-M8-08).
+        'spawner.cinderwing',
+        'spawner.iv_depot_rats',
+        // Zone spawners (POW-M8-08): every kind Ironvale's rosters can place.
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.iv_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
       chests: [],
     },
   },

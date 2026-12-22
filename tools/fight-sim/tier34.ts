@@ -12,7 +12,7 @@ import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { CREATURES } from '../../tests/support/content';
 import { BUILDS, type SimTier } from './builds';
 import { fight } from './harness';
-import { BANDS, ROLES, STEP_OF, TARGETS } from './targets';
+import { BANDS, ROLES, STEP_OF, TARGETS, TIER4_PAR } from './targets';
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnEnemy } from '../../src/sim/combat/enemy';
@@ -100,7 +100,7 @@ const TIERS: readonly SimTier[] = [2, 3, 4];
 
 export function runTier34(seeds: number, out: string, write: boolean): void {
   const par = SKILLS_BALANCE.challenge.parRank;
-  const targets = TARGETS.filter((c) => CREATURES[c]?.tier === 3);
+  const targets = TARGETS.filter((c) => CREATURES[c]?.tier === 3 && !TIER4_PAR.has(c));
   const median = (xs: number[]): number | null => {
     if (xs.length === 0) return null;
     const a = [...xs].sort((x, y) => x - y);
@@ -133,6 +133,33 @@ export function runTier34(seeds: number, out: string, write: boolean): void {
         `| ${b.label} | ${CREATURES[c]?.name ?? c} (${role}) | ${lo} to ${hi} | ${cols.join(' | ')} |`,
       );
     }
+  // Ironvale's roster at tier 4 par (POW-M8-08 part A): rank 30 in tier 4 gear. The Rimeback is a
+  // tier 5 creature shown here at tier 4, a tier above the gear the region gives.
+  const rows4: string[] = [];
+  const atPar4 = { cells: 0, inBand: 0, fell: 0, fights: 0 };
+  const out4: string[] = [];
+  for (const b of BUILDS)
+    for (const c of TARGETS.filter((x) => TIER4_PAR.has(x))) {
+      const role = ROLES[c] as keyof typeof BANDS;
+      const [lo, hi] = BANDS[role];
+      const rs = Array.from({ length: seeds }, (_, i) =>
+        fight(b, 4, par[4] as number, c, i + 1, 1, 'engaged', STEP_OF[c]),
+      );
+      const won = rs.filter((r) => r.ttk !== null).map((r) => r.ttk as number);
+      const fell = rs.filter((r) => r.died).length;
+      const m = median(won);
+      const ok = m !== null && m >= lo - 0.75 && m <= hi + 0.75;
+      if (CREATURES[c]?.tier === 4) {
+        atPar4.cells++;
+        if (ok) atPar4.inBand++;
+        else out4.push(`${b.id}|${c} ${f1(m)}`);
+        atPar4.fell += fell;
+        atPar4.fights += rs.length;
+      }
+      rows4.push(
+        `| ${b.label} | ${CREATURES[c]?.name ?? c} (${role}) | ${lo} to ${hi} | ${f1(m)} (${fell}/${rs.length}) | ${ok ? 'ok' : 'out'} |`,
+      );
+    }
   const md = `# Fight simulator: tiers 3 and 4
 
 Made by \`npm run fight-sim -- --tier34\` (POW-M8-09A). Do not edit by hand. ${seeds} seeds per cell. Each tier 3 creature with a role, met alone by every build at the par rank of tiers 2, 3 and 4 (${par[2]}, ${par[3]}, ${par[4]}) in that tier's gear (\`tools/fight-sim/builds.ts\`). Each cell is the median time to kill in seconds, then fights lost over fights. Magic builds cast their tier 2 spells at tiers 2 and 3; at tier 4 (rank 30) Ember and Tide add their rank 30 spell (POW-M8-09B).
@@ -143,12 +170,23 @@ Made by \`npm run fight-sim -- --tier34\` (POW-M8-09A). Do not edit by hand. ${s
 | --- | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
 
+## Ironvale at tier 4 par (POW-M8-08 part A)
+
+Ironvale's roster met alone by every build at rank ${par[4]} in tier 4 gear, the region's par. The main report leaves these out, as it has no build that high.
+
+**At tier 4 par:** ${atPar4.inBand} of ${atPar4.cells} tier 4 cells inside the target band (0.75 s of give). The avatar fell in ${atPar4.fell} of ${atPar4.fights} fights. The Rimeback is tier 5 and is shown for reference.
+
+| Build | Creature | Target s | Tier 4 | Band |
+| --- | --- | --- | --- | --- |
+${rows4.join('\n')}
+
 ## Technique lines (POW-M8-09B)
 
 One cast at rank 30 in tier 4 gear on a ${CREATURES[targets[0] ?? '']?.name ?? 'tier 3 creature'} that stands still, with the damage its statuses do over the next 10 s, beside the band 15 technique of the same skill. Cost is in whole points.
 
 ${techniqueLines(targets[0] ?? 'creature.mossling')}
 `;
+  if (out4.length > 0) console.log(`tier 4 cells out of band: ${out4.join(', ')}`);
   if (write) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, md);

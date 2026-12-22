@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FISHING as F } from '../../src/content/balance/fishing';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
 import { DAYS_PER_SEASON, TIME } from '../../src/content/balance/time';
-import { FISH, FISH_BY_ITEM, WATERS } from '../../src/content/fishing/fish';
+import { FISH, FISH_BY_ITEM, WATERS, type FishDef } from '../../src/content/fishing/fish';
 import { FISH_PLACES, placeOf } from '../../src/content/fishing/places';
 import { ITEMS } from '../../src/content/items';
 import { NODES } from '../../src/content/items/recipes';
@@ -30,6 +30,9 @@ import { fight, playCast, rate } from '../support/reelBot';
  */
 
 const OPEN = { solidAt: (): number => 0 };
+/** Dawnmeadow's own fish: not the sea's, and not a region's own (Ironvale's streams and springs). */
+const dawnmeadowFish = (f: FishDef): boolean =>
+  !f.water.includes('sea') && !f.water.includes('hot_spring') && f.region === undefined;
 const ofType = <T extends SimEvent['type']>(evs: SimEvent[], t: T) =>
   evs.filter((e): e is Extract<SimEvent, { type: T }> => e.type === t);
 
@@ -206,10 +209,11 @@ describe('the table', () => {
 
   it('has 14 species and a legend, each with an item, a size range and a difficulty from 1 to 5', () => {
     // And the six of the sea (POW-M8-05 part C).
-    expect(FISH.filter((f) => !f.legend && !f.water.includes('sea'))).toHaveLength(14);
-    // And the sixteen of the sea (POW-M8-06 part A), with Old Brine, the second legend.
+    expect(FISH.filter((f) => !f.legend && dawnmeadowFish(f))).toHaveLength(14);
+    // And the sixteen of the sea (POW-M8-06 part A), with Old Brine, the second legend, and
+    // Ironvale's eight with the Furnace Koi (POW-M8-08 part A, `ironvaleFish.test.ts`).
     expect(FISH.filter((f) => f.water.includes('sea'))).toHaveLength(16);
-    expect(FISH.filter((f) => f.legend)).toHaveLength(2);
+    expect(FISH.filter((f) => f.legend)).toHaveLength(3);
     for (const f of FISH) {
       expect(ITEMS[f.item], f.item).toBeDefined();
       expect(f.size[0]).toBeLessThan(f.size[1]);
@@ -242,7 +246,7 @@ describe('the table', () => {
         seen.add(key);
       }
     }
-    for (const f of FISH.filter((x) => !x.legend && !x.water.includes('sea'))) {
+    for (const f of FISH.filter((x) => !x.legend && dawnmeadowFish(x))) {
       const spot = f.water.some((w) => [...dawnWaters].some((k) => NODES[k]?.water === w));
       expect(spot, `${f.item} has a spot`).toBe(true);
       const ok = [...seen].some((k) => {
