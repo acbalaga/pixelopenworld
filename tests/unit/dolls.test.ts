@@ -18,7 +18,7 @@ import { gridFromDef, TRANSPARENT } from '../../src/content/sprites/grid';
 import { rng } from '../../src/content/sprites/gen/img';
 import { natureSprites, TREE_SPECIES, VARIANTS } from '../../src/content/sprites/gen/nature';
 import { SPRITES } from '../../src/content/sprites';
-import { PALETTE } from '../../src/content/sprites/palette';
+import { PALETTE, shadedOutline } from '../../src/content/sprites/palette';
 import { composeFrame, recolor } from '../../src/render/doll';
 import { decodePng } from '../../tools/bake-assets/png';
 import type { Manifest } from '../../src/render/atlas';
@@ -42,6 +42,9 @@ const compose = (spec: DollSpec, frame = 'idle_down'): Uint8Array =>
 const opaque = (px: Uint8Array): number => px.filter((v) => v !== TRANSPARENT).length;
 const silhouette = (px: Uint8Array): string =>
   Array.from(px, (v) => (v === TRANSPARENT ? '.' : '#')).join('');
+
+/** What a dark line may turn into: the deep shade of each ramp (D38). */
+const OUTLINE_SHADES = new Set(PALETTE.map((_, i) => shadedOutline(i)).filter((v) => v > 48));
 
 describe('doll composition', () => {
   it('is deterministic and recolors only the slot indices', () => {
@@ -117,13 +120,13 @@ describe('doll composition', () => {
     expect(DOLL_ANIMS.attack_left?.flipX).toBe(true);
   });
 
-  it('has an outline in the darkest neutral around the figure and never touches the canvas edge', () => {
+  it('has a dark outline around the figure and never touches the canvas edge', () => {
     const r = rng(5);
     for (let i = 0; i < 60; i++) {
       const spec = randomDoll(r);
       for (const f of DOLL_FRAMES) {
         const px = compose(spec, f);
-        expect(px.includes(0)).toBe(true);
+        expect(px.some((v) => v === 0 || OUTLINE_SHADES.has(v))).toBe(true);
         for (let x = 0; x < 24; x++) {
           expect(px[x]).toBe(TRANSPARENT);
           expect(px[31 * 24 + x]).toBe(TRANSPARENT);

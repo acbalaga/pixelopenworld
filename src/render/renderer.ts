@@ -395,15 +395,31 @@ export class Canvas2DRenderer implements Renderer {
     this.blitFrame(handle, x - (flip ? w - ox : ox), y - oy, flip);
   }
 
-  /** Draws a frame with its top-left at screen (dx, dy). */
+  /**
+   * Draws a frame with its body's top-left at screen (dx, dy). The shadow round the body is part of
+   * the same picture, so it is one draw with or without it.
+   */
   private blitFrame(handle: number, dx: number, dy: number, flip: boolean): void {
     const a = this.atlas;
     if (!a) return;
     const b = this.bctx;
-    const w = a.width(handle);
-    const h = a.height(handle);
-    if (flip) b.setTransform(-1, 0, 0, 1, 2 * dx + w, 0);
-    b.drawImage(a.image(handle), a.srcX(handle), a.srcY(handle), w, h, dx, dy, w, h);
+    const l = a.padLeft(handle);
+    const t = a.padTop(handle);
+    const w = a.width(handle) + a.padWidth(handle);
+    const h = a.height(handle) + a.padHeight(handle);
+    // Mirrored round the body's own middle, so the body lands where it always did.
+    if (flip) b.setTransform(-1, 0, 0, 1, 2 * dx + a.width(handle), 0);
+    b.drawImage(
+      a.image(handle),
+      a.srcX(handle) - l,
+      a.srcY(handle) - t,
+      w,
+      h,
+      dx - l,
+      dy - t,
+      w,
+      h,
+    );
     if (flip) b.setTransform(1, 0, 0, 1, 0, 0);
   }
 }

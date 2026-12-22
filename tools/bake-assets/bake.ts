@@ -15,6 +15,7 @@ import {
   swatchSheet,
   treeSheet,
 } from './sheets';
+import { shadeAll } from './shade';
 import { validateDefs } from './validate';
 import { bakeWorld } from './world';
 
@@ -33,8 +34,12 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
   if (errors.length > 0)
     throw new Error(`asset validation failed:\n${errors.map((e) => `  ${e}`).join('\n')}`);
 
-  const sprites = [...spritesIn].sort(byId);
   const tiles = [...tilesIn].sort(byId);
+  const plain = [...spritesIn].sort(byId);
+  // The storybook pass (D38). From here on a sprite is its shaded picture, padding included.
+  const shaded = shadeAll(plain, tiles);
+  const padOf = new Map(shaded.map((s) => [s.def.id, s.pad]));
+  const sprites = shaded.map((s) => s.def);
   const out: BakeOutput = new Map();
   const groups = [...new Set(sprites.map((s) => s.group))].sort() as AtlasGroup[];
 
@@ -68,6 +73,11 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
     const pos = new Map([...sameAs].map(([key, first]) => [key, byKey.get(first)]));
     for (const s of members) {
       const frames: Record<string, { x: number; y: number; w: number; h: number }> = {};
+      // Frames and size name the body alone, which is what the game measures things by. `pad` says
+      // how much shadow is drawn round it.
+      const [padL, padT, padR, padB] = padOf.get(s.id) ?? [0, 0, 0, 0];
+      const w = s.size[0] - padL - padR;
+      const h = s.size[1] - padT - padB;
       for (const f of Object.keys(s.frames).sort()) {
         const p = pos.get(`${s.id}#${f}`);
         if (!p) throw new Error(`internal: ${s.id}#${f} not placed`);
@@ -76,14 +86,16 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
           for (let x = 0; x < img.width; x++) {
             const k = (y * img.width + x) * 4;
             if (img.data[k + 3] !== 0)
-              put(atlas, p.x + x, p.y + y, [
-                img.data[k] as number,
-                img.data[k + 1] as number,
-                img.data[k + 2] as number,
-              ]);
+              put(
+                atlas,
+                p.x + x,
+                p.y + y,
+                [img.data[k] as number, img.data[k + 1] as number, img.data[k + 2] as number],
+                img.data[k + 3] as number,
+              );
           }
         }
-        frames[f] = { x: p.x, y: p.y, w: s.size[0], h: s.size[1] };
+        frames[f] = { x: p.x + padL, y: p.y + padT, w, h };
       }
       const anims: Record<string, unknown> = {};
       for (const name of Object.keys(s.anims ?? {}).sort()) {
@@ -93,7 +105,15 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
             ? { fps: a.fps, flipX: true, frames: a.frames }
             : { fps: a.fps, frames: a.frames };
       }
-      manifest.sprites[s.id] = { anims, frames, group, origin: s.origin, size: s.size };
+      const padded = padL + padT + padR + padB > 0;
+      manifest.sprites[s.id] = {
+        anims,
+        frames,
+        group,
+        origin: s.origin,
+        ...(padded ? { pad: [padL, padT, padR, padB] } : {}),
+        size: [w, h],
+      };
     }
     manifest.atlases[group] = { height, image: `atlas-${group}.png`, width };
     out.set(`atlas-${group}.png`, encodePng(atlas));
@@ -122,10 +142,15 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
   out.set('manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
   out.set('palette-swatch.png', encodePng(swatchSheet()));
   // The panel frame as plain PNGs, for DOM panels (CSS border-image) to share the canvas art.
-  const panel = sprites.find((s) => s.id === 'ui.panel');
-  if (panel)
-    for (const f of Object.keys(panel.frames))
-      out.set(`ui-panel-${f}.png`, encodePng(renderFrame(panel, f)));
+  for (const [id, name] of [
+    ['ui.panel', 'ui-panel'],
+    ['ui.frame', 'ui-frame'],
+  ]) {
+    const frame = sprites.find((s) => s.id === id);
+    if (frame)
+      for (const f of Object.keys(frame.frames))
+        out.set(`${name}-${f}.png`, encodePng(renderFrame(frame, f)));
+  }
   for (const [name, bytes] of bakeWorld()) out.set(name, bytes);
   if (sprites.some((s) => s.id.startsWith('doll.'))) {
     const r = rng(2024);

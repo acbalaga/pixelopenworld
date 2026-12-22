@@ -3,6 +3,7 @@ import { packs } from '../platform/world/packs';
 //   ?text=1.6  start with a text scale
 import coreUrl from '../../baked/atlas-core.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
+import frameImg from '../../baked/ui-frame-base.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
 import { PALETTE } from '../content/sprites/palette';
@@ -57,7 +58,7 @@ export async function startUiDemo(canvas: HTMLCanvasElement): Promise<void> {
 
   const root = createOverlay();
   applyPaletteVars(document.documentElement);
-  applyPanelImages(document.documentElement, panelBase, panelPressed);
+  applyPanelImages(document.documentElement, panelBase, panelPressed, frameImg);
   applySettings(root, settings.get());
   settings.subscribe((s) => applySettings(root, s));
 
@@ -142,7 +143,7 @@ export async function startUiDemo(canvas: HTMLCanvasElement): Promise<void> {
         panels,
         fonts,
         mmPerLogicalPx: v.mmPerLogicalPx,
-        ink: INK,
+        ink: PALETTE[50] as string,
         outline: DARK,
       };
       const hudLine = (label: string, value: string, y: number, color: string): void => {

@@ -17,13 +17,19 @@ export function createOverlay(): HTMLElement {
   return root;
 }
 
-/** Publishes the master palette as `--pal-0` to `--pal-47`, so DOM styling uses palette colors only. */
+/** Publishes the master palette as `--pal-0` onward, so DOM styling uses palette colors only. */
 export function applyPaletteVars(el: HTMLElement): void {
   PALETTE.forEach((hex, i) => el.style.setProperty(`--pal-${i}`, hex));
 }
 
 /** Publishes the panel frame images for `border-image`. */
-export function applyPanelImages(el: HTMLElement, base: string, pressed: string): void {
+export function applyPanelImages(
+  el: HTMLElement,
+  base: string,
+  pressed: string,
+  frame: string,
+): void {
+  el.style.setProperty('--frame-img', `url("${frame}")`);
   el.style.setProperty('--panel-img', `url("${base}")`);
   el.style.setProperty('--panel-pressed-img', `url("${pressed}")`);
 }

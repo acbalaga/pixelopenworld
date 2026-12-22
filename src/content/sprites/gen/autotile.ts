@@ -48,6 +48,8 @@ export interface Overlay {
   frames: readonly string[];
   /** Palette index of the rim pixels. */
   rim: number;
+  /** Palette index laid where the base shows through at the edge, for a shaded bank (D38). */
+  bank?: number;
   /** Atlas the blob set bakes into. The core one when absent. */
   group?: AtlasGroup;
 }
@@ -73,6 +75,8 @@ export function autotileSprite(o: Overlay): SpriteDef {
             im.set(x, y, v === TRANSPARENT ? null : v);
           } else if (m === 'e') {
             im.set(x, y, o.rim);
+          } else if (o.bank !== undefined) {
+            im.set(x, y, o.bank);
           }
         }
       }

@@ -1,5 +1,15 @@
 import { WORLD_TUNABLES } from '../content/balance/world';
-import { GRASS_VARIANTS, TERRAINS, TILESET, Terrain, isCanopyTile } from '../content/world/tileset';
+import { SUN_PATCHES } from '../content/sprites/storybook';
+import {
+  BANKED_WATER,
+  GRASS_GROWS_OVER,
+  GRASS_VARIANTS,
+  OVER_WATER,
+  TERRAINS,
+  TILESET,
+  Terrain,
+  isCanopyTile,
+} from '../content/world/tileset';
 import { NB, blobIndex } from '../shared/autotile';
 import { CHUNK_TILES, tileIndex, type Chunk } from '../sim/world/chunk';
 import type { TileWorld } from '../sim/world/world';
@@ -37,6 +47,22 @@ interface PaintJob {
 /** How near the avatar, in px, canopy tiles fade (about three tiles each way). */
 const CANOPY_FADE_PX = 44;
 
+/** One grass tile in this many has a sun patch on it. */
+const SUN_EVERY = 11;
+
+/** The eight neighbors of a tile: offset, and its bit in a blob mask. */
+const AROUND: readonly (readonly [number, number, number])[] = [
+  [0, -1, NB.N],
+  [1, -1, NB.NE],
+  [1, 0, NB.E],
+  [1, 1, NB.SE],
+  [0, 1, NB.S],
+  [-1, 1, NB.SW],
+  [-1, 0, NB.W],
+  [-1, -1, NB.NW],
+];
+const ALL_AROUND = 0xff;
+
 /** Fades roofs and canopies that an entity stands under. State is kept only while a fade is active. */
 export class OverheadFader {
   private alpha = new Map<number, number>();
@@ -71,6 +97,10 @@ export class ChunkRenderer {
   /** A storm is over the region: whitecaps draw over the sea and the surf is heavier. */
   storm = false;
   private whitecaps: number[] = [];
+  /** Storybook ground (D38): shaded banks, grass over stone, and sun patches. */
+  private bank: number[] = [];
+  private lip: number[] = [];
+  private sun: number[] = [];
   private readonly tidal = new WeakMap<Chunk, boolean>();
   /** Chunks painted since creation. Painting is the expensive step and happens once per chunk. */
   chunksBuilt = 0;
@@ -118,6 +148,11 @@ export class ChunkRenderer {
         return [];
       }
     });
+    const blobSet = (sprite: string): number[] =>
+      Array.from({ length: 47 }, (_, i) => atlas.frame(sprite, `b${String(i).padStart(2, '0')}_0`));
+    this.bank = blobSet('auto.bank');
+    this.lip = blobSet('auto.grass_lip');
+    this.sun = Array.from({ length: SUN_PATCHES }, (_, i) => atlas.frame(`fx.sun_${i}`, 'base'));
     for (const t of TERRAINS) {
       if (!t.overlay) continue;
       const frames: number[] = [];
@@ -213,12 +248,60 @@ export class ChunkRenderer {
           y * TILE_PX,
         );
       }
+      if (BANKED_WATER.has(terrain) || OVER_WATER.has(terrain)) continue;
+      const nearby = this.around(chunk, x, y);
+      if (GRASS_GROWS_OVER.has(terrain) && nearby.grass !== ALL_AROUND)
+        this.draw(ctx, this.lip[blobIndex(nearby.grass)] as number, x * TILE_PX, y * TILE_PX);
+      if (nearby.water !== ALL_AROUND)
+        this.draw(ctx, this.bank[blobIndex(nearby.water)] as number, x * TILE_PX, y * TILE_PX);
     }
+  }
+
+  private readonly near = { grass: ALL_AROUND, water: ALL_AROUND };
+  /**
+   * Which neighbors of a tile are not grass and not banked water, as blob masks. Inside the chunk
+   * they are read straight from its layer, since every painted tile asks.
+   */
+  private around(chunk: Chunk, x: number, y: number): { grass: number; water: number } {
+    const inside = x > 0 && y > 0 && x < CHUNK_TILES - 1 && y < CHUNK_TILES - 1;
+    let grass = 0;
+    let water = 0;
+    for (const [dx, dy, bit] of AROUND) {
+      const t = inside
+        ? (chunk.ground[tileIndex(x + dx, y + dy)] as number)
+        : this.world.terrainAt(chunk.cx * CHUNK_TILES + x + dx, chunk.cy * CHUNK_TILES + y + dy, 0);
+      if (t !== Terrain.Grass) grass |= bit;
+      if (!BANKED_WATER.has(t)) water |= bit;
+    }
+    this.near.grass = grass;
+    this.near.water = water;
+    return this.near;
   }
 
   private paintDetail(chunk: Chunk, ctx: CanvasRenderingContext2D, y: number, x0: number): void {
     for (let x = x0; x < x0 + SEGMENT; x++) {
-      const d = chunk.detail[tileIndex(x, y)] as number;
+      const i = tileIndex(x, y);
+      // Sun patches lie on open grass, under whatever grows there.
+      if (
+        chunk.ground[i] === Terrain.Grass &&
+        chunk.object[i] === 0 &&
+        chunk.overhead[i] === 0 &&
+        this.around(chunk, x, y).grass === 0
+      ) {
+        const tx = chunk.cx * CHUNK_TILES + x;
+        const ty = chunk.cy * CHUNK_TILES + y;
+        const hash = (Math.imul(tx, 83492791) ^ Math.imul(ty, 50331653)) >>> 9;
+        if (hash % SUN_EVERY === 0) {
+          const h = this.sun[(hash >> 5) % this.sun.length] as number;
+          this.draw(
+            ctx,
+            h,
+            x * TILE_PX + 8 - this.atlas.originX(h),
+            y * TILE_PX + 8 - this.atlas.originY(h),
+          );
+        }
+      }
+      const d = chunk.detail[i] as number;
       if (d === 0) continue;
       const h = this.tileFrame[d - 1] as number;
       const off = this.tileOffset[d - 1] as readonly [number, number];

@@ -92,6 +92,17 @@ export const TERRAINS: readonly TerrainInfo[] = [
   },
 ];
 
+/** Water that lies below the ground beside it, so its banks are shaded (D38). */
+export const BANKED_WATER: ReadonlySet<number> = new Set([Terrain.Water, Terrain.Spring]);
+/** Built over the water, not beside it: no bank. */
+export const OVER_WATER: ReadonlySet<number> = new Set([Terrain.Planks]);
+/** Laid stone and bare rock, which grass grows over at the edge (POW-M12-07). */
+export const GRASS_GROWS_OVER: ReadonlySet<number> = new Set([
+  Terrain.Cobble,
+  Terrain.Scree,
+  Terrain.Slate,
+]);
+
 /** Sprite ids of the three grass variants, picked per tile by a hash. */
 export const GRASS_VARIANTS: readonly string[] = ['tile.grass_0', 'tile.grass_1', 'tile.grass_2'];
 

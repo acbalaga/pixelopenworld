@@ -165,6 +165,48 @@ body {
 }
 
 /* ---- DOM UI layer (clear text, DOM buttons). Colors come from palette variables set in JS. ---- */
+/* Roles (D38). Sheets, cards and buttons are parchment with dark brown text. What floats straight
+   over the world stays light on dark, so it reads on any ground at any hour: it takes the second
+   set. Every pair of text and paper here is at least 4.5:1 (tests/unit/theme.test.ts). */
+:root {
+  --ui-text: var(--pal-50);
+  --ui-muted: var(--pal-63);
+  --ui-accent: var(--pal-20);
+  --ui-name: var(--pal-12);
+  --ui-bad: var(--pal-20);
+  --ui-paper: var(--pal-61);
+  --ui-well: var(--pal-62);
+  --ui-held: var(--pal-46);
+  --ui-line: var(--pal-5);
+  --ui-line-soft: var(--pal-6);
+  --ui-mark: var(--pal-20);
+  --ui-focus: var(--pal-13);
+  --ui-sel: var(--pal-63);
+  --ui-sel-text: var(--pal-3);
+  --ui-hole: var(--pal-50);
+  --ui-halo: var(--pal-61);
+}
+.pow-notices,
+.pow-banner,
+.pow-chat-lane,
+.pow-chat-unread,
+.pow-chat-close,
+.pow-pin-line,
+.pow-tablet,
+.pow-party-frames,
+.pow-minimap {
+  --ui-text: var(--pal-6);
+  --ui-muted: var(--pal-2);
+  --ui-accent: var(--pal-47);
+  --ui-name: var(--pal-14);
+  --ui-bad: var(--pal-22);
+  --ui-paper: var(--pal-50);
+  --ui-line: var(--pal-5);
+  --ui-mark: var(--pal-47);
+  --ui-focus: var(--pal-47);
+  --ui-sel: var(--pal-47);
+  --ui-sel-text: var(--pal-50);
+}
 .ui-root {
   --px: 2px;
   --text-scale: 1;
@@ -200,17 +242,17 @@ body {
   max-height: 100%;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  color: var(--pal-3);
-  background-color: var(--pal-16);
+  color: var(--ui-text);
+  background-color: var(--ui-paper);
   background-clip: padding-box;
   border-style: solid;
-  border-width: calc(var(--px) * 2);
-  border-image-source: var(--panel-img);
-  border-image-slice: 2 fill;
-  border-image-width: calc(var(--px) * 2);
+  border-width: calc(var(--px) * 3);
+  border-image-source: var(--frame-img);
+  border-image-slice: 3 fill;
+  border-image-width: calc(var(--px) * 3);
   border-image-repeat: stretch;
   image-rendering: pixelated;
-  padding: calc(var(--px) * 3);
+  padding: calc(var(--px) * 2);
   font-size: calc(1rem * var(--text-scale));
   line-height: 1.5;
 }
@@ -218,7 +260,7 @@ body {
   margin: 0 0 0.4em;
   font-size: 1.1em;
   line-height: 1.25;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-clear-body p {
   margin: 0 0 0.7em;
@@ -232,8 +274,8 @@ body {
   min-width: 44px;
   min-height: 44px;
   padding: 0 calc(var(--px) * 5);
-  color: var(--pal-3);
-  background-color: var(--pal-16);
+  color: var(--ui-text);
+  background-color: var(--ui-paper);
   background-clip: padding-box;
   border-style: solid;
   border-width: calc(var(--px) * 2);
@@ -251,7 +293,7 @@ body {
 }
 .pow-button:focus-visible,
 .pow-panel:focus-visible {
-  outline: 2px solid var(--pal-47);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
 }
 .pow-dialogue {
@@ -304,10 +346,10 @@ body {
   flex-direction: column;
   gap: calc(var(--px) * 2);
   overflow: hidden;
-  padding: calc(env(safe-area-inset-top, 0px) + var(--px) * 3)
-    calc(env(safe-area-inset-right, 0px) + var(--px) * 3)
-    calc(env(safe-area-inset-bottom, 0px) + var(--px) * 3)
-    calc(env(safe-area-inset-left, 0px) + var(--px) * 3);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--px) * 2)
+    calc(env(safe-area-inset-right, 0px) + var(--px) * 2)
+    calc(env(safe-area-inset-bottom, 0px) + var(--px) * 2)
+    calc(env(safe-area-inset-left, 0px) + var(--px) * 2);
 }
 .pow-menu[hidden] {
   display: none;
@@ -324,7 +366,7 @@ body {
   justify-self: center;
   width: calc(var(--px) * 16);
   height: calc(var(--px) * 2);
-  background: var(--pal-18);
+  background: var(--ui-line);
 }
 .pow-menu .pow-menu-title {
   margin: 0;
@@ -336,7 +378,7 @@ body {
   overflow-x: hidden;
   overflow-wrap: anywhere;
   padding: calc(var(--px) * 2);
-  background: var(--pal-17);
+  background: var(--ui-well);
 }
 .pow-menu-body ul {
   list-style: none;
@@ -346,11 +388,11 @@ body {
 .pow-h {
   margin: 0.6em 0 0.3em;
   font-size: 1em;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-hint {
   margin: 0.4em 0;
-  color: var(--pal-3);
+  color: var(--ui-text);
   opacity: 0.85;
 }
 .pow-sr {
@@ -383,9 +425,9 @@ body {
   font: inherit;
   font-size: 0.8em;
   line-height: 1.1;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: calc(var(--px) * 1) solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: calc(var(--px) * 1) solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
@@ -407,9 +449,9 @@ body {
   right: 3px;
 }
 .pow-tab[aria-selected='true'] {
-  color: var(--pal-0);
-  background: var(--pal-47);
-  border-color: var(--pal-47);
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+  border-color: var(--ui-mark);
 }
 .pow-tab:focus-visible,
 .pow-gear-btn:focus-visible,
@@ -417,7 +459,7 @@ body {
 .pow-toggle:focus-visible,
 .pow-seg-btn:focus-visible,
 .pow-range:focus-visible {
-  outline: 2px solid var(--pal-47);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
 }
 .pow-close {
@@ -443,13 +485,13 @@ body {
 }
 .pow-meter {
   height: calc(var(--px) * 3);
-  background: var(--pal-0);
-  border: 1px solid var(--pal-18);
+  background: var(--ui-hole);
+  border: 1px solid var(--ui-line);
 }
 .pow-meter-fill {
   height: 100%;
   width: var(--fill, 0%);
-  background: var(--pal-47);
+  background: var(--pal-46);
 }
 .pow-meter-hp .pow-meter-fill {
   background: var(--pal-21);
@@ -473,8 +515,8 @@ body {
   height: calc(var(--px) * 64);
   flex: none;
   image-rendering: pixelated;
-  background: var(--pal-0);
-  border: 1px solid var(--pal-18);
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line);
 }
 .pow-pools {
   flex: 1 1 auto;
@@ -489,7 +531,7 @@ body {
 }
 .pow-pool-val,
 .pow-skill-rank {
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-gear {
   display: grid;
@@ -502,10 +544,10 @@ body {
   align-items: center;
   gap: calc(var(--px) * 2);
   padding: calc(var(--px) * 1);
-  border: 1px dashed var(--pal-18);
+  border: 1px dashed var(--ui-line);
 }
 .pow-gear-slot.pow-empty {
-  color: var(--pal-18);
+  color: var(--ui-muted);
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
@@ -520,9 +562,9 @@ body {
   padding: 0 calc(var(--px) * 2);
   font: inherit;
   text-align: left;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
@@ -536,7 +578,7 @@ body {
 }
 .pow-skill {
   padding: calc(var(--px) * 1) 0;
-  border-bottom: 1px solid var(--pal-16);
+  border-bottom: 1px solid var(--ui-line-soft);
 }
 .pow-skill .pow-meter {
   margin-top: 0.3em;
@@ -553,7 +595,7 @@ body {
   display: flex;
 }
 .pow-bag-cell.pow-empty {
-  border: 1px dashed var(--pal-16);
+  border: 1px dashed var(--ui-line-soft);
 }
 .pow-bag-slot {
   position: relative;
@@ -563,27 +605,31 @@ body {
   display: grid;
   place-items: center;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
 .pow-bag-slot[aria-pressed='true'] {
-  border-color: var(--pal-47);
-  background: var(--pal-18);
+  border-color: var(--ui-mark);
+  background: var(--ui-held);
 }
 .pow-qty {
   position: absolute;
   right: 3px;
   bottom: 1px;
   font-size: 0.7em;
-  text-shadow: 1px 1px 0 var(--pal-0);
+  text-shadow:
+    1px 1px 0 var(--ui-halo),
+    -1px -1px 0 var(--ui-halo),
+    1px -1px 0 var(--ui-halo),
+    -1px 1px 0 var(--ui-halo);
 }
 .pow-detail {
   margin-top: calc(var(--px) * 3);
   padding-top: calc(var(--px) * 2);
-  border-top: 1px solid var(--pal-18);
+  border-top: 1px solid var(--ui-line);
 }
 .pow-detail .pow-h {
   margin-top: 0;
@@ -609,7 +655,7 @@ body {
   bottom: 0;
   height: calc(var(--px) * 2);
   width: var(--hold, 0%);
-  background: var(--pal-47);
+  background: var(--ui-mark);
 }
 .pow-setting,
 .pow-toggle {
@@ -624,23 +670,23 @@ body {
   flex: 1 1 8em;
 }
 .pow-setting-val {
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-range {
   flex: 2 1 8em;
   min-height: 44px;
   margin: 0;
-  accent-color: var(--pal-47);
+  accent-color: var(--ui-mark);
 }
 .pow-toggle {
   box-sizing: border-box;
   width: 100%;
   justify-content: space-between;
   font: inherit;
-  color: var(--pal-3);
+  color: var(--ui-text);
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--pal-16);
+  border-bottom: 1px solid var(--ui-line-soft);
   border-radius: 0;
   text-align: left;
   cursor: pointer;
@@ -654,21 +700,21 @@ body {
   min-height: 44px;
   padding: 0 calc(var(--px) * 4);
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
 .pow-seg-btn.on {
-  color: var(--pal-0);
-  background: var(--pal-47);
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
 }
 .pow-logout {
   margin-top: calc(var(--px) * 4);
 }
 .pow-danger {
-  border-color: var(--pal-22);
+  border-color: var(--ui-bad);
 }
 .pow-coin,
 .pow-bag-count {
@@ -693,7 +739,7 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(26, 22, 20, 0.88);
+  background: rgba(47, 24, 38, 0.88);
   border: 0;
   cursor: pointer;
   /* The overlay root passes touches through to the canvas. The tablet must take them, or a tap
@@ -703,7 +749,7 @@ body {
 .pow-glyphs {
   width: min(86vw, 640px);
   fill: none;
-  stroke: var(--pal-47);
+  stroke: var(--ui-accent);
   stroke-width: 0.7;
   stroke-linecap: square;
   stroke-linejoin: miter;
@@ -728,9 +774,9 @@ body {
   bottom: auto;
   transform: translate(-50%, -50%);
   padding: calc(var(--px) * 4);
-  color: var(--pal-3);
-  background: var(--pal-0);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   font-size: calc(1rem * var(--text-scale, 1));
   line-height: 1.4;
   overflow-y: auto;
@@ -758,8 +804,8 @@ body {
   height: calc(var(--px) * 16);
   flex: none;
   image-rendering: pixelated;
-  background: var(--pal-0);
-  border: 1px solid var(--pal-18);
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line);
 }
 .pow-talk-log {
   flex: 1 1 auto;
@@ -767,7 +813,7 @@ body {
   max-height: 32vh;
   overflow-y: auto;
   padding: calc(var(--px) * 2);
-  background: var(--pal-17);
+  background: var(--ui-well);
 }
 .pow-line {
   margin: 0 0 0.6em;
@@ -776,11 +822,11 @@ body {
   margin-bottom: 0;
 }
 .pow-line-you {
-  color: var(--pal-18);
+  color: var(--ui-muted);
   text-align: right;
 }
 .pow-line-note {
-  color: var(--pal-18);
+  color: var(--ui-muted);
   font-style: italic;
 }
 .pow-talk-name {
@@ -803,7 +849,7 @@ body {
   display: grid;
   gap: 0.15em;
   padding: 0.4em 0;
-  border-bottom: 1px solid var(--pal-17);
+  border-bottom: 1px solid var(--ui-line-soft);
 }
 .pow-hearts-name {
   font-weight: 700;
@@ -821,7 +867,7 @@ body {
   display: grid;
   gap: 0.15em;
   padding: 0.4em 0;
-  border-bottom: 1px solid var(--pal-17);
+  border-bottom: 1px solid var(--ui-line-soft);
 }
 .pow-companion-buttons {
   display: flex;
@@ -831,12 +877,12 @@ body {
 }
 .pow-chat .pow-line-npc {
   padding: 0.3em 0.6em;
-  background: var(--pal-0);
-  border-left: calc(var(--px) * 1) solid var(--pal-14);
+  background: var(--ui-paper);
+  border-left: calc(var(--px) * 1) solid var(--ui-name);
 }
 .pow-line-name {
   font-weight: 700;
-  color: var(--pal-14);
+  color: var(--ui-name);
 }
 .pow-talk-actions {
   display: flex;
@@ -852,7 +898,7 @@ body {
   max-height: 80%;
 }
 .pow-shop-coin {
-  color: var(--pal-47);
+  color: var(--ui-accent);
   white-space: nowrap;
 }
 .pow-shop-tabs {
@@ -862,7 +908,7 @@ body {
 .pow-shop-msg {
   min-height: 1.5em;
   margin: 0;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-shop-list {
   list-style: none;
@@ -908,14 +954,14 @@ body {
 }
 .pow-haggle-price {
   margin: 0;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-haggle-says {
   margin: 0;
   min-height: 3em;
 }
 .pow-shop-price {
-  color: var(--pal-47);
+  color: var(--ui-accent);
   white-space: nowrap;
 }
 
@@ -1023,7 +1069,7 @@ body {
 .pow-portal-char:hover,
 .pow-portal-char:focus-visible {
   border-color: var(--pal-47);
-  background: rgba(26, 22, 20, 0.5);
+  background: rgba(47, 24, 38, 0.5);
 }
 .pow-portal-char:focus-visible {
   outline: 2px solid var(--pal-47);
@@ -1040,7 +1086,7 @@ body {
 }
 .pow-portal-name {
   padding: 0.1em 0.5em;
-  background: rgba(26, 22, 20, 0.75);
+  background: rgba(47, 24, 38, 0.75);
   font-weight: 700;
 }
 .pow-portal-char.pow-walking {
@@ -1092,7 +1138,7 @@ body {
 .pow-setup h2 {
   margin: 0;
   text-align: center;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-setup-top {
   display: flex;
@@ -1104,8 +1150,8 @@ body {
   height: calc(var(--px) * 32);
   flex: none;
   image-rendering: pixelated;
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
 }
 .pow-setup-name {
   flex: 1 1 auto;
@@ -1115,7 +1161,7 @@ body {
   display: block;
   margin: 0 0 0.25em;
   padding: 0;
-  color: var(--pal-47);
+  color: var(--ui-accent);
   font-size: 0.9em;
 }
 .pow-input {
@@ -1124,19 +1170,19 @@ body {
   min-height: 44px;
   padding: 0 0.6em;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
 }
 .pow-input:focus-visible {
-  outline: 2px solid var(--pal-47);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
 }
 .pow-error {
   min-height: 1.4em;
   margin: 0.2em 0 0;
-  color: var(--pal-22);
+  color: var(--ui-bad);
 }
 .pow-choices {
   margin: 0;
@@ -1155,9 +1201,9 @@ body {
   min-width: 44px;
   min-height: 44px;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 2px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 2px solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
@@ -1165,16 +1211,16 @@ body {
   padding: 0 0.8em;
 }
 .pow-swatch {
-  background: var(--sw, var(--pal-16));
+  background: var(--sw, var(--ui-paper));
 }
 .pow-pill[aria-pressed='true'],
 .pow-swatch[aria-pressed='true'] {
-  border-color: var(--pal-47);
-  outline: 2px solid var(--pal-47);
+  border-color: var(--ui-mark);
+  outline: 2px solid var(--ui-mark);
   outline-offset: -4px;
 }
 .pow-pill[aria-pressed='true'] {
-  background: var(--pal-18);
+  background: var(--ui-held);
 }
 .pow-setup-actions {
   display: flex;
@@ -1191,7 +1237,7 @@ body {
   position: fixed;
   box-sizing: border-box;
   font-size: calc(0.95rem * var(--text-scale, 1));
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-notices {
   display: flex;
@@ -1210,14 +1256,14 @@ body {
   overflow: hidden;
   font-size: 0.9em;
   line-height: 1.2;
-  background: rgba(26, 22, 20, 0.88);
-  border: 1px solid var(--pal-18);
+  background: rgba(47, 24, 38, 0.88);
+  border: 1px solid var(--ui-line);
   pointer-events: auto;
   cursor: pointer;
   animation: pow-lane-in 160ms ease-out;
 }
 .pow-notice-hint {
-  border-color: var(--pal-14);
+  border-color: var(--ui-name);
 }
 .pow-notice-icon {
   flex: none;
@@ -1225,8 +1271,8 @@ body {
   height: 1.3em;
   display: grid;
   place-items: center;
-  background: var(--pal-14);
-  color: var(--pal-0);
+  background: var(--ui-name);
+  color: var(--ui-sel-text);
   font-weight: 700;
   font-size: 0.8em;
 }
@@ -1236,8 +1282,8 @@ body {
   justify-content: center;
   text-align: center;
   padding: 0.3em 0.8em;
-  background: rgba(26, 22, 20, 0.92);
-  border: 2px solid var(--pal-18);
+  background: rgba(47, 24, 38, 0.92);
+  border: 2px solid var(--ui-line);
   font-weight: 700;
   pointer-events: none;
   animation: pow-lane-in 200ms ease-out;
@@ -1246,8 +1292,8 @@ body {
   display: flex;
 }
 .pow-banner-gold {
-  border-color: var(--pal-47);
-  color: var(--pal-47);
+  border-color: var(--ui-mark);
+  color: var(--ui-accent);
 }
 @keyframes pow-lane-in {
   from {
@@ -1304,9 +1350,9 @@ body {
   font: inherit;
   line-height: 1.15;
   text-align: left;
-  color: var(--pal-3);
-  background: rgba(26, 22, 20, 0.92);
-  border: 1px solid var(--pal-47);
+  color: var(--ui-text);
+  background: rgba(47, 24, 38, 0.92);
+  border: 1px solid var(--ui-mark);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -1315,12 +1361,12 @@ body {
 }
 /* A line for the player: a gold bar and an "@", so it reads at a glance and not by colour alone. */
 .pow-chat-you {
-  border-left: 3px solid var(--pal-47);
+  border-left: 3px solid var(--ui-mark);
 }
 .pow-chat-at {
   margin-right: 0.35em;
   font-weight: 700;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-chat-lane button,
 .pow-chat-unread,
@@ -1346,15 +1392,15 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: rgba(26, 22, 20, 0.7);
-  color: var(--pal-3);
+  background: rgba(47, 24, 38, 0.7);
+  color: var(--ui-text);
 }
 .pow-chat-old {
   opacity: 0.6;
 }
 .pow-chat-name {
   font-weight: 700;
-  color: var(--pal-14);
+  color: var(--ui-name);
 }
 .pow-chat-collapse,
 .pow-chat-unread,
@@ -1365,9 +1411,9 @@ body {
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: var(--pal-3);
-  background: rgba(26, 22, 20, 0.85);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: rgba(47, 24, 38, 0.85);
+  border: 1px solid var(--ui-line);
   cursor: pointer;
 }
 .pow-chat-unread {
@@ -1376,7 +1422,7 @@ body {
 }
 /* A reply is waiting while the chat is folded: the same gold edge and dot the tabs use. */
 .pow-chat-unread-reply {
-  border-color: var(--pal-47);
+  border-color: var(--ui-mark);
 }
 .pow-chat-unread-reply::after {
   content: '';
@@ -1386,7 +1432,7 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--pal-47);
+  background: var(--ui-sel);
 }
 .pow-chat-sheet {
   position: fixed;
@@ -1398,9 +1444,9 @@ body {
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   font-size: calc(0.95rem * var(--text-scale, 1));
-  color: var(--pal-3);
-  background: rgba(26, 22, 20, 0.97);
-  border-top: 2px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border-top: 2px solid var(--ui-line);
 }
 .pow-chat-sheet[hidden] {
   display: none;
@@ -1411,7 +1457,7 @@ body {
   justify-content: space-between;
   gap: 6px;
   padding: 6px;
-  border-bottom: 1px solid var(--pal-18);
+  border-bottom: 1px solid var(--ui-line);
 }
 .pow-chat-tabs {
   display: flex;
@@ -1422,18 +1468,18 @@ body {
   min-height: 44px;
   padding: 0 0.8em;
   font: inherit;
-  color: var(--pal-3);
+  color: var(--ui-text);
   background: transparent;
-  border: 1px solid var(--pal-18);
+  border: 1px solid var(--ui-line);
   cursor: pointer;
 }
 .pow-chat-tab-on {
-  background: var(--pal-18);
+  background: var(--ui-held);
   font-weight: 700;
 }
 /* A tab holding a line that waits for the player's reply: a gold edge and dot. */
 .pow-chat-tab-reply {
-  border-color: var(--pal-47);
+  border-color: var(--ui-mark);
 }
 .pow-chat-tab-reply::after {
   content: '';
@@ -1443,7 +1489,7 @@ body {
   margin-left: 6px;
   vertical-align: middle;
   border-radius: 50%;
-  background: var(--pal-47);
+  background: var(--ui-sel);
 }
 .pow-chat-close {
   min-width: 44px;
@@ -1464,7 +1510,7 @@ body {
   flex-direction: column;
   gap: calc(var(--px) * 2);
   align-items: flex-start;
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-seal-btn {
   display: inline-flex;
@@ -1474,7 +1520,7 @@ body {
   padding: 0 calc(var(--px) * 2);
   color: inherit;
   background: transparent;
-  border: 1px solid var(--pal-18);
+  border: 1px solid var(--ui-line);
   font: inherit;
   font-size: calc(1rem * var(--text-scale, 1));
   cursor: pointer;
@@ -1489,10 +1535,10 @@ body {
   stroke-linejoin: round;
 }
 .pow-seal-intact .pow-seal-glyph {
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-seal-flagged .pow-seal-glyph {
-  color: var(--pal-22);
+  color: var(--ui-bad);
 }
 .pow-seal-tap {
   opacity: 0.7;
@@ -1531,9 +1577,9 @@ body {
   bottom: auto;
   transform: translate(-50%, -50%);
   padding: calc(var(--px) * 4);
-  color: var(--pal-3);
-  background: var(--pal-0);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   font-size: calc(1rem * var(--text-scale, 1));
   line-height: 1.4;
   overflow-y: auto;
@@ -1588,23 +1634,23 @@ body {
   padding: 0 calc(var(--px) * 3);
 }
 .pow-bag-controls .pow-seg-btn[aria-checked='true'] {
-  color: var(--pal-0);
-  background: var(--pal-47);
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
 }
 .pow-bag-controls .pow-field {
   display: flex;
   align-items: center;
   gap: 0.6em;
-  color: var(--pal-47);
+  color: var(--ui-accent);
   font-size: 0.9em;
 }
 .pow-select {
   min-height: 44px;
   padding: 0 0.6em;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
 }
 .pow-qual {
@@ -1613,8 +1659,12 @@ body {
   top: 1px;
   font-size: 0.75em;
   font-weight: bold;
-  color: var(--pal-47);
-  text-shadow: 1px 1px 0 var(--pal-0);
+  color: var(--ui-accent);
+  text-shadow:
+    1px 1px 0 var(--ui-halo),
+    -1px -1px 0 var(--ui-halo),
+    1px -1px 0 var(--ui-halo),
+    -1px 1px 0 var(--ui-halo);
 }
 /* A broken item shows a crack across its icon, so it is not told by color alone. */
 .pow-broken::after {
@@ -1644,7 +1694,7 @@ body {
 /* Trials log and passed seals (M3-03). */
 .pow-seals {
   margin: 0.2em 0 0;
-  color: var(--pal-47);
+  color: var(--ui-accent);
   letter-spacing: 0.3em;
 }
 .pow-trial-log {
@@ -1673,9 +1723,9 @@ body {
 }
 .pow-tech-slot.is-on {
   border-image: none;
-  border-color: var(--pal-47);
-  background: var(--pal-47);
-  color: var(--pal-0);
+  border-color: var(--ui-mark);
+  background: var(--ui-sel);
+  color: var(--ui-sel-text);
 }
 
 /* The request board and the request log (M3-11). Clear text. */
@@ -1689,7 +1739,7 @@ body {
   flex-direction: column;
   gap: calc(var(--px) * 1);
   padding: calc(var(--px) * 2) 0;
-  border-top: 1px solid var(--pal-18);
+  border-top: 1px solid var(--ui-line);
 }
 /* A request or Trial under way in the Chronicle: one border between rows (POW-M4-22B). */
 .pow-journal-row {
@@ -1698,7 +1748,7 @@ body {
   flex-direction: column;
   gap: calc(var(--px) * 1);
   padding: calc(var(--px) * 2) 0;
-  border-top: 1px solid var(--pal-18);
+  border-top: 1px solid var(--ui-line);
 }
 .pow-journal-row:first-child {
   border-top: 0;
@@ -1715,24 +1765,24 @@ body {
 .pow-recipe-craft {
   margin: calc(var(--px) * 2) 0 0;
   font-size: calc(0.85rem * var(--text-scale, 1));
-  color: var(--pal-14);
+  color: var(--ui-name);
 }
 .pow-request-ask {
   margin: 0;
   font-size: calc(0.95rem * var(--text-scale, 1));
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-request-way {
   margin: 0;
   padding-left: 1.1em;
   font-size: calc(0.9rem * var(--text-scale, 1));
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-step-done {
-  color: var(--pal-14);
+  color: var(--ui-name);
 }
 .pow-request-ready .pow-skill-name {
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-pin-line {
   position: fixed;
@@ -1742,16 +1792,16 @@ body {
   margin: 0;
   padding: 0.25em 0.6em;
   font-size: calc(0.8rem * var(--text-scale, 1));
-  color: var(--pal-3);
-  background: rgba(26, 22, 20, 0.78);
-  border-left: 2px solid var(--pal-14);
+  color: var(--ui-text);
+  background: rgba(47, 24, 38, 0.78);
+  border-left: 2px solid var(--ui-name);
   pointer-events: none;
 }
 .pow-pin-ready {
-  border-left-color: var(--pal-47);
+  border-left-color: var(--ui-mark);
 }
 
-/* ---- Shared Menu parts (M4-18). The 6-color UI subset: pal-0, 3, 16, 17, 18, 47. ---- */
+/* ---- Shared Menu parts (M4-18). Colors are the roles above. ---- */
 .pow-part-header {
   display: flex;
   flex-wrap: wrap;
@@ -1763,7 +1813,7 @@ body {
 .pow-part-title {
   margin: 0;
   font-size: 1.15em;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-part-actions {
   display: flex;
@@ -1781,7 +1831,7 @@ body {
 }
 .pow-part-section {
   margin: calc(var(--px) * 2) 0;
-  border-top: 1px solid var(--pal-18);
+  border-top: 1px solid var(--ui-line);
 }
 .pow-part-section-h {
   margin: 0;
@@ -1797,7 +1847,7 @@ body {
   padding: 0 calc(var(--px) * 1);
   font: inherit;
   text-align: left;
-  color: var(--pal-47);
+  color: var(--ui-accent);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -1807,7 +1857,7 @@ body {
   overflow-wrap: anywhere;
 }
 .pow-part-section-count {
-  color: var(--pal-3);
+  color: var(--ui-text);
   opacity: 0.8;
 }
 .pow-part-chevron {
@@ -1836,9 +1886,9 @@ body {
   margin: 0 0 calc(var(--px) * 1);
   font: inherit;
   text-align: left;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
@@ -1858,7 +1908,7 @@ body {
 }
 .pow-part-row-state {
   flex: 0 1 auto;
-  color: var(--pal-47);
+  color: var(--ui-accent);
   overflow-wrap: anywhere;
 }
 .pow-part-row-bar {
@@ -1867,21 +1917,21 @@ body {
   right: 0;
   bottom: 0;
   height: calc(var(--px) * 1);
-  background: var(--pal-0);
+  background: var(--ui-hole);
 }
 .pow-part-row-fill {
   display: block;
   width: var(--fill, 0%);
   height: 100%;
-  background: var(--pal-47);
+  background: var(--pal-46);
 }
 .pow-part-dot {
   display: inline-block;
   width: calc(var(--px) * 3);
   height: calc(var(--px) * 3);
   flex: none;
-  background: var(--pal-47);
-  border: 1px solid var(--pal-0);
+  background: var(--ui-mark);
+  border: 1px solid var(--ui-paper);
 }
 .pow-part-dot[hidden] {
   display: none;
@@ -1895,22 +1945,22 @@ body {
   display: grid;
   place-items: center;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
   cursor: pointer;
 }
 .pow-part-cell[aria-pressed='true'] {
-  border-color: var(--pal-47);
-  background: var(--pal-18);
+  border-color: var(--ui-mark);
+  background: var(--ui-held);
 }
 .pow-part-empty {
   margin: calc(var(--px) * 3) 0;
   padding: calc(var(--px) * 3);
-  color: var(--pal-3);
+  color: var(--ui-text);
   opacity: 0.85;
-  border: 1px dashed var(--pal-18);
+  border: 1px dashed var(--ui-line);
   overflow-wrap: anywhere;
 }
 .pow-part-sheet {
@@ -1925,8 +1975,8 @@ body {
   flex-direction: column;
   gap: calc(var(--px) * 2);
   padding: calc(var(--px) * 2) calc(var(--px) * 3) calc(var(--px) * 3);
-  background: var(--pal-17);
-  border-top: calc(var(--px) * 1) solid var(--pal-47);
+  background: var(--ui-well);
+  border-top: calc(var(--px) * 1) solid var(--ui-mark);
   animation: pow-part-rise 160ms ease-out;
 }
 @keyframes pow-part-rise {
@@ -1945,7 +1995,7 @@ body {
   flex: none;
   width: calc(var(--px) * 16);
   height: calc(var(--px) * 2);
-  background: var(--pal-18);
+  background: var(--ui-line);
   touch-action: none;
 }
 .pow-part-sheet-head {
@@ -1958,7 +2008,7 @@ body {
   flex: 1 1 auto;
   margin: 0;
   font-size: 1.1em;
-  color: var(--pal-47);
+  color: var(--ui-accent);
   overflow-wrap: anywhere;
 }
 .pow-part-sheet-title:focus {
@@ -1987,7 +2037,7 @@ body {
 }
 .pow-part-line {
   padding: 0.2em 0;
-  border-bottom: 1px solid var(--pal-16);
+  border-bottom: 1px solid var(--ui-line-soft);
 }
 .pow-part-sheet-actions {
   flex: none;
@@ -1997,7 +2047,7 @@ body {
   gap: calc(var(--px) * 2);
 }
 .pow-action.is-primary {
-  border-color: var(--pal-47);
+  border-color: var(--ui-mark);
 }
 .pow-doll {
   display: grid;
@@ -2028,8 +2078,8 @@ body {
 }
 .pow-chip {
   padding: 0.3em 0.8em;
-  color: var(--pal-0);
-  background: var(--pal-47);
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
   overflow-wrap: anywhere;
 }
 .pow-loadouts {
@@ -2040,11 +2090,11 @@ body {
 }
 .pow-loadout {
   padding: calc(var(--px) * 2);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
 }
 .pow-loadout.is-active {
-  border-color: var(--pal-47);
+  border-color: var(--ui-mark);
 }
 .pow-loadout-slots {
   margin: 0.3em 0 0;
@@ -2052,13 +2102,13 @@ body {
 }
 .pow-part-tag {
   font-size: 0.8em;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-tab:focus-visible,
 .pow-part-row:focus-visible,
 .pow-part-cell:focus-visible,
 .pow-part-section-btn:focus-visible {
-  outline: 2px solid var(--pal-47);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
 }
 
@@ -2068,8 +2118,8 @@ body {
   min-height: 48px;
   padding: calc(var(--px) * 1) calc(var(--px) * 2);
   margin-bottom: calc(var(--px) * 1);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   overflow-wrap: anywhere;
 }
 
@@ -2088,14 +2138,15 @@ body {
   padding: calc(var(--px) * 3) 0 calc(var(--px) * 1);
   /* A patch of the origin's ground under the preview's feet. */
   background:
-    radial-gradient(ellipse 42% 16% at 50% 82%, var(--ground) 0 70%, transparent 72%), var(--pal-17);
-  border: 1px solid var(--pal-18);
+    radial-gradient(ellipse 42% 16% at 50% 82%, var(--ground) 0 70%, transparent 72%),
+    var(--ui-well);
+  border: 1px solid var(--ui-line);
   /* The preview stays on screen while the options scroll under it, so every change shows as it is made. */
   position: sticky;
   /* Up into the screen's own top padding, so nothing shows through above it. */
   top: calc(var(--px) * -4);
   z-index: 2;
-  box-shadow: 0 calc(var(--px) * 2) 0 var(--pal-16);
+  box-shadow: 0 calc(var(--px) * 2) 0 var(--ui-paper);
 }
 .pow-preview-stage .pow-preview {
   /* Half size on a short screen (a phone), so the pinned preview leaves room for the options. */
@@ -2153,7 +2204,7 @@ body {
 }
 .pow-mirror h2 {
   margin: 0;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 @media (min-width: 40rem) {
   .pow-mirror {
@@ -2171,7 +2222,7 @@ body {
 }
 .pow-map-status {
   margin: 0;
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-map-canvas {
   display: block;
@@ -2179,15 +2230,15 @@ body {
   aspect-ratio: 1 / 1;
   max-height: 60vh;
   box-sizing: border-box;
-  border: calc(var(--px) * 1) solid var(--pal-18);
-  background: var(--pal-17);
+  border: calc(var(--px) * 1) solid var(--ui-line);
+  background: var(--ui-well);
   image-rendering: pixelated;
   /* The canvas handles drag and pinch itself. */
   touch-action: none;
   cursor: grab;
 }
 .pow-map-canvas:focus-visible {
-  outline: calc(var(--px) * 2) solid var(--pal-47);
+  outline: calc(var(--px) * 2) solid var(--ui-focus);
   outline-offset: calc(var(--px) * 1);
 }
 .pow-map-bar {
@@ -2220,9 +2271,9 @@ body {
   align-items: center;
   gap: calc(var(--px) * 3);
   padding: calc(var(--px) * 2) calc(var(--px) * 3);
-  color: var(--pal-3);
-  background: var(--pal-17);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line);
   font: inherit;
   text-align: left;
   overflow-wrap: anywhere;
@@ -2230,7 +2281,7 @@ body {
 }
 .pow-map-place:hover,
 .pow-map-place:focus-visible {
-  border-color: var(--pal-47);
+  border-color: var(--ui-focus);
 }
 .pow-map-place-tag {
   flex: none;
@@ -2252,9 +2303,9 @@ body {
   box-sizing: border-box;
   padding: 0 calc(var(--px) * 3);
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
 }
 .pow-minimap {
   position: fixed;
@@ -2265,7 +2316,7 @@ body {
   height: calc(56px * var(--hud-scale, 1));
   padding: 0;
   box-sizing: border-box;
-  background: var(--pal-17);
+  background: var(--pal-50);
   border: calc(var(--px) * 1) solid var(--pal-0);
   outline: 1px solid var(--pal-3);
   outline-offset: -2px;
@@ -2304,9 +2355,9 @@ body {
 }
 .pow-chronicle-line {
   padding: calc(var(--px) * 3);
-  color: var(--pal-3);
-  background: var(--pal-17);
-  border-left: calc(var(--px) * 1) solid var(--pal-47);
+  color: var(--ui-text);
+  background: var(--ui-well);
+  border-left: calc(var(--px) * 1) solid var(--ui-mark);
   overflow-wrap: anywhere;
 }
 
@@ -2320,7 +2371,7 @@ body {
 }
 .pow-bestiary-count {
   margin: 0 0 calc(var(--px) * 3);
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-bestiary-row {
   display: flex;
@@ -2328,9 +2379,9 @@ body {
   align-items: center;
   gap: calc(var(--px) * 3);
   padding: calc(var(--px) * 3);
-  color: var(--pal-3);
-  background: var(--pal-17);
-  border-left: calc(var(--px) * 1) solid var(--pal-47);
+  color: var(--ui-text);
+  background: var(--ui-well);
+  border-left: calc(var(--px) * 1) solid var(--ui-mark);
   overflow-wrap: anywhere;
 }
 .pow-bestiary-pic {
@@ -2355,8 +2406,8 @@ body {
   align-items: center;
   gap: calc(var(--px) * 2) calc(var(--px) * 3);
   padding: calc(var(--px) * 3);
-  border: 2px solid var(--pal-18);
-  background: var(--pal-16);
+  border: 2px solid var(--ui-line);
+  background: var(--ui-paper);
 }
 .pow-craft-result .pow-hint {
   grid-column: 1 / -1;
@@ -2369,7 +2420,7 @@ body {
 }
 .pow-craft-grade {
   font-weight: bold;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-craft-q1 {
   border-width: 3px;
@@ -2377,13 +2428,13 @@ body {
 .pow-craft-q2 {
   border-width: 4px;
   border-style: double;
-  border-color: var(--pal-47);
+  border-color: var(--ui-mark);
 }
 .pow-craft-q3 {
   border-width: 5px;
   border-style: double;
-  border-color: var(--pal-47);
-  background: var(--pal-0);
+  border-color: var(--ui-mark);
+  background: var(--ui-held);
 }
 
 /* The crafting station (POW-M4-22C): a fixed tray, one switchable list. The sheet does not scroll. */
@@ -2455,8 +2506,8 @@ body {
   min-height: 44px;
 }
 .pow-station-switch .pow-button[aria-pressed='true'] {
-  border-color: var(--pal-47);
-  background: var(--pal-18);
+  border-color: var(--ui-mark);
+  background: var(--ui-held);
 }
 /* The one list that scrolls. */
 .pow-station .pow-station-list {
@@ -2483,9 +2534,9 @@ body {
   padding: calc(var(--px) * 1) calc(var(--px) * 2);
   font: inherit;
   text-align: left;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   cursor: pointer;
 }
 .pow-station-recipe.is-short {
@@ -2506,7 +2557,7 @@ body {
   font-size: calc(0.85rem * var(--text-scale, 1));
 }
 .pow-station-lack {
-  color: var(--pal-22);
+  color: var(--ui-bad);
 }
 .pow-station-bag {
   display: grid;
@@ -2553,7 +2604,7 @@ body {
   margin: 0 0 calc(var(--px) * 2);
 }
 .pow-board-tabs .pow-button[aria-pressed='true'] {
-  border-color: var(--pal-47);
+  border-color: var(--ui-mark);
   border-bottom-width: 4px;
   font-weight: bold;
 }
@@ -2567,9 +2618,9 @@ body {
   width: 100%;
   min-height: 48px;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
 }
 .pow-rank-yours {
@@ -2587,11 +2638,11 @@ body {
   gap: 0.2em 0.8em;
   min-height: 40px;
   padding: calc(var(--px) * 1) calc(var(--px) * 2);
-  border-top: 1px solid var(--pal-18);
+  border-top: 1px solid var(--ui-line);
 }
 .pow-rank-n {
   flex: 0 0 2.5em;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-rank-name {
   flex: 1 1 8em;
@@ -2602,12 +2653,12 @@ body {
   flex: 0 1 auto;
 }
 .pow-rank-you {
-  background: var(--pal-16);
-  border-left: 3px solid var(--pal-47);
+  background: var(--ui-paper);
+  border-left: 3px solid var(--ui-mark);
 }
 .pow-rank-gap {
   padding: calc(var(--px) * 1) calc(var(--px) * 2);
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 
 /* Reply chips (POW-M5-06): clear text buttons, at least 48 px tall, in the chat sheet under the log. */
@@ -2615,9 +2666,9 @@ body {
   box-sizing: border-box;
   flex: none;
   padding: 6px 8px 8px;
-  border-top: 1px solid var(--pal-2, #556);
+  border-top: 1px solid var(--ui-line);
   font-size: calc(0.95rem * var(--text-scale, 1));
-  color: var(--pal-3, #eee);
+  color: var(--ui-text);
 }
 .pow-chips[hidden] {
   display: none;
@@ -2628,9 +2679,9 @@ body {
   min-height: 48px;
   padding: 4px 10px;
   font: inherit;
-  color: var(--pal-3, #eee);
-  background: var(--pal-1, #223);
-  border: 1px solid var(--pal-47);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-mark);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -2653,13 +2704,13 @@ body {
   padding: 6px 12px;
   font: inherit;
   color: inherit;
-  background: var(--pal-1, #223);
-  border: 1px solid var(--pal-2, #556);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 6px;
   cursor: pointer;
 }
 .pow-chip:focus-visible {
-  outline: 2px solid var(--pal-47);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 1px;
 }
 
@@ -2692,7 +2743,7 @@ body {
   height: 8px;
   margin-right: 6px;
   border-radius: 50%;
-  background: #6c6;
+  background: var(--pal-9);
 }
 .pow-card-history {
   margin: 0 0 8px;
@@ -2714,7 +2765,7 @@ body {
 }
 .pow-mail-letter {
   padding: 8px 0;
-  border-bottom: 1px solid var(--pal-18, #445);
+  border-bottom: 1px solid var(--ui-line);
 }
 .pow-mail-from {
   margin: 0 0 4px;
@@ -2747,7 +2798,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--pal-18, #445);
+  border-bottom: 1px solid var(--ui-line);
 }
 .pow-party-text {
   display: flex;
@@ -2806,7 +2857,7 @@ body {
   gap: 4px;
   padding: 1px 4px;
   margin-bottom: 2px;
-  background: rgba(16, 16, 28, 0.72);
+  background: rgba(47, 24, 38, 0.72);
   border-radius: 3px;
 }
 .pow-party-frame-name {
@@ -2837,7 +2888,7 @@ body {
 .pow-party-roll {
   margin-top: 4px;
   padding: 4px 6px;
-  background: rgba(16, 16, 28, 0.82);
+  background: rgba(47, 24, 38, 0.82);
   border: 1px solid #c9a227;
   border-radius: 3px;
 }
@@ -2866,7 +2917,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--pal-18, #445);
+  border-bottom: 1px solid var(--ui-line);
 }
 .pow-guild-text {
   display: flex;
@@ -2896,7 +2947,7 @@ body {
   min-height: 44px;
 }
 .pow-market-tab[aria-pressed='true'] {
-  outline: 2px solid #e9c46a;
+  outline: 2px solid var(--ui-mark);
 }
 .pow-market-head {
   margin: 10px 0 6px;
@@ -2913,7 +2964,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 4px 0;
-  border-bottom: 1px solid var(--pal-18, #445);
+  border-bottom: 1px solid var(--ui-line);
 }
 .pow-market-pick {
   display: flex;
@@ -2975,7 +3026,7 @@ body {
   padding: 0 10px;
 }
 .pow-market-chip[aria-pressed='true'] {
-  outline: 2px solid #e9c46a;
+  outline: 2px solid var(--ui-mark);
 }
 .pow-market-pick {
   align-items: center;
@@ -2999,10 +3050,10 @@ body {
   font-size: 0.85rem;
 }
 .pow-market-up {
-  color: #f4a261;
+  color: var(--pal-20);
 }
 .pow-market-down {
-  color: #8ecae6;
+  color: var(--pal-12);
 }
 /* Where the price sits between the floor (left, cheap) and the ceiling (right, dear). */
 .pow-market-bar {
@@ -3010,7 +3061,7 @@ body {
   position: relative;
   height: 4px;
   margin-top: 4px;
-  background: var(--pal-18, #445);
+  background: var(--ui-line);
 }
 .pow-market-bar::after {
   content: '';
@@ -3020,7 +3071,7 @@ body {
   width: 4px;
   height: 8px;
   margin-left: -2px;
-  background: #e9c46a;
+  background: var(--ui-mark);
 }
 
 /* The M5 sheets (party finder, guild hall, Pit board, market) sit over the game like the profile card. */
@@ -3037,7 +3088,7 @@ body {
 .pow-guild .pow-part-sheet,
 /* A station's board (POW-M8-07 part D): pale text on the sheet's slate. */
 .pow-rail-sheet {
-  color: var(--pal-3);
+  color: var(--ui-text);
 }
 .pow-pit .pow-part-sheet,
 .pow-market .pow-part-sheet {
@@ -3056,7 +3107,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--pal-18, #445);
+  border-bottom: 1px solid var(--ui-line);
 }
 .pow-calendar-name {
   font-weight: 600;
@@ -3250,7 +3301,7 @@ body {
   right: 25%;
   top: 0;
   height: 3px;
-  background: var(--pal-0);
+  background: var(--pal-47);
 }
 .pow-menu-scrim {
   position: fixed;
@@ -3334,7 +3385,7 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 }
 .pow-calendar .pow-cal-ahead {
   padding: 5px 0;
-  border-bottom: 1px solid var(--pal-18);
+  border-bottom: 1px solid var(--ui-line);
   opacity: 1;
 }
 .pow-calendar .pow-cal-ahead:last-child {
@@ -3367,20 +3418,20 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   align-items: center;
   gap: calc(var(--px) * 2);
   padding: calc(var(--px) * 2) 0;
-  border-bottom: 1px solid var(--pal-16);
+  border-bottom: 1px solid var(--ui-line-soft);
 }
 .pow-tactics-else {
   min-height: 44px;
-  color: var(--pal-47);
+  color: var(--ui-accent);
 }
 .pow-tactics-dragging {
-  outline: calc(var(--px) * 1) dashed var(--pal-47);
+  outline: calc(var(--px) * 1) dashed var(--ui-mark);
 }
 .pow-tactics-handle {
   min-width: 44px;
   min-height: 44px;
   font: inherit;
-  color: var(--pal-3);
+  color: var(--ui-text);
   background: transparent;
   border: 0;
   touch-action: none;
@@ -3391,9 +3442,9 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   min-width: 44px;
   max-width: 100%;
   font: inherit;
-  color: var(--pal-3);
-  background: var(--pal-16);
-  border: 1px solid var(--pal-18);
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
   border-radius: 0;
 }
 .pow-tactics-tools,

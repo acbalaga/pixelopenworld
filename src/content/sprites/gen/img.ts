@@ -50,7 +50,7 @@ export function alignBottom(src: Img, row: number): Img {
   return out;
 }
 
-const CHARS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CHARS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-';
 
 /** Character used for a palette index in generated text grids. */
 export function charFor(index: number): string {
