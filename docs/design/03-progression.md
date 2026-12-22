@@ -49,7 +49,7 @@ Rules:
 
 - Every technique that is taught also has a second source somewhere in its region (a manual, an insight, or a Singular), so a player who skips a person is never locked out (Principles: nothing permanently missable).
 - Insight thresholds count meaningful uses, the same events that pay XP. A training dummy counts until rank 5.
-- A manual is an item. Reading it consumes it and writes the learned flag. Copies exist, so selling or losing one is not a loss.
+- A manual is an item. Reading it consumes it and writes the learned flag. Copies exist, so selling or losing one is not a loss. A copy read after its technique is known is kept today; POW-M8-11 (owner request 2026-12-22) makes it pay XP to its skill instead.
 - Nothing at creation awakens a skill. The wooden dagger awakens Blades with the first hit.
 
 **Awakening totals.** A few skills wake on a running total instead of the first event, because their first event happens to everyone in the first minute and would say nothing about the player. While such a skill sleeps, its events are counted but pay nothing. The event that reaches the total awakens the skill and pays for every event so far, so the XP earned is the same as if it had been awake from the start. The totals live in balance data. Adding a skill to this list is a design change (a planning PR), not a tuning change.

@@ -73,7 +73,7 @@ Size: L Depends: M12-07 Status: DRAFT
 Refs: tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D38
 
 Goal: the finished art gets the storybook shading the owner chose (D38), with no sprite redrawn.
-Scope: the six changes in tech/03 (Storybook shading): baked cast shadows per object, colored outlines done in the bake, about 16 new palette entries (swatch sheet for owner approval first, since the palette changes only by planning PR), the warm and cool adjustment folded into the existing frame grade, ambient shade at water edges, and the wood and parchment HUD frames. Art bible rule 2 is updated in the same PR. Runs on the art as POW-M12-07 leaves it.
+Scope: the six changes in tech/03 (Storybook shading): baked cast shadows per object, colored outlines done in the bake, about 16 new palette entries, taking the palette from 48 to about 64 colors (swatch sheet for owner approval first, since the palette changes only by planning PR; the palette count asserted in `tests/unit/assets.test.ts` moves with it), the warm and cool adjustment folded into the existing frame grade, ambient shade at water edges, and the wood and parchment HUD frames. Art bible rule 2 is updated in the same PR. Runs on the art as POW-M12-07 leaves it.
 Acceptance: before and after contact sheets for every atlas, and phone screenshots of the reference scene plus one scene per region at day and night. Silhouettes still read at 1x (rule 5). The performance budget table from POW-M12-04 still holds with shadows on, measured with a full Hearthford crowd. Owner sign-off on a preview build.
 
 ### POW-M12-07B Lit dusk layer (optional)
@@ -85,9 +85,25 @@ Goal: nights, caves and towns get warm lamp light and glow on top of the storybo
 Scope: extend the existing light pools with glow on bright things and darker corners, applied only at night, in caves and in towns, and off in daylight. A setting turns it off. Starts only if the owner says yes at the M12-01 review.
 Acceptance: frame time on the lowest device class in the matrix stays inside budget with the layer on in the busiest night scene. Before and after screenshots of a town at night and a cave. Owner sign-off.
 
+### POW-M12-07C Front end redesign: loading, character select, character setup
+
+Size: L Depends: M12-07A Status: DRAFT
+Refs: design/09-ui-ux (Startup, Avatar setup), tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D22, D34, D38
+
+Goal: the first three screens a player sees look as good as the world behind them, in the storybook style (owner request, 2026-12-22).
+Scope:
+
+- **Loading screen (the shell splash, POW-M6-38).** Today: a small portal mark and ten grey cells on a flat dark background. Redraw it in the storybook look: the portal with warm light and a soft shadow on its stone, a slow two-frame shimmer (still with reduced motion), and the progress bar as a wood-framed row of cells that light up warm. Keep no text, the real stage-by-stage fill, the red failure state with Reload, and the shell JS budget (D34). Hand off to the title without a jump: the splash portal sits where the title portal will appear.
+- **Character select (the title screen).** Today: the portal scene with the saved character beside it, the game sign, a status line ("Signed in as {name}. {time} played."), and Log In, Import, Delete character and update buttons. Show the saved character larger, standing on a patch of the ground where they last logged out, with its shadow, under the portal's light. Add a parchment card with handle, play time, last place and the save trust glyph. Make "Log In as {name}" the one main button and move Import, Delete character and the update check behind a smaller "more" control, so Delete never sits next to Log In. Keep the walk-into-the-gate connecting beat.
+- **Character setup (the look editor, M4-19).** Today: one long scrolling page of rows, options shown as numbers (eyes 1 to 8), and the preview scrolls off screen while choosing. Keep the preview pinned at the top on the origin's ground with light and shadow, and turning with a drag. Show options as small pictures (each eye shape, brow, mouth and hair style drawn on a face or head crop), not numbers. Split the groups into pages (Body, Face, Hair, Clothes, Origin) with tabs in the thumb zone. Origin choices become illustrated cards with their vignette. Randomize stays one tap away on every page. The handle field and the Enter button come last. Everything stays cosmetic (D22).
+- Panels, buttons and frames use the wood and parchment set from POW-M12-07A. Text follows the 09-ui-ux text rules.
+
+Acceptance: a mockup of each screen approved by the owner at the M12-01 review before building. Before and after phone screenshots of all three screens at iPhone SE and iPhone 13 sizes, portrait. The shell JS budget holds (D34). Reduced motion respected. Every picture option has a screen reader label. Owner sign-off on a preview build.
+Decided by the owner on 2026-12-22: character select keeps one character per device. No character slots, so saves do not change.
+
 ### POW-M12-08 Device matrix QA
 
-Size: L Depends: M12-02 to M12-07A (and M12-07B if the owner takes it) Status: DRAFT
+Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT
 Refs: tech/04-quality (Device matrix)
 
 Goal: it works on the phones people have.

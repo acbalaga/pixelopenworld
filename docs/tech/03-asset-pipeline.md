@@ -50,6 +50,8 @@ What the pass changes:
 
 Optional, only with its own owner yes (POW-M12-07B): **a lit dusk layer** for nights, caves and towns. Lamps, windows, the gather spot and glowing creatures cast warm light, with a soft glow on bright things and darker corners. The renderer already has light pools; this adds glow and works at screen resolution, so it is measured against the frame budget on the device matrix before it ships, and it is off in daylight.
 
+The front end (the loading splash, the title with the saved character, and character setup) is redesigned in the same style afterward, in POW-M12-07C.
+
 Not chosen (recorded so the question stays closed): region palettes, clean cozy, voxel, low-poly 3D, and pixel sprites on a 3D ground.
 
 ## Sprite format
