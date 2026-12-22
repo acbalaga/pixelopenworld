@@ -160,8 +160,8 @@ export class MessageView {
     });
     const actions = el('div', 'pow-chat-actions');
     add(actions, this.collapse, this.replyBtn, this.quickBtn);
-    // One column that grows upward from the corner: a long line for the player takes a second and a
-    // third row, and the buttons move up with it instead of sitting on it.
+    // One column that grows upward from the corner: a long line for the player takes as many
+    // rows as it needs, and the buttons move up with it instead of sitting on it.
     const column = el('div', 'pow-chat-column');
     add(column, actions, this.laneLines);
     add(this.lane, column);

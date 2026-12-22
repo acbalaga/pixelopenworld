@@ -1657,11 +1657,12 @@ body {
   background: rgba(47, 24, 38, 0.86);
   color: var(--ui-text);
 }
-/* A line for the player is read whole: up to three rows, where the crowd's talk keeps to one. */
+/* A line for the player is read whole, where the crowd's talk keeps to one row. The lane is only 141
+   to 188 px wide beside the action buttons, and the longest lines take about seven rows on the narrowest. */
 .pow-chat-line.pow-chat-you {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 8;
   white-space: normal;
   overflow-wrap: anywhere;
 }
