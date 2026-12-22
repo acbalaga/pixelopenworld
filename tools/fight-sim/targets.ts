@@ -1,3 +1,4 @@
+import { IRONVALE_BOSS_CREATURES } from '../../src/content/regions/ironvale/bosses';
 import { IRONVALE_CREATURES } from '../../src/content/regions/ironvale/creatures';
 import { CREATURES } from '../../tests/support/content';
 import { ROSTERS } from '../../src/content/world/rosters';
@@ -48,7 +49,10 @@ export const PAR_TIER: Readonly<Record<string, 1 | 2>> = {
  * Ironvale's roster (POW-M8-08 part A) is met at tier 4 par: rank 30 in tier 4 gear. The main report
  * has no build that high, so these are measured by `--tier34` (`tier34.ts`) and left out here.
  */
-export const TIER4_PAR: ReadonlySet<string> = new Set(Object.keys(IRONVALE_CREATURES));
+export const TIER4_PAR: ReadonlySet<string> = new Set([
+  ...Object.keys(IRONVALE_CREATURES),
+  ...Object.keys(IRONVALE_BOSS_CREATURES),
+]);
 
 /** The creatures the simulator fights: every one with a role, in the content's order. */
 export const TARGETS: string[] = Object.keys(CREATURES).filter((id) => ROLES[id]);

@@ -1,3 +1,4 @@
+import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
 import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
 import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
@@ -210,6 +211,9 @@ export const REGIONS: readonly RegionDef[] = [
         // Cinderwing, the field boss on its daily route, and the depot's Tunnel Rats (POW-M8-08).
         'spawner.cinderwing',
         'spawner.iv_depot_rats',
+        // The rooms and bosses of Number Nine and the Switchyard (POW-M8-08 part B1).
+        ...IV_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...IV_BOSS_SPAWNS,
         // Zone spawners (POW-M8-08): every kind Ironvale's rosters can place.
         ...[
           ...new Set(

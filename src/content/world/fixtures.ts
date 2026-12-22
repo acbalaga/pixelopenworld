@@ -781,9 +781,9 @@ const LIST: readonly FixtureDef[] = [
     size: 16,
     breaksBy: ['ember'],
   },
-  // Firedamp and the rock falls it clears (POW-M8-08 part B1). The pocket has no sprite of its own:
-  // the renderer draws its shimmer while it is charged.
-  { kind: 'fixture.firedamp', type: 'firedamp' },
+  // Firedamp and the rock falls it clears (POW-M8-08 part B1): a shimmer over the floor while
+  // the pocket is full, a scorch while it is burnt out.
+  { kind: 'fixture.firedamp', type: 'firedamp', sprite: 'prop.firedamp', size: 16, flat: true },
   {
     kind: 'fixture.rock_fall',
     type: 'breakable',

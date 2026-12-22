@@ -1,7 +1,10 @@
 import { friendStrings } from '../../people/friendship';
-import { byId, emptyPack, type RegionPack } from '../../registry';
 import { zoneSpawners } from '../../world/zoneSpawners';
+import { byId, emptyPack, type RegionPack } from '../../registry';
+import type { BossDef } from '../../creatures/bosses/types';
+import { IRONVALE_BOSS_CREATURES, IRONVALE_BOSS_SPAWNERS, IRONVALE_BOSSES } from './bosses';
 import { IRONVALE_CREATURES } from './creatures';
+import { ivDungeonSpawners } from './dungeonSpawners';
 import { IRONVALE_ROAMER_SPAWNERS, IRONVALE_ROAMERS, ROOST_LEAVES } from './roamers';
 import { IRONVALE_SHED_SPAWNERS } from './spawners';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
@@ -38,8 +41,8 @@ const FEEDS = {
 export const PACK: RegionPack = {
   ...emptyPack('ironvale'),
   creatures: {
-    defs: IRONVALE_CREATURES,
-    bosses: {},
+    defs: { ...IRONVALE_CREATURES, ...IRONVALE_BOSS_CREATURES },
+    bosses: byId<BossDef>(IRONVALE_BOSSES),
     roamers: IRONVALE_ROAMERS,
     feeds: FEEDS,
   },
@@ -47,6 +50,8 @@ export const PACK: RegionPack = {
     ...zoneSpawners('roster.iv_', IRONVALE_CREATURES),
     ...IRONVALE_SHED_SPAWNERS,
     ...IRONVALE_ROAMER_SPAWNERS,
+    ...ivDungeonSpawners({ ...IRONVALE_CREATURES, ...IRONVALE_BOSS_CREATURES }),
+    ...IRONVALE_BOSS_SPAWNERS,
   },
   requests: ivRequestDefs(),
   threads: IV_THREADS,

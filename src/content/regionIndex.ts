@@ -147,6 +147,9 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.tunnel_crawler', region: 'ironvale', name: 'Tunnel Crawler', tier: 4 },
   { id: 'creature.deep_shrieker', region: 'ironvale', name: 'Deep Shrieker', tier: 4 },
   { id: 'creature.cinderwing', region: 'ironvale', name: 'Cinderwing', tier: 4 },
+  { id: 'creature.firedamp', region: 'ironvale', name: 'the Firedamp', tier: 4 },
+  { id: 'creature.firedamp_drift', region: 'ironvale', name: 'Firedamp Drift', tier: 4 },
+  { id: 'creature.clatterjaw', region: 'ironvale', name: 'Clatterjaw', tier: 4 },
   // POW-M8-09 part C: the Fog Wolf's tameable pup.
   { id: 'creature.fog_wolf_pup', region: 'whisperwood', name: 'Fog Wolf Pup', tier: 2 },
 ];
@@ -166,6 +169,8 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.mother_gloom', region: 'whisperwood', name: 'Mother Gloom', tier: 2 },
   { id: 'boss.canopy_talon', region: 'whisperwood', name: 'the Canopy Talon', tier: 2 },
   { id: 'boss.veiled_stag', region: 'whisperwood', name: 'the Veiled Stag', tier: 2 },
+  { id: 'boss.firedamp', region: 'ironvale', name: 'the Firedamp', tier: 4 },
+  { id: 'boss.clatterjaw', region: 'ironvale', name: 'Clatterjaw', tier: 4 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */

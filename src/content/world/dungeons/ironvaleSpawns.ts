@@ -1,0 +1,17 @@
+/**
+ * The kinds of spawner Ironvale's dungeon rooms place (POW-M8-08 part B1): `spawner.ivd_<name>`
+ * holds one creature on its tile, and `spawner.ivr_<name>` holds one that rides the cart on the
+ * track it stands on from the moment it is made (the Switchyard's riders). `<name>` is the creature
+ * id without its `creature.`. The pack makes the spawners (`regions/ironvale/dungeonSpawners`).
+ */
+export const IV_DUNGEON_SPAWNS: readonly string[] = [
+  'ivd_tunnel_crawler',
+  'ivd_deep_shrieker',
+  'ivd_tunnel_rat',
+  'ivd_soot_bat',
+  'ivr_tunnel_rat',
+  'ivr_tunnel_crawler',
+];
+
+/** Each dungeon boss's spawner in its arena. */
+export const IV_BOSS_SPAWNS: readonly string[] = ['spawner.nn_firedamp', 'spawner.sy_clatterjaw'];

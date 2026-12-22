@@ -56,6 +56,40 @@ const blade = (im: Img, x: number, y: number, a: Tones4): void => {
 };
 
 const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
+  tramway(r, t, a, v) {
+    // Coal dust, then two iron plates down the middle with their joints, worn bright on top.
+    const im = fill(t[1]);
+    marks(im, r, 5, 0.7, (x, y) => wrap(im, x, y, r() < 0.5 ? t[0] : t[2]));
+    if (v !== 2) {
+      im.rect(4, 0, 6, 15, a[1]);
+      im.rect(9, 0, 11, 15, a[1]);
+      im.rect(4, 0, 4, 15, a[2]);
+      im.rect(9, 0, 9, 15, a[2]);
+      im.rect(4, 7, 11, 7, t[0]);
+    }
+    if (v === 1) marks(im, r, 2, 0.8, (x, y) => wrap(im, x, y, a[3]));
+    if (v === 3) marks(im, r, 3, 0.6, (x, y) => wrap(im, x, y, t[3]));
+    return im;
+  },
+  ballast(r, t, a, v) {
+    // Riveted plate; on some tiles the plate is gone and the ballast shows.
+    const im = fill(t[1]);
+    if (v === 2) {
+      marks(im, r, 6, 0.9, (x, y) => pebble(im, x, y, a));
+      return im;
+    }
+    im.rect(0, 0, 15, 0, t[3]);
+    im.rect(0, 0, 0, 15, t[2]);
+    im.rect(15, 0, 15, 15, t[0]);
+    im.rect(0, 15, 15, 15, t[0]);
+    for (const x of [2, 7, 13]) {
+      im.set(x, 2, t[3]);
+      im.set(x, 13, t[3]);
+    }
+    if (v === 1) for (let x = 1; x < 15; x += 2) im.set(x, 8, t[2]);
+    if (v === 3) marks(im, r, 2, 0.7, (x, y) => wrap(im, x, y, a[1]));
+    return im;
+  },
   earth(r, t, a, v) {
     const im = fill(t[1]);
     marks(im, r, 4, 0.34, (x, y) => {
@@ -504,6 +538,48 @@ function lumps(
 }
 
 const FACES: Readonly<Record<WallStyle, FaceFn>> = {
+  timber(im, r, t, a, v) {
+    // Shale in thin beds, a post at each side and a cap across the top; charred on some.
+    const f = new Img(16, 16);
+    for (let y = 0; y < 16; y++) f.rect(0, y, 15, y, y % 3 === 0 ? t[0] : t[1]);
+    for (let i = 0; i < 5; i++) f.set(Math.floor(r() * 16), Math.floor(r() * 16), t[2]);
+    const wood = v === 2 ? a[0] : t[3];
+    f.rect(0, 0, 2, 15, wood);
+    f.rect(13, 0, 15, 15, wood);
+    f.rect(0, 0, 15, 2, wood);
+    f.rect(0, 0, 15, 0, v === 2 ? a[1] : 5);
+    f.rect(2, 3, 2, 15, 0);
+    f.rect(15, 3, 15, 15, 0);
+    if (v === 2) for (let i = 0; i < 6; i++) f.set(Math.floor(r() * 3), 4 + i * 2, a[1]);
+    if (v === 1) f.rect(6, 6, 9, 7, t[2]);
+    below(im, f);
+  },
+  arches(im, r, t, a, v) {
+    // Brick in courses, an iron rib up the middle; the arch's spring shows on one face in three.
+    const f = new Img(16, 16);
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 3; col++) {
+        const x = col * 6 + (row % 2) * 3;
+        const y = row * 4;
+        f.rect(x, y, x + 4, y + 2, t[2]);
+        f.rect(x, y, x + 4, y, t[3]);
+        f.rect(x, y + 3, x + 5, y + 3, t[0]);
+      }
+    if (v === 1) {
+      f.rect(7, 0, 8, 15, a[1]);
+      f.rect(7, 0, 7, 15, a[2]);
+      for (let y = 2; y < 16; y += 4) f.set(8, y, a[3]);
+    }
+    if (v === 2) {
+      for (let x = 0; x < 16; x++) {
+        const y = Math.round(10 - Math.sqrt(Math.max(0, 64 - (x - 8) * (x - 8))));
+        f.set(x, Math.max(0, y), a[2]);
+        f.set(x, Math.max(0, y + 1), a[1]);
+      }
+      f.rect(5, 9, 10, 15, 0);
+    }
+    below(im, f);
+  },
   rock(im, r, t, a, v) {
     const f = new Img(16, 16);
     lumps(f, r, t, [

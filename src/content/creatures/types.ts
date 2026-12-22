@@ -121,6 +121,17 @@ export interface CreatureDef {
   amphibious?: { waterSpeedPct: number };
   /** Thrown off balance, and so open to hits, each time a deck it stands on tips (POW-M8-06 part B1). */
   openOnTilt?: true;
+  /**
+   * Living gas (POW-M8-08 part B1, the Firedamp). It cannot start an attack while it hangs over
+   * water, and an Ember hit feeds it: the Health it would take is given back instead.
+   */
+  gas?: true;
+  /**
+   * Charges along the rails (POW-M8-08 part B1, Clatterjaw). Standing on a track with a target in
+   * sight, it rides the track toward it, following the levers. At a buffer it crashes: it is thrown
+   * off, open to hits, and the crash takes `RAILS_BALANCE.rider.crashPct` of its Health.
+   */
+  railCharger?: true;
 }
 
 /** A placed spawner: keeps up to `cap` of a creature alive near a point. */
@@ -147,6 +158,8 @@ export interface SpawnerDef {
   weather?: 'storm';
   /** Fills only at low tide (the tide below half), and its creature digs in when the tide turns (Kingclaw). */
   tide?: 'low';
+  /** Its creature rides the cart on the track it stands on from the moment it is made (the Switchyard). */
+  rides?: true;
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */

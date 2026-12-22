@@ -269,6 +269,10 @@ export type SimEvent =
   | { type: 'firedampBlast'; id: number }
   /** A burnt-out firedamp pocket has filled again. */
   | { type: 'firedampRefilled'; id: number }
+  /** A creature of living gas took an Ember hit as fuel (POW-M8-08 part B1). */
+  | { type: 'gasFed'; id: number; amount: number }
+  /** A rail charger crashed into a buffer (POW-M8-08 part B1). */
+  | { type: 'cartCrash'; id: number }
   | { type: 'torchLit'; id: number }
   | { type: 'arenaStarted'; id: number; wave: number }
   | { type: 'arenaCleared'; id: number }

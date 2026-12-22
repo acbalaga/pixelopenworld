@@ -24,5 +24,7 @@ export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
   if (type === 'door' || type === 'gate' || type === 'chest' || type === 'slide' || type === 'lift')
     return open ? 'open' : 'closed';
   if (type === 'torch') return open ? 'lit' : 'base';
+  // A firedamp pocket shimmers while it is full and shows its scorch while burnt out.
+  if (type === 'firedamp') return open ? 'spent' : 'base';
   return 'base';
 }

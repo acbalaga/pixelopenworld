@@ -111,6 +111,9 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.tunnel_crawler': 'common',
   'creature.deep_shrieker': 'common',
   'creature.cinderwing': 'miniboss',
+  'creature.firedamp': 'miniboss',
+  'creature.firedamp_drift': 'common',
+  'creature.clatterjaw': 'miniboss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

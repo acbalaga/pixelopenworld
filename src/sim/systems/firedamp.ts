@@ -1,8 +1,8 @@
 /**
  * Firedamp (POW-M8-08 part B1, regions/04-ironvale section 8): pockets of gas in a mine's low
  * galleries, shown by a shimmer and a smell line. An open flame inside a pocket's radius sets it
- * off: a lit torch, an Ember technique cast there or landing there, a burning unit, or a lantern
- * with no glass guard in the off hand. A guarded lantern is safe. The blast takes Health from every
+ * off: a lit torch, a fire basket or lamp trolley pushed in, an Ember technique cast there or
+ * landing there, a burning unit, or a lantern with no glass guard in the off hand. A guarded lantern is safe. The blast takes Health from every
  * unit in its radius and clears any breakable wall there, so a player can set one off on purpose to
  * blast a rock fall clear, if they get out of the way. The pocket fills again in time.
  *
@@ -54,10 +54,12 @@ function pockets(state: SimState): { id: EntityId; at: Vec }[] {
 
 /** True while an open flame is within the pocket's radius. */
 function flameNear(state: SimState, at: Vec): boolean {
-  // A lit torch on a wall.
+  // A lit torch on a wall, or a fire basket or lamp trolley on its runners (always alight).
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
-    if (!f?.open || FIXTURES[f.kind]?.type !== 'torch') continue;
+    const def = f ? FIXTURES[f.kind] : undefined;
+    const lit = (f?.open && def?.type === 'torch') || (def?.type === 'block' && def.brazier);
+    if (!lit) continue;
     const c = centre(state, id);
     if (c && within(c, at, B.radius)) return true;
   }

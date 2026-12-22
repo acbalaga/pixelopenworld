@@ -4,15 +4,23 @@
  * ridden cart sends it down the other branch. At a buffer (a dead end) the cart stops and the rider
  * is thrown off, stunned. The Switchyard's riders and Clatterjaw are built on this.
  *
+ * Two kinds of creature board by themselves. One made by a `rides` spawner takes the cart on the
+ * track it stands on as soon as it is made, and rides on until a buffer throws it. A rail charger
+ * (Clatterjaw) standing on a track rides it toward a target in reach, and the crash at a buffer
+ * leaves it open to hits and takes a third of its Health.
+ *
  * Riders are kept on the state by entity id and are not saved: a creature is made again by its
  * spawner, on its feet.
  */
 import { RAILS_BALANCE } from '../../content/balance/rails';
+import { findCreature, findSpawner } from '../../content/registry';
 import type { Leg, RailNet } from '../../content/world/rails/network';
-import { getComp, isAlive, type EntityId } from '../kernel/entities';
+import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
+import { SUBPX } from '../kernel/fixed';
+import { hasStatus } from '../mods';
 import { railNet, railPoint, TILE_SUB } from '../railRide';
-import { applyStatus } from '../statuses';
+import { applyStatus, drain } from '../statuses';
 import type { SimState } from '../state';
 import { onward } from './rails';
 
@@ -47,19 +55,100 @@ export function seatCreature(
 export const ridingCart = (state: SimState, id: EntityId): boolean =>
   state.cartRiders?.[id] !== undefined;
 
-/** Throws the rider off where the cart stands: stunned, on its feet. */
+/** Throws the rider off where the cart stands: stunned, on its feet. A rail charger crashes. */
 function throwOff(state: SimState, id: EntityId): void {
   delete state.cartRiders?.[id];
+  (state.cartRideEnded ??= {})[id] = state.tick;
   applyStatus(state, id, 'dazed', id, { ticks: B.stunTicks });
   applyStatus(state, id, 'rooted', id, { ticks: B.stunTicks });
   emit(state.events, { type: 'cartThrown', id });
+  const ai = getComp(state.entities, id, 'ai');
+  if (!ai || !findCreature(ai.creature)?.railCharger) return;
+  // The crash: open to hits while it lies there, and a third of its Health gone.
+  const f = getComp(state.entities, id, 'fighter');
+  if (f) {
+    f.state = 'stagger';
+    f.t = 0;
+    f.atk = null;
+    f.dv = { x: 0, y: 0 };
+    emit(state.events, { type: 'staggerBreak', id });
+  }
+  emit(state.events, { type: 'cartCrash', id });
+  const pools = getComp(state.entities, id, 'pools');
+  if (pools) drain(state, id, Math.ceil((pools.hpMax * B.crashPct) / 100), id, 'hazard');
+}
+
+/** The track and the place along it of a tile on the rails, or null off them. */
+export function railAt(net: RailNet, tx: number, ty: number): { track: number; s: number } | null {
+  for (let i = 0; i < net.tracks.length; i++) {
+    const t = net.tracks[i];
+    if (!t || t.tunnel) continue;
+    const k = t.tiles.findIndex((p) => p.x === tx && p.y === ty);
+    if (k >= 0) return { track: i, s: k * TILE_SUB };
+  }
+  return null;
+}
+
+/** Which way along a track faces a point, from a place on it. */
+function facing(net: RailNet, track: number, s: number, to: { x: number; y: number }): 1 | -1 {
+  const ahead = railPoint(net, track, Math.min(s + TILE_SUB, lengthOf(net, track)));
+  const behind = railPoint(net, track, Math.max(s - TILE_SUB, 0));
+  const d = (a: { x: number; y: number }): number => Math.hypot(a.x - to.x, a.y - to.y);
+  return d(ahead) <= d(behind) ? 1 : -1;
+}
+
+/**
+ * Creatures that board by themselves: a `rides` spawner's creature once, as it is made, and a rail
+ * charger whenever it stands on a track with a target in reach. Every few ticks, for the few there are.
+ */
+function boardByThemselves(state: SimState, net: RailNet): void {
+  if (state.tick % 3 !== 0) return;
+  for (const id of query(state.entities, 'ai', 'pos', 'fighter')) {
+    if (state.cartRiders?.[id]) continue;
+    const ai = getComp(state.entities, id, 'ai');
+    const f = getComp(state.entities, id, 'fighter');
+    const p = getComp(state.entities, id, 'pos');
+    if (!ai || !f || !p || f.state === 'dead' || f.state === 'stagger') continue;
+    const def = findCreature(ai.creature);
+    const sp = ai.spawner >= 0 ? getComp(state.entities, ai.spawner, 'spawner') : undefined;
+    const rides = sp ? findSpawner(sp.kind)?.rides === true : false;
+    if (!def?.railCharger && !rides) continue;
+    if (hasStatus(state, id, 'dazed') || hasStatus(state, id, 'rooted')) continue;
+    const ended = state.cartRideEnded?.[id];
+    // A rider boards once; a charger again after a breath.
+    if (rides && !def?.railCharger && ended !== undefined) continue;
+    if (ended !== undefined && state.tick - ended < B.chargeGapTicks) continue;
+    const tile = 16 * SUBPX;
+    const on = railAt(net, Math.floor(p.x / tile), Math.floor((p.y - 1) / tile));
+    if (!on) continue;
+    let dir: 1 | -1 = 1;
+    if (def?.railCharger) {
+      if (ai.target === null) continue;
+      const tp = getComp(state.entities, ai.target, 'pos');
+      if (!tp) continue;
+      const far = Math.hypot(tp.x - p.x, tp.y - p.y) / tile;
+      if (far > B.chargeTiles) continue;
+      dir = facing(net, on.track, on.s, tp);
+    } else {
+      // A rider sets off along the track the way with more of it ahead.
+      dir = on.s * 2 >= lengthOf(net, on.track) ? -1 : 1;
+    }
+    f.atk = null;
+    f.state = 'idle';
+    seatCreature(state, id, on.track, on.s, dir);
+  }
 }
 
 /** Once per tick, after the player's cart: rolls every ridden cart and holds its rider in it. */
 export function cartRiderSystem(state: SimState): void {
+  const net0 = railNet(state);
+  if (net0) boardByThemselves(state, net0);
+  const ended = state.cartRideEnded;
+  if (ended && state.tick % 300 === 0)
+    for (const k of Object.keys(ended)) if (!isAlive(state.entities, Number(k))) delete ended[Number(k)];
   const riders = state.cartRiders;
   if (!riders) return;
-  const net = railNet(state);
+  const net = net0;
   for (const key of Object.keys(riders)) {
     const id = Number(key);
     const r = riders[id];

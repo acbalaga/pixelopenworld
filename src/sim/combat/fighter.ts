@@ -22,6 +22,8 @@ import { hasArrows } from '../quiver';
 import { isTravelerEntity } from '../travelers/kind';
 import { isPartyEnt } from '../party';
 import { elementPct } from '../weatherEffects';
+import { findCreature } from '../../content/registry';
+import { Solid } from '../world/chunk';
 
 /** A fresh set of pools at full. */
 export function newPools(tick: number): Pools {
@@ -165,6 +167,21 @@ export function spend(
  * without it the aim is the facing direction. Returns false if the cost cannot be paid.
  * Callers are responsible for checking the fighter can act.
  */
+/** True for a creature of living gas (the Firedamp). */
+function isGas(state: SimState, who: EntityId): boolean {
+  const ai = getComp(state.entities, who, 'ai');
+  return ai !== undefined && findCreature(ai.creature)?.gas === true;
+}
+
+/** True while a creature of living gas hangs over a water tile. */
+export function overWater(state: SimState, who: EntityId): boolean {
+  if (!isGas(state, who)) return false;
+  const p = getComp(state.entities, who, 'pos');
+  if (!p || !state.world) return false;
+  const t = 16 * SUBPX;
+  return state.world.solidAt(Math.floor(p.x / t), Math.floor((p.y - 1) / t)) === Solid.Water;
+}
+
 export function startAttack(
   state: SimState,
   who: EntityId,
@@ -181,6 +198,8 @@ export function startAttack(
   if (state.tick < (f.lockUntil ?? 0)) return false;
   // A bow with an empty quiver cannot shoot, and says so once (POW-M6-32).
   if (def.family === 'archery' && def.projectile && !hasArrows(state, who)) return false;
+  // Living gas cannot catch over water (POW-M8-08 part B1, the Firedamp).
+  if (overWater(state, who)) return false;
   const me = centerPx(state, who);
   const av = getComp(state.entities, who, 'avatar');
   let aim: Vec | null = null;
@@ -382,6 +401,12 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     const at = getComp(e, dst, 'pos');
     if (at)
       amount = Math.max(1, Math.floor((amount * elementPct(state, h.elem, at.x, at.y)) / 100));
+  }
+  // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.
+  if (h.elem === 'ember' && amount > 0 && isGas(state, dst)) {
+    pools.hp = Math.min(pools.hpMax, pools.hp + amount);
+    emit(state.events, { type: 'gasFed', id: dst, amount });
+    return;
   }
   // In a duel neither side can fall (M5-12): health stops at 1 for the two of them.
   // Under Patrol (POW-M7-06) the avatar never falls: it is left at 1 and Patrol stops.

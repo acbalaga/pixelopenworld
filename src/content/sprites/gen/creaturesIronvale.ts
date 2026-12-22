@@ -164,5 +164,10 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       beak: BONE[0],
       crest: true,
     }),
+    // Dungeon bosses (POW-M8-08 part B1). The Firedamp is a sick green body of gas, its drifts
+    // the same smaller; Clatterjaw a rock beetle the size of a cart, iron-dark, with soot claws.
+    wispMaker('creature.firedamp', [8, 9, 10, 3], 'flame'),
+    wispMaker('creature.firedamp_drift', [8, 9, 10, 11], 'flame'),
+    crabMaker('creature.clatterjaw', { body: SOOT, claw: METAL, kind: 'beetle', size: 32 }),
   ].map((m) => regionSprite(m, GROUP));
 }

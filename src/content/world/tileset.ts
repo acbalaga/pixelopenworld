@@ -347,6 +347,8 @@ export const TILESET: readonly string[] = [
   ...LITTER_IDS,
   ...PIECE_IDS,
   ...DUNGEON_THEMES.slice(0, 48).flatMap((t) => themeTiles(t.id)),
+  // Ironvale's dungeon themes (POW-M8-08 part B1): Number Nine and the Switchyard.
+  ...DUNGEON_THEMES.slice(48).flatMap((t) => themeTiles(t.id)),
 ];
 
 /**

@@ -1087,6 +1087,25 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     shape: { kind: 'line', reach: 10, halfWidth: 8 },
     dash: 56,
   },
+  /**
+   * The Firedamp's ignite (POW-M8-08 part B1): the shimmer brightens and rises on a long tell, then
+   * the gas around it catches. It cannot start over water (`gas` creatures).
+   */
+  'attack.firedamp_ignite': {
+    id: 'attack.firedamp_ignite',
+    family: 'creature',
+    windup: 40,
+    active: 3,
+    recover: 30,
+    mult: 170,
+    stagger: 0,
+    knock: 14,
+    shape: { kind: 'circle', radius: 40 },
+    element: 'ember',
+    applies: true,
+    pierce: true,
+    heavy: true,
+  },
   /** A wisp's spark. It only throws it once it has been hit. */
   'attack.wisp_spark': {
     id: 'attack.wisp_spark',
