@@ -271,3 +271,62 @@ test('the title offers a waiting update, and taking it restarts on the new versi
     site.close();
   }
 });
+
+test('Reload on the failed splash clears a page cached as game code, and keeps the save', async ({
+  page,
+}) => {
+  await page.goto('/?region=slice&at=40,31');
+  await ready(page);
+  await controlled(page);
+  const seq0 = Number((await attr(page, 'data-saved-seq')) ?? '0');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect
+    .poll(async () => Number((await attr(page, 'data-saved-seq')) ?? '0'))
+    .toBeGreaterThan(seq0);
+  const hash = await attr(page, 'data-saved-hash');
+
+  // Leave the device as an older worker could: the page stored under the game chunk's name, and
+  // served from there. The current worker would heal this by itself, so it is taken away.
+  const chunk = await page.evaluate(async () => {
+    const name = (await caches.keys()).find((k) => k !== 'pow-world') as string;
+    const cache = await caches.open(name);
+    const req = (await cache.keys()).find((r) => /\/assets\/world-[^/]*\.js$/.test(r.url));
+    if (!req) throw new Error('no game chunk in the cache');
+    await cache.put(
+      req,
+      new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }),
+    );
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    return req.url;
+  });
+  let bad = true;
+  await page.route(chunk, (r) =>
+    bad ? r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }) : r.continue(),
+  );
+  await page.reload();
+  await expect(page.locator('#boot-retry')).toBeVisible();
+  const kept = await page.evaluate(async () => {
+    const name = (await caches.keys()).find((k) => k !== 'pow-world') as string;
+    return (await (await caches.open(name)).keys()).length;
+  });
+
+  // The server is still wrong, so the game cannot start and refill the cache: what is left is what
+  // Reload left. Only the bad entry is gone.
+  await Promise.all([page.waitForEvent('load'), page.locator('#boot-retry').click()]);
+  await expect(page.locator('#boot-retry')).toBeVisible();
+  const after = await page.evaluate(async (url) => {
+    const name = (await caches.keys()).find((k) => k !== 'pow-world') as string;
+    const cache = await caches.open(name);
+    return { n: (await cache.keys()).length, chunk: (await cache.match(url)) !== undefined };
+  }, chunk);
+  expect(after).toEqual({ n: kept - 1, chunk: false });
+
+  // The deploy settles: Reload starts the game on the same save.
+  bad = false;
+  await page.locator('#boot-retry').click();
+  await ready(page);
+  expect(await attr(page, 'data-loaded-hash')).toBe(hash);
+});
