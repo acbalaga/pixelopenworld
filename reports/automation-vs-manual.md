@@ -49,20 +49,20 @@ From `reports/patrol-rates.json`. By hand is the scripted fight-sim policy at th
 
 | Activity | Tier | By hand coin | By hand XP | Online coin | Online XP | Offline coin | Offline XP | Online coin of by hand | Below |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| commons | region tier 1 | 940 | 21305 | 831 | 0 | 416 | 0 | 88% | yes |
-| millbrook_fields | region tier 1 | 682 | 21996 | 656 | 0 | 328 | 0 | 96% | yes |
-| hollow_downs | region tier 1 | 441 | 12051 | 336 | 0 | 168 | 0 | 76% | yes |
-| reedmouth | region tier 1 | 701 | 24954 | 657 | 0 | 328 | 0 | 94% | yes |
-| stonecrop | region tier 1 | 549 | 15760 | 481 | 0 | 240 | 0 | 88% | yes |
-| fernside | region tier 1 | 393 | 14938 | 372 | 0 | 186 | 0 | 95% | yes |
-| cairnmoor | region tier 1 | 582 | 18017 | 547 | 0 | 273 | 0 | 94% | yes |
+| commons | region tier 1 | 910 | 20771 | 807 | 0 | 404 | 0 | 89% | yes |
+| millbrook_fields | region tier 1 | 624 | 19269 | 606 | 0 | 303 | 0 | 97% | yes |
+| hollow_downs | region tier 1 | 540 | 12431 | 399 | 0 | 199 | 0 | 74% | yes |
+| reedmouth | region tier 1 | 553 | 20758 | 527 | 0 | 264 | 0 | 95% | yes |
+| stonecrop | region tier 1 | 537 | 15441 | 470 | 0 | 235 | 0 | 88% | yes |
+| fernside | region tier 1 | 510 | 20058 | 476 | 0 | 238 | 0 | 93% | yes |
+| cairnmoor | region tier 1 | 419 | 12842 | 405 | 0 | 202 | 0 | 97% | yes |
 
 | Zone | By hand time to kill (s) | Walk (s) | By hand kills an hour | Patrol kills an hour | Coin a kill by hand | Coin a Patrol kill |
 | --- | --- | --- | --- | --- | --- | --- |
-| commons | 2.9 | 7.3 | 353 | 312 | 2.7 | 2.7 |
-| millbrook_fields | 6.1 | 9.5 | 231 | 222 | 3.0 | 3.0 |
-| hollow_downs | 6.0 | 21.2 | 132 | 101 | 3.3 | 3.3 |
-| reedmouth | 4.7 | 7.8 | 287 | 269 | 2.4 | 2.4 |
-| stonecrop | 6.7 | 17.5 | 149 | 130 | 3.7 | 3.7 |
-| fernside | 5.6 | 16.7 | 162 | 153 | 2.4 | 2.4 |
-| cairnmoor | 5.4 | 12.3 | 204 | 192 | 2.9 | 2.9 |
+| commons | 2.9 | 7.6 | 342 | 303 | 2.7 | 2.7 |
+| millbrook_fields | 6.2 | 11.9 | 199 | 193 | 3.1 | 3.1 |
+| hollow_downs | 6.0 | 20.8 | 134 | 99 | 4.0 | 4.0 |
+| reedmouth | 4.9 | 10.5 | 234 | 224 | 2.4 | 2.4 |
+| stonecrop | 6.6 | 17.8 | 147 | 129 | 3.6 | 3.6 |
+| fernside | 5.7 | 11.2 | 214 | 199 | 2.4 | 2.4 |
+| cairnmoor | 5.6 | 20.6 | 137 | 133 | 3.0 | 3.0 |

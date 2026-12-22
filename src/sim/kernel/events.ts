@@ -53,7 +53,7 @@ export type SimEvent =
   | {
       type: 'denied';
       id: number;
-      reason: 'stamina' | 'focus' | 'cooldown' | 'requires' | 'skill' | 'locked' | 'ammo';
+      reason: 'stamina' | 'focus' | 'cooldown' | 'requires' | 'skill' | 'locked' | 'ammo' | 'meal';
     }
   | { type: 'techniqueUsed'; who: number; technique: string }
   | { type: 'channelStarted'; who: number; technique: string; ticks: number }

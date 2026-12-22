@@ -815,6 +815,10 @@ export interface SimState {
   pitBouts?: import('./pitBouts').PitState | undefined;
   /** Transient. Until which tick a fighter cannot be stunned again (`COMBAT.stunGuard`), by id. */
   steady?: Record<number, number> | undefined;
+  /** Transient. The tick each fighter last ate or drank (`COMBAT.mealGap`), by id. */
+  ate?: Record<number, number> | undefined;
+  /** Transient. The Stamina each fighter's dodge cost, by id. A perfect dodge gives it back once. */
+  dodgeSpent?: Record<number, number> | undefined;
   /** Transient. The dodge or technique pressed while the body was busy (`combat/buffer.ts`). */
   held?: { who: number; c: import('./combat/buffer').HeldPress; until: number } | undefined;
   /** The duel in progress, if any (M5-12). Session only: never saved. */

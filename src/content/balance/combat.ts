@@ -67,9 +67,18 @@ export const COMBAT = {
     /** Ticks from the start of the dodge in which the avatar cannot be hurt. */
     iframes: 6,
     distance: 48,
-    /** A dodge that started this many ticks or fewer before an impact is a perfect dodge. */
-    perfectWindow: 6,
+    /**
+     * A dodge that started this many ticks or fewer before an impact is a perfect dodge, and gives
+     * back the Stamina it cost (owner, 2026-12-23). `iframes` covers a blow 0 to 4 ticks after the
+     * start, so 2 leaves the last 3 of those 5 ticks: only good timing pays.
+     */
+    perfectWindow: 2,
   },
+  /**
+   * In a fight, ticks between two things eaten or drunk: food and potions share the wait (owner,
+   * 2026-12-23). Outside a fight there is none.
+   */
+  mealGap: 90,
   /**
    * Ticks a dodge or technique pressed while the body is busy waits for its moment. Longer than any
    * basic swing up to its hit, short enough that a stale press never surprises.

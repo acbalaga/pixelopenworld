@@ -77,8 +77,8 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       if (f.state !== 'idle' && f.state !== 'attack') return holdPress(state, who, c);
       dropPress(state, who);
       if (hasStatus(state, who, 'rooted')) return;
-      if (!spend(state, who, 'sta', applyMods(C.dodge.cost, 'dodgeCost', statusMods(state, who))))
-        return;
+      const cost = applyMods(C.dodge.cost, 'dodgeCost', statusMods(state, who));
+      if (!spend(state, who, 'sta', cost)) return;
       const d = dirStep(dodgeDir(state, who, c.dir));
       const l = len(d);
       const step = (C.dodge.distance * SUBPX) / C.dodge.ticks / l;
@@ -92,6 +92,7 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       // Light Feet: the longer perfect window needs the cover to match, or it never applies.
       f.invuln = C.dodge.iframes + modAdd(activeMods(state, who), 'perfectWindow');
       f.dodgeStart = state.tick;
+      (state.dodgeSpent ??= {})[who] = cost;
       emit(state.events, { type: 'dodgeStarted', id: who });
       return;
     }

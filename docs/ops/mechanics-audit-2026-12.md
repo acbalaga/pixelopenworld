@@ -96,6 +96,8 @@ Two more were found by other sessions during this audit:
 
 ## Choices for the owner
 
+Decided 2026-12-23: all six as suggested. 1 and 2 are POW-M8-23, 3 is POW-M8-24, 4 is in POW-M8-10 part C, 5 changes nothing and 6 is in POW-M12-02. For choice 2, a dodge's cover turned out to stop blows for 5 ticks, not 6, so a window of 4 would have changed almost nothing. POW-M8-23 uses 3.
+
 1. **Healing in a fight.** Suggest one dish or potion every 3 seconds while a fight is on. Tactics already waits a second.
 2. **Perfect dodge.** Suggest a window of 4 ticks instead of 6, and giving the dodge's Stamina back when it is hit. Light Feet then brings it to 6. It makes the two Evasion Trials harder.
 3. **Farm, pens and workshop pay.** Suggest raising what farms and pens earn until they sit near fishing and gathering (50 to 120 coin an hour), and leaving the workshop alone until Ironvale's materials are in.

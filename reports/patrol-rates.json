@@ -2,17 +2,17 @@
   "note": "Written by npm run fight-sim -- --patrol. Do not edit by hand.",
   "seeds": 5,
   "walkSeconds": {
-    "commons": 7.3,
-    "millbrook_fields": 9.5,
-    "hollow_downs": 21.2,
-    "reedmouth": 7.8,
-    "stonecrop": 17.5,
-    "fernside": 16.7,
-    "cairnmoor": 12.3
+    "commons": 7.6,
+    "millbrook_fields": 11.9,
+    "hollow_downs": 20.8,
+    "reedmouth": 10.5,
+    "stonecrop": 17.8,
+    "fernside": 11.2,
+    "cairnmoor": 20.6
   },
   "zones": {
     "commons": {
-      "killsPerHour": 312.1,
+      "killsPerHour": 303.3,
       "ttkSeconds": 4.2,
       "ttk": {
         "creature.meadow_hare": 2.4,
@@ -21,19 +21,19 @@
         "creature.moor_wisp": 3.1
       },
       "mix": {
-        "creature.hedge_sparrow": 0.026,
-        "creature.meadow_hare": 0.373,
-        "creature.moor_wisp": 0.411,
-        "creature.mossling": 0.19
+        "creature.hedge_sparrow": 0.021,
+        "creature.meadow_hare": 0.381,
+        "creature.moor_wisp": 0.4,
+        "creature.mossling": 0.199
       },
       "online": {
-        "kills": 496,
+        "kills": 483,
         "hours": 1.6,
-        "toBlowSeconds": 7.2
+        "toBlowSeconds": 7.4
       }
     },
     "millbrook_fields": {
-      "killsPerHour": 222.1,
+      "killsPerHour": 193.4,
       "ttkSeconds": 6.7,
       "ttk": {
         "creature.downs_ram": 9,
@@ -41,36 +41,35 @@
         "creature.strawman": 7.4
       },
       "mix": {
-        "creature.downs_ram": 0.391,
-        "creature.fox": 0.481,
-        "creature.strawman": 0.128
+        "creature.downs_ram": 0.438,
+        "creature.fox": 0.482,
+        "creature.strawman": 0.08
       },
       "online": {
-        "kills": 345,
-        "hours": 1.6,
-        "toBlowSeconds": 3.4
+        "kills": 299,
+        "hours": 1.5,
+        "toBlowSeconds": 3.6
       }
     },
     "hollow_downs": {
-      "killsPerHour": 100.9,
-      "ttkSeconds": 14.5,
+      "killsPerHour": 99.3,
+      "ttkSeconds": 15.5,
       "ttk": {
-        "creature.bramble_boar": 14.9,
+        "creature.bramble_boar": 16.2,
         "creature.burrow_mole": 13.2
       },
       "mix": {
-        "creature.bramble_boar": 0.439,
-        "creature.burrow_mole": 0.555,
-        "creature.moorhound": 0.006
+        "creature.bramble_boar": 0.614,
+        "creature.burrow_mole": 0.386
       },
       "online": {
-        "kills": 155,
+        "kills": 153,
         "hours": 1.5,
-        "toBlowSeconds": 4.1
+        "toBlowSeconds": 3.6
       }
     },
     "reedmouth": {
-      "killsPerHour": 269.1,
+      "killsPerHour": 223.6,
       "ttkSeconds": 5.6,
       "ttk": {
         "creature.reed_crab": 9.5,
@@ -79,19 +78,19 @@
         "creature.moor_wisp": 3.1
       },
       "mix": {
-        "creature.marsh_leech": 0.121,
-        "creature.moor_wisp": 0.404,
-        "creature.reed_crab": 0.402,
-        "creature.spitbloom": 0.073
+        "creature.marsh_leech": 0.125,
+        "creature.moor_wisp": 0.361,
+        "creature.reed_crab": 0.406,
+        "creature.spitbloom": 0.108
       },
       "online": {
-        "kills": 423,
+        "kills": 352,
         "hours": 1.6,
-        "toBlowSeconds": 3.9
+        "toBlowSeconds": 3.8
       }
     },
     "stonecrop": {
-      "killsPerHour": 130.3,
+      "killsPerHour": 129.1,
       "ttkSeconds": 10.1,
       "ttk": {
         "creature.rubblet": 14,
@@ -99,18 +98,18 @@
         "creature.moorhound": 6.8
       },
       "mix": {
-        "creature.crag_hawk": 0.308,
-        "creature.moorhound": 0.025,
-        "creature.rubblet": 0.667
+        "creature.crag_hawk": 0.337,
+        "creature.moorhound": 0.01,
+        "creature.rubblet": 0.653
       },
       "online": {
-        "kills": 201,
+        "kills": 199,
         "hours": 1.5,
-        "toBlowSeconds": 3.5
+        "toBlowSeconds": 3.4
       }
     },
     "fernside": {
-      "killsPerHour": 153.2,
+      "killsPerHour": 199.3,
       "ttkSeconds": 6.8,
       "ttk": {
         "creature.thornling_scout": 8.6,
@@ -119,32 +118,31 @@
         "creature.moorhound": 6.8
       },
       "mix": {
-        "creature.fox": 0.494,
-        "creature.moorhound": 0.211,
-        "creature.spitbloom": 0.118,
-        "creature.thornling_scout": 0.177
+        "creature.fox": 0.545,
+        "creature.moorhound": 0.119,
+        "creature.spitbloom": 0.109,
+        "creature.thornling_scout": 0.228
       },
       "online": {
-        "kills": 237,
-        "hours": 1.5,
-        "toBlowSeconds": 5.3
+        "kills": 312,
+        "hours": 1.6,
+        "toBlowSeconds": 4.7
       }
     },
     "cairnmoor": {
-      "killsPerHour": 191.6,
+      "killsPerHour": 132.7,
       "ttkSeconds": 6.5,
       "ttk": {
         "creature.moorhound": 6.8,
         "creature.crag_hawk": 5.6
       },
       "mix": {
-        "creature.crag_hawk": 0.208,
-        "creature.moorhound": 0.792
+        "creature.moorhound": 1
       },
       "online": {
-        "kills": 24,
-        "hours": 0.1,
-        "toBlowSeconds": 4.6
+        "kills": 89,
+        "hours": 0.7,
+        "toBlowSeconds": 2.4
       }
     }
   }
