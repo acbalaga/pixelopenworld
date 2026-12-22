@@ -1,8 +1,5 @@
 import { WAYSTONES } from '../../waystones';
 import {
-  ANVIL_REST_GATE,
-  ANVIL_REST_SIZE,
-  ANVIL_REST_STONE,
   CINDERWELL_FISHING,
   CINDERWELL_STONE,
   COPPERBOTTOM_STONE,
@@ -16,17 +13,29 @@ import {
   OATHHOLD_WALL,
   PASS_SHELTER_STONE,
   QUARRY_CUT_STONE,
-  RAIL_YARDS_GATES,
   WYRMSTAIR_TOP_DOOR,
 } from '../../stamps/ironvale';
-import type { Placement, RailCorridor, RegionSpec, River } from '../types';
+import {
+  ANVIL_REST_GATE,
+  ANVIL_REST_PARTS,
+  ANVIL_REST_SIZE,
+  ANVIL_REST_STONE,
+  FORGE_CHIMNEY,
+  MILL_WHEEL,
+  RAIL_YARDS_GATES,
+  RAIL_YARDS_PARTS,
+  RAIL_YARDS_STATIONS,
+  RAIL_YARDS_TRACKWAYS,
+  SWITCH_TOWER,
+} from '../../stamps/anvilRest';
+import type { TownPart } from '../../stamps/hearthford';
+import type { District, Placement, RailCorridor, RegionSpec, River } from '../types';
 import { CHUNKS } from './zones';
 
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
  * This file is authoritative for coordinates; the region doc is authoritative for intent, names and
- * counts. Anvil Rest and the rail yards are walls and gates until part B, the mines are part C and
- * the rails part D, which run in the corridors kept clear here. Creatures, people, gathering nodes
+ * counts. The mines are part C and the rails part D, which run in the corridors kept clear here. Creatures, people, gathering nodes
  * and the dungeons come with POW-M8-08.
  */
 
@@ -427,12 +436,38 @@ const placements: Placement[] = [
   stamp('blizzard_beast', { x: 212, y: 30 }),
 ];
 
+const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>
+  parts.map((p) => ({
+    id: p.id,
+    kind: p.kind,
+    x: o.x + p.rect.x,
+    y: o.y + p.rect.y,
+    w: p.rect.w,
+    h: p.rect.h,
+  }));
+
+/** The town's and the yards' districts, as the hub rule checks read them. */
+const districts: District[] = [
+  ...districtsOf(AT.anvilRest, ANVIL_REST_PARTS),
+  ...districtsOf(AT.railYards, RAIL_YARDS_PARTS),
+];
+
 const { biomes, elevation } = masks();
 
 const at = (
   o: { x: number; y: number },
   p: { x: number; y: number },
 ): { x: number; y: number } => ({ x: o.x + p.x, y: o.y + p.y });
+
+/** Where part D stands each line's station in the yards, and the ground kept clear for its track. */
+export const IRONVALE_YARD_STATIONS = RAIL_YARDS_STATIONS.map((p) => ({
+  id: p.id,
+  ...at(AT.railYards, p),
+}));
+export const IRONVALE_YARD_TRACKWAYS = RAIL_YARDS_TRACKWAYS.map((r) => ({
+  ...r,
+  ...at(AT.railYards, r),
+}));
 
 /** The six Waystones' tiles, from the stamps that stand them (waystones.ts holds the same tiles). */
 export const IRONVALE_STONES = {
@@ -577,7 +612,13 @@ export const IRONVALE: RegionSpec = {
   placements,
   zones: [],
   interiors: [],
-  landmarks: [],
+  landmarks: [
+    { id: 'great_forge_chimney', ...at(AT.anvilRest, FORGE_CHIMNEY) },
+    { id: 'stamp_mill_wheel', ...at(AT.anvilRest, MILL_WHEEL) },
+    { id: 'switch_tower', ...at(AT.railYards, SWITCH_TOWER) },
+  ],
+  landmarkHeights: { great_forge_chimney: 10, stamp_mill_wheel: 8, switch_tower: 9 },
+  districts,
   arrivals: Object.entries(IRONVALE_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['ironvale'] ?? [],

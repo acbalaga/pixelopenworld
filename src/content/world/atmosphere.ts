@@ -87,6 +87,11 @@ export const LIGHTS = {
     'tile.wall_brick_mouth': { radius: 44, color: 22, alpha: 0.75 },
     'tile.brick_chimney': { radius: 34, color: 21, alpha: 0.5 },
     'tile.steam_vent': { radius: 20, color: 21, alpha: 0.4 },
+    'tile.iron_lamp': { radius: 44, color: 23, alpha: 0.75, rise: 18 },
+    'tile.wall_dressed_counter': { radius: 26, color: 47, alpha: 0.35 },
+    'tile.wall_tower_glass': { radius: 26, color: 47, alpha: 0.3 },
+    // The great forge's smoke, lit from below at the chimney's mouth.
+    'tile.forge_smoke': { radius: 70, color: 22, alpha: 0.6, rise: 6 },
     'tile.far_monastery': { radius: 26, color: 47, alpha: 0.6, rise: 31 },
   } as Record<string, LightDef>,
   fixtures: {

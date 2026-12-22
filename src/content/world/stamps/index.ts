@@ -9,6 +9,7 @@ import { POI_STAMPS } from './pois';
 import { SAMPLE_CELLAR, SAMPLE_HOUSE } from './sample';
 import { WHISPERWOOD_STAMPS } from './whisperwood';
 import { SALTREACH_STAMPS } from './saltreach';
+import { ANVIL_REST_STAMPS } from './anvilRest';
 import { IRONVALE_STAMPS } from './ironvale';
 import { SR_CAPTAIN_STAMP, SR_POI_STAMPS } from './saltreachPois';
 import { WW_POI_STAMPS } from './whisperwoodPois';
@@ -23,6 +24,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...WHISPERWOOD_STAMPS,
     ...SALTREACH_STAMPS,
     ...IRONVALE_STAMPS,
+    ...ANVIL_REST_STAMPS,
     ...SR_POI_STAMPS,
     SR_CAPTAIN_STAMP,
     ...PORT_BRINE_STAMPS,

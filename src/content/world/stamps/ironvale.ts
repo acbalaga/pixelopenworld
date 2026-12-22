@@ -5,7 +5,7 @@ import { StampBuilder } from './builder';
 /*
  * Ironvale's stamps (POW-M8-07 part A, regions/04-ironvale sections 2, 4, 6 and 7): Copperbottom,
  * Cinderwell, Oathhold, the Quarry Cut, the mine heads, the old works, the closed route ends and
- * the far sights. Anvil Rest and the rail yards are their walls and gates only, until part B. The
+ * the far sights. Anvil Rest and the rail yards are in `anvilRest.ts`. The
  * mines and the dungeons are later work, so every way down is shut. Rails are part D: the gaps left
  * for them are the ones `railCorridors` in the region spec runs through.
  */
@@ -13,7 +13,7 @@ import { StampBuilder } from './builder';
 type Xy = readonly [number, number];
 
 /** Puts one tile on each of a list of spots. */
-function each(b: StampBuilder, tile: string, at: readonly Xy[]): void {
+export function each(b: StampBuilder, tile: string, at: readonly Xy[]): void {
   for (const [x, y] of at) b.object(x, y, tile);
 }
 
@@ -24,7 +24,7 @@ function rockRow(b: StampBuilder, x: number, y: number, w: number, h = 1): void 
 }
 
 /** A facade of dressed stone or smelter brick, slate over its top two rows, a door in the front. */
-function house(
+export function house(
   b: StampBuilder,
   x: number,
   y: number,
@@ -52,7 +52,7 @@ function house(
 }
 
 /** A gap in a rampart, as the first and last open tile along its side. */
-interface Gap {
+export interface Gap {
   lo: number;
   hi: number;
 }
@@ -62,7 +62,7 @@ interface Gap {
  * The walls that face south stand two tiles tall so they read as walls. With `walk`, the north
  * wall is a walk two tiles deep behind its battlement, with steps up at those tiles.
  */
-function rampart(
+export function rampart(
   b: StampBuilder,
   gaps: { n?: readonly Gap[]; s?: readonly Gap[]; w?: readonly Gap[]; e?: readonly Gap[] },
   walk?: Gap,
@@ -112,51 +112,6 @@ function pool(b: StampBuilder, cx: number, cy: number, rx: number, ry: number): 
         if ((x * 5 + y * 3) % 4 === 0) b.detail(x, y, 'tile.sulfur_crust');
       }
     }
-}
-
-/** Anvil Rest is 96 x 96 tiles: three chunks square. */
-export const ANVIL_REST_SIZE = 96;
-/** The open tiles of each of its gates, along the wall the gate is in. */
-export const ANVIL_REST_GATE = { lo: 46, hi: 49 } as const;
-/** Its Waystone, in Stamp Square, in stamp tiles. */
-export const ANVIL_REST_STONE = { x: 43, y: 43 } as const;
-
-/**
- * Anvil Rest's place (regions/04 section 4): the dressed stone wall, the four gates, the two
- * streets that cross between them and the Waystone where Stamp Square will be. Part B builds it.
- */
-function anvilRest(): StampV2 {
-  const n = ANVIL_REST_SIZE;
-  const b = new StampBuilder(n, n, Terrain.Scree);
-  const g = ANVIL_REST_GATE;
-  const w = g.hi - g.lo + 1;
-  b.rect(g.lo, 0, w, n, Terrain.Cobble).rect(0, g.lo, n, w, Terrain.Cobble);
-  b.rect(38, 38, 20, 20, Terrain.Cobble);
-  rampart(b, { n: [g], s: [g], w: [g], e: [g] });
-  b.place('fixture.waystone', ANVIL_REST_STONE.x, ANVIL_REST_STONE.y);
-  return b.toStamp('anvil_rest');
-}
-
-/** The rail yards are 96 x 64 tiles, hard against Anvil Rest's east wall. */
-export const RAIL_YARDS_SIZE = { w: 96, h: 64 } as const;
-/** Their openings: roads west (into town), east and north, rails south and north. */
-export const RAIL_YARDS_GATES = {
-  west: { lo: 14, hi: 17 },
-  east: { lo: 14, hi: 17 },
-  north: { lo: 46, hi: 49 },
-  railNorth: { lo: 78, hi: 82 },
-  railSouth: { lo: 14, hi: 18 },
-} as const;
-
-/** The rail yards' place: a wall, the gates, and cinder ground. Part B lays out the yard. */
-function railYards(): StampV2 {
-  const { w, h } = RAIL_YARDS_SIZE;
-  const g = RAIL_YARDS_GATES;
-  const b = new StampBuilder(w, h, Terrain.Scree);
-  b.rect(0, g.west.lo, w, 4, Terrain.Cobble);
-  b.rect(g.north.lo, 0, 4, g.west.lo, Terrain.Cobble);
-  rampart(b, { w: [g.west], e: [g.east], n: [g.north, g.railNorth], s: [g.railSouth] });
-  return b.toStamp('rail_yards');
 }
 
 /** Copperbottom is 30 x 24 tiles. */
@@ -635,8 +590,6 @@ function blizzardBeast(): StampV2 {
 }
 
 export const IRONVALE_STAMPS: readonly StampV2[] = [
-  anvilRest(),
-  railYards(),
   copperbottom(),
   numberNine(),
   mineHead(),

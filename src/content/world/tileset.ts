@@ -279,6 +279,25 @@ export const TILESET: readonly string[] = [
   'tile.far_peaks',
   'tile.far_monastery',
   'tile.blizzard_beast',
+  // Anvil Rest and the rail yards (part B).
+  'tile.wall_dressed_counter',
+  'tile.wall_dressed_shut',
+  'tile.forge_chimney_l',
+  'tile.forge_chimney_r',
+  'tile.forge_chimney_cap_l',
+  'tile.forge_chimney_cap_r',
+  'tile.forge_smoke',
+  'tile.mill_wheel',
+  'tile.wall_tower_glass',
+  'tile.wall_tower_gallery',
+  'tile.wall_brick_shed',
+  'tile.mine_cart_empty',
+  'tile.mine_cart_ore',
+  'tile.signal_post',
+  'tile.buffer_stop',
+  'tile.iron_lamp',
+  'tile.stone_bench',
+  'tile.coal_heap',
 ];
 
 /**

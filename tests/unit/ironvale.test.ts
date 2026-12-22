@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { MOVEMENT } from '../../src/content/balance/movement';
+import { CORE_TILES } from '../../src/content/sprites/core/tiles';
 import { SPAWNS } from '../../src/content/balance/world';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import {
@@ -12,14 +14,21 @@ import {
   IRONVALE_PEAKS_VIEW,
   IRONVALE_RAIL_CORRIDORS,
   IRONVALE_STONES,
+  IRONVALE_YARD_STATIONS,
+  IRONVALE_YARD_TRACKWAYS,
 } from '../../src/content/world/regions/ironvale/spec';
 import type { RegionSpec, TilePoint } from '../../src/content/world/regions/types';
 import { STAMPS } from '../../src/content/world/stamps';
 import {
-  ANVIL_REST_SIZE,
-  OATHHOLD_SIZE,
-  RAIL_YARDS_SIZE,
-} from '../../src/content/world/stamps/ironvale';
+  ANVIL_REST_GATE,
+  ANVIL_REST_PARTS,
+  ANVIL_REST_STONE,
+  FORGE_CHIMNEY,
+  MILL_WHEEL,
+  RAIL_YARDS_PARTS,
+  SWITCH_TOWER,
+} from '../../src/content/world/stamps/anvilRest';
+import { OATHHOLD_SIZE } from '../../src/content/world/stamps/ironvale';
 import { Terrain, TILESET } from '../../src/content/world/tileset';
 import { HUB_STONES, WAYSTONES } from '../../src/content/world/waystones';
 import { REGION_MORNING, REGION_WEATHER } from '../../src/content/world/weather';
@@ -143,7 +152,10 @@ describe('the Ironvale spec (POW-M8-07 part A)', () => {
   });
 
   it('places only fixtures the game knows: no creature, person, node or spawner yet', () => {
-    for (const o of objects) expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+    // The inn's cook pot is the one prop with no fixture entry, as in every inn.
+    for (const o of objects)
+      if (o.kind !== 'prop.camp_pot')
+        expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
     expect(IRONVALE.zones).toEqual([]);
   });
 });
@@ -232,18 +244,179 @@ describe('the land and the ways through it', () => {
     expect(on({ x: b.x, y: b.y + 2 }) || on({ x: b.x, y: b.y + 3 })).toBe(true);
     expect(at('tile.iron_door_l')).toHaveLength(1);
   });
+});
 
-  it('holds Anvil Rest and the rail yards as walls and gates only, for part B', () => {
-    for (const [o, w, h] of [
-      [AT.anvilRest, ANVIL_REST_SIZE, ANVIL_REST_SIZE],
-      [AT.railYards, RAIL_YARDS_SIZE.w, RAIL_YARDS_SIZE.h],
+describe('Anvil Rest and the rail yards (POW-M8-07 part B)', () => {
+  const T = AT.anvilRest;
+  const Y = AT.railYards;
+  type Part = (typeof ANVIL_REST_PARTS)[number];
+  const part = (id: string): Part =>
+    [...ANVIL_REST_PARTS, ...RAIL_YARDS_PARTS].find((p) => p.id === id) as Part;
+  /** The fixtures inside a town part, with a margin for the street before its door. */
+  const inside = (id: string, south = 0): string[] => {
+    const r = part(id).rect;
+    return objects
+      .filter(
+        (o) =>
+          o.x >= T.x + r.x &&
+          o.x < T.x + r.x + r.w &&
+          o.y >= T.y + r.y &&
+          o.y < T.y + r.y + r.h + south,
+      )
+      .map((o) => o.kind)
+      .sort();
+  };
+
+  it('has every district of the region doc, in the spec and by the hub rules', () => {
+    const n = (kind: string): number => ANVIL_REST_PARTS.filter((p) => p.kind === kind).length;
+    expect(n('square')).toBe(1);
+    expect(n('gate')).toBe(4);
+    expect(ANVIL_REST_PARTS.filter((p) => /^home_\d+$/.test(p.id))).toHaveLength(10);
+    expect(ANVIL_REST_PARTS.filter((p) => /^house_plot_\d$/.test(p.id))).toHaveLength(2);
+    for (const id of [
+      'great_forge',
+      'carpentry',
+      'tailor',
+      'apothecary',
+      'rune_house',
+      'brass_union_works',
+      'brass_union_hall',
+      'inn',
+      'marta_counter',
+      'assay_office',
+      'mayors_house',
+      'cart_depot',
+      'switch_tower',
+    ])
+      expect(part(id), id).toBeDefined();
+    expect(IRONVALE.districts).toHaveLength(ANVIL_REST_PARTS.length + RAIL_YARDS_PARTS.length);
+  });
+
+  it('keeps Stamp Square civic, and fails the bake for a station, bed or counter in it', () => {
+    expect(inside('stamp_square')).toEqual([
+      'fixture.fountain',
+      'fixture.party_board',
+      'fixture.post_stand',
+      'fixture.waystone',
+    ]);
+    for (const kind of ['fixture.anvil', 'fixture.bed', 'npc.shopkeeper', 'prop.camp_pot']) {
+      const bad = {
+        ...IRONVALE,
+        placements: [...IRONVALE.placements, { kind, x: T.x + 45, y: T.y + 55 }],
+      };
+      const errors = validateRegion(bad, bakeRegion(bad, STAMPS));
+      expect(errors.join('\n'), kind).toMatch(/sits in the square 'stamp_square'/);
+    }
+  });
+
+  it('stands each station on the street before its own workshop', () => {
+    for (const [id, kinds] of [
+      ['great_forge', ['fixture.anvil']],
+      ['carpentry', ['fixture.workbench']],
+      ['tailor', ['fixture.loom']],
+      ['apothecary', ['fixture.alchemy_table']],
+      ['rune_house', ['fixture.rune_stone', 'fixture.tablet']],
+      ['brass_union_works', ['fixture.tinker_bench', 'fixture.tinker_bench']],
     ] as const)
-      for (let y = 2; y < h - 2; y++)
-        for (let x = 1; x < w - 1; x++) expect(objectAt(o.x + x, o.y + y)).toBeUndefined();
-    const inTown = objects.filter(
-      (o) => o.x >= 128 && o.x < 320 && o.y >= 128 && o.y < 224 && !(o.x >= 224 && o.y < 160),
+      expect(inside(id, 1), id).toEqual(kinds);
+  });
+
+  it('has the inn yard with a bed, a chest, a cook pot and a mirror, fenced with a way in', () => {
+    expect(inside('inn_yard')).toEqual(
+      expect.arrayContaining(['fixture.bed', 'fixture.mirror', 'fixture.storage', 'prop.camp_pot']),
     );
-    expect(inTown.map((o) => o.kind)).toEqual(['fixture.waystone']);
+    expect(inside('assay_court')).toEqual([
+      'fixture.assay_stall',
+      'fixture.assay_stall',
+      'fixture.market_terminal',
+    ]);
+  });
+
+  it('is walked from any gate: every fixture, door, station site and track end', () => {
+    const inTown = objects.filter(
+      (o) => o.x >= T.x && o.x < Y.x + 96 && o.y >= T.y && o.y < T.y + 96 && o.y >= 128,
+    );
+    for (const o of inTown) expect(beside(o), `${o.kind} at ${o.x - T.x}, ${o.y - T.y}`).toBe(true);
+    // Every building has a door on its front row, and the tile before it can be stood on.
+    for (const [o, parts] of [
+      [T, ANVIL_REST_PARTS],
+      [Y, RAIL_YARDS_PARTS],
+    ] as const)
+      for (const p of parts) {
+        const { x, y, w, h } = p.rect;
+        if (['street', 'gate', 'square'].includes(p.kind)) continue;
+        if (/yard|court|platform/.test(p.id)) continue;
+        const doors: TilePoint[] = [];
+        for (let i = 0; i < w; i++)
+          if (/_door$/.test(objectAt(o.x + x + i, o.y + y + h - 1) ?? ''))
+            doors.push({ x: o.x + x + i, y: o.y + y + h });
+        expect(doors, p.id).toHaveLength(1);
+        expect(on(doors[0] as TilePoint), `${p.id} door`).toBe(true);
+      }
+    expect(IRONVALE_YARD_STATIONS).toHaveLength(2);
+    for (const s of IRONVALE_YARD_STATIONS) expect(on(s), s.id).toBe(true);
+  });
+
+  it('keeps the yard ground for the track clear, joined to both lines outside', () => {
+    for (const r of IRONVALE_YARD_TRACKWAYS)
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++) expect(on({ x, y }), `${x},${y}`).toBe(true);
+    for (const id of ['yards_to_mines', 'cinderwell_line']) {
+      const start = IRONVALE_RAIL_CORRIDORS.find((c) => c.id === id)?.points[0] as TilePoint;
+      const near = IRONVALE_YARD_TRACKWAYS.some(
+        (r) => start.x >= r.x && start.x < r.x + r.w && start.y >= r.y - 1 && start.y <= r.y + r.h,
+      );
+      expect(near, id).toBe(true);
+    }
+  });
+
+  it('reaches the edge of every district from the square in under 15 seconds of walking', () => {
+    // Steps from the Waystone, at the walking pace the avatar has (tiles a second).
+    const pace = (MOVEMENT.walkSpeed * 60) / 256 / 16;
+    const start = { x: T.x + ANVIL_REST_STONE.x, y: T.y + ANVIL_REST_STONE.y + 1 };
+    const dist = new Map<number, number>([[start.y * W + start.x, 0]]);
+    const q = [start];
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h] as TilePoint;
+      const d = dist.get(c.y * W + c.x) as number;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const n = { x: c.x + dx, y: c.y + dy };
+          if (!open(n.x, n.y) || !open(c.x + dx, c.y) || !open(c.x, c.y + dy)) continue;
+          if (dist.has(n.y * W + n.x) || d > 200) continue;
+          dist.set(n.y * W + n.x, d + (dx && dy ? Math.SQRT2 : 1));
+          q.push(n);
+        }
+    }
+    const slow: string[] = [];
+    for (const p of ANVIL_REST_PARTS) {
+      if (['gate', 'home'].includes(p.kind)) continue;
+      let best = Infinity;
+      const { x, y, w, h } = p.rect;
+      for (let j = -1; j <= h; j++)
+        for (let i = -1; i <= w; i++)
+          best = Math.min(best, dist.get((T.y + y + j) * W + T.x + x + i) ?? Infinity);
+      if (best / pace >= 15) slow.push(`${p.id} ${(best / pace).toFixed(1)}s`);
+    }
+    expect(slow).toEqual([]);
+  });
+
+  it('names its three landmarks, with smoke, a wheel and glass that show at night or move', () => {
+    expect(IRONVALE.landmarks.map((l) => l.id)).toEqual([
+      'great_forge_chimney',
+      'stamp_mill_wheel',
+      'switch_tower',
+    ]);
+    for (const l of IRONVALE.landmarks)
+      expect((MAP_STRINGS.landmarks as Record<string, string>)[l.id], l.id).toBeTruthy();
+    expect(objectAt(T.x + FORGE_CHIMNEY.x, T.y + FORGE_CHIMNEY.y - 1)).toBe('tile.forge_smoke');
+    expect(objectAt(T.x + MILL_WHEEL.x, T.y + MILL_WHEEL.y)).toBe('tile.mill_wheel');
+    expect(objectAt(Y.x + SWITCH_TOWER.x, Y.y + SWITCH_TOWER.y + 2)).toBe('tile.wall_tower_glass');
+    for (const id of ['tile.forge_smoke', 'tile.mill_wheel'])
+      expect(CORE_TILES.find((t) => t.id === id)?.animated, id).toBe(true);
+    for (const id of ['tile.forge_smoke', 'tile.wall_tower_glass'])
+      expect(LIGHTS.tiles[id], id).toBeDefined();
+    expect(ANVIL_REST_GATE.hi - ANVIL_REST_GATE.lo).toBe(3);
   });
 });
 

@@ -454,6 +454,8 @@ const LIST: readonly FixtureDef[] = [
   // placed and inert until renting and stock arrive with POW-M8-06.
   { kind: 'fixture.tide_board', type: 'site', sprite: 'prop.board', size: 14 },
   { kind: 'fixture.quay_stall', type: 'quay', sprite: 'prop.market_stall', size: 14 },
+  // Assay Row's two day stalls (POW-M8-07 part B), placed and inert until POW-M8-08.
+  { kind: 'fixture.assay_stall', type: 'site', sprite: 'prop.market_stall', size: 14 },
   { kind: 'fixture.scarecrow', type: 'site', sprite: 'prop.scarecrow', size: 10 },
   { kind: 'fixture.crow_mound', type: 'site', sprite: 'prop.crow_mound', size: 10 },
   // A set of firebricks in a crate: a stand-in for the Rootway R9, the Deeps and the Undermill.

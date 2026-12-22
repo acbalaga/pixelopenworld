@@ -488,6 +488,262 @@ function tussock(): SpriteDef {
   return mark('tile.tussock', im);
 }
 
+// ---- Anvil Rest and the rail yards (part B) ----
+
+/** Dressed stone with a shop's opening in it: a counter under an awning, or the shutters down. */
+function shopWall(kind: 'counter' | 'shut'): SpriteDef {
+  const im = fill(STONE[3]);
+  for (const y of [4, 9, 14]) im.rect(0, y, 15, y, STONE[2]);
+  im.rect(0, 15, 15, 15, STONE[1]);
+  im.rect(1, 2, 14, 11, DARK);
+  if (kind === 'counter') {
+    im.rect(2, 6, 13, 10, WOOD[0]);
+    im.rect(3, 8, 4, 10, OCHRE[2]);
+    im.rect(7, 7, 8, 10, METAL[2]);
+    im.rect(11, 8, 12, 10, FLAME[1]);
+    for (let x = 0; x < 16; x++) {
+      const c = x % 4 < 2 ? OCHRE[2] : PALE;
+      im.rect(x, 1, x, 4, c);
+      im.set(x, 5, x % 4 < 2 ? OCHRE[1] : GREY);
+    }
+  } else {
+    for (let y = 3; y < 11; y += 2) {
+      im.rect(2, y, 13, y, WOOD[2]);
+      im.rect(2, y + 1, 13, y + 1, WOOD[0]);
+    }
+    im.rect(7, 3, 8, 10, METAL[1]);
+  }
+  im.rect(0, 11, 15, 12, WOOD[2]);
+  im.rect(0, 13, 15, 13, WOOD[0]);
+  return mark(`tile.wall_dressed_${kind}`, im);
+}
+
+/** One course of the great forge's chimney, which is two tiles wide. `cap` is its iron-bound top. */
+function forgeChimney(side: 'l' | 'r', cap: boolean): SpriteDef {
+  const im = new Img(16, 16);
+  // Drawn as the left half, then turned over for the right one with its own shade.
+  const at = (x: number): number => (side === 'l' ? x : 15 - x);
+  const put = (x0: number, y0: number, x1: number, y1: number, c: number): void => {
+    for (let x = x0; x <= x1; x++) im.rect(at(x), y0, at(x), y1, c);
+  };
+  const lit = side === 'l';
+  put(3, 0, 15, 15, BRICK[1]);
+  put(3, 0, 3, 15, DARK);
+  put(4, 0, 6, 15, lit ? BRICK[3] : BRICK[0]);
+  put(7, 0, 9, 15, lit ? BRICK[2] : BRICK[0]);
+  for (let y = 3, k = 0; y < 16; y += 4, k++) {
+    put(4, y, 15, y, BRICK[0]);
+    for (let x = k % 2 ? 6 : 9; x < 16; x += 6) put(x, y - 3, x, y - 1, BRICK[0]);
+  }
+  if (cap) {
+    put(1, 2, 15, 7, METAL[1]);
+    put(1, 2, 15, 3, METAL[2]);
+    put(1, 7, 15, 7, METAL[0]);
+    put(1, 1, 15, 1, DARK);
+    put(0, 2, 0, 7, DARK);
+    put(4, 0, 15, 1, FLAME[1]);
+    put(8, 0, 15, 0, FLAME[2]);
+  }
+  return mark(`tile.forge_chimney_${cap ? 'cap_' : ''}${side}`, im);
+}
+
+/** The great forge's smoke, rolling off its chimney in four frames. Stands on the left cap. */
+function forgeSmoke(): SpriteDef {
+  const frames: Record<string, Img> = {};
+  for (let p = 0; p < 4; p++) {
+    const im = new Img(56, 48);
+    // Puffs leave the mouth, swell, drift east and thin out: each frame moves them a step on. All
+    // the dark bodies go down first and the lit tops over them, so they read as one billow.
+    const puff = (k: number): [number, number, number] => {
+      const t = k * 0.7 + (p / 4) * 0.7;
+      return [
+        16 + t * 5.5 + Math.sin(k * 2.4) * 2.5,
+        42 - t * 9,
+        Math.min(4.5 + t * 2.2, 13 - t * 2),
+      ];
+    };
+    const flat = (c: number): Tones4 => [c, c, c, c];
+    for (let k = 0; k < 5; k++) {
+      const [x, y, r] = puff(k);
+      shadedEllipse(im, x, y, r, r * 0.8, flat(k < 2 ? SOOT : GREY));
+    }
+    for (let k = 0; k < 5; k++) {
+      const [x, y, r] = puff(k);
+      shadedEllipse(im, x - r * 0.15, y - r * 0.2, r * 0.75, r * 0.55, flat(GREY));
+      shadedEllipse(im, x - r * 0.3, y - r * 0.35, r * 0.45, r * 0.3, flat(PALE));
+    }
+    frames[`smoke_${p}`] = im;
+  }
+  return toSprite('tile.forge_smoke', GROUP, [10, 46], frames, {
+    smoke: { frames: ['smoke_0', 'smoke_1', 'smoke_2', 'smoke_3'], fps: 2 },
+  });
+}
+
+/** The old stamp mill's water wheel, turning: eight spokes, sixteen buckets, a wet rim. */
+function millWheel(): SpriteDef {
+  const frames: Record<string, Img> = {};
+  const c = 30;
+  for (let p = 0; p < 4; p++) {
+    const im = new Img(60, 62);
+    const turn = (p / 4) * (Math.PI / 4);
+    const disc = (r0: number, r1: number, tone: (x: number, y: number) => number): void => {
+      for (let y = 0; y < 60; y++)
+        for (let x = 0; x < 60; x++) {
+          const d = Math.hypot(x + 0.5 - c, y + 0.5 - c);
+          if (d >= r0 && d < r1) im.set(x, y, tone(x, y));
+        }
+    };
+    for (let k = 0; k < 8; k++) {
+      const a = turn + (k * Math.PI) / 4;
+      for (let r = 0; r < 23; r++) {
+        const x = Math.round(c + Math.cos(a) * r);
+        const y = Math.round(c + Math.sin(a) * r);
+        im.rect(x - 1, y - 1, x + 1, y + 1, k === 0 ? WOOD[3] : WOOD[1]);
+      }
+    }
+    disc(20, 25, (x, y) => (x + y < 58 ? WOOD[3] : WOOD[2]));
+    disc(20, 21, () => WOOD[0]);
+    for (let k = 0; k < 16; k++) {
+      const a = turn + (k * Math.PI) / 8;
+      for (let r = 20; r < 29; r++) {
+        const x = Math.round(c + Math.cos(a) * r);
+        const y = Math.round(c + Math.sin(a) * r);
+        im.rect(x, y, x + 1, y + 1, WOOD[0]);
+      }
+      // A bucket on its way down carries water.
+      if (Math.cos(a) > 0.2)
+        im.rect(
+          Math.round(c + Math.cos(a) * 27),
+          Math.round(c + Math.sin(a) * 27),
+          Math.round(c + Math.cos(a) * 27) + 1,
+          Math.round(c + Math.sin(a) * 27) + 1,
+          WATER[3],
+        );
+    }
+    disc(0, 5, (x, y) => (x + y < 58 ? METAL[3] : METAL[1]));
+    disc(0, 2, () => DARK);
+    // Spray where it meets the race.
+    for (let x = 14; x < 46; x += 5)
+      im.rect(x + ((p * 3) % 5), 57 + ((x + p) % 3), x + 2, 58, PALE);
+    frames[`turn_${p}`] = outlined(im);
+  }
+  return toSprite('tile.mill_wheel', GROUP, [30, 58], frames, {
+    turn: { frames: ['turn_0', 'turn_1', 'turn_2', 'turn_3'], fps: 2 },
+  });
+}
+
+/** The switch tower's glass: a band of panes the signalman looks out of, lit at night. */
+function towerGlass(): SpriteDef {
+  const im = fill(WOOD[1]);
+  im.rect(0, 0, 15, 1, WOOD[0]);
+  for (const x of [1, 9]) {
+    im.rect(x, 3, x + 5, 11, WATER[1]);
+    im.rect(x, 3, x + 2, 5, WATER[3]);
+    im.rect(x, 7, x + 5, 7, WOOD[2]);
+  }
+  im.rect(0, 13, 15, 14, WOOD[2]);
+  im.rect(0, 15, 15, 15, WOOD[0]);
+  return mark('tile.wall_tower_glass', im);
+}
+
+/** The gallery round the tower under its glass: a rail over boards. */
+function towerGallery(): SpriteDef {
+  const im = fill(BRICK[1]);
+  im.rect(0, 0, 15, 1, METAL[2]);
+  for (const x of [1, 6, 11]) im.rect(x, 2, x + 1, 8, METAL[1]);
+  im.rect(0, 9, 15, 11, WOOD[2]);
+  im.rect(0, 12, 15, 12, WOOD[0]);
+  im.rect(0, 13, 15, 13, BRICK[0]);
+  return mark('tile.wall_tower_gallery', im);
+}
+
+/** A cart shed's door: a tall dark arch with the track running in under it. */
+function shedDoor(): SpriteDef {
+  const im = fill(BRICK[1]);
+  im.rect(0, 0, 15, 0, BRICK[2]);
+  im.rect(1, 2, 14, 15, DARK);
+  im.rect(3, 1, 12, 1, DARK);
+  im.rect(2, 13, 13, 13, WOOD[0]);
+  im.rect(4, 9, 4, 15, METAL[2]);
+  im.rect(11, 9, 11, 15, METAL[2]);
+  return mark('tile.wall_brick_shed', im);
+}
+
+/** A mine cart standing off the rails, empty or heaped with ore. */
+function mineCart(load: 'empty' | 'ore'): SpriteDef {
+  const im = new Img(20, 18);
+  im.rect(2, 7, 17, 13, METAL[1]);
+  im.rect(2, 7, 17, 8, METAL[2]);
+  im.rect(2, 7, 3, 13, METAL[2]);
+  im.rect(16, 9, 17, 13, METAL[0]);
+  im.rect(3, 14, 16, 14, METAL[0]);
+  for (const x of [5, 13]) {
+    im.rect(x - 1, 14, x + 2, 16, DARK);
+    im.set(x, 15, METAL[3]);
+  }
+  if (load === 'ore') {
+    shadedEllipse(im, 10, 6, 7, 3.5, STONE);
+    im.rect(7, 4, 8, 5, OCHRE[3]);
+    im.rect(12, 5, 13, 6, OCHRE[2]);
+  } else im.rect(4, 8, 15, 8, DARK);
+  return tall(`tile.mine_cart_${load}`, im);
+}
+
+/** A signal: a white post, an arm across it and a lamp. */
+function signalPost(): SpriteDef {
+  const im = new Img(20, 40);
+  im.rect(8, 4, 10, 37, METAL[3]);
+  im.rect(10, 4, 10, 37, METAL[2]);
+  im.rect(2, 7, 12, 10, FLAME[1]);
+  im.rect(4, 7, 5, 10, PALE);
+  im.rect(11, 12, 14, 16, METAL[0]);
+  im.rect(12, 13, 13, 15, LEAF[3]);
+  im.rect(6, 35, 12, 37, STONE[1]);
+  return tall('tile.signal_post', im);
+}
+
+/** Two bumpers on a frame at the end of a track. */
+function bufferStop(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 4, 14, 7, FLAME[1]);
+  im.rect(1, 4, 14, 4, FLAME[2]);
+  for (const x of [6, 10]) im.rect(x, 4, x, 7, PALE);
+  im.rect(2, 8, 4, 14, WOOD[1]);
+  im.rect(11, 8, 13, 14, WOOD[1]);
+  return prop('tile.buffer_stop', im);
+}
+
+/** An iron street lamp. */
+function ironLamp(): SpriteDef {
+  const im = new Img(16, 32);
+  im.rect(7, 9, 8, 29, METAL[1]);
+  im.rect(7, 9, 7, 29, METAL[2]);
+  im.rect(5, 28, 10, 30, METAL[0]);
+  im.rect(5, 2, 10, 9, METAL[0]);
+  im.rect(6, 3, 9, 8, FLAME[3]);
+  im.rect(6, 3, 7, 5, PALE);
+  im.rect(6, 1, 9, 1, METAL[1]);
+  return tall('tile.iron_lamp', im);
+}
+
+/** A stone bench. */
+function stoneBench(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 7, 14, 10, STONE[3]);
+  im.rect(1, 10, 14, 10, STONE[2]);
+  im.rect(2, 11, 4, 13, STONE[1]);
+  im.rect(11, 11, 13, 13, STONE[1]);
+  return prop('tile.stone_bench', im);
+}
+
+/** Coal heaped for the fires. */
+function coalHeap(): SpriteDef {
+  const im = new Img(20, 16);
+  shadedEllipse(im, 10, 10, 8, 4.5, [DARK, DARK, SOOT, METAL[1]]);
+  shadedEllipse(im, 11, 7, 4.5, 3, [DARK, SOOT, SOOT, METAL[2]]);
+  return tall('tile.coal_heap', im);
+}
+
 export function ironvaleSprites(): SpriteDef[] {
   return [
     scree(0),
@@ -536,5 +792,23 @@ export function ironvaleSprites(): SpriteDef[] {
     farPeaks(),
     farMonastery(),
     blizzardBeast(),
+    shopWall('counter'),
+    shopWall('shut'),
+    forgeChimney('l', false),
+    forgeChimney('r', false),
+    forgeChimney('l', true),
+    forgeChimney('r', true),
+    forgeSmoke(),
+    millWheel(),
+    towerGlass(),
+    towerGallery(),
+    shedDoor(),
+    mineCart('empty'),
+    mineCart('ore'),
+    signalPost(),
+    bufferStop(),
+    ironLamp(),
+    stoneBench(),
+    coalHeap(),
   ];
 }

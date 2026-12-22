@@ -60,6 +60,9 @@ export const MAP_STRINGS = {
     harbor_bell_tower: 'Harbor bell tower',
     market_hall_roof: 'Market Hall roof',
     pier_lamp: 'The pier lamp',
+    great_forge_chimney: "The great forge's chimney",
+    stamp_mill_wheel: "The stamp mill's wheel",
+    switch_tower: 'The switch tower',
   },
   /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
   millbrookLeased: 'Your Millbrook field',

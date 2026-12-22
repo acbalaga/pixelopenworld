@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "ironvale",
-  "hash": "a2348cc4d15ed2b3",
+  "hash": "37d2d07e72e1cfa6",
   "seed": 20260407,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 24,
   "reachableBlocks": {
-    "count": 5907,
+    "count": 5877,
     "fog": {
       "5,5": "ffffffffffffffff",
       "3,6": "fffffbffffffffff",
@@ -21,8 +21,8 @@
       "8,1": "ff7fffffffffffff",
       "9,2": "ffffffffffffffff",
       "9,4": "ffffffffffffffff",
-      "4,5": "ffffffffffffffff",
-      "5,4": "ffffffffffffffff",
+      "4,5": "ffffffffffe3ffff",
+      "5,4": "ffffffff99ffff3f",
       "7,1": "ffffffffffffffff",
       "8,3": "ffffffffffffffff",
       "3,5": "ffffffffffffffff",
@@ -32,22 +32,22 @@
       "2,3": "ffffffffffffffff",
       "6,2": "ffffffffffffffff",
       "2,5": "ffffffffffffffff",
-      "6,5": "ffffffffffffffff",
-      "5,6": "ffffffffffffffff",
+      "6,5": "feffffffffffffff",
       "2,7": "ffffffffffffffff",
+      "5,6": "ffffffffffffffff",
       "10,3": "ffffffcfc7ffffff",
       "8,4": "ffffffffffffffff",
       "5,1": "ffffffffffffffff",
-      "4,4": "ffffffffffffffff",
+      "4,4": "ffffffff21ffffe3",
       "4,3": "ffffffffffffffff",
       "7,2": "ffffffffffffffff",
       "10,4": "ffffffffffffffff",
       "3,2": "ffffffffffffffff",
-      "6,4": "ffffffffffffffff",
       "4,6": "ffffffffffffffff",
       "2,2": "ffffffffffffffff",
       "2,4": "ffffffffffffffff",
       "5,0": "0000c0c0c040fcfc",
+      "6,4": "ffffffff99ffffff",
       "1,6": "ffffffffffffc0c0",
       "5,2": "ffffffffffffffff",
       "6,6": "ffffffffffffffff",
@@ -61,10 +61,10 @@
       "4,2": "ffffffffffffffff",
       "1,7": "c0c000000080c0c0",
       "7,4": "ffffffffffffffff",
-      "7,5": "ffffffffffffffff",
+      "7,5": "ffffffffffffff3f",
       "5,7": "ffffffffffffffff",
       "4,1": "ffffffffffffffff",
-      "8,5": "ffffffffffffffff",
+      "8,5": "ffffffffffffbfb8",
       "3,8": "ffffffffffffffff",
       "10,5": "ffffffffffffffff",
       "6,3": "ffffffffffffffff",
@@ -427,19 +427,19 @@
       "file": "chunk-4-4.bin",
       "cx": 4,
       "cy": 4,
-      "hash": "d8b88aa3af84ca17"
+      "hash": "e60e4775c2799b09"
     },
     {
       "file": "chunk-5-4.bin",
       "cx": 5,
       "cy": 4,
-      "hash": "3a3fc07f7088867e"
+      "hash": "b0949ce1ee99475d"
     },
     {
       "file": "chunk-6-4.bin",
       "cx": 6,
       "cy": 4,
-      "hash": "70b42e3cc0cffd24"
+      "hash": "44aa56e50f6da87d"
     },
     {
       "file": "chunk-7-4.bin",
@@ -499,37 +499,37 @@
       "file": "chunk-4-5.bin",
       "cx": 4,
       "cy": 5,
-      "hash": "9f26be2ebd383a1f"
+      "hash": "d23fd231e37b71cd"
     },
     {
       "file": "chunk-5-5.bin",
       "cx": 5,
       "cy": 5,
-      "hash": "e68bd5af6b450e29"
+      "hash": "70a95aee0bd2ddb7"
     },
     {
       "file": "chunk-6-5.bin",
       "cx": 6,
       "cy": 5,
-      "hash": "f969ec298dc4584b"
+      "hash": "bac968f464be3385"
     },
     {
       "file": "chunk-7-5.bin",
       "cx": 7,
       "cy": 5,
-      "hash": "dfdd473655190e99"
+      "hash": "e5609eba9bcbca0a"
     },
     {
       "file": "chunk-8-5.bin",
       "cx": 8,
       "cy": 5,
-      "hash": "4e416d3b04ffb719"
+      "hash": "0dff27de79318dcc"
     },
     {
       "file": "chunk-9-5.bin",
       "cx": 9,
       "cy": 5,
-      "hash": "3bf7d84fb6f33272"
+      "hash": "0c1855fd95c8c763"
     },
     {
       "file": "chunk-10-5.bin",
@@ -571,37 +571,37 @@
       "file": "chunk-4-6.bin",
       "cx": 4,
       "cy": 6,
-      "hash": "9b8d3cdc52bdcf4e"
+      "hash": "e1c9a4fb6a09b924"
     },
     {
       "file": "chunk-5-6.bin",
       "cx": 5,
       "cy": 6,
-      "hash": "db1a3264f80efec3"
+      "hash": "b4452cbf5816b05f"
     },
     {
       "file": "chunk-6-6.bin",
       "cx": 6,
       "cy": 6,
-      "hash": "b5d00d43f76410aa"
+      "hash": "628135c1b33d3bf5"
     },
     {
       "file": "chunk-7-6.bin",
       "cx": 7,
       "cy": 6,
-      "hash": "ee8812969c572e27"
+      "hash": "fd2fe576721dc74a"
     },
     {
       "file": "chunk-8-6.bin",
       "cx": 8,
       "cy": 6,
-      "hash": "210306a9dfba3910"
+      "hash": "f7615fc8037b1fab"
     },
     {
       "file": "chunk-9-6.bin",
       "cx": 9,
       "cy": 6,
-      "hash": "75d3a70035f3a423"
+      "hash": "d2cd32aacd2c1ef7"
     },
     {
       "file": "chunk-10-6.bin",
@@ -2129,7 +2129,23 @@
     }
   ],
   "interiors": [],
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "great_forge_chimney",
+      "x": 141,
+      "y": 131
+    },
+    {
+      "id": "stamp_mill_wheel",
+      "x": 194,
+      "y": 162
+    },
+    {
+      "id": "switch_tower",
+      "x": 281,
+      "y": 183
+    }
+  ],
   "wakePoints": [],
   "waystones": [
     {

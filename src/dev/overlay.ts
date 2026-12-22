@@ -30,6 +30,8 @@ export interface FrameStats {
   p95FrameMs: number;
   maxFrameMs: number;
   avgWorkMs: number;
+  /** The render callback's own cost at the 95th percentile, which tech/04 budgets. */
+  p95WorkMs: number;
   avgTickMs: number;
   maxTickMs: number;
   over20ms: number;
@@ -108,12 +110,14 @@ export class DevOverlay {
     const sum = (a: ArrayLike<number>): number => Array.from(a).reduce((x, y) => x + y, 0);
     const avg = sum(f) / Math.max(1, f.length);
     const ticks = this.tick.subarray(0, this.tickFilled);
+    const work = this.work.slice(0, this.frameFilled).sort();
     return {
       fps: avg > 0 ? 1000 / avg : 0,
       avgFrameMs: avg,
       p95FrameMs: f[Math.floor(f.length * 0.95)] ?? 0,
       maxFrameMs: f[f.length - 1] ?? 0,
       avgWorkMs: sum(this.work.subarray(0, this.frameFilled)) / Math.max(1, this.frameFilled),
+      p95WorkMs: work[Math.floor(work.length * 0.95)] ?? 0,
       avgTickMs: sum(ticks) / Math.max(1, ticks.length),
       maxTickMs: Math.max(0, ...ticks),
       over20ms: f.filter((v) => v > 20).length,
@@ -126,7 +130,7 @@ export class DevOverlay {
     const mem = heapMb();
     const lines = [
       `${s.fps.toFixed(0)} fps  frame ${s.avgFrameMs.toFixed(1)} ms (p95 ${s.p95FrameMs.toFixed(1)}, max ${s.maxFrameMs.toFixed(1)}, >20 ms: ${s.over20ms})`,
-      `render ${s.avgWorkMs.toFixed(2)} ms  tick ${s.avgTickMs.toFixed(2)} ms (max ${s.maxTickMs.toFixed(2)})`,
+      `render ${s.avgWorkMs.toFixed(2)} ms (p95 ${s.p95WorkMs.toFixed(2)})  tick ${s.avgTickMs.toFixed(2)} ms (max ${s.maxTickMs.toFixed(2)})`,
       `entities ${i.entities}  draw calls ${i.drawCalls}`,
       `logical ${i.logicalWidth}x${i.logicalHeight} at ${i.scale}x  heap ${mem === null ? 'n/a' : `${mem.toFixed(1)} MB`}`,
     ];
