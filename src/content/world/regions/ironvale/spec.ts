@@ -28,6 +28,7 @@ import {
   RAIL_YARDS_TRACKWAYS,
   SWITCH_TOWER,
 } from '../../stamps/anvilRest';
+import { claimSign, IRONVALE_MINES, SHAFT_MOUTHS } from '../../mines/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
 import type { District, Placement, RailCorridor, RegionSpec, River } from '../types';
 import { CHUNKS } from './zones';
@@ -35,11 +36,12 @@ import { CHUNKS } from './zones';
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
  * This file is authoritative for coordinates; the region doc is authoritative for intent, names and
- * counts. The mines are part C and the rails part D, which run in the corridors kept clear here. Creatures, people, gathering nodes
+ * counts. The shafts are in `mines/ironvale.ts` (part C) and the rails are part D, which run in the
+ * corridors kept clear here. Creatures, people, gathering nodes
  * and the dungeons come with POW-M8-08.
  */
 
-/** Chunk rows: 12 of land, and 16 of rock under them for the mines (part C) and four dungeons. */
+/** Chunk rows: 12 of land, and 16 of rock under them for the shafts (part C, the first two) and four dungeons. */
 const ROWS = 28;
 
 /** Biome by sketch letter (see `biomeLegend`). */
@@ -207,7 +209,7 @@ export const AT = {
   ironDoor: { x: 23, y: 180 },
 } as const;
 
-/** The mine heads west and north of the town: dressing round shafts that are claimed later. */
+/** The mine heads west and north of the town. The first and last stand over a claimable shaft. */
 const MINE_HEADS = [
   { x: 48, y: 200 },
   { x: 138, y: 100 },
@@ -434,6 +436,10 @@ const placements: Placement[] = [
   // The camera shows about six tiles above the avatar, so both stand right behind what stops them.
   stamp('frostspine_sight', { x: AT.oathhold.x + OATHHOLD_WALL.x, y: AT.oathhold.y - 2 }),
   stamp('blizzard_beast', { x: 212, y: 30 }),
+  // The six claimable shafts (part C): their rooms in the rock, the ladder at the foot of each
+  // headframe and the claim sign beside it.
+  ...IRONVALE_MINES.flatMap((m) => [...m.placements(), ...m.outside()]),
+  ...Object.entries(SHAFT_MOUTHS).map(([id, m]) => ({ kind: claimSign(id), ...m.sign })),
 ];
 
 const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>
@@ -612,6 +618,7 @@ export const IRONVALE: RegionSpec = {
   placements,
   zones: [],
   interiors: [],
+  mines: IRONVALE_MINES.map((m) => m.def),
   landmarks: [
     { id: 'great_forge_chimney', ...at(AT.anvilRest, FORGE_CHIMNEY) },
     { id: 'stamp_mill_wheel', ...at(AT.anvilRest, MILL_WHEEL) },

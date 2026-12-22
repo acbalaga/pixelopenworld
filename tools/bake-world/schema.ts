@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DungeonDef } from '../../src/content/world/dungeons/types';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
 
@@ -57,6 +58,8 @@ const specSchema = z
     ),
     zones: z.array(z.object({ id, roster: dotted, polygon: z.array(point).min(3) }).strict()),
     interiors: z.array(z.object({ id, stamp: id }).strict()),
+    // A mine is typed data: `validateMine` checks its graph, and its stamps are checked as placed.
+    mines: z.array(z.custom<DungeonDef>((v) => typeof v === 'object' && v !== null)).optional(),
     landmarks: z.array(named),
     wakePoints: z.array(named),
     arrivals: z.array(named).optional(),

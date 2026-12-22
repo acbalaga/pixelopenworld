@@ -1,4 +1,5 @@
 import type { StampV2 } from '../../../sim/world/stamp';
+import type { MineLevel } from '../regions/types';
 
 /** A tile inside a room, in the room stamp's own coordinates. */
 export interface Tile {
@@ -11,7 +12,7 @@ export interface Tile {
  * chests, torches) plus the flags the runtime and the validator read. A room is one chunk or
  * smaller, so it fits the portrait view.
  */
-export interface DungeonRoom {
+export interface DungeonRoom extends Partial<MineLevel> {
   id: string;
   stamp: StampV2;
   /** Dark until a torch is lit here or the avatar carries a lantern. */
@@ -41,6 +42,13 @@ export interface DungeonEdge {
   arrive: Tile;
   key?: string;
   skill?: string;
+  /**
+   * How two levels of a mine join (POW-M8-07 part C). A ladder is a portal pair with ladder art. A
+   * lift is a cage at each end, called by its lever. Absent for a doorway.
+   */
+  via?: 'ladder' | 'lift';
+  /** A lift's call levers: in the `from` room and in the `to` room. */
+  levers?: { at: Tile; arrive: Tile };
 }
 
 /** A dungeon: the room graph, the entrance and the skills a tier-appropriate character has. */

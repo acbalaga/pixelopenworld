@@ -38,6 +38,8 @@ import {
   REGION_MUSIC,
 } from '../../src/content/audio/music';
 import { LIGHTS } from '../../src/content/world/atmosphere';
+import { NODES } from '../../src/content/items/recipes';
+import { roomAt } from '../../src/content/world/rooms';
 import { MAP_STRINGS } from '../../src/content/strings/map';
 import { blocks } from '../../src/sim/systems/collision';
 import { CHUNK_TILES, Solid, decodeChunk, type Chunk } from '../../src/sim/world/chunk';
@@ -151,10 +153,14 @@ describe('the Ironvale spec (POW-M8-07 part A)', () => {
     }
   });
 
-  it('places only fixtures the game knows: no creature, person, node or spawner yet', () => {
+  it('places only fixtures the game knows, and nodes only in the shafts: no creature or person yet', () => {
     // The inn's cook pot is the one prop with no fixture entry, as in every inn.
     for (const o of objects)
-      if (o.kind !== 'prop.camp_pot')
+      if (o.kind.startsWith('node.')) {
+        // Ore stands in the shafts alone (part C). Nodes above ground come later.
+        expect(NODES[o.kind], o.kind).toBeDefined();
+        expect(roomAt(o.x, o.y, 'ironvale')?.mine, `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+      } else if (o.kind !== 'prop.camp_pot')
         expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
     expect(IRONVALE.zones).toEqual([]);
   });

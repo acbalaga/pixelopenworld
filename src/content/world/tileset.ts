@@ -298,6 +298,16 @@ export const TILESET: readonly string[] = [
   'tile.iron_lamp',
   'tile.stone_bench',
   'tile.coal_heap',
+  // The shafts (part C).
+  'tile.mine_puddle',
+  'tile.mine_wall',
+  'tile.mine_wall_timber',
+  'tile.mine_seam_iron',
+  'tile.mine_seam_cobalt',
+  'tile.mine_seam_deepiron',
+  'tile.mine_seam_ember',
+  'tile.mine_rock_fall',
+  'tile.mine_prop',
 ];
 
 /**

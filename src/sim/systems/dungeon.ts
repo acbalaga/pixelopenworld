@@ -6,12 +6,15 @@ import { currentRegion } from '../region';
  * nothing extra: a fixture's state is saved as a chunk delta, so solved stays solved.
  */
 import { WORLD_TUNABLES as W } from '../../content/balance/world';
+import { MINES_BALANCE } from '../../content/balance/mines';
+import { TECHNIQUES } from '../../content/combat/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
 import { DUNGEONS, dungeonOfRoom } from '../../content/world/dungeons';
 import { FIXTURES, type HitKind, type RoomDef } from '../../content/world/fixtures';
 import { roomsOf } from '../../content/world/rooms';
 import { spawnCreature } from '../combat/enemy';
 import { len } from '../combat/geometry';
+import { lightAt } from '../combat/fieldLight';
 import { destroy, getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, type Vec } from '../kernel/fixed';
@@ -58,8 +61,8 @@ function roomAtPx(rooms: readonly RoomDef[], x: number, y: number): RoomDef | nu
 
 /**
  * Whether `who` can see in the room they stand in. A room that is not dark is always lit. A dark
- * one is lit while a torch burns in it or the avatar holds a lantern in the off hand. In the
- * dark the renderer shows nothing but telegraph markers.
+ * one is lit while a torch burns in it, the avatar holds a lantern in the off hand, an Ember
+ * technique cast here still glows, or the avatar stands in burning ground. In the dark the renderer shows nothing but telegraph markers.
  */
 export function litFor(
   state: SimState,
@@ -71,6 +74,8 @@ export function litFor(
   if (!room?.dark) return true;
   if (getComp(state.entities, who, 'inventory')?.equipment.off?.item === 'item.lantern')
     return true;
+  if (p && (state.emberLight?.[room.id] ?? 0) > state.tick) return true;
+  if (p && lightAt(state, { x: p.x / SUBPX, y: p.y / SUBPX })) return true;
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const q = getComp(state.entities, id, 'pos');
@@ -78,6 +83,24 @@ export function litFor(
     if (roomAtPx(rooms, q.x, q.y)?.id === room.id) return true;
   }
   return false;
+}
+
+/**
+ * Casting any Ember technique lights the dark room the caster stands in for a time (POW-M8-07 part
+ * C), so a lantern is not the only way. Runs after combat, on this tick's casts.
+ */
+export function emberLightSystem(
+  state: SimState,
+  rooms: readonly RoomDef[] = roomsOf(currentRegion(state)),
+): void {
+  for (const e of state.events.list) {
+    if (e.type !== 'techniqueUsed' || TECHNIQUES[e.technique]?.skill !== 'skill.ember') continue;
+    const p = getComp(state.entities, e.who, 'pos');
+    const room = p && getComp(state.entities, e.who, 'avatar') ? roomAtPx(rooms, p.x, p.y) : null;
+    if (room?.dark) (state.emberLight ??= {})[room.id] = state.tick + MINES_BALANCE.emberLightTicks;
+  }
+  for (const [id, until] of Object.entries(state.emberLight ?? {}))
+    if (until <= state.tick) delete state.emberLight?.[id];
 }
 
 /** Fixtures of the given kinds within `reach` px of a point, as ids. */

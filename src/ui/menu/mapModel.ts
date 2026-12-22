@@ -27,6 +27,8 @@ import {
   type Fog,
 } from '../../sim/world/fog';
 
+import { mineSheet, type MineSheet } from './mineSheet';
+
 /** A named spot in tiles. */
 export interface Spot {
   id: string;
@@ -113,6 +115,8 @@ export interface MapView {
   /** Waystones attuned, with whether travel is possible now (M4-07). */
   stones: StoneView[];
   notes: NoteView[];
+  /** The mine level the avatar is on (POW-M8-07 part C), or null above ground. */
+  sheet: MineSheet | null;
   /** Cartography points, for the rumor precision line. */
   points: number;
 }
@@ -261,12 +265,14 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     });
   }
 
+  const player = pos
+    ? { x: Math.floor(pos.x / SUBPX / TILE), y: Math.floor((pos.y / SUBPX - 1) / TILE) }
+    : null;
   return {
     region: ctx.region,
     regionName: ctx.regionName,
-    player: pos
-      ? { x: Math.floor(pos.x / SUBPX / TILE), y: Math.floor((pos.y / SUBPX - 1) / TILE) }
-      : null,
+    player,
+    sheet: player ? mineSheet(ctx.region, fog, player.x, player.y) : null,
     percent: percentCounted(fog, ctx),
     revealed: countRevealed(fog),
     places,

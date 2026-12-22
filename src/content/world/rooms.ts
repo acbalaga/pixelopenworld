@@ -1,5 +1,6 @@
 import { packRooms } from '../registry';
 import { builtDungeonsOf } from './dungeons/registry';
+import { minesOf } from './mines/registry';
 import { WORLD_INTERIORS } from './interiors';
 import type { RoomDef } from './fixtures';
 
@@ -52,6 +53,7 @@ export function roomsOf(region: string): readonly RoomDef[] {
   const rooms = [
     ...builtDungeonsOf(region).flatMap((d) => d.rooms()),
     ...(region === 'dawnmeadow' ? WORLD_INTERIORS.flatMap((i) => i.rooms()) : []),
+    ...minesOf(region).flatMap((m) => m.rooms()),
     open,
   ];
   return (REGION_ROOMS[region] = rooms);

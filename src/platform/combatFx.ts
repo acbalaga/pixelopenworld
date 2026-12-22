@@ -92,6 +92,12 @@ export function sfxFor(
       return e.team === 1 ? (voiceOf?.(e.id)?.die ?? 'sfx.creature_die') : 'sfx.hit_heavy';
     case 'staggerBreak':
       return 'sfx.ui_open';
+    case 'liftCalled':
+    case 'liftHere':
+      return e.who === playerId ? 'sfx.ui_open' : null;
+    case 'liftStarted':
+    case 'liftArrived':
+      return e.who === playerId ? 'sfx.slam' : null;
     case 'doorOpened':
     case 'gateOpened':
       return 'sfx.slam';

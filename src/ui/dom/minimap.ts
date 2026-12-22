@@ -56,16 +56,19 @@ export class Minimap {
     ty: number,
     revealed: number,
     marks: readonly { x: number; y: number }[] = [],
+    /** Which cells may show (the mine sheet's), and its name, so a new sheet redraws. */
+    mask?: (x: number, y: number) => boolean,
+    sheet = '',
   ): void {
     const cx = Math.floor(tx / MAP_BALANCE.cellTiles);
     const cy = Math.floor(ty / MAP_BALANCE.cellTiles);
-    const sig = `${cx},${cy},${revealed},${this.image.cw},${marks.map((m) => `${m.x}:${m.y}`).join(';')}`;
+    const sig = `${sheet},${cx},${cy},${revealed},${this.image.cw},${marks.map((m) => `${m.x}:${m.y}`).join(';')}`;
     if (sig === this.sig) return;
     this.sig = sig;
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
     const half = MAP_BALANCE.mini.halfCells;
-    this.image.paint(fog, cx - half, cy - half, SPAN, SPAN, this.data);
+    this.image.paint(fog, cx - half, cy - half, SPAN, SPAN, this.data, mask);
     ctx.fillStyle = PALETTE[MAP_PAPER] as string;
     ctx.fillRect(0, 0, SPAN, SPAN);
     // Put the picture over the paper through a second canvas, so fog stays paper.

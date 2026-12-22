@@ -744,6 +744,156 @@ function coalHeap(): SpriteDef {
   return tall('tile.coal_heap', im);
 }
 
+/** A gallery's north wall: hewn rock in rough courses, lit along its top. */
+function mineFace(seed: number): Img {
+  const r = rng(seed);
+  const im = fill(STONE[1]);
+  speckle(im, r, STONE[2], 0.16);
+  speckle(im, r, STONE[0], 0.12);
+  im.rect(0, 0, 15, 1, STONE[2]);
+  for (const [x, y, w] of [
+    [1, 5, 5],
+    [9, 4, 5],
+    [4, 9, 6],
+    [12, 10, 3],
+  ] as const)
+    im.rect(x, y, x + w, y, STONE[0]);
+  im.rect(0, 14, 15, 15, STONE[0]);
+  return im;
+}
+
+/** The same wall behind a set of timbers: two posts under a cap beam. */
+function mineTimber(): SpriteDef {
+  const im = mineFace(1501);
+  im.rect(0, 0, 15, 3, WOOD[1]);
+  im.rect(0, 0, 15, 0, WOOD[2]);
+  im.rect(0, 3, 15, 3, WOOD[0]);
+  for (const x of [2, 10]) {
+    im.rect(x, 4, x + 3, 15, WOOD[1]);
+    im.rect(x, 4, x, 15, WOOD[2]);
+    im.rect(x + 3, 4, x + 3, 15, WOOD[0]);
+  }
+  return mark('tile.mine_wall_timber', im);
+}
+
+/** Ore in the wall: a slanting band of lumps in the ore's own color. */
+function mineSeam(name: string, tones: readonly [number, number, number], seed: number): SpriteDef {
+  const r = rng(seed);
+  const im = mineFace(seed);
+  for (let k = 0; k < 6; k++) {
+    const x = k * 3 - 1;
+    const y = 9 - k + Math.floor(r() * 3);
+    im.rect(x, y, x + 3, y + 3, tones[1]);
+    im.rect(x, y, x + 1, y, tones[2]);
+    im.rect(x + 1, y + 3, x + 3, y + 3, tones[0]);
+  }
+  return mark(`tile.mine_seam_${name}`, im);
+}
+
+/** Rock down from the roof: three lumps and the grit under them. */
+function rockFall(): SpriteDef {
+  const im = new Img(16, 16);
+  shadedEllipse(im, 5, 10, 5, 4, STONE);
+  shadedEllipse(im, 11, 11, 4.5, 3.5, STONE);
+  shadedEllipse(im, 8, 6, 4, 3.5, STONE);
+  return prop('tile.mine_rock_fall', im);
+}
+
+/** A pit prop: one stout post wedged under a board. */
+function pitProp(): SpriteDef {
+  const im = new Img(16, 32);
+  im.rect(2, 2, 13, 5, WOOD[2]);
+  im.rect(2, 5, 13, 5, WOOD[0]);
+  im.rect(6, 6, 10, 29, WOOD[1]);
+  im.rect(6, 6, 7, 29, WOOD[2]);
+  im.rect(10, 6, 10, 29, WOOD[0]);
+  im.rect(5, 28, 11, 29, STONE[1]);
+  return tall('tile.mine_prop', im);
+}
+
+/** Standing water on a mine floor. */
+function minePuddle(): SpriteDef {
+  const im = new Img(16, 16);
+  shadedEllipse(im, 8, 9, 6, 3, [WATER[0], WATER[0], WATER[1], WATER[1]]);
+  im.rect(5, 8, 8, 8, WATER[2]);
+  im.rect(9, 10, 11, 10, WATER[2]);
+  return mark('tile.mine_puddle', im);
+}
+
+const ORIGIN_FEET = [8, 15] as const;
+
+/** The head of a ladder in a timbered hole: the way down. Flat on the ground. */
+function ladderDown(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 2, 14, 15, WOOD[1]);
+  im.rect(1, 2, 14, 2, WOOD[2]);
+  im.rect(3, 4, 12, 13, DARK);
+  for (const x of [5, 10]) im.rect(x, 1, x, 13, WOOD[3]);
+  for (const y of [5, 8, 11]) im.rect(5, y, 10, y, WOOD[2]);
+  return toSprite('prop.mine_ladder_down', GROUP, ORIGIN_FEET, { base: outlined(im) });
+}
+
+/** A ladder against the wall, up through a dark hole in the roof. */
+function ladderUp(): SpriteDef {
+  const im = new Img(16, 32);
+  im.rect(2, 1, 13, 7, DARK);
+  im.rect(2, 1, 13, 1, STONE[2]);
+  for (const x of [4, 11]) {
+    im.rect(x, 2, x, 30, WOOD[3]);
+    im.rect(x + 1, 2, x + 1, 30, WOOD[1]);
+  }
+  for (let y = 5; y < 30; y += 4) im.rect(5, y, 11, y + 1, WOOD[2]);
+  return toSprite('prop.mine_ladder_up', GROUP, [8, 31], { base: outlined(im) });
+}
+
+/** A lift's landing: its frame and rope, with the cage standing in it or its gate shut on the shaft. */
+function mineLift(): SpriteDef {
+  const frame = (here: boolean): Img => {
+    const im = new Img(24, 36);
+    im.rect(2, 6, 21, 34, here ? SOOT : DARK);
+    im.rect(11, 4, 12, 9, METAL[2]);
+    if (here) {
+      im.rect(4, 9, 19, 11, METAL[2]);
+      im.rect(4, 9, 19, 9, METAL[3]);
+      for (const x of [4, 18]) im.rect(x, 11, x + 1, 33, METAL[2]);
+      for (let y = 14; y < 26; y += 4) im.rect(6, y, 17, y, METAL[0]);
+      im.rect(4, 30, 19, 34, WOOD[2]);
+      im.rect(4, 32, 19, 32, WOOD[1]);
+    } else {
+      for (let x = 4; x < 21; x += 4) im.rect(x, 16, x, 34, METAL[2]);
+      im.rect(3, 17, 20, 18, METAL[2]);
+      im.rect(3, 26, 20, 26, METAL[1]);
+      im.rect(3, 33, 20, 34, METAL[1]);
+    }
+    im.rect(0, 2, 23, 5, WOOD[2]);
+    im.rect(0, 5, 23, 5, WOOD[0]);
+    for (const x of [0, 21]) {
+      im.rect(x, 6, x + 2, 34, WOOD[1]);
+      im.rect(x, 6, x, 34, WOOD[2]);
+    }
+    return outlined(im);
+  };
+  return toSprite('prop.mine_lift', GROUP, [12, 35], { closed: frame(false), open: frame(true) });
+}
+
+/** A lift's call lever on its iron foot, thrown one way or the other. */
+function mineLever(): SpriteDef {
+  const frame = (thrown: boolean): Img => {
+    const im = new Img(16, 20);
+    im.rect(4, 14, 11, 18, METAL[0]);
+    im.rect(4, 14, 11, 14, METAL[2]);
+    for (let i = 0; i < 10; i++) {
+      const x = 7 + (thrown ? 1 : -1) * Math.floor(i / 2);
+      im.rect(x, 13 - i, x + 1, 13 - i, METAL[3]);
+    }
+    const kx = thrown ? 11 : 3;
+    im.rect(kx, 1, kx + 2, 3, FLAME[1]);
+    im.rect(kx, 1, kx + 1, 1, FLAME[2]);
+    return outlined(im);
+  };
+  return toSprite('prop.mine_lever', GROUP, [8, 19], { up: frame(false), down: frame(true) });
+}
+
 export function ironvaleSprites(): SpriteDef[] {
   return [
     scree(0),
@@ -810,5 +960,18 @@ export function ironvaleSprites(): SpriteDef[] {
     ironLamp(),
     stoneBench(),
     coalHeap(),
+    minePuddle(),
+    mark('tile.mine_wall', mineFace(1500)),
+    mineTimber(),
+    mineSeam('iron', [WOOD[1], WOOD[2], OCHRE[1]], 1502),
+    mineSeam('cobalt', [WATER[0], WATER[1], WATER[3]], 1503),
+    mineSeam('deepiron', [DARK, METAL[0], METAL[3]], 1504),
+    mineSeam('ember', [FLAME[0], FLAME[1], FLAME[3]], 1505),
+    rockFall(),
+    pitProp(),
+    ladderDown(),
+    ladderUp(),
+    mineLift(),
+    mineLever(),
   ];
 }

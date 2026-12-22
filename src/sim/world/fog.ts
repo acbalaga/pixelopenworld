@@ -53,7 +53,7 @@ export function revealBlock(fog: Fog, bx: number, by: number): boolean {
 
 /**
  * Reveals every block whose centre lies within `radius` blocks of block (bx, by), skipping chunks
- * for which `exists` says no (outside the region). Returns how many blocks were new.
+ * for which `exists` says no (outside the region) and blocks `skip` names. Returns how many blocks were new.
  */
 export function revealDisc(
   fog: Fog,
@@ -61,6 +61,7 @@ export function revealDisc(
   by: number,
   radius: number,
   exists: (cx: number, cy: number) => boolean = () => true,
+  skip: (bx: number, by: number) => boolean = () => false,
 ): number {
   let fresh = 0;
   const r2 = radius * radius + radius;
@@ -70,9 +71,27 @@ export function revealDisc(
       const x = bx + dx;
       const y = by + dy;
       if (!exists(Math.floor(x / BLOCKS_PER_CHUNK), Math.floor(y / BLOCKS_PER_CHUNK))) continue;
+      if (skip(x, y)) continue;
       if (revealBlock(fog, x, y)) fresh++;
     }
   }
+  return fresh;
+}
+
+/** Reveals every block of a rectangle of tiles, `x1` and `y1` not included. Returns how many were new. */
+export function revealRect(
+  fog: Fog,
+  r: { x0: number; y0: number; x1: number; y1: number },
+  exists: (cx: number, cy: number) => boolean = () => true,
+): number {
+  let fresh = 0;
+  for (let y = blockOf(r.y0); y <= blockOf(r.y1 - 1); y++)
+    for (let x = blockOf(r.x0); x <= blockOf(r.x1 - 1); x++)
+      if (
+        exists(Math.floor(x / BLOCKS_PER_CHUNK), Math.floor(y / BLOCKS_PER_CHUNK)) &&
+        revealBlock(fog, x, y)
+      )
+        fresh++;
   return fresh;
 }
 

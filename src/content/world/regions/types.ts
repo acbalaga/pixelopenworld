@@ -4,6 +4,8 @@
  * Coordinates are tiles from the region's top left unless a field says otherwise.
  */
 
+import type { DungeonDef } from '../dungeons/types';
+
 /** Ground a road lays down. */
 export type RoadSurface = 'dirt' | 'cobble' | 'planks';
 
@@ -62,6 +64,12 @@ export interface SpawnZone {
 export interface InteriorSpec {
   id: string;
   stamp: string;
+}
+
+/** Marks a room as part of a mine (POW-M8-07 part C). Level 1 is the top one. */
+export interface MineLevel {
+  mine: string;
+  level: number;
 }
 
 export interface NamedPoint extends TilePoint {
@@ -133,6 +141,11 @@ export interface RegionSpec {
   placements: readonly Placement[];
   zones: readonly SpawnZone[];
   interiors: readonly InteriorSpec[];
+  /**
+   * Mines (POW-M8-07 part C): room graphs in the rock rows whose rooms carry a `mine` and a
+   * `level`. The bake fails for a level that cannot be left upward from every room in it.
+   */
+  mines?: readonly DungeonDef[];
   landmarks: readonly NamedPoint[];
   wakePoints: readonly NamedPoint[];
   waystones: readonly NamedPoint[];

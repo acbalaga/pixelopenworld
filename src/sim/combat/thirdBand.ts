@@ -7,7 +7,7 @@ import { findCreature } from '../../content/registry';
 import { dayIndex } from '../time';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
-import { SUBPX, type Vec } from '../kernel/fixed';
+import { SUBPX } from '../kernel/fixed';
 import { nextU32 } from '../kernel/rng';
 import { give, rollDrops } from '../items';
 import { earnCoin } from '../ledger';
@@ -153,17 +153,6 @@ export function rallyEnds(state: SimState, who: EntityId): void {
   earnCoin(state, who, tip, 'tip');
   pf.tips += tip;
   emit(state.events, { type: 'rallyTipped', who, coin: tip });
-}
-
-/** True if a burning field gives light at this point (px). A dark room reads it (POW-M8-07 C). */
-export function lightAt(state: SimState, at: Vec): boolean {
-  for (const id of query(state.entities, 'cloud', 'pos')) {
-    const c = getComp(state.entities, id, 'cloud');
-    const p = getComp(state.entities, id, 'pos');
-    if (c?.kind !== 'fire' || !p) continue;
-    if (len({ x: p.x / SUBPX - at.x, y: p.y / SUBPX - at.y }) <= c.radius) return true;
-  }
-  return false;
 }
 
 /** The statuses this tick's hits inflict, Riposte's window, a thrown attacker's Daze, Echo. */

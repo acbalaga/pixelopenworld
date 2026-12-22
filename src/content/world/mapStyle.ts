@@ -79,7 +79,7 @@ function kindOfTile(def: string): number {
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall)/.test(
       def,
     )
   )

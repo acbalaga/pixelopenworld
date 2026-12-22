@@ -127,6 +127,9 @@ import { SQUARES, isWet, stageOf } from '../sim/farming';
 import { HANGING_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
 import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
+import { rideProgress } from '../sim/systems/lift';
+import { MINE_STRINGS } from '../content/strings/mines';
+import { mapMask, mineSheet } from '../ui/menu/mineSheet';
 import { roomAt as regionRoomAt, OUTDOORS } from '../content/world/rooms';
 import { UI_STRINGS } from '../content/strings/ui';
 import { PATHS } from '../content/paths';
@@ -1361,6 +1364,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         def.type === 'vent' ||
         (def.type === 'door' && frame === 'open') ||
         (def.type === 'element' && f.open && !def.hidden) ||
+        def.flat ||
         (def.type === 'decor' && !def.size)
           ? Layer.Detail
           : Layer.Objects;
@@ -2716,8 +2720,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 }[e.reason],
                 `denied.${e.reason}`,
               );
-            else if (e.type === 'signRead' && e.who === who)
-              notices.toast(SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? '', e.kind);
+            else if (e.type === 'signRead' && e.who === who) {
+              const claim = MINE_STRINGS.names[e.kind.replace('fixture.claim_sign_', '')];
+              notices.toast(
+                claim
+                  ? fill(MINE_STRINGS.claim, { mine: claim })
+                  : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? ''),
+                e.kind,
+              );
+            } else if (e.type === 'liftCalled') notices.toast(MINE_STRINGS.liftCalled);
+            else if (e.type === 'liftHere') notices.toast(MINE_STRINGS.liftHere);
             else if (e.type === 'roomReset' && e.who === who)
               notices.toast(e.count > 0 ? W_STR.roomReset : W_STR.roomResetNone);
             else if (e.type === 'doorLocked') notices.toast(W_STR.locked);
@@ -3182,6 +3194,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
+        // A mine lift's ride: the light goes as the cage sinks or climbs, until the far landing.
+        const riding = rideProgress(state, who);
+        if (riding !== null)
+          renderer.drawRect(
+            Layer.Grade,
+            camera.x,
+            camera.y,
+            renderer.width,
+            renderer.height,
+            DARK,
+            riding,
+          );
         drawHazards();
         drawBerthed();
         drawTelegraphs(renderer, state);
@@ -3544,12 +3568,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   mmRevealedAt = now;
                   mmRevealed = countRevealed(state.map.fog[regionId] ?? {});
                 }
+                const fog = state.map.fog[regionId] ?? {};
+                const tx = Math.floor(me.x / 256 / 16);
+                const ty = Math.floor((me.y / 256 - 1) / 16);
+                const sheet = mineSheet(regionId, fog, tx, ty);
                 minimap.update(
-                  state.map.fog[regionId] ?? {},
-                  Math.floor(me.x / 256 / 16),
-                  Math.floor((me.y / 256 - 1) / 16),
+                  fog,
+                  tx,
+                  ty,
                   mmRevealed,
-                  requestMarks(state, who, mapCtx),
+                  sheet ? [] : requestMarks(state, who, mapCtx),
+                  mapMask(regionId, sheet),
+                  sheet ? `${sheet.label}:${sheet.rooms.length}` : '',
                 );
               }
             }

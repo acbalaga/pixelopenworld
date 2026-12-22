@@ -6,7 +6,8 @@ import { StampBuilder } from './builder';
  * Ironvale's stamps (POW-M8-07 part A, regions/04-ironvale sections 2, 4, 6 and 7): Copperbottom,
  * Cinderwell, Oathhold, the Quarry Cut, the mine heads, the old works, the closed route ends and
  * the far sights. Anvil Rest and the rail yards are in `anvilRest.ts`. The
- * mines and the dungeons are later work, so every way down is shut. Rails are part D: the gaps left
+ * shafts' ladders are placed by the region spec at the feet of the headframes here. The dungeons are
+ * later work, so their ways down are shut. Rails are part D: the gaps left
  * for them are the ones `railCorridors` in the region spec runs through.
  */
 
@@ -140,10 +141,12 @@ function copperbottom(): StampV2 {
   b.place('fixture.waystone', st.x, st.y);
   b.object(11, 10, 'tile.shift_bell');
   b.place('fixture.rest_point', 19, 13);
+  // Two claimable shafts: each ladder goes at its headframe's foot (part C).
+  b.object(8, 13, 'tile.headframe').object(23, 12, 'tile.headframe');
   each(b, 'tile.log_pile', [
-    [24, 14],
-    [25, 14],
-    [24, 15],
+    [27, 13],
+    [28, 13],
+    [28, 14],
   ]);
   each(b, 'tile.spoil_heap', [
     [26, 17],
@@ -154,7 +157,7 @@ function copperbottom(): StampV2 {
   each(b, 'tile.lantern_post', [
     [10, 6],
     [21, 11],
-    [9, 14],
+    [12, 14],
   ]);
   b.object(11, 1, 'tile.sign_post');
   return b.toStamp('copperbottom');
@@ -180,7 +183,7 @@ function numberNine(): StampV2 {
   return b.toStamp('number_nine');
 }
 
-/** A working mine head: a headframe over its shaft, spoil, props. Dressing: claims are POW-M8-08. */
+/** A working mine head: a headframe over its shaft, spoil, props. Claims are POW-M8-08. */
 function mineHead(): StampV2 {
   const b = new StampBuilder(13, 10);
   b.rect(1, 1, 11, 8, Terrain.Slate);
@@ -229,8 +232,10 @@ function quarryCut(): StampV2 {
     [23, 11],
     [24, 11],
     [24, 13],
-    [5, 16],
+    [3, 17],
   ]);
+  // The cut's claimable shaft, off the way through (part C).
+  b.object(5, 14, 'tile.headframe');
   for (const [x, y] of [
     [8, 9],
     [14, 6],

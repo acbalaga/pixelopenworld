@@ -223,6 +223,11 @@ export type SimEvent =
   | { type: 'doorOpened'; id: number; who: number }
   | { type: 'doorLocked'; id: number; who: number; key: string }
   | { type: 'gateOpened'; id: number }
+  /** Mine lifts (POW-M8-07 part C). `id` is the cage's end; `to` the end it reached. */
+  | { type: 'liftCalled'; id: number; who: number }
+  | { type: 'liftHere'; id: number; who: number }
+  | { type: 'liftStarted'; id: number; who: number }
+  | { type: 'liftArrived'; who: number; to: string }
   | { type: 'gateClosed'; id: number }
   /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */
   | { type: 'gustBlew'; id: number; dir: number }
