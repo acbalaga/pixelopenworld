@@ -282,3 +282,7 @@ export function isElement(e: string | undefined): e is ElementId {
     e === 'hexing'
   );
 }
+
+/** True for damage that follows a hit (a burn, poison, a reaction, an echo) rather than a blow. */
+export const isAfterEffect = (tag: string): boolean =>
+  tag === 'echo' || tag.startsWith('status.') || tag.startsWith('reaction.');

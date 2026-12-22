@@ -68,13 +68,23 @@ export function statusMods(state: SimState, who: EntityId): Mod[] {
   return out;
 }
 
-/** The mods of passive techniques the entity's skill points have reached. */
+/**
+ * The mods of the passive techniques the entity knows: the points reach the band, and one learned
+ * by practice, a teacher or a manual has been learned. `knows` holds the same rule for actives; it
+ * is not called here because it reads skills, which read these mods.
+ */
 export function passiveMods(state: SimState, who: EntityId): Mod[] {
   const s = getComp(state.entities, who, 'skills');
   if (!s) return [];
   const out: Mod[] = [];
+  const flags = getComp(state.entities, who, 'journal')?.flags;
   for (const t of TECHNIQUE_LIST)
-    if (t.kind === 'passive' && t.passive && (s.points[t.skill] ?? 0) >= t.band)
+    if (
+      t.kind === 'passive' &&
+      t.passive &&
+      (s.points[t.skill] ?? 0) >= t.band &&
+      (t.source === 'trial' || flags?.includes(`learned.${t.id}`))
+    )
       out.push(...t.passive);
   return out;
 }

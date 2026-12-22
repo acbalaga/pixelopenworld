@@ -373,10 +373,14 @@ export function haggle(
   if (!h || h.shop !== c.shop) return;
   const settle = (): void => {
     const won = h.dir === 'buy' ? h.cur < h.open : h.cur > h.open;
+    // The price was struck on one piece. If the slot holds something else by now, there is no deal.
+    const held = h.dir === 'sell' ? inv.slots[h.slot] : null;
+    const same = held?.item === h.item && openSell(h.shop, h.item, held.q ?? 0) === h.open;
+    if (h.dir === 'sell' && !same) deny(state, who, 'nothing');
     const done =
       h.dir === 'buy'
         ? completeBuy(state, who, h.shop, h.item, 1, h.cur)
-        : completeSell(state, who, h.shop, h.slot, 1, h.cur, true);
+        : same && completeSell(state, who, h.shop, h.slot, 1, h.cur, true);
     state.entities.comps.haggle[who] = null;
     emit(state.events, {
       type: 'haggleEnded',

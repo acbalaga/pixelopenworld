@@ -169,7 +169,7 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
       kind: 'defeat',
       creature: 'creature.willow_wisp',
       count: 4,
-      only: { element: 'hex' },
+      only: { element: 'hexing' },
     },
     intro:
       'A wisp is mostly light and a little spite. Put out four of them with hexes alone, and I will read your hand.',

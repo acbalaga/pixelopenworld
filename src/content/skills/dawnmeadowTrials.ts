@@ -312,7 +312,7 @@ export const AUTHORED_TRIALS: readonly AuthoredTrial[] = [
       kind: 'defeat',
       creature: 'creature.mossling',
       count: 3,
-      only: { element: 'hex' },
+      only: { element: 'hexing' },
     },
     intro:
       'A hex is a small unkindness, aimed. Lay one on three Mosslings and see them off, and we will talk about the rest.',

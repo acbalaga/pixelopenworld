@@ -1,4 +1,5 @@
 import { findPlace } from '../../content/registry';
+import { ELEMENT_STATUS, isAfterEffect } from '../../content/combat/statuses';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { isPatrolling } from '../patrol/state';
 import { TAMEABLES } from '../../content/taming';
@@ -68,6 +69,20 @@ function breakStreaks(list: readonly Tracked[]): void {
   for (const { o, p } of list) if (o.kind === 'defeat' && (o.inARow || o.untouched)) p.n = 0;
 }
 
+/**
+ * What a hit counts as for an `only` rule: the weapon family or element it was dealt with, or the
+ * element whose status is ticking (a burn is Ember's). Null for a wound or reaction that belongs
+ * to no school (bleeding, poison, steam, an echo): it followed from another hit, which was judged.
+ */
+function damageSchool(tag: string): string | null {
+  if (tag.startsWith('status.')) {
+    const status = tag.slice('status.'.length);
+    const own = Object.entries(ELEMENT_STATUS).find(([, s]) => s === status);
+    return own ? own[0] : null;
+  }
+  return isAfterEffect(tag) ? null : tag;
+}
+
 function onDamageDealt(
   state: SimState,
   who: EntityId,
@@ -85,7 +100,8 @@ function onDamageDealt(
     const { o, p } = t;
     if (o.kind !== 'defeat') continue;
     const by = o.only;
-    if (by && (by.weapon !== undefined ? e.tag !== by.weapon : e.tag !== by.element)) {
+    const school = by ? damageSchool(e.tag) : null;
+    if (by && school !== null && school !== (by.weapon ?? by.element)) {
       p.bad = [...new Set([...(p.bad ?? []), e.dst])];
     }
     if (!dead) continue;

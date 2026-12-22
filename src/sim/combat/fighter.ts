@@ -247,6 +247,10 @@ function dropStatus(state: SimState, who: EntityId, id: string): void {
   if (list && i >= 0) list.splice(i, 1);
 }
 
+/** The least Health damage may leave: 1 in a duel, or for the avatar under Patrol. Else 0. */
+export const healthFloor = (state: SimState, id: EntityId, after: number): number =>
+  Math.max(0, duelFloor(state, id), patrolFloor(state, id, after));
+
 /** Applies one hit to `dst`: i-frames, perfect dodge, damage, stagger, knockback, hit pause, death. */
 export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const e = state.entities;
@@ -375,7 +379,7 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // In a duel neither side can fall (M5-12): health stops at 1 for the two of them.
   // Under Patrol (POW-M7-06) the avatar never falls: it is left at 1 and Patrol stops.
   const after = pools.hp - amount;
-  pools.hp = Math.max(duelFloor(state, dst), patrolFloor(state, dst, after), after, 0);
+  pools.hp = Math.max(healthFloor(state, dst, after), after);
   if (h.src !== dst) provoke(state, dst, h.src);
   pools.lastCombat = state.tick;
   const srcPools = getComp(e, h.src, 'pools');
@@ -447,17 +451,7 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   if (sf) sf.hitstop = Math.max(sf.hitstop, C.hitstop.attacker + bonus);
 
   if (pools.hp === 0) {
-    // A Traveler's kill is theirs, unless they are in the player's party: then the player's share
-    // drops as it would solo (M5-07), and the Travelers' shares are rolled by the party.
-    if (f.team === 1 && isTravelerEntity(state, h.src) && !isPartyEnt(state, h.src)) {
-      const ai = getComp(e, dst, 'ai');
-      if (ai) ai.noLoot = true;
-    }
-    kill(state, dst);
-    const kind = getComp(e, dst, 'combatant')?.kind;
-    // A Patrol kill feeds no request, Trial, deed or guild count (POW-M7-06).
-    if (kind && f.team === 1 && !getComp(e, dst, 'ai')?.patrol)
-      emit(state.events, { type: 'killed', src: h.src, dst, kind, tag: h.tag });
+    fell(state, dst, h.src, h.tag);
     return;
   }
   if (blocked) return;
@@ -536,6 +530,23 @@ export function kill(state: SimState, id: EntityId): void {
     }
   }
   emit(state.events, { type: 'died', id, team: f.team });
+}
+
+/**
+ * Kills `dst` and credits `src`, for a blow and for what follows one (a burn, poison, an echo, a
+ * reaction): loot, the party's shares, guild goals and events all read `killed`.
+ */
+export function fell(state: SimState, dst: EntityId, src: number, tag: string): void {
+  const team = getComp(state.entities, dst, 'fighter')?.team;
+  const ai = getComp(state.entities, dst, 'ai');
+  // A Traveler's kill is theirs, unless they are in the player's party: then the player's share
+  // drops as it would solo (M5-07), and the Travelers' shares are rolled by the party.
+  if (team === 1 && ai && isTravelerEntity(state, src) && !isPartyEnt(state, src)) ai.noLoot = true;
+  kill(state, dst);
+  const kind = getComp(state.entities, dst, 'combatant')?.kind;
+  // A Patrol kill feeds no request, Trial, deed or guild count (POW-M7-06).
+  if (kind && team === 1 && !getComp(state.entities, dst, 'ai')?.patrol)
+    emit(state.events, { type: 'killed', src, dst, kind, tag });
 }
 
 /** Resolves the active frames of `who`'s attack: finds targets in the shape and hits them. */
