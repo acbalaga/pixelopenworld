@@ -254,6 +254,7 @@ test('the title offers a waiting update, and taking it restarts on the new versi
       await navigator.serviceWorker.ready;
     });
     await page.reload();
+    await page.getByRole('button', { name: 'More' }).click();
     await expect(page.getByText('You have the latest version.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Update now' })).toBeHidden();
 

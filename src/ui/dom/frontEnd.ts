@@ -15,13 +15,27 @@ import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { checkHandle, HANDLE_MAX } from '../../shared/handle';
 import { BUILD_ID } from '../../shared/version';
+import { GATE_W } from '../../content/sprites/ui/gate';
 import { PortalScene } from './portalScene';
+import type { SceneArt } from './sceneArt';
+import type { SceneryId } from './scenery';
 
 /** What the front end needs from the game around it. */
 export interface FrontEndDeps {
   root: HTMLElement;
   /** A saved character on this device, or null. */
-  save: { handle: string; playSeconds: number; look: DollSpec; trust: Trust } | null;
+  save: {
+    handle: string;
+    playSeconds: number;
+    look: DollSpec;
+    trust: Trust;
+    /** Where they were when the player last left. */
+    place?: { name: string; scenery: SceneryId };
+  } | null;
+  /** Draws the game's own tiles and props into the opening screens. */
+  art: SceneArt;
+  /** Draws part of a look's front view into a small canvas, from (x, y) of the frame. */
+  drawCrop: (canvas: HTMLCanvasElement, look: DollSpec, x: number, y: number) => void;
   /** Paints the character preview (24 x 32) into a canvas. */
   drawPreview: (canvas: HTMLCanvasElement, look: DollSpec, dir?: Facing) => void;
   rand: () => number;
@@ -81,86 +95,142 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
     let save = deps.save;
     let offUpdate: (() => void) | null = null;
     let scene: PortalScene | null = null;
+    let stopScene = (): void => undefined;
     const finish = (r: FrontEndResult): void => {
       offUpdate?.();
-      scene?.destroy();
+      stopScene();
       done(r);
     };
 
     /**
-     * The title: a portal into the game's world, with the game's name on a small signpost beside
-     * it. Whoever is signed in on this device stands in front of the gate. Tap them to step
-     * through. With nobody yet, a silhouette stands there for a new character.
+     * The title: the gate, and whoever is signed in on this device in front of it. A card says who
+     * they are and where they were, one button steps through, and everything else waits behind More.
+     * With nobody yet, a silhouette stands there for a new character.
      */
     const title = (): void => {
       screen.textContent = '';
+      screen.className = 'pow-front pow-title';
       offUpdate?.();
-      scene?.destroy();
-      scene = new PortalScene();
-      const stage = el('div', 'pow-portal-stage');
-      stage.appendChild(scene.canvas);
+      stopScene();
 
-      const sign = el('div', 'pow-sign');
-      const board = el('div', 'pow-sign-board');
-      put(
-        board,
-        el('h1', 'pow-sign-title', 'Pixel Open World'),
-        el('span', 'pow-sign-arrow', '\u2192'),
-      );
-      put(sign, board, el('div', 'pow-sign-post'));
-      sign.querySelector('.pow-sign-arrow')?.setAttribute('aria-hidden', 'true');
-
-      const chars = el('div', 'pow-portal-chars');
-      const go = el('button', 'pow-portal-char');
-      go.type = 'button';
-      const portrait = el('canvas', 'pow-portal-doll');
+      // The gate's place on the page is the loading splash's, so one hands over to the other.
+      const slot = el('div', 'pow-gate-slot');
+      const heading = el('h1', 'pow-sr', S.title.name);
+      const portrait = el('canvas', 'pow-title-doll');
       portrait.width = 24;
       portrait.height = 32;
       portrait.setAttribute('aria-hidden', 'true');
-      const label = el('span', 'pow-portal-name');
-      if (save) {
-        deps.drawPreview(portrait, save.look);
-        label.textContent = save.handle;
-        go.setAttribute('aria-label', fill(S.title.logInAs, { name: save.handle }));
-      } else {
+      if (save) deps.drawPreview(portrait, save.look);
+      else {
         deps.drawPreview(portrait, { ...randomDoll(deps.rand), mainHand: 'none', offHand: 'none' });
         portrait.classList.add('pow-silhouette');
-        label.textContent = S.title.newCharacter;
-        go.setAttribute('aria-label', S.title.logIn);
       }
-      put(go, portrait, label);
-      go.addEventListener('click', () => (save ? stepThrough(go) : setup()));
-      chars.appendChild(go);
-      put(stage, sign, chars);
+      slot.appendChild(portrait);
+      put(screen, slot, heading);
+      startScene(slot, save?.place?.scenery ?? 'meadow');
 
       const status = el(
         'p',
-        'pow-front-status',
+        'pow-front-status pow-sr',
         save
-          ? fill(S.title.saveFound, {
-              name: save.handle,
-              time: minutes(save.playSeconds),
-            })
+          ? fill(S.title.saveFound, { name: save.handle, time: minutes(save.playSeconds) })
           : S.title.noSave,
       );
       status.setAttribute('role', 'status');
-      const ver = el('p', 'pow-front-version', fill(S.title.version, { id: BUILD_ID }));
-      put(screen, stage, status);
-      if (save) put(screen, createSeal(save.trust));
-      const imp = el('button', 'pow-button pow-front-import', S.backup.import);
-      imp.type = 'button';
-      imp.addEventListener('click', () =>
-        startImport(
-          deps.root,
-          { ...deps.importer, onImported: () => finish({ mode: 'continue' }) },
-          (text) => {
-            if (text) status.textContent = text;
-          },
-        ),
-      );
-      put(screen, imp);
+      /** Something happened that the player should read, not only hear. */
+      const say = (text: string): void => {
+        status.textContent = text;
+        status.classList.toggle('pow-sr', !text);
+      };
+
+      const card = el('section', 'pow-panel pow-title-card');
       if (save) {
-        const del = el('button', 'pow-button pow-front-delete', S.title.deleteCharacter);
+        const facts = el('dl', 'pow-title-facts');
+        const fact = (name: string, value: string): void => {
+          put(facts, put(el('div'), el('dt', undefined, name), el('dd', undefined, value)));
+        };
+        if (save.place?.name) fact(S.title.lastSeen, save.place.name);
+        fact(S.title.played, minutes(save.playSeconds));
+        put(
+          card,
+          put(
+            el('div', 'pow-title-who'),
+            el('h2', 'pow-title-name', save.handle),
+            createSeal(save.trust),
+          ),
+          facts,
+        );
+      } else {
+        status.classList.remove('pow-sr');
+        put(card, status, el('p', 'pow-title-hint', S.title.noSaveHint));
+      }
+
+      const go = el(
+        'button',
+        'pow-button pow-big pow-primary',
+        save ? fill(S.title.logInAs, { name: save.handle }) : S.title.logIn,
+      );
+      go.type = 'button';
+      go.addEventListener('click', () => (save ? stepThrough(go, portrait, say) : setup()));
+      // The character is a target too, for whoever taps them first. The button is what is announced.
+      portrait.addEventListener('click', () => go.click());
+
+      const importer = (): HTMLButtonElement => {
+        const b = el('button', 'pow-button pow-front-import', S.backup.import);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          closeMore();
+          startImport(
+            deps.root,
+            { ...deps.importer, onImported: () => finish({ mode: 'continue' }) },
+            (text) => {
+              if (text) say(text);
+            },
+          );
+        });
+        return b;
+      };
+
+      // More: what is needed once in a while, and Delete, last and apart, away from Log In.
+      const more = el('button', 'pow-button pow-title-more', S.title.more);
+      more.type = 'button';
+      more.setAttribute('aria-haspopup', 'dialog');
+      const sheet = el('section', 'pow-panel pow-more');
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.setAttribute('aria-label', S.title.moreTitle);
+      sheet.hidden = true;
+      const scrim = el('div', 'pow-more-scrim');
+      scrim.hidden = true;
+      const closeMore = (): void => {
+        if (sheet.hidden) return;
+        sheet.hidden = true;
+        scrim.hidden = true;
+        more.focus();
+      };
+      const shut = el('button', 'pow-button', S.title.moreClose);
+      shut.type = 'button';
+      shut.addEventListener('click', closeMore);
+      scrim.addEventListener('click', closeMore);
+      sheet.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMore();
+      });
+      more.addEventListener('click', () => {
+        sheet.hidden = false;
+        scrim.hidden = false;
+        shut.focus();
+      });
+      // A build found from inside More closes it, so the offer on the title is in view.
+      const update = updateBlock(closeMore);
+      put(sheet, put(el('div', 'pow-more-head'), el('h2', undefined, S.title.moreTitle), shut));
+      if (save) put(sheet, importer());
+      put(
+        sheet,
+        update.check,
+        el('p', 'pow-front-version', fill(S.title.version, { id: BUILD_ID })),
+      );
+      if (save) {
+        const del = el('button', 'pow-button pow-danger pow-front-delete', S.title.deleteCharacter);
         del.type = 'button';
         del.addEventListener('click', () => {
           const who = save;
@@ -176,19 +246,65 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
               save = null;
               title();
             } catch {
-              status.textContent = S.retire.failed;
+              closeMore();
+              say(S.retire.failed);
             }
           });
         });
-        put(screen, del);
+        put(sheet, put(el('div', 'pow-more-delete'), el('p', 'pow-hint', S.title.deleteNote), del));
       }
-      put(screen, updateBlock(), ver);
+
+      const body = el('div', 'pow-title-body');
+      put(body, card);
+      if (save) put(body, status);
+      put(body, update.ready, go);
+      const row = put(el('div', 'pow-title-row'), more);
+      // On a new device, bringing a save over is as likely as starting fresh: it stays in view.
+      if (!save) row.insertBefore(importer(), more);
+      put(body, row);
       if (deps.updated) {
-        const note = el('p', 'pow-front-version', fill(S.title.updated, { id: BUILD_ID }));
+        const note = el('p', 'pow-title-note', fill(S.title.updated, { id: BUILD_ID }));
         note.setAttribute('role', 'status');
-        put(screen, note);
+        put(body, note);
       }
+      put(screen, body, scrim, sheet);
       go.focus();
+    };
+
+    /** Paints the clearing behind the page, with the gate where the page has kept its place. */
+    const startScene = (slot: HTMLElement, scenery: SceneryId): void => {
+      const lay = (): void => {
+        scene?.destroy();
+        const box = slot.getBoundingClientRect();
+        const k = box.width / GATE_W || 3;
+        // Whole art px left of and above the gate, so its stones sit exactly on the splash's.
+        const left = Math.ceil(box.left / k);
+        const top = Math.ceil(box.top / k);
+        const w = left + Math.ceil((window.innerWidth - box.left) / k);
+        const h = top + Math.ceil((window.innerHeight - box.top) / k);
+        scene = new PortalScene({
+          w,
+          h,
+          gateX: left,
+          gateY: top,
+          art: deps.art,
+          scenery,
+          sign: S.title.name,
+        });
+        const c = scene.canvas;
+        c.style.setProperty('left', `${box.left - left * k}px`);
+        c.style.setProperty('top', `${box.top - top * k}px`);
+        c.style.setProperty('width', `${w * k}px`);
+        c.style.setProperty('height', `${h * k}px`);
+        screen.insertBefore(c, screen.firstChild);
+      };
+      lay();
+      window.addEventListener('resize', lay);
+      stopScene = (): void => {
+        window.removeEventListener('resize', lay);
+        scene?.destroy();
+        scene = null;
+      };
     };
 
     /**
@@ -196,8 +312,12 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
      * whatever build is running, so updating here is what makes new content show up for it. Nothing
      * is running at the title, so there is nothing to save first.
      */
-    const updateBlock = (): HTMLElement => {
+    const updateBlock = (onFound: () => void): { check: HTMLElement; ready: HTMLElement } => {
       const box = el('div', 'pow-front-update');
+      // A build that is waiting is worth taking before logging in, so it shows on the title itself.
+      const ready = el('div', 'pow-front-ready');
+      const news = el('p', 'pow-title-note', S.title.updateReady);
+      news.setAttribute('role', 'status');
       const msg = el('p', 'pow-front-version');
       msg.setAttribute('role', 'status');
       const check = el('button', 'pow-button', S.title.updateCheck);
@@ -206,11 +326,13 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       apply.type = 'button';
       let asked = false;
       const show = (): void => {
-        const ready = updateReady();
-        apply.hidden = !ready;
-        check.hidden = ready || !updateSupported();
-        if (ready) msg.textContent = S.title.updateReady;
-        else if (!msg.dataset.busy) msg.textContent = updateSupported() ? S.title.updateNone : '';
+        const waiting = updateReady();
+        ready.hidden = !waiting;
+        check.hidden = waiting || !updateSupported();
+        if (waiting) {
+          msg.textContent = '';
+          onFound();
+        } else if (!msg.dataset.busy) msg.textContent = updateSupported() ? S.title.updateNone : '';
         // The first time the worker is known, look for a newer build without being asked.
         if (updateSupported() && !asked) {
           asked = true;
@@ -234,25 +356,29 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       });
       apply.addEventListener('click', () => {
         apply.disabled = true;
-        msg.textContent = S.title.updateRestarting;
+        news.textContent = S.title.updateRestarting;
         applyUpdate();
       });
       show();
       offUpdate = onUpdateChange(show);
-      put(box, msg, check, apply);
-      return box;
+      put(ready, news, apply);
+      return { check: put(box, check, msg), ready };
     };
 
     /**
      * The character walks into the gate. It is the "connecting" beat, about 0.9 seconds, and any
      * tap or key skips it.
      */
-    const stepThrough = (go: HTMLButtonElement): void => {
+    const stepThrough = (
+      go: HTMLButtonElement,
+      doll: HTMLElement,
+      say: (text: string) => void,
+    ): void => {
       go.disabled = true;
-      go.classList.add('pow-walking');
+      screen.classList.add('pow-entering');
+      doll.classList.add('pow-walking');
       scene?.enter();
-      const status = screen.querySelector('.pow-front-status');
-      if (status) status.textContent = S.title.connecting;
+      say(S.title.connecting);
       let finished = false;
       const end = (): void => {
         if (finished) return;
@@ -270,8 +396,15 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       window.setTimeout(end, deps.connectMs ?? 900);
     };
 
+    /**
+     * The setup: the character on top in their origin's own place, one page of choices at a time
+     * under them, and the tabs, the handle and Enter where a thumb rests.
+     */
     const setup = (): void => {
       screen.textContent = '';
+      screen.className = 'pow-front pow-making';
+      offUpdate?.();
+      stopScene();
       const look: DollSpec = {
         ...randomDoll(deps.rand),
         mainHand: 'sword',
@@ -281,11 +414,16 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       const form = el('form', 'pow-setup');
       form.noValidate = true;
       form.setAttribute('aria-labelledby', 'pow-setup-h');
-      const h = el('h2', undefined, S.setup.heading);
+      const h = el('h2', 'pow-setup-title', S.setup.heading);
       h.id = 'pow-setup-h';
+      h.tabIndex = -1;
 
-      // The look editor owns the preview, the groups of choices, the dice and the origin.
-      const editor = createLookEditor(look, deps, { origin: true });
+      // The look editor owns the preview, the pages of choices, the dice and the origin.
+      const editor = createLookEditor(look, deps, {
+        origin: true,
+        onRandomize: () =>
+          Object.assign(look, randomDoll(deps.rand), { mainHand: 'sword', offHand: 'none' }),
+      });
 
       // Handle.
       const hl = el('label', 'pow-field-label', S.setup.handle);
@@ -296,6 +434,7 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       input.spellcheck = false;
       input.id = 'pow-handle';
       input.setAttribute('autocapitalize', 'off');
+      input.enterKeyHint = 'go';
       hl.htmlFor = input.id;
       const hint = el('p', 'pow-hint', S.setup.handleHint);
       hint.id = 'pow-handle-hint';
@@ -304,22 +443,18 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       err.setAttribute('role', 'alert');
       input.setAttribute('aria-describedby', 'pow-handle-hint pow-handle-err');
 
-      const enter = el('button', 'pow-button pow-big', S.setup.enter);
+      const enter = el('button', 'pow-button pow-primary pow-setup-enter', S.setup.enter);
       enter.type = 'submit';
       const validate = (show: boolean): boolean => {
         const p = checkHandle(input.value);
-        err.textContent = show && p !== 'ok' ? S.setup.handleErrors[p] : '';
-        input.setAttribute('aria-invalid', String(show && p !== 'ok'));
+        const wrong = show && p !== 'ok';
+        err.textContent = wrong ? S.setup.handleErrors[p] : '';
+        // The reason takes the hint's line, so nothing under the thumb moves.
+        hint.hidden = wrong;
+        input.setAttribute('aria-invalid', String(wrong));
         return p === 'ok';
       };
       input.addEventListener('input', () => validate(input.value.length > 0));
-
-      const random = el('button', 'pow-button', S.setup.randomize);
-      random.type = 'button';
-      random.addEventListener('click', () => {
-        Object.assign(look, randomDoll(deps.rand), { mainHand: 'sword', offHand: 'none' });
-        editor.randomize();
-      });
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -343,12 +478,13 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       put(
         form,
         h,
-        put(el('div', 'pow-setup-name'), hl, input, hint, err),
         editor.el,
-        put(el('div', 'pow-setup-actions'), random, enter),
+        put(el('div', 'pow-setup-name'), hl, input, enter, put(el('div'), hint, err)),
       );
       screen.appendChild(form);
-      input.focus();
+      // The heading, not the handle: focusing a field here would open the keyboard over the
+      // choices before the player has seen them.
+      h.focus();
     };
 
     title();

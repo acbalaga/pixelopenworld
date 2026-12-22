@@ -154,6 +154,8 @@ import { MessageView } from '../ui/messages/view';
 import { confirmRetire } from '../ui/dom/retire';
 import { BoardSheet } from '../ui/dom/board';
 import { runFrontEnd, type FrontEndResult } from '../ui/dom/frontEnd';
+import { atlasArt } from '../ui/dom/sceneArt';
+import { lastPlace } from '../ui/menu/lastPlace';
 import { installUprightCard } from '../ui/dom/upright';
 import { reportBoot } from '../shared/boot';
 import {
@@ -499,6 +501,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   applyPaletteVars(document.documentElement);
   applyPanelImages(document.documentElement, panelBase, panelPressed, frameImg);
 
+  /** Part of a look's front view, for the small pictures in setup and at the mirror. */
+  const paintCrop = (canvas: HTMLCanvasElement, look: DollSpec, x: number, y: number): void => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    dolls.still(ctx, look, 'idle_down', -x, -y);
+  };
+  const sceneArt = atlasArt(atlas, m.fonts.large);
+
   /** Paints the setup preview (24 x 32) facing `dir` from the preview doll's idle frame. */
   const paintPreview = (canvas: HTMLCanvasElement, dir: 'down' | 'right' | 'up' | 'left'): void => {
     const a = atlas.anim('char.setup', `idle_${dir}`);
@@ -574,12 +585,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               playSeconds: loaded.plain.playSeconds,
               look: loaded.plain.look,
               trust: loaded.plain.trust,
+              place: lastPlace(restored, regionId, indexed('region', regionId)?.name ?? ''),
             }
           : null,
       drawPreview: (canvas, look, dir = 'down') => {
         previewDolls0().draw(dollWithGear(look, startGear0));
         paintPreview(canvas, dir);
       },
+      drawCrop: paintCrop,
+      art: sceneArt,
       rand,
     });
     // The title is drawn: the splash fades out over it.
@@ -960,6 +974,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       previewDolls0().draw(dollWithGear(look, inv ? inv.equipment : startGear));
       paintPreview(canvas, dir);
     },
+    drawCrop: paintCrop,
+    art: sceneArt,
     rand,
     apply: (look) => {
       baseDoll = look;

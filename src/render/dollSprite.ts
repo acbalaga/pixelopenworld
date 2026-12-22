@@ -37,6 +37,16 @@ LIT.forEach((hex, i) => {
 /** The shadow at a character's feet, in the 24 x 32 frame. */
 const FEET: Oval = { cx: 13.5, cy: DOLL_ORIGIN[1] + 0.8, rx: 8, ry: 3 };
 
+/** Writes a composed frame into image data. */
+function paint(px: Uint8Array, img: ImageData): ImageData {
+  for (let j = 0; j < px.length; j++) {
+    const v = px[j] as number;
+    if (v === TRANSPARENT) img.data.fill(0, j * 4, j * 4 + 4);
+    else img.data.set(INK.subarray(v * 4, v * 4 + 4), j * 4);
+  }
+  return img;
+}
+
 /**
  * Builds composed characters from the baked atlas. Layer pixels are read back once (and cached
  * as palette indices), so composing a new look never touches the network or the content data.
@@ -90,6 +100,15 @@ export class DollFactory {
     return out;
   };
 
+  /**
+   * Draws one frame of a look with its top left at (x, y), for small pictures of a face or a hair
+   * style. No sprite is registered, and there is no shadow.
+   */
+  still(ctx: CanvasRenderingContext2D, s: DollSpec, frame: string, x: number, y: number): void {
+    const px = composeFrame(this.layerFrame, layersFor(s), frame, s.height ?? 'mid');
+    ctx.putImageData(paint(px, ctx.createImageData(W, H)), x, y);
+  }
+
   /** Creates a character sprite registered in the atlas under `id`. Call `draw` to (re)dress it. */
   create(id: string, spec: DollSpec): { draw: (spec: DollSpec) => void } {
     const canvas = document.createElement('canvas');
@@ -123,12 +142,7 @@ export class DollFactory {
       DOLL_FRAMES.forEach((name, i) => {
         const px = composeFrame(this.layerFrame, layers, name, s.height ?? 'mid');
         castOval(px, W, H, { ...FEET, cy: FEET.cy + shift });
-        for (let j = 0; j < px.length; j++) {
-          const v = px[j] as number;
-          if (v === TRANSPARENT) img.data.fill(0, j * 4, j * 4 + 4);
-          else img.data.set(INK.subarray(v * 4, v * 4 + 4), j * 4);
-        }
-        ctx.putImageData(img, (i % COLS) * W, Math.floor(i / COLS) * H);
+        ctx.putImageData(paint(px, img), (i % COLS) * W, Math.floor(i / COLS) * H);
       });
     };
     draw(spec);

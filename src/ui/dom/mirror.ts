@@ -1,13 +1,10 @@
 import { normalizeDoll, type DollSpec } from '../../content/dolls/parts';
 import { UI_STRINGS as S } from '../../content/strings/ui';
-import { createLookEditor, type Facing } from './lookEditor';
+import { createLookEditor, type LookEditorDeps } from './lookEditor';
 
-export interface MirrorDeps {
+export interface MirrorDeps extends LookEditorDeps {
   /** The look now. */
   current: () => DollSpec;
-  /** Paints the preview, dressed in what the avatar wears. */
-  drawPreview: (canvas: HTMLCanvasElement, look: DollSpec, dir: Facing) => void;
-  rand: () => number;
   /** The look is chosen: the game redresses the avatar and saves it. */
   apply: (look: DollSpec) => void;
   onOpenChange?: (open: boolean) => void;
@@ -47,14 +44,9 @@ export class MirrorPanel {
     note.className = 'pow-hint';
     note.textContent = S.mirror.free;
     const editor = createLookEditor(look, this.deps);
-    const random = document.createElement('button');
-    random.type = 'button';
-    random.className = 'pow-button';
-    random.textContent = S.setup.randomize;
-    random.addEventListener('click', () => editor.randomize());
     const done = document.createElement('button');
     done.type = 'button';
-    done.className = 'pow-button pow-big';
+    done.className = 'pow-button pow-primary';
     done.textContent = S.mirror.done;
     done.dataset.key = 'mirror-done';
     done.addEventListener('click', () => {
@@ -68,7 +60,7 @@ export class MirrorPanel {
     cancel.addEventListener('click', () => this.close());
     const actions = document.createElement('div');
     actions.className = 'pow-setup-actions';
-    for (const b of [random, cancel, done]) actions.appendChild(b);
+    for (const b of [cancel, done]) actions.appendChild(b);
     for (const k of [h, note, editor.el, actions]) panel.appendChild(k);
     panel.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

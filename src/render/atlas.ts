@@ -37,6 +37,7 @@ export class Atlas {
   private padT: number[] = [];
   private padX: number[] = [];
   private padY: number[] = [];
+  private first = new Map<string, number>();
   private animFrames: number[][] = [];
   private animFps: number[] = [];
   private animFlipX: boolean[] = [];
@@ -79,6 +80,7 @@ export class Atlas {
       if (!r) continue;
       const h = this.sx.length;
       this.frameIndex.set(`${id}#${f}`, h);
+      if (!this.first.has(id)) this.first.set(id, h);
       this.imgOf.push(slot);
       this.sx.push(r.x);
       this.sy.push(r.y);
@@ -106,6 +108,13 @@ export class Atlas {
   frame(spriteId: string, frame: string): number {
     const h = this.frameIndex.get(`${spriteId}#${frame}`);
     if (h === undefined) throw new Error(`unknown sprite frame ${spriteId}#${frame}`);
+    return h;
+  }
+
+  /** The first frame of a sprite, for a still picture of it. */
+  firstFrame(spriteId: string): number {
+    const h = this.first.get(spriteId);
+    if (h === undefined) throw new Error(`unknown sprite ${spriteId}`);
     return h;
   }
 

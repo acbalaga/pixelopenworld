@@ -25,7 +25,7 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: #14121f;
+  background: #161c49;
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -33,17 +33,39 @@ body {
   display: grid;
   place-items: center;
 }
-/* Painted from the HTML while the game code downloads and parses (POW-M6-38). No text, so it needs
-   no font and no string. */
+/* Where the stone gate stands on the loading splash and on the title, and how many CSS px one of
+   its px takes. Both read it from here, so the title appears round a gate that does not move. */
+:root {
+  --gate-k: 3px;
+  --gate-top: calc(env(safe-area-inset-top, 0px) + max(56px, (100vh - 660px) * 0.4));
+}
+@supports (height: 100dvh) {
+  :root {
+    --gate-top: calc(env(safe-area-inset-top, 0px) + max(56px, (100dvh - 660px) * 0.4));
+  }
+}
+@media (max-height: 659px) {
+  :root {
+    --gate-k: 2px;
+    --gate-top: calc(env(safe-area-inset-top, 0px) + 48px);
+  }
+}
+@media (max-height: 479px) {
+  :root {
+    --gate-k: 1px;
+  }
+}
+@media (min-width: 700px) and (min-height: 960px) {
+  :root {
+    --gate-k: 4px;
+  }
+}
+/* Painted from the HTML while the game code downloads and parses (POW-M6-38, POW-M12-07C). No
+   text, so it needs no font and no string. */
 #boot-splash {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  background: #14121f;
+  background: #161c49;
   z-index: 50;
   opacity: 1;
   transition: opacity 200ms linear;
@@ -53,51 +75,80 @@ body {
   pointer-events: none;
 }
 .boot-mark {
-  width: 100px;
-  height: 120px;
-  animation: boot-glow 1.6s steps(4, end) infinite;
+  position: absolute;
+  left: calc(50% - var(--gate-k) * 38);
+  top: var(--gate-top);
+  width: calc(var(--gate-k) * 76);
+  height: calc(var(--gate-k) * 90);
 }
-@keyframes boot-glow {
-  0%,
-  100% {
-    filter: brightness(0.85);
+/* The light in the gate moves between two still pictures. Slow and soft enough to keep with
+   reduced motion: nothing travels, grows or flashes. */
+.boot-glint {
+  animation: boot-glint 2.4s steps(1, end) infinite;
+}
+@keyframes boot-glint {
+  0% {
+    opacity: 0;
   }
   50% {
-    filter: brightness(1.15);
+    opacity: 1;
   }
 }
+/* A wood-framed row of cells that light up warm as the real stages pass. */
 .boot-bar {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--gate-top) + var(--gate-k) * 90 + 28px);
+  transform: translateX(-50%);
   display: flex;
-  gap: 4px;
+  gap: 3px;
+  padding: 5px;
+  background: #2f1826;
+  border: 3px solid;
+  border-color: #c98b5a #6a4329 #6a4329 #c98b5a;
+  box-shadow:
+    0 0 0 3px #2f1826,
+    0 9px 0 0 rgba(43, 26, 77, 0.42);
 }
 .boot-bar i {
-  width: 12px;
-  height: 12px;
-  background: #34374a;
+  width: 14px;
+  height: 14px;
+  background: #4a2a2c;
+  box-shadow: inset 0 -3px 0 rgba(26, 22, 20, 0.35);
   transition: background-color 120ms steps(1, end);
 }
 .boot-bar i.on {
-  background: #dcb4f5;
+  background: #e8b83a;
+  box-shadow:
+    inset 0 3px 0 #fbe58a,
+    inset 0 -3px 0 #b8861e;
 }
 .boot-bar i.on + i:not(.on) {
   animation: boot-pulse 1s steps(4, end) infinite;
 }
 #boot-splash.boot-failed .boot-bar i.on {
   background: #c2402a;
+  box-shadow: inset 0 -3px 0 #6e1f2a;
 }
 #boot-splash.boot-failed .boot-mark {
+  filter: grayscale(1) brightness(0.6);
+}
+#boot-splash.boot-failed .boot-glint {
   animation: none;
-  filter: grayscale(1) brightness(0.7);
+  opacity: 0;
 }
 #boot-retry {
-  width: 48px;
-  height: 48px;
-  padding: 10px;
-  color: #f1ebdf;
-  background: #34374a;
-  border: 2px solid #8c8d96;
-  border-radius: 0;
-  cursor: pointer;
+  position: absolute;
+  left: calc(50% - 28px);
+  top: calc(var(--gate-top) + var(--gate-k) * 90 + 84px);
+  width: 56px;
+  height: 56px;
+  padding: 12px;
+  color: #2f1826;
+  background: #f3e2bf;
+  border: 3px solid;
+  border-color: #c98b5a #6a4329 #6a4329 #c98b5a;
+  outline: 3px solid #2f1826;
 }
 #boot-retry[hidden] {
   display: none;
@@ -120,7 +171,6 @@ body {
   .boot-bar i {
     transition: none;
   }
-  .boot-mark,
   .boot-bar i {
     animation: none !important;
   }
@@ -966,196 +1016,320 @@ body {
 }
 
 /* Title, setup and the in-world hint and chat (M1-10). */
+/* The front end (POW-M12-07C): the title, then the setup. */
 .pow-front {
   position: fixed;
   inset: 0;
   z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* `safe` keeps the top reachable when a long form (the setup screen) overflows. */
-  justify-content: safe center;
-  gap: calc(var(--px) * 6);
-  padding: calc(env(safe-area-inset-top, 0px) + var(--px) * 4)
-    calc(env(safe-area-inset-right, 0px) + var(--px) * 4)
-    calc(env(safe-area-inset-bottom, 0px) + var(--px) * 4)
-    calc(env(safe-area-inset-left, 0px) + var(--px) * 4);
+  overflow-x: hidden;
   overflow-y: auto;
-  color: var(--pal-3);
-  background: var(--pal-0);
+  color: var(--ui-text);
+  background: #161c49;
   font-size: calc(1rem * var(--text-scale, 1));
   pointer-events: auto;
 }
-.pow-portal-stage {
-  position: relative;
-  width: min(100%, 26rem, 62vh);
-  aspect-ratio: 128 / 176;
-  flex: none;
-}
 .pow-portal-canvas {
+  position: absolute;
   display: block;
-  width: 100%;
-  height: 100%;
   image-rendering: pixelated;
 }
-.pow-sign {
-  position: absolute;
-  left: 2%;
-  bottom: 2%;
-  width: 36%;
+.pow-title {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
 }
-/* A small holographic panel: a thin lit frame and glowing text, floating over the ground. */
-.pow-sign-board {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0.4em 0.6em;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4em;
-  color: var(--pal-15);
-  background:
-    repeating-linear-gradient(0deg, rgba(159, 212, 234, 0.07) 0 1px, transparent 1px 3px),
-    rgba(31, 47, 107, 0.45);
-  border: 1px solid var(--pal-14);
-  border-left-width: 3px;
-  box-shadow:
-    0 0 8px rgba(79, 149, 208, 0.55),
-    inset 0 0 8px rgba(79, 149, 208, 0.25);
+/* Keeps the gate's place in the page. The scene is painted round it. */
+.pow-gate-slot {
+  flex: none;
+  position: relative;
+  width: calc(var(--gate-k) * 76);
+  height: calc(var(--gate-k) * 90);
+  margin: var(--gate-top) auto 0;
 }
-.pow-sign-title {
-  margin: 0;
-  font-size: 0.68em;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-shadow: 0 0 6px var(--pal-14);
-}
-.pow-sign-arrow {
-  font-size: 1.1em;
-  color: var(--pal-14);
-  text-shadow: 0 0 6px var(--pal-14);
-}
-.pow-sign-post {
-  display: none;
-}
-.pow-portal-chars {
+.pow-title-doll {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 60%;
-  display: flex;
-  justify-content: center;
-  gap: 1em;
-}
-.pow-portal-char {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25em;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.2em 0.5em;
-  font: inherit;
-  color: var(--pal-3);
-  background: transparent;
-  border: 2px solid transparent;
+  left: calc(var(--gate-k) * 25);
+  top: calc(var(--gate-k) * 73);
+  width: calc(var(--gate-k) * 24);
+  height: calc(var(--gate-k) * 32);
+  image-rendering: pixelated;
   cursor: pointer;
-}
-.pow-portal-char:hover,
-.pow-portal-char:focus-visible {
-  border-color: var(--pal-47);
-  background: rgba(47, 24, 38, 0.5);
-}
-.pow-portal-char:focus-visible {
-  outline: 2px solid var(--pal-47);
-  outline-offset: 2px;
-}
-.pow-portal-doll {
-  width: calc(var(--px) * 24);
-  height: calc(var(--px) * 32);
-  image-rendering: pixelated;
   animation: pow-idle 1.6s steps(2) infinite;
 }
 .pow-silhouette {
-  filter: brightness(0) opacity(0.75);
+  filter: brightness(0) opacity(0.8);
 }
-.pow-portal-name {
-  padding: 0.1em 0.5em;
-  background: rgba(47, 24, 38, 0.75);
-  font-weight: 700;
-}
-.pow-portal-char.pow-walking {
-  animation: pow-walk-in 0.9s steps(8) forwards;
-  border-color: transparent;
-  background: transparent;
+.pow-title-doll.pow-walking {
+  animation: pow-walk-in 0.9s steps(9) forwards;
 }
 @keyframes pow-idle {
   50% {
-    transform: translateY(calc(var(--px) * -1));
+    transform: translateY(calc(var(--gate-k) * -1));
   }
 }
+/* Up the steps and through: smaller with distance, then lost in the light. */
 @keyframes pow-walk-in {
+  70% {
+    opacity: 1;
+  }
   to {
-    transform: translateY(-9em) scale(0.45);
+    transform: translateY(calc(var(--gate-k) * -34)) scale(0.6);
     opacity: 0;
   }
 }
-.reduced-motion .pow-portal-doll,
-.reduced-motion .pow-portal-char.pow-walking {
+.reduced-motion .pow-title-doll,
+.reduced-motion .pow-title-doll.pow-walking {
   animation: none;
+}
+.pow-title-body {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 25rem);
+  margin: 0 auto;
+  /* A tall screen puts the card and the buttons nearer the thumb, with the clearing between. */
+  padding: calc(var(--gate-k) * 17 + min(120px, max(0px, (100vh - 700px) * 0.45))) 16px
+    calc(env(safe-area-inset-bottom, 0px) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pow-title-card {
+  --px: 2px;
+  width: 100%;
+  padding: 6px 12px 10px;
+}
+.pow-title-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+.pow-title-card .pow-title-name {
+  margin: 0;
+  font-size: 1.35em;
+  color: var(--ui-text);
+}
+.pow-title-card .pow-seal {
+  gap: 4px;
+}
+.pow-title-card .pow-seal-btn {
+  border-color: transparent;
+}
+.pow-title-card .pow-seal-tap {
+  display: none;
+}
+.pow-title-facts {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.pow-title-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--ui-line-soft);
+  padding-top: 3px;
+}
+.pow-title-facts dt {
+  color: var(--ui-muted);
+}
+.pow-title-facts dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+.pow-title-hint {
+  margin: 2px 0 0;
 }
 .pow-front-status {
   margin: 0;
   text-align: center;
-  color: var(--pal-2);
+  font-weight: 700;
+}
+.pow-title-body > .pow-front-status:not(.pow-sr),
+.pow-title-note {
+  margin: 0;
+  padding: 6px 10px;
+  text-align: center;
+  color: var(--pal-3);
+  background: rgba(47, 24, 38, 0.92);
+}
+.pow-title-card .pow-front-status {
+  text-align: left;
+}
+.pow-front-ready {
+  display: grid;
+  gap: 6px;
+}
+.pow-front-ready[hidden] {
+  display: none;
+}
+/* The one main action of a screen: brass on wood, where every other button is parchment. */
+.pow-button.pow-primary {
+  color: var(--pal-50);
+  background: var(--pal-46);
+  border: 3px solid;
+  border-color: var(--pal-47) var(--pal-45) var(--pal-45) var(--pal-47);
+  border-image: none;
+  outline: 3px solid var(--pal-50);
+  outline-offset: -1px;
+  font-weight: 700;
+}
+.pow-button.pow-primary:active {
+  background: var(--pal-45);
+  border-color: var(--pal-44) var(--pal-46) var(--pal-46) var(--pal-44);
+}
+.pow-button.pow-primary:focus-visible {
+  outline-color: var(--pal-3);
+  outline-offset: 1px;
 }
 .pow-big {
-  min-width: min(80vw, 16rem);
   min-height: 56px;
   font-size: 1.2em;
 }
-.pow-front-version {
-  margin: 0;
-  font-size: 0.8em;
-  color: var(--pal-18);
+.pow-title-body .pow-big {
+  width: 100%;
+  overflow-wrap: anywhere;
 }
-.pow-connect {
-  margin: 0;
-  font-size: 1.4em;
+.pow-title-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
 }
-.pow-setup {
-  margin-block: auto;
-  width: min(100%, 30rem);
+.pow-title-row .pow-button {
+  min-height: 48px;
+}
+.pow-title-more {
+  min-width: 96px;
+}
+/* While the character steps through, the rest of the screen lets go. */
+.pow-entering .pow-title-card,
+.pow-entering .pow-title-row,
+.pow-entering .pow-big {
+  visibility: hidden;
+}
+.pow-more-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: rgba(22, 28, 73, 0.6);
+}
+.pow-more {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(100%, 25rem);
+  padding: 6px 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 3);
+  gap: 10px;
 }
-.pow-setup h2 {
-  margin: 0;
-  text-align: center;
-  color: var(--ui-accent);
+.pow-more[hidden],
+.pow-more-scrim[hidden] {
+  display: none;
 }
-.pow-setup-top {
+.pow-more .pow-button {
+  min-height: 48px;
+}
+.pow-more-head {
   display: flex;
-  gap: calc(var(--px) * 4);
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+}
+.pow-more h2 {
+  margin: 0;
+}
+.pow-front-update {
+  display: grid;
+  gap: 4px;
+}
+.pow-front-version {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--ui-muted);
+}
+.pow-more-delete {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px solid var(--ui-line);
+}
+.pow-more-delete .pow-hint {
+  margin: 0;
+}
+.pow-more-delete .pow-button {
+  color: var(--ui-bad);
+}
+
+/* Setup: the preview on top, one page of choices, then tabs, handle and Enter under the thumb. */
+.pow-making {
+  background: var(--pal-63);
+}
+.pow-setup {
+  box-sizing: border-box;
+  min-height: 100%;
+  height: 100%;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
+  display: flex;
+  flex-direction: column;
+}
+.pow-setup-title {
+  flex: none;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 1.1em;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--pal-3);
+}
+.pow-setup-title:focus {
+  outline: none;
+}
+.pow-setup .pow-look-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.pow-setup-name {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  background: var(--ui-paper);
+  border-top: 3px solid var(--pal-50);
+}
+.pow-setup-name .pow-field-label {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.pow-setup-name .pow-input {
+  min-height: 48px;
+}
+.pow-setup-name .pow-hint,
+.pow-setup-name .pow-error {
+  margin: 0;
+  min-height: 0;
+  font-size: 0.85em;
+}
+.pow-setup-name > div {
+  grid-column: 1 / -1;
+  min-height: 1.3em;
+}
+.pow-setup-enter {
+  min-height: 48px;
+  padding: 0 14px;
 }
 .pow-preview {
   width: calc(var(--px) * 24);
   height: calc(var(--px) * 32);
   flex: none;
   image-rendering: pixelated;
-  background: var(--ui-paper);
-  border: 1px solid var(--ui-line);
-}
-.pow-setup-name {
-  flex: 1 1 auto;
-  min-width: 0;
 }
 .pow-field-label {
   display: block;
@@ -1191,15 +1365,22 @@ body {
   min-width: 0;
 }
 .pow-choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--px) * 1);
+  display: grid;
+  gap: 8px;
 }
-.pow-pill,
+.pow-choice-picture {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+.pow-choice-swatch {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+}
+.pow-pick,
 .pow-swatch {
+  position: relative;
   box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 52px;
+  padding: 2px;
   font: inherit;
   color: var(--ui-text);
   background: var(--ui-paper);
@@ -1207,20 +1388,85 @@ body {
   border-radius: 0;
   cursor: pointer;
 }
-.pow-pill {
-  padding: 0 0.8em;
+.pow-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
+.pow-pick-pic {
+  width: auto;
+  height: 54px;
+  max-width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.pow-pick-tall {
+  height: 96px;
+}
+/* A color choice is the cloth or hair it makes: its light, middle and dark. */
 .pow-swatch {
-  background: var(--sw, var(--ui-paper));
+  display: flex;
+  min-height: 48px;
 }
-.pow-pill[aria-pressed='true'],
-.pow-swatch[aria-pressed='true'] {
-  border-color: var(--ui-mark);
-  outline: 2px solid var(--ui-mark);
-  outline-offset: -4px;
+.pow-swatch i {
+  flex: 1 1 0;
+  background: var(--sw);
 }
-.pow-pill[aria-pressed='true'] {
+.pow-swatch i:nth-child(2) {
+  flex-grow: 2;
+}
+.pow-swatch-none {
+  background: linear-gradient(
+    to top right,
+    transparent 46%,
+    var(--ui-bad) 46% 54%,
+    transparent 54%
+  );
+}
+/* Chosen: a dark frame and a brass tick, so it is not told by color alone. */
+.pow-pick[aria-pressed='true'],
+.pow-swatch[aria-pressed='true'],
+.pow-origin-card[aria-checked='true'] {
+  border-color: var(--pal-50);
+  outline: 3px solid var(--pal-50);
+  outline-offset: -1px;
+}
+.pow-pick[aria-pressed='true'] {
   background: var(--ui-held);
+}
+.pow-pick[aria-pressed='true']::before,
+.pow-swatch[aria-pressed='true']::before,
+.pow-origin-card[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  background: var(--pal-50);
+}
+.pow-pick[aria-pressed='true']::after,
+.pow-swatch[aria-pressed='true']::after,
+.pow-origin-card[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 6px;
+  top: 2px;
+  width: 4px;
+  height: 9px;
+  border: solid var(--pal-47);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.pow-pick:focus-visible,
+.pow-swatch:focus-visible,
+.pow-origin-card:focus-visible,
+.pow-look-tab:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 1px;
 }
 .pow-setup-actions {
   display: flex;
@@ -2123,49 +2369,133 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* The look editor (M4-19): used by setup and by the inn mirror. */
+/* The look editor (M4-19, POW-M12-07C): used by setup and by the inn mirror. */
 .pow-look-editor {
+  --stage-k: 3px;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 2);
+}
+@media (max-height: 639px) {
+  .pow-look-editor {
+    --stage-k: 2px;
+  }
 }
 .pow-preview-stage {
-  --ground: var(--pal-10);
+  position: relative;
+  flex: none;
+  height: calc(var(--stage-k) * 64);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--px) * 3);
-  padding: calc(var(--px) * 3) 0 calc(var(--px) * 1);
-  /* A patch of the origin's ground under the preview's feet. */
-  background:
-    radial-gradient(ellipse 42% 16% at 50% 82%, var(--ground) 0 70%, transparent 72%),
-    var(--ui-well);
-  border: 1px solid var(--ui-line);
-  /* The preview stays on screen while the options scroll under it, so every change shows as it is made. */
-  position: sticky;
-  /* Up into the screen's own top padding, so nothing shows through above it. */
-  top: calc(var(--px) * -4);
-  z-index: 2;
-  box-shadow: 0 calc(var(--px) * 2) 0 var(--ui-paper);
+  gap: 4px;
+  overflow: hidden;
+  background: var(--pal-8);
+  border-block: 3px solid var(--pal-50);
+}
+.pow-stage-ground {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--stage-k) * 136);
+  height: calc(var(--stage-k) * 64);
+  transform: translateX(-50%);
+  image-rendering: pixelated;
 }
 .pow-preview-stage .pow-preview {
-  /* Half size on a short screen (a phone), so the pinned preview leaves room for the options. */
-  width: calc(var(--px) * 24);
-  height: calc(var(--px) * 32);
-  background: transparent;
-  border: 0;
+  position: relative;
+  /* Twice the ground's scale: the character is the near thing, and the place is behind them. */
+  width: calc(var(--stage-k) * 48);
+  height: calc(var(--stage-k) * 64);
   touch-action: pan-y;
   cursor: ew-resize;
 }
-@media (min-height: 800px) {
-  .pow-preview-stage .pow-preview {
-    width: calc(var(--px) * 48);
-    height: calc(var(--px) * 64);
-  }
-}
 .pow-turn {
+  position: relative;
   min-width: 48px;
   min-height: 48px;
+  padding: 0;
+}
+.pow-randomize {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 48px;
+  padding: 0 6px;
+  font-size: 0.9em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pow-look-pages {
+  flex: 1 1 auto;
+  min-height: 7rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: var(--ui-well);
+}
+.pow-look-page {
+  display: grid;
+  gap: 14px;
+}
+.pow-look-page[hidden] {
+  display: none;
+}
+.pow-look-tabs {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  padding: 0 3px 3px;
+  background: var(--pal-63);
+}
+.pow-look-tab {
+  flex: 1 1 auto;
+  min-width: 48px;
+  min-height: 50px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: min(0.95em, 4.2vw);
+  color: var(--pal-3);
+  background: var(--pal-4);
+  border: 2px solid var(--pal-50);
+  border-top: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+/* The open page's tab is part of the page: same paper, no line between them. */
+.pow-look-tab[aria-selected='true'] {
+  color: var(--ui-text);
+  background: var(--ui-well);
+  font-weight: 700;
+  box-shadow: inset 0 -4px 0 var(--pal-46);
+}
+.pow-origin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 10px;
+}
+.pow-origin-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 6px;
+  font: inherit;
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 2px solid var(--ui-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.pow-origin-card[aria-checked='true'] {
+  font-weight: 700;
+}
+.pow-origin-view {
+  width: 100%;
+  aspect-ratio: 60 / 34;
+  image-rendering: pixelated;
 }
 .pow-choice-head {
   display: flex;
@@ -2177,15 +2507,24 @@ body {
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .pow-dice {
   width: 1.4em;
   height: 1.4em;
 }
+/* What the chosen origin means stays in view while the cards scroll under it. */
 .pow-origin-blurb {
-  min-height: 2.6em;
+  position: sticky;
+  top: -10px;
+  z-index: 1;
+  min-height: 3em;
+  margin: -10px -12px 0;
+  padding: 8px 12px;
+  background: var(--ui-paper);
+  border-bottom: 2px solid var(--ui-line);
 }
 .pow-mirror {
   position: fixed;
@@ -2194,7 +2533,7 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 3);
+  gap: calc(var(--px) * 2);
   overflow-y: auto;
   padding: calc(env(safe-area-inset-top, 0px) + var(--px) * 3) calc(var(--px) * 3)
     calc(env(safe-area-inset-bottom, 0px) + var(--px) * 3);
@@ -2206,11 +2545,56 @@ body {
   margin: 0;
   color: var(--ui-accent);
 }
+.pow-mirror .pow-look-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+}
 @media (min-width: 40rem) {
   .pow-mirror {
     inset: 5% 50% 5% auto;
     transform: translateX(50%);
     width: min(32rem, 95vw);
+  }
+}
+/* A wide window: the character and the handle on the left, the choices on the right. */
+@media (min-width: 700px) {
+  .pow-setup {
+    width: min(100%, 62rem);
+    display: grid;
+    grid-template-columns: minmax(19rem, 2fr) 3fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .pow-setup-title {
+    grid-column: 1 / -1;
+  }
+  .pow-setup .pow-look-editor {
+    display: contents;
+  }
+  .pow-setup .pow-preview-stage {
+    height: auto;
+    min-height: 128px;
+    grid-area: 2 / 1;
+  }
+  .pow-setup .pow-stage-ground {
+    top: 50%;
+    width: max(100%, 408px);
+    height: 100%;
+    object-fit: cover;
+    transform: translate(-50%, -50%);
+  }
+  .pow-setup .pow-preview {
+    width: 144px;
+    height: 192px;
+  }
+  .pow-setup .pow-look-pages {
+    grid-area: 2 / 2;
+  }
+  .pow-setup .pow-look-tabs {
+    grid-area: 3 / 2;
+    align-items: flex-start;
+  }
+  .pow-setup .pow-setup-name {
+    grid-area: 3 / 1;
   }
 }
 
