@@ -261,6 +261,10 @@ export type SimEvent =
   | { type: 'blockSolved'; id: number; block: number }
   | { type: 'switchChanged'; id: number; on: boolean }
   | { type: 'wallBroken'; id: number; kind: string }
+  /** A creature took a cart (POW-M8-08 part B1). */
+  | { type: 'cartRidden'; id: number }
+  /** A buffer threw a riding creature off, stunned. */
+  | { type: 'cartThrown'; id: number }
   /** A firedamp pocket went off (POW-M8-08 part B1). */
   | { type: 'firedampBlast'; id: number }
   /** A burnt-out firedamp pocket has filled again. */

@@ -799,6 +799,8 @@ export interface SimState {
   fairRun?: { who: number; start: number; next: number; contest?: 'boatRace' } | undefined;
   /** Transient: the cart out on the rails (POW-M8-07 part D). Not saved. */
   rail?: import('./railRide').RailCart | undefined;
+  /** Transient: creatures riding carts, by entity id (POW-M8-08 part B1). Not saved. */
+  cartRiders?: Record<number, import('./systems/cartRiders').CartRider> | undefined;
   /** Transient: mine lifts at work (POW-M8-07 part C). Not saved. */
   lift?: import('./systems/liftCage').LiftState | undefined;
   /** Transient: dark rooms an Ember technique lights, by room id, until which tick. Not saved. */
