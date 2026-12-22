@@ -92,6 +92,18 @@ describe('Fishing integrity (M6-05)', () => {
     ).toContain('FISH_RECORD');
   });
 
+  it('landing Old Brine does not mark Old Gnarl, and a save marked that way loads clean', () => {
+    // A save from before the fix: Old Brine landed, and the Old Gnarl flag set with him.
+    const before = tamper(fished(), (s, me) => {
+      give(s, me, 'item.old_brine', 1, 'gather');
+      s.fishing.records['item.old_brine'] = { n: 1, best: 250, where: 'south_coast' };
+      s.fishing.gnarl = true;
+    });
+    const loaded = deserializeState(before.sim);
+    expect(loaded.fishing.gnarl).toBe(false);
+    expect(codes(before)).not.toContain('FISH_RECORD');
+  });
+
   it('a fish edited into the bag is caught', () => {
     const bad = tamper(fished(), (s, me) => {
       give(s, me, 'item.fish_pike', 5, 'gather');
