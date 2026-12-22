@@ -163,16 +163,20 @@ function copperbottom(): StampV2 {
   return b.toStamp('copperbottom');
 }
 
-/** Number Nine's entrance, in stamp tiles: closed until POW-M8-08. */
+/** Number Nine's entrance, in stamp tiles: the adit, open since POW-M8-08 part B1. */
 export const NUMBER_NINE_DOOR = { x: 7, y: 3 } as const;
 
-/** Number Nine (regions/04 section 8): the old mine above the camp. A timbered mouth in rock, shut. */
+/** Number Nine (regions/04 section 8): the old mine above the camp. A timbered mouth in rock. */
 function numberNine(): StampV2 {
   const b = new StampBuilder(16, 11);
   b.rect(0, 4, 16, 7, Terrain.Slate);
   rockRow(b, 0, 0, 16, 4);
   b.object(6, 3, 'tile.pan_edge').object(8, 3, 'tile.pan_edge');
-  b.object(NUMBER_NINE_DOOR.x, NUMBER_NINE_DOOR.y, 'tile.sealed_gate');
+  // The adit: slate underfoot, the rock cut away. The way in is Number Nine's mouth portal.
+  b.ground(NUMBER_NINE_DOOR.x, NUMBER_NINE_DOOR.y, Terrain.Slate).clear(
+    NUMBER_NINE_DOOR.x,
+    NUMBER_NINE_DOOR.y,
+  );
   b.object(12, 8, 'tile.headframe');
   each(b, 'tile.spoil_heap', [
     [1, 5],

@@ -525,6 +525,34 @@ export const WALKS: Readonly<Record<string, readonly string[]>> = {
     'use sm12_rung',
     'go out',
   ],
+  // Number Nine: the lamp trolley down its runners into the pocket by the fall, and stand clear.
+  number_nine: [
+    'use nn_chest_lamp',
+    'go n2',
+    'go n3',
+    'go n6',
+    'shut D',
+    'push nn_trolley s 11',
+    'go n7',
+    'boss',
+    'use nn_chest_flood',
+    'go n1',
+    'go out',
+  ],
+  // The Switchyard on foot: the brake line's parts on the way, Clatterjaw, and the lift back up.
+  switchyard: [
+    'go s2',
+    'use sy_brake_part_a',
+    'go s3',
+    'use sy_brake_part_b',
+    'go s4',
+    'use sy_brake_part_c',
+    'go s5',
+    'boss',
+    'use sy_chest_yard',
+    'go s1',
+    'go out',
+  ],
 };
 
 describe('dungeon walks', () => {

@@ -97,9 +97,9 @@ const later = (id: string, dungeon: string): FragmentSlot => ({ id, dungeon, pen
 
 /**
  * Ironvale's lore fragment slots (POW-M8-08 part C2, regions/04-ironvale section 13): IV-F01 to
- * IV-F18, empty markers like the other regions'. IV-F06 to IV-F09 stand in Number Nine, the
- * Switchyard, the Forge of Ash and the Highgate, which are not built yet; the rest stand in the
- * open, beside the place each is named for.
+ * IV-F18, empty markers like the other regions'. IV-F06 and IV-F07 stand inside Number Nine and the
+ * Switchyard (part B1); IV-F08 and IV-F09 wait for the Forge of Ash and the Highgate; the rest
+ * stand in the open, beside the place each is named for.
  */
 export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('iv_f01', 160, 211), // before the mayor's house
@@ -107,8 +107,8 @@ export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('iv_f03', 191, 144), // beside the Brass Union works
   open('iv_f04', 291, 40), // beside Oathhold's chapel
   open('iv_f05', 281, 182), // behind the switch tower
-  later('iv_f06', 'dungeon.number_nine'), // Number Nine's sealed level
-  later('iv_f07', 'dungeon.switchyard'), // the Switchyard terminus
+  inside('iv_f06', 'dungeon.number_nine'), // Number Nine's sealed level
+  inside('iv_f07', 'dungeon.switchyard'), // the Switchyard terminus
   later('iv_f08', 'dungeon.forge_of_ash'), // the master smith's anvil
   later('iv_f09', 'dungeon.highgate'), // the Highgate engineers' room
   open('iv_f10', 85, 152), // the miners' shrine

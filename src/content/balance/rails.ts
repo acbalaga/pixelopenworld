@@ -26,8 +26,8 @@ export const RAILS_BALANCE = {
    * A creature riding a cart (POW-M8-08 part B1): its top speed and how fast it gets there, and how
    * long it lies stunned (dazed and rooted) after a buffer throws it off. A rail charger (Clatterjaw)
    * sets off at a target within `chargeTiles` of it, no sooner than `chargeGapTicks` after its last
-   * ride ended, and the crash at a buffer takes `crashPct` of its full Health, so three crashes
-   * bring it down.
+   * ride ended, and runs at most `chargeRunTiles` before it steps off; the crash at a buffer takes
+   * `crashPct` of its full Health, so three crashes bring it down.
    */
   rider: {
     topSpeed: 900,
@@ -35,6 +35,7 @@ export const RAILS_BALANCE = {
     stunTicks: 90,
     chargeTiles: 9,
     chargeGapTicks: 60,
+    chargeRunTiles: 20,
     crashPct: 34,
   },
 } as const;

@@ -42,7 +42,7 @@ const specSchema = z
           z
             .object({
               id,
-              kind: z.enum(['station', 'stop', 'junction', 'buffer', 'tunnel']),
+              kind: z.enum(['station', 'stop', 'junction', 'buffer', 'tunnel', 'bend']),
               x: z.number().int(),
               y: z.number().int(),
               board: point.optional(),

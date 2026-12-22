@@ -32,6 +32,8 @@ export interface CartRider {
   s: number;
   dir: 1 | -1;
   v: number;
+  /** A charge's run left, sub-pixels: at none the charger steps off where it is. Absent for a rider. */
+  run?: number;
 }
 
 const lengthOf = (net: RailNet, track: number): number =>
@@ -136,6 +138,8 @@ function boardByThemselves(state: SimState, net: RailNet): void {
     f.atk = null;
     f.state = 'idle';
     seatCreature(state, id, on.track, on.s, dir);
+    const seat = state.cartRiders?.[id];
+    if (seat && def?.railCharger) seat.run = B.chargeRunTiles * TILE_SUB;
   }
 }
 
@@ -159,7 +163,8 @@ export function cartRiderSystem(state: SimState): void {
       continue;
     }
     r.v = Math.min(B.topSpeed, r.v + B.accel);
-    let left = r.v;
+    let left = r.run === undefined ? r.v : Math.min(r.v, r.run);
+    if (r.run !== undefined) r.run -= left;
     let thrown = false;
     while (left > 0) {
       const toEnd = r.dir > 0 ? lengthOf(net, r.track) - r.s : r.s;
@@ -189,6 +194,11 @@ export function cartRiderSystem(state: SimState): void {
       v.y = 0;
     }
     if (thrown) throwOff(state, id);
+    else if (r.run !== undefined && r.run <= 0) {
+      // The charge has spent itself on open track: it steps off, on its feet.
+      delete riders[id];
+      (state.cartRideEnded ??= {})[id] = state.tick;
+    }
   }
   if (Object.keys(riders).length === 0) state.cartRiders = undefined;
 }

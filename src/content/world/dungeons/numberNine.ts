@@ -89,6 +89,7 @@ const M = roomMaps({
     '#......#',
     '##....##',
     '###S####',
+    '########',
   ],
   // The second stope, past the fall: the night shift's stash.
   n5: [
@@ -101,6 +102,7 @@ const M = roomMaps({
     '#......#',
     '##....##',
     '###T####',
+    '########',
   ],
   // The fall. The lamp trolley `f` runs on its own track down the east side to the pocket `p`,
   // which sits beside the fall `r` over the way down `D`. The vent door `V` goes back up.
@@ -116,16 +118,16 @@ const M = roomMaps({
     '#.......#.##',
     '##......#.##',
     '##.....z#.##',
-    'V.......#.##',
+    '#V......#.##',
     '#.......#.##',
     '##......#.##',
     '##......#.##',
     '##......#.##',
     '###.....#.##',
     '###.....#p##',
-    '####....#.##',
-    '#######r####',
-    '#######D...#',
+    '####....####',
+    '#######r..D#',
+    '############',
     '############',
   ],
   // The flooded level: water between the coal pillars, the dry spine down the middle.
@@ -165,9 +167,8 @@ const M = roomMaps({
 const KEYS: RoomKeys = {
   O: 'cart',
   s: 'shelf',
-  b: 'spawner.ivd_soot_bat',
-  c: 'spawner.ivd_tunnel_crawler',
 };
+const CRAWLER = 'spawner.ivd_tunnel_crawler';
 
 const SPECS: readonly RoomSpec[] = [
   {
@@ -183,11 +184,29 @@ const SPECS: readonly RoomSpec[] = [
     col: 0,
     row: 1,
     ...M.size('n3'),
-    keys: { p: 'fixture.nn_damp_gallery', r: 'fixture.nn_fall_stope' },
+    keys: {
+      p: 'fixture.nn_damp_gallery',
+      r: 'fixture.nn_fall_stope',
+      b: 'spawner.ivd_soot_bat',
+    },
     extra: { dark: true },
   },
-  { id: 'n4', col: 1, row: 1, ...M.size('n4'), keys: { t: 'fixture.nn_torch_stope' }, extra: { dark: true } },
-  { id: 'n5', col: 2, row: 1, ...M.size('n5'), keys: { h: 'fixture.nn_chest_stope' }, extra: { dark: true } },
+  {
+    id: 'n4',
+    col: 1,
+    row: 1,
+    ...M.size('n4'),
+    keys: { t: 'fixture.nn_torch_stope', c: CRAWLER },
+    extra: { dark: true },
+  },
+  {
+    id: 'n5',
+    col: 2,
+    row: 1,
+    ...M.size('n5'),
+    keys: { h: 'fixture.nn_chest_stope', c: CRAWLER },
+    extra: { dark: true },
+  },
   {
     id: 'n6',
     col: 0,
@@ -221,6 +240,7 @@ const SPECS: readonly RoomSpec[] = [
     ...M.size('n8'),
     keys: {
       x: 'fixture.nn_lamp_broken',
+      b: 'spawner.ivd_deep_shrieker',
       q: 'fixture.nn_last_board',
       a: 'fixture.nn_arrow',
       // A fragment slot, empty (IV-F06). Lore arrives in M10.
@@ -291,8 +311,14 @@ const PARTS: FixtureDef[] = [
   }),
 ];
 
-/** Number Nine, its mouth at the old adit above the camp. */
-export function numberNineAt(mouth: { x: number; y: number }) {
+/**
+ * Number Nine, its mouth at the old adit above the camp. `lostLine` is the door of the sealed level:
+ * its tile there, and the region tile at the other end, in the Switchyard's terminus.
+ */
+export function numberNineAt(
+  mouth: { x: number; y: number },
+  lostLine: { room: string; tile: { x: number; y: number }; at: { x: number; y: number } },
+) {
   return defineDungeon({
     id: ID,
     prefix: 'nn',
@@ -315,6 +341,15 @@ export function numberNineAt(mouth: { x: number; y: number }) {
       region: 'ironvale',
       estMinutes: 40,
     },
+    doors: [
+      {
+        room: lostLine.room,
+        tile: lostLine.tile,
+        at: lostLine.at,
+        kind: 'fixture.nn_lost_line',
+        outKind: 'fixture.sy_lost_line',
+      },
+    ],
     parts: PARTS,
   });
 }

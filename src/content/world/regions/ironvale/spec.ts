@@ -29,6 +29,7 @@ import {
   SWITCH_TOWER,
 } from '../../stamps/anvilRest';
 import { claimSign, IRONVALE_MINES, SHAFT_MOUTHS } from '../../mines/ironvale';
+import { IRONVALE_BUILT } from '../../dungeons/registry';
 import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
 import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } from '../types';
@@ -474,6 +475,8 @@ const placements: Placement[] = [
   // headframe and the claim sign beside it.
   ...IRONVALE_MINES.flatMap((m) => [...m.placements(), ...m.outside()]),
   ...Object.entries(SHAFT_MOUTHS).map(([id, m]) => ({ kind: claimSign(id), ...m.sign })),
+  // Number Nine and the Switchyard (POW-M8-08 part B1): their rooms in the rock, and their mouths.
+  ...IRONVALE_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
   // Station boards, waiting carts and switch levers (part D).
   ...IRONVALE_RAIL_PLACEMENTS,
   // Cinderwell's hot spring fishing spots (POW-M8-08 part A).
@@ -556,7 +559,6 @@ export const ANVIL_REST_GATES = {
 
 /** The ways on that are shut in this part: the tile that closes each. */
 export const IRONVALE_CLOSED = {
-  number_nine: at(AT.numberNine, NUMBER_NINE_DOOR),
   forge_of_ash: at(AT.greatSpring, FORGE_OF_ASH_DOOR),
   highgate: at(AT.highgateFront, HIGHGATE_DOOR),
   iron_door: at(AT.ironDoor, IRON_DOOR),

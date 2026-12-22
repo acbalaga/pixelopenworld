@@ -75,6 +75,12 @@ export class StampBuilder {
     return this;
   }
 
+  /** Takes the object off a tile, leaving its ground. */
+  clear(x: number, y: number): this {
+    this.patch(x, y, { object: 0 });
+    return this;
+  }
+
   overhead(x: number, y: number, tile: string): this {
     this.patch(x, y, { overhead: tilesetId(tile) });
     return this;

@@ -129,8 +129,16 @@ export const CLATTERJAW_BOSS: BossDef = {
   objective: {
     title: 'boss.clatterjaw.braked',
     steps: [
-      { id: 'parts', requires: [], done: { fixtureOpen: 'fixture.sy_brake_part_c' } },
-      { id: 'brake', requires: ['parts'], done: { fixtureOpen: 'fixture.sy_brake' } },
+      // The three parts of the brake line, from the fan, the sidings and the loop.
+      { id: 'part_a', requires: [], done: { fixtureOpen: 'fixture.sy_brake_part_a' } },
+      { id: 'part_b', requires: [], done: { fixtureOpen: 'fixture.sy_brake_part_b' } },
+      { id: 'part_c', requires: [], done: { fixtureOpen: 'fixture.sy_brake_part_c' } },
+      // Then the brake house, Tinkering 25.
+      {
+        id: 'brake',
+        requires: ['part_a', 'part_b', 'part_c'],
+        done: { fixtureOpen: 'fixture.sy_brake' },
+      },
     ],
   },
 };
