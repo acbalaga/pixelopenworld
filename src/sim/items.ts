@@ -24,7 +24,8 @@ import { hasShield } from './combat/guard';
 import { learnedFlag, syncSignature } from './combat/knowledge';
 import { learnTechnique } from './combat/techniques';
 import { int, next, type Rng } from './kernel/rng';
-import { recomputePools } from './skills';
+import { addXp, pointsOf, recomputePools, xpToNext } from './skills';
+import { SKILLS_BALANCE } from '../content/balance/skills';
 import { applyStatus, clearStatus, statusesOf } from './statuses';
 import { feedCreature } from './creatureFeed';
 import { useGadget } from './gadgets';
@@ -477,7 +478,34 @@ export function readManual(state: SimState, who: EntityId, slot: number): boolea
   if (getComp(state.entities, who, 'fighter')?.state === 'dead') return false;
   const j = getComp(state.entities, who, 'journal');
   if (j?.flags.includes(learnedFlag(manual.technique))) {
-    emit(state.events, { type: 'manualKnown', who, item: stack.item, technique: manual.technique });
+    // Known already (POW-M8-11): study it again for skill XP, unless the skill is at its highest.
+    const points = pointsOf(state, who, manual.skill);
+    if (points >= SKILLS_BALANCE.maxPoints) {
+      emit(state.events, {
+        type: 'manualKnown',
+        who,
+        item: stack.item,
+        technique: manual.technique,
+        skill: manual.skill,
+      });
+      return true;
+    }
+    const item = stack.item;
+    let xp = 0;
+    for (let i = 0; i < SKILLS_BALANCE.knownManual.points; i++) xp += xpToNext(points + i);
+    stack.qty--;
+    if (stack.qty === 0) inv.slots[slot] = null;
+    // Through addXp, so Rested applies and XP past a pending Trial is banked. No manualRead event:
+    // Deciphering's first-read lump is not paid again for a copy.
+    addXp(state, who, manual.skill, xp);
+    emit(state.events, {
+      type: 'manualStudied',
+      who,
+      item,
+      technique: manual.technique,
+      skill: manual.skill,
+      xp,
+    });
     return true;
   }
   const item = stack.item;

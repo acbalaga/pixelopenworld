@@ -272,17 +272,7 @@ describe('manuals', () => {
     expect(r.events.some((e) => e.type === 'manualRead')).toBe(true);
   });
 
-  it('reading one whose technique is known keeps it and says so', () => {
-    const r = rig();
-    const m = MANUALS.find((x) => x.technique === 'technique.stealth_hide')!;
-    give(r.s, r.me, m.id, 2, 'chest');
-    const slot = r.s.entities.comps.inventory[r.me]!.slots.findIndex((s) => s?.item === m.id);
-    r.tick({ type: 'use', slot });
-    r.events.length = 0;
-    r.tick({ type: 'use', slot });
-    expect(r.s.entities.comps.inventory[r.me]!.slots[slot]?.qty).toBe(1);
-    expect(r.events.some((e) => e.type === 'manualKnown')).toBe(true);
-  });
+  // A copy of a known manual is studied for skill XP (POW-M8-11): tests/sim/knownManual.test.ts.
 
   it('every manual teaches a technique that exists, of a skill that can awaken', () => {
     for (const m of MANUALS) {
