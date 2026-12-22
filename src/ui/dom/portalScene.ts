@@ -1,30 +1,57 @@
 import { PALETTE } from '../../content/sprites/palette';
+import { LIT } from '../../content/sprites/storybook';
+import {
+  CLEAR,
+  GATE,
+  GATE_H,
+  GATE_W,
+  gateStone,
+  gateWorld,
+  OPEN,
+} from '../../content/sprites/ui/gate';
+import type { SceneArt } from './sceneArt';
+import { paintScenery, SCENERY, type SceneryId } from './scenery';
 
-/** Logical size of the scene. The canvas is scaled up with crisp pixels by CSS. */
-export const SCENE_W = 128;
-export const SCENE_H = 176;
+export interface PortalSceneOptions {
+  /** The canvas, in art px. */
+  w: number;
+  h: number;
+  /** The gate's top left in it. */
+  gateX: number;
+  gateY: number;
+  art: SceneArt;
+  /** The ground in front of the gate. */
+  scenery: SceneryId;
+  /** What the wooden sign over the gate says. */
+  sign: string;
+}
 
-const CX = 64;
-const CY = 78;
-const OUT_X = 31;
-const OUT_Y = 41;
-const IN_X = 23;
-const IN_Y = 33;
+type Rgb = readonly [number, number, number];
+const rgb = (hex: string): Rgb => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
+const INK = LIT.map(rgb);
 
-const rgb = (i: number): [number, number, number] => {
-  const h = PALETTE[i] as string;
-  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-};
+/** Dusk over the clearing, from the top down: the sky's bands, by how far down each starts. */
+const DUSK: readonly (readonly [from: number, color: number])[] = [
+  [0, 52],
+  [0.34, 12],
+  [0.6, 24],
+  [0.82, 25],
+];
+/** The first of them is the page's own color, so the splash and the title share a sky. */
+export const SKY_COLOR = PALETTE[52] as string;
 
-/** Dark to light: deep blue, violet, blue, violet, light blue, light violet, pale. Palette indices. */
-const SWIRL = [12, 24, 13, 25, 14, 26, 15, 27].map(rgb);
-const STONE = [16, 17, 18, 19].map(rgb);
-const NIGHT = rgb(0);
-const GROUND = [rgb(16), rgb(17)];
-const STAR = [rgb(2), rgb(3)];
-const RUNE = rgb(47);
+/** Between the words on the sign, in art px. */
+const WORD_GAP = 4;
 
-/** A tiny seeded generator, so the stars are the same every time. */
+/** Pictures a second. A slow drift needs no more, and the title should not warm the phone. */
+const FPS = 12;
+/** The gate's light fills in over this long when someone steps through, in seconds. */
+const FLARE = 0.8;
+
 function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -37,49 +64,69 @@ function rng(seed: number): () => number {
 }
 
 /**
- * The title scene: a stone portal ring at night with a swirling gate, drawn pixel by pixel from
- * the master palette. `entering` makes the gate flare, for the moment a character steps through.
- * Draws on its own frame loop, and once if the player prefers reduced motion.
+ * The title scene (POW-M12-07C): a stone gate in a clearing at dusk, with morning in the world on
+ * the other side. Its light falls on the ground in front of it, where the character stands. The
+ * clearing is painted once from the game's own tiles. Only the opening, a few stars and the motes
+ * that drift out of it move, and with reduced motion nothing does.
  */
 export class PortalScene {
   readonly canvas: HTMLCanvasElement;
   entering = false;
   private raf = 0;
+  private last = -1;
   private enterAt = 0;
   private readonly ctx: CanvasRenderingContext2D;
-  private readonly img: ImageData;
+  private readonly back: HTMLCanvasElement;
+  private readonly open: ImageData;
+  private readonly stone = gateStone();
   private readonly stars: { x: number; y: number; ph: number }[];
+  private readonly motes: { x: number; ph: number; sp: number; dx: number }[];
   private readonly still: boolean;
 
-  constructor() {
+  constructor(private readonly o: PortalSceneOptions) {
     this.canvas = document.createElement('canvas');
-    this.canvas.width = SCENE_W;
-    this.canvas.height = SCENE_H;
+    this.canvas.width = o.w;
+    this.canvas.height = o.h;
     this.canvas.className = 'pow-portal-canvas';
     this.canvas.setAttribute('aria-hidden', 'true');
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('2d context unavailable');
     this.ctx = ctx;
-    this.img = ctx.createImageData(SCENE_W, SCENE_H);
+    this.open = ctx.createImageData(GATE_W, GATE_H);
     const r = rng(77);
-    this.stars = Array.from({ length: 46 }, () => ({
-      x: Math.floor(r() * SCENE_W),
-      y: Math.floor(r() * 118),
+    const horizon = o.gateY + 76;
+    this.stars = Array.from({ length: 54 }, () => ({
+      x: Math.floor(r() * o.w),
+      y: Math.floor(r() * horizon * 0.72),
       ph: r() * 6.28,
+    }));
+    this.motes = Array.from({ length: 9 }, () => ({
+      x: r() * 40 - 20,
+      ph: r(),
+      sp: 0.05 + r() * 0.05,
+      dx: r() * 30 - 15,
     }));
     this.still =
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.back = document.createElement('canvas');
+    this.back.width = o.w;
+    this.back.height = o.h;
+    this.paintBack(horizon);
     this.draw(0);
     if (!this.still) {
       const loop = (ms: number): void => {
-        this.draw(ms / 1000);
+        const n = Math.floor((ms / 1000) * FPS);
+        if (n !== this.last) {
+          this.last = n;
+          this.draw(ms / 1000);
+        }
         this.raf = requestAnimationFrame(loop);
       };
       this.raf = requestAnimationFrame(loop);
     }
   }
 
-  /** The gate flares and the swirl speeds up. */
+  /** The gate fills with light. */
   enter(): void {
     this.entering = true;
     this.enterAt = performance.now() / 1000;
@@ -91,90 +138,191 @@ export class PortalScene {
     this.canvas.remove();
   }
 
-  private put(x: number, y: number, c: readonly number[], a = 1): void {
-    if (x < 0 || y < 0 || x >= SCENE_W || y >= SCENE_H) return;
-    const i = (y * SCENE_W + x) * 4;
-    const d = this.img.data;
-    d[i] = (c[0] as number) * a + (d[i] as number) * (1 - a);
-    d[i + 1] = (c[1] as number) * a + (d[i + 1] as number) * (1 - a);
-    d[i + 2] = (c[2] as number) * a + (d[i + 2] as number) * (1 - a);
-    d[i + 3] = 255;
+  /** Everything that holds still: sky, ridges, the lit ground, the stones and the sign. */
+  private paintBack(horizon: number): void {
+    const { w, h, gateX, gateY, art } = this.o;
+    const ctx = this.back.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    // The sky, in flat bands with a dithered seam.
+    for (let i = 0; i < DUSK.length; i++) {
+      const [from, color] = DUSK[i] as readonly [number, number];
+      const y = Math.round(from * horizon);
+      ctx.fillStyle = i === 0 ? SKY_COLOR : (LIT[color] as string);
+      ctx.fillRect(0, y, w, horizon - y + 8);
+      if (i > 0)
+        for (let s = 1; s <= 3; s++)
+          for (let x = s % 2; x < w; x += s === 3 ? 4 : 2) ctx.fillRect(x, y - s * 2 + 1, 1, 1);
+    }
+    // Two wooded ridges against it.
+    for (const [base, color, sway, step] of [
+      [horizon - 17, 52, 5, 0.05],
+      [horizon - 7, 49 + 1, 3, 0.09],
+    ] as const) {
+      ctx.fillStyle = LIT[color] as string;
+      for (let x = 0; x < w; x++) {
+        const fir = 3 - Math.abs(((x + base) % 7) - 3) + (((x + base) / 7) & 1);
+        const top = base + Math.round(Math.sin(x * step + base) * sway) - fir;
+        ctx.fillRect(x, top, 1, horizon + 8 - top);
+      }
+    }
+    // The clearing, on its own layer so the evening falls on it and not on the sky.
+    const land = document.createElement('canvas');
+    land.width = w;
+    land.height = h;
+    const lc = land.getContext('2d', { willReadFrequently: true });
+    if (!lc) return;
+    lc.save();
+    lc.translate(0, 0);
+    paintScenery(lc, art, SCENERY[this.o.scenery], w, h, gateY + 98);
+    lc.restore();
+    const img = lc.getImageData(0, 0, w, h);
+    const d = img.data;
+    const cx = gateX + GATE.cx;
+    const cy = gateY + 92;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (y < horizon + (((x * 13) >> 2) % 3)) {
+          // Above the ground only what stands on it shows, and the ground's own tiles go.
+          if (y < horizon) d[i + 3] = 0;
+          continue;
+        }
+        // Three flat steps of light, with a dithered rim, instead of a gradient.
+        const far = Math.hypot((x + 0.5 - cx) / 58, (y + 0.5 - cy) / 36) + ((x + y) & 1) * 0.05;
+        const [r, g, b] =
+          far < 0.56
+            ? [1.08, 1.0, 0.82]
+            : far < 1
+              ? [0.86, 0.78, 0.74]
+              : far < 1.5
+                ? [0.56, 0.52, 0.66]
+                : [0.36, 0.36, 0.56];
+        d[i] = Math.min(255, (d[i] as number) * (r as number));
+        d[i + 1] = Math.min(255, (d[i + 1] as number) * (g as number));
+        d[i + 2] = Math.min(255, (d[i + 2] as number) * (b as number));
+      }
+    lc.putImageData(img, 0, 0);
+    ctx.drawImage(land, 0, 0);
+    this.paintThings(ctx, gateY + 98);
+    // The gate's own shadow on the ground, then the stones.
+    ctx.fillStyle = 'rgba(43, 26, 77, 0.42)';
+    for (let y = 0; y < 5; y++)
+      ctx.fillRect(Math.round(cx - 34 + y), gateY + GATE_H - 3 + y, Math.round(72 - y * 2.4), 1);
+    this.stone.forEach((row, y) =>
+      row.forEach((c, x) => {
+        if (c === CLEAR || c === OPEN) return;
+        ctx.fillStyle = LIT[c] as string;
+        ctx.fillRect(gateX + x, gateY + y, 1, 1);
+      }),
+    );
+    this.paintSign(ctx);
+  }
+
+  /** The trees and props again over the sky, where the ground pass cut them off at the horizon. */
+  private paintThings(ctx: CanvasRenderingContext2D, line: number): void {
+    const { w, h, art, scenery } = this.o;
+    const top = document.createElement('canvas');
+    top.width = w;
+    top.height = h;
+    const tc = top.getContext('2d');
+    if (!tc) return;
+    tc.imageSmoothingEnabled = false;
+    const mid = Math.round(w / 2);
+    for (const [sprite, x, y] of [...SCENERY[scenery].things].sort((a, b) => a[2] - b[2]))
+      art.draw(tc, sprite, mid + x, line + y);
+    tc.globalCompositeOperation = 'source-atop';
+    tc.fillStyle = 'rgba(31, 31, 90, 0.5)';
+    tc.fillRect(0, 0, w, h);
+    ctx.drawImage(top, 0, 0);
+  }
+
+  /** The game's name on a plank that hangs over the gate. */
+  private paintSign(ctx: CanvasRenderingContext2D): void {
+    const { gateX, gateY, art, sign } = this.o;
+    // Words stand closer than the font sets them, so the plank fits a narrow phone.
+    const words = sign.split(' ').map((s) => ({ s, w: art.measure(s) }));
+    const w = words.reduce((n, p) => n + p.w + WORD_GAP, -WORD_GAP) + 12;
+    const x = Math.round(gateX + GATE.cx + 0.5 - w / 2);
+    const y = gateY - 18;
+    const rect = (c: number, rx: number, ry: number, rw: number, rh: number): void => {
+      ctx.fillStyle = LIT[c] as string;
+      ctx.fillRect(rx, ry, rw, rh);
+    };
+    for (const rope of [x + 9, x + w - 10])
+      for (let ry = 0; ry < y; ry++) rect(ry % 3 === 2 ? 4 : 5, rope, ry, 1, 1);
+    rect(50, x + 1, y, w - 2, 15);
+    rect(50, x, y + 1, w, 13);
+    rect(5, x + 1, y + 1, w - 2, 13);
+    rect(6, x + 1, y + 1, w - 2, 1);
+    rect(63, x + 1, y + 12, w - 2, 2);
+    // The grain, and a brass nail in each corner.
+    for (let i = 0; i < w - 8; i += 11) {
+      rect(63, x + 3 + i, y + 4, 5, 1);
+      rect(63, x + 7 + (i % 40), y + 10, 4, 1);
+    }
+    for (const nx of [x + 2, x + w - 4]) rect(47, nx, y + 3, 2, 1);
+    let at = x + 6;
+    for (const p of words) {
+      art.text(ctx, p.s, at, y + 5, LIT[50] as string);
+      art.text(ctx, p.s, at, y + 4, LIT[47] as string);
+      at += p.w + WORD_GAP;
+    }
   }
 
   private draw(t: number): void {
-    const flare = this.entering ? Math.min(1, (t - this.enterAt) / 0.8) : 0;
-    const speed = 1 + flare * 3;
-    for (let y = 0; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) this.put(x, y, NIGHT);
+    const { gateX, gateY } = this.o;
+    const ctx = this.ctx;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.back, 0, 0);
     for (const s of this.stars) {
-      const tw = Math.sin(t * 1.4 + s.ph) > 0.2;
-      this.put(s.x, s.y, STAR[tw ? 1 : 0] as number[], tw ? 1 : 0.6);
+      // Not over the gate, nor over the sign.
+      if (Math.abs(s.x - gateX - GATE.cx) < 36 && s.y > gateY - 20) continue;
+      if (s.y > gateY - 20 && s.y < gateY) continue;
+      const bright = this.still || Math.sin(t * 1.4 + s.ph) > 0;
+      ctx.fillStyle = LIT[bright ? 3 : 26] as string;
+      ctx.fillRect(s.x, s.y, 1, 1);
     }
-    // Ground: a dark stone floor with the portal's reflected glow.
-    for (let y = 126; y < SCENE_H; y++) {
-      for (let x = 0; x < SCENE_W; x++) {
-        const speck = (x * 7 + y * 13) % 11 === 0;
-        this.put(x, y, GROUND[speck ? 1 : 0] as number[]);
-        const gd = Math.hypot((x - CX) / 46, (y - 134) / 8);
-        if (gd < 1) this.put(x, y, SWIRL[3] as number[], 0.35 * (1 - gd) * (1 + flare));
-      }
-    }
-    // Glow around the ring.
-    for (let y = CY - OUT_Y - 8; y <= CY + OUT_Y + 8; y++) {
-      for (let x = CX - OUT_X - 8; x <= CX + OUT_X + 8; x++) {
-        const o = Math.hypot((x - CX) / OUT_X, (y - CY) / OUT_Y);
-        if (o > 1 && o < 1.22)
-          this.put(x, y, SWIRL[3] as number[], 0.28 * (1.22 - o) * 4.5 * (1 + flare * 0.6));
-      }
-    }
-    // Ring and gate.
-    for (let y = CY - OUT_Y; y <= CY + OUT_Y; y++) {
-      for (let x = CX - OUT_X; x <= CX + OUT_X; x++) {
-        const dx = x - CX;
-        const dy = y - CY;
-        const o = Math.hypot(dx / OUT_X, dy / OUT_Y);
-        if (o > 1) continue;
-        const inner = Math.hypot(dx / IN_X, dy / IN_Y);
-        if (inner > 1) {
-          // Stone ring, lit from the upper left.
-          const lit = (-dx / OUT_X) * 0.6 + (-dy / OUT_Y) * 0.8;
-          const block = (Math.floor((Math.atan2(dy, dx) + 3.1416) * 9) + (o > 0.89 ? 1 : 0)) % 2;
-          const tone = lit > 0.45 ? 3 : lit > -0.05 ? 2 : lit > -0.55 ? 1 : 0;
-          this.put(x, y, STONE[Math.max(0, tone - (block === 0 ? 0 : 1))] as number[]);
-        } else {
-          const a = Math.atan2(dy, dx);
-          const v =
-            Math.sin(a * 3 + inner * 7 - t * 1.7 * speed) +
-            Math.sin(inner * 12 - t * 2.4 * speed) * 0.8 +
-            Math.sin(a * 5 - t * 0.9 * speed) * 0.4;
-          const base = (v + 2.2) / 4.4 + (1 - inner) * 0.35 + flare * 0.35;
-          const k = Math.max(0, Math.min(SWIRL.length - 1, Math.floor(base * SWIRL.length)));
-          // Ordered dither between neighbours for a crisp pixel look.
-          const dither = (x + y) % 2 === 0 ? 0 : 1;
-          this.put(x, y, SWIRL[Math.max(0, Math.min(SWIRL.length - 1, k - dither))] as number[]);
+    // The world on the other side. Stepping through, light grows from the middle of it.
+    const flare = this.entering ? Math.min(1, Math.max(0, (t - this.enterAt) / FLARE)) : 0;
+    const d = this.open.data;
+    for (let y = 0; y < GATE_H; y++)
+      for (let x = 0; x < GATE_W; x++) {
+        const i = (y * GATE_W + x) * 4;
+        if (this.stone[y]?.[x] !== OPEN) {
+          d[i + 3] = 0;
+          continue;
         }
+        let c = gateWorld(x, y, t);
+        if (flare > 0) {
+          const far = Math.hypot((x - GATE.cx) / GATE.inX, (y - GATE.cy - 12) / GATE.inY);
+          if (far < flare * 1.4 + ((x + y) & 1) * 0.08) c = far < flare * 1.1 ? 3 : 47;
+        }
+        const ink = INK[c] as Rgb;
+        d[i] = ink[0];
+        d[i + 1] = ink[1];
+        d[i + 2] = ink[2];
+        d[i + 3] = 255;
       }
+    // Through a canvas of its own: `putImageData` would cut the stones away.
+    this.gate ??= document.createElement('canvas');
+    if (this.gate.width !== GATE_W) {
+      this.gate.width = GATE_W;
+      this.gate.height = GATE_H;
     }
-    // Runes on the ring that pulse in turn.
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * 6.2832 + 0.39;
-      const rx = Math.round(CX + Math.cos(a) * ((OUT_X + IN_X) / 2));
-      const ry = Math.round(CY + Math.sin(a) * ((OUT_Y + IN_Y) / 2));
-      const on = Math.sin(t * 1.6 - i * 0.8) > -0.2 || flare > 0.2;
-      if (on) {
-        this.put(rx, ry, RUNE);
-        this.put(rx + 1, ry, RUNE, 0.6);
-        this.put(rx, ry + 1, RUNE, 0.6);
-      }
+    this.gate.getContext('2d')?.putImageData(this.open, 0, 0);
+    ctx.drawImage(this.gate, gateX, gateY);
+    if (this.still) return;
+    // Motes of daylight drift out over the steps.
+    for (const m of this.motes) {
+      const u = (t * m.sp + m.ph) % 1;
+      const x = Math.round(gateX + GATE.cx + m.x + m.dx * u + Math.sin(t + m.ph * 9) * 2);
+      const y = Math.round(gateY + 62 + u * 46);
+      if (u > 0.85 && ((t * 6) | 0) % 2) continue;
+      ctx.fillStyle = LIT[u < 0.5 ? 47 : 46] as string;
+      ctx.fillRect(x, y, 1, 1);
     }
-    // The step the portal stands on.
-    for (let x = CX - 38; x <= CX + 38; x++) {
-      this.put(x, CY + OUT_Y + 1, STONE[3] as number[]);
-      this.put(x, CY + OUT_Y + 2, STONE[2] as number[]);
-    }
-    for (let x = CX - 44; x <= CX + 44; x++) {
-      this.put(x, CY + OUT_Y + 3, STONE[2] as number[]);
-      this.put(x, CY + OUT_Y + 4, STONE[1] as number[]);
-    }
-    this.ctx.putImageData(this.img, 0, 0);
   }
+
+  private gate: HTMLCanvasElement | null = null;
 }

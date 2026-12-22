@@ -18,6 +18,7 @@
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:packs && npm run check:dev && npm run check:seal && npm run check:pwa && npm run check:prod && npm run check:pacing && npm run check:deps",
     "bake": "tsx tools/bake-assets/index.ts",
     "bake:check": "tsx tools/bake-assets/index.ts --check",
+    "splash": "tsx tools/splash/index.ts",
     "bake:world": "tsx tools/bake-world/index.ts",
     "bake:world:check": "tsx tools/bake-world/index.ts --check",
     "e2e": "npm run build:e2e && playwright test",

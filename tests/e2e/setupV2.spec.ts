@@ -19,24 +19,36 @@ test.describe('portrait', () => {
     const problems = await watchProblems(page);
     await toSetup(page);
     // One small die for each group, and one Randomize for all of them.
+    // The groups are spread over pages, and Randomize stays in reach on every one of them.
     const dice = page.getByRole('button', { name: /^Randomize .+/ });
-    expect(await dice.count()).toBeGreaterThanOrEqual(12);
-    await expect(page.getByRole('button', { name: 'Randomize', exact: true })).toBeVisible();
+    let count = 0;
+    for (const tab of ['Face', 'Hair', 'Clothes', 'Body']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await expect(page.getByRole('tabpanel', { name: tab })).toBeVisible();
+      count += await dice.count();
+      await expect(page.getByRole('button', { name: 'Randomize', exact: true })).toBeVisible();
+    }
+    expect(count).toBeGreaterThanOrEqual(12);
     // The preview turns with the buttons, and is a labelled image.
     await expect(page.getByRole('img', { name: 'Preview of your character' })).toBeVisible();
     await page.getByRole('button', { name: 'Turn right' }).click();
     await page.getByRole('button', { name: 'Turn left' }).click();
+    // A choice sets the look: pressing a different height marks it.
+    const tall = page.getByRole('button', { name: 'Tall', exact: true });
+    await tall.click();
+    await expect(tall).toHaveAttribute('aria-pressed', 'true');
+    // Shapes are pictures with a name each, not numbers.
+    await page.getByRole('tab', { name: 'Face' }).click();
+    await expect(page.getByRole('button', { name: 'Sleepy', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^\d+$/ })).toHaveCount(0);
     // Twelve origins, Unremembered chosen to begin with.
+    await page.getByRole('tab', { name: 'Origin' }).click();
     const origins = page.getByRole('radiogroup', { name: 'Origin' }).getByRole('radio');
     await expect(origins).toHaveCount(12);
     await expect(origins.first()).toHaveAttribute('aria-checked', 'true');
     await origins.nth(2).click();
     await expect(origins.nth(2)).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('.pow-origin-blurb')).not.toBeEmpty();
-    // A choice sets the look: pressing a different height marks it.
-    const tall = page.getByRole('button', { name: 'Tall', exact: true });
-    await tall.click();
-    await expect(tall).toHaveAttribute('aria-pressed', 'true');
     expect(problems.pageErrors).toEqual([]);
   });
 
@@ -47,8 +59,9 @@ test.describe('portrait', () => {
     await toSetup(page);
     const preview = page.getByRole('img', { name: 'Preview of your character' });
     const topBefore = (await preview.boundingBox())!.y;
-    // Scroll the form to its very bottom: the preview is still inside the screen.
-    await page.locator('.pow-front').evaluate((el) => (el.scrollTop = el.scrollHeight));
+    // Scroll the longest page to its very bottom: the preview is still inside the screen.
+    await page.getByRole('tab', { name: 'Face' }).click();
+    await page.locator('.pow-look-pages').evaluate((el) => (el.scrollTop = el.scrollHeight));
     await page.waitForTimeout(150);
     const box = (await preview.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
@@ -69,6 +82,7 @@ test.describe('portrait', () => {
     await toSetup(page);
     await page.getByLabel('Handle').fill('Wake_1');
     // Pilgrim's child wakes at w5 (78,41) or w8 (15,47).
+    await page.getByRole('tab', { name: 'Origin' }).click();
     await page
       .getByRole('radiogroup', { name: 'Origin' })
       .getByRole('radio', { name: "Pilgrim's child" })
@@ -95,6 +109,27 @@ test.describe('portrait', () => {
     expect(problems.pageErrors).toEqual([]);
     expect(problems.csp).toEqual([]);
     expect(problems.console).toEqual([]);
+  });
+
+  test('screenshots: every page at iPhone SE and iPhone 13 sizes, with Enter on screen', async ({
+    page,
+  }) => {
+    await toSetup(page);
+    for (const [width, height, name] of [
+      [375, 667, 'se'],
+      [390, 844, '13'],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      for (const tab of ['Body', 'Face', 'Hair', 'Clothes', 'Origin']) {
+        await page.getByRole('tab', { name: tab }).click();
+        const enter = (await page.getByRole('button', { name: 'Enter the world' }).boundingBox())!;
+        expect(enter.y + enter.height).toBeLessThanOrEqual(height);
+        // The page of choices keeps a useful height between the preview and the tabs.
+        const shelf = (await page.locator('.pow-look-pages').boundingBox())!;
+        expect(shelf.height).toBeGreaterThanOrEqual(200);
+        await shot(page, `front-setup-${tab.toLowerCase()}-${name}`);
+      }
+    }
   });
 
   test('screenshots: setup at 100% and 160% text', async ({ page }) => {

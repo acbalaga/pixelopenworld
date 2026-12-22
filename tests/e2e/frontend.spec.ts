@@ -30,15 +30,11 @@ test('fresh profile: title, avatar setup, world. Second launch: title, world, sa
   await page.getByRole('button', { name: 'Enter the world' }).click();
   await expect(page.getByRole('alert')).toContainText('not available');
   await page.getByLabel('Handle').fill('Fred_77');
-  await page
-    .getByRole('button', { name: 'Hair color' })
-    .first()
-    .isVisible()
-    .catch(() => undefined);
   // Choose a look, then randomize and choose again so the look is known.
   await page.getByRole('button', { name: 'Randomize', exact: true }).click();
   await page.getByRole('button', { name: 'Slim', exact: true }).click();
   await page.getByRole('button', { name: 'Deep', exact: true }).click();
+  await page.getByRole('tab', { name: 'Hair' }).click();
   await page.getByRole('button', { name: 'Curly', exact: true }).click();
   await shot(page, 'frontend-setup');
   await page.getByRole('button', { name: 'Enter the world' }).click();
@@ -200,6 +196,9 @@ test('Delete character on the title: confirm removes the character, cancel keeps
   await page.getByRole('button', { name: 'Log Out' }).click();
   await expect(page.getByText('Signed in as Keeper_3.')).toBeVisible();
 
+  // Delete is not on the title itself: it waits behind More, away from Log In.
+  await expect(page.locator('.pow-front-delete')).toBeHidden();
+  await page.getByRole('button', { name: 'More' }).click();
   await page.locator('.pow-front-delete').click();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByText('Signed in as Keeper_3.')).toBeVisible();
@@ -210,4 +209,45 @@ test('Delete character on the title: confirm removes the character, cancel keeps
   await expect(page.locator('.pow-front-delete')).toHaveCount(0);
   await page.getByRole('button', { name: 'Log In' }).click();
   await expect(page.getByRole('heading', { name: 'Create your character' })).toBeVisible();
+});
+
+test('the title says who and where, its buttons fit an iPhone SE, and More holds the rest', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/?region=slice');
+  await page.getByRole('button', { name: 'Log In' }).click();
+  await page.getByLabel('Handle').fill('Looker_4');
+  await page.getByRole('button', { name: 'Enter the world' }).click();
+  await inWorld(page);
+  await page.keyboard.press('Escape');
+  await page.locator('[data-tab="system"]').click();
+  await page.getByRole('button', { name: 'Log Out' }).click();
+
+  const card = page.locator('.pow-title-card');
+  await expect(card.getByRole('heading', { name: 'Looker_4' })).toBeVisible();
+  await expect(card).toContainText('Last seen');
+  await expect(card).toContainText('Played');
+  const more = page.getByRole('button', { name: 'More' });
+  for (const [width, height, name] of [
+    [375, 667, 'se'],
+    [390, 844, '13'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const b of [page.getByRole('button', { name: 'Log In as Looker_4' }), more]) {
+      const box = (await b.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height, 'on screen with no scrolling').toBeLessThanOrEqual(height);
+    }
+    await page.waitForTimeout(200);
+    await shot(page, `front-title-saved-${name}`);
+  }
+  // More opens over the title, and Escape goes back to it.
+  await more.click();
+  const sheet = page.getByRole('dialog', { name: 'More' });
+  await expect(sheet.getByRole('button', { name: 'Import save file' })).toBeVisible();
+  await shot(page, 'front-title-more');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(more).toBeFocused();
 });

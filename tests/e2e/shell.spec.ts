@@ -41,3 +41,28 @@ test('the splash fills its bar by stages and goes once the title is drawn', asyn
   expect(problems.pageErrors).toEqual([]);
   expect(problems.console).toEqual([]);
 });
+
+// POW-M12-07C: the title is drawn round a gate that does not move.
+test('the splash gate and the title gate stand in the same place', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __gate?: number[] };
+    document.addEventListener('DOMContentLoaded', () => {
+      const seen = setInterval(() => {
+        const r = document.querySelector('.boot-mark')?.getBoundingClientRect();
+        // The stylesheet has arrived once the mark has its size.
+        if (r && r.width > 60) {
+          w.__gate = [r.x, r.y, r.width, r.height];
+          clearInterval(seen);
+        }
+      }, 5);
+    });
+  });
+  await page.goto('/?region=slice');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pixel');
+  const splash = await page.evaluate(() => (window as unknown as { __gate?: number[] }).__gate);
+  const box = (await page.locator('.pow-gate-slot').boundingBox())!;
+  expect(splash).toBeDefined();
+  [box.x, box.y, box.width, box.height].forEach((v, i) =>
+    expect(Math.abs(v - (splash as number[])[i]!)).toBeLessThan(1),
+  );
+});

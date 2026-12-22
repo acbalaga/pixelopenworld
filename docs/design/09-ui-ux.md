@@ -189,7 +189,8 @@ Presented as the game's own character setup screen (D22). No class, no stats, no
 - **Accessory:** none, headband, scarf, earring, eyepatch, flower.
 - **Origin (optional):** a short line of flavor with a pixel vignette. Each origin draws its wake point from a subset of the eight, and sets the first contextual line on waking. "Unremembered" is the default and draws from all eight. Origins give no item, stat, XP, technique or reputation. Six in Dawnmeadow: Unremembered, Farmhand, Road-weary, Hunter's ward, River-found, Pilgrim's child.
 - **Randomize** button re-rolls every look option at once. Each group also has its own small dice.
-- The preview turns with a drag and shows the avatar on a patch of the chosen origin's ground.
+- The preview turns with a drag and shows the avatar in the chosen origin's own place.
+- **Layout (POW-M12-07C).** The preview is always on top, with Randomize on it. Under it is one page of choices at a time: Body, Face, Hair, Clothes, Origin. The tabs, the handle and Enter the world are at the bottom, under a thumb, on every page. A choice of shape is a small picture of this very character with it, a choice of color is that color's light, middle and dark, and an origin is a card with its place on it. Each has a name for screen readers, and the chosen one has a tick as well as a frame. The keyboard opens only when the handle is tapped. A wide window puts the preview and the handle on the left and the choices on the right. The inn mirror uses the same pages without Origin.
 
 Everything here is cosmetic and is changeable later at a mirror in the inn (M6 adds a barber and a tailor for paid changes; until then the mirror is free).
 
@@ -224,9 +225,19 @@ A small glyph in the System tab and on the login screen shows trust state: Intac
 
 The page paints a splash from its own HTML and stylesheet before any game code arrives (POW-M6-38). It stays until the title is drawn, then fades out in 200 ms (none with reduced motion).
 
-- **What it shows.** A pixel portal mark and a progress bar of ten pixel cells. No text in the shell (D34). The bar fills by real stages: game code, saves read, art decoded, region index read, title drawn. A stage that is already done (a repeat visit, served from cache) fills at once. While the game code downloads, the longest wait on a slow line, the bar creeps a cell at a time up to the cell before "code", so it never looks stuck and never claims a stage that has not happened.
+- **What it shows.** The stone gate with the daylight world inside it, on the evening sky, and a wood-framed bar of ten cells that light up warm (POW-M12-07C). No text in the shell (D34). The light in the gate moves between two still pictures, slowly enough to keep with reduced motion. The gate is drawn once in `src/content/sprites/ui/gate.ts`, and `npm run splash` writes it into the page. It stands exactly where the title's gate will be, so the title appears round it. The bar fills by real stages: game code, saves read, art decoded, region index read, title drawn. A stage that is already done (a repeat visit, served from cache) fills at once. While the game code downloads, the longest wait on a slow line, the bar creeps a cell at a time up to the cell before "code", so it never looks stuck and never claims a stage that has not happened.
 - **What loads when.** The shell asks the browser to preload the atlas images and the sprite table while the game code downloads. The game then reads saves, art and the region index at the same time, not one after another. The region's chunks start downloading at the title, so Continue and Enter find the world ready.
 - **Failure.** If the game code cannot be fetched (offline on a first visit), the bar turns red and a reload button with a circular-arrow glyph appears under it (labelled "Reload" for screen readers).
+
+## Title
+
+One character per device, so this is also the character screen (POW-M12-07C).
+
+- **The scene.** The gate in a clearing at dusk, with its light on the ground. The ground is the kind the character last stood on (meadow, forest, shore, hills, town, indoors), from the game's own tiles. The saved character stands in front of it, or a silhouette when there is none.
+- **The card.** Handle, save seal, where they were last seen (the nearest Waystone's name and the region) and time played.
+- **One main button.** "Log In as {name}", brass, full width, in the lower part of the screen. A build that is waiting shows above it with Update now.
+- **More.** Everything needed once in a while opens in a sheet: Import, Check for updates, the build id, and last, set apart, Delete character, which still asks for a yes and offers an export. Delete is never on the same screen as Log In. With no character, Import stays on the title, because a new phone is when it is needed.
+- **Stepping through.** The character walks up the steps, the gate fills with light, and the world opens. Any tap skips it.
 
 ## Onboarding
 
