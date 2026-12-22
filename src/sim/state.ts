@@ -411,6 +411,8 @@ export interface Projectile {
   drain?: number;
   /** Statuses the hit puts on its target (POW-M8-09B): Pinning Shot's Rooted, Bubble's. */
   inflict?: readonly { status: string; ticks?: number; staggeredPct?: number }[];
+  /** A bolt thrower's bolt: a shut gate or a block stops it (POW-M8-12). */
+  bolt?: true;
 }
 
 /** Coin left behind by a death. */
@@ -528,6 +530,8 @@ export interface Fixture {
   tilt?: 'port' | 'level' | 'starboard';
   /** Gust: the beat index of a gust a Gale technique has cancelled (POW-M8-06 part B2). */
   calm?: number;
+  /** Fuse: the world tick the fire reaches what stands beside it (POW-M8-12). */
+  burn?: number;
   /** Mover: where it is on its path, `i` the waypoint it left, `dir` its way, `s` ticks along the leg, `wait` ticks paused. */
   /** Pool: the fish items already given (POW-M8-06 part B2). */
   fed?: string[];

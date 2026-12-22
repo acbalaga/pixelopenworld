@@ -22,6 +22,7 @@ import { useRailFixture } from '../railRide';
 import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
+import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
 
 const TILE = 16;
 
@@ -62,6 +63,14 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type === 'pen'
   )
     return id;
+  // A channel is one body as big as its water, so a sluice moves the whole of it at once.
+  if (def.type === 'flood' && def.flood) {
+    const { w, h } = def.flood;
+    pos.x = px(tx * TILE + (w * TILE) / 2);
+    pos.y = px((ty + h) * TILE);
+    setComp(state.entities, id, 'body', { w: px(w * TILE), h: px(h * TILE), solid: true });
+    return id;
+  }
   // A rest point has no body, so nothing is blocked by it, but it can be used from the front (M5-25).
   if (def.type === 'rest') {
     setComp(state.entities, id, 'interactable', { kind });
@@ -87,7 +96,9 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type !== 'element' &&
     def.type !== 'wall' &&
     def.type !== 'decor' &&
-    def.type !== 'breakable'
+    def.type !== 'breakable' &&
+    def.type !== 'beam' &&
+    def.type !== 'lens'
   )
     setComp(state.entities, id, 'interactable', { kind });
   return id;
@@ -249,6 +260,7 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   const def = f ? FIXTURES[f.kind] : undefined;
   if (!f || !def) return;
   if (def.bell) return ringBell(state, who, id);
+  if (def.fires) return fire(state, who, id, def.fires.dir);
   if (def.latch && f.open) return;
   if (def.needs && pointsOf(state, who, def.needs.skill) < def.needs.points) {
     emit(state.events, { type: 'doorLocked', id, who, key: def.needs.skill });
@@ -258,6 +270,47 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   // The sluice holds the water for a turn from now. It latches: once a visit.
   if (def.sluice && f.open) f.until = state.worldTick + SLUICE_HOLD_TICKS;
   emit(state.events, { type: 'switchChanged', id, on: f.open });
+}
+
+/** Looses a bolt thrower's shot. It strikes creatures like an arrow and breaks a target it reaches. */
+function fire(state: SimState, who: EntityId, id: EntityId, dir: 0 | 2 | 4 | 6): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const p = getComp(state.entities, id, 'pos');
+  if (!f || !p || f.open) return;
+  f.open = true;
+  f.until = state.worldTick + BOLT.ticks;
+  const step = dirStep(dir);
+  const shot = spawn(state.entities);
+  setComp(state.entities, shot, 'pos', {
+    x: p.x + step.x * px(TILE),
+    y: p.y - px(TILE / 2) + step.y * px(TILE),
+  });
+  setComp(state.entities, shot, 'projectile', {
+    owner: who,
+    team: 0,
+    vx: step.x * px(BOLT.speed),
+    vy: step.y * px(BOLT.speed),
+    ttl: BOLT.ttl,
+    power: BOLT.power,
+    mult: BOLT.mult,
+    stagger: BOLT.stagger,
+    knock: 0,
+    element: 'physical',
+    bolt: true,
+  });
+  emit(state.events, { type: 'switchChanged', id, on: true });
+  emit(state.events, { type: 'projectileLaunched', id: shot, owner: who });
+}
+
+/** Bolt throwers draw themselves again. */
+function redraw(state: SimState): void {
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    if (!f?.open || !FIXTURES[f.kind]?.fires || (f.until ?? 0) > state.worldTick) continue;
+    f.open = false;
+    delete f.until;
+    emit(state.events, { type: 'switchChanged', id, on: false });
+  }
 }
 
 /**
@@ -505,18 +558,39 @@ function useWaystone(state: SimState, who: EntityId, id: EntityId): void {
   emit(state.events, { type: 'waystoneSet', id, who });
 }
 
-/** Pushes a block one tile along the avatar's facing, if the way is clear and not an exit. */
+/** The furthest a rolling cart goes in one push, in tiles. */
+const ROLL_TILES = 32;
+
+/**
+ * Pushes a block one tile along the avatar's facing, if the way is clear and not an exit. A cart
+ * rolls on until the next tile is not clear.
+ */
 function pushBlock(state: SimState, who: EntityId, id: EntityId): void {
   const a = getComp(state.entities, who, 'avatar');
   const p = getComp(state.entities, id, 'pos');
+  const f = getComp(state.entities, id, 'fixture');
+  if (!a || !p) return;
+  const dir = dirStep(a.facing);
+  const most = f && FIXTURES[f.kind]?.rolls ? ROLL_TILES : 1;
+  let moved = 0;
+  while (moved < most) {
+    const nx = p.x + dir.x * px(W.blockStep);
+    const ny = p.y + dir.y * px(W.blockStep);
+    if (!blockFits(state, id, nx, ny)) break;
+    p.x = nx;
+    p.y = ny;
+    moved++;
+  }
+  if (moved > 0) emit(state.events, { type: 'blockPushed', id });
+}
+
+/** Whether a block may stand at a spot: clear of walls and bodies, and not by a way in or out. */
+function blockFits(state: SimState, id: EntityId, nx: number, ny: number): boolean {
   const body = getComp(state.entities, id, 'body');
-  if (!a || !p || !body) return;
-  const f = dirStep(a.facing);
-  const nx = p.x + f.x * px(W.blockStep);
-  const ny = p.y + f.y * px(W.blockStep);
+  if (!body) return false;
   const box: Box = { x: nx - body.w / 2, y: ny - body.h, w: body.w, h: body.h };
-  if (state.world && overlapsSolid(state.world, box)) return;
-  for (const other of solidBodies(state, id)) if (overlap(box, other)) return;
+  if (state.world && overlapsSolid(state.world, box)) return false;
+  for (const other of solidBodies(state, id)) if (overlap(box, other)) return false;
   const clear = px(W.blockPortalClear);
   for (const pid of query(state.entities, 'fixture', 'pos')) {
     const pf = getComp(state.entities, pid, 'fixture');
@@ -525,11 +599,9 @@ function pushBlock(state: SimState, who: EntityId, id: EntityId): void {
     const pp = getComp(state.entities, pid, 'pos');
     if (!pp) continue;
     if (Math.abs(pp.x - nx) < clear && Math.abs(pp.y - body.h / 2 - (ny - body.h / 2)) < clear)
-      return;
+      return false;
   }
-  p.x = nx;
-  p.y = ny;
-  emit(state.events, { type: 'blockPushed', id });
+  return true;
 }
 
 /** The context button on a fixture in front of the avatar. Does nothing for anything else. */
@@ -650,14 +722,17 @@ export function fixturesSystem(state: SimState): void {
   const creatures = query(state.entities, 'ai', 'fighter', 'pos').filter(
     (id) => getComp(state.entities, id, 'fighter')?.state !== 'dead',
   );
+  redraw(state);
   const pressedKinds = new Set<string>();
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
     const p = getComp(state.entities, id, 'pos');
     if (!f || !def || !p) continue;
-    // A switch that is on counts as a pressed plate of its own kind.
-    if (def.type === 'switch' && f.open) pressedKinds.add(f.kind);
+    // A switch that is on counts as a pressed plate of its own kind, and so does a lit lens or a
+    // burning torch. A bolt thrower does its work with its bolt.
+    if (def.type === 'switch' && f.open && !def.fires) pressedKinds.add(f.kind);
+    if ((def.type === 'lens' || def.type === 'torch') && f.open) pressedKinds.add(f.kind);
     // So does a broken breakable: a target shot down in the Hollow Oak lowers its bridge.
     if (def.type === 'breakable' && f.open) pressedKinds.add(f.kind);
     if (def.type === 'plate') {

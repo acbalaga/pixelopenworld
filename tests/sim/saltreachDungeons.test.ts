@@ -68,7 +68,6 @@ function room(id: string): {
   run: (n: number) => void;
 } {
   const s = createDemoState(11, 0, 'slice');
-  const spec = MERROW_BUILT.spec.rooms.find((r) => r.id === id)!;
   const stamp = MERROW_BUILT.def.rooms.find((r) => r.id === id)!.stamp;
   const r = resolveStamp(stamp);
   const o = MERROW_BUILT.roomOrigin(id);
@@ -83,7 +82,7 @@ function room(id: string): {
         : Solid.Full;
     },
   };
-  for (const ob of spec.objects ?? []) {
+  for (const ob of stamp.objects ?? []) {
     if (!FIXTURES[ob.kind]) continue;
     spawnFixture(s, ob.kind, o.x + ob.x, o.y + ob.y);
   }
@@ -133,7 +132,7 @@ describe('the Merrow: decks', () => {
     expect(side(s, deck)).toBe('level');
     expect(isOpen(s, at('fixture.mr_gate_a'))).toBe(false);
     // Cross to the starboard half, below the barrel's row: the same weight tips it that way.
-    stand(s, me, ...regionTile('m2', 10, 6));
+    stand(s, me, ...regionTile('m2', 9, 8));
     run(400);
     expect(side(s, deck)).toBe('starboard');
     expect(isOpen(s, at('fixture.mr_plate_a'))).toBe(true);
@@ -150,7 +149,7 @@ describe('the Merrow: decks', () => {
     expect(isOpen(s, at('fixture.mr_gate_b2'))).toBe(false);
     // Cut the port line and cross to the starboard half: the deck goes that way, barrel with it.
     getComp(s.entities, at('fixture.mr_line_b1'), 'fixture')!.open = true;
-    stand(s, me, ...regionTile('m3', 13, 8));
+    stand(s, me, ...regionTile('m3', 9, 11));
     run(600);
     expect(side(s, deck)).toBe('starboard');
     expect(isOpen(s, at('fixture.mr_gate_b2'))).toBe(true);
@@ -160,12 +159,12 @@ describe('the Merrow: decks', () => {
     const { s, me, at, run } = room('m4');
     const deck = at('fixture.mr_deck_c');
     const captain = spawnCreature(s, 'creature.drowned_captain', 0, 0);
-    const [x, y] = regionTile('m4', 12, 8);
+    const [x, y] = regionTile('m4', 7, 8);
     const p = getComp(s.entities, captain, 'pos')!;
     p.x = px(x * TILE + 8);
     p.y = px(y * TILE + 15);
     // You on the starboard half, the captain on the port: 13 against 14, level.
-    stand(s, me, ...regionTile('m4', 20, 10));
+    stand(s, me, ...regionTile('m4', 13, 10));
     run(10);
     expect(side(s, deck)).toBe('level');
     expect(getComp(s.entities, captain, 'fighter')!.state).not.toBe('stagger');
@@ -193,7 +192,7 @@ describe('the Merrow: decks', () => {
     const barrel = at('fixture.mr_barrel_c');
     run(200);
     expect(side(s, deck)).toBe('port');
-    expect(tile(s, barrel)).toBeLessThan(regionTile('m5', 3, 0)[0]);
+    expect(tile(s, barrel)).toBeLessThan(regionTile('m5', 2, 0)[0]);
     // The barrels come from Port Brine. A hatch takes one each and uses it up.
     addItem(getComp(s.entities, me, 'inventory')!, 'item.ballast_barrel', 2);
     const bag = (): number =>
@@ -312,9 +311,9 @@ describe('the Tidewell: tide gates', () => {
     const edge = TIDEWELL_BUILT.def.edges.find((e) => e.from === 't3' && e.to === 't4');
     expect(edge).toBeDefined();
     // Nothing gates the sump's door: it is a plain wall gap, and its water is swum.
-    const gated = TIDEWELL_BUILT.spec.rooms
+    const gated = TIDEWELL_BUILT.def.rooms
       .find((r) => r.id === 't3')!
-      .objects!.filter((o) => FIXTURES[o.kind]?.tideGate)
+      .stamp.objects!.filter((o) => FIXTURES[o.kind]?.tideGate)
       .map((o) => o.kind);
     expect(gated.sort()).toEqual(['fixture.tdw_gate_lowest', 'fixture.tdw_gate_low'].sort());
   });

@@ -4,12 +4,26 @@
  * in the rock under the region (chunk rows 14 and 15, columns 7 to 11). Each has a mouth in the open
  * world, an exit back to it and a chest. Built with `defineDungeon`, as Dawnmeadow's are.
  *
- * Each is its idea as far as the rules reach. A tamed creature that sniffs out the Burrow Maze, and
- * spores that confuse, have no rule yet: the PR lists them as follow-ups.
+ * Redrawn as places of their own in POW-M8-12.
  */
-import type { FixtureDef } from '../fixtures';
-import { defineDungeon, type RoomSpec } from './build';
-import type { DungeonEdge } from './types';
+import { miniMaker } from './miniKit';
+import {
+  basket,
+  bell,
+  block,
+  chest,
+  flood,
+  gate,
+  lever,
+  plate,
+  reading,
+  rung,
+  skilled,
+  tablet,
+  torch,
+  vent,
+  waylight,
+} from './parts';
 
 export const WW_MINI_CELL = 16;
 export const WW_MINI_ORIGIN = { x: 7 * 32, y: 14 * 32 } as const;
@@ -41,392 +55,533 @@ export const wwMouthPortal = (n: string): { x: number; y: number } => {
   return { x: m.x + 1, y: m.y + 1 };
 };
 
-const column = (x: number, y0: number, y1: number): [number, number][] =>
-  Array.from({ length: y1 - y0 + 1 }, (_v, i) => [x, y0 + i]);
-const row = (y: number, x0: number, x1: number): [number, number][] =>
-  Array.from({ length: x1 - x0 + 1 }, (_v, i) => [x0 + i, y]);
+const mini = miniMaker({ id: 'whisperwood', origin: () => WW_MINI_ORIGIN, mouth: wwMouthPortal });
 
-const chest = (
-  dungeon: string,
-  kind: string,
-  loot: NonNullable<FixtureDef['loot']>,
-  extra: Partial<FixtureDef> = {},
-): FixtureDef => ({
-  kind,
-  type: 'chest',
-  dungeon,
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...extra,
-});
-
-const open = (
-  from: string,
-  to: string,
-  at: [number, number],
-  arrive: [number, number],
-  extra: Partial<DungeonEdge> = {},
-): DungeonEdge => ({
-  from,
-  to,
-  kind: 'open',
-  at: { x: at[0], y: at[1] },
-  arrive: { x: arrive[0], y: arrive[1] },
-  ...extra,
-});
-
-interface MiniDef {
-  /** `wm1`. */
-  n: string;
-  rooms: readonly RoomSpec[];
-  edges: readonly DungeonEdge[];
-  parts?: readonly FixtureDef[];
-  skills?: readonly string[];
-  minutes?: number;
-  exit: { x: number; y: number };
-}
-
-function mini(d: MiniDef) {
-  return defineDungeon({
-    id: `dungeon.${d.n}`,
-    prefix: d.n,
-    origin: WW_MINI_ORIGIN,
-    cell: WW_MINI_CELL,
-    rooms: d.rooms,
-    edges: d.edges,
-    mouth: {
-      at: wwMouthPortal(d.n),
-      exit: d.exit,
-      kind: `fixture.${d.n}_mouth`,
-      exitKind: `fixture.${d.n}_exit`,
-    },
-    def: {
-      skills: d.skills ?? [],
-      entrance: (d.rooms[0] as RoomSpec).id,
-      region: 'whisperwood',
-      estMinutes: d.minutes ?? 8,
-      mini: true,
-    },
-    parts: d.parts ?? [],
-  });
-}
-
-const room = (
-  id: string,
-  col: number,
-  rowN: number,
-  w: number,
-  h: number,
-  more: Partial<RoomSpec> = {},
-): RoomSpec => ({ id, col, row: rowN, w, h, ...more });
-
-const vent = (kind: string, damage = 45): FixtureDef => ({
-  kind,
-  type: 'vent',
-  sprite: 'prop.plate',
-  vent: { radius: 32, telegraph: 45, active: 12, period: 150, damage },
-});
-
-// ---- wm1 Lantern Hollow Cellar: Nutcache Squirrels have the inn's stores. Chase them down. ----
-const WM1 = 'dungeon.wm1';
+// ---- wm1 Lantern Hollow Cellar: squirrels have the inn's stores, and the roots have the doors. ----
 const wm1 = mini({
   n: 'wm1',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('c1', 0, 0, 14, 10, {
-      walls: [...column(5, 1, 3), ...column(9, 5, 8)],
-      objects: [
-        { x: 3, y: 3, kind: 'spawner.wdg_nutcache_squirrel' },
-        { x: 11, y: 6, kind: 'spawner.wdg_nutcache_squirrel' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('c2', 1, 0, 12, 8, {
-      objects: [
-        { x: 4, y: 3, kind: 'spawner.wdg_nutcache_squirrel' },
-        { x: 8, y: 3, kind: 'fixture.wm1_chest' },
-      ],
-    }),
-  ],
-  edges: [open('c1', 'c2', [12, 4], [1, 4])],
+  maps: {
+    c1: [
+      '#############',
+      '####..A..####',
+      '######.######',
+      '######h######',
+      '##.........##',
+      '#.o.....k.o.#',
+      '#...........#',
+      '###g#####.###',
+      '#....##.....#',
+      '#.m..##...l.#',
+      '#o..o##.....#',
+      '#######..X.##',
+      '#############',
+    ],
+    c2: [
+      '###########',
+      '##o.....t##',
+      '#...n.n..t#',
+      '#....c....#',
+      '#.k.....k.#',
+      '##..k....##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { c1: [0, 0], c2: [1, 0] },
+  keys: { o: 'casks', t: 'shelf', n: 'nest', k: 'spawner.wdg_nutcache_squirrel', c: '+chest' },
+  rooms: { c1: { keys: { l: '+root_a', g: '+gate_a', m: '+root_b', h: '+gate_b' } } },
+  ways: [['c1', 'c2', 'A']],
   parts: [
-    chest(WM1, 'fixture.wm1_chest', { items: [{ item: 'item.honey_cake', qty: 2 }], coin: 40 }),
+    // The near knot frees the side store, and the knot in there frees the way down.
+    lever('wm1_root_a', { latch: true }),
+    gate('wm1_gate_a', 'wm1_root_a'),
+    lever('wm1_root_b', { latch: true }),
+    gate('wm1_gate_b', 'wm1_root_b'),
+    chest('dungeon.wm1', 'wm1_chest', { items: [{ item: 'item.honey_cake', qty: 2 }], coin: 40 }),
   ],
 });
 
-// ---- wm2 Sawpit Tunnels: props that give way. Prop the roof (Woodworking) or run under it. ----
-const WM2 = 'dungeon.wm2';
+// ---- wm2 Sawpit Tunnels: a roof that comes down, until a log stands under it. ----
 const wm2 = mini({
   n: 'wm2',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('p1', 2, 0, 14, 10, {
-      objects: [
-        { x: 4, y: 4, kind: 'fixture.wm2_rubble' },
-        { x: 9, y: 3, kind: 'fixture.wm2_rubble' },
-        { x: 2, y: 7, kind: 'fixture.wm2_prop' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('p2', 3, 0, 14, 10, {
-      // A side gallery the props keep up: open once the roof is propped.
-      walls: [...row(5, 1, 8), ...column(8, 1, 2), [8, 4]],
-      objects: [
-        { x: 6, y: 7, kind: 'fixture.wm2_rubble' },
-        { x: 8, y: 3, kind: 'fixture.wm2_gate' },
-        { x: 4, y: 2, kind: 'fixture.wm2_chest_side' },
-        { x: 11, y: 3, kind: 'spawner.wdg_root_weasel' },
-        { x: 11, y: 7, kind: 'fixture.wm2_chest' },
-      ],
-    }),
-  ],
-  edges: [open('p1', 'p2', [12, 5], [1, 7])],
+  maps: {
+    p1: [
+      '#############',
+      '#####.A.#####',
+      '####.....####',
+      '###T..v..T###',
+      '###.v...v.###',
+      '###...v...###',
+      '##.........##',
+      '#..T.....T..#',
+      '#...........#',
+      '#.p..K..e...#',
+      '#.........z.#',
+      '##....X....##',
+      '#############',
+    ],
+    p2: [
+      '#############',
+      '#..y..#...T.#',
+      '#.....#..c..#',
+      '#.T.T.#.....#',
+      '###g###..v..#',
+      '#...........#',
+      '#....b.v..k.#',
+      '#.T.......T.#',
+      '##.........##',
+      '###...A...###',
+      '#############',
+    ],
+  },
+  cells: { p1: [2, 0], p2: [3, 0] },
+  keys: { T: 'prop', K: 'stump', v: '+rubble', c: '+chest', k: 'spawner.wdg_root_weasel' },
+  rooms: {
+    p1: { keys: { p: '+notch', e: '+log' }, extra: { reset: true } },
+    p2: { keys: { b: '+prop', g: '+gate', y: '+chest_side' } },
+  },
+  ways: [['p1', 'p2', 'A']],
   parts: [
-    vent('fixture.wm2_rubble'),
-    {
-      kind: 'fixture.wm2_prop',
-      type: 'switch',
-      sprite: 'prop.plate',
-      size: 12,
-      latch: true,
-      needs: { skill: 'skill.woodworking', points: 15 },
-    },
-    {
-      kind: 'fixture.wm2_gate',
-      type: 'gate',
-      sprite: 'prop.gate',
-      size: 16,
-      plate: 'fixture.wm2_prop',
-    },
-    chest(WM2, 'fixture.wm2_chest', { items: [{ item: 'item.ash_plank', qty: 3 }], coin: 35 }),
-    chest(WM2, 'fixture.wm2_chest_side', {
+    vent('wm2_rubble', '', {
+      radius: 32,
+      telegraph: 45,
+      active: 12,
+      period: 150,
+      damage: 45,
+      damper: 'fixture.wm2_notch',
+    }),
+    plate('wm2_notch'),
+    block('wm2_log', 'dungeon.wm2.p1', 'wm2_notch'),
+    // A side gallery a carpenter can shore up.
+    skilled('wm2_prop', 'woodworking', 15),
+    gate('wm2_gate', 'wm2_prop'),
+    chest('dungeon.wm2', 'wm2_chest', { items: [{ item: 'item.ash_plank', qty: 3 }], coin: 35 }),
+    chest('dungeon.wm2', 'wm2_chest_side', {
       items: [{ item: 'item.ash_plank', qty: 4 }],
       coin: 30,
     }),
   ],
 });
 
-// ---- wm3 Owl Tower: a ruined watchtower full of nests, a floor at a time. ----
-const WM3 = 'dungeon.wm3';
+// ---- wm3 Owl Tower: the floors have fallen through, and the ways over are drawn up. ----
 const wm3 = mini({
   n: 'wm3',
-  exit: { x: 5, y: 8 },
-  rooms: [
-    room('f1', 4, 0, 12, 10, {
-      objects: [{ x: 4, y: 3, kind: 'spawner.wdg_hollow_owl' }],
-      extra: { start: { x: 5, y: 7 } },
-    }),
-    room('f2', 5, 0, 12, 10, {
-      walls: row(5, 1, 7),
-      objects: [
-        { x: 3, y: 3, kind: 'spawner.wdg_hollow_owl' },
-        { x: 9, y: 7, kind: 'spawner.wdg_hollow_owl' },
-      ],
-    }),
-    room('f3', 6, 0, 12, 8, {
-      objects: [
-        { x: 5, y: 3, kind: 'fixture.wm3_chest' },
-        { x: 8, y: 5, kind: 'fixture.rest_point' },
-      ],
-    }),
+  maps: {
+    f1: [
+      '#############',
+      '###.A.....###',
+      '##.........##',
+      '#....___..n.#',
+      '#..._____...#',
+      '#...__O__...#',
+      '#.n._____...#',
+      '#....___....#',
+      '##.........##',
+      '###...X...###',
+      '#############',
+    ],
+    f2: [
+      '#############',
+      '##.B.#.....##',
+      '#....#..b...#',
+      '#..n.#.....n#',
+      '#....#......#',
+      '#__h_____g__#',
+      '#__._____.__#',
+      '#...........#',
+      '#.a......k..#',
+      '##....n....##',
+      '####A......##',
+      '#############',
+    ],
+    f3: [
+      '###########',
+      '##n.....n##',
+      '#....c....#',
+      '#__.....__#',
+      '#__.....r_#',
+      '##..B....##',
+      '###########',
+    ],
+  },
+  cells: { f1: [4, 0], f2: [5, 0], f3: [6, 0] },
+  keys: { n: 'nest', c: '+chest', k: 'spawner.wdg_hollow_owl' },
+  rooms: { f2: { keys: { a: '+chain_a', g: '+bridge_a', b: '+chain_b', h: '+bridge_b' } } },
+  ways: [
+    ['f1', 'f2', 'A'],
+    ['f2', 'f3', 'B'],
   ],
-  edges: [open('f1', 'f2', [10, 1], [10, 8]), open('f2', 'f3', [1, 1], [1, 6])],
   parts: [
-    chest(WM3, 'fixture.wm3_chest', { items: [{ item: 'item.crow_feather', qty: 4 }], coin: 45 }),
+    // The first chain lets down the far bridge. The second hangs over there, for the near one.
+    lever('wm3_chain_a', { latch: true }),
+    gate('wm3_bridge_a', 'wm3_chain_a'),
+    lever('wm3_chain_b', { latch: true }),
+    gate('wm3_bridge_b', 'wm3_chain_b'),
+    chest('dungeon.wm3', 'wm3_chest', { items: [{ item: 'item.crow_feather', qty: 4 }], coin: 45 }),
   ],
 });
 
-// ---- wm4 Sunken Boathouse: the inner slip is dry only while the lake is down. ----
-const WM4 = 'dungeon.wm4';
+// ---- wm4 Sunken Boathouse: a raft out to the wheel, and a dry slip to walk back on. ----
 const wm4 = mini({
   n: 'wm4',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('b1', 7, 0, 14, 10, {
-      walls: [...column(10, 1, 3), ...column(10, 5, 8)],
-      objects: [
-        { x: 4, y: 3, kind: 'spawner.wdg_pale_crayfish' },
-        { x: 10, y: 4, kind: 'fixture.wm4_water' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('b2', 8, 0, 12, 10, {
-      objects: [
-        { x: 4, y: 4, kind: 'spawner.wdg_mire_toad' },
-        { x: 6, y: 3, kind: 'fixture.wm4_chest' },
-      ],
-    }),
-  ],
-  edges: [open('b1', 'b2', [12, 4], [1, 4])],
+  maps: {
+    b1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '##...k.....##',
+      '#~~~~s..~~w.#',
+      '#~~~~...t...#',
+      '#~~~~...~~f.#',
+      '#...........#',
+      '#.o.......N.#',
+      '####..X..####',
+      '#############',
+    ],
+    b2: [
+      '###########',
+      '##...c...##',
+      '#.o.....o.#',
+      '#~~.....~~#',
+      '#~~~...~~~#',
+      '#~~~.k.~~~#',
+      '#~~.....~~#',
+      '#.N.......#',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { b1: [7, 0], b2: [8, 0] },
+  keys: { o: 'crates', N: 'netrack', c: '+chest' },
+  rooms: {
+    b1: {
+      keys: {
+        g: '+water',
+        w: '+wheel',
+        s: '+slip',
+        t: '+slip_side',
+        f: '+raft',
+        k: 'spawner.wdg_pale_crayfish',
+      },
+    },
+    b2: { keys: { k: 'spawner.wdg_mire_toad' } },
+  },
+  ways: [['b1', 'b2', 'A']],
   parts: [
-    { kind: 'fixture.wm4_water', type: 'gate', sprite: 'prop.gate', size: 16, tide: 'low' },
-    chest(WM4, 'fixture.wm4_chest', { items: [{ item: 'item.fish_river', qty: 3 }], coin: 45 }),
+    // The lake's own ebb lifts it too, but the wheel saves the wait.
+    gate('wm4_water', undefined, { tide: 'low', tideHold: 'fixture.wm4_wheel' }),
+    lever('wm4_wheel'),
+    flood('wm4_slip', 'wm4_wheel', 'low', 3, 3),
+    flood('wm4_slip_side', 'wm4_wheel', 'low', 2, 1),
+    flood('wm4_raft', 'wm4_wheel', 'high', 2, 1),
+    chest('dungeon.wm4', 'wm4_chest', { items: [{ item: 'item.fish_river', qty: 3 }], coin: 45 }),
   ],
 });
 
-// ---- wm5 Fungus Gallery: dark, spore clouds that burst, and glowcaps that light the way. ----
-const WM5 = 'dungeon.wm5';
+// ---- wm5 Fungus Gallery: dark, with spores that burst, and three great caps that wake in turn. ----
+const cap = (n: 1 | 2 | 3) =>
+  bell(`wm5_cap_${n}`, 'wm5_caps', n, { sprite: 'prop.dg_greatcap', glows: true });
 const wm5 = mini({
   n: 'wm5',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('g1', 9, 0, 14, 10, {
-      objects: [
-        { x: 7, y: 2, kind: 'fixture.torch' },
-        { x: 4, y: 5, kind: 'fixture.wm5_spores' },
-        { x: 10, y: 4, kind: 'spawner.wdg_sporeling' },
-        { x: 12, y: 5, kind: 'spawner.wdg_sporeling' },
-      ],
-      extra: { dark: true, start: { x: 7, y: 7 } },
-    }),
-    room('g2', 0, 1, 12, 10, {
-      objects: [
-        { x: 3, y: 2, kind: 'fixture.torch' },
-        { x: 7, y: 5, kind: 'fixture.wm5_spores' },
-        { x: 9, y: 3, kind: 'spawner.wdg_fogcap' },
-        { x: 6, y: 7, kind: 'fixture.wm5_chest' },
-      ],
+  maps: {
+    // Each great cap grows as many small ones round it as its place in the order.
+    g1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '##.........##',
+      '#.xi.....i..#',
+      '#...v...iyi.#',
+      '#.....v.....#',
+      '#..i........#',
+      '#.iwi..v.P..#',
+      '##........###',
+      '###...X...###',
+      '#############',
+    ],
+    g2: [
+      '###########',
+      '#P...c...P#',
+      '#.........#',
+      '#..v...v..#',
+      '#P.......a#',
+      '#....v..k.#',
+      '#a..l.....#',
+      '##.......##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { g1: [9, 0], g2: [0, 1] },
+  keys: { i: 'tile.dg_l_glowcap', v: '+spores', P: 'glowtree', a: 'agaric' },
+  rooms: {
+    g1: {
+      keys: { x: '+cap_1', w: '+cap_2', y: '+cap_3', g: '+roots' },
       extra: { dark: true },
-    }),
-  ],
-  edges: [open('g1', 'g2', [11, 8], [10, 1])],
+    },
+    g2: {
+      keys: { l: '+cap_low', k: 'spawner.wdg_fogcap', c: '+chest' },
+      extra: { dark: true },
+    },
+  },
+  ways: [['g1', 'g2', 'A']],
   parts: [
-    vent('fixture.wm5_spores', 35),
-    chest(WM5, 'fixture.wm5_chest', {
-      items: [{ item: 'item.potion_focus', qty: 1 }],
-      coin: 45,
+    vent('wm5_spores', '_spore', {
+      radius: 32,
+      telegraph: 45,
+      active: 12,
+      period: 150,
+      damage: 35,
     }),
+    cap(1),
+    cap(2),
+    cap(3),
+    gate('wm5_roots', 'wm5_cap_3'),
+    { ...waylight('wm5_cap_low'), sprite: 'prop.dg_greatcap' },
+    chest('dungeon.wm5', 'wm5_chest', { items: [{ item: 'item.potion_focus', qty: 1 }], coin: 45 }),
   ],
 });
 
-// ---- wm6 Beetle Mound: Barkback Beetles guard the mound. Lure them off with something sweet. ----
-const WM6 = 'dungeon.wm6';
+// ---- wm6 Beetle Mound: the wax door wants weight. A beetle will do, or a log. ----
 const wm6 = mini({
   n: 'wm6',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('m1', 1, 1, 14, 10, {
-      objects: [
-        { x: 4, y: 3, kind: 'spawner.wdg_barkback_beetle' },
-        { x: 10, y: 5, kind: 'spawner.wdg_barkback_beetle' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('m2', 2, 1, 12, 10, {
-      objects: [
-        { x: 4, y: 4, kind: 'spawner.wdg_barkback_beetle' },
-        { x: 8, y: 6, kind: 'fixture.wm6_chest' },
-      ],
-    }),
-  ],
-  edges: [open('m1', 'm2', [12, 4], [1, 4])],
+  maps: {
+    m1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '##.........##',
+      '#..k..p..k..#',
+      '#......K....#',
+      '#.K.......K.#',
+      '#......e....#',
+      '#..........K#',
+      '##z........##',
+      '####..X..####',
+      '#############',
+    ],
+    m2: [
+      '###########',
+      '##.m.c.m.##',
+      '#.........#',
+      '#m...k...m#',
+      '#.........#',
+      '#..K...K..#',
+      '##.......##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { m1: [1, 1], m2: [2, 1] },
+  keys: { K: 'rootcoil', m: 'eggs', k: 'spawner.wdg_barkback_beetle', c: '+chest' },
+  rooms: { m1: { keys: { p: '+plate', g: '+gate', e: '+log' }, extra: { reset: true } } },
+  ways: [['m1', 'm2', 'A']],
   parts: [
-    chest(WM6, 'fixture.wm6_chest', { items: [{ item: 'item.bone_shard', qty: 3 }], coin: 40 }),
+    plate('wm6_plate', ['creature', 'block']),
+    gate('wm6_gate', 'wm6_plate'),
+    block('wm6_log', 'dungeon.wm6.m1', 'wm6_gate'),
+    chest('dungeon.wm6', 'wm6_chest', { items: [{ item: 'item.bone_shard', qty: 3 }], coin: 40 }),
   ],
 });
 
-// ---- wm7 The Burrow Maze: a Moss Deer warren under a hill, all turns. ----
-const WM7 = 'dungeon.wm7';
+// ---- wm7 The Burrow Maze: a Moss Deer warren, all turns. The knot at its heart lets the roots go. ----
 const wm7 = mini({
   n: 'wm7',
-  exit: { x: 7, y: 8 },
+  maps: {
+    r1: [
+      '#############',
+      '#.A.#...#.D.#',
+      '#...#.#.#...#',
+      '##.##.#.##.##',
+      '#...#.#.#...#',
+      '#.#.#.#.#.#.#',
+      '#.#...#...#.#',
+      '#.###.#.###.#',
+      '#...#...#...#',
+      '###.##.##.###',
+      '#.....k.....#',
+      '#####.X.#####',
+      '#############',
+    ],
+    r2: [
+      '#############',
+      '#.C.#.......#',
+      '#...#.#.###.#',
+      '##g##.#.#...#',
+      '#...#.#.#.#.#',
+      '#.#.#.#.#.#.#',
+      '#.#...#.#.#.#',
+      '#.#####.#.#.#',
+      '#...#.n.#.#.#',
+      '#...#.l.#...#',
+      '#.A.#...#.D.#',
+      '#############',
+    ],
+    r3: [
+      '###########',
+      '##K.....K##',
+      '#....c....#',
+      '#.........#',
+      '#.k.....k.#',
+      '##.......##',
+      '###..C..###',
+      '###########',
+    ],
+  },
+  cells: { r1: [3, 1], r2: [4, 1], r3: [5, 1] },
+  keys: { n: 'nest', K: 'rootcoil', k: 'spawner.wdg_moss_deer', c: '+chest' },
+  rooms: { r2: { keys: { l: '+knot', g: '+roots' } } },
   minutes: 10,
-  rooms: [
-    room('r1', 3, 1, 14, 10, {
-      walls: [...row(4, 1, 9), ...row(6, 4, 12)],
-      objects: [{ x: 11, y: 2, kind: 'spawner.wdg_moss_deer' }],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('r2', 4, 1, 14, 10, {
-      walls: [...column(4, 1, 6), ...column(8, 3, 8), ...column(11, 1, 5)],
-      objects: [{ x: 6, y: 4, kind: 'spawner.wdg_moss_deer' }],
-    }),
-    room('r3', 5, 1, 12, 8, {
-      objects: [
-        { x: 6, y: 3, kind: 'fixture.wm7_chest' },
-        { x: 3, y: 5, kind: 'spawner.wdg_root_weasel' },
-      ],
-    }),
+  ways: [
+    ['r1', 'r2', 'A'],
+    ['r1', 'r2', 'D'],
+    ['r2', 'r3', 'C'],
   ],
-  edges: [open('r1', 'r2', [2, 1], [2, 8]), open('r2', 'r3', [12, 1], [10, 6])],
   parts: [
-    chest(WM7, 'fixture.wm7_chest', { items: [{ item: 'item.hide_rough', qty: 2 }], coin: 40 }),
+    lever('wm7_knot', { latch: true }),
+    gate('wm7_roots', 'wm7_knot'),
+    chest('dungeon.wm7', 'wm7_chest', { items: [{ item: 'item.hide_rough', qty: 2 }], coin: 40 }),
   ],
 });
 
-// ---- wm8 Smugglers' Stair: a cliff stair cave. The stair floods at high tide. ----
-const WM8 = 'dungeon.wm8';
+// ---- wm8 Smugglers' Stair: the stair floods, and the lamps that call the boat drain it. ----
+const signal = (n: 1 | 2 | 3) =>
+  bell(`wm8_lamp_${n}`, 'wm8_lamps', n, { sprite: 'prop.dg_lantern' });
 const wm8 = mini({
   n: 'wm8',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('t1', 6, 1, 14, 10, {
-      walls: [...column(10, 1, 3), ...column(10, 5, 8)],
-      objects: [
-        { x: 4, y: 3, kind: 'spawner.wdg_driftgull' },
-        { x: 6, y: 4, kind: 'spawner.wdg_driftgull' },
-        { x: 10, y: 4, kind: 'fixture.wm8_tide' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('t2', 7, 1, 12, 10, {
-      objects: [
-        { x: 4, y: 4, kind: 'spawner.wdg_pale_crayfish' },
-        { x: 8, y: 6, kind: 'fixture.wm8_chest' },
-      ],
-    }),
-  ],
-  edges: [open('t1', 't2', [12, 4], [1, 4])],
+  maps: {
+    t1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######t######',
+      '##.........##',
+      '#..k......s.#',
+      '#.Nx.....yL.#',
+      '#...........#',
+      '##..~~~~~..##',
+      '#...~~~~~...#',
+      '#.Cw......k.#',
+      '###...X...###',
+      '#############',
+    ],
+    t2: [
+      '###########',
+      '##...c...##',
+      '#.L.....L.#',
+      '#~~~~.~~~~#',
+      '#~~~~.~~~~#',
+      '#.........#',
+      '#..k...N..#',
+      '##.......##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { t1: [6, 1], t2: [7, 1] },
+  keys: { N: 'anchor', L: 'casks', C: 'coil', c: '+chest' },
+  rooms: {
+    t1: {
+      keys: {
+        t: '+tide',
+        s: '+board',
+        y: '+lamp_1',
+        w: '+lamp_2',
+        x: '+lamp_3',
+        k: 'spawner.wdg_driftgull',
+      },
+    },
+    t2: { keys: { k: 'spawner.wdg_pale_crayfish' } },
+  },
+  ways: [['t1', 't2', 'A']],
   parts: [
-    { kind: 'fixture.wm8_tide', type: 'gate', sprite: 'prop.gate', size: 16, tide: 'low' },
-    chest(WM8, 'fixture.wm8_chest', {
+    gate('wm8_tide', undefined, { tide: 'low', tideHold: 'fixture.wm8_lamp_3' }),
+    signal(1),
+    signal(2),
+    signal(3),
+    reading('wm8_board', 'board'),
+    chest('dungeon.wm8', 'wm8_chest', {
       items: [{ item: 'item.potion_health_s', qty: 2 }],
       coin: 60,
     }),
   ],
 });
 
-// ---- wm9 Hermit's Stump: Mother Agaric's cellar. Potions, and notes in a hand to puzzle out. ----
-const WM9 = 'dungeon.wm9';
+// ---- wm9 Hermit's Stump: Mother Agaric's kitchen. Her stove draws the bolt when it is hot. ----
 const wm9 = mini({
   n: 'wm9',
-  exit: { x: 7, y: 8 },
+  maps: {
+    a1: [
+      '###########',
+      '###..A..###',
+      '##.......##',
+      '#.t.....q.#',
+      '#.........#',
+      '#n...k....#',
+      '#.........#',
+      '#.t.....a.#',
+      '##.......##',
+      '####.X.####',
+      '###########',
+    ],
+    a2: [
+      '###########',
+      '####.B.####',
+      '#####.#####',
+      '#####g#####',
+      '##u......##',
+      '#o.......q#',
+      '#.........#',
+      '#...a..e..#',
+      '#n.......m#',
+      '#z.k....k.#',
+      '##...A...##',
+      '###########',
+    ],
+    a3: [
+      '#########',
+      '##.o.q.##',
+      '#.......#',
+      '#..bc...#',
+      '#.u...u.#',
+      '##.....##',
+      '###.B.###',
+      '#########',
+    ],
+  },
+  cells: { a1: [8, 1], a2: [9, 1], a3: [0, 2] },
+  keys: { t: 'table', q: 'shelf', a: 'vat', u: 'still' },
+  rooms: {
+    a1: { keys: { n: '+note_a', k: 'spawner.wdg_fogcap' } },
+    a2: {
+      keys: {
+        n: '+note_b',
+        m: '+note_c',
+        o: '+stove',
+        g: '+bolt',
+        e: '+coals',
+        k: 'spawner.wdg_sporeling',
+      },
+      extra: { reset: true },
+    },
+    // The locked book: read it (Deciphering).
+    a3: { keys: { b: '+book', c: '+chest', o: 'bookcase' } },
+  },
   minutes: 10,
-  rooms: [
-    room('a1', 8, 1, 14, 10, {
-      objects: [
-        { x: 3, y: 3, kind: 'fixture.wm9_note_a' },
-        { x: 10, y: 5, kind: 'spawner.wdg_fogcap' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('a2', 9, 1, 12, 10, {
-      objects: [
-        { x: 3, y: 3, kind: 'fixture.wm9_note_b' },
-        { x: 9, y: 3, kind: 'fixture.wm9_note_c' },
-        { x: 8, y: 6, kind: 'spawner.wdg_sporeling' },
-        { x: 10, y: 7, kind: 'spawner.wdg_sporeling' },
-      ],
-    }),
-    room('a3', 0, 2, 10, 8, {
-      objects: [
-        { x: 5, y: 3, kind: 'fixture.wm9_chest' },
-        // The locked book: read it (Deciphering).
-        { x: 3, y: 3, kind: 'fixture.wm9_book' },
-      ],
-    }),
+  ways: [
+    ['a1', 'a2', 'A'],
+    ['a2', 'a3', 'B'],
   ],
-  edges: [open('a1', 'a2', [12, 4], [1, 4]), open('a2', 'a3', [10, 6], [1, 4])],
   parts: [
-    ...['a', 'b', 'c'].map((k): FixtureDef => ({
-      kind: `fixture.wm9_note_${k}`,
-      type: 'tablet',
-      sprite: 'prop.tablet',
-      size: 12,
-    })),
-    { kind: 'fixture.wm9_book', type: 'tablet', sprite: 'prop.tablet', size: 12 },
-    chest(WM9, 'fixture.wm9_chest', {
+    ...['a', 'b', 'c'].map((n) => tablet(`wm9_note_${n}`)),
+    tablet('wm9_book'),
+    basket('wm9_coals', 'dungeon.wm9.a2', 'wm9_bolt'),
+    torch('wm9_stove'),
+    gate('wm9_bolt', 'wm9_stove'),
+    chest('dungeon.wm9', 'wm9_chest', {
       items: [
         { item: 'item.potion_health_s', qty: 2 },
         { item: 'item.potion_stamina', qty: 1 },
@@ -436,31 +591,52 @@ const wm9 = mini({
   ],
 });
 
-// ---- wm10 The Weeping Barrow: a grave mound sinking into the fen. Mending lays the dead. ----
-const WM10 = 'dungeon.wm10';
+// ---- wm10 The Weeping Barrow: a grave mound sinking into the fen. Lay the dead, or let the water out. ----
 const wm10 = mini({
   n: 'wm10',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('d1', 1, 2, 14, 10, {
-      objects: [
-        { x: 4, y: 3, kind: 'spawner.wdg_rootling' },
-        { x: 10, y: 4, kind: 'spawner.wdg_rootling' },
-      ],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('d2', 2, 2, 12, 10, {
-      // The inner grave, shut by the restless dead's roots until Mending lays them.
-      walls: [...row(5, 1, 5), ...row(5, 7, 10)],
-      objects: [
-        { x: 6, y: 5, kind: 'fixture.wm10_grave' },
-        { x: 6, y: 2, kind: 'fixture.wm10_chest' },
-        { x: 3, y: 7, kind: 'spawner.wdg_rootling' },
-      ],
-    }),
-  ],
-  edges: [open('d1', 'd2', [12, 4], [1, 7])],
+  maps: {
+    d1: [
+      '#############',
+      '#####.A.#####',
+      '###.......###',
+      '##..~~~~~..##',
+      '#..~~~~~~~..#',
+      '#.k~~.l.~~..#',
+      '#..~~...~~..#',
+      '#..~~~.~~~k.#',
+      '#.....e.....#',
+      '#.u.......u.#',
+      '##.........##',
+      '###z..X...###',
+      '#############',
+    ],
+    d2: [
+      '#############',
+      '##..t.c.t..##',
+      '#.b.......b.#',
+      '#.........f.#',
+      '######h###..#',
+      '#..u.....u..#',
+      '#...........#',
+      '#..b..k..b..#',
+      '#...........#',
+      '##.b.....b.##',
+      '###...A...###',
+      '#############',
+    ],
+  },
+  cells: { d1: [1, 2], d2: [2, 2] },
+  keys: { b: 'coffin', u: 'statue', k: 'spawner.wdg_rootling' },
+  rooms: {
+    d1: { pool: 'fen', keys: { l: '+chain', e: '+coffin' }, extra: { reset: true } },
+    d2: {
+      pool: 'fen',
+      keys: { h: '+grave', f: '+fen', c: '+chest', t: 'lamp' },
+    },
+  },
+  ways: [['d1', 'd2', 'A']],
   parts: [
+    // Roots over the inner grave. Mending lays the dead who hold them.
     {
       kind: 'fixture.wm10_grave',
       type: 'element',
@@ -468,79 +644,118 @@ const wm10 = mini({
       size: 16,
       onElement: { mending: 'open' },
     },
-    chest(WM10, 'fixture.wm10_chest', {
+    // Whoever has no Mending can drain the fen beside it, from the mere above.
+    lever('wm10_chain', { latch: true }),
+    flood('wm10_fen', 'wm10_chain', 'low', 2, 3, 'fen'),
+    block('wm10_coffin', 'dungeon.wm10.d1', 'wm10_chain'),
+    chest('dungeon.wm10', 'wm10_chest', {
       items: [{ item: 'item.essence_gale', qty: 1 }],
       coin: 55,
     }),
   ],
 });
 
-// ---- wm11 Wolf Den: a Fog Wolf den. Feed them and they let you be, or fight. ----
-const WM11 = 'dungeon.wm11';
+// ---- wm11 Wolf Den: in at the front through the pack, or up the rock and along the shelf behind it. ----
 const wm11 = mini({
   n: 'wm11',
-  exit: { x: 7, y: 8 },
-  rooms: [
-    room('n1', 3, 2, 14, 10, {
-      objects: [{ x: 10, y: 3, kind: 'spawner.wdg_fog_wolf' }],
-      extra: { start: { x: 7, y: 7 } },
-    }),
-    room('n2', 4, 2, 12, 10, {
-      objects: [
-        { x: 4, y: 3, kind: 'spawner.wdg_fog_wolf' },
-        { x: 8, y: 3, kind: 'spawner.wdg_fog_wolf' },
-        { x: 6, y: 7, kind: 'fixture.wm11_chest' },
-      ],
-    }),
+  maps: {
+    n1: [
+      '#############',
+      '#..A..###.D.#',
+      '#......##...#',
+      '#...k...##.##',
+      '##......##.##',
+      '#b......##h##',
+      '#.......#...#',
+      '#...........#',
+      '#...........#',
+      '##.b.......##',
+      '####..X..####',
+      '#############',
+    ],
+    n2: [
+      '############',
+      '#......b..##',
+      '#c.__......#',
+      '#..__..k...#',
+      '#..__......#',
+      '#..__.b..k.#',
+      '#..#.......#',
+      '#..#.k.....#',
+      '#..##....b.#',
+      '#.D###.A.###',
+      '############',
+    ],
+  },
+  cells: { n1: [3, 2], n2: [4, 2] },
+  keys: { b: 'ribs', k: 'spawner.wdg_fog_wolf', c: '+chest' },
+  rooms: { n1: { keys: { h: '+rung' } } },
+  ways: [
+    ['n1', 'n2', 'A'],
+    ['n1', 'n2', 'D'],
   ],
-  edges: [open('n1', 'n2', [12, 4], [1, 4])],
   parts: [
-    chest(WM11, 'fixture.wm11_chest', { items: [{ item: 'item.hide_rough', qty: 3 }], coin: 45 }),
+    rung('wm11_rung'),
+    chest('dungeon.wm11', 'wm11_chest', { items: [{ item: 'item.hide_rough', qty: 3 }], coin: 45 }),
   ],
 });
 
-// ---- wm12 Lookout Pine: up the pine's inside ladder. At the top, the way to the Fog Ring. ----
-const WM12 = 'dungeon.wm12';
+// ---- wm12 Lookout Pine: up the pine's inside. At the top, the way to the Fog Ring. ----
 /** Set by the chest at the top of the Lookout Pine: the key to the Fog Ring's hidden approach. */
 export const FOG_RING_KEY_FLAG = 'whisperwood.fog_ring_key';
 const wm12 = mini({
   n: 'wm12',
-  exit: { x: 5, y: 8 },
+  maps: {
+    l1: [
+      '###########',
+      '###..A..###',
+      '##.......##',
+      '#....n....#',
+      '#.........#',
+      '#.k.___...#',
+      '#...___...#',
+      '#.o.......#',
+      '##.....o.##',
+      '####.X.####',
+      '###########',
+    ],
+    l2: [
+      '###########',
+      '###..B..###',
+      '##.......##',
+      '#.........#',
+      '#_______h_#',
+      '#_______._#',
+      '#.........#',
+      '#....n....#',
+      '#_h_______#',
+      '#_._______#',
+      '##.......##',
+      '###..A..###',
+      '###########',
+    ],
+    l3: [
+      '###########',
+      '#__.....__#',
+      '#_...c..._#',
+      '#_.......r#',
+      '#_.......##',
+      '###..B..###',
+      '###########',
+    ],
+  },
+  cells: { l1: [5, 2], l2: [6, 2], l3: [7, 2] },
+  keys: { n: 'nest', o: 'barrel', k: 'spawner.wdg_hollow_owl', h: '+rung', c: '+chest' },
   skills: ['skill.athletics'],
-  rooms: [
-    room('l1', 5, 2, 12, 10, {
-      objects: [{ x: 4, y: 3, kind: 'spawner.wdg_hollow_owl' }],
-      extra: { start: { x: 5, y: 7 } },
-    }),
-    room('l2', 6, 2, 12, 10, {
-      // A climb: two rows of rungs (Athletics 15).
-      objects: [
-        ...Array.from({ length: 10 }, (_v, i) => ({ x: i + 1, y: 6, kind: 'fixture.wm12_rung' })),
-        ...Array.from({ length: 10 }, (_v, i) => ({ x: i + 1, y: 3, kind: 'fixture.wm12_rung' })),
-      ],
-    }),
-    room('l3', 7, 2, 12, 8, {
-      objects: [
-        { x: 6, y: 3, kind: 'fixture.wm12_chest' },
-        { x: 9, y: 5, kind: 'fixture.rest_point' },
-      ],
-    }),
-  ],
-  edges: [
-    open('l1', 'l2', [10, 1], [5, 8]),
-    open('l2', 'l3', [5, 1], [6, 6], { skill: 'skill.athletics' }),
+  ways: [
+    ['l1', 'l2', 'A'],
+    ['l2', 'l3', 'B', { skill: 'skill.athletics' }],
   ],
   parts: [
-    {
-      kind: 'fixture.wm12_rung',
-      type: 'ledge',
-      sprite: 'prop.block',
-      size: 12,
-      climb: { skill: 'skill.athletics', points: 15, stamina: 25 },
-    },
+    rung('wm12_rung'),
     chest(
-      WM12,
-      'fixture.wm12_chest',
+      'dungeon.wm12',
+      'wm12_chest',
       { items: [{ item: 'item.lantern_oil', qty: 2 }], coin: 50 },
       { setsFlag: FOG_RING_KEY_FLAG },
     ),

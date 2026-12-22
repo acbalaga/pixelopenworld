@@ -30,7 +30,7 @@ export interface Box {
 
 /** True for collision values that block walking. */
 export function blocks(v: number): boolean {
-  return v === Solid.Full || v === Solid.Water;
+  return v === Solid.Full || v === Solid.Water || v === Solid.Chasm;
 }
 
 /** True if the box overlaps any blocking tile. Edges are half open, so touching is not overlapping. */

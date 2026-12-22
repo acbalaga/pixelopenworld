@@ -263,15 +263,19 @@ describe('swimming', () => {
 });
 
 describe('the shallows bake', () => {
-  // The hash of every baked file of the region, taken before shallows existed (POW-M8-05 part A).
+  // The hash of every open world chunk of the region, taken before shallows existed (POW-M8-05 part
+  // A). The dungeons lie below row 12 and are drawn anew (POW-M8-12), so they are left out.
+  const DUNGEON_ROW = 12;
   const BEFORE: Record<string, string> = {
-    dawnmeadow: 'e56184c1bcfa994ca80b3a0674b59b529b1e3274637b9aad74227630c93bb968',
-    whisperwood: '7a2a80cc2d93bb3f4d181a8a4976cb9ec519d1a8e2873bfe5ce5530d83c6cb26',
+    dawnmeadow: 'f15d45f7e93743e9861e7766699824e20ed0821fc9d370013b8ed65117225254',
+    whisperwood: '9ef80ba8ae55e25a93a6a760a993dc3054b305b35fff8d1f658d41eaa9794938',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);
     const h = createHash('sha256');
     for (const k of [...files.keys()].sort()) {
+      const row = /chunk-\d+-(\d+)\.bin$/.exec(k)?.[1];
+      if (row === undefined || Number(row) >= DUNGEON_ROW) continue;
       h.update(k);
       h.update(files.get(k) as Uint8Array | string);
     }

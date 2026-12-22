@@ -54,7 +54,7 @@ export function chunkKeyOfTile(tx: number, ty: number): string {
 }
 
 /** What an object looks like when freshly placed, as components. Built in a scratch store. */
-function pristine(type: DeltaKind, kind: string, tx: number, ty: number): Components | null {
+export function pristine(type: DeltaKind, kind: string, tx: number, ty: number): Components | null {
   const scratch = { entities: createStore<Components>(COMPONENT_KEYS) } as unknown as SimState;
   const id =
     type === 'fixture'

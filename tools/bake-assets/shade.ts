@@ -29,6 +29,11 @@ const FLAT = [
   /^icon\.(?!node_\w+_tall$|node_stump_\w+$)/,
   /^furn\.(rug|banner|bunting|tapestry|painting|wallpaper|pennant|clock|lantern_string|chandelier|hanging|mirror|harvest_wreath)/,
   /^prop\.(plate|stone_gap|mine_ladder|ballast_line|hidden_niche|feeding_pool|windmill_gate|gate|door|brush_wall|earth_wall|block)/,
+  // Dungeons: a wall face casts a band, furniture and litter an oval, and the rest lies flat.
+  /^tile\.dg_(?!p_|l_|\w+_(face_\d|pillar)$)/,
+  /^tile\.dg_l_(puddle|oil|honey|silk|petal|rootlet|shaving|straw)/,
+  /^tile\.dg_p_(hammock|kelpbed|ladder|banner)/,
+  /^prop\.dg_(gate|plate|crack|vent|ledge|read_mural)/,
   /^tile\.(roof|cave_|mine_wall|mine_seam|mine_cart_arch|lighthouse|forge_|far_|quarry_face|rail_|ice_wall|ship_lantern|serpent|buoy|blizzard|rope_ladder|ladder_bark|sealed_gate|stilts|pan_edge|sea_stack|loom_cloth|mill_wheel|wall_tower|torch|oath_banner|bell_drowned|root_|bole_bark|rock_shelf|iron_door|brick_chimney|door_open|reeds)/,
 ];
 
@@ -71,7 +76,7 @@ function castOf(def: SpriteDef, px: Uint8Array): Cast | null {
   for (const [id, rx] of CROWN)
     if (id.test(def.id))
       return { kind: 'oval', oval: { cx: mid + rx * 0.45, cy: at.y + 1.5, rx, ry: rx * 0.46 } };
-  if (/^tile\.(wall|fence_h)/.test(def.id) && at.x0 === 0 && at.x1 === w - 1)
+  if (/^tile\.(wall|fence_h|dg_\w+_face_)/.test(def.id) && at.x0 === 0 && at.x1 === w - 1)
     return { kind: 'band', y: at.y + 1 };
   // A creature's shadow lies where its feet are when it stands, so a thing in the air floats over it.
   const ground = def.id.startsWith('creature.') ? Math.max(at.y, def.origin[1]) : at.y;

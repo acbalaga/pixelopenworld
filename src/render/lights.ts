@@ -27,7 +27,9 @@ export class LightIndex {
     const out: PlacedLight[] = [];
     for (let y = 0; y < CHUNK_TILES; y++)
       for (let x = 0; x < CHUNK_TILES; x++) {
-        const def = GLOW.get(chunk.object[tileIndex(x, y)] as number);
+        const i = tileIndex(x, y);
+        // Furniture stands on the object layer; candles and glowcaps lie on the detail layer.
+        const def = GLOW.get(chunk.object[i] as number) ?? GLOW.get(chunk.detail[i] as number);
         if (def)
           out.push({
             x: (chunk.cx * CHUNK_TILES + x) * 16 + 8,

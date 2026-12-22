@@ -14,6 +14,7 @@ import coreUrl from '../../baked/atlas-core.png?url';
 import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
+import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
@@ -56,6 +57,7 @@ import { PartyFrames } from '../ui/dom/partyFrames';
 import { TravelerCard } from '../ui/dom/travelerCard';
 import { BUTTON_ICONS } from '../content/sprites/ui/icons';
 import { SIGN_STRINGS } from '../content/strings/signs';
+import { DUNGEON_SIGNS } from '../content/strings/dungeonSigns';
 import { BELL_ORDER } from '../content/world/dungeons/west';
 import { TECHNIQUES } from '../content/combat/techniques';
 import { BUILD_LABEL } from '../shared/version';
@@ -224,12 +226,27 @@ import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
 import { WeatherFx } from '../render/weatherFx';
-import { LIGHTS } from '../content/world/atmosphere';
+import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
+import {
+  drawBeams,
+  drawDarkness,
+  drawDungeonFloor,
+  drawDungeonMood,
+  drawExit,
+  drawSpark,
+  drawWind,
+  fxRoom,
+  knowsExits,
+  type FxFixture,
+  type FxPen,
+} from '../render/dungeonFx';
+import { traceBeams } from '../sim/systems/beams';
 import { BEACON_LIT_FLAG, LANDMARK_BALANCE } from '../content/balance/landmarks';
 import { TIME } from '../content/balance/time';
 import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
+import { pathMods } from '../sim/mods';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
 import { berthTile } from '../sim/boats';
@@ -274,6 +291,7 @@ import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
 import { ChunkStreamer } from '../platform/world/streamer';
+import { fitDungeons } from '../sim/world/dungeonRepair';
 import { newStream } from '../sim/world/stream';
 import { chunkOfPx } from '../sim/world/window';
 import { CHUNK_TILES } from '../sim/world/chunk';
@@ -363,6 +381,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-2': region2Url,
       'region-3': region3Url,
       'region-4': region4Url,
+      dungeon: dungeonUrl,
     }),
   }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
@@ -881,6 +900,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Map objects become entities as their chunks enter the window, and fold into the save's chunk
   // deltas as they leave it. `?foes=0` turns spawners off.
   state.stream = newStream(world, !fly && params.get('foes') !== '0');
+  // A save from before a dungeon was redrawn is fitted to it first (POW-M8-12).
+  if (restored) fitDungeons(state);
   const feet = { x: spawnTile.x * TILE_PX + 8, y: spawnTile.y * TILE_PX + 14 };
   const who = restored
     ? (findAvatar(restored) as number)
@@ -1354,6 +1375,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         c.y * 16 + 15,
       );
   };
+  /** Where each block was last drawn, so a push is seen as a slide. Speeds in px a second. */
+  const slides = new Map<number, { x: number; y: number }>();
+  let slidAt = 0;
+  const BLOCK_SPEED = 110;
+  const CART_SPEED = 260;
+  const SLIDE_MAX = 32 * TILE_PX;
   const drawFixtures = (now: number): void => {
     const e = state.entities;
     for (const id of e.comps.fixture.keys()) {
@@ -1381,8 +1408,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (def.type === 'railcart' && state.rail?.depot === def.rail) continue;
       // The slab over a hidden way is drawn only while the way is shut.
       if (def.unlockedBy && f.open) continue;
-      const x = Math.round(p.x / 256);
-      const y = Math.round(p.y / 256);
+      let x = Math.round(p.x / 256);
+      let y = Math.round(p.y / 256);
+      if (def.type === 'block') {
+        // A pushed block slides to its tile, and a cart runs to where it stops.
+        const seen = slides.get(id);
+        const step = ((now - slidAt) / 1000) * (def.rolls ? CART_SPEED : BLOCK_SPEED);
+        if (seen && Math.hypot(x - seen.x, y - seen.y) < SLIDE_MAX) {
+          x = seen.x + Math.max(-step, Math.min(step, x - seen.x));
+          y = seen.y + Math.max(-step, Math.min(step, y - seen.y));
+        }
+        slides.set(id, { x, y });
+        x = Math.round(x);
+        y = Math.round(y);
+      }
       if (def.type === 'waystone') {
         const key = `${def.sprite}#glow`;
         let a = fixtureHandle.get(key);
@@ -1418,6 +1457,30 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           : Layer.Objects;
       renderer.drawSprite(layer, spriteFrame(def.sprite, frame), x, y);
     }
+    slidAt = now;
+  };
+
+  /** What the dungeon drawings draw through (POW-M8-12). */
+  const fxPen: FxPen = {
+    sprite: (layer, id, frame, x, y, alpha) =>
+      renderer.drawSprite(layer, spriteFrame(id, frame), x, y, false, alpha),
+    rect: (...a) => renderer.drawRect(...a),
+    light: (...a) => renderer.drawLight(...a),
+  };
+  /** The fixtures of a room by tile, as the dungeon drawings want them. */
+  const fixturesIn = (r: { x0: number; y0: number; x1: number; y1: number }): FxFixture[] => {
+    const out: FxFixture[] = [];
+    for (const id of state.entities.comps.fixture.keys()) {
+      const f = state.entities.comps.fixture[id];
+      const p = state.entities.comps.pos[id];
+      if (!f || !p) continue;
+      const size = FIXTURES[f.kind]?.flood;
+      const tx = Math.floor((p.x / 256 - ((size?.w ?? 1) - 1) * 8) / TILE_PX);
+      const ty = Math.floor((p.y / 256 - 1) / TILE_PX) - ((size?.h ?? 1) - 1);
+      if (tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1)
+        out.push({ kind: f.kind, tx, ty, open: f.open, tilt: f.tilt });
+    }
+    return out;
   };
 
   // Steam clouds: a few pale puffs that drift with the clock, fading out as the cloud ends.
@@ -2797,7 +2860,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               notices.toast(
                 claim
                   ? fill(MINE_STRINGS.claim, { mine: claim })
-                  : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? ''),
+                  : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ??
+                      DUNGEON_SIGNS[e.kind.replace('fixture.', '')] ??
+                      ''),
                 e.kind,
               );
             } else if (e.type === 'liftCalled') notices.toast(MINE_STRINGS.liftCalled);
@@ -2989,11 +3054,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         camera.follow(pxX, pxY - 14, dt);
         const shake = feedback.shake(now);
         renderer.begin(camera.x + shake.x, camera.y + shake.y);
-        // A dark room shows nothing but telegraphs, and the avatar, until a torch is lit or a
-        // lantern is held (M4-08). The world is not drawn at all, so nothing leaks through.
+        // A dark room shows telegraphs, the avatar and the ground at their feet, and nothing else,
+        // until a torch is lit or a lantern is held (M4-08, POW-M8-12).
         // Between a cart tunnel's mouths there is nothing to see (POW-M8-07 part D).
-        const dark = !fly && (!litFor(state, who) || (state.rail?.tunnel ?? 0) > 0);
-        if (dark) {
+        const tunnel = !fly && (state.rail?.tunnel ?? 0) > 0;
+        const dark = tunnel || (!fly && !litFor(state, who));
+        const drawnRoom = fly ? undefined : fxRoom(room.id);
+        const view = { x: camera.x, y: camera.y, w: renderer.width, h: renderer.height };
+        if (tunnel) {
           renderer.drawRect(
             Layer.Ground,
             camera.x,
@@ -3013,7 +3081,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             { x: pxX, y: pxY },
             dt,
           );
+          const working = drawnRoom ? fixturesIn(room) : [];
+          if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
           drawFixtures(now);
+          if (drawnRoom && !dark) drawWind(fxPen, working, now);
+          if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
+            drawBeams(fxPen, traceBeams(state).runs, now);
           drawFairDressing();
           drawSummerDressing();
           drawClouds(now);
@@ -3303,6 +3376,31 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
+        // A dungeon's own air, and the lamps, fires and glowing things that push it back (POW-M8-12).
+        if (drawnRoom && !outdoors && !dark) {
+          drawDungeonMood(fxPen, drawnRoom, view);
+          const glow = (x: number, y: number, def: LightDef): void =>
+            renderer.drawLight(
+              Layer.Grade,
+              x,
+              y,
+              def.radius * (1 + 0.05 * Math.sin(now / 140 + x * 0.7)),
+              PALETTE[def.color] as string,
+              def.alpha * INDOOR_LIGHT,
+            );
+          lightIndex.forVisible(view.x, view.y, view.w, view.h, 64, (l) => glow(l.x, l.y, l.def));
+          for (const f of fixturesIn(room)) {
+            const def = FIXTURES[f.kind];
+            const l = def?.brazier
+              ? LIGHTS.fixtures.torch
+              : f.open
+                ? LIGHTS.fixtures[def?.type ?? '']
+                : undefined;
+            if (l && def?.type !== 'waystone') glow(f.tx * 16 + 8, f.ty * 16 + 6, l);
+          }
+          if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
+            glow(pxX, pxY - 8, LIGHTS.lantern);
+        }
         // A mine lift's ride: the light goes as the cage sinks or climbs, until the far landing.
         const riding = rideProgress(state, who);
         if (riding !== null)
@@ -3319,8 +3417,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         drawBerthed();
         if (!dark && state.rail && state.rail.rider === null)
           drawCart(Math.round(state.rail.at.x / 256), Math.round(state.rail.at.y / 256));
-        drawTelegraphs(renderer, state);
-        drawWarnings(renderer, state);
+        if (dark && !tunnel) {
+          drawDarkness(fxPen, view, { x: pxX, y: pxY - 10 }, DARK);
+          const exits = knowsExits(pathMods(state, who));
+          for (const f of drawnRoom ? fixturesIn(room) : [])
+            if (FIXTURES[f.kind]?.glows) drawSpark(fxPen, f, now);
+            else if (exits && FIXTURES[f.kind]?.type === 'portal') drawExit(fxPen, f, now);
+        }
+        drawTelegraphs(renderer, state, dark ? Layer.Overhead : Layer.Detail);
+        drawWarnings(renderer, state, dark ? Layer.Overhead : Layer.Detail);
         drawCommitMarks(renderer, state);
         if (!dark) drawItemsWorld();
         const worked = workOf();

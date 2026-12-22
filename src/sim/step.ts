@@ -23,6 +23,7 @@ import { moverSystem } from './systems/mover';
 import { tiltSystem } from './systems/tilt';
 import { seaSystem } from './sea';
 import { swimSystem } from './swim';
+import { beamSystem } from './systems/beams';
 import { dungeonSystem, emberLightSystem } from './systems/dungeon';
 import { thiefSystem } from './systems/thief';
 import { bossSystem } from './systems/boss';
@@ -105,6 +106,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   railSystem,
   swimSystem,
   seaSystem,
+  beamSystem,
   fixturesSystem,
   liftSystem,
   tiltSystem,

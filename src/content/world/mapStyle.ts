@@ -4,6 +4,7 @@
  * the highest priority shows, so a roof hides the grass under it and a pond reads as a pond.
  */
 import { PALETTE } from '../sprites/palette';
+import { FLOOR_TERRAIN_BASE } from './dungeons/themes';
 import { Terrain, TILESET } from './tileset';
 
 /** Kinds of map cell. 0 means the chunk has not been seen yet. */
@@ -96,6 +97,7 @@ export const TILE_CELL: Uint8Array = Uint8Array.from([
 
 /** Cell kind of a ground terrain id. */
 export function terrainCell(id: number): number {
+  if (id >= FLOOR_TERRAIN_BASE) return Cell.Cave;
   switch (id) {
     case Terrain.Dirt:
     case Terrain.Sand:

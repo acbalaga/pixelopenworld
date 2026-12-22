@@ -5,13 +5,27 @@
  * a mouth in the open world, an exit back to it and a chest. Built with `defineDungeon`, as the
  * other regions' minis are.
  *
- * Each is its idea as far as the rules reach. Where the rule is not there yet (swimming between air
- * pockets, a ledger read for a code, a hermit's notes, brine that heals and hurts) a rule that is
- * there stands in, and the PR lists them as follow-ups.
+ * Redrawn as places of their own in POW-M8-12.
  */
 import type { FixtureDef } from '../fixtures';
-import { defineDungeon, type RoomSpec } from './build';
-import type { DungeonEdge } from './types';
+import { miniMaker } from './miniKit';
+import {
+  bell,
+  block,
+  cart,
+  chest,
+  flood,
+  gate,
+  lamp,
+  lens,
+  lever,
+  mirror,
+  plate,
+  reading,
+  rung,
+  tablet,
+  vent,
+} from './parts';
 
 export const SR_MINI_CELL = 16;
 /** The first chunk row of the minis' rock. */
@@ -59,223 +73,283 @@ export function srMouthPortal(n: string): { x: number; y: number } {
   return { x: m.x + 1, y: m.y + 1 };
 }
 
-const column = (x: number, y0: number, y1: number): [number, number][] =>
-  Array.from({ length: y1 - y0 + 1 }, (_v, i) => [x, y0 + i]);
-
-const chest = (n: string, loot: NonNullable<FixtureDef['loot']>, extra: Partial<FixtureDef> = {}) =>
-  ({
-    kind: `fixture.${n}_chest`,
-    type: 'chest',
-    dungeon: `dungeon.${n}`,
-    sprite: 'prop.chest',
-    size: 12,
-    loot,
-    ...extra,
-  }) satisfies FixtureDef;
-
-const gate = (kind: string, more: Partial<FixtureDef>): FixtureDef => ({
-  kind,
-  type: 'gate',
-  sprite: 'prop.gate',
-  size: 16,
-  ...more,
+const mini = miniMaker({
+  id: 'saltreach',
+  // Two minis to a cell row, each with its own three cells.
+  origin: (n) => {
+    const i = Number(n.slice(2)) - 1;
+    return {
+      x: (i % 2) * 3 * SR_MINI_CELL,
+      y: SR_MINI_ROW * 32 + Math.floor(i / 2) * SR_MINI_CELL,
+    };
+  },
+  mouth: srMouthPortal,
 });
 
-const open = (
-  from: string,
-  to: string,
-  at: [number, number],
-  arrive: [number, number],
-  extra: Partial<DungeonEdge> = {},
-): DungeonEdge => ({
-  from,
-  to,
-  kind: 'open',
-  at: { x: at[0], y: at[1] },
-  arrive: { x: arrive[0], y: arrive[1] },
-  ...extra,
+const gust = (name: string, g: NonNullable<FixtureDef['gust']>): FixtureDef => ({
+  kind: `fixture.${name}`,
+  type: 'gust',
+  sprite: 'prop.wind_flag',
+  size: 8,
+  gust: g,
 });
 
-interface MiniDef {
-  /** `sm1` to `sm12`: its place in the rock follows its number. */
-  n: string;
-  rooms: readonly RoomSpec[];
-  edges: readonly DungeonEdge[];
-  parts?: readonly FixtureDef[];
-  skills?: readonly string[];
-  minutes?: number;
-  exit?: { x: number; y: number };
-}
-
-function mini(d: MiniDef) {
-  const k = Number(d.n.slice(2)) - 1;
-  return defineDungeon({
-    id: `dungeon.${d.n}`,
-    prefix: d.n,
-    origin: {
-      x: (k % 2) * 3 * SR_MINI_CELL,
-      y: SR_MINI_ROW * 32 + Math.floor(k / 2) * SR_MINI_CELL,
-    },
-    cell: SR_MINI_CELL,
-    rooms: d.rooms,
-    edges: d.edges,
-    mouth: {
-      at: srMouthPortal(d.n),
-      exit: d.exit ?? { x: 7, y: 8 },
-      kind: `fixture.${d.n}_mouth`,
-      exitKind: `fixture.${d.n}_exit`,
-    },
-    def: {
-      skills: d.skills ?? [],
-      entrance: (d.rooms[0] as RoomSpec).id,
-      region: 'saltreach',
-      estMinutes: d.minutes ?? 8,
-      mini: true,
-    },
-    parts: d.parts ?? [],
-  });
-}
-
-/** A 14 by 10 room in cell `col` of the mini's row, with its start on the exit tile's row. */
-const room = (id: string, col: number, more: Partial<RoomSpec> = {}, w = 14, h = 10): RoomSpec => ({
-  id,
-  col,
-  row: 0,
-  w,
-  h,
-  ...more,
-});
-const start = { start: { x: 7, y: 7 } };
-const raider = (x: number, y: number) => ({ x, y, kind: 'spawner.sdg_gull_raider' });
-const crab = (x: number, y: number) => ({ x, y, kind: 'spawner.sdg_saltcrab' });
-const brute = (x: number, y: number) => ({ x, y, kind: 'spawner.sdg_barnacle_brute' });
-const rat = (x: number, y: number) => ({ x, y, kind: 'spawner.sdg_wreck_rat' });
-const shrieker = (x: number, y: number) => ({ x, y, kind: 'spawner.sdg_cave_shrieker' });
-const fx = (n: string, name: string, x: number, y: number) => ({
-  x,
-  y,
-  kind: `fixture.${n}_${name}`,
-});
-const vent = (kind: string, damage = 40): FixtureDef => ({
-  kind,
-  type: 'vent',
-  sprite: 'prop.plate',
-  vent: { radius: 32, telegraph: 45, active: 12, period: 150, damage },
-});
-const ledge = (kind: string): FixtureDef => ({
-  kind,
-  type: 'ledge',
-  sprite: 'prop.block',
-  size: 12,
-  climb: { skill: 'skill.athletics', points: 15, stamina: 25 },
-});
-
-// ---- sm1 Harbor Cellar: Wreck Rats in the fish stores; ice blocks to push into a choke. ----
+// ---- sm1 Harbor Cellar: the ice store. One block has to stop the other. ----
 const sm1 = mini({
   n: 'sm1',
-  rooms: [
-    room('c1', 0, {
-      walls: [...column(11, 1, 3), ...column(11, 6, 8)],
-      objects: [
-        rat(4, 2),
-        rat(7, 5),
-        fx('sm1', 'blk_a', 3, 3),
-        fx('sm1', 'blk_b', 3, 6),
-        fx('sm1', 'plate_a', 8, 3),
-        fx('sm1', 'plate_b', 8, 6),
-        fx('sm1', 'gate_a', 11, 4),
-        fx('sm1', 'gate_b', 11, 5),
-        { x: 2, y: 8, kind: 'fixture.reset_post' },
-      ],
-      extra: { ...start, reset: true },
-    }),
-    room('c2', 1, { objects: [rat(4, 3), fx('sm1', 'chest', 9, 3)] }),
-  ],
-  edges: [open('c1', 'c2', [12, 5], [1, 5])],
+  maps: {
+    c1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '##.........##',
+      '#...I....a..#',
+      '#.k......I..#',
+      '#.....p.....#',
+      '#....I...k..#',
+      '#........b..#',
+      '#z..........#',
+      '####..X..####',
+      '#############',
+    ],
+    c2: [
+      '###########',
+      '##I..c..I##',
+      '#.........#',
+      '#o...k...o#',
+      '#o.......o#',
+      '##.......##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { c1: [0, 0], c2: [1, 0] },
+  keys: { I: 'icestack', o: 'crates', k: 'spawner.sdg_wreck_rat', c: '+chest' },
+  rooms: {
+    c1: { keys: { a: '+ice_a', b: '+ice_b', p: '+plate', g: '+gate' }, extra: { reset: true } },
+  },
+  ways: [['c1', 'c2', 'A']],
   parts: [
-    ...(['a', 'b'] as const).flatMap((k): FixtureDef[] => [
-      {
-        kind: `fixture.sm1_blk_${k}`,
-        type: 'block',
-        sprite: 'prop.block',
-        size: 14,
-        gate: `fixture.sm1_gate_${k}`,
-        room: 'dungeon.sm1.c1',
-      },
-      { kind: `fixture.sm1_plate_${k}`, type: 'plate', sprite: 'prop.plate' },
-      gate(`fixture.sm1_gate_${k}`, { plate: `fixture.sm1_plate_${k}` }),
-    ]),
-    chest('sm1', { items: [{ item: 'item.salt', qty: 3 }], coin: 40 }),
+    cart('sm1_ice_a', 'dungeon.sm1.c1', 'sm1_gate'),
+    cart('sm1_ice_b', 'dungeon.sm1.c1', 'sm1_gate'),
+    plate('sm1_plate'),
+    gate('sm1_gate', 'sm1_plate'),
+    chest('dungeon.sm1', 'sm1_chest', { items: [{ item: 'item.salt', qty: 3 }], coin: 40 }),
   ],
 });
 
-// ---- sm2 Rope Loft: up the rigging of a ship in dry dock; loose ropes swing. ----
+// ---- sm2 Rope Loft: over a ship's open hold on a cargo boom, with loose ropes swinging. ----
 const sm2 = mini({
   n: 'sm2',
+  maps: {
+    r1: [
+      '#############',
+      '#####.A.#####',
+      '#####...#####',
+      '######h######',
+      '##.........##',
+      '#...v...v...#',
+      '#...........#',
+      '#___________#',
+      '#___________#',
+      '#___________#',
+      '#...u.....C.#',
+      '#.N.........#',
+      '####..X..####',
+      '#############',
+    ],
+    r2: [
+      '#############',
+      '##....M....##',
+      '#.....c.....#',
+      '#..v.....v..#',
+      '#__.......__#',
+      '#__...v...__#',
+      '#..k......C.#',
+      '##.........##',
+      '#####.A.#####',
+      '#############',
+    ],
+  },
+  cells: { r1: [0, 0], r2: [1, 0] },
+  keys: {
+    v: '+rope_a',
+    h: '+rung',
+    u: '+boom',
+    N: 'netrack',
+    C: 'coil',
+    M: 'mast',
+    c: '+chest',
+    k: 'spawner.sdg_cave_shrieker',
+  },
   skills: ['skill.athletics'],
-  rooms: [
-    room('r1', 0, {
-      objects: [
-        fx('sm2', 'rope_a', 5, 4),
-        fx('sm2', 'rope_b', 9, 4),
-        fx('sm2', 'rung', 7, 2),
-        shrieker(11, 5),
-      ],
-      extra: start,
-    }),
-    room('r2', 1, { objects: [fx('sm2', 'rope_a', 4, 4), fx('sm2', 'chest', 11, 3)] }),
-  ],
-  edges: [open('r1', 'r2', [7, 1], [7, 8], { skill: 'skill.athletics' })],
+  ways: [['r1', 'r2', 'A', { skill: 'skill.athletics' }]],
   parts: [
-    vent('fixture.sm2_rope_a'),
-    vent('fixture.sm2_rope_b'),
-    ledge('fixture.sm2_rung'),
-    chest('sm2', { items: [{ item: 'item.rope', qty: 4 }], coin: 45 }),
+    vent('sm2_rope_a', '', { radius: 32, telegraph: 45, active: 12, period: 150, damage: 40 }),
+    rung('sm2_rung'),
+    {
+      kind: 'fixture.sm2_boom',
+      type: 'mover',
+      sprite: 'prop.mover_plank',
+      mover: {
+        w: 2,
+        h: 2,
+        path: [
+          [0, 0],
+          [0, -5],
+        ],
+        ticksPerTile: 20,
+        pauseTicks: 90,
+      },
+    },
+    chest('dungeon.sm2', 'sm2_chest', { items: [{ item: 'item.rope', qty: 4 }], coin: 45 }),
   ],
 });
 
-// ---- sm3 Old Salt Mine: brine pools that hurt, and a rest point that heals. ----
+// ---- sm3 Old Salt Mine: light sent round a hall of salt, over brine that stings. ----
 const sm3 = mini({
   n: 'sm3',
-  rooms: [
-    room('s1', 0, {
-      objects: [
-        fx('sm3', 'pool_a', 4, 4),
-        fx('sm3', 'pool_b', 10, 5),
-        { x: 3, y: 7, kind: 'fixture.rest_point' },
-        crab(7, 3),
-      ],
-      extra: start,
-    }),
-    room('s2', 1, {
-      objects: [fx('sm3', 'pool_a', 5, 5), brute(10, 4), shrieker(4, 3)],
-    }),
-    room('s3', 2, { objects: [fx('sm3', 'chest', 7, 4)] }),
+  maps: {
+    s1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '##.........##',
+      '#n..~~~~~..m#',
+      '#...~~~~~...#',
+      '#r..~~~~~...#',
+      '#.........k.#',
+      '#l....c....w#',
+      '#z..........#',
+      '####..X..####',
+      '#############',
+    ],
+    s2: [
+      '#############',
+      '####..B..####',
+      '##.........##',
+      '#..v..b..v..#',
+      '#S.........S#',
+      '#.....v.....#',
+      '#..k.....v..#',
+      '#S.........S#',
+      '##.........##',
+      '#####.A.#####',
+      '#############',
+    ],
+    s3: [
+      '###########',
+      '##S..c..S##',
+      '#~~.....~~#',
+      '#~~~...~~~#',
+      '#S.......S#',
+      '##.......##',
+      '####.B.####',
+      '###########',
+    ],
+  },
+  cells: { s1: [0, 0], s2: [1, 0], s3: [2, 0] },
+  keys: { S: 'saltspire', v: '+pool_a', c: '+chest' },
+  rooms: {
+    s1: {
+      pool: 'brine',
+      keys: {
+        l: '+lamp',
+        c: '+salt',
+        w: '+glass_a',
+        m: '+glass_b',
+        n: '+lens',
+        g: '+slab',
+        k: 'spawner.sdg_saltcrab',
+      },
+      extra: { reset: true },
+    },
+    s2: { keys: { b: 'spawner.sdg_barnacle_brute', k: 'spawner.sdg_cave_shrieker' } },
+    s3: { pool: 'brine' },
+  },
+  ways: [
+    ['s1', 's2', 'A'],
+    ['s2', 's3', 'B'],
   ],
-  edges: [open('s1', 's2', [12, 5], [1, 5]), open('s2', 's3', [12, 5], [1, 5])],
   parts: [
-    vent('fixture.sm3_pool_a', 30),
-    vent('fixture.sm3_pool_b', 30),
-    chest('sm3', { items: [{ item: 'item.salt', qty: 8 }], coin: 50 }),
+    lamp('sm3_lamp', 2),
+    mirror('sm3_glass_a'),
+    mirror('sm3_glass_b'),
+    lens('sm3_lens'),
+    block('sm3_salt', 'dungeon.sm3.s1', 'sm3_slab'),
+    gate('sm3_slab', 'sm3_lens'),
+    vent('sm3_pool_a', '_steam', {
+      radius: 32,
+      telegraph: 45,
+      active: 12,
+      period: 150,
+      damage: 30,
+    }),
+    chest('dungeon.sm3', 'sm3_chest', { items: [{ item: 'item.salt', qty: 8 }], coin: 50 }),
   ],
 });
 
-// ---- sm4 Smugglers' Run: a tunnel open only at low tide, with a cart on rails. ----
+// ---- sm4 Smugglers' Run: a tunnel the tide shuts, and a cart that runs on over the pit. ----
 const sm4 = mini({
   n: 'sm4',
-  rooms: [
-    room('t1', 0, {
-      walls: [...column(11, 1, 4), ...column(11, 6, 8)],
-      objects: [fx('sm4', 'tide_gate', 11, 5), crab(4, 3)],
-      extra: start,
-    }),
-    room('t2', 1, {
-      objects: [fx('sm4', 'cart', 2, 5), crab(10, 3), fx('sm4', 'chest', 12, 7)],
-    }),
-  ],
-  edges: [open('t1', 't2', [12, 5], [1, 5])],
+  maps: {
+    t1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######t######',
+      '##.........##',
+      '#..k......o.#',
+      '#..R......o.#',
+      '###R.....s..#',
+      '#w.e........#',
+      '###R....~~~.#',
+      '#..R....~~z.#',
+      '####..X..####',
+      '#############',
+    ],
+    t2: [
+      '#############',
+      '##..#####..##',
+      '#...____....#',
+      '#...____..c.#',
+      '#.u.____....#',
+      '#...____..o.#',
+      '#.o.____..k.#',
+      '#...____....#',
+      '##.A#####..##',
+      '#############',
+    ],
+  },
+  cells: { t1: [0, 0], t2: [1, 0] },
+  keys: {
+    o: 'crates',
+    R: 'tile.rail_v',
+    k: 'spawner.sdg_saltcrab',
+    c: '+chest',
+    u: '+cart',
+  },
+  rooms: {
+    t1: {
+      keys: { t: '+tide_gate', w: '+winch', e: '+wagon', s: '+board' },
+      extra: { reset: true },
+    },
+  },
+  ways: [['t1', 't2', 'A']],
   parts: [
-    gate('fixture.sm4_tide_gate', { tideGate: { band: 4, opensWhen: 'dry' } }),
+    // The winch is up a side cut with a loaded wagon across its mouth.
+    gate('sm4_tide_gate', undefined, {
+      tideGate: { band: 4, opensWhen: 'dry' },
+      tideHold: 'fixture.sm4_winch',
+    }),
+    lever('sm4_winch', { latch: true }),
+    block('sm4_wagon', 'dungeon.sm4.t1', 'sm4_tide_gate', {
+      rolls: true,
+      sprite: 'prop.dg_block_cart',
+    }),
+    reading('sm4_board', 'board'),
     {
       kind: 'fixture.sm4_cart',
       type: 'mover',
@@ -285,13 +359,13 @@ const sm4 = mini({
         h: 2,
         path: [
           [0, 0],
-          [8, 0],
+          [6, 0],
         ],
-        ticksPerTile: 30,
-        pauseTicks: 60,
+        ticksPerTile: 18,
+        pauseTicks: 90,
       },
     },
-    chest('sm4', {
+    chest('dungeon.sm4', 'sm4_chest', {
       items: [
         { item: 'item.rope', qty: 3 },
         { item: 'item.salt', qty: 2 },
@@ -304,75 +378,237 @@ const sm4 = mini({
 // ---- sm5 Gull Tower: gull raiders take an item and fly to the top; climb after it. ----
 const sm5 = mini({
   n: 'sm5',
+  maps: {
+    g1: [
+      '#############',
+      '####..A..####',
+      '##.........##',
+      '#____h______#',
+      '#____.______#',
+      '#...........#',
+      '#.k...n...k.#',
+      '#...........#',
+      '#.o.......o.#',
+      '##.........##',
+      '####..X..####',
+      '#############',
+    ],
+    g2: [
+      '#############',
+      '#n..##..B..##',
+      '#...##......#',
+      '#...##......#',
+      '#_h_##__h___#',
+      '#_._##__.___#',
+      '#...........#',
+      '#.....k.....#',
+      '#n.........n#',
+      '##.........##',
+      '####..A..####',
+      '#############',
+    ],
+    g3: [
+      '###########',
+      '#__.n.n.__#',
+      '#_...c..._#',
+      '#_.......r#',
+      '#_n.....n##',
+      '###..B..###',
+      '###########',
+    ],
+  },
+  cells: { g1: [0, 0], g2: [1, 0], g3: [2, 0] },
+  keys: { n: 'nest', o: 'crates', h: '+rung', k: 'spawner.sdg_gull_raider', c: '+chest' },
   skills: ['skill.athletics'],
-  rooms: [
-    room('g1', 0, {
-      objects: [raider(4, 3), raider(10, 4), fx('sm5', 'rung', 7, 2)],
-      extra: start,
-    }),
-    room('g2', 1, { objects: [raider(5, 4), fx('sm5', 'rung', 7, 2)] }),
-    room('g3', 2, { objects: [fx('sm5', 'chest', 7, 4)] }),
-  ],
-  edges: [
-    open('g1', 'g2', [7, 1], [7, 8], { skill: 'skill.athletics' }),
-    open('g2', 'g3', [7, 1], [7, 8], { skill: 'skill.athletics' }),
+  ways: [
+    ['g1', 'g2', 'A', { skill: 'skill.athletics' }],
+    ['g2', 'g3', 'B', { skill: 'skill.athletics' }],
   ],
   parts: [
-    ledge('fixture.sm5_rung'),
-    chest('sm5', { items: [{ item: 'item.crow_feather', qty: 4 }], coin: 55 }),
+    rung('sm5_rung'),
+    chest('dungeon.sm5', 'sm5_chest', { items: [{ item: 'item.crow_feather', qty: 4 }], coin: 55 }),
   ],
 });
 
-// ---- sm6 Kelp Forest Grotto: swim between air pockets at high tide. ----
+// ---- sm6 Kelp Forest Grotto: a current that carries whoever stands in its mouth. ----
 const sm6 = mini({
   n: 'sm6',
-  rooms: [
-    room('k1', 0, {
-      walls: [...column(11, 1, 4), ...column(11, 6, 8)],
-      objects: [fx('sm6', 'tide_gate', 11, 5), crab(4, 4)],
-      extra: start,
-    }),
-    room('k2', 1, { objects: [fx('sm6', 'chest', 7, 4), shrieker(10, 6)] }),
-  ],
-  edges: [open('k1', 'k2', [12, 5], [1, 5])],
+  maps: {
+    k1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######t######',
+      '##.........##',
+      '#...........#',
+      '#Y.~~~~~~...#',
+      '#.u~~..v~~..#',
+      '#..~~.l.~~k.#',
+      '#Y.~~~~~~...#',
+      '#...........#',
+      '####..X..####',
+      '#############',
+    ],
+    k2: [
+      '###########',
+      '##Y..c..Y##',
+      '#.........#',
+      '#Y~~...~~Y#',
+      '#.~~~.~~~.#',
+      '#....k....#',
+      '##Y.....Y##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { k1: [0, 0], k2: [1, 0] },
+  keys: { Y: 'kelpbed', c: '+chest' },
+  rooms: {
+    k1: {
+      keys: {
+        t: '+tide_gate',
+        l: '+float',
+        u: '+current_in',
+        v: '+current_out',
+        k: 'spawner.sdg_saltcrab',
+      },
+    },
+    k2: { keys: { k: 'spawner.sdg_cave_shrieker' } },
+  },
+  ways: [['k1', 'k2', 'A']],
   parts: [
-    gate('fixture.sm6_tide_gate', { tideGate: { band: 4, opensWhen: 'flooded' } }),
-    chest('sm6', { items: [{ item: 'item.essence_tide', qty: 1 }], coin: 60 }),
+    // High water lifts the net by itself. The float lifts it at any hour.
+    gate('sm6_tide_gate', undefined, {
+      tideGate: { band: 4, opensWhen: 'flooded' },
+      tideHold: 'fixture.sm6_float',
+    }),
+    lever('sm6_float', { latch: true }),
+    // In from the west bank to the rock, and on from the rock to the east bank.
+    gust('sm6_current_in', { dir: 2, w: 1, h: 2, crossing: { dx: 3, dy: 0 } }),
+    gust('sm6_current_out', { dir: 2, w: 1, h: 2, phase: 90, crossing: { dx: 3, dy: 0 } }),
+    chest('dungeon.sm6', 'sm6_chest', { items: [{ item: 'item.essence_tide', qty: 1 }], coin: 60 }),
   ],
 });
 
-// ---- sm7 Sunken Chapel: open at low tide only; Barnacle Brutes asleep in the pews. ----
+// ---- sm7 Sunken Chapel: the saint has come off the altar, and brutes sleep in the pews. ----
 const sm7 = mini({
   n: 'sm7',
-  rooms: [
-    room('h1', 0, {
-      walls: [...column(11, 1, 4), ...column(11, 6, 8)],
-      objects: [fx('sm7', 'tide_gate', 11, 5)],
-      extra: start,
-    }),
-    room('h2', 1, {
-      walls: [...column(4, 2, 7), ...column(7, 2, 7), ...column(10, 2, 7)],
-      objects: [brute(5, 4), brute(8, 4), brute(11, 4), fx('sm7', 'chest', 12, 8)],
-    }),
-  ],
-  edges: [open('h1', 'h2', [12, 5], [1, 5])],
+  maps: {
+    h1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######t######',
+      '##.........##',
+      '#u.........u#',
+      '#.....p.....#',
+      '#.ww.w.w.ww.#',
+      '#...........#',
+      '#.we.w.w.ww.#',
+      '#..........z#',
+      '####..X..####',
+      '#############',
+    ],
+    h2: [
+      '#############',
+      '####..c..####',
+      '#u.........u#',
+      '#.ww.....ww.#',
+      '#...b.......#',
+      '#.ww.w.w.ww.#',
+      '#.......b...#',
+      '#.ww.w.w.ww.#',
+      '#...b.......#',
+      '##.........##',
+      '#####.A.#####',
+      '#############',
+    ],
+  },
+  cells: { h1: [0, 0], h2: [1, 0] },
+  keys: { u: 'statue', w: 'pew', b: 'spawner.sdg_barnacle_brute', c: '+chest' },
+  rooms: {
+    h1: { keys: { t: '+tide_gate', p: '+altar', e: '+saint' }, extra: { reset: true } },
+  },
+  ways: [['h1', 'h2', 'A']],
   parts: [
-    gate('fixture.sm7_tide_gate', { tideGate: { band: 6, opensWhen: 'dry' } }),
-    chest('sm7', { items: [{ item: 'item.bone_shard', qty: 3 }], coin: 65 }),
+    gate('sm7_tide_gate', undefined, {
+      tideGate: { band: 6, opensWhen: 'dry' },
+      tideHold: 'fixture.sm7_altar',
+    }),
+    plate('sm7_altar'),
+    block('sm7_saint', 'dungeon.sm7.h1', 'sm7_altar', { sprite: 'prop.dg_block_idol' }),
+    chest('dungeon.sm7', 'sm7_chest', { items: [{ item: 'item.bone_shard', qty: 3 }], coin: 65 }),
   ],
 });
 
-// ---- sm8 Crab Warren: Saltcrab tunnels; one guard crab for each door. ----
+// ---- sm8 Crab Warren: each door is a shell, and each has its crab. ----
+const den = (n: 1 | 2): FixtureDef[] => [
+  {
+    kind: `fixture.sm8_den_${n}`,
+    type: 'arena',
+    arena: {
+      radius: 40,
+      doors: [`fixture.sm8_shell_${n}`],
+      waves: [{ creature: 'creature.saltcrab', count: 1 }],
+    },
+  },
+  gate(`sm8_shell_${n}`),
+];
 const sm8 = mini({
   n: 'sm8',
-  rooms: [
-    room('w1', 0, { objects: [crab(11, 5), crab(4, 3)], extra: start }),
-    room('w2', 1, { objects: [crab(11, 5), crab(5, 6)] }),
-    room('w3', 2, { objects: [crab(8, 4), fx('sm8', 'chest', 11, 7)] }),
+  maps: {
+    w1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '##.........##',
+      '#K....q....K#',
+      '#...........#',
+      '#..#.....#..#',
+      '#.##..k..##.#',
+      '#K.........K#',
+      '####..X..####',
+      '#############',
+    ],
+    w2: [
+      '#############',
+      '#.B.#########',
+      '#...#########',
+      '##g###....###',
+      '#...###....##',
+      '#.q......K..#',
+      '#....##.....#',
+      '#K..####..k.#',
+      '######......#',
+      '######.A.####',
+      '#############',
+    ],
+    w3: [
+      '###########',
+      '##m..c..m##',
+      '#.........#',
+      '#~~..k..~~#',
+      '#~~.....~~#',
+      '#K.......K#',
+      '##..B....##',
+      '###########',
+    ],
+  },
+  cells: { w1: [0, 0], w2: [1, 0], w3: [2, 0] },
+  keys: { K: 'corals', m: 'eggs', k: 'spawner.sdg_saltcrab', c: '+chest' },
+  rooms: {
+    w1: { keys: { q: '+den_1', g: '+shell_1' } },
+    w2: { keys: { q: '+den_2', g: '+shell_2' } },
+  },
+  ways: [
+    ['w1', 'w2', 'A'],
+    ['w2', 'w3', 'B'],
   ],
-  edges: [open('w1', 'w2', [12, 5], [1, 5]), open('w2', 'w3', [12, 5], [1, 5])],
   parts: [
-    chest('sm8', {
+    ...den(1),
+    ...den(2),
+    chest('dungeon.sm8', 'sm8_chest', {
       items: [
         { item: 'item.salt', qty: 4 },
         { item: 'item.bone_shard', qty: 2 },
@@ -382,56 +618,104 @@ const sm8 = mini({
   ],
 });
 
-// ---- sm9 Customs House Vault: a locked vault, three bells rung in the order the ledgers give. ----
+// ---- sm9 Customs House Vault: three duty bells, and a tally that says which was paid first. ----
 const sm9 = mini({
   n: 'sm9',
-  rooms: [
-    room('v1', 0, {
-      objects: [
-        fx('sm9', 'bell_1', 3, 3),
-        fx('sm9', 'bell_2', 7, 3),
-        fx('sm9', 'bell_3', 11, 3),
-        fx('sm9', 'ledger', 3, 6),
-        fx('sm9', 'ledger', 7, 6),
-      ],
-      extra: start,
-    }),
-    room('v2', 1, {
-      walls: [...column(6, 1, 4), ...column(6, 6, 8)],
-      objects: [fx('sm9', 'vault_gate', 6, 5), fx('sm9', 'chest', 8, 4)],
-    }),
-  ],
-  edges: [open('v1', 'v2', [12, 5], [3, 5])],
+  maps: {
+    v1: [
+      '#############',
+      '#####.A.#####',
+      '######.######',
+      '######g######',
+      '#T.........T#',
+      '#.a...s...b.#',
+      '#.S.......O.#',
+      '#...........#',
+      '#...DDDDD...#',
+      '#.L..Rd...L.#',
+      '#...........#',
+      '####..X..####',
+      '#############',
+    ],
+    v2: [
+      '###########',
+      '#T.O.c.S.T#',
+      '#.........#',
+      '#O.......O#',
+      '#.........#',
+      '##.......##',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { v1: [0, 0], v2: [1, 0] },
+  keys: { T: 'shelf', S: 'sacks', O: 'casks', D: 'desk', R: 'crates', L: '+ledger', c: '+chest' },
+  rooms: {
+    v1: {
+      keys: { a: '+bell_1', b: '+bell_2', d: '+bell_3', s: '+tally', g: '+vault_gate' },
+    },
+  },
+  ways: [['v1', 'v2', 'A']],
   parts: [
-    ...[1, 2, 3].map((n): FixtureDef => ({
-      kind: `fixture.sm9_bell_${n}`,
-      type: 'switch',
-      sprite: 'prop.plate',
-      size: 12,
-      bell: { group: 'customs', order: [2, 3, 1].indexOf(n) + 1 },
-    })),
-    { kind: 'fixture.sm9_ledger', type: 'tablet', sprite: 'prop.tablet', size: 12 },
-    gate('fixture.sm9_vault_gate', { plate: 'fixture.sm9_bell_1' }),
-    chest('sm9', { items: [{ item: 'item.sail_canvas', qty: 3 }], coin: 120 }),
+    // By the salt sacks, by the oil casks, by the silver crates.
+    ...[1, 2, 3].map((n) =>
+      bell(`sm9_bell_${n}`, 'customs', [2, 3, 1].indexOf(n) + 1, { sprite: 'prop.dg_bell' }),
+    ),
+    tablet('sm9_ledger'),
+    reading('sm9_tally', 'board'),
+    gate('sm9_vault_gate', 'sm9_bell_1'),
+    chest('dungeon.sm9', 'sm9_chest', { items: [{ item: 'item.sail_canvas', qty: 3 }], coin: 120 }),
   ],
 });
 
-// ---- sm10 The Bell Buoy: a buoy with a hatch, boat only; a ladder down into a sunken room. ----
+// ---- sm10 The Bell Buoy: boat only. A cask on the leak, and the hold below pumps itself dry. ----
 const sm10 = mini({
   n: 'sm10',
-  rooms: [
-    room('b1', 0, { objects: [fx('sm10', 'bell', 7, 3), crab(4, 4)], extra: start }),
-    room('b2', 1, { objects: [shrieker(5, 4), fx('sm10', 'chest', 10, 5)] }),
-  ],
-  edges: [open('b1', 'b2', [12, 5], [1, 5])],
-  parts: [
-    {
-      kind: 'fixture.sm10_bell',
-      type: 'sign',
-      sprite: 'prop.tablet',
-      size: 12,
+  maps: {
+    b1: [
+      '###########',
+      '####.A.####',
+      '###.....###',
+      '##..Bb...##',
+      '#......e..#',
+      '#p........#',
+      '#...k..o..#',
+      '##.......##',
+      '###z....###',
+      '####.X.####',
+      '###########',
+    ],
+    b2: [
+      '###########',
+      '###N...N###',
+      '##.......##',
+      '#f........#',
+      '#....c....#',
+      '#.........#',
+      '#...k.....#',
+      '##.......##',
+      '###.....###',
+      '####.A.####',
+      '###########',
+    ],
+  },
+  cells: { b1: [0, 0], b2: [1, 0] },
+  keys: { o: 'engine', N: 'anchor', B: 'bellwreck', c: '+chest' },
+  rooms: {
+    b1: {
+      keys: { b: '+bell', e: '+cask', p: '+leak', k: 'spawner.sdg_saltcrab' },
+      extra: { reset: true },
     },
-    chest('sm10', {
+    b2: { keys: { f: '+hold', k: 'spawner.sdg_cave_shrieker' } },
+  },
+  ways: [['b1', 'b2', 'A']],
+  parts: [
+    reading('sm10_bell', 'stone'),
+    cart('sm10_cask', 'dungeon.sm10.b1', 'sm10_leak'),
+    plate('sm10_leak'),
+    // Over the chest until the leak is stopped.
+    flood('sm10_hold', 'sm10_leak', 'low', 9, 3),
+    chest('dungeon.sm10', 'sm10_chest', {
       items: [
         { item: 'item.essence_tide', qty: 1 },
         { item: 'item.rope', qty: 2 },
@@ -441,40 +725,124 @@ const sm10 = mini({
   ],
 });
 
-// ---- sm11 Hermit's Sea Cave: a hermit's notes on the tides; climb out at low tide or swim at high. ----
+// ---- sm11 Hermit's Sea Cave: two mouths. At any height of the tide, one of them is open. ----
 const sm11 = mini({
   n: 'sm11',
-  rooms: [
-    room('e1', 0, {
-      walls: [...column(11, 1, 4), ...column(11, 6, 8)],
-      objects: [fx('sm11', 'notes', 5, 3), fx('sm11', 'tide_gate', 11, 5), crab(4, 6)],
-      extra: start,
-    }),
-    room('e2', 1, { objects: [fx('sm11', 'chest', 8, 4), shrieker(10, 6)] }),
+  maps: {
+    e1: [
+      '#############',
+      '#.A.#####.D.#',
+      '#...#####...#',
+      '##t#######h##',
+      '#...........#',
+      '#.........B.#',
+      '#.n.~~~~~.n.#',
+      '#...~~~~~...#',
+      '#.k.........#',
+      '##.........##',
+      '####..X..####',
+      '#############',
+    ],
+    e2: [
+      '#############',
+      '##b.t.c.....#',
+      '#...........#',
+      '#...~~~~~...#',
+      '#...~~~~~k..#',
+      '#...........#',
+      '##.A.###.D.##',
+      '#############',
+    ],
+  },
+  cells: { e1: [0, 0], e2: [1, 0] },
+  keys: { B: 'bunk', b: 'bookcase', t: 'table', c: '+chest' },
+  rooms: {
+    e1: {
+      keys: { n: '+notes', t: '+tide_gate', h: '+high_gate', k: 'spawner.sdg_saltcrab' },
+    },
+    e2: { keys: { k: 'spawner.sdg_cave_shrieker' } },
+  },
+  ways: [
+    ['e1', 'e2', 'A'],
+    ['e1', 'e2', 'D'],
   ],
-  edges: [open('e1', 'e2', [12, 5], [1, 5])],
   parts: [
-    { kind: 'fixture.sm11_notes', type: 'tablet', sprite: 'prop.tablet', size: 12 },
-    gate('fixture.sm11_tide_gate', { tideGate: { band: 5, opensWhen: 'dry' } }),
-    chest('sm11', { items: [{ item: 'item.essence_tide', qty: 1 }], coin: 60 }),
+    tablet('sm11_notes'),
+    // The low mouth while the water is out, the high one while it is in.
+    gate('sm11_tide_gate', undefined, { tideGate: { band: 5, opensWhen: 'dry' } }),
+    gate('sm11_high_gate', undefined, { tideGate: { band: 5, opensWhen: 'flooded' } }),
+    chest('dungeon.sm11', 'sm11_chest', {
+      items: [{ item: 'item.essence_tide', qty: 1 }],
+      coin: 60,
+    }),
   ],
 });
 
-// ---- sm12 Goat Path Lookout: a watch hut; the key to the goat path's last rest point. ----
+// ---- sm12 Goat Path Lookout: a watch hut in the wind; the key to the goat path's last rest point. ----
 /** Set by the lookout's chest: the keepers' door at the goat path's top (the Wyrmstair's keepers' room). */
 export const GOAT_LOOKOUT_FLAG = 'saltreach.goat_lookout_key';
 const sm12 = mini({
   n: 'sm12',
+  maps: {
+    l1: [
+      '#############',
+      '#####.A.#####',
+      '####.....####',
+      '#______h____#',
+      '#______.____#',
+      '##.........##',
+      '#..k........#',
+      '#.B.........#',
+      '#...F.....s.#',
+      '##.........##',
+      '####..X..####',
+      '#############',
+    ],
+    // A stone keeps the wind off whoever walks behind it, and it is what the plate wants.
+    l2: [
+      '#############',
+      '######.c#####',
+      '######..#####',
+      '#######g#####',
+      '##...wp....##',
+      '#####...#####',
+      '#####...#####',
+      '#####...#####',
+      '#####...#####',
+      '##.........##',
+      '#..k..e.....#',
+      '#..........z#',
+      '####..A..####',
+      '#############',
+    ],
+  },
+  cells: { l1: [0, 0], l2: [1, 0] },
+  keys: {
+    h: '+rung',
+    B: 'bunk',
+    F: 'brazier',
+    s: '+board',
+    k: 'spawner.sdg_gull_raider',
+    c: '+chest',
+  },
+  rooms: {
+    l2: {
+      keys: { w: '+wind', p: '+plate', g: '+gate', e: '+stone' },
+      extra: { reset: true },
+    },
+  },
   skills: ['skill.athletics'],
-  rooms: [
-    room('l1', 0, { objects: [raider(5, 4), fx('sm12', 'rung', 7, 2)], extra: start }),
-    room('l2', 1, { objects: [fx('sm12', 'chest', 7, 4), raider(10, 6)] }),
-  ],
-  edges: [open('l1', 'l2', [7, 1], [7, 8], { skill: 'skill.athletics' })],
+  ways: [['l1', 'l2', 'A', { skill: 'skill.athletics' }]],
   parts: [
-    ledge('fixture.sm12_rung'),
+    rung('sm12_rung'),
+    reading('sm12_board', 'board'),
+    gust('sm12_wind', { dir: 4, w: 3, h: 6 }),
+    block('sm12_stone', 'dungeon.sm12.l2', 'sm12_gate', { shelter: true }),
+    plate('sm12_plate'),
+    gate('sm12_gate', 'sm12_plate'),
     chest(
-      'sm12',
+      'dungeon.sm12',
+      'sm12_chest',
       { items: [{ item: 'item.rope', qty: 2 }], coin: 50 },
       { setsFlag: GOAT_LOOKOUT_FLAG },
     ),

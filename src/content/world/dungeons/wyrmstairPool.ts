@@ -4,7 +4,7 @@
  * shanty (`song.keepers_shanty`) opens its flag within a few tiles of this one.
  */
 export const WYRMSTAIR_ORIGIN = { x: 0, y: 18 * 32 } as const;
-export const POOL_ROOM_TILE = { x: 14, y: 5 } as const;
+export const POOL_ROOM_TILE = { x: 6, y: 5 } as const;
 export const POOL_TILE = {
   x: WYRMSTAIR_ORIGIN.x + 2 + POOL_ROOM_TILE.x,
   y: WYRMSTAIR_ORIGIN.y + 2 + POOL_ROOM_TILE.y,

@@ -109,7 +109,7 @@ function tempFixtures(state: SimState): number[] {
 }
 
 /** Folds the objects of the given chunks into deltas and removes their entities. */
-function dematerialize(state: SimState, keys: ReadonlySet<string>): void {
+export function dematerialize(state: SimState, keys: ReadonlySet<string>): void {
   if (keys.size === 0) return;
   for (const e of mapEntities(state)) {
     const key = chunkKeyOfTile(e.tx, e.ty);

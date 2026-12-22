@@ -135,8 +135,15 @@ export function sfxFor(
       return 'sfx.error';
     case 'chestOpened':
       return 'sfx.pickup';
+    case 'wallBroken':
+      return 'sfx.slam';
     case 'blockPushed':
       return 'sfx.step';
+    // The working parts of a puzzle answer the hand: a plate sinks, a wheel or mirror turns.
+    case 'plateChanged':
+      return e.pressed ? 'sfx.step' : null;
+    case 'switchChanged':
+      return 'sfx.rail_lever';
     case 'roomReset':
       return e.count > 0 ? 'sfx.slam' : 'sfx.ui_open';
     case 'waystoneSet':
