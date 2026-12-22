@@ -185,8 +185,9 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
-  // Ironvale has no map yet (POW-M8-07). Its tier 4 nodes exist so design/14's materials have a
-  // source to name; POW-M8-07 places them and adds its spawners and chests (POW-M8-09 part A).
+  // Ironvale's land is built (POW-M8-07 part A) and nothing is placed on it yet. Its tier 4 nodes
+  // exist so design/14's materials have a source to name (POW-M8-09 part A); POW-M8-08 adds its
+  // spawners and chests.
   {
     id: 'ironvale',
     name: 'Ironvale',

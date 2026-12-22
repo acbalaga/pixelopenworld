@@ -163,8 +163,66 @@ export const SALTREACH_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// Ironvale (regions/04 section 1): smoke and stone, a hammer always ringing somewhere. Day is D
+// dorian over a stamping bass, with the hammer on the second and fourth beats; night drops to a
+// slow sine lead over D and Bb, the fires banked.
+export const IRONVALE_DAY_TRACK: TrackDef = {
+  id: 'music.ironvale_day',
+  bpm: 96,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'square', attack: 0.01, release: 0.14, gain: 0.09 } },
+    { name: 'bass', instrument: { wave: 'triangle', attack: 0.01, release: 0.08, gain: 0.28 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.2, release: 0.5, gain: 0.1 } },
+    { name: 'perc', instrument: { wave: 'noise', attack: 0, release: 0.06, gain: 0.08 } },
+  ],
+  patterns: {
+    lead1: ['D5:3', 'F5:1', 'A5:4', 'G5:2', 'F5:2', 'E5:4'],
+    lead2: ['C5:3', 'E5:1', 'G5:4', 'F5:2', 'E5:2', 'D5:4'],
+    lead3: ['A5:2', 'B5:2', 'C6:4', 'B5:2', 'A5:2', 'G5:4'],
+    lead4: ['F5:4', 'E5:2', 'C5:2', 'D5:8'],
+    bassDC: ['D2:2', 'D2:2', 'A2:2', 'D2:2', 'C2:2', 'C2:2', 'G2:2', 'C2:2'],
+    bassCD: ['C2:2', 'C2:2', 'G2:2', 'C2:2', 'D2:2', 'D2:2', 'A2:2', 'D2:2'],
+    padDC: ['A3:8', 'G3:8'],
+    padCD: ['G3:8', 'A3:8'],
+    perc: ['.:4', 'C7:4', '.:4', 'C7:2', 'C7:2'],
+  },
+  order: [
+    ['lead1', 'bassDC', 'padDC', 'perc'],
+    ['lead2', 'bassCD', 'padCD', 'perc'],
+    ['lead3', 'bassDC', 'padDC', 'perc'],
+    ['lead4', 'bassCD', 'padCD', 'perc'],
+  ],
+};
+
+export const IRONVALE_NIGHT_TRACK: TrackDef = {
+  id: 'music.ironvale_night',
+  bpm: 64,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'sine', attack: 0.06, release: 0.5, gain: 0.16 } },
+    { name: 'bass', instrument: { wave: 'triangle', attack: 0.04, release: 0.3, gain: 0.22 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.5, release: 1, gain: 0.1 } },
+  ],
+  patterns: {
+    lead1: ['D5:6', 'F5:2', 'A5:8'],
+    lead2: ['G5:4', 'F5:4', 'D5:8'],
+    lead3: ['A4:4', 'D5:4', 'E5:4', 'F5:4'],
+    lead4: ['D5:12', '.:4'],
+    bassDB: ['D2:8', 'A#1:8'],
+    padDB: ['A3:8', 'F3:8'],
+  },
+  order: [
+    ['lead1', 'bassDB', 'padDB'],
+    ['lead2', 'bassDB', 'padDB'],
+    ['lead3', 'bassDB', 'padDB'],
+    ['lead4', 'bassDB', 'padDB'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
   saltreach: { day: SALTREACH_DAY_TRACK.id, night: SALTREACH_NIGHT_TRACK.id },
+  ironvale: { day: IRONVALE_DAY_TRACK.id, night: IRONVALE_NIGHT_TRACK.id },
 };

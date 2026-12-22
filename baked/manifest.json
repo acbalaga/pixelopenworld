@@ -16,6 +16,11 @@
       "image": "atlas-region-3.png",
       "width": 1024
     },
+    "region-4": {
+      "height": 142,
+      "image": "atlas-region-4.png",
+      "width": 512
+    },
     "ui": {
       "height": 293,
       "image": "atlas-ui.png",
@@ -76280,6 +76285,1378 @@
         16
       ]
     },
+    "auto.spring": {
+      "anims": {},
+      "frames": {
+        "b00_0": {
+          "x": 449,
+          "y": 1,
+          "w": 16,
+          "h": 16
+        },
+        "b00_1": {
+          "x": 466,
+          "y": 1,
+          "w": 16,
+          "h": 16
+        },
+        "b01_0": {
+          "x": 483,
+          "y": 1,
+          "w": 16,
+          "h": 16
+        },
+        "b01_1": {
+          "x": 1,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b02_0": {
+          "x": 18,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b02_1": {
+          "x": 35,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b03_0": {
+          "x": 52,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b03_1": {
+          "x": 69,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b04_0": {
+          "x": 86,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b04_1": {
+          "x": 103,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b05_0": {
+          "x": 120,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b05_1": {
+          "x": 137,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b06_0": {
+          "x": 154,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b06_1": {
+          "x": 171,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b07_0": {
+          "x": 188,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b07_1": {
+          "x": 205,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b08_0": {
+          "x": 222,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b08_1": {
+          "x": 239,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b09_0": {
+          "x": 256,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b09_1": {
+          "x": 273,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b10_0": {
+          "x": 290,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b10_1": {
+          "x": 307,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b11_0": {
+          "x": 324,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b11_1": {
+          "x": 341,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b12_0": {
+          "x": 358,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b12_1": {
+          "x": 375,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b13_0": {
+          "x": 392,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b13_1": {
+          "x": 409,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b14_0": {
+          "x": 426,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b14_1": {
+          "x": 443,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b15_0": {
+          "x": 460,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b15_1": {
+          "x": 477,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b16_0": {
+          "x": 494,
+          "y": 74,
+          "w": 16,
+          "h": 16
+        },
+        "b16_1": {
+          "x": 1,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b17_0": {
+          "x": 18,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b17_1": {
+          "x": 35,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b18_0": {
+          "x": 52,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b18_1": {
+          "x": 69,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b19_0": {
+          "x": 86,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b19_1": {
+          "x": 103,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b20_0": {
+          "x": 120,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b20_1": {
+          "x": 137,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b21_0": {
+          "x": 154,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b21_1": {
+          "x": 171,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b22_0": {
+          "x": 188,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b22_1": {
+          "x": 205,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b23_0": {
+          "x": 222,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b23_1": {
+          "x": 239,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b24_0": {
+          "x": 256,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b24_1": {
+          "x": 273,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b25_0": {
+          "x": 290,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b25_1": {
+          "x": 307,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b26_0": {
+          "x": 324,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b26_1": {
+          "x": 341,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b27_0": {
+          "x": 358,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b27_1": {
+          "x": 375,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b28_0": {
+          "x": 392,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b28_1": {
+          "x": 409,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b29_0": {
+          "x": 426,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b29_1": {
+          "x": 443,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b30_0": {
+          "x": 460,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b30_1": {
+          "x": 477,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b31_0": {
+          "x": 494,
+          "y": 91,
+          "w": 16,
+          "h": 16
+        },
+        "b31_1": {
+          "x": 1,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b32_0": {
+          "x": 18,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b32_1": {
+          "x": 35,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b33_0": {
+          "x": 52,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b33_1": {
+          "x": 69,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b34_0": {
+          "x": 86,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b34_1": {
+          "x": 103,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b35_0": {
+          "x": 120,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b35_1": {
+          "x": 137,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b36_0": {
+          "x": 154,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b36_1": {
+          "x": 171,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b37_0": {
+          "x": 188,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b37_1": {
+          "x": 205,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b38_0": {
+          "x": 222,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b38_1": {
+          "x": 239,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b39_0": {
+          "x": 256,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b39_1": {
+          "x": 273,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b40_0": {
+          "x": 290,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b40_1": {
+          "x": 307,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b41_0": {
+          "x": 324,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b41_1": {
+          "x": 341,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b42_0": {
+          "x": 358,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b42_1": {
+          "x": 375,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b43_0": {
+          "x": 392,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b43_1": {
+          "x": 409,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b44_0": {
+          "x": 426,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b44_1": {
+          "x": 443,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b45_0": {
+          "x": 460,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b45_1": {
+          "x": 477,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b46_0": {
+          "x": 494,
+          "y": 108,
+          "w": 16,
+          "h": 16
+        },
+        "b46_1": {
+          "x": 1,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.bath_rack": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 18,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.blizzard_beast": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 278,
+          "y": 1,
+          "w": 64,
+          "h": 40
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        32,
+        38
+      ],
+      "size": [
+        64,
+        40
+      ]
+    },
+    "tile.brick_chimney": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 343,
+          "y": 1,
+          "w": 20,
+          "h": 40
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        10,
+        38
+      ],
+      "size": [
+        20,
+        40
+      ]
+    },
+    "tile.cairn": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 35,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.far_monastery": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 164,
+          "y": 1,
+          "w": 16,
+          "h": 48
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        47
+      ],
+      "size": [
+        16,
+        48
+      ]
+    },
+    "tile.far_peaks": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 181,
+          "y": 1,
+          "w": 96,
+          "h": 40
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        48,
+        38
+      ],
+      "size": [
+        96,
+        40
+      ]
+    },
+    "tile.gate_pier": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 398,
+          "y": 1,
+          "w": 16,
+          "h": 24
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        22
+      ],
+      "size": [
+        16,
+        24
+      ]
+    },
+    "tile.headframe": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 66,
+          "y": 1,
+          "w": 48,
+          "h": 64
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        24,
+        62
+      ],
+      "size": [
+        48,
+        64
+      ]
+    },
+    "tile.headframe_ruin": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 115,
+          "y": 1,
+          "w": 48,
+          "h": 64
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        24,
+        62
+      ],
+      "size": [
+        48,
+        64
+      ]
+    },
+    "tile.ice_wall": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 52,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.iron_door_l": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 364,
+          "y": 1,
+          "w": 16,
+          "h": 32
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        30
+      ],
+      "size": [
+        16,
+        32
+      ]
+    },
+    "tile.iron_door_r": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 381,
+          "y": 1,
+          "w": 16,
+          "h": 32
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        30
+      ],
+      "size": [
+        16,
+        32
+      ]
+    },
+    "tile.oath_banner": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 415,
+          "y": 1,
+          "w": 16,
+          "h": 24
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        22
+      ],
+      "size": [
+        16,
+        24
+      ]
+    },
+    "tile.quarry_block": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 69,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.quarry_crane": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1,
+          "y": 1,
+          "w": 64,
+          "h": 72
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        32,
+        70
+      ],
+      "size": [
+        64,
+        72
+      ]
+    },
+    "tile.quarry_face_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 86,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.quarry_face_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 103,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.rail_h": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 120,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.rail_v": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 137,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.rubble_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 154,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.rubble_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 171,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.scree_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 188,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.scree_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 205,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.shift_bell": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 432,
+          "y": 1,
+          "w": 16,
+          "h": 24
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        22
+      ],
+      "size": [
+        16,
+        24
+      ]
+    },
+    "tile.slate_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 222,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.slate_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 239,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.snow_patch_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 256,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.snow_patch_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 273,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.spoil_heap": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 290,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.steam_vent": {
+      "anims": {
+        "vent": {
+          "fps": 2,
+          "frames": [
+            "vent_0",
+            "vent_1"
+          ]
+        }
+      },
+      "frames": {
+        "vent_0": {
+          "x": 307,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        },
+        "vent_1": {
+          "x": 324,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.sulfur_crust": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 341,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.tussock": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 358,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_brick": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 375,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_brick_door": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 392,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_brick_mouth": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 409,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_dressed": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 426,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_dressed_door": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 443,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_dressed_rampart": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 460,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.wall_dressed_window": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 477,
+          "y": 125,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
     "font.large": {
       "anims": {},
       "frames": {
@@ -90966,9 +92343,25 @@
         "flammable"
       ]
     },
+    "tile.bath_rack": {
+      "id": "tile.bath_rack",
+      "sprite": "tile.bath_rack",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.bell_drowned": {
       "id": "tile.bell_drowned",
       "sprite": "tile.bell_drowned",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.blizzard_beast": {
+      "id": "tile.blizzard_beast",
+      "sprite": "tile.blizzard_beast",
       "frame": "base",
       "layer": "object",
       "collision": "full",
@@ -90998,6 +92391,14 @@
       "frame": "base",
       "layer": "object",
       "collision": "half_bottom",
+      "tags": []
+    },
+    "tile.brick_chimney": {
+      "id": "tile.brick_chimney",
+      "sprite": "tile.brick_chimney",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
       "tags": []
     },
     "tile.buoy": {
@@ -91157,6 +92558,14 @@
       "tags": [
         "flammable"
       ]
+    },
+    "tile.cairn": {
+      "id": "tile.cairn",
+      "sprite": "tile.cairn",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
     },
     "tile.canopy_0": {
       "id": "tile.canopy_0",
@@ -91340,6 +92749,22 @@
       "collision": "none",
       "tags": []
     },
+    "tile.far_monastery": {
+      "id": "tile.far_monastery",
+      "sprite": "tile.far_monastery",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.far_peaks": {
+      "id": "tile.far_peaks",
+      "sprite": "tile.far_peaks",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.fence_h": {
       "id": "tile.fence_h",
       "sprite": "tile.fence_h",
@@ -91464,6 +92889,14 @@
         "flammable"
       ]
     },
+    "tile.gate_pier": {
+      "id": "tile.gate_pier",
+      "sprite": "tile.gate_pier",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.grass_0": {
       "layer": "ground",
       "collision": "none",
@@ -91515,6 +92948,22 @@
         "flammable"
       ]
     },
+    "tile.headframe": {
+      "id": "tile.headframe",
+      "sprite": "tile.headframe",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.headframe_ruin": {
+      "id": "tile.headframe_ruin",
+      "sprite": "tile.headframe_ruin",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.heather_0": {
       "id": "tile.heather_0",
       "sprite": "tile.heather_0",
@@ -91534,6 +92983,30 @@
       "tags": [
         "flammable"
       ]
+    },
+    "tile.ice_wall": {
+      "id": "tile.ice_wall",
+      "sprite": "tile.ice_wall",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.iron_door_l": {
+      "id": "tile.iron_door_l",
+      "sprite": "tile.iron_door_l",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.iron_door_r": {
+      "id": "tile.iron_door_r",
+      "sprite": "tile.iron_door_r",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
     },
     "tile.kelp": {
       "id": "tile.kelp",
@@ -91659,6 +93132,14 @@
         "flammable"
       ]
     },
+    "tile.oath_banner": {
+      "id": "tile.oath_banner",
+      "sprite": "tile.oath_banner",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.pan_edge": {
       "id": "tile.pan_edge",
       "sprite": "tile.pan_edge",
@@ -91675,6 +93156,38 @@
       "sprite": "tile.planks_0",
       "frame": "base"
     },
+    "tile.quarry_block": {
+      "id": "tile.quarry_block",
+      "sprite": "tile.quarry_block",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.quarry_crane": {
+      "id": "tile.quarry_crane",
+      "sprite": "tile.quarry_crane",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.quarry_face_0": {
+      "id": "tile.quarry_face_0",
+      "sprite": "tile.quarry_face_0",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.quarry_face_1": {
+      "id": "tile.quarry_face_1",
+      "sprite": "tile.quarry_face_1",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.rack_fish": {
       "id": "tile.rack_fish",
       "sprite": "tile.rack_fish",
@@ -91684,6 +93197,22 @@
       "tags": [
         "flammable"
       ]
+    },
+    "tile.rail_h": {
+      "id": "tile.rail_h",
+      "sprite": "tile.rail_h",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.rail_v": {
+      "id": "tile.rail_v",
+      "sprite": "tile.rail_v",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
     },
     "tile.reed_pole": {
       "id": "tile.reed_pole",
@@ -92011,6 +93540,22 @@
         "climbable"
       ]
     },
+    "tile.rubble_0": {
+      "id": "tile.rubble_0",
+      "sprite": "tile.rubble_0",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.rubble_1": {
+      "id": "tile.rubble_1",
+      "sprite": "tile.rubble_1",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
+    },
     "tile.salt_0": {
       "layer": "ground",
       "collision": "none",
@@ -92059,6 +93604,22 @@
       "sprite": "tile.sand_1",
       "frame": "base"
     },
+    "tile.scree_0": {
+      "layer": "ground",
+      "collision": "none",
+      "tags": [],
+      "id": "tile.scree_0",
+      "sprite": "tile.scree_0",
+      "frame": "base"
+    },
+    "tile.scree_1": {
+      "layer": "ground",
+      "collision": "none",
+      "tags": [],
+      "id": "tile.scree_1",
+      "sprite": "tile.scree_1",
+      "frame": "base"
+    },
     "tile.sea_stack": {
       "id": "tile.sea_stack",
       "sprite": "tile.sea_stack",
@@ -92091,6 +93652,14 @@
       "collision": "none",
       "tags": []
     },
+    "tile.shift_bell": {
+      "id": "tile.shift_bell",
+      "sprite": "tile.shift_bell",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.ship_lantern": {
       "id": "tile.ship_lantern",
       "sprite": "tile.ship_lantern",
@@ -92109,6 +93678,55 @@
         "flammable"
       ]
     },
+    "tile.slate_0": {
+      "layer": "ground",
+      "collision": "none",
+      "tags": [],
+      "id": "tile.slate_0",
+      "sprite": "tile.slate_0",
+      "frame": "base"
+    },
+    "tile.slate_1": {
+      "layer": "ground",
+      "collision": "none",
+      "tags": [],
+      "id": "tile.slate_1",
+      "sprite": "tile.slate_1",
+      "frame": "base"
+    },
+    "tile.snow_patch_0": {
+      "id": "tile.snow_patch_0",
+      "sprite": "tile.snow_patch_0",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.snow_patch_1": {
+      "id": "tile.snow_patch_1",
+      "sprite": "tile.snow_patch_1",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.spoil_heap": {
+      "id": "tile.spoil_heap",
+      "sprite": "tile.spoil_heap",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.steam_vent": {
+      "id": "tile.steam_vent",
+      "sprite": "tile.steam_vent",
+      "frame": "vent",
+      "layer": "object",
+      "collision": "full",
+      "tags": [],
+      "animated": true
+    },
     "tile.stilts": {
       "id": "tile.stilts",
       "sprite": "tile.stilts",
@@ -92126,6 +93744,14 @@
       "tags": [
         "flammable"
       ]
+    },
+    "tile.sulfur_crust": {
+      "id": "tile.sulfur_crust",
+      "sprite": "tile.sulfur_crust",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
     },
     "tile.target_straw": {
       "id": "tile.target_straw",
@@ -92594,6 +94220,16 @@
       "collision": "full",
       "tags": []
     },
+    "tile.tussock": {
+      "id": "tile.tussock",
+      "sprite": "tile.tussock",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": [
+        "flammable"
+      ]
+    },
     "tile.wall_bark": {
       "id": "tile.wall_bark",
       "sprite": "tile.wall_bark",
@@ -92624,9 +94260,65 @@
         "flammable"
       ]
     },
+    "tile.wall_brick": {
+      "id": "tile.wall_brick",
+      "sprite": "tile.wall_brick",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.wall_brick_door": {
+      "id": "tile.wall_brick_door",
+      "sprite": "tile.wall_brick_door",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.wall_brick_mouth": {
+      "id": "tile.wall_brick_mouth",
+      "sprite": "tile.wall_brick_mouth",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.wall_door": {
       "id": "tile.wall_door",
       "sprite": "tile.wall_door",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.wall_dressed": {
+      "id": "tile.wall_dressed",
+      "sprite": "tile.wall_dressed",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.wall_dressed_door": {
+      "id": "tile.wall_dressed_door",
+      "sprite": "tile.wall_dressed_door",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.wall_dressed_rampart": {
+      "id": "tile.wall_dressed_rampart",
+      "sprite": "tile.wall_dressed_rampart",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.wall_dressed_window": {
+      "id": "tile.wall_dressed_window",
+      "sprite": "tile.wall_dressed_window",
       "frame": "base",
       "layer": "object",
       "collision": "full",

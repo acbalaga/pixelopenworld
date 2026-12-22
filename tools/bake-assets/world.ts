@@ -11,7 +11,12 @@ const byId = new Map(TILES.map((t) => [t.id, t]));
  * definition says `full`. Other shapes are not enforced yet (bushes and ledges come later).
  */
 export const collisionOfCell: CollisionOf = (cell) => {
-  if (cell.ground === Terrain.Water || cell.ground === Terrain.Sea) return Solid.Water;
+  if (
+    cell.ground === Terrain.Water ||
+    cell.ground === Terrain.Sea ||
+    cell.ground === Terrain.Spring
+  )
+    return Solid.Water;
   if (cell.object) {
     const def = byId.get(TILESET[cell.object - 1] as string);
     if (def?.collision === 'full') return Solid.Full;

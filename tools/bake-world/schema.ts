@@ -32,6 +32,9 @@ const specSchema = z
       })
       .strict(),
     rivers: z.array(z.object({ id, points: z.array(point).min(2), width }).strict()),
+    railCorridors: z
+      .array(z.object({ id, points: z.array(point).min(2), width }).strict())
+      .optional(),
     placements: z.array(
       z
         .object({

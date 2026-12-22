@@ -96,6 +96,12 @@ export const MAP_STRINGS = {
     lampwick: 'Lampwick Waystone',
     weigh_house: 'Weigh House Waystone',
     wreck_isle: 'Wreck Isle Waystone',
+    stamp_square: 'Stamp Square Waystone',
+    copperbottom: 'Copperbottom Waystone',
+    cinderwell: 'Cinderwell Waystone',
+    oathhold: 'Oathhold Waystone',
+    quarry_cut: 'Quarry Cut Waystone',
+    highgate_shelter: 'Highgate Shelter Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

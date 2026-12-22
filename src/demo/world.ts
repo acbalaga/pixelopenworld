@@ -13,6 +13,7 @@ import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
 import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
+import region4Url from '../../baked/atlas-region-4.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
@@ -339,6 +340,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       ui: uiUrl,
       'region-2': region2Url,
       'region-3': region3Url,
+      'region-4': region4Url,
     }),
   }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's

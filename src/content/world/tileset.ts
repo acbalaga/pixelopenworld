@@ -17,6 +17,10 @@ export const Terrain = {
   Sea: 10,
   // Shallows (POW-M8-05): sea the avatar can swim, painted by a region's shallows mask.
   Shallows: 11,
+  // Ironvale (POW-M8-07): hill gravel, split slate, and hot spring water.
+  Scree: 12,
+  Slate: 13,
+  Spring: 14,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -75,6 +79,16 @@ export const TERRAINS: readonly TerrainInfo[] = [
     collision: 'none',
     bases: ['tile.sand_0', 'tile.sand_1'],
     overlay: { sprite: 'auto.shallows', phases: 2 },
+  },
+  { id: Terrain.Scree, key: 'scree', collision: 'none', bases: ['tile.scree_0', 'tile.scree_1'] },
+  { id: Terrain.Slate, key: 'slate', collision: 'none', bases: ['tile.slate_0', 'tile.slate_1'] },
+  // Hot spring water over gravel, steam in two phases. Water like any other: it stops a walker.
+  {
+    id: Terrain.Spring,
+    key: 'spring',
+    collision: 'water',
+    bases: ['tile.scree_0', 'tile.scree_1'],
+    overlay: { sprite: 'auto.spring', phases: 2 },
   },
 ];
 
@@ -229,6 +243,42 @@ export const TILESET: readonly string[] = [
   ...([0, 1] as const).flatMap((row) =>
     (['l', 'm', 'r'] as const).map((col) => `tile.roof_copper_${row}${col}`),
   ),
+  // Ironvale (POW-M8-07 part A). Appended: chunk files store these ids by position.
+  'tile.rubble_0',
+  'tile.rubble_1',
+  'tile.sulfur_crust',
+  'tile.snow_patch_0',
+  'tile.snow_patch_1',
+  'tile.tussock',
+  'tile.rail_h',
+  'tile.rail_v',
+  'tile.steam_vent',
+  'tile.quarry_face_0',
+  'tile.quarry_face_1',
+  'tile.quarry_block',
+  'tile.spoil_heap',
+  'tile.headframe',
+  'tile.headframe_ruin',
+  'tile.quarry_crane',
+  'tile.wall_dressed',
+  'tile.wall_dressed_window',
+  'tile.wall_dressed_door',
+  'tile.wall_dressed_rampart',
+  'tile.gate_pier',
+  'tile.wall_brick',
+  'tile.wall_brick_mouth',
+  'tile.wall_brick_door',
+  'tile.brick_chimney',
+  'tile.shift_bell',
+  'tile.oath_banner',
+  'tile.cairn',
+  'tile.iron_door_l',
+  'tile.iron_door_r',
+  'tile.ice_wall',
+  'tile.bath_rack',
+  'tile.far_peaks',
+  'tile.far_monastery',
+  'tile.blizzard_beast',
 ];
 
 /**
@@ -301,6 +351,7 @@ export const TILE_FLAGS: Readonly<Record<string, readonly TileFlag[]>> = {
   'tile.dune_grass_1': ['flammable'],
   'tile.heather_0': ['flammable'],
   'tile.heather_1': ['flammable'],
+  'tile.tussock': ['flammable'],
 };
 
 /** Flags of a terrain id. Water is `water`. */
@@ -308,6 +359,7 @@ export const TERRAIN_FLAGS: Readonly<Record<number, readonly TileFlag[]>> = {
   [Terrain.Water]: ['water'],
   [Terrain.Sea]: ['water'],
   [Terrain.Shallows]: ['water'],
+  [Terrain.Spring]: ['water'],
 };
 
 /** True if the tile definition id carries the flag. */

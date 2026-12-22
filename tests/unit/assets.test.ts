@@ -149,6 +149,7 @@ describe('runtime atlas', () => {
     ui: {} as CanvasImageSource,
     'region-2': {} as CanvasImageSource,
     'region-3': {} as CanvasImageSource,
+    'region-4': {} as CanvasImageSource,
   });
 
   it('resolves handles and rejects unknown names', () => {

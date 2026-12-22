@@ -249,6 +249,50 @@ const saltreach: TileDef[] = [
   ),
 ];
 
+/**
+ * Ironvale's own tiles (POW-M8-07 part A): scree, slate, quarry faces, mine and smelter props,
+ * dressed stone and brick walls, and the far sights. Their sprites are in the `region-4` atlas.
+ */
+const ironvale: TileDef[] = [
+  ...['scree_0', 'scree_1', 'slate_0', 'slate_1'].map((n) => baseTile(`tile.${n}`)),
+  ...['rubble_0', 'rubble_1', 'sulfur_crust', 'snow_patch_0', 'snow_patch_1'].map((n): TileDef => ({
+    ...detailTile(`tile.${n}`),
+    tags: [],
+  })),
+  detailTile('tile.tussock'),
+  { ...detailTile('tile.rail_h'), tags: [] },
+  { ...detailTile('tile.rail_v'), tags: [] },
+  { ...solidTile('tile.steam_vent'), frame: 'vent', animated: true },
+  ...[
+    'quarry_face_0',
+    'quarry_face_1',
+    'quarry_block',
+    'spoil_heap',
+    'headframe',
+    'headframe_ruin',
+    'quarry_crane',
+    'wall_dressed',
+    'wall_dressed_window',
+    'wall_dressed_door',
+    'wall_dressed_rampart',
+    'gate_pier',
+    'wall_brick',
+    'wall_brick_mouth',
+    'wall_brick_door',
+    'brick_chimney',
+    'shift_bell',
+    'oath_banner',
+    'cairn',
+    'iron_door_l',
+    'iron_door_r',
+    'ice_wall',
+    'bath_rack',
+    'far_peaks',
+    'far_monastery',
+    'blizzard_beast',
+  ].map((n) => solidTile(`tile.${n}`)),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -256,4 +300,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...dawnmeadow,
   ...whisperwood,
   ...saltreach,
+  ...ironvale,
 ];

@@ -1,0 +1,540 @@
+import type { SpriteDef } from '../types';
+import { Img, outlined, rng, shadedEllipse, toSprite, type Tones4 } from './img';
+import { autotileSprite } from './autotile';
+
+/*
+ * Ironvale's own art (POW-M8-07 part A, regions/04-ironvale): scree and slate ground, hot spring
+ * water with steam, quarry faces, spoil heaps, headframes, sleepers and rail, dressed stone and
+ * smelter brick walls, and the far sights. In the `region-4` atlas: the core one is full. Seeded
+ * like the other generators, so the same code is the same art. Light from the top left (tech/03).
+ */
+
+const GROUP = 'region-4' as const;
+const WOOD: Tones4 = [4, 5, 6, 7];
+const LEAF: Tones4 = [8, 9, 10, 11];
+const WATER: Tones4 = [12, 13, 14, 15];
+const STONE: Tones4 = [16, 17, 18, 19];
+const FLAME: Tones4 = [20, 21, 22, 23];
+const METAL: Tones4 = [28, 29, 30, 31];
+const OCHRE: Tones4 = [44, 45, 46, 47];
+const BRICK: Tones4 = [32, 33, 34, 35];
+const DARK = 0;
+const SOOT = 1;
+const GREY = 2;
+const PALE = 3;
+const ORIGIN_TILE = [8, 14] as const;
+
+const fill = (c: number): Img => {
+  const im = new Img(16, 16);
+  im.rect(0, 0, 15, 15, c);
+  return im;
+};
+
+function speckle(im: Img, r: () => number, c: number, chance: number): void {
+  for (let y = 0; y < im.h; y++)
+    for (let x = 0; x < im.w; x++) if (im.get(x, y) !== null && r() < chance) im.set(x, y, c);
+}
+
+/** A ground tile: no origin, no outline, drawn flat under everything. */
+const ground = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, [0, 0], { base: im });
+/** A prop standing on its tile, outlined. */
+const prop = (id: string, im: Img): SpriteDef =>
+  toSprite(id, GROUP, ORIGIN_TILE, { base: outlined(im) });
+/** A mark lying on the ground, or a wall piece that must tile: no outline. */
+const mark = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, ORIGIN_TILE, { base: im });
+/** A sprite wider or taller than its tile, standing on the tile's bottom centre. */
+const tall = (id: string, im: Img): SpriteDef =>
+  toSprite(id, GROUP, [Math.floor(im.w / 2), im.h - 2], { base: outlined(im) });
+
+/** Loose hill gravel: grey ground with small stones, each lit from the top left. */
+function scree(v: number): SpriteDef {
+  const r = rng(1400 + v);
+  const im = fill(STONE[2]);
+  speckle(im, r, GREY, 0.18);
+  speckle(im, r, STONE[1], 0.05);
+  for (let k = 0; k < 6; k++) {
+    const x = Math.floor(r() * 14);
+    const y = Math.floor(r() * 14);
+    im.rect(x, y, x + 1, y, STONE[3]);
+    im.rect(x, y + 1, x + 1, y + 1, STONE[1]);
+  }
+  return ground(`tile.scree_${v}`, im);
+}
+
+/** Slate: flat split rock in broad dark plates. The quarry floors and the high pass. */
+function slate(v: number): SpriteDef {
+  const r = rng(1410 + v);
+  const im = fill(STONE[1]);
+  speckle(im, r, METAL[1], 0.12);
+  const y0 = 5 + v * 4;
+  im.rect(0, y0, 15, y0, STONE[0]);
+  im.rect(0, y0 + 1, 15, y0 + 1, STONE[2]);
+  const x0 = 4 + v * 6;
+  im.rect(x0, 0, x0, y0 - 1, STONE[0]);
+  im.rect(15 - x0, y0 + 1, 15 - x0, 15, STONE[0]);
+  return ground(`tile.slate_${v}`, im);
+}
+
+/** Hot spring water: pale and still, a drift of steam that moves between two phases. */
+function springSource(): SpriteDef {
+  const frames: Record<string, Img> = {};
+  for (const phase of [0, 1]) {
+    const r = rng(1420);
+    const im = fill(WATER[2]);
+    speckle(im, r, METAL[1], 0.1);
+    for (let k = 0; k < 4; k++) {
+      const x = Math.floor(r() * 11);
+      const y = Math.floor(r() * 15);
+      im.rect(x + phase * 2, y, x + phase * 2 + 3, y, k % 2 ? PALE : WATER[3]);
+    }
+    frames[`flow_${phase}`] = im;
+  }
+  return toSprite('tile.spring', GROUP, [0, 0], frames);
+}
+
+function rubble(v: number): SpriteDef {
+  const r = rng(1430 + v);
+  const im = new Img(16, 16);
+  for (let k = 0; k < 5; k++) {
+    const x = 1 + Math.floor(r() * 12);
+    const y = 3 + Math.floor(r() * 11);
+    im.rect(x, y, x + 2, y, STONE[3]);
+    im.rect(x, y + 1, x + 2, y + 1, STONE[1]);
+  }
+  return mark(`tile.rubble_${v}`, im);
+}
+
+/** Yellow crust round a vent. */
+function sulfur(): SpriteDef {
+  const r = rng(1440);
+  const im = new Img(16, 16);
+  for (let k = 0; k < 16; k++) {
+    const x = Math.floor(r() * 14);
+    const y = 2 + Math.floor(r() * 13);
+    im.rect(x, y, x + 1, y, OCHRE[r() < 0.4 ? 3 : 2]);
+  }
+  return mark('tile.sulfur_crust', im);
+}
+
+function snowPatch(v: number): SpriteDef {
+  const im = new Img(16, 16);
+  shadedEllipse(im, 7 + v * 2, 9, 6 - v, 3.5, [METAL[2], METAL[3], PALE, PALE]);
+  return mark(`tile.snow_patch_${v}`, im);
+}
+
+/** A crack in the ground with steam standing over it, two phases. */
+function steamVent(): SpriteDef {
+  const frames: Record<string, Img> = {};
+  for (const p of [0, 1]) {
+    const im = new Img(16, 16);
+    shadedEllipse(im, 8, 13, 5, 2.5, STONE);
+    im.rect(6, 12, 10, 13, DARK);
+    im.rect(7, 13, 9, 13, FLAME[1]);
+    const s = p === 0 ? 0 : 1;
+    im.rect(6 + s, 8, 9 + s, 10, METAL[2]);
+    im.rect(7 - s, 4, 10 - s, 7, METAL[3]);
+    im.rect(6 + s, 1, 8 + s, 3, PALE);
+    frames[`vent_${p}`] = im;
+  }
+  return toSprite('tile.steam_vent', GROUP, ORIGIN_TILE, frames, {
+    vent: { frames: ['vent_0', 'vent_1'], fps: 2 },
+  });
+}
+
+/** Cut quarry rock: square benches one above another, drill marks down the face. */
+function quarryFace(v: number): SpriteDef {
+  const r = rng(1450 + v);
+  const im = fill(STONE[2]);
+  im.rect(0, 0, 15, 2, STONE[3]);
+  im.rect(0, 7, 15, 7, STONE[0]);
+  im.rect(0, 8, 15, 8, STONE[3]);
+  im.rect(0, 14, 15, 15, STONE[0]);
+  for (let x = 2 + v * 2; x < 16; x += 5) {
+    im.rect(x, 3, x, 6, STONE[1]);
+    im.rect(x + 1, 9, x + 1, 13, STONE[1]);
+  }
+  speckle(im, r, STONE[1], 0.06);
+  return mark(`tile.quarry_face_${v}`, im);
+}
+
+/** A squared block waiting for the cart. */
+function quarryBlock(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(2, 4, 13, 7, STONE[3]);
+  im.rect(2, 8, 13, 14, STONE[2]);
+  im.rect(10, 8, 13, 14, STONE[1]);
+  im.rect(4, 10, 4, 12, STONE[1]);
+  im.rect(7, 10, 7, 12, STONE[1]);
+  return prop('tile.quarry_block', im);
+}
+
+/** A heap of waste rock and coal dust outside a mine. */
+function spoilHeap(): SpriteDef {
+  const r = rng(1460);
+  const im = new Img(16, 16);
+  for (let y = 4; y < 15; y++) {
+    const half = Math.min(7, Math.floor((y - 2) * 0.62));
+    im.rect(8 - half, y, 7 + half, y, SOOT);
+    im.rect(8 - half, y, 8 - Math.floor(half / 3), y, STONE[1]);
+  }
+  speckle(im, r, STONE[2], 0.14);
+  speckle(im, r, DARK, 0.1);
+  return prop('tile.spoil_heap', im);
+}
+
+/** A headframe: four raked legs, cross braces and the winding wheel on top. Three tiles wide. */
+function headframe(ruin: boolean): SpriteDef {
+  const im = new Img(48, 64);
+  const line = (x0: number, y0: number, x1: number, y1: number, c: number, w: number): void => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / n);
+      const y = Math.round(y0 + ((y1 - y0) * i) / n);
+      im.rect(x, y, x + w - 1, y, c);
+    }
+  };
+  line(17, 16, 5, 60, WOOD[1], 4);
+  line(28, 16, 40, 60, WOOD[0], 4);
+  for (const y of [28, 42]) {
+    const d = Math.round(((y - 16) / 44) * 12);
+    im.rect(17 - d, y, 31 + d, y + 2, WOOD[2]);
+  }
+  line(12, 42, 35, 28, WOOD[0], 2);
+  line(13, 28, 36, 42, WOOD[0], 2);
+  if (!ruin) {
+    im.rect(14, 14, 33, 17, WOOD[2]);
+    for (let a = 0; a < 64; a++) {
+      const t = (a / 64) * Math.PI * 2;
+      const x = 24 + Math.round(Math.cos(t) * 8);
+      const y = 9 + Math.round(Math.sin(t) * 7);
+      im.rect(x - 1, y, x, y, METAL[1]);
+    }
+    im.rect(16, 9, 31, 9, METAL[0]);
+    im.rect(23, 3, 24, 15, METAL[0]);
+    im.rect(23, 18, 23, 60, METAL[2]);
+  } else im.rect(14, 15, 24, 17, WOOD[1]);
+  return tall(ruin ? 'tile.headframe_ruin' : 'tile.headframe', im);
+}
+
+/** The Quarry Cut's crane: a mast, a long jib, a rope with a block on it. */
+function crane(): SpriteDef {
+  const im = new Img(64, 72);
+  im.rect(30, 8, 34, 69, WOOD[1]);
+  im.rect(30, 8, 31, 69, WOOD[2]);
+  for (let i = 0; i < 28; i++)
+    im.rect(34 + i, 28 - Math.floor(i * 0.8), 35 + i, 31 - Math.floor(i * 0.8), WOOD[2]);
+  for (let i = 0; i < 26; i++) im.set(34 + i, 9 - Math.floor(i / 9), GREY);
+  im.rect(60, 8, 60, 38, GREY);
+  im.rect(55, 39, 62, 46, STONE[2]);
+  im.rect(55, 39, 62, 40, STONE[3]);
+  for (let i = 0; i < 18; i++) im.set(30 - i, 12 + i * 3, GREY);
+  im.rect(24, 64, 40, 69, STONE[1]);
+  im.rect(24, 64, 40, 65, STONE[3]);
+  im.rect(26, 52, 38, 54, WOOD[0]);
+  return tall('tile.quarry_crane', im);
+}
+
+/** Two rails on sleepers, along or down the tile. Part D lays the lines. */
+function rail(dir: 'h' | 'v'): SpriteDef {
+  const im = new Img(16, 16);
+  const put = (a0: number, b0: number, a1: number, b1: number, c: number): void =>
+    dir === 'h' ? im.rect(a0, b0, a1, b1, c) : im.rect(b0, a0, b1, a1, c);
+  for (const a of [1, 6, 11]) {
+    put(a, 2, a + 2, 13, WOOD[1]);
+    put(a, 2, a, 13, WOOD[0]);
+  }
+  for (const b of [4, 10]) {
+    put(0, b, 15, b, METAL[3]);
+    put(0, b + 1, 15, b + 1, METAL[0]);
+  }
+  return mark(`tile.rail_${dir}`, im);
+}
+
+/** Dressed stone: squared courses, pale joints. Houses, halls and the town's walls. */
+function dressedWall(kind: 'plain' | 'window' | 'door' | 'rampart'): SpriteDef {
+  const r = rng(1470);
+  const im = fill(STONE[3]);
+  speckle(im, r, STONE[2], 0.16);
+  for (const [y, off] of [
+    [4, 0],
+    [9, 4],
+    [14, 0],
+  ] as const) {
+    im.rect(0, y, 15, y, STONE[2]);
+    im.rect(off + 3, y - 4, off + 3, y - 1, STONE[2]);
+    im.rect(off + 11, y - 4, off + 11, y - 1, STONE[2]);
+  }
+  im.rect(0, 15, 15, 15, STONE[1]);
+  if (kind === 'window') {
+    im.rect(4, 3, 11, 12, WOOD[0]);
+    im.rect(5, 4, 10, 11, WATER[1]);
+    im.rect(5, 4, 6, 6, WATER[3]);
+    im.rect(7, 4, 8, 11, WOOD[1]);
+    im.rect(3, 12, 12, 12, STONE[1]);
+  } else if (kind === 'door') {
+    im.rect(3, 1, 12, 15, WOOD[0]);
+    im.rect(4, 2, 11, 15, WOOD[1]);
+    im.rect(7, 2, 7, 15, WOOD[0]);
+    im.rect(4, 5, 11, 5, METAL[1]);
+    im.rect(4, 11, 11, 11, METAL[1]);
+    im.set(10, 8, METAL[3]);
+  } else if (kind === 'rampart') {
+    im.rect(0, 0, 15, 5, STONE[2]);
+    im.rect(0, 0, 15, 1, STONE[1]);
+    im.rect(1, 0, 5, 4, STONE[3]);
+    im.rect(9, 0, 13, 4, STONE[3]);
+    im.rect(0, 5, 15, 5, STONE[0]);
+  }
+  return mark(kind === 'plain' ? 'tile.wall_dressed' : `tile.wall_dressed_${kind}`, im);
+}
+
+/** A square gate pier with a lamp bracket. */
+function gatePier(): SpriteDef {
+  const im = new Img(16, 24);
+  im.rect(2, 4, 13, 22, STONE[2]);
+  im.rect(2, 4, 4, 22, STONE[3]);
+  im.rect(12, 4, 13, 22, STONE[1]);
+  im.rect(1, 2, 14, 4, STONE[3]);
+  for (const y of [9, 14, 19]) im.rect(2, y, 13, y, STONE[1]);
+  im.rect(6, 10, 9, 13, FLAME[3]);
+  im.rect(6, 10, 9, 10, DARK);
+  return tall('tile.gate_pier', im);
+}
+
+/** Smelter brick: soot-dark courses, a glowing mouth, or a door. */
+function brickWall(kind: 'plain' | 'mouth' | 'door'): SpriteDef {
+  const r = rng(1480);
+  const im = fill(BRICK[1]);
+  speckle(im, r, BRICK[2], 0.16);
+  for (let y = 3, k = 0; y < 16; y += 4, k++) {
+    im.rect(0, y, 15, y, BRICK[0]);
+    for (let x = k % 2 ? 1 : 5; x < 16; x += 8) im.rect(x, y - 3, x, y - 1, BRICK[0]);
+  }
+  if (kind === 'mouth') {
+    im.rect(3, 4, 12, 15, STONE[0]);
+    im.rect(4, 6, 11, 15, FLAME[0]);
+    im.rect(5, 9, 10, 15, FLAME[1]);
+    im.rect(6, 12, 9, 15, FLAME[3]);
+  } else if (kind === 'door') {
+    im.rect(3, 1, 12, 15, DARK);
+    im.rect(4, 2, 11, 15, WOOD[1]);
+    im.rect(7, 2, 8, 15, WOOD[0]);
+    im.set(10, 9, METAL[3]);
+  }
+  return mark(kind === 'plain' ? 'tile.wall_brick' : `tile.wall_brick_${kind}`, im);
+}
+
+/** A smelter's chimney with its smoke. Two tiles tall. */
+function brickChimney(): SpriteDef {
+  const im = new Img(20, 40);
+  im.rect(5, 12, 14, 37, BRICK[1]);
+  im.rect(5, 12, 7, 37, BRICK[2]);
+  im.rect(13, 12, 14, 37, BRICK[0]);
+  for (let y = 16; y < 38; y += 4) im.rect(5, y, 14, y, BRICK[0]);
+  im.rect(4, 10, 15, 12, BRICK[2]);
+  im.rect(7, 10, 12, 10, FLAME[2]);
+  shadedEllipse(im, 11, 6, 4, 3, [SOOT, GREY, GREY, PALE]);
+  shadedEllipse(im, 14, 3, 3, 2, [GREY, GREY, PALE, PALE]);
+  return tall('tile.brick_chimney', im);
+}
+
+/** The shift bell on its post. */
+function shiftBell(): SpriteDef {
+  const im = new Img(16, 24);
+  im.rect(2, 3, 3, 22, WOOD[1]);
+  im.rect(2, 3, 13, 4, WOOD[2]);
+  im.rect(8, 5, 9, 6, METAL[1]);
+  im.rect(6, 7, 11, 12, OCHRE[2]);
+  im.rect(6, 7, 7, 12, OCHRE[3]);
+  im.rect(5, 13, 12, 14, OCHRE[1]);
+  im.rect(8, 15, 9, 16, DARK);
+  return tall('tile.shift_bell', im);
+}
+
+/** The Iron Oath's banner: grey cloth, a red bar, on an iron pole. */
+function oathBanner(): SpriteDef {
+  const im = new Img(16, 24);
+  im.rect(3, 1, 4, 22, METAL[1]);
+  im.rect(5, 2, 13, 14, STONE[1]);
+  im.rect(5, 2, 13, 3, STONE[2]);
+  im.rect(5, 7, 13, 9, FLAME[1]);
+  im.rect(8, 4, 10, 12, METAL[3]);
+  im.rect(5, 14, 6, 16, STONE[1]);
+  im.rect(12, 14, 13, 16, STONE[1]);
+  return tall('tile.oath_banner', im);
+}
+
+function cairn(): SpriteDef {
+  const im = new Img(16, 16);
+  shadedEllipse(im, 8, 12, 6, 3, STONE);
+  shadedEllipse(im, 8, 8, 4, 2.5, STONE);
+  shadedEllipse(im, 8, 4, 2.5, 2, STONE);
+  return prop('tile.cairn', im);
+}
+
+/** Half of the sealed iron door at the end of the west line: plate, rivets, no handle. */
+function ironDoor(side: 'l' | 'r'): SpriteDef {
+  const im = new Img(16, 32);
+  im.rect(0, 0, 15, 31, METAL[0]);
+  im.rect(side === 'l' ? 3 : 0, 3, side === 'l' ? 15 : 12, 31, METAL[1]);
+  im.rect(side === 'l' ? 3 : 0, 3, side === 'l' ? 15 : 12, 4, METAL[2]);
+  for (const y of [10, 19, 28]) {
+    im.rect(side === 'l' ? 3 : 0, y, side === 'l' ? 15 : 12, y + 1, METAL[0]);
+    for (const x of [5, 10]) im.set(side === 'l' ? x : 15 - x, y, METAL[3]);
+  }
+  im.rect(side === 'l' ? 15 : 0, 3, side === 'l' ? 15 : 0, 31, DARK);
+  return toSprite(`tile.iron_door_${side}`, GROUP, [8, 30], { base: im });
+}
+
+/** The ice chimney's walls: blue ice in the crack of the rock. */
+function iceWall(): SpriteDef {
+  const r = rng(1490);
+  const im = fill(WATER[3]);
+  for (let x = 1; x < 16; x += 3) {
+    const h = 6 + Math.floor(r() * 9);
+    im.rect(x, 0, x, h, METAL[3]);
+    im.rect(x + 1, h - 3, x + 1, 15, WATER[2]);
+  }
+  im.rect(0, 0, 15, 0, PALE);
+  return mark('tile.ice_wall', im);
+}
+
+/**
+ * Frostspine's peaks over Oathhold's north wall (regions/04 section 7): a pale range, and the
+ * monastery's windows, which only carry light at night.
+ */
+function farPeaks(): SpriteDef {
+  const im = new Img(96, 40);
+  const tops: [number, number][] = [
+    [18, 14],
+    [44, 3],
+    [72, 11],
+  ];
+  for (let x = 0; x < 96; x++) {
+    let top = 39;
+    for (const [px, py] of tops) top = Math.min(top, py + Math.round(Math.abs(x - px) * 1.05));
+    if (top >= 39) continue;
+    im.rect(x, top, x, 39, METAL[1]);
+    im.rect(
+      x,
+      top,
+      x,
+      Math.min(39, top + 9 + ((x * 7) % 5)),
+      (x * 3) % 4 === 0 ? METAL[2] : METAL[3],
+    );
+  }
+  return toSprite('tile.far_peaks', GROUP, [48, 38], { base: im });
+}
+
+/** The monastery on the shoulder of the middle peak: a few small lit windows. */
+function farMonastery(): SpriteDef {
+  const im = new Img(16, 48);
+  im.rect(2, 9, 13, 13, STONE[0]);
+  im.rect(5, 5, 8, 9, STONE[0]);
+  im.set(6, 4, STONE[0]);
+  for (const [x, y] of [
+    [4, 11],
+    [7, 7],
+    [8, 11],
+    [11, 11],
+  ] as const)
+    im.set(x, y, FLAME[3]);
+  // It is placed a tile south of the peaks, to draw over them, and stands on their shoulder.
+  return toSprite('tile.far_monastery', GROUP, [8, 47], { base: im });
+}
+
+/** A great beast's shape in the pass's blizzard: a horned back in blown snow. A sprite only. */
+function blizzardBeast(): SpriteDef {
+  const im = new Img(64, 40);
+  shadedEllipse(im, 30, 24, 20, 12, [METAL[0], METAL[1], METAL[1], METAL[2]]);
+  shadedEllipse(im, 50, 20, 8, 7, [METAL[0], METAL[1], METAL[1], METAL[2]]);
+  im.rect(54, 8, 55, 14, METAL[2]);
+  im.rect(56, 5, 57, 9, METAL[2]);
+  for (const x of [16, 24, 36, 43]) im.rect(x, 32, x + 3, 38, METAL[0]);
+  const r = rng(1495);
+  for (let k = 0; k < 60; k++) {
+    const x = Math.floor(r() * 58);
+    const y = Math.floor(r() * 40);
+    im.rect(x, y, x + 2 + Math.floor(r() * 4), y, r() < 0.6 ? PALE : METAL[3]);
+  }
+  return toSprite('tile.blizzard_beast', GROUP, [32, 38], { base: im });
+}
+
+/** A bathhouse's towel rail and bucket. */
+function bathRack(): SpriteDef {
+  const im = new Img(16, 16);
+  im.rect(1, 4, 2, 14, WOOD[1]);
+  im.rect(13, 4, 14, 14, WOOD[1]);
+  im.rect(1, 4, 14, 5, WOOD[2]);
+  im.rect(4, 6, 7, 11, PALE);
+  im.rect(9, 6, 11, 10, WATER[3]);
+  im.rect(4, 11, 7, 11, GREY);
+  return prop('tile.bath_rack', im);
+}
+
+/** A clump of tough hill grass. */
+function tussock(): SpriteDef {
+  const im = new Img(16, 16);
+  for (const [x, h] of [
+    [4, 5],
+    [6, 7],
+    [8, 6],
+    [10, 8],
+    [12, 5],
+  ] as const) {
+    im.rect(x, 14 - h, x, 14, LEAF[2]);
+    im.set(x, 14 - h, OCHRE[2]);
+  }
+  return mark('tile.tussock', im);
+}
+
+export function ironvaleSprites(): SpriteDef[] {
+  return [
+    scree(0),
+    scree(1),
+    slate(0),
+    slate(1),
+    autotileSprite({
+      id: 'auto.spring',
+      source: springSource(),
+      frames: ['flow_0', 'flow_1'],
+      rim: METAL[2],
+      group: GROUP,
+    }),
+    rubble(0),
+    rubble(1),
+    sulfur(),
+    snowPatch(0),
+    snowPatch(1),
+    tussock(),
+    steamVent(),
+    quarryFace(0),
+    quarryFace(1),
+    quarryBlock(),
+    spoilHeap(),
+    headframe(false),
+    headframe(true),
+    crane(),
+    rail('h'),
+    rail('v'),
+    dressedWall('plain'),
+    dressedWall('window'),
+    dressedWall('door'),
+    dressedWall('rampart'),
+    gatePier(),
+    brickWall('plain'),
+    brickWall('mouth'),
+    brickWall('door'),
+    brickChimney(),
+    shiftBell(),
+    oathBanner(),
+    cairn(),
+    ironDoor('l'),
+    ironDoor('r'),
+    iceWall(),
+    bathRack(),
+    farPeaks(),
+    farMonastery(),
+    blizzardBeast(),
+  ];
+}

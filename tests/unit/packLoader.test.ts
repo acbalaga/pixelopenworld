@@ -99,8 +99,14 @@ describe('the pack loader', () => {
     await expect(loader.load('a')).rejects.toThrow('is region "b"');
   });
 
-  it('carries Dawnmeadow, Whisperwood and, outside production, the slice', () => {
-    expect([...PACK_REGIONS].sort()).toEqual(['dawnmeadow', 'saltreach', 'slice', 'whisperwood']);
+  it('carries each built region and, outside production, the slice', () => {
+    expect([...PACK_REGIONS].sort()).toEqual([
+      'dawnmeadow',
+      'ironvale',
+      'saltreach',
+      'slice',
+      'whisperwood',
+    ]);
   });
 });
 

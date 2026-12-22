@@ -19,6 +19,7 @@ const SOURCES: PackSources = {
   dawnmeadow: () => import('../../content/regions/dawnmeadow/pack'),
   whisperwood: () => import('../../content/regions/whisperwood/pack'),
   saltreach: () => import('../../content/regions/saltreach/pack'),
+  ironvale: () => import('../../content/regions/ironvale/pack'),
   ...(__SLICE_PACK__ ? { slice: () => import('../../content/regions/slice/pack') } : {}),
 };
 

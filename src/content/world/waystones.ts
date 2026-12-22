@@ -45,6 +45,16 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'weigh_house', x: 98, y: 169 },
     { id: 'wreck_isle', x: 302, y: 212 },
   ],
+  // Ironvale (POW-M8-07, regions/04 section 6). The tiles match the stamps that stand them. The
+  // Highgate shelter's stone is off the road, behind rocks.
+  ironvale: [
+    { id: 'stamp_square', x: 171, y: 171 },
+    { id: 'copperbottom', x: 99, y: 207 },
+    { id: 'cinderwell', x: 299, y: 117 },
+    { id: 'oathhold', x: 294, y: 54 },
+    { id: 'quarry_cut', x: 113, y: 111 },
+    { id: 'highgate_shelter', x: 212, y: 45 },
+  ],
 };
 
 /**
@@ -56,6 +66,7 @@ export const HUB_STONES: Readonly<Record<string, string>> = {
   dawnmeadow: 'hearthford',
   whisperwood: 'mossgate',
   saltreach: 'harbor_square',
+  ironvale: 'stamp_square',
 };
 
 /** The key a stone is saved under: its region and id. */

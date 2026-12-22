@@ -382,6 +382,159 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.gull_perch', weight: 1 },
     ],
   },
+  // Ironvale (POW-M8-07, regions/04). The peaks: bare slate and rock, snow in the hollows.
+  peaks: {
+    id: 'peaks',
+    ground: Terrain.Slate,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.snow_patch_0', weight: 3 },
+      { detail: 'tile.snow_patch_1', weight: 2 },
+      { detail: 'tile.rubble_0', weight: 2 },
+    ],
+    objectRate: 0.07,
+    objects: [{ object: 'tile.rock', weight: 1 }],
+  },
+  // The high pass approach: slate and snow, hardly a bush.
+  highpass: {
+    id: 'highpass',
+    ground: Terrain.Slate,
+    detailRate: 0.13,
+    details: [
+      { detail: 'tile.snow_patch_0', weight: 4 },
+      { detail: 'tile.snow_patch_1', weight: 4 },
+      { detail: 'tile.rubble_1', weight: 1 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.rock', weight: 4 },
+      { object: 'tile.bush_dry_0', weight: 1 },
+    ],
+  },
+  // The Fells: tough grass and heather, stones, a wind-bent pine.
+  fells: {
+    id: 'fells',
+    ground: Terrain.Grass,
+    detailRate: 0.14,
+    details: [
+      { detail: 'tile.tussock', weight: 5 },
+      { detail: 'tile.heather_0', weight: 4 },
+      { detail: 'tile.heather_1', weight: 3 },
+      { detail: 'tile.rubble_0', weight: 1 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.rock', weight: 4 },
+      { object: 'tile.bush_dry_0', weight: 2 },
+      tree('pine_0', 1),
+    ],
+  },
+  // The lower hills: grass over stone, scattered pines, wide views up to the town.
+  lowhills: {
+    id: 'lowhills',
+    ground: Terrain.Grass,
+    detailRate: 0.08,
+    details: [{ detail: 'tile.tussock', weight: 4 }, flower('white', 1), flower('ochre', 2)],
+    objectRate: 0.03,
+    objects: [
+      tree('pine_0', 2),
+      tree('pine_1', 2),
+      { object: 'tile.bush_green_1', weight: 2 },
+      { object: 'tile.rock', weight: 2 },
+    ],
+  },
+  // The quarries: split slate, squared blocks left behind.
+  quarry: {
+    id: 'quarry',
+    ground: Terrain.Slate,
+    detailRate: 0.07,
+    details: [
+      { detail: 'tile.rubble_0', weight: 3 },
+      { detail: 'tile.rubble_1', weight: 3 },
+    ],
+    objectRate: 0.035,
+    objects: [
+      { object: 'tile.rock', weight: 4 },
+      { object: 'tile.quarry_block', weight: 2 },
+    ],
+  },
+  // The mine heads: gravel, spoil, dead scrub.
+  minehead: {
+    id: 'minehead',
+    ground: Terrain.Scree,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.rubble_0', weight: 3 },
+      { detail: 'tile.tussock', weight: 2 },
+    ],
+    objectRate: 0.032,
+    objects: [
+      { object: 'tile.spoil_heap', weight: 3 },
+      { object: 'tile.rock', weight: 3 },
+      { object: 'tile.bush_dry_0', weight: 2 },
+      { object: 'tile.stump', weight: 1 },
+    ],
+  },
+  // The old works: slate floors and fallen stone.
+  oldworks: {
+    id: 'oldworks',
+    ground: Terrain.Slate,
+    detailRate: 0.1,
+    details: [
+      { detail: 'tile.rubble_0', weight: 4 },
+      { detail: 'tile.rubble_1', weight: 4 },
+      { detail: 'tile.tussock', weight: 1 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.quarry_block', weight: 2 },
+      { object: 'tile.spoil_heap', weight: 2 },
+      tree('dead_0', 1),
+    ],
+  },
+  // The hot springs: gravel crusted yellow, vents.
+  hotspring: {
+    id: 'hotspring',
+    ground: Terrain.Scree,
+    detailRate: 0.07,
+    details: [
+      { detail: 'tile.sulfur_crust', weight: 4 },
+      { detail: 'tile.tussock', weight: 1 },
+    ],
+    objectRate: 0.018,
+    objects: [
+      { object: 'tile.steam_vent', weight: 2 },
+      { object: 'tile.rock', weight: 3 },
+    ],
+  },
+  // The rail yards' surrounds: cinders and worn gravel.
+  railyard: {
+    id: 'railyard',
+    ground: Terrain.Scree,
+    detailRate: 0.04,
+    details: [{ detail: 'tile.rubble_1', weight: 1 }],
+    objectRate: 0.01,
+    objects: [
+      { object: 'tile.spoil_heap', weight: 1 },
+      { object: 'tile.bush_dry_0', weight: 1 },
+    ],
+  },
+  // The gorge: a dark slate floor, boulders, scrub by the stream.
+  gorge: {
+    id: 'gorge',
+    ground: Terrain.Slate,
+    detailRate: 0.06,
+    details: [
+      { detail: 'tile.rubble_0', weight: 3 },
+      { detail: 'tile.moss_1', weight: 2 },
+    ],
+    objectRate: 0.055,
+    objects: [
+      { object: 'tile.rock', weight: 5 },
+      { object: 'tile.bush_dry_0', weight: 2 },
+      tree('dead_1', 1),
+    ],
+  },
   // A clearing for a settlement or camp: grass, flowers and moss, almost no trees.
   glade: {
     id: 'glade',

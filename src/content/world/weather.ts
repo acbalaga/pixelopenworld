@@ -18,6 +18,9 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   // Saltreach (regions/03 section 3): clear most often, then rain, fog and storm, with storm well
   // above Dawnmeadow's weight. No morning kind.
   saltreach: { clear: 46, rain: 20, fog: 12, storm: 22 },
+  // Ironvale (POW-M8-07): clear most often, then fog, rain and storm, and a little snow. No morning
+  // kind and no kind of its own.
+  ironvale: { clear: 46, fog: 20, rain: 16, storm: 12, snow: 6 },
 };
 
 /**

@@ -245,6 +245,12 @@ const SETTLEMENT_STAMPS = new Set([
   'barkhollow',
   'glimmerpool_camp',
   'wardens_lodge',
+  // Ironvale (POW-M8-07). Anvil Rest and its yards count from the start: they are the hub.
+  'anvil_rest',
+  'rail_yards',
+  'copperbottom',
+  'cinderwell',
+  'oathhold',
 ]);
 
 /**

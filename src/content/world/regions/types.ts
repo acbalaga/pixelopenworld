@@ -40,6 +40,17 @@ export interface River {
   width: number;
 }
 
+/**
+ * A run kept clear for rails (POW-M8-07): axis-aligned segments between points. The bake puts no
+ * scatter or cliff on it, planks it over a river, and measures the spawn rule from it like a road.
+ */
+export interface RailCorridor {
+  id: string;
+  points: readonly TilePoint[];
+  /** Tiles wide, 1 to 9. */
+  width: number;
+}
+
 /** A spawn zone: a polygon in tiles, and the roster that spawns inside it (design/04). */
 export interface SpawnZone {
   id: string;
@@ -117,6 +128,8 @@ export interface RegionSpec {
     edges: readonly RoadEdge[];
   };
   rivers: readonly River[];
+  /** Runs kept clear for a rail network (POW-M8-07). Absent for a region with no rails. */
+  railCorridors?: readonly RailCorridor[];
   placements: readonly Placement[];
   zones: readonly SpawnZone[];
   interiors: readonly InteriorSpec[];

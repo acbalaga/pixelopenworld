@@ -65,6 +65,8 @@ export interface LightDef {
   radius: number;
   color: number;
   alpha: number;
+  /** Px above the middle of its tile the light sits, for a sprite drawn well above its tile. */
+  rise?: number;
 }
 
 /** Lights by what makes them. Tiles are matched by tile id, fixtures by type, the lantern by item. */
@@ -78,6 +80,14 @@ export const LIGHTS = {
     'tile.lighthouse_lamp': { radius: 110, color: 47, alpha: 0.85 },
     'tile.ship_lantern': { radius: 40, color: 22, alpha: 0.7 },
     'tile.far_furnace': { radius: 70, color: 21, alpha: 0.6 },
+    // Ironvale (POW-M8-07): lit windows and gate lamps, the smelters' fires, and the monastery's
+    // windows on Frostspine's peaks.
+    'tile.wall_dressed_window': { radius: 26, color: 47, alpha: 0.55 },
+    'tile.gate_pier': { radius: 38, color: 23, alpha: 0.75 },
+    'tile.wall_brick_mouth': { radius: 44, color: 22, alpha: 0.75 },
+    'tile.brick_chimney': { radius: 34, color: 21, alpha: 0.5 },
+    'tile.steam_vent': { radius: 20, color: 21, alpha: 0.4 },
+    'tile.far_monastery': { radius: 26, color: 47, alpha: 0.6, rise: 31 },
   } as Record<string, LightDef>,
   fixtures: {
     waystone: { radius: 60, color: 26, alpha: 0.7 },
