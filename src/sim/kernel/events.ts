@@ -261,6 +261,10 @@ export type SimEvent =
   | { type: 'blockSolved'; id: number; block: number }
   | { type: 'switchChanged'; id: number; on: boolean }
   | { type: 'wallBroken'; id: number; kind: string }
+  /** A firedamp pocket went off (POW-M8-08 part B1). */
+  | { type: 'firedampBlast'; id: number }
+  /** A burnt-out firedamp pocket has filled again. */
+  | { type: 'firedampRefilled'; id: number }
   | { type: 'torchLit'; id: number }
   | { type: 'arenaStarted'; id: number; wave: number }
   | { type: 'arenaCleared'; id: number }

@@ -3407,8 +3407,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 LIGHTS.fixtures[t as string] as never,
               );
             }
-            if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
-              glow(pxX, pxY - 8, LIGHTS.lantern);
+            // Any lantern in the off hand glows, the guarded one too (POW-M8-08 part B1).
+            const off = state.entities.comps.inventory[who]?.equipment.off?.item;
+            if (off && ITEMS[off]?.gadget === 'lantern') glow(pxX, pxY - 8, LIGHTS.lantern);
             // Lamplighter: hung lanterns light twice as far (POW-M8-09 part D).
             const hungPct = modPct(pathMods(state, who), 'lanternRadiusPct');
             const hung = hungPct
