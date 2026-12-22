@@ -149,6 +149,31 @@ A rank 50 Trial asks for the skill's band 3 technique or 30+ theme where it can 
 
 Each has a liked food, a taming tier, and for a rideable one a row in `TAMING.mount` (at most `mountMaxSpeed`). The Cliff Goat's row lets it take the goat path's ledges without the Athletics check.
 
+As built (POW-M8-09 part C). Rank is the Taming rank the try needs. The Fog Wolf comes as a pup (`creature.fog_wolf_pup`), found by day in the old wood near where it was born.
+
+| Tameable           | Food          | Condition beyond a calm moment            | Rank | Roles         |
+| ------------------ | ------------- | ----------------------------------------- | ---- | ------------- |
+| Moss Deer          | moss cake     | no deer hurt by you today                 | 15   | ride, carry   |
+| Root Weasel        | grub          | dusk or night, not sprinting              | 10   | sniff, fight  |
+| Nutcache Squirrel  | seed pod      | dawn                                      | 10   | gather, sniff |
+| Mire Toad          | grub          | rain or fog                               | 10   | gather (fish) |
+| Hollow Owl         | raw meat      | night                                     | 20   | fight, sniff  |
+| Willow Wisp        | glowcap       | fog                                       | 25   | sniff         |
+| Barkback Beetle    | pine resin    | below half Health                         | 15   | carry, fight  |
+| Fog Wolf pup       | raw meat      | at its den, no grown Fog Wolf near        | 20   | fight, sniff  |
+| Shore Otter        | shrimp        | near low tide                             | 20   | gather (fish) |
+| Cliff Goat         | kale          | no goat hurt by you today                 | 25   | ride, carry   |
+| Storm Petrel       | sardine       | rain or storm                             | 25   | fight         |
+| Shellback Tortoise | cabbage       | dawn                                      | 20   | carry, fight  |
+| Saltwisp           | salt          | dusk or night                             | 30   | sniff         |
+| Hill Pony          | barley        | no pony hurt by you today                 | 30   | ride, carry   |
+| Ore Hound          | raw meat      | below half Health                         | 30   | gather, fight |
+| Fell Ibex          | frostroot     | clear weather                             | 35   | ride          |
+| Glowworm Grub      | glowcap       | none hurt by you today                    | 30   | sniff         |
+| Furnace Toad       | ember coal    | below half Health                         | 35   | fight         |
+
+The goat path has two rows of ledges: Athletics 30 and 30 Stamina on foot, or a tamed Cliff Goat carries the rider up with no check.
+
 ## 9. Whisperwood's fish
 
 The eight in design/13 section 4 (fog trout, mossback, root carp, glass minnow, lantern fish at night, spotted grayling, shadow pike, the legendary Fogking once per save), on new water kind `lake` (Glimmerpool) and the existing `river` (the Hushbrook).

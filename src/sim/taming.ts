@@ -2,6 +2,7 @@ import { findCreature, poiTable, secretList } from '../content/registry';
 import { TAMING as T } from '../content/balance/taming';
 import { ATTACKS } from '../content/combat/attacks';
 import { COMPANION_NAMES, TAMEABLES, type CompanionRole, type TameCond } from '../content/taming';
+import { FIXTURES } from '../content/world/fixtures';
 import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/zones';
 import { findAvatar } from '../shared/summary';
 import { centerPx, foes, newFighter, nearestInArc, startAttack } from './combat/fighter';
@@ -9,12 +10,14 @@ import { destroy, getComp, isAlive, setComp, spawn, type EntityId } from './kern
 import { emit } from './kernel/events';
 import { dirStep, px, SUBPX } from './kernel/fixed';
 import { stableSlots } from './homestead';
+import { ridingClimber } from './mount';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { contextTarget } from './systems/interact';
 import { nudge } from './systems/movement';
 import { bondHearts, validCompanionName, type Companion } from './tamingState';
-import { currentWeather, dayIndex, dayPhase, tideLow, weatherAt } from './time';
+import { tideState } from './tide';
+import { currentWeather, dayIndex, dayPhase, weatherAt } from './time';
 
 export { bondHearts, newTaming, normalTaming, validCompanionName } from './tamingState';
 export type { Companion, TamingState } from './tamingState';
@@ -158,7 +161,7 @@ export function tameBlock(state: SimState, who: EntityId, id: EntityId): string 
       return c.weathers.includes(w) ? null : c.why;
     }
     case 'lowTide':
-      return tideLow(state.worldTick) ? null : 'notLowTide';
+      return tideState(state.worldTick) === 'low' ? null : 'notLowTide';
     case 'den': {
       const here = centerPx(state, id);
       if (!here) return 'notTameable';
@@ -421,11 +424,22 @@ function setMounted(state: SimState, who: EntityId, on: boolean): boolean {
 
 /** The context button on your own companion: mount it, or get down. True if it did either. */
 export function interactCompanion(state: SimState, who: EntityId): boolean {
-  if (state.taming.mounted) return companionCommand(state, who, { op: 'dismount' });
+  if (state.taming.mounted) {
+    // A climbing mount in front of a ledge it can take: the press is for the ledge (POW-M8-09 part C).
+    if (ridingClimber(state) && climbLedgeAhead(state, who)) return false;
+    return companionCommand(state, who, { op: 'dismount' });
+  }
   const t = contextTarget(state, who);
   const c = activeCompanion(state);
   if (t === null || t !== companionBody(state) || !c || c.role !== 'ride') return false;
   return companionCommand(state, who, { op: 'mount' });
+}
+
+/** True when the thing in front of the hand is a ledge a climbing mount takes. */
+function climbLedgeAhead(state: SimState, who: EntityId): boolean {
+  const t = contextTarget(state, who);
+  const f = t === null ? undefined : getComp(state.entities, t, 'fixture');
+  return f !== undefined && FIXTURES[f.kind]?.climb?.mount === true;
 }
 
 /** Hearts of the companion that is out, 0 to 5. */
