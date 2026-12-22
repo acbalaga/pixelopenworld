@@ -157,6 +157,14 @@ test.describe('landscape', () => {
       () => ((document.querySelector('.pow-front') as HTMLElement).scrollTop = 0),
     );
     await shot(page, 'm4-19-setup-landscape');
+    // A wide window puts the character on the left and the choices on the right, all on screen.
+    const stage = (await page.locator('.pow-preview-stage').boundingBox())!;
+    const shelf = (await page.locator('.pow-look-pages').boundingBox())!;
+    const enter = (await page.getByRole('button', { name: 'Enter the world' }).boundingBox())!;
+    expect(shelf.x).toBeGreaterThanOrEqual(stage.x + stage.width - 1);
+    expect(shelf.width).toBeGreaterThan(400);
+    expect(shelf.height).toBeGreaterThanOrEqual(180);
+    expect(enter.y + enter.height).toBeLessThanOrEqual(412);
     await page.evaluate(() => {
       document
         .querySelectorAll<HTMLElement>('.pow-overlay, #pow-root, body > div')

@@ -189,7 +189,8 @@ export function createLookEditor(
     if (painted === originId) return;
     painted = originId;
     const ctx = ground.getContext('2d');
-    const s = SCENERY[ORIGIN_SCENERY[originId] ?? 'meadow'];
+    // At the inn's mirror there is no origin to show: the room is behind them.
+    const s = SCENERY[opts.origin ? (ORIGIN_SCENERY[originId] ?? 'meadow') : 'indoors'];
     if (ctx) paintScenery(ctx, deps.art, s, STAGE.w, STAGE.h, STAGE.line);
   };
   const redraw = (): void => deps.drawPreview(preview, look, dir);
