@@ -525,7 +525,7 @@ export const UI_STRINGS = {
     newest: 'Newest',
     newLines: 'New',
     empty: 'Nothing said here yet.',
-    danger: 'Something is attacking you. Tap to close chat.',
+    danger: 'You are under attack. Tap to close.',
   },
   hints: {
     move: 'Drag on the lower left of the screen to walk. Hold it out to run.',

@@ -530,7 +530,8 @@ export class MessageView {
         chip(id, CHIPS[id]?.text ?? id, () => this.onChip(cur.slot, id));
     else for (const c of cur.chips) chip(c.id, c.text, () => this.say(cur, c.id));
     const out = [head, row];
-    if (others.length > 0) {
+    // In a fight the warning takes that row's room. They keep until it is over.
+    if (others.length > 0 && !this.fighting) {
       const more = el('div', 'pow-chips-row pow-chips-also');
       const p = el('p', 'pow-chips-head');
       p.textContent = F.chips.also;

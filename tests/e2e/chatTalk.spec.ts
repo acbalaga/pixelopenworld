@@ -49,6 +49,11 @@ test('say hello to someone near, talk, and leave', async ({ page }) => {
     expect(b.y + b.height).toBeLessThanOrEqual(800);
     expect(await chips.nth(i).evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   }
+  // Two to a row: the first pair stand side by side.
+  if (n >= 2) {
+    const [a, b] = [(await chips.nth(0).boundingBox())!, (await chips.nth(1).boundingBox())!];
+    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+  }
   for (const small of await foot.locator('.pow-chip-small').all())
     expect((await small.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect((await list.boundingBox())!.height).toBeGreaterThanOrEqual(110);

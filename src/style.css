@@ -1567,7 +1567,8 @@ body {
 /* Chat is read constantly, over whatever ground the player walks on. Its text is lighter than the
    other lanes' and its strip darker, so every pair stays at 4.5:1 on the brightest tile. */
 .pow-chat-lane,
-.pow-chat-unread {
+.pow-chat-unread,
+.pow-chat-close {
   --ui-text: var(--pal-3);
   --ui-name: var(--pal-15);
   --ui-muted: var(--pal-19);
@@ -1804,8 +1805,8 @@ body {
 }
 .pow-chat-list-wrap {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 4.8em;
+  min-height: 4.8em;
   display: flex;
 }
 .pow-chat-list {
@@ -3225,6 +3226,15 @@ body {
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
+}
+/* The Menu's list of worn passives has the same class and lays it out as a wrapping row. */
+.pow-chat-sheet .pow-chips:not([hidden]) {
+  display: block;
+  margin: 0;
+  /* On a short phone the foot scrolls, so the log above it always keeps a few lines. */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .pow-chat-sheet .pow-chips-row {
   display: grid;
