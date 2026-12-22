@@ -302,6 +302,8 @@ function commit(
   return null;
 }
 
+const CLAIM_YIELD_REGIONS: ReadonlySet<string> = new Set(['ironvale']);
+
 /**
  * The first goods a Routine puts in a claim's crate set `claimYield:<region>` once (POW-M8-08 part
  * C2): Ironvale's Thread "Your Own Shaft" ends on it. Online and offline alike, as both commit here.
@@ -311,6 +313,8 @@ function noteClaimYield(state: SimState, who: EntityId, place: string, outputs: 
   const def = CLAIMS[place.slice(6)];
   const j = getComp(state.entities, who, 'journal');
   if (!def || !j) return;
+  // Only a region whose Thread reads it gets the flag: a Routine otherwise sets none.
+  if (!CLAIM_YIELD_REGIONS.has(claimRegion(def))) return;
   const flag = `claimYield:${claimRegion(def)}`;
   if (!j.flags.includes(flag)) j.flags.push(flag);
 }

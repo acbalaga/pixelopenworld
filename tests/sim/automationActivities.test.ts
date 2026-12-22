@@ -239,7 +239,10 @@ describe('what no Routine ever makes', () => {
       const journal = JSON.stringify(getComp(r.s.entities, r.me, 'journal'));
       const out = advanceRoutine(r.s, r.me, r.s.automation.routines[0]!, 0, 2 * DAY_TICKS);
       ran++;
-      expect(JSON.stringify(getComp(r.s.entities, r.me, 'journal')), key).toBe(journal);
+      // The one flag a Routine sets: an Ironvale shaft's first goods, for its Thread (POW-M8-08 C2).
+      const j = getComp(r.s.entities, r.me, 'journal')!;
+      const after = { ...j, flags: j.flags.filter((f) => f !== 'claimYield:ironvale') };
+      expect(JSON.stringify(after), key).toBe(journal);
       for (const item of Object.keys(out.items))
         expect(item, key).not.toMatch(/legend|boss|lore|wren_page/);
       const slots = storeOf(r.s, r.me, r.place) ?? [];

@@ -539,7 +539,8 @@ export class TalkSheet {
         list.appendChild(
           el('li', 'pow-hint', shop.assay ? S.shop.assayNothing : S.shop.nothingToSell),
         );
-      else if (shop.assay) list.prepend(el('li', 'pow-hint', S.shop.assayHint));
+      else if (shop.assay)
+        list.insertBefore(el('li', 'pow-hint', S.shop.assayHint), list.firstChild);
     } else if (this.shopTab === 'buyback') {
       (k?.buyback ?? []).forEach((b, index) =>
         row(

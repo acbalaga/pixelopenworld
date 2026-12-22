@@ -46,7 +46,7 @@ export const IV_SINGULAR_SITES: readonly { kind: string; x: number; y: number }[
   { kind: IV_SHIFT_BELL, x: 95, y: 207 },
   ...TAGS.map((t) => ({ kind: IV_MINERS_TAG, ...t })),
   // Inside the switch tower, a lever behind the others.
-  { kind: IV_HIDDEN_SWITCH, x: 281, y: 190 },
+  { kind: IV_HIDDEN_SWITCH, x: 281, y: 193 },
 ];
 
 export const IV_SINGULAR_FIXTURES: readonly FixtureDef[] = [

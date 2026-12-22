@@ -25,7 +25,7 @@ export const IV_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   // In the quarries west of the Quarry Cut, where a pony that slipped its tether wanders.
   { kind: 'fixture.iv_req_stray_pony', x: 52, y: 80 },
   // The Broken Pick's common room, by the fire.
-  { kind: 'fixture.iv_req_inn_song', x: 142, y: 184 },
+  { kind: 'fixture.iv_req_inn_song', x: 142, y: 185 },
   // The approach to the Highgate, one stone a turn of the road.
   { kind: IV_GATE_RUNES[0], x: 200, y: 70 },
   { kind: IV_GATE_RUNES[1], x: 188, y: 56 },
@@ -50,7 +50,10 @@ export const IV_REQUEST_FIXTURES: readonly FixtureDef[] = [
       need: { skill: 'skill.performance', points: 30 },
     },
   },
-  ...IV_GATE_RUNES.map(
-    (kind): FixtureDef => ({ kind, type: 'tablet', sprite: 'prop.tablet', size: 12 }),
-  ),
+  ...IV_GATE_RUNES.map((kind): FixtureDef => ({
+    kind,
+    type: 'tablet',
+    sprite: 'prop.tablet',
+    size: 12,
+  })),
 ];

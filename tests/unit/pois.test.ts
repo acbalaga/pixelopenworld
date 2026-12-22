@@ -83,9 +83,12 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
       expect(p.y).toBeLessThan(12 * 32);
     }
     expect(new Set(pois.map((p) => p.id)).size).toBe(pois.length);
-    // Every POI in the table is Dawnmeadow's, Whisperwood's or Saltreach's.
+    // Every POI in the table is Dawnmeadow's, Whisperwood's, Saltreach's or Ironvale's.
     expect(Object.keys(POIS)).toHaveLength(
-      pois.length + poisOf('whisperwood').length + poisOf('saltreach').length,
+      pois.length +
+        poisOf('whisperwood').length +
+        poisOf('saltreach').length +
+        poisOf('ironvale').length,
     );
   });
 

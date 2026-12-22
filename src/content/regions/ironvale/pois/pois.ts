@@ -38,9 +38,9 @@ export const IRONVALE_POIS: readonly PoiDef[] = [
   poi('frozen_supply_cart', 'wreck', 176, 80),
   // Hermits. The lost Traveler's camp is a camp with nobody in it till POW-M8-10.
   poi('retired_engineer', 'hermit', 208, 112),
-  poi('emberrun_prospector', 'hermit', 80, 228),
+  poi('emberrun_prospector', 'hermit', 80, 229),
   poi('bear_keeper', 'hermit', 336, 208),
-  poi('iv_lost_camp', 'hermit', 208, 304),
+  poi('iv_lost_camp', 'hermit', 208, 303),
   // Puzzles.
   poi('counterweight_lift', 'puzzle', 104, 172),
   poi('gear_door', 'puzzle', 84, 44),

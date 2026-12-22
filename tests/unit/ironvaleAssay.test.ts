@@ -64,7 +64,14 @@ describe('the assay office', () => {
     }
     const v = ITEMS['item.deepiron_ore']!.value;
     expect(assayPrice('item.deepiron_ore', 3, 'ironvale')).toBe(
-      Math.floor((v * B.sellPct * ASSAY.premiumPct * (ASSAY.gradePct[3] ?? 0)) / 1_000_000),
+      Math.floor(
+        (v *
+          B.sellPct *
+          (B.regionPct['ironvale'] ?? 100) *
+          ASSAY.premiumPct *
+          (ASSAY.gradePct[3] ?? 0)) /
+          100_000_000,
+      ),
     );
   });
 

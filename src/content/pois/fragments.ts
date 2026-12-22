@@ -102,11 +102,11 @@ const later = (id: string, dungeon: string): FragmentSlot => ({ id, dungeon, pen
  * open, beside the place each is named for.
  */
 export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
-  open('iv_f01', 160, 208), // the mayor's house
+  open('iv_f01', 160, 211), // before the mayor's house
   open('iv_f02', 194, 164), // the stamp mill
-  open('iv_f03', 196, 144), // the Brass Union works
-  open('iv_f04', 295, 40), // Oathhold's chapel
-  open('iv_f05', 281, 186), // the switch tower
+  open('iv_f03', 191, 144), // beside the Brass Union works
+  open('iv_f04', 291, 40), // beside Oathhold's chapel
+  open('iv_f05', 281, 182), // behind the switch tower
   later('iv_f06', 'dungeon.number_nine'), // Number Nine's sealed level
   later('iv_f07', 'dungeon.switchyard'), // the Switchyard terminus
   later('iv_f08', 'dungeon.forge_of_ash'), // the master smith's anvil

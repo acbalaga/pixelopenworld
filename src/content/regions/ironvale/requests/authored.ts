@@ -348,7 +348,12 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         id: 'walls',
         label: 'Raise an earth wall three times',
         steps: [
-          { kind: 'perform', action: 'technique', technique: 'technique.stone_earth_wall', count: 3 },
+          {
+            kind: 'perform',
+            action: 'technique',
+            technique: 'technique.stone_earth_wall',
+            count: 3,
+          },
         ],
       },
     ],
@@ -462,7 +467,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     key: 'iv_shift_song',
     row: 'r25',
     giver: 'npc.dirk',
-    title: 'A Song at the Broken Pick',
+    title: 'A Song at the Pick',
     ask: 'The shift comes up at dusk and goes straight to the Broken Pick. They have not had a proper song since the old fiddler left. Give them one.',
     ways: [
       {
@@ -494,6 +499,9 @@ const FLAG_STEPS: Readonly<Record<string, string>> = {
   [`${IV_REQUEST_FLAGS.signals}.step`]: "Set the four junctions to Jory's timetable",
   [`${IV_REQUEST_FLAGS.pony}.step`]: 'Find the stray pony in the quarries',
   [`${IV_REQUEST_FLAGS.innSong}.step`]: 'Sing at the Broken Pick at dusk',
+  // Set by the sim (sim/automation/claims.ts and routine.ts) for the Your Own Shaft Thread.
+  'claimed:ironvale.step': 'Lease a shaft from Greta',
+  'claimYield:ironvale.step': 'Have a hand fill your shaft crate',
 };
 
 export const ivRequestStrings = (): Record<string, string> => ({

@@ -131,7 +131,8 @@ describe('Ironvale Singulars (POW-M8-08C2)', () => {
     };
     // The same lever many times is one lever.
     for (let i = 0; i < 6; i++) throwIt(levers[0]!);
-    expect(progress(s, me, id)).toBeUndefined();
+    // Begun (the first lever counts), but its first step is not done.
+    expect(progress(s, me, id)?.step ?? -1).toBe(-1);
     for (const l of levers.slice(1)) throwIt(l);
     expect(progress(s, me, id)?.step).toBe(0);
     used(s, me, hidden, IV_HIDDEN_SWITCH);
