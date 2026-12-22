@@ -1136,9 +1136,28 @@ function canaryCage(): SpriteDef {
   return toSprite('prop.canary_cage', GROUP, [6, 16], { base: outlined(im) });
 }
 
+/** The lamp that started the fire in Number Nine: on its side, the glass smashed out round it. */
+function brokenLamp(): SpriteDef {
+  const im = new Img(14, 10);
+  im.rect(2, 4, 9, 7, METAL[1]);
+  im.rect(2, 4, 9, 4, METAL[2]);
+  im.rect(9, 3, 11, 8, METAL[0]);
+  im.rect(4, 5, 7, 6, SOOT);
+  for (const [x, y] of [
+    [0, 8],
+    [12, 2],
+    [11, 9],
+    [1, 2],
+    [13, 6],
+  ] as const)
+    im.set(x, y, PALE);
+  return toSprite('prop.broken_lamp', GROUP, [7, 9], { base: outlined(im) });
+}
+
 export function ironvaleSprites(): SpriteDef[] {
   return [
     firedamp(),
+    brokenLamp(),
     canaryCage(),
     scree(0),
     scree(1),

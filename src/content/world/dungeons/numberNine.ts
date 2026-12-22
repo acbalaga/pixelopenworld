@@ -284,7 +284,7 @@ const PARTS: FixtureDef[] = [
   reading('nn_lamp_rule', 'board'),
   reading('nn_last_board', 'ledger'),
   reading('nn_arrow', 'stone'),
-  { kind: 'fixture.nn_lamp_broken', type: 'decor', sprite: 'prop.dg_lantern', size: 10 },
+  { kind: 'fixture.nn_lamp_broken', type: 'decor', sprite: 'prop.broken_lamp', size: 10 },
   { kind: 'fixture.nn_canary', type: 'decor', sprite: 'prop.canary_cage', size: 10 },
   pocket('nn_damp_gallery'),
   pocket('nn_damp_fall'),

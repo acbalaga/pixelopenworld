@@ -24,7 +24,6 @@ import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
 import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { pointsOf } from '../skills';
-import { igniteAt } from './firedamp';
 import { ITEMS } from '../../content/items';
 
 const TILE = 16;
@@ -37,8 +36,6 @@ const FUSE_TICKS = 6;
  * heavy weapon's swing by combat.
  */
 export function hitFixtures(state: SimState, kind: HitKind, at: Vec): number {
-  // An Ember hit landing in a firedamp pocket sets it off (POW-M8-08 part B1).
-  if (kind === 'ember') igniteAt(state, at);
   let n = 0;
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');

@@ -49,7 +49,12 @@ export function seatCreature(
 ): void {
   const net = railNet(state);
   if (!net || !net.tracks[track]) return;
-  (state.cartRiders ??= {})[id] = { track, s: Math.max(0, Math.min(s, lengthOf(net, track))), dir, v: 0 };
+  (state.cartRiders ??= {})[id] = {
+    track,
+    s: Math.max(0, Math.min(s, lengthOf(net, track))),
+    dir,
+    v: 0,
+  };
   emit(state.events, { type: 'cartRidden', id });
 }
 
@@ -123,7 +128,7 @@ function boardByThemselves(state: SimState, net: RailNet): void {
     const tile = 16 * SUBPX;
     const on = railAt(net, Math.floor(p.x / tile), Math.floor((p.y - 1) / tile));
     if (!on) continue;
-    let dir: 1 | -1 = 1;
+    let dir: 1 | -1;
     if (def?.railCharger) {
       if (ai.target === null) continue;
       const tp = getComp(state.entities, ai.target, 'pos');
@@ -149,7 +154,8 @@ export function cartRiderSystem(state: SimState): void {
   if (net0) boardByThemselves(state, net0);
   const ended = state.cartRideEnded;
   if (ended && state.tick % 300 === 0)
-    for (const k of Object.keys(ended)) if (!isAlive(state.entities, Number(k))) delete ended[Number(k)];
+    for (const k of Object.keys(ended))
+      if (!isAlive(state.entities, Number(k))) delete ended[Number(k)];
   const riders = state.cartRiders;
   if (!riders) return;
   const net = net0;
@@ -157,7 +163,8 @@ export function cartRiderSystem(state: SimState): void {
     const id = Number(key);
     const r = riders[id];
     if (!r) continue;
-    const alive = isAlive(state.entities, id) && getComp(state.entities, id, 'fighter')?.state !== 'dead';
+    const alive =
+      isAlive(state.entities, id) && getComp(state.entities, id, 'fighter')?.state !== 'dead';
     if (!net || !alive) {
       delete riders[id];
       continue;

@@ -33,7 +33,8 @@ describe('dungeon doorways (POW-M5-20)', () => {
         if (e.kind === 'open' || e.kind === 'locked')
           expect(archNear(e.to, e.arrive), `${e.to} back to ${e.from}`).toBe(true);
       }
-      expect(archNear(s.def.entrance, s.mouth.exit), 'the way out').toBe(true);
+      // A ladder up to the open world (the Switchyard's cage) wears its own art, not an arch.
+      if (!s.mouth.via) expect(archNear(s.def.entrance, s.mouth.exit), 'the way out').toBe(true);
     });
   }
 });

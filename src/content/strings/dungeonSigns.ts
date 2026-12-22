@@ -38,7 +38,8 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
     'No naked flame below the first level. Guarded lamps only. The spare is in the chest: bring it back up.',
   nn_last_board:
     'Night shift, level five. Eleven names in chalk, and a line drawn under the last of them.',
-  nn_arrow: 'A surveyor\'s arrow, cut deep and pointing north into the crawl. Beside it: deep iron, thirty.',
+  nn_arrow:
+    "A surveyor's arrow, cut deep and pointing north into the crawl. Beside it: deep iron, thirty.",
   // The Switchyard: the timetable by the platform.
   sy_timetable:
     'Lamp green, the points lie straight. Lamp amber, they lie for the branch. Mind the buffers.',

@@ -105,20 +105,6 @@ function blast(state: SimState, id: EntityId, at: Vec): void {
   }
 }
 
-/**
- * An Ember hit that lands at `at` (px), from wherever it was cast, sets off any pocket it lands in.
- * Called by `hitFixtures` for Ember hits. Returns how many went off.
- */
-export function igniteAt(state: SimState, at: Vec): number {
-  let n = 0;
-  for (const p of pockets(state))
-    if (within(p.at, at, B.radius)) {
-      blast(state, p.id, p.at);
-      n++;
-    }
-  return n;
-}
-
 /** Once per tick, after combat and the Ember light: pockets fill again, and flames set them off. */
 export function firedampSystem(state: SimState): void {
   for (const id of query(state.entities, 'fixture', 'pos')) {
@@ -129,6 +115,10 @@ export function firedampSystem(state: SimState): void {
     delete f.until;
     emit(state.events, { type: 'firedampRefilled', id });
   }
+  // Pockets an Ember hit landed in since the last run (`firedampLight`).
+  const lit = state.firedampLit;
+  state.firedampLit = undefined;
+  for (const p of pockets(state)) if (lit?.includes(p.id)) blast(state, p.id, p.at);
   const casts = state.events.list.some((e) => e.type === 'techniqueUsed');
   if (!casts && state.worldTick % B.everyTicks !== 0) return;
   for (const p of pockets(state)) if (flameNear(state, p.at)) blast(state, p.id, p.at);

@@ -113218,6 +113218,32 @@
         16
       ]
     },
+    "prop.broken_lamp": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 52,
+          "y": 457,
+          "w": 14,
+          "h": 10
+        }
+      },
+      "group": "region-4",
+      "origin": [
+        7,
+        9
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "size": [
+        14,
+        10
+      ]
+    },
     "prop.canary_cage": {
       "anims": {},
       "frames": {

@@ -232,7 +232,8 @@ describe('a free ride', () => {
   it('stops at every dead end, on the rails all the way', () => {
     const rails = railTiles(net);
     const ends = new Set<string>();
-    const junctions = Object.values(net.nodes).filter((n) => n.lever);
+    // The Switchyard's lines (POW-M8-08 part B1) are a network of their own, ridden in its rooms.
+    const junctions = Object.values(net.nodes).filter((n) => n.lever && !n.id.startsWith('sy_'));
     for (const start of ['junction_halt', 'copper_level', 'heads_level', 'quarry_level'])
       for (let bits = 0; bits < 16; bits++)
         for (const dir of [0, 2, 4, 6]) {
@@ -257,7 +258,7 @@ describe('a free ride', () => {
         }
     expect([...ends].sort()).toEqual(
       Object.keys(net.at)
-        .filter((k) => net.at[k]!.length === 1)
+        .filter((k) => net.at[k]!.length === 1 && !k.startsWith('sy_'))
         .sort(),
     );
   }, 60_000);
@@ -466,5 +467,29 @@ describe('the mine map', () => {
     const t = node('copper_level').stand!;
     const fog: Fog = {};
     expect(mineSheet('ironvale', fog, t.x, t.y)!.rails).toHaveLength(1);
+  });
+});
+
+describe('the Switchyard (POW-M8-08 part B1)', () => {
+  /** Rides from the fan's cart east, with the second switch as given, to where the cart stops. */
+  function fanRide(thrown: boolean): string {
+    const g = aboardAt('sy_fan');
+    fixture(g, railLever('sy_fan_2')).f.open = thrown;
+    go(g, 2);
+    until(g, () => g.s.rail === undefined || (g.s.rail.v === 0 && has(g, 'railStopped')), 9000);
+    const r = g.s.rail!;
+    const t = net.tracks[r.track]!;
+    return r.s === 0 ? t.a : t.b;
+  }
+
+  it('runs to the buffers with the fan set straight, and down the lost line when it is thrown', () => {
+    expect(fanRide(false)).toBe('sy_fan_east');
+    expect(fanRide(true)).toBe('sy_terminus');
+  });
+
+  it('keeps its own lines apart from the rest of the network', () => {
+    for (const st of ['yards_south', 'copperbottom', 'cinderwell'])
+      for (const sy of ['sy_platform', 'sy_fan', 'sy_terminus'])
+        expect(railRoute(net, st, sy), `${st} to ${sy}`).toBeNull();
   });
 });

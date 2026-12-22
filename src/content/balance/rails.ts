@@ -35,7 +35,7 @@ export const RAILS_BALANCE = {
     stunTicks: 90,
     chargeTiles: 9,
     chargeGapTicks: 60,
-    chargeRunTiles: 20,
+    chargeRunTiles: 24,
     crashPct: 34,
   },
 } as const;

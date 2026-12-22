@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { MINES_BALANCE } from '../../src/content/balance/mines';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
+import { dealDamage, startAttack } from '../../src/sim/combat/fighter';
 import { litFor } from '../../src/sim/systems/dungeon';
-import { firedampSystem, igniteAt } from '../../src/sim/systems/firedamp';
+import { firedampSystem } from '../../src/sim/systems/firedamp';
+import { igniteAt } from '../../src/sim/systems/firedampLight';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { getComp } from '../../src/sim/kernel/entities';
 import { emit } from '../../src/sim/kernel/events';
@@ -58,7 +60,9 @@ describe('firedamp', () => {
     hold(safe, 'item.lantern_guarded');
     check(safe);
     expect(charged(safe)).toBe(true);
-    expect(litFor(safe.s, safe.me, [{ id: 'r', x0: 0, y0: 0, x1: 60, y1: 60, dark: true } as never])).toBe(true);
+    expect(
+      litFor(safe.s, safe.me, [{ id: 'r', x0: 0, y0: 0, x1: 60, y1: 60, dark: true } as never]),
+    ).toBe(true);
     const open = rig();
     hold(open, 'item.lantern');
     check(open);
@@ -73,6 +77,13 @@ describe('firedamp', () => {
     expect(charged(r)).toBe(false);
   });
 
+  it('is set off by a fire basket or lamp trolley pushed into its radius', () => {
+    const r = rig(6);
+    spawnFixture(r.s, 'fixture.nn_trolley', 20, 18);
+    check(r);
+    expect(charged(r)).toBe(false);
+  });
+
   it('is set off by a burning unit in its radius', () => {
     const r = rig(6);
     const c = spawnCreature(r.s, 'creature.fell_wolf', 20 * 16 + 8, 20 * 16 + 14);
@@ -83,11 +94,16 @@ describe('firedamp', () => {
 
   it('is set off by an Ember technique cast inside it, or landing in it', () => {
     const r = rig();
-    emit(r.s.events, { type: 'techniqueUsed', who: r.me, technique: 'technique.ember_bolt' } as never);
+    emit(r.s.events, {
+      type: 'techniqueUsed',
+      who: r.me,
+      technique: 'technique.ember_bolt',
+    } as never);
     firedampSystem(r.s);
     expect(charged(r)).toBe(false);
     const far = rig(8);
     expect(igniteAt(far.s, { x: 20 * 16 + 8, y: 20 * 16 + 8 })).toBe(1);
+    firedampSystem(far.s);
     expect(charged(far)).toBe(false);
   });
 
@@ -121,5 +137,51 @@ describe('firedamp', () => {
     r.s.worldTick = at;
     firedampSystem(r.s);
     expect(charged(r)).toBe(true);
+  });
+});
+
+describe('the Firedamp, a body of living gas', () => {
+  /** The Firedamp at tile (20, 20), over water when `wet`, and the avatar beside it. */
+  function gasRig(wet: boolean): { s: SimState; me: number; gas: number } {
+    const s = createDemoState(13, 0, 'slice');
+    s.world = { solidAt: (x: number, y: number) => (wet && x === 20 && y === 20 ? 2 : 0) };
+    const f = feetAt(19, 20);
+    const me = createAvatar(s, f.x, f.y);
+    const gas = spawnCreature(s, 'creature.firedamp', 20 * 16 + 8, 20 * 16 + 14);
+    return { s, me, gas };
+  }
+
+  it('cannot catch over water, and can over dry ground', () => {
+    const wet = gasRig(true);
+    expect(startAttack(wet.s, wet.gas, 'attack.firedamp_ignite', { x: 19 * 16, y: 20 * 16 })).toBe(
+      false,
+    );
+    const dry = gasRig(false);
+    expect(startAttack(dry.s, dry.gas, 'attack.firedamp_ignite', { x: 19 * 16, y: 20 * 16 })).toBe(
+      true,
+    );
+  });
+
+  it('takes an Ember hit as fuel, and any other as a hurt', () => {
+    const r = gasRig(false);
+    const pools = getComp(r.s.entities, r.gas, 'pools')!;
+    pools.hp = pools.hpMax - 300;
+    const hit = {
+      src: r.me,
+      from: { x: 19 * 16 + 8, y: 20 * 16 + 8 },
+      power: 40,
+      rank: 10,
+      mult: 100,
+      stagger: 0,
+      knock: 0,
+      element: 100,
+      heavy: false,
+      tag: 'skill.ember',
+    };
+    dealDamage(r.s, r.gas, { ...hit, elem: 'ember' });
+    const fed = pools.hp;
+    expect(fed).toBeGreaterThan(pools.hpMax - 300);
+    dealDamage(r.s, r.gas, { ...hit, elem: 'tide', tag: 'skill.tide' });
+    expect(pools.hp).toBeLessThan(fed);
   });
 });

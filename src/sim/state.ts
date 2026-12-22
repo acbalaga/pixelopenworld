@@ -801,6 +801,8 @@ export interface SimState {
   rail?: import('./railRide').RailCart | undefined;
   /** Transient: creatures riding carts, by entity id (POW-M8-08 part B1). Not saved. */
   cartRiders?: Record<number, import('./systems/cartRiders').CartRider> | undefined;
+  /** Transient: firedamp pockets an Ember hit landed in, to go off on the next run. Not saved. */
+  firedampLit?: number[] | undefined;
   /** Transient: the tick each creature's last cart ride ended, by entity id. Not saved. */
   cartRideEnded?: Record<number, number> | undefined;
   /** Transient: mine lifts at work (POW-M8-07 part C). Not saved. */

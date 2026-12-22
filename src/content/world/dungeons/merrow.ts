@@ -297,16 +297,14 @@ export const merrowAt = (mouth: { x: number; y: number }) =>
       barrel('mr_barrel_c', 'm5', 'mr_gate_c'),
       plate('mr_plate_c'),
       gate('mr_gate_c', 'mr_plate_c'),
-      ...['a', 'b'].map(
-        (k): FixtureDef => ({
-          kind: `fixture.mr_stow_${k}`,
-          type: 'door',
-          dungeon: ID,
-          sprite: 'prop.door_locked',
-          size: 14,
-          key: 'item.ballast_barrel',
-        }),
-      ),
+      ...['a', 'b'].map((k): FixtureDef => ({
+        kind: `fixture.mr_stow_${k}`,
+        type: 'door',
+        dungeon: ID,
+        sprite: 'prop.door_locked',
+        size: 14,
+        key: 'item.ballast_barrel',
+      })),
       chest(ID, 'mr_chest_secret', {
         items: [
           { item: 'item.sail_canvas', qty: 3 },

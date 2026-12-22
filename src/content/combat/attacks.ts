@@ -1097,7 +1097,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     windup: 40,
     active: 3,
     recover: 30,
-    mult: 170,
+    mult: 140,
     stagger: 0,
     knock: 14,
     shape: { kind: 'circle', radius: 40 },
