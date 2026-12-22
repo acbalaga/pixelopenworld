@@ -6,6 +6,7 @@ import { saltreachTrialDefs } from './saltreachTrials';
 import { whisperwoodTrialDefs } from './whisperwoodTrials';
 import { MAP_BALANCE } from '../balance/map';
 import { SKILLS_BALANCE } from '../balance/skills';
+import { MINES_BALANCE } from '../balance/mines';
 import type { SkillDef, TrialDef } from './types';
 
 export type { SkillDef, TrialDef, XpSource, XpEvent, SkillFamily } from './types';
@@ -265,9 +266,11 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         id: 'skill.delving',
         name: 'Delving',
         family: 'exploration',
-        // First entry of a dungeon room, a block puzzle solved, a dungeon cleared. Each pays once.
+        // First entry of a dungeon room or a shaft room, a block puzzle solved, a dungeon cleared.
+        // Each pays once.
         sources: [
           { on: 'delveRoom', base: 0, scaled: false, firstTime: 40 },
+          { on: 'delveShaft', base: 0, scaled: false, firstTime: MINES_BALANCE.shaftRoomXp },
           { on: 'delveBlock', base: 0, scaled: false, firstTime: 60 },
           { on: 'delveClear', base: 0, scaled: false, firstTime: 400 },
         ],
