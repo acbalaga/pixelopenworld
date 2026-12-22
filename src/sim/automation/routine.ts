@@ -8,7 +8,7 @@ import type { Routine, RoutineStop } from '../automationState';
 import { addXpExact, pointsOf } from '../skills';
 import type { SimState } from '../state';
 import { IMPLS, stationBuilt } from './impls';
-import { CLAIMS, claimKinds } from '../../content/world/claims';
+import { CLAIMS, claimKinds, claimRegion } from '../../content/world/claims';
 import { RECIPES } from '../../content/items/recipes';
 import { workerCanDo, workerGate, workerOf, workerSlots } from './workers';
 import { held, putAt, roomAt, storeOf, take } from './places';
@@ -298,7 +298,21 @@ function commit(
     putAt(state, who, r.place, slots, o.item, o.qty, o.q ?? 0);
     madeItems(state, 'routine', o.item, o.qty);
   }
+  noteClaimYield(state, who, r.place, plan.outputs.length);
   return null;
+}
+
+/**
+ * The first goods a Routine puts in a claim's crate set `claimYield:<region>` once (POW-M8-08 part
+ * C2): Ironvale's Thread "Your Own Shaft" ends on it. Online and offline alike, as both commit here.
+ */
+function noteClaimYield(state: SimState, who: EntityId, place: string, outputs: number): void {
+  if (outputs === 0 || !place.startsWith('claim:')) return;
+  const def = CLAIMS[place.slice(6)];
+  const j = getComp(state.entities, who, 'journal');
+  if (!def || !j) return;
+  const flag = `claimYield:${claimRegion(def)}`;
+  if (!j.flags.includes(flag)) j.flags.push(flag);
 }
 
 /** Pays the tier's share of the manual XP for the units made. It banks at a Trial like any XP. */

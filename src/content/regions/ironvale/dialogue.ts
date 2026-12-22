@@ -1,15 +1,17 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withRequests } from '../../requests/authored';
 import { IRONVALE_TRIALS } from '../../skills/ironvaleTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { CLAIMS, claimRegion } from '../../world/claims';
 import { FRIEND_LIST } from './people/friendship';
+import { IV_EVERY } from './requests/authored';
 
 /**
  * Ironvale's people as NPCs (POW-M8-08 part C1, regions/04-ironvale section 9): how each looks,
- * what they say on a first talk, the shops, and the Trial door of each Trial giver. Requests,
- * Threads and the assay office come with part C2. Text is in `STRINGS` below. No em dashes;
+ * what they say on a first talk, the shops, and the Trial door of each Trial giver. Part C2 adds
+ * their requests and Thread stages and the assay office. Text is in `STRINGS` below. No em dashes;
  * nothing here explains the hidden layer.
  */
 
@@ -314,7 +316,10 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(base(), FRIEND_LIST);
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
+  withRequests(base(), IV_EVERY),
+  FRIEND_LIST,
+);
 
 /** The words of the first talks and the shop doors. */
 export const STRINGS: Readonly<Record<string, string>> = {

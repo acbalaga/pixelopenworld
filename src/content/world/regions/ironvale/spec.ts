@@ -34,6 +34,7 @@ import type { TownPart } from '../../stamps/hearthford';
 import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
+import { IV_REQUEST_SITES } from '../../../pois/ironvaleRequestSites';
 
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
@@ -473,6 +474,8 @@ const placements: Placement[] = [
   })),
   // Cinderwing's roost on the Ashhawk Spire (part A, `regions/ironvale/roamers.ts`).
   { kind: 'spawner.cinderwing', x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y },
+  // The places its requests send people to (POW-M8-08 part C2).
+  ...IV_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
 ];
 
 const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>
