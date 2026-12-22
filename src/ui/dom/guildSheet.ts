@@ -2,6 +2,7 @@ import { findCreature } from '../../content/registry';
 import { ITEMS } from '../../content/items';
 import { GUILD_STRINGS as GS } from '../../content/strings/guild';
 import { ITEM_STRINGS } from '../../content/strings/items';
+import { UI_STRINGS } from '../../content/strings/ui';
 import { GUILDS } from '../../content/travelers/guilds';
 import { currentGoals, hallOf } from '../../sim/guild';
 import type { Command } from '../../sim/kernel/commands';
@@ -108,9 +109,10 @@ export class GuildSheet {
         const li = el('li', 'pow-guild-row');
         const text =
           x.def.kind === 'give'
-            ? GS.goalGive
+            ? (x.def.minQuality ? GS.goalGiveQuality : GS.goalGive)
                 .replace('{qty}', String(x.def.qty))
                 .replace('{item}', itemName(x.def.thing))
+                .replace('{quality}', UI_STRINGS.quality[x.def.minQuality ?? 0] ?? '')
             : GS.goalClear
                 .replace('{qty}', String(x.def.qty))
                 .replace('{creature}', findCreature(x.def.thing)?.name ?? x.def.thing);

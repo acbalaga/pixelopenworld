@@ -24,6 +24,8 @@ export const ANVIL_REST_PARTS: TownPart[] = [];
 export const FORGE_CHIMNEY = { x: 13, y: 3 } as const;
 /** The foot of the stamp mill's wheel, in town tiles. */
 export const MILL_WHEEL = { x: 66, y: 34 } as const;
+/** The Brass Union's hall post, in stamp tiles, east of the hall door. */
+export const UNION_POST = { x: 91, y: 21 } as const;
 
 const partsOf =
   (list: TownPart[]) =>
@@ -169,6 +171,8 @@ function anvilRest(): StampV2 {
   // The Union's hall, shut until its people come (POW-M8-08).
   house(b, 82, 15, 11, 5, 5, 'dressed', 'brass union hall');
   part('brass_union_hall', 'hall', 82, 15, 11, 5);
+  // The Brass Union's hall post, east of its hall door (POW-M8-08 part C1).
+  b.place('fixture.guild_hall_brass_union', UNION_POST.x, UNION_POST.y);
   // The carpentry's timber yard, behind it.
   b.claim(52, 5, 14, 6, 'timber yard');
   b.rect(52, 5, 14, 6, Terrain.Dirt);

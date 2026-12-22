@@ -2712,6 +2712,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'eventRewarded')
                 notices.toast(EVENT_STRINGS.reward.replace('{coin}', String(e.coin)));
               else if (e.type === 'raidMustered') notices.toast(EVENT_STRINGS.mustered);
+              else if (e.type === 'guildGoalRefused') notices.toast(GUILD_STRINGS.refusedQuality);
               else if (e.type === 'invasionRenown') notices.toast(EVENT_STRINGS.renown);
               else if (e.type === 'marketSold')
                 notices.toast(

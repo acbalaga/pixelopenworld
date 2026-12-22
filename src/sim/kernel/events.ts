@@ -301,6 +301,8 @@ export type SimEvent =
   | { type: 'eventRewarded'; kind: string; coin: number }
   /** An Iron Oath member stood on the muster ground as the raid parties set out (POW-M8-08 part C1). */
   | { type: 'raidMustered'; site: string; muster: string }
+  /** A quality commission turned down what the bag held: none of it at the quality asked (POW-M8-08 part C1). */
+  | { type: 'guildGoalRefused'; goal: string; why: 'quality' }
   /** The market (M5-10): listed, sold (proceeds by mail), cancelled, bought, a price moved, the terminal used. */
   | { type: 'marketListed'; id: number; item: string; qty: number; price: number; fee: number }
   | {
