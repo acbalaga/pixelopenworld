@@ -651,3 +651,60 @@ Recipe scrolls that teach nothing new are kept the same way (`readScroll`) and s
 
 Acceptance: unit tests for: a known manual is used up and pays one point's worth of XP at the reader's current points to its skill; XP banks when that skill waits on a Trial; at 100 points the book is kept and nothing is paid; a new manual still teaches and pays Deciphering once; a copy does not pay Deciphering again. The pacing ledger stays at budget (each manual chest gives one copy, so this pays at most once per manual unless copies come from other sources; the PR lists any other source it finds). `npm run verify` passes.
 
+---
+
+### POW-M8-20 Mechanics fixes from the December 2026 audit
+
+Size: M Depends: none (owner request 2026-12-22) Status: READY
+Refs: `docs/ops/mechanics-audit-2026-12.md` (findings 2, 3, 14, 15, 19, 20, 22, 24, 25, 26, 30, 31), design/03-progression (Trials, Sources), design/04-combat
+
+Goal: what the game already says it does, it does.
+
+Scope: the twelve findings above and nothing else. No number a player fights or earns by changes. No saved state changes.
+
+Out of scope: fight feel (POW-M8-21), fight balance (POW-M8-22), the audit's open choices.
+
+Acceptance: a regression test per finding that fails on the code before it. Every school Trial counts a kill made with each of that school's own attack spells, played through `stepWorld`. The fight simulator has no unlisted deviation. Its characters know the passives their rank teaches and stand where their spells reach. `npm run verify` passes.
+
+---
+
+### POW-M8-21 Battle controls and feedback
+
+Size: M Depends: POW-M8-20 (owner request 2026-12-22: "improve battling") Status: READY
+Refs: `docs/ops/mechanics-audit-2026-12.md` (findings 1, 4, 5, 10, 11), design/04-combat (Control schemes, Stagger, Enemies), `src/platform/input/`, `src/render/telegraph.ts`
+
+Goal: the avatar does what the thumb said, and the screen says what is about to happen.
+
+Scope:
+
+- A dodge or technique pressed while the body is busy waits up to `COMBAT.pressHold` ticks and runs at the first chance. A technique may cut the tail of a basic swing, never its blow. One press waits at a time, a dodge waits `COMBAT.dodgeHold`, and a tap in the middle of a dodge never queues a second one. Not saved.
+- A tapped technique goes to the locked target. Only a held button aims with the stick.
+- On touch, dodge, attack and any technique with nothing to aim fire as the finger lands. Any other button fires on every release short of a hold.
+- Every creature attack marks the ground it will cover and makes a sound as it winds up. A mark over the creature's head closes in and turns bright just before the blow. A blink means only "hit".
+- Old Bramblehide's power goes from 14 to 15, so the first cave stays in its design band now that taps work.
+- Health and stagger bars over every creature in the fight. A word for a block, a parry, a guard break and a stagger. A colored tail on bolts, red for a creature's.
+
+Acceptance: a technique pressed at any tick of a swing fires in both schemes. A press of any length short of a hold fires once. A test walks every creature attack for a mark and a sound. The waiting press is not in a save. The fight simulator stays in its thresholds. `npm run verify` passes. Phone screenshots of a pack fight.
+
+---
+
+### POW-M8-22 Battle depth: creatures that fight their own way
+
+Size: M Depends: POW-M8-21 (owner request 2026-12-22: "improve battling") Status: READY
+Refs: `docs/ops/mechanics-audit-2026-12.md` (findings 6, 7, 8, 18, 20), design/04-combat (Enemies), `src/sim/systems/ai.ts`, `src/content/balance/archetypes.ts`
+
+Goal: two fights with different creatures ask for different things.
+
+Scope:
+
+- Flyers that peck swoop through and come back from the other side. Flyers that shoot keep their distance.
+- Chargers give ground when a charge is ready, so it starts from far enough to sidestep.
+- A swarm strikes three at a time and the rest circle.
+- After a stun, blows still hurt but cannot stun the player again for `COMBAT.stunGuard` ticks.
+- A dodge with the stick at rest goes back from a locked target.
+- Light Feet's two extra ticks are covered, so it works. Splash and Undertow rise to where a Tide fight meets its band. Old Bramblehide's power goes to 16, to keep the first cave as hard as it was.
+- Minibosses and bosses keep the patterns they were tuned with.
+
+This is a balance change: the PR carries fight-sim, tier 3, tactics and patrol numbers before and after.
+
+Acceptance: a test per behavior. Unlisted fight-sim deviations stay at 0. Routines and Patrol stay below play by hand in every row. `npm run verify` passes.
