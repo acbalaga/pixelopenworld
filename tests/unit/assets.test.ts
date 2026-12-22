@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { SPRITES, TILES } from '../../src/content/sprites';
+import { gridFromDef } from '../../src/content/sprites/grid';
 import { PALETTE, ALL_RAMPS } from '../../src/content/sprites/palette';
 import type { SpriteDef } from '../../src/content/sprites/types';
 import { bakeAll } from '../../tools/bake-assets/bake';
@@ -121,9 +122,20 @@ describe('bake', { timeout: 120_000 }, () => {
   it('frames do not overlap in the atlas and stay inside it', () => {
     const m = JSON.parse(bakeAll(SPRITES, TILES).get('manifest.json') as string) as Manifest;
     for (const [group, a] of Object.entries(m.atlases)) {
-      const rects: { x: number; y: number; w: number; h: number }[] = [];
-      for (const s of Object.values(m.sprites))
-        if (s.group === group) rects.push(...Object.values(s.frames));
+      // Frames share a place only when their pixels are the same. All other places are apart.
+      const places = new Map<string, { x: number; y: number; w: number; h: number }>();
+      const pixels = new Map<string, string>();
+      for (const s of SPRITES) {
+        if (s.group !== group) continue;
+        for (const [f, rect] of Object.entries(m.sprites[s.id]!.frames)) {
+          const at = JSON.stringify(rect);
+          const drawn = gridFromDef(s, f).join();
+          if ((pixels.get(at) ?? drawn) !== drawn) throw new Error(`${s.id}#${f} shares ${at}`);
+          pixels.set(at, drawn);
+          places.set(at, rect);
+        }
+      }
+      const rects = [...places.values()];
       expect(rects.length, group).toBeGreaterThan(0);
       for (const r of rects) {
         expect(r.x + r.w).toBeLessThanOrEqual(a.width);

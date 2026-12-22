@@ -1,6 +1,7 @@
 import type { AtlasGroup, SpriteDef, TileDef } from '../../src/content/sprites/types';
 import { encodePng, newImage, put } from './png';
-import { pack } from './pack';
+import { pack, type PackItem } from './pack';
+import { gridFromDef } from '../../src/content/sprites/grid';
 import { randomDoll } from '../../src/content/dolls/parts';
 import { FONTS } from '../../src/content/fonts';
 import { rng } from '../../src/content/sprites/gen/img';
@@ -47,12 +48,24 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
 
   for (const group of groups) {
     const members = sprites.filter((s) => s.group === group);
-    const items = members.flatMap((s) =>
-      Object.keys(s.frames).map((f) => ({ key: `${s.id}#${f}`, w: s.size[0], h: s.size[1] })),
-    );
+    // Frames with the same pixels share one place in the atlas. Doll layers repeat many poses.
+    const sameAs = new Map<string, string>();
+    const seen = new Map<string, string>();
+    const items: PackItem[] = [];
+    for (const s of members)
+      for (const f of Object.keys(s.frames)) {
+        const key = `${s.id}#${f}`;
+        const pixels = `${s.size[0]}:${gridFromDef(s, f).join()}`;
+        const first = seen.get(pixels);
+        sameAs.set(key, first ?? key);
+        if (first !== undefined) continue;
+        seen.set(pixels, key);
+        items.push({ key, w: s.size[0], h: s.size[1] });
+      }
     const { width, height, placed } = pack(items);
     const atlas = newImage(width, height);
-    const pos = new Map(placed.map((p) => [p.key, p]));
+    const byKey = new Map(placed.map((p) => [p.key, p]));
+    const pos = new Map([...sameAs].map(([key, first]) => [key, byKey.get(first)]));
     for (const s of members) {
       const frames: Record<string, { x: number; y: number; w: number; h: number }> = {};
       for (const f of Object.keys(s.frames).sort()) {

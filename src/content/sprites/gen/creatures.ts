@@ -1,5 +1,6 @@
 import type { AnimDef, AtlasGroup, SpriteDef } from '../types';
-import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from './img';
+import { Img, outlined, toSprite, type Tones4 } from './img';
+import { ball, eyeAt, frontLift, gait, pair, reachOf, sculpt, stroke, tube } from './creatureKit';
 import { dawnmeadowCreatureSprites } from './creaturesDawnmeadow';
 import { whisperwoodCreatureSprites } from './creaturesWhisperwood';
 import { saltreachCreatureSprites } from './creaturesSaltreach';
@@ -7,7 +8,7 @@ import { saltreachCreatureSprites } from './creaturesSaltreach';
 /**
  * Creature generators. Each draws three views (down, up, right; left is the right view mirrored)
  * with the same pose set as the paper dolls where it applies: idle 2, walk 4, attack 3, hurt 1.
- * Shapes are built from shaded ellipses and a few hand-placed details, then outlined once, so the
+ * Shapes are sculpted from blended rounded parts (`creatureKit.ts`) and outlined once, so the
  * silhouette and light rules hold for every frame. Output is baked and reviewed on the contact sheet.
  */
 
@@ -83,14 +84,35 @@ export interface Maker {
   draw: (p: Pose) => Img;
 }
 
+/**
+ * Squash and stretch, from the front and back where a lunge cannot show: `rows` rows are taken out
+ * of the middle of the body (below 0) or doubled (above 0), and what is above them moves. The feet
+ * stay planted. Where there is no room above to stretch into, the body drops low instead.
+ */
+function squashed(src: Img, rows: number): Img {
+  const filled = src.p.flatMap((row, y) => (row.some((c) => c !== null) ? [y] : []));
+  const top = filled[0] ?? 0;
+  const mid = Math.round((top + (filled.at(-1) ?? 0)) / 2);
+  if (rows > 0 && top - rows < 1) return squashed(src, -3);
+  const out = new Img(src.w, src.h);
+  for (let y = 0; y < src.h; y++)
+    for (let x = 0; x < src.w; x++)
+      out.set(x, y, src.get(x, y >= mid ? y : Math.min(mid, y + rows)));
+  return out;
+}
+
 function frames(m: Maker): Record<string, Img> {
   const out: Record<string, Img> = {};
   for (const v of VIEWS) {
     out[`idle_${v}_0`] = outlined(m.draw(idle(v, 0)));
     out[`idle_${v}_1`] = outlined(m.draw(idle(v, 1)));
     if (m.walks) for (let n = 0; n < 4; n++) out[`walk_${v}_${n}`] = outlined(m.draw(walk(v, n)));
-    for (let n = 0; n < 3; n++) out[`attack_${v}_${n}`] = outlined(m.draw(attack(v, n)));
-    out[`hurt_${v}`] = outlined(m.draw(hurt(v)));
+    for (let n = 0; n < 3; n++) {
+      const im = m.draw(attack(v, n));
+      const give = v === 'right' ? 0 : n === 0 ? -1 : n === 1 && v === 'up' ? 1 : 0;
+      out[`attack_${v}_${n}`] = outlined(squashed(im, give));
+    }
+    out[`hurt_${v}`] = outlined(squashed(m.draw(hurt(v)), v === 'up' ? -2 : 0));
   }
   return out;
 }
@@ -131,6 +153,7 @@ interface MosslingLook {
 }
 
 function mosslingMaker(id: string, look: MosslingLook): Maker {
+  const thorny = look.body === WOOD;
   return {
     id,
     size: 16,
@@ -138,46 +161,58 @@ function mosslingMaker(id: string, look: MosslingLook): Maker {
     walks: true,
     draw(p) {
       const im = new Img(16, 16);
-      const x = 8 + (p.view === 'right' ? p.lunge : 0);
-      const y = 9 - p.bob + (p.view === 'down' ? Math.max(0, p.lunge) : 0) - (p.rear ? 1 : 0);
-      const ry = 4.5 + p.stretch * 0.5;
+      const right = p.view === 'right';
+      const x = 8 + (right ? Math.round(reachOf(p)) : 0);
+      const y = 9 - p.bob + (p.view === 'down' && p.lunge > 1 ? 1 : 0) - (p.rear ? 1 : 0);
+      const ry = 4.4 + p.stretch * 0.5;
       // Feet first, so the body overlaps them.
-      const lift = (i: number): number => (p.step < 0 ? 0 : (p.step + i) % 2 === 0 ? 1 : 0);
-      if (p.view === 'right') {
-        im.rect(5, 12 - lift(0), 7, 13 - lift(0), look.feet[0]);
-        im.rect(9, 12 - lift(1), 11, 13 - lift(1), look.feet[1]);
-      } else {
-        im.rect(4, 12 - lift(0), 6, 13 - lift(0), look.feet[0]);
-        im.rect(9, 12 - lift(1), 11, 13 - lift(1), look.feet[1]);
+      for (const i of [0, 1] as const) {
+        const g = gait(p, i);
+        const up = right ? g.lift : frontLift(p, i);
+        const fx = right ? (i === 0 ? 5 : 9) + g.x : i === 0 ? 4 : 9;
+        im.rect(fx, 12 - up, fx + 2, 13 - up, look.feet[right && i === 0 ? 0 : 1]);
+        im.rect(fx, 12 - up, fx + 1, 12 - up, look.feet[2]);
       }
-      shadedEllipse(im, x, y, p.view === 'right' ? 5.2 : 5.5, ry, look.body);
-      // Moss tufts on top, light.
-      for (const [dx, dy] of [
-        [-2, -5],
-        [1, -5],
-        [3, -4],
-        [-4, -3],
-      ] as const)
-        im.set(
-          Math.round(x + dx),
-          Math.round(y + dy),
-          p.view === 'up' ? look.body[3] : look.body[2],
-        );
-      im.set(Math.round(x - 1), Math.round(y - 6), look.body[3]);
-      if (p.view === 'down') {
-        const e = p.hurt ? 0 : 3;
-        im.rect(x - 3, y - 1, x - 2, y, e);
-        im.rect(x + 1, y - 1, x + 2, y, e);
-        if (!p.hurt) {
-          im.set(x - 2, y, 0);
-          im.set(x + 2, y, 0);
+      sculpt(im, [ball(x, y, 5.3 - p.stretch * 0.2, ry)], look.body, { grain: 0.16, at: [x, y] });
+      if (thorny) {
+        // Thorns stand out of the bark all over its back.
+        for (const [dx, dy] of [
+          [-4, -4],
+          [-1, -6],
+          [3, -5],
+          [-5, 0],
+        ] as const) {
+          im.set(x + dx, y + dy, 47);
+          im.set(x + dx + 1, y + dy + 1, look.body[3]);
         }
-        if (p.open) im.rect(x - 1, y + 2, x, y + 3, 20);
-      } else if (p.view === 'right') {
-        im.rect(x + 1, y - 1, x + 2, y, p.hurt ? 0 : 3);
-        if (!p.hurt) im.set(x + 2, y, 0);
-        if (p.open) im.rect(x + 3, y + 2, x + 4, y + 3, 20);
+      } else {
+        // A sprout that nods with the step, and tufts along the crown.
+        const nod = p.bob > 0 ? 1 : 0;
+        im.rect(x - 1, y - 6, x - 1, y - 5, look.body[1]);
+        im.rect(x - 3 + nod, y - 7, x - 2 + nod, y - 7, look.body[3]);
+        im.rect(x + nod, y - 7, x + 1 + nod, y - 7, look.body[2]);
+        im.set(x + 3, y - 4, look.body[2]);
+        im.set(x - 4, y - 4, look.body[3]);
       }
+      if (p.view === 'up') return im;
+      const e = p.hurt ? 0 : 3;
+      for (const ex of right ? [x + 2] : [x - 3, x + 1]) {
+        im.rect(ex, y - 1, ex + 1, y, e);
+        if (!p.hurt)
+          im.rect(
+            ex + (ex < x ? 1 : right ? 1 : 0),
+            y - 1,
+            ex + (ex < x ? 1 : right ? 1 : 0),
+            y,
+            0,
+          );
+        else im.rect(ex, y - 1, ex + 1, y - 1, look.body[1]);
+      }
+      const m = right ? x + 3 : x - 1;
+      if (p.open) {
+        im.rect(m, y + 2, m + 1, y + 3, 20);
+        im.set(m, y + 2, 3);
+      } else im.rect(m, y + 2, m + 1, y + 2, look.body[0]);
       return im;
     },
   };
@@ -202,32 +237,83 @@ function bloomMaker(id: string, look: BloomLook): Maker {
     walks: look.walks ?? false,
     draw(p) {
       const im = new Img(16, 16);
-      const sway = p.view === 'right' ? p.lunge : 0;
-      // Stem and two leaves.
-      im.rect(7, 9 - p.bob, 8, 13, look.stem[1]);
-      im.rect(8, 9 - p.bob, 8, 13, look.stem[0]);
-      im.rect(3, 11, 6, 12, look.stem[2]);
-      im.rect(4, 10, 5, 10, look.stem[3]);
-      im.rect(9, 12, 12, 13, look.stem[1]);
-      im.rect(10, 11, 11, 11, look.stem[2]);
-      // The head: bigger when winding up, petals all around.
-      const r = p.rear ? 4.6 : p.open ? 3.6 : 4;
-      const cx = 8 + sway;
+      const right = p.view === 'right';
+      // The head nods from side to side as it creeps.
+      const nod = p.step < 0 ? 0 : ([0, 1, 0, -1][p.step] as number);
+      const cx = 8 + nod + (right ? Math.round(reachOf(p) * 1.4) : 0);
       const cy = 6 - p.bob - (p.rear ? 1 : 0) + (p.open ? 1 : 0);
-      shadedEllipse(im, cx, cy, r + 1.5, r + 0.5, look.head);
-      shadedEllipse(im, cx, cy, r - 1, r - 1.5, look.inner);
-      if (p.view === 'down') {
-        const w = p.open ? 3 : 2;
-        im.rect(cx - w + 1, cy - 1, cx + w - 2, cy + (p.open ? 2 : 1), p.hurt ? 20 : 0);
-        if (p.open && !p.hurt) im.set(cx, cy, 20);
-        im.set(cx - 3, cy - 2, p.hurt ? 0 : 46);
-        im.set(cx + 2, cy - 2, p.hurt ? 0 : 46);
-      } else if (p.view === 'right') {
-        im.rect(cx + 2, cy - 1, cx + (p.open ? 5 : 3), cy + (p.open ? 2 : 1), p.hurt ? 20 : 0);
-        im.set(cx, cy - 2, p.hurt ? 0 : 46);
-      } else {
-        im.rect(cx - 1, cy - 2, cx, cy - 1, look.head[3]);
+      // Roots that feel their way when it creeps, a bent stem, and two leaves that lift as it sways.
+      const creep = p.step < 0 ? 0 : ([1, 0, -1, 0][p.step] as number);
+      const lift = p.stretch > 0 ? 1 : 0;
+      stroke(
+        im,
+        [
+          [7, 13],
+          [5 + creep, 14],
+        ],
+        1,
+        look.stem[1],
+      );
+      stroke(
+        im,
+        [
+          [8, 13],
+          [10 - creep, 14],
+        ],
+        1,
+        look.stem[0],
+      );
+      stroke(
+        im,
+        [
+          [7.5, 13],
+          [7 + (cx - 8) * 0.4, 11],
+          [cx - 0.5, cy + 2],
+        ],
+        2,
+        look.stem[2],
+        look.stem[0],
+      );
+      for (const [x, y, flip] of [
+        [6, 12 - lift, -1],
+        [9, 13 - lift, 1],
+      ] as const) {
+        im.rect(Math.min(x, x + flip * 3), y, Math.max(x, x + flip * 3), y, look.stem[1]);
+        im.rect(
+          Math.min(x + flip, x + flip * 3),
+          y - 1,
+          Math.max(x + flip, x + flip * 3),
+          y - 1,
+          look.stem[2],
+        );
+        im.set(x + flip * 3, y - 2, look.stem[3]);
       }
+      // Petals: five round lobes, flung wide to strike and drawn in when hurt.
+      const r = p.rear ? 3.5 : p.open ? 3.1 : 2.9 + p.stretch * 0.2;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.5 + (p.rear ? 0.3 : 0);
+        sculpt(
+          im,
+          [ball(cx + Math.cos(a) * r * (right ? 0.8 : 1), cy + Math.sin(a) * r * 0.85, 2, 1.8)],
+          look.head,
+          {
+            dim: i % 2 === 0 ? 0.1 : -0.12,
+          },
+        );
+      }
+      if (p.view === 'up') {
+        // The back of the flower: a calyx of green over the petals.
+        sculpt(im, [ball(cx, cy, 2.2, 2)], look.stem);
+        return im;
+      }
+      const fx = cx + (right ? 1 : 0);
+      sculpt(im, [ball(fx, cy, 3, 2.7)], look.inner);
+      const eye = p.hurt ? look.inner[0] : 0;
+      for (const ex of right ? [fx + 1] : [fx - 2, fx + 1]) im.set(ex, cy - 1, eye);
+      if (p.open) {
+        im.rect(fx - (right ? 0 : 1), cy, fx + (right ? 2 : 0), cy + 1, 0);
+        im.set(fx + (right ? 1 : 0), cy + 1, 20);
+      } else im.rect(fx - (right ? 0 : 1), cy + 1, fx + (right ? 1 : 0), cy + 1, 0);
       return im;
     },
   };
@@ -258,96 +344,244 @@ function boarMaker(id: string, size: number, scale: number, look: BoarLook): Mak
     walks: true,
     draw(p) {
       const im = new Img(size, size);
-      const cy = size - s(8) - p.bob - (p.rear ? 1 : 0);
-      const cx = size / 2 + (p.view === 'right' ? p.lunge * scale - s(1) : 0);
-      const lift = (i: number): number =>
-        p.step < 0 ? 0 : (p.step + i) % 2 === 0 ? Math.round(scale) : 0;
-      if (p.view === 'right') {
-        // Legs: four, front pair and back pair.
-        for (const [dx, i] of [
-          [-6, 0],
-          [-3, 1],
-          [3, 1],
-          [6, 0],
-        ] as const)
-          im.rect(
-            Math.round(cx + s(dx)) - 1,
-            cy + s(3) - lift(i),
-            Math.round(cx + s(dx)),
-            cy + s(6) - lift(i),
-            look.body[0],
-          );
-        shadedEllipse(im, cx, cy, s(8.5), s(5.5) + p.stretch * 0.5, look.body);
-        // Bristles along the back, with the odd berry.
-        for (let i = -6; i <= 4; i += 2) {
-          const bx = Math.round(cx + s(i));
-          const by = cy - s(5.5) - (i % 4 === 0 ? 1 : 0);
-          im.rect(
-            bx,
-            by - Math.round(scale),
-            bx + 1,
-            by + 1,
-            look.bristle[(i + 8) % 3 === 0 ? 3 : 2],
-          );
-          if (i === -2) im.set(bx, by - Math.round(scale) - 1, look.berry);
-        }
-        // Head to the right: snout, tusk, eye. It drops when winding up for a charge.
-        const hx = Math.round(cx + s(7.5));
-        const hy = cy - s(1) + (p.rear ? s(2) : 0);
-        shadedEllipse(im, hx, hy, s(3.5), s(3.2), look.body);
-        shadedEllipse(im, hx + s(3), hy + s(1), s(2.2), s(1.8), look.snout);
-        im.set(hx + s(3), hy + s(1), 0);
-        im.rect(hx + s(2), hy + s(2.5), hx + s(3), hy + s(3.5) + (p.open ? 1 : 0), look.tusk);
-        im.set(hx + s(0.5), hy - s(1), p.hurt ? 0 : look.eye);
-        im.set(hx - s(1.5), hy - s(3.5), look.body[0]);
-        im.set(hx - s(1), hy - s(3.5), look.body[1]);
-      } else {
-        const w = s(5.5);
-        const lunge = p.view === 'down' ? Math.max(0, p.lunge) : 0;
-        im.rect(
-          Math.round(cx) - s(3.5),
-          cy + s(3) - lift(0),
-          Math.round(cx) - s(2.5),
-          cy + s(6) - lift(0),
+      const k = scale;
+      const ground = size - s(2);
+      const bob = p.bob * Math.max(1, Math.round(k * 0.7));
+      const w = Math.max(1, Math.round(1.5 * k));
+      const step = Math.max(1, Math.round(k));
+      const right = p.view === 'right';
+      const c = size / 2 + (right ? reachOf(p) * k : 0);
+      const X = (u: number): number => c + u * k;
+      const Y = (u: number): number => ground - u * k - bob;
+      const leg = (x: number, foot: number, lift: number, near: boolean): void => {
+        const y1 = ground - lift * step;
+        stroke(
+          im,
+          [
+            [x - w / 2, Y(4)],
+            [foot - w / 2, y1 - w + 1],
+          ],
+          w,
+          look.body[near ? 1 : 0],
           look.body[0],
         );
+        // Dark trotters.
         im.rect(
-          Math.round(cx) + s(2.5),
-          cy + s(3) - lift(1),
-          Math.round(cx) + s(3.5),
-          cy + s(6) - lift(1),
-          look.body[0],
+          Math.floor(foot - w / 2),
+          y1 - Math.max(0, Math.round(k * 0.5) - 1),
+          Math.floor(foot - w / 2) + w - 1,
+          y1,
+          0,
         );
-        shadedEllipse(im, cx, cy + lunge, w, s(5.3) + p.stretch * 0.5, look.body);
-        if (p.view === 'down') {
-          shadedEllipse(im, cx, cy + s(2) + lunge, s(3), s(2.2), look.snout);
-          im.set(Math.round(cx) - 1, cy + s(2) + lunge, 0);
-          im.set(Math.round(cx) + 1, cy + s(2) + lunge, 0);
-          im.set(Math.round(cx) - s(3), cy + s(3) + lunge, look.tusk);
-          im.set(Math.round(cx) + s(3) - 1, cy + s(3) + lunge, look.tusk);
-          const e = p.hurt ? 0 : look.eye;
-          im.set(Math.round(cx) - s(3), cy - s(1) + lunge, e);
-          im.set(Math.round(cx) + s(3) - 1, cy - s(1) + lunge, e);
-          // Brow bristles.
-          im.rect(
-            Math.round(cx) - s(2),
-            cy - s(5),
-            Math.round(cx) + s(2),
-            cy - s(4),
-            look.bristle[2],
-          );
-        } else {
-          for (let i = -4; i <= 4; i += 2)
-            im.rect(
-              Math.round(cx) + s(i) - 1,
-              cy - s(5) - 1,
-              Math.round(cx) + s(i),
-              cy - s(2),
-              look.bristle[i % 4 === 0 ? 3 : 2],
-            );
-          im.set(Math.round(cx), cy - s(5) - 2, look.berry);
+      };
+      /** A bristle: a tuft that leans back, dark at the root and bright at the tip. */
+      const bristle = (x: number, y: number, len: number, lean: number, tip: number): void => {
+        stroke(
+          im,
+          [
+            [x, y],
+            [x + lean, y - len],
+          ],
+          Math.max(1, Math.round(k * 0.8)),
+          look.bristle[2],
+          look.bristle[1],
+        );
+        im.set(Math.floor(x + lean), Math.floor(y - len), tip);
+      };
+      const coat = { grain: 0.2, at: [c, Y(6)] as const };
+      if (right) {
+        const spread = p.lunge > 1 ? 1.4 * k : 0;
+        const foot = (u: number, i: 0 | 1, dir: number): void => {
+          const g = gait(p, i);
+          leg(X(u), X(u) + g.x * step * 1.3 + dir * spread, g.lift, true);
+        };
+        for (const [u, i, dir] of [
+          [-3.4, 1, -1],
+          [4, 0, 1],
+        ] as const) {
+          const g = gait(p, i);
+          leg(X(u), X(u) + g.x * step * 1.3 + dir * spread, g.lift, false);
         }
+        // A thin tail that flicks, then the back bristles behind the hump.
+        const flick = p.step % 2 === 1 || p.stretch > 0 ? 1 : 0;
+        stroke(
+          im,
+          [
+            [X(-7.4), Y(7.6)],
+            [X(-8.6), Y(7 + flick)],
+            [X(-8.4), Y(5.6 + flick * 2)],
+          ],
+          1,
+          look.body[1],
+        );
+        const n = Math.round(5 + k * 2);
+        for (let i = 0; i < n; i++) {
+          const t = i / (n - 1);
+          const u = -5.6 + t * 9.2;
+          const top = 9.4 + Math.sin(t * Math.PI * 0.8) * 2;
+          bristle(
+            X(u),
+            Y(top - 0.8),
+            (1.5 + (i % 2) * 0.7 + (p.rear ? 0.6 : 0)) * k,
+            -0.7 * k,
+            look.bristle[3],
+          );
+        }
+        const st = p.stretch * 0.25;
+        const hx = X(5.4 + (p.lunge > 1 ? 0.4 : 0));
+        const hy = Y(5.8) + (p.rear ? 1.3 * k : 0) + (p.lunge > 1 ? 0.6 * k : 0);
+        sculpt(
+          im,
+          [
+            ball(X(-4), Y(6.2), 3.8 * k, (3.7 + st) * k),
+            ball(X(-0.6), Y(6.3), 4 * k, (3.6 + st) * k),
+            ball(X(2), Y(7), 3.8 * k, (4.3 + st) * k),
+            tube(X(2.6), Y(6.6), 3.2 * k, hx, hy, 2.5 * k),
+          ],
+          look.body,
+          coat,
+        );
+        for (const u of [-3.6, -0.8, 1.6])
+          bristle(X(u), Y(8.6 - (u > 0 ? 0 : 0.6)), 1.3 * k, -0.6 * k, look.bristle[3]);
+        const berry = Math.max(1, Math.round(k * 0.7));
+        for (const [u, v] of [
+          [-2.4, 10.4],
+          [2.2, 11.6],
+        ] as const) {
+          im.rect(
+            Math.floor(X(u)),
+            Math.floor(Y(v)),
+            Math.floor(X(u)) + berry - 1,
+            Math.floor(Y(v)) + berry - 1,
+            look.berry,
+          );
+          if (berry > 1) im.set(Math.floor(X(u)), Math.floor(Y(v)), 22);
+        }
+        foot(-5, 0, -1);
+        foot(2.2, 1, 1);
+        // Snout, ear, eye, tusk.
+        sculpt(
+          im,
+          [tube(hx + 0.6 * k, hy + 0.4 * k, 1.9 * k, hx + 2.6 * k, hy + 1.2 * k, 1.3 * k)],
+          look.body,
+        );
+        sculpt(im, [ball(hx + 3 * k, hy + 1.2 * k, 0.9 * k, 1.35 * k)], look.snout);
+        im.set(Math.floor(hx + 3 * k), Math.floor(hy + 1 * k), 0);
+        for (let q = 0; q < Math.round(2.2 * k); q++)
+          im.rect(
+            Math.floor(hx - 1.4 * k - q * 0.4),
+            Math.floor(hy - 1.6 * k) - q,
+            Math.floor(hx - 0.2 * k - q * 0.8),
+            Math.floor(hy - 1.6 * k) - q,
+            look.body[q === 0 ? 1 : 2],
+          );
+        eyeAt(im, hx + 0.5 * k, hy - 0.9 * k, look.eye, k, p.hurt);
+        if (p.open)
+          im.rect(
+            Math.floor(hx + 1 * k),
+            Math.floor(hy + 2.2 * k),
+            Math.floor(hx + 2.4 * k),
+            Math.floor(hy + 2.2 * k) + Math.round(k * 0.5),
+            20,
+          );
+        stroke(
+          im,
+          [
+            [hx + 1.4 * k, hy + 2.2 * k],
+            [hx + 2 * k, hy + 1.4 * k],
+            [hx + 1.9 * k, hy + 0.4 * k],
+          ],
+          Math.max(1, Math.round(k * 0.6)),
+          look.tusk,
+          2,
+        );
+        return im;
       }
+      const down = p.view === 'down';
+      const fall = down && p.lunge > 1 ? k : 0;
+      for (const i of [0, 1] as const) {
+        const x = c + (i === 0 ? -3 : 3) * k;
+        leg(x, x, frontLift(p, i), true);
+      }
+      const by = Y(6.6) + fall;
+      // Bristles stand in a crest, longest in the middle.
+      for (const [u, len] of [
+        [-3, 1.4],
+        [-1.7, 2],
+        [-0.4, 2.6],
+        [0.9, 2.2],
+        [2.2, 1.6],
+      ] as const)
+        bristle(c + u * k, by - 3.4 * k, len * k, u * 0.2 * k, look.bristle[3]);
+      sculpt(
+        im,
+        [ball(c, by, 4.7 * k, (4.3 + p.stretch * 0.2) * k), ball(c, by - 1.4 * k, 4 * k, 3.2 * k)],
+        look.body,
+        coat,
+      );
+      if (!down) {
+        for (const [u, v, len] of [
+          [-2.4, -1.4, 1.6],
+          [-0.4, -1.8, 2],
+          [1.7, -1.4, 1.6],
+          [-1.4, 0.4, 1.5],
+          [0.8, 0.4, 1.5],
+        ] as const)
+          bristle(c + u * k, by + v * k, len * k, u * 0.15 * k, look.bristle[3]);
+        stroke(
+          im,
+          [
+            [c - 0.5, by + 1.6 * k],
+            [c - 0.5 + (p.step % 2 === 1 ? 1 : -1) * 0.6 * k, by + 3.4 * k],
+          ],
+          1,
+          look.body[0],
+        );
+        im.set(Math.floor(c), Math.floor(by - 4.2 * k), look.berry);
+        return im;
+      }
+      const hy = by + 0.6 * k + (p.rear ? 0.8 * k : 0);
+      pair(im, (h) => {
+        // Ears, folded out to the sides.
+        sculpt(
+          h,
+          [tube(c - 2 * k, hy - 2.4 * k, 1 * k, c - 3.6 * k, hy - 3.2 * k, 0.6 * k)],
+          [look.body[0], look.body[1], look.body[2], look.body[2]],
+        );
+      });
+      sculpt(im, [ball(c, hy, 3.3 * k, 2.9 * k)], look.body, coat);
+      for (const u of [-1, 0.2]) bristle(c + u * k, hy - 2 * k, 1.3 * k, 0, look.bristle[3]);
+      sculpt(im, [ball(c, hy + 1.6 * k, 1.9 * k, 1.45 * k)], look.snout);
+      pair(im, (h) => {
+        const n = Math.max(1, Math.round(k * 0.5));
+        h.rect(
+          Math.floor(c - 0.9 * k),
+          Math.floor(hy + 1.3 * k),
+          Math.floor(c - 0.9 * k) + n - 1,
+          Math.floor(hy + 1.3 * k) + n - 1,
+          0,
+        );
+        stroke(
+          h,
+          [
+            [c - 2.1 * k, hy + 2.6 * k],
+            [c - 2.7 * k, hy + 1.8 * k],
+            [c - 2.5 * k, hy + 0.9 * k],
+          ],
+          Math.max(1, Math.round(k * 0.6)),
+          look.tusk,
+          2,
+        );
+        eyeAt(h, c - 2.2 * k, hy - 0.8 * k, look.eye, k, p.hurt);
+      });
+      if (p.open)
+        im.rect(
+          Math.floor(c - 1 * k),
+          Math.floor(hy + 2.8 * k),
+          Math.ceil(c + 1 * k) - 1,
+          Math.floor(hy + 3.3 * k),
+          20,
+        );
       return im;
     },
   };
@@ -417,30 +651,51 @@ const dummy: Maker = {
   walks: false,
   draw(p) {
     const im = new Img(16, 24);
-    const sway = p.hurt ? 1 : p.step === -1 && p.stretch === 1 ? 0 : 0;
-    const x = 8 + (p.hurt ? (p.view === 'up' ? -1 : 1) : 0) + sway;
-    // Post and foot.
-    im.rect(x - 1, 8, x, 21, WOOD[1]);
-    im.rect(x - 1, 8, x - 1, 21, WOOD[2]);
-    im.rect(x - 4, 20, x + 3, 21, WOOD[0]);
-    if (p.view === 'right') {
-      // Edge on: the crossbar is a thin plank.
-      im.rect(x - 1, 11, x, 12, WOOD[2]);
-    } else {
-      im.rect(x - 6, 11, x + 5, 12, WOOD[2]);
-      im.rect(x - 6, 11, x + 5, 11, WOOD[3]);
-      im.rect(x - 7, 12, x - 6, 15, WOOD[1]);
-      im.rect(x + 5, 12, x + 6, 15, WOOD[1]);
+    const STRAW: Tones4 = [44, 45, 46, 47];
+    // It rocks on its post: over and back when struck, and a little in the wind.
+    const tip = p.hurt ? (p.view === 'up' ? -1.6 : 1.6) : p.stretch > 0 ? 0.8 : 0;
+    const x = 8;
+    const at = (y: number): number => x + Math.round(((20 - y) / 14) * tip);
+    // A foot of crossed planks, and the post.
+    im.rect(x - 4, 21, x + 3, 21, WOOD[0]);
+    im.rect(x - 4, 20, x + 3, 20, WOOD[2]);
+    for (let y = 9; y <= 19; y++) {
+      im.set(at(y) - 1, y, WOOD[2]);
+      im.set(at(y), y, WOOD[1]);
     }
-    // Sack body tied to the post.
-    shadedEllipse(im, x - 0.5, 15.5, 3.4, 4, [44, 45, 46, 47]);
-    im.rect(x - 3, 14, x + 2, 14, WOOD[1]);
-    // Head.
-    shadedEllipse(im, x - 0.5, 6, 3, 3, [44, 45, 46, 47]);
+    if (p.view !== 'right') {
+      const cx = at(11);
+      im.rect(cx - 6, 11, cx + 5, 11, WOOD[3]);
+      im.rect(cx - 6, 12, cx + 5, 12, WOOD[1]);
+      // Straw hands tied to the ends.
+      for (const [h, c] of [
+        [cx - 7, 47],
+        [cx + 5, 46],
+      ] as const) {
+        im.rect(h, 10, h + 1, 13, 45);
+        im.rect(h, 10, h, 12, c);
+      }
+    }
+    // A stuffed sack with a painted target, roped to the post.
+    const by = 15.5;
+    sculpt(im, [ball(at(15), by, p.view === 'right' ? 2.9 : 3.8, 3.9)], STRAW, { grain: 0.12 });
+    im.rect(at(13) - 3, 13, at(13) + 2, 13, WOOD[1]);
     if (p.view === 'down') {
-      im.set(x - 2, 6, 0);
-      im.set(x + 1, 6, 0);
+      im.rect(at(16) - 2, 15, at(16) + 1, 17, 21);
+      im.rect(at(16) - 1, 16, at(16), 16, 3);
     }
+    for (const dx of [-2, 0, 1]) im.set(at(19) + dx, 19, 47);
+    const hx = at(6);
+    sculpt(im, [ball(hx, 6, 3, 2.9)], STRAW, { grain: 0.1 });
+    im.rect(hx - 2, 8, hx + 1, 8, WOOD[1]);
+    im.set(hx - 1, 2, 47);
+    im.set(hx + 1, 2, 46);
+    if (p.view === 'down') {
+      // Button eyes and a stitched mouth.
+      im.set(hx - 2, 5, 0);
+      im.set(hx + 1, 5, 0);
+      im.rect(hx - 1, 7, hx, 7, 32);
+    } else if (p.view === 'right') im.set(hx + 1, 5, 0);
     return im;
   },
 };

@@ -643,10 +643,15 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.set(4, 7, LEAF[3]);
   }),
   icon('seed_pod', (im) => {
-    disc(im, 6, 6, 3, WOOD);
-    im.rect(5, 3, 6, 9, WOOD[1]);
-    im.set(6, 1, LEAF[2]);
-    line(im, 6, 1, 6, 3, LEAF[1]);
+    // A husk split down its length, three pale seeds in the gap, a leaf at the stalk.
+    im.rect(4, 3, 7, 9, WOOD[2]);
+    im.rect(3, 4, 3, 8, WOOD[3]);
+    im.rect(8, 4, 8, 8, WOOD[1]);
+    im.rect(5, 3, 6, 9, WOOD[0]);
+    for (const y of [4, 6, 8]) im.set(5 + ((y >> 1) & 1), y, GOLD[3]);
+    line(im, 6, 1, 6, 2, LEAF[1]);
+    im.rect(7, 1, 9, 2, LEAF[2]);
+    im.set(8, 1, LEAF[3]);
   }),
   icon('boar_hide', (im) => {
     im.rect(2, 3, 9, 8, WOOD[1]);

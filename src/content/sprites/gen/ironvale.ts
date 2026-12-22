@@ -1,6 +1,7 @@
 import type { SpriteDef } from '../types';
-import { Img, outlined, rng, shadedEllipse, toSprite, type Tones4 } from './img';
+import { Img, outlined, rng, shadedEllipse, speckle, type Tones4, toSprite } from './img';
 import { autotileSprite } from './autotile';
+import { fill, scatter, waterTile, wrap } from './groundKit';
 
 /*
  * Ironvale's own art (POW-M8-07 part A, regions/04-ironvale): scree and slate ground, hot spring
@@ -24,17 +25,6 @@ const GREY = 2;
 const PALE = 3;
 const ORIGIN_TILE = [8, 14] as const;
 
-const fill = (c: number): Img => {
-  const im = new Img(16, 16);
-  im.rect(0, 0, 15, 15, c);
-  return im;
-};
-
-function speckle(im: Img, r: () => number, c: number, chance: number): void {
-  for (let y = 0; y < im.h; y++)
-    for (let x = 0; x < im.w; x++) if (im.get(x, y) !== null && r() < chance) im.set(x, y, c);
-}
-
 /** A ground tile: no origin, no outline, drawn flat under everything. */
 const ground = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, [0, 0], { base: im });
 /** A prop standing on its tile, outlined. */
@@ -50,13 +40,13 @@ const tall = (id: string, im: Img): SpriteDef =>
 function scree(v: number): SpriteDef {
   const r = rng(1400 + v);
   const im = fill(STONE[2]);
-  speckle(im, r, GREY, 0.18);
-  speckle(im, r, STONE[1], 0.05);
-  for (let k = 0; k < 6; k++) {
-    const x = Math.floor(r() * 14);
-    const y = Math.floor(r() * 14);
-    im.rect(x, y, x + 1, y, STONE[3]);
-    im.rect(x, y + 1, x + 1, y + 1, STONE[1]);
+  speckle(im, r, GREY, 0.08);
+  // Loose stones: each a lit cap, a body and a shadow, large and small mixed.
+  for (const [x, y] of scatter(r, 3)) {
+    const w = r() < 0.4 ? 3 : 2;
+    for (let i = 0; i < w; i++) wrap(im, x + i, y, STONE[3]);
+    for (let i = 0; i < w; i++) wrap(im, x + i, y + 1, i === 0 ? GREY : STONE[1]);
+    for (let i = 1; i <= w; i++) wrap(im, x + i, y + 2, STONE[1]);
   }
   return ground(`tile.scree_${v}`, im);
 }
@@ -79,14 +69,7 @@ function slate(v: number): SpriteDef {
 function springSource(): SpriteDef {
   const frames: Record<string, Img> = {};
   for (const phase of [0, 1]) {
-    const r = rng(1420);
-    const im = fill(WATER[2]);
-    speckle(im, r, METAL[1], 0.1);
-    for (let k = 0; k < 4; k++) {
-      const x = Math.floor(r() * 11);
-      const y = Math.floor(r() * 15);
-      im.rect(x + phase * 2, y, x + phase * 2 + 3, y, k % 2 ? PALE : WATER[3]);
-    }
+    const im = waterTile(rng(1420), phase, WATER[2], WATER[3], METAL[1], PALE, 4);
     frames[`flow_${phase}`] = im;
   }
   return toSprite('tile.spring', GROUP, [0, 0], frames);
@@ -495,23 +478,46 @@ function iceWall(): SpriteDef {
  */
 function farPeaks(): SpriteDef {
   const im = new Img(96, 40);
-  const tops: [number, number][] = [
-    [18, 14],
-    [44, 3],
-    [72, 11],
-  ];
-  for (let x = 0; x < 96; x++) {
-    let top = 39;
-    for (const [px, py] of tops) top = Math.min(top, py + Math.round(Math.abs(x - px) * 1.05));
-    if (top >= 39) continue;
-    im.rect(x, top, x, 39, METAL[1]);
-    im.rect(
-      x,
-      top,
-      x,
-      Math.min(39, top + 9 + ((x * 7) % 5)),
-      (x * 3) % 4 === 0 ? METAL[2] : METAL[3],
-    );
+  const r = rng(2476);
+  // Ranges back to front. Each has a sunlit west face, a shaded east face with a ridge that
+  // wanders down between them, snow to an uneven line, and rock ribs below it.
+  for (const [px, py, slope, near] of [
+    [32, 17, 1.0, false],
+    [58, 15, 1.0, false],
+    [18, 13, 1.05, true],
+    [73, 10, 1.05, true],
+    [45, 2, 1.12, true],
+  ] as const) {
+    let ridge = px;
+    let left = px;
+    let right = px;
+    for (let y = py; y < 40; y++) {
+      ridge += r() < 0.45 ? (r() < 0.62 ? 1 : -1) : 0;
+      left -= 1 / slope + (r() - 0.5) * 0.7;
+      right += 1 / slope + (r() - 0.5) * 0.7;
+      const depth = y - py;
+      for (let x = Math.max(0, Math.round(left)); x <= Math.min(95, Math.round(right)); x++) {
+        const lit = x < ridge;
+        const rib = Math.sin((x - ridge) * 0.9 + depth * 0.5) > 0.35;
+        const snow = depth < 13 + Math.sin(x * 1.1) * 3 + (lit ? 3 : 0);
+        const c = snow
+          ? lit
+            ? rib && depth > 5
+              ? METAL[3]
+              : PALE
+            : rib
+              ? METAL[2]
+              : METAL[3]
+          : lit
+            ? rib
+              ? METAL[2]
+              : METAL[1]
+            : rib
+              ? METAL[1]
+              : METAL[0];
+        im.set(x, y, near ? c : c === PALE ? METAL[3] : c === METAL[3] ? METAL[2] : METAL[1]);
+      }
+    }
   }
   return toSprite('tile.far_peaks', GROUP, [48, 38], { base: im });
 }

@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
 import { Img, outlined, toSprite } from './img';
+import { ball, sculpt, tube } from './creatureKit';
 import { CREAM, FIRE, GOLD, LEAF, ROSE, STONE, WOOD, line, type Ramp } from './iconKit';
 
 /**
@@ -13,18 +14,6 @@ import { CREAM, FIRE, GOLD, LEAF, ROSE, STONE, WOOD, line, type Ramp } from './i
 const PALE: Ramp = [16, 2, 3, 3];
 const DARK: Ramp = [32, 33, 34, 35];
 
-/** A shaded ellipse: light from the top left. */
-function blob(im: Img, cx: number, cy: number, rx: number, ry: number, c: Ramp): void {
-  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
-    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-      const dx = (x - cx) / rx;
-      const dy = (y - cy) / ry;
-      if (dx * dx + dy * dy > 1.05) continue;
-      const lit = dx + dy;
-      im.set(x, y, lit < -0.7 ? c[3] : lit > 0.6 ? c[1] : c[2]);
-    }
-}
-
 interface Form {
   body: Ramp;
   rx: number;
@@ -32,6 +21,8 @@ interface Form {
   /** Body centre height above the feet. */
   lift: number;
   head: Ramp;
+  /** The neck, where it differs from the body. */
+  neck?: Ramp;
   hr: number;
   legs: Ramp;
   /** Two legs (birds) or four. */
@@ -50,6 +41,11 @@ const FORMS: Readonly<Record<string, Form>> = {
     legs: GOLD,
     four: false,
     mark: (im, hx, hy) => {
+      // A cocked tail, a folded wing, then comb, beak and wattle.
+      im.rect(hx - 8, hy + 1, hx - 7, hy + 3, CREAM[1]);
+      im.set(hx - 8, hy, CREAM[2]);
+      im.rect(hx - 5, hy + 4, hx - 3, hy + 4, CREAM[1]);
+      im.rect(hx - 5, hy + 3, hx - 3, hy + 3, CREAM[3]);
       im.set(hx, hy - 2, FIRE[2]);
       im.set(hx + 1, hy - 2, FIRE[3]);
       im.set(hx + 2, hy, GOLD[2]);
@@ -67,7 +63,9 @@ const FORMS: Readonly<Record<string, Form>> = {
     four: false,
     mark: (im, hx, hy) => {
       im.rect(hx + 2, hy, hx + 3, hy, FIRE[2]);
-      im.set(hx, hy - 1, PALE[3]);
+      im.rect(hx - 1, hy + 2, hx + 1, hy + 2, PALE[3]);
+      im.rect(hx - 6, hy + 4, hx - 3, hy + 4, PALE[1]);
+      im.set(hx - 8, hy + 2, PALE[2]);
     },
   },
   rabbit: {
@@ -102,7 +100,7 @@ const FORMS: Readonly<Record<string, Form>> = {
         [3, -3],
         [-5, 0],
       ] as const)
-        im.set(hx - 5 + x, hy + 2 + y, PALE[3]);
+        im.set(hx - 5 + x, hy + 3 + y, PALE[1]);
       im.set(hx - 1, hy - 1, DARK[1]);
     },
   },
@@ -166,20 +164,18 @@ function animalFrame(f: Form, b: boolean): Img {
     ? [cx - f.rx + 1.5, cx - f.rx + 3, cx + f.rx - 3, cx + f.rx - 1.5]
     : [cx - 1, cx + 1];
   legX.forEach((x, i) => {
-    const step = b && i % 2 === 0 ? 1 : 0;
-    line(
-      im,
-      Math.round(x) + step,
-      Math.round(cy + f.ry - 1),
-      Math.round(x) + step,
-      footY,
-      f.legs[1],
-    );
+    const step = b ? (i % 2 === 0 ? 1 : -1) : 0;
+    const top = Math.round(cy + f.ry - 1);
+    line(im, Math.round(x), top, Math.round(x) + step, footY, f.legs[i % 2 === 0 ? 1 : 2]);
+    // Hooves for the four legged, spread toes for the birds.
+    if (f.four) im.set(Math.round(x) + step, footY, f.legs[0]);
+    else im.set(Math.round(x) + step + 1, footY, f.legs[1]);
   });
-  blob(im, cx, cy, f.rx, f.ry, f.body);
+  sculpt(im, [ball(cx + 0.5, cy + 0.5, f.rx + 0.4, f.ry + 0.4)], f.body);
   const hx = Math.round(cx + f.rx + f.hr - 1);
   const hy = Math.round(cy - f.ry + (b ? 1 : 0));
-  blob(im, hx, hy, f.hr, f.hr, f.head);
+  sculpt(im, [tube(cx + f.rx * 0.5, cy, f.hr, hx + 0.5, hy + 0.5, f.hr * 0.9)], f.neck ?? f.body);
+  sculpt(im, [ball(hx + 0.5, hy + 0.5, f.hr + 0.4)], f.head);
   im.set(hx + 1, hy - 1, 0);
   f.mark(im, hx, hy, b);
   return outlined(im);

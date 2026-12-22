@@ -15,6 +15,7 @@ export type Dir = 'down' | 'up' | 'right';
 export interface Pose {
   dir: Dir;
   bob: number;
+  /** Feet up (-) or down (+). In profile only lifts count: back leg, then front leg. */
   legDy: [number, number];
   armDy: [number, number];
   /** Profile only: arm swing and leg x positions (back, front). */
@@ -29,10 +30,22 @@ export interface Pose {
 
 export function poseOf(dir: Dir, step: number | 'idle'): Pose {
   const walking = step !== 'idle';
+  const side = dir === 'right';
   return {
     dir,
     bob: step === 1 || step === 3 ? -1 : 0,
-    legDy: step === 0 ? [1, -1] : step === 2 ? [-1, 1] : [0, 0],
+    // In profile the swinging foot leaves the ground as it passes the planted one.
+    legDy: side
+      ? step === 1
+        ? [-2, 0]
+        : step === 3
+          ? [0, -2]
+          : [0, 0]
+      : step === 0
+        ? [1, -1]
+        : step === 2
+          ? [-1, 1]
+          : [0, 0],
     armDy: step === 0 ? [-1, 1] : step === 2 ? [1, -1] : [0, 0],
     armDx: !walking ? 0 : step === 0 ? -2 : step === 2 ? 2 : 0,
     legX: step === 0 ? [8, 14] : step === 2 ? [14, 8] : [10, 11],
