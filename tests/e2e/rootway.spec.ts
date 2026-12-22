@@ -36,7 +36,7 @@ test('the mouth leads into the Rootway and its rooms draw', async ({ page }) => 
     return `${t.x},${t.y}`;
   };
   for (const [name, at] of [
-    ['r2-fork', inRoom('r2', 6, 4)],
+    ['r2-fork', inRoom('r2', 6, 8)],
     ['r3a-root-hall', inRoom('r3a', 4, 6)],
     ['r4-dark', inRoom('r4', 10, 6)],
     ['r5-snare', inRoom('r5', 8, 9)],
@@ -80,7 +80,7 @@ test('the fork, the dark gallery lit and unlit, the snare gate and the den in ph
     await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   };
 
-  await go('r2', 6, 4);
+  await go('r2', 6, 8);
   await page.waitForTimeout(800);
   await shot('r2-fork-phone');
 
