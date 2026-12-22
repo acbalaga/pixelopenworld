@@ -209,6 +209,31 @@ describe('a save made in a dungeon before it was redrawn', () => {
     expect(openKinds(s).has('fixture.um_door')).toBe(false);
   });
 
+  it('keeps a mined vein growing back where the new room has it', () => {
+    const old = deserializeState(oldSave('dawnmeadow', 'dungeon.rootway', 'r2'));
+    const [ox, oy] = BEFORE.dawnmeadow!['dungeon.rootway']!.r7!.o;
+    const kind = 'node.copper_vein';
+    // Where the vein stood in the old r7, mined a moment ago.
+    (old.deltas[chunkKeyOfTile(ox + 5, oy + 2)] ??= { objects: {} }).objects[
+      objectKey(kind, ox + 5, oy + 2)
+    ] = { node: { kind, readyAt: 9000 } };
+    old.region = 'dawnmeadow';
+    fitDungeons(old);
+    const veins = (): unknown[] =>
+      Object.values(old.deltas)
+        .flatMap((c) => Object.entries(c.objects))
+        .filter(([k]) => k.startsWith(kind));
+    const d = builtDungeonsOf('dawnmeadow').find((x) => x.def.id === 'dungeon.rootway')!;
+    const o = d.roomOrigin('r7');
+    const at = d.stamps[d.spec.rooms.findIndex((r) => r.id === 'r7')]!.objects!.find(
+      (q) => q.kind === kind,
+    )!;
+    const want = [[objectKey(kind, o.x + at.x, o.y + at.y), { node: { kind, readyAt: 9000 } }]];
+    expect(veins()).toEqual(want);
+    fitDungeons(old);
+    expect(veins()).toEqual(want);
+  });
+
   it('touches nothing in a save made in the dungeon as it is now', () => {
     const d = builtDungeonsOf('dawnmeadow').find((x) => x.def.id === 'dungeon.deeps')!;
     const s = createDemoState(5, 0, 'dawnmeadow');

@@ -25,7 +25,7 @@ const ROOMS = [
   ['merrow-m4-drowned-captain', MERROW_BUILT, 'm4', 12, 12, 100],
   ['stacks-k5-razorbeak-queen', STACKS_BUILT, 'k5', 14, 12, 100],
   ['wyrmstair-w4-old-coil', WYRMSTAIR_BUILT, 'w4', 15, 12, 100],
-  ['wyrmstair-w1-feeding-pool', WYRMSTAIR_BUILT, 'w1', 14, 8, 100],
+  ['wyrmstair-w1-feeding-pool', WYRMSTAIR_BUILT, 'w1', 6, 8, 100],
 ] as const;
 
 test('each Saltreach boss room draws with its boss', async ({ page }) => {
