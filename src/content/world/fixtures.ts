@@ -8,6 +8,7 @@ import { ALL_BUILT_DUNGEONS } from './dungeons/registry';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
 import { MINES, MINE_FIXTURES } from './mines/registry';
+import { IRONVALE_RAIL_FIXTURES } from './rails/ironvale';
 import type { MineLevel } from './regions/types';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
@@ -67,6 +68,10 @@ export type FixtureType =
   | 'lift'
   /** A lift's call lever: brings the cage to this end. */
   | 'lever'
+  /** Rails (POW-M8-07 part D): a station's board, a waiting cart and a junction's switch lever. */
+  | 'railboard'
+  | 'railcart'
+  | 'raillever'
   /** A place where something is found by being there the right way (a secret): sets a journal flag. */
   | 'vigil'
   /** A heat vent: bursts on a cycle and hurts whoever stands near it (m8). */
@@ -184,6 +189,8 @@ export interface FixtureDef {
   opensFrom?: Side;
   /** Lift: the cage stands at this end when the world starts. */
   cageAtStart?: true;
+  /** Rail fixtures: the network node they serve. */
+  rail?: string;
   /** Lever: the lift end it calls the cage to. */
   lift?: string;
   /** Drawn flat on the floor, under whoever stands on it (a ladder's head in a hole). */
@@ -839,6 +846,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...MINES.flatMap((m) => [...m.fixtures(), ...m.parts()]),
     ...MINE_FIXTURES,
+    ...IRONVALE_RAIL_FIXTURES,
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );

@@ -29,6 +29,7 @@ import {
   SWITCH_TOWER,
 } from '../../stamps/anvilRest';
 import { claimSign, IRONVALE_MINES, SHAFT_MOUTHS } from '../../mines/ironvale';
+import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
 import type { District, Placement, RailCorridor, RegionSpec, River } from '../types';
 import { CHUNKS } from './zones';
@@ -36,8 +37,8 @@ import { CHUNKS } from './zones';
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
  * This file is authoritative for coordinates; the region doc is authoritative for intent, names and
- * counts. The shafts are in `mines/ironvale.ts` (part C) and the rails are part D, which run in the
- * corridors kept clear here. Creatures, people, gathering nodes
+ * counts. The shafts are in `mines/ironvale.ts` (part C) and the rails, which run in the corridors kept
+ * clear here, are in `rails/ironvale.ts` (part D). Creatures, people, gathering nodes
  * and the dungeons come with POW-M8-08.
  */
 
@@ -440,6 +441,8 @@ const placements: Placement[] = [
   // headframe and the claim sign beside it.
   ...IRONVALE_MINES.flatMap((m) => [...m.placements(), ...m.outside()]),
   ...Object.entries(SHAFT_MOUTHS).map(([id, m]) => ({ kind: claimSign(id), ...m.sign })),
+  // Station boards, waiting carts and switch levers (part D).
+  ...IRONVALE_RAIL_PLACEMENTS,
 ];
 
 const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>
@@ -615,6 +618,7 @@ export const IRONVALE: RegionSpec = {
   },
   rivers: [EMBERRUN],
   railCorridors: IRONVALE_RAIL_CORRIDORS,
+  rails: IRONVALE_RAILS,
   placements,
   zones: [],
   interiors: [],

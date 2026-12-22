@@ -263,6 +263,10 @@ const ironvale: TileDef[] = [
   { ...detailTile('tile.mine_puddle'), tags: [] },
   { ...detailTile('tile.rail_h'), tags: [] },
   { ...detailTile('tile.rail_v'), tags: [] },
+  ...['ne', 'se', 'sw', 'nw', 'frog_n', 'frog_e', 'frog_s', 'frog_w'].map((k) => ({
+    ...detailTile(`tile.rail_${k}`),
+    tags: [],
+  })),
   { ...solidTile('tile.steam_vent'), frame: 'vent', animated: true },
   ...[
     'quarry_face_0',
@@ -315,6 +319,9 @@ const ironvale: TileDef[] = [
     'mine_seam_ember',
     'mine_rock_fall',
     'mine_prop',
+    'rail_incline_s',
+    'rail_incline_e',
+    'mine_cart_arch',
   ].map((n) => solidTile(`tile.${n}`)),
   { ...solidTile('tile.forge_smoke'), frame: 'smoke', animated: true },
   { ...solidTile('tile.mill_wheel'), frame: 'turn', animated: true },

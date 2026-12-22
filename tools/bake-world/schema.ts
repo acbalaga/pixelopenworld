@@ -36,6 +36,36 @@ const specSchema = z
     railCorridors: z
       .array(z.object({ id, points: z.array(point).min(2), width }).strict())
       .optional(),
+    rails: z
+      .object({
+        nodes: z.array(
+          z
+            .object({
+              id,
+              kind: z.enum(['station', 'stop', 'junction', 'buffer', 'tunnel']),
+              x: z.number().int(),
+              y: z.number().int(),
+              board: point.optional(),
+              cart: point.optional(),
+              stand: point.optional(),
+              lever: point.optional(),
+              arms: z.tuple([id, id, id]).optional(),
+            })
+            .strict(),
+        ),
+        tracks: z.array(
+          z
+            .object({
+              a: id,
+              b: id,
+              via: z.array(point).optional(),
+              tunnel: z.literal(true).optional(),
+            })
+            .strict(),
+        ),
+      })
+      .strict()
+      .optional(),
     placements: z.array(
       z
         .object({

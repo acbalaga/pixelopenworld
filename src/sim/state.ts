@@ -30,6 +30,7 @@ import {
 } from './festivalState';
 import type { HungLantern } from './lanterns';
 import { hasBoats, newBoats, normalBoats, type BoatState } from './boatState';
+import { railResume } from './railRide';
 import { moorBoats } from './boatMoor';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
@@ -792,6 +793,8 @@ export interface SimState {
     | undefined;
   stageNext?: number | undefined;
   fairRun?: { who: number; start: number; next: number; contest?: 'boatRace' } | undefined;
+  /** Transient: the cart out on the rails (POW-M8-07 part D). Not saved. */
+  rail?: import('./railRide').RailCart | undefined;
   /** Transient: mine lifts at work (POW-M8-07 part C). Not saved. */
   lift?: import('./systems/liftCage').LiftState | undefined;
   /** Transient: dark rooms an Ember technique lights, by room id, until which tick. Not saved. */
@@ -948,8 +951,15 @@ function entitiesForSave(state: SimState): EntityStore<Components> {
   let any = false;
   for (let i = 0; i < kinds.length && !any; i++)
     any = !!state.entities.alive[i] && (isSessionKind(kinds[i]?.kind) ?? false);
-  if (!any) return state.entities;
+  // Aboard a cart, the save stands the rider by the last station or stop (POW-M8-07 part D).
+  const resume = railResume(state);
+  if (!any && !resume) return state.entities;
   const copy = structuredClone(state.entities);
+  const at = resume ? copy.comps.pos[resume.who] : undefined;
+  if (at && resume) {
+    at.x = resume.x;
+    at.y = resume.y;
+  }
   for (let i = 0; i < kinds.length; i++)
     if (copy.alive[i] && isSessionKind(copy.comps.interactable[i]?.kind)) destroy(copy, i);
   return copy;

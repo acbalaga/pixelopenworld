@@ -18,6 +18,8 @@ import {
   IRONVALE_YARD_TRACKWAYS,
 } from '../../src/content/world/regions/ironvale/spec';
 import type { RegionSpec, TilePoint } from '../../src/content/world/regions/types';
+import { IRONVALE_RAILS } from '../../src/content/world/rails/ironvale';
+import { bufferTiles, layRails } from '../../src/content/world/rails/network';
 import { STAMPS } from '../../src/content/world/stamps';
 import {
   ANVIL_REST_GATE,
@@ -427,10 +429,12 @@ describe('Anvil Rest and the rail yards (POW-M8-07 part B)', () => {
 });
 
 describe('the rail corridors, for part D', () => {
-  it('are open ground end to end', () => {
+  it('are open ground end to end, but for the buffers at the ends of the track', () => {
+    const buffers = new Set(bufferTiles(layRails(IRONVALE_RAILS)).map((t) => `${t.x},${t.y}`));
     for (const c of IRONVALE_RAIL_CORRIDORS)
       for (const t of corridorTiles(c)) {
         const o = objectAt(t.x, t.y);
+        if (buffers.has(`${t.x},${t.y}`)) continue;
         expect(open(t.x, t.y), `${c.id} at ${t.x}, ${t.y} (${o ?? 'ground'})`).toBe(true);
       }
   });
@@ -469,7 +473,8 @@ describe('the spawn-free rule (regions/04 section 3)', () => {
     expect(open(spot.x, spot.y)).toBe(true);
     expect(() => bakeRegion(withSpawner(spot), STAMPS)).toThrow(/within 12 tiles/);
     // The corridor is what refuses it: with no corridors the same spawner bakes.
-    const noRails = { ...withSpawner(spot), railCorridors: [] };
+    const noRails: RegionSpec = { ...withSpawner(spot), railCorridors: [] };
+    delete noRails.rails;
     expect(() => bakeRegion(noRails, STAMPS)).not.toThrow();
   });
 

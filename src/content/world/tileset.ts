@@ -308,6 +308,18 @@ export const TILESET: readonly string[] = [
   'tile.mine_seam_ember',
   'tile.mine_rock_fall',
   'tile.mine_prop',
+  // The rails (part D). A bend is named by the two ways it joins, a frog by the way its branch goes.
+  'tile.rail_ne',
+  'tile.rail_se',
+  'tile.rail_sw',
+  'tile.rail_nw',
+  'tile.rail_frog_n',
+  'tile.rail_frog_e',
+  'tile.rail_frog_s',
+  'tile.rail_frog_w',
+  'tile.rail_incline_s',
+  'tile.rail_incline_e',
+  'tile.mine_cart_arch',
 ];
 
 /**

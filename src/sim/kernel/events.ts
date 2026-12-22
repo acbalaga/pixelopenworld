@@ -228,6 +228,15 @@ export type SimEvent =
   | { type: 'liftHere'; id: number; who: number }
   | { type: 'liftStarted'; id: number; who: number }
   | { type: 'liftArrived'; who: number; to: string }
+  /** Carts on the rails (POW-M8-07 part D). `to` and `station` are rail nodes. */
+  | { type: 'railSheet'; who: number; station: string }
+  | { type: 'railStarted' | 'railArrived'; who: number; to: string }
+  | {
+      type: 'railBoarded' | 'railLeft' | 'railBrake' | 'railStopped' | 'railTick' | 'railTunnel';
+      who: number;
+    }
+  | { type: 'railRefused'; who: number; reason: string }
+  | { type: 'railLever'; id: number; who: number; branch: boolean }
   | { type: 'gateClosed'; id: number }
   /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */
   | { type: 'gustBlew'; id: number; dir: number }

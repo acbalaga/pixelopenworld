@@ -95,6 +95,18 @@ export function sfxFor(
     case 'liftCalled':
     case 'liftHere':
       return e.who === playerId ? 'sfx.ui_open' : null;
+    case 'railTick':
+      return e.who === playerId ? 'sfx.rail_tick' : null;
+    case 'railBrake':
+      return e.who === playerId ? 'sfx.rail_brake' : null;
+    case 'railLever':
+      return e.who === playerId ? 'sfx.rail_lever' : null;
+    case 'railBoarded':
+    case 'railStarted':
+    case 'railLeft':
+    case 'railStopped':
+    case 'railArrived':
+      return e.who === playerId ? 'sfx.step' : null;
     case 'liftStarted':
     case 'liftArrived':
       return e.who === playerId ? 'sfx.slam' : null;

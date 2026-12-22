@@ -250,6 +250,96 @@ function rail(dir: 'h' | 'v'): SpriteDef {
   return mark(`tile.rail_${dir}`, im);
 }
 
+type Bend = 'ne' | 'se' | 'sw' | 'nw';
+
+/** Two rails round the corner of a tile that the bend turns about, with sleepers fanned under them. */
+function bendOn(im: Img, bend: Bend, sleepers: boolean): void {
+  const cx = bend.endsWith('e') ? 16 : -1;
+  const cy = bend.startsWith('n') ? -1 : 16;
+  const at = (x: number, y: number): number => Math.hypot(x - cx, y - cy);
+  if (sleepers)
+    for (const deg of [12, 45, 78]) {
+      const t = (deg * Math.PI) / 180;
+      const ux = Math.cos(t) * (cx > 0 ? -1 : 1);
+      const uy = Math.sin(t) * (cy > 0 ? -1 : 1);
+      for (let d = 3; d < 15; d += 0.5)
+        for (const k of [-1, 0, 1])
+          im.set(
+            Math.round(cx + ux * d - uy * k),
+            Math.round(cy + uy * d + ux * k),
+            k < 0 ? WOOD[0] : WOOD[1],
+          );
+    }
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++)
+      for (const r of [5.5, 11.5]) {
+        const d = at(x, y) - r;
+        if (d >= -0.6 && d < 0.5) im.set(x, y, METAL[3]);
+        else if (d >= 0.5 && d < 1.3) im.set(x, y, METAL[0]);
+      }
+}
+
+function railBend(bend: Bend): SpriteDef {
+  const im = new Img(16, 16);
+  bendOn(im, bend, true);
+  return mark(`tile.rail_${bend}`, im);
+}
+
+/** A junction's frog: the line straight through, and the branch curving off it both ways. */
+function railFrog(way: 'n' | 'e' | 's' | 'w'): SpriteDef {
+  const im = new Img(16, 16);
+  const along = way === 'n' || way === 's';
+  for (const a of [1, 6, 11])
+    if (along) im.rect(a, 1, a + 2, 14, WOOD[1]);
+    else im.rect(1, a, 14, a + 2, WOOD[1]);
+  const bends: Record<typeof way, readonly [Bend, Bend]> = {
+    n: ['ne', 'nw'],
+    s: ['se', 'sw'],
+    e: ['ne', 'se'],
+    w: ['nw', 'sw'],
+  };
+  for (const b of bends[way]) bendOn(im, b, false);
+  for (const b of [4, 10])
+    if (along) {
+      im.rect(0, b, 15, b, METAL[3]);
+      im.rect(0, b + 1, 15, b + 1, METAL[0]);
+    } else {
+      im.rect(b, 0, b, 15, METAL[3]);
+      im.rect(b + 1, 0, b + 1, 15, METAL[0]);
+    }
+  return mark(`tile.rail_frog_${way}`, im);
+}
+
+/** The mouth of a spur underground: the track runs down between timbers into the dark. */
+function railIncline(way: 's' | 'e'): SpriteDef {
+  const im = fill(WOOD[1]);
+  im.rect(0, 0, 15, 15, STONE[0]);
+  if (way === 's') {
+    im.rect(2, 0, 13, 13, DARK);
+    im.rect(0, 0, 1, 15, WOOD[2]);
+    im.rect(14, 0, 15, 15, WOOD[1]);
+    im.rect(0, 14, 15, 15, WOOD[2]);
+    im.rect(3, 1, 12, 2, WOOD[0]);
+    im.rect(3, 5, 12, 5, SOOT);
+    for (const x of [4, 10]) {
+      im.rect(x, 0, x, 4, METAL[2]);
+      im.rect(x, 5, x, 9, METAL[0]);
+    }
+  } else {
+    im.rect(0, 2, 13, 13, DARK);
+    im.rect(0, 0, 15, 1, WOOD[2]);
+    im.rect(0, 14, 15, 15, WOOD[1]);
+    im.rect(14, 0, 15, 15, WOOD[2]);
+    im.rect(1, 3, 2, 12, WOOD[0]);
+    im.rect(5, 3, 5, 12, SOOT);
+    for (const y of [4, 10]) {
+      im.rect(0, y, 4, y, METAL[2]);
+      im.rect(5, y, 9, y, METAL[0]);
+    }
+  }
+  return mark(`tile.rail_incline_${way}`, im);
+}
+
 /** Dressed stone: squared courses, pale joints. Houses, halls and the town's walls. */
 function dressedWall(kind: 'plain' | 'window' | 'door' | 'rampart'): SpriteDef {
   const r = rng(1470);
@@ -894,6 +984,121 @@ function mineLever(): SpriteDef {
   return toSprite('prop.mine_lever', GROUP, [8, 19], { up: frame(false), down: frame(true) });
 }
 
+/** The arch in a gallery's wall that a cart line comes out of. */
+function cartArch(): SpriteDef {
+  const im = mineFace(1506);
+  im.rect(1, 2, 14, 15, WOOD[1]);
+  im.rect(1, 2, 14, 3, WOOD[2]);
+  im.rect(3, 5, 12, 15, DARK);
+  im.rect(3, 13, 12, 13, WOOD[0]);
+  for (const x of [4, 10]) im.rect(x, 11, x, 15, METAL[2]);
+  return mark('tile.mine_cart_arch', im);
+}
+
+/**
+ * A cart on its wheels, seen from each way it can roll: a riveted tub with a brake handle. The rider
+ * stands in it, so the near side is drawn over them.
+ */
+function railCart(): SpriteDef {
+  const side = (): Img => {
+    const im = new Img(26, 18);
+    im.rect(2, 3, 23, 12, METAL[1]);
+    im.rect(1, 2, 24, 3, METAL[3]);
+    im.rect(2, 4, 3, 12, METAL[2]);
+    im.rect(21, 4, 23, 12, METAL[0]);
+    im.rect(4, 6, 20, 7, FLAME[1]);
+    im.rect(4, 6, 20, 6, FLAME[2]);
+    for (const x of [5, 12, 19]) im.set(x, 10, METAL[3]);
+    im.rect(4, 13, 21, 13, SOOT);
+    for (const x of [6, 17]) {
+      im.rect(x, 13, x + 3, 16, SOOT);
+      im.rect(x + 1, 14, x + 2, 15, METAL[3]);
+    }
+    im.rect(22, 0, 22, 2, WOOD[2]);
+    return outlined(im);
+  };
+  const end = (front: boolean): Img => {
+    const im = new Img(20, 18);
+    im.rect(3, 3, 16, 13, METAL[1]);
+    im.rect(2, 2, 17, 3, METAL[3]);
+    im.rect(3, 4, 4, 13, METAL[2]);
+    im.rect(15, 4, 16, 13, METAL[0]);
+    im.rect(5, 6, 14, 7, FLAME[1]);
+    im.rect(5, 6, 14, 6, FLAME[2]);
+    if (front) {
+      im.rect(8, 9, 11, 12, FLAME[3]);
+      im.rect(9, 9, 10, 10, PALE);
+    } else im.rect(8, 9, 11, 11, METAL[0]);
+    for (const x of [4, 13]) im.rect(x, 14, x + 2, 16, SOOT);
+    return outlined(im);
+  };
+  return toSprite('prop.rail_cart', GROUP, [13, 16], {
+    base: side(),
+    e: side(),
+    s: padTo(end(true), 26),
+    n: padTo(end(false), 26),
+  });
+}
+
+/** Centers a drawing in a wider one, so a sprite's frames share a size. */
+function padTo(src: Img, w: number): Img {
+  const im = new Img(w, src.h);
+  const off = Math.floor((w - src.w) / 2);
+  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) im.set(x + off, y, src.get(x, y));
+  return im;
+}
+
+/**
+ * A switch lever by a junction. Its target says how the points lie at a glance: a pale disc for
+ * straight on, a red arrow leaning over for the branch.
+ */
+function railLever(): SpriteDef {
+  const frame = (thrown: boolean): Img => {
+    const im = new Img(20, 28);
+    im.rect(3, 23, 16, 26, WOOD[1]);
+    im.rect(3, 23, 16, 23, WOOD[2]);
+    im.rect(8, 19, 11, 23, METAL[0]);
+    if (thrown) {
+      for (let i = 0; i < 9; i++) im.rect(10 + i / 2, 19 - i, 11 + i / 2, 19 - i, METAL[3]);
+      for (let k = 0; k < 4; k++) im.rect(16 - k, 4 + k, 16 - k, 12 - k, FLAME[1]);
+      im.rect(5, 7, 13, 9, FLAME[1]);
+      im.rect(5, 7, 13, 7, FLAME[2]);
+      for (let k = 0; k < 5; k++) im.rect(13 + k, 3 + k, 13 + k, 13 - k, FLAME[1]);
+      im.rect(13, 3, 13, 5, FLAME[2]);
+    } else {
+      im.rect(9, 8, 10, 19, METAL[3]);
+      shadedEllipse(im, 9.5, 6, 5, 5, [METAL[2], PALE, PALE, PALE]);
+      im.rect(8, 4, 11, 8, LEAF[1]);
+    }
+    return outlined(im);
+  };
+  return toSprite('prop.rail_lever', GROUP, [10, 26], { up: frame(false), down: frame(true) });
+}
+
+/** A station's board: a roofed panel on two posts, with the lines drawn on it. */
+function railBoard(): SpriteDef {
+  const im = new Img(24, 32);
+  for (const x of [4, 18]) {
+    im.rect(x, 8, x + 1, 30, WOOD[1]);
+    im.rect(x, 8, x, 30, WOOD[2]);
+  }
+  im.rect(2, 7, 21, 20, WOOD[2]);
+  im.rect(3, 8, 20, 19, PALE);
+  im.rect(5, 13, 18, 13, FLAME[1]);
+  im.rect(11, 10, 11, 17, METAL[1]);
+  for (const [x, y] of [
+    [5, 12],
+    [11, 12],
+    [17, 12],
+    [10, 16],
+  ] as const)
+    im.rect(x, y, x + 1, y + 2, SOOT);
+  im.rect(0, 3, 23, 6, BRICK[1]);
+  im.rect(1, 2, 22, 3, BRICK[2]);
+  im.rect(0, 6, 23, 6, BRICK[0]);
+  return toSprite('prop.rail_board', GROUP, [12, 30], { base: outlined(im) });
+}
+
 export function ironvaleSprites(): SpriteDef[] {
   return [
     scree(0),
@@ -973,5 +1178,19 @@ export function ironvaleSprites(): SpriteDef[] {
     ladderUp(),
     mineLift(),
     mineLever(),
+    railBend('ne'),
+    railBend('se'),
+    railBend('sw'),
+    railBend('nw'),
+    railFrog('n'),
+    railFrog('e'),
+    railFrog('s'),
+    railFrog('w'),
+    railIncline('s'),
+    railIncline('e'),
+    cartArch(),
+    railCart(),
+    railLever(),
+    railBoard(),
   ];
 }

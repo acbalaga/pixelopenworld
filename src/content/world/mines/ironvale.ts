@@ -49,6 +49,8 @@ interface Dig {
   /** Fallen rock and pit props, both solid. */
   falls?: readonly Xy[];
   props?: readonly Xy[];
+  /** The column of the arch in the north wall that a cart line comes out of (part D). */
+  arch?: number;
   /** A lamp that burns, or a torch that waits for Ember. */
   lamp?: Xy;
   torch?: Xy;
@@ -80,6 +82,7 @@ function dress(stamp: StampV2, dig: Dig, seed: number): StampV2 {
         if (c !== '#') return c;
         if (falls.has(`${x},${y}`)) return 'F';
         if (props.has(`${x},${y}`)) return 'P';
+        if (y === 0 && x === dig.arch) return 'A';
         if (y > 0 || x === 0 || x === row.length - 1) return c;
         return x % 4 === 1 ? 'T' : (x * 7 + seed) % 5 === 0 ? 'S' : 'W';
       })
@@ -103,6 +106,7 @@ function dress(stamp: StampV2, dig: Dig, seed: number): StampV2 {
       W: cell('tile.mine_wall'),
       T: cell('tile.mine_wall_timber'),
       S: cell(`tile.mine_seam_${ore}`),
+      A: cell('tile.mine_cart_arch'),
       F: cell('tile.mine_rock_fall'),
       P: cell('tile.mine_prop'),
       p: { ground: Terrain.Cave, detail: tilesetId('tile.mine_puddle') },
@@ -233,6 +237,7 @@ const copperbottom1 = shaft(
       {
         cells: 2,
         h: 11,
+        arch: 17,
         lamp: [14, 1],
         ore: [
           ['cobalt', 6, 1],
@@ -343,6 +348,7 @@ const mineHead1 = shaft(
       {
         cells: 2,
         h: 12,
+        arch: 17,
         lamp: [14, 1],
         ore: [
           ['cobalt', 6, 10],
@@ -428,7 +434,7 @@ const quarryCut = shaft(
   [
     [
       { cells: 1, h: 11, lamp: [6, 1], ore: [['iron', 11, 2]] },
-      { cells: 1, h: 11, ore: [['iron', 4, 9]], props: [[7, 7]] },
+      { cells: 1, h: 11, ore: [['iron', 4, 9]], arch: 5, props: [[7, 7]] },
     ],
     [
       { cells: 1, h: 11, lamp: [6, 1], ore: [['cobalt', 2, 8]] },

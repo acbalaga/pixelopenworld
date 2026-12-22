@@ -374,6 +374,7 @@ export class MapPane {
     const { sheet } = v;
     const shown = (t: { x: number; y: number }): boolean =>
       !sheet || sheet.rooms.some((r) => t.x >= r.x0 && t.x < r.x1 && t.y >= r.y0 && t.y < r.y1);
+    for (const run of sheet?.rails ?? []) this.rails(ctx, run);
     for (const n of v.notes) if (shown(n)) this.mark(ctx, 'note', n.x, n.y);
     for (const p of v.places) if (shown(p)) this.mark(ctx, p.kind, p.x, p.y);
     for (const m of v.marks) if (shown(m)) this.mark(ctx, 'request', m.x, m.y);
@@ -386,6 +387,28 @@ export class MapPane {
         ? fill(MINE_STRINGS.canvasLabel, { level: sheet.label })
         : fill(S.canvasLabel, { region: v.regionName }),
     );
+  }
+
+  /** Cart track on a mine's sheet: a line crossed by sleepers. */
+  private rails(ctx: CanvasRenderingContext2D, run: readonly { x: number; y: number }[]): void {
+    const tie = Math.max(2, this.scale * 0.6);
+    ctx.strokeStyle = color(MAP_MARK.ink);
+    ctx.lineWidth = Math.max(1, this.scale * 0.2);
+    ctx.beginPath();
+    run.forEach((t, i) => {
+      const p = this.toScreen(t.x + 0.5, t.y + 0.5);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    run.forEach((t, i) => {
+      const q = run[i + 1] ?? run[i - 1];
+      if (!q || i % 2 === 1) return;
+      const p = this.toScreen(t.x + 0.5, t.y + 0.5);
+      const across = q.y === t.y;
+      ctx.moveTo(p.x - (across ? 0 : tie), p.y - (across ? tie : 0));
+      ctx.lineTo(p.x + (across ? 0 : tie), p.y + (across ? tie : 0));
+    });
+    ctx.stroke();
   }
 
   /** Draws one mark. Each kind has its own shape, so none depends on color alone. */

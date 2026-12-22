@@ -1,0 +1,25 @@
+/**
+ * Mine carts (POW-M8-07 part D). Speeds are sub-pixel units a tick at 30 Hz, like `MOVEMENT` (a walk
+ * is 640). The top speed stays at or under `TAMING.mountMaxSpeed`, so the streaming lead that holds
+ * for a rider holds for a cart.
+ */
+export const RAILS_BALANCE = {
+  topSpeed: 1160,
+  /** Added a tick while setting off, and taken off a tick while braking. */
+  accel: 26,
+  brake: 48,
+  /** The slowest a cart rolls while it still has somewhere to go. */
+  crawl: 96,
+  /** Ticks in the dark between a tunnel's two mouths. */
+  tunnelTicks: 45,
+  /** Tiles from a station's board, a stop or a cart that a press reaches. */
+  reachTiles: 3,
+  /** A cart left on the line goes back to its depot when its rider is this far from every rail. */
+  leaveTiles: 14,
+  /** Tiles of ground ahead of a cart that must be loaded, or it slows. */
+  aheadTiles: 18,
+  /** Sub-pixels between two ticks of the rails. */
+  tickEvery: 256 * 40,
+  /** Tiles around a rail with no creature spawner (regions/04 section 3). */
+  spawnClear: 2,
+} as const;

@@ -18,6 +18,7 @@ import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
 import { contextTarget } from './interact';
+import { useRailFixture } from '../railRide';
 import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
@@ -585,6 +586,10 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return useSupply(state, who, target);
     case 'lever':
       return useLever(state, who, target);
+    case 'railboard':
+    case 'railcart':
+    case 'raillever':
+      return useRailFixture(state, who, target);
     case 'resetpost':
       return useResetPost(state, who, target);
     case 'switch':

@@ -1,6 +1,6 @@
 /**
  * The mine map (POW-M8-07 part C). Underground, the map shows the current level as its own sheet:
- * the rooms of that level the player has entered, with their ladders and lifts. It reads the
+ * the rooms of that level the player has entered, with their ladders, lifts and rails. It reads the
  * region's map fog over the rock rows, where a mine room is uncovered whole on entry, so nothing
  * new is saved. No DOM.
  */
@@ -13,6 +13,8 @@ import {
   type MineRoom,
   type MineWay,
 } from '../../content/world/mines/registry';
+import { railsOf } from '../../content/world/rails/network';
+import type { TilePoint } from '../../content/world/regions/types';
 import { blockOf, isRevealed, type Fog } from '../../sim/world/fog';
 
 export interface MineSheet {
@@ -24,6 +26,8 @@ export interface MineSheet {
   rooms: MineRoom[];
   /** Ladders and lifts in those rooms, with their text. */
   ways: (MineWay & { text: string })[];
+  /** Cart track in those rooms, each a run of tiles (part D). */
+  rails: TilePoint[][];
 }
 
 const inRoom = (r: MineRoom, tx: number, ty: number): boolean =>
@@ -56,6 +60,10 @@ export function mineSheet(region: string, fog: Fog, tx: number, ty: number): Min
     label: fill(S.level, { mine: S.names[mine] ?? mine, level: String(level) }),
     rooms,
     ways,
+    rails: (railsOf(region)?.tracks ?? []).flatMap((t) => {
+      const run = t.tunnel ? [] : t.tiles.filter((p) => rooms.some((r) => inRoom(r, p.x, p.y)));
+      return run.length > 1 ? [run] : [];
+    }),
   };
 }
 

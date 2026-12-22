@@ -11,7 +11,8 @@ export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
     type === 'switch' ||
     type === 'vent' ||
     type === 'gust' ||
-    type === 'lever'
+    type === 'lever' ||
+    type === 'raillever'
   )
     return open ? 'down' : 'up';
   // The reset post borrows the plate sprite and always shows it raised: it is never pressed down.

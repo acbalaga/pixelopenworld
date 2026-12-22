@@ -90,6 +90,11 @@ export interface PowDevApi {
   packs(): readonly string[];
   /** The tile the avatar stands on, or null (POW-M8-00, for the region border spec). */
   tile(): { x: number; y: number } | null;
+  /**
+   * Dev only (POW-M8-07 part D): the ride under way, with how many of the chunks that a phone's view
+   * round the avatar takes in are not loaded.
+   */
+  rail(): { aboard: boolean; speed: number; missing: number };
   /** Dev only: opens the Pit, sends four duelists and sixteen onlookers there, and starts a bout once two duelists are on screen (M5-30, M6-21). */
   stagePit(): number;
   /**
@@ -256,6 +261,22 @@ export function installSliceHooks(ctx: SliceHookContext): void {
     tile() {
       const pos = getComp(state.entities, who, 'pos');
       return pos ? { x: Math.floor(pos.x / 256 / TILE), y: Math.floor(pos.y / 256 / TILE) } : null;
+    },
+    rail() {
+      const pos = getComp(state.entities, who, 'pos');
+      const missing = new Set<string>();
+      const w = state.stream?.source;
+      for (const dx of [-12, 0, 12])
+        for (const dy of [-21, 0, 21]) {
+          const cx = Math.floor(((pos?.x ?? 0) / 256 / TILE + dx) / 32);
+          const cy = Math.floor(((pos?.y ?? 0) / 256 / TILE + dy) / 32);
+          if (w && !w.chunk(cx, cy)) missing.add(`${cx},${cy}`);
+        }
+      return {
+        aboard: state.rail?.rider === who,
+        speed: state.rail?.v ?? 0,
+        missing: missing.size,
+      };
     },
     snapshot() {
       const inv = getComp(state.entities, who, 'inventory');

@@ -4,6 +4,7 @@
  * Coordinates are tiles from the region's top left unless a field says otherwise.
  */
 
+import type { RailSpec } from '../rails/types';
 import type { DungeonDef } from '../dungeons/types';
 
 /** Ground a road lays down. */
@@ -141,6 +142,8 @@ export interface RegionSpec {
   placements: readonly Placement[];
   zones: readonly SpawnZone[];
   interiors: readonly InteriorSpec[];
+  /** The rail network (POW-M8-07 part D). The bake lays its track and checks it. */
+  rails?: RailSpec;
   /**
    * Mines (POW-M8-07 part C): room graphs in the rock rows whose rooms carry a `mine` and a
    * `level`. The bake fails for a level that cannot be left upward from every room in it.

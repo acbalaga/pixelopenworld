@@ -29,7 +29,7 @@ export default defineConfig({
     {
       name: 'dev-tools',
       testMatch:
-        /(devtools|actionMeter|requestsHandIn|stationSheet|sliceRun|streaming|weather|dawnmeadow|waystone|rootway|travelers|rankings|restPoint|travelerCamp|travelerScenes|travelerSocial|travelerSnore|chatMentions|pit|mailDuel|party|guild|pitDuels|market|worldEvents|farming|husbandry|fishing|innRoom|moreRoom|routines|patrol|storage|quiver|house|shop|hearts|taming|homestead|festival|shell|device|menuLayout|packBorder|whisperwoodDungeons|whisperwoodPeople|saltreachTide|saltreachSwim|saltreachBoats|saltreachSea|saltreachDungeons|saltreachPeople|saltreachMarket|ironvaleLand|ironvaleTown|ironvaleMines)\.spec\.ts/,
+        /(devtools|actionMeter|requestsHandIn|stationSheet|sliceRun|streaming|weather|dawnmeadow|waystone|rootway|travelers|rankings|restPoint|travelerCamp|travelerScenes|travelerSocial|travelerSnore|chatMentions|pit|mailDuel|party|guild|pitDuels|market|worldEvents|farming|husbandry|fishing|innRoom|moreRoom|routines|patrol|storage|quiver|house|shop|hearts|taming|homestead|festival|shell|device|menuLayout|packBorder|whisperwoodDungeons|whisperwoodPeople|saltreachTide|saltreachSwim|saltreachBoats|saltreachSea|saltreachDungeons|saltreachPeople|saltreachMarket|ironvaleLand|ironvaleTown|ironvaleMines|ironvaleRails)\.spec\.ts/,
       use: { baseURL: DEV },
     },
   ],

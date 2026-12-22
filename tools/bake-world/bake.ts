@@ -9,6 +9,7 @@ import { carveRailCorridors, carveRivers, carveRoads } from './carve';
 import { fillCanopy, fillScatter } from './fill/scatter';
 import { fillCliffs, fillTerrain } from './fill/terrain';
 import { Grid, Protect } from './grid';
+import { layRailTiles, validateRails } from './rails';
 import { reachableBlocks } from './reach';
 import { parseRegionSpec } from './schema';
 import { checkRoamerRoutes, checkSpawnClearance, placeZoneSpawners } from './zones';
@@ -131,6 +132,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   carveRivers(spec, g);
   const { bridgeTiles } = carveRoads(spec, g);
   carveRailCorridors(spec, g);
+  layRailTiles(spec, g);
   // 3. Single objects, then scatter on what is left.
   for (const p of spec.placements) {
     if (p.stamp) continue;
@@ -150,7 +152,11 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   fillCanopy(spec, g);
   // 4. Zone spawners on what is open, then the spawn check (no fights picked near a road or wall).
   placeZoneSpawners(spec, g);
-  const spawnProblems = [...checkSpawnClearance(spec, g), ...checkRoamerRoutes(spec, g)];
+  const spawnProblems = [
+    ...checkSpawnClearance(spec, g),
+    ...checkRoamerRoutes(spec, g),
+    ...validateRails(spec, g),
+  ];
   if (spawnProblems.length > 0) throw new BakeError(src, 'zones', spawnProblems.join('; '));
 
   const out: WorldFiles = new Map();
