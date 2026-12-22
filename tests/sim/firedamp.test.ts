@@ -36,7 +36,7 @@ function rig(far = 1): Rig {
 }
 
 const charged = (r: Rig): boolean => !getComp(r.s.entities, r.gas, 'fixture')!.open;
-const hp = (r: Rig, id: number): number => getComp(r.s.entities, id, 'fighter')!.hp;
+const hp = (r: Rig, id: number): number => getComp(r.s.entities, id, 'pools')!.hp;
 /** Runs the system on a tick it checks. */
 function check(r: Rig): void {
   r.s.worldTick += B.everyTicks - (r.s.worldTick % B.everyTicks);
@@ -76,7 +76,7 @@ describe('firedamp', () => {
   it('is set off by a burning unit in its radius', () => {
     const r = rig(6);
     const c = spawnCreature(r.s, 'creature.fell_wolf', 20 * 16 + 8, 20 * 16 + 14);
-    applyStatus(r.s, c, 'burning', 600, c);
+    applyStatus(r.s, c, 'burning', c, { ticks: 600 });
     check(r);
     expect(charged(r)).toBe(false);
   });

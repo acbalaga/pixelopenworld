@@ -50,8 +50,8 @@ export const ridingCart = (state: SimState, id: EntityId): boolean =>
 /** Throws the rider off where the cart stands: stunned, on its feet. */
 function throwOff(state: SimState, id: EntityId): void {
   delete state.cartRiders?.[id];
-  applyStatus(state, id, 'dazed', B.stunTicks, id);
-  applyStatus(state, id, 'rooted', B.stunTicks, id);
+  applyStatus(state, id, 'dazed', id, { ticks: B.stunTicks });
+  applyStatus(state, id, 'rooted', id, { ticks: B.stunTicks });
   emit(state.events, { type: 'cartThrown', id });
 }
 

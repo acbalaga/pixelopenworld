@@ -124,7 +124,7 @@ export function firedampSystem(state: SimState): void {
     if (!f?.open || FIXTURES[f.kind]?.type !== 'firedamp') continue;
     if (state.worldTick < (f.until ?? 0)) continue;
     f.open = false;
-    f.until = undefined;
+    delete f.until;
     emit(state.events, { type: 'firedampRefilled', id });
   }
   const casts = state.events.list.some((e) => e.type === 'techniqueUsed');
