@@ -415,6 +415,27 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
 });
 
 const placements: Placement[] = [
+  // The people (POW-M8-08 part C1), each at the slot they hold at their day place. The schedule
+  // moves them from there; a test holds each spot to the person's day slot.
+  { kind: 'npc.greta', x: 166, y: 176 }, // anvilrest.stamp_square
+  { kind: 'npc.dirk', x: 97, y: 208 }, // copperbottom.yard
+  { kind: 'npc.brannoc', x: 140, y: 149 }, // anvilrest.great_forge
+  { kind: 'npc.ada', x: 199, y: 149 }, // anvilrest.brass_union_works
+  { kind: 'npc.gunnhild', x: 290, y: 57 }, // oathhold.yard
+  { kind: 'npc.bjarte', x: 292, y: 57 }, // oathhold.yard
+  { kind: 'npc.teodor', x: 290, y: 59 }, // oathhold.yard
+  { kind: 'npc.hask', x: 113, y: 113 }, // quarry.cut
+  { kind: 'npc.cass', x: 289, y: 128 }, // cinderwell.smelters
+  { kind: 'npc.vintor', x: 142, y: 161 }, // anvilrest.rune_house
+  { kind: 'npc.nan', x: 103, y: 205 }, // copperbottom.canteen
+  { kind: 'npc.bryn', x: 268, y: 56 }, // fells.pony_pens
+  { kind: 'npc.hogg', x: 142, y: 186 }, // anvilrest.inn
+  { kind: 'npc.marta', x: 169, y: 195 }, // anvilrest.marta_counter
+  { kind: 'npc.jory', x: 283, y: 194 }, // yards.switch_tower
+  { kind: 'npc.sulla', x: 291, y: 107 }, // cinderwell.bathhouse
+  { kind: 'npc.fen', x: 185, y: 149 }, // anvilrest.carpentry
+  { kind: 'npc.lark', x: 167, y: 149 }, // anvilrest.tailor
+  { kind: 'npc.sabine', x: 156, y: 149 }, // anvilrest.apothecary
   stamp('anvil_rest', AT.anvilRest),
   stamp('rail_yards', AT.railYards),
   stamp('copperbottom', AT.copperbottom),
