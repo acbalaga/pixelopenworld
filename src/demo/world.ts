@@ -585,7 +585,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               playSeconds: loaded.plain.playSeconds,
               look: loaded.plain.look,
               trust: loaded.plain.trust,
-              place: lastPlace(restored, regionId),
+              place: lastPlace(restored, regionId, indexed('region', regionId)?.name ?? ''),
             }
           : null,
       drawPreview: (canvas, look, dir = 'down') => {

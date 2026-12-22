@@ -78,20 +78,23 @@ describe('the last place', () => {
 
   it('names the Waystone nearby and the region, or the region alone in the wild', () => {
     const w = WAYSTONES.dawnmeadow!.find((s) => s.id === 'millbrook')!;
-    expect(lastPlace(at(w.x, w.y + 1), 'dawnmeadow')).toEqual({
+    expect(lastPlace(at(w.x, w.y + 1), 'dawnmeadow', 'Dawnmeadow')).toEqual({
       name: 'Millbrook, Dawnmeadow',
       scenery: 'town',
     });
-    expect(lastPlace(at(240, 330), 'dawnmeadow')).toEqual({
+    expect(lastPlace(at(240, 330), 'dawnmeadow', 'Dawnmeadow')).toEqual({
       name: 'Dawnmeadow',
       scenery: 'meadow',
     });
-    expect(lastPlace(at(20, 20), 'saltreach').scenery).toBe('shore');
+    expect(lastPlace(at(20, 20), 'saltreach', 'Saltreach').scenery).toBe('shore');
   });
 
   it('says something usable for a save with no place in it', () => {
     const lost = at(200, 200);
     lost.entities.comps.pos[findAvatar(lost)!] = null;
-    expect(lastPlace(lost, 'dawnmeadow')).toEqual({ name: 'Dawnmeadow', scenery: 'meadow' });
+    expect(lastPlace(lost, 'dawnmeadow', 'Dawnmeadow')).toEqual({
+      name: 'Dawnmeadow',
+      scenery: 'meadow',
+    });
   });
 });

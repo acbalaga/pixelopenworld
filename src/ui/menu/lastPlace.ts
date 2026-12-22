@@ -1,5 +1,4 @@
 import { MAP_STRINGS } from '../../content/strings/map';
-import { REGIONS } from '../../content/world/regions';
 import { roomAt } from '../../content/world/rooms';
 import { inSettlement } from '../../content/world/settlements';
 import { WAYSTONES } from '../../content/world/waystones';
@@ -29,10 +28,9 @@ export interface LastPlace {
 
 /**
  * Where a saved character was when the player last left. The region is the one the game is about to
- * open: a loaded state learns its own only when it starts.
+ * open, with the name players know it by: a loaded state learns its own only when it starts.
  */
-export function lastPlace(state: SimState, region: string): LastPlace {
-  const name = REGIONS.find((r) => r.id === region)?.name ?? '';
+export function lastPlace(state: SimState, region: string, name: string): LastPlace {
   const who = findAvatar(state);
   const pos = who === null ? undefined : state.entities.comps.pos[who];
   const open = GROUND[region] ?? 'meadow';
