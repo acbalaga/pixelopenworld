@@ -10,7 +10,7 @@ import { TECHNIQUES, TECHNIQUE_LIST } from '../content/combat/techniques';
 import { SKILLS } from '../content/skills';
 import { RECIPES } from '../content/items/recipes';
 import { createStream } from '../sim/kernel/rng';
-import { intact } from './integrity/reasons';
+import { intact, type Trust } from './integrity/reasons';
 import { newLedger } from '../sim/ledger';
 import { addXpExact, xpToNext } from '../sim/skills';
 import { countRevealed } from '../sim/world/fog';
@@ -960,7 +960,36 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     // The save keeps a copy of the ledger beside the sim, and the two must agree.
     return { ...old, schema: 59, ledger: { ...old.ledger, picks: {} }, sim: serializeState(s) };
   },
+  /**
+   * 59 to 60: a one-time repair of the Old Brine bug (fixed in #285). Landing Old Brine set Old
+   * Gnarl's mark too, and the validator then flagged the save FISH_RECORD. A save is cleared only
+   * when that bug explains its flag: see {@link oldBrineRepair}.
+   */
+  59: (old) => ({ ...old, schema: 60, trust: oldBrineRepair(old) }),
 };
+
+/**
+ * The trust a save has after the Old Brine repair. It goes back to Intact only when FISH_RECORD is
+ * its one and only reason and the save holds Old Brine's record and none of Old Gnarl's, the mark
+ * the bug left. Every other save keeps its trust as it is. The validator runs again straight after
+ * the migration on every load, so a fish record that is wrong for any other reason flags it again.
+ */
+export function oldBrineRepair(old: SavePlain): Trust {
+  const t = old.trust;
+  if (t.state !== 'flagged' || t.reasons.length !== 1 || t.reasons[0] !== 'FISH_RECORD') return t;
+  let records: Record<string, unknown> | undefined;
+  try {
+    const raw = JSON.parse(old.sim) as { fishing?: { records?: Record<string, unknown> } };
+    records = raw.fishing?.records ?? undefined;
+  } catch {
+    return t;
+  }
+  const byBrine =
+    records !== undefined &&
+    records['item.old_brine'] !== undefined &&
+    records['item.old_gnarl'] === undefined;
+  return byBrine ? intact() : t;
+}
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */
 const HINT_IDS_V1: string[] = [
