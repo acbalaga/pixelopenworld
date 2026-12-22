@@ -1,5 +1,5 @@
 import type { SpriteDef } from '../types';
-import { Img, outlined, rng, shadedEllipse, toSprite, type Tones4 } from './img';
+import { Img, leafMass, outlined, rng, shadedEllipse, speckle, type Tones4, toSprite } from './img';
 
 /*
  * Whisperwood's own art (POW-M8-02, regions/02-whisperwood): giant surface roots and the arches
@@ -18,11 +18,6 @@ const STRAW: Tones4 = [44, 45, 46, 47];
 const PALE = 3;
 const DARK = 0;
 const ORIGIN_TILE = [8, 14] as const;
-
-function speckle(im: Img, r: () => number, c: number, chance: number): void {
-  for (let y = 0; y < im.h; y++)
-    for (let x = 0; x < im.w; x++) if (im.get(x, y) !== null && r() < chance) im.set(x, y, c);
-}
 
 const sprite = (id: string, im: Img): SpriteDef => toSprite(id, 'core', ORIGIN_TILE, { base: im });
 
@@ -140,11 +135,13 @@ function mossRoof(row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
 function moss(v: number): SpriteDef {
   const r = rng(940 + v);
   const im = new Img(16, 16);
-  for (let k = 0; k < 3 + v; k++) {
-    const cx = 3 + Math.floor(r() * 10);
-    const cy = 4 + Math.floor(r() * 9);
-    shadedEllipse(im, cx, cy, 2 + r() * 1.5, 1.5 + r(), LEAF);
-  }
+  const puffs = Array.from({ length: 3 + v }, () => ({
+    x: 3.5 + r() * 9,
+    y: 5 + r() * 7,
+    rx: 2.2 + r() * 1.6,
+    ry: 1.6 + r() * 0.9,
+  })).sort((a, b) => a.y - b.y);
+  leafMass(im, r, puffs, [8, 9, 9, 10, 11], 0.08);
   return sprite(`tile.moss_${v}`, im);
 }
 
@@ -348,14 +345,13 @@ function barkOfBole(): Img {
 function canopy(v: number): SpriteDef {
   const r = rng(1000 + v);
   const im = new Img(16, 16);
-  for (let k = 0; k < 4; k++) {
-    const cx = 2 + r() * 12;
-    const cy = 2 + r() * 12;
-    const rx = 2.5 + r() * 2.5;
-    const ry = 2 + r() * 2;
-    shadedEllipse(im, cx, cy, rx, ry, [LEAF[0], LEAF[1], LEAF[2], LEAF[1]]);
-  }
-  speckle(im, r, LEAF[3], 0.04);
+  const puffs = Array.from({ length: 4 }, () => ({
+    x: 3 + r() * 10,
+    y: 3 + r() * 10,
+    rx: 3 + r() * 2.2,
+    ry: 2.6 + r() * 1.6,
+  })).sort((a, b) => a.y - b.y);
+  leafMass(im, r, puffs, [8, 8, 9, 10, 11], 0.05);
   return sprite(`tile.canopy_${v}`, im);
 }
 

@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
-import { Img, shadedEllipse, type Tones4 } from './img';
+import { Img, type Tones4 } from './img';
+import { ball, eyeAt, pair, patch, reachOf, sculpt, stamp, stroke, tube } from './creatureKit';
 import { regionSprite, type Maker } from './creatures';
 import {
   birdMaker,
@@ -8,7 +9,7 @@ import {
   leechMaker,
   quadMaker,
   wispMaker,
-} from './creaturesDawnmeadow';
+} from './creatureShapes';
 
 /**
  * Saltreach's creatures (POW-M8-05 part C: the four of the sea), in the `region-3` atlas so the core
@@ -29,7 +30,7 @@ const WOOD: Tones4 = [4, 5, 6, 7];
 
 const GROUP = 'region-3' as const;
 
-/** A shark: a long grey back, a tall dorsal fin and a swept tail. 24 x 16, at the waterline. */
+/** A shark at the waterline: a long back, a tall fin, a sweeping tail and a curl of foam. */
 function sharkMaker(id: string): Maker {
   return {
     id,
@@ -38,37 +39,89 @@ function sharkMaker(id: string): Maker {
     walks: true,
     draw(p) {
       const im = new Img(24, 24);
-      const cx = 12 + (p.view === 'right' ? Math.round(p.lunge / 2) : 0);
-      const cy = 14 - p.bob - (p.rear ? 1 : 0);
-      const sway = p.step < 0 ? 0 : p.step % 2 === 0 ? 1 : -1;
+      const n = p.step < 0 ? (p.stretch > 0 ? 1 : 0) : p.step;
+      const sway = [0.7, 1.4, -0.7, -1.4][n] as number;
       if (p.view === 'right') {
-        // Tail, body, fin.
-        for (let i = 0; i < 5; i++)
+        const x = 12 + reachOf(p) * 1.5;
+        const y = 14 - p.bob - (p.rear ? 1 : 0);
+        // The tail, two swept lobes, then the back, the fin and the pale throat.
+        sculpt(im, [tube(x - 7, y, 1.2, x - 9.4, y - 3.4 + sway, 0.8)], STONE);
+        sculpt(im, [tube(x - 7, y, 1.2, x - 9.2, y + 2.4 + sway, 0.7)], STONE, { dim: -0.3 });
+        sculpt(
+          im,
+          [tube(x + 3, y, 3.1, x - 7, y + 0.2, 1.1), tube(x + 3, y, 3, x + 8, y - 0.2, 1.2)],
+          STONE,
+        );
+        patch(im, x + 3, y + 3, 7, 1.9, STONE, [1, 2, 2, PALE]);
+        for (let i = 0; i < 6; i++)
           im.rect(
-            cx - 11 + i,
-            cy - 2 + sway - (i > 2 ? 1 : 0),
-            cx - 11 + i,
-            cy + 2 + sway + (i < 2 ? 1 : 0),
-            STONE[1],
+            Math.floor(x - 2 - i * 0.4),
+            Math.floor(y - 2 - i),
+            Math.floor(x + 1.6 - i * 0.75),
+            Math.floor(y - 2 - i),
+            i === 5 ? STONE[3] : STONE[2],
           );
-        shadedEllipse(im, cx, cy, 9, 3.4, [STONE[0], STONE[1], STONE[2], STONE[3]]);
-        for (let i = 0; i < 5; i++)
-          im.rect(cx - 3 + i, cy - 8 + i + 1, cx - 3 + i, cy - 3, STONE[i < 2 ? 3 : 2]);
-        im.set(cx + 6, cy - 1, p.hurt ? 0 : 0);
-        if (p.open) im.rect(cx + 6, cy + 1, cx + 9, cy + 2, FLAME[0]);
-        im.rect(cx + 3, cy + 2, cx + 7, cy + 2, PALE);
+        im.rect(
+          Math.floor(x + 1.4),
+          Math.floor(y - 3),
+          Math.floor(x + 1.4),
+          Math.floor(y - 2),
+          STONE[1],
+        );
+        sculpt(im, [tube(x + 1.5, y + 1.6, 1.1, x - 1, y + 4.4, 0.6)], STONE, { dim: -0.4 });
+        for (const u of [3.2, 4.4])
+          im.rect(
+            Math.floor(x + u),
+            Math.floor(y - 1),
+            Math.floor(x + u),
+            Math.floor(y + 0.6),
+            STONE[0],
+          );
+        im.set(Math.floor(x + 6.2), Math.floor(y - 1), p.hurt ? 1 : 0);
+        if (p.open) {
+          im.rect(Math.floor(x + 5), Math.floor(y + 1), Math.floor(x + 8), Math.floor(y + 1), PALE);
+          im.rect(
+            Math.floor(x + 5),
+            Math.floor(y + 2),
+            Math.floor(x + 7),
+            Math.floor(y + 2),
+            FLAME[0],
+          );
+        }
       } else {
-        const w = 3.2 + p.stretch * 0.3;
-        shadedEllipse(im, cx, cy, w, 8, [STONE[0], STONE[1], STONE[2], STONE[3]]);
-        // The fin down the back, and the tail fanned at the far end.
-        im.rect(cx, cy - 7, cx, cy - 2, STONE[3]);
-        im.rect(cx - 1, cy - 4, cx - 1, cy - 2, STONE[2]);
-        const tail = p.view === 'down' ? cy - 8 : cy + 8;
-        im.rect(cx - 3 + sway, tail, cx + 3 + sway, tail, STONE[1]);
-        if (p.view === 'down') {
-          im.set(cx - 2, cy + 5, p.hurt ? 0 : 0);
-          im.set(cx + 2, cy + 5, p.hurt ? 0 : 0);
-          if (p.open) im.rect(cx - 1, cy + 6, cx + 1, cy + 7, FLAME[0]);
+        const down = p.view === 'down';
+        const f = down ? 1 : -1;
+        const y = 12 - p.bob + (down ? Math.max(0, reachOf(p)) : 0);
+        const tail = y - f * 7;
+        pair(im, (h) =>
+          sculpt(h, [tube(10, y + f, 1.2, 6.2, y - f * 1.2, 0.7)], STONE, { dim: -0.1 }),
+        );
+        sculpt(
+          im,
+          [
+            tube(12, y + f * 3, 2.9, 12 + sway * 0.6, tail, 1),
+            tube(12, y + f * 3, 2.8, 12, y + f * 6, 1.5),
+          ],
+          STONE,
+        );
+        stroke(
+          im,
+          [
+            [9 + sway, tail - 1],
+            [12 + sway, tail],
+            [14 + sway, tail - 1],
+          ],
+          1,
+          STONE[2],
+        );
+        im.rect(11, Math.floor(y - 3), 12, Math.floor(y + 1), STONE[3]);
+        im.rect(12, Math.floor(y - 2), 12, Math.floor(y + 1), STONE[0]);
+        if (down) {
+          pair(im, (h) => void h.set(9, Math.floor(y + 4), p.hurt ? 1 : 0));
+          if (p.open) {
+            im.rect(10, Math.floor(y + 6), 13, Math.floor(y + 6), PALE);
+            im.rect(11, Math.floor(y + 7), 12, Math.floor(y + 7), FLAME[0]);
+          }
         }
       }
       return im;
@@ -76,56 +129,151 @@ function sharkMaker(id: string): Maker {
   };
 }
 
-/** The Coilback: three humps of a serpent breaking the surface, ridged and dark with a pale belly. */
-function serpentMaker(id: string): Maker {
+/** The Coilback: a serpent whose ridged coils roll through the surface behind a horned head. */
+function serpentMaker(id: string, size = 32): Maker {
+  const k = size / 32;
   return {
     id,
-    size: 32,
-    origin: [16, 28],
+    size,
+    origin: [16 * k, 28 * k],
     walks: true,
     draw(p) {
-      const im = new Img(32, 32);
-      const bob = p.step < 0 ? 0 : p.step % 2;
-      const humps = p.view === 'right' ? 4 : 3;
-      for (let h = 0; h < humps; h++) {
-        const x = p.view === 'right' ? 5 + h * 7 : 16 + (h % 2 === 0 ? -3 : 3);
-        const y = p.view === 'right' ? 24 : 12 + h * 6;
-        const up = h === 0 ? 3 : 2 + ((h + bob) % 2);
-        shadedEllipse(im, x, y - up, 4.2, 3 + up * 0.5, [
-          VIOLET[0],
-          VIOLET[1],
-          VIOLET[2],
-          VIOLET[3],
-        ]);
-        for (let r = 0; r < 3; r++) im.set(x - 2 + r * 2, y - up - 3, FLAME[1]);
+      const im = new Img(size, size);
+      const n = p.step < 0 ? p.stretch * 0.5 : p.step;
+      const right = p.view === 'right';
+      const reach = reachOf(p);
+      const water = 27 * k;
+      const coat = { grain: 0.16 };
+      // Coils, far to near, each an arch with spines along the top and a pale banded belly.
+      for (let h = 0; h < (right ? 3 : 2); h++) {
+        const up = Math.sin(h * 1.7 + n * (Math.PI / 2)) * 1.2;
+        const x =
+          (right ? 5.4 + h * 6.4 : 16 + (h % 2 === 0 ? -6 : 6) * (p.view === 'up' ? -1 : 1)) * k;
+        const y = (right ? 21.5 - up : (p.view === 'up' ? 14 : 8) + h * 5 - up) * k;
+        const r = (right ? 3 + h * 0.5 : 3 + h * 0.4) * k;
+        for (let q = -1; q <= 1; q++)
+          stroke(
+            im,
+            [
+              [x + q * r * 0.7, y - r * 1.1],
+              [x + q * r * 0.7 - 1.2 * k, y - r * (q === 0 ? 1.75 : 1.4)],
+            ],
+            Math.max(1, Math.round(k)),
+            FLAME[2],
+            FLAME[1],
+          );
+        const line = right ? water : y + r * 1.5;
+        const coil = new Img(size, size);
+        sculpt(coil, [tube(x, y + r * 0.2, r * 1.2, x, line + r, r * 1.3)], VIOLET, coat);
+        // Dark bands across it, and the waterline it rises from, edged with foam.
+        for (const q of [-0.5, 0.35])
+          for (let v = Math.floor(y - r); v < line; v++) {
+            const at = Math.floor(x + q * r + Math.abs(v - y) * 0.12);
+            const c = coil.get(at, v);
+            if (c !== null) coil.set(at, v, VIOLET[Math.max(0, VIOLET.indexOf(c) - 1)] as number);
+          }
+        coil.rect(0, Math.ceil(line), size - 1, size - 1, null);
+        stamp(im, coil);
+        const foam = Math.floor(line - 1);
+        im.rect(Math.floor(x - r * 1.4), foam, Math.floor(x + r * 1.4), foam, 15);
+        im.rect(Math.floor(x - r * (n % 2 === 1 ? 1.2 : 0.8)), foam, Math.floor(x), foam, PALE);
       }
-      // The head: the first hump, with a jaw.
-      const hx = p.view === 'right' ? 5 + (humps - 1) * 7 + 3 : 16;
-      const hy = p.view === 'right' ? 18 : 6;
-      if (p.view === 'up') im.rect(hx - 2, hy, hx + 2, hy + 1, VIOLET[2]);
-      else {
-        shadedEllipse(im, hx, hy, 3.6, 3, [VIOLET[1], VIOLET[2], VIOLET[3], VIOLET[3]]);
-        im.set(hx - 1, hy - 1, p.hurt ? 0 : FLAME[2]);
-        im.set(hx + 1, hy - 1, p.hurt ? 0 : FLAME[2]);
-        if (p.open) im.rect(hx - 2, hy + 1, hx + 2, hy + 2, FLAME[0]);
+      const hx = (right ? 24.6 + reach * 1.6 : 16) * k;
+      const hy =
+        (right
+          ? 12.5 + (p.rear ? -2 : p.lunge > 1 ? 4 : 0) - p.bob * 0.7
+          : (p.view === 'up' ? 8 : 18 + Math.max(0, reach) * 1.5) - p.bob * 0.7) * k;
+      if (right)
+        sculpt(
+          im,
+          [
+            tube(
+              21.6 * k,
+              water - 2.6 * k,
+              3 * k,
+              (22.4 + reach) * k,
+              (hy + 24 * k) / 2 - 2 * k,
+              2.7 * k,
+            ),
+            tube((22.4 + reach) * k, (hy + 24 * k) / 2 - 2 * k, 2.7 * k, hx, hy, 2.4 * k),
+          ],
+          VIOLET,
+          coat,
+        );
+      const horn = Math.max(1, Math.round(k));
+      if (right) {
+        stroke(
+          im,
+          [
+            [hx - 1 * k, hy - 2 * k],
+            [hx - 3.4 * k, hy - 4.4 * k],
+            [hx - 4.8 * k, hy - 4.2 * k],
+          ],
+          horn,
+          47,
+          45,
+        );
+        sculpt(
+          im,
+          [
+            ball(hx, hy, 3 * k, 2.6 * k),
+            tube(hx, hy + 0.3 * k, 2.2 * k, hx + 3.2 * k, hy + 1.1 * k, 1.3 * k),
+          ],
+          VIOLET,
+        );
+        eyeAt(im, hx + 0.8 * k, hy - 1 * k, FLAME[3], k, p.hurt);
+        im.set(Math.floor(hx + 4 * k), Math.floor(hy + 0.4 * k), VIOLET[0]);
+        const jaw = Math.floor(hy + 2 * k);
+        im.rect(
+          Math.floor(hx + 0.8 * k),
+          jaw,
+          Math.floor(hx + 3.8 * k),
+          jaw + (p.open ? Math.round(k) : 0),
+          p.open ? FLAME[0] : VIOLET[0],
+        );
+        im.set(Math.floor(hx + 3 * k), jaw, PALE);
+        if (p.open) im.set(Math.floor(hx + 1.6 * k), jaw, PALE);
+      } else {
+        const c = size / 2;
+        pair(im, (h) =>
+          stroke(
+            h,
+            [
+              [c - 2 * k, hy - 2 * k],
+              [c - 4 * k, hy - 4 * k],
+              [c - 3.6 * k, hy - 5.8 * k],
+            ],
+            horn,
+            47,
+            45,
+          ),
+        );
+        sculpt(
+          im,
+          [
+            ball(c, hy, 3.7 * k, 3.1 * k),
+            ball(c, hy + (p.view === 'down' ? 2.2 : -1.4) * k, 2.5 * k, 2 * k),
+          ],
+          VIOLET,
+          coat,
+        );
+        if (p.view === 'down') {
+          pair(im, (h) => {
+            eyeAt(h, c - 2.6 * k, hy - 0.4 * k, FLAME[3], k, p.hurt);
+            h.set(Math.floor(c - 1.2 * k), Math.floor(hy + 2.4 * k), VIOLET[0]);
+            if (p.open) h.set(Math.floor(c - 1.4 * k), Math.floor(hy + 3.2 * k), PALE);
+          });
+          if (p.open)
+            im.rect(
+              Math.floor(c - 1 * k),
+              Math.floor(hy + 3.4 * k),
+              Math.ceil(c + 1 * k) - 1,
+              Math.floor(hy + 4 * k),
+              FLAME[0],
+            );
+        }
       }
       return im;
-    },
-  };
-}
-
-/** A maker drawn twice the size, pixel for pixel: Kingclaw is a Saltcrab grown huge. */
-function doubled(m: Maker): Maker {
-  return {
-    ...m,
-    size: m.size * 2,
-    origin: [m.origin[0] * 2, m.origin[1] * 2],
-    draw(p) {
-      const src = m.draw(p);
-      const out = new Img(src.w * 2, src.h * 2);
-      for (let y = 0; y < src.h; y++)
-        for (let x = 0; x < src.w; x++) out.rect(x * 2, y * 2, x * 2 + 1, y * 2 + 1, src.get(x, y));
-      return out;
     },
   };
 }
@@ -133,14 +281,15 @@ function doubled(m: Maker): Maker {
 export function saltreachCreatureSprites(): SpriteDef[] {
   return [
     // The Reef Eel: a long dark body with a green sheen and a pale throat.
-    leechMaker('creature.reef_eel', [13, 14, 15, 9]),
+    leechMaker('creature.reef_eel', [8, 13, 14, 15], 'eel'),
     // The Jellyfloat: a drifting bell of pale water, trailing stingers.
-    wispMaker('creature.jellyfloat', [24, 25, 26, 27]),
+    wispMaker('creature.jellyfloat', VIOLET, 'jelly'),
     sharkMaker('creature.reef_shark'),
     serpentMaker('creature.coilback'),
     // POW-M8-06 part A: the land and shore roster, in the coast's sand, shell, kelp and slag.
     quadMaker('creature.sand_hopper', {
       size: 16,
+      build: 'low',
       body: SAND,
       snout: 2,
       eye: 0,
@@ -148,10 +297,10 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       horns: 'none',
       tail: 'short',
       pale: 3,
-      lean: true,
     }),
     quadMaker('creature.shore_otter', {
       size: 16,
+      build: 'low',
       body: WOOD,
       snout: 3,
       eye: 0,
@@ -159,12 +308,12 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       horns: 'none',
       tail: 'long',
       pale: 7,
-      lean: true,
     }),
-    crabMaker('creature.shellback_tortoise', { body: KELP, claw: SHELL }),
-    wispMaker('creature.saltwisp', [2, 3, 12, 13]),
+    crabMaker('creature.shellback_tortoise', { body: KELP, claw: SHELL, kind: 'tortoise' }),
+    wispMaker('creature.saltwisp', [13, 14, 15, 3]),
     quadMaker('creature.dune_jackal', {
       size: 20,
+      build: 'hound',
       body: SAND,
       snout: 1,
       eye: 22,
@@ -172,12 +321,12 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       horns: 'none',
       tail: 'bush',
       pale: 3,
-      lean: true,
     }),
     crabMaker('creature.saltcrab', { body: [2, 3, 3, 3], claw: SHELL }),
     leechMaker('creature.brine_slug', [44, 45, 46, 47]),
     quadMaker('creature.cliff_goat', {
       size: 20,
+      build: 'stout',
       body: STONE,
       snout: 3,
       eye: 9,
@@ -189,6 +338,7 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     birdMaker('creature.gull_raider', { size: 16, body: [2, 3, 3, 3], wing: STONE, beak: 46 }),
     quadMaker('creature.wreck_rat', {
       size: 16,
+      build: 'low',
       body: STONE,
       snout: 3,
       eye: 22,
@@ -196,10 +346,9 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       horns: 'none',
       tail: 'long',
       pale: 7,
-      lean: true,
     }),
-    leechMaker('creature.kelp_lurker', KELP),
-    figureMaker('creature.drowned_sailor', { figure: 'bones', body: WATER, accent: KELP }),
+    leechMaker('creature.kelp_lurker', KELP, 'eel'),
+    figureMaker('creature.drowned_sailor', { figure: 'drowned', body: WATER, accent: KELP }),
     birdMaker('creature.storm_petrel', { size: 16, body: STONE, wing: [17, 18, 19, 3], beak: 0 }),
     figureMaker('creature.barnacle_brute', {
       figure: 'rubblet',
@@ -214,20 +363,24 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       beak: 46,
       crest: true,
     }),
-    figureMaker('creature.slagback', { figure: 'rubblet', body: FLAME, accent: STONE, size: 20 }),
+    figureMaker('creature.slagback', { figure: 'rubblet', body: STONE, accent: FLAME, size: 20 }),
     crabMaker('creature.coral_crawler', { body: [20, 21, 22, 23], claw: [24, 25, 26, 27] }),
     birdMaker('creature.cave_shrieker', {
       size: 16,
       body: VIOLET,
-      wing: [24, 24, 25, 25],
+      wing: [24, 24, 25, 26],
       beak: 0,
+      kind: 'bat',
     }),
     // Kingclaw: a saltcrab the size of a fishing boat, drawn twice the size.
-    doubled(crabMaker('creature.kingclaw', { body: SHELL, claw: [20, 21, 22, 23] })),
+    crabMaker('creature.kingclaw', { body: SHELL, claw: [20, 21, 22, 23], size: 32 }),
     // The Sea Hag's Crab: a hermit crab in a wrecked bell, in verdigris bronze.
-    doubled(
-      crabMaker('creature.sea_hags_crab', { body: [44, 45, 46, 47], claw: [28, 29, 30, 31] }),
-    ),
+    crabMaker('creature.sea_hags_crab', {
+      body: SAND,
+      claw: [28, 29, 30, 31],
+      kind: 'bell',
+      size: 32,
+    }),
     // The Razorbeak Queen: a razorbeak half again the size, in pale stone with a gold beak.
     birdMaker('creature.razorbeak_queen', {
       size: 24,
@@ -237,10 +390,10 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       crest: true,
     }),
     // Old Coil: the Coilback's kind, grown to the size of the pass.
-    doubled(serpentMaker('creature.old_coil')),
+    serpentMaker('creature.old_coil', 64),
     // The Drowned Captain: a taller drowned figure in kelp and bone.
     figureMaker('creature.drowned_captain', {
-      figure: 'bones',
+      figure: 'drowned',
       body: STONE,
       accent: SAND,
       size: 20,

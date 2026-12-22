@@ -1,6 +1,7 @@
 import type { SpriteDef } from '../types';
-import { Img, outlined, rng, shadedEllipse, toSprite, type Tones4 } from './img';
+import { Img, outlined, rng, shadedEllipse, speckle, type Tones4, toSprite } from './img';
 import { autotileSprite } from './autotile';
+import { doorIn, fill, rippleTile, waterTile, windowIn, wrap } from './groundKit';
 
 /*
  * Saltreach's own art (POW-M8-04, regions/03-saltreach): sand, wet sand and salt crust ground,
@@ -22,17 +23,6 @@ const GREY = 2;
 const DARK = 0;
 const ORIGIN_TILE = [8, 14] as const;
 
-function speckle(im: Img, r: () => number, c: number, chance: number): void {
-  for (let y = 0; y < im.h; y++)
-    for (let x = 0; x < im.w; x++) if (im.get(x, y) !== null && r() < chance) im.set(x, y, c);
-}
-
-const fill = (c: number): Img => {
-  const im = new Img(16, 16);
-  im.rect(0, 0, 15, 15, c);
-  return im;
-};
-
 /** A ground tile: no origin, no outline, drawn flat under everything. */
 const ground = (id: string, im: Img): SpriteDef => toSprite(id, 'core', [0, 0], { base: im });
 /** A prop: drawn standing on its tile, outlined. */
@@ -42,24 +32,21 @@ const prop = (id: string, im: Img): SpriteDef =>
 const mark = (id: string, im: Img): SpriteDef => toSprite(id, 'core', ORIGIN_TILE, { base: im });
 
 function sand(v: number): SpriteDef {
-  const r = rng(1200 + v);
-  const im = fill(SAND[3]);
-  speckle(im, r, SAND[2], 0.14);
-  speckle(im, r, SAND[1], 0.04);
-  speckle(im, r, PALE, 0.02);
-  return ground(`tile.sand_${v}`, im);
+  return ground(
+    `tile.sand_${v}`,
+    rippleTile(rng(1200 + v), SAND[3], SAND[2], v === 0 ? PALE : SAND[1]),
+  );
 }
 
 function wetSand(v: number): SpriteDef {
   const r = rng(1210 + v);
-  const im = fill(SAND[1]);
-  speckle(im, r, SAND[0], 0.1);
-  speckle(im, r, SAND[2], 0.12);
-  // A sheen of water lying in the ripples.
-  for (let k = 0; k < 3; k++) {
-    const y = 2 + Math.floor(r() * 12);
-    const x = Math.floor(r() * 10);
-    im.rect(x, y, x + 3, y, WATER[1]);
+  const im = rippleTile(r, SAND[1], SAND[0], SAND[2]);
+  // A sheen of water lying in the ripples, brighter at its lit end.
+  for (let k = 0; k < 2; k++) {
+    const y = 4 + k * 7 + Math.floor(r() * 2);
+    const x = Math.floor(r() * 16);
+    for (let i = 0; i < 5; i++) wrap(im, x + i, y, i < 2 ? WATER[2] : WATER[1]);
+    for (let i = 1; i < 4; i++) wrap(im, x + i, y + 1, SAND[2]);
   }
   return ground(`tile.wetsand_${v}`, im);
 }
@@ -67,12 +54,21 @@ function wetSand(v: number): SpriteDef {
 function salt(v: number): SpriteDef {
   const r = rng(1220 + v);
   const im = fill(v === 0 ? PALE : 31);
-  speckle(im, r, v === 0 ? GREY : PALE, 0.16);
-  speckle(im, r, 30, 0.05);
-  // The cracked crust of a dried pan.
-  const y0 = 4 + v * 5;
-  im.rect(0, y0, 15, y0, GREY);
-  im.rect(5 + v * 4, 0, 5 + v * 4, 15, GREY);
+  speckle(im, r, v === 0 ? 31 : PALE, 0.12);
+  // The cracked crust of a dried pan: crooked plates, each crack with one lifted, lit lip.
+  let y = 5 + v * 5;
+  for (let x = 0; x < 16; x++) {
+    if (x > 0 && x < 13 && r() < 0.35) y += r() < 0.5 ? 1 : -1;
+    if (x === 15) y = 5 + v * 5;
+    im.set(x, y, GREY);
+    im.set(x, y + 1, v === 0 ? PALE : 31);
+  }
+  let x = 5 + v * 4;
+  for (let j = 0; j < 16; j++) {
+    if (j === 15) x = 5 + v * 4;
+    else if (j > 0 && r() < 0.3) x += r() < 0.5 ? 1 : -1;
+    im.set(x, j, GREY);
+  }
   return ground(`tile.salt_${v}`, im);
 }
 
@@ -215,18 +211,8 @@ function limeWall(kind: 'plain' | 'window' | 'door'): SpriteDef {
   im.rect(15, 0, 15, 15, GREY);
   speckle(im, r, GREY, 0.07);
   if (kind === 'window') {
-    im.rect(4, 4, 11, 11, WOOD[1]);
-    im.rect(5, 5, 10, 10, WATER[2]);
-    im.rect(5, 5, 6, 6, WATER[3]);
-    im.rect(7, 5, 8, 10, WOOD[1]);
-    im.rect(5, 8, 10, 8, WOOD[1]);
-  } else if (kind === 'door') {
-    im.rect(3, 2, 12, 15, WOOD[1]);
-    im.rect(4, 3, 11, 15, WOOD[2]);
-    im.rect(7, 3, 8, 15, WOOD[1]);
-    im.set(10, 9, FLAME[3]);
-    im.rect(3, 2, 12, 2, WOOD[0]);
-  }
+    windowIn(im, 4, 3, 11, 10);
+  } else if (kind === 'door') doorIn(im, 3, 2, 12, STONE[2], FLAME[3]);
   return toSprite(`tile.wall_lime${kind === 'plain' ? '' : `_${kind}`}`, 'core', ORIGIN_TILE, {
     base: im,
   });
@@ -358,18 +344,7 @@ function gullPerch(): SpriteDef {
 function seaSource(): SpriteDef {
   const frames: Record<string, Img> = {};
   for (const phase of [0, 1]) {
-    const r = rng(1320);
-    const im = fill(WATER[1]);
-    for (let k = 0; k < 7; k++) {
-      const x = Math.floor(r() * 12);
-      const y = Math.floor(r() * 15);
-      im.rect(x + phase * 2, y, x + phase * 2 + 2, y, WATER[2]);
-    }
-    for (let k = 0; k < 3; k++) {
-      const x = Math.floor(r() * 14);
-      const y = Math.floor(r() * 15);
-      im.set(x + phase, y, WATER[3]);
-    }
+    const im = waterTile(rng(1320), phase, WATER[1], WATER[2], WATER[0], WATER[3], 5);
     frames[`flow_${phase}`] = im;
   }
   return toSprite('tile.sea', 'core', [0, 0], frames);
@@ -384,16 +359,13 @@ function shallowsSource(): SpriteDef {
   const frames: Record<string, Img> = {};
   for (const phase of [0, 1]) {
     const r = rng(1330);
-    const im = new Img(16, 16);
-    for (let y = 0; y < 16; y++)
-      for (let x = 0; x < 16; x++) {
-        const sandy = r() < 0.1;
-        if (!sandy) im.set(x, y, (x * 3 + y * 7) % 11 === 0 ? WATER[3] : WATER[2]);
-      }
-    for (let k = 0; k < 5; k++) {
-      const x = Math.floor(r() * 12);
-      const y = Math.floor(r() * 15);
-      im.rect(x + phase * 2, y, x + phase * 2 + 2, y, PALE);
+    const im = waterTile(rng(1331), phase, WATER[2], WATER[3], null, PALE, 5);
+    // Where the sand shows through: a few small, still patches between the wavelets.
+    for (let k = 0; k < 4; k++) {
+      const x = Math.floor(r() * 16);
+      const y = Math.floor(r() * 16);
+      for (let i = 0; i < 3; i++)
+        if (im.get((x + i) % 16, y) === WATER[2]) im.set((x + i) % 16, y, null);
     }
     frames[`flow_${phase}`] = im;
   }

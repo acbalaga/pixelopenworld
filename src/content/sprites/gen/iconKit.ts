@@ -1,5 +1,5 @@
 import type { SpriteDef } from '../types';
-import { Img, toSprite } from './img';
+import { Img, domeLight, toSprite } from './img';
 
 /**
  * Shared pieces of the item icon generators (12 x 12, light from the top left, a 1 px outline in
@@ -42,8 +42,8 @@ export function disc(im: Img, cx: number, cy: number, r: number, ramp: Ramp): vo
       const dx = x - cx;
       const dy = y - cy;
       if (dx * dx + dy * dy > r * r + r * 0.6) continue;
-      const lit = dx + dy;
-      im.set(x, y, lit < -r * 0.6 ? ramp[3] : lit > r * 0.5 ? ramp[1] : ramp[2]);
+      const l = domeLight(dx / (r + 0.6), dy / (r + 0.6));
+      im.set(x, y, l > 0.88 ? ramp[3] : l > 0.24 ? ramp[2] : ramp[1]);
     }
 }
 

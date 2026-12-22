@@ -1,5 +1,7 @@
+import { ball, sculpt, stroke, tube } from './creatureKit';
 import type { SpriteDef } from '../types';
-import { Img, outlined, rng, toSprite, type Tones4 } from './img';
+import { Img, layCourses, outlined, rng, speckle, type Tones4, toSprite } from './img';
+import { doorIn, fill, shingles, windowIn, wrap } from './groundKit';
 
 /**
  * Generated art for the Hearthford slice: square paving, bridge, cave rock, buildings, fences,
@@ -16,31 +18,19 @@ const DARK = 0;
 const ORIGIN_TILE = [8, 14] as const;
 const ORIGIN_FEET = [8, 15] as const;
 
-/** Scatters specks of `c` over filled pixels. */
-function speckle(im: Img, r: () => number, c: number, chance: number): void {
-  for (let y = 0; y < im.h; y++)
-    for (let x = 0; x < im.w; x++) if (im.get(x, y) !== null && r() < chance) im.set(x, y, c);
-}
-
-function fill(c: number): Img {
-  const im = new Img(16, 16);
-  im.rect(0, 0, 15, 15, c);
-  return im;
-}
-
-/** Paving: flagstones with mortar lines, two variants. */
+/** Paving: courses of worn, rounded setts in recessed mortar, two variants that join. */
 function cobble(v: number): SpriteDef {
   const r = rng(300 + v);
-  const im = fill(STONE[2]);
-  speckle(im, r, STONE[1], 0.12);
-  speckle(im, r, STONE[3], 0.08);
-  const rows = [0, 5, 10];
-  rows.forEach((y0, i) => {
-    im.rect(0, y0 + 4, 15, y0 + 4, STONE[1]);
-    const off = (i * 5 + v * 3) % 8;
-    for (const x of [off, off + 8]) im.rect(x % 16, y0, x % 16, y0 + 3, STONE[1]);
-  });
-  im.rect(0, 15, 15, 15, STONE[1]);
+  const im = fill(STONE[1]);
+  layCourses(im, r, [STONE[1], STONE[1], STONE[2], STONE[2]], [5, 5, 6], 0, 1);
+  // Here and there a sett catches the light, or has sunk.
+  for (let k = 0; k < 5 + v * 2; k++) {
+    const x = Math.floor(r() * 16);
+    const y = ([0, 5, 10] as const)[Math.floor(r() * 3)] as number;
+    if (im.get(x, y) !== STONE[2]) continue;
+    wrap(im, x, y, STONE[3]);
+    if (im.get(x + 1, y) === STONE[2]) wrap(im, x + 1, y, STONE[3]);
+  }
   return toSprite(`tile.cobble_${v}`, 'core', [0, 0], { base: im });
 }
 
@@ -48,27 +38,37 @@ function cobble(v: number): SpriteDef {
 function planks(): SpriteDef {
   const r = rng(310);
   const im = fill(WOOD[2]);
-  for (const y of [0, 4, 8, 12]) {
-    im.rect(0, y, 15, y, WOOD[1]);
-    im.rect(0, y + 1, 15, y + 1, WOOD[3]);
+  // Four boards: a lit upper edge, a dark gap below, butt joints and nails, a little grain.
+  for (const [i, y] of [0, 4, 8, 12].entries()) {
+    im.rect(0, y, 15, y, WOOD[3]);
+    im.rect(0, y + 3, 15, y + 3, WOOD[0]);
+    const joint = [11, 4, 14, 7][i] as number;
+    im.rect(joint, y, joint, y + 2, WOOD[0]);
+    im.set(joint - 2, y + 1, WOOD[1]);
+    im.set((joint + 2) % 16, y + 1, WOOD[1]);
+    const g = Math.floor(r() * 12);
+    im.rect(g, y + 2, g + 3, y + 2, WOOD[1]);
   }
-  speckle(im, r, WOOD[1], 0.07);
-  for (const [x, y] of [
-    [2, 2],
-    [13, 6],
-    [4, 10],
-    [11, 14],
-  ] as const)
-    im.set(x, y, WOOD[0]);
   return toSprite('tile.planks_0', 'core', [0, 0], { base: im });
 }
 
 function caveFloor(v: number): SpriteDef {
   const r = rng(320 + v);
   const im = fill(STONE[1]);
-  speckle(im, r, STONE[0], 0.14);
-  speckle(im, r, STONE[2], 0.07);
-  speckle(im, r, STONE[3], 0.012);
+  // Broad worn plates with hairline cracks between, and a few loose chips.
+  speckle(im, r, STONE[0], 0.05);
+  let x = 2 + Math.floor(r() * 5);
+  for (let y = 0; y < 7 + v * 3; y++) {
+    wrap(im, x, y, STONE[0]);
+    if (r() < 0.5) x += r() < 0.5 ? -1 : 1;
+  }
+  for (let k = 0; k < 6; k++) wrap(im, x + k, 7 + v * 3 + (k > 3 ? 1 : 0), STONE[0]);
+  for (let k = 0; k < 3; k++) {
+    const cx = Math.floor(r() * 15);
+    const cy = Math.floor(r() * 14);
+    im.rect(cx, cy, cx + 1, cy, STONE[2]);
+    wrap(im, cx + 1, cy + 1, STONE[0]);
+  }
   return toSprite(`tile.cave_floor_${v}`, 'core', [0, 0], { base: im });
 }
 
@@ -76,31 +76,48 @@ function caveFloor(v: number): SpriteDef {
 function wallTop(): SpriteDef {
   const r = rng(330);
   const im = fill(0);
-  speckle(im, r, STONE[0], 0.28);
-  speckle(im, r, STONE[1], 0.05);
+  // Rounded lumps of rock, barely lit, so the mass reads as solid and not as static.
+  for (let k = 0; k < 4; k++) {
+    const x = Math.floor(r() * 16);
+    const y = Math.floor(r() * 16);
+    const w = 3 + Math.floor(r() * 3);
+    for (let i = 1; i < w; i++) wrap(im, x + i, y, STONE[0]);
+    wrap(im, x, y + 1, STONE[0]);
+    wrap(im, x + 1, y + 1, STONE[0]);
+  }
   return toSprite('tile.cave_wall_top', 'core', ORIGIN_TILE, { base: im });
 }
 
 /** The lit face of a wall, with blocky rock courses. */
 function wallFace(torch: boolean): SpriteDef {
-  const r = rng(331);
   const frame = (flame: number): Img => {
-    const im = fill(STONE[1]);
-    speckle(im, r, STONE[2], 0.14);
-    speckle(im, r, STONE[0], 0.1);
-    im.rect(0, 0, 15, 1, STONE[2]);
+    const im = fill(STONE[0]);
+    // Rough courses: a lit lip where the face meets the top, big blocks, a dark foot.
+    layCourses(im, rng(331), [0, STONE[0], STONE[1], STONE[2]], [6, 6], 2, 0.4);
+    im.rect(0, 0, 15, 0, STONE[3]);
+    im.rect(0, 1, 15, 1, STONE[2]);
     im.rect(0, 14, 15, 15, STONE[0]);
-    im.rect(0, 7, 15, 7, STONE[0]);
-    for (const x of [4, 11]) im.rect(x, 0, x, 6, STONE[0]);
-    for (const x of [1, 8, 14]) im.rect(x, 8, x, 13, STONE[0]);
+    im.rect(0, 15, 15, 15, DARK);
     if (torch) {
       im.rect(7, 6, 8, 12, WOOD[1]);
       im.rect(6, 5, 9, 6, METAL[1]);
-      const tones = [FIRE[1], FIRE[2], FIRE[3]];
-      im.rect(7, 2 + flame, 8, 5, tones[0] as number);
-      im.rect(7, 3 + flame, 8, 5, tones[1] as number);
-      im.set(7, 4, tones[2] as number);
-      im.set(8 - flame, 3, tones[2] as number);
+      // Light on the stones round the bracket.
+      for (const [x, y] of [
+        [4, 3],
+        [4, 5],
+        [11, 3],
+        [11, 5],
+        [5, 7],
+        [10, 7],
+      ] as const)
+        im.set(x, y, FIRE[0]);
+      // The flame leans one way, then the other, and throws its tip off.
+      const lean = [0, 1, 0, -1][flame] as number;
+      im.rect(6, 3, 9, 4, FIRE[1]);
+      im.rect(7 + Math.min(0, lean), 1, 8 + Math.max(0, lean), 2, FIRE[1]);
+      im.rect(7, 2, 8, 4, FIRE[2]);
+      im.rect(7, 3 + (flame % 2), 8, 4, FIRE[3]);
+      im.set(7 + (lean > 0 ? 1 : 0) + lean, flame % 2 === 0 ? 0 : 1, FIRE[2]);
     }
     return im;
   };
@@ -109,8 +126,8 @@ function wallFace(torch: boolean): SpriteDef {
     'tile.torch',
     'core',
     ORIGIN_TILE,
-    { flame_0: frame(0), flame_1: frame(1) },
-    { flame: { frames: ['flame_0', 'flame_1'], fps: 5 } },
+    { flame_0: frame(0), flame_1: frame(1), flame_2: frame(2), flame_3: frame(3) },
+    { flame: { frames: ['flame_0', 'flame_1', 'flame_2', 'flame_3'], fps: 8 } },
   );
 }
 
@@ -154,16 +171,20 @@ const ROOFS: Record<RoofColor, Tones4> = { red: FIRE, slate: [16, 17, 18, 19] };
 /** A roof piece. `row` 0 is the ridge row, 1 the eave. `col` is l, m or r. */
 function roof(color: RoofColor, row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
   const t = ROOFS[color];
-  const im = fill(t[1]);
-  for (let y = 0; y < 16; y += 4) {
-    im.rect(0, y + 3, 15, y + 3, t[0]);
-    for (let x = (y / 4) % 2 === 0 ? 0 : 4; x < 16; x += 8) im.rect(x, y, x, y + 2, t[0]);
-    im.rect(0, y, 15, y, t[2]);
+  const im = shingles(t);
+  if (row === 0) {
+    // The ridge cap: a rounded row of half tiles that catches the most light.
+    im.rect(0, 1, 15, 3, t[2]);
+    im.rect(0, 1, 15, 1, t[3]);
+    im.rect(0, 4, 15, 4, t[0]);
+    for (const x of [3, 7, 11, 15]) im.rect(x, 2, x, 3, t[0]);
   }
-  if (row === 0) im.rect(0, 0, 15, 2, t[2]);
   if (row === 1) {
-    im.rect(0, 13, 15, 15, WOOD[0]);
+    // The eave: the last tiles, a board under them and the shadow they throw.
     im.rect(0, 12, 15, 12, t[0]);
+    im.rect(0, 13, 15, 13, WOOD[2]);
+    im.rect(0, 14, 15, 14, WOOD[0]);
+    im.rect(0, 15, 15, 15, DARK);
   }
   if (col === 'l') im.rect(0, 0, 0, 15, DARK);
   if (col === 'r') im.rect(15, 0, 15, 15, DARK);
@@ -172,39 +193,43 @@ function roof(color: RoofColor, row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
 }
 
 function wall(kind: 'plaster' | 'window' | 'door' | 'shop'): SpriteDef {
-  const im = fill(GOLD[3]);
-  speckle(im, rng(340), 3, 0.05);
-  im.rect(0, 0, 0, 15, WOOD[2]);
-  im.rect(15, 0, 15, 15, WOOD[1]);
-  im.rect(0, 15, 15, 15, STONE[1]);
-  im.rect(0, 0, 15, 0, WOOD[1]);
-  if (kind === 'window') {
-    im.rect(3, 3, 12, 11, WOOD[0]);
-    im.rect(4, 4, 11, 10, WATER[2]);
-    im.rect(4, 4, 6, 5, WATER[3]);
-    im.rect(7, 4, 8, 10, WOOD[1]);
-    im.rect(4, 7, 11, 7, WOOD[1]);
-    im.rect(2, 12, 13, 12, WOOD[2]);
-  }
-  if (kind === 'door') {
-    im.rect(3, 3, 12, 15, WOOD[0]);
-    im.rect(4, 4, 11, 15, WOOD[2]);
-    im.rect(4, 4, 5, 15, WOOD[3]);
-    im.rect(8, 4, 8, 15, WOOD[1]);
-    im.rect(10, 9, 10, 10, GOLD[2]);
-    im.rect(3, 15, 12, 15, STONE[2]);
-  }
+  const im = fill(39);
+  // Plaster: warm white, brighter in worn patches, between timber posts on a stone footing.
+  speckle(im, rng(340), 3, 0.08);
+  im.rect(0, 0, 15, 0, WOOD[0]);
+  im.rect(1, 1, 14, 1, 38);
+  im.rect(0, 0, 0, 13, WOOD[2]);
+  im.rect(15, 0, 15, 13, WOOD[0]);
+  im.rect(1, 2, 1, 13, 38);
+  im.rect(0, 13, 15, 13, STONE[2]);
+  im.rect(0, 14, 15, 15, STONE[1]);
+  for (const x of [3, 8, 12]) im.rect(x, 13, x, 14, STONE[0]);
+  if (kind === 'window') windowIn(im, 4, 3, 11, 9);
+  if (kind === 'door') doorIn(im, 3, 2, 12, STONE[2], GOLD[2]);
   if (kind === 'shop') {
-    for (let x = 0; x < 16; x += 4) {
-      im.rect(x, 0, x + 1, 4, FIRE[1]);
-      im.rect(x + 2, 0, x + 3, 4, 3);
+    // The awning: striped cloth with a scalloped hem, and the dark of the shop behind the counter.
+    im.rect(1, 5, 14, 9, WOOD[0]);
+    for (let x = 0; x < 16; x++) {
+      const red = x % 4 < 2;
+      im.rect(x, 0, x, 4, red ? FIRE[1] : 3);
+      im.set(x, 0, red ? FIRE[2] : 3);
+      im.set(x, 4, red ? FIRE[0] : 2);
+      if (x % 4 === 1 || x % 4 === 2) im.set(x, 5, red ? FIRE[0] : 2);
     }
-    im.rect(0, 5, 15, 5, WOOD[0]);
-    im.rect(2, 8, 13, 15, WOOD[1]);
-    im.rect(2, 8, 13, 9, WOOD[3]);
-    im.rect(4, 6, 5, 7, FIRE[2]);
-    im.rect(8, 6, 9, 7, 10);
-    im.rect(11, 6, 12, 7, WATER[2]);
+    // Goods on the counter, then its front boards.
+    for (const [x, t] of [
+      [3, FIRE],
+      [7, LEAF],
+      [11, WATER],
+    ] as const) {
+      im.rect(x, 7, x + 1, 8, t[2]);
+      im.set(x, 7, t[3]);
+    }
+    im.rect(1, 9, 14, 9, WOOD[3]);
+    im.rect(1, 10, 14, 15, WOOD[2]);
+    im.rect(1, 10, 14, 10, WOOD[1]);
+    for (const x of [4, 8, 12]) im.rect(x, 11, x, 15, WOOD[1]);
+    im.rect(1, 15, 14, 15, WOOD[0]);
   }
   return toSprite(`tile.wall_${kind}`, 'core', ORIGIN_TILE, { base: im });
 }
@@ -233,26 +258,50 @@ function fence(kind: 'h' | 'v' | 'post'): SpriteDef {
   return toSprite(`tile.fence_${kind}`, 'core', ORIGIN_TILE, { base: outlined(im) });
 }
 
+/** A packing crate: a lit lid seen from above, a boarded front in a frame with a brace across. */
 function crate(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(2, 4, 13, 14, WOOD[2]);
-  im.rect(2, 4, 13, 5, WOOD[3]);
-  im.rect(2, 4, 3, 14, WOOD[1]);
-  im.rect(12, 4, 13, 14, WOOD[1]);
-  im.rect(7, 4, 8, 14, WOOD[1]);
-  im.rect(2, 9, 13, 9, WOOD[1]);
+  im.rect(2, 3, 13, 5, WOOD[3]);
+  im.rect(2, 5, 13, 5, WOOD[2]);
+  im.rect(5, 3, 5, 4, WOOD[2]);
+  im.rect(10, 3, 10, 4, WOOD[2]);
+  im.rect(2, 6, 13, 14, WOOD[1]);
+  for (const x of [6, 9]) im.rect(x, 7, x, 13, WOOD[0]);
+  for (let k = 0; k < 7; k++) {
+    im.set(4 + k, 13 - k, WOOD[2]);
+    im.set(5 + k, 13 - k, WOOD[2]);
+  }
+  im.rect(2, 6, 13, 6, WOOD[2]);
+  im.rect(2, 14, 13, 14, WOOD[0]);
+  im.rect(2, 6, 3, 14, WOOD[2]);
+  im.rect(12, 6, 13, 14, WOOD[1]);
+  for (const x of [2, 13]) for (const y of [7, 13]) im.set(x, y, WOOD[0]);
   return toSprite('tile.crate', 'core', ORIGIN_TILE, { base: outlined(im) });
 }
 
-function barrel(): SpriteDef {
+/** A cask: bulging staves with a round of light down them, iron hoops, and its lid from above. */
+function barrelImg(): Img {
   const im = new Img(16, 16);
-  im.rect(3, 3, 12, 14, WOOD[2]);
-  im.rect(3, 3, 4, 14, WOOD[3]);
-  im.rect(11, 3, 12, 14, WOOD[1]);
-  im.rect(3, 5, 12, 5, METAL[1]);
-  im.rect(3, 11, 12, 11, METAL[1]);
-  im.rect(4, 3, 11, 3, WOOD[3]);
-  return toSprite('tile.barrel', 'core', ORIGIN_TILE, { base: outlined(im) });
+  for (let y = 3; y <= 14; y++) {
+    const b = y < 5 || y > 12 ? 1 : 0;
+    for (let x = 3 + b; x <= 12 - b; x++) {
+      const c = x < 5 + b ? WOOD[2] : x < 7 ? WOOD[3] : x < 10 ? WOOD[2] : WOOD[1];
+      im.set(x, y, x === 9 || x === 6 ? (c === WOOD[3] ? WOOD[2] : WOOD[1]) : c);
+    }
+  }
+  im.rect(5, 2, 10, 4, WOOD[1]);
+  im.rect(4, 3, 11, 3, WOOD[1]);
+  im.rect(5, 3, 9, 3, WOOD[2]);
+  for (const y of [6, 11]) {
+    im.rect(3, y, 12, y, METAL[1]);
+    im.rect(5, y, 6, y, METAL[3]);
+    im.rect(11, y, 12, y, METAL[0]);
+  }
+  return im;
+}
+
+function barrel(): SpriteDef {
+  return toSprite('tile.barrel', 'core', ORIGIN_TILE, { base: outlined(barrelImg()) });
 }
 
 /** The sign you can read: the same post, drawn as an object with its feet at the bottom. */
@@ -636,18 +685,52 @@ const VIOLET: Tones4 = [24, 25, 26, 27];
 function brushWall(): SpriteDef {
   const r = rng(71);
   const closed = new Img(16, 16);
-  closed.rect(1, 3, 14, 14, WOOD[1]);
-  for (let i = 0; i < 40; i++) {
-    const x = 1 + Math.floor(r() * 14);
-    const y = 2 + Math.floor(r() * 12);
-    closed.rect(x, y, x + 1, y, r() < 0.5 ? WOOD[2] : GOLD[1]);
+  // Crossed sticks over a dark tangle, with dead leaves caught in it.
+  closed.rect(2, 4, 13, 14, WOOD[0]);
+  closed.rect(1, 7, 14, 14, WOOD[0]);
+  for (let i = 0; i < 16; i++) {
+    const x = 1 + Math.floor(r() * 13);
+    const y = 3 + Math.floor(r() * 10);
+    const dx = (r() < 0.5 ? -1 : 1) * (2 + Math.floor(r() * 4));
+    const c = i % 3 === 0 ? WOOD[1] : i % 3 === 1 ? WOOD[2] : GOLD[1];
+    stroke(
+      closed,
+      [
+        [Math.min(14, x), Math.min(14, y + 4)],
+        [Math.max(1, Math.min(14, x + dx)), Math.max(1, y - 2)],
+      ],
+      1,
+      c,
+    );
   }
-  closed.rect(2, 2, 13, 4, WOOD[2]);
-  speckle(closed, r, GOLD[2], 0.18);
+  for (let i = 0; i < 9; i++) {
+    const x = 2 + Math.floor(r() * 11);
+    const y = 3 + Math.floor(r() * 9);
+    closed.rect(x, y, x + 1, y, GOLD[2]);
+    closed.set(x, y, GOLD[3]);
+  }
   const open = new Img(16, 16);
-  open.rect(3, 11, 12, 14, STONE[1]);
-  open.rect(5, 10, 10, 11, STONE[2]);
-  speckle(open, r, STONE[0], 0.2);
+  sculpt(open, [ball(8, 13, 5.4, 2.6)], [STONE[0], STONE[1], STONE[2], STONE[3]], { grain: 0.4 });
+  open.rect(0, 15, 15, 15, null);
+  stroke(
+    open,
+    [
+      [5, 12],
+      [8, 10],
+    ],
+    1,
+    0,
+  );
+  stroke(
+    open,
+    [
+      [9, 13],
+      [12, 11],
+    ],
+    1,
+    0,
+  );
+  open.set(7, 13, FIRE[2]);
   return toSprite('prop.brush_wall', 'core', ORIGIN_FEET, {
     closed: outlined(closed),
     open: outlined(open),
@@ -657,16 +740,44 @@ function brushWall(): SpriteDef {
 /** A fire that bars the way. Doused, scorched ground and one thin curl of smoke. */
 function fireBarrier(): SpriteDef {
   const closed = new Img(16, 16);
-  closed.rect(1, 12, 14, 14, STONE[1]);
-  for (const x of [1, 6, 11]) {
-    closed.rect(x, 5, x + 3, 12, FIRE[1]);
-    closed.rect(x + 1, 2, x + 2, 6, FIRE[2]);
-    closed.rect(x + 1, 7, x + 2, 12, FIRE[3]);
-  }
+  // Tongues of flame of unequal height over charred logs: red at the edge, white gold at the root.
+  for (const [x, h, w] of [
+    [3, 9, 2.4],
+    [12.4, 8, 2.4],
+    [5.6, 11.5, 2.4],
+    [10.4, 10.4, 2.4],
+    [8, 12.4, 2.6],
+  ] as const)
+    for (let y = 0; y < h; y++) {
+      const t = y / h;
+      const half = w * (1 - t) ** 0.7;
+      const cx = x + Math.sin(t * 4 + x) * 0.9;
+      for (let q = Math.floor(cx - half); q <= Math.floor(cx + half); q++) {
+        if (q < 1 || q > 14) continue;
+        const d = Math.abs(q + 0.5 - cx) / Math.max(0.7, half);
+        closed.set(
+          q,
+          13 - y,
+          t < 0.35 && d < 0.55 ? FIRE[3] : t < 0.7 && d < 0.75 ? FIRE[2] : FIRE[1],
+        );
+      }
+    }
+  closed.rect(1, 13, 14, 14, WOOD[0]);
+  closed.rect(2, 13, 6, 13, WOOD[1]);
+  closed.rect(9, 13, 13, 13, WOOD[1]);
+  for (const x of [4, 7, 11]) closed.set(x, 14, FIRE[2]);
   const open = new Img(16, 16);
-  open.rect(2, 12, 13, 14, STONE[0]);
-  open.rect(4, 13, 11, 13, STONE[1]);
-  open.rect(7, 6, 8, 11, STONE[2]);
+  sculpt(open, [ball(8, 13.4, 6, 2)], [0, STONE[0], STONE[0], STONE[1]], { grain: 0.4 });
+  open.rect(0, 15, 15, 15, null);
+  for (const [x, y] of [
+    [8, 10],
+    [7, 9],
+    [7, 8],
+    [8, 7],
+    [9, 6],
+    [8, 5],
+  ] as const)
+    open.set(x, y, STONE[2]);
   return toSprite('prop.fire_barrier', 'core', ORIGIN_FEET, {
     closed: outlined(closed),
     open: outlined(open),
@@ -718,16 +829,61 @@ function stoneGap(): SpriteDef {
 function witheredVine(): SpriteDef {
   const r = rng(73);
   const closed = new Img(16, 16);
-  closed.rect(6, 1, 7, 12, WOOD[1]);
-  closed.rect(9, 3, 9, 9, WOOD[1]);
-  for (let i = 0; i < 8; i++)
-    closed.set(4 + Math.floor(r() * 8), 2 + Math.floor(r() * 10), WOOD[2]);
-  closed.rect(3, 13, 12, 14, WOOD[0]);
+  stroke(
+    closed,
+    [
+      [7, 1],
+      [6, 5],
+      [8, 9],
+      [7, 13],
+    ],
+    2,
+    WOOD[1],
+    WOOD[0],
+  );
+  stroke(
+    closed,
+    [
+      [7, 4],
+      [10, 6],
+      [10, 10],
+    ],
+    1,
+    WOOD[1],
+  );
+  stroke(
+    closed,
+    [
+      [7, 8],
+      [4, 10],
+      [4, 12],
+    ],
+    1,
+    WOOD[1],
+  );
+  for (let i = 0; i < 6; i++)
+    closed.set(4 + Math.floor(r() * 8), 3 + Math.floor(r() * 9), i % 2 ? GOLD[1] : WOOD[2]);
+  sculpt(closed, [ball(8, 14, 4.6, 1.6)], WOOD);
+  closed.rect(0, 15, 15, 15, null);
   const open = new Img(16, 16);
-  open.rect(4, 0, 5, 14, LEAF[2]);
-  open.rect(10, 0, 11, 14, LEAF[2]);
-  for (let y = 2; y < 14; y += 3) open.rect(4, y, 11, y, WOOD[2]);
-  speckle(open, r, LEAF[3], 0.25);
+  for (const [x, phase] of [
+    [4, 0],
+    [10, 2],
+  ] as const)
+    for (let y = 1; y < 15; y++) {
+      const px = x + Math.round(Math.sin(y * 0.8 + phase) * 0.7);
+      open.set(px, y, LEAF[2]);
+      open.set(px + 1, y, LEAF[0]);
+      if (y % 3 === 1) {
+        open.rect(px - 2, y, px - 1, y, LEAF[3]);
+        open.set(px - 1, y + 1, LEAF[1]);
+        open.rect(px + 2, y + 1, px + 3, y + 1, LEAF[2]);
+      }
+    }
+  for (const y of [3, 7, 11]) {
+    open.rect(5, y, 10, y, WOOD[3]);
+    open.rect(5, y + 1, 10, y + 1, WOOD[0]);
+  }
   return toSprite('prop.withered_vine', 'core', ORIGIN_FEET, {
     closed: outlined(closed),
     open: outlined(open),
@@ -738,11 +894,14 @@ function witheredVine(): SpriteDef {
 function target(): SpriteDef {
   const closed = new Img(16, 16);
   closed.rect(7, 9, 8, 14, WOOD[1]);
-  closed.rect(3, 1, 12, 10, WOOD[2]);
-  closed.rect(4, 2, 11, 9, FIRE[2]);
-  closed.rect(5, 3, 10, 8, GOLD[3]);
-  closed.rect(6, 4, 9, 7, FIRE[2]);
-  closed.rect(7, 5, 8, 6, DARK);
+  for (const [q, t] of [
+    [5.4, [WOOD[1], WOOD[1], WOOD[2], WOOD[3]]],
+    [4.4, [FIRE[0], FIRE[1], FIRE[1], FIRE[1]]],
+    [3.2, [2, 3, 3, 3]],
+    [2.1, [FIRE[0], FIRE[1], FIRE[1], FIRE[1]]],
+    [1, [GOLD[3], GOLD[3], GOLD[3], GOLD[3]]],
+  ] as const)
+    sculpt(closed, [ball(8, 6.4, q)], t);
   const open = new Img(16, 16);
   open.rect(7, 9, 8, 14, WOOD[1]);
   open.rect(9, 9, 14, 12, WOOD[2]);
@@ -812,12 +971,21 @@ function hiddenNiche(): SpriteDef {
 function earthWall(): SpriteDef {
   const r = rng(79);
   const im = new Img(16, 16);
-  im.rect(1, 3, 14, 14, WOOD[1]);
-  im.rect(2, 2, 13, 4, STONE[2]);
-  im.rect(0, 5, 15, 14, STONE[1]);
-  speckle(im, r, STONE[3], 0.2);
-  speckle(im, r, WOOD[2], 0.15);
-  im.rect(0, 13, 15, 14, STONE[0]);
+  sculpt(
+    im,
+    [ball(5, 11, 4.4, 6), ball(11, 11, 4.2, 5.4), ball(8, 8, 5, 5.4), ball(8, 13, 7, 4)],
+    WOOD,
+    { grain: 0.25 },
+  );
+  im.rect(0, 15, 15, 15, null);
+  // Boulders thrust up through the earth.
+  for (const [x, y, q] of [
+    [5, 7, 2.4],
+    [10.5, 9.5, 2.6],
+    [5.5, 12, 2],
+  ] as const)
+    sculpt(im, [ball(x, y, q, q * 0.85)], STONE, { grain: 0.2 });
+  for (let k = 0; k < 5; k++) im.set(3 + Math.floor(r() * 10), 4 + Math.floor(r() * 9), WOOD[3]);
   return toSprite('prop.earth_wall', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
@@ -895,26 +1063,47 @@ function snareProp(): SpriteDef {
 /** A bedroll with a pillow. */
 function bedroll(): SpriteDef {
   const im = new Img(16, 16);
+  // A quilt with a turned down edge and stitched squares, and a pillow with a dent in it.
   im.rect(1, 6, 14, 13, FIRE[1]);
-  im.rect(1, 6, 14, 8, FIRE[2]);
-  im.rect(2, 7, 5, 11, GOLD[3]);
-  im.rect(1, 12, 14, 13, FIRE[0]);
-  im.rect(11, 6, 11, 13, FIRE[0]);
+  im.rect(5, 6, 14, 6, FIRE[2]);
+  im.rect(5, 13, 14, 13, FIRE[0]);
+  im.rect(13, 7, 14, 13, FIRE[0]);
+  im.rect(5, 6, 6, 13, GOLD[3]);
+  im.rect(6, 7, 6, 13, GOLD[2]);
+  for (const x of [9, 12]) for (let y = 7; y < 13; y += 2) im.set(x, y, FIRE[2]);
+  for (let x = 8; x < 13; x += 2) im.set(x, 10, FIRE[2]);
+  im.rect(1, 6, 4, 13, 2);
+  im.rect(1, 7, 3, 11, 3);
+  im.rect(2, 9, 3, 10, 2);
+  im.set(1, 6, null);
+  im.set(1, 13, null);
   return toSprite('prop.bedroll', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
 /** A wall torch on a stand: dark until Ember lights it (M4-08 art, added with the Rootway). */
 function torchProp(): SpriteDef {
-  const base = new Img(16, 16);
-  base.rect(7, 6, 8, 14, WOOD[1]);
-  base.rect(5, 12, 10, 14, WOOD[2]);
-  base.rect(6, 4, 9, 6, METAL[1]);
-  const lit = new Img(16, 16);
-  lit.rect(7, 6, 8, 14, WOOD[1]);
-  lit.rect(5, 12, 10, 14, WOOD[2]);
-  lit.rect(6, 4, 9, 6, METAL[1]);
-  lit.rect(6, 1, 9, 4, FIRE[2]);
-  lit.rect(7, 0, 8, 2, GOLD[3]);
+  const draw = (burning: boolean): Img => {
+    const im = new Img(16, 16);
+    im.rect(7, 6, 7, 13, WOOD[2]);
+    im.rect(8, 6, 8, 13, WOOD[0]);
+    im.rect(4, 13, 11, 14, WOOD[1]);
+    im.rect(4, 13, 9, 13, WOOD[2]);
+    im.rect(5, 6, 10, 6, METAL[1]);
+    im.rect(5, 5, 9, 5, METAL[2]);
+    im.set(10, 5, METAL[0]);
+    if (!burning) im.rect(6, 4, 9, 4, 0);
+    else {
+      im.rect(5, 2, 10, 4, FIRE[1]);
+      im.rect(6, 1, 9, 4, FIRE[2]);
+      im.set(8, 0, FIRE[2]);
+      im.rect(7, 2, 8, 4, GOLD[3]);
+      im.set(5, 2, null);
+      im.set(10, 2, null);
+    }
+    return im;
+  };
+  const base = draw(false);
+  const lit = draw(true);
   return toSprite('prop.torch', 'core', ORIGIN_FEET, { base: outlined(base), lit: outlined(lit) });
 }
 
@@ -922,31 +1111,51 @@ function torchProp(): SpriteDef {
 function scarecrow(): SpriteDef {
   const im = new Img(16, 16);
   im.rect(7, 4, 8, 15, WOOD[1]);
-  im.rect(2, 6, 13, 7, WOOD[2]);
-  im.rect(5, 8, 10, 13, GOLD[1]);
-  im.rect(6, 1, 9, 4, GOLD[3]);
-  im.rect(5, 1, 10, 1, WOOD[1]);
+  im.rect(1, 7, 14, 7, WOOD[1]);
+  // A patched shirt hung on the bar, straw at the cuffs and hem.
+  im.rect(3, 6, 12, 8, WATER[1]);
+  im.rect(3, 6, 10, 6, WATER[2]);
+  im.rect(5, 8, 10, 12, WATER[1]);
+  im.rect(5, 8, 6, 12, WATER[2]);
+  im.rect(8, 10, 9, 11, FIRE[1]);
+  for (const x of [1, 2, 13]) im.rect(x, 7, x, 9, GOLD[x === 1 ? 3 : 2]);
+  for (const x of [5, 7, 9]) im.rect(x, 13, x, 14, GOLD[2]);
+  sculpt(im, [ball(7, 3.8, 2.4, 2.3)], GOLD);
+  im.rect(3, 2, 10, 2, WOOD[2]);
+  im.rect(5, 1, 8, 1, WOOD[1]);
+  im.set(6, 4, 0);
+  im.set(8, 4, 0);
   // The crow: a dark body, a beak and a bright eye.
-  im.rect(10, 3, 13, 6, METAL[0]);
-  im.rect(13, 4, 14, 4, GOLD[2]);
-  im.set(12, 4, METAL[3]);
+  im.rect(11, 3, 13, 5, METAL[0]);
+  im.rect(12, 2, 13, 3, METAL[0]);
+  im.set(10, 5, METAL[0]);
+  im.set(14, 3, GOLD[2]);
+  im.set(13, 2, METAL[3]);
   return toSprite('prop.scarecrow', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
 /** The fountain in Hearthford's square (POW-M6-10): a stone basin, a pillar and a little water. */
 function fountain(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(1, 8, 14, 14, STONE[2]);
-  im.rect(1, 8, 14, 9, STONE[3]);
-  im.rect(2, 9, 13, 12, WATER[2]);
-  im.rect(3, 10, 8, 11, WATER[3]);
-  im.rect(1, 13, 14, 14, STONE[1]);
-  im.rect(7, 3, 8, 9, STONE[3]);
-  im.rect(6, 2, 9, 3, STONE[2]);
-  im.set(5, 5, WATER[3]);
-  im.set(10, 5, WATER[3]);
-  im.set(4, 7, WATER[2]);
-  im.set(11, 7, WATER[2]);
+  // A round basin with a thick lip, the bowl on its pillar, and water falling both sides.
+  sculpt(im, [ball(8, 11.6, 7, 3.4)], [STONE[0], STONE[1], STONE[2], STONE[3]]);
+  im.rect(1, 11, 14, 12, STONE[1]);
+  im.rect(1, 11, 5, 12, STONE[2]);
+  for (const x of [4, 8, 12]) im.rect(x, 12, x, 13, STONE[0]);
+  sculpt(im, [ball(8, 10, 7, 2.9)], [STONE[2], STONE[3], STONE[3], STONE[3]]);
+  sculpt(im, [ball(8, 10, 5.8, 2.1)], [WATER[1], WATER[1], WATER[2], WATER[2]]);
+  im.rect(7, 4, 7, 10, STONE[3]);
+  im.rect(8, 4, 8, 10, STONE[1]);
+  im.rect(5, 4, 10, 4, STONE[2]);
+  im.rect(5, 3, 10, 3, WATER[3]);
+  im.rect(7, 1, 8, 2, WATER[3]);
+  im.set(7, 1, 3);
+  for (const x of [4, 11]) {
+    im.rect(x, 4, x, 9, WATER[3]);
+    im.set(x, 6, 3);
+  }
+  im.rect(3, 10, 5, 10, 3);
+  im.rect(10, 10, 12, 10, 3);
   return toSprite('prop.fountain', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
@@ -960,10 +1169,21 @@ function fairDressing(): SpriteDef[] {
     post.rect(x + 1, 4, x + 1, 5, c);
   }
   const hay = new Img(16, 16);
+  const straws = rng(83);
   hay.rect(1, 7, 14, 14, GOLD[2]);
-  hay.rect(1, 7, 14, 8, GOLD[3]);
-  for (const y of [10, 12]) hay.rect(2, y, 13, y, GOLD[1]);
-  hay.rect(1, 10, 14, 10, WOOD[2]);
+  hay.rect(2, 6, 13, 8, GOLD[3]);
+  hay.rect(1, 13, 14, 14, GOLD[1]);
+  for (let k = 0; k < 26; k++) {
+    const x = 1 + Math.floor(straws() * 12);
+    const y = 7 + Math.floor(straws() * 8);
+    hay.rect(x, y, x + 1 + Math.floor(straws() * 2), y, GOLD[y < 9 ? 2 : k % 3 === 0 ? 3 : 1]);
+  }
+  for (const x of [4, 11]) {
+    hay.rect(x, 6, x, 14, WOOD[1]);
+    hay.set(x, 6, WOOD[3]);
+  }
+  hay.set(2, 5, GOLD[2]);
+  hay.set(8, 5, GOLD[3]);
   const plank = new Img(16, 16);
   plank.rect(0, 0, 15, 15, WOOD[2]);
   for (const y of [3, 7, 11, 15]) plank.rect(0, y, 15, y, WOOD[1]);
@@ -978,11 +1198,11 @@ function fairDressing(): SpriteDef[] {
 /** A low mound of turned earth with a few pebbles (M4-20). */
 function crowMound(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(3, 10, 12, 14, WOOD[1]);
-  im.rect(5, 8, 10, 10, WOOD[2]);
-  im.set(6, 9, WOOD[3]);
+  sculpt(im, [ball(8, 13, 5.6, 4.6)], WOOD, { grain: 0.3 });
+  im.rect(0, 15, 15, 15, null);
   im.set(9, 11, STONE[2]);
   im.set(4, 12, STONE[3]);
+  im.set(10, 13, STONE[3]);
   return toSprite('prop.crow_mound', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
@@ -1022,26 +1242,45 @@ function plate(): SpriteDef {
 
 function block(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(1, 1, 14, 14, STONE[2]);
-  im.rect(1, 1, 14, 3, STONE[3]);
-  im.rect(1, 1, 3, 14, STONE[3]);
-  im.rect(12, 3, 14, 14, STONE[1]);
-  im.rect(3, 12, 14, 14, STONE[1]);
-  im.rect(6, 6, 9, 9, GOLD[1]);
-  im.rect(7, 7, 8, 8, GOLD[3]);
+  // A cube of dressed stone seen from above and in front: a lit top, a carved face, worn corners.
+  im.rect(1, 1, 14, 5, STONE[3]);
+  im.rect(2, 2, 13, 4, STONE[2]);
+  im.rect(2, 2, 13, 2, STONE[3]);
+  im.rect(1, 6, 14, 14, STONE[1]);
+  im.rect(1, 6, 14, 6, STONE[2]);
+  im.rect(1, 6, 1, 13, STONE[2]);
+  im.rect(3, 8, 12, 12, STONE[0]);
+  im.rect(4, 9, 12, 12, STONE[1]);
+  im.rect(6, 9, 9, 12, GOLD[1]);
+  im.rect(6, 9, 8, 11, GOLD[2]);
+  im.rect(7, 10, 8, 11, GOLD[3]);
+  im.set(1, 1, null);
+  im.set(14, 1, null);
+  im.set(12, 3, STONE[1]);
+  im.set(11, 4, STONE[1]);
   return toSprite('prop.block', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
 /** A cargo barrel: bands and staves. The merchantmen's ballast, pushed about on the decks of the Merrow. */
 function cargoBarrel(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(3, 2, 12, 14, WOOD[2]);
-  im.rect(2, 4, 13, 12, WOOD[2]);
-  im.rect(3, 2, 5, 14, WOOD[3]);
-  im.rect(10, 3, 12, 14, WOOD[1]);
-  im.rect(2, 5, 13, 5, METAL[1]);
-  im.rect(2, 10, 13, 10, METAL[1]);
-  im.rect(6, 2, 9, 2, WOOD[3]);
+  // Bulging staves lit from the left, two iron hoops and a lid set inside the rim.
+  for (let y = 2; y <= 14; y++) {
+    const bulge = y > 4 && y < 12 ? 1 : 0;
+    const x0 = 3 - bulge;
+    const x1 = 12 + bulge;
+    const hoop = y === 6 || y === 11;
+    for (let x = x0; x <= x1; x++) {
+      const u = (x - x0) / (x1 - x0);
+      const k = u < 0.12 ? 2 : u < 0.4 ? 3 : u < 0.7 ? 2 : u < 0.88 ? 1 : 0;
+      const seam = (x - x0) % 3 === 2;
+      im.set(x, y, hoop ? (METAL[k] as number) : (WOOD[seam ? Math.max(0, k - 1) : k] as number));
+    }
+  }
+  im.rect(4, 2, 11, 3, WOOD[1]);
+  im.rect(4, 1, 11, 1, WOOD[3]);
+  im.rect(5, 2, 9, 2, WOOD[2]);
+  im.set(9, 9, 0);
   return toSprite('prop.barrel', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
@@ -1096,11 +1335,17 @@ function moverPlank(): SpriteDef {
 /** A coil of the sea serpent Old Coil: a scaled, banded loop of body. */
 function coilSegment(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(1, 3, 14, 14, STONE[2]);
-  im.rect(0, 5, 15, 12, STONE[2]);
-  im.rect(2, 4, 13, 6, STONE[3]);
-  im.rect(2, 9, 13, 10, STONE[1]);
-  for (let x = 2; x < 14; x += 4) im.rect(x, 5, x + 1, 12, STONE[1]);
+  // A thick loop of body with rows of scales and a pale belly.
+  sculpt(im, [tube(2.6, 9, 5.4, 13.4, 9, 5.4)], VIOLET);
+  for (let y = 5; y < 13; y += 2)
+    for (let x = 1 + (y % 4 === 1 ? 0 : 2); x < 15; x += 4) {
+      if (im.get(x, y) === null) continue;
+      im.set(x, y, VIOLET[y < 9 ? 1 : 0]);
+      im.set(x + 1, y + 1, VIOLET[y < 9 ? 1 : 0]);
+    }
+  im.rect(1, 12, 14, 13, GOLD[2]);
+  for (let x = 3; x < 15; x += 3) im.rect(x, 12, x, 13, GOLD[1]);
+  for (const x of [3, 8, 12]) im.rect(x, 2, x + 1, 3, FIRE[1]);
   return toSprite('prop.coil', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
@@ -1137,28 +1382,58 @@ function feedingPool(): SpriteDef {
 }
 
 function chest(): SpriteDef {
+  /** The box: planks, iron corners and a shaded foot. `y0` is the top of its front. */
+  const box = (im: Img, y0: number): void => {
+    im.rect(2, y0, 13, 14, WOOD[2]);
+    im.rect(2, y0 + 1, 4, 13, WOOD[3]);
+    im.rect(11, y0, 13, 14, WOOD[1]);
+    for (const x of [5, 10]) im.rect(x, y0, x, 14, WOOD[1]);
+    im.rect(2, 14, 13, 14, WOOD[0]);
+    for (const [x, c] of [
+      [2, METAL[2]],
+      [13, METAL[1]],
+    ] as const) {
+      im.rect(x, y0, x, 14, c);
+      im.set(x, y0, METAL[3]);
+    }
+  };
+  /** The domed lid, `h` tall with its lower edge on row `y1`. */
+  const lid = (im: Img, y1: number, h: number): void => {
+    const y0 = y1 - h + 1;
+    im.rect(3, y0, 12, y0, WOOD[3]);
+    im.rect(2, y0 + 1, 13, y1, WOOD[2]);
+    im.rect(2, y0 + 1, 10, y0 + 1, WOOD[3]);
+    im.rect(2, y1, 13, y1, METAL[1]);
+    im.rect(2, y1, 7, y1, METAL[2]);
+    for (const x of [2, 13]) im.rect(x, y0 + 1, x, y1, x === 2 ? METAL[2] : METAL[1]);
+  };
+  const lock = (im: Img, y: number): void => {
+    im.rect(7, y, 8, y + 2, GOLD[2]);
+    im.set(7, y, GOLD[3]);
+    im.set(8, y + 1, 0);
+  };
   const closed = new Img(16, 16);
-  closed.rect(2, 6, 13, 14, WOOD[2]);
-  closed.rect(2, 4, 13, 7, WOOD[3]);
-  closed.rect(2, 4, 13, 4, WOOD[2]);
-  closed.rect(2, 9, 13, 9, METAL[1]);
-  closed.rect(7, 8, 8, 11, GOLD[2]);
-  closed.rect(2, 13, 13, 14, WOOD[1]);
-  const open = new Img(16, 16);
-  open.rect(2, 8, 13, 14, WOOD[2]);
-  open.rect(3, 8, 12, 9, DARK);
-  open.rect(2, 2, 13, 6, WOOD[3]);
-  open.rect(2, 2, 13, 2, WOOD[2]);
-  open.rect(2, 13, 13, 14, WOOD[1]);
-  open.rect(6, 9, 9, 10, GOLD[2]);
-  // Lid lifting: a wedge of dark under a raised front edge.
+  box(closed, 9);
+  lid(closed, 8, 5);
+  lock(closed, 8);
   const ajar = new Img(16, 16);
-  ajar.rect(2, 7, 13, 14, WOOD[2]);
-  ajar.rect(3, 7, 12, 7, DARK);
-  ajar.rect(2, 4, 13, 6, WOOD[3]);
-  ajar.rect(2, 4, 13, 4, WOOD[2]);
-  ajar.rect(2, 13, 13, 14, WOOD[1]);
-  ajar.rect(7, 6, 8, 8, GOLD[2]);
+  box(ajar, 9);
+  ajar.rect(3, 7, 12, 8, DARK);
+  ajar.rect(5, 8, 10, 8, GOLD[3]);
+  lid(ajar, 6, 4);
+  lock(ajar, 6);
+  // Open: the lid thrown back, its dark lining showing, and the gold inside catching the light.
+  const open = new Img(16, 16);
+  box(open, 9);
+  open.rect(2, 2, 13, 6, WOOD[1]);
+  open.rect(3, 3, 12, 6, WOOD[0]);
+  open.rect(2, 1, 13, 1, METAL[2]);
+  open.rect(3, 7, 12, 8, DARK);
+  open.rect(4, 8, 11, 8, GOLD[2]);
+  open.rect(5, 7, 7, 7, GOLD[2]);
+  open.set(6, 7, GOLD[3]);
+  open.set(9, 8, GOLD[3]);
+  lock(open, 10);
   return toSprite('prop.chest', 'core', ORIGIN_FEET, {
     closed: outlined(closed),
     opening_0: outlined(ajar),
@@ -1169,14 +1444,35 @@ function chest(): SpriteDef {
 /** The inn's bread oven (POW-M6-04): a stone dome with a glowing mouth and a chimney. */
 function oven(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(2, 7, 13, 14, STONE[1]);
-  im.rect(3, 5, 12, 6, STONE[1]);
-  im.rect(5, 3, 10, 4, STONE[2]);
-  im.rect(3, 5, 5, 9, STONE[3]);
+  // A dome of fieldstone over a brick arch, embers in its mouth, a stub of chimney behind.
+  im.rect(10, 1, 12, 5, STONE[1]);
+  im.rect(10, 1, 10, 5, STONE[2]);
+  im.rect(9, 1, 13, 1, STONE[2]);
+  sculpt(im, [ball(8, 10.5, 6.6, 7), tube(4, 13, 2.4, 12, 13, 2.4)], STONE, { grain: 0.22 });
+  im.rect(0, 15, 15, 15, null);
+  for (const [x, y] of [
+    [5, 6],
+    [9, 5],
+    [12, 8],
+    [2, 10],
+  ] as const)
+    im.rect(x, y, x + 1, y, STONE[0]);
+  for (const [x, y] of [
+    [4, 11],
+    [4, 13],
+    [5, 9],
+    [7, 8],
+    [9, 8],
+    [10, 9],
+    [11, 11],
+    [11, 13],
+  ] as const)
+    im.set(x, y, FIRE[0]);
+  im.rect(6, 9, 9, 9, DARK);
   im.rect(5, 10, 10, 14, DARK);
   im.rect(6, 12, 9, 14, FIRE[1]);
-  im.rect(7, 13, 8, 14, FIRE[3]);
-  im.rect(11, 0, 12, 3, STONE[0]);
+  im.rect(6, 13, 8, 14, FIRE[2]);
+  im.rect(7, 13, 7, 14, FIRE[3]);
   return toSprite('prop.oven', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 

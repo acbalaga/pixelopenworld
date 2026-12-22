@@ -1,6 +1,6 @@
 import { PIECES, type PieceDef } from '../../furniture/pieces';
 import type { SpriteDef } from '../types';
-import { Img, outlined, toSprite } from './img';
+import { Img, outlined, rng, toSprite } from './img';
 import { FURNITURE_ART, type Art } from './furnitureArt';
 import {
   CREAM,
@@ -129,6 +129,70 @@ function draw(p: PieceDef, turned = false): Img {
   return im;
 }
 
+/**
+ * The finish on every piece: each flat panel gets a lit upper edge, a shaded right edge and the
+ * grain of what it is made of. Wood has long grain and stone has flecks. Cloth, glass and metal stay smooth.
+ */
+function finish(src: Img, seed: number): Img {
+  const r = rng(seed);
+  const out = new Img(src.w, src.h);
+  stampOnto(out, src);
+  const seen = new Uint8Array(src.w * src.h);
+  for (let sy = 0; sy < src.h; sy++)
+    for (let sx = 0; sx < src.w; sx++) {
+      const c = src.get(sx, sy);
+      if (c === null || seen[sy * src.w + sx]) continue;
+      // One panel: the connected pixels of one color.
+      const panel: [number, number][] = [];
+      const queue: [number, number][] = [[sx, sy]];
+      seen[sy * src.w + sx] = 1;
+      while (queue.length) {
+        const [x, y] = queue.pop() as [number, number];
+        panel.push([x, y]);
+        for (const [nx, ny] of [
+          [x + 1, y],
+          [x - 1, y],
+          [x, y + 1],
+          [x, y - 1],
+        ] as const) {
+          if (src.get(nx, ny) !== c || seen[ny * src.w + nx]) continue;
+          seen[ny * src.w + nx] = 1;
+          queue.push([nx, ny]);
+        }
+      }
+      const xs = panel.map((q) => q[0]);
+      const ys = panel.map((q) => q[1]);
+      const wide = Math.max(...xs) - Math.min(...xs) + 1;
+      const tall = Math.max(...ys) - Math.min(...ys) + 1;
+      if (c < 3 || wide < 4 || tall < 3) continue;
+      const step = c & 3;
+      const darker = c === 3 ? 2 : step > 0 ? c - 1 : c;
+      const lighter = c > 3 && step < 3 ? c + 1 : c;
+      const wood = c >= 4 && c < 8;
+      const stone = c >= 16 && c < 20;
+      const along = wide >= tall;
+      for (const [x, y] of panel) {
+        const top = src.get(x, y - 1) !== c;
+        const right = src.get(x + 1, y) !== c;
+        if (right) out.set(x, y, darker);
+        else if (top) out.set(x, y, lighter);
+        else if (wood) {
+          // Grain in broken lines, every third row (or column, on a tall board).
+          const line = along ? y : x;
+          const run = along ? x : y;
+          if (line % 3 === 1 && (run + line * 5) % 11 < 7) out.set(x, y, darker);
+        } else if (stone) {
+          if (r() < 0.12) out.set(x, y, r() < 0.5 ? darker : lighter);
+        }
+      }
+    }
+  return out;
+}
+
+function stampOnto(out: Img, src: Img): void {
+  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) out.set(x, y, src.get(x, y));
+}
+
 /** The drawing sampled to a 12 x 12 icon, nearest pixel, centred. */
 function iconOf(p: PieceDef): SpriteDef {
   const src = draw(p);
@@ -169,10 +233,10 @@ export function furnitureSprites(): SpriteDef[] {
 }
 
 function pieceSprites(): SpriteDef[] {
-  return PIECES.flatMap((p) => {
+  return PIECES.flatMap((p, n) => {
     // `closed` is the storage frame the world asks for; every other fixture asks for `base`.
     const sprite = (turned: boolean): SpriteDef => {
-      const im = outlined(draw(p, turned));
+      const im = outlined(finish(draw(p, turned), 6700 + n));
       return toSprite(`furn.${p.id}${turned ? '_s' : ''}`, 'core', [im.w >> 1, im.h - 1], {
         base: im,
         closed: im,

@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
-import { Img, outlined, rng, toSprite, type Tones4 } from './img';
+import { Img, layCourses, outlined, rng, speckle, type Tones4, toSprite } from './img';
+import { doorIn, fill, windowIn } from './groundKit';
 
 /**
  * Dawnmeadow's own art (POW-M4-04): thatch and timber for farms, huts and homes, the low stone
@@ -14,33 +15,21 @@ const STRAW: Tones4 = [44, 45, 46, 47];
 const DARK = 0;
 const ORIGIN_TILE = [8, 14] as const;
 
-function fill(c: number): Img {
-  const im = new Img(16, 16);
-  im.rect(0, 0, 15, 15, c);
-  return im;
-}
-
-function speckle(im: Img, r: () => number, c: number, chance: number): void {
-  for (let y = 0; y < im.h; y++)
-    for (let x = 0; x < im.w; x++) if (im.get(x, y) !== null && r() < chance) im.set(x, y, c);
-}
-
 /** A thatch roof piece: overlapping bundles of straw, a shaggy eave. `row` 0 is the ridge, 1 the eave. */
 function thatch(row: 0 | 1, col: 'l' | 'm' | 'r'): SpriteDef {
   const r = rng(700 + row * 3 + (col === 'l' ? 0 : col === 'm' ? 1 : 2));
   const im = fill(STRAW[1]);
-  // Bundles run down the slope: short vertical strokes in staggered courses.
-  for (let y = 0; y < 16; y += 4) {
-    const off = (y / 4) % 2 === 0 ? 0 : 2;
-    for (let x = off; x < 16; x += 4) {
-      im.rect(x, y, x + 1, y + 3, STRAW[2]);
-      im.rect(x, y, x, y + 3, STRAW[3]);
-      im.rect(x + 2, y, x + 2, y + 3, STRAW[0]);
+  // Two deep courses of straw. Strokes run down the slope and end raggedly over the course below.
+  for (const y0 of [0, 8]) {
+    for (let x = 0; x < 16; x++) {
+      const lit = (x + (y0 ? 2 : 0)) % 5;
+      const len = 5 + Math.floor(r() * 3);
+      im.rect(x, y0, x, y0 + len, lit < 2 ? STRAW[2] : STRAW[1]);
+      if (lit === 0 && r() < 0.7) im.rect(x, y0 + 1, x, y0 + 3, STRAW[3]);
+      if (lit === 3 && r() < 0.6) im.rect(x, y0 + 3, x, y0 + len, STRAW[0]);
+      if (len < 7) im.rect(x, y0 + len + 1, x, y0 + 7, STRAW[0]);
     }
-    im.rect(0, y + 3, 15, y + 3, STRAW[0]);
   }
-  speckle(im, r, STRAW[3], 0.06);
-  speckle(im, r, STRAW[0], 0.05);
   if (row === 0) {
     // The ridge: a thick bound roll of straw.
     im.rect(0, 0, 15, 3, STRAW[2]);
@@ -85,27 +74,8 @@ function timber(kind: TimberKind): SpriteDef {
     }
     im.rect(7, 2, 8, 13, WOOD[0]);
   }
-  if (kind === 'window') {
-    im.rect(3, 3, 12, 11, WOOD[0]);
-    im.rect(4, 4, 11, 10, 13);
-    im.rect(4, 4, 6, 5, 14);
-    im.rect(7, 4, 8, 10, WOOD[1]);
-    im.rect(4, 7, 11, 7, WOOD[1]);
-    im.rect(2, 12, 13, 12, WOOD[2]);
-    // Shutters, one open each side.
-    im.rect(2, 3, 2, 11, WOOD[1]);
-    im.rect(13, 3, 13, 11, WOOD[1]);
-  }
-  if (kind === 'door') {
-    im.rect(3, 2, 12, 15, WOOD[0]);
-    im.rect(4, 3, 11, 15, WOOD[2]);
-    im.rect(4, 3, 5, 15, WOOD[3]);
-    im.rect(8, 3, 8, 15, WOOD[1]);
-    im.rect(3, 6, 12, 6, WOOD[0]);
-    im.rect(3, 11, 12, 11, WOOD[0]);
-    im.rect(10, 9, 10, 10, STRAW[2]);
-    im.rect(3, 15, 12, 15, STONE[2]);
-  }
+  if (kind === 'window') windowIn(im, 4, 3, 11, 10);
+  if (kind === 'door') doorIn(im, 3, 2, 12, STONE[2], STRAW[2]);
   return toSprite(`tile.wall_timber${kind === 'plain' ? '' : `_${kind}`}`, 'core', ORIGIN_TILE, {
     base: im,
   });
@@ -116,16 +86,11 @@ function stoneWall(kind: 'h' | 'v' | 'post'): SpriteDef {
   const r = rng(740);
   const im = new Img(16, 16);
   if (kind === 'h') {
-    // Coping, two courses of stones, a shadow at the foot.
-    im.rect(0, 4, 15, 5, STONE[3]);
-    im.rect(0, 5, 15, 5, STONE[2]);
-    im.rect(0, 6, 15, 13, STONE[2]);
-    speckle(im, r, STONE[1], 0.14);
-    speckle(im, r, STONE[3], 0.07);
-    im.rect(0, 9, 15, 9, STONE[1]);
-    for (const x of [3, 10]) im.rect(x, 6, x, 8, STONE[1]);
-    for (const x of [0, 6, 13]) im.rect(x, 10, x, 13, STONE[1]);
-    im.rect(0, 13, 15, 13, STONE[0]);
+    // Coping stones catching the light, two rough courses, a shadow at the foot.
+    layCourses(im, r, [STONE[0], STONE[1], STONE[2], STONE[2]], [4, 5], 5, 0.5);
+    im.rect(0, 3, 15, 4, STONE[3]);
+    im.rect(0, 5, 15, 5, STONE[1]);
+    for (const x of [5, 12]) im.rect(x, 3, x, 4, STONE[2]);
     im.rect(0, 14, 15, 14, STONE[0]);
   } else if (kind === 'v') {
     // Seen end on: a narrow wall running away, its top a lighter strip.
@@ -170,21 +135,31 @@ function barley(v: number): SpriteDef {
 /** A hay bale: a tied block of straw. */
 function hayBale(): SpriteDef {
   const im = new Img(16, 16);
-  im.rect(2, 5, 13, 14, STRAW[2]);
-  im.rect(2, 5, 13, 6, STRAW[3]);
-  im.rect(2, 5, 3, 14, STRAW[3]);
-  im.rect(12, 6, 13, 14, STRAW[1]);
-  im.rect(2, 13, 13, 14, STRAW[1]);
-  // Straw lines, and two twine bands.
+  // The top, lit, then the front with its cut ends, tied round twice.
+  im.rect(2, 4, 13, 7, STRAW[3]);
+  im.rect(2, 8, 13, 14, STRAW[2]);
+  im.rect(12, 8, 13, 14, STRAW[1]);
+  im.rect(2, 14, 13, 14, STRAW[0]);
+  im.rect(2, 8, 13, 8, STRAW[1]);
   for (const [x, y] of [
-    [5, 8],
-    [9, 10],
-    [6, 12],
-    [10, 7],
+    [3, 5],
+    [8, 6],
+    [10, 4],
   ] as const)
-    im.rect(x, y, x + 2, y, STRAW[1]);
-  im.rect(5, 5, 5, 14, WOOD[1]);
-  im.rect(10, 5, 10, 14, WOOD[1]);
+    im.rect(x, y, x + 1, y, STRAW[2]);
+  for (const [x, y] of [
+    [3, 10],
+    [7, 9],
+    [6, 12],
+    [11, 11],
+    [8, 13],
+    [2, 13],
+  ] as const)
+    im.rect(x, y, x + 1, y, STRAW[1]);
+  for (const x of [5, 10]) {
+    im.rect(x, 4, x, 14, WOOD[1]);
+    im.set(x, 7, WOOD[0]);
+  }
   return toSprite('tile.hay_bale', 'core', ORIGIN_TILE, { base: outlined(im) });
 }
 

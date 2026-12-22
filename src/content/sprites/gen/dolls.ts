@@ -1,3 +1,4 @@
+import { CAP, CROWN, type Stamp } from '../../dolls/stamps';
 import { DOLL_ANIMS, DOLL_ORIGIN, type BodyType } from '../../dolls/parts';
 import { POSES, type Pose } from '../../dolls/poses';
 import type { SpriteDef } from '../types';
@@ -6,86 +7,133 @@ import { Img, toSprite } from './img';
 /**
  * Paper doll layer generator. Each layer is drawn on a 24x32 canvas with the recolorable slot
  * indices 4 to 7. Skin: 7 main, 6 shade, 5 deep. Cloth and hair: 5 main, 4 shade, 6 lit, 7 highlight.
- * Fixed colors avoid 4 to 7: 0 eyes, 1 belt and boots, 2 buckle. The outline is not drawn here:
- * it is generated from the composed silhouette so every combination gets a clean one.
+ * Fixed colors avoid 4 to 7: 0 eyes, 32 and 33 belt and boot leather, 46 buckle. The outline is not
+ * drawn here: it is generated from the composed silhouette so every combination gets a clean one.
  */
 const SK = { main: 7, shade: 6, deep: 5 };
 const CL = { main: 5, shade: 4, lit: 6, hi: 7 };
 const EYE = 0;
-const DARK = 1;
-const BUCKLE = 2;
+const LEATHER = { dark: 32, main: 33, lit: 34 };
+const BUCKLE = 46;
 
 /** Body geometry. B is slimmer through shoulders, waist and legs. */
 function geo(b: BodyType) {
+  const legs = [
+    [8, 10],
+    [13, 15],
+  ] as const;
   return b === 'a'
-    ? {
-        t0: 7,
-        t1: 16,
-        armL: 5,
-        armR: 17,
-        legs: [
-          [8, 10],
-          [13, 15],
-        ] as const,
-        pt0: 8,
-        pt1: 16,
-      }
-    : {
-        t0: 8,
-        t1: 15,
-        armL: 6,
-        armR: 16,
-        legs: [
-          [8, 10],
-          [13, 15],
-        ] as const,
-        pt0: 8,
-        pt1: 15,
-      };
+    ? { t0: 7, t1: 16, armL: 5, armR: 17, legs, pt0: 9, pt1: 15 }
+    : { t0: 8, t1: 15, armL: 6, armR: 16, legs, pt0: 9, pt1: 14 };
+}
+
+/** The first row of the arms and of the legs, at rest. */
+const ARM_TOP = 15;
+const LEG_TOP = 22;
+const FOOT = 27;
+
+/** Fills a rectangle without its corner pixels. */
+function rounded(im: Img, x0: number, y0: number, x1: number, y1: number, c: number): void {
+  im.rect(x0 + 1, y0, x1 - 1, y1, c);
+  im.rect(x0, y0 + 1, x1, y1 - 1, c);
+}
+
+/**
+ * The near arm in profile, row by row from the shoulder to the hand, slanting to where the hand is.
+ * Calls `row` with the x of the arm's left pixel (it is three wide) down to row `to`.
+ */
+function sideArm(p: Pose, row: (x: number, y: number, t: number) => void): void {
+  const top = ARM_TOP + p.bob;
+  const len = p.stance === 'strike' ? 4 : 6;
+  for (let i = 0; i <= len; i++) row(10 + Math.round((p.armDx * i) / len), top + i, i / len);
+}
+
+/** A leg in profile, slanting from the hip to the foot. `row` gets the x of its left pixel. */
+function sideLeg(p: Pose, i: 0 | 1, row: (x: number, y: number) => void): number {
+  const lift = Math.min(0, p.legDy[i]);
+  const hip = 10 + i;
+  const end = FOOT + lift;
+  const top = LEG_TOP - 1 + p.bob;
+  for (let y = top; y <= end; y++)
+    row(Math.round(hip + ((p.legX[i] - hip) * (y - top)) / Math.max(1, end - top)), y);
+  return end;
+}
+
+/** Boots: a cuff, a rounded toe and a dark sole. */
+function boot(im: Img, x0: number, x1: number, y: number, near: boolean): void {
+  im.rect(x0, y - 2, x1, y, near ? LEATHER.main : LEATHER.dark);
+  if (near) {
+    im.rect(x0, y - 2, x0 + 1, y - 2, LEATHER.lit);
+    im.set(x0, y - 1, LEATHER.lit);
+  }
+  im.rect(x0, y, x1, y, LEATHER.dark);
+}
+
+function sideBoots(im: Img, p: Pose): void {
+  for (const i of [0, 1] as const) {
+    const y = FOOT + Math.min(0, p.legDy[i]);
+    const x = p.legX[i];
+    boot(im, x, x + 2, y, i === 1);
+    im.rect(x + 3, y - 1, x + 3, y, i === 1 ? LEATHER.main : LEATHER.dark);
+  }
 }
 
 function bodyLayer(b: BodyType, p: Pose): Img {
   const im = new Img(24, 32);
   const g = geo(b);
   const top = 5 + p.bob;
+  const jaw = 13 + p.bob;
   if (p.dir !== 'right') {
-    // head
-    im.rect(7, top, 16, 13 + p.bob, SK.main);
-    im.rect(15, top + 1, 16, 13 + p.bob, SK.shade);
-    if (p.dir === 'down') {
-      im.set(9, top + 4, EYE);
-      im.set(14, top + 4, EYE);
-      im.set(11, top + 6, SK.deep);
-      im.set(12, top + 6, SK.deep);
-      if (b === 'b') {
-        im.set(8, top + 3, EYE);
-        im.set(15, top + 3, EYE);
-      }
-    } else {
-      im.rect(7, 13 + p.bob, 16, 13 + p.bob, SK.shade);
-    }
-    // torso, arms, legs
-    im.rect(g.t0, 14 + p.bob, g.t1, 21 + p.bob, SK.main);
-    im.rect(g.t1 - 1, 14 + p.bob, g.t1, 21 + p.bob, SK.shade);
-    for (const [i, x0] of [g.armL, g.armR].entries()) {
-      const dy = p.armDy[i as 0 | 1];
-      im.rect(x0, 15 + p.bob + dy, x0 + 1, 21 + p.bob + dy, i === 0 ? SK.main : SK.shade);
-    }
+    // Legs first, then the torso and arms, then the head over the shoulders.
     for (const [i, [xa, xb]] of g.legs.entries()) {
       const dy = p.legDy[i as 0 | 1];
-      im.rect(xa, 22 + p.bob, xb, 27 + dy, i === 0 ? SK.main : SK.shade);
+      im.rect(xa, LEG_TOP + p.bob, xb, FOOT + dy, SK.main);
+      im.rect(xb, LEG_TOP + p.bob, xb, FOOT + dy, SK.shade);
     }
+    im.rect(g.t0, 14 + p.bob, g.t1, 21 + p.bob, SK.main);
+    im.rect(g.t1 - 1, 15 + p.bob, g.t1, 21 + p.bob, SK.shade);
+    for (const [i, x0] of [g.armL, g.armR].entries()) {
+      const dy = p.armDy[i as 0 | 1];
+      const y0 = ARM_TOP + p.bob + dy;
+      im.rect(x0, y0, x0 + 1, y0 + 6, i === 0 ? SK.main : SK.shade);
+      im.set(i === 0 ? x0 + 1 : x0, y0 + 6, i === 0 ? SK.shade : SK.main);
+    }
+    rounded(im, 7, top, 16, jaw, SK.main);
+    im.rect(16, top + 1, 16, jaw - 1, SK.shade);
+    im.rect(9, jaw, 15, jaw, SK.shade);
+    im.set(15, jaw - 1, SK.shade);
+    if (p.dir === 'down') {
+      for (const x of [9, 14]) im.rect(x, top + 4, x, top + 5, EYE);
+      im.rect(11, top + 6, 12, top + 6, SK.deep);
+      // A little warmth on the cheeks.
+      im.set(8, top + 6, SK.shade);
+      im.set(15, top + 6, SK.shade);
+      if (b === 'b') {
+        im.set(8, top + 4, SK.deep);
+        im.set(15, top + 4, SK.deep);
+      }
+    } else im.rect(9, jaw - 1, 14, jaw - 1, SK.shade);
   } else {
-    im.rect(8, top, 16, 13 + p.bob, SK.main);
-    im.rect(15, top + 3, 16, 13 + p.bob, SK.shade);
-    im.set(14, top + 4, EYE);
-    im.set(17, top + 5, SK.main);
+    for (const i of [0, 1] as const)
+      sideLeg(p, i, (x, y) => {
+        im.rect(x, y, x + 2, y, i === 0 ? SK.shade : SK.main);
+        if (i === 1) im.set(x + 2, y, SK.shade);
+      });
     im.rect(g.pt0, 14 + p.bob, g.pt1, 21 + p.bob, SK.main);
-    im.rect(14, 14 + p.bob, 15, 21 + p.bob, SK.shade);
-    const w = 3;
-    for (const [i, x0] of p.legX.entries())
-      im.rect(x0, 22 + p.bob, x0 + w - 1, 27, i === 0 ? SK.shade : SK.main);
-    im.rect(10 + p.armDx, 15 + p.bob, 12 + p.armDx, 21 + p.bob, SK.main);
+    im.rect(g.pt1 - 1, 14 + p.bob, g.pt1, 21 + p.bob, SK.shade);
+    sideArm(p, (x, y, t) => {
+      im.rect(x, y, x + 2, y, SK.main);
+      im.set(x + 2, y, SK.shade);
+      if (t === 1) im.set(x, y, SK.shade);
+    });
+    rounded(im, 8, top, 16, jaw, SK.main);
+    im.rect(10, jaw, 15, jaw, SK.shade);
+    im.rect(14, top + 4, 14, top + 5, EYE);
+    // Nose, ear and cheek.
+    im.set(17, top + 5, SK.main);
+    im.rect(11, top + 4, 11, top + 5, SK.shade);
+    im.set(12, top + 5, SK.deep);
+    im.set(15, top + 7, SK.shade);
   }
   return im;
 }
@@ -93,161 +141,260 @@ function bodyLayer(b: BodyType, p: Pose): Img {
 function bottomLayer(kind: 'trousers' | 'skirt', b: BodyType, p: Pose): Img {
   const im = new Img(24, 32);
   const g = geo(b);
+  const waist = 20 + p.bob;
   if (p.dir !== 'right') {
-    if (kind === 'trousers') {
-      for (const [i, [xa, xb]] of g.legs.entries()) {
-        const dy = p.legDy[i as 0 | 1];
-        im.rect(xa, 21 + p.bob, xb, 25 + dy, CL.main);
-        im.rect(xa, 21 + p.bob, xa, 25 + dy, CL.lit);
-        im.rect(xb - 1, 21 + p.bob, xb, 25 + dy, CL.shade);
-        im.rect(xa, 26 + dy, xb, 27 + dy, DARK);
+    for (const [i, [xa, xb]] of g.legs.entries()) {
+      const y = FOOT + p.legDy[i as 0 | 1];
+      if (kind === 'trousers') {
+        im.rect(xa, waist, xb, y - 2, CL.main);
+        im.rect(xa, waist + 2, xa, y - 3, CL.lit);
+        im.rect(xb, waist + 1, xb, y - 2, CL.shade);
       }
-      im.rect(g.t0, 20 + p.bob, g.t1, 21 + p.bob, CL.main);
-    } else {
-      const x0 = g.t0;
-      const x1 = g.t1;
-      im.rect(g.t0, 20 + p.bob, g.t1, 21 + p.bob, CL.main);
-      im.rect(x0, 22 + p.bob, x1, 25 + p.bob, CL.main);
-      im.rect(x0, 22 + p.bob, x0 + 1, 25 + p.bob, CL.lit);
-      im.rect(x1 - 1, 22 + p.bob, x1, 25 + p.bob, CL.shade);
-      im.rect(x0, 25 + p.bob, x1, 25 + p.bob, CL.shade);
-      for (const [i, [xa, xb]] of g.legs.entries()) {
-        const dy = p.legDy[i as 0 | 1];
-        im.rect(xa, 26 + dy, xb, 27 + dy, DARK);
-      }
+      boot(im, xa, xb, y, true);
+      im.set(xb, y - 1, LEATHER.dark);
     }
-  } else if (kind === 'trousers') {
-    const w = 3;
-    for (const [i, x0] of p.legX.entries()) {
-      im.rect(x0, 21 + p.bob, x0 + w - 1, 25, i === 0 ? CL.shade : CL.main);
-      im.rect(x0, 26, x0 + w, 27, DARK);
-    }
-    im.rect(g.pt0, 20 + p.bob, g.pt1, 21 + p.bob, CL.main);
-  } else {
-    im.rect(g.pt0, 20 + p.bob, g.pt1, 25 + p.bob, CL.main);
-    im.rect(g.pt0, 20 + p.bob, g.pt0 + 1, 25 + p.bob, CL.lit);
-    im.rect(g.pt1 - 1, 20 + p.bob, g.pt1, 25 + p.bob, CL.shade);
-    im.rect(g.pt0, 25 + p.bob, g.pt1, 25 + p.bob, CL.shade);
-    for (const x0 of p.legX) im.rect(x0, 26, x0 + 3, 27, DARK);
+    im.rect(g.t0, waist, g.t1, waist + 1, CL.main);
+    im.rect(g.t1 - 1, waist, g.t1, waist + 1, CL.shade);
+    if (kind === 'trousers') im.rect(11, waist + 1, 12, waist + 1, CL.shade);
+    else skirtOf(im, g.t0, g.t1, waist);
+    return im;
   }
+  if (kind === 'trousers')
+    for (const i of [0, 1] as const)
+      sideLeg(p, i, (x, y) => {
+        im.rect(x, y, x + 2, y, i === 0 ? CL.shade : CL.main);
+        if (i === 1) {
+          im.set(x, y, CL.lit);
+          im.set(x + 2, y, CL.shade);
+        }
+      });
+  sideBoots(im, p);
+  im.rect(g.pt0, waist, g.pt1, waist + 1, CL.main);
+  im.set(g.pt1, waist + 1, CL.shade);
+  if (kind === 'skirt') skirtOf(im, g.pt0, g.pt1, waist);
   return im;
+}
+
+/** A skirt from the waist to above the boots: it flares toward the hem and falls in pleats. */
+function skirtOf(im: Img, x0: number, x1: number, waist: number): void {
+  const hem = Math.max(waist + 3, 25);
+  for (let y = waist + 2; y <= hem; y++) {
+    const f = y >= hem - 1 ? 1 : 0;
+    for (let x = x0 - f; x <= x1 + f; x++) {
+      const k = x - x0 + f;
+      const c = x >= x1 - 1 + f ? CL.shade : k < 2 + f ? CL.lit : k % 3 === 1 ? CL.shade : CL.main;
+      im.set(x, y, y === hem && c === CL.main ? CL.lit : c);
+    }
+  }
 }
 
 function topLayer(kind: 'tunic' | 'vest' | 'robe', b: BodyType, p: Pose): Img {
   const im = new Img(24, 32);
   const g = geo(b);
+  const y0 = 14 + p.bob;
   const beltY = 19 + p.bob;
-  if (p.dir !== 'right') {
-    im.rect(g.t0, 14 + p.bob, g.t1, 21 + p.bob, CL.main);
-    im.rect(g.t0, 14 + p.bob, g.t0 + 1, 21 + p.bob, CL.lit);
-    im.rect(g.t1 - 1, 14 + p.bob, g.t1, 21 + p.bob, CL.shade);
-    im.rect(g.t0, 20 + p.bob, g.t1, 21 + p.bob, CL.shade);
-    if (kind === 'tunic' || kind === 'robe') {
-      for (const [i, x0] of [g.armL, g.armR].entries()) {
-        const dy = p.armDy[i as 0 | 1];
-        im.rect(x0, 15 + p.bob + dy, x0 + 1, 19 + p.bob + dy, i === 0 ? CL.lit : CL.shade);
+  const side = p.dir === 'right';
+  const x0 = side ? g.pt0 : g.t0;
+  const x1 = side ? g.pt1 : g.t1;
+  const sleeves = kind !== 'vest';
+  // The trunk: lit from the left, a soft fold under the chest, shade down the right.
+  im.rect(x0, y0, x1, y0 + 7, CL.main);
+  im.rect(x0 + 1, y0, x0 + 2, y0 + 4, CL.lit);
+  im.rect(x1 - 1, y0, x1, y0 + 7, CL.shade);
+  im.set(x0 + 4, y0 + 3, CL.shade);
+  im.set(x0 + 5, y0 + 4, CL.shade);
+  im.rect(x0, y0 + 7, x1, y0 + 7, CL.shade);
+  if (!side) {
+    if (sleeves) {
+      // A crease where each sleeve meets the body, and a cuff at the wrist.
+      im.rect(x0, y0 + 2, x0, y0 + 5, CL.shade);
+      for (const [i, ax] of [g.armL, g.armR].entries()) {
+        const ay = ARM_TOP + p.bob + p.armDy[i as 0 | 1];
+        im.rect(ax, ay, ax + 1, ay + 4, i === 0 ? CL.main : CL.shade);
+        if (i === 0) im.rect(ax, ay, ax, ay + 3, CL.lit);
+        else im.set(ax, ay, CL.main);
+        im.rect(ax, ay + 4, ax + 1, ay + 4, i === 0 ? CL.shade : CL.main);
       }
-      im.rect(g.t0, beltY, g.t1, beltY, DARK);
-      im.set(11, beltY, BUCKLE);
-      im.set(12, beltY, BUCKLE);
-    } else {
-      // vest: open at the neck, bare arms, short hem
-      im.rect(g.t0, 21 + p.bob, g.t1, 21 + p.bob, null);
-      if (p.dir === 'down') im.rect(10, 14 + p.bob, 13, 16 + p.bob, null);
-      im.rect(g.t0 + 3, 17 + p.bob, g.t0 + 3, 19 + p.bob, DARK);
     }
-  } else {
-    im.rect(g.pt0, 14 + p.bob, g.pt1, 21 + p.bob, CL.main);
-    im.rect(g.pt0, 14 + p.bob, g.pt0 + 1, 21 + p.bob, CL.lit);
-    im.rect(g.pt1 - 1, 14 + p.bob, g.pt1, 21 + p.bob, CL.shade);
-    im.rect(g.pt0, 20 + p.bob, g.pt1, 21 + p.bob, CL.shade);
-    if (kind === 'tunic' || kind === 'robe') {
-      im.rect(10 + p.armDx, 15 + p.bob, 12 + p.armDx, 19 + p.bob, CL.lit);
-      im.rect(g.pt0, beltY, g.pt1, beltY, DARK);
-    } else {
-      im.rect(g.pt0, 21 + p.bob, g.pt1, 21 + p.bob, null);
+    if (p.dir === 'down') {
+      if (kind === 'vest') {
+        // Open at the neck, with turned lapels, over a bare chest.
+        im.rect(10, y0, 13, y0 + 1, null);
+        im.rect(11, y0 + 2, 12, y0 + 3, null);
+        im.set(9, y0, CL.hi);
+        im.set(10, y0 + 2, CL.hi);
+        im.set(14, y0, CL.lit);
+        im.set(13, y0 + 2, CL.lit);
+        im.rect(11, y0 + 4, 11, y0 + 6, CL.shade);
+      } else {
+        im.rect(11, y0, 12, y0, null);
+        im.set(10, y0, CL.hi);
+        im.set(13, y0, CL.lit);
+        if (kind === 'robe') im.rect(11, y0 + 1, 12, y0 + 7, CL.hi);
+        else im.set(11, y0 + 1, CL.shade);
+      }
     }
+  } else if (sleeves) {
+    sideArm(p, (x, y, t) => {
+      if (t > 0.72) return;
+      im.rect(x, y, x + 2, y, CL.lit);
+      im.set(x + 2, y, CL.shade);
+      im.set(x, y, t === 0 ? CL.lit : CL.main);
+    });
+  }
+  if (kind === 'vest') im.rect(x0, y0 + 7, x1, y0 + 7, null);
+  else {
+    // The belt runs under the near arm in profile.
+    for (let x = x0; x <= x1; x++) {
+      const underArm = side && x >= 10 + p.armDx && x <= 12 + p.armDx;
+      if (!underArm) im.set(x, beltY, x < x0 + 3 ? LEATHER.main : LEATHER.dark);
+    }
+    if (!side && p.dir === 'down') im.rect(11, beltY, 12, beltY, BUCKLE);
   }
   if (kind === 'robe') robeSkirt(im, b, p);
   return im;
 }
 
-/** The robe's long skirt: flares from the waist to just above the boots. */
+/** The robe's long skirt: flares from the waist to just above the boots, with a trimmed hem. */
 function robeSkirt(im: Img, b: BodyType, p: Pose): void {
   const g = geo(b);
-  const x0 = p.dir === 'right' ? g.pt0 : g.t0;
-  const x1 = p.dir === 'right' ? g.pt1 : g.t1;
-  const top = 22 + p.bob;
-  const bottom = Math.max(top, 25);
-  im.rect(x0, top, x1, bottom, CL.main);
-  im.rect(x0, top, x0 + 1, bottom, CL.lit);
-  im.rect(x1 - 1, top, x1, bottom, CL.shade);
-  im.rect(x0, bottom, x1, bottom, CL.shade);
+  const side = p.dir === 'right';
+  const x0 = side ? g.pt0 : g.t0;
+  const x1 = side ? g.pt1 : g.t1;
+  const top = 21 + p.bob;
+  const hem = Math.max(top + 1, 26);
+  for (let y = top; y <= hem; y++) {
+    const f = y >= hem - 2 ? 1 : 0;
+    im.rect(x0 - f, y, x1 + f, y, CL.main);
+    im.rect(x0 - f, y, x0 + 1 - f, y, CL.lit);
+    im.rect(x1 - 1 + f, y, x1 + f, y, CL.shade);
+    if (y > top) im.set(x0 + 3, y, CL.shade);
+    if (y > top + 1) im.set(x1 - 3, y, CL.shade);
+  }
+  im.rect(x0 - 1, hem, x1 + 1, hem, CL.lit);
+  im.rect(x1, hem, x1 + 1, hem, CL.main);
+  if (p.dir === 'down') im.rect(11, top, 12, hem, CL.hi);
 }
 
 type HairKind = 'short' | 'long' | 'ponytail' | 'curly' | 'bun';
+
+/** What each baked style adds to the shared cap (`stamps.ts`), drawn with the head at rest. */
+function hairExtra(kind: HairKind, dir: Pose['dir'], im: Img): void {
+  const back = dir === 'up';
+  if (dir === 'right') {
+    if (kind === 'long') {
+      im.rect(7, 8, 10, 18, CL.main);
+      im.rect(7, 9, 7, 15, CL.lit);
+      im.rect(10, 10, 10, 18, CL.shade);
+      im.rect(8, 12, 8, 17, CL.shade);
+      im.set(7, 18, null);
+    } else if (kind === 'curly') {
+      for (const [x, y] of CURLS_SIDE) curl(im, x, y);
+    } else if (kind === 'ponytail') {
+      im.rect(6, 8, 7, 14, CL.main);
+      im.rect(6, 9, 6, 12, CL.lit);
+      im.rect(7, 11, 7, 15, CL.shade);
+      im.rect(7, 7, 8, 7, CL.hi);
+    } else if (kind === 'bun') {
+      im.rect(8, 3, 11, 5, CL.main);
+      im.rect(8, 3, 9, 3, CL.lit);
+      im.rect(11, 4, 11, 5, CL.shade);
+      im.rect(9, 5, 11, 5, CL.shade);
+    }
+    return;
+  }
+  if (kind === 'long') {
+    if (back) {
+      im.rect(7, 12, 16, 18, CL.main);
+      im.rect(8, 19, 15, 19, CL.shade);
+      im.rect(15, 12, 16, 18, CL.shade);
+      for (const x of [9, 12]) im.rect(x, 13, x, 18, CL.shade);
+      im.rect(8, 9, 8, 15, CL.lit);
+    }
+    im.rect(6, 8, 7, 17, CL.main);
+    im.rect(6, 9, 6, 14, CL.lit);
+    im.rect(16, 8, 17, 17, CL.shade);
+    im.set(17, 10, CL.main);
+    im.set(17, 11, CL.main);
+    im.set(7, 18, CL.shade);
+    im.set(16, 18, CL.shade);
+  } else if (kind === 'curly') {
+    for (const [x, y] of back ? CURLS_BACK : CURLS_FRONT) curl(im, x, y);
+  } else if (kind === 'ponytail') {
+    if (back) {
+      im.rect(10, 11, 13, 11, CL.hi);
+      im.rect(10, 12, 13, 16, CL.main);
+      im.rect(10, 12, 10, 14, CL.lit);
+      im.rect(13, 12, 13, 16, CL.shade);
+      im.rect(11, 17, 12, 18, CL.shade);
+      im.rect(12, 13, 12, 15, CL.shade);
+    } else {
+      im.rect(17, 8, 18, 11, CL.main);
+      im.rect(18, 9, 18, 12, CL.shade);
+      im.set(17, 7, CL.hi);
+    }
+  } else if (kind === 'bun') {
+    im.rect(10, 3, 13, 4, CL.main);
+    im.rect(10, 3, 11, 3, CL.lit);
+    im.rect(13, 3, 13, 4, CL.shade);
+    im.rect(11, 5, 13, 5, CL.shade);
+  }
+}
+
+/** One curl: a two by two lock, lit at its top left and dark at its bottom right. */
+function curl(im: Img, x: number, y: number): void {
+  im.rect(x, y, x + 1, y + 1, CL.main);
+  im.set(x, y, CL.lit);
+  im.set(x + 1, y + 1, CL.shade);
+}
+const CURLS_FRONT = [
+  [8, 3],
+  [11, 3],
+  [14, 4],
+  [6, 5],
+  [9, 5],
+  [12, 5],
+  [15, 6],
+  [6, 8],
+  [16, 8],
+  [8, 7],
+  [13, 7],
+  [6, 10],
+  [16, 10],
+] as const;
+const CURLS_BACK = [
+  ...CURLS_FRONT,
+  [10, 8],
+  [8, 9],
+  [12, 10],
+  [14, 9],
+  [9, 12],
+  [14, 12],
+  [11, 12],
+] as const;
+const CURLS_SIDE = [
+  [8, 3],
+  [11, 3],
+  [14, 4],
+  [6, 5],
+  [9, 5],
+  [12, 5],
+  [15, 6],
+  [6, 8],
+  [9, 8],
+  [7, 10],
+  [9, 11],
+] as const;
+
 function hairLayer(kind: HairKind, p: Pose): Img {
   const im = new Img(24, 32);
-  const top = 5 + p.bob;
-  const bottom = 13 + p.bob;
-  if (p.dir !== 'right') {
-    const back = p.dir === 'up';
-    const cap = back ? bottom - 1 : top + 2;
-    im.rect(7, top, 16, cap, CL.main);
-    im.rect(7, top, 16, top, CL.lit);
-    im.rect(15, top + 1, 16, cap, CL.shade);
-    if (!back) {
-      im.rect(7, top, 7, top + 4, CL.main);
-      im.rect(16, top, 16, top + 4, CL.shade);
-    }
-    if (kind === 'long') {
-      const to = 19 + p.bob;
-      im.rect(6, top + 2, 7, to, CL.main);
-      im.rect(16, top + 2, 17, to, CL.shade);
-      if (back) im.rect(7, bottom, 16, to, CL.main);
-      if (back) im.rect(15, bottom, 16, to, CL.shade);
-    } else if (kind === 'curly') {
-      im.rect(6, top - 1, 17, top + 5, CL.main);
-      im.rect(6, top - 1, 17, top - 1, CL.lit);
-      im.rect(16, top, 17, top + 5, CL.shade);
-      if (back) im.rect(6, top, 17, bottom, CL.main);
-      if (back) im.rect(16, top, 17, bottom, CL.shade);
-      for (const [x, y] of [
-        [8, top + 1],
-        [12, top],
-        [14, top + 2],
-        [9, top + 4],
-      ] as const)
-        im.set(x, y, CL.lit);
-    } else if (kind === 'ponytail') {
-      if (back) {
-        im.rect(11, bottom - 1, 12, 17 + p.bob, CL.main);
-        im.rect(12, bottom, 12, 17 + p.bob, CL.shade);
-      } else {
-        im.rect(17, top + 3, 17, top + 7, CL.shade);
-      }
-    } else if (kind === 'bun') {
-      im.rect(10, top - 2, 13, top - 1, CL.main);
-      im.rect(10, top - 2, 11, top - 2, CL.lit);
-    }
-  } else {
-    im.rect(8, top, 16, top + 2, CL.main);
-    im.rect(8, top, 16, top, CL.lit);
-    im.rect(8, top, 10, top + 7, CL.main);
-    im.rect(8, top + 7, 9, top + 8, CL.shade);
-    if (kind === 'long') im.rect(7, top + 2, 10, 19 + p.bob, CL.main);
-    else if (kind === 'curly') {
-      im.rect(7, top - 1, 15, top + 3, CL.main);
-      im.rect(7, top - 1, 15, top - 1, CL.lit);
-      im.rect(7, top, 11, top + 7, CL.main);
-    } else if (kind === 'ponytail') {
-      im.rect(6, top + 3, 7, top + 9, CL.shade);
-      im.rect(7, top + 2, 7, top + 3, CL.main);
-    } else if (kind === 'bun') {
-      im.rect(9, top - 2, 12, top - 1, CL.main);
-    }
-  }
-  return im;
+  const paint = (px: Stamp): void => {
+    for (const [x, y, slot] of px[p.dir]) im.set(x, y, slot);
+  };
+  paint(CAP);
+  if (kind !== 'bun') paint(CROWN);
+  hairExtra(kind, p.dir, im);
+  return shifted(im, 0, p.bob);
 }
 
 // Item colors are fixed palette entries: 28 to 31 metal, 44 to 47 ochre wood, 26 and 27 violet, 17 and 18 stone, 22 ember.
@@ -275,7 +422,12 @@ function bladeLayer(b: BodyType, p: Pose, len: number, wood: boolean): Img {
   const side = p.dir === 'right';
   const cx = side ? hx + 1 : hx + 2;
   const up = p.stance === 'windup' || (p.stance === 'hurt' && !side);
-  im.rect(cx - 1, hy, cx + 1, hy, 2);
+  // The guard, across the grip.
+  if (side && p.stance === 'strike') im.rect(cx, hy - 1, cx, hy + 2, WOOD.main);
+  else {
+    im.rect(cx - 1, hy, cx + 1, hy, WOOD.main);
+    im.set(cx - 1, hy, WOOD.lit);
+  }
   const blade = (x: number, y: number, last: boolean): void =>
     im.set(x, y, wood ? (last ? WOOD.lit : WOOD.main) : last ? METAL.tip : METAL.blade);
   const edge = wood ? WOOD.shade : METAL.edge;
@@ -284,12 +436,16 @@ function bladeLayer(b: BodyType, p: Pose, len: number, wood: boolean): Img {
     im.rect(cx + 1, hy + 1, cx + len - 1, hy + 1, edge);
   } else if (side && p.stance === 'recover') {
     const n = Math.max(2, len - 2);
-    for (let i = 1; i <= n; i++) blade(cx + i, hy + i - 1, i === n);
+    for (let i = 1; i <= n; i++) {
+      blade(cx + i, hy + i - 1, i === n);
+      if (i < n) im.set(cx + i, hy + i, edge);
+    }
   } else if (up) {
     for (let i = 1; i <= len; i++) blade(cx, hy - i, i === len);
+    im.rect(cx + 1, hy - len + 1, cx + 1, hy - 1, edge);
   } else {
     for (let i = 1; i <= len; i++) blade(cx, hy + i, i === len);
-    im.rect(cx + 1, hy + 2, cx + 1, hy + len - 1, edge);
+    im.rect(cx + 1, hy + 1, cx + 1, hy + len - 1, edge);
   }
   return im;
 }
@@ -310,8 +466,14 @@ function staffLayer(b: BodyType, p: Pose): Img {
   im.rect(cx, hy - 7, cx, hy + 3, WOOD.main);
   im.rect(cx, hy - 3, cx, hy - 1, WOOD.lit);
   im.rect(cx, hy + 1, cx, hy + 3, WOOD.shade);
-  im.rect(cx - 1, hy - 9, cx + 1, hy - 8, 26);
-  im.set(cx, hy - 8, 27);
+  // A round gem held in a bronze claw.
+  im.rect(cx - 1, hy - 10, cx + 1, hy - 8, 26);
+  im.set(cx + 1, hy - 8, 25);
+  im.set(cx + 1, hy - 9, 25);
+  im.set(cx - 1, hy - 10, 27);
+  im.set(cx, hy - 10, 27);
+  im.set(cx - 1, hy - 7, WOOD.lit);
+  im.set(cx + 1, hy - 7, WOOD.shade);
   return im;
 }
 
@@ -504,12 +666,20 @@ function shieldLayer(b: BodyType, p: Pose): Img {
   const [hx, hy] = hands(b, p).off;
   if (p.dir === 'right') {
     // Strapped to the far arm: only the rim shows behind the torso.
-    im.rect(hx, hy - 3, hx + 1, hy + 3, METAL.edge);
-    im.rect(hx, hy - 2, hx, hy + 2, 18);
+    im.rect(hx, hy - 3, hx + 1, hy + 3, METAL.blade);
+    im.rect(hx + 1, hy - 2, hx + 1, hy + 4, METAL.edge);
+    im.rect(hx, hy - 3, hx, hy - 1, METAL.tip);
   } else {
-    im.rect(hx - 3, hy - 5, hx, hy, METAL.edge);
-    im.rect(hx - 2, hy - 4, hx - 1, hy - 1, 18);
-    im.set(hx - 2, hy - 3, 22);
+    // A heater shield: a steel rim, a blue field and a gold boss.
+    im.rect(hx - 3, hy - 5, hx, hy - 1, METAL.edge);
+    im.rect(hx - 3, hy - 5, hx, hy - 5, METAL.blade);
+    im.rect(hx - 3, hy - 5, hx - 3, hy - 1, METAL.blade);
+    im.set(hx - 3, hy - 5, METAL.tip);
+    im.rect(hx - 2, hy - 4, hx - 1, hy - 1, 13);
+    im.set(hx - 2, hy - 4, 14);
+    im.rect(hx - 2, hy - 3, hx - 1, hy - 3, 46);
+    im.set(hx - 1, hy - 3, 45);
+    im.rect(hx - 2, hy, hx - 1, hy, METAL.edge);
   }
   return im;
 }

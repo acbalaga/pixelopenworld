@@ -113,3 +113,13 @@ export const RAMPS: readonly Ramp[] = [
 
 /** The ramp in which every palette index sits, for review tooling. */
 export const ALL_RAMPS: readonly Ramp[] = [NEUTRALS, ...RAMPS];
+
+/**
+ * The outline tone for the lit side of a shape: the darkest step of the ramp the pixel beside it
+ * belongs to. It keeps the silhouette closed while the light edge stays softer than the near-black
+ * on the shaded side. Every ramp is four steps wide, so the step is found by its position.
+ */
+export function litOutline(index: number): number {
+  if (index < 4) return index >= 2 ? 1 : 0;
+  return index - (index % 4);
+}
