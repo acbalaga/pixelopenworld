@@ -3,6 +3,7 @@ import { addStack, sameStack, stackSize } from './stacks';
 import { fitStorage, freeSlots, layoutStorage, putAway } from './storage';
 
 export { addStack, sameStack, stackSize };
+import { COMBAT } from '../content/balance/combat';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { WEAPONS } from '../content/combat/attacks';
 import { ITEMS } from '../content/items';
@@ -28,6 +29,7 @@ import { addXp, pointsOf, recomputePools, xpToNext } from './skills';
 import { SKILLS_BALANCE } from '../content/balance/skills';
 import { applyStatus, clearStatus, statusesOf } from './statuses';
 import { feedCreature } from './creatureFeed';
+import { inFight } from './fight';
 import { useGadget } from './gadgets';
 import type { Inventory, ItemStack, SimState, Storage } from './state';
 import { activeMods, applyMods, modPct, stackMods } from './mods';
@@ -412,7 +414,18 @@ export function useBagItem(state: SimState, who: EntityId, slot: number): boolea
   return true;
 }
 
-/** Eats food from a bag slot: restores pools and starts a Fed buff that replaces any other. */
+/** Ticks until `who` can eat or drink again. 0 outside a fight (`COMBAT.mealGap`). */
+export function mealWait(state: SimState, who: EntityId): number {
+  const last = state.ate?.[who];
+  if (last === undefined || !inFight(state, who)) return 0;
+  return Math.max(0, last + COMBAT.mealGap - state.tick);
+}
+
+/**
+ * Eats food from a bag slot: restores pools and starts a Fed buff that replaces any other. Too soon
+ * after the last one in a fight, nothing is used up and the avatar is told. True when the slot held
+ * food, used or not.
+ */
 export function eat(state: SimState, who: EntityId, slot: number): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   const pools = getComp(state.entities, who, 'pools');
@@ -420,6 +433,11 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   const food = stack ? ITEMS[stack.item]?.food : undefined;
   if (!inv || !pools || !stack || !food) return false;
   if (getComp(state.entities, who, 'fighter')?.state === 'dead') return false;
+  if (mealWait(state, who) > 0) {
+    emit(state.events, { type: 'denied', id: who, reason: 'meal' });
+    return true;
+  }
+  (state.ate ??= {})[who] = state.tick;
   const item = stack.item;
   stack.qty--;
   if (stack.qty === 0) inv.slots[slot] = null;

@@ -15,8 +15,8 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Ember Bolt lands from outside its reach now that a cast is never lost (POW-M8-21): about 53 s against a 60 to 90 s band, as with a bow.',
   'stone|creature.hollowhorn':
     'Stone Fist staggers it on nearly every cast now that a cast is never lost (POW-M8-21): about 56 s against a 60 to 90 s band, level with the maul.',
-  'ember|creature.veiled_stag':
-    'About 178 s against a 180 to 300 s band, a second past the give. Ember lands every bolt since POW-M8-21.',
+  'unarmed|creature.veiled_stag':
+    'About 171 s against a 180 to 300 s band. A perfect dodge pays its Stamina back (POW-M8-23), and the wraps spend all of it on blows.',
   'unarmed|creature.bramble_boar':
     'A boar gives ground before it charges (POW-M8-22) and wraps reach only a step, so part of the fight is spent closing in: about 9.0 s against a 4 to 8 s band.',
   'archery|creature.razorbeak':

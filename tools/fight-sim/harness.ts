@@ -7,7 +7,7 @@ import { spawnBoss } from '../../src/sim/systems/boss';
 import { query } from '../../src/sim/kernel/entities';
 import { applyStep } from '../../src/sim/systems/spawner';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
-import { equip, give } from '../../src/sim/items';
+import { equip, give, mealWait } from '../../src/sim/items';
 import { giveAmmo } from '../../src/sim/quiver';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { Direction } from '../../src/sim/kernel/fixed';
@@ -385,8 +385,13 @@ export function runScript(o: ScriptOptions): ScriptResult {
     if (i % 15 === 0 || s.entities.comps.fighter[me]?.lock !== foe)
       cmds.push({ type: 'lock', x: Math.round(fp.x), y: Math.round(fp.y - 6) });
     // Drink a Focus potion when a spell is wanted and Focus has run out, as a mage does.
+    // Food and potions share one wait in a fight (`COMBAT.mealGap`), and bread comes first when hurt.
+    const hungry = pools.hp < 40;
+    const canEat = mealWait(s, me) === 0;
     if (
       potion &&
+      canEat &&
+      !hungry &&
       i % 20 === 0 &&
       pools.foc < Math.min(...spells.map((id) => TECHNIQUES[id]?.cost?.amount ?? 0))
     ) {
@@ -397,7 +402,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
       }
     }
     // Eat when hurt, the way a player does, from a pack of bread.
-    if (pools.hp < 40 && i % 30 === 0) {
+    if (hungry && canEat) {
       const slot = s.entities.comps.inventory[me]!.slots.findIndex((x) => x?.item === FOOD);
       if (slot >= 0) {
         cmds.push({ type: 'use', slot });

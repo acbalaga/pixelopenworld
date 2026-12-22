@@ -619,6 +619,8 @@ Scope: defects only.
 - Save size check against the budget.
 - Content counts against design/10 and design/14 (items added in M8, Trials, Paths, techniques).
 - Every fight-sim report for tiers 2 to 4 re-run with the final gear.
+- Tier 3 bosses fall too fast to a character in tier 3 gear (audit choice 4, owner decision 2026-12-23: tune them here, once, with the final gear). Raise them into their fight-sim bands.
+- The workshop's pay, 2,212 coin an hour by hand, checked again with Ironvale's materials in (audit choice 3).
 
 Acceptance: ledger at budget for each region. Soak shows no memory growth and no plausibility flags. Save size reported and within the trajectory for 500 KB at 200 hours. Content counts reported. Fight-sim inside targets. `npm run verify` passes.
 
@@ -708,3 +710,42 @@ Scope:
 This is a balance change: the PR carries fight-sim, tier 3, tactics and patrol numbers before and after.
 
 Acceptance: a test per behavior. Unlisted fight-sim deviations stay at 0. Routines and Patrol stay below play by hand in every row. `npm run verify` passes.
+
+---
+
+### POW-M8-23 One meal every 3 seconds, and a perfect dodge worth timing
+
+Size: S Depends: POW-M8-22 (owner decision 2026-12-23: "All as suggested") Status: READY
+Refs: `docs/ops/mechanics-audit-2026-12.md` (findings 9 and 12, choices 1 and 2), design/04-combat, `src/sim/items.ts` `eat`, `src/content/balance/combat.ts`
+
+Goal: healing in a fight is a choice of when, and good timing pays.
+
+Scope:
+
+- In a fight, food and potions share one wait of `COMBAT.mealGap` ticks (3 seconds). A press too soon uses nothing up and says so. The quick slot dims while it waits. Outside a fight there is no wait. Not saved.
+- Tactics skips its eat and drink rules during the wait.
+- A dodge is perfect only when it starts in the last 3 of the 5 ticks its cover stops a blow. It gives back the Stamina it cost, once per dodge. Light Feet still adds 2 ticks to the window and the cover.
+
+This is a balance change: the PR carries fight-sim, first cave and tactics numbers before and after.
+
+Acceptance: a test per rule. Unlisted fight-sim deviations stay at 0 and the first cave stays in its bands. `npm run verify` passes.
+
+---
+
+### POW-M8-24 Farms and pens pay like other work
+
+Size: S Depends: POW-M7-17 (owner decision 2026-12-23: "All as suggested") Status: READY
+Refs: `docs/ops/mechanics-audit-2026-12.md` (finding 13, choice 3), `src/content/balance/farming.ts`, `src/content/husbandry/animals.ts`, `reports/automation-vs-manual.md`
+
+Goal: four plots, or one full pen, net 50 to 120 coin an hour by hand, near foraging and fishing.
+
+Scope:
+
+- A harvest gives more units, by the crop's tier. A cheap crop comes in bulk, a dear one in fewer units. Coin values and seed prices do not change, so no recipe or shop price moves.
+- An animal gives a batch at a time (a clutch of eggs, a fleece).
+- The save checks allow the new amounts.
+- The workshop stays as it is until Ironvale's materials are in (POW-M8-10 part C).
+
+This is a balance change: the PR carries the hand and Routine rates before and after.
+
+Acceptance: a test that every crop but flax, and every animal, pays 50 to 120 an hour. Routines and Patrol stay below play by hand in every row. `npm run verify` passes.

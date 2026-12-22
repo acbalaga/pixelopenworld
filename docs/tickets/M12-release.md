@@ -19,7 +19,7 @@ Size: L Depends: M12-01 Status: DRAFT
 Refs: design/09-ui-ux (Accessibility)
 
 Goal: every item in the accessibility section is true.
-Scope: audit each line. Colorblind presets checked with simulation screenshots. Screen-reader walkthrough of all Menu and dialogue UI. Flash audit. Captions for meaningful sounds. Assist options verified. Help text documents what is and is not accessible.
+Scope: audit each line. Colorblind presets checked with simulation screenshots. Screen-reader walkthrough of all Menu and dialogue UI. Flash audit. Captions for meaningful sounds. The assist options of design/04-combat (longer telegraphs, auto-dodge on the first hit of a fight, slower enemies, stronger aim assist) do not exist yet: build them here, all off by default and none flagged (audit choice 6, owner decision 2026-12-23). Help text documents what is and is not accessible.
 Acceptance: a checklist in the PR with evidence per item. Zero information conveyed by color alone (audit list).
 
 ### POW-M12-03 Balance pass

@@ -280,7 +280,7 @@ import { ITEM_STRINGS } from '../content/strings/items';
 import { NODES } from '../content/items/recipes';
 import { dollWithGear } from '../render/gearDoll';
 import { madeItems } from '../sim/ledger';
-import { addItem, newInventory } from '../sim/items';
+import { addItem, mealWait, newInventory } from '../sim/items';
 import type { Command } from '../sim/kernel/commands';
 import { cardinalOf } from '../sim/combat/fighter';
 import { hasShield } from '../sim/combat/guard';
@@ -2883,6 +2883,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   skill: W_STR.deniedSkill,
                   locked: W_STR.deniedLocked,
                   ammo: W_STR.deniedAmmo,
+                  meal: W_STR.deniedMeal,
                 }[e.reason],
                 `denied.${e.reason}`,
               );
@@ -3903,7 +3904,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               w: Math.round(r.w * k),
               h: Math.round(r.h * k),
             };
-            const cooling = slot !== undefined && (afight.cooldowns[slot] ?? 0) > 0;
+            // The quick slot dims while the last meal goes down, as a technique does on cooldown.
+            const cooling =
+              (slot !== undefined && (afight.cooldowns[slot] ?? 0) > 0) ||
+              (id === 'quick' && !!ITEMS[quickNow as string]?.food && mealWait(state, who) > 0);
             const iconId =
               slot !== undefined
                 ? TECHNIQUES[afight.slots[slot] as string]?.icon

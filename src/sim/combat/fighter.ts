@@ -265,8 +265,15 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
       f.state === 'dodge' &&
       state.tick - f.dodgeStart <=
         C.dodge.perfectWindow + modAdd(activeMods(state, dst), 'perfectWindow')
-    )
+    ) {
       emit(state.events, { type: 'perfectDodge', id: dst, src: h.src });
+      // Good timing pays the dodge back, once however many blows it slips.
+      const back = state.dodgeSpent?.[dst] ?? 0;
+      if (back > 0) {
+        pools.sta = Math.min(pools.staMax, pools.sta + back);
+        state.dodgeSpent![dst] = 0;
+      }
+    }
     return;
   }
 

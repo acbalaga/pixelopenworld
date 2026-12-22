@@ -837,6 +837,7 @@ export const UI_STRINGS = {
       'Your skill is too low for this. If you are stuck, travel to a Waystone from the map.',
     deniedLocked: 'Cannot do that now.',
     deniedAmmo: 'The quiver is empty.',
+    deniedMeal: 'Still swallowing the last one.',
     coin: '{n} coin',
     gate: 'A gate rattles open.',
     waystone: 'The Waystone hums. You will wake here.',

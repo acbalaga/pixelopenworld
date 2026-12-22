@@ -13,6 +13,7 @@ import { dungeonOfRoom } from '../../content/world/dungeons';
 import { roomAt } from '../../content/world/rooms';
 import type { TacticRule } from '../automationState';
 import { centerPx } from '../combat/fighter';
+import { mealWait } from '../items';
 import type { Command } from '../kernel/commands';
 import { query, type EntityId } from '../kernel/entities';
 import type { Direction } from '../kernel/fixed';
@@ -235,7 +236,7 @@ export function decide(
         ];
       }
       case 'eat': {
-        if (tick - memory.lastUse < USE_GAP) return null;
+        if (tick - memory.lastUse < USE_GAP || mealWait(state, who) > 0) return null;
         const k = bagBest((it) => ITEMS[it]?.food?.hp ?? 0);
         if (k < 0) return null;
         memory.lastUse = tick;
@@ -245,7 +246,7 @@ export function decide(
         ];
       }
       case 'drink': {
-        if (tick - memory.lastUse < USE_GAP) return null;
+        if (tick - memory.lastUse < USE_GAP || mealWait(state, who) > 0) return null;
         const k = bagBest((it) => {
           const food = ITEMS[it]?.food;
           return food && food.hp === 0 ? food.foc : 0;
