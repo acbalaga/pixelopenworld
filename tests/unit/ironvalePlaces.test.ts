@@ -51,7 +51,8 @@ describe('Ironvale points of interest (POW-M8-08C2)', () => {
   });
 
   it('stand each on open ground', () => {
-    for (const p of IRONVALE_POIS) expect.soft(open(p.x, p.y), `${p.id} at ${p.x}, ${p.y}`).toBe(true);
+    for (const p of IRONVALE_POIS)
+      expect.soft(open(p.x, p.y), `${p.id} at ${p.x}, ${p.y}`).toBe(true);
   });
 });
 

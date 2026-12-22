@@ -104,8 +104,7 @@ export function gatherSweep(
   const out = sweepFor(def, tier);
   // Hand Miner widens the sweet window on veins (POW-M8-09 part D), never past the sweep's end.
   const wider = modAdd(pathMods(state, who), 'sweetWindowTicks', def.tag);
-  if (wider > 0)
-    out.sweep.sweetTo = Math.min(out.sweep.ticks - 1, out.sweep.sweetTo + wider);
+  if (wider > 0) out.sweep.sweetTo = Math.min(out.sweep.ticks - 1, out.sweep.sweetTo + wider);
   return { ...out, def };
 }
 

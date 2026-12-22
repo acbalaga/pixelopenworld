@@ -169,7 +169,7 @@ function countInFight(state: SimState, who: EntityId, t: Tracked): void {
     }
   }
   p.n++;
-  finish(t, o.count);
+  finish(t, 'count' in o ? o.count : 1);
 }
 
 /**

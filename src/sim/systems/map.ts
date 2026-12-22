@@ -77,9 +77,7 @@ export function mapSystem(state: SimState): void {
     // Fogwalker: the canopy no longer shortens the map's reach (POW-M8-09 part D).
     const clear = modAdd(pathMods(state, who), 'canopyReveal') > 0;
     const r =
-      !clear && underCanopy(state, tx, ty)
-        ? Math.max(1, full - MAP_BALANCE.canopyRadiusCut)
-        : full;
+      !clear && underCanopy(state, tx, ty) ? Math.max(1, full - MAP_BALANCE.canopyRadiusCut) : full;
     const was = last.get(state);
     if (was && was.bx === bx && was.by === by && was.r === r && was.region === region) continue;
     last.set(state, { bx, by, r, region });

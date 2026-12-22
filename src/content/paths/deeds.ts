@@ -130,7 +130,11 @@ const LIST: readonly DeedDef[] = [
   },
   // The M8 Paths (POW-M8-09 part D, design/14 section 6).
   watch('deed.sail_ticks', 'sailing'),
-  { id: 'deed.cutters', kind: 'count', on: { type: 'boatBuilt', by: 'who', is: { tier: 'cutter' } } },
+  {
+    id: 'deed.cutters',
+    kind: 'count',
+    on: { type: 'boatBuilt', by: 'who', is: { tier: 'cutter' } },
+  },
   watch('deed.mine_bottoms', 'mineBottom', 'distinct'),
   watch('deed.lowest_tides', 'lowestTide', 'distinct'),
   watch('deed.storm_ticks', 'stormOutdoors'),

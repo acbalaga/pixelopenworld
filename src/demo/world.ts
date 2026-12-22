@@ -250,7 +250,6 @@ import { TIME } from '../content/balance/time';
 import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
-import { pathMods } from '../sim/mods';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
 import { berthTile } from '../sim/boats';

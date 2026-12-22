@@ -197,7 +197,13 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     skill: 'skill.tide',
     threshold: 50,
     giver: 'npc.ebb',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.tide_bubble', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.tide_bubble',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'The tide holds what it takes. Hold three foes in a bubble in one fight, and the sea will know your name.',
     hint: 'Sister Ebb wants three bubbles raised in one fight.',
@@ -241,7 +247,13 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     skill: 'skill.polearms',
     threshold: 50,
     giver: 'npc.halvard',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.polearms_vault', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.polearms_vault',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'A spear is a way over things as well as through them. Vault three times in one fight and land on your feet.',
     hint: 'Halvard wants three vaults in one fight.',
@@ -252,7 +264,13 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     skill: 'skill.unarmed',
     threshold: 50,
     giver: 'npc.brannagh',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.unarmed_counter_grip', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.unarmed_counter_grip',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'Catch the blow and keep it. Three counter grips in one fight, and you will never need a weapon on the quay.',
     hint: 'Brannagh wants three counter grips in one fight.',
@@ -263,7 +281,13 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     skill: 'skill.evasion',
     threshold: 50,
     giver: 'npc.sprat',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.evasion_riposte', count: 4, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.evasion_riposte',
+      count: 4,
+      inOneFight: true,
+    },
     intro:
       'Getting out of the way is half of it. Answering is the other half. Four ripostes in one fight.',
     hint: 'Sprat wants four ripostes in one fight.',
@@ -274,9 +298,14 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     skill: 'skill.athletics',
     threshold: 50,
     giver: 'npc.maren',
-    objective: { kind: 'reach', room: SR_MINIS[4].roomId('g3'), from: 'fixture.waystone', withinTicks: 150 * 30 },
+    objective: {
+      kind: 'reach',
+      room: SR_MINIS[4].roomId('g3'),
+      from: 'fixture.waystone',
+      withinTicks: 150 * 30,
+    },
     intro:
-      'The tower has a top. Touch the stone in the square and be in the Gull Tower\'s highest room in two and a half minutes.',
+      "The tower has a top. Touch the stone in the square and be in the Gull Tower's highest room in two and a half minutes.",
     hint: 'Maren wants a run from a Waystone to the top of the Gull Tower in two and a half minutes.',
     button: 'The top of the tower.',
     estMinutes: 15,

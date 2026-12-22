@@ -79,7 +79,8 @@ const WATCHERS: Readonly<Record<DeedWatch, Watcher>> = {
     for (const e of state.events.list) {
       if (e.type !== 'roomChanged' || e.who !== who) continue;
       const room = mineRoomsOf(region).find((r) => r.id === e.to);
-      if (room && room.level >= (deepest(region).get(room.mine) ?? Infinity)) name(d, id, room.mine);
+      if (room && room.level >= (deepest(region).get(room.mine) ?? Infinity))
+        name(d, id, room.mine);
     }
   },
   // Standing on dry flats (a tidal tile, not under water) in the hour about the week's lowest low.

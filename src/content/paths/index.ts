@@ -207,7 +207,7 @@ const LIST: readonly PathDef[] = [
     requires: { deeds: { 'deed.mossling_kills': B.pestward.kills } },
     gift: [{ stat: 'tierDamagePct', pct: B.pestward.tierDamagePct, arg: '1' }],
     opposite: 'path.mossfriend',
-  },  // The M8 Paths (POW-M8-09 part D, design/14 section 6): eight opposite pairs, none hidden.
+  }, // The M8 Paths (POW-M8-09 part D, design/14 section 6): eight opposite pairs, none hidden.
   {
     id: 'path.sea_legs',
     ...key('path.sea_legs'),

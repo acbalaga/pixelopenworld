@@ -149,12 +149,14 @@ export const PATH_STRINGS: Readonly<Record<string, string>> = {
   'path.bossbreaker.title': 'Bossbreaker',
   'path.bossbreaker.address': 'boss-breaker',
   'path.bossbreaker.gift': 'Boss telegraphs show a beat earlier.',
-  'path.bossbreaker.hint': 'The great bosses of the wood, the sea and the mountains, beaten in a fight.',
+  'path.bossbreaker.hint':
+    'The great bosses of the wood, the sea and the mountains, beaten in a fight.',
   'path.peacemaker.name': 'Peacemaker',
   'path.peacemaker.title': 'Peacemaker',
   'path.peacemaker.address': 'peacemaker',
   'path.peacemaker.gift': 'Friendship grows twice as fast with the people who keep creatures.',
-  'path.peacemaker.hint': 'The great bosses of the wood, the sea and the mountains, settled without a fight.',
+  'path.peacemaker.hint':
+    'The great bosses of the wood, the sea and the mountains, settled without a fight.',
   'path.strong_stroke.name': 'Strong Stroke',
   'path.strong_stroke.title': 'Strong Stroke',
   'path.strong_stroke.address': 'swimmer',

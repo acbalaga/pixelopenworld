@@ -111,7 +111,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.gull_feather_charm.name': 'Gull Feather',
   'item.gull_feather_charm.desc': 'A white feather with a grey tip. Wind finds it first.',
   'item.canary_pin.name': 'Canary Pin',
-  'item.canary_pin.desc': 'A small brass bird, worn at the collar. Miners say it sings before the air goes bad.',
+  'item.canary_pin.desc':
+    'A small brass bird, worn at the collar. Miners say it sings before the air goes bad.',
   'item.gilt_cart_plate.name': 'Gilt Cart Plate',
   'item.gilt_cart_plate.desc': 'A nameplate in gilt letters, made for a cart that runs on no map.',
   'item.miners_tag.name': "Miner's Tag",

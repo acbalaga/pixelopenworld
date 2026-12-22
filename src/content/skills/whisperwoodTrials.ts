@@ -274,7 +274,12 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
     skill: 'skill.stealth',
     threshold: 50,
     giver: 'npc.nightjar',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.stealth_pickpocket', count: 5 },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.stealth_pickpocket',
+      count: 5,
+    },
     intro:
       'Quiet feet are a start. Quiet hands are the rest. Lift five things from five belts that never feel you, and you have both.',
     hint: 'Nightjar wants five pockets picked.',
@@ -285,7 +290,13 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
     skill: 'skill.hexing',
     threshold: 50,
     giver: 'npc.ondine',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.hexing_echo', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.hexing_echo',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'A curse that answers itself is a curse worth knowing. Echo three hexes in one fight, and the wood will hear of it.',
     hint: 'Ondine wants three hexes echoed in one fight.',
@@ -296,7 +307,13 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
     skill: 'skill.mending',
     threshold: 50,
     giver: 'npc.liss',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.mending_cleanse', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.mending_cleanse',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'Mending is easy when nobody is hitting you. Cleanse three times in one fight, and keep your head while you do it.',
     hint: 'Liss wants three Cleanses in one fight.',
@@ -307,7 +324,13 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
     skill: 'skill.gale',
     threshold: 50,
     giver: 'npc.kestrel',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.gale_cyclone', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.gale_cyclone',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'The wind will do what you ask if you ask it hard enough. Raise three cyclones in one fight.',
     hint: 'Kestrel wants three cyclones in one fight.',
@@ -318,7 +341,13 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
     skill: 'skill.performance',
     threshold: 50,
     giver: 'npc.tansy',
-    objective: { kind: 'perform', action: 'technique', technique: 'technique.performance_rally', count: 3, inOneFight: true },
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.performance_rally',
+      count: 3,
+      inOneFight: true,
+    },
     intro:
       'A song in a tavern is one thing. A song in a fight is another. Rally three times in one fight and keep the tune.',
     hint: 'Tansy wants three rallies sung in one fight.',
