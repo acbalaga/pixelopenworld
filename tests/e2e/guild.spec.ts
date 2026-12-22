@@ -36,6 +36,8 @@ test('a hall post shows a stranger how to join, and a member the goals and the s
   const sheet = page.locator('.pow-guild .pow-part-sheet');
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText('Hearth and Home hall');
+  // A finger on the text scrolls the sheet, and does not reach the world behind it.
+  await expect(sheet).toHaveCSS('pointer-events', 'auto');
   await expect(sheet).toContainText('Joins by');
   await page.keyboard.press('Backquote');
   await shot(page, 'm5-08-hall-stranger');

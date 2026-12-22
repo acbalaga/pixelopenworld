@@ -241,7 +241,9 @@ export function land(
     best: better ? f.size : (rec as { best: number }).best,
     where: better ? place : (rec as { where: string }).where,
   };
-  if (fd?.legend) state.fishing.gnarl = true;
+  // Old Gnarl has her own mark. The other legends go by their record above (Old Brine once set it too,
+  // which flagged the save and kept her from biting).
+  if (f.item === 'item.old_gnarl') state.fishing.gnarl = true;
   // A clean fight, landed in about the fewest ticks it can take, can lift the catch to Fine.
   const fewest = Math.ceil((F.fill.full - F.fill.start) / F.fill.rise);
   let q: 0 | 1 = 0;

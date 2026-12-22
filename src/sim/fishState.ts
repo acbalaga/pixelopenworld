@@ -48,8 +48,18 @@ export function newFishing(): FishingState {
   return { records: {}, gnarl: false };
 }
 
-/** A loaded record, or a new one if the save has none. */
+/**
+ * A loaded record, or a new one if the save has none. Landing Old Brine used to set the Old Gnarl
+ * flag too, so a save could hold the flag with Old Brine's record and none of hers: that mark is
+ * dropped on load, and she can still be caught. A flag with neither record is left alone, for the
+ * integrity check to find.
+ */
 export function normalFishing(raw: FishingState | undefined): FishingState {
   if (!raw || typeof raw.records !== 'object' || raw.records === null) return newFishing();
-  return { records: raw.records, gnarl: raw.gnarl === true };
+  const records = raw.records;
+  const byBrine =
+    raw.gnarl === true &&
+    records['item.old_gnarl'] === undefined &&
+    records['item.old_brine'] !== undefined;
+  return { records, gnarl: raw.gnarl === true && !byBrine };
 }
