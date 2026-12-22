@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/title.png" alt="The Pixel Open World title screen: a glowing pixel portal under a night sky, with the game's name on a signpost" width="320">
+  <img src="docs/readme/title.png" alt="The Pixel Open World title screen: a character in front of a stone gate at dusk, with a sunlit valley on the other side and the game's name on a hanging wooden sign" width="320">
 </p>
 
 <h1 align="center">Pixel Open World</h1>
@@ -22,20 +22,20 @@ You log into a world that feels like a living online game, full of other "player
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/readme/hearthford.png" alt="Hearthford's square in the morning, crowded with Travelers, with chat lines at the left"></td>
-    <td align="center" width="25%"><img src="docs/readme/dance.png" alt="Travelers gathered at a farmstead after midnight, chatting about drops"></td>
-    <td align="center" width="25%"><img src="docs/readme/night.png" alt="A wooden bridge over a river at night in Dawnmeadow"></td>
-    <td align="center" width="25%"><img src="docs/readme/rain.png" alt="Timber and thatch houses on the edge of Hearthford in the rain"></td>
+    <td align="center" width="25%"><img src="docs/readme/town.png" alt="Hearthford's square by day, with Travelers around the well and the market stalls"></td>
+    <td align="center" width="25%"><img src="docs/readme/character.png" alt="Creating a character: a preview on top, hairstyles and hair colors as pictures below, and tabs for body, face, hair, clothes and origin"></td>
+    <td align="center" width="25%"><img src="docs/readme/woods.png" alt="A dirt path through Whisperwood, with a river above it"></td>
+    <td align="center" width="25%"><img src="docs/readme/night.png" alt="Hearthford at night, with Travelers standing in the light of the windows"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Hearthford's square fills up by morning</sub></td>
+    <td align="center"><sub>Hearthford's square, any afternoon</sub></td>
+    <td align="center"><sub>Pick a face, a past and a name</sub></td>
+    <td align="center"><sub>Whisperwood, past the first region</sub></td>
     <td align="center"><sub>Travelers keep their own hours</sub></td>
-    <td align="center"><sub>Dawnmeadow by night</sub></td>
-    <td align="center"><sub>Weather moves whether you watch or not</sub></td>
   </tr>
 </table>
 
-<p align="center"><sub>Captured from the current development build, phone portrait.</sub></p>
+<p align="center"><sub>Drawn by the game's own code from the current development build, phone portrait.</sub></p>
 
 ## The game
 
@@ -43,6 +43,7 @@ You log into a world that feels like a living online game, full of other "player
 - **A world that lives without you.** 240 simulated Travelers keep schedules, form parties and guilds, trade on a market, duel in the Pit and send you mail.
 - **Found, not told.** The world has a hidden layer. The game never explains it.
 - **One thumb, any clock.** Portrait-first touch controls. A three minute session and a three hour session both move you forward.
+- **A storybook in pixels.** 16 px tiles and a 64-color palette, with soft shadows, colored outlines, and menus on parchment in wood frames.
 - **Everything generated from this repo.** Every sprite, tile, tune and sound effect is built from data in `src/content/`. No asset packs.
 
 > [!WARNING]
@@ -50,14 +51,16 @@ You log into a world that feels like a living online game, full of other "player
 
 ## Status
 
-| Milestone | What it delivers                                                                                        | State            |
-| --------- | ------------------------------------------------------------------------------------------------------- | ---------------- |
-| M0 to M2  | Engine, first playable slice, save security                                                             | Done             |
-| M3        | Core RPG: skills, gathering, crafting, combat                                                           | Done             |
-| M4        | World tech and the first region, Dawnmeadow                                                             | Done             |
-| M5        | The simulated MMO crowd                                                                                 | Done             |
-| M6        | Life systems: farming, cooking, fishing, animals, taming, homes, relationships, shops, the harvest fair | Built, in review |
-| M7 to M12 | Automation, seven more regions, the hidden layer, the frontier, release                                 | Planned          |
+| Milestone | What it delivers                                                                                        | State       |
+| --------- | ------------------------------------------------------------------------------------------------------- | ----------- |
+| M0 to M2  | Engine, first playable slice, save security                                                             | Done        |
+| M3        | Core RPG: skills, gathering, crafting, combat                                                           | Done        |
+| M4        | World tech and the first region, Dawnmeadow                                                             | Done        |
+| M5        | The simulated MMO crowd                                                                                 | Done        |
+| M6        | Life systems: farming, cooking, fishing, animals, taming, homes, relationships, shops, the harvest fair | Done        |
+| M7        | Automation: hired hands, routines, combat tactics, progress while you are away                          | Done        |
+| M8        | Three more regions: Whisperwood, Saltreach with its boats, and Ironvale                                 | In progress |
+| M9 to M12 | Four more regions, the hidden layer, the frontier, release                                              | Planned     |
 
 The full roadmap is in [docs/tickets/](docs/tickets/README.md).
 
@@ -98,7 +101,7 @@ The game is built ticket by ticket from a fixed plan in `docs/`. AI coding agent
 <details>
 <summary><b>Fixed decisions</b></summary>
 
-- Portrait-first, one-thumb play. Landscape and desktop supported.
+- Portrait-first, one-thumb play. Phones play upright; tablets and desktops play in any orientation.
 - Top-down real-time action combat.
 - Single-player with a simulated MMO population. No real multiplayer.
 - Classless. Skills grow by use. Identity emerges from play.
