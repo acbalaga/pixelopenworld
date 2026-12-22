@@ -446,7 +446,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
 
   // Hit pause on both sides.
   const bonus = h.heavy ? C.hitstop.heavyBonus : 0;
-  f.hitstop = Math.max(f.hitstop, C.hitstop.target + bonus);
+  // A steady player keeps moving: neither the stun nor the pause of a blow stops them again yet.
+  const steady = f.team === 0 && state.tick < (state.steady?.[dst] ?? 0);
+  if (!steady) f.hitstop = Math.max(f.hitstop, C.hitstop.target + bonus);
   const sf = getComp(e, h.src, 'fighter');
   if (sf) sf.hitstop = Math.max(sf.hitstop, C.hitstop.attacker + bonus);
 
@@ -457,7 +459,8 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   if (blocked) return;
   fillStagger(state, dst, staggerPoints(h.tag, h.stagger));
   const hurt = f.team === 0 ? C.hurtTicks.player : C.hurtTicks.enemy;
-  if (hurt > 0 && f.state !== 'stagger') {
+  if (hurt > 0 && f.state !== 'stagger' && !steady) {
+    (state.steady ??= {})[dst] = state.tick + hurt + C.stunGuard;
     f.state = 'hurt';
     f.t = 0;
     f.atk = null;

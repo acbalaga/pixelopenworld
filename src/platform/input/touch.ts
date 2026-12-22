@@ -29,6 +29,8 @@ interface Pointer {
   stick: boolean;
   moved: boolean;
   holdFired: boolean;
+  /** The button fired as the finger landed: neither the hold nor the release fires it again. */
+  fired: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export class TouchController {
   private tap: ScreenPoint | null = null;
   private long: ScreenPoint | null = null;
   private hidden: ReadonlySet<ButtonId> = new Set();
+  private instant: ReadonlySet<ButtonId> = new Set();
   private placed = new Map<ButtonId, Rect>();
 
   constructor(
@@ -63,6 +66,14 @@ export class TouchController {
    */
   setHidden(ids: ReadonlySet<ButtonId>): void {
     this.hidden = ids;
+  }
+
+  /**
+   * Buttons that fire as the finger lands: dodge, attack, and a technique with nothing to aim. The
+   * others fire on release, because holding them means something else.
+   */
+  setInstant(ids: ReadonlySet<ButtonId>): void {
+    this.instant = ids;
   }
 
   /**
@@ -95,7 +106,12 @@ export class TouchController {
       stick: false,
       moved: false,
       holdFired: false,
+      fired: false,
     };
+    if (p.button && this.instant.has(p.button)) {
+      p.fired = true;
+      this.pressed.push(p.button);
+    }
     if (!p.button && inRect(this.layout.stickZone, { x, y })) {
       // A new finger in the stick zone takes the stick over. A release that never arrived (a sheet
       // opened over the canvas, the capture was lost) would otherwise leave the old finger owning
@@ -137,7 +153,8 @@ export class TouchController {
 
     if (p.button) {
       const stillOn = buttonAt(this.view(), { x, y }, this.hidden) === p.button;
-      if (stillOn && !p.holdFired && dur <= this.tun.tapMaxMs) this.pressed.push(p.button);
+      // Any release before the hold fires is a press. A slow thumb must not lose its button.
+      if (stillOn && !p.holdFired && !p.fired) this.pressed.push(p.button);
       return;
     }
 
@@ -209,7 +226,7 @@ export class TouchController {
         p.holdFired = true;
         if (!p.button) this.long = { x: p.x, y: p.y };
       }
-      if (p.button && p.holdFired) held.add(p.button);
+      if (p.button && p.holdFired && !p.fired) held.add(p.button);
     }
 
     let move = { x: 0, y: 0 };

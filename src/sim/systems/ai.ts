@@ -1,4 +1,5 @@
 import { findCreature } from '../../content/registry';
+import { roleOf } from '../../content/creatures/roles';
 import { ATTACKS } from '../../content/combat/attacks';
 import type { CreatureDef } from '../../content/creatures/types';
 import { centerPx, startAttack } from '../combat/fighter';
@@ -190,8 +191,8 @@ function alertSwarm(state: SimState, id: EntityId, def: CreatureDef, target: Ent
 }
 
 /**
- * Starts the best attack that reaches and is ready. Returns true if a strike began. A skirmisher
- * marks that it should back off once the strike is done.
+ * Starts the best attack that reaches and is ready. Returns true if a strike began. One that gives
+ * ground after a strike marks it here, and backs off once the strike is done.
  */
 function tryAttack(
   state: SimState,
@@ -206,8 +207,38 @@ function tryAttack(
   const a = def.attacks[pick] as { attack: string; cooldown: number };
   if (!startAttack(state, id, a.attack, tpos)) return false;
   ai.cooldowns[pick] = a.cooldown + (ATTACKS[a.attack]?.recover ?? 0);
-  if (def.archetype === 'skirmisher') ai.skirm = true;
+  if (backsOff(ai, def, pick)) {
+    ai.skirm = true;
+    // The next pass comes from the other side.
+    ai.heading = (ai.heading + 1) % 8;
+  }
   return true;
+}
+
+/** How an archetype gives ground after a strike, or null if it stands where it is. */
+function retreatOf(def: CreatureDef): (typeof AR)['skirmisher' | 'flyer' | 'charger'] | null {
+  if (def.archetype === 'skirmisher') return AR.skirmisher;
+  if (def.archetype === 'flyer') return AR.flyer;
+  return def.archetype === 'charger' ? AR.charger : null;
+}
+
+/** A miniboss or a boss. They keep the patterns they were tuned with (POW-M8-22). */
+const isGreat = (def: CreatureDef): boolean => {
+  const role = roleOf(def.id);
+  return role === 'miniboss' || role === 'boss';
+};
+
+/** True if strike `pick` ends with the creature giving ground. */
+function backsOff(ai: Ai, def: CreatureDef, pick: number): boolean {
+  if (def.archetype === 'skirmisher') return true;
+  if (isGreat(def)) return false;
+  const a = ATTACKS[(def.attacks[pick] as { attack: string }).attack];
+  if (def.archetype === 'flyer') return !a?.projectile;
+  if (def.archetype !== 'charger' || a?.dash) return false;
+  return def.attacks.some(
+    (o, i) =>
+      ATTACKS[o.attack]?.dash !== undefined && (ai.cooldowns[i] ?? 0) <= AR.charger.readyWithin,
+  );
 }
 
 /** A burrower goes under: unhurtable and passing under the tiles. */
@@ -256,6 +287,9 @@ function rise(state: SimState, id: EntityId, ai: Ai): void {
   emit(state.events, { type: 'surfaced', id });
 }
 
+const isSwarm = (state: SimState, id: EntityId): boolean =>
+  findCreature(getComp(state.entities, id, 'ai')?.creature ?? '')?.archetype === 'swarm';
+
 /** The attack to use at `dist`: the shortest-ranged one that reaches and is ready. */
 function pickAttack(def: CreatureDef, ai: Ai, dist: number): number {
   let best = -1;
@@ -280,13 +314,16 @@ export function aiSystem(state: SimState): void {
 
   // Engagement cap: attackers already swinging count first, then the nearest approachers.
   const attacking = new Map<EntityId, number>();
+  const swarming = new Map<EntityId, number>();
   const wanting = new Map<EntityId, { id: number; d: number }[]>();
   for (const id of ids) {
     const ai = getComp(state.entities, id, 'ai');
     const f = getComp(state.entities, id, 'fighter');
     if (!ai || !f || ai.target === null) continue;
-    if (f.state === 'attack') attacking.set(ai.target, (attacking.get(ai.target) ?? 0) + 1);
-    else if (ai.state === 'approach' && f.state === 'idle') {
+    if (f.state === 'attack') {
+      attacking.set(ai.target, (attacking.get(ai.target) ?? 0) + 1);
+      if (isSwarm(state, id)) swarming.set(ai.target, (swarming.get(ai.target) ?? 0) + 1);
+    } else if (ai.state === 'approach' && f.state === 'idle') {
       const me = centerPx(state, id);
       const t = centerPx(state, ai.target);
       if (!me || !t) continue;
@@ -298,8 +335,14 @@ export function aiSystem(state: SimState): void {
   const permitted = new Set<EntityId>();
   for (const [target, list] of wanting) {
     list.sort((a, b) => a.d - b.d || a.id - b.id);
-    const free = Math.max(0, MAX_ATTACKERS - (attacking.get(target) ?? 0));
-    for (const w of list.slice(0, free)) permitted.add(w.id);
+    let free = Math.max(0, MAX_ATTACKERS - (attacking.get(target) ?? 0));
+    let swarm = AR.swarm.attackers - (swarming.get(target) ?? 0);
+    for (const w of list) {
+      if (free <= 0) break;
+      if (isSwarm(state, w.id) && swarm-- <= 0) continue;
+      permitted.add(w.id);
+      free--;
+    }
   }
 
   for (const id of ids) step(state, id, permitted.has(id));
@@ -502,6 +545,17 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         if (pickAttack(def, ai, tdist) >= 0) break;
       }
       if (def.archetype === 'shooter') break;
+      // A shooting flyer hovers at its distance: it gives ground when the player closes in.
+      if (
+        def.archetype === 'flyer' &&
+        !isGreat(def) &&
+        ATTACKS[(def.attacks[0] as { attack: string }).attack]?.projectile &&
+        tdist < (reach * AR.flyer.hoverPct) / 100
+      ) {
+        walk(state, id, { x: -d.x, y: -d.y }, speed);
+        f.aim = d;
+        break;
+      }
       if (!mayAttack && tdist < RING + 12) {
         // Waiting for a slot: circle the target instead of piling on.
         const away = tdist < RING - 8 ? -1 : tdist > RING + 8 ? 1 : 0;
@@ -522,9 +576,17 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         break;
       }
       const away = { x: me.x - (tpos as Vec).x, y: me.y - (tpos as Vec).y };
+      const r = retreatOf(def) ?? AR.skirmisher;
+      const side = ((ai.heading % 2 === 0 ? 1 : -1) * r.sidePct) / 100;
+      walk(
+        state,
+        id,
+        { x: away.x - away.y * side, y: away.y + away.x * side },
+        Math.round((speed * r.retreatSpeedPct) / 100),
+      );
       f.aim = { x: -away.x, y: -away.y };
-      walk(state, id, away, Math.round((speed * AR.skirmisher.retreatSpeedPct) / 100));
-      if (ai.t >= AR.skirmisher.retreatTicks) enter(ai, 'approach');
+      const there = def.archetype === 'charger' && tdist >= AR.charger.laneDist;
+      if (there || ai.t >= r.retreatTicks) enter(ai, 'approach');
       break;
     }
     case 'burrow': {

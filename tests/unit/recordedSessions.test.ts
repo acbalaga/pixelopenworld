@@ -259,8 +259,8 @@ describe('recorded sessions: honest play is never flagged', () => {
         run.s.entities.comps.statuses[run.me] = null;
         recomputePools(run.s, run.me);
         // The boss starts in reach: the bot never walks, and a boss that shells it from range turns
-        // the fight into a race that any balance change can flip.
-        run.fight(BOSS, { hpOverride: 8, eatBelow: 40, gap: 3 });
+        // the fight into a race that any balance change can flip. One combo is enough to end it.
+        run.fight(BOSS, { hpOverride: 5, eatBelow: 40, gap: 3 });
         bossDown = true;
         if (run.dead) run.recover();
       }

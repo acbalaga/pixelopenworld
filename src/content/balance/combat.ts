@@ -52,6 +52,11 @@ export const COMBAT = {
   hitstop: { attacker: 2, target: 3, heavyBonus: 1 },
   /** Ticks the target is stunned by a hit that is not a stagger break. */
   hurtTicks: { player: 8, enemy: 0 },
+  /**
+   * After a stun ends, blows still hurt but cannot stun the player again for this many ticks, so a
+   * pack can wear them down but never hold them helpless (POW-M8-22).
+   */
+  stunGuard: 30,
   /** Knockback is spread over this many ticks. */
   knockTicks: 4,
   /** Percent of each attack's `knock` distance that is applied (G6a playtest: strikes shoved too far). */
@@ -65,6 +70,15 @@ export const COMBAT = {
     /** A dodge that started this many ticks or fewer before an impact is a perfect dodge. */
     perfectWindow: 6,
   },
+  /**
+   * Ticks a dodge or technique pressed while the body is busy waits for its moment. Longer than any
+   * basic swing up to its hit, short enough that a stale press never surprises.
+   */
+  pressHold: 22,
+  /** A dodge waits less: once the blow it was meant for has passed, a late roll only loses ground. */
+  dodgeHold: 8,
+  /** A technique this close to ready waits for its cooldown too. Further off, the press is denied. */
+  pressEarly: 8,
   /** Fraction of walk speed while swinging, percent. */
   attackMoveFactor: 60,
   /** Flow: ticks between automatic swings. */
