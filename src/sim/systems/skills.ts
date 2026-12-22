@@ -4,6 +4,7 @@ import { isPatrolling } from '../patrol/state';
 import { TIME } from '../../content/balance/time';
 import { ITEMS } from '../../content/items';
 import { roomAt } from '../../content/world/rooms';
+import { mineRoomsOf } from '../../content/world/mines/registry';
 import { FIXTURES } from '../../content/world/fixtures';
 import { inSettlement } from '../../content/world/settlements';
 import { WEAPONS } from '../../content/combat/attacks';
@@ -148,6 +149,7 @@ export const SKILLS_READS = [
   'repaired',
   'eaten',
   'delved',
+  'roomChanged',
   'blockSolved',
   'dungeonCleared',
   'revealed',
@@ -155,6 +157,11 @@ export const SKILLS_READS = [
   'manualRead',
   'sleptOutdoors',
 ] as const satisfies readonly SimEvent['type'][];
+
+/** True for a room of one of the region's claimable shafts (mine levels, not dungeons). */
+function isShaftRoom(state: SimState, room: string): boolean {
+  return mineRoomsOf(currentRegion(state)).some((r) => r.id === room);
+}
 
 /** The tile the avatar's feet are on. */
 function feetTile(p: { x: number; y: number }): { tx: number; ty: number } {
@@ -335,6 +342,8 @@ export function skillsSystem(state: SimState): void {
         practice(state, who, { on: 'eatRaw', tag: undefined, tier: 0, subject: null });
       } else if (e.type === 'delved' && e.who === who) {
         practice(state, who, { on: 'delveRoom', tag: undefined, tier: 0, subject: e.room });
+      } else if (e.type === 'roomChanged' && e.who === who && isShaftRoom(state, e.to)) {
+        practice(state, who, { on: 'delveShaft', tag: undefined, tier: 0, subject: e.to });
       } else if (e.type === 'blockSolved') {
         const f = getComp(state.entities, e.id, 'fixture');
         practice(state, who, {

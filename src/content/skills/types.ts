@@ -35,6 +35,8 @@ export type XpEvent =
   | 'delveRoom'
   | 'delveBlock'
   | 'delveClear'
+  /** The first entry of a room of a claimable shaft (POW-M8-08). */
+  | 'delveShaft'
   | 'reveal';
 
 /** What an insight count can follow: any XP event, or a perfect dodge (which pays no XP of its own). */
@@ -57,7 +59,7 @@ export interface XpSource {
   /**
    * Lump of XP the first time. The subject per event: damage the creature kind at the kill,
    * gather the item, craft the recipe, tabletRead the tablet's kind, place and the reader's band (`kind@x,y#band`), manualRead the manual item, perform the technique, sneak
-   * the creature kind, haggle the shop, delveRoom the room, delveBlock the plate, delveClear the dungeon. `reveal` is one block of map uncovered for the first time. Other events have none. Fires once ever per subject.
+   * the creature kind, haggle the shop, delveRoom the room, delveShaft the shaft room, delveBlock the plate, delveClear the dungeon. `reveal` is one block of map uncovered for the first time. Other events have none. Fires once ever per subject.
    */
   firstTime?: number;
 }

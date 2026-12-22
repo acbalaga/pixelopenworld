@@ -1,7 +1,10 @@
 import type { FixtureDef, RoomDef } from '../fixtures';
 import { IRONVALE_MINE_FIXTURES, IRONVALE_MINES } from './ironvale';
 
-/** Every mine (POW-M8-07 part C). Mines are not dungeons: no boss, no Delving, no pacing line. */
+/**
+ * Every mine (POW-M8-07 part C). Mines are not dungeons: no boss and no pacing line. The first entry
+ * of each room pays a little Delving XP (`MINES_BALANCE.shaftRoomXp`, owner's yes on 2026-12-22).
+ */
 export const MINES = IRONVALE_MINES;
 export const MINE_FIXTURES: readonly FixtureDef[] = IRONVALE_MINE_FIXTURES;
 

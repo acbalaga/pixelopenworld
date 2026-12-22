@@ -173,6 +173,7 @@ const RATES: Record<XpSource['on'], number> = {
   manualRead: 0,
   /** Delving pays only first-time lumps (room, plate, dungeon), counted below. */
   delveRoom: 0,
+  delveShaft: 0,
   delveBlock: 0,
   delveClear: 0,
   reveal: REVEAL_EVENTS_PER_SECOND,

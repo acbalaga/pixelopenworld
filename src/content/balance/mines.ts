@@ -8,4 +8,9 @@ export const MINES_BALANCE = {
   },
   /** How long casting any Ember technique lights the dark room the caster stands in. */
   emberLightTicks: 30 * 45,
+  /**
+   * Delving XP for the first entry of each room of a claimable shaft (owner's yes, 2026-12-22): a
+   * little, beside a dungeon room's 40, so a shaft is worth a look and no replacement for a dungeon.
+   */
+  shaftRoomXp: 10,
 } as const;
