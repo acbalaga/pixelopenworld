@@ -660,7 +660,7 @@ Refs: `docs/ops/mechanics-audit-2026-12.md` (findings 2, 3, 14, 15, 19, 20, 22, 
 
 Goal: what the game already says it does, it does.
 
-Scope: the twelve findings above and nothing else. No number a player fights or earns by changes. No saved state changes.
+Scope: the twelve findings above and nothing else. For finding 20 this ticket only makes Light Feet something a player learns. Its two ticks still do nothing until POW-M8-22 covers them. No number a player fights or earns by changes. No saved state changes.
 
 Out of scope: fight feel (POW-M8-21), fight balance (POW-M8-22), the audit's open choices.
 

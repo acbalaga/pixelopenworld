@@ -25,7 +25,7 @@
 
 **Evidence** is one of three. **Run**: reproduced in the real simulation with a script. **Report**: a number from a report in `reports/`. **Read**: seen in the code, not reproduced.
 
-**What the score decides.** 12 and over is fixed now. Defects under 12 are fixed now too when the fix is small. The rest is listed for later.
+**What the score decides.** 12 and over is fixed now, unless the fix is a design choice: those are the owner's (findings 9, 12 and 13). Defects under 12 are fixed now too when the fix is small. The rest is listed for later.
 
 ## Findings, ranked
 
