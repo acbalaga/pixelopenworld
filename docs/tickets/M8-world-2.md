@@ -621,3 +621,33 @@ Scope: defects only.
 - Every fight-sim report for tiers 2 to 4 re-run with the final gear.
 
 Acceptance: ledger at budget for each region. Soak shows no memory growth and no plausibility flags. Save size reported and within the trajectory for 500 KB at 200 hours. Content counts reported. Fight-sim inside targets. `npm run verify` passes.
+
+---
+
+### POW-M8-11 A manual for a technique already known pays skill XP
+
+Size: S Depends: none (owner request 2026-12-22; starts only on the owner's go, M8 is on hold) Status: DRAFT (two open points below need owner answers)
+Refs: design/03-progression (Awakening and sources), design/11-skill-table (Sources), `src/sim/items.ts` (`readManual`), `src/sim/skills.ts` (`addXp`), `src/content/items/manuals.ts`, `src/content/balance/skills.ts`
+
+Goal: a manual is never dead weight. If the player already knows its technique (learned from a teacher, an insight or a Trial first), reading it still gives XP to the skill it belongs to.
+
+Today: `readManual` sees the technique's learned flag, keeps the book in the bag and shows "You already know {name}." Manuals are worth 0 coin and stack to 5, so the copy cannot be used or sold. Each of the 12 manuals names its skill (`manual.skill`). Reading a manual for a new technique also pays Deciphering 50 XP, once per manual.
+
+Scope:
+
+- Reading a manual whose technique is already known uses one copy and pays XP to the manual's skill through `addXp`, so the Rested bonus applies and XP past a pending Trial is banked by the existing rule. The skill awakens if it was somehow still dormant.
+- A new event (for example `manualStudied`, with the item, the skill and the XP) and one line for the avatar, such as "You study {name} again. {skill} grows." The line lives in the UI strings.
+- The amount lives in `SKILLS_BALANCE`, not in code.
+- Deciphering's first-read XP is not paid again for a copy.
+- Reading a manual for a new technique works exactly as today.
+- No saved state changes, so no save schema bump.
+
+Open points for the owner:
+
+1. **How much XP.** Suggestion: the XP for one skill point at the reader's current points in that skill (the curve's cost from p to p + 1), so a copy is worth about one point at any rank: 150 XP at 0 points, about 470 at 15, about 900 at 30, about 1,650 at 50. A flat amount would be worth a lot early and almost nothing late.
+2. **When the skill is already at its highest (100 points).** XP is ignored there today. Suggestion: keep the book and say the skill has nothing more to learn from it, as today, rather than use it up for nothing.
+
+Also to confirm: recipe scrolls that teach nothing new are kept the same way (`readScroll`). Suggestion: leave them out of this ticket.
+
+Acceptance: unit tests for: a known manual is used up and pays the agreed XP to its skill; XP banks when that skill waits on a Trial; the highest-skill case follows the owner's answer; a new manual still teaches and pays Deciphering once; a copy does not pay Deciphering again. The pacing ledger stays at budget (each manual chest gives one copy, so this pays at most once per manual unless copies come from other sources; the PR lists any other source it finds). `npm run verify` passes.
+

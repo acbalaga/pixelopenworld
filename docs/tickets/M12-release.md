@@ -73,7 +73,7 @@ Size: L Depends: M12-07 Status: DRAFT
 Refs: tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D38
 
 Goal: the finished art gets the storybook shading the owner chose (D38), with no sprite redrawn.
-Scope: the six changes in tech/03 (Storybook shading): baked cast shadows per object, colored outlines done in the bake, about 16 new palette entries (swatch sheet for owner approval first, since the palette changes only by planning PR), the warm and cool adjustment folded into the existing frame grade, ambient shade at water edges, and the wood and parchment HUD frames. Art bible rule 2 is updated in the same PR. Runs on the art as POW-M12-07 leaves it.
+Scope: the six changes in tech/03 (Storybook shading): baked cast shadows per object, colored outlines done in the bake, about 16 new palette entries, taking the palette from 48 to about 64 colors (swatch sheet for owner approval first, since the palette changes only by planning PR; the palette count asserted in `tests/unit/assets.test.ts` moves with it), the warm and cool adjustment folded into the existing frame grade, ambient shade at water edges, and the wood and parchment HUD frames. Art bible rule 2 is updated in the same PR. Runs on the art as POW-M12-07 leaves it.
 Acceptance: before and after contact sheets for every atlas, and phone screenshots of the reference scene plus one scene per region at day and night. Silhouettes still read at 1x (rule 5). The performance budget table from POW-M12-04 still holds with shadows on, measured with a full Hearthford crowd. Owner sign-off on a preview build.
 
 ### POW-M12-07B Lit dusk layer (optional)
