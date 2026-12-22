@@ -397,10 +397,16 @@ export class TalkSheet {
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
     const inv = state.entities.comps.inventory[who];
     s.textContent = '';
+    // The assay office only buys (POW-M8-08 part C2), so it opens on the sell tab.
+    if (shop.assay && (this.shopTab === 'buy' || this.shopTab === 'repair')) this.shopTab = 'sell';
     const head = el('header', 'pow-shop-head');
     put(
       head,
-      el('h2', 'pow-talk-name', `${findNpc(shop.npc)?.name ?? ''}: ${S.shop.title}`),
+      el(
+        'h2',
+        'pow-talk-name',
+        `${findNpc(shop.npc)?.name ?? ''}: ${shop.assay ? S.shop.assayTitle : S.shop.title}`,
+      ),
       el('span', 'pow-shop-coin', fill(S.shop.coin, { n: String(coin) })),
     );
     const close = el('button', 'pow-button pow-close', S.shop.close);
@@ -410,9 +416,11 @@ export class TalkSheet {
 
     const tabs = el('div', 'pow-shop-tabs');
     tabs.setAttribute('role', 'tablist');
-    const tabNames = shop.repairs
-      ? (['buy', 'sell', 'buyback', 'repair'] as const)
-      : (['buy', 'sell', 'buyback'] as const);
+    const tabNames = shop.assay
+      ? (['sell', 'buyback'] as const)
+      : shop.repairs
+        ? (['buy', 'sell', 'buyback', 'repair'] as const)
+        : (['buy', 'sell', 'buyback'] as const);
     for (const t of tabNames) {
       const b = el('button', 'pow-tab', S.shop[t]);
       b.type = 'button';
@@ -527,7 +535,11 @@ export class TalkSheet {
               ),
         );
       });
-      if (!any) list.appendChild(el('li', 'pow-hint', S.shop.nothingToSell));
+      if (!any)
+        list.appendChild(
+          el('li', 'pow-hint', shop.assay ? S.shop.assayNothing : S.shop.nothingToSell),
+        );
+      else if (shop.assay) list.prepend(el('li', 'pow-hint', S.shop.assayHint));
     } else if (this.shopTab === 'buyback') {
       (k?.buyback ?? []).forEach((b, index) =>
         row(

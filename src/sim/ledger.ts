@@ -99,7 +99,9 @@ export type CoinSource =
   /** Held coin handed back from a player buy order (C2d). */
   | 'marketRefund'
   /** The Iron Oath's muster share on top of a raid's pay (POW-M8-08 part C1). */
-  | 'musterShare';
+  | 'musterShare'
+  /** Ore sold to the Ironvale assay office, paid by grade (POW-M8-08 part C2). */
+  | 'assay';
 export type CoinSink =
   | 'purchase'
   | 'echo'

@@ -79,6 +79,9 @@ export const NPCS: Readonly<Record<string, NpcDef>> = Object.fromEntries(
   LOOKS.map(([id, name, d]) => [`npc.${id}`, { id: `npc.${id}`, name, facing: 'down', doll: d }]),
 );
 
+/** Marta's purse, shared by her counter and the assay office (one purse per shopkeeper). */
+const MARTA_PURSE: ShopDef['purse'] = { start: 220, max: 360 };
+
 const shop = (
   npc: string,
   buys: ShopDef['buys'],
@@ -99,12 +102,12 @@ const shop = (
 });
 
 export const SHOPS: Readonly<Record<string, ShopDef>> = {
-  // Marta's counter on Assay Row: what a miner runs short of. The assay office is part C2.
+  // Marta's counter on Assay Row: what a miner runs short of.
   'shop.marta': shop(
     'marta',
     ['gear', 'food', 'materials', 'other'],
     40,
-    { start: 220, max: 360 },
+    MARTA_PURSE,
     [
       { item: 'item.trail_biscuit', max: 10 },
       { item: 'item.water_flask', max: 4 },
@@ -118,6 +121,18 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.hay', max: 6 },
     ],
   ),
+  // The assay office (POW-M8-08 part C2): Marta grades ore and buys it, and sells nothing. It
+  // shares her purse, so it is listed after her counter (the keeper's purse is the first shop's).
+  'shop.marta_assay': {
+    id: 'shop.marta_assay',
+    npc: 'npc.marta',
+    region: 'ironvale',
+    buys: [],
+    firmness: 50,
+    purse: MARTA_PURSE,
+    stock: [],
+    assay: true,
+  },
   // The great forge: the region's best smithy, tier 4 stock (section 4).
   'shop.brannoc': shop(
     'brannoc',
@@ -262,6 +277,8 @@ function base(): Record<string, Dialogue> {
     const choices: Choice[] = [];
     const shopId = SHOP_OF[npc];
     if (shopId) choices.push({ text: `dlg.${id}.c_shop`, next: null, do: [{ openShop: shopId }] });
+    if (npc === 'npc.marta')
+      choices.push({ text: 'dlg.marta.c_assay', next: null, do: [{ openShop: 'shop.marta_assay' }] });
 
     const tests = IRONVALE_TRIALS.filter((t) => t.giver === npc);
     if (tests.length > 0) {
@@ -344,6 +361,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.marta.greet':
     'Counter is open. If it shines, I can weigh it. If it does not, I can still sell you something for it.',
   'dlg.marta.c_shop': 'Show me the counter.',
+  'dlg.marta.c_assay': 'Grade my ore.',
   'dlg.jory.greet':
     'Every lever in the yard goes somewhere, and I know where. Mostly. Mind the rails when the bell rings.',
   'dlg.sulla.greet':

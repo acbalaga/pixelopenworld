@@ -1,3 +1,4 @@
+import { ASSAY } from '../content/balance/assay';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
 import { ITEMS } from '../content/items';
 import type { Quality } from '../content/items/types';
@@ -20,6 +21,15 @@ export function buyPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): n
 export function sellPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): number {
   const v = ITEMS[item]?.value ?? 0;
   return Math.floor((v * B.sellPct * regionPct(region) * qualityPct(q)) / 1_000_000);
+}
+
+/** What the assay office pays for one ore of grade `q`: the counter's Common price, its premium and the grade. */
+export function assayPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): number {
+  const v = ITEMS[item]?.value ?? 0;
+  const grade = ASSAY.gradePct[q] ?? 100;
+  return Math.floor(
+    (v * B.sellPct * regionPct(region) * ASSAY.premiumPct * grade) / 100_000_000,
+  );
 }
 
 /**
