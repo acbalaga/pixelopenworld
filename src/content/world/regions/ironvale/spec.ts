@@ -31,16 +31,8 @@ import {
 import { claimSign, IRONVALE_MINES, SHAFT_MOUTHS } from '../../mines/ironvale';
 import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
-import type {
-  District,
-  Placement,
-  RailCorridor,
-  RegionSpec,
-  River,
-  SpawnZone,
-} from '../types';
+import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
-import { DEPOT_RAT_SPOTS } from '../../../regions/ironvale/spawners';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
 
 /*
@@ -457,12 +449,6 @@ const placements: Placement[] = [
     kind: 'node.fishing_hot_spring',
     x: AT.cinderwell.x + x,
     y: AT.cinderwell.y + y,
-  })),
-  // The cart depot's Tunnel Rats, on the aprons in front of the shed doors (part A).
-  ...DEPOT_RAT_SPOTS.map((p) => ({
-    kind: 'spawner.iv_depot_rats',
-    x: AT.railYards.x + p.x,
-    y: AT.railYards.y + p.y,
   })),
   // Cinderwing's roost on the Ashhawk Spire (part A, `regions/ironvale/roamers.ts`).
   { kind: 'spawner.cinderwing', x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y },

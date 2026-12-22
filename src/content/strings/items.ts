@@ -298,7 +298,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.fish_char.name': 'Char',
   'item.fish_char.desc': 'Speckled red along the belly. It keeps to the coldest water there is.',
   'item.fish_cave.name': 'Cave Fish',
-  'item.fish_cave.desc': 'Pale and eyeless, from the pools below the mine levels. It rises after dark.',
+  'item.fish_cave.desc':
+    'Pale and eyeless, from the pools below the mine levels. It rises after dark.',
   'item.fish_stonefish.name': 'Stonefish',
   'item.fish_stonefish.desc': 'Grey and knobbled like the stream bed it lies on. It bites by day.',
   'item.fish_mountain_trout.name': 'Mountain Trout',
@@ -309,7 +310,8 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.fish_ember_carp.name': 'Ember Carp',
   'item.fish_ember_carp.desc': 'Orange as a coal and fat on the warm water of the springs.',
   'item.fish_sulfur_eel.name': 'Sulfur Eel',
-  'item.fish_sulfur_eel.desc': 'Yellow and slick, and it smells of the springs long after it is landed.',
+  'item.fish_sulfur_eel.desc':
+    'Yellow and slick, and it smells of the springs long after it is landed.',
   'item.furnace_koi.name': 'Furnace Koi',
   'item.furnace_koi.desc':
     'Gold and red like a forge mouth, and as old as the bathhouses. She rises once, on a winter dawn.',

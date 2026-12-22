@@ -25,8 +25,10 @@ describe('the roster', () => {
       expect(ROLES[id], id).toBeDefined();
       expect(REGION_INDEX.find((r) => r.id === id)?.region, id).toBe('ironvale');
     }
-    // With the Slagback, Saltreach's creature here at home, 19 at tier 4 (section 3).
-    expect(ALL.filter((id) => CREATURES[id]!.tier === 4).length + 1).toBe(19);
+    // With the Slagback, Saltreach's creature here at home, 19 at tier 4 (section 3). Cinderwing is
+    // the field boss (section 8), not one of the 19.
+    const tier4 = ALL.filter((id) => CREATURES[id]!.tier === 4 && id !== 'creature.cinderwing');
+    expect(tier4.length + 1).toBe(19);
     expect(ROLES['creature.cinderwing']).toBe('miniboss');
     expect(ROLES['creature.rimeback']).toBe('elite');
   });
@@ -101,7 +103,8 @@ describe('spawn clearance (baked map)', () => {
   it('places zone spawners, none on or within 2 tiles of a rail', () => {
     const zone = spawners.filter((s) => /^spawner\.z[abc]_/.test(s.kind));
     expect(zone.length).toBeGreaterThan(30);
-    for (const s of zone) expect(fromRail(s.x, s.y), `${s.kind} at ${s.x},${s.y}`).toBeGreaterThan(2);
+    for (const s of zone)
+      expect(fromRail(s.x, s.y), `${s.kind} at ${s.x},${s.y}`).toBeGreaterThan(2);
   });
 
   it('places Cinderwing on its roost and the depot rats at the sheds', () => {

@@ -591,12 +591,12 @@ function fishingNode(id: string, water: Water, region?: string): NodeDef {
     water,
     yields: FISH.filter((f) => f.water.includes(water) && !f.legend && f.region === region).map(
       (f) => ({
-      item: f.item,
-      weight: f.weight,
-      ...(f.phases ? { phases: f.phases } : {}),
-      ...(f.seasons ? { seasons: f.seasons } : {}),
-      ...(f.weather ? { weather: f.weather } : {}),
-      ...(f.tide ? { tide: f.tide } : {}),
+        item: f.item,
+        weight: f.weight,
+        ...(f.phases ? { phases: f.phases } : {}),
+        ...(f.seasons ? { seasons: f.seasons } : {}),
+        ...(f.weather ? { weather: f.weather } : {}),
+        ...(f.tide ? { tide: f.tide } : {}),
       }),
     ),
     respawn: 3 * MIN,

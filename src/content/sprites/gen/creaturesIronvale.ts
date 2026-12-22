@@ -90,10 +90,21 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       tail: 'long',
       pale: 7,
     }),
-    birdMaker('creature.soot_bat', { size: 16, body: SOOT, wing: [16, 16, 17, 18], beak: 0, kind: 'bat' }),
+    birdMaker('creature.soot_bat', {
+      size: 16,
+      body: SOOT,
+      wing: [16, 16, 17, 18],
+      beak: 0,
+      kind: 'bat',
+    }),
     // Mine heads and quarries.
     leechMaker('creature.scree_snake', SAND, 'eel'),
-    figureMaker('creature.gravel_golem', { figure: 'rubblet', body: SAND, accent: STONE, size: 20 }),
+    figureMaker('creature.gravel_golem', {
+      figure: 'rubblet',
+      body: SAND,
+      accent: STONE,
+      size: 20,
+    }),
     birdMaker('creature.ashhawk', {
       size: 20,
       body: SOOT,
@@ -146,6 +157,12 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       kind: 'bat',
     }),
     // Cinderwing: a quarry drake, ash grey with ember-bright wings, drawn at boss size.
-    birdMaker('creature.cinderwing', { size: 32, body: SOOT, wing: FLAME, beak: BONE[0], crest: true }),
+    birdMaker('creature.cinderwing', {
+      size: 32,
+      body: SOOT,
+      wing: FLAME,
+      beak: BONE[0],
+      crest: true,
+    }),
   ].map((m) => regionSprite(m, GROUP));
 }

@@ -90,7 +90,7 @@ describe('the Furnace Koi', () => {
   }
 
   /** A hot spring spot, at dawn in winter, for a hand at `points` Fishing. */
-  function spring(seed: number, points = F.koi.skill, phase: 'dawn' | 'day' = 'dawn'): Rig {
+  function spring(seed: number, points: number = F.koi.skill, phase: 'dawn' | 'day' = 'dawn'): Rig {
     const s = createDemoState(seed, 0, 'slice');
     s.world = { solidAt: () => 0 };
     s.weatherOverride = 'clear';
@@ -100,7 +100,12 @@ describe('the Furnace Koi', () => {
     r.tick = (...cmds) => stepWorld(s, me, { commands: cmds, worldTick: s.tick + 1 + r.offset });
     r.tick({ type: 'scheme', scheme: 'classic' });
     const p = s.entities.comps.pos[me]!;
-    r.node = spawnNode(s, 'node.fishing_hot_spring', Math.round(p.x / 256) + 12, Math.round(p.y / 256));
+    r.node = spawnNode(
+      s,
+      'node.fishing_hot_spring',
+      Math.round(p.x / 256) + 12,
+      Math.round(p.y / 256),
+    );
     r.tick({ type: 'move', dir: Dir.E });
     r.tick({ type: 'move', dir: null });
     for (let i = 0; i < 4; i++) r.tick();

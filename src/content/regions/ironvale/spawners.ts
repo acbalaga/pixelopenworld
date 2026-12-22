@@ -15,9 +15,3 @@ export const IRONVALE_SHED_SPAWNERS: Readonly<Record<string, SpawnerDef>> = {
     step: 'a',
   },
 };
-
-/** The depot's shed aprons, as offsets in the rail yards' stamp (`stamps/anvilRest.ts`). */
-export const DEPOT_RAT_SPOTS: readonly { x: number; y: number }[] = [
-  { x: 28, y: 34 },
-  { x: 41, y: 34 },
-];

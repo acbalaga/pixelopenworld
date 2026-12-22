@@ -417,11 +417,7 @@ const LIST: CreatureDef[] = [
       { attack: 'attack.rock_slam', range: 28, cooldown: 58 },
       { attack: 'attack.boar_charge', range: 110, cooldown: 100 },
     ],
-    drops: [
-      drop('item.bear_hide', 60, 1, 2),
-      drop('item.essence_gale_true', 25),
-      coin(80, 18, 30),
-    ],
+    drops: [drop('item.bear_hide', 60, 1, 2), drop('item.essence_gale_true', 25), coin(80, 18, 30)],
     voice: 'roar',
   }),
   // ---- Dungeon-only (POW-M8-08 parts B1 and B2 place them)
