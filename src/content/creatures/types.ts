@@ -159,6 +159,11 @@ export interface FeedDef {
   phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
   /** Stays calm this many ticks once fed, in place of `TEMPERAMENT.feed.calmTicks`. */
   calmTicks?: number;
+  /**
+   * Stays calm until this minute of the day comes round, in place of a fixed span (Cinderwing: the
+   * minute it leaves its roost, so a late feed buys only the rest of the night).
+   */
+  calmUntilMinute?: number;
 }
 
 /** A creature that roams a daily route (POW-M4-05). Positions are region tiles, times minutes of the day. */

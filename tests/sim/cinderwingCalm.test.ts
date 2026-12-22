@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPERAMENT as TB } from '../../src/content/balance/temperament';
+import { TIME } from '../../src/content/balance/time';
+import { ROOST_LEAVES } from '../../src/content/regions/ironvale/roamers';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { feedCreature, feedTarget } from '../../src/sim/creatureFeed';
@@ -7,7 +8,7 @@ import { getComp } from '../../src/sim/kernel/entities';
 import { dirStep } from '../../src/sim/kernel/fixed';
 import { addItem } from '../../src/sim/items';
 import { createDemoState, type SimState } from '../../src/sim/state';
-import { dayPhase } from '../../src/sim/time';
+import { dayPhase, minuteOfDay } from '../../src/sim/time';
 import '../support/content';
 
 /**
@@ -47,8 +48,19 @@ describe('calming Cinderwing on its roost', () => {
     expect(feedTarget(s, me, 'item.whole_roast')).toBe(drake);
     expect(feedCreature(s, me, slotOf(s, me, 'item.whole_roast'))).toBe(true);
     const ai = getComp(s.entities, drake, 'ai')!;
-    expect(ai.calmUntil).toBe(s.worldTick + TB.roostCalmTicks);
+    // Calm until it leaves the roost at the end of dawn, however late in the night it was fed.
+    expect(minuteOfDay(ai.calmUntil!)).toBeCloseTo(ROOST_LEAVES, 5);
+    expect(ai.calmUntil! - s.worldTick).toBeLessThanOrEqual(16 * TIME.ticksPerMinute);
     expect(s.entities.comps.inventory[me]!.slots[slotOf(s, me, 'item.whole_roast')]?.qty).toBe(1);
+  });
+
+  it('fed in the last minutes of dawn, is calm only until it sets off', () => {
+    const { s, me, drake } = rig('night', 30);
+    // Move the clock to a minute before it leaves the roost, still in the dawn it takes food in.
+    while (Math.abs(minuteOfDay(s.worldTick) - (ROOST_LEAVES - 1)) > 0.01) s.worldTick += 30;
+    expect(feedCreature(s, me, slotOf(s, me, 'item.whole_roast'))).toBe(true);
+    const ai = getComp(s.entities, drake, 'ai')!;
+    expect(ai.calmUntil! - s.worldTick).toBeLessThanOrEqual(TIME.ticksPerMinute + 1);
   });
 
   it('refuses a hand under Taming 30, the day, and any other food', () => {

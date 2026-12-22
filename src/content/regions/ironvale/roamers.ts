@@ -2,6 +2,8 @@ import type { RoamerDef, RoamStop, SpawnerDef } from '../../creatures/types';
 
 /** The Ashhawk Spire's top, where Cinderwing roosts at night (the m4 mini-dungeon stands under it). */
 export const IRONVALE_ROOST = { x: 84, y: 76 } as const;
+/** The minute of the day Cinderwing leaves its roost: the end of dawn. */
+export const ROOST_LEAVES = 4;
 
 /**
  * Cinderwing's way out from the roost and back, in region tiles: open ground 12 or more from every
@@ -54,7 +56,7 @@ export const IRONVALE_ROAMERS: Readonly<Record<string, RoamerDef>> = {
     estMinutes: 30,
     stops: [
       // The roost until dawn ends.
-      { x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y, arrive: 0, leave: 4 },
+      { x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y, arrive: 0, leave: ROOST_LEAVES },
       // Out across the flats, a long stay at the far end, and back.
       ...along(OUT, 4, 16),
       { x: 125, y: 57, arrive: 16, leave: 22 },

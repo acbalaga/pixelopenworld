@@ -12,7 +12,8 @@ import { emit } from './kernel/events';
 import { dirStep } from './kernel/fixed';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
-import { dayPhase } from './time';
+import { DAY_MINUTES, dayPhase, minuteOfDay } from './time';
+import { TIME } from '../content/balance/time';
 
 /** cos 60 degrees, times 256: a creature must be roughly in front of the hand that feeds it. */
 const FRONT_COS256 = 128;
@@ -37,6 +38,20 @@ export function feedTarget(state: SimState, who: EntityId, item: string): Entity
 }
 
 /** Feeds the item in bag slot `slot` to the creature in front. False, using nothing, if none will take it. */
+/**
+ * How long a fed creature stays calm: until the minute its feed names comes round (Cinderwing's
+ * leaving the roost), else its own span, else the common one.
+ */
+function calmFor(state: SimState, creature: string): number {
+  const def = findFeed(creature);
+  if (def?.calmUntilMinute !== undefined) {
+    const now = minuteOfDay(state.worldTick);
+    const left = (((def.calmUntilMinute - now) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+    return Math.round(left * TIME.ticksPerMinute);
+  }
+  return def?.calmTicks ?? TB.feed.calmTicks;
+}
+
 export function feedCreature(state: SimState, who: EntityId, slot: number): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   const stack = inv?.slots[slot];
@@ -53,7 +68,7 @@ export function feedCreature(state: SimState, who: EntityId, slot: number): bool
     mine.lock = null;
     emit(state.events, { type: 'lockChanged', id: who, target: null });
   }
-  ai.calmUntil = state.worldTick + (findFeed(ai.creature)?.calmTicks ?? TB.feed.calmTicks);
+  ai.calmUntil = state.worldTick + calmFor(state, ai.creature);
   ai.provoked = false;
   ai.target = null;
   ai.state = 'idle';

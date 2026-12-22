@@ -1,8 +1,7 @@
-import { TEMPERAMENT } from '../../balance/temperament';
 import { emptyPack, type RegionPack } from '../../registry';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import { IRONVALE_CREATURES } from './creatures';
-import { IRONVALE_ROAMER_SPAWNERS, IRONVALE_ROAMERS } from './roamers';
+import { IRONVALE_ROAMER_SPAWNERS, IRONVALE_ROAMERS, ROOST_LEAVES } from './roamers';
 import { IRONVALE_SHED_SPAWNERS } from './spawners';
 
 /**
@@ -13,14 +12,14 @@ import { IRONVALE_SHED_SPAWNERS } from './spawners';
  */
 /**
  * What the region's creatures take from a hand: Cinderwing, on its roost (dusk to dawn), lets a
- * Taming 30 hand with a whole roast calm it for the rest of the night (regions/04 section 8).
+ * Taming 30 hand with a whole roast calm it until it leaves the roost at the end of dawn (regions/04 section 8).
  */
 const FEEDS = {
   'creature.cinderwing': {
     items: ['item.whole_roast'],
     skill: { skill: 'skill.taming', points: 30 },
     phases: ['dusk', 'night', 'dawn'],
-    calmTicks: TEMPERAMENT.roostCalmTicks,
+    calmUntilMinute: ROOST_LEAVES,
   },
 } as const;
 

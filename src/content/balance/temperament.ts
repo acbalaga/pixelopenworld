@@ -11,11 +11,6 @@ export const TEMPERAMENT = {
   guardHealAfterTicks: 150,
   /** Feeding a creature (M4-05): how near the avatar must be, and how long a fed creature stays calm. */
   feed: { reachPx: 28, calmTicks: 1800 },
-  /**
-   * Cinderwing, calmed on its roost with a whole roast by a Taming 30 hand (POW-M8-08 part A): it
-   * stays calm the rest of the roost, dusk to the end of dawn, 16 minutes of the 48 minute day.
-   */
-  roostCalmTicks: 16 * 1800,
   /** A creature this many tiers above the avatar's proven tier steps one rung more aggressive. */
   tierGap: 2,
   /**
