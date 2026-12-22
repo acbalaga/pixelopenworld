@@ -1,5 +1,6 @@
 import { TRANSPARENT } from '../content/sprites/grid';
 import { litOutline } from '../content/sprites/palette';
+import { colorOutlines } from '../content/sprites/storybook';
 import { DOLL_SIZE, type DollLayerRef, type Height } from '../content/dolls/parts';
 import { headOf } from '../content/dolls/poses';
 
@@ -77,7 +78,10 @@ function drawStamp(out: Uint8Array, layer: DollLayerRef, frame: string): void {
   }
 }
 
-/** Composes one frame of a character: layers in order, recolored, then outlined. */
+/**
+ * Composes one frame of a character: layers in order, recolored, then outlined, and the dark lines
+ * colored by what they border (D38).
+ */
 export function composeFrame(
   provider: LayerProvider,
   layers: readonly DollLayerRef[],
@@ -102,5 +106,5 @@ export function composeFrame(
   for (const layer of layers) if (layer.kind !== 'main' && layer.kind !== 'off') paint(layer);
   out = applyHeight(out, height);
   for (const layer of layers) if (layer.kind === 'main' || layer.kind === 'off') paint(layer);
-  return addOutline(out);
+  return colorOutlines(addOutline(out), W, H);
 }

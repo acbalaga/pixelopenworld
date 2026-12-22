@@ -1,7 +1,8 @@
 /**
- * The master palette. 48 colors, defined once. Sprites and tiles use only these indices.
+ * The master palette. 64 colors, defined once. Sprites and tiles use only these indices.
  * Indices 0 to 31 were approved first and never change. 32 to 47 extend it (more skin tones,
- * rose, ochre) for characters, blossoms and autumn.
+ * rose, ochre) for characters, blossoms and autumn. 48 to 63 are the storybook shading colors
+ * (D38, POW-M12-07A): the bake and the interface use them, and no sprite is drawn with them by hand.
  */
 
 /** One named ramp of four steps, dark to light. */
@@ -75,7 +76,37 @@ export const PALETTE: readonly string[] = [
   '#b8861e',
   '#e8b83a',
   '#fbe58a',
+  // 48 cast shadows. Always drawn at SHADOW_ALPHA, never solid.
+  '#2b1a4d',
+  // 49-60 outline shades, one per ramp in the order of ALL_RAMPS: deeper than the ramp's darkest
+  // step and leaning violet
+  '#2a1f2b',
+  '#2f1826',
+  '#142630',
+  '#161c49',
+  '#221f37',
+  '#471229',
+  '#261142',
+  '#1b2337',
+  '#251322',
+  '#3b2135',
+  '#3c1137',
+  '#42291d',
+  // 61-63 parchment and its frame: paper, shaded paper, wood
+  '#f3e2bf',
+  '#dcc095',
+  '#6a4329',
 ];
+
+/** The cast shadow color, and how strongly it covers the ground. */
+export const SHADOW = 48;
+export const SHADOW_ALPHA = 0.42;
+/** The first outline shade. */
+const FIRST_SHADE = 49;
+/** Parchment fill, its shade, and the wood round it. */
+export const PAPER = 61;
+export const PAPER_SHADE = 62;
+export const FRAME_WOOD = 63;
 
 /** The neutral ramp, for the swatch sheet. */
 export const NEUTRALS: Ramp = {
@@ -114,6 +145,15 @@ export const RAMPS: readonly Ramp[] = [
 /** The ramp in which every palette index sits, for review tooling. */
 export const ALL_RAMPS: readonly Ramp[] = [NEUTRALS, ...RAMPS];
 
+/** The storybook shading colors, by row, for the swatch sheet and the owner's review. */
+export const SHADING_ROWS: readonly { name: string; indices: readonly number[] }[] = [
+  { name: 'cast_shadow', indices: [48] },
+  { name: 'outlines_1', indices: [49, 50, 51, 52] },
+  { name: 'outlines_2', indices: [53, 54, 55, 56] },
+  { name: 'outlines_3', indices: [57, 58, 59, 60] },
+  { name: 'parchment', indices: [61, 62, 63] },
+];
+
 /**
  * The outline tone for the lit side of a shape: the darkest step of the ramp the pixel beside it
  * belongs to. It keeps the silhouette closed while the light edge stays softer than the near-black
@@ -122,4 +162,17 @@ export const ALL_RAMPS: readonly Ramp[] = [NEUTRALS, ...RAMPS];
 export function litOutline(index: number): number {
   if (index < 4) return index >= 2 ? 1 : 0;
   return index - (index % 4);
+}
+
+/** Every ramp is four steps wide and they follow each other, so the ramp of an index is its quarter. */
+const RAMP_COUNT = 12;
+
+/**
+ * The outline tone for the shaded side of a shape, and for a dark line inside it: the outline shade
+ * of the ramp the pixel beside it belongs to (D38). Outline shades and the darkest neutral keep
+ * their own tone.
+ */
+export function shadedOutline(index: number): number {
+  const ramp = index >> 2;
+  return index === 0 || ramp >= RAMP_COUNT ? index : FIRST_SHADE + ramp;
 }

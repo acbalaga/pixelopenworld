@@ -6,7 +6,8 @@ import {
   layersFor,
   type DollSpec,
 } from '../content/dolls/parts';
-import { PALETTE } from '../content/sprites/palette';
+import { PALETTE, SHADOW, SHADOW_ALPHA } from '../content/sprites/palette';
+import { castOval, LIT, type Oval } from '../content/sprites/storybook';
 import { TRANSPARENT } from '../content/sprites/grid';
 import { Atlas, type Manifest } from './atlas';
 import { composeFrame, heightShift } from './doll';
@@ -22,6 +23,19 @@ const RGB_TO_INDEX = new Map<number, number>(
     i,
   ]),
 );
+
+/** What each palette index writes into a character's picture. The shadow is see-through. */
+const INK = new Uint8ClampedArray(PALETTE.length * 4);
+LIT.forEach((hex, i) => {
+  const c = i === SHADOW ? (PALETTE[SHADOW] as string) : hex;
+  INK[i * 4] = parseInt(c.slice(1, 3), 16);
+  INK[i * 4 + 1] = parseInt(c.slice(3, 5), 16);
+  INK[i * 4 + 2] = parseInt(c.slice(5, 7), 16);
+  INK[i * 4 + 3] = i === SHADOW ? Math.round(SHADOW_ALPHA * 255) : 255;
+});
+
+/** The shadow at a character's feet, in the 24 x 32 frame. */
+const FEET: Oval = { cx: 13.5, cy: DOLL_ORIGIN[1] + 0.8, rx: 8, ry: 3 };
 
 /**
  * Builds composed characters from the baked atlas. Layer pixels are read back once (and cached
@@ -105,15 +119,14 @@ export class DollFactory {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const layers = layersFor(s);
       const img = ctx.createImageData(W, H);
+      const shift = heightShift(s.height ?? 'mid');
       DOLL_FRAMES.forEach((name, i) => {
         const px = composeFrame(this.layerFrame, layers, name, s.height ?? 'mid');
+        castOval(px, W, H, { ...FEET, cy: FEET.cy + shift });
         for (let j = 0; j < px.length; j++) {
           const v = px[j] as number;
-          const hex = v === TRANSPARENT ? null : (PALETTE[v] as string);
-          img.data[j * 4] = hex ? parseInt(hex.slice(1, 3), 16) : 0;
-          img.data[j * 4 + 1] = hex ? parseInt(hex.slice(3, 5), 16) : 0;
-          img.data[j * 4 + 2] = hex ? parseInt(hex.slice(5, 7), 16) : 0;
-          img.data[j * 4 + 3] = hex ? 255 : 0;
+          if (v === TRANSPARENT) img.data.fill(0, j * 4, j * 4 + 4);
+          else img.data.set(INK.subarray(v * 4, v * 4 + 4), j * 4);
         }
         ctx.putImageData(img, (i % COLS) * W, Math.floor(i / COLS) * H);
       });

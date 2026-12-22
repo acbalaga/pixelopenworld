@@ -1,4 +1,11 @@
-import { ALL_RAMPS, PALETTE } from '../../src/content/sprites/palette';
+import {
+  ALL_RAMPS,
+  PALETTE,
+  SHADING_ROWS,
+  SHADOW,
+  SHADOW_ALPHA,
+} from '../../src/content/sprites/palette';
+import { LIT } from '../../src/content/sprites/storybook';
 import type { SpriteDef } from '../../src/content/sprites/types';
 import { GLYPHS } from './font3x5';
 import { layersFor, type DollSpec } from '../../src/content/dolls/parts';
@@ -33,13 +40,20 @@ export function text(
   return cx - x;
 }
 
+/** Panels and letters keep the plain palette, which is the one the interface is colored with. */
+const PLAIN = /^(font\.|ui\.panel$|doll\.)/;
+const SHADOW_BYTE = Math.round(SHADOW_ALPHA * 255);
+
 function frameRgba(sprite: SpriteDef, rows: readonly string[]): Rgba {
   const [w, h] = sprite.size;
   const img = newImage(w, h);
+  const colors = PLAIN.test(sprite.id) ? PALETTE : LIT;
   rows.forEach((row, y) => {
     for (let x = 0; x < w; x++) {
       const idx = sprite.key[row[x] as string];
-      if (idx !== null && idx !== undefined) put(img, x, y, hex(PALETTE[idx] as string));
+      if (idx === null || idx === undefined) continue;
+      if (idx === SHADOW) put(img, x, y, hex(PALETTE[SHADOW] as string), SHADOW_BYTE);
+      else put(img, x, y, hex(colors[idx] as string));
     }
   });
   return img;
@@ -54,12 +68,12 @@ function blit(dst: Rgba, src: Rgba, x: number, y: number, scale: number): void {
   for (let j = 0; j < src.height; j++) {
     for (let i = 0; i < src.width; i++) {
       const k = (j * src.width + i) * 4;
-      if (src.data[k + 3] === 0) continue;
-      fill(dst, x + i * scale, y + j * scale, scale, scale, [
-        src.data[k] as number,
-        src.data[k + 1] as number,
-        src.data[k + 2] as number,
-      ]);
+      const a = (src.data[k + 3] as number) / 255;
+      if (a === 0) continue;
+      const under = ((y + j * scale) * dst.width + x + i * scale) * 4;
+      const mix = (n: number): number =>
+        Math.round((src.data[k + n] as number) * a + (dst.data[under + n] as number) * (1 - a));
+      fill(dst, x + i * scale, y + j * scale, scale, scale, [mix(0), mix(1), mix(2)]);
     }
   }
 }
@@ -195,22 +209,28 @@ export function treeSheet(sprites: readonly SpriteDef[]): Rgba {
   return img;
 }
 
-/** The palette swatch sheet for owner review: ramps by row, index and hex under each swatch. */
+/**
+ * The palette swatch sheet for owner review: ramps by row, index and hex under each swatch, then the
+ * storybook shading colors. The small square in a corner is the color as the world shows it.
+ */
 export function swatchSheet(): Rgba {
   const SW = 64;
   const left = 190;
   const rowH = SW + 30;
   const width = left + 4 * (SW + 8) + 8;
-  const height = 8 + ALL_RAMPS.length * rowH + 8;
+  const rows = [...ALL_RAMPS, ...SHADING_ROWS];
+  const height = 8 + rows.length * rowH + 8;
   const img = newImage(width, height);
   fill(img, 0, 0, width, height, hex('#d8d2c4'));
-  ALL_RAMPS.forEach((ramp, r) => {
+  rows.forEach((ramp, r) => {
     const y = 8 + r * rowH;
     text(img, ramp.name, 8, y + 4, 2, hex('#1a1614'));
     ramp.indices.forEach((idx, i) => {
       const x = left + i * (SW + 8);
       const c = PALETTE[idx] as string;
       fill(img, x, y, SW, SW, hex(c));
+      if (idx < 61 && idx !== SHADOW)
+        fill(img, x + SW - 20, y + SW - 20, 20, 20, hex(LIT[idx] as string));
       text(img, `${idx} ${c}`, x, y + SW + 4, 1, hex('#1a1614'));
     });
   });
@@ -277,14 +297,7 @@ export function characterSheet(
           for (let i = 0; i < 24; i++) {
             const v = px[j * 24 + i] as number;
             if (v !== TRANSPARENT)
-              fill(
-                img,
-                bx + 3 + fi * cw + i * SC,
-                y + 12 + j * SC,
-                SC,
-                SC,
-                hex(PALETTE[v] as string),
-              );
+              fill(img, bx + 3 + fi * cw + i * SC, y + 12 + j * SC, SC, SC, hex(LIT[v] as string));
           }
         }
       });

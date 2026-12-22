@@ -10,6 +10,8 @@ export interface Manifest {
       group: string;
       size: number[];
       origin: number[];
+      /** Px of shadow drawn round every frame: left, top, right, bottom. None when absent. */
+      pad?: number[];
       frames: Record<string, { x: number; y: number; w: number; h: number }>;
       anims: Record<string, { fps: number; flipX?: boolean; frames: string[] }>;
     }
@@ -31,6 +33,10 @@ export class Atlas {
   private fh: number[] = [];
   private ox: number[] = [];
   private oy: number[] = [];
+  private padL: number[] = [];
+  private padT: number[] = [];
+  private padX: number[] = [];
+  private padY: number[] = [];
   private animFrames: number[][] = [];
   private animFps: number[] = [];
   private animFlipX: boolean[] = [];
@@ -80,6 +86,11 @@ export class Atlas {
       this.fh.push(r.h);
       this.ox.push(s.origin[0] ?? 0);
       this.oy.push(s.origin[1] ?? 0);
+      const [l = 0, t = 0, rt = 0, b = 0] = s.pad ?? [];
+      this.padL.push(l);
+      this.padT.push(t);
+      this.padX.push(l + rt);
+      this.padY.push(t + b);
     }
     for (const a of Object.keys(s.anims).sort()) {
       const def = s.anims[a];
@@ -131,6 +142,20 @@ export class Atlas {
   }
   height(handle: number): number {
     return this.fh[handle] as number;
+  }
+  /** Px drawn left of the body, and above it. The body is what `width` and `height` measure. */
+  padLeft(handle: number): number {
+    return this.padL[handle] as number;
+  }
+  padTop(handle: number): number {
+    return this.padT[handle] as number;
+  }
+  /** Px the padding adds to the body's width, and to its height. */
+  padWidth(handle: number): number {
+    return this.padX[handle] as number;
+  }
+  padHeight(handle: number): number {
+    return this.padY[handle] as number;
   }
   originX(handle: number): number {
     return this.ox[handle] as number;

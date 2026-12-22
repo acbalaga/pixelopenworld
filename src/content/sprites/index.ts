@@ -5,6 +5,7 @@ import { tileDirt, tileGrass0, tileGrass1, tileGrass2, tileWater } from './core/
 import { autotileSprite } from './gen/autotile';
 import { creatureSprites } from './gen/creatures';
 import { cropSprites } from './gen/crops';
+import { groundShadeSprites } from './gen/groundShade';
 import { animalSprites } from './gen/animals';
 import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
@@ -21,6 +22,7 @@ import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
 import { MARK_SPRITES } from './ui/marks';
 import { uiPanel } from './ui/panel';
+import { SHADOW } from './palette';
 import type { SpriteDef, TileDef } from './types';
 
 /** Every sprite. Hand-authored text grids plus seeded generators. The bake sorts by id. */
@@ -32,7 +34,14 @@ export const SPRITES: readonly SpriteDef[] = [
   tileWater,
   propRock,
   autotileSprite({ id: 'auto.dirt', source: tileDirt, frames: ['base'], rim: 4 }),
-  autotileSprite({ id: 'auto.water', source: tileWater, frames: ['flow_0', 'flow_1'], rim: 12 }),
+  autotileSprite({
+    id: 'auto.water',
+    source: tileWater,
+    frames: ['flow_0', 'flow_1'],
+    rim: 12,
+    bank: SHADOW,
+  }),
+  ...groundShadeSprites(),
   ...natureSprites(),
   ...nodeSprites(),
   ...worldSprites(),
