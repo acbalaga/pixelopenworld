@@ -21,6 +21,8 @@ export const TAMING = {
   /** The hare's condition looks back over the current in-game day (it resets at dawn). */
   /** The mother of a boarlet must be farther than this, px. */
   motherPx: 150,
+  /** A young one at its den (the Fog Wolf pup, POW-M8-09 part C): within this of where it was born, px. */
+  denPx: 64,
   /** The mole: found within `burrowPx` of its burrow at dawn, then fed this many times. */
   mole: { burrowPx: 48, feeds: 3 },
   /** The hawk: stand within this many tiles of a vista, in clear weather. */
@@ -52,6 +54,12 @@ export const TAMING = {
   mount: {
     'creature.downs_ram': { meadow: 185, road: 190, woods: 85, other: 140 },
     'creature.moorhound': { meadow: 150, road: 150, woods: 150, moor: 185, other: 150 },
+    // Regions 2 to 4 (POW-M8-09 part C). The deer is at home under trees, the goat and the ibex
+    // on rock (`other`), the pony on the road. None tops 187, which is `mountMaxSpeed` at walk 640.
+    'creature.moss_deer': { meadow: 160, road: 155, woods: 170, other: 130 },
+    'creature.cliff_goat': { meadow: 140, road: 145, woods: 100, other: 160 },
+    'creature.hill_pony': { meadow: 175, road: 185, woods: 95, other: 140 },
+    'creature.fell_ibex': { meadow: 155, road: 160, woods: 110, other: 175 },
   } as Readonly<Record<string, Readonly<Record<string, number>>>>,
   /** A tile with this many blocked neighbours in its 5 x 5 square counts as woods. */
   woodsBlocked: 4,

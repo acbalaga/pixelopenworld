@@ -14,7 +14,7 @@ import type { SimState } from './state';
 import { contextTarget } from './systems/interact';
 import { nudge } from './systems/movement';
 import { bondHearts, validCompanionName, type Companion } from './tamingState';
-import { currentWeather, dayIndex, dayPhase, weatherAt } from './time';
+import { currentWeather, dayIndex, dayPhase, tideLow, weatherAt } from './time';
 
 export { bondHearts, newTaming, normalTaming, validCompanionName } from './tamingState';
 export type { Companion, TamingState } from './tamingState';
@@ -136,12 +136,7 @@ export function tameBlock(state: SimState, who: EntityId, id: EntityId): string 
     case 'motherAway': {
       const me2 = centerPx(state, id);
       if (!me2) return 'notTameable';
-      for (const [other, oai] of state.entities.comps.ai.entries()) {
-        if (oai?.creature !== c.mother || !isAlive(state.entities, other)) continue;
-        const o = centerPx(state, other);
-        if (o && Math.hypot(o.x - me2.x, o.y - me2.y) <= T.motherPx) return 'motherNear';
-      }
-      return null;
+      return kinNear(state, me2, c.mother) ? 'motherNear' : null;
     }
     case 'burrow': {
       if (phase !== 'dawn') return 'notDawn';
@@ -155,7 +150,33 @@ export function tameBlock(state: SimState, who: EntityId, id: EntityId): string 
       if ((p ? weatherAt(state, p.x, p.y) : currentWeather(state)) !== 'clear') return 'notClear';
       return onHighSpot(state, who) ? null : 'notHigh';
     }
+    case 'phase':
+      return c.phases.includes(phase) ? null : c.why;
+    case 'weather': {
+      const p = getComp(state.entities, who, 'pos');
+      const w = p ? weatherAt(state, p.x, p.y) : currentWeather(state);
+      return c.weathers.includes(w) ? null : c.why;
+    }
+    case 'lowTide':
+      return tideLow(state.worldTick) ? null : 'notLowTide';
+    case 'den': {
+      const here = centerPx(state, id);
+      if (!here) return 'notTameable';
+      const home = { x: ai.home.x / SUBPX, y: ai.home.y / SUBPX };
+      if (Math.hypot(here.x - home.x, here.y - home.y) > T.denPx) return 'notDen';
+      return kinNear(state, here, c.mother) ? 'motherNear' : null;
+    }
   }
+}
+
+/** True when a living creature of `kind` stands within `motherPx` of `at`. */
+function kinNear(state: SimState, at: { x: number; y: number }, kind: string): boolean {
+  for (const [other, oai] of state.entities.comps.ai.entries()) {
+    if (oai?.creature !== kind || !isAlive(state.entities, other)) continue;
+    const o = centerPx(state, other);
+    if (o && Math.hypot(o.x - at.x, o.y - at.y) <= T.motherPx) return true;
+  }
+  return false;
 }
 
 /** The tameable creature in front of the hand, one that `item` is the favorite food of. */

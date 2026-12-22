@@ -295,6 +295,28 @@ const LIST: CreatureDef[] = [
     ],
     voice: 'bark',
   }),
+  make({
+    id: 'creature.fog_wolf_pup',
+    name: 'Fog Wolf Pup',
+    // POW-M8-09 part C: the tameable Fog Wolf comes as a pup, from a den in the old wood. The pups
+    // keep to the den by day; the pack comes back at night. Skittish: it runs, and only snaps when cornered.
+    temperament: 'skittish',
+    fleeHpPct: 60,
+    archetype: 'chaser',
+    hp: 60,
+    defense: 4,
+    power: 9,
+    speed: 260,
+    notice: 90,
+    lose: 160,
+    leash: 120,
+    staggerMax: 20,
+    bodyW: 10,
+    bodyH: 7,
+    attacks: [{ attack: 'attack.bite', range: 16, cooldown: 40 }],
+    drops: [drop('item.hide_rough', 40)],
+    voice: 'bark',
+  }),
   // ---- Deep wood (step c)
   make({
     id: 'creature.briar_lynx',

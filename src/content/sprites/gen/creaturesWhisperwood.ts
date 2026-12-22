@@ -91,6 +91,17 @@ export function whisperwoodCreatureSprites(): SpriteDef[] {
       tail: 'bush',
       pale: 3,
     }),
+    quadMaker('creature.fog_wolf_pup', {
+      size: 16,
+      build: 'hound',
+      body: FOG,
+      snout: 1,
+      eye: 15,
+      ears: 'round',
+      horns: 'none',
+      tail: 'bush',
+      pale: 4,
+    }),
     quadMaker('creature.briar_lynx', {
       size: 20,
       build: 'hound',

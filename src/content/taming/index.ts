@@ -1,7 +1,10 @@
+import type { DayPhase, Weather } from '../balance/time';
+
 /**
- * The eight tameables of Dawnmeadow (POW-M6-06, design/13 section 5). Which creature, what it
- * wants, the condition beyond the right food at a calm moment, and what it does as a companion.
- * The conditions are checked in the sim (`sim/taming.ts`). Text is in `strings/taming.ts`.
+ * The tameables: eight in Dawnmeadow (POW-M6-06, design/13 section 5) and 18 in regions 2 to 4
+ * (POW-M8-09 part C, design/14 section 8). Which creature, what it wants, the condition beyond the
+ * right food at a calm moment, and what it does as a companion. The conditions are checked in the
+ * sim (`sim/taming.ts`). Text is in `strings/taming.ts`.
  */
 
 /** A companion's job. `fight` is a Vanguard or a Striker by `stance`. */
@@ -24,7 +27,15 @@ export type TameCond =
   /** At its burrow at dawn, then fed three times. */
   | { kind: 'burrow' }
   /** Taming 15, clear weather, from a high spot. */
-  | { kind: 'highClear' };
+  | { kind: 'highClear' }
+  /** Only at these times of day. `why` is the refusal's string key. */
+  | { kind: 'phase'; phases: readonly DayPhase[]; why: string }
+  /** Only in this weather where the player stands. `why` is the refusal's string key. */
+  | { kind: 'weather'; weathers: readonly Weather[]; why: string }
+  /** Only while the tide is out. */
+  | { kind: 'lowTide' }
+  /** A young one at its den (where it was born), with none of its parents' kind near. */
+  | { kind: 'den'; mother: string };
 
 export interface TameableDef {
   creature: string;
@@ -40,6 +51,8 @@ export interface TameableDef {
   gathers?: readonly string[];
   /** A mount: the key into `TAMING.mount`. */
   mount?: true;
+  /** A mount that takes a climbing ledge (the goat path's) without the rider's skill check. */
+  climbs?: true;
 }
 
 export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntries(
@@ -107,6 +120,153 @@ export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntri
         roles: ['fight'],
         stance: 'striker',
         minRank: 15,
+      },
+      // ---- Whisperwood (tier 2). Taming is a signature skill here, so these start the climb.
+      {
+        creature: 'creature.moss_deer',
+        food: 'item.moss_cake',
+        // The White Fawn secret asks for deer fed on days no deer was hurt: the same rule.
+        cond: { kind: 'notHurtToday' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        minRank: 15,
+      },
+      {
+        creature: 'creature.root_weasel',
+        food: 'item.grub',
+        cond: { kind: 'duskNotSprinting' },
+        roles: ['sniff', 'fight'],
+        stance: 'striker',
+        minRank: 10,
+      },
+      {
+        creature: 'creature.nutcache_squirrel',
+        food: 'item.seed_pod',
+        cond: { kind: 'dawn' },
+        roles: ['gather', 'sniff'],
+        gathers: ['foraging'],
+        minRank: 10,
+      },
+      {
+        creature: 'creature.mire_toad',
+        food: 'item.grub',
+        cond: { kind: 'weather', weathers: ['rain', 'fog'], why: 'notWet' },
+        roles: ['gather'],
+        gathers: ['fishing'],
+        minRank: 10,
+      },
+      {
+        creature: 'creature.hollow_owl',
+        food: 'item.raw_meat',
+        cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
+        roles: ['fight', 'sniff'],
+        stance: 'striker',
+        minRank: 20,
+      },
+      {
+        creature: 'creature.willow_wisp',
+        food: 'item.glowcap',
+        cond: { kind: 'weather', weathers: ['fog'], why: 'notFog' },
+        roles: ['sniff'],
+        minRank: 25,
+      },
+      {
+        creature: 'creature.barkback_beetle',
+        food: 'item.pine_resin',
+        cond: { kind: 'weakened' },
+        roles: ['carry', 'fight'],
+        stance: 'vanguard',
+        minRank: 15,
+      },
+      {
+        creature: 'creature.fog_wolf_pup',
+        food: 'item.raw_meat',
+        cond: { kind: 'den', mother: 'creature.fog_wolf' },
+        roles: ['fight', 'sniff'],
+        stance: 'vanguard',
+        minRank: 20,
+      },
+      // ---- Saltreach (tier 3).
+      {
+        creature: 'creature.shore_otter',
+        food: 'item.fish_shrimp',
+        cond: { kind: 'lowTide' },
+        roles: ['gather', 'sniff'],
+        gathers: ['fishing'],
+        minRank: 20,
+      },
+      {
+        creature: 'creature.cliff_goat',
+        food: 'item.kale',
+        cond: { kind: 'notHurtToday' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        climbs: true,
+        minRank: 25,
+      },
+      {
+        creature: 'creature.storm_petrel',
+        food: 'item.fish_sardine',
+        cond: { kind: 'weather', weathers: ['rain', 'storm'], why: 'notStorm' },
+        roles: ['fight'],
+        stance: 'striker',
+        minRank: 25,
+      },
+      {
+        creature: 'creature.shellback_tortoise',
+        food: 'item.cabbage',
+        cond: { kind: 'dawn' },
+        roles: ['carry', 'fight'],
+        stance: 'vanguard',
+        minRank: 20,
+      },
+      {
+        creature: 'creature.saltwisp',
+        food: 'item.salt',
+        cond: { kind: 'phase', phases: ['dusk', 'night'], why: 'notDusk' },
+        roles: ['sniff'],
+        minRank: 30,
+      },
+      // ---- Ironvale (tier 4).
+      {
+        creature: 'creature.hill_pony',
+        food: 'item.barley',
+        cond: { kind: 'notHurtToday' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        minRank: 30,
+      },
+      {
+        creature: 'creature.ore_hound',
+        food: 'item.raw_meat',
+        cond: { kind: 'weakened' },
+        roles: ['gather', 'fight'],
+        gathers: ['mining'],
+        stance: 'vanguard',
+        minRank: 30,
+      },
+      {
+        creature: 'creature.fell_ibex',
+        food: 'item.frostroot',
+        cond: { kind: 'weather', weathers: ['clear'], why: 'notClear' },
+        roles: ['ride'],
+        mount: true,
+        minRank: 35,
+      },
+      {
+        creature: 'creature.glowworm_grub',
+        food: 'item.glowcap',
+        cond: { kind: 'notHurtToday' },
+        roles: ['sniff'],
+        minRank: 30,
+      },
+      {
+        creature: 'creature.furnace_toad',
+        food: 'item.ember_coal',
+        cond: { kind: 'weakened' },
+        roles: ['fight'],
+        stance: 'striker',
+        minRank: 35,
       },
     ] satisfies TameableDef[]
   ).map((d) => [d.creature, d]),

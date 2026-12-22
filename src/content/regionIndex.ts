@@ -147,6 +147,8 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.tunnel_crawler', region: 'ironvale', name: 'Tunnel Crawler', tier: 4 },
   { id: 'creature.deep_shrieker', region: 'ironvale', name: 'Deep Shrieker', tier: 4 },
   { id: 'creature.cinderwing', region: 'ironvale', name: 'Cinderwing', tier: 4 },
+  // POW-M8-09 part C: the Fog Wolf's tameable pup.
+  { id: 'creature.fog_wolf_pup', region: 'whisperwood', name: 'Fog Wolf Pup', tier: 2 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
