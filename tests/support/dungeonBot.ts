@@ -1,0 +1,357 @@
+/**
+ * A walker that plays a dungeon from its mouth to its way out with the game's own movement,
+ * collision and buttons (POW-M8-12). It proves the rooms can be crossed and the puzzles solved with
+ * what lies in them. It does not prove a fight: creatures are put down for it, since the fight sim
+ * answers for those.
+ */
+import { ALL_BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
+import { markOf } from '../../src/content/world/dungeons/draw';
+import { FIXTURES } from '../../src/content/world/fixtures';
+import { roomAt } from '../../src/content/world/rooms';
+import { createAvatar, feetAt } from '../../src/sim/avatar';
+import { kill } from '../../src/sim/combat/fighter';
+import { getComp, query } from '../../src/sim/kernel/entities';
+import { createDemoState, type SimState } from '../../src/sim/state';
+import { stepWorld } from '../../src/sim/step';
+import { blocks } from '../../src/sim/systems/collision';
+import { CHUNK_TILES, createChunk, tileIndex, type Chunk } from '../../src/sim/world/chunk';
+import { populateMap } from '../../src/sim/world/populate';
+import { resolveStamp } from '../../src/sim/world/stamp';
+import { TileWorld } from '../../src/sim/world/world';
+import { collisionOfCell } from '../../tools/bake-assets/world';
+
+type Built = (typeof ALL_BUILT_DUNGEONS)[number];
+const TILE = 16;
+const DIRS = { n: 0, e: 2, s: 4, w: 6 } as const;
+const STEP = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] } as const;
+type Way = keyof typeof DIRS;
+
+export const regionOf = (d: Built): string => d.def.region ?? 'dawnmeadow';
+
+/** The dungeon's rooms alone, laid out where the region puts them. */
+export function dungeonWorld(d: Built): {
+  grid: TileWorld;
+  objects: { kind: string; tx: number; ty: number }[];
+} {
+  const grid = new TileWorld();
+  const chunks = new Map<string, Chunk>();
+  const objects: { kind: string; tx: number; ty: number }[] = [];
+  d.stamps.forEach((stamp, i) => {
+    const o = d.roomOrigin(d.def.rooms[i]!.id);
+    const r = resolveStamp(stamp);
+    r.cells.forEach((cell, k) => {
+      if (!cell) return;
+      const x = o.x + (k % r.w);
+      const y = o.y + Math.floor(k / r.w);
+      const cx = Math.floor(x / CHUNK_TILES);
+      const cy = Math.floor(y / CHUNK_TILES);
+      let c = chunks.get(`${cx},${cy}`);
+      if (!c) {
+        c = createChunk(cx, cy);
+        c.collision.fill(1);
+        chunks.set(`${cx},${cy}`, c);
+        grid.set(c);
+      }
+      const at = tileIndex(x - cx * CHUNK_TILES, y - cy * CHUNK_TILES);
+      c.ground[at] = cell.ground;
+      c.object[at] = cell.object ?? 0;
+      c.detail[at] = cell.detail ?? 0;
+      c.collision[at] = collisionOfCell(cell);
+    });
+    for (const q of r.objects) objects.push({ kind: q.kind, tx: o.x + q.x, ty: o.y + q.y });
+  });
+  return { grid, objects };
+}
+
+export class DungeonBot {
+  readonly s: SimState;
+  readonly me: number;
+  private readonly grid: TileWorld;
+  /** Ticks played, so a test can see how long the walking takes. */
+  ticks = 0;
+  readonly log: string[] = [];
+
+  constructor(
+    readonly d: Built,
+    opts: { room?: string; at?: { x: number; y: number } } = {},
+  ) {
+    const w = dungeonWorld(d);
+    this.grid = w.grid;
+    this.s = createDemoState(5, 0, 'slice');
+    this.s.region = regionOf(d);
+    this.s.world = w.grid;
+    populateMap(this.s, w.objects, { spawners: true, onlyMissing: false });
+    const exit = d.fixtures().find((f) => f.kind === d.spec.mouth.exitKind)!;
+    const [ax, ay] = exit.arrive ?? [0, 0];
+    const f = opts.at
+      ? feetAt(
+          ...(Object.values(d.regionTile(opts.room ?? d.def.entrance, opts.at)) as [
+            number,
+            number,
+          ]),
+        )
+      : { x: (exit.at!.x * TILE + 8 + ax) * 256, y: (exit.at!.y * TILE + 8 + ay) * 256 };
+    this.me = createAvatar(this.s, f.x, f.y);
+    this.tick();
+  }
+
+  get room(): string {
+    const p = getComp(this.s.entities, this.me, 'pos')!;
+    const id = roomAt(
+      Math.floor(p.x / 256 / TILE),
+      Math.floor((p.y / 256 - 1) / TILE),
+      regionOf(this.d),
+    )?.id;
+    return id?.startsWith(`${this.d.def.id}.`) ? id.slice(this.d.def.id.length + 1) : 'outside';
+  }
+  get tile(): { x: number; y: number } {
+    const p = getComp(this.s.entities, this.me, 'pos')!;
+    return { x: Math.floor(p.x / 256 / TILE), y: Math.floor((p.y / 256 - 1) / TILE) };
+  }
+
+  tick(cmd?: unknown): void {
+    // Nothing kills or tires the walker: this is about the way through, not the fights in it.
+    const pools = getComp(this.s.entities, this.me, 'pools');
+    if (pools) {
+      pools.hp = pools.hpMax;
+      pools.sta = pools.staMax;
+    }
+    for (const id of query(this.s.entities, 'ai', 'fighter'))
+      if (
+        !getComp(this.s.entities, id, 'boss') &&
+        getComp(this.s.entities, id, 'fighter')!.state !== 'dead'
+      )
+        kill(this.s, id);
+    stepWorld(this.s, this.me, {
+      commands: cmd ? [cmd] : [],
+      worldTick: this.s.worldTick + 1,
+    } as never);
+    this.ticks++;
+  }
+  wait(n: number): void {
+    for (let i = 0; i < n; i++) this.tick();
+  }
+
+  fixtures(kind: string): number[] {
+    const k = kind.includes('.') ? kind : `fixture.${kind}`;
+    return query(this.s.entities, 'fixture', 'pos').filter(
+      (id) => getComp(this.s.entities, id, 'fixture')!.kind === k,
+    );
+  }
+  isOpen(kind: string): boolean {
+    return this.fixtures(kind).some((id) => getComp(this.s.entities, id, 'fixture')!.open);
+  }
+  tileOf(id: number): { x: number; y: number } {
+    const p = getComp(this.s.entities, id, 'pos')!;
+    return { x: Math.floor(p.x / 256 / TILE), y: Math.floor((p.y / 256 - 1) / TILE) };
+  }
+
+  /** Tiles a body or a portal keeps the walker off. */
+  private shut(goal?: string): Set<string> {
+    const out = new Set<string>();
+    for (const id of query(this.s.entities, 'body', 'pos')) {
+      if (id === this.me) continue;
+      if (getComp(this.s.entities, id, 'fighter')) continue;
+      const b = getComp(this.s.entities, id, 'body')!;
+      if (!b.solid) continue;
+      const p = getComp(this.s.entities, id, 'pos')!;
+      const x0 = Math.floor((p.x - b.w / 2 + 256) / 256 / TILE);
+      const x1 = Math.floor((p.x + b.w / 2 - 256) / 256 / TILE);
+      const y0 = Math.floor((p.y - b.h + 256) / 256 / TILE);
+      const y1 = Math.floor((p.y - 256) / 256 / TILE);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.add(`${x},${y}`);
+    }
+    for (const id of query(this.s.entities, 'fixture', 'pos')) {
+      const def = FIXTURES[getComp(this.s.entities, id, 'fixture')!.kind];
+      if (def?.type !== 'portal') continue;
+      const t = this.tileOf(id);
+      if (`${t.x},${t.y}` !== goal) out.add(`${t.x},${t.y}`);
+    }
+    return out;
+  }
+
+  /** The way to a tile, or null. */
+  path(to: { x: number; y: number }): { x: number; y: number }[] | null {
+    const goal = `${to.x},${to.y}`;
+    const shut = this.shut(goal);
+    const from = this.tile;
+    const prev = new Map<string, string | null>([[`${from.x},${from.y}`, null]]);
+    const queue = [from];
+    for (let i = 0; i < queue.length; i++) {
+      const c = queue[i]!;
+      if (c.x === to.x && c.y === to.y) {
+        const out = [];
+        for (let k: string | null = goal; k; k = prev.get(k) ?? null) {
+          const [x, y] = k.split(',').map(Number) as [number, number];
+          out.push({ x, y });
+        }
+        return out.reverse();
+      }
+      for (const [dx, dy] of Object.values(STEP)) {
+        const n = { x: c.x + dx, y: c.y + dy };
+        const k = `${n.x},${n.y}`;
+        if (prev.has(k) || shut.has(k) || blocks(this.grid.solidAt(n.x, n.y))) continue;
+        prev.set(k, `${c.x},${c.y}`);
+        queue.push(n);
+      }
+    }
+    return null;
+  }
+
+  private at(): string {
+    const o = this.room === 'outside' ? { x: 0, y: 0 } : this.d.roomOrigin(this.room);
+    return `${this.d.def.id}.${this.room} (${this.tile.x - o.x}, ${this.tile.y - o.y})`;
+  }
+
+  /** Walks to a tile of the region. Stops early when a portal takes it. Throws when it cannot. */
+  walk(to: { x: number; y: number }): void {
+    const start = this.room;
+    for (let tries = 0; tries < 40; tries++) {
+      const way = this.path(to);
+      if (!way) throw new Error(`${this.at()}: no way to ${to.x},${to.y}`);
+      if (way.length <= 1) {
+        this.center(to);
+        return;
+      }
+      const next = way[1]!;
+      this.center(this.tile);
+      if (!this.center(next)) continue;
+      if (this.room !== start) return;
+      tries = 0;
+    }
+    throw new Error(`${this.at()}: stuck on the way to ${to.x},${to.y}`);
+  }
+
+  /** Steps until the feet stand in the middle of a tile next door. */
+  private center(t: { x: number; y: number }): boolean {
+    const start = this.room;
+    // A little above the tile's foot, clear of a doorway in the row below.
+    const want = feetAt(t.x, t.y, 8, 11);
+    for (let i = 0; i < 60; i++) {
+      const p = getComp(this.s.entities, this.me, 'pos')!;
+      const dx = want.x - p.x;
+      const dy = want.y - p.y;
+      if (Math.abs(dx) <= 2 * 256 && Math.abs(dy) <= 2 * 256) {
+        this.tick({ type: 'move', dir: null });
+        return true;
+      }
+      const way: Way = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';
+      this.tick({ type: 'move', dir: DIRS[way] });
+      if (this.room !== start) {
+        this.tick({ type: 'move', dir: null });
+        return true;
+      }
+    }
+    this.tick({ type: 'move', dir: null });
+    return false;
+  }
+
+  /** Leans into what stands that way, as a thumb held on the stick does, then presses the button. */
+  private press(way: Way): void {
+    for (let i = 0; i < 6; i++) this.tick({ type: 'move', dir: DIRS[way] });
+    this.tick({ type: 'move', dir: null });
+    this.tick({ type: 'interact' });
+    this.wait(2);
+  }
+
+  /** Walks up to the nearest fixture of a kind that can be reached and uses it. */
+  use(kind: string): void {
+    const ids = this.fixtures(kind);
+    if (ids.length === 0) throw new Error(`${this.at()}: no ${kind}`);
+    let best: { way: Way; stand: { x: number; y: number }; n: number } | null = null;
+    for (const id of ids) {
+      const t = this.tileOf(id);
+      for (const way of ['n', 's', 'e', 'w'] as const) {
+        const stand = { x: t.x - STEP[way][0], y: t.y - STEP[way][1] };
+        const n = this.path(stand)?.length;
+        if (n !== undefined && (!best || n < best.n)) best = { way, stand, n };
+      }
+    }
+    if (!best) throw new Error(`${this.at()}: cannot reach ${kind}`);
+    this.walk(best.stand);
+    this.press(best.way);
+  }
+
+  /** Pushes a block `n` tiles. */
+  push(kind: string, way: Way, n = 1): void {
+    for (let i = 0; i < n; i++) {
+      const id = this.fixtures(kind)[0];
+      if (id === undefined) throw new Error(`${this.at()}: no ${kind}`);
+      const t = this.tileOf(id);
+      this.walk({ x: t.x - STEP[way][0], y: t.y - STEP[way][1] });
+      this.press(way);
+      const u = this.tileOf(id);
+      const went = (u.x - t.x) * STEP[way][0] + (u.y - t.y) * STEP[way][1];
+      const rolls = FIXTURES[getComp(this.s.entities, id, 'fixture')!.kind]?.rolls;
+      if (rolls ? went < 1 : went !== 1)
+        throw new Error(`${this.at()}: ${kind} would not go ${way} (push ${i + 1} of ${n})`);
+    }
+  }
+
+  /** Takes the way from this room to another, or out. */
+  go(to: string): void {
+    const from = this.room;
+    const d = this.d;
+    let kind: string | undefined;
+    if (to === 'out') kind = d.spec.mouth.exitKind;
+    else {
+      const i = d.spec.edges.findIndex(
+        (e) =>
+          (e.from === from && e.to === to) ||
+          (e.to === from && e.from === to && (e.kind === 'open' || e.kind === 'locked')),
+      );
+      if (i < 0) throw new Error(`${this.at()}: no way from ${from} to ${to}`);
+      kind = `fixture.${d.spec.prefix}_e${i}${d.spec.edges[i]!.from === from ? 'a' : 'b'}`;
+    }
+    const id = this.fixtures(kind)[0];
+    if (id === undefined) throw new Error(`${this.at()}: no portal ${kind}`);
+    if (to === 'out') {
+      // Outside is another map, so reaching the doorway is leaving.
+      if (!this.path(this.tileOf(id))) throw new Error(`${this.at()}: cannot reach the way out`);
+      this.log.push('out');
+      return;
+    }
+    this.walk(this.tileOf(id));
+    for (let i = 0; i < 30 && this.room === from; i++) this.tick();
+    if (this.room !== to) throw new Error(`${this.at()}: wanted ${to}`);
+    this.log.push(to);
+  }
+
+  /** Brings down the boss of this room, as if the fight were won. */
+  boss(): void {
+    for (let i = 0; i < 60; i++) {
+      const ids = query(this.s.entities, 'boss').filter(
+        (id) => getComp(this.s.entities, id, 'fighter')?.state !== 'dead',
+      );
+      for (const id of ids) kill(this.s, id);
+      this.tick();
+      if (ids.length) {
+        this.wait(5);
+        return;
+      }
+    }
+    throw new Error(`${this.at()}: no boss came`);
+  }
+
+  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `boss`. */
+  play(script: readonly string[]): this {
+    for (const line of script) {
+      const [verb, a, b, c] = line.split(' ');
+      if (verb === 'go') this.go(a!);
+      else if (verb === 'use') this.use(a!);
+      else if (verb === 'push') this.push(a!, b as Way, Number(c ?? 1));
+      else if (verb === 'wait') this.wait(Number(a));
+      else if (verb === 'boss') this.boss();
+      else if (verb === 'shut') {
+        // The puzzle is a puzzle: the way (a mark of the room's map) cannot be reached yet.
+        const spec = this.d.spec.rooms.find((r) => r.id === this.room)!;
+        if (this.path(this.d.regionTile(this.room, markOf(spec.map!, a!))))
+          throw new Error(`${this.at()}: ${a} is open before the puzzle is done`);
+      } else if (verb === 'step') {
+        const [x, y] = a!.split(',').map(Number) as [number, number];
+        this.walk(this.d.regionTile(this.room, { x, y }));
+      } else throw new Error(`unknown step '${line}'`);
+    }
+    return this;
+  }
+}

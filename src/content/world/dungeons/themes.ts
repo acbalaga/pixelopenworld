@@ -1,0 +1,824 @@
+/**
+ * What each dungeon is made of (POW-M8-12). A theme names a floor, a wall and their tones, the
+ * props its puzzles wear, and the light in its rooms. The sprite generators draw a tile set from it
+ * and the dungeon builder lays the rooms with that set, so no two dungeons share a wall.
+ */
+import type { Tones4 } from '../../sprites/gen/img';
+
+/** How a floor is laid. */
+export type FloorStyle =
+  | 'earth'
+  | 'moss'
+  | 'leaf'
+  | 'sand'
+  | 'crust'
+  | 'flag'
+  | 'slab'
+  | 'cobble'
+  | 'boards'
+  | 'rings'
+  | 'mosaic'
+  | 'comb'
+  | 'brick'
+  | 'grate'
+  | 'puddle'
+  | 'bone'
+  | 'web'
+  | 'steps';
+
+/** What a wall is made of. */
+export type WallStyle =
+  | 'rock'
+  | 'roots'
+  | 'burrow'
+  | 'brick'
+  | 'ashlar'
+  | 'planks'
+  | 'hull'
+  | 'bark'
+  | 'thorn'
+  | 'webbed'
+  | 'coral'
+  | 'basalt'
+  | 'scales'
+  | 'comb'
+  | 'megalith'
+  | 'fungus'
+  | 'crystal'
+  | 'kelp'
+  | 'panel'
+  | 'copper'
+  | 'plaster';
+
+/** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
+export interface ThemeKit {
+  gate:
+    | 'iron'
+    | 'root'
+    | 'sluice'
+    | 'thorn'
+    | 'web'
+    | 'plank'
+    | 'slab'
+    | 'bone'
+    | 'copper'
+    | 'net'
+    | 'wax'
+    | 'scale';
+  plate: 'stone' | 'wood' | 'iron' | 'shell' | 'root' | 'gold';
+  block:
+    | 'stump'
+    | 'crate'
+    | 'stone'
+    | 'ice'
+    | 'barrel'
+    | 'millstone'
+    | 'log'
+    | 'coffin'
+    | 'cargo'
+    | 'salt'
+    | 'pot'
+    | 'wax'
+    | 'sack'
+    | 'idol'
+    | 'cart';
+  /** The lever a switch wears. */
+  lever: 'wheel' | 'arm' | 'chain' | 'knot';
+}
+
+export interface DungeonTheme {
+  id: string;
+  floor: FloorStyle;
+  floorTones: Tones4;
+  /** A second material in the floor: moss in the joints, rust, bone, petals. */
+  accent: Tones4;
+  wall: WallStyle;
+  wallTones: Tones4;
+  /** What grows, hangs or shines on the wall. */
+  trim: Tones4;
+  kit: ThemeKit;
+  /** Loose things on the floor and against the walls, by object tile id, laid by a seeded scatter. */
+  litter: readonly string[];
+  /** The room light: a palette index laid over the room by `multiply`, and how strongly. */
+  mood: { color: number; alpha: number };
+}
+
+const STONE: Tones4 = [16, 17, 18, 19];
+const WOOD: Tones4 = [4, 5, 6, 7];
+const LEAF: Tones4 = [8, 9, 10, 11];
+const WATER: Tones4 = [12, 13, 14, 15];
+const FIRE: Tones4 = [20, 21, 22, 23];
+const VIOLET: Tones4 = [24, 25, 26, 27];
+const METAL: Tones4 = [28, 29, 30, 31];
+const DEEP: Tones4 = [32, 33, 34, 35];
+const PALE: Tones4 = [36, 37, 38, 39];
+const ROSE: Tones4 = [40, 41, 42, 43];
+const OCHRE: Tones4 = [44, 45, 46, 47];
+const BONE: Tones4 = [1, 2, 19, 3];
+const NIGHT: Tones4 = [0, 16, 17, 29];
+const PEAT: Tones4 = [0, 32, 33, 34];
+const FEN: Tones4 = [0, 8, 28, 29];
+const DUSK: Tones4 = [0, 16, 24, 25];
+const TEAL: Tones4 = [0, 8, 29, 30];
+
+const kit = (
+  gate: ThemeKit['gate'],
+  plate: ThemeKit['plate'],
+  block: ThemeKit['block'],
+  lever: ThemeKit['lever'],
+): ThemeKit => ({ gate, plate, block, lever });
+
+type Row = readonly [
+  id: string,
+  floor: FloorStyle,
+  floorTones: Tones4,
+  accent: Tones4,
+  wall: WallStyle,
+  wallTones: Tones4,
+  trim: Tones4,
+  kit: ThemeKit,
+  litter: readonly string[],
+  mood: number,
+  alpha: number,
+];
+
+const ROWS: readonly Row[] = [
+  // Dawnmeadow's four.
+  [
+    'rootway',
+    'earth',
+    PEAT,
+    LEAF,
+    'roots',
+    WOOD,
+    LEAF,
+    kit('root', 'root', 'stump', 'knot'),
+    ['glowcap', 'rootlet', 'pebble'],
+    6,
+    0.18,
+  ],
+  [
+    'undermill',
+    'boards',
+    [32, 33, 5, 6],
+    METAL,
+    'brick',
+    [32, 20, 5, 37],
+    LEAF,
+    kit('sluice', 'iron', 'millstone', 'wheel'),
+    ['grain', 'sack', 'puddle'],
+    14,
+    0.2,
+  ],
+  [
+    'deeps',
+    'slab',
+    [28, 16, 17, 18],
+    OCHRE,
+    'ashlar',
+    [16, 17, 18, 19],
+    OCHRE,
+    kit('iron', 'iron', 'cart', 'arm'),
+    ['ore', 'rubble', 'chain'],
+    18,
+    0.2,
+  ],
+  [
+    'thornwall',
+    'cobble',
+    [8, 16, 17, 18],
+    LEAF,
+    'thorn',
+    LEAF,
+    ROSE,
+    kit('thorn', 'stone', 'log', 'chain'),
+    ['petal', 'rubble', 'weed'],
+    11,
+    0.16,
+  ],
+  // Whisperwood's four.
+  [
+    'wending',
+    'moss',
+    FEN,
+    WATER,
+    'rock',
+    [28, 29, 30, 31],
+    TEAL,
+    kit('slab', 'stone', 'stone', 'chain'),
+    ['fern', 'mistcap', 'pebble'],
+    15,
+    0.3,
+  ],
+  [
+    'spinners',
+    'web',
+    DUSK,
+    BONE,
+    'webbed',
+    [0, 24, 25, 26],
+    BONE,
+    kit('web', 'stone', 'sack', 'knot'),
+    ['cocoon', 'silk', 'bones'],
+    26,
+    0.26,
+  ],
+  [
+    'hollowoak',
+    'rings',
+    [4, 34, 35, 7],
+    OCHRE,
+    'bark',
+    [32, 5, 6, 35],
+    OCHRE,
+    kit('plank', 'wood', 'log', 'arm'),
+    ['leafpile', 'acorn', 'shaving'],
+    47,
+    0.14,
+  ],
+  [
+    'greywater',
+    'puddle',
+    [28, 28, 29, 30],
+    WATER,
+    'ashlar',
+    [28, 17, 29, 30],
+    LEAF,
+    kit('iron', 'stone', 'stone', 'chain'),
+    ['reed', 'puddle', 'rubble'],
+    14,
+    0.32,
+  ],
+  // Saltreach's four.
+  [
+    'tidewell',
+    'sand',
+    [33, 44, 34, 35],
+    WATER,
+    'coral',
+    [36, 37, 38, 39],
+    ROSE,
+    kit('sluice', 'shell', 'salt', 'wheel'),
+    ['shell', 'starfish', 'kelp'],
+    15,
+    0.24,
+  ],
+  [
+    'merrow',
+    'boards',
+    [28, 1, 2, 19],
+    METAL,
+    'hull',
+    [32, 33, 34, 6],
+    METAL,
+    kit('net', 'wood', 'cargo', 'wheel'),
+    ['rope', 'barnacle', 'coin'],
+    29,
+    0.26,
+  ],
+  [
+    'stacks',
+    'slab',
+    [17, 18, 2, 19],
+    BONE,
+    'basalt',
+    [16, 28, 29, 18],
+    BONE,
+    kit('plank', 'stone', 'stone', 'arm'),
+    ['feather', 'nest', 'pebble'],
+    31,
+    0.12,
+  ],
+  [
+    'wyrmstair',
+    'steps',
+    [12, 28, 29, 30],
+    OCHRE,
+    'scales',
+    [8, 29, 14, 46],
+    OCHRE,
+    kit('scale', 'gold', 'idol', 'chain'),
+    ['coin', 'shell', 'puddle'],
+    14,
+    0.24,
+  ],
+  // Dawnmeadow's small ones.
+  [
+    'm1',
+    'flag',
+    [32, 33, 34, 35],
+    WOOD,
+    'brick',
+    [4, 33, 34, 7],
+    BONE,
+    kit('plank', 'wood', 'barrel', 'arm'),
+    ['straw', 'bottle', 'sack'],
+    22,
+    0.18,
+  ],
+  [
+    'm2',
+    'earth',
+    [0, 4, 5, 6],
+    BONE,
+    'burrow',
+    [32, 33, 5, 6],
+    WOOD,
+    kit('root', 'root', 'log', 'knot'),
+    ['bones', 'rootlet', 'straw'],
+    35,
+    0.2,
+  ],
+  [
+    'm3',
+    'boards',
+    [4, 5, 6, 7],
+    STONE,
+    'ashlar',
+    [16, 17, 18, 19],
+    FIRE,
+    kit('iron', 'iron', 'crate', 'chain'),
+    ['bolt', 'straw', 'rubble'],
+    7,
+    0.12,
+  ],
+  [
+    'm4',
+    'sand',
+    [44, 34, 35, 7],
+    WATER,
+    'rock',
+    [16, 17, 18, 2],
+    TEAL,
+    kit('net', 'shell', 'crate', 'wheel'),
+    ['kelp', 'shell', 'rope'],
+    14,
+    0.22,
+  ],
+  [
+    'm5',
+    'mosaic',
+    [16, 28, 17, 30],
+    VIOLET,
+    'ashlar',
+    [0, 16, 25, 18],
+    VIOLET,
+    kit('bone', 'stone', 'coffin', 'chain'),
+    ['candle', 'bones', 'petal'],
+    25,
+    0.28,
+  ],
+  [
+    'm6',
+    'leaf',
+    [32, 33, 5, 22],
+    FIRE,
+    'roots',
+    [32, 5, 6, 22],
+    FIRE,
+    kit('root', 'root', 'stump', 'knot'),
+    ['leafpile', 'feather', 'acorn'],
+    22,
+    0.16,
+  ],
+  [
+    'm7',
+    'crust',
+    [17, 2, 19, 3],
+    WATER,
+    'rock',
+    [1, 17, 2, 19],
+    LEAF,
+    kit('slab', 'stone', 'stone', 'arm'),
+    ['pebble', 'fern', 'puddle'],
+    31,
+    0.14,
+  ],
+  [
+    'm8',
+    'brick',
+    [20, 33, 5, 21],
+    FIRE,
+    'brick',
+    [0, 20, 21, 22],
+    FIRE,
+    kit('iron', 'iron', 'pot', 'arm'),
+    ['ash', 'shard', 'ember'],
+    22,
+    0.24,
+  ],
+  [
+    'm9',
+    'cobble',
+    [8, 28, 29, 30],
+    LEAF,
+    'megalith',
+    [8, 17, 29, 18],
+    LEAF,
+    kit('slab', 'stone', 'stone', 'chain'),
+    ['page', 'fern', 'puddle'],
+    30,
+    0.24,
+  ],
+  [
+    'm10',
+    'bone',
+    [32, 33, 34, 2],
+    BONE,
+    'megalith',
+    [16, 1, 2, 19],
+    OCHRE,
+    kit('slab', 'gold', 'coffin', 'chain'),
+    ['bones', 'urnlet', 'candle'],
+    35,
+    0.26,
+  ],
+  [
+    'm11',
+    'comb',
+    [4, 44, 45, 46],
+    OCHRE,
+    'comb',
+    [44, 45, 46, 47],
+    OCHRE,
+    kit('wax', 'gold', 'wax', 'knot'),
+    ['honey', 'petal', 'wing'],
+    46,
+    0.12,
+  ],
+  [
+    'm12',
+    'mosaic',
+    [12, 28, 13, 14],
+    OCHRE,
+    'plaster',
+    [29, 30, 19, 3],
+    WATER,
+    kit('copper', 'gold', 'crate', 'wheel'),
+    ['glass', 'oil', 'page'],
+    23,
+    0.1,
+  ],
+  // Whisperwood's small ones.
+  [
+    'wm1',
+    'boards',
+    [32, 4, 33, 34],
+    LEAF,
+    'roots',
+    [32, 33, 34, 35],
+    LEAF,
+    kit('root', 'wood', 'barrel', 'knot'),
+    ['acorn', 'bottle', 'straw'],
+    47,
+    0.14,
+  ],
+  [
+    'wm2',
+    'earth',
+    [4, 34, 35, 7],
+    WOOD,
+    'planks',
+    [4, 5, 6, 7],
+    METAL,
+    kit('plank', 'wood', 'log', 'arm'),
+    ['shaving', 'nailbox', 'rubble'],
+    7,
+    0.14,
+  ],
+  [
+    'wm3',
+    'boards',
+    [1, 32, 1, 2],
+    BONE,
+    'ashlar',
+    [8, 28, 17, 18],
+    LEAF,
+    kit('plank', 'wood', 'crate', 'chain'),
+    ['feather', 'nest', 'pellet'],
+    13,
+    0.26,
+  ],
+  [
+    'wm4',
+    'boards',
+    [28, 29, 30, 31],
+    WATER,
+    'planks',
+    [28, 28, 29, 30],
+    LEAF,
+    kit('sluice', 'wood', 'cargo', 'wheel'),
+    ['rope', 'reed', 'puddle'],
+    14,
+    0.24,
+  ],
+  [
+    'wm5',
+    'moss',
+    [24, 40, 25, 26],
+    ROSE,
+    'fungus',
+    [40, 41, 42, 43],
+    VIOLET,
+    kit('root', 'root', 'pot', 'knot'),
+    ['sporecap', 'glowcap', 'mistcap'],
+    26,
+    0.22,
+  ],
+  [
+    'wm6',
+    'earth',
+    [0, 28, 16, 17],
+    TEAL,
+    'burrow',
+    [0, 28, 29, 30],
+    OCHRE,
+    kit('wax', 'root', 'log', 'knot'),
+    ['sap', 'wing', 'rootlet'],
+    14,
+    0.24,
+  ],
+  [
+    'wm7',
+    'leaf',
+    [8, 9, 44, 45],
+    LEAF,
+    'burrow',
+    [32, 44, 34, 35],
+    LEAF,
+    kit('root', 'root', 'stump', 'knot'),
+    ['leafpile', 'fern', 'tuft'],
+    10,
+    0.18,
+  ],
+  [
+    'wm8',
+    'steps',
+    [16, 17, 18, 19],
+    WATER,
+    'rock',
+    [12, 28, 13, 30],
+    WATER,
+    kit('net', 'stone', 'crate', 'wheel'),
+    ['rope', 'bottle', 'kelp'],
+    13,
+    0.28,
+  ],
+  [
+    'wm9',
+    'rings',
+    [32, 33, 34, 35],
+    ROSE,
+    'bark',
+    [0, 32, 33, 34],
+    ROSE,
+    kit('plank', 'wood', 'pot', 'arm'),
+    ['bottle', 'page', 'mistcap'],
+    42,
+    0.16,
+  ],
+  [
+    'wm10',
+    'puddle',
+    [0, 8, 28, 29],
+    LEAF,
+    'megalith',
+    [0, 8, 9, 29],
+    VIOLET,
+    kit('slab', 'stone', 'coffin', 'chain'),
+    ['bones', 'reed', 'candle'],
+    9,
+    0.34,
+  ],
+  [
+    'wm11',
+    'bone',
+    [28, 16, 17, 18],
+    BONE,
+    'rock',
+    [0, 16, 28, 29],
+    BONE,
+    kit('bone', 'stone', 'stone', 'chain'),
+    ['bones', 'tuft', 'pebble'],
+    13,
+    0.36,
+  ],
+  [
+    'wm12',
+    'rings',
+    [44, 44, 34, 35],
+    LEAF,
+    'bark',
+    [8, 44, 45, 46],
+    LEAF,
+    kit('plank', 'wood', 'crate', 'arm'),
+    ['shaving', 'tuft', 'acorn'],
+    47,
+    0.1,
+  ],
+  // Saltreach's small ones.
+  [
+    'sm1',
+    'flag',
+    [13, 14, 30, 31],
+    WATER,
+    'plaster',
+    [30, 31, 31, 3],
+    WATER,
+    kit('iron', 'iron', 'ice', 'arm'),
+    ['ice', 'fishbone', 'straw'],
+    15,
+    0.26,
+  ],
+  [
+    'sm2',
+    'boards',
+    [44, 34, 35, 39],
+    WATER,
+    'hull',
+    [44, 45, 35, 7],
+    OCHRE,
+    kit('net', 'wood', 'cargo', 'wheel'),
+    ['rope', 'sail', 'nailbox'],
+    7,
+    0.12,
+  ],
+  [
+    'sm3',
+    'crust',
+    [36, 38, 39, 3],
+    ROSE,
+    'crystal',
+    [41, 42, 43, 3],
+    ROSE,
+    kit('slab', 'stone', 'salt', 'arm'),
+    ['saltlump', 'shard', 'puddle'],
+    43,
+    0.2,
+  ],
+  [
+    'sm4',
+    'sand',
+    [32, 33, 44, 34],
+    WOOD,
+    'planks',
+    [32, 33, 34, 35],
+    METAL,
+    kit('plank', 'wood', 'crate', 'chain'),
+    ['bottle', 'rope', 'coin'],
+    33,
+    0.26,
+  ],
+  [
+    'sm5',
+    'boards',
+    [36, 37, 38, 39],
+    BONE,
+    'plaster',
+    [2, 19, 3, 3],
+    ROSE,
+    kit('plank', 'wood', 'crate', 'arm'),
+    ['feather', 'nest', 'fishbone'],
+    38,
+    0.12,
+  ],
+  [
+    'sm6',
+    'sand',
+    [12, 8, 28, 29],
+    LEAF,
+    'kelp',
+    [8, 9, 29, 10],
+    OCHRE,
+    kit('net', 'shell', 'stone', 'wheel'),
+    ['kelp', 'starfish', 'shell'],
+    13,
+    0.32,
+  ],
+  [
+    'sm7',
+    'mosaic',
+    [28, 28, 29, 30],
+    ROSE,
+    'ashlar',
+    [12, 28, 30, 31],
+    ROSE,
+    kit('scale', 'gold', 'stone', 'chain'),
+    ['barnacle', 'candle', 'puddle'],
+    13,
+    0.26,
+  ],
+  [
+    'sm8',
+    'sand',
+    [33, 36, 37, 38],
+    FIRE,
+    'coral',
+    [20, 21, 22, 39],
+    BONE,
+    kit('scale', 'shell', 'salt', 'knot'),
+    ['shell', 'fishbone', 'pebble'],
+    38,
+    0.16,
+  ],
+  [
+    'sm9',
+    'mosaic',
+    [0, 16, 1, 2],
+    OCHRE,
+    'panel',
+    [0, 4, 5, 6],
+    OCHRE,
+    kit('iron', 'gold', 'crate', 'wheel'),
+    ['page', 'coin', 'ink'],
+    47,
+    0.14,
+  ],
+  [
+    'sm10',
+    'grate',
+    [28, 29, 30, 31],
+    TEAL,
+    'copper',
+    [8, 9, 30, 15],
+    FIRE,
+    kit('copper', 'iron', 'barrel', 'wheel'),
+    ['barnacle', 'chain', 'puddle'],
+    14,
+    0.3,
+  ],
+  [
+    'sm11',
+    'crust',
+    [16, 13, 17, 14],
+    TEAL,
+    'coral',
+    [12, 13, 14, 15],
+    BONE,
+    kit('net', 'shell', 'crate', 'arm'),
+    ['page', 'shell', 'candle'],
+    14,
+    0.24,
+  ],
+  [
+    'sm12',
+    'cobble',
+    [44, 34, 2, 19],
+    LEAF,
+    'megalith',
+    [33, 2, 19, 3],
+    OCHRE,
+    kit('plank', 'stone', 'stone', 'arm'),
+    ['tuft', 'straw', 'pebble'],
+    46,
+    0.1,
+  ],
+];
+
+export const DUNGEON_THEMES: readonly DungeonTheme[] = ROWS.map(
+  ([id, floor, floorTones, accent, wall, wallTones, trim, k, litter, color, alpha]) => ({
+    id,
+    floor,
+    floorTones,
+    accent,
+    wall,
+    wallTones,
+    trim,
+    kit: k,
+    litter,
+    mood: { color, alpha },
+  }),
+);
+
+export const THEME_BY_ID: ReadonlyMap<string, DungeonTheme> = new Map(
+  DUNGEON_THEMES.map((t) => [t.id, t]),
+);
+
+/** The terrain id of a theme's floor. Append only, like every terrain id: chunks store it. */
+export const FLOOR_TERRAIN_BASE = 64;
+export const floorTerrain = (theme: string): number => {
+  const i = DUNGEON_THEMES.findIndex((t) => t.id === theme);
+  if (i < 0) throw new Error(`no dungeon theme ${theme}`);
+  return FLOOR_TERRAIN_BASE + i;
+};
+
+/** Sprite and tile names of a theme's set. */
+export const FLOOR_FRAMES = 4;
+export const FACE_VARIANTS = 3;
+export const floorTile = (theme: string, v: number): string => `tile.dg_${theme}_floor_${v}`;
+/** The floor frames as a terrain draws them: mostly plain, the marked ones now and then. */
+export const floorBases = (theme: string): string[] =>
+  [0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3].map((v) => floorTile(theme, v));
+export const wallTop = (theme: string, mask: number): string => `tile.dg_${theme}_top_${mask}`;
+export const wallFace = (theme: string, v: number): string => `tile.dg_${theme}_face_${v}`;
+export const themeDoor = (theme: string, side: 'n' | 'e' | 's' | 'w'): string =>
+  `tile.dg_${theme}_door_${side}`;
+export const themePillar = (theme: string): string => `tile.dg_${theme}_pillar`;
+
+/** Every tile id a theme adds to the tile set, in a fixed order. */
+export const themeTiles = (theme: string): string[] => [
+  ...Array.from({ length: 8 }, (_, m) => wallTop(theme, m)),
+  ...Array.from({ length: FACE_VARIANTS }, (_, v) => wallFace(theme, v)),
+  ...(['n', 'e', 's', 'w'] as const).map((s) => themeDoor(theme, s)),
+  themePillar(theme),
+];

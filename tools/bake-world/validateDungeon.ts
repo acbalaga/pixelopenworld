@@ -37,6 +37,8 @@ interface Grid {
   /** Tiles holding a reset post. A room with blocks must have one. */
   posts: number[];
   plates: number[];
+  /** Every block here is a cart: a push rolls it until something stops it. */
+  rolls: boolean;
   /** Tiles a block may not be pushed onto: next to an entrance or exit, which it could seal. */
   noPush: Set<number>;
 }
@@ -50,13 +52,16 @@ function grid(room: DungeonRoom, edges: readonly DungeonEdge[]): Grid {
   const plates: number[] = [];
   const noPush = new Set<number>();
   let tilts = false;
+  let rolls = false;
   for (const o of r.objects) {
     const def = FIXTURES[o.kind];
     if (!def) continue;
     if (def.type === 'tilt') tilts = true;
     const i = idx(o.x, o.y);
-    if (def.type === 'block') blocks.push(i);
-    else if (def.type === 'resetpost') {
+    if (def.type === 'block') {
+      blocks.push(i);
+      if (def.rolls) rolls = true;
+    } else if (def.type === 'resetpost') {
       posts.push(i);
       walk[i] = false;
     } else if (def.type === 'plate' && (def.holds ?? ['block']).includes('block')) plates.push(i);
@@ -74,7 +79,7 @@ function grid(room: DungeonRoom, edges: readonly DungeonEdge[]): Grid {
     if (e.from === room.id) mark(noPush, e.at.x, e.at.y, r.w, r.h);
     if (e.to === room.id) mark(noPush, e.arrive.x, e.arrive.y, r.w, r.h);
   }
-  return { w: r.w, h: r.h, walk, blocks, posts, plates, noPush, tilts };
+  return { w: r.w, h: r.h, walk, blocks, posts, plates, noPush, tilts, rolls };
 }
 
 function mark(set: Set<number>, x: number, y: number, w: number, h: number): void {
@@ -161,10 +166,14 @@ function blockPuzzle(room: DungeonRoom, g: Grid, start: number): string[] {
         const ty = by + dy;
         if (bx - dx < 0 || by - dy < 0 || bx - dx >= g.w || by - dy >= g.h) continue;
         if (tx < 0 || ty < 0 || tx >= g.w || ty >= g.h) continue;
-        const to = ty * g.w + tx;
-        if (!area.has(from) || !g.walk[to] || s.blocks.includes(to) || g.noPush.has(to)) continue;
+        let to = ty * g.w + tx;
+        const free = (t: number): boolean =>
+          g.walk[t] === true && !s.blocks.includes(t) && !g.noPush.has(t);
+        if (!area.has(from) || !free(to)) continue;
+        // The ring of walls ends every roll.
+        while (g.rolls && free(to + dy * g.w + dx)) to += dy * g.w + dx;
         const next = norm(s.blocks.map((x) => (x === b ? to : x)));
-        // The avatar now stands where the block was.
+        // The avatar can now stand where the block was.
         const who = Math.min(...reach(g, b, new Set(next)));
         const nk = key(next, who);
         s.to.push(nk);
@@ -219,7 +228,7 @@ export function validateDungeon(def: DungeonDef): string[] {
   const both = (e: DungeonEdge): boolean => e.kind === 'open' || e.kind === 'locked';
   const reachable = new Set([def.entrance]);
   const keys = new Set<string>();
-  for (let changed = true; changed;) {
+  for (let changed = true; changed; ) {
     changed = false;
     for (const id of reachable)
       for (const k of rooms.get(id)?.keys ?? []) {

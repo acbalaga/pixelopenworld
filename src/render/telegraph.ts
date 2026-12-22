@@ -1,7 +1,7 @@
 import { ATTACKS } from '../content/combat/attacks';
 import { len } from '../sim/combat/geometry';
 import type { SimState } from '../sim/state';
-import { Layer, type Renderer } from './renderer';
+import { Layer, type LayerId, type Renderer } from './renderer';
 
 /** What to draw on the ground for a creature attack that is winding up. */
 export type Telegraph =
@@ -59,8 +59,8 @@ export function telegraphOf(state: SimState, id: number): Telegraph | null {
 
 const FILL = (a: number): string => `rgba(194, 64, 42, ${a.toFixed(2)})`;
 
-/** Draws every creature's ground marker. World layer, under the actors. */
-export function drawTelegraphs(r: Renderer, state: SimState): void {
+/** Draws every creature's ground marker: under the actors, or over the dark of an unlit room. */
+export function drawTelegraphs(r: Renderer, state: SimState, layer: LayerId = Layer.Detail): void {
   for (let id = 0; id < state.entities.capacity; id++) {
     if (!state.entities.alive[id]) continue;
     const t = telegraphOf(state, id);
@@ -71,20 +71,13 @@ export function drawTelegraphs(r: Renderer, state: SimState): void {
       const rad = Math.round(t.radius * (0.4 + 0.6 * t.progress));
       for (let dy = -rad; dy <= rad; dy += 2) {
         const half = Math.floor(Math.sqrt(rad * rad - dy * dy));
-        r.drawRect(
-          Layer.Detail,
-          Math.round(t.x) - half,
-          Math.round(t.y) + dy - 4,
-          half * 2,
-          2,
-          FILL(a),
-        );
+        r.drawRect(layer, Math.round(t.x) - half, Math.round(t.y) + dy - 4, half * 2, 2, FILL(a));
       }
       // Outline ring at the full radius so the final size is readable from the start.
       for (let k = 0; k < 24; k++) {
         const ang = (k / 24) * Math.PI * 2;
         r.drawRect(
-          Layer.Detail,
+          layer,
           Math.round(t.x + Math.cos(ang) * t.radius),
           Math.round(t.y - 4 + Math.sin(ang) * t.radius),
           2,
@@ -97,7 +90,7 @@ export function drawTelegraphs(r: Renderer, state: SimState): void {
       for (let d = 4; d <= reach; d += 2) {
         for (let w = -t.halfWidth; w <= t.halfWidth; w += 2) {
           r.drawRect(
-            Layer.Detail,
+            layer,
             Math.round(t.x + t.dx * d - t.dy * w),
             Math.round(t.y - 4 + t.dy * d + t.dx * w),
             2,

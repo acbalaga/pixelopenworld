@@ -5,7 +5,7 @@ export const CHUNK_TILES = 32;
 const N = CHUNK_TILES * CHUNK_TILES;
 
 /** Collision values in the grid. */
-export const Solid = { None: 0, Full: 1, Water: 2 } as const;
+export const Solid = { None: 0, Full: 1, Water: 2, Chasm: 3 } as const;
 
 /** A placed object: a spawn point, sign or similar, by tile position within the chunk. */
 export interface ChunkObject {

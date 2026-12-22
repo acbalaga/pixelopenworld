@@ -248,8 +248,10 @@ function tides(state: SimState): void {
     const f = getComp(state.entities, id, 'fixture');
     const tide = f ? FIXTURES[f.kind]?.tide : undefined;
     if (!f || !tide) continue;
-    const open = tide === 'low' ? low : !low;
+    const hold = FIXTURES[f.kind]?.tideHold;
+    const open = (tide === 'low' ? low : !low) || (hold !== undefined && anyOpen(state, hold));
     if (f.open === open) continue;
+    if (!open && someoneIn(state, id)) continue;
     f.open = open;
     const body = getComp(state.entities, id, 'body');
     if (body) body.solid = !open;
@@ -345,6 +347,59 @@ function anyOpen(state: SimState, kind: string): boolean {
   return false;
 }
 
+/** True while a living avatar stands in the space a fixture's body fills when it is shut. */
+function someoneIn(state: SimState, id: EntityId): boolean {
+  const b = getComp(state.entities, id, 'body');
+  const p = getComp(state.entities, id, 'pos');
+  if (!b || !p) return false;
+  return query(state.entities, 'avatar', 'pos', 'body').some((a) => {
+    const q = getComp(state.entities, a, 'pos');
+    const c = getComp(state.entities, a, 'body');
+    return (
+      q !== undefined &&
+      c !== undefined &&
+      Math.abs(q.x - p.x) < (b.w + c.w) / 2 &&
+      q.y > p.y - b.h &&
+      q.y - c.h < p.y
+    );
+  });
+}
+
+/** Fire baskets set light to what stands beside them: torches, briars, webs, and walls that burn. */
+function braziers(state: SimState): void {
+  for (const id of query(state.entities, 'fixture', 'pos')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const p = getComp(state.entities, id, 'pos');
+    if (!f || !p || !FIXTURES[f.kind]?.brazier) continue;
+    for (const [dx, dy] of [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ] as const) {
+      const at = { x: p.x + dx * TILE * SUBPX, y: p.y + dy * TILE * SUBPX };
+      for (const o of query(state.entities, 'fixture', 'pos')) {
+        const g = getComp(state.entities, o, 'fixture');
+        const q = getComp(state.entities, o, 'pos');
+        const def = g ? FIXTURES[g.kind] : undefined;
+        if (!g || g.open || !q || !def) continue;
+        if (Math.abs(q.x - at.x) > 4 * SUBPX || Math.abs(q.y - at.y) > 4 * SUBPX) continue;
+        if (def.onElement?.ember !== 'open' && !def.breaksBy?.includes('ember')) continue;
+        g.open = true;
+        if (def.regrows) g.until = state.worldTick + SB.brushRegrowTicks;
+        const body = getComp(state.entities, o, 'body');
+        if (body) body.solid = false;
+        emit(
+          state.events,
+          def.type === 'breakable'
+            ? { type: 'wallBroken', id: o, kind: 'ember' }
+            : { type: 'elementWorld', id: o, element: 'ember', action: 'open' },
+        );
+      }
+    }
+  }
+}
+
 /** Water gates stand open when the water is at the level they want. Low water: a sluice is on. */
 function waters(state: SimState): void {
   for (const id of query(state.entities, 'fixture')) {
@@ -354,6 +409,8 @@ function waters(state: SimState): void {
     const high = !anyOpen(state, w.sluice) || (w.basin !== undefined && anyOpen(state, w.basin));
     const open = w.when === 'high' ? high : !high;
     if (f.open === open) continue;
+    // Never on top of anyone: the water waits until the channel is clear.
+    if (!open && someoneIn(state, id)) continue;
     f.open = open;
     const body = getComp(state.entities, id, 'body');
     if (body) body.solid = !open;
@@ -443,6 +500,7 @@ export function dungeonSystem(state: SimState): void {
   flagGates(state);
   sluices(state);
   waters(state);
+  braziers(state);
   vents(state);
   vigils(state);
   wakings(state);

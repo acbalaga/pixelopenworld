@@ -12,6 +12,7 @@ export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
     type === 'vent' ||
     type === 'gust' ||
     type === 'lever' ||
+    type === 'lens' ||
     type === 'raillever'
   )
     return open ? 'down' : 'up';

@@ -7,6 +7,7 @@
  */
 import type { FixtureDef } from '../fixtures';
 import { defineDungeon, type RoomSpec } from './build';
+import { roomMaps, type RoomKeys } from './draw';
 import type { DungeonEdge } from './types';
 
 const ID = 'dungeon.deeps';
@@ -14,134 +15,198 @@ export const DEEPS_ORIGIN = { x: 0, y: 12 * 32 } as const;
 /** The way down: a mine mouth south of the quarry camp. */
 export const DEEPS_MOUTH = { stamp: 'dg_mouth_arch', x: 175, y: 63 } as const;
 
-const column = (x: number, y0: number, y1: number): [number, number][] =>
-  Array.from({ length: y1 - y0 + 1 }, (_v, i) => [x, y0 + i]);
-const row = (y: number, x0: number, x1: number): [number, number][] =>
-  Array.from({ length: x1 - x0 + 1 }, (_v, i) => [x0 + i, y]);
+/** The rooms as they lie. Capitals are the two ends of a way between rooms. */
+const M = roomMaps({
+  // The quarry gallery.
+  d1: [
+    '################',
+    '#####....#######',
+    '###........#####',
+    '##..k....k...###',
+    '#..............#',
+    '#.n..........A.#',
+    '#...........####',
+    '##..o......#####',
+    '###......n.#####',
+    '####.X..E..#####',
+    '################',
+  ],
+  // The cart yard: a cart rolls until something stops it. The old rails show how the ore went.
+  d2: [
+    '#############',
+    '######B######',
+    '######.######',
+    '######p######',
+    '######q######',
+    '#y--........#',
+    '#....|...O..#',
+    '#....|...x..#',
+    '##...|...|.##',
+    '##...|k..|.##',
+    '#....|...|..#',
+    '#..a-----.O.#',
+    '#....|......#',
+    '#....b......#',
+    '#A.........z#',
+    '#############',
+  ],
+  // The long gallery: the plate lets the far gate fall shut again, unless something stays on it.
+  d3: [
+    '#############',
+    '###C#####F###',
+    '###.#####.###',
+    '###g#####v###',
+    '##........s##',
+    '#...O...O...#',
+    '#...........#',
+    '#####..######',
+    '#####..######',
+    '#...........#',
+    '#..a......O.#',
+    '#.....k.....#',
+    '#.O.......k.#',
+    '#........w..#',
+    '#...n....O..#',
+    '#B.........z#',
+    '#############',
+  ],
+  // The foreman's office, such as it was.
+  d4: [
+    '#############',
+    '#C....#....##',
+    '#.....#..y.##',
+    '#..e..#....##',
+    '##.........##',
+    '###...k...###',
+    '##...###...##',
+    '#...#####..##',
+    '#.r.#####.o.#',
+    '##...###...##',
+    '###.......###',
+    '######d######',
+    '######.######',
+    '######D######',
+    '#############',
+  ],
+  // The engine's floor, ringed by the track it rides.
+  d5: [
+    '#################',
+    '######..D..######',
+    '###...........###',
+    '##..n.......n..##',
+    '#...............#',
+    '#..-----------..#',
+    '#..|.........|..#',
+    '#..|.........|..#',
+    '#..|....e....|..#',
+    '#..|.........|..#',
+    '#..|.........|..#',
+    '#..-----------..#',
+    '#...............#',
+    '##j............##',
+    '###..........h###',
+    '#####..E...######',
+    '#################',
+  ],
+  // The sealed vein.
+  d6: [
+    '###########',
+    '####.F.####',
+    '###.....###',
+    '##.o...o.##',
+    '#....h....#',
+    '#.o.....t.#',
+    '##..b....##',
+    '###..o..###',
+    '####...####',
+    '###########',
+  ],
+});
+
+const KEYS: RoomKeys = {
+  n: 'crane',
+  o: 'cart',
+  e: 'engine',
+  k: 'spawner.dg_rubblet',
+  '-': 'tile.rail_h',
+  '|': 'tile.rail_v',
+};
 
 const SPECS: readonly RoomSpec[] = [
+  { id: 'd1', col: 0, row: 0, ...M.size('d1'), extra: { start: { x: 5, y: 7 } } },
   {
-    id: 'd1',
-    col: 0,
-    row: 0,
-    w: 16,
-    h: 10,
-    objects: [
-      { x: 4, y: 3, kind: 'spawner.dg_rubblet' },
-      { x: 11, y: 3, kind: 'spawner.dg_rubblet' },
-    ],
-    extra: { start: { x: 8, y: 6 } },
-  },
-  {
-    // The cart hall: two carts, two plates, two gates.
     id: 'd2',
     col: 1,
     row: 0,
-    w: 18,
-    h: 12,
-    walls: [...column(13, 1, 4), ...column(13, 7, 10)],
-    objects: [
-      { x: 4, y: 4, kind: 'fixture.sd_cart_a' },
-      { x: 4, y: 7, kind: 'fixture.sd_cart_b' },
-      { x: 10, y: 4, kind: 'fixture.sd_plate_a' },
-      { x: 10, y: 7, kind: 'fixture.sd_plate_b' },
-      { x: 13, y: 5, kind: 'fixture.sd_gate_a' },
-      { x: 13, y: 6, kind: 'fixture.sd_gate_b' },
-      { x: 3, y: 10, kind: 'fixture.reset_post' },
-      { x: 7, y: 9, kind: 'spawner.dg_rubblet' },
-    ],
+    ...M.size('d2'),
+    keys: {
+      a: 'fixture.sd_cart_a',
+      b: 'fixture.sd_cart_b',
+      x: 'fixture.sd_plate_a',
+      y: 'fixture.sd_plate_b',
+      p: 'fixture.sd_gate_a',
+      q: 'fixture.sd_gate_b',
+      z: 'fixture.reset_post',
+    },
     extra: { reset: true },
   },
   {
-    // The weighing room: step on the plate (or wall it down) and the gate holds a while. The
-    // sealed vein is in the nook at the south, behind a switch that wants Mining 20.
     id: 'd3',
     col: 2,
     row: 0,
-    w: 18,
-    h: 12,
-    walls: [
-      ...column(12, 1, 4),
-      ...column(12, 7, 10),
-      ...row(8, 5, 11),
-      [5, 9],
-      [5, 10],
-      [11, 9],
-      [11, 10],
-    ],
-    objects: [
-      { x: 4, y: 5, kind: 'fixture.sd_plate_c' },
-      { x: 12, y: 5, kind: 'fixture.sd_gate_c' },
-      { x: 12, y: 6, kind: 'fixture.sd_gate_c' },
-      { x: 8, y: 2, kind: 'fixture.sd_vein_switch' },
-      { x: 8, y: 8, kind: 'fixture.sd_vein_gate' },
-      { x: 8, y: 4, kind: 'spawner.dgp_rubblet' },
-    ],
+    ...M.size('d3'),
+    keys: {
+      a: 'fixture.sd_cart_c',
+      w: 'fixture.sd_plate_c',
+      g: 'fixture.sd_gate_c',
+      s: 'fixture.sd_vein_switch',
+      v: 'fixture.sd_vein_gate',
+      k: 'spawner.dgp_rubblet',
+      z: 'fixture.reset_post',
+    },
+    extra: { reset: true },
   },
   {
     id: 'd4',
     col: 3,
     row: 0,
-    w: 14,
-    h: 10,
-    objects: [
-      { x: 6, y: 3, kind: 'fixture.sd_chest_key' },
-      { x: 9, y: 5, kind: 'spawner.dg_rubblet' },
-      { x: 7, y: 6, kind: 'fixture.rest_point' },
-    ],
+    ...M.size('d4'),
+    keys: { y: 'fixture.sd_chest_key', r: 'fixture.rest_point', d: 'fixture.sd_door' },
     extra: { keys: ['item.foreman_key'] },
   },
   {
     id: 'd5',
     col: 0,
     row: 1,
-    w: 22,
-    h: 14,
-    objects: [
-      { x: 11, y: 6, kind: 'spawner.sd_engine' },
-      { x: 18, y: 2, kind: 'fixture.sd_gear_jam' },
-      { x: 19, y: 11, kind: 'fixture.sd_chest_den' },
-    ],
+    ...M.size('d5'),
+    keys: {
+      e: 'spawner.sd_engine',
+      j: 'fixture.sd_gear_jam',
+      h: 'fixture.sd_chest_den',
+    },
   },
   {
-    // The sealed vein.
     id: 'd6',
     col: 1,
     row: 1,
-    w: 12,
-    h: 8,
-    objects: [
-      { x: 6, y: 3, kind: 'fixture.sd_chest_vein' },
+    ...M.size('d6'),
+    keys: {
+      h: 'fixture.sd_chest_vein',
       // A fragment slot, empty (DM-F09). Lore arrives in M10.
-      { x: 9, y: 5, kind: 'marker.fragment.dm_f09' },
-      // The firebricks the camp kept here (the Cold Oven, M4-20).
-      { x: 3, y: 5, kind: 'fixture.chest_firebrick' },
-    ],
+      t: 'marker.fragment.dm_f09',
+      b: 'fixture.chest_firebrick',
+    },
   },
 ];
 
 const EDGES: readonly DungeonEdge[] = [
-  { from: 'd1', to: 'd2', kind: 'open', at: { x: 14, y: 4 }, arrive: { x: 1, y: 4 } },
-  { from: 'd2', to: 'd3', kind: 'open', at: { x: 16, y: 5 }, arrive: { x: 1, y: 5 } },
-  { from: 'd3', to: 'd4', kind: 'open', at: { x: 15, y: 5 }, arrive: { x: 1, y: 4 } },
-  {
-    from: 'd4',
-    to: 'd5',
-    kind: 'locked',
-    key: 'item.foreman_key',
-    at: { x: 7, y: 8 },
-    arrive: { x: 10, y: 1 },
-  },
-  { from: 'd5', to: 'd1', kind: 'oneWay', at: { x: 20, y: 12 }, arrive: { x: 8, y: 8 } },
+  { ...M.join('d1', 'd2', 'A'), kind: 'open' },
+  { ...M.join('d2', 'd3', 'B'), kind: 'open' },
+  { ...M.join('d3', 'd4', 'C'), kind: 'open' },
+  { ...M.join('d4', 'd5', 'D'), kind: 'locked', key: 'item.foreman_key' },
+  { ...M.join('d5', 'd1', 'E'), kind: 'oneWay' },
   // The return visit: the sealed vein, behind a switch that needs Mining 20.
-  {
-    from: 'd3',
-    to: 'd6',
-    kind: 'open',
-    skill: 'skill.mining',
-    at: { x: 8, y: 10 },
-    arrive: { x: 5, y: 1 },
-  },
+  { ...M.join('d3', 'd6', 'F'), kind: 'open', skill: 'skill.mining' },
 ];
 
 const chest = (
@@ -165,6 +230,7 @@ const PARTS: FixtureDef[] = [
       type: 'block',
       sprite: 'prop.block',
       size: 14,
+      rolls: true,
       gate: `fixture.sd_gate_${k}`,
       room: `${ID}.d2`,
     },
@@ -177,6 +243,21 @@ const PARTS: FixtureDef[] = [
       plate: `fixture.sd_plate_${k}`,
     },
   ]),
+  {
+    kind: 'fixture.sd_cart_c',
+    type: 'block',
+    sprite: 'prop.block',
+    size: 14,
+    rolls: true,
+    room: `${ID}.d3`,
+  },
+  {
+    kind: 'fixture.sd_door',
+    type: 'door',
+    sprite: 'prop.door_locked',
+    size: 16,
+    key: 'item.foreman_key',
+  },
   // Held by a cart, the avatar, or a Stone wall. The gate stays open 15 seconds after it is released.
   {
     kind: 'fixture.sd_plate_c',
@@ -230,11 +311,13 @@ export const DEEPS_BUILT = defineDungeon({
   id: ID,
   prefix: 'sd',
   origin: DEEPS_ORIGIN,
+  theme: 'deeps',
+  keys: KEYS,
   rooms: SPECS,
   edges: EDGES,
   mouth: {
     at: { x: DEEPS_MOUTH.x + 1, y: DEEPS_MOUTH.y + 1 },
-    exit: { x: 8, y: 8 },
+    exit: M.at('d1', 'X'),
     kind: 'fixture.sd_mouth',
     exitKind: 'fixture.sd_exit',
   },

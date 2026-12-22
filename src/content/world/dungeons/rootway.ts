@@ -12,200 +12,298 @@
 import type { FixtureDef, RoomDef } from '../fixtures';
 import type { StampV2 } from '../../../sim/world/stamp';
 import { CELL, defineDungeon, type RoomSpec } from './build';
+import { roomMaps, type RoomKeys } from './draw';
 import type { DungeonDef, DungeonEdge } from './types';
 
 /** Where the Rootway's grid starts in the region (tiles). */
 export const ROOTWAY_ORIGIN = { x: 4 * CELL, y: 12 * CELL } as const;
 const ID = 'dungeon.rootway';
 
-const column = (x: number, y0: number, y1: number): [number, number][] =>
-  Array.from({ length: y1 - y0 + 1 }, (_v, i) => [x, y0 + i]);
+/**
+ * The rooms as they lie (POW-M8-12). Capitals are the two ends of a way between rooms. What the
+ * small letters are is in `KEYS`.
+ */
+const M = roomMaps({
+  // The mouth: daylight, two Mosslings, and landings from the shortcut (I) and the den's drop (K).
+  r1: [
+    '################',
+    '####..######..##',
+    '###....##.....##',
+    '##..m......m..##',
+    '#.............A#',
+    '#..............#',
+    '##.g........r.##',
+    '##...........###',
+    '###I....X..K####',
+    '################',
+  ],
+  // The fork: one great root parts the way. Left and up to the hall, right to the crawl.
+  r2: [
+    '#############',
+    '###B...######',
+    '##.....##C.##',
+    '#..u..###..##',
+    '#....####..##',
+    '#...##r##...#',
+    '#..###..##..#',
+    '#..##....#..#',
+    '#...........#',
+    '#A..........#',
+    '##...g.....##',
+    '###.......###',
+    '#############',
+  ],
+  // The Root Hall: a Spitbloom above, Mosslings below, and knots of root to break its line.
+  r3a: [
+    '##############',
+    '######D..#####',
+    '####......####',
+    '##....b.....##',
+    '#....####....#',
+    '#....#####...#',
+    '#..m.......m.#',
+    '#............#',
+    '###...OO...###',
+    '##....OO....##',
+    '#............#',
+    '#..O......O..#',
+    '#.....m......#',
+    '##..........##',
+    '####..g.B.####',
+    '##############',
+  ],
+  // The Narrow Crawl: a boar asleep where the passage is tightest, and a pocket past it.
+  r3b: [
+    '#############',
+    '##E...#######',
+    '##....##..h##',
+    '###..###...##',
+    '###..#####.##',
+    '###...###..##',
+    '####...##.s##',
+    '####.o......#',
+    '####...######',
+    '###...#######',
+    '###..########',
+    '###....C.####',
+    '####....#####',
+    '#############',
+  ],
+  // The Dark Gallery: three Glowcaps in the black, a cold torch in the middle.
+  r4: [
+    '##############',
+    '#####F...#####',
+    '###........###',
+    '##..g....c..##',
+    '#....####....#',
+    '#...######...#',
+    '#.c..####....#',
+    '#............#',
+    '###........###',
+    '##..#...#...##',
+    '#...#...#....#',
+    '#......t..c..#',
+    '#..#......#..#',
+    '##.#..##..#.##',
+    '##....##....##',
+    '#D....##....E#',
+    '#....####....#',
+    '##############',
+  ],
+  // The Snare Chamber: past the roots the floor is round, and the roots close behind.
+  r5: [
+    '##############',
+    '#####...G#####',
+    '###........###',
+    '##..........##',
+    '#............#',
+    '#.....x......#',
+    '#............#',
+    '#............#',
+    '##..........##',
+    '###........###',
+    '####ddddd#####',
+    '####.....#####',
+    '###..k....####',
+    '###.F.....####',
+    '##############',
+  ],
+  // The stumps and the light: two shafts of day, each to wake a knot that holds a root gate shut.
+  // Stump `s` stands where both must pass, `y` in the way of the second, and the glass faces wrong.
+  r6: [
+    '#############',
+    '#..Hw...#c..#',
+    '#.......##..#',
+    '#L..s....v#p#',
+    '##......###q#',
+    '#...........#',
+    '#...........#',
+    '#..........##',
+    '#......r....#',
+    '#...........#',
+    '#...n...y..W#',
+    '##.........##',
+    '##.z.......##',
+    '###....G..###',
+    '#############',
+  ],
+  // The way back (I), the den's door (J), the root wall of the heart (L), and a place to rest.
+  r7: [
+    '###############',
+    '#####J#####L###',
+    '#####.#####.###',
+    '#####d#####w###',
+    '###.........###',
+    '##..q.......v##',
+    '#I....z.......#',
+    '#.......O.....#',
+    '##..i........##',
+    '###....g..H####',
+    '###############',
+  ],
+  // The Den: in at the foot, out at the head for anyone who would rather run.
+  r8: [
+    '#################',
+    '######..K..######',
+    '####.........####',
+    '###...........###',
+    '##.O.........O.##',
+    '##.............##',
+    '#...............#',
+    '#.......b.......#',
+    '#...............#',
+    '#...............#',
+    '##.............##',
+    '##.O.........O.##',
+    '###...........###',
+    '####..k....h.####',
+    '######.....######',
+    '#######.J.#######',
+    '#################',
+  ],
+  // The Root Heart.
+  r9: [
+    '###########',
+    '####...####',
+    '###..e..###',
+    '##.p...c.##',
+    '##...g...##',
+    '##.g...g.##',
+    '###.....###',
+    '####.L.####',
+    '###########',
+  ],
+});
+
+/** What the small letters are, in every room. */
+const KEYS: RoomKeys = {
+  g: 'glowtree',
+  r: 'rootcoil',
+  u: 'stump',
+  k: 'bones',
+  m: 'spawner.mossling',
+};
 
 const SPECS: readonly RoomSpec[] = [
-  {
-    id: 'r1',
-    col: 0,
-    row: 0,
-    w: 16,
-    h: 10,
-    objects: [
-      { x: 4, y: 3, kind: 'spawner.mossling' },
-      { x: 11, y: 3, kind: 'spawner.mossling' },
-    ],
-    extra: { start: { x: 8, y: 6 } },
-  },
-  { id: 'r2', col: 1, row: 0, w: 14, h: 10 },
-  {
-    id: 'r3a',
-    col: 2,
-    row: 0,
-    w: 18,
-    h: 12,
-    // Three pillars to break the Spitbloom's line of sight: one mid room, one either side of its
-    // bed (G6a playtest: one was not enough cover).
-    walls: [
-      [8, 5],
-      [9, 5],
-      [8, 6],
-      [9, 6],
-      [12, 2],
-      [13, 2],
-      [12, 3],
-      [13, 3],
-      [13, 9],
-      [14, 9],
-      [13, 10],
-      [14, 10],
-    ],
-    objects: [
-      { x: 5, y: 3, kind: 'spawner.mossling' },
-      { x: 5, y: 8, kind: 'spawner.mossling' },
-      { x: 12, y: 8, kind: 'spawner.mossling' },
-      { x: 15, y: 5, kind: 'spawner.spitbloom' },
-    ],
-  },
+  { id: 'r1', col: 0, row: 0, ...M.size('r1'), extra: { start: { x: 8, y: 6 } } },
+  { id: 'r2', col: 1, row: 0, ...M.size('r2') },
+  { id: 'r3a', col: 2, row: 0, ...M.size('r3a'), keys: { b: 'spawner.spitbloom' } },
   {
     id: 'r3b',
     col: 1,
     row: 1,
-    w: 18,
-    h: 7,
-    objects: [
-      // The sleeping boar in the passage, and what lies past it: the patrol's satchel (the guard's
-      // request) and the Hide manual.
-      { x: 9, y: 3, kind: 'spawner.bramble_boar' },
-      { x: 12, y: 5, kind: 'fixture.satchel' },
-      { x: 15, y: 5, kind: 'fixture.chest_manual_hide' },
-    ],
+    ...M.size('r3b'),
+    // The patrol's satchel is the guard's request. The chest holds the manual for Hide.
+    keys: {
+      o: 'spawner.bramble_boar',
+      s: 'fixture.satchel',
+      h: 'fixture.chest_manual_hide',
+    },
   },
   {
     id: 'r4',
     col: 2,
     row: 1,
-    w: 20,
-    h: 12,
-    // Unlit: only telegraphs show until a torch is lit or a lantern is carried.
-    objects: [
-      { x: 6, y: 3, kind: 'spawner.rw_glowcap' },
-      { x: 12, y: 8, kind: 'spawner.rw_glowcap' },
-      { x: 15, y: 3, kind: 'spawner.rw_glowcap' },
-      { x: 10, y: 2, kind: 'fixture.torch' },
-    ],
+    ...M.size('r4'),
+    keys: { c: 'spawner.rw_glowcap', t: 'fixture.torch' },
     extra: { dark: true },
   },
   {
     id: 'r5',
     col: 2,
     row: 2,
-    w: 16,
-    h: 14,
-    objects: [
-      // The gate behind the player when they pass the threshold, and the waves it holds.
-      ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((x) => ({
-        x,
-        y: 3,
-        kind: 'fixture.rw_arena_door',
-      })),
-      { x: 8, y: 6, kind: 'fixture.rw_arena' },
-    ],
+    ...M.size('r5'),
+    keys: { d: 'fixture.rw_arena_door', x: 'fixture.rw_arena' },
   },
   {
     id: 'r6',
     col: 1,
     row: 2,
-    w: 16,
-    h: 12,
-    // The Root Key alcove, shut behind two gates that two stumps open.
-    walls: [...column(13, 1, 4), ...column(13, 7, 10)],
-    objects: [
-      { x: 4, y: 4, kind: 'fixture.rw_stump_a' },
-      { x: 4, y: 7, kind: 'fixture.rw_stump_b' },
-      { x: 10, y: 4, kind: 'fixture.rw_plate_a' },
-      { x: 10, y: 7, kind: 'fixture.rw_plate_b' },
-      { x: 13, y: 5, kind: 'fixture.rw_gate_a' },
-      { x: 13, y: 6, kind: 'fixture.rw_gate_b' },
-      { x: 3, y: 10, kind: 'fixture.reset_post' },
-      { x: 14, y: 5, kind: 'fixture.rw_chest_key' },
-    ],
+    ...M.size('r6'),
+    keys: {
+      L: 'fixture.rw_shaft_a',
+      W: 'fixture.rw_shaft_b',
+      n: 'fixture.rw_glass',
+      s: 'fixture.rw_stump_a',
+      y: 'fixture.rw_stump_b',
+      v: 'fixture.rw_knot_a',
+      w: 'fixture.rw_knot_b',
+      p: 'fixture.rw_gate_a',
+      q: 'fixture.rw_gate_b',
+      z: 'fixture.reset_post',
+      c: 'fixture.rw_chest_key',
+    },
     extra: { reset: true, keys: ['item.root_key'] },
   },
   {
     id: 'r7',
     col: 0,
     row: 1,
-    w: 16,
-    h: 10,
-    // Two closets: the Den's door (locked) and the root wall of the secret (heavy hit).
-    walls: [...column(7, 1, 3), ...column(9, 1, 3), ...column(13, 1, 3)],
-    objects: [
-      { x: 8, y: 3, kind: 'fixture.rw_door_den' },
-      { x: 14, y: 3, kind: 'fixture.wall_heavy' },
-      { x: 8, y: 5, kind: 'fixture.rest_point' },
-      { x: 5, y: 2, kind: 'node.copper_vein' },
-      { x: 11, y: 5, kind: 'node.iron_vein' },
-    ],
+    ...M.size('r7'),
+    keys: {
+      d: 'fixture.rw_door_den',
+      w: 'fixture.wall_heavy',
+      z: 'fixture.rest_point',
+      v: 'node.copper_vein',
+      i: 'node.iron_vein',
+      q: 'stump',
+    },
   },
   {
     id: 'r8',
     col: 0,
     row: 2,
-    w: 20,
-    h: 14,
-    objects: [
-      { x: 10, y: 5, kind: 'spawner.rw_bramblehide' },
-      { x: 18, y: 2, kind: 'fixture.rw_chest_den' },
-    ],
+    ...M.size('r8'),
+    keys: { b: 'spawner.rw_bramblehide', h: 'fixture.rw_chest_den' },
   },
   {
     id: 'r9',
     col: 0,
     row: 3,
-    w: 12,
-    h: 8,
-    objects: [
-      { x: 8, y: 2, kind: 'fixture.chest_manual_palm' },
-      { x: 10, y: 2, kind: 'fixture.rw_chest_heart' },
+    ...M.size('r9'),
+    keys: {
+      p: 'fixture.chest_manual_palm',
+      c: 'fixture.rw_chest_heart',
       // A fragment slot, empty (DM-F07). Lore arrives in M10.
-      { x: 6, y: 5, kind: 'marker.fragment.dm_f07' },
-    ],
+      e: 'marker.fragment.dm_f07',
+    },
   },
 ];
 
 /** The edges, with the portal tile on each side. See the file comment for the routes. */
 const EDGES: readonly DungeonEdge[] = [
-  { from: 'r1', to: 'r2', kind: 'open', at: { x: 14, y: 4 }, arrive: { x: 1, y: 4 } },
-  { from: 'r2', to: 'r3a', kind: 'open', at: { x: 12, y: 1 }, arrive: { x: 1, y: 10 } },
-  { from: 'r2', to: 'r3b', kind: 'open', at: { x: 12, y: 8 }, arrive: { x: 1, y: 5 } },
-  { from: 'r3a', to: 'r4', kind: 'open', at: { x: 16, y: 1 }, arrive: { x: 1, y: 1 } },
-  {
-    from: 'r3b',
-    to: 'r4',
-    kind: 'open',
-    skill: 'skill.stealth',
-    at: { x: 16, y: 1 },
-    arrive: { x: 1, y: 10 },
-  },
-  { from: 'r4', to: 'r5', kind: 'open', at: { x: 18, y: 10 }, arrive: { x: 1, y: 1 } },
-  { from: 'r5', to: 'r6', kind: 'open', at: { x: 14, y: 12 }, arrive: { x: 1, y: 10 } },
-  { from: 'r6', to: 'r7', kind: 'open', at: { x: 1, y: 1 }, arrive: { x: 14, y: 8 } },
-  { from: 'r7', to: 'r1', kind: 'shortcut', at: { x: 1, y: 8 }, arrive: { x: 3, y: 8 } },
-  {
-    from: 'r7',
-    to: 'r8',
-    kind: 'locked',
-    key: 'item.root_key',
-    at: { x: 8, y: 1 },
-    arrive: { x: 1, y: 12 },
-  },
-  { from: 'r8', to: 'r1', kind: 'oneWay', at: { x: 18, y: 12 }, arrive: { x: 12, y: 8 } },
-  {
-    from: 'r7',
-    to: 'r9',
-    kind: 'open',
-    skill: 'skill.heavy_arms',
-    at: { x: 14, y: 1 },
-    arrive: { x: 1, y: 6 },
-  },
+  { ...M.join('r1', 'r2', 'A'), kind: 'open' },
+  { ...M.join('r2', 'r3a', 'B'), kind: 'open' },
+  { ...M.join('r2', 'r3b', 'C'), kind: 'open' },
+  { ...M.join('r3a', 'r4', 'D'), kind: 'open' },
+  { ...M.join('r3b', 'r4', 'E'), kind: 'open', skill: 'skill.stealth' },
+  { ...M.join('r4', 'r5', 'F'), kind: 'open' },
+  { ...M.join('r5', 'r6', 'G'), kind: 'open' },
+  { ...M.join('r6', 'r7', 'H'), kind: 'open' },
+  { ...M.join('r7', 'r1', 'I'), kind: 'shortcut' },
+  { ...M.join('r7', 'r8', 'J'), kind: 'locked', key: 'item.root_key' },
+  { ...M.join('r8', 'r1', 'K'), kind: 'oneWay' },
+  { ...M.join('r7', 'r9', 'L'), kind: 'open', skill: 'skill.heavy_arms' },
 ];
 
 /** The region tile the outside mouth stands on, at the great oak on Hollow Downs. */
@@ -224,21 +322,37 @@ function partsList(): FixtureDef[] {
   return [
     stump('a'),
     stump('b'),
-    { kind: 'fixture.rw_plate_a', type: 'plate', sprite: 'prop.plate' },
-    { kind: 'fixture.rw_plate_b', type: 'plate', sprite: 'prop.plate' },
+    // Two shafts of daylight, a pane of old glass that turns the second, and the root knots they wake.
+    {
+      kind: 'fixture.rw_shaft_a',
+      type: 'beam',
+      sprite: 'prop.dg_beam',
+      size: 14,
+      beam: { dir: 2 },
+    },
+    {
+      kind: 'fixture.rw_shaft_b',
+      type: 'beam',
+      sprite: 'prop.dg_beam',
+      size: 14,
+      beam: { dir: 6 },
+    },
+    { kind: 'fixture.rw_glass', type: 'switch', sprite: 'prop.dg_prism', size: 12, prism: true },
+    { kind: 'fixture.rw_knot_a', type: 'lens', sprite: 'prop.dg_lens', size: 14 },
+    { kind: 'fixture.rw_knot_b', type: 'lens', sprite: 'prop.dg_lens', size: 14 },
     {
       kind: 'fixture.rw_gate_a',
       type: 'gate',
       sprite: 'prop.gate',
       size: 16,
-      plate: 'fixture.rw_plate_a',
+      plate: 'fixture.rw_knot_a',
     },
     {
       kind: 'fixture.rw_gate_b',
       type: 'gate',
       sprite: 'prop.gate',
       size: 16,
-      plate: 'fixture.rw_plate_b',
+      plate: 'fixture.rw_knot_b',
     },
     {
       kind: 'fixture.rw_chest_key',
@@ -300,11 +414,13 @@ const D = defineDungeon({
   id: ID,
   prefix: 'rw',
   origin: ROOTWAY_ORIGIN,
+  theme: 'rootway',
+  keys: KEYS,
   rooms: SPECS,
   edges: EDGES,
   mouth: {
     at: ROOTWAY_MOUTH,
-    exit: { x: 8, y: 8 },
+    exit: M.at('r1', 'X'),
     kind: 'fixture.rootway_mouth',
     exitKind: 'fixture.rootway_exit',
   },

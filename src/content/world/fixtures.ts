@@ -52,6 +52,11 @@ export type FixtureType =
   | 'arena'
   | 'ledge'
   | 'rest'
+  /** A lamp that throws a beam of light, and the lens a beam wakes (POW-M8-12, `systems/beams`). */
+  | 'beam'
+  | 'lens'
+  /** A channel: `flood.w` by `flood.h` tiles that fill and drain with the water (POW-M8-12). */
+  | 'flood'
   /** A wind source: pushes what is in its lane on a beat (POW-M8-06 part B2). */
   | 'gust'
   /** A platform that rides a tile path and carries what stands on it (POW-M8-06 part B2). */
@@ -231,6 +236,27 @@ export interface FixtureDef {
    * plate needed. The Wending's fog lifts and falls on the same clock.
    */
   tide?: 'low' | 'high';
+  /**
+   * Gate with a `tide` rule: this switch, when it is on, holds the gate open whatever the tide does,
+   * so nobody has to wait for the clock (POW-M8-12).
+   */
+  tideHold?: string;
+  /** Beam: the way it shines, and the kind that must be on before it does. */
+  beam?: { dir: 0 | 2 | 4 | 6; needs?: string };
+  /** Switch: a mirror. Using it turns the glass from `/` to `\\` and back. */
+  prism?: true;
+  /** Block: a cart. Pushed, it rolls on until something stops it. */
+  rolls?: true;
+  /** Block: a fire basket. It lights torches and burns what is flammable on the four tiles beside it. */
+  brazier?: true;
+  /** Switch: a bolt thrower. Using it looses a shot toward `dir`, which breaks what a shot breaks. */
+  fires?: { dir: 0 | 2 | 4 | 6 };
+  /**
+   * Flood: the channel's size in tiles from the fixture's own, its top left. With the `water` rule
+   * it is passable while the water stands where `when` says: `low` is a channel that drains dry,
+   * `high` a raft that floats level with its banks.
+   */
+  flood?: { w: number; h: number; pool?: 'water' | 'fen' | 'brine' | 'mud' };
   /** Vent: every `period` ticks it shows for `telegraph` ticks, then bursts, hurting an avatar within `radius` px. */
   vent?: {
     radius: number;
@@ -342,31 +368,41 @@ const LIST: readonly FixtureDef[] = [
   // The reeve's field outside Hearthford's east gate (POW-M6-02): six plots, two across and three
   // down. Each is placed at its top left tile. No body: the plot is walked on and worked from.
   // Millbrook's field (POW-M6-25) adds plots 6 to 11, three across and two down.
-  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((plot): FixtureDef => ({
-    kind: `fixture.field_plot_${plot}`,
-    type: 'plot',
-    plot,
-  })),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(
+    (plot): FixtureDef => ({
+      kind: `fixture.field_plot_${plot}`,
+      type: 'plot',
+      plot,
+    }),
+  ),
   // The kitchen gardens of the two house plots (POW-M6-13): plots 12 to 15, one tile wide and two
   // tall, two to a yard.
-  ...[0, 1, 2, 3].map((k): FixtureDef => ({
-    kind: `fixture.garden_plot_${k}`,
-    type: 'plot',
-    plot: FARMING.garden.first + k,
-    plotTiles: [FARMING.garden.tilesW, FARMING.garden.tilesH],
-  })),
+  ...[0, 1, 2, 3].map(
+    (k): FixtureDef => ({
+      kind: `fixture.garden_plot_${k}`,
+      type: 'plot',
+      plot: FARMING.garden.first + k,
+      plotTiles: [FARMING.garden.tilesW, FARMING.garden.tilesH],
+    }),
+  ),
   // The homestead (POW-M6-08): plots 16 to 39 and pens 2 to 5, put where the player builds them. The
   // same fixture types as the reeve's, so the same rules read them. Never placed by the map.
-  ...Array.from({ length: FARMING.homestead.plots }, (_, k): FixtureDef => ({
-    kind: `fixture.home_plot_${k}`,
-    type: 'plot',
-    plot: FARMING.homestead.first + k,
-  })),
-  ...Array.from({ length: 4 }, (_, k): FixtureDef => ({
-    kind: `fixture.home_pen_${k}`,
-    type: 'pen',
-    pen: 2 + k,
-  })),
+  ...Array.from(
+    { length: FARMING.homestead.plots },
+    (_, k): FixtureDef => ({
+      kind: `fixture.home_plot_${k}`,
+      type: 'plot',
+      plot: FARMING.homestead.first + k,
+    }),
+  ),
+  ...Array.from(
+    { length: 4 },
+    (_, k): FixtureDef => ({
+      kind: `fixture.home_pen_${k}`,
+      type: 'pen',
+      pen: 2 + k,
+    }),
+  ),
   // The storehouse opens the same chest as the inn's, the stable and the boundary posts are
   // the land's own, and the Waystone is the one stone that is built (`WAYSTONES`, `built`).
   { kind: 'fixture.home_store', type: 'storage', sprite: 'prop.chest', size: 14 },
@@ -555,7 +591,7 @@ const LIST: readonly FixtureDef[] = [
     room: 'room.c',
   },
   // Every room with blocks has one, so a wedged block never costs more than a button press.
-  { kind: 'fixture.reset_post', type: 'resetpost', sprite: 'prop.plate', size: 12 },
+  { kind: 'fixture.reset_post', type: 'resetpost', sprite: 'prop.dg_reset', size: 12 },
   {
     kind: 'fixture.chest_key',
     type: 'chest',

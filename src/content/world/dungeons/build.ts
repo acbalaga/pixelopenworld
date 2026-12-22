@@ -8,7 +8,10 @@
 import type { FixtureDef, RoomDef } from '../fixtures';
 import type { StampV2 } from '../../../sim/world/stamp';
 import { Terrain, tilesetId } from '../tileset';
-import type { DungeonDef, DungeonEdge, DungeonRoom } from './types';
+import { DOORWAY, doorSide, drawRoom, type RoomKeys, type RoomMap } from './draw';
+import type { PoolName } from './setDressing';
+import { THEME_BY_ID, wallFace } from './themes';
+import type { DungeonDef, DungeonEdge, DungeonRoom, Tile } from './types';
 
 /** Tiles in one grid cell. */
 export const CELL = 32;
@@ -31,6 +34,14 @@ export interface RoomSpec {
   wall?: string;
   /** The mine level it is on, in a mine. */
   level?: number;
+  /**
+   * The room drawn in characters (`draw.ts`), in the dungeon's theme. It replaces `walls`, `floor`
+   * and `wall`, and `w` and `h` are its size. `keys` adds to the dungeon's own.
+   */
+  map?: RoomMap;
+  keys?: RoomKeys;
+  /** What `~` is in this room. */
+  pool?: PoolName;
 }
 
 /** A second way between a room and the open world (a back door). Both ends are portals. */
@@ -57,6 +68,10 @@ export interface DungeonSpec {
   origin: { x: number; y: number };
   /** Tiles in a grid cell. 32 by default; small rooms use 16 and pack four to a chunk. */
   cell?: number;
+  /** The tile set its mapped rooms are drawn in, and the look of its gates, plates and blocks. */
+  theme?: string;
+  /** What the characters of its room maps stand for, in every room. */
+  keys?: RoomKeys;
   /** The tile drawn at each doorway inside the rooms. A cave arch unless a room is a house. */
   doorway?: string;
   rooms: readonly RoomSpec[];
@@ -81,7 +96,53 @@ export interface DungeonSpec {
 const LADDER_DOWN = { sprite: 'prop.mine_ladder_down', flat: true } as const;
 const LADDER_UP = { sprite: 'prop.mine_ladder_up' } as const;
 
-const roomStamp = (id: string, s: RoomSpec, mine?: string): DungeonRoom => {
+/** The plain sprites a theme's kit replaces, by fixture type. */
+function dressed(def: FixtureDef, theme: string | undefined): FixtureDef {
+  const kit = theme === undefined ? undefined : THEME_BY_ID.get(theme)?.kit;
+  if (!kit) return def;
+  const to =
+    def.sprite === 'prop.gate'
+      ? `prop.dg_gate_${kit.gate}`
+      : def.sprite === 'prop.block'
+        ? `prop.dg_block_${kit.block}`
+        : def.sprite === 'prop.plate' && def.type === 'plate'
+          ? `prop.dg_plate_${kit.plate}`
+          : def.sprite === 'prop.plate' && def.type === 'switch'
+            ? def.bell
+              ? 'prop.dg_bell'
+              : `prop.dg_lever_${kit.lever}`
+            : def.sprite === 'prop.plate' && def.type === 'vent'
+              ? 'prop.dg_vent'
+              : def.sprite === 'prop.torch'
+                ? 'prop.dg_fire'
+                : undefined;
+  return to === undefined ? def : { ...def, sprite: to };
+}
+
+const roomStamp = (
+  id: string,
+  s: RoomSpec,
+  spec: DungeonSpec,
+  doors: readonly Tile[],
+  taken: readonly Tile[],
+): DungeonRoom => {
+  const mine = spec.mine;
+  if (s.map) {
+    if (!spec.theme) throw new Error(`${id}: a mapped room needs its dungeon's theme`);
+    const stamp = drawRoom(id, s.map, {
+      theme: spec.theme,
+      keys: { ...spec.keys, ...s.keys },
+      ...(s.pool ? { pool: s.pool } : {}),
+      doors,
+      taken: [...taken, ...(s.objects ?? [])],
+    });
+    return {
+      id: s.id,
+      stamp: { ...stamp, objects: [...(stamp.objects ?? []), ...(s.objects ?? [])] },
+      ...(mine !== undefined && s.level !== undefined ? { mine, level: s.level } : {}),
+      ...s.extra,
+    };
+  }
   const walls = new Set((s.walls ?? []).map(([x, y]) => `${x},${y}`));
   const rows = Array.from({ length: s.h }, (_r, y) =>
     Array.from({ length: s.w }, (_c, x) =>
@@ -147,9 +208,6 @@ export function withDoorways(
   };
 }
 
-/** The legend character of a doorway arch in a room stamp. */
-const DOORWAY = 'A';
-
 export function defineDungeon(spec: DungeonSpec) {
   const specOf = (id: string): RoomSpec => {
     const s = spec.rooms.find((r) => r.id === id);
@@ -175,6 +233,16 @@ export function defineDungeon(spec: DungeonSpec) {
    */
   const inward = (room: string, t: { x: number; y: number }): [number, number] => {
     const s = specOf(room);
+    if (s.map) {
+      const side = doorSide(s.map, t);
+      return side === 's'
+        ? [0, -STEP]
+        : side === 'w'
+          ? [STEP, 0]
+          : side === 'e'
+            ? [-STEP, 0]
+            : [0, STEP];
+    }
     if (t.y === 1) return [0, STEP];
     if (t.y === s.h - 2) return [0, -STEP];
     if (t.x === 1) return [STEP, 0];
@@ -185,7 +253,9 @@ export function defineDungeon(spec: DungeonSpec) {
   const def: DungeonDef = {
     id: spec.id,
     ...spec.def,
-    rooms: spec.rooms.map((s) => roomStamp(stampId(s.id), s, spec.mine)),
+    rooms: spec.rooms.map((s) =>
+      roomStamp(stampId(s.id), s, spec, doorwaysOf(s.id), portalTiles(s.id)),
+    ),
     edges: spec.edges,
   };
 
@@ -286,7 +356,11 @@ export function defineDungeon(spec: DungeonSpec) {
           arrive: inward(d.room, d.tile),
           at: regionTile(d.room, d.tile),
           ...(d.unlockedBy
-            ? { unlockedBy: d.unlockedBy, sprite: 'tile.cave_wall_face', size: 16 }
+            ? {
+                unlockedBy: d.unlockedBy,
+                sprite: spec.theme ? wallFace(spec.theme, 0) : 'tile.cave_wall_face',
+                size: 16,
+              }
             : {}),
         },
         { kind: d.outKind, type: 'portal', to: d.kind, arrive: [0, 24], at: d.at },
@@ -326,6 +400,8 @@ export function defineDungeon(spec: DungeonSpec) {
     });
     if (r.id === spec.def.entrance) mine.push({ ...spec.mouth.exit, kind: spec.mouth.exitKind });
     for (const d of spec.doors ?? []) if (d.room === r.id) mine.push({ ...d.tile, kind: d.kind });
+    // A mapped room has its doorways drawn already.
+    if (specOf(r.id).map) return { ...r.stamp, objects: [...(r.stamp.objects ?? []), ...mine] };
     return withDoorways(
       { ...r.stamp, objects: [...(r.stamp.objects ?? []), ...mine] },
       specOf(r.id),
@@ -351,6 +427,19 @@ export function defineDungeon(spec: DungeonSpec) {
     return out;
   }
 
+  /** Every tile of a room that a way in or out uses, both ways or one. */
+  function portalTiles(room: string): Tile[] {
+    return [
+      ...doorwaysOf(room),
+      ...spec.edges.flatMap((e) => [
+        ...(e.from === room ? [e.at] : []),
+        ...(e.to === room ? [e.arrive] : []),
+      ]),
+      ...(room === spec.def.entrance ? [spec.mouth.exit] : []),
+      ...(spec.doors ?? []).filter((d) => d.room === room).map((d) => d.tile),
+    ];
+  }
+
   /** Where each room stamp goes, for the region spec. */
   const placements = (): { kind: string; stamp: string; x: number; y: number }[] =>
     def.rooms.map((r) => ({
@@ -373,7 +462,7 @@ export function defineDungeon(spec: DungeonSpec) {
     regionTile,
     portal,
     fixtures,
-    parts: (): FixtureDef[] => [...(spec.parts ?? [])],
+    parts: (): FixtureDef[] => (spec.parts ?? []).map((p) => dressed(p, spec.theme)),
     rooms,
     stamps,
     placements,

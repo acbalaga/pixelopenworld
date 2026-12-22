@@ -17,6 +17,8 @@ import { landmarkSprites } from './gen/landmarks';
 import { whisperwoodSprites } from './gen/whisperwood';
 import { saltreachSprites } from './gen/saltreach';
 import { ironvaleSprites } from './gen/ironvale';
+import { dungeonPropSprites } from './gen/dungeon/props';
+import { dungeonTileSprites } from './gen/dungeon/tiles';
 import { boatSprites } from './gen/boats';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
@@ -50,6 +52,8 @@ export const SPRITES: readonly SpriteDef[] = [
   ...whisperwoodSprites(),
   ...saltreachSprites(),
   ...ironvaleSprites(),
+  ...dungeonTileSprites(),
+  ...dungeonPropSprites(),
   ...boatSprites(),
   ...landmarkSprites(),
   ...cropSprites(),

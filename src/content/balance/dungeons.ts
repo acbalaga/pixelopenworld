@@ -61,3 +61,18 @@ export const MOVER = {
   ticksPerTile: 24,
   pauseTicks: 60,
 } as const;
+
+/**
+ * Bolt throwers (POW-M8-12): pulled, one looses a bolt along the way it faces, then draws again. The
+ * bolt breaks a target it reaches and strikes a creature about as hard as a plain arrow.
+ */
+export const BOLT_THROWER = {
+  /** Ticks before it can be pulled again. */
+  ticks: 45,
+  /** Pixels a tick, and ticks in flight (about 22 tiles). */
+  speed: 6,
+  ttl: 60,
+  power: 8,
+  mult: 100,
+  stagger: 10,
+} as const;
