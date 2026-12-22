@@ -4,12 +4,13 @@
  * old room would keep ghosts of the old pieces and could leave the avatar inside a new wall.
  *
  * The host runs it once on a loaded save, after its world is in and before the first tick. It
- * changes nothing in a save that already fits, and running it twice is the same as running it once. The saved shape is unchanged.
+ * changes nothing in a save that already fits, and running it twice is the same as running it once.
+ * The saved shape is unchanged.
  *
  * What it keeps: a chest that was opened stays opened, a door, a puzzle's gate, a thrown lever and a
- * broken wall stay as they were, wherever the new room has them. What it lets go: where blocks were
- * pushed to, and pieces the new room no longer has. Whoever was in a redrawn room stands at its way
- * in, with whatever lay on its floor.
+ * broken wall stay as they were, wherever the new room has them, and a mined vein goes on growing
+ * back. What it lets go: where blocks were pushed to, and pieces the new room no longer has. Whoever
+ * was in a redrawn room stands at its way in, with whatever lay on its floor.
  */
 import { builtDungeonsOf } from '../../content/world/dungeons/registry';
 import { FIXTURES, type FixtureDef } from '../../content/world/fixtures';
@@ -217,15 +218,21 @@ export function fitDungeons(state: SimState): boolean {
       const type = FIXTURES[kind]?.type;
       const unsettled = type === 'block' || (type === 'arena' && !wasOpen(delta));
       if (want.has(key) && !(stale.has(chunk) && unsettled)) continue;
-      if (kind.startsWith('node.')) continue;
-      delete saved.objects[key];
-      stale.add(chunk);
-      if (!lasting(FIXTURES[kind]) || !wasOpen(delta)) continue;
       const [lx, ly] = key
         .slice(key.indexOf('@') + 1)
         .split(',')
         .map(Number) as [number, number];
       const room = roomAtTile(l, cx * CHUNK_TILES + lx, cy * CHUNK_TILES + ly);
+      if (kind.startsWith('node.')) {
+        if (room && delta.node) {
+          delete saved.objects[key];
+          restNode(state, l.places.get(`${room.dungeon} ${kind}`) ?? [], kind, delta.node);
+        }
+        continue;
+      }
+      delete saved.objects[key];
+      stale.add(chunk);
+      if (!lasting(FIXTURES[kind]) || !wasOpen(delta)) continue;
       for (const { tx, ty } of l.places.get(`${room?.dungeon} ${kind}`) ?? [])
         (state.deltas[chunkKeyOfTile(tx, ty)] ??= { objects: {} }).objects[
           objectKey(kind, tx, ty)
@@ -237,6 +244,22 @@ export function fitDungeons(state: SimState): boolean {
   moveOut(state, l, stale);
   unlock(state, l);
   return stale.size > 0;
+}
+
+/** A vein or patch that was still growing back does so where the new room has one of its kind. */
+function restNode(
+  state: SimState,
+  places: readonly { tx: number; ty: number }[],
+  kind: string,
+  node: NonNullable<ObjectDelta['node']>,
+): void {
+  for (const { tx, ty } of places) {
+    const objects = (state.deltas[chunkKeyOfTile(tx, ty)] ??= { objects: {} }).objects;
+    const key = objectKey(kind, tx, ty);
+    if (objects[key]) continue;
+    objects[key] = { node: { ...node } };
+    return;
+  }
 }
 
 /** Whoever and whatever is in a redrawn room goes to its way in. */
