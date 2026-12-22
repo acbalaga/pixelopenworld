@@ -1,3 +1,4 @@
+import { modPct, pathMods } from './mods';
 import { derived, findPlaceSpot } from '../content/registry';
 import {
   EVENT_KINDS,
@@ -312,7 +313,11 @@ function raidWon(state: SimState, ev: ActiveEvent): void {
   const share = (ev.dealt ?? 0) / Math.max(1, ev.bossHp ?? 1);
   if (share * 100 < RAID.minPct) return;
   const [lo, hi] = RAID.coin;
-  const coin = Math.round(lo + (hi - lo) * Math.min(1, share));
+  // Oathsworn: raid pay a fifth higher (POW-M8-09 part D).
+  const coin = Math.round(
+    ((lo + (hi - lo) * Math.min(1, share)) * (100 + modPct(pathMods(state, me), 'raidPayPct'))) /
+      100,
+  );
   state.calendar.paid = ev.slot;
   earnCoin(state, me, coin, 'eventReward');
   emit(state.events, { type: 'eventRewarded', kind: 'raid', coin });

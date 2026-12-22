@@ -1,4 +1,4 @@
-import { PATHS_BALANCE as B } from '../balance/paths';
+import { M8_REGIONAL_BOSSES, PATHS_BALANCE as B } from '../balance/paths';
 
 /**
  * Deeds (M3-08): counted things. A deed reads sim events and keeps a number (or a set of names).
@@ -7,8 +7,11 @@ import { PATHS_BALANCE as B } from '../balance/paths';
 export interface EventMatcher {
   /** The `SimEvent` type. */
   type: string;
-  /** The field that holds who did it. It must be the avatar. */
-  by: string;
+  /**
+   * The field that holds who did it. It must be the avatar. Absent for an event of the world that
+   * names nobody (a muster, a boss resolved): the one avatar there is gets it (POW-M8-09 part D).
+   */
+  by?: string;
   /** Other fields that must have exactly these values. */
   is?: Readonly<Record<string, string | number | boolean>>;
 }
@@ -18,13 +21,48 @@ export interface DeedDef {
   /**
    * `count` adds one per match, `sum` adds the event's `field`, `distinct` records the event's
    * `field` once each, and `countSinceReset` counts like `count` until the `reset` event, which
-   * zeroes it and notes when.
+   * zeroes it and notes when. `watch` is counted by a named watcher in the sim (POW-M8-09 part D)
+   * for what no one event says: time spent at sea, a mine's lowest level, a crossing in fog.
    */
-  kind: 'count' | 'sum' | 'distinct' | 'countSinceReset';
-  on: EventMatcher | readonly EventMatcher[];
+  kind: 'count' | 'sum' | 'distinct' | 'countSinceReset' | 'watch';
+  on?: EventMatcher | readonly EventMatcher[];
   field?: string;
   reset?: EventMatcher;
+  /** For `distinct`: only these values count. */
+  among?: readonly string[];
+  /** For `watch`: the watcher's name (`sim/systems/deedWatch.ts`), and whether it keeps names. */
+  watch?: DeedWatch;
+  store?: 'count' | 'distinct';
 }
+
+/** The watchers the sim runs for `watch` deeds. Each is a function in `sim/systems/deedWatch.ts`. */
+export type DeedWatch =
+  | 'sailing'
+  | 'mineBottom'
+  | 'lowestTide'
+  | 'stormOutdoors'
+  | 'stormAtSea'
+  | 'shaftsClaimed'
+  | 'routineOre'
+  | 'handOre'
+  | 'commissions'
+  | 'ordersUnder'
+  | 'fogCrossing';
+
+/** Ore, for the Shaftmaster and Hand Miner counts. */
+export const ORE_ITEMS: readonly string[] = [
+  'item.copper_ore',
+  'item.iron_ore',
+  'item.cobalt_ore',
+  'item.deepiron_ore',
+];
+
+const watch = (id: string, w: DeedWatch, store: 'count' | 'distinct' = 'count'): DeedDef => ({
+  id,
+  kind: 'watch',
+  watch: w,
+  store,
+});
 
 const LIST: readonly DeedDef[] = [
   // One-handed kills: a killing blow with a blade or bare hands.
@@ -90,6 +128,38 @@ const LIST: readonly DeedDef[] = [
     kind: 'count',
     on: { type: 'killed', by: 'src', is: { kind: 'creature.mossling' } },
   },
+  // The M8 Paths (POW-M8-09 part D, design/14 section 6).
+  watch('deed.sail_ticks', 'sailing'),
+  { id: 'deed.cutters', kind: 'count', on: { type: 'boatBuilt', by: 'who', is: { tier: 'cutter' } } },
+  watch('deed.mine_bottoms', 'mineBottom', 'distinct'),
+  watch('deed.lowest_tides', 'lowestTide', 'distinct'),
+  watch('deed.storm_ticks', 'stormOutdoors'),
+  watch('deed.storm_sea_ticks', 'stormAtSea'),
+  watch('deed.shafts', 'shaftsClaimed'),
+  watch('deed.routine_ore', 'routineOre'),
+  watch('deed.hand_ore', 'handOre'),
+  { id: 'deed.musters', kind: 'count', on: { type: 'raidMustered' } },
+  watch('deed.commissions', 'commissions'),
+  { id: 'deed.orders_filled', kind: 'count', on: { type: 'orderFilled', by: 'who' } },
+  watch('deed.orders_under', 'ordersUnder', 'distinct'),
+  watch('deed.fog_crossings', 'fogCrossing'),
+  { id: 'deed.lanterns_hung', kind: 'count', on: { type: 'lanternHung', by: 'who' } },
+  {
+    id: 'deed.bosses_fought',
+    kind: 'distinct',
+    on: { type: 'bossResolved', is: { how: 'fight' } },
+    field: 'boss',
+    among: M8_REGIONAL_BOSSES,
+  },
+  {
+    id: 'deed.bosses_spared',
+    kind: 'distinct',
+    on: { type: 'bossResolved', is: { how: 'objective' } },
+    field: 'boss',
+    among: M8_REGIONAL_BOSSES,
+  },
+  { id: 'deed.tiles_swum', kind: 'count', on: { type: 'swum', by: 'who' } },
+  { id: 'deed.ledges', kind: 'count', on: { type: 'climbed', by: 'who' } },
 ];
 
 export const DEEDS: Readonly<Record<string, DeedDef>> = Object.fromEntries(

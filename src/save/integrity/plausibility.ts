@@ -120,7 +120,14 @@ export function plausibility(v: View): Reason[] {
       ['deed.dishes', crafted('cooking')],
     ];
     const gathered = sum(ledger.itemsMade.gather ?? {});
-    cap.push(['deed.forage', gathered], ['deed.ore', gathered]);
+    cap.push(['deed.forage', gathered], ['deed.ore', gathered], ['deed.hand_ore', gathered]);
+    // The M8 Paths' time counts (POW-M8-09 part D) are ticks of play: never more than were played.
+    const ticks = Math.ceil(seconds * 30) + COUNT_SLACK;
+    cap.push(
+      ['deed.sail_ticks', ticks],
+      ['deed.storm_ticks', ticks],
+      ['deed.storm_sea_ticks', ticks],
+    );
     if ((deeds.counts['deed.forage'] ?? 0) + (deeds.counts['deed.ore'] ?? 0) > gathered)
       fail('DEED_EXCEEDS_LEDGER', `forage and ore past ${gathered} gathered`);
     for (const [id, max] of cap)

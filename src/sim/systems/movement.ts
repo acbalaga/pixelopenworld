@@ -8,7 +8,7 @@ import { moveBoxSolid, type Box, type CollisionGrid } from './collision';
 import { Solid } from '../world/chunk';
 import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
-import { applyMods, hasStatus, statusMods } from '../mods';
+import { applyMods, hasStatus, modPct, pathMods, statusMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
 import { isRiding } from '../railRide';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
@@ -175,8 +175,9 @@ export function movementSystem(state: SimState): void {
         hasStatus(state, id, 'rooted');
       const swing = state_ === 'attack' ? COMBAT.attackMoveFactor : guardWalkPct(state, id);
       const base = a.sprinting ? Math.round((M.walkSpeed * M.sprintFactor256) / 256) : M.walkSpeed;
+      // Sea Legs: boats a little faster (POW-M8-09 part D).
       const ride = boat
-        ? boat.topSpeed
+        ? Math.round((boat.topSpeed * (100 + modPct(pathMods(state, id), 'boatSpeedPct'))) / 100)
         : swimming
           ? Math.round((M.walkSpeed * swimSpeedPct(pointsOf(state, id, 'skill.athletics'))) / 100)
           : mountSpeed(state, id);

@@ -135,6 +135,7 @@ import { FIXTURES } from '../content/world/fixtures';
 import { CROPS, CROP_NAMES } from '../content/farming/crops';
 import { SQUARES, isWet, stageOf } from '../sim/farming';
 import { HANGING_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
+import { modPct, pathMods } from '../sim/mods';
 import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
 import { rideProgress } from '../sim/systems/lift';
@@ -3409,7 +3410,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             }
             if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
               glow(pxX, pxY - 8, LIGHTS.lantern);
-            for (const l of liveLanterns(state)) glow(l.x * 16 + 8, l.y * 16 + 8, LIGHTS.hung);
+            // Lamplighter: hung lanterns light twice as far (POW-M8-09 part D).
+            const hungPct = modPct(pathMods(state, who), 'lanternRadiusPct');
+            const hung = hungPct
+              ? { ...LIGHTS.hung, radius: (LIGHTS.hung.radius * (100 + hungPct)) / 100 }
+              : LIGHTS.hung;
+            for (const l of liveLanterns(state)) glow(l.x * 16 + 8, l.y * 16 + 8, hung);
             for (const b of landmarkBoxes)
               for (const l of LIGHTS.landmarks[b.id] ?? [])
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);

@@ -250,6 +250,8 @@ export type SimEvent =
   | { type: 'signRead'; who: number; id: number; kind: string }
   /** The avatar climbed a ledge (Fernside climb, the Bell Wall). */
   | { type: 'climbed'; who: number; id: number }
+  /** One tile swum (POW-M8-09 part D: Strong Stroke counts them). */
+  | { type: 'swum'; who: number }
   | { type: 'plateChanged'; id: number; pressed: boolean }
   | { type: 'blockPushed'; id: number }
   | { type: 'blockReset'; id: number }

@@ -14,7 +14,7 @@ import { countItem, give, removeItem } from './items';
 import { roomFor } from './quiver';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
-import { activeMods, modAdd } from './mods';
+import { activeMods, modAdd, pathMods } from './mods';
 import type { CraftSession, Inventory, SimState } from './state';
 import { contextTarget } from './systems/interact';
 
@@ -146,6 +146,8 @@ export function rollQuality(
     matN: number;
     grade: number;
     source: ActingSource;
+    /** Score added toward Fine only (Union Hand, POW-M8-09 part D). */
+    fineScore?: number;
   },
 ): Quality {
   const par = SKILLS_BALANCE.challenge.parRank[Math.min(Math.max(o.tier, 1), 8)] ?? 0;
@@ -154,7 +156,7 @@ export function rollQuality(
   const score = gap * C.score.perPoint + material + o.grade + int(rng, 0, C.score.rollMax);
   if (score >= C.thresholds.masterwork) return o.source === 'manual' ? 3 : 2;
   if (score >= C.thresholds.superior) return 2;
-  if (score >= C.thresholds.fine) return 1;
+  if (score + (o.fineScore ?? 0) >= C.thresholds.fine) return 1;
   return 0;
 }
 
@@ -390,6 +392,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
         matN: s.matN,
         grade,
         source: s.source,
+        fineScore: modAdd(pathMods(state, who), 'fineScore'),
       })
     : 0;
   // Crafted gear and tools carry the maker's mark.

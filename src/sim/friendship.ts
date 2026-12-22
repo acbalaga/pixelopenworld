@@ -10,6 +10,8 @@ import { indexedRegion } from '../content/regionIndex';
 import { FRIENDSHIP as F } from '../content/balance/people';
 import { friendFlag, type HelpDef, type UnlockDef } from '../content/people/friendship';
 import { ITEMS } from '../content/items';
+import { TRIALS } from '../content/skills';
+import { modPct, pathMods } from './mods';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { waterFree } from './farming';
@@ -121,9 +123,26 @@ function fireUnlock(state: SimState, who: EntityId, npc: string, u: UnlockDef): 
   emit(state.events, { type: 'friendUnlock', who, npc, at: u.at });
 }
 
+/**
+ * Creature-keepers (POW-M8-09 part D): the people who give the Taming and Husbandry Trials, in every
+ * region. Read from the Trial table, so a new region's keepers count without a list to keep.
+ */
+let KEEPERS: ReadonlySet<string> | null = null;
+export function isKeeper(npc: string): boolean {
+  KEEPERS ??= new Set(
+    Object.values(TRIALS)
+      .filter((t) => t.skill === 'skill.taming' || t.skill === 'skill.husbandry')
+      .flatMap((t) => ('npc' in t.giver ? [t.giver.npc] : [])),
+  );
+  return KEEPERS.has(npc);
+}
+
 /** Adds points (a loss never takes a person under 0) and fires every unlock the new hearts reach. */
 export function addPoints(state: SimState, who: EntityId, npc: string, n: number): void {
   if (!findPerson(npc) || n === 0) return;
+  // Peacemaker: gains with creature-keepers doubled (POW-M8-09 part D). Losses are not.
+  if (n > 0 && isKeeper(npc))
+    n = Math.floor((n * (100 + modPct(pathMods(state, who), 'keeperFriendPct'))) / 100);
   const f = state.friends;
   const before = heartsOfPoints(f.points[npc] ?? 0);
   f.points[npc] = Math.max(0, (f.points[npc] ?? 0) + n);

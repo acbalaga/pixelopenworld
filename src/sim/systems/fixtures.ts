@@ -23,6 +23,7 @@ import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
+import { applyMods, pathMods } from '../mods';
 
 const TILE = 16;
 
@@ -357,14 +358,16 @@ function useLedge(state: SimState, who: EntityId, id: EntityId): void {
     emit(state.events, { type: 'denied', id: who, reason: 'skill' });
     return;
   }
-  if (pools.sta < def.climb.stamina) {
+  // Cragfoot halves the cost (POW-M8-09 part D).
+  const cost = applyMods(def.climb.stamina, 'climbStaPct', pathMods(state, who));
+  if (pools.sta < cost) {
     emit(state.events, { type: 'denied', id: who, reason: 'stamina' });
     return;
   }
   const step = { 0: [0, -1], 2: [1, 0], 4: [0, 1], 6: [-1, 0] }[a.facing as 0 | 2 | 4 | 6] ?? [
     0, -1,
   ];
-  pools.sta -= def.climb.stamina;
+  pools.sta -= cost;
   pos.x += px(step[0]! * 32);
   pos.y += px(step[1]! * 32);
   emit(state.events, { type: 'climbed', who, id });

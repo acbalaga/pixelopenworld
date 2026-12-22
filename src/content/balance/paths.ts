@@ -19,4 +19,44 @@ export const PATHS_BALANCE = {
   /** Mossfriend: meetings counted since the last Mossling kill, over this many in-game days with none. */
   mossfriend: { meets: 30, days: 3, radiusPx: 48, leavePx: 72 },
   pestward: { kills: 200, tierDamagePct: 20 },
+  // The M8 Paths (POW-M8-09 part D, design/14 section 6). Times are real play time at 30 ticks a
+  // second ("hours" in the design read as hours of play), distances in tiles (one tile is a metre).
+  /** Sea Legs: three hours aboard and moving, and a Cutter built. */
+  seaLegs: { sailTicks: 3 * 3600 * 30, cutters: 1, boatSpeedPct: 10 },
+  /** Deep Delver: the lowest level of this many mines reached. */
+  deepDelver: { mines: 3 },
+  /** Tidewatcher: on the flats at the week's lowest tide in this many different weeks. */
+  tidewatcher: { weeks: 4, forecast: 2 },
+  /** Stormchaser: two hours outdoors in storms, one of them aboard at sea. */
+  stormchaser: { stormTicks: 2 * 3600 * 30, seaTicks: 3600 * 30 },
+  /** Shaftmaster: three Ironvale shafts claimed and 500 ore from Routines. */
+  shaftmaster: { shafts: 3, ore: 500, crateSlots: 10 },
+  /** Hand Miner: 2,000 ore mined by hand with no Routine running; the sweet window on veins widens. */
+  handMiner: { ore: 2000, sweetTicks: 2 },
+  /** Oathsworn: musters answered with the Iron Oath. */
+  oathsworn: { musters: 10, raidPayPct: 20 },
+  /** Union Hand: quality commissions finished with the Brass Union. A score point is 2.5 points of chance. */
+  unionHand: { commissions: 10, fineScore: 2 },
+  /** Market Maker: Traveler buy orders filled. */
+  marketMaker: { orders: 50, premiumPct: 10 },
+  /** Hard Bargainer: own buy orders filled under the going price. */
+  hardBargainer: { orders: 20 },
+  /** Fogwalker: crossings of the deep wood in fog, each at least `chunks` chunks from where it began. */
+  fogwalker: { crossings: 10, chunks: 2 },
+  /** Lamplighter: lanterns hung over time. */
+  lamplighter: { hung: 50, radiusPct: 100 },
+  /** Bossbreaker and Peacemaker: the three M8 regional bosses, by fight or without one. */
+  bossbreaker: { bosses: 3, telegraphTicks: 6 },
+  peacemaker: { bosses: 3, keeperFriendPct: 100 },
+  /** Strong Stroke: tiles swum. */
+  strongStroke: { tiles: 5000, swimDrainPct: -50 },
+  /** Cragfoot: ledges climbed. */
+  cragfoot: { ledges: 50, climbStaPct: -50 },
 } as const;
+
+/** The three M8 regional bosses (design/14 section 6). The Gatekeeper arrives with POW-M8-08 B1. */
+export const M8_REGIONAL_BOSSES: readonly string[] = [
+  'boss.veiled_stag',
+  'boss.old_coil',
+  'boss.gatekeeper',
+];

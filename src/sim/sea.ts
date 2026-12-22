@@ -1,3 +1,4 @@
+import { modAdd, pathMods } from './mods';
 import { BOATS_BALANCE } from '../content/balance/boats';
 import { SEA } from '../content/balance/sea';
 import { hazardAt } from '../content/sea';
@@ -56,7 +57,8 @@ export function seaSystem(state: SimState): void {
       }
     }
     // A storm on open sea wears a hull that is not built for it.
-    const loss = SEA.storm.loss[tier];
+    // Stormchaser: storms do not wear the hull (POW-M8-09 part D).
+    const loss = modAdd(pathMods(state, who), 'stormProof') > 0 ? 0 : SEA.storm.loss[tier];
     if (loss > 0 && state.tick - m.storm >= SEA.storm.every) {
       const tx = Math.floor(p.x / SUBPX / 16);
       const ty = Math.floor((p.y / SUBPX - 1) / 16);

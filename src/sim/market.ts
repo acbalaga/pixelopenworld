@@ -346,12 +346,12 @@ const boughtOf = (state: SimState): Map<string, number> => (state.marketTaken ??
  * it up, each undercutting the one before by a little. Deterministic in the seed, the item and the
  * hour. What the player bought this hour is gone from them.
  */
-export function travelerOffers(state: SimState, item: string): TravelerOffer[] {
+export function travelerOffers(state: SimState, item: string, wide = false): TravelerOffer[] {
   const b = TRADEABLE.get(item);
   if (!b) return [];
   const hour = Math.max(0, state.market.hour);
   const ids = identitiesOf(state.seed);
-  const n = state.marketDay ? MARKET.marketDayListings : MARKET.travelerListings;
+  const n = state.marketDay || wide ? MARKET.marketDayListings : MARKET.travelerListings;
   const out: TravelerOffer[] = [];
   const now = priceOf(state, item);
   const taken = boughtOf(state);
