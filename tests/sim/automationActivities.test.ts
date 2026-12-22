@@ -17,6 +17,7 @@ import {
   startRoutine,
   whyNotRoutine,
 } from '../../src/sim/automation/routine';
+import { cropUnits } from '../../src/sim/farming';
 import { getComp } from '../../src/sim/kernel/entities';
 import { newPen } from '../../src/sim/penState';
 import { addRenown } from '../../src/sim/renown';
@@ -122,7 +123,8 @@ describe('one in-game day of each activity', () => {
     const r = rig('farm');
     const slots = storeOf(r.s, r.me, r.place)!;
     const want = units(r, DAY_TICKS);
-    put(slots, CROP_LIST[0]!.seed, want + 3);
+    // A seed gives a whole harvest, as it does by hand.
+    put(slots, CROP_LIST[0]!.seed, Math.floor(want / cropUnits(CROP_LIST[0]!)) + 3);
     startRoutine(r.s, r.me, r.worker, r.key, r.place);
     const routine = r.s.automation.routines[0]!;
     const out = advanceRoutine(r.s, r.me, routine, 0, DAY_TICKS);
@@ -154,6 +156,10 @@ describe('one in-game day of each activity', () => {
     const routine = r.s.automation.routines[0]!;
     const out = advanceRoutine(r.s, r.me, routine, 0, DAY_TICKS);
     expect(out.units).toBe(units(r, DAY_TICKS));
+    // One feed item makes a whole batch, as it does by hand.
+    expect(40 - held(slots, FEED_ITEMS[ANIMALS[0]!.feed[0]!][0]!)).toBe(
+      Math.floor(out.units / ANIMALS[0]!.batch),
+    );
     expect(Object.keys(out.items)).toEqual([ANIMALS[0]!.good]);
     expect(JSON.stringify(r.s.husbandry)).toBe(before);
   });
