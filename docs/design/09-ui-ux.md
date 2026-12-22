@@ -233,6 +233,8 @@ The page paints a splash from its own HTML and stylesheet before any game code a
 
 One character per device, so this is also the character screen (POW-M12-07C).
 
+![Loading, title and setup, before and after](art/front-end-built.png)
+
 - **The scene.** The gate in a clearing at dusk, with its light on the ground. The ground is the kind the character last stood on (meadow, forest, shore, hills, town, indoors), from the game's own tiles. The saved character stands in front of it, or a silhouette when there is none.
 - **The card.** Handle, save seal, where they were last seen (the nearest Waystone's name and the region) and time played.
 - **One main button.** "Log In as {name}", brass, full width, in the lower part of the screen. A build that is waiting shows above it with Update now.
