@@ -20,7 +20,10 @@ export const collisionOfCell: CollisionOf = (cell) => {
   if (cell.object) {
     const def = byId.get(TILESET[cell.object - 1] as string);
     if (def?.collision === 'full') return Solid.Full;
+    if (def?.collision === 'water') return Solid.Water;
   }
+  if (cell.detail && byId.get(TILESET[cell.detail - 1] as string)?.collision === 'chasm')
+    return Solid.Chasm;
   return Solid.None;
 };
 

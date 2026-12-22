@@ -11,7 +11,7 @@ export const animSchema = z.object({
 
 export const spriteSchema = z.object({
   id,
-  group: z.string().regex(/^(core|ui|region-\d+)$/),
+  group: z.string().regex(/^(core|ui|dungeon|region-\d+)$/),
   size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
   origin: z.tuple([z.number().int(), z.number().int()]),
   key: z.record(z.string().length(1), z.number().int().nullable()),
@@ -26,6 +26,6 @@ export const tileSchema = z.object({
   animated: z.boolean().optional(),
   layer: z.enum(['ground', 'detail', 'object', 'overhead']),
   offset: z.tuple([z.number().int(), z.number().int()]).optional(),
-  collision: z.enum(['none', 'full', 'half_top', 'half_bottom', 'water', 'ledge']),
+  collision: z.enum(['none', 'full', 'half_top', 'half_bottom', 'water', 'ledge', 'chasm']),
   tags: z.array(z.enum(['flammable', 'diggable', 'climbable'])),
 });

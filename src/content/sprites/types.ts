@@ -1,7 +1,7 @@
 /** Sprite and tile data types. Pure types so the client bundle never pulls in zod. */
 
 /** Load groups. Each bakes to its own atlas. */
-export type AtlasGroup = 'core' | 'ui' | `region-${number}`;
+export type AtlasGroup = 'core' | 'ui' | 'dungeon' | `region-${number}`;
 
 /** A named animation over a sprite's frames. */
 export interface AnimDef {
@@ -26,7 +26,14 @@ export interface SpriteDef {
 }
 
 /** Tile collision shapes. */
-export type TileCollision = 'none' | 'full' | 'half_top' | 'half_bottom' | 'water' | 'ledge';
+export type TileCollision =
+  | 'none'
+  | 'full'
+  | 'half_top'
+  | 'half_bottom'
+  | 'water'
+  | 'ledge'
+  | 'chasm';
 /** Tile draw layers. */
 export type TileLayer = 'ground' | 'detail' | 'object' | 'overhead';
 

@@ -1,5 +1,7 @@
 import type { TileCollision } from '../sprites/types';
 import type { TileFlag } from './fixtures';
+import { DUNGEON_THEMES, FLOOR_TERRAIN_BASE, floorBases, themeTiles } from './dungeons/themes';
+import { LITTER_IDS, PIECE_IDS, POOL_IDS } from './dungeons/setDressing';
 
 /** Terrain ids stored in the chunk ground layer. 0 means nothing. */
 export const Terrain = {
@@ -90,6 +92,13 @@ export const TERRAINS: readonly TerrainInfo[] = [
     bases: ['tile.scree_0', 'tile.scree_1'],
     overlay: { sprite: 'auto.spring', phases: 2 },
   },
+  // The dungeons' own floors (POW-M8-12), one to a theme, from id 64 up.
+  ...DUNGEON_THEMES.map((t, i) => ({
+    id: FLOOR_TERRAIN_BASE + i,
+    key: `dg_${t.id}`,
+    collision: 'none' as const,
+    bases: floorBases(t.id),
+  })),
 ];
 
 /** Water that lies below the ground beside it, so its banks are shaded (D38). */
@@ -331,6 +340,13 @@ export const TILESET: readonly string[] = [
   'tile.rail_incline_s',
   'tile.rail_incline_e',
   'tile.mine_cart_arch',
+  // The dungeons (POW-M8-12): pools, loose things and furniture, then a set of walls for each of the
+  // first 48 themes. Appended: chunk files store these ids by position. A theme added later goes in a
+  // new block after this one, never inside it.
+  ...POOL_IDS,
+  ...LITTER_IDS,
+  ...PIECE_IDS,
+  ...DUNGEON_THEMES.slice(0, 48).flatMap((t) => themeTiles(t.id)),
 ];
 
 /**

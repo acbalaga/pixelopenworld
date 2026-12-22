@@ -1,4 +1,6 @@
 import type { TileDef } from '../types';
+import { LITTER_IDS, PASSABLE_PIECES, PIECE_IDS, POOL_IDS } from '../../world/dungeons/setDressing';
+import { DUNGEON_THEMES, FLOOR_FRAMES, floorTile, themeTiles } from '../../world/dungeons/themes';
 import { BUSH_KINDS, FLOWER_COLORS, TREE_SPECIES, VARIANTS } from '../gen/nature';
 
 const ground = { layer: 'ground', collision: 'none', tags: [] } as const;
@@ -134,14 +136,16 @@ const dawnmeadow: TileDef[] = [
   ),
   ...['', '_window', '_door'].map((k) => solidTile(`tile.wall_timber${k}`)),
   ...['h', 'v', 'post'].map((k) => solidTile(`tile.wall_stone_${k}`)),
-  ...[0, 1].map((v): TileDef => ({
-    id: `tile.crop_barley_${v}`,
-    sprite: `tile.crop_barley_${v}`,
-    frame: 'base',
-    layer: 'detail',
-    collision: 'none',
-    tags: ['flammable'],
-  })),
+  ...[0, 1].map(
+    (v): TileDef => ({
+      id: `tile.crop_barley_${v}`,
+      sprite: `tile.crop_barley_${v}`,
+      frame: 'base',
+      layer: 'detail',
+      collision: 'none',
+      tags: ['flammable'],
+    }),
+  ),
   solidTile('tile.hay_bale', { tags: ['flammable'] }),
   ...[0, 1].map((v) => solidTile(`tile.reeds_${v}`, { collision: 'none', tags: ['flammable'] })),
   solidTile('tile.door_open', { collision: 'none' }),
@@ -197,14 +201,16 @@ const whisperwood: TileDef[] = [
   solidTile('tile.serpent_hump'),
   solidTile('tile.ladder_bark'),
   // The forest canopy (POW-M8-02 part B): leaves overhead that the avatar walks under.
-  ...[0, 1, 2, 3].map((v): TileDef => ({
-    id: `tile.canopy_${v}`,
-    sprite: `tile.canopy_${v}`,
-    frame: 'base',
-    layer: 'overhead',
-    collision: 'none',
-    tags: [],
-  })),
+  ...[0, 1, 2, 3].map(
+    (v): TileDef => ({
+      id: `tile.canopy_${v}`,
+      sprite: `tile.canopy_${v}`,
+      frame: 'base',
+      layer: 'overhead',
+      collision: 'none',
+      tags: [],
+    }),
+  ),
 ];
 
 /** Terrain, props and generated nature tiles for the core group. */
@@ -255,10 +261,12 @@ const saltreach: TileDef[] = [
  */
 const ironvale: TileDef[] = [
   ...['scree_0', 'scree_1', 'slate_0', 'slate_1'].map((n) => baseTile(`tile.${n}`)),
-  ...['rubble_0', 'rubble_1', 'sulfur_crust', 'snow_patch_0', 'snow_patch_1'].map((n): TileDef => ({
-    ...detailTile(`tile.${n}`),
-    tags: [],
-  })),
+  ...['rubble_0', 'rubble_1', 'sulfur_crust', 'snow_patch_0', 'snow_patch_1'].map(
+    (n): TileDef => ({
+      ...detailTile(`tile.${n}`),
+      tags: [],
+    }),
+  ),
   detailTile('tile.tussock'),
   { ...detailTile('tile.mine_puddle'), tags: [] },
   { ...detailTile('tile.rail_h'), tags: [] },
@@ -327,6 +335,23 @@ const ironvale: TileDef[] = [
   { ...solidTile('tile.mill_wheel'), frame: 'turn', animated: true },
 ];
 
+/** The dungeons' tiles (POW-M8-12). Their sprites are in the `dungeon` atlas. */
+const dungeon: TileDef[] = [
+  ...DUNGEON_THEMES.flatMap((t) => [
+    ...Array.from({ length: FLOOR_FRAMES }, (_, v) => baseTile(floorTile(t.id, v))),
+    ...themeTiles(t.id).map((id) =>
+      solidTile(id, /_door_[nesw]$/.test(id) ? { collision: 'none' } : {}),
+    ),
+  ]),
+  ...POOL_IDS.map((id) =>
+    /chasm/.test(id)
+      ? solidTile(id, { layer: 'detail', collision: 'chasm' })
+      : solidTile(id, { frame: 'flow', animated: true, collision: 'water' }),
+  ),
+  ...LITTER_IDS.map((id): TileDef => ({ ...detailTile(id), tags: [] })),
+  ...PIECE_IDS.map((id) => solidTile(id, PASSABLE_PIECES.has(id) ? { collision: 'none' } : {})),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -335,4 +360,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...whisperwood,
   ...saltreach,
   ...ironvale,
+  ...dungeon,
 ];

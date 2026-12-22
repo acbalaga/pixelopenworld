@@ -6,6 +6,7 @@ import coreUrl from '../../baked/atlas-core.png?url';
 import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
+import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import type { Temperament } from '../content/creatures/types';
 import { ROSTERS } from '../content/world/rosters';
@@ -110,6 +111,7 @@ export async function startMapPage(): Promise<void> {
     'region-2': region2Url,
     'region-3': region3Url,
     'region-4': region4Url,
+    dungeon: dungeonUrl,
   });
 
   // ---- Toolbar -------------------------------------------------------------------------------

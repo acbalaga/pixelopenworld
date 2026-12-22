@@ -57,6 +57,9 @@ export const WEATHER_PARTICLES: Readonly<Partial<Record<Weather, ParticleDef>>> 
   sandstorm: { count: 90, fall: 6, drift: -220, w: 4, h: 1, color: 6, alpha: 0.6 },
 };
 
+/** How strong lamps and fires glow under a roof, against their strength in the open at night. */
+export const INDOOR_LIGHT = 0.4;
+
 /** Lightning during a storm: how often (mean seconds between), and the white-out's strength. */
 export const STORM_FLASH = { meanSeconds: 9, alpha: 0.35, ms: 120 } as const;
 
@@ -93,10 +96,23 @@ export const LIGHTS = {
     // The great forge's smoke, lit from below at the chimney's mouth.
     'tile.forge_smoke': { radius: 70, color: 22, alpha: 0.6, rise: 6 },
     'tile.far_monastery': { radius: 26, color: 47, alpha: 0.6, rise: 31 },
+    // What glows in the dungeons (POW-M8-12): growing things, then fires and lamps.
+    'tile.dg_l_glowcap': { radius: 18, color: 14, alpha: 0.5 },
+    'tile.dg_l_mistcap': { radius: 16, color: 15, alpha: 0.4 },
+    'tile.dg_l_candle': { radius: 20, color: 23, alpha: 0.6 },
+    'tile.dg_l_ember': { radius: 16, color: 21, alpha: 0.5 },
+    'tile.dg_p_glowtree': { radius: 40, color: 14, alpha: 0.6, rise: 8 },
+    'tile.dg_p_agaric': { radius: 24, color: 26, alpha: 0.4, rise: 6 },
+    'tile.dg_p_altar': { radius: 26, color: 47, alpha: 0.4, rise: 6 },
+    'tile.dg_p_kiln': { radius: 40, color: 21, alpha: 0.6 },
+    'tile.dg_p_lamp': { radius: 40, color: 23, alpha: 0.7, rise: 10 },
+    'tile.dg_p_brazier': { radius: 48, color: 22, alpha: 0.75, rise: 6 },
+    'tile.dg_p_biglamp': { radius: 52, color: 46, alpha: 0.45, rise: 8 },
   } as Record<string, LightDef>,
   fixtures: {
     waystone: { radius: 60, color: 26, alpha: 0.7 },
     torch: { radius: 44, color: 23, alpha: 0.75 },
+    lens: { radius: 30, color: 47, alpha: 0.7 },
   } as Record<string, LightDef>,
   lantern: { radius: 56, color: 23, alpha: 0.8 } as LightDef,
   /** A lantern hung on a tree trunk (POW-M8-02). */

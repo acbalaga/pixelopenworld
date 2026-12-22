@@ -2,7 +2,7 @@ import { findCreature } from '../content/registry';
 import { territoryOf } from '../sim/combat/temperament';
 import { SUBPX } from '../sim/kernel/fixed';
 import type { SimState } from '../sim/state';
-import { Layer, type Renderer } from './renderer';
+import { Layer, type LayerId, type Renderer } from './renderer';
 
 /** A territorial creature's warning, as the renderer needs it. Positions and radius in px. */
 export interface WarnMarker {
@@ -54,14 +54,14 @@ export function committed(state: SimState): { id: number; x: number; y: number }
 const AMBER = (a: number): string => `rgba(232, 168, 56, ${a.toFixed(2)})`;
 
 /** The ground ring at the territory edge. Drawn under the actors, like the attack telegraphs. */
-export function drawWarnings(r: Renderer, state: SimState): void {
+export function drawWarnings(r: Renderer, state: SimState, layer: LayerId = Layer.Detail): void {
   for (const m of warnMarkers(state)) {
     const a = 0.35 + 0.5 * m.progress;
     const n = 72;
     for (let k = 0; k < n; k++) {
       const ang = (k / n) * Math.PI * 2;
       r.drawRect(
-        Layer.Detail,
+        layer,
         Math.round(m.x + Math.cos(ang) * m.radius),
         Math.round(m.y - 4 + Math.sin(ang) * m.radius),
         2,
