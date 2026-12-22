@@ -1,5 +1,6 @@
 import { BLOB_MASKS, NB } from '../../../shared/autotile';
 import { SHADOW } from '../palette';
+import { SUN_PATCHES } from '../storybook';
 import type { SpriteDef } from '../types';
 import { blobFrameName, blobMask } from './autotile';
 import { Img, rng, toSprite } from './img';
@@ -84,9 +85,6 @@ function sunPatch(r: () => number): Img {
     }
   return im;
 }
-
-/** How many sun patches there are to pick from. */
-export const SUN_PATCHES = 3;
 
 /** The ground pass's sprites: `auto.bank` and `auto.grass_lip` as 47-tile sets, and `fx.sun_*`. */
 export function groundShadeSprites(): SpriteDef[] {

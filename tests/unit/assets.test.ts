@@ -20,9 +20,9 @@ const good: SpriteDef = {
 const with_ = (patch: Partial<SpriteDef>): SpriteDef => ({ ...good, ...patch });
 
 describe('palette', () => {
-  it('has 48 colors in 12 ramps of 4, all valid hex, no duplicates', () => {
-    expect(PALETTE).toHaveLength(48);
-    expect(new Set(PALETTE).size).toBe(48);
+  it('has 64 colors, all valid hex, no duplicates: 12 ramps of 4, then the 16 of the shading pass (D38)', () => {
+    expect(PALETTE).toHaveLength(64);
+    expect(new Set(PALETTE).size).toBe(64);
     expect(ALL_RAMPS).toHaveLength(12);
     for (const c of PALETTE) expect(c).toMatch(/^#[0-9a-f]{6}$/);
     expect(ALL_RAMPS.flatMap((r) => r.indices).sort((a, b) => a - b)).toEqual([
@@ -62,10 +62,10 @@ describe('validation', () => {
   });
 
   it('out-of-palette index names sprite, frame and row', () => {
-    const e = validateDefs([with_({ key: { '.': null, a: 60 } })], []);
+    const e = validateDefs([with_({ key: { '.': null, a: 70 } })], []);
     expect(
       e.some((m) =>
-        m.startsWith("sprite test.thing frame f0 row 0: character 'a' maps to palette index 60"),
+        m.startsWith("sprite test.thing frame f0 row 0: character 'a' maps to palette index 70"),
       ),
     ).toBe(true);
   });

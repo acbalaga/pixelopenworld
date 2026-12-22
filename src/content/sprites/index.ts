@@ -21,7 +21,7 @@ import { boatSprites } from './gen/boats';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
 import { MARK_SPRITES } from './ui/marks';
-import { uiPanel } from './ui/panel';
+import { uiFrame, uiPanel } from './ui/panel';
 import { SHADOW } from './palette';
 import type { SpriteDef, TileDef } from './types';
 
@@ -57,6 +57,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...dollLayers(),
   ...creatureSprites(),
   uiPanel,
+  uiFrame,
   ...UI_ICONS,
   ...MARK_SPRITES,
   ...ITEM_ICONS,

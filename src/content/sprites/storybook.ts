@@ -4,7 +4,10 @@
  * character is put together in the game from parts. Nothing here draws a sprite.
  */
 import { TRANSPARENT } from './grid';
-import { PALETTE, SHADOW, shadedOutline } from './palette';
+import { PALETTE, PAPER, SHADOW, shadedOutline } from './palette';
+
+/** How many sun patches there are to pick from (`fx.sun_*`). */
+export const SUN_PATCHES = 3;
 
 const OUTLINE = 0;
 
@@ -94,5 +97,8 @@ function lit(hex: string): string {
   return `#${tone(r, 0.03, 0.012)}${tone(g, 0.014, 0.002)}${tone(b, -0.03, 0.05)}`;
 }
 
-/** The palette as the world shows it, by index. Interface panels and text use `PALETTE` itself. */
-export const LIT: readonly string[] = PALETTE.map(lit);
+/**
+ * The palette as the world shows it, by index. The parchment and wood of the interface keep their
+ * own colors, so a drawn button and a DOM sheet match.
+ */
+export const LIT: readonly string[] = PALETTE.map((hex, i) => (i >= PAPER ? hex : lit(hex)));

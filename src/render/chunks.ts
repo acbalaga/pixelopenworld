@@ -1,5 +1,5 @@
 import { WORLD_TUNABLES } from '../content/balance/world';
-import { SUN_PATCHES } from '../content/sprites/gen/groundShade';
+import { SUN_PATCHES } from '../content/sprites/storybook';
 import {
   BANKED_WATER,
   GRASS_GROWS_OVER,

@@ -94,7 +94,7 @@ export const PALETTE: readonly string[] = [
   '#42291d',
   // 61-63 parchment and its frame: paper, shaded paper, wood
   '#f3e2bf',
-  '#dcc095',
+  '#e6cfa5',
   '#6a4329',
 ];
 

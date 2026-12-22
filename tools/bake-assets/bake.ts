@@ -142,10 +142,15 @@ export function bakeAll(spritesIn: readonly SpriteDef[], tilesIn: readonly TileD
   out.set('manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
   out.set('palette-swatch.png', encodePng(swatchSheet()));
   // The panel frame as plain PNGs, for DOM panels (CSS border-image) to share the canvas art.
-  const panel = sprites.find((s) => s.id === 'ui.panel');
-  if (panel)
-    for (const f of Object.keys(panel.frames))
-      out.set(`ui-panel-${f}.png`, encodePng(renderFrame(panel, f)));
+  for (const [id, name] of [
+    ['ui.panel', 'ui-panel'],
+    ['ui.frame', 'ui-frame'],
+  ]) {
+    const frame = sprites.find((s) => s.id === id);
+    if (frame)
+      for (const f of Object.keys(frame.frames))
+        out.set(`${name}-${f}.png`, encodePng(renderFrame(frame, f)));
+  }
   for (const [name, bytes] of bakeWorld()) out.set(name, bytes);
   if (sprites.some((s) => s.id.startsWith('doll.'))) {
     const r = rng(2024);

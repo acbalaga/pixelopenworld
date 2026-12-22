@@ -15,6 +15,7 @@ import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
+import frameImg from '../../baked/ui-frame-base.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
 import { randomDoll, type DollSpec } from '../content/dolls/parts';
@@ -291,6 +292,8 @@ const LOOP: readonly [number, number][] = [
   [768, 768],
 ];
 
+/** Button labels: dark brown on the parchment buttons (D38). */
+const LABEL = PALETTE[50] as string;
 const INK = PALETTE[3] as string;
 const DARK = PALETTE[0] as string;
 const GOLD = PALETTE[47] as string;
@@ -494,7 +497,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // A phone held sideways is covered by the upright card, and the world holds behind it (D35).
   const upright = installUprightCard();
   applyPaletteVars(document.documentElement);
-  applyPanelImages(document.documentElement, panelBase, panelPressed);
+  applyPanelImages(document.documentElement, panelBase, panelPressed, frameImg);
 
   /** Paints the setup preview (24 x 32) facing `dir` from the preview doll's idle frame. */
   const paintPreview = (canvas: HTMLCanvasElement, dir: 'down' | 'right' | 'up' | 'left'): void => {
@@ -3654,7 +3657,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             panels,
             fonts,
             mmPerLogicalPx: v.mmPerLogicalPx,
-            ink: INK,
+            ink: LABEL,
             outline: DARK,
             opacity: settings.get().hudOpacity,
           };
