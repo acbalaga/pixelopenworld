@@ -1202,6 +1202,70 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(10, 4, 11, 7, FIRE[2]);
     im.set(1, 5, 0);
   }),
+  // Whisperwood's fish (POW-M8-09 part C).
+  icon('fish_fog_trout', (im) => {
+    // A grey trout misted with pale dots along the flank.
+    fishShape(im, STONE, CREAM[3]);
+    for (const [x, y] of [
+      [3, 5],
+      [5, 4],
+      [6, 6],
+      [8, 5],
+    ] as const)
+      im.set(x, y, CREAM[2]);
+  }),
+  icon('fish_grayling', (im) => {
+    // Silver with a tall black-spotted back fin.
+    fishShape(im, METAL, CREAM[3]);
+    im.rect(3, 1, 7, 2, METAL[1]);
+    for (const x of [4, 6]) im.set(x, 1, STONE[0]);
+  }),
+  icon('fish_glass_minnow', (im) => {
+    // A small clear fish: a pale outline, its spine showing through.
+    im.rect(3, 5, 8, 6, WATER[3]);
+    im.rect(3, 5, 8, 5, CREAM[3]);
+    im.rect(4, 6, 8, 6, WATER[2]);
+    im.rect(3, 6, 8, 6, CREAM[2]);
+    im.set(2, 5, WATER[2]);
+    im.rect(9, 4, 9, 7, WATER[2]);
+  }),
+  icon('fish_root_carp', (im) => {
+    // A round brown carp with whiskers.
+    fishShape(im, WOOD, GOLD[3]);
+    im.set(1, 7, WOOD[1]);
+    im.set(1, 8, WOOD[1]);
+  }),
+  icon('fish_mossback', (im) => {
+    // Green weed along a dark back.
+    fishShape(im, STONE, CREAM[2]);
+    im.rect(3, 3, 7, 3, LEAF[2]);
+    for (const x of [3, 5, 7]) im.set(x, 2, LEAF[3]);
+  }),
+  icon('fish_lantern', (im) => {
+    // A dark fish with a green glow behind the eye.
+    fishShape(im, VIOLET, VIOLET[3]);
+    im.set(2, 5, LEAF[3]);
+    im.set(3, 5, LEAF[2]);
+  }),
+  icon('fish_shadow_pike', (im) => {
+    // Long and dark, with a pale belly line and a pointed snout.
+    im.rect(0, 5, 9, 6, STONE[1]);
+    im.rect(2, 4, 8, 4, STONE[0]);
+    im.rect(2, 7, 8, 7, CREAM[2]);
+    im.rect(10, 4, 11, 7, STONE[0]);
+    im.set(1, 5, CREAM[3]);
+  }),
+  icon('fogking', (im) => {
+    // A great silver fish with a grey heron crest and a long tail.
+    im.rect(0, 4, 8, 7, METAL[2]);
+    im.rect(1, 3, 7, 3, METAL[3]);
+    im.rect(1, 8, 7, 8, CREAM[3]);
+    im.rect(3, 1, 6, 2, STONE[2]);
+    im.set(4, 0, STONE[3]);
+    im.rect(9, 2, 11, 9, METAL[1]);
+    im.rect(10, 4, 11, 7, STONE[2]);
+    im.set(1, 5, 0);
+  }),
   icon('old_gnarl', (im) => {
     im.rect(0, 4, 9, 7, STONE[2]);
     im.rect(1, 3, 8, 3, STONE[1]);

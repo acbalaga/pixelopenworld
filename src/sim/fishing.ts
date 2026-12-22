@@ -136,6 +136,17 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.koi.pct
   )
     return 'item.furnace_koi';
+  // The Fogking: Glimmerpool, at dawn in fog, for a Fishing 35 hand who has not landed him. Once
+  // per save, by his record (POW-M8-09 part C).
+  if (
+    def.water === 'lake' &&
+    state.fishing.records['item.fogking'] === undefined &&
+    dayPhase(state.worldTick) === 'dawn' &&
+    currentWeather(state) === 'fog' &&
+    pointsOf(state, who, 'skill.fishing') >= F.fogking.skill &&
+    int(state.rng.loot, 0, 99) < F.fogking.pct
+  )
+    return 'item.fogking';
   return weighted(
     state.rng.loot,
     open.map((y) => [y.item, y.weight] as const),

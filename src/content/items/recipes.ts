@@ -842,6 +842,12 @@ export const NODES: Record<string, NodeDef> = {
     ...fishingNode('node.fishing_ironvale', 'river', 'ironvale'),
     tier: 4,
   },
+  // Whisperwood (POW-M8-09 part C): Glimmerpool, the lake, and the Hushbrook. Tier 2.
+  'node.fishing_lake': { ...fishingNode('node.fishing_lake', 'lake', 'whisperwood'), tier: 2 },
+  'node.fishing_whisperwood': {
+    ...fishingNode('node.fishing_whisperwood', 'river', 'whisperwood'),
+    tier: 2,
+  },
   // ---- Whisperwood supply (M3-12): tier 2 materials, placed by that region's map, not the first one. ----
   'node.flax_patch': {
     id: 'node.flax_patch',

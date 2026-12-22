@@ -114,6 +114,9 @@ export const REGIONS: readonly RegionDef[] = [
         'node.nightshade_bush',
         'node.river_bank',
         'node.silk_web',
+        // Glimmerpool and the Hushbrook (POW-M8-09 part C).
+        'node.fishing_lake',
+        'node.fishing_whisperwood',
       ],
       spawners: [
         'spawner.thornling',
