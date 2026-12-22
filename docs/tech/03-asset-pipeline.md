@@ -29,6 +29,29 @@ Day, dusk, night, and weather are done by palette-level color grading at render 
 7. **Top-down three-quarter view.** Walls show their front face. Characters are drawn as if seen from slightly above.
 8. **Animation.** Walk: 4 frames per direction. Idle: 2. Attack: 3 to 4. Hurt: 1. Four directions, with left produced by mirroring right unless the sprite is asymmetric.
 
+### Storybook shading (D38, planned for POW-M12-07A)
+
+The owner chose this look on 2026-12-22 from a set of mockups. It is a pass over the finished art, not a redraw, so it runs after the sprite refinement and redraw in POW-M12-07. Until POW-M12-07A merges, the rules above stand as written.
+
+Reference pictures, built from the baked atlases at commit e494f75 (the same Whisperwood edge, phone portrait, today's HUD positions):
+
+| Today                                       | Storybook shading                                 | Lit dusk layer (optional)                         |
+| ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
+| ![Today](../design/art/storybook-today.png) | ![Storybook](../design/art/storybook-shading.png) | ![Lit dusk](../design/art/storybook-lit-dusk.png) |
+
+What the pass changes:
+
+1. **Cast shadows.** Every tree, person, creature, rock, prop and gather node gets a soft shadow on the ground, in one violet shadow color at a fixed alpha. Trees throw a wide oval toward the bottom right (light stays top left, rule 3). People, creatures and props get a small oval at their feet. Shadows are flat shapes with hard pixel edges, no gradients (rule 6). They are baked into a shadow sprite per object at bake time, not drawn as a separate pass per frame, so a crowd of 240 Travelers costs no more draw calls than today.
+2. **Colored outlines.** Outline pixels on characters and creatures take a dark, violet-leaning shade of the color they border instead of the darkest neutral (replaces rule 2 once the pass lands). The lit-side break in the outline stays. Done in the bake, so every sprite gets it with no hand edits.
+3. **Palette.** About 16 new entries: one deeper, cooler shade for each ramp that borders an outline, plus the shadow color. Proposed with a swatch sheet in the ticket and approved by the owner, like POW-M0-06.
+4. **Warm light and cool shade.** A color adjustment folded into the existing frame grade (the day, dusk and night lookup): highlights lean warm, darks lean blue-violet, saturation up a little, contrast up a little. Small pale sun patches on grass under open sky, as dithered terrain detail (rule 4 allows dithering on large terrain).
+5. **Ambient shade at water edges.** Banks next to water darken by one step for about half a tile, so the pond sits lower than the grass.
+6. **HUD frames.** The panel sprite (`ui.panel`) and the HUD text colors move from dark navy to wood and parchment: parchment fill, wood border, dark brown icons and glyphs. Numbers and names over the world stay light with a dark outline. Layout does not change.
+
+Optional, only with its own owner yes (POW-M12-07B): **a lit dusk layer** for nights, caves and towns. Lamps, windows, the gather spot and glowing creatures cast warm light, with a soft glow on bright things and darker corners. The renderer already has light pools; this adds glow and works at screen resolution, so it is measured against the frame budget on the device matrix before it ships, and it is off in daylight.
+
+Not chosen (recorded so the question stays closed): region palettes, clean cozy, voxel, low-poly 3D, and pixel sprites on a 3D ground.
+
 ## Sprite format
 
 Authored as text grids so they diff cleanly and so an agent can write and revise them.
