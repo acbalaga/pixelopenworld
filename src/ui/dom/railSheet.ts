@@ -58,7 +58,7 @@ export class RailSheet {
       actions: [],
       onClose: () => this.close(),
     });
-    const wrap = el('div', 'pow-pit pow-rail-sheet');
+    const wrap = el('div', 'pow-pit');
     put(wrap, sheet.el);
     this.root.appendChild(wrap);
     this.wrap = wrap;

@@ -2885,10 +2885,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               notices.toast(W_STR.bagBigEnough);
             else if (e.type === 'manualKnown' && e.who === who)
               notices.toast(
-                W_STR.manualKnown.replace(
-                  '{name}',
-                  TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique,
-                ),
+                W_STR.manualKnown
+                  .replace('{skill}', SKILLS[e.skill]?.name ?? e.skill)
+                  .replace('{name}', TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique),
+              );
+            else if (e.type === 'manualStudied' && e.who === who)
+              notices.toast(
+                W_STR.manualStudied
+                  .replace('{skill}', SKILLS[e.skill]?.name ?? e.skill)
+                  .replace('{name}', TECHNIQUE_STRINGS[`${e.technique}.name`] ?? e.technique),
               );
             else if (e.type === 'campSettled' && e.who === who) notices.toast(W_STR.campSettled);
             else if (e.type === 'campSpent' && e.who === who) notices.toast(W_STR.campSpent);
