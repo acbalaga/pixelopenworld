@@ -3,7 +3,6 @@ import { creatureName } from '../../content/regionIndex';
 import { CHAT, PIT_RUMOR_BIAS, SCENES as SCENE_BALANCE } from '../../content/balance/chat';
 import { FIGHT_AREAS } from '../../content/balance/travelers';
 import { WORKERS } from '../../content/balance/automation';
-import { ITEMS } from '../../content/items';
 import { FURNITURE_ITEMS } from '../../content/items/furniture';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { DUNGEON_NAMES, PLACE_NAMES, TIME_WORDS } from '../../content/chat/names';
@@ -17,7 +16,6 @@ import type {
   Trigger,
 } from '../../content/chat/types';
 import { VOICES } from '../../content/chat/voices';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { SKILLS } from '../../content/skills';
 import { findAvatar } from '../../shared/summary';
 import { emit, type SimEvent } from '../kernel/events';
@@ -34,6 +32,7 @@ import {
   duelAsks,
   duelEvents,
   friendAsks,
+  holdOffers,
   loginHellos,
   memoryLines,
   offerFor,
@@ -49,11 +48,14 @@ import {
 } from './social';
 import { hash01 } from '../travelers/dice';
 import { identitiesOf } from '../travelers/generate';
-import { PLACE_LIST, SKILL_LIST } from '../travelers/lists';
+import { PLACE_LIST } from '../travelers/lists';
 import { dayIndexOf, localMinute, MIN_PER_DAY } from '../travelers/schedule';
+import { tierNow } from '../travelers/social';
 import type { TravelerIdentity } from '../travelers/types';
 import { applyVoice, glyphsIn } from './voice';
+import { itemName, offerKey, placeName, playerFighting, topRank } from './common';
 import { guildChatter, guildInvites } from './guild';
+import { missed, type Talk } from './talk';
 
 /**
  * The chat engine (POW-M5-05, design/12 section 4). It turns real sim events into lines in a
@@ -79,6 +81,8 @@ export interface Queued {
   source: string;
   reply: boolean;
   slots: Record<string, string>;
+  /** Said to the player: marked as for them, sent first, and they are told if it cannot be heard. */
+  toPlayer?: boolean;
   /** Reply chips the line offers, for a whisper or a line from social chat. */
   chips?: { id: string; text: string }[];
 }
@@ -109,6 +113,11 @@ export interface ChatState {
   rivalHere: Map<number, { dungeon: string; minute: number }>;
   /** Travelers poked awake this session (M5-31). */
   poked: Set<number>;
+  /** Conversations with the player this session, by slot, and the rumors told in them (by id). */
+  talks: Map<number, Talk>;
+  told: Set<string>;
+  /** Raw texts said to the player lately by anyone, newest last. */
+  heard: string[];
   /** Guild invitations open, by the Traveler who sent them, to the guild id (M5-08). */
   guildInvites: Map<number, number>;
 }
@@ -134,17 +143,15 @@ export function newChatState(): ChatState {
     rivalMisses: 0,
     rivalHere: new Map(),
     poked: new Set(),
+    talks: new Map(),
+    told: new Set(),
+    heard: [],
     guildInvites: new Map(),
   };
 }
 
 const voiceOf = (id: string): (typeof VOICES)[number] =>
   VOICES.find((v) => v.id === id) as (typeof VOICES)[number];
-
-const itemName = (id: string): string | undefined => {
-  const def = ITEMS[id];
-  return def ? ITEM_STRINGS[def.nameKey] : undefined;
-};
 
 /** One dice for a line: seeded by the world, the minute and a running counter. */
 function diceFor(state: SimState, chat: ChatState, salt: number): () => number {
@@ -181,13 +188,6 @@ function itemFor(t: TravelerIdentity, d: () => number): string {
   return pool[Math.floor(d() * pool.length)] as string;
 }
 
-function topRank(state: SimState, t: TravelerIdentity): { skill: string; rank: number } | null {
-  let best: [number, number] | null = null;
-  for (const [s, p] of state.travelers[t.slot]!.build) if (!best || p > best[1]) best = [s, p];
-  if (!best) return null;
-  return { skill: SKILL_LIST[best[0]] as string, rank: Math.floor(best[1] / 5) * 5 };
-}
-
 export interface Ctx {
   state: SimState;
   chat: ChatState;
@@ -201,10 +201,6 @@ export interface Ctx {
   /** The real local minute and day index now, for regard and memory. */
   real: number;
   day: number;
-}
-
-function placeName(index: number): string | undefined {
-  return PLACE_NAMES[PLACE_LIST[index] ?? ''];
 }
 
 /** The slots a speaker can fill for a trigger, from its own state and the given facts. */
@@ -268,6 +264,7 @@ function eligible(c: Ctx, t: TravelerIdentity, tpl: ChatTemplate, channel?: Chan
   if (w?.weather && !w.weather.includes(c.weather)) return false;
   if (w?.phase && !w.phase.includes(c.phase)) return false;
   if (w?.handle && !w.handle.includes(t.handle)) return false;
+  if (w?.tier && !w.tier.includes(tierNow(c.state.travelers[t.slot]!, c.real))) return false;
   if (w?.doing) {
     const kind = c.state.crowd!.doing[t.slot]?.kind;
     if (kind === undefined || !w.doing.includes(kind)) return false;
@@ -323,7 +320,8 @@ function make(
       pool = pool.filter((p) => p !== pick);
       continue;
     }
-    const v = applyVoice(voiceOf(t.voice), filled, pick.category, d);
+    const names = [slots.player, slots.handle].filter((n) => n !== undefined);
+    const v = applyVoice(voiceOf(t.voice), filled, pick.category, d, names);
     const used: Record<string, string> = {};
     for (const m of text.matchAll(/\{([a-z]+)\}/g))
       used[m[1] as string] = slots[m[1] as SlotName] as string;
@@ -344,11 +342,13 @@ function speak(
   reply: boolean,
   slots: Record<string, string> = {},
   chips?: { id: string; text: string }[],
+  toPlayer = false,
 ): void {
   const { state, chat } = c;
   // A Local line from a template can be answered: the chips come from its category and regard.
   const offered = chips ?? (reply ? [] : offerFor(c, slot, template, channel, slots));
-  const toYou = channel === 'whisper' || slots.player !== undefined || offered.length > 0;
+  const toYou =
+    toPlayer || channel === 'whisper' || slots.player !== undefined || offered.length > 0;
   emit(state.events, {
     type: 'travelerSpoke',
     channel,
@@ -361,6 +361,8 @@ function speak(
     slots,
     chips: offered,
     ...(toYou ? { toYou: true as const } : {}),
+    // Chips that carry a talk on are shown in the chat sheet only: they do not ask for an answer.
+    ...(toPlayer && offered.length > 0 ? { follow: true as const } : {}),
   });
   if (channel === 'world' || channel === 'local') {
     const r = chat.recent[channel];
@@ -398,7 +400,7 @@ function source(c: Ctx, id: string, fact: string): string {
 }
 
 function enqueue(c: Ctx, q: Queued): void {
-  if (c.chat.queue.length < CHAT.queueCap) c.chat.queue.push(q);
+  if (q.toPlayer || c.chat.queue.length < CHAT.queueCap) c.chat.queue.push(q);
 }
 
 /** The topic a question asks about, which picks the rumor that answers it. */
@@ -906,6 +908,8 @@ function scenes(c: Ctx, events: readonly SimEvent[]): void {
 /** Lines whose time has come, from replies, answers, fixes and exchanges. */
 function flush(c: Ctx): void {
   const q = c.chat.queue;
+  // A line to the player goes ahead of the crowd's own talk: they are waiting for it.
+  q.sort((a, b) => Number(b.toPlayer ?? false) - Number(a.toPlayer ?? false));
   let sent = 0;
   for (let i = 0; i < q.length && sent < CHAT.burst + 2;) {
     const item = q[i]!;
@@ -914,10 +918,17 @@ function flush(c: Ctx): void {
       continue;
     }
     q.splice(i, 1);
-    if (!c.state.crowd!.online[item.slot]) continue;
+    const crowd = c.state.crowd!;
+    const here = item.channel !== 'local' || crowd.promoted[item.slot] === 1;
+    if (!crowd.online[item.slot] || !here) {
+      if (item.toPlayer && (item.channel === 'local' || item.channel === 'whisper')) {
+        c.chat.offers.delete(offerKey(item.slot, item.channel));
+        missed(c, item.slot, item.channel, crowd.online[item.slot] ? 'far' : 'offline');
+      }
+      continue;
+    }
     // A line that is not a reply waits its speaker's gap: if they spoke meanwhile, it is dropped.
     if (!item.reply && !canSpeak(c, item.slot)) continue;
-    if (item.channel === 'local' && !c.state.crowd!.promoted[item.slot]) continue;
     speak(
       c,
       item.slot,
@@ -928,6 +939,7 @@ function flush(c: Ctx): void {
       item.reply,
       item.slots,
       item.chips,
+      item.toPlayer,
     );
     sent++;
   }
@@ -949,7 +961,8 @@ const HELPERS: Helpers = {
   enqueue,
   canSpeak,
   source,
-  voice: (c, slot, text, d) => applyVoice(voiceOf(c.ids[slot]!.voice), text, 'banter', d).text,
+  voice: (c, slot, text, d) =>
+    applyVoice(voiceOf(c.ids[slot]!.voice), text, 'banter', d, [c.player]).text,
   dice: (c, salt) => diceFor(c.state, c.chat, salt),
 };
 
@@ -1025,11 +1038,16 @@ export function chatSystem(state: SimState): void {
   scenes(ctx, events);
   loginHellos(ctx, HELPERS, events);
   mailOnLogin(ctx, events, (salt) => diceFor(state, chat, salt + ctx.minute));
-  friendAsks(ctx, HELPERS);
-  duelAsks(ctx, HELPERS);
-  guildInvites(ctx, HELPERS);
+  // Nobody asks the player for a word in the middle of a fight. It keeps until the fight is over.
+  const fighting = playerFighting(state);
+  if (fighting) holdOffers(ctx);
+  else {
+    friendAsks(ctx, HELPERS);
+    duelAsks(ctx, HELPERS);
+    guildInvites(ctx, HELPERS);
+  }
   guildChatter(ctx, HELPERS, events);
-  memoryLines(ctx, HELPERS);
+  if (!fighting) memoryLines(ctx, HELPERS);
   chatter(ctx);
   chat.lastWeather = ctx.weather;
   chat.lastPhase = ctx.phase;

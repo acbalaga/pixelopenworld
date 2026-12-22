@@ -75,7 +75,7 @@ export const SOCIAL: readonly ChatTemplate[] = [
     'greet.local.welcome',
     'greet',
     'state.idle',
-    ['hello {player}', 'welcome, {player}', 'evening, {player}'],
+    ['hello {player}', 'welcome, {player}', 'good to see you, {player}'],
     {
       channel: 'local',
       weight: 2,
@@ -83,6 +83,43 @@ export const SOCIAL: readonly ChatTemplate[] = [
       when: { archetype: ['Socializer', 'Roleplayer', 'Casual'] },
     },
   ),
+  // By how well they know the player: nobody greets a friend as a new face, or a stranger as a friend.
+  T(
+    'greet.local.known',
+    'greet',
+    'state.idle',
+    [
+      'oh hey, {player} again',
+      '{player}! you get around',
+      'hey {player}, still at it?',
+      'there goes {player}, always busy',
+    ],
+    { channel: 'local', weight: 2, cooldownMin: 240, when: { tier: [1] } },
+  ),
+  T(
+    'greet.local.friend',
+    'greet',
+    'state.idle',
+    [
+      '{player}! over here',
+      'hey {player}, i saved you a spot',
+      'look who it is. hi {player}',
+      '{player}, good. today just got better',
+    ],
+    { channel: 'local', weight: 4, cooldownMin: 240, when: { tier: [2, 3] } },
+  ),
+  T('greet.local.dawn', 'greet', 'state.idle', ['morning, {player}', 'up early, {player}'], {
+    channel: 'local',
+    weight: 2,
+    cooldownMin: 240,
+    when: { phase: ['dawn'] },
+  }),
+  T('greet.local.dusk', 'greet', 'state.idle', ['evening, {player}', 'long day, {player}?'], {
+    channel: 'local',
+    weight: 2,
+    cooldownMin: 240,
+    when: { phase: ['dusk', 'night'] },
+  }),
 
   // Farewells, on logging out.
   T('farewell.basic', 'farewell', 'travelerLoggedOut', [

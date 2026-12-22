@@ -26,6 +26,9 @@ export class TravelerCard {
       onOpenChange: (open: boolean) => void;
       /** Sends a friend action for the Traveler on the card (M5-06). */
       onFriend: (slot: number, op: 'request' | 'accept' | 'decline' | 'remove') => void;
+      /** Says hello and opens the talk, for a Traveler near enough to hear. */
+      onTalk?: (slot: number) => void;
+      canTalk?: (slot: number) => boolean;
       /** Pokes a sleeping Traveler awake (M5-31). */
       onPoke: (slot: number) => void;
       /** Challenges the Traveler to a duel (M5-12). */
@@ -67,6 +70,7 @@ export class TravelerCard {
       desc,
       lines: skills.length > 0 ? skills : [L.noSkills],
       extra: [
+        ...this.talkBlock(card),
         el('p', 'pow-part-sheet-desc', card.met ? L.met : L.notMet),
         el('p', 'pow-part-sheet-desc', F.card.regard.replace('{tier}', F.tiers[card.tier] ?? '')),
         ...this.historyBlock(card, state),
@@ -84,6 +88,18 @@ export class TravelerCard {
     this.wrap = wrap;
     sheet.title.focus();
     this.opts.onOpenChange(true);
+  }
+
+  /** The first thing to do with a person: talk to them. Shown while they are near and awake. */
+  private talkBlock(card: ProfileCard): HTMLElement[] {
+    if (!this.opts.onTalk || !this.opts.canTalk?.(card.slot)) return [];
+    const b = el('button', 'pow-button pow-card-action pow-card-talk', S.travelerCard.talk);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      this.close();
+      this.opts.onTalk?.(card.slot);
+    });
+    return [b];
   }
 
   private historyBlock(card: ProfileCard, state?: SimState): HTMLElement[] {

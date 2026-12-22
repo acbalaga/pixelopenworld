@@ -1,4 +1,5 @@
-import { GLYPHS } from '../../content/chat/glyphs';
+import { CHAT_BUBBLE, GLYPHS } from '../../content/chat/glyphs';
+import type { Glyph } from '../../content/chat/types';
 import { PALETTE } from '../../content/sprites/palette';
 
 /**
@@ -11,7 +12,18 @@ const BY_ID = new Map(GLYPHS.map((g) => [g.id, g]));
 /** A canvas holding the glyph, or null for an id that is not one. */
 export function glyphCanvas(id: string): HTMLCanvasElement | null {
   const g = BY_ID.get(id);
-  if (!g) return null;
+  return g ? paint(g) : null;
+}
+
+/** The speech bubble on the folded chat badge. */
+export function bubbleCanvas(): HTMLCanvasElement {
+  const canvas = paint(CHAT_BUBBLE);
+  canvas.classList.add('pow-chat-bubble');
+  canvas.setAttribute('aria-hidden', 'true');
+  return canvas;
+}
+
+function paint(g: Glyph): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 8;
   canvas.height = 8;

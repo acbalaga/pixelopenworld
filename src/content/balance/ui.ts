@@ -62,6 +62,12 @@ export const UI_BALANCE = {
     chatShowMs: 14_000,
     /** A line for the player stays bright this many times as long as the others. */
     chatMentionFactor: 2,
+    /** Lines each chat channel keeps for the sheet. The oldest drop first. */
+    chatMax: 150,
+    /** How often the sheet looks again for who is near enough to say hello to. */
+    nearbyMs: 700,
+    /** The "is typing" line gives up after this long without an answer. */
+    typingMs: 9000,
     /** The System log keeps everything since login, up to this many entries. */
     logMax: 2000,
     /** Layout, CSS px. */

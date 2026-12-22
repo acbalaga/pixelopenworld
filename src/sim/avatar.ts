@@ -246,7 +246,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'patrol') {
     if (c.on) startPatrol(state, who);
     else stopPatrol(state, who, 'input');
-  } else if (c.type === 'guildAsk') queueChatCommand(state, c);
+  } else if (c.type === 'guildAsk' || c.type === 'hail') queueChatCommand(state, c);
   else if (c.type === 'chip' || c.type === 'friend' || c.type === 'poke' || c.type === 'duel')
     queueChatCommand(state, c);
   else if (c.type === 'talk') talk(state, who, c);

@@ -603,6 +603,15 @@ export type SimEvent =
       chips: { id: string; text: string }[];
       /** The line is for the player: a whisper, one that names them, or one they can answer. Absent when not. */
       toYou?: true;
+      /** The chips carry a talk on: they do not ask for an answer, so the lane shows no button. */
+      follow?: true;
+    }
+  /** The player spoke to a Traveler who could not hear: gone, out of earshot or asleep. */
+  | {
+      type: 'chatMissed';
+      slot: number;
+      channel: 'local' | 'whisper';
+      why: 'offline' | 'far' | 'asleep';
     }
   /** Parties (M5-07). A Traveler joined, answered the player's listing, or left; notice, downs and loot. */
   | { type: 'partyJoined'; slot: number; activity: string }

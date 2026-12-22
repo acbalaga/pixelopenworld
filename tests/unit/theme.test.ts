@@ -52,6 +52,34 @@ describe('interface colors', () => {
       );
   });
 
+  it('keeps chat at 4.5:1 on its see-through strip over the brightest and darkest ground', () => {
+    // Chat is the text a player reads all the time, on a strip the world shows through.
+    const lane = {
+      ...over,
+      ...roles('.pow-chat-lane,\n.pow-chat-unread,\n.pow-chat-close {\n  --ui-text'),
+    };
+    const rule = css.slice(css.indexOf('.pow-chat-line {'));
+    const m = /background: rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(rule)!;
+    const [r, g, b, a] = m.slice(1).map(Number) as [number, number, number, number];
+    const strip = (ground: string): string =>
+      `#${[r, g, b]
+        .map((c, i) => {
+          const under = parseInt(ground.slice(1 + i * 2, 3 + i * 2), 16);
+          return Math.round(a * c + (1 - a) * under)
+            .toString(16)
+            .padStart(2, '0');
+        })
+        .join('')}`;
+    // Near-white, sand, spring grass, deep grass, night.
+    for (const ground of ['#ffffff', PALETTE[47]!, PALETTE[11]!, PALETTE[9]!, PALETTE[0]!])
+      for (const text of ['text', 'name', 'muted', 'accent'])
+        expect(
+          contrast(lane[text as keyof typeof lane] as string, strip(ground)),
+          `${text} over ${ground}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    expect(css).not.toMatch(/\.pow-chat-old \{[^}]*opacity/);
+  });
+
   it('leaves no dark navy behind: every sheet takes its colors from the roles', () => {
     expect(css).not.toMatch(/background(-color)?: var\(--pal-1[678]\)/);
   });

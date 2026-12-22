@@ -177,3 +177,19 @@ export const GLYPHS: readonly Glyph[] = [
 ];
 
 export const GLYPH_IDS: readonly string[] = GLYPHS.map((g) => g.id);
+
+/** The mark on the folded chat badge: a speech bubble. Not a chat glyph, so no line can use it. */
+export const CHAT_BUBBLE: Glyph = {
+  id: 'chat',
+  rows: [
+    '.######.',
+    '########',
+    '#o##o##o',
+    '########',
+    '.######.',
+    '..##....',
+    '.##.....',
+    '........',
+  ],
+  ink: 47,
+};

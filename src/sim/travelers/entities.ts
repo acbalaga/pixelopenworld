@@ -10,6 +10,7 @@ import {
   TRAVELER_COUNT,
   FOUNTAIN_SPOT,
 } from '../../content/balance/travelers';
+import { TALK } from '../../content/balance/chat';
 import { PATH_LIST } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
 import { RECIPES } from '../../content/items/recipes';
@@ -86,6 +87,8 @@ export interface TravelerEnt {
   scene: SceneState | null;
   /** Poked awake (M5-31): stays AFK but is not shown asleep for the rest of the activity. */
   woke: boolean;
+  /** Talking with the player until this tick: they stop and face them if they were free to. */
+  talk: number;
   /** Ticks spent shown AFK in this activity. */
   afkFor: number;
   lastDoing: Doing | null;
@@ -229,6 +232,7 @@ export function newEnt(slot: number): TravelerEnt {
     dancing: false,
     scene: null,
     woke: false,
+    talk: 0,
     afkFor: 0,
     lastDoing: null,
     lastX: 0,
@@ -709,6 +713,23 @@ export function startScene(
   return true;
 }
 
+/** What a Traveler can break off to talk. */
+const FREE_TO_TALK: ReadonlySet<EntMode> = new Set(['walk', 'stand', 'idle', 'dance']);
+
+/** Keeps a promoted Traveler with the player for a line's worth of talk. */
+export function holdForTalk(state: SimState, slot: number): void {
+  const crowd = state.crowd;
+  const ent = crowd?.ents.get(crowd.entOf[slot] ?? -1);
+  if (ent) ent.talk = state.tick + TALK.holdTicks;
+}
+
+/** A Traveler returns the player's emote, if they are awake and near enough to be on screen. */
+export function emoteBack(state: SimState, slot: number, kind: string): void {
+  const crowd = state.crowd;
+  const ent = crowd?.ents.get(crowd.entOf[slot] ?? -1);
+  if (ent && !isAsleep(ent)) ent.emote = { kind, t: 0 };
+}
+
 /** The tile south of the well, as the spot to stand at to make a wish. */
 const FOUNTAIN_PX = { x: FOUNTAIN_SPOT.x * TILE + 8, y: FOUNTAIN_SPOT.y * TILE + 14 };
 
@@ -767,6 +788,17 @@ export function entityTick(state: SimState, crowd: Crowd): void {
         ent.still = 0;
         continue;
       }
+    }
+    // In a talk, someone walking by or standing about stops and turns to the player. A Traveler at
+    // work or in a chair talks from where they are. Their activity and its clock are untouched.
+    if (ent.talk > state.tick && !ent.scene && FREE_TO_TALK.has(ent.mode)) {
+      const me = findAvatar(state);
+      const mp = me === null ? undefined : state.entities.comps.pos[me];
+      if (mp) ent.face = cardinal(mp.x / SUBPX - x, mp.y / SUBPX - y, ent.face);
+      ent.mode = 'idle';
+      ent.still++;
+      emoteTick(state, crowd, ent);
+      continue;
     }
     // The goal: the trip's end, or where the work is.
     const dest =

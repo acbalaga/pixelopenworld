@@ -50,6 +50,9 @@ import { StallSheet } from '../ui/dom/stallSheet';
 import { MARKET_STRINGS } from '../content/strings/market';
 import { EVENT_STRINGS } from '../content/strings/events';
 import { PLACE_NAMES } from '../content/chat/names';
+import { playerFighting } from '../sim/chat/common';
+import { openOffer } from '../sim/chat/social';
+import { hailable } from '../sim/chat/talk';
 import { PIT_HONOR_NAMES, PIT_STRINGS } from '../content/strings/pit';
 import { GUILD_STRINGS } from '../content/strings/guild';
 import { GUILDS } from '../content/travelers/guilds';
@@ -1693,6 +1696,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
     onFriend: (slot, op) => pendingCommands.push({ type: 'friend', slot, op }),
+    onTalk: (slot) => messageView.talkTo(slot, identitiesOf(state.seed)[slot]?.handle ?? 'someone'),
+    canTalk: (slot) => hailable(state, Infinity).includes(slot),
     onPoke: (slot) => pendingCommands.push({ type: 'poke', slot }),
     onDuel: (slot) => pendingCommands.push({ type: 'duel', slot }),
     onGuildAsk: (slot) => pendingCommands.push({ type: 'guildAsk', slot }),
@@ -1702,6 +1707,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     myGuild: () => state.guild.id,
   });
   messageView.onChip = (slot, chip) => pendingCommands.push({ type: 'chip', slot, chip });
+  messageView.onHail = (slot) => pendingCommands.push({ type: 'hail', slot });
+  messageView.onProfile = (slot) => travelerCard.open(profileOf(state, slot), state);
+  messageView.nearby = () =>
+    hailable(state).map((slot) => ({
+      slot,
+      name: identitiesOf(state.seed)[slot]?.handle ?? 'someone',
+    }));
   // The mailbox in the inn yard and the post stand in the square (M5-12).
   // The party finder in the square, and the party frames under the bars (M5-07).
   let partyOpen = false;
@@ -2716,21 +2728,40 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   channel: e.channel,
                   toYou: e.toYou === true,
                 });
-                if (e.chips.length > 0)
+                messageView.heard(e.slot, e.channel);
+                if (e.chips.length > 0) {
+                  const channel = e.channel === 'whisper' ? 'whisper' : 'local';
+                  const first = e.chips[0]!.id;
                   messageView.offer({
                     slot: e.slot,
                     from: ids[e.slot]?.handle ?? 'someone',
                     chips: e.chips,
-                    channel: e.channel === 'whisper' ? 'whisper' : 'local',
-                    until: performance.now() + UI_BALANCE.messages.chipShowMs,
+                    channel,
+                    follow: e.follow === true,
+                    // The sim decides how long an answer keeps: the chips never outlive it.
+                    live: () => openOffer(state, e.slot, channel)?.chips[0] === first,
                   });
+                }
               } else if (e.type === 'playerSpoke')
                 router.post({
                   lane: 'chat',
-                  from: 'You',
                   text: e.text,
                   channel: e.channel,
+                  mine: true,
+                  to: ids[e.slot]?.handle ?? 'someone',
                 });
+              else if (e.type === 'chatMissed') {
+                messageView.heard(e.slot, e.channel);
+                router.post({
+                  lane: 'chat',
+                  text: FRIEND_STRINGS.chips.missed[e.why].replace(
+                    '{name}',
+                    ids[e.slot]?.handle ?? 'someone',
+                  ),
+                  channel: e.channel,
+                  toYou: true,
+                });
+              }
             }
           }
           for (const e of state.events.list) {
@@ -3571,6 +3602,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           menuOpen || talkOpen || mirrorOpen || notices.tabletOpen || messageView.open || panelStep,
         );
         messageView.setBusy(panelStep);
+        messageView.setFighting(playerFighting(state));
         partyFrames.update(state, now);
         messageView.layout(lanes, cssBox.height * (1 - UI_BALANCE.messages.sheetFraction));
         messageView.render();

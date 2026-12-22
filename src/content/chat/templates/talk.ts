@@ -442,7 +442,7 @@ export const TALK: readonly ChatTemplate[] = [
     'greet',
     'state.idle',
     ['i do not know you but welcome, {player}', 'new face? welcome, {player}'],
-    { channel: 'local', when: { archetype: ['Socializer', 'Veteran'] } },
+    { channel: 'local', when: { archetype: ['Socializer', 'Veteran'], tier: [0] } },
   ),
 
   // Goodbyes.
