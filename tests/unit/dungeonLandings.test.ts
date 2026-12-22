@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
+import { ALL_BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt } from '../../src/content/world/rooms';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
+import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';
+import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { STAMPS } from '../../src/content/world/stamps';
 import { Solid, decodeChunk } from '../../src/sim/world/chunk';
 import { TileWorld } from '../../src/sim/world/world';
 import { bakeRegion } from '../../tools/bake-world/bake';
 
-const grid = new TileWorld();
-for (const [name, v] of bakeRegion(DAWNMEADOW, STAMPS))
-  if (/^dawnmeadow\/chunk-\d+-\d+\.bin$/.test(name)) grid.set(decodeChunk(v as Uint8Array));
+const grids = Object.fromEntries(
+  [DAWNMEADOW, WHISPERWOOD, SALTREACH].map((spec) => {
+    const grid = new TileWorld();
+    for (const [name, v] of bakeRegion(spec, STAMPS))
+      if (/\/chunk-\d+-\d+\.bin$/.test(name)) grid.set(decodeChunk(v as Uint8Array));
+    return [spec.id, grid];
+  }),
+);
 
 /**
  * Playtest: step through a door, move one tile, and land in another room or out in the sea. A
@@ -19,8 +26,10 @@ for (const [name, v] of bakeRegion(DAWNMEADOW, STAMPS))
  * so most landings were in the wall (and since POW-M5-20 the wall behind a doorway is an open arch).
  */
 describe('dungeon landings', () => {
-  for (const d of BUILT_DUNGEONS) {
+  for (const d of ALL_BUILT_DUNGEONS) {
     it(`${d.def.id}: every portal lands the avatar on open floor inside the room it leads to`, () => {
+      const region = d.def.region ?? 'dawnmeadow';
+      const grid = grids[region]!;
       const fx = d.fixtures();
       for (const f of fx) {
         if (f.type !== 'portal') continue;
@@ -36,8 +45,8 @@ describe('dungeon landings', () => {
         const ty = Math.floor((feet.y - 1) / 16);
         const label = `${f.kind} to ${dest.kind}`;
         expect(grid.solidAt(tx, ty), label).toBe(Solid.None);
-        const room = roomAt(tx, ty, 'dawnmeadow');
-        expect(room?.id, label).toBe(roomAt(dest.at.x, dest.at.y, 'dawnmeadow')?.id);
+        const room = roomAt(tx, ty, region);
+        expect(room?.id, label).toBe(roomAt(dest.at.x, dest.at.y, region)?.id);
         // Not in the wall ring of a dungeon room: that is where a doorway arch is, and past it is the sea.
         if (room && room.id.startsWith('dungeon.'))
           expect(
@@ -68,7 +77,7 @@ describe('dungeon landings clear of fixtures', () => {
     'vent',
     'breakable',
   ]);
-  for (const d of BUILT_DUNGEONS) {
+  for (const d of ALL_BUILT_DUNGEONS) {
     it(`${d.def.id}: no landing overlaps a solid fixture`, () => {
       const solids: { kind: string; x0: number; x1: number; y0: number; y1: number }[] = [];
       d.def.rooms.forEach((r, i) => {
