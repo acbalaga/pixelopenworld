@@ -131,7 +131,9 @@ describe('the Furnace Koi', () => {
     expect(bites(spring(41, F.koi.skill, 'day'), 60)).not.toContain('item.furnace_koi');
   }, 120_000);
 
-  it('is landed once per save, and landing her does not mark Old Gnarl as landed', () => {
+  // Landing her must not mark Old Gnarl as landed: that fix is its own PR (285); once it merges, this
+  // branch takes it and this test checks `r.s.fishing.gnarl` stays false too.
+  it('is landed once per save', () => {
     const r = spring(42);
     let landed = false;
     for (let i = 0; i < 300 && !landed; i++) {
@@ -140,7 +142,6 @@ describe('the Furnace Koi', () => {
     }
     expect(landed).toBe(true);
     expect(r.s.fishing.records['item.furnace_koi']!.n).toBe(1);
-    expect(r.s.fishing.gnarl).toBe(false);
     const back = deserializeState(serializeState(r.s));
     r.s.fishing = back.fishing;
     expect(bites(r, 60)).not.toContain('item.furnace_koi');
