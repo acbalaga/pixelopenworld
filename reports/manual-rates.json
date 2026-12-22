@@ -92,37 +92,37 @@
    "skill": "skill.farming",
    "points": {
     "15": {
-     "unitsPerHour": 4.99,
+     "unitsPerHour": 18.28,
      "activeShare": 0.231,
-     "coinPerHour": 19.9,
+     "coinPerHour": 73.1,
      "inputCoinPerHour": 16.6,
      "xpPerHour": 0,
      "routineUnitsPerHour": {
-      "40": 1.99,
-      "50": 2.49,
-      "60": 2.99
+      "40": 7.31,
+      "50": 9.14,
+      "60": 10.97
      },
      "routineCoinPerHour": {
-      "40": 8,
-      "50": 10,
-      "60": 12
+      "40": 29.3,
+      "50": 36.6,
+      "60": 43.9
      }
     },
     "30": {
-     "unitsPerHour": 4.99,
+     "unitsPerHour": 18.28,
      "activeShare": 0.231,
-     "coinPerHour": 19.9,
+     "coinPerHour": 73.1,
      "inputCoinPerHour": 16.6,
      "xpPerHour": 0,
      "routineUnitsPerHour": {
-      "40": 1.99,
-      "50": 2.49,
-      "60": 2.99
+      "40": 7.31,
+      "50": 9.14,
+      "60": 10.97
      },
      "routineCoinPerHour": {
-      "40": 8,
-      "50": 10,
-      "60": 12
+      "40": 29.3,
+      "50": 36.6,
+      "60": 43.9
      }
     }
    }
@@ -132,37 +132,37 @@
    "skill": "skill.husbandry",
    "points": {
     "15": {
-     "unitsPerHour": 4.58,
+     "unitsPerHour": 17.92,
      "activeShare": 0.075,
-     "coinPerHour": 11.3,
+     "coinPerHour": 51.3,
      "inputCoinPerHour": 0,
      "xpPerHour": 0,
      "routineUnitsPerHour": {
-      "40": 1.83,
-      "50": 2.29,
-      "60": 2.75
+      "40": 7.17,
+      "50": 8.96,
+      "60": 10.75
      },
      "routineCoinPerHour": {
-      "40": 4.5,
-      "50": 5.6,
-      "60": 6.8
+      "40": 20.5,
+      "50": 25.6,
+      "60": 30.8
      }
     },
     "30": {
-     "unitsPerHour": 4.58,
+     "unitsPerHour": 17.92,
      "activeShare": 0.075,
-     "coinPerHour": 11.3,
+     "coinPerHour": 51.3,
      "inputCoinPerHour": 0,
      "xpPerHour": 0,
      "routineUnitsPerHour": {
-      "40": 1.83,
-      "50": 2.29,
-      "60": 2.75
+      "40": 7.17,
+      "50": 8.96,
+      "60": 10.75
      },
      "routineCoinPerHour": {
-      "40": 4.5,
-      "50": 5.6,
-      "60": 6.8
+      "40": 20.5,
+      "50": 25.6,
+      "60": 30.8
      }
     }
    }
@@ -212,37 +212,37 @@
    "skill": "skill.bartering",
    "points": {
     "15": {
-     "unitsPerHour": 86.25,
+     "unitsPerHour": 130,
      "activeShare": 1,
-     "coinPerHour": 648.8,
+     "coinPerHour": 897.5,
      "inputCoinPerHour": 0,
      "xpPerHour": 0,
      "routineUnitsPerHour": {
-      "40": 34.5,
-      "50": 43.13,
-      "60": 51.75
+      "40": 52,
+      "50": 65,
+      "60": 78
      },
      "routineCoinPerHour": {
-      "40": 259.5,
-      "50": 324.4,
-      "60": 389.3
+      "40": 359,
+      "50": 448.8,
+      "60": 538.5
      }
     },
     "30": {
-     "unitsPerHour": 86.25,
+     "unitsPerHour": 130,
      "activeShare": 1,
-     "coinPerHour": 648.8,
+     "coinPerHour": 897.5,
      "inputCoinPerHour": 0,
      "xpPerHour": 0,
      "routineUnitsPerHour": {
-      "40": 34.5,
-      "50": 43.13,
-      "60": 51.75
+      "40": 52,
+      "50": 65,
+      "60": 78
      },
      "routineCoinPerHour": {
-      "40": 259.5,
-      "50": 324.4,
-      "60": 389.3
+      "40": 359,
+      "50": 448.8,
+      "60": 538.5
      }
     }
    }

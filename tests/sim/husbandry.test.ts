@@ -71,6 +71,9 @@ const later = (s: SimState, days: number): void => {
   s.worldTick += Math.round(days * DAY_TICKS);
 };
 
+/** Goods that come at once from an animal of this kind. */
+const batch = (kind: string): number => ANIMAL_BY_ID[kind]!.batch;
+
 describe('the animals (design/13 section 3)', () => {
   it('are the eight of the table, each sold by its person, eating its feed', () => {
     expect(ANIMALS.map((a) => a.id)).toEqual([
@@ -136,7 +139,7 @@ describe('the output formula (13 section 3)', () => {
     expect(dayProgress(pig, 60, H.bonusHearts)).toBe(500);
   });
 
-  it('a fed hen at mood 60 or more lays one egg a day; an unfed one lays nothing that day', () => {
+  it('a fed hen at mood 60 or more lays one clutch a day; an unfed one lays nothing that day', () => {
     for (const mood of [0, 30, 60, 100]) {
       const { s, me } = keeper();
       const pen = stock(s, me, 'animal.hen', 1, 'item.wheat');
@@ -146,8 +149,8 @@ describe('the output formula (13 section 3)', () => {
       later(s, 1);
       settlePen(s, me, pen);
       const eggs = fed.ready.reduce((n, g) => n + g.n, 0);
-      // Mood 0 (below the floor only by an edit) and 30 give part of an egg; 60 and 100 a whole one.
-      expect(eggs, `mood ${mood}`).toBe(mood >= 60 ? 1 : 0);
+      // Mood 0 (below the floor only by an edit) and 30 give part of a clutch; 60 and 100 a whole one.
+      expect(eggs, `mood ${mood}`).toBe(mood >= 60 ? batch('animal.hen') : 0);
       expect(a.progress, `mood ${mood}`).toBe(
         mood >= 60 ? 0 : dayProgress(ANIMAL_BY_ID['animal.hen']!, mood, 0),
       );
@@ -275,7 +278,7 @@ describe('bond and the bond bonus', () => {
     expect(touch(s, me, 0, 0, 'pet')).toBe(true);
   });
 
-  it('a cow at three hearts sometimes gives a large milk beside its milk; never more than two a day', () => {
+  it('a cow at three hearts sometimes gives a large milk beside its milk; never more than two batches a day', () => {
     const { s, me } = keeper();
     stock(s, me, 'animal.cow', 4, 'item.hay');
     for (const a of s.husbandry.pens[0]!.animals) {
@@ -288,9 +291,9 @@ describe('bond and the bond bonus', () => {
     }
     const p = s.husbandry.pens[0]!;
     const made = p.ready.reduce((n, g) => n + g.n, 0);
-    expect(p.ready.find((g) => g.item === 'item.milk')?.n).toBe(4 * 6);
+    expect(p.ready.find((g) => g.item === 'item.milk')?.n).toBe(4 * 6 * batch('animal.cow'));
     expect(p.ready.find((g) => g.item === 'item.milk_large')?.n).toBeGreaterThan(0);
-    expect(made).toBeLessThanOrEqual(4 * 6 * 2);
+    expect(made).toBeLessThanOrEqual(4 * 6 * 2 * batch('animal.cow'));
   });
 
   it('rabbits at three hearts give Fine wool', () => {
@@ -301,7 +304,9 @@ describe('bond and the bond bonus', () => {
     a.mood = 100;
     later(s, 2);
     settlePen(s, me, 0);
-    expect(s.husbandry.pens[0]!.ready).toEqual([{ item: 'item.rabbit_wool', q: 1, n: 1 }]);
+    expect(s.husbandry.pens[0]!.ready).toEqual([
+      { item: 'item.rabbit_wool', q: 1, n: batch('animal.rabbit') },
+    ]);
   });
 });
 
@@ -417,7 +422,7 @@ describe('pens, the lease and buying', () => {
     s.husbandry.pens[0]!.animals[0]!.mood = 100;
     later(s, 1);
     expect(press()).toContain('goodsCollected');
-    expect(countItem(s.entities.comps.inventory[me]!, 'item.egg')).toBe(1);
+    expect(countItem(s.entities.comps.inventory[me]!, 'item.egg')).toBe(batch('animal.hen'));
   });
 });
 

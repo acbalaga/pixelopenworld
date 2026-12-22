@@ -29,6 +29,11 @@ export interface AnimalDef {
   /** The daily good and how many in-game days one takes at full mood. */
   good: string;
   everyDays: number;
+  /**
+   * How many come at once, of the good and of its extra (a clutch, a churn, a fleece). Set so one
+   * full pen nets 50 to 120 coin an hour whatever is kept (owner, 2026-12-23).
+   */
+  batch: number;
   bonus: BondBonus;
 }
 
@@ -40,6 +45,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['grain', 'seeds'],
     good: 'item.egg',
     everyDays: 1,
+    batch: 5,
     bonus: { kind: 'extra', item: 'item.egg_large', chancePct: 25 },
   },
   {
@@ -49,6 +55,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['grain', 'greens'],
     good: 'item.duck_egg',
     everyDays: 1,
+    batch: 3,
     bonus: { kind: 'extra', item: 'item.duck_feather', chancePct: 25 },
   },
   {
@@ -58,6 +65,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['greens'],
     good: 'item.rabbit_wool',
     everyDays: 2,
+    batch: 6,
     bonus: { kind: 'quality', q: 1 },
   },
   {
@@ -67,6 +75,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['hay'],
     good: 'item.wool_tuft',
     everyDays: 2,
+    batch: 10,
     bonus: { kind: 'extra', item: 'item.wool_tuft', chancePct: 100 },
   },
   {
@@ -76,6 +85,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['hay', 'greens'],
     good: 'item.goat_milk',
     everyDays: 1,
+    batch: 3,
     bonus: { kind: 'extra', item: 'item.goat_milk_large', chancePct: 25 },
   },
   {
@@ -85,6 +95,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['hay'],
     good: 'item.milk',
     everyDays: 1,
+    batch: 5,
     bonus: { kind: 'extra', item: 'item.milk_large', chancePct: 25 },
   },
   {
@@ -94,6 +105,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['roots', 'grain'],
     good: 'item.truffle',
     everyDays: 3,
+    batch: 2,
     bonus: { kind: 'rate', everyDays: 2 },
   },
   {
@@ -103,6 +115,7 @@ export const ANIMALS: readonly AnimalDef[] = [
     feed: ['mulberry'],
     good: 'item.silk_floss',
     everyDays: 2,
+    batch: 5,
     bonus: { kind: 'quality', q: 1 },
   },
 ];

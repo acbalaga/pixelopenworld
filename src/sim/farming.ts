@@ -324,9 +324,16 @@ export function fertilize(state: SimState, who: EntityId, i: number): boolean {
   return true;
 }
 
-/** How many units a harvest gives: the base, plus the soil's share, the fraction rolled. */
-function yieldOf(state: SimState, p: Plot, regrown: boolean): number {
-  const base = regrown ? F.yieldRegrow : F.yieldBase;
+/** Units a harvest of this crop gives at bare soil: the first, or one after it regrew. */
+export const cropUnits = (c: CropDef, regrown = false): number =>
+  regrown ? (F.yieldRegrow[c.tier] as number) : (c.units ?? (F.yieldBase[c.tier] as number));
+
+/** Units in a giant of this crop. */
+export const giantQty = (c: CropDef): number => F.giant.plants * cropUnits(c);
+
+/** How many units a harvest gives: the crop's own, plus the soil's share, the fraction rolled. */
+function yieldOf(state: SimState, p: Plot, c: CropDef, regrown: boolean): number {
+  const base = cropUnits(c, regrown);
   const x = base * (100 + (F.soilYieldPct[p.soil] ?? 0));
   const whole = Math.floor(x / 100);
   return whole + (next(state.rng.craft) * 100 < x % 100 ? 1 : 0);
@@ -356,7 +363,7 @@ function clear(state: SimState, p: Plot): void {
 }
 
 /**
- * Harvests a ripe crop. A giant gives `giant.qty` at Masterwork for its whole square. A regrowing
+ * Harvests a ripe crop. A giant gives `giantQty` at Masterwork for its whole square. A regrowing
  * crop stays and fruits again; anything else leaves the plot empty and tilled. A lapsed lease does
  * not stop a harvest: the crop is the player's.
  */
@@ -372,10 +379,11 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
   l.harvests = (l.harvests ?? 0) + 1;
   if (p.giant !== undefined) {
     const square = SQUARES[p.giant] ?? [];
-    give(state, who, c.result, F.giant.qty, 'harvest', { q: F.giant.quality });
-    recordManual(state, who, 'farm', { units: F.giant.qty, q: 2 });
+    const n = giantQty(c);
+    give(state, who, c.result, n, 'harvest', { q: F.giant.quality });
+    recordManual(state, who, 'farm', { units: n, q: 2 });
     const mw = l.masterworks;
-    mw[c.result] = (mw[c.result] ?? 0) + F.giant.qty;
+    mw[c.result] = (mw[c.result] ?? 0) + n;
     for (const k of square) {
       const q = state.farm.plots[k];
       if (!q) continue;
@@ -388,14 +396,14 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
       plot: i,
       crop: c.id,
       item: c.result,
-      qty: F.giant.qty,
+      qty: n,
       quality: F.giant.quality,
       tier: c.tier,
       giant: true,
     });
     return true;
   }
-  const qty = yieldOf(state, p, p.cuts > 0);
+  const qty = yieldOf(state, p, c, p.cuts > 0);
   const quality: Quality = ITEMS[c.result]?.quality
     ? rollQuality(state.rng.craft, {
         skillPts: pointsOf(state, who, 'skill.farming'),

@@ -85,10 +85,10 @@ export function troughCap(p: Pen): number {
 /** Goods waiting in the pen, counted. */
 const readyCount = (p: Pen): number => p.ready.reduce((n, g) => n + g.n, 0);
 
-function addReady(p: Pen, item: string, q: number): void {
+function addReady(p: Pen, item: string, q: number, n: number): void {
   const g = p.ready.find((x) => x.item === item && x.q === q);
-  if (g) g.n++;
-  else p.ready.push({ item, q, n: 1 });
+  if (g) g.n += n;
+  else p.ready.push({ item, q, n });
 }
 
 /** True while the lease covers the pen. */
@@ -105,7 +105,8 @@ export const gentleHand = (state: SimState, who: EntityId): boolean =>
  */
 function penDay(state: SimState, k: number, p: Pen, d: number, gentle: boolean): void {
   const M = H.mood;
-  const cap = H.readyDays * p.animals.length * 2;
+  const cap =
+    H.readyDays * 2 * p.animals.reduce((n, a) => n + (ANIMAL_BY_ID[a.kind]?.batch ?? 1), 0);
   p.animals.forEach((a, slot) => {
     const def = ANIMAL_BY_ID[a.kind];
     if (!def) return;
@@ -120,12 +121,12 @@ function penDay(state: SimState, k: number, p: Pen, d: number, gentle: boolean):
       if (a.progress >= H.unit && readyCount(p) < cap) {
         a.progress -= H.unit;
         const bonus = hearts >= H.bonusHearts ? def.bonus : null;
-        addReady(p, def.good, bonus?.kind === 'quality' ? bonus.q : 0);
+        addReady(p, def.good, bonus?.kind === 'quality' ? bonus.q : 0, def.batch);
         if (
           bonus?.kind === 'extra' &&
           hash01(state.seed, k * 8 + slot, 6303, d) * 100 < bonus.chancePct
         )
-          addReady(p, bonus.item, 0);
+          addReady(p, bonus.item, 0, def.batch);
       }
       a.mood = Math.min(M.max, a.mood + M.fedDay);
     } else a.mood = Math.max(Math.min(a.mood, M.floor), a.mood - M.unfedDay);

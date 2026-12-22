@@ -4,6 +4,7 @@ import { FARMING } from '../../content/balance/farming';
 import { HOMESTEAD } from '../../content/balance/housing';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { CROP_LIST } from '../../content/farming/crops';
+import { cropUnits, giantQty } from '../../sim/farming';
 
 /**
  * Every bound the validator uses, as a named constant with its derivation. Bounds come from
@@ -325,7 +326,9 @@ export const HARVEST_BOUND = {
     Math.min(...CROP_LIST.map((c) => Math.min(c.days, c.regrowDays ?? c.days))) /
     ((100 + FARMING.fertBoost) / 100),
   perHarvest: Math.max(
-    FARMING.giant.qty,
-    Math.ceil((FARMING.yieldBase * (100 + Math.max(...FARMING.soilYieldPct))) / 100),
+    ...CROP_LIST.filter((c) => c.giant).map(giantQty),
+    ...CROP_LIST.map((c) =>
+      Math.ceil((cropUnits(c) * (100 + Math.max(...FARMING.soilYieldPct))) / 100),
+    ),
   ),
 };

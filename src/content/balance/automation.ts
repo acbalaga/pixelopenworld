@@ -50,8 +50,8 @@ export const AUTOMATION = {
       gather: 800_000,
       // Farm and pens: the bot kept 4 plots and a pen, but a homestead holds up to 39 plots and 8
       // pens, harvested in one window. The ceiling is that many units in one 5 minute window.
-      farm: 500_000,
-      pens: 200_000,
+      farm: 1_700_000,
+      pens: 1_000_000,
       craft: 2_219_180,
       sell: 172_500,
     } as Readonly<Record<string, number>>,
