@@ -141,7 +141,7 @@ function perform(
   attack?: string,
 ): void {
   for (const t of list) {
-    const { o, p } = t;
+    const { o } = t;
     if (o.kind !== 'perform' || o.action !== action) continue;
     if (o.onMarketDay && state.marketDay !== true) continue;
     if (action === 'technique') {
@@ -150,16 +150,26 @@ function perform(
       const want = o.technique ? TECHNIQUES[o.technique]?.attack : undefined;
       if (want ? attack !== want : !attack?.startsWith('technique.')) continue;
     }
-    if (o.inOneFight) {
-      const f = fightId(state, who);
-      if (p.t0 !== f) {
-        p.n = 0;
-        p.t0 = f;
-      }
-    }
-    p.n++;
-    finish(t, o.count);
+    countInFight(state, who, t);
   }
+}
+
+/**
+ * Counts one for a perform objective. With `inOneFight`, a count from another fight starts the
+ * tally again (POW-M8-09 part D: also for techniques with no attack and for songs, which counted
+ * across fights before).
+ */
+function countInFight(state: SimState, who: EntityId, t: Tracked): void {
+  const { o, p } = t;
+  if (o.kind === 'perform' && o.inOneFight) {
+    const f = fightId(state, who);
+    if (p.t0 !== f) {
+      p.n = 0;
+      p.t0 = f;
+    }
+  }
+  p.n++;
+  finish(t, o.count);
 }
 
 /**
@@ -295,25 +305,23 @@ export function advanceTracked(
       // A self technique with no attack and no song to finish (Mend) counts when it is cast.
       if (e.who !== who) return;
       for (const t of list) {
-        const { o, p } = t;
+        const { o } = t;
         if (o.kind !== 'perform' || o.action !== 'technique' || o.technique !== e.technique)
           continue;
         const tech = TECHNIQUES[o.technique];
         if (!tech || tech.attack || tech.channel) continue;
-        p.n++;
-        finish(t, o.count);
+        countInFight(state, who, t);
       }
       return;
     case 'perform':
       // A song finished. It counts for the objective that names it.
       if (e.who !== who) return;
       for (const t of list) {
-        const { o, p } = t;
+        const { o } = t;
         if (o.kind !== 'perform' || o.action !== 'technique' || o.technique !== e.technique)
           continue;
         if (TECHNIQUES[o.technique]?.attack) continue;
-        p.n++;
-        finish(t, o.count);
+        countInFight(state, who, t);
       }
       return;
     default:
