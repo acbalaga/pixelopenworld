@@ -1564,17 +1564,32 @@ body {
   gap: 4px;
   font-size: calc(0.8rem * var(--text-scale, 1));
 }
+/* Chat is read constantly, over whatever ground the player walks on. Its text is lighter than the
+   other lanes' and its strip darker, so every pair stays at 4.5:1 on the brightest tile. */
+.pow-chat-lane,
+.pow-chat-unread {
+  --ui-text: var(--pal-3);
+  --ui-name: var(--pal-15);
+  --ui-muted: var(--pal-19);
+}
 /* The chat lane sits over the walk stick's zone: its lines let touches through to the stick
    (a quick tap still opens the sheet, see MessageView), only its buttons take them. */
 .pow-chat-lane {
   pointer-events: none;
 }
+/* The lane's box is the two rows its place is worked out from. The column stands on the bottom of
+   that box and grows upward past it when a line for the player needs more rows. */
+.pow-chat-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
 /* Its hide, Reply and quick-reply buttons sit in one row just above the lines, at the lane's
    outer edge, so the lines keep the lane's whole width in the corner. */
 .pow-chat-actions {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 4px);
   display: flex;
   /* The quick reply wraps to a row of its own above the two small buttons, with the lane's width. */
   flex-wrap: wrap-reverse;
@@ -1638,11 +1653,25 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: rgba(47, 24, 38, 0.7);
+  background: rgba(47, 24, 38, 0.86);
   color: var(--ui-text);
 }
-.pow-chat-old {
-  opacity: 0.6;
+/* A line for the player is read whole: up to three rows, where the crowd's talk keeps to one. */
+.pow-chat-line.pow-chat-you {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* An old line steps back in color, not in opacity: faded text over grass cannot be read. */
+.pow-chat-old,
+.pow-chat-old .pow-chat-name {
+  color: var(--ui-muted);
+}
+.pow-chat-times {
+  font-weight: 700;
+  color: var(--ui-muted);
 }
 .pow-chat-name {
   font-weight: 700;
@@ -1665,6 +1694,12 @@ body {
 .pow-chat-unread {
   width: 44px;
   height: 44px;
+}
+.pow-chat-bubble {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  image-rendering: pixelated;
 }
 /* A reply is waiting while the chat is folded: the same gold edge and dot the tabs use. */
 .pow-chat-unread-reply {
@@ -1740,14 +1775,97 @@ body {
 .pow-chat-close {
   min-width: 44px;
 }
+/* Lines waiting in a tab where people talk to the player. */
+.pow-chat-count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 6px;
+  padding: 0 0.3em;
+  box-sizing: border-box;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+}
+.pow-chat-danger {
+  flex: none;
+  min-height: 44px;
+  padding: 4px 10px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ui-sel-text);
+  background: var(--ui-mark);
+  border: 0;
+  cursor: pointer;
+}
+.pow-chat-danger[hidden] {
+  display: none;
+}
+.pow-chat-list-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
 .pow-chat-list {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px 10px;
+}
+.pow-chat-jump {
+  position: absolute;
+  right: 14px;
+  bottom: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+  border: 1px solid var(--ui-line);
+  cursor: pointer;
+}
+.pow-chat-jump[hidden] {
+  display: none;
 }
 .pow-chat-row {
   margin: 0 0 0.35em;
   overflow-wrap: anywhere;
+}
+.pow-chat-row.pow-chat-you {
+  padding-left: 7px;
+}
+/* The player's own lines stand in from the edge on a darker sheet, so a talk reads as two people. */
+.pow-chat-mine {
+  margin-left: 18%;
+  padding: 2px 8px;
+  background: var(--ui-well);
+}
+.pow-chat-sheet .pow-chat-me {
+  color: var(--ui-muted);
+}
+.pow-chat-empty {
+  margin: 0;
+  color: var(--ui-muted);
+}
+.pow-chat-new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0.35em;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--ui-accent);
+}
+.pow-chat-new::before,
+.pow-chat-new::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--ui-accent);
 }
 
 /* The save seal (M2-02): a glyph and a short label, with a plain explanation on tap. */
@@ -3092,6 +3210,45 @@ body {
   border: 1px solid var(--ui-line);
   border-radius: 6px;
   cursor: pointer;
+}
+/* The foot of the chat sheet: who the player is talking to, two chips to a row so four of them and
+   the log share half a phone screen, and whoever else is waiting. */
+.pow-chips-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.pow-chips-top .pow-chips-head {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pow-chat-sheet .pow-chips-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5em, 100%), 1fr));
+}
+.pow-chat-sheet .pow-chips-also {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+.pow-chips-also .pow-chips-head {
+  margin: 0;
+}
+.pow-chat-sheet .pow-chip {
+  color: var(--ui-text);
+}
+.pow-chat-sheet .pow-chip-small {
+  flex: none;
+  min-height: 44px;
+  padding: 2px 10px;
+  font-size: 0.9em;
+}
+.pow-chat-typing {
+  margin: 0;
+  min-height: 24px;
 }
 .pow-chip:focus-visible {
   outline: 2px solid var(--ui-focus);

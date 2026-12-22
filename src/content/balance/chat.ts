@@ -60,3 +60,28 @@ export const SCENES = {
 
 /** Share of place answers that go to a rumor of the Pit trail when one can be told (POW-M5-29). */
 export const PIT_RUMOR_BIAS = 0.5;
+
+/**
+ * A conversation with one Traveler: the player starts it, or answers a line and it goes on.
+ * Minutes are in-game minutes, two real seconds each.
+ */
+export const TALK = {
+  /** How close a Traveler must be for the player to say hello, px, and how many the chat lists. */
+  hailPx: 200,
+  nearbyMax: 3,
+  /** Answers a Traveler gives before they wind the talk up, by temper. */
+  turns: { shy: 3, steady: 5, bold: 7 },
+  /** Topic chips beside "Catch you later": the set is never more than four in all. */
+  topics: 3,
+  /** After this long without a word, the next hello starts a new conversation. */
+  freshAfterMin: 60,
+  /** A topic can be raised with the same Traveler again after this long. What they are doing changes sooner. */
+  topicAgainMin: 450,
+  soonAgainMin: 45,
+  /** Texts a Traveler said to the player lately that they will not say again word for word. */
+  saidMax: 12,
+  /** The same, over everyone the player has talked to. */
+  heardMax: 24,
+  /** Ticks a Traveler who was only standing about or walking stops and faces the player for, per line. */
+  holdTicks: 450,
+} as const;

@@ -61,6 +61,18 @@ export const FRIEND_STRINGS = {
   },
   chips: {
     label: 'Reply to {name}',
+    talking: 'Talking with {name}',
+    typing: '{name} is typing...',
+    also: 'Also waiting:',
+    hello: 'Say hello to someone near you',
+    helloTo: 'Say hello to {name}',
+    youTo: 'You to {name}',
+    /** A Traveler who could not hear the player. */
+    missed: {
+      offline: '{name} has logged off.',
+      far: '{name} is out of earshot.',
+      asleep: '{name} is fast asleep.',
+    },
     reply: 'Reply',
     emotes: 'Emote',
     back: 'Back',

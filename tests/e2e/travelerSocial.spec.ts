@@ -63,7 +63,7 @@ test('a request is answered inside the chat sheet, and nothing covers the game u
     expect((await chips.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(48);
   await shot(page, 'm5-06-chips');
   await bar.locator('[data-chip="friend.yes"]').click();
-  await expect(page.locator('.pow-chat-list')).toContainText('You:', { timeout: 10_000 });
+  await expect(page.locator('.pow-chat-list')).toContainText('You to ', { timeout: 10_000 });
   await shot(page, 'm5-06-chip-said');
   expect(problems.pageErrors).toEqual([]);
 });

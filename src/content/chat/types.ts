@@ -110,6 +110,8 @@ export interface When {
   phase?: readonly string[];
   /** Only these hand-tuned Travelers say it (their own lines, design/12 section 6). */
   handle?: readonly string[];
+  /** Only at these regard tiers with the player, 0 Stranger to 3 Close Friend (design/12 4.2). */
+  tier?: readonly number[];
   /** Only while the speaker is doing one of these activities (design/12 3.2). */
   doing?: readonly string[];
   /** Only while the speaker is at one of these places and has arrived (ids from the places table). */

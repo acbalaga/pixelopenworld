@@ -25,6 +25,9 @@ export interface Message {
   channel?: Channel;
   /** Chat: the line is for the player (a whisper, a mention, a question to them). */
   toYou?: boolean;
+  /** Chat: the player said it, and the handle of whoever they said it to. */
+  mine?: boolean;
+  to?: string;
 }
 
 export interface NoticeView {
@@ -42,6 +45,8 @@ export interface FloaterView {
   text: string;
 }
 export interface ChatLine {
+  /** Rises with every line, across channels. */
+  id: number;
   from: string | null;
   text: string;
   channel: Channel;
@@ -51,8 +56,14 @@ export interface ChatLine {
   old?: boolean;
   /** For the player: the lane and sheet mark it, and it stays bright for twice as long. */
   toYou?: boolean;
+  /** The player's own line, and who it was said to. */
+  mine?: boolean;
+  to?: string;
+  /** The same line said again straight away counts up instead of filling the log. */
+  count: number;
 }
 export interface LogEntry {
+  id: number;
   lane: Lane;
   text: string;
   count: number;
@@ -95,7 +106,12 @@ export class MessageRouter {
   private banners: { text: string; tone: 'plain' | 'gold'; key: string }[] = [];
   private bannerNow: (BannerView & { left: number }) | null = null;
   private floaterList: FloaterItem[] = [];
-  private chat: ChatLine[] = [];
+  /** Chat by channel, oldest first, and the last lines of any channel for the lane. */
+  private readonly chat = new Map<Channel, ChatLine[]>();
+  private recent: ChatLine[] = [];
+  private lineId = 0;
+  /** The newest line the player has looked at in the sheet, by channel. */
+  private readonly read = new Map<Channel, number>();
   private logList: LogEntry[] = [];
   private unreadCount = 0;
   private mentionCount = 0;
@@ -181,16 +197,18 @@ export class MessageRouter {
     return this.floaterList.map((f) => ({ text: floaterText(f) }));
   }
 
-  /** The newest chat lines for the lane, oldest first. Old ones are marked and drawn dim. */
+  /**
+   * The newest chat lines for the lane, oldest first. Old ones are marked and drawn dim. A line for
+   * the player keeps its place while it is bright, whatever the crowd says after it: an answer that
+   * World chat pushes off the screen a moment later was never heard.
+   */
   chatLane(): readonly ChatLine[] {
-    return this.chat
-      .filter((l) => l.channel !== 'system')
-      .slice(-B.chatLines)
-      .map((l) =>
-        this.t - l.at >= B.chatShowMs * (l.toYou ? B.chatMentionFactor : 1)
-          ? { ...l, old: true }
-          : l,
-      );
+    const old = (l: ChatLine): boolean =>
+      this.t - l.at >= B.chatShowMs * (l.toYou ? B.chatMentionFactor : 1);
+    let show = this.recent.slice(-B.chatLines);
+    const mine = this.recent.filter((l) => l.toYou && !old(l)).at(-1);
+    if (mine && !show.includes(mine)) show = [mine, ...show.slice(1)];
+    return show.map((l) => (old(l) ? { ...l, old: true } : l));
   }
 
   /** Chat lines posted while the lane was collapsed and not yet seen. */
@@ -220,13 +238,53 @@ export class MessageRouter {
   /** A channel's lines, oldest first. System is the log. */
   lines(channel: Channel): readonly ChatLine[] {
     if (channel === 'system')
-      return this.logList.map((e) => ({ from: null, text: e.text, channel, at: e.at }));
-    return this.chat.filter((l) => l.channel === channel);
+      return this.logList.map((e) => ({
+        id: e.id,
+        from: null,
+        text: e.text,
+        channel,
+        at: e.at,
+        count: e.count,
+      }));
+    return this.chat.get(channel) ?? [];
   }
 
   /** Channels with something in them, in tab order. Empty ones are hidden. */
   channels(): readonly Channel[] {
-    return CHANNELS.filter((c) => this.lines(c).length > 0);
+    return CHANNELS.filter((c) =>
+      c === 'system' ? this.logList.length > 0 : (this.chat.get(c)?.length ?? 0) > 0,
+    );
+  }
+
+  /**
+   * Lines waiting in a tab since the player last looked at it: everything in the channels where
+   * people talk to them (Party, Guild, Whisper), and only the lines for them in the public ones,
+   * where a count would never stop climbing.
+   */
+  waitingIn(channel: Channel): number {
+    if (channel === 'system') return 0;
+    const seen = this.read.get(channel) ?? 0;
+    const every = channel === 'party' || channel === 'guild' || channel === 'whisper';
+    let n = 0;
+    const list = this.chat.get(channel) ?? [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const l = list[i]!;
+      if (l.id <= seen) break;
+      if (!l.mine && (every || l.toYou)) n++;
+    }
+    return n;
+  }
+
+  /** The newest line the player has read in a tab, 0 for a tab never opened. */
+  readTo(channel: Channel): number {
+    return this.read.get(channel) ?? 0;
+  }
+
+  /** The tab is on show: everything in it is read. */
+  markRead(channel: Channel): void {
+    const last =
+      channel === 'system' ? this.logList.at(-1)?.id : this.chat.get(channel)?.at(-1)?.id;
+    if (last !== undefined) this.read.set(channel, last);
   }
 
   // ---- internals ----
@@ -237,7 +295,7 @@ export class MessageRouter {
       last.count++;
       return;
     }
-    this.logList.push({ lane, text, count: 1, at: this.t });
+    this.logList.push({ id: ++this.lineId, lane, text, count: 1, at: this.t });
     if (this.logList.length > B.logMax) this.logList.shift();
   }
 
@@ -300,14 +358,36 @@ export class MessageRouter {
   }
 
   private postChat(m: Message): void {
-    this.chat.push({
-      from: m.from ?? null,
-      text: m.text,
-      channel: m.channel ?? 'world',
-      at: this.t,
-      ...(m.toYou ? { toYou: true } : {}),
-    });
-    if (!this.chatOpen) {
+    const channel = m.channel ?? 'world';
+    const from = m.from ?? null;
+    // System lines live in the log, with the notices and pickups. The lane shows them too: a raid
+    // or a tide bell nobody sees is not an announcement.
+    if (channel === 'system') this.record('chat', m.text, true);
+    let list = this.chat.get(channel);
+    if (!list) this.chat.set(channel, (list = []));
+    const last = list.at(-1);
+    if (last && last.from === from && last.text === m.text && !m.mine && !last.mine) {
+      last.count++;
+      last.at = this.t;
+    } else {
+      const line: ChatLine = {
+        id: ++this.lineId,
+        from,
+        text: m.text,
+        channel,
+        at: this.t,
+        count: 1,
+        ...(m.toYou ? { toYou: true } : {}),
+        ...(m.mine ? { mine: true } : {}),
+        ...(m.to !== undefined ? { to: m.to } : {}),
+      };
+      list.push(line);
+      if (list.length > B.chatMax) list.shift();
+      this.recent.push(line);
+      // Enough to find a line for the player behind a burst of chatter.
+      if (this.recent.length > B.chatMax) this.recent.shift();
+    }
+    if (!this.chatOpen && !m.mine) {
       this.unreadCount++;
       if (m.toYou) this.mentionCount++;
     }

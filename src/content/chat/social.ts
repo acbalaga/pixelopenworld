@@ -55,6 +55,18 @@ export const CHIPS: Readonly<Record<string, Chip>> = Object.fromEntries(
       ['goodtoknow', 'Good to know', 'reply'],
       ['steal', 'Stealing that one', 'reply'],
       ['wow', 'Wow', 'reply'],
+      // A conversation (content/chat/talks.ts): what the player can ask about, and small answers.
+      ['justhi', 'Just saying hi', 'reply'],
+      ['good', 'Doing well', 'reply'],
+      ['rough', 'Could be better', 'reply'],
+      ['doing', 'What are you up to?', 'reply'],
+      ['self', 'What keeps you playing?', 'reply'],
+      ['goodat', 'What are you good at?', 'reply'],
+      ['crew', 'How is the guild?', 'reply'],
+      ['ties', 'Who do you play with?', 'reply'],
+      ['rumor', 'Heard anything useful?', 'reply'],
+      ['remember', 'Remember last time?', 'reply'],
+      ['sure', 'Are you sure?', 'reply'],
       ['wave', 'Wave', 'emote'],
       ['cheer', 'Cheer', 'emote'],
       ['bow', 'Bow', 'emote'],
@@ -155,7 +167,25 @@ export interface Reply {
   text: string;
   temper?: Temper;
   archetype?: readonly Archetype[];
+  /** The line asks the player something: the chips that answer it, ahead of any topics. */
+  asks?: readonly string[];
 }
+
+/**
+ * The topics of a conversation, in no order. Which of them are offered depends on what the Traveler
+ * can say something about, and on what the player has asked them lately.
+ */
+export const TOPIC_CHIPS: readonly string[] = [
+  'doing',
+  'where',
+  'how',
+  'self',
+  'goodat',
+  'crew',
+  'ties',
+  'rumor',
+  'remember',
+];
 
 const R = (text: string, temper?: Temper): Reply => (temper ? { text, temper } : { text });
 
@@ -169,8 +199,24 @@ export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
     R('oh. hi', 'shy'),
   ],
   how: [
-    R('not bad, you?'),
-    R('busy, but good. you, {player}?'),
+    { text: 'not bad, you?', asks: ['good', 'rough'] },
+    { text: 'busy, but good. you, {player}?', asks: ['good', 'rough'] },
+    { text: 'good day so far. yours?', asks: ['good', 'rough'] },
+    { text: 'could use a nap. you?', asks: ['good', 'rough'], archetype: ['Casual', 'Crafter'] },
+    { text: 'learning a lot! are you well?', asks: ['good', 'rough'], archetype: ['Newbie'] },
+    { text: 'never better. and you?', asks: ['good', 'rough'], archetype: ['Socializer'] },
+    { text: 'on schedule. you?', asks: ['good', 'rough'], archetype: ['Grinder', 'Completionist'] },
+    {
+      text: 'business is slow, spirits are high. you?',
+      asks: ['good', 'rough'],
+      archetype: ['Trader'],
+    },
+    { text: 'seen worse days. you?', asks: ['good', 'rough'], archetype: ['Veteran', 'Explorer'] },
+    {
+      text: 'the road is kind today. how fare you?',
+      asks: ['good', 'rough'],
+      archetype: ['Roleplayer'],
+    },
     R('great, thanks for asking', 'bold'),
     R('fine. thanks', 'shy'),
   ],
@@ -353,6 +399,33 @@ export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
     R('heh. ok', 'shy'),
   ],
   wow: [R('i know!'), R('right? look at that'), R('worth the walk', 'bold'), R('yeah. wow', 'shy')],
+  justhi: [
+    R('well, hi then'),
+    R('nice. hardly anyone does that'),
+    R('i approve of that', 'bold'),
+    R('oh. that is nice', 'shy'),
+  ],
+  good: [
+    R('glad to hear it'),
+    R('good. keep it that way'),
+    R('that is what i like to hear', 'bold'),
+    R('good. i am glad', 'shy'),
+  ],
+  rough: [
+    R('one of those days? it passes'),
+    R('sorry. sit down a minute, nothing here is in a hurry'),
+    R('then today can only go up', 'bold'),
+    R('oh no. i hope it gets better', 'shy'),
+  ],
+  // The topics have their answers in `talks.ts`. These are said when there is nothing to fill them with.
+  doing: [R('this and that'), R('nothing worth a story'), R('enjoying the day', 'bold')],
+  self: [R('i just like it here'), R('hard to say. it stuck'), R('it is fun', 'shy')],
+  goodat: [R('still finding out'), R('a bit of everything'), R('everything, slowly', 'bold')],
+  crew: [R('no guild for me yet'), R('i am between guilds')],
+  ties: [R('whoever is around'), R('on my own, mostly')],
+  rumor: [R('nothing new, sorry'), R('quiet lately. ask me another time')],
+  remember: [R('i do. good times'), R('of course'), R('oh. yes, i do', 'shy')],
+  sure: [R('that is what i was told'), R('mostly sure'), R('um. fairly sure', 'shy')],
   wave: [R('o/'), R('hey'), R('hi hi', 'bold'), R('hi', 'shy')],
   cheer: [R('yeah!'), R('woo'), R('let us go', 'bold'), R('hehe', 'shy')],
   bow: [R('o7'), R('very polite'), R('a gentleperson, i see', 'bold'), R('o7', 'shy')],

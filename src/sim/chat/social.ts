@@ -9,8 +9,6 @@ import {
   EMOTE_CHIPS,
   HELLO_CHIPS,
   INTENT_SETS,
-  MEMORY_CHIPS,
-  MEMORY_LINES,
   REPLIES,
   RIVAL_LINES,
   REQUEST_CHIPS,
@@ -30,10 +28,8 @@ import { pitWatchers } from '../pitBouts';
 import { FLAG, MEMORY_KINDS, type MemoryKind } from '../../content/travelers/types';
 import { findAvatar } from '../../shared/summary';
 import { emit, type SimEvent } from '../kernel/events';
-import { SUBPX } from '../kernel/fixed';
-import { OTHER_BOARDS } from '../rankings/boards';
-import { isAsleep } from '../travelers/entities';
-import { SKILL_LIST } from '../travelers/lists';
+import type { SimState } from '../state';
+import { emoteBack, isAsleep } from '../travelers/entities';
 import {
   canAsk,
   isFriend,
@@ -51,7 +47,18 @@ import { DUELS } from '../../content/balance/mail';
 import { PIT } from '../../content/balance/travelers';
 import { DUNGEON_NAMES } from '../../content/chat/names';
 import { acceptsDuel, startDuel } from '../duel';
+import {
+  boardIds,
+  memoryText,
+  nearSlots,
+  offerKey,
+  offerWith,
+  pickReply,
+  putOffer,
+  type Offer,
+} from './common';
 import type { Ctx, Helpers } from './engine';
+import { answerChip, deafTo, missed, startTalk } from './talk';
 import { guildAsk, guildChip } from './guild';
 import { writeDuelNote } from './letters';
 
@@ -62,51 +69,39 @@ import { writeDuelNote } from './letters';
  * engine and the sim state: nothing here reads a clock or a random source.
  */
 
-/** What the player may answer with, per Traveler and channel, until they answer or it goes stale. */
-export interface Offer {
-  slot: number;
-  category: Category | 'request' | 'hello' | 'duelAsk' | 'guildAsk';
-  chips: string[];
-  channel: 'local' | 'whisper';
-  minute: number;
-}
-
-/**
- * Key of a Traveler's open offer in one channel. One per channel, not one per Traveler: a
- * greeting said in Local must not replace a friend request whispered a moment before, or the
- * player's answer to the request is dropped.
- */
-export const offerKey = (slot: number, channel: Offer['channel']): number =>
-  slot * 2 + (channel === 'whisper' ? 1 : 0);
-
-/** Stores an offer, replacing only the same Traveler's offer in the same channel. */
-export function putOffer(chat: { offers: Map<number, Offer> }, o: Offer): void {
-  chat.offers.set(offerKey(o.slot, o.channel), o);
-}
-
-/** The Traveler's open offer that holds `chip`, the newest if both channels do. */
-export function offerWith(
-  chat: { offers: Map<number, Offer> },
-  slot: number,
-  chip: string,
-): Offer | undefined {
-  const a = chat.offers.get(offerKey(slot, 'local'));
-  const b = chat.offers.get(offerKey(slot, 'whisper'));
-  const has = (o: Offer | undefined): o is Offer => !!o && o.chips.includes(chip);
-  if (has(a) && has(b)) return a.minute > b.minute ? a : b;
-  return has(a) ? a : has(b) ? b : undefined;
-}
+export { daysAgoText, offerKey, offerWith, putOffer, subjectName, type Offer } from './common';
 
 /** A player command waiting for the next chat step. */
 export type Inbox =
   | { type: 'chip'; slot: number; chip: string }
   | { type: 'friend'; slot: number; op: 'request' | 'accept' | 'decline' | 'remove' }
   | { type: 'poke'; slot: number }
+  /** The player says hello to a Traveler near them, which starts a talk. */
+  | { type: 'hail'; slot: number }
   | { type: 'duel'; slot: number }
   | { type: 'guildAsk'; slot: number };
 
 /** Abstract minutes (two real seconds each) an offer of chips lasts: a minute of real time. */
 export const OFFER_MIN = 30;
+
+/** Can this offer still be answered? The minutes of a fight do not count (see `holdOffers`). */
+const offerOpen = (c: Ctx, o: Offer): boolean => c.minute - o.minute <= OFFER_MIN;
+
+/** The offer open in a channel for a Traveler, for the UI: what it shows is what the sim takes. */
+export function openOffer(
+  state: SimState,
+  slot: number,
+  channel: Offer['channel'],
+): Offer | undefined {
+  const o = state.chat?.offers.get(offerKey(slot, channel));
+  const now = state.crowd?.lastMinute ?? 0;
+  return o && now - o.minute <= OFFER_MIN ? o : undefined;
+}
+
+/** Nobody can chat with a boar on them: a minute spent fighting does not run an offer out. */
+export function holdOffers(c: Ctx): void {
+  for (const o of c.chat.offers.values()) o.minute++;
+}
 
 const TEMPLATE_OF = new Map(TEMPLATES.map((t) => [t.id, t]));
 
@@ -143,12 +138,6 @@ function finishChips(base: readonly string[], tier: number): string[] {
 
 const PIT_DUELISTS = PIT;
 
-const pickReply = (list: readonly Reply[], t: TravelerIdentity, d: () => number): string => {
-  const fit = list.filter((r) => !r.temper || r.temper === t.temper);
-  const pool = fit.length > 0 ? fit : list;
-  return (pool[Math.floor(d() * pool.length)] as Reply).text;
-};
-
 /** A Traveler's answer to a chip, in their temper. Voice is applied by the caller. */
 export const replyFor = (
   chip: string,
@@ -170,26 +159,6 @@ export const whisperFor = (
   t: TravelerIdentity,
   d: () => number,
 ): string => pickReply(WHISPERS[kind], t, d);
-
-const boardIds: readonly string[] = [...SKILL_LIST, ...OTHER_BOARDS];
-
-const boardName = (idx: number): string => {
-  const id = boardIds[idx] ?? '';
-  return SKILLS[id]?.name ?? id.replace(/^board\./, '');
-};
-
-/** The name a memory subject reads as in a line. */
-export function subjectName(kind: number, subject: number): string {
-  const k = MEMORY_KINDS[kind];
-  if (k === 'foughtNear') return creatureName(CREATURE_IDS[subject] ?? '') ?? '';
-  if (k === 'passedOnBoard') return boardName(subject);
-  return '';
-}
-
-export function daysAgoText(day: number, today: number): string {
-  const n = Math.max(0, today - day);
-  return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`;
-}
 
 /**
  * Stores the chips a line offers, if it is a line the player can answer. Only a line that is
@@ -219,24 +188,6 @@ export function offerFor(
   const ids = chipsFor(tpl.answers ?? category, tierNow(life, c.real), slot * 31 + c.minute);
   putOffer(c.chat, { slot, category, chips: ids, channel, minute: c.minute });
   return ids.map((id) => ({ id, text: CHIPS[id]!.text }));
-}
-
-const avatarPos = (c: Ctx): { x: number; y: number } | null => {
-  const me = findAvatar(c.state);
-  const p = me === null ? undefined : c.state.entities.comps.pos[me];
-  return p ? { x: p.x / SUBPX, y: p.y / SUBPX } : null;
-};
-
-/** Promoted Travelers within `px` of the player, by slot. */
-function nearSlots(c: Ctx, px: number): number[] {
-  const me = avatarPos(c);
-  if (!me) return [];
-  const out: number[] = [];
-  for (const [id, ent] of c.state.crowd!.ents) {
-    const p = c.state.entities.comps.pos[id];
-    if (p && Math.hypot(p.x / SUBPX - me.x, p.y / SUBPX - me.y) <= px) out.push(ent.slot);
-  }
-  return out;
 }
 
 /** Adds a memory unless the newest is the same thing on the same day. */
@@ -287,29 +238,6 @@ export function recordMemories(c: Ctx, events: readonly SimEvent[]): void {
       if (idx >= 0) rememberOnce(c, e.slot, 'passedOnBoard', idx);
     }
   }
-}
-
-/** The text of a memory line for a Traveler's newest memory, or null if none can be filled. */
-function memoryText(
-  c: Ctx,
-  slot: number,
-  d: () => number,
-): { text: string; chips: string[] } | null {
-  const life = c.state.travelers[slot]!;
-  for (let i = life.memory.length - 1; i >= 0; i--) {
-    const m = life.memory[i]!;
-    const kind = MEMORY_KINDS[m.kind];
-    const lines = kind ? MEMORY_LINES[kind] : undefined;
-    if (!lines) continue;
-    const subject = subjectName(m.kind, m.subject);
-    const fit = lines.filter((t) => subject !== '' || !t.includes('{memory.subject}'));
-    if (fit.length === 0) continue;
-    const text = (fit[Math.floor(d() * fit.length)] as string)
-      .replace(/\{memory\.subject\}/g, subject)
-      .replace(/\{memory\.daysAgo\}/g, daysAgoText(m.day, c.day));
-    return { text, chips: [...(MEMORY_CHIPS[kind!] ?? HELLO_CHIPS)] };
-  }
-  return null;
 }
 
 function saySocial(
@@ -517,6 +445,10 @@ export function processInbox(c: Ctx, h: Helpers): void {
       guildAsk(c, h, slot);
       continue;
     }
+    if (it.type === 'hail') {
+      startTalk(c, h, slot);
+      continue;
+    }
     if (it.type === 'poke') {
       // A joke, not an interaction: no memory, no regard, no contact. One reaction per Traveler a session.
       const ent = crowd.ents.get(crowd.entOf[slot] ?? -1);
@@ -534,6 +466,7 @@ export function processInbox(c: Ctx, h: Helpers): void {
         template: 'wake.poke',
         source: h.source(c, `state:wake:${slot}:${c.minute}`, 'poke'),
         reply: true,
+        toPlayer: true,
         slots: {},
         chips: [],
       });
@@ -566,8 +499,15 @@ export function processInbox(c: Ctx, h: Helpers): void {
     const offer = offerWith(c.chat, slot, it.chip);
     if (emote) {
       if (crowd.online[slot] !== 1 || !nearSlots(c, MEMORY.contactPx).includes(slot)) continue;
-    } else if (!offer || c.minute - offer.minute > OFFER_MIN) continue;
+    } else if (!offer || !offerOpen(c, offer)) continue;
     const channel = emote ? 'local' : (offer as Offer).channel;
+    // They logged off or walked out of earshot since the line: the player is told, not ignored.
+    const deaf = chip.kind === 'reply' ? deafTo(c, slot, channel) : null;
+    if (deaf) {
+      c.chat.offers.delete(offerKey(slot, channel));
+      missed(c, slot, channel, deaf);
+      continue;
+    }
     emit(c.state.events, {
       type: 'playerSpoke',
       channel,
@@ -578,6 +518,11 @@ export function processInbox(c: Ctx, h: Helpers): void {
     life.flags |= FLAG.met;
     if (!emote && offer) c.chat.offers.delete(offerKey(slot, offer.channel));
     if (!emote && (offer as Offer).category === 'question') rememberOnce(c, slot, 'answered', 0);
+    if (chip.kind === 'reply') {
+      answerChip(c, h, slot, it.chip, channel);
+      continue;
+    }
+    if (emote) emoteBack(c.state, slot, it.chip);
     if ((it.chip === 'guild.yes' || it.chip === 'guild.no') && offer?.category === 'guildAsk') {
       guildChip(c, slot, it.chip);
     } else if (it.chip === 'duel.yes' && offer?.category === 'duelAsk') {
@@ -602,6 +547,7 @@ export function processInbox(c: Ctx, h: Helpers): void {
       template: `reply.${it.chip}`,
       source: h.source(c, `state:reply:${slot}:${c.minute}`, `chip:${it.chip}`),
       reply: true,
+      toPlayer: true,
       slots: {},
       chips: [],
     });

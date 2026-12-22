@@ -17,6 +17,7 @@ import { SCENES } from './scenes';
 import { DUEL_LINES, RIVAL_LINES, WAKE } from './social';
 import { PARTY_LINES } from './party';
 import { DUELIST_LINES, PIT_LINES } from './pit';
+import { TALK_SLOTS, talkTexts } from './talks';
 import { EXCHANGES, TEMPLATES } from './templates';
 import {
   CATEGORIES,
@@ -50,6 +51,8 @@ export interface ChatContent {
   letters?: readonly LetterTemplate[];
   /** Other social lines (M5-12 duel and Rival lines): text checks, and only `{player}` and `{dungeon}`. */
   other?: readonly string[];
+  /** Lines of a conversation with the player (`talks.ts`): text checks, and only its own slots. */
+  talk?: readonly string[];
   /** Pit chat lines (M5-30). */
   pit?: readonly string[];
   /** Party chat lines (M5-07). */
@@ -203,6 +206,8 @@ export function validateChat(c: ChatContent): string[] {
     for (const v of t.when?.voice ?? [])
       if (!(VOICE_IDS as readonly string[]).includes(v)) errors.push(`${w}: voice ${v}`);
     for (const p of t.when?.phase ?? []) if (!PHASES.includes(p)) errors.push(`${w}: phase ${p}`);
+    for (const r of t.when?.tier ?? [])
+      if (!Number.isInteger(r) || r < 0 || r > 3) errors.push(`${w}: tier ${r}`);
     for (const h of t.when?.handle ?? [])
       if (!HAND_TUNED.some((x) => x.handle === h)) errors.push(`${w}: handle ${h}`);
     for (const a of t.when?.doing ?? [])
@@ -265,6 +270,11 @@ export function validateChat(c: ChatContent): string[] {
     for (const m of t.matchAll(/\{([a-z]+)\}/g))
       if (m[1] !== 'player' && m[1] !== 'dungeon') errors.push(`other[${i}]: {${m[1]}}`);
   });
+  (c.talk ?? []).forEach((t, i) => {
+    checkText(`talk[${i}]`, t, errors, glyphIds);
+    for (const m of t.matchAll(/\{([a-z]+)\}/g))
+      if (!TALK_SLOTS.includes(m[1]!)) errors.push(`talk[${i}]: {${m[1]}}`);
+  });
   // Pit chat (M5-30): a duelist's name and the player's honor.
   (c.pit ?? []).forEach((t, i) => {
     checkText(`pit[${i}]`, t, errors, glyphIds);
@@ -301,6 +311,7 @@ export const validateShippedChat = (): string[] =>
     other: [...Object.values(DUEL_LINES), ...Object.values(RIVAL_LINES)].flatMap((l) =>
       l.map((r) => r.text),
     ),
+    talk: talkTexts(),
     party: Object.values(PARTY_LINES).flatMap((l) => l.map((r) => r.text)),
     pit: [
       ...Object.values(PIT_LINES).flatMap((l) => l.map((r) => r.text)),

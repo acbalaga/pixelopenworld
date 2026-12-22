@@ -475,6 +475,7 @@ export const UI_STRINGS = {
   },
   /** Shared Menu parts (M4-18). */
   travelerCard: {
+    talk: 'Say hello',
     noGuild: 'No guild',
     guild: 'Guild: {guild}',
     met: 'You have met.',
@@ -521,6 +522,10 @@ export const UI_STRINGS = {
     forYou: 'For you',
     mentions: 'for you',
     quick: 'Quick reply',
+    newest: 'Newest',
+    newLines: 'New',
+    empty: 'Nothing said here yet.',
+    danger: 'Something is attacking you. Tap to close chat.',
   },
   hints: {
     move: 'Drag on the lower left of the screen to walk. Hold it out to run.',

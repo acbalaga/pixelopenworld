@@ -146,7 +146,7 @@ describe('the engine flags what is for the player', () => {
     return s;
   }
 
-  it('toYou is set exactly for whispers, lines that name the player and lines with chips', () => {
+  it('toYou is set exactly for whispers, lines that name the player, answers and lines with chips', () => {
     let forYou = 0;
     let other = 0;
     for (const seed of [3, 5]) {
@@ -164,7 +164,10 @@ describe('the engine flags what is for the player', () => {
         for (const e of s.events.list) {
           if (e.type !== 'travelerSpoke') continue;
           const aimed =
-            e.channel === 'whisper' || e.slots.player !== undefined || e.chips.length > 0;
+            e.channel === 'whisper' ||
+            e.slots.player !== undefined ||
+            e.chips.length > 0 ||
+            /^(reply|talk|wake)\./.test(e.template);
           expect(e.toYou === true, `${e.template}: ${e.text}`).toBe(aimed);
           if (aimed) forYou++;
           else other++;
@@ -209,6 +212,8 @@ describe('the engine flags what is for the player', () => {
     expect(said && said.type === 'playerSpoke' ? said.text : '').toBe(CHIPS.cozy!.text);
     const reply = events.find((e) => e.type === 'travelerSpoke' && e.template === 'reply.cozy');
     expect(reply, 'the Traveler answers').toBeDefined();
+    // The answer is for the player, name or no name: the lane marks it and keeps it in view.
+    expect(reply && reply.type === 'travelerSpoke' && reply.toYou).toBe(true);
     // A chip is used up once said: the offer is gone.
     expect(offerWith(s.chat!, slot, 'cozy')).toBeUndefined();
   }, 60_000);

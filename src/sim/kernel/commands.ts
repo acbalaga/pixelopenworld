@@ -204,6 +204,8 @@ export type Command =
   | { type: 'duel'; slot: number }
   /** Poke a sleeping Traveler awake (M5-31). */
   | { type: 'poke'; slot: number }
+  /** The player says hello to a Traveler near them. */
+  | { type: 'hail'; slot: number }
   /** A friend action on a Traveler, from the profile card or a request (M5-06). */
   | { type: 'friend'; slot: number; op: 'request' | 'accept' | 'decline' | 'remove' }
   | { type: 'buy'; shop: string; item: string; qty: number }
@@ -788,6 +790,10 @@ export function validateCommand(raw: unknown): Validated {
       if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 4095)
         return { ok: false, reason: 'bad traveler' };
       return { ok: true, command: { type: 'duel', slot: r.slot as number } };
+    case 'hail':
+      if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 4095)
+        return { ok: false, reason: 'bad traveler' };
+      return { ok: true, command: { type: 'hail', slot: r.slot as number } };
     case 'poke':
       if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 4095)
         return { ok: false, reason: 'bad traveler' };
