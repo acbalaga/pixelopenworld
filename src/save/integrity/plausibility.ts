@@ -8,6 +8,7 @@ import { dayIndex, worldTickAt } from '../../sim/time';
 import { HOUSING } from '../../content/balance/housing';
 import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
+import { ANIMALS } from '../../content/husbandry/animals';
 import { MAIL } from '../../content/balance/mail';
 import { GUILD_PAY_CEILING } from '../../content/balance/guilds';
 import { RECIPES } from '../../content/items/recipes';
@@ -206,15 +207,15 @@ export function plausibility(v: View): Reason[] {
   const potCycles = Math.ceil(worldDays / HOUSING.potHerbDays) + 1;
   if (pots > HOUSING.interior.w * HOUSING.interior.h * potCycles)
     fail('HARVEST_IMPLAUSIBLE', `${pots} potted herbs in ${worldDays} days`);
-  // ANIMAL GOODS (M6-03). An animal eats once an in-game day and gives at most one good and one
-  // bond bonus that day, and a pen is cleaned at most once a day. So goods cannot pass two a day for
+  // ANIMAL GOODS (M6-03). An animal eats once an in-game day and gives at most one batch and one
+  // bond bonus that day, and a pen is cleaned at most once a day. So goods cannot pass two batches a day for
   // every animal the pens hold over the world time the save has lived, the items made by `animal`
   // cannot pass the goods collected, and manure cannot pass the cleanings.
   const penDays = Math.ceil(worldDays) + 1;
   const goods = ledger.animalGoods ?? 0;
   const cleans = ledger.penCleans ?? 0;
   const allPens = HUSBANDRY.pens + HUSBANDRY.homestead.count;
-  if (goods > allPens * HUSBANDRY.perPen * 2 * penDays)
+  if (goods > allPens * HUSBANDRY.perPen * 2 * Math.max(...ANIMALS.map((a) => a.batch)) * penDays)
     fail('ANIMAL_IMPLAUSIBLE', `${goods} animal goods in ${worldDays} days`);
   if (cleans > allPens * penDays)
     fail('ANIMAL_IMPLAUSIBLE', `${cleans} pen cleanings in ${worldDays} days`);

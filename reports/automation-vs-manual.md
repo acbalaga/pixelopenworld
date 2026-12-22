@@ -18,22 +18,22 @@ From `reports/manual-rates.json` (the M7-13 bot by hand). Coin is net of inputs,
 | log | Journeyman | 296 | 360 | 148 | 36 | 74 | 18 | 50% | yes |
 | log | Expert | 296 | 360 | 178 | 54 | 89 | 27 | 60% | yes |
 | log | Expert, upgraded | 296 | 360 | 237 | 72 | 178 | 54 | 80% | yes |
-| farm | Apprentice | 3 | 0 | 1 | 0 | 1 | 0 | 40% | yes |
-| farm | Journeyman | 3 | 0 | 2 | 0 | 1 | 0 | 50% | yes |
-| farm | Expert | 3 | 0 | 2 | 0 | 1 | 0 | 60% | yes |
-| farm | Expert, upgraded | 3 | 0 | 3 | 0 | 2 | 0 | 80% | yes |
-| pens | Apprentice | 11 | 0 | 5 | 0 | 2 | 0 | 40% | yes |
-| pens | Journeyman | 11 | 0 | 6 | 0 | 3 | 0 | 50% | yes |
-| pens | Expert | 11 | 0 | 7 | 0 | 3 | 0 | 60% | yes |
-| pens | Expert, upgraded | 11 | 0 | 9 | 0 | 7 | 0 | 80% | yes |
+| farm | Apprentice | 56 | 0 | 23 | 0 | 11 | 0 | 40% | yes |
+| farm | Journeyman | 56 | 0 | 28 | 0 | 14 | 0 | 50% | yes |
+| farm | Expert | 56 | 0 | 34 | 0 | 17 | 0 | 60% | yes |
+| farm | Expert, upgraded | 56 | 0 | 45 | 0 | 34 | 0 | 80% | yes |
+| pens | Apprentice | 51 | 0 | 21 | 0 | 10 | 0 | 40% | yes |
+| pens | Journeyman | 51 | 0 | 26 | 0 | 13 | 0 | 50% | yes |
+| pens | Expert | 51 | 0 | 31 | 0 | 15 | 0 | 60% | yes |
+| pens | Expert, upgraded | 51 | 0 | 41 | 0 | 31 | 0 | 80% | yes |
 | workshop | Apprentice | 2212 | 18863 | 885 | 1132 | 442 | 566 | 40% | yes |
 | workshop | Journeyman | 2212 | 18863 | 1106 | 1886 | 553 | 943 | 50% | yes |
 | workshop | Expert | 2212 | 18863 | 1327 | 2829 | 664 | 1415 | 60% | yes |
 | workshop | Expert, upgraded | 2212 | 18863 | 1770 | 3773 | 1327 | 2829 | 80% | yes |
-| stall | Apprentice | 649 | 0 | 260 | 0 | 130 | 0 | 40% | yes |
-| stall | Journeyman | 649 | 0 | 324 | 0 | 162 | 0 | 50% | yes |
-| stall | Expert | 649 | 0 | 389 | 0 | 195 | 0 | 60% | yes |
-| stall | Expert, upgraded | 649 | 0 | 519 | 0 | 389 | 0 | 80% | yes |
+| stall | Apprentice | 898 | 0 | 359 | 0 | 180 | 0 | 40% | yes |
+| stall | Journeyman | 898 | 0 | 449 | 0 | 224 | 0 | 50% | yes |
+| stall | Expert | 898 | 0 | 539 | 0 | 269 | 0 | 60% | yes |
+| stall | Expert, upgraded | 898 | 0 | 718 | 0 | 539 | 0 | 80% | yes |
 | gather | Apprentice | 118 | 1811 | 47 | 109 | 24 | 54 | 40% | yes |
 | gather | Journeyman | 118 | 1811 | 59 | 181 | 29 | 91 | 50% | yes |
 | gather | Expert | 118 | 1811 | 71 | 272 | 35 | 136 | 60% | yes |

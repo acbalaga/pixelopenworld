@@ -2069,8 +2069,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const speedPx = auto ? 10 : 8;
 
   let meter: DevOverlay | null = null;
+  // Dev builds load `window.__pow` on its own, and a slow machine can draw the first frame before it
+  // is in. The page says it is ready only once both are, so a test never finds it missing.
+  let hooksIn = !import.meta.env.DEV || fly;
   if (import.meta.env.DEV && !fly) {
-    void import('../dev/slice').then((mod) =>
+    void import('../dev/slice').then((mod) => {
       mod.installSliceHooks({
         state,
         who,
@@ -2095,8 +2098,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             });
         },
         loadPack: (region) => packs.load(region),
-      }),
-    );
+      });
+      hooksIn = true;
+    });
   }
   if (import.meta.env.DEV) {
     void Promise.all([import('../dev/overlay'), import('../dev/crowd')]).then(([mod, crowdDev]) => {
@@ -3980,7 +3984,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         if (fade > 0) renderer.drawRect(Layer.Hud, 0, 0, v.width, v.height, '#000000', fade);
         renderer.end();
         // Input, the Menu and the first frame are all live. Tests and tools wait for this.
-        if (canvas.dataset.ready !== 'true') {
+        if (hooksIn && canvas.dataset.ready !== 'true') {
           canvas.dataset.ready = 'true';
           // A start that skips the title (`?skip=1`, dev paths) drops the splash here.
           reportBoot('title');

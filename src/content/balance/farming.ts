@@ -59,9 +59,13 @@ export const FARMING = {
   /** By soil 0 to 4: percent more yield, and the same steps added to the quality score. */
   soilYieldPct: [0, 10, 25, 40, 55] as readonly number[],
   soilQualityStep: [0, 10, 25, 40, 55] as readonly number[],
-  /** Units of crop a harvest gives before soil: a first harvest, and each regrowth after. */
-  yieldBase: 3,
-  yieldRegrow: 2,
+  /**
+   * Units of crop a harvest gives before soil, by crop tier: a first harvest, and each regrowth
+   * after. Set so four plots by hand net 50 to 120 coin an hour whatever is planted (owner,
+   * 2026-12-23): a cheap crop comes in bulk, a dear one in fewer units.
+   */
+  yieldBase: { 1: 10, 2: 10, 3: 7, 4: 6 } as Readonly<Record<number, number>>,
+  yieldRegrow: { 1: 5, 2: 4, 3: 5, 4: 3 } as Readonly<Record<number, number>>,
   /** Farming points needed to plant a crop of each tier (tier 1 is the band 0 passive). */
   tierPoints: { 1: 0, 2: 5, 3: 15, 4: 30 } as Readonly<Record<number, number>>,
   /** Giant crops (13 section 2.2): the chance four ripe plants at soil 3 merge, by Farming. */
@@ -70,7 +74,8 @@ export const FARMING = {
     chancePct: 15,
     chanceHighPct: 30,
     highAt: 50,
-    qty: 12,
+    /** A giant holds what its plants would have given at bare soil, all of it Masterwork. */
+    plants: 4,
     quality: 3 as Quality,
   },
   /** Harvest XP: per harvest (scaled by the crop's tier), and the first time for each crop. */
