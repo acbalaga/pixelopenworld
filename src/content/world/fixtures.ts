@@ -15,6 +15,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SR_REQUEST_FIXTURES } from '../pois/saltreachRequestSites';
 import { IV_REQUEST_FIXTURES } from '../pois/ironvaleRequestSites';
+import { IV_SINGULAR_FIXTURES } from '../pois/ironvaleSingularSites';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { SR_SINGULAR_FIXTURES } from '../pois/saltreachSingularSites';
 import { SIGN_FIXTURES } from '../pois/signs';
@@ -900,6 +901,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...WW_REQUEST_FIXTURES,
     ...SR_REQUEST_FIXTURES,
     ...IV_REQUEST_FIXTURES,
+    ...IV_SINGULAR_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),

@@ -35,6 +35,7 @@ import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } 
 import { CHUNKS, ZONE_OF } from './zones';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
 import { IV_REQUEST_SITES } from '../../../pois/ironvaleRequestSites';
+import { IV_SINGULAR_SITES } from '../../../pois/ironvaleSingularSites';
 
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
@@ -476,6 +477,7 @@ const placements: Placement[] = [
   { kind: 'spawner.cinderwing', x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y },
   // The places its requests send people to (POW-M8-08 part C2).
   ...IV_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  ...IV_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
 ];
 
 const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>

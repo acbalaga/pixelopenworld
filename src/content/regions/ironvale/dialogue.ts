@@ -7,6 +7,7 @@ import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { CLAIMS, claimRegion } from '../../world/claims';
 import { FRIEND_LIST } from './people/friendship';
 import { IV_EVERY } from './requests/authored';
+import { CANARY_FLAGS } from '../../pois/ironvaleSingularSites';
 
 /**
  * Ironvale's people as NPCs (POW-M8-08 part C1, regions/04-ironvale section 9): how each looks,
@@ -309,6 +310,17 @@ function base(): Record<string, Dialogue> {
       choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
     }
     if (npc === GRETA) Object.assign(nodes, shaftNodes(choices));
+    // The Canary's Grave (POW-M8-08 part C2): offered only once the Singular's trigger has set its
+    // flag, and only until she has told it.
+    if (npc === 'npc.nan') {
+      choices.push({
+        text: 'dlg.nan.c_canary',
+        next: 'canary',
+        if: [{ flag: CANARY_FLAGS.story }, { flag: CANARY_FLAGS.told, not: true }],
+        do: [{ setFlag: CANARY_FLAGS.told }],
+      });
+      nodes['canary'] = { id: 'canary', text: 'dlg.nan.canary', next: null };
+    }
     choices.push({ text: 'dlg.c_bye', next: null });
     nodes['greet'] = { id: 'greet', text: `dlg.${id}.greet`, choices };
     out[npc] = { npc, entries: [{ node: 'greet' }], nodes };
@@ -357,6 +369,9 @@ export const STRINGS: Readonly<Record<string, string>> = {
     'Hot work, hot springs, hot tempers. Two of those I can help with. Keep your sleeves down near the pour.',
   'dlg.vintor.greet':
     'Iron holds a rune better than anything but stone, and it holds a grudge longer. Sit, if you can stand the hum.',
+  'dlg.nan.c_canary': 'Someone keeps the cairn behind the canteen.',
+  'dlg.nan.canary':
+    'That is the canary cairn. Five of us went down Copperbottom way the year the air went bad, and five tags never came up. We buried the bird instead. If you find the tags, ring the bell for them. Midnight, when the shift used to change.',
   'dlg.nan.greet':
     'Sit down, sit down. The stew is thin but it is warm. I went down these shafts before the props were new.',
   'dlg.bryn.greet':
