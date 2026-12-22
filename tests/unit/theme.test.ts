@@ -55,4 +55,11 @@ describe('interface colors', () => {
   it('leaves no dark navy behind: every sheet takes its colors from the roles', () => {
     expect(css).not.toMatch(/background(-color)?: var\(--pal-1[678]\)/);
   });
+
+  it('gives a detail sheet its own ink and touch wherever it opens', () => {
+    const at = css.indexOf('\n.pow-part-sheet {');
+    const body = css.slice(at, css.indexOf('}', at));
+    expect(body).toContain('color: var(--ui-text);');
+    expect(body).toContain('pointer-events: auto;');
+  });
 });
