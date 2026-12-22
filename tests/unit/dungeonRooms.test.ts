@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { ALL_BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
+import { fxRoom } from '../../src/render/dungeonFx';
+
+/** Every drawn room of every dungeon (POW-M8-12), read as a player on a phone would find it. */
+const ROOMS = ALL_BUILT_DUNGEONS.flatMap((d) =>
+  d.spec.rooms.flatMap((r, i) => {
+    const fx = fxRoom(d.roomId(r.id));
+    return fx ? [{ name: `${d.def.id} ${r.id}`, d, r, fx, stamp: d.stamps[i]! }] : [];
+  }),
+);
+
+describe('drawn dungeon rooms', () => {
+  it('have no floor walled off from the rest, but for what a gate, a drop or water keeps', () => {
+    for (const { name, fx } of ROOMS) {
+      const wall = (x: number, y: number): boolean => {
+        const c = fx.map[y]?.[x] ?? '#';
+        // A drop and a pool can be crossed by some means. Rock and furniture cannot.
+        return c !== '~' && c !== '_' && fx.solid.has(c);
+      };
+      const open = fx.map.flatMap((row, y) =>
+        [...row].flatMap((_c, x) => (wall(x, y) ? [] : [{ x, y }])),
+      );
+      const seen = new Set<string>();
+      const queue = [open[0]!];
+      while (queue.length) {
+        const { x, y } = queue.pop()!;
+        const k = `${x},${y}`;
+        if (seen.has(k) || wall(x, y)) continue;
+        seen.add(k);
+        queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+      }
+      // A pool or a pit may be set in the rock on its own.
+      const lost = open.filter(
+        (t) => !seen.has(`${t.x},${t.y}`) && !'~_'.includes(fx.map[t.y]![t.x]!),
+      );
+      expect(lost, `${name} walled off`).toEqual([]);
+    }
+  });
+
+  it('are closed all round, and no wider than a phone sees unless a boss needs the floor', () => {
+    for (const { name, d, r, fx } of ROOMS) {
+      const w = fx.map[0]!.length;
+      const h = fx.map.length;
+      for (let x = 0; x < w; x++) expect(fx.map[0]![x]! + fx.map[h - 1]![x]!, name).toBe('##');
+      for (const row of fx.map) expect(row[0]! + row[w - 1]!, name).toBe('##');
+      const cell = d.spec.cell ?? 32;
+      expect(Math.max(w, h), name).toBeLessThanOrEqual(cell - 2);
+      const fight =
+        (r.objects ?? []).length > 0 ||
+        Object.values(r.keys ?? {}).some((k) => k.startsWith('spawner.'));
+      if (!fight) expect(w, name).toBeLessThanOrEqual(16);
+    }
+  });
+
+  it('never share a look between two dungeons', () => {
+    const themes = ALL_BUILT_DUNGEONS.flatMap((d) => (d.spec.theme ? [d.spec.theme] : []));
+    expect(new Set(themes).size).toBe(themes.length);
+  });
+});

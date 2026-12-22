@@ -6,7 +6,7 @@
  *   `#` wall   `.` floor   `O` pillar   `~` the room's pool   `_` a drop (shots cross it, people do not)
  *
  * Every other character is named in `keys`: a fixture or spawner kind (`fixture.x`, `spawner.x`),
- * a piece of furniture (`barrel`), a flat tile (`tile.rail_h`), or `*` for a tile that is only a mark, which `markOf` finds
+ * something hung over a drop (`_fixture.x`), a piece of furniture (`barrel`), a flat tile (`tile.rail_h`), or `*` for a tile that is only a mark, which `markOf` finds
  * again. A capital that `keys` leaves out is a mark: by custom the two ends of a way between rooms.
  * A marked tile is floor and is kept clear of litter.
  */
@@ -121,6 +121,9 @@ export function drawRoom(
   const w = map[0]!.length;
   const at = (x: number, y: number): string => map[y]?.[x] ?? '#';
   const wall = (x: number, y: number): boolean => at(x, y) === '#';
+  /** A drop, or a thing that hangs over one: `_fixture.x` in the keys. */
+  const drop = (x: number, y: number): boolean =>
+    at(x, y) === '_' || (opt.keys[at(x, y)]?.startsWith('_') ?? false);
   const ground = floorTerrain(opt.theme);
   const legend: Record<string, StampCell> = { '.': { ground } };
   const chars = new Map<string, string>();
@@ -165,12 +168,10 @@ export function drawRoom(
       } else if (c === 'O') row[x] = char('object', themePillar(opt.theme));
       else if (c === '~')
         row[x] = char('object', `tile.dg_${pool}${at(x, y - 1) === '~' ? '' : '_lip'}`);
-      else if (c === '_')
-        (detail[y] as string[])[x] = char(
-          'detail',
-          `tile.dg_chasm${at(x, y - 1) === '_' ? '' : '_lip'}`,
-        );
-      else {
+      else if (drop(x, y)) {
+        (detail[y] as string[])[x] = char('detail', `tile.dg_chasm${drop(x, y - 1) ? '' : '_lip'}`);
+        if (c !== '_') objects.push({ x, y, kind: (opt.keys[c] as string).slice(1) });
+      } else {
         const k = opt.keys[c] ?? (/[A-Z]/.test(c) ? '*' : undefined);
         if (k === undefined)
           throw new Error(`${id}: '${c}' at ${x},${y} is not in the room's keys`);

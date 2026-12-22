@@ -913,6 +913,50 @@ const OTHERS = (): SpriteDef[] => [
     im.rect(5, 8, 10, 9, on ? METAL[3] : METAL[1]);
     if (on) for (const x of [3, 12]) im.rect(x, 7, x, 10, FIRE[2]);
   }),
+  // A strand of web across a gap, ready to carry a flame, and what is left of it.
+  (() => {
+    const im = new Img(16, 16);
+    for (const [a, b] of [
+      [2, 13],
+      [7, 8],
+      [13, 2],
+    ] as const) {
+      curve(
+        im,
+        [
+          [0, a],
+          [15, b],
+        ],
+        BONE[2],
+      );
+    }
+    curve(
+      im,
+      [
+        [8, 0],
+        [7, 15],
+      ],
+      BONE[1],
+    );
+    for (const [x, y] of [
+      [8, 7],
+      [4, 9],
+      [11, 5],
+    ] as const) {
+      im.set(x, y, BONE[3]);
+      im.set(x, y + 1, 22);
+    }
+    const open = new Img(16, 16);
+    for (const [x, y] of [
+      [3, 9],
+      [4, 10],
+      [10, 5],
+      [11, 5],
+      [7, 12],
+    ] as const)
+      open.set(x, y, 1);
+    return toSprite('prop.dg_strand', GROUP, FEET, { closed: im, open });
+  })(),
   // The reset post: an arrow turning back on itself.
   toSprite('prop.dg_reset', GROUP, FEET, {
     up: (() => {
@@ -1167,7 +1211,29 @@ const OTHERS = (): SpriteDef[] => [
       if (on) im.rect(7, 4, 8, 6, 3);
       im.rect(7, 2, 7, 3, METAL[0]);
     },
-    ['base', 'lit'],
+    ['up', 'down'],
+  ),
+  // A great cap: folded and dull, or open and shining under its brim.
+  twoState(
+    'greatcap',
+    (im, on) => {
+      im.rect(7, 7, 9, 14, BONE[on ? 2 : 1]);
+      im.rect(7, 7, 7, 14, BONE[on ? 3 : 2]);
+      im.rect(6, 14, 10, 14, BONE[0]);
+      sculpt(
+        im,
+        [ball(8, 5, on ? 7.4 : 5, on ? 4.4 : 4.8)],
+        on ? [41, 14, 15, 3] : [40, 41, 42, 42],
+      );
+      im.rect(on ? 2 : 4, 8, on ? 14 : 12, 8, on ? 15 : 40);
+      for (const [x, y] of [
+        [5, 4],
+        [9, 2],
+        [11, 5],
+      ] as const)
+        im.set(x, y, on ? 3 : 43);
+    },
+    ['up', 'down'],
   ),
   // What can be read: a cut stone, a nailed board, an open ledger, a painted wall.
   ...(['stone', 'board', 'ledger', 'mural'] as const).map((look) => {

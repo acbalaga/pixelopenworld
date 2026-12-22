@@ -66,13 +66,18 @@ export function launchProjectile(
   }
 }
 
-/** True if the point is inside a solid temporary wall (Earth Wall). */
-function blockedByWall(state: SimState, at: { x: number; y: number }): boolean {
+/** What stops a bolt thrower's bolt besides a wall. */
+const STOPS_BOLT: ReadonlySet<string | undefined> = new Set(['wall', 'gate', 'door', 'block']);
+
+/** True if the point is inside a solid temporary wall (Earth Wall), or, for a bolt, a gate or block. */
+function blockedByWall(state: SimState, at: { x: number; y: number }, bolt: boolean): boolean {
   for (const id of query(state.entities, 'fixture', 'body', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const b = getComp(state.entities, id, 'body');
     const p = getComp(state.entities, id, 'pos');
-    if (!f || !b || !p || !b.solid || FIXTURES[f.kind]?.type !== 'wall') continue;
+    if (!f || !b || !p || !b.solid) continue;
+    const type = FIXTURES[f.kind]?.type;
+    if (type !== 'wall' && !(bolt && STOPS_BOLT.has(type))) continue;
     if (
       Math.abs(p.x / SUBPX - at.x) <= b.w / SUBPX / 2 &&
       at.y <= p.y / SUBPX &&
@@ -99,7 +104,7 @@ export function projectileSystem(state: SimState): void {
     }
     const here = { x: Math.round(p.x / SUBPX), y: Math.round(p.y / SUBPX) };
     // A wall raised by a technique stops bolts.
-    if (blockedByWall(state, here)) {
+    if (blockedByWall(state, here, pr.bolt === true)) {
       destroy(state.entities, id);
       continue;
     }

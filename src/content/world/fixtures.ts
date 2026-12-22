@@ -237,12 +237,16 @@ export interface FixtureDef {
    */
   tide?: 'low' | 'high';
   /**
-   * Gate with a `tide` rule: this switch, when it is on, holds the gate open whatever the tide does,
+   * Gate with a `tide` or `tideGate` rule: this switch, when it is on, holds the gate open whatever the tide does,
    * so nobody has to wait for the clock (POW-M8-12).
    */
   tideHold?: string;
   /** Beam: the way it shines, and the kind that must be on before it does. */
   beam?: { dir: 0 | 2 | 4 | 6; needs?: string };
+  /** Switch: a lamp. While it is on, its dark room is lit. A spark marks it in the dark (POW-M8-12). */
+  glows?: true;
+  /** Breakable: burnt, it sets light to what burns on the four tiles beside it a moment later. */
+  fuse?: true;
   /** Switch: a mirror. Using it turns the glass from `/` to `\\` and back. */
   prism?: true;
   /** Block: a cart. Pushed, it rolls on until something stops it. */
@@ -256,7 +260,7 @@ export interface FixtureDef {
    * it is passable while the water stands where `when` says: `low` is a channel that drains dry,
    * `high` a raft that floats level with its banks.
    */
-  flood?: { w: number; h: number; pool?: 'water' | 'fen' | 'brine' | 'mud' };
+  flood?: { w: number; h: number; pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey' };
   /** Vent: every `period` ticks it shows for `telegraph` ticks, then bursts, hurting an avatar within `radius` px. */
   vent?: {
     radius: number;
@@ -264,6 +268,8 @@ export interface FixtureDef {
     active: number;
     period: number;
     damage: number;
+    /** It is still while a fixture of this kind is on: a damper, a prop under a beam (POW-M8-12). */
+    damper?: string;
     /** It hurts creatures too, not only the avatar (a crossbow trap). */
     all?: true;
   };

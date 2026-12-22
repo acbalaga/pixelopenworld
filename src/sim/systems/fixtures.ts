@@ -296,6 +296,7 @@ function fire(state: SimState, who: EntityId, id: EntityId, dir: 0 | 2 | 4 | 6):
     stagger: BOLT.stagger,
     knock: 0,
     element: 'physical',
+    bolt: true,
   });
   emit(state.events, { type: 'switchChanged', id, on: true });
   emit(state.events, { type: 'projectileLaunched', id: shot, owner: who });

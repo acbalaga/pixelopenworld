@@ -227,6 +227,8 @@ export class DungeonBot {
     const start = this.room;
     // A little above the tile's foot, clear of a doorway in the row below.
     const want = feetAt(t.x, t.y, 8, 11);
+    let was = '';
+    let turn = false;
     for (let i = 0; i < 60; i++) {
       const p = getComp(this.s.entities, this.me, 'pos')!;
       const dx = want.x - p.x;
@@ -235,7 +237,11 @@ export class DungeonBot {
         this.tick({ type: 'move', dir: null });
         return true;
       }
-      const way: Way = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';
+      // Caught on a corner: the other way first.
+      if (`${p.x},${p.y}` === was) turn = !turn;
+      was = `${p.x},${p.y}`;
+      const across = Math.abs(dx) > Math.abs(dy) !== turn;
+      const way: Way = across ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';
       this.tick({ type: 'move', dir: DIRS[way] });
       if (this.room !== start) {
         this.tick({ type: 'move', dir: null });
@@ -295,15 +301,16 @@ export class DungeonBot {
     let kind: string | undefined;
     if (to === 'out') kind = d.spec.mouth.exitKind;
     else {
-      const i = d.spec.edges.findIndex(
-        (e) =>
-          (e.from === from && e.to === to) ||
-          (e.to === from && e.from === to && (e.kind === 'open' || e.kind === 'locked')),
-      );
-      if (i < 0) throw new Error(`${this.at()}: no way from ${from} to ${to}`);
-      kind = `fixture.${d.spec.prefix}_e${i}${d.spec.edges[i]!.from === from ? 'a' : 'b'}`;
+      const ways = d.spec.edges.flatMap((e, i) => {
+        const there = e.from === from && e.to === to;
+        const back = e.to === from && e.from === to && (e.kind === 'open' || e.kind === 'locked');
+        return there || back ? [`fixture.${d.spec.prefix}_e${i}${there ? 'a' : 'b'}`] : [];
+      });
+      if (!ways.length) throw new Error(`${this.at()}: no way from ${from} to ${to}`);
+      // Two rooms can have more than one way between them: the first that can be reached.
+      kind = ways.find((w) => this.path(this.tileOf(this.fixtures(w)[0]!))) ?? ways[0];
     }
-    const id = this.fixtures(kind)[0];
+    const id = kind === undefined ? undefined : this.fixtures(kind)[0];
     if (id === undefined) throw new Error(`${this.at()}: no portal ${kind}`);
     if (to === 'out') {
       // Outside is another map, so reaching the doorway is leaving.
@@ -315,6 +322,30 @@ export class DungeonBot {
     for (let i = 0; i < 30 && this.room === from; i++) this.tick();
     if (this.room !== to) throw new Error(`${this.at()}: wanted ${to}`);
     this.log.push(to);
+  }
+
+  /** Waits for a moving platform, steps aboard and rides until a tile of the room can be reached. */
+  ride(kind: string, to: { x: number; y: number }): void {
+    const goal = this.d.regionTile(this.room, to);
+    for (let i = 0; i < 1200; i++) {
+      if (this.path(goal)) return this.walk(goal);
+      const id = this.fixtures(kind)[0];
+      if (id === undefined) throw new Error(`${this.at()}: no ${kind}`);
+      const m = FIXTURES[getComp(this.s.entities, id, 'fixture')!.kind]!.mover!;
+      const t = this.tileOf(id);
+      const me = this.tile;
+      const on = me.x >= t.x && me.x < t.x + m.w && me.y >= t.y && me.y < t.y + m.h;
+      if (!on && this.path(t)) {
+        // It may set off while the walker is on the way to it.
+        try {
+          this.walk(t);
+        } catch {
+          continue;
+        }
+      }
+      this.tick();
+    }
+    throw new Error(`${this.at()}: ${kind} never took it to ${to.x},${to.y}`);
   }
 
   /** Brings down the boss of this room, as if the fight were won. */
@@ -333,7 +364,7 @@ export class DungeonBot {
     throw new Error(`${this.at()}: no boss came`);
   }
 
-  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `boss`. */
+  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `boss`. */
   play(script: readonly string[]): this {
     for (const line of script) {
       const [verb, a, b, c] = line.split(' ');
@@ -342,14 +373,21 @@ export class DungeonBot {
       else if (verb === 'push') this.push(a!, b as Way, Number(c ?? 1));
       else if (verb === 'wait') this.wait(Number(a));
       else if (verb === 'boss') this.boss();
+      else if (verb === 'learn')
+        getComp(this.s.entities, this.me, 'skills')!.points[`skill.${a!}`] = Number(b);
       else if (verb === 'shut') {
-        // The puzzle is a puzzle: the way (a mark of the room's map) cannot be reached yet.
+        // The puzzle is a puzzle: the way (a mark of the room's map, or a tile) is not open yet.
         const spec = this.d.spec.rooms.find((r) => r.id === this.room)!;
-        if (this.path(this.d.regionTile(this.room, markOf(spec.map!, a!))))
+        const [x, y] = a!.split(',').map(Number) as [number, number];
+        const at = a!.includes(',') ? { x, y } : markOf(spec.map!, a!);
+        if (this.path(this.d.regionTile(this.room, at)))
           throw new Error(`${this.at()}: ${a} is open before the puzzle is done`);
       } else if (verb === 'step') {
         const [x, y] = a!.split(',').map(Number) as [number, number];
         this.walk(this.d.regionTile(this.room, { x, y }));
+      } else if (verb === 'ride') {
+        const [x, y] = b!.split(',').map(Number) as [number, number];
+        this.ride(a!, { x, y });
       } else throw new Error(`unknown step '${line}'`);
     }
     return this;

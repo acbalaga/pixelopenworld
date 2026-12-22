@@ -35,6 +35,8 @@ export interface FxFixture {
   tx: number;
   ty: number;
   open: boolean;
+  /** Tilting deck: the side that is low. */
+  tilt?: 'port' | 'level' | 'starboard' | undefined;
 }
 
 /** A drawn room of a built dungeon, with where it lies in its region. */
@@ -225,6 +227,65 @@ function drawFloods(pen: FxPen, all: readonly FxFixture[], now: number): void {
   }
 }
 
+/** A tilting deck: its rail, the shade and wash on the low side, and a level's bubble at its head. */
+function drawDecks(pen: FxPen, all: readonly FxFixture[], now: number): void {
+  for (const f of all) {
+    const deckOf = FIXTURES[f.kind]?.tilt;
+    if (!deckOf) continue;
+    const x0 = f.tx * TILE;
+    const y0 = f.ty * TILE;
+    const w = deckOf.w * TILE;
+    const h = deckOf.h * TILE;
+    pen.rect(Layer.Detail, x0, y0, w, 1, DECK.light, 0.7);
+    pen.rect(Layer.Detail, x0, y0 + h - 1, w, 1, DECK.seam, 0.9);
+    const side = f.tilt ?? 'level';
+    if (side !== 'level') {
+      // The low half darkens toward the rail, where the bilge runs, and the high half catches light.
+      const bands = 6;
+      const band = Math.floor(w / 2 / bands);
+      for (let i = 0; i < bands; i++) {
+        const off = (bands - 1 - i) * band;
+        const low = side === 'port' ? x0 + off : x0 + w - off - band;
+        const high = side === 'port' ? x0 + w - off - band : x0 + off;
+        pen.rect(Layer.Detail, low, y0, band, h, '#14121f', 0.07 * (bands - Math.abs(off / band)));
+        pen.rect(Layer.Detail, high, y0, band, h, '#fbe58a', 0.02 * (bands - Math.abs(off / band)));
+      }
+      const wash = 4 + Math.round(Math.sin(now / 350) * 1.5);
+      pen.rect(Layer.Detail, side === 'port' ? x0 : x0 + w - wash, y0, wash, h, '#4f95d0', 0.55);
+    }
+    const gx = x0 + Math.floor(w / 2) - 14;
+    const gy = y0 + 2;
+    const at = side === 'level' ? 11 : side === 'port' ? 20 : 2;
+    pen.rect(Layer.Detail, gx - 1, gy - 1, 30, 8, '#2a1f2b');
+    pen.rect(Layer.Detail, gx, gy, 28, 6, '#2f6b3a');
+    pen.rect(Layer.Detail, gx + 9, gy, 1, 6, '#1f3d3a');
+    pen.rect(Layer.Detail, gx + 18, gy, 1, 6, '#1f3d3a');
+    // The bubble goes to the high side, as it does in a real one.
+    pen.rect(Layer.Detail, gx + at, gy + 1, 6, 4, '#a6c75a');
+    pen.rect(Layer.Detail, gx + at + 1, gy + 1, 2, 1, '#f1ebdf');
+  }
+}
+
+/** The wind in a lane while its flags stream: streaks that run the way it blows. */
+export function drawWind(pen: FxPen, all: readonly FxFixture[], now: number): void {
+  for (const f of all) {
+    const g = f.open ? FIXTURES[f.kind]?.gust : undefined;
+    if (!g) continue;
+    const down = g.dir === 0 || g.dir === 4;
+    const long = (down ? g.h : g.w) * TILE;
+    const wide = (down ? g.w : g.h) * TILE;
+    const back = g.dir === 0 || g.dir === 6;
+    for (let i = 0; i < Math.ceil((g.w * g.h) / 3); i++) {
+      const run = (now * (0.22 + (i % 3) * 0.05) + i * 71) % long;
+      const along = back ? long - run : run;
+      const across = (i * 29 + 5) % wide;
+      const x = f.tx * TILE + (down ? across : along);
+      const y = f.ty * TILE + (down ? along : across);
+      pen.rect(Layer.Overhead, x, y, down ? 1 : 10, down ? 10 : 1, '#e4f0f2', 0.45);
+    }
+  }
+}
+
 const BEAM = { glow: '#ffe9a8', core: '#fffbe6' } as const;
 
 /** Beams of light, a little above the floor, with motes drifting along them. */
@@ -258,6 +319,7 @@ export function drawDungeonFloor(
   now: number,
 ): void {
   drawFloods(pen, fixtures, now);
+  drawDecks(pen, fixtures, now);
   drawStuds(pen, room, fixtures);
 }
 
@@ -309,4 +371,34 @@ export function drawDarkness(
     band(at.x - a, at.y + r, a - b, 2, 0.55);
     band(at.x + b, at.y + r, a - b, 2, 0.55);
   }
+}
+
+/**
+ * Whether someone knows the ways out of a room in the dark: the Deep Delver's gift (POW-M8-09D), by
+ * the name of its mod, so it reads the same in a build that has no such Path yet.
+ */
+export const knowsExits = (mods: readonly { stat: string; add?: number }[]): boolean =>
+  mods.some((m) => m.stat === 'darkRoomExits' && (m.add ?? 0) > 0);
+
+/** A way out of a dark room, for someone who knows where it is: a cold gleam round its sill. */
+export function drawExit(pen: FxPen, f: Pick<FxFixture, 'tx' | 'ty'>, now: number): void {
+  const x = f.tx * TILE;
+  const y = f.ty * TILE;
+  const k = 0.6 + 0.15 * Math.sin(now / 700 + f.tx);
+  pen.light(Layer.Overhead, x + 8, y + 8, 12, '#1c4a6a', k);
+  for (const [rx, ry, w, h] of [
+    [x + 2, y + 1, 12, 1],
+    [x + 2, y + 1, 1, 14],
+    [x + 13, y + 1, 1, 14],
+  ] as const)
+    pen.rect(Layer.Overhead, rx, ry, w, h, '#8fd6e8', k);
+}
+
+/** The wick of an unlit lamp, seen across a dark room: a thing to walk to. */
+export function drawSpark(pen: FxPen, f: Pick<FxFixture, 'tx' | 'ty'>, now: number): void {
+  const x = f.tx * TILE + 8;
+  const y = f.ty * TILE + 5;
+  const k = 0.75 + 0.25 * Math.sin(now / 260 + f.tx);
+  pen.light(Layer.Overhead, x, y, 9, '#8a4a1c', 0.55 * k);
+  pen.rect(Layer.Overhead, x - 1, y - 1, 2, 2, '#ffd96a', k);
 }

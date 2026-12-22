@@ -1,0 +1,1743 @@
+{
+  "dawnmeadow": {
+    "dungeon.rootway": {
+      "r1": {
+        "o": [130, 386],
+        "size": [16, 10],
+        "objects": [
+          ["rw_e0a", 14, 4],
+          ["rw_e8b", 3, 8],
+          ["rw_e10b", 12, 8],
+          ["rootway_exit", 8, 8]
+        ]
+      },
+      "r2": {
+        "o": [162, 386],
+        "size": [14, 10],
+        "objects": [
+          ["rw_e0b", 1, 4],
+          ["rw_e1a", 12, 1],
+          ["rw_e2a", 12, 8]
+        ]
+      },
+      "r3a": {
+        "o": [194, 386],
+        "size": [18, 12],
+        "objects": [
+          ["rw_e1b", 1, 10],
+          ["rw_e3a", 16, 1]
+        ]
+      },
+      "r3b": {
+        "o": [162, 418],
+        "size": [18, 7],
+        "objects": [
+          ["satchel", 12, 5],
+          ["chest_manual_hide", 15, 5],
+          ["rw_e2b", 1, 5],
+          ["rw_e4a", 16, 1]
+        ]
+      },
+      "r4": {
+        "o": [194, 418],
+        "size": [20, 12],
+        "objects": [
+          ["torch", 10, 2],
+          ["rw_e3b", 1, 1],
+          ["rw_e4b", 1, 10],
+          ["rw_e5a", 18, 10]
+        ]
+      },
+      "r5": {
+        "o": [194, 450],
+        "size": [16, 14],
+        "objects": [
+          ["rw_arena_door", 3, 3],
+          ["rw_arena_door", 4, 3],
+          ["rw_arena_door", 5, 3],
+          ["rw_arena_door", 6, 3],
+          ["rw_arena_door", 7, 3],
+          ["rw_arena_door", 8, 3],
+          ["rw_arena_door", 9, 3],
+          ["rw_arena_door", 10, 3],
+          ["rw_arena_door", 11, 3],
+          ["rw_arena_door", 12, 3],
+          ["rw_arena", 8, 6],
+          ["rw_e5b", 1, 1],
+          ["rw_e6a", 14, 12]
+        ]
+      },
+      "r6": {
+        "o": [162, 450],
+        "size": [16, 12],
+        "objects": [
+          ["rw_stump_a", 4, 4],
+          ["rw_stump_b", 4, 7],
+          ["rw_plate_a", 10, 4],
+          ["rw_plate_b", 10, 7],
+          ["rw_gate_a", 13, 5],
+          ["rw_gate_b", 13, 6],
+          ["reset_post", 3, 10],
+          ["rw_chest_key", 14, 5],
+          ["rw_e6b", 1, 10],
+          ["rw_e7a", 1, 1]
+        ]
+      },
+      "r7": {
+        "o": [130, 418],
+        "size": [16, 10],
+        "objects": [
+          ["rw_door_den", 8, 3],
+          ["wall_heavy", 14, 3],
+          ["rest_point", 8, 5],
+          ["rw_e7b", 14, 8],
+          ["rw_e8a", 1, 8],
+          ["rw_e9a", 8, 1],
+          ["rw_e11a", 14, 1]
+        ]
+      },
+      "r8": {
+        "o": [130, 450],
+        "size": [20, 14],
+        "objects": [
+          ["rw_chest_den", 18, 2],
+          ["rw_e9b", 1, 12],
+          ["rw_e10a", 18, 12]
+        ]
+      },
+      "r9": {
+        "o": [130, 482],
+        "size": [12, 8],
+        "objects": [
+          ["chest_manual_palm", 8, 2],
+          ["rw_chest_heart", 10, 2],
+          ["rw_e11b", 1, 6]
+        ]
+      }
+    },
+    "dungeon.undermill": {
+      "u1": {
+        "o": [290, 386],
+        "size": [16, 10],
+        "objects": [
+          ["um_e0a", 14, 4],
+          ["um_e4b", 8, 8],
+          ["um_exit", 8, 8]
+        ]
+      },
+      "u2": {
+        "o": [322, 386],
+        "size": [18, 12],
+        "objects": [
+          ["um_sluice_a", 9, 2],
+          ["um_gate_low_a", 14, 5],
+          ["um_gate_low_a", 14, 6],
+          ["um_gate_high_a", 5, 5],
+          ["um_gate_high_a", 5, 6],
+          ["um_chest_a", 2, 5],
+          ["um_basin", 8, 9],
+          ["um_e0b", 1, 4],
+          ["um_e1a", 16, 5]
+        ]
+      },
+      "u3": {
+        "o": [354, 386],
+        "size": [18, 12],
+        "objects": [
+          ["um_sluice_b", 4, 3],
+          ["um_gate_low_b", 10, 5],
+          ["um_gate_low_b", 10, 6],
+          ["um_seep_wall", 5, 2],
+          ["um_e1b", 1, 5],
+          ["um_e2a", 12, 5],
+          ["um_e5a", 5, 1]
+        ]
+      },
+      "u4": {
+        "o": [290, 418],
+        "size": [14, 10],
+        "objects": [
+          ["um_chest_key", 6, 3],
+          ["rest_point", 7, 6],
+          ["um_e2b", 1, 4],
+          ["um_e3a", 7, 8]
+        ]
+      },
+      "u5": {
+        "o": [322, 418],
+        "size": [22, 14],
+        "objects": [
+          ["um_sluice_c", 3, 2],
+          ["um_sluice_d", 18, 2],
+          ["um_chest_den", 19, 11],
+          ["um_e3b", 10, 1],
+          ["um_e4a", 20, 12]
+        ]
+      },
+      "u6": {
+        "o": [354, 418],
+        "size": [12, 8],
+        "objects": [
+          ["um_chest_cistern", 6, 3],
+          ["chest_firebrick", 3, 5],
+          ["um_e5b", 5, 1]
+        ]
+      }
+    },
+    "dungeon.deeps": {
+      "d1": {
+        "o": [2, 386],
+        "size": [16, 10],
+        "objects": [
+          ["sd_e0a", 14, 4],
+          ["sd_e4b", 8, 8],
+          ["sd_exit", 8, 8]
+        ]
+      },
+      "d2": {
+        "o": [34, 386],
+        "size": [18, 12],
+        "objects": [
+          ["sd_cart_a", 4, 4],
+          ["sd_cart_b", 4, 7],
+          ["sd_plate_a", 10, 4],
+          ["sd_plate_b", 10, 7],
+          ["sd_gate_a", 13, 5],
+          ["sd_gate_b", 13, 6],
+          ["reset_post", 3, 10],
+          ["sd_e0b", 1, 4],
+          ["sd_e1a", 16, 5]
+        ]
+      },
+      "d3": {
+        "o": [66, 386],
+        "size": [18, 12],
+        "objects": [
+          ["sd_plate_c", 4, 5],
+          ["sd_gate_c", 12, 5],
+          ["sd_gate_c", 12, 6],
+          ["sd_vein_switch", 8, 2],
+          ["sd_vein_gate", 8, 8],
+          ["sd_e1b", 1, 5],
+          ["sd_e2a", 15, 5],
+          ["sd_e5a", 8, 10]
+        ]
+      },
+      "d4": {
+        "o": [98, 386],
+        "size": [14, 10],
+        "objects": [
+          ["sd_chest_key", 6, 3],
+          ["rest_point", 7, 6],
+          ["sd_e2b", 1, 4],
+          ["sd_e3a", 7, 8]
+        ]
+      },
+      "d5": {
+        "o": [2, 418],
+        "size": [22, 14],
+        "objects": [
+          ["sd_gear_jam", 18, 2],
+          ["sd_chest_den", 19, 11],
+          ["sd_e3b", 10, 1],
+          ["sd_e4a", 20, 12]
+        ]
+      },
+      "d6": {
+        "o": [34, 418],
+        "size": [12, 8],
+        "objects": [
+          ["sd_chest_vein", 6, 3],
+          ["chest_firebrick", 3, 5],
+          ["sd_e5b", 5, 1]
+        ]
+      }
+    },
+    "dungeon.thornwall": {
+      "t1": {
+        "o": [2, 450],
+        "size": [16, 10],
+        "objects": [
+          ["tw_e0a", 14, 4],
+          ["tw_exit", 8, 8]
+        ]
+      },
+      "t2": {
+        "o": [34, 450],
+        "size": [18, 12],
+        "objects": [
+          ["tw_vine", 9, 2],
+          ["tw_briar", 9, 5],
+          ["tw_briar", 9, 6],
+          ["tw_e0b", 1, 4],
+          ["tw_e1a", 16, 5]
+        ]
+      },
+      "t3": {
+        "o": [66, 450],
+        "size": [18, 12],
+        "objects": [
+          ["tw_order", 9, 2],
+          ["rest_point", 14, 9],
+          ["tw_e1b", 1, 5],
+          ["tw_e2a", 16, 10],
+          ["tw_e3a", 9, 10]
+        ]
+      },
+      "t4": {
+        "o": [98, 450],
+        "size": [18, 12],
+        "objects": [
+          ["tw_ledge", 1, 8],
+          ["tw_ledge", 2, 8],
+          ["tw_ledge", 3, 8],
+          ["tw_ledge", 4, 8],
+          ["tw_ledge", 5, 8],
+          ["tw_ledge", 6, 8],
+          ["tw_ledge", 7, 8],
+          ["tw_ledge", 8, 8],
+          ["tw_ledge", 9, 8],
+          ["tw_ledge", 10, 8],
+          ["tw_ledge", 11, 8],
+          ["tw_ledge", 12, 8],
+          ["tw_ledge", 13, 8],
+          ["tw_ledge", 14, 8],
+          ["tw_ledge", 15, 8],
+          ["tw_ledge", 16, 8],
+          ["tw_ledge", 1, 5],
+          ["tw_ledge", 2, 5],
+          ["tw_ledge", 3, 5],
+          ["tw_ledge", 4, 5],
+          ["tw_ledge", 5, 5],
+          ["tw_ledge", 6, 5],
+          ["tw_ledge", 7, 5],
+          ["tw_ledge", 8, 5],
+          ["tw_ledge", 9, 5],
+          ["tw_ledge", 10, 5],
+          ["tw_ledge", 11, 5],
+          ["tw_ledge", 12, 5],
+          ["tw_ledge", 13, 5],
+          ["tw_ledge", 14, 5],
+          ["tw_ledge", 15, 5],
+          ["tw_ledge", 16, 5],
+          ["tw_bell_1", 4, 2],
+          ["tw_bell_2", 9, 2],
+          ["tw_bell_3", 14, 2],
+          ["tw_e2b", 9, 10]
+        ]
+      },
+      "t5": {
+        "o": [2, 482],
+        "size": [22, 14],
+        "objects": [
+          ["tw_bloom", 17, 10],
+          ["tw_root", 11, 11],
+          ["tw_chest_grove", 19, 2],
+          ["tw_e3b", 10, 1],
+          ["tw_e4a", 20, 12]
+        ]
+      },
+      "t6": {
+        "o": [34, 482],
+        "size": [12, 8],
+        "objects": [
+          ["tw_e4b", 1, 4],
+          ["tw_out", 5, 4]
+        ]
+      },
+      "t7": {
+        "o": [66, 482],
+        "size": [12, 8],
+        "objects": [
+          ["tw_chest_keep", 6, 3],
+          ["tw_keep", 1, 3]
+        ]
+      }
+    },
+    "dungeon.m1": {
+      "c1": {
+        "o": [226, 386],
+        "size": [14, 10],
+        "objects": [
+          ["m1_blk_a", 3, 3],
+          ["m1_blk_b", 3, 6],
+          ["m1_plate_a", 8, 3],
+          ["m1_plate_b", 8, 6],
+          ["m1_gate_a", 10, 4],
+          ["m1_gate_b", 10, 5],
+          ["reset_post", 2, 8],
+          ["m1_e0a", 12, 4],
+          ["m1_exit", 7, 8]
+        ]
+      },
+      "c2": {
+        "o": [242, 386],
+        "size": [12, 8],
+        "objects": [
+          ["chest_manual_road_songs", 6, 3],
+          ["m1_chest", 9, 3],
+          ["m1_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.m2": {
+      "s1": {
+        "o": [258, 386],
+        "size": [14, 10],
+        "objects": [
+          ["m2_e0a", 12, 4],
+          ["m2_exit", 7, 8]
+        ]
+      },
+      "s2": {
+        "o": [274, 386],
+        "size": [14, 10],
+        "objects": [
+          ["m2_chest", 3, 6],
+          ["m2_e0b", 1, 4],
+          ["m2_e1a", 7, 8]
+        ]
+      },
+      "s3": {
+        "o": [274, 402],
+        "size": [10, 8],
+        "objects": [
+          ["rest_point", 5, 3],
+          ["m2_e1b", 4, 1],
+          ["m2_back", 1, 3]
+        ]
+      }
+    },
+    "dungeon.m3": {
+      "f1": {
+        "o": [226, 402],
+        "size": [12, 10],
+        "objects": [
+          ["m3_e0a", 10, 1],
+          ["m3_exit", 5, 8]
+        ]
+      },
+      "f2": {
+        "o": [226, 418],
+        "size": [12, 10],
+        "objects": [
+          ["m3_bolt", 6, 7],
+          ["m3_e0b", 10, 8],
+          ["m3_e1a", 1, 1]
+        ]
+      },
+      "f3": {
+        "o": [226, 434],
+        "size": [12, 8],
+        "objects": [
+          ["m3_chest", 5, 3],
+          ["rest_point", 8, 5],
+          ["m3_e1b", 1, 6]
+        ]
+      }
+    },
+    "dungeon.m4": {
+      "cv1": {
+        "o": [226, 466],
+        "size": [14, 10],
+        "objects": [
+          ["m4_tide_gate", 10, 4],
+          ["m4_e0a", 12, 4],
+          ["m4_exit", 7, 8]
+        ]
+      },
+      "cv2": {
+        "o": [242, 466],
+        "size": [12, 10],
+        "objects": [
+          ["m4_chest", 6, 3],
+          ["m4_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.m5": {
+      "k1": {
+        "o": [242, 402],
+        "size": [14, 10],
+        "objects": [
+          ["torch", 7, 2],
+          ["m5_e0a", 11, 8],
+          ["m5_exit", 7, 8]
+        ]
+      },
+      "k2": {
+        "o": [242, 418],
+        "size": [12, 10],
+        "objects": [
+          ["m5_chest", 6, 7],
+          ["m5_e0b", 10, 1]
+        ]
+      }
+    },
+    "dungeon.m6": {
+      "h1": {
+        "o": [258, 402],
+        "size": [14, 10],
+        "objects": [
+          ["m6_e0a", 2, 1],
+          ["m6_exit", 7, 8]
+        ]
+      },
+      "h2": {
+        "o": [258, 418],
+        "size": [14, 10],
+        "objects": [
+          ["m6_e0b", 2, 8],
+          ["m6_e1a", 12, 1]
+        ]
+      },
+      "h3": {
+        "o": [258, 434],
+        "size": [12, 8],
+        "objects": [
+          ["m6_chest", 6, 3],
+          ["m6_e1b", 10, 6]
+        ]
+      }
+    },
+    "dungeon.m7": {
+      "p1": {
+        "o": [274, 418],
+        "size": [14, 10],
+        "objects": [
+          ["m7_e0a", 7, 3],
+          ["m7_e2b", 12, 5],
+          ["m7_exit", 7, 8]
+        ]
+      },
+      "p2": {
+        "o": [274, 434],
+        "size": [14, 10],
+        "objects": [
+          ["m7_e0b", 7, 3],
+          ["m7_e1a", 10, 6]
+        ]
+      },
+      "p3": {
+        "o": [274, 450],
+        "size": [12, 10],
+        "objects": [
+          ["m7_chest", 5, 3],
+          ["m7_e1b", 6, 3],
+          ["m7_e2a", 1, 8]
+        ]
+      }
+    },
+    "dungeon.m8": {
+      "kn1": {
+        "o": [274, 466],
+        "size": [14, 10],
+        "objects": [
+          ["m8_vent", 6, 5],
+          ["m8_vent", 9, 4],
+          ["m8_e0a", 12, 4],
+          ["m8_exit", 7, 8]
+        ]
+      },
+      "kn2": {
+        "o": [226, 482],
+        "size": [14, 10],
+        "objects": [
+          ["m8_vent", 5, 3],
+          ["m8_vent", 8, 5],
+          ["m8_chest", 11, 7],
+          ["m8_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.m9": {
+      "w1": {
+        "o": [242, 482],
+        "size": [14, 10],
+        "objects": [
+          ["m9_note_a", 3, 3],
+          ["m9_e0a", 12, 4],
+          ["m9_exit", 7, 8]
+        ]
+      },
+      "w2": {
+        "o": [258, 482],
+        "size": [12, 10],
+        "objects": [
+          ["m9_note_b", 3, 3],
+          ["m9_note_c", 9, 3],
+          ["m9_e0b", 1, 4],
+          ["m9_e1a", 10, 6]
+        ]
+      },
+      "w3": {
+        "o": [274, 482],
+        "size": [10, 8],
+        "objects": [
+          ["m9_chest", 5, 3],
+          ["m9_note_d", 3, 3],
+          ["m9_e1b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.m10": {
+      "b1": {
+        "o": [242, 434],
+        "size": [14, 10],
+        "objects": [
+          ["m10_e0a", 12, 4],
+          ["m10_exit", 7, 8]
+        ]
+      },
+      "b2": {
+        "o": [226, 450],
+        "size": [12, 10],
+        "objects": [
+          ["m10_urn", 6, 4],
+          ["m10_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.m11": {
+      "v1": {
+        "o": [242, 450],
+        "size": [14, 10],
+        "objects": [
+          ["m11_e0a", 12, 4],
+          ["m11_exit", 7, 8]
+        ]
+      },
+      "v2": {
+        "o": [258, 450],
+        "size": [12, 10],
+        "objects": [
+          ["m11_chest", 6, 6],
+          ["m11_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.m12": {
+      "l1": {
+        "o": [226, 498],
+        "size": [12, 10],
+        "objects": [
+          ["m12_e0a", 10, 1],
+          ["m12_exit", 5, 8]
+        ]
+      },
+      "l2": {
+        "o": [242, 498],
+        "size": [12, 10],
+        "objects": [
+          ["torch", 6, 2],
+          ["m12_chest", 9, 6],
+          ["m12_e0b", 10, 8]
+        ]
+      }
+    }
+  },
+  "whisperwood": {
+    "dungeon.wending": {
+      "w1": {
+        "o": [2, 386],
+        "size": [18, 12],
+        "objects": [
+          ["rest_point", 3, 9],
+          ["wd_e0a", 16, 5],
+          ["wd_exit", 9, 9]
+        ]
+      },
+      "w2": {
+        "o": [34, 386],
+        "size": [20, 14],
+        "objects": [
+          ["wd_e0b", 1, 5],
+          ["wd_e1a", 18, 4],
+          ["wd_e2a", 10, 12]
+        ]
+      },
+      "w3": {
+        "o": [66, 386],
+        "size": [20, 14],
+        "objects": [
+          ["wd_fog_low", 12, 3],
+          ["wd_fog_high", 12, 10],
+          ["wd_fog_high", 16, 4],
+          ["wd_e1b", 1, 4],
+          ["wd_e3a", 5, 12],
+          ["wd_e4a", 18, 7],
+          ["wd_e5a", 17, 1]
+        ]
+      },
+      "w4": {
+        "o": [34, 418],
+        "size": [20, 14],
+        "objects": [
+          ["rest_point", 10, 6],
+          ["wd_chest_hall", 3, 11],
+          ["wd_e2b", 10, 1],
+          ["wd_e3b", 18, 6]
+        ]
+      },
+      "w5": {
+        "o": [66, 418],
+        "size": [22, 16],
+        "objects": [
+          ["wd_brazier", 3, 3],
+          ["wd_brazier", 18, 3],
+          ["wd_brazier", 3, 12],
+          ["wd_brazier", 18, 12],
+          ["wd_chest_boss", 11, 13],
+          ["wd_e4b", 1, 7]
+        ]
+      },
+      "w6": {
+        "o": [98, 386],
+        "size": [14, 10],
+        "objects": [
+          ["wd_chest_secret", 7, 3],
+          ["wd_e5b", 7, 8]
+        ]
+      }
+    },
+    "dungeon.spinners_deep": {
+      "s1": {
+        "o": [130, 386],
+        "size": [18, 12],
+        "objects": [
+          ["sp_e0a", 16, 5],
+          ["sp_e2a", 9, 1],
+          ["sp_exit", 9, 9]
+        ]
+      },
+      "s2": {
+        "o": [162, 386],
+        "size": [20, 14],
+        "objects": [
+          ["sp_web", 10, 5],
+          ["sp_web", 10, 6],
+          ["sp_web", 10, 7],
+          ["sp_e0b", 1, 6],
+          ["sp_e1a", 18, 6]
+        ]
+      },
+      "s3": {
+        "o": [194, 386],
+        "size": [20, 14],
+        "objects": [
+          ["sp_silk", 10, 3],
+          ["sp_rope", 15, 9],
+          ["rest_point", 4, 11],
+          ["sp_e1b", 1, 6],
+          ["sp_e2b", 10, 12],
+          ["sp_e3a", 16, 12],
+          ["sp_e4a", 18, 4]
+        ]
+      },
+      "s4": {
+        "o": [194, 418],
+        "size": [16, 10],
+        "objects": [
+          ["sp_chest_gallery", 8, 3],
+          ["sp_e3b", 8, 1]
+        ]
+      },
+      "s5": {
+        "o": [130, 418],
+        "size": [22, 16],
+        "objects": [
+          ["sp_anchor_a", 3, 3],
+          ["sp_anchor_b", 18, 3],
+          ["sp_chest_boss", 4, 13],
+          ["sp_e4b", 20, 8],
+          ["sp_e5a", 11, 14]
+        ]
+      },
+      "s6": {
+        "o": [162, 418],
+        "size": [12, 8],
+        "objects": [
+          ["sp_cocoon_gate", 5, 4],
+          ["sp_cocoon", 9, 5],
+          ["sp_chest_vault", 5, 2],
+          ["sp_e5b", 6, 6]
+        ]
+      }
+    },
+    "dungeon.hollow_oak": {
+      "h1": {
+        "o": [226, 386],
+        "size": [18, 12],
+        "objects": [
+          ["ho_e0a", 9, 1],
+          ["ho_e5b", 16, 5],
+          ["ho_exit", 9, 9]
+        ]
+      },
+      "h2": {
+        "o": [258, 386],
+        "size": [20, 14],
+        "objects": [
+          ["ho_bridge_a", 10, 6],
+          ["ho_target_a", 6, 2],
+          ["ho_e0b", 9, 12],
+          ["ho_e1a", 18, 6],
+          ["ho_e2b", 14, 1]
+        ]
+      },
+      "h3": {
+        "o": [290, 386],
+        "size": [20, 14],
+        "objects": [
+          ["ho_ladder_b", 9, 7],
+          ["ho_target_b", 14, 10],
+          ["rest_point", 3, 11],
+          ["ho_e1b", 9, 12],
+          ["ho_e2a", 1, 3],
+          ["ho_e3a", 9, 1]
+        ]
+      },
+      "h4": {
+        "o": [258, 418],
+        "size": [22, 16],
+        "objects": [
+          ["ho_perch", 4, 4],
+          ["ho_perch", 17, 4],
+          ["ho_lip", 11, 2],
+          ["ho_chest_boss", 18, 13],
+          ["ho_e3b", 11, 14],
+          ["ho_e4a", 11, 1]
+        ]
+      },
+      "h5": {
+        "o": [290, 418],
+        "size": [14, 10],
+        "objects": [
+          ["ho_chest_heart", 7, 3],
+          ["ho_e4b", 7, 1],
+          ["ho_e5a", 1, 5]
+        ]
+      }
+    },
+    "dungeon.greywater": {
+      "g1": {
+        "o": [2, 450],
+        "size": [20, 12],
+        "objects": [
+          ["gc_lantern_1", 10, 3],
+          ["gc_e0a", 18, 6],
+          ["gc_exit", 10, 9]
+        ]
+      },
+      "g2": {
+        "o": [34, 450],
+        "size": [20, 12],
+        "objects": [
+          ["gc_lantern_2", 10, 3],
+          ["gc_e0b", 1, 6],
+          ["gc_e1a", 18, 6]
+        ]
+      },
+      "g3": {
+        "o": [66, 450],
+        "size": [20, 12],
+        "objects": [
+          ["gc_lantern_3", 10, 3],
+          ["rest_point", 3, 9],
+          ["gc_e1b", 1, 6],
+          ["gc_e2a", 18, 6]
+        ]
+      },
+      "g4": {
+        "o": [98, 450],
+        "size": [20, 12],
+        "objects": [
+          ["gc_lantern_4", 10, 3],
+          ["gc_e2b", 1, 6],
+          ["gc_e3a", 18, 6]
+        ]
+      },
+      "g5": {
+        "o": [130, 450],
+        "size": [20, 12],
+        "objects": [
+          ["gc_lantern_5", 10, 3],
+          ["gc_e3b", 1, 6],
+          ["gc_e4a", 18, 6]
+        ]
+      },
+      "g6": {
+        "o": [162, 450],
+        "size": [20, 12],
+        "objects": [
+          ["gc_lantern_6", 10, 3],
+          ["rest_point", 16, 9],
+          ["gc_e4b", 1, 6],
+          ["gc_e5a", 18, 6]
+        ]
+      },
+      "g7": {
+        "o": [194, 450],
+        "size": [24, 18],
+        "objects": [
+          ["gc_stone", 12, 3],
+          ["gc_chest_boss", 20, 15],
+          ["gc_e5b", 1, 9],
+          ["gc_e6a", 12, 16]
+        ]
+      },
+      "g8": {
+        "o": [162, 482],
+        "size": [12, 8],
+        "objects": [
+          ["gc_e6b", 6, 1],
+          ["gc_out", 6, 4]
+        ]
+      },
+      "g9": {
+        "o": [194, 482],
+        "size": [12, 8],
+        "objects": [
+          ["gc_chest_toll", 6, 3],
+          ["gc_toll", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm1": {
+      "c1": {
+        "o": [226, 450],
+        "size": [14, 10],
+        "objects": [
+          ["wm1_e0a", 12, 4],
+          ["wm1_exit", 7, 8]
+        ]
+      },
+      "c2": {
+        "o": [242, 450],
+        "size": [12, 8],
+        "objects": [
+          ["wm1_chest", 8, 3],
+          ["wm1_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm2": {
+      "p1": {
+        "o": [258, 450],
+        "size": [14, 10],
+        "objects": [
+          ["wm2_rubble", 4, 4],
+          ["wm2_rubble", 9, 3],
+          ["wm2_prop", 2, 7],
+          ["wm2_e0a", 12, 5],
+          ["wm2_exit", 7, 8]
+        ]
+      },
+      "p2": {
+        "o": [274, 450],
+        "size": [14, 10],
+        "objects": [
+          ["wm2_rubble", 6, 7],
+          ["wm2_gate", 8, 3],
+          ["wm2_chest_side", 4, 2],
+          ["wm2_chest", 11, 7],
+          ["wm2_e0b", 1, 7]
+        ]
+      }
+    },
+    "dungeon.wm3": {
+      "f1": {
+        "o": [290, 450],
+        "size": [12, 10],
+        "objects": [
+          ["wm3_e0a", 10, 1],
+          ["wm3_exit", 5, 8]
+        ]
+      },
+      "f2": {
+        "o": [306, 450],
+        "size": [12, 10],
+        "objects": [
+          ["wm3_e0b", 10, 8],
+          ["wm3_e1a", 1, 1]
+        ]
+      },
+      "f3": {
+        "o": [322, 450],
+        "size": [12, 8],
+        "objects": [
+          ["wm3_chest", 5, 3],
+          ["rest_point", 8, 5],
+          ["wm3_e1b", 1, 6]
+        ]
+      }
+    },
+    "dungeon.wm4": {
+      "b1": {
+        "o": [338, 450],
+        "size": [14, 10],
+        "objects": [
+          ["wm4_water", 10, 4],
+          ["wm4_e0a", 12, 4],
+          ["wm4_exit", 7, 8]
+        ]
+      },
+      "b2": {
+        "o": [354, 450],
+        "size": [12, 10],
+        "objects": [
+          ["wm4_chest", 6, 3],
+          ["wm4_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm5": {
+      "g1": {
+        "o": [370, 450],
+        "size": [14, 10],
+        "objects": [
+          ["torch", 7, 2],
+          ["wm5_spores", 4, 5],
+          ["wm5_e0a", 11, 8],
+          ["wm5_exit", 7, 8]
+        ]
+      },
+      "g2": {
+        "o": [226, 466],
+        "size": [12, 10],
+        "objects": [
+          ["torch", 3, 2],
+          ["wm5_spores", 7, 5],
+          ["wm5_chest", 6, 7],
+          ["wm5_e0b", 10, 1]
+        ]
+      }
+    },
+    "dungeon.wm6": {
+      "m1": {
+        "o": [242, 466],
+        "size": [14, 10],
+        "objects": [
+          ["wm6_e0a", 12, 4],
+          ["wm6_exit", 7, 8]
+        ]
+      },
+      "m2": {
+        "o": [258, 466],
+        "size": [12, 10],
+        "objects": [
+          ["wm6_chest", 8, 6],
+          ["wm6_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm7": {
+      "r1": {
+        "o": [274, 466],
+        "size": [14, 10],
+        "objects": [
+          ["wm7_e0a", 2, 1],
+          ["wm7_exit", 7, 8]
+        ]
+      },
+      "r2": {
+        "o": [290, 466],
+        "size": [14, 10],
+        "objects": [
+          ["wm7_e0b", 2, 8],
+          ["wm7_e1a", 12, 1]
+        ]
+      },
+      "r3": {
+        "o": [306, 466],
+        "size": [12, 8],
+        "objects": [
+          ["wm7_chest", 6, 3],
+          ["wm7_e1b", 10, 6]
+        ]
+      }
+    },
+    "dungeon.wm8": {
+      "t1": {
+        "o": [322, 466],
+        "size": [14, 10],
+        "objects": [
+          ["wm8_tide", 10, 4],
+          ["wm8_e0a", 12, 4],
+          ["wm8_exit", 7, 8]
+        ]
+      },
+      "t2": {
+        "o": [338, 466],
+        "size": [12, 10],
+        "objects": [
+          ["wm8_chest", 8, 6],
+          ["wm8_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm9": {
+      "a1": {
+        "o": [354, 466],
+        "size": [14, 10],
+        "objects": [
+          ["wm9_note_a", 3, 3],
+          ["wm9_e0a", 12, 4],
+          ["wm9_exit", 7, 8]
+        ]
+      },
+      "a2": {
+        "o": [370, 466],
+        "size": [12, 10],
+        "objects": [
+          ["wm9_note_b", 3, 3],
+          ["wm9_note_c", 9, 3],
+          ["wm9_e0b", 1, 4],
+          ["wm9_e1a", 10, 6]
+        ]
+      },
+      "a3": {
+        "o": [226, 482],
+        "size": [10, 8],
+        "objects": [
+          ["wm9_chest", 5, 3],
+          ["wm9_book", 3, 3],
+          ["wm9_e1b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm10": {
+      "d1": {
+        "o": [242, 482],
+        "size": [14, 10],
+        "objects": [
+          ["wm10_e0a", 12, 4],
+          ["wm10_exit", 7, 8]
+        ]
+      },
+      "d2": {
+        "o": [258, 482],
+        "size": [12, 10],
+        "objects": [
+          ["wm10_grave", 6, 5],
+          ["wm10_chest", 6, 2],
+          ["wm10_e0b", 1, 7]
+        ]
+      }
+    },
+    "dungeon.wm11": {
+      "n1": {
+        "o": [274, 482],
+        "size": [14, 10],
+        "objects": [
+          ["wm11_e0a", 12, 4],
+          ["wm11_exit", 7, 8]
+        ]
+      },
+      "n2": {
+        "o": [290, 482],
+        "size": [12, 10],
+        "objects": [
+          ["wm11_chest", 6, 7],
+          ["wm11_e0b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.wm12": {
+      "l1": {
+        "o": [306, 482],
+        "size": [12, 10],
+        "objects": [
+          ["wm12_e0a", 10, 1],
+          ["wm12_exit", 5, 8]
+        ]
+      },
+      "l2": {
+        "o": [322, 482],
+        "size": [12, 10],
+        "objects": [
+          ["wm12_rung", 1, 6],
+          ["wm12_rung", 2, 6],
+          ["wm12_rung", 3, 6],
+          ["wm12_rung", 4, 6],
+          ["wm12_rung", 5, 6],
+          ["wm12_rung", 6, 6],
+          ["wm12_rung", 7, 6],
+          ["wm12_rung", 8, 6],
+          ["wm12_rung", 9, 6],
+          ["wm12_rung", 10, 6],
+          ["wm12_rung", 1, 3],
+          ["wm12_rung", 2, 3],
+          ["wm12_rung", 3, 3],
+          ["wm12_rung", 4, 3],
+          ["wm12_rung", 5, 3],
+          ["wm12_rung", 6, 3],
+          ["wm12_rung", 7, 3],
+          ["wm12_rung", 8, 3],
+          ["wm12_rung", 9, 3],
+          ["wm12_rung", 10, 3],
+          ["wm12_e0b", 5, 8],
+          ["wm12_e1a", 5, 1]
+        ]
+      },
+      "l3": {
+        "o": [338, 482],
+        "size": [12, 8],
+        "objects": [
+          ["wm12_chest", 6, 3],
+          ["rest_point", 9, 5],
+          ["wm12_e1b", 6, 6]
+        ]
+      }
+    }
+  },
+  "saltreach": {
+    "dungeon.tidewell": {
+      "t1": {
+        "o": [2, 386],
+        "size": [20, 14],
+        "objects": [
+          ["rest_point", 4, 10],
+          ["tdw_e0a", 18, 6],
+          ["tdw_exit", 10, 1]
+        ]
+      },
+      "t2": {
+        "o": [34, 386],
+        "size": [24, 14],
+        "objects": [
+          ["tdw_sluice", 11, 3],
+          ["tdw_e0b", 1, 6],
+          ["tdw_e1a", 22, 6]
+        ]
+      },
+      "t3": {
+        "o": [66, 386],
+        "size": [22, 14],
+        "objects": [
+          ["tdw_gate_low", 16, 9],
+          ["tdw_gate_lowest", 17, 4],
+          ["rest_point", 4, 7],
+          ["tdw_e1b", 1, 6],
+          ["tdw_e2a", 5, 12],
+          ["tdw_e3a", 16, 12],
+          ["tdw_e6a", 20, 4]
+        ]
+      },
+      "t4": {
+        "o": [66, 418],
+        "size": [24, 16],
+        "objects": [
+          ["tdw_gate_high", 18, 7],
+          ["tdw_chest_sump", 6, 12],
+          ["tdw_e2b", 5, 1],
+          ["tdw_e4a", 1, 12],
+          ["tdw_e5a", 22, 7]
+        ]
+      },
+      "t5": {
+        "o": [98, 418],
+        "size": [14, 10],
+        "objects": [
+          ["tdw_chest_vault", 7, 3],
+          ["tdw_e5b", 1, 4]
+        ]
+      },
+      "t6": {
+        "o": [34, 418],
+        "size": [26, 18],
+        "objects": [
+          ["tdw_chest_boss", 13, 15],
+          ["tdw_e3b", 13, 1],
+          ["tdw_e4b", 24, 12]
+        ]
+      },
+      "t7": {
+        "o": [98, 386],
+        "size": [14, 10],
+        "objects": [
+          ["tdw_chest_secret", 7, 3],
+          ["tdw_e6b", 1, 4]
+        ]
+      }
+    },
+    "dungeon.merrow": {
+      "m1": {
+        "o": [2, 450],
+        "size": [20, 12],
+        "objects": [
+          ["rest_point", 4, 8],
+          ["mr_e0a", 18, 5],
+          ["mr_e3a", 10, 10],
+          ["mr_exit", 10, 1]
+        ]
+      },
+      "m2": {
+        "o": [34, 450],
+        "size": [16, 9],
+        "objects": [
+          ["mr_deck_a", 1, 1],
+          ["mr_barrel_a", 8, 4],
+          ["mr_plate_a", 12, 4],
+          ["reset_post", 3, 6],
+          ["mr_line_a", 3, 1],
+          ["mr_gate_a", 13, 1],
+          ["mr_e0b", 1, 4],
+          ["mr_e1a", 14, 1]
+        ]
+      },
+      "m3": {
+        "o": [66, 450],
+        "size": [22, 12],
+        "objects": [
+          ["mr_deck_b", 1, 1],
+          ["mr_barrel_b", 4, 5],
+          ["mr_plate_b1", 1, 5],
+          ["reset_post", 3, 9],
+          ["mr_plate_b2", 16, 5],
+          ["mr_line_b1", 3, 1],
+          ["mr_line_b2", 14, 1],
+          ["mr_gate_b1", 17, 2],
+          ["mr_gate_b2", 19, 2],
+          ["mr_e1b", 1, 6],
+          ["mr_e2a", 20, 2]
+        ]
+      },
+      "m4": {
+        "o": [66, 482],
+        "size": [26, 16],
+        "objects": [
+          ["mr_deck_c", 1, 1],
+          ["mr_line_c1", 4, 1],
+          ["mr_line_c2", 8, 1],
+          ["mr_line_c3", 16, 1],
+          ["mr_line_c4", 20, 1],
+          ["mr_chest_boss", 12, 13],
+          ["mr_e2b", 1, 6]
+        ]
+      },
+      "m5": {
+        "o": [2, 482],
+        "size": [20, 12],
+        "objects": [
+          ["mr_deck_d", 1, 1],
+          ["mr_barrel_c", 4, 5],
+          ["mr_plate_c", 14, 5],
+          ["reset_post", 3, 9],
+          ["mr_stow_a", 4, 1],
+          ["mr_stow_b", 6, 1],
+          ["mr_gate_c", 15, 2],
+          ["mr_chest_secret", 17, 2],
+          ["mr_e3b", 10, 1]
+        ]
+      }
+    },
+    "dungeon.stacks": {
+      "k1": {
+        "o": [2, 514],
+        "size": [20, 12],
+        "objects": [
+          ["rest_point", 4, 8],
+          ["sk_e0a", 18, 5],
+          ["sk_exit", 10, 1]
+        ]
+      },
+      "k2": {
+        "o": [34, 514],
+        "size": [30, 10],
+        "objects": [
+          ["sk_gust_a", 2, 3],
+          ["sk_windbreak", 8, 3],
+          ["sk_windbreak", 8, 4],
+          ["sk_windbreak", 16, 5],
+          ["sk_windbreak", 16, 6],
+          ["sk_windbreak", 23, 3],
+          ["sk_windbreak", 23, 4],
+          ["sk_e0b", 1, 5],
+          ["sk_e1a", 28, 5]
+        ]
+      },
+      "k3": {
+        "o": [66, 514],
+        "size": [26, 10],
+        "objects": [
+          ["sk_cross_a", 9, 4],
+          ["sk_cross_b", 9, 5],
+          ["rest_point", 4, 7],
+          ["sk_e1b", 1, 5],
+          ["sk_e2a", 24, 5]
+        ]
+      },
+      "k4": {
+        "o": [98, 514],
+        "size": [26, 14],
+        "objects": [
+          ["sk_nest_a", 5, 3],
+          ["sk_nest_b", 13, 8],
+          ["sk_nest_c", 20, 3],
+          ["sk_gust_b", 12, 11],
+          ["sk_e2b", 1, 6],
+          ["sk_e3a", 24, 12]
+        ]
+      },
+      "k5": {
+        "o": [2, 546],
+        "size": [28, 18],
+        "objects": [
+          ["sk_gust_c", 3, 3],
+          ["sk_chest_boss", 3, 13],
+          ["sk_storm_door", 14, 15],
+          ["sk_e3b", 14, 1],
+          ["sk_e4a", 14, 16]
+        ]
+      },
+      "k6": {
+        "o": [34, 546],
+        "size": [16, 10],
+        "objects": [
+          ["sk_chest_secret", 8, 3],
+          ["sk_e4b", 8, 1]
+        ]
+      }
+    },
+    "dungeon.wyrmstair": {
+      "w1": {
+        "o": [2, 578],
+        "size": [28, 16],
+        "objects": [
+          ["wy_pool", 14, 5],
+          ["rest_point", 4, 12],
+          ["wy_e0a", 26, 8],
+          ["wy_exit", 4, 1]
+        ]
+      },
+      "w2": {
+        "o": [34, 578],
+        "size": [30, 14],
+        "objects": [
+          ["wy_e0b", 1, 2],
+          ["wy_e1a", 28, 11]
+        ]
+      },
+      "w3": {
+        "o": [66, 578],
+        "size": [26, 12],
+        "objects": [
+          ["wy_coil_g1", 8, 3],
+          ["wy_coil_g2", 8, 4],
+          ["wy_coil_g3", 17, 7],
+          ["wy_coil_g4", 17, 8],
+          ["rest_point", 4, 9],
+          ["wy_e1b", 1, 5],
+          ["wy_e2a", 14, 10]
+        ]
+      },
+      "w4": {
+        "o": [2, 610],
+        "size": [30, 20],
+        "objects": [
+          ["wy_coil_a1", 3, 5],
+          ["wy_coil_a2", 3, 6],
+          ["wy_coil_a3", 3, 7],
+          ["wy_coil_b1", 3, 12],
+          ["wy_coil_b2", 3, 13],
+          ["wy_coil_b3", 3, 14],
+          ["wy_chest_boss", 26, 17],
+          ["wy_e2b", 15, 1],
+          ["wy_e3a", 28, 10]
+        ]
+      },
+      "w5": {
+        "o": [34, 610],
+        "size": [20, 12],
+        "objects": [
+          ["wy_yard_gate_a", 9, 6],
+          ["wy_yard_gate_b", 10, 6],
+          ["rest_point", 4, 9],
+          ["wy_e3b", 1, 8],
+          ["wy_yard", 9, 1]
+        ]
+      },
+      "w6": {
+        "o": [66, 610],
+        "size": [16, 10],
+        "objects": [
+          ["wy_chest_secret", 8, 3],
+          ["rest_point", 4, 6],
+          ["wy_keepers", 8, 8]
+        ]
+      }
+    },
+    "dungeon.sm1": {
+      "c1": {
+        "o": [2, 674],
+        "size": [14, 10],
+        "objects": [
+          ["sm1_blk_a", 3, 3],
+          ["sm1_blk_b", 3, 6],
+          ["sm1_plate_a", 8, 3],
+          ["sm1_plate_b", 8, 6],
+          ["sm1_gate_a", 11, 4],
+          ["sm1_gate_b", 11, 5],
+          ["reset_post", 2, 8],
+          ["sm1_e0a", 12, 5],
+          ["sm1_exit", 7, 8]
+        ]
+      },
+      "c2": {
+        "o": [18, 674],
+        "size": [14, 10],
+        "objects": [
+          ["sm1_chest", 9, 3],
+          ["sm1_e0b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm2": {
+      "r1": {
+        "o": [50, 674],
+        "size": [14, 10],
+        "objects": [
+          ["sm2_rope_a", 5, 4],
+          ["sm2_rope_b", 9, 4],
+          ["sm2_rung", 7, 2],
+          ["sm2_e0a", 7, 1],
+          ["sm2_exit", 7, 8]
+        ]
+      },
+      "r2": {
+        "o": [66, 674],
+        "size": [14, 10],
+        "objects": [
+          ["sm2_rope_a", 4, 4],
+          ["sm2_chest", 11, 3],
+          ["sm2_e0b", 7, 8]
+        ]
+      }
+    },
+    "dungeon.sm3": {
+      "s1": {
+        "o": [2, 690],
+        "size": [14, 10],
+        "objects": [
+          ["sm3_pool_a", 4, 4],
+          ["sm3_pool_b", 10, 5],
+          ["rest_point", 3, 7],
+          ["sm3_e0a", 12, 5],
+          ["sm3_exit", 7, 8]
+        ]
+      },
+      "s2": {
+        "o": [18, 690],
+        "size": [14, 10],
+        "objects": [
+          ["sm3_pool_a", 5, 5],
+          ["sm3_e0b", 1, 5],
+          ["sm3_e1a", 12, 5]
+        ]
+      },
+      "s3": {
+        "o": [34, 690],
+        "size": [14, 10],
+        "objects": [
+          ["sm3_chest", 7, 4],
+          ["sm3_e1b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm4": {
+      "t1": {
+        "o": [50, 690],
+        "size": [14, 10],
+        "objects": [
+          ["sm4_tide_gate", 11, 5],
+          ["sm4_e0a", 12, 5],
+          ["sm4_exit", 7, 8]
+        ]
+      },
+      "t2": {
+        "o": [66, 690],
+        "size": [14, 10],
+        "objects": [
+          ["sm4_cart", 2, 5],
+          ["sm4_chest", 12, 7],
+          ["sm4_e0b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm5": {
+      "g1": {
+        "o": [2, 706],
+        "size": [14, 10],
+        "objects": [
+          ["sm5_rung", 7, 2],
+          ["sm5_e0a", 7, 1],
+          ["sm5_exit", 7, 8]
+        ]
+      },
+      "g2": {
+        "o": [18, 706],
+        "size": [14, 10],
+        "objects": [
+          ["sm5_rung", 7, 2],
+          ["sm5_e0b", 7, 8],
+          ["sm5_e1a", 7, 1]
+        ]
+      },
+      "g3": {
+        "o": [34, 706],
+        "size": [14, 10],
+        "objects": [
+          ["sm5_chest", 7, 4],
+          ["sm5_e1b", 7, 8]
+        ]
+      }
+    },
+    "dungeon.sm6": {
+      "k1": {
+        "o": [50, 706],
+        "size": [14, 10],
+        "objects": [
+          ["sm6_tide_gate", 11, 5],
+          ["sm6_e0a", 12, 5],
+          ["sm6_exit", 7, 8]
+        ]
+      },
+      "k2": {
+        "o": [66, 706],
+        "size": [14, 10],
+        "objects": [
+          ["sm6_chest", 7, 4],
+          ["sm6_e0b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm7": {
+      "h1": {
+        "o": [2, 722],
+        "size": [14, 10],
+        "objects": [
+          ["sm7_tide_gate", 11, 5],
+          ["sm7_e0a", 12, 5],
+          ["sm7_exit", 7, 8]
+        ]
+      },
+      "h2": {
+        "o": [18, 722],
+        "size": [14, 10],
+        "objects": [
+          ["sm7_chest", 12, 8],
+          ["sm7_e0b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm8": {
+      "w1": {
+        "o": [50, 722],
+        "size": [14, 10],
+        "objects": [
+          ["sm8_e0a", 12, 5],
+          ["sm8_exit", 7, 8]
+        ]
+      },
+      "w2": {
+        "o": [66, 722],
+        "size": [14, 10],
+        "objects": [
+          ["sm8_e0b", 1, 5],
+          ["sm8_e1a", 12, 5]
+        ]
+      },
+      "w3": {
+        "o": [82, 722],
+        "size": [14, 10],
+        "objects": [
+          ["sm8_chest", 11, 7],
+          ["sm8_e1b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm9": {
+      "v1": {
+        "o": [2, 738],
+        "size": [14, 10],
+        "objects": [
+          ["sm9_bell_1", 3, 3],
+          ["sm9_bell_2", 7, 3],
+          ["sm9_bell_3", 11, 3],
+          ["sm9_ledger", 3, 6],
+          ["sm9_ledger", 7, 6],
+          ["sm9_e0a", 12, 5],
+          ["sm9_exit", 7, 8]
+        ]
+      },
+      "v2": {
+        "o": [18, 738],
+        "size": [14, 10],
+        "objects": [
+          ["sm9_vault_gate", 6, 5],
+          ["sm9_chest", 8, 4],
+          ["sm9_e0b", 3, 5]
+        ]
+      }
+    },
+    "dungeon.sm10": {
+      "b1": {
+        "o": [50, 738],
+        "size": [14, 10],
+        "objects": [
+          ["sm10_bell", 7, 3],
+          ["sm10_e0a", 12, 5],
+          ["sm10_exit", 7, 8]
+        ]
+      },
+      "b2": {
+        "o": [66, 738],
+        "size": [14, 10],
+        "objects": [
+          ["sm10_chest", 10, 5],
+          ["sm10_e0b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm11": {
+      "e1": {
+        "o": [2, 754],
+        "size": [14, 10],
+        "objects": [
+          ["sm11_notes", 5, 3],
+          ["sm11_tide_gate", 11, 5],
+          ["sm11_e0a", 12, 5],
+          ["sm11_exit", 7, 8]
+        ]
+      },
+      "e2": {
+        "o": [18, 754],
+        "size": [14, 10],
+        "objects": [
+          ["sm11_chest", 8, 4],
+          ["sm11_e0b", 1, 5]
+        ]
+      }
+    },
+    "dungeon.sm12": {
+      "l1": {
+        "o": [50, 754],
+        "size": [14, 10],
+        "objects": [
+          ["sm12_rung", 7, 2],
+          ["sm12_e0a", 7, 1],
+          ["sm12_exit", 7, 8]
+        ]
+      },
+      "l2": {
+        "o": [66, 754],
+        "size": [14, 10],
+        "objects": [
+          ["sm12_chest", 7, 4],
+          ["sm12_e0b", 7, 8]
+        ]
+      }
+    }
+  }
+}

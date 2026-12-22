@@ -57,6 +57,7 @@ import { PartyFrames } from '../ui/dom/partyFrames';
 import { TravelerCard } from '../ui/dom/travelerCard';
 import { BUTTON_ICONS } from '../content/sprites/ui/icons';
 import { SIGN_STRINGS } from '../content/strings/signs';
+import { DUNGEON_SIGNS } from '../content/strings/dungeonSigns';
 import { BELL_ORDER } from '../content/world/dungeons/west';
 import { TECHNIQUES } from '../content/combat/techniques';
 import { BUILD_LABEL } from '../shared/version';
@@ -230,7 +231,11 @@ import {
   drawDarkness,
   drawDungeonFloor,
   drawDungeonMood,
+  drawExit,
+  drawSpark,
+  drawWind,
   fxRoom,
+  knowsExits,
   type FxFixture,
   type FxPen,
 } from '../render/dungeonFx';
@@ -240,6 +245,7 @@ import { TIME } from '../content/balance/time';
 import type { Weather } from '../content/balance/time';
 import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
+import { pathMods } from '../sim/mods';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
 import { berthTile } from '../sim/boats';
@@ -284,6 +290,7 @@ import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
 import { ChunkStreamer } from '../platform/world/streamer';
+import { fitDungeons } from '../sim/world/dungeonRepair';
 import { newStream } from '../sim/world/stream';
 import { chunkOfPx } from '../sim/world/window';
 import { CHUNK_TILES } from '../sim/world/chunk';
@@ -871,6 +878,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Map objects become entities as their chunks enter the window, and fold into the save's chunk
   // deltas as they leave it. `?foes=0` turns spawners off.
   state.stream = newStream(world, !fly && params.get('foes') !== '0');
+  // A save from before a dungeon was redrawn is fitted to it first (POW-M8-12).
+  if (restored) fitDungeons(state);
   const feet = { x: spawnTile.x * TILE_PX + 8, y: spawnTile.y * TILE_PX + 14 };
   const who = restored
     ? (findAvatar(restored) as number)
@@ -1447,7 +1456,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const tx = Math.floor((p.x / 256 - ((size?.w ?? 1) - 1) * 8) / TILE_PX);
       const ty = Math.floor((p.y / 256 - 1) / TILE_PX) - ((size?.h ?? 1) - 1);
       if (tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1)
-        out.push({ kind: f.kind, tx, ty, open: f.open });
+        out.push({ kind: f.kind, tx, ty, open: f.open, tilt: f.tilt });
     }
     return out;
   };
@@ -2830,7 +2839,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               notices.toast(
                 claim
                   ? fill(MINE_STRINGS.claim, { mine: claim })
-                  : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? ''),
+                  : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ??
+                      DUNGEON_SIGNS[e.kind.replace('fixture.', '')] ??
+                      ''),
                 e.kind,
               );
             } else if (e.type === 'liftCalled') notices.toast(MINE_STRINGS.liftCalled);
@@ -3047,6 +3058,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const working = drawnRoom ? fixturesIn(room) : [];
           if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
           drawFixtures(now);
+          if (drawnRoom && !dark) drawWind(fxPen, working, now);
           if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
             drawBeams(fxPen, traceBeams(state).runs, now);
           drawFairDressing();
@@ -3379,7 +3391,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         drawBerthed();
         if (!dark && state.rail && state.rail.rider === null)
           drawCart(Math.round(state.rail.at.x / 256), Math.round(state.rail.at.y / 256));
-        if (dark && !tunnel) drawDarkness(fxPen, view, { x: pxX, y: pxY - 10 }, DARK);
+        if (dark && !tunnel) {
+          drawDarkness(fxPen, view, { x: pxX, y: pxY - 10 }, DARK);
+          const exits = knowsExits(pathMods(state, who));
+          for (const f of drawnRoom ? fixturesIn(room) : [])
+            if (FIXTURES[f.kind]?.glows) drawSpark(fxPen, f, now);
+            else if (exits && FIXTURES[f.kind]?.type === 'portal') drawExit(fxPen, f, now);
+        }
         drawTelegraphs(renderer, state, dark ? Layer.Overhead : Layer.Detail);
         drawWarnings(renderer, state, dark ? Layer.Overhead : Layer.Detail);
         drawCommitMarks(renderer, state);

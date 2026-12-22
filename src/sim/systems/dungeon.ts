@@ -26,6 +26,8 @@ import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { pointsOf } from '../skills';
 
 const TILE = 16;
+/** How long a burning strand takes to light the next. */
+const FUSE_TICKS = 6;
 
 /**
  * A hit of `kind` landed at `at` (px). Every breakable wall that breaks to it within reach breaks
@@ -43,6 +45,7 @@ export function hitFixtures(state: SimState, kind: HitKind, at: Vec): number {
     if (len({ x: c.x - at.x, y: c.y - at.y }) > SB.worldHitRadius + (def.size ?? TILE) / 2)
       continue;
     f.open = true;
+    if (kind === 'ember' && def.fuse) f.burn = state.worldTick + FUSE_TICKS;
     const body = getComp(state.entities, id, 'body');
     if (body) body.solid = false;
     emit(state.events, { type: 'wallBroken', id, kind });
@@ -79,7 +82,8 @@ export function litFor(
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const q = getComp(state.entities, id, 'pos');
-    if (!f?.open || !q || FIXTURES[f.kind]?.type !== 'torch') continue;
+    const def = f ? FIXTURES[f.kind] : undefined;
+    if (!f?.open || !q || (def?.type !== 'torch' && !def?.glows)) continue;
     if (roomAtPx(rooms, q.x, q.y)?.id === room.id) return true;
   }
   return false;
@@ -271,13 +275,16 @@ function tideGates(state: SimState): void {
     if (!f || !rule || !p) continue;
     const ty = Math.floor((p.y / SUBPX - 1) / TILE);
     const flooded = floodedAt(heightAtRow(state, ty), rule.band ?? 0);
+    const hold = FIXTURES[f.kind]?.tideHold;
     const open =
-      rule.opensWhen === 'lowest'
+      (rule.opensWhen === 'lowest'
         ? isLowestTide(state.worldTick)
         : rule.opensWhen === 'flooded'
           ? flooded
-          : !flooded;
+          : !flooded) ||
+      (hold !== undefined && anyOpen(state, hold));
     if (f.open === open) continue;
+    if (!open && someoneIn(state, id)) continue;
     f.open = open;
     const body = getComp(state.entities, id, 'body');
     if (body) body.solid = !open;
@@ -365,37 +372,47 @@ function someoneIn(state: SimState, id: EntityId): boolean {
   });
 }
 
-/** Fire baskets set light to what stands beside them: torches, briars, webs, and walls that burn. */
-function braziers(state: SimState): void {
+/** Sets light to what burns on the four tiles beside a spot: torches, briars, webs, walls that burn. */
+function lightBeside(state: SimState, p: Vec): void {
+  for (const [dx, dy] of [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ] as const) {
+    const at = { x: p.x + dx * TILE * SUBPX, y: p.y + dy * TILE * SUBPX };
+    for (const o of query(state.entities, 'fixture', 'pos')) {
+      const g = getComp(state.entities, o, 'fixture');
+      const q = getComp(state.entities, o, 'pos');
+      const def = g ? FIXTURES[g.kind] : undefined;
+      if (!g || g.open || !q || !def) continue;
+      if (Math.abs(q.x - at.x) > 4 * SUBPX || Math.abs(q.y - at.y) > 4 * SUBPX) continue;
+      if (def.onElement?.ember !== 'open' && !def.breaksBy?.includes('ember')) continue;
+      g.open = true;
+      if (def.regrows) g.until = state.worldTick + SB.brushRegrowTicks;
+      if (def.fuse) g.burn = state.worldTick + FUSE_TICKS;
+      const body = getComp(state.entities, o, 'body');
+      if (body) body.solid = false;
+      emit(
+        state.events,
+        def.type === 'breakable'
+          ? { type: 'wallBroken', id: o, kind: 'ember' }
+          : { type: 'elementWorld', id: o, element: 'ember', action: 'open' },
+      );
+    }
+  }
+}
+
+/** Fire baskets light what stands beside them, and a burning strand lights the next one. */
+function fires(state: SimState): void {
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const p = getComp(state.entities, id, 'pos');
-    if (!f || !p || !FIXTURES[f.kind]?.brazier) continue;
-    for (const [dx, dy] of [
-      [0, -1],
-      [1, 0],
-      [0, 1],
-      [-1, 0],
-    ] as const) {
-      const at = { x: p.x + dx * TILE * SUBPX, y: p.y + dy * TILE * SUBPX };
-      for (const o of query(state.entities, 'fixture', 'pos')) {
-        const g = getComp(state.entities, o, 'fixture');
-        const q = getComp(state.entities, o, 'pos');
-        const def = g ? FIXTURES[g.kind] : undefined;
-        if (!g || g.open || !q || !def) continue;
-        if (Math.abs(q.x - at.x) > 4 * SUBPX || Math.abs(q.y - at.y) > 4 * SUBPX) continue;
-        if (def.onElement?.ember !== 'open' && !def.breaksBy?.includes('ember')) continue;
-        g.open = true;
-        if (def.regrows) g.until = state.worldTick + SB.brushRegrowTicks;
-        const body = getComp(state.entities, o, 'body');
-        if (body) body.solid = false;
-        emit(
-          state.events,
-          def.type === 'breakable'
-            ? { type: 'wallBroken', id: o, kind: 'ember' }
-            : { type: 'elementWorld', id: o, element: 'ember', action: 'open' },
-        );
-      }
+    if (!f || !p) continue;
+    if (FIXTURES[f.kind]?.brazier) lightBeside(state, p);
+    else if (f.burn !== undefined && f.burn <= state.worldTick) {
+      delete f.burn;
+      lightBeside(state, p);
     }
   }
 }
@@ -427,6 +444,11 @@ function vents(state: SimState): void {
     if (!v || !p) continue;
     // A vent's own place in the cycle comes from where it stands, so a row of them is not in step.
     const t = (state.tick + ((p.x >> 8) * 7 + (p.y >> 8) * 13)) % v.period;
+    // Damped: what fed it is shut off, or what fell from it is propped.
+    if (v.damper && anyOpen(state, v.damper)) {
+      f!.open = false;
+      continue;
+    }
     f!.open = t >= v.telegraph && t < v.telegraph + v.active;
     if (t !== v.telegraph) continue;
     for (const a of query(state.entities, 'avatar', 'pos')) {
@@ -500,7 +522,7 @@ export function dungeonSystem(state: SimState): void {
   flagGates(state);
   sluices(state);
   waters(state);
-  braziers(state);
+  fires(state);
   vents(state);
   vigils(state);
   wakings(state);

@@ -82,6 +82,8 @@ export interface DungeonSpec {
     exit: { x: number; y: number };
     kind: string;
     exitKind: string;
+    /** Where someone coming out stands, px from the mouth, when the ground below it is not free. */
+    out?: readonly [number, number];
     /** A ladder down from the open and up again, in place of a doorway. */
     via?: 'ladder';
   };
@@ -334,7 +336,7 @@ export function defineDungeon(spec: DungeonSpec) {
         type: 'portal',
         to: spec.mouth.exitKind,
         // `arrive` is where someone coming TO this portal stands: out of the dungeon, below the mouth.
-        arrive: [0, 24],
+        arrive: spec.mouth.out ?? [0, 24],
         at: spec.mouth.at,
         ...(spec.mouth.via ? LADDER_DOWN : {}),
       },

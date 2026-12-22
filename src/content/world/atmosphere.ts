@@ -107,7 +107,7 @@ export const LIGHTS = {
     'tile.dg_p_kiln': { radius: 40, color: 21, alpha: 0.6 },
     'tile.dg_p_lamp': { radius: 40, color: 23, alpha: 0.7, rise: 10 },
     'tile.dg_p_brazier': { radius: 48, color: 22, alpha: 0.75, rise: 6 },
-    'tile.dg_p_biglamp': { radius: 60, color: 47, alpha: 0.7, rise: 8 },
+    'tile.dg_p_biglamp': { radius: 52, color: 46, alpha: 0.45, rise: 8 },
   } as Record<string, LightDef>,
   fixtures: {
     waystone: { radius: 60, color: 26, alpha: 0.7 },

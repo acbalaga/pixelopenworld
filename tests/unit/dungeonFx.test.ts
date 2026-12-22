@@ -5,7 +5,9 @@ import {
   DARK_SIGHT,
   drawDarkness,
   drawDungeonFloor,
+  drawExit,
   fxRoom,
+  knowsExits,
   studPath,
   type FxPen,
 } from '../../src/render/dungeonFx';
@@ -21,6 +23,23 @@ function pen() {
   };
   return { p, sprites, rects };
 }
+
+describe('the ways out of a dark room', () => {
+  it('show for someone whose Path knows them, and for nobody else', () => {
+    expect(knowsExits([])).toBe(false);
+    expect(knowsExits([{ stat: 'attack', add: 5 }])).toBe(false);
+    expect(knowsExits([{ stat: 'darkRoomExits', add: 1 }])).toBe(true);
+    const { p, rects } = pen();
+    drawExit(p, { tx: 3, ty: 4 }, 0);
+    for (const r of rects) {
+      expect(r.x).toBeGreaterThanOrEqual(48);
+      expect(r.x + r.w).toBeLessThanOrEqual(64);
+      expect(r.y).toBeGreaterThanOrEqual(64);
+      expect(r.y + r.h).toBeLessThanOrEqual(80);
+    }
+    expect(rects.length).toBeGreaterThan(0);
+  });
+});
 
 describe('the studs between a plate and its gate', () => {
   it('run round walls with the fewest turns, and leave both ends out', () => {
