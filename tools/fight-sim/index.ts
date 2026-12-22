@@ -21,7 +21,7 @@ import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { BUILDS } from './builds';
 import { DEVIATIONS } from './deviations';
 import { fight, type FightResult, type FightStart } from './harness';
-import { BANDS, PAR_TIER, ROLES, STEP_OF, TARGETS } from './targets';
+import { BANDS, PAR_TIER, ROLES, STEP_OF, TARGETS, TIER4_PAR } from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
 import { runTier34 } from './tier34';
@@ -141,6 +141,8 @@ const cell = (b: (typeof BUILDS)[number], tier: 1 | 2, creature: string, count: 
 for (const b of BUILDS)
   for (const tier of TIERS)
     for (const creature of TARGETS) {
+      // Ironvale's roster is checked at tier 4 par by `--tier34` (POW-M8-08 part A).
+      if (TIER4_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);
       // A tier 2 creature is met in a pack, by the prepared and by the unprepared.
       if (CREATURES[creature]?.tier === 2 && packOf(creature) > 1)
