@@ -6,29 +6,33 @@ import { describe, expect, it } from 'vitest';
 const SRC = readFileSync(join(process.cwd(), 'src', 'platform', 'pwa', 'sw.js'), 'utf8');
 const ORIGIN = 'https://game.test';
 
+const PAGE = '<!doctype html>';
+
 type Handler = (event: unknown) => void;
 
 /** A tiny Cache API and fetch, enough to run the worker's own code. */
-function boot(version: string, urls: string[], net: Map<string, number | 'down'>) {
+function boot(version: string, urls: string[], net: Map<string, number | 'down' | 'page'>) {
   const stores = new Map<string, Map<string, string>>();
   const world = { stores, fetched: [] as string[], skipped: 0 };
   const keyOf = (r: string | { url: string }): string =>
     new URL(typeof r === 'string' ? r : r.url, ORIGIN).pathname;
+  // A body of PAGE is the host's page, sent in place of a file it does not have.
+  const headersOf = (body: string) => ({
+    get: () => (body === PAGE ? 'text/html; charset=utf-8' : 'text/javascript'),
+  });
   const cacheApi = {
     async open(name: string) {
       if (!stores.has(name)) stores.set(name, new Map());
       const s = stores.get(name) as Map<string, string>;
       return {
-        async addAll(reqs: { url: string }[]) {
-          for (const r of reqs) {
-            const res = await fetchFn(r);
-            if (!res.ok) throw new Error(`precache ${r.url} ${res.status}`);
-            s.set(keyOf(r), res.body);
-          }
-        },
         async match(r: string | { url: string }) {
           const b = s.get(keyOf(r));
-          return b === undefined ? undefined : { ok: true, body: b, from: 'cache' };
+          return b === undefined
+            ? undefined
+            : { ok: true, body: b, from: 'cache', headers: headersOf(b) };
+        },
+        async delete(r: { url: string }) {
+          return s.delete(keyOf(r));
         },
         async put(r: { url: string }, res: { body: string }) {
           s.set(keyOf(r), res.body);
@@ -45,12 +49,15 @@ function boot(version: string, urls: string[], net: Map<string, number | 'down'>
   const fetchFn = async (r: string | { url: string }) => {
     const k = keyOf(r);
     world.fetched.push(k);
-    const status = net.get(k);
+    const answer = net.get(k);
+    const status = answer === 'page' ? 200 : answer;
+    const body = answer === 'page' ? PAGE : `${version}:${k}`;
     if (status === 'down' || net.get('*') === 'down') throw new TypeError('offline');
     return {
       ok: (status ?? 200) < 400,
       status: status ?? 200,
-      body: `${version}:${k}`,
+      body,
+      headers: headersOf(body),
       from: 'network',
       clone() {
         return this;
@@ -144,6 +151,40 @@ describe('service worker', () => {
   it('install fails if any file cannot be fetched, so a half version never activates', async () => {
     const { run } = boot('v1', URLS, new Map([['/assets/atlas-BBB.png', 500]]));
     await expect(run('install')).rejects.toThrow();
+  });
+
+  it('install fails, storing nothing, if the page comes back in place of a file', async () => {
+    const { world, run } = boot('v1', URLS, new Map([['/assets/app-AAA.js', 'page']]));
+    await expect(run('install')).rejects.toThrow('/assets/app-AAA.js');
+    expect(world.stores.get('pow-v1')?.size ?? 0).toBe(0);
+  });
+
+  it('never keeps the page as an asset or a chunk, and heals once the file is there', async () => {
+    const net = new Map<string, number | 'down' | 'page'>();
+    const { world, run, request } = boot('v1', URLS, net);
+    await run('install');
+    for (const [url, store] of [
+      ['/assets/lazy-CCC.js', 'pow-v1'],
+      ['/world/slice/chunk-0-0.bin', 'pow-world'],
+    ] as const) {
+      net.set(url, 'page');
+      await request(url);
+      expect(world.stores.get(store)?.has(url)).toBe(false);
+      // One stored by an older worker is dropped, not served.
+      world.stores.get(store)?.set(url, PAGE);
+      net.delete(url);
+      expect(await request(url)).toMatchObject({ body: `v1:${url}`, from: 'network' });
+      expect(await request(url)).toMatchObject({ body: `v1:${url}`, from: 'cache' });
+    }
+  });
+
+  it('a region manifest answered with the page falls back to the kept copy', async () => {
+    const url = '/world/slice/manifest.json';
+    const net = new Map<string, number | 'down' | 'page'>([[url, 'page']]);
+    const { world, request } = boot('v1', URLS, net);
+    world.stores.set('pow-world', new Map([[url, 'kept']]));
+    expect(await request(url)).toMatchObject({ body: 'kept', from: 'cache' });
+    expect(world.stores.get('pow-world')?.get(url)).toBe('kept');
   });
 
   it('activate removes older versions and leaves unrelated caches alone', async () => {
