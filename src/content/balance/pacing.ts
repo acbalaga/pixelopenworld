@@ -95,6 +95,20 @@ export const PACING_BUDGETS: Readonly<
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
+  // regions/04-ironvale section 14: 1,177 minutes, about 20 hours. Time spent running a claimed
+  // shaft is Routine time and is not counted (POW-M8-08 part C2).
+  ironvale: {
+    dungeons: { count: 4, minutes: 140 },
+    miniDungeons: { count: 12, minutes: 96 },
+    pois: { count: 30, minutes: 120 },
+    requests: { count: 25, minutes: 261 },
+    threads: { count: 5, minutes: 225 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 11, minutes: 110 },
+    trials50: { count: 3, minutes: 45 },
+    singulars: { count: 3, minutes: 90 },
+    extras: { count: 0, minutes: 90 },
+  },
 };
 
 /** A Waystone found, read and attuned, in minutes (counted under `extras`). */
