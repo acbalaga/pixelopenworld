@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { diffFraction, shot, watchProblems } from './helpers';
 
+/** Channel steps ignored when looking for movement: the daylight's slow drift is 1 or 2 of these. */
+const LIGHT_DRIFT = 8;
+
 /** True once the game canvas has drawn something other than the page background. */
 async function canvasHasWorld(page: Page): Promise<boolean> {
   return page.evaluate(() => {
@@ -33,7 +36,7 @@ test('boots, taps to start, drags to move, no console or CSP problems', async ({
   const idleA = await canvas.screenshot();
   await page.waitForTimeout(1000);
   const idleB = await canvas.screenshot();
-  const idleDiff = diffFraction(idleA, idleB);
+  const idleDiff = diffFraction(idleA, idleB, LIGHT_DRIFT);
 
   // Drag the floating stick right, from the bottom-left stick zone, and hold it.
   const cdp = await page.context().newCDPSession(page);
@@ -52,7 +55,7 @@ test('boots, taps to start, drags to move, no console or CSP problems', async ({
   await touch('touchEnd', x0);
 
   // The camera follows the player, so the world scrolls under a centered player when it moves.
-  const moveDiff = diffFraction(idleB, moved);
+  const moveDiff = diffFraction(idleB, moved, LIGHT_DRIFT);
   expect(moveDiff, `idle diff ${idleDiff}, move diff ${moveDiff}`).toBeGreaterThan(
     Math.max(0.2, idleDiff * 4),
   );

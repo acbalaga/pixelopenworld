@@ -63,20 +63,20 @@ export async function shot(page: Page, name: string): Promise<Buffer> {
   return page.screenshot({ path: join(SHOT_DIR, `${name}.png`) });
 }
 
-/** Fraction of pixels that differ between two same-size PNGs. */
-export function diffFraction(a: Buffer, b: Buffer): number {
+/**
+ * Fraction of pixels that differ between two same-size PNGs. A pixel counts once any channel is
+ * more than `tolerance` apart. The hour's tint steps by 1/255 every few seconds and touches up to
+ * 60% of the screen, so a check for movement needs a tolerance above that.
+ */
+export function diffFraction(a: Buffer, b: Buffer, tolerance = 0): number {
   const pa = PNG.sync.read(a);
   const pb = PNG.sync.read(b);
   if (pa.width !== pb.width || pa.height !== pb.height) return 1;
   let diff = 0;
   for (let i = 0; i < pa.data.length; i += 4) {
-    if (
-      pa.data[i] !== pb.data[i] ||
-      pa.data[i + 1] !== pb.data[i + 1] ||
-      pa.data[i + 2] !== pb.data[i + 2]
-    ) {
-      diff++;
-    }
+    const apart = (c: number): number =>
+      Math.abs((pa.data[i + c] as number) - (pb.data[i + c] as number));
+    if (Math.max(apart(0), apart(1), apart(2)) > tolerance) diff++;
   }
   return diff / (pa.data.length / 4);
 }
