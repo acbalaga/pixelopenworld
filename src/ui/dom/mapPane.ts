@@ -25,6 +25,8 @@ import {
   type MapView,
   type PlaceView,
 } from '../menu/mapModel';
+import { MINE_STRINGS } from '../../content/strings/mines';
+import { mapMask, type MineSheet } from '../menu/mineSheet';
 import { el, put } from './parts/dom';
 import { emptyState } from './parts/emptyState';
 import { header } from './parts/header';
@@ -48,6 +50,20 @@ const HIGHLIGHT_MS = 6000;
 
 const color = (i: number): string => PALETTE[i] as string;
 
+/** The tiles a mine sheet covers. */
+function bounds(s: MineSheet): { x0: number; y0: number; x1: number; y1: number } {
+  return {
+    x0: Math.min(...s.rooms.map((r) => r.x0)),
+    y0: Math.min(...s.rooms.map((r) => r.y0)),
+    x1: Math.max(...s.rooms.map((r) => r.x1)),
+    y1: Math.max(...s.rooms.map((r) => r.y1)),
+  };
+}
+const middle = (s: MineSheet): { x: number; y: number } => {
+  const b = bounds(s);
+  return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 };
+};
+
 export class MapPane {
   readonly root: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
@@ -68,6 +84,8 @@ export class MapPane {
   private ox = 0;
   private oy = 0;
   private placed = false;
+  /** The sheet on show: a mine level, or empty for the region. */
+  private page = '';
   private bitmapSig = '';
   private listSig = '';
   private filling = false;
@@ -291,28 +309,40 @@ export class MapPane {
           if (this.root.isConnected) this.update();
         });
     }
-    const sig = `${v.revealed}|${missing.length}`;
+    const page = v.sheet ? `${v.sheet.mine}.${v.sheet.level}` : '';
+    const sig = `${page}|${v.revealed}|${missing.length}`;
     const dirty = sig !== this.bitmapSig;
-    if (dirty) this.paintBitmap(fog, sig);
-    if (!this.placed) {
+    if (dirty) this.paintBitmap(fog, sig, v);
+    // A ladder or a lift turns to another sheet: the view starts over on it.
+    if (!this.placed || page !== this.page) {
       this.placed = true;
-      this.fit();
-      this.centerOn(v.player, false);
+      this.page = page;
+      this.clearHighlight();
+      this.fit(v.sheet);
+      if (v.sheet) this.centerOn(middle(v.sheet), false);
+      else this.centerOn(v.player, false);
     }
     this.fillText(v);
     this.draw();
   }
 
   /** Sizes the canvas buffer to the screen and picks a first zoom. */
-  private fit(): void {
-    const { w } = this.size();
+  private fit(sheet: MineSheet | null): void {
+    const { w, h } = this.size();
+    if (sheet) {
+      const b = bounds(sheet);
+      const across = (b.x1 - b.x0) / CELL_TILES + 4;
+      const down = (b.y1 - b.y0) / CELL_TILES + 4;
+      this.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(w / across, h / down)));
+      return;
+    }
     this.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round((w / 64) * 2) / 2));
   }
 
-  private paintBitmap(fog: Fog, sig: string): void {
+  private paintBitmap(fog: Fog, sig: string, v: MapView): void {
     const { image } = this.deps;
     const data = new Uint8ClampedArray(image.cw * image.ch * 4);
-    image.paint(fog, 0, 0, image.cw, image.ch, data);
+    image.paint(fog, 0, 0, image.cw, image.ch, data, mapMask(v.region, v.sheet));
     const ctx = this.bitmap.getContext('2d');
     if (!ctx) return;
     ctx.putImageData(new ImageData(data, image.cw, image.ch), 0, 0);
@@ -341,18 +371,50 @@ export class MapPane {
       this.deps.image.cw * this.scale,
       this.deps.image.ch * this.scale,
     );
-    for (const n of v.notes) this.mark(ctx, 'note', n.x, n.y);
-    for (const p of v.places) this.mark(ctx, p.kind, p.x, p.y);
-    for (const m of v.marks) this.mark(ctx, 'request', m.x, m.y);
+    const { sheet } = v;
+    const shown = (t: { x: number; y: number }): boolean =>
+      !sheet || sheet.rooms.some((r) => t.x >= r.x0 && t.x < r.x1 && t.y >= r.y0 && t.y < r.y1);
+    for (const run of sheet?.rails ?? []) this.rails(ctx, run);
+    for (const n of v.notes) if (shown(n)) this.mark(ctx, 'note', n.x, n.y);
+    for (const p of v.places) if (shown(p)) this.mark(ctx, p.kind, p.x, p.y);
+    for (const m of v.marks) if (shown(m)) this.mark(ctx, 'request', m.x, m.y);
+    for (const way of sheet?.ways ?? []) this.mark(ctx, way.kind, way.x, way.y);
     if (this.highlight) this.outline(ctx, this.highlight);
     if (v.player) this.mark(ctx, 'player', v.player.x, v.player.y);
-    this.canvas.setAttribute('aria-label', fill(S.canvasLabel, { region: v.regionName }));
+    this.canvas.setAttribute(
+      'aria-label',
+      sheet
+        ? fill(MINE_STRINGS.canvasLabel, { level: sheet.label })
+        : fill(S.canvasLabel, { region: v.regionName }),
+    );
+  }
+
+  /** Cart track on a mine's sheet: a line crossed by sleepers. */
+  private rails(ctx: CanvasRenderingContext2D, run: readonly { x: number; y: number }[]): void {
+    const tie = Math.max(2, this.scale * 0.6);
+    ctx.strokeStyle = color(MAP_MARK.ink);
+    ctx.lineWidth = Math.max(1, this.scale * 0.2);
+    ctx.beginPath();
+    run.forEach((t, i) => {
+      const p = this.toScreen(t.x + 0.5, t.y + 0.5);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    run.forEach((t, i) => {
+      const q = run[i + 1] ?? run[i - 1];
+      if (!q || i % 2 === 1) return;
+      const p = this.toScreen(t.x + 0.5, t.y + 0.5);
+      const across = q.y === t.y;
+      ctx.moveTo(p.x - (across ? 0 : tie), p.y - (across ? tie : 0));
+      ctx.lineTo(p.x + (across ? 0 : tie), p.y + (across ? tie : 0));
+    });
+    ctx.stroke();
   }
 
   /** Draws one mark. Each kind has its own shape, so none depends on color alone. */
   private mark(
     ctx: CanvasRenderingContext2D,
-    kind: PlaceView['kind'] | 'player' | 'note' | 'request',
+    kind: PlaceView['kind'] | 'player' | 'note' | 'request' | 'ladder' | 'lift',
     tx: number,
     ty: number,
   ): void {
@@ -361,6 +423,20 @@ export class MapPane {
     const ink = color(MAP_MARK.ink);
     ctx.lineWidth = 1;
     ctx.strokeStyle = ink;
+    if (kind === 'ladder' || kind === 'lift') {
+      // A ladder is two rails and rungs. A lift is a cage: a box with a bar across it.
+      const box = kind === 'lift';
+      ctx.fillStyle = color(box ? MAP_MARK.landmark : MAP_PAPER);
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+      ctx.beginPath();
+      for (const k of box ? [0] : [-0.5, 0, 0.5]) {
+        ctx.moveTo(x - r, y + k * r);
+        ctx.lineTo(x + r, y + k * r);
+      }
+      ctx.stroke();
+      return;
+    }
     ctx.beginPath();
     if (kind === 'player') {
       ctx.fillStyle = color(MAP_MARK.player);
@@ -474,8 +550,18 @@ export class MapPane {
   // ---- Text ----
 
   private fillText(v: MapView): void {
-    this.status.textContent = fill(S.regionLine, { region: v.regionName, pct: v.percent });
-    const sig = JSON.stringify([v.places, v.marks, v.stones, v.notes, v.player && 1]);
+    this.status.textContent = v.sheet
+      ? v.sheet.label
+      : fill(S.regionLine, { region: v.regionName, pct: v.percent });
+    const sig = JSON.stringify([
+      v.sheet?.label,
+      v.sheet?.ways,
+      v.places,
+      v.marks,
+      v.stones,
+      v.notes,
+      v.player && 1,
+    ]);
     if (sig === this.listSig) return;
     this.listSig = sig;
 
@@ -522,8 +608,25 @@ export class MapPane {
     }
 
     this.places.textContent = '';
-    put(this.places, el('h4', 'pow-part-section-title', S.places));
-    if (v.places.length === 0) put(this.places, emptyState(S.placesNone));
+    if (v.sheet) {
+      // On a mine sheet the list is the level's ways, not the places above ground.
+      put(this.places, el('h4', 'pow-part-section-title', MINE_STRINGS.ways));
+      const ul = el('ul', 'pow-map-list');
+      for (const way of v.sheet.ways) {
+        const li = el('li');
+        const b = el('button', 'pow-map-place');
+        b.type = 'button';
+        b.dataset.key = `way-${way.x}-${way.y}`;
+        put(b, el('span', 'pow-map-place-name', way.text));
+        b.addEventListener('click', () => this.centerOn(way, true));
+        li.appendChild(b);
+        ul.appendChild(li);
+      }
+      put(this.places, ul);
+    } else put(this.places, el('h4', 'pow-part-section-title', S.places));
+    if (v.sheet) {
+      // Nothing more: the ways are listed above.
+    } else if (v.places.length === 0) put(this.places, emptyState(S.placesNone));
     else {
       const ul = el('ul', 'pow-map-list');
       for (const p of v.places) {

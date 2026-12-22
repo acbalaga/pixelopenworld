@@ -10,6 +10,7 @@ import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
 import { applyMods, hasStatus, statusMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
+import { isRiding } from '../railRide';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
 import { pointsOf } from '../skills';
@@ -130,6 +131,12 @@ export function movementSystem(state: SimState): void {
     const f = getComp(e, id, 'fighter');
     if (!a || !v || !pools) continue;
     if (f && f.hitstop > 0) continue;
+    // A cart carries its rider (POW-M8-07 part D): `railSystem` moves them.
+    if (isRiding(state, id)) {
+      a.sprinting = false;
+      a.fullTicks = 0;
+      continue;
+    }
 
     const boatTier = state.boats?.aboard ?? null;
     const boat = boatTier ? BOATS_BALANCE[boatTier] : null;

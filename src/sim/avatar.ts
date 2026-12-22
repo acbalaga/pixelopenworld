@@ -1,5 +1,7 @@
 import { setTactics } from './tactics/rules';
 import { boatCommand, interactDock } from './boats';
+import { isRiding } from './railRide';
+import { aboardCart, boardLeftCart, rideTo } from './systems/rails';
 import { isAboard } from './boatMoor';
 import { NODES } from '../content/items/recipes';
 import { isSwimming } from './swim';
@@ -175,6 +177,12 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   if (!a) return;
   // A chosen sleep holds every input but waking (POW-M7-14).
   if (state.automation.sleep && c.type !== 'wake') return;
+  // A cart on the rails (POW-M8-07 part D): the stick, the button and the hands work its way.
+  if (isRiding(state, who)) {
+    if (BOAT_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return;
+    if (c.type === 'patrol' || c.type === 'rail' || aboardCart(state, who, c)) return;
+  }
+  if (c.type === 'rail') return rideTo(state, who, c.to);
   if (c.type === 'move') {
     a.intent = c.dir;
     a.full = c.dir !== null && c.full === true;
@@ -190,7 +198,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
     c.type === 'interact' &&
     !isAboard(state) &&
     contextTarget(state, who) === null &&
-    interactDock(state, who)
+    (interactDock(state, who) || boardLeftCart(state, who))
   )
     return;
   // In the water the hands are busy: no fighting, gathering, crafting, tending or riding (POW-M8-05).

@@ -31,7 +31,7 @@ export class LightIndex {
         if (def)
           out.push({
             x: (chunk.cx * CHUNK_TILES + x) * 16 + 8,
-            y: (chunk.cy * CHUNK_TILES + y) * 16 + 8,
+            y: (chunk.cy * CHUNK_TILES + y) * 16 + 8 - (def.rise ?? 0),
             def,
           });
       }

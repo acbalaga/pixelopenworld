@@ -18,6 +18,8 @@ import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
 import { contextTarget } from './interact';
+import { useRailFixture } from '../railRide';
+import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
 
@@ -32,7 +34,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
   setComp(state.entities, id, 'pos', pos);
   setComp(state.entities, id, 'fixture', {
     kind,
-    open: def.litAtStart === true,
+    open: def.litAtStart === true || def.cageAtStart === true,
     home: { ...pos },
     ...(def.arena ? { arena: { state: 'idle' as const, wave: 0, foes: [] } } : {}),
   });
@@ -71,12 +73,17 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
   setComp(state.entities, id, 'body', {
     w: size,
     h: size,
-    solid: def.hidden !== true && def.arenaDoor !== true && !(def.type === 'decor' && !def.size),
+    solid:
+      def.hidden !== true &&
+      def.arenaDoor !== true &&
+      def.cageAtStart !== true &&
+      !(def.type === 'decor' && !def.size),
   });
   if (def.arenaDoor) f0open(state, id);
   // Everything with a body can be used from the front. Element pieces answer to elements only.
   if (
     def.type !== 'gate' &&
+    def.type !== 'lift' &&
     def.type !== 'element' &&
     def.type !== 'wall' &&
     def.type !== 'decor' &&
@@ -92,19 +99,12 @@ function f0open(state: SimState, id: EntityId): void {
   if (f) f.open = true;
 }
 
-function fixtureOfKind(state: SimState, kind: string): EntityId | null {
-  for (const id of query(state.entities, 'fixture')) {
-    if (getComp(state.entities, id, 'fixture')?.kind === kind) return id;
-  }
-  return null;
-}
-
 /**
  * Where a portal's destination fixture stands: the live fixture if its chunk is in, else the tile
  * its definition names, provided that tile's chunk has been streamed in (M4-21). Null while it has
  * not, so the avatar never lands in ground that is not there.
  */
-function portalTarget(state: SimState, kind: string): { x: number; y: number } | null {
+export function portalTarget(state: SimState, kind: string): { x: number; y: number } | null {
   const live = fixtureOfKind(state, kind);
   if (live !== null) return getComp(state.entities, live, 'pos') ?? null;
   const at = FIXTURES[kind]?.at;
@@ -131,7 +131,7 @@ function overlap(a: Box, b: Box): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
-function roomOfPos(state: SimState, x: number, y: number): string {
+export function roomOfPos(state: SimState, x: number, y: number): string {
   return (
     roomAt(Math.floor(x / SUBPX / TILE), Math.floor((y / SUBPX - 1) / TILE), currentRegion(state))
       ?.id ?? 'none'
@@ -584,6 +584,12 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return pushBlock(state, who, target);
     case 'supply':
       return useSupply(state, who, target);
+    case 'lever':
+      return useLever(state, who, target);
+    case 'railboard':
+    case 'railcart':
+    case 'raillever':
+      return useRailFixture(state, who, target);
     case 'resetpost':
       return useResetPost(state, who, target);
     case 'switch':
@@ -746,16 +752,21 @@ export function fixturesSystem(state: SimState): void {
         v.y = 0;
       }
       if (def.fall) fall(state, a, def.fall);
-      const to = roomOfPos(state, q.x, q.y);
-      if (to !== from) {
-        // Unsolved blocks go home on the way out as well as on the way in, so a puzzle is never
-        // left wedged for the next visit, and a room seen from its doorway always looks fresh.
-        resetRoom(state, from);
-        resetRoom(state, to);
-        emit(state.events, { type: 'roomChanged', who: a, from, to });
-      }
+      movedRooms(state, a, from);
     }
   }
+}
+
+/** After a portal or a lift has moved `who` out of room `from`: resets both rooms and says so. */
+export function movedRooms(state: SimState, who: EntityId, from: string): void {
+  const p = getComp(state.entities, who, 'pos');
+  const to = p ? roomOfPos(state, p.x, p.y) : from;
+  if (to === from) return;
+  // Unsolved blocks go home on the way out as well as on the way in, so a puzzle is never
+  // left wedged for the next visit, and a room seen from its doorway always looks fresh.
+  resetRoom(state, from);
+  resetRoom(state, to);
+  emit(state.events, { type: 'roomChanged', who, from, to });
 }
 
 /** A drop costs a share of maximum Health, never the last point. */

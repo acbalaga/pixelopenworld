@@ -115,9 +115,17 @@ export class MapImage {
 
   /**
    * Paints the cells of the window (x0, y0, w, h) into `out`, four bytes (RGBA) a cell, row by
-   * row. Fog is transparent. A window may reach past the picture: those cells are transparent too.
+   * row. Fog is transparent, and so is a cell `mask` refuses. A window may reach past the picture: those cells are transparent too.
    */
-  paint(fog: Fog, x0: number, y0: number, w: number, h: number, out: Uint8ClampedArray): void {
+  paint(
+    fog: Fog,
+    x0: number,
+    y0: number,
+    w: number,
+    h: number,
+    out: Uint8ClampedArray,
+    mask?: (x: number, y: number) => boolean,
+  ): void {
     out.fill(0, 0, w * h * 4);
     const bitsOf = new Map<number, Uint8Array>();
     const seen = (x: number, y: number): boolean => {
@@ -135,6 +143,7 @@ export class MapImage {
       for (let i = 0; i < w; i++) {
         const x = x0 + i;
         const y = y0 + j;
+        if (mask && !mask(x, y)) continue;
         let pal: number;
         if (seen(x, y)) pal = this.color(x, y, seen);
         else {

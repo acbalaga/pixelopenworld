@@ -112,3 +112,32 @@ export function carveRoads(spec: RegionSpec, g: Grid): { bridgeTiles: number } {
   }
   return { bridgeTiles };
 }
+
+/**
+ * Rail corridors (POW-M8-07 part A): the ground part D lays its rails on. Clears what the fills
+ * put there, cuts through cliffs and planks over rivers. Roads cross it and stamps keep their cells.
+ */
+export function carveRailCorridors(spec: RegionSpec, g: Grid): void {
+  const src = `region ${spec.id} spec`;
+  for (const r of spec.railCorridors ?? []) {
+    const layer = `railCorridors ${r.id}`;
+    for (const p of r.points) checkPoint(g, src, layer, p, 'a corridor point');
+    for (let s = 1; s < r.points.length; s++) {
+      const a = r.points[s - 1] as TilePoint;
+      const b = r.points[s] as TilePoint;
+      if (a.x !== b.x && a.y !== b.y)
+        throw new BakeError(src, layer, 'a corridor runs along one axis at a time', b);
+      for (const t of lineTiles(a, b))
+        for (const c of brush(t.x, t.y, r.width)) {
+          if (!g.inside(c.x, c.y)) continue;
+          const i = g.at(c.x, c.y);
+          if (g.has(i, Protect.Stamp)) continue;
+          g.mark(i, Protect.Rail);
+          if (g.has(i, Protect.Road)) continue;
+          if (g.has(i, Protect.River)) g.ground[i] = Terrain.Planks;
+          g.clearAbove(c.x, c.y);
+          g.protect[i] = (g.protect[i] ?? 0) & ~Protect.Cliff & ~Protect.Bank;
+        }
+    }
+  }
+}

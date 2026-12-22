@@ -29,6 +29,8 @@ export interface RoomSpec {
   /** The floor and wall tiles. Caves by default. */
   floor?: number;
   wall?: string;
+  /** The mine level it is on, in a mine. */
+  level?: number;
 }
 
 /** A second way between a room and the open world (a back door). Both ends are portals. */
@@ -49,6 +51,8 @@ export interface DungeonSpec {
   id: string;
   /** Short fixture prefix, so each dungeon's portals are its own: `rw` gives `fixture.rw_e0a`. */
   prefix: string;
+  /** The mine this graph is (POW-M8-07 part C). Its rooms say their `level`. */
+  mine?: string;
   /** Region tile of grid cell (0, 0). */
   origin: { x: number; y: number };
   /** Tiles in a grid cell. 32 by default; small rooms use 16 and pack four to a chunk. */
@@ -63,6 +67,8 @@ export interface DungeonSpec {
     exit: { x: number; y: number };
     kind: string;
     exitKind: string;
+    /** A ladder down from the open and up again, in place of a doorway. */
+    via?: 'ladder';
   };
   def: Pick<DungeonDef, 'skills' | 'entrance' | 'boss' | 'region' | 'estMinutes' | 'mini'>;
   /** Back doors to the open world, besides the mouth. */
@@ -71,7 +77,11 @@ export interface DungeonSpec {
   parts?: readonly FixtureDef[];
 }
 
-const roomStamp = (id: string, s: RoomSpec): DungeonRoom => {
+/** The art of the two ends of a ladder: its head in a hole in the floor, and its foot at a wall. */
+const LADDER_DOWN = { sprite: 'prop.mine_ladder_down', flat: true } as const;
+const LADDER_UP = { sprite: 'prop.mine_ladder_up' } as const;
+
+const roomStamp = (id: string, s: RoomSpec, mine?: string): DungeonRoom => {
   const walls = new Set((s.walls ?? []).map(([x, y]) => `${x},${y}`));
   const rows = Array.from({ length: s.h }, (_r, y) =>
     Array.from({ length: s.w }, (_c, x) =>
@@ -92,7 +102,12 @@ const roomStamp = (id: string, s: RoomSpec): DungeonRoom => {
     },
     objects: s.objects ?? [],
   };
-  return { id: s.id, stamp, ...s.extra };
+  return {
+    id: s.id,
+    stamp,
+    ...(mine !== undefined && s.level !== undefined ? { mine, level: s.level } : {}),
+    ...s.extra,
+  };
 };
 
 /**
@@ -141,7 +156,7 @@ export function defineDungeon(spec: DungeonSpec) {
     if (!s) throw new Error(`${spec.id}: no room ${id}`);
     return s;
   };
-  const stampId = (room: string): string => `${spec.id.replace(/^dungeon\./, '')}_${room}`;
+  const stampId = (room: string): string => `${spec.id.replace(/^(dungeon|mine)\./, '')}_${room}`;
   const kindOf = (n: number, side: 'a' | 'b'): string => `fixture.${spec.prefix}_e${n}${side}`;
 
   const roomOrigin = (id: string): { x: number; y: number } => {
@@ -170,7 +185,7 @@ export function defineDungeon(spec: DungeonSpec) {
   const def: DungeonDef = {
     id: spec.id,
     ...spec.def,
-    rooms: spec.rooms.map((s) => roomStamp(stampId(s.id), s)),
+    rooms: spec.rooms.map((s) => roomStamp(stampId(s.id), s, spec.mine)),
     edges: spec.edges,
   };
 
@@ -188,6 +203,37 @@ export function defineDungeon(spec: DungeonSpec) {
       const a = regionTile(e.from, e.at);
       const b = regionTile(e.to, e.arrive);
       const both = e.kind === 'open' || e.kind === 'locked';
+      if (e.via === 'lift') {
+        // The cage waits at the `from` end, the upper one, until it is ridden or called away.
+        for (const [side, other, tile, room, lever] of [
+          ['a', 'b', e.at, e.from, e.levers?.at],
+          ['b', 'a', e.arrive, e.to, e.levers?.arrive],
+        ] as const) {
+          if (!lever)
+            throw new Error(`${spec.id}: lift ${e.from} to ${e.to} needs a lever at each end`);
+          out.push(
+            {
+              kind: kindOf(i, side),
+              type: 'lift',
+              to: kindOf(i, other),
+              arrive: inward(room, tile),
+              at: regionTile(room, tile),
+              sprite: 'prop.mine_lift',
+              size: 16,
+              ...(side === 'a' ? { cageAtStart: true as const } : {}),
+            },
+            {
+              kind: `${kindOf(i, side)}_lever`,
+              type: 'lever',
+              lift: kindOf(i, side),
+              sprite: 'prop.mine_lever',
+              size: 10,
+            },
+          );
+        }
+        return;
+      }
+      const ladder = e.via === 'ladder';
       // `arrive` is where someone coming TO a fixture stands, a step into the room that fixture is in.
       out.push({
         kind: kindOf(i, 'a'),
@@ -196,6 +242,7 @@ export function defineDungeon(spec: DungeonSpec) {
         arrive: inward(e.from, e.at),
         at: a,
         ...(e.kind === 'oneWay' ? { fall: 10 } : {}),
+        ...(ladder ? LADDER_DOWN : {}),
       });
       out.push(
         both
@@ -205,6 +252,7 @@ export function defineDungeon(spec: DungeonSpec) {
               to: kindOf(i, 'a'),
               arrive: inward(e.to, e.arrive),
               at: b,
+              ...(ladder ? LADDER_UP : {}),
             }
           : { kind: kindOf(i, 'b'), type: 'arrival', arrive: inward(e.to, e.arrive), at: b },
       );
@@ -218,6 +266,7 @@ export function defineDungeon(spec: DungeonSpec) {
         // `arrive` is where someone coming TO this portal stands: out of the dungeon, below the mouth.
         arrive: [0, 24],
         at: spec.mouth.at,
+        ...(spec.mouth.via ? LADDER_DOWN : {}),
       },
       {
         kind: spec.mouth.exitKind,
@@ -225,6 +274,7 @@ export function defineDungeon(spec: DungeonSpec) {
         to: spec.mouth.kind,
         arrive: inward(spec.def.entrance, spec.mouth.exit),
         at: exit,
+        ...(spec.mouth.via ? LADDER_UP : {}),
       },
     );
     for (const d of spec.doors ?? []) {
@@ -257,6 +307,9 @@ export function defineDungeon(spec: DungeonSpec) {
         y1: o.y + s.h,
         ...(s.extra?.dark ? { dark: true as const } : {}),
         ...(s.extra?.reset ? { reset: true as const } : {}),
+        ...(spec.mine !== undefined && s.level !== undefined
+          ? { mine: spec.mine, level: s.level }
+          : {}),
       };
     });
 
@@ -266,6 +319,10 @@ export function defineDungeon(spec: DungeonSpec) {
     spec.edges.forEach((e, i) => {
       if (e.from === r.id) mine.push({ ...e.at, kind: kindOf(i, 'a') });
       if (e.to === r.id) mine.push({ ...e.arrive, kind: kindOf(i, 'b') });
+      if (e.levers && e.from === r.id)
+        mine.push({ ...e.levers.at, kind: `${kindOf(i, 'a')}_lever` });
+      if (e.levers && e.to === r.id)
+        mine.push({ ...e.levers.arrive, kind: `${kindOf(i, 'b')}_lever` });
     });
     if (r.id === spec.def.entrance) mine.push({ ...spec.mouth.exit, kind: spec.mouth.exitKind });
     for (const d of spec.doors ?? []) if (d.room === r.id) mine.push({ ...d.tile, kind: d.kind });
@@ -285,10 +342,11 @@ export function defineDungeon(spec: DungeonSpec) {
   function doorwaysOf(room: string): { x: number; y: number }[] {
     const out: { x: number; y: number }[] = [];
     for (const e of spec.edges) {
+      if (e.via) continue;
       if (e.from === room) out.push(e.at);
       if (e.to === room && (e.kind === 'open' || e.kind === 'locked')) out.push(e.arrive);
     }
-    if (room === spec.def.entrance) out.push(spec.mouth.exit);
+    if (room === spec.def.entrance && !spec.mouth.via) out.push(spec.mouth.exit);
     for (const d of spec.doors ?? []) if (d.room === room && !d.unlockedBy) out.push(d.tile);
     return out;
   }

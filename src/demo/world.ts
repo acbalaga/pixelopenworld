@@ -13,6 +13,7 @@ import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
 import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
+import region4Url from '../../baked/atlas-region-4.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import panelBase from '../../baked/ui-panel-base.png?url';
 import panelPressed from '../../baked/ui-panel-pressed.png?url';
@@ -33,6 +34,10 @@ import { HouseSheet } from '../ui/dom/houseSheet';
 import { PieceSheet } from '../ui/dom/pieceSheet';
 import { PenSheet } from '../ui/dom/penSheet';
 import { BoatSheet } from '../ui/dom/boatSheet';
+import { RailSheet } from '../ui/dom/railSheet';
+import { RAIL_STRINGS } from '../content/strings/rails';
+import { railFacing, railNet } from '../sim/railRide';
+import { leftCartNear } from '../sim/systems/rails';
 import { BOAT_STRINGS } from '../content/strings/boats';
 import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
@@ -126,6 +131,9 @@ import { SQUARES, isWet, stageOf } from '../sim/farming';
 import { HANGING_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
 import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
+import { rideProgress } from '../sim/systems/lift';
+import { MINE_STRINGS } from '../content/strings/mines';
+import { mapMask, mineSheet } from '../ui/menu/mineSheet';
 import { roomAt as regionRoomAt, OUTDOORS } from '../content/world/rooms';
 import { UI_STRINGS } from '../content/strings/ui';
 import { PATHS } from '../content/paths';
@@ -339,6 +347,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       ui: uiUrl,
       'region-2': region2Url,
       'region-3': region3Url,
+      'region-4': region4Url,
     }),
   }));
   // Region content loads with its region (POW-M8-00): the packs for this region and for the crowd's
@@ -710,6 +719,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       !pieceOpen &&
       !penOpen &&
       !boatOpen &&
+      !railOpen &&
       !marketOpen &&
       !quayOpen &&
       !stallOpen,
@@ -1326,6 +1336,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         continue;
       }
       if (!f || !p || !def?.sprite) continue;
+      // A depot's cart is not there while it is out on the line.
+      if (def.type === 'railcart' && state.rail?.depot === def.rail) continue;
       // The slab over a hidden way is drawn only while the way is shut.
       if (def.unlockedBy && f.open) continue;
       const x = Math.round(p.x / 256);
@@ -1359,6 +1371,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         def.type === 'vent' ||
         (def.type === 'door' && frame === 'open') ||
         (def.type === 'element' && f.open && !def.hidden) ||
+        def.flat ||
         (def.type === 'decor' && !def.size)
           ? Layer.Detail
           : Layer.Objects;
@@ -1709,6 +1722,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
   });
+  // The rails (POW-M8-07 part D): a station's board.
+  let railOpen = false;
+  const railSheet = new RailSheet(root, {
+    send: (c) => pendingCommands.push(c),
+    onOpenChange: (open) => {
+      railOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
+  });
   // A guild hall post (M5-08): goals, stash and leave for members, how to join for the rest.
   let guildOpen = false;
   const guildSheet = new GuildSheet(root, {
@@ -2040,6 +2062,20 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       1,
     );
   };
+  // The cart that is out (POW-M8-07 part D). Its near side is drawn over whoever stands in it.
+  const cartFrames: Record<number, number> = {
+    0: atlas.frame('prop.rail_cart', 'n'),
+    2: atlas.frame('prop.rail_cart', 'e'),
+    4: atlas.frame('prop.rail_cart', 's'),
+    6: atlas.frame('prop.rail_cart', 'e'),
+  };
+  const drawCart = (x: number, y: number): void => {
+    const r = state.rail;
+    const net = railNet(state);
+    if (!r || !net) return;
+    const face = railFacing(net, r.track, r.s, r.dir);
+    renderer.drawSprite(Layer.Objects, cartFrames[face] as number, x, y + 1, face === 6, 1);
+  };
   const hazardFrames = {
     rock: atlas.frame('sea.rock', 'base'),
     dry: atlas.frame('sea.reef_dry', 'base'),
@@ -2145,15 +2181,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         );
       }
     }
+    const carted = id === who && state.rail?.rider === who;
     const stroke = Math.floor(now / (SWIM.strokeTicks * (1000 / 30))) % 2;
     renderer.drawSprite(
       Layer.Objects,
       atlas.animFrame(a, t),
       x,
-      swim ? y + 4 - stroke : aboard ? y - 2 : y,
+      swim ? y + 4 - stroke : aboard ? y - 2 : carted ? y - 6 : y,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
     );
+    if (carted) drawCart(x, y);
     if (swim) {
       renderer.drawSprite(Layer.Detail, swimFrames.ring[stroke] as number, x, y, false, 0.8);
       renderer.drawSprite(Layer.Objects, swimFrames.wave[stroke] as number, x, y + 6, false, 1);
@@ -2714,8 +2752,33 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 }[e.reason],
                 `denied.${e.reason}`,
               );
-            else if (e.type === 'signRead' && e.who === who)
-              notices.toast(SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? '', e.kind);
+            else if (e.type === 'signRead' && e.who === who) {
+              const claim = MINE_STRINGS.names[e.kind.replace('fixture.claim_sign_', '')];
+              notices.toast(
+                claim
+                  ? fill(MINE_STRINGS.claim, { mine: claim })
+                  : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ?? ''),
+                e.kind,
+              );
+            } else if (e.type === 'liftCalled') notices.toast(MINE_STRINGS.liftCalled);
+            else if (e.type === 'liftHere') notices.toast(MINE_STRINGS.liftHere);
+            else if (e.type === 'railSheet' && e.who === who) {
+              const net = railNet(state);
+              if (net) railSheet.open(net, e.station);
+            } else if ((e.type === 'railStarted' || e.type === 'railArrived') && e.who === who)
+              notices.toast(
+                fill(e.type === 'railStarted' ? RAIL_STRINGS.riding : RAIL_STRINGS.arrived, {
+                  station: RAIL_STRINGS.stations[e.to] ?? e.to,
+                }),
+              );
+            else if (e.type === 'railBoarded' && e.who === who) notices.toast(RAIL_STRINGS.boarded);
+            else if (e.type === 'railLever' && e.who === who)
+              notices.toast(e.branch ? RAIL_STRINGS.leverBranch : RAIL_STRINGS.leverStraight);
+            else if (e.type === 'railRefused' && e.who === who)
+              notices.toast(
+                RAIL_STRINGS.refused[e.reason as keyof typeof RAIL_STRINGS.refused] ??
+                  RAIL_STRINGS.refused.busy,
+              );
             else if (e.type === 'roomReset' && e.who === who)
               notices.toast(e.count > 0 ? W_STR.roomReset : W_STR.roomResetNone);
             else if (e.type === 'doorLocked') notices.toast(W_STR.locked);
@@ -2864,12 +2927,27 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               .catch(() => {});
           }
         }
+        // So does a cart tunnel's far mouth, while the avatar is near this one.
+        const rails = state.rail?.rider === who ? railNet(state) : undefined;
+        for (const t of rails?.tracks ?? []) {
+          const [a, b] = t.tiles;
+          if (!t.tunnel || !a || !b) continue;
+          for (const [here, far] of [
+            [a, b],
+            [b, a],
+          ] as const)
+            if (Math.hypot(here.x * TILE_PX - pxX, here.y * TILE_PX - pxY) < 480)
+              void streamer
+                .preload(Math.floor(far.x / CHUNK_TILES), Math.floor(far.y / CHUNK_TILES))
+                .catch(() => {});
+        }
         camera.follow(pxX, pxY - 14, dt);
         const shake = feedback.shake(now);
         renderer.begin(camera.x + shake.x, camera.y + shake.y);
         // A dark room shows nothing but telegraphs, and the avatar, until a torch is lit or a
         // lantern is held (M4-08). The world is not drawn at all, so nothing leaks through.
-        const dark = !fly && !litFor(state, who);
+        // Between a cart tunnel's mouths there is nothing to see (POW-M8-07 part D).
+        const dark = !fly && (!litFor(state, who) || (state.rail?.tunnel ?? 0) > 0);
         if (dark) {
           renderer.drawRect(
             Layer.Ground,
@@ -3180,8 +3258,22 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (b.id !== 'causeway_beacon' || beaconLit()) glow(b.x + l.x, b.y + l.y, l);
           }
         }
+        // A mine lift's ride: the light goes as the cage sinks or climbs, until the far landing.
+        const riding = rideProgress(state, who);
+        if (riding !== null)
+          renderer.drawRect(
+            Layer.Grade,
+            camera.x,
+            camera.y,
+            renderer.width,
+            renderer.height,
+            DARK,
+            riding,
+          );
         drawHazards();
         drawBerthed();
+        if (!dark && state.rail && state.rail.rider === null)
+          drawCart(Math.round(state.rail.at.x / 256), Math.round(state.rail.at.y / 256));
         drawTelegraphs(renderer, state);
         drawWarnings(renderer, state);
         drawCommitMarks(renderer, state);
@@ -3542,12 +3634,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   mmRevealedAt = now;
                   mmRevealed = countRevealed(state.map.fog[regionId] ?? {});
                 }
+                const fog = state.map.fog[regionId] ?? {};
+                const tx = Math.floor(me.x / 256 / 16);
+                const ty = Math.floor((me.y / 256 - 1) / 16);
+                const sheet = mineSheet(regionId, fog, tx, ty);
                 minimap.update(
-                  state.map.fog[regionId] ?? {},
-                  Math.floor(me.x / 256 / 16),
-                  Math.floor((me.y / 256 - 1) / 16),
+                  fog,
+                  tx,
+                  ty,
                   mmRevealed,
-                  requestMarks(state, who, mapCtx),
+                  sheet ? [] : requestMarks(state, who, mapCtx),
+                  mapMask(regionId, sheet),
+                  sheet ? `${sheet.label}:${sheet.rooms.length}` : '',
                 );
               }
             }
@@ -3568,7 +3666,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             lanternAhead(state, who) !== null ||
             state.tameTry !== undefined ||
             state.stage !== undefined ||
-            state.taming.mounted;
+            state.taming.mounted ||
+            state.rail?.rider === who ||
+            leftCartNear(state, who);
           // A hidden context button takes no touch: the stick can start where it would be.
           input.sampler.touch.setHidden(hasTarget ? NO_HIDDEN : CONTEXT_HIDDEN);
           // It hangs under the avatar while shown (owner, 2026-12-13), in the drawing and for touch.

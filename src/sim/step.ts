@@ -23,7 +23,7 @@ import { moverSystem } from './systems/mover';
 import { tiltSystem } from './systems/tilt';
 import { seaSystem } from './sea';
 import { swimSystem } from './swim';
-import { dungeonSystem } from './systems/dungeon';
+import { dungeonSystem, emberLightSystem } from './systems/dungeon';
 import { thiefSystem } from './systems/thief';
 import { bossSystem } from './systems/boss';
 import { movementSystem } from './systems/movement';
@@ -36,6 +36,8 @@ import { bestiarySystem } from './systems/bestiary';
 import { singularsSystem } from './systems/singulars';
 import { requestsSystem } from './systems/requests';
 import { fixturesSystem } from './systems/fixtures';
+import { railSystem } from './systems/rails';
+import { liftSystem } from './systems/lift';
 import { itemsSystem } from './systems/items';
 import { wearSystem } from './items';
 import { skillsSystem } from './systems/skills';
@@ -100,14 +102,17 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   duelSystem,
   thiefSystem,
   movementSystem,
+  railSystem,
   swimSystem,
   seaSystem,
   fixturesSystem,
+  liftSystem,
   tiltSystem,
   gustSystem,
   moverSystem,
   bossSystem,
   dungeonSystem,
+  emberLightSystem,
   snareSystem,
   knockSystem,
   projectileSystem,

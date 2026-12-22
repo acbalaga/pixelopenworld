@@ -17,14 +17,22 @@ const manifest = JSON.parse(readFileSync(join(baked, 'manifest.json'), 'utf8')) 
   sprites: Record<
     string,
     {
+      group: string;
       origin: number[];
       frames: Record<string, { x: number; y: number; w: number; h: number }>;
       anims: Record<string, { frames: string[] }>;
     }
   >;
+  atlases: Record<string, { image: string }>;
   tiles: Record<string, { sprite: string; frame: string; animated?: boolean; offset?: number[] }>;
 };
-const atlas = PNG.sync.read(readFileSync(join(baked, 'atlas-core.png')));
+/** Atlas images by group: a region's tiles may be in its own (Ironvale's are in `region-4`). */
+const atlases = new Map(
+  Object.entries(manifest.atlases).map(([group, a]) => [
+    group,
+    PNG.sync.read(readFileSync(join(baked, a.image))),
+  ]),
+);
 
 const argv = process.argv.slice(2);
 const ri = argv.indexOf('--region');
@@ -51,7 +59,8 @@ const out = new PNG({ width: (cx1 - cx0) * 16, height: (cy1 - cy0) * 16 });
 function blit(sprite: string, frame: string, dx: number, dy: number): void {
   const s = manifest.sprites[sprite];
   const f = s?.frames[frame];
-  if (!s || !f) throw new Error(`missing ${sprite}/${frame}`);
+  const atlas = s ? atlases.get(s.group) : undefined;
+  if (!s || !f || !atlas) throw new Error(`missing ${sprite}/${frame}`);
   for (let y = 0; y < f.h; y++) {
     for (let x = 0; x < f.w; x++) {
       const ox = dx + x;

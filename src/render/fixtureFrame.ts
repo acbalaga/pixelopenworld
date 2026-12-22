@@ -6,14 +6,21 @@ import type { FixtureDef } from '../content/world/fixtures';
  * the caller. Kept apart from the drawing so a test can hold every fixture to a frame that exists.
  */
 export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
-  if (type === 'plate' || type === 'switch' || type === 'vent' || type === 'gust')
+  if (
+    type === 'plate' ||
+    type === 'switch' ||
+    type === 'vent' ||
+    type === 'gust' ||
+    type === 'lever' ||
+    type === 'raillever'
+  )
     return open ? 'down' : 'up';
   // The reset post borrows the plate sprite and always shows it raised: it is never pressed down.
   if (type === 'resetpost') return 'up';
   if (type === 'element' || type === 'breakable') return open ? 'open' : 'closed';
   // The storage chest shares the chest sprite and stays shut: it is a counter, not a find.
   if (type === 'storage') return 'closed';
-  if (type === 'door' || type === 'gate' || type === 'chest' || type === 'slide')
+  if (type === 'door' || type === 'gate' || type === 'chest' || type === 'slide' || type === 'lift')
     return open ? 'open' : 'closed';
   if (type === 'torch') return open ? 'lit' : 'base';
   return 'base';

@@ -4,6 +4,9 @@
  * Coordinates are tiles from the region's top left unless a field says otherwise.
  */
 
+import type { RailSpec } from '../rails/types';
+import type { DungeonDef } from '../dungeons/types';
+
 /** Ground a road lays down. */
 export type RoadSurface = 'dirt' | 'cobble' | 'planks';
 
@@ -40,6 +43,17 @@ export interface River {
   width: number;
 }
 
+/**
+ * A run kept clear for rails (POW-M8-07): axis-aligned segments between points. The bake puts no
+ * scatter or cliff on it, planks it over a river, and measures the spawn rule from it like a road.
+ */
+export interface RailCorridor {
+  id: string;
+  points: readonly TilePoint[];
+  /** Tiles wide, 1 to 9. */
+  width: number;
+}
+
 /** A spawn zone: a polygon in tiles, and the roster that spawns inside it (design/04). */
 export interface SpawnZone {
   id: string;
@@ -51,6 +65,12 @@ export interface SpawnZone {
 export interface InteriorSpec {
   id: string;
   stamp: string;
+}
+
+/** Marks a room as part of a mine (POW-M8-07 part C). Level 1 is the top one. */
+export interface MineLevel {
+  mine: string;
+  level: number;
 }
 
 export interface NamedPoint extends TilePoint {
@@ -117,9 +137,18 @@ export interface RegionSpec {
     edges: readonly RoadEdge[];
   };
   rivers: readonly River[];
+  /** Runs kept clear for a rail network (POW-M8-07). Absent for a region with no rails. */
+  railCorridors?: readonly RailCorridor[];
   placements: readonly Placement[];
   zones: readonly SpawnZone[];
   interiors: readonly InteriorSpec[];
+  /** The rail network (POW-M8-07 part D). The bake lays its track and checks it. */
+  rails?: RailSpec;
+  /**
+   * Mines (POW-M8-07 part C): room graphs in the rock rows whose rooms carry a `mine` and a
+   * `level`. The bake fails for a level that cannot be left upward from every room in it.
+   */
+  mines?: readonly DungeonDef[];
   landmarks: readonly NamedPoint[];
   wakePoints: readonly NamedPoint[];
   waystones: readonly NamedPoint[];

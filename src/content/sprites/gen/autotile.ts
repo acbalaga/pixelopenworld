@@ -1,7 +1,7 @@
 import { BLOB_MASKS, quadrants, type Quad } from '../../../shared/autotile';
 import { EDGE_H, FULL, INNER } from '../../world/autotile';
 import { gridFromDef, TRANSPARENT } from '../grid';
-import type { SpriteDef } from '../types';
+import type { AtlasGroup, SpriteDef } from '../types';
 import { Img, toSprite } from './img';
 
 const transpose = (g: readonly string[]): string[] =>
@@ -48,6 +48,8 @@ export interface Overlay {
   frames: readonly string[];
   /** Palette index of the rim pixels. */
   rim: number;
+  /** Atlas the blob set bakes into. The core one when absent. */
+  group?: AtlasGroup;
 }
 
 /** Frame name for a blob index and animation phase. */
@@ -77,5 +79,5 @@ export function autotileSprite(o: Overlay): SpriteDef {
       frames[blobFrameName(i, phase)] = im;
     }
   });
-  return toSprite(o.id, 'core', [0, 0], frames);
+  return toSprite(o.id, o.group ?? 'core', [0, 0], frames);
 }

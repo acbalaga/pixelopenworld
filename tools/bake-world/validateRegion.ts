@@ -6,6 +6,7 @@ import { resolveStamp } from '../../src/sim/world/stamp';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { Solid, tileIndex, CHUNK_TILES, type Chunk } from '../../src/sim/world/chunk';
 import type { WorldFiles } from './bake';
+import { validateMine } from './validateMine';
 import { decodeChunk } from '../../src/sim/world/chunk';
 
 /** The shortest a landmark may be to show above the trees from afar, in tiles. */
@@ -73,6 +74,7 @@ class Baked {
  * - a street is at least 3 tiles wide and has nothing solid in it;
  * - every landmark is tall enough, and can be seen from two chunks away in at least two directions
  *   (nothing higher than its foot stands in the way along the line);
+ * - every mine level can be left upward from every room in it (`validateMine`);
  * - in a region with landmark markers, every land chunk has a landmark within the marker range.
  */
 export function validateRegion(spec: RegionSpec, files: WorldFiles): string[] {
@@ -80,6 +82,8 @@ export function validateRegion(spec: RegionSpec, files: WorldFiles): string[] {
   const at = (m: string): string => `${spec.id}: ${m}`;
   const baked = new Baked(spec.id, files, spec.chunks.w * CHUNK_TILES, spec.chunks.h * CHUNK_TILES);
   const objects = baked.objects();
+
+  for (const m of spec.mines ?? []) errors.push(...validateMine(m).map(at));
 
   for (const w of spec.waystones)
     if (!objects.some((o) => o.kind === 'fixture.waystone' && o.x === w.x && o.y === w.y))
@@ -245,6 +249,12 @@ const SETTLEMENT_STAMPS = new Set([
   'barkhollow',
   'glimmerpool_camp',
   'wardens_lodge',
+  // Ironvale (POW-M8-07). Anvil Rest and its yards count from the start: they are the hub.
+  'anvil_rest',
+  'rail_yards',
+  'copperbottom',
+  'cinderwell',
+  'oathhold',
 ]);
 
 /**

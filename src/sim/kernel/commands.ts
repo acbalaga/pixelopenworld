@@ -19,6 +19,8 @@ export type Command =
       tier?: 'skiff' | 'sloop' | 'cutter';
       slot?: number;
     }
+  /** A station's pick (POW-M8-07 part D): the cart sets off for the station `to`. */
+  | { type: 'rail'; to: string }
   /** Save the Tactics set (POW-M7-05): checked against slots and unlocks, refused whole. */
   | { type: 'tactics'; rules: TacticRule[] }
   /** Patrol (POW-M7-06): start it in the zone the avatar stands in, or stop it. */
@@ -687,6 +689,10 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad taming action' };
       return { ok: true, command: { type: 'tame', op: 'begin', slot: r.slot as number } };
     }
+    case 'rail':
+      if (typeof r.to !== 'string' || !/^[a-z_]{1,32}$/.test(r.to))
+        return { ok: false, reason: 'bad station' };
+      return { ok: true, command: { type: 'rail', to: r.to } };
     case 'boat': {
       const ops = ['build', 'repair', 'board', 'leave', 'put', 'take'] as const;
       const op = ops.find((o) => o === r.op);

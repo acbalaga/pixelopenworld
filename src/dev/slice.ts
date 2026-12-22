@@ -1,4 +1,4 @@
-import { creatureTable, findPlaceSpot, registeredRegions } from '../content/registry';
+import { creatureTable, findPlace, findPlaceSpot, registeredRegions } from '../content/registry';
 import { indexedRegion } from '../content/regionIndex';
 /**
  * Dev-only slice hooks for the Gate G1 playtest and the scripted e2e run: a control scheme toggle
@@ -43,7 +43,7 @@ import { advanceRoutine } from '../sim/automation/routine';
 import { storeOf } from '../sim/automation/places';
 import { enlistCompanion } from '../sim/automation/workers';
 import { addRenown } from '../sim/renown';
-import { travelerViews } from '../sim/travelers/entities';
+import { demoteAll, travelerViews } from '../sim/travelers/entities';
 import { learnTechnique } from '../sim/combat/techniques';
 import { identitiesOf } from '../sim/travelers/generate';
 import { travelerListings } from '../sim/party';
@@ -90,6 +90,11 @@ export interface PowDevApi {
   packs(): readonly string[];
   /** The tile the avatar stands on, or null (POW-M8-00, for the region border spec). */
   tile(): { x: number; y: number } | null;
+  /**
+   * Dev only (POW-M8-07 part D): the ride under way, with how many of the chunks that a phone's view
+   * round the avatar takes in are not loaded.
+   */
+  rail(): { aboard: boolean; speed: number; missing: number };
   /** Dev only: opens the Pit, sends four duelists and sixteen onlookers there, and starts a bout once two duelists are on screen (M5-30, M6-21). */
   stagePit(): number;
   /**
@@ -189,6 +194,12 @@ export interface PowDevApi {
    * under that rank. For e2e specs that need people somewhere, not luck. Returns their handles.
    */
   sendTo(place: string, n: number, maxRank?: number): string[];
+  /**
+   * Dev only (POW-M8-07): has every online Traveler stand about in a rect of tiles of the current
+   * region, so a hub with no places of its own yet can be measured full. It lends the rect to
+   * Hearthford's square until the page reloads. Returns how many are online.
+   */
+  stageCrowdIn(rect: { x: number; y: number; w: number; h: number }): number;
   /** Puts the nearest promoted Traveler to sleep, AFK past the threshold, and makes them a friend so the card is reachable. Returns the handle (M5-31). */
   putToSleep(): string | null;
   /** Sends the nearest promoted Traveler to fight a creature set down beside it. Returns its handle. */
@@ -250,6 +261,22 @@ export function installSliceHooks(ctx: SliceHookContext): void {
     tile() {
       const pos = getComp(state.entities, who, 'pos');
       return pos ? { x: Math.floor(pos.x / 256 / TILE), y: Math.floor(pos.y / 256 / TILE) } : null;
+    },
+    rail() {
+      const pos = getComp(state.entities, who, 'pos');
+      const missing = new Set<string>();
+      const w = state.stream?.source;
+      for (const dx of [-12, 0, 12])
+        for (const dy of [-21, 0, 21]) {
+          const cx = Math.floor(((pos?.x ?? 0) / 256 / TILE + dx) / 32);
+          const cy = Math.floor(((pos?.y ?? 0) / 256 / TILE + dy) / 32);
+          if (w && !w.chunk(cx, cy)) missing.add(`${cx},${cy}`);
+        }
+      return {
+        aboard: state.rail?.rider === who,
+        speed: state.rail?.v ?? 0,
+        missing: missing.size,
+      };
     },
     snapshot() {
       const inv = getComp(state.entities, who, 'inventory');
@@ -646,6 +673,33 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         };
       }
       return picks.map((p) => p.t.handle);
+    },
+    stageCrowdIn(rect) {
+      const c = state.crowd;
+      const spot = findPlace('hearthford.square')?.spot as
+        { rect: typeof rect; slots: (readonly [number, number])[] } | undefined;
+      if (!c || !spot) return 0;
+      spot.rect = rect;
+      spot.slots = [];
+      for (let y = rect.y; y < rect.y + rect.h; y += 3)
+        for (let x = rect.x; x < rect.x + rect.w; x += 2) spot.slots.push([x, y]);
+      demoteAll(state);
+      const idx = placeIdx('hearthford.square');
+      for (const t of identitiesOf(state.seed)) {
+        if (!c.online[t.slot]) continue;
+        c.doing[t.slot] = {
+          kind: 'social',
+          place: idx,
+          left: 1e6,
+          eta: 0,
+          from: idx,
+          total: 0,
+          skill: -1,
+          thing: '',
+        };
+        state.travelers[t.slot]!.place = idx;
+      }
+      return onlineCount(c);
     },
     primeRequest() {
       const c = state.crowd;

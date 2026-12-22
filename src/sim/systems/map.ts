@@ -16,8 +16,16 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { isAwake, pointsOf } from '../skills';
 import type { SimState } from '../state';
-import { blockOf, countRevealed, revealDisc, revealRadius, type Fog } from '../world/fog';
+import {
+  blockOf,
+  countRevealed,
+  revealDisc,
+  revealRadius,
+  revealRect,
+  type Fog,
+} from '../world/fog';
 import { CHUNK_TILES, tileIndex } from '../world/chunk';
+import { mineRoomsOf, type MineRoom } from '../../content/world/mines/registry';
 import { isCanopyTile } from '../../content/world/tileset';
 
 const TILE = 16;
@@ -35,6 +43,22 @@ export function underCanopy(state: SimState, tx: number, ty: number): boolean {
   const c = state.stream?.source.chunk(Math.floor(tx / CHUNK_TILES), Math.floor(ty / CHUNK_TILES));
   if (!c) return false;
   return isCanopyTile(c.overhead[tileIndex(tx - c.cx * CHUNK_TILES, ty - c.cy * CHUNK_TILES)] ?? 0);
+}
+
+const MINE_BLOCKS: Record<string, { rooms: readonly MineRoom[]; blocks: Set<string> } | null> = {};
+
+/** A region's mine rooms and the fog blocks they cover, or undefined for a region with no mines. */
+function mineBlocks(
+  region: string,
+): { rooms: readonly MineRoom[]; blocks: Set<string> } | undefined {
+  const cached = MINE_BLOCKS[region];
+  if (cached !== undefined) return cached ?? undefined;
+  const rooms = mineRoomsOf(region);
+  const blocks = new Set<string>();
+  for (const r of rooms)
+    for (let y = blockOf(r.y0); y <= blockOf(r.y1 - 1); y++)
+      for (let x = blockOf(r.x0); x <= blockOf(r.x1 - 1); x++) blocks.add(`${x},${y}`);
+  return (MINE_BLOCKS[region] = rooms.length > 0 ? { rooms, blocks } : null) ?? undefined;
 }
 
 /** Uncovers the map around every avatar. */
@@ -55,7 +79,13 @@ export function mapSystem(state: SimState): void {
     last.set(state, { bx, by, r, region });
     const stream = state.stream;
     const exists = stream ? (cx: number, cy: number) => !!stream.source.chunk(cx, cy) : undefined;
-    const fresh = revealDisc(regionFog(state, region), bx, by, r, exists);
+    // In a mine the map uncovers the room the avatar is in, whole, and no other (POW-M8-07 part C).
+    const mines = mineBlocks(region);
+    const room = mines?.rooms.find((m) => tx >= m.x0 && tx < m.x1 && ty >= m.y0 && ty < m.y1);
+    const fog = regionFog(state, region);
+    const fresh = room
+      ? revealRect(fog, room, exists)
+      : revealDisc(fog, bx, by, r, exists, mines && ((x, y) => mines.blocks.has(`${x},${y}`)));
     // A chunk that had not arrived yet is not marked. Forget the spot so the next tick tries again
     // while any wanted chunk is still missing.
     if (stream?.pending) last.delete(state);

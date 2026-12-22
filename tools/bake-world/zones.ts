@@ -35,7 +35,7 @@ function inPolygon(poly: readonly TilePoint[], x: number, y: number): boolean {
 }
 
 /**
- * Tiles from the nearest road, wall or town (any stamped tile), wake point or Waystone, by king moves. A
+ * Tiles from the nearest road, rail corridor, wall or town (any stamped tile), wake point or Waystone, by king moves. A
  * king's step is never longer than a straight line, so this never overstates the distance. A
  * single placement (a Waystone, a spawner) marks its tile as stamped but is not a wall, so it does
  * not count.
@@ -48,7 +48,7 @@ export function clearance(spec: RegionSpec, g: Grid): Uint16Array {
     spec.placements.filter((p) => !p.stamp && g.inside(p.x, p.y)).map((p) => g.at(p.x, p.y)),
   );
   for (let i = 0; i < dist.length; i++)
-    if (g.has(i, Protect.Road | Protect.Stamp) && !single.has(i)) {
+    if (g.has(i, Protect.Road | Protect.Rail | Protect.Stamp) && !single.has(i)) {
       dist[i] = 0;
       queue.push(i);
     }

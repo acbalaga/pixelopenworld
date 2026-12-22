@@ -3,7 +3,7 @@ import type { StampCell } from '../../src/sim/world/stamp';
 import { collisionOfCell } from '../bake-assets/world';
 
 /** Why a tile is off limits to the fill generators. */
-export const Protect = { Stamp: 1, Road: 2, River: 4, Bank: 8, Cliff: 16 } as const;
+export const Protect = { Stamp: 1, Road: 2, River: 4, Bank: 8, Cliff: 16, Rail: 32 } as const;
 
 /** A whole region (or interior) as flat arrays, before it is cut into chunks. */
 export class Grid {

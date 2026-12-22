@@ -60,6 +60,9 @@ export const MAP_STRINGS = {
     harbor_bell_tower: 'Harbor bell tower',
     market_hall_roof: 'Market Hall roof',
     pier_lamp: 'The pier lamp',
+    great_forge_chimney: "The great forge's chimney",
+    stamp_mill_wheel: "The stamp mill's wheel",
+    switch_tower: 'The switch tower',
   },
   /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
   millbrookLeased: 'Your Millbrook field',
@@ -96,6 +99,12 @@ export const MAP_STRINGS = {
     lampwick: 'Lampwick Waystone',
     weigh_house: 'Weigh House Waystone',
     wreck_isle: 'Wreck Isle Waystone',
+    stamp_square: 'Stamp Square Waystone',
+    copperbottom: 'Copperbottom Waystone',
+    cinderwell: 'Cinderwell Waystone',
+    oathhold: 'Oathhold Waystone',
+    quarry_cut: 'Quarry Cut Waystone',
+    highgate_shelter: 'Highgate Shelter Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

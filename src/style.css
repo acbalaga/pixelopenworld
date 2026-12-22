@@ -3035,6 +3035,10 @@ body {
 }
 .pow-party .pow-part-sheet,
 .pow-guild .pow-part-sheet,
+/* A station's board (POW-M8-07 part D): pale text on the sheet's slate. */
+.pow-rail-sheet {
+  color: var(--pal-3);
+}
 .pow-pit .pow-part-sheet,
 .pow-market .pow-part-sheet {
   pointer-events: auto;

@@ -129,15 +129,17 @@ describe('bake', { timeout: 120_000 }, () => {
         expect(r.x + r.w).toBeLessThanOrEqual(a.width);
         expect(r.y + r.h).toBeLessThanOrEqual(a.height);
       }
+      // One assertion per atlas, on the pairs that overlap: one per pair is millions of them.
+      const overlaps: string[] = [];
       for (let i = 0; i < rects.length; i++) {
         for (let j = i + 1; j < rects.length; j++) {
           const p = rects[i] as (typeof rects)[number];
           const q = rects[j] as (typeof rects)[number];
-          expect(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y).toBe(
-            true,
-          );
+          if (p.x + p.w > q.x && q.x + q.w > p.x && p.y + p.h > q.y && q.y + q.h > p.y)
+            overlaps.push(`${JSON.stringify(p)} and ${JSON.stringify(q)}`);
         }
       }
+      expect(overlaps, group).toEqual([]);
     }
   });
 });
@@ -149,6 +151,7 @@ describe('runtime atlas', () => {
     ui: {} as CanvasImageSource,
     'region-2': {} as CanvasImageSource,
     'region-3': {} as CanvasImageSource,
+    'region-4': {} as CanvasImageSource,
   });
 
   it('resolves handles and rejects unknown names', () => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DungeonDef } from '../../src/content/world/dungeons/types';
 import type { RegionSpec } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
 
@@ -32,6 +33,39 @@ const specSchema = z
       })
       .strict(),
     rivers: z.array(z.object({ id, points: z.array(point).min(2), width }).strict()),
+    railCorridors: z
+      .array(z.object({ id, points: z.array(point).min(2), width }).strict())
+      .optional(),
+    rails: z
+      .object({
+        nodes: z.array(
+          z
+            .object({
+              id,
+              kind: z.enum(['station', 'stop', 'junction', 'buffer', 'tunnel']),
+              x: z.number().int(),
+              y: z.number().int(),
+              board: point.optional(),
+              cart: point.optional(),
+              stand: point.optional(),
+              lever: point.optional(),
+              arms: z.tuple([id, id, id]).optional(),
+            })
+            .strict(),
+        ),
+        tracks: z.array(
+          z
+            .object({
+              a: id,
+              b: id,
+              via: z.array(point).optional(),
+              tunnel: z.literal(true).optional(),
+            })
+            .strict(),
+        ),
+      })
+      .strict()
+      .optional(),
     placements: z.array(
       z
         .object({
@@ -54,6 +88,8 @@ const specSchema = z
     ),
     zones: z.array(z.object({ id, roster: dotted, polygon: z.array(point).min(3) }).strict()),
     interiors: z.array(z.object({ id, stamp: id }).strict()),
+    // A mine is typed data: `validateMine` checks its graph, and its stamps are checked as placed.
+    mines: z.array(z.custom<DungeonDef>((v) => typeof v === 'object' && v !== null)).optional(),
     landmarks: z.array(named),
     wakePoints: z.array(named),
     arrivals: z.array(named).optional(),

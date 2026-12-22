@@ -7,6 +7,9 @@ import { MANUALS } from '../items/manuals';
 import { ALL_BUILT_DUNGEONS } from './dungeons/registry';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
+import { MINES, MINE_FIXTURES } from './mines/registry';
+import { IRONVALE_RAIL_FIXTURES } from './rails/ironvale';
+import type { MineLevel } from './regions/types';
 import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
@@ -61,6 +64,14 @@ export type FixtureType =
   | 'supply'
   /** A sign: using it shows its text. */
   | 'sign'
+  /** A lift cage in a mine: stepping in rides it to its other end (POW-M8-07 part C). `open` is the cage standing here. */
+  | 'lift'
+  /** A lift's call lever: brings the cage to this end. */
+  | 'lever'
+  /** Rails (POW-M8-07 part D): a station's board, a waiting cart and a junction's switch lever. */
+  | 'railboard'
+  | 'railcart'
+  | 'raillever'
   /** A place where something is found by being there the right way (a secret): sets a journal flag. */
   | 'vigil'
   /** A heat vent: bursts on a cycle and hurts whoever stands near it (m8). */
@@ -176,6 +187,14 @@ export interface FixtureDef {
   litAtStart?: boolean;
   /** Door: opens, with no key, only for an avatar standing on this side of it. A shortcut. */
   opensFrom?: Side;
+  /** Lift: the cage stands at this end when the world starts. */
+  cageAtStart?: true;
+  /** Rail fixtures: the network node they serve. */
+  rail?: string;
+  /** Lever: the lift end it calls the cage to. */
+  lift?: string;
+  /** Drawn flat on the floor, under whoever stands on it (a ladder's head in a hole). */
+  flat?: true;
   /** Portal: arriving costs this percent of maximum Health (never the last point). A drop. */
   fall?: number;
   /**
@@ -454,6 +473,8 @@ const LIST: readonly FixtureDef[] = [
   // placed and inert until renting and stock arrive with POW-M8-06.
   { kind: 'fixture.tide_board', type: 'site', sprite: 'prop.board', size: 14 },
   { kind: 'fixture.quay_stall', type: 'quay', sprite: 'prop.market_stall', size: 14 },
+  // Assay Row's two day stalls (POW-M8-07 part B), placed and inert until POW-M8-08.
+  { kind: 'fixture.assay_stall', type: 'site', sprite: 'prop.market_stall', size: 14 },
   { kind: 'fixture.scarecrow', type: 'site', sprite: 'prop.scarecrow', size: 10 },
   { kind: 'fixture.crow_mound', type: 'site', sprite: 'prop.crow_mound', size: 10 },
   // A set of firebricks in a crate: a stand-in for the Rootway R9, the Deeps and the Undermill.
@@ -823,12 +844,15 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
+    ...MINES.flatMap((m) => [...m.fixtures(), ...m.parts()]),
+    ...MINE_FIXTURES,
+    ...IRONVALE_RAIL_FIXTURES,
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );
 
 /** A named rectangle of the world, in tiles (x1 and y1 exclusive). The camera snaps to it. */
-export interface RoomDef {
+export interface RoomDef extends Partial<MineLevel> {
   id: string;
   x0: number;
   y0: number;

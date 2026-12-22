@@ -99,6 +99,8 @@ export function travelTo(state: SimState, who: EntityId, stone: string): boolean
   const from = nearestStone(region, pos.x, pos.y);
   // The boat goes home, and a player aboard steps onto the dock first (POW-M8-05 part B).
   moorBoats(state, who);
+  // A cart left out goes home with the player gone (POW-M8-07 part D).
+  state.rail = undefined;
   spendCoin(state, who, travelCost(state, who, stone), 'travel');
   // Wake just south of the stone, as a respawn does.
   pos.x = px(def.x * TILE + TILE / 2);
