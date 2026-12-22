@@ -3,6 +3,7 @@ import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dial
 import { withFriendship } from '../../people/friendshipDialogue';
 import { IRONVALE_TRIALS } from '../../skills/ironvaleTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
+import { CLAIMS, claimRegion } from '../../world/claims';
 import { FRIEND_LIST } from './people/friendship';
 
 /**
@@ -192,6 +193,42 @@ const SHOP_OF: Readonly<Record<string, string>> = {
   'npc.ada': 'shop.ada',
 };
 
+const GRETA = 'npc.greta';
+
+/** Ironvale's six shafts, which Greta leases (POW-M8-08 part C1). */
+const SHAFTS = Object.values(CLAIMS).filter(
+  (c) => claimRegion(c) === 'ironvale' && c.seller === GRETA,
+);
+
+/**
+ * Greta's shaft leases: a door once the player has Ironvale Renown, a choice for each shaft not yet
+ * claimed that the player can pay for, and her word when it is done. Adds the door to `choices`.
+ */
+function shaftNodes(choices: Choice[]): Record<string, DialogueNode> {
+  const renown = Math.min(...SHAFTS.map((c) => c.renown ?? 0));
+  choices.push({
+    text: 'dlg.greta.c_shafts',
+    next: 'shafts',
+    if: [{ renown: { region: 'ironvale', atLeast: renown } }],
+  });
+  return {
+    shafts: {
+      id: 'shafts',
+      text: 'dlg.greta.shafts',
+      choices: [
+        ...SHAFTS.map((c) => ({
+          text: `dlg.greta.c_shaft_${c.id}`,
+          next: 'leased',
+          if: [{ flag: `claim:${c.id}`, not: true }, { coin: c.price ?? 0 }],
+          do: [{ buyClaim: c.id }],
+        })),
+        { text: 'dlg.c_bye', next: null },
+      ],
+    },
+    leased: { id: 'leased', text: 'dlg.greta.leased', next: null },
+  };
+}
+
 /**
  * The first-talk node of each person: a greeting, a shop door where they keep one, a "Could you
  * test me?" door where they give Trials, and the way out. Requests and Threads come with part C2.
@@ -231,6 +268,7 @@ function base(): Record<string, Dialogue> {
       };
       choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
     }
+    if (npc === GRETA) Object.assign(nodes, shaftNodes(choices));
     choices.push({ text: 'dlg.c_bye', next: null });
     nodes['greet'] = { id: 'greet', text: `dlg.${id}.greet`, choices };
     out[npc] = { npc, entries: [{ node: 'greet' }], nodes };
@@ -244,6 +282,17 @@ export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(base
 export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.greta.greet':
     'Welcome to Anvil Rest. The square is for talking, the forges are for working, and the board is for both. What do you need?',
+  'dlg.greta.c_shafts': 'I want a shaft of my own.',
+  'dlg.greta.shafts':
+    'Six shafts are free for lease. You pay once, the town keeps the deed, and the shaft is yours for as long as you dig it. Which one?',
+  'dlg.greta.c_shaft_copperbottom_1': 'The first Copperbottom shaft (two levels, 900 coin).',
+  'dlg.greta.c_shaft_copperbottom_2': 'The second Copperbottom shaft (three levels, 1,200 coin).',
+  'dlg.greta.c_shaft_mine_head_1': 'The south mine head shaft (three levels, 1,200 coin).',
+  'dlg.greta.c_shaft_mine_head_2': 'The north mine head shaft (two levels, 900 coin).',
+  'dlg.greta.c_shaft_quarry_cut': 'The Quarry Cut shaft (two levels, 900 coin).',
+  'dlg.greta.c_shaft_old_works': 'The old works shaft (three levels, 1,200 coin).',
+  'dlg.greta.leased':
+    'Signed and stamped. There is a crate at the bottom of the ladder for your hands to fill. Dig carefully.',
   'dlg.dirk.greet':
     'Hats on below the first level, lamps lit, and nobody goes down alone. Those are the rules. The rest is digging.',
   'dlg.brannoc.greet':

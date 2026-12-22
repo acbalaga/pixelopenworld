@@ -1,5 +1,5 @@
 import { COLD_OVEN_FLAGS } from '../../singulars';
-import { CLAIMS } from '../../world/claims';
+import { CLAIMS, claimRegion } from '../../world/claims';
 import { EVERY } from './requests/authored';
 import { AUTHORED_TRIALS } from '../../skills/dawnmeadowTrials';
 import { FARMING } from '../../balance/farming';
@@ -1193,7 +1193,10 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         id: 'claims',
         text: 'dlg.reeve.claims',
         choices: [
-          ...Object.keys(CLAIMS).map((id) => ({
+          // Edda's claims are Dawnmeadow's; Ironvale's shafts are Greta's (POW-M8-08 part C1).
+          ...Object.keys(CLAIMS)
+            .filter((id) => claimRegion(CLAIMS[id]!) === 'dawnmeadow')
+            .map((id) => ({
             text: `dlg.reeve.c_claim_${id}`,
             next: 'claimed',
             if: [{ flag: `claim:${id}`, not: true }, { coin: 400 }],

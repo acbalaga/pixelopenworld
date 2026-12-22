@@ -1,4 +1,4 @@
-import { CLAIMS } from '../../content/world/claims';
+import { CLAIMS, claimRegion } from '../../content/world/claims';
 import { addStack } from '../items';
 import { emit } from '../kernel/events';
 import { getComp, type EntityId } from '../kernel/entities';
@@ -20,7 +20,9 @@ export function claimAt(state: SimState, who: EntityId): string | null {
   const ty = Math.floor(p.y / 256 / 16);
   for (const id of Object.keys(state.automation.claims)) {
     const c = CLAIMS[id];
-    if (c && tx >= c.x0 && tx <= c.x1 && ty >= c.y0 && ty <= c.y1) return id;
+    // A claim stands in its own region: Ironvale's shafts share tile numbers with Dawnmeadow.
+    if (!c || claimRegion(c) !== (state.region || 'dawnmeadow')) continue;
+    if (tx >= c.x0 && tx <= c.x1 && ty >= c.y0 && ty <= c.y1) return id;
   }
   return null;
 }
