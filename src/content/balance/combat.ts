@@ -52,6 +52,11 @@ export const COMBAT = {
   hitstop: { attacker: 2, target: 3, heavyBonus: 1 },
   /** Ticks the target is stunned by a hit that is not a stagger break. */
   hurtTicks: { player: 8, enemy: 0 },
+  /**
+   * After a stun ends, blows still hurt but cannot stun the player again for this many ticks, so a
+   * pack can wear them down but never hold them helpless (POW-M8-22).
+   */
+  stunGuard: 30,
   /** Knockback is spread over this many ticks. */
   knockTicks: 4,
   /** Percent of each attack's `knock` distance that is applied (G6a playtest: strikes shoved too far). */

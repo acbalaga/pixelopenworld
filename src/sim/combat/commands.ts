@@ -12,7 +12,7 @@ import { fireTechnique } from './techniques';
 import { len } from './geometry';
 import { setGuard } from './guard';
 import { attackTiming } from './timing';
-import { applyMods, hasStatus, statusMods } from '../mods';
+import { activeMods, applyMods, hasStatus, modAdd, statusMods } from '../mods';
 
 /** World point of the target a swing should face: the lock if there is one. */
 export function lockPoint(state: SimState, who: EntityId): { x: number; y: number } | null {
@@ -21,10 +21,17 @@ export function lockPoint(state: SimState, who: EntityId): { x: number; y: numbe
   return centerPx(state, f.lock);
 }
 
-/** Dodge direction: explicit, else the held stick, else back from facing. */
+/**
+ * Dodge direction: explicit, else the held stick. With the stick at rest it is back from the locked
+ * target (POW-M8-22: it used to be forward, into the blow), or the way the avatar faces with no lock.
+ */
 function dodgeDir(state: SimState, who: EntityId, dir: Direction | null): Direction {
   const a = getComp(state.entities, who, 'avatar');
-  return dir ?? a?.intent ?? a?.facing ?? 4;
+  const held = dir ?? a?.intent;
+  if (held !== null && held !== undefined) return held;
+  const facing = a?.facing ?? 4;
+  const locked = getComp(state.entities, who, 'fighter')?.lock ?? null;
+  return locked === null ? facing : (((facing + 4) % 8) as Direction);
 }
 
 /** Handles the combat commands for the player's fighter. Move is handled by the avatar. */
@@ -82,7 +89,8 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       f.casting = null;
       f.queued = false;
       f.dv = { x: Math.round(d.x * step), y: Math.round(d.y * step) };
-      f.invuln = C.dodge.iframes;
+      // Light Feet: the longer perfect window needs the cover to match, or it never applies.
+      f.invuln = C.dodge.iframes + modAdd(activeMods(state, who), 'perfectWindow');
       f.dodgeStart = state.tick;
       emit(state.events, { type: 'dodgeStarted', id: who });
       return;

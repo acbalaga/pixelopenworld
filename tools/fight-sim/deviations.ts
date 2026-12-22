@@ -17,6 +17,12 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Stone Fist staggers it on nearly every cast now that a cast is never lost (POW-M8-21): about 56 s against a 60 to 90 s band, level with the maul.',
   'ember|creature.veiled_stag':
     'About 178 s against a 180 to 300 s band, a second past the give. Ember lands every bolt since POW-M8-21.',
+  'unarmed|creature.bramble_boar':
+    'A boar gives ground before it charges (POW-M8-22) and wraps reach only a step, so part of the fight is spent closing in: about 9.0 s against a 4 to 8 s band.',
+  'archery|creature.razorbeak':
+    'A Razorbeak swoops through and wheels round (POW-M8-22), so an arrow aimed where it was can miss: about 9.1 s against a 4 to 8 s band.',
+  'ember|creature.cinderback_boar':
+    'A boar gives ground before it charges (POW-M8-22), out of the reach of Flame Ring: about 8.9 s against a 4 to 8 s band.',
   'heavy|creature.hollowhorn':
     'The maul is the fastest melee family against Hollowhorn (about 55 s). A gap between builds, which is accepted (owner decision, see the report notes).',
   'archery|creature.old_bramblehide':
@@ -44,8 +50,6 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'The spear outreaches a chaser this low to the ground: about 58 s, a second under the band. Raising her Health to lift it pushes the maul and Stone over. A gap between builds, accepted as the others are.',
   'heavy|creature.canopy_talon':
     "The maul swings late at a diving flyer: about 91 s, a quarter second past the give on a 60 to 90 s band. Lowering the Talon's Health to bring it in drops the spear under. A gap between builds, accepted as the others are.",
-  'unarmed|creature.veiled_stag':
-    'Wraps give breath back on every hit, so an Unarmed fight runs short: about 171 s against a 180 to 300 s band, as with Old Bramblehide.',
   'polearms|creature.veiled_stag':
     'Open: at par the spear build loses the Veiled Stag in most seeds. The fight runs past three minutes on six bread, and the charge outranges the poke. Raised as a design query in POW-M8-03B. The stag can also be calmed without a fight.',
   ...saltreachDeviations(),
@@ -53,38 +57,23 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Tide, once its casts land (POW-M8-21). Before, most casts were dropped mid-swing and these numbers
- * were a sword's. Splash and Undertow do less than a free sword swing, so a Tide fight runs 10 to
- * 30% past its band. The controls ticket changes no spell. POW-M8-22 raises both and clears this list.
+ * Tide pushes and soaks more than it hurts (design/04), so it is the slowest school on a single
+ * target even after POW-M8-22 raised Splash and Undertow. These sit just past the give. Anything
+ * more would pull its other cells under.
  */
 function tideDeviations(): Record<string, string> {
   const slow =
-    'Splash and Undertow do less than a free sword swing, so casting them slows the fight: 10 to 30% past the band. Raised in POW-M8-22.';
+    'Tide controls more than it hurts, so it is the slowest school on one target: just past the band. Raising it further pulls its other fights under.';
   return Object.fromEntries(
     [
-      'downs_ram',
-      'rubblet',
-      'thornling_scout',
       'thornling',
       'cinderback_boar',
-      'nutcache_squirrel',
       'mire_toad',
       'briar_lynx',
-      'drowned_captain',
-      'mother_gloom',
       'canopy_talon',
-      'reef_eel',
       'coilback',
       'shore_otter',
-      'shellback_tortoise',
-      'dune_jackal',
-      'saltcrab',
       'cliff_goat',
-      'kelp_lurker',
-      'drowned_sailor',
-      'barnacle_brute',
-      'slagback',
-      'coral_crawler',
     ].map((c) => [`tide|creature.${c}`, slow]),
   );
 }
