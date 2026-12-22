@@ -47,7 +47,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.pale_crayfish': 'common',
   'creature.stumpwalker': 'common',
   'creature.fog_wolf': 'common',
-  'creature.fog_wolf_pup': 'common',
+  'creature.fog_wolf_pup': 'critter', // A skittish pup, met to be tamed: a critter's fight.
   'creature.briar_lynx': 'common',
   'creature.gloom_spider': 'common',
   'creature.rootling': 'common',

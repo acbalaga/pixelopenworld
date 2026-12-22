@@ -301,7 +301,7 @@ const LIST: CreatureDef[] = [
     // POW-M8-09 part C: the tameable Fog Wolf comes as a pup, from a den in the old wood. The pups
     // keep to the den by day; the pack comes back at night. Skittish: it runs, and only snaps when cornered.
     temperament: 'skittish',
-    fleeHpPct: 60,
+    fleeHpPct: 50,
     archetype: 'chaser',
     hp: 60,
     defense: 4,

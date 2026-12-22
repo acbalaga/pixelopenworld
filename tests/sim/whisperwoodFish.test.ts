@@ -95,7 +95,7 @@ describe('the Fogking', () => {
   /** A Glimmerpool spot at `phase`, in `weather`, for a hand at `points` Fishing. */
   function lake(
     seed: number,
-    points = F.fogking.skill,
+    points: number = F.fogking.skill,
     phase: 'dawn' | 'day' = 'dawn',
     weather: 'fog' | 'clear' = 'fog',
   ): Rig {

@@ -1204,42 +1204,74 @@ const BASE_ICONS: readonly SpriteDef[] = [
   }),
   // Whisperwood's fish (POW-M8-09 part C).
   icon('fish_fog_trout', (im) => {
-    // A grey trout misted with pale dots along the flank.
-    fishShape(im, STONE, CREAM[3]);
+    // A long slim trout on a slant, nose up and right, misted grey with pale dots.
+    for (let i = 0; i < 8; i++) {
+      im.rect(1 + i, 9 - i, 2 + i, 10 - i, STONE[2]);
+      im.set(1 + i, 11 - i, STONE[3]);
+    }
+    im.rect(0, 10, 1, 11, STONE[1]);
     for (const [x, y] of [
-      [3, 5],
-      [5, 4],
-      [6, 6],
-      [8, 5],
+      [3, 8],
+      [5, 6],
+      [7, 4],
     ] as const)
-      im.set(x, y, CREAM[2]);
+      im.set(x, y, CREAM[3]);
+    im.set(9, 2, 0);
   }),
   icon('fish_grayling', (im) => {
-    // Silver with a tall black-spotted back fin.
-    fishShape(im, METAL, CREAM[3]);
-    im.rect(3, 1, 7, 2, METAL[1]);
-    for (const x of [4, 6]) im.set(x, 1, STONE[0]);
+    // Silver, nose down, with its tall sail of a back fin spread to one side, violet-spotted.
+    im.rect(5, 2, 7, 10, METAL[2]);
+    im.rect(6, 3, 7, 9, METAL[3]);
+    im.rect(1, 3, 4, 8, VIOLET[2]);
+    for (const [x, y] of [
+      [2, 4],
+      [3, 6],
+      [2, 7],
+    ] as const)
+      im.set(x, y, VIOLET[3]);
+    im.rect(4, 0, 8, 1, METAL[1]);
+    im.set(6, 10, 0);
   }),
   icon('fish_glass_minnow', (im) => {
-    // A small clear fish: a pale outline, its spine showing through.
-    im.rect(3, 5, 8, 6, WATER[3]);
-    im.rect(3, 5, 8, 5, CREAM[3]);
-    im.rect(4, 6, 8, 6, WATER[2]);
-    im.rect(3, 6, 8, 6, CREAM[2]);
-    im.set(2, 5, WATER[2]);
-    im.rect(9, 4, 9, 7, WATER[2]);
+    // Three tiny clear minnows in a row, each a spine and an eye.
+    for (const [x, y] of [
+      [1, 2],
+      [5, 6],
+      [2, 9],
+    ] as const) {
+      im.rect(x, y, x + 4, y, WATER[3]);
+      im.rect(x + 1, y + 1, x + 3, y + 1, WATER[1]);
+      im.set(x + 5, y, WATER[2]);
+      im.set(x, y, 0);
+    }
   }),
   icon('fish_root_carp', (im) => {
-    // A round brown carp with whiskers.
-    fishShape(im, WOOD, GOLD[3]);
-    im.set(1, 7, WOOD[1]);
-    im.set(1, 8, WOOD[1]);
+    // A round brown carp, near as tall as it is long, tail to the left, whiskers trailing.
+    im.rect(3, 2, 9, 9, WOOD[2]);
+    im.rect(4, 1, 8, 10, WOOD[2]);
+    im.rect(4, 6, 8, 9, GOLD[3]);
+    im.rect(0, 3, 2, 8, WOOD[1]);
+    im.set(8, 4, 0);
+    im.set(10, 6, WOOD[1]);
+    im.set(11, 7, WOOD[1]);
+    im.set(10, 8, WOOD[1]);
   }),
   icon('fish_mossback', (im) => {
-    // Green weed along a dark back.
-    fishShape(im, STONE, CREAM[2]);
-    im.rect(3, 3, 7, 3, LEAF[2]);
-    for (const x of [3, 5, 7]) im.set(x, 2, LEAF[3]);
+    // A flat bottom fish seen from above: a wide dark body furred with green moss.
+    im.rect(1, 3, 10, 8, STONE[1]);
+    im.rect(2, 2, 9, 9, STONE[1]);
+    for (const [x, y] of [
+      [2, 4],
+      [4, 3],
+      [6, 5],
+      [8, 3],
+      [3, 7],
+      [7, 8],
+      [9, 6],
+    ] as const)
+      im.rect(x, y, x + 1, y, LEAF[2]);
+    im.rect(10, 1, 11, 2, STONE[2]);
+    im.rect(10, 9, 11, 10, STONE[2]);
   }),
   icon('fish_lantern', (im) => {
     // A dark fish with a green glow behind the eye.
