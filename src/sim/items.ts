@@ -6,7 +6,7 @@ export { addStack, sameStack, stackSize };
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { WEAPONS } from '../content/combat/attacks';
 import { ITEMS } from '../content/items';
-import type { StatusId } from '../content/combat/statuses';
+import { isAfterEffect, type StatusId } from '../content/combat/statuses';
 import { NODES, RECIPES } from '../content/items/recipes';
 import {
   EQUIP_SLOTS,
@@ -698,6 +698,8 @@ export function wearSystem(state: SimState): void {
     if (!inv) continue;
     let changed = false;
     for (const e of state.events.list) {
+      // A burn or poison ticking wears nothing: only blows do.
+      if (e.type === 'damageDealt' && isAfterEffect(e.tag)) continue;
       if (e.type === 'damageDealt' && e.src === who) {
         if (++inv.wear.hits >= B.wear.weaponHits) {
           inv.wear.hits = 0;

@@ -11,6 +11,7 @@ import {
 import { ITEMS } from '../../content/items';
 import { FIXTURES } from '../../content/world/fixtures';
 import { equip } from '../items';
+import { hasArrows } from '../quiver';
 import { inFight } from '../fight';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -137,8 +138,9 @@ export function swapLoadout(state: SimState, who: EntityId): boolean {
   ld.active = ld.active === 0 ? 1 : 0;
   const keep0 = f.slots[0] ?? null;
   f.slots = [keep0, to.slots[1] ?? null, to.slots[2] ?? null, to.slots[3] ?? null];
-  f.cooldowns = [0, 0, 0, 0];
   const fighting = inFight(state, who);
+  // In a fight each button keeps its cooldown, or swapping twice would refresh all four.
+  if (!fighting) f.cooldowns = [0, 0, 0, 0];
   if (fighting) f.lockUntil = state.tick + TB.loadoutLockTicks;
   emit(state.events, { type: 'loadoutSwapped', who, active: ld.active, locked: fighting });
   return true;
@@ -272,6 +274,9 @@ export function fireTechnique(
     emit(state.events, { type: 'denied', id: who, reason: 'requires' });
     return;
   }
+  // A bow with an empty quiver says so and spends nothing.
+  const shot = tech.attack ? ATTACKS[tech.attack] : undefined;
+  if (shot?.family === 'archery' && shot.projectile && !hasArrows(state, who)) return;
   const me = centerPx(state, who);
   const a = getComp(state.entities, who, 'avatar');
   if (!me || !a) return;

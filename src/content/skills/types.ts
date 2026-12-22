@@ -1,4 +1,5 @@
 import type { DayPhase } from '../balance/time';
+import type { ElementId } from '../combat/statuses';
 import type { Quality } from '../items/types';
 
 export type SkillFamily = 'arms' | 'magic' | 'gathering' | 'crafting' | 'social' | 'exploration';
@@ -82,8 +83,11 @@ export type TrialObjective =
       count: number;
       /** The count resets when the avatar takes damage or dies. */
       inARow?: boolean;
-      /** Only kills where every hit on the creature was by this weapon family or element. */
-      only?: { weapon?: string; element?: string };
+      /**
+       * Only kills where every hit on the creature was by this weapon family or element. A burn
+       * counts as Ember's. Wounds and reactions with no school of their own spoil nothing.
+       */
+      only?: { weapon?: string; element?: ElementId };
       /** The count resets when the avatar takes damage. */
       untouched?: boolean;
       /** The whole count must fall inside this many ticks from the first kill. */

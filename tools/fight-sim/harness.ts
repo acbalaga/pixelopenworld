@@ -95,6 +95,10 @@ export function dress(
       assign(s, me, i + 1, id);
     }
   });
+  // A character at par has learned the passives its rank reaches, bar those a Trial gives by itself.
+  for (const t of Object.values(TECHNIQUES))
+    if (t.skill === build.skill && t.kind === 'passive' && t.band <= rank && t.source !== 'trial')
+      learnTechnique(s, me, t.id);
   recomputePools(s, me);
   const pools = s.entities.comps.pools[me]!;
   pools.hp = pools.hpMax;
@@ -291,10 +295,13 @@ export function runScript(o: ScriptOptions): ScriptResult {
   const cd = new Map<string, number>();
   const weapon = WEAPONS[s.entities.comps.combatant[me]!.weapon];
   // How close the policy stands: a melee weapon at its reach, a bow from a distance, and a spell
-  // from inside the reach of its projectile (a stone flies only a few tiles).
+  // from inside the reach of its projectile (a stone flies only a few tiles) or of its shape (a
+  // splash is a short cone: from further off the caster would wait for a target that never comes).
   const reachOf = (id: string): number => {
     const a = ATTACKS[TECHNIQUES[id]?.attack ?? ''];
-    return a?.projectile ? a.projectile.speed * a.projectile.ttl : 90;
+    if (a?.projectile) return a.projectile.speed * a.projectile.ttl;
+    if (!a) return 90;
+    return a.shape.kind === 'circle' ? a.shape.radius : a.shape.reach;
   };
   // How far a spell can touch: a projectile's flight, or the reach of its shape around the avatar.
   const spellReach = (id: string): number => {

@@ -23,14 +23,10 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
   // no longer shoved back out of reach. It closes, and every blow it lands stops the cast for
   // `hurtTicks`. Damage is not where the time goes: Flame Ring at +44% moves the Scout cell by
   // about a second. Owner decision: list these and retune casters with Whisperwood.
-  'ember|creature.thornling_scout':
-    'Less knockback (knockPct 45) lets the Scout reach the caster, and Flame Ring buys little room: median 11.2 s at tier 2 against a 4 to 8 s band (Ember Bolt alone is 7.0 s). A tier 2 creature met early on purpose. Retune casters with Whisperwood.',
   'ember|creature.thornling':
     'Less knockback (knockPct 45) lets it reach the caster: median 9.3 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.',
   'ember|creature.cinderback_boar':
     'Less knockback (knockPct 45) lets it reach the caster: median 9.9 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.',
-  'tide|creature.thornling_scout':
-    'Less knockback (knockPct 45), and Splash is a short arc, so the caster stands where the Scout can reach: median 9.6 s at tier 2 against a 4 to 8 s band. A tier 2 creature met early on purpose. Retune casters with Whisperwood.',
   'tide|creature.thornling':
     'Less knockback (knockPct 45) lets it reach the caster: median 9.4 s at tier 2 against a 4 to 8 s band. Whisperwood has no map yet. Retune casters with it.',
   'tide|creature.downs_ram':
@@ -50,10 +46,6 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'Less knockback (knockPct 45) lets the Lynx reach the caster: median about 9 s at step c against a 4 to 8 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
   // Whisperwood's dungeon bosses (POW-M8-03 part B). The casters are the open retune above. A bow
   // keeps a chaser or a flyer that dives at the archer at arm's length, as with Greymaw.
-  'ember|creature.mothwife':
-    'Less knockback (knockPct 45) lets the Mothwife reach the caster: median about 104 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
-  'tide|creature.mothwife':
-    'Less knockback (knockPct 45) lets the Mothwife reach the caster: median about 111 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
   'ember|creature.mother_gloom':
     'Less knockback (knockPct 45) lets Mother Gloom reach the caster: median about 103 s against a 60 to 90 s band. The same case as the Thornling. Retune casters (owner decision, still open).',
   'tide|creature.mother_gloom':
@@ -89,19 +81,8 @@ function saltreachDeviations(): Record<string, string> {
   const caster =
     'Less knockback (knockPct 45) lets it reach the caster: median 8 to 12 s against a 4 to 8 s band at step b or c. The same case as the Thornling. Retune casters (open, see above).';
   const out: Record<string, string> = {};
-  for (const c of [
-    'reef_eel',
-    'shore_otter',
-    'shellback_tortoise',
-    'brine_slug',
-    'barnacle_brute',
-    'coral_crawler',
-  ])
+  for (const c of ['shore_otter', 'shellback_tortoise', 'barnacle_brute'])
     out[`tide|creature.${c}`] = caster;
-  out['tide|creature.kingclaw'] =
-    'Splash cannot reach a crab that digs in and erupts, and less knockback lets it close on the caster: about 165 s against a 60 to 90 s band. The same case as the Mothwife. Retune casters (open).';
-  out['ember|creature.kingclaw'] =
-    'Less knockback lets Kingclaw reach the caster and its burrowing phase is out of reach of a bolt: about 104 s against a 60 to 90 s band. The same case as the Mothwife.';
   out['polearms|creature.kingclaw'] =
     'The spear outreaches the claws: about 55 s, just under the band, as with Mother Gloom. Raising its Health to lift it pushes the other builds over.';
   // The dungeon bosses (POW-M8-06 part B1), tier 3 against a tier 2 build.
@@ -119,10 +100,8 @@ function saltreachDeviations(): Record<string, string> {
     'A bow stands off a serpent that fights from the pool and is never in reach between strikes: about 150 s against a 180 to 300 s band. Fighting from a distance is what the family is for, as with the Veiled Stag.';
   out['unarmed|creature.old_coil'] =
     'Wraps give breath back on every hit, so an Unarmed fight runs short: about 158 s against a 180 to 300 s band, as with the Veiled Stag.';
-  out['tide|creature.razorbeak_queen'] =
-    'Splash is a short arc and a diver is out of reach between stoops, and less knockback lets her close: about 101 s against a 60 to 90 s band. Retune casters (open).';
-  out['ember|creature.coilback'] =
-    'Less knockback lets the Coilback reach the caster: about 53 s against a 20 to 40 s band. The same case as the Thornling.';
+  out['tide|creature.coilback'] =
+    'Splash is a short cone, so the caster stands where a fast serpent can reach: about 42 s against a 20 to 40 s band.';
   out['heavy|creature.coilback'] =
     'The maul swings late at a fast serpent: about 43 s against a 20 to 40 s band.';
   out['polearms|creature.reef_shark'] =

@@ -1,7 +1,6 @@
-import { patrolFloor } from './patrol/state';
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { STATUS_PRIORITY, STATUSES, type StatusId } from '../content/combat/statuses';
-import { kill } from './combat/fighter';
+import { fell, healthFloor } from './combat/fighter';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import type { SimState, StatusEntry } from './state';
@@ -104,7 +103,9 @@ export function drain(
 ): void {
   const pools = getComp(state.entities, dst, 'pools');
   if (!pools || !alive(state, dst) || amount <= 0) return;
-  pools.hp = Math.max(0, patrolFloor(state, dst, pools.hp - amount), pools.hp - amount);
+  const after = pools.hp - amount;
+  // The same floor a direct hit has: nobody falls in a duel or under Patrol.
+  pools.hp = Math.max(healthFloor(state, dst, after), after);
   pools.lastCombat = state.tick;
   emit(state.events, {
     type: 'damageDealt',
@@ -116,7 +117,7 @@ export function drain(
     heavy: false,
     tag,
   });
-  if (pools.hp === 0) kill(state, dst);
+  if (pools.hp === 0) fell(state, dst, src, tag);
 }
 
 /** Expiry, damage over time, and the Staggered mirror of a broken stagger bar. Once per tick. */

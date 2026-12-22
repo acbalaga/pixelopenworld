@@ -1,3 +1,4 @@
+import { isAboard } from '../boatMoor';
 import { isRiding, worksAboard } from '../railRide';
 import { COMBAT as C } from '../../content/balance/combat';
 import { ITEMS } from '../../content/items';
@@ -134,8 +135,8 @@ function autoAttack(state: SimState, id: EntityId): void {
     f.guard
   )
     return;
-  // No melee from a cart (POW-M8-07 part D): Flow holds its swing too.
-  if (isRiding(state, id) && !worksAboard(`skill.${w.family}`)) return;
+  // No melee from a cart (POW-M8-07 part D) or a boat (POW-M8-05): Flow holds its swing too.
+  if ((isRiding(state, id) || isAboard(state)) && !worksAboard(`skill.${w.family}`)) return;
   const locked = f.lock !== null ? centerPx(state, f.lock) : null;
   const me = centerPx(state, id);
   let point = null as { x: number; y: number } | null;

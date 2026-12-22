@@ -69,14 +69,15 @@ export function travelerOrders(state: SimState): TravelerOrder[] {
   const ids = identitiesOf(state.seed);
   const out: TravelerOrder[] = [];
   const used = new Set<string>();
-  for (let k = 0; out.length < n && k < n * 8; k++) {
+  // `at` counts the day's orders, filled ones too, so filling one never moves the others.
+  for (let k = 0, at = 0; at < n && k < n * 8; k++) {
     const item = SORTED[Math.floor(hash01(state.seed, day, 910, k) * SORTED.length)]!;
     if (used.has(item)) continue;
     used.add(item);
     const slot = Math.floor(hash01(state.seed, day, 911, k) * ids.length);
     const [lo, hi] = BUY_ORDERS.qty;
     const want = lo + Math.floor(hash01(state.seed, day, 912, k) * (hi - lo + 1));
-    const key = `${day}|${out.length}`;
+    const key = `${day}|${at++}`;
     const left = want - (m.orderFilled?.[key] ?? 0);
     if (left > 0) out.push({ key, slot, item, qty: left, price: priceOf(state, item) });
   }

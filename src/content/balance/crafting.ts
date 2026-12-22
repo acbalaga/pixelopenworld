@@ -72,9 +72,12 @@ export const CRAFTING = {
   /** Anvil repair restores this percent of an item's maximum durability. */
   repairPct: 40,
   /** The material one repair costs, by item tier. */
-  repairMaterial: { 1: 'item.copper_ingot', 2: 'item.iron_ingot' } as Readonly<
-    Record<number, string>
-  >,
+  repairMaterial: {
+    1: 'item.copper_ingot',
+    2: 'item.iron_ingot',
+    3: 'item.cobalt_ingot',
+    4: 'item.deepiron_ingot',
+  } as Readonly<Record<number, string>>,
   /** What a failed craft leaves, by craft. */
   failItem: {
     cooking: 'item.burnt_mess',

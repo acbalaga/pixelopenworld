@@ -228,7 +228,9 @@ describe('modifiers', () => {
     const before = s.entities.comps.pools[me]!.staMax;
     const i = inv(s, me);
     i.slots[0] = { ...newStack('item.ring_silver', 1), affixes: ['affix.stamina_1'] };
-    // Light Feet, the Evasion passive, is known from the first point and is the only mod there is.
+    // Nothing gives a mod at the start: Light Feet, the Evasion passive, is learned (design/11).
+    expect(activeMods(s, me)).toEqual([]);
+    s.entities.comps.journal[me]!.flags.push('learned.technique.evasion_light_feet');
     expect(activeMods(s, me)).toEqual([{ stat: 'perfectWindow', add: 2 }]);
     equip(s, me, 0);
     expect(activeMods(s, me)).toEqual([
