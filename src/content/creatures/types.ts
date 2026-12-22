@@ -153,6 +153,12 @@ export interface SpawnerDef {
 export interface FeedDef {
   /** Item ids the creature accepts. */
   items: readonly string[];
+  /** Takes food only from a hand with at least these points in this skill (Cinderwing: Taming 30). */
+  skill?: { skill: string; points: number };
+  /** Takes food only in these phases of the day (Cinderwing: while it roosts, dusk to dawn). */
+  phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
+  /** Stays calm this many ticks once fed, in place of `TEMPERAMENT.feed.calmTicks`. */
+  calmTicks?: number;
 }
 
 /** A creature that roams a daily route (POW-M4-05). Positions are region tiles, times minutes of the day. */
