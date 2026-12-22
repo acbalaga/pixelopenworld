@@ -99,7 +99,7 @@ Scope:
 - Panels, buttons and frames use the wood and parchment set from POW-M12-07A. Text follows the 09-ui-ux text rules.
 
 Acceptance: a mockup of each screen approved by the owner at the M12-01 review before building. Before and after phone screenshots of all three screens at iPhone SE and iPhone 13 sizes, portrait. The shell JS budget holds (D34). Reduced motion respected. Every picture option has a screen reader label. Owner sign-off on a preview build.
-Design query for M12-01: the game keeps one character per device today. Should character select show more than one character slot? That would change saves, so it needs an owner decision before this ticket is READY.
+Decided by the owner on 2026-12-22: character select keeps one character per device. No character slots, so saves do not change.
 
 ### POW-M12-08 Device matrix QA
 
