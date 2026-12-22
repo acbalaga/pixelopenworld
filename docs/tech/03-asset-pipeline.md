@@ -39,6 +39,10 @@ Reference pictures, built from the baked atlases at commit e494f75 (the same Whi
 | ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
 | ![Today](../design/art/storybook-today.png) | ![Storybook](../design/art/storybook-shading.png) | ![Lit dusk](../design/art/storybook-lit-dusk.png) |
 
+As built, before and after, in the running game:
+
+![Before and after](../design/art/storybook-built.png)
+
 What the pass changes:
 
 1. **Cast shadows.** Every tree, person, creature, rock, prop and gather node gets a soft shadow on the ground, in one violet shadow color at a fixed alpha. Trees throw a wide oval toward the bottom right (light stays top left, rule 3). People, creatures and props get a small oval at their feet. Shadows are flat shapes with hard pixel edges, no gradients (rule 6). They are baked into each object's own picture, which is padded to hold them, not drawn as a separate pass per frame, so a crowd of 240 Travelers costs no more draw calls than today.
