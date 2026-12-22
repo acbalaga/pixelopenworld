@@ -263,7 +263,6 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [59, 34],
       [57, 34],
       [61, 34],
-      [55, 34],
     ],
   ),
   'yards.cart_depot': spot(
@@ -420,7 +419,6 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [5, 10],
       [3, 10],
       [7, 10],
-      [1, 10],
     ],
   ),
   'quarry.cut': spot(
