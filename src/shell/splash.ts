@@ -79,6 +79,32 @@ export function startSplash(): void {
   });
 }
 
+/**
+ * Drops cached game files that are really the page: the host answers a missing file with the page,
+ * and an older service worker could keep that answer (see platform/pwa/sw.js). Only those entries
+ * go. Good files stay for offline play, and saves live in IndexedDB, which this never opens.
+ */
+async function dropBadFiles(): Promise<void> {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith('pow-')) continue;
+    const cache = await caches.open(name);
+    for (const req of await cache.keys()) {
+      if (new URL(req.url).pathname === '/') continue;
+      const res = await cache.match(req);
+      if (res?.headers.get('content-type')?.includes('text/html')) await cache.delete(req);
+    }
+  }
+}
+
+/** Cleans the cache, then reloads. The reload comes even if the cleaning fails or hangs. */
+function retryBoot(): void {
+  const reload = (): void => location.reload();
+  window.setTimeout(reload, 3000);
+  // `caches` does not exist on an insecure origin.
+  if ('caches' in window) dropBadFiles().then(reload, reload);
+  else reload();
+}
+
 /** The game code could not be fetched: the bar turns red and a reload button shows. */
 export function failSplash(): void {
   const splash = document.getElementById('boot-splash');
@@ -87,7 +113,7 @@ export function failSplash(): void {
   const retry = document.getElementById('boot-retry');
   if (retry) {
     retry.hidden = false;
-    retry.addEventListener('click', () => location.reload());
+    retry.addEventListener('click', retryBoot, { once: true });
     retry.focus();
   }
 }

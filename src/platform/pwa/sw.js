@@ -12,6 +12,8 @@
  * - Navigations get the cached shell. Hashed assets are cache-first. /api/* is never touched.
  * - /world/* (chunk files) is not precached. Chunks are cache-first in their own cache, and the
  *   manifest is network-first, pruning chunks it no longer names.
+ * - The host answers a missing file with the page and a 200, so in the middle of a deploy a code
+ *   file can come back as HTML. Such an answer is never stored, and one already stored is dropped.
  */
 const VERSION = '__VERSION__';
 const PRECACHE = /* __PRECACHE__ */ [];
@@ -24,13 +26,28 @@ const WORLD = 'pow-world';
 // cannot be used to answer a navigation.
 const SHELL = '/';
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) =>
+/** Whether an answer is the page standing in for some other file. */
+function isFallback(res) {
+  return (res.headers.get('content-type') || '').includes('text/html');
+}
+
+/** Fetches the whole shell, then stores it. One bad answer fails the install and stores nothing. */
+async function precache() {
+  const got = await Promise.all(
+    PRECACHE.map(async (url) => {
       // `reload` skips the browser's HTTP cache, so the precache holds what the server has now.
-      cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))),
-    ),
+      const request = new Request(url, { cache: 'reload' });
+      const res = await fetch(request);
+      if (!res.ok || (url !== SHELL && isFallback(res))) throw new Error('precache failed: ' + url);
+      return [request, res];
+    }),
   );
+  const cache = await caches.open(CACHE);
+  await Promise.all(got.map(([request, res]) => cache.put(request, res)));
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache());
 });
 
 self.addEventListener('activate', (event) => {
@@ -47,14 +64,20 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/** The cached answer for a request, or a fetch that is kept if it is a hashed asset. */
-async function cacheFirst(request) {
-  const cache = await caches.open(CACHE);
-  const hit = await cache.match(request);
-  if (hit) return hit;
+/** A fetch that asks again past the HTTP cache when the page came back in place of the file. */
+async function fetchFile(request) {
   const res = await fetch(request);
-  if (res.ok && new URL(request.url).pathname.startsWith('/assets/'))
-    await cache.put(request, res.clone());
+  return isFallback(res) ? fetch(request, { cache: 'reload' }) : res;
+}
+
+/** The cached answer for a file, or a fetch that is kept when `keep` is set. */
+async function cacheFirst(request, name, keep) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(request);
+  if (hit && !isFallback(hit)) return hit;
+  if (hit) await cache.delete(request);
+  const res = await fetchFile(request);
+  if (keep && res.ok && !isFallback(res)) await cache.put(request, res.clone());
   return res;
 }
 
@@ -73,7 +96,9 @@ async function pruneWorld(cache, region, manifest) {
 async function worldManifest(request) {
   const cache = await caches.open(WORLD);
   try {
-    const res = await fetch(request);
+    const res = await fetchFile(request);
+    // Mid-deploy the page can stand in for the manifest: the kept copy is the better answer.
+    if (isFallback(res)) return (await cache.match(request)) || res;
     if (res.ok) {
       const copy = res.clone();
       await cache.put(request, copy.clone());
@@ -90,16 +115,6 @@ async function worldManifest(request) {
     if (hit) return hit;
     throw e;
   }
-}
-
-/** A chunk file: cache first, kept when fetched. */
-async function worldChunk(request) {
-  const cache = await caches.open(WORLD);
-  const hit = await cache.match(request);
-  if (hit) return hit;
-  const res = await fetch(request);
-  if (res.ok) await cache.put(request, res.clone());
-  return res;
 }
 
 /** The shell for any page load, so the game opens with no connection. */
@@ -119,8 +134,10 @@ function route(request) {
   if (url.pathname === '/sw.js') return null;
   if (request.mode === 'navigate') return shell(request);
   if (url.pathname.startsWith('/world/'))
-    return url.pathname.endsWith('/manifest.json') ? worldManifest(request) : worldChunk(request);
-  return cacheFirst(request);
+    return url.pathname.endsWith('/manifest.json')
+      ? worldManifest(request)
+      : cacheFirst(request, WORLD, true);
+  return cacheFirst(request, CACHE, url.pathname.startsWith('/assets/'));
 }
 
 // The one way a waiting version starts early: the player asks in System ("Update now"), after the
