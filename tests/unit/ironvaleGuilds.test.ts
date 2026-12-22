@@ -94,7 +94,7 @@ describe('the Brass Union hall (guild 2)', () => {
     expect(contribute(s, me, i)).toBe(0);
     expect(countItem(inv, goal.thing)).toBe(goal.qty);
     expect(s.events.list.some((e) => e.type === 'guildGoalRefused')).toBe(true);
-    addItem(inv, goal.thing, goal.qty, { q: goal.minQuality });
+    addItem(inv, goal.thing, goal.qty, { q: goal.minQuality ?? 1 });
     expect(contribute(s, me, i)).toBe(goal.qty);
     // The Common pieces stay in the bag; the Fine ones went.
     expect(countItem(inv, goal.thing)).toBe(goal.qty);
@@ -183,9 +183,7 @@ describe('the Iron Oath muster in Ironvale', () => {
     expect(paid).toHaveLength(2);
     expect(paid[1]).toBe(RAID.musterShare);
     expect(s.ledger.coinEarned.musterShare).toBe(RAID.musterShare);
-    expect(validateSave(plainFor(s)).reasons.map((x) => x.code)).not.toContain(
-      'EVENT_IMPLAUSIBLE',
-    );
+    expect(validateSave(plainFor(s)).reasons.map((x) => x.code)).not.toContain('EVENT_IMPLAUSIBLE');
   });
 
   it('pays no share to a player outside the Iron Oath', () => {

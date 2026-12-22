@@ -1197,11 +1197,11 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           ...Object.keys(CLAIMS)
             .filter((id) => claimRegion(CLAIMS[id]!) === 'dawnmeadow')
             .map((id) => ({
-            text: `dlg.reeve.c_claim_${id}`,
-            next: 'claimed',
-            if: [{ flag: `claim:${id}`, not: true }, { coin: 400 }],
-            do: [{ buyClaim: id }],
-          })),
+              text: `dlg.reeve.c_claim_${id}`,
+              next: 'claimed',
+              if: [{ flag: `claim:${id}`, not: true }, { coin: 400 }],
+              do: [{ buyClaim: id }],
+            })),
           { text: 'dlg.c_bye', next: null },
         ],
       },

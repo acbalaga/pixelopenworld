@@ -273,7 +273,12 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
   { id: 'anvilrest.apothecary', region: 'ironvale', name: 'the Forge Street apothecary', tier: 4 },
   { id: 'anvilrest.tailor', region: 'ironvale', name: 'the Forge Street tailor', tier: 4 },
   { id: 'anvilrest.carpentry', region: 'ironvale', name: 'the Forge Street carpentry', tier: 4 },
-  { id: 'anvilrest.brass_union_works', region: 'ironvale', name: "the Brass Union's works", tier: 4 },
+  {
+    id: 'anvilrest.brass_union_works',
+    region: 'ironvale',
+    name: "the Brass Union's works",
+    tier: 4,
+  },
   { id: 'anvilrest.brass_union_hall', region: 'ironvale', name: "the Brass Union's hall", tier: 4 },
   { id: 'anvilrest.rune_house', region: 'ironvale', name: 'the rune house', tier: 4 },
   { id: 'anvilrest.inn', region: 'ironvale', name: 'the Broken Pick', tier: 4 },

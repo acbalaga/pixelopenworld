@@ -20,8 +20,10 @@ export function claimAt(state: SimState, who: EntityId): string | null {
   const ty = Math.floor(p.y / 256 / 16);
   for (const id of Object.keys(state.automation.claims)) {
     const c = CLAIMS[id];
-    // A claim stands in its own region: Ironvale's shafts share tile numbers with Dawnmeadow.
-    if (!c || claimRegion(c) !== (state.region || 'dawnmeadow')) continue;
+    // A claim stands in its own region: Ironvale's shafts share tile numbers with Dawnmeadow. The
+    // slice (the developer and test map) is laid out as Dawnmeadow.
+    const here = !state.region || state.region === 'slice' ? 'dawnmeadow' : state.region;
+    if (!c || claimRegion(c) !== here) continue;
     if (tx >= c.x0 && tx <= c.x1 && ty >= c.y0 && ty <= c.y1) return id;
   }
   return null;

@@ -36,7 +36,7 @@ describe('the shafts as claims', () => {
       expect(c.y0).toBe(MINE_ROW * 32);
       const mine = IRONVALE_MINES.find((m) => m.mine === c.id)!;
       // Every room of the shaft lies inside the claim, and every ore in it is one the claim holds.
-      for (const r of mine.rooms) {
+      for (const r of mine.spec.rooms) {
         const o = mine.roomOrigin(r.id);
         expect(o.x, `${c.id} ${r.id}`).toBeGreaterThanOrEqual(c.x0);
         expect(o.y, `${c.id} ${r.id}`).toBeGreaterThanOrEqual(c.y0);
@@ -54,16 +54,17 @@ describe('the shafts as claims', () => {
   });
 
   it("are offered only at Greta's, and Edda's claims only at Edda's", () => {
-    const greta = DIALOGUES['npc.greta']!.nodes['shafts']!;
-    expect(greta.choices!.filter((c) => c.do).map((c) => c.do![0])).toEqual(
+    // Three a page (a node shows six choices at most).
+    const nodes = DIALOGUES['npc.greta']!.nodes;
+    const choices = [...nodes['shafts']!.choices!, ...nodes['shafts_more']!.choices!];
+    expect(choices.filter((c) => c.do).map((c) => c.do![0])).toEqual(
       SHAFTS.map((c) => ({ buyClaim: c.id })),
     );
-    for (const c of greta.choices!) expect(DIALOGUE_STRINGS[c.text], c.text).toBeTruthy();
+    for (const c of choices) expect(DIALOGUE_STRINGS[c.text], c.text).toBeTruthy();
     const reeve = Object.values(DIALOGUES).find((d) => d.nodes['claims'])!.nodes['claims']!;
     for (const c of reeve.choices!)
-      if (c.do) expect(claimRegion(CLAIMS[(c.do[0] as { buyClaim: string }).buyClaim]!)).toBe(
-        'dawnmeadow',
-      );
+      if (c.do)
+        expect(claimRegion(CLAIMS[(c.do[0] as { buyClaim: string }).buyClaim]!)).toBe('dawnmeadow');
   });
 });
 

@@ -51,7 +51,11 @@ export const LOOKS: readonly [string, string, DollSpec][] = [
     'Gunnhild',
     doll('b', 'pale', 'braid', 'blond', 'tunic', 'slate', 'trousers', 'slate', 'maul'),
   ],
-  ['bjarte', 'Bjarte', doll('a', 'light', 'shaggy', 'ginger', 'tunic', 'blue', 'trousers', 'brown')],
+  [
+    'bjarte',
+    'Bjarte',
+    doll('a', 'light', 'shaggy', 'ginger', 'tunic', 'blue', 'trousers', 'brown'),
+  ],
   [
     'teodor',
     'Teodor',
@@ -82,8 +86,9 @@ const shop = (
   purse: ShopDef['purse'],
   stock: ShopDef['stock'],
   repairs?: true,
+  id = `shop.${npc}`,
 ): ShopDef => ({
-  id: `shop.${npc}`,
+  id,
   npc: `npc.${npc}`,
   region: 'ironvale',
   buys,
@@ -156,16 +161,24 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     { item: 'item.cap_wool', max: 2 },
     { item: 'item.outfit_wayfarer', max: 2 },
   ]),
-  // Forge Street carpentry: pit props and planks.
-  'shop.fen': shop('fen', ['tools', 'materials', 'other'], 35, { start: 150, max: 240 }, [
-    { item: 'item.larch_plank', max: 10 },
-    { item: 'item.oak_plank', max: 10 },
-    { item: 'item.black_pine_plank', max: 6 },
-    { item: 'item.pine_resin', max: 8 },
-    { item: 'item.pitch', max: 6 },
-    { item: 'item.rope', max: 6 },
-    { item: 'item.axe_iron', max: 2 },
-  ]),
+  // Forge Street carpentry: pit props and planks. Dawnmeadow's hermit Fen already has `shop.fen`.
+  'shop.fen_carpentry': shop(
+    'fen',
+    ['tools', 'materials', 'other'],
+    35,
+    { start: 150, max: 240 },
+    [
+      { item: 'item.larch_plank', max: 10 },
+      { item: 'item.oak_plank', max: 10 },
+      { item: 'item.black_pine_plank', max: 6 },
+      { item: 'item.pine_resin', max: 8 },
+      { item: 'item.pitch', max: 6 },
+      { item: 'item.rope', max: 6 },
+      { item: 'item.axe_iron', max: 2 },
+    ],
+    undefined,
+    'shop.fen_carpentry',
+  ),
   // The Brass Union works: fittings, repairs and the guarded lamp.
   'shop.ada': shop(
     'ada',
@@ -189,7 +202,7 @@ const SHOP_OF: Readonly<Record<string, string>> = {
   'npc.brannoc': 'shop.brannoc',
   'npc.sabine': 'shop.sabine',
   'npc.lark': 'shop.lark',
-  'npc.fen': 'shop.fen',
+  'npc.fen': 'shop.fen_carpentry',
   'npc.ada': 'shop.ada',
 };
 
@@ -211,19 +224,27 @@ function shaftNodes(choices: Choice[]): Record<string, DialogueNode> {
     next: 'shafts',
     if: [{ renown: { region: 'ironvale', atLeast: renown } }],
   });
+  // Six shafts and a way out are more than one node shows (six choices), so they come three a page.
+  const lease = (c: (typeof SHAFTS)[number]): Choice => ({
+    text: `dlg.greta.c_shaft_${c.id}`,
+    next: 'leased',
+    if: [{ flag: `claim:${c.id}`, not: true }, { coin: c.price ?? 0 }],
+    do: [{ buyClaim: c.id }],
+  });
   return {
     shafts: {
       id: 'shafts',
       text: 'dlg.greta.shafts',
       choices: [
-        ...SHAFTS.map((c) => ({
-          text: `dlg.greta.c_shaft_${c.id}`,
-          next: 'leased',
-          if: [{ flag: `claim:${c.id}`, not: true }, { coin: c.price ?? 0 }],
-          do: [{ buyClaim: c.id }],
-        })),
+        ...SHAFTS.slice(0, 3).map(lease),
+        { text: 'dlg.greta.c_more_shafts', next: 'shafts_more' },
         { text: 'dlg.c_bye', next: null },
       ],
+    },
+    shafts_more: {
+      id: 'shafts_more',
+      text: 'dlg.greta.shafts_more',
+      choices: [...SHAFTS.slice(3).map(lease), { text: 'dlg.c_bye', next: null }],
     },
     leased: { id: 'leased', text: 'dlg.greta.leased', next: null },
   };
@@ -291,6 +312,8 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.greta.c_shaft_mine_head_2': 'The north mine head shaft (two levels, 900 coin).',
   'dlg.greta.c_shaft_quarry_cut': 'The Quarry Cut shaft (two levels, 900 coin).',
   'dlg.greta.c_shaft_old_works': 'The old works shaft (three levels, 1,200 coin).',
+  'dlg.greta.c_more_shafts': 'What else is there?',
+  'dlg.greta.shafts_more': 'The rest are further out, but the ore is as good. Which one?',
   'dlg.greta.leased':
     'Signed and stamped. There is a crate at the bottom of the ladder for your hands to fill. Dig carefully.',
   'dlg.dirk.greet':

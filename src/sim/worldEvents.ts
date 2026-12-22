@@ -156,7 +156,7 @@ export const raidOf = (region: string | undefined): RegionRaid =>
 
 /** The region a raid starting now takes: the player's, when it has a raid of its own. */
 const raidRegion = (state: SimState): string | undefined =>
-  RAID_REGIONS[state.region] ? state.region : undefined;
+  state.region !== undefined && RAID_REGIONS[state.region] ? state.region : undefined;
 
 const dawnSites = derived(() =>
   FIGHT_AREAS.map((a) => a.place).filter(

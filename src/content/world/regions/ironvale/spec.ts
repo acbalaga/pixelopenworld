@@ -429,7 +429,7 @@ const placements: Placement[] = [
   { kind: 'npc.vintor', x: 142, y: 161 }, // anvilrest.rune_house
   { kind: 'npc.nan', x: 103, y: 205 }, // copperbottom.canteen
   { kind: 'npc.bryn', x: 268, y: 56 }, // fells.pony_pens
-  { kind: 'npc.hogg', x: 142, y: 186 }, // anvilrest.inn
+  { kind: 'npc.hogg', x: 141, y: 186 }, // anvilrest.inn
   { kind: 'npc.marta', x: 169, y: 195 }, // anvilrest.marta_counter
   { kind: 'npc.jory', x: 283, y: 194 }, // yards.switch_tower
   { kind: 'npc.sulla', x: 291, y: 107 }, // cinderwell.bathhouse

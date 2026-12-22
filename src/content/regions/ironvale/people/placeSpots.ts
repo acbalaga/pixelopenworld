@@ -119,11 +119,12 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
   'anvilrest.inn': spot(
     AR,
     [5, 52, 15, 5],
+    // In the doorway and the lane in front of it: the front wall closes either side of the door.
     [
       [12, 58],
-      [10, 58],
-      [14, 58],
-      [8, 58],
+      [11, 58],
+      [13, 58],
+      [8, 57],
     ],
   ),
   'anvilrest.marta_counter': spot(
@@ -269,7 +270,7 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
     RY,
     [24, 25, 22, 8],
     [
-      [35, 34],
+      [39, 34],
       [33, 34],
       [37, 34],
       [31, 34],
@@ -409,7 +410,7 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [33, 10],
       [31, 10],
       [35, 10],
-      [29, 10],
+      [36, 10],
     ],
   ),
   'oathhold.armory': spot(
