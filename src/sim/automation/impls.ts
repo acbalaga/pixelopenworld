@@ -2,6 +2,7 @@ import { ITEMS } from '../../content/items';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { CROP_BY_SEED } from '../../content/farming/crops';
 import { ANIMAL_BY_ID, eats } from '../../content/husbandry/animals';
+import { cropUnits } from '../farming';
 import { kindsKept } from '../husbandry';
 import type { SimState } from '../state';
 import { storeOf } from './places';
@@ -37,14 +38,21 @@ const gather: ActivityImpl = (state, _who, r, k, q) => {
   };
 };
 
-/** The first seed in the store, in slot order: that is the crop the hand keeps planting. */
-const farm: ActivityImpl = (state, who, r, _k, q) => {
+/** Whether unit `k` (from 0) is the last of a batch of `n`. */
+const lastOf = (k: number, n: number): boolean => k % n === n - 1;
+
+/**
+ * The first seed in the store, in slot order: that is the crop the hand keeps planting. One unit is
+ * one crop picked, and a seed gives a whole harvest (`cropUnits`), as it does by hand. It is taken
+ * with the last crop of its harvest, so the store still shows what is growing until then.
+ */
+const farm: ActivityImpl = (state, who, r, k, q) => {
   const slots = storeOf(state, who, r.place) ?? [];
   const seed = slots.find((s) => !!s && !!CROP_BY_SEED[s.item]);
   if (!seed) return { stop: 'waitingInputs', reason: 'seed' };
   const crop = CROP_BY_SEED[seed.item]!;
   return {
-    inputs: [{ item: seed.item, qty: 1 }],
+    inputs: lastOf(k, cropUnits(crop)) ? [{ item: seed.item, qty: 1 }] : [],
     outputs: [
       {
         item: crop.result,
@@ -57,7 +65,7 @@ const farm: ActivityImpl = (state, who, r, _k, q) => {
 
 /**
  * Pens: one unit is one good collected. The hand feeds the kinds the pens hold, in turn, one feed
- * item from the store per good, and never harms an animal.
+ * item from the store per batch of goods, as by hand, and never harms an animal.
  */
 const pens: ActivityImpl = (state, who, r, k, q) => {
   const kinds = kindsKept(state);
@@ -68,7 +76,7 @@ const pens: ActivityImpl = (state, who, r, k, q) => {
   const feed = slots.find((s) => !!s && eats(kind, s.item));
   if (!feed) return { stop: 'waitingInputs', reason: `feed:${kind}` };
   return {
-    inputs: [{ item: feed.item, qty: 1 }],
+    inputs: lastOf(Math.floor(k / kinds.length), a.batch) ? [{ item: feed.item, qty: 1 }] : [],
     outputs: [
       { item: a.good, qty: 1, ...(ITEMS[a.good]?.quality && q ? { q: q as Quality } : {}) },
     ],

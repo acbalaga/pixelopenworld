@@ -35,6 +35,8 @@ export interface CropDef {
   shade?: true;
   /** Farming points needed to plant it, when more than its tier asks (`FARMING.tierPoints`). */
   minPoints?: number;
+  /** Units of a first harvest, where the tier's (`FARMING.yieldBase`) would pay too little. */
+  units?: number;
   seedFrom: SeedSource;
   /** Coin value of one unit of the crop, and of one seed. Absent: the result item exists already. */
   value?: number;
@@ -119,7 +121,7 @@ const ROWS: readonly Row[] = [
     { person: 'npc.herbalist', hearts: 2 },
     null,
     8,
-    { shade: true },
+    { shade: true, units: 10 },
   ],
   ['woad', 3, 'leaf', ['summer'], 3, null, 'item.woad_leaf', shop('shop.mara'), 14, 7],
   ['melon', 4, 'fruit', ['summer'], 5, null, null, MARKET, 34, 16, { giant: true }],
@@ -138,7 +140,19 @@ const ROWS: readonly Row[] = [
   ],
   ['frostroot', 4, 'root', ['winter'], 5, null, null, shop('shop.fen'), 28, 15],
   ['artichoke', 4, 'leaf', ['spring'], 5, null, null, MARKET, 30, 16],
-  ['honeyvine', 4, 'fruit', ['autumn'], 6, 2, 'item.honeygrape', MARKET, 22, 20, { minPoints: 40 }],
+  [
+    'honeyvine',
+    4,
+    'fruit',
+    ['autumn'],
+    6,
+    2,
+    'item.honeygrape',
+    MARKET,
+    22,
+    20,
+    { minPoints: 40, units: 9 },
+  ],
 ];
 
 export const CROP_LIST: readonly CropDef[] = ROWS.map(

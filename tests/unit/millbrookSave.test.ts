@@ -77,7 +77,7 @@ describe('Millbrook integrity (M6-25)', () => {
     expect(codes(fat)).toContain('HARVEST_IMPLAUSIBLE');
     // The bound counts the best soil: soil 4 at Millbrook, not 3.
     expect(HARVEST_BOUND.perHarvest).toBeGreaterThanOrEqual(
-      Math.ceil((F.yieldBase * (100 + F.soilYieldPct[4]!)) / 100),
+      Math.ceil((F.yieldBase[1]! * (100 + F.soilYieldPct[4]!)) / 100),
     );
   });
 });

@@ -14,6 +14,8 @@ import {
   checkGiants,
   fertilize,
   growthAt,
+  cropUnits,
+  giantQty,
   harvest,
   interactField,
   isRipe,
@@ -281,8 +283,9 @@ describe('soil, rotation and fertilizer (M6-02)', () => {
         yields[soil]!.push(countItem(inv, 'item.potato') - n0);
         qual[soil]! += inv.slots.find((x) => x?.item === 'item.potato')?.q ?? 0;
       }
-    expect(new Set(yields[0])).toEqual(new Set([F.yieldBase]));
-    const top = (F.yieldBase * (100 + F.soilYieldPct[3]!)) / 100;
+    const base = cropUnits(CROPS['crop.potato']!);
+    expect(new Set(yields[0])).toEqual(new Set([base]));
+    const top = (base * (100 + F.soilYieldPct[3]!)) / 100;
     for (const n of yields[3]!) expect([Math.floor(top), Math.ceil(top)]).toContain(n);
     const mean = yields[3]!.reduce((a, b) => a + b, 0) / yields[3]!.length;
     expect(Math.abs(mean - top)).toBeLessThan(0.15);
@@ -353,13 +356,15 @@ describe('giant crops (M6-02)', () => {
     expect(both).toBeGreaterThan(20);
   }, 60_000);
 
-  it('a giant gives twelve at Masterwork and clears its square', () => {
+  it('a giant gives what its four plants would at Masterwork and clears its square', () => {
     for (let k = 0; k < 200; k++) {
       const { s, me } = square(7000 + k);
       if (s.farm.plots[0]!.giant === undefined) continue;
       expect(harvest(s, me, 2)).toBe(true);
       const stack = s.entities.comps.inventory[me]!.slots.find((x) => x?.item === 'item.pumpkin');
-      expect(stack?.qty).toBe(F.giant.qty);
+      expect(countItem(s.entities.comps.inventory[me]!, 'item.pumpkin')).toBe(
+        giantQty(CROPS['crop.pumpkin']!),
+      );
       expect(stack?.q).toBe(3);
       for (const i of [0, 1, 2, 3]) expect(s.farm.plots[i]!.crop).toBeNull();
       return;
