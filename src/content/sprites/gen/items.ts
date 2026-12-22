@@ -1110,6 +1110,75 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.set(1, 5, GOLD[2]);
     im.set(0, 8, CREAM[3]);
   }),
+  // Ironvale's fish (POW-M8-08 part A).
+  icon('fish_char', (im) => {
+    // A cold-water trout shape, dark olive on top with pale spots and a red belly.
+    fishShape(im, LEAF, FIRE[2]);
+    for (const [x, y] of [
+      [4, 4],
+      [6, 5],
+      [7, 4],
+    ] as const)
+      im.set(x, y, CREAM[3]);
+  }),
+  icon('fish_cave', (im) => {
+    // Small, pale and eyeless: a smooth body with no dark eye and a faint pink gill.
+    im.rect(3, 5, 8, 6, CREAM[3]);
+    im.rect(4, 4, 7, 4, CREAM[2]);
+    im.rect(4, 7, 7, 7, CREAM[2]);
+    im.set(2, 5, CREAM[2]);
+    im.rect(9, 4, 9, 7, CREAM[1]);
+    im.set(4, 6, ROSE[2]);
+  }),
+  icon('fish_stonefish', (im) => {
+    // A squat grey body knobbled like a stream bed, with a broad flat head.
+    fishShape(im, STONE, STONE[3]);
+    for (const [x, y] of [
+      [3, 4],
+      [5, 4],
+      [7, 5],
+      [6, 7],
+    ] as const)
+      im.set(x, y, STONE[0]);
+    im.rect(1, 5, 2, 7, STONE[2]);
+  }),
+  icon('fish_mountain_trout', (im) => {
+    // A lean silver trout with a rose band along the flank.
+    fishShape(im, METAL, CREAM[3]);
+    im.rect(3, 6, 8, 6, ROSE[2]);
+  }),
+  icon('fish_ice_perch', (im) => {
+    // Pale blue with dark upright stripes and a spiny fin.
+    fishShape(im, WATER, CREAM[3]);
+    for (const x of [3, 5, 7]) im.rect(x, 4, x, 6, WATER[0]);
+    for (const x of [4, 5, 6]) im.set(x, 2, WATER[1]);
+  }),
+  icon('fish_ember_carp', (im) => {
+    // A round orange carp with a gold belly and barbels at the mouth.
+    fishShape(im, FIRE, GOLD[3]);
+    im.rect(4, 2, 6, 2, FIRE[1]);
+    im.set(1, 7, FIRE[1]);
+  }),
+  icon('fish_sulfur_eel', (im) => {
+    // A long yellow eel curled across the tile, a dark line down its back.
+    im.rect(1, 6, 10, 7, GOLD[2]);
+    im.rect(2, 5, 9, 5, GOLD[1]);
+    im.rect(2, 8, 9, 8, GOLD[3]);
+    im.rect(10, 4, 11, 5, GOLD[2]);
+    im.rect(2, 6, 9, 6, LEATHER[1]);
+    im.set(1, 6, 0);
+  }),
+  icon('furnace_koi', (im) => {
+    // A great gold and red koi, its flank patched like a forge mouth, with a long flowing tail.
+    im.rect(0, 4, 8, 7, GOLD[2]);
+    im.rect(1, 3, 7, 3, GOLD[3]);
+    im.rect(1, 8, 7, 8, CREAM[3]);
+    im.rect(3, 4, 5, 6, FIRE[2]);
+    im.rect(6, 5, 7, 6, FIRE[1]);
+    im.rect(9, 2, 11, 9, GOLD[1]);
+    im.rect(10, 4, 11, 7, FIRE[2]);
+    im.set(1, 5, 0);
+  }),
   icon('old_gnarl', (im) => {
     im.rect(0, 4, 9, 7, STONE[2]);
     im.rect(1, 3, 8, 3, STONE[1]);

@@ -577,8 +577,11 @@ const BAKEABLE: ReadonlySet<string> = new Set(
 
 const MIN = 30 * 60;
 
-/** A fishing spot on `water`: its yields are the fish that live there. */
-function fishingNode(id: string, water: Water): NodeDef {
+/**
+ * A fishing spot on `water`: its yields are the fish that live there. A region's own spot
+ * (`region`) gives only that region's fish of the water; an ordinary one gives none of them.
+ */
+function fishingNode(id: string, water: Water, region?: string): NodeDef {
   return {
     id,
     tag: 'fishing',
@@ -586,14 +589,16 @@ function fishingNode(id: string, water: Water): NodeDef {
     tier: 1,
     tool: 'rod',
     water,
-    yields: FISH.filter((f) => f.water.includes(water) && !f.legend).map((f) => ({
+    yields: FISH.filter((f) => f.water.includes(water) && !f.legend && f.region === region).map(
+      (f) => ({
       item: f.item,
       weight: f.weight,
       ...(f.phases ? { phases: f.phases } : {}),
       ...(f.seasons ? { seasons: f.seasons } : {}),
       ...(f.weather ? { weather: f.weather } : {}),
       ...(f.tide ? { tide: f.tide } : {}),
-    })),
+      }),
+    ),
     respawn: 3 * MIN,
     fishing: true,
     sweep: { baseMin: 1, baseMax: 1, sweetBonus: 1 },
@@ -830,6 +835,13 @@ export const NODES: Record<string, NodeDef> = {
   'node.fishing_estuary': fishingNode('node.fishing_estuary', 'estuary'),
   // Saltreach's sea shoals (POW-M8-05 part C): a tier 3 water, fished from a deck, a pier or the shore.
   'node.fishing_sea': { ...fishingNode('node.fishing_sea', 'sea'), tier: 3 },
+  // Ironvale (POW-M8-08 part A): Cinderwell's hot springs, and the region's cold streams and pools,
+  // whose fish bite only there. Both tier 4.
+  'node.fishing_hot_spring': { ...fishingNode('node.fishing_hot_spring', 'hot_spring'), tier: 4 },
+  'node.fishing_ironvale': {
+    ...fishingNode('node.fishing_ironvale', 'river', 'ironvale'),
+    tier: 4,
+  },
   // ---- Whisperwood supply (M3-12): tier 2 materials, placed by that region's map, not the first one. ----
   'node.flax_patch': {
     id: 'node.flax_patch',

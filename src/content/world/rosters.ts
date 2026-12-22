@@ -172,6 +172,58 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.barnacle_brute', 'creature.razorbeak', 'creature.wreck_rat'],
         night: ['creature.drowned_sailor', 'creature.saltwisp'],
       },
+      // Ironvale's tier 4 zones (POW-M8-08 part A, regions/04-ironvale section 3). Tunnel Rats come
+      // only from the depot's sheds (`regions/ironvale/spawners.ts`), so the rail yards roster leaves
+      // them out. Cinderwing is a roamer. The Tunnel Crawler and the Deep Shrieker live only in
+      // dungeons. The Slagback is Saltreach's creature, here at home.
+      {
+        id: 'roster.iv_lower_hills',
+        step: 'a',
+        creatures: ['creature.hill_pony', 'creature.fell_ibex', 'creature.rock_beetle'],
+        night: ['creature.fell_wolf', 'creature.glowworm_grub'],
+      },
+      {
+        id: 'roster.iv_rail_yards',
+        step: 'a',
+        creatures: ['creature.ore_hound', 'creature.rock_beetle'],
+        night: ['creature.soot_bat'],
+      },
+      {
+        id: 'roster.iv_mine_heads',
+        step: 'b',
+        creatures: ['creature.slagback', 'creature.scree_snake', 'creature.gravel_golem'],
+        night: ['creature.soot_bat', 'creature.slagback'],
+      },
+      {
+        id: 'roster.iv_quarries',
+        step: 'b',
+        creatures: ['creature.gravel_golem', 'creature.ashhawk', 'creature.fell_ibex'],
+        night: ['creature.fell_wolf', 'creature.scree_snake'],
+      },
+      {
+        id: 'roster.iv_hot_springs',
+        step: 'b',
+        creatures: ['creature.furnace_toad', 'creature.ember_sprite', 'creature.sulfur_slime'],
+        night: ['creature.ember_sprite', 'creature.glowworm_grub'],
+      },
+      {
+        id: 'roster.iv_fells',
+        step: 'c',
+        creatures: ['creature.crag_bear', 'creature.hill_pony', 'creature.ashhawk'],
+        night: ['creature.fell_wolf', 'creature.crag_bear'],
+      },
+      {
+        id: 'roster.iv_old_works',
+        step: 'c',
+        creatures: ['creature.stone_sentinel', 'creature.scree_snake', 'creature.gravel_golem'],
+        night: ['creature.stone_sentinel', 'creature.soot_bat'],
+      },
+      {
+        id: 'roster.iv_high_pass',
+        step: 'c',
+        creatures: ['creature.crag_bear', 'creature.rimeback'],
+        night: ['creature.fell_wolf', 'creature.rimeback'],
+      },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),
 );

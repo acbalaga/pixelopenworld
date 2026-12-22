@@ -31,8 +31,17 @@ import {
 import { claimSign, IRONVALE_MINES, SHAFT_MOUTHS } from '../../mines/ironvale';
 import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
-import type { District, Placement, RailCorridor, RegionSpec, River } from '../types';
-import { CHUNKS } from './zones';
+import type {
+  District,
+  Placement,
+  RailCorridor,
+  RegionSpec,
+  River,
+  SpawnZone,
+} from '../types';
+import { CHUNKS, ZONE_OF } from './zones';
+import { DEPOT_RAT_SPOTS } from '../../../regions/ironvale/spawners';
+import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
 
 /*
  * Ironvale (POW-M8-07 part A, regions/04-ironvale). 12 x 12 chunks of land over 16 rows of rock.
@@ -443,6 +452,20 @@ const placements: Placement[] = [
   ...Object.entries(SHAFT_MOUTHS).map(([id, m]) => ({ kind: claimSign(id), ...m.sign })),
   // Station boards, waiting carts and switch levers (part D).
   ...IRONVALE_RAIL_PLACEMENTS,
+  // Cinderwell's hot spring fishing spots (POW-M8-08 part A).
+  ...CINDERWELL_FISHING.map(([x, y]) => ({
+    kind: 'node.fishing_hot_spring',
+    x: AT.cinderwell.x + x,
+    y: AT.cinderwell.y + y,
+  })),
+  // The cart depot's Tunnel Rats, on the aprons in front of the shed doors (part A).
+  ...DEPOT_RAT_SPOTS.map((p) => ({
+    kind: 'spawner.iv_depot_rats',
+    x: AT.railYards.x + p.x,
+    y: AT.railYards.y + p.y,
+  })),
+  // Cinderwing's roost on the Ashhawk Spire (part A, `regions/ironvale/roamers.ts`).
+  { kind: 'spawner.cinderwing', x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y },
 ];
 
 const districtsOf = (o: { x: number; y: number }, parts: readonly TownPart[]): District[] =>
@@ -511,7 +534,7 @@ export const IRONVALE_PEAKS_VIEW = at(AT.oathhold, OATHHOLD_WALL);
 /** The ice chimney's rest points, in region tiles. */
 export const IRONVALE_ICE_REST = ICE_CHIMNEY_REST.map(([x, y]) => at(AT.iceChimney, { x, y }));
 
-/** The hot spring fishing spots, in region tiles. Their nodes and fish come with POW-M8-08. */
+/** The hot spring fishing spots, in region tiles. Their nodes and fish are POW-M8-08 part A. */
 export const IRONVALE_FISHING_SPOTS = CINDERWELL_FISHING.map(([x, y]) =>
   at(AT.cinderwell, { x, y }),
 );
@@ -588,6 +611,31 @@ export const IRONVALE_PENDING_DISCOVERABLES: readonly string[] = [
   '8,10',
 ];
 
+/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3, POW-M8-08 part A). */
+function zones(): SpawnZone[] {
+  const out: SpawnZone[] = [];
+  const t = 32;
+  CHUNKS.forEach((row, cy) => {
+    for (let cx = 0; cx < row.length; cx++) {
+      const z = ZONE_OF[row[cx] as string];
+      if (!z) continue;
+      const x0 = cx * t;
+      const y0 = cy * t;
+      out.push({
+        id: `${z.id}_${cx}_${cy}`,
+        roster: z.roster,
+        polygon: [
+          { x: x0, y: y0 },
+          { x: x0 + t - 1, y: y0 },
+          { x: x0 + t - 1, y: y0 + t - 1 },
+          { x: x0, y: y0 + t - 1 },
+        ],
+      });
+    }
+  });
+  return out;
+}
+
 export const IRONVALE: RegionSpec = {
   id: 'ironvale',
   seed: 20260407,
@@ -620,7 +668,7 @@ export const IRONVALE: RegionSpec = {
   railCorridors: IRONVALE_RAIL_CORRIDORS,
   rails: IRONVALE_RAILS,
   placements,
-  zones: [],
+  zones: zones(),
   interiors: [],
   mines: IRONVALE_MINES.map((m) => m.def),
   landmarks: [

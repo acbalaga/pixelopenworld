@@ -125,6 +125,17 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.brine.pct
   )
     return 'item.old_brine';
+  // The Furnace Koi: any hot spring, at dawn in winter, for a Fishing 50 hand who has not landed
+  // her. Once per save, by her record, as Old Brine (POW-M8-08 part A).
+  if (
+    def.water === 'hot_spring' &&
+    state.fishing.records['item.furnace_koi'] === undefined &&
+    dayPhase(state.worldTick) === 'dawn' &&
+    seasonOf(state.worldTick) === 'winter' &&
+    pointsOf(state, who, 'skill.fishing') >= F.koi.skill &&
+    int(state.rng.loot, 0, 99) < F.koi.pct
+  )
+    return 'item.furnace_koi';
   return weighted(
     state.rng.loot,
     open.map((y) => [y.item, y.weight] as const),

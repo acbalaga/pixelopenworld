@@ -1,4 +1,4 @@
-import { FISH } from '../fishing/fish';
+import { FISH, type FishDef } from '../fishing/fish';
 import { item } from './define';
 import type { ItemDef } from './types';
 
@@ -10,12 +10,20 @@ const VALUE: Readonly<Record<number, number>> = { 1: 6, 2: 13, 3: 24, 4: 52, 5: 
 const OLD = new Set(['item.fish_river', 'item.fish_silver']);
 /** The sea's catches are worth more: it is tier 3 water (POW-M8-05 part C). */
 const SEA_VALUE: Readonly<Record<number, number>> = { 1: 12, 2: 26, 3: 48, 4: 80, 5: 0 };
+/** Ironvale's catches, tier 4 water (POW-M8-08 part A): the hot springs and its own streams. */
+const IRONVALE_VALUE: Readonly<Record<number, number>> = { 1: 16, 2: 34, 3: 62, 4: 100, 5: 0 };
+
+const ironvale = (f: FishDef): boolean => f.region === 'ironvale' || f.water.includes('hot_spring');
 
 export const FISH_ITEMS: readonly ItemDef[] = [
   ...FISH.filter((f) => !OLD.has(f.item) && !f.legend).map((f) =>
     item(f.item, 'material', {
-      value: f.water.includes('sea') ? (SEA_VALUE[f.difficulty] ?? 12) : (VALUE[f.difficulty] ?? 6),
-      tier: f.water.includes('sea') ? 3 : f.difficulty >= 3 ? 2 : 1,
+      value: ironvale(f)
+        ? (IRONVALE_VALUE[f.difficulty] ?? 16)
+        : f.water.includes('sea')
+          ? (SEA_VALUE[f.difficulty] ?? 12)
+          : (VALUE[f.difficulty] ?? 6),
+      tier: ironvale(f) ? 4 : f.water.includes('sea') ? 3 : f.difficulty >= 3 ? 2 : 1,
       quality: true,
     }),
   ),

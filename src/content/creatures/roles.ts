@@ -88,6 +88,28 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.jellyfloat': 'common',
   'creature.reef_shark': 'elite',
   'creature.coilback': 'elite',
+  // Ironvale's roster (POW-M8-08 part A). The Rimeback is a tier 5 visitor, an elite to a tier 4
+  // build, and Cinderwing the field boss.
+  'creature.hill_pony': 'critter',
+  'creature.fell_ibex': 'critter',
+  'creature.rock_beetle': 'common',
+  'creature.fell_wolf': 'common',
+  'creature.glowworm_grub': 'critter',
+  'creature.ore_hound': 'common',
+  'creature.tunnel_rat': 'critter',
+  'creature.soot_bat': 'critter',
+  'creature.scree_snake': 'common',
+  'creature.gravel_golem': 'common',
+  'creature.ashhawk': 'common',
+  'creature.furnace_toad': 'common',
+  'creature.ember_sprite': 'common',
+  'creature.sulfur_slime': 'critter',
+  'creature.crag_bear': 'common',
+  'creature.stone_sentinel': 'common',
+  'creature.rimeback': 'elite',
+  'creature.tunnel_crawler': 'common',
+  'creature.deep_shrieker': 'common',
+  'creature.cinderwing': 'miniboss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */
