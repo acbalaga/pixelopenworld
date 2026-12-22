@@ -1,5 +1,13 @@
 import { derived, findPlaceSpot } from '../content/registry';
-import { EVENT_KINDS, INVASION, RAID, SCHEDULES, type EventKind } from '../content/balance/events';
+import {
+  EVENT_KINDS,
+  INVASION,
+  RAID,
+  RAID_REGIONS,
+  SCHEDULES,
+  type EventKind,
+  type RegionRaid,
+} from '../content/balance/events';
 import { FIGHT_AREAS } from '../content/balance/travelers';
 import { findAvatar } from '../shared/summary';
 import { spawnCreature } from './combat/enemy';
@@ -57,6 +65,9 @@ export interface ActiveEvent {
   won?: boolean;
   parties?: number[][];
   walked?: boolean;
+  /** Raid: the region it is in, and whether the player stood on the muster ground as an Iron Oath member. */
+  region?: string;
+  mustered?: boolean;
   /** Invasion: waves sent, kills by the player, Renown given. */
   waves?: number;
   kills?: number;
@@ -130,11 +141,45 @@ export function announceMaintenance(state: SimState, inMin: number): void {
 
 // ---- Raids ----
 
-const sitesWithSpots = derived(() =>
+/** Dawnmeadow's raid: the default for a region with none of its own. */
+const DAWN_RAID: RegionRaid = {
+  boss: RAID.boss,
+  hpScale: RAID.hpScale,
+  powerScale: RAID.powerScale,
+  muster: 'hearthford.gate_n',
+  sites: [],
+};
+
+/** The raid of a region (POW-M8-08 part C1): its own, or Dawnmeadow's. */
+export const raidOf = (region: string | undefined): RegionRaid =>
+  (region ? RAID_REGIONS[region] : undefined) ?? DAWN_RAID;
+
+/** The region a raid starting now takes: the player's, when it has a raid of its own. */
+const raidRegion = (state: SimState): string | undefined =>
+  RAID_REGIONS[state.region] ? state.region : undefined;
+
+const dawnSites = derived(() =>
   FIGHT_AREAS.map((a) => a.place).filter(
     (p, i, all) => all.indexOf(p) === i && findPlaceSpot(p)?.rect,
   ),
 );
+
+/** The places a raid in `region` can be at, each with a rect. */
+const sitesWithSpots = (region: string | undefined): readonly string[] => {
+  const own = region ? RAID_REGIONS[region] : undefined;
+  return own ? own.sites.filter((p) => findPlaceSpot(p)?.rect) : dawnSites();
+};
+
+/** True when the player stands inside a place's rect. */
+function playerIn(state: SimState, place: string): boolean {
+  const r = findPlaceSpot(place)?.rect;
+  const me = findAvatar(state);
+  const p = me === null ? undefined : state.entities.comps.pos[me];
+  if (!r || !p) return false;
+  const tx = Math.floor(p.x / SUBPX / 16);
+  const ty = Math.floor((p.y / SUBPX - 1) / 16);
+  return tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h;
+}
 
 function sitePx(site: string): { x: number; y: number } | null {
   const r = findPlaceSpot(site)?.rect;
@@ -207,7 +252,7 @@ function sendRaiders(
         from: life.place,
         total: eta,
         skill: -1,
-        thing: kind === 'fight' ? RAID.boss : '',
+        thing: kind === 'fight' ? raidOf(ev.region).boss : '',
       };
     }
 }
@@ -221,19 +266,25 @@ function nearPlayer(state: SimState, at: { x: number; y: number }, px: number): 
 function raidTick(state: SimState, ev: ActiveEvent, minute: number): void {
   const at = ev.site ? sitePx(ev.site) : null;
   if (!at) return;
+  const raid = raidOf(ev.region);
   if (!ev.walked && minute >= ev.start + RAID.musterMin) {
     ev.walked = true;
+    // An Iron Oath member on the muster ground as the parties set out has mustered with them.
+    if (ev.region && state.guild.id === RAID.firstGuild && playerIn(state, raid.muster)) {
+      ev.mustered = true;
+      emit(state.events, { type: 'raidMustered', site: ev.site!, muster: raid.muster });
+    }
     sendRaiders(state, ev, ev.site!, 'fight');
     emit(state.events, { type: 'raidSetOut', site: ev.site!, parties: ev.parties?.length ?? 0 });
   }
   // The boss is made real when the player comes near, once.
   if (ev.boss === undefined && !ev.won && nearPlayer(state, at, RAID.nearPx)) {
-    const id = spawnCreature(state, RAID.boss, at.x, at.y);
+    const id = spawnCreature(state, raid.boss, at.x, at.y);
     const pools = state.entities.comps.pools[id]!;
-    pools.hpMax = Math.round(pools.hpMax * RAID.hpScale);
+    pools.hpMax = Math.round(pools.hpMax * raid.hpScale);
     pools.hp = pools.hpMax;
     const cb = state.entities.comps.combatant[id]!;
-    cb.power = Math.round(cb.power * RAID.powerScale);
+    cb.power = Math.round(cb.power * raid.powerScale);
     cb.name = `${cb.name} (raid)`;
     const ai = state.entities.comps.ai[id]!;
     ai.noLoot = true;
@@ -265,6 +316,11 @@ function raidWon(state: SimState, ev: ActiveEvent): void {
   state.calendar.paid = ev.slot;
   earnCoin(state, me, coin, 'eventReward');
   emit(state.events, { type: 'eventRewarded', kind: 'raid', coin });
+  // The muster share, on top, for an Iron Oath member who set out with the parties.
+  if (ev.mustered && state.guild.id === RAID.firstGuild) {
+    earnCoin(state, me, RAID.musterShare, 'musterShare');
+    emit(state.events, { type: 'eventRewarded', kind: 'muster', coin: RAID.musterShare });
+  }
 }
 
 // ---- Invasions ----
@@ -326,10 +382,12 @@ function fire(
   fired[kind] = (fired[kind] ?? 0) + 1;
   const ev: ActiveEvent = { kind, slot: at.slot, start: at.start, end: at.end };
   if (kind === 'raid') {
-    ev.site =
-      sitesWithSpots()[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sitesWithSpots().length)]!;
+    const region = raidRegion(state);
+    if (region) ev.region = region;
+    const sites = sitesWithSpots(region);
+    ev.site = sites[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sites.length)]!;
     ev.parties = formParties(state, at.slot, at.start);
-    sendRaiders(state, ev, 'hearthford.gate_n', 'social');
+    sendRaiders(state, ev, raidOf(region).muster, 'social');
   }
   w.active.push(ev);
   emit(state.events, { type: 'worldEventStarted', kind, slot: at.slot, site: ev.site ?? '' });
@@ -345,14 +403,16 @@ function resume(
   if (w.active.some((a) => a.kind === kind && a.slot === at.slot)) return;
   const ev: ActiveEvent = { kind, slot: at.slot, start: at.start, end: at.end, walked: true };
   if (kind === 'raid') {
-    ev.site =
-      sitesWithSpots()[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sitesWithSpots().length)]!;
+    const region = raidRegion(state);
+    if (region) ev.region = region;
+    const sites = sitesWithSpots(region);
+    ev.site = sites[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sites.length)]!;
     // The same parties as before the load, back at the muster or out at the fight (POW-M6-23).
     ev.parties = formParties(state, at.slot, at.start);
     const minute = state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : at.start;
     ev.walked = minute >= at.start + RAID.musterMin;
     if (ev.walked) sendRaiders(state, ev, ev.site, 'fight');
-    else sendRaiders(state, ev, 'hearthford.gate_n', 'social');
+    else sendRaiders(state, ev, raidOf(region).muster, 'social');
   }
   w.active.push(ev);
 }
@@ -377,7 +437,8 @@ function end(state: SimState, ev: ActiveEvent): void {
     for (const p of ev.parties ?? [])
       for (const s of p) {
         const d = crowd?.doing[s];
-        if (crowd && d && (d.thing === RAID.boss || d.place === gate)) crowd.doing[s] = null;
+        if (crowd && d && (d.thing === raidOf(ev.region).boss || d.place === gate))
+          crowd.doing[s] = null;
       }
   }
   emit(state.events, { type: 'worldEventEnded', kind: ev.kind, slot: ev.slot });

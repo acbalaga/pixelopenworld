@@ -97,7 +97,9 @@ export type CoinSource =
   | 'buyOrder'
   | 'buyOrderPremium'
   /** Held coin handed back from a player buy order (C2d). */
-  | 'marketRefund';
+  | 'marketRefund'
+  /** The Iron Oath's muster share on top of a raid's pay (POW-M8-08 part C1). */
+  | 'musterShare';
 export type CoinSink =
   | 'purchase'
   | 'echo'
