@@ -43,6 +43,8 @@ test('join a group at the party finder, fight together, and see a roll', async (
   const sheet = page.locator('.pow-party .pow-part-sheet');
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText('Groups looking');
+  // A finger on the text scrolls the sheet, and does not reach the world behind it.
+  await expect(sheet).toHaveCSS('pointer-events', 'auto');
   await page.keyboard.press('Backquote');
   await shot(page, 'm5-07-finder');
   await sheet.getByRole('button', { name: 'Join' }).first().click();

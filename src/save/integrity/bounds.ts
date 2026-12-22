@@ -25,6 +25,9 @@ import { NODES, RECIPES } from '../../content/items/recipes';
 import { ITEMS } from '../../content/items';
 import { FIXTURES } from '../../content/world/fixtures';
 import { SKILLS } from '../../content/skills';
+import { MANUALS } from '../../content/items/manuals';
+import { STATUS_BALANCE } from '../../content/balance/status';
+import { xpToNext } from '../../sim/skills';
 import type { XpSource } from '../../content/skills/types';
 
 /** Sim ticks per second. */
@@ -209,13 +212,32 @@ const TABLET_SUBJECTS =
   (Math.floor(SKILLS_BALANCE.thresholds[0]! / SKILLS_BALANCE.deciphering.bandSize) + 2);
 
 /**
+ * Copies of one manual a player can come by. Judgement: each manual's chest gives one, and a few
+ * are placed twice (a POI and a mini-dungeon) or also given by a Singular (POW-M8-11).
+ */
+export const MANUAL_COPIES_MAX = 2;
+
+/**
+ * The most XP a known manual's study can pay its skill (POW-M8-11): its points' worth at the top
+ * of the curve, with Rested on, for every copy of every manual of that skill.
+ */
+function studyAllowance(skill: string): number {
+  const top = SKILLS_BALANCE.maxPoints - 1;
+  let one = 0;
+  for (let i = 0; i < SKILLS_BALANCE.knownManual.points; i++) one += xpToNext(top);
+  one = Math.ceil((one * (100 + STATUS_BALANCE.restedXpPct)) / 100);
+  return MANUALS.filter((m) => m.skill === skill).length * MANUAL_COPIES_MAX * one;
+}
+
+/**
  * The most XP a skill can have earned in `seconds` of play: every source firing at its fastest
- * rate for the whole time at the top challenge pay, plus every first-time lump, plus slack.
+ * rate for the whole time at the top challenge pay, plus every first-time lump, plus a known
+ * manual's study for each copy, plus slack.
  */
 export function xpCeiling(skill: string, seconds: number): number {
   const def = SKILLS[skill];
   if (!def) return 0;
-  let total = XP_SLACK;
+  let total = XP_SLACK + studyAllowance(skill);
   for (const s of def.sources) {
     total += perEvent(s) * rateOf(s.on) * seconds;
     total +=

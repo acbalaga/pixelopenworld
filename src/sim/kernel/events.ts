@@ -505,8 +505,20 @@ export type SimEvent =
   /** A camp has paid all it will today. One notice. */
   | { type: 'campSpent'; who: number }
   | { type: 'manualRead'; who: number; item: string; technique: string }
-  /** A manual was read whose technique is already known, so it was kept. */
-  | { type: 'manualKnown'; who: number; item: string; technique: string }
+  /**
+   * A manual was read whose technique is already known, by a reader whose skill has nothing more
+   * to learn (at its highest points), so it was kept.
+   */
+  | { type: 'manualKnown'; who: number; item: string; technique: string; skill: string }
+  /** A manual was read whose technique is already known: used up, and paid its skill XP (POW-M8-11). */
+  | {
+      type: 'manualStudied';
+      who: number;
+      item: string;
+      technique: string;
+      skill: string;
+      xp: number;
+    }
   | { type: 'requestProgress'; who: number; request: string; progress: number }
   | { type: 'requestReady'; who: number; request: string }
   | { type: 'requestCompleted'; who: number; request: string }

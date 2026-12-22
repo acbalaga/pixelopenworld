@@ -23,6 +23,12 @@ export const SKILLS_BALANCE = {
   /** XP to go from `p` to `p + 1` is `base + perPoint * p + p * p * quadPermille / 1000`. */
   curve: { base: 150, perPoint: 18, quadPermille: 240 },
   /**
+   * A manual read for a technique the reader already knows (POW-M8-11, owner 2026-12-22): it is
+   * used up and pays its skill this many points' worth of XP at the reader's current points, the
+   * curve's cost from p to p + 1 for 1. At `maxPoints` it is kept and pays nothing.
+   */
+  knownManual: { points: 1 },
+  /**
    * Challenge (design/03). `parRank[tier]` is the skill points at which a target of that tier is
    * a fair fight. Far below pays `floorPct`. At par pays 100. Above par pays more, capped.
    */
