@@ -6,7 +6,9 @@ import { EQUIP_SLOTS } from '../../content/items/types';
 import { activeMods, modAdd } from '../mods';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
 import { attackTiming } from '../combat/timing';
-import { startComboStep } from '../combat/commands';
+import { cutTail, takePress } from '../combat/buffer';
+import { fireTechnique } from '../combat/techniques';
+import { applyFighterCommand, startComboStep } from '../combat/commands';
 import {
   cardinalOf,
   centerPx,
@@ -66,6 +68,12 @@ export function combatSystem(state: SimState): void {
     const vel = getComp(state.entities, id, 'vel');
     f.still = vel && (vel.x !== 0 || vel.y !== 0) ? 0 : Math.min(f.still + 1, 1000);
     tickLock(state, id);
+    const press = takePress(state, id);
+    if (press?.type === 'dodge') applyFighterCommand(state, id, press);
+    else if (press) {
+      cutTail(state, id);
+      fireTechnique(state, id, press.slot, press.aim);
+    }
 
     switch (f.state) {
       case 'attack':

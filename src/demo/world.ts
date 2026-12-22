@@ -196,7 +196,8 @@ import { findAvatar } from '../shared/summary';
 import { CombatFeedback } from '../render/feedback';
 import { PanelCache } from '../ui/panel';
 import { drawCanvasButton, type ButtonKit } from '../ui/hud/canvasButton';
-import { drawLockFrame } from '../ui/hud/combatHud';
+import { drawFoeBars, drawLockFrame } from '../ui/hud/combatHud';
+import { instantButtons } from '../ui/hud/instantButtons';
 import { Hud, POOLS_HEIGHT, STATUS_HEIGHT } from '../ui/hud/hud';
 import { MenuSheet } from '../ui/dom/menu';
 import { Minimap } from '../ui/dom/minimap';
@@ -217,7 +218,7 @@ import {
 import { attachSwipe } from '../platform/input/swipe';
 import { SkillFeed } from '../ui/hud/skillFeed';
 import { PixelFont } from '../ui/text/pixelFont';
-import { drawTelegraphs, telegraphOf } from '../render/telegraph';
+import { drawTelegraphs, drawTells } from '../render/telegraph';
 import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
@@ -280,6 +281,15 @@ import { CHUNK_TILES } from '../sim/world/chunk';
 /** Buttons the touch layer skips: none, or the context button when there is nothing to use. */
 const NO_HIDDEN: ReadonlySet<ButtonId> = new Set();
 const CONTEXT_HIDDEN: ReadonlySet<ButtonId> = new Set<ButtonId>(['context']);
+
+/** The tail behind the player's bolts, by school. Arrows fly clean. */
+const BOLT_TAIL: Readonly<Record<string, string>> = {
+  ember: PALETTE[22] as string,
+  tide: PALETTE[14] as string,
+  gale: PALETTE[15] as string,
+  stone: PALETTE[18] as string,
+  hexing: PALETTE[26] as string,
+};
 
 /** Auto flight: a loop through the nine chunks, in world px, one waypoint per entry. */
 const LOOP: readonly [number, number][] = [
@@ -642,6 +652,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       travelerDolls.add(slot);
     }
     return id;
+  };
+  /** How high a creature's picture stands over its feet, px, for the marks and bars above it. */
+  const tallCache = new Map<string, number>();
+  const tallOf = (id: number): number => {
+    const sprite = findCreature(state.entities.comps.ai[id]?.creature ?? '')?.sprite;
+    if (!sprite) return 16;
+    let h = tallCache.get(sprite);
+    if (h === undefined) {
+      h = atlas.height(atlas.firstFrame(sprite));
+      tallCache.set(sprite, h);
+    }
+    return h;
   };
   const animOf = (id: string, name: string, facing: number): number => {
     const dir = FACE_NAME[facing as 0 | 2 | 4 | 6];
@@ -2173,9 +2195,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       name = 'walk';
     const a = animOf(spriteId, name, facing);
     const dead = f?.state === 'dead';
-    // A creature winding up an attack flashes: the telegraph for close strikes.
-    const winding = f?.team === 1 && f.state === 'attack' && telegraphOf(state, id) !== null;
-    const blink = feedback.flashing(id, now) || (winding && Math.floor(now / 90) % 2 === 0);
+    // A blink always means "hit". A creature winding up a blow has a mark of its own (`drawTells`).
+    const blink = feedback.flashing(id, now);
     // Swimming: the body bobs on a two-phase stroke, the water hides the legs to the waist and a
     // ripple spreads from the feet (POW-M8-05). The doll layers are one sprite, so the waist line
     // is the water strip drawn over the lower body, not a clipped redraw.
@@ -3374,6 +3395,21 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 : Math.floor(now / 90) % 2 === 0
                   ? 'a'
                   : 'b';
+            // A short tail in the school's color shows where a bolt came from and whose it is: a
+            // creature's burns red.
+            const tail = pr.team === 1 ? HURT : BOLT_TAIL[pr.element];
+            const vl = Math.hypot(pr.vx, pr.vy) || 1;
+            if (tail)
+              for (let k = 1; k <= 3; k++)
+                renderer.drawRect(
+                  Layer.Objects,
+                  Math.round(bx - (pr.vx / vl) * k * 4) - 1,
+                  Math.round(by - (pr.vy / vl) * k * 4) - 1,
+                  2,
+                  2,
+                  tail,
+                  0.8 - 0.2 * k,
+                );
             renderer.drawSprite(Layer.Objects, spriteFrame(`proj.${kind}`, frame), bx, by);
           }
         }
@@ -3389,6 +3425,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               '#ffd96a',
             );
         }
+        drawTells(renderer, state, tallOf);
+        if (!dark)
+          drawFoeBars(renderer, state, camera.x + shake.x, camera.y + shake.y, now, tallOf);
         feedback.drawNumbers(
           renderer,
           fonts.large,
@@ -3695,6 +3734,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             leftCartNear(state, who);
           // A hidden context button takes no touch: the stick can start where it would be.
           input.sampler.touch.setHidden(hasTarget ? NO_HIDDEN : CONTEXT_HIDDEN);
+          // Dodge, attack and any technique with nothing to aim fire as the finger lands (POW-M8-21).
+          input.sampler.touch.setInstant(
+            instantButtons(state.entities.comps.fighter[who]?.slots ?? []),
+          );
           // It hangs under the avatar while shown (owner, 2026-12-13), in the drawing and for touch.
           const contextRect = contextUnder
             ? contextNear(layout, css.width, css.height, contextUnder.x)

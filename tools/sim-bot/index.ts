@@ -73,9 +73,15 @@ async function play(policy: Policy): Promise<Result> {
   let snapped = false;
   let xp: Record<string, number> = {};
   let coin: Record<string, number> = {};
-  let held = 0;
   let deaths = 0;
   let wasDead = false;
+  /** Coin held plus coin spent when the window closes, less coin dropped on a death and picked up. */
+  let made = 0;
+  const madeSoFar = (): number => {
+    const { coinSpent, coinEarned } = run.s.ledger;
+    const spent = Object.values(coinSpent).reduce((a, b) => a + b, 0);
+    return run.s.entities.comps.avatar[run.me]!.coin + spent - (coinEarned.echo ?? 0);
+  };
   let reached: number | null = null;
   const summaries: Result['summaries'] = [];
   const flags: string[] = [];
@@ -99,7 +105,7 @@ async function play(policy: Policy): Promise<Result> {
     if (!snapped && minutes >= MINUTES) {
       xp = { ...run.s.ledger.xpEarned };
       coin = { ...run.s.ledger.coinEarned };
-      held = run.s.entities.comps.avatar[run.me]!.coin;
+      made = madeSoFar();
       snapped = true;
     }
     if (policy.skill && reached === null && atThreshold(run, policy.skill)) reached = minutes;
@@ -108,7 +114,7 @@ async function play(policy: Policy): Promise<Result> {
   if (!snapped) {
     xp = { ...run.s.ledger.xpEarned };
     coin = { ...run.s.ledger.coinEarned };
-    held = run.s.entities.comps.avatar[run.me]!.coin;
+    made = madeSoFar();
   }
   const hours = Math.min(MINUTES, run.ticks / (60 * TPS)) / 60;
   const per = (v: number): number => Math.round(v / hours);
@@ -117,7 +123,7 @@ async function play(policy: Policy): Promise<Result> {
     policy,
     minutes: MINUTES,
     xpPerHour: Object.fromEntries(Object.entries(xp).map(([k, v]) => [k, per(v)])),
-    coinPerHour: per(held + Object.values(run.s.ledger.coinSpent).reduce((a, b) => a + b, 0)),
+    coinPerHour: per(made),
     coinBySource: Object.fromEntries(Object.entries(coin).map(([k, v]) => [k, per(v)])),
     deaths,
     requestsDone: Object.values(j.requests).filter((r) => r.state === 'done').length,

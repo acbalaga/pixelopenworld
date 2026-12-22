@@ -6,6 +6,7 @@ import { emit } from '../kernel/events';
 import { getComp, type EntityId } from '../kernel/entities';
 import { dirStep, SUBPX, type Direction } from '../kernel/fixed';
 import type { SimState } from '../state';
+import { canAct, cutTail, dropPress, holdPress } from './buffer';
 import { centerPx, foes, spend, startAttack } from './fighter';
 import { fireTechnique } from './techniques';
 import { len } from './geometry';
@@ -64,7 +65,10 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
     }
 
     case 'dodge': {
-      if (f.state !== 'idle' && f.state !== 'attack') return;
+      // A second tap mid-dodge is a mash, not a plan: it never queues another roll.
+      if (f.state === 'dodge') return;
+      if (f.state !== 'idle' && f.state !== 'attack') return holdPress(state, who, c);
+      dropPress(state, who);
       if (hasStatus(state, who, 'rooted')) return;
       if (!spend(state, who, 'sta', applyMods(C.dodge.cost, 'dodgeCost', statusMods(state, who))))
         return;
@@ -107,7 +111,23 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       const techId = f.slots[c.slot];
       const tech = techId ? TECHNIQUES[techId] : undefined;
       if (!tech) return;
-      const fire = (): void => fireTechnique(state, who, c.slot, c.aim);
+      // A tap goes to the locked target, wherever the stick points. Only a held button aims.
+      const lock = f.lock === null ? null : centerPx(state, f.lock);
+      const aim = c.phase === 'press' && lock ? null : c.aim;
+      const fire = (): void => {
+        const press = { ...c, aim, phase: 'press' as const };
+        const cooling = f.cooldowns[c.slot] ?? 0;
+        // Not ready for a while yet: say so now, busy or not.
+        if (cooling > C.pressEarly) {
+          emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
+          return;
+        }
+        // Busy, or a moment short of ready: the press waits instead of being lost.
+        if (cooling > 0 || !canAct(state, who)) return holdPress(state, who, press);
+        dropPress(state, who);
+        cutTail(state, who);
+        fireTechnique(state, who, c.slot, aim);
+      };
       if (c.phase === 'press') {
         f.aiming = -1;
         fire();

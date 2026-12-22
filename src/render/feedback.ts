@@ -2,6 +2,7 @@ import type { SimEvent } from '../sim/kernel/events';
 import type { Renderer } from './renderer';
 import type { PixelFont } from '../ui/text/pixelFont';
 import { UI_BALANCE } from '../content/balance/ui';
+import { BATTLE_STRINGS as S } from '../content/strings/battle';
 
 const CALLOUT = UI_BALANCE.callout;
 
@@ -24,6 +25,32 @@ interface FloatingNumber {
   text: string;
   born: number;
   color: string;
+}
+
+/**
+ * The word a fight event puts over someone, or null. Blocks, parries and guard breaks are the
+ * player's own; a staggered creature is the player's opening, so it is shown whoever caused it.
+ */
+function wordFor(
+  e: SimEvent,
+  playerId: number,
+): { id: number; text: string; bad?: true; bump?: true } | null {
+  switch (e.type) {
+    case 'blocked':
+      return e.who === playerId ? { id: e.who, text: S.block } : null;
+    case 'parried':
+      return e.who === playerId ? { id: e.who, text: S.parry, bump: true } : null;
+    case 'guardBroken':
+      return e.who === playerId ? { id: e.who, text: S.guardBroken, bad: true } : null;
+    case 'absorbed':
+      return e.who === playerId ? { id: e.who, text: S.absorbed } : null;
+    case 'caught':
+      return e.who === playerId ? { id: e.who, text: S.caught, bump: true } : null;
+    case 'staggerBreak':
+      return e.id === playerId ? null : { id: e.id, text: S.stagger, bump: true };
+    default:
+      return null;
+  }
 }
 
 /** World position of an entity's center in px, or null. Supplied by the scene. */
@@ -72,16 +99,22 @@ export class CombatFeedback {
         }
       } else if (e.type === 'perfectDodge') {
         const p = posOf(e.id);
-        if (p)
-          this.numbers.push({
-            x: p.x,
-            y: p.y - 14,
-            text: 'PERFECT',
-            born: now,
-            color: this.colors.crit,
-          });
+        if (p) this.word(p, S.perfect, this.colors.crit, now);
+      } else {
+        const said = wordFor(e, playerId);
+        const p = said ? posOf(said.id) : null;
+        if (said && p) this.word(p, said.text, said.bad ? this.colors.hurt : this.colors.crit, now);
+        if (said?.bump && !reducedMotion) {
+          this.shakeUntil = now + SHAKE_MS;
+          this.shakePower = SHAKE_PX - 1;
+        }
       }
     }
+  }
+
+  /** One word that rises over a fighter, above the damage numbers. */
+  private word(p: { x: number; y: number }, text: string, color: string, now: number): void {
+    this.numbers.push({ x: p.x, y: p.y - 18, text, born: now, color });
   }
 
   /** True while the entity should blink. */

@@ -129,7 +129,7 @@ export const MEADOW_CREATURES: Readonly<Record<string, CreatureDef>> = {
     tier: 1,
     hp: 1260,
     defense: 12,
-    power: 14,
+    power: 15,
     speed: 190,
     notice: 130,
     lose: 220,

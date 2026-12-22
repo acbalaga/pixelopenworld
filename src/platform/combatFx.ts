@@ -1,3 +1,4 @@
+import { ATTACKS } from '../content/combat/attacks';
 import type { SimEvent } from '../sim/kernel/events';
 
 /** The warning sound at the start of each creature attack, which is the start of its telegraph. */
@@ -29,6 +30,19 @@ const CREATURE_ATTACK_SFX: Readonly<Record<string, string>> = {
   ),
 };
 
+/**
+ * The warning sound of an attack. One not named above is told apart by what it does, so a new
+ * creature is never silent before it strikes: a rush, a slam, or a growl.
+ */
+function attackSfx(attack: string): string | null {
+  const named = CREATURE_ATTACK_SFX[attack];
+  if (named) return named;
+  const def = ATTACKS[attack];
+  if (def?.family !== 'creature') return null;
+  if (def.dash) return 'sfx.charge';
+  return def.shape.kind === 'circle' ? 'sfx.slam' : 'sfx.creature_growl';
+}
+
 /** Which sound effect an event makes, or null for silence. Ids are in content/audio/sfx. */
 export function sfxFor(
   e: SimEvent,
@@ -38,7 +52,7 @@ export function sfxFor(
 ): string | null {
   switch (e.type) {
     case 'attackStarted':
-      return CREATURE_ATTACK_SFX[e.attack] ?? null;
+      return attackSfx(e.attack);
     case 'noticed':
       return voiceOf?.(e.id)?.notice ?? 'sfx.creature_notice';
     case 'creatureWarn':
@@ -92,6 +106,10 @@ export function sfxFor(
       return e.team === 1 ? (voiceOf?.(e.id)?.die ?? 'sfx.creature_die') : 'sfx.hit_heavy';
     case 'staggerBreak':
       return 'sfx.ui_open';
+    case 'blocked':
+      return e.who === playerId ? 'sfx.hit_light' : null;
+    case 'guardBroken':
+      return e.who === playerId ? 'sfx.hit_heavy' : null;
     case 'liftCalled':
     case 'liftHere':
       return e.who === playerId ? 'sfx.ui_open' : null;
@@ -138,6 +156,12 @@ export function hapticFor(e: SimEvent, playerId: number): number | number[] | nu
       return e.dst === playerId ? 25 : e.heavy || e.crit ? 14 : 8;
     case 'perfectDodge':
       return [10, 30, 10];
+    case 'parried':
+      return e.who === playerId ? [10, 30, 20] : null;
+    case 'blocked':
+      return e.who === playerId ? 12 : null;
+    case 'guardBroken':
+      return e.who === playerId ? 40 : null;
     default:
       return null;
   }

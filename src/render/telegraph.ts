@@ -1,7 +1,8 @@
 import { ATTACKS } from '../content/combat/attacks';
+import { PALETTE } from '../content/sprites/palette';
 import { len } from '../sim/combat/geometry';
 import type { SimState } from '../sim/state';
-import { Layer, type Renderer } from './renderer';
+import { Layer, type LayerId, type Renderer } from './renderer';
 
 /** What to draw on the ground for a creature attack that is winding up. */
 export type Telegraph =
@@ -18,8 +19,17 @@ export type Telegraph =
       halfWidth: number;
       progress: number;
     }
-  /** No ground marker; the creature itself flashes (close melee). */
-  | { kind: 'flash'; progress: number };
+  /** The ground a close strike will sweep: swipes, bites and gores (POW-M8-21). */
+  | {
+      kind: 'arc';
+      x: number;
+      y: number;
+      dx: number;
+      dy: number;
+      reach: number;
+      cos: number;
+      progress: number;
+    };
 
 /**
  * The telegraph of creature `id` this tick, or null when it is not winding up an attack. `progress`
@@ -54,37 +64,53 @@ export function telegraphOf(state: SimState, id: number): Telegraph | null {
     const reach = def.projectile.speed * def.projectile.ttl;
     return { kind: 'lane', x, y, dx, dy, length: reach, halfWidth: 1, progress };
   }
-  return { kind: 'flash', progress };
+  if (shape.kind === 'line')
+    return {
+      kind: 'lane',
+      x,
+      y,
+      dx,
+      dy,
+      length: shape.reach,
+      halfWidth: shape.halfWidth,
+      progress,
+    };
+  return { kind: 'arc', x, y, dx, dy, reach: shape.reach, cos: shape.cos256 / 256, progress };
 }
 
 const FILL = (a: number): string => `rgba(194, 64, 42, ${a.toFixed(2)})`;
 
-/** Draws every creature's ground marker. World layer, under the actors. */
-export function drawTelegraphs(r: Renderer, state: SimState): void {
+/** Draws every creature's ground marker: under the actors, or over the dark of an unlit room. */
+export function drawTelegraphs(r: Renderer, state: SimState, layer: LayerId = Layer.Detail): void {
   for (let id = 0; id < state.entities.capacity; id++) {
     if (!state.entities.alive[id]) continue;
     const t = telegraphOf(state, id);
-    if (!t || t.kind === 'flash') continue;
+    if (!t) continue;
     const a = 0.18 + 0.32 * t.progress;
-    if (t.kind === 'circle') {
+    if (t.kind === 'arc') {
+      // The sweep fills outward as the blow nears; its far edge is drawn from the first moment.
+      const grown = t.reach * (0.4 + 0.6 * t.progress);
+      const cx = Math.round(t.x);
+      const cy = Math.round(t.y) - 4;
+      for (let oy = -t.reach; oy <= t.reach; oy += 2)
+        for (let ox = -t.reach; ox <= t.reach; ox += 2) {
+          const d = Math.sqrt(ox * ox + oy * oy);
+          if (d < 5 || d > t.reach || (ox * t.dx + oy * t.dy) / d < t.cos) continue;
+          if (d >= t.reach - 2) r.drawRect(layer, cx + ox, cy + oy, 2, 2, FILL(0.5));
+          else if (d <= grown) r.drawRect(layer, cx + ox, cy + oy, 2, 2, FILL(a * 0.7));
+        }
+    } else if (t.kind === 'circle') {
       // Filled disc from rows, grown from the middle out to the full radius as the strike nears.
       const rad = Math.round(t.radius * (0.4 + 0.6 * t.progress));
       for (let dy = -rad; dy <= rad; dy += 2) {
         const half = Math.floor(Math.sqrt(rad * rad - dy * dy));
-        r.drawRect(
-          Layer.Detail,
-          Math.round(t.x) - half,
-          Math.round(t.y) + dy - 4,
-          half * 2,
-          2,
-          FILL(a),
-        );
+        r.drawRect(layer, Math.round(t.x) - half, Math.round(t.y) + dy - 4, half * 2, 2, FILL(a));
       }
       // Outline ring at the full radius so the final size is readable from the start.
       for (let k = 0; k < 24; k++) {
         const ang = (k / 24) * Math.PI * 2;
         r.drawRect(
-          Layer.Detail,
+          layer,
           Math.round(t.x + Math.cos(ang) * t.radius),
           Math.round(t.y - 4 + Math.sin(ang) * t.radius),
           2,
@@ -97,7 +123,7 @@ export function drawTelegraphs(r: Renderer, state: SimState): void {
       for (let d = 4; d <= reach; d += 2) {
         for (let w = -t.halfWidth; w <= t.halfWidth; w += 2) {
           r.drawRect(
-            Layer.Detail,
+            layer,
             Math.round(t.x + t.dx * d - t.dy * w),
             Math.round(t.y - 4 + t.dy * d + t.dx * w),
             2,
@@ -107,5 +133,33 @@ export function drawTelegraphs(r: Renderer, state: SimState): void {
         }
       }
     }
+  }
+}
+
+const TELL = PALETTE[21] as string;
+const TELL_NOW = PALETTE[23] as string;
+/** The last share of a wind-up, when the mark turns bright: dodge now. */
+const NOW = 0.6;
+
+/**
+ * The mark over a creature that is winding up a blow: four ticks that close on its head and turn
+ * bright just before the strike. It is a shape of its own, so it never reads as the blink of a
+ * creature that was hit. World layer, over the actors. `tallOf` is how high a creature's picture
+ * stands over its feet, px.
+ */
+export function drawTells(r: Renderer, state: SimState, tallOf: (id: number) => number): void {
+  for (let id = 0; id < state.entities.capacity; id++) {
+    if (!state.entities.alive[id]) continue;
+    const t = telegraphOf(state, id);
+    if (!t) continue;
+    const x = Math.round(t.x);
+    const y = Math.round(t.y - tallOf(id)) - 5;
+    const gap = 1 + Math.round(6 * (1 - t.progress));
+    const color = t.progress >= NOW ? TELL_NOW : TELL;
+    r.drawRect(Layer.Overhead, x - 1, y - 1, 2, 2, color);
+    r.drawRect(Layer.Overhead, x - gap - 3, y - 1, 3, 2, color);
+    r.drawRect(Layer.Overhead, x + gap, y - 1, 3, 2, color);
+    r.drawRect(Layer.Overhead, x - 1, y - gap - 3, 2, 3, color);
+    r.drawRect(Layer.Overhead, x - 1, y + gap, 2, 3, color);
   }
 }

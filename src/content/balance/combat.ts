@@ -65,6 +65,15 @@ export const COMBAT = {
     /** A dodge that started this many ticks or fewer before an impact is a perfect dodge. */
     perfectWindow: 6,
   },
+  /**
+   * Ticks a dodge or technique pressed while the body is busy waits for its moment. Longer than any
+   * basic swing up to its hit, short enough that a stale press never surprises.
+   */
+  pressHold: 22,
+  /** A dodge waits less: once the blow it was meant for has passed, a late roll only loses ground. */
+  dodgeHold: 8,
+  /** A technique this close to ready waits for its cooldown too. Further off, the press is denied. */
+  pressEarly: 8,
   /** Fraction of walk speed while swinging, percent. */
   attackMoveFactor: 60,
   /** Flow: ticks between automatic swings. */
