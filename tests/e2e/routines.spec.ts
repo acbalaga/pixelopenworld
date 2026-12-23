@@ -2,7 +2,7 @@ import { devices, expect, test, type Page } from '@playwright/test';
 import { shot, watchProblems } from './helpers';
 
 // POW-M7-20: the Wave B lines PR #232 left unrun. A claim bought from the reeve, its crate stocked
-// with a pick and feed from inside the claim, a companion put to work there in three taps, the crate
+// with a pick and feed from inside the claim, a companion put to work there in two taps, the crate
 // filling (M7-04, M7-09). The Routines tab at three sizes with
 // the offline cap bar, and the golem button (M7-20). Dev server.
 test.use({ baseURL: 'http://127.0.0.1:5173' });
@@ -64,7 +64,7 @@ async function buyClaim(page: Page): Promise<void> {
 
 test.describe('a claim and a companion at work', () => {
   test.use({ ...as('iPhone 13') });
-  test('buy a claim, stock its crate, assign the mole in three taps, and the crate fills', async ({
+  test('buy a claim, stock its crate, assign the mole in two taps, and the crate fills', async ({
     page,
   }) => {
     const problems = await watchProblems(page);
@@ -93,11 +93,10 @@ test.describe('a claim and a companion at work', () => {
     });
     await expect(body).toContainText('Moss, Companion.');
     await shot(page, 'm7-20-routines-idle');
-    // Three taps: the worker, the work, the place.
+    // Two taps: the worker, then the work. One place fits, so it is not asked (POW-M8-29).
     await body.locator('button[data-key^="assign-"]').click();
     await body.locator('button[data-key="act-gather:node.copper_vein"]').click();
-    await body.locator('button[data-key="place-claim:quarry"]').click();
-    await expect(body).toContainText('Copper vein at quarry.');
+    await expect(body).toContainText('Copper vein at Stonecrop shaft.');
     await expect(body).toContainText('Working.');
     await shot(page, 'm7-20-routines-working');
     const before = await dev.crate(page, 'quarry');

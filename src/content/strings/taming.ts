@@ -62,6 +62,7 @@ export const TAMING_STRINGS = {
     notClear: 'The sky is not clear enough.',
     notHigh: 'It will not come down for this spot. Somewhere higher.',
     packFull: 'Empty the pack first.',
+    atWork: 'It is at work. Stop its work on the Routines tab first.',
     notNight: 'Not at this hour. After dark.',
     notFog: 'It only comes close in fog.',
     notStorm: 'It wants wind and rain.',

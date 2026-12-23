@@ -32,6 +32,7 @@ test('a moorhound walks beside you and a ram carries you; both are listed in the
   await shot(page, 'm6-06-riding-ram');
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="chronicle"]').click();
+  await page.locator('[data-key="page-people"]').click();
   await expect(page.locator('.pow-companions')).toContainText('Bramble');
   await page.locator('.pow-companions').scrollIntoViewIfNeeded();
   await shot(page, 'm6-06-companions-page');

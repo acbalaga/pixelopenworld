@@ -21,13 +21,30 @@ import { zoneAt } from './requirements';
 import { isNight } from './rules';
 
 /**
+ * Commands that change plans and lists, never what the body does: writing rules, minding workers,
+ * marking the map or tidying the Bag from the Menu leaves Patrol and Tactics Assist at work
+ * (POW-M8-29: saving a rule used to stop the Patrol it was written for).
+ */
+const PAPERWORK: ReadonlySet<Command['type']> = new Set([
+  'hint',
+  'scheme',
+  'tactics',
+  'work',
+  'tidyBag',
+  'quiverPin',
+  'noteAdd',
+  'noteRemove',
+  'pinRequest',
+]);
+
+/**
  * Whether the player's commands this tick take control back from Patrol. A hint (posted when the
  * Menu opens), a control-scheme sync and a release (a move with no direction, the guard let go)
  * are not the player acting, so they leave Patrol running.
  */
 export function takesControl(cmds: readonly Command[]): boolean {
   return cmds.some((c) => {
-    if (c.type === 'hint' || c.type === 'scheme') return false;
+    if (PAPERWORK.has(c.type)) return false;
     if (c.type === 'move' && c.dir === null) return false;
     if (c.type === 'guard' && !c.on) return false;
     return true;

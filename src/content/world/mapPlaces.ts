@@ -58,6 +58,14 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'rope_loft', x: 161, y: 205, r: 3 },
     { id: 'customs_house', x: 186, y: 205, r: 3 },
   ],
+  // The towns and the quarry, each about its Waystone or its square (POW-M8-29).
+  ironvale: [
+    { id: 'anvil_rest', x: 176, y: 176, r: 48 },
+    { id: 'copperbottom', x: 99, y: 207, r: 14 },
+    { id: 'cinderwell', x: 299, y: 113, r: 14 },
+    { id: 'oathhold', x: 296, y: 50, r: 16 },
+    { id: 'quarry_cut', x: 113, y: 111, r: 12 },
+  ],
 };
 
 /**

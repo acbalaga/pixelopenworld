@@ -59,10 +59,12 @@ export class Minimap {
     /** Which cells may show (the mine sheet's), and its name, so a new sheet redraws. */
     mask?: (x: number, y: number) => boolean,
     sheet = '',
+    /** The place the player asked to be pointed to, in tiles (POW-M8-29). */
+    track: { x: number; y: number } | null = null,
   ): void {
     const cx = Math.floor(tx / MAP_BALANCE.cellTiles);
     const cy = Math.floor(ty / MAP_BALANCE.cellTiles);
-    const sig = `${sheet},${cx},${cy},${revealed},${this.image.cw},${marks.map((m) => `${m.x}:${m.y}`).join(';')}`;
+    const sig = `${sheet},${cx},${cy},${revealed},${this.image.cw},${marks.map((m) => `${m.x}:${m.y}`).join(';')},${track ? `${track.x}:${track.y}` : ''}`;
     if (sig === this.sig) return;
     this.sig = sig;
     const ctx = this.canvas.getContext('2d');
@@ -85,6 +87,18 @@ export class Minimap {
       ctx.fillStyle = PALETTE[MAP_MARK.request] as string;
       ctx.fillRect(mx, my - 2, 2, 3);
     }
+    if (track) {
+      const p = trackPoint(track, { x: tx, y: ty });
+      ctx.fillStyle = PALETTE[MAP_MARK.ink] as string;
+      ctx.fillRect(p.x - 3, p.y - 3, 7, 7);
+      ctx.fillStyle = PALETTE[MAP_MARK.request] as string;
+      ctx.fillRect(p.x - 2, p.y - 2, 5, 5);
+      // Inside the window it is a target with a dark middle; at the edge, a solid block.
+      if (!p.edge) {
+        ctx.fillStyle = PALETTE[MAP_MARK.ink] as string;
+        ctx.fillRect(p.x, p.y, 1, 1);
+      }
+    }
     // The avatar: a ringed dot in the middle.
     ctx.fillStyle = PALETTE[MAP_MARK.ink] as string;
     ctx.fillRect(half - 2, half - 2, 5, 5);
@@ -102,4 +116,21 @@ export class Minimap {
     }
     return this.scratch;
   }
+}
+
+/**
+ * Where the pointed-to place shows on the small map, in its cells: on the spot itself when that is
+ * in the window, or where the line to it leaves the window. Pure.
+ */
+export function trackPoint(
+  to: { x: number; y: number },
+  me: { x: number; y: number },
+): { x: number; y: number; edge: boolean } {
+  const half = MAP_BALANCE.mini.halfCells;
+  const lim = half - 5;
+  const dx = (to.x - me.x) / MAP_BALANCE.cellTiles;
+  const dy = (to.y - me.y) / MAP_BALANCE.cellTiles;
+  const far = Math.max(Math.abs(dx), Math.abs(dy));
+  const k = far > lim ? lim / far : 1;
+  return { x: Math.round(half + dx * k), y: Math.round(half + dy * k), edge: k < 1 };
 }

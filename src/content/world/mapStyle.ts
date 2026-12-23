@@ -67,6 +67,8 @@ export const MAP_MARK = {
   /** A place a request names (POW-M6-28), and the outline of a place the player tapped. */
   request: 44,
   ink: 0,
+  /** Behind a name or a tag's picture, so it reads on any ground. */
+  name: 61,
 } as const;
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */

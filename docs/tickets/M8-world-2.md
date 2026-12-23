@@ -832,3 +832,33 @@ Out of scope: haggle rounding when buying goods under 10 coin, and any price (ow
 Save: none.
 
 Acceptance: a test that a basket and single taps leave the same coin, stock, purse, experience and deeds. No loop of selling and buying back gains coin or experience. A lot's pieces add up to the sum agreed, inside the same price bounds as one piece. Every button is at least 44px at 360px wide. `npm run verify` passes.
+
+### POW-M8-29 Menus worth opening: gear, bag, skills, map, Chronicle, Tactics and Routines
+
+Size: L Depends: POW-M7-05, POW-M7-09, POW-M8-26, POW-M8-28 (owner playtest 2026-12-23: improve the maps and their tags, equipping, the skills layout, Tactics and Routines, item sorting, the Chronicle, and the menus all across) Status: READY
+Refs: design/06 (Tactics, Routines), design/09 (The Menu), `src/ui/dom/menu.ts` and the tab files beside it, `src/ui/menu/*Model.ts`
+
+Goal: each tab says what matters first, and the common job on it takes one or two taps.
+
+Faults found first:
+
+- Tactics: rules did nothing while Tactics Assist was off, and nothing on the panel said so. Saving a rule stopped the Patrol it was written for.
+- Routines: a clerk at the stall used up a place at work. "Pay a week" was refused without a word while any paid days were left. No button put a companion to work. An enlisted companion could also be called out to travel.
+- Bag: "Newest" sorted by slot, not by age. Map: Ironvale had no named places.
+
+Scope:
+
+- Tactics: the switch and one line of state come first, with a button that turns it on. Changes keep themselves. Two ready-made sets. A rule that cannot fire says why. In a fight the HUD says when the set takes over, what it does, and why it stands down.
+- Routines: workers who need something come first, each with its fix. Wages top up to the most days ahead and name their price. Companions can be put to work and sent back. A job with one place that fits starts in one tap.
+- Character: a tap on a gear slot opens its sheet: what is worn, what in the bag fits, how each compares, Wear and Take off. "Wear best" fills every slot with the best of the kind in use.
+- Bag: grouped by kind, a count on each filter, Tidy (joins stacks and lays the bag out), a mark on plain upgrades, Keep. Sorts: kind, name, tier, quality, value, count.
+- Skills: the four action buttons of the loadout at the top, each a tap away from its technique. Trials that wait are named. Skills by family, by rank, or by how near the next point is.
+- Map: names on the picture, a tap on a mark opens its card, a tap on any spot tags it. Eight ready-made tags with their own marks. Kinds switch on and off. "Point me there" puts an arrow on the minimap until the player arrives.
+- Chronicle: pages with counts. A request is one line that says what to do next; its sheet has the asker's words, the steps, Pin, Show on map and Give up. Recipes that can be made now come first.
+- System: settings in three groups (Screen, Controls, Sound and offline play), ahead of the calendar.
+
+Out of scope: new sprites, combat numbers, prices, wages, the Social tab.
+
+Save: none. How a tab is arranged, and the place pointed to, are kept with the device's settings.
+
+Acceptance: a test for each fault. Tidy neither makes, loses nor changes an item, and each loadout still finds its weapon. "Wear best" never swaps the kind of weapon in hand. No two names on the map overlap. Every button is at least 44px. `npm run verify` passes.

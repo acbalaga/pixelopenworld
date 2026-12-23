@@ -1,4 +1,5 @@
 import { giveAmmo, noteBow, pinTier } from './quiver';
+import { tidyBag } from './bagOrder';
 import { addStack, sameStack, stackSize } from './stacks';
 import { fitStorage, freeSlots, layoutStorage, putAway } from './storage';
 
@@ -609,6 +610,9 @@ export function applyItemCommand(state: SimState, who: EntityId, c: Command): vo
       return;
     case 'trash':
       trashFromBag(state, who, c.slot);
+      return;
+    case 'tidyBag':
+      tidyBag(state, who);
       return;
     case 'store':
       moveStorage(state, who, c.dir, c.slot);

@@ -2,7 +2,7 @@ import { devices, expect, test, type Page } from '@playwright/test';
 import { shot, watchProblems } from './helpers';
 
 // POW-M7-05: the Tactics editor on the Routines tab. A three-rule set built with taps at 390 px
-// wide (one thumb's reach), saved, still there after a reload. Screenshots at three sizes.
+// wide (one thumb's reach), kept as it is built, still there after a reload. Screenshots at three sizes.
 test.setTimeout(120_000);
 
 /** A device preset without its browser choice: this project runs Chromium. */
@@ -40,7 +40,7 @@ const key = (page: Page, k: string) => page.locator(`[data-key="${k}"]`);
 test.describe('the Tactics editor', () => {
   test.use({ ...as('iPhone 13') });
 
-  test('a three-rule set built with taps, saved, and still there after a reload', async ({
+  test('a three-rule set built with taps, turned on, and still there after a reload', async ({
     page,
   }) => {
     const problems = await watchProblems(page);
@@ -75,7 +75,8 @@ test.describe('the Tactics editor', () => {
     // The last rule moves up one place with its button.
     await key(page, 'tactics-up-2').tap();
     await expect(key(page, 'tactics-add')).toBeDisabled();
-    await expect(panel).toContainText('Changes not saved yet.');
+    // Each change keeps itself (POW-M8-29): there is no button to forget.
+    await expect(panel).toContainText('Changes keep themselves.');
 
     // Every control in the editor is at least 44 px each way.
     const small = await panel.evaluate((root) =>
@@ -86,8 +87,10 @@ test.describe('the Tactics editor', () => {
     );
     expect(small).toEqual([]);
 
-    await key(page, 'tactics-save').tap();
-    await expect(panel).toContainText('Tactics saved.');
+    // Rules do nothing while Tactics Assist is off, so the panel says so and turns it on.
+    await key(page, 'tactics-turn-on').tap();
+    await expect(key(page, 'tactics-turn-on')).toHaveCount(0);
+    await expect(key(page, 'tactics-assist')).toHaveAttribute('aria-checked', 'true');
     await panel.scrollIntoViewIfNeeded();
     await shot(page, 'm7-05-tactics-iphone13');
     for (const size of [

@@ -418,8 +418,16 @@ body {
   height: calc(var(--px) * 2);
   background: var(--ui-line);
 }
+/* The open tab's name has the whole row up to the close button, at any text size. */
 .pow-menu .pow-menu-title {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
+  padding-left: calc(var(--px) * 2);
+  font-size: 1.15em;
+  color: var(--ui-accent);
 }
 .pow-menu-body {
   flex: 1 1 auto;
@@ -2459,29 +2467,9 @@ body {
   background: var(--ui-sel);
   overflow-wrap: anywhere;
 }
-.pow-loadouts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10em, 1fr));
-  gap: calc(var(--px) * 2);
-  margin: calc(var(--px) * 2) 0;
-}
-.pow-loadout {
-  padding: calc(var(--px) * 2);
-  background: var(--ui-paper);
-  border: 1px solid var(--ui-line);
-}
-.pow-loadout.is-active {
-  border-color: var(--ui-mark);
-}
-.pow-loadout-slots {
-  margin: 0.3em 0 0;
-  overflow-wrap: anywhere;
-}
-.pow-part-tag {
-  font-size: 0.8em;
-  color: var(--ui-accent);
-}
 .pow-tab:focus-visible,
+.pow-chipbtn:focus-visible,
+.pow-bar-btn:focus-visible,
 .pow-part-row:focus-visible,
 .pow-part-cell:focus-visible,
 .pow-part-section-btn:focus-visible {
@@ -4157,6 +4145,45 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 }
 
 /* The Tactics editor (POW-M7-05): one row per rule, every control at least 44 px. */
+.pow-tactics-switch .pow-setting-val {
+  color: var(--ui-muted);
+}
+.pow-tactics-switch[aria-checked='true'] .pow-setting-val {
+  color: var(--ui-accent);
+}
+.pow-tactics-now {
+  margin: calc(var(--px) * 2) 0;
+  padding: calc(var(--px) * 3);
+  background: var(--ui-well);
+  border-left: calc(var(--px) * 2) solid var(--ui-line);
+}
+.pow-tactics-now[data-state='ready'] {
+  border-left-color: var(--ui-accent);
+}
+.pow-tactics-now[data-state='off'] {
+  border-left-color: var(--ui-bad);
+}
+.pow-tactics-sets-title {
+  margin: calc(var(--px) * 4) 0 calc(var(--px) * 2);
+}
+.pow-tactics-sets {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+}
+.pow-tactics-set {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--px) * 1);
+  text-align: left;
+}
+.pow-tactics-set-name {
+  color: var(--ui-name);
+}
+.pow-tactics-set-go {
+  color: var(--ui-accent);
+}
 .pow-tactics-rules {
   list-style: none;
   margin: 0;
@@ -4167,14 +4194,41 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 }
 .pow-tactics-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 2);
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line-soft);
+}
+.pow-tactics-line {
+  display: flex;
   align-items: center;
   gap: calc(var(--px) * 2);
-  padding: calc(var(--px) * 2) 0;
-  border-bottom: 1px solid var(--ui-line-soft);
+}
+.pow-tactics-word {
+  flex: none;
+  width: 3em;
+  color: var(--ui-muted);
+}
+.pow-tactics-line .pow-tactics-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pow-tactics-line .pow-tactics-select + .pow-tactics-select {
+  flex: 0 1 40%;
+  min-width: 5em;
+}
+.pow-tactics-note {
+  margin: 0;
+  color: var(--ui-bad);
+}
+.pow-tactics-foot {
+  display: flex;
+  justify-content: space-between;
 }
 .pow-tactics-else {
   min-height: 44px;
+  justify-content: center;
   color: var(--ui-accent);
 }
 .pow-tactics-dragging {
@@ -4184,7 +4238,7 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   min-width: 44px;
   min-height: 44px;
   font: inherit;
-  color: var(--ui-text);
+  color: var(--ui-muted);
   background: transparent;
   border: 0;
   touch-action: none;
@@ -4205,8 +4259,350 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--px) * 2);
+}
+.pow-tactics-tools {
   margin-left: auto;
+}
+.pow-tactics-tools .pow-button {
+  min-width: 44px;
 }
 .pow-tactics-actions {
   margin: calc(var(--px) * 3) 0 0;
+}
+
+/* The Menu's rework (POW-M8-29). */
+.pow-menu-body .pow-card > p,
+.pow-menu-body .pow-card > h3 {
+  margin: calc(var(--px) * 1) 0;
+}
+.pow-menu-body .pow-card {
+  padding: calc(var(--px) * 2);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
+  margin-bottom: calc(var(--px) * 3);
+}
+.pow-group-title {
+  margin: calc(var(--px) * 5) 0 calc(var(--px) * 2);
+  color: var(--ui-name);
+}
+.pow-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 2);
+  margin-top: calc(var(--px) * 2);
+}
+.pow-card.is-stuck {
+  border-left: calc(var(--px) * 2) solid var(--ui-bad);
+}
+.pow-stuck {
+  color: var(--ui-bad);
+}
+.pow-work-list .pow-button {
+  width: 100%;
+  text-align: left;
+}
+.pow-work-later li {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--px) * 2) 0;
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+
+/* A row of choices, all in sight. One is pressed. Used for filters, orders and pages. */
+.pow-chipbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 1);
+  margin: calc(var(--px) * 2) 0;
+}
+.pow-chipbtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.7em;
+  font: inherit;
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
+  border-radius: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pow-chipbtn[aria-pressed='true'] {
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+  border-color: var(--ui-mark);
+}
+.pow-chipbtn.is-hot {
+  border-color: var(--ui-mark);
+}
+
+/* Gear: the slots around the doll, the sum under it, and a slot's sheet. */
+.pow-doll .pow-gear-slot {
+  padding: 0;
+  border: 0;
+}
+.pow-doll .pow-gear-btn {
+  flex-wrap: nowrap;
+}
+.pow-gear-btn.pow-empty {
+  color: var(--ui-muted);
+  background: transparent;
+  border-style: dashed;
+}
+.pow-gear-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pow-gear-more {
+  display: block;
+  font-size: 0.8em;
+  color: var(--ui-muted);
+}
+.pow-gear-more.is-better {
+  color: var(--ui-accent);
+}
+.pow-gear-sum,
+.pow-bag-top,
+.pow-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px) * 2);
+}
+.pow-gear-totals,
+.pow-bag-top .pow-bag-count {
+  margin: 0;
+}
+.pow-pieces,
+.pow-picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pow-piece {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  min-height: 48px;
+  padding: calc(var(--px) * 2) 0;
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+.pow-piece .pow-icon,
+.pow-piece .pow-button {
+  flex: none;
+}
+.pow-piece-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pow-piece-stats {
+  font-size: 0.85em;
+  color: var(--ui-muted);
+}
+.pow-piece-versus {
+  margin: 0;
+  font-size: 0.9em;
+}
+.pow-piece-versus[data-sign='1'] {
+  color: var(--ui-accent);
+}
+.pow-piece-versus[data-sign='-1'] {
+  color: var(--ui-bad);
+}
+
+/* The action bar on the Skills tab: the four buttons as the HUD has them. */
+.pow-bar {
+  margin-bottom: calc(var(--px) * 3);
+  padding: calc(var(--px) * 2);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
+}
+.pow-bar .pow-group-title,
+.pow-bar .pow-hint {
+  margin: 0;
+}
+.pow-bar-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--px) * 1);
+  margin: calc(var(--px) * 2) 0;
+  padding: 0;
+  list-style: none;
+}
+.pow-bar-btn {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 1);
+  padding: calc(var(--px) * 2) calc(var(--px) * 1);
+  font: inherit;
+  color: var(--ui-text);
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.pow-bar-btn.pow-empty {
+  color: var(--ui-muted);
+  border-style: dashed;
+}
+.pow-bar-buttons .is-idle .pow-bar-btn {
+  border-color: var(--ui-bad);
+}
+.pow-bar-n {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  font-size: 0.75em;
+  color: var(--ui-muted);
+}
+.pow-bar-name {
+  font-size: 0.8em;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pow-bar-none {
+  font-size: 1.4em;
+}
+.pow-needs {
+  margin: calc(var(--px) * 3) 0;
+  padding: 0 calc(var(--px) * 2) calc(var(--px) * 2);
+  border: 1px solid var(--ui-mark);
+}
+.pow-needs .pow-group-title {
+  margin-top: calc(var(--px) * 2);
+}
+
+/* The Bag. */
+.pow-quiver {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--px) * 2);
+}
+.pow-quiver .pow-chipbar {
+  margin: calc(var(--px) * 1) 0;
+}
+.pow-quiver-title {
+  color: var(--ui-name);
+}
+.pow-cell-mark {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 0;
+  height: 0;
+}
+/* An arrow up for better gear, a filled square for a kept thing: shapes, not color alone. */
+.pow-cell-mark.is-up {
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 8px solid var(--ui-accent);
+}
+.pow-cell-mark.is-kept {
+  width: 7px;
+  height: 7px;
+  background: var(--ui-mark);
+}
+.pow-keep-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+
+/* The Map: the card for a picked mark, ready-made tags, and lists by distance. */
+.pow-map-kinds .pow-chipbar,
+.pow-map-tagging .pow-chipbar {
+  margin: 0;
+}
+.pow-map-card {
+  min-height: 44px;
+}
+.pow-map-card .pow-hint,
+.pow-map-card .pow-map-highlight {
+  margin: 0;
+}
+.pow-map-picked {
+  padding: calc(var(--px) * 2);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
+}
+.pow-map-picked-head {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--px) * 2);
+}
+.pow-map-picked-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pow-map-row {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--px) * 2);
+}
+.pow-map-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pow-map-line .pow-map-place-tag {
+  flex: 0 1 auto;
+}
+.pow-map-far {
+  max-width: 40%;
+  text-align: right;
+}
+.pow-map-tags .pow-chipbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+.pow-map-glyph {
+  flex: none;
+  width: calc(var(--px) * 7);
+  height: calc(var(--px) * 7);
+  image-rendering: pixelated;
+}
+.pow-map-tagging {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+}
+
+.pow-map h4 {
+  margin: calc(var(--px) * 3) 0 calc(var(--px) * 1);
+}
+.pow-map-tagging h4 {
+  margin: 0;
+}
+
+/* The Chronicle: requests in a line each, recipes with what is in the Bag. */
+.pow-request-pinned {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0 0.5em;
+  font-size: 0.75em;
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+}
+.pow-request-ready {
+  border-color: var(--ui-mark);
+}
+.pow-need {
+  flex: none;
+  color: var(--ui-bad);
+}
+.pow-need.is-met {
+  color: var(--ui-text);
 }

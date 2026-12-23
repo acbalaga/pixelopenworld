@@ -50,6 +50,11 @@ export interface Settings {
   quickPick: string;
   /** What the player marked Keep in a shop (POW-M8-28): an item id, with `#q` for a quality. Outside the save. */
   keepItems: string[];
+  /**
+   * How each Menu tab is arranged (POW-M8-29): a sort, a page, the map marks switched off. Keys are
+   * the Menu's own, values short words. Outside the save.
+   */
+  menuViews: Readonly<Record<string, string>>;
   /** Tactics Assist (POW-M7-05): with no input, the saved Tactics set fights. Off by default. */
   tacticsAssist: boolean;
 }
@@ -64,6 +69,14 @@ export const HUD_OPACITY_RANGE = [0.3, 1] as const;
 
 const clamp = (v: number, [lo, hi]: readonly [number, number]): number =>
   Math.min(hi, Math.max(lo, v));
+
+const sameViews = (
+  a: Readonly<Record<string, string>>,
+  b: Readonly<Record<string, string>>,
+): boolean => {
+  const k = Object.keys(a);
+  return k.length === Object.keys(b).length && k.every((x) => a[x] === b[x]);
+};
 
 /** What the store needs from the platform. */
 export interface SettingsEnv {
@@ -100,6 +113,7 @@ export class SettingsStore {
       quickItems: [],
       quickPick: '',
       keepItems: [],
+      menuViews: {},
       tacticsAssist: false,
     };
   }
@@ -142,6 +156,7 @@ export class SettingsStore {
       next.quickItems.every((x, i) => x === this.value.quickItems[i]) &&
       next.keepItems.length === this.value.keepItems.length &&
       next.keepItems.every((x, i) => x === this.value.keepItems[i]) &&
+      sameViews(next.menuViews, this.value.menuViews) &&
       next.closedSections.length === this.value.closedSections.length &&
       next.closedSections.every((x, i) => x === this.value.closedSections[i])
     )
