@@ -125,7 +125,11 @@ describe('the docks (POW-M8-05 part B)', () => {
     expect(DOCK_BY_ID[HOME_DOCK]).toMatchObject(SALTREACH_ARRIVALS.port_brine_docks);
     for (const [id, p] of Object.entries(SALTREACH_DOCK_SITES))
       expect(DOCK_BY_ID[id], id).toMatchObject({ x: p.x, y: p.y, kind: 'landing' });
-    expect(DOCKS).toHaveLength(1 + Object.keys(SALTREACH_DOCK_SITES).length);
+    // Saltreach's, and Driftwood Cove in Whisperwood, where a boat lands sailing west (POW-M8-10).
+    expect(DOCKS.filter((d) => d.region === 'saltreach')).toHaveLength(
+      1 + Object.keys(SALTREACH_DOCK_SITES).length,
+    );
+    expect(DOCKS.map((d) => d.id)).toContain('driftwood_cove');
     expect(DRY_DOCK).toMatchObject({
       x: AT.portBrine.x + SHIPWRIGHT_BAY.x,
       y: AT.portBrine.y + SHIPWRIGHT_BAY.y,

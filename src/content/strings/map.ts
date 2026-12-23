@@ -35,6 +35,8 @@ export const MAP_STRINGS = {
   attuned: 'Attuned',
   attunedCost: 'Attuned, {n} coin',
   travelTo: 'Travel to {name}',
+  /** The card over the gap while the world moves to another region (POW-M8-10 part A). */
+  travelCard: 'Traveling to {name}',
   attunedToast: '{name} attuned.',
   arrived: 'You arrive at {name}.',
   blocked: {

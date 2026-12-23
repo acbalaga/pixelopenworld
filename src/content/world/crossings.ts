@@ -1,0 +1,109 @@
+/**
+ * The ways between regions (POW-M8-10 part A, design/02 Travel). Each region is its own map, so a
+ * route end is a crossing: walking onto it moves the world to the other region, where the avatar
+ * stands at the matching arrival point. Every crossing has one back, a few tiles from where its
+ * partner lands, so arriving never steps straight back out.
+ *
+ * A crossing that is still closed (the Wyrmstair's top before Old Coil falls) stays shut and quiet:
+ * the yard's own walls and gates say why, as they did before the regions joined.
+ */
+import type { FixtureDef } from './fixtures';
+
+export interface Crossing {
+  /** The fixture kind. Unique: one fixture per crossing. */
+  kind: string;
+  /** Where it stands: a region and a tile of it. */
+  region: string;
+  x: number;
+  y: number;
+  /** Where it leads: a region and the tile the avatar arrives on. */
+  to: { region: string; x: number; y: number };
+  /** Shut until the journal holds this flag. */
+  flagGate?: string;
+}
+
+/** A pair of crossings: `a` leads to `b`'s landing, `b` back to `a`'s. */
+function pair(
+  id: string,
+  a: { region: string; x: number; y: number; land: { x: number; y: number } },
+  b: { region: string; x: number; y: number; land: { x: number; y: number } },
+  flagGate?: string,
+): Crossing[] {
+  const gate = flagGate ? { flagGate } : {};
+  return [
+    {
+      kind: `fixture.cross_${id}_${a.region}`,
+      region: a.region,
+      x: a.x,
+      y: a.y,
+      to: { region: b.region, ...b.land },
+      ...gate,
+    },
+    {
+      kind: `fixture.cross_${id}_${b.region}`,
+      region: b.region,
+      x: b.x,
+      y: b.y,
+      to: { region: a.region, ...a.land },
+    },
+  ];
+}
+
+/**
+ * The eight ways of the M8 ticket's table. Dawnmeadow's three west ways all come out in its landing
+ * yard on the far west edge (`dungeons/west`): each has its own crossing south of its landing spot,
+ * to its own arrival in Whisperwood. Saltreach's salt mine drift is a crossing in the back of the
+ * Old Salt Mine's last hall (`saltreachMinis`, sm3), so it is not listed here. The boat's way out
+ * of Saltreach's west sea is POW-M8-10's boat crossing (`content/boats`).
+ */
+export const CROSSINGS: readonly Crossing[] = [
+  // Dawnmeadow's coast road east edge (E) and Saltreach's A1, the coast road's milestone.
+  ...pair(
+    'coast',
+    { region: 'dawnmeadow', x: 383, y: 250, land: { x: 380, y: 250 } },
+    { region: 'saltreach', x: 2, y: 176, land: { x: 4, y: 176 } },
+  ),
+  // The Fernside climb's landing and Whisperwood's A1, the Fern ledge.
+  ...pair(
+    'climb',
+    { region: 'dawnmeadow', x: 10, y: 157, land: { x: 10, y: 155 } },
+    { region: 'whisperwood', x: 349, y: 112, land: { x: 346, y: 112 } },
+  ),
+  // Thornwall Pass's landing (after the Hedge Warden) and A2, the end of the Thornwall road.
+  ...pair(
+    'pass',
+    { region: 'dawnmeadow', x: 14, y: 157, land: { x: 14, y: 155 } },
+    { region: 'whisperwood', x: 382, y: 144, land: { x: 380, y: 144 } },
+  ),
+  // The badger tunnels' landing and A3, the tunnels' mouth.
+  ...pair(
+    'tunnels',
+    { region: 'dawnmeadow', x: 6, y: 157, land: { x: 6, y: 155 } },
+    { region: 'whisperwood', x: 382, y: 208, land: { x: 380, y: 208 } },
+  ),
+  // The Wyrmstair's top: the landing yard past it opens when Old Coil falls. Ironvale's A1.
+  ...pair(
+    'wyrmstair',
+    { region: 'saltreach', x: 210, y: 4, land: { x: 210, y: 7 } },
+    { region: 'ironvale', x: 208, y: 371, land: { x: 208, y: 368 } },
+    'cleared:boss.old_coil',
+  ),
+  // The goat path's top and Ironvale's A2, the goat path's cairn.
+  ...pair(
+    'goat_path',
+    { region: 'saltreach', x: 251, y: 58, land: { x: 251, y: 60 } },
+    { region: 'ironvale', x: 144, y: 344, land: { x: 147, y: 343 } },
+  ),
+];
+
+/** A crossing as a fixture: a portal with nothing to draw, whose way leads out of the region. */
+export const crossingFixture = (c: Crossing): FixtureDef => ({
+  kind: c.kind,
+  type: 'portal',
+  cross: { ...c.to },
+  ...(c.flagGate ? { flagGate: c.flagGate } : {}),
+});
+
+/** The crossings that stand in a region, as placements. */
+export const crossingsIn = (region: string): { kind: string; x: number; y: number }[] =>
+  CROSSINGS.filter((c) => c.region === region).map((c) => ({ kind: c.kind, x: c.x, y: c.y }));

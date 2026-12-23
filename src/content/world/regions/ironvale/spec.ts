@@ -1,4 +1,6 @@
 import { WAYSTONES } from '../../waystones';
+import { crossingsIn } from '../../crossings';
+import { SALT_DRIFT_IRONVALE } from '../../dungeons/saltreachMinis';
 import {
   CINDERWELL_FISHING,
   CINDERWELL_STONE,
@@ -427,6 +429,10 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
 });
 
 const placements: Placement[] = [
+  // The ways to the other regions (POW-M8-10 part A).
+  ...crossingsIn('ironvale'),
+  // The salt mine's drift comes out in the drift mouth (Saltreach's sm3 holds both ends).
+  { kind: 'fixture.cross_drift_ironvale', ...SALT_DRIFT_IRONVALE },
   // The people (POW-M8-08 part C1), each at the slot they hold at their day place. The schedule
   // moves them from there; a test holds each spot to the person's day slot.
   { kind: 'npc.greta', x: 166, y: 176 }, // anvilrest.stamp_square

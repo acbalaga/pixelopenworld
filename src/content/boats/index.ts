@@ -26,7 +26,23 @@ export const DOCKS: readonly Dock[] = [
   { id: 'wreck_isle_beach', kind: 'landing', region: 'saltreach', x: 311, y: 212 },
   { id: 'gannet_ledge', kind: 'landing', region: 'saltreach', x: 273, y: 276 },
   { id: 'bell_buoy_beach', kind: 'landing', region: 'saltreach', x: 293, y: 165 },
+  // Whisperwood's Driftwood Cove: the jetty's end, where a boat sailed out of Saltreach's west sea
+  // lies until it goes home (POW-M8-10 part A).
+  { id: 'driftwood_cove', kind: 'landing', region: 'whisperwood', x: 142, y: 357 },
 ];
+
+/**
+ * The sea way between regions (POW-M8-10 part A): sailing out past Saltreach's west sea edge
+ * lands at Driftwood Cove in Whisperwood, and the boat lies at the cove. Boarding it there sails
+ * back, to the dunes beach, Saltreach's landing nearest that sea.
+ */
+export const SEA_CROSSING = {
+  region: 'saltreach',
+  /** The tile column a boat crosses at, or west of it. */
+  edgeX: 1,
+  to: 'driftwood_cove',
+  back: 'dunes_beach',
+} as const;
 
 export const DOCK_BY_ID: Readonly<Record<string, Dock>> = Object.fromEntries(
   DOCKS.map((d) => [d.id, d]),

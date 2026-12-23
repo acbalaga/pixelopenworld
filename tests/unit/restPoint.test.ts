@@ -7,16 +7,21 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { statusesOf } from '../../src/sim/mods';
+import { FIXTURES } from '../../src/content/world/fixtures';
+import { PASS_SHELTER_FLAG } from '../../src/content/world/dungeons/ironvaleMinis';
 import type { Command } from '../../src/sim/kernel/commands';
 
 /** Rest points in the wild are used from the front, and a night there is a short Rested (POW-M5-25). */
-function world(withCamp: boolean): { s: SimState; me: number; camp: number | null } {
+function world(
+  withCamp: boolean,
+  kind = 'fixture.rest_point',
+): { s: SimState; me: number; camp: number | null } {
   const s = createDemoState(1, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y);
   // The avatar starts facing south, so the point goes one tile south.
-  const camp = withCamp ? spawnFixture(s, 'fixture.rest_point', 30, 31) : null;
+  const camp = withCamp ? spawnFixture(s, kind, 30, 31) : null;
   return { s, me, camp };
 }
 
@@ -51,5 +56,18 @@ describe('the rest point', () => {
     const { s, me } = world(false);
     step(s, me, { type: 'sleep' });
     expect(statusesOf(s, me).some((x) => x.id === 'rested')).toBe(false);
+  });
+
+  it("the ice chimney's last rest point stays locked until the storm hut's key is found", () => {
+    expect(FIXTURES['fixture.ice_rest_locked']?.needsFlag).toBe(PASS_SHELTER_FLAG);
+    const { s, me, camp } = world(true, 'fixture.ice_rest_locked');
+    let ev = step(s, me, { type: 'interact' });
+    expect(ev.some((e) => e.type === 'doorLocked' && e.id === camp)).toBe(true);
+    expect(ev.some((e) => e.type === 'campOpened')).toBe(false);
+    ev = step(s, me, { type: 'sleep' });
+    expect(ev.some((e) => e.type === 'slept' && e.id === camp)).toBe(false);
+    s.entities.comps.journal[me]!.flags.push(PASS_SHELTER_FLAG);
+    ev = step(s, me, { type: 'interact' });
+    expect(ev.some((e) => e.type === 'campOpened' && e.id === camp)).toBe(true);
   });
 });

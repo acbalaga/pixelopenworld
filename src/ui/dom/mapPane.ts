@@ -39,7 +39,8 @@ export interface MapPaneDeps {
   /** Reads the cells of chunks the picture lacks (from the chunk cache). Resolves when they are in. */
   fill: (chunks: { cx: number; cy: number }[]) => Promise<void>;
   /** Travels to an attuned Waystone: the game closes the Menu, loads the ground and sends the command. */
-  travel: (stone: string) => void;
+  /** A trip to an attuned stone; `region` names another region's stone (POW-M8-10 part A). */
+  travel: (stone: string, region?: string) => void;
 }
 
 const CELL_TILES = MAP_BALANCE.cellTiles;
@@ -595,13 +596,14 @@ export class MapPane {
             'pow-map-place-tag',
             st.block ? S.blocked[st.block] : fill(S.attunedCost, { n: String(st.cost) }),
           ),
+          ...(st.regionName ? [el('span', 'pow-map-place-tag', st.regionName)] : []),
         );
         const go = el('button', 'pow-button pow-map-travel', S.travel);
         go.type = 'button';
-        go.dataset.key = `travel-${st.id}`;
+        go.dataset.key = st.region ? `travel-${st.region}-${st.id}` : `travel-${st.id}`;
         go.disabled = st.block !== null;
         go.setAttribute('aria-label', fill(S.travelTo, { name: st.name }));
-        go.addEventListener('click', () => this.deps.travel(st.id));
+        go.addEventListener('click', () => this.deps.travel(st.id, st.region));
         put(li, info, go);
         ul.appendChild(li);
       }

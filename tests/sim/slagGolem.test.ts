@@ -83,6 +83,19 @@ describe('the Slag Golem', () => {
     expect(hasStatus(r.s, r.golem, 'chilled')).toBe(false);
   });
 
+  it("keeps a player's Chilled when it dries: only its own chill goes with the wet", () => {
+    const r = rig();
+    // Gale on wet: the player's reaction chills it; the golem then dries out.
+    applyStatus(r.s, r.golem, 'chilled', 999);
+    moltenSystem(r.s);
+    expect(hasStatus(r.s, r.golem, 'chilled')).toBe(true);
+    applyStatus(r.s, r.golem, 'wet');
+    moltenSystem(r.s);
+    clearStatus(r.s, r.golem, 'wet');
+    moltenSystem(r.s);
+    expect(hasStatus(r.s, r.golem, 'chilled')).toBe(true);
+  });
+
   it('has three quench tubs on the rim of its pit', () => {
     const pour = FORGE_OF_ASH_BUILT.stamps.find((st) => st.id.endsWith('f5'))!;
     const tubs = (pour.objects ?? []).filter((o) => o.kind === 'fixture.fa_quench_tub');

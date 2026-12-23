@@ -45,6 +45,11 @@ export interface CalendarState {
   last: Record<string, number>;
   /** The last raid slot the player was paid for. */
   paid: number;
+  /**
+   * The raid slot the player mustered for as an Iron Oath member, kept so a reload during the
+   * raid keeps the muster share (POW-M8-10). Written only once someone has mustered.
+   */
+  mustered?: number;
 }
 
 export function newCalendar(): CalendarState {
@@ -273,6 +278,7 @@ function raidTick(state: SimState, ev: ActiveEvent, minute: number): void {
     // An Iron Oath member on the muster ground as the parties set out has mustered with them.
     if (ev.region && state.guild.id === RAID.firstGuild && playerIn(state, raid.muster)) {
       ev.mustered = true;
+      state.calendar.mustered = ev.slot;
       emit(state.events, { type: 'raidMustered', site: ev.site!, muster: raid.muster });
     }
     sendRaiders(state, ev, ev.site!, 'fight');
@@ -416,6 +422,8 @@ function resume(
     ev.parties = formParties(state, at.slot, at.start);
     const minute = state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : at.start;
     ev.walked = minute >= at.start + RAID.musterMin;
+    // Mustered before the load: the share still stands (POW-M8-10).
+    if (state.calendar.mustered === at.slot) ev.mustered = true;
     if (ev.walked) sendRaiders(state, ev, ev.site, 'fight');
     else sendRaiders(state, ev, raidOf(region).muster, 'social');
   }

@@ -139,15 +139,25 @@ describe('the Iron Oath muster in Ironvale', () => {
   }
 
   /** Musters (or not), then walks to the site and brings the boss down with half its Health. */
-  function run(member: boolean): { s: SimState; mustered: boolean; paid: number[] } {
+  function run(
+    member: boolean,
+    reload = false,
+  ): { s: SimState; mustered: boolean; paid: number[] } {
     const s = raidStart(17, member);
-    const ev = s.worldEvents!.active.find((a) => a.kind === 'raid')!;
+    let ev = s.worldEvents!.active.find((a) => a.kind === 'raid')!;
     expect(ev.region).toBe('ironvale');
     expect(RAID_REGIONS.ironvale!.sites).toContain(ev.site);
     let mustered = false;
     advance(s, RAID.musterMin + 1, (e) => {
       if (e.type === 'raidMustered') mustered = true;
     });
+    // A reload during the raid: running events are rebuilt from the saved calendar.
+    if (reload) {
+      s.calendar = JSON.parse(JSON.stringify(s.calendar)) as typeof s.calendar;
+      s.worldEvents = undefined;
+      advance(s, 1);
+      ev = s.worldEvents!.active.find((a) => a.kind === 'raid')!;
+    }
     const site = PLACE_SPOTS[ev.site!]!.rect;
     const me = findAvatar(s)!;
     const p = s.entities.comps.pos[me]!;
@@ -184,6 +194,13 @@ describe('the Iron Oath muster in Ironvale', () => {
     expect(paid[1]).toBe(RAID.musterShare);
     expect(s.ledger.coinEarned.musterShare).toBe(RAID.musterShare);
     expect(validateSave(plainFor(s)).reasons.map((x) => x.code)).not.toContain('EVENT_IMPLAUSIBLE');
+  });
+
+  it('keeps the muster share across a reload during the raid (POW-M8-10)', () => {
+    const { s, paid } = run(true, true);
+    expect(paid).toHaveLength(2);
+    expect(paid[1]).toBe(RAID.musterShare);
+    expect(s.calendar.mustered).toBeDefined();
   });
 
   it('pays no share to a player outside the Iron Oath', () => {

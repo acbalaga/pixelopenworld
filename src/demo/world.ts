@@ -180,7 +180,7 @@ import { showRecover, showUnsupported } from '../ui/dom/saveNotices';
 import { showWelcomeBack } from '../ui/dom/welcomeBack';
 import { patrolNotice } from '../ui/menu/patrolModel';
 import { capTicks, settle, type SettleReport } from '../sim/settle';
-import { packs, settleWhenPacksLoad } from '../platform/world/packs';
+import { PACK_REGIONS, packs, settleWhenPacksLoad } from '../platform/world/packs';
 import { WELCOME_STRINGS } from '../content/strings/welcome';
 import { indexed, packsFor } from '../content/regionIndex';
 import { showSleepCard } from '../ui/dom/sleepCard';
@@ -210,8 +210,18 @@ import { MenuSheet } from '../ui/dom/menu';
 import { Minimap } from '../ui/dom/minimap';
 import { singularBanner } from '../ui/menu/singularModel';
 import { MAP_STRINGS } from '../content/strings/map';
-import { travelBlock } from '../sim/systems/waystones';
-import { HUB_STONES } from '../content/world/waystones';
+import { acrossBlock, travelBlock } from '../sim/systems/waystones';
+import { HUB_STONES, WAYSTONES } from '../content/world/waystones';
+import { crossRegion, placeOf } from '../sim/regionCross';
+import {
+  clearRegionRetry,
+  markCrossing,
+  mayRetryRegion,
+  regionHint,
+  setRegionHint,
+  takeCrossing,
+} from '../platform/world/regionHint';
+import { showTravelCard } from '../ui/dom/travelCard';
 import { MapImage } from '../render/mapImage';
 import { countRevealed } from '../sim/world/fog';
 import { mapPercentOf, requestMarks } from '../ui/menu/mapModel';
@@ -369,9 +379,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Startup reads the art, the region index and the saves at once, not one after another
   // (POW-M7-12). The shell already asked the browser to preload the art. Each finished part
   // fills the splash bar.
-  const regionId = /^[a-z][a-z0-9_]*$/.test(params.get('region') ?? '')
+  // The region to start in (POW-M8-10 part A): `?region=` for tools and tests, else the one played
+  // last. The save has the last word below: a save in another region reloads into it once.
+  const regionParam = /^[a-z][a-z0-9_]*$/.test(params.get('region') ?? '')
     ? (params.get('region') as string)
-    : 'dawnmeadow';
+    : null;
+  const regionId = regionParam ?? regionHint() ?? 'dawnmeadow';
+  // A crossing reloaded the page into this region: go straight back in under a travel card.
+  const crossedInto = takeCrossing();
   const artP = loadBakedManifest<
     Manifest & {
       fonts: typeof FONTS;
@@ -459,6 +474,28 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     } catch {
       restored = null;
     }
+  }
+  // The save stands in another region than the page started in (a lost hint, an older tab): reload
+  // into the save's region once. A dev start with `?region=` crosses the save there instead.
+  if (restored && placeOf(restored) !== regionId) {
+    const savedIn = placeOf(restored);
+    if (!regionParam && mayRetryRegion()) {
+      setRegionHint(savedIn);
+      if (crossedInto) markCrossing(savedIn);
+      location.reload();
+      return;
+    }
+    restored.region = savedIn;
+    const hub = WAYSTONES[regionId]?.find((w) => w.id === (HUB_STONES[regionId] ?? ''));
+    crossRegion(restored, regionId, hub ? { x: hub.x, y: hub.y + 2 } : { x: 8, y: 8 });
+  }
+  clearRegionRetry();
+  setRegionHint(regionId);
+  // A player who has been in another region may carry its requests, Threads and goods: every
+  // region's content is registered for them, so nothing they hold is looked up in a pack not loaded.
+  if (restored && (restored.place !== undefined || restored.elsewhere !== undefined)) {
+    const missing = await packs.loadAll(PACK_REGIONS);
+    if (missing.length > 0) throw new Error(`region content did not load: ${missing.join(', ')}`);
   }
   reportBoot('saves');
   const { m, atlas } = await artP;
@@ -574,7 +611,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
 
   // The front end: title, then setup for a new character or a short connecting beat for a saved
   // one. Developer parameters (`?at=`, `?foes=`, `?nosave=`, `?fly=`, `?skip=1`) go straight in.
-  const direct = fly || ['at', 'foes', 'nosave', 'skip'].some((k) => params.has(k));
+  const direct =
+    fly || crossedInto !== null || ['at', 'foes', 'nosave', 'skip'].some((k) => params.has(k));
   let entry: Extract<FrontEndResult, { mode: 'new' }> | null = null;
   let previewDolls: ReturnType<typeof dolls.create> | null = null;
   /** The preview doll, made on first use (setup makes it; a loaded game makes it for the mirror). */
@@ -819,6 +857,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const wantWeather = import.meta.env.DEV ? params.get('weather') : null;
   const crowdOff = import.meta.env.DEV && params.get('crowd') === '0';
   state.region = regionId;
+  // A new game started straight into another region (a dev path) is saved as standing there.
+  if (!restored) state.place = regionId === 'dawnmeadow' ? undefined : regionId;
   if (wantWeather && (WEATHER as readonly string[]).includes(wantWeather))
     state.weatherOverride = wantWeather as Weather;
   // Dev builds can start the world part way through its day (`?tick=54000` is the start of dusk),
@@ -1609,7 +1649,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     map: {
       ctx: mapCtx,
       image: mapImage,
-      travel: (stone) => {
+      travel: (stone, region) => {
+        // A stone in another region: the trip is a crossing, which saves and starts the world there.
+        if (region && region !== regionId) {
+          if (acrossBlock(state, who, region, stone) !== null) return;
+          menu.close();
+          pendingCommands.push({ type: 'travel', stone, region });
+          return;
+        }
         const def = regionManifest.waystones?.find((w) => w.id === stone);
         const block = travelBlock(state, who, stone);
         if (!def || (block !== null && block !== 'loading')) return;
@@ -1962,6 +2009,36 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // Autosave (tech/02): every 60 seconds of play, on room changes and Trials, when the page is
   // hidden or closed. One save runs at a time. `data-saved-seq` and `data-saved-hash` let tests
   // see what was written.
+  /**
+   * Crossing into another region (POW-M8-10 part A): the world moves in the sim, the save is
+   * written, and the page starts again in the region entered, the same way any start does. A
+   * travel card covers the gap. Without saving (`?nosave=1`, free flight) the start is told where.
+   */
+  let crossingOut = false;
+  const crossOut = async (
+    to: string,
+    at: { x: number; y: number },
+    boat?: Parameters<typeof crossRegion>[3],
+  ): Promise<void> => {
+    if (crossingOut) return;
+    crossingOut = true;
+    showTravelCard(root, indexed('region', to)?.name ?? to);
+    demoteAll(state);
+    crossRegion(state, to, at, boat);
+    setRegionHint(to);
+    markCrossing(to);
+    if (saves) {
+      saver.request('manual');
+      await saver.idle();
+    }
+    const url = new URL(location.href);
+    if (regionParam || !saves) url.searchParams.set('region', to);
+    url.searchParams.delete('at');
+    // A dev boarding would board again at the far side and sail straight back.
+    url.searchParams.delete('aboard');
+    if (!saves) url.searchParams.set('at', `${at.x},${at.y}`);
+    location.replace(url.toString());
+  };
   const AUTOSAVE_TICKS = 60 * 30;
   let lastSaveTick = state.tick;
   let saveGlyphAt = -1e9;
@@ -2352,6 +2429,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   startBrowserLoop(
     {
       tick: () => {
+        // Crossing into another region: the world is saving and about to reload; nothing moves.
+        if (crossingOut) return;
         meter?.tickBegin(performance.now());
         prev = { x: apos.x, y: apos.y };
         if (fly) {
@@ -3026,6 +3105,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             } else if (e.type === 'waystoneAttuned' && e.who === who) {
               const n = MAP_STRINGS.waystones[e.stone as keyof typeof MAP_STRINGS.waystones];
               if (n) notices.toast(fill(MAP_STRINGS.attunedToast, { name: n }));
+            } else if (e.type === 'regionCross' && e.who === who) {
+              void crossOut(e.region, { x: e.x, y: e.y }, e.boat);
             } else if (e.type === 'traveled' && e.who === who) {
               fadeAt = performance.now();
               const n = MAP_STRINGS.waystones[e.to as keyof typeof MAP_STRINGS.waystones];
@@ -4033,6 +4114,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         renderer.end();
         // Input, the Menu and the first frame are all live. Tests and tools wait for this.
         if (hooksIn && canvas.dataset.ready !== 'true') {
+          // The region this page plays (POW-M8-10), for tests and bug reports.
+          canvas.dataset.region = regionId;
           canvas.dataset.ready = 'true';
           // A start that skips the title (`?skip=1`, dev paths) drops the splash here.
           reportBoot('title');

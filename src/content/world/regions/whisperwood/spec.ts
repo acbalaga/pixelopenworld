@@ -1,4 +1,5 @@
 import { WAYSTONES } from '../../waystones';
+import { crossingsIn } from '../../crossings';
 import {
   BARKHOLLOW_STONE,
   CAUSEWAY_BEACON,
@@ -346,6 +347,8 @@ export const WHISPERWOOD_FISHING_SPOTS = {
 };
 
 const placements: Placement[] = [
+  // The ways to the other regions (POW-M8-10 part A).
+  ...crossingsIn('whisperwood'),
   ...WHISPERWOOD_FISHING_SPOTS.lake.map((p) => ({ kind: 'node.fishing_lake', ...p })),
   ...WHISPERWOOD_FISHING_SPOTS.river.map((p) => ({ kind: 'node.fishing_whisperwood', ...p })),
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).

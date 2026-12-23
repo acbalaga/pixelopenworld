@@ -16,7 +16,15 @@ import { currentRegion } from '../../sim/region';
 import { MAP_PLACES } from '../../content/world/mapPlaces';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
-import { attunedIn, travelBlock, travelCost, type TravelBlock } from '../../sim/systems/waystones';
+import {
+  acrossBlock,
+  acrossCost,
+  attunedIn,
+  travelBlock,
+  travelCost,
+  type TravelBlock,
+} from '../../sim/systems/waystones';
+import { INDEX_REGIONS } from '../../content/regionIndex';
 import {
   BLOCKS_PER_CHUNK,
   blockOf,
@@ -95,6 +103,10 @@ export interface StoneView {
   block: TravelBlock | null;
   /** Coin the trip costs from where the avatar stands. */
   cost: number;
+  /** The region it stands in, when not the one the map shows (POW-M8-10 part A). */
+  region?: string;
+  /** That region's name, for the line under the stone. */
+  regionName?: string;
 }
 
 export interface NoteView {
@@ -273,6 +285,22 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
       block: b === 'loading' ? null : b,
       cost: travelCost(state, who, id),
     });
+  }
+  // Then the stones attuned in other regions, region by region: a trip there crosses (POW-M8-10).
+  for (const r of INDEX_REGIONS) {
+    if (r.id === ctx.region) continue;
+    for (const id of attunedIn(state, r.id)) {
+      if (!(id in S.waystones)) continue;
+      stones.push({
+        id,
+        name: S.waystones[id as keyof typeof S.waystones],
+        attuned: true,
+        block: acrossBlock(state, who, r.id, id),
+        cost: acrossCost(),
+        region: r.id,
+        regionName: r.name,
+      });
+    }
   }
 
   const player = pos

@@ -504,6 +504,16 @@ export type SimEvent =
   | { type: 'waystoneAttuned'; who: number; region: string; stone: string }
   /** The avatar travelled between Waystones. */
   | { type: 'traveled'; who: number; region: string; from: string | null; to: string }
+  /** A crossing into another region was touched, or a trip to a stone there begun (POW-M8-10 part A). */
+  | {
+      type: 'regionCross';
+      who: number;
+      region: string;
+      x: number;
+      y: number;
+      /** A boat that crosses too, and the dock or landing it lies at on the far side. */
+      boat?: { tier: import('../../content/balance/boats').BoatTierId; berth: string };
+    }
   /** A rumor was told to the avatar (M4-06). */
   | { type: 'rumorHeard'; who: number; rumor: string }
   /** The avatar took a portal. Render fades and snaps the camera. */

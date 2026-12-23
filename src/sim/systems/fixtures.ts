@@ -472,6 +472,11 @@ function useBed(state: SimState, who: EntityId, id: EntityId): void {
 
 /** A rest point in the wild opens the camp panel: sleep there for a short Rested. */
 function useRestPoint(state: SimState, who: EntityId, id: EntityId): void {
+  const need = FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? '']?.needsFlag;
+  if (need && !getComp(state.entities, who, 'journal')?.flags.includes(need)) {
+    emit(state.events, { type: 'doorLocked', id, who, key: need });
+    return;
+  }
   emit(state.events, { type: 'campOpened', id, who });
 }
 
@@ -480,7 +485,11 @@ export function restPointNear(state: SimState, who: EntityId): EntityId | null {
   const p = getComp(state.entities, who, 'pos');
   if (!p) return null;
   for (const id of query(state.entities, 'fixture', 'pos')) {
-    if (FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? '']?.type !== 'rest') continue;
+    const def = FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? ''];
+    if (def?.type !== 'rest') continue;
+    // A locked rest point (the ice chimney's last one) is no camp until its key is held.
+    if (def.needsFlag && !getComp(state.entities, who, 'journal')?.flags.includes(def.needsFlag))
+      continue;
     const q = getComp(state.entities, id, 'pos');
     if (q && Math.hypot(q.x - p.x, q.y - p.y) / SUBPX <= W.bedReachPx) return id;
   }
@@ -818,7 +827,7 @@ export function fixturesSystem(state: SimState): void {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
     const p = getComp(state.entities, id, 'pos');
-    if (!f || def?.type !== 'portal' || !def.to || !p) continue;
+    if (!f || def?.type !== 'portal' || (!def.to && !def.cross) || !p) continue;
     if (def.unlockedBy && !f.open) continue;
     for (const a of avatars) {
       const q = getComp(state.entities, a, 'pos');
@@ -828,11 +837,27 @@ export function fixturesSystem(state: SimState): void {
         Math.abs(q.y - (p.y - px(TILE / 2))) / SUBPX > W.portalRadius
       )
         continue;
+      // A crossing into another region (POW-M8-10 part A): the game moves the world once the save
+      // is written. Shut until its flag is held; touched once until the move is made.
+      if (def.cross) {
+        if (def.flagGate && !getComp(state.entities, a, 'journal')?.flags.includes(def.flagGate))
+          continue;
+        if (state.crossing) continue;
+        state.crossing = { ...def.cross };
+        const v = getComp(state.entities, a, 'vel');
+        if (v) {
+          v.x = 0;
+          v.y = 0;
+        }
+        emit(state.events, { type: 'regionCross', who: a, ...def.cross });
+        continue;
+      }
       // The door of a house plot the player does not own offers it instead of opening (POW-M6-13).
       if (!houseDoorOpen(state, f.kind)) {
         emit(state.events, { type: 'houseOffered', id: a, plot: housePlotOfDoor(f.kind) });
         continue;
       }
+      if (!def.to) continue;
       const dest = FIXTURES[def.to];
       const dp = portalTarget(state, def.to);
       if (!dest || !dp) continue;

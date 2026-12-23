@@ -1,4 +1,5 @@
 import { SEA_SPAWNS, SHOALS } from '../../../sea';
+import { crossingsIn } from '../../crossings';
 import { WAYSTONES } from '../../waystones';
 import {
   BRINEFIELD_PLOTS,
@@ -261,6 +262,8 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
 });
 
 const placements: Placement[] = [
+  // The ways to the other regions (POW-M8-10 part A).
+  ...crossingsIn('saltreach'),
   stamp('port_brine', AT.portBrine),
   stamp('port_brine_piers', AT.piers),
   stamp('brinefield', AT.brinefield),

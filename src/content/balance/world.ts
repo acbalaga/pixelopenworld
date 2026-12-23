@@ -28,7 +28,11 @@ export const WORLD_TUNABLES = {
    * Waystone travel costs coin (G6a playtest: free travel from the map was abused). The fee is
    * one coin per `tilesPerCoin` tiles of straight distance, at least `min`.
    */
-  travel: { tilesPerCoin: 14, min: 2 },
+  /**
+   * Waystone trips. Within a region the coin is by distance; a trip to a stone in another region
+   * counts `acrossTiles` (one region's width) as its distance (POW-M8-10 part A).
+   */
+  travel: { tilesPerCoin: 14, min: 2, acrossTiles: 384 },
 } as const;
 
 /**

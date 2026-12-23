@@ -5,7 +5,7 @@ import {
   BOAT_TIERS,
   type BoatTierId,
 } from '../content/balance/boats';
-import { DOCKS, DOCK_BY_ID, DRY_DOCK, type Dock } from '../content/boats';
+import { DOCKS, DOCK_BY_ID, DRY_DOCK, SEA_CROSSING, type Dock } from '../content/boats';
 import { Terrain } from '../content/world/tileset';
 import { boatPassable, isAboard, moorBoats, placeOnTile } from './boatMoor';
 import { newBoat, type OwnedBoat } from './boatState';
@@ -152,6 +152,23 @@ export function board(state: SimState, who: EntityId, tier: BoatTierId): boolean
   // The boat has to be here, or this has to be its home dock (it is moored there).
   if (boat.at !== dock.id && boat.home !== dock.id) return refuse(state, who, 'absent');
   if (boat.holed) return refuse(state, who, 'holed');
+  // At Driftwood Cove the boat sails back the way it came, to Saltreach (POW-M8-10 part A).
+  if (dock.id === SEA_CROSSING.to) {
+    const back = DOCK_BY_ID[SEA_CROSSING.back];
+    if (!back || state.crossing) return refuse(state, who, 'busy');
+    const crossing = { tier, berth: back.id };
+    state.crossing = { region: back.region, x: back.x, y: back.y, boat: crossing };
+    emit(state.events, { type: 'boatBoarded', who, tier, dock: dock.id });
+    emit(state.events, {
+      type: 'regionCross',
+      who,
+      region: back.region,
+      x: back.x,
+      y: back.y,
+      boat: crossing,
+    });
+    return true;
+  }
   const berth = berthTile(state, dock);
   if (!berth) return refuse(state, who, 'noDock');
   placeOnTile(state, who, berth.x, berth.y);
