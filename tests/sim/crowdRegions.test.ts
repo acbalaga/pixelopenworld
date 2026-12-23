@@ -8,7 +8,7 @@ import {
 } from '../support/packs';
 import { registerPack, resetRegistry, type RegionPack } from '../../src/content/registry';
 import { indexedRegion } from '../../src/content/regionIndex';
-import { REGION_CROWD } from '../../src/content/balance/travelers';
+import { ENTITY, REGION_CROWD } from '../../src/content/balance/travelers';
 import { PLACE_NAMES } from '../../src/content/chat/names';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem } from '../../src/sim/chat/engine';
@@ -16,7 +16,8 @@ import { px } from '../../src/sim/kernel/fixed';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { chooseNext, crowdOf, travelersSystem } from '../../src/sim/travelers/crowd';
 import { identitiesOf } from '../../src/sim/travelers/generate';
-import { PLACE_LIST } from '../../src/sim/travelers/lists';
+import { PLACE_LIST, placeIdx } from '../../src/sim/travelers/lists';
+import { standPx } from '../../src/sim/travelers/entities';
 import { campKept, homeRegion, regionOn } from '../../src/sim/travelers/regions';
 
 /**
@@ -141,5 +142,55 @@ describe('the crowd in chat', () => {
     expect(ids.size).toBeGreaterThan(40);
     const unnamed = [...ids].filter((id) => !(id in PLACE_NAMES) && id !== 'stonecrop.pit');
     expect(unnamed).toEqual([]);
+  });
+});
+
+describe('a full square outside Dawnmeadow', () => {
+  afterEach(() => {
+    resetRegistry();
+    registerBootPacks();
+  });
+
+  /** Stands every online Traveler at `place`, as the dev hook for the frame-budget check does. */
+  function stage(region: string, place: string): number {
+    resetRegistry();
+    registerPack(PACKS[region]!);
+    const t0 = (MON + 2) * 86_400_000 + 20 * 3_600_000;
+    const at = standPx(0, placeIdx(REGION_CROWD[region]!.square))!;
+    const s = createDemoState(5, 0, region);
+    s.world = { solidAt: (): number => 0 };
+    createAvatar(s, px(at.x), px(at.y), 'Fred');
+    s.clock = { nowMs: t0, epochMs: t0 - 5 * 86_400_000, tzOffsetMin: 0 };
+    travelersSystem(s);
+    const c = crowdOf(s);
+    const idx = placeIdx(place);
+    for (const t of identitiesOf(s.seed)) {
+      if (!c.online[t.slot]) continue;
+      c.doing[t.slot] = {
+        kind: 'social',
+        place: idx,
+        left: 1e6,
+        eta: 0,
+        from: idx,
+        total: 0,
+        skill: -1,
+        thing: '',
+      };
+      s.travelers[t.slot]!.place = idx;
+    }
+    for (let i = 0; i < 300; i++) {
+      s.tick++;
+      s.worldTick++;
+      travelersSystem(s);
+    }
+    return crowdOf(s).ents.size;
+  }
+
+  it('fills Stamp Square to the cap when the crowd stands in it', () => {
+    expect(stage('ironvale', 'anvilrest.stamp_square')).toBe(ENTITY.cap);
+  });
+
+  it('draws nobody standing in Hearthford while the player is in Ironvale', () => {
+    expect(stage('ironvale', 'hearthford.square')).toBe(0);
   });
 });
