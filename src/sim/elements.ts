@@ -11,6 +11,7 @@ import { SUBPX, type Vec } from './kernel/fixed';
 import { applyStatus, clearStatus, drain, hasStatus } from './statuses';
 import type { SimState } from './state';
 import { hitFixtures } from './systems/dungeon';
+import { igniteAt } from './systems/firedampLight';
 
 /**
  * Elements (M3-09): what a school's hit does to a unit that already carries a status (the
@@ -128,6 +129,8 @@ export function elementHitsWorld(state: SimState, element: string, at: Vec): num
   // Breakable walls answer to Stone and Ember hits.
   if (element === 'stone' || element === 'ember' || element === 'tide')
     n += hitFixtures(state, element, at);
+  // An Ember hit landing in a firedamp pocket sets it off (POW-M8-08 part B1).
+  if (element === 'ember') igniteAt(state, at);
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;

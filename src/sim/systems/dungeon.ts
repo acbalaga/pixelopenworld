@@ -24,6 +24,7 @@ import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
 import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { pointsOf } from '../skills';
+import { ITEMS } from '../../content/items';
 
 const TILE = 16;
 /** How long a burning strand takes to light the next. */
@@ -75,8 +76,9 @@ export function litFor(
   const p = getComp(state.entities, who, 'pos');
   const room = p ? roomAtPx(rooms, p.x, p.y) : null;
   if (!room?.dark) return true;
-  if (getComp(state.entities, who, 'inventory')?.equipment.off?.item === 'item.lantern')
-    return true;
+  // Any lantern in the off hand, the guarded one too (POW-M8-08 part B1).
+  const off = getComp(state.entities, who, 'inventory')?.equipment.off?.item;
+  if (off && ITEMS[off]?.gadget === 'lantern') return true;
   if (p && (state.emberLight?.[room.id] ?? 0) > state.tick) return true;
   if (p && lightAt(state, { x: p.x / SUBPX, y: p.y / SUBPX })) return true;
   for (const id of query(state.entities, 'fixture', 'pos')) {

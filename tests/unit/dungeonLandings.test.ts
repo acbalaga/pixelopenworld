@@ -3,6 +3,7 @@ import { ALL_BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt } from '../../src/content/world/rooms';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
+import { IRONVALE } from '../../src/content/world/regions/ironvale/spec';
 import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';
 import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { STAMPS } from '../../src/content/world/stamps';
@@ -11,7 +12,7 @@ import { TileWorld } from '../../src/sim/world/world';
 import { bakeRegion } from '../../tools/bake-world/bake';
 
 const grids = Object.fromEntries(
-  [DAWNMEADOW, WHISPERWOOD, SALTREACH].map((spec) => {
+  [DAWNMEADOW, WHISPERWOOD, SALTREACH, IRONVALE].map((spec) => {
     const grid = new TileWorld();
     for (const [name, v] of bakeRegion(spec, STAMPS))
       if (/\/chunk-\d+-\d+\.bin$/.test(name)) grid.set(decodeChunk(v as Uint8Array));

@@ -1105,8 +1105,60 @@ function railBoard(): SpriteDef {
   return toSprite('prop.rail_board', GROUP, [12, 30], { base: outlined(im) });
 }
 
+/**
+ * Firedamp (POW-M8-08 part B1): a pale green shimmer low over the floor while the pocket is full,
+ * thinning upward, and only a scorch while it is burnt out. Drawn flat, under feet.
+ */
+function firedamp(): SpriteDef {
+  const r = rng(808);
+  const full = new Img(16, 16);
+  for (let y = 4; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const low = (y - 4) / 12;
+      const edge = Math.min(x, 15 - x) / 8;
+      if (r() < low * edge * 0.55) full.set(x, y, (x + y) % 3 === 0 ? LEAF[3] : LEAF[2]);
+    }
+  for (let x = 3; x < 13; x += 3) full.set(x, 3 + (x % 2), LEAF[3]);
+  const spent = new Img(16, 16);
+  for (let i = 0; i < 14; i++) spent.set(2 + Math.floor(r() * 12), 10 + Math.floor(r() * 5), SOOT);
+  return toSprite('prop.firedamp', GROUP, ORIGIN_TILE, { base: full, spent });
+}
+
+/** A canary in its cage, hung on a hook by the last door of Number Nine's flooded level. */
+function canaryCage(): SpriteDef {
+  const im = new Img(12, 18);
+  im.rect(5, 0, 6, 2, METAL[1]);
+  for (const x of [2, 4, 7, 9]) im.rect(x, 4, x, 14, METAL[2]);
+  im.rect(1, 3, 10, 4, METAL[3]);
+  im.rect(1, 14, 10, 15, METAL[1]);
+  shadedEllipse(im, 5.5, 10, 2, 2, [OCHRE[1], OCHRE[2], OCHRE[3], PALE]);
+  im.set(7, 9, DARK);
+  return toSprite('prop.canary_cage', GROUP, [6, 16], { base: outlined(im) });
+}
+
+/** The lamp that started the fire in Number Nine: on its side, the glass smashed out round it. */
+function brokenLamp(): SpriteDef {
+  const im = new Img(14, 10);
+  im.rect(2, 4, 9, 7, METAL[1]);
+  im.rect(2, 4, 9, 4, METAL[2]);
+  im.rect(9, 3, 11, 8, METAL[0]);
+  im.rect(4, 5, 7, 6, SOOT);
+  for (const [x, y] of [
+    [0, 8],
+    [12, 2],
+    [11, 9],
+    [1, 2],
+    [13, 6],
+  ] as const)
+    im.set(x, y, PALE);
+  return toSprite('prop.broken_lamp', GROUP, [7, 9], { base: outlined(im) });
+}
+
 export function ironvaleSprites(): SpriteDef[] {
   return [
+    firedamp(),
+    brokenLamp(),
+    canaryCage(),
     scree(0),
     scree(1),
     slate(0),

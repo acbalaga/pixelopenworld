@@ -2,12 +2,13 @@ import type { TilePoint } from '../regions/types';
 
 /**
  * A region's rail network (POW-M8-07 part D): nodes joined by lengths of track. A station has a
- * board and a cart, a stop has a cart, a junction has a lever, and a buffer is a dead end. A tunnel
+ * board and a cart, a stop has a cart, a junction has a lever, and a buffer is a dead end. A bend is
+ * a corner where two lengths meet with nothing waiting there (the Switchyard's rings). A tunnel
  * node is one mouth of a tunnel; its partner is the node at the other end of a `tunnel` track.
  */
 export interface RailNode {
   id: string;
-  kind: 'station' | 'stop' | 'junction' | 'buffer' | 'tunnel';
+  kind: 'station' | 'stop' | 'junction' | 'buffer' | 'tunnel' | 'bend';
   x: number;
   y: number;
   /** A station's board, on its platform. */

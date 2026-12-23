@@ -7,6 +7,7 @@ import { SALTREACH_MAIN_DUNGEONS } from './saltreach';
 import { SR_MINIS } from './saltreachMinis';
 import { WHISPERWOOD_MAIN_DUNGEONS } from './whisperwood';
 import { WW_MINIS } from './whisperwoodMinis';
+import { IRONVALE_MAIN_DUNGEONS } from './ironvale';
 
 /** Every dungeon built with `defineDungeon`, in Dawnmeadow: the Rootway, then the mini-dungeons. */
 export const BUILT_DUNGEONS = [
@@ -23,11 +24,15 @@ export const WHISPERWOOD_BUILT = [...WHISPERWOOD_MAIN_DUNGEONS, ...WW_MINIS] as 
 /** Saltreach's dungeons (POW-M8-06 part B1): the Tidewell and the Wreck of the Merrow so far. */
 export const SALTREACH_BUILT = [...SALTREACH_MAIN_DUNGEONS, ...SR_MINIS] as const;
 
+/** Ironvale's dungeons (POW-M8-08 part B1): Number Nine and the Switchyard so far. */
+export const IRONVALE_BUILT = [...IRONVALE_MAIN_DUNGEONS] as const;
+
 /** Every built dungeon of every region. */
 export const ALL_BUILT_DUNGEONS = [
   ...BUILT_DUNGEONS,
   ...WHISPERWOOD_BUILT,
   ...SALTREACH_BUILT,
+  ...IRONVALE_BUILT,
 ] as const;
 
 /** A region's built dungeons. */
@@ -35,5 +40,6 @@ export function builtDungeonsOf(region: string): readonly (typeof ALL_BUILT_DUNG
   if (region === 'dawnmeadow') return BUILT_DUNGEONS;
   if (region === 'whisperwood') return WHISPERWOOD_BUILT;
   if (region === 'saltreach') return SALTREACH_BUILT;
+  if (region === 'ironvale') return IRONVALE_BUILT;
   return [];
 }

@@ -5,6 +5,7 @@
  * A kept clear and the ground part B left in the yards.
  */
 import type { FixtureDef } from '../fixtures';
+import { SY_TRACK, switchyardTile } from '../dungeons/switchyard';
 import { IRONVALE_MINES } from '../mines/ironvale';
 import type { TilePoint } from '../regions/types';
 import type { RailNode, RailSpec } from './types';
@@ -18,6 +19,106 @@ const below = (mine: string, room: string, x: number, y: number): TilePoint =>
 const COPPER = (x: number, y: number): TilePoint => below('copperbottom_1', 'l2b', x, y);
 const HEADS = (x: number, y: number): TilePoint => below('mine_head_1', 'l2a', x, y);
 const QUARRY = (x: number, y: number): TilePoint => below('quarry_cut', 'l1b', x, y);
+
+/** A tile of the Switchyard's track (POW-M8-08 part B1), in region tiles. */
+const SY = (k: keyof typeof SY_TRACK): TilePoint => switchyardTile(SY_TRACK[k]);
+
+/**
+ * The Switchyard's own lines (POW-M8-08 part B1): joined to each other by the lost line's tunnel
+ * and to nothing outside, so no board lists them. Riders and Clatterjaw are made on the track.
+ */
+const SWITCHYARD_NODES: readonly RailNode[] = [
+  {
+    id: 'sy_platform',
+    kind: 'stop',
+    ...SY('platformStop'),
+    cart: SY('platformCart'),
+    stand: SY('platformStand'),
+  },
+  { id: 'sy_platform_end', kind: 'buffer', ...SY('platformEnd') },
+  { id: 'sy_far_top', kind: 'buffer', ...SY('farTop') },
+  { id: 'sy_far_end', kind: 'buffer', ...SY('farEnd') },
+  { id: 'sy_fan', kind: 'stop', ...SY('fanStop'), cart: SY('fanCart'), stand: SY('fanStand') },
+  {
+    id: 'sy_fan_1',
+    kind: 'junction',
+    ...SY('fan1'),
+    lever: SY('fan1Lever'),
+    arms: ['sy_fan', 'sy_fan_2', 'sy_fan_north'],
+  },
+  { id: 'sy_fan_north', kind: 'buffer', ...SY('fanNorth') },
+  {
+    id: 'sy_fan_2',
+    kind: 'junction',
+    ...SY('fan2'),
+    lever: SY('fan2Lever'),
+    arms: ['sy_fan_1', 'sy_fan_east', 'sy_lost_mouth'],
+  },
+  { id: 'sy_fan_east', kind: 'buffer', ...SY('fanEast') },
+  { id: 'sy_lost_mouth', kind: 'tunnel', ...SY('fanMouth') },
+  { id: 'sy_term_mouth', kind: 'tunnel', ...SY('termMouth') },
+  {
+    id: 'sy_terminus',
+    kind: 'stop',
+    ...SY('termStop'),
+    cart: SY('termCart'),
+    stand: SY('termStand'),
+  },
+  // The loop: riders go round until the lever sends one down the spur.
+  {
+    id: 'sy_loop_nw',
+    kind: 'junction',
+    ...SY('loopNw'),
+    lever: SY('loopLever'),
+    arms: ['sy_loop_sw', 'sy_loop_ne', 'sy_loop_spur'],
+  },
+  { id: 'sy_loop_ne', kind: 'bend', ...SY('loopNe') },
+  { id: 'sy_loop_se', kind: 'bend', ...SY('loopSe') },
+  { id: 'sy_loop_sw', kind: 'bend', ...SY('loopSw') },
+  { id: 'sy_loop_spur', kind: 'buffer', ...SY('loopSpur') },
+  // The yard: the same ring with a spur off two corners.
+  {
+    id: 'sy_yard_nw',
+    kind: 'junction',
+    ...SY('yardNw'),
+    lever: SY('yardLeverNw'),
+    arms: ['sy_yard_sw', 'sy_yard_ne', 'sy_yard_spur_n'],
+  },
+  { id: 'sy_yard_ne', kind: 'bend', ...SY('yardNe') },
+  {
+    id: 'sy_yard_se',
+    kind: 'junction',
+    ...SY('yardSe'),
+    lever: SY('yardLeverSe'),
+    arms: ['sy_yard_ne', 'sy_yard_sw', 'sy_yard_spur_s'],
+  },
+  { id: 'sy_yard_sw', kind: 'bend', ...SY('yardSw') },
+  { id: 'sy_yard_spur_n', kind: 'buffer', ...SY('yardSpurN') },
+  { id: 'sy_yard_spur_s', kind: 'buffer', ...SY('yardSpurS') },
+];
+
+const SWITCHYARD_TRACKS: RailSpec['tracks'] = [
+  { a: 'sy_platform', b: 'sy_platform_end' },
+  { a: 'sy_far_top', b: 'sy_far_end' },
+  { a: 'sy_fan', b: 'sy_fan_1' },
+  { a: 'sy_fan_1', b: 'sy_fan_north' },
+  { a: 'sy_fan_1', b: 'sy_fan_2' },
+  { a: 'sy_fan_2', b: 'sy_fan_east' },
+  { a: 'sy_fan_2', b: 'sy_lost_mouth' },
+  { a: 'sy_lost_mouth', b: 'sy_term_mouth', tunnel: true },
+  { a: 'sy_term_mouth', b: 'sy_terminus' },
+  { a: 'sy_loop_nw', b: 'sy_loop_ne' },
+  { a: 'sy_loop_ne', b: 'sy_loop_se' },
+  { a: 'sy_loop_se', b: 'sy_loop_sw' },
+  { a: 'sy_loop_sw', b: 'sy_loop_nw' },
+  { a: 'sy_loop_nw', b: 'sy_loop_spur' },
+  { a: 'sy_yard_nw', b: 'sy_yard_ne' },
+  { a: 'sy_yard_ne', b: 'sy_yard_se' },
+  { a: 'sy_yard_se', b: 'sy_yard_sw' },
+  { a: 'sy_yard_sw', b: 'sy_yard_nw' },
+  { a: 'sy_yard_nw', b: 'sy_yard_spur_n' },
+  { a: 'sy_yard_se', b: 'sy_yard_spur_s' },
+];
 
 const nodes: readonly RailNode[] = [
   {
@@ -132,6 +233,7 @@ const nodes: readonly RailNode[] = [
   },
   { id: 'heads_level', kind: 'stop', ...HEADS(5, 6), cart: HEADS(6, 8), stand: HEADS(5, 7) },
   { id: 'quarry_level', kind: 'stop', ...QUARRY(5, 7), cart: QUARRY(3, 7), stand: QUARRY(4, 6) },
+  ...SWITCHYARD_NODES,
 ];
 
 export const IRONVALE_RAILS: RailSpec = {
@@ -171,6 +273,7 @@ export const IRONVALE_RAILS: RailSpec = {
     { a: 'copper_arch', b: 'copper_level', via: [COPPER(17, 6)] },
     { a: 'heads_arch', b: 'heads_level', via: [HEADS(17, 6)] },
     { a: 'quarry_arch', b: 'quarry_level' },
+    ...SWITCHYARD_TRACKS,
   ],
 };
 

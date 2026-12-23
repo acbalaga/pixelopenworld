@@ -1,5 +1,5 @@
 import { RAILS_BALANCE as B } from '../../src/content/balance/rails';
-import { SPAWNERS } from '../../tests/support/content';
+import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import {
   bufferTiles,
   layRails,
@@ -99,7 +99,14 @@ export function validateRails(spec: RegionSpec, g: Grid): string[] {
   const errors: string[] = [];
   const at = (m: string): number => errors.push(`${spec.id} rails: ${m}`);
   const rails = railTiles(net);
-  const standing = new Map(g.objects.map((o) => [`${o.x},${o.y}`, o.kind]));
+  // Riders and rail chargers (the Switchyard, POW-M8-08 part B1) are made on the track on purpose.
+  const onRails = (kind: string): boolean => {
+    const sp = SPAWNERS[kind];
+    return sp !== undefined && (sp.rides === true || CREATURES[sp.creature]?.railCharger === true);
+  };
+  const standing = new Map(
+    g.objects.filter((o) => !onRails(o.kind)).map((o) => [`${o.x},${o.y}`, o.kind]),
+  );
   for (const t of rails.values()) {
     const what = standing.get(`${t.x},${t.y}`);
     if (!open(g, t)) at(`the track at ${t.x}, ${t.y} is not on open ground`);
@@ -112,6 +119,7 @@ export function validateRails(spec: RegionSpec, g: Grid): string[] {
     if (tracks.length === 0) at(`${n.id} is on no line`);
     if (tracks.length === 1 && !ends) at(`the line ends at ${n.id}, which is a ${n.kind}`);
     if (tracks.length > 2 && n.kind !== 'junction') at(`${n.id} joins ${tracks.length} lines`);
+    if (n.kind === 'bend' && tracks.length !== 2) at(`bend ${n.id} does not join two lengths`);
     if (n.kind === 'station' && !n.board) at(`station ${n.id} has no board`);
     if ((n.kind === 'station' || n.kind === 'stop') && (!n.cart || !n.stand))
       at(`${n.id} has no waiting cart or nowhere to step off`);
@@ -142,7 +150,7 @@ export function validateRails(spec: RegionSpec, g: Grid): string[] {
       if (a !== b && !railRoute(net, a.id, b.id)) at(`${a.id} does not reach ${b.id}`);
   const near = B.spawnClear;
   for (const o of g.objects) {
-    if (!SPAWNERS[o.kind]) continue;
+    if (!SPAWNERS[o.kind] || onRails(o.kind)) continue;
     for (let dy = -near; dy <= near; dy++)
       for (let dx = -near; dx <= near; dx++)
         if (rails.has(`${o.x + dx},${o.y + dy}`)) {

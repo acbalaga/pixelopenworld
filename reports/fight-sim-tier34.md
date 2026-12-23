@@ -227,7 +227,7 @@ Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 10 se
 
 Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region's par. The main report leaves these out, as it has no build that high.
 
-**At tier 4 par:** 146 of 152 tier 4 cells inside the target band (0.75 s of give). The avatar fell in 12 of 1520 fights. The Rimeback is tier 5 and is shown for reference.
+**At tier 4 par:** 162 of 176 tier 4 cells inside the target band (0.75 s of give). The avatar fell in 46 of 1760 fights. The Rimeback is tier 5 and is shown for reference.
 
 | Build | Creature | Target s | Tier 4 | Band |
 | --- | --- | --- | --- | --- |
@@ -251,6 +251,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Blades (sword) | Tunnel Crawler (common) | 4 to 8 | 5.0 (0/10) | ok |
 | Blades (sword) | Deep Shrieker (common) | 4 to 8 | 4.5 (0/10) | ok |
 | Blades (sword) | Cinderwing (miniboss) | 60 to 90 | 64.1 (0/10) | ok |
+| Blades (sword) | the Firedamp (miniboss) | 60 to 90 | 60.6 (2/10) | ok |
+| Blades (sword) | Firedamp Drift (common) | 4 to 8 | 5.9 (0/10) | ok |
+| Blades (sword) | Clatterjaw (miniboss) | 60 to 90 | 63.8 (0/10) | ok |
 | Polearms (spear) | Hill Pony (critter) | 1 to 4 | 2.2 (0/10) | ok |
 | Polearms (spear) | Fell Ibex (critter) | 1 to 4 | 2.1 (0/10) | ok |
 | Polearms (spear) | Rock Beetle (common) | 4 to 8 | 4.3 (0/10) | ok |
@@ -271,6 +274,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Polearms (spear) | Tunnel Crawler (common) | 4 to 8 | 5.4 (0/10) | ok |
 | Polearms (spear) | Deep Shrieker (common) | 4 to 8 | 4.3 (0/10) | ok |
 | Polearms (spear) | Cinderwing (miniboss) | 60 to 90 | 54.9 (0/10) | out |
+| Polearms (spear) | the Firedamp (miniboss) | 60 to 90 | 57.3 (2/10) | out |
+| Polearms (spear) | Firedamp Drift (common) | 4 to 8 | 4.4 (0/10) | ok |
+| Polearms (spear) | Clatterjaw (miniboss) | 60 to 90 | 84.6 (1/10) | ok |
 | Heavy Arms (maul) | Hill Pony (critter) | 1 to 4 | 2.4 (0/10) | ok |
 | Heavy Arms (maul) | Fell Ibex (critter) | 1 to 4 | 2.4 (0/10) | ok |
 | Heavy Arms (maul) | Rock Beetle (common) | 4 to 8 | 6.6 (0/10) | ok |
@@ -291,6 +297,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Heavy Arms (maul) | Tunnel Crawler (common) | 4 to 8 | 5.8 (0/10) | ok |
 | Heavy Arms (maul) | Deep Shrieker (common) | 4 to 8 | 6.3 (0/10) | ok |
 | Heavy Arms (maul) | Cinderwing (miniboss) | 60 to 90 | 88.2 (6/10) | ok |
+| Heavy Arms (maul) | the Firedamp (miniboss) | 60 to 90 | 83.1 (4/10) | ok |
+| Heavy Arms (maul) | Firedamp Drift (common) | 4 to 8 | 6.1 (0/10) | ok |
+| Heavy Arms (maul) | Clatterjaw (miniboss) | 60 to 90 | 121.1 (4/10) | out |
 | Archery (bow) | Hill Pony (critter) | 1 to 4 | 2.7 (0/10) | ok |
 | Archery (bow) | Fell Ibex (critter) | 1 to 4 | 2.2 (0/10) | ok |
 | Archery (bow) | Rock Beetle (common) | 4 to 8 | 3.6 (0/10) | ok |
@@ -311,6 +320,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Archery (bow) | Tunnel Crawler (common) | 4 to 8 | 8.7 (0/10) | ok |
 | Archery (bow) | Deep Shrieker (common) | 4 to 8 | 4.4 (0/10) | ok |
 | Archery (bow) | Cinderwing (miniboss) | 60 to 90 | 47.3 (0/10) | out |
+| Archery (bow) | the Firedamp (miniboss) | 60 to 90 | 45.0 (0/10) | out |
+| Archery (bow) | Firedamp Drift (common) | 4 to 8 | 4.7 (0/10) | ok |
+| Archery (bow) | Clatterjaw (miniboss) | 60 to 90 | 43.6 (0/10) | out |
 | Unarmed (cloth wraps) | Hill Pony (critter) | 1 to 4 | 2.4 (0/10) | ok |
 | Unarmed (cloth wraps) | Fell Ibex (critter) | 1 to 4 | 2.1 (0/10) | ok |
 | Unarmed (cloth wraps) | Rock Beetle (common) | 4 to 8 | 4.8 (0/10) | ok |
@@ -331,6 +343,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Unarmed (cloth wraps) | Tunnel Crawler (common) | 4 to 8 | 4.9 (0/10) | ok |
 | Unarmed (cloth wraps) | Deep Shrieker (common) | 4 to 8 | 4.9 (0/10) | ok |
 | Unarmed (cloth wraps) | Cinderwing (miniboss) | 60 to 90 | 59.5 (0/10) | ok |
+| Unarmed (cloth wraps) | the Firedamp (miniboss) | 60 to 90 | 50.6 (0/10) | out |
+| Unarmed (cloth wraps) | Firedamp Drift (common) | 4 to 8 | 5.4 (0/10) | ok |
+| Unarmed (cloth wraps) | Clatterjaw (miniboss) | 60 to 90 | 60.4 (0/10) | ok |
 | Ember (fire) | Hill Pony (critter) | 1 to 4 | 3.1 (0/10) | ok |
 | Ember (fire) | Fell Ibex (critter) | 1 to 4 | 2.8 (0/10) | ok |
 | Ember (fire) | Rock Beetle (common) | 4 to 8 | 6.2 (0/10) | ok |
@@ -351,6 +366,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Ember (fire) | Tunnel Crawler (common) | 4 to 8 | 6.6 (0/10) | ok |
 | Ember (fire) | Deep Shrieker (common) | 4 to 8 | 5.5 (0/10) | ok |
 | Ember (fire) | Cinderwing (miniboss) | 60 to 90 | 78.9 (3/10) | ok |
+| Ember (fire) | the Firedamp (miniboss) | 60 to 90 | 99.2 (8/10) | out |
+| Ember (fire) | Firedamp Drift (common) | 4 to 8 | 10.6 (0/10) | out |
+| Ember (fire) | Clatterjaw (miniboss) | 60 to 90 | 74.5 (1/10) | ok |
 | Tide (water) | Hill Pony (critter) | 1 to 4 | 4.4 (0/10) | ok |
 | Tide (water) | Fell Ibex (critter) | 1 to 4 | 3.9 (0/10) | ok |
 | Tide (water) | Rock Beetle (common) | 4 to 8 | 8.6 (0/10) | ok |
@@ -371,6 +389,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Tide (water) | Tunnel Crawler (common) | 4 to 8 | 7.9 (0/10) | ok |
 | Tide (water) | Deep Shrieker (common) | 4 to 8 | 6.4 (0/10) | ok |
 | Tide (water) | Cinderwing (miniboss) | 60 to 90 | 87.1 (1/10) | ok |
+| Tide (water) | the Firedamp (miniboss) | 60 to 90 | 77.8 (7/10) | ok |
+| Tide (water) | Firedamp Drift (common) | 4 to 8 | 7.7 (0/10) | ok |
+| Tide (water) | Clatterjaw (miniboss) | 60 to 90 | 86.3 (0/10) | ok |
 | Stone (earth) | Hill Pony (critter) | 1 to 4 | 1.8 (0/10) | ok |
 | Stone (earth) | Fell Ibex (critter) | 1 to 4 | 1.8 (0/10) | ok |
 | Stone (earth) | Rock Beetle (common) | 4 to 8 | 5.6 (0/10) | ok |
@@ -391,6 +412,9 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Stone (earth) | Tunnel Crawler (common) | 4 to 8 | 5.6 (0/10) | ok |
 | Stone (earth) | Deep Shrieker (common) | 4 to 8 | 3.8 (0/10) | ok |
 | Stone (earth) | Cinderwing (miniboss) | 60 to 90 | 81.7 (0/10) | ok |
+| Stone (earth) | the Firedamp (miniboss) | 60 to 90 | 73.5 (4/10) | ok |
+| Stone (earth) | Firedamp Drift (common) | 4 to 8 | 5.3 (0/10) | ok |
+| Stone (earth) | Clatterjaw (miniboss) | 60 to 90 | 131.0 (1/10) | out |
 
 ## Technique lines (POW-M8-09B)
 

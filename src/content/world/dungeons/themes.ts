@@ -24,7 +24,11 @@ export type FloorStyle =
   | 'puddle'
   | 'bone'
   | 'web'
-  | 'steps';
+  | 'steps'
+  /** Trodden coal dust with iron tram plates laid down it (Number Nine). */
+  | 'tramway'
+  /** Riveted iron plate over ballast (the Switchyard). */
+  | 'ballast';
 
 /** What a wall is made of. */
 export type WallStyle =
@@ -48,7 +52,11 @@ export type WallStyle =
   | 'kelp'
   | 'panel'
   | 'copper'
-  | 'plaster';
+  | 'plaster'
+  /** Dark shale held up by timber sets, a post either side and a cap across (Number Nine). */
+  | 'timber'
+  /** Brick arches on iron ribs (the Switchyard). */
+  | 'arches';
 
 /** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
 export interface ThemeKit {
@@ -769,6 +777,34 @@ const ROWS: readonly Row[] = [
     ['tuft', 'straw', 'pebble'],
     46,
     0.1,
+  ],
+  // Ironvale (POW-M8-08 part B1). Number Nine: timber and soot, and no light of its own.
+  [
+    'nine',
+    'tramway',
+    [0, 1, 16, 17],
+    METAL,
+    'timber',
+    [0, 1, 16, 4],
+    FIRE,
+    kit('plank', 'wood', 'cart', 'arm'),
+    ['ash', 'rubble', 'candle'],
+    1,
+    0.3,
+  ],
+  // The Switchyard: iron and brick, lit by its signal lamps.
+  [
+    'switchyard',
+    'ballast',
+    [28, 29, 30, 17],
+    STONE,
+    'arches',
+    [32, 33, 34, 35],
+    METAL,
+    kit('iron', 'iron', 'cart', 'arm'),
+    ['bolt', 'chain', 'oil'],
+    33,
+    0.15,
   ],
 ];
 

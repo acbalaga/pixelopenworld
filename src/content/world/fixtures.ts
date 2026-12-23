@@ -84,6 +84,12 @@ export type FixtureType =
   | 'vigil'
   /** A heat vent: bursts on a cycle and hurts whoever stands near it (m8). */
   | 'vent'
+  /**
+   * Firedamp (POW-M8-08 part B1): a pocket of gas that an open flame inside its radius sets off. The
+   * blast hurts everything in its radius and clears any breakable rock fall in it; the pocket fills
+   * again in time. `open` means burnt out, until `until`.
+   */
+  | 'firedamp'
   /** A reset post: using it sends every unsolved block of its room back to where it started. */
   | 'resetpost'
   /** A thing that records being used and does nothing else (a scarecrow, a mound of earth). */
@@ -117,10 +123,11 @@ export type FixtureType =
 export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall';
 
 /**
- * Kinds of hit that break a wall: a heavy weapon swing, a Stone hit, an Ember hit, a Tide hit, and
- * `shot`: any arrow, bolt or thrown thing that reaches it (a target in the Hollow Oak).
+ * Kinds of hit that break a wall: a heavy weapon swing, a Stone hit, an Ember hit, a Tide hit,
+ * `shot`: any arrow, bolt or thrown thing that reaches it (a target in the Hollow Oak), and `blast`:
+ * firedamp going off (POW-M8-08 part B1), which clears any breakable wall in its radius.
  */
-export type HitKind = 'heavy' | 'stone' | 'ember' | 'tide' | 'shot';
+export type HitKind = 'heavy' | 'stone' | 'ember' | 'tide' | 'shot' | 'blast';
 
 /** A side of a door, for a shortcut that opens from one side only. */
 export type Side = 'N' | 'E' | 'S' | 'W';
@@ -773,6 +780,16 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.brush_wall',
     size: 16,
     breaksBy: ['ember'],
+  },
+  // Firedamp and the rock falls it clears (POW-M8-08 part B1): a shimmer over the floor while
+  // the pocket is full, a scorch while it is burnt out.
+  { kind: 'fixture.firedamp', type: 'firedamp', sprite: 'prop.firedamp', size: 16, flat: true },
+  {
+    kind: 'fixture.rock_fall',
+    type: 'breakable',
+    sprite: 'prop.stone_gap',
+    size: 16,
+    breaksBy: ['blast'],
   },
   // A torch. Ember lights it, and a lit one lights a dark room.
   {

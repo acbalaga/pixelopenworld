@@ -8,23 +8,23 @@ import type { CreatureDef, DropDef } from '../../creatures/types';
  * steps b and c (`balance/world.ts`). Every body is one of the existing archetypes and every attack
  * an existing one, so the tells are ones the player has met, now with tier 4 bite.
  */
-const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
+export const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
   item,
   chance,
   min,
   max,
 });
-const coin = (chance: number, min: number, max = min): DropDef =>
+export const coin = (chance: number, min: number, max = min): DropDef =>
   drop('item.coin', chance, min, max);
 
-type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'staggerMax' | 'sounds' | 'sprite'> & {
+export type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'staggerMax' | 'sounds' | 'sprite'> & {
   tier?: number;
   wander?: boolean;
   staggerMax?: number;
   voice: string;
 };
 
-function make(c: Entry): CreatureDef {
+export function make(c: Entry): CreatureDef {
   const { voice, ...rest } = c;
   return {
     tier: 4,
