@@ -74,11 +74,12 @@ jobs:
       - run: npm run test
 
   # Fight simulator and sim bot, short versions. Fails past tools/balance-thresholds.json.
+  # About 20 minutes on a pull request's runner since M8's regions joined the sims, so 30.
   balance:
     needs: changes
     if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
