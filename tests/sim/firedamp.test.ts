@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MINES_BALANCE } from '../../src/content/balance/mines';
+import { IRONVALE_MAIN_DUNGEONS } from '../../src/content/world/dungeons/ironvale';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { dealDamage, startAttack } from '../../src/sim/combat/fighter';
@@ -183,5 +184,21 @@ describe('the Firedamp, a body of living gas', () => {
     expect(fed).toBeGreaterThan(pools.hpMax - 300);
     dealDamage(r.s, r.gas, { ...hit, elem: 'tide', tag: 'skill.tide' });
     expect(pools.hp).toBeLessThan(fed);
+  });
+});
+
+describe("Ironvale's rock falls (POW-M8-08 part B1)", () => {
+  it('each lie within a blast of a firedamp pocket in the same room', () => {
+    for (const d of IRONVALE_MAIN_DUNGEONS)
+      for (const st of d.stamps) {
+        const defs = new Map(d.parts().map((p) => [p.kind, p]));
+        const fixtures = (st.objects ?? []).map((o) => ({ ...o, def: defs.get(o.kind) }));
+        const pockets = fixtures.filter((o) => o.def?.type === 'firedamp');
+        for (const f of fixtures.filter((o) => o.def?.breaksBy?.includes('blast'))) {
+          const reach = MINES_BALANCE.firedamp.radius + (f.def?.size ?? 16) / 2;
+          const near = pockets.some((p) => Math.hypot((p.x - f.x) * 16, (p.y - f.y) * 16) <= reach);
+          expect(near, `${f.kind} in ${st.id}`).toBe(true);
+        }
+      }
   });
 });
