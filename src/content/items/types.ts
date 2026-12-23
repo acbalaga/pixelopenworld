@@ -1,3 +1,4 @@
+import type { Mod } from './affixes';
 import type { Craft } from './stations';
 import type { Water } from '../fishing/fish';
 import type { DayPhase, Season, Weather } from '../balance/time';
@@ -69,6 +70,9 @@ export interface FoodDef {
   raw?: true;
 }
 
+/** Arrow tiers, plain to froststeel (POW-M6-32, POW-M9-10A). */
+export type ArrowTier = 0 | 1 | 2 | 3 | 4;
+
 /** One item. Text lives in `content/strings/items.ts` under the two keys. */
 export interface ItemDef {
   id: string;
@@ -84,7 +88,7 @@ export interface ItemDef {
   value: number;
   equip?: EquipDef;
   /** Ammunition (POW-M6-32): never held in the Bag. It goes to the quiver, `per` arrows of `tier`. */
-  ammo?: { tier: 0 | 1 | 2; per: number };
+  ammo?: { tier: ArrowTier; per: number };
   food?: FoodDef;
   /** This item can carry a quality. Others never do (`QUALITY_ON_PLAIN`). */
   quality?: true;
@@ -96,7 +100,24 @@ export interface ItemDef {
   affixSlots?: 0 | 1 | 2;
   tool?: { kind: ToolKind; tier: number };
   /** A gadget: the Use button does this (M3-14). `lantern` is worn in the off hand instead. */
-  gadget?: 'spark' | 'flask' | 'smoke' | 'bell' | 'repair' | 'snare' | 'grit' | 'lantern' | 'hang';
+  gadget?:
+    | 'spark'
+    | 'flask'
+    | 'smoke'
+    | 'bell'
+    | 'repair'
+    | 'snare'
+    | 'grit'
+    | 'lantern'
+    | 'hang'
+    | 'bomb';
+  /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
+  bomb?: 'fire' | 'smoke' | 'frost' | 'flash';
+  /**
+   * Drinking it runs these mods for a while as the Elixir status (POW-M9-10A). One elixir at a
+   * time; it leaves a Fed meal alone. Set together with `food`, so it is drunk like a potion.
+   */
+  elixir?: { ticks: number; mods: readonly Mod[] };
   /** Using it (eating or drinking) clears these statuses and may apply one. */
   status?: { clear?: readonly string[]; apply?: { status: string; ticks: number } };
   /** Reading it (the Use button) teaches this recipe, or each of these (a cookbook), and uses it up. */

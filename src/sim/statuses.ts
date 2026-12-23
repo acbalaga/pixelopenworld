@@ -4,7 +4,7 @@ import { fell, healthFloor } from './combat/fighter';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import type { SimState, StatusEntry } from './state';
-import { activeMods, applyMods, hasStatus, statusesOf } from './mods';
+import { activeMods, applyMods, hasStatus, modAdd, statusesOf } from './mods';
 import { recomputePools } from './skills';
 
 /**
@@ -34,6 +34,8 @@ export function applyStatus(
 ): boolean {
   const def = STATUSES[id];
   if (!def || !alive(state, who)) return false;
+  // Cold Blood: the cold does not take.
+  if (id === 'chilled' && modAdd(activeMods(state, who), 'chillProof') > 0) return false;
   let ticks = opts.ticks ?? def.ticks;
   // Tidecaller: Wet put on others lasts longer.
   if (id === 'wet' && src >= 0 && src !== who)
@@ -120,6 +122,9 @@ export function drain(
   if (pools.hp === 0) fell(state, dst, src, tag);
 }
 
+/** What a fall does not take: what was eaten, drunk or slept off. */
+const KEPT_IN_DEATH: ReadonlySet<string> = new Set(['fed', 'rested', 'elixir']);
+
 /** Expiry, damage over time, and the Staggered mirror of a broken stagger bar. Once per tick. */
 export function statusSystem(state: SimState): void {
   // A stagger break shows as the Staggered status for as long as the unit is helpless.
@@ -140,7 +145,7 @@ export function statusSystem(state: SimState): void {
     const dead = getComp(state.entities, who, 'fighter')?.state === 'dead';
     for (const st of [...list]) {
       const def = STATUSES[st.id as StatusId];
-      if (dead && st.id !== 'fed' && st.id !== 'rested') {
+      if (dead && !KEPT_IN_DEATH.has(st.id)) {
         clearStatus(state, who, st.id as StatusId);
         continue;
       }

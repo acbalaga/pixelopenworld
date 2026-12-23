@@ -66,16 +66,16 @@ describe('fletching', () => {
   it('each recipe makes 100 of its tier into the quiver, not the bag', () => {
     const planks = 'item.oak_plank';
     const t0 = batch('recipe.arrow_t0', [planks, planks, planks, planks]);
-    expect(q(t0.s, t0.me).n).toEqual([100, 0, 0]);
+    expect(q(t0.s, t0.me).n).toEqual([100, 0, 0, 0, 0]);
     const t1 = batch('recipe.arrow_t1', [planks, 'item.copper_ingot', 'item.copper_ingot']);
-    expect(q(t1.s, t1.me).n).toEqual([0, 100, 0]);
+    expect(q(t1.s, t1.me).n).toEqual([0, 100, 0, 0, 0]);
     const t2 = batch('recipe.arrow_t2', [
       'item.ash_plank',
       'item.ash_plank',
       'item.ash_plank',
       'item.iron_ingot',
     ]);
-    expect(q(t2.s, t2.me).n).toEqual([0, 0, 100]);
+    expect(q(t2.s, t2.me).n).toEqual([0, 0, 100, 0, 0]);
     const bag = t0.s.entities.comps.inventory[t0.me]!.slots;
     expect(bag.some((x) => x?.item.startsWith('item.arrow'))).toBe(false);
     expect(t0.s.ledger.itemsMade.craft?.['item.arrow_t0']).toBe(100);
@@ -98,7 +98,7 @@ describe('shooting', () => {
     expect(takeArrows(s, me, 1)).toEqual({ tier: 2, taken: 1 });
     pinTier(s, me, 0);
     expect(takeArrows(s, me, 1)).toEqual({ tier: 0, taken: 1 });
-    expect(q(s, me).n).toEqual([9, 0, 9]);
+    expect(q(s, me).n).toEqual([9, 0, 9, 0, 0]);
     pinTier(s, me, 1);
     expect(tierInUse(q(s, me))).toBe(2);
   });
@@ -162,7 +162,7 @@ describe('buying and the first bow', () => {
     const { s, me } = world();
     noteBow(s, me, 'item.bow_short');
     noteBow(s, me, 'item.bow_long');
-    expect(q(s, me).n).toEqual([C.quiver.firstBow, 0, 0]);
+    expect(q(s, me).n).toEqual([C.quiver.firstBow, 0, 0, 0, 0]);
     expect(s.ledger.itemsMade.grant?.['item.arrow_t0']).toBe(C.quiver.firstBow);
     // Anything else is not a bow.
     const w = world();
@@ -187,7 +187,7 @@ describe('the save (POW-M6-32)', () => {
     const me = Number(
       Object.keys(s.entities.comps.avatar).find((k) => s.entities.comps.avatar[Number(k)]),
     );
-    expect(s.entities.comps.avatar[me]!.quiver!.n).toEqual([C.quiver.migrationGrant, 0, 0]);
+    expect(s.entities.comps.avatar[me]!.quiver!.n).toEqual([C.quiver.migrationGrant, 0, 0, 0, 0]);
     expect(s.ledger.itemsMade.grant?.['item.arrow_t0']).toBe(C.quiver.migrationGrant);
     expect(validateSave(migrate(await decode(f.plain))).reasons).toEqual([]);
   });

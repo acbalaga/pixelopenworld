@@ -1,0 +1,167 @@
+/**
+ * Names and descriptions of the tier 5 and 6 shared items (design/15, POW-M9-10A). Plain, names
+ * under 20 characters, no lore, no em dashes. Keyed by item id without the `.name` and `.desc`
+ * suffix, spread into `ITEM_STRINGS`.
+ */
+const T56: Readonly<Record<string, readonly [name: string, desc: string]>> = {
+  // Materials, tier 5.
+  'item.bog_iron_ore': [
+    'Bog Iron Ore',
+    'Rust-red lumps dug out of wet ground. Smelt it with peat.',
+  ],
+  'item.bog_iron_ingot': [
+    'Bog Iron Ingot',
+    'Tough, springy metal. The rust never quite leaves it.',
+  ],
+  'item.peat_brick': ['Peat Brick', 'Cut turf, dried hard. It burns low and long.'],
+  'item.bog_oak_log': ['Bog Oak Log', 'Oak that lay in the peat until it went black. Very hard.'],
+  'item.bog_oak_plank': ['Bog Oak Plank', 'Sawn bog oak. It blunts a saw and outlasts it.'],
+  'item.eelskin': ['Eelskin', 'Slick, strong and hard to hold.'],
+  'item.eelskin_leather': [
+    'Eelskin Leather',
+    'Eelskin cured with bog tar. Water runs straight off.',
+  ],
+  'item.bog_cotton': ['Bog Cotton', 'White tufts from the wet moor. Good for wicks and dressings.'],
+  'item.waxed_cloth': ['Waxed Cloth', 'Bog cotton cloth, sealed. Damp does not get in.'],
+  'item.amber': ['Amber', 'Warm old sap, gone to stone. There is a fly in it.'],
+  'item.jet': ['Jet', 'A black stone, light in the hand. It takes a high polish.'],
+  'item.essence_ember_old': ['Old Ember', 'Ember essence from two true ones, set in amber.'],
+  'item.essence_tide_old': ['Old Tide', 'Tide essence from two true ones, set in amber.'],
+  'item.essence_gale_old': ['Old Gale', 'Gale essence from two true ones, set in jet.'],
+  'item.essence_stone_old': ['Old Stone', 'Stone essence from two true ones, set in jet.'],
+  'item.bog_tar': ['Bog Tar', 'Black, sticky and slow. Tanners seal leather with it.'],
+  'item.reed_cord': ['Reed Cord', 'Split reeds twisted tight. Stronger wet than dry.'],
+  // Materials, tier 6.
+  'item.rime_ore': ['Rime Ore', 'Pale ore with frost in the seams. Any anvil cracks it.'],
+  'item.froststeel_ingot': [
+    'Froststeel Ingot',
+    'Blue-white steel. It is worked at a great hearth and nowhere else.',
+  ],
+  'item.blue_coal': ['Blue Coal', 'Coal that burns blue and very hot.'],
+  'item.cloud_pine_log': ['Cloud Pine Log', 'Pale wood from the high slopes. Light for its size.'],
+  'item.cloud_pine_plank': ['Cloud Pine Plank', 'Sawn cloud pine. Straight, light and stiff.'],
+  'item.rimehide': ['Rimehide', 'Thick mountain hide with the frost still in it.'],
+  'item.rime_leather': [
+    'Rime Leather',
+    'Rimehide worked soft with horn glue. The wind stops here.',
+  ],
+  'item.snow_wool': ['Snow Wool', 'White wool from high pastures. Warm in the hand.'],
+  'item.snowfelt': ['Snowfelt', 'Snow wool pressed thick. Nothing keeps the cold out better.'],
+  'item.blue_topaz': ['Blue Topaz', 'A clear blue stone, cold to the lip.'],
+  'item.moonstone': ['Moonstone', 'A milky stone with a light that moves when you turn it.'],
+  'item.essence_ember_high': ['High Ember', 'Ember essence from two old ones. It throws sparks.'],
+  'item.essence_tide_high': ['High Tide', 'Tide essence from two old ones. It leans to one side.'],
+  'item.essence_gale_high': ['High Gale', 'Gale essence from two old ones. Hold on to it.'],
+  'item.essence_stone_high': ['High Stone', 'Stone essence from two old ones. Set it down gently.'],
+  'item.horn_glue': ['Horn Glue', 'Boiled horn in a pot. It sets hard and stays set.'],
+  'item.ice_rope': ['Ice Rope', 'Wool cord stiffened with glue. It holds on ice.'],
+  // Weapons, tier 5.
+  'item.sword_bog_iron': ['Bog Iron Sword', 'A rust-brown blade that bends and springs back.'],
+  'item.reed_blade': ['Reed Blade', 'Long, thin and quick. It whistles.'],
+  'item.maul_bog_iron': ['Bog Iron Maul', 'A block of bog iron on a black oak haft.'],
+  'item.maul_sluice': ['Sluice Hammer', 'Made to drive sluice gates home. Slow, and very heavy.'],
+  'item.spear_bog_iron': ['Bog Iron Spear', 'A plain spear with a head that will not snap.'],
+  'item.eel_fork': ['Eel Fork', 'Three tines. What it catches does not slip off.'],
+  'item.bow_bog_oak': ['Bog Oak Bow', 'A black bow with a hard draw.'],
+  'item.bow_heron': ['Heron Bow', 'A long, light bow. It looses fast and quiet.'],
+  'item.wraps_eelskin': ['Eelskin Wraps', 'Slick wraps that never soak through.'],
+  'item.knuckles_toad': ['Toad Knuckles', 'Warty leather over iron. Not pretty. Quick.'],
+  // Weapons, tier 6.
+  'item.sword_froststeel': ['Froststeel Sword', 'A pale, bright blade that holds its edge.'],
+  'item.saber_ice': ['Ice Saber', 'A curved blade, thin as a sheet of ice and fast.'],
+  'item.maul_froststeel': ['Froststeel Maul', 'Rings like a bell when it lands.'],
+  'item.maul_avalanche': ['Avalanche Hammer', 'It takes a while to start. Then it does not stop.'],
+  'item.spear_froststeel': ['Froststeel Spear', 'Light pine, bright head, long reach.'],
+  'item.pike_ice': ['Ice Pike', 'A long pike for steep ground. Slow and hard to get past.'],
+  'item.bow_cloud_pine': ['Cloud Pine Bow', 'Light to carry and stiff to draw.'],
+  'item.bow_summit': ['Summit Bow', 'Two curves and a cold string. Quick to loose.'],
+  'item.wraps_rime': ['Rime Wraps', 'Thick wraps with frost along the knuckles.'],
+  'item.wraps_claw': ['Claw Wraps', 'Froststeel hooks set in rime leather.'],
+  // Shields.
+  'item.shield_bog_iron': ['Bog Iron Shield', 'Dents, and then the dents come out.'],
+  'item.shield_snapback': ['Snapback Shield', 'Bent like a turtle shell. Blows skid off it.'],
+  'item.shield_froststeel': ['Froststeel Shield', 'Bright enough to see behind you in it.'],
+  'item.shield_gate': ['Gate Shield', 'As tall as a door, and made like one.'],
+  // Caster cloth.
+  'item.hood_waxed': ['Waxed Hood', 'Rain beads on it and rolls off.'],
+  'item.robe_waxed': ['Waxed Robe', 'A caster robe for wet ground.'],
+  'item.skirt_waxed': ['Waxed Skirt', 'The hem stays dry.'],
+  'item.hood_snowfelt': ['Snowfelt Hood', 'Deep, white and very warm.'],
+  'item.robe_snowfelt': ['Snowfelt Robe', 'A caster robe for high places.'],
+  'item.skirt_snowfelt': ['Snowfelt Skirt', 'Thick felt that the wind cannot lift.'],
+  // Light leather.
+  'item.cap_eelskin': ['Eelskin Cap', 'Close-fitting and slick.'],
+  'item.jerkin_eelskin': ['Eelskin Jerkin', 'Blades slide on it as often as not.'],
+  'item.chaps_eelskin': ['Eelskin Chaps', 'Made for wading and running.'],
+  'item.cap_rime': ['Rime Leather Cap', 'Fur side in. Your ears will thank you.'],
+  'item.jerkin_rime': ['Rime Leather Jerkin', 'Stiff at first. It softens as you warm up.'],
+  'item.chaps_rime': ['Rime Leather Chaps', 'Good for a long climb.'],
+  // Heavy metal.
+  'item.helm_bog_iron': ['Bog Iron Helm', 'A plain rust-brown helm.'],
+  'item.cuirass_bog_iron': ['Bog Iron Cuirass', 'Springy plates that give a little.'],
+  'item.greaves_bog_iron': ['Bog Iron Greaves', 'Heavy going in mud, and worth it.'],
+  'item.helm_froststeel': ['Froststeel Helm', 'Cold on the brow and hard to dent.'],
+  'item.cuirass_froststeel': ['Froststeel Cuirass', 'Bright plate over rime leather.'],
+  'item.greaves_froststeel': ['Froststeel Greaves', 'They ring on stone steps.'],
+  // Accessories.
+  'item.ring_amber': ['Amber Ring', 'A bog iron band with a bead of amber.'],
+  'item.charm_jet': ['Jet Charm', 'A black drop on a reed cord.'],
+  'item.belt_reed': ['Reed Belt', 'Woven reeds with an eelskin back.'],
+  'item.ring_topaz': ['Topaz Ring', 'A pale band with a cold blue stone.'],
+  'item.amulet_moonstone': ['Moonstone Amulet', 'The light in it follows you round the room.'],
+  'item.belt_ice_rope': ['Ice-Rope Belt', 'Three turns of ice rope and a leather clasp.'],
+  // Tools.
+  'item.pick_bog_iron': ['Bog Iron Pick', 'Breaks ore that stops a deepiron pick.'],
+  'item.axe_bog_iron': ['Bog Iron Axe', 'For wood as hard as the axe.'],
+  'item.sickle_bog_iron': ['Bog Iron Sickle', 'Cuts reeds all day.'],
+  'item.rod_bog_oak': ['Bog Oak Rod', 'A stiff black rod for heavy fish.'],
+  'item.hammer_bog_iron': ['Bog Iron Hammer', 'A steady hammer for steady work.'],
+  'item.pick_froststeel': ['Froststeel Pick', 'It bites into ice and ore alike.'],
+  'item.axe_froststeel': ['Froststeel Axe', 'Bright, light and sharp.'],
+  'item.sickle_froststeel': ['Froststeel Sickle', 'Cuts through a frozen stem cleanly.'],
+  'item.rod_cloud_pine': ['Cloud Pine Rod', 'Light enough to hold for hours.'],
+  'item.hammer_froststeel': ['Froststeel Hammer', 'Each blow lands where you look.'],
+  // Special pieces.
+  'item.waders_waxed': ['Waxed Waders', 'Boots and trousers in one, sealed to the waist.'],
+  'item.stilts': ['Stilts', 'Two black poles with foot rests. For ground that is mostly water.'],
+  'item.ice_spikes': ['Ice Spikes', 'Straps with teeth. They go on over your boots.'],
+  'item.hand_warmer': ['Hand Warmer', 'A tin of slow blue coal in a felt sleeve.'],
+  // Potions.
+  'item.potion_health_5': ['Health Brew', 'Restores a great deal of Health at once.'],
+  'item.potion_stamina_5': ['Stamina Brew', 'Restores Stamina and raises it for a while.'],
+  'item.potion_focus_5': ['Focus Brew', 'Restores Focus and raises it for a while.'],
+  'item.potion_ward_5': ['Ward Brew', 'Raises your Health a long way, for a while.'],
+  'item.potion_clarity_5': ['Clarity Brew', 'Restores Focus and raises it a long way.'],
+  'item.antidote_5': ['Strong Antidote', 'Clears poison, stops bleeding and settles the stomach.'],
+  'item.potion_health_6': ['Health Cordial', 'Restores more Health than most people have.'],
+  'item.potion_stamina_6': ['Stamina Cordial', 'Restores Stamina and raises it for a good while.'],
+  'item.potion_focus_6': ['Focus Cordial', 'Restores Focus and raises it for a good while.'],
+  'item.potion_ward_6': ['Ward Cordial', 'Raises your Health further than a brew does.'],
+  'item.potion_vigor_6': ['Vigor Cordial', 'Restores and raises all three pools for a good while.'],
+  'item.warming_tonic': ['Warming Tonic', 'Drives out cold and wet, and hardens you for a bit.'],
+  // Elixirs.
+  'item.elixir_stillwater': ['Stillwater Draught', 'Quiets the head. Focus comes back sooner.'],
+  'item.elixir_breath': ['Long Breath', 'Your lungs feel twice the size. Good for swimming.'],
+  'item.elixir_quiet': ['Quiet Step', 'Your feet make less noise than they should.'],
+  'item.elixir_steady': ['Steady Hands', 'Nothing shakes. Gathering gets easier to time.'],
+  'item.elixir_cold': ['Cold Blood', 'The cold stops feeling like cold.'],
+  // Bombs.
+  'item.flask_fire': ['Fire Flask', 'Throw it and stand back. The ground burns where it breaks.'],
+  'item.flask_smoke': ['Smoke Flask', 'Throw it and slip away. Nothing can see through it.'],
+  'item.flask_frost': ['Frost Flask', 'Throw it to slow what is chasing you.'],
+  'item.flask_flash': ['Flash Flask', 'Throw it and look away.'],
+  'item.pool_cleanser': ['Pool Cleanser', 'A jar of white grains. A pinch clears a bucket.'],
+  // Arrows.
+  'item.arrow_t3': ['Bog Iron Arrow', 'A barbed head that digs in. It goes in the quiver.'],
+  'item.arrow_t4': [
+    'Froststeel Arrow',
+    'The hardest hitting arrow there is. It goes in the quiver.',
+  ],
+};
+
+export const ITEM_T56_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(T56).flatMap(([id, [name, desc]]) => [
+    [`${id}.name`, name],
+    [`${id}.desc`, desc],
+  ]),
+);

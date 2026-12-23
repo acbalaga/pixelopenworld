@@ -6,8 +6,9 @@
  * and 15), wearing the best gear of that tier the content has. A family that has no tier 2 weapon
  * yet wears its tier 1 one at both ranks.
  */
-/** The gear tiers a build can be dressed at. Tiers 3 and 4 are run by `--tier34` (POW-M8-09A). */
-export type SimTier = 1 | 2 | 3 | 4;
+/** The gear tiers a build can be dressed at. Tiers 3 and 4 are run by `--tier34`
+ * (POW-M8-09A), 5 and 6 by `--tier56` (POW-M9-10A). */
+export type SimTier = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Build {
   id: string;
@@ -18,13 +19,13 @@ export interface Build {
   /** Main-hand weapon by tier. Missing means bare hands. */
   weapon?: Partial<Record<SimTier, string>>;
   /** What the character carries besides bread, by tier: mages carry Focus potions. */
-  potion?: { 1: string; 2: string; 3?: string; 4?: string };
+  potion?: { 1: string; 2: string } & Partial<Record<SimTier, string>>;
   /**
    * Spells to learn and slot, best first, by tier. The harness casts the first affordable one. A
    * tier with none listed casts the tier 2 set. Rank 30 (POW-M8-09B) is tier 4's par, so only
    * tier 4 lists the third band.
    */
-  spells?: { 1: string[]; 2: string[]; 3?: string[]; 4?: string[] };
+  spells?: { 1: string[]; 2: string[] } & Partial<Record<SimTier, string[]>>;
 }
 
 export const BUILDS: readonly Build[] = [
@@ -38,6 +39,8 @@ export const BUILDS: readonly Build[] = [
       2: 'item.sword_iron',
       3: 'item.sword_cobalt',
       4: 'item.sword_deepiron',
+      5: 'item.sword_bog_iron',
+      6: 'item.sword_froststeel',
     },
   },
   {
@@ -50,6 +53,8 @@ export const BUILDS: readonly Build[] = [
       2: 'item.spear_iron',
       3: 'item.spear_cobalt',
       4: 'item.spear_deepiron',
+      5: 'item.spear_bog_iron',
+      6: 'item.spear_froststeel',
     },
   },
   {
@@ -62,6 +67,8 @@ export const BUILDS: readonly Build[] = [
       2: 'item.maul_iron',
       3: 'item.maul_cobalt',
       4: 'item.maul_deepiron',
+      5: 'item.maul_bog_iron',
+      6: 'item.maul_froststeel',
     },
   },
   {
@@ -74,6 +81,8 @@ export const BUILDS: readonly Build[] = [
       2: 'item.bow_long',
       3: 'item.bow_black_pine',
       4: 'item.bow_larch',
+      5: 'item.bow_bog_oak',
+      6: 'item.bow_cloud_pine',
     },
   },
   {
@@ -86,6 +95,8 @@ export const BUILDS: readonly Build[] = [
       2: 'item.wraps_leather',
       3: 'item.wraps_sharkskin',
       4: 'item.wraps_heavy',
+      5: 'item.wraps_eelskin',
+      6: 'item.wraps_rime',
     },
   },
   {
@@ -99,18 +110,24 @@ export const BUILDS: readonly Build[] = [
       2: 'item.sword_iron',
       3: 'item.sword_cobalt',
       4: 'item.sword_deepiron',
+      5: 'item.sword_bog_iron',
+      6: 'item.sword_froststeel',
     },
     potion: {
       1: 'item.potion_focus',
       2: 'item.potion_focus_m',
       3: 'item.potion_focus_l',
       4: 'item.potion_focus_xl',
+      5: 'item.potion_focus_5',
+      6: 'item.potion_focus_6',
     },
     spells: {
       1: ['technique.ember_bolt'],
       2: ['technique.ember_flame_ring', 'technique.ember_bolt'],
       // Rank 30 is tier 4's par: Fire Field joins (POW-M8-09B).
       4: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
+      5: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
+      6: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
     },
   },
   {
@@ -124,17 +141,23 @@ export const BUILDS: readonly Build[] = [
       2: 'item.sword_iron',
       3: 'item.sword_cobalt',
       4: 'item.sword_deepiron',
+      5: 'item.sword_bog_iron',
+      6: 'item.sword_froststeel',
     },
     potion: {
       1: 'item.potion_focus',
       2: 'item.potion_focus_m',
       3: 'item.potion_focus_l',
       4: 'item.potion_focus_xl',
+      5: 'item.potion_focus_5',
+      6: 'item.potion_focus_6',
     },
     spells: {
       1: ['technique.tide_splash'],
       2: ['technique.tide_undertow', 'technique.tide_splash'],
       4: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
+      5: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
+      6: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
     },
   },
   {
@@ -148,12 +171,16 @@ export const BUILDS: readonly Build[] = [
       2: 'item.sword_iron',
       3: 'item.sword_cobalt',
       4: 'item.sword_deepiron',
+      5: 'item.sword_bog_iron',
+      6: 'item.sword_froststeel',
     },
     potion: {
       1: 'item.potion_focus',
       2: 'item.potion_focus_m',
       3: 'item.potion_focus_l',
       4: 'item.potion_focus_xl',
+      5: 'item.potion_focus_5',
+      6: 'item.potion_focus_6',
     },
     spells: { 1: ['technique.stone_fist'], 2: ['technique.stone_fist'] },
   },
@@ -169,4 +196,7 @@ export const ARMOR: Record<SimTier, string[]> = {
   // POW-M8-09A: the metal sets of tiers 3 and 4.
   3: ['item.helm_cobalt', 'item.cuirass_cobalt', 'item.greaves_cobalt'],
   4: ['item.helm_deepiron', 'item.cuirass_deepiron', 'item.greaves_deepiron'],
+  // POW-M9-10A: tiers 5 and 6.
+  5: ['item.helm_bog_iron', 'item.cuirass_bog_iron', 'item.greaves_bog_iron'],
+  6: ['item.helm_froststeel', 'item.cuirass_froststeel', 'item.greaves_froststeel'],
 };

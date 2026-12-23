@@ -399,6 +399,20 @@ const warded = icon('ui.status_warded', [
   '...mmnn...',
 ]);
 
+/** Elixir at work: a leaning vial with a bubble over it. */
+const elixirStatus = icon('ui.status_elixir', [
+  '.....ww.J.',
+  '......wJJJ',
+  '....ww.wJ.',
+  '....wmmw..',
+  '...wmmw...',
+  '...wJIw...',
+  '..wJIIw...',
+  '.wJIIIHw..',
+  '.wIIIHHw..',
+  '..wwwww...',
+]);
+
 /** Rested: a crescent moon. */
 const rested = icon('ui.status_rested', [
   '...JJJ....',
@@ -651,6 +665,7 @@ export const UI_ICONS: readonly SpriteDef[] = [
   rooted,
   dazed,
   warded,
+  elixirStatus,
   rested,
   shaken,
   buy,

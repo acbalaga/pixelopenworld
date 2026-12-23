@@ -457,6 +457,8 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   for (const id of cure?.clear ?? []) clearStatus(state, who, id as StatusId);
   if (cure?.apply)
     applyStatus(state, who, cure.apply.status as StatusId, -1, { ticks: cure.apply.ticks });
+  const elixir = ITEMS[item]?.elixir;
+  if (elixir) applyStatus(state, who, 'elixir', -1, { ticks: elixir.ticks, item });
   if (food.fed) {
     // One Fed at a time: a new meal replaces the old one, and the pool bonuses come from its mods.
     const old = statusesOf(state, who).find((s) => s.id === 'fed');

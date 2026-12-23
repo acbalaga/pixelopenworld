@@ -87,9 +87,9 @@ export interface Avatar {
   quiver?: Quiver;
 }
 
-/** Arrows held per tier (T0, T1, T2), and the tier the player pinned, or -1 for the highest held. */
+/** Arrows held per tier (one count for each of `ARROW_TIERS`), and the tier the player pinned, or -1 for the highest held. */
 export interface Quiver {
-  n: [number, number, number];
+  n: number[];
   pin: number;
   /** Said once that the quiver is empty; cleared when arrows come back. */
   told?: boolean;

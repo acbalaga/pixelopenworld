@@ -1,0 +1,157 @@
+import { CONSUMABLES56 } from '../content/balance/consumables56';
+
+/**
+ * What a cloud looks like (POW-M9-10A): small blocks of color round its middle, worked out from its
+ * kind, its size and the clock alone. Fire is tongues of flame on scorched ground, smoke a thick
+ * dark bank, frost a ring of flakes that opens outward, a flash a star of light. Steam keeps the
+ * pale puffs it always had.
+ */
+export interface Dab {
+  dx: number;
+  dy: number;
+  w: number;
+  h: number;
+  color: string;
+  alpha: number;
+}
+
+/** A steady number from 0 to 1 for the `i`th block and a step of time. */
+const rnd = (i: number, k = 0): number => {
+  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+/** The `i`th of `n` points spread evenly over a flattened disc. */
+const spread = (i: number, n: number, r: number): [number, number] => {
+  const d = Math.sqrt((i + 0.5) / n) * r;
+  const a = i * 2.39996;
+  return [Math.cos(a) * d, Math.sin(a) * d * 0.62];
+};
+
+function steam(r: number, now: number, k: number, out: Dab[]): void {
+  for (let i = 0; i < 5; i++) {
+    const a = (now / 600 + i * 1.3) % (Math.PI * 2);
+    const x = Math.round(Math.cos(a) * r * 0.5);
+    const y = Math.round(Math.sin(a) * r * 0.35);
+    out.push({ dx: x - 7, dy: y - 12, w: 14, h: 9, color: '#e8eef2', alpha: 0.55 * k });
+  }
+}
+
+/** A round puff: a wide block and a tall one, crossed. */
+function puff(x: number, y: number, s: number, color: string, alpha: number, out: Dab[]): void {
+  out.push({
+    dx: Math.round(x - s),
+    dy: Math.round(y - s + 2),
+    w: s * 2,
+    h: s * 2 - 4,
+    color,
+    alpha,
+  });
+  out.push({
+    dx: Math.round(x - s + 2),
+    dy: Math.round(y - s),
+    w: s * 2 - 4,
+    h: s * 2,
+    color,
+    alpha,
+  });
+}
+
+/** A disc of light, in rows two px high. */
+function glow(y0: number, r: number, color: string, alpha: number, out: Dab[]): void {
+  for (let y = -r; y < r; y += 2) {
+    const w = Math.round(Math.sqrt(Math.max(0, r * r - (y + 1) * (y + 1))));
+    if (w > 0) out.push({ dx: -w, dy: y0 + y, w: w * 2, h: 2, color, alpha });
+  }
+}
+
+function smoke(r: number, now: number, k: number, out: Dab[]): void {
+  const n = 30;
+  const puffs = Array.from({ length: n }, (_, i) => {
+    const [x, y] = spread(i, n, r * 0.85);
+    const drift = Math.sin(now / 900 + i) * 3;
+    return { x: x + drift, y: y - 6 + Math.cos(now / 1100 + i * 2) * 2, s: 6 + (i % 3) };
+  }).sort((a, b) => a.y - b.y);
+  // The far side is lit from above, the near side is dark.
+  puffs.forEach((p, i) => {
+    const color = i < n / 3 ? '#8c8d96' : i < (2 * n) / 3 ? '#5b5f73' : '#4a423e';
+    puff(p.x, p.y, p.s, color, 0.62 * k, out);
+  });
+}
+
+function fire(r: number, now: number, k: number, out: Dab[]): void {
+  // Scorched ground: three bands of an ellipse.
+  for (const [w, h] of [
+    [0.95, 0.3],
+    [0.8, 0.46],
+    [0.55, 0.58],
+  ] as const)
+    out.push({
+      dx: Math.round(-r * w),
+      dy: Math.round(-r * h),
+      w: Math.round(r * w * 2),
+      h: Math.round(r * h * 2),
+      color: '#1a1614',
+      alpha: 0.22 * k,
+    });
+  const n = 24;
+  const step = Math.floor(now / 110);
+  const flames = Array.from({ length: n }, (_, i) => {
+    const [x, y] = spread(i, n, r * 0.88);
+    return { x, y, h: 4 + Math.floor(rnd(i, step) * 6) };
+  }).sort((a, b) => a.y - b.y);
+  for (const f of flames) {
+    const x = Math.round(f.x);
+    const y = Math.round(f.y);
+    out.push({ dx: x - 2, dy: y - f.h + 1, w: 5, h: f.h, color: '#c2402a', alpha: 0.95 * k });
+    out.push({ dx: x - 1, dy: y - f.h - 1, w: 3, h: f.h, color: '#ef8a2e', alpha: k });
+    out.push({ dx: x, dy: y - f.h + 1, w: 1, h: f.h - 2, color: '#ffd96a', alpha: k });
+  }
+}
+
+function frost(r: number, p: number, out: Dab[]): void {
+  const open = 0.35 + 0.65 * Math.min(1, p * 2);
+  const k = p < 0.6 ? 1 : (1 - p) / 0.4;
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = spread(i, 26, r * open);
+    const dx = Math.round(x);
+    const dy = Math.round(y - 4);
+    const color = i % 3 === 0 ? '#e4f0f2' : i % 3 === 1 ? '#9fd4ea' : '#4f95d0';
+    // A flake: a small cross, every fourth one larger.
+    const s = i % 4 === 0 ? 3 : 2;
+    out.push({ dx: dx - s, dy, w: s * 2 + 1, h: 1, color, alpha: k });
+    out.push({ dx, dy: dy - s, w: 1, h: s * 2 + 1, color, alpha: k });
+  }
+}
+
+function flash(r: number, p: number, out: Dab[]): void {
+  const k = 1 - p;
+  const core = Math.round(r * (0.35 + 0.25 * p));
+  glow(-6, core, '#fbe58a', 0.55 * k, out);
+  glow(-6, Math.max(3, Math.round(core * 0.6)), '#ffffff', 0.9 * k, out);
+  const reach = r * (0.6 + 0.4 * p);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    for (let d = core; d < reach * (i % 2 === 0 ? 1 : 0.75); d += 3)
+      out.push({
+        dx: Math.round(Math.cos(a) * d) - 1,
+        dy: Math.round(Math.sin(a) * d * 0.8) - 7,
+        w: 2,
+        h: 2,
+        color: i % 2 === 0 ? '#ffffff' : '#fbe58a',
+        alpha: 0.95 * k,
+      });
+  }
+}
+
+/** The blocks to draw for a cloud, back to front. `left` is the ticks it has still to run. */
+export function cloudDabs(kind: string, radius: number, left: number, now: number): Dab[] {
+  const out: Dab[] = [];
+  const fade = Math.max(0, Math.min(1, left / 20));
+  const B = CONSUMABLES56.bomb;
+  if (kind === 'smoke') smoke(radius, now, fade, out);
+  else if (kind === 'fire') fire(radius, now, fade, out);
+  else if (kind === 'frost') frost(radius, 1 - Math.min(1, left / B.frost.showTicks), out);
+  else if (kind === 'flash') flash(radius, 1 - Math.min(1, left / B.flash.showTicks), out);
+  else steam(radius, now, fade, out);
+  return out;
+}

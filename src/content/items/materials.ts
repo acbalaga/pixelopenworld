@@ -1,7 +1,7 @@
 import type { ItemDef } from './types';
 import { item } from './define';
 
-/** Materials of tiers 1 to 4: ores, ingots, logs, planks, fibers, cloth, hides, leather, herbs, reagents, essences. */
+/** Materials of tiers 1 to 6: ores, ingots, logs, planks, fibers, cloth, hides, leather, herbs, reagents, essences. */
 const mat = (id: string, value: number, tier = 1, quality = true): ItemDef =>
   item(id, 'material', { value, tier, ...(quality ? { quality: true as const } : {}) });
 
@@ -43,6 +43,48 @@ export const TIER34_MATERIALS: readonly ItemDef[] = [
   mat('item.essence_tide_true', 200, 4, false),
   mat('item.essence_gale_true', 200, 4, false),
   mat('item.essence_stone_true', 200, 4, false),
+];
+
+/**
+ * Tier 5 (Sunken Mire) and tier 6 (Frostspine) materials: design/15 section 2, POW-M9-10A. Their
+ * sources come with the regions (`content/items/sources.ts`).
+ */
+export const TIER56_MATERIALS: readonly ItemDef[] = [
+  mat('item.bog_iron_ore', 50, 5),
+  mat('item.bog_iron_ingot', 118, 5),
+  mat('item.peat_brick', 16, 5),
+  mat('item.bog_oak_log', 32, 5),
+  mat('item.bog_oak_plank', 68, 5),
+  mat('item.eelskin', 44, 5),
+  mat('item.eelskin_leather', 98, 5),
+  mat('item.bog_cotton', 20, 5),
+  mat('item.waxed_cloth', 86, 5),
+  mat('item.amber', 105, 5),
+  mat('item.jet', 150, 5),
+  mat('item.essence_ember_old', 460, 5, false),
+  mat('item.essence_tide_old', 460, 5, false),
+  mat('item.essence_gale_old', 460, 5, false),
+  mat('item.essence_stone_old', 460, 5, false),
+  mat('item.bog_tar', 14, 5),
+  mat('item.reed_cord', 24, 5),
+  // Tier 6, Frostspine.
+  mat('item.rime_ore', 74, 6),
+  mat('item.froststeel_ingot', 174, 6),
+  mat('item.blue_coal', 23, 6),
+  mat('item.cloud_pine_log', 47, 6),
+  mat('item.cloud_pine_plank', 100, 6),
+  mat('item.rimehide', 64, 6),
+  mat('item.rime_leather', 144, 6),
+  mat('item.snow_wool', 29, 6),
+  mat('item.snowfelt', 126, 6),
+  mat('item.blue_topaz', 155, 6),
+  mat('item.moonstone', 210, 6),
+  mat('item.essence_ember_high', 1020, 6, false),
+  mat('item.essence_tide_high', 1020, 6, false),
+  mat('item.essence_gale_high', 1020, 6, false),
+  mat('item.essence_stone_high', 1020, 6, false),
+  mat('item.horn_glue', 30, 6),
+  mat('item.ice_rope', 62, 6),
 ];
 
 export const MATERIAL_ITEMS: readonly ItemDef[] = [
@@ -122,4 +164,5 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.essence_gale', 24, 2, false),
   mat('item.essence_stone', 24, 2, false),
   ...TIER34_MATERIALS,
+  ...TIER56_MATERIALS,
 ];

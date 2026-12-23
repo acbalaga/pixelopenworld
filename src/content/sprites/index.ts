@@ -9,6 +9,7 @@ import { groundShadeSprites } from './gen/groundShade';
 import { animalSprites } from './gen/animals';
 import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
+import { TIER56_ICONS } from './gen/itemsTier56';
 import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
 import { projectileSprites } from './gen/projectiles';
@@ -65,6 +66,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...UI_ICONS,
   ...MARK_SPRITES,
   ...ITEM_ICONS,
+  ...TIER56_ICONS,
   ...FONT_SPRITES,
 ];
 

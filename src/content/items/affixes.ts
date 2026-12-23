@@ -66,7 +66,14 @@ export type ModStat =
   /** Stamina drained by swimming, percent. */
   | 'swimDrainPct'
   /** Stamina a ledge climb costs, percent. */
-  | 'climbStaPct';
+  | 'climbStaPct'
+  // Elixirs (POW-M9-10A).
+  /** Focus regeneration, percent. */
+  | 'focRegen'
+  /** How far off creatures notice this unit, percent. */
+  | 'noticedPct'
+  /** The unit cannot be Chilled (a flag). */
+  | 'chillProof';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {

@@ -45,7 +45,7 @@ function sword(name: string, blade: Ramp): SpriteDef {
   });
 }
 
-function tunic(name: string, c: Ramp, sleeves = true): SpriteDef {
+export function tunic(name: string, c: Ramp, sleeves = true): SpriteDef {
   return icon(name, (im) => {
     im.rect(3, 2, 8, 9, c[2]);
     im.rect(3, 2, 4, 9, c[3]);
@@ -92,7 +92,7 @@ function herb(name: string, leaf: Ramp): SpriteDef {
 
 // ---- Builders for the tier 1 to 2 set (M3-05). Each is a small template tinted by a ramp. ----
 
-function spear(name: string, shaft: Ramp, head: Ramp): SpriteDef {
+export function spear(name: string, shaft: Ramp, head: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 2, 10, 8, 4, shaft[2]);
     line(im, 3, 10, 9, 4, shaft[1]);
@@ -102,7 +102,7 @@ function spear(name: string, shaft: Ramp, head: Ramp): SpriteDef {
   });
 }
 
-function shield(name: string, face: Ramp, rim: Ramp): SpriteDef {
+export function shield(name: string, face: Ramp, rim: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 2, 9, 8, face[2]);
     im.rect(3, 9, 8, 9, face[1]);
@@ -120,7 +120,7 @@ function buckler(name: string, face: Ramp): SpriteDef {
   });
 }
 
-function helm(name: string, c: Ramp, crest = false): SpriteDef {
+export function helm(name: string, c: Ramp, crest = false): SpriteDef {
   return icon(name, (im) => {
     disc(im, 6, 5, 4, c);
     im.rect(2, 6, 9, 9, c[2]);
@@ -131,7 +131,7 @@ function helm(name: string, c: Ramp, crest = false): SpriteDef {
   });
 }
 
-function hood(name: string, c: Ramp): SpriteDef {
+export function hood(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     disc(im, 6, 5, 4, c);
     im.rect(2, 6, 9, 10, c[2]);
@@ -141,7 +141,7 @@ function hood(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function trousers(name: string, c: Ramp): SpriteDef {
+export function trousers(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 1, 9, 4, c[2]);
     im.rect(2, 5, 5, 10, c[2]);
@@ -152,7 +152,7 @@ function trousers(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function skirt(name: string, c: Ramp): SpriteDef {
+export function skirt(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(3, 1, 8, 2, c[0]);
     im.rect(3, 3, 8, 6, c[2]);
@@ -162,7 +162,7 @@ function skirt(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function mail(name: string, c: Ramp): SpriteDef {
+export function mail(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(3, 2, 8, 9, c[2]);
     im.rect(1, 2, 2, 5, c[2]);
@@ -173,7 +173,7 @@ function mail(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function ring(name: string, band: Ramp, gem: Ramp): SpriteDef {
+export function ring(name: string, band: Ramp, gem: Ramp): SpriteDef {
   return icon(name, (im) => {
     disc(im, 6, 7, 3, band);
     im.rect(5, 6, 7, 8, null);
@@ -181,7 +181,7 @@ function ring(name: string, band: Ramp, gem: Ramp): SpriteDef {
   });
 }
 
-function amulet(name: string, chain: Ramp, stone: Ramp): SpriteDef {
+export function amulet(name: string, chain: Ramp, stone: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 3, 1, 5, 5, chain[2]);
     line(im, 9, 1, 7, 5, chain[2]);
@@ -190,7 +190,7 @@ function amulet(name: string, chain: Ramp, stone: Ramp): SpriteDef {
   });
 }
 
-function charm(name: string, c: Ramp): SpriteDef {
+export function charm(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 6, 0, 6, 2, c[1]);
     disc(im, 6, 6, 3, c);
@@ -198,7 +198,7 @@ function charm(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function belt(name: string, c: Ramp): SpriteDef {
+export function belt(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(1, 4, 10, 7, c[2]);
     im.rect(1, 4, 10, 4, c[3]);
@@ -208,7 +208,7 @@ function belt(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function pick(name: string, head: Ramp, grip?: Ramp): SpriteDef {
+export function pick(name: string, head: Ramp, grip?: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 3, 10, 8, 3, grip ? grip[2] : WOOD[2]);
     line(im, 4, 10, 9, 3, grip ? grip[1] : WOOD[1]);
@@ -220,7 +220,7 @@ function pick(name: string, head: Ramp, grip?: Ramp): SpriteDef {
   });
 }
 
-function axe(name: string, head: Ramp): SpriteDef {
+export function axe(name: string, head: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 2, 10, 8, 2, WOOD[2]);
     line(im, 3, 10, 9, 2, WOOD[1]);
@@ -231,7 +231,7 @@ function axe(name: string, head: Ramp): SpriteDef {
   });
 }
 
-function sickle(name: string, blade: Ramp, grip?: Ramp): SpriteDef {
+export function sickle(name: string, blade: Ramp, grip?: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 2, 10, 5, 6, grip ? grip[2] : WOOD[2]);
     line(im, 3, 10, 6, 6, grip ? grip[1] : WOOD[1]);
@@ -242,7 +242,7 @@ function sickle(name: string, blade: Ramp, grip?: Ramp): SpriteDef {
   });
 }
 
-function rod(name: string, c: Ramp): SpriteDef {
+export function rod(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 1, 10, 9, 1, c[2]);
     line(im, 2, 10, 10, 1, c[1]);
@@ -252,7 +252,7 @@ function rod(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function hammer(name: string, head: Ramp): SpriteDef {
+export function hammer(name: string, head: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 3, 10, 8, 4, WOOD[2]);
     line(im, 4, 10, 9, 4, WOOD[1]);
@@ -274,7 +274,7 @@ function ore(name: string, vein: Ramp): SpriteDef {
   });
 }
 
-function ingot(name: string, c: Ramp): SpriteDef {
+export function ingot(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(1, 5, 10, 8, c[2]);
     im.rect(2, 4, 9, 4, c[3]);
@@ -284,7 +284,7 @@ function ingot(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function log(name: string, bark: Ramp, wood: Ramp): SpriteDef {
+export function log(name: string, bark: Ramp, wood: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 4, 8, 9, bark[2]);
     im.rect(2, 4, 8, 4, bark[3]);
@@ -294,7 +294,7 @@ function log(name: string, bark: Ramp, wood: Ramp): SpriteDef {
   });
 }
 
-function plank(name: string, c: Ramp): SpriteDef {
+export function plank(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(1, 3, 10, 5, c[2]);
     im.rect(1, 6, 10, 8, c[1]);
@@ -304,14 +304,14 @@ function plank(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function fiber(name: string, c: Ramp): SpriteDef {
+export function fiber(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     for (let i = 0; i < 4; i++) line(im, 2 + i * 2, 10, 3 + i * 2, 2, c[2 + (i % 2)] as number);
     line(im, 1, 6, 10, 6, c[1]);
   });
 }
 
-function cloth(name: string, c: Ramp): SpriteDef {
+export function cloth(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 2, 9, 9, c[2]);
     im.rect(2, 2, 9, 2, c[3]);
@@ -321,7 +321,7 @@ function cloth(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function bottle(name: string, liquid: Ramp, cork = true): SpriteDef {
+export function bottle(name: string, liquid: Ramp, cork = true): SpriteDef {
   return icon(name, (im) => {
     if (cork) im.rect(5, 1, 6, 2, WOOD[2]);
     im.rect(5, 3, 6, 4, STONE[3]);
@@ -332,7 +332,7 @@ function bottle(name: string, liquid: Ramp, cork = true): SpriteDef {
   });
 }
 
-function orb(name: string, c: Ramp): SpriteDef {
+export function orb(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     disc(im, 6, 6, 4, c);
     im.set(4, 4, c[3]);
@@ -341,7 +341,7 @@ function orb(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function dust(name: string, c: Ramp): SpriteDef {
+export function dust(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(3, 7, 8, 9, c[2]);
     im.rect(4, 5, 7, 6, c[2]);
@@ -351,7 +351,7 @@ function dust(name: string, c: Ramp): SpriteDef {
   });
 }
 
-function gem(name: string, c: Ramp): SpriteDef {
+export function gem(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(4, 3, 7, 3, c[3]);
     im.rect(2, 4, 9, 6, c[2]);
@@ -372,7 +372,7 @@ const GARNET: Ramp = [20, 40, 21, 42];
 const OPAL: Ramp = [21, 22, 26, 23];
 
 /** A rough chunk of ore with a vein across it (`thick` for the heavier tier 4 seam). */
-function chunkOre(name: string, rock: Ramp, vein: Ramp, thick = false): SpriteDef {
+export function chunkOre(name: string, rock: Ramp, vein: Ramp, thick = false): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 4, 9, 9, rock[2]);
     im.rect(3, 3, 7, 3, rock[3]);
@@ -386,7 +386,7 @@ function chunkOre(name: string, rock: Ramp, vein: Ramp, thick = false): SpriteDe
 }
 
 /** A sword with a crossguard of its own color, so a tier 3 or 4 blade reads at a glance. */
-function swordGuarded(name: string, blade: Ramp, guard: Ramp): SpriteDef {
+export function swordGuarded(name: string, blade: Ramp, guard: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 10, 1, 4, 7, blade[2]);
     line(im, 11, 2, 5, 8, blade[1]);
@@ -398,7 +398,7 @@ function swordGuarded(name: string, blade: Ramp, guard: Ramp): SpriteDef {
 }
 
 /** A maul: a haft and a block head (POW-M8-09 part A tier lines). */
-function maulIcon(name: string, haft: Ramp, head: Ramp): SpriteDef {
+export function maulIcon(name: string, haft: Ramp, head: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 3, 10, 8, 4, haft[2]);
     line(im, 4, 10, 9, 4, haft[1]);
@@ -408,7 +408,7 @@ function maulIcon(name: string, haft: Ramp, head: Ramp): SpriteDef {
   });
 }
 
-function bowIcon(name: string, wood: Ramp, string: number): SpriteDef {
+export function bowIcon(name: string, wood: Ramp, string: number): SpriteDef {
   return icon(name, (im) => {
     line(im, 5, 0, 9, 5, wood[2]);
     line(im, 9, 5, 5, 11, wood[2]);
@@ -417,7 +417,7 @@ function bowIcon(name: string, wood: Ramp, string: number): SpriteDef {
   });
 }
 
-function wrapsIcon(name: string, c: Ramp): SpriteDef {
+export function wrapsIcon(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 4, 9, 8, c[2]);
     im.rect(2, 4, 9, 5, c[3]);
@@ -429,7 +429,7 @@ function wrapsIcon(name: string, c: Ramp): SpriteDef {
 }
 
 /** A deep essence: the orb in a stoppered round flask. */
-function deepEssence(name: string, c: Ramp): SpriteDef {
+export function deepEssence(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(5, 0, 6, 1, WOOD[2]);
     im.rect(5, 2, 6, 2, STONE[3]);
@@ -440,7 +440,7 @@ function deepEssence(name: string, c: Ramp): SpriteDef {
 }
 
 /** A true essence: a cut crystal of it, with a spark at the top. */
-function trueEssence(name: string, c: Ramp): SpriteDef {
+export function trueEssence(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     for (let y = 1; y <= 10; y++) {
       const half = y <= 5 ? y - 1 : 10 - y;

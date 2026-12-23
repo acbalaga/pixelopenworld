@@ -223,8 +223,9 @@ describe('status framework: the same rules for the avatar and for creatures', ()
   });
 
   it('every status has its own icon and its own rule', () => {
+    // POW-M9-10A added Elixir.
     // POW-M8-09B added Bleeding and five timed effects of the third technique band (15 before).
-    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(21);
+    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(22);
     for (const id of IDS) expect(STATUS_PRIORITY).toContain(id);
   });
 });

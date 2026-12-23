@@ -171,7 +171,9 @@ const craftResults = Object.values(RECIPES)
       !r.enchant &&
       r.result !== '' &&
       !FURNITURE_RESULTS.has(r.result) &&
-      !GOLEM_PARTS.has(r.result),
+      !GOLEM_PARTS.has(r.result) &&
+      // Nor do they know of tier 5 and 6 goods before those regions are found (POW-M9-10A).
+      r.tier < 5,
   )
   .map((r) => ({ item: r.result, craft: `skill.${r.craft}` }));
 const gatherItems = Object.values(NODES).flatMap((n) =>

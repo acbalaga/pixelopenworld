@@ -30,6 +30,14 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
     step: 'timing',
     workAnim: 'work_swing',
   },
+  // The great hearth of Highhearth, where froststeel is worked (POW-M9-10A). Its place in the world
+  // comes with Frostspine.
+  'fixture.great_hearth': {
+    kind: 'fixture.great_hearth',
+    craft: 'smithing',
+    step: 'hold',
+    workAnim: 'work_swing',
+  },
   'fixture.workbench': {
     kind: 'fixture.workbench',
     craft: 'woodworking',

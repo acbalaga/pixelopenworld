@@ -207,6 +207,8 @@ export interface PowDevApi {
   travelerFight(creatureId: string): string | null;
   /** Puts items in the bag, as if gathered. */
   giveItem(item: string, qty: number, q?: 0 | 1 | 2 | 3, dur?: number): void;
+  /** Uses an item from the bag, as its Use button does. For screenshots of elixirs and bombs. */
+  useItem(item: string): void;
   /** Pays XP to a skill, as if earned. For screenshots and checks of the Skills tab. */
   giveXp(skill: string, amount: number): void;
   /** Gives an item if the bag lacks it and wears it. For screenshots of weapons and shields. */
@@ -546,6 +548,11 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       if (dur !== undefined)
         for (const s of inv.slots) if (s?.item === item && s.q === (q || undefined)) s.dur = dur;
       madeItems(state, 'seed', item, qty);
+    },
+    useItem(item) {
+      const slot =
+        getComp(state.entities, who, 'inventory')?.slots.findIndex((s) => s?.item === item) ?? -1;
+      if (slot >= 0) command({ type: 'use', slot });
     },
     wear(item) {
       const inv = getComp(state.entities, who, 'inventory');
