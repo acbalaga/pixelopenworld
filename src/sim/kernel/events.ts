@@ -562,7 +562,7 @@ export type SimEvent =
     }
   | { type: 'boughtBack'; who: number; item: string; qty: number; coin: number }
   | { type: 'mended'; who: number; item: string; coin: number }
-  /** One exchange of a haggle. `result` is the shopkeeper's answer; `price` is what stands. */
+  /** One exchange of a haggle. `result` is the shopkeeper's answer; `price` is the sum that stands. */
   | {
       type: 'haggleStep';
       who: number;
@@ -579,8 +579,11 @@ export type SimEvent =
       item: string;
       price: number;
       won: boolean;
-      /** The shopkeeper ended it: the price stands and the item is closed until dawn. */
+      /** The shopkeeper ended it: the price stands and the lot's items are closed until dawn. */
       refused: boolean;
+      /** Units and different items in the lot. */
+      units: number;
+      kinds: number;
     }
   /** A haggle closed at a better price than the opening one. Pays Bartering XP. */
   | { type: 'haggleWon'; who: number; shop: string; item: string; price: number }

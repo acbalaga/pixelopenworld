@@ -22,7 +22,7 @@ export interface TradeRow {
   first?: number;
   /** Set when it cannot be traded now: the words the foot says when it is tapped. */
   blocked?: string;
-  /** Buttons in the opened row, such as Haggle and Keep. A blocked row with some still opens. */
+  /** Buttons in the opened row, such as Keep. A blocked row with some still opens. */
   extras?: () => HTMLElement[];
 }
 
@@ -60,6 +60,11 @@ export function tradeList(o: {
   empty: string;
   /** Shown while the basket is empty, beside the main button (Undo). */
   aside?: { label: string; run: () => void } | null;
+  /**
+   * A second way to trade the basket, beside the sum (Haggle). `why` says what is in the way, asked
+   * on every change of the basket: the button then dims, and a tap says so.
+   */
+  deal?: { label: string; icon: HTMLElement; why: () => string; run: () => void } | undefined;
   onGo: () => void;
 }): TradeList {
   const list = el('ul', 'pow-trade-list');
@@ -74,7 +79,13 @@ export function tradeList(o: {
   go.type = 'button';
   go.dataset.key = 'trade-go';
   put(buttons, side, go);
-  put(foot, line, buttons);
+  const deal = o.deal ? el('button', 'pow-button pow-trade-deal') : null;
+  if (deal && o.deal) {
+    deal.type = 'button';
+    deal.dataset.key = 'trade-deal';
+    put(deal, o.deal.icon, el('span', '', o.deal.label));
+  }
+  put(foot, put(el('div', 'pow-trade-sum'), line, deal), buttons);
 
   let message = o.message ?? '';
   let open: string | null = null;
@@ -93,6 +104,10 @@ export function tradeList(o: {
     const aside = units > 0 ? S.trade.clear : o.aside?.label;
     side.hidden = !aside;
     side.textContent = aside ?? '';
+    if (deal && o.deal) {
+      deal.hidden = units === 0;
+      deal.setAttribute('aria-disabled', String(units > 0 && o.deal.why() !== ''));
+    }
   };
   /** Draws the opened part of a row, or takes it away. */
   const syncRow = (key: string): void => {
@@ -217,6 +232,12 @@ export function tradeList(o: {
     syncFoot();
   });
   go.addEventListener('click', () => o.onGo());
+  deal?.addEventListener('click', () => {
+    const why = o.deal?.why() ?? '';
+    if (why === '') return o.deal?.run();
+    message = why;
+    syncFoot();
+  });
   syncFoot();
   return {
     list,

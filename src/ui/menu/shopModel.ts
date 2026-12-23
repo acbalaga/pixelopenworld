@@ -9,14 +9,17 @@ import { quiverOf, roomFor } from '../../sim/quiver';
 import { wantedItems } from '../../sim/requestLog';
 import { addStack, sameStack, stackSize } from '../../sim/stacks';
 import type { ItemStack, SimState } from '../../sim/state';
+import { lotReach } from '../../sim/lot';
 import {
   keeper,
+  lotLines,
   mendCost,
   openBuy,
   openSell,
   payable,
   shopPurse,
   shopTakes,
+  type LotAsk,
 } from '../../sim/trade';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { itemName } from './recipeModel';
@@ -187,6 +190,33 @@ export function sellCommands(
     }
   }
   return out;
+}
+
+/** The lot to haggle over for a basket to sell: one line a slot. */
+export const sellLot = (rows: readonly SellRow[], basket: Basket): LotAsk[] => {
+  const by = new Map<number, number>();
+  for (const c of sellCommands('', rows, basket)) by.set(c.slot, (by.get(c.slot) ?? 0) + c.qty);
+  return [...by].map(([slot, qty]) => ({ slot, qty }));
+};
+
+/** The lot to haggle over for a basket to buy. */
+export const buyLot = (basket: Basket): LotAsk[] =>
+  [...basket].filter(([, qty]) => qty > 0).map(([item, qty]) => ({ item, qty }));
+
+/** Why there is nothing to haggle over in a lot, or null: `cheap` is a price with no room in it. */
+export function haggleStop(
+  state: SimState,
+  who: number,
+  shopId: string,
+  dir: 'buy' | 'sell',
+  lot: readonly LotAsk[],
+): 'locked' | 'cheap' | 'purse' | null {
+  const lines = lotLines(state, who, shopId, dir, lot);
+  // Anything else that is wrong with the basket is for the sim to say.
+  if (typeof lines === 'string') return null;
+  if (!lines.some((l) => l.moves)) return 'locked';
+  if (lotReach(dir, lines) === 0) return 'cheap';
+  return dir === 'sell' && lotReach(dir, lines, shopPurse(state, shopId)) === 0 ? 'purse' : null;
 }
 
 /** The commands that take back the last `count` stacks sold here, newest first. Empty if they are gone. */

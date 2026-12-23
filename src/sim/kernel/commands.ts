@@ -239,7 +239,10 @@ export type Command =
   | { type: 'travel'; stone: string }
   /** Remove a note by id. */
   | { type: 'noteRemove'; id: number }
-  /** One step of a haggle (M3-10). `start` needs `item` and `dir`, and `slot` for a sale. */
+  /**
+   * One step of a haggle (M3-10). `start` needs `dir`, and `item` for a purchase or `slot` for a
+   * sale. For more than one piece it takes `lot` in their place (POW-M8-28): one line per item or slot.
+   */
   | {
       type: 'haggle';
       shop: string;
@@ -247,7 +250,11 @@ export type Command =
       item?: string;
       dir?: 'buy' | 'sell';
       slot?: number;
+      lot?: { item?: string; slot?: number; qty: number }[];
     };
+
+/** The most lines one haggle takes. The largest Bag has fewer slots. */
+export const HAGGLE_LINES_MAX = 256;
 
 /**
  * A note's text as the sim keeps it: whitespace collapsed, ends trimmed, at most `maxLength`
@@ -927,9 +934,23 @@ export function validateCommand(raw: unknown): Validated {
       if (r.step === 'start') {
         if (r.dir !== 'buy' && r.dir !== 'sell') return { ok: false, reason: 'bad direction' };
         cmd.dir = r.dir;
-        if (r.dir === 'buy') {
-          if (typeof r.item !== 'string' || !/^item\.[a-z0-9_]{1,40}$/.test(r.item))
-            return { ok: false, reason: 'bad item' };
+        const isItem = (x: unknown): x is string =>
+          typeof x === 'string' && /^item\.[a-z0-9_]{1,40}$/.test(x);
+        if (r.lot !== undefined) {
+          if (!Array.isArray(r.lot) || r.lot.length < 1 || r.lot.length > HAGGLE_LINES_MAX)
+            return { ok: false, reason: 'bad lot' };
+          cmd.lot = [];
+          for (const raw of r.lot as unknown[]) {
+            const l = (raw ?? {}) as Record<string, unknown>;
+            if (!Number.isInteger(l.qty) || (l.qty as number) < 1 || (l.qty as number) > 999)
+              return { ok: false, reason: 'bad lot' };
+            const qty = l.qty as number;
+            if (r.dir === 'buy' && isItem(l.item)) cmd.lot.push({ item: l.item, qty });
+            else if (r.dir === 'sell' && small(l.slot)) cmd.lot.push({ slot: l.slot, qty });
+            else return { ok: false, reason: 'bad lot' };
+          }
+        } else if (r.dir === 'buy') {
+          if (!isItem(r.item)) return { ok: false, reason: 'bad item' };
           cmd.item = r.item;
         } else {
           if (!small(r.slot)) return { ok: false, reason: 'bad slot' };

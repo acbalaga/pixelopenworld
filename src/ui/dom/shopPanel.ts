@@ -11,18 +11,21 @@ import { gearStats, newStack } from '../../sim/items';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { Haggle, SimState } from '../../sim/state';
-import { haggleOf, payable, shopPurse } from '../../sim/trade';
+import { haggleAsk, haggleLot, haggleOf, lotPay, shopPurse, type LotAsk } from '../../sim/trade';
 import { effectLines, usedInLine } from '../menu/model';
 import { itemName } from '../menu/recipeModel';
 import {
   buyCommands,
   buyLimit,
+  buyLot,
   buyRows,
   buyTotal,
+  haggleStop,
   keepId,
   mendAll,
   mendRows,
   sellCommands,
+  sellLot,
   sellMax,
   sellPick,
   sellRows,
@@ -94,6 +97,8 @@ export class ShopPanel {
   private show: SellShow = 'all';
   /** Answers still to come for the basket just sent, and what they add up to so far. */
   private deal = { left: 0, units: 0, coin: 0, kinds: 0 };
+  /** What changed hands in the haggle now closing, or null when none is open. */
+  private struck: { units: number; coin: number; stacks: number } | null = null;
   /** How many of the last stacks sold here the Undo button takes back. */
   private undo = 0;
   private view: TradeList | null = null;
@@ -148,6 +153,13 @@ export class ShopPanel {
   }
 
   onEvent(e: SimEvent): void {
+    // A lot that was haggled over comes in pieces. They are told as one deal when it closes.
+    if (this.struck && (e.type === 'bought' || e.type === 'sold')) {
+      this.struck.units += e.qty;
+      this.struck.coin += e.coin;
+      this.struck.stacks++;
+      return;
+    }
     switch (e.type) {
       case 'bought':
         this.tally(e, S.shop.bought, S.shop.boughtMany);
@@ -155,8 +167,7 @@ export class ShopPanel {
         break;
       case 'sold':
         this.tally(e, S.shop.sold, S.shop.soldMany);
-        // A haggled piece is a deal of its own; a basket's stacks add up.
-        this.undo = e.haggled ? 1 : this.undo + 1;
+        this.undo++;
         break;
       case 'boughtBack':
         this.tally(e, S.shop.boughtBack, S.shop.tookBack);
@@ -170,24 +181,48 @@ export class ShopPanel {
         this.msg = fill(S.shop.denied[e.reason], { name: this.keeperName });
         break;
       case 'haggleStep':
-        if (e.result === 'open') this.msg = '';
-        this.haggleNote = fill(S.shop.haggle.says[e.result], { n: n(e.price) });
+        if (e.result === 'open') {
+          this.msg = '';
+          this.struck = { units: 0, coin: 0, stacks: 0 };
+        }
+        this.haggleNote = fill(S.shop.haggle.says[e.result], { n: n(this.paid(e.price)) });
         break;
       case 'haggleEnded':
         this.haggleNote = '';
-        // A walk away or a purchase that failed has its own message, or none.
-        if (e.won)
-          this.msg = fill(this.tab === 'sell' ? S.shop.haggle.wonSell : S.shop.haggle.won, {
-            item: itemName(e.item),
-            n: n(e.price),
-          });
-        else if (e.refused) this.msg = S.shop.haggle.lost;
+        this.closeDeal(e);
         break;
       default:
         return;
     }
     // A basket is answered in one tick, so it is drawn once, with its last answer.
     if (this.deal.left === 0) this.render();
+  }
+
+  /** Says how a haggle ended. The basket stays, unless its things have changed hands. */
+  private closeDeal(e: Extract<SimEvent, { type: 'haggleEnded' }>): void {
+    const got = this.struck;
+    this.struck = null;
+    if (!got || got.units === 0) {
+      // A walk away or a deal that failed has its own message, or none.
+      if (e.refused) this.msg = e.kinds > 1 ? S.shop.haggle.lostMany : S.shop.haggle.lost;
+      return;
+    }
+    const selling = this.tab === 'sell';
+    const H = S.shop.haggle;
+    const one = e.won ? (selling ? H.wonSell : H.won) : selling ? S.shop.sold : S.shop.bought;
+    const many = e.won
+      ? selling
+        ? H.wonSellMany
+        : H.wonMany
+      : selling
+        ? S.shop.soldMany
+        : S.shop.boughtMany;
+    this.msg =
+      e.kinds === 1
+        ? fill(one, { item: itemName(e.item), qty: n(got.units), n: n(got.coin) })
+        : fill(many, { n: n(got.units), coin: n(got.coin) });
+    this.undo = selling ? got.stacks : 0;
+    this.basket.clear();
   }
 
   /** Draws the shop again, unless an answer that draws it is on its way. */
@@ -213,13 +248,24 @@ export class ShopPanel {
     return b;
   }
 
-  private haggleButton(start: Extract<Command, { type: 'haggle' }>, item: string): HTMLElement {
-    const b = this.button('', 'haggle', () => this.deps.send(start));
-    b.classList.add('pow-icon-button');
-    b.appendChild(this.icon('ui.icon_haggle'));
-    b.title = S.shop.haggle.button;
-    b.setAttribute('aria-label', `${S.shop.haggle.button} ${itemName(item)}`);
-    return b;
+  /** The Haggle button beside the sum: one haggle over everything in the basket. */
+  private haggleDeal(
+    dir: 'buy' | 'sell',
+    lot: () => LotAsk[],
+  ): Parameters<typeof tradeList>[0]['deal'] {
+    return {
+      label: S.shop.haggle.button,
+      icon: this.icon('ui.icon_haggle'),
+      why: () => {
+        const { state, who } = this.deps.read();
+        const stop = haggleStop(state, who, this.shopId, dir, lot());
+        if (stop === null) return '';
+        const words = stop === 'cheap' ? S.shop.haggle.cheap[dir] : S.shop.haggle.stop[stop];
+        return fill(words, { name: this.keeperName });
+      },
+      run: () =>
+        this.deps.send({ type: 'haggle', shop: this.shopId, step: 'start', dir, lot: lot() }),
+    };
   }
 
   /** What a thing on the shelf is and does, and for gear how it compares with what is worn. */
@@ -260,16 +306,7 @@ export class ShopPanel {
         : r.each > coin
           ? { blocked: S.trade.noCoin }
           : {}),
-      ...(r.left > 0 && r.each <= coin && !r.locked
-        ? {
-            extras: () => [
-              this.haggleButton(
-                { type: 'haggle', shop: this.shopId, step: 'start', item: r.key, dir: 'buy' },
-                r.key,
-              ),
-            ],
-          }
-        : {}),
+      ...(r.locked ? { note: S.shop.denied.locked } : {}),
     });
     return tradeList({
       rows: rows.map(row),
@@ -288,6 +325,7 @@ export class ShopPanel {
       hint: S.shop.buyHint,
       message: this.msg,
       empty: S.shop.denied.stock,
+      deal: this.haggleDeal('buy', () => buyLot(this.basket)),
       onGo: () => this.trade(buyCommands(this.shopId, this.basket)),
     });
   }
@@ -304,7 +342,11 @@ export class ShopPanel {
     const row = (r: SellRow): TradeRow => {
       const id = keepId(r.item, r.q);
       const uses = usedInLine(state, who, r.item);
-      const note = r.kept ? S.trade.kept : warnings(r);
+      const note = r.kept
+        ? S.trade.kept
+        : [warnings(r), k?.locked.includes(r.item) ? S.shop.denied.locked : '']
+            .filter(Boolean)
+            .join(' ');
       return {
         key: r.key,
         icon: this.itemIcon(r.item),
@@ -317,20 +359,6 @@ export class ShopPanel {
         ...(uses ? { detail: uses } : {}),
         ...(r.kept ? { blocked: S.trade.keptHint } : {}),
         extras: () => [
-          ...(r.kept || k?.locked.includes(r.item)
-            ? []
-            : [
-                this.haggleButton(
-                  {
-                    type: 'haggle',
-                    shop: this.shopId,
-                    step: 'start',
-                    dir: 'sell',
-                    slot: r.slots[0]!.slot,
-                  },
-                  r.item,
-                ),
-              ]),
           ...(prefs
             ? [
                 this.button(r.kept ? S.trade.letGo : S.trade.keep, 'keep', () => {
@@ -377,6 +405,7 @@ export class ShopPanel {
         : all.length > 0
           ? S.shop.noneShown
           : S.shop.nothingToSell,
+      deal: this.haggleDeal('sell', () => sellLot(rows, this.basket)),
       aside:
         undoCommands(state, this.shopId, this.undo).length > 0
           ? {
@@ -589,49 +618,59 @@ export class ShopPanel {
     (same ?? (list.querySelector('button') as HTMLElement | null))?.focus({ preventScroll: true });
   }
 
-  /** What the price standing comes to for the avatar: the Haggler Path takes its share off a buy. */
-  private pay(h: Haggle): number {
+  /** What a sum for the lot comes to for the avatar: on a buy, their own discounts come off. */
+  private paid(sum: number): number {
     const { state, who } = this.deps.read();
-    return h.dir === 'buy' ? payable(state, who, h.cur, h.shop) : h.cur;
+    const h = haggleOf(state, who);
+    return h ? lotPay(state, who, h.shop, h.dir, haggleLot(state, who), sum) : sum;
   }
 
-  /** The haggle panel: the price standing, the exchanges left, and the four choices. */
+  /** The haggle panel: the sum standing, the exchanges left, and the four choices. */
   private haggle(h: Haggle, firmness: number): HTMLElement {
+    const H = S.shop.haggle;
+    const { state, who } = this.deps.read();
+    const lot = haggleLot(state, who);
+    const units = lot.reduce((sum, l) => sum + l.qty, 0);
+    const buying = h.dir === 'buy';
+    const mixed = lot.some((l) => l.item !== h.item);
+    const what = mixed
+      ? fill(H.things, { n: n(units) })
+      : units > 1
+        ? `${n(units)} ${itemName(h.item)}`
+        : itemName(h.item);
     const box = el('section', 'pow-haggle');
     put(
       box,
-      el(
-        'h3',
-        'pow-haggle-title',
-        fill(h.dir === 'buy' ? S.shop.haggle.titleBuy : S.shop.haggle.titleSell, {
-          item: itemName(h.item),
-        }),
-      ),
-      el('p', 'pow-haggle-price', fill(S.shop.haggle.standing, { n: n(this.pay(h)) })),
-      el(
-        'p',
-        'pow-hint',
-        fill(S.shop.haggle.rounds, { n: n(h.rounds - h.round), max: n(h.rounds) }),
-      ),
+      el('h3', 'pow-haggle-title', fill(buying ? H.titleBuy : H.titleSell, { item: what })),
+      el('p', 'pow-haggle-price', fill(H.standing, { n: n(this.paid(h.cur)) })),
+      el('p', 'pow-hint', fill(H.rounds, { n: n(h.rounds - h.round), max: n(h.rounds) })),
       el('p', 'pow-haggle-says', this.haggleNote ? `${this.keeperName}: ${this.haggleNote}` : ''),
     );
-    const { state, who } = this.deps.read();
     const pts = state.entities.comps.skills[who]?.points['skill.bartering'] ?? 0;
-    const btn = (label: string, step: 'low' | 'fair' | 'accept' | 'cancel', hint = ''): void => {
-      const b = this.button(hint ? `${label} (${hint})` : label, `haggle-${step}`, () =>
+    const btn = (label: string, step: 'low' | 'fair' | 'accept' | 'cancel'): void => {
+      const b = this.button(label, `haggle-${step}`, () =>
         this.deps.send({ type: 'haggle', shop: h.shop, step }),
       );
       b.classList.add('pow-choice');
       box.appendChild(b);
     };
-    const chance = (kind: 'low' | 'fair'): string =>
-      fill(S.shop.haggle.chance, { n: n(acceptChance(kind, pts, firmness)) });
+    const offer = (kind: 'low' | 'fair'): void => {
+      const ask = haggleAsk(state, who, kind);
+      // An offer no better than what stands would only take it, and there is a button for that.
+      if (buying ? ask >= h.cur : ask <= h.cur) return;
+      const chance = acceptChance(kind, pts, firmness);
+      btn(fill(buying ? H[kind] : H.sell[kind], { n: n(this.paid(ask)), p: n(chance) }), kind);
+    };
+    const left = box.childElementCount;
     if (h.round < h.rounds) {
-      btn(S.shop.haggle.low, 'low', chance('low'));
-      btn(S.shop.haggle.fair, 'fair', chance('fair'));
+      offer('low');
+      offer('fair');
     }
-    btn(fill(S.shop.haggle.accept, { n: n(this.pay(h)) }), 'accept');
-    btn(S.shop.haggle.walk, 'cancel');
+    if (box.childElementCount > left) {
+      put(box, el('p', 'pow-hint', fill(mixed ? H.riskMany : H.risk, { name: this.keeperName })));
+    }
+    btn(fill(H.accept, { n: n(this.paid(h.cur)) }), 'accept');
+    btn(H.walk, 'cancel');
     return box;
   }
 }

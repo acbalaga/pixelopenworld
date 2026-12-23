@@ -61,6 +61,12 @@ test('shopkeeper: dialogue sheet, then the shop refuses a purchase with no coin'
   await shop.getByRole('button', { name: /^Bread/ }).click();
   await expectThumbSized(shop.locator('button:visible'));
   await shot(page, 'talk-shop-picked');
+  // Haggling is over what is picked. Walking away leaves it picked.
+  await shop.getByRole('button', { name: 'Haggle' }).click();
+  await expect(shop.locator('.pow-haggle-title')).toHaveText('Haggling over Bread');
+  await expectThumbSized(shop.locator('button:visible'));
+  await shot(page, 'talk-shop-haggle');
+  await shop.getByRole('button', { name: 'Walk away' }).click();
   await shop.getByRole('button', { name: /^Sell 1 for/ }).click();
   await expect(shop.locator('.pow-trade-say')).toContainText('Sold');
   expect(await shop.locator('.pow-shop-coin').innerText()).not.toBe(coinBefore);

@@ -3772,6 +3772,29 @@ body {
   padding-top: 6px;
   border-top: 2px solid var(--ui-line);
 }
+.pow-trade-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pow-trade-sum > .pow-trade-say {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pow-trade-deal {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 calc(var(--px) * 3);
+}
+.pow-trade-deal[hidden] {
+  display: none;
+}
+.pow-trade-deal[aria-disabled='true'] {
+  opacity: 0.6;
+}
 /* Two lines are kept for the sum, so the buttons do not move under a thumb as it changes. */
 .pow-trade-say {
   min-height: 2.6em;
