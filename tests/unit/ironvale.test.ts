@@ -165,6 +165,8 @@ describe('the Ironvale spec (POW-M8-07 part A)', () => {
           expect(roomAt(o.x, o.y, 'ironvale')?.mine, `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
       } else if (o.kind.startsWith('spawner.'))
         expect(SPAWNERS[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+      // Lore slots are markers, checked in ironvalePlaces.test.ts (POW-M8-08 part C2).
+      else if (o.kind.startsWith('marker.')) continue;
       // The people of part C1 stand in the spec too.
       else if (o.kind.startsWith('npc.'))
         expect(NPCS[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();

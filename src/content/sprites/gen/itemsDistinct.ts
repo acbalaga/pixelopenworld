@@ -642,6 +642,27 @@ export const DISTINCT_ICONS: readonly SpriteDef[] = [
     im.set(5, 5, 46);
     im.set(6, 5, 47);
   }),
+  icon('canary_pin', (im) => {
+    disc(im, 5, 5, 3, GOLD);
+    im.rect(8, 4, 9, 5, GOLD[3]);
+    im.set(9, 5, FIRE[2]);
+    im.set(6, 4, 1);
+    im.rect(2, 6, 3, 7, GOLD[1]);
+    line(im, 4, 9, 7, 9, METAL[2]);
+  }),
+  icon('gilt_cart_plate', (im) => {
+    im.rect(1, 3, 10, 8, GOLD[2]);
+    im.rect(1, 3, 10, 3, GOLD[3]);
+    im.rect(1, 8, 10, 8, GOLD[1]);
+    line(im, 3, 6, 8, 6, WOOD[1]);
+    im.set(2, 4, METAL[3]);
+    im.set(9, 4, METAL[3]);
+  }),
+  icon('miners_tag', (im) => {
+    line(im, 5, 0, 5, 3, WOOD[2]);
+    disc(im, 5, 6, 3, METAL);
+    im.rect(4, 6, 6, 6, METAL[0]);
+  }),
   icon('wayfarers_cloak', (im) => {
     disc(im, 5.5 | 0, 3, 2, WATER);
     for (let y = 4; y <= 10; y++) {

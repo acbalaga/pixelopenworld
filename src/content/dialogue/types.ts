@@ -119,4 +119,9 @@ export interface ShopDef {
   firmness: number;
   /** The shop mends gear for coin. */
   repairs?: true;
+  /**
+   * An assay office (POW-M8-08 part C2): buys only the ores of `ASSAY`, by grade, sells nothing,
+   * and pays to ledger entry `assay`.
+   */
+  assay?: true;
 }

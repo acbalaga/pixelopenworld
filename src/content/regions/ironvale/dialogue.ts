@@ -1,15 +1,18 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withRequests } from '../../requests/authored';
 import { IRONVALE_TRIALS } from '../../skills/ironvaleTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { CLAIMS, claimRegion } from '../../world/claims';
 import { FRIEND_LIST } from './people/friendship';
+import { IV_EVERY } from './requests/authored';
+import { CANARY_FLAGS } from '../../pois/ironvaleSingularSites';
 
 /**
  * Ironvale's people as NPCs (POW-M8-08 part C1, regions/04-ironvale section 9): how each looks,
- * what they say on a first talk, the shops, and the Trial door of each Trial giver. Requests,
- * Threads and the assay office come with part C2. Text is in `STRINGS` below. No em dashes;
+ * what they say on a first talk, the shops, and the Trial door of each Trial giver. Part C2 adds
+ * their requests and Thread stages and the assay office. Text is in `STRINGS` below. No em dashes;
  * nothing here explains the hidden layer.
  */
 
@@ -79,6 +82,9 @@ export const NPCS: Readonly<Record<string, NpcDef>> = Object.fromEntries(
   LOOKS.map(([id, name, d]) => [`npc.${id}`, { id: `npc.${id}`, name, facing: 'down', doll: d }]),
 );
 
+/** Marta's purse, shared by her counter and the assay office (one purse per shopkeeper). */
+const MARTA_PURSE: ShopDef['purse'] = { start: 220, max: 360 };
+
 const shop = (
   npc: string,
   buys: ShopDef['buys'],
@@ -99,12 +105,12 @@ const shop = (
 });
 
 export const SHOPS: Readonly<Record<string, ShopDef>> = {
-  // Marta's counter on Assay Row: what a miner runs short of. The assay office is part C2.
+  // Marta's counter on Assay Row: what a miner runs short of.
   'shop.marta': shop(
     'marta',
     ['gear', 'food', 'materials', 'other'],
     40,
-    { start: 220, max: 360 },
+    MARTA_PURSE,
     [
       { item: 'item.trail_biscuit', max: 10 },
       { item: 'item.water_flask', max: 4 },
@@ -118,6 +124,18 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.hay', max: 6 },
     ],
   ),
+  // The assay office (POW-M8-08 part C2): Marta grades ore and buys it, and sells nothing. It
+  // shares her purse, so it is listed after her counter (the keeper's purse is the first shop's).
+  'shop.marta_assay': {
+    id: 'shop.marta_assay',
+    npc: 'npc.marta',
+    region: 'ironvale',
+    buys: [],
+    firmness: 50,
+    purse: MARTA_PURSE,
+    stock: [],
+    assay: true,
+  },
   // The great forge: the region's best smithy, tier 4 stock (section 4).
   'shop.brannoc': shop(
     'brannoc',
@@ -262,6 +280,8 @@ function base(): Record<string, Dialogue> {
     const choices: Choice[] = [];
     const shopId = SHOP_OF[npc];
     if (shopId) choices.push({ text: `dlg.${id}.c_shop`, next: null, do: [{ openShop: shopId }] });
+    if (npc === 'npc.marta')
+      choices.push({ text: 'dlg.marta.c_assay', next: null, do: [{ openShop: 'shop.marta_assay' }] });
 
     const tests = IRONVALE_TRIALS.filter((t) => t.giver === npc);
     if (tests.length > 0) {
@@ -290,6 +310,17 @@ function base(): Record<string, Dialogue> {
       choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
     }
     if (npc === GRETA) Object.assign(nodes, shaftNodes(choices));
+    // The Canary's Grave (POW-M8-08 part C2): offered only once the Singular's trigger has set its
+    // flag, and only until she has told it.
+    if (npc === 'npc.nan') {
+      choices.push({
+        text: 'dlg.nan.c_canary',
+        next: 'canary',
+        if: [{ flag: CANARY_FLAGS.story }, { flag: CANARY_FLAGS.told, not: true }],
+        do: [{ setFlag: CANARY_FLAGS.told }],
+      });
+      nodes['canary'] = { id: 'canary', text: 'dlg.nan.canary', next: null };
+    }
     choices.push({ text: 'dlg.c_bye', next: null });
     nodes['greet'] = { id: 'greet', text: `dlg.${id}.greet`, choices };
     out[npc] = { npc, entries: [{ node: 'greet' }], nodes };
@@ -297,7 +328,10 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(base(), FRIEND_LIST);
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
+  withRequests(base(), IV_EVERY),
+  FRIEND_LIST,
+);
 
 /** The words of the first talks and the shop doors. */
 export const STRINGS: Readonly<Record<string, string>> = {
@@ -335,6 +369,9 @@ export const STRINGS: Readonly<Record<string, string>> = {
     'Hot work, hot springs, hot tempers. Two of those I can help with. Keep your sleeves down near the pour.',
   'dlg.vintor.greet':
     'Iron holds a rune better than anything but stone, and it holds a grudge longer. Sit, if you can stand the hum.',
+  'dlg.nan.c_canary': 'Someone keeps the cairn behind the canteen.',
+  'dlg.nan.canary':
+    'That is the canary cairn. Five of us went down Copperbottom way the year the air went bad, and five tags never came up. We buried the bird instead. If you find the tags, ring the bell for them. Midnight, when the shift used to change.',
   'dlg.nan.greet':
     'Sit down, sit down. The stew is thin but it is warm. I went down these shafts before the props were new.',
   'dlg.bryn.greet':
@@ -344,6 +381,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.marta.greet':
     'Counter is open. If it shines, I can weigh it. If it does not, I can still sell you something for it.',
   'dlg.marta.c_shop': 'Show me the counter.',
+  'dlg.marta.c_assay': 'Grade my ore.',
   'dlg.jory.greet':
     'Every lever in the yard goes somewhere, and I know where. Mostly. Mind the rails when the bell rings.',
   'dlg.sulla.greet':

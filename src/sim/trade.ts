@@ -1,11 +1,13 @@
 import { findShop, shopTable } from '../content/registry';
 import { friendPrice, takeFreeMend } from './friendship';
+import { ASSAY } from '../content/balance/assay';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
 import { ITEMS } from '../content/items';
 import { EQUIP_SLOTS, type Quality } from '../content/items/types';
 import {
   acceptChance,
   answer,
+  assayPrice,
   buyPrice,
   haggleRounds,
   offerPrice,
@@ -75,6 +77,7 @@ const deny = (state: SimState, who: EntityId, reason: Denied): void =>
 export function shopTakes(shopId: string, item: string): boolean {
   const shop = findShop(shopId);
   const def = ITEMS[item];
+  if (shop?.assay) return !!def && ASSAY.ores.includes(item);
   return !!shop && !!def && item !== 'item.coin' && shop.buys.includes(def.bag);
 }
 
@@ -85,7 +88,10 @@ export function openBuy(shopId: string, item: string): number {
 
 /** The opening price the shop pays for one of this stack. */
 export function openSell(shopId: string, item: string, q: Quality = 0): number {
-  return sellPrice(item, q, findShop(shopId)?.region);
+  const shop = findShop(shopId);
+  // The assay office grades ore and pays by the grade (POW-M8-08 part C2).
+  if (shop?.assay) return assayPrice(item, q, shop.region);
+  return sellPrice(item, q, shop?.region);
 }
 
 const barteringPoints = (state: SimState, who: EntityId): number =>
@@ -186,7 +192,7 @@ function completeSell(
   stack.qty -= qty;
   if (stack.qty === 0) inv.slots[slot] = null;
   k.npc.purse -= each * qty;
-  earnCoin(state, who, each * qty, 'sale');
+  earnCoin(state, who, each * qty, findShop(shopId)?.assay ? 'assay' : 'sale');
   noteSale(state, who, findShop(shopId)?.region ?? '', each * qty);
   soldItems(state, item, qty);
   // The last stacks sold stay behind the counter until the next restock.

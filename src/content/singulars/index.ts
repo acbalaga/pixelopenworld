@@ -1,4 +1,12 @@
 import type { SingularDef } from './types';
+import {
+  CANARY_FLAGS,
+  IV_CANARY_CAIRN,
+  IV_HIDDEN_SWITCH,
+  IV_JUNCTIONS,
+  IV_MINERS_TAG,
+  IV_SHIFT_BELL,
+} from '../pois/ironvaleSingularSites';
 
 export type { SingularDef, SingularStep, SingularPred, SingularEffect } from './types';
 
@@ -107,6 +115,70 @@ const SALTREACH_SINGULARS: SingularDef[] = [
   },
 ];
 
+/**
+ * Ironvale's Singulars (POW-M8-08 part C2, regions/04-ironvale section 11). None is posted, hinted
+ * or marked. Two are here; the Cold Forge's three lost tongs lie in Number Nine and the Forge of
+ * Ash, so it arrives with those dungeons (parts B1 and B2).
+ *
+ * The table's Canary's Grave reward is "a Delving technique's second source", but Delving has no
+ * techniques today, so the canary pin comes with a guarded lantern. Every Junction's table reward
+ * (a cart look and a private siding) needs cart art and a line of track: for now the Singular sets
+ * `singular.every_junction.siding` and gives a gilt cart plate, and the look and the siding read the
+ * flag when they are drawn.
+ */
+const IRONVALE_SINGULARS: SingularDef[] = [
+  {
+    id: 'singular.canarys_grave',
+    region: 'ironvale',
+    estMinutes: 30,
+    // A seed left at the small cairn behind the canteen, on three different days.
+    trigger: {
+      id: 'trigger',
+      on: 'itemDropped',
+      when: [{ itemTag: 'seed' }, { near: { fixture: IV_CANARY_CAIRN, px: 40 } }],
+      count: { n: 3, by: 'day' },
+      then: [{ setFlag: CANARY_FLAGS.story }],
+    },
+    steps: [
+      // Nan tells the story once (her dialogue sets the flag).
+      { id: 'story', on: 'flagSet', subject: CANARY_FLAGS.told },
+      // A miner's tag in each of five shafts.
+      {
+        id: 'tags',
+        on: 'fixtureUsed',
+        subject: IV_MINERS_TAG,
+        count: { n: 5, by: 'spot' },
+        then: [{ give: 'item.miners_tag', qty: 5 }],
+      },
+      // The shift bell, rung at midnight.
+      { id: 'bell', on: 'fixtureUsed', subject: IV_SHIFT_BELL, when: [{ phase: ['night'] }] },
+    ],
+    reward: [
+      { give: 'item.canary_pin', qty: 1 },
+      { give: 'item.lantern_guarded', qty: 1 },
+    ],
+  },
+  {
+    id: 'singular.every_junction',
+    region: 'ironvale',
+    estMinutes: 30,
+    // Every junction's lever in the network, each thrown at least once.
+    trigger: {
+      id: 'trigger',
+      on: 'railLever',
+      count: { n: IV_JUNCTIONS.length, by: 'spot' },
+    },
+    steps: [
+      // A lever in the switch tower that was not there before.
+      { id: 'switch', on: 'fixtureUsed', subject: IV_HIDDEN_SWITCH },
+    ],
+    reward: [
+      { setFlag: 'singular.every_junction.siding' },
+      { give: 'item.gilt_cart_plate', qty: 1 },
+    ],
+  },
+];
+
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
 
 /**
@@ -206,6 +278,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
         reward: [{ give: 'item.bakers_peel', qty: 1 }, { learnRecipe: 'recipe.bakers_loaf' }],
       },
       ...SALTREACH_SINGULARS,
+      ...IRONVALE_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

@@ -102,7 +102,8 @@ describe('the people of Ironvale (POW-M8-08 part C1)', () => {
   });
 
   it('keeps shops for Marta, Brannoc, Ada, Fen, Lark and Sabine, priced for Ironvale', () => {
-    const shops = Object.values(SHOPS).filter((s) => s.region === 'ironvale');
+    // Marta's assay office (part C2) is a second shop of hers; it is checked in ironvaleAssay.test.ts.
+    const shops = Object.values(SHOPS).filter((s) => s.region === 'ironvale' && !s.assay);
     expect(shops.map((s) => s.npc).sort()).toEqual([
       'npc.ada',
       'npc.brannoc',

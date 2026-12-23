@@ -10,5 +10,9 @@
   "saltreach": {
     "minutes": 1176,
     "enforceBudget": false
+  },
+  "ironvale": {
+    "minutes": 652,
+    "enforceBudget": false
   }
 }

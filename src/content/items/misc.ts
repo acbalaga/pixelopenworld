@@ -132,6 +132,17 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     equip: { slot: 'accessory' },
     noWear: true,
   }),
+  // Ironvale Singular rewards (POW-M8-08 part C2). None can be sold or made.
+  item('item.canary_pin', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
+  item('item.gilt_cart_plate', 'misc', { value: 0, stack: 1 }),
+  // The miner's tags the Canary's Grave asks for: found one a mine, kept as a set.
+  item('item.miners_tag', 'misc', { value: 0, stack: 5 }),
   item('item.firebrick', 'misc', { value: 0, stack: 4 }),
   item('item.thread_spool', 'misc', { value: 5 }),
   item('item.chalk_stub', 'misc', { value: 2 }),

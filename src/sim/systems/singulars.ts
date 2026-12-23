@@ -82,6 +82,13 @@ function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
       return e.who === who
         ? { kind: 'manualRead', subject: e.item, item: e.item, place: null, spot: null }
         : null;
+    case 'railLever': {
+      if (e.who !== who) return null;
+      const q = getComp(state.entities, e.id, 'pos');
+      const kind = getComp(state.entities, e.id, 'fixture')?.kind ?? null;
+      const spot = q ? `${Math.floor(q.x / SUBPX / TILE)},${Math.floor(q.y / SUBPX / TILE)}` : null;
+      return { kind: 'railLever', subject: kind, item: null, place: null, spot };
+    }
     default:
       return null;
   }
@@ -133,7 +140,10 @@ function holds(state: SimState, who: EntityId, p: SingularPred, s: Seen): boolea
   if ('wake' in p) return s.place !== null;
   if ('skill' in p)
     return pointsOf(state, who, p.skill.id) >= p.skill.atLeast && !!SKILLS[p.skill.id];
-  if ('itemTag' in p) return !!s.item && ITEMS[s.item]?.shiny === true;
+  if ('itemTag' in p)
+    return p.itemTag === 'seed'
+      ? !!s.item && s.item.startsWith('item.seed_')
+      : !!s.item && ITEMS[s.item]?.shiny === true;
   const j = getComp(state.entities, who, 'journal');
   const has = !!j?.flags.includes(p.flag);
   return p.not ? !has : has;

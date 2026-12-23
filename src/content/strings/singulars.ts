@@ -67,6 +67,22 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     chronicle:
       'I stood at the board at each turn of the tide. At the lowest low there was a stair, and a coat at the bottom of it.',
   },
+  'singular.canarys_grave': {
+    steps: [
+      'Someone has kept this cairn tidy for a long time.',
+      'Nan wipes her eyes. Five tags went down Copperbottom way, she says, and none came up.',
+      'Five tags in your hand. The bell is the last thing that called them.',
+    ],
+    done: 'The bell rings out over the camp at midnight. Something small and yellow is left on the cairn.',
+    chronicle:
+      'I left seeds at a cairn behind the canteen until Nan told me whose it was. I rang the shift bell for them at midnight.',
+  },
+  'singular.every_junction': {
+    steps: ['Every lever in the network has been thrown. The switch tower feels different.'],
+    done: 'The last lever sends a cart rolling down a line on no map. A gilt plate is waiting at the end.',
+    chronicle:
+      'I threw every lever on the Ironvale rails, and the switch tower showed me one more.',
+  },
 };
 
 export const WORLD_FIRST_LINE = 'A world first.';

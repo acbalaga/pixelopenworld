@@ -277,7 +277,9 @@ const requestCoinTotal = (): number =>
  * their regen timer, and what the player has paid them (their purse refills from purchases).
  */
 export function saleCeiling(seconds: number, spentOnPurchases: number): number {
-  const shops = Object.values(shopTable());
+  // One purse per shopkeeper: a keeper with two counters (Marta's shop and the assay office,
+  // POW-M8-08 C2) holds the purse of the first one listed, so count each keeper once.
+  const shops = [...new Map(Object.values(shopTable()).map((s) => [s.npc, s])).values()];
   const start = shops.reduce((n, s) => n + s.purse.start, 0);
   const regens = Math.floor(seconds / (SHOP_BALANCE.purseRegenEvery / TPS)) + 1;
   // The Fair Dealer Path (M3-08) doubles the top up. That ticket changes the factor here.

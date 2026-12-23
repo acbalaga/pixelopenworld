@@ -148,8 +148,10 @@ export function plausibility(v: View): Reason[] {
   // can pay: the coin they start with, the top up they earn on a timer (twice as fast for a Fair
   // Dealer once M3-08 lands), and every coin the player has paid them. Prices and
   // haggling change how much one sale pays, never how much the purses hold.
-  if ((e.sale ?? 0) > saleCeiling(seconds, spent))
-    fail('SALE_RATE', `sales ${e.sale}, shops can pay ${saleCeiling(seconds, spent)}`);
+  // The assay office pays from Marta's purse, so its coin counts with shop sales (POW-M8-08 C2).
+  const sales = (e.sale ?? 0) + (e.assay ?? 0);
+  if (sales > saleCeiling(seconds, spent))
+    fail('SALE_RATE', `sales ${sales}, shops can pay ${saleCeiling(seconds, spent)}`);
   // MAIL. Gifts are capped per real day, and each carries at most `giftCoin[1]` coin or
   // `giftQty[1]` of an item, so the lifetime totals cannot pass what the days played allow.
   const mailDays = Math.ceil(days) + 1;

@@ -3,6 +3,7 @@ import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns'
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
+import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
 import { rosterSpawnerKinds } from './zoneSpawners';
@@ -187,7 +188,7 @@ export const REGIONS: readonly RegionDef[] = [
   },
   // Ironvale's land is built (POW-M8-07). Its tier 4 nodes exist so design/14's materials have a
   // source to name (POW-M8-09 part A). Its creatures, waters and Cinderwing are POW-M8-08 part A;
-  // its chests come with the later parts.
+  // its secrets' chests are part C2, and its dungeons' come with them.
   {
     id: 'ironvale',
     name: 'Ironvale',
@@ -215,7 +216,10 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      chests: [],
+      chests: [
+        // The secrets in the open (POW-M8-08 part C2).
+        ...IV_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+      ],
     },
   },
 ];
