@@ -1,8 +1,12 @@
 import { IV_GATE_RUNES, IV_REQUEST_FLAGS } from '../../../pois/ironvaleRequestSites';
 import { requestDefs, requestStrings, type AuthoredRequest } from '../../../requests/authored';
 import type { RequestDef } from '../../../requests/types';
-import { deliver, flag, KNOWN_ANVIL, REGION } from './shared';
+import { deliver, flag, KNOWN_ANVIL, reach, REGION } from './shared';
 import { IV_THREAD_STAGES } from './threads';
+import { NUMBER_NINE_BUILT } from '../../../world/dungeons/ironvale';
+import { IV_MINIS } from '../../../world/dungeons/ironvaleMinis';
+
+const [IM1, IM2, , , , , IM7, , IM9, IM10] = IV_MINIS;
 
 /**
  * Ironvale's authored requests (POW-M8-08 part C2, regions/04-ironvale section 10). `row` is the
@@ -15,9 +19,9 @@ import { IV_THREAD_STAGES } from './threads';
  * (r3), Dirk for the pit props and the shift's song (r4, r25), Cass for heat cloth (r7) and
  * Brannoc for burn salve (r8).
  *
- * Six rows stand on dungeons that are not built yet and arrive with them (parts B1 and B2): r2
- * (the Broken Pick Cellar), r5 (Copperbottom Shaft 2), r6 (Number Nine), r15 (the Old Works Hall),
- * r20 (the Assay Vault) and r24 (the Gorge Bridge).
+ * Six rows stand on dungeons and arrived with them (part B2c): r2 (the Broken Pick Cellar), r5
+ * (Copperbottom Shaft 2), r6 (Number Nine), r15 (the Old Works Hall), r20 (the Assay Vault) and r24
+ * (the Gorge Bridge). Hogg may become a partner, so the cellar job is the mayor's.
  *
  * Voice: plain, a little gruff, no lore. No em dashes. Titles are at most 24 characters.
  */
@@ -44,6 +48,31 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
       accepted: 'The deep seams are below the second level. A careful hand keeps the grade up.',
       progress: 'Ten deepiron ore, Fine or better.',
       report: 'Good grain, all of it. The buyers will have nothing to say. Here.',
+    },
+  },
+  {
+    key: 'iv_ale_rats',
+    row: 'r2',
+    giver: 'npc.greta',
+    title: 'Rats in the Ale',
+    ask: 'Tunnel rats have the Broken Pick cellar, and Hogg will not go down for a cask while they do. Clear them out, or leave three snares with me and the cellar boy can set them.',
+    ways: [
+      {
+        id: 'clear',
+        label: 'Get down through the Broken Pick cellar',
+        steps: [reach(IM1, 'c1', 'c2')],
+      },
+      { id: 'snares', label: 'Bring three snares', steps: [deliver('item.snare', 3, 'npc.greta')] },
+    ],
+    reward: { coin: 120, renown: 1 },
+    estMinutes: 10,
+    talk: {
+      offer: 'Is the inn short of ale?',
+      remind: 'About the cellar rats.',
+      accepted:
+        'The cellar hatch is in the lane south of the inn yard. The casks roll, if you need them to.',
+      progress: 'The cellar cleared, or three snares.',
+      report: 'Hogg has his casks again, and the town has its ale. Take this.',
     },
   },
   {
@@ -92,6 +121,49 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
       accepted: 'Larch, not pine. Pine splits when the rock leans on it.',
       progress: 'Eight larch planks.',
       report: 'Straight and sound. The roof stays up another season. Here.',
+    },
+  },
+  {
+    key: 'iv_shaft_two',
+    row: 'r5',
+    giver: 'npc.dirk',
+    title: 'Shaft 2 Is Flooded',
+    ask: 'Shaft 2 took water in the spring and a good pick went down with it. Set the old pump going and get down to the drift below.',
+    ways: [
+      { id: 'drift', label: 'Reach the drift under Shaft 2', steps: [reach(IM2, 's1', 's2')] },
+    ],
+    reward: { coin: 160, renown: 1 },
+    estMinutes: 12,
+    talk: {
+      offer: 'What happened to Shaft 2?',
+      remind: 'About Shaft 2.',
+      accepted: 'The old mouth is by Copperbottom. The pump wants someone who knows Tinkering.',
+      progress: 'The drift under Shaft 2.',
+      report: 'Dry enough to work, or near it. Here.',
+    },
+  },
+  {
+    key: 'iv_canary',
+    row: 'r6',
+    giver: 'npc.nan',
+    title: 'The Canary Went Quiet',
+    ask: 'The canary by the last door of Number Nine stopped singing, and the men who went to see never said what they found. Go down to the last level and see for yourself.',
+    ways: [
+      {
+        id: 'look',
+        label: 'Reach the last level of Number Nine',
+        steps: [reach(NUMBER_NINE_BUILT, 'n6', 'n7')],
+      },
+    ],
+    reward: { coin: 220, renown: 2 },
+    estMinutes: 15,
+    requires: [KNOWN_ANVIL],
+    talk: {
+      offer: 'Why so quiet, Nan?',
+      remind: 'About the canary.',
+      accepted: 'Take a guarded lamp. No flame below the first level, whatever you hear.',
+      progress: 'The last level of Number Nine.',
+      report: 'So it is still down there. Better known than guessed. Take this.',
     },
   },
   {
@@ -284,6 +356,30 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     },
   },
   {
+    key: 'iv_old_works_hall',
+    row: 'r15',
+    giver: 'npc.gunnhild',
+    title: 'Muster at Oathhold',
+    ask: 'The old works hall has statues in it that should not move, and they do. The Oath musters for it. Join us, or go in ahead, and clear the hall to its far door.',
+    ways: [
+      {
+        id: 'hall',
+        label: 'Clear the old works hall to its far door',
+        steps: [reach(IM7, 'w1', 'w2')],
+      },
+    ],
+    reward: { coin: 200, renown: 2 },
+    estMinutes: 15,
+    requires: [KNOWN_ANVIL],
+    talk: {
+      offer: 'What is the muster for?',
+      remind: 'About the old works hall.',
+      accepted: 'Keep your eyes on them. They only come while you look away.',
+      progress: 'The old works hall, to its far door.',
+      report: 'The Oath thanks you. That hall has had too many of ours. Here.',
+    },
+  },
+  {
     key: 'iv_shieldwall',
     row: 'r16',
     giver: 'npc.bjarte',
@@ -392,6 +488,32 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     },
   },
   {
+    key: 'iv_assay_vault',
+    row: 'r20',
+    giver: 'npc.marta',
+    title: 'The Assay Vault Code',
+    ask: 'The old assay vault under my office has three bells for a lock, and nobody living knows the order. The ledgers down there do. Read them and open it.',
+    ways: [
+      {
+        id: 'vault',
+        label: 'Read the old ledger and open the vault',
+        steps: [
+          { kind: 'read', fixtures: ['fixture.im9_ledger'], count: 1 },
+          reach(IM9, 'v1', 'v2'),
+        ],
+      },
+    ],
+    reward: { coin: 150, renown: 1 },
+    estMinutes: 10,
+    talk: {
+      offer: 'What is under the office?',
+      remind: 'About the vault.',
+      accepted: 'The steps are in the lane outside the office. Mind the ink, it is older than me.',
+      progress: 'The ledger read, and the vault open.',
+      report: 'Grades I never knew we stamped. Take this, and thank you.',
+    },
+  },
+  {
     key: 'iv_gate_runes',
     row: 'r21',
     giver: 'npc.vintor',
@@ -461,6 +583,23 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
       accepted: 'It stays on the high ground past Oathhold. Do not go up there lightly.',
       progress: 'The Rimeback, put down.',
       report: 'The road is open again. Anvil Rest owes you. Here.',
+    },
+  },
+  {
+    key: 'iv_gorge_bridge',
+    row: 'r24',
+    giver: 'npc.greta',
+    title: 'The Gorge Bridge',
+    ask: 'The old trestle over the gorge lost its middle planks in a storm. A carpenter could lay new ones from the timbers left on the near bank. Cross it, and the gorge path is open again.',
+    ways: [{ id: 'cross', label: 'Cross the gorge trestle', steps: [reach(IM10, 'b1', 'b2')] }],
+    reward: { coin: 170, renown: 1 },
+    estMinutes: 12,
+    talk: {
+      offer: 'What about the gorge?',
+      remind: 'About the trestle.',
+      accepted: 'The way down is in the gorge, south of the mines. The timbers are there.',
+      progress: 'The gorge trestle, crossed.',
+      report: 'One more road we do not have to go round. Here.',
     },
   },
   {

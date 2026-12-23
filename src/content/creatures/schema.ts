@@ -95,6 +95,7 @@ export const spawnerSchema = z.object({
   daily: z.boolean().optional(),
   steals: z.literal(true).optional(),
   rides: z.literal(true).optional(),
+  unseen: z.literal(true).optional(),
   step: z.enum(['a', 'b', 'c']).optional(),
   when: z.enum(['day', 'night']).optional(),
   weather: z.literal('storm').optional(),

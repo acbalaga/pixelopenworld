@@ -8,6 +8,7 @@ import { SR_MINIS } from './saltreachMinis';
 import { WHISPERWOOD_MAIN_DUNGEONS } from './whisperwood';
 import { WW_MINIS } from './whisperwoodMinis';
 import { IRONVALE_MAIN_DUNGEONS } from './ironvale';
+import { IV_MINIS } from './ironvaleMinis';
 
 /** Every dungeon built with `defineDungeon`, in Dawnmeadow: the Rootway, then the mini-dungeons. */
 export const BUILT_DUNGEONS = [
@@ -25,7 +26,7 @@ export const WHISPERWOOD_BUILT = [...WHISPERWOOD_MAIN_DUNGEONS, ...WW_MINIS] as 
 export const SALTREACH_BUILT = [...SALTREACH_MAIN_DUNGEONS, ...SR_MINIS] as const;
 
 /** Ironvale's dungeons (POW-M8-08 part B1): Number Nine and the Switchyard so far. */
-export const IRONVALE_BUILT = [...IRONVALE_MAIN_DUNGEONS] as const;
+export const IRONVALE_BUILT = [...IRONVALE_MAIN_DUNGEONS, ...IV_MINIS] as const;
 
 /** Every built dungeon of every region. */
 export const ALL_BUILT_DUNGEONS = [

@@ -27,6 +27,7 @@ import {
 } from '../../stamps/anvilRest';
 import { claimSign, IRONVALE_MINES, SHAFT_MOUTHS } from '../../mines/ironvale';
 import { IRONVALE_BUILT } from '../../dungeons/registry';
+import { IV_MOUTHS } from '../../dungeons/ironvaleMinis';
 import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
 import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } from '../types';
@@ -465,6 +466,8 @@ const placements: Placement[] = [
   stamp('wyrmstair_top', AT.wyrmstairTop),
   stamp('goat_cairn', AT.goatCairn),
   stamp('drift_mouth', AT.driftMouth),
+  // The mini-dungeons' mouths (POW-M8-08 part B2c); the three in Anvil Rest are hatches in its lanes.
+  ...Object.values(IV_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
   // Above-tier sights (regions/04 section 7): dressing in the peaks, out of reach.
   stamp('iron_door_cutting', AT.ironDoor),
   // The camera shows about six tiles above the avatar, so both stand right behind what stops them.

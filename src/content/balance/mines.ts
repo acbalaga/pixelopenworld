@@ -40,6 +40,8 @@ export const MINES_BALANCE = {
    * The Slag Golem (POW-M8-08 part B2a): hot, it takes `hotTakePct` of a blow; wet, `quenchedTakePct`.
    * Passing within `tubReach` px of a quench tub wets it.
    */
+  /** Watching statues (part B2c): how far an avatar's look holds one, and the cone (cos x 256). */
+  unseen: { reach: 176, cos256: 128 },
   slag: { hotTakePct: 35, quenchedTakePct: 125, tubReach: 22 },
   heat: {
     everyTicks: 30,
