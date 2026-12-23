@@ -61,6 +61,8 @@ export interface Ledger {
   /** Fair tokens earned and spent (M6-10). Tokens held are the difference. Absent before the fair. */
   tokensEarned?: number;
   tokensSpent?: number;
+  /** Contests won outright (first place) at the fair and the festivals (POW-M8-10 part B). */
+  festivalWins?: number;
   /**
    * Buy orders (POW-M8-06 C2d): units the player delivered to Traveler orders, by item, and the
    * held coin of the player's own orders that went to goods. Coin still held is

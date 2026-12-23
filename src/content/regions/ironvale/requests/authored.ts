@@ -4,6 +4,8 @@ import type { RequestDef } from '../../../requests/types';
 import { deliver, flag, KNOWN_ANVIL, reach, REGION } from './shared';
 import { IV_THREAD_STAGES } from './threads';
 import { NUMBER_NINE_BUILT } from '../../../world/dungeons/ironvale';
+import { MASTER_NICHE_FLAG } from '../../../world/dungeons/forgeOfAsh';
+import { TERMINUS_FLAG } from '../../../world/dungeons/switchyard';
 import { IV_MINIS } from '../../../world/dungeons/ironvaleMinis';
 
 const [IM1, IM2, , , , , IM7, , IM9, IM10] = IV_MINIS;
@@ -641,6 +643,11 @@ const FLAG_STEPS: Readonly<Record<string, string>> = {
   // Set by the sim (sim/automation/claims.ts and routine.ts) for the Your Own Shaft Thread.
   'claimed:ironvale.step': 'Lease a shaft from Greta',
   'claimYield:ironvale.step': 'Have a hand fill your shaft crate',
+  // Set by the Switchyard's and the Forge of Ash's chests, and by bosses (POW-M8-10).
+  [`${TERMINUS_FLAG}.step`]: 'Ride to the terminus and open its strongbox',
+  [`${MASTER_NICHE_FLAG}.step`]: "Open the master smith's box in the Forge of Ash",
+  'cleared:boss.firedamp.step': 'Bring down the Firedamp in Number Nine',
+  'cleared:boss.clatterjaw.step': 'Stop Clatterjaw in the Switchyard',
 };
 
 export const ivRequestStrings = (): Record<string, string> => ({

@@ -1,12 +1,26 @@
 import type { SingularDef } from './types';
 import {
   CANARY_FLAGS,
+  COLD_FORGE_FLAGS,
+  GREAT_FORGE_AREA,
   IV_CANARY_CAIRN,
   IV_HIDDEN_SWITCH,
   IV_JUNCTIONS,
+  IV_LOST_TONGS,
   IV_MINERS_TAG,
   IV_SHIFT_BELL,
 } from '../pois/ironvaleSingularSites';
+import {
+  AGARIC_GIFTS,
+  WHITE_FAWN_FLAG,
+  WW_AGARIC_POT,
+  WW_FAIRY_RING,
+  WW_FAWN_GLADE,
+  WW_FAWN_TRACKS,
+  WW_RIDDLE_STONE,
+  WW_THIRTEENTH_LANTERN,
+  WW_WOOD_CHUNKS,
+} from '../pois/whisperwoodSingularSites';
 
 export type { SingularDef, SingularStep, SingularPred, SingularEffect } from './types';
 
@@ -117,8 +131,8 @@ const SALTREACH_SINGULARS: SingularDef[] = [
 
 /**
  * Ironvale's Singulars (POW-M8-08 part C2, regions/04-ironvale section 11). None is posted, hinted
- * or marked. Two are here; the Cold Forge's three lost tongs lie in Number Nine and the Forge of
- * Ash, so it arrives with those dungeons (parts B1 and B2).
+ * or marked. The Cold Forge came last (POW-M8-10), once Number Nine, the Forge of Ash and the Old
+ * Works Hall were built to hide its tongs.
  *
  * The table's Canary's Grave reward is "a Delving technique's second source", but Delving has no
  * techniques today, so the canary pin comes with a guarded lantern. Every Junction's table reward
@@ -175,6 +189,140 @@ const IRONVALE_SINGULARS: SingularDef[] = [
     reward: [
       { setFlag: 'singular.every_junction.siding' },
       { give: 'item.gilt_cart_plate', qty: 1 },
+    ],
+  },
+  {
+    id: 'singular.cold_forge',
+    region: 'ironvale',
+    estMinutes: 40,
+    // The great forge's anvil, struck at dawn while the forge is cold, on three different days.
+    trigger: {
+      id: 'trigger',
+      on: 'stationUsed',
+      subject: 'fixture.anvil',
+      when: [{ area: GREAT_FORGE_AREA }, { phase: ['dawn'] }],
+      count: { n: 3, by: 'day' },
+      then: [{ setFlag: COLD_FORGE_FLAGS.story }],
+    },
+    steps: [
+      // Three pairs of tongs, lost in Number Nine, the Forge of Ash and the old works.
+      {
+        id: 'tongs',
+        on: 'fixtureUsed',
+        subject: IV_LOST_TONGS,
+        count: { n: 3, by: 'spot' },
+        then: [{ give: 'item.lost_tongs', qty: 3 }],
+      },
+      // Brannoc sets them (his dialogue takes the tongs and sets this flag).
+      { id: 'set', on: 'flagSet', subject: COLD_FORGE_FLAGS.set },
+      // Strike the anvil at dawn.
+      {
+        id: 'strike',
+        on: 'stationUsed',
+        subject: 'fixture.anvil',
+        when: [{ area: GREAT_FORGE_AREA }, { phase: ['dawn'] }],
+      },
+    ],
+    reward: [{ give: 'item.cold_hammer', qty: 1 }, { learnRecipe: 'recipe.anvil_bell' }],
+  },
+];
+
+/** Mother Agaric's fire: within reach of her pot is within reach of her. */
+const AGARIC = { fixture: WW_AGARIC_POT, px: 48 } as const;
+
+/**
+ * Whisperwood's three Singulars (POW-M8-10, regions/02-whisperwood section 11). None is posted,
+ * hinted or marked. Each starts from a quiet thing done in the wood, and the fog or the hour
+ * decides whether it counts.
+ */
+const WHISPERWOOD_SINGULARS: SingularDef[] = [
+  {
+    id: 'singular.mushroom_ring',
+    region: 'whisperwood',
+    estMinutes: 30,
+    // Stand in the fairy ring at night, in fog, on three nights.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: WW_FAIRY_RING,
+      when: [{ phase: ['night'] }, { weather: ['fog'] }],
+      count: { n: 3, by: 'day' },
+    },
+    steps: [
+      // One of each thing the wood grows, left at Mother Agaric's fire. She takes each.
+      {
+        id: 'gifts',
+        on: 'itemDropped',
+        when: [{ itemIn: AGARIC_GIFTS }, { near: AGARIC }],
+        count: { n: AGARIC_GIFTS.length, by: 'item' },
+        takes: true,
+      },
+      // Her stew, from the pot.
+      { id: 'stew', on: 'fixtureUsed', subject: WW_AGARIC_POT },
+      // Sleep in the ring and wake with a riddle.
+      { id: 'sleep', on: 'slept', when: [{ near: { fixture: WW_FAIRY_RING, px: 64 } }] },
+      // Answer it at the Fog Ring, in the fog.
+      { id: 'answer', on: 'fixtureUsed', subject: WW_RIDDLE_STONE, when: [{ weather: ['fog'] }] },
+    ],
+    reward: [
+      { give: 'item.manual_hex', qty: 1 },
+      { give: 'item.agaric_cap', qty: 1 },
+    ],
+  },
+  {
+    id: 'singular.twelve_lanterns',
+    region: 'whisperwood',
+    estMinutes: 30,
+    // Your own lanterns, hung in twelve different chunks of the old and deep wood.
+    trigger: {
+      id: 'trigger',
+      on: 'lanternHung',
+      when: [{ chunks: WW_WOOD_CHUNKS }],
+      count: { n: 12, by: 'spot' },
+    },
+    steps: [
+      // All twelve still lit when the dawn comes.
+      {
+        id: 'night',
+        on: 'dayBegan',
+        subject: 'dawn',
+        when: [{ lanternsIn: { chunks: WW_WOOD_CHUNKS, n: 12 } }],
+      },
+      // The moths gather at a thirteenth lantern no one hung. It shows itself only at night.
+      {
+        id: 'moths',
+        on: 'fixtureUsed',
+        subject: WW_THIRTEENTH_LANTERN,
+        when: [{ phase: ['night'] }],
+      },
+    ],
+    reward: [{ give: 'item.moth_lantern', qty: 1 }],
+  },
+  {
+    id: 'singular.white_fawn',
+    region: 'whisperwood',
+    estMinutes: 30,
+    // Feed a Moss Deer by hand on five days. Hurting a deer starts it over.
+    resetOnHurt: 'creature.moss_deer',
+    trigger: {
+      id: 'trigger',
+      on: 'animalFed',
+      subject: 'creature.moss_deer',
+      count: { n: 5, by: 'day' },
+    },
+    steps: [
+      // A white fawn's tracks in the Eaves at dawn.
+      { id: 'tracks', on: 'fixtureUsed', subject: WW_FAWN_TRACKS, when: [{ phase: ['dawn'] }] },
+      // Follow it through the fog to the glade at the wood's edge.
+      { id: 'glade', on: 'fixtureUsed', subject: WW_FAWN_GLADE, when: [{ weather: ['fog'] }] },
+      // Stay until the day is up.
+      { id: 'stay', on: 'fixtureUsed', subject: WW_FAWN_GLADE, when: [{ phase: ['day'] }] },
+    ],
+    reward: [
+      { setFlag: WHITE_FAWN_FLAG },
+      // The glade is the Cartography secret's too: whoever the fawn led there may open its chest.
+      { setFlag: 'secret.ww_glade' },
+      { xp: { skill: 'skill.taming', amount: 400 } },
     ],
   },
 ];
@@ -279,6 +427,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
       },
       ...SALTREACH_SINGULARS,
       ...IRONVALE_SINGULARS,
+      ...WHISPERWOOD_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

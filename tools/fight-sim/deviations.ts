@@ -85,19 +85,6 @@ function tideDeviations(): Record<string, string> {
  */
 function saltreachDeviations(): Record<string, string> {
   const out: Record<string, string> = {};
-  out['polearms|creature.kingclaw'] =
-    'The spear outreaches the claws: about 55 s, just under the band, as with Mother Gloom. Raising its Health to lift it pushes the other builds over.';
-  // The dungeon bosses (POW-M8-06 part B1), tier 3 against a tier 2 build.
-  out['archery|creature.sea_hags_crab'] =
-    'A bow stands off a chaser with a short reach, and the crab walks slowly on dry sand: about 42 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
-  out['archery|creature.drowned_captain'] =
-    'A bow stands off a swordsman whose deck slides him about: about 40 s against a 60 to 90 s band, as with Greymaw. Fighting from a distance is what the family is for.';
-  out['polearms|creature.razorbeak_queen'] =
-    'The spear outreaches a diver and strikes at the top of every stoop: about 58 s, just under a 60 to 90 s band. Raising her Health to lift it pushes Tide and the maul over.';
-  out['archery|creature.old_coil'] =
-    'A bow stands off a serpent that fights from the pool and is never in reach between strikes: about 150 s against a 180 to 300 s band. Fighting from a distance is what the family is for, as with the Veiled Stag.';
-  out['unarmed|creature.old_coil'] =
-    'Wraps give breath back on every hit, so an Unarmed fight runs short: about 158 s against a 180 to 300 s band, as with the Veiled Stag.';
   out['heavy|creature.coilback'] =
     'The maul swings late at a fast serpent: about 43 s against a 20 to 40 s band.';
   out['polearms|creature.reef_shark'] =

@@ -48,6 +48,7 @@ const facts = (over: Partial<PlayerFacts> = {}): PlayerFacts => ({
   mapPercent: 0,
   fishLanded: 0,
   duelWins: 0,
+  festivalWins: 0,
   ...over,
 });
 
@@ -67,6 +68,7 @@ describe('boards', () => {
         bestiary: Math.floor(d() * 30),
         mapPercent: Math.floor(d() * 100),
         fishLanded: Math.floor(d() * 400),
+        festivalWins: Math.floor(d() * 6),
       });
       for (const id of ALL_BOARDS) {
         const b = computeBoard(id, seed, s.travelers, f);
@@ -109,9 +111,14 @@ describe('boards', () => {
     expect(over.playerRank).toBe(1);
   });
 
-  it('keeps festivals empty until their ticket, and puts the player on Duels once they have won one', () => {
+  it('counts festival wins (POW-M8-10 part B), and puts the player on Duels once they have won one', () => {
     const s = stateAt(3, 30);
-    expect(computeBoard('festivals', 3, s.travelers, facts({ coin: 99 })).rows).toEqual([]);
+    const fest = computeBoard('festivals', 3, s.travelers, facts({ coin: 99 }));
+    expect(fest.rows.length).toBeGreaterThan(0);
+    expect(fest.playerRank).toBeNull();
+    expect(computeBoard('festivals', 3, s.travelers, facts({ festivalWins: 2 })).playerValue).toBe(
+      2,
+    );
     // Duels (M5-12): bold and steady Travelers have a record, shy ones none, and the player stands
     // on it only with a win.
     const none = computeBoard('duels', 3, s.travelers, facts());

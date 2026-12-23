@@ -47,6 +47,17 @@ describe('Lantern Moths (POW-M8-03)', () => {
     );
   });
 
+  it('never come to the Moth Lantern (POW-M8-10)', () => {
+    const s = state();
+    s.lanterns.push({ region: 'whisperwood', x: 20, y: 30, week: weekOf(s.worldTick), moth: true });
+    run(s, L.mothRespawn * 2);
+    expect(mothSpawners(s)).toHaveLength(0);
+    // The same spot with a plain lantern has them.
+    delete s.lanterns[0]!.moth;
+    run(s, 31);
+    expect(mothSpawners(s)).toHaveLength(1);
+  });
+
   it('come to a hung lantern at night, up to the cap, near its trunk', () => {
     const s = state();
     hangAt(s, 20, 30);

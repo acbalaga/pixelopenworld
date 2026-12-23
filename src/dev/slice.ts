@@ -1,5 +1,6 @@
 import { creatureTable, findPlace, findPlaceSpot, registeredRegions } from '../content/registry';
 import { indexedRegion } from '../content/regionIndex';
+import { REGION_CROWD } from '../content/balance/travelers';
 /**
  * Dev-only slice hooks for the Gate G1 playtest and the scripted e2e run: a control scheme toggle
  * on the HUD and a small read-only view of the run on `window.__pow`. Imported only behind
@@ -676,7 +677,9 @@ export function installSliceHooks(ctx: SliceHookContext): void {
     },
     stageCrowdIn(rect) {
       const c = state.crowd;
-      const spot = findPlace('hearthford.square')?.spot as
+      // The square of the region on screen: a Traveler is only drawn in the region the player is in.
+      const square = REGION_CROWD[state.region ?? 'dawnmeadow']?.square ?? 'hearthford.square';
+      const spot = findPlace(square)?.spot as
         { rect: typeof rect; slots: (readonly [number, number])[] } | undefined;
       if (!c || !spot) return 0;
       spot.rect = rect;
@@ -684,7 +687,7 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       for (let y = rect.y; y < rect.y + rect.h; y += 3)
         for (let x = rect.x; x < rect.x + rect.w; x += 2) spot.slots.push([x, y]);
       demoteAll(state);
-      const idx = placeIdx('hearthford.square');
+      const idx = placeIdx(square);
       for (const t of identitiesOf(state.seed)) {
         if (!c.online[t.slot]) continue;
         c.doing[t.slot] = {

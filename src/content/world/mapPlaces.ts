@@ -1,3 +1,5 @@
+import { HOMESTEAD } from '../balance/housing';
+
 /**
  * Named places the map marks once the player has uncovered their ground (G6a playtest: quests sent
  * people to the mill, the farms and the quarry, and the map did not say where those were). Tiles are
@@ -64,4 +66,18 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'oathhold', x: 296, y: 50, r: 16 },
     { id: 'quarry_cut', x: 113, y: 111, r: 12 },
   ],
+};
+
+/**
+ * The homestead land (POW-M8-10, Fred's playtest): 64 x 64 tiles south of Millbrook with only a
+ * post at each corner, easy to miss in open field. Unlike the places above it is shown whether or
+ * not its ground is uncovered, from the moment Edda will give the deed, and once it is the
+ * player's, by its new name. It is Dawnmeadow's.
+ */
+export const HOMESTEAD_PLACE: MapPlace & { region: string } = {
+  id: 'homestead',
+  region: 'dawnmeadow',
+  x: HOMESTEAD.site.x + HOMESTEAD.site.w / 2,
+  y: HOMESTEAD.site.y + HOMESTEAD.site.h / 2,
+  r: HOMESTEAD.site.w / 2,
 };

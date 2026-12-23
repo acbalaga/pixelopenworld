@@ -175,6 +175,7 @@ function place(state: SimState, who: EntityId, contest: Contest, score: number):
   f.tokens += t;
   f.earnedFair += t;
   state.ledger.tokensEarned = (state.ledger.tokensEarned ?? 0) + t;
+  if (p === 1) state.ledger.festivalWins = (state.ledger.festivalWins ?? 0) + 1;
   emit(state.events, { type: 'fairPlaced', who, contest, place: p, tokens: t, score });
   if (p === 1 && !f.ribbons.includes(contest)) {
     f.ribbons.push(contest);

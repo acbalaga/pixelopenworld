@@ -649,6 +649,9 @@ function chatter(c: Ctx): void {
     if (afk) options.push(['state.afk', 6, 'doing:afk']);
     // The coast (POW-M8-06 C2e): the sea, the quay and the Hall, while the player is in Saltreach.
     if (state.region === 'saltreach') options.push(['state.sea', 3, 'coast']);
+    // Whisperwood and Ironvale have their own talk too (POW-M8-10 part B).
+    if (state.region === 'whisperwood') options.push(['state.wood', 3, 'wood']);
+    if (state.region === 'ironvale') options.push(['state.forge', 3, 'forge']);
     // Crops in season (M6-02): only a Traveler who gathers or crafts talks about them.
     const grows = t.focus.some((f) => {
       const fam = SKILLS[f]?.family;

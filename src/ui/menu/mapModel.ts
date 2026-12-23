@@ -13,7 +13,8 @@ import { SUBPX } from '../../sim/kernel/fixed';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { currentRegion } from '../../sim/region';
-import { MAP_PLACES } from '../../content/world/mapPlaces';
+import { HOMESTEAD_PLACE, MAP_PLACES } from '../../content/world/mapPlaces';
+import { deedOffered } from '../../sim/homestead';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
 import {
@@ -206,7 +207,10 @@ export function requestMarks(state: SimState, who: EntityId, ctx: MapContext): R
 export function highlightOf(view: MapView, ctx: MapContext, key: string): Highlight | null {
   const p = view.places.find((x) => x.key === key);
   if (!p?.placeId) return null;
-  const def = (MAP_PLACES[ctx.region] ?? []).find((x) => x.id === p.placeId);
+  const def =
+    p.placeId === HOMESTEAD_PLACE.id
+      ? HOMESTEAD_PLACE
+      : (MAP_PLACES[ctx.region] ?? []).find((x) => x.id === p.placeId);
   if (!def) return null;
   const marked = view.marks.find((m) => m.placeId === p.placeId);
   return {
@@ -249,6 +253,16 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         x: m.x,
         y: m.y,
       });
+  // The homestead land, shown uncovered or not once its deed is on offer (POW-M8-10).
+  if (ctx.region === HOMESTEAD_PLACE.region && (state.homestead.deed || deedOffered(state, who)))
+    places.push({
+      key: `place.${HOMESTEAD_PLACE.id}`,
+      placeId: HOMESTEAD_PLACE.id,
+      kind: 'landmark',
+      name: state.homestead.deed ? S.homesteadOwned : S.homesteadOffered,
+      x: HOMESTEAD_PLACE.x,
+      y: HOMESTEAD_PLACE.y,
+    });
   for (const w of ctx.waystones)
     if (seen(w.x, w.y) && w.id in S.waystones)
       places.push({

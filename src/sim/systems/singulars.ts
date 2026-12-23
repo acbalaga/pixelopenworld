@@ -22,13 +22,17 @@ import { destroy, getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { countItem, give, learnRecipe } from '../items';
-import { pointsOf } from '../skills';
+import { liveLanterns } from '../lanterns';
+import { addXp, pointsOf } from '../skills';
+import type { DayPhase } from '../../content/balance/time';
 import { dayPhase, dayIndex, weatherOn } from '../time';
 import { isLowestTide, TIDE_HALF_TICKS } from '../tide';
 import { TIDE_CLOCK } from '../../content/balance/tide';
 import type { SimState, SingularProgress } from '../state';
 
 const TILE = 16;
+/** Tiles a chunk, as the world is cut (`sim/world/chunk`). */
+const CHUNK = 32;
 /** The scarecrow's reach: the same as the Crow's Due asks for (`content/singulars`). */
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
 /** The one-legged gull's reach and what it eats: the same as The Gull Who Owes You asks for. */
@@ -45,8 +49,10 @@ interface Seen {
   subject: string | null;
   item: string | null;
   place: string | null;
-  /** The tile of the fixture used, as `x,y`. */
+  /** The tile of the fixture used, as `x,y` (a hung lantern's chunk, as `cx,cy`). */
   spot: string | null;
+  /** The tile it happened on, when that is not where the avatar stands (a hung lantern). */
+  tile?: { x: number; y: number };
 }
 
 function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
@@ -89,10 +95,43 @@ function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
       const spot = q ? `${Math.floor(q.x / SUBPX / TILE)},${Math.floor(q.y / SUBPX / TILE)}` : null;
       return { kind: 'railLever', subject: kind, item: null, place: null, spot };
     }
+    case 'lanternHung':
+      return e.who === who
+        ? {
+            kind: 'lanternHung',
+            subject: null,
+            item: null,
+            place: null,
+            spot: `${Math.floor(e.x / CHUNK)},${Math.floor(e.y / CHUNK)}`,
+            tile: { x: e.x, y: e.y },
+          }
+        : null;
+    case 'tameFed':
+    case 'tamed':
+    case 'tameFailed':
+      return e.who === who
+        ? { kind: 'animalFed', subject: e.kind, item: null, place: null, spot: null }
+        : null;
     default:
       return null;
   }
 }
+
+/** The part of the day each state last saw, so the turn to a new one is told once. */
+const lastPhase = new WeakMap<SimState, DayPhase>();
+
+/** A `dayBegan` when the part of the day has turned since the last tick (none on the first). */
+function dayTurn(state: SimState): Seen | null {
+  const now = dayPhase(state.worldTick);
+  const was = lastPhase.get(state);
+  lastPhase.set(state, now);
+  return was !== undefined && was !== now
+    ? { kind: 'dayBegan', subject: now, item: null, place: null, spot: null }
+    : null;
+}
+
+const chunkOf = (x: number, y: number): string =>
+  `${Math.floor(x / CHUNK)},${Math.floor(y / CHUNK)}`;
 
 /** The wake point the avatar is at, if any, from the region's wake table. */
 export function wakePointAt(state: SimState, who: EntityId): string | null {
@@ -138,6 +177,13 @@ function holds(state: SimState, who: EntityId, p: SingularPred, s: Seen): boolea
     return off <= TIDE_CLOCK.turnWindowMinutes * TIDE_CLOCK.minuteTicks;
   }
   if ('wake' in p) return s.place !== null;
+  if ('itemIn' in p) return !!s.item && p.itemIn.includes(s.item);
+  if ('chunks' in p) return p.chunks.includes(chunkOf(s.tile?.x ?? tx, s.tile?.y ?? ty));
+  if ('lanternsIn' in p)
+    return (
+      liveLanterns(state).filter((l) => p.lanternsIn.chunks.includes(chunkOf(l.x, l.y))).length >=
+      p.lanternsIn.n
+    );
   if ('skill' in p)
     return pointsOf(state, who, p.skill.id) >= p.skill.atLeast && !!SKILLS[p.skill.id];
   if ('itemTag' in p)
@@ -158,6 +204,7 @@ function applyEffects(
   const j = getComp(state.entities, who, 'journal');
   for (const e of effects ?? []) {
     if ('give' in e) give(state, who, e.give, e.qty, 'singular');
+    else if ('xp' in e) addXp(state, who, e.xp.skill, e.xp.amount);
     else if ('learnRecipe' in e) learnRecipe(state, who, e.learnRecipe);
     else if (j && !j.flags.includes(e.setFlag)) {
       j.flags.push(e.setFlag);
@@ -282,17 +329,25 @@ export function singularsSystem(state: SimState): void {
   const defs = Object.values(SINGULARS).filter((d) => d.region === region);
   if (defs.length === 0) return;
   const count = state.events.list.length;
+  const turn = dayTurn(state);
   for (const who of query(state.entities, 'avatar', 'journal')) {
     const j = getComp(state.entities, who, 'journal');
     if (!j) continue;
     // A state loaded from before schema 26 has none until the migration runs.
     j.singulars ??= {};
-    for (let i = 0; i < count; i++) {
-      const e = state.events.list[i];
-      if (!e) continue;
-      const raw = seen(state, who, e);
+    for (let i = -1; i < count; i++) {
+      const e = i < 0 ? null : state.events.list[i];
+      if (i >= 0 && !e) continue;
+      // Hurting what a Singular asks to be spared starts it over (the White Fawn's deer).
+      if (e?.type === 'damageDealt' && e.src === who) {
+        const kind = getComp(state.entities, e.dst, 'ai')?.creature;
+        for (const def of defs)
+          if (kind && def.resetOnHurt === kind && j.singulars[def.id]?.done !== true)
+            delete j.singulars[def.id];
+      }
+      const raw = e ? seen(state, who, e) : turn;
       if (!raw) continue;
-      if (e.type === 'itemDropped') {
+      if (e?.type === 'itemDropped') {
         crowTakes(state, who, e.item, e.pickup);
         gullTakes(state, who, e.item, e.pickup);
       }
@@ -304,6 +359,8 @@ export function singularsSystem(state: SimState): void {
         if (!step || step.on !== s.kind) continue;
         if (step.subject !== undefined && step.subject !== s.subject) continue;
         if (!(step.when ?? []).every((c) => holds(state, who, c, s))) continue;
+        if (step.takes && e?.type === 'itemDropped' && getComp(state.entities, e.pickup, 'pickup'))
+          destroy(state.entities, e.pickup);
         p ??= j.singulars[def.id] = {
           step: -1,
           counters: {},

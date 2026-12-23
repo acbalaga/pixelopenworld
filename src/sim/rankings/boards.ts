@@ -13,7 +13,7 @@ import type { TravelerIdentity, TravelerLife } from '../travelers/types';
  * the Traveler, so the player must pass a Traveler to stand above them.
  */
 
-/** The boards that are not skills. Duels and festivals are empty until their tickets (M5-12, M6). */
+/** The boards that are not skills. Festivals count contests won (POW-M8-10 part B). */
 export const OTHER_BOARDS = [
   'wealth',
   'bestiary',
@@ -46,6 +46,8 @@ export interface PlayerFacts {
   fishLanded: number;
   /** Duels the player has won (M5-12). */
   duelWins: number;
+  /** Contests won at the fair and the festivals (POW-M8-10 part B). */
+  festivalWins: number;
 }
 
 export interface BoardRow {
@@ -99,6 +101,8 @@ export function travelerValue(board: BoardId, t: TravelerIdentity, life: Travele
       return Math.round(pointsIn(life, 'skill.fishing') * R.fishPerPoint);
     case 'duels':
       return Math.round(totalPoints(life) * DUELS.boardPerPoint[t.temper]);
+    case 'festivals':
+      return Math.round(totalPoints(life) * R.festivalPerPoint[arch]);
     case 'renown':
       return renownOf(totalPoints(life), travelerValue('bestiary', t, life), life.coin);
     default:
@@ -125,6 +129,8 @@ export function playerValue(board: BoardId, f: PlayerFacts): number {
       return f.fishLanded;
     case 'duels':
       return f.duelWins;
+    case 'festivals':
+      return f.festivalWins;
     case 'renown':
       return renownOf(
         Object.values(f.points).reduce((a, b) => a + b, 0),

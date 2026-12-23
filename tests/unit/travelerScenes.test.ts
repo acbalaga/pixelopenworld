@@ -27,7 +27,10 @@ import { hold, stagedSeeds, topPoints, type Cast } from '../support/stage';
  * rate or a roll in the chat dice changes, and only then. The staged tests below are the ones that
  * prove the scene works: they pick their own cast and never depend on a seed's luck.
  */
-const RATE = { seeds: 10, wish: 8, dance: 8, ghost: 8, dummy: 8 } as const;
+// POW-M8-10 part B moved the Travelers of Whisperwood, Saltreach and Ironvale home, so Hearthford
+// keeps about two thirds of the crowd and these scenes come a little less often: the dance-off on 6
+// of 10 seeds (was 8), the ghost story and the dummy on 7.
+const RATE = { seeds: 10, wish: 8, dance: 6, ghost: 7, dummy: 7 } as const;
 
 const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const DAY0 = (MON + 2) * 86_400_000;

@@ -257,7 +257,7 @@ function minute(s: SimState, m: number): void {
 describe('over a simulated week', () => {
   it('each rumor is said at least once, in order, and only after its gate', () => {
     // Seed-pinned: the crowd's draw order shifts when items or recipes are added.
-    const s = world(6);
+    const s = world(1);
     const heardAt = new Map<string, number>();
     const quarryAt = new Map<string, number>();
     let visitAt = -1;

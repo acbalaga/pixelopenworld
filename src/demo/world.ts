@@ -134,7 +134,7 @@ import { Notices } from '../ui/dom/notices';
 import { FIXTURES } from '../content/world/fixtures';
 import { CROPS, CROP_NAMES } from '../content/farming/crops';
 import { SQUARES, isWet, stageOf } from '../sim/farming';
-import { HANGING_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
+import { HANGING_LANTERN, MOTH_LANTERN, lanternAhead, liveLanterns } from '../sim/lanterns';
 import { modPct, pathMods } from '../sim/mods';
 import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
@@ -1153,7 +1153,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const e = state.entities;
     // Hung lanterns (POW-M8-02) hang on the trunk, over it, under the roofs and crowns' fade.
     for (const l of liveLanterns(state)) {
-      const h = iconOf(`icon.${HANGING_LANTERN.slice('item.'.length)}`);
+      const h = iconOf(`icon.${(l.moth ? MOTH_LANTERN : HANGING_LANTERN).slice('item.'.length)}`);
       renderer.drawSprite(
         Layer.Overhead,
         h,

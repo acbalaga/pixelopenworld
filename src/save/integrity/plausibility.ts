@@ -2,7 +2,7 @@ import { AUTOMATION } from '../../content/balance/automation';
 import { MAX_KILLS_PER_HOUR, goodsPerKill } from '../../content/automation/patrol';
 import { workerSlots } from '../../sim/automation/workers';
 import { RAID, SCHEDULES } from '../../content/balance/events';
-import { FAIR, PERFORM } from '../../content/balance/festivals';
+import { CONTESTS, FAIR, PERFORM } from '../../content/balance/festivals';
 import { fairsThrough } from '../../sim/fairDay';
 import { dayIndex, worldTickAt } from '../../sim/time';
 import { HOUSING } from '../../content/balance/housing';
@@ -185,6 +185,9 @@ export function plausibility(v: View): Reason[] {
   const fairs = fairsThrough(worldNow);
   if ((ledger.tokensEarned ?? 0) > fairs * FAIR.tokens.perFair)
     fail('FAIR_IMPLAUSIBLE', `${ledger.tokensEarned} tokens in ${fairs} fairs`);
+  // A contest is won at most once a fair (POW-M8-10 part B).
+  if ((ledger.festivalWins ?? 0) > fairs * CONTESTS.length)
+    fail('FAIR_IMPLAUSIBLE', `${ledger.festivalWins} contests won in ${fairs} fairs`);
   const tipDays = dayIndex(worldNow) + 1;
   if ((e.tip ?? 0) > tipDays * PERFORM.tipsPerDayMax)
     fail('FAIR_IMPLAUSIBLE', `tips ${e.tip} in ${tipDays} in-game days`);

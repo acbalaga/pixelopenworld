@@ -7,7 +7,7 @@ import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { CLAIMS, claimRegion } from '../../world/claims';
 import { FRIEND_LIST } from './people/friendship';
 import { IV_EVERY } from './requests/authored';
-import { CANARY_FLAGS } from '../../pois/ironvaleSingularSites';
+import { CANARY_FLAGS, COLD_FORGE_FLAGS } from '../../pois/ironvaleSingularSites';
 
 /**
  * Ironvale's people as NPCs (POW-M8-08 part C1, regions/04-ironvale section 9): how each looks,
@@ -319,6 +319,29 @@ function base(): Record<string, Dialogue> {
       });
       nodes['canary'] = { id: 'canary', text: 'dlg.nan.canary', next: null };
     }
+    // The Cold Forge (POW-M8-10): once the anvil has rung cold three dawns, Brannoc tells of the
+    // forge's lost tongs, and sets them when all three are brought back.
+    if (npc === 'npc.brannoc') {
+      choices.push({
+        text: 'dlg.brannoc.c_cold',
+        next: 'cold',
+        if: [{ flag: COLD_FORGE_FLAGS.story }, { flag: COLD_FORGE_FLAGS.set, not: true }],
+      });
+      nodes['cold'] = {
+        id: 'cold',
+        text: 'dlg.brannoc.cold',
+        choices: [
+          {
+            text: 'dlg.brannoc.c_tongs_set',
+            next: 'cold_set',
+            if: [{ item: 'item.lost_tongs', atLeast: 3 }],
+            do: [{ takeItem: 'item.lost_tongs', qty: 3 }, { setFlag: COLD_FORGE_FLAGS.set }],
+          },
+          { text: 'dlg.c_bye', next: null },
+        ],
+      };
+      nodes['cold_set'] = { id: 'cold_set', text: 'dlg.brannoc.cold_set', next: null };
+    }
     choices.push({ text: 'dlg.c_bye', next: null });
     nodes['greet'] = { id: 'greet', text: `dlg.${id}.greet`, choices };
     out[npc] = { npc, entries: [{ node: 'greet' }], nodes };
@@ -367,6 +390,12 @@ export const STRINGS: Readonly<Record<string, string>> = {
     'Hot work, hot springs, hot tempers. Two of those I can help with. Keep your sleeves down near the pour.',
   'dlg.vintor.greet':
     'Iron holds a rune better than anything but stone, and it holds a grudge longer. Sit, if you can stand the hum.',
+  'dlg.brannoc.c_cold': 'The great anvil rang cold at dawn.',
+  'dlg.brannoc.cold':
+    'Cold, was it. The great forge had three pairs of tongs once, made for it and nothing else. One went down Number Nine with a smith who never came up, one went to the Forge of Ash, and one was left in the old works when they shut. Bring them home and I will hang them.',
+  'dlg.brannoc.c_tongs_set': 'Here are all three.',
+  'dlg.brannoc.cold_set':
+    'There. Back on their hooks after forty years. Strike her at dawn, while she is cold, and listen.',
   'dlg.nan.c_canary': 'Someone keeps the cairn behind the canteen.',
   'dlg.nan.canary':
     'That is the canary cairn. Five of us went down Copperbottom way the year the air went bad, and five tags never came up. We buried the bird instead. If you find the tags, ring the bell for them. Midnight, when the shift used to change.',

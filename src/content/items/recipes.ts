@@ -319,6 +319,15 @@ const LIST: readonly RecipeDef[] = [
     [['item.flax_fiber', 2], ['item.salt'], ['item.dewmint']],
     'find',
   ),
+  // The Cold Forge's recipe (POW-M8-10): nothing else teaches it.
+  make(
+    'smithing',
+    ANVIL,
+    3,
+    'item.anvil_bell',
+    [['item.iron_ingot', 2], ['item.cobalt_ingot']],
+    'find',
+  ),
   make('cooking', POT, 2, 'item.moss_cake', [['item.honey_cake'], ['item.moss_tuft', 2]]),
   make('cooking', POT, 1, 'item.dish_bread', [['item.flax_fiber', 2], ['item.salt']]),
   // Cooking in full (M6-04): 85 dishes from the dish table, at the pot and the oven.

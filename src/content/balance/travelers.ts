@@ -674,6 +674,8 @@ export const TRAVEL_TILES_PER_MINUTE = 9;
 /** Minutes between places that have no spot yet, and the least a trip takes. */
 export const TRAVEL_DEFAULT_MINUTES = 6;
 export const TRAVEL_MIN_MINUTES = 1;
+/** Minutes a trip between two regions takes (POW-M8-10 part B), by Waystone or road. */
+export const TRAVEL_REGION_MINUTES = 30;
 
 /** Where each gathering skill is worked. Place ids are from the people places table. */
 export const GATHER_PLACES: Record<string, string> = {
@@ -775,6 +777,206 @@ export const PIT = {
 } as const;
 /** Travelers shop at Brin's counter (M5-14). */
 export const TRADE_PLACE = 'hearthford.brin_shop';
+
+/**
+ * The places a region's crowd uses (POW-M8-10 part B). Dawnmeadow's are the tables above; the
+ * others are the same tables for the region's own hub and camps. Place ids are from the region
+ * index (`content/regionIndex`), so the crowd of a region the player is not in needs no pack.
+ */
+export interface RegionCrowd {
+  /** Region tier: a Traveler there gathers nodes up to it. */
+  tier: number;
+  gather: Readonly<Record<string, string>>;
+  station: Readonly<Record<string, string>>;
+  fight: readonly { place: string; creature: string }[];
+  social: readonly (readonly [string, number])[];
+  trade: string;
+  /** Where a Traveler wakes after falling, and where one arriving in the region starts. */
+  square: string;
+  /** Where idlers go in bad weather, as weights. */
+  shelter: readonly (readonly [string, number])[];
+  /** The place with the night factor (the inn). */
+  inn: string;
+  /** The guilds whose hall is in this region, and the hall of each (design/12 section 7). */
+  halls: Readonly<Record<number, string>>;
+}
+
+const DAWNMEADOW_CROWD: RegionCrowd = {
+  tier: 1,
+  gather: GATHER_PLACES,
+  station: STATION_PLACES,
+  fight: FIGHT_AREAS,
+  social: SOCIAL_PLACES,
+  trade: TRADE_PLACE,
+  square: 'hearthford.square',
+  shelter: [
+    ['hearthford.inn', 6],
+    ['hearthford.brin_shop', 1],
+  ],
+  inn: 'hearthford.inn',
+  halls: { 4: 'hearthford.hall_lantern', 7: 'hearthford.hall_hearth' },
+};
+
+export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
+  dawnmeadow: DAWNMEADOW_CROWD,
+  whisperwood: {
+    tier: 2,
+    gather: {
+      'skill.foraging': 'whisperwood.eaves',
+      'skill.mining': 'whisperwood.root_walk',
+      'skill.logging': 'barkhollow.sawpit',
+      'skill.fishing': 'glimmerpool.jetty',
+    },
+    station: {
+      'fixture.anvil': 'mossgate.smithy',
+      'fixture.workbench': 'mossgate.carpentry',
+      'fixture.loom': 'mossgate.tailor',
+      'fixture.alchemy_table': 'mossgate.apothecary',
+      'fixture.tinker_bench': 'mossgate.tinker_shed',
+      'fixture.rune_stone': 'mossgate.rune_house',
+      camp_pot: 'mossgate.inn',
+      'fixture.oven': 'mossgate.inn',
+    },
+    fight: [
+      { place: 'whisperwood.eaves', creature: 'creature.thornling' },
+      { place: 'whisperwood.eaves', creature: 'creature.fog_wolf' },
+      { place: 'whisperwood.root_walk', creature: 'creature.cinderback_boar' },
+      { place: 'whisperwood.root_walk', creature: 'creature.root_weasel' },
+      { place: 'glimmerpool.jetty', creature: 'creature.mire_toad' },
+      { place: 'glimmerpool.jetty', creature: 'creature.pale_crayfish' },
+      { place: 'barkhollow.range', creature: 'creature.barkback_beetle' },
+      { place: 'barkhollow.range', creature: 'creature.stumpwalker' },
+    ],
+    social: [
+      ['mossgate.root_square', 5],
+      ['mossgate.inn', 4],
+      ['mossgate.stalls', 2],
+    ],
+    trade: 'mossgate.osric_counter',
+    square: 'mossgate.root_square',
+    shelter: [
+      ['mossgate.inn', 6],
+      ['mossgate.osric_counter', 1],
+    ],
+    inn: 'mossgate.inn',
+    halls: { 10: 'lodge.hall' },
+  },
+  saltreach: {
+    tier: 3,
+    gather: {
+      'skill.foraging': 'tideflats.shrine',
+      'skill.mining': 'gullrock.ledge',
+      'skill.logging': 'brinefield.yard',
+      'skill.fishing': 'piers.long_pier',
+    },
+    station: {
+      'fixture.anvil': 'portbrine.smithy',
+      'fixture.workbench': 'portbrine.shipwright',
+      'fixture.loom': 'portbrine.sail_loft',
+      'fixture.alchemy_table': 'portbrine.apothecary',
+      'fixture.tinker_bench': 'portbrine.tinker_shed',
+      'fixture.rune_stone': 'portbrine.rune_house',
+      camp_pot: 'portbrine.inn',
+      'fixture.oven': 'portbrine.inn',
+    },
+    fight: [
+      { place: 'tideflats.shrine', creature: 'creature.saltcrab' },
+      { place: 'tideflats.shrine', creature: 'creature.sand_hopper' },
+      { place: 'brinefield.yard', creature: 'creature.dune_jackal' },
+      { place: 'brinefield.yard', creature: 'creature.gull_raider' },
+      { place: 'gullrock.ledge', creature: 'creature.cliff_goat' },
+      { place: 'gullrock.ledge', creature: 'creature.razorbeak' },
+      { place: 'piers.long_pier', creature: 'creature.brine_slug' },
+      { place: 'piers.long_pier', creature: 'creature.wreck_rat' },
+    ],
+    social: [
+      ['portbrine.harbor_square', 5],
+      ['portbrine.inn', 4],
+      ['portbrine.market_hall', 2],
+    ],
+    trade: 'portbrine.market_hall',
+    square: 'portbrine.harbor_square',
+    shelter: [
+      ['portbrine.inn', 6],
+      ['portbrine.market_hall', 1],
+    ],
+    inn: 'portbrine.inn',
+    halls: { 5: 'piers.quiet_hooks', 6: 'portbrine.ledger_house' },
+  },
+  ironvale: {
+    tier: 4,
+    gather: {
+      'skill.foraging': 'fells.pony_pens',
+      'skill.mining': 'copperbottom.yard',
+      'skill.logging': 'quarry.cut',
+      'skill.fishing': 'cinderwell.bathhouse',
+    },
+    station: {
+      'fixture.anvil': 'anvilrest.great_forge',
+      'fixture.workbench': 'anvilrest.carpentry',
+      'fixture.loom': 'anvilrest.tailor',
+      'fixture.alchemy_table': 'anvilrest.apothecary',
+      'fixture.tinker_bench': 'anvilrest.brass_union_works',
+      'fixture.rune_stone': 'anvilrest.rune_house',
+      camp_pot: 'anvilrest.inn',
+      'fixture.oven': 'anvilrest.inn',
+    },
+    fight: [
+      { place: 'copperbottom.yard', creature: 'creature.tunnel_rat' },
+      { place: 'copperbottom.yard', creature: 'creature.rock_beetle' },
+      { place: 'fells.pony_pens', creature: 'creature.fell_wolf' },
+      { place: 'fells.pony_pens', creature: 'creature.fell_ibex' },
+      { place: 'quarry.cut', creature: 'creature.scree_snake' },
+      { place: 'quarry.cut', creature: 'creature.gravel_golem' },
+      { place: 'cinderwell.smelters', creature: 'creature.furnace_toad' },
+      { place: 'cinderwell.smelters', creature: 'creature.ember_sprite' },
+    ],
+    social: [
+      ['anvilrest.stamp_square', 5],
+      ['anvilrest.inn', 4],
+      ['copperbottom.canteen', 2],
+    ],
+    trade: 'anvilrest.marta_counter',
+    square: 'anvilrest.stamp_square',
+    shelter: [
+      ['anvilrest.inn', 6],
+      ['anvilrest.marta_counter', 1],
+    ],
+    inn: 'anvilrest.inn',
+    halls: { 1: 'oathhold.hall', 2: 'anvilrest.brass_union_hall' },
+  },
+};
+
+/**
+ * Where a Traveler lives, by its `home` (design/12 section 2: region ids 1 to 8). Homes whose region
+ * is not built yet play in Dawnmeadow (D25) until it is.
+ */
+export const HOME_REGIONS: Readonly<Record<number, string>> = {
+  1: 'dawnmeadow',
+  2: 'whisperwood',
+  3: 'saltreach',
+  4: 'ironvale',
+};
+
+/**
+ * Travelers who travel (POW-M8-10 part B): on each real day an Explorer, a Completionist or a
+ * Veteran may spend the day in another built region, by dice on the seed, the slot and the day.
+ * The odds are per real day, by archetype; others stay home.
+ */
+export const LOST_CAMPS: Readonly<
+  Record<string, { handle: string; place: string; chance: number }>
+> = {
+  // The lost travelers' camps (POW-M8-10 part B): each is kept by one hand-tuned Traveler of the
+  // region, who spends most of an idle or social stretch there and never roams.
+  saltreach: { handle: 'RiverStone', place: 'saltreach.lost_camp', chance: 0.6 },
+  ironvale: { handle: 'Marrow', place: 'ironvale.lost_camp', chance: 0.6 },
+};
+
+export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
+  Explorer: 0.5,
+  Completionist: 0.3,
+  Veteran: 0.2,
+};
 
 /** Travelers as entities near the player (POW-M5-04). Speeds are sub-pixels per tick unless noted. */
 export const ENTITY = {

@@ -106,6 +106,9 @@ export const MAP_STRINGS = {
   },
   /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
   millbrookLeased: 'Your Millbrook field',
+  /** The homestead land, while Edda offers its deed and once it is the player's (POW-M8-10). */
+  homesteadOffered: 'Homestead land',
+  homesteadOwned: 'Your homestead',
   /** Named places the map marks once uncovered (`content/world/mapPlaces`). */
   named: {
     hearthford: 'Hearthford',

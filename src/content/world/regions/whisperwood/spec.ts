@@ -18,6 +18,7 @@ import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
 import { WW_MOUTHS } from '../../dungeons/whisperwoodMinis';
 import { CHUNKS, ZONE_OF } from './zones';
 import { WW_REQUEST_SITES } from '../../../pois/whisperwoodRequestSites';
+import { WW_SINGULAR_SITES } from '../../../pois/whisperwoodSingularSites';
 import { WHISPERWOOD_POIS } from '../../../regions/whisperwood/pois/pois';
 import { WW_REGION_SECRETS } from '../../../regions/whisperwood/pois/secrets';
 import { WW_CARVER_DOOR, WW_DUNGEON_SECRETS } from '../../../pois/whisperwoodSecrets';
@@ -397,6 +398,8 @@ const placements: Placement[] = [
   ...WHISPERWOOD_BUILT.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
   // What the requests and Threads send people to (POW-M8-03C2).
   ...WW_REQUEST_SITES.map((v) => at(v.kind, v.x, v.y)),
+  // The Singulars' sites (POW-M8-10): unmarked, as every Singular is.
+  ...WW_SINGULAR_SITES.map((v) => at(v.kind, v.x, v.y)),
 
   // The places of interest that have a shape of their own (POW-M8-03C3).
   ...WHISPERWOOD_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp.x, p.stamp.y)] : [])),

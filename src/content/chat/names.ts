@@ -16,6 +16,8 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'hearthford.bell_tower': 'the bell tower',
   'hearthford.guard_yard': 'the guard yard',
   'hearthford.inn': 'the inn',
+  'hearthford.hall_lantern': 'the guild hall',
+  'hearthford.hall_hearth': 'the guild hall',
   'millbrook.mill': 'the mill',
   'millbrook.farm_one': 'the farm',
   'millbrook.fields': 'Millbrook fields',
@@ -35,6 +37,12 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'mossgate.smithy': 'the Mossgate smithy',
   'mossgate.inn': 'the Lantern Hollow',
   'mossgate.stalls': 'the Bough Market',
+  'mossgate.carpentry': 'the Mossgate carpentry',
+  'mossgate.tailor': 'the Mossgate tailor',
+  'mossgate.apothecary': 'the Mossgate apothecary',
+  'mossgate.tinker_shed': "the tinker's shed",
+  'mossgate.rune_house': 'the rune house',
+  'mossgate.osric_counter': "Osric's counter",
   'barkhollow.sawpit': 'the Barkhollow sawpit',
   'barkhollow.range': 'the Barkhollow range',
   'glimmerpool.jetty': 'the Glimmerpool jetty',
@@ -108,6 +116,9 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'oathhold.armory': 'the Oathhold armory',
   'quarry.cut': 'the Quarry Cut',
   'fells.pony_pens': 'the pony pens',
+  // The lost travelers' camps (POW-M8-10 part B).
+  'saltreach.lost_camp': "the lost traveler's camp",
+  'ironvale.lost_camp': "the lost traveler's camp",
 };
 
 /** Dungeons a Traveler may look for a group in. */

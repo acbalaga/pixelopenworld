@@ -232,7 +232,9 @@ describe('a party in a fight', () => {
     // clear it with this change (34, 38, 39, 40) and 4 did before it (28, 34, 38, 40).
     // Seed 34 became 41 in POW-M8-08 part C1: Ironvale's people took more Traveler names. Of seeds
     // 19 to 60, six clear it (23, 27, 41, 44, 46, 51).
-    const s = world(41);
+    // Seed 41 became 45 in POW-M8-10 part B: Travelers of the other regions moved home, which changed
+    // who is online in Hearthford. Of seeds 19 to 68, five clear it (30, 39, 45, 49, 51).
+    const s = world(45);
     run(s, 60);
     const me = findAvatar(s)!;
     // The target loadout of the Rootway scenarios (M4-21): a sword at rank 8, leather, dishes.
@@ -290,8 +292,9 @@ describe('a party in a fight', () => {
 
   it('a rank 5 Striker deals less per minute and takes more avoidable hits than a rank 40 one', () => {
     const measure = (rank: number): { dpm: number; hits: number } => {
-      // Seed 31 became 32 in POW-M8-06 part C1, for the same reason as the Rootway scenario above.
-      const s = world(32);
+      // Seed 31 became 32 in POW-M8-06 part C1, for the same reason as the Rootway scenario above,
+      // and 32 became 33 in POW-M8-10 part B, when Travelers of the other regions moved home.
+      const s = world(33);
       run(s, 60);
       const slot = freeSlots(s, 1, (i) => roleOf(s, i) === 'striker')[0]!;
       setRank(s, slot, 'skill.blades', rank);

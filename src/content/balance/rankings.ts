@@ -40,6 +40,19 @@ export const RANKINGS = {
   } satisfies Record<Archetype, number>,
   /** Fish landed per point of Fishing, in total. The player's count is the fish in the ledger. */
   fishPerPoint: 8,
+  /** Contests won per total skill point (POW-M8-10 part B): the fair's regulars win most. */
+  festivalPerPoint: {
+    Grinder: 0.004,
+    Explorer: 0.006,
+    Socializer: 0.02,
+    Crafter: 0.015,
+    Trader: 0.008,
+    Roleplayer: 0.02,
+    Completionist: 0.015,
+    Casual: 0.008,
+    Newbie: 0.004,
+    Veteran: 0.01,
+  } satisfies Record<Archetype, number>,
   /** The Renown board adds skill points (divided), Bestiary entries and a step for every this much coin. */
   renown: { pointsPer: 10, coinPer: 1000 },
   /**

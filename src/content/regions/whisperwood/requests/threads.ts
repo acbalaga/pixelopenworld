@@ -10,9 +10,10 @@ import { deliver, KNOWN_WOOD, reach } from './shared';
  * stage before it is done; the last stage pays the most. The ledger counts the Thread, not its
  * stages.
  *
- * Four of the five are here. The Mapmaker's Road (t4) walks the region's points of interest, so
- * it came with them in part C3. Silk and Salt (t5) ends at Port Brine, so it waits for Saltreach
- * (POW-M8-04 and 05). Wynn is partner-eligible, so t5 will be Osric's alone (design/13).
+ * The Mapmaker's Road (t4) walks the region's points of interest, so it came with them in part C3.
+ * Silk and Salt (t5) ends at Port Brine, so it came once the regions joined (POW-M8-10). Wynn is
+ * partner-eligible, so t5 is Osric's alone (design/13), and Ottilie at the Brine Ledger takes the
+ * silk at the other end.
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
@@ -57,6 +58,15 @@ export const WW_THREADS: readonly ThreadDef[] = [
       'A Warden went out to chart an old road across the wood and did not come back. Greythorn wants her map finished.',
     giver: 'npc.greythorn',
     stages: ['road_map', 'road_marks', 'road_end'],
+    estMinutes: 45,
+  },
+  {
+    id: 'thread.silk_and_salt',
+    title: 'Silk and Salt',
+    blurb:
+      'Osric wants a trade run made: Whisperwood silk down to Port Brine, and salt back up the road.',
+    giver: 'npc.osric',
+    stages: ['silk_bolts', 'silk_brine', 'silk_salt'],
     estMinutes: 45,
   },
 ];
@@ -366,6 +376,87 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
         accepted: 'The Fern ledge, far east. Chart as you go.',
         progress: 'Chart the wood, then the Fern ledge.',
         report: 'Her map is whole. It goes on the wall in the hall, with her name on it.',
+      },
+    },
+  ]),
+  ...stages('thread.silk_and_salt', [
+    {
+      key: 'silk_bolts',
+      row: 't5',
+      giver: 'npc.osric',
+      title: 'Silk: the bolts',
+      ask: 'Port Brine pays well for silk and has none of its own. Bring me four lengths of silk cloth. The webs in the wood give it, if you have the hands for it.',
+      ways: [
+        {
+          id: 'weave',
+          label: 'Bring Osric four silk cloth',
+          steps: [deliver('item.silk_cloth', 4, 'npc.osric')],
+        },
+      ],
+      reward: { coin: 130, renown: 1 },
+      estMinutes: 15,
+      requires: [KNOWN_WOOD],
+      talk: {
+        offer: 'What does the coast buy?',
+        remind: 'About the silk.',
+        accepted: 'The webs hang in the dark under the deep wood. Cut them whole, not torn.',
+        progress: 'Four silk cloth.',
+        report:
+          'Good cloth. Now take it down to her yourself. My cart is not fit for the coast road.',
+      },
+    },
+    {
+      key: 'silk_brine',
+      row: 't5',
+      giver: 'npc.osric',
+      title: 'Silk: the run',
+      ask: 'Carry the silk to Ottilie at the Brine Ledger in Port Brine. Walk it through Dawnmeadow and down the coast road, or sail it from the cove if you have a boat. Do not sell it on the way.',
+      ways: [
+        {
+          id: 'carry',
+          label: 'Take four silk cloth to Ottilie in Port Brine',
+          steps: [deliver('item.silk_cloth', 4, 'npc.ottilie')],
+        },
+      ],
+      reward: { coin: 140, renown: 1 },
+      estMinutes: 15,
+      marks: ['port_brine'],
+      talk: {
+        offer: 'How do I get it to the coast?',
+        remind: 'About the run.',
+        accepted:
+          'The coast road leaves Dawnmeadow on its east side. From the cove a boat goes round by sea.',
+        progress: "Four silk cloth, in Ottilie's hands.",
+        report:
+          'She paid, and she wants more. Now bring me something back so the cart is not empty.',
+      },
+    },
+    {
+      key: 'silk_salt',
+      row: 't5',
+      giver: 'npc.osric',
+      title: 'Silk: the salt',
+      ask: 'Salt is dear up here and cheap on the coast. Bargain at a Port Brine counter, then bring me six salt. A good trade goes both ways.',
+      ways: [
+        {
+          id: 'salt',
+          label: 'Win a better price at a counter, then bring Osric six salt',
+          steps: [
+            { kind: 'perform', action: 'haggle', count: 1 },
+            deliver('item.salt', 6, 'npc.osric'),
+          ],
+        },
+      ],
+      reward: { coin: 220, renown: 3, items: [{ item: 'item.silk_cloth', qty: 2 }] },
+      estMinutes: 15,
+      marks: ['port_brine'],
+      talk: {
+        offer: 'What do I bring back?',
+        remind: 'About the salt.',
+        accepted: 'The quay sells it by the sack. Haggle first, they expect it down there.',
+        progress: 'A better price won, and six salt.',
+        report:
+          'Silk down, salt up, and coin both ways. That is a trade road. Keep two lengths for yourself.',
       },
     },
   ]),

@@ -112,6 +112,16 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     tier: 1,
     gadget: 'hang',
   }),
+  // The Moth Lantern, the Twelve Lanterns' reward (POW-M8-10): hangs, keeps, and draws no moths.
+  item('item.moth_lantern', 'misc', { value: 0, stack: 1, bag: 'tools', gadget: 'hang' }),
+  // Mother Agaric's cap, the Mushroom Ring's reward (POW-M8-10).
+  item('item.agaric_cap', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
   // Singular rewards and parts (M4-20).
   item('item.crow_feather_charm', 'misc', {
     value: 0,
@@ -156,6 +166,16 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.gilt_cart_plate', 'misc', { value: 0, stack: 1 }),
   // The miner's tags the Canary's Grave asks for: found one a mine, kept as a set.
   item('item.miners_tag', 'misc', { value: 0, stack: 5 }),
+  // The Cold Forge (POW-M8-10). The tongs are Brannoc's to set; the hammer is a hammer of tier 3
+  // that never wears; the bell is the recipe with no other source, a good to sell.
+  item('item.lost_tongs', 'misc', { value: 0, stack: 3 }),
+  item('item.cold_hammer', 'tool', {
+    value: 0,
+    tier: 3,
+    noWear: true,
+    tool: { kind: 'hammer', tier: 3 },
+  }),
+  item('item.anvil_bell', 'misc', { value: 170 }),
   item('item.firebrick', 'misc', { value: 0, stack: 4 }),
   item('item.thread_spool', 'misc', { value: 5 }),
   item('item.chalk_stub', 'misc', { value: 2 }),

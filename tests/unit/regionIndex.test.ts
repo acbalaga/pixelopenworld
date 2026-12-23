@@ -173,9 +173,12 @@ describe('the region index', () => {
   it('keeps the saved creature and place orders, only ever appending', () => {
     expect(CREATURE_IDS.slice(0, SAVED_CREATURE_ORDER.length)).toEqual(SAVED_CREATURE_ORDER);
     expect(PLACE_IDS.slice(0, SAVED_PLACE_ORDER.length)).toEqual(SAVED_PLACE_ORDER);
-    // A pack's places keep the saved order too.
-    const fromPacks = PACKS.flatMap((p) => Object.keys(p.places.defs));
-    expect(fromPacks).toEqual([...PLACE_IDS]);
+    // A pack's places keep the saved order too. Places are appended to the index in the order they
+    // were added, so a pack's places are its region's index entries, in index order.
+    for (const p of PACKS)
+      expect(Object.keys(p.places.defs), p.region).toEqual(
+        PLACE_IDS.filter((id) => INDEX_PLACES.find((e) => e.id === id)!.region === p.region),
+      );
   });
 
   it('lists a region by kind in index order', () => {

@@ -28,6 +28,8 @@ import type { DungeonEdge, Tile } from './types';
 import type { FixtureDef } from '../fixtures';
 
 const ID = 'dungeon.switchyard';
+/** Set when the terminus chest is opened: the Lost Line Thread asks for it (POW-M8-10). */
+export const TERMINUS_FLAG = 'flag.iv_terminus';
 export const SWITCHYARD_ORIGIN = { x: 128, y: 14 * 32 } as const;
 const CELL = 32;
 
@@ -275,14 +277,19 @@ const PARTS: FixtureDef[] = [
     ],
     coin: 150,
   }),
-  chest(ID, 'sy_chest_terminus', {
-    items: [
-      { item: 'item.gorge_key', qty: 1 },
-      { item: 'item.deepiron_ingot', qty: 2 },
-      { item: 'item.fire_opal', qty: 1 },
-    ],
-    coin: 200,
-  }),
+  chest(
+    ID,
+    'sy_chest_terminus',
+    {
+      items: [
+        { item: 'item.gorge_key', qty: 1 },
+        { item: 'item.deepiron_ingot', qty: 2 },
+        { item: 'item.fire_opal', qty: 1 },
+      ],
+      coin: 200,
+    },
+    { setsFlag: TERMINUS_FLAG },
+  ),
 ];
 
 const ROOM_CELL: Readonly<Record<string, readonly [number, number]>> = Object.fromEntries(
