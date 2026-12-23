@@ -316,7 +316,10 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     places,
     marks: requestMarks(state, who, ctx),
     stones,
-    notes: state.map.notes.map((x) => ({ ...x })),
+    // A note stands on the map of the region it was left in (POW-M8-10).
+    notes: state.map.notes
+      .filter((n) => (n.region ?? 'dawnmeadow') === ctx.region)
+      .map((x) => ({ ...x })),
     points,
     tides: tideLine(state, who, ctx.region),
   };

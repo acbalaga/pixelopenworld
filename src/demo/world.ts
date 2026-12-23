@@ -493,7 +493,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   setRegionHint(regionId);
   // A player who has been in another region may carry its requests, Threads and goods: every
   // region's content is registered for them, so nothing they hold is looked up in a pack not loaded.
-  if (restored && (restored.place !== undefined || restored.elsewhere !== undefined)) {
+  if (restored?.visited !== undefined) {
     const missing = await packs.loadAll(PACK_REGIONS);
     if (missing.length > 0) throw new Error(`region content did not load: ${missing.join(', ')}`);
   }

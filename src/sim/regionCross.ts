@@ -72,6 +72,9 @@ export function crossRegion(
   state.deltas = aside[to] ?? {};
   delete aside[to];
   state.elsewhere = Object.keys(aside).length > 0 ? aside : undefined;
+  const seen = new Set(state.visited ?? []);
+  for (const r of [from, to]) if (r !== 'dawnmeadow') seen.add(r);
+  state.visited = seen.size > 0 ? [...seen].sort() : undefined;
   state.place = to;
   state.region = to;
   state.crossing = undefined;

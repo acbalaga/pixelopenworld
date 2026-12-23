@@ -132,6 +132,16 @@ describe('map model', () => {
     }
   });
 
+  it('shows a note only on the map of the region it was left in (POW-M8-10)', () => {
+    const { s, me } = game();
+    s.region = 'saltreach';
+    addNote(s, 10, 10, 'Bell buoy');
+    expect(mapView(s, me, ctx).notes).toEqual([]);
+    expect(mapView(s, me, { ...ctx, region: 'saltreach' }).notes.map((n) => n.text)).toEqual([
+      'Bell buoy',
+    ]);
+  });
+
   it('lists notes', () => {
     const { s, me } = game();
     addNote(s, 4, 5, 'camp');

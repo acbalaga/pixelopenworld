@@ -705,6 +705,8 @@ export interface MapNote {
   x: number;
   y: number;
   text: string;
+  /** The region it was left in, when not Dawnmeadow, where every older note stands (POW-M8-10). */
+  region?: string;
 }
 
 /**
@@ -748,6 +750,13 @@ export interface SimState {
   place?: string | undefined;
   /** The chunk deltas of every other region the player has been in, by region (POW-M8-10). Saved. */
   elsewhere?: Record<string, Deltas> | undefined;
+  /**
+   * The regions the player has crossed into or out of, Dawnmeadow aside (POW-M8-10). Saved once
+   * the first crossing is made. A save that has crossed may hold another region's requests and
+   * goods, so every region's content is loaded for it; a save that has not (a new game, or a dev
+   * start in another region) loads only its own.
+   */
+  visited?: string[] | undefined;
   /** Transient: the crossing under way, from the moment a crossing is touched until the move (POW-M8-10). */
   crossing?:
     | {
@@ -1027,6 +1036,7 @@ function persistent(state: SimState): Omit<
     place: state.place !== undefined && state.place !== 'dawnmeadow' ? state.place : undefined,
     elsewhere:
       state.elsewhere && Object.keys(state.elsewhere).length > 0 ? state.elsewhere : undefined,
+    visited: state.visited && state.visited.length > 0 ? state.visited : undefined,
     map: state.map,
     // Absent only in tests that take the field off to compare a hash with an older fixture's.
     travelers: state.travelers ? livesToText(state.travelers) : undefined,

@@ -68,6 +68,7 @@ describe('crossRegion', () => {
   it('is saved: the region and the deltas set aside survive a round trip', () => {
     const { s } = rig();
     expect(serializeState(s)).not.toMatch(/"place"|"elsewhere"/);
+    expect(s.visited).toBeUndefined();
     s.deltas['1,1'] = { objects: { a: { fixture: { open: true } } } };
     crossRegion(s, 'whisperwood', { x: 346, y: 112 });
     const back = deserializeState(serializeState(s));
@@ -80,6 +81,8 @@ describe('crossRegion', () => {
     expect(back.deltas['1,1']).toBeDefined();
     expect(serializeState(back)).not.toMatch(/"place"|"elsewhere"/);
     expect(placeOf(deserializeState(serializeState(back)))).toBe('dawnmeadow');
+    // It has crossed, so the save remembers where: every region's content loads for it.
+    expect(deserializeState(serializeState(back)).visited).toEqual(['whisperwood']);
   });
 
   it('puts up no homestead outside its region', () => {

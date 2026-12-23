@@ -263,7 +263,10 @@ describe('notes', () => {
     const { s } = world();
     const a = addNote(s, 1, 2, '  good   fishing\n spot ');
     expect(a).toBe(1);
-    expect(s.map.notes).toEqual([{ id: 1, x: 1, y: 2, text: 'good fishing spot' }]);
+    // Left outside Dawnmeadow, a note keeps its region (POW-M8-10); the test world is the slice.
+    expect(s.map.notes).toEqual([
+      { id: 1, x: 1, y: 2, text: 'good fishing spot', region: 'slice' },
+    ]);
     expect(addNote(s, 1, 2, '   ')).toBeNull();
     expect(addNote(s, 0, 0, 'x'.repeat(100))).toBe(2);
     expect(s.map.notes[1]!.text.length).toBe(MAP_BALANCE.notes.maxLength);
