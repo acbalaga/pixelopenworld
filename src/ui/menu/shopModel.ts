@@ -336,6 +336,17 @@ export function buyLimit(
   return { max, stop };
 }
 
+/** True while every seller picked still has that many at the price the basket was added up at. */
+export const sellersStand = (
+  shown: readonly { slot: number; price: number }[],
+  now: readonly { slot: number; price: number; qty: number }[],
+  basket: Basket,
+): boolean =>
+  [...basket].every(([key, qty]) => {
+    const o = now.find((x) => String(x.slot) === key);
+    return !!o && o.qty >= qty && o.price === shown.find((x) => x.slot === o.slot)?.price;
+  });
+
 export const buyCommands = (shopId: string, basket: Basket): Extract<Command, { type: 'buy' }>[] =>
   [...basket]
     .filter(([, qty]) => qty > 0)

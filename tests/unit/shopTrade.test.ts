@@ -20,6 +20,7 @@ import {
   mendRows,
   roomLeft,
   sellCommands,
+  sellersStand,
   sellMax,
   sellPick,
   sellRows,
@@ -308,6 +309,18 @@ describe('what a basket can hold', () => {
 });
 
 describe('undo and mending', () => {
+  it('a market basket is only sent while its sellers still have it at that price', () => {
+    const shown = [
+      { slot: 4, price: 13, qty: 4 },
+      { slot: 9, price: 14, qty: 3 },
+    ];
+    const basket = new Map([['4', 4]]);
+    expect(sellersStand(shown, shown, basket)).toBe(true);
+    expect(sellersStand(shown, [{ slot: 4, price: 13, qty: 3 }], basket)).toBe(false);
+    expect(sellersStand(shown, [{ slot: 4, price: 12, qty: 4 }], basket)).toBe(false);
+    expect(sellersStand(shown, [shown[1]!], basket)).toBe(false);
+  });
+
   it('undo takes back exactly the last basket', () => {
     const r = rig(10, [
       { item: 'item.moss_tuft', qty: 4 },

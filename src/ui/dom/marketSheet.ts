@@ -18,7 +18,7 @@ import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
 import { identitiesOf } from '../../sim/travelers/generate';
 import { wantedItems } from '../../sim/requestLog';
-import { buyLimit, buyTotal, keepId, roomLeft, sellPick } from '../menu/shopModel';
+import { buyLimit, buyTotal, keepId, roomLeft, sellersStand, sellPick } from '../menu/shopModel';
 import { detailSheet, el, pickOne, priceForm, put, swapSheet, tradeList } from './parts';
 import { stopWords, warnings, type TradePrefs } from './shopPanel';
 
@@ -357,12 +357,7 @@ export class MarketSheet {
         this.msg = '';
         // Sellers and prices change with the in-game hour. A basket is only paid at the price it showed.
         const now = travelerOffers(this.opts.read().state, item);
-        const same = [...this.basket.keys()].every(
-          (key) =>
-            now.find((o) => String(o.slot) === key)?.price ===
-            offers.find((o) => String(o.slot) === key)?.price,
-        );
-        if (!same) {
+        if (!sellersStand(offers, now, this.basket)) {
           this.basket.clear();
           this.msg = M.moved;
           return this.refresh();
