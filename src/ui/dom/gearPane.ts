@@ -107,7 +107,7 @@ export function gearSheet(h: MenuHost, slot: string): SheetSpec | null {
       worn,
       piece(
         v.worn,
-        button(G.takeOff, 'gear-off', () => h.deps.send({ type: 'unequip', slot })),
+        button(G.takeOff, 'gear-take-off', () => h.deps.send({ type: 'unequip', slot })),
       ),
     );
   const fits = el('ul', 'pow-pieces');

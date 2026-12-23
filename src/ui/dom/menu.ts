@@ -232,7 +232,7 @@ export class MenuSheet {
     this.sheet = el('section', 'pow-panel pow-menu');
     this.sheet.setAttribute('role', 'dialog');
     this.sheet.setAttribute('aria-modal', 'true');
-    this.sheet.setAttribute('aria-labelledby', `${id}-title`);
+    this.sheet.setAttribute('aria-label', S.menuTitle);
     this.sheet.hidden = true;
 
     const head = el('header', 'pow-menu-head');
@@ -242,7 +242,6 @@ export class MenuSheet {
     // The row the grip and the close button need anyway names the open tab, so the page under it
     // starts with what is on it (POW-M8-29).
     const title = el('h2', 'pow-menu-title', S.menuTitle);
-    title.id = `${id}-title`;
     this.title = title;
     const close = el('button', 'pow-button pow-close pow-icon-button');
     close.type = 'button';

@@ -418,12 +418,16 @@ body {
   height: calc(var(--px) * 2);
   background: var(--ui-line);
 }
+/* The open tab's name has the whole row up to the close button, at any text size. */
 .pow-menu .pow-menu-title {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   padding-left: calc(var(--px) * 2);
   font-size: 1.15em;
   color: var(--ui-accent);
-  white-space: nowrap;
 }
 .pow-menu-body {
   flex: 1 1 auto;
