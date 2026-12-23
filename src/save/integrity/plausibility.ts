@@ -167,6 +167,9 @@ export function plausibility(v: View): Reason[] {
   if (raids > raidSlots) fail('EVENT_IMPLAUSIBLE', `${raids} raids in ${Math.ceil(days)} days`);
   if ((e.eventReward ?? 0) > raids * RAID.coin[1])
     fail('EVENT_IMPLAUSIBLE', `raid pay ${e.eventReward} for ${raids} raids`);
+  // The Iron Oath's muster share (POW-M8-08 part C1): at most once per raid fired.
+  if ((e.musterShare ?? 0) > raids * RAID.musterShare)
+    fail('EVENT_IMPLAUSIBLE', `muster pay ${e.musterShare} for ${raids} raids`);
   // THE FAIR (M6-10). Tokens come only from the fair's contests, at most `perFair` for each fair the
   // world clock has seen, and tips are at most the day's cap for each in-game day it has lived.
   const worldNow = worldBound(v);

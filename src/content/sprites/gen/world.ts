@@ -1561,6 +1561,8 @@ export function worldSprites(): SpriteDef[] {
     guildPost('prop.guild_wardens', LEAF, 'lantern'),
     guildPost('prop.guild_quiet_hooks', WATER, 'flame'),
     guildPost('prop.guild_ledger', VIOLET, 'lantern'),
+    guildPost('prop.guild_iron_oath', METAL, 'board'),
+    guildPost('prop.guild_brass_union', GOLD, 'lantern'),
     waystone(),
     lockedDoor(),
     gate(),

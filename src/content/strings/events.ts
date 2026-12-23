@@ -23,6 +23,7 @@ export const EVENT_STRINGS = {
     market: 'Market day is open.',
   } as Record<string, string>,
   raidWon: 'The raid boss is down.',
+  mustered: 'You set out with the Iron Oath. The muster share is yours if the boss falls.',
   raidLost: 'The raid boss got away.',
   reward: 'Raid share: {coin} coin.',
   renown: 'Renown for defending Hearthford.',

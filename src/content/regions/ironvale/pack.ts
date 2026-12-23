@@ -1,12 +1,19 @@
+import { friendStrings } from '../../people/friendship';
 import { emptyPack, type RegionPack } from '../../registry';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import { IRONVALE_CREATURES } from './creatures';
 import { IRONVALE_ROAMER_SPAWNERS, IRONVALE_ROAMERS, ROOST_LEAVES } from './roamers';
 import { IRONVALE_SHED_SPAWNERS } from './spawners';
+import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
+import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
+import { PEOPLE } from './people/people';
+import { PLACES } from './people/places';
+import { PLACE_SPOTS } from './people/placeSpots';
 
 /**
  * Ironvale's content pack, tier 4. Its creatures, zone spawners, the depot's Tunnel Rats and
- * Cinderwing are POW-M8-08 part A; its dungeons, people and requests come with the later parts. The
+ * Cinderwing are POW-M8-08 part A; its people (places, schedules, NPCs, shops, Trial doors and five
+ * hearts) are part C1. Its dungeons and requests come with the other parts. The
  * Slagback of the mine heads is Saltreach's creature, so Ironvale loads Saltreach's pack too
  * (`PACK_USES` in the region index).
  */
@@ -35,5 +42,12 @@ export const PACK: RegionPack = {
     ...zoneSpawners('roster.iv_', IRONVALE_CREATURES),
     ...IRONVALE_SHED_SPAWNERS,
     ...IRONVALE_ROAMER_SPAWNERS,
+  },
+  people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
+  places: { defs: PLACES, spots: PLACE_SPOTS },
+  dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  strings: {
+    requests: {},
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
   },
 };

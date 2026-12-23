@@ -8,7 +8,7 @@ import type { Routine, RoutineStop } from '../automationState';
 import { addXpExact, pointsOf } from '../skills';
 import type { SimState } from '../state';
 import { IMPLS, stationBuilt } from './impls';
-import { CLAIMS } from '../../content/world/claims';
+import { CLAIMS, claimKinds } from '../../content/world/claims';
 import { RECIPES } from '../../content/items/recipes';
 import { workerCanDo, workerGate, workerOf, workerSlots } from './workers';
 import { held, putAt, roomAt, storeOf, take } from './places';
@@ -96,7 +96,9 @@ export function placeFits(state: SimState, def: ActivityDef, place: string): boo
     return (
       place.startsWith('claim:') &&
       !!state.automation.claims[id] &&
-      CLAIMS[id]?.kind === def.subject
+      // A shaft holds every ore of its levels (POW-M8-08 part C1).
+      !!CLAIMS[id] &&
+      claimKinds(CLAIMS[id]).includes(def.subject ?? '')
     );
   }
   if (def.place === 'stall') return place === 'stall' && state.shop.license;

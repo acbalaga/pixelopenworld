@@ -66,6 +66,7 @@ const COIN_SOURCES = [
   'buyOrder',
   'buyOrderPremium',
   'marketRefund',
+  'musterShare',
 ];
 const COIN_SINKS = [
   'purchase',

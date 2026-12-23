@@ -51,7 +51,39 @@ export const RAID = {
   coin: [40, 160] as readonly [number, number],
   /** When the player is not there, the Travelers bring it down with this chance. */
   abstractWin: 0.7,
+  /**
+   * The Iron Oath's muster (POW-M8-08 part C1): a member standing on a region's muster ground when
+   * the parties set out is paid this much on top of the raid pay, once per raid it is brought down.
+   * Ledger entry `musterShare`.
+   */
+  musterShare: 45,
 } as const;
+
+/** What a raid is in one region. Dawnmeadow's is `RAID` itself, with the north gate as its muster. */
+export interface RegionRaid {
+  boss: string;
+  hpScale: number;
+  powerScale: number;
+  /** The place the parties gather before they set out. */
+  muster: string;
+  /** The places a raid can be at. Each needs a spot (a rect) to be picked. */
+  sites: readonly string[];
+}
+
+/**
+ * Raids by region (POW-M8-08 part C1). A raid takes the region the player is in when it starts.
+ * Ironvale's brings a scaled Cinderwing to the Fells or the quarries and musters at Oathhold.
+ * Regions not listed have no raid of their own yet, and keep Dawnmeadow's.
+ */
+export const RAID_REGIONS: Readonly<Record<string, RegionRaid>> = {
+  ironvale: {
+    boss: 'creature.cinderwing',
+    hpScale: 2,
+    powerScale: 1.1,
+    muster: 'oathhold.muster',
+    sites: ['quarry.cut', 'fells.pony_pens'],
+  },
+};
 
 export const INVASION = {
   /** Creatures that come, and how many at each gate, in waves. */

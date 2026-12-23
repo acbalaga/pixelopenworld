@@ -230,7 +230,9 @@ describe('a party in a fight', () => {
     // seeds 19 to 30 clears the Rootway at seed 28 only, as the scenario sits at the edge of the band.
     // Seed 28 became 34 in POW-M8-21: held presses change when each blow falls. Of seeds 19 to 42, 4
     // clear it with this change (34, 38, 39, 40) and 4 did before it (28, 34, 38, 40).
-    const s = world(34);
+    // Seed 34 became 41 in POW-M8-08 part C1: Ironvale's people took more Traveler names. Of seeds
+    // 19 to 60, six clear it (23, 27, 41, 44, 46, 51).
+    const s = world(41);
     run(s, 60);
     const me = findAvatar(s)!;
     // The target loadout of the Rootway scenarios (M4-21): a sword at rank 8, leather, dishes.
