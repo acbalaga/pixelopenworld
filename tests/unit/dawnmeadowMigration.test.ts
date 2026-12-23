@@ -1,3 +1,4 @@
+import { RECIPES } from '../../src/content/items/recipes';
 import { splitStorage, storageCaps } from '../../src/sim/storage';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -65,6 +66,11 @@ const tileOf = (s: SimState, id: number): { x: number; y: number } => {
   return { x: Math.floor(p.x / 256 / 16), y: Math.floor((p.y / 256 - 1) / 16) };
 };
 
+/** Every recipe a new avatar knows from the start. */
+const START_RECIPES = Object.values(RECIPES)
+  .filter((r) => r.learn === 'start')
+  .map((r) => r.id);
+
 describe('schema 22 to 23 migration (the move to Dawnmeadow)', () => {
   it('loads the previous fixture and lands on walkable ground in the square', async () => {
     expect(f.plain.schema).toBe(22);
@@ -109,7 +115,18 @@ describe('schema 22 to 23 migration (the move to Dawnmeadow)', () => {
                   ...before.entities.comps[k][a],
                   camp: { at: null, acc: 0, used: {}, sleepHour: -1 },
                 }
-              : before.entities.comps[k][a],
+              : k === 'inventory'
+                ? // Schema 62 teaches every start recipe the avatar lacked (POW-M8-10).
+                  {
+                    ...before.entities.comps[k][a],
+                    recipes: [
+                      ...before.entities.comps[k][a]!.recipes,
+                      ...START_RECIPES.filter(
+                        (id) => !before.entities.comps[k][a]!.recipes.includes(id),
+                      ),
+                    ],
+                  }
+                : before.entities.comps[k][a],
       );
     expect(after.entities.comps.avatar[b]!.coin).toBe(before.entities.comps.avatar[a]!.coin);
     // Schema 59 gives the ledger an empty `picks` (POW-M8-09B).

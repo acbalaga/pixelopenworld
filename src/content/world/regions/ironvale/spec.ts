@@ -32,6 +32,7 @@ import { IRONVALE_BUILT } from '../../dungeons/registry';
 import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
 import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } from '../types';
+import { IRONVALE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
 import { IV_REQUEST_SITES } from '../../../pois/ironvaleRequestSites';
@@ -478,6 +479,8 @@ const placements: Placement[] = [
   ...IRONVALE_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
   // Station boards, waiting carts and switch levers (part D).
   ...IRONVALE_RAIL_PLACEMENTS,
+  // The larch groves (POW-M8-10).
+  ...IRONVALE_CLUSTERS,
   // Cinderwell's hot spring fishing spots (POW-M8-08 part A).
   ...CINDERWELL_FISHING.map(([x, y]) => ({
     kind: 'node.fishing_hot_spring',
@@ -577,38 +580,30 @@ export const IRONVALE_FISHING_SPOTS = CINDERWELL_FISHING.map(([x, y]) =>
 
 /**
  * Land chunks with no discoverable yet. Parts B to D and POW-M8-08 only shrink it: part C2's thirty
- * points of interest took thirty of them, and the dungeons and POW-M8-10 take more.
+ * points of interest took thirty of them, the larch groves ten (POW-M8-10), and the dungeons and
+ * the rest of POW-M8-10 take more.
  */
 export const IRONVALE_PENDING_DISCOVERABLES: readonly string[] = [
   '5,0',
   '1,1',
-  '4,1',
-  '7,1',
-  '10,1',
   '1,2',
-  '4,2',
   '1,3',
   '5,3',
   '3,4',
   '2,5',
-  '10,5',
   '1,6',
   '4,7',
   '8,7',
-  '10,7',
   '1,8',
-  '3,8',
   '4,8',
   '5,8',
   '6,8',
   '7,8',
   '8,8',
-  '9,8',
   '10,8',
   '2,9',
   '3,9',
   '4,9',
-  '5,9',
   '7,9',
   '8,9',
   '9,9',
@@ -616,7 +611,6 @@ export const IRONVALE_PENDING_DISCOVERABLES: readonly string[] = [
   '4,10',
   '5,10',
   '6,10',
-  '7,10',
   '8,10',
 ];
 
