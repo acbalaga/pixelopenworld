@@ -10,7 +10,6 @@ import {
   assayPrice,
   buyPrice,
   haggleRounds,
-  offerPrice,
   counterPrice,
   repairCost,
   sellPrice,
@@ -21,6 +20,7 @@ import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { nextU32 } from './kernel/rng';
 import { earnCoin, madeItems, soldItems, spendCoin, type CoinSink } from './ledger';
+import { lotAsk, lotOpen, lotPieces, type LotLine } from './lot';
 import { giveAmmo, noteBow, roomFor } from './quiver';
 import { noteBuyback, noteSale } from './renown';
 import { dayIndex } from './time';
@@ -198,7 +198,17 @@ function completeSell(
   // The last stacks sold stay behind the counter until the next restock.
   k.npc.buyback.push({ stack: sold, price: each });
   while (k.npc.buyback.length > B.buybackSlots) k.npc.buyback.shift();
-  emit(state.events, { type: 'sold', who, item, qty, coin: each * qty, haggled });
+  const again = Math.min(qty, state.rebought?.[item] ?? 0);
+  if (state.rebought && again > 0) state.rebought[item] = (state.rebought[item] ?? 0) - again;
+  emit(state.events, {
+    type: 'sold',
+    who,
+    item,
+    qty,
+    coin: each * qty,
+    haggled,
+    fresh: qty - again,
+  });
   return true;
 }
 
@@ -235,6 +245,8 @@ export function buyback(state: SimState, who: EntityId, c: { shop: string; index
   k.npc.buyback.splice(c.index, 1);
   addStack(inv.slots, { ...entry.stack });
   madeItems(state, 'buyback', entry.stack.item, entry.stack.qty);
+  const again = (state.rebought ??= {});
+  again[entry.stack.item] = (again[entry.stack.item] ?? 0) + entry.stack.qty;
   emit(state.events, {
     type: 'boughtBack',
     who,
@@ -291,9 +303,51 @@ export function haggleOf(state: SimState, who: EntityId): Haggle | null {
   return getComp(state.entities, who, 'haggle') ?? null;
 }
 
+/** What the haggle in progress is about. Empty when it was open in a save: it ends at once. */
+export function haggleLot(state: SimState, who: EntityId): readonly LotLine[] {
+  return state.haggleLot?.who === who ? state.haggleLot.lines : [];
+}
+
+/** What a sum for the lot comes to for `who`: on a buy, the Path and a friend take their share off. */
+export function lotPay(
+  state: SimState,
+  who: EntityId,
+  shopId: string,
+  dir: 'buy' | 'sell',
+  lines: readonly LotLine[],
+  sum: number,
+): number {
+  if (dir === 'sell') return sum;
+  return lotPieces(dir, lines, sum).reduce(
+    (n, p) => n + payable(state, who, p.each, shopId) * p.qty,
+    0,
+  );
+}
+
+const purseFor = (dir: 'buy' | 'sell', purse: number): number =>
+  dir === 'sell' ? purse : Infinity;
+
+/** The sum an offer would ask for now, before the avatar's own discounts. */
+export function haggleAsk(state: SimState, who: EntityId, kind: 'low' | 'fair'): number {
+  const h = haggleOf(state, who);
+  if (!h) return 0;
+  return lotAsk(h.dir, haggleLot(state, who), kind, purseFor(h.dir, shopPurse(state, h.shop)));
+}
+
+const lotSize = (lines: readonly LotLine[]): { units: number; kinds: number } => ({
+  units: lines.reduce((n, l) => n + l.qty, 0),
+  kinds: new Set(lines.map((l) => l.item)).size,
+});
+
+const closeHaggle = (state: SimState, who: EntityId): void => {
+  state.entities.comps.haggle[who] = null;
+  if (state.haggleLot?.who === who) state.haggleLot = undefined;
+};
+
 const endHaggle = (state: SimState, who: EntityId): void => {
   const h = haggleOf(state, who);
-  state.entities.comps.haggle[who] = null;
+  const size = lotSize(haggleLot(state, who));
+  closeHaggle(state, who);
   // Walking away, or leaving the counter, is told to the panel so it comes back to the list.
   if (h)
     emit(state.events, {
@@ -304,14 +358,100 @@ const endHaggle = (state: SimState, who: EntityId): void => {
       price: h.open,
       won: false,
       refused: false,
+      ...size,
     });
 };
 
+/** One thing on the counter: an item to buy, or a Bag slot to sell from. */
+export interface LotAsk {
+  item?: string;
+  slot?: number;
+  qty: number;
+}
+
 /**
- * One step of a haggle. `start` opens it on one item, `low` and `fair` make an offer, `accept`
- * takes the price standing and `cancel` walks away. The shopkeeper's answer is rolled on the
- * `trade` stream, so the same seed and choices give the same price. A refusal ends the haggle
- * and the shopkeeper will not haggle on that item again until dawn.
+ * The lines of a lot at their opening prices, or why there is no deal to be had. Items the
+ * shopkeeper is done haggling on today go along at the opening price.
+ */
+export function lotLines(
+  state: SimState,
+  who: EntityId,
+  shopId: string,
+  dir: 'buy' | 'sell',
+  asks: readonly LotAsk[],
+): LotLine[] | Denied {
+  const shop = findShop(shopId);
+  const inv = getComp(state.entities, who, 'inventory');
+  const k = keeper(state, shopId);
+  if (!shop || !inv || !k || asks.length === 0) return 'nothing';
+  const out: LotLine[] = [];
+  const seen = new Set<string | number>();
+  for (const a of asks) {
+    let item = a.item ?? '';
+    let slot = -1;
+    let open: number;
+    if (dir === 'buy') {
+      if (!shop.stock.some((x) => x.item === item) || (k.npc.stock[item] ?? 0) < a.qty)
+        return 'stock';
+      open = openBuy(shopId, item);
+    } else {
+      slot = a.slot ?? -1;
+      const stack = inv.slots[slot];
+      if (!stack || !shopTakes(shopId, stack.item)) return 'worthless';
+      if (stack.qty < a.qty) return 'nothing';
+      item = stack.item;
+      open = openSell(shopId, item, stack.q ?? 0);
+      if (open <= 0) return 'worthless';
+    }
+    const key = dir === 'buy' ? item : slot;
+    if (a.qty < 1 || seen.has(key)) return 'nothing';
+    seen.add(key);
+    out.push({ item, slot, qty: a.qty, open, moves: !k.npc.locked.includes(item) });
+  }
+  return out;
+}
+
+/** Why the lot cannot change hands at `sum`, or null. A lot goes through whole or not at all. */
+function lotStop(
+  state: SimState,
+  who: EntityId,
+  h: Haggle,
+  lines: readonly LotLine[],
+): Denied | null {
+  const inv = getComp(state.entities, who, 'inventory');
+  const k = keeper(state, h.shop);
+  if (!inv || !k || lines.length === 0) return 'nothing';
+  if (h.dir === 'sell') {
+    // The price was struck on these pieces. If a slot holds something else by now, there is no deal.
+    for (const l of lines) {
+      const held = inv.slots[l.slot];
+      if (held?.item !== l.item || held.qty < l.qty) return 'nothing';
+      if (openSell(h.shop, l.item, held.q ?? 0) !== l.open) return 'nothing';
+    }
+    return k.npc.purse < h.cur ? 'purse' : null;
+  }
+  if (lines.some((l) => (k.npc.stock[l.item] ?? 0) < l.qty)) return 'stock';
+  const coin = getComp(state.entities, who, 'avatar')?.coin ?? 0;
+  if (coin < lotPay(state, who, h.shop, 'buy', lines, h.cur)) return 'coin';
+  const slots = inv.slots.map((x) => (x ? { ...x } : null));
+  const arrows: Record<number, number> = {};
+  for (const l of lines) {
+    const ammo = ITEMS[l.item]?.ammo;
+    if (ammo) {
+      const need = (arrows[ammo.tier] ?? 0) + ammo.per * l.qty;
+      arrows[ammo.tier] = need;
+      if (roomFor(state, who, ammo.tier) < need) return 'bag';
+    } else if (addStack(slots, newStack(l.item, l.qty)) > 0) return 'bag';
+  }
+  return null;
+}
+
+/**
+ * One step of a haggle. `start` opens it on one item, or on a lot of several (POW-M8-28), `low` and
+ * `fair` make an offer, `accept` takes the sum standing and `cancel` walks away. The shopkeeper's
+ * answer is rolled on the `trade` stream, once for the whole lot, so the same seed and choices give
+ * the same price. A refusal ends the haggle and the shopkeeper will not haggle on anything in it
+ * again until dawn.
  */
 export function haggle(
   state: SimState,
@@ -322,12 +462,12 @@ export function haggle(
     item?: string;
     dir?: 'buy' | 'sell';
     slot?: number;
+    lot?: readonly LotAsk[];
   },
 ): void {
   const shop = findShop(c.shop);
-  const inv = getComp(state.entities, who, 'inventory');
   const k = keeper(state, c.shop);
-  if (!shop || !inv || !k || !getComp(state.entities, who, 'avatar')) return;
+  if (!shop || !k || !getComp(state.entities, who, 'avatar')) return;
   if (c.step === 'cancel') return endHaggle(state, who);
   if (!near(state, who, shop.npc)) {
     endHaggle(state, who);
@@ -336,23 +476,16 @@ export function haggle(
 
   if (c.step === 'start') {
     const dir = c.dir === 'sell' ? 'sell' : 'buy';
-    let item = c.item ?? '';
-    let open: number;
-    let slot = -1;
-    if (dir === 'buy') {
-      if (!shop.stock.some((s) => s.item === item) || (k.npc.stock[item] ?? 0) < 1)
-        return deny(state, who, 'stock');
-      open = openBuy(c.shop, item);
-    } else {
-      slot = c.slot ?? -1;
-      const stack = inv.slots[slot];
-      if (!stack || !shopTakes(c.shop, stack.item)) return deny(state, who, 'worthless');
-      item = stack.item;
-      open = openSell(c.shop, item, stack.q ?? 0);
-      if (open <= 0) return deny(state, who, 'worthless');
-    }
-    if (k.npc.locked.includes(item)) return deny(state, who, 'locked');
+    const one: LotAsk = { qty: 1 };
+    if (c.item !== undefined) one.item = c.item;
+    if (c.slot !== undefined) one.slot = c.slot;
+    const lines = lotLines(state, who, c.shop, dir, c.lot ?? [one]);
+    if (typeof lines === 'string') return deny(state, who, lines);
+    if (!lines.some((l) => l.moves)) return deny(state, who, 'locked');
+    const { item, slot } = lines[0]!;
+    const open = lotOpen(lines);
     const rounds = haggleRounds(barteringPoints(state, who));
+    state.haggleLot = { who, lines };
     state.entities.comps.haggle[who] = {
       shop: c.shop,
       item,
@@ -377,17 +510,19 @@ export function haggle(
 
   const h = haggleOf(state, who);
   if (!h || h.shop !== c.shop) return;
+  const lines = haggleLot(state, who);
+  if (lines.length === 0) return endHaggle(state, who);
   const settle = (): void => {
     const won = h.dir === 'buy' ? h.cur < h.open : h.cur > h.open;
-    // The price was struck on one piece. If the slot holds something else by now, there is no deal.
-    const held = h.dir === 'sell' ? inv.slots[h.slot] : null;
-    const same = held?.item === h.item && openSell(h.shop, h.item, held.q ?? 0) === h.open;
-    if (h.dir === 'sell' && !same) deny(state, who, 'nothing');
-    const done =
-      h.dir === 'buy'
-        ? completeBuy(state, who, h.shop, h.item, 1, h.cur)
-        : same && completeSell(state, who, h.shop, h.slot, 1, h.cur, true);
-    state.entities.comps.haggle[who] = null;
+    const stop = lotStop(state, who, h, lines);
+    if (stop) deny(state, who, stop);
+    else
+      for (const p of lotPieces(h.dir, lines, h.cur)) {
+        if (h.dir === 'buy') completeBuy(state, who, h.shop, p.item, p.qty, p.each);
+        else completeSell(state, who, h.shop, p.slot, p.qty, p.each, true);
+      }
+    const done = stop === null;
+    closeHaggle(state, who);
     emit(state.events, {
       type: 'haggleEnded',
       who,
@@ -396,6 +531,7 @@ export function haggle(
       price: h.cur,
       won: won && done,
       refused: false,
+      ...lotSize(lines),
     });
     if (won && done)
       emit(state.events, { type: 'haggleWon', who, shop: h.shop, item: h.item, price: h.cur });
@@ -405,7 +541,7 @@ export function haggle(
   // An offer. The last exchange has been used: only accepting or walking away is left.
   if (h.round >= h.rounds) return;
   const kind = c.step;
-  const ask = offerPrice(h.dir, h.open, kind);
+  const ask = lotAsk(h.dir, lines, kind, purseFor(h.dir, k.npc.purse));
   const better = h.dir === 'buy' ? ask < h.cur : ask > h.cur;
   // Asking for no more than what stands is just taking it.
   if (!better) return settle();
@@ -438,9 +574,9 @@ export function haggle(
     });
     return;
   }
-  // Refused: the opening price stands, and this shopkeeper is done haggling on it until dawn.
-  k.npc.locked.push(h.item);
-  state.entities.comps.haggle[who] = null;
+  // Refused: the opening price stands, and this shopkeeper is done haggling on all of it until dawn.
+  for (const l of lines) if (!k.npc.locked.includes(l.item)) k.npc.locked.push(l.item);
+  closeHaggle(state, who);
   emit(state.events, {
     type: 'haggleStep',
     who,
@@ -458,6 +594,7 @@ export function haggle(
     price: h.open,
     won: false,
     refused: true,
+    ...lotSize(lines),
   });
 }
 
@@ -470,7 +607,9 @@ export function tradeSystem(state: SimState): void {
   for (const who of query(state.entities, 'haggle')) {
     const h = haggleOf(state, who);
     const shop = h ? findShop(h.shop) : undefined;
-    if (!h || !shop || !near(state, who, shop.npc)) endHaggle(state, who);
+    // What a lot was about is not saved, so a haggle left open in a save is a haggle walked away from.
+    const lost = haggleLot(state, who).length === 0;
+    if (!h || !shop || lost || !near(state, who, shop.npc)) endHaggle(state, who);
   }
   const day = dayIndex(state.worldTick);
   const regen = state.tick !== 0 && state.tick % B.purseRegenEvery === 0;

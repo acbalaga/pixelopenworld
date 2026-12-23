@@ -37,7 +37,12 @@ test('the terminal shows prices, a sparkline and sellers, and lists from the bag
   if (await pick.isVisible().catch(() => false)) {
     await pick.click();
     await expect(sheet).toContainText('Fee');
-    await sheet.locator('.pow-market-price').scrollIntoViewIfNeeded();
+    // The form asks how many and at what price, each with its own stepper (POW-M8-28).
+    await expect(sheet).toContainText('How many');
+    await sheet
+      .locator('.pow-market-price')
+      .filter({ hasText: 'Price each' })
+      .scrollIntoViewIfNeeded();
     await shot(page, 'm5-10-listing');
   }
   expect(problems.pageErrors).toEqual([]);

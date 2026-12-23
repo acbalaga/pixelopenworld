@@ -1,4 +1,5 @@
 import { PLAYER_SHOP as P } from '../../content/balance/shop';
+import { UI_BALANCE } from '../../content/balance/ui';
 import { ITEMS } from '../../content/items';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { STALL_STRINGS as S } from '../../content/strings/stall';
@@ -16,9 +17,12 @@ import {
   whyNotVenue,
   type Venue,
 } from '../../sim/shop';
-import type { SimState } from '../../sim/state';
+import type { ItemStack, SimState } from '../../sim/state';
 import { identitiesOf } from '../../sim/travelers/generate';
-import { detailSheet, el, put } from './parts';
+import { wantedItems } from '../../sim/requestLog';
+import { keepId, sellPick } from '../menu/shopModel';
+import { detailSheet, el, priceForm, put, stepper, swapSheet } from './parts';
+import { qualityTag, warnings, type TradePrefs } from './shopPanel';
 
 const nameOf = (id: string): string => {
   const def = ITEMS[id];
@@ -48,12 +52,17 @@ export class StallSheet {
   private stall = -1;
   private pickSlot = -1;
   private price = 0;
+  private qty = 0;
+  private shown = '';
 
   constructor(
     private readonly root: HTMLElement,
     private readonly opts: {
       read: () => { state: SimState; who: number };
       send: (c: Command) => void;
+      /** Paints an item icon (12 x 12) into a canvas. */
+      drawIcon?: (canvas: HTMLCanvasElement, iconId: string) => void;
+      prefs?: TradePrefs;
       onOpenChange: (open: boolean) => void;
     },
   ) {}
@@ -71,10 +80,7 @@ export class StallSheet {
   }
 
   refresh(): void {
-    if (!this.wrap) return;
-    this.wrap.remove();
-    this.wrap = null;
-    this.build();
+    if (this.wrap) this.build();
   }
 
   /** A denial from the sim, shown at the top of the sheet. */
@@ -93,9 +99,74 @@ export class StallSheet {
   private button(label: string, on: () => void): HTMLButtonElement {
     const b = el('button', 'pow-button pow-market-btn', label);
     b.type = 'button';
+    b.dataset.key = `stall-${label}`;
     b.addEventListener('click', on);
     return b;
   }
+
+  private icon(item: string, cls = 'pow-icon'): HTMLElement {
+    const c = el('canvas', cls);
+    c.width = 12;
+    c.height = 12;
+    c.setAttribute('aria-hidden', 'true');
+    const id = ITEMS[item]?.icon;
+    if (id) this.opts.drawIcon?.(c, id);
+    return c;
+  }
+
+  /** Stocks part or all of one bag stack at a price: the same form as a market listing. */
+  private stockForm(state: SimState, who: number, venue: Venue, st: ItemStack): HTMLElement[] {
+    const q = (st.q ?? 0) as Quality;
+    const top = ceilOf(st.item, q);
+    const fair = fairOf(state, st.item, q);
+    const wanted = wantedItems(state, who).get(st.item) ?? 0;
+    if (this.price < 1 || this.price > top) this.price = Math.min(top, fair);
+    if (this.qty < 1 || this.qty > st.qty) this.qty = sellPick({ qty: st.qty, wanted });
+    const tag = qualityTag(q, st.mark === 1, st.affixes ?? []);
+    const note = [
+      this.opts.prefs?.keep().includes(keepId(st.item, q)) ? S.kept : '',
+      warnings({
+        wanted,
+        quick: this.opts.prefs?.quick().includes(st.item) ?? false,
+        onlyTool: false,
+      }),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const form = priceForm({
+      name: nameOf(st.item),
+      qty: { value: this.qty, max: () => st.qty },
+      price: { value: this.price, min: 1, max: top },
+      say: () => [fill(S.fair, { price: fair, ceil: top })],
+      go: (qty, price) => fill(S.stockAll, { qty, price }),
+      stop: (_, price) =>
+        state.shop[venue].length >= P.lines[venue] &&
+        // More of a line already up at this price joins it and needs no room.
+        !state.shop[venue].some(
+          (l) => l.item === st.item && (l.q ?? 0) === q && l.price === price && !l.affixes?.length,
+        )
+          ? S.denied.full
+          : null,
+      onChange: (qty, price) => ((this.qty = qty), (this.price = price)),
+      onGo: (qty, price) => {
+        this.act({ type: 'shop', op: 'stock', venue, slot: this.pickSlot, qty, price });
+        this.pickSlot = -1;
+      },
+    });
+    this.foot = form.foot;
+    return [
+      put(
+        el('h4', 'pow-market-head pow-market-headrow'),
+        this.button(S.back, () => ((this.pickSlot = -1), this.refresh())),
+        this.icon(st.item, 'pow-icon pow-icon-big'),
+        el('span', 'pow-market-grow', `${nameOf(st.item)} x${st.qty}${tag ? ` (${tag})` : ''}`),
+      ),
+      ...(note ? [el('p', 'pow-trade-note', note)] : []),
+      form.body,
+    ];
+  }
+  private foot: HTMLElement | null = null;
+  private settle = 0;
 
   private dayLabel(offset: number): string {
     return offset === 0 ? S.today : offset === 1 ? S.tomorrow : fill(S.inDays, { n: offset });
@@ -158,27 +229,24 @@ export class StallSheet {
     if (lines.length === 0) out.push(el('p', 'pow-empty', S.empty));
     const ul = el('ul', 'pow-market-list');
     lines.forEach((l, i) => {
-      const li = el('li', 'pow-market-row');
+      const li = el('li', 'pow-market-row pow-stall-line');
       const max = ceilOf(l.item, (l.q ?? 0) as Quality);
       put(
         li,
-        el(
-          'span',
-          'pow-market-text',
-          fill(S.line, { item: nameOf(l.item), qty: l.qty, price: l.price }),
-        ),
-        this.button(S.lower, () =>
-          this.act({ type: 'shop', op: 'price', venue, line: i, price: Math.max(1, l.price - 1) }),
-        ),
-        this.button(S.higher, () =>
-          this.act({
-            type: 'shop',
-            op: 'price',
-            venue,
-            line: i,
-            price: Math.min(max, l.price + 1),
-          }),
-        ),
+        this.icon(l.item),
+        el('span', 'pow-market-text pow-market-grow', `${nameOf(l.item)} x${l.qty}`),
+        stepper({
+          label: `${nameOf(l.item)}, ${S.price}`,
+          value: l.price,
+          max: () => max,
+          noMax: true,
+          onChange: (price) => {
+            this.opts.send({ type: 'shop', op: 'price', venue, line: i, price });
+            // The day's estimate follows once the price has settled, so a held button keeps its press.
+            window.clearTimeout(this.settle);
+            this.settle = window.setTimeout(() => this.refresh(), UI_BALANCE.trade.answerMs);
+          },
+        }).el,
         this.button(S.takeBack, () => this.act({ type: 'shop', op: 'unstock', venue, line: i })),
       );
       ul.appendChild(li);
@@ -195,38 +263,7 @@ export class StallSheet {
     }
     const inv = state.entities.comps.inventory[who];
     const st = this.pickSlot >= 0 ? inv?.slots[this.pickSlot] : null;
-    if (inv && st && (ITEMS[st.item]?.value ?? 0) > 0) {
-      const q = (st.q ?? 0) as Quality;
-      const top = ceilOf(st.item, q);
-      if (this.price < 1 || this.price > top) this.price = Math.min(top, fairOf(state, st.item, q));
-      out.push(this.button(S.back, () => ((this.pickSlot = -1), this.refresh())));
-      out.push(el('h4', 'pow-market-head', `${nameOf(st.item)} x${st.qty}`));
-      out.push(
-        el('p', 'pow-market-meta', fill(S.fair, { price: fairOf(state, st.item, q), ceil: top })),
-      );
-      const row = el('div', 'pow-market-price');
-      put(
-        row,
-        this.button(S.lower, () => ((this.price = Math.max(1, this.price - 1)), this.refresh())),
-        el('span', 'pow-market-name', String(this.price)),
-        this.button(S.higher, () => ((this.price = Math.min(top, this.price + 1)), this.refresh())),
-      );
-      out.push(row);
-      out.push(
-        this.button(fill(S.stockAll, { qty: st.qty, price: this.price }), () => {
-          this.act({
-            type: 'shop',
-            op: 'stock',
-            venue,
-            slot: this.pickSlot,
-            qty: st.qty,
-            price: this.price,
-          });
-          this.pickSlot = -1;
-        }),
-      );
-      return out;
-    }
+    if (st && (ITEMS[st.item]?.value ?? 0) > 0) return this.stockForm(state, who, venue, st);
     out.push(el('h4', 'pow-market-head', S.bag));
     const bag = el('ul', 'pow-market-list');
     inv?.slots.forEach((x, i) => {
@@ -234,10 +271,23 @@ export class StallSheet {
       const li = el('li', 'pow-market-row');
       const b = el('button', 'pow-market-pick');
       b.type = 'button';
-      put(b, el('span', 'pow-market-name', `${nameOf(x.item)} x${x.qty}`));
+      b.dataset.key = `bag-${i}`;
+      const tag = qualityTag(x.q ?? 0, x.mark === 1, x.affixes ?? []);
+      const kept = this.opts.prefs?.keep().includes(keepId(x.item, x.q ?? 0));
+      put(
+        b,
+        this.icon(x.item),
+        put(
+          el('span', 'pow-market-text pow-market-grow'),
+          el('span', 'pow-market-name', `${nameOf(x.item)} x${x.qty}`),
+          tag ? el('span', 'pow-market-meta', tag) : null,
+          kept ? el('span', 'pow-trade-note', S.kept) : null,
+        ),
+      );
       b.addEventListener('click', () => {
         this.pickSlot = i;
         this.price = 0;
+        this.qty = 0;
         this.refresh();
       });
       li.appendChild(b);
@@ -296,6 +346,7 @@ export class StallSheet {
     const { state, who } = this.opts.read();
     const venue: Venue = this.stall >= 0 ? 'stall' : 'counter';
     const body: HTMLElement[] = [];
+    this.foot = null;
     if (this.note) body.push(el('p', 'pow-market-meta', this.note));
     if (!state.shop.license) {
       body.push(el('p', 'pow-part-sheet-desc', S.noLicense));
@@ -307,17 +358,26 @@ export class StallSheet {
         );
       else body.push(el('p', 'pow-market-meta', S.away));
     } else {
-      if (venue === 'stall') body.push(...this.days(state));
-      body.push(...this.stock(state, who, venue), ...this.extras(state));
+      const stock = this.stock(state, who, venue);
+      // Pricing one thing is a page of its own, with its button under the thumb.
+      if (this.foot) body.push(...stock);
+      else {
+        if (venue === 'stall') body.push(...this.days(state));
+        body.push(...stock, ...this.extras(state));
+      }
     }
     const sheet = detailSheet({
       title: venue === 'stall' ? S.titleStall : S.titleCounter,
       extra: body,
+      foot: this.foot,
       onClose: () => this.close(),
     });
     const wrap = el('div', 'pow-market');
     put(wrap, sheet.el);
-    this.root.appendChild(wrap);
+    const now = `${this.stall},${this.pickSlot}`;
+    if (this.wrap) swapSheet(this.wrap, wrap, now === this.shown);
+    else this.root.appendChild(wrap);
+    this.shown = now;
     this.wrap = wrap;
   }
 

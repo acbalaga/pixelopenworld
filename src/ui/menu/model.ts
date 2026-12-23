@@ -554,7 +554,7 @@ const pts = (pool: 'hp' | 'sta' | 'foc', n: number): number =>
   pool === 'hp' ? n : Math.round(n / 10);
 
 /** What eating, drinking or using the item does, read from its data so the sheet never drifts from the rules. */
-function effectLines(def: ItemDef): string[] {
+export function effectLines(def: ItemDef): string[] {
   const out: string[] = [];
   const names = UI_STRINGS.detailPools;
   const f = def.food;
@@ -608,9 +608,10 @@ const USED_IN_MAX = 4;
  */
 function craftLines(state: SimState, who: number, def: ItemDef): string[] {
   const known = state.entities.comps.inventory[who]?.recipes ?? [];
-  const recipes = Object.values(RECIPES).filter((r) => !r.enchant && known.includes(r.id));
+  const made = Object.values(RECIPES).find(
+    (r) => !r.enchant && known.includes(r.id) && r.result === def.id,
+  );
   const out: string[] = [];
-  const made = recipes.find((r) => r.result === def.id);
   if (made)
     out.push(
       fill(UI_STRINGS.detailMadeAt, {
@@ -618,24 +619,31 @@ function craftLines(state: SimState, who: number, def: ItemDef): string[] {
         ingredients: made.ingredients.map((i) => `${i.qty} ${itemName(i.item)}`).join(', '),
       }),
     );
+  const uses = usedInLine(state, who, def.id);
+  return uses ? [...out, uses] : out;
+}
+
+/** "Used in: ..." for the recipes the player knows, or empty. The sell list shows it too (POW-M8-28). */
+export function usedInLine(state: SimState, who: number, item: string): string {
+  const known = state.entities.comps.inventory[who]?.recipes ?? [];
   const uses = [
     ...new Set(
-      recipes.filter((r) => r.ingredients.some((i) => i.item === def.id)).map((r) => r.result),
+      Object.values(RECIPES)
+        .filter(
+          (r) => !r.enchant && known.includes(r.id) && r.ingredients.some((i) => i.item === item),
+        )
+        .map((r) => r.result),
     ),
   ].map((id) => itemName(id));
-  if (uses.length > 0) {
-    const shown = uses.slice(0, USED_IN_MAX);
-    const more = uses.length - shown.length;
-    out.push(
-      fill(UI_STRINGS.detailUsedIn, {
-        list:
-          more > 0
-            ? `${shown.join(', ')}, ${fill(UI_STRINGS.detailMore, { n: more })}`
-            : shown.join(', '),
-      }),
-    );
-  }
-  return out;
+  if (uses.length === 0) return '';
+  const shown = uses.slice(0, USED_IN_MAX);
+  const more = uses.length - shown.length;
+  return fill(UI_STRINGS.detailUsedIn, {
+    list:
+      more > 0
+        ? `${shown.join(', ')}, ${fill(UI_STRINGS.detailMore, { n: more })}`
+        : shown.join(', '),
+  });
 }
 
 /** The word for a weapon speed percent (POW-M6-31): Quick, Steady or Heavy. */

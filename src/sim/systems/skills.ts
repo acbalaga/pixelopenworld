@@ -303,7 +303,9 @@ export function skillsSystem(state: SimState): void {
       } else if (e.type === 'haggleWon' && e.who === who) {
         practice(state, who, { on: 'haggle', tag: undefined, tier: 0, subject: e.shop });
       } else if (e.type === 'sold' && e.who === who) {
-        practice(state, who, { on: 'sale', tag: undefined, tier: 0, subject: null });
+        // One payment a unit, so a stack sold at once teaches what selling it one by one does.
+        for (let n = e.fresh ?? e.qty; n > 0; n--)
+          practice(state, who, { on: 'sale', tag: undefined, tier: 0, subject: null });
       } else if (e.type === 'perfectDodge' && e.id === who) {
         // A perfect dodge pays no XP of its own. It only counts toward Light Feet.
         for (const t of TECHNIQUE_LIST)

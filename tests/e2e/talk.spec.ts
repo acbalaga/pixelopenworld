@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { shot, watchProblems } from './helpers';
 
 test.use({ viewport: { width: 360, height: 800 } });
@@ -22,6 +22,17 @@ async function talkTo(
   await page.keyboard.press('KeyE');
 }
 
+/** Every button is at least 44px both ways, and none is wider than the screen. */
+async function expectThumbSized(buttons: Locator): Promise<void> {
+  for (const b of await buttons.all()) {
+    const box = (await b.boundingBox())!;
+    const what = await b.innerText();
+    expect(box.width, what).toBeGreaterThanOrEqual(44);
+    expect(box.height, what).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width, what).toBeLessThanOrEqual(360);
+  }
+}
+
 test('shopkeeper: dialogue sheet, then the shop refuses a purchase with no coin', async ({
   page,
 }) => {
@@ -39,19 +50,32 @@ test('shopkeeper: dialogue sheet, then the shop refuses a purchase with no coin'
   await expect(talk).toHaveCount(0);
   await shot(page, 'talk-shop');
 
-  await shop.getByRole('button', { name: /^Buy Bread/ }).click();
-  await expect(shop.locator('.pow-shop-msg')).toHaveText('You do not have enough coin.');
+  // A tap on the row picks it. With no coin the shop says why, and the button stays off.
+  await shop.getByRole('button', { name: /^Bread/ }).click();
+  await expect(shop.locator('.pow-trade-say')).toHaveText('You do not have enough coin.');
+  await expect(shop.locator('.pow-trade-go')).toBeDisabled();
 
-  // Selling works: the starting sword is worth something.
+  // Selling works: the starting bread is worth something.
   await shop.getByRole('tab', { name: 'Sell' }).click();
   const coinBefore = await shop.locator('.pow-shop-coin').innerText();
-  await shop
-    .getByRole('button', { name: /^Sell / })
-    .first()
-    .click();
-  await expect(shop.locator('.pow-shop-msg')).toContainText('Sold');
+  await shop.getByRole('button', { name: /^Bread/ }).click();
+  await expectThumbSized(shop.locator('button:visible'));
+  await shot(page, 'talk-shop-picked');
+  // Haggling is over what is picked. Walking away leaves it picked.
+  await shop.getByRole('button', { name: 'Haggle' }).click();
+  await expect(shop.locator('.pow-haggle-title')).toHaveText('Haggling over Bread');
+  await expectThumbSized(shop.locator('button:visible'));
+  await shot(page, 'talk-shop-haggle');
+  await shop.getByRole('button', { name: 'Walk away' }).click();
+  await shop.getByRole('button', { name: /^Sell 1 for/ }).click();
+  await expect(shop.locator('.pow-trade-say')).toContainText('Sold');
   expect(await shop.locator('.pow-shop-coin').innerText()).not.toBe(coinBefore);
   await shot(page, 'talk-shop-sold');
+
+  // A sale made by mistake is taken back whole.
+  await shop.getByRole('button', { name: 'Undo' }).click();
+  await expect(shop.locator('.pow-shop-coin')).toHaveText(coinBefore);
+  await expect(shop.getByRole('button', { name: /^Bread/ })).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(shop).toHaveCount(0);

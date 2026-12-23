@@ -3,7 +3,7 @@
  * is an annoyance, not data loss, so every failure here is swallowed and the defaults stay.
  */
 
-import type { Settings, SettingsStore } from './settings';
+import { MAX_KEPT, type Settings, type SettingsStore } from './settings';
 
 /** Where the settings record is kept. */
 export interface SettingsBackend {
@@ -58,6 +58,12 @@ export function sanitizeSettings(raw: unknown): Partial<Settings> {
     (r.quickPick === '' || /^item\.[a-z0-9_]{1,40}$/.test(r.quickPick))
   )
     out.quickPick = r.quickPick;
+  if (Array.isArray(r.keepItems))
+    out.keepItems = r.keepItems
+      .filter(
+        (x): x is string => typeof x === 'string' && /^item\.[a-z0-9_]{1,40}(#[1-3])?$/.test(x),
+      )
+      .slice(-MAX_KEPT);
   if (Array.isArray(r.closedSections))
     out.closedSections = r.closedSections
       .filter((x): x is string => typeof x === 'string' && x.length <= 40)

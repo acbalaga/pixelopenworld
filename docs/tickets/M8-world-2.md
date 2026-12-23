@@ -809,3 +809,26 @@ Scope:
 Save: none.
 
 Acceptance: the lane test holds at every named phone size, for both hands. The line never reaches the chat's part of the screen.
+
+### POW-M8-28 Shops that take a basket: bulk buying and selling
+
+Size: M Depends: POW-M3-10, POW-M5-10, POW-M6-11, POW-M8-06 (owner request 2026-12-23: "Improve on the buying and selling interfaces when it comes to shops. Add quality of life upgrades like bulk buying or selling, etc.") Status: READY
+Refs: design/07 (economy, haggling), design/09 (thumb zones, touch targets), `src/sim/trade.ts`, `src/ui/menu/shopModel.ts`, `src/ui/dom/shopPanel.ts`
+
+Goal: a full bag is sold, or a trip's supplies are bought, in a few taps, for the same coin as before.
+
+Scope:
+
+- One control for every counter (shopkeepers in every region, market sellers, quay stalls): a tap picks a row, a stepper sets how many (minus, plus, Max, and holding repeats), and one fixed button trades the lot. The sum shows before the tap.
+- A basket sends the same `buy` and `sell` commands as single taps. No price, stock or purse rule changes.
+- One haggle covers the whole basket (owner request 2026-12-23: "let haggling work with it especially for the bulk buys and sells"). The offers name their sum. One roll settles the lot, which goes through whole or not at all. A refusal closes everything in it to haggling until dawn. A single piece haggles as before, and no unit passes the best price one piece could reach. A heap of cheap goods to sell moves by up to `haggleMaxPct` of its sum, not a coin apiece. What a haggle is about is not saved: a reload walks away.
+- Selling: equal stacks are one row, sort and filter for a long list, a Keep mark that holds an item back (kept with the device's settings), and a warning when a request wants the item, it is on a quick slot, or it is the only tool of its kind. The first tap leaves what a request wants. Undo takes the last sale back.
+- Buying: what the item does, how gear compares with what is worn, how many are held. Mend everything on the repair tab.
+- The market and the player's stall: list or stock part of a stack, and set quantity and price with the same stepper.
+- Experience and the sales deed count units sold, not taps, so a basket earns what single taps earned. Units bought back do not count again when sold.
+
+Out of scope: haggle rounding when buying goods under 10 coin, and any price (owner decisions), new save fields.
+
+Save: none.
+
+Acceptance: a test that a basket and single taps leave the same coin, stock, purse, experience and deeds. No loop of selling and buying back gains coin or experience. A lot's pieces add up to the sum agreed, inside the same price bounds as one piece. Every button is at least 44px at 360px wide. `npm run verify` passes.

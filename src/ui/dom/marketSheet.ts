@@ -2,6 +2,7 @@ import { BUY_ORDERS, MARKET } from '../../content/balance/market';
 import { ITEMS } from '../../content/items';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { MARKET_STRINGS as M } from '../../content/strings/market';
+import { UI_STRINGS as S } from '../../content/strings/ui';
 import type { Command } from '../../sim/kernel/commands';
 import { hasBuyOrders, premiumFor, travelerOrders } from '../../sim/buyOrders';
 import {
@@ -13,9 +14,13 @@ import {
   TRADEABLE,
   travelerOffers,
 } from '../../sim/market';
+import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
 import { identitiesOf } from '../../sim/travelers/generate';
-import { detailSheet, el, put } from './parts';
+import { wantedItems } from '../../sim/requestLog';
+import { buyLimit, buyTotal, keepId, roomLeft, sellersStand, sellPick } from '../menu/shopModel';
+import { detailSheet, el, pickOne, priceForm, put, swapSheet, tradeList } from './parts';
+import { stopWords, warnings, type TradePrefs } from './shopPanel';
 
 const nameOf = (id: string): string => {
   const def = ITEMS[id];
@@ -41,10 +46,17 @@ interface Entry {
   move: number;
 }
 
+/** What a tab hands to the sheet: the scrolled part, and what stays fixed under it. */
+interface View {
+  body: HTMLElement[];
+  foot?: HTMLElement;
+}
+
 /**
  * The market terminal sheet (POW-M5-10): browse items with their price now, a 14 day sparkline and
  * Traveler listings by handle to buy from; sell from the bag with a price inside the bounds, the fee
- * and the cut shown before listing; and the player's own listings to take down. Text is set with
+ * and the cut shown before listing; and the player's own listings to take down. Buying and listing
+ * use the basket and the steppers every shop shares (POW-M8-28). Text is set with
  * `textContent`. The sparkline is drawn on a small canvas.
  */
 export class MarketSheet {
@@ -52,12 +64,17 @@ export class MarketSheet {
   private tab: Tab = 'browse';
   private item: string | null = null;
   private sellSlot = -1;
+  private sellQty = 0;
   private sellPrice = 0;
   private postItem: string | null = null;
   private postQty = 1;
   private postPrice = 0;
   private sort: Sort = 'name';
   private filter: Filter = 'all';
+  /** Units picked by the seller's slot, for the item on show. */
+  private readonly basket = new Map<string, number>();
+  private msg = '';
+  private shown = '';
 
   constructor(
     private readonly root: HTMLElement,
@@ -66,6 +83,7 @@ export class MarketSheet {
       send: (c: Command) => void;
       /** Paints an item icon (12 x 12) into a canvas. */
       drawIcon?: (canvas: HTMLCanvasElement, iconId: string) => void;
+      prefs?: TradePrefs;
       onOpenChange: (open: boolean) => void;
     },
   ) {}
@@ -77,17 +95,32 @@ export class MarketSheet {
   open(): void {
     this.close();
     this.tab = 'browse';
-    this.item = null;
+    this.leave();
     this.build();
     this.opts.onOpenChange(true);
   }
 
-  refresh(): void {
-    if (!this.wrap) return;
-    this.wrap.remove();
-    this.wrap = null;
-    this.build();
+  /** Back to a tab's list, with nothing picked. */
+  private leave(): void {
+    this.item = null;
+    this.sellSlot = -1;
+    this.postItem = null;
+    this.msg = '';
+    this.basket.clear();
   }
+
+  refresh(): void {
+    if (this.wrap) this.build();
+  }
+
+  /** Tells what a basket came to. Several sellers answer in one tick and are told as one deal. */
+  onEvent(e: SimEvent): void {
+    if (!this.wrap || e.type !== 'marketBought') return;
+    this.deal.qty += e.qty;
+    this.deal.coin += e.coin;
+    this.msg = fill(M.bought, { qty: this.deal.qty, item: nameOf(e.item), coin: this.deal.coin });
+  }
+  private deal = { qty: 0, coin: 0 };
 
   private act(c: Command): void {
     this.opts.send(c);
@@ -97,6 +130,7 @@ export class MarketSheet {
   private button(label: string, on: () => void, cls = 'pow-market-btn'): HTMLButtonElement {
     const b = el('button', `pow-button ${cls}`, label);
     b.type = 'button';
+    b.dataset.key = `${cls}-${label}`;
     b.addEventListener('click', on);
     return b;
   }
@@ -164,30 +198,54 @@ export class MarketSheet {
     return list.sort((a, b) => by[this.sort](a, b) || nameOf(a.item).localeCompare(nameOf(b.item)));
   }
 
-  /** Sort and category chips. Shared by every picker list. */
+  /** Sort and category, one row for every picker list. */
   private controls(): HTMLElement {
-    const box = el('div', 'pow-market-controls');
-    const group = <T extends string>(
-      label: string,
-      all: readonly T[],
-      names: Record<T, string>,
-      cur: T,
-      set: (v: T) => void,
-    ): void => {
-      const row = el('div', 'pow-market-chips');
-      row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', label);
-      row.appendChild(el('span', 'pow-market-meta', label));
-      for (const v of all) {
-        const b = this.button(names[v], () => (set(v), this.refresh()), 'pow-market-chip');
-        b.setAttribute('aria-pressed', String(cur === v));
-        row.appendChild(b);
-      }
-      box.appendChild(row);
-    };
-    group(M.sortBy, SORTS, M.sorts, this.sort, (v) => (this.sort = v));
-    group(M.show, FILTERS, M.filters, this.filter, (v) => (this.filter = v));
-    return box;
+    return put(
+      el('div', 'pow-trade-tools'),
+      pickOne<Sort>({
+        label: M.sortBy,
+        key: 'market-sort',
+        value: this.sort,
+        options: SORTS.map((value) => ({ value, label: M.sorts[value] })),
+        onChange: (v) => ((this.sort = v), this.refresh()),
+      }),
+      pickOne<Filter>({
+        label: M.show,
+        key: 'market-show',
+        value: this.filter,
+        options: FILTERS.map((value) => ({ value, label: M.filters[value] })),
+        onChange: (v) => ((this.filter = v), this.refresh()),
+      }),
+    );
+  }
+
+  /** Back, the item and its price now, on one line. */
+  private itemHead(state: SimState, item: string, back: () => void): HTMLElement {
+    const head = el('h4', 'pow-market-head pow-market-headrow');
+    return put(
+      head,
+      this.button(M.back, back),
+      this.icon(item, 'pow-icon pow-icon-big'),
+      put(
+        el('span', 'pow-market-text pow-market-grow'),
+        el('span', undefined, nameOf(item)),
+        el('span', 'pow-market-meta', fill(M.now, { price: priceOf(state, item) })),
+      ),
+    );
+  }
+
+  /** The price of the last days, and the range it moves in. */
+  private past(state: SimState, item: string): HTMLElement[] {
+    const b = TRADEABLE.get(item)!;
+    const days = state.market.history[item] ?? [];
+    return [
+      this.spark(days, b.floor, b.ceil),
+      el(
+        'p',
+        'pow-market-meta',
+        `${fill(M.history, { n: days.length })}. ${fill(M.range, { floor: b.floor, ceil: b.ceil })}`,
+      ),
+    ];
   }
 
   private trend(e: Entry): HTMLElement | null {
@@ -206,6 +264,7 @@ export class MarketSheet {
     const li = el('li', 'pow-market-row');
     const b = el('button', 'pow-market-pick');
     b.type = 'button';
+    b.dataset.key = `pick-${e.item}`;
     const text = el('span', 'pow-market-text');
     put(text, el('span', 'pow-market-name', nameOf(e.item)));
     if (sub) text.appendChild(el('span', 'pow-market-meta', sub));
@@ -248,9 +307,7 @@ export class MarketSheet {
         M.tabs[t],
         () => {
           this.tab = t;
-          this.item = null;
-          this.sellSlot = -1;
-          this.postItem = null;
+          this.leave();
           this.refresh();
         },
         'pow-market-tab',
@@ -261,50 +318,70 @@ export class MarketSheet {
     return row;
   }
 
-  private browse(state: SimState): HTMLElement[] {
+  /** One item: who sells it, each a row of the basket, and how its price has moved. */
+  private sellers(state: SimState, who: number, item: string): View {
+    const ids = identitiesOf(state.seed);
+    const offers = travelerOffers(state, item);
+    const rows = offers.map((o) => ({ key: String(o.slot), each: o.price, left: o.qty }));
+    const coin = state.entities.comps.avatar[who]?.coin ?? 0;
+    const trade = tradeList({
+      rows: offers.map((o) => ({
+        key: String(o.slot),
+        icon: this.icon(item),
+        name: ids[o.slot]?.handle ?? '',
+        price: fill(M.coin, { price: o.price }),
+        count: fill(M.left, { qty: o.qty }),
+        ...(o.price > coin ? { blocked: stopWords('coin', false) } : {}),
+      })),
+      basket: this.basket,
+      limit: (key) => {
+        const { max, stop } = buyLimit(state, who, rows, this.basket, key, {
+          itemOf: () => item,
+          overflows: true,
+        });
+        return { max, why: stopWords(stop, max > 0) };
+      },
+      sum: (_, units) => {
+        const cost = buyTotal(rows, this.basket);
+        const fits = roomLeft(state, who, new Map(), item) >= units;
+        return {
+          say: fits ? fill(S.shop.buySay, { n: coin - cost }) : S.trade.toChest,
+          go: units > 0 ? fill(S.shop.buyGo, { n: units, coin: cost }) : M.buyOne,
+        };
+      },
+      hint: offers.length > 0 ? M.pickSeller : '',
+      message: this.msg,
+      empty: M.noSellers,
+      onGo: () => {
+        this.deal = { qty: 0, coin: 0 };
+        this.msg = '';
+        // Sellers and prices change with the in-game hour. A basket is only paid at the price it showed.
+        const now = travelerOffers(this.opts.read().state, item);
+        if (!sellersStand(offers, now, this.basket)) {
+          this.basket.clear();
+          this.msg = M.moved;
+          return this.refresh();
+        }
+        for (const [key, qty] of this.basket)
+          this.opts.send({ type: 'market', op: 'buy', item, seller: Number(key), qty });
+        this.basket.clear();
+        window.setTimeout(() => this.refresh(), 150);
+      },
+    });
+    return {
+      body: [
+        this.itemHead(state, item, () => (this.leave(), this.refresh())),
+        el('h4', 'pow-market-head', M.sellers),
+        trade.list,
+        ...this.past(state, item),
+      ],
+      foot: trade.foot,
+    };
+  }
+
+  private browse(state: SimState, who: number): View {
+    if (this.item) return this.sellers(state, who, this.item);
     const out: HTMLElement[] = [];
-    if (this.item) {
-      const item = this.item;
-      const b = TRADEABLE.get(item)!;
-      const ids = identitiesOf(state.seed);
-      out.push(this.button(M.back, () => ((this.item = null), this.refresh())));
-      const head = el('h4', 'pow-market-head pow-market-headrow');
-      put(head, this.icon(item, 'pow-icon pow-icon-big'), el('span', undefined, nameOf(item)));
-      out.push(head);
-      out.push(el('p', 'pow-part-sheet-desc', fill(M.now, { price: priceOf(state, item) })));
-      out.push(this.spark(state.market.history[item] ?? [], b.floor, b.ceil));
-      out.push(
-        el(
-          'p',
-          'pow-market-meta',
-          `${fill(M.history, { n: (state.market.history[item] ?? []).length })}. ${fill(M.range, { floor: b.floor, ceil: b.ceil })}`,
-        ),
-      );
-      out.push(el('h4', 'pow-market-head', M.sellers));
-      const offers = travelerOffers(state, item);
-      if (offers.length === 0) out.push(el('p', 'pow-empty', M.noSellers));
-      const ul = el('ul', 'pow-market-list');
-      for (const o of offers) {
-        const li = el('li', 'pow-market-row');
-        const text = el('div', 'pow-market-text pow-market-grow');
-        put(
-          text,
-          el('span', 'pow-market-name', ids[o.slot]?.handle ?? ''),
-          el('span', 'pow-market-meta', fill(M.each, { qty: o.qty, price: o.price })),
-        );
-        put(
-          li,
-          this.icon(item),
-          text,
-          this.button(M.buy, () =>
-            this.act({ type: 'market', op: 'buy', item, seller: o.slot, qty: 1 }),
-          ),
-        );
-        ul.appendChild(li);
-      }
-      out.push(ul);
-      return out;
-    }
     out.push(this.controls());
     out.push(
       this.pickList(
@@ -320,79 +397,98 @@ export class MarketSheet {
         },
       ),
     );
-    return out;
+    return { body: out };
   }
 
-  private sell(state: SimState, who: number): HTMLElement[] {
+  /** Lists part or all of one stack: how many, for how much, and what that leaves the player. */
+  private listing(state: SimState, who: number, item: string, held: number): View {
+    const b = TRADEABLE.get(item)!;
+    const wanted = wantedItems(state, who).get(item) ?? 0;
+    const coin = state.entities.comps.avatar[who]?.coin ?? 0;
+    if (this.sellQty < 1 || this.sellQty > held) this.sellQty = sellPick({ qty: held, wanted });
+    if (this.sellPrice < b.floor || this.sellPrice > b.ceil) this.sellPrice = priceOf(state, item);
+    const kept = this.opts.prefs?.keep().includes(keepId(item)) ?? false;
+    const note = [
+      kept ? M.kept : '',
+      warnings({
+        wanted,
+        quick: this.opts.prefs?.quick().includes(item) ?? false,
+        onlyTool: false,
+      }),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const form = priceForm({
+      name: nameOf(item),
+      qty: { value: this.sellQty, max: () => held },
+      price: { value: this.sellPrice, min: b.floor, max: b.ceil },
+      say: (q, p) => [
+        fill(M.fee, { fee: feeFor(p, q), cut: cutFor(p, q) }),
+        fill(M.net, { net: netFor(p, q) + feeFor(p, q) }),
+      ],
+      go: (q, p) => fill(M.list, { qty: q, price: p }),
+      stop: (q, p) =>
+        state.market.listings.length >= MARKET.maxListings
+          ? fill(M.listingsFull, { max: MARKET.maxListings })
+          : feeFor(p, q) > coin
+            ? M.feeShort
+            : null,
+      onChange: (q, p) => ((this.sellQty = q), (this.sellPrice = p)),
+      onGo: (qty, price) => {
+        this.act({ type: 'market', op: 'list', slot: this.sellSlot, qty, price });
+        this.leave();
+      },
+    });
+    return {
+      body: [
+        this.itemHead(state, item, () => (this.leave(), this.refresh())),
+        ...(note ? [el('p', 'pow-trade-note', note)] : []),
+        form.body,
+        ...this.past(state, item),
+      ],
+      foot: form.foot,
+    };
+  }
+
+  private sell(state: SimState, who: number): View {
     const inv = state.entities.comps.inventory[who];
     const out: HTMLElement[] = [];
-    if (!inv) return out;
+    if (!inv) return { body: out };
     const st = this.sellSlot >= 0 ? inv.slots[this.sellSlot] : null;
-    if (st && TRADEABLE.has(st.item)) {
-      const b = TRADEABLE.get(st.item)!;
-      if (this.sellPrice < b.floor || this.sellPrice > b.ceil)
-        this.sellPrice = priceOf(state, st.item);
-      const p = this.sellPrice;
-      out.push(this.button(M.back, () => ((this.sellSlot = -1), this.refresh())));
-      const sh = el('h4', 'pow-market-head pow-market-headrow');
-      put(
-        sh,
-        this.icon(st.item, 'pow-icon pow-icon-big'),
-        el('span', undefined, `${nameOf(st.item)} x${st.qty}`),
-      );
-      out.push(sh);
-      out.push(el('p', 'pow-part-sheet-desc', fill(M.now, { price: priceOf(state, st.item) })));
-      out.push(this.spark(state.market.history[st.item] ?? [], b.floor, b.ceil));
-      const row = el('div', 'pow-market-price');
-      put(
-        row,
-        this.button(M.lower, () => ((this.sellPrice = Math.max(b.floor, p - 1)), this.refresh())),
-        el('span', 'pow-market-name', fill(M.price, { price: p })),
-        this.button(M.higher, () => ((this.sellPrice = Math.min(b.ceil, p + 1)), this.refresh())),
-      );
-      out.push(row);
-      out.push(
-        el('p', 'pow-market-meta', fill(M.fee, { fee: feeFor(p, st.qty), cut: cutFor(p, st.qty) })),
-      );
-      out.push(
-        el('p', 'pow-market-meta', fill(M.net, { net: netFor(p, st.qty) + feeFor(p, st.qty) })),
-      );
-      out.push(
-        this.button(fill(M.list, { qty: st.qty, price: p }), () => {
-          this.act({ type: 'market', op: 'list', slot: this.sellSlot, qty: st.qty, price: p });
-          this.sellSlot = -1;
-        }),
-      );
-      return out;
-    }
+    if (st && TRADEABLE.has(st.item)) return this.listing(state, who, st.item, st.qty);
     // One row per bag stack that the market takes, sorted like the browse list.
     const slotOf = new Map<string, number>();
     const qtyOf = new Map<string, number>();
     inv.slots.forEach((x, i) => {
       if (!x || !TRADEABLE.has(x.item) || x.q || x.mark || x.affixes?.length) return;
-      if (!slotOf.has(x.item)) slotOf.set(x.item, i);
+      // A listing is made from one stack, so the largest is the one to offer.
+      const best = inv.slots[slotOf.get(x.item) ?? -1];
+      if (!best || x.qty > best.qty) slotOf.set(x.item, i);
       qtyOf.set(x.item, (qtyOf.get(x.item) ?? 0) + x.qty);
     });
-    if (slotOf.size === 0) return [el('p', 'pow-empty', M.sellNone)];
+    if (slotOf.size === 0) return { body: [el('p', 'pow-empty', M.sellNone)] };
+    const keep = this.opts.prefs?.keep() ?? [];
     out.push(this.controls());
     out.push(
       this.pickList(
         state,
         (item) => {
           this.sellSlot = slotOf.get(item)!;
+          this.sellQty = 0;
           this.sellPrice = priceOf(state, item);
           this.refresh();
         },
         new Set(slotOf.keys()),
-        (item) => fill(M.inBag, { qty: qtyOf.get(item) ?? 0 }),
+        (item) =>
+          `${fill(M.inBag, { qty: qtyOf.get(item) ?? 0 })}${keep.includes(keepId(item)) ? `. ${M.keptShort}` : ''}`,
       ),
     );
-    return out;
+    return { body: out };
   }
 
-  private mine(state: SimState): HTMLElement[] {
+  private mine(state: SimState): View {
     const ls = state.market.listings;
-    if (ls.length === 0) return [el('p', 'pow-empty', M.noListings)];
+    if (ls.length === 0) return { body: [el('p', 'pow-empty', M.noListings)] };
     const ul = el('ul', 'pow-market-list');
     for (const l of ls) {
       const li = el('li', 'pow-market-row');
@@ -408,49 +504,46 @@ export class MarketSheet {
       );
       ul.appendChild(li);
     }
-    return [ul, el('p', 'pow-market-meta', `${ls.length} / ${MARKET.maxListings}`)];
+    return { body: [ul, el('p', 'pow-market-meta', `${ls.length} / ${MARKET.maxListings}`)] };
   }
 
-  private orders(state: SimState, who: number): HTMLElement[] {
+  /** A buy order: how many are wanted, for at most how much each. */
+  private posting(state: SimState, who: number, item: string): View {
+    const b = boundsFor(item)!;
+    const coin = state.entities.comps.avatar[who]?.coin ?? 0;
+    if (this.postPrice < b.floor || this.postPrice > b.ceil) this.postPrice = priceOf(state, item);
+    const form = priceForm({
+      name: nameOf(item),
+      qty: { value: this.postQty, max: () => 99 },
+      price: { value: this.postPrice, min: b.floor, max: b.ceil },
+      say: (q, p) => [fill(M.hold, { hold: p * q })],
+      go: (q, p) => fill(M.postN, { qty: q, price: p }),
+      stop: (q, p) =>
+        (state.market.orders ?? []).length >= BUY_ORDERS.maxPlayerOrders
+          ? fill(M.ordersFull, { max: BUY_ORDERS.maxPlayerOrders })
+          : p * q > coin
+            ? stopWords('coin', false)
+            : null,
+      onChange: (q, p) => ((this.postQty = q), (this.postPrice = p)),
+      onGo: (qty, price) => {
+        this.act({ type: 'order', op: 'post', item, qty, price });
+        this.leave();
+      },
+    });
+    return {
+      body: [
+        this.itemHead(state, item, () => (this.leave(), this.refresh())),
+        form.body,
+        ...this.past(state, item),
+      ],
+      foot: form.foot,
+    };
+  }
+
+  private orders(state: SimState, who: number): View {
     const out: HTMLElement[] = [];
     const inv = state.entities.comps.inventory[who];
-    if (this.postItem) {
-      const item = this.postItem;
-      const b = boundsFor(item)!;
-      if (this.postPrice < b.floor || this.postPrice > b.ceil)
-        this.postPrice = priceOf(state, item);
-      const p = this.postPrice;
-      const q = this.postQty;
-      out.push(this.button(M.back, () => ((this.postItem = null), this.refresh())));
-      const oh = el('h4', 'pow-market-head pow-market-headrow');
-      put(oh, this.icon(item, 'pow-icon pow-icon-big'), el('span', undefined, nameOf(item)));
-      out.push(oh);
-      out.push(el('p', 'pow-part-sheet-desc', fill(M.now, { price: priceOf(state, item) })));
-      const qrow = el('div', 'pow-market-price');
-      put(
-        qrow,
-        this.button(M.fewer, () => ((this.postQty = Math.max(1, q - 1)), this.refresh())),
-        el('span', 'pow-market-name', fill(M.qtyN, { qty: q })),
-        this.button(M.more, () => ((this.postQty = Math.min(99, q + 1)), this.refresh())),
-      );
-      out.push(qrow);
-      const row = el('div', 'pow-market-price');
-      put(
-        row,
-        this.button(M.lower, () => ((this.postPrice = Math.max(b.floor, p - 1)), this.refresh())),
-        el('span', 'pow-market-name', fill(M.price, { price: p })),
-        this.button(M.higher, () => ((this.postPrice = Math.min(b.ceil, p + 1)), this.refresh())),
-      );
-      out.push(row);
-      out.push(el('p', 'pow-market-meta', fill(M.hold, { hold: p * q })));
-      out.push(
-        this.button(fill(M.post, { price: p }), () => {
-          this.act({ type: 'order', op: 'post', item, qty: q, price: p });
-          this.postItem = null;
-        }),
-      );
-      return out;
-    }
+    if (this.postItem) return this.posting(state, who, this.postItem);
     const ids = identitiesOf(state.seed);
     out.push(el('h4', 'pow-market-head', M.wanted));
     const wanted = travelerOrders(state);
@@ -533,14 +626,14 @@ export class MarketSheet {
         this.refresh();
       }),
     );
-    return out;
+    return { body: out };
   }
 
   private build(): void {
     const { state, who } = this.opts.read();
-    const body =
+    const view =
       this.tab === 'browse'
-        ? this.browse(state)
+        ? this.browse(state, who)
         : this.tab === 'sell'
           ? this.sell(state, who)
           : this.tab === 'orders'
@@ -548,12 +641,16 @@ export class MarketSheet {
             : this.mine(state);
     const sheet = detailSheet({
       title: M.title,
-      extra: [this.tabs(), ...body],
+      extra: [this.tabs(), ...view.body],
+      foot: view.foot ?? null,
       onClose: () => this.close(),
     });
     const wrap = el('div', 'pow-market');
     put(wrap, sheet.el);
-    this.root.appendChild(wrap);
+    const now = [this.tab, this.item, this.sellSlot, this.postItem, this.sort, this.filter].join();
+    if (this.wrap) swapSheet(this.wrap, wrap, now === this.shown);
+    else this.root.appendChild(wrap);
+    this.shown = now;
     this.wrap = wrap;
   }
 

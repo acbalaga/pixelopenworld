@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SettingsStore, type Settings } from '../../src/platform/settings';
+import { MAX_KEPT, SettingsStore, type Settings } from '../../src/platform/settings';
 import {
   persistSettings,
   restoreSettings,
@@ -67,6 +67,22 @@ describe('settings persistence', () => {
     const s = fresh();
     await restoreSettings(s, new MemoryBackend({ hudScale: 9 }));
     expect(s.get().hudScale).toBe(1.5);
+  });
+
+  it('keeps the items marked in a shop, and drops anything that is not one', async () => {
+    const backend = new MemoryBackend();
+    const first = fresh();
+    persistSettings(first, backend);
+    first.set({ keepItems: ['item.bread', 'item.wool_cap#2'] });
+    await tick();
+    const next = fresh();
+    await restoreSettings(next, backend);
+    expect(next.get().keepItems).toEqual(['item.bread', 'item.wool_cap#2']);
+    expect(sanitizeSettings({ keepItems: ['item.bread', 'item.bread#9', '<b>', 4] })).toEqual({
+      keepItems: ['item.bread'],
+    });
+    const many = Array.from({ length: MAX_KEPT + 5 }, (_, i) => `item.a${i}`);
+    expect(sanitizeSettings({ keepItems: many }).keepItems).toEqual(many.slice(5));
   });
 
   it('writes the latest value when changes arrive while a write is running', async () => {

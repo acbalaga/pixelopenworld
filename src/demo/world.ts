@@ -121,7 +121,7 @@ import { MAIL_STRINGS } from '../content/strings/mail';
 import { STATIONS } from '../content/items/stations';
 import type { SaveTime } from '../save/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
-import { browserSettingsEnv, SettingsStore } from '../platform/settings';
+import { browserSettingsEnv, MAX_KEPT, SettingsStore } from '../platform/settings';
 import {
   createSettingsBackend,
   persistSettings,
@@ -149,6 +149,7 @@ import { chooseTextRenderer } from '../ui/text/rule';
 import { fill } from '../content/strings/skills';
 import { pinnedLine, requestNotice } from '../sim/requestLog';
 import { TalkSheet } from '../ui/dom/talk';
+import type { TradePrefs } from '../ui/dom/shopPanel';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
 import { quickCount, quickItem, quickNext, quickSlotOf } from '../ui/hud/quickSlot';
@@ -1751,10 +1752,24 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const partyFrames = new PartyFrames(root);
   // The market terminal (M5-10).
   let marketOpen = false;
+  const drawIcon = (canvas: HTMLCanvasElement, id: string): void =>
+    blit(canvas, atlas.frame(id, 'base'));
+  // Keep marks and quick slot pins, for every screen that sells from the Bag (POW-M8-28).
+  const tradePrefs: TradePrefs = {
+    keep: () => settings.get().keepItems,
+    quick: () => settings.get().quickItems,
+    toggleKeep: (id) => {
+      const had = settings.get().keepItems;
+      settings.set({
+        keepItems: had.includes(id) ? had.filter((x) => x !== id) : [...had, id].slice(-MAX_KEPT),
+      });
+    },
+  };
   const marketSheet = new MarketSheet(root, {
     read: () => ({ state, who }),
     send: (c) => pendingCommands.push(c),
-    drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
+    drawIcon,
+    prefs: tradePrefs,
     onOpenChange: (open) => {
       marketOpen = open;
       if (open) input.sampler.releaseAll();
@@ -1764,6 +1779,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   let quayOpen = false;
   const quaySheet = new QuaySheet(root, {
     read: () => ({ state, who }),
+    drawIcon,
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       quayOpen = open;
@@ -1774,6 +1790,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   let stallOpen = false;
   const stallSheet = new StallSheet(root, {
     read: () => ({ state, who }),
+    drawIcon,
+    prefs: tradePrefs,
     send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       stallOpen = open;
@@ -1870,6 +1888,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const talk = new TalkSheet(root, {
     read: () => ({ state, who }),
     send: (c) => pendingCommands.push(c),
+    prefs: tradePrefs,
     drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
     drawPortrait: (canvas, npcId) => {
       // The head and shoulders of the NPC's idle frame, 16 x 16 from the 24 x 32 doll frame.
@@ -3034,6 +3053,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             )
               giverMarkDirty = true;
             talk.onEvent(e);
+            marketSheet.onEvent(e);
+            quaySheet.onEvent(e);
             board.onEvent(e);
             const sfx = sfxFor(e, who, (id) => {
               const c = state.entities.comps.ai[id]?.creature;

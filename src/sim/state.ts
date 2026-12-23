@@ -646,8 +646,9 @@ export interface Npc {
 }
 
 /**
- * A haggle in progress (M3-10) with a shopkeeper: one item, in one direction. `open` is the
- * opening price, `cur` the price standing now, `round` the exchanges used.
+ * A haggle in progress (M3-10) with a shopkeeper, in one direction. `open` is the opening price of
+ * the whole lot (`haggleLot`), `cur` the sum standing now, `round` the exchanges used. `item` and
+ * `slot` are the lot's first line.
  */
 export interface Haggle {
   shop: string;
@@ -815,6 +816,13 @@ export interface SimState {
   companionRt?: import('./taming').CompanionRt | undefined;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
+  /**
+   * Transient. Units bought back from shopkeepers this session, by item. Selling them again pays the
+   * coin but no Bartering XP and no deed (POW-M8-28), so a stack cannot be sold in circles for either.
+   */
+  rebought?: Record<string, number> | undefined;
+  /** Transient. What the haggle in progress is about (POW-M8-28). A reload walks away from it. */
+  haggleLot?: { who: number; lines: import('./lot').LotLine[] } | undefined;
   /** The party, if any (M5-07). Session only: never saved, so a party in progress at close is gone. */
   party?: import('./party').Party | undefined;
   /** Bouts at the Pit (M5-30). Session only: never saved. */

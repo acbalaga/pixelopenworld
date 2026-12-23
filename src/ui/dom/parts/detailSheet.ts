@@ -35,6 +35,8 @@ export function detailSheet(o: {
   /** Anything else the sheet shows between the numbers and the actions. */
   extra?: readonly (HTMLElement | null)[];
   actions?: readonly SheetAction[];
+  /** Fixed under the body, in reach of the thumb. */
+  foot?: HTMLElement | null;
   onClose: () => void;
 }): DetailSheet {
   const id = nextId('pow-sheet');
@@ -78,6 +80,6 @@ export function detailSheet(o: {
     else if (a.onClick) b.addEventListener('click', a.onClick);
     bar.appendChild(b);
   }
-  put(root, grip, head, body, bar.childElementCount > 0 ? bar : null);
+  put(root, grip, head, body, o.foot ?? null, bar.childElementCount > 0 ? bar : null);
   return { el: root, title };
 }
