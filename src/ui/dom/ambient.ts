@@ -39,9 +39,10 @@ export class PinnedLine {
     this.line.style.maxWidth = `${rect.w}px`;
     this.line.textContent = pin.text;
     // Whole lines only, so large text is never cut through the middle.
-    const css = getComputedStyle(this.line);
-    const room = rect.h - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
-    const lines = Math.max(1, Math.floor(room / parseFloat(css.lineHeight)));
+    const lines = Math.max(
+      1,
+      Math.floor(rect.h / parseFloat(getComputedStyle(this.line).lineHeight)),
+    );
     this.line.style.setProperty('-webkit-line-clamp', String(lines));
   }
 }

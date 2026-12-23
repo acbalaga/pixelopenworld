@@ -98,7 +98,7 @@ describe('the pinned request (owner, 2026-12-23)', () => {
         const k = v.cssWidth / v.width;
         expect(pin.y).toBeGreaterThanOrEqual((3 + POOLS_HEIGHT + STATUS_HEIGHT) * k);
         // Room for two lines of its text, and enough words to know the request by.
-        expect(pin.h).toBeGreaterThanOrEqual(2 * 12.8 * 1.2 + 6);
+        expect(pin.h).toBeGreaterThanOrEqual(2 * 12.8 * 1.25 * 1.2);
         expect(pin.w).toBeGreaterThan(180);
         expect(pin.x + pin.w).toBeLessThanOrEqual(w);
         for (const r of [lanes.chat, lanes.banner, lanes.notices, lanes.floaters, mini])

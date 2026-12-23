@@ -803,7 +803,7 @@ Goal: the pinned request and the chat can both be read.
 Scope:
 
 - The pinned request is a lane of its own: under the pool bars and status icons, above the banner and the notices, left of the minimap. It keeps clear of every button and lane on both hands.
-- It shows the lines that fit (two at the default text size, one at the largest). The Chronicle has the whole ask.
+- It shows the lines that fit (two at the usual text sizes, one at the largest). The Chronicle has the whole ask.
 - Party frames move down while it shows.
 
 Save: none.

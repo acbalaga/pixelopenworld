@@ -2161,7 +2161,8 @@ body {
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin: 0;
-  padding: 3px 0.6em;
+  /* None above or below: the line after the last would show in it. */
+  padding: 0 0.6em;
   font-size: calc(0.8rem * var(--text-scale, 1));
   line-height: 1.2;
   color: var(--ui-text);

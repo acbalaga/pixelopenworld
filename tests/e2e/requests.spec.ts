@@ -65,6 +65,11 @@ test('the board posts jobs, one is taken, shown in the log, and pinned on the HU
   const box = (await pin.boundingBox())!;
   expect(box.y).toBeGreaterThan(70);
   expect(box.y + box.height).toBeLessThan(page.viewportSize()!.height / 3);
+  // Two whole lines of it, and nothing of a third.
+  const lines = await pin.evaluate(
+    (e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
+  );
+  expect(lines).toBeCloseTo(2, 1);
   await shot(page, 'requests-pinned');
   expect(problems.pageErrors).toEqual([]);
   expect(problems.csp).toEqual([]);
