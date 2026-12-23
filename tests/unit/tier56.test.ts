@@ -209,6 +209,19 @@ describe('bombs', () => {
     expect(sightBlocked(r.s, { x: a.x, y: a.y - 6 }, { x: b.x, y: b.y - 6 })).toBe(true);
   });
 
+  it('smoke can be thrown mid-blow, to get out of a fight; the others need a free hand', () => {
+    const r = rig();
+    for (const [item, left] of [
+      ['item.flask_fire', 1],
+      ['item.flask_smoke', 0],
+    ] as const) {
+      r.s.entities.comps.fighter[r.me]!.state = 'dodge';
+      r.s.entities.comps.fighter[r.me]!.t = 0;
+      use(r, item);
+      expect(held(r, item), item).toBe(left);
+    }
+  });
+
   it('frost chills, and holds what is Wet', () => {
     const r = rig();
     const dry = foe(r, 40);

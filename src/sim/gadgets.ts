@@ -129,7 +129,8 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   const kind = stack ? ITEMS[stack.item]?.gadget : undefined;
   if (!inv || !stack || !f || !kind || kind === 'lantern' || f.state === 'dead') return false;
   // Smoke is for getting out of a fight; the rest need a free hand.
-  if (kind !== 'smoke' && f.state !== 'idle') return false;
+  const escape = kind === 'smoke' || ITEMS[stack.item]?.bomb === 'smoke';
+  if (!escape && f.state !== 'idle') return false;
   const at = ahead(state, who);
   const me = centerPx(state, who);
   if (!at || !me) return false;
