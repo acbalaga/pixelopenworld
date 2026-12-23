@@ -20,6 +20,7 @@ import { spawnNpc } from '../../src/sim/systems/npcs';
 import { trialsSystem } from '../../src/sim/systems/trials';
 import { dayPhase } from '../../src/sim/time';
 import { RECIPES } from '../../src/content/items/recipes';
+import { TECHNIQUES } from '../../src/content/combat/techniques';
 
 const OPEN = { solidAt: (): number => 0 };
 
@@ -59,9 +60,9 @@ function offer(s: SimState, me: number, t: RankTrial): void {
 }
 
 describe('Saltreach rank 30 and 50 Trials (POW-M8-06 part C1)', () => {
-  it('has twelve rank 30 Trials and two rank 50', () => {
+  it('has twelve rank 30 Trials and twelve rank 50 (POW-M8-09 part D)', () => {
     expect(SALTREACH_TRIALS.filter((t) => t.threshold === 30)).toHaveLength(12);
-    expect(SALTREACH_TRIALS.filter((t) => t.threshold === 50)).toHaveLength(2);
+    expect(SALTREACH_TRIALS.filter((t) => t.threshold === 50)).toHaveLength(12);
   });
 
   it('a rank 50 Trial is not offered before the rank 30 one is passed', () => {
@@ -171,15 +172,30 @@ describe('Saltreach rank 30 and 50 Trials (POW-M8-06 part C1)', () => {
           quality,
           tier: 1,
         });
-        feed(s, crop('crop.a', 1), crop('crop.b', 0));
-        expect(passed(s, me, t), 'two of three').toBe(false);
-        feed(s, crop('crop.c', 0));
+        // One crop at the quality asked for, then the rest Common, the last one short of `distinct`.
+        const names = Array.from({ length: o.distinct }, (_v, i) => `crop.c${i}`);
+        feed(s, crop(names[0]!, o.minQuality), ...names.slice(1, -1).map((n) => crop(n, 0)));
+        expect(passed(s, me, t), 'one short').toBe(false);
+        feed(s, crop(names[names.length - 1]!, 0));
       } else if (o.kind === 'read') {
         o.fixtures.slice(0, o.count).forEach((kind, i) => {
           expect(passed(s, me, t)).toBe(false);
           const tablet = spawnFixture(s, kind, 30 + i * 2, 21);
           feed(s, { type: 'tabletRead', id: tablet, who: me });
         });
+      } else if (o.kind === 'perform' && o.action === 'technique') {
+        // An attack counts as it starts, a song when it finishes, anything else when it is cast.
+        const tech = TECHNIQUES[o.technique!]!;
+        const one = (): SimEvent =>
+          tech.attack
+            ? { type: 'attackStarted', id: me, attack: tech.attack }
+            : tech.channel
+              ? { type: 'perform', who: me, technique: tech.id }
+              : { type: 'techniqueUsed', who: me, technique: tech.id };
+        for (let i = 0; i < o.count; i++) {
+          expect(passed(s, me, t)).toBe(false);
+          feed(s, one());
+        }
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t), 'passed').toBe(true);
     });

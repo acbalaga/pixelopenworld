@@ -28,6 +28,10 @@ import {
 } from '../../sim/world/fog';
 
 import { mineSheet, type MineSheet } from './mineSheet';
+import { clockView } from './model';
+import { modAdd, pathMods } from '../../sim/mods';
+import { nextTurns } from '../../sim/tide';
+import { TIDE_STRINGS } from '../../content/strings/tide';
 
 /** A named spot in tiles. */
 export interface Spot {
@@ -119,6 +123,8 @@ export interface MapView {
   sheet: MineSheet | null;
   /** Cartography points, for the rumor precision line. */
   points: number;
+  /** The next tides as a line (Tidewatcher, POW-M8-09 part D), or empty. */
+  tides: string;
 }
 
 const TILE = 16;
@@ -284,7 +290,17 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     stones,
     notes: state.map.notes.map((x) => ({ ...x })),
     points,
+    tides: tideLine(state, who, ctx.region),
   };
+}
+
+/** The next tides, for a Tidewatcher in a region with tides (Saltreach). Empty otherwise. */
+function tideLine(state: SimState, who: EntityId, region: string): string {
+  const n = modAdd(pathMods(state, who), 'tideForecast');
+  if (n <= 0 || region !== 'saltreach') return '';
+  return nextTurns(state.worldTick, n)
+    .map((t) => TIDE_STRINGS.board[t.kind].replace('{time}', clockView(t.tick).hhmm))
+    .join(' ');
 }
 
 /** The region the sim is playing, for callers that have no manifest. */

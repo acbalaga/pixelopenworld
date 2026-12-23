@@ -51,6 +51,7 @@ describe('the pacing ledger (M4-12)', () => {
       dawnmeadow: { minutes, enforceBudget },
       whisperwood: { minutes: 0, enforceBudget: false },
       saltreach: { minutes: 0, enforceBudget: false },
+      ironvale: { minutes: 0, enforceBudget: false },
     });
     expect(check(l, floor(100))).toEqual([]);
     expect(check(l, floor(101)).join()).toMatch(/under its floor of 101/);
@@ -66,6 +67,7 @@ describe('the pacing ledger (M4-12)', () => {
       dawnmeadow: { minutes: 0, enforceBudget: true },
       whisperwood: { minutes: 0, enforceBudget: false },
       saltreach: { minutes: 0, enforceBudget: false },
+      ironvale: { minutes: 0, enforceBudget: false },
     };
     expect(check(sum(full), floor)).toEqual([]);
     // One category short, though the others are over.
@@ -99,7 +101,8 @@ describe('the pacing ledger (M4-12)', () => {
     expect(ww.budgetMinutes).toBe(1171);
     const row = (c: string) => ww.rows.find((r) => r.category === c)!;
     expect(row('trials30')).toMatchObject({ count: 12, minutes: 120 });
-    expect(row('trials50')).toMatchObject({ count: 3, minutes: 45 });
+    // POW-M8-09 part D added nine rank 50 Trials of about 15 minutes each.
+    expect(row('trials50')).toMatchObject({ count: 12, minutes: 180 });
     expect(row('pois')).toMatchObject({ count: 30, minutes: 120 });
     expect(row('requests')).toMatchObject({ count: 25, minutes: 255 });
     const extras = items.filter((i) => i.region === 'whisperwood' && i.category === 'extras');

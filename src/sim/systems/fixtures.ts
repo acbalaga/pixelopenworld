@@ -19,10 +19,12 @@ import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
 import { contextTarget } from './interact';
 import { useRailFixture } from '../railRide';
+import { ridingClimber } from '../mount';
 import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
+import { applyMods, pathMods } from '../mods';
 
 const TILE = 16;
 
@@ -352,19 +354,23 @@ function useLedge(state: SimState, who: EntityId, id: EntityId): void {
   const pools = getComp(state.entities, who, 'pools');
   const a = getComp(state.entities, who, 'avatar');
   if (!def?.climb || !pos || !pools || !a) return;
-  if (pointsOf(state, who, def.climb.skill) < def.climb.points) {
+  // A climbing mount takes the ledge: no check, and the rider spends nothing.
+  const goat = def.climb.mount === true && ridingClimber(state);
+  if (!goat && pointsOf(state, who, def.climb.skill) < def.climb.points) {
     // Its own reason, so the toast can say the skill is too low and where to go if stuck.
     emit(state.events, { type: 'denied', id: who, reason: 'skill' });
     return;
   }
-  if (pools.sta < def.climb.stamina) {
+  // Cragfoot halves the cost (POW-M8-09 part D); a goat climbs for free.
+  const cost = goat ? 0 : applyMods(def.climb.stamina, 'climbStaPct', pathMods(state, who));
+  if (pools.sta < cost) {
     emit(state.events, { type: 'denied', id: who, reason: 'stamina' });
     return;
   }
   const step = { 0: [0, -1], 2: [1, 0], 4: [0, 1], 6: [-1, 0] }[a.facing as 0 | 2 | 4 | 6] ?? [
     0, -1,
   ];
-  pools.sta -= def.climb.stamina;
+  pools.sta -= cost;
   pos.x += px(step[0]! * 32);
   pos.y += px(step[1]! * 32);
   emit(state.events, { type: 'climbed', who, id });

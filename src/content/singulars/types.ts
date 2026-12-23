@@ -21,7 +21,9 @@ export type SingularEvent =
   /** A dialogue set a flag. The subject is the flag. */
   | 'flagSet'
   /** A manual was read. The subject is the item id. */
-  | 'manualRead';
+  | 'manualRead'
+  /** A rail junction's lever was thrown (POW-M8-08 part C2). The subject is the lever's fixture kind. */
+  | 'railLever';
 
 /** A condition on where, when and with what the avatar stands. All of a step's conditions must hold. */
 export type SingularPred =
@@ -34,8 +36,8 @@ export type SingularPred =
   /** At a wake point of the region (the event's place). */
   | { wake: true }
   | { skill: { id: string; atLeast: number } }
-  /** The event's item carries this tag (`shiny`). */
-  | { itemTag: 'shiny' }
+  /** The event's item carries this tag: `shiny`, or `seed` for any seed (`item.seed_*`). */
+  | { itemTag: 'shiny' | 'seed' }
   /** `turn`: within a few in-game minutes of a tide turn. `lowest`: the week's lowest tide window. */
   | { tide: 'turn' | 'lowest' }
   | { flag: string; not?: boolean };

@@ -1,4 +1,5 @@
 import { SR_MINIS } from '../world/dungeons/saltreachMinis';
+import { IV_GATE_RUNES } from '../pois/ironvaleRequestSites';
 import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
 
@@ -190,6 +191,145 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
       'Salt wind keeps lazy farmers honest. Bring in three different crops from the plots, one of them Fine or better, and the ground will answer to you.',
     hint: 'Ruth, at Brinefield, wants three kinds of crop harvested, one of them Fine or better.',
     button: 'The three crops.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.tide',
+    threshold: 50,
+    giver: 'npc.ebb',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.tide_bubble',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'The tide holds what it takes. Hold three foes in a bubble in one fight, and the sea will know your name.',
+    hint: 'Sister Ebb wants three bubbles raised in one fight.',
+    button: 'The held tide.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.cooking',
+    threshold: 50,
+    giver: 'npc.dagny',
+    objective: { kind: 'craft', recipe: 'recipe.miners_stew', minQuality: 2 },
+    intro:
+      'The miners up north eat better than we do, and I will not have it. Cook me a miners stew of Superior quality.',
+    hint: 'Dagny wants a miners stew of Superior quality.',
+    button: 'The northern pot.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.tailoring',
+    threshold: 50,
+    giver: 'npc.perrin',
+    objective: { kind: 'craft', recipe: 'recipe.robe_heat', minQuality: 2 },
+    intro:
+      'Heat cloth is the hardest weave there is. Make a heat robe of Superior work and I will have nothing left to teach you.',
+    hint: 'Perrin wants a heat robe of Superior work.',
+    button: 'The heat robe.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.alchemy',
+    threshold: 50,
+    giver: 'npc.vell',
+    objective: { kind: 'craft', recipe: 'recipe.potion_health_xl', minQuality: 2 },
+    intro:
+      'The greatest draught of health is a fussy thing. Brew one of Superior quality, and the shelf is yours.',
+    hint: 'Vell wants a greatest health draught of Superior quality.',
+    button: 'The great draught.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.polearms',
+    threshold: 50,
+    giver: 'npc.halvard',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.polearms_vault',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'A spear is a way over things as well as through them. Vault three times in one fight and land on your feet.',
+    hint: 'Halvard wants three vaults in one fight.',
+    button: 'The vault.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.unarmed',
+    threshold: 50,
+    giver: 'npc.brannagh',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.unarmed_counter_grip',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'Catch the blow and keep it. Three counter grips in one fight, and you will never need a weapon on the quay.',
+    hint: 'Brannagh wants three counter grips in one fight.',
+    button: 'The grip.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.evasion',
+    threshold: 50,
+    giver: 'npc.sprat',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.evasion_riposte',
+      count: 4,
+      inOneFight: true,
+    },
+    intro:
+      'Getting out of the way is half of it. Answering is the other half. Four ripostes in one fight.',
+    hint: 'Sprat wants four ripostes in one fight.',
+    button: 'The answer.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.athletics',
+    threshold: 50,
+    giver: 'npc.maren',
+    objective: {
+      kind: 'reach',
+      room: SR_MINIS[4].roomId('g3'),
+      from: 'fixture.waystone',
+      withinTicks: 150 * 30,
+    },
+    intro:
+      "The tower has a top. Touch the stone in the square and be in the Gull Tower's highest room in two and a half minutes.",
+    hint: 'Maren wants a run from a Waystone to the top of the Gull Tower in two and a half minutes.',
+    button: 'The top of the tower.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.deciphering',
+    threshold: 50,
+    giver: 'npc.abel',
+    objective: { kind: 'read', fixtures: [...IV_GATE_RUNES], count: 3 },
+    intro:
+      'The old engineers up north cut runes into the stones on the road to their gate. Read all three. Nobody here can.',
+    hint: 'Abel wants the three gate stones on the road to the Highgate read.',
+    button: 'The gate stones.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.farming',
+    threshold: 50,
+    giver: 'npc.ruth',
+    objective: { kind: 'harvest', distinct: 5, minQuality: 2 },
+    intro:
+      'One good crop is luck. Five is farming. Harvest five different crops, one of them Superior, and you can have the east field.',
+    hint: 'Ruth wants five different crops harvested, one of them Superior.',
+    button: 'The five crops.',
     estMinutes: 15,
   },
 ];

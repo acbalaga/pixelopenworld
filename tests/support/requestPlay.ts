@@ -3,6 +3,8 @@ import type { AuthoredRequest } from '../../src/content/requests/authored';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
+import { TECHNIQUES } from '../../src/content/combat/techniques';
+import { inFight } from '../../src/sim/fight';
 import { countItem, give } from '../../src/sim/items';
 import { requestState, startNode } from '../../src/sim/journal';
 import type { Command } from '../../src/sim/kernel/commands';
@@ -119,6 +121,8 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
   for (const o of way.steps) {
     if (o.kind === 'deliver') {
       const inv = r.s.entities.comps.inventory[r.me]!;
+      // No one talks during a fight: after a defeat step, wait for it to end (POW-M8-08 part C2).
+      for (let i = 0; i < 900 && inFight(r.s, r.me); i++) r.tick();
       r.front(o.to);
       // Whatever the starter kit holds of it does not count towards the ask.
       inv.slots.forEach((st, i) => {
@@ -233,13 +237,24 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       r.s.worldTick = before;
     } else if (o.kind === 'perform') {
       r.s.entities.comps.skills[r.me]!.points['skill.performance'] = 1;
+      // A technique of a combat skill (Ironvale's earth wall, POW-M8-08 part C2) needs its rank.
+      const tech = TECHNIQUES[o.technique!];
+      const sk = r.s.entities.comps.skills[r.me]!;
+      if (tech && (sk.points[tech.skill] ?? 0) < 30) {
+        sk.points[tech.skill] = 30;
+        awaken(r.s, r.me, tech.skill);
+      }
       learnTechnique(r.s, r.me, o.technique!);
       assign(r.s, r.me, 1, o.technique!);
       const pools = r.s.entities.comps.pools[r.me]!;
       const back = o.at ? standAt(r.s, r.me, o.at) : () => {};
-      pools.foc = pools.focMax;
-      r.run(2, { type: 'technique', slot: 1, phase: 'press', aim: null });
-      r.run(100);
+      // Each cast once the last has cooled down, on a full pool.
+      for (let i = 0; i < (o.count ?? 1); i++) {
+        pools.foc = pools.focMax;
+        pools.sta = pools.staMax;
+        r.run(2, { type: 'technique', slot: 1, phase: 'press', aim: null });
+        r.run(Math.max(100, (tech?.cooldown ?? 0) + 10));
+      }
       back();
     } else if (o.kind === 'reach') {
       // Touch the door, then come through it into the room, as the Trials code watches for.

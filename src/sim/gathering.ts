@@ -14,7 +14,7 @@ import { bite, castWait, hook, land, lose, newFight, reelStep } from './fishing'
 import { give, useTool } from './items';
 import { gatherBonus } from './taming';
 import { pointsOf } from './skills';
-import { activeMods, modAdd } from './mods';
+import { activeMods, modAdd, pathMods } from './mods';
 import type { Inventory, SimState } from './state';
 import { currentWeather, dayPhase, seasonOf } from './time';
 
@@ -101,7 +101,11 @@ export function gatherSweep(
   const inv = getComp(state.entities, who, 'inventory');
   const stack = g.tool >= 0 ? inv?.slots[g.tool] : null;
   const tier = (stack ? ITEMS[stack.item]?.tool?.tier : undefined) ?? 0;
-  return { ...sweepFor(def, tier), def };
+  const out = sweepFor(def, tier);
+  // Hand Miner widens the sweet window on veins (POW-M8-09 part D), never past the sweep's end.
+  const wider = modAdd(pathMods(state, who), 'sweetWindowTicks', def.tag);
+  if (wider > 0) out.sweep.sweetTo = Math.min(out.sweep.ticks - 1, out.sweep.sweetTo + wider);
+  return { ...out, def };
 }
 
 /**

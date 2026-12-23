@@ -750,6 +750,9 @@ export const UI_STRINGS = {
   },
   shop: {
     title: 'Shop',
+    assayTitle: 'Assay office',
+    assayHint: 'Ore is graded before it is paid for. Fine and better ore fetches more.',
+    assayNothing: 'The assay office buys copper, iron, cobalt and deepiron ore.',
     coin: 'Coin: {n}',
     purse: '{name} has {n} coin.',
     buy: 'Buy',

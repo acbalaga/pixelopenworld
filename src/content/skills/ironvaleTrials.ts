@@ -13,6 +13,8 @@ import type { TrialDef } from './types';
 
 /** The second Copperbottom shaft: three levels, the lowest dark. Nan's test goes to its bottom. */
 const COPPERBOTTOM_2 = IRONVALE_MINES[1];
+/** The old works: three levels, unpropped. Nan's rank 50 test goes to its bottom. */
+const OLD_WORKS = IRONVALE_MINES[5];
 
 export const IRONVALE_TRIALS: readonly RankTrial[] = [
   {
@@ -193,6 +195,129 @@ export const IRONVALE_TRIALS: readonly RankTrial[] = [
       'Ponies know who looks after them. Bring in goods from three kinds of animal, each from a pen with a beast that trusts you, and I will let you near mine.',
     hint: 'Bryn, at the pony pens on the Fells, wants goods from three kinds of animal, each with three hearts.',
     button: 'The three pens.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.heavy_arms',
+    threshold: 50,
+    giver: 'npc.gunnhild',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.heavy_quake',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'A heavy weapon should move the ground. Quake three times in one fight, and the Oath will hear it from the hall.',
+    hint: 'Gunnhild wants three quakes in one fight.',
+    button: 'The quake.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.shieldcraft',
+    threshold: 50,
+    giver: 'npc.bjarte',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.shieldcraft_reflect',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'A shield that only stops a blow is half a shield. Send three back where they came from, in one fight.',
+    hint: 'Bjarte wants three blows reflected in one fight.',
+    button: 'The reflection.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.blades',
+    threshold: 50,
+    giver: 'npc.teodor',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.blades_rend',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'The first touch wins a bout. The rend wins a fight. Rend three times in one fight, and you will have nothing to learn from me.',
+    hint: 'Teodor wants three rends in one fight.',
+    button: 'The rend.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.stone',
+    threshold: 50,
+    giver: 'npc.hask',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.stone_stoneskin',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'The stone will hold you up if you ask it to. Take on stoneskin three times in one fight, and stand.',
+    hint: 'Hask wants stoneskin taken three times in one fight.',
+    button: 'The stoneskin.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.ember',
+    threshold: 50,
+    giver: 'npc.cass',
+    objective: {
+      kind: 'perform',
+      action: 'technique',
+      technique: 'technique.ember_fire_field',
+      count: 3,
+      inOneFight: true,
+    },
+    intro:
+      'Fire you throw is gone. Fire you lay down stays. Lay three fire fields in one fight and do not stand in them.',
+    hint: 'Cass wants three fire fields laid in one fight.',
+    button: 'The fire field.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.enchanting',
+    threshold: 50,
+    giver: 'npc.vintor',
+    objective: { kind: 'craft', recipe: 'recipe.enchant_power_2', minQuality: 0 },
+    intro:
+      'Defense was the easy half. Put strength into a piece, the greater rune of power, and bring it to me.',
+    hint: 'Vintor wants the greater rune of power set on a piece.',
+    button: 'The power rune.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.delving',
+    threshold: 50,
+    giver: 'npc.nan',
+    objective: {
+      kind: 'reach',
+      room: OLD_WORKS.roomId('l3a'),
+      from: 'fixture.mn6_mouth',
+      withinTicks: 5 * 60 * 30,
+    },
+    intro:
+      'The old works go deeper than Copperbottom and nobody props them now. Be at the bottom within five minutes of the top.',
+    hint: "Nan wants the old works' lowest level reached within five minutes of its mouth.",
+    button: 'The old works.',
+    estMinutes: 15,
+  },
+  {
+    skill: 'skill.husbandry',
+    threshold: 50,
+    giver: 'npc.bryn',
+    objective: { kind: 'tend', kinds: 4, minHearts: 5 },
+    intro:
+      'A beast at five hearts trusts you with its life. Keep four kinds that do, and the Fells are yours to graze.',
+    hint: 'Bryn wants goods from four kinds of animal, each with one at five hearts.',
+    button: 'The trusted herd.',
     estMinutes: 15,
   },
 ];

@@ -178,6 +178,17 @@ export const railBoard = (id: string): string => `fixture.rail_board_${id}`;
 export const railCart = (id: string): string => `fixture.rail_cart_${id}`;
 export const railLever = (id: string): string => `fixture.rail_lever_${id}`;
 
+/**
+ * Jory's timetable (POW-M8-08 part C2, request r10): each junction's lever, thrown to its branch
+ * (true) or left on the through line (false).
+ */
+export const IV_TIMETABLE: Readonly<Record<string, boolean>> = {
+  main_junction: true,
+  copper_junction: true,
+  quarry_junction: false,
+  heads_junction: false,
+};
+
 /** A board at each station, a cart at each station and stop, a lever at each junction. */
 export const IRONVALE_RAIL_FIXTURES: readonly FixtureDef[] = nodes.flatMap((n): FixtureDef[] => [
   ...(n.board

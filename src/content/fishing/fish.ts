@@ -2,7 +2,7 @@ import type { DayPhase } from '../balance/time';
 import type { Season, Weather } from '../balance/time';
 
 /** The water a fishing spot sits on (design/13 section 4). Dawnmeadow has four of the seven. */
-export type Water = 'river' | 'pond' | 'marsh' | 'estuary' | 'sea' | 'hot_spring';
+export type Water = 'river' | 'pond' | 'marsh' | 'estuary' | 'sea' | 'hot_spring' | 'lake';
 /** Dawnmeadow's four waters. The sea (POW-M8-05 part C) is Saltreach's. */
 export const WATERS: readonly Water[] = ['river', 'pond', 'marsh', 'estuary'];
 
@@ -313,6 +313,79 @@ export const FISH: readonly FishDef[] = [
     difficulty: 5,
     phases: ['dawn'],
     seasons: ['winter'],
+    legend: true,
+  },
+  // Whisperwood (POW-M8-09 part C, design/14 section 9): Glimmerpool is `lake` water and the
+  // Hushbrook `river` water, and the region's fish bite only at its own spots.
+  {
+    item: 'item.fish_fog_trout',
+    water: ['river'],
+    region: 'whisperwood',
+    weight: 8,
+    size: [20, 50],
+    difficulty: 2,
+  },
+  {
+    item: 'item.fish_grayling',
+    water: ['river'],
+    region: 'whisperwood',
+    weight: 6,
+    size: [25, 45],
+    difficulty: 2,
+    phases: ['day'],
+  },
+  {
+    item: 'item.fish_glass_minnow',
+    water: ['lake', 'river'],
+    region: 'whisperwood',
+    weight: 6,
+    size: [4, 9],
+    difficulty: 1,
+  },
+  {
+    item: 'item.fish_root_carp',
+    water: ['lake'],
+    region: 'whisperwood',
+    weight: 8,
+    size: [30, 80],
+    difficulty: 2,
+  },
+  {
+    item: 'item.fish_mossback',
+    water: ['lake'],
+    region: 'whisperwood',
+    weight: 6,
+    size: [30, 70],
+    difficulty: 2,
+    phases: ['dawn', 'day'],
+  },
+  {
+    item: 'item.fish_lantern',
+    water: ['lake'],
+    region: 'whisperwood',
+    weight: 5,
+    size: [10, 25],
+    difficulty: 3,
+    phases: ['night'],
+  },
+  {
+    item: 'item.fish_shadow_pike',
+    water: ['lake'],
+    region: 'whisperwood',
+    weight: 3,
+    size: [50, 110],
+    difficulty: 4,
+    phases: ['dusk', 'night'],
+  },
+  {
+    item: 'item.fogking',
+    water: ['lake'],
+    region: 'whisperwood',
+    weight: 0,
+    size: [120, 180],
+    difficulty: 5,
+    phases: ['dawn'],
+    weather: ['fog'],
     legend: true,
   },
   {

@@ -14,6 +14,9 @@ import { FURNITURE_FIXTURES } from '../furniture/fixtures';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SR_REQUEST_FIXTURES } from '../pois/saltreachRequestSites';
+import { IV_REQUEST_FIXTURES } from '../pois/ironvaleRequestSites';
+import { IV_SINGULAR_FIXTURES } from '../pois/ironvaleSingularSites';
+import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { SR_SINGULAR_FIXTURES } from '../pois/saltreachSingularSites';
 import { SIGN_FIXTURES } from '../pois/signs';
@@ -223,7 +226,13 @@ export interface FixtureDef {
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
   };
   /** Ledge: climbing it needs this much of the skill and costs this much Stamina, and carries the avatar two tiles on. */
-  climb?: { skill: string; points: number; stamina: number };
+  climb?: {
+    skill: string;
+    points: number;
+    stamina: number;
+    /** A climbing mount (a tamed Cliff Goat, `TameableDef.climbs`) takes it for the rider, with no check and no Stamina. */
+    mount?: true;
+  };
   /**
    * Switch: a bell. Bells of a group must be rung in order, 1 up. A bell rung out of turn silences
    * the whole group, so the order has to be found.
@@ -833,6 +842,15 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     climb: { skill: 'skill.athletics', points: 25, stamina: 30 },
   },
+  // The goat path's ledges (regions/03 section 7, POW-M8-09 part C): Athletics 30 on foot, or a
+  // tamed Cliff Goat carries the rider up.
+  {
+    kind: 'fixture.goat_ledge',
+    type: 'ledge',
+    sprite: 'prop.block',
+    size: 12,
+    climb: { skill: 'skill.athletics', points: 30, stamina: 30, mount: true },
+  },
   { kind: 'fixture.rest_point', type: 'rest', sprite: 'prop.bedroll', size: 12 },
   // Element set pieces (M3-09). One for each school, none on a route the slice needs.
   // A wall of dry brush: Ember burns it to ash, and it grows back.
@@ -912,6 +930,9 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...REQUEST_FIXTURES,
     ...WW_REQUEST_FIXTURES,
     ...SR_REQUEST_FIXTURES,
+    ...IV_REQUEST_FIXTURES,
+    ...IV_SINGULAR_FIXTURES,
+    ...IV_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),

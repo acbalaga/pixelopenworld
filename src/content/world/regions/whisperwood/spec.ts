@@ -325,7 +325,29 @@ function lanternPosts(): Placement[] {
   return out;
 }
 
+/**
+ * Whisperwood's fishing spots (POW-M8-09 part C): three on the Glimmerpool camp's deck and jetty,
+ * at the lake's edge (camp stamp tiles), and three on the Hushbrook's west bank, three tiles off
+ * the river's line, one on each long reach south of the Lodge road.
+ */
+const GLIMMER_FISHING: readonly (readonly [number, number])[] = [
+  [9, 7],
+  [18, 7],
+  [29, 4],
+];
+const HUSHBROOK_FISHING: readonly P[] = [
+  { x: 274, y: 171 },
+  { x: 278, y: 215 },
+  { x: 244, y: 287 },
+];
+export const WHISPERWOOD_FISHING_SPOTS = {
+  lake: GLIMMER_FISHING.map(([x, y]) => ({ x: AT.glimmerpool.x + x, y: AT.glimmerpool.y + y })),
+  river: HUSHBROOK_FISHING,
+};
+
 const placements: Placement[] = [
+  ...WHISPERWOOD_FISHING_SPOTS.lake.map((p) => ({ kind: 'node.fishing_lake', ...p })),
+  ...WHISPERWOOD_FISHING_SPOTS.river.map((p) => ({ kind: 'node.fishing_whisperwood', ...p })),
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).
   { kind: 'spawner.greymaw', x: 212, y: 52 },
   // The people (POW-M8-03C), each at the slot they hold at their day place. The schedule moves

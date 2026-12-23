@@ -211,9 +211,10 @@ describe('the table', () => {
     // And the six of the sea (POW-M8-05 part C).
     expect(FISH.filter((f) => !f.legend && dawnmeadowFish(f))).toHaveLength(14);
     // And the sixteen of the sea (POW-M8-06 part A), with Old Brine, the second legend, and
-    // Ironvale's eight with the Furnace Koi (POW-M8-08 part A, `ironvaleFish.test.ts`).
+    // Ironvale's eight with the Furnace Koi (POW-M8-08 part A, `ironvaleFish.test.ts`), and
+    // Whisperwood's eight with the Fogking (POW-M8-09 part C, `whisperwoodFish.test.ts`).
     expect(FISH.filter((f) => f.water.includes('sea'))).toHaveLength(16);
-    expect(FISH.filter((f) => f.legend)).toHaveLength(3);
+    expect(FISH.filter((f) => f.legend)).toHaveLength(4);
     for (const f of FISH) {
       expect(ITEMS[f.item], f.item).toBeDefined();
       expect(f.size[0]).toBeLessThan(f.size[1]);

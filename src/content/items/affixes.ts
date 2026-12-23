@@ -33,7 +33,40 @@ export type ModStat =
   | 'repairMaterialFree'
   | 'noAggroCreature'
   | 'tierDamagePct'
-  | 'dodgeRecoverTicks';
+  | 'dodgeRecoverTicks'
+  // M8 Path gifts (POW-M8-09 part D).
+  /** Boat top speed, percent. */
+  | 'boatSpeedPct'
+  /** A dark room shows its exits (a flag; the dungeon renderer reads it). */
+  | 'darkRoomExits'
+  /** The map shows the next tides (a count of turns). */
+  | 'tideForecast'
+  /** Storms neither slow you nor wear your hull (a flag). */
+  | 'stormProof'
+  /** Slots added to a claim's crate. */
+  | 'claimCrateSlots'
+  /** Ticks added to a gathering sweep's sweet window (arg: the node tag). */
+  | 'sweetWindowTicks'
+  /** Raid pay, percent. */
+  | 'raidPayPct'
+  /** Points added to a craft's quality score toward Fine only. */
+  | 'fineScore'
+  /** Traveler buy order premiums, percent. */
+  | 'orderPremiumPct'
+  /** Your buy orders see a Market Day's sellers every day (a flag). */
+  | 'orderWideListings'
+  /** The canopy does not shorten the map's reach (a flag). */
+  | 'canopyReveal'
+  /** Hung lantern light radius, percent. */
+  | 'lanternRadiusPct'
+  /** Ticks earlier a boss's telegraph shows (the boss renderer reads it). */
+  | 'telegraphLeadTicks'
+  /** Friendship gains with creature-keepers, percent. */
+  | 'keeperFriendPct'
+  /** Stamina drained by swimming, percent. */
+  | 'swimDrainPct'
+  /** Stamina a ledge climb costs, percent. */
+  | 'climbStaPct';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {

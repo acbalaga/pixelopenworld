@@ -552,7 +552,8 @@ export class MapPane {
   private fillText(v: MapView): void {
     this.status.textContent = v.sheet
       ? v.sheet.label
-      : fill(S.regionLine, { region: v.regionName, pct: v.percent });
+      : fill(S.regionLine, { region: v.regionName, pct: v.percent }) +
+        (v.tides ? ` ${v.tides}` : '');
     const sig = JSON.stringify([
       v.sheet?.label,
       v.sheet?.ways,

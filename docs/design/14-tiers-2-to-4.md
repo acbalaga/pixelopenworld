@@ -116,6 +116,17 @@ All standard (none hidden). Requirements use only M8 content. Gifts are small an
 | Strong Stroke  | Swim 5 km                                                              | Swimming drains half the Stamina                     | Cragfoot       |
 | Cragfoot       | Climb 50 ledges                                                        | Climbing costs half the Stamina                      | Strong Stroke  |
 
+As built (POW-M8-09 part D, 2026-12-22):
+
+- "Hours" are hours of play (30 ticks a second): sailing counts while aboard and moving, storms while outdoors where the storm is felt (a deck counts). Tunable in `balance/paths.ts`.
+- Swimming is counted in tiles, one tile a metre: 5 km is 5,000 tiles.
+- Fogwalker counts a crossing of the deep wood in fog that ends at least two chunks from where it began. The sim cannot see whether the map is closed, so that part is not checked. Its gift is on the map's reach: under the canopy the map uncovers as far as in the open.
+- Hand Miner's gift widens the sweet window on veins by 2 ticks (there is no Sure Strike technique).
+- Hard Bargainer: no other buyer competes for Traveler listings, so "fill first" has nothing to beat. Its gift is that your buy orders see as many sellers every day as on a Market Day.
+- Peacemaker's creature-keepers are the people who give the Taming and Husbandry Trials, read from the Trial table.
+- Bossbreaker and Peacemaker count the Veiled Stag, Old Coil and the Gatekeeper. Neither can be earned until the Gatekeeper is built (POW-M8-08 part B1).
+- Two gifts are read by code another ticket owns: Deep Delver's dark-room exits (the dungeon renderer) and Bossbreaker's earlier telegraphs (the boss telegraph). The mods exist; the hooks are theirs.
+
 ## 7. Rank 50 Trials
 
 Every wired skill gets a rank 50 Trial by the end of M8 (35 skills; Leadership is not wired). Eight are hosted by their regions (Foraging, Taming, Archery in Whisperwood; Fishing, Bartering in Saltreach; Mining, Smithing, Tinkering in Ironvale). The other 27 are given by the person who gives that skill's rank 30 Trial:
@@ -137,6 +148,31 @@ A rank 50 Trial asks for the skill's band 3 technique or 30+ theme where it can 
 | Ironvale    | Hill Pony, Ore Hound, Fell Ibex, Glowworm Grub, Furnace Toad                                                               | Hill Pony, Fell Ibex              |
 
 Each has a liked food, a taming tier, and for a rideable one a row in `TAMING.mount` (at most `mountMaxSpeed`). The Cliff Goat's row lets it take the goat path's ledges without the Athletics check.
+
+As built (POW-M8-09 part C). Rank is the Taming rank the try needs. The Fog Wolf comes as a pup (`creature.fog_wolf_pup`), found by day in the old wood near where it was born.
+
+| Tameable           | Food          | Condition beyond a calm moment            | Rank | Roles         |
+| ------------------ | ------------- | ----------------------------------------- | ---- | ------------- |
+| Moss Deer          | moss cake     | no deer hurt by you today                 | 15   | ride, carry   |
+| Root Weasel        | grub          | dusk or night, not sprinting              | 10   | sniff, fight  |
+| Nutcache Squirrel  | seed pod      | dawn                                      | 10   | gather, sniff |
+| Mire Toad          | grub          | rain or fog                               | 10   | gather (fish) |
+| Hollow Owl         | raw meat      | night                                     | 20   | fight, sniff  |
+| Willow Wisp        | glowcap       | fog                                       | 25   | sniff         |
+| Barkback Beetle    | pine resin    | below half Health                         | 15   | carry, fight  |
+| Fog Wolf pup       | raw meat      | at its den, no grown Fog Wolf near        | 20   | fight, sniff  |
+| Shore Otter        | shrimp        | near low tide                             | 20   | gather (fish) |
+| Cliff Goat         | kale          | no goat hurt by you today                 | 25   | ride, carry   |
+| Storm Petrel       | sardine       | rain or storm                             | 25   | fight         |
+| Shellback Tortoise | cabbage       | dawn                                      | 20   | carry, fight  |
+| Saltwisp           | salt          | dusk or night                             | 30   | sniff         |
+| Hill Pony          | barley        | no pony hurt by you today                 | 30   | ride, carry   |
+| Ore Hound          | raw meat      | below half Health                         | 30   | gather, fight |
+| Fell Ibex          | frostroot     | clear weather                             | 35   | ride          |
+| Glowworm Grub      | glowcap       | none hurt by you today                    | 30   | sniff         |
+| Furnace Toad       | ember coal    | below half Health                         | 35   | fight         |
+
+The goat path has two rows of ledges: Athletics 30 and 30 Stamina on foot, or a tamed Cliff Goat carries the rider up with no check.
 
 ## 9. Whisperwood's fish
 

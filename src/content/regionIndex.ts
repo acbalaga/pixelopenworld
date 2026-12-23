@@ -147,6 +147,8 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.tunnel_crawler', region: 'ironvale', name: 'Tunnel Crawler', tier: 4 },
   { id: 'creature.deep_shrieker', region: 'ironvale', name: 'Deep Shrieker', tier: 4 },
   { id: 'creature.cinderwing', region: 'ironvale', name: 'Cinderwing', tier: 4 },
+  // POW-M8-09 part C: the Fog Wolf's tameable pup.
+  { id: 'creature.fog_wolf_pup', region: 'whisperwood', name: 'Fog Wolf Pup', tier: 2 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -413,6 +415,36 @@ export const INDEX_POIS: readonly IndexEntry[] = [
   { id: 'poi.gull_in_a_hat', region: 'saltreach', name: 'Gull in a hat', tier: 3 },
   { id: 'poi.doorless_room', region: 'saltreach', name: 'Room with no door', tier: 3 },
   { id: 'poi.market_sign', region: 'saltreach', name: 'Fish market sign', tier: 3 },
+  { id: 'poi.miners_shrine', region: 'ironvale', name: "Miners' shrine", tier: 4 },
+  { id: 'poi.spring_altar', region: 'ironvale', name: 'Spring altar', tier: 4 },
+  { id: 'poi.furnace_idol', region: 'ironvale', name: 'Furnace idol', tier: 4 },
+  { id: 'poi.fells_cairn', region: 'ironvale', name: 'Cairn on the Fells', tier: 4 },
+  { id: 'poi.gate_shrine', region: 'ironvale', name: 'Gate shrine', tier: 4 },
+  { id: 'poi.fells_rune_stone', region: 'ironvale', name: 'Rune stone', tier: 4 },
+  { id: 'poi.oathhold_wall', region: 'ironvale', name: "Oathhold's wall", tier: 4 },
+  { id: 'poi.quarry_crane', region: 'ironvale', name: "The Quarry Cut's crane", tier: 4 },
+  { id: 'poi.switch_tower_top', region: 'ironvale', name: 'Switch tower top', tier: 4 },
+  { id: 'poi.gorge_rim', region: 'ironvale', name: 'Gorge rim', tier: 4 },
+  { id: 'poi.ashhawk_spire', region: 'ironvale', name: 'Ashhawk Spire', tier: 4 },
+  { id: 'poi.pass_shelter_view', region: 'ironvale', name: 'High pass lookout', tier: 4 },
+  { id: 'poi.derailed_ore_train', region: 'ironvale', name: 'Derailed ore train', tier: 4 },
+  { id: 'poi.burnt_winding_house', region: 'ironvale', name: 'Burnt winding house', tier: 4 },
+  { id: 'poi.collapsed_crane', region: 'ironvale', name: 'Collapsed quarry crane', tier: 4 },
+  { id: 'poi.frozen_supply_cart', region: 'ironvale', name: 'Frozen supply cart', tier: 4 },
+  { id: 'poi.retired_engineer', region: 'ironvale', name: "The retired engineer's hut", tier: 4 },
+  { id: 'poi.emberrun_prospector', region: 'ironvale', name: "Prospector's camp", tier: 4 },
+  { id: 'poi.bear_keeper', region: 'ironvale', name: "Bear-keeper's den", tier: 4 },
+  { id: 'poi.iv_lost_camp', region: 'ironvale', name: "Lost traveler's camp", tier: 4 },
+  { id: 'poi.counterweight_lift', region: 'ironvale', name: 'Counterweight lift', tier: 4 },
+  { id: 'poi.gear_door', region: 'ironvale', name: 'Gear door', tier: 4 },
+  { id: 'poi.rail_turntable', region: 'ironvale', name: 'Rail turntable', tier: 4 },
+  { id: 'poi.ore_scale', region: 'ironvale', name: 'Weighed-ore scale', tier: 4 },
+  { id: 'poi.canteen_bells', region: 'ironvale', name: 'Bell code', tier: 4 },
+  { id: 'poi.steam_organ', region: 'ironvale', name: 'Steam organ', tier: 4 },
+  { id: 'poi.midnight_cart', region: 'ironvale', name: 'Cart that runs at midnight', tier: 4 },
+  { id: 'poi.face_vein', region: 'ironvale', name: 'Face in the vein', tier: 4 },
+  { id: 'poi.warm_forge', region: 'ironvale', name: 'Forge that is always warm', tier: 4 },
+  { id: 'poi.handleless_door', region: 'ironvale', name: 'Door with no handle', tier: 4 },
 ];
 
 /**

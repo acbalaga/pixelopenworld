@@ -269,7 +269,8 @@ describe('the shallows bake', () => {
   const DUNGEON_ROW = 12;
   const BEFORE: Record<string, string> = {
     dawnmeadow: 'f15d45f7e93743e9861e7766699824e20ed0821fc9d370013b8ed65117225254',
-    whisperwood: '818490c92c74d9e8eab2d35d6df3d9ea6478ee83e33ea004e5b1181e979dd2f1',
+    // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges.
+    whisperwood: '5534bae1cadea90b57861c1d4208b5cf50af373c433b41007fd12e12eac8c3c2',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);

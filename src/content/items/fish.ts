@@ -14,6 +14,9 @@ const SEA_VALUE: Readonly<Record<number, number>> = { 1: 12, 2: 26, 3: 48, 4: 80
 const IRONVALE_VALUE: Readonly<Record<number, number>> = { 1: 16, 2: 34, 3: 62, 4: 100, 5: 0 };
 
 const ironvale = (f: FishDef): boolean => f.region === 'ironvale' || f.water.includes('hot_spring');
+/** Whisperwood's catches, tier 2 water (POW-M8-09 part C): Glimmerpool and the Hushbrook. */
+const WHISPERWOOD_VALUE: Readonly<Record<number, number>> = { 1: 9, 2: 18, 3: 34, 4: 66, 5: 0 };
+const whisperwood = (f: FishDef): boolean => f.region === 'whisperwood';
 
 export const FISH_ITEMS: readonly ItemDef[] = [
   ...FISH.filter((f) => !OLD.has(f.item) && !f.legend).map((f) =>
@@ -22,8 +25,16 @@ export const FISH_ITEMS: readonly ItemDef[] = [
         ? (IRONVALE_VALUE[f.difficulty] ?? 16)
         : f.water.includes('sea')
           ? (SEA_VALUE[f.difficulty] ?? 12)
-          : (VALUE[f.difficulty] ?? 6),
-      tier: ironvale(f) ? 4 : f.water.includes('sea') ? 3 : f.difficulty >= 3 ? 2 : 1,
+          : whisperwood(f)
+            ? (WHISPERWOOD_VALUE[f.difficulty] ?? 9)
+            : (VALUE[f.difficulty] ?? 6),
+      tier: ironvale(f)
+        ? 4
+        : f.water.includes('sea')
+          ? 3
+          : whisperwood(f) || f.difficulty >= 3
+            ? 2
+            : 1,
       quality: true,
     }),
   ),

@@ -10,6 +10,7 @@ import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
 import { dayIndex } from '../time';
 import type { Deeds, SimState } from '../state';
+import { watchDeeds } from './deedWatch';
 
 /** An empty record of deeds. */
 export function newDeeds(): Deeds {
@@ -25,12 +26,17 @@ export function newDeeds(): Deeds {
 /** The number a deed stands at: its count, or how many distinct names it holds. */
 export function deedValue(d: Deeds, def: DeedDef | string): number {
   const id = typeof def === 'string' ? def : def.id;
-  const kind = typeof def === 'string' ? DEED_LIST.find((x) => x.id === def)?.kind : def.kind;
-  return kind === 'distinct' ? (d.distinct[id]?.length ?? 0) : (d.counts[id] ?? 0);
+  const full = typeof def === 'string' ? DEED_LIST.find((x) => x.id === def) : def;
+  const names = full?.kind === 'distinct' || (full?.kind === 'watch' && full.store === 'distinct');
+  return names ? (d.distinct[id]?.length ?? 0) : (d.counts[id] ?? 0);
 }
 
 const matchers = (d: DeedDef): readonly EventMatcher[] =>
-  Array.isArray(d.on) ? (d.on as readonly EventMatcher[]) : [d.on as EventMatcher];
+  d.on === undefined
+    ? []
+    : Array.isArray(d.on)
+      ? (d.on as readonly EventMatcher[])
+      : [d.on as EventMatcher];
 
 /** Whether an event is the avatar's doing and has the field values the matcher asks for. */
 function matches(m: EventMatcher, e: SimEvent, who: EntityId): boolean {
@@ -40,7 +46,8 @@ function matches(m: EventMatcher, e: SimEvent, who: EntityId): boolean {
     ...e,
     self: 'id' in e && 'src' in e ? e.id === e.src : false,
   } as unknown as Record<string, unknown>;
-  if (view[m.by] !== who) return false;
+  // A matcher with no `by` reads an event of the world that names nobody: it is the avatar's.
+  if (m.by !== undefined && view[m.by] !== who) return false;
   for (const [k, v] of Object.entries(m.is ?? {})) if (view[k] !== v) return false;
   return true;
 }
@@ -75,6 +82,7 @@ export function deedsSystem(state: SimState): void {
             if (typeof n === 'number') d.counts[def.id] = (d.counts[def.id] ?? 0) + n;
           } else if (def.kind === 'distinct') {
             const v = String((e as unknown as Record<string, unknown>)[def.field ?? '']);
+            if (def.among && !def.among.includes(v)) break;
             const set = (d.distinct[def.id] ??= []);
             if (!set.includes(v)) set.push(v);
           } else d.counts[def.id] = (d.counts[def.id] ?? 0) + 1;
@@ -82,6 +90,8 @@ export function deedsSystem(state: SimState): void {
         }
       }
     }
+    // The M8 watchers: time at sea and in storms, mines' depths, crossings (POW-M8-09 part D).
+    watchDeeds(state, who, d);
   }
 }
 

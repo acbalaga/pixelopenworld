@@ -26,14 +26,14 @@ const SECTION_9: readonly [string, string, Record<string, readonly (30 | 50)[]>]
   ['Dirk', 'Mine captain', { mining: [30, 50] }],
   ['Brannoc', 'Master smith', { smithing: [30, 50] }],
   ['Ada', 'Brass Union', { tinkering: [30, 50] }],
-  ['Gunnhild', 'Iron Oath', { heavy_arms: [30] }],
-  ['Bjarte', 'Shieldwarden', { shieldcraft: [30] }],
-  ['Teodor', 'Sword-master', { blades: [30] }],
-  ['Hask', 'stonecaller', { stone: [30] }],
-  ['Cass', 'Furnace keeper', { ember: [30] }],
-  ['Vintor', 'Enchanter', { enchanting: [30] }],
-  ['Nan', 'delver', { delving: [30] }],
-  ['Bryn', 'Pony herder', { husbandry: [30] }],
+  ['Gunnhild', 'Iron Oath', { heavy_arms: [30, 50] }],
+  ['Bjarte', 'Shieldwarden', { shieldcraft: [30, 50] }],
+  ['Teodor', 'Sword-master', { blades: [30, 50] }],
+  ['Hask', 'stonecaller', { stone: [30, 50] }],
+  ['Cass', 'Furnace keeper', { ember: [30, 50] }],
+  ['Vintor', 'Enchanter', { enchanting: [30, 50] }],
+  ['Nan', 'delver', { delving: [30, 50] }],
+  ['Bryn', 'Pony herder', { husbandry: [30, 50] }],
   ['Hogg', 'Innkeeper', {}],
   ['Marta', 'Assayer', {}],
   ['Jory', 'Railwright', {}],
@@ -77,9 +77,9 @@ describe('the people of Ironvale (POW-M8-08 part C1)', () => {
           expect(DIALOGUE_STRINGS[t!.hint], id).toContain(name.split(' ').pop()!);
           expect(DIALOGUE_STRINGS[t!.intro], id).toBeTruthy();
         }
-    // Eleven at rank 30 and three at rank 50.
-    expect(want).toHaveLength(14);
-    expect(want.filter((w) => w.endsWith('.50'))).toHaveLength(3);
+    // Eleven at rank 30 and eleven at rank 50 (POW-M8-09 part D: every giver sets both).
+    expect(want).toHaveLength(22);
+    expect(want.filter((w) => w.endsWith('.50'))).toHaveLength(11);
     const ranked = Object.values(TRIALS).filter(
       (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'ironvale',
     );
@@ -102,7 +102,8 @@ describe('the people of Ironvale (POW-M8-08 part C1)', () => {
   });
 
   it('keeps shops for Marta, Brannoc, Ada, Fen, Lark and Sabine, priced for Ironvale', () => {
-    const shops = Object.values(SHOPS).filter((s) => s.region === 'ironvale');
+    // Marta's assay office (part C2) is a second shop of hers; it is checked in ironvaleAssay.test.ts.
+    const shops = Object.values(SHOPS).filter((s) => s.region === 'ironvale' && !s.assay);
     expect(shops.map((s) => s.npc).sort()).toEqual([
       'npc.ada',
       'npc.brannoc',

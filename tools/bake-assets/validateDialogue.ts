@@ -15,6 +15,7 @@ import type {
 import { ITEMS } from '../../src/content/items';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { BOAT_BUILT_FLAG } from '../../src/content/balance/boats';
+import { IV_REQUEST_FLAGS } from '../../src/content/pois/ironvaleRequestSites';
 import { SONGS } from '../../src/content/festivals/songs';
 import { RECIPES } from '../../src/content/items/recipes';
 import { SKILLS, TRIALS } from '../../src/content/skills';
@@ -176,7 +177,7 @@ export function validateDialogue(
     }
     if (!(s.region in SHOP_BALANCE.regionPct))
       errors.push(`shop ${key}: unknown region ${s.region}`);
-    if (s.buys.length === 0) errors.push(`shop ${key}: buys nothing`);
+    if (s.buys.length === 0 && !s.assay) errors.push(`shop ${key}: buys nothing`);
     if (s.firmness < 0 || s.firmness > 60) errors.push(`shop ${key}: firmness outside 0 to 60`);
   }
   const flagsSet = new Set<string>();
@@ -198,8 +199,15 @@ export function validateDialogue(
   );
   // Flags the sim sets itself: a boss clear, a boat built, a song that opens a place.
   const songFlags = new Set(Object.values(SONGS).flatMap((x) => (x.opens ? [x.opens.flag] : [])));
+  // Flags the sim sets itself: claims and their first goods (POW-M8-08 part C1) and the switch
+  // tower's timetable (POW-M8-08 part C2).
   const simFlag = (f: string): boolean =>
-    f.startsWith('cleared:boss.') || f.startsWith(`${BOAT_BUILT_FLAG}.`) || songFlags.has(f);
+    f.startsWith('cleared:boss.') ||
+    f.startsWith(`${BOAT_BUILT_FLAG}.`) ||
+    songFlags.has(f) ||
+    f.startsWith('claimed:') ||
+    f.startsWith('claimYield:') ||
+    f === IV_REQUEST_FLAGS.signals;
   for (const [key, r] of Object.entries(refs.requests)) {
     const label = `request ${key}`;
     if (r.id !== key) errors.push(`${label}: id ${r.id} does not match its key`);

@@ -510,7 +510,8 @@ describe('content', () => {
   it('every shop names real items, a real region and buys something; scrolls teach real recipes', () => {
     for (const shop of Object.values(SHOPS)) {
       expect(B.regionPct[shop.region], shop.id).toBeDefined();
-      expect(shop.buys.length).toBeGreaterThan(0);
+      // The assay office buys ore by its own rule (POW-M8-08 part C2), not by category.
+      if (!shop.assay) expect(shop.buys.length, shop.id).toBeGreaterThan(0);
       for (const s of shop.stock) {
         expect(ITEMS[s.item], s.item).toBeDefined();
         expect(s.max).toBeGreaterThanOrEqual(1);

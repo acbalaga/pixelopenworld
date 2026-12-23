@@ -120,7 +120,14 @@ export function plausibility(v: View): Reason[] {
       ['deed.dishes', crafted('cooking')],
     ];
     const gathered = sum(ledger.itemsMade.gather ?? {});
-    cap.push(['deed.forage', gathered], ['deed.ore', gathered]);
+    cap.push(['deed.forage', gathered], ['deed.ore', gathered], ['deed.hand_ore', gathered]);
+    // The M8 Paths' time counts (POW-M8-09 part D) are ticks of play: never more than were played.
+    const ticks = Math.ceil(seconds * 30) + COUNT_SLACK;
+    cap.push(
+      ['deed.sail_ticks', ticks],
+      ['deed.storm_ticks', ticks],
+      ['deed.storm_sea_ticks', ticks],
+    );
     if ((deeds.counts['deed.forage'] ?? 0) + (deeds.counts['deed.ore'] ?? 0) > gathered)
       fail('DEED_EXCEEDS_LEDGER', `forage and ore past ${gathered} gathered`);
     for (const [id, max] of cap)
@@ -148,8 +155,10 @@ export function plausibility(v: View): Reason[] {
   // can pay: the coin they start with, the top up they earn on a timer (twice as fast for a Fair
   // Dealer once M3-08 lands), and every coin the player has paid them. Prices and
   // haggling change how much one sale pays, never how much the purses hold.
-  if ((e.sale ?? 0) > saleCeiling(seconds, spent))
-    fail('SALE_RATE', `sales ${e.sale}, shops can pay ${saleCeiling(seconds, spent)}`);
+  // The assay office pays from Marta's purse, so its coin counts with shop sales (POW-M8-08 C2).
+  const sales = (e.sale ?? 0) + (e.assay ?? 0);
+  if (sales > saleCeiling(seconds, spent))
+    fail('SALE_RATE', `sales ${sales}, shops can pay ${saleCeiling(seconds, spent)}`);
   // MAIL. Gifts are capped per real day, and each carries at most `giftCoin[1]` coin or
   // `giftQty[1]` of an item, so the lifetime totals cannot pass what the days played allow.
   const mailDays = Math.ceil(days) + 1;

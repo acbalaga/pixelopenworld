@@ -38,6 +38,7 @@ import { singularsSystem } from './systems/singulars';
 import { requestsSystem } from './systems/requests';
 import { fixturesSystem } from './systems/fixtures';
 import { railSystem } from './systems/rails';
+import { railSignalsSystem } from './systems/railSignals';
 import { liftSystem } from './systems/lift';
 import { itemsSystem } from './systems/items';
 import { wearSystem } from './items';
@@ -125,6 +126,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   poolsSystem,
   itemsSystem,
   craftSystem,
+  // Before requests, so a timetable set this tick settles its step this tick (POW-M8-08 C2).
+  railSignalsSystem,
   requestsSystem,
   boardsSystem,
   tradeSystem,

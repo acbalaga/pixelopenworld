@@ -280,14 +280,19 @@ function ironvaleYard(): StampV2 {
 /**
  * The goat path (regions/03 section 7): a narrow dirt switchback up the Gullrock cliffs, with a rest
  * point at each turn and a rope ladder at the steepest. It climbs through the cliff face (a stamp
- * is never turned into cliff), so on foot it needs only the climb, and the harder ways are the
- * route's gating in POW-M8-06 (Athletics 30, or a tamed Cliff Goat).
+ * is never turned into cliff). Two rows of ledges gate it (POW-M8-09 part C): Athletics 30 on
+ * foot, or a tamed Cliff Goat, which takes them with no check.
  */
 export const GOAT_PATH_SIZE = { w: 8, h: 36 } as const;
 export const GOAT_PATH_REST: readonly (readonly [number, number])[] = [
   [3, 28],
   [4, 17],
   [3, 7],
+];
+/** The goat path's ledge rows, as [row, first column]: the path is three tiles wide there. */
+export const GOAT_PATH_LEDGES: readonly (readonly [number, number])[] = [
+  [24, 3],
+  [12, 1],
 ];
 function goatPath(): StampV2 {
   const { w, h } = GOAT_PATH_SIZE;
@@ -297,6 +302,9 @@ function goatPath(): StampV2 {
     b.rect(x, y, 3, 1, Terrain.Dirt);
   }
   for (const [x, y] of GOAT_PATH_REST) b.place('fixture.rest_point', x, y);
+  // Two ledges across the path (POW-M8-09 part C): Athletics 30 on foot, or a tamed Cliff Goat.
+  for (const [y, x0] of GOAT_PATH_LEDGES)
+    for (let x = x0; x < x0 + 3; x++) b.place('fixture.goat_ledge', x, y);
   b.object(2, 22, 'tile.rope_ladder');
   b.object(3, 22, 'tile.rope_ladder');
   b.object(0, 32, 'tile.rock');

@@ -29,16 +29,16 @@ const SECTION_9: readonly [string, string, Record<string, readonly (30 | 50)[]>]
   ['Quill', 'Harbormaster', {}],
   ['Gannet', 'Quiet Hooks', { fishing: [30, 50] }],
   ['Ottilie', 'Brine Ledger', { bartering: [30, 50] }],
-  ['Sister Ebb', 'shrine', { tide: [30] }],
-  ['Dagny', 'innkeeper', { cooking: [30] }],
-  ['Perrin', 'Sailmaker', { tailoring: [30] }],
-  ['Vell', 'Apothecary', { alchemy: [30] }],
-  ['Halvard', 'harbor guard', { polearms: [30] }],
-  ['Brannagh', 'pit fighter', { unarmed: [30] }],
-  ['Sprat', 'acrobat', { evasion: [30] }],
-  ['Maren', 'Egg climber', { athletics: [30] }],
-  ['Abel', 'Lighthouse keeper', { deciphering: [30] }],
-  ['Ruth', 'Farmer', { farming: [30] }],
+  ['Sister Ebb', 'shrine', { tide: [30, 50] }],
+  ['Dagny', 'innkeeper', { cooking: [30, 50] }],
+  ['Perrin', 'Sailmaker', { tailoring: [30, 50] }],
+  ['Vell', 'Apothecary', { alchemy: [30, 50] }],
+  ['Halvard', 'harbor guard', { polearms: [30, 50] }],
+  ['Brannagh', 'pit fighter', { unarmed: [30, 50] }],
+  ['Sprat', 'acrobat', { evasion: [30, 50] }],
+  ['Maren', 'Egg climber', { athletics: [30, 50] }],
+  ['Abel', 'Lighthouse keeper', { deciphering: [30, 50] }],
+  ['Ruth', 'Farmer', { farming: [30, 50] }],
   ['Dunstan', 'Shipwright', {}],
   ['Orrin', 'Market clerk', {}],
   ['Iona', 'Smith', {}],
@@ -80,9 +80,9 @@ describe('the people of Saltreach (POW-M8-06 part C1)', () => {
           expect(DIALOGUE_STRINGS[t!.hint], id).toContain(name.split(' ').pop()!);
           expect(DIALOGUE_STRINGS[t!.intro], id).toBeTruthy();
         }
-    // Twelve at rank 30 and two at rank 50.
-    expect(want).toHaveLength(14);
-    expect(want.filter((w) => w.endsWith('.50'))).toHaveLength(2);
+    // Twelve at rank 30 and twelve at rank 50 (POW-M8-09 part D: every giver sets both).
+    expect(want).toHaveLength(24);
+    expect(want.filter((w) => w.endsWith('.50'))).toHaveLength(12);
     const ranked = Object.values(TRIALS).filter(
       (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'saltreach',
     );

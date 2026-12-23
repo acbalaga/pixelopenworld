@@ -71,7 +71,21 @@ As in `docs/ops/mechanics-audit-2026-12.md`: **score = effect x reach**, each 1 
 | A Hull Patch             | 96    | 80     | 100 |
 | Nails and Rivets         | 256   | 80     | 260 |
 
-The mill's last part went up only so that a Thread still pays most at its end. A save that was paid the old sum still passes the checks. Nobody is paid the difference.
+Ironvale's requests came in later (#300), with eight under the worth of their goods. They are raised by the same rule:
+
+| Request (key)   | Goods | Before | Now |
+| --------------- | ----- | ------ | --- |
+| iv_assay_ore    | 340   | 240    | 345 |
+| iv_pit_props    | 368   | 160    | 370 |
+| iv_heat_cloth   | 174   | 110    | 175 |
+| iv_burn_salve   | 180   | 100    | 185 |
+| iv_cart_brake   | 128   | 120    | 130 |
+| iv_union_rivets | 240   | 150    | 245 |
+| iv_oath_steel   | 240   | 180    | 245 |
+| shaft_props     | 276   | 120    | 280 |
+| shaft_hands     | none  | 220    | 290 |
+
+The mill's last part and the shaft's last part went up only so that a Thread still pays most at its end. A save that was paid the old sum still passes the checks. Nobody is paid the difference.
 
 - **Trials** raise Renown where their giver lives. Renown already earned stays where it is.
 

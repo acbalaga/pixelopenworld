@@ -1,3 +1,4 @@
+import { modAdd, pathMods } from '../mods';
 import { AUTOMATION as A } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
 import type { EntityId } from '../kernel/entities';
@@ -19,7 +20,11 @@ export function storeOf(state: SimState, who: EntityId, place: string): Slots | 
   if (place.startsWith('claim:')) {
     const c = state.automation.claims[place.slice(6)];
     if (!c) return null;
-    while (c.crate.length < A.claim.crateSlots) c.crate.push(null);
+    // Shaftmaster adds slots while worn (POW-M8-09 part D). Taken off, the extra slots go once
+    // they are empty, so nothing in them is ever lost.
+    const cap = A.claim.crateSlots + modAdd(pathMods(state, who), 'claimCrateSlots');
+    while (c.crate.length < cap) c.crate.push(null);
+    while (c.crate.length > cap && c.crate[c.crate.length - 1] === null) c.crate.pop();
     return c.crate as Slots;
   }
   const store = getComp(state.entities, who, 'storage');

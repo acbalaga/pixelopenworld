@@ -24,15 +24,15 @@ const SECTION_9: readonly [string, string, Record<string, readonly (30 | 50)[]>]
   ['Sorrel', 'Forager', { foraging: [30, 50] }],
   ['Ysolde', 'Wardens', { taming: [30, 50] }],
   ['Hob', 'Bowyer', { archery: [30, 50] }],
-  ['Corran', 'Woodcutter', { logging: [30] }],
-  ['Pim', 'Carpenter', { woodworking: [30] }],
-  ['Wick', 'Lamplighter', { survival: [30] }],
-  ['Greythorn', 'Ranger', { cartography: [30] }],
-  ['Nightjar', 'crown', { stealth: [30] }],
-  ['Ondine', 'Rune-reader', { hexing: [30] }],
-  ['Liss', 'Apothecary', { mending: [30] }],
-  ['Kestrel', 'Wind-reader', { gale: [30] }],
-  ['Tansy', 'Innkeeper', { performance: [30] }],
+  ['Corran', 'Woodcutter', { logging: [30, 50] }],
+  ['Pim', 'Carpenter', { woodworking: [30, 50] }],
+  ['Wick', 'Lamplighter', { survival: [30, 50] }],
+  ['Greythorn', 'Ranger', { cartography: [30, 50] }],
+  ['Nightjar', 'crown', { stealth: [30, 50] }],
+  ['Ondine', 'Rune-reader', { hexing: [30, 50] }],
+  ['Liss', 'Apothecary', { mending: [30, 50] }],
+  ['Kestrel', 'Wind-reader', { gale: [30, 50] }],
+  ['Tansy', 'Innkeeper', { performance: [30, 50] }],
   ['Osric', 'Merchant', {}],
   ['Edwy', 'Smith', {}],
   ['Wynn', 'Silk weaver', {}],
@@ -76,7 +76,8 @@ describe('the people of Whisperwood (POW-M8-03C)', () => {
           expect(DIALOGUE_STRINGS[t!.hint], id).toContain(name.split(' ')[0]!);
           expect(DIALOGUE_STRINGS[t!.intro], id).toBeTruthy();
         }
-    expect(want).toHaveLength(15);
+    // Twelve at rank 30 and twelve at rank 50 (POW-M8-09 part D: every giver sets both).
+    expect(want).toHaveLength(24);
     const ranked = Object.values(TRIALS).filter(
       (t) =>
         (t.threshold === 30 || t.threshold === 50) &&
