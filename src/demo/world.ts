@@ -224,7 +224,8 @@ import {
 import { showTravelCard } from '../ui/dom/travelCard';
 import { MapImage } from '../render/mapImage';
 import { countRevealed } from '../sim/world/fog';
-import { mapPercentOf, requestMarks } from '../ui/menu/mapModel';
+import { mapPercentOf } from '../ui/menu/mapModel';
+import { requestMarks } from '../ui/menu/questMarks';
 import {
   applyPaletteVars,
   applyPanelImages,
@@ -1646,6 +1647,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     landmarks: regionManifest.landmarks ?? [],
     waystones: regionManifest.waystones ?? [],
     ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
+    ...(regionManifest.grounds ? { grounds: regionManifest.grounds } : {}),
+  };
+  /** The head and shoulders of a person's idle frame, 16 x 16 from the 24 x 32 doll frame. */
+  const drawPortrait = (canvas: HTMLCanvasElement, npcId: string): void => {
+    const h = atlas.animFrame(animOf(`char.${npcId}`, 'idle', 4), 0);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(atlas.image(h), atlas.srcX(h) + 4, atlas.srcY(h) + 3, 16, 16, 0, 0, 16, 16);
   };
   const menu = new MenuSheet(root, {
     lastAwayMs: () => lastAwayMs,
@@ -1693,6 +1704,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       } catch {
         canvas.width = 1;
         canvas.height = 1;
+      }
+    },
+    drawPortrait: (canvas, npcId) => {
+      // Someone from a region whose art is not loaded has no picture here.
+      try {
+        drawPortrait(canvas, npcId);
+      } catch {
+        canvas.hidden = true;
       }
     },
     drawAvatar: (canvas) => blit(canvas, atlas.animFrame(animOf('char.player', 'idle', 4), 0)),
@@ -1942,15 +1961,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     send: (c) => pendingCommands.push(c),
     prefs: tradePrefs,
     drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
-    drawPortrait: (canvas, npcId) => {
-      // The head and shoulders of the NPC's idle frame, 16 x 16 from the 24 x 32 doll frame.
-      const h = atlas.animFrame(animOf(`char.${npcId}`, 'idle', 4), 0);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(atlas.image(h), atlas.srcX(h) + 4, atlas.srcY(h) + 3, 16, 16, 0, 0, 16, 16);
-    },
+    drawPortrait,
     onOpenChange: (open) => {
       talkOpen = open;
       if (!open) giverMarkDirty = true;
@@ -1977,11 +1988,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (open) input.sampler.releaseAll();
     },
   });
-  const pinned = new PinnedLine(root);
+  const pinned = new PinnedLine(root, (id) => menu.openRequest(id));
   // The minimap (M4-06): a tap opens the Map tab. It sits beside the loadout swap button.
   const minimap = new Minimap(root, mapImage, () => menu.open('map'));
   let mmRevealedAt = 0;
   let mmRevealed = 0;
+  let mmMarks: ReturnType<typeof requestMarks> = [];
+  let mmMarksAt = -Infinity;
   attachSwipe({
     height: () => canvas.getBoundingClientRect().height,
     bottomInset: () => readSafeInsets(probe).bottom,
@@ -4009,6 +4022,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 const tx = Math.floor(me.x / 256 / 16);
                 const ty = Math.floor((me.y / 256 - 1) / 16);
                 const sheet = mineSheet(regionId, fog, tx, ty);
+                // Where requests go next changes with the hour and the steps, not with each frame.
+                if (now - mmMarksAt > 500) {
+                  mmMarksAt = now;
+                  mmMarks = requestMarks(state, who, mapCtx);
+                }
                 // The place the player asked to be pointed to, until they stand by it (M8-29).
                 let track = readTrack(settings.get().menuViews['mapTrack']);
                 if (track?.region !== regionId) track = null;
@@ -4022,7 +4040,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   tx,
                   ty,
                   mmRevealed,
-                  sheet ? [] : requestMarks(state, who, mapCtx),
+                  sheet ? [] : mmMarks,
                   mapMask(regionId, sheet),
                   sheet ? `${sheet.label}:${sheet.rooms.length}` : '',
                   sheet ? null : track,

@@ -36,6 +36,7 @@ import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } 
 import { IRONVALE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
+import { IRONVALE_PASS } from '../../../regions/ironvale/spawners';
 import { IV_REQUEST_SITES } from '../../../pois/ironvaleRequestSites';
 import { IV_SINGULAR_SITES } from '../../../pois/ironvaleSingularSites';
 import { IRONVALE_POIS } from '../../../regions/ironvale/pois/pois';
@@ -497,6 +498,8 @@ const placements: Placement[] = [
   })),
   // Cinderwing's roost on the Ashhawk Spire (part A, `regions/ironvale/roamers.ts`).
   { kind: 'spawner.cinderwing', x: IRONVALE_ROOST.x, y: IRONVALE_ROOST.y },
+  // The Rimeback on the high pass approach (POW-M8-30).
+  { kind: 'spawner.rimeback', ...IRONVALE_PASS },
   // The places its requests send people to (POW-M8-08 part C2).
   ...IV_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
   ...IV_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),

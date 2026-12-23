@@ -94,7 +94,7 @@ Minimal by default. Elements fade when unchanged for a few seconds, return on ch
 - Four technique buttons, context button, menu, bag, and the quick slot: one button for a consumable, pinned from the Bag (up to three, a long press steps between them).
 - Target frame (name, health, stagger) when locked.
 - Party frames, left edge, when in a party.
-- No quest tracker by default. The player can pin one request, which shows as a single line of the asker's own words.
+- No quest tracker by default. The player can pin one request, which shows as a single line of the asker's own words. A tap on it shows the way on the map, or opens the request's page when there is no way to show here (POW-M8-30).
 - **Giver marks.** A person on screen who would give a Trial or request now shows "?" over their head; one waiting for a hand-in the player can make now shows a gold tick. Only over people in view: never on the map, the minimap or the screen edge. A System setting turns them off. ("!" stays the creature-chase mark.)
 
 ## Action meter
@@ -176,6 +176,8 @@ The game does not pause when the Menu is open in the open world (it is an online
 **What a tab puts first (POW-M8-29).** The thing that needs the player, then the common job, then the rest. A list that grows long gets chips with counts, not a longer scroll. A line in a list says what to do next. A button that cannot act says why, and a change keeps itself, so no tab has a Save button. How a tab is arranged is remembered on the device.
 
 **The map's labels.** Names are drawn on the picture, towns and request places first, and one that would cover another is left out until the player zooms in. A mark opens a card with how far and which way. A place the player is asked to find is never named.
+
+**People (POW-M8-30).** The Chronicle's People page lists everyone the player has met, by region, with portrait, work and hearts. A tap opens the person: where they are now, what they do for the player, and Show on map. Nobody is listed, counted or hinted at before they are met.
 
 **Skills tab layout.** The four action buttons in use at the top, as the HUD shows them. A tap on one lists the known techniques, those usable now first.
 

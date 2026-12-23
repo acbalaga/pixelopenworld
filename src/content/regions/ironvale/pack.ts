@@ -6,7 +6,7 @@ import { IRONVALE_BOSS_CREATURES, IRONVALE_BOSS_SPAWNERS, IRONVALE_BOSSES } from
 import { IRONVALE_CREATURES } from './creatures';
 import { ivDungeonSpawners } from './dungeonSpawners';
 import { IRONVALE_ROAMER_SPAWNERS, IRONVALE_ROAMERS, ROOST_LEAVES } from './roamers';
-import { IRONVALE_SHED_SPAWNERS } from './spawners';
+import { IRONVALE_PASS_SPAWNERS, IRONVALE_SHED_SPAWNERS } from './spawners';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
@@ -49,6 +49,7 @@ export const PACK: RegionPack = {
   spawners: {
     ...zoneSpawners('roster.iv_', IRONVALE_CREATURES),
     ...IRONVALE_SHED_SPAWNERS,
+    ...IRONVALE_PASS_SPAWNERS,
     ...IRONVALE_ROAMER_SPAWNERS,
     ...ivDungeonSpawners({ ...IRONVALE_CREATURES, ...IRONVALE_BOSS_CREATURES }),
     ...IRONVALE_BOSS_SPAWNERS,

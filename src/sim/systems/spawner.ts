@@ -8,13 +8,17 @@ import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kerne
 import { emit } from '../kernel/events';
 import { px, SUBPX } from '../kernel/fixed';
 import { int } from '../kernel/rng';
-import type { SimState } from '../state';
+import type { SimState, Spawner } from '../state';
+import type { SpawnerDef } from '../../content/creatures/types';
 import { frozenAt } from '../world/stream';
 import { currentWeather, dayIndex, dayPhase } from '../time';
 import { lowWindow } from '../tide';
 import { spawnTicks } from '../weatherEffects';
 
-/** Places a spawner at a position in whole px. It fills to its cap on the first tick. */
+/**
+ * Places a spawner at a position in whole px. The first creature comes on the first tick, and the
+ * whole crew at once for a daily spawner.
+ */
 export function createSpawner(state: SimState, kind: string, xPx: number, yPx: number): EntityId {
   const def = findSpawner(kind);
   if (!def) throw new Error(`unknown spawner ${kind}`);
@@ -27,6 +31,10 @@ export function createSpawner(state: SimState, kind: string, xPx: number, yPx: n
 /**
  * Keeps each spawner at its population cap. Gone members are dropped from the list. Below the
  * cap, a new creature appears after the respawn time, at a free spot near the spawner.
+ *
+ * A daily spawner's crew comes all together, and nobody joins it until the next dawn. It used to
+ * come one at a time, a respawn time apart, so whoever put the first one down inside that time had
+ * cleared the crew for the day: the Inn Cellar held two rats of its six (POW-M8-30).
  */
 export function spawnerSystem(state: SimState): void {
   for (const id of query(state.entities, 'spawner', 'pos')) {
@@ -70,41 +78,53 @@ export function spawnerSystem(state: SimState): void {
     }
     sp.timer += spawnTicks(state, p.x, p.y);
     if (sp.timer < def.respawn) continue;
-    for (let tries = 0; tries < 8; tries++) {
-      const x =
-        Math.round(p.x / SUBPX) +
-        (def.radius > 0 ? int(state.rng.world, -def.radius, def.radius + 1) : 0);
-      const y =
-        Math.round(p.y / SUBPX) +
-        (def.radius > 0 ? int(state.rng.world, -def.radius, def.radius + 1) : 0);
-      const tx = Math.floor(x / 16);
-      const ty = Math.floor((y - 4) / 16);
-      if (findCreature(def.creature)?.habitat === 'sea') {
-        // A sea creature appears on water, in the shallows or deep, and never on land (POW-M8-05 part C).
-        if (state.world && !boatPassable(state.world, tx, ty)) continue;
-      } else {
-        // An amphibious creature (the Sea Hag's Crab) also stands where the tide has flooded.
-        const solid = findCreature(def.creature)?.amphibious
-          ? (state.world as { lowSolidAt?: (x: number, y: number) => number } | null)?.lowSolidAt?.(
-              tx,
-              ty,
-            )
-          : undefined;
-        if (state.world && (solid ?? state.world.solidAt(tx, ty)) !== 0) continue;
-        // Land creatures stay out of the shallows (POW-M8-05).
-        if (state.world?.terrainAt?.(tx, ty, 0) === Terrain.Shallows) continue;
-      }
-      const c = def.boss
-        ? spawnBoss(state, def.boss, x, y, id)
-        : spawnCreature(state, def.creature, x, y, id);
-      if (def.step) applyStep(state, c, def.step);
-      sp.members.push(c);
-      sp.timer = 0;
-      delete sp.clearedDay;
-      emit(state.events, { type: 'spawned', id: c, creature: def.creature });
-      break;
-    }
+    if (!def.daily) spawnOne(state, id, sp, p, def);
+    else if (sp.members.length === 0)
+      for (let n = 0; n < def.cap; n++) spawnOne(state, id, sp, p, def);
   }
+}
+
+/** Adds one creature at a free spot near the spawner: a few random tries, then its own tile. */
+function spawnOne(
+  state: SimState,
+  id: EntityId,
+  sp: Spawner,
+  p: { x: number; y: number },
+  def: SpawnerDef,
+): void {
+  const TRIES = 8;
+  for (let tries = 0; tries <= TRIES; tries++) {
+    const reach = tries < TRIES ? def.radius : 0;
+    // Without a reach every try is the same tile.
+    if (def.radius === 0 && tries > 0) return;
+    const x = Math.round(p.x / SUBPX) + (reach > 0 ? int(state.rng.world, -reach, reach + 1) : 0);
+    const y = Math.round(p.y / SUBPX) + (reach > 0 ? int(state.rng.world, -reach, reach + 1) : 0);
+    if (!openFor(state, def.creature, Math.floor(x / 16), Math.floor((y - 4) / 16))) continue;
+    const c = def.boss
+      ? spawnBoss(state, def.boss, x, y, id)
+      : spawnCreature(state, def.creature, x, y, id);
+    if (def.step) applyStep(state, c, def.step);
+    sp.members.push(c);
+    sp.timer = 0;
+    delete sp.clearedDay;
+    emit(state.events, { type: 'spawned', id: c, creature: def.creature });
+    return;
+  }
+}
+
+/** True if a creature of this kind can stand on the tile now. */
+function openFor(state: SimState, creature: string, tx: number, ty: number): boolean {
+  if (!state.world) return true;
+  const def = findCreature(creature);
+  // A sea creature appears on water, in the shallows or deep, and never on land (POW-M8-05 part C).
+  if (def?.habitat === 'sea') return boatPassable(state.world, tx, ty);
+  // An amphibious creature (the Sea Hag's Crab) also stands where the tide has flooded.
+  const low = def?.amphibious
+    ? (state.world as { lowSolidAt?: (x: number, y: number) => number }).lowSolidAt?.(tx, ty)
+    : undefined;
+  if ((low ?? state.world.solidAt(tx, ty)) !== 0) return false;
+  // Land creatures stay out of the shallows (POW-M8-05).
+  return state.world.terrainAt?.(tx, ty, 0) !== Terrain.Shallows;
 }
 
 /** Scales a zone creature's Health and Power by its step (balance/world.ts `SPAWNS.steps`). */

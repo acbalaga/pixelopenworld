@@ -38,8 +38,15 @@ const view = (o: Partial<MapView> = {}): MapView => ({
     { key: 'rumor.x', kind: 'rumor', name: 'Sails', x: 200, y: 200 },
   ],
   marks: [
-    { placeId: 'quarry', name: 'The quarry', x: 100, y: 40, requests: ['Oil for the lamps'] },
-    { placeId: 'barn', name: 'The barn', x: 180, y: 100, requests: ['Hay'] },
+    {
+      placeId: 'quarry',
+      name: 'The quarry',
+      x: 100,
+      y: 40,
+      requests: ['Oil for the lamps'],
+      ids: [],
+    },
+    { placeId: 'barn', name: 'The barn', x: 180, y: 100, requests: ['Hay'], ids: [] },
   ],
   stones: [{ id: 'hearthford', name: 'Hearthford Waystone', attuned: true, block: null, cost: 4 }],
   notes: [

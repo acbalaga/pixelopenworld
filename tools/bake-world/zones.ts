@@ -12,7 +12,7 @@ import { DOCKS } from '../../src/content/boats';
 import { WAYSTONES } from '../../src/content/world/waystones';
 import type { RegionSpec, TilePoint } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
-import { Solid } from '../../src/sim/world/chunk';
+import { CHUNK_TILES, Solid } from '../../src/sim/world/chunk';
 import { collisionOfCell } from '../bake-assets/world';
 import { Grid, Protect } from './grid';
 import { h32 } from './rng';
@@ -248,3 +248,24 @@ export function checkRoamerRoutes(spec: RegionSpec, g: Grid): string[] {
   }
   return errors;
 }
+
+/**
+ * Where each creature is met above ground, for the map mark of a request about it (POW-M8-30): its
+ * spawners' tiles as `x,y`, with `d` or `n` after one that keeps to the day or the night, joined by
+ * `;`. Creatures met only in a dungeon are not listed: the map marks the dungeon's way in instead.
+ */
+export function creatureGrounds(spec: RegionSpec, g: Grid): Record<string, string> {
+  const floor = (spec.surfaceRows ?? SURFACE_ROWS) * CHUNK_TILES;
+  const out = new Map<string, Set<string>>();
+  for (const o of g.objects) {
+    const def = SPAWNERS[o.kind];
+    if (!def || o.y >= floor || CREATURES[def.creature]?.archetype === 'dummy') continue;
+    const at = `${o.x},${o.y}${def.when === 'day' ? 'd' : def.when === 'night' ? 'n' : ''}`;
+    out.set(def.creature, (out.get(def.creature) ?? new Set()).add(at));
+  }
+  return Object.fromEntries(
+    [...out].sort(([a], [b]) => (a < b ? -1 : 1)).map(([c, tiles]) => [c, [...tiles].join(';')]),
+  );
+}
+/** The rows of open land in a region that does not say (Dawnmeadow: twelve, then the dungeons' rock). */
+const SURFACE_ROWS = 12;

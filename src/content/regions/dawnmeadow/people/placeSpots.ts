@@ -108,14 +108,16 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [183, 177],
     ],
   },
+  // The first is Orla's, just inside the opening in the north fence and well clear of the dummy at
+  // 172, 199 (POW-M8-30). The rest ring the dummy, for Travelers who come to practice.
   'hearthford.guard_yard': {
     rect: { x: 166, y: 195, w: 13, h: 8 },
     slots: [
-      [173, 199],
+      [175, 197],
       [171, 199],
       [172, 197],
       [172, 201],
-      [174, 197],
+      [173, 200],
     ],
   },
   'hearthford.inn': {

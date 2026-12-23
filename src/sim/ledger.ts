@@ -123,7 +123,9 @@ export type CoinSink =
   | 'wage'
   | 'claim'
   /** Coin held by a player buy order until it fills or is cancelled (C2d). */
-  | 'marketHold';
+  | 'marketHold'
+  /** A trainer's lesson (POW-M8-30). */
+  | 'lesson';
 export type ItemSource =
   | 'start'
   | 'loot'

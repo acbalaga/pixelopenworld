@@ -1,5 +1,5 @@
 import { findFriend, findPartnerGift, findPerson, peopleTable } from '../content/registry';
-import { indexedRegion } from '../content/regionIndex';
+import { indexed, indexedRegion } from '../content/regionIndex';
 /**
  * Friendship (POW-M6-09, design/13 section 7): five hearts for each named person, gifts, heart
  * events, unlocks, help at five hearts, and a partner who shares the house. Everything here runs
@@ -58,12 +58,16 @@ const rec = (v: unknown): Record<string, number> => {
   const out: Record<string, number> = {};
   if (v && typeof v === 'object')
     for (const [k, n] of Object.entries(v as Record<string, unknown>))
-      if (findPerson(k) && typeof n === 'number' && Number.isFinite(n) && n >= 0)
+      if (indexed('npc', k) && typeof n === 'number' && Number.isFinite(n) && n >= 0)
         out[k] = Math.floor(n);
   return out;
 };
 
-/** A loaded record, made safe: unknown people and bad numbers are dropped, nothing else is lost. */
+/**
+ * A loaded record, made safe: unknown people and bad numbers are dropped, nothing else is lost.
+ * Known is known to the index, which has every region: only the packs of the region being played
+ * are loaded, so going by those forgot everyone met elsewhere on each load (POW-M8-30).
+ */
 export function normalFriends(raw: Partial<FriendState> | undefined): FriendState {
   const f = newFriends();
   if (!raw) return f;
@@ -74,7 +78,11 @@ export function normalFriends(raw: Partial<FriendState> | undefined): FriendStat
   f.helped = rec(raw.helped);
   if (Array.isArray(raw.fired))
     f.fired = raw.fired.filter((x): x is string => typeof x === 'string');
-  if (typeof raw.partner === 'string' && findPerson(raw.partner)?.partner) f.partner = raw.partner;
+  if (typeof raw.partner === 'string' && indexed('npc', raw.partner)) {
+    // Someone whose region is not loaded is taken at the save's word.
+    const p = findPerson(raw.partner);
+    if (!p || p.partner) f.partner = raw.partner;
+  }
   if (typeof raw.routineDay === 'number' && Number.isFinite(raw.routineDay))
     f.routineDay = Math.floor(raw.routineDay);
   if (Array.isArray(raw.basket))

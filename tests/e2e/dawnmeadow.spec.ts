@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { watchProblems } from './helpers';
+import { shot, watchProblems } from './helpers';
 
 // Dawnmeadow (POW-M4-04): the baked region plays at `?region=dawnmeadow`. Phone screenshots of
 // every settlement and district go to docs/ops/evidence/pow-m4-04/ when POW_EVIDENCE=1.
@@ -54,6 +54,21 @@ test('every settlement and district loads and draws, and the screenshots are kep
   }
   expect(problems.pageErrors).toEqual([]);
   expect(problems.csp).toEqual([]);
+});
+
+// Owner playtest of 2026-12-23: "we can't properly talk to him because he's beside the dummy".
+test('the guard stands inside the opening of the yard, and answers', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=dawnmeadow&at=175,199&time=day&weather=clear&foes=0&nosave=1&crowd=0');
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+  await page.waitForTimeout(1200);
+  await shot(page, 'm8-30-guard-yard');
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(600);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('.pow-talk .pow-talk-name')).toHaveText('Orla');
+  expect(problems.pageErrors).toEqual([]);
 });
 
 test('the region streams: walking from Hearthford to the east gate loads and drops chunks', async ({

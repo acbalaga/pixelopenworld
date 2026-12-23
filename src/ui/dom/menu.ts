@@ -29,7 +29,8 @@ import {
 } from '../menu/model';
 import { MAP_STRINGS } from '../../content/strings/map';
 import { MapPane, type MapPaneDeps } from './mapPane';
-import { mapPercentOf, requestMarks } from '../menu/mapModel';
+import { mapPercentOf } from '../menu/mapModel';
+import { requestGoal } from '../menu/questMarks';
 import { factsOf } from '../../sim/rankings/system';
 import { FriendsPanel } from './friendsPanel';
 import { fairView } from '../menu/fairModel';
@@ -44,6 +45,7 @@ import { gearPane, gearSheet, gearSignature } from './gearPane';
 import { buttonSheet, renderSkills, skillSheet, skillsSignature } from './skillsTab';
 import { BagTab, itemSheet } from './bagTab';
 import { ChronicleTab, journalSheet, recipeSheet } from './chronicleTab';
+import { setView } from './views';
 import { button, type MenuHost, type SheetKind, type SheetSpec } from './menuHost';
 
 export const TAB_IDS = [
@@ -80,6 +82,8 @@ export interface MenuDeps {
   drawIcon: (canvas: HTMLCanvasElement, iconId: string) => void;
   /** Paints a creature's picture (its idle frame, facing the viewer) into a canvas, sizing it to the frame. Optional. */
   drawCreature?: (canvas: HTMLCanvasElement, spriteId: string) => void;
+  /** Paints a person's head and shoulders (16 x 16) into a canvas. Optional. */
+  drawPortrait?: (canvas: HTMLCanvasElement, npcId: string) => void;
   /** Paints the avatar preview into a canvas. */
   drawAvatar: (canvas: HTMLCanvasElement) => void;
   onLogOut: () => void;
@@ -219,14 +223,10 @@ export class MenuSheet {
       openSheet: (k, i, o) => this.openSheet(k, i, o),
       closeSheet: () => this.closeSheet(),
       sheet: () => this.detail,
-      placeOf: (title) => {
-        const { state, who } = deps.read();
-        const at = deps.map ? requestMarks(state, who, deps.map.ctx) : [];
-        return at.find((m) => m.requests.includes(title))?.placeId ?? null;
-      },
-      showOnMap: (place) => {
+      where: (find) => (deps.map ? find(deps.map.ctx) : null),
+      showOnMap: (goal) => {
         this.show('map');
-        this.mapPane?.showPlace(place);
+        this.mapPane?.showPlace(goal);
       },
     };
     this.sheet = el('section', 'pow-panel pow-menu');
@@ -355,6 +355,25 @@ export class MenuSheet {
     this.timer = window.setInterval(() => this.refresh(), UI_BALANCE.menu.refreshMs);
     this.tabs.get(this.tab)?.focus();
     this.deps.onOpenChange?.(true);
+  }
+
+  /**
+   * From the pinned request on the screen (POW-M8-30): the map where it goes next, or its page in
+   * the Chronicle when it has no place on this map.
+   */
+  openRequest(id: string): void {
+    const { state, who } = this.deps.read();
+    const rec = state.entities.comps.journal[who]?.requests[id];
+    const found = rec ? this.host.where((at) => requestGoal(state, id, rec, at)) : null;
+    const goal = found && 'goals' in found ? found.goals[0] : undefined;
+    if (goal) {
+      this.open('map');
+      this.host.showOnMap(goal);
+      return;
+    }
+    setView(this.deps.settings, 'chronicle', 'requests');
+    this.open('chronicle');
+    if (rec) this.openSheet('ask', id, `ask-${id}`);
   }
 
   close(fromPop = false): void {
@@ -834,6 +853,8 @@ export class MenuSheet {
         return this.chronicle().askSheet(id);
       case 'recipe':
         return recipeSheet(this.host, id);
+      case 'person':
+        return this.chronicle().personSheet(id);
       default:
         return journalSheet(this.host, kind, id);
     }
