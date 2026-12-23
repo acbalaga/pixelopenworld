@@ -450,10 +450,15 @@ describe('who can be a partner (content)', () => {
     expect(partners.sort()).toEqual([
       'npc.carpenter',
       'npc.dagny',
+      // Ironvale's four (POW-M8-08 part C1).
+      'npc.fen',
       'npc.hale',
+      'npc.hogg',
       'npc.iona',
+      'npc.lark',
       'npc.perrin',
       'npc.pim',
+      'npc.sabine',
       'npc.sprat',
       'npc.tansy',
       'npc.tinker',

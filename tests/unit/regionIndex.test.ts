@@ -211,10 +211,11 @@ describe('Traveler handles', () => {
   // them; POW-M8-03C put Whisperwood's people in the index, which rerolled the handles that drew a
   // name now taken (Wynn at seed 1 slot 181, seed 42 slot 72 and seed 99991 slot 61, and xKestrelx
   // at seed 42 slot 167). POW-M8-06 part C1 put Saltreach's people and places in it, which did the
-  // same to seeds 1 and 99991 (Quill, Maren, Perrin and Juno are Traveler names too). Seed 42 held.
+  // same to seeds 1 and 99991 (Quill, Maren, Perrin and Juno are Traveler names too). POW-M8-08 part C1
+  // put Ironvale's people in it, which rerolled seeds 1 and 42 the same way. Seed 99991 held.
   const PART_A: Record<number, string> = {
-    1: 'a3cf973c3fa4128bc45899af97db73b8dd2e02c9bb05a7925214afb787bf2f0e',
-    42: '06c059bb0f796005e9a01121302edf452887049afa563d82563bde979c7bd4ce',
+    1: '13da86aa65b2fe1692f0726506dd8bee146056b5a5e2c501054e9a05e0b0f517',
+    42: '70fd1f69e0788b906b0b1b29536d319b23fbecc0663c3edf11ad647f3cc835b7',
     99991: '3114a568817468ca6b8bf3b923b835b7b34f51ba8f709f5f6ba3f7c2f3abc336',
   };
 

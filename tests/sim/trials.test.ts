@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WHISPERWOOD_TRIALS, rankTrialId } from '../../src/content/skills/whisperwoodTrials';
 import { SALTREACH_TRIALS } from '../../src/content/skills/saltreachTrials';
+import { IRONVALE_TRIALS } from '../../src/content/skills/ironvaleTrials';
 import { SKILLS_BALANCE as B } from '../../src/content/balance/skills';
 import { TIME } from '../../src/content/balance/time';
 import { COMBAT as C } from '../../src/content/balance/combat';
@@ -445,6 +446,8 @@ describe('every authored Trial has a scripted run', () => {
     ...WHISPERWOOD_TRIALS.map(rankTrialId),
     // Saltreach's have theirs too (saltreachTrials.test.ts).
     ...SALTREACH_TRIALS.map(rankTrialId),
+    // And Ironvale's (ironvaleTrials.test.ts).
+    ...IRONVALE_TRIALS.map(rankTrialId),
   ]);
   const m3 = Object.keys(TRIALS).filter((id) => !authored.has(id));
   it.each(m3)('%s', (id) => {

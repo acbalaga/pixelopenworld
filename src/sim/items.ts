@@ -138,10 +138,10 @@ export function addItem(inv: Inventory, item: string, qty: number, extra: StackE
   return addStack(inv.slots, newStack(item, qty, extra));
 }
 
-/** How many of an item are in the bag, of any quality. */
-export function countItem(inv: Inventory, item: string): number {
+/** How many of an item are in the bag, of any quality, or of `minQ` or better. */
+export function countItem(inv: Inventory, item: string, minQ = 0): number {
   let n = 0;
-  for (const s of inv.slots) if (s && s.item === item) n += s.qty;
+  for (const s of inv.slots) if (s && s.item === item && (s.q ?? 0) >= minQ) n += s.qty;
   return n;
 }
 
@@ -165,15 +165,18 @@ export function canHold(
 }
 
 /**
- * Takes `qty` of an item from the bag. Lowest quality goes first, then the emptiest stack. False
- * (and nothing taken) if short.
+ * Takes `qty` of an item from the bag, of `minQ` or better. Lowest quality goes first, then the
+ * emptiest stack. False (and nothing taken) if short.
  */
-export function removeItem(inv: Inventory, item: string, qty: number): boolean {
-  if (countItem(inv, item) < qty) return false;
+export function removeItem(inv: Inventory, item: string, qty: number, minQ = 0): boolean {
+  if (countItem(inv, item, minQ) < qty) return false;
   let left = qty;
   const order = inv.slots
     .map((s, i) => ({ s, i }))
-    .filter((e): e is { s: ItemStack; i: number } => e.s !== null && e.s.item === item)
+    .filter(
+      (e): e is { s: ItemStack; i: number } =>
+        e.s !== null && e.s.item === item && (e.s.q ?? 0) >= minQ,
+    )
     .sort((a, b) => (a.s.q ?? 0) - (b.s.q ?? 0) || a.s.qty - b.s.qty || a.i - b.i);
   for (const { s, i } of order) {
     if (left === 0) break;

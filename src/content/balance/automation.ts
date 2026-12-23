@@ -29,6 +29,15 @@ export const AUTOMATION = {
   qualityKeep: 20,
   /** A claimed gathering site (M7-04): what a claim costs and how much its crate holds. */
   claim: { price: 400, renown: 15, crateSlots: 20 },
+  /**
+   * Ironvale's shafts (POW-M8-08 part C1): Ironvale Renown, and a one-time price by how many levels
+   * the shaft has. A shaft's crate is a claim crate. Its ore comes at each vein's own Routine rate,
+   * and a deeper ore needs the Mining tier its vein asks.
+   */
+  shaftClaim: {
+    renown: 20,
+    priceByLevels: { 2: 900, 3: 1200 } as Readonly<Record<number, number>>,
+  },
   /** Plots one hand tends (M7-04). From the M7-13 farm loop: 4 plots at 40% is 1.6, so 2 (the floor of 2). */
   farm: { plotsPerWorker: 2 },
   /** Offline accumulation cap in real hours: base, a tier 2 store, a tier 3 store (M7-07). */

@@ -33,7 +33,15 @@ export interface PlaceDef {
     | 'tideflats'
     | 'brinefield'
     | 'gullrock'
-    | 'lampwick';
+    | 'lampwick'
+    // Ironvale (POW-M8-08 part C1): the hub and its rail yards, the three camps, the cut and the Fells.
+    | 'anvilrest'
+    | 'yards'
+    | 'copperbottom'
+    | 'cinderwell'
+    | 'oathhold'
+    | 'quarry'
+    | 'fells';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

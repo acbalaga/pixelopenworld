@@ -74,6 +74,8 @@ export interface GoalDef {
   thing: string;
   qty: number;
   coin: number;
+  /** A quality commission (`give` only): pieces under this quality are refused (POW-M8-08 part C1). */
+  minQuality?: 1 | 2 | 3;
   /** An item paid as well, from the guild's table. */
   item?: string;
   itemQty?: number;
@@ -86,6 +88,14 @@ const give = (id: string, thing: string, qty: number, coin: number): GoalDef => 
   qty,
   coin,
 });
+/** A quality commission: `qty` pieces of `thing`, each Fine (1) or better as `minQuality` says. */
+const commission = (
+  id: string,
+  thing: string,
+  qty: number,
+  coin: number,
+  minQuality: 1 | 2 | 3,
+): GoalDef => ({ id, kind: 'give', thing, qty, coin, minQuality });
 const clear = (id: string, thing: string, qty: number, coin: number): GoalDef => ({
   id,
   kind: 'clear',
@@ -107,6 +117,10 @@ export const GOALS: Readonly<Record<number, readonly GoalDef[]>> = {
     give('g2.planks', 'item.oak_plank', 12, 45),
     give('g2.thread', 'item.thread_spool', 8, 45),
     give('g2.leather', 'item.leather_strip', 10, 40),
+    // The Union's quality commissions (POW-M8-08 part C1): Fine work or better, paid as goals are.
+    commission('g2.fine_pick', 'item.pick_cobalt', 1, 90, 1),
+    commission('g2.fine_lantern', 'item.lantern_guarded', 1, 85, 1),
+    commission('g2.fine_lantern_basic', 'item.lantern', 2, 70, 1),
   ],
   3: [
     clear('g3.hawks', 'creature.crag_hawk', 6, 50),

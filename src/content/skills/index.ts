@@ -2,6 +2,7 @@ import { FARMING } from '../balance/farming';
 import { HUSBANDRY } from '../balance/husbandry';
 import { TAMING } from '../balance/taming';
 import { authoredTrialDefs } from './dawnmeadowTrials';
+import { ironvaleTrialDefs } from './ironvaleTrials';
 import { saltreachTrialDefs } from './saltreachTrials';
 import { whisperwoodTrialDefs } from './whisperwoodTrials';
 import { MAP_BALANCE } from '../balance/map';
@@ -379,6 +380,8 @@ Object.assign(TRIALS, authoredTrialDefs());
 Object.assign(TRIALS, whisperwoodTrialDefs());
 // Saltreach's rank 30 and rank 50 Trials (POW-M8-06 part C1).
 Object.assign(TRIALS, saltreachTrialDefs());
+// Ironvale's rank 30 and rank 50 Trials (POW-M8-08 part C1).
+Object.assign(TRIALS, ironvaleTrialDefs());
 
 /** Adds or replaces a skill. For content that loads later, and for tests. */
 export function registerSkill(def: SkillDef): void {

@@ -13,6 +13,10 @@ export const GUILD_STRINGS = {
   claim: 'Take the pay',
   paid: 'Paid',
   goalGive: 'Bring {qty} {item}',
+  /** A quality commission: `{quality}` is Fine, Superior or Masterwork. */
+  goalGiveQuality: 'Bring {qty} {item}, {quality} or better',
+  /** A quality commission turned down what the bag held. */
+  refusedQuality: 'The Union takes only work at the quality it asked for.',
   goalClear: 'Bring down {qty} {creature}',
   progress: '{n} of {qty}',
   pay: 'Pays {coin} coin',

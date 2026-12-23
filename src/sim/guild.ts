@@ -209,8 +209,14 @@ export function contribute(state: SimState, who: EntityId, i: number): number {
   const inv = getComp(state.entities, who, 'inventory');
   if (!goal || goal.def.kind !== 'give' || !inv || !atOwnHall(state, who)) return 0;
   const want = goal.def.qty - goal.progress;
-  const n = Math.min(want, countItem(inv, goal.def.thing));
-  if (n <= 0 || !removeItem(inv, goal.def.thing, n)) return 0;
+  // A quality commission (POW-M8-08 part C1) takes only pieces at its quality or better.
+  const minQ = goal.def.minQuality ?? 0;
+  const n = Math.min(want, countItem(inv, goal.def.thing, minQ));
+  if (n <= 0 || !removeItem(inv, goal.def.thing, n, minQ)) {
+    if (minQ > 0 && countItem(inv, goal.def.thing) > 0)
+      emit(state.events, { type: 'guildGoalRefused', goal: goal.def.id, why: 'quality' });
+    return 0;
+  }
   state.guild.progress[i] = goal.progress + n;
   emit(state.events, { type: 'guildContributed', goal: goal.def.id, qty: n });
   return n;

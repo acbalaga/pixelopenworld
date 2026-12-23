@@ -13,7 +13,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Hardcore raiders. Schedules, roles, kill counts.',
     tone: 'terse, strategic, "o7"',
     home: 4,
-    hall: null,
+    // The hall at Oathhold (POW-M8-08 part C1).
+    hall: 'oathhold.hall',
     joinsBy: 'Any Arms skill 30 and Renown',
     voices: ['terse', 'veteran', 'shouty'],
   },
@@ -23,7 +24,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Crafting union. Quality standards, apprentices.',
     tone: 'nerdy, proud, shop talk',
     home: 4,
-    hall: null,
+    // The hall on Forge Street, beside its works (POW-M8-08 part C1).
+    hall: 'anvilrest.brass_union_hall',
     joinsBy: 'Any craft rank 25',
     voices: ['nerdy', 'terse', 'dry'],
   },

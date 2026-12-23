@@ -386,6 +386,8 @@ export const OATHHOLD_STONE = { x: 14, y: 21 } as const;
 export const OATHHOLD_WALL = { x: 19, y: 1 } as const;
 /** Its gate, on the west side, where the north road passes. */
 export const OATHHOLD_GATE = { lo: 16, hi: 19 } as const;
+/** The Iron Oath's hall post, in stamp tiles, west of the hall door. */
+export const OATH_POST = { x: 14, y: 13 } as const;
 
 /**
  * Oathhold (regions/04 section 4): the Iron Oath's walled fort. Their hall on the north side, shut
@@ -398,6 +400,8 @@ function oathhold(): StampV2 {
   // The north wall is walked: Frostspine's peaks are seen from it (section 7).
   rampart(b, { w: [OATHHOLD_GATE] }, { lo: 27, hi: 28 });
   house(b, 12, 4, 14, 8, 7, 'dressed', 'Iron Oath hall');
+  // The Iron Oath's hall post, beside the hall door (POW-M8-08 part C1).
+  b.place('fixture.guild_hall_iron_oath', OATH_POST.x, OATH_POST.y);
   each(b, 'tile.oath_banner', [
     [11, 12],
     [16, 12],

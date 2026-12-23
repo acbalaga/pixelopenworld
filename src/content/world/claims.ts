@@ -1,3 +1,5 @@
+import { AUTOMATION as A } from '../balance/automation';
+
 /**
  * Claimable gathering sites in Dawnmeadow (POW-M7-04, design/06 "A place"). Each is a rectangle of
  * region tiles (inclusive) around existing nodes. Edda sells each once. A claim has a crate that is
@@ -16,7 +18,65 @@ export interface ClaimDef {
   y0: number;
   x1: number;
   y1: number;
+  /**
+   * Generalized by region and seller (POW-M8-08 part C1). Absent: Dawnmeadow, sold by Edda at the
+   * price and Renown of `AUTOMATION.claim`. A shaft names its region, its seller, its own price and
+   * Renown, and every ore its levels hold (`kinds`), so a Routine there can mine any of them.
+   */
+  region?: string;
+  seller?: string;
+  price?: number;
+  renown?: number;
+  kinds?: readonly string[];
 }
+
+/** The node kinds a claim holds: its own, and a shaft's other ores. */
+export const claimKinds = (c: ClaimDef): readonly string[] => c.kinds ?? [c.kind];
+
+/** The region a claim is in. */
+export const claimRegion = (c: ClaimDef): string => c.region ?? 'dawnmeadow';
+
+const VEIN = {
+  iron: 'node.iron_vein',
+  cobalt: 'node.cobalt_vein',
+  deepiron: 'node.deepiron_vein',
+  ember: 'node.ember_vent',
+} as const;
+
+/**
+ * Ironvale's six shafts (POW-M8-08 part C1, regions/04 section 3): each a column of the rock rows
+ * under the region (`world/mines/ironvale.ts`: 4 cells of 16 tiles across, from chunk row 12, a
+ * level a cell tall), sold once by Greta for Ironvale Renown and a one-time price, by its
+ * position in the rock. A test holds the rects and the ores to the mines module.
+ */
+const shaft = (
+  id: string,
+  n: number,
+  levels: number,
+  ores: readonly (keyof typeof VEIN)[],
+): ClaimDef => ({
+  id,
+  name: `claim.${id}.name`,
+  kind: VEIN[ores[0]!],
+  kinds: ores.map((o) => VEIN[o]),
+  x0: n * 64,
+  y0: 12 * 32,
+  x1: n * 64 + 63,
+  y1: 12 * 32 + levels * 16 - 1,
+  region: 'ironvale',
+  seller: 'npc.greta',
+  price: A.shaftClaim.priceByLevels[levels]!,
+  renown: A.shaftClaim.renown,
+});
+
+const IRONVALE_SHAFTS: readonly ClaimDef[] = [
+  shaft('copperbottom_1', 0, 2, ['iron', 'cobalt', 'deepiron']),
+  shaft('copperbottom_2', 1, 3, ['iron', 'cobalt', 'deepiron', 'ember']),
+  shaft('mine_head_1', 2, 3, ['iron', 'cobalt', 'deepiron', 'ember']),
+  shaft('mine_head_2', 3, 2, ['iron', 'cobalt', 'deepiron']),
+  shaft('quarry_cut', 4, 2, ['iron', 'cobalt', 'deepiron']),
+  shaft('old_works', 5, 3, ['iron', 'cobalt', 'deepiron', 'ember']),
+];
 
 export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
   (
@@ -62,6 +122,7 @@ export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
         x1: 266,
         y1: 180,
       },
+      ...IRONVALE_SHAFTS,
     ] satisfies ClaimDef[]
   ).map((c) => [c.id, c]),
 );

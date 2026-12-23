@@ -47,7 +47,7 @@ import { blocks } from '../../src/sim/systems/collision';
 import { CHUNK_TILES, Solid, decodeChunk, type Chunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { validateRegion } from '../../tools/bake-world/validateRegion';
-import { CREATURES, SPAWNERS } from '../support/content';
+import { CREATURES, NPCS, SPAWNERS } from '../support/content';
 
 const files = bakeRegion(IRONVALE, STAMPS);
 const chunks = new Map<string, Chunk>();
@@ -165,6 +165,9 @@ describe('the Ironvale spec (POW-M8-07 part A)', () => {
           expect(roomAt(o.x, o.y, 'ironvale')?.mine, `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
       } else if (o.kind.startsWith('spawner.'))
         expect(SPAWNERS[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
+      // The people of part C1 stand in the spec too.
+      else if (o.kind.startsWith('npc.'))
+        expect(NPCS[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
       else if (o.kind !== 'prop.camp_pot')
         expect(FIXTURES[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
     // The creatures' zones (POW-M8-08 part A).
@@ -310,6 +313,8 @@ describe('Anvil Rest and the rail yards (POW-M8-07 part B)', () => {
       'fixture.party_board',
       'fixture.post_stand',
       'fixture.waystone',
+      // Greta keeps the square by day (POW-M8-08 part C1): a person, not a station.
+      'npc.greta',
     ]);
     for (const kind of ['fixture.anvil', 'fixture.bed', 'npc.shopkeeper', 'prop.camp_pot']) {
       const bad = {

@@ -495,6 +495,22 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     hall: 6,
   },
+  // The Iron Oath's hall post before its hall at Oathhold, and the Brass Union's before its hall on
+  // Forge Street (POW-M8-08 part C1).
+  {
+    kind: 'fixture.guild_hall_iron_oath',
+    type: 'guildHall',
+    sprite: 'prop.guild_iron_oath',
+    size: 12,
+    hall: 1,
+  },
+  {
+    kind: 'fixture.guild_hall_brass_union',
+    type: 'guildHall',
+    sprite: 'prop.guild_brass_union',
+    size: 12,
+    hall: 2,
+  },
   {
     kind: 'fixture.ww_oath_door',
     type: 'door',
