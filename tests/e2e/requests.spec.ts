@@ -53,10 +53,16 @@ test('the board posts jobs, one is taken, shown in the log, and pinned on the HU
   await page.locator('[data-tab="chronicle"]').click();
   const log = page.locator('.pow-requests');
   await expect(log).toContainText(title);
-  await expect(log.locator('.pow-request-ask').first()).not.toBeEmpty();
   await shot(page, 'requests-log');
-  await log.getByRole('button', { name: 'Pin' }).first().click();
-  await expect(log.getByRole('button', { name: 'Unpin' })).toBeVisible();
+  // One line each; the asker's words are in the request's sheet (POW-M8-29).
+  await log.locator('.pow-request').first().click();
+  const sheet = page.locator('.pow-menu .pow-part-sheet');
+  await expect(sheet.locator('.pow-request-ask')).not.toBeEmpty();
+  await shot(page, 'requests-sheet');
+  await sheet.getByRole('button', { name: 'Pin' }).click();
+  await expect(sheet.getByRole('button', { name: 'Unpin' })).toBeVisible();
+  // Escape closes the sheet, then the Menu.
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   const pin = page.locator('.pow-pin-line');
   await expect(pin).toBeVisible();
@@ -90,9 +96,13 @@ test('an authored request: accepted from Orla, shown in her words, pinned as her
   await openChronicle(page);
   const log = page.locator('.pow-requests');
   await expect(log).toContainText('Pests in the meadow');
-  await expect(log).toContainText('Mosslings are chewing up the meadow gardens');
+  // The line says what to do next; the sheet has Orla's own words.
   await expect(log).toContainText('Defeat 4 Mosslings');
-  await log.getByRole('button', { name: 'Pin' }).click();
+  await log.locator('.pow-request').click();
+  const sheet = page.locator('.pow-menu .pow-part-sheet');
+  await expect(sheet).toContainText('Mosslings are chewing up the meadow gardens');
+  await sheet.getByRole('button', { name: 'Pin' }).click();
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.locator('.pow-pin-line')).toContainText('Mosslings are chewing up');
   expect(problems.pageErrors).toEqual([]);

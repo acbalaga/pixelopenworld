@@ -11,10 +11,12 @@ import { put, storeOf } from '../../src/sim/automation/places';
 import {
   addGate,
   advanceRoutine,
+  placesUsed,
   routineTier,
   startRoutine,
   whyNotRoutine,
 } from '../../src/sim/automation/routine';
+import { clerkOf } from '../../src/sim/automation/workers';
 import { getComp } from '../../src/sim/kernel/entities';
 import { trialKey } from '../../src/content/skills';
 import { pendingTrial } from '../../src/sim/skills';
@@ -65,6 +67,26 @@ describe('requirements', () => {
     expect(rateOf(r.s, KEY)).toBeGreaterThan(0);
     expect(whyNotRoutine(r.s, r.me, KEY, r.worker, 'claim:quarry')).toBeNull();
     expect(typeof startRoutine(r.s, r.me, r.worker, KEY, 'claim:quarry')).toBe('object');
+  });
+
+  it('does not count the clerk at the stall as a worker place in use (POW-M8-29)', () => {
+    const r = rig();
+    const clerk = clerkOf(r.s, r.me);
+    r.s.automation.routines.push({
+      id: r.s.automation.next++,
+      worker: clerk.id,
+      activity: 'sell',
+      place: 'stall',
+      at: 0,
+      since: 0,
+      banked: 0,
+      made: 0,
+      xpAcc: 0,
+      wearAcc: 0,
+      state: 'running',
+    });
+    expect(placesUsed(r.s)).toBe(0);
+    expect(whyNotRoutine(r.s, r.me, KEY, r.worker, 'claim:quarry')).toBeNull();
   });
 
   it('refuses below Apprentice', () => {

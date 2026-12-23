@@ -22,7 +22,7 @@ test('touching a Waystone attunes it and the Map lists it', async ({ page }) => 
 
   await page.locator('.pow-minimap').click();
   await expect(page.locator('.pow-map-canvas')).toBeVisible();
-  const row = page.locator('.pow-map-stones .pow-map-note');
+  const row = page.locator('.pow-map-stones .pow-map-stone');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Hearthford Waystone');
   const travel = page.locator('[data-key="travel-hearthford"]');

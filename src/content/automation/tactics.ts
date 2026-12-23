@@ -17,6 +17,8 @@ export interface ActionDef {
   id: string;
   /** The action takes a technique slot: 0 the weapon's signature move, 1 to 3 a loadout's. */
   slot: boolean;
+  /** Nothing does this yet: kept so older sets still load, not offered in the editor. */
+  idle?: boolean;
 }
 
 const PCT = { min: 10, max: 90, step: 10 };
@@ -39,7 +41,8 @@ export const TACTIC_ACTIONS: readonly ActionDef[] = [
   { id: 'dodgeAway', slot: false },
   { id: 'eat', slot: false },
   { id: 'drink', slot: false },
-  { id: 'feedCompanion', slot: false },
+  // No command feeds the companion that is out: a rule with it is always skipped.
+  { id: 'feedCompanion', slot: false, idle: true },
   { id: 'backOff', slot: false },
 ];
 
@@ -54,3 +57,29 @@ export const conditionDef = (id: string): ConditionDef | undefined =>
   TACTIC_CONDITIONS.find((c) => c.id === id);
 export const actionDef = (id: string): ActionDef | undefined =>
   TACTIC_ACTIONS.find((a) => a.id === id);
+
+/**
+ * Ready-made sets (POW-M8-29), for a first set in one tap. Rules are in order of worth: a player
+ * with fewer rule slots gets the first ones. Only conditions open from the start are used.
+ */
+export const TACTIC_SETS: readonly {
+  id: string;
+  rules: readonly { when: string; value?: number; act: string; slot?: number }[];
+}[] = [
+  {
+    id: 'careful',
+    rules: [
+      { when: 'telegraphNear', act: 'dodgeAway' },
+      { when: 'selfHpBelow', value: 50, act: 'eat' },
+      { when: 'selfStaBelow', value: 20, act: 'backOff' },
+    ],
+  },
+  {
+    id: 'strong',
+    rules: [
+      { when: 'selfHpBelow', value: 30, act: 'eat' },
+      { when: 'always', act: 'technique', slot: 1 },
+      { when: 'always', act: 'technique', slot: 0 },
+    ],
+  },
+];

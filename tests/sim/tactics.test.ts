@@ -187,6 +187,21 @@ describe('Tactics Assist (POW-M7-05)', () => {
     s.automation.tactics.rules = [{ when: 'telegraphNear', act: 'dodgeAway' }];
   };
 
+  it('says what it just did, and when it stands down for a boss (POW-M8-29)', () => {
+    const { s, me } = arena();
+    s.automation.tactics.rules = [{ when: 'always', act: 'backOff' }];
+    spawnCreature(s, 'creature.mossling', 31 * 16 + 8, 30 * 16 + 14, -1);
+    const a = new TacticsAssist(1);
+    for (let i = 0; i < R - 1; i++) a.step(s, me, true, false);
+    expect(a.did).toBeNull();
+    a.step(s, me, true, false);
+    expect([a.acting, a.did, a.resting]).toEqual([true, 'backOff', null]);
+    // The step after is the same back off, so it is not said again.
+    s.tick++;
+    a.step(s, me, true, false);
+    expect(a.did).toBeNull();
+  });
+
   it('is off by default: nothing is sent while the setting is off', () => {
     const { s, me } = arena();
     set(s);

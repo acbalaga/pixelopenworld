@@ -31,7 +31,9 @@ import { statusesOf, visibleStatuses } from '../../sim/statuses';
 import { isAwake, masteryName, pendingTrial, trialPassed, xpToNext } from '../../sim/skills';
 import { calendarOf, dayPhase, weatherOn } from '../../sim/time';
 import { canSleepOutdoors } from '../../sim/systems/fixtures';
+import { kindRank } from '../../sim/bagOrder';
 import type { SimState } from '../../sim/state';
+import { upgrades } from './gearModel';
 
 /**
  * What the Menu and HUD show, worked out from sim state as plain data. No DOM here, so the
@@ -164,7 +166,7 @@ export interface SkillFamilyView {
 export type ItemAction = 'use' | 'equip' | 'quick' | 'feed' | 'tame' | 'drop' | 'trash';
 
 export type BagFilterId = 'all' | BagFilter;
-export type BagSortId = 'type' | 'tier' | 'value' | 'newest';
+export type BagSortId = 'type' | 'name' | 'tier' | 'quality' | 'value' | 'count';
 
 export interface BagSlotView {
   index: number;
@@ -177,10 +179,16 @@ export interface BagSlotView {
   name: string | null;
   icon: string | null;
   label: string;
+  /** The Bag group it belongs to (`all` for an empty slot). */
+  kind: BagFilterId;
+  /** Gear plainly better than the piece worn. */
+  upgrade: boolean;
 }
 
 export interface BagView {
   slots: BagSlotView[];
+  /** Filled slots of each kind, and of all, for the filter buttons (POW-M8-29). */
+  counts: Record<BagFilterId, number>;
   used: number;
   total: number;
   coin: number;
@@ -446,6 +454,7 @@ export function bagView(
 ): BagView {
   const inv = state.entities.comps.inventory[who];
   const a = state.entities.comps.avatar[who];
+  const better = upgrades(state, who);
   const all = (inv?.slots ?? []).map((s, index): BagSlotView => {
     if (!s) {
       return {
@@ -458,6 +467,8 @@ export function bagView(
         name: null,
         icon: null,
         label: UI_STRINGS.bagSlotEmptyLabel,
+        kind: 'all',
+        upgrade: false,
       };
     }
     const name = itemName(s.item);
@@ -475,7 +486,10 @@ export function bagView(
       icon: ITEMS[s.item]?.icon ?? null,
       label:
         fill(UI_STRINGS.bagSlot, { item: `${qname}${name}`, qty: s.qty }) +
-        (broken ? `, ${UI_STRINGS.brokenGlyph}` : ''),
+        (broken ? `, ${UI_STRINGS.brokenGlyph}` : '') +
+        (better.has(index) ? `, ${UI_STRINGS.bagTools.cellUpgrade}` : ''),
+      kind: ITEMS[s.item]?.bag ?? 'other',
+      upgrade: better.has(index),
     };
   });
   const filter = opts.filter ?? 'all';
@@ -483,25 +497,32 @@ export function bagView(
   // Plain view (all, no sort) is the real grid with its empty cells. Anything else lists only items.
   const plain = filter === 'all' && sort === null;
   const full = all.filter((s) => s.item !== null);
-  let slots = full.filter((s) => filter === 'all' || ITEMS[s.item as string]?.bag === filter);
+  let slots = full.filter((s) => filter === 'all' || s.kind === filter);
   const def = (s: BagSlotView): ItemDef | undefined => ITEMS[s.item as string];
-  const typeRank = (s: BagSlotView): number => BAG_ORDER.indexOf(def(s)?.bag ?? 'other');
+  const name = (x: BagSlotView, y: BagSlotView): number =>
+    (x.name ?? '').localeCompare(y.name ?? '');
+  const kind = (s: BagSlotView): number => kindRank(s.item as string);
+  const tier = (s: BagSlotView): number => def(s)?.tier ?? 0;
   const by: Record<BagSortId, (x: BagSlotView, y: BagSlotView) => number> = {
-    type: (x, y) => typeRank(x) - typeRank(y) || (x.name ?? '').localeCompare(y.name ?? ''),
-    tier: (x, y) => (def(y)?.tier ?? 0) - (def(x)?.tier ?? 0) || typeRank(x) - typeRank(y),
-    value: (x, y) => (def(y)?.value ?? 0) - (def(x)?.value ?? 0),
-    newest: (x, y) => y.index - x.index,
+    type: (x, y) => kind(x) - kind(y) || tier(y) - tier(x) || name(x, y) || y.q - x.q,
+    name: (x, y) => name(x, y) || y.q - x.q,
+    tier: (x, y) => tier(y) - tier(x) || kind(x) - kind(y) || name(x, y),
+    quality: (x, y) => y.q - x.q || kind(x) - kind(y) || name(x, y),
+    // What the whole slot is worth: a stack of ore can be worth more than a ring.
+    value: (x, y) => (def(y)?.value ?? 0) * y.qty - (def(x)?.value ?? 0) * x.qty || name(x, y),
+    count: (x, y) => y.qty - x.qty || name(x, y),
   };
   if (sort) slots = [...slots].sort((x, y) => by[sort](x, y) || x.index - y.index);
+  const counts = { all: full.length, gear: 0, tools: 0, food: 0, materials: 0, other: 0 };
+  for (const s of full) if (s.kind !== 'all') counts[s.kind]++;
   return {
     slots: plain ? all : slots,
+    counts,
     used: full.length,
     total: all.length,
     coin: a?.coin ?? 0,
   };
 }
-
-const BAG_ORDER: readonly BagFilter[] = ['gear', 'tools', 'food', 'materials', 'other'];
 
 /** What can be done with an item from the Bag: eat food, wear gear, and drop anything. */
 export function itemActions(def: ItemDef): ItemAction[] {

@@ -64,6 +64,15 @@ export function sanitizeSettings(raw: unknown): Partial<Settings> {
         (x): x is string => typeof x === 'string' && /^item\.[a-z0-9_]{1,40}(#[1-3])?$/.test(x),
       )
       .slice(-MAX_KEPT);
+  if (typeof r.menuViews === 'object' && r.menuViews !== null && !Array.isArray(r.menuViews))
+    out.menuViews = Object.fromEntries(
+      Object.entries(r.menuViews as Record<string, unknown>)
+        .filter(
+          (e): e is [string, string] =>
+            /^[a-zA-Z]{1,20}$/.test(e[0]) && typeof e[1] === 'string' && e[1].length <= 120,
+        )
+        .slice(0, 20),
+    );
   if (Array.isArray(r.closedSections))
     out.closedSections = r.closedSections
       .filter((x): x is string => typeof x === 'string' && x.length <= 40)

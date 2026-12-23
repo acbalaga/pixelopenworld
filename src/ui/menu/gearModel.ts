@@ -1,0 +1,177 @@
+import { ITEMS } from '../../content/items';
+import { AFFIXES, parseAffix } from '../../content/items/affixes';
+import { EQUIP_SLOTS, type EquipSlot } from '../../content/items/types';
+import { ITEM_STRINGS } from '../../content/strings/items';
+import { fill } from '../../content/strings/skills';
+import { UI_STRINGS } from '../../content/strings/ui';
+import { gearStats, isBroken } from '../../sim/items';
+import type { ItemStack, SimState } from '../../sim/state';
+
+/**
+ * Gear on the Character tab and in the Bag (POW-M8-29): what fits a slot, how it measures up to
+ * what is worn, and which piece is plainly better. Pure: it reads the sim and nothing else.
+ */
+
+const S = UI_STRINGS.gearSheet;
+
+export interface PieceView {
+  /** The bag slot it lies in, or null for a worn piece. */
+  bag: number | null;
+  item: string;
+  name: string;
+  icon: string | null;
+  /** Its own numbers: "Power 14", "Defense 3", then speed and affixes. */
+  stats: string;
+  /** Against what is worn: "Power +3, Defense -1", "Same numbers", or empty for the worn piece. */
+  versus: string;
+  /** Which way the sum goes: 1 better, -1 worse, 0 level or not comparable. */
+  sign: 1 | 0 | -1;
+  broken: boolean;
+}
+
+/** A piece's name with its quality: "Fine Iron Sword". */
+export function pieceName(s: ItemStack): string {
+  const name = ITEM_STRINGS[ITEMS[s.item]?.nameKey ?? ''] ?? s.item;
+  const q = s.q ?? 0;
+  return q > 0 ? `${UI_STRINGS.quality[q] ?? ''} ${name}` : name;
+}
+
+const affixNames = (s: ItemStack): string[] =>
+  (s.affixes ?? []).map((a) => ITEM_STRINGS[AFFIXES[parseAffix(a).id]?.nameKey ?? ''] ?? a);
+
+const slotOf = (s: ItemStack | null | undefined): EquipSlot | null =>
+  (s && ITEMS[s.item]?.equip?.slot) || null;
+
+/** Only pieces of one kind are compared: a bow is not a better sword, nor a shield a lantern. */
+const kindOf = (s: ItemStack): string => {
+  const d = ITEMS[s.item];
+  return d?.equip?.weapon ?? d?.gadget ?? d?.equip?.slot ?? '';
+};
+
+const statsOf = (s: ItemStack | null | undefined): { power: number; defense: number } => {
+  const d = s ? ITEMS[s.item] : undefined;
+  return s && d ? gearStats(d, s) : { power: 0, defense: 0 };
+};
+
+const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+
+/** The change of wearing `s` in place of `worn`, in words and as a direction. */
+export function versus(
+  s: ItemStack,
+  worn: ItemStack | null | undefined,
+): { text: string; sign: 1 | 0 | -1 } {
+  const a = statsOf(s);
+  const b = statsOf(worn);
+  const dp = a.power - b.power;
+  const dd = a.defense - b.defense;
+  const parts = [
+    dp !== 0 ? fill(S.power, { n: signed(dp) }) : '',
+    dd !== 0 ? fill(S.defense, { n: signed(dd) }) : '',
+  ].filter((x) => x !== '');
+  const text = parts.length > 0 ? parts.join(', ') : S.same;
+  if (worn && kindOf(worn) !== kindOf(s)) return { text: `${text}, ${S.other}`, sign: 0 };
+  return { text, sign: Math.sign(dp + dd) as 1 | 0 | -1 };
+}
+
+function pieceView(s: ItemStack, bag: number | null, worn: ItemStack | null): PieceView {
+  const d = ITEMS[s.item];
+  const g = statsOf(s);
+  const v = bag === null ? { text: '', sign: 0 as const } : versus(s, worn);
+  const stats = [
+    g.power > 0 ? fill(S.power, { n: g.power }) : '',
+    g.defense > 0 ? fill(S.defense, { n: g.defense }) : '',
+    ...affixNames(s),
+    isBroken(s) ? UI_STRINGS.detailBroken : '',
+  ].filter((x) => x !== '');
+  return {
+    bag,
+    item: s.item,
+    name: pieceName(s),
+    icon: d?.icon ?? null,
+    stats: stats.length > 0 ? stats.join(', ') : S.plain,
+    versus: v.text,
+    sign: v.sign,
+    broken: isBroken(s),
+  };
+}
+
+export interface GearSheetView {
+  slot: EquipSlot;
+  label: string;
+  worn: PieceView | null;
+  /** Bag pieces for this slot: the same kind as the worn one first, then the strongest. */
+  fits: PieceView[];
+  /** How many of them are plainly better than what is worn. */
+  better: number;
+}
+
+const total = (s: ItemStack): number => {
+  const g = statsOf(s);
+  return g.power + g.defense;
+};
+
+/** Everything the sheet of one gear slot shows. */
+export function gearSheetView(state: SimState, who: number, slot: EquipSlot): GearSheetView {
+  const inv = state.entities.comps.inventory[who];
+  const worn = inv?.equipment[slot] ?? null;
+  const fits = (inv?.slots ?? [])
+    .flatMap((s, i) => (s && slotOf(s) === slot ? [{ s, i }] : []))
+    .sort(
+      (a, b) =>
+        (worn ? Number(kindOf(b.s) === kindOf(worn)) - Number(kindOf(a.s) === kindOf(worn)) : 0) ||
+        total(b.s) - total(a.s) ||
+        a.i - b.i,
+    )
+    .map(({ s, i }) => pieceView(s, i, worn));
+  return {
+    slot,
+    label: UI_STRINGS.slots[slot],
+    worn: worn ? pieceView(worn, null, null) : null,
+    fits,
+    better: fits.filter((p) => p.sign > 0).length,
+  };
+}
+
+/** The sum of what is worn, for the line under the doll. */
+export function gearTotals(state: SimState, who: number): { power: number; defense: number } {
+  const c = state.entities.comps.combatant[who];
+  return { power: c?.power ?? 0, defense: c?.defense ?? 0 };
+}
+
+/**
+ * The bag slots "Wear best" would wear, one a gear slot at most: the strongest piece of the kind
+ * that is worn already, or the strongest of any kind where nothing is. It never changes the kind
+ * of weapon in hand, and never swaps a lantern for a shield.
+ */
+export function bestGear(state: SimState, who: number): number[] {
+  const inv = state.entities.comps.inventory[who];
+  if (!inv) return [];
+  const out: number[] = [];
+  for (const slot of EQUIP_SLOTS) {
+    const worn = inv.equipment[slot];
+    let best = -1;
+    let score = worn ? total(worn) : -1;
+    inv.slots.forEach((s, i) => {
+      if (!s || slotOf(s) !== slot || isBroken(s)) return;
+      if (worn && kindOf(worn) !== kindOf(s)) return;
+      const n = total(s);
+      if (n > score) {
+        score = n;
+        best = i;
+      }
+    });
+    if (best >= 0) out.push(best);
+  }
+  return out;
+}
+
+/** The bag slots holding a piece plainly better than the one worn, for the mark on their cells. */
+export function upgrades(state: SimState, who: number): ReadonlySet<number> {
+  const inv = state.entities.comps.inventory[who];
+  const out = new Set<number>();
+  inv?.slots.forEach((s, i) => {
+    const slot = slotOf(s);
+    if (s && slot && !isBroken(s) && versus(s, inv.equipment[slot]).sign > 0) out.add(i);
+  });
+  return out;
+}

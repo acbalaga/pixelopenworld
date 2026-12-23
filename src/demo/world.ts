@@ -298,6 +298,8 @@ import { hasShield } from '../sim/combat/guard';
 import { px } from '../sim/kernel/fixed';
 import { createDemoState, deserializeState, hashState, type SimState } from '../sim/state';
 import { stepWorld } from '../sim/step';
+import { TACTICS_STRINGS } from '../content/strings/tactics';
+import { TRACK_DONE_TILES, readTrack } from '../ui/menu/mapTags';
 import { TacticsAssist } from '../sim/tactics/assist';
 import { PatrolDriver, takesControl } from '../sim/patrol/drive';
 import { anyInput, takesOver } from '../platform/input/actions';
@@ -1602,6 +1604,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       });
     }, 1000);
   const assist = new TacticsAssist(state.seed);
+  /** What the HUD last said of Tactics: that it has the fight, and why it stands down. */
+  let assistOn = false;
+  let assistRest: 'dungeon' | 'boss' | null = null;
   const patrol = new PatrolDriver(state.seed);
   /** Dev builds: the inputs that last stopped Patrol, so a test can show why. */
   let patrolStopBy: string[] = [];
@@ -2554,7 +2559,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const trustedNow = clock.trustedNow();
           // Tactics Assist (POW-M7-05): with no input this tick, the saved set fights.
           const given = [...pendingCommands.splice(0), ...mapper.map(rec)];
-          const touched = given.length > 0 || anyInput(rec);
+          const touched = takesControl(given) || anyInput(rec);
           // Patrol (POW-M7-06) walks and fights on its own; any input stops it first, but opening or
           // closing the Menu does not.
           const takeover = takesControl(given) || takesOver(rec);
@@ -2566,6 +2571,27 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             state.automation.patrol.zone !== null && !touched
               ? []
               : assist.step(state, who, settings.get().tacticsAssist, touched);
+          // The HUD says when the set takes over, what it does, and when it stands down (M8-29).
+          if (assist.acting !== assistOn) {
+            assistOn = assist.acting;
+            if (assistOn) {
+              router.post({ lane: 'floater', text: TACTICS_STRINGS.took, key: 'tactics' });
+              assistRest = null;
+            }
+          }
+          if (assist.did)
+            router.post({
+              lane: 'floater',
+              text: TACTICS_STRINGS.did.replace(
+                '{what}',
+                TACTICS_STRINGS.actions[assist.did] ?? assist.did,
+              ),
+              key: `tactics.${assist.did}`,
+            });
+          if (assist.resting && assist.resting !== assistRest) {
+            assistRest = assist.resting;
+            notices.toast(TACTICS_STRINGS.rests[assistRest] ?? '', 'tactics.rest');
+          }
           stepWorld(state, who, {
             commands: [...patrolled, ...assisted, ...given],
             worldTick: worldNow(),
@@ -3983,6 +4009,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 const tx = Math.floor(me.x / 256 / 16);
                 const ty = Math.floor((me.y / 256 - 1) / 16);
                 const sheet = mineSheet(regionId, fog, tx, ty);
+                // The place the player asked to be pointed to, until they stand by it (M8-29).
+                let track = readTrack(settings.get().menuViews['mapTrack']);
+                if (track?.region !== regionId) track = null;
+                if (track && Math.hypot(track.x - tx, track.y - ty) < TRACK_DONE_TILES) {
+                  notices.toast(MAP_STRINGS.trackArrived.replace('{name}', track.name), 'track');
+                  settings.set({ menuViews: { ...settings.get().menuViews, mapTrack: '' } });
+                  track = null;
+                }
                 minimap.update(
                   fog,
                   tx,
@@ -3991,6 +4025,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   sheet ? [] : requestMarks(state, who, mapCtx),
                   mapMask(regionId, sheet),
                   sheet ? `${sheet.label}:${sheet.rooms.length}` : '',
+                  sheet ? null : track,
                 );
               }
             }

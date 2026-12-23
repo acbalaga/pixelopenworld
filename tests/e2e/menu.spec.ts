@@ -173,16 +173,17 @@ test('the accessibility tree names ordered controls on each tab', async ({ page 
 
   await goTab(page, 'system');
   inOrder(await snap(), [
-    'heading "Settings"',
+    'button "Screen',
+    'slider "Text size"',
+    'slider "HUD size"',
+    'slider "HUD opacity"',
+    'switch "Reduced motion',
+    'button "Controls',
     'radiogroup "Controls"',
     'radio "Flow"',
     'radio "Classic"',
-    'slider "Text size"',
-    'slider "HUD size"',
     'slider "Button size"',
-    'slider "HUD opacity"',
     'switch "Left handed layout',
-    'switch "Reduced motion',
     'switch "Vibration',
     'button "Log Out"',
   ]);
@@ -290,7 +291,9 @@ test('bag: take gear off and wear it again, drop needs a held press, eating uses
     Number(/^(\d+) of/.exec((await page.locator('.pow-bag-count').textContent()) ?? '')?.[1]);
 
   // Taking the dagger off puts it in the bag, and the Bag then wears it again from its sheet.
+  // The slot opens its sheet, and the sheet takes the piece off (POW-M8-29).
   await page.locator('[data-key="gear-main"]').click();
+  await page.locator('[data-key="gear-off"]').click();
   await goTab(page, 'bag');
   await expect.poll(used).toBe(2);
   await page.locator('[data-key="slot-1"]').click();

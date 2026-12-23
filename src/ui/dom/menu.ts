@@ -1,13 +1,11 @@
 import { EVENT_STRINGS } from '../../content/strings/events';
 import { calendarOf } from '../../sim/worldEvents';
-import { tierInUse } from '../../sim/quiver';
 import { PIT_STRINGS } from '../../content/strings/pit';
 import type { Trust } from '../../save/integrity/reasons';
-import { togglePin } from '../hud/quickSlot';
 import { createBackupSection, type BackupDeps } from './backup';
 import { createDeviceSection } from './device';
 import { createSeal } from './seal';
-import { detailSheet, emptyState, gridCell, header, row, section, type SheetAction } from './parts';
+import { detailSheet, emptyState, section } from './parts';
 import { CLOSE_GLYPH, TAB_ICONS } from '../../content/ui/tabIcons';
 import { UI_BALANCE } from '../../content/balance/ui';
 import { fill } from '../../content/strings/skills';
@@ -20,54 +18,33 @@ import {
 } from '../../platform/settings';
 import type { SettingsStore } from '../../platform/settings';
 import type { Command } from '../../sim/kernel/commands';
-import { ITEMS } from '../../content/items';
-import type { RequestView } from '../../sim/requestLog';
 import type { SimState } from '../../sim/state';
-import { REQUEST_STRINGS as RS } from '../../content/strings/requests';
 import {
   bagView,
   calendarView,
-  dateLine,
   canRestOutdoors,
   characterView,
-  itemDetail,
   skillsView,
-  techniquesView,
   type PathRowView,
-  type TrialLogRow,
-  type SkillRowView,
-  type BagFilterId,
-  type BagSortId,
 } from '../menu/model';
 import { MAP_STRINGS } from '../../content/strings/map';
 import { MapPane, type MapPaneDeps } from './mapPane';
-import { bestiaryView } from '../menu/bestiaryModel';
-import { fishView } from '../menu/fishModel';
-import { FISH_STRINGS } from '../../content/strings/fishing';
-import { chronicleLines } from '../menu/singularModel';
-import { finished, knownRecipes, underWay } from '../menu/journalModel';
-import { mapPercentOf } from '../menu/mapModel';
+import { mapPercentOf, requestMarks } from '../menu/mapModel';
 import { factsOf } from '../../sim/rankings/system';
 import { FriendsPanel } from './friendsPanel';
-import { HEART_STRINGS } from '../../content/strings/hearts';
-import { heartsView } from '../menu/heartsModel';
-import { companionsView } from '../menu/companionsModel';
-import { homesteadView } from '../menu/homesteadModel';
-import { fairView, songsView } from '../menu/fairModel';
+import { fairView } from '../menu/fairModel';
 import { FESTIVAL_STRINGS as FAIR_S } from '../../content/strings/festivals';
-import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
-import { TAMING } from '../../content/balance/taming';
-import { validCompanionName } from '../../sim/tamingState';
-import { TAMING_STRINGS } from '../../content/strings/taming';
-import { RoomPanel } from './roomPanel';
-import { homeView } from '../menu/homeModel';
 import { RankingsPanel } from './rankingsPanel';
-import { ROUTINES_STRINGS as RT } from '../../content/strings/routines';
 import { claimAt } from '../../sim/automation/crate';
-import { choicesFor, golemOf, routinesView } from '../menu/routinesModel';
+import { golemOf, idleCompanions } from '../menu/routinesModel';
 import { patrolView } from '../menu/patrolModel';
 import { tacticsShown } from '../menu/tacticsModel';
-import { TacticsPanel } from './tacticsPanel';
+import { RoutinesTab } from './routinesTab';
+import { gearPane, gearSheet, gearSignature } from './gearPane';
+import { buttonSheet, renderSkills, skillSheet, skillsSignature } from './skillsTab';
+import { BagTab, itemSheet } from './bagTab';
+import { ChronicleTab, journalSheet, recipeSheet } from './chronicleTab';
+import { button, type MenuHost, type SheetKind, type SheetSpec } from './menuHost';
 
 export const TAB_IDS = [
   'character',
@@ -136,6 +113,7 @@ const hasRoutines = ({ state, who }: { state: SimState; who: number }): boolean 
   tacticsShown(state, who) ||
   golemOf(state, who) !== null ||
   claimAt(state, who) !== null ||
+  idleCompanions(state).length > 0 ||
   patrolView(state, who) !== null;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -197,18 +175,19 @@ export class MenuSheet {
   private tab: TabId = 'character';
   private opened = false;
   private sig = '';
+  /** A drop-down in the body has been opened and nothing picked from it yet. */
+  private picking = false;
   private timer: number | null = null;
   private returnFocus: HTMLElement | null = null;
   private readonly head: HTMLElement;
+  private readonly title: HTMLElement;
   private bar!: HTMLElement;
   /** The one detail sheet that may be open (never a sheet over a sheet), and what opened it. */
   private detail: {
-    kind: 'skill' | 'item' | 'request' | 'trial';
+    kind: SheetKind;
     id: string;
     opener: string;
   } | null = null;
-  /** The request whose Give up button was tapped once and waits for the second tap. */
-  private dropArmed = '';
   private detailEl: HTMLElement | null = null;
   private detailSig = '';
   /** History entries this Menu has pushed (the Menu, then a sheet), so Back unwinds them in order. */
@@ -228,6 +207,28 @@ export class MenuSheet {
   ) {
     const id = `pow-menu-${uid++}`;
     this.root = host;
+    this.host = {
+      deps,
+      icon: (i, cls) => this.icon(i, cls),
+      sec: (...a) => this.sec(...a),
+      redraw: (top) => {
+        this.render(true);
+        if (this.detail) this.mountSheet(false);
+        if (top) this.body.scrollTop = 0;
+      },
+      openSheet: (k, i, o) => this.openSheet(k, i, o),
+      closeSheet: () => this.closeSheet(),
+      sheet: () => this.detail,
+      placeOf: (title) => {
+        const { state, who } = deps.read();
+        const at = deps.map ? requestMarks(state, who, deps.map.ctx) : [];
+        return at.find((m) => m.requests.includes(title))?.placeId ?? null;
+      },
+      showOnMap: (place) => {
+        this.show('map');
+        this.mapPane?.showPlace(place);
+      },
+    };
     this.sheet = el('section', 'pow-panel pow-menu');
     this.sheet.setAttribute('role', 'dialog');
     this.sheet.setAttribute('aria-modal', 'true');
@@ -238,9 +239,11 @@ export class MenuSheet {
     this.head = head;
     const grip = el('div', 'pow-menu-grip');
     grip.setAttribute('aria-hidden', 'true');
-    // The tab's own header names what is open, so the word "Menu" is for screen readers (D35).
-    const title = el('h2', 'pow-menu-title pow-sr', S.menuTitle);
+    // The row the grip and the close button need anyway names the open tab, so the page under it
+    // starts with what is on it (POW-M8-29).
+    const title = el('h2', 'pow-menu-title', S.menuTitle);
     title.id = `${id}-title`;
+    this.title = title;
     const close = el('button', 'pow-button pow-close pow-icon-button');
     close.type = 'button';
     close.setAttribute('aria-label', S.close);
@@ -252,6 +255,14 @@ export class MenuSheet {
     this.body = el('div', 'pow-menu-body');
     this.body.id = `${id}-panel`;
     this.body.setAttribute('role', 'tabpanel');
+    this.sheet.addEventListener('pointerdown', (e) => {
+      this.picking = e.target instanceof HTMLSelectElement;
+    });
+    this.sheet.addEventListener('change', () => (this.picking = false), true);
+    this.sheet.addEventListener('focusout', (e) => {
+      if (e.target instanceof HTMLSelectElement && !(e.relatedTarget instanceof HTMLSelectElement))
+        this.picking = false;
+    });
 
     const bar = el('div', 'pow-tabs');
     bar.setAttribute('role', 'tablist');
@@ -374,8 +385,13 @@ export class MenuSheet {
   /** Switches tab. `scroll` is where to leave the body. */
   show(tab: TabId, scroll = 0): void {
     if (!ENABLED_TABS.includes(tab)) return;
-    if (tab !== this.tab) this.closeSheet(false, false);
+    if (tab !== this.tab) {
+      this.closeSheet(false, false);
+      this.routines?.reset();
+    }
+    this.picking = false;
     this.tab = tab;
+    this.title.textContent = S.tabs[tab];
     for (const [id, b] of this.tabs) {
       const on = id === tab;
       b.setAttribute('aria-selected', String(on));
@@ -455,7 +471,8 @@ export class MenuSheet {
   refresh(): void {
     if (!this.opened) return;
     this.paintBadges();
-    if (this.tab === 'system') return;
+    // The device's own picker belongs to the select that opened it: redrawing would shut it.
+    if (this.picking || this.tab === 'system') return;
     if (this.tab === 'map') {
       this.mapPane?.update();
       return;
@@ -469,30 +486,18 @@ export class MenuSheet {
     const closed = this.deps.settings.get().closedSections.join(',');
     switch (this.tab) {
       case 'character':
-        return JSON.stringify([characterView(state, who), closed, canRestOutdoors(state, who)]);
-      case 'skills':
-        return JSON.stringify([skillsView(state, who), closed]);
-      case 'chronicle':
         return JSON.stringify([
-          underWay(state, who),
-          finished(state, who),
-          knownRecipes(state, who),
-          chronicleLines(state, who),
-          bestiaryView(state, who),
-          heartsView(state),
-          companionsView(state),
-          homesteadView(state, who),
-          fairView(state, who),
-          songsView(state, who),
+          characterView(state, who),
           closed,
-          this.detail?.kind === 'request' || this.detail?.kind === 'trial' ? this.detail.id : '',
+          canRestOutdoors(state, who),
+          gearSignature(this.host),
         ]);
+      case 'skills':
+        return skillsSignature(this.host);
+      case 'chronicle':
+        return this.chronicle().signature();
       case 'bag':
-        return JSON.stringify([
-          bagView(state, who, { filter: this.bagFilter, sort: this.bagSort }),
-          homeView(state, who),
-          this.detail?.kind === 'item' ? this.detail.id : '',
-        ]);
+        return this.bag().signature();
       case 'social':
         return JSON.stringify([
           factsOf(state, who, this.mapPercent()),
@@ -502,13 +507,7 @@ export class MenuSheet {
         ]);
       case 'routines':
         // Redraws once a crate, golem or assign command has applied (POW-M7-20).
-        return JSON.stringify([
-          routinesView(state, who, this.deps.lastAwayMs?.() ?? null),
-          this.draft ? choicesFor(state, who, this.draft.worker) : null,
-          this.draft,
-          this.tactics?.signature() ?? null,
-          patrolView(state, who),
-        ]);
+        return this.routinesTab().signature();
       default:
         return '';
     }
@@ -534,35 +533,49 @@ export class MenuSheet {
         this.renderCharacter();
         break;
       case 'skills':
-        this.renderSkills();
+        renderSkills(this.host, this.body);
         break;
       case 'bag':
-        this.renderBag();
+        this.bag().render(this.body);
         break;
       case 'map':
         this.renderMap();
         break;
       case 'chronicle':
-        this.renderChronicle();
+        this.chronicle().render(this.body);
         break;
       case 'social':
         this.renderSocial();
         break;
       case 'routines':
-        this.renderRoutines();
+        this.routinesTab().render(this.body);
         break;
       case 'system':
         this.renderSystem();
         break;
       default:
     }
-    if (!force) this.body.scrollTop = scroll;
-    if (focusKey && !force) {
+    // `show` and a step of a flow move to the top themselves; any other redraw stays where it was.
+    this.body.scrollTop = scroll;
+    if (focusKey) {
       const again = Array.from(this.body.querySelectorAll<HTMLElement>('[data-key]')).find(
         (n) => n.dataset.key === focusKey,
       );
-      again?.focus();
+      again?.focus({ preventScroll: true });
     }
+  }
+
+  /** What the tabs with a module of their own may ask of this Menu. */
+  private readonly host: MenuHost;
+
+  private chronicleTab: ChronicleTab | null = null;
+  private chronicle(): ChronicleTab {
+    return (this.chronicleTab ??= new ChronicleTab(this.host));
+  }
+
+  private bagTab: BagTab | null = null;
+  private bag(): BagTab {
+    return (this.bagTab ??= new BagTab(this.host));
   }
 
   private icon(id: string | null, cls = 'pow-icon'): HTMLElement {
@@ -616,234 +629,16 @@ export class MenuSheet {
   }
 
   // ---- Routines (POW-M7-09) ----
-  /** The assign flow: a worker, then the work chosen, then the place. */
-  private draft: { worker: number; activity?: string } | null = null;
-  /** The Tactics editor (POW-M7-05): kept so its draft lasts between redraws. */
-  private tactics: TacticsPanel | null = null;
+  private routines: RoutinesTab | null = null;
 
-  /** The Tactics editor, once a weapon or magic skill has woken. */
-  private tacticsCard(): HTMLElement | null {
-    const { state, who } = this.deps.read();
-    if (!tacticsShown(state, who)) return null;
-    this.tactics ??= new TacticsPanel({
+  private routinesTab(): RoutinesTab {
+    return (this.routines ??= new RoutinesTab({
       read: () => this.deps.read(),
       send: (c) => this.deps.send(c),
       settings: this.deps.settings,
-    });
-    this.tactics.render();
-    return this.tactics.root;
-  }
-
-  private renderRoutines(): void {
-    const { state, who } = this.deps.read();
-    const view = routinesView(state, who, this.deps.lastAwayMs?.() ?? null);
-    put(this.body, header(RT.title));
-    const button = (label: string, key: string, on: () => void): HTMLButtonElement => {
-      const b = el('button', 'pow-button', label);
-      b.type = 'button';
-      b.dataset.key = key;
-      b.addEventListener('click', on);
-      return b;
-    };
-    // Joining a golem (POW-M7-20): the parts are tinker bench recipes; the join is the `golem` command.
-    const golem = (): HTMLElement | null => {
-      if (!view.golem) return null;
-      const box = el('section', 'pow-card pow-golem');
-      const b = button(RT.golem, 'golem', () => {
-        this.deps.send({ type: 'work', op: 'golem' });
-        this.render(true);
-      });
-      b.disabled = view.golem.why !== null;
-      put(box, b);
-      if (view.golem.why) put(box, el('p', 'pow-bestiary-count', view.golem.why));
-      return box;
-    };
-    // Patrol (POW-M7-06): standing in a zone, its requirements and the button; while it runs, Stop.
-    const pv = patrolView(state, who);
-    if (pv) {
-      const box = el('section', 'pow-card pow-patrol');
-      put(box, el('h3', '', pv.title), el('p', 'pow-bestiary-count', pv.note));
-      if (pv.needs.length > 0) {
-        const list = el('ul', 'pow-list');
-        for (const n of pv.needs)
-          put(list, el('li', n.ok ? 'pow-patrol-met' : 'pow-patrol-unmet', `${n.mark}: ${n.text}`));
-        put(box, list);
-      }
-      const b = button(pv.button, 'patrol', () => {
-        this.deps.send({ type: 'patrol', on: !pv.running });
-        this.render(true);
-      });
-      b.disabled = !pv.canPress;
-      put(box, b);
-      put(this.body, box);
-    }
-    // A claim's crate (POW-M7-20): while standing inside the claim, stacks move whole both ways.
-    if (view.crate) {
-      const cr = view.crate;
-      const box = el('section', 'pow-card pow-crate');
-      const rows = (
-        head: string,
-        items: { slot: number; label: string }[],
-        verb: string,
-        dir: 'in' | 'out',
-      ): HTMLElement[] => {
-        const list = el('ul', 'pow-list');
-        if (items.length === 0) put(list, el('li', 'pow-bestiary-count', RT.crateEmpty));
-        for (const it of items) {
-          const b = button(verb, `crate-${dir}-${it.slot}`, () => {
-            this.deps.send({ type: 'work', op: 'crate', place: cr.place, dir, slot: it.slot });
-            this.render(true);
-          });
-          b.setAttribute('aria-label', `${verb}: ${it.label}`);
-          put(list, put(el('li', 'pow-crate-row'), el('span', '', it.label), b));
-        }
-        return [el('h3', 'pow-crate-head', head), list];
-      };
-      put(
-        box,
-        el('h3', '', cr.title),
-        el('p', 'pow-bestiary-count', RT.crateNote),
-        ...rows(RT.crateStored, cr.stored, RT.crateOut, 'out'),
-        ...rows(RT.crateBag, cr.bag, RT.crateIn, 'in'),
-      );
-      put(this.body, box);
-    }
-    if (view.cards.length === 0) {
-      put(this.body, emptyState(RT.empty));
-      const g = golem();
-      if (g) put(this.body, g);
-      put(this.body, this.tacticsCard());
-      return;
-    }
-    const bar = el('div', 'pow-meter pow-meter-cap');
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', view.capBar.label);
-    bar.setAttribute('aria-valuemin', '0');
-    bar.setAttribute('aria-valuemax', '100');
-    bar.setAttribute('aria-valuenow', String(view.capBar.pct));
-    const fill = el('div', 'pow-meter-fill');
-    fill.style.setProperty('--fill', `${view.capBar.pct}%`);
-    bar.appendChild(fill);
-    put(
-      this.body,
-      el('p', 'pow-bestiary-count', view.slots),
-      el('p', 'pow-bestiary-count', view.cap),
-      bar,
-    );
-    if (view.capBar.text) put(this.body, el('p', 'pow-bestiary-count', view.capBar.text));
-    if (this.draft) {
-      const draft = this.draft;
-      const card = view.cards.find((c) => c.id === draft.worker);
-      const choices = choicesFor(state, who, draft.worker);
-      const list = el('ul', 'pow-list');
-      const sel = draft.activity ? choices.find((c) => c.activity === draft.activity) : undefined;
-      put(
-        this.body,
-        el(
-          'p',
-          'pow-bestiary-count',
-          `${card?.name ?? ''}: ${sel ? RT.choosePlace : RT.chooseWork}`,
-        ),
-      );
-      if (sel) {
-        for (const p of sel.places)
-          put(
-            list,
-            put(
-              el('li', ''),
-              button(p.label, `place-${p.place}`, () => {
-                this.deps.send({
-                  type: 'work',
-                  op: 'assign',
-                  worker: draft.worker,
-                  activity: sel.activity,
-                  place: p.place,
-                });
-                this.draft = null;
-                this.render(true);
-              }),
-            ),
-          );
-      } else {
-        for (const c of choices) {
-          const li = el('li', '');
-          if (c.missing === null) {
-            put(
-              li,
-              button(c.label, `act-${c.activity}`, () => {
-                this.draft = { worker: draft.worker, activity: c.activity };
-                this.render(true);
-              }),
-            );
-          } else {
-            const b = el('button', 'pow-button', c.label);
-            b.type = 'button';
-            b.disabled = true;
-            put(li, b, el('span', 'pow-bestiary-count', ` ${c.missing}`));
-          }
-          list.appendChild(li);
-        }
-      }
-      put(
-        this.body,
-        list,
-        button(RT.back, 'back', () => {
-          this.draft = sel ? { worker: draft.worker } : null;
-          this.render(true);
-        }),
-      );
-      return;
-    }
-    for (const c of view.cards) {
-      const box = el('section', 'pow-card');
-      put(box, el('h3', 'pow-card-title', `${c.name}, ${c.kind}. ${c.level}`));
-      if (c.clerk) put(box, el('p', 'pow-bestiary-count', RT.clerk));
-      else if (c.routine)
-        put(
-          box,
-          el('p', '', `${c.routine.what} at ${c.routine.where}.`),
-          el('p', 'pow-bestiary-count', c.routine.perHour),
-          el('p', 'pow-bestiary-count', c.routine.status),
-        );
-      else put(box, el('p', 'pow-bestiary-count', RT.idle));
-      if (c.paid) put(box, el('p', 'pow-bestiary-count', c.paid));
-      if (!c.clerk) {
-        if (c.routine) {
-          const rid = c.routine.id;
-          put(
-            box,
-            button(RT.unassign, `stop-${c.id}`, () =>
-              this.deps.send({ type: 'work', op: 'unassign', routine: rid }),
-            ),
-          );
-        } else
-          put(
-            box,
-            button(RT.assign, `assign-${c.id}`, () => {
-              this.draft = { worker: c.id };
-              this.render(true);
-            }),
-          );
-        if (c.canPay)
-          put(
-            box,
-            button(RT.pay, `pay-${c.id}`, () =>
-              this.deps.send({ type: 'work', op: 'pay', worker: c.id, days: 7 }),
-            ),
-          );
-        if (c.upgrade)
-          put(
-            box,
-            button(`${RT.upgrade}: ${c.upgrade}`, `up-${c.id}`, () =>
-              this.deps.send({ type: 'work', op: 'upgrade', worker: c.id }),
-            ),
-          );
-      }
-      put(this.body, box);
-    }
-    const g = golem();
-    if (g) put(this.body, g);
-    put(this.body, this.tacticsCard());
+      lastAwayMs: this.deps.lastAwayMs,
+      redraw: this.host.redraw,
+    }));
   }
 
   // ---- Chronicle ----
@@ -854,7 +649,6 @@ export class MenuSheet {
    */
   /** The Social tab: the friend list (M5-06), then the rankings (M5-09). */
   private renderSocial(): void {
-    put(this.body, header(S.tabs.social));
     // The calendar of world events, with countdowns (M5-11).
     const { state } = this.deps.read();
     const cal = calendarOf(state);
@@ -903,407 +697,19 @@ export class MenuSheet {
     this.body.appendChild(this.rankings.root);
   }
 
-  private renderChronicle(): void {
-    const { state, who } = this.deps.read();
-    const now = underWay(state, who);
-    const done = finished(state, who);
-    const recipes = knownRecipes(state, who);
-    const lines = chronicleLines(state, who);
-    const bestiary = bestiaryView(state, who);
-    const fishes = fishView(state);
-    put(this.body, header(S.tabs.chronicle), el('p', 'pow-cal-date', dateLine(state.worldTick)));
-    const nUnder = now.requests.length + now.trials.length;
-    const nDone = done.requests.length + done.trials.length;
-    if (
-      nUnder +
-        nDone +
-        recipes.length +
-        lines.length +
-        bestiary.rows.length +
-        fishes.rows.length +
-        heartsView(state).rows.length +
-        companionsView(state).rows.length +
-        Number(homesteadView(state, who).show) +
-        Number(fairView(state, who).show) +
-        Number(songsView(state, who).show) ===
-      0
-    ) {
-      put(this.body, emptyState(S.chronicleEmpty));
-      return;
-    }
-    if (nUnder > 0) {
-      const ul = el('ul', 'pow-skills');
-      for (const r of now.requests) ul.appendChild(this.requestRow(r));
-      for (const t of now.trials) ul.appendChild(this.trialRow(t));
-      const sec = this.sec('journal-under', S.journal.underWay, nUnder, ul);
-      sec.dataset.key = 'requests';
-      sec.classList.add('pow-requests');
-      this.body.appendChild(sec);
-    }
-    if (nDone > 0) {
-      const rows = [...done.requests, ...done.trials].map((f) =>
-        row({
-          key: `done-${f.kind}-${f.key}`,
-          name: f.title,
-          state: f.state,
-          onOpen: () => this.openSheet(f.kind, f.key, `done-${f.kind}-${f.key}`),
-        }),
-      );
-      const sec = this.secWith('journal-done', S.journal.finished, nDone, false, ...rows);
-      sec.classList.add('pow-finished');
-      this.body.appendChild(sec);
-    }
-    if (recipes.length > 0) {
-      const n = recipes.reduce((a, g) => a + g.rows.length, 0);
-      const kids: HTMLElement[] = [];
-      const recipeRow = (r: (typeof recipes)[number]['rows'][number]): HTMLElement =>
-        row({
-          key: `recipe-${r.id}`,
-          name: r.name,
-          state: r.ingredients,
-          icon: r.icon ? this.icon(r.icon) : null,
-          onOpen: () => undefined,
-        });
-      for (const g of recipes) {
-        kids.push(el('h5', 'pow-recipe-craft', g.label));
-        if (!g.tiers) {
-          for (const r of g.rows) kids.push(recipeRow(r));
-          continue;
-        }
-        // Cooking (M6-04): by tier, each with a row of silhouettes for the dishes still to find.
-        for (const t of g.tiers) {
-          kids.push(el('h6', 'pow-recipe-tier', t.label));
-          for (const r of t.rows) kids.push(recipeRow(r));
-          if (t.unknown > 0) {
-            const p = el('p', 'pow-recipe-unknown');
-            p.setAttribute('aria-label', S.journal.cookUnknown.replace('{n}', String(t.unknown)));
-            put(
-              p,
-              el('span', 'pow-recipe-silhouettes', '\u25A0'.repeat(t.unknown)),
-              el(
-                'span',
-                'pow-recipe-unknown-n',
-                S.journal.cookUnknown.replace('{n}', String(t.unknown)),
-              ),
-            );
-            kids.push(p);
-          }
-        }
-      }
-      this.body.appendChild(this.secWith('journal-recipes', S.journal.recipes, n, false, ...kids));
-    }
-    if (bestiary.rows.length > 0) {
-      put(this.body, header(S.bestiary.title), el('p', 'pow-bestiary-count', bestiary.count));
-      const ul = el('ul', 'pow-bestiary');
-      for (const r of bestiary.rows) {
-        const li = el('li', 'pow-bestiary-row');
-        const pic = el('canvas', 'pow-bestiary-pic');
-        pic.setAttribute('aria-hidden', 'true');
-        this.deps.drawCreature?.(pic, r.sprite);
-        // Whole-pixel scale, like every other sprite in the Menu.
-        pic.style.width = `calc(var(--px) * ${pic.width})`;
-        pic.style.height = `calc(var(--px) * ${pic.height})`;
-        const text = el('div', 'pow-bestiary-text');
-        put(
-          text,
-          el('span', 'pow-bestiary-name', r.name),
-          el('span', 'pow-bestiary-line', r.kills),
-          ...(r.befriended ? [el('span', 'pow-bestiary-line', S.bestiary.befriended)] : []),
-          el('span', 'pow-bestiary-line', r.temperament),
-        );
-        put(li, this.deps.drawCreature ? pic : null, text);
-        put(ul, li);
-      }
-      put(this.body, ul);
-    }
-    if (fishes.rows.length > 0) {
-      put(this.body, header(FISH_STRINGS.title), el('p', 'pow-bestiary-count', fishes.count));
-      const ul = el('ul', 'pow-fish-records');
-      for (const r of fishes.rows) {
-        const li = el('li', 'pow-fish-row');
-        put(
-          li,
-          this.icon(r.icon),
-          el('span', 'pow-fish-name', r.name),
-          el('span', 'pow-fish-line', r.line),
-        );
-        put(ul, li);
-      }
-      put(this.body, ul);
-    }
-    const hv = heartsView(state);
-    if (hv.rows.length > 0) {
-      const ul = el('ul', 'pow-hearts');
-      for (const r of hv.rows) {
-        const li = el('li', 'pow-hearts-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', r.name),
-          el(
-            'span',
-            'pow-hearts-count',
-            r.helpReady ? `${r.label}. ${HEART_STRINGS.helpReady}` : r.label,
-          ),
-          el('span', 'pow-hearts-next', r.next),
-        );
-        put(ul, li);
-      }
-      const info = el(
-        'p',
-        'pow-bestiary-count',
-        hv.partner ? HEART_STRINGS.partner.replace('{name}', hv.partner) : HEART_STRINGS.noPartner,
-      );
-      put(this.body, header(HEART_STRINGS.title), info, ul);
-      if (hv.basket > 0 && hv.partner) {
-        const b = el('button', 'pow-button', HEART_STRINGS.collect);
-        b.type = 'button';
-        b.addEventListener('click', () => this.deps.send({ type: 'heart', op: 'basket' }));
-        put(
-          this.body,
-          el(
-            'p',
-            'pow-bestiary-count',
-            HEART_STRINGS.basket.replace('{name}', hv.partner).replace('{n}', String(hv.basket)),
-          ),
-          b,
-        );
-      }
-    }
-    const cv = companionsView(state);
-    if (cv.rows.length > 0) {
-      const ul = el('ul', 'pow-companions');
-      for (const r of cv.rows) {
-        const li = el('li', 'pow-companion-row');
-        const btn = (
-          label: string,
-          key: string,
-          msg: Parameters<typeof this.deps.send>[0],
-        ): HTMLElement => {
-          const b = el('button', 'pow-button', label);
-          (b as HTMLButtonElement).type = 'button';
-          b.dataset.key = `${key}-${r.id}`;
-          b.addEventListener('click', () => this.deps.send(msg));
-          return b;
-        };
-        put(
-          li,
-          el('span', 'pow-hearts-name', `${r.name} (${r.species})`),
-          el(
-            'span',
-            'pow-hearts-count',
-            `${r.label}. ${r.out ? TAMING_STRINGS.out : TAMING_STRINGS.stable}`,
-          ),
-          el('span', 'pow-hearts-next', r.roleLine),
-        );
-        const row = el('div', 'pow-companion-buttons');
-        put(
-          row,
-          r.out
-            ? btn(TAMING_STRINGS.away, 'away', { type: 'companion', op: 'away' })
-            : btn(TAMING_STRINGS.bring, 'out', { type: 'companion', op: 'out', id: r.id }),
-        );
-        if (r.canRide)
-          put(
-            row,
-            r.mounted
-              ? btn(TAMING_STRINGS.dismount, 'dismount', { type: 'companion', op: 'dismount' })
-              : btn(TAMING_STRINGS.mount, 'mount', { type: 'companion', op: 'mount' }),
-          );
-        if (r.roles.length > 1)
-          for (const ro of r.roles)
-            if (!ro.on)
-              put(
-                row,
-                btn(ro.label, `role-${ro.role}`, {
-                  type: 'companion',
-                  op: 'role',
-                  id: r.id,
-                  role: ro.role,
-                }),
-              );
-        const rn = el('button', 'pow-button', TAMING_STRINGS.rename);
-        rn.type = 'button';
-        rn.dataset.key = `rename-${r.id}`;
-        rn.addEventListener('click', () => {
-          li.replaceChildren();
-          const form = el('form', 'pow-map-form');
-          const input = el('input', 'pow-map-input');
-          input.type = 'text';
-          input.maxLength = TAMING.nameMax;
-          input.value = r.name;
-          input.autocomplete = 'off';
-          input.setAttribute('aria-label', TAMING_STRINGS.nameHint);
-          // Keys typed here never reach the game.
-          input.addEventListener('keydown', (e) => e.stopPropagation());
-          const ok = el('button', 'pow-button', TAMING_STRINGS.rename);
-          ok.type = 'submit';
-          ok.dataset.key = `rename-ok-${r.id}`;
-          form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = input.value.trim();
-            if (!validCompanionName(name)) return;
-            this.deps.send({ type: 'companion', op: 'name', id: r.id, name });
-          });
-          put(form, input, ok);
-          li.appendChild(form);
-          input.focus();
-        });
-        put(row, rn);
-        put(li, row);
-        put(ul, li);
-      }
-      put(this.body, header(TAMING_STRINGS.title), ul);
-    }
-    const hsv = homesteadView(state, who);
-    if (hsv.show) {
-      const wrap = el('div', 'pow-homestead');
-      put(wrap, el('p', 'pow-bestiary-count', HOME_S.intro));
-      put(
-        wrap,
-        el(
-          'p',
-          'pow-hearts-next',
-          hsv.onLand && hsv.ahead
-            ? HOME_S.here.replace('{x}', String(hsv.ahead.x)).replace('{y}', String(hsv.ahead.y))
-            : HOME_S.offLand,
-        ),
-      );
-      const ul = el('ul', 'pow-companions');
-      for (const r of hsv.built) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', r.label),
-          el('span', 'pow-hearts-count', HOME_S.tier.replace('{n}', String(r.tier))),
-        );
-        if (r.raiseCost) {
-          put(li, el('span', 'pow-hearts-next', r.raiseCost));
-          const b = el('button', 'pow-button', r.raiseLabel);
-          b.type = 'button';
-          b.dataset.key = `raise-${r.id}`;
-          b.addEventListener('click', () =>
-            this.deps.send({ type: 'homestead', op: 'upgrade', id: r.id }),
-          );
-          put(li, b);
-        } else put(li, el('span', 'pow-hearts-next', r.raiseLabel));
-        put(ul, li);
-      }
-      for (const o of hsv.options) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', o.label),
-          el('span', 'pow-hearts-count', o.have),
-          el('span', 'pow-hearts-next', o.cost),
-        );
-        const b = el('button', 'pow-button', HOME_S.build);
-        b.type = 'button';
-        b.dataset.key = `build-${o.kind}${o.station ? `-${o.station}` : ''}`;
-        b.title = o.why ? (HOME_S.denied[o.why] ?? '') : '';
-        b.addEventListener('click', () => {
-          if (hsv.ahead)
-            this.deps.send({
-              type: 'homestead',
-              op: 'build',
-              kind: o.kind,
-              x: hsv.ahead.x,
-              y: hsv.ahead.y,
-              ...(o.station ? { station: o.station } : {}),
-            });
-        });
-        put(li, b);
-        put(ul, li);
-      }
-      put(this.body, header(HOME_S.title), wrap, ul);
-    }
-    const fv = fairView(state, who);
-    if (fv.show) {
-      const wrap = el('div', 'pow-fair');
-      put(
-        wrap,
-        el('p', 'pow-bestiary-count', FAIR_S.tabs.tokens.replace('{n}', String(fv.tokens))),
-      );
-      if (fv.ribbons.length > 0)
-        put(wrap, el('p', 'pow-hearts-next', `${FAIR_S.ribbonsHeading}: ${fv.ribbons.join(', ')}`));
-      const ul = el('ul', 'pow-companions');
-      for (const r of fv.contests) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', r.name),
-          el('span', 'pow-hearts-count', r.status),
-          el('span', 'pow-hearts-next', r.desc),
-        );
-        for (const o of r.options) {
-          const b = el('button', 'pow-button', o.label);
-          b.type = 'button';
-          b.dataset.key = `enter-${r.contest}`;
-          b.addEventListener('click', () => this.deps.send(o.command));
-          put(li, b);
-        }
-        put(ul, li);
-      }
-      const stall = el('ul', 'pow-companions');
-      for (const g of fv.goods) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', g.name),
-          el('span', 'pow-hearts-count', g.cost),
-          el('span', 'pow-hearts-next', g.left),
-        );
-        const b = el('button', 'pow-button', FAIR_S.stall.buy);
-        b.type = 'button';
-        b.dataset.key = `buy-${g.id}`;
-        b.title = g.why ? (FAIR_S.denied[g.why] ?? '') : '';
-        b.addEventListener('click', () => this.deps.send({ type: 'fair', op: 'buy', good: g.id }));
-        put(li, b);
-        put(stall, li);
-      }
-      put(this.body, header(FAIR_S.title), wrap, ul, header(FAIR_S.stall.heading), stall);
-    }
-    const sv = songsView(state, who);
-    if (sv.show) {
-      const ul = el('ul', 'pow-companions');
-      for (const r of sv.rows) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', r.name),
-          el('span', 'pow-hearts-count', r.played),
-          el('span', 'pow-hearts-next', `${r.desc} ${r.need}`),
-        );
-        const b = el('button', 'pow-button', FAIR_S.perform.play);
-        b.type = 'button';
-        b.dataset.key = `play-${r.id}`;
-        b.title = r.why ? (FAIR_S.denied[r.why] ?? '') : '';
-        b.addEventListener('click', () =>
-          this.deps.send({ type: 'perform', op: 'start', song: r.id }),
-        );
-        put(li, b);
-        put(ul, li);
-      }
-      put(this.body, header(FAIR_S.perform.heading), ul);
-    }
-    if (lines.length > 0) {
-      const ul = el('ul', 'pow-chronicle');
-      for (const t of lines) put(ul, el('li', 'pow-chronicle-line', t));
-      put(this.body, header(S.journal.story), ul);
-    }
-  }
-
   // ---- Map ----
 
   private renderMap(): void {
     const m = this.deps.map;
     if (!m) {
-      put(this.body, header(S.tabs.map), emptyState(MAP_STRINGS.placesNone));
+      put(this.body, emptyState(MAP_STRINGS.placesNone));
       return;
     }
     this.mapPane ??= new MapPane({
       ...m,
       read: this.deps.read,
       send: this.deps.send,
+      settings: this.deps.settings,
     });
     this.body.appendChild(this.mapPane.root);
     this.mapPane.update();
@@ -1314,59 +720,12 @@ export class MenuSheet {
   private renderCharacter(): void {
     const { state, who } = this.deps.read();
     const v = characterView(state, who);
-    const rest = canRestOutdoors(state, who);
-    put(
-      this.body,
-      header(
-        S.tabs.character,
-        rest
-          ? [
-              {
-                kind: 'button',
-                label: S.sleepHere,
-                key: 'sleep-here',
-                onClick: () => this.deps.send({ type: 'sleep' }),
-              },
-            ]
-          : [],
-      ),
-    );
-
-    // The doll at 2x in the center with its gear slots around it: armor to the left, hands and
-    // accessory to the right. Tapping a worn piece takes it off, and the doll changes at once.
-    const doll = el('div', 'pow-doll');
-    const av = el('canvas', 'pow-avatar');
-    av.width = 24;
-    av.height = 32;
-    av.setAttribute('role', 'img');
-    av.setAttribute('aria-label', S.avatarAlt);
-    this.deps.drawAvatar(av);
-    const left = el('ul', 'pow-doll-col');
-    left.setAttribute('aria-label', S.gear);
-    const right = el('ul', 'pow-doll-col');
-    for (const g of v.gear) {
-      const li = el('li', 'pow-gear-slot');
-      if (g.item) {
-        const b = el('button', 'pow-gear-btn');
-        b.type = 'button';
-        b.dataset.key = `gear-${g.slot}`;
-        b.setAttribute('aria-label', `${g.label}: ${g.itemName}. ${S.unequipHint}`);
-        put(
-          b,
-          this.icon(g.icon),
-          el('span', 'pow-gear-label', g.label),
-          el('span', 'pow-gear-item', g.itemName ?? ''),
-        );
-        b.addEventListener('click', () => this.deps.send({ type: 'unequip', slot: g.slot }));
-        li.appendChild(b);
-      } else {
-        li.classList.add('pow-empty');
-        put(li, el('span', 'pow-gear-label', g.label), el('span', 'pow-gear-item', S.slotEmpty));
-      }
-      (['head', 'body', 'legs'].includes(g.slot) ? left : right).appendChild(li);
-    }
-    put(doll, left, av, right);
-    this.body.appendChild(doll);
+    if (canRestOutdoors(state, who))
+      put(
+        this.body,
+        button(S.sleepHere, 'sleep-here', () => this.deps.send({ type: 'sleep' })),
+      );
+    for (const n of gearPane(this.host)) this.body.appendChild(n);
     if (v.honor)
       this.body.appendChild(
         el('p', 'pow-char-honor', PIT_STRINGS.honorLine.replace('{honor}', v.honor)),
@@ -1394,32 +753,13 @@ export class MenuSheet {
     }
     put(this.body, pools, el('p', 'pow-coin', `${S.coin}: ${v.coin}`));
 
-    // Worn Paths as chips, then the two loadouts side by side.
+    // Worn Paths as chips. The loadouts live on the Skills tab, with the buttons they fill.
     const worn = v.paths.filter((p) => p.worn);
     if (worn.length > 0) {
-      const chips = el('ul', 'pow-chips');
-      chips.setAttribute('aria-label', S.pathsTitle);
-      for (const p of worn) put(chips, el('li', 'pow-chip', p.name));
-      this.body.appendChild(chips);
-    }
-    if (v.loadouts.length > 0) {
-      const wrap = el('div', 'pow-loadouts');
-      for (const l of v.loadouts) {
-        const card = el('section', l.active ? 'pow-loadout is-active' : 'pow-loadout');
-        card.setAttribute('aria-label', fill(S.parts.loadout, { n: l.n }));
-        put(
-          card,
-          el('h4', 'pow-part-section-title', fill(S.parts.loadout, { n: l.n })),
-          l.active ? el('span', 'pow-part-tag', S.parts.loadoutActive) : null,
-        );
-        const ul = el('ul', 'pow-loadout-slots');
-        l.slots.forEach((name, i) =>
-          put(ul, el('li', undefined, `${i + 2}: ${name ?? S.parts.loadoutEmpty}`)),
-        );
-        card.appendChild(ul);
-        wrap.appendChild(card);
-      }
-      this.body.appendChild(wrap);
+      const list = el('ul', 'pow-chips');
+      list.setAttribute('aria-label', S.pathsTitle);
+      for (const p of worn) put(list, el('li', 'pow-chip', p.name));
+      this.body.appendChild(list);
     }
     this.body.appendChild(
       this.sec(
@@ -1429,91 +769,6 @@ export class MenuSheet {
         v.paths.length === 0 ? emptyState(S.parts.pathsEmpty) : this.pathsList(v.paths),
       ),
     );
-  }
-
-  /**
-   * One request under way, in the asker's words, with per way which steps are done. It never
-   * shows a place. A request with one way of one step that only repeats its title draws no step
-   * line: its count sits at the right of the title (POW-M4-22B, G10).
-   */
-  private requestRow(r: RequestView): HTMLElement {
-    const li = el('li', `pow-journal-row pow-request pow-request-${r.state}`);
-    li.dataset.request = r.id;
-    const only = r.ways.length === 1 && r.ways[0]?.steps.length === 1 ? r.ways[0].steps[0] : null;
-    const merged = only !== null && only !== undefined && only.text === r.title;
-    const head = el('div', 'pow-tech-head');
-    put(head, el('span', 'pow-skill-name', r.title));
-    const tag =
-      r.state === 'ready' ? (RS['request.log.ready'] as string) : merged ? only.status : '';
-    if (tag) head.appendChild(el('span', 'pow-skill-rank', tag));
-    const pin = el(
-      'button',
-      'pow-button pow-pin-small',
-      r.pinned ? (RS['request.log.unpin'] as string) : (RS['request.log.pin'] as string),
-    );
-    pin.type = 'button';
-    pin.dataset.key = `pin-${r.id}`;
-    pin.setAttribute('aria-pressed', String(r.pinned));
-    pin.addEventListener('click', () =>
-      this.deps.send({ type: 'pinRequest', id: r.pinned ? null : r.id }),
-    );
-    head.appendChild(pin);
-    li.appendChild(head);
-    if (r.thread) li.appendChild(el('p', 'pow-hint pow-request-thread', r.thread));
-    li.appendChild(el('p', 'pow-request-ask', r.ask));
-    if (r.ways.length > 1) li.appendChild(el('p', 'pow-hint', RS['request.log.any'] as string));
-    if (!merged)
-      for (const w of r.ways) {
-        const way = el('ul', 'pow-request-way');
-        way.setAttribute('aria-label', w.label);
-        for (const st of w.steps) {
-          const stepRow = el(
-            'li',
-            st.status === RS['request.step.done'] ? 'pow-step pow-step-done' : 'pow-step',
-          );
-          stepRow.textContent = st.status ? `${st.text} (${st.status})` : st.text;
-          way.appendChild(stepRow);
-        }
-        li.appendChild(way);
-      }
-    li.appendChild(el('p', 'pow-hint', r.reward));
-    if (r.drop !== 'no') li.appendChild(this.dropControl(r));
-    return li;
-  }
-
-  /**
-   * Giving a request up: a first tap asks, a second does it. When what was handed over is not in
-   * the bag, the line says so in place of the button.
-   */
-  private dropControl(r: RequestView): HTMLElement {
-    if (r.drop !== 'yes') return el('p', 'pow-hint', r.drop);
-    const armed = this.dropArmed === r.id;
-    const b = el(
-      'button',
-      'pow-button pow-drop-request',
-      RS[armed ? 'request.log.dropSure' : 'request.log.drop'] as string,
-    );
-    b.type = 'button';
-    b.dataset.key = `drop-${r.id}`;
-    b.addEventListener('click', () => {
-      this.dropArmed = armed ? '' : r.id;
-      if (armed) this.deps.send({ type: 'dropRequest', id: r.id });
-      this.render(true);
-    });
-    return b;
-  }
-
-  /** The Trial under way, as a journal row. */
-  private trialRow(r: TrialLogRow): HTMLElement {
-    const li = el('li', 'pow-journal-row pow-skill');
-    li.setAttribute('aria-label', r.label);
-    put(
-      li,
-      el('span', 'pow-skill-name', `${r.skill}, ${r.giver}`),
-      el('span', 'pow-skill-rank', fill(S.trialProgress, { n: r.n, count: r.count })),
-      el('p', 'pow-hint', r.intro),
-    );
-    return li;
   }
 
   /** The Paths list. Hidden Paths are not in the model until earned. */
@@ -1534,39 +789,9 @@ export class MenuSheet {
     return ul;
   }
 
-  // ---- Skills ----
-
-  private renderSkills(): void {
-    const { state, who } = this.deps.read();
-    const fams = skillsView(state, who);
-    put(this.body, header(S.tabs.skills));
-    if (fams.length === 0) {
-      this.body.appendChild(emptyState(S.skillsEmpty));
-      return;
-    }
-    for (const fam of fams) {
-      const rows = fam.rows.map((r) =>
-        row({
-          key: `skill-${r.id}`,
-          name: r.name,
-          state: `${r.mastery} ${r.points}`,
-          label: r.label,
-          progress: r.progressPct,
-          badge: r.trial !== null,
-          onOpen: () => this.openSheet('skill', r.id, `skill-${r.id}`),
-        }),
-      );
-      this.body.appendChild(this.sec(`family-${fam.family}`, fam.label, rows.length, ...rows));
-    }
-  }
-
   // ---- The detail sheet: one level below a tab, never a sheet over a sheet ----
 
-  private openSheet(
-    kind: 'skill' | 'item' | 'request' | 'trial',
-    id: string,
-    opener: string,
-  ): void {
+  private openSheet(kind: SheetKind, id: string, opener: string): void {
     if (this.detail) return;
     this.detail = { kind, id, opener };
     this.pushHistory();
@@ -1596,17 +821,30 @@ export class MenuSheet {
     this.detailSig = '';
   }
 
+  private sheetSpec(kind: SheetKind, id: string): SheetSpec | null {
+    switch (kind) {
+      case 'skill':
+        return skillSheet(this.host, id);
+      case 'button':
+        return buttonSheet(this.host, id);
+      case 'gear':
+        return gearSheet(this.host, id);
+      case 'item':
+        return itemSheet(this.host, Number(id));
+      case 'ask':
+        return this.chronicle().askSheet(id);
+      case 'recipe':
+        return recipeSheet(this.host, id);
+      default:
+        return journalSheet(this.host, kind, id);
+    }
+  }
+
   /** Builds the sheet from the view models. Rebuilds only when what it shows has changed. */
   private mountSheet(first: boolean): void {
     if (!this.detail) return;
-    const { state, who } = this.deps.read();
     const { kind, id } = this.detail;
-    const spec =
-      kind === 'skill'
-        ? this.skillSheet(state, who, id)
-        : kind === 'item'
-          ? this.itemSheet(state, who, Number(id))
-          : this.journalSheet(state, who, kind, id);
+    const spec = this.sheetSpec(kind, id);
     if (!spec) {
       this.closeSheet();
       return;
@@ -1617,20 +855,26 @@ export class MenuSheet {
       active instanceof HTMLElement && this.detailEl?.contains(active)
         ? active.dataset.key
         : undefined;
+    const top = this.detailEl?.querySelector('.pow-part-sheet-body')?.scrollTop ?? 0;
+    const again = this.detailEl !== null;
     this.removeSheet();
     this.detailSig = spec.sig;
     const ds = detailSheet({ ...spec.parts, onClose: () => this.closeSheet() });
+    // A sheet drawn afresh stays put: it does not slide up again, nor lose its place.
+    if (again) ds.el.classList.add('pow-still');
     this.detailEl = ds.el;
     // Over the tab, above the tab bar, so the other tabs stay one tap away.
     ds.el.style.bottom = `${Math.max(0, Math.round(this.sheet.getBoundingClientRect().bottom - this.bar.getBoundingClientRect().top))}px`;
     this.sheet.appendChild(ds.el);
+    const inner = ds.el.querySelector('.pow-part-sheet-body');
+    if (inner) inner.scrollTop = top;
     this.swipeToClose(ds.el);
-    const again = focusKey
+    const back = focusKey
       ? Array.from(ds.el.querySelectorAll<HTMLElement>('[data-key]')).find(
           (n) => n.dataset.key === focusKey,
         )
       : undefined;
-    (again ?? ds.title).focus();
+    (back ?? ds.title).focus({ preventScroll: true });
   }
 
   /** A swipe down on the sheet's grip or header closes it (Back and Escape do too). */
@@ -1660,312 +904,17 @@ export class MenuSheet {
     }
   }
 
-  private skillSheet(
-    state: SimState,
-    who: number,
-    id: string,
-  ): { sig: string; parts: Omit<Parameters<typeof detailSheet>[0], 'onClose'> } | null {
-    const r: SkillRowView | undefined = skillsView(state, who)
-      .flatMap((f) => f.rows)
-      .find((x) => x.id === id);
-    if (!r) return null;
-    const techs = techniquesView(state, who).groups.find((g) => g.skill === id);
-    const extra: (HTMLElement | null)[] = [];
-    const bar = el('div', 'pow-meter pow-meter-skill');
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', `${r.name}: ${S.nextPoint}`);
-    bar.setAttribute('aria-valuemin', '0');
-    bar.setAttribute('aria-valuemax', '100');
-    bar.setAttribute('aria-valuenow', String(r.progressPct));
-    const f = el('div', 'pow-meter-fill');
-    f.style.setProperty('--fill', `${r.progressPct}%`);
-    bar.appendChild(f);
-    extra.push(bar);
-    extra.push(
-      el(
-        'p',
-        'pow-part-sheet-desc',
-        r.xp ? fill(S.parts.xpToNext, { have: r.xp.have, cost: r.xp.cost }) : S.parts.topRank,
-      ),
-    );
-    if (r.trial)
-      extra.push(el('p', 'pow-hint', r.trial === 'offered' ? S.trialOffered : S.trialReady));
-    if (r.trialHint) extra.push(el('p', 'pow-hint', r.trialHint));
-    if (r.sealed.length > 0) {
-      const seals = el('p', 'pow-seals');
-      for (const th of r.sealed) {
-        const s = el('span', 'pow-seal', S.trialSeal);
-        s.title = `${S.trialPassed}: ${th}`;
-        s.setAttribute('role', 'img');
-        s.setAttribute('aria-label', `${S.trialPassed}: ${th}`);
-        seals.appendChild(s);
-      }
-      extra.push(seals);
-    }
-    if (techs) {
-      const ul = el('ul', 'pow-skills');
-      for (const t of techs.rows) {
-        const li = el('li', 'pow-tech');
-        const head = el('div', 'pow-tech-head');
-        put(head, this.icon(t.icon), el('span', 'pow-skill-name', t.name));
-        li.appendChild(head);
-        // Where it comes from: "Known", "Insight 18 of 30", "Someone in Hearthford teaches this".
-        li.appendChild(el('p', 'pow-hint', t.known ? t.desc : (t.need ?? '')));
-        if (t.known && t.kind === 'passive') li.appendChild(el('p', 'pow-hint', S.techPassive));
-        if (t.known && t.kind === 'active') {
-          const slots = el('div', 'pow-tech-slots');
-          for (const n of [2, 3, 4]) {
-            const here = t.slot === n - 1;
-            const b = el(
-              'button',
-              here ? 'pow-button pow-tech-slot is-on' : 'pow-button pow-tech-slot',
-              String(n),
-            );
-            b.type = 'button';
-            b.dataset.key = `tech-${t.id}-${n}`;
-            b.setAttribute('aria-pressed', String(here));
-            b.setAttribute(
-              'aria-label',
-              here ? fill(S.techClear, { name: t.name, n }) : fill(S.techPut, { name: t.name, n }),
-            );
-            b.addEventListener('click', () =>
-              this.deps.send({ type: 'assign', slot: n - 1, technique: here ? null : t.id }),
-            );
-            slots.appendChild(b);
-          }
-          li.appendChild(slots);
-        }
-        ul.appendChild(li);
-      }
-      extra.push(
-        el(
-          'h4',
-          'pow-h',
-          `${S.parts.techniques}: ${fill(S.techniquesLoadout, { n: techs ? techniquesView(state, who).active : 1 })}`,
-        ),
-      );
-      extra.push(el('p', 'pow-hint', S.techniquesHint));
-      extra.push(ul);
-    }
-    return {
-      sig: JSON.stringify([r, techs]),
-      parts: { title: r.name, lines: [`${r.mastery} ${r.points}`], extra },
-    };
-  }
-
-  /** The sheet for a finished request or a passed Trial: the asker's words, and the reward. */
-  private journalSheet(
-    state: SimState,
-    who: number,
-    kind: 'request' | 'trial',
-    id: string,
-  ): { sig: string; parts: Omit<Parameters<typeof detailSheet>[0], 'onClose'> } | null {
-    const v = finished(state, who);
-    const f = (kind === 'request' ? v.requests : v.trials).find((x) => x.key === id);
-    if (!f) return null;
-    return {
-      sig: JSON.stringify(f),
-      parts: {
-        title: f.title,
-        desc: f.desc,
-        lines: f.state ? [f.state] : [],
-        extra: f.reward ? [el('p', 'pow-hint', f.reward)] : [],
-      },
-    };
-  }
-
-  private itemSheet(
-    state: SimState,
-    who: number,
-    slot: number,
-  ): { sig: string; parts: Omit<Parameters<typeof detailSheet>[0], 'onClose'> } | null {
-    const d = itemDetail(state, who, slot);
-    if (!d) return null;
-    const inv = state.entities.comps.inventory[who]?.slots[slot];
-    const icon = inv ? this.icon(ITEMS[inv.item]?.icon ?? null, 'pow-icon pow-icon-big') : null;
-    const pinned = !!inv && this.deps.settings.get().quickItems.includes(inv.item);
-    const actions: SheetAction[] = d.actions.map((a) =>
-      a === 'quick'
-        ? {
-            label: pinned ? S.quickUnpin : S.actions.quick,
-            key: `act-${a}`,
-            onClick: () => {
-              if (!inv) return;
-              const st = this.deps.settings.get();
-              this.deps.settings.set(togglePin(st, inv.item));
-              this.closeSheet();
-            },
-          }
-        : a === 'drop' || a === 'trash'
-          ? {
-              label: S.actions[a],
-              key: `act-${a}`,
-              onHold: () => {
-                this.deps.send({ type: a, slot });
-                this.closeSheet();
-              },
-            }
-          : {
-              label: a === 'use' ? d.useLabel : S.actions[a],
-              key: `act-${a}`,
-              primary: true,
-              onClick: () =>
-                this.deps.send(
-                  a === 'tame' ? { type: 'tame', op: 'begin', slot } : { type: a, slot },
-                ),
-            },
-    );
-    // The primary action sits last, on the thumb side.
-    actions.sort((x, y) => Number(x.primary === true) - Number(y.primary === true));
-    return {
-      sig: JSON.stringify([d, pinned]),
-      parts: {
-        title: d.name,
-        icon,
-        desc: d.description,
-        lines: [d.category, d.value, d.qty, ...d.lines],
-        actions,
-      },
-    };
-  }
-
-  // ---- Bag ----
-
-  private renderBag(): void {
-    const { state, who } = this.deps.read();
-    const v = bagView(state, who, { filter: this.bagFilter, sort: this.bagSort });
-    put(
-      this.body,
-      header(S.tabs.bag, [
-        {
-          kind: 'select',
-          label: S.bagFiltersLabel,
-          key: 'bag-filter',
-          value: this.bagFilter,
-          options: (Object.keys(S.bagFilters) as BagFilterId[]).map((id) => ({
-            value: id,
-            label: S.bagFilters[id],
-          })),
-          onChange: (value) => {
-            this.bagFilter = value as BagFilterId;
-            this.render(true);
-            this.body.querySelector<HTMLElement>('[data-key="bag-filter"]')?.focus();
-          },
-        },
-        {
-          kind: 'select',
-          label: S.bagSortLabel,
-          key: 'bag-sort',
-          value: this.bagSort ?? '',
-          options: [
-            { value: '', label: S.bagSlotOrder },
-            ...(Object.keys(S.bagSorts) as BagSortId[]).map((id) => ({
-              value: id,
-              label: S.bagSorts[id],
-            })),
-          ],
-          onChange: (value) => {
-            this.bagSort = (value || null) as BagSortId | null;
-            this.render(true);
-            this.body.querySelector<HTMLElement>('[data-key="bag-sort"]')?.focus();
-          },
-        },
-      ]),
-    );
-    // Inside one of the player's rooms, the room comes first (POW-M6-07).
-    this.roomPanel ??= new RoomPanel({
-      read: () => this.deps.read(),
-      send: (c) => this.deps.send(c),
-      drawIcon: (c, id) => this.deps.drawIcon(c, id),
-    });
-    if (this.roomPanel.render()) this.body.appendChild(this.roomPanel.root);
-    const quiver = this.quiverBox(state, who);
-    if (quiver) this.body.appendChild(quiver);
-    this.body.appendChild(
-      el(
-        'p',
-        'pow-bag-count',
-        `${fill(S.bagCount, { used: v.used, total: v.total })}. ${S.coin}: ${v.coin}`,
-      ),
-    );
-    if (v.used === 0) {
-      this.body.appendChild(emptyState(S.bagEmpty));
-      return;
-    }
-    const grid = el('ul', 'pow-bag-grid');
-    grid.setAttribute('aria-label', S.bagTitle);
-    for (const s of v.slots) {
-      const li = el('li', 'pow-bag-cell');
-      if (s.item) {
-        const open = this.detail?.kind === 'item' && this.detail.id === String(s.index);
-        li.appendChild(
-          gridCell({
-            key: `slot-${s.index}`,
-            label: s.label,
-            icon: this.icon(s.icon, 'pow-icon pow-icon-big'),
-            qty: s.qty,
-            glyph: s.glyph,
-            broken: s.broken,
-            pressed: open,
-            onOpen: () => this.openSheet('item', String(s.index), `slot-${s.index}`),
-          }),
-        );
-      } else {
-        li.classList.add('pow-empty');
-        li.setAttribute('aria-hidden', 'true');
-      }
-      grid.appendChild(li);
-    }
-    this.body.appendChild(grid);
-    if (v.slots.every((s) => !s.item)) this.body.appendChild(emptyState(S.bagNothingHere));
-  }
-
-  /** The quiver: arrows per tier and which tier the bow shoots (POW-M6-32). Null with no arrows and no bow. */
-  private quiverBox(state: SimState, who: number): HTMLElement | null {
-    const q = state.entities.comps.avatar[who]?.quiver;
-    const bow = state.entities.comps.combatant[who]?.weapon === 'bow';
-    if (!q && !bow) return null;
-    const n = q?.n ?? [0, 0, 0];
-    if (!bow && n[0] + n[1] + n[2] === 0) return null;
-    const Q = S.quiver;
-    const box = el('div', 'pow-quiver');
-    box.dataset.key = 'quiver';
-    put(box, el('h4', 'pow-h', Q.title));
-    const use = q ? tierInUse(q) : -1;
-    for (let t = 0; t < 3; t++)
-      put(box, el('p', 'pow-hint', `${Q.tiers[t]}: ${n[t]}${use === t ? ' *' : ''}`));
-    const pin = q?.pin ?? -1;
-    const choices: [number, string][] = [
-      [-1, Q.auto],
-      [0, Q.tiers[0] as string],
-      [1, Q.tiers[1] as string],
-      [2, Q.tiers[2] as string],
-    ];
-    for (const [t, label] of choices) {
-      const b = el('button', 'pow-button', label);
-      b.type = 'button';
-      b.dataset.key = `quiver-pin-${t}`;
-      b.setAttribute('aria-pressed', String(pin === t));
-      b.addEventListener('click', () => {
-        this.deps.send({ type: 'quiverPin', tier: t });
-        this.render(true);
-      });
-      put(box, b);
-    }
-    return box;
-  }
-
-  private roomPanel: RoomPanel | null = null;
-  private bagFilter: BagFilterId = 'all';
-  private bagSort: BagSortId | null = null;
-
   // ---- System ----
 
   private renderSystem(): void {
     const st = this.deps.settings;
     const sys = S.system;
-    put(this.body, header(S.tabs.system));
-    const box = el('div', 'pow-settings');
+    // Three short groups in place of one long list (POW-M8-29).
+    const controls = el('div', 'pow-settings');
+    const screen = el('div', 'pow-settings');
+    const more = el('div', 'pow-settings');
+    /** The group the next setting goes in. */
+    let box = controls;
 
     const scheme = el('div', 'pow-seg');
     scheme.setAttribute('role', 'radiogroup');
@@ -2025,6 +974,14 @@ export class MenuSheet {
       box.appendChild(row);
     };
     slider(
+      sys.buttonScale,
+      BUTTON_SCALE_RANGE,
+      () => st.get().buttonScale,
+      (v) => st.set({ buttonScale: v }),
+      0.1,
+    );
+    box = screen;
+    slider(
       sys.textScale,
       TEXT_SCALE_RANGE,
       () => st.get().textScale,
@@ -2036,13 +993,6 @@ export class MenuSheet {
       HUD_SCALE_RANGE,
       () => st.get().hudScale,
       (v) => st.set({ hudScale: v }),
-      0.1,
-    );
-    slider(
-      sys.buttonScale,
-      BUTTON_SCALE_RANGE,
-      () => st.get().buttonScale,
-      (v) => st.set({ buttonScale: v }),
       0.1,
     );
     slider(
@@ -2072,16 +1022,28 @@ export class MenuSheet {
       });
       box.appendChild(b);
     };
+    box = controls;
     toggle(
       sys.handedness,
       () => st.get().handedness === 'left',
       (v) => st.set({ handedness: v ? 'left' : 'right' }),
     );
     toggle(
-      sys.reducedMotion,
-      () => st.get().reducedMotion,
-      (v) => st.set({ reducedMotion: v }),
+      sys.guardToggle,
+      () => st.get().guardToggle,
+      (v) => st.set({ guardToggle: v }),
     );
+    toggle(
+      sys.haptics,
+      () => st.get().haptics,
+      (v) => st.set({ haptics: v }),
+    );
+    toggle(
+      sys.tacticsAssist,
+      () => st.get().tacticsAssist,
+      (v) => st.set({ tacticsAssist: v }),
+    );
+    box = screen;
     toggle(
       sys.minimap,
       () => st.get().minimap,
@@ -2098,20 +1060,11 @@ export class MenuSheet {
       (v) => st.set({ showNames: v }),
     );
     toggle(
-      sys.tacticsAssist,
-      () => st.get().tacticsAssist,
-      (v) => st.set({ tacticsAssist: v }),
+      sys.reducedMotion,
+      () => st.get().reducedMotion,
+      (v) => st.set({ reducedMotion: v }),
     );
-    toggle(
-      sys.haptics,
-      () => st.get().haptics,
-      (v) => st.set({ haptics: v }),
-    );
-    toggle(
-      sys.guardToggle,
-      () => st.get().guardToggle,
-      (v) => st.set({ guardToggle: v }),
-    );
+    box = more;
     toggle(
       sys.mute,
       () => st.get().muted,
@@ -2151,9 +1104,11 @@ export class MenuSheet {
       el('h4', 'pow-h', S.calendar.ahead),
       ...cal.ahead.map((l) => el('p', 'pow-hint pow-cal-ahead', l)),
     );
-    this.body.appendChild(this.sec('sys-calendar', S.calendar.heading, undefined, calBox));
     // Each group folds, and the fold is remembered.
-    this.body.appendChild(this.sec('sys-settings', sys.settings, undefined, box));
+    this.body.appendChild(this.sec('sys-screen', sys.screen, undefined, screen));
+    this.body.appendChild(this.sec('sys-controls', sys.scheme, undefined, controls));
+    this.body.appendChild(this.sec('sys-more', sys.more, undefined, more));
+    this.body.appendChild(this.sec('sys-calendar', S.calendar.heading, undefined, calBox));
     this.body.appendChild(
       this.sec('sys-save', S.title.sealLabel, undefined, createSeal(this.deps.trust())),
     );

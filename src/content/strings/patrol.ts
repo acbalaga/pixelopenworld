@@ -12,6 +12,9 @@ export const PATROL_STRINGS = {
   /** The Routines card. */
   title: 'Patrol {zone}',
   note: 'Your fighter clears {zone} for you, takes only common loot and never falls. Any key or touch stops it.',
+  /** Outside every zone: where Patrol works, and what opens it (POW-M8-29). */
+  away: 'Your fighter can clear a zone of the wild for you. Stand in one of these to start it, once its boss is settled and you have fought everything there yourself.',
+  awayZones: 'Zones: {list}.',
   start: 'Patrol here',
   stop: 'Stop Patrol',
   running: 'Patrolling {zone}.',

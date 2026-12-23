@@ -14,8 +14,14 @@ import {
   choicesFor,
   crateOf,
   golemOf,
+  idleCompanions,
+  rankGaps,
   routinesView,
 } from '../../src/ui/menu/routinesModel';
+import { TAMEABLES } from '../../src/content/taming';
+import { enlistCompanion, payHand } from '../../src/sim/automation/workers';
+import { companionCommand } from '../../src/sim/taming';
+import { today } from '../../src/sim/automation/hands';
 import { CLAIMS } from '../../src/content/world/claims';
 
 const KEY = 'gather:node.copper_vein';
@@ -46,7 +52,7 @@ describe('the Routines tab model', () => {
     startRoutine(r.s, r.me, r.worker, KEY, 'claim:quarry');
     const v = routinesView(r.s, r.me);
     expect(v.cards).toHaveLength(1);
-    expect(v.cards[0]!.routine).toMatchObject({ what: 'Copper vein', where: 'quarry' });
+    expect(v.cards[0]!.routine).toMatchObject({ what: 'Copper vein', where: 'Stonecrop shaft' });
     expect(v.cards[0]!.routine!.perHour).toMatch(/\d+ an hour/);
     expect(v.slots).toBe(R.slots.replace('{used}', '1').replace('{total}', '1'));
   });
@@ -61,6 +67,96 @@ describe('the Routines tab model', () => {
     const grey = choices.filter((c) => c.missing !== null);
     for (const g of grey) expect(g.missing!.length).toBeGreaterThan(10);
     expect(choices.some((c) => c.activity === 'farm')).toBe(false);
+  });
+
+  it('says what a stopped worker needs and where to put it (POW-M8-29)', () => {
+    const r = rig();
+    startRoutine(r.s, r.me, r.worker, KEY, 'claim:quarry');
+    const ro = r.s.automation.routines[0]!;
+    expect(routinesView(r.s, r.me).cards[0]).toMatchObject({ stuck: false });
+    ro.state = 'waitingInputs';
+    ro.reason = 'tool:pick';
+    const c = routinesView(r.s, r.me).cards[0]!;
+    expect(c.stuck).toBe(true);
+    expect(c.routine!.fix).toBe(
+      'Put a pick in the crate at Stonecrop shaft. Stand there and open this tab.',
+    );
+    expect(c.routine!.holds).toBe('In the crate: Copper Pick.');
+    ro.state = 'unpaid';
+    expect(routinesView(r.s, r.me).cards[0]!.routine!.fix).toBe(R.fix.pay);
+  });
+
+  it('tops wages up to the most days ahead, for what the purse can pay (POW-M8-29)', () => {
+    const r = rig();
+    const w = r.s.automation.workers[0]!;
+    const av = getComp(r.s.entities, r.me, 'avatar')!;
+    const day = today(r.s);
+    const pay = () => routinesView(r.s, r.me).cards[0]!.pay!;
+    av.coin = 1000;
+    w.paidDay = day - 1;
+    expect(pay()).toMatchObject({ days: 7, label: 'Pay 7 days, 140 coin', why: null });
+    // Two days still paid: the button used to ask for seven more and nothing happened.
+    w.paidDay = day + 1;
+    expect(pay()).toMatchObject({ days: 5, label: 'Pay 5 days, 100 coin', why: null });
+    expect(payHand(r.s, r.me, w.id, pay().days)).toBe(true);
+    expect(pay()).toMatchObject({ days: 0, why: R.payFull });
+    w.paidDay = day - 1;
+    av.coin = 45;
+    expect(pay()).toMatchObject({ days: 2, label: 'Pay 2 days, 40 coin' });
+    av.coin = 5;
+    expect(pay()).toMatchObject({ days: 0, why: 'Not enough coin for a day of wages (20).' });
+  });
+
+  it('puts ready work first and says how far each begun skill still has to go (POW-M8-29)', () => {
+    const r = rig();
+    r.s.automation.proof['gather:node.iron_vein'] = 10;
+    const sk = getComp(r.s.entities, r.me, 'skills')!;
+    sk.points['skill.logging'] = 12;
+    const c = choicesFor(r.s, r.me, r.worker);
+    expect(c[0]).toMatchObject({ activity: KEY, label: 'Gather: Copper vein', missing: null });
+    expect(c.slice(1).every((x) => x.missing !== null)).toBe(true);
+    expect(c.find((x) => x.activity === 'gather:node.iron_vein')!.missing).toContain('40 needed');
+    expect(rankGaps(r.s, r.me, r.worker)).toEqual(['Logging: rank 12 of 15.']);
+  });
+
+  it('offers stabled companions who can gather, until they are put to work (POW-M8-29)', () => {
+    const r = rig();
+    const kind = Object.keys(TAMEABLES).find((k) => TAMEABLES[k]!.roles.includes('gather'))!;
+    r.s.taming.owned.push({
+      id: 77,
+      kind,
+      name: 'Moss',
+      goodDays: 0,
+      role: TAMEABLES[kind]!.roles[0]!,
+      countedDay: -1,
+    });
+    r.s.taming.active = 77;
+    expect(idleCompanions(r.s)).toEqual([]);
+    r.s.taming.active = -1;
+    expect(idleCompanions(r.s).map((c) => c.name)).toEqual(['Moss']);
+    expect(enlistCompanion(r.s, 77)).not.toBeNull();
+    expect(idleCompanions(r.s)).toEqual([]);
+    expect(routinesView(r.s, r.me).cards.find((c) => c.name === 'Moss')!.canLeave).toBe(true);
+    // Called to travel, it leaves the list; on a Routine it stays at work until that is stopped.
+    expect(companionCommand(r.s, r.me, { op: 'out', id: 77 })).toBe(true);
+    expect(r.s.automation.workers.some((w) => w.companion === 77)).toBe(false);
+    r.s.taming.active = -1;
+    const w = enlistCompanion(r.s, 77)!;
+    r.s.automation.routines.push({
+      id: 900,
+      worker: w.id,
+      activity: KEY,
+      place: 'claim:quarry',
+      at: 0,
+      since: 0,
+      banked: 0,
+      made: 0,
+      xpAcc: 0,
+      wearAcc: 0,
+      state: 'running',
+    });
+    expect(companionCommand(r.s, r.me, { op: 'out', id: 77 })).toBe(false);
+    expect(r.s.taming.active).toBe(-1);
   });
 
   it('has no em dash in any word it shows', () => {
