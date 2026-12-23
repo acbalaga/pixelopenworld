@@ -23,11 +23,24 @@ function red(png: PNG): number {
 
 test('a territorial creature warns before it commits to a chase', async ({ page }) => {
   const problems = await watchProblems(page);
+  // The page notes when it was ready. `expect` looks at most once a second, so on a slow runner it
+  // can see that up to a second late, with most of the warning already over.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __readyAt?: number };
+    const seen = new MutationObserver(() => {
+      if (document.querySelector('#game[data-ready="true"]') === null) return;
+      w.__readyAt = Date.now();
+      seen.disconnect();
+    });
+    seen.observe(document, { subtree: true, childList: true, attributes: true });
+  });
   await page.goto('/?region=slice&nosave=1&at=58,52');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   // Sample by wall time, not by shot count: a fast runner takes 14 shots before the warning
   // (at least TEMPERAMENT.warnMinTicksTier1, one second) has run out.
-  const start = Date.now();
+  const start = await page.evaluate(
+    () => (window as unknown as { __readyAt?: number }).__readyAt ?? Date.now(),
+  );
   const reds: { ms: number; n: number }[] = [];
   for (let k = 0; Date.now() - start < 6000; k++) {
     const png = PNG.sync.read(await shot(page, `m4-16-territorial-${String(k).padStart(2, '0')}`));
