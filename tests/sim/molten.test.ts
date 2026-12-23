@@ -125,6 +125,24 @@ describe('a molten flow', () => {
     expect(hp(r, r.me)).toBe(1);
   });
 
+  it('does not burn a unit again at the edge in the tick its crust melts', () => {
+    const r = rig('fixture.molten', 2);
+    // Only the four sides are open ground: the throw lands 16 px from the flow, inside its edge.
+    r.s.world = {
+      solidAt: (x: number, y: number) => (Math.abs(x - 20) === 1 && Math.abs(y - 20) === 1 ? 1 : 0),
+    };
+    emit(r.s.events, { type: 'techniqueUsed', who: r.me, technique: 'technique.tide_splash' });
+    moltenSystem(r.s);
+    r.s.events.list.length = 0;
+    place(r, r.me, 20, 20);
+    getComp(r.s.entities, r.me, 'pools')!.hp = 25;
+    // The melt falls on an edge-burn beat (the crust's time is a whole number of beats).
+    expect(M.crustTicks % M.burnEvery).toBe(0);
+    tick(r, M.crustTicks);
+    expect(crusted(r)).toBe(false);
+    expect(hp(r, r.me)).toBe(1);
+  });
+
   it('burns the avatar at its edge, and not a creature of the forge', () => {
     const r = rig('fixture.molten', 1);
     const before = hp(r, r.me);

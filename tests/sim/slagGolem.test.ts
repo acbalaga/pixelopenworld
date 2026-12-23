@@ -6,7 +6,7 @@ import { spawnCreature } from '../../src/sim/combat/enemy';
 import { dealDamage } from '../../src/sim/combat/fighter';
 import { getComp } from '../../src/sim/kernel/entities';
 import { hasStatus } from '../../src/sim/mods';
-import { applyStatus } from '../../src/sim/statuses';
+import { applyStatus, clearStatus } from '../../src/sim/statuses';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { moltenSystem } from '../../src/sim/systems/molten';
@@ -71,6 +71,16 @@ describe('the Slag Golem', () => {
     spawnFixture(far.s, 'fixture.fa_quench_tub', 30, 20);
     moltenSystem(far.s);
     expect(hasStatus(far.s, far.golem, 'wet')).toBe(false);
+  });
+
+  it('loses its chill with its wet: dried out, it is fast again', () => {
+    const r = rig();
+    applyStatus(r.s, r.golem, 'wet');
+    moltenSystem(r.s);
+    expect(hasStatus(r.s, r.golem, 'chilled')).toBe(true);
+    clearStatus(r.s, r.golem, 'wet');
+    moltenSystem(r.s);
+    expect(hasStatus(r.s, r.golem, 'chilled')).toBe(false);
   });
 
   it('has three quench tubs on the rim of its pit', () => {
