@@ -1,14 +1,20 @@
 /** Requests, boards and Renown. Starting values for M3-12 to tune. */
 export const REQUEST_BALANCE = {
-  /** The region of the slice. Its Renown is what requests, Trials and trade raise here. */
+  /** The region of the slice, and the one whose Renown rises when a giver has no region of its own. */
   homeRegion: 'dawnmeadow',
   /** Home Renown at which the far or weighty authored jobs are offered (G4 playtest). */
   knownTownRenown: 2,
   /** The board in the square. */
   squareBoard: 'board.square',
+  /** Every request board, with the region whose Renown its jobs raise. */
+  boards: {
+    'board.square': 'dawnmeadow',
+    'board.mossgate': 'whisperwood',
+    'board.port_brine': 'saltreach',
+  } as Readonly<Record<string, string>>,
   /** Requests posted at each board at dawn. */
   boardSize: 3,
-  /** The most a player can hold at once from standing requests. Taking a fourth is refused. */
+  /** The most standing requests a player can hold at once. Jobs people give are never refused. */
   maxActive: 8,
   /** Finished standing requests kept in the journal. Older ones are dropped. */
   keepDoneStanding: 10,
@@ -16,6 +22,9 @@ export const REQUEST_BALANCE = {
   giverMarkDepth: 8,
   /** Pixel length limit of a filled title (design/09). */
   titleMax: 24,
+
+  /** How far past a place's walls a song still counts as sung there, in tiles: an inn's yard is in hearing. */
+  songHearTiles: 8,
 
   renown: {
     /** Each Trial passed raises the region's Renown by this. */
@@ -32,10 +41,17 @@ export const REQUEST_BALANCE = {
   standing: {
     gather: { qty: [4, 8], maxQty: 12, coinPct: 160, minCoin: 8 },
     deliver: { qty: [2, 4], maxQty: 6, coinPct: 190, minCoin: 10 },
-    defeat: { qty: [3, 6], maxQty: 8, coinPerTier: [0, 12, 24, 40, 60] },
+    // About what an authored job of the same tier pays for each creature.
+    defeat: { qty: [3, 6], maxQty: 8, coinPerTier: [0, 12, 16, 20, 24] },
     /** A board rerolls a job naming an item or creature already posted that day, this many times. */
     dedupeTries: 6,
   },
   /** The dearest item a standing request will ask for, by value, so a request stays a small job. */
   maxAskValue: 60,
+  /**
+   * The most a job's goods are worth together: dearer things are asked for in smaller numbers. It
+   * keeps a tier 3 board near the pay of the region's authored jobs (POW-M8-25). Of Dawnmeadow's
+   * goods only its better fish and ores reach it.
+   */
+  maxJobValue: 90,
 } as const;

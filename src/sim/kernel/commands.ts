@@ -223,6 +223,8 @@ export type Command =
   | { type: 'turnInRequest'; id: string }
   /** Pin a request to the HUD, or clear the pin. */
   | { type: 'pinRequest'; id: string | null }
+  /** Gives up a request that is under way. */
+  | { type: 'dropRequest'; id: string }
   /** Swap to the other loadout (the HUD swap button). */
   | { type: 'loadout' }
   /** Put a known technique in slot 1, 2 or 3 (the second to fourth button), or empty it. */
@@ -862,6 +864,10 @@ export function validateCommand(raw: unknown): Validated {
       if (typeof r.id !== 'string' || !/^[a-z0-9_.]{1,80}$/.test(r.id))
         return { ok: false, reason: 'bad request' };
       return { ok: true, command: { type: 'turnInRequest', id: r.id } };
+    case 'dropRequest':
+      if (typeof r.id !== 'string' || !/^[a-z0-9_.]{1,80}$/.test(r.id))
+        return { ok: false, reason: 'bad request' };
+      return { ok: true, command: { type: 'dropRequest', id: r.id } };
     case 'pinRequest':
       if (r.id !== null && (typeof r.id !== 'string' || !/^[a-z0-9_.]{1,80}$/.test(r.id)))
         return { ok: false, reason: 'bad request' };

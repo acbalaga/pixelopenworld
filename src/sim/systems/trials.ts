@@ -1,4 +1,7 @@
 import { findPlace } from '../../content/registry';
+import { REQUEST_BALANCE } from '../../content/balance/requests';
+import { indexedRegion } from '../../content/regionIndex';
+import { roomAt } from '../../content/world/rooms';
 import { ELEMENT_STATUS, isAfterEffect } from '../../content/combat/statuses';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { isPatrolling } from '../patrol/state';
@@ -12,6 +15,7 @@ import { countItem, removeItem } from '../items';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import type { SimEvent } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
+import { currentRegion } from '../region';
 import { offerTrial, passTrial } from '../skills';
 import type { Inventory, SimState, TrialProgress } from '../state';
 import { dayPhase } from '../time';
@@ -58,6 +62,25 @@ function trialTrackers(state: SimState, who: EntityId): Tracked[] {
     });
   }
   return out;
+}
+
+/** Whether a song sung by `who` is heard at `at`: near that place, or inside that dungeon. */
+function inHearing(state: SimState, who: EntityId, at: string): boolean {
+  const pos = getComp(state.entities, who, 'pos');
+  if (!pos) return false;
+  const tx = Math.floor(pos.x / SUBPX / 16);
+  const ty = Math.floor((pos.y / SUBPX - 1) / 16);
+  const region = currentRegion(state);
+  const rect = findPlace(at)?.spot?.rect;
+  if (!rect) return roomAt(tx, ty, region)?.id.startsWith(`${at}.`) ?? false;
+  const far = REQUEST_BALANCE.songHearTiles;
+  return (
+    indexedRegion('place', at) === region &&
+    tx >= rect.x - far &&
+    tx < rect.x + rect.w + far &&
+    ty >= rect.y - far &&
+    ty < rect.y + rect.h + far
+  );
 }
 
 function finish(t: Tracked, count: number): void {
@@ -321,6 +344,7 @@ export function advanceTracked(
         if (o.kind !== 'perform' || o.action !== 'technique' || o.technique !== e.technique)
           continue;
         if (TECHNIQUES[o.technique]?.attack) continue;
+        if (o.at && !inHearing(state, who, o.at)) continue;
         countInFight(state, who, t);
       }
       return;

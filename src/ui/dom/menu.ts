@@ -207,6 +207,8 @@ export class MenuSheet {
     id: string;
     opener: string;
   } | null = null;
+  /** The request whose Give up button was tapped once and waits for the second tap. */
+  private dropArmed = '';
   private detailEl: HTMLElement | null = null;
   private detailSig = '';
   /** History entries this Menu has pushed (the Menu, then a sheet), so Back unwinds them in order. */
@@ -1457,6 +1459,7 @@ export class MenuSheet {
     );
     head.appendChild(pin);
     li.appendChild(head);
+    if (r.thread) li.appendChild(el('p', 'pow-hint pow-request-thread', r.thread));
     li.appendChild(el('p', 'pow-request-ask', r.ask));
     if (r.ways.length > 1) li.appendChild(el('p', 'pow-hint', RS['request.log.any'] as string));
     if (!merged)
@@ -1474,7 +1477,30 @@ export class MenuSheet {
         li.appendChild(way);
       }
     li.appendChild(el('p', 'pow-hint', r.reward));
+    if (r.drop !== 'no') li.appendChild(this.dropControl(r));
     return li;
+  }
+
+  /**
+   * Giving a request up: a first tap asks, a second does it. When what was handed over is not in
+   * the bag, the line says so in place of the button.
+   */
+  private dropControl(r: RequestView): HTMLElement {
+    if (r.drop !== 'yes') return el('p', 'pow-hint', r.drop);
+    const armed = this.dropArmed === r.id;
+    const b = el(
+      'button',
+      'pow-button pow-drop-request',
+      RS[armed ? 'request.log.dropSure' : 'request.log.drop'] as string,
+    );
+    b.type = 'button';
+    b.dataset.key = `drop-${r.id}`;
+    b.addEventListener('click', () => {
+      this.dropArmed = armed ? '' : r.id;
+      if (armed) this.deps.send({ type: 'dropRequest', id: r.id });
+      this.render(true);
+    });
+    return b;
   }
 
   /** The Trial under way, as a journal row. */

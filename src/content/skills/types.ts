@@ -115,6 +115,8 @@ export type TrialObjective =
       inOneFight?: boolean;
       /** Only counts while a market day is on (`fillOrder`). */
       onMarketDay?: boolean;
+      /** Songs: only counts in hearing of this place, or in a room of this dungeon (POW-M8-26). */
+      at?: string;
     }
   | { kind: 'craft'; recipe: string; minQuality: Quality }
   /** Uncover this many 4 by 4 tile blocks of the map (Cartography). */

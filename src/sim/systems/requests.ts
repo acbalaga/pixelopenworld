@@ -4,7 +4,7 @@ import { isPatrolling } from '../patrol/state';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import type { TrialObjective } from '../../content/skills/types';
 import { learnTechnique } from '../combat/techniques';
-import { give } from '../items';
+import { countItem, give, removeItem } from '../items';
 import { holds } from '../journal';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -54,20 +54,22 @@ function freshProg(def: RequestDef): RequestRecord['prog'] {
   return out;
 }
 
-const activeCount = (j: Journal): number =>
-  Object.values(j.requests).filter((r) => r.state !== 'done').length;
+/** Standing requests in hand. What people ask for in person never counts against the board's cap. */
+const standingCount = (j: Journal): number =>
+  Object.values(j.requests).filter((r) => r.state !== 'done' && r.gen).length;
+
+/** Whether the board would refuse another job because as many as can be held are under way. */
+export function boardFull(state: SimState, who: EntityId): boolean {
+  const j = getComp(state.entities, who, 'journal');
+  return !!j && standingCount(j) >= RB.maxActive;
+}
 
 /**
  * Whether a request could be taken now: not already taken (a finished one that repeats can be
- * taken again once its cooldown has passed), its requirements hold, and, unless `ignoreCap`,
- * fewer than the most are under way.
+ * taken again once its cooldown has passed), its requirements hold, and, for a standing one,
+ * fewer than the most are in hand.
  */
-export function canStartRequest(
-  state: SimState,
-  who: EntityId,
-  def: RequestDef,
-  opts: { ignoreCap?: boolean } = {},
-): boolean {
+export function canStartRequest(state: SimState, who: EntityId, def: RequestDef): boolean {
   const j = getComp(state.entities, who, 'journal');
   if (!j) return false;
   const cur = j.requests[def.id];
@@ -80,7 +82,7 @@ export function canStartRequest(
     if (!again) return false;
   }
   if (!holds(state, who, def.requires)) return false;
-  return opts.ignoreCap === true || activeCount(j) < RB.maxActive;
+  return def.kind !== 'standing' || standingCount(j) < RB.maxActive;
 }
 
 /** Takes a request when `canStartRequest` allows. Returns whether it was taken. */
@@ -122,7 +124,7 @@ function completeStep(
     rec.progress = solutionMax(def, solutionId);
     emit(state.events, { type: 'requestProgress', who, request: rid, progress: rec.progress });
     emit(state.events, { type: 'requestReady', who, request: rid });
-  }
+  } else emit(state.events, { type: 'requestStep', who, request: rid, solution: solutionId });
 }
 
 /** The trackers for the step in hand of each solution of one request. */
@@ -260,6 +262,37 @@ export function turnIn(state: SimState, who: EntityId, rid: string): boolean {
   pruneStanding(j);
   if ('npc' in def.giver) friendRequest(state, who, def.giver.npc);
   emit(state.events, { type: 'requestCompleted', who, request: rid });
+  return true;
+}
+
+/** What a request handed over that the bag no longer holds, or null when all of it is there. */
+export function missingGiven(state: SimState, who: EntityId, rid: string): string | null {
+  const inv = getComp(state.entities, who, 'inventory');
+  const def = findRequest(rid);
+  return def?.give?.find((g) => !inv || countItem(inv, g.item) < g.qty)?.item ?? null;
+}
+
+/**
+ * Gives a request up: it leaves the log as if never taken, and can be taken again from whoever
+ * asked. Only one still under way: a ready one is owed its reward. What it handed over goes back
+ * and comes off the ledger, so taking a job twice never makes anything. Returns whether it went.
+ */
+export function dropRequest(state: SimState, who: EntityId, rid: string): boolean {
+  const j = getComp(state.entities, who, 'journal');
+  const inv = getComp(state.entities, who, 'inventory');
+  const rec = j?.requests[rid];
+  if (!j || !inv || !rec || rec.state !== 'active' || missingGiven(state, who, rid) !== null)
+    return false;
+  const made = state.ledger.itemsMade.request ?? {};
+  for (const g of findRequest(rid)?.give ?? []) {
+    removeItem(inv, g.item, g.qty);
+    const left = (made[g.item] ?? 0) - g.qty;
+    if (left > 0) made[g.item] = left;
+    else delete made[g.item];
+  }
+  delete j.requests[rid];
+  if (j.pinned === rid) j.pinned = null;
+  emit(state.events, { type: 'requestDropped', who, request: rid });
   return true;
 }
 

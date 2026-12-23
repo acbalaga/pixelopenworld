@@ -664,6 +664,20 @@ const LIST: readonly FixtureDef[] = [
   { kind: 'fixture.storage', type: 'storage', sprite: 'prop.chest', size: 12 },
   // The request board in the square (M3-11). Posts a few jobs at each dawn.
   { kind: 'fixture.board', type: 'board', sprite: 'prop.board', size: 14, board: 'board.square' },
+  {
+    kind: 'fixture.board_mossgate',
+    type: 'board',
+    sprite: 'prop.board',
+    size: 14,
+    board: 'board.mossgate',
+  },
+  {
+    kind: 'fixture.board_port_brine',
+    type: 'board',
+    sprite: 'prop.board',
+    size: 14,
+    board: 'board.port_brine',
+  },
   // A satchel a patrol dropped in the first cave room. Taking it is one way to finish the boar request.
   {
     kind: 'fixture.satchel',

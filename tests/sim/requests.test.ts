@@ -1,3 +1,4 @@
+import { standAt } from '../support/requestPlay';
 import { describe, expect, it } from 'vitest';
 import { REQUESTS } from '../support/content';
 import type { RequestDef } from '../../src/content/requests/types';
@@ -222,11 +223,22 @@ describe('authored requests: each solution finishes the request', () => {
     expect(assign(r.s, r.me, 1, 'technique.performance_hum')).toBe(true);
     const pools = r.s.entities.comps.pools[r.me]!;
     pools.foc = pools.focMax;
+    // Sung in the square, nobody in the caves hears it.
+    r.run(2, { type: 'technique', slot: 1, phase: 'press', aim: null });
+    r.run(100);
+    expect(r.count('perform')).toBe(1);
+    expect(state(r, 'request.deep_room')).toBe('active');
+    r.run(200);
+    const back = standAt(r.s, r.me, 'dungeon.rootway');
+    pools.foc = pools.focMax;
     // Starting the song is not finishing it.
     r.run(2, { type: 'technique', slot: 1, phase: 'press', aim: null });
     expect(state(r, 'request.deep_room')).toBe('active');
     r.run(100);
-    expect(r.count('perform')).toBe(1);
+    back();
+    // Everyone has gone to their posts in the town meanwhile, so the pilgrim is stood here again.
+    spawnNpc(r.s, 'npc.pilgrim', 21, 20);
+    expect(r.count('perform')).toBe(2);
     expect(state(r, 'request.deep_room')).toBe('ready');
     expect(journal(r).requests['request.deep_room']?.solution).toBe('sing');
     turnIn(r, 'npc.pilgrim');

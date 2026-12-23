@@ -63,6 +63,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 60, renown: 1 },
     estMinutes: 10,
+    marks: ['mossgate'],
     talk: {
       offer: 'Something wrong with the baskets?',
       remind: 'About the squirrels.',
@@ -131,7 +132,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.glowcap', 6, 'npc.sorrel')],
       },
     ],
-    reward: { coin: 55, renown: 1 },
+    reward: { coin: 65, coinBefore: 55, renown: 1 },
     estMinutes: 8,
     talk: {
       offer: 'What is growing out there?',
@@ -181,6 +182,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 95, renown: 2 },
     estMinutes: 12,
+    marks: ['wardens_lodge'],
     requires: [KNOWN_WOOD],
     talk: {
       offer: 'Do the pens need watching?',
@@ -210,6 +212,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 70, renown: 1 },
     estMinutes: 10,
+    marks: ['barkhollow'],
     talk: {
       offer: 'What is under the sawpit?',
       remind: 'About the tunnels.',
@@ -231,7 +234,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.ash_plank', 6, 'npc.corran')],
       },
     ],
-    reward: { coin: 60, renown: 1 },
+    reward: { coin: 110, coinBefore: 60, renown: 1 },
     estMinutes: 8,
     talk: {
       offer: 'Is the bridge still short?',
@@ -256,6 +259,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 120, renown: 2 },
     estMinutes: 15,
+    marks: ['spinners_deep'],
     requires: [KNOWN_WOOD],
     talk: {
       offer: 'What is the counter short of?',
@@ -332,6 +336,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 60, renown: 1 },
     estMinutes: 8,
+    marks: ['glimmerpool'],
     talk: {
       offer: 'Anything wrong at Glimmerpool?',
       remind: 'About the jetty.',
@@ -378,6 +383,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 110, renown: 2 },
     estMinutes: 15,
+    marks: ['wending'],
     requires: [KNOWN_WOOD],
     talk: {
       offer: 'You look like you lost something.',
@@ -402,6 +408,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 80, renown: 2 },
     estMinutes: 12,
+    marks: ['sinks'],
     talk: {
       offer: 'Is there ground you have not mapped?',
       remind: 'About the chart.',
@@ -425,6 +432,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 85, renown: 2 },
     estMinutes: 12,
+    marks: ['fog_ring'],
     requires: [KNOWN_WOOD],
     talk: {
       offer: 'What are you reading?',
@@ -473,6 +481,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 75, renown: 1 },
     estMinutes: 10,
+    marks: ['old_watchtower'],
     talk: {
       offer: 'What is that tower to the west?',
       remind: 'About the tower.',
@@ -517,7 +526,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.honeygrape', 6, 'npc.osric')],
       },
     ],
-    reward: { coin: 55, renown: 1 },
+    reward: { coin: 135, coinBefore: 55, renown: 1 },
     estMinutes: 8,
     talk: {
       offer: 'Anything that sells well?',
@@ -565,6 +574,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 130, renown: 3 },
     estMinutes: 15,
+    marks: ['sinks'],
     requires: [KNOWN_WOOD],
     talk: {
       offer: 'Who is putting your lamps out?',
@@ -590,12 +600,14 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
             action: 'technique',
             technique: 'technique.performance_hum',
             count: 1,
+            at: 'mossgate.inn',
           },
         ],
       },
     ],
     reward: { coin: 45, renown: 1 },
     estMinutes: 6,
+    marks: ['mossgate'],
     talk: {
       offer: 'Mossgate seems quiet.',
       remind: 'About the song.',
@@ -619,6 +631,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 85, renown: 1 },
     estMinutes: 10,
+    marks: ['mossgate'],
     requires: [{ awake: 'skill.stealth' }],
     talk: {
       offer: 'What are you watching?',

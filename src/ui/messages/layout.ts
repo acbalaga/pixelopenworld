@@ -11,6 +11,8 @@ export interface LaneRects {
   /** The whole notice stack: `noticeMax` rows, newest on top. */
   notices: Rect;
   chat: Rect;
+  /** The pinned request: under the pool bars and status icons, above the banner and the notices. */
+  pin: Rect;
   /** The column of floaters beside the avatar, from its head point down to its feet. */
   floaters: Rect;
   /** The action meter keeps below this y, so it never rises into the lanes. */
@@ -25,6 +27,10 @@ export interface LaneInput {
   insets: { top: number; right: number; bottom: number; left: number };
   /** Bottom of the pool bars, status row and XP ticks, CSS px: the HUD block the lanes sit under. */
   hudBottom: number;
+  /** Left edge of the pool bars and bottom of the status row, CSS px: where the pinned request starts. */
+  pinAt: { x: number; y: number };
+  /** The minimap button, when it shows. */
+  minimap: Rect | null;
   /** CSS px per logical px. */
   k: number;
   /** The avatar on screen, CSS px: head point and feet. */
@@ -41,6 +47,17 @@ const union = (rs: Rect[]): Rect => {
     h: Math.max(...rs.map((r) => r.y + r.h)) - y,
   };
 };
+
+/** The minimap button: under the top row, beside the loadout swap, away from the screen edge. */
+export function minimapRect(swap: Rect, hudScale: number, leftHanded: boolean): Rect {
+  const size = 56 * hudScale;
+  return {
+    x: leftHanded ? swap.x + swap.w + 8 : swap.x - 8 - size,
+    y: swap.y,
+    w: size,
+    h: size,
+  };
+}
 
 /** True if two rects share any area. */
 export function overlaps(a: Rect, b: Rect): boolean {
@@ -113,11 +130,32 @@ export function laneRects(i: LaneInput): LaneRects {
     h: floatH,
   };
   const banner: Rect = { ...stack, h: B.bannerH };
-  return { banner, notices: stack, chat, floaters, meterTop: stack.y + stack.h + B.laneGap };
+  // In the rows the XP ticks had, between whatever stands level with it at either side: the top
+  // buttons, the minimap, and in landscape the notices and the floaters.
+  const pinAtY = (y: number): { pin: Rect; under: number } => {
+    const h = i.hudBottom - i.pinAt.y;
+    const level = (rs: readonly (Rect | null | undefined)[]): Rect[] =>
+      rs.filter((r): r is Rect => !!r && r.y < y + h && y < r.y + r.h);
+    const fixed = level([...Object.values(i.controls.buttons), i.minimap]);
+    const before = fixed.filter((r) => r.x + r.w / 2 < i.width / 2);
+    const after = [...fixed.filter((r) => !before.includes(r)), ...level([stack, floaters])];
+    const x = Math.max(i.pinAt.x, ...before.map((r) => r.x + r.w + B.laneGap));
+    const end = Math.min(right, ...after.map((r) => r.x - B.laneGap));
+    return {
+      pin: { x, y, w: Math.max(0, Math.min(B.laneMaxW, end - x)), h },
+      under: Math.max(y, ...before.map((r) => r.y + r.h + B.laneGap)),
+    };
+  };
+  // Left-handed in landscape, the buttons at the left leave too little beside them: go under them.
+  const first = pinAtY(i.pinAt.y);
+  const pin = first.pin.w >= B.pinMinW ? first.pin : pinAtY(first.under).pin;
+  return { banner, notices: stack, chat, pin, floaters, meterTop: stack.y + stack.h + B.laneGap };
 }
 
 /** Logical px of the HUD block under the pool bars: bars, status row and two XP ticks. */
 const HUD_BLOCK_LOGICAL = 3 + 20 + 15 + 4 + 2 * 9;
+/** Logical px down to the bottom of the status row and its timer bars. */
+const STATUS_BOTTOM_LOGICAL = 3 + 20 + 15 + 2;
 /** Head point above the feet, logical px (the action meter anchors here too). */
 const HEAD_DY = UI_BALANCE.meter.headDy;
 
@@ -140,6 +178,7 @@ export function lanesFor(
   v: Pick<ViewportInfo, 'width' | 'height' | 'cssWidth' | 'cssHeight' | 'portrait' | 'safe'>,
   controls: ControlLayout,
   insets: LaneInput['insets'],
+  minimap: Rect | null = null,
 ): LaneRects {
   const k = v.cssWidth / v.width;
   const a = avatarOnScreen(v.width, v.height, v.portrait);
@@ -148,8 +187,13 @@ export function lanesFor(
     height: v.cssHeight,
     controls,
     insets,
+    minimap,
     k,
     hudBottom: Math.round((v.safe.y + HUD_BLOCK_LOGICAL) * k),
+    pinAt: {
+      x: Math.round((v.safe.x + 2) * k),
+      y: Math.round((v.safe.y + STATUS_BOTTOM_LOGICAL) * k),
+    },
     avatar: {
       x: Math.round(a.x * k),
       headY: Math.round(a.headY * k),

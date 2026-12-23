@@ -165,12 +165,16 @@ export function requestMarks(state: SimState, who: EntityId, ctx: MapContext): R
     const def = findRequest(id) ?? rec.gen;
     if (!def) continue;
     for (const placeId of def.marks ?? []) {
-      const p = places.find((x) => x.id === placeId);
-      if (!p || !(placeId in S.named)) continue;
+      // A landmark carries its own name on the map, so a request may mark it by its landmark id.
+      const p = places.find((x) => x.id === placeId) ?? ctx.landmarks.find((x) => x.id === placeId);
+      const name =
+        S.named[placeId as keyof typeof S.named] ??
+        S.landmarks[placeId as keyof typeof S.landmarks];
+      if (!p || !name) continue;
       const title = fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {});
       const m = byPlace.get(placeId) ?? {
         placeId,
-        name: S.named[placeId as keyof typeof S.named],
+        name,
         x: p.x,
         y: p.y,
         requests: [],

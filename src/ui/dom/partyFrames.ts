@@ -33,6 +33,12 @@ export class PartyFrames {
     root.appendChild(this.box);
   }
 
+  /** Moves the frames down to `top`, CSS px, under a pinned request. Null puts them back. */
+  under(top: number | null): void {
+    const v = top === null ? '' : `${top}px`;
+    if (this.box.style.top !== v) this.box.style.top = v;
+  }
+
   /** Redraws from the sim, once a frame. Cheap: rebuilds only when something shown changed. */
   update(state: SimState, now: number): void {
     const slots = memberSlots(state);

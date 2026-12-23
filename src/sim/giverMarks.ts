@@ -76,7 +76,7 @@ export function giverMark(state: SimState, who: EntityId, npc: string): GiverMar
     if ('offerTrial' in e) return canOfferTrial(state, who, e.offerTrial);
     if ('startRequest' in e) {
       const def = findRequest(e.startRequest);
-      return !!def && canStartRequest(state, who, def, { ignoreCap: true });
+      return !!def && canStartRequest(state, who, def);
     }
     return false;
   });

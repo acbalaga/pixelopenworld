@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateSave } from '../../src/save/integrity';
 import { mergeTrust, type ReasonCode } from '../../src/save/integrity/reasons';
 import { MIGRATIONS, migrate, oldBrineRepair } from '../../src/save/migrations';
-import type { SavePlain } from '../../src/save/types';
+import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { give } from '../../src/sim/items';
 import { createDemoState } from '../../src/sim/state';
@@ -43,7 +43,7 @@ describe('the Old Brine repair (schema 60)', () => {
   it('clears a save that the bug flagged, before or after the mark was dropped on load', () => {
     for (const gnarl of [true, false]) {
       const up = migrate(brineSave(['FISH_RECORD'], gnarl));
-      expect(up.schema).toBe(60);
+      expect(up.schema).toBe(CURRENT_SCHEMA);
       expect(up.trust.state).toBe('intact');
       expect(up.trust.reasons).toEqual([]);
       // And the load's own check finds nothing to flag it again.

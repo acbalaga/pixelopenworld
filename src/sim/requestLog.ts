@@ -1,10 +1,17 @@
-import { findCreature, findNpc, findRequest } from '../content/registry';
+import { findCreature, findNpc, findRequest, threadList } from '../content/registry';
+import { RECIPES } from '../content/items/recipes';
+import { DUNGEON_NAMES } from '../content/chat/names';
+import { creatureName, indexed } from '../content/regionIndex';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
+import { trialCount } from '../content/skills';
+import type { TrialObjective } from '../content/skills/types';
 import { ITEM_STRINGS } from '../content/strings/items';
 import { REQUEST_STRINGS as T } from '../content/strings/requests';
 import { fill } from '../content/strings/skills';
+import { pluralName } from '../content/strings/plural';
 import { TECHNIQUE_STRINGS } from '../content/strings/techniques';
 import { getComp, type EntityId } from './kernel/entities';
+import { boardFull, missingGiven } from './systems/requests';
 import { carriedFor } from './systems/trials';
 import type { Inventory, RequestRecord, SimState } from './state';
 
@@ -39,6 +46,13 @@ export interface RequestView {
   board: string;
   ways: WayView[];
   reward: string;
+  /** For a part of a Thread: its name and which part this is. Empty for any other request. */
+  thread: string;
+  /**
+   * Whether it can be given up: `yes`, `no` when it is ready or finished, or the line that says
+   * what has to be back in the bag first.
+   */
+  drop: string;
 }
 
 export interface PostedView {
@@ -49,73 +63,111 @@ export interface PostedView {
   reward: string;
 }
 
-/** Names of the places a step may send the player to, in words (no position). */
-const PLACE_NAMES: Record<string, string> = {
-  'wayside.chapel': 'the wayside chapel',
-  'whisperwood.root_walk': 'the Root Walk',
+const itemName = (id: string): string => ITEM_STRINGS[`${id}.name`] ?? id;
+
+const boardName = (id: string): string => T[`${id}.name`] ?? (T['request.board.title'] as string);
+
+const creature = (id: string | undefined, n: number): string => {
+  const name = id ? (findCreature(id)?.name ?? creatureName(id) ?? '') : '';
+  if (n === 1) return name || (T['request.step.creature'] as string);
+  return name ? pluralName(name) : (T['request.step.creatures'] as string);
 };
 
-const itemName = (id: string): string => ITEM_STRINGS[`${id}.name`] ?? id;
+/** What the asker insists on beyond the count: after dark, at dawn, on market day, unhit. */
+function conditionsOf(o: RequestObjective): string {
+  const out: string[] = [];
+  if ('phases' in o && o.phases)
+    out.push(T[`request.when.${[...o.phases].sort().join('_')}`] ?? '');
+  if (o.kind === 'perform' && o.inOneFight) out.push(T['request.when.oneFight'] as string);
+  if (o.kind === 'perform' && o.onMarketDay) out.push(T['request.when.market'] as string);
+  if (o.kind === 'perform' && o.at) {
+    const place = indexed('place', o.at)?.name;
+    out.push(
+      fill(T[place ? 'request.when.at' : 'request.when.in'] as string, {
+        place: place ?? DUNGEON_NAMES[o.at] ?? '',
+      }),
+    );
+  }
+  if (o.kind === 'defeat' && (o.untouched || o.inARow)) out.push(T['request.when.unhit'] as string);
+  return out.filter(Boolean).join('');
+}
+
+/** An item as a step asks for it, with the least quality that will do. */
+const wanted = (item: string, q: number | undefined): string =>
+  q
+    ? fill(T['request.step.quality'] as string, {
+        what: itemName(item),
+        quality: T[`request.quality.${q}`] ?? '',
+      })
+    : itemName(item);
 
 /** One step in plain words. A flag step names no place. */
 export function objectiveText(o: RequestObjective): string {
+  return `${baseText(o)}${conditionsOf(o)}`;
+}
+
+function baseText(o: RequestObjective): string {
+  const say = (key: string, vars: Record<string, string | number> = {}): string =>
+    fill(T[`request.step.${key}`] as string, vars);
   switch (o.kind) {
-    case 'defeat': {
-      const what = o.creature ? (findCreature(o.creature)?.name ?? o.creature) : 'creatures';
-      return o.count === 1
-        ? fill(T['request.step.defeat.one'] as string, { what })
-        : fill(T['request.step.defeat'] as string, { n: o.count, what: `${what}s` });
-    }
+    case 'defeat':
     case 'feed': {
-      const what = o.creature ? (findCreature(o.creature)?.name ?? o.creature) : 'creatures';
-      return o.count === 1
-        ? fill(T['request.step.feed.one'] as string, { what })
-        : fill(T['request.step.feed'] as string, { n: o.count, what: `${what}s` });
+      const what = creature(o.creature, o.count);
+      return o.count === 1 ? say(`${o.kind}.one`, { what }) : say(o.kind, { n: o.count, what });
     }
     case 'gather':
-      return fill(T['request.step.gather'] as string, {
-        n: o.count,
-        what: o.item ? itemName(o.item) : (o.tag ?? ''),
-      });
-    case 'deliver':
-      if (o.to.startsWith('board.'))
-        return fill(T['request.step.deliver.board'] as string, {
-          n: o.qty,
-          what: itemName(o.item),
-        });
-      return fill(T['request.step.deliver'] as string, {
-        n: o.qty,
-        what: itemName(o.item),
-        who: findNpc(o.to)?.name ?? '',
-      });
-    case 'craft':
-      return fill(T['request.step.craft'] as string, { what: o.recipe });
-    case 'perform': {
-      if (o.action === 'fillOrder')
-        return fill(T['request.step.fillOrder'] as string, { n: o.count });
-      const what = o.technique ? (TECHNIQUE_STRINGS[`${o.technique}.name`] ?? '') : '';
-      return o.count === 1
-        ? fill(T['request.step.perform'] as string, { what })
-        : fill(T['request.step.perform.n'] as string, { what, n: o.count });
+      return o.item
+        ? say('gather', { n: o.count, what: itemName(o.item) })
+        : say(`gather.${o.tag ?? 'foraging'}`, { n: o.count });
+    case 'deliver': {
+      const what = wanted(o.item, o.minQuality);
+      return o.to.startsWith('board.')
+        ? say('deliver.board', { n: o.qty, what, board: boardName(o.to) })
+        : say('deliver', { n: o.qty, what, who: findNpc(o.to)?.name ?? '' });
     }
+    case 'craft':
+      return say('craft', { what: wanted(RECIPES[o.recipe]?.result ?? '', o.minQuality) });
+    case 'perform': {
+      if (o.action !== 'technique')
+        return say(o.count === 1 ? `${o.action}.one` : o.action, { n: o.count });
+      const what =
+        (o.technique && TECHNIQUE_STRINGS[`${o.technique}.name`]) ||
+        (T['request.step.technique'] as string);
+      return o.count === 1 ? say('perform', { what }) : say('perform.n', { what, n: o.count });
+    }
+    case 'explore':
+      return say('explore', { n: o.blocks });
     case 'sell':
-      return fill(T['request.step.sell'] as string, { n: o.count });
-    case 'carry':
-      return fill(
-        T[
-          o.phases?.includes('night') ? 'request.step.carry.night' : 'request.step.carry'
-        ] as string,
-        { what: itemName(o.item), place: PLACE_NAMES[o.place] ?? '' },
-      );
     case 'read':
-      return fill(T['request.step.read'] as string, { n: o.count });
+      return say(o.kind, { n: o.count });
+    case 'tame':
+      return say(o.conditions === 1 ? 'tame.one' : 'tame', { n: o.conditions });
+    case 'reach':
+      return T[`${o.room}.step`] ?? say('other');
+    case 'carry':
+      return say('carry', { what: itemName(o.item), place: indexed('place', o.place)?.name ?? '' });
     case 'talk':
-      return fill(T['request.step.talk'] as string, { who: findNpc(o.npc)?.name ?? '' });
+      return say('talk', { who: findNpc(o.npc)?.name ?? '' });
     case 'flag':
-      return T[`${o.flag}.step`] ?? (T['request.step.other'] as string);
+      return T[`${o.flag}.step`] ?? say('other');
     default:
-      return T['request.step.other'] as string;
+      return say('other');
   }
+}
+
+/** Steps the asker has already put into words better than a template can. */
+const OWN_WORDS: ReadonlySet<RequestObjective['kind']> = new Set([
+  'reach',
+  'carry',
+  'explore',
+  'tame',
+  'read',
+]);
+
+/** One step of one way. A way that is a single such step is said in its own label. */
+function stepText(sol: RequestDef['solutions'][number], i: number, label: string): string {
+  const o = sol.steps[i] as RequestObjective;
+  return sol.steps.length === 1 && OWN_WORDS.has(o.kind) ? label : objectiveText(o);
 }
 
 function rewardText(def: RequestDef): string {
@@ -130,6 +182,10 @@ function rewardText(def: RequestDef): string {
   return fill(T['request.reward'] as string, { what: parts.join(', ') });
 }
 
+/** Steps that fill up one at a time, so the log can say how far along they are. */
+const isCounted = (o: RequestObjective): o is TrialObjective =>
+  o.kind !== 'talk' && o.kind !== 'flag' && o.kind !== 'deliver' && trialCount(o) > 1;
+
 function waysOf(def: RequestDef, rec: RequestRecord | undefined, inv?: Inventory): WayView[] {
   const text = (k: string): string => fill(T[k] ?? k, def.vars ?? {});
   return def.solutions.map((sol) => ({
@@ -141,20 +197,10 @@ function waysOf(def: RequestDef, rec: RequestRecord | undefined, inv?: Inventory
         : false;
       let status = '';
       if (done) status = T['request.step.done'] as string;
-      else if (
-        rec &&
-        pr &&
-        i === pr.step &&
-        (o.kind === 'defeat' ||
-          o.kind === 'gather' ||
-          o.kind === 'perform' ||
-          o.kind === 'sell' ||
-          o.kind === 'read') &&
-        pr.p.n > 0
-      )
+      else if (rec && pr && i === pr.step && isCounted(o) && pr.p.n > 0)
         status = fill(T['request.step.progress'] as string, {
-          n: Math.min(pr.p.n, o.count),
-          max: o.count,
+          n: Math.min(pr.p.n, trialCount(o)),
+          max: trialCount(o),
         });
       // A delivery in hand says how much of it the bag holds now (words only).
       else if (rec && pr && inv && rec.state === 'active' && i === pr.step && o.kind === 'deliver')
@@ -162,9 +208,52 @@ function waysOf(def: RequestDef, rec: RequestRecord | undefined, inv?: Inventory
           n: Math.min(carriedFor(inv, o), o.qty),
           max: o.qty,
         });
-      return { text: objectiveText(o), status };
+      return { text: stepText(sol, i, text(sol.labelKey)), status };
     }),
   }));
+}
+
+/** `The Mill Restored, part 2 of 4`, or empty for a request that is no part of a Thread. */
+function threadPart(def: RequestDef): string {
+  const th = def.thread ? threadList().find((t) => t.id === def.thread) : undefined;
+  const n = th ? th.stages.indexOf(def.id.slice('request.'.length)) + 1 : 0;
+  return th && n > 0
+    ? fill(T['request.log.thread'] as string, { title: th.title, n, max: th.stages.length })
+    : '';
+}
+
+function dropView(state: SimState, who: EntityId, id: string, rec: RequestRecord): string {
+  if (rec.state !== 'active') return 'no';
+  const item = missingGiven(state, who, id);
+  return item ? fill(T['request.log.dropNeeds'] as string, { what: itemName(item) }) : 'yes';
+}
+
+/**
+ * The notice for a request that is ready, or whose way has moved to its next step: who to tell,
+ * or what is next. Null for a request the avatar does not hold.
+ */
+export function requestNotice(
+  state: SimState,
+  who: EntityId,
+  e: { type: 'requestReady' | 'requestStep'; request: string; solution?: string },
+): string | null {
+  const rec = getComp(state.entities, who, 'journal')?.requests[e.request];
+  const def = findRequest(e.request) ?? rec?.gen;
+  if (!rec || !def) return null;
+  const title = fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {});
+  if (e.type === 'requestReady')
+    return 'npc' in def.giver
+      ? fill(T['request.notice.ready'] as string, {
+          title,
+          who: findNpc(def.giver.npc)?.name ?? '',
+        })
+      : fill(T['request.notice.ready.board'] as string, {
+          title,
+          board: boardName(def.giver.board),
+        });
+  const sol = def.solutions.find((s) => s.id === e.solution);
+  const o = sol?.steps[rec.prog[sol.id]?.step ?? -1];
+  return o ? fill(T['request.notice.step'] as string, { title, next: objectiveText(o) }) : null;
 }
 
 /** Every request the avatar has taken: the pinned one first, then ready, active, and finished last. */
@@ -182,13 +271,12 @@ export function requestLog(state: SimState, who: EntityId): RequestView[] {
       ask: fill(T[def.askKey] ?? def.askKey, vars),
       state: rec.state,
       pinned: j.pinned === id,
-      giver:
-        'npc' in def.giver
-          ? (findNpc(def.giver.npc)?.name ?? '')
-          : (T['request.board.title'] as string),
+      giver: 'npc' in def.giver ? (findNpc(def.giver.npc)?.name ?? '') : boardName(def.giver.board),
       board: 'board' in def.giver ? def.giver.board : '',
       ways: waysOf(def, rec, getComp(state.entities, who, 'inventory') ?? undefined),
       reward: rewardText(def),
+      thread: threadPart(def),
+      drop: dropView(state, who, id, rec),
     });
   }
   const rank = (r: RequestView): number =>
@@ -209,6 +297,11 @@ export function boardPosted(state: SimState, boardId: string): PostedView[] {
     }));
   }
   return [];
+}
+
+/** The line a board shows when the player holds as many jobs as it will give, or empty. */
+export function boardFullLine(state: SimState, who: EntityId): string {
+  return boardFull(state, who) ? (T['request.board.full'] as string) : '';
 }
 
 /** The ids of requests that a board gave and the avatar can hand in now. */

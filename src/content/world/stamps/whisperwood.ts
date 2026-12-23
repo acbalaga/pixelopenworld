@@ -160,9 +160,8 @@ function mossgate(): StampV2 {
     [51, 33],
   ] as const)
     b.object(x, y, 'tile.root_knot');
-  // The request board and the guild notice wall, by the Bole. The boards are drawn here; what they
-  // hold comes with Mossgate's requests (POW-M8-03).
-  for (const x of [30, 31, 32]) b.object(x, 25, 'tile.board');
+  // The request board (POW-M8-25) and the guild notice wall, by the Bole. The wall is only drawn.
+  b.place('fixture.board_mossgate', 32, 26);
   for (const x of [26, 27]) b.object(x, 34, 'tile.board');
   b.place('fixture.post_stand', 34, 26);
   b.place('fixture.party_board', 36, 26);

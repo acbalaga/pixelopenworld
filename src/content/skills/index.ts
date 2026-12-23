@@ -410,13 +410,25 @@ export function trialKey(skill: string, threshold: number): string {
 
 /** How many steps a Trial's objective counts. */
 export function trialCount(o: TrialDef['objective']): number {
-  return o.kind === 'defeat' ||
-    o.kind === 'gather' ||
-    o.kind === 'perform' ||
-    o.kind === 'sell' ||
-    o.kind === 'read'
-    ? o.count
-    : o.kind === 'deliver'
-      ? o.qty
-      : 1;
+  switch (o.kind) {
+    case 'defeat':
+    case 'gather':
+    case 'perform':
+    case 'sell':
+    case 'read':
+    case 'feed':
+      return o.count;
+    case 'deliver':
+      return o.qty;
+    case 'explore':
+      return o.blocks;
+    case 'harvest':
+      return o.distinct;
+    case 'tend':
+      return o.kinds;
+    case 'tame':
+      return o.conditions;
+    default:
+      return 1;
+  }
 }

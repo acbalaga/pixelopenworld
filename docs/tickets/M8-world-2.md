@@ -749,3 +749,63 @@ Scope:
 This is a balance change: the PR carries the hand and Routine rates before and after.
 
 Acceptance: a test that every crop but flax, and every animal, pays 50 to 120 an hour. Routines and Patrol stay below play by hand in every row. `npm run verify` passes.
+
+---
+
+### POW-M8-25 Request fixes from the December 2026 quest audit
+
+Size: M Depends: POW-M8-23 (owner request 2026-12-22: "check our quest mechanics and the quests themselves. Improve them") Status: READY
+Refs: `docs/ops/quest-audit-2026-12.md`, design/05 (request board), design/09 (Notices), `src/sim/systems/requests.ts`, `src/sim/requestLog.ts`, `src/save/integrity/`
+
+Goal: a request never harms a save, never goes missing, and always says what it wants.
+
+Scope: findings 1 to 11 and 17 of the audit and nothing else.
+
+- The save checks allow what a request hands over and any count a step can hold. Save schema 61 clears saves that only those two faults flagged.
+- The cap of eight counts board jobs only, and a full board says so. A request can be given up; what it handed over goes back.
+- Every step reads in plain words, with its place, count, hour and quality. A notice says when a request moves on or is ready. A Thread shows its name and part.
+- Request boards in Mossgate and Port Brine, raising their region's Renown, with a ceiling on what a job's goods are worth. Anvil Rest's stays with the Ironvale tickets.
+- No request pays less than its cheapest way is worth. A save paid the old sum still adds up.
+- A Trial raises Renown in its giver's region.
+
+Out of scope: the audit's choices for the owner, and its overhauls.
+
+This is a balance change: the audit carries the pay before and after.
+
+Acceptance: a test per finding, over every request where it applies. A schema 60 fixture loads and is cleared. `npm run verify` passes.
+
+### POW-M8-26 Songs where they are heard, and marks for named places
+
+Size: S Depends: POW-M8-25 (owner decision 2026-12-23: yes to the audit's choices 1 and 3, keep 2) Status: READY
+Refs: `docs/ops/quest-audit-2026-12.md`, POW-M6-28 (request marks), design/09 (map), `src/sim/systems/trials.ts`, `src/content/world/mapPlaces.ts`
+
+Goal: a song is sung to somebody, and a request that names a place shows it on the map.
+
+Scope:
+
+- A song step may say where (`at`: a place or a dungeon). The three Hum of Courage requests do. A place hears a song within `songHearTiles`; a dungeon hears it in any of its rooms. The log names the place.
+- Named places for Whisperwood and Saltreach in `mapPlaces.ts`, and `marks` on the requests that send the player to one. A request may also mark a landmark, which has its name already.
+- Nothing the player is asked to find is marked or named.
+
+Out of scope: the audit's overhauls.
+
+Save: none. A song already counted stays counted.
+
+Acceptance: one song finishes no more than one request. Every mark is a named place of its own region, and stands on what it names. The hidden finds mark nothing. `npm run verify` passes.
+
+### POW-M8-27 The pinned request sits under the bars, not over the chat
+
+Size: S Depends: POW-M8-25 (owner request 2026-12-23: the quest line covers the chat, put it below the life bars and status icons) Status: READY
+Refs: design/09 (HUD, Message lanes), `src/ui/messages/layout.ts`, `src/ui/dom/ambient.ts`
+
+Goal: the pinned request and the chat can both be read.
+
+Scope:
+
+- The pinned request is a lane of its own: under the pool bars and status icons, above the banner and the notices, left of the minimap. It keeps clear of every button and lane on both hands.
+- It shows the lines that fit (two at the usual text sizes, one at the largest). The Chronicle has the whole ask.
+- Party frames move down while it shows.
+
+Save: none.
+
+Acceptance: the lane test holds at every named phone size, for both hands. The line never reaches the chat's part of the screen.

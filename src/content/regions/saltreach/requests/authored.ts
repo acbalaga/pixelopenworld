@@ -53,7 +53,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ways: [
       {
         id: 'clear',
-        label: 'Clear the Harbor Cellar',
+        label: 'Get down through the Harbor Cellar',
         steps: [reach(SM1, 'c1', 'c2')],
       },
       {
@@ -64,6 +64,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 80, renown: 1 },
     estMinutes: 10,
+    marks: ['harbor_cellar'],
     talk: {
       offer: 'Is something in the stores?',
       remind: 'About the rats.',
@@ -133,7 +134,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.tarred_plank', 6, 'npc.dunstan')],
       },
     ],
-    reward: { coin: 80, renown: 1 },
+    reward: { coin: 100, coinBefore: 80, renown: 1 },
     estMinutes: 10,
     requires: [{ awake: 'skill.woodworking' }],
     talk: {
@@ -182,11 +183,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 90, renown: 1 },
     estMinutes: 10,
+    marks: ['gullrock'],
     requires: [{ awake: 'skill.athletics' }],
     talk: {
       offer: 'Is anything missing from your desk?',
       remind: 'About the seal.',
-      accepted: 'The cliff ledges east of Gullrock. Climbing hands, and a steady stomach.',
+      accepted: 'The cliff ledges west of Gullrock. Climbing hands, and a steady stomach.',
       progress: 'The top ledge of the gull roost.',
       report: 'Not a scratch. I should have kept it in the drawer. Take this.',
     },
@@ -206,6 +208,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 95, renown: 1 },
     estMinutes: 12,
+    marks: ['brinefield'],
     talk: {
       offer: 'Is anything at the pens?',
       remind: 'About the jackals.',
@@ -279,6 +282,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 110, renown: 2 },
     estMinutes: 12,
+    marks: ['customs_house'],
     requires: [KNOWN_BRINE],
     talk: {
       offer: 'Is the Ledger short?',
@@ -303,6 +307,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 75, renown: 1 },
     estMinutes: 10,
+    marks: ['lampwick'],
     talk: {
       offer: 'Is the lamp lit?',
       remind: 'About the oil.',
@@ -398,6 +403,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 80, renown: 1 },
     estMinutes: 10,
+    marks: ['causeway'],
     talk: {
       offer: 'Is the road clear?',
       remind: 'About the causeway.',
@@ -445,6 +451,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 65, renown: 1 },
     estMinutes: 8,
+    marks: ['port_brine'],
     talk: {
       offer: 'Any takers on the quay?',
       remind: 'About the ring.',
@@ -468,6 +475,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 65, renown: 1 },
     estMinutes: 8,
+    marks: ['rope_loft'],
     requires: [{ awake: 'skill.athletics' }],
     talk: {
       offer: 'What was the bet?',
@@ -492,6 +500,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 80, renown: 1 },
     estMinutes: 10,
+    marks: ['port_brine'],
     talk: {
       offer: 'Is the Hall board full?',
       remind: 'About the board.',
@@ -513,7 +522,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.iron_ingot', 8, 'npc.tibbet')],
       },
     ],
-    reward: { coin: 80, renown: 1 },
+    reward: { coin: 260, coinBefore: 80, renown: 1 },
     estMinutes: 8,
     requires: [{ awake: 'skill.smithing' }],
     talk: {
@@ -614,6 +623,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 60, renown: 1 },
     estMinutes: 6,
+    marks: ['long_pier'],
     requires: [{ awake: 'skill.performance' }],
     talk: {
       offer: 'Is the pier quiet?',

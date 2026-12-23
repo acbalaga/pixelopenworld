@@ -147,14 +147,14 @@ import { PATHS } from '../content/paths';
 import { PATH_STRINGS } from '../content/strings/paths';
 import { chooseTextRenderer } from '../ui/text/rule';
 import { fill } from '../content/strings/skills';
-import { pinnedLine } from '../sim/requestLog';
+import { pinnedLine, requestNotice } from '../sim/requestLog';
 import { TalkSheet } from '../ui/dom/talk';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
 import { quickCount, quickItem, quickNext, quickSlotOf } from '../ui/hud/quickSlot';
 import { quiverOf, tierInUse } from '../sim/quiver';
 import { calloutFor } from '../ui/combat/callout';
-import { lanesFor } from '../ui/messages/layout';
+import { lanesFor, minimapRect } from '../ui/messages/layout';
 import { MessageRouter } from '../ui/messages/router';
 import { MessageView } from '../ui/messages/view';
 import { confirmRetire } from '../ui/dom/retire';
@@ -3021,8 +3021,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   : undefined,
               );
             }
+            if ((e.type === 'requestReady' || e.type === 'requestStep') && e.who === who) {
+              const line = requestNotice(state, who, e);
+              if (line) notices.toast(line, `request.${e.request}`);
+            }
             if (
               e.type === 'requestStarted' ||
+              e.type === 'requestDropped' ||
               e.type === 'requestReady' ||
               e.type === 'trialOffered' ||
               e.type === 'trialPassed'
@@ -3644,7 +3649,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             insets: readSafeInsets(probe),
           },
         );
-        const lanes = lanesFor(v, lay, readSafeInsets(probe));
+        const lanes = lanesFor(
+          v,
+          lay,
+          readSafeInsets(probe),
+          settings.get().minimap && lay.buttons.swap
+            ? minimapRect(
+                lay.buttons.swap,
+                settings.get().hudScale,
+                settings.get().handedness === 'left',
+              )
+            : null,
+        );
         const kCss = v.cssWidth / v.width;
         const craftNow = state.entities.comps.craft[who];
         const stepNow = craftNow ? STATIONS[craftNow.station] : undefined;
@@ -3672,8 +3688,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           v.safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + 4,
           settings.get().reducedMotion,
         );
-        // The pinned request is clear text in the DOM (design/09), drawn below the HUD.
-        pinned.set(menuOpen || talkOpen ? null : pinnedLine(state, who));
+        // The pinned request is clear text in the DOM (design/09), under the bars and status icons.
+        const pin = menuOpen || talkOpen ? null : pinnedLine(state, who);
+        pinned.set(pin, lanes.pin);
+        partyFrames.under(pin ? lanes.pin.y + lanes.pin.h + UI_BALANCE.messages.laneGap : null);
         // The action meter (design/09): over the avatar while it works, faded out over fadeMs after.
         {
           const feetY = Math.round(pxY - camera.y - shake.y);
@@ -3833,14 +3851,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             // Under the top row, beside the loadout swap button (away from the screen edge), so it
             // never covers the clock. Only when it is wanted.
             const bag = layout.buttons.swap;
-            const size = 56 * settings.get().hudScale;
-            const left = settings.get().handedness === 'left';
             minimap.hidden = !settings.get().minimap || menuOpen || talkOpen || mirrorOpen;
             if (!minimap.button.hidden && bag) {
-              minimap.place(
-                css.left + (left ? bag.x + bag.w + 8 : bag.x - 8 - size),
-                css.top + bag.y,
+              const at = minimapRect(
+                bag,
+                settings.get().hudScale,
+                settings.get().handedness === 'left',
               );
+              minimap.place(css.left + at.x, css.top + at.y);
               const me = state.entities.comps.pos[who];
               if (me) {
                 // Counting the fog is a few hundred reads, so it runs about four times a second.

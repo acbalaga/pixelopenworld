@@ -538,7 +538,10 @@ export type SimEvent =
       xp: number;
     }
   | { type: 'requestProgress'; who: number; request: string; progress: number }
+  /** One way of a request moved on to its next step. */
+  | { type: 'requestStep'; who: number; request: string; solution: string }
   | { type: 'requestReady'; who: number; request: string }
+  | { type: 'requestDropped'; who: number; request: string }
   | { type: 'requestCompleted'; who: number; request: string }
   | { type: 'shopOpened'; who: number; shop: string }
   | { type: 'bought'; who: number; item: string; qty: number; coin: number }

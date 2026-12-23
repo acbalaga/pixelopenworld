@@ -78,6 +78,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 50, renown: 1 },
       estMinutes: 15,
+      marks: ['wending'],
       requires: [KNOWN_WOOD],
       talk: {
         offer: 'Why do the lamps keep going out?',
@@ -100,7 +101,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.hanging_lantern', 6, 'npc.wick')],
         },
       ],
-      reward: { coin: 60, renown: 1 },
+      reward: { coin: 110, coinBefore: 60, renown: 1 },
       estMinutes: 15,
       talk: {
         offer: 'What do the posts need?',
@@ -133,6 +134,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       give: [{ item: 'item.lantern_oil', qty: 1 }],
       reward: { coin: 140, renown: 3, items: [{ item: 'item.hanging_lantern', qty: 4 }] },
       estMinutes: 15,
+      marks: ['root_walk'],
       talk: {
         offer: 'Are the lanterns ready?',
         remind: 'About the first post.',
@@ -206,6 +208,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 140, renown: 3, items: [{ item: 'item.potion_health_m', qty: 2 }] },
       estMinutes: 15,
+      marks: ['wardens_lodge'],
       talk: {
         offer: 'Am I ready for the watch?',
         remind: 'About the watch.',

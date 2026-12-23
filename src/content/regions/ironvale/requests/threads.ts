@@ -88,7 +88,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
           ],
         },
       ],
-      reward: { coin: 120, renown: 1 },
+      reward: { coin: 280, coinBefore: 120, renown: 1 },
       estMinutes: 15,
       talk: {
         offer: 'Is my shaft safe?',
@@ -111,7 +111,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [flag('claimYield:ironvale')],
         },
       ],
-      reward: { coin: 220, renown: 2 },
+      reward: { coin: 290, coinBefore: 220, renown: 2 },
       estMinutes: 20,
       talk: {
         offer: 'Is my shaft paying?',

@@ -94,7 +94,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.iron_ingot', 4, 'npc.miller')],
         },
       ],
-      reward: { coin: 40, renown: 1 },
+      reward: { coin: 130, coinBefore: 40, renown: 1 },
       estMinutes: 12,
       talk: {
         offer: 'What is wrong with the mill?',
@@ -122,7 +122,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.wool_cloth', 6, 'npc.miller')],
         },
       ],
-      reward: { coin: 45, renown: 1 },
+      reward: { coin: 65, coinBefore: 45, renown: 1 },
       estMinutes: 12,
       talk: {
         offer: 'What about the sails?',
@@ -150,7 +150,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [WHEEL_HALL, deliver('item.ash_plank', 8, 'npc.miller')],
         },
       ],
-      reward: { coin: 50, renown: 1 },
+      reward: { coin: 70, coinBefore: 50, renown: 1 },
       estMinutes: 12,
       talk: {
         offer: 'And the water?',
@@ -173,7 +173,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [{ kind: 'talk', npc: 'npc.shopkeeper' }],
         },
       ],
-      reward: { coin: 120, renown: 3, items: [{ item: 'item.bakers_peel', qty: 1 }] },
+      reward: { coin: 135, coinBefore: 120, renown: 3, items: [{ item: 'item.bakers_peel', qty: 1 }] },
       estMinutes: 9,
       talk: {
         offer: 'Is the mill turning?',
@@ -276,7 +276,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.hearty_stew', 3, 'npc.foreman')],
         },
       ],
-      reward: { coin: 45, renown: 1 },
+      reward: { coin: 90, coinBefore: 45, renown: 1 },
       estMinutes: 15,
       talk: {
         offer: 'Why is the quarry quiet?',
@@ -337,8 +337,9 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the crew ready to go down?',
         remind: 'About what is below.',
-        accepted: 'Rubblets nest in the rubble. Hit them while they are still stones.',
-        progress: 'Four rubblets, or six flasks of oil. Either way the crew needs to see.',
+        accepted:
+          'It sits deep in the Deeps and it does not tire. Break it, or find a way to jam the gears.',
+        progress: 'The Engine stopped, or six flasks of oil. Either way the crew needs to see.',
         report: 'They are going down. First time in a week. Here, you earned it.',
       },
     },
@@ -404,7 +405,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.fish_baked', 3, 'npc.reeve')],
         },
       ],
-      reward: { coin: 50, renown: 1 },
+      reward: { coin: 75, coinBefore: 50, renown: 1 },
       estMinutes: 15,
       talk: {
         offer: 'Did Nessa have an answer?',

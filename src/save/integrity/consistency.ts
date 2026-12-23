@@ -13,7 +13,8 @@ import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
 import { STATUS_BALANCE as SBAL } from '../../content/balance/status';
 import { STATUSES, type StatusId } from '../../content/combat/statuses';
 import { TECHNIQUES } from '../../content/combat/techniques';
-import type { RequestDef } from '../../content/requests/types';
+import type { RequestDef, RequestObjective } from '../../content/requests/types';
+import { CROPS } from '../../content/farming/crops';
 import { PATHS } from '../../content/paths';
 import { PATHS_BALANCE } from '../../content/balance/paths';
 import { requirementsMet } from '../../sim/systems/deeds';
@@ -24,7 +25,7 @@ import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { RENOWN_REGIONS } from '../../content/regionIndex';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { STANDING_TEMPLATES } from '../../content/requests/templates';
-import { solutionMax, stepWeight } from '../../sim/systems/requests';
+import { solutionMax } from '../../sim/systems/requests';
 import { validAffix } from '../../content/items/affixes';
 import { ITEMS } from '../../content/items';
 import type { ItemStack } from '../../sim/state';
@@ -171,6 +172,16 @@ function standingLooksRight(def: RequestDef, id: string): boolean {
     def.reward.coin <= MAX_STANDING_COIN &&
     stepOk
   );
+}
+
+/**
+ * The highest count an open Trial or request step can hold. It is the whole count the step asks
+ * for, not its weight in the progress number: a step half done is an ordinary save. A harvest can
+ * pass its number of crops while the quality asked for is still missing.
+ */
+function countMost(o: RequestObjective): number {
+  if (o.kind === 'talk' || o.kind === 'flag') return 0;
+  return o.kind === 'harvest' ? Math.max(o.distinct, Object.keys(CROPS).length) : trialCount(o);
 }
 
 const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
@@ -376,7 +387,7 @@ export function consistency(v: View): Reason[] {
   }
   for (const [id, pr] of Object.entries(skills.trial)) {
     const def = TRIALS[id];
-    const max = def ? trialCount(def.objective) : 0;
+    const max = def ? countMost(def.objective) : 0;
     if (
       !def ||
       !skills.offered.includes(id) ||
@@ -416,7 +427,7 @@ export function consistency(v: View): Reason[] {
         continue;
       }
       const cur = sol.steps[pr.step];
-      if (cur && pr.p.n > stepWeight(cur)) fail('REQUEST_STATE', `${where} ${sol.id} count`);
+      if (cur && pr.p.n > countMost(cur)) fail('REQUEST_STATE', `${where} ${sol.id} count`);
       if (!cur && pr.p.n !== 0) fail('REQUEST_STATE', `${where} ${sol.id} count past the end`);
     }
     if (Object.keys(r.prog).some((k) => !def.solutions.some((s) => s.id === k)))

@@ -79,6 +79,8 @@ export const UI_BALANCE = {
     chatRowH: 18,
     laneMaxW: 320,
     chatLandscapeW: 220,
+    /** The pinned request's line is at least this wide, or it moves below what stands beside it. */
+    pinMinW: 180,
     /**
      * The chat lane sits in the bottom corner on the stick's side (owner, 2026-11-27) and lets
      * drags through to the stick. A touch that lifts within this time and this distance is a tap

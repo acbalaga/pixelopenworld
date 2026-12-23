@@ -35,7 +35,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.deepiron_ore', 10, 'npc.marta', 1)],
       },
     ],
-    reward: { coin: 240, renown: 2 },
+    reward: { coin: 345, coinBefore: 240, renown: 2 },
     estMinutes: 10,
     requires: [{ awake: 'skill.mining' }, KNOWN_ANVIL],
     talk: {
@@ -83,7 +83,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.larch_plank', 8, 'npc.dirk')],
       },
     ],
-    reward: { coin: 160, renown: 1 },
+    reward: { coin: 370, coinBefore: 160, renown: 1 },
     estMinutes: 10,
     requires: [{ awake: 'skill.woodworking' }],
     talk: {
@@ -107,7 +107,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.heat_cloth', 3, 'npc.cass')],
       },
     ],
-    reward: { coin: 110, renown: 1 },
+    reward: { coin: 175, coinBefore: 110, renown: 1 },
     estMinutes: 10,
     requires: [{ awake: 'skill.tailoring' }],
     talk: {
@@ -131,7 +131,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.burn_salve', 2, 'npc.brannoc')],
       },
     ],
-    reward: { coin: 100, renown: 1 },
+    reward: { coin: 185, coinBefore: 100, renown: 1 },
     estMinutes: 8,
     requires: [{ awake: 'skill.alchemy' }],
     talk: {
@@ -155,7 +155,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.brass_fittings', 2, 'npc.jory', 1)],
       },
     ],
-    reward: { coin: 120, renown: 1 },
+    reward: { coin: 130, coinBefore: 120, renown: 1 },
     estMinutes: 10,
     requires: [{ awake: 'skill.tinkering' }],
     talk: {
@@ -202,7 +202,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.rivets', 12, 'npc.ada')],
       },
     ],
-    reward: { coin: 150, renown: 1 },
+    reward: { coin: 245, coinBefore: 150, renown: 1 },
     estMinutes: 10,
     requires: [{ awake: 'skill.smithing' }],
     talk: {
@@ -226,7 +226,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.sword_deepiron', 1, 'npc.gunnhild')],
       },
     ],
-    reward: { coin: 180, renown: 2 },
+    reward: { coin: 245, coinBefore: 180, renown: 2 },
     estMinutes: 12,
     requires: [{ awake: 'skill.smithing' }, KNOWN_ANVIL],
     talk: {
