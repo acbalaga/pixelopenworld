@@ -17,7 +17,7 @@ import { len } from '../combat/geometry';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, px } from '../kernel/fixed';
-import { applyStatus, drain } from '../statuses';
+import { applyStatus, clearStatus, drain } from '../statuses';
 import { hasStatus } from '../mods';
 import { isSlag } from '../combat/fighter';
 import type { SimState } from '../state';
@@ -92,7 +92,12 @@ function safeTile(
 }
 
 /** The crust gives way: the flow blocks again, and whoever stands on it is moved off and burned. */
-function melt(state: SimState, flow: Flow, molten: ReadonlySet<string>): void {
+function melt(
+  state: SimState,
+  flow: Flow,
+  molten: ReadonlySet<string>,
+  thrown: Set<EntityId>,
+): void {
   const f = getComp(state.entities, flow.id, 'fixture');
   if (!f) return;
   for (const u of units(state)) {
@@ -108,6 +113,7 @@ function melt(state: SimState, flow: Flow, molten: ReadonlySet<string>): void {
     const pools = getComp(state.entities, u, 'pools');
     if (pools && getComp(state.entities, u, 'avatar'))
       drain(state, u, Math.min(B.meltBurn, pools.hp - 1), flow.id, 'hazard');
+    thrown.add(u);
     emit(state.events, { type: 'moltenThrown', id: flow.id, who: u, to: to ?? t });
   }
   f.open = false;
@@ -139,8 +145,10 @@ function slagSystem(state: SimState): void {
     const c = { x: p.x / SUBPX, y: p.y / SUBPX - TILE / 2 };
     if (tubs.some((t) => len({ x: t.x - c.x, y: t.y - c.y }) <= MINES_BALANCE.slag.tubReach))
       applyStatus(state, id, 'wet');
-    if (hasStatus(state, id, 'wet') && !hasStatus(state, id, 'chilled'))
-      applyStatus(state, id, 'chilled');
+    // The slow is the water's: wet, it is chilled; dried out (or flashed off by Ember), it is not.
+    if (hasStatus(state, id, 'wet')) {
+      if (!hasStatus(state, id, 'chilled')) applyStatus(state, id, 'chilled');
+    } else if (hasStatus(state, id, 'chilled')) clearStatus(state, id, 'chilled');
   }
 }
 
@@ -181,7 +189,8 @@ export function moltenSystem(state: SimState): void {
         w.crusted = true;
       }
   }
-  // Crusts melt on their time.
+  // Crusts melt on their time. Whoever a melt throws off has been burned once this tick already.
+  const thrown = new Set<EntityId>();
   const molten = new Set(all.filter((w) => !w.crusted).map((w) => `${w.tile.x},${w.tile.y}`));
   for (const w of all) {
     if (!w.crusted) continue;
@@ -189,12 +198,12 @@ export function moltenSystem(state: SimState): void {
     if (state.worldTick < (f?.until ?? 0)) continue;
     molten.add(`${w.tile.x},${w.tile.y}`);
     w.crusted = false;
-    melt(state, w, molten);
+    melt(state, w, molten, thrown);
   }
   // A molten flow burns the avatar at its edge.
   if (state.worldTick % B.burnEvery !== 0) return;
   for (const u of query(state.entities, 'avatar', 'pos')) {
-    if (!isAlive(state.entities, u)) continue;
+    if (!isAlive(state.entities, u) || thrown.has(u)) continue;
     const p = getComp(state.entities, u, 'pos');
     if (!p) continue;
     const c = { x: p.x / SUBPX, y: p.y / SUBPX - TILE / 2 };

@@ -22,3 +22,15 @@ export const deliver = (
 });
 
 export const flag = (f: string): RequestObjective => ({ kind: 'flag', flag: f });
+
+/** Reach a dungeon room by its door from the room before it, within a minute (as Saltreach's). */
+export const reach = (
+  d: { roomId: (r: string) => string; portal: (a: string, b: string) => string },
+  from: string,
+  to: string,
+): RequestObjective => ({
+  kind: 'reach',
+  room: d.roomId(to),
+  from: d.portal(from, to),
+  withinTicks: 3600,
+});

@@ -166,6 +166,11 @@ export interface SpawnerDef {
   tide?: 'low';
   /** Its creature rides the cart on the track it stands on from the moment it is made (the Switchyard). */
   rides?: true;
+  /**
+   * Its creature is a watching statue (POW-M8-08 part B2c): it moves only while no avatar in the
+   * light is looking at it (`sim/unseen`).
+   */
+  unseen?: true;
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */

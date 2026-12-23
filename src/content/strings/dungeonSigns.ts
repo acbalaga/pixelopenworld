@@ -33,6 +33,11 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   // The Goat Path Lookout: the watch's orders.
   sm12_board:
     'The stair wind takes a man off his feet and leaves a stone where it is. Walk behind something.',
+  // Ironvale's mini-dungeons (POW-M8-08 part B2c).
+  im9_tally:
+    'Rung as the grades came in, and the vault opens to them. The right-hand bell first. Then the left. The middle bell last, for the deep silver.',
+  im12_board:
+    'The chimney ice takes the last hold off whoever climbs it in a thaw. The rest point key is kept below, with the ropes.',
   // Number Nine (POW-M8-08 part B1): the lamp rule, the last shift, the surveyor's mark.
   nn_lamp_rule:
     'No naked flame below the first level. Guarded lamps only. The spare is in the chest: bring it back up.',

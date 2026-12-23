@@ -614,6 +614,29 @@ export const WALKS: Readonly<Record<string, readonly string[]>> = {
     'ride hg_gear_2 9,14',
     'go out',
   ],
+  // Ironvale's mini-dungeons (POW-M8-08 part B2c).
+  im1: ['push im1_cask e', 'go c2', 'use im1_chest', 'go c1', 'go out'],
+  im2: ['learn tinkering 25', 'use im2_pump', 'go s2', 'use im2_chest', 'go s1', 'go out'],
+  im3: ['go h2', 'use im3_chest', 'go h1', 'go out'],
+  im4: ['use im4_bolt', 'wait 60', 'go p2', 'use im4_chest', 'go p1', 'go out'],
+  im5: ['use im5_lantern_a', 'go g2', 'use im5_lantern_b', 'use im5_chest', 'go g1', 'go out'],
+  im6: ['go r2', 'use im6_chest', 'go r1', 'go out'],
+  im7: ['use im7_lever', 'go w2', 'use im7_chest', 'go w1', 'go out'],
+  im8: ['go b2', 'use im8_chest', 'go b1', 'go out'],
+  im9: [
+    'use im9_ledger',
+    'use im9_tally',
+    'use im9_bell_c',
+    'use im9_bell_a',
+    'use im9_bell_b',
+    'go v2',
+    'use im9_chest',
+    'go v1',
+    'go out',
+  ],
+  im10: ['learn woodworking 25', 'use im10_timbers', 'go b2', 'use im10_chest', 'go b1', 'go out'],
+  im11: ['push im11_wreck s 2', 'go y2', 'use im11_chest', 'go y1', 'go out'],
+  im12: ['use im12_board', 'go h2', 'use im12_chest', 'go h1', 'go out'],
 };
 
 describe('dungeon walks', () => {

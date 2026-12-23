@@ -106,6 +106,13 @@ const TABLE: Record<string, string> = {
   'request.when.in': ', in {place}',
   // Rooms a longer job sends the player to. A job that is only the visit says it in its own words.
   'dungeon.undermill.u2.step': 'Go down to the wheel hall under the mill',
+  // Ironvale (POW-M8-08 part B2c).
+  'dungeon.im1.c2.step': 'Get down past the cellar trap door',
+  'dungeon.im2.s2.step': 'Get down to the drift under Shaft 2',
+  'dungeon.number_nine.n7.step': 'Go down to the last level of Number Nine',
+  'dungeon.im7.w2.step': 'Get through the old works hall to its far door',
+  'dungeon.im9.v2.step': 'Open the assay vault',
+  'dungeon.im10.b2.step': 'Cross the gorge trestle',
   'request.clock.step': 'Tinker with the tower clock',
   'request.barrow_lights.step': "Watch the downs by the Shepherd's Barrow after dark",
   'request.step.other': 'Do the next thing',

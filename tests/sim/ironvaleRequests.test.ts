@@ -19,10 +19,10 @@ import { journal, meet, playRequest, rig, state } from '../support/requestPlay';
 
 /**
  * Ironvale's requests and Threads (POW-M8-08 part C2, regions/04-ironvale section 10). Rows that
- * stand on a dungeon not built yet are listed in `WAITING` and arrive with parts B1 and B2.
+ * stood on a dungeon not built yet arrived with part B2c, so none waits now.
  */
 const ROWS = Array.from({ length: 25 }, (_, i) => `r${i + 1}`);
-const WAITING = ['r2', 'r5', 'r6', 'r15', 'r20', 'r24'];
+const WAITING: string[] = [];
 /** Ways the harness cannot play as a player would (a parry, a blade-only streak): checked below. */
 const BY_HAND = new Set(['iv_shieldwall', 'iv_teodor_bout']);
 
