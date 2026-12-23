@@ -16,6 +16,7 @@ import { WW_REQUEST_FIXTURES } from '../pois/whisperwoodRequestSites';
 import { SR_REQUEST_FIXTURES } from '../pois/saltreachRequestSites';
 import { IV_REQUEST_FIXTURES } from '../pois/ironvaleRequestSites';
 import { IV_SINGULAR_FIXTURES } from '../pois/ironvaleSingularSites';
+import { WW_SINGULAR_FIXTURES } from '../pois/whisperwoodSingularSites';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { SR_SINGULAR_FIXTURES } from '../pois/saltreachSingularSites';
@@ -982,6 +983,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SR_REQUEST_FIXTURES,
     ...IV_REQUEST_FIXTURES,
     ...IV_SINGULAR_FIXTURES,
+    ...WW_SINGULAR_FIXTURES,
     ...IV_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,

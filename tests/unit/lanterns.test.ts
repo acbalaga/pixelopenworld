@@ -13,6 +13,7 @@ import { Dir } from '../../src/sim/kernel/fixed';
 import { applyItemCommand } from '../../src/sim/items';
 import {
   HANGING_LANTERN,
+  MOTH_LANTERN,
   lanternAhead,
   liveLanterns,
   takeDownLantern,
@@ -139,6 +140,28 @@ describe('hanging lanterns (POW-M8-02 part B)', () => {
     hang(s, me);
     const back = deserializeState(serializeState(s));
     expect(back.lanterns).toEqual(s.lanterns);
+  });
+});
+
+describe('the Moth Lantern (POW-M8-10)', () => {
+  it('hangs like the others, stays past the week, and comes down as itself', () => {
+    const { s, me, stand } = wood();
+    expect(ITEMS[MOTH_LANTERN]?.gadget).toBe('hang');
+    s.entities.comps.inventory[me]!.slots[2] = { item: MOTH_LANTERN, qty: 1 };
+    stand(0);
+    hang(s, me, 2);
+    expect(s.lanterns).toEqual([
+      { region: 'whisperwood', x: 1, y: 10, week: weekOf(0), moth: true },
+    ]);
+    // A week on, it still hangs.
+    let t = 0;
+    while (weekOf(t) === weekOf(0)) t += DAY_TICKS;
+    s.worldTick = t;
+    expect(liveLanterns(s)).toHaveLength(1);
+    // It survives a save, and comes back down as the Moth Lantern.
+    expect(deserializeState(serializeState(s)).lanterns).toEqual(s.lanterns);
+    expect(takeDownLantern(s, me)).toBe(true);
+    expect(s.entities.comps.inventory[me]!.slots.some((x) => x?.item === MOTH_LANTERN)).toBe(true);
   });
 });
 

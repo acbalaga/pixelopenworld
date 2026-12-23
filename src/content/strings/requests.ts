@@ -110,6 +110,7 @@ const TABLE: Record<string, string> = {
   'dungeon.im1.c2.step': 'Get down past the cellar trap door',
   'dungeon.im2.s2.step': 'Get down to the drift under Shaft 2',
   'dungeon.number_nine.n7.step': 'Go down to the last level of Number Nine',
+  'dungeon.number_nine.n6.step': "Go down the ladder to Number Nine's lower workings",
   'dungeon.im7.w2.step': 'Get through the old works hall to its far door',
   'dungeon.im9.v2.step': 'Open the assay vault',
   'dungeon.im10.b2.step': 'Cross the gorge trestle',

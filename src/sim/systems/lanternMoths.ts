@@ -31,6 +31,8 @@ export function lanternMothSystem(state: SimState): void {
   const region = currentRegion(state);
   const wanted = (L.mothRegions as readonly string[]).includes(region)
     ? liveLanterns(state, region)
+        // The Moth Lantern draws none (POW-M8-10).
+        .filter((l) => !l.moth)
         .map(spotOf)
         .filter((s) => !frozenAt(state, s.x, s.y))
     : [];

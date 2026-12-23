@@ -442,4 +442,13 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [274, 53],
     ],
   ),
+  // The lost traveler's camp (POW-M8-10 part B), round the POI's tile (`poi.iv_lost_camp`).
+  'ironvale.lost_camp': {
+    rect: { x: 206, y: 301, w: 5, h: 5 },
+    slots: [
+      [206, 303],
+      [210, 303],
+      [208, 301],
+    ],
+  },
 };

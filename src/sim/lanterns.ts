@@ -18,6 +18,11 @@ import { CHUNK_TILES, tileIndex } from './world/chunk';
 
 /** The item that hangs. */
 export const HANGING_LANTERN = 'item.hanging_lantern';
+/**
+ * The Moth Lantern, the Twelve Lanterns' reward (POW-M8-10): it hangs as the others do, but it
+ * stays up past the week's end and no moth comes to it.
+ */
+export const MOTH_LANTERN = 'item.moth_lantern';
 
 /** One hung lantern: where (tile, region) and the in-game week it was hung in. Saved. */
 export interface HungLantern {
@@ -25,15 +30,20 @@ export interface HungLantern {
   x: number;
   y: number;
   week: number;
+  /** The Moth Lantern: kept past the week, and no moths. Written only for it. */
+  moth?: true;
 }
+
+/** The item a hung lantern goes back into the bag as. */
+const itemOf = (l: HungLantern): string => (l.moth ? MOTH_LANTERN : HANGING_LANTERN);
 
 export { weekOf };
 
 /** Drops the lanterns from weeks gone by. */
 function expire(state: SimState): void {
   const week = weekOf(state.worldTick);
-  if (state.lanterns.some((l) => l.week !== week))
-    state.lanterns = state.lanterns.filter((l) => l.week === week);
+  if (state.lanterns.some((l) => l.week !== week && !l.moth))
+    state.lanterns = state.lanterns.filter((l) => l.week === week || l.moth);
 }
 
 /** The lanterns hung now in a region (this week's only). */
@@ -42,7 +52,7 @@ export function liveLanterns(
   region: string = currentRegion(state),
 ): HungLantern[] {
   const week = weekOf(state.worldTick);
-  return state.lanterns.filter((l) => l.region === region && l.week === week);
+  return state.lanterns.filter((l) => l.region === region && (l.week === week || l.moth));
 }
 
 /** True if a tile of the region being played is a tree trunk, in the chunks the stream holds. */
@@ -66,7 +76,8 @@ export function lanternAhead(state: SimState, who: EntityId): HungLantern | null
 export function hangLantern(state: SimState, who: EntityId, slot: number): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   const stack = inv?.slots[slot];
-  if (!inv || !stack || stack.item !== HANGING_LANTERN) return false;
+  if (!inv || !stack || (stack.item !== HANGING_LANTERN && stack.item !== MOTH_LANTERN))
+    return false;
   if (getComp(state.entities, who, 'fighter')?.state !== 'idle') return false;
   const t = tileAhead(state, who);
   if (!t || !trunkAt(state, t.tx, t.ty)) {
@@ -83,7 +94,9 @@ export function hangLantern(state: SimState, who: EntityId, slot: number): boole
     emit(state.events, { type: 'lanternRefused', who, reason: 'full' });
     return false;
   }
-  state.lanterns.push({ region, x: t.tx, y: t.ty, week: weekOf(state.worldTick) });
+  const hung: HungLantern = { region, x: t.tx, y: t.ty, week: weekOf(state.worldTick) };
+  if (stack.item === MOTH_LANTERN) hung.moth = true;
+  state.lanterns.push(hung);
   stack.qty--;
   if (stack.qty === 0) inv.slots[slot] = null;
   emit(state.events, { type: 'lanternHung', who, x: t.tx, y: t.ty, hung: state.lanterns.length });
@@ -95,9 +108,10 @@ export function takeDownLantern(state: SimState, who: EntityId): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   if (!inv || getComp(state.entities, who, 'fighter')?.state !== 'idle') return false;
   const l = lanternAhead(state, who);
-  if (!l || !ITEMS[HANGING_LANTERN]) return false;
-  if (addStack(inv.slots, { item: HANGING_LANTERN, qty: 1 }) > 0) {
-    emit(state.events, { type: 'bagFull', id: who, item: HANGING_LANTERN });
+  const back = l ? itemOf(l) : HANGING_LANTERN;
+  if (!l || !ITEMS[back]) return false;
+  if (addStack(inv.slots, { item: back, qty: 1 }) > 0) {
+    emit(state.events, { type: 'bagFull', id: who, item: back });
     return false;
   }
   state.lanterns = state.lanterns.filter((o) => o !== l);

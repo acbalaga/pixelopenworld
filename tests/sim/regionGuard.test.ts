@@ -84,12 +84,10 @@ describe('Travelers and chat read other regions only from the index', () => {
     }
   });
 
-  // Known gap, reported with POW-M8-00A: the abstract crowd lives in Dawnmeadow's places, and its
-  // routes, shelter and fight takings read Dawnmeadow's place and creature data from the pack,
-  // which is not in the index. Part B settles it by always loading Dawnmeadow's pack at boot as
-  // the crowd's home (`CROWD_HOME`), so a player is never without it. `it.fails` turns red the
-  // day the crowd stops reaching into Dawnmeadow's pack, to be made a plain `it` then.
-  it.fails('run a day in Whisperwood with only its pack registered', () => {
+  // The crowd reads a region's places and creatures from its pack only when that pack is
+  // registered, and from the index otherwise (POW-M8-10 part B), so even Dawnmeadow's pack is not
+  // needed for a day elsewhere.
+  it('run a day in Whisperwood with only its pack registered', () => {
     const s = alone('whisperwood', WHISPERWOOD_PACK, 3);
     day(s, 6 * 60);
   });

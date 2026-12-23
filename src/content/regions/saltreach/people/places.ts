@@ -40,6 +40,8 @@ export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(
     at('lampwick.cottage', 'lampwick', true),
     at('brinefield.yard', 'brinefield', false),
     at('brinefield.farm_1', 'brinefield', true),
+    // The lost traveler's camp on the heath (POW-M8-10 part B), kept by a Traveler.
+    at('saltreach.lost_camp', 'tideflats', false),
   ].map((p) => {
     const spot = PLACE_SPOTS[p.id];
     return [p.id, spot ? { ...p, spot } : p];

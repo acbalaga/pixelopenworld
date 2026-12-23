@@ -58,6 +58,9 @@ export const TRIGGERS = [
   'state.question',
   /** The coast (POW-M8-06 C2e): talk about Port Brine, the quay, boats and the sea. Only while the player is in Saltreach. */
   'state.sea',
+  /** Whisperwood and Ironvale (POW-M8-10 part B): their own talk, only while the player is there. */
+  'state.wood',
+  'state.forge',
   'state.answer',
   /** A generic nod to a public deed of the player. */
   'playerDeed',

@@ -124,6 +124,15 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
     'A small brass bird, worn at the collar. Miners say it sings before the air goes bad.',
   'item.gilt_cart_plate.name': 'Gilt Cart Plate',
   'item.gilt_cart_plate.desc': 'A nameplate in gilt letters, made for a cart that runs on no map.',
+  'item.lost_tongs.name': 'Lost Tongs',
+  'item.lost_tongs.desc':
+    'Long forge tongs, rust on the jaws. The great forge is stamped on the rivet.',
+  'item.cold_hammer.name': 'Cold Hammer',
+  'item.cold_hammer.desc':
+    'Struck on a cold forge at dawn. Its head is pale as frost and it has never once needed mending.',
+  'item.anvil_bell.name': 'Anvil Bell',
+  'item.anvil_bell.desc':
+    'A small bell cast from forge iron. It rings like a hammer on a cold anvil.',
   'item.miners_tag.name': "Miner's Tag",
   'item.miners_tag.desc': 'A stamped tin disc on a cord. The number is worn almost smooth.',
   'item.keepers_coat.name': "Keeper's Coat",
@@ -682,6 +691,12 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.hanging_lantern.name': 'Hanging Lantern',
   'item.hanging_lantern.desc':
     'Use it facing a tree trunk to hang it there. It lights the spot at night until the week ends.',
+  'item.moth_lantern.name': 'Moth Lantern',
+  'item.moth_lantern.desc':
+    'Hang it on a tree trunk. It stays lit from week to week, and no moth ever comes to it.',
+  'item.agaric_cap.name': "Agaric's Cap",
+  'item.agaric_cap.desc':
+    'A mushroom cap as broad as a hat. It smells of the deep wood after rain.',
   'item.lantern.name': 'Lantern',
   'item.lantern.desc': 'Held in the off hand. It lights dark rooms.',
   'affix.power_1.name': 'of Might',

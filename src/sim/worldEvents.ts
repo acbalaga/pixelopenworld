@@ -21,7 +21,8 @@ import type { SimState } from './state';
 import { hash01 } from './travelers/dice';
 import { identitiesOf } from './travelers/generate';
 import { PLACE_LIST } from './travelers/lists';
-import { isOnlineAt, localMinute } from './travelers/schedule';
+import { dayIndexOf, isOnlineAt, localMinute } from './travelers/schedule';
+import { regionOn } from './travelers/regions';
 import { routeMinutes } from './travelers/crowd';
 
 /**
@@ -193,14 +194,24 @@ function sitePx(site: string): { x: number; y: number } | null {
 }
 
 /**
- * Raid parties of 3 to 5 from friend ties and guildmates, Iron Oath first, among those online when
- * the raid starts. Only saved or seeded inputs go in (schedules, guilds, ties, the slot), so a reload
+ * Raid parties of 3 to 5 from friend ties and guildmates, Iron Oath first, among those online in the
+ * raid's region when the raid starts. Only saved or seeded inputs go in (schedules, guilds, ties, the slot), so a reload
  * in the middle of a raid forms the same parties again (POW-M6-23). Who is busy is checked when
  * raiders are sent, not here.
  */
-function formParties(state: SimState, slot: number, start: number): number[][] {
+function formParties(
+  state: SimState,
+  slot: number,
+  start: number,
+  region: string | undefined,
+): number[][] {
   const ids = identitiesOf(state.seed);
-  const free = ids.filter((t) => isOnlineAt(state.seed, t, start)).map((t) => t.slot);
+  // Only Travelers playing in the raid's region that day (POW-M8-10 part B), a seeded choice.
+  const day = dayIndexOf(start);
+  const here = region ?? 'dawnmeadow';
+  const free = ids
+    .filter((t) => isOnlineAt(state.seed, t, start) && regionOn(state.seed, t, day) === here)
+    .map((t) => t.slot);
   const guildOf = (s: number): number => state.travelers[s]!.guild;
   free.sort(
     (a, b) =>
@@ -397,7 +408,7 @@ function fire(
     if (region) ev.region = region;
     const sites = sitesWithSpots(region);
     ev.site = sites[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sites.length)]!;
-    ev.parties = formParties(state, at.slot, at.start);
+    ev.parties = formParties(state, at.slot, at.start, region);
     sendRaiders(state, ev, raidOf(region).muster, 'social');
   }
   w.active.push(ev);
@@ -419,7 +430,7 @@ function resume(
     const sites = sitesWithSpots(region);
     ev.site = sites[Math.floor(hash01(state.seed, 0, 1400, at.slot) * sites.length)]!;
     // The same parties as before the load, back at the muster or out at the fight (POW-M6-23).
-    ev.parties = formParties(state, at.slot, at.start);
+    ev.parties = formParties(state, at.slot, at.start, region);
     const minute = state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : at.start;
     ev.walked = minute >= at.start + RAID.musterMin;
     // Mustered before the load: the share still stands (POW-M8-10).

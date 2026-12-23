@@ -325,6 +325,9 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
   { id: 'oathhold.armory', region: 'ironvale', name: 'the Oathhold armory', tier: 4 },
   { id: 'quarry.cut', region: 'ironvale', name: 'the Quarry Cut', tier: 4 },
   { id: 'fells.pony_pens', region: 'ironvale', name: 'the pony pens', tier: 4 },
+  // The lost travelers' camps (POW-M8-10 part B): a Traveler keeps each.
+  { id: 'saltreach.lost_camp', region: 'saltreach', name: "the lost traveler's camp", tier: 3 },
+  { id: 'ironvale.lost_camp', region: 'ironvale', name: "the lost traveler's camp", tier: 4 },
 ];
 
 /** Every point of interest. */

@@ -1,4 +1,7 @@
-import { findCreature, findPlace, hasPack } from '../../content/registry';
+import { findCreature, hasPack } from '../../content/registry';
+import { indexed, indexedRegion } from '../../content/regionIndex';
+import { crowdPlaces, placeIfLoaded, placeRegion, regionOn, campKept } from './regions';
+import { LOST_CAMPS, TRAVEL_REGION_MINUTES } from '../../content/balance/travelers';
 import { FAIR } from '../../content/balance/festivals';
 import { COAST_HOOKS } from '../../content/balance/quay';
 import { fairOnAt, summerOnAt } from '../fairDay';
@@ -41,18 +44,13 @@ import type { ClockInput } from '../kernel/scheduler';
 import type { SimState } from '../state';
 import { dayPhase, weatherOn } from '../time';
 import { identitiesOf } from './generate';
-import { PLACE_LIST, placeIdx, skillIdx } from './lists';
+import { placeIdx, skillIdx } from './lists';
 import { pitOpen } from './pit';
 import { memberOf, partyHoldsOnline } from '../party';
 import { GUILD } from '../../content/balance/guilds';
 import { GUILDS } from '../../content/travelers/guilds';
 import { hash01 } from './dice';
 
-/** The place each guild with a hall in Hearthford meets at (M5-08). The rest use the inn's back room. */
-const HALL_PLACE: Readonly<Record<number, string>> = {
-  4: 'hearthford.hall_lantern',
-  7: 'hearthford.hall_hearth',
-};
 import { catchUp, expectedPoints, playHoursOf, type AwayEvent } from './progress';
 import { dayIndexOf, localMinute, MIN_PER_DAY, sessionsFor, type Session } from './schedule';
 import type { TravelerIdentity, TravelerLife } from './types';
@@ -173,15 +171,21 @@ const actIdx = (k: Doing['kind']): number => ACTIVITIES.indexOf(k);
 // ---- Routes ----
 
 const centerOf = (place: number): { x: number; y: number } | null => {
-  const def = findPlace(PLACE_LIST[place] ?? '');
+  const def = placeIfLoaded(place);
   const spot = def?.spot as { rect?: { x: number; y: number; w: number; h: number } } | undefined;
   const r = spot?.rect;
   return r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null;
 };
 
-/** Minutes to walk between two places, from their spots, or a default when either has none. */
+/**
+ * Minutes to walk between two places, from their spots, or a default when either has none. Between
+ * regions it is a trip of its own (POW-M8-10 part B).
+ */
 export function routeMinutes(from: number, to: number): number {
   if (from === to) return 0;
+  const ra = placeRegion(from);
+  const rb = placeRegion(to);
+  if (ra && rb && ra !== rb) return TRAVEL_REGION_MINUTES;
   const a = centerOf(from);
   const b = centerOf(to);
   if (!a || !b) return TRAVEL_DEFAULT_MINUTES;
@@ -198,6 +202,25 @@ const LATE_NODES = new Set(TIER34_NODES);
 const nodeIds = Object.keys(NODES).filter((id) => id !== 'node.hay_meadow' && !LATE_NODES.has(id));
 const nodeSkill = (id: string): number => skillIdx(`skill.${NODES[id]!.tag}`);
 const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
+/**
+ * The nodes a region's crowd works (POW-M8-10 part B): Dawnmeadow's as before; elsewhere every node
+ * up to the region's tier whose skill the region has a place for, its own tier's among them.
+ */
+const REGION_NODES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  ['whisperwood', 'saltreach', 'ironvale'].map((region) => {
+    const rc = crowdPlaces(region);
+    return [
+      region,
+      Object.keys(NODES).filter(
+        (id) =>
+          id !== 'node.hay_meadow' &&
+          NODES[id]!.tier <= rc.tier &&
+          rc.gather[`skill.${NODES[id]!.tag}`] !== undefined,
+      ),
+    ];
+  }),
+);
+const nodesOf = (region: string): readonly string[] => REGION_NODES[region] ?? nodeIds;
 // Travelers craft the recipe set they had before M6. They do not farm (POW-M6-02: no new
 // Traveler activity), so the field's tools and compost are not theirs to make, and the dishes of
 // POW-M6-04 stay out of their pool until their crafting is tuned for them.
@@ -237,17 +260,18 @@ function tierOf(life: TravelerLife): number {
 }
 
 /** Item ids a node of each skill yields, so a Traveler that is short of one can go and get it. */
-const nodesYielding = (item: string): string[] =>
-  nodeIds.filter((id) => NODES[id]!.yields.some((y) => y.item === item));
+const nodesYielding = (item: string, region: string): string[] =>
+  nodesOf(region).filter((id) => NODES[id]!.yields.some((y) => y.item === item));
 
 function pickMinutes(state: SimState, c: Choice): number {
   const [lo, hi] = ACTIVITY_MINUTES[c];
   return int(state.rng.travelers, lo, hi);
 }
 
-const gatherDoing = (state: SimState, node: string, minutes: number): Doing => {
+const gatherDoing = (state: SimState, node: string, minutes: number, region: string): Doing => {
   const skill = nodeSkill(node);
-  const place = placeIdx(GATHER_PLACES[`skill.${NODES[node]!.tag}`] ?? 'millbrook.fields');
+  const gather = region === 'dawnmeadow' ? GATHER_PLACES : crowdPlaces(region).gather;
+  const place = placeIdx(gather[`skill.${NODES[node]!.tag}`] ?? 'millbrook.fields');
   return { kind: 'gather', place, left: minutes, eta: 0, from: 0, total: 0, skill, thing: node };
 };
 
@@ -280,13 +304,17 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
   let choice = weighted(r, weightsNow(state, t));
   const stock = crowd.stock[t.slot]!;
   const here = life.place;
+  // The region they play in today, and its places (POW-M8-10 part B). Dawnmeadow's are the
+  // tables they always were, so the Dawnmeadow crowd chooses exactly as before.
+  const region = regionOn(crowd.seed, t, crowd.day);
+  const places = crowdPlaces(region);
+  const home = region === 'dawnmeadow';
 
   if (choice === 'craft') {
+    const stations = home ? STATION_PLACES : places.station;
     const craftable = craftRecipes.filter(
       (rc) =>
-        rc.tier <= tier &&
-        t.focus.some((f) => f === `skill.${rc.craft}`) &&
-        STATION_PLACES[rc.station],
+        rc.tier <= tier && t.focus.some((f) => f === `skill.${rc.craft}`) && stations[rc.station],
     );
     if (craftable.length === 0) choice = 'gather';
     else {
@@ -295,7 +323,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       if (!missing) {
         return {
           kind: 'craft',
-          place: placeIdx(STATION_PLACES[rc.station]!),
+          place: placeIdx(stations[rc.station]!),
           left: pickMinutes(state, 'craft'),
           eta: 0,
           from: 0,
@@ -306,15 +334,15 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       }
       // Short of something: buy it, or go and gather it, before crafting.
       const need = missing.qty - (stock[missing.item] ?? 0);
-      const sources = nodesYielding(missing.item);
+      const sources = nodesYielding(missing.item, region);
       const cost = buyPrice(missing.item) * need;
       const canBuy = life.coin >= cost && ITEMS[missing.item] !== undefined;
       if (sources.length > 0 && (!canBuy || !chance(r, OUTCOME.buyInstead)))
-        return gatherDoing(state, pick(r, sources), pickMinutes(state, 'gather'));
+        return gatherDoing(state, pick(r, sources), pickMinutes(state, 'gather'), region);
       if (canBuy)
         return {
           kind: 'trade',
-          place: placeIdx(TRADE_PLACE),
+          place: placeIdx(home ? TRADE_PLACE : places.trade),
           left: pickMinutes(state, 'trade'),
           eta: 0,
           from: 0,
@@ -326,14 +354,17 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     }
   }
   if (choice === 'gather') {
-    const mine = t.focus.map((f) => skillIdx(f)).filter((i) => gatherSkills.has(i));
-    const skill = mine.length > 0 ? pick(r, mine) : pick(r, [...gatherSkills]);
-    const nodes = nodeIds.filter((id) => nodeSkill(id) === skill && NODES[id]!.tier <= tier);
-    if (nodes.length > 0) return gatherDoing(state, pick(r, nodes), pickMinutes(state, 'gather'));
+    const pool = nodesOf(region);
+    const skills = home ? gatherSkills : new Set(pool.map(nodeSkill).filter((i) => i >= 0));
+    const mine = t.focus.map((f) => skillIdx(f)).filter((i) => skills.has(i));
+    const skill = mine.length > 0 ? pick(r, mine) : pick(r, [...skills]);
+    const nodes = pool.filter((id) => nodeSkill(id) === skill && NODES[id]!.tier <= tier);
+    if (nodes.length > 0)
+      return gatherDoing(state, pick(r, nodes), pickMinutes(state, 'gather'), region);
     choice = 'social';
   }
   if (choice === 'fight') {
-    const area = pick(r, FIGHT_AREAS);
+    const area = pick(r, home ? FIGHT_AREAS : places.fight);
     const arms = t.focus.map((f) => skillIdx(f)).filter((i) => ARMS.has(i));
     return {
       kind: 'fight',
@@ -351,7 +382,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     if (has)
       return {
         kind: 'trade',
-        place: placeIdx(TRADE_PLACE),
+        place: placeIdx(home ? TRADE_PLACE : places.trade),
         left: pickMinutes(state, 'trade'),
         eta: 0,
         from: 0,
@@ -361,8 +392,26 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       };
     choice = 'social';
   }
+  // The keeper of a lost traveler's camp spends most idle and social stretches there.
+  const kept = campKept(t);
+  if (
+    kept &&
+    (choice === 'afk' || choice === 'social') &&
+    hash01(crowd.seed, t.slot, 809, state.tick >> 11) <
+      (Object.values(LOST_CAMPS).find((c) => c.place === kept)?.chance ?? 0)
+  )
+    return {
+      kind: choice,
+      place: placeIdx(kept),
+      left: pickMinutes(state, choice),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
   if (choice === 'afk') {
-    const camp = campFor(state, crowd, t);
+    const camp = home ? campFor(state, crowd, t) : null;
     return {
       kind: 'afk',
       place: camp ? placeIdx(camp) : here,
@@ -374,7 +423,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       thing: '',
     };
   }
-  const camp = campFor(state, crowd, t);
+  const camp = home ? campFor(state, crowd, t) : null;
   if (camp)
     return {
       kind: 'social',
@@ -387,7 +436,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       thing: '',
     };
   // New and casual players sometimes pick a fight with the dummy in the guard yard.
-  const yard = YARD.chance[t.archetype] ?? 0;
+  const yard = home ? (YARD.chance[t.archetype] ?? 0) : 0;
   if (yard > 0 && chance(r, yard))
     return {
       kind: 'social',
@@ -401,6 +450,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     };
   // Once the player has found the Pit, a Traveler who likes a duel may spend a stretch there.
   if (
+    home &&
     pitOpen(state) &&
     (t.temper === 'bold' || PIT.guilds.includes(life.guild) || PIT.handles.includes(t.handle)) &&
     chance(r, PIT.chance)
@@ -417,6 +467,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     };
   // On fair day the square draws the crowd (POW-M6-10): `festivalPull` of their social stretches.
   if (
+    home &&
     fairOnAt(state.worldTick) &&
     hash01(crowd.seed, t.slot, 804, state.tick >> 11) < FAIR.festivalPull
   )
@@ -432,6 +483,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     };
   // On the summer festival the harbor square draws the crowd.
   if (
+    (home || region === COAST_HOOKS.region) &&
     hasPack(COAST_HOOKS.region) &&
     summerOnAt(state.worldTick) &&
     hash01(crowd.seed, t.slot, 806, state.tick >> 11) < FAIR.festivalPull
@@ -449,6 +501,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
   // On a market day part of the crowd goes to Port Brine's Market Hall, and Travelers who fish
   // spend the dawn by the harbor (POW-M8-06 C2e). Dice on the seed and the hour.
   if (
+    (home || region === COAST_HOOKS.region) &&
     hasPack(COAST_HOOKS.region) &&
     state.marketDay === true &&
     hash01(crowd.seed, t.slot, 805, state.tick >> 11) < COAST_HOOKS.marketDayPull
@@ -464,6 +517,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       thing: '',
     };
   if (
+    (home || region === COAST_HOOKS.region) &&
     hasPack(COAST_HOOKS.region) &&
     t.focus.includes('skill.fishing') &&
     dayPhase(state.worldTick) === COAST_HOOKS.seaFishPhase &&
@@ -482,7 +536,9 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
   // Guildmates keep to their hall now and then: two halls in Hearthford, the inn's back room for the
   // rest (M5-08). Dice on the seed and the hour, so the crowd's stream is untouched.
   if (life.guild !== 0 && hash01(crowd.seed, t.slot, 803, state.tick >> 11) < GUILD.hallChance) {
-    const hall = HALL_PLACE[life.guild] ?? 'hearthford.inn_back_room';
+    // A hall in the region they are in (POW-M8-10 part B: all four M8 halls stand); away from it,
+    // the inn's back room in Hearthford or the inn elsewhere.
+    const hall = places.halls[life.guild] ?? (home ? 'hearthford.inn_back_room' : places.inn);
     return {
       kind: 'social',
       place: placeIdx(hall),
@@ -496,18 +552,19 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
   }
   // At night the inn pulls more of the crowd.
   const night = dayPhase(state.worldTick) === 'night';
+  const social = home ? SOCIAL_PLACES : places.social;
+  const nightFactor = (pl: string): number =>
+    home ? (BEHAVIOR.nightPlaceFactor[pl] ?? 1) : pl === places.inn ? 3 : 1;
   const spot = weighted(
     r,
-    SOCIAL_PLACES.map(
+    social.map(
       ([pl, w], k) =>
         [
           pl,
           w *
-            (night ? (BEHAVIOR.nightPlaceFactor[pl] ?? 1) : 1) *
+            (night ? nightFactor(pl) : 1) *
             // A guild has a corner it favors, so guildmates tend to be found together.
-            (life.guild !== 0 && life.guild % SOCIAL_PLACES.length === k
-              ? BEHAVIOR.guildPlaceBias
-              : 1),
+            (life.guild !== 0 && life.guild % social.length === k ? BEHAVIOR.guildPlaceBias : 1),
         ] as const,
     ),
   );
@@ -554,6 +611,15 @@ function nudge(
     });
 }
 
+const indexedFoe = (
+  id: string,
+):
+  | { tier: number; drops: readonly { item: string; chance: number; min: number; max: number }[] }
+  | undefined => {
+  const e = indexed('creature', id);
+  return e ? { tier: e.tier, drops: [] } : undefined;
+};
+
 function addStock(stock: Record<string, number>, item: string, qty: number): void {
   stock[item] = Math.min(OUTCOME.stockCap, (stock[item] ?? 0) + qty);
 }
@@ -586,7 +652,11 @@ function work(
     }
     case 'fight': {
       if (phase % OUTCOME.fightEvery !== 0) break;
-      const c = findCreature(d.thing);
+      // A creature of a region whose pack is not loaded is known only by its index entry
+      // (POW-M8-10 part B): the kill pays its coin and drops nothing.
+      const where = indexedRegion('creature', d.thing);
+      const c =
+        where !== undefined && !hasPack(where) ? indexedFoe(d.thing) : findCreature(d.thing);
       if (!c) break;
       life.coin = Math.min(
         PROGRESS.coinCap,
@@ -622,8 +692,8 @@ function work(
           creature: d.thing,
           place: life.place,
         });
-        // Back to the Waystone in the square, and a new choice.
-        life.place = placeIdx('hearthford.square');
+        // Back to the Waystone in the square of the region they fell in, and a new choice.
+        life.place = placeIdx(crowdPlaces(placeRegion(life.place) ?? 'dawnmeadow').square);
         crowd.doing[t.slot] = null;
       }
       break;
@@ -717,6 +787,11 @@ function login(state: SimState, crowd: Crowd, t: TravelerIdentity): void {
       emit(state.events, { type: 'travelerSwitchedGuild', slot: t.slot, guild: to });
     }
   }
+  // A Traveler who plays in another region today logs in at its square (POW-M8-10 part B: the move
+  // home, and a day away). Dawnmeadow's crowd keeps where it logged out, as before.
+  const region = regionOn(crowd.seed, t, crowd.day);
+  if (region !== 'dawnmeadow' && placeRegion(life.place) !== region)
+    life.place = placeIdx(crowdPlaces(region).square);
   crowd.online[t.slot] = 1;
   crowd.justIn.add(t.slot);
   crowd.doing[t.slot] = null;
@@ -762,9 +837,15 @@ function stepTraveler(
     (d.kind === 'social' || d.kind === 'afk') &&
     !d.sheltered &&
     BEHAVIOR.shelterWeather.includes(weatherOn(state, state.worldTick)) &&
-    !findPlace(PLACE_LIST[d.place] ?? '')?.indoors
+    !placeIfLoaded(d.place)?.indoors
   ) {
-    d.place = placeIdx(weighted(state.rng.travelers, BEHAVIOR.shelterPlaces));
+    const region = placeRegion(d.place) ?? 'dawnmeadow';
+    d.place = placeIdx(
+      weighted(
+        state.rng.travelers,
+        region === 'dawnmeadow' ? BEHAVIOR.shelterPlaces : crowdPlaces(region).shelter,
+      ),
+    );
     d.sheltered = true;
     d.from = life.place;
     d.eta = routeMinutes(life.place, d.place);

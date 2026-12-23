@@ -295,8 +295,10 @@ describe('which lines can be answered', () => {
 
 describe('chips over a simulated day', () => {
   it('every line that offers chips offers 2 to 4, each with a valid reply for that speaker', () => {
-    const s = world(3);
-    const ids = identitiesOf(3);
+    // Seed 3 became 4 in POW-M8-10 part B: with the other regions' Travelers moved home, seed 3's
+    // six minutes in Hearthford have no line with chips (seeds 1 to 12 but 3 and 8 have one).
+    const s = world(4);
+    const ids = identitiesOf(4);
     const seen = step(s, 30 * 60 * 6);
     const offered = seen.filter((l) => l.chips.length > 0);
     expect(offered.length).toBeGreaterThan(0);

@@ -144,13 +144,15 @@ describe('Whisperwood request sites', () => {
 });
 
 describe('Whisperwood Threads (POW-M8-03C2)', () => {
-  it('are t1 to t4, each a chain of stages done by the minutes the ledger counts', () => {
+  it('are all five, each a chain of stages done by the minutes the ledger counts', () => {
     expect(WW_THREADS.map((t) => t.id)).toEqual([
       'thread.root_walk',
       'thread.wardens_oath',
       'thread.bowyers_yew',
       // The Mapmaker's Road came with the places of interest (POW-M8-03C3).
       'thread.mapmakers_road',
+      // Silk and Salt came with the regions joined (POW-M8-10).
+      'thread.silk_and_salt',
     ]);
     for (const t of WW_THREADS) {
       expect(t.estMinutes, t.id).toBe(45);

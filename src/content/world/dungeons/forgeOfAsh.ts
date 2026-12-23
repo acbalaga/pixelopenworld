@@ -23,6 +23,8 @@ import type { DungeonEdge } from './types';
 import type { FixtureDef } from '../fixtures';
 
 const ID = 'dungeon.forge_of_ash';
+/** Set when the master smith's chest is opened: the Master's Anvil Thread asks for it (POW-M8-10). */
+export const MASTER_NICHE_FLAG = 'flag.iv_master_niche';
 export const FORGE_OF_ASH_ORIGIN = { x: 256, y: 14 * 32 } as const;
 
 const M = roomMaps({
@@ -293,10 +295,12 @@ const PARTS: FixtureDef[] = [
     ],
     coin: 170,
   }),
-  chest(ID, 'fa_chest_master', {
-    items: [{ item: 'item.scroll_cuirass_deepiron', qty: 1 }],
-    coin: 120,
-  }),
+  chest(
+    ID,
+    'fa_chest_master',
+    { items: [{ item: 'item.scroll_cuirass_deepiron', qty: 1 }], coin: 120 },
+    { setsFlag: MASTER_NICHE_FLAG },
+  ),
 ];
 
 /** The Forge of Ash, its mouth the stone door behind the great spring. */

@@ -430,7 +430,7 @@ const LIST: CreatureDef[] = [
     temperament: 'territorial',
     territory: { radius: 70, warnTicks: 60 },
     archetype: 'burrower',
-    hp: 1080,
+    hp: 1460,
     defense: 30,
     power: 38,
     speed: 170,

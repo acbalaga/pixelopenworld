@@ -54,5 +54,18 @@ export const TIER4_PAR: ReadonlySet<string> = new Set([
   ...Object.keys(IRONVALE_BOSS_CREATURES),
 ]);
 
+/**
+ * The tier 3 bosses tuned at the end of M8 (POW-M8-10 part C) are met at tier 3 par: rank 22 in tier
+ * 3 gear, where `--tier34` measures them. Against the tier 2 build of the main report they run long
+ * on purpose, so they are left out here as Ironvale's roster is.
+ */
+export const TIER3_PAR: ReadonlySet<string> = new Set([
+  'creature.sea_hags_crab',
+  'creature.drowned_captain',
+  'creature.razorbeak_queen',
+  'creature.old_coil',
+  'creature.kingclaw',
+]);
+
 /** The creatures the simulator fights: every one with a role, in the content's order. */
 export const TARGETS: string[] = Object.keys(CREATURES).filter((id) => ROLES[id]);

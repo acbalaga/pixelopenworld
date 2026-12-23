@@ -108,6 +108,9 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'oathhold.armory': 'the Oathhold armory',
   'quarry.cut': 'the Quarry Cut',
   'fells.pony_pens': 'the pony pens',
+  // The lost travelers' camps (POW-M8-10 part B).
+  'saltreach.lost_camp': "the lost traveler's camp",
+  'ironvale.lost_camp': "the lost traveler's camp",
 };
 
 /** Dungeons a Traveler may look for a group in. */

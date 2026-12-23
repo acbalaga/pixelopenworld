@@ -1,4 +1,5 @@
 import { RANKINGS } from '../../content/balance/rankings';
+import { FISH } from '../../content/fishing/fish';
 import { findAvatar } from '../../shared/summary';
 import { emit } from '../kernel/events';
 import type { SimState } from '../state';
@@ -12,13 +13,16 @@ import {
   type PlayerFacts,
 } from './boards';
 
+const FISH_ITEM_IDS: ReadonlySet<string> = new Set(FISH.map((f) => f.item));
+
 /** What the player brings to the boards, read from the sim. The map percent comes from the caller. */
 export function factsOf(state: SimState, who: number, mapPercent = 0): PlayerFacts {
   const c = state.entities.comps;
   const made = state.ledger.itemsMade;
+  // Every species of every region counts (POW-M8-10 part B), not only the first two fish.
   let fish = 0;
   for (const bySource of Object.values(made))
-    fish += (bySource['item.fish_river'] ?? 0) + (bySource['item.fish_silver'] ?? 0);
+    for (const [item, n] of Object.entries(bySource)) if (FISH_ITEM_IDS.has(item)) fish += n ?? 0;
   return {
     handle: c.avatar[who]?.handle ?? 'you',
     points: c.skills[who]?.points ?? {},
@@ -27,6 +31,7 @@ export function factsOf(state: SimState, who: number, mapPercent = 0): PlayerFac
     mapPercent,
     fishLanded: fish,
     duelWins: state.mail.duels.wins,
+    festivalWins: state.ledger.festivalWins ?? 0,
   };
 }
 

@@ -27,6 +27,16 @@ export const AREAS: Readonly<Record<string, AreaDef>> = Object.fromEntries(
         x1: TOWN.x + 48,
         y1: TOWN.y + 46,
       },
+      // The great forge in Anvil Rest (POW-M8-10, the Cold Forge): the hall round its anvil, from
+      // the town stamp's `great_forge` part (3, 13, 18 x 7 at Anvil Rest's 128, 128).
+      {
+        id: 'area.iv_great_forge',
+        region: 'ironvale',
+        x0: 128 + 3,
+        y0: 128 + 13,
+        x1: 128 + 3 + 18,
+        y1: 128 + 13 + 8,
+      },
     ] satisfies AreaDef[]
   ).map((a) => [a.id, a]),
 );

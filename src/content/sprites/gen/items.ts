@@ -1982,6 +1982,51 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(5, 6, 6, 7, FIRE[2]);
     im.rect(4, 10, 7, 10, METAL[1]);
   }),
+  // The Moth Lantern (POW-M8-10): the hanging lantern's frame round a pale violet light.
+  icon('moth_lantern', (im) => {
+    im.rect(5, 0, 6, 2, METAL[1]);
+    im.rect(4, 3, 7, 3, METAL[2]);
+    im.rect(3, 4, 8, 9, SILK[1]);
+    im.rect(4, 5, 7, 8, VIOLET[3]);
+    im.rect(5, 6, 6, 7, CREAM[3]);
+    im.rect(4, 10, 7, 10, METAL[1]);
+  }),
+  // Mother Agaric's cap (POW-M8-10): a broad spotted mushroom cap.
+  icon('agaric_cap', (im) => {
+    im.rect(2, 4, 9, 6, RUST[2]);
+    im.rect(3, 3, 8, 3, RUST[3]);
+    im.rect(1, 7, 10, 7, RUST[1]);
+    im.set(4, 4, CREAM[3]);
+    im.set(7, 5, CREAM[3]);
+    im.set(5, 6, CREAM[3]);
+    im.rect(5, 8, 6, 10, CREAM[2]);
+  }),
+  // The Cold Forge (POW-M8-10): the Cold Hammer's pale head, the lost tongs and the anvil bell.
+  // A straight-hafted hammer with a broad pale head and frost on it, unlike the slanted smithing hammers.
+  icon('cold_hammer', (im) => {
+    im.rect(5, 4, 6, 11, WOOD[2]);
+    im.rect(6, 4, 6, 11, WOOD[1]);
+    im.rect(1, 1, 10, 4, WATER[2]);
+    im.rect(1, 1, 10, 1, WATER[3]);
+    im.rect(1, 4, 10, 4, WATER[1]);
+    im.set(2, 2, CREAM[3]);
+    im.set(8, 3, CREAM[3]);
+    im.set(4, 2, CREAM[2]);
+  }),
+  icon('lost_tongs', (im) => {
+    line(im, 2, 10, 7, 3, METAL[2]);
+    line(im, 4, 10, 8, 4, METAL[1]);
+    im.rect(7, 2, 9, 3, RUST[2]);
+    im.rect(8, 4, 10, 5, RUST[1]);
+  }),
+  icon('anvil_bell', (im) => {
+    im.rect(5, 0, 6, 1, METAL[1]);
+    im.rect(4, 2, 7, 3, STEEL[2]);
+    im.rect(3, 4, 8, 8, STEEL[2]);
+    im.rect(3, 4, 4, 7, STEEL[3]);
+    im.rect(2, 9, 9, 9, STEEL[1]);
+    im.set(5, 10, METAL[1]);
+  }),
   icon('flute_reed', (im) => {
     line(im, 1, 9, 10, 3, LEAF[2]);
     line(im, 1, 10, 10, 4, LEAF[1]);

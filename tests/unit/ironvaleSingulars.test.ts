@@ -8,9 +8,11 @@ import { STAMPS } from '../../src/content/world/stamps';
 import { railLever } from '../../src/content/world/rails/ironvale';
 import {
   CANARY_FLAGS,
+  COLD_FORGE_FLAGS,
   IV_CANARY_CAIRN,
   IV_HIDDEN_SWITCH,
   IV_JUNCTIONS,
+  IV_LOST_TONGS,
   IV_MINERS_TAG,
   IV_SHIFT_BELL,
   IV_SINGULAR_SITES,
@@ -60,10 +62,11 @@ const tickOf = (day: number, phase: string): number => {
 };
 
 describe('Ironvale Singulars (POW-M8-08C2)', () => {
-  it('are the Canary’s Grave and Every Junction for now, each with its text', () => {
+  it('are the Canary’s Grave, Every Junction and the Cold Forge, each with its text', () => {
     const mine = Object.values(SINGULARS).filter((d) => d.region === 'ironvale');
     expect(mine.map((d) => d.id).sort()).toEqual([
       'singular.canarys_grave',
+      'singular.cold_forge',
       'singular.every_junction',
     ]);
     for (const d of mine) {
@@ -139,6 +142,67 @@ describe('Ironvale Singulars (POW-M8-08C2)', () => {
     expect(progress(s, me, id)?.done).toBe(true);
     expect(s.entities.comps.journal[me]!.flags).toContain('singular.every_junction.siding');
     expect(countItem(s.entities.comps.inventory[me]!, 'item.gilt_cart_plate')).toBe(1);
+  });
+
+  it('The Cold Forge: the great anvil cold at dawn on three days, three tongs, Brannoc, dawn', () => {
+    const { s, me } = game();
+    const tongs = [30, 40, 50].map((x) => spawnFixture(s, IV_LOST_TONGS, x, 10));
+    const id = 'singular.cold_forge';
+    const strike = (): void => {
+      clearEvents(s.events);
+      emit(s.events, { type: 'stationOpened', id: 1, who: me, station: 'fixture.anvil' });
+      singularsSystem(s);
+    };
+    // An anvil outside the great forge does nothing, and so does the great one by day.
+    stand(s, me, 60, 60);
+    s.worldTick = tickOf(1, 'dawn');
+    strike();
+    stand(s, me, 134, 147);
+    s.worldTick = tickOf(1, 'day');
+    strike();
+    expect(progress(s, me, id)?.step ?? -1).toBe(-1);
+    for (const day of [1, 1, 2, 3]) {
+      s.worldTick = tickOf(day, 'dawn');
+      strike();
+    }
+    expect(progress(s, me, id)?.step).toBe(0);
+    const j = s.entities.comps.journal[me]!;
+    expect(j.flags).toContain(COLD_FORGE_FLAGS.story);
+    // One pair twice counts once; three different pairs finish the step.
+    for (const t of [tongs[0]!, ...tongs]) used(s, me, t, IV_LOST_TONGS);
+    expect(progress(s, me, id)?.step).toBe(1);
+    expect(countItem(s.entities.comps.inventory[me]!, 'item.lost_tongs')).toBe(3);
+    // Brannoc sets them.
+    clearEvents(s.events);
+    j.flags.push(COLD_FORGE_FLAGS.set);
+    emit(s.events, { type: 'flagSet', who: me, flag: COLD_FORGE_FLAGS.set });
+    singularsSystem(s);
+    expect(progress(s, me, id)?.step).toBe(2);
+    s.worldTick = tickOf(4, 'dusk');
+    strike();
+    expect(progress(s, me, id)?.done).toBe(false);
+    s.worldTick = tickOf(5, 'dawn');
+    strike();
+    expect(progress(s, me, id)?.done).toBe(true);
+    expect(countItem(s.entities.comps.inventory[me]!, 'item.cold_hammer')).toBe(1);
+    expect(s.entities.comps.inventory[me]!.recipes).toContain('recipe.anvil_bell');
+  });
+
+  it('Brannoc sets the tongs only after the trigger, with all three in hand', () => {
+    const greet = DIALOGUES['npc.brannoc']!.nodes['greet']!;
+    const door = greet.choices!.find((c) => c.next === 'cold')!;
+    expect(door.if).toEqual([
+      { flag: COLD_FORGE_FLAGS.story },
+      { flag: COLD_FORGE_FLAGS.set, not: true },
+    ]);
+    const set = DIALOGUES['npc.brannoc']!.nodes['cold']!.choices!.find(
+      (c) => c.next === 'cold_set',
+    )!;
+    expect(set.if).toEqual([{ item: 'item.lost_tongs', atLeast: 3 }]);
+    expect(set.do).toEqual([
+      { takeItem: 'item.lost_tongs', qty: 3 },
+      { setFlag: COLD_FORGE_FLAGS.set },
+    ]);
   });
 
   it('its sites are fixtures placed in the spec, on open ground', () => {

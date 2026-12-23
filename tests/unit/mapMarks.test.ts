@@ -71,11 +71,13 @@ describe('request marks', () => {
   };
   const marked = Object.values(REQUESTS).filter((r) => r.marks !== undefined);
 
-  it('every `marks` id is a place or a landmark of its own region, with a name', () => {
+  it('every `marks` id is a place or a landmark of a region, with a name', () => {
     expect(marked.length).toBeGreaterThanOrEqual(30);
+    // Its own region's, or, since the regions join (POW-M8-10), another's: a trade run that ends at
+    // Port Brine marks the port, which shows on Saltreach's map.
+    const places = Object.values(MAP_PLACES).flatMap((list) => list.map((p) => p.id));
+    const landmarks = Object.values(SPECS).flatMap((sp) => sp!.landmarks.map((l) => l.id));
     for (const r of marked) {
-      const places = (MAP_PLACES[r.region] ?? []).map((p) => p.id);
-      const landmarks = SPECS[r.region]!.landmarks.map((l) => l.id);
       expect(r.marks!.length).toBeGreaterThan(0);
       for (const id of r.marks!) {
         expect([...places, ...landmarks], `${r.id} marks ${id}`).toContain(id);

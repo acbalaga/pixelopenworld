@@ -44,6 +44,19 @@ export function whisperwoodCreatureSprites(): SpriteDef[] {
       tail: 'short',
       pale: 11,
     }),
+    // The White Fawn's deer (POW-M8-10): the Moss Deer in white, for the first one a player owns
+    // once the fawn has led them to the glade.
+    quadMaker('creature.moss_deer_white', {
+      size: 20,
+      build: 'deer',
+      body: [2, 3, 3, 3],
+      snout: 18,
+      eye: 0,
+      ears: 'point',
+      horns: 'antler',
+      tail: 'short',
+      pale: 3,
+    }),
     quadMaker('creature.nutcache_squirrel', {
       size: 16,
       build: 'low',

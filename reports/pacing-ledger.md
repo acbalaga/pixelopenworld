@@ -21,7 +21,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 
 ## whisperwood
 
-**1035 of 1171 minutes** (88%, 17.3 h of 19.5 h). Floor 1035. Budget enforced: not yet.
+**1305 of 1171 minutes** (111%, 21.8 h of 19.5 h). Floor 1035. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -29,16 +29,16 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Mini-dungeons | 12 | 12 | 100 | 96 | 104% |
 | Points of interest | 30 | 30 | 120 | 120 | 100% |
 | Requests | 25 | 25 | 255 | 255 | 100% |
-| Threads | 4 | 5 | 180 | 225 | 80% |
+| Threads | 5 | 5 | 225 | 225 | 100% |
 | Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 30 Trials | 12 | 12 | 120 | 120 | 100% |
-| Rank 50 Trials | 3 | 3 | 45 | 45 | 100% |
-| Singulars | 0 | 3 | 0 | 90 | 0% |
+| Rank 50 Trials | 12 | 3 | 180 | 45 | 400% |
+| Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
 
 ## saltreach
 
-**1176 of 1143 minutes** (103%, 19.6 h of 19.1 h). Floor 1176. Budget enforced: not yet.
+**1326 of 1143 minutes** (116%, 22.1 h of 19.1 h). Floor 1176. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Threads | 5 | 5 | 225 | 225 | 100% |
 | Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 30 Trials | 12 | 12 | 123 | 120 | 102% |
-| Rank 50 Trials | 2 | 2 | 40 | 30 | 133% |
+| Rank 50 Trials | 12 | 2 | 190 | 30 | 633% |
 | Singulars | 3 | 3 | 115 | 90 | 128% |
 | Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
 
@@ -66,4 +66,22 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | wreck_isle_beach | 99 / 99 / 99 | 18 | 14 | 12 |
 | gannet_ledge | 127 / 127 / 127 | 23 | 18 | 15 |
 | bell_buoy_beach | 34 / 34 / 34 | 6 | 5 | 4 |
+| driftwood_cove | 304 / 301 / 301 | 55 | 44 | 36 |
+
+## ironvale
+
+**1301 of 1177 minutes** (111%, 21.7 h of 19.6 h). Floor 652. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 4 | 4 | 145 | 140 | 104% |
+| Mini-dungeons | 12 | 12 | 75 | 96 | 78% |
+| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Requests | 25 | 25 | 261 | 261 | 100% |
+| Threads | 5 | 5 | 225 | 225 | 100% |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 11 | 11 | 135 | 110 | 123% |
+| Rank 50 Trials | 11 | 3 | 180 | 45 | 400% |
+| Singulars | 3 | 3 | 100 | 90 | 111% |
+| Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
 

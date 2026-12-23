@@ -1,4 +1,6 @@
-import { findPlace, findShop } from '../../content/registry';
+import { findShop } from '../../content/registry';
+import { currentRegion } from '../region';
+import { placeIfLoaded, placeRegion } from './regions';
 import { fairOnAt } from '../fairDay';
 import { WEAPONS } from '../../content/combat/attacks';
 import {
@@ -112,7 +114,7 @@ const TILE = 16;
 
 /** Feet position in px of a Traveler standing at a place, or null if the place has no spot yet. */
 export function standPx(slot: number, place: number): { x: number; y: number } | null {
-  const spot = findPlace(PLACE_LIST[place] ?? '')?.spot;
+  const spot = placeIfLoaded(place)?.spot;
   if (!spot) return null;
   const n = spot.slots.length;
   const tile =
@@ -127,7 +129,7 @@ export function standPx(slot: number, place: number): { x: number; y: number } |
 
 /** The tile a place's people face (a camp's bedroll), as a px point, or null. */
 function focusPx(place: number): { x: number; y: number } | null {
-  const f = findPlace(PLACE_LIST[place] ?? '')?.spot?.focus;
+  const f = placeIfLoaded(place)?.spot?.focus;
   return f ? { x: f[0] * TILE + 8, y: f[1] * TILE + 8 } : null;
 }
 
@@ -139,6 +141,13 @@ export function expectedPx(
 ): { x: number; y: number } | null {
   const life = state.travelers[slot]!;
   const d = crowd.doing[slot];
+  // Only a Traveler in the region the player is in can be seen (POW-M8-10 part B): another
+  // region's places share its tile numbers but not its ground.
+  // The developer map stands in for Dawnmeadow, whose places it shares.
+  const here = currentRegion(state) === 'slice' ? 'dawnmeadow' : currentRegion(state);
+  const at = d && d.eta === 0 ? d.place : life.place;
+  if ((placeRegion(at) ?? here) !== here) return null;
+  if (d && d.eta > 0 && (placeRegion(d.place) ?? here) !== here) return null;
   // With the player in the Pit hall, the Travelers at the Pit come in by its arch (POW-M6-21).
   if (d && d.eta === 0 && d.place === PLACE_LIST.indexOf(PIT.place) && hallActive(state))
     return hallStand(state, slot) ? hallDoorPx() : null;
@@ -657,7 +666,7 @@ function noteDoing(state: SimState, crowd: Crowd, ent: TravelerEnt, d: Doing | n
   ent.woke = false;
   ent.afkFor = 0;
   if (!d || d.kind !== 'social') return;
-  const place = findPlace(PLACE_LIST[d.place] ?? '');
+  const place = placeIfLoaded(d.place);
   if (!place || place.indoors || place.spot?.focus) return;
   // On fair day the square dances more (POW-M6-10).
   const chance =

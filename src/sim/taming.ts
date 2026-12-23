@@ -5,6 +5,7 @@ import { COMPANION_NAMES, TAMEABLES, type CompanionRole, type TameCond } from '.
 import { FIXTURES } from '../content/world/fixtures';
 import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/zones';
 import { findAvatar } from '../shared/summary';
+import { WHITE_FAWN_FLAG } from '../content/pois/whisperwoodSingularSites';
 import { centerPx, foes, newFighter, nearestInArc, startAttack } from './combat/fighter';
 import { destroy, getComp, isAlive, setComp, spawn, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -459,12 +460,29 @@ export function companionBody(state: SimState): EntityId | null {
   return rt && isAlive(state.entities, rt.ent) ? rt.ent : null;
 }
 
+/** The sprite of the White Fawn's Moss Deer (POW-M8-10). */
+export const WHITE_DEER_SPRITE = 'creature.moss_deer_white';
+
+/**
+ * Once the White Fawn is done, the first Moss Deer the player owns (the lowest id, so it is the
+ * same deer every day) is white. Nothing is saved for it: the Singular's flag says it all.
+ */
+export function companionSprite(state: SimState, c: Companion): string {
+  const base = findCreature(c.kind)?.sprite ?? c.kind;
+  if (c.kind !== 'creature.moss_deer') return base;
+  const me = findAvatar(state);
+  const flags = me === null ? undefined : getComp(state.entities, me, 'journal')?.flags;
+  if (!flags?.includes(WHITE_FAWN_FLAG)) return base;
+  const first = state.taming.owned.find((o) => o.kind === 'creature.moss_deer');
+  return first?.id === c.id ? WHITE_DEER_SPRITE : base;
+}
+
 /** Every body to draw: the sprite and the entity. For the renderer. */
 export function companionDrawList(state: SimState): { id: EntityId; sprite: string }[] {
   const rt = rtOf(state);
   const c = activeCompanion(state);
   if (!rt || !c || !isAlive(state.entities, rt.ent)) return [];
-  return [{ id: rt.ent, sprite: findCreature(c.kind)?.sprite ?? c.kind }];
+  return [{ id: rt.ent, sprite: companionSprite(state, c) }];
 }
 
 function spawnBody(state: SimState, c: Companion, at: { x: number; y: number }): EntityId {

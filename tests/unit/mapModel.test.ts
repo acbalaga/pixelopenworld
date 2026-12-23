@@ -6,7 +6,7 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 import { addNote, hearRumor, regionFog } from '../../src/sim/systems/map';
 import { revealDisc } from '../../src/sim/world/fog';
 import { acrossCost, travelTo } from '../../src/sim/systems/waystones';
-import { mapView, type MapContext } from '../../src/ui/menu/mapModel';
+import { highlightOf, mapView, type MapContext } from '../../src/ui/menu/mapModel';
 
 const ctx: MapContext = {
   region: 'dawnmeadow',
@@ -140,6 +140,27 @@ describe('map model', () => {
     expect(mapView(s, me, { ...ctx, region: 'saltreach' }).notes.map((n) => n.text)).toEqual([
       'Bell buoy',
     ]);
+  });
+
+  it('marks the homestead land once Edda offers its deed, uncovered or not (POW-M8-10)', () => {
+    const { s, me } = game();
+    const land = (): string[] =>
+      mapView(s, me, ctx)
+        .places.filter((p) => p.placeId === 'homestead')
+        .map((p) => p.name);
+    expect(land()).toEqual([]);
+    s.entities.comps.journal[me]!.flags.push('cleared:boss.hedge_warden');
+    expect(land()).toEqual(['Homestead land']);
+    s.homestead.deed = true;
+    expect(land()).toEqual(['Your homestead']);
+    // Tapping it outlines the whole square.
+    const v = mapView(s, me, ctx);
+    const h = highlightOf(v, ctx, 'place.homestead')!;
+    expect([h.x0, h.y0, h.x1, h.y1]).toEqual([282, 154, 346, 218]);
+    // It is Dawnmeadow's.
+    expect(
+      mapView(s, me, { ...ctx, region: 'whisperwood' }).places.map((p) => p.placeId),
+    ).not.toContain('homestead');
   });
 
   it('lists notes', () => {

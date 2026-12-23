@@ -311,4 +311,13 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [4, 11],
     ],
   ),
+  // The lost traveler's camp (POW-M8-10 part B), round the POI's tile (`poi.sr_lost_camp`).
+  'saltreach.lost_camp': {
+    rect: { x: 298, y: 213, w: 5, h: 5 },
+    slots: [
+      [298, 215],
+      [302, 215],
+      [300, 217],
+    ],
+  },
 };

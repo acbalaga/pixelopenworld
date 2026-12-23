@@ -205,8 +205,14 @@ describe("Jory's timetable (r10)", () => {
 const stage = (key: string) => IV_EVERY.find((a) => a.key === key)!;
 
 describe('Ironvale Threads (POW-M8-08C2)', () => {
-  it('are t1 and t3 for now, each a chain of stages done by the minutes the ledger counts', () => {
-    expect(IV_THREADS.map((t) => t.id)).toEqual(['thread.own_shaft', 'thread.union_oath']);
+  it('are all five, each a chain of stages done by the minutes the ledger counts', () => {
+    expect(IV_THREADS.map((t) => t.id)).toEqual([
+      'thread.own_shaft',
+      'thread.union_oath',
+      'thread.fire_number_nine',
+      'thread.lost_line',
+      'thread.masters_anvil',
+    ]);
     for (const t of IV_THREADS) {
       expect(t.estMinutes, t.id).toBe(45);
       const stages = t.stages.map(stage);

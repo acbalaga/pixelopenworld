@@ -23,7 +23,16 @@ export type SingularEvent =
   /** A manual was read. The subject is the item id. */
   | 'manualRead'
   /** A rail junction's lever was thrown (POW-M8-08 part C2). The subject is the lever's fixture kind. */
-  | 'railLever';
+  | 'railLever'
+  /**
+   * A lantern was hung on a tree (POW-M8-10). The subject is absent. The spot is the chunk it hangs
+   * in (`cx,cy`), so `by: 'spot'` counts chunks.
+   */
+  | 'lanternHung'
+  /** Food was given to a wild creature by hand, whether it was tamed or ran. The subject is its kind. */
+  | 'animalFed'
+  /** A part of the day began. The subject is the phase (`dawn`, `day`, `dusk`, `night`). */
+  | 'dayBegan';
 
 /** A condition on where, when and with what the avatar stands. All of a step's conditions must hold. */
 export type SingularPred =
@@ -40,11 +49,24 @@ export type SingularPred =
   | { itemTag: 'shiny' | 'seed' }
   /** `turn`: within a few in-game minutes of a tide turn. `lowest`: the week's lowest tide window. */
   | { tide: 'turn' | 'lowest' }
-  | { flag: string; not?: boolean };
+  | { flag: string; not?: boolean }
+  /** The event's item is one of these (POW-M8-10). */
+  | { itemIn: readonly string[] }
+  /**
+   * Where the event happened (a hung lantern's tile, else the avatar's) is in one of these chunks,
+   * as `cx,cy` (POW-M8-10).
+   */
+  | { chunks: readonly string[] }
+  /** At least `n` of the player's lanterns hang, lit this week, in these chunks (POW-M8-10). */
+  | { lanternsIn: { chunks: readonly string[]; n: number } };
 
 /** What a step or a reward does to the avatar. */
 export type SingularEffect =
-  { setFlag: string } | { give: string; qty: number } | { learnRecipe: string };
+  | { setFlag: string }
+  | { give: string; qty: number }
+  | { learnRecipe: string }
+  /** Skill XP, as a Trial pays it (POW-M8-10). */
+  | { xp: { skill: string; amount: number } };
 
 /** What the step counts. `by` names the thing that must differ between counts. */
 export interface SingularCount {
@@ -71,6 +93,8 @@ export interface SingularStep {
   inherit?: true;
   /** Done when the step completes. */
   then?: readonly SingularEffect[];
+  /** An item dropped that counts for this step is taken: it is gone, and cannot be left again. */
+  takes?: true;
 }
 
 export interface SingularDef {
@@ -83,4 +107,6 @@ export interface SingularDef {
   reward: readonly SingularEffect[];
   /** Minutes it takes a player who finds it, for the pacing ledger (M4-12). */
   estMinutes: number;
+  /** Until it is done, hurting a creature of this kind starts it over from nothing (POW-M8-10). */
+  resetOnHurt?: string;
 }

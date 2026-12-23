@@ -1,18 +1,18 @@
 {
   "dawnmeadow": {
-    "minutes": 1224,
+    "minutes": 1574,
     "enforceBudget": true
   },
   "whisperwood": {
-    "minutes": 1035,
+    "minutes": 1305,
     "enforceBudget": false
   },
   "saltreach": {
-    "minutes": 1176,
+    "minutes": 1326,
     "enforceBudget": false
   },
   "ironvale": {
-    "minutes": 652,
+    "minutes": 1301,
     "enforceBudget": false
   }
 }

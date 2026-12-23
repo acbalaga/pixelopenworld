@@ -83,6 +83,46 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     chronicle:
       'I threw every lever on the Ironvale rails, and the switch tower showed me one more.',
   },
+  'singular.cold_forge': {
+    steps: [
+      'The anvil rings flat and cold in the dawn. Brannoc looks up from the doorway as if he heard a name.',
+      'Three pairs of tongs, red with rust. Brannoc will know where they hang.',
+      'Brannoc sets the tongs on their hooks without a word. The forge waits for the dawn.',
+    ],
+    done: 'The cold anvil rings true at last. A hammer with a pale head lies where the tongs used to.',
+    chronicle:
+      'I struck the great forge cold at dawn until Brannoc noticed, found its three lost tongs underground, and struck it once more.',
+  },
+  'singular.mushroom_ring': {
+    steps: [
+      'The ring of pale caps hums under your feet. Somewhere east, a fire is lit for a guest.',
+      'Mother Agaric looks you over. "Stew wants feeding first," she says.',
+      'The stew is thick and sweet and very strong. Your eyes are heavy before the bowl is empty.',
+      'You wake in the ring with words in your head: what stands in the fog and is never seen? The Fog Ring knows.',
+    ],
+    done: 'The white stone takes the answer. A cap as broad as a hat lies at its foot, and a book under it.',
+    chronicle:
+      "I stood in a fairy ring three foggy nights running, ate the mushroom-wife's stew, and answered her riddle at the Fog Ring.",
+  },
+  'singular.twelve_lanterns': {
+    steps: [
+      'Twelve lights in the wood, and every one of them yours. Leave them burning.',
+      'Dawn, and not one went out. The moths were busy all night, flying somewhere east.',
+    ],
+    done: 'The thirteenth lantern was never hung by anyone. It comes down into your hands, and the moths let it go.',
+    chronicle:
+      'I hung twelve lanterns in the wood and kept them lit till dawn. The moths led me to a thirteenth that no one hung.',
+  },
+  'singular.white_fawn': {
+    steps: [
+      'The deer here have stopped running from you.',
+      'Small tracks, white hairs on the fern. They lead east into the fog.',
+      'The fawn stops in a glade at the edge of the wood and lies down to wait.',
+    ],
+    done: 'At noon the fawn gets up, looks at you once, and is gone. The deer of the wood will know you now.',
+    chronicle:
+      "I fed the wood's deer for five days and hurt none. A white fawn led me to a glade at the edge of the map.",
+  },
 };
 
 export const WORLD_FIRST_LINE = 'A world first.';
