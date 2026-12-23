@@ -145,18 +145,21 @@ export function elementHitsWorld(state: SimState, element: string, at: Vec): num
   return n;
 }
 
-/** True if a steam cloud covers the point (px). */
+/** Clouds that nothing sees through: steam, and a smoke flask's (POW-M9-10A). */
+const HIDES: ReadonlySet<string> = new Set(['steam', 'smoke']);
+
+/** True if a steam or smoke cloud covers the point (px). */
 export function inSteam(state: SimState, at: Vec): boolean {
   for (const id of query(state.entities, 'cloud', 'pos')) {
     const c = getComp(state.entities, id, 'cloud');
     const p = getComp(state.entities, id, 'pos');
-    if (c?.kind !== 'steam') continue;
+    if (!c || !HIDES.has(c.kind)) continue;
     if (p && len({ x: p.x / SUBPX - at.x, y: p.y / SUBPX - at.y }) <= c.radius) return true;
   }
   return false;
 }
 
-/** True if steam stands between two points or on either (distance from a cloud to the segment). */
+/** True if steam or smoke stands between two points or on either (distance from a cloud to the segment). */
 export function sightBlocked(state: SimState, a: Vec, b: Vec): boolean {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -164,7 +167,7 @@ export function sightBlocked(state: SimState, a: Vec, b: Vec): boolean {
   for (const id of query(state.entities, 'cloud', 'pos')) {
     const c = getComp(state.entities, id, 'cloud');
     const p = getComp(state.entities, id, 'pos');
-    if (!c || !p || c.kind !== 'steam') continue;
+    if (!c || !p || !HIDES.has(c.kind)) continue;
     const cx = p.x / SUBPX;
     const cy = p.y / SUBPX;
     const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((cx - a.x) * dx + (cy - a.y) * dy) / l2));

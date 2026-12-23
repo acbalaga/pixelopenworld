@@ -12,7 +12,7 @@ import type { Ai, SimState } from '../state';
 import { nudge } from './movement';
 import { sightBlocked } from '../elements';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
-import { activeMods, applyMods, hasStatus, modAdd, statusMods } from '../mods';
+import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
 import { TEMPERAMENT as TP } from '../../content/balance/temperament';
 import { provenTierOf, temperamentNow, territoryOf } from '../combat/temperament';
 import { frozenAt } from '../world/stream';
@@ -54,7 +54,9 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     // A hidden unit is noticed from a fraction of the range. A creature that would have noticed
     // it at the full range and did not has been passed by: that counts once per creature per hide.
     const hidden = (getComp(state.entities, id, 'statuses') ?? []).find((s) => s.id === 'hidden');
-    const reach = hidden ? Math.floor((range * TB.hide.noticePct) / 100) : range;
+    // Quiet Step (POW-M9-10A): noticed from closer, hidden or not.
+    const quiet = Math.max(0, 100 + modPct(statusMods(state, id), 'noticedPct'));
+    const reach = Math.floor((range * quiet * (hidden ? TB.hide.noticePct : 100)) / 10000);
     if (hidden && d <= range && d > reach && !(hidden.ids ??= []).includes(by)) {
       hidden.ids.push(by);
       emit(state.events, { type: 'sneak', who: id, creature: by });
@@ -673,6 +675,24 @@ export function scare(state: SimState, id: EntityId, from: EntityId): void {
   if (!ai || ai.state === 'flee') return;
   ai.target = from;
   enter(ai, 'flee');
+}
+
+/** True for a miniboss or a boss. */
+export function isGreatFoe(state: SimState, id: EntityId): boolean {
+  const def = findCreature(getComp(state.entities, id, 'combatant')?.kind ?? '');
+  return def !== undefined && isGreat(def);
+}
+
+/**
+ * A creature loses sight of what it was after and heads home (a smoke flask). A miniboss or a boss
+ * does not, nor one that is under the ground.
+ */
+export function loseTrack(state: SimState, id: EntityId): void {
+  const ai = getComp(state.entities, id, 'ai');
+  if (!ai || ai.target === null || ai.state === 'burrow' || isGreatFoe(state, id)) return;
+  ai.target = null;
+  ai.provoked = false;
+  enter(ai, 'leash');
 }
 
 function enter(ai: Ai, next: Ai['state']): void {

@@ -3,6 +3,8 @@ import { PIECES } from '../furniture/pieces';
 import { DISH_RECIPES } from './dishes';
 import { TIER34_GEAR_RECIPES } from './gearTier34';
 import { TIER34_POTION_RECIPES } from './consumablesTier34';
+import { TIER56_CONSUMABLE_RECIPES } from './consumablesTier56';
+import { TIER56_GEAR_RECIPES } from './gearTier56';
 import type { NodeDef, RecipeDef } from './types';
 
 type Ing = readonly [item: string, qty?: number];
@@ -14,6 +16,7 @@ const LOOM = 'fixture.loom';
 const ALCH = 'fixture.alchemy_table';
 const RUNE = 'fixture.rune_stone';
 const TINK = 'fixture.tinker_bench';
+const HEARTH = 'fixture.great_hearth';
 
 /** Builds a recipe. The id is `recipe.<result without item.>`. */
 function make(
@@ -203,6 +206,62 @@ const LIST: readonly RecipeDef[] = [
     ['item.essence_stone_deep', 2],
     ['item.garnet'],
   ]),
+  // Tier 5 and 6 refining (design/15 section 2, POW-M9-10A). Froststeel is worked only at the great
+  // hearth of Highhearth, which comes with Frostspine.
+  make(
+    'smithing',
+    ANVIL,
+    5,
+    'item.bog_iron_ingot',
+    [['item.bog_iron_ore', 2], ['item.peat_brick']],
+    'start',
+  ),
+  make(
+    'smithing',
+    HEARTH,
+    6,
+    'item.froststeel_ingot',
+    [['item.rime_ore', 2], ['item.blue_coal']],
+    'start',
+  ),
+  make('woodworking', BENCH, 5, 'item.bog_oak_plank', [['item.bog_oak_log', 2]], 'start', 2),
+  make('woodworking', BENCH, 6, 'item.cloud_pine_plank', [['item.cloud_pine_log', 2]], 'start', 2),
+  make(
+    'tailoring',
+    LOOM,
+    5,
+    'item.eelskin_leather',
+    [['item.eelskin', 2], ['item.bog_tar']],
+    'start',
+  ),
+  make(
+    'tailoring',
+    LOOM,
+    5,
+    'item.waxed_cloth',
+    [['item.bog_cotton', 3], ['item.bog_tar']],
+    'start',
+  ),
+  make(
+    'tailoring',
+    LOOM,
+    6,
+    'item.rime_leather',
+    [['item.rimehide', 2], ['item.horn_glue']],
+    'start',
+  ),
+  make('tailoring', LOOM, 6, 'item.snowfelt', [['item.snow_wool', 4]], 'start'),
+  make('tailoring', LOOM, 6, 'item.ice_rope', [['item.snow_wool'], ['item.horn_glue']], 'start'),
+  ...(['ember', 'tide', 'gale', 'stone'] as const).flatMap((e, i) => [
+    make('alchemy', ALCH, 5, `item.essence_${e}_old`, [
+      [`item.essence_${e}_true`, 2],
+      [i < 2 ? 'item.amber' : 'item.jet'],
+    ]),
+    make('alchemy', ALCH, 6, `item.essence_${e}_high`, [
+      [`item.essence_${e}_old`, 2],
+      [i < 2 ? 'item.blue_topaz' : 'item.moonstone'],
+    ]),
+  ]),
   // Woodworking, 12, at the workbench.
   make('woodworking', BENCH, 1, 'item.oak_plank', [['item.oak_log', 2]], 'start', 2),
   make('woodworking', BENCH, 2, 'item.ash_plank', [['item.ash_log', 2]], 'start', 2),
@@ -266,6 +325,25 @@ const LIST: readonly RecipeDef[] = [
     2,
     'item.arrow_t2',
     [['item.ash_plank', 3], ['item.iron_ingot']],
+    'start',
+    100,
+  ),
+  // Arrow tiers for the bog iron and froststeel heads (POW-M9-10A).
+  make(
+    'woodworking',
+    BENCH,
+    5,
+    'item.arrow_t3',
+    [['item.bog_oak_plank', 3], ['item.bog_iron_ingot']],
+    'start',
+    100,
+  ),
+  make(
+    'woodworking',
+    BENCH,
+    6,
+    'item.arrow_t4',
+    [['item.cloud_pine_plank', 3], ['item.froststeel_ingot']],
     'start',
     100,
   ),
@@ -334,6 +412,8 @@ const LIST: readonly RecipeDef[] = [
   ...DISH_RECIPES,
   ...TIER34_GEAR_RECIPES,
   ...TIER34_POTION_RECIPES,
+  ...TIER56_GEAR_RECIPES,
+  ...TIER56_CONSUMABLE_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is found by trying its materials at the bench or loom.
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the

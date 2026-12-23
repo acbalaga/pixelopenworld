@@ -2,6 +2,7 @@ import { DISH_STRINGS } from '../items/dishes';
 import { FARM_ITEM_STRINGS } from './farming';
 import { HUSBANDRY_ITEM_STRINGS } from './husbandry';
 import { ITEM_T34_STRINGS } from './itemsTier34';
+import { ITEM_T56_STRINGS } from './itemsTier56';
 
 /** Item names and descriptions, keyed by the item's `nameKey` and `descKey`. No em dashes. */
 export const ITEM_STRINGS: Readonly<Record<string, string>> = {
@@ -709,4 +710,5 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   ...HUSBANDRY_ITEM_STRINGS,
   ...DISH_STRINGS,
   ...ITEM_T34_STRINGS,
+  ...ITEM_T56_STRINGS,
 };

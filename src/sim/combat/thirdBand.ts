@@ -207,8 +207,11 @@ export function thirdBandSystem(state: SimState): void {
     const c = getComp(state.entities, id, 'cloud');
     const p = getComp(state.entities, id, 'pos');
     if (c?.kind !== 'fire' || !p) continue;
+    // It burns whoever lit it, and spares the rest of their side.
+    const side = getComp(state.entities, c.src, 'fighter')?.team;
     for (const u of query(state.entities, 'fighter', 'pos')) {
-      if (getComp(state.entities, u, 'fighter')?.state === 'dead') continue;
+      const f = getComp(state.entities, u, 'fighter');
+      if (!f || f.state === 'dead' || (u !== c.src && f.team === side)) continue;
       const q = centerPx(state, u);
       if (q && len({ x: q.x - p.x / SUBPX, y: q.y - p.y / SUBPX }) <= c.radius)
         applyStatus(state, u, 'burning', c.src);

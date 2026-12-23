@@ -20,6 +20,7 @@ import {
   type Height,
 } from '../../src/content/dolls/parts';
 import { TIER34_GEAR } from '../../src/content/items/gearTier34';
+import { TIER56_GEAR } from '../../src/content/items/gearTier56';
 import { EQUIP_SLOTS, type EquipSlot } from '../../src/content/items/types';
 import { SPRITES } from '../../src/content/sprites';
 import { dollWithGear } from '../../src/render/gearDoll';
@@ -117,26 +118,33 @@ const wearing = (items: string[]): Partial<DollSpec> => {
     { item: string } | null
   >;
   for (const id of items) {
-    const slot = TIER34_GEAR.find((g) => g.id === id)?.equip?.slot;
+    const slot = [...TIER34_GEAR, ...TIER56_GEAR].find((g) => g.id === id)?.equip?.slot;
     if (slot) eq[slot] = { item: id };
   }
   return dollWithGear(BASE, eq);
 };
-const armor = TIER34_GEAR.filter((g) => ['head', 'body', 'legs'].includes(g.equip?.slot ?? ''));
-const sets = [...new Set(armor.map((g) => g.id.split('_').at(-1) as string))];
-groups.push({
-  name: 'gear-tier34',
-  rows: [
-    ...sets.map((m) => {
-      const ids = armor.filter((g) => g.id.endsWith(`_${m}`)).map((g) => g.id);
-      return { label: `${m} set: ${ids.join(', ')}`, patch: wearing(ids) };
-    }),
-    ...TIER34_GEAR.filter((g) => g.equip?.doll?.mainHand || g.equip?.doll?.offHand).map((g) => ({
-      label: g.id,
-      patch: wearing([g.id]),
-    })),
-  ],
-});
+for (const [name, gear] of [
+  ['gear-tier34', TIER34_GEAR],
+  ['gear-tier56', TIER56_GEAR],
+] as const) {
+  const armor = gear.filter((g) => ['head', 'body', 'legs'].includes(g.equip?.slot ?? ''));
+  const sets = [...new Set(armor.map((g) => g.id.split('_').at(-1) as string))];
+  groups.push({
+    name,
+    rows: [
+      ...sets.map((m) => {
+        const ids = armor.filter((g) => g.id.endsWith(`_${m}`)).map((g) => g.id);
+        return { label: `${m} set: ${ids.join(', ')}`, patch: wearing(ids) };
+      }),
+      ...gear
+        .filter((g) => g.equip?.doll?.mainHand || g.equip?.doll?.offHand)
+        .map((g) => ({
+          label: g.id,
+          patch: wearing([g.id]),
+        })),
+    ],
+  });
+}
 
 const OUT = 'docs/ops/doll-sheets';
 mkdirSync(OUT, { recursive: true });

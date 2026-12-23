@@ -2,6 +2,7 @@ import { MARKET, SEASON_FACTOR, WEATHER_FACTOR } from '../content/balance/market
 import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { TIME } from '../content/balance/time';
 import { ITEMS } from '../content/items';
+import { NOT_YET } from '../content/items/tier56';
 import { RECIPES } from '../content/items/recipes';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -103,6 +104,7 @@ export interface Bounds {
 function boundsOf(item: string): Bounds | null {
   const def = ITEMS[item];
   if (!def || (def.category !== 'material' && def.category !== 'consumable')) return null;
+  if (NOT_YET.has(item)) return null;
   // Buy on the market, sell to a shop: the market never asks less than a shop ever pays.
   const floor = highestSell(item) + 1;
   // Buy from a shop, sell on the market: what a listing nets stays under what a shop ever charges.

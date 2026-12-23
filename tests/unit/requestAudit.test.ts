@@ -13,7 +13,7 @@ import { pluralName } from '../../src/content/strings/plural';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { validateSave } from '../../src/save/integrity';
 import { mergeTrust, type ReasonCode } from '../../src/save/integrity/reasons';
-import { migrate, requestCheckRepair } from '../../src/save/migrations';
+import { MIGRATIONS, migrate, requestCheckRepair } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { countItem, removeItem } from '../../src/sim/items';
@@ -152,7 +152,8 @@ describe('the request check repair (schema 61)', () => {
     expect(old.trust.reasons).toEqual(['REQUEST_REWARD_UNMATCHED', 'REQUEST_STATE']);
     const up = migrate(old);
     expect(up.trust.state).toBe('intact');
-    expect(up.sim).toBe(old.sim);
+    // Schema 63 taught it the tier 5 and 6 start recipes; nothing else moved (POW-M9-10A).
+    expect(migrate(old, MIGRATIONS, 61).sim).toBe(old.sim);
     expect(validateSave(up).reasons).toEqual([]);
   });
 

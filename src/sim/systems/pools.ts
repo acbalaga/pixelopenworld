@@ -35,7 +35,11 @@ export function poolsSystem(
     const v = getComp(state.entities, id, 'vel');
     const still = !v || (v.x === 0 && v.y === 0);
     const every = still ? C.pools.focRegenStillEvery : C.pools.focRegenEvery;
-    if (t % every === 0) p.foc = Math.min(p.focMax, p.foc + C.pools.focRegenAmount);
+    if (t % every === 0)
+      p.foc = Math.min(
+        p.focMax,
+        p.foc + applyMods(C.pools.focRegenAmount, 'focRegen', statusMods(state, id)),
+      );
   }
 }
 

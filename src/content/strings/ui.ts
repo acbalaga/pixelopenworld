@@ -275,7 +275,7 @@ export const UI_STRINGS = {
   detailAffixes: 'Affixes: {list}',
   quiver: {
     title: 'Quiver',
-    tiers: ['Plain', 'Copper-tipped', 'Iron-tipped'],
+    tiers: ['Plain', 'Copper-tipped', 'Iron-tipped', 'Bog iron', 'Froststeel'],
     auto: 'Highest',
     using: 'The bow shoots: {tier}',
     pin: 'Shoot {tier}',
@@ -288,6 +288,21 @@ export const UI_STRINGS = {
   detailFed: 'Fed for {min} min: {list}',
   detailCures: 'Cures {list}',
   detailGives: 'Gives {status} for {sec} s',
+  detailElixir: 'For {min} min: {list}. One elixir at a time.',
+  elixirMods: {
+    focRegen: 'Focus comes back {n}% faster',
+    swimDrainPct: 'swimming costs {n}% less Stamina',
+    noticedPct: 'creatures notice you from {n}% closer',
+    sweetWindowTicks: 'gathering is easier to time',
+    chillProof: 'you cannot be Chilled',
+  } as Readonly<Record<string, string>>,
+  detailBomb: {
+    fire: 'Thrown at the foe ahead. The ground burns for {sec} s, and burns you too if you stand in it',
+    smoke:
+      'Thrown at the foe ahead. Creatures caught in the smoke lose sight of you. Bosses do not',
+    frost: 'Thrown at the foe ahead. Chills everything it hits, and holds Wet creatures in place',
+    flash: 'Thrown at the foe ahead. Creatures it hits cannot attack for a moment',
+  } as Readonly<Record<string, string>>,
   detailMadeAt: 'You can make it at the {station}: {ingredients}',
   detailUsedIn: 'Used in: {list}',
   detailMore: 'and {n} more',
@@ -305,6 +320,7 @@ export const UI_STRINGS = {
       'fixture.rune_stone': 'Rune stone',
       'fixture.tinker_bench': 'Tinker bench',
       'fixture.oven': 'Oven',
+      'fixture.great_hearth': 'Great hearth',
     } as Record<string, string>,
     ingredients: 'Ingredients (up to {max})',
     bag: 'Your bag',
@@ -415,6 +431,7 @@ export const UI_STRINGS = {
     },
   },
   statusFed: 'Fed: {item}',
+  statusElixir: 'Elixir: {item}',
   // One name and one sentence for Help per status (M3-09). Never color alone: each has its own icon shape.
   statusNames: {
     burning: 'Burning',
@@ -439,6 +456,7 @@ export const UI_STRINGS = {
     riposte: 'Riposte',
     stoneskin: 'Stoneskin',
     echoed: 'Echo',
+    elixir: 'Elixir',
   },
   statusRules: {
     burning: 'Takes fire damage over time.',
@@ -463,6 +481,7 @@ export const UI_STRINGS = {
     riposte: 'The next attack is a critical hit.',
     stoneskin: 'The next hits are absorbed. You move slower.',
     echoed: 'The next damage taken lands again at half.',
+    elixir: 'An elixir is at work. Drinking another replaces it.',
   },
   statusWinded: 'Out of breath',
   bagFull: 'Bag is full',

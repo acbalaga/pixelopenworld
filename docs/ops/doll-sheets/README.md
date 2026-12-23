@@ -95,3 +95,33 @@ Made by `npm run doll-sheet`. Each row is a variant. Left to right: body a short
 - gear-tier34 row 28: item.shield_kite
 - gear-tier34 row 29: item.shield_deepiron
 - gear-tier34 row 30: item.shield_wall
+- gear-tier56 row 1: waxed set: item.hood_waxed, item.robe_waxed, item.skirt_waxed, item.waders_waxed
+- gear-tier56 row 2: snowfelt set: item.hood_snowfelt, item.robe_snowfelt, item.skirt_snowfelt
+- gear-tier56 row 3: eelskin set: item.cap_eelskin, item.jerkin_eelskin, item.chaps_eelskin
+- gear-tier56 row 4: rime set: item.cap_rime, item.jerkin_rime, item.chaps_rime
+- gear-tier56 row 5: iron set: item.helm_bog_iron, item.cuirass_bog_iron, item.greaves_bog_iron
+- gear-tier56 row 6: froststeel set: item.helm_froststeel, item.cuirass_froststeel, item.greaves_froststeel
+- gear-tier56 row 7: item.sword_bog_iron
+- gear-tier56 row 8: item.reed_blade
+- gear-tier56 row 9: item.maul_bog_iron
+- gear-tier56 row 10: item.maul_sluice
+- gear-tier56 row 11: item.spear_bog_iron
+- gear-tier56 row 12: item.eel_fork
+- gear-tier56 row 13: item.bow_bog_oak
+- gear-tier56 row 14: item.bow_heron
+- gear-tier56 row 15: item.wraps_eelskin
+- gear-tier56 row 16: item.knuckles_toad
+- gear-tier56 row 17: item.sword_froststeel
+- gear-tier56 row 18: item.saber_ice
+- gear-tier56 row 19: item.maul_froststeel
+- gear-tier56 row 20: item.maul_avalanche
+- gear-tier56 row 21: item.spear_froststeel
+- gear-tier56 row 22: item.pike_ice
+- gear-tier56 row 23: item.bow_cloud_pine
+- gear-tier56 row 24: item.bow_summit
+- gear-tier56 row 25: item.wraps_rime
+- gear-tier56 row 26: item.wraps_claw
+- gear-tier56 row 27: item.shield_bog_iron
+- gear-tier56 row 28: item.shield_snapback
+- gear-tier56 row 29: item.shield_froststeel
+- gear-tier56 row 30: item.shield_gate

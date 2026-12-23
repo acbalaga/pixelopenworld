@@ -59,11 +59,16 @@ jobs:
       - run: npm run bake:world:check
       - run: npm audit --audit-level=high
 
+  # The whole suite, a third on each runner.
   unit:
     needs: changes
     if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,15 +76,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test
+      - run: npm run test -- --shard=${{ matrix.shard }}/3
 
   # Fight simulator and sim bot, short versions. Fails past tools/balance-thresholds.json.
-  # About 20 minutes on a pull request's runner since M8's regions joined the sims, so 30.
+  # The same five commands as `npm run balance:ci`, each on a runner of its own (POW-M9-10A).
   balance:
     needs: changes
     if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [fights, tactics, rootway, minis, bot]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,7 +96,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run balance:ci
+      - run: npm run balance:${{ matrix.part }}
 
   build:
     needs: changes
@@ -120,6 +129,12 @@ jobs:
     if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Every browser test, a quarter on each runner. A shard gets whole files, so tests that share a
+    # page stay together.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -131,13 +146,13 @@ jobs:
       # deploy build stays a plain production build.
       - run: npm run build:e2e
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-screenshots
+          name: e2e-screenshots-${{ matrix.shard }}
           path: |
             e2e-screenshots/
             playwright-report/

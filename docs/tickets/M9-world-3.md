@@ -8,6 +8,34 @@ From tier 5 onward the environment carries hidden-layer hints. Executors on the 
 
 ---
 
+## Build order
+
+M9 is built in 17 PRs, each with one full pass of checks. The owner approves each region's plan before it is built, and each merge.
+
+| PR  | Ticket           | What it holds                                                                                                                                                 | Waits on     |
+| --- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1   | POW-M9-10 part A | Tier 5 and 6 groundwork ([design/15](../design/15-tiers-5-and-6.md)): materials, gear, potions, elixirs, bombs, arrows. The checks split to run side by side. | M8           |
+| 2   | POW-M9-02        | Sunken Mire: land, creatures, water rules, fish, dishes, field boss, roads in                                                                                 | 1            |
+| 3   | POW-M9-03 part A | Sunken Mire: four dungeons, the regional boss, twelve small dungeons                                                                                          | 2            |
+| 4   | POW-M9-03 part B | Sunken Mire: people, requests, quest lines, hidden quests, places, guild hall, Travelers                                                                      | 2            |
+| 5   | POW-M9-04        | Frostspine: land, climbing, blizzards, cold, sled, creatures, fish, dishes, field boss                                                                        | 1            |
+| 6   | POW-M9-05 part A | Frostspine: dungeons                                                                                                                                          | 5            |
+| 7   | POW-M9-05 part B | Frostspine: people and quests, two guild halls, the winter festival                                                                                           | 5            |
+| 8   | POW-M9-10 part B | Tier 7 and 8 groundwork, and the rank 75 techniques                                                                                                           | 1            |
+| 9   | POW-M9-06        | Glass Desert: land and creatures                                                                                                                              | 5, 8         |
+| 10  | POW-M9-07 part A | Glass Desert: dungeons                                                                                                                                        | 9            |
+| 11  | POW-M9-07 part B | Glass Desert: people and quests                                                                                                                               | 9            |
+| 12  | POW-M9-08 part A | The Crown: land and hermits                                                                                                                                   | 8            |
+| 13  | POW-M9-08 part B | The Crown: dungeons                                                                                                                                           | 12           |
+| 14  | POW-M9-09 part A | The Undercroft: depths 1 to 5                                                                                                                                 | 12           |
+| 15  | POW-M9-09 part B | The Undercroft: depths 6 to 10                                                                                                                                | 14           |
+| 16  | POW-M9-10 part C | Last Trials, Paths and collections                                                                                                                            | 4, 7, 11, 13 |
+| 17  | POW-M9-11        | Whole-world check                                                                                                                                             | all above    |
+
+Owner decisions, December 23, 2026: no cap at 900 items. 120 techniques first. Caravans, civic life and founding a guild (POW-M9-11) move to after M10. The first mystery stays in M10. Region plans approved: [Sunken Mire](../design/regions/05-sunken-mire.md), [Frostspine](../design/regions/06-frostspine.md).
+
+---
+
 ### POW-M9-01 Refinement: M9 specs to READY
 
 Size: L Depends: M8 complete Status: DRAFT (design authority)
