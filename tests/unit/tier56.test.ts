@@ -23,6 +23,7 @@ import { swimSystem } from '../../src/sim/swim';
 import { Solid } from '../../src/sim/world/chunk';
 import { Terrain } from '../../src/content/world/tileset';
 import { Dir, type Direction } from '../../src/sim/kernel/fixed';
+import { cloudDabs } from '../../src/render/cloudArt';
 import { TRADEABLE } from '../../src/sim/market';
 import { quiverOf, tierDamagePct, tierInUse } from '../../src/sim/quiver';
 import { createDemoState, deserializeState, type SimState } from '../../src/sim/state';
@@ -252,6 +253,29 @@ describe('bombs', () => {
     use(r, 'item.flask_smoke');
     const id = r.s.entities.comps.cloud.findIndex((c) => c?.kind === 'smoke');
     expect(at(r, id).x).toBeLessThan(wall * 16);
+  });
+});
+
+describe('what a flask looks like', () => {
+  it('each kind has a look of its own that stays near its reach and is gone by its end', () => {
+    const seen = new Set<string>();
+    for (const [kind, r, ticks] of [
+      ['fire', B.bomb.fire.radius, B.bomb.fire.ticks],
+      ['smoke', B.bomb.smoke.radius, B.bomb.smoke.ticks],
+      ['frost', B.bomb.frost.radius, B.bomb.frost.showTicks],
+      ['flash', B.bomb.flash.radius, B.bomb.flash.showTicks],
+    ] as const) {
+      const mid = cloudDabs(kind, r, Math.ceil(ticks / 2), 5000);
+      expect(mid.length, kind).toBeGreaterThan(10);
+      expect(mid.length, kind).toBeLessThan(120);
+      for (const d of mid) {
+        expect(Math.abs(d.dx + d.w / 2), kind).toBeLessThanOrEqual(r + 4);
+        expect(d.alpha > 0 && d.alpha <= 1, kind).toBe(true);
+      }
+      for (const d of cloudDabs(kind, r, 0, 5000)) expect(d.alpha, kind).toBeLessThan(0.01);
+      seen.add(mid.map((d) => d.color).join());
+    }
+    expect(seen.size).toBe(4);
   });
 });
 

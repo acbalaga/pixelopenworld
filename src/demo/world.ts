@@ -1,3 +1,4 @@
+import { cloudDabs } from '../render/cloudArt';
 import { findCreature, findNpc, npcTable } from '../content/registry';
 // Temporary demo: the 3 x 3 chunk test map with the sim avatar and three practice creatures.
 // Walk, fight (Flow or Classic, button top right), dodge with the button or Space, lock by tapping.
@@ -1530,16 +1531,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     return out;
   };
 
-  // How each cloud looks: puff colors and how solid it is. Fire flickers, smoke is thick and dark,
-  // frost and flash are over in a blink (POW-M9-10A).
-  const CLOUD_LOOK: Readonly<Record<string, { colors: readonly string[]; alpha: number }>> = {
-    steam: { colors: ['#e8eef2'], alpha: 0.55 },
-    fire: { colors: ['#c2402a', '#ef8a2e', '#ffd96a'], alpha: 0.7 },
-    smoke: { colors: ['#34374a', '#5b5f73', '#4a423e'], alpha: 0.8 },
-    frost: { colors: ['#9fd4ea', '#e4f0f2'], alpha: 0.75 },
-    flash: { colors: ['#fbe58a', '#f1ebdf'], alpha: 0.9 },
-  };
-  // Clouds: a few puffs that drift with the clock, fading out as the cloud ends.
+  // Clouds: steam, and what a flask or a Fire Field leaves (`render/cloudArt.ts`).
   const drawClouds = (now: number): void => {
     const e = state.entities;
     for (const id of e.comps.cloud.keys()) {
@@ -1548,23 +1540,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (!c || !p) continue;
       const x = Math.round(p.x / 256);
       const y = Math.round(p.y / 256);
-      const left = Math.max(0, c.until - state.tick);
-      const k = Math.min(1, left / (c.kind === 'flash' ? 5 : 20));
-      const look = CLOUD_LOOK[c.kind] ?? CLOUD_LOOK.steam!;
-      for (let i = 0; i < (c.kind === 'smoke' ? 9 : 5); i++) {
-        const a = (now / 600 + i * 1.3) % (Math.PI * 2);
-        const rx = Math.round(Math.cos(a) * c.radius * 0.5);
-        const ry = Math.round(Math.sin(a) * c.radius * 0.35);
-        renderer.drawRect(
-          Layer.Objects,
-          x + rx - 7,
-          y + ry - 12,
-          14,
-          9,
-          look.colors[i % look.colors.length]!,
-          look.alpha * k,
-        );
-      }
+      for (const d of cloudDabs(c.kind, c.radius, c.until - state.tick, now))
+        renderer.drawRect(Layer.Objects, x + d.dx, y + d.dy, d.w, d.h, d.color, d.alpha);
     }
   };
 
