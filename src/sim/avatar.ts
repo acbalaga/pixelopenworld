@@ -23,7 +23,7 @@ import { quayCommand } from './quay';
 import { shopCommand } from './shop';
 import { MOVEMENT as M } from '../content/balance/movement';
 import { addNote, removeNote } from './systems/map';
-import { travelTo } from './systems/waystones';
+import { travelAcross, travelTo } from './systems/waystones';
 import { dropRequest, pinRequest, handInAtBoard, takeFromBoard } from './systems/requests';
 import { Dir, px } from './kernel/fixed';
 import { getComp, setComp, spawn, type EntityId } from './kernel/entities';
@@ -266,8 +266,10 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'dropRequest') dropRequest(state, who, c.id);
   else if (c.type === 'noteAdd') addNote(state, c.x, c.y, c.text);
   else if (c.type === 'noteRemove') removeNote(state, c.id);
-  else if (c.type === 'travel') travelTo(state, who, c.stone);
-  else if (c.type === 'wearPath') {
+  else if (c.type === 'travel') {
+    if (c.region === undefined) travelTo(state, who, c.stone);
+    else travelAcross(state, who, c.region, c.stone);
+  } else if (c.type === 'wearPath') {
     if (bedNear(state, who) !== null) wearPath(state, who, c.path, c.on);
   } else if (c.type === 'showPath') {
     if (bedNear(state, who) !== null) showPath(state, who, c.path);

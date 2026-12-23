@@ -509,7 +509,14 @@ function iceChimney(): StampV2 {
       else if ((x + y) % 5 === 0) b.detail(x, y, 'tile.snow_patch_0');
   // The hatch at the top: the engineers' room's way in (the Highgate's `hg_hatch`), open since B2b.
   b.ground(left(3) + 1, 2, Terrain.Slate).clear(left(3) + 1, 2);
-  for (const [x, y] of ICE_CHIMNEY_REST) b.place('fixture.rest_point', x, y);
+  // The last rest point, higher up, keeps its gear locked until the storm hut's key is found.
+  ICE_CHIMNEY_REST.forEach(([x, y], i) =>
+    b.place(
+      i === ICE_CHIMNEY_REST.length - 1 ? 'fixture.ice_rest_locked' : 'fixture.rest_point',
+      x,
+      y,
+    ),
+  );
   return b.toStamp('ice_chimney');
 }
 

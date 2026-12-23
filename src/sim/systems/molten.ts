@@ -146,9 +146,14 @@ function slagSystem(state: SimState): void {
     if (tubs.some((t) => len({ x: t.x - c.x, y: t.y - c.y }) <= MINES_BALANCE.slag.tubReach))
       applyStatus(state, id, 'wet');
     // The slow is the water's: wet, it is chilled; dried out (or flashed off by Ember), it is not.
+    // The chill it puts on itself is marked as its own (`src` is the golem), so drying out ends only
+    // that one: a Chilled from a player's reaction (Gale on wet) runs its full time.
     if (hasStatus(state, id, 'wet')) {
-      if (!hasStatus(state, id, 'chilled')) applyStatus(state, id, 'chilled');
-    } else if (hasStatus(state, id, 'chilled')) clearStatus(state, id, 'chilled');
+      if (!hasStatus(state, id, 'chilled')) applyStatus(state, id, 'chilled', id);
+    } else if (
+      getComp(state.entities, id, 'statuses')?.some((st) => st.id === 'chilled' && st.src === id)
+    )
+      clearStatus(state, id, 'chilled');
   }
 }
 

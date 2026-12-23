@@ -116,6 +116,60 @@ export function travelTo(state: SimState, who: EntityId, stone: string): boolean
   return true;
 }
 
+/** Coin a trip to a stone in another region costs: one region's width of road (POW-M8-10). */
+export const acrossCost = (): number =>
+  Math.max(W.travel.min, Math.ceil(W.travel.acrossTiles / W.travel.tilesPerCoin));
+
+/** Whether the avatar may travel now to `stone` in `region`, another region than the one it is in. */
+export function acrossBlock(
+  state: SimState,
+  who: EntityId,
+  region: string,
+  stone: string,
+): TravelBlock | null {
+  if (region === currentRegion(state)) return travelBlock(state, who, stone);
+  const def = WAYSTONES[region]?.find((w) => w.id === stone);
+  const pos = getComp(state.entities, who, 'pos');
+  const f = getComp(state.entities, who, 'fighter');
+  const pools = getComp(state.entities, who, 'pools');
+  if (!def || !pos || !f || !pools) return 'unknown';
+  if (!state.map.waystones.includes(stoneKey(region, stone))) return 'unattuned';
+  const tx = Math.floor(pos.x / SUBPX / TILE);
+  const ty = Math.floor((pos.y / SUBPX - 1) / TILE);
+  const room = roomAt(tx, ty, currentRegion(state));
+  if (room && (!room.outdoors || dungeonOfRoom(room.id))) return 'dungeon';
+  if (f.state !== 'idle' || state.tick - pools.lastCombat < C.pools.hpRegenDelay) return 'combat';
+  if (state.crossing) return 'loading';
+  if ((getComp(state.entities, who, 'avatar')?.coin ?? 0) < acrossCost()) return 'coin';
+  return null;
+}
+
+/**
+ * Starts a trip to an attuned stone in another region: pays, and asks the game to move the world,
+ * which stands the avatar just south of the stone (POW-M8-10 part A). Returns whether it went.
+ */
+export function travelAcross(
+  state: SimState,
+  who: EntityId,
+  region: string,
+  stone: string,
+): boolean {
+  if (region === currentRegion(state)) return travelTo(state, who, stone);
+  if (acrossBlock(state, who, region, stone) !== null) return false;
+  const def = WAYSTONES[region]?.find((w) => w.id === stone);
+  const a = getComp(state.entities, who, 'avatar');
+  const f = getComp(state.entities, who, 'fighter');
+  if (!def || !a || !f) return false;
+  spendCoin(state, who, acrossCost(), 'travel');
+  a.intent = null;
+  a.full = false;
+  f.lock = null;
+  const at = { region, x: def.x, y: def.y + 1 };
+  state.crossing = at;
+  emit(state.events, { type: 'regionCross', who, ...at });
+  return true;
+}
+
 function nearestStone(region: string, x: number, y: number): string | null {
   let best: string | null = null;
   let d2 = Infinity;

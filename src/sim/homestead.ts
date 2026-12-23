@@ -322,9 +322,14 @@ export function homesteadCommand(
   return upgrade(state, who, c.id ?? -1);
 }
 
+/** The region the homestead's land is in. */
+export const HOMESTEAD_REGION = 'dawnmeadow';
+
 /** What should stand on the land: the posts once there is a deed, then each structure. */
 function wanted(state: SimState): { kind: string; tx: number; ty: number }[] {
   const out: { kind: string; tx: number; ty: number }[] = [];
+  // The land is in Dawnmeadow: in another region the same tiles are somewhere else (POW-M8-10).
+  if (state.region !== undefined && state.region !== HOMESTEAD_REGION) return out;
   if (state.homestead.deed)
     for (const p of postTiles()) out.push({ kind: 'fixture.home_post', ...p });
   for (const b of state.homestead.built) out.push({ kind: fixtureKindOf(b), ...anchorOf(b) });

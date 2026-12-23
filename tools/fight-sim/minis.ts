@@ -1,0 +1,135 @@
+/**
+ * Ironvale's twelve mini-dungeons, fight by fight (POW-M8-10, `npm run fight-sim:minis`). Each
+ * mini's rooms are fought in order on the real sim with Health and food carried over, every
+ * creature its spawners hold (a room's creatures as one encounter each). Each build goes in at
+ * Ironvale's par, rank 30 in tier 4 gear, with its potions and three dishes, and once at tier 3's
+ * par (rank 22, tier 3 gear), a player who reaches Ironvale early.
+ *
+ * A mini is a short side trip (5 to 8 minutes): at par it should be won nearly always (at least
+ * 90% of runs), and its fights should not drag (median under 90 seconds in all). The early row is
+ * shown, not checked: it says how hard the minis are for a player ahead of the curve.
+ *
+ * The Old Works Hall's Stone Sentinels are watching statues: in the game they are held while the
+ * player looks at them, and the room is crossed by keeping them in view, not by fighting them. The
+ * harness cannot look, so they fight here as plain creatures: shown, not checked.
+ *
+ *   --seeds N     runs per build (default 10)
+ *   --check       exit 1 when a mini at par is under its band
+ *   --out PATH    where to write the report (default reports/fight-sim-minis.md)
+ *   --no-write    print only
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { SKILLS_BALANCE } from '../../src/content/balance/skills';
+import { IV_MINIS } from '../../src/content/world/dungeons/ironvaleMinis';
+import { ARMOR, BUILDS, type SimTier } from './builds';
+import { runScript, type Encounter } from './harness';
+
+const arg = (name: string): string | undefined => {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+};
+const SEEDS = Number(arg('--seeds') ?? 10);
+const OUT = arg('--out') ?? 'reports/fight-sim-minis.md';
+
+/** At par: won in at least this share of runs, and the fights done in this many seconds (median). */
+export const MINI_BAND = { winPct: 90, medianSec: 90 } as const;
+
+/** The creatures of each room of a mini, in room order, as encounters. */
+export function miniEncounters(m: (typeof IV_MINIS)[number]): Encounter[] {
+  const out: Encounter[] = [];
+  for (const st of m.stamps) {
+    const counts = new Map<string, number>();
+    for (const o of st.objects ?? []) {
+      const hit = /^spawner\.iv[dur]_(.+)$/.exec(o.kind);
+      if (hit) counts.set(`creature.${hit[1]}`, (counts.get(`creature.${hit[1]}`) ?? 0) + 1);
+    }
+    for (const [creature, count] of counts) out.push({ creature, count });
+  }
+  return out;
+}
+
+interface Cell {
+  wins: number;
+  /** Runs the avatar fell in; the rest of the losses ran out of time. */
+  fell: number;
+  median: number | null;
+}
+
+function runMini(enc: Encounter[], tier: SimTier, rank: number): Cell[] {
+  return BUILDS.map((b) => {
+    let wins = 0;
+    let fell = 0;
+    const times: number[] = [];
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const r = runScript({
+        build: b,
+        tier,
+        rank,
+        seed,
+        start: 'engaged',
+        food: 3,
+        armor: ARMOR[tier],
+        encounters: enc,
+      });
+      if (r.won === enc.length) {
+        wins++;
+        times.push(r.seconds.reduce((a, x) => a + x, 0));
+      } else if (r.died) fell++;
+    }
+    times.sort((a, x) => a - x);
+    return {
+      wins,
+      fell,
+      median: times.length ? (times[Math.floor(times.length / 2)] as number) : null,
+    };
+  });
+}
+
+const par = SKILLS_BALANCE.challenge.parRank;
+const lines: string[] = [
+  '# Fight sim: Ironvale mini-dungeons (POW-M8-10)',
+  '',
+  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear; early is rank ${par[3]} in tier 3 gear.`,
+  `Band at par: won in at least ${MINI_BAND.winPct}% of runs, median under ${MINI_BAND.medianSec} s.`,
+  '',
+  `| Mini | Fights | ${BUILDS.map((b) => b.label).join(' | ')} |`,
+  `| --- | --- | ${BUILDS.map(() => '---').join(' | ')} |`,
+];
+const bad: string[] = [];
+/** Creatures that move only unseen, which the harness fights as plain creatures. */
+const UNSEEN = new Set(['creature.stone_sentinel']);
+for (const m of IV_MINIS) {
+  const enc = miniEncounters(m);
+  const name = m.def.id.replace('dungeon.', '');
+  if (enc.length === 0) {
+    lines.push(`| ${name} | none | ${BUILDS.map(() => '').join(' | ')} |`);
+    continue;
+  }
+  const what = enc.map((e) => `${e.count} ${e.creature.replace('creature.', '')}`).join(', ');
+  const atPar = runMini(enc, 4, par[4] as number);
+  const early = runMini(enc, 3, par[3] as number);
+  const cell = (c: Cell): string =>
+    `${c.wins}/${SEEDS}${c.fell ? ` (fell ${c.fell})` : ''}, ${c.median === null ? '-' : c.median.toFixed(0)}`;
+  lines.push(`| ${name} at par | ${what} | ${atPar.map(cell).join(' | ')} |`);
+  lines.push(`| ${name} early | | ${early.map(cell).join(' | ')} |`);
+  if (enc.every((e) => UNSEEN.has(e.creature))) continue;
+  atPar.forEach((c, i) => {
+    const pct = (c.wins * 100) / SEEDS;
+    if (pct < MINI_BAND.winPct || c.median === null || c.median > MINI_BAND.medianSec)
+      bad.push(`${name}: ${BUILDS[i]!.label} won ${pct.toFixed(0)}%, median ${c.median ?? '-'} s`);
+  });
+}
+lines.push(
+  '',
+  bad.length
+    ? `Outside the band:\n${bad.map((b) => `- ${b}`).join('\n')}`
+    : 'All minis in the band at par.',
+);
+const text = lines.join('\n') + '\n';
+console.log(text);
+if (!process.argv.includes('--no-write')) {
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, text);
+}
+if (process.argv.includes('--check') && bad.length > 0) process.exit(1);

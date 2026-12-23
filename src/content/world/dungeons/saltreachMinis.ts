@@ -207,6 +207,10 @@ const sm2 = mini({
   ],
 });
 
+/** The drift's crossing in Ironvale, and where its way back lands: sm3's last hall (s3, 4, 3). */
+export const SALT_DRIFT_IRONVALE = { x: 82, y: 293 } as const;
+export const SALT_DRIFT_LANDING = { x: 38, y: 693 } as const;
+
 // ---- sm3 Old Salt Mine: light sent round a hall of salt, over brine that stings. ----
 const sm3 = mini({
   n: 'sm3',
@@ -241,7 +245,7 @@ const sm3 = mini({
     ],
     s3: [
       '###########',
-      '##S..c..S##',
+      '##SD.c..S##',
       '#~~.....~~#',
       '#~~~...~~~#',
       '#S.......S#',
@@ -251,7 +255,8 @@ const sm3 = mini({
     ],
   },
   cells: { s1: [0, 0], s2: [1, 0], s3: [2, 0] },
-  keys: { S: 'saltspire', v: '+pool_a', c: '+chest' },
+  // D: the old drift out of the back of the last hall, up through the workings to Ironvale.
+  keys: { S: 'saltspire', v: '+pool_a', c: '+chest', D: '+drift' },
   rooms: {
     s1: {
       pool: 'brine',
@@ -288,6 +293,14 @@ const sm3 = mini({
       damage: 30,
     }),
     chest('dungeon.sm3', 'sm3_chest', { items: [{ item: 'item.salt', qty: 8 }], coin: 50 }),
+    // The salt mine's drift (POW-M8-10 part A): a crossing to Ironvale's A3, the drift mouth.
+    { kind: 'fixture.sm3_drift', type: 'portal', cross: { region: 'ironvale', x: 83, y: 296 } },
+    // Its other end, which stands in Ironvale's drift mouth: back down to the hall's floor.
+    {
+      kind: 'fixture.cross_drift_ironvale',
+      type: 'portal',
+      cross: { region: 'saltreach', ...SALT_DRIFT_LANDING },
+    },
   ],
 });
 

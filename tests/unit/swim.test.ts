@@ -268,9 +268,11 @@ describe('the shallows bake', () => {
   // Whisperwood's was taken again when Mossgate's request board was placed (POW-M8-25): one chunk.
   const DUNGEON_ROW = 12;
   const BEFORE: Record<string, string> = {
-    dawnmeadow: 'f15d45f7e93743e9861e7766699824e20ed0821fc9d370013b8ed65117225254',
+    // Both taken again when POW-M8-10 part A placed the crossings at the route ends: the chunks
+    // that hold them (Dawnmeadow 0-4 and 11-7, Whisperwood 10-3, 11-4 and 11-6) and nothing else.
+    dawnmeadow: 'b6e1a2ec6e2abaa944d8342238c1f639e52b42920f051c4473cb75d6d6a910a7',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges.
-    whisperwood: '5534bae1cadea90b57861c1d4208b5cf50af373c433b41007fd12e12eac8c3c2',
+    whisperwood: '36490e29a6af9405a2df92f4da55bf2a816ec8f970ffbffed6c519aad52a85a3',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);

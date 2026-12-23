@@ -140,6 +140,13 @@ export function dematerialize(state: SimState, keys: ReadonlySet<string>): void 
   }
 }
 
+/** Folds every map object that stands now into deltas and removes it (a region change, POW-M8-10). */
+export function dematerializeAll(state: SimState): void {
+  const keys = new Set(mapEntities(state).map((e) => chunkKeyOfTile(e.tx, e.ty)));
+  for (const id of tempFixtures(state)) destroy(state.entities, id);
+  dematerialize(state, keys);
+}
+
 /** Places a chunk's objects and applies what the player changed there. */
 function materialize(state: SimState, chunk: Chunk, spawners: boolean): void {
   const key = chunkKey(chunk.cx, chunk.cy);

@@ -312,7 +312,9 @@ describe('Patrol offline', () => {
     const offGoods = Object.values(line.items).reduce((a, b) => a + b, 0);
     expect(Math.abs(kills - line.kills) / line.kills).toBeLessThanOrEqual(0.15);
     expect(Math.abs(goods - offGoods) / offGoods).toBeLessThanOrEqual(0.15);
-  });
+    // Six in-game hours on the real sim: about 23 s on a GitHub runner, so it gets more than the
+    // 30 s default (POW-M8-10).
+  }, 90_000);
 });
 
 describe('Patrol zones', () => {

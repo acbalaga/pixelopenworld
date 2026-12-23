@@ -1,4 +1,5 @@
 import { poiChest } from '../../../pois/types';
+import { crossingsIn } from '../../crossings';
 import { DAWNMEADOW_POIS } from '../../../regions/dawnmeadow/pois/pois';
 import { PAGE_SITES, REQUEST_VIGILS } from '../../../pois/requestSites';
 import { signKind } from '../../../pois/signs';
@@ -139,6 +140,8 @@ const stamp = (id: string, x: number, y: number): Placement => ({ kind: id, stam
 const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 const placements: Placement[] = [
+  // The ways to the other regions (POW-M8-10 part A).
+  ...crossingsIn('dawnmeadow'),
   stamp('hearthford', TOWN_ORIGIN.x, TOWN_ORIGIN.y),
   // The reeve's field, just outside the east gate, south of the road (POW-M6-02).
   stamp('reeve_field', 222, 195),

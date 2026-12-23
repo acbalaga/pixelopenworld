@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { CROSSINGS } from '../../src/content/world/crossings';
+import { FIXTURES } from '../../src/content/world/fixtures';
+import { DOCK_BY_ID, SEA_CROSSING } from '../../src/content/boats';
+import { REGION_SPECS } from '../../src/content/world/regions/index';
+import { STAMPS } from '../../src/content/world/stamps';
+import {
+  SALT_DRIFT_IRONVALE,
+  SALT_DRIFT_LANDING,
+  SR_MINIS,
+} from '../../src/content/world/dungeons/saltreachMinis';
+import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
+import { bakeRegion } from '../../tools/bake-world/bake';
+
+/** The ways between regions (POW-M8-10 part A): each stands on open ground, lands on open ground, and has a way back. */
+
+const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale'] as const;
+const baked = new Map<string, Map<string, Uint8Array>>();
+const collision = (region: string, x: number, y: number): number => {
+  if (!baked.has(region))
+    baked.set(region, bakeRegion(REGION_SPECS[region]!, STAMPS) as Map<string, Uint8Array>);
+  const f = baked
+    .get(region)!
+    .get(`${region}/chunk-${Math.floor(x / CHUNK_TILES)}-${Math.floor(y / CHUNK_TILES)}.bin`);
+  if (!f) return -1;
+  return decodeChunk(f).collision[(y % CHUNK_TILES) * CHUNK_TILES + (x % CHUNK_TILES)]!;
+};
+const open = (region: string, x: number, y: number): boolean =>
+  collision(region, x, y) === Solid.None;
+
+/** Every crossing in the world: the table's, and the salt mine drift's two ends. */
+const ALL = [
+  ...CROSSINGS.map((c) => ({ kind: c.kind, region: c.region, x: c.x, y: c.y, to: c.to })),
+  {
+    kind: 'fixture.sm3_drift',
+    region: 'saltreach',
+    ...SR_MINIS[2].regionTile('s3', { x: 3, y: 1 }),
+    to: FIXTURES['fixture.sm3_drift']!.cross!,
+  },
+  {
+    kind: 'fixture.cross_drift_ironvale',
+    region: 'ironvale',
+    ...SALT_DRIFT_IRONVALE,
+    to: FIXTURES['fixture.cross_drift_ironvale']!.cross!,
+  },
+];
+
+describe('crossings between regions (POW-M8-10A)', () => {
+  it('are the eight ways of the M8 table, each with its way back, minus the boat', () => {
+    const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
+    expect([...between].sort()).toEqual([
+      'dawnmeadow-saltreach',
+      'dawnmeadow-whisperwood',
+      'ironvale-saltreach',
+    ]);
+    expect(ALL).toHaveLength(14);
+    for (const c of ALL) {
+      expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
+      expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);
+    }
+  });
+
+  it('the drift lands on the floor of the Old Salt Mine’s last hall', () => {
+    expect(SR_MINIS[2].regionTile('s3', { x: 4, y: 3 })).toEqual(SALT_DRIFT_LANDING);
+  });
+
+  it('stand in the regions that place them, on open ground', () => {
+    for (const c of ALL) {
+      const spec = REGION_SPECS[c.region]!;
+      expect(
+        spec.placements.some((p) => 'kind' in p && p.kind === c.kind && p.x === c.x && p.y === c.y),
+        c.kind,
+      ).toBe(c.kind !== 'fixture.sm3_drift');
+      expect.soft(open(c.region, c.x, c.y), `${c.kind} stands at ${c.x}, ${c.y}`).toBe(true);
+    }
+  });
+
+  it('land on open ground, clear of every crossing there, and a way back stands close by', () => {
+    for (const c of ALL) {
+      expect
+        .soft(open(c.to.region, c.to.x, c.to.y), `${c.kind} lands at ${c.to.x}, ${c.to.y}`)
+        .toBe(true);
+      const there = ALL.filter((o) => o.region === c.to.region);
+      const nearest = Math.min(
+        ...there.map((o) => Math.max(Math.abs(o.x - c.to.x), Math.abs(o.y - c.to.y))),
+      );
+      // Two tiles at least, so arriving never steps back out; four at most, so the way back is plain.
+      expect(nearest, c.kind).toBeGreaterThanOrEqual(2);
+      expect(nearest, c.kind).toBeLessThanOrEqual(4);
+      const back = there.find((o) => o.to.region === c.region);
+      expect(back, c.kind).toBeDefined();
+    }
+  });
+
+  it('the Wyrmstair top stays shut until Old Coil falls', () => {
+    const top = CROSSINGS.find((c) => c.region === 'saltreach' && c.to.region === 'ironvale');
+    expect(top?.flagGate).toBe('cleared:boss.old_coil');
+    expect(FIXTURES[top!.kind]?.flagGate).toBe('cleared:boss.old_coil');
+  });
+
+  it('the boat lands at Driftwood Cove: open ground on the jetty with the sea within three tiles', () => {
+    const cove = DOCK_BY_ID[SEA_CROSSING.to]!;
+    expect(open('whisperwood', cove.x, cove.y)).toBe(true);
+    let sea = false;
+    for (let dy = -3; dy <= 3; dy++)
+      for (let dx = -3; dx <= 3; dx++)
+        if (collision('whisperwood', cove.x + dx, cove.y + dy) === Solid.Water) sea = true;
+    expect(sea).toBe(true);
+    // Saltreach's west column is sea where the boat crosses.
+    expect(collision('saltreach', 0, 300)).toBe(Solid.Water);
+  });
+
+  it.each(REGIONS)('%s bakes with its crossings', (r) => {
+    expect(() => open(r, 0, 0)).not.toThrow();
+  });
+});

@@ -1,0 +1,104 @@
+import { expect, test, type Page } from '@playwright/test';
+import { watchProblems } from './helpers';
+
+// Crossing between regions (POW-M8-10 part A), on a phone. Each crossing stands at a route's end:
+// stepping on it saves, reloads into the next region and lands at the far side's end of the road.
+// The first journey saves for real (a fresh browser profile), so it also proves the save keeps the
+// region it was left in: a plain visit with no `?region=` comes back there.
+test.use({ baseURL: 'http://127.0.0.1:5173', viewport: { width: 360, height: 640 } });
+test.setTimeout(180_000);
+
+interface Dev {
+  packs(): readonly string[];
+  tile(): { x: number; y: number } | null;
+  toTile(x: number, y: number): void;
+}
+
+async function ready(page: Page): Promise<void> {
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+  await page.waitForFunction(
+    () => 'toTile' in ((window as unknown as { __pow?: Dev }).__pow ?? {}),
+  );
+  await page.waitForTimeout(1200);
+}
+
+const tile = (page: Page): Promise<{ x: number; y: number } | null> =>
+  page.evaluate(() => (window as unknown as { __pow: Dev }).__pow.tile());
+
+const step = (page: Page, x: number, y: number): Promise<void> =>
+  page.evaluate(([tx, ty]) => (window as unknown as { __pow: Dev }).__pow.toTile(tx!, ty!), [x, y]);
+
+/** Steps on a crossing and waits for the far region's page, with the avatar near `land`. */
+async function cross(
+  page: Page,
+  on: { x: number; y: number },
+  region: string,
+  land: { x: number; y: number },
+): Promise<void> {
+  await step(page, on.x, on.y);
+  // The page reloads into the far region; the canvas says which region it plays once it is ready.
+  await expect(page.locator('#game')).toHaveAttribute('data-region', region, { timeout: 60_000 });
+  await ready(page);
+  await expect
+    .poll(async () => {
+      const t = await tile(page);
+      return t ? Math.abs(t.x - land.x) + Math.abs(t.y - land.y) : 99;
+    })
+    .toBeLessThanOrEqual(2);
+}
+
+test('the coast road crosses to Saltreach and back, and the save remembers the region', async ({
+  page,
+}) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=dawnmeadow&at=380,250&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 383, y: 250 }, 'saltreach', { x: 4, y: 176 });
+  // Saltreach's land and Dawnmeadow's quests both load once the save has crossed.
+  expect(await page.evaluate(() => (window as unknown as { __pow: Dev }).__pow.packs())).toEqual(
+    expect.arrayContaining(['dawnmeadow', 'saltreach']),
+  );
+  // A plain visit (past the title) comes back to Saltreach, where the save was left.
+  await page.goto('/?skip=1');
+  await ready(page);
+  expect(await page.locator('#game').getAttribute('data-region')).toBe('saltreach');
+  const t = await tile(page);
+  expect(Math.abs(t!.x - 4) + Math.abs(t!.y - 176)).toBeLessThanOrEqual(2);
+  await cross(page, { x: 2, y: 176 }, 'dawnmeadow', { x: 380, y: 250 });
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('the Wyrmstair climbs from Ironvale to Saltreach, and stays shut the other way', async ({
+  page,
+}) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=ironvale&at=208,368&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 208, y: 371 }, 'saltreach', { x: 210, y: 7 });
+  // Old Coil is not beaten in a fresh game, so the top of the stair does not go down.
+  await step(page, 210, 4);
+  await page.waitForTimeout(2500);
+  expect(page.url()).toMatch(/region=saltreach/);
+  expect(await page.locator('#game').getAttribute('data-region')).toBe('saltreach');
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('the climb from Dawnmeadow reaches Whisperwood', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=dawnmeadow&at=10,155&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 10, y: 157 }, 'whisperwood', { x: 346, y: 112 });
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('a boat sailed out past the west sea lands at Driftwood Cove', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto(
+    '/?region=saltreach&at=232,140&nosave=1&foes=0&crowd=0&weather=clear&boats=skiff&aboard=skiff',
+  );
+  await ready(page);
+  await page.waitForTimeout(1500);
+  await cross(page, { x: 1, y: 300 }, 'whisperwood', { x: 142, y: 357 });
+  expect(page.url()).not.toMatch(/aboard=/);
+  expect(problems.pageErrors).toEqual([]);
+});

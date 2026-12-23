@@ -2,6 +2,7 @@ import { modAdd, pathMods } from './mods';
 import { BOATS_BALANCE } from '../content/balance/boats';
 import { SEA } from '../content/balance/sea';
 import { hazardAt } from '../content/sea';
+import { DOCK_BY_ID, SEA_CROSSING } from '../content/boats';
 import { boatPassable, damageHull, hazardStops, seaZoneAt, zoneRefuses } from './boatMoor';
 import { getComp, query } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -35,6 +36,26 @@ export function seaSystem(state: SimState): void {
     const v = getComp(state.entities, who, 'vel');
     if (!p || !v) continue;
     const m = marksOf(state);
+    // Out past Saltreach's west sea edge: the boat crosses to Driftwood Cove (POW-M8-10 part A).
+    if (region === SEA_CROSSING.region && !state.crossing) {
+      const tx = Math.floor(p.x / SUBPX / 16);
+      const cove = DOCK_BY_ID[SEA_CROSSING.to];
+      if (tx <= SEA_CROSSING.edgeX && cove) {
+        const boat = { tier, berth: cove.id };
+        state.crossing = { region: cove.region, x: cove.x, y: cove.y, boat };
+        v.x = 0;
+        v.y = 0;
+        emit(state.events, {
+          type: 'regionCross',
+          who,
+          region: cove.region,
+          x: cove.x,
+          y: cove.y,
+          boat,
+        });
+        continue;
+      }
+    }
     // What the boat is pressing against: the tile a few pixels on in the way it is steering.
     const dx = sign(v.x);
     const dy = sign(v.y);

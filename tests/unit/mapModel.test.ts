@@ -5,7 +5,7 @@ import { earnCoin } from '../../src/sim/ledger';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { addNote, hearRumor, regionFog } from '../../src/sim/systems/map';
 import { revealDisc } from '../../src/sim/world/fog';
-import { travelTo } from '../../src/sim/systems/waystones';
+import { acrossCost, travelTo } from '../../src/sim/systems/waystones';
 import { mapView, type MapContext } from '../../src/ui/menu/mapModel';
 
 const ctx: MapContext = {
@@ -63,6 +63,22 @@ describe('map model: Waystones', () => {
     expect(s.entities.comps.avatar[me]!.coin).toBe(before - broke[1]!.cost);
     expect(s.ledger.coinSpent.travel).toBe(broke[1]!.cost);
   });
+
+  it('lists stones attuned in other regions after this one, as crossings (POW-M8-10)', () => {
+    const { s, me } = game();
+    s.tick = 10_000;
+    s.map.waystones.push('dawnmeadow:hearthford', 'whisperwood:mossgate');
+    const v = mapView(s, me, ctx).stones;
+    expect(v.map((x) => x.id)).toEqual(['hearthford', 'mossgate']);
+    expect(v[1]).toMatchObject({
+      region: 'whisperwood',
+      regionName: 'Whisperwood',
+      cost: acrossCost(),
+      block: 'coin',
+    });
+    earnCoin(s, me, acrossCost(), 'seed');
+    expect(mapView(s, me, ctx).stones[1]!.block).toBeNull();
+  });
 });
 
 describe('map model', () => {
@@ -114,6 +130,16 @@ describe('map model', () => {
     for (const p of mapView(s, me, ctx).places) {
       for (const w of DAWNMEADOW.wakePoints) expect(p.key).not.toContain(w.id);
     }
+  });
+
+  it('shows a note only on the map of the region it was left in (POW-M8-10)', () => {
+    const { s, me } = game();
+    s.region = 'saltreach';
+    addNote(s, 10, 10, 'Bell buoy');
+    expect(mapView(s, me, ctx).notes).toEqual([]);
+    expect(mapView(s, me, { ...ctx, region: 'saltreach' }).notes.map((n) => n.text)).toEqual([
+      'Bell buoy',
+    ]);
   });
 
   it('lists notes', () => {

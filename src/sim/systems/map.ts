@@ -122,7 +122,8 @@ export function addNote(state: SimState, x: number, y: number, raw: string): num
   const m = state.map;
   if (text === null || m.notes.length >= MAP_BALANCE.notes.max) return null;
   const id = m.nextNote++;
-  m.notes.push({ id, x, y, text });
+  const region = currentRegion(state);
+  m.notes.push(region === 'dawnmeadow' ? { id, x, y, text } : { id, x, y, text, region });
   return id;
 }
 

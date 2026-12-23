@@ -23,6 +23,7 @@ import { SIGN_FIXTURES } from '../pois/signs';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { WEST_FIXTURES } from './dungeons/west';
+import { CROSSINGS, crossingFixture } from './crossings';
 import type { ElementId } from '../combat/statuses';
 
 /** What an element hit does to a fixture (M3-09). */
@@ -163,6 +164,12 @@ export interface FixtureDef {
   size?: number;
   /** Portal: the fixture kind it leads to. The avatar arrives at that fixture plus its `arrive` offset. */
   to?: string;
+  /**
+   * Portal: a crossing into another region (POW-M8-10 part A) instead of a fixture in this one. The
+   * avatar arrives on tile `x`, `y` of `region`. With `flagGate` it is shut until the journal
+   * holds that flag, and stays a wall with its own line.
+   */
+  cross?: { region: string; x: number; y: number };
   /** Portal or arrival: where the avatar stands on arrival, px from the fixture's feet. */
   arrive?: readonly [number, number];
   /** Door: the item that opens it. The key is used up. */
@@ -885,6 +892,15 @@ const LIST: readonly FixtureDef[] = [
     climb: { skill: 'skill.athletics', points: 30, stamina: 30, mount: true },
   },
   { kind: 'fixture.rest_point', type: 'rest', sprite: 'prop.bedroll', size: 12 },
+  // The ice chimney's last rest point: its gear is locked away until the storm hut's key is found
+  // (Ironvale's Pass Shelter, `PASS_SHELTER_FLAG`; POW-M8-10).
+  {
+    kind: 'fixture.ice_rest_locked',
+    type: 'rest',
+    sprite: 'prop.bedroll',
+    size: 12,
+    needsFlag: 'ironvale.pass_shelter_key',
+  },
   // Element set pieces (M3-09). One for each school, none on a route the slice needs.
   // A wall of dry brush: Ember burns it to ash, and it grows back.
   {
@@ -957,6 +973,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...LIST,
     ...MANUAL_CHESTS,
     ...WEST_FIXTURES,
+    ...CROSSINGS.map(crossingFixture),
     ...SECRET_FIXTURES,
     ...WW_SECRET_FIXTURES,
     ...SIGN_FIXTURES,
