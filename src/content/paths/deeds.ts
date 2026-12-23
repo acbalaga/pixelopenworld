@@ -111,9 +111,11 @@ const LIST: readonly DeedDef[] = [
   { id: 'deed.raw_eaten', kind: 'count', on: { type: 'eaten', by: 'id', is: { raw: true } } },
   { id: 'deed.haggles_won', kind: 'count', on: { type: 'haggleWon', by: 'who' } },
   {
+    // Units, not taps: a stack sold at once counts as it would one by one (POW-M8-28).
     id: 'deed.plain_sales',
-    kind: 'count',
+    kind: 'sum',
     on: { type: 'sold', by: 'who', is: { haggled: false } },
+    field: 'fresh',
   },
   { id: 'deed.songs', kind: 'count', on: { type: 'perform', by: 'who' } },
   { id: 'deed.sneaks', kind: 'count', on: { type: 'sneak', by: 'who' } },

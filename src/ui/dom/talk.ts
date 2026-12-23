@@ -12,6 +12,7 @@ import { RECIPES, expand } from '../../content/items/recipes';
 import { STATIONS } from '../../content/items/stations';
 import { DIALOGUE_STRINGS } from '../../content/strings/dialogue';
 import { emptyState, gridCell } from './parts';
+import { ShopPanel, type TradePrefs } from './shopPanel';
 import { canBeIngredient, itemName, recipeName } from '../menu/recipeModel';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
@@ -22,19 +23,8 @@ import { heartsOf, helpOf, helpReady } from '../../sim/friendship';
 import { addressOf } from '../../sim/systems/deeds';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
-import type { Haggle, SimState } from '../../sim/state';
-import { acceptChance } from '../../sim/economy';
+import type { SimState } from '../../sim/state';
 import { countItem } from '../../sim/items';
-import { EQUIP_SLOTS } from '../../content/items/types';
-import {
-  haggleOf,
-  mendCost,
-  openBuy,
-  openSell,
-  payable,
-  shopPurse,
-  shopTakes,
-} from '../../sim/trade';
 
 export interface TalkDeps {
   read: () => { state: SimState; who: number };
@@ -42,6 +32,8 @@ export interface TalkDeps {
   /** Paints an NPC's head and shoulders (16 x 16) into a canvas. */
   drawPortrait: (canvas: HTMLCanvasElement, npcId: string) => void;
   drawIcon: (canvas: HTMLCanvasElement, iconId: string) => void;
+  /** Keep marks and quick slot pins, for the shop. */
+  prefs?: TradePrefs;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -78,10 +70,7 @@ export class TalkSheet {
   private node: DialogueNode | null = null;
   private log: HTMLElement | null = null;
   private actions: HTMLElement | null = null;
-  private shopId: string | null = null;
-  private shopMsg = '';
-  private shopTab: 'buy' | 'sell' | 'buyback' | 'repair' = 'buy';
-  private haggleNote = '';
+  private shop: ShopPanel | null = null;
   private ready = false;
   private giftOpen = false;
   private nodeId = '';
@@ -125,7 +114,7 @@ export class TalkSheet {
     this.node = null;
     this.log = null;
     this.actions = null;
-    this.shopId = null;
+    this.shop = null;
     this.storageOpen = false;
     this.restOpen = false;
     this.restCamp = false;
@@ -344,247 +333,14 @@ export class TalkSheet {
       this.stationMsg = fill(S.craft.mended, { item: nameOf(e.item) });
       this.renderStation();
     } else if (this.storageOpen && e.type === 'storageMoved') this.renderStorage();
-    else if (this.shopId && e.type === 'bought') {
-      this.shopMsg = fill(S.shop.bought, { item: nameOf(e.item), n: String(e.coin) });
-      this.renderShop();
-    } else if (this.shopId && e.type === 'sold') {
-      this.shopMsg = fill(S.shop.sold, { item: nameOf(e.item), n: String(e.coin) });
-      this.renderShop();
-    } else if (this.shopId && e.type === 'boughtBack') {
-      this.shopMsg = fill(S.shop.boughtBack, { item: nameOf(e.item), n: String(e.coin) });
-      this.renderShop();
-    } else if (this.shopId && e.type === 'mended') {
-      this.shopMsg = fill(S.shop.mended, { item: nameOf(e.item), n: String(e.coin) });
-      this.renderShop();
-    } else if (this.shopId && e.type === 'haggleStep') {
-      if (e.result === 'open') this.shopMsg = '';
-      this.haggleNote = fill(S.shop.haggle.says[e.result], { n: String(e.price) });
-      this.renderShop();
-    } else if (this.shopId && e.type === 'haggleEnded') {
-      this.haggleNote = '';
-      // A walk away or a purchase that failed has its own message, or none.
-      if (e.won)
-        this.shopMsg = fill(this.shopTab === 'sell' ? S.shop.haggle.wonSell : S.shop.haggle.won, {
-          item: nameOf(e.item),
-          n: String(e.price),
-        });
-      else if (e.refused) this.shopMsg = S.shop.haggle.lost;
-      this.renderShop();
-    } else if (this.shopId && e.type === 'shopDenied') {
-      this.shopMsg = fill(S.shop.denied[e.reason], {
-        name: findNpc(findShop(this.shopId)?.npc ?? '')?.name ?? '',
-      });
-      this.renderShop();
-    }
+    else this.shop?.onEvent(e);
   }
 
   openShop(shopId: string): void {
     if (!findShop(shopId)) return;
-    this.mount('pow-shop', S.shop.title);
-    this.shopId = shopId;
-    this.shopMsg = '';
-    this.haggleNote = '';
-    this.shopTab = 'buy';
-    this.renderShop();
-  }
-
-  private renderShop(): void {
-    const s = this.sheet;
-    const id = this.shopId;
-    const shop = id ? findShop(id) : undefined;
-    if (!s || !shop) return;
-    const { state, who } = this.deps.read();
-    const coin = state.entities.comps.avatar[who]?.coin ?? 0;
-    const inv = state.entities.comps.inventory[who];
-    s.textContent = '';
-    // The assay office only buys (POW-M8-08 part C2), so it opens on the sell tab.
-    if (shop.assay && (this.shopTab === 'buy' || this.shopTab === 'repair')) this.shopTab = 'sell';
-    const head = el('header', 'pow-shop-head');
-    put(
-      head,
-      el(
-        'h2',
-        'pow-talk-name',
-        `${findNpc(shop.npc)?.name ?? ''}: ${shop.assay ? S.shop.assayTitle : S.shop.title}`,
-      ),
-      el('span', 'pow-shop-coin', fill(S.shop.coin, { n: String(coin) })),
-    );
-    const close = el('button', 'pow-button pow-close', S.shop.close);
-    close.type = 'button';
-    close.addEventListener('click', () => this.close());
-    head.appendChild(close);
-
-    const tabs = el('div', 'pow-shop-tabs');
-    tabs.setAttribute('role', 'tablist');
-    const tabNames = shop.assay
-      ? (['sell', 'buyback'] as const)
-      : shop.repairs
-        ? (['buy', 'sell', 'buyback', 'repair'] as const)
-        : (['buy', 'sell', 'buyback'] as const);
-    for (const t of tabNames) {
-      const b = el('button', 'pow-tab', S.shop[t]);
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(this.shopTab === t));
-      b.addEventListener('click', () => {
-        this.shopTab = t;
-        this.renderShop();
-      });
-      tabs.appendChild(b);
-    }
-    const purse = el(
-      'p',
-      'pow-hint',
-      fill(S.shop.purse, {
-        name: findNpc(shop.npc)?.name ?? '',
-        n: String(shopPurse(state, shop.id)),
-      }),
-    );
-    const msg = el('p', 'pow-shop-msg', this.shopMsg);
-    msg.setAttribute('role', 'status');
-
-    const list = el('ul', 'pow-shop-list');
-    const row = (
-      item: string,
-      price: number,
-      label: string,
-      qtyText: string,
-      run: (() => void) | null,
-      extra: HTMLElement | null = null,
-      glyph: string | null = null,
-    ): void => {
-      const li = el('li', 'pow-shop-row pow-part-listrow');
-      const icon = el('canvas', 'pow-icon');
-      icon.width = 12;
-      icon.height = 12;
-      icon.setAttribute('aria-hidden', 'true');
-      this.deps.drawIcon(icon, ITEMS[item]?.icon ?? '');
-      const name = el('span', 'pow-shop-name', `${nameOf(item)}${qtyText}`);
-      const cost = el('span', 'pow-shop-price', fill(S.shop.price, { n: String(price) }));
-      const b = el('button', glyph ? 'pow-button pow-icon-button' : 'pow-button');
-      b.type = 'button';
-      if (glyph) b.appendChild(this.glyph(glyph));
-      else b.textContent = label;
-      b.title = label;
-      b.setAttribute(
-        'aria-label',
-        `${label} ${nameOf(item)}, ${fill(S.shop.price, { n: String(price) })}`,
-      );
-      if (run) b.addEventListener('click', run);
-      else b.disabled = true;
-      const actions = el('span', 'pow-shop-actions');
-      put(actions, b);
-      if (extra) actions.appendChild(extra);
-      put(li, icon, name, cost, actions);
-      list.appendChild(li);
-    };
-    const haggleButton = (
-      start: Extract<Command, { type: 'haggle' }>,
-      item: string,
-    ): HTMLElement => {
-      const b = el('button', 'pow-button pow-icon-button');
-      b.type = 'button';
-      b.appendChild(this.glyph('ui.icon_haggle'));
-      b.title = S.shop.haggle.button;
-      b.setAttribute('aria-label', `${S.shop.haggle.button} ${nameOf(item)}`);
-      b.addEventListener('click', () => this.deps.send(start));
-      return b;
-    };
-    const k = state.entities.comps.npc.find((n) => n?.id === shop.npc) ?? null;
-    const open = haggleOf(state, who);
-    if (open && open.shop === shop.id) {
-      put(s, head, msg, this.renderHaggle(open, shop.firmness));
-      this.ready = true;
-      return;
-    }
-    if (this.shopTab === 'buy') {
-      for (const { item } of shop.stock) {
-        const left = k?.stock[item] ?? 0;
-        const locked = k?.locked.includes(item) ?? false;
-        row(
-          item,
-          payable(state, who, openBuy(shop.id, item), shop.id),
-          left > 0 ? S.shop.buyOne : S.shop.soldOut,
-          ` ${fill(S.shop.left, { n: String(left) })}`,
-          left > 0 ? () => this.deps.send({ type: 'buy', shop: shop.id, item, qty: 1 }) : null,
-          left > 0 && !locked
-            ? haggleButton({ type: 'haggle', shop: shop.id, step: 'start', item, dir: 'buy' }, item)
-            : null,
-          left > 0 ? 'ui.icon_buy' : null,
-        );
-      }
-    } else if (this.shopTab === 'sell') {
-      let any = false;
-      inv?.slots.forEach((stack, slot) => {
-        if (!stack || !shopTakes(shop.id, stack.item)) return;
-        const each = openSell(shop.id, stack.item, stack.q ?? 0);
-        if (each <= 0) return;
-        any = true;
-        const locked = k?.locked.includes(stack.item) ?? false;
-        row(
-          stack.item,
-          each,
-          S.shop.sellOne,
-          ` x${stack.qty}`,
-          () => this.deps.send({ type: 'sell', shop: shop.id, slot, qty: 1 }),
-          locked
-            ? null
-            : haggleButton(
-                { type: 'haggle', shop: shop.id, step: 'start', dir: 'sell', slot },
-                stack.item,
-              ),
-        );
-      });
-      if (!any)
-        list.appendChild(
-          el('li', 'pow-hint', shop.assay ? S.shop.assayNothing : S.shop.nothingToSell),
-        );
-      else if (shop.assay)
-        list.insertBefore(el('li', 'pow-hint', S.shop.assayHint), list.firstChild);
-    } else if (this.shopTab === 'buyback') {
-      (k?.buyback ?? []).forEach((b, index) =>
-        row(
-          b.stack.item,
-          b.price * b.stack.qty,
-          S.shop.buyBackOne,
-          b.stack.qty > 1 ? ` x${b.stack.qty}` : '',
-          () => this.deps.send({ type: 'buyback', shop: shop.id, index }),
-        ),
-      );
-      if (!k || k.buyback.length === 0) list.appendChild(el('li', 'pow-hint', S.shop.nothingBack));
-    } else {
-      let any = false;
-      const add = (from: 'bag' | 'worn', slot: number, item: string): void => {
-        const cost = mendCost(state, who, from, slot);
-        if (cost <= 0) return;
-        any = true;
-        const tag = from === 'worn' ? ` (${S.shop.worn})` : '';
-        row(item, cost, S.shop.mendOne, tag, () =>
-          this.deps.send({ type: 'mend', shop: shop.id, from, slot }),
-        );
-      };
-      EQUIP_SLOTS.forEach((slot, i) => {
-        const w = inv?.equipment[slot];
-        if (w) add('worn', i, w.item);
-      });
-      inv?.slots.forEach((stack, slot) => {
-        if (stack) add('bag', slot, stack.item);
-      });
-      if (!any) list.appendChild(el('li', 'pow-hint', S.shop.nothingWorn));
-    }
-    put(s, head, tabs, purse, msg, list);
-    (s.querySelector('.pow-shop-list button') as HTMLElement | null)?.focus();
+    const s = this.mount('pow-shop pow-trade', S.shop.title);
+    this.shop = new ShopPanel(s, { ...this.deps, close: () => this.close() }, shopId);
     this.ready = true;
-  }
-
-  /** A 12 x 12 icon canvas for a button. The button's label and aria-label carry the words. */
-  private glyph(iconId: string): HTMLCanvasElement {
-    const c = el('canvas', 'pow-icon');
-    c.width = 12;
-    c.height = 12;
-    c.setAttribute('aria-hidden', 'true');
-    this.deps.drawIcon(c, iconId);
-    return c;
   }
 
   /** The Rest panel on a bedroll: sleep, wear and take off Paths, choose the title shown. */
@@ -671,58 +427,6 @@ export class TalkSheet {
     if ((paths?.earned.length ?? 0) === 0) list.appendChild(el('li', 'pow-hint', S.rest.noPaths));
     s.appendChild(list);
     this.ready = true;
-  }
-
-  /** What the price standing comes to for the avatar: the Haggler Path takes its share off a buy. */
-  private pay(h: Haggle): number {
-    const { state, who } = this.deps.read();
-    return h.dir === 'buy' ? payable(state, who, h.cur, h.shop) : h.cur;
-  }
-
-  /** The haggle panel: the price standing, the exchanges left, and the four choices. */
-  private renderHaggle(h: Haggle, firmness: number): HTMLElement {
-    const box = el('section', 'pow-haggle');
-    const name = findShop(h.shop) ? (findNpc(findShop(h.shop)?.npc ?? '')?.name ?? '') : '';
-    put(
-      box,
-      el(
-        'h3',
-        'pow-haggle-title',
-        fill(h.dir === 'buy' ? S.shop.haggle.titleBuy : S.shop.haggle.titleSell, {
-          item: nameOf(h.item),
-        }),
-      ),
-      el('p', 'pow-haggle-price', fill(S.shop.haggle.standing, { n: String(this.pay(h)) })),
-      el(
-        'p',
-        'pow-hint',
-        fill(S.shop.haggle.rounds, { n: String(h.rounds - h.round), max: String(h.rounds) }),
-      ),
-      el('p', 'pow-haggle-says', this.haggleNote ? `${name}: ${this.haggleNote}` : ''),
-    );
-    const { state, who } = this.deps.read();
-    const pts = state.entities.comps.skills[who]?.points['skill.bartering'] ?? 0;
-    const btn = (label: string, step: 'low' | 'fair' | 'accept' | 'cancel', hint = ''): void => {
-      const b = el('button', 'pow-button pow-choice', hint ? `${label} (${hint})` : label);
-      b.type = 'button';
-      b.addEventListener('click', () => this.deps.send({ type: 'haggle', shop: h.shop, step }));
-      box.appendChild(b);
-    };
-    if (h.round < h.rounds) {
-      btn(
-        S.shop.haggle.low,
-        'low',
-        fill(S.shop.haggle.chance, { n: String(acceptChance('low', pts, firmness)) }),
-      );
-      btn(
-        S.shop.haggle.fair,
-        'fair',
-        fill(S.shop.haggle.chance, { n: String(acceptChance('fair', pts, firmness)) }),
-      );
-    }
-    btn(fill(S.shop.haggle.accept, { n: String(this.pay(h)) }), 'accept');
-    btn(S.shop.haggle.walk, 'cancel');
-    return box;
   }
 
   /** The result of a craft: the panel comes back with what was made. */
@@ -1104,6 +808,6 @@ export class TalkSheet {
   /** Re-draws the shop, so coin and the bag stay current. Cheap enough to call when the sheet is open. */
   refresh(): void {
     if (this.storageOpen) this.renderStorage();
-    if (this.shopId && this.ready) this.renderShop();
+    this.shop?.refresh();
   }
 }

@@ -815,6 +815,11 @@ export interface SimState {
   companionRt?: import('./taming').CompanionRt | undefined;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
+  /**
+   * Transient. Units bought back from shopkeepers this session, by item. Selling them again pays the
+   * coin but no Bartering XP and no deed (POW-M8-28), so a stack cannot be sold in circles for either.
+   */
+  rebought?: Record<string, number> | undefined;
   /** The party, if any (M5-07). Session only: never saved, so a party in progress at close is gone. */
   party?: import('./party').Party | undefined;
   /** Bouts at the Pit (M5-30). Session only: never saved. */

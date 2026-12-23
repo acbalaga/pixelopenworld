@@ -545,7 +545,16 @@ export type SimEvent =
   | { type: 'requestCompleted'; who: number; request: string }
   | { type: 'shopOpened'; who: number; shop: string }
   | { type: 'bought'; who: number; item: string; qty: number; coin: number }
-  | { type: 'sold'; who: number; item: string; qty: number; coin: number; haggled: boolean }
+  /** `fresh` is how many of `qty` were not bought back from a shop before. Absent means all of them. */
+  | {
+      type: 'sold';
+      who: number;
+      item: string;
+      qty: number;
+      coin: number;
+      haggled: boolean;
+      fresh?: number;
+    }
   | {
       type: 'shopDenied';
       who: number;

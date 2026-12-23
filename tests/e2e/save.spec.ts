@@ -33,8 +33,9 @@ test('play, gain an item and XP, reload: the state is identical', async ({ page 
   // Sell the starting bread: an item and coin change. (A new character holds only a wooden dagger
   // worn and one bread, and Brin pays less for bread than he asks, so it cannot be bought back.)
   await page.getByRole('tab', { name: 'Sell' }).click();
-  await page.getByRole('button', { name: /^Sell Bread/ }).click();
-  await expect(page.locator('.pow-shop-msg')).toContainText('Sold');
+  await page.getByRole('button', { name: /^Bread/ }).click();
+  await page.getByRole('button', { name: /^Sell 1 for/ }).click();
+  await expect(page.locator('.pow-trade-say')).toContainText('Sold');
   await page.keyboard.press('Escape');
   // Write it down before leaving the page, so the next page starts from it.
   const seq0 = Number((await attr(page, 'data-saved-seq')) ?? '0');

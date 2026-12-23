@@ -83,7 +83,7 @@ function eventFor(r: Rig, id: string, n: number): SimEvent[] {
   if (def.field === 'recipe') base.recipe = `recipe.cooked_${n}`;
   if (m.type === 'killed')
     Object.assign(base, { dst: 99, kind: base.kind ?? 'creature.x', tag: base.tag ?? 'blades' });
-  if (m.type === 'sold') Object.assign(base, { item: 'item.moss_tuft', qty: 1, coin: 1 });
+  if (m.type === 'sold') Object.assign(base, { item: 'item.moss_tuft', qty: 1, coin: 1, fresh: 1 });
   if (m.type === 'eaten') Object.assign(base, { item: 'item.berry_red' });
   return [base as unknown as SimEvent];
 }

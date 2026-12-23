@@ -3,7 +3,7 @@ import { RECIPES } from '../content/items/recipes';
 import { DUNGEON_NAMES } from '../content/chat/names';
 import { creatureName, indexed } from '../content/regionIndex';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
-import { trialCount } from '../content/skills';
+import { TRIALS, trialCount } from '../content/skills';
 import type { TrialObjective } from '../content/skills/types';
 import { ITEM_STRINGS } from '../content/strings/items';
 import { REQUEST_STRINGS as T } from '../content/strings/requests';
@@ -19,7 +19,7 @@ import type { Inventory, RequestRecord, SimState } from './state';
  * What the interface may know about requests (M3-11): words and nothing else. The log, the board
  * and the HUD read this module and never the engine, so no position, no target and no objective
  * arrow can leave the sim (design/02, secrets and discovery). Every value here is a string or a
- * boolean, and `tests/sim/requests.test.ts` checks it.
+ * boolean, and `tests/sim/requests.test.ts` checks it. `wantedItems` alone counts, for the shops.
  */
 
 export interface StepView {
@@ -282,6 +282,37 @@ export function requestLog(state: SimState, who: EntityId): RequestView[] {
   const rank = (r: RequestView): number =>
     r.pinned ? 0 : r.state === 'ready' ? 1 : r.state === 'active' ? 2 : 3;
   return out.sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * Units of each item that a request or a Trial under way still wants handed over or carried, so a
+ * shop can warn before one is sold. The log already names every one of them in its steps.
+ */
+export function wantedItems(state: SimState, who: EntityId): Map<string, number> {
+  const out = new Map<string, number>();
+  const add = (ways: Map<string, number>): void => {
+    for (const [item, n] of ways) out.set(item, (out.get(item) ?? 0) + n);
+  };
+  for (const [id, rec] of Object.entries(state.entities.comps.journal[who]?.requests ?? {})) {
+    const def = rec.state === 'active' ? (findRequest(id) ?? rec.gen) : undefined;
+    if (!def) continue;
+    // Any one way finishes a request, so the way that asks for most is what is set aside.
+    const most = new Map<string, number>();
+    for (const sol of def.solutions) {
+      const way = new Map<string, number>();
+      for (const o of sol.steps.slice(rec.prog[sol.id]?.step ?? 0)) {
+        if (o.kind === 'deliver') way.set(o.item, (way.get(o.item) ?? 0) + o.qty);
+        else if (o.kind === 'carry') way.set(o.item, Math.max(way.get(o.item) ?? 0, 1));
+      }
+      for (const [item, n] of way) most.set(item, Math.max(most.get(item) ?? 0, n));
+    }
+    add(most);
+  }
+  for (const id of state.entities.comps.skills[who]?.offered ?? []) {
+    const o = TRIALS[id]?.objective;
+    if (o?.kind === 'deliver') add(new Map([[o.item, o.qty]]));
+  }
+  return out;
 }
 
 /** The jobs posted at a board, as words. Empty when there is no such board. */

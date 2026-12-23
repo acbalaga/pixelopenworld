@@ -30,6 +30,12 @@ export const UI_BALANCE = {
     refreshMs: 200,
   },
   /**
+   * Steppers in the shops (POW-M8-28). A held button starts repeating after `holdMs`, one step each
+   * `repeatMs`, and `fastStep` at a time once it has run `fastAfter` times. Under `listTools` rows a
+   * list shows no sort or filter. A basket is redrawn after `answerMs` even if an answer is missing.
+   */
+  trade: { holdMs: 350, repeatMs: 90, fastAfter: 10, fastStep: 5, listTools: 7, answerMs: 600 },
+  /**
    * Message lanes (design/09, D21). Times are ms. Sizes are CSS px, so they follow the clear text
    * rather than the logical pixel grid.
    */

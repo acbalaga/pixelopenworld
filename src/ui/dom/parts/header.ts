@@ -1,4 +1,5 @@
 import { el, put } from './dom';
+import { pickOne } from './select';
 
 /** A tab-level action in a header. At most two (design/09). */
 export type HeaderAction =
@@ -25,19 +26,7 @@ export function header(title: string, actions: readonly HeaderAction[] = []): HT
       b.addEventListener('click', a.onClick);
       side.appendChild(b);
     } else {
-      const wrap = el('label', 'pow-part-select');
-      put(wrap, el('span', 'pow-part-select-label', a.label));
-      const sel = el('select', 'pow-select');
-      sel.dataset.key = a.key;
-      for (const o of a.options) {
-        const opt = el('option', undefined, o.label);
-        opt.value = o.value;
-        sel.appendChild(opt);
-      }
-      sel.value = a.value;
-      sel.addEventListener('change', () => a.onChange(sel.value));
-      wrap.appendChild(sel);
-      side.appendChild(wrap);
+      side.appendChild(pickOne(a));
     }
   }
   if (side.childElementCount > 0) h.appendChild(side);

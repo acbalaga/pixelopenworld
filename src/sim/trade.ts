@@ -198,7 +198,17 @@ function completeSell(
   // The last stacks sold stay behind the counter until the next restock.
   k.npc.buyback.push({ stack: sold, price: each });
   while (k.npc.buyback.length > B.buybackSlots) k.npc.buyback.shift();
-  emit(state.events, { type: 'sold', who, item, qty, coin: each * qty, haggled });
+  const again = Math.min(qty, state.rebought?.[item] ?? 0);
+  if (state.rebought && again > 0) state.rebought[item] = (state.rebought[item] ?? 0) - again;
+  emit(state.events, {
+    type: 'sold',
+    who,
+    item,
+    qty,
+    coin: each * qty,
+    haggled,
+    fresh: qty - again,
+  });
   return true;
 }
 
@@ -235,6 +245,8 @@ export function buyback(state: SimState, who: EntityId, c: { shop: string; index
   k.npc.buyback.splice(c.index, 1);
   addStack(inv.slots, { ...entry.stack });
   madeItems(state, 'buyback', entry.stack.item, entry.stack.qty);
+  const again = (state.rebought ??= {});
+  again[entry.stack.item] = (again[entry.stack.item] ?? 0) + entry.stack.qty;
   emit(state.events, {
     type: 'boughtBack',
     who,
