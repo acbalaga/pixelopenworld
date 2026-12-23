@@ -21,7 +21,7 @@ import { validateCommand } from '../../src/sim/kernel/commands';
 import { createStream } from '../../src/sim/kernel/rng';
 import { renownIn } from '../../src/sim/renown';
 import { generateStanding } from '../../src/sim/requestGen';
-import { requestLog, requestNotice } from '../../src/sim/requestLog';
+import { objectiveText, requestLog, requestNotice } from '../../src/sim/requestLog';
 import { offerTrial, passTrial, trialRegion } from '../../src/sim/skills';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { pinRequest, dropRequest, startRequest, turnIn } from '../../src/sim/systems/requests';
@@ -252,6 +252,23 @@ describe('what the log says', () => {
       if (o.kind === 'defeat' && (o.inARow || o.untouched))
         expect(text, d.id).toMatch(/without being hit/);
     }
+  });
+
+  it('has words for every action a step can ask for, once or many times', () => {
+    for (const action of [
+      'perfectDodge',
+      'parry',
+      'technique',
+      'haggle',
+      'sleepOutdoors',
+      'readManual',
+      'fillOrder',
+    ] as const)
+      for (const count of [1, 4]) {
+        const text = objectiveText({ kind: 'perform', action, count });
+        expect(text, action).not.toMatch(/undefined|\{| {2}/);
+        if (count > 1) expect(text, action).toContain('4');
+      }
   });
 
   it('names the Thread and the part, and who to tell when a job is done', () => {

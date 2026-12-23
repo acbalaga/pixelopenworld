@@ -77,6 +77,7 @@ function conditionsOf(o: RequestObjective): string {
   const out: string[] = [];
   if ('phases' in o && o.phases)
     out.push(T[`request.when.${[...o.phases].sort().join('_')}`] ?? '');
+  if (o.kind === 'perform' && o.inOneFight) out.push(T['request.when.oneFight'] as string);
   if (o.kind === 'perform' && o.onMarketDay) out.push(T['request.when.market'] as string);
   if (o.kind === 'defeat' && (o.untouched || o.inARow)) out.push(T['request.when.unhit'] as string);
   return out.filter(Boolean).join('');
@@ -118,8 +119,11 @@ function baseText(o: RequestObjective): string {
     case 'craft':
       return say('craft', { what: wanted(RECIPES[o.recipe]?.result ?? '', o.minQuality) });
     case 'perform': {
-      if (o.action === 'fillOrder' || o.action === 'haggle') return say(o.action, { n: o.count });
-      const what = o.technique ? (TECHNIQUE_STRINGS[`${o.technique}.name`] ?? '') : '';
+      if (o.action !== 'technique')
+        return say(o.count === 1 ? `${o.action}.one` : o.action, { n: o.count });
+      const what =
+        (o.technique && TECHNIQUE_STRINGS[`${o.technique}.name`]) ||
+        (T['request.step.technique'] as string);
       return o.count === 1 ? say('perform', { what }) : say('perform.n', { what, n: o.count });
     }
     case 'explore':
