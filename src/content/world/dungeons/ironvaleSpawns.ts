@@ -11,7 +11,17 @@ export const IV_DUNGEON_SPAWNS: readonly string[] = [
   'ivd_soot_bat',
   'ivr_tunnel_rat',
   'ivr_tunnel_crawler',
+  // The Forge of Ash (part B2a).
+  'ivd_ember_sprite',
+  'ivd_furnace_toad',
+  // The Highgate (part B2b).
+  'ivd_gravel_golem',
 ];
 
 /** Each dungeon boss's spawner in its arena. */
-export const IV_BOSS_SPAWNS: readonly string[] = ['spawner.nn_firedamp', 'spawner.sy_clatterjaw'];
+export const IV_BOSS_SPAWNS: readonly string[] = [
+  'spawner.nn_firedamp',
+  'spawner.sy_clatterjaw',
+  'spawner.fa_slag_golem',
+  'spawner.hg_gatekeeper',
+];

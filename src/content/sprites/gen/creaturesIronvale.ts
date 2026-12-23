@@ -169,5 +169,8 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     wispMaker('creature.firedamp', [8, 9, 10, 3], 'flame'),
     wispMaker('creature.firedamp_drift', [8, 9, 10, 11], 'flame'),
     crabMaker('creature.clatterjaw', { body: SOOT, claw: METAL, kind: 'beetle', size: 32 }),
+    // The Slag Golem (part B2a): a hulk of black slag with the run still glowing in its seams.
+    figureMaker('creature.slag_golem', { figure: 'rubblet', body: SOOT, accent: FLAME, size: 32 }),
+    figureMaker('creature.gatekeeper', { figure: 'engine', body: METAL, accent: SAND, size: 32 }),
   ].map((m) => regionSprite(m, GROUP));
 }

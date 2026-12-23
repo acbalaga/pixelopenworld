@@ -3,8 +3,6 @@ import {
   CINDERWELL_FISHING,
   CINDERWELL_STONE,
   COPPERBOTTOM_STONE,
-  FORGE_OF_ASH_DOOR,
-  HIGHGATE_DOOR,
   ICE_CHIMNEY_REST,
   IRON_DOOR,
   OATHHOLD_GATE,
@@ -42,6 +40,7 @@ import { IV_REGION_SECRETS } from '../../../regions/ironvale/pois/secrets';
 import {
   IV_DUNGEON_SECRETS,
   IV_ENGINEER_AT,
+  IV_GORGE_AT,
   IV_PIT_AT,
   IV_PUZZLE_SITES,
 } from '../../../pois/ironvaleSecrets';
@@ -494,9 +493,11 @@ const placements: Placement[] = [
   ...IV_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
   // Secrets in the open (regions/04 section 13): a chest each, and what wakes it. The engineer's
   // chest is in his walled yard behind a locked door; the turntable pit's behind a gate its four
-  // tracks open, beside the canteen's four bells that teach their order.
+  // tracks open, beside the canteen's four bells that teach their order; the gorge door's behind
+  // the door the Switchyard terminus's key opens.
   stamp('iv_poi_yard', IV_ENGINEER_AT),
   stamp('iv_poi_yard', IV_PIT_AT),
+  stamp('iv_poi_yard', IV_GORGE_AT),
   ...IV_PUZZLE_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
   ...IV_REGION_SECRETS.flatMap((s) => [
     { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
@@ -561,8 +562,6 @@ export const ANVIL_REST_GATES = {
 
 /** The ways on that are shut in this part: the tile that closes each. */
 export const IRONVALE_CLOSED = {
-  forge_of_ash: at(AT.greatSpring, FORGE_OF_ASH_DOOR),
-  highgate: at(AT.highgateFront, HIGHGATE_DOOR),
   iron_door: at(AT.ironDoor, IRON_DOOR),
   wyrmstair: at(AT.wyrmstairTop, WYRMSTAIR_TOP_DOOR),
 } as const;

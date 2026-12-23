@@ -1124,6 +1124,96 @@ function firedamp(): SpriteDef {
   return toSprite('prop.firedamp', GROUP, ORIGIN_TILE, { base: full, spent });
 }
 
+/**
+ * A molten flow (POW-M8-08 part B2a): running metal, bright in the middle with a darker skin at the
+ * banks, a tile wide. Crusted, it is a dark plate with orange showing only in the cracks.
+ */
+function molten(): SpriteDef {
+  const r = rng(909);
+  const run = new Img(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const bank = Math.min(x, 15 - x);
+      const tone = bank < 2 ? FLAME[0] : bank < 4 ? FLAME[1] : r() < 0.3 ? FLAME[3] : FLAME[2];
+      run.set(x, y, tone);
+    }
+  for (let i = 0; i < 6; i++) run.set(4 + Math.floor(r() * 8), Math.floor(r() * 16), PALE);
+  const crust = new Img(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) crust.set(x, y, (x + y) % 5 === 0 ? SOOT : METAL[0]);
+  for (const [x, y] of [
+    [3, 4],
+    [4, 5],
+    [10, 9],
+    [11, 10],
+    [7, 13],
+  ] as const)
+    crust.set(x, y, FLAME[1]);
+  return toSprite('prop.molten', GROUP, ORIGIN_TILE, { base: run, crust });
+}
+
+/** A steam valve: a wheel on a pipe from the wall, with a gauge. Turned (down), steam shows. */
+function steamValve(): SpriteDef {
+  const shut = new Img(14, 18);
+  shut.rect(5, 6, 8, 17, METAL[1]);
+  shut.rect(5, 6, 5, 17, METAL[2]);
+  shadedEllipse(shut, 6.5, 5, 5, 4, [METAL[0], METAL[1], METAL[2], METAL[3]]);
+  shut.rect(6, 1, 7, 9, METAL[0]);
+  shut.rect(2, 5, 11, 5, METAL[0]);
+  shut.set(10, 12, PALE);
+  const on = new Img(14, 18);
+  on.rect(5, 6, 8, 17, METAL[1]);
+  on.rect(5, 6, 5, 17, METAL[2]);
+  shadedEllipse(on, 6.5, 5, 5, 4, [METAL[0], METAL[1], METAL[2], METAL[3]]);
+  on.rect(3, 2, 10, 2, METAL[0]);
+  on.rect(3, 8, 10, 8, METAL[0]);
+  for (const [x, y] of [
+    [11, 12],
+    [12, 10],
+    [12, 13],
+    [13, 11],
+  ] as const)
+    on.set(x, y, PALE);
+  return toSprite('prop.steam_valve', GROUP, [7, 17], { up: outlined(shut), down: outlined(on) });
+}
+
+/** A gear door (the Highgate): an iron wheel stood on edge in a doorway, its teeth and hub bright. */
+function gearDoor(): SpriteDef {
+  const im = new Img(16, 18);
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const r = i % 2 === 0 ? 7.5 : 6.5;
+    im.set(Math.round(8 + Math.cos(a) * r), Math.round(9 + Math.sin(a) * r), METAL[0]);
+  }
+  shadedEllipse(im, 8, 9, 6, 6, [METAL[0], METAL[1], METAL[2], METAL[3]]);
+  for (const [dx, dy] of [
+    [0, -4],
+    [0, 4],
+    [-4, 0],
+    [4, 0],
+  ] as const)
+    im.set(8 + dx, 9 + dy, METAL[0]);
+  shadedEllipse(im, 8, 9, 2, 2, [OCHRE[0], OCHRE[1], OCHRE[2], OCHRE[3]]);
+  return toSprite('prop.gear_door', GROUP, [8, 17], { base: outlined(im) });
+}
+
+/** A quench tub: a squat iron-bound tub of dark water by the casting pit, steam over its rim. */
+function quenchTub(): SpriteDef {
+  const im = new Img(16, 14);
+  im.rect(1, 3, 14, 13, WOOD[1]);
+  im.rect(1, 3, 2, 13, WOOD[2]);
+  for (const y of [5, 10]) im.rect(1, y, 14, y, METAL[1]);
+  im.rect(2, 2, 13, 4, WATER[1]);
+  im.rect(3, 2, 12, 2, WATER[2]);
+  for (const [x, y] of [
+    [5, 0],
+    [9, 1],
+    [11, 0],
+  ] as const)
+    im.set(x, y, PALE);
+  return toSprite('prop.quench_tub', GROUP, [8, 13], { base: outlined(im) });
+}
+
 /** A canary in its cage, hung on a hook by the last door of Number Nine's flooded level. */
 function canaryCage(): SpriteDef {
   const im = new Img(12, 18);
@@ -1157,6 +1247,10 @@ function brokenLamp(): SpriteDef {
 export function ironvaleSprites(): SpriteDef[] {
   return [
     firedamp(),
+    molten(),
+    steamValve(),
+    quenchTub(),
+    gearDoor(),
     brokenLamp(),
     canaryCage(),
     scree(0),

@@ -1,12 +1,14 @@
 import type { SecretDef } from '../../../pois/types';
-import { IV_ENGINEER_AT, IV_PIT_AT } from '../../../pois/ironvaleSecrets';
+import { IV_ENGINEER_AT, IV_GORGE_AT, IV_PIT_AT } from '../../../pois/ironvaleSecrets';
 import { IV_YARD } from '../../../world/stamps/ironvalePois';
 
 /**
  * Ironvale's secrets in the open (POW-M8-08 part C2, regions/04-ironvale section 13). Each is a
  * chest that stays shut until a condition is met: three wake to a skill at a vigil, one waits
- * behind the retired engineer's door, and one behind the gate of the rail turntable's pit. Their
- * fixtures are in `content/pois/ironvaleSecrets.ts`. The gorge door arrives with the Switchyard.
+ * behind the retired engineer's door, one behind the gate of the rail turntable's pit, and one
+ * behind the gorge door. Their
+ * fixtures are in `content/pois/ironvaleSecrets.ts`. The gorge door opens with the key from the
+ * Switchyard's lost terminus.
  */
 export const IV_REGION_SECRETS: readonly SecretDef[] = [
   // The steam organ's hidden pipe: its tune played at Performance 30.
@@ -50,5 +52,11 @@ export const IV_REGION_SECRETS: readonly SecretDef[] = [
     id: 'iv_turntable_pit',
     how: 'puzzle',
     chest: { x: IV_PIT_AT.x + IV_YARD.chest.x, y: IV_PIT_AT.y + IV_YARD.chest.y },
+  },
+  // The gorge door: the key from the Switchyard's lost terminus opens it.
+  {
+    id: 'iv_gorge_door',
+    how: 'item',
+    chest: { x: IV_GORGE_AT.x + IV_YARD.chest.x, y: IV_GORGE_AT.y + IV_YARD.chest.y },
   },
 ];

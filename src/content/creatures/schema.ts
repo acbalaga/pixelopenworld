@@ -81,6 +81,7 @@ export const creatureSchema = z.object({
   habitat: z.literal('sea').optional(),
   openOnTilt: z.literal(true).optional(),
   gas: z.literal(true).optional(),
+  slag: z.literal(true).optional(),
   railCharger: z.literal(true).optional(),
   amphibious: z.object({ waterSpeedPct: z.number().int().min(50).max(300) }).optional(),
 });

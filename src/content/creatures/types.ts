@@ -132,6 +132,12 @@ export interface CreatureDef {
    * off, open to hits, and the crash takes `RAILS_BALANCE.rider.crashPct` of its Health.
    */
   railCharger?: true;
+  /**
+   * Cooling slag (POW-M8-08 part B2a, the Slag Golem). Hot, it turns most of a blow
+   * (`MINES_BALANCE.slag.hotTakePct`); wet (a Tide hit, or a quench tub it passes) it is slowed,
+   * cracks and takes more (`quenchedTakePct`) until it dries out.
+   */
+  slag?: true;
 }
 
 /** A placed spawner: keeps up to `cap` of a creature alive near a point. */

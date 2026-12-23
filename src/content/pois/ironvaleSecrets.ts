@@ -5,7 +5,7 @@ import { IV_YARD } from '../world/stamps/ironvalePois';
  * Ironvale's secrets (POW-M8-08 part C2, regions/04-ironvale section 13). The four return-visit
  * secrets are in their dungeons; the region's own are in Ironvale's pack
  * (`regions/ironvale/pois/secrets.ts`). Here are the world fixtures those place. The gorge door
- * opens with a key from the Switchyard's terminus, so it arrives with the Switchyard (part B1).
+ * opens with the key from the Switchyard's lost terminus (part B2a).
  */
 
 /** The return-visit secrets of the dungeons, with the skill each asks (for the bake's balance check). */
@@ -23,6 +23,8 @@ export const IV_DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
 /** Top left of the two walled yards (`iv_poi_yard`), in region tiles. */
 export const IV_ENGINEER_AT = { x: 205, y: 104 } as const;
 export const IV_PIT_AT = { x: 225, y: 224 } as const;
+/** The gorge door's walled yard against the gorge's wall, its fragment slot IV-F12 inside. */
+export const IV_GORGE_AT = { x: 77, y: 262 } as const;
 
 /**
  * The rail turntable's four tracks and the canteen's four bells share one order, west to east:
@@ -48,6 +50,11 @@ export const IV_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     kind: 'fixture.sec_iv_engineer_door',
     x: IV_ENGINEER_AT.x + IV_YARD.gap.x,
     y: IV_ENGINEER_AT.y + IV_YARD.gap.y,
+  },
+  {
+    kind: 'fixture.sec_iv_gorge_door',
+    x: IV_GORGE_AT.x + IV_YARD.gap.x,
+    y: IV_GORGE_AT.y + IV_YARD.gap.y,
   },
 ];
 
@@ -93,6 +100,13 @@ export const IV_SECRET_FIXTURES: readonly FixtureDef[] = [
     'secret.iv_prospector',
   ),
   chest('iv_turntable_pit', { items: [{ item: 'item.rivets', qty: 8 }], coin: 280 }),
+  chest('iv_gorge_door', {
+    items: [
+      { item: 'item.deepiron_ore', qty: 3 },
+      { item: 'item.fire_opal', qty: 1 },
+    ],
+    coin: 300,
+  }),
   vigil('fixture.sec_iv_steam_organ_vigil', 'secret.iv_organ', {
     need: { skill: 'skill.performance', points: 30 },
   }),
@@ -111,6 +125,14 @@ export const IV_SECRET_FIXTURES: readonly FixtureDef[] = [
     sprite: 'prop.door_locked',
     size: 16,
     key: 'item.brass_fittings',
+  },
+  // The gorge door, iron in the gorge's wall: the key from the Switchyard's lost terminus opens it.
+  {
+    kind: 'fixture.sec_iv_gorge_door',
+    type: 'door',
+    sprite: 'prop.door_locked',
+    size: 16,
+    key: 'item.gorge_key',
   },
   ...IV_TURNTABLE.map((kind, i) => bell(kind, 'iv_turntable', i)),
   ...IV_CANTEEN_BELLS.map((kind, i) => bell(kind, 'iv_canteen', i)),

@@ -1,6 +1,7 @@
 import { patrolFloor } from '../patrol/state';
 import { duelFloor } from '../duel';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
+import { MINES_BALANCE } from '../../content/balance/mines';
 import { COMBAT as C } from '../../content/balance/combat';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
@@ -171,6 +172,12 @@ export function spend(
 function isGas(state: SimState, who: EntityId): boolean {
   const ai = getComp(state.entities, who, 'ai');
   return ai !== undefined && findCreature(ai.creature)?.gas === true;
+}
+
+/** True for a creature of cooling slag (the Slag Golem). */
+export function isSlag(state: SimState, who: EntityId): boolean {
+  const ai = getComp(state.entities, who, 'ai');
+  return ai !== undefined && findCreature(ai.creature)?.slag === true;
 }
 
 /** True while a creature of living gas hangs over a water tile. */
@@ -401,6 +408,13 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     const at = getComp(e, dst, 'pos');
     if (at)
       amount = Math.max(1, Math.floor((amount * elementPct(state, h.elem, at.x, at.y)) / 100));
+  }
+  // Slag turns most of a blow while hot, and cracks while wet (POW-M8-08 part B2a).
+  if (amount > 0 && isSlag(state, dst)) {
+    const pct = hasStatus(state, dst, 'wet')
+      ? MINES_BALANCE.slag.quenchedTakePct
+      : MINES_BALANCE.slag.hotTakePct;
+    amount = Math.max(1, Math.floor((amount * pct) / 100));
   }
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.
   if (h.elem === 'ember' && amount > 0 && isGas(state, dst)) {

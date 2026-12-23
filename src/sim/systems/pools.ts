@@ -4,12 +4,19 @@ import type { SimState } from '../state';
 import { nudge } from './movement';
 import { applyMods, statusMods } from '../mods';
 import { isSwimming } from '../swim';
+import { heatShare, heatDrain } from '../heat';
+import type { RoomDef } from '../../content/world/fixtures';
+import { roomsOf } from '../../content/world/rooms';
+import { currentRegion } from '../region';
 
 /**
  * Pool regeneration (design/04). Health only after a quiet spell. Stamina fast, after a short
- * delay. Focus slowly, faster while standing still.
+ * delay, and not at all in a hot room. Focus slowly, faster while standing still.
  */
-export function poolsSystem(state: SimState): void {
+export function poolsSystem(
+  state: SimState,
+  rooms: readonly RoomDef[] = roomsOf(currentRegion(state)),
+): void {
   for (const id of query(state.entities, 'pools', 'fighter')) {
     const p = getComp(state.entities, id, 'pools');
     const f = getComp(state.entities, id, 'fighter');
@@ -17,7 +24,10 @@ export function poolsSystem(state: SimState): void {
     const t = state.tick;
     if (t - p.lastCombat >= C.pools.hpRegenDelay && t % C.pools.hpRegenEvery === 0)
       p.hp = Math.min(p.hpMax, p.hp + 1);
-    if (t - p.lastSpend >= C.pools.staRegenDelay && !isSwimming(state, id))
+    // A hot room holds Stamina back and drains it (POW-M8-08 part B2a), down to zero.
+    const hot = heatShare(state, id, rooms) > 0;
+    if (hot) p.sta = Math.max(0, p.sta - heatDrain(state, id, rooms));
+    if (!hot && t - p.lastSpend >= C.pools.staRegenDelay && !isSwimming(state, id))
       p.sta = Math.min(
         p.staMax,
         p.sta + applyMods(C.pools.staRegen, 'staRegen', statusMods(state, id)),

@@ -973,6 +973,19 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     dash: 150,
     heavy: true,
   },
+  /** The Gatekeeper's arm: a wide, slow sweep across the front half of the floor (POW-M8-08 B2b). */
+  'attack.gatekeeper_sweep': {
+    id: 'attack.gatekeeper_sweep',
+    family: 'creature',
+    windup: 30,
+    active: 4,
+    recover: 26,
+    mult: 125,
+    stagger: 0,
+    knock: 22,
+    shape: { kind: 'arc', reach: 54, cos256: 0 },
+    heavy: true,
+  },
   /** It vents steam in a ring. The ground marker is the circle. */
   'attack.engine_steam': {
     id: 'attack.engine_steam',

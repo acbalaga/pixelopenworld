@@ -57,10 +57,10 @@ describe('Ironvale points of interest (POW-M8-08C2)', () => {
 });
 
 describe('Ironvale secrets (POW-M8-08C2)', () => {
-  it('are five in the open and four in the dungeons, a fifth or more by non-combat skills', () => {
-    expect(IV_REGION_SECRETS).toHaveLength(5);
+  it('are six in the open and four in the dungeons, a fifth or more by non-combat skills', () => {
+    expect(IV_REGION_SECRETS).toHaveLength(6);
     expect(IV_DUNGEON_SECRETS).toHaveLength(4);
-    expect(IRONVALE.secrets).toHaveLength(9);
+    expect(IRONVALE.secrets).toHaveLength(10);
     const skilled = IV_REGION_SECRETS.filter((s) => s.skill).length;
     expect(skilled * 5).toBeGreaterThan(IRONVALE.secrets!.length);
     for (const s of IV_REGION_SECRETS) expect(secretList().some((x) => x.id === s.id)).toBe(true);
@@ -114,14 +114,11 @@ describe('Ironvale secrets (POW-M8-08C2)', () => {
 });
 
 describe('Ironvale lore fragment slots (POW-M8-08C2)', () => {
-  it('are the eighteen of the region doc, IV-F01 to IV-F18, two waiting on their dungeons (B2)', () => {
+  it('are the eighteen of the region doc, IV-F01 to IV-F18, none waiting on a dungeon', () => {
     expect(IV_FRAGMENT_SLOTS.map((f) => f.id)).toEqual(
       Array.from({ length: 18 }, (_v, i) => `iv_f${String(i + 1).padStart(2, '0')}`),
     );
-    expect(IV_FRAGMENT_SLOTS.filter((f) => f.pending).map((f) => f.id)).toEqual([
-      'iv_f08',
-      'iv_f09',
-    ]);
+    expect(IV_FRAGMENT_SLOTS.filter((f) => f.pending)).toEqual([]);
   });
 
   it('put each open slot on open ground as exactly one marker', () => {

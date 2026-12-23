@@ -351,15 +351,19 @@ function cinderwell(): StampV2 {
   return b.toStamp('cinderwell');
 }
 
-/** The Forge of Ash's entrance under the largest spring, in stamp tiles: closed until POW-M8-08. */
+/** The Forge of Ash's entrance under the largest spring, in stamp tiles: open since POW-M8-08 B2a. */
 export const FORGE_OF_ASH_DOOR = { x: 12, y: 3 } as const;
 
-/** The great spring (regions/04 section 4): the largest pool, with a shut stone door behind it. */
+/** The great spring (regions/04 section 4): the largest pool, with the Forge's stone door behind it. */
 function greatSpring(): StampV2 {
   const b = new StampBuilder(24, 22);
   b.rect(3, 4, 18, 4, Terrain.Slate);
   rockRow(b, 4, 0, 16, 4);
-  b.object(FORGE_OF_ASH_DOOR.x, FORGE_OF_ASH_DOOR.y, 'tile.sealed_gate');
+  // The stone door, open: slate underfoot, the rock cut away. The way in is the Forge's mouth portal.
+  b.ground(FORGE_OF_ASH_DOOR.x, FORGE_OF_ASH_DOOR.y, Terrain.Slate).clear(
+    FORGE_OF_ASH_DOOR.x,
+    FORGE_OF_ASH_DOOR.y,
+  );
   b.object(FORGE_OF_ASH_DOOR.x - 1, 3, 'tile.wall_brick_mouth');
   b.object(FORGE_OF_ASH_DOOR.x + 1, 3, 'tile.wall_brick_mouth');
   pool(b, 12, 14, 8.6, 5.4);
@@ -442,17 +446,19 @@ function oathhold(): StampV2 {
   return b.toStamp('oathhold');
 }
 
-/** The Highgate's door, in stamp tiles: closed until POW-M8-08. */
+/** The Highgate's door, in stamp tiles: open since POW-M8-08 B2b, its mouth portal on it. */
 export const HIGHGATE_DOOR = { x: 7, y: 3 } as const;
 
-/** The Highgate (regions/04 section 7): a great gate across the pass, as wide as the pass. Shut. */
+/** The Highgate (regions/04 section 7): a great gate across the pass, as wide as the pass. */
 function highgateFront(): StampV2 {
   const b = new StampBuilder(16, 12);
   b.rect(0, 4, 16, 8, Terrain.Cobble);
   rockRow(b, 0, 0, 16, 1);
   for (let x = 0; x < 16; x++) {
     b.object(x, 1, 'tile.wall_dressed_rampart').object(x, 2, 'tile.wall_dressed');
-    b.object(x, 3, x < 5 || x > 10 ? 'tile.wall_dressed' : 'tile.sealed_gate');
+    // The great gate: shut but for its wicket, the door the Highgate's mouth stands in.
+    if (x === HIGHGATE_DOOR.x) b.ground(x, 3, Terrain.Cobble).clear(x, 3);
+    else b.object(x, 3, x < 5 || x > 10 ? 'tile.wall_dressed' : 'tile.sealed_gate');
   }
   b.object(4, 3, 'tile.gate_pier').object(11, 3, 'tile.gate_pier');
   b.object(3, 6, 'tile.oath_banner').object(12, 6, 'tile.oath_banner');
@@ -491,7 +497,7 @@ export const ICE_CHIMNEY_REST: readonly Xy[] = [
 
 /**
  * The ice chimney beside the pass (regions/04 section 7): a crack climbing through the ice with two
- * rest points. It ends at a shut gate into the landing yard. The route's checks are POW-M8-08.
+ * rest points. It ends at the hatch into the Highgate engineers' room (POW-M8-08 part B2b).
  */
 function iceChimney(): StampV2 {
   const { w, h } = ICE_CHIMNEY_SIZE;
@@ -501,7 +507,8 @@ function iceChimney(): StampV2 {
     for (let x = 0; x < w; x++)
       if (y < 3 || x < left(y) || x > left(y) + 2) b.object(x, y, 'tile.ice_wall');
       else if ((x + y) % 5 === 0) b.detail(x, y, 'tile.snow_patch_0');
-  b.object(left(3) + 1, 2, 'tile.sealed_gate');
+  // The hatch at the top: the engineers' room's way in (the Highgate's `hg_hatch`), open since B2b.
+  b.ground(left(3) + 1, 2, Terrain.Slate).clear(left(3) + 1, 2);
   for (const [x, y] of ICE_CHIMNEY_REST) b.place('fixture.rest_point', x, y);
   return b.toStamp('ice_chimney');
 }

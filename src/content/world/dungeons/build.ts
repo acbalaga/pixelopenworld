@@ -371,7 +371,7 @@ export function defineDungeon(spec: DungeonSpec) {
     return out;
   };
 
-  /** The camera rooms, in region tiles. The dark and reset flags come from the room specs. */
+  /** The camera rooms, in region tiles. The dark, hot and reset flags come from the room specs. */
   const rooms = (): RoomDef[] =>
     spec.rooms.map((s) => {
       const o = roomOrigin(s.id);
@@ -382,6 +382,7 @@ export function defineDungeon(spec: DungeonSpec) {
         x1: o.x + s.w,
         y1: o.y + s.h,
         ...(s.extra?.dark ? { dark: true as const } : {}),
+        ...(s.extra?.hot ? { hot: true as const } : {}),
         ...(s.extra?.reset ? { reset: true as const } : {}),
         ...(spec.mine !== undefined && s.level !== undefined
           ? { mine: spec.mine, level: s.level }
