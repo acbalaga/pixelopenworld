@@ -1,4 +1,5 @@
 import { ITEMS } from '../../content/items';
+import { ARROW_TIERS } from '../../content/items/ammo';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { fill } from '../../content/strings/skills';
 import { MAX_KEPT } from '../../platform/settings';
@@ -263,15 +264,15 @@ function quiverBox(h: MenuHost): HTMLElement | null {
   const q = state.entities.comps.avatar[who]?.quiver;
   const bow = state.entities.comps.combatant[who]?.weapon === 'bow';
   if (!q && !bow) return null;
-  const n = q?.n ?? [0, 0, 0];
-  if (!bow && n[0] + n[1] + n[2] === 0) return null;
+  const n = q?.n ?? [];
+  if (!bow && !n.some((k) => k > 0)) return null;
   const Q = S.quiver;
   const use = q ? tierInUse(q) : -1;
   const pin = q?.pin ?? -1;
   const box = el('div', 'pow-quiver');
   box.dataset.key = 'quiver';
   put(box, el('span', 'pow-quiver-title', Q.title));
-  const held = [0, 1, 2].filter((i) => (n[i] ?? 0) > 0 || i === pin);
+  const held = ARROW_TIERS.filter((i) => (n[i] ?? 0) > 0 || i === pin);
   const name = (i: number): string => Q.tiers[i] as string;
   // One kind of arrow is nothing to choose between: say how many and stop there.
   if (held.length < 2 && pin === -1)

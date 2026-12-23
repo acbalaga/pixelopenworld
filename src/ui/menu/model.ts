@@ -1,3 +1,4 @@
+import { CONSUMABLES56 } from '../../content/balance/consumables56';
 import { findNpc } from '../../content/registry';
 import { PIT_HONOR_NAMES } from '../../content/strings/pit';
 import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
@@ -602,6 +603,22 @@ export function effectLines(def: ItemDef): string[] {
       );
     }
   }
+  const ex = def.elixir;
+  if (ex)
+    out.push(
+      fill(UI_STRINGS.detailElixir, {
+        min: Math.round(ex.ticks / TIME.ticksPerMinute),
+        list: ex.mods
+          .map((m) => fill(UI_STRINGS.elixirMods[m.stat] ?? '', { n: Math.abs(m.pct ?? 0) }))
+          .join(', '),
+      }),
+    );
+  if (def.bomb)
+    out.push(
+      fill(UI_STRINGS.detailBomb[def.bomb] ?? '', {
+        sec: Math.round(CONSUMABLES56.bomb.fire.ticks / 30),
+      }),
+    );
   if (def.bagSlots) out.push(fill(UI_STRINGS.detailBag, { n: def.bagSlots }));
   const st = def.status;
   if (st?.clear?.length)
@@ -737,12 +754,14 @@ export function statusIcons(state: SimState, who: number): StatusIconView[] {
   for (const st of visibleStatuses(statusesOf(state, who))) {
     const def = STATUSES[st.id as StatusId];
     if (!def) continue;
-    const isFed = st.id === 'fed' && st.item !== undefined;
+    const isFed = (st.id === 'fed' || st.id === 'elixir') && st.item !== undefined;
     out.push({
       id: st.id,
       icon: isFed ? (ITEMS[st.item as string]?.icon ?? def.iconKey) : def.iconKey,
       label: isFed
-        ? fill(UI_STRINGS.statusFed, { item: itemName(st.item as string) })
+        ? fill(st.id === 'fed' ? UI_STRINGS.statusFed : UI_STRINGS.statusElixir, {
+            item: itemName(st.item as string),
+          })
         : UI_STRINGS.statusNames[st.id as StatusId],
       ticksLeft: Math.max(0, st.until - state.tick),
     });

@@ -21,6 +21,7 @@ import { dayIndex } from '../sim/time';
 import { solutionMax } from '../sim/systems/requests';
 import { newDeeds } from '../sim/systems/deeds';
 import { newNpc } from '../sim/trade';
+import { ARROW_TIERS } from '../content/items/ammo';
 import { grantQuiverToBowOwners } from '../sim/quiver';
 import { deserializeState, serializeState } from '../sim/state';
 import { newPatrol } from '../sim/automationState';
@@ -979,17 +980,41 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * lacks, as 10 to 11 did; one that knew them already is unchanged.
    */
   61: (old) => {
-    const raw = JSON.parse(old.sim) as {
-      entities: { comps: { inventory: ({ recipes: string[] } | null)[] } };
-    };
-    const start = Object.values(RECIPES)
-      .filter((r) => r.learn === 'start')
-      .map((r) => r.id);
-    for (const inv of raw.entities.comps.inventory)
-      if (inv) for (const id of start) if (!inv.recipes.includes(id)) inv.recipes.push(id);
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
     return { ...old, schema: 62, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
+  /**
+   * 62 to 63 (POW-M9-10A): the quiver counts five arrow tiers instead of three, the two new ones
+   * empty, and every avatar gains the tier 5 and 6 start recipes. What was held stays as it was.
+   */
+  62: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    for (const a of raw.entities.comps.avatar)
+      if (a?.quiver) while (a.quiver.n.length < ARROW_TIERS.length) a.quiver.n.push(0);
+    return { ...old, schema: 63, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
+
+/** The part of a raw sim that `learnStart` and the arrow tiers touch. */
+interface RawStart {
+  entities: {
+    comps: {
+      inventory: ({ recipes: string[] } | null)[];
+      avatar: ({ quiver?: { n: number[] } } | null)[];
+    };
+  };
+}
+
+/** Every avatar gains the start recipes it lacks, in the recipe table's order. */
+function learnStart(raw: RawStart): void {
+  const start = Object.values(RECIPES)
+    .filter((r) => r.learn === 'start')
+    .map((r) => r.id);
+  for (const inv of raw.entities.comps.inventory)
+    if (inv) for (const id of start) if (!inv.recipes.includes(id)) inv.recipes.push(id);
+}
 
 /**
  * The trust a save has after the Old Brine repair. It goes back to Intact only when FISH_RECORD is

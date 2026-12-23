@@ -72,6 +72,8 @@ export type SimEvent =
   | { type: 'untouchedFight'; who: number }
   | { type: 'pathEarned'; who: number; path: string }
   | { type: 'pathWorn'; who: number; path: string; on: boolean }
+  /** A thrown flask broke (POW-M9-10A). */
+  | { type: 'bombBroke'; who: number; kind: string }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
   | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
   | { type: 'tideSplash'; x: number; y: number }

@@ -514,7 +514,7 @@ export function consistency(v: View): Reason[] {
   // Statuses: known ids, one of each on a unit, and no longer than the longest a meal or a spell gives.
   const longest = Math.max(
     ...Object.values(STATUSES).map((d) => d.ticks),
-    ...Object.values(ITEMS).map((i) => i.food?.fed?.ticks ?? 0),
+    ...Object.values(ITEMS).map((i) => Math.max(i.food?.fed?.ticks ?? 0, i.elixir?.ticks ?? 0)),
   );
   const limit = Math.floor((longest * (100 + SBAL.hexedExtendPct)) / 100);
   sim.entities.comps.statuses.forEach((list) => {
@@ -525,6 +525,8 @@ export function consistency(v: View): Reason[] {
       if (!def || seen.has(st.id)) fail('STATUS_UNKNOWN', st.id);
       else if (st.id === 'fed' && !(st.item && ITEMS[st.item]?.food?.fed))
         fail('STATUS_UNKNOWN', `fed ${st.item}`);
+      else if (st.id === 'elixir' && !(st.item && ITEMS[st.item]?.elixir))
+        fail('STATUS_UNKNOWN', `elixir ${st.item}`);
       else if (!isCount(st.until) || st.until - sim.tick > limit)
         fail('STATUS_UNKNOWN', `${st.id} until ${st.until}`);
       seen.add(st.id);

@@ -301,14 +301,15 @@ describe('the 40 recipes', () => {
   it('are 20 Tailoring, 14 Alchemy, 8 Enchanting and 8 Tinkering, each with a station and a start', () => {
     // M6-07 added the two rugs, M6-03 silk cloth spun from floss, M6-33 thread from rabbit wool. M6-13 added furniture at the loom and the tinker bench.
     // POW-M8-09A added the tier 3 and 4 leathers, heat cloth and cloth and leather armor (33 before).
-    expect(by('tailoring')).toHaveLength(52);
+    // POW-M9-10A added tiers 5 and 6 to Tailoring, Alchemy and Tinkering.
+    expect(by('tailoring')).toHaveLength(76);
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     // POW-M8-09A added eight essence refinings and eleven tier 3 and 4 potions.
-    expect(by('alchemy')).toHaveLength(34);
+    expect(by('alchemy')).toHaveLength(64);
     expect(by('enchanting')).toHaveLength(8);
     // POW-M8-02 added the hanging lantern (Tinkering).
     // POW-M8-09A added the tier 3 and 4 tinkered gear (17 before).
-    expect(by('tinkering')).toHaveLength(22);
+    expect(by('tinkering')).toHaveLength(27);
     for (const craft of ['tailoring', 'alchemy', 'enchanting', 'tinkering'])
       expect(
         by(craft).some((r) => r.learn === 'start'),
@@ -519,7 +520,7 @@ describe('gadgets', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
     // POW-M8-02 added the hanging lantern, POW-M8-09A the guarded lantern.
-    expect(gadgets).toHaveLength(11); // POW-M8-10 added the Moth Lantern.
+    expect(gadgets).toHaveLength(15); // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
     // The Moth Lantern is a Singular's reward (POW-M8-10): one of a kind, made by nothing.
     for (const g of gadgets.filter((x) => x.id !== 'item.moth_lantern'))
       expect(

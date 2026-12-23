@@ -57,6 +57,8 @@ export function statusMods(state: SimState, who: EntityId): Mod[] {
       if (more) out.push({ stat: 'moveSpeed', pct: more });
     }
     const fed = st.id === 'fed' && st.item ? ITEMS[st.item]?.food?.fed : undefined;
+    const elixir = st.id === 'elixir' && st.item ? ITEMS[st.item]?.elixir : undefined;
+    if (elixir) out.push(...elixir.mods);
     if (fed) {
       out.push(
         { stat: 'hpMax', add: fed.hpMax },

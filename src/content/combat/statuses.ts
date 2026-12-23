@@ -1,4 +1,5 @@
 import type { Mod } from '../items/affixes';
+import { CONSUMABLES56 } from '../balance/consumables56';
 import { STATUS_BALANCE as B } from '../balance/status';
 import { TECHNIQUE_BALANCE as TB } from '../balance/techniques';
 
@@ -27,7 +28,9 @@ export type StatusId =
   | 'reflecting'
   | 'riposte'
   | 'stoneskin'
-  | 'echoed';
+  | 'echoed'
+  // An elixir at work (POW-M9-10A).
+  | 'elixir';
 
 /** The six schools, as the element ids attacks and fixtures use. */
 export type ElementId = 'ember' | 'tide' | 'gale' | 'stone' | 'mending' | 'hexing';
@@ -64,6 +67,7 @@ export const STATUS_PRIORITY: readonly StatusId[] = [
   'reflecting',
   'riposte',
   'fed',
+  'elixir',
   'rested',
   'shaken',
   'hidden',
@@ -156,6 +160,14 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     ticks: B.fedTicks,
     stacks: 'refresh',
     rule: 'fed',
+  },
+  // An elixir takes its mods from the bottle that started it, as Fed does.
+  elixir: {
+    id: 'elixir',
+    iconKey: 'ui.status_elixir',
+    ticks: CONSUMABLES56.elixirTicks,
+    stacks: 'refresh',
+    rule: 'elixir',
   },
   tailwind: {
     id: 'tailwind',

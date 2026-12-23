@@ -1,14 +1,16 @@
+import { CONSUMABLES56 } from '../content/balance/consumables56';
 import { ITEMS } from '../content/items';
-import { EQUIP_SLOTS } from '../content/items/types';
+import { EQUIP_SLOTS, type ItemDef } from '../content/items/types';
 import { centerPx, nearestInArc } from './combat/fighter';
 import { len } from './combat/geometry';
 import { elementHitsUnit, elementHitsWorld } from './elements';
-import { destroy, getComp, query, type EntityId } from './kernel/entities';
+import { destroy, getComp, query, setComp, spawn, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { dirStep, SUBPX, type Vec } from './kernel/fixed';
 import type { SimState } from './state';
 import { applyStatus } from './statuses';
-import { scare } from './systems/ai';
+import { hasStatus } from './mods';
+import { isGreatFoe, loseTrack, scare } from './systems/ai';
 import { spawnFixture } from './systems/fixtures';
 import { hangLantern } from './lanterns';
 
@@ -41,6 +43,84 @@ function ahead(state: SimState, who: EntityId): Vec | null {
   return { x: me.x + d.x * 16, y: me.y + d.y * 16 };
 }
 
+/**
+ * Bombs (POW-M9-10A): a thrown flask breaks at the nearest foe ahead, or a short way off when
+ * there is none, and does one thing there. Only foes are chilled, dazed or thrown off the scent:
+ * townsfolk, Travelers and the thrower's own party never are. Fire is the one that burns whoever
+ * threw it too, as Fire Field does.
+ */
+const B = CONSUMABLES56.bomb;
+
+/** Where a throw lands (px): on the foe, or `empty` px ahead, short of the first wall. */
+function landing(state: SimState, who: EntityId): Vec | null {
+  const a = getComp(state.entities, who, 'avatar');
+  const me = centerPx(state, who);
+  if (!a || !me) return null;
+  const d = dirStep(a.facing);
+  const foe = nearestInArc(state, who, d, B.range, 0);
+  const at = foe === null ? null : centerPx(state, foe);
+  if (at) return at;
+  const l = len(d);
+  const point = (n: number): Vec => ({ x: me.x + (d.x / l) * n, y: me.y + (d.y / l) * n });
+  for (let n = 8; n <= B.empty; n += 8) {
+    const p = point(n);
+    if (state.world && state.world.solidAt(Math.floor(p.x / 16), Math.floor(p.y / 16)) === 1)
+      return point(n - 8);
+  }
+  return point(B.empty);
+}
+
+/** A cloud where the flask broke. Frost and flash last a moment and only show. */
+function cloud(state: SimState, who: EntityId, kind: string, at: Vec, r: number, t: number): void {
+  const id = spawn(state.entities);
+  setComp(state.entities, id, 'pos', { x: Math.round(at.x * SUBPX), y: Math.round(at.y * SUBPX) });
+  setComp(state.entities, id, 'cloud', { kind, until: state.tick + t, radius: r, src: who });
+}
+
+/** Living creatures (and a duel's rival) within `r` px of a point. */
+function foesNear(state: SimState, who: EntityId, at: Vec, r: number): EntityId[] {
+  const team = getComp(state.entities, who, 'fighter')?.team ?? 0;
+  return query(state.entities, 'fighter', 'pos').filter((id) => {
+    const f = getComp(state.entities, id, 'fighter');
+    const c = centerPx(state, id);
+    return (
+      !!f &&
+      !!c &&
+      f.team !== team &&
+      f.state !== 'dead' &&
+      len({ x: c.x - at.x, y: c.y - at.y }) <= r
+    );
+  });
+}
+
+/** Throws a flask. False, using nothing, when it has nowhere to go. */
+function throwBomb(state: SimState, who: EntityId, kind: NonNullable<ItemDef['bomb']>): boolean {
+  const at = landing(state, who);
+  if (!at) return false;
+  if (kind === 'fire') {
+    cloud(state, who, 'fire', at, B.fire.radius, B.fire.ticks);
+    elementHitsWorld(state, 'ember', at);
+  } else if (kind === 'smoke') {
+    cloud(state, who, 'smoke', at, B.smoke.radius, B.smoke.ticks);
+    for (const id of foesNear(state, who, at, B.smoke.radius)) loseTrack(state, id);
+  } else if (kind === 'frost') {
+    cloud(state, who, 'frost', at, B.frost.radius, B.frost.showTicks);
+    for (const id of foesNear(state, who, at, B.frost.radius)) {
+      if (hasStatus(state, id, 'wet'))
+        applyStatus(state, id, 'rooted', who, { ticks: B.frost.rootTicks });
+      applyStatus(state, id, 'chilled', who, { ticks: B.frost.chillTicks });
+    }
+  } else {
+    cloud(state, who, 'flash', at, B.flash.radius, B.flash.showTicks);
+    for (const id of foesNear(state, who, at, B.flash.radius))
+      applyStatus(state, id, 'dazed', who, {
+        ticks: isGreatFoe(state, id) ? B.flash.greatTicks : B.flash.dazeTicks,
+      });
+  }
+  emit(state.events, { type: 'bombBroke', who, kind });
+  return true;
+}
+
 /** Uses a gadget from a bag slot. Returns false, using nothing, if it is not one or cannot be used now. */
 export function useGadget(state: SimState, who: EntityId, slot: number): boolean {
   const inv = getComp(state.entities, who, 'inventory');
@@ -57,7 +137,10 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   // A hanging lantern (POW-M8-02) goes on the tree trunk ahead and is used up there.
   if (kind === 'hang') return hangLantern(state, who, slot);
 
-  if (kind === 'spark' || kind === 'flask') {
+  if (kind === 'bomb') {
+    const bomb = ITEMS[item]?.bomb;
+    if (!bomb || !throwBomb(state, who, bomb)) return false;
+  } else if (kind === 'spark' || kind === 'flask') {
     const element = kind === 'spark' ? 'ember' : 'tide';
     elementHitsWorld(state, element, at);
     for (const id of query(state.entities, 'fighter', 'pos')) {

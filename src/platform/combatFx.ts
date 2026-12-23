@@ -72,6 +72,7 @@ export function sfxFor(
     // The third technique band (POW-M8-09 part B).
     case 'caught':
     case 'fireFieldSet':
+    case 'bombBroke':
       return 'sfx.slam';
     case 'absorbed':
       return 'sfx.hit_heavy';

@@ -8,6 +8,8 @@ import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from './furniture';
 import { FOOD_ITEMS } from './food';
 import { TIER34_GEAR } from './gearTier34';
 import { TIER34_POTIONS } from './consumablesTier34';
+import { TIER56_CONSUMABLES } from './consumablesTier56';
+import { TIER56_GEAR } from './gearTier56';
 import { MANUAL_ITEMS } from './manuals';
 import { MATERIAL_ITEMS } from './materials';
 import { AMMO_ITEMS } from './ammo';
@@ -19,7 +21,7 @@ import { WEAPON_ITEMS } from './weapons';
 export * from './types';
 
 /**
- * Every item, tiers 1 to 4. Split by kind in this folder. Quality tiers, durability, affixes and
+ * Every item, tiers 1 to 6. Split by kind in this folder. Quality tiers, durability, affixes and
  * tools are described in `types.ts`. Items with no source yet are fine: reachability is checked
  * by the balance harness (M3-12).
  */
@@ -41,6 +43,8 @@ const LIST: readonly ItemDef[] = [
   ...PATTERN_BOOK_ITEMS,
   ...TIER34_GEAR,
   ...TIER34_POTIONS,
+  ...TIER56_GEAR,
+  ...TIER56_CONSUMABLES,
 ];
 
 /** Things a crow likes (M4-20). Tagged here so the item tables stay as they were. */

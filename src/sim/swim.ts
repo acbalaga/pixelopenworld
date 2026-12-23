@@ -2,7 +2,7 @@ import { SWIM, type SwimRow } from '../content/balance/swim';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { pointsOf, addXp } from './skills';
-import { modPct, pathMods } from './mods';
+import { modPct, pathMods, statusMods } from './mods';
 import type { SimState } from './state';
 import { feetTile, strandAvatar, swimmableAt } from './tide';
 
@@ -100,8 +100,13 @@ export function swimSystem(state: SimState): void {
     }
     if (state.taming?.mounted) state.taming.mounted = false;
     const points = pointsOf(state, id, 'skill.athletics');
-    // Strong Stroke halves the drain (POW-M8-09 part D).
-    const pct = modPct(pathMods(state, id), 'swimDrainPct');
+    // Strong Stroke halves the drain (POW-M8-09 part D), and so does Long Breath (POW-M9-10A). Both
+    // together quarter it.
+    const pct =
+      ((100 + modPct(pathMods(state, id), 'swimDrainPct')) *
+        (100 + modPct(statusMods(state, id), 'swimDrainPct'))) /
+        100 -
+      100;
     pools.sta = Math.max(0, pools.sta - swimDrain(pools.staMax, points, state.tick, pct));
     pools.lastSpend = state.tick;
     const last = m.get(id);

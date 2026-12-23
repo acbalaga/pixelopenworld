@@ -1,5 +1,6 @@
 import { COMBAT as C } from '../content/balance/combat';
 import { ITEMS } from '../content/items';
+import { ARROW_TIERS } from '../content/items/ammo';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { madeItems, type ItemSource } from './ledger';
@@ -11,7 +12,7 @@ import type { Quiver, SimState } from './state';
  */
 
 /** A new, empty quiver. */
-export const newQuiver = (): Quiver => ({ n: [0, 0, 0], pin: -1 });
+export const newQuiver = (): Quiver => ({ n: ARROW_TIERS.map(() => 0), pin: -1 });
 
 /** The avatar's quiver, made on first use. Undefined for a unit that has no avatar. */
 export function quiverOf(state: SimState, who: EntityId): Quiver | undefined {
@@ -35,12 +36,12 @@ export function roomFor(state: SimState, who: EntityId, tier: number): number {
 /** The tier the bow shoots: the pinned one while it has arrows, else the highest with any. -1 if empty. */
 export function tierInUse(q: Quiver): number {
   if (q.pin >= 0 && (q.n[q.pin] ?? 0) > 0) return q.pin;
-  for (let t = 2; t >= 0; t--) if ((q.n[t] ?? 0) > 0) return t;
+  for (let t = ARROW_TIERS.length - 1; t >= 0; t--) if ((q.n[t] ?? 0) > 0) return t;
   return -1;
 }
 
 /** Total arrows held. */
-export const arrowsHeld = (q: Quiver): number => q.n[0] + q.n[1] + q.n[2];
+export const arrowsHeld = (q: Quiver): number => q.n.reduce((a, b) => a + b, 0);
 
 /**
  * Puts `qty` of an ammunition item in the quiver, up to the cap, and records them in the ledger.
@@ -56,10 +57,10 @@ export function giveAmmo(
   const ammo = ITEMS[item]?.ammo;
   const q = quiverOf(state, who);
   if (!ammo || !q || qty <= 0) return 0;
-  const room = Math.max(0, C.quiver.cap - q.n[ammo.tier]!);
+  const room = Math.max(0, C.quiver.cap - (q.n[ammo.tier] ?? 0));
   const arrows = Math.min(room, ammo.per * qty);
   if (arrows <= 0) return 0;
-  q.n[ammo.tier] = q.n[ammo.tier]! + arrows;
+  q.n[ammo.tier] = (q.n[ammo.tier] ?? 0) + arrows;
   // The ledger counts items, so a partly taken stack counts the items that went in whole.
   madeItems(state, source, item, Math.ceil(arrows / ammo.per));
   emit(state.events, { type: 'itemGained', who, item, qty });
@@ -81,11 +82,11 @@ export function takeArrows(
   return { tier, taken };
 }
 
-/** Pins a tier (0 to 2), or -1 to let the bow use the highest it has. */
+/** Pins a tier (0 to 4), or -1 to let the bow use the highest it has. */
 export function pinTier(state: SimState, who: EntityId, tier: number): void {
   const q = quiverOf(state, who);
   if (!q) return;
-  q.pin = tier >= 0 && tier <= 2 ? tier : -1;
+  q.pin = tier >= 0 && tier < ARROW_TIERS.length ? tier : -1;
 }
 
 /** Damage multiplier percent for a tier. */

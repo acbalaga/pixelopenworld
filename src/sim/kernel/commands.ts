@@ -1,5 +1,6 @@
 import { CRAFTING } from '../../content/balance/crafting';
 import { MAP_BALANCE } from '../../content/balance/map';
+import { ARROW_TIERS } from '../../content/items/ammo';
 import { EQUIP_SLOTS } from '../../content/items/types';
 import { isDirection, type Direction } from './fixed';
 import { validName } from '../penState';
@@ -347,7 +348,11 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad slot' };
       return { ok: true, command: { type: 'store', dir: r.dir, slot: r.slot as number } };
     case 'quiverPin':
-      if (!Number.isInteger(r.tier) || (r.tier as number) < -1 || (r.tier as number) > 2)
+      if (
+        !Number.isInteger(r.tier) ||
+        (r.tier as number) < -1 ||
+        (r.tier as number) >= ARROW_TIERS.length
+      )
         return { ok: false, reason: 'bad tier' };
       return { ok: true, command: { type: 'quiverPin', tier: r.tier as number } };
     case 'unequip':

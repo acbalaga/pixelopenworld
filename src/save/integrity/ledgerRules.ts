@@ -10,6 +10,7 @@ import { footprint, totalCoin } from '../../sim/homestead';
 import { HOUSES } from '../../content/world/interiors';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
+import { ARROW_TIERS } from '../../content/items/ammo';
 import { RECIPES } from '../../content/items/recipes';
 import { SINGULARS } from '../../content/singulars';
 import { ITEMS } from '../../content/items';
@@ -227,13 +228,13 @@ export function ledgerRules(v: View): Reason[] {
   // tier, and the grants are bounded: the migration's 200 or a first bow's 50, never both.
   const q = avatar.quiver;
   if (q) {
-    const made = [0, 0, 0];
+    const made = ARROW_TIERS.map(() => 0);
     for (const by of Object.values(ledger.itemsMade))
       for (const [item, n] of Object.entries(by)) {
         const ammo = ITEMS[item]?.ammo;
         if (ammo) made[ammo.tier] = (made[ammo.tier] ?? 0) + n * ammo.per;
       }
-    for (let t = 0; t < 3; t++)
+    for (const t of ARROW_TIERS)
       if ((q.n[t] ?? 0) > (made[t] ?? 0))
         fail('QUIVER_IMPLAUSIBLE', `tier ${t} holds ${q.n[t]}, ${made[t]} were made`);
     const grant = ledger.itemsMade.grant?.['item.arrow_t0'] ?? 0;
