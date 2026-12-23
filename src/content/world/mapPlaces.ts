@@ -27,4 +27,33 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'stonecrop', x: 177, y: 47, r: 12 },
     { id: 'quarry', x: 195, y: 35, r: 14 },
   ],
+  // The Fog Ring is a landmark, so it has its name on the map already and a request may mark it by
+  // that. Nothing that is there to be found is in these lists: no old yew, no lost camp, no shortcut.
+  whisperwood: [
+    { id: 'mossgate', x: 208, y: 208, r: 40 },
+    { id: 'root_walk', x: 196, y: 120, r: 5 },
+    { id: 'barkhollow', x: 80, y: 176, r: 18 },
+    { id: 'glimmerpool', x: 112, y: 133, r: 16 },
+    { id: 'wardens_lodge', x: 120, y: 52, r: 18 },
+    { id: 'sinks', x: 96, y: 264, r: 32 },
+    // Ways in, at the arch or the door.
+    { id: 'wending', x: 221, y: 100, r: 3 },
+    { id: 'spinners_deep', x: 290, y: 227, r: 3 },
+    { id: 'old_watchtower', x: 50, y: 49, r: 3 },
+  ],
+  saltreach: [
+    { id: 'port_brine', x: 176, y: 144, r: 48 },
+    { id: 'long_pier', x: 240, y: 150, r: 16 },
+    { id: 'brinefield', x: 88, y: 116, r: 24 },
+    { id: 'gullrock', x: 244, y: 47, r: 18 },
+    { id: 'causeway', x: 184, y: 236, r: 10 },
+    { id: 'lampwick', x: 212, y: 244, r: 12 },
+    { id: 'twins', x: 333, y: 145, r: 10 },
+    { id: 'wreck_isle', x: 304, y: 208, r: 14 },
+    { id: 'gannet_rock', x: 272, y: 272, r: 10 },
+    // Doors on the flats south of Port Brine.
+    { id: 'harbor_cellar', x: 136, y: 205, r: 3 },
+    { id: 'rope_loft', x: 161, y: 205, r: 3 },
+    { id: 'customs_house', x: 186, y: 205, r: 3 },
+  ],
 };

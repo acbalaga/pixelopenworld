@@ -14,6 +14,8 @@ import type { Cond } from '../../src/content/dialogue/types';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { feedTable, placeTable, requestTable } from '../../src/content/registry';
+import { indexedRegion } from '../../src/content/regionIndex';
+import { roomsOf } from '../../src/content/world/rooms';
 import { TAMEABLES } from '../../src/content/taming';
 import { dayPhase } from '../../src/sim/time';
 import { destroy } from '../../src/sim/kernel/entities';
@@ -92,6 +94,22 @@ export function kill(r: Rig, kind: string): void {
   const before = r.events.filter((e) => e.type === 'died').length;
   for (let i = 0; i < 200 && r.events.filter((e) => e.type === 'died').length === before; i++)
     r.tick(i % 12 === 2 ? { type: 'attack' } : { type: 'move', dir: null });
+}
+
+/** Stands the avatar at a place, or in a dungeon's first room, in its own region. Returns the way back. */
+export function standAt(s: SimState, me: number, at: string): () => void {
+  const home = { pos: { ...s.entities.comps.pos[me]! }, region: s.region };
+  const rect = placeTable()[at]?.spot?.rect;
+  const region = rect ? indexedRegion('place', at)! : 'dawnmeadow';
+  const room = roomsOf(region).find((r) => r.id.startsWith(`${at}.`));
+  const x = rect ? rect.x : Math.floor((room!.x0 + room!.x1) / 2);
+  const y = rect ? rect.y + rect.h : Math.floor((room!.y0 + room!.y1) / 2);
+  s.region = region;
+  s.entities.comps.pos[me] = { x: (x * 16 + 8) * SUBPX, y: (y * 16 + 14) * SUBPX };
+  return () => {
+    if (home.region !== undefined) s.region = home.region;
+    s.entities.comps.pos[me] = home.pos;
+  };
 }
 
 /** Does the work of one way of a request, as a player would. Leaves it ready to turn in. */
@@ -218,9 +236,11 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       learnTechnique(r.s, r.me, o.technique!);
       assign(r.s, r.me, 1, o.technique!);
       const pools = r.s.entities.comps.pools[r.me]!;
+      const back = o.at ? standAt(r.s, r.me, o.at) : () => {};
       pools.foc = pools.focMax;
       r.run(2, { type: 'technique', slot: 1, phase: 'press', aim: null });
       r.run(100);
+      back();
     } else if (o.kind === 'reach') {
       // Touch the door, then come through it into the room, as the Trials code watches for.
       const at = r.s.entities.comps.pos[r.me]!;

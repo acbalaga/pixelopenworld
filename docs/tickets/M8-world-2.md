@@ -773,3 +773,22 @@ Out of scope: the audit's choices for the owner, and its overhauls.
 This is a balance change: the audit carries the pay before and after.
 
 Acceptance: a test per finding, over every request where it applies. A schema 60 fixture loads and is cleared. `npm run verify` passes.
+
+### POW-M8-26 Songs where they are heard, and marks for named places
+
+Size: S Depends: POW-M8-25 (owner decision 2026-12-23: yes to the audit's choices 1 and 3, keep 2) Status: READY
+Refs: `docs/ops/quest-audit-2026-12.md`, POW-M6-28 (request marks), design/09 (map), `src/sim/systems/trials.ts`, `src/content/world/mapPlaces.ts`
+
+Goal: a song is sung to somebody, and a request that names a place shows it on the map.
+
+Scope:
+
+- A song step may say where (`at`: a place or a dungeon). The three Hum of Courage requests do. A place hears a song within `songHearTiles`; a dungeon hears it in any of its rooms. The log names the place.
+- Named places for Whisperwood and Saltreach in `mapPlaces.ts`, and `marks` on the requests that send the player to one. A request may also mark a landmark, which has its name already.
+- Nothing the player is asked to find is marked or named.
+
+Out of scope: the audit's overhauls.
+
+Save: none. A song already counted stays counted.
+
+Acceptance: one song finishes no more than one request. Every mark is a named place of its own region, and stands on what it names. The hidden finds mark nothing. `npm run verify` passes.

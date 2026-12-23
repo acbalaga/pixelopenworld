@@ -102,6 +102,8 @@ const TABLE: Record<string, string> = {
   'request.when.market': ', on a market day',
   'request.when.unhit': ', without being hit',
   'request.when.oneFight': ', all in one fight',
+  'request.when.at': ', at {place}',
+  'request.when.in': ', in {place}',
   // Rooms a longer job sends the player to. A job that is only the visit says it in its own words.
   'dungeon.undermill.u2.step': 'Go down to the wheel hall under the mill',
   'request.clock.step': 'Tinker with the tower clock',

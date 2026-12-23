@@ -1,5 +1,6 @@
 import { findCreature, findNpc, findRequest, threadList } from '../content/registry';
 import { RECIPES } from '../content/items/recipes';
+import { DUNGEON_NAMES } from '../content/chat/names';
 import { creatureName, indexed } from '../content/regionIndex';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
 import { trialCount } from '../content/skills';
@@ -79,6 +80,14 @@ function conditionsOf(o: RequestObjective): string {
     out.push(T[`request.when.${[...o.phases].sort().join('_')}`] ?? '');
   if (o.kind === 'perform' && o.inOneFight) out.push(T['request.when.oneFight'] as string);
   if (o.kind === 'perform' && o.onMarketDay) out.push(T['request.when.market'] as string);
+  if (o.kind === 'perform' && o.at) {
+    const place = indexed('place', o.at)?.name;
+    out.push(
+      fill(T[place ? 'request.when.at' : 'request.when.in'] as string, {
+        place: place ?? DUNGEON_NAMES[o.at] ?? '',
+      }),
+    );
+  }
   if (o.kind === 'defeat' && (o.untouched || o.inARow)) out.push(T['request.when.unhit'] as string);
   return out.filter(Boolean).join('');
 }

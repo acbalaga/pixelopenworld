@@ -137,6 +137,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 160, renown: 3, items: [{ item: 'item.pitch', qty: 4 }] },
       estMinutes: 15,
+      marks: ['port_brine', 'twins'],
       talk: {
         offer: 'Is the skiff built?',
         remind: 'About the maiden run.',
@@ -163,6 +164,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 60, renown: 1 },
       estMinutes: 15,
+      marks: ['lampwick'],
       requires: [KNOWN_BRINE],
       talk: {
         offer: 'Why does the lamp fail?',
@@ -219,6 +221,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       give: [{ item: 'item.lantern_oil', qty: 1 }],
       reward: { coin: 160, renown: 3, items: [{ item: 'item.lantern', qty: 1 }] },
       estMinutes: 15,
+      marks: ['lampwick'],
       talk: {
         offer: 'Is the lens sealed?',
         remind: 'About the night watch.',
@@ -294,6 +297,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 160, renown: 3 },
       estMinutes: 15,
+      marks: ['port_brine'],
       talk: {
         offer: 'Is the bargain struck?',
         remind: 'About the seat.',
@@ -319,6 +323,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 60, renown: 1 },
       estMinutes: 15,
+      marks: ['wreck_isle'],
       requires: [KNOWN_BRINE],
       talk: {
         offer: 'What happened to the Merrow?',
@@ -343,6 +348,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 75, renown: 1 },
       estMinutes: 15,
+      marks: ['wreck_isle'],
       talk: {
         offer: 'Was there cargo?',
         remind: 'About the hold.',
@@ -367,6 +373,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 170, renown: 3 },
       estMinutes: 15,
+      marks: ['wreck_isle'],
       talk: {
         offer: 'Is the wreck at rest?',
         remind: 'About the captain.',
@@ -395,6 +402,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 60, renown: 1 },
       estMinutes: 15,
+      marks: ['twins', 'lampwick'],
       talk: {
         offer: 'What was the shanty?',
         remind: 'About the verses.',
@@ -421,6 +429,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       reward: { coin: 75, renown: 1 },
       estMinutes: 15,
+      marks: ['wreck_isle', 'gannet_rock'],
       requires: [KNOWN_BRINE],
       talk: {
         offer: 'Are the last verses found?',

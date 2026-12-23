@@ -3,6 +3,13 @@ import { REQUESTS } from '../support/content';
 import { MAP_STRINGS } from '../../src/content/strings/map';
 import { MAP_PLACES } from '../../src/content/world/mapPlaces';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
+import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';
+import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
+import type { RegionSpec } from '../../src/content/world/regions/types';
+import { SR_DUNGEON_MOUTHS } from '../../src/content/world/dungeons/saltreach';
+import { srMouthPortal } from '../../src/content/world/dungeons/saltreachMinis';
+import { WW_DUNGEON_MOUTHS } from '../../src/content/world/dungeons/whisperwood';
+import { wwMouthPortal } from '../../src/content/world/dungeons/whisperwoodMinis';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { regionFog } from '../../src/sim/systems/map';
@@ -44,21 +51,102 @@ function accept(s: SimState, me: number, id: string): void {
 }
 
 describe('request marks', () => {
-  it('every `marks` id is a named place in mapPlaces, with a name, and none is a hidden-layer place', () => {
-    const named = new Set((MAP_PLACES.dawnmeadow ?? []).map((p) => p.id));
-    const marked = Object.values(REQUESTS).filter((r) => r.marks !== undefined);
-    expect(marked.length).toBeGreaterThanOrEqual(3);
-    for (const r of marked)
+  /**
+   * What each region's list may hold: settlements, farms, islands, open ground and doors that
+   * somebody names. The hidden layer is never in it (D25, and design/08's delivery rules), and nor
+   * is anything a request asks the player to find.
+   */
+  const OPEN_PLACES: Record<string, string> = {
+    dawnmeadow:
+      'hearthford reeve_field millbrook mill farm_one farm_two millbrook_fields barn reedmouth stonecrop quarry',
+    whisperwood:
+      'mossgate root_walk barkhollow glimmerpool wardens_lodge sinks wending spinners_deep old_watchtower',
+    saltreach:
+      'port_brine long_pier brinefield gullrock causeway lampwick twins wreck_isle gannet_rock harbor_cellar rope_loft customs_house',
+  };
+  const SPECS: Record<string, RegionSpec> = {
+    dawnmeadow: DAWNMEADOW,
+    whisperwood: WHISPERWOOD,
+    saltreach: SALTREACH,
+  };
+  const marked = Object.values(REQUESTS).filter((r) => r.marks !== undefined);
+
+  it('every `marks` id is a place or a landmark of its own region, with a name', () => {
+    expect(marked.length).toBeGreaterThanOrEqual(30);
+    for (const r of marked) {
+      const places = (MAP_PLACES[r.region] ?? []).map((p) => p.id);
+      const landmarks = SPECS[r.region]!.landmarks.map((l) => l.id);
+      expect(r.marks!.length).toBeGreaterThan(0);
       for (const id of r.marks!) {
-        expect(named.has(id), `${r.id} marks ${id}`).toBe(true);
-        expect(id in MAP_STRINGS.named, `${id} has a name`).toBe(true);
+        expect([...places, ...landmarks], `${r.id} marks ${id}`).toContain(id);
+        expect(id in MAP_STRINGS.named || id in MAP_STRINGS.landmarks, `${id} has a name`).toBe(
+          true,
+        );
       }
-    // Everything in mapPlaces is a settlement, farm, field, mill, barn or quarry in the open
-    // world. The hidden layer is never in this file (D25, and design/08's delivery rules).
-    for (const p of MAP_PLACES.dawnmeadow ?? [])
-      expect(p.id).toMatch(
-        /^(hearthford|reeve_field|millbrook|mill|farm_one|farm_two|millbrook_fields|barn|reedmouth|stonecrop|quarry)$/,
-      );
+    }
+  });
+
+  it('the named places are the open ones, each with a name, on the surface', () => {
+    expect(Object.keys(MAP_PLACES).sort()).toEqual(Object.keys(OPEN_PLACES).sort());
+    for (const [region, list] of Object.entries(MAP_PLACES)) {
+      expect(list.map((p) => p.id)).toEqual(OPEN_PLACES[region]!.split(' '));
+      for (const p of list) {
+        expect(p.id in MAP_STRINGS.named, `${p.id} has a name`).toBe(true);
+        expect(p.x - p.r).toBeGreaterThanOrEqual(0);
+        expect(p.x + p.r).toBeLessThan(384);
+        expect(p.y - p.r).toBeGreaterThanOrEqual(0);
+        expect(p.y + p.r).toBeLessThan(384);
+      }
+    }
+  });
+
+  it('a place mark stands on what it names', () => {
+    const near = (region: string, id: string, at: { x: number; y: number }): void => {
+      const p = MAP_PLACES[region]!.find((q) => q.id === id)!;
+      expect(Math.max(Math.abs(p.x - at.x), Math.abs(p.y - at.y)), id).toBeLessThanOrEqual(p.r);
+    };
+    for (const [id, n] of [
+      ['harbor_cellar', 'sm1'],
+      ['rope_loft', 'sm2'],
+      ['customs_house', 'sm9'],
+      ['gannet_rock', 'sm8'],
+    ] as const)
+      near('saltreach', id, srMouthPortal(n));
+    near('saltreach', 'wreck_isle', SR_DUNGEON_MOUTHS.merrow);
+    near('saltreach', 'lampwick', SR_DUNGEON_MOUTHS.tidewell);
+    near('whisperwood', 'old_watchtower', wwMouthPortal('wm3'));
+    near('whisperwood', 'barkhollow', wwMouthPortal('wm2'));
+    near('whisperwood', 'mossgate', wwMouthPortal('wm1'));
+    near('whisperwood', 'wending', WW_DUNGEON_MOUTHS.wending);
+    near('whisperwood', 'spinners_deep', WW_DUNGEON_MOUTHS.spinners);
+    for (const w of [...WHISPERWOOD.waystones, ...SALTREACH.waystones]) {
+      const region = WHISPERWOOD.waystones.includes(w) ? 'whisperwood' : 'saltreach';
+      if (MAP_PLACES[region]!.some((p) => p.id === w.id)) near(region, w.id, w);
+    }
+  });
+
+  it('a request that sends the player to find something marks nothing', () => {
+    for (const key of ['yew_find', 'yew_stave', 'road_map', 'road_marks', 'road_end'])
+      expect(REQUESTS[`request.${key}`]!.marks, key).toBeUndefined();
+    for (const key of ['shanty_pool', 'ww_lost_fawn', 'sr_signal_log'])
+      expect(REQUESTS[`request.${key}`]!.marks, key).toBeUndefined();
+  });
+
+  it('a request may mark a landmark, which has its name already', () => {
+    const { s, me } = game();
+    s.region = 'whisperwood';
+    accept(s, me, 'request.ww_ring_readings');
+    const m = mapView(s, me, {
+      region: 'whisperwood',
+      regionName: 'Whisperwood',
+      chunks: WHISPERWOOD.chunks,
+      landmarks: WHISPERWOOD.landmarks,
+      waystones: WHISPERWOOD.waystones,
+    }).marks;
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ placeId: 'fog_ring', name: 'The Fog Ring' });
+    // It is on Whisperwood's map and no other.
+    expect(mapView(s, me, ctx).marks).toEqual([]);
   });
 
   it('a request that names no place marks nothing', () => {

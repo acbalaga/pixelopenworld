@@ -74,6 +74,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
             action: 'technique',
             technique: 'technique.performance_hum',
             count: 1,
+            at: 'hearthford.inn',
           },
         ],
       },

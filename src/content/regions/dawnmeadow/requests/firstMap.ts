@@ -147,6 +147,7 @@ export const FIRST_MAP_REQUESTS: Readonly<Record<string, RequestDef>> = {
             action: 'technique',
             technique: 'technique.performance_hum',
             count: 1,
+            at: 'dungeon.rootway',
           },
         ],
       },

@@ -23,6 +23,9 @@ export const REQUEST_BALANCE = {
   /** Pixel length limit of a filled title (design/09). */
   titleMax: 24,
 
+  /** How far past a place's walls a song still counts as sung there, in tiles: an inn's yard is in hearing. */
+  songHearTiles: 8,
+
   renown: {
     /** Each Trial passed raises the region's Renown by this. */
     perTrial: 1,
