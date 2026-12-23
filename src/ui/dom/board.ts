@@ -1,6 +1,12 @@
 import { emptyState } from './parts';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
-import { boardPosted, boardReady, requestLog, type PostedView } from '../../sim/requestLog';
+import {
+  boardFullLine,
+  boardPosted,
+  boardReady,
+  requestLog,
+  type PostedView,
+} from '../../sim/requestLog';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
@@ -101,6 +107,7 @@ export class BoardSheet {
       this.showRankings,
       boardPosted(state, this.board),
       boardReady(state, who, this.board),
+      boardFullLine(state, who),
       requestLog(state, who).filter((r) => r.board === this.board),
     ]);
   }
@@ -172,6 +179,12 @@ export class BoardSheet {
 
     const posted: PostedView[] = boardPosted(state, this.board);
     if (posted.length === 0) put(sheet, emptyState(T['request.board.empty'] as string));
+    const full = boardFullLine(state, who);
+    if (full && posted.length > 0) {
+      const why = el('p', 'pow-hint', full);
+      why.id = 'pow-board-full';
+      put(sheet, why);
+    }
     for (const p of posted) {
       const row = el('div', 'pow-board-row pow-part-listrow');
       row.dataset.request = p.id;
@@ -186,6 +199,8 @@ export class BoardSheet {
       const take = el('button', 'pow-button', T['request.board.take']);
       take.type = 'button';
       take.dataset.key = `take-${p.id}`;
+      take.disabled = full !== '';
+      if (full) take.setAttribute('aria-describedby', 'pow-board-full');
       take.addEventListener('click', () =>
         this.deps.send({ type: 'takeRequest', board: this.board, id: p.id }),
       );

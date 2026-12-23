@@ -966,6 +966,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * when that bug explains its flag: see {@link oldBrineRepair}.
    */
   59: (old) => ({ ...old, schema: 60, trust: oldBrineRepair(old) }),
+  /**
+   * 60 to 61: a one-time repair of two faults in the checks themselves (POW-M8-25). A request that
+   * handed something over, and a request or Trial step half done, flagged an honest save. A save is
+   * cleared only when those faults explain every reason it has: see {@link requestCheckRepair}.
+   */
+  60: (old) => ({ ...old, schema: 61, trust: requestCheckRepair(old) }),
 };
 
 /**
@@ -989,6 +995,53 @@ export function oldBrineRepair(old: SavePlain): Trust {
     records['item.old_brine'] !== undefined &&
     records['item.old_gnarl'] === undefined;
   return byBrine ? intact() : t;
+}
+
+/** The requests that hand something over when taken, as of schema 60. */
+const GIVING_V60 = ['request.pilgrim_errand', 'request.rw_relight', 'request.lamp_watch'];
+
+/** The requests with a step whose half-done count the checks of schema 60 took for a fault. */
+const COUNTED_V60 = [
+  'request.readings_wren',
+  'request.stock_stalls',
+  'request.pages_map',
+  'request.ww_squirrels',
+  'request.ww_chart_sinks',
+  'request.ww_ring_readings',
+  'request.ww_bough_stock',
+  'request.road_marks',
+  'request.road_end',
+  'request.seat_rival',
+];
+
+/** The Trials with the same fault, by id while open and by key once passed. */
+const TRIALS_V60 = [
+  ['trial.farming.15', 'skill.farming@15'],
+  ['trial.cartography.15', 'skill.cartography@15'],
+  ['trial.taming.30', 'skill.taming@30'],
+  ['trial.taming.50', 'skill.taming@50'],
+  ['trial.cartography.30', 'skill.cartography@30'],
+  ['trial.farming.30', 'skill.farming@30'],
+].flat();
+
+/**
+ * The trust a save has after the request check repair. It goes back to Intact only when each of its
+ * reasons is one the faulty checks gave and the save holds what set them off: a request that hands
+ * something over for REQUEST_REWARD_UNMATCHED, a counted one for REQUEST_STATE. Every other save
+ * keeps its trust as it is. The validator, now right, runs again straight after the migration, so
+ * a save that is wrong for any reason still in it is flagged again.
+ */
+export function requestCheckRepair(old: SavePlain): Trust {
+  const t = old.trust;
+  if (t.state !== 'flagged' || t.reasons.length === 0) return t;
+  const has = (ids: readonly string[]): boolean => ids.some((id) => old.sim.includes(`"${id}"`));
+  const explained = t.reasons.every(
+    (r) =>
+      (r === 'REQUEST_REWARD_UNMATCHED' && has(GIVING_V60)) ||
+      (r === 'REQUEST_STATE' && has(COUNTED_V60)) ||
+      (r === 'TRIAL_PROGRESS_ORPHAN' && has(TRIALS_V60)),
+  );
+  return explained ? intact() : t;
 }
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */

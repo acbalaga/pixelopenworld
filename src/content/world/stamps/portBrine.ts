@@ -96,7 +96,7 @@ function portBrine(): StampV2 {
   ] as const)
     b.object(x, y, 'tile.bollard');
   b.place('fixture.fountain', 66, 53);
-  for (const x of [54, 55, 56]) b.object(x, 37, 'tile.board');
+  b.place('fixture.board_port_brine', 55, 38);
   for (const x of [60, 61]) b.object(x, 37, 'tile.board');
   b.place('fixture.post_stand', 74, 38);
   b.place('fixture.party_board', 76, 38);

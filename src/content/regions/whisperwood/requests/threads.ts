@@ -100,7 +100,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.hanging_lantern', 6, 'npc.wick')],
         },
       ],
-      reward: { coin: 60, renown: 1 },
+      reward: { coin: 110, coinBefore: 60, renown: 1 },
       estMinutes: 15,
       talk: {
         offer: 'What do the posts need?',

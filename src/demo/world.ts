@@ -146,7 +146,7 @@ import { PATHS } from '../content/paths';
 import { PATH_STRINGS } from '../content/strings/paths';
 import { chooseTextRenderer } from '../ui/text/rule';
 import { fill } from '../content/strings/skills';
-import { pinnedLine } from '../sim/requestLog';
+import { pinnedLine, requestNotice } from '../sim/requestLog';
 import { TalkSheet } from '../ui/dom/talk';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
@@ -3018,8 +3018,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   : undefined,
               );
             }
+            if ((e.type === 'requestReady' || e.type === 'requestStep') && e.who === who) {
+              const line = requestNotice(state, who, e);
+              if (line) notices.toast(line, `request.${e.request}`);
+            }
             if (
               e.type === 'requestStarted' ||
+              e.type === 'requestDropped' ||
               e.type === 'requestReady' ||
               e.type === 'trialOffered' ||
               e.type === 'trialPassed'

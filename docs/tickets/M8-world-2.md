@@ -749,3 +749,27 @@ Scope:
 This is a balance change: the PR carries the hand and Routine rates before and after.
 
 Acceptance: a test that every crop but flax, and every animal, pays 50 to 120 an hour. Routines and Patrol stay below play by hand in every row. `npm run verify` passes.
+
+---
+
+### POW-M8-25 Request fixes from the December 2026 quest audit
+
+Size: M Depends: POW-M8-23 (owner request 2026-12-22: "check our quest mechanics and the quests themselves. Improve them") Status: READY
+Refs: `docs/ops/quest-audit-2026-12.md`, design/05 (request board), design/09 (Notices), `src/sim/systems/requests.ts`, `src/sim/requestLog.ts`, `src/save/integrity/`
+
+Goal: a request never harms a save, never goes missing, and always says what it wants.
+
+Scope: findings 1 to 11 and 17 of the audit and nothing else.
+
+- The save checks allow what a request hands over and any count a step can hold. Save schema 61 clears saves that only those two faults flagged.
+- The cap of eight counts board jobs only, and a full board says so. A request can be given up; what it handed over goes back.
+- Every step reads in plain words, with its place, count, hour and quality. A notice says when a request moves on or is ready. A Thread shows its name and part.
+- Request boards in Mossgate and Port Brine, raising their region's Renown, with a ceiling on what a job's goods are worth. Anvil Rest's stays with the Ironvale tickets.
+- No request pays less than its cheapest way is worth. A save paid the old sum still adds up.
+- A Trial raises Renown in its giver's region.
+
+Out of scope: the audit's choices for the owner, and its overhauls.
+
+This is a balance change: the audit carries the pay before and after.
+
+Acceptance: a test per finding, over every request where it applies. A schema 60 fixture loads and is cleared. `npm run verify` passes.

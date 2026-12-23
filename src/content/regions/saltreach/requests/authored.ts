@@ -53,7 +53,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ways: [
       {
         id: 'clear',
-        label: 'Clear the Harbor Cellar',
+        label: 'Get down through the Harbor Cellar',
         steps: [reach(SM1, 'c1', 'c2')],
       },
       {
@@ -133,7 +133,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.tarred_plank', 6, 'npc.dunstan')],
       },
     ],
-    reward: { coin: 80, renown: 1 },
+    reward: { coin: 100, coinBefore: 80, renown: 1 },
     estMinutes: 10,
     requires: [{ awake: 'skill.woodworking' }],
     talk: {
@@ -513,7 +513,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.iron_ingot', 8, 'npc.tibbet')],
       },
     ],
-    reward: { coin: 80, renown: 1 },
+    reward: { coin: 260, coinBefore: 80, renown: 1 },
     estMinutes: 8,
     requires: [{ awake: 'skill.smithing' }],
     talk: {

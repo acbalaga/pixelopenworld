@@ -1,11 +1,13 @@
 import { findCreature, findNpc, findSpawner, shopTable } from '../content/registry';
 import { REQUEST_BALANCE as RB } from '../content/balance/requests';
+import { roleOf } from '../content/creatures/roles';
 import { ITEMS } from '../content/items';
 import { NODES, RECIPES } from '../content/items/recipes';
 import { STANDING_TEMPLATES } from '../content/requests/templates';
 import type { RequestDef } from '../content/requests/types';
 import { ITEM_STRINGS } from '../content/strings/items';
 import { fill } from '../content/strings/skills';
+import { pluralName } from '../content/strings/plural';
 import { REQUEST_STRINGS } from '../content/strings/requests';
 import { query } from './kernel/entities';
 import { int, weighted, type Rng } from './kernel/rng';
@@ -87,6 +89,10 @@ function itemJob(item: string): { value: number } | null {
   return v > 0 && v <= RB.maxAskValue ? { value: v } : null;
 }
 
+/** The rolled quantity, or fewer when that many would be worth more than one job should ask for. */
+const smallJob = (n: number, value: number): number =>
+  Math.max(1, Math.min(n, Math.floor(RB.maxJobValue / value)));
+
 /**
  * The skill tag of the first node (by id) that yields an item. It picks the ask's wording
  * ("dug", "cut", "landed"). Foraging when nothing yields it.
@@ -121,7 +127,7 @@ function make(
     id,
     giver: { board: boardId },
     kind: 'standing' as const,
-    region: RB.homeRegion,
+    region: RB.boards[boardId] ?? RB.homeRegion,
     titleKey: tpl.titleKey,
     askKey: tpl.askKey,
   };
@@ -135,8 +141,8 @@ function make(
     const item = pool[int(rng, 0, pool.length - 1)] as string;
     const tag = tagOf(item);
     const B = RB.standing.gather;
-    const n = int(rng, B.qty[0], B.qty[1]);
     const value = (itemJob(item) as { value: number }).value;
+    const n = smallJob(int(rng, B.qty[0], B.qty[1]), value);
     return {
       ...base,
       askKey: `${tpl.askKey}.${tag}`,
@@ -163,8 +169,8 @@ function make(
     if (pool.length === 0) return null;
     const o = pool[int(rng, 0, pool.length - 1)] as { npc: string; item: string };
     const B = RB.standing.deliver;
-    const n = int(rng, B.qty[0], B.qty[1]);
     const value = (itemJob(o.item) as { value: number }).value;
+    const n = smallJob(int(rng, B.qty[0], B.qty[1]), value);
     return {
       ...base,
       vars: { n, what: itemName(o.item), who: findNpc(o.npc)?.name ?? o.npc },
@@ -185,7 +191,11 @@ function make(
   }
   const pool = facts.creatures.filter((c) => {
     const def = findCreature(c);
-    return def !== undefined && def.archetype !== 'dummy';
+    // Three to six of something a player meets in ones is no small job.
+    const role = roleOf(c);
+    return (
+      def !== undefined && def.archetype !== 'dummy' && (role === 'common' || role === 'critter')
+    );
   });
   if (pool.length === 0) return null;
   const creature = pool[int(rng, 0, pool.length - 1)] as string;
@@ -195,7 +205,7 @@ function make(
   const n = int(rng, B.qty[0], B.qty[1]);
   return {
     ...base,
-    vars: { n, what: def.name },
+    vars: { n, what: pluralName(def.name) },
     solutions: [
       { id: 'way', labelKey: tpl.wayKey, steps: [{ kind: 'defeat', creature, count: n }] },
     ],

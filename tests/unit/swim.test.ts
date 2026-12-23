@@ -265,10 +265,11 @@ describe('swimming', () => {
 describe('the shallows bake', () => {
   // The hash of every open world chunk of the region, taken before shallows existed (POW-M8-05 part
   // A). The dungeons lie below row 12 and are drawn anew (POW-M8-12), so they are left out.
+  // Whisperwood's was taken again when Mossgate's request board was placed (POW-M8-25): one chunk.
   const DUNGEON_ROW = 12;
   const BEFORE: Record<string, string> = {
     dawnmeadow: 'f15d45f7e93743e9861e7766699824e20ed0821fc9d370013b8ed65117225254',
-    whisperwood: '9ef80ba8ae55e25a93a6a760a993dc3054b305b35fff8d1f658d41eaa9794938',
+    whisperwood: '818490c92c74d9e8eab2d35d6df3d9ea6478ee83e33ea004e5b1181e979dd2f1',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);

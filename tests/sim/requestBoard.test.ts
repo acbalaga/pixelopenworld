@@ -55,6 +55,10 @@ function randomFacts(seed: number): RegionFacts {
   return { nodes: some(NODE_KINDS), creatures: some(CREATURE_IDS), outOfStock: some(STOCK) };
 }
 
+/** The fewest a job may ask for: the low end of its range, or fewer when the goods are dear. */
+const least = (item: string, low: number): number =>
+  Math.max(1, Math.min(low, Math.floor(RB.maxJobValue / ITEMS[item]!.value)));
+
 describe('standing request generator', () => {
   it('over 1,000 seeds and regions, every posted request is satisfiable and inside the caps', () => {
     let posted = 0;
@@ -85,13 +89,13 @@ describe('standing request generator', () => {
           expect(step.to).toBe('board.square');
           const from = facts.nodes.flatMap((k) => NODES[k]!.yields.map((y) => y.item));
           expect(from, `gather ${step.item} has a node`).toContain(step.item);
-          expect(step.qty).toBeGreaterThanOrEqual(RB.standing.gather.qty[0]);
+          expect(step.qty).toBeGreaterThanOrEqual(least(step.item, RB.standing.gather.qty[0]));
           expect(step.qty).toBeLessThanOrEqual(RB.standing.gather.maxQty);
           expect(ITEMS[step.item]!.value).toBeLessThanOrEqual(RB.maxAskValue);
         } else if (step.kind === 'deliver') {
           expect(facts.outOfStock).toContainEqual({ npc: step.to, item: step.item });
           expect(have.has(step.item), `deliver ${step.item} has a source`).toBe(true);
-          expect(step.qty).toBeGreaterThanOrEqual(RB.standing.deliver.qty[0]);
+          expect(step.qty).toBeGreaterThanOrEqual(least(step.item, RB.standing.deliver.qty[0]));
           expect(step.qty).toBeLessThanOrEqual(RB.standing.deliver.maxQty);
         } else if (step.kind === 'defeat') {
           expect(facts.creatures, `defeat ${step.creature} spawns here`).toContain(step.creature);

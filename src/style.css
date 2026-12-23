@@ -2103,6 +2103,8 @@ body {
 .pow-board-mine {
   display: flex;
   flex-direction: column;
+  /* The sheet scrolls. A row never shrinks and clips its button. */
+  flex-shrink: 0;
   gap: calc(var(--px) * 1);
   padding: calc(var(--px) * 2) 0;
   border-top: 1px solid var(--ui-line);

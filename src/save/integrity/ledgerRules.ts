@@ -305,10 +305,15 @@ export function ledgerRules(v: View): Reason[] {
   // standing request is made at the board, so its reward is counted in `requestRewards` as it is
   // paid, and that tally is bounded by what a board can post.
   let coin = 0;
+  // Coin a request paid before its reward was raised: an older save was paid the smaller sum.
+  let raised = 0;
   const gifts: Record<string, number> = {};
+  // Handed over when a request is taken (a letter to carry), so it counts from the moment it is held.
+  const handed: Record<string, number> = {};
   for (const [id, r] of Object.entries(journal.requests)) {
     const def = findRequest(id) ?? r.gen;
     if (!def) continue;
+    if (!r.gen) for (const g of def.give ?? []) handed[g.item] = (handed[g.item] ?? 0) + g.qty;
     if (r.state !== 'done' && r.state !== 'ready') continue;
     const sol = def.solutions.find((s) => s.id === r.solution);
     for (const o of sol?.steps ?? []) {
@@ -318,25 +323,33 @@ export function ledgerRules(v: View): Reason[] {
     }
     if (r.state !== 'done' || r.gen) continue;
     coin += def.reward.coin;
+    raised += def.reward.coin - (def.reward.coinBefore ?? def.reward.coin);
     for (const i of def.reward.items) gifts[i.item] = (gifts[i.item] ?? 0) + i.qty;
   }
   const standing = ledger.requestRewards ?? {};
   const n = standing.n ?? 0;
   const days = Math.max(0, v.plain.createdAt - v.plain.startedAt) / (48 * 60_000);
-  const posted = RB.boardSize * (Math.ceil(days) + 2);
+  const posted = RB.boardSize * Object.keys(RB.boards).length * (Math.ceil(days) + 2);
   if (n > posted || (standing.coin ?? 0) > n * MAX_STANDING_COIN)
     fail('REQUEST_REWARD_UNMATCHED', `standing rewards n ${n}, coin ${standing.coin ?? 0}`);
   for (const [k, q] of Object.entries(standing))
     if (k !== 'n' && k !== 'coin' && q > 0)
       fail('REQUEST_REWARD_UNMATCHED', `standing requests pay no ${k}`);
   coin += standing.coin ?? 0;
-  if ((ledger.coinEarned.request ?? 0) !== coin)
-    fail('REQUEST_PAYOUT_MISMATCH', `coin ${ledger.coinEarned.request ?? 0}, expected ${coin}`);
+  const earned = ledger.coinEarned.request ?? 0;
+  if (earned > coin || earned < coin - raised)
+    fail('REQUEST_PAYOUT_MISMATCH', `coin ${earned}, expected ${coin}`);
   const paid = ledger.itemsMade.request ?? {};
-  for (const item of new Set([...Object.keys(gifts), ...Object.keys(paid)])) {
+  for (const item of new Set([
+    ...Object.keys(gifts),
+    ...Object.keys(handed),
+    ...Object.keys(paid),
+  ])) {
     const got = paid[item] ?? 0;
+    // A ceiling only for what was handed over: a job may have been taken before it gave anything.
     const want = gifts[item] ?? 0;
-    if (got > want) fail('REQUEST_REWARD_UNMATCHED', `${item} paid ${got}, rewards ${want}`);
+    const most = want + (handed[item] ?? 0);
+    if (got > most) fail('REQUEST_REWARD_UNMATCHED', `${item} paid ${got}, rewards ${most}`);
     else if (got < want) fail('REQUEST_PAYOUT_MISMATCH', `${item} paid ${got}, expected ${want}`);
   }
 

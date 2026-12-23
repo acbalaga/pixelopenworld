@@ -131,7 +131,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.glowcap', 6, 'npc.sorrel')],
       },
     ],
-    reward: { coin: 55, renown: 1 },
+    reward: { coin: 65, coinBefore: 55, renown: 1 },
     estMinutes: 8,
     talk: {
       offer: 'What is growing out there?',
@@ -231,7 +231,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.ash_plank', 6, 'npc.corran')],
       },
     ],
-    reward: { coin: 60, renown: 1 },
+    reward: { coin: 110, coinBefore: 60, renown: 1 },
     estMinutes: 8,
     talk: {
       offer: 'Is the bridge still short?',
@@ -517,7 +517,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.honeygrape', 6, 'npc.osric')],
       },
     ],
-    reward: { coin: 55, renown: 1 },
+    reward: { coin: 135, coinBefore: 55, renown: 1 },
     estMinutes: 8,
     talk: {
       offer: 'Anything that sells well?',

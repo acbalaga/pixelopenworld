@@ -24,7 +24,7 @@ import { shopCommand } from './shop';
 import { MOVEMENT as M } from '../content/balance/movement';
 import { addNote, removeNote } from './systems/map';
 import { travelTo } from './systems/waystones';
-import { pinRequest, handInAtBoard, takeFromBoard } from './systems/requests';
+import { dropRequest, pinRequest, handInAtBoard, takeFromBoard } from './systems/requests';
 import { Dir, px } from './kernel/fixed';
 import { getComp, setComp, spawn, type EntityId } from './kernel/entities';
 import type { Command } from './kernel/commands';
@@ -263,6 +263,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'takeRequest') takeFromBoard(state, who, c);
   else if (c.type === 'turnInRequest') handInAtBoard(state, who, c.id);
   else if (c.type === 'pinRequest') pinRequest(state, who, c.id);
+  else if (c.type === 'dropRequest') dropRequest(state, who, c.id);
   else if (c.type === 'noteAdd') addNote(state, c.x, c.y, c.text);
   else if (c.type === 'noteRemove') removeNote(state, c.id);
   else if (c.type === 'travel') travelTo(state, who, c.stone);

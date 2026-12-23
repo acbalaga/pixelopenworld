@@ -100,7 +100,7 @@ export const FIRST_MAP_REQUESTS: Readonly<Record<string, RequestDef>> = {
         steps: [{ kind: 'deliver', item: 'item.herbed_skewer', qty: 5, to: 'npc.cook' }],
       },
     ],
-    reward: { coin: 70, items: [], renown: 2 },
+    reward: { coin: 85, coinBefore: 70, items: [], renown: 2 },
     estMinutes: 10,
   },
   'request.anvil_metal': {

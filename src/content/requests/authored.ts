@@ -17,7 +17,12 @@ export interface AuthoredRequest {
   title: string;
   ask: string;
   ways: { id: string; label: string; steps: RequestObjective[] }[];
-  reward: { coin: number; renown: number; items?: { item: string; qty: number }[] };
+  reward: {
+    coin: number;
+    coinBefore?: number;
+    renown: number;
+    items?: { item: string; qty: number }[];
+  };
   estMinutes: number;
   /** Items handed over when the request is taken. */
   give?: { item: string; qty: number }[];
@@ -55,7 +60,12 @@ export function requestDefs(
         labelKey: `${id}.${w.id}`,
         steps: w.steps,
       })),
-      reward: { coin: a.reward.coin, items: a.reward.items ?? [], renown: a.reward.renown },
+      reward: {
+        coin: a.reward.coin,
+        ...(a.reward.coinBefore !== undefined ? { coinBefore: a.reward.coinBefore } : {}),
+        items: a.reward.items ?? [],
+        renown: a.reward.renown,
+      },
       ...(a.thread?.after || a.requires
         ? {
             requires: [

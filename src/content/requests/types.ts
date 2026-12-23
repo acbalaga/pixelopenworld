@@ -30,6 +30,8 @@ export interface RequestDef {
   solutions: RequestSolution[];
   reward: {
     coin: number;
+    /** What it paid before the reward was raised, so a save paid the older sum still adds up. */
+    coinBefore?: number;
     items: { item: string; qty: number }[];
     /** Techniques taught on turn-in. */
     techniques?: string[];

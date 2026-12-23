@@ -1,6 +1,8 @@
 import { COMBAT as C } from '../content/balance/combat';
 import { REQUEST_BALANCE as RB } from '../content/balance/requests';
 import { SKILLS_BALANCE as B } from '../content/balance/skills';
+import { indexedRegion, RENOWN_REGIONS } from '../content/regionIndex';
+import type { TrialDef } from '../content/skills/types';
 import { PENDING_SKILLS, SKILLS, TRIALS, trialKey } from '../content/skills';
 import { activeMods, applyMods, modAdd, statusMods } from './mods';
 import { NO_FIGHT } from './fight';
@@ -206,6 +208,12 @@ export function offerTrial(state: SimState, who: EntityId, trialId: string): boo
   return true;
 }
 
+/** The region a Trial raises Renown in: its giver's (design/03). A fixture's, or the slice's, is home. */
+export function trialRegion(t: TrialDef): string {
+  const region = 'npc' in t.giver ? indexedRegion('npc', t.giver.npc) : undefined;
+  return region !== undefined && RENOWN_REGIONS.has(region) ? region : RB.homeRegion;
+}
+
 /** Sets the Trial flag and releases the banked XP. Returns false if unknown or already passed. */
 export function passTrial(state: SimState, who: EntityId, trialId: string): boolean {
   const s = getComp(state.entities, who, 'skills');
@@ -214,7 +222,7 @@ export function passTrial(state: SimState, who: EntityId, trialId: string): bool
   s.passed.push(trialKey(t.skill, t.threshold));
   s.offered = s.offered.filter((o) => o !== trialId);
   delete s.trial[trialId];
-  addRenown(state, who, RB.homeRegion, RB.renown.perTrial);
+  addRenown(state, who, trialRegion(t), RB.renown.perTrial);
   emit(state.events, { type: 'trialPassed', id: who, trial: trialId });
   settle(state, who, t.skill);
   return true;
