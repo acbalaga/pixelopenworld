@@ -2023,6 +2023,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     if (crossingOut) return;
     crossingOut = true;
     showTravelCard(root, indexed('region', to)?.name ?? to);
+    // Every region's content is registered before the world moves: the region entered reads its
+    // own pack at once (its rooms, its people), and the save written next carries goods and
+    // requests from wherever the player has been, as a start with `visited` loads them all.
+    const missing = await packs.loadAll(PACK_REGIONS);
+    if (missing.length > 0) {
+      // Not loaded (no network and nothing cached): the player stays where they are.
+      console.error(`region content did not load: ${missing.join(', ')}`);
+      root.querySelector('.pow-travel')?.remove();
+      crossingOut = false;
+      return;
+    }
     demoteAll(state);
     crossRegion(state, to, at, boat);
     setRegionHint(to);
