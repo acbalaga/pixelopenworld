@@ -96,7 +96,10 @@ function dungeonOf(region: string, creature: string): string | undefined {
   return known.get(creature);
 }
 
-/** The nearest ground to `from` where the creature is met, or the way into the dungeon it keeps to. */
+/**
+ * The nearest ground to `from` where the creature is met, or the way into the dungeon it keeps to.
+ * Covered ground counts: the asker has told the player of it (design/02), and the fog stays.
+ */
 function creatureGoal(
   creature: string,
   ctx: MapContext,

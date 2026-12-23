@@ -884,7 +884,7 @@ Scope:
 - Guard Orla stands inside the opening of the yard's fence, clear of the training dummy.
 - Chronicle, People: everyone the player has met, by region, with portrait, work and hearts. A page for each: where they are now, their shop, what they teach, their requests, what the next heart gives, Show on map. It reads what saves already keep, so a character from before this ticket has a list at once. Nobody is listed or counted before they are met.
 - Lessons: whoever sets a skill's Trials teaches that skill for coin, one point a lesson, and never past a Trial that has not been passed (owner decision 2026-12-23: "Stop at each Trial"). At the last point before one, the lesson fills the bar and the Trial gives the point. Prices and the highest point taught are in `src/content/balance/trainers.ts`.
-- Show on map on every request, Trial and person met. For a hunt it is the nearest ground the creature uses that the player has seen. When the thing itself is meant to be searched for, it is the person who asked. A tap on the pinned request shows the way on the map, or opens its page when there is none to show here.
+- Show on map on every request, Trial and person met. For a hunt it is the ground nearest the asker where the creature is met, uncovered or not, and the fog stays as it is. When the thing itself is meant to be searched for, it is the person who asked. A tap on the pinned request shows the way on the map, or opens its page when there is none to show here.
 
 Out of scope: teachers who are not Trial givers, a place for Saltreach's Kelp Lurker, other changes to creature numbers.
 
