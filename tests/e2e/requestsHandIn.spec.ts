@@ -94,11 +94,13 @@ for (const b of [
     await page.locator('[data-tab="chronicle"]').click();
     const log = page.locator('.pow-requests');
     await expect(log).toContainText(title);
-    await log.getByRole('button', { name: 'Give up' }).click();
+    await log.locator('.pow-request').first().click();
+    const sheet = page.locator('.pow-menu .pow-part-sheet');
+    await sheet.getByRole('button', { name: 'Give up' }).click();
     // The first tap only asks.
     await expect(log).toContainText(title);
     await shot(page, `board-give-up-${b.region}`);
-    await log.getByRole('button', { name: 'Tap again to give it up' }).click();
+    await sheet.getByRole('button', { name: 'Tap again to give it up' }).click();
     await expect(page.locator('.pow-requests')).toHaveCount(0);
     expect(problems.pageErrors).toEqual([]);
   });

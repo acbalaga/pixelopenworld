@@ -59,6 +59,14 @@ export function ratePct(state: SimState, who: EntityId, r: Routine): number {
   return Math.min(A.expertMaxRate, t.rate + up);
 }
 
+/**
+ * Worker places in use. The clerk at the stall does not take one: the Routines tab and the
+ * integrity check never counted it, so counting it here refused every job once a clerk was hired
+ * (POW-M8-29).
+ */
+export const placesUsed = (state: SimState): number =>
+  state.automation.routines.filter((r) => r.activity !== 'sell').length;
+
 /** Why a worker cannot start this activity at this place, as a short id, or null. */
 export type Refusal =
   'activity' | 'rank' | 'proof' | 'rate' | 'worker' | 'slots' | 'place' | 'boss';
@@ -78,7 +86,7 @@ export function whyNotRoutine(
   const w = workerOf(state, workerId);
   if (!w || !workerCanDo(state, w, activity)) return 'worker';
   if (state.automation.routines.some((r) => r.worker === workerId)) return 'worker';
-  if (state.automation.routines.length >= workerSlots(state, who)) return 'slots';
+  if (placesUsed(state) >= workerSlots(state, who)) return 'slots';
   if (!placeFits(state, def, place)) return 'place';
   if (!bossSettled(state, who)) return 'boss';
   return null;

@@ -63,6 +63,7 @@ describe('request marks', () => {
       'mossgate root_walk barkhollow glimmerpool wardens_lodge sinks wending spinners_deep old_watchtower',
     saltreach:
       'port_brine long_pier brinefield gullrock causeway lampwick twins wreck_isle gannet_rock harbor_cellar rope_loft customs_house',
+    ironvale: 'anvil_rest copperbottom cinderwell oathhold quarry_cut',
   };
   const SPECS: Record<string, RegionSpec> = {
     dawnmeadow: DAWNMEADOW,

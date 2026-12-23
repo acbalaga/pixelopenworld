@@ -30,6 +30,7 @@ test('the square is dressed on fair day and the Chronicle shows the fair', async
   await shot(page, 'm6-10-fair-square');
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="chronicle"]').click();
+  await page.locator('[data-key="page-fair"]').click();
   await expect(page.locator('.pow-fair').first()).toBeVisible();
   await page.locator('.pow-fair').first().scrollIntoViewIfNeeded();
   await shot(page, 'm6-10-fair-page');

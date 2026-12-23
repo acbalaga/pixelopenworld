@@ -1,8 +1,11 @@
 /**
  * The Map tab (POW-M4-06). A canvas that shows the picture from `MapImage`, with pan (drag or
  * arrow keys), pinch zoom (two fingers, the wheel, the buttons or + and -), marks for the avatar,
- * landmarks, Waystones, rumors and notes, and under it a list of what is marked in clear text.
- * Names are never drawn on the canvas: they are in the list, which reads at any text scale.
+ * landmarks, Waystones, rumors and notes, and their names wherever one fits (POW-M8-29). A tap on a
+ * mark opens its card: what it is, how far off, the requests that name it, Travel, and pointing the
+ * small map at it. A tap on open ground picks that spot for a tag. Buttons switch kinds of mark on
+ * and off. Under it all, everything marked is listed in clear text, nearest first, which reads at
+ * any text scale.
  *
  * The pane lives as long as the Menu does. It is mounted when the tab shows and `update` redraws
  * it only when something it shows changed, so panning is never interrupted by a refresh.
@@ -24,18 +27,35 @@ import {
   type MapContext,
   type MapView,
   type PlaceView,
+  type StoneView,
 } from '../menu/mapModel';
 import { MINE_STRINGS } from '../../content/strings/mines';
 import { mapMask, type MineSheet } from '../menu/mineSheet';
 import { el, put } from './parts/dom';
 import { emptyState } from './parts/emptyState';
-import { header } from './parts/header';
+import { NOTE_TAGS, type TagGlyph } from '../../content/world/mapTags';
+import type { SettingsStore } from '../../platform/settings';
+import {
+  TAG_KINDS,
+  awayTo,
+  placeNames,
+  readTrack,
+  tagAt,
+  tagShown,
+  tagsOf,
+  trackText,
+  type MapTag,
+  type TagKind,
+} from '../menu/mapTags';
+import { button } from './menuHost';
+import { setView } from './views';
 
 export interface MapPaneDeps {
   ctx: MapContext;
   image: MapImage;
   read: () => { state: SimState; who: number };
   send: (c: Command) => void;
+  settings: SettingsStore;
   /** Reads the cells of chunks the picture lacks (from the chunk cache). Resolves when they are in. */
   fill: (chunks: { cx: number; cy: number }[]) => Promise<void>;
   /** Travels to an attuned Waystone: the game closes the Menu, loads the ground and sends the command. */
@@ -46,8 +66,10 @@ export interface MapPaneDeps {
 const CELL_TILES = MAP_BALANCE.cellTiles;
 const MIN_SCALE = 1;
 const MAX_SCALE = 10;
-/** How long a tapped place stays outlined, in ms. A second tap clears it sooner. */
-const HIGHLIGHT_MS = 6000;
+/** A press that moves less than this many px and lets go is a tap, not a drag. */
+const TAP_PX = 8;
+/** The size of a name drawn on the picture, in css px, before the player's text scale. */
+const NAME_PX = 12;
 
 const color = (i: number): string => PALETTE[i] as string;
 
@@ -70,13 +92,19 @@ export class MapPane {
   private readonly canvas: HTMLCanvasElement;
   private readonly bitmap: HTMLCanvasElement;
   private readonly status: HTMLElement;
+  private readonly kinds: HTMLElement;
+  private readonly card: HTMLElement;
   private readonly stones: HTMLElement;
   private readonly places: HTMLElement;
-  private readonly sheet: HTMLElement;
   private readonly asked: HTMLElement;
-  private highlight: Highlight | null = null;
-  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly notes: HTMLElement;
+  private readonly tagTitle: HTMLElement;
+  /** Everything marked, nearest first. */
+  private tags: MapTag[] = [];
+  /** What the card is about: a mark, by key, or a bare spot, in tiles. */
+  private picked: { key: string } | { x: number; y: number } | null = null;
+  private pickedPlace: Highlight | null = null;
+  private pressed: { x: number; y: number; moved: boolean } | null = null;
   private readonly input: HTMLInputElement;
   private readonly add: HTMLButtonElement;
   private view: MapView | null = null;
@@ -88,6 +116,8 @@ export class MapPane {
   /** The sheet on show: a mine level, or empty for the region. */
   private page = '';
   private bitmapSig = '';
+  /** The cells uncovered so far, edge to edge. */
+  private known = { x0: 0, y0: 0, x1: 1, y1: 1 };
   private listSig = '';
   private filling = false;
   private readonly pointers = new Map<number, { x: number; y: number }>();
@@ -121,12 +151,28 @@ export class MapPane {
     bar.children[0]?.setAttribute('aria-label', S.zoomIn);
     bar.children[1]?.setAttribute('aria-label', S.zoomOut);
 
+    put(
+      bar,
+      btn(S.whole, 'map-whole', () => this.showWhole()),
+    );
+
+    this.kinds = el('div', 'pow-map-kinds');
+    this.card = el('div', 'pow-map-card');
+    this.card.setAttribute('aria-live', 'polite');
     this.stones = el('div', 'pow-map-stones');
     this.places = el('div', 'pow-map-places');
-    this.sheet = el('div', 'pow-map-sheet');
-    this.sheet.setAttribute('aria-live', 'polite');
     this.asked = el('div', 'pow-map-asked');
     this.notes = el('div', 'pow-map-notes');
+    // Tagging: one tap for a ready-made tag, or words of the player's own.
+    this.tagTitle = el('h4', 'pow-part-section-title', S.tagHere);
+    const ready = el('div', 'pow-chipbar pow-map-tags');
+    ready.setAttribute('role', 'group');
+    ready.setAttribute('aria-label', S.noteLabel);
+    for (const n of NOTE_TAGS) {
+      const b = button('', `map-tag-${n.id}`, () => this.addNote(S.tags[n.id]), 'pow-chipbtn');
+      put(b, glyphIcon(n.glyph), el('span', '', S.tags[n.id]));
+      ready.appendChild(b);
+    }
     const form = el('form', 'pow-map-form');
     this.input = el('input', 'pow-map-input');
     this.input.type = 'text';
@@ -139,7 +185,7 @@ export class MapPane {
     this.add.dataset.key = 'map-note-add';
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.addNote();
+      if (this.addNote(this.input.value)) this.input.value = '';
     });
     put(form, this.input, this.add);
     // Keys typed in the field never reach the game or the map's own shortcuts.
@@ -147,16 +193,16 @@ export class MapPane {
 
     put(
       this.root,
-      header(S.title),
       this.status,
+      this.kinds,
       this.canvas,
-      this.sheet,
+      this.card,
       bar,
+      put(el('section', 'pow-map-tagging'), this.tagTitle, ready, form),
       this.asked,
+      this.notes,
       this.stones,
       this.places,
-      form,
-      this.notes,
     );
     this.wire();
   }
@@ -169,6 +215,8 @@ export class MapPane {
       c.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.pinch = this.spread();
+      // A second finger makes it a pinch: neither finger's lift is then a tap.
+      this.pressed = this.pointers.size === 1 ? { x: e.clientX, y: e.clientY, moved: false } : null;
     });
     c.addEventListener('pointermove', (e) => {
       const p = this.pointers.get(e.pointerId);
@@ -177,6 +225,11 @@ export class MapPane {
       const dy = e.clientY - p.y;
       p.x = e.clientX;
       p.y = e.clientY;
+      const at = this.pressed;
+      if (at && !at.moved) {
+        if (Math.hypot(e.clientX - at.x, e.clientY - at.y) < TAP_PX) return;
+        at.moved = true;
+      }
       if (this.pointers.size === 1) {
         this.ox += dx;
         this.oy += dy;
@@ -195,8 +248,18 @@ export class MapPane {
       this.pointers.delete(e.pointerId);
       this.pinch = this.spread();
     };
-    c.addEventListener('pointerup', up);
-    c.addEventListener('pointercancel', up);
+    c.addEventListener('pointerup', (e) => {
+      const tap = this.pressed && !this.pressed.moved;
+      up(e);
+      this.pressed = null;
+      if (!tap) return;
+      const r = c.getBoundingClientRect();
+      this.tapAt(e.clientX - r.left, e.clientY - r.top);
+    });
+    c.addEventListener('pointercancel', (e) => {
+      this.pressed = null;
+      up(e);
+    });
     c.addEventListener(
       'wheel',
       (e) => {
@@ -290,6 +353,181 @@ export class MapPane {
     };
   }
 
+  /** The whole region (or the whole mine level) on the canvas at once. */
+  private showWhole(): void {
+    const v = this.view;
+    if (!v) return;
+    if (v.sheet) {
+      this.fit(v.sheet);
+      this.centerOn(middle(v.sheet), true);
+      return;
+    }
+    // All the ground uncovered so far, with room round it for names. The rest is blank paper.
+    const { w, h } = this.size();
+    const b = this.known;
+    const bw = b.x1 - b.x0 + 16;
+    const bh = b.y1 - b.y0 + 16;
+    this.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(w / bw, h / bh)));
+    this.ox = w / 2 - ((b.x0 + b.x1) / 2) * this.scale;
+    this.oy = h / 2 - ((b.y0 + b.y1) / 2) * this.scale;
+    this.clamp();
+    this.draw();
+  }
+
+  // ---- Tapping ----
+
+  private readonly inSheet = (t: { x: number; y: number }): boolean => {
+    const sheet = this.view?.sheet;
+    return (
+      !sheet || sheet.rooms.some((r) => t.x >= r.x0 && t.x < r.x1 && t.y >= r.y0 && t.y < r.y1)
+    );
+  };
+
+  /** The kinds of mark switched off. */
+  private off(): ReadonlySet<string> {
+    return new Set((this.deps.settings.get().menuViews['mapOff'] ?? '').split(','));
+  }
+
+  /** The tags on the picture now, with where each one is on it. */
+  private drawn(): { tag: MapTag; x: number; y: number }[] {
+    const off = this.off();
+    return this.tags
+      .filter((t) => tagShown(t, off) && this.inSheet(t))
+      .map((tag) => ({ tag, ...this.toScreen(tag.x + 0.5, tag.y + 0.5) }));
+  }
+
+  private tapAt(x: number, y: number): void {
+    const hit = tagAt(this.drawn(), x, y);
+    if (hit) this.pick({ key: hit.tag.key });
+    // On a mine's sheet only the marks are there to tap: a tag is left where one stands.
+    else if (this.view?.sheet) this.pick(null);
+    else {
+      const tx = Math.floor(((x - this.ox) / this.scale) * CELL_TILES);
+      const ty = Math.floor(((y - this.oy) / this.scale) * CELL_TILES);
+      const { cw, ch } = this.deps.image;
+      const inside = tx >= 0 && ty >= 0 && tx < cw * CELL_TILES && ty < ch * CELL_TILES;
+      this.pick(inside ? { x: tx, y: ty } : null);
+    }
+  }
+
+  /** Opens the card for a mark or a spot. The same mark again shuts it. */
+  private pick(p: MapPane['picked'], center = false): void {
+    const same =
+      p && this.picked && 'key' in p && 'key' in this.picked && p.key === this.picked.key;
+    this.picked = same ? null : p;
+    this.pickedPlace =
+      this.picked && 'key' in this.picked && this.view
+        ? highlightOf(this.view, this.deps.ctx, this.picked.key)
+        : null;
+    const t = this.pickedTag();
+    if (center && t) this.centerOn(t, false);
+    this.fillCard();
+    this.draw();
+  }
+
+  /** Centers on a named place and opens its card, for a request that names it. */
+  showPlace(place: string): void {
+    this.update();
+    const t = this.tags.find((x) => x.key.endsWith(`.${place}`) && x.kind !== 'stone');
+    if (!t) return;
+    this.picked = null;
+    this.pick({ key: t.key }, true);
+  }
+
+  private pickedTag(): MapTag | null {
+    const p = this.picked;
+    return p && 'key' in p ? (this.tags.find((t) => t.key === p.key) ?? null) : null;
+  }
+
+  /** The card under the picture: the picked mark or spot, and what can be done there. */
+  private fillCard(): void {
+    const v = this.view;
+    this.card.textContent = '';
+    const p = this.picked;
+    const spot = p && !('key' in p) ? p : null;
+    this.tagTitle.textContent = spot ? S.tagSpot : S.tagHere;
+    const tag = this.pickedTag();
+    const track = readTrack(this.deps.settings.get().menuViews['mapTrack']);
+    if (!v || (!tag && !spot)) {
+      if (p && !spot) this.picked = null;
+      put(
+        this.card,
+        el(
+          'p',
+          'pow-hint',
+          track && track.region === v?.region ? fill(S.tracking, { name: track.name }) : S.tapHint,
+        ),
+      );
+      if (track)
+        put(
+          this.card,
+          button(S.untrack, 'map-untrack', () => this.point(null)),
+        );
+      return;
+    }
+    const at = tag ?? spot!;
+    const name = tag?.name ?? S.spot;
+    const box = el('section', 'pow-map-picked');
+    const close = button('x', 'map-card-close', () => this.pick(null), 'pow-button pow-map-del');
+    close.setAttribute('aria-label', S.close);
+    put(
+      box,
+      put(
+        el('div', 'pow-map-picked-head'),
+        put(
+          el('div', 'pow-map-picked-text'),
+          el('h4', 'pow-map-highlight', name),
+          el('p', 'pow-hint', S.kindOne[tag?.kind ?? 'spot']),
+          el('p', 'pow-hint', awayTo(v.player, at).text),
+        ),
+        close,
+      ),
+    );
+    if (tag && tag.requests.length > 0)
+      put(box, el('p', '', fill(S.highlightFor, { titles: tag.requests.join(', ') })));
+    const row = el('div', 'pow-card-actions');
+    const here = track?.region === v.region && track.x === at.x && track.y === at.y;
+    put(
+      row,
+      here
+        ? button(S.untrack, 'map-untrack', () => this.point(null))
+        : button(S.track, 'map-track', () =>
+            this.point(trackText({ region: v.region, x: at.x, y: at.y, name })),
+          ),
+    );
+    if (tag?.stone) put(row, this.travelButton(tag.stone, 'card-'));
+    if (tag?.note !== null && tag?.note !== undefined) {
+      const id = tag.note;
+      const del = button(S.noteRemoveOne, `card-del-${id}`, () => {
+        this.deps.send({ type: 'noteRemove', id });
+        this.pick(null);
+      });
+      put(row, del);
+    }
+    put(box, row);
+    if (tag?.stone?.block) put(box, el('p', 'pow-hint', S.blocked[tag.stone.block]));
+    put(this.card, box);
+  }
+
+  /** Points the small map at a place, or stops. */
+  private point(track: string | null): void {
+    setView(this.deps.settings, 'mapTrack', track ?? '');
+    this.fillCard();
+    this.draw();
+  }
+
+  private travelButton(st: StoneView, pre = ''): HTMLButtonElement {
+    const go = button(
+      st.block ? S.travel : fill(S.travelCost, { n: st.cost }),
+      `${pre}travel-${st.region ? `${st.region}-` : ''}${st.id}`,
+      () => this.deps.travel(st.id, st.region),
+      st.block ? 'pow-button pow-map-travel' : 'pow-button pow-primary pow-map-travel',
+    );
+    go.disabled = st.block !== null;
+    go.setAttribute('aria-label', fill(S.travelTo, { name: st.name }));
+    return go;
+  }
+
   // ---- Drawing ----
 
   /** Called when the tab shows and on the Menu's refresh. Redraws only if something changed. */
@@ -297,6 +535,7 @@ export class MapPane {
     const { state, who } = this.deps.read();
     const v = mapView(state, who, this.deps.ctx);
     this.view = v;
+    this.tags = tagsOf(v);
     const fog = state.map.fog[v.region] ?? {};
     const missing = this.deps.image.missing(fog);
     if (missing.length > 0 && !this.filling) {
@@ -318,7 +557,8 @@ export class MapPane {
     if (!this.placed || page !== this.page) {
       this.placed = true;
       this.page = page;
-      this.clearHighlight();
+      this.picked = null;
+      this.pickedPlace = null;
       this.fit(v.sheet);
       if (v.sheet) this.centerOn(middle(v.sheet), false);
       else this.centerOn(v.player, false);
@@ -347,6 +587,16 @@ export class MapPane {
     const ctx = this.bitmap.getContext('2d');
     if (!ctx) return;
     ctx.putImageData(new ImageData(data, image.cw, image.ch), 0, 0);
+    const k = { x0: image.cw, y0: image.ch, x1: 0, y1: 0 };
+    for (let y = 0; y < image.ch; y++)
+      for (let x = 0; x < image.cw; x++) {
+        if (data[(y * image.cw + x) * 4 + 3] === 0) continue;
+        k.x0 = Math.min(k.x0, x);
+        k.y0 = Math.min(k.y0, y);
+        k.x1 = Math.max(k.x1, x + 1);
+        k.y1 = Math.max(k.y1, y + 1);
+      }
+    this.known = k.x1 > k.x0 ? k : { x0: 0, y0: 0, x1: image.cw, y1: image.ch };
     this.bitmapSig = sig;
   }
 
@@ -373,14 +623,19 @@ export class MapPane {
       this.deps.image.ch * this.scale,
     );
     const { sheet } = v;
-    const shown = (t: { x: number; y: number }): boolean =>
-      !sheet || sheet.rooms.some((r) => t.x >= r.x0 && t.x < r.x1 && t.y >= r.y0 && t.y < r.y1);
     for (const run of sheet?.rails ?? []) this.rails(ctx, run);
-    for (const n of v.notes) if (shown(n)) this.mark(ctx, 'note', n.x, n.y);
-    for (const p of v.places) if (shown(p)) this.mark(ctx, p.kind, p.x, p.y);
-    for (const m of v.marks) if (shown(m)) this.mark(ctx, 'request', m.x, m.y);
+    const drawn = this.drawn();
+    // The nearest are drawn last, over the rest.
+    for (const { tag } of [...drawn].reverse()) this.tagMark(ctx, tag);
     for (const way of sheet?.ways ?? []) this.mark(ctx, way.kind, way.x, way.y);
-    if (this.highlight) this.outline(ctx, this.highlight);
+    const track = readTrack(this.deps.settings.get().menuViews['mapTrack']);
+    if (track && track.region === v.region && this.inSheet(track))
+      this.ring(ctx, track.x + 0.5, track.y + 0.5);
+    if (this.pickedPlace) this.outline(ctx, this.pickedPlace);
+    const p = this.picked;
+    const at = p && 'key' in p ? this.pickedTag() : p;
+    if (at) this.crosshair(ctx, at.x + 0.5, at.y + 0.5);
+    this.names(ctx, drawn, w, h);
     if (v.player) this.mark(ctx, 'player', v.player.x, v.player.y);
     this.canvas.setAttribute(
       'aria-label',
@@ -388,6 +643,108 @@ export class MapPane {
         ? fill(MINE_STRINGS.canvasLabel, { level: sheet.label })
         : fill(S.canvasLabel, { region: v.regionName }),
     );
+  }
+
+  /** A tag's mark, with a pennant beside it when a request under way names the place. */
+  private tagMark(ctx: CanvasRenderingContext2D, t: MapTag): void {
+    const x = t.x + 0.5;
+    const y = t.y + 0.5;
+    if (t.glyph) this.glyph(ctx, t.glyph, x, y);
+    else if (t.kind === 'stone') this.mark(ctx, 'waystone', x, y);
+    else if (t.kind === 'note' || t.kind === 'rumor' || t.kind === 'town')
+      this.mark(ctx, t.kind, x, y);
+    else if (t.kind === 'place') this.mark(ctx, 'landmark', x, y);
+    if (t.requests.length > 0) this.mark(ctx, 'request', x, y);
+  }
+
+  private markSize(): number {
+    return Math.max(4, Math.min(9, Math.round(this.scale * 1.4)));
+  }
+
+  /** A ready-made tag: its little picture on a paper square. */
+  private glyph(ctx: CanvasRenderingContext2D, g: TagGlyph, tx: number, ty: number): void {
+    const { x, y } = this.toScreen(tx, ty);
+    const k = 2;
+    const s = g.length * k;
+    const left = Math.round(x - s / 2);
+    const top = Math.round(y - s / 2);
+    ctx.fillStyle = color(MAP_MARK.name);
+    ctx.fillRect(left - 3, top - 3, s + 6, s + 6);
+    ctx.strokeStyle = color(MAP_MARK.ink);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left - 2.5, top - 2.5, s + 5, s + 5);
+    ctx.fillStyle = color(MAP_MARK.ink);
+    g.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++)
+        if (row[i] === '#') ctx.fillRect(left + i * k, top + j * k, k, k);
+    });
+  }
+
+  /** The place the small map points to: a ring round its mark. */
+  private ring(ctx: CanvasRenderingContext2D, tx: number, ty: number): void {
+    const { x, y } = this.toScreen(tx, ty);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color(MAP_MARK.request);
+    ctx.beginPath();
+    ctx.arc(x, y, this.markSize() + 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+
+  /** Four ticks round the picked mark or spot, so it is clear what the card is about. */
+  private crosshair(ctx: CanvasRenderingContext2D, tx: number, ty: number): void {
+    const { x, y } = this.toScreen(tx, ty);
+    const r = this.markSize() + 3;
+    for (const [style, width] of [
+      [color(MAP_MARK.ink), 4],
+      [color(MAP_MARK.name), 2],
+    ] as const) {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        ctx.moveTo(x + dx * r, y + dy * r);
+        ctx.lineTo(x + dx * (r + 6), y + dy * (r + 6));
+      }
+      ctx.stroke();
+    }
+    ctx.lineWidth = 1;
+  }
+
+  /** The names that fit, in dark ink with a paper edge so they read on any ground. */
+  private names(
+    ctx: CanvasRenderingContext2D,
+    drawn: readonly { tag: MapTag; x: number; y: number }[],
+    w: number,
+    h: number,
+  ): void {
+    const px = Math.round(NAME_PX * this.deps.settings.get().textScale);
+    ctx.font = `600 ${px}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    const seen = drawn.filter((d) => d.x >= 0 && d.y >= 0 && d.x <= w && d.y <= h);
+    for (const n of placeNames(seen, {
+      w,
+      h,
+      r: this.markSize() + 1,
+      line: px + 4,
+      measure: (s) => ctx.measureText(s).width,
+    })) {
+      const x = n.box.x + n.box.w / 2;
+      const y = n.box.y + n.box.h / 2;
+      ctx.strokeStyle = color(MAP_MARK.name);
+      ctx.strokeText(n.text, x, y);
+      ctx.fillStyle = color(MAP_MARK.ink);
+      ctx.fillText(n.text, x, y);
+    }
+    ctx.lineWidth = 1;
   }
 
   /** Cart track on a mine's sheet: a line crossed by sleepers. */
@@ -415,12 +772,12 @@ export class MapPane {
   /** Draws one mark. Each kind has its own shape, so none depends on color alone. */
   private mark(
     ctx: CanvasRenderingContext2D,
-    kind: PlaceView['kind'] | 'player' | 'note' | 'request' | 'ladder' | 'lift',
+    kind: PlaceView['kind'] | 'town' | 'player' | 'note' | 'request' | 'ladder' | 'lift',
     tx: number,
     ty: number,
   ): void {
     const { x, y } = this.toScreen(tx, ty);
-    const r = Math.max(4, Math.round(this.scale * 1.4));
+    const r = this.markSize();
     const ink = color(MAP_MARK.ink);
     ctx.lineWidth = 1;
     ctx.strokeStyle = ink;
@@ -445,6 +802,16 @@ export class MapPane {
       ctx.lineTo(x + r, y + r);
       ctx.lineTo(x, y + r / 2);
       ctx.lineTo(x - r, y + r);
+    } else if (kind === 'town') {
+      // A house: walls and a roof.
+      ctx.fillStyle = color(MAP_MARK.landmark);
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x + r * 0.7, y);
+      ctx.lineTo(x + r * 0.7, y + r);
+      ctx.lineTo(x - r * 0.7, y + r);
+      ctx.lineTo(x - r * 0.7, y);
+      ctx.lineTo(x - r, y);
     } else if (kind === 'landmark') {
       ctx.fillStyle = color(MAP_MARK.landmark);
       ctx.moveTo(x, y - r);
@@ -506,48 +873,6 @@ export class MapPane {
     ctx.lineWidth = 1;
   }
 
-  /** Taps a place label: centers on it and outlines it for a few seconds. A second tap clears it. */
-  private tapPlace(p: PlaceView): void {
-    const v = this.view;
-    if (!v) return;
-    if (this.highlight?.key === p.key) {
-      this.clearHighlight();
-      return;
-    }
-    const h = highlightOf(v, this.deps.ctx, p.key);
-    if (!h) {
-      this.centerOn(p, true);
-      return;
-    }
-    this.highlight = h;
-    if (this.highlightTimer) clearTimeout(this.highlightTimer);
-    this.highlightTimer = setTimeout(() => this.clearHighlight(), HIGHLIGHT_MS);
-    this.centerOn(p, false);
-    this.fillSheet();
-    this.draw();
-  }
-
-  private clearHighlight(): void {
-    this.highlight = null;
-    if (this.highlightTimer) clearTimeout(this.highlightTimer);
-    this.highlightTimer = null;
-    this.fillSheet();
-    if (this.root.isConnected) this.draw();
-  }
-
-  /** The line under the map for the tapped place, with the requests under way there. */
-  private fillSheet(): void {
-    this.sheet.textContent = '';
-    const h = this.highlight;
-    if (!h) return;
-    put(this.sheet, el('p', 'pow-map-highlight', fill(S.highlight, { place: h.name })));
-    if (h.requests.length > 0)
-      put(
-        this.sheet,
-        el('p', 'pow-part-hint', fill(S.highlightFor, { titles: h.requests.join(', ') })),
-      );
-  }
-
   // ---- Text ----
 
   private fillText(v: MapView): void {
@@ -555,30 +880,17 @@ export class MapPane {
       ? v.sheet.label
       : fill(S.regionLine, { region: v.regionName, pct: v.percent }) +
         (v.tides ? ` ${v.tides}` : '');
-    const sig = JSON.stringify([
-      v.sheet?.label,
-      v.sheet?.ways,
-      v.places,
-      v.marks,
-      v.stones,
-      v.notes,
-      v.player && 1,
-    ]);
+    const off = this.off();
+    const sig = JSON.stringify([v.sheet?.label, v.sheet?.ways, this.tags, v.stones, [...off]]);
     if (sig === this.listSig) return;
     this.listSig = sig;
+    this.fillKinds(off);
+    this.fillCard();
 
-    this.asked.textContent = '';
-    if (v.marks.length > 0) {
-      put(this.asked, el('h4', 'pow-part-section-title', S.requestMarks));
-      const ul = el('ul', 'pow-map-list');
-      for (const m of v.marks) {
-        const li = el('li', 'pow-map-note');
-        li.dataset.key = `asked-${m.placeId}`;
-        li.textContent = fill(S.requestMarkLine, { place: m.name, titles: m.requests.join(', ') });
-        ul.appendChild(li);
-      }
-      put(this.asked, ul);
-    }
+    const named = this.tags.filter((t) => t.requests.length > 0);
+    this.list(this.asked, S.requestMarks, named, (t) =>
+      this.line(t, `asked-${t.key}`, t.requests.join(', ')),
+    );
 
     this.stones.textContent = '';
     put(this.stones, el('h4', 'pow-part-section-title', S.stones));
@@ -586,108 +898,152 @@ export class MapPane {
     else {
       const ul = el('ul', 'pow-map-list');
       for (const st of v.stones) {
-        const li = el('li', 'pow-map-note');
-        const info = el('div', 'pow-map-place pow-map-stone');
-        put(
-          info,
+        const info = put(
+          el('div', 'pow-map-place pow-map-stone'),
           el('span', 'pow-map-place-name', st.name),
           el(
             'span',
             'pow-map-place-tag',
-            st.block ? S.blocked[st.block] : fill(S.attunedCost, { n: String(st.cost) }),
+            st.block ? S.blocked[st.block] : (st.regionName ?? S.attuned),
           ),
-          ...(st.regionName ? [el('span', 'pow-map-place-tag', st.regionName)] : []),
         );
-        const go = el('button', 'pow-button pow-map-travel', S.travel);
-        go.type = 'button';
-        go.dataset.key = st.region ? `travel-${st.region}-${st.id}` : `travel-${st.id}`;
-        go.disabled = st.block !== null;
-        go.setAttribute('aria-label', fill(S.travelTo, { name: st.name }));
-        go.addEventListener('click', () => this.deps.travel(st.id, st.region));
-        put(li, info, go);
-        ul.appendChild(li);
+        ul.appendChild(put(el('li', 'pow-map-row'), info, this.travelButton(st)));
       }
       put(this.stones, ul);
     }
 
-    this.places.textContent = '';
     if (v.sheet) {
       // On a mine sheet the list is the level's ways, not the places above ground.
+      this.places.textContent = '';
       put(this.places, el('h4', 'pow-part-section-title', MINE_STRINGS.ways));
       const ul = el('ul', 'pow-map-list');
       for (const way of v.sheet.ways) {
-        const li = el('li');
-        const b = el('button', 'pow-map-place');
-        b.type = 'button';
-        b.dataset.key = `way-${way.x}-${way.y}`;
+        const b = button('', `way-${way.x}-${way.y}`, () => this.centerOn(way, true));
+        b.className = 'pow-map-place';
         put(b, el('span', 'pow-map-place-name', way.text));
-        b.addEventListener('click', () => this.centerOn(way, true));
-        li.appendChild(b);
-        ul.appendChild(li);
+        ul.appendChild(put(el('li'), b));
       }
       put(this.places, ul);
-    } else put(this.places, el('h4', 'pow-part-section-title', S.places));
-    if (v.sheet) {
-      // Nothing more: the ways are listed above.
-    } else if (v.places.length === 0) put(this.places, emptyState(S.placesNone));
-    else {
-      const ul = el('ul', 'pow-map-list');
-      for (const p of v.places) {
-        const li = el('li');
-        const b = el('button', 'pow-map-place');
-        b.type = 'button';
-        b.dataset.key = `place-${p.key}`;
-        put(
-          b,
-          el('span', 'pow-map-place-name', p.name),
-          el('span', 'pow-map-place-tag', p.kind === 'rumor' ? S.heard : S.seen),
-        );
-        b.addEventListener('click', () => (p.placeId ? this.tapPlace(p) : this.centerOn(p, true)));
-        li.appendChild(b);
-        ul.appendChild(li);
-      }
-      put(this.places, ul);
-      if (v.places.some((p) => p.kind === 'rumor'))
+    } else {
+      const places = this.tags.filter((t) => t.kind !== 'note' && t.kind !== 'ask');
+      this.list(this.places, S.places, places, (t) => this.line(t, t.key));
+      if (places.length === 0) put(this.places, emptyState(S.placesNone));
+      if (places.some((t) => t.kind === 'rumor'))
         put(this.places, el('p', 'pow-part-hint', S.heardHint));
     }
 
-    this.notes.textContent = '';
-    put(this.notes, el('h4', 'pow-part-section-title', S.notes));
-    if (v.notes.length === 0) put(this.notes, emptyState(S.notesNone));
-    else {
-      const ul = el('ul', 'pow-map-list');
-      for (const n of v.notes) {
-        const li = el('li', 'pow-map-note');
-        const go = el('button', 'pow-map-place');
-        go.type = 'button';
-        go.dataset.key = `note-${n.id}`;
-        put(
-          go,
-          el('span', 'pow-map-place-name', n.text),
-          el('span', 'pow-map-place-tag', fill(S.noteAt, { x: n.x, y: n.y })),
-        );
-        go.addEventListener('click', () => this.centerOn(n, true));
-        const del = el('button', 'pow-button pow-map-del', 'x');
-        del.type = 'button';
-        del.dataset.key = `note-del-${n.id}`;
-        del.setAttribute('aria-label', fill(S.noteRemove, { text: n.text }));
-        del.addEventListener('click', () => this.deps.send({ type: 'noteRemove', id: n.id }));
-        put(li, go, del);
-        ul.appendChild(li);
-      }
-      put(this.notes, ul);
-    }
+    const notes = this.tags.filter((t) => t.note !== null);
+    this.list(this.notes, S.notes, notes, (t) => {
+      const li = this.line(t, `note-${t.note}`);
+      li.classList.add('pow-map-note');
+      const del = button(
+        'x',
+        `note-del-${t.note}`,
+        () => this.deps.send({ type: 'noteRemove', id: t.note! }),
+        'pow-button pow-map-del',
+      );
+      del.setAttribute('aria-label', fill(S.noteRemove, { text: t.name }));
+      return put(li, del);
+    });
   }
 
-  private addNote(): void {
-    const v = this.view;
-    const text = cleanNoteText(this.input.value);
-    if (!v?.player || text === null) return;
-    if (v.notes.length >= MAP_BALANCE.notes.max) {
-      this.status.textContent = S.noteFull;
-      return;
-    }
-    this.deps.send({ type: 'noteAdd', x: v.player.x, y: v.player.y, text });
-    this.input.value = '';
+  /** A titled list, or nothing at all when it would be empty. */
+  private list(
+    box: HTMLElement,
+    title: string,
+    tags: readonly MapTag[],
+    line: (t: MapTag) => HTMLElement,
+  ): void {
+    box.textContent = '';
+    if (tags.length === 0) return;
+    const ul = el('ul', 'pow-map-list');
+    for (const t of tags) ul.appendChild(line(t));
+    put(box, el('h4', 'pow-part-section-title', title), ul);
   }
+
+  /** One marked thing: its name, what it is or `sub`, and how far. A tap shows it on the map. */
+  private line(t: MapTag, key: string, sub?: string): HTMLElement {
+    const b = button('', key.startsWith('note-') ? key : `list-${key}`, () => {
+      this.picked = null;
+      this.pick({ key: t.key }, true);
+      this.canvas.scrollIntoView?.({ block: 'nearest' });
+    });
+    b.className = 'pow-map-place';
+    put(
+      b,
+      t.glyph ? glyphIcon(t.glyph) : null,
+      put(
+        el('span', 'pow-map-line'),
+        el('span', 'pow-map-place-name', t.name),
+        el('span', 'pow-map-place-tag', sub ?? S.kindOne[t.kind]),
+      ),
+      el('span', 'pow-map-place-tag pow-map-far', t.away),
+    );
+    return put(el('li', 'pow-map-row'), b);
+  }
+
+  /** The buttons that switch kinds of mark on and off, for the kinds there are. */
+  private fillKinds(off: ReadonlySet<string>): void {
+    this.kinds.textContent = '';
+    const have = (k: TagKind): number =>
+      this.tags.filter((t) => t.kind === k || (k === 'ask' && t.requests.length > 0)).length;
+    const row = el('div', 'pow-chipbar');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', S.kindsLabel);
+    for (const k of TAG_KINDS) {
+      const n = have(k);
+      if (n === 0) continue;
+      const b = button(
+        `${S.kinds[k]} ${n}`,
+        `map-kind-${k}`,
+        () => {
+          const next = new Set([...this.off()].filter((x) => x !== ''));
+          if (next.has(k)) next.delete(k);
+          else next.add(k);
+          setView(this.deps.settings, 'mapOff', [...next].join(','));
+          if (this.view) this.fillText(this.view);
+          this.draw();
+        },
+        'pow-chipbtn',
+      );
+      b.setAttribute('aria-pressed', String(!off.has(k)));
+      row.appendChild(b);
+    }
+    if (row.childElementCount > 0) put(this.kinds, row);
+  }
+
+  /** Leaves a tag on the picked spot, or where the player stands. Returns false if it cannot. */
+  private addNote(raw: string): boolean {
+    const v = this.view;
+    const text = cleanNoteText(raw);
+    if (!v?.player || text === null) return false;
+    const { state } = this.deps.read();
+    if (state.map.notes.length >= MAP_BALANCE.notes.max) {
+      this.status.textContent = S.noteFull;
+      return false;
+    }
+    const p = this.picked;
+    const at = p && !('key' in p) ? p : v.player;
+    this.deps.send({ type: 'noteAdd', x: at.x, y: at.y, text });
+    this.picked = null;
+    this.fillCard();
+    this.draw();
+    return true;
+  }
+}
+
+/** A ready-made tag's picture for the page, in the text color. Decorative. */
+function glyphIcon(g: TagGlyph): HTMLElement {
+  const c = el('canvas', 'pow-map-glyph');
+  c.width = g.length;
+  c.height = g.length;
+  c.setAttribute('aria-hidden', 'true');
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = color(MAP_MARK.ink);
+    g.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) if (row[x] === '#') ctx.fillRect(x, y, 1, 1);
+    });
+  }
+  return c;
 }

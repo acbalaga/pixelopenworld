@@ -1,13 +1,17 @@
 import { ACTIVITIES } from '../../content/automation/activities';
 import { AUTOMATION as A, WORKERS as W } from '../../content/balance/automation';
 import { ROUTINES_STRINGS as R } from '../../content/strings/routines';
+import { RECIPES } from '../../content/items/recipes';
+import { SKILLS } from '../../content/skills';
+import { TAMEABLES } from '../../content/taming';
 import { CLAIMS } from '../../content/world/claims';
 import { CLAIM_STRINGS } from '../../content/strings/claims';
 import { proofOf, recOf } from '../../sim/automation/rate';
-import { ratePct, whyNotRoutine, type Refusal } from '../../sim/automation/routine';
+import { placesUsed, ratePct, whyNotRoutine, type Refusal } from '../../sim/automation/routine';
 import { capTicks } from '../../sim/settle';
-import { upgradeCost, workerSlots } from '../../sim/automation/workers';
-import { dayIndex } from '../../sim/time';
+import { upgradeCost, workerCanDo, workerOf, workerSlots } from '../../sim/automation/workers';
+import type { Routine, Worker } from '../../sim/automationState';
+import { DAY_TICKS, dayIndex } from '../../sim/time';
 import { claimAt } from '../../sim/automation/crate';
 import { held, storeOf } from '../../sim/automation/places';
 import { stationOf } from '../../sim/crafting';
@@ -16,12 +20,18 @@ import { pointsOf } from '../../sim/skills';
 import { itemName } from './recipeModel';
 import type { SimState } from '../../sim/state';
 
-/** The name of an activity in words: the last part of its key. */
+/** The name of an activity's subject in words: the item a recipe makes, or the kind of node. */
 export function activityLabel(key: string): string {
+  const makes = key.startsWith('craft:') ? RECIPES[key.slice(6)]?.result : undefined;
+  if (makes) return itemName(makes);
   const last = key.split(/[:.]/).pop() ?? key;
   const text = last.replace(/_/g, ' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** The whole job in words: "Gather: Copper vein". */
+export const jobLabel = (key: string): string =>
+  (R.jobs[key.split(':')[0]!] ?? '{what}').replace('{what}', activityLabel(key));
 
 export interface WorkerCard {
   id: number;
@@ -29,16 +39,68 @@ export interface WorkerCard {
   kind: string;
   level: string;
   clerk: boolean;
-  routine: null | { id: number; what: string; where: string; perHour: string; status: string };
+  routine: null | {
+    id: number;
+    what: string;
+    where: string;
+    perHour: string;
+    status: string;
+    /** How to get it going again, or null. */
+    fix: string | null;
+    /** What a claim's crate holds, in words, or null. */
+    holds: string | null;
+  };
   paid: string;
-  canPay: boolean;
-  upgrade: string | null;
+  /** The wage button: how many days it buys now, or why it buys none. Null for no wages. */
+  pay: { days: number; label: string; why: string | null } | null;
+  upgrade: { cost: string; can: boolean } | null;
+  /** The worker stands idle for want of something the player can do. */
+  stuck: boolean;
+  /** A worker that can be sent back: a companion with no work. */
+  canLeave: boolean;
 }
 
+/** A place in words: a claim by the name it is sold under, or the part of the homestead. */
 const where = (place: string): string =>
-  place.startsWith('claim:')
-    ? (CLAIMS[place.slice(6)]?.id ?? place)
-    : place.replace(/^homestead:/, '');
+  place.startsWith('claim:') ? claimName(place.slice(6)) : (R.places[place] ?? place);
+
+/** In-game days as real hours, for wages. */
+const dayHours = DAY_TICKS / A.hourTicks;
+
+/** The coin and days a tap on Pay would come to: as far ahead as allowed, or as the purse goes. */
+function payOf(state: SimState, who: number, w: Worker): WorkerCard['pay'] {
+  if (w.kind !== 'hand' || w.role === 'clerk') return null;
+  const wage = W.wage.hand;
+  const left = Math.max(0, w.paidDay - dayIndex(state.worldTick) + 1);
+  const room = W.wage.daysAhead - left;
+  const coin = getComp(state.entities, who, 'avatar')?.coin ?? 0;
+  const days = Math.max(0, Math.min(room, Math.floor(coin / wage)));
+  const shown = Math.max(1, days);
+  const label = (shown === 1 ? R.payDay : R.pay)
+    .replace('{n}', String(shown))
+    .replace('{coin}', String(shown * wage));
+  const why = room <= 0 ? R.payFull : days < 1 ? R.payShort.replace('{coin}', String(wage)) : null;
+  return { days, label, why };
+}
+
+/** What gets a stopped worker going again, in words, or null while nothing is wrong. */
+function fixOf(r: Routine): string | null {
+  const claim = r.place.startsWith('claim:');
+  const say = (t: string, what = ''): string =>
+    t.replace('{what}', what).replace('{place}', where(r.place));
+  switch (r.state) {
+    case 'waitingInputs':
+      return say(claim ? R.fix.crate : R.fix.store, reasonText(r.reason));
+    case 'noFuel':
+      return say(claim ? R.fix.crate : R.fix.store, itemName(W.golem.fuelItem));
+    case 'storageFull':
+      return say(claim ? R.fix.crateFull : R.fix.storeFull);
+    case 'unpaid':
+      return R.fix.pay;
+    default:
+      return null;
+  }
+}
 
 export interface RoutinesView {
   slots: string;
@@ -50,6 +112,8 @@ export interface RoutinesView {
   /** The crate of the claim the avatar stands in (POW-M7-20), or null outside every claim. */
   crate: CrateView | null;
   cards: WorkerCard[];
+  /** Companions in the stable that could be put to work (POW-M8-29). */
+  idle: { id: number; name: string; note: string }[];
 }
 
 export interface CrateView {
@@ -131,6 +195,28 @@ export function golemOf(state: SimState, who: number): RoutinesView['golem'] {
 const listText = (xs: readonly string[]): string =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 
+/** What is in a claim's crate, in a few words, or null for another place or an empty crate. */
+function holdsOf(state: SimState, who: number, place: string): string | null {
+  if (!place.startsWith('claim:')) return null;
+  const sums = new Map<string, number>();
+  for (const s of storeOf(state, who, place) ?? [])
+    if (s) sums.set(s.item, (sums.get(s.item) ?? 0) + s.qty);
+  if (sums.size === 0) return null;
+  const list = [...sums].map(([item, qty]) => stackLabel({ item, qty })).join(', ');
+  return R.crateHolds.replace('{list}', list);
+}
+
+/** Companions that can gather, are not out, and are not at work yet. */
+export function idleCompanions(state: SimState): RoutinesView['idle'] {
+  return state.taming.owned.flatMap((c) => {
+    const def = TAMEABLES[c.kind];
+    if (!def?.roles.includes('gather') || state.taming.active === c.id) return [];
+    if (state.automation.workers.some((w) => w.companion === c.id)) return [];
+    const what = (def.gathers ?? []).map((g) => (SKILLS[`skill.${g}`]?.name ?? g).toLowerCase());
+    return [{ id: c.id, name: c.name, note: R.enlistNote.replace('{what}', listText(what)) }];
+  });
+}
+
 /** What the tab shows: one card per worker. Pure. `awayMs` is the last time away this session. */
 export function routinesView(
   state: SimState,
@@ -151,10 +237,13 @@ export function routinesView(
         where: where(r.place),
         perHour: R.perHour.replace('{n}', String(per)),
         status: stat.replace('{why}', reasonText(r.reason)),
+        fix: fixOf(r),
+        holds: holdsOf(state, who, r.place),
       };
     }
     const left = w.paidDay - today + 1;
     const cost = upgradeCost(w);
+    const pay = payOf(state, who, w);
     return {
       id: w.id,
       name: w.name,
@@ -162,24 +251,43 @@ export function routinesView(
       level: R.level.replace('{n}', String(w.level)),
       clerk: w.role === 'clerk',
       routine,
-      paid: w.kind !== 'hand' ? '' : left > 0 ? R.paidTo.replace('{n}', String(left)) : R.unpaidNow,
-      canPay: w.kind === 'hand' && w.role !== 'clerk',
+      paid:
+        pay === null
+          ? ''
+          : left > 0
+            ? R.paidTo.replace('{h}', hoursText(left * dayHours))
+            : R.unpaidNow,
+      pay,
       upgrade: cost
-        ? cost.coin !== undefined
-          ? `${cost.coin} coin`
-          : `${cost.qty} ${cost.item?.replace(/^item\./, '').replace(/_/g, ' ')}`
+        ? {
+            cost:
+              cost.coin !== undefined
+                ? `${cost.coin} coin`
+                : `${cost.qty} ${itemName(cost.item ?? '')}`,
+            can:
+              cost.coin !== undefined
+                ? (getComp(state.entities, who, 'avatar')?.coin ?? 0) >= cost.coin
+                : held(getComp(state.entities, who, 'inventory')?.slots ?? [], cost.item ?? '') >=
+                  (cost.qty ?? 0),
+          }
         : null,
+      stuck: r !== null && fixOf(r) !== null,
+      canLeave: w.kind === 'companion' && r === null,
     };
   });
+  // Whoever needs the player comes first, then those at work, then the ones waiting.
+  const rank = (c: WorkerCard): number => (c.stuck ? 0 : c.clerk ? 3 : c.routine ? 2 : 1);
+  cards.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
   return {
     slots: R.slots
-      .replace('{used}', String(au.routines.filter((r) => r.activity !== 'sell').length))
+      .replace('{used}', String(placesUsed(state)))
       .replace('{total}', String(workerSlots(state, who))),
     cap: R.capNote.replace('{h}', String(capTicks(state) / A.hourTicks)),
     capBar: capBarOf(capTicks(state) / A.hourTicks, awayMs),
     golem: golemOf(state, who),
     crate: crateOf(state, who),
     cards,
+    idle: idleCompanions(state),
   };
 }
 
@@ -191,34 +299,69 @@ export interface Choice {
   places: { place: string; label: string }[];
 }
 
+/** The most jobs the "Not yet" list names: the nearest to being ready. */
+const NOT_YET = 12;
+
 const missingText = (state: SimState, why: Refusal, key: string): string => {
   const base: string = R.why[why];
   if (why !== 'proof') return base;
-  const need = Math.max(0, (ACTIVITIES[key]?.proof.count ?? 0) - proofOf(state, key));
-  return base.replace('{n}', String(need));
+  return base.replace('{n}', String(proofLeft(state, key)));
 };
+const proofLeft = (state: SimState, key: string): number =>
+  Math.max(0, (ACTIVITIES[key]?.proof.count ?? 0) - proofOf(state, key));
 
-/** Every activity a worker could be offered, with what stops it. Places are those it could go to. */
+/**
+ * The work this worker could be given: what is ready first, by name, then what is not, nearest
+ * first, with what stops it (POW-M8-29). A job no player has begun by hand is left out: with every
+ * recipe in the game listed, the ready ones could not be found.
+ */
 export function choicesFor(state: SimState, who: number, workerId: number): Choice[] {
-  const out: Choice[] = [];
+  const ready: Choice[] = [];
+  const later: { c: Choice; left: number }[] = [];
   for (const def of Object.values(ACTIVITIES)) {
     const places: Choice['places'] = [];
     if (def.place === 'claim')
       for (const id of Object.keys(state.automation.claims))
         places.push({ place: `claim:${id}`, label: where(`claim:${id}`) });
     else places.push({ place: def.place, label: where(def.place) });
-    const fits = places.filter(
-      (p) => whyNotRoutine(state, who, def.key, workerId, p.place) === null,
-    );
-    let missing: string | null = null;
-    if (fits.length === 0) {
-      const first = places[0]?.place ?? '';
-      const why = whyNotRoutine(state, who, def.key, workerId, first) ?? 'place';
-      // A worker that cannot do it at all is not offered it.
-      if (why === 'worker' || why === 'activity' || why === 'rank') continue;
-      missing = missingText(state, why, def.key);
+    const why = (p: string): Refusal | null => whyNotRoutine(state, who, def.key, workerId, p);
+    const fits = places.filter((p) => why(p.place) === null);
+    const label = jobLabel(def.key);
+    if (fits.length > 0) {
+      ready.push({ activity: def.key, label, missing: null, places: fits });
+      continue;
     }
-    out.push({ activity: def.key, label: activityLabel(def.key), missing, places: fits });
+    // The refusal nearest to a yes speaks: another claim may be the one that does not fit.
+    const no = places.map((p) => why(p.place)).find((w) => w && w !== 'place') ?? 'place';
+    // A worker that cannot do it at all is not offered it, and a low rank is said by skill.
+    if (no === 'worker' || no === 'activity' || no === 'rank') continue;
+    if (no === 'proof' && proofOf(state, def.key) === 0) continue;
+    const c = { activity: def.key, label, missing: missingText(state, no, def.key), places: [] };
+    later.push({ c, left: no === 'proof' ? proofLeft(state, def.key) : 0 });
   }
-  return out;
+  ready.sort((a, b) => a.label.localeCompare(b.label));
+  later.sort((a, b) => a.left - b.left || a.c.label.localeCompare(b.c.label));
+  return [...ready, ...later.slice(0, NOT_YET).map((x) => x.c)];
+}
+
+/** Skills begun but not yet at the rank that opens Routines, nearest first, in words. */
+export function rankGaps(state: SimState, who: number, workerId: number): string[] {
+  const w = workerOf(state, workerId);
+  if (!w) return [];
+  const need = A.tiers[0]!.from;
+  const skills = new Set(
+    Object.values(ACTIVITIES)
+      .filter((d) => d.key !== 'sell' && workerCanDo(state, w, d.key))
+      .map((d) => d.skill),
+  );
+  return [...skills]
+    .map((id) => ({ id, have: pointsOf(state, who, id) }))
+    .filter((s) => s.have > 0 && s.have < need)
+    .sort((a, b) => b.have - a.have)
+    .map((s) =>
+      R.rankOf
+        .replace('{skill}', SKILLS[s.id]?.name ?? s.id)
+        .replace('{have}', String(s.have))
+        .replace('{need}', String(need)),
+    );
 }

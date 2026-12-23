@@ -4,7 +4,13 @@ import { RECIPES } from '../../src/content/items/recipes';
 import { TRIALS } from '../../src/content/skills';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { createDemoState } from '../../src/sim/state';
-import { finished, knownRecipes, underWay } from '../../src/ui/menu/journalModel';
+import {
+  finished,
+  knownRecipes,
+  nextStep,
+  recipeSheetView,
+  underWay,
+} from '../../src/ui/menu/journalModel';
 
 function world() {
   const s = createDemoState(5, 0, 'slice');
@@ -78,5 +84,34 @@ describe('the Chronicle journal model', () => {
     expect(g[0]!.rows[0]!.ingredients).toMatch(/^\d+ \S/);
     inv.recipes = [];
     expect(knownRecipes(s, me)).toEqual([]);
+  });
+
+  it('a request says its next step, on the way furthest along (POW-M8-29)', () => {
+    const step = (text: string, status: string) => ({ text, status });
+    const view = (ways: ReturnType<typeof step>[][]) =>
+      ({ giver: 'For Wren', ways: ways.map((steps) => ({ steps })) }) as never;
+    expect(
+      nextStep(view([[step('Find it', '0 of 1')], [step('Ask', 'Done'), step('Pay', '')]])),
+    ).toEqual({ text: 'Pay', status: '' });
+    expect(nextStep(view([[step('Ask', 'Done')]]))).toEqual({ text: 'For Wren', status: '' });
+  });
+
+  it('a recipe says what the Bag holds of each thing it takes, and never opens an unknown one', () => {
+    const { s, me, inv } = world();
+    const r = Object.values(RECIPES).find(
+      (x) => x.craft === 'cooking' && x.ingredients.length > 1,
+    )!;
+    expect(recipeSheetView(s, me, r.id)).toBeNull();
+    inv.recipes = [r.id];
+    inv.slots.fill(null);
+    r.ingredients.forEach((g, i) => (inv.slots[i] = { item: g.item, qty: g.qty }));
+    const row = () => knownRecipes(s, me)[0]!.rows[0]!;
+    expect(row().can).toBe(true);
+    expect(recipeSheetView(s, me, r.id)!.needs.map((n) => [n.have, n.need])).toEqual(
+      r.ingredients.map((g) => [g.qty, g.qty]),
+    );
+    inv.slots[0] = null;
+    expect(row().can).toBe(false);
+    expect(recipeSheetView(s, me, r.id)).toMatchObject({ can: false, needs: [{ have: 0 }, {}] });
   });
 });

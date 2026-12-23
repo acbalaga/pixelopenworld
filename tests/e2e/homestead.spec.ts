@@ -28,6 +28,7 @@ test('the land is built out and the Chronicle lists it, with a build button that
   await shot(page, 'm6-08-homestead-land');
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="chronicle"]').click();
+  await page.locator('[data-key="page-home"]').click();
   const hs = page.locator('.pow-homestead');
   await expect(hs).toBeVisible();
   await hs.scrollIntoViewIfNeeded();

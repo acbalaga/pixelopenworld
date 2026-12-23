@@ -133,21 +133,21 @@ Presented in-fiction as the game's system window (the player is "in a VR game").
 
 **One structure, two sizes (D35).** Every device sees the same Menu: a slim header, the tab's content, and the tab bar at the bottom.
 
-- **Phone, and a tablet held upright.** The sheet fills the screen inside the safe areas. The header is one 44 px row: the grip in the middle and a square close button (an X glyph, labelled "Close menu") on the right. The word "Menu" is for screen readers only; the tab's own header names what is open. The tab bar sits above the home indicator, never under it. A tablet that turns switches between the two sizes at once (owner, 2026-12-05).
+- **Phone, and a tablet held upright.** The sheet fills the screen inside the safe areas. The header is one 44 px row: the grip in the middle and a square close button (an X glyph, labelled "Close menu") on the right. The word "Menu" is for screen readers only; the open tab's name stands at the left of that row (POW-M8-29). The tab bar sits above the home indicator, never under it. A tablet that turns switches between the two sizes at once (owner, 2026-12-05).
 - **Desktop, and a tablet held sideways.** The same sheet as a centered card, at most 40rem wide and 52rem tall (90% of the window when smaller), over a dimmed world. A click outside the card closes it, as Escape does.
 - **Tab bar.** Every enabled tab fits in one row with its icon and its full label at any width from 320 CSS px. Labels shrink to fit (down to 10 px) rather than clip; the text setting does not grow them past the cell. The open tab is filled gold, and a 2 px bar marks it for colorblind presets.
 - Lists inside tabs use the Row part (48 px). Calendar and similar read-outs are compact two-column rows, not one paragraph per line.
 
-| Tab       | Contents                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------- |
-| Character | Avatar, gear, worn Paths, Forms, pools, loadouts                                                            |
-| Skills    | Awakened skills by family, rank, next Trial hint, techniques                                                |
-| Bag       | Inventory grid, filters, quick-use slots                                                                    |
-| Map       | World map with fog, Waystones, player notes, rumor marks                                                    |
-| Chronicle | Requests and Trials under way and finished, known recipes, bestiary, fish, fragments as found, Theory Board |
-| Social    | Friends, party finder, guild, rankings, mail, full chat log                                                 |
-| Routines  | Workers, assignments, offline cap, Tactics editor                                                           |
-| System    | Settings, save status and export, calendar, help, **Log Out**                                               |
+| Tab       | Contents                                                                 |
+| --------- | ------------------------------------------------------------------------ |
+| Character | Avatar, gear and its sheets, Power and Defense, worn Paths, Forms, pools |
+| Skills    | The four action buttons, Trials that wait, awakened skills, techniques   |
+| Bag       | Inventory grid by kind, filters with counts, Tidy, quick-use slots       |
+| Map       | World map with fog and names, Waystones, player tags, rumor marks        |
+| Chronicle | Pages: Requests, Recipes, Creatures, People, Home, Fair, Story           |
+| Social    | Friends, party finder, guild, rankings, mail, full chat log              |
+| Routines  | Who needs you, workers, Tactics, Patrol, offline cap                     |
+| System    | Settings, save status and export, calendar, help, **Log Out**            |
 
 Tabs whose system does not exist yet are hidden, not greyed out. The tab bar shows a 16 px icon and a short label for each tab, and a badge dot when something new is inside.
 
@@ -171,7 +171,13 @@ The game does not pause when the Menu is open in the open world (it is an online
 - The Menu reopens on the last tab and scroll position.
 - Gear, technique and loadout changes made in the Menu show at once on the doll and the HUD behind the sheet.
 
-**Character tab layout.** The doll at the center, drawn at 2x, with its gear slots around it (head, body, legs, main, off, two trinkets later). Under it, the three pools with their numbers, then worn Paths as chips, then the two loadouts side by side.
+**Character tab layout.** The doll at the center, drawn at 2x, with its gear slots around it (head, body, legs, main, off, two trinkets later). Under it, the three pools with their numbers, then worn Paths. A tap on a slot opens its sheet with what is worn and what in the bag fits, each compared with it (POW-M8-29).
+
+**What a tab puts first (POW-M8-29).** The thing that needs the player, then the common job, then the rest. A list that grows long gets chips with counts, not a longer scroll. A line in a list says what to do next. A button that cannot act says why, and a change keeps itself, so no tab has a Save button. How a tab is arranged is remembered on the device.
+
+**The map's labels.** Names are drawn on the picture, towns and request places first, and one that would cover another is left out until the player zooms in. A mark opens a card with how far and which way. A place the player is asked to find is never named.
+
+**Skills tab layout.** The four action buttons in use at the top, as the HUD shows them. A tap on one lists the known techniques, those usable now first.
 
 **Crafting station.** A fixed tray of four ingredient cells with Craft beside it at the top, then one list at a time under a switch (Recipes, Bag, and Repair at the anvil). The tray and Craft never scroll away. The Bag list shows only things that can be ingredients.
 

@@ -388,6 +388,15 @@ function runCompanion(
   if (!target) return false;
   if (c.op === 'out') {
     if (tm.active === target.id) return false;
+    // One body: a companion on a Routine stays at it, and one only signed up for work leaves the
+    // list of workers to come along (POW-M8-29).
+    const au = state.automation;
+    const w = au.workers.find((x) => x.companion === target.id);
+    if (w && au.routines.some((r) => r.worker === w.id)) {
+      emit(state.events, { type: 'tameDenied', who, kind: target.kind, why: 'atWork' });
+      return false;
+    }
+    if (w) au.workers = au.workers.filter((x) => x !== w);
     if (tm.active >= 0) {
       setMounted(state, who, false);
       emit(state.events, { type: 'companionOut', who, companion: tm.active, out: false });

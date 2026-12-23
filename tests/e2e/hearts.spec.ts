@@ -35,6 +35,7 @@ test('Brin at two hearts tells a scene, takes a gift, and the Hearts page lists 
   await talk.locator('.pow-close').click();
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="chronicle"]').click();
+  await page.locator('[data-key="page-people"]').click();
   await expect(page.locator('.pow-hearts')).toContainText('At 3 hearts');
   await page.locator('.pow-hearts').scrollIntoViewIfNeeded();
   await shot(page, 'm6-09-hearts-page');

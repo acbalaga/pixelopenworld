@@ -8,13 +8,16 @@ import { findNpc } from '../../content/registry';
 import { ITEMS } from '../../content/items';
 import { RECIPES } from '../../content/items/recipes';
 import type { Craft } from '../../content/items/stations';
+import type { RecipeDef } from '../../content/items/types';
+import { ITEM_STRINGS } from '../../content/strings/items';
+import { REQUEST_STRINGS as RS } from '../../content/strings/requests';
 import { SKILLS, TRIALS } from '../../content/skills';
 import { fill, TRIAL_STRINGS } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { requestLog, type RequestView } from '../../sim/requestLog';
 import type { SimState } from '../../sim/state';
 import { trialLog, type TrialLogRow } from './model';
-import { ingredientLine, recipeName } from './recipeModel';
+import { ingredientLine, itemName, recipeName } from './recipeModel';
 
 export const CRAFT_ORDER: readonly Craft[] = [
   'cooking',
@@ -104,6 +107,8 @@ export interface RecipeRow {
   ingredients: string;
   /** The icon of what it makes, or null for an enchant. */
   icon: string | null;
+  /** The Bag holds everything it takes (POW-M8-29). */
+  can: boolean;
 }
 
 export interface RecipeGroup {
@@ -115,6 +120,59 @@ export interface RecipeGroup {
    * unknown, shown as silhouettes. Unknown recipes are counted, never named.
    */
   tiers?: { label: string; rows: RecipeRow[]; unknown: number }[];
+}
+
+const inBag = (state: SimState, who: number, item: string): number =>
+  (state.entities.comps.inventory[who]?.slots ?? []).reduce(
+    (n, s) => n + (s?.item === item ? s.qty : 0),
+    0,
+  );
+
+/** True when the Bag holds all a recipe takes. An enchant also needs a piece to put it on. */
+const canMake = (state: SimState, who: number, r: RecipeDef): boolean =>
+  !r.enchant && r.ingredients.every((i) => inBag(state, who, i.item) >= i.qty);
+
+/** What a request asks for next: the first step not done of the way furthest along. */
+export function nextStep(r: RequestView): { text: string; status: string } {
+  const doneWord = RS['request.step.done'];
+  const left = r.ways
+    .map((w) => ({ w, done: w.steps.filter((s) => s.status === doneWord).length }))
+    .sort((a, b) => b.done - a.done)[0];
+  const step = left?.w.steps.find((s) => s.status !== doneWord);
+  return step ? { text: step.text, status: step.status } : { text: r.giver, status: '' };
+}
+
+export interface RecipeSheetView {
+  name: string;
+  desc: string;
+  icon: string | null;
+  where: string;
+  can: boolean;
+  needs: { name: string; icon: string | null; have: number; need: number; text: string }[];
+}
+
+/** One known recipe in full. Null for one the player does not know. */
+export function recipeSheetView(state: SimState, who: number, id: string): RecipeSheetView | null {
+  const r = RECIPES[id];
+  if (!r || !(state.entities.comps.inventory[who]?.recipes ?? []).includes(id)) return null;
+  const made = ITEMS[r.result];
+  return {
+    name: recipeName(r),
+    desc: made ? (ITEM_STRINGS[made.descKey] ?? '') : '',
+    icon: made?.icon ?? null,
+    where: fill(S.journal.madeAt, { station: S.craft.title[r.station] ?? r.station }),
+    can: canMake(state, who, r),
+    needs: r.ingredients.map((i) => {
+      const have = inBag(state, who, i.item);
+      return {
+        name: itemName(i.item),
+        icon: ITEMS[i.item]?.icon ?? null,
+        have,
+        need: i.qty,
+        text: fill(S.journal.haveOf, { have, need: i.qty }),
+      };
+    }),
+  };
 }
 
 /** The recipes the avatar knows, by craft in the fixed order. A craft with none is left out. */
@@ -129,6 +187,7 @@ export function knownRecipes(state: SimState, who: number): RecipeGroup[] {
         name: recipeName(r),
         ingredients: ingredientLine(r),
         icon: r.result ? (ITEMS[r.result]?.icon ?? null) : null,
+        can: canMake(state, who, r),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
     if (rows.length === 0) continue;
