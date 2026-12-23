@@ -101,7 +101,8 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type !== 'decor' &&
     def.type !== 'breakable' &&
     def.type !== 'beam' &&
-    def.type !== 'lens'
+    def.type !== 'lens' &&
+    def.type !== 'molten'
   )
     setComp(state.entities, id, 'interactable', { kind });
   return id;
@@ -194,6 +195,20 @@ function useDoor(state: SimState, who: EntityId, id: EntityId): void {
   const inv = getComp(state.entities, who, 'inventory');
   if (f && def?.opensFrom && !f.open) return useShortcut(state, who, id);
   if (f && def?.opensFor && !f.open) return useOathDoor(state, who, id, def.opensFor);
+  if (f && def?.shown && inv && !f.open) {
+    const { item, minQ } = def.shown;
+    const inHand = Object.values(inv.equipment).some((s) => s?.item === item && (s.q ?? 0) >= minQ);
+    if (!inHand && countItem(inv, item, minQ) === 0) {
+      emit(state.events, { type: 'doorLocked', id, who, key: item });
+      return;
+    }
+    f.open = true;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = false;
+    state.entities.comps.interactable[id] = null;
+    emit(state.events, { type: 'doorOpened', id, who });
+    return;
+  }
   if (!f || !def?.key || !inv || f.open) return;
   if (!removeItem(inv, def.key, 1)) {
     emit(state.events, { type: 'doorLocked', id, who, key: def.key });

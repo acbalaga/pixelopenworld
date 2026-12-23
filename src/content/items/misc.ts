@@ -10,6 +10,8 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.foreman_key', 'misc', { value: 0, stack: 1 }),
   item('item.mill_key', 'misc', { value: 0, stack: 1 }),
   item('item.root_key', 'misc', { value: 0, stack: 1 }),
+  // The gorge door's key (POW-M8-08 part B2a), found at the Switchyard's lost terminus.
+  item('item.gorge_key', 'misc', { value: 0, stack: 1 }),
   item('item.river_pebble', 'misc', { value: 1 }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),
@@ -62,6 +64,13 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     stack: 1,
     teaches: 'recipe.sword_iron',
     icon: 'icon.scroll_recipe',
+  }),
+  // The master smith's notes on the deepiron cuirass, in the Forge of Ash's niche (POW-M8-08 B2a).
+  item('item.scroll_cuirass_deepiron', 'misc', {
+    value: 160,
+    stack: 1,
+    teaches: 'recipe.cuirass_deepiron',
+    icon: 'icon.scroll_master_smith',
   }),
   item('item.whetstone', 'misc', { value: 8 }),
   // Gadgets (M3-14): the Use button does their one thing. Tinkering makes them.

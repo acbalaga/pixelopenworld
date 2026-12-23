@@ -17,6 +17,8 @@ export interface DungeonRoom extends Partial<MineLevel> {
   stamp: StampV2;
   /** Dark until a torch is lit here or the avatar carries a lantern. */
   dark?: true;
+  /** Hot: Stamina drains here, less with heat cloth worn (POW-M8-08 part B2a). */
+  hot?: true;
   /** Blocks of an unsolved puzzle go back to their start on entry. A room without it must have no soft lock. */
   reset?: true;
   /** Item ids of keys lying in this room (in chests or on the floor). The validator needs to know where keys are. */

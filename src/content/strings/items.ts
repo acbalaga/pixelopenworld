@@ -94,6 +94,9 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.mill_key.desc': 'A brass key green with damp, stamped with a wheel.',
   'item.root_key.name': 'Root Key',
   'item.root_key.desc': 'A knot of dried root, hard as iron and shaped like a key.',
+  'item.gorge_key.name': 'Gorge Key',
+  'item.gorge_key.desc':
+    'A long iron key on a railway tag. The tag reads: gorge door, keep locked.',
   'item.manual_hex.name': 'Crow-Black Book',
   'item.manual_hex.desc':
     'A small book bound in dark feathers. The first page says how to curse a thing.',
@@ -323,17 +326,21 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.furnace_koi.desc':
     'Gold and red like a forge mouth, and as old as the bathhouses. She rises once, on a winter dawn.',
   'item.fish_fog_trout.name': 'Fog Trout',
-  'item.fish_fog_trout.desc': 'Grey as the morning over the Hushbrook, and hard to see until it turns.',
+  'item.fish_fog_trout.desc':
+    'Grey as the morning over the Hushbrook, and hard to see until it turns.',
   'item.fish_grayling.name': 'Spotted Grayling',
   'item.fish_grayling.desc': 'A tall back fin dotted with black. It rises to flies in daylight.',
   'item.fish_glass_minnow.name': 'Glass Minnow',
   'item.fish_glass_minnow.desc': 'So clear you can count its bones. A fine bait.',
   'item.fish_root_carp.name': 'Root Carp',
-  'item.fish_root_carp.desc': 'Brown and whiskered, fat from grubbing among the drowned roots of the lake.',
+  'item.fish_root_carp.desc':
+    'Brown and whiskered, fat from grubbing among the drowned roots of the lake.',
   'item.fish_mossback.name': 'Mossback',
-  'item.fish_mossback.desc': 'Weed grows on its back as it does on a stone. It basks in the shallows by day.',
+  'item.fish_mossback.desc':
+    'Weed grows on its back as it does on a stone. It basks in the shallows by day.',
   'item.fish_lantern.name': 'Lantern Fish',
-  'item.fish_lantern.desc': 'A soft green light behind the eyes. It comes up to the surface after dark.',
+  'item.fish_lantern.desc':
+    'A soft green light behind the eyes. It comes up to the surface after dark.',
   'item.fish_shadow_pike.name': 'Shadow Pike',
   'item.fish_shadow_pike.desc': 'Long and dark, and it strikes from under the stilt huts at dusk.',
   'item.fogking.name': 'The Fogking',
@@ -574,6 +581,9 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.manual_hide.desc': 'Marks on the wall of a back passage. Read them to learn Hide.',
   'item.scroll_sword_iron.name': 'Recipe: Iron Sword',
   'item.scroll_sword_iron.desc': "A smith's notes on folding iron. Read it to learn the recipe.",
+  'item.scroll_cuirass_deepiron.name': 'Recipe: Deepiron Cuirass',
+  'item.scroll_cuirass_deepiron.desc':
+    "The master smith's own notes on shaping deepiron plate, left on the cold anvil. Read it to learn the recipe.",
   'item.potion_focus.name': 'Focus Draught',
   'item.potion_focus.desc': 'Cold on the tongue. The mind sharpens.',
   'item.potion_swift.name': 'Swiftness Potion',

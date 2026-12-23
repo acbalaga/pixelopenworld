@@ -43,4 +43,7 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   // The Switchyard: the timetable by the platform.
   sy_timetable:
     'Lamp green, the points lie straight. Lamp amber, they lie for the branch. Mind the buffers.',
+  // The Forge of Ash (POW-M8-08 part B2a): the key pattern chalked on the hearth board.
+  fa_key_pattern:
+    'The side key: three wards, a long bit, the bow round. Any smith of the second hammer can cut it here.',
 };

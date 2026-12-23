@@ -21,6 +21,8 @@ export const CALLOUT_STRINGS: Readonly<Record<string, string>> = {
   'callout.drowned_captain.slam': 'Capstan Swing',
   'callout.firedamp.ignite': 'Catch',
   'callout.clatterjaw.charge': 'Runaway',
+  'callout.slag_golem.charge': 'Slag Rush',
+  'callout.slag_golem.slam': 'Ingot Drop',
   'callout.mothwife.spark': 'Moth Glow',
   'callout.mothwife.dive': 'Wingfall',
   'callout.mother_gloom.spit': 'Web Spit',

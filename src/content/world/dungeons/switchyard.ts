@@ -277,6 +277,7 @@ const PARTS: FixtureDef[] = [
   }),
   chest(ID, 'sy_chest_terminus', {
     items: [
+      { item: 'item.gorge_key', qty: 1 },
       { item: 'item.deepiron_ingot', qty: 2 },
       { item: 'item.fire_opal', qty: 1 },
     ],

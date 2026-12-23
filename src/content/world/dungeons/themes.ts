@@ -28,7 +28,9 @@ export type FloorStyle =
   /** Trodden coal dust with iron tram plates laid down it (Number Nine). */
   | 'tramway'
   /** Riveted iron plate over ballast (the Switchyard). */
-  | 'ballast';
+  | 'ballast'
+  /** Fire brick in a running bond, worn hollow, splashed with slag (the Forge of Ash). */
+  | 'firebrick';
 
 /** What a wall is made of. */
 export type WallStyle =
@@ -56,7 +58,9 @@ export type WallStyle =
   /** Dark shale held up by timber sets, a post either side and a cap across (Number Nine). */
   | 'timber'
   /** Brick arches on iron ribs (the Switchyard). */
-  | 'arches';
+  | 'arches'
+  /** Black slag in rough courses with an iron band, the run glowing in its cracks (the Forge of Ash). */
+  | 'slag';
 
 /** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
 export interface ThemeKit {
@@ -805,6 +809,20 @@ const ROWS: readonly Row[] = [
     ['bolt', 'chain', 'oil'],
     33,
     0.15,
+  ],
+  // The Forge of Ash (POW-M8-08 part B2a): brick and slag, lit by its own running metal.
+  [
+    'forge',
+    'firebrick',
+    [32, 33, 34, 35],
+    FIRE,
+    'slag',
+    [0, 1, 16, 17],
+    FIRE,
+    kit('iron', 'iron', 'cart', 'arm'),
+    ['ash', 'rubble', 'bolt'],
+    21,
+    0.22,
   ],
 ];
 

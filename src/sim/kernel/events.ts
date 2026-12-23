@@ -269,6 +269,11 @@ export type SimEvent =
   | { type: 'firedampBlast'; id: number }
   /** A burnt-out firedamp pocket has filled again. */
   | { type: 'firedampRefilled'; id: number }
+  /** A molten flow crusted over (POW-M8-08 part B2a), by `tide` or a `valve`, and melting again. */
+  | { type: 'moltenQuenched'; id: number; by: 'tide' | 'valve' }
+  | { type: 'moltenMelted'; id: number }
+  /** The melt moved a unit off a flow to `to` (a tile) and burned it. */
+  | { type: 'moltenThrown'; id: number; who: number; to: { x: number; y: number } }
   /** A creature of living gas took an Ember hit as fuel (POW-M8-08 part B1). */
   | { type: 'gasFed'; id: number; amount: number }
   /** A rail charger crashed into a buffer (POW-M8-08 part B1). */

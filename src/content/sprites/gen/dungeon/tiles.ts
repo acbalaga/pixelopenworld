@@ -56,6 +56,20 @@ const blade = (im: Img, x: number, y: number, a: Tones4): void => {
 };
 
 const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
+  firebrick(r, t, a, v) {
+    // Fire brick laid in a running bond, worn to a hollow in the middle; slag splashed on some.
+    const im = fill(t[1]);
+    for (let row = 0; row < 4; row++) {
+      const y = row * 4;
+      im.rect(0, y + 3, 15, y + 3, t[0]);
+      const off = row % 2 === 0 ? 0 : 4;
+      for (let x = off; x < 16; x += 8) im.rect(x, y, x, y + 2, t[0]);
+    }
+    if (v !== 2) im.rect(5, 5, 10, 10, t[2]);
+    if (v === 1) marks(im, r, 3, 0.7, (x, y) => wrap(im, x, y, a[0]));
+    if (v === 3) marks(im, r, 2, 0.8, (x, y) => wrap(im, x, y, a[2]));
+    return im;
+  },
   tramway(r, t, a, v) {
     // Coal dust, then two iron plates down the middle with their joints, worn bright on top.
     const im = fill(t[1]);
@@ -538,6 +552,25 @@ function lumps(
 }
 
 const FACES: Readonly<Record<WallStyle, FaceFn>> = {
+  slag(im, r, t, a, v) {
+    // Black slag set in rough courses, an iron band across; the run still glows in a crack on some.
+    const f = new Img(16, 16);
+    for (let y = 0; y < 16; y++) f.rect(0, y, 15, y, y % 5 === 0 ? t[0] : t[1]);
+    for (let i = 0; i < 8; i++) f.set(Math.floor(r() * 16), Math.floor(r() * 16), t[2]);
+    f.rect(0, 6, 15, 7, t[3]);
+    f.rect(0, 6, 15, 6, a[1]);
+    for (const x of [2, 8, 13]) f.set(x, 6, a[2]);
+    if (v === 2) {
+      let x = 4 + Math.floor(r() * 8);
+      for (let y = 9; y < 16; y++) {
+        f.set(x, y, a[2]);
+        x += r() < 0.5 ? -1 : 1;
+        x = Math.max(1, Math.min(14, x));
+      }
+    }
+    if (v === 1) f.rect(10, 11, 12, 13, t[2]);
+    below(im, f);
+  },
   timber(im, r, t, a, v) {
     // Shale in thin beds, a post at each side and a cap across the top; charred on some.
     const f = new Img(16, 16);

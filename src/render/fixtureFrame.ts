@@ -26,5 +26,7 @@ export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
   if (type === 'torch') return open ? 'lit' : 'base';
   // A firedamp pocket shimmers while it is full and shows its scorch while burnt out.
   if (type === 'firedamp') return open ? 'spent' : 'base';
+  // A molten flow runs bright, and shows its dark crust while quenched (POW-M8-08 part B2a).
+  if (type === 'molten') return open ? 'crust' : 'base';
   return 'base';
 }

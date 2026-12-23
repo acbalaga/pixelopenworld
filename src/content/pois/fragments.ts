@@ -97,8 +97,8 @@ const later = (id: string, dungeon: string): FragmentSlot => ({ id, dungeon, pen
 
 /**
  * Ironvale's lore fragment slots (POW-M8-08 part C2, regions/04-ironvale section 13): IV-F01 to
- * IV-F18, empty markers like the other regions'. IV-F06 and IV-F07 stand inside Number Nine and the
- * Switchyard (part B1); IV-F08 and IV-F09 wait for the Forge of Ash and the Highgate; the rest
+ * IV-F18, empty markers like the other regions'. IV-F06 to IV-F08 stand inside Number Nine, the
+ * Switchyard (part B1) and the Forge of Ash (part B2a); IV-F09 waits for the Highgate; the rest
  * stand in the open, beside the place each is named for.
  */
 export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
@@ -109,7 +109,7 @@ export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('iv_f05', 281, 182), // behind the switch tower
   inside('iv_f06', 'dungeon.number_nine'), // Number Nine's sealed level
   inside('iv_f07', 'dungeon.switchyard'), // the Switchyard terminus
-  later('iv_f08', 'dungeon.forge_of_ash'), // the master smith's anvil
+  inside('iv_f08', 'dungeon.forge_of_ash'), // the master smith's anvil
   later('iv_f09', 'dungeon.highgate'), // the Highgate engineers' room
   open('iv_f10', 85, 152), // the miners' shrine
   open('iv_f11', 177, 230), // the derailed ore train

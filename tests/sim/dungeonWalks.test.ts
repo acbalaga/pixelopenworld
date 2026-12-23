@@ -553,6 +553,23 @@ export const WALKS: Readonly<Record<string, readonly string[]>> = {
     'go s1',
     'go out',
   ],
+  // The Forge of Ash the long way: each run crusted by its valve, the moulding floor, the Golem.
+  forge_of_ash: [
+    'use fa_valve_hall',
+    'go f2',
+    'use fa_valve_gallery_a',
+    'use fa_valve_gallery_b',
+    'go f3',
+    'go f4',
+    'use fa_valve_mould_a',
+    'use fa_valve_mould_b',
+    'use fa_valve_mould_c',
+    'go f5',
+    'boss',
+    'use fa_chest_pour',
+    'go f1',
+    'go out',
+  ],
 };
 
 describe('dungeon walks', () => {

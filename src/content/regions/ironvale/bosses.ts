@@ -12,6 +12,10 @@ import { coin, drop, make } from './creatures';
  *   (`railCharger`). Its shell turns most blows; a charge that a switch sends into a buffer stuns it,
  *   opens it to hits and takes a third of its Health. The other way: Tinkering 25 mends the old brake
  *   line, and its next charge runs onto the brake and stops for good.
+ * - The Slag Golem, in the Forge of Ash's pour (part B2a): cooling slag (`slag`). Hot, it is fast and
+ *   turns most of a blow; wet from a Tide hit or a quench tub it charges past, it slows and cracks
+ *   and takes full blows, until it dries out or an Ember hit flashes the water off. At half Health it
+ *   tips the crucible and two Ember Sprites come out of the run.
  */
 const LIST: CreatureDef[] = [
   make({
@@ -88,6 +92,37 @@ const LIST: CreatureDef[] = [
     ],
     voice: 'click',
   }),
+  make({
+    id: 'creature.slag_golem',
+    name: 'the Slag Golem',
+    temperament: 'hostile',
+    archetype: 'charger',
+    slag: true,
+    hp: 3200,
+    defense: 22,
+    power: 30,
+    speed: 200,
+    notice: 170,
+    lose: 280,
+    leash: 340,
+    staggerMax: 320,
+    bodyW: 26,
+    bodyH: 22,
+    attacks: [
+      { attack: 'attack.rock_slam', range: 30, cooldown: 55 },
+      { attack: 'attack.boss_charge', range: 120, cooldown: 140 },
+      { attack: 'attack.boss_slam', range: 44, cooldown: 120 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 110 }],
+    drops: [
+      drop('item.deepiron_ore', 100, 3, 5),
+      drop('item.fire_opal', 25),
+      drop('item.ember_coal', 100, 3, 6),
+      drop('item.essence_ember_true', 60, 1, 2),
+      coin(100, 70, 110),
+    ],
+    voice: 'crumble',
+  }),
 ];
 
 export const IRONVALE_BOSS_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
@@ -143,7 +178,40 @@ export const CLATTERJAW_BOSS: BossDef = {
   },
 };
 
-export const IRONVALE_BOSSES: readonly BossDef[] = [FIREDAMP_BOSS, CLATTERJAW_BOSS];
+export const SLAG_GOLEM_BOSS: BossDef = {
+  id: 'boss.slag_golem',
+  creature: 'creature.slag_golem',
+  title: 'boss.slag_golem.title',
+  dungeon: 'dungeon.forge_of_ash',
+  callouts: {
+    'attack.boss_charge': 'callout.slag_golem.charge',
+    'attack.boss_slam': 'callout.slag_golem.slam',
+  },
+  phases: [
+    {
+      enter: { hpPct: 100 },
+      pattern: [
+        { attack: 'attack.rock_slam', wait: 40 },
+        { attack: 'attack.boss_charge', wait: 80 },
+      ],
+    },
+    {
+      // It tips the crucible: the run spills, and two Ember Sprites come out of it.
+      enter: { hpPct: 50 },
+      summon: { creature: 'creature.ember_sprite', count: 2, radius: 3 },
+      pattern: [
+        { attack: 'attack.boss_slam', wait: 50 },
+        { attack: 'attack.boss_charge', wait: 70 },
+      ],
+    },
+  ],
+};
+
+export const IRONVALE_BOSSES: readonly BossDef[] = [
+  FIREDAMP_BOSS,
+  CLATTERJAW_BOSS,
+  SLAG_GOLEM_BOSS,
+];
 
 /** Each boss's spawner in its arena, back the next in-game day. */
 export const IRONVALE_BOSS_SPAWNERS: Readonly<Record<string, SpawnerDef>> = Object.fromEntries(
@@ -151,6 +219,7 @@ export const IRONVALE_BOSS_SPAWNERS: Readonly<Record<string, SpawnerDef>> = Obje
     [
       ['spawner.nn_firedamp', 'creature.firedamp', 'boss.firedamp'],
       ['spawner.sy_clatterjaw', 'creature.clatterjaw', 'boss.clatterjaw'],
+      ['spawner.fa_slag_golem', 'creature.slag_golem', 'boss.slag_golem'],
     ] as const
   ).map(([kind, creature, boss]) => [
     kind,

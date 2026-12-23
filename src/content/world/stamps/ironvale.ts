@@ -351,15 +351,19 @@ function cinderwell(): StampV2 {
   return b.toStamp('cinderwell');
 }
 
-/** The Forge of Ash's entrance under the largest spring, in stamp tiles: closed until POW-M8-08. */
+/** The Forge of Ash's entrance under the largest spring, in stamp tiles: open since POW-M8-08 B2a. */
 export const FORGE_OF_ASH_DOOR = { x: 12, y: 3 } as const;
 
-/** The great spring (regions/04 section 4): the largest pool, with a shut stone door behind it. */
+/** The great spring (regions/04 section 4): the largest pool, with the Forge's stone door behind it. */
 function greatSpring(): StampV2 {
   const b = new StampBuilder(24, 22);
   b.rect(3, 4, 18, 4, Terrain.Slate);
   rockRow(b, 4, 0, 16, 4);
-  b.object(FORGE_OF_ASH_DOOR.x, FORGE_OF_ASH_DOOR.y, 'tile.sealed_gate');
+  // The stone door, open: slate underfoot, the rock cut away. The way in is the Forge's mouth portal.
+  b.ground(FORGE_OF_ASH_DOOR.x, FORGE_OF_ASH_DOOR.y, Terrain.Slate).clear(
+    FORGE_OF_ASH_DOOR.x,
+    FORGE_OF_ASH_DOOR.y,
+  );
   b.object(FORGE_OF_ASH_DOOR.x - 1, 3, 'tile.wall_brick_mouth');
   b.object(FORGE_OF_ASH_DOOR.x + 1, 3, 'tile.wall_brick_mouth');
   pool(b, 12, 14, 8.6, 5.4);

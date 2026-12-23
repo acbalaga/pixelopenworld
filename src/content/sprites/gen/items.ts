@@ -774,6 +774,16 @@ const BASE_ICONS: readonly SpriteDef[] = [
     line(im, 4, 6, 7, 6, FIRE[1]);
     im.rect(5, 8, 6, 8, FIRE[2]);
   }),
+  // The master smith's notes (POW-M8-08 part B2a): soot-stained, a breastplate drawn on them.
+  icon('scroll_master_smith', (im) => {
+    im.rect(3, 2, 8, 9, CREAM[1]);
+    im.rect(2, 1, 9, 2, STONE[1]);
+    im.rect(2, 9, 9, 10, STONE[1]);
+    im.rect(4, 4, 7, 7, METAL[2]);
+    im.rect(4, 4, 7, 4, METAL[3]);
+    im.set(5, 6, STONE[0]);
+    im.set(6, 6, STONE[0]);
+  }),
   // ---- Tier 1 to 2 set (M3-05) ----
   sword('sword_bronze', BRONZE),
   sword('sword_steel', STEEL),

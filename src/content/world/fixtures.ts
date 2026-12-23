@@ -90,6 +90,12 @@ export type FixtureType =
    * again in time. `open` means burnt out, until `until`.
    */
   | 'firedamp'
+  /**
+   * A molten flow (POW-M8-08 part B2a): blocks, and burns what stands at its edge. A Tide technique
+   * cast near it, or its `molten.valve` switch, crusts it over to walk on for a time. `open` is
+   * crusted, until `until`, when it melts again.
+   */
+  | 'molten'
   /** A reset post: using it sends every unsolved block of its room back to where it started. */
   | 'resetpost'
   /** A thing that records being used and does nothing else (a scarecrow, a mound of earth). */
@@ -161,6 +167,11 @@ export interface FixtureDef {
   arrive?: readonly [number, number];
   /** Door: the item that opens it. The key is used up. */
   key?: string;
+  /**
+   * Door: opens for an avatar who carries this item, in the bag or in hand, of quality `minQ` or
+   * better (1 is Fine), and keeps it: nothing is used up (POW-M8-08 part B2a, the master anvil).
+   */
+  shown?: { item: string; minQ: number };
   /**
    * Door: opens, with no key, for an avatar who has finished this request or belongs to this guild
    * (POW-M8-03C3, the Wardens' inner hall). It stays open, like a door opened by a key.
@@ -289,6 +300,10 @@ export interface FixtureDef {
     /** It hurts creatures too, not only the avatar (a crossbow trap). */
     all?: true;
   };
+  /** A quench tub: a creature of slag that passes it is wetted (POW-M8-08 part B2a). */
+  quench?: true;
+  /** Molten: the switch kind that crusts it (a steam valve). Using the valve crusts every flow that names it. */
+  molten?: { valve?: string };
   /** Chest: opening it wakes this many of a creature beside it (a guardian of the urn). */
   wakes?: { creature: string; count: number };
   /** Gate: an arena door. It stands open until the arena starts, shuts while it is live, opens when cleared. */
@@ -390,41 +405,31 @@ const LIST: readonly FixtureDef[] = [
   // The reeve's field outside Hearthford's east gate (POW-M6-02): six plots, two across and three
   // down. Each is placed at its top left tile. No body: the plot is walked on and worked from.
   // Millbrook's field (POW-M6-25) adds plots 6 to 11, three across and two down.
-  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(
-    (plot): FixtureDef => ({
-      kind: `fixture.field_plot_${plot}`,
-      type: 'plot',
-      plot,
-    }),
-  ),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((plot): FixtureDef => ({
+    kind: `fixture.field_plot_${plot}`,
+    type: 'plot',
+    plot,
+  })),
   // The kitchen gardens of the two house plots (POW-M6-13): plots 12 to 15, one tile wide and two
   // tall, two to a yard.
-  ...[0, 1, 2, 3].map(
-    (k): FixtureDef => ({
-      kind: `fixture.garden_plot_${k}`,
-      type: 'plot',
-      plot: FARMING.garden.first + k,
-      plotTiles: [FARMING.garden.tilesW, FARMING.garden.tilesH],
-    }),
-  ),
+  ...[0, 1, 2, 3].map((k): FixtureDef => ({
+    kind: `fixture.garden_plot_${k}`,
+    type: 'plot',
+    plot: FARMING.garden.first + k,
+    plotTiles: [FARMING.garden.tilesW, FARMING.garden.tilesH],
+  })),
   // The homestead (POW-M6-08): plots 16 to 39 and pens 2 to 5, put where the player builds them. The
   // same fixture types as the reeve's, so the same rules read them. Never placed by the map.
-  ...Array.from(
-    { length: FARMING.homestead.plots },
-    (_, k): FixtureDef => ({
-      kind: `fixture.home_plot_${k}`,
-      type: 'plot',
-      plot: FARMING.homestead.first + k,
-    }),
-  ),
-  ...Array.from(
-    { length: 4 },
-    (_, k): FixtureDef => ({
-      kind: `fixture.home_pen_${k}`,
-      type: 'pen',
-      pen: 2 + k,
-    }),
-  ),
+  ...Array.from({ length: FARMING.homestead.plots }, (_, k): FixtureDef => ({
+    kind: `fixture.home_plot_${k}`,
+    type: 'plot',
+    plot: FARMING.homestead.first + k,
+  })),
+  ...Array.from({ length: 4 }, (_, k): FixtureDef => ({
+    kind: `fixture.home_pen_${k}`,
+    type: 'pen',
+    pen: 2 + k,
+  })),
   // The storehouse opens the same chest as the inn's, the stable and the boundary posts are
   // the land's own, and the Waystone is the one stone that is built (`WAYSTONES`, `built`).
   { kind: 'fixture.home_store', type: 'storage', sprite: 'prop.chest', size: 14 },
@@ -798,6 +803,17 @@ const LIST: readonly FixtureDef[] = [
   // Firedamp and the rock falls it clears (POW-M8-08 part B1): a shimmer over the floor while
   // the pocket is full, a scorch while it is burnt out.
   { kind: 'fixture.firedamp', type: 'firedamp', sprite: 'prop.firedamp', size: 16, flat: true },
+  // A molten flow and the steam valve that crusts it (POW-M8-08 part B2a, `systems/molten`).
+  { kind: 'fixture.molten', type: 'molten', sprite: 'prop.molten', size: 16, flat: true },
+  { kind: 'fixture.steam_valve', type: 'switch', sprite: 'prop.steam_valve', size: 12 },
+  {
+    kind: 'fixture.molten_valved',
+    type: 'molten',
+    sprite: 'prop.molten',
+    size: 16,
+    flat: true,
+    molten: { valve: 'fixture.steam_valve' },
+  },
   {
     kind: 'fixture.rock_fall',
     type: 'breakable',
@@ -972,6 +988,8 @@ export interface RoomDef extends Partial<MineLevel> {
   outdoors?: true;
   /** Dark: everything but telegraphs is hidden until a torch is lit here or the avatar carries a lantern (M4-08). */
   dark?: true;
+  /** Hot: Stamina drains here, less with heat cloth worn (POW-M8-08 part B2a, `sim/heat.ts`). */
+  hot?: true;
   /** Blocks that belong to an unsolved puzzle here go back to their start when the room is entered. */
   reset?: true;
 }
