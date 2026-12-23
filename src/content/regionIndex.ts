@@ -126,6 +126,27 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.coral_crawler', region: 'saltreach', name: 'Coral Crawler', tier: 3 },
   { id: 'creature.cave_shrieker', region: 'saltreach', name: 'Cave Shrieker', tier: 3 },
   { id: 'creature.kingclaw', region: 'saltreach', name: 'Kingclaw', tier: 3 },
+  // Ironvale (POW-M8-08 part A).
+  { id: 'creature.hill_pony', region: 'ironvale', name: 'Hill Pony', tier: 4 },
+  { id: 'creature.fell_ibex', region: 'ironvale', name: 'Fell Ibex', tier: 4 },
+  { id: 'creature.rock_beetle', region: 'ironvale', name: 'Rock Beetle', tier: 4 },
+  { id: 'creature.fell_wolf', region: 'ironvale', name: 'Fell Wolf', tier: 4 },
+  { id: 'creature.glowworm_grub', region: 'ironvale', name: 'Glowworm Grub', tier: 4 },
+  { id: 'creature.ore_hound', region: 'ironvale', name: 'Ore Hound', tier: 4 },
+  { id: 'creature.tunnel_rat', region: 'ironvale', name: 'Tunnel Rat', tier: 4 },
+  { id: 'creature.soot_bat', region: 'ironvale', name: 'Soot Bat', tier: 4 },
+  { id: 'creature.scree_snake', region: 'ironvale', name: 'Scree Snake', tier: 4 },
+  { id: 'creature.gravel_golem', region: 'ironvale', name: 'Gravel Golem', tier: 4 },
+  { id: 'creature.ashhawk', region: 'ironvale', name: 'Ashhawk', tier: 4 },
+  { id: 'creature.furnace_toad', region: 'ironvale', name: 'Furnace Toad', tier: 4 },
+  { id: 'creature.ember_sprite', region: 'ironvale', name: 'Ember Sprite', tier: 4 },
+  { id: 'creature.sulfur_slime', region: 'ironvale', name: 'Sulfur Slime', tier: 4 },
+  { id: 'creature.crag_bear', region: 'ironvale', name: 'Crag Bear', tier: 4 },
+  { id: 'creature.stone_sentinel', region: 'ironvale', name: 'Stone Sentinel', tier: 4 },
+  { id: 'creature.rimeback', region: 'ironvale', name: 'Rimeback', tier: 5 },
+  { id: 'creature.tunnel_crawler', region: 'ironvale', name: 'Tunnel Crawler', tier: 4 },
+  { id: 'creature.deep_shrieker', region: 'ironvale', name: 'Deep Shrieker', tier: 4 },
+  { id: 'creature.cinderwing', region: 'ironvale', name: 'Cinderwing', tier: 4 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -413,6 +434,20 @@ export const INDEX_NPCS: readonly IndexEntry[] = [
  * every claim, house and Patrol zone is here, so its pack is always loaded, wherever the player is.
  */
 export const CROWD_HOME = 'dawnmeadow';
+
+/**
+ * Packs a region reads besides its own (POW-M8-08 part A): a creature that visits from another
+ * region is defined once, in its home region's pack. Ironvale's mine heads hold the Slagback,
+ * Saltreach's creature.
+ */
+export const PACK_USES: Readonly<Record<string, readonly string[]>> = {
+  ironvale: ['saltreach'],
+};
+
+/** Every pack a game in `region` needs: the crowd's home, the region and what it uses. */
+export function packsFor(region: string): string[] {
+  return [...new Set([CROWD_HOME, region, ...(PACK_USES[region] ?? [])])];
+}
 
 const LISTS: Readonly<Record<Exclude<IndexKind, 'region'>, readonly IndexEntry[]>> = {
   creature: INDEX_CREATURES,

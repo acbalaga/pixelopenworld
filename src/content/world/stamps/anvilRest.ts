@@ -373,6 +373,12 @@ export const RAIL_YARDS_STATIONS = [
  * The rail yards: the cart depot and the switch tower on the north side of the track ground, a
  * platform for each line, and sidings of carts and sleepers. No rail is laid until part D.
  */
+/** The depot's shed aprons, in the rail yards' stamp tiles: where its Tunnel Rats come from. */
+export const DEPOT_RAT_SPOTS: readonly { x: number; y: number }[] = [
+  { x: 28, y: 34 },
+  { x: 41, y: 34 },
+];
+
 function railYards(): StampV2 {
   const { w, h } = RAIL_YARDS_SIZE;
   const g = RAIL_YARDS_GATES;
@@ -502,6 +508,9 @@ function railYards(): StampV2 {
     [92, 12],
   ]);
   litter(b);
+  // The cart depot's Tunnel Rats (POW-M8-08 part A), on the slate aprons in front of the shed doors.
+  // Placed by the stamp, so they are authored and not held to the zone clearance rule.
+  for (const p of DEPOT_RAT_SPOTS) b.place('spawner.iv_depot_rats', p.x, p.y);
   return b.toStamp('rail_yards');
 }
 

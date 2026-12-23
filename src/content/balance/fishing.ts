@@ -36,6 +36,11 @@ export const FISHING = {
   legend: { pct: 25, skill: 25 },
   /** Old Brine (Saltreach): the chance a night storm bite at sea is him, in percent, and the skill it asks for. */
   brine: { pct: 12, skill: 40 },
+  /**
+   * The Furnace Koi (Ironvale): the chance a winter dawn bite in a hot spring is her, in percent,
+   * and the skill it asks for (POW-M8-08 part A). Landed once per save.
+   */
+  koi: { pct: 15, skill: 50 },
   /** A fight landed within this many ticks of the fewest it can take may lift the catch to Fine. */
   cleanSlack: 20,
   /** A catch rolls its size from two draws, averaged, so the middle is common and the ends are rare. */

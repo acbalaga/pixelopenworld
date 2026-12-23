@@ -1110,6 +1110,98 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.set(1, 5, GOLD[2]);
     im.set(0, 8, CREAM[3]);
   }),
+  // Ironvale's fish (POW-M8-08 part A).
+  icon('fish_char', (im) => {
+    // A deep-bellied char, head down: olive back, a wide red belly, pale spots, a square tail.
+    im.rect(2, 3, 8, 4, LEAF[1]);
+    im.rect(1, 5, 9, 6, LEAF[2]);
+    im.rect(2, 7, 8, 9, FIRE[2]);
+    im.rect(3, 10, 7, 10, FIRE[1]);
+    im.rect(10, 3, 11, 9, LEAF[1]);
+    for (const [x, y] of [
+      [3, 4],
+      [5, 5],
+      [7, 4],
+      [8, 6],
+    ] as const)
+      im.set(x, y, CREAM[3]);
+    im.set(2, 5, 0);
+  }),
+  icon('fish_cave', (im) => {
+    // Small, pale and eyeless: a smooth body with no dark eye and a faint pink gill.
+    im.rect(3, 5, 8, 6, CREAM[3]);
+    im.rect(4, 4, 7, 4, CREAM[2]);
+    im.rect(4, 7, 7, 7, CREAM[2]);
+    im.set(2, 5, CREAM[2]);
+    im.rect(9, 4, 9, 7, CREAM[1]);
+    im.set(4, 6, ROSE[2]);
+  }),
+  icon('fish_stonefish', (im) => {
+    // A squat grey body knobbled like a stream bed, with a broad flat head.
+    fishShape(im, STONE, STONE[3]);
+    for (const [x, y] of [
+      [3, 4],
+      [5, 4],
+      [7, 5],
+      [6, 7],
+    ] as const)
+      im.set(x, y, STONE[0]);
+    im.rect(1, 5, 2, 7, STONE[2]);
+  }),
+  icon('fish_mountain_trout', (im) => {
+    // A lean trout leaping on the slant: silver, a rose band along the flank, the tail low.
+    for (let i = 0; i < 8; i++) {
+      im.rect(1 + i, 7 - Math.floor(i / 2), 2 + i, 8 - Math.floor(i / 2), METAL[2]);
+      im.set(1 + i, 9 - Math.floor(i / 2), CREAM[3]);
+      im.set(2 + i, 7 - Math.floor(i / 2), ROSE[2]);
+    }
+    im.rect(9, 1, 11, 2, METAL[1]);
+    im.rect(0, 9, 1, 10, METAL[1]);
+    im.set(9, 4, 0);
+  }),
+  icon('fish_ice_perch', (im) => {
+    // A humped perch, pale ice blue, with dark bars and a tall row of fin spines.
+    im.rect(3, 4, 8, 8, WATER[3]);
+    im.rect(2, 6, 9, 8, WATER[2]);
+    im.rect(3, 9, 8, 9, CREAM[3]);
+    for (const x of [3, 5, 7]) im.rect(x, 4, x, 8, WATER[0]);
+    for (const x of [3, 4, 5, 6, 7]) im.set(x, x % 2 === 0 ? 1 : 2, WATER[1]);
+    im.rect(3, 3, 7, 3, WATER[1]);
+    im.rect(10, 5, 11, 9, WATER[1]);
+    im.set(2, 6, 0);
+  }),
+  icon('fish_ember_carp', (im) => {
+    // A round carp, nearly a disc, ember orange over a gold belly, with long barbels.
+    im.rect(3, 2, 7, 9, FIRE[2]);
+    im.rect(2, 3, 8, 8, FIRE[2]);
+    im.rect(3, 7, 7, 9, GOLD[3]);
+    im.rect(4, 1, 6, 1, FIRE[1]);
+    im.rect(9, 4, 10, 7, FIRE[1]);
+    im.rect(11, 3, 11, 8, FIRE[1]);
+    im.set(0, 7, GOLD[1]);
+    im.set(1, 8, GOLD[1]);
+    im.set(3, 4, 0);
+  }),
+  icon('fish_sulfur_eel', (im) => {
+    // A long yellow eel curled across the tile, a dark line down its back.
+    im.rect(1, 6, 10, 7, GOLD[2]);
+    im.rect(2, 5, 9, 5, GOLD[1]);
+    im.rect(2, 8, 9, 8, GOLD[3]);
+    im.rect(10, 4, 11, 5, GOLD[2]);
+    im.rect(2, 6, 9, 6, LEATHER[1]);
+    im.set(1, 6, 0);
+  }),
+  icon('furnace_koi', (im) => {
+    // A great gold and red koi, its flank patched like a forge mouth, with a long flowing tail.
+    im.rect(0, 4, 8, 7, GOLD[2]);
+    im.rect(1, 3, 7, 3, GOLD[3]);
+    im.rect(1, 8, 7, 8, CREAM[3]);
+    im.rect(3, 4, 5, 6, FIRE[2]);
+    im.rect(6, 5, 7, 6, FIRE[1]);
+    im.rect(9, 2, 11, 9, GOLD[1]);
+    im.rect(10, 4, 11, 7, FIRE[2]);
+    im.set(1, 5, 0);
+  }),
   icon('old_gnarl', (im) => {
     im.rect(0, 4, 9, 7, STONE[2]);
     im.rect(1, 3, 8, 3, STONE[1]);

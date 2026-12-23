@@ -3,6 +3,7 @@ import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { ROAMERS as DM_ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
 import { WHISPERWOOD_ROAMERS } from '../../src/content/regions/whisperwood/roamers';
 import { SALTREACH_ROAMERS } from '../../src/content/regions/saltreach/roamers';
+import { IRONVALE_ROAMERS } from '../../src/content/regions/ironvale/roamers';
 import { routeAt, tideRouteAt, TIDE_WALK_SHARE } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';
 import { zoneSpawnerKind } from '../../src/content/world/zoneSpawners';
@@ -16,7 +17,12 @@ import { collisionOfCell } from '../bake-assets/world';
 import { Grid, Protect } from './grid';
 import { h32 } from './rng';
 
-const ROAMERS = { ...DM_ROAMERS, ...WHISPERWOOD_ROAMERS, ...SALTREACH_ROAMERS };
+const ROAMERS = {
+  ...DM_ROAMERS,
+  ...WHISPERWOOD_ROAMERS,
+  ...SALTREACH_ROAMERS,
+  ...IRONVALE_ROAMERS,
+};
 
 const SALT = { jitterX: 0x5a01, jitterY: 0x5a02 } as const;
 
