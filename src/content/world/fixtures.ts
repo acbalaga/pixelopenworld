@@ -226,7 +226,13 @@ export interface FixtureDef {
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
   };
   /** Ledge: climbing it needs this much of the skill and costs this much Stamina, and carries the avatar two tiles on. */
-  climb?: { skill: string; points: number; stamina: number };
+  climb?: {
+    skill: string;
+    points: number;
+    stamina: number;
+    /** A climbing mount (a tamed Cliff Goat, `TameableDef.climbs`) takes it for the rider, with no check and no Stamina. */
+    mount?: true;
+  };
   /**
    * Switch: a bell. Bells of a group must be rung in order, 1 up. A bell rung out of turn silences
    * the whole group, so the order has to be found.
@@ -821,6 +827,15 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.block',
     size: 12,
     climb: { skill: 'skill.athletics', points: 25, stamina: 30 },
+  },
+  // The goat path's ledges (regions/03 section 7, POW-M8-09 part C): Athletics 30 on foot, or a
+  // tamed Cliff Goat carries the rider up.
+  {
+    kind: 'fixture.goat_ledge',
+    type: 'ledge',
+    sprite: 'prop.block',
+    size: 12,
+    climb: { skill: 'skill.athletics', points: 30, stamina: 30, mount: true },
   },
   { kind: 'fixture.rest_point', type: 'rest', sprite: 'prop.bedroll', size: 12 },
   // Element set pieces (M3-09). One for each school, none on a route the slice needs.

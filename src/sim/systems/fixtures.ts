@@ -19,6 +19,7 @@ import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
 import { contextTarget } from './interact';
 import { useRailFixture } from '../railRide';
+import { ridingClimber } from '../mount';
 import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
@@ -353,13 +354,15 @@ function useLedge(state: SimState, who: EntityId, id: EntityId): void {
   const pools = getComp(state.entities, who, 'pools');
   const a = getComp(state.entities, who, 'avatar');
   if (!def?.climb || !pos || !pools || !a) return;
-  if (pointsOf(state, who, def.climb.skill) < def.climb.points) {
+  // A climbing mount takes the ledge: no check, and the rider spends nothing.
+  const goat = def.climb.mount === true && ridingClimber(state);
+  if (!goat && pointsOf(state, who, def.climb.skill) < def.climb.points) {
     // Its own reason, so the toast can say the skill is too low and where to go if stuck.
     emit(state.events, { type: 'denied', id: who, reason: 'skill' });
     return;
   }
-  // Cragfoot halves the cost (POW-M8-09 part D).
-  const cost = applyMods(def.climb.stamina, 'climbStaPct', pathMods(state, who));
+  // Cragfoot halves the cost (POW-M8-09 part D); a goat climbs for free.
+  const cost = goat ? 0 : applyMods(def.climb.stamina, 'climbStaPct', pathMods(state, who));
   if (pools.sta < cost) {
     emit(state.events, { type: 'denied', id: who, reason: 'stamina' });
     return;

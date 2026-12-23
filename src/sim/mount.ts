@@ -1,5 +1,6 @@
 import { MOVEMENT } from '../content/balance/movement';
 import { TAMING as T } from '../content/balance/taming';
+import { TAMEABLES } from '../content/taming';
 import { Terrain } from '../content/world/tileset';
 import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/zones';
 import { getComp, type EntityId } from './kernel/entities';
@@ -43,6 +44,14 @@ export function mountSpeed(state: SimState, who: EntityId): number | null {
   const g = groundAt(state, pos.x, pos.y);
   const pct = table[g] ?? table.other ?? 100;
   return Math.min(T.mountMaxSpeed, Math.round((MOVEMENT.walkSpeed * pct) / 100));
+}
+
+/** True while the player rides a mount that climbs (the Cliff Goat on the goat path's ledges). */
+export function ridingClimber(state: SimState): boolean {
+  const tm = state.taming;
+  if (!tm?.mounted || tm.active < 0) return false;
+  const c = tm.owned.find((o) => o.id === tm.active);
+  return c !== undefined && TAMEABLES[c.kind]?.climbs === true;
 }
 
 /**

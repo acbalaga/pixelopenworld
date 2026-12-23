@@ -105,7 +105,8 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
       {
         id: 'roster.ww_old_wood',
         step: 'b',
-        creatures: ['creature.stumpwalker', 'creature.sporeling', 'creature.fogcap'],
+        // The Fog Wolf's pups keep to their dens by day (POW-M8-09 part C); the pack is out at night.
+        creatures: ['creature.stumpwalker', 'creature.sporeling', 'creature.fogcap', 'creature.fog_wolf_pup'],
         night: ['creature.hollow_owl', 'creature.fog_wolf'],
       },
       {

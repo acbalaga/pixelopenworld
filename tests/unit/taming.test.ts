@@ -113,8 +113,9 @@ function pressMiddle(r: Rig): void {
 }
 
 describe('the tameables', () => {
-  it('are the eight of Dawnmeadow, each with food that exists and a creature that exists', () => {
-    expect(Object.keys(TAMEABLES)).toHaveLength(8);
+  it('are the eight of Dawnmeadow and 18 of regions 2 to 4, each with food and a creature that exist', () => {
+    // Regions 2 to 4 have their own test (tests/sim/regionTameables.test.ts).
+    expect(Object.keys(TAMEABLES)).toHaveLength(26);
     for (const d of Object.values(TAMEABLES)) {
       expect(CREATURES[d.creature], d.creature).toBeDefined();
       expect(ITEMS[d.food], d.food).toBeDefined();
