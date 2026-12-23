@@ -30,7 +30,9 @@ export type FloorStyle =
   /** Riveted iron plate over ballast (the Switchyard). */
   | 'ballast'
   /** Fire brick in a running bond, worn hollow, splashed with slag (the Forge of Ash). */
-  | 'firebrick';
+  | 'firebrick'
+  /** Dressed granite slabs with an iron drain grate between them (the Highgate). */
+  | 'granite';
 
 /** What a wall is made of. */
 export type WallStyle =
@@ -60,7 +62,9 @@ export type WallStyle =
   /** Brick arches on iron ribs (the Switchyard). */
   | 'arches'
   /** Black slag in rough courses with an iron band, the run glowing in its cracks (the Forge of Ash). */
-  | 'slag';
+  | 'slag'
+  /** Dressed granite courses with an iron gear wheel set in some (the Highgate). */
+  | 'gearwork';
 
 /** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
 export interface ThemeKit {
@@ -823,6 +827,20 @@ const ROWS: readonly Row[] = [
     ['ash', 'rubble', 'bolt'],
     21,
     0.22,
+  ],
+  // The Highgate (POW-M8-08 part B2b): dressed granite and iron gear wheels, lamps in iron cages.
+  [
+    'highgate',
+    'granite',
+    [16, 17, 18, 19],
+    METAL,
+    'gearwork',
+    [0, 16, 17, 18],
+    METAL,
+    kit('iron', 'iron', 'stone', 'arm'),
+    ['bolt', 'chain', 'pebble'],
+    29,
+    0.16,
   ],
 ];
 

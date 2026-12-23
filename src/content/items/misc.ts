@@ -12,6 +12,10 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.root_key', 'misc', { value: 0, stack: 1 }),
   // The gorge door's key (POW-M8-08 part B2a), found at the Switchyard's lost terminus.
   item('item.gorge_key', 'misc', { value: 0, stack: 1 }),
+  // The Gatekeeper's three control parts (POW-M8-08 part B2b), one atop each Highgate tower.
+  item('item.hg_cog', 'misc', { value: 0, stack: 1 }),
+  item('item.hg_cam', 'misc', { value: 0, stack: 1 }),
+  item('item.hg_spring', 'misc', { value: 0, stack: 1 }),
   item('item.river_pebble', 'misc', { value: 1 }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),

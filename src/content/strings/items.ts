@@ -97,6 +97,12 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.gorge_key.name': 'Gorge Key',
   'item.gorge_key.desc':
     'A long iron key on a railway tag. The tag reads: gorge door, keep locked.',
+  'item.hg_cog.name': 'Control Cog',
+  'item.hg_cog.desc': "A toothed wheel from the Gatekeeper's works, stamped with a tower's mark.",
+  'item.hg_cam.name': 'Control Cam',
+  'item.hg_cam.desc': "A lobed iron cam from the Gatekeeper's works. It sets the beat of the arm.",
+  'item.hg_spring.name': 'Control Spring',
+  'item.hg_spring.desc': "A heavy coiled spring from the Gatekeeper's works, still wound.",
   'item.manual_hex.name': 'Crow-Black Book',
   'item.manual_hex.desc':
     'A small book bound in dark feathers. The first page says how to curse a thing.',

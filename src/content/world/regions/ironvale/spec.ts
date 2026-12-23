@@ -3,7 +3,6 @@ import {
   CINDERWELL_FISHING,
   CINDERWELL_STONE,
   COPPERBOTTOM_STONE,
-  HIGHGATE_DOOR,
   ICE_CHIMNEY_REST,
   IRON_DOOR,
   OATHHOLD_GATE,
@@ -563,7 +562,6 @@ export const ANVIL_REST_GATES = {
 
 /** The ways on that are shut in this part: the tile that closes each. */
 export const IRONVALE_CLOSED = {
-  highgate: at(AT.highgateFront, HIGHGATE_DOOR),
   iron_door: at(AT.ironDoor, IRON_DOOR),
   wyrmstair: at(AT.wyrmstairTop, WYRMSTAIR_TOP_DOOR),
 } as const;

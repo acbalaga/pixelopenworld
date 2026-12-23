@@ -56,6 +56,19 @@ const blade = (im: Img, x: number, y: number, a: Tones4): void => {
 };
 
 const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
+  granite(r, t, a, v) {
+    // Big dressed slabs, a fine joint round each; an iron drain grate across the joint on some.
+    const im = fill(t[2]);
+    im.rect(0, 0, 15, 0, t[1]);
+    im.rect(0, 0, 0, 15, t[1]);
+    im.rect(1, 1, 14, 1, t[3]);
+    if (v === 1) {
+      im.rect(4, 7, 11, 9, a[0]);
+      for (const x of [5, 7, 9]) im.rect(x, 7, x, 9, a[2]);
+    }
+    if (v === 3) marks(im, r, 3, 0.6, (x, y) => wrap(im, x, y, t[1]));
+    return im;
+  },
   firebrick(r, t, a, v) {
     // Fire brick laid in a running bond, worn to a hollow in the middle; slag splashed on some.
     const im = fill(t[1]);
@@ -552,6 +565,26 @@ function lumps(
 }
 
 const FACES: Readonly<Record<WallStyle, FaceFn>> = {
+  gearwork(im, r, t, a, v) {
+    // Dressed granite in even courses; an iron gear wheel set into the face on some, its hub bright.
+    const f = new Img(16, 16);
+    for (let y = 0; y < 16; y++) f.rect(0, y, 15, y, y % 5 === 4 ? t[0] : t[2]);
+    for (let y = 0; y < 16; y += 5) {
+      const off = (y / 5) % 2 === 0 ? 3 : 10;
+      f.rect(off, y, off, Math.min(15, y + 3), t[0]);
+    }
+    if (v === 2) {
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const rr = i % 2 === 0 ? 6 : 5;
+        f.set(8 + Math.round(Math.cos(ang) * rr), 8 + Math.round(Math.sin(ang) * rr), a[1]);
+      }
+      f.rect(6, 6, 10, 10, a[0]);
+      f.rect(7, 7, 9, 9, a[2]);
+    }
+    if (v === 1) f.set(Math.floor(r() * 16), Math.floor(r() * 16), t[3]);
+    below(im, f);
+  },
   slag(im, r, t, a, v) {
     // Black slag set in rough courses, an iron band across; the run still glows in a crack on some.
     const f = new Img(16, 16);

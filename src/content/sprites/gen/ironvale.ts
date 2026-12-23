@@ -1177,6 +1177,26 @@ function steamValve(): SpriteDef {
   return toSprite('prop.steam_valve', GROUP, [7, 17], { up: outlined(shut), down: outlined(on) });
 }
 
+/** A gear door (the Highgate): an iron wheel stood on edge in a doorway, its teeth and hub bright. */
+function gearDoor(): SpriteDef {
+  const im = new Img(16, 18);
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const r = i % 2 === 0 ? 7.5 : 6.5;
+    im.set(Math.round(8 + Math.cos(a) * r), Math.round(9 + Math.sin(a) * r), METAL[0]);
+  }
+  shadedEllipse(im, 8, 9, 6, 6, [METAL[0], METAL[1], METAL[2], METAL[3]]);
+  for (const [dx, dy] of [
+    [0, -4],
+    [0, 4],
+    [-4, 0],
+    [4, 0],
+  ] as const)
+    im.set(8 + dx, 9 + dy, METAL[0]);
+  shadedEllipse(im, 8, 9, 2, 2, [OCHRE[0], OCHRE[1], OCHRE[2], OCHRE[3]]);
+  return toSprite('prop.gear_door', GROUP, [8, 17], { base: outlined(im) });
+}
+
 /** A quench tub: a squat iron-bound tub of dark water by the casting pit, steam over its rim. */
 function quenchTub(): SpriteDef {
   const im = new Img(16, 14);
@@ -1230,6 +1250,7 @@ export function ironvaleSprites(): SpriteDef[] {
     molten(),
     steamValve(),
     quenchTub(),
+    gearDoor(),
     brokenLamp(),
     canaryCage(),
     scree(0),

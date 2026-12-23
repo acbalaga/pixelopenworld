@@ -114,11 +114,11 @@ describe('Ironvale secrets (POW-M8-08C2)', () => {
 });
 
 describe('Ironvale lore fragment slots (POW-M8-08C2)', () => {
-  it('are the eighteen of the region doc, IV-F01 to IV-F18, one waiting on its dungeon (B2b)', () => {
+  it('are the eighteen of the region doc, IV-F01 to IV-F18, none waiting on a dungeon', () => {
     expect(IV_FRAGMENT_SLOTS.map((f) => f.id)).toEqual(
       Array.from({ length: 18 }, (_v, i) => `iv_f${String(i + 1).padStart(2, '0')}`),
     );
-    expect(IV_FRAGMENT_SLOTS.filter((f) => f.pending).map((f) => f.id)).toEqual(['iv_f09']);
+    expect(IV_FRAGMENT_SLOTS.filter((f) => f.pending)).toEqual([]);
   });
 
   it('put each open slot on open ground as exactly one marker', () => {
