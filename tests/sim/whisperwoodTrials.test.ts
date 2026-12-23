@@ -196,6 +196,11 @@ describe('Whisperwood rank 30 and 50 Trials (POW-M8-03C)', () => {
                 : { type: 'attackStarted', id: me, attack: tech.attack },
           );
         }
+      } else if (o.kind === 'perform' && o.action === 'sleepOutdoors') {
+        for (let i = 0; i < o.count; i++) {
+          expect(passed(s, me, t)).toBe(false);
+          feed(s, { type: 'sleptOutdoors', who: me, wake: null });
+        }
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t), 'passed').toBe(true);
     });

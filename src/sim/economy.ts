@@ -27,9 +27,7 @@ export function sellPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): 
 export function assayPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): number {
   const v = ITEMS[item]?.value ?? 0;
   const grade = ASSAY.gradePct[q] ?? 100;
-  return Math.floor(
-    (v * B.sellPct * regionPct(region) * ASSAY.premiumPct * grade) / 100_000_000,
-  );
+  return Math.floor((v * B.sellPct * regionPct(region) * ASSAY.premiumPct * grade) / 100_000_000);
 }
 
 /**

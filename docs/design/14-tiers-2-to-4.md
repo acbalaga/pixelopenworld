@@ -116,6 +116,17 @@ All standard (none hidden). Requirements use only M8 content. Gifts are small an
 | Strong Stroke  | Swim 5 km                                                              | Swimming drains half the Stamina                     | Cragfoot       |
 | Cragfoot       | Climb 50 ledges                                                        | Climbing costs half the Stamina                      | Strong Stroke  |
 
+As built (POW-M8-09 part D, 2026-12-22):
+
+- "Hours" are hours of play (30 ticks a second): sailing counts while aboard and moving, storms while outdoors where the storm is felt (a deck counts). Tunable in `balance/paths.ts`.
+- Swimming is counted in tiles, one tile a metre: 5 km is 5,000 tiles.
+- Fogwalker counts a crossing of the deep wood in fog that ends at least two chunks from where it began. The sim cannot see whether the map is closed, so that part is not checked. Its gift is on the map's reach: under the canopy the map uncovers as far as in the open.
+- Hand Miner's gift widens the sweet window on veins by 2 ticks (there is no Sure Strike technique).
+- Hard Bargainer: no other buyer competes for Traveler listings, so "fill first" has nothing to beat. Its gift is that your buy orders see as many sellers every day as on a Market Day.
+- Peacemaker's creature-keepers are the people who give the Taming and Husbandry Trials, read from the Trial table.
+- Bossbreaker and Peacemaker count the Veiled Stag, Old Coil and the Gatekeeper. Neither can be earned until the Gatekeeper is built (POW-M8-08 part B1).
+- Two gifts are read by code another ticket owns: Deep Delver's dark-room exits (the dungeon renderer) and Bossbreaker's earlier telegraphs (the boss telegraph). The mods exist; the hooks are theirs.
+
 ## 7. Rank 50 Trials
 
 Every wired skill gets a rank 50 Trial by the end of M8 (35 skills; Leadership is not wired). Eight are hosted by their regions (Foraging, Taming, Archery in Whisperwood; Fishing, Bartering in Saltreach; Mining, Smithing, Tinkering in Ironvale). The other 27 are given by the person who gives that skill's rank 30 Trial:

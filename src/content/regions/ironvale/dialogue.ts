@@ -106,24 +106,18 @@ const shop = (
 
 export const SHOPS: Readonly<Record<string, ShopDef>> = {
   // Marta's counter on Assay Row: what a miner runs short of.
-  'shop.marta': shop(
-    'marta',
-    ['gear', 'food', 'materials', 'other'],
-    40,
-    MARTA_PURSE,
-    [
-      { item: 'item.trail_biscuit', max: 10 },
-      { item: 'item.water_flask', max: 4 },
-      { item: 'item.lantern_oil', max: 12 },
-      { item: 'item.lantern', max: 2 },
-      { item: 'item.rope', max: 10 },
-      { item: 'item.coal', max: 12 },
-      { item: 'item.pick_iron', max: 2 },
-      { item: 'item.pick_cobalt', max: 1 },
-      { item: 'item.salt', max: 10 },
-      { item: 'item.hay', max: 6 },
-    ],
-  ),
+  'shop.marta': shop('marta', ['gear', 'food', 'materials', 'other'], 40, MARTA_PURSE, [
+    { item: 'item.trail_biscuit', max: 10 },
+    { item: 'item.water_flask', max: 4 },
+    { item: 'item.lantern_oil', max: 12 },
+    { item: 'item.lantern', max: 2 },
+    { item: 'item.rope', max: 10 },
+    { item: 'item.coal', max: 12 },
+    { item: 'item.pick_iron', max: 2 },
+    { item: 'item.pick_cobalt', max: 1 },
+    { item: 'item.salt', max: 10 },
+    { item: 'item.hay', max: 6 },
+  ]),
   // The assay office (POW-M8-08 part C2): Marta grades ore and buys it, and sells nothing. It
   // shares her purse, so it is listed after her counter (the keeper's purse is the first shop's).
   'shop.marta_assay': {
@@ -281,7 +275,11 @@ function base(): Record<string, Dialogue> {
     const shopId = SHOP_OF[npc];
     if (shopId) choices.push({ text: `dlg.${id}.c_shop`, next: null, do: [{ openShop: shopId }] });
     if (npc === 'npc.marta')
-      choices.push({ text: 'dlg.marta.c_assay', next: null, do: [{ openShop: 'shop.marta_assay' }] });
+      choices.push({
+        text: 'dlg.marta.c_assay',
+        next: null,
+        do: [{ openShop: 'shop.marta_assay' }],
+      });
 
     const tests = IRONVALE_TRIALS.filter((t) => t.giver === npc);
     if (tests.length > 0) {

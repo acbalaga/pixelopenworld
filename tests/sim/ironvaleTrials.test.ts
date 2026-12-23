@@ -20,6 +20,7 @@ import { spawnNpc } from '../../src/sim/systems/npcs';
 import { trialsSystem } from '../../src/sim/systems/trials';
 import { dayPhase } from '../../src/sim/time';
 import { RECIPES } from '../../src/content/items/recipes';
+import { TECHNIQUES } from '../../src/content/combat/techniques';
 
 const OPEN = { solidAt: (): number => 0 };
 
@@ -59,9 +60,9 @@ function offer(s: SimState, me: number, t: RankTrial): void {
 }
 
 describe('Ironvale rank 30 and 50 Trials (POW-M8-08 part C1)', () => {
-  it('has eleven rank 30 Trials and three rank 50', () => {
+  it('has eleven rank 30 Trials and eleven rank 50 (eight added by POW-M8-09 part D)', () => {
     expect(IRONVALE_TRIALS.filter((t) => t.threshold === 30)).toHaveLength(11);
-    expect(IRONVALE_TRIALS.filter((t) => t.threshold === 50)).toHaveLength(3);
+    expect(IRONVALE_TRIALS.filter((t) => t.threshold === 50)).toHaveLength(11);
   });
 
   it('a rank 50 Trial is not offered before the rank 30 one is passed', () => {
@@ -215,6 +216,19 @@ describe('Ironvale rank 30 and 50 Trials (POW-M8-08 part C1)', () => {
           const tablet = spawnFixture(s, kind, 30 + i * 2, 21);
           feed(s, { type: 'tabletRead', id: tablet, who: me });
         });
+      } else if (o.kind === 'perform' && o.action === 'technique') {
+        // An attack counts as it starts, a song when it finishes, anything else when it is cast.
+        const tech = TECHNIQUES[o.technique!]!;
+        const one = (): SimEvent =>
+          tech.attack
+            ? { type: 'attackStarted', id: me, attack: tech.attack }
+            : tech.channel
+              ? { type: 'perform', who: me, technique: tech.id }
+              : { type: 'techniqueUsed', who: me, technique: tech.id };
+        for (let i = 0; i < o.count; i++) {
+          expect(passed(s, me, t)).toBe(false);
+          feed(s, one());
+        }
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t), 'passed').toBe(true);
     });

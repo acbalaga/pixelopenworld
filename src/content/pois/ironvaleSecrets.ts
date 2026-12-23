@@ -39,7 +39,11 @@ const LAST = IV_TURNTABLE[ORDER.indexOf(4)] as string;
 export const IV_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] = [
   ...IV_TURNTABLE.map((kind, i) => ({ kind, x: 223 + i * 3, y: 232 })),
   ...IV_CANTEEN_BELLS.map((kind, i) => ({ kind, x: 101 + i * 3, y: 254 })),
-  { kind: 'fixture.sec_iv_pit_gate', x: IV_PIT_AT.x + IV_YARD.gap.x, y: IV_PIT_AT.y + IV_YARD.gap.y },
+  {
+    kind: 'fixture.sec_iv_pit_gate',
+    x: IV_PIT_AT.x + IV_YARD.gap.x,
+    y: IV_PIT_AT.y + IV_YARD.gap.y,
+  },
   {
     kind: 'fixture.sec_iv_engineer_door',
     x: IV_ENGINEER_AT.x + IV_YARD.gap.x,

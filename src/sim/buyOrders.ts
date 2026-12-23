@@ -1,3 +1,5 @@
+import { modAdd, modPct, pathMods } from './mods';
+import { findAvatar } from '../shared/summary';
 import { BUY_ORDERS } from '../content/balance/market';
 import { TIME } from '../content/balance/time';
 import { PROGRESS } from '../content/balance/travelers';
@@ -103,7 +105,10 @@ export function fillTravelerOrder(
   if (plain < qty) return false;
   removeItem(inv, o.item, qty);
   const pay = o.price * qty;
-  const premium = premiumFor(o.price, qty);
+  // Market Maker: premiums a tenth higher (POW-M8-09 part D).
+  const premium = Math.ceil(
+    (premiumFor(o.price, qty) * (100 + modPct(pathMods(state, who), 'orderPremiumPct'))) / 100,
+  );
   earnCoin(state, who, pay, 'buyOrder');
   earnCoin(state, who, premium, 'buyOrderPremium');
   const led = state.ledger;
@@ -193,6 +198,9 @@ export function buyOrdersSystem(state: SimState): void {
   const m = state.market;
   if (m.hour < 0 || m.orderHour === m.hour) return;
   m.orderHour = m.hour;
+  // Hard Bargainer: your orders see a Market Day's sellers every day (POW-M8-09 part D).
+  const me = findAvatar(state);
+  const wide = me !== null && modAdd(pathMods(state, me), 'orderWideListings') > 0;
   // Filled counts belong to a day: yesterday's are gone with its orders.
   const day = dayIndex(m.hour * TIME.hourTicks);
   if (m.orderFilled) {
@@ -201,7 +209,7 @@ export function buyOrdersSystem(state: SimState): void {
   }
   for (const o of m.orders ?? []) {
     if (o.qty <= 0) continue;
-    for (const offer of travelerOffers(state, o.item)) {
+    for (const offer of travelerOffers(state, o.item, wide)) {
       if (o.qty <= 0) break;
       if (offer.price > o.price) continue;
       const units = Math.min(o.qty, offer.qty);

@@ -37,7 +37,8 @@ export const IV_THREADS: readonly ThreadDef[] = [
   {
     id: 'thread.union_oath',
     title: 'The Union and the Oath',
-    blurb: 'The Brass Union and the Iron Oath have fallen out over a contract, and Ada wants it settled.',
+    blurb:
+      'The Brass Union and the Iron Oath have fallen out over a contract, and Ada wants it settled.',
     giver: 'npc.ada',
     stages: ['contract_hear', 'contract_terms', 'contract_seal'],
     estMinutes: 45,
@@ -67,7 +68,8 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
         remind: 'About the lease.',
         accepted: 'Ask me for a shaft when you have the coin. Two levels or three, your choice.',
         progress: 'A shaft leased from Greta.',
-        report: 'Signed and stamped. Now talk to Dirk before you go down. He will want to see it propped.',
+        report:
+          'Signed and stamped. Now talk to Dirk before you go down. He will want to see it propped.',
       },
     },
     {

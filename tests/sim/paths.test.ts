@@ -68,9 +68,15 @@ const ofType = <T extends SimEvent['type']>(evs: SimEvent[], t: T) =>
 /** An event the way a deed's matcher wants it, made by the avatar. `n` makes `distinct` values differ. */
 function eventFor(r: Rig, id: string, n: number): SimEvent[] {
   const def = DEEDS[id]!;
+  if (!def.on) return [];
   const ms = Array.isArray(def.on) ? def.on : [def.on];
   const m = ms[0]!;
-  const base: Record<string, unknown> = { type: m.type, [m.by]: r.me, ...(m.is ?? {}) };
+  const base: Record<string, unknown> = {
+    type: m.type,
+    ...(m.by ? { [m.by]: r.me } : {}),
+    ...(m.is ?? {}),
+  };
+  if (def.among) base[def.field ?? ''] = def.among[n % def.among.length];
   if (m.type === 'statusApplied')
     Object.assign(base, { id: r.me + 1, src: r.me, refreshed: false });
   if (def.field === 'amount') base.amount = 500;
@@ -84,6 +90,16 @@ function eventFor(r: Rig, id: string, n: number): SimEvent[] {
 
 /** Feeds a deed's events and runs the deed and Path systems, as the end of a tick would. */
 function feed(r: Rig, id: string, times: number): void {
+  // A watched deed (POW-M8-09 part D) has no one event: set what its watcher would have counted.
+  const def = DEEDS[id]!;
+  if (def.kind === 'watch') {
+    const d = comps(r).deeds;
+    if (def.store === 'distinct') d.distinct[id] = Array.from({ length: times }, (_, i) => `w${i}`);
+    else d.counts[id] = times;
+    pathsSystem(r.s);
+    r.events.push(...r.s.events.list);
+    return;
+  }
   for (let i = 0; i < times; i++) {
     r.s.events.list.length = 0;
     r.s.events.list.push(...eventFor(r, id, i));
@@ -103,9 +119,9 @@ function earn(r: Rig, id: string): void {
   pathsSystem(r.s);
 }
 
-describe('the 16 Paths', () => {
-  it('are eight opposite pairs that point back, with titles of at most 16 characters and two hidden', () => {
-    expect(PATH_LIST).toHaveLength(16);
+describe('the 32 Paths', () => {
+  it('are sixteen opposite pairs that point back, with titles of at most 16 characters and two hidden', () => {
+    expect(PATH_LIST).toHaveLength(32);
     expect(PATH_LIST.filter((p) => p.hidden)).toHaveLength(2);
     for (const p of PATH_LIST) {
       expect(PATHS[p.opposite]?.opposite, p.id).toBe(p.id);

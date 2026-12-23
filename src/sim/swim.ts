@@ -2,6 +2,7 @@ import { SWIM, type SwimRow } from '../content/balance/swim';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { pointsOf, addXp } from './skills';
+import { modPct, pathMods } from './mods';
 import type { SimState } from './state';
 import { feetTile, strandAvatar, swimmableAt } from './tide';
 
@@ -54,9 +55,15 @@ export function isSwimming(state: SimState, who: EntityId): boolean {
   return swimmableAt(state, t.x, t.y);
 }
 
-/** Stamina to drain on this tick: the bar spread evenly over the swim time, in whole points. */
-export function swimDrain(staMax: number, points: number, tick: number): number {
-  const total = swimDrainTicks(points);
+/**
+ * Stamina to drain on this tick: the bar spread evenly over the swim time, in whole points.
+ * `drainPct` changes the drain (-50 halves it, so the bar lasts twice as long).
+ */
+export function swimDrain(staMax: number, points: number, tick: number, drainPct = 0): number {
+  const total = Math.max(
+    1,
+    Math.round((swimDrainTicks(points) * 100) / Math.max(1, 100 + drainPct)),
+  );
   const k = ((tick % total) + total) % total;
   return Math.floor((staMax * (k + 1)) / total) - Math.floor((staMax * k) / total);
 }
@@ -93,7 +100,9 @@ export function swimSystem(state: SimState): void {
     }
     if (state.taming?.mounted) state.taming.mounted = false;
     const points = pointsOf(state, id, 'skill.athletics');
-    pools.sta = Math.max(0, pools.sta - swimDrain(pools.staMax, points, state.tick));
+    // Strong Stroke halves the drain (POW-M8-09 part D).
+    const pct = modPct(pathMods(state, id), 'swimDrainPct');
+    pools.sta = Math.max(0, pools.sta - swimDrain(pools.staMax, points, state.tick, pct));
     pools.lastSpend = state.tick;
     const last = m.get(id);
     const v = getComp(state.entities, id, 'vel');
@@ -106,6 +115,7 @@ export function swimSystem(state: SimState): void {
       last.x = tile.x;
       last.y = tile.y;
       last.n++;
+      emit(state.events, { type: 'swum', who: id });
       if (last.n >= SWIM.tilesPerXp) {
         last.n = 0;
         addXp(state, id, 'skill.athletics', SWIM.xpPerAward);

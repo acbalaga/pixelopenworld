@@ -4,10 +4,7 @@ import { FIXTURES } from '../../src/content/world/fixtures';
 import { ITEMS } from '../../src/content/items';
 import { IRONVALE } from '../../src/content/world/regions/ironvale/spec';
 import { IV_TIMETABLE, railLever } from '../../src/content/world/rails/ironvale';
-import {
-  IV_REQUEST_FLAGS,
-  IV_REQUEST_SITES,
-} from '../../src/content/pois/ironvaleRequestSites';
+import { IV_REQUEST_FLAGS, IV_REQUEST_SITES } from '../../src/content/pois/ironvaleRequestSites';
 import { IV_AUTHORED, IV_EVERY } from '../../src/content/regions/ironvale/requests/authored';
 import { IV_THREAD_STAGES, IV_THREADS } from '../../src/content/regions/ironvale/requests/threads';
 import { STAMPS } from '../../src/content/world/stamps';
@@ -244,7 +241,9 @@ describe('Ironvale Threads (POW-M8-08C2)', () => {
   }
 
   it('t1 starts on an Ironvale claim and ends on the first ore a Routine puts in its crate', () => {
-    expect(stage('shaft_lease').ways[0]!.steps).toEqual([{ kind: 'flag', flag: 'claimed:ironvale' }]);
+    expect(stage('shaft_lease').ways[0]!.steps).toEqual([
+      { kind: 'flag', flag: 'claimed:ironvale' },
+    ]);
     expect(stage('shaft_hands').ways[0]!.steps).toEqual([
       { kind: 'flag', flag: 'claimYield:ironvale' },
     ]);
