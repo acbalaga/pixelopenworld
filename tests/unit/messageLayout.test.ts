@@ -3,7 +3,7 @@ import { computeLayout } from '../../src/platform/input/layout';
 import { meterRect } from '../../src/render/actionMeter';
 import { computeViewport } from '../../src/render/viewport';
 import { UI_BALANCE } from '../../src/content/balance/ui';
-import { avatarOnScreen, lanesFor, overlaps } from '../../src/ui/messages/layout';
+import { avatarOnScreen, lanesFor, minimapRect, overlaps } from '../../src/ui/messages/layout';
 import { POOLS_HEIGHT, STATUS_HEIGHT } from '../../src/ui/hud/hud';
 
 /** Phones the plan names: three portrait sizes and one landscape, at the DPRs they ship with. */
@@ -84,6 +84,27 @@ describe('lanes keep clear of the HUD buttons', () => {
           expect(overlaps(r, b), `${w}x${h}`).toBe(false);
     }
   });
+});
+
+describe('the pinned request (owner, 2026-12-23)', () => {
+  for (const hand of [false, true])
+    for (const [w, h, dpr] of SIZES)
+      it(`${w} x ${h}, ${hand ? 'left' : 'right'}-handed: under the status icons, clear of all else`, () => {
+        const v = computeViewport(w, h, dpr);
+        const c = computeLayout(w, h, hand, { scheme: 'flow', guard: true });
+        const mini = minimapRect(c.buttons.swap!, 1, hand);
+        const lanes = lanesFor(v, c, { top: 0, right: 0, bottom: 0, left: 0 }, mini);
+        const { pin } = lanes;
+        const k = v.cssWidth / v.width;
+        expect(pin.y).toBeGreaterThanOrEqual((3 + POOLS_HEIGHT + STATUS_HEIGHT) * k);
+        // Room for two lines of its text, and enough words to know the request by.
+        expect(pin.h).toBeGreaterThanOrEqual(2 * 12.8 * 1.2 + 6);
+        expect(pin.w).toBeGreaterThan(180);
+        expect(pin.x + pin.w).toBeLessThanOrEqual(w);
+        for (const r of [lanes.chat, lanes.banner, lanes.notices, lanes.floaters, mini])
+          expect(overlaps(pin, r)).toBe(false);
+        for (const b of Object.values(c.buttons)) if (b) expect(overlaps(pin, b)).toBe(false);
+      });
 });
 
 describe('the chat lane in the bottom corner (owner, 2026-11-27)', () => {

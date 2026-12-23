@@ -2154,12 +2154,16 @@ body {
 }
 .pow-pin-line {
   position: fixed;
-  left: calc(env(safe-area-inset-left, 0px) + 6px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
-  max-width: min(64vw, 22em);
+  /* Its place comes from the lane layout: under the bars and status icons. */
+  box-sizing: border-box;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin: 0;
-  padding: 0.25em 0.6em;
+  padding: 3px 0.6em;
   font-size: calc(0.8rem * var(--text-scale, 1));
+  line-height: 1.2;
   color: var(--ui-text);
   background: rgba(47, 24, 38, 0.78);
   border-left: 2px solid var(--ui-name);

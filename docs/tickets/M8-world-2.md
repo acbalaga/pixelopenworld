@@ -792,3 +792,20 @@ Out of scope: the audit's overhauls.
 Save: none. A song already counted stays counted.
 
 Acceptance: one song finishes no more than one request. Every mark is a named place of its own region, and stands on what it names. The hidden finds mark nothing. `npm run verify` passes.
+
+### POW-M8-27 The pinned request sits under the bars, not over the chat
+
+Size: S Depends: POW-M8-25 (owner request 2026-12-23: the quest line covers the chat, put it below the life bars and status icons) Status: READY
+Refs: design/09 (HUD, Message lanes), `src/ui/messages/layout.ts`, `src/ui/dom/ambient.ts`
+
+Goal: the pinned request and the chat can both be read.
+
+Scope:
+
+- The pinned request is a lane of its own: under the pool bars and status icons, above the banner and the notices, left of the minimap. It keeps clear of every button and lane on both hands.
+- It shows the lines that fit (two at the default text size, one at the largest). The Chronicle has the whole ask.
+- Party frames move down while it shows.
+
+Save: none.
+
+Acceptance: the lane test holds at every named phone size, for both hands. The line never reaches the chat's part of the screen.
