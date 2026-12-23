@@ -9,6 +9,7 @@ import {
 import { registerPack, resetRegistry, type RegionPack } from '../../src/content/registry';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { REGION_CROWD } from '../../src/content/balance/travelers';
+import { PLACE_NAMES } from '../../src/content/chat/names';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem } from '../../src/sim/chat/engine';
 import { px } from '../../src/sim/kernel/fixed';
@@ -122,5 +123,23 @@ describe('the crowd across four regions', () => {
       }
       expect(atCamp / idle, keeper).toBeGreaterThan(0.4);
     }
+  });
+});
+
+describe('the crowd in chat', () => {
+  // A template naming {place} is dropped when the place has no name, so every place the crowd goes
+  // to needs one. The Pit is left out on purpose: nobody names it until the player has found it.
+  it('names every place in every region crowd', () => {
+    const ids = new Set<string>();
+    const walk = (v: unknown): void => {
+      if (typeof v === 'string') {
+        if (indexedRegion('place', v) !== undefined) ids.add(v);
+      } else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+    };
+    walk(REGION_CROWD);
+    expect(ids.size).toBeGreaterThan(40);
+    const unnamed = [...ids].filter((id) => !(id in PLACE_NAMES) && id !== 'stonecrop.pit');
+    expect(unnamed).toEqual([]);
   });
 });
