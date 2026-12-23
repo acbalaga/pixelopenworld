@@ -972,6 +972,23 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * cleared only when those faults explain every reason it has: see {@link requestCheckRepair}.
    */
   60: (old) => ({ ...old, schema: 61, trust: requestCheckRepair(old) }),
+  /**
+   * 61 to 62 (POW-M8-10): a new avatar knows every start recipe, but an avatar made before tiers 2
+   * to 4 came in never learned theirs (cobalt ingots, black pine and larch planks and the rest), so
+   * an old save could gather the ore and not refine it. Every avatar gains the start recipes it
+   * lacks, as 10 to 11 did; one that knew them already is unchanged.
+   */
+  61: (old) => {
+    const raw = JSON.parse(old.sim) as {
+      entities: { comps: { inventory: ({ recipes: string[] } | null)[] } };
+    };
+    const start = Object.values(RECIPES)
+      .filter((r) => r.learn === 'start')
+      .map((r) => r.id);
+    for (const inv of raw.entities.comps.inventory)
+      if (inv) for (const id of start) if (!inv.recipes.includes(id)) inv.recipes.push(id);
+    return { ...old, schema: 62, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
 
 /**

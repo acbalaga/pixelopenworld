@@ -160,8 +160,9 @@ describe('the Ironvale spec (POW-M8-07 part A)', () => {
     for (const o of objects)
       if (o.kind.startsWith('node.')) {
         expect(NODES[o.kind], o.kind).toBeDefined();
-        // Ore stands in the shafts alone (part C). Above ground there is fishing (POW-M8-08 part A).
-        if (!o.kind.startsWith('node.fishing'))
+        // Ore stands in the shafts alone (part C). Above ground there is fishing (POW-M8-08 part A)
+        // and the larch groves (POW-M8-10).
+        if (!o.kind.startsWith('node.fishing') && o.kind !== 'node.larch_tree')
           expect(roomAt(o.x, o.y, 'ironvale')?.mine, `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
       } else if (o.kind.startsWith('spawner.'))
         expect(SPAWNERS[o.kind], `${o.kind} at ${o.x}, ${o.y}`).toBeDefined();
@@ -523,5 +524,19 @@ describe('the weather and the music', () => {
           p.reduce((n, s) => n + Number(s.split(':')[1] ?? 1), 0),
           `${t.id} ${id}`,
         ).toBe(t.rowsPerPattern);
+  });
+});
+
+describe("Ironvale's larch groves (POW-M8-10)", () => {
+  const larch = objects.filter((o) => o.kind === 'node.larch_tree');
+  const biomeAt = (x: number, y: number): string =>
+    IRONVALE.biomes[Math.floor(y / 8)]?.[Math.floor(x / 8)] ?? '';
+
+  it('stand thirty larch trees, the only source of larch logs, in the Fells and the lower hills', () => {
+    expect(larch).toHaveLength(30);
+    for (const t of larch) {
+      expect(['f', 'l'], `${t.x}, ${t.y}`).toContain(biomeAt(t.x, t.y));
+      expect(on(t) || beside(t), `${t.x}, ${t.y} can be walked to`).toBe(true);
+    }
   });
 });
