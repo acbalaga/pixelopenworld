@@ -6,6 +6,7 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { modPct, pathMods, statusMods } from '../mods';
 import { addXp, pointsOf } from '../skills';
+import { arriveAt } from '../doorstep';
 import type { SimState } from '../state';
 import { swimDrain } from '../swim';
 import { movedRooms, roomOfPos } from './fixtures';
@@ -45,6 +46,7 @@ export function diveSystem(state: SimState): void {
     p.x = d.to.x;
     p.y = d.to.y;
     state.dive = undefined;
+    arriveAt(state, d.who);
     addXp(state, d.who, 'skill.athletics', Math.max(1, Math.round(d.tiles / SWIM.tilesPerXp)));
     movedRooms(state, d.who, from);
     emit(state.events, { type: 'dive', who: d.who, step: 'up' });

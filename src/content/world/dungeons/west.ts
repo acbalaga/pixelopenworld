@@ -1,7 +1,7 @@
 /**
  * The way west (POW-M4-11, regions/01-dawnmeadow section 7). The three ways out of Dawnmeadow (the
  * Thornwall Pass, the Fernside climb and the badger tunnels) come out in one yard on the region's far
- * west edge, reached only by their portals. Three gaps in its south wall lead on into Whisperwood
+ * west edge, by three arches in its north wall. Three gaps in its south wall lead on into Whisperwood
  * (`content/world/crossings`). Nothing on foot leads in.
  */
 import type { FixtureDef } from '../fixtures';
@@ -9,11 +9,11 @@ import type { FixtureDef } from '../fixtures';
 /** The landing yard's top left and size, in region tiles. */
 export const LANDING = { x: 2, y: 146, w: 16, h: 14, stamp: 'whisperwood_edge' } as const;
 
-/** Where each route's portal stands in the yard (region tiles). */
+/** Where each route's portal stands in the yard (region tiles): under its arch in the north wall. */
 export const LANDING_SPOTS = {
-  tunnel: { x: 6, y: 152 },
-  climb: { x: 10, y: 152 },
-  pass: { x: 14, y: 152 },
+  tunnel: { x: 6, y: 147 },
+  climb: { x: 10, y: 147 },
+  pass: { x: 14, y: 147 },
 } as const;
 
 /** The top of the Fernside climb: its stamp stands at (46, 100), its route at x 49 to 51. */

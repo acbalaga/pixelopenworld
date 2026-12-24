@@ -14,6 +14,7 @@ import { WAYSTONES, stoneKey, stoneAtTile } from '../../content/world/waystones'
 import { getComp, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, px } from '../kernel/fixed';
+import { arriveAt } from '../doorstep';
 import type { SimState } from '../state';
 import { chunkOfPx } from '../world/window';
 
@@ -112,6 +113,7 @@ export function travelTo(state: SimState, who: EntityId, stone: string): boolean
   a.intent = null;
   a.full = false;
   f.lock = null;
+  arriveAt(state, who);
   emit(state.events, { type: 'traveled', who, region, from, to: stone });
   return true;
 }

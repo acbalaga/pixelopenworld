@@ -102,6 +102,8 @@ describe('scripted runs through the mini-dungeons', () => {
   };
   const stand = (s: SimState, me: number, t: { x: number; y: number }): void => {
     s.entities.comps.pos[me] = { x: px(t.x * 16 + 8), y: px(t.y * 16 + 8) };
+    // No door is still shut behind it (POW-M8-32).
+    s.doorsteps = undefined;
     for (let i = 0; i < 3; i++) stepWorld(s, me, { commands: [] } as never);
   };
 
@@ -151,6 +153,8 @@ describe('scripted run through the Undermill', () => {
     };
     const stand = (t: { x: number; y: number }): void => {
       s.entities.comps.pos[me] = { x: px(t.x * 16 + 8), y: px(t.y * 16 + 8) };
+      // No door is still shut behind it (POW-M8-32).
+      s.doorsteps = undefined;
       for (let i = 0; i < 3; i++) stepWorld(s, me, { commands: [] } as never);
     };
     stand(m.spec.mouth.at);
@@ -183,6 +187,8 @@ describe('scripted run through Stonecrop Deeps', () => {
     };
     const stand = (t: { x: number; y: number }): void => {
       s.entities.comps.pos[me] = { x: px(t.x * 16 + 8), y: px(t.y * 16 + 8) };
+      // No door is still shut behind it (POW-M8-32).
+      s.doorsteps = undefined;
       for (let i = 0; i < 3; i++) stepWorld(s, me, { commands: [] } as never);
     };
     stand(m.spec.mouth.at);
@@ -203,6 +209,8 @@ describe('entering and leaving a built dungeon', () => {
   };
   const put = (s: SimState, me: number, t: { x: number; y: number }): void => {
     s.entities.comps.pos[me] = { x: px(t.x * 16 + 8), y: px(t.y * 16 + 8) };
+    // No door is still shut behind it (POW-M8-32).
+    s.doorsteps = undefined;
     for (let i = 0; i < 3; i++) stepWorld(s, me, { commands: [] } as never);
   };
   for (const d of BUILT_DUNGEONS) {

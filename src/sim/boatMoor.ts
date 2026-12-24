@@ -1,6 +1,7 @@
 import { BOAT_TIERS, BOATS_BALANCE, type BoatTierId } from '../content/balance/boats';
 import { DOCK_BY_ID, HOME_DOCK } from '../content/boats';
 import { hazardAt, hazardBlocks, seaZoneOfChunk } from '../content/sea';
+import { arriveAt } from './doorstep';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
@@ -27,6 +28,7 @@ export function placeOnTile(state: SimState, who: EntityId, tx: number, ty: numb
     v.x = 0;
     v.y = 0;
   }
+  arriveAt(state, who);
 }
 
 /**

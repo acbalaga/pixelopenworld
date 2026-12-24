@@ -254,6 +254,12 @@ export class DungeonBot {
     const want = feetAt(t.x, t.y, 8, 11);
     let was = '';
     let turn = false;
+    // A door just come through opens again to a stick held against it (POW-M8-32).
+    const door = query(this.s.entities, 'fixture').some((id) => {
+      const at = this.tileOf(id);
+      const type = FIXTURES[getComp(this.s.entities, id, 'fixture')!.kind]?.type;
+      return at.x === t.x && at.y === t.y && (type === 'portal' || type === 'lift');
+    });
     for (let i = 0; i < 60; i++) {
       const p = getComp(this.s.entities, this.me, 'pos')!;
       const dx = want.x - p.x;
@@ -263,7 +269,7 @@ export class DungeonBot {
         return true;
       }
       // Caught on a corner: the other way first.
-      if (`${p.x},${p.y}` === was) turn = !turn;
+      if (`${p.x},${p.y}` === was && !door) turn = !turn;
       was = `${p.x},${p.y}`;
       const across = Math.abs(dx) > Math.abs(dy) !== turn;
       const way: Way = across ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';

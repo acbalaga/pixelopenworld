@@ -24,6 +24,7 @@ import { destroy, getComp, query, spawn, setComp, type EntityId } from '../kerne
 import { emit } from '../kernel/events';
 import { dirStep, SUBPX } from '../kernel/fixed';
 import { isPartyEnt } from '../party';
+import { arriveAt } from '../doorstep';
 import type { SimState } from '../state';
 import { nudge } from './movement';
 import { launchProjectile } from './projectile';
@@ -293,6 +294,7 @@ function respawn(state: SimState, id: EntityId): void {
   a.intent = null;
   a.full = false;
   a.winded = false;
+  arriveAt(state, id);
   applyStatus(state, id, 'shaken');
   emit(state.events, { type: 'respawned', id });
 }

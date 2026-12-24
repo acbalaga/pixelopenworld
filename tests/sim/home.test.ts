@@ -126,6 +126,8 @@ describe('the inn room', () => {
     const st = s.entities.comps.pos[stairsId]!;
     pos.x = st.x;
     pos.y = st.y - px(T / 2);
+    // As if they had walked off and come back: the door is no longer shut behind them (POW-M8-32).
+    s.doorsteps = undefined;
     events.length = 0;
     tick();
     expect(interiorOf(s, me)?.id).toBe('interior.inn_room');

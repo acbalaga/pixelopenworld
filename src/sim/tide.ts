@@ -5,6 +5,7 @@ import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { blocks } from './systems/collision';
 import { currentRegion } from './region';
+import { arriveAt } from './doorstep';
 import type { SimState } from './state';
 import { DAY_TICKS, weekOf } from './time';
 import { TileWorld } from './world/world';
@@ -217,6 +218,7 @@ export function strandAvatar(state: SimState, who: EntityId): boolean {
   if (!to) return false;
   p.x = (to.x * 16 + 8) * SUBPX;
   p.y = (to.y * 16 + 16 - 1) * SUBPX;
+  arriveAt(state, who);
   const pools = getComp(state.entities, who, 'pools');
   if (pools) pools.sta = 0;
   emit(state.events, { type: 'tideStranded', who, cause });
