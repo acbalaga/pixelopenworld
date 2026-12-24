@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M4-18: the Menu on shared parts. Navigation, focus, remembered state, touch sizes.
 test.setTimeout(90_000);
@@ -86,7 +86,10 @@ test.describe('portrait', () => {
     const first = page.locator('.pow-part-section-btn').first();
     await first.click();
     await expect(first).toHaveAttribute('aria-expanded', 'false');
+    // The longest page of System, on a short screen, so there is something to scroll.
+    await page.setViewportSize({ width: 360, height: 480 });
     await goTab(page, 'system');
+    await menuPage(page, 'save');
     await page.locator('.pow-menu-body').evaluate((n) => (n.scrollTop = 160));
     await page.keyboard.press('Escape');
     await expect(menu(page)).toBeHidden();
@@ -94,6 +97,7 @@ test.describe('portrait', () => {
     await expect(page.locator('[data-tab="system"]')).toHaveAttribute('aria-selected', 'true');
     const top = await page.locator('.pow-menu-body').evaluate((n) => n.scrollTop);
     expect(top).toBeGreaterThan(100);
+    await expect(page.locator('[data-key="page-save"]')).toHaveAttribute('aria-selected', 'true');
     await goTab(page, 'skills');
     await expect(page.locator('.pow-part-section-btn').first()).toHaveAttribute(
       'aria-expanded',

@@ -611,6 +611,7 @@ body {
   justify-content: center;
 }
 .pow-gear-btn {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -2508,6 +2509,7 @@ body {
   overflow-wrap: anywhere;
 }
 .pow-tab:focus-visible,
+.pow-strip-btn:focus-visible,
 .pow-chipbtn:focus-visible,
 .pow-bar-btn:focus-visible,
 .pow-part-row:focus-visible,
@@ -2783,15 +2785,6 @@ body {
 .pow-map-canvas:focus-visible {
   outline: calc(var(--px) * 2) solid var(--ui-focus);
   outline-offset: calc(var(--px) * 1);
-}
-.pow-map-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--px) * 2);
-}
-.pow-map-btn {
-  min-width: 44px;
-  min-height: 44px;
 }
 .pow-map-list {
   list-style: none;
@@ -4348,6 +4341,102 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   border-bottom: 1px solid var(--ui-line-soft);
 }
 
+.pow-bag-top {
+  flex-wrap: wrap;
+}
+.pow-coin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pow-bag-top .pow-coin {
+  margin: 0 auto 0 0;
+}
+
+/* Icon tabs (POW-M8-31): an icon over a small word. The pages inside a tab, the Bag's kinds, the
+   map's marks and lists. They fill one row, take a second when they must, and never hide. */
+.pow-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 calc(var(--px) * 3);
+}
+.pow-strip-btn {
+  position: relative;
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 6px 3px;
+  font: inherit;
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.pow-strip-btn[aria-selected='true'],
+.pow-strip-btn[aria-pressed='true'] {
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+  border-color: var(--ui-mark);
+}
+.pow-strip-btn[aria-selected='true']::before {
+  /* A shape as well as a color for the open one, as on the tab bar. */
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 0;
+  height: 3px;
+  background: var(--pal-47);
+}
+/* A switch that is off is struck out as well as pale. */
+.pow-strip-btn[aria-pressed='false'] .pow-strip-label {
+  text-decoration: line-through;
+}
+.pow-strip-pic {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pow-strip-n {
+  font-size: 0.8em;
+  line-height: 1;
+}
+.pow-strip-label {
+  font-size: max(0.68em, 10px);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.pow-strip-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.pow-ui-icon {
+  /* 12 px art at exactly 2x, so every pixel stays square. */
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: currentColor;
+}
+.pow-has-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: calc(var(--px) * 3);
+}
+.pow-button:disabled .pow-ui-icon {
+  opacity: 0.5;
+}
+
 /* A row of choices, all in sight. One is pressed. Used for filters, orders and pages. */
 .pow-chipbar {
   display: flex;
@@ -4372,9 +4461,6 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   background: var(--ui-sel);
   border-color: var(--ui-mark);
 }
-.pow-chipbtn.is-hot {
-  border-color: var(--ui-mark);
-}
 
 /* Gear: the slots around the doll, the sum under it, and a slot's sheet. */
 .pow-doll .pow-gear-slot {
@@ -4392,14 +4478,6 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 .pow-gear-text {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.pow-gear-more {
-  display: block;
-  font-size: 0.8em;
-  color: var(--ui-muted);
-}
-.pow-gear-more.is-better {
-  color: var(--ui-accent);
 }
 .pow-gear-sum,
 .pow-bag-top,
@@ -4559,7 +4637,40 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 }
 
 /* The Map: the card for a picked mark, ready-made tags, and lists by distance. */
-.pow-map-kinds .pow-chipbar,
+/* The picture's own controls, on its corners. */
+.pow-map-frame {
+  position: relative;
+}
+.pow-map-corner {
+  position: absolute;
+  right: calc(var(--px) * 3);
+  display: flex;
+  gap: calc(var(--px) * 2);
+  /* The gaps between the buttons are the map's, to drag and to tap. */
+  pointer-events: none;
+}
+.pow-map-corner.is-top {
+  top: calc(var(--px) * 3);
+}
+.pow-map-corner.is-bottom {
+  bottom: calc(var(--px) * 3);
+}
+.pow-map-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.pow-map-btn[aria-pressed='true'] {
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+  border-color: var(--ui-mark);
+  border-image: none;
+}
+.pow-map-tagging[hidden],
+.pow-map-pages:empty {
+  display: none;
+}
+.pow-map-kinds .pow-strip,
+.pow-map-pages .pow-strip,
 .pow-map-tagging .pow-chipbar {
   margin: 0;
 }
@@ -4629,12 +4740,8 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 
 /* The Chronicle: requests in a line each, recipes with what is in the Bag. */
 .pow-request-pinned {
-  align-self: flex-start;
-  margin-top: 2px;
-  padding: 0 0.5em;
-  font-size: 0.75em;
-  color: var(--ui-sel-text);
-  background: var(--ui-sel);
+  display: flex;
+  color: var(--ui-accent);
 }
 .pow-request-ready {
   border-color: var(--ui-mark);

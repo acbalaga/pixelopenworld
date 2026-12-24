@@ -17,7 +17,17 @@ import {
 } from '../menu/model';
 import { keepId } from '../menu/shopModel';
 import { button, chips, type MenuHost, type SheetSpec } from './menuHost';
-import { el, emptyState, gridCell, pickOne, put, type SheetAction } from './parts';
+import {
+  coinLine,
+  el,
+  emptyState,
+  gridCell,
+  iconTabs,
+  pickOne,
+  put,
+  withIcon,
+  type SheetAction,
+} from './parts';
 import { RoomPanel } from './roomPanel';
 import { setView, viewOf } from './views';
 
@@ -27,8 +37,8 @@ type Sort = BagSortId | 'slots';
 const SORTS: readonly Sort[] = ['type', 'name', 'tier', 'quality', 'value', 'count', 'slots'];
 
 /**
- * The Bag tab (POW-M4-18, POW-M8-29): filter buttons with counts, a remembered order, Tidy, and
- * the grid. By kind, each kind stands under its own heading. A mark on a cell says a piece of gear
+ * The Bag tab (POW-M4-18, POW-M8-29): a tab for each kind with its count, a remembered order,
+ * Tidy, and the grid. By kind, each kind stands under its own heading. A mark on a cell says a piece of gear
  * beats the one worn, or that it is marked Keep.
  */
 export class BagTab {
@@ -77,8 +87,12 @@ export class BagTab {
       body,
       put(
         el('div', 'pow-bag-top'),
-        el('p', 'pow-bag-count', `${count}. ${S.coin}: ${v.coin}`),
-        button(S.bagTools.tidy, 'bag-tidy', () => h.deps.send({ type: 'tidyBag' })),
+        el('p', 'pow-bag-count', count),
+        coinLine(v.coin),
+        withIcon(
+          button(S.bagTools.tidy, 'bag-tidy', () => h.deps.send({ type: 'tidyBag' })),
+          'tidy',
+        ),
       ),
       quiverBox(h),
     );
@@ -91,7 +105,7 @@ export class BagTab {
     }
     put(
       body,
-      chips({
+      iconTabs({
         label: S.bagFiltersLabel,
         key: 'bag-filter',
         value: this.filter,
@@ -99,6 +113,7 @@ export class BagTab {
         options: FILTERS.filter((f) => v.counts[f] > 0 || f === this.filter).map((value) => ({
           value,
           label: S.bagFilters[value],
+          icon: value,
           count: v.counts[value],
         })),
         onPick: (f) => {
@@ -109,6 +124,7 @@ export class BagTab {
       pickOne<Sort>({
         label: S.bagSortLabel,
         key: 'bag-sort',
+        icon: 'sort',
         value: sort,
         options: SORTS.map((value) => ({
           value,
@@ -187,6 +203,7 @@ export function itemSheet(h: MenuHost, slot: number): SheetSpec | null {
       ? {
           label: pinned ? S.quickUnpin : S.actions.quick,
           key: `act-${a}`,
+          icon: pinned ? 'unpin' : 'pin',
           onClick: () => {
             if (!inv) return;
             const st = h.deps.settings.get();
@@ -198,6 +215,7 @@ export function itemSheet(h: MenuHost, slot: number): SheetSpec | null {
         ? {
             label: S.actions[a],
             key: `act-${a}`,
+            icon: a === 'drop' ? 'down' : 'trash',
             onHold: () => {
               h.deps.send({ type: a, slot });
               h.closeSheet();
@@ -206,6 +224,7 @@ export function itemSheet(h: MenuHost, slot: number): SheetSpec | null {
         : {
             label: a === 'use' ? d.useLabel : S.actions[a],
             key: `act-${a}`,
+            ...(a === 'equip' ? { icon: 'gear' as const } : {}),
             primary: true,
             onClick: () => {
               h.deps.send(a === 'tame' ? { type: 'tame', op: 'begin', slot } : { type: a, slot });
@@ -236,6 +255,7 @@ export function itemSheet(h: MenuHost, slot: number): SheetSpec | null {
     h.redraw();
   });
   keep.setAttribute('aria-pressed', String(kept));
+  withIcon(keep, 'lock');
   // The primary action sits last, on the thumb side.
   actions.sort((x, y) => Number(x.primary === true) - Number(y.primary === true));
   return {

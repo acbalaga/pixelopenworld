@@ -4,7 +4,7 @@
  * region's map fog over the rock rows, where a mine room is uncovered whole on entry, so nothing
  * new is saved. No DOM.
  */
-import { MAP_BALANCE } from '../../content/balance/map';
+import type { RoomDef } from '../../content/world/fixtures';
 import { MINE_STRINGS as S } from '../../content/strings/mines';
 import { fill } from '../../content/strings/skills';
 import {
@@ -22,8 +22,8 @@ export interface MineSheet {
   level: number;
   /** "Copperbottom shaft 1, level 2". */
   label: string;
-  /** The entered rooms of the level. */
-  rooms: MineRoom[];
+  /** The entered rooms of the level, or of a dungeon (`mapGround`). */
+  rooms: RoomDef[];
   /** Ladders and lifts in those rooms, with their text. */
   ways: (MineWay & { text: string })[];
   /** Cart track in those rooms, each a run of tiles (part D). */
@@ -65,22 +65,4 @@ export function mineSheet(region: string, fog: Fog, tx: number, ty: number): Min
       return run.length > 1 ? [run] : [];
     }),
   };
-}
-
-/**
- * Which map cells may be painted: on a sheet, its rooms alone; above ground, everything but the
- * mines' rooms. Undefined for a region with no mines.
- */
-export function mapMask(
-  region: string,
-  sheet: MineSheet | null,
-): ((x: number, y: number) => boolean) | undefined {
-  const all = mineRoomsOf(region);
-  if (all.length === 0) return undefined;
-  const n = MAP_BALANCE.cellTiles;
-  const within = (list: readonly MineRoom[]) => (x: number, y: number) =>
-    list.some((r) => inRoom(r, x * n, y * n));
-  if (sheet) return within(sheet.rooms);
-  const mines = within(all);
-  return (x, y) => !mines(x, y);
 }

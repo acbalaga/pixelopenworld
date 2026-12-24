@@ -1,9 +1,11 @@
 import { MAP_STRINGS } from '../../content/strings/map';
 import { UI_STRINGS } from '../../content/strings/ui';
-import type { detailSheet, SheetAction } from './parts';
+import type { SettingsStore } from '../../platform/settings';
+import { iconTabs, put, type detailSheet, type SheetAction, type StripOption } from './parts';
 import type { MenuDeps } from './menu';
 import type { MapContext } from '../menu/mapModel';
 import type { Found, Goal } from '../menu/questMarks';
+import { setView, viewOf } from './views';
 
 /** What a detail sheet is about. One sheet at a time, one level below a tab (design/09). */
 export type SheetKind =
@@ -61,7 +63,7 @@ export function chips<T extends string>(o: {
   label: string;
   key: string;
   value: T;
-  options: readonly { value: T; label: string; count?: number; hot?: boolean }[];
+  options: readonly { value: T; label: string; count?: number }[];
   onPick: (value: T) => void;
 }): HTMLElement {
   const box = document.createElement('div');
@@ -73,12 +75,46 @@ export function chips<T extends string>(o: {
       c.count === undefined ? c.label : `${c.label} ${c.count}`,
       `${o.key}-${c.value}`,
       () => o.onPick(c.value),
-      c.hot ? 'pow-chipbtn is-hot' : 'pow-chipbtn',
+      'pow-chipbtn',
     );
     b.setAttribute('aria-pressed', String(c.value === o.value));
     box.appendChild(b);
   }
   return box;
+}
+
+/**
+ * The pages of a tab (POW-M8-31): draws their icon tabs into `body` and says which one is open. The
+ * choice is remembered by `view`. One page alone needs no tabs. A
+ * remembered page that is not there falls back to the first.
+ */
+export function pageTabs<T extends string>(
+  h: { settings: SettingsStore; redraw: (top?: boolean) => void },
+  body: HTMLElement,
+  view: string,
+  label: string,
+  pages: readonly StripOption<T>[],
+): T {
+  const value = viewOf<T>(
+    h.settings,
+    view,
+    pages.map((p) => p.value),
+  );
+  if (pages.length > 1)
+    put(
+      body,
+      iconTabs<T>({
+        label,
+        key: 'page',
+        value,
+        options: pages,
+        onPick: (p) => {
+          setView(h.settings, view, p);
+          h.redraw(true);
+        },
+      }),
+    );
+  return value;
 }
 
 /** "Show on map" for a thing with a place, or the line that names its region, or neither. */
@@ -88,12 +124,15 @@ export function whereParts(
   key: string,
 ): { action: SheetAction[]; line: string } {
   if (!found) return { action: [], line: '' };
+  if ('anywhere' in found) return { action: [], line: MAP_STRINGS.anywhere };
   if ('region' in found)
     return { action: [], line: MAP_STRINGS.inRegion.replace('{region}', found.region) };
   const goal = found.goals[0];
   if (!goal) return { action: [], line: '' };
   return {
-    action: [{ label: UI_STRINGS.journal.showOnMap, key, onClick: () => h.showOnMap(goal) }],
+    action: [
+      { label: UI_STRINGS.journal.showOnMap, key, icon: 'find', onClick: () => h.showOnMap(goal) },
+    ],
     line: '',
   };
 }

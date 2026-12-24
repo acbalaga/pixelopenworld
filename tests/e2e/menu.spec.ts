@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 const SIZES = [
   { name: '360x800', width: 360, height: 800 },
@@ -105,10 +105,20 @@ test('every interactive element in every tab is at least 44 px', async ({ page }
       }
       return bad;
     });
-  for (const t of TABS) {
+  for (const t of [...TABS, 'map'] as const) {
     await goTab(page, t);
-    if (t === 'bag') await page.locator('[data-key="slot-0"]').click();
-    expect(await measure(), t).toEqual([]);
+    // Every page of the tab, by its icon.
+    const pages = page.locator('.pow-menu-body [data-key^="page-"]');
+    for (let i = 0; i < Math.max(1, await pages.count()); i++) {
+      if ((await pages.count()) > 0) await pages.nth(i).click();
+      expect(await measure(), `${t}, page ${i}`).toEqual([]);
+      await shot(page, `menu-icons-${t}-${i}`);
+    }
+    if (t === 'bag') {
+      await page.locator('[data-key="slot-0"]').click();
+      expect(await measure(), t).toEqual([]);
+      await page.keyboard.press('Escape');
+    }
   }
 });
 
@@ -173,21 +183,32 @@ test('the accessibility tree names ordered controls on each tab', async ({ page 
   inOrder(await dlg.ariaSnapshot(), ['heading "Bread"', 'button "Hold to drop"', 'button "Eat"']);
 
   await goTab(page, 'system');
+  // System's pages, each under its icon (POW-M8-31).
   inOrder(await snap(), [
-    'button "Screen',
+    'tablist "Pages"',
+    'tab "Screen"',
+    'tab "Controls"',
+    'tab "Sound"',
+    'tab "Calendar"',
+    'tab "Save"',
+    'tab "Account"',
     'slider "Text size"',
     'slider "HUD size"',
     'slider "HUD opacity"',
     'switch "Reduced motion',
-    'button "Controls',
+  ]);
+  await menuPage(page, 'controls');
+  inOrder(await snap(), [
     'radiogroup "Controls"',
     'radio "Flow"',
     'radio "Classic"',
     'slider "Button size"',
     'switch "Left handed layout',
-    'switch "Vibration',
-    'button "Log Out"',
   ]);
+  await menuPage(page, 'sound');
+  inOrder(await snap(), ['switch "Mute audio', 'switch "Vibration']);
+  await menuPage(page, 'account');
+  inOrder(await snap(), ['button "Log Out"', 'button "Delete character"']);
 });
 
 test('text at 160% does not clip any tab', async ({ page }) => {

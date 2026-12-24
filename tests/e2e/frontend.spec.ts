@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 test.use({ viewport: { width: 360, height: 800 } });
 test.setTimeout(60_000);
@@ -81,6 +81,7 @@ test('Log Out saves and returns to the title screen', async ({ page }) => {
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'account');
   await page.getByRole('button', { name: 'Log Out' }).click();
   await expect(page.getByText('Signed in as Tester.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
@@ -124,10 +125,12 @@ test('settings outlive Log Out: muted audio stays muted on the next login', asyn
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'sound');
   const mute = page.getByRole('switch', { name: 'Mute audio' });
   await expect(mute).toHaveAttribute('aria-checked', 'false');
   await mute.click();
   await expect(mute).toHaveAttribute('aria-checked', 'true');
+  await menuPage(page, 'account');
   await page.getByRole('button', { name: 'Log Out' }).click();
   await expect(page.getByText('Signed in as Quiet_1.')).toBeVisible();
 
@@ -135,6 +138,7 @@ test('settings outlive Log Out: muted audio stays muted on the next login', asyn
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'sound');
   await expect(page.getByRole('switch', { name: 'Mute audio' })).toHaveAttribute(
     'aria-checked',
     'true',
@@ -146,6 +150,7 @@ test('settings outlive Log Out: muted audio stays muted on the next login', asyn
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'sound');
   await expect(page.getByRole('switch', { name: 'Mute audio' })).toHaveAttribute(
     'aria-checked',
     'true',
@@ -163,6 +168,7 @@ test('Delete character in System: confirm, then the title offers a new character
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'account');
   await page.locator('[data-key="delete-character"]').click();
   // Cancel changes nothing.
   await expect(page.getByRole('alertdialog')).toContainText('Delete this character?');
@@ -193,6 +199,7 @@ test('Delete character on the title: confirm removes the character, cancel keeps
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'account');
   await page.getByRole('button', { name: 'Log Out' }).click();
   await expect(page.getByText('Signed in as Keeper_3.')).toBeVisible();
 
@@ -222,6 +229,7 @@ test('the title says who and where, its buttons fit an iPhone SE, and More holds
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'account');
   await page.getByRole('button', { name: 'Log Out' }).click();
 
   const card = page.locator('.pow-title-card');

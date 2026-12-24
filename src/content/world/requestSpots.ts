@@ -1,0 +1,127 @@
+/**
+ * Where the things requests send people to find or do stand, for "Show on map" (POW-M8-31). The
+ * sites themselves are placed by the region specs from `content/pois`; this only looks them up.
+ *
+ * A thing the asker cannot place exactly is a search. Its mark is a circle to look in, drawn round
+ * a point off the true spot, so there is still something to find (owner decision, 2026-12-24:
+ * "area works instead of exact location").
+ */
+import {
+  IV_REQUEST_FIXTURES,
+  IV_REQUEST_FLAGS,
+  IV_REQUEST_SITES,
+} from '../pois/ironvaleRequestSites';
+import { PAGE_SITES, REQUEST_FIXTURES, REQUEST_VIGILS } from '../pois/requestSites';
+import { SR_REQUEST_FIXTURES, SR_REQUEST_SITES } from '../pois/saltreachRequestSites';
+import { WW_REQUEST_FIXTURES, WW_REQUEST_SITES } from '../pois/whisperwoodRequestSites';
+import type { FixtureDef } from './fixtures';
+import { IV_TIMETABLE } from './rails/ironvale';
+import { railsOf } from './rails/network';
+
+/** A spot in region tiles. With `r`, a circle that holds the thing somewhere in it. */
+export interface RequestSpot {
+  id: string;
+  region: string;
+  x: number;
+  y: number;
+  r?: number;
+}
+
+/** Tiles round the middle of a search's circle, and how far off the true spot the middle sits. */
+export const SEARCH_TILES = 18;
+const OFF_TILES = 10;
+
+/** What the asker can place: a named building, a road, or a tree already found. */
+const KNOWN: ReadonlySet<string> = new Set([
+  'fixture.req_clock',
+  'fixture.sr_req_pier_song',
+  'fixture.iv_req_inn_song',
+  'fixture.ww_req_stave',
+]);
+
+/** A fixed direction for each thing, so its circle never moves. */
+function turn(id: string): number {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 3600;
+  return (h / 3600) * Math.PI * 2;
+}
+function search(s: { id: string; region: string; x: number; y: number }): RequestSpot {
+  if (KNOWN.has(s.id)) return s;
+  const a = turn(s.id);
+  // Kept off the region's edge, and never so far that the thing falls outside its circle.
+  const keep = (v: number): number => Math.min(380, Math.max(4, Math.round(v)));
+  return {
+    ...s,
+    x: keep(s.x + Math.cos(a) * OFF_TILES),
+    y: keep(s.y + Math.sin(a) * OFF_TILES),
+    r: SEARCH_TILES,
+  };
+}
+
+const SITES: readonly (readonly [string, readonly { kind: string; x: number; y: number }[]])[] = [
+  ['dawnmeadow', REQUEST_VIGILS],
+  ['whisperwood', WW_REQUEST_SITES],
+  ['saltreach', SR_REQUEST_SITES],
+  ['ironvale', IV_REQUEST_SITES],
+];
+const BY_KIND: ReadonlyMap<string, RequestSpot> = new Map(
+  SITES.flatMap(([region, list]) =>
+    list.map((s) => [s.kind, search({ id: s.kind, region, x: s.x, y: s.y })] as const),
+  ),
+);
+const FIXTURES: readonly FixtureDef[] = [
+  ...REQUEST_FIXTURES,
+  ...WW_REQUEST_FIXTURES,
+  ...SR_REQUEST_FIXTURES,
+  ...IV_REQUEST_FIXTURES,
+];
+const BY_FLAG: ReadonlyMap<string, RequestSpot> = new Map(
+  FIXTURES.flatMap((f) => {
+    const at = BY_KIND.get(f.kind);
+    return f.secret?.flag && at ? [[f.secret.flag, at] as const] : [];
+  }),
+);
+
+/** The spot of a tablet or carving in the open. Undefined for one in a dungeon. */
+export const spotOfFixture = (kind: string): RequestSpot | undefined => BY_KIND.get(kind);
+
+/** The junction levers of the rail network, for Jory's timetable. */
+const levers = (): RequestSpot[] =>
+  Object.values(railsOf('ironvale')?.nodes ?? {}).flatMap((n) =>
+    n.lever && n.id in IV_TIMETABLE
+      ? [{ id: `lever.${n.id}`, region: 'ironvale', x: n.lever.x, y: n.lever.y }]
+      : [],
+  );
+
+/** Where a request's flag is set in the open, if it is set by being or doing something there. */
+export function spotsOfFlag(flag: string): readonly RequestSpot[] {
+  if (flag === IV_REQUEST_FLAGS.signals) return levers();
+  const at = BY_FLAG.get(flag);
+  return at ? [at] : [];
+}
+
+/** Flags no fixture or boss sets by name: a song sung at a pool below ground. */
+export const FLAG_DUNGEON: Readonly<Record<string, string>> = {
+  'flag.feeding_shanty': 'dungeon.wyrmstair',
+};
+
+/** Things lying about that a request wants back, with the places its own words name. */
+const page = (id: string): RequestSpot => {
+  const s = PAGE_SITES.find((p) => p.id === id)!;
+  return search({ id: `fixture.page_${id}`, region: 'dawnmeadow', x: s.x, y: s.y });
+};
+export const LOST_THINGS: Readonly<Record<string, readonly RequestSpot[]>> = {
+  'request.pages_wrecks': [page('cart'), page('tower')],
+  'request.pages_hermits': [page('barn'), page('camp')],
+};
+
+/**
+ * Goods that people ask for in a region they do not grow or lie in: the region to look in, for the
+ * page to name. Everything else asked for has a source where it is asked.
+ */
+export const FROM_ELSEWHERE: Readonly<Record<string, string>> = {
+  'item.oak_log': 'dawnmeadow',
+  'item.ash_log': 'dawnmeadow',
+  'item.coal': 'dawnmeadow',
+  'item.larch_log': 'ironvale',
+};

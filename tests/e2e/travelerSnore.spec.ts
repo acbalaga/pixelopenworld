@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M5-31: a sleeping Traveler shows a floating z, and the Poke button on their card wakes them.
 // Dev server (`window.__pow`, `?localtime=`). Phone portrait.
@@ -37,6 +37,7 @@ test('a sleeping Traveler shows a z, and a poke wakes them with a line', async (
   // The card offers Poke while they sleep.
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="social"]').click();
+  await menuPage(page, 'friends');
   await page
     .locator('.pow-friend-row')
     .filter({ hasText: handle! })

@@ -11,6 +11,8 @@ export const MAP_STRINGS = {
     rumor: 'Heard of',
   },
   kindsLabel: 'Show on the map',
+  /** The icon tabs over the lists under the picture (POW-M8-31). */
+  lists: 'Lists',
   /** What kind of thing a tapped mark is. */
   kindOne: {
     town: 'Town',
@@ -22,6 +24,11 @@ export const MAP_STRINGS = {
     spot: 'A spot on the map',
   },
   whole: 'Whole map',
+  /** Under the picture's title while Whole map is on, in a region with dungeons (POW-M8-31). */
+  wholeHint: 'Dungeons you have been in show below the land, for reference.',
+  /** The title of a dungeon's own sheet, and the mark on its way out. */
+  below: 'Below ground',
+  wayOut: 'The way out',
   /** How far and which way, for lists and the card. */
   away: '{n} steps {dir}',
   hereNow: 'Where you stand',
@@ -59,6 +66,27 @@ export const MAP_STRINGS = {
   askBelow: '{what}, down this way',
   askWayIn: 'The way in',
   askThere: 'The place asked for',
+  /** Where to get or do what a request wants (POW-M8-31). */
+  askGather: '{what}, found here',
+  askShop: '{who} sells {what}',
+  askMake: '{what}, made here',
+  askCounter: '{who}, who buys and sells',
+  askFoes: 'Creatures about here',
+  askTame: '{what}, which can be tamed',
+  askNew: 'Ground not on the map yet',
+  askField: 'The fields and pens',
+  /** A kind of work, for a step that asks for any of it. */
+  work: {
+    fishing: 'Water with fish in it',
+    foraging: 'Things to forage',
+    logging: 'Trees to fell',
+    mining: 'Rock to mine',
+  },
+  askSearch: 'Look around here',
+  /** In place of the button for a thing that can be done wherever the player is. */
+  anywhere: 'You can do this anywhere.',
+  /** On the card of a circle to search. */
+  searchHint: 'Somewhere in this circle.',
   /** In place of the button when it is on another region's map. */
   inRegion: 'This is in {region}.',
   highlightFor: 'Under way here: {titles}',

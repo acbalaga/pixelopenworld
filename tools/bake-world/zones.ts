@@ -1,4 +1,6 @@
 import { SPAWNS } from '../../src/content/balance/world';
+import { NODES } from '../../src/content/items/recipes';
+import { STATIONS } from '../../src/content/items/stations';
 import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { ROAMERS as DM_ROAMERS } from '../../src/content/regions/dawnmeadow/creatures/roamers';
 import { WHISPERWOOD_ROAMERS } from '../../src/content/regions/whisperwood/roamers';
@@ -304,13 +306,27 @@ export function checkRoamerRoutes(spec: RegionSpec, g: Grid): string[] {
  * Where each creature is met above ground, for the map mark of a request about it (POW-M8-30): its
  * spawners' tiles as `x,y`, with `d` or `n` after one that keeps to the day or the night, joined by
  * `;`. Creatures met only in a dungeon are not listed: the map marks the dungeon's way in instead.
+ * Nodes and stations are in the same table under their own kinds, for a request's goods (POW-M8-31).
  */
 export function creatureGrounds(spec: RegionSpec, g: Grid): Record<string, string> {
   const floor = (spec.surfaceRows ?? SURFACE_ROWS) * CHUNK_TILES;
   const out = new Map<string, Set<string>>();
   for (const o of g.objects) {
+    if (o.y >= floor) continue;
+    // Gathering nodes and crafting stations too (POW-M8-31), one of a kind for each cluster.
+    // A camp pot is placed by its picture.
+    const kind = o.kind === 'prop.camp_pot' ? 'camp_pot' : o.kind;
+    if (NODES[kind] || STATIONS[kind]) {
+      const kept = out.get(kind) ?? new Set<string>();
+      const near = [...kept].some((t) => {
+        const [x, y] = t.split(',').map(Number) as [number, number];
+        return Math.hypot(x - o.x, y - o.y) < CLUSTER_TILES;
+      });
+      if (!near) out.set(kind, kept.add(`${o.x},${o.y}`));
+      continue;
+    }
     const def = SPAWNERS[o.kind];
-    if (!def || o.y >= floor || CREATURES[def.creature]?.archetype === 'dummy') continue;
+    if (!def || CREATURES[def.creature]?.archetype === 'dummy') continue;
     const at = `${o.x},${o.y}${def.when === 'day' ? 'd' : def.when === 'night' ? 'n' : ''}`;
     out.set(def.creature, (out.get(def.creature) ?? new Set()).add(at));
   }
@@ -318,5 +334,7 @@ export function creatureGrounds(spec: RegionSpec, g: Grid): Record<string, strin
     [...out].sort(([a], [b]) => (a < b ? -1 : 1)).map(([c, tiles]) => [c, [...tiles].join(';')]),
   );
 }
+/** Nodes nearer to each other than this are one place to a map mark. */
+const CLUSTER_TILES = 12;
 /** The rows of open land in a region that does not say (Dawnmeadow: twelve, then the dungeons' rock). */
 const SURFACE_ROWS = 12;

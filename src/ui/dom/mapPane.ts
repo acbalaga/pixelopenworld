@@ -3,9 +3,9 @@
  * arrow keys), pinch zoom (two fingers, the wheel, the buttons or + and -), marks for the avatar,
  * landmarks, Waystones, rumors and notes, and their names wherever one fits (POW-M8-29). A tap on a
  * mark opens its card: what it is, how far off, the requests that name it, Travel, and pointing the
- * small map at it. A tap on open ground picks that spot for a tag. Buttons switch kinds of mark on
- * and off. Under it all, everything marked is listed in clear text, nearest first, which reads at
- * any text scale.
+ * small map at it. A tap on open ground picks that spot for a tag. Icons over the picture switch
+ * kinds of mark on and off. Under it, icon tabs turn between lists of everything marked, in clear
+ * text, nearest first, which reads at any text scale (POW-M8-31).
  *
  * The pane lives as long as the Menu does. It is mounted when the tab shows and `update` redraws
  * it only when something it shows changed, so panning is never interrupted by a refresh.
@@ -30,14 +30,19 @@ import {
   type StoneView,
 } from '../menu/mapModel';
 import { MINE_STRINGS } from '../../content/strings/mines';
-import { mapMask, type MineSheet } from '../menu/mineSheet';
+import type { MineSheet } from '../menu/mineSheet';
+import { landEnd, mapMask } from '../menu/mapGround';
 import type { Goal } from '../menu/questMarks';
 import { el, put } from './parts/dom';
 import { emptyState } from './parts/emptyState';
+import { iconButton, withIcon } from './parts/icon';
+import { iconTabs, iconToggles, type StripOption } from './parts/strip';
+import type { IconId } from '../../content/ui/icons';
 import { NOTE_TAGS, type TagGlyph } from '../../content/world/mapTags';
 import type { SettingsStore } from '../../platform/settings';
 import {
   TAG_KINDS,
+  awayFrom,
   awayTo,
   placeNames,
   readTrack,
@@ -49,7 +54,7 @@ import {
   type TagKind,
 } from '../menu/mapTags';
 import { button } from './menuHost';
-import { setView } from './views';
+import { setView, viewOf } from './views';
 
 export interface MapPaneDeps {
   ctx: MapContext;
@@ -66,6 +71,8 @@ export interface MapPaneDeps {
 
 const CELL_TILES = MAP_BALANCE.cellTiles;
 const MIN_SCALE = 1;
+/** The whole map may go smaller, so the dungeon rows of a tall region fit too. */
+const MIN_WHOLE = 0.5;
 const MAX_SCALE = 10;
 /** A press that moves less than this many px and lets go is a tap, not a drag. */
 const TAP_PX = 8;
@@ -88,6 +95,9 @@ const middle = (s: MineSheet): { x: number; y: number } => {
   return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 };
 };
 
+/** The lists under the picture. */
+type ListPage = 'ask' | 'places' | 'stones' | 'notes';
+
 export class MapPane {
   readonly root: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
@@ -100,10 +110,14 @@ export class MapPane {
   private readonly asked: HTMLElement;
   private readonly notes: HTMLElement;
   private readonly tagTitle: HTMLElement;
+  private readonly tagging: HTMLElement;
+  /** The icon tabs that turn from one list to another under the picture. */
+  private readonly pages: HTMLElement;
   /** Everything marked, nearest first. */
   private tags: MapTag[] = [];
   /** What the card is about: a mark, by key, or a spot, in tiles, with a name if it has one. */
-  private picked: { key: string } | { x: number; y: number; name?: string } | null = null;
+  private picked: { key: string } | { x: number; y: number; name?: string; r?: number } | null =
+    null;
   private pickedPlace: Highlight | null = null;
   private pressed: { x: number; y: number; moved: boolean } | null = null;
   private readonly input: HTMLInputElement;
@@ -114,12 +128,20 @@ export class MapPane {
   private ox = 0;
   private oy = 0;
   private placed = false;
-  /** The sheet on show: a mine level, or empty for the region. */
+  /** The sheet on show: a mine level or a dungeon, or empty for the region. */
   private page = '';
+  /**
+   * What is on show (POW-M8-31). `here`: the open land, or the sheet of the place below it the
+   * player is in. `land`: the open land though the player is below it, after a tap on a place up
+   * there. `whole`: all of the region, dungeon areas with it, for reference.
+   */
+  private mode: 'here' | 'land' | 'whole' = 'here';
+  private readonly wholeButton: HTMLButtonElement;
   private bitmapSig = '';
   /** The cells uncovered so far, edge to edge. */
   private known = { x0: 0, y0: 0, x1: 1, y1: 1 };
   private listSig = '';
+  private pagesSig = '';
   private filling = false;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private pinch = 0;
@@ -135,26 +157,28 @@ export class MapPane {
     this.status = el('p', 'pow-map-status');
     this.status.setAttribute('aria-live', 'polite');
 
-    const bar = el('div', 'pow-map-bar');
-    const btn = (label: string, key: string, on: () => void): HTMLButtonElement => {
-      const b = el('button', 'pow-button pow-map-btn', label);
-      b.type = 'button';
-      b.dataset.key = key;
-      b.addEventListener('click', on);
-      return b;
-    };
-    put(
-      bar,
-      btn('+', 'map-in', () => this.zoom(1.5)),
-      btn('-', 'map-out', () => this.zoom(1 / 1.5)),
-      btn(S.center, 'map-center', () => this.centerOn(this.view?.player ?? null, true)),
+    // The map's own controls sit on its corners, as on any map (POW-M8-31). "Whole map" keeps its
+    // words: no picture says that one by itself.
+    const btn = (icon: IconId, label: string, key: string, onClick: () => void): HTMLElement =>
+      iconButton({ icon, label, key, onClick, cls: 'pow-map-btn' });
+    this.wholeButton = withIcon(
+      button(S.whole, 'map-whole', () => this.toggleWhole(), 'pow-button pow-map-btn'),
+      'whole',
     );
-    bar.children[0]?.setAttribute('aria-label', S.zoomIn);
-    bar.children[1]?.setAttribute('aria-label', S.zoomOut);
-
-    put(
-      bar,
-      btn(S.whole, 'map-whole', () => this.showWhole()),
+    this.wholeButton.setAttribute('aria-pressed', 'false');
+    const frame = put(
+      el('div', 'pow-map-frame'),
+      this.canvas,
+      put(el('div', 'pow-map-corner is-top'), this.wholeButton),
+      put(
+        el('div', 'pow-map-corner is-bottom'),
+        btn('find', S.center, 'map-center', () => {
+          if (this.mode === 'land') this.show('here');
+          this.centerOn(this.standing(), true);
+        }),
+        btn('plus', S.zoomIn, 'map-in', () => this.zoom(1.5)),
+        btn('minus', S.zoomOut, 'map-out', () => this.zoom(1 / 1.5)),
+      ),
     );
 
     this.kinds = el('div', 'pow-map-kinds');
@@ -162,6 +186,7 @@ export class MapPane {
     this.card.setAttribute('aria-live', 'polite');
     this.stones = el('div', 'pow-map-stones');
     this.places = el('div', 'pow-map-places');
+    this.pages = el('div', 'pow-map-pages');
     this.asked = el('div', 'pow-map-asked');
     this.notes = el('div', 'pow-map-notes');
     // Tagging: one tap for a ready-made tag, or words of the player's own.
@@ -181,7 +206,7 @@ export class MapPane {
     this.input.placeholder = S.notePlaceholder;
     this.input.setAttribute('aria-label', S.noteLabel);
     this.input.autocomplete = 'off';
-    this.add = el('button', 'pow-button', S.noteAdd);
+    this.add = withIcon(el('button', 'pow-button', S.noteAdd), 'note');
     this.add.type = 'submit';
     this.add.dataset.key = 'map-note-add';
     form.addEventListener('submit', (e) => {
@@ -192,14 +217,15 @@ export class MapPane {
     // Keys typed in the field never reach the game or the map's own shortcuts.
     this.input.addEventListener('keydown', (e) => e.stopPropagation());
 
+    this.tagging = put(el('section', 'pow-map-tagging'), this.tagTitle, ready, form);
     put(
       this.root,
       this.status,
       this.kinds,
-      this.canvas,
+      frame,
       this.card,
-      bar,
-      put(el('section', 'pow-map-tagging'), this.tagTitle, ready, form),
+      this.pages,
+      this.tagging,
       this.asked,
       this.notes,
       this.stones,
@@ -317,9 +343,13 @@ export class MapPane {
     this.draw();
   }
 
+  private least(): number {
+    return this.mode === 'whole' ? MIN_WHOLE : MIN_SCALE;
+  }
+
   /** Zooms about a canvas point, keeping the ground under it where it is. */
   private zoomAt(f: number, x: number, y: number): void {
-    const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, this.scale * f));
+    const next = Math.min(MAX_SCALE, Math.max(this.least(), this.scale * f));
     const k = next / this.scale;
     this.ox = x - (x - this.ox) * k;
     this.oy = y - (y - this.oy) * k;
@@ -331,7 +361,9 @@ export class MapPane {
   private clamp(): void {
     const { w, h } = this.size();
     const mw = this.deps.image.cw * this.scale;
-    const mh = this.deps.image.ch * this.scale;
+    const land = this.mode !== 'whole' && this.view && !this.sheetNow();
+    const rows = land ? landEnd(this.view!.region) / CELL_TILES : Infinity;
+    const mh = Math.min(this.deps.image.ch, rows) * this.scale;
     const keep = 24;
     this.ox = Math.min(w - keep, Math.max(keep - mw, this.ox));
     this.oy = Math.min(h - keep, Math.max(keep - mh, this.oy));
@@ -354,21 +386,51 @@ export class MapPane {
     };
   }
 
-  /** The whole region (or the whole mine level) on the canvas at once. */
-  private showWhole(): void {
+  /** The sheet on show, if one is: below ground, unless the land or the whole map was asked for. */
+  private sheetNow(): MineSheet | null {
+    return this.mode === 'here' ? (this.view?.sheet ?? null) : null;
+  }
+
+  /** Where the player shows: at the door of the place they are in, on a map of the open land. */
+  private standing(): { x: number; y: number } | null {
     const v = this.view;
-    if (!v) return;
-    if (v.sheet) {
-      this.fit(v.sheet);
-      this.centerOn(middle(v.sheet), true);
+    if (!v) return null;
+    return this.mode === 'whole' || this.sheetNow() ? v.player : (v.outside ?? v.player);
+  }
+
+  /** Turns to the player's own surroundings, the open land, or the whole map. */
+  private show(mode: MapPane['mode']): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.wholeButton.setAttribute('aria-pressed', String(mode === 'whole'));
+    this.update();
+  }
+
+  /** Makes sure a tile is on show: from below ground, the land; for a dungeon's own, the whole map. */
+  private turnTo(t: { x: number; y: number }): void {
+    if (this.view && !this.inSheet(t))
+      this.show(t.y < landEnd(this.view.region) ? 'land' : 'whole');
+  }
+
+  /** The Menu closed: the next look starts from the player, with the dungeon areas put away. */
+  closed(): void {
+    this.mode = 'here';
+    this.wholeButton.setAttribute('aria-pressed', 'false');
+  }
+
+  /** Whole map on: all of the region at once, dungeon areas too. Off: back to the player. */
+  private toggleWhole(): void {
+    if (this.mode === 'whole') {
+      this.show('here');
       return;
     }
+    this.show('whole');
     // All the ground uncovered so far, with room round it for names. The rest is blank paper.
     const { w, h } = this.size();
     const b = this.known;
     const bw = b.x1 - b.x0 + 16;
     const bh = b.y1 - b.y0 + 16;
-    this.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(w / bw, h / bh)));
+    this.scale = Math.min(MAX_SCALE, Math.max(MIN_WHOLE, Math.min(w / bw, h / bh)));
     this.ox = w / 2 - ((b.x0 + b.x1) / 2) * this.scale;
     this.oy = h / 2 - ((b.y0 + b.y1) / 2) * this.scale;
     this.clamp();
@@ -377,11 +439,12 @@ export class MapPane {
 
   // ---- Tapping ----
 
+  /** True for a tile of what is on show: the sheet's rooms, the open land, or anywhere at all. */
   private readonly inSheet = (t: { x: number; y: number }): boolean => {
-    const sheet = this.view?.sheet;
-    return (
-      !sheet || sheet.rooms.some((r) => t.x >= r.x0 && t.x < r.x1 && t.y >= r.y0 && t.y < r.y1)
-    );
+    const sheet = this.sheetNow();
+    if (sheet)
+      return sheet.rooms.some((r) => t.x >= r.x0 && t.x < r.x1 && t.y >= r.y0 && t.y < r.y1);
+    return this.mode === 'whole' || !this.view || t.y < landEnd(this.view.region);
   };
 
   /** The kinds of mark switched off. */
@@ -400,13 +463,18 @@ export class MapPane {
   private tapAt(x: number, y: number): void {
     const hit = tagAt(this.drawn(), x, y);
     if (hit) this.pick({ key: hit.tag.key });
-    // On a mine's sheet only the marks are there to tap: a tag is left where one stands.
-    else if (this.view?.sheet) this.pick(null);
+    // On a sheet only the marks are there to tap: a tag is left where one stands.
+    else if (this.sheetNow()) this.pick(null);
     else {
       const tx = Math.floor(((x - this.ox) / this.scale) * CELL_TILES);
       const ty = Math.floor(((y - this.oy) / this.scale) * CELL_TILES);
       const { cw, ch } = this.deps.image;
-      const inside = tx >= 0 && ty >= 0 && tx < cw * CELL_TILES && ty < ch * CELL_TILES;
+      const inside =
+        tx >= 0 &&
+        ty >= 0 &&
+        tx < cw * CELL_TILES &&
+        ty < ch * CELL_TILES &&
+        this.inSheet({ x: tx, y: ty });
       this.pick(inside ? { x: tx, y: ty } : null);
     }
   }
@@ -429,12 +497,16 @@ export class MapPane {
   /** Centers on a place and opens its card: its mark if it has one, or the bare spot by name. */
   showPlace(g: Goal): void {
     this.update();
+    // A place on the land, asked for from below it, turns to the land. One out of sight there is
+    // on the whole map.
+    if (!this.inSheet(g))
+      this.show(this.view && g.y < landEnd(this.view.region) ? 'land' : 'whole');
     const t = this.tags.find((x) => x.key.endsWith(`.${g.placeId}`) && x.kind !== 'stone');
     this.picked = null;
     if (t) this.pick({ key: t.key }, true);
     else {
       this.centerOn(g, false);
-      this.pick({ x: g.x, y: g.y, name: g.name });
+      this.pick({ x: g.x, y: g.y, name: g.name, ...(g.r ? { r: g.r } : {}) });
     }
   }
 
@@ -450,6 +522,7 @@ export class MapPane {
     const p = this.picked;
     const spot = p && !('key' in p) ? p : null;
     this.tagTitle.textContent = spot ? S.tagSpot : S.tagHere;
+    this.fillPages();
     const tag = this.pickedTag();
     const track = readTrack(this.deps.settings.get().menuViews['mapTrack']);
     if (!v || (!tag && !spot)) {
@@ -472,8 +545,13 @@ export class MapPane {
     const at = tag ?? spot!;
     const name = tag?.name ?? spot?.name ?? S.spot;
     const box = el('section', 'pow-map-picked');
-    const close = button('x', 'map-card-close', () => this.pick(null), 'pow-button pow-map-del');
-    close.setAttribute('aria-label', S.close);
+    const close = iconButton({
+      icon: 'close',
+      label: S.close,
+      key: 'map-card-close',
+      onClick: () => this.pick(null),
+      cls: 'pow-map-del',
+    });
     put(
       box,
       put(
@@ -482,11 +560,12 @@ export class MapPane {
           el('div', 'pow-map-picked-text'),
           el('h4', 'pow-map-highlight', name),
           spot?.name ? null : el('p', 'pow-hint', S.kindOne[tag?.kind ?? 'spot']),
-          el('p', 'pow-hint', awayTo(v.player, at).text),
+          el('p', 'pow-hint', awayTo(awayFrom(v, at), at).text),
         ),
         close,
       ),
     );
+    if (at.r) put(box, el('p', 'pow-hint', S.searchHint));
     if (tag && tag.requests.length > 0)
       put(box, el('p', '', fill(S.highlightFor, { titles: tag.requests.join(', ') })));
     const row = el('div', 'pow-card-actions');
@@ -494,9 +573,15 @@ export class MapPane {
     put(
       row,
       here
-        ? button(S.untrack, 'map-untrack', () => this.point(null))
-        : button(S.track, 'map-track', () =>
-            this.point(trackText({ region: v.region, x: at.x, y: at.y, name })),
+        ? withIcon(
+            button(S.untrack, 'map-untrack', () => this.point(null)),
+            'close',
+          )
+        : withIcon(
+            button(S.track, 'map-track', () =>
+              this.point(trackText({ region: v.region, x: at.x, y: at.y, name })),
+            ),
+            'find',
           ),
     );
     if (tag?.stone) put(row, this.travelButton(tag.stone, 'card-'));
@@ -506,7 +591,7 @@ export class MapPane {
         this.deps.send({ type: 'noteRemove', id });
         this.pick(null);
       });
-      put(row, del);
+      put(row, withIcon(del, 'trash'));
     }
     put(box, row);
     if (tag?.stone?.block) put(box, el('p', 'pow-hint', S.blocked[tag.stone.block]));
@@ -553,7 +638,10 @@ export class MapPane {
           if (this.root.isConnected) this.update();
         });
     }
-    const page = v.sheet ? `${v.sheet.mine}.${v.sheet.level}` : '';
+    // Up from below: the land is where the player is again.
+    if (this.mode === 'land' && !v.sheet) this.mode = 'here';
+    const sheet = this.sheetNow();
+    const page = sheet ? `${sheet.mine}.${sheet.level}` : this.mode === 'whole' ? 'whole' : '';
     const sig = `${page}|${v.revealed}|${missing.length}`;
     const dirty = sig !== this.bitmapSig;
     if (dirty) this.paintBitmap(fog, sig, v);
@@ -563,9 +651,8 @@ export class MapPane {
       this.page = page;
       this.picked = null;
       this.pickedPlace = null;
-      this.fit(v.sheet);
-      if (v.sheet) this.centerOn(middle(v.sheet), false);
-      else this.centerOn(v.player, false);
+      this.fit(sheet);
+      this.centerOn(sheet ? middle(sheet) : this.standing(), false);
     }
     this.fillText(v);
     this.draw();
@@ -587,7 +674,15 @@ export class MapPane {
   private paintBitmap(fog: Fog, sig: string, v: MapView): void {
     const { image } = this.deps;
     const data = new Uint8ClampedArray(image.cw * image.ch * 4);
-    image.paint(fog, 0, 0, image.cw, image.ch, data, mapMask(v.region, v.sheet));
+    image.paint(
+      fog,
+      0,
+      0,
+      image.cw,
+      image.ch,
+      data,
+      mapMask(v.region, this.sheetNow(), this.mode === 'whole'),
+    );
     const ctx = this.bitmap.getContext('2d');
     if (!ctx) return;
     ctx.putImageData(new ImageData(data, image.cw, image.ch), 0, 0);
@@ -626,9 +721,12 @@ export class MapPane {
       this.deps.image.cw * this.scale,
       this.deps.image.ch * this.scale,
     );
-    const { sheet } = v;
+    const sheet = this.sheetNow();
     for (const run of sheet?.rails ?? []) this.rails(ctx, run);
     const drawn = this.drawn();
+    for (const { tag } of drawn) if (tag.r) this.circle(ctx, tag, tag.r);
+    if (this.picked && !('key' in this.picked) && this.picked.r)
+      this.circle(ctx, this.picked, this.picked.r);
     // The nearest are drawn last, over the rest.
     for (const { tag } of [...drawn].reverse()) this.tagMark(ctx, tag);
     for (const way of sheet?.ways ?? []) this.mark(ctx, way.kind, way.x, way.y);
@@ -640,7 +738,8 @@ export class MapPane {
     const at = p && 'key' in p ? this.pickedTag() : p;
     if (at) this.crosshair(ctx, at.x + 0.5, at.y + 0.5);
     this.names(ctx, drawn, w, h);
-    if (v.player) this.mark(ctx, 'player', v.player.x, v.player.y);
+    const me = this.standing();
+    if (me) this.mark(ctx, 'player', me.x, me.y);
     this.canvas.setAttribute(
       'aria-label',
       sheet
@@ -692,6 +791,23 @@ export class MapPane {
     ctx.beginPath();
     ctx.arc(x, y, this.markSize() + 6, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+
+  /** The ground to search for a thing nobody can place exactly: a dashed ring, lightly filled. */
+  private circle(ctx: CanvasRenderingContext2D, t: { x: number; y: number }, r: number): void {
+    const { x, y } = this.toScreen(t.x + 0.5, t.y + 0.5);
+    ctx.beginPath();
+    ctx.arc(x, y, (r / CELL_TILES) * this.scale, 0, Math.PI * 2);
+    ctx.fillStyle = color(MAP_MARK.request);
+    ctx.globalAlpha = 0.18;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color(MAP_MARK.request);
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.lineWidth = 1;
   }
 
@@ -880,24 +996,23 @@ export class MapPane {
   // ---- Text ----
 
   private fillText(v: MapView): void {
-    this.status.textContent = v.sheet
-      ? v.sheet.label
+    const sheet = this.sheetNow();
+    this.status.textContent = sheet
+      ? sheet.label
       : fill(S.regionLine, { region: v.regionName, pct: v.percent }) +
+        (this.mode === 'whole' && landEnd(v.region) < Infinity ? `. ${S.wholeHint}` : '') +
         (v.tides ? ` ${v.tides}` : '');
     const off = this.off();
-    const sig = JSON.stringify([v.sheet?.label, v.sheet?.ways, this.tags, v.stones, [...off]]);
+    const sig = JSON.stringify([sheet?.label, sheet?.ways, this.tags, v.stones, [...off]]);
     if (sig === this.listSig) return;
     this.listSig = sig;
     this.fillKinds(off);
     this.fillCard();
 
     const named = this.tags.filter((t) => t.requests.length > 0);
-    this.list(this.asked, S.requestMarks, named, (t) =>
-      this.line(t, `asked-${t.key}`, t.requests.join(', ')),
-    );
+    this.list(this.asked, named, (t) => this.line(t, `asked-${t.key}`, t.requests.join(', ')));
 
     this.stones.textContent = '';
-    put(this.stones, el('h4', 'pow-part-section-title', S.stones));
     if (v.stones.length === 0) put(this.stones, emptyState(S.stonesNone));
     else {
       const ul = el('ul', 'pow-map-list');
@@ -916,12 +1031,11 @@ export class MapPane {
       put(this.stones, ul);
     }
 
-    if (v.sheet) {
-      // On a mine sheet the list is the level's ways, not the places above ground.
+    if (sheet) {
+      // On a sheet the list is the level's ways, not the places above ground.
       this.places.textContent = '';
-      put(this.places, el('h4', 'pow-part-section-title', MINE_STRINGS.ways));
       const ul = el('ul', 'pow-map-list');
-      for (const way of v.sheet.ways) {
+      for (const way of sheet.ways) {
         const b = button('', `way-${way.x}-${way.y}`, () => this.centerOn(way, true));
         b.className = 'pow-map-place';
         put(b, el('span', 'pow-map-place-name', way.text));
@@ -930,44 +1044,103 @@ export class MapPane {
       put(this.places, ul);
     } else {
       const places = this.tags.filter((t) => t.kind !== 'note' && t.kind !== 'ask');
-      this.list(this.places, S.places, places, (t) => this.line(t, t.key));
+      this.list(this.places, places, (t) => this.line(t, t.key));
       if (places.length === 0) put(this.places, emptyState(S.placesNone));
       if (places.some((t) => t.kind === 'rumor'))
         put(this.places, el('p', 'pow-part-hint', S.heardHint));
     }
 
     const notes = this.tags.filter((t) => t.note !== null);
-    this.list(this.notes, S.notes, notes, (t) => {
+    this.list(this.notes, notes, (t) => {
       const li = this.line(t, `note-${t.note}`);
       li.classList.add('pow-map-note');
-      const del = button(
-        'x',
-        `note-del-${t.note}`,
-        () => this.deps.send({ type: 'noteRemove', id: t.note! }),
-        'pow-button pow-map-del',
-      );
-      del.setAttribute('aria-label', fill(S.noteRemove, { text: t.name }));
+      const del = iconButton({
+        icon: 'trash',
+        label: fill(S.noteRemove, { text: t.name }),
+        key: `note-del-${t.note}`,
+        onClick: () => this.deps.send({ type: 'noteRemove', id: t.note! }),
+        cls: 'pow-map-del',
+      });
       return put(li, del);
     });
   }
 
-  /** A titled list, or nothing at all when it would be empty. */
-  private list(
-    box: HTMLElement,
-    title: string,
-    tags: readonly MapTag[],
-    line: (t: MapTag) => HTMLElement,
-  ): void {
+  /**
+   * The lists under the picture, one at a time (POW-M8-31). A spot just tapped turns to the notes,
+   * where it can be tagged; letting it go turns back.
+   */
+  private fillPages(): void {
+    const sheet = this.sheetNow();
+    const p = this.picked;
+    const named = this.tags.filter((t) => t.requests.length > 0).length;
+    const notes = this.tags.filter((t) => t.note !== null).length;
+    const places = sheet
+      ? sheet.ways.length
+      : this.tags.filter((t) => t.kind !== 'note' && t.kind !== 'ask').length;
+    const all: StripOption<ListPage>[] = [
+      ...(named > 0
+        ? [{ value: 'ask' as const, label: S.requestMarks, icon: 'ask' as const, count: named }]
+        : []),
+      {
+        value: 'places',
+        label: sheet && sheet.level > 0 ? MINE_STRINGS.ways : S.places,
+        icon: sheet && sheet.level > 0 ? 'way' : 'place',
+        count: places,
+      },
+      { value: 'stones', label: S.stones, icon: 'stone', count: this.view?.stones.length ?? 0 },
+      { value: 'notes', label: S.kinds.note, icon: 'note', count: notes },
+    ];
+    const spot = p !== null && !('key' in p) && p.name === undefined;
+    const page: ListPage = spot
+      ? 'notes'
+      : viewOf<ListPage>(
+          this.deps.settings,
+          'mapPage',
+          all.map((x) => x.value),
+        );
+    // Only a change redraws the tabs, so the one in use keeps its focus.
+    const sig = JSON.stringify([page, all]);
+    if (sig !== this.pagesSig) {
+      this.pagesSig = sig;
+      const at = document.activeElement;
+      const had = at instanceof HTMLElement && this.pages.contains(at) ? at.dataset.key : undefined;
+      this.pages.textContent = '';
+      put(
+        this.pages,
+        iconTabs<ListPage>({
+          label: S.lists,
+          key: 'map-page',
+          value: page,
+          options: all,
+          onPick: (x) => {
+            setView(this.deps.settings, 'mapPage', x);
+            // A list asked for by hand wins over the tapped spot.
+            if (spot) this.pick(null);
+            else this.fillPages();
+          },
+        }),
+      );
+      if (had) focusKey(this.pages, had);
+    }
+    this.asked.hidden = page !== 'ask';
+    this.places.hidden = page !== 'places';
+    this.stones.hidden = page !== 'stones';
+    this.notes.hidden = page !== 'notes';
+    this.tagging.hidden = page !== 'notes';
+  }
+
+  private list(box: HTMLElement, tags: readonly MapTag[], line: (t: MapTag) => HTMLElement): void {
     box.textContent = '';
     if (tags.length === 0) return;
     const ul = el('ul', 'pow-map-list');
     for (const t of tags) ul.appendChild(line(t));
-    put(box, el('h4', 'pow-part-section-title', title), ul);
+    put(box, ul);
   }
 
   /** One marked thing: its name, what it is or `sub`, and how far. A tap shows it on the map. */
   private line(t: MapTag, key: string, sub?: string): HTMLElement {
     const b = button('', key.startsWith('note-') ? key : `list-${key}`, () => {
+      this.turnTo(t);
       this.picked = null;
       this.pick({ key: t.key }, true);
       this.canvas.scrollIntoView?.({ block: 'nearest' });
@@ -988,19 +1161,26 @@ export class MapPane {
 
   /** The buttons that switch kinds of mark on and off, for the kinds there are. */
   private fillKinds(off: ReadonlySet<string>): void {
+    const at = document.activeElement;
+    const had = at instanceof HTMLElement && this.kinds.contains(at) ? at.dataset.key : undefined;
     this.kinds.textContent = '';
     const have = (k: TagKind): number =>
       this.tags.filter((t) => t.kind === k || (k === 'ask' && t.requests.length > 0)).length;
-    const row = el('div', 'pow-chipbar');
-    row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', S.kindsLabel);
-    for (const k of TAG_KINDS) {
-      const n = have(k);
-      if (n === 0) continue;
-      const b = button(
-        `${S.kinds[k]} ${n}`,
-        `map-kind-${k}`,
-        () => {
+    const kinds = TAG_KINDS.filter((k) => have(k) > 0);
+    if (kinds.length === 0) return;
+    put(
+      this.kinds,
+      iconToggles<TagKind>({
+        label: S.kindsLabel,
+        key: 'map-kind',
+        on: (k) => !off.has(k),
+        options: kinds.map((k) => ({
+          value: k,
+          label: S.kinds[k],
+          icon: k,
+          count: have(k),
+        })),
+        onFlip: (k) => {
           const next = new Set([...this.off()].filter((x) => x !== ''));
           if (next.has(k)) next.delete(k);
           else next.add(k);
@@ -1008,12 +1188,9 @@ export class MapPane {
           if (this.view) this.fillText(this.view);
           this.draw();
         },
-        'pow-chipbtn',
-      );
-      b.setAttribute('aria-pressed', String(!off.has(k)));
-      row.appendChild(b);
-    }
-    if (row.childElementCount > 0) put(this.kinds, row);
+      }),
+    );
+    if (had) focusKey(this.kinds, had);
   }
 
   /** Leaves a tag on the picked spot, or where the player stands. Returns false if it cannot. */
@@ -1034,6 +1211,13 @@ export class MapPane {
     this.draw();
     return true;
   }
+}
+
+/** Puts focus back on a control that was drawn again. */
+function focusKey(box: HTMLElement, key: string): void {
+  Array.from(box.querySelectorAll<HTMLElement>('[data-key]'))
+    .find((n) => n.dataset.key === key)
+    ?.focus({ preventScroll: true });
 }
 
 /** A ready-made tag's picture for the page, in the text color. Decorative. */

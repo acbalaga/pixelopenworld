@@ -4052,6 +4052,7 @@
     }
   ],
   "grounds": {
+    "camp_pot": "141,189",
     "creature.ashhawk": "152,33d;107,57d;350,60d;251,84d;341,82d;36,132d;323,254d;329,277d",
     "creature.cinderwing": "84,76",
     "creature.crag_bear": "109,36d;137,34n;254,33d;254,33n;107,57n;135,62d;158,59n;128,82d;128,82n;251,84n;269,86d;327,82n;350,229d;350,229n;323,254n;350,248d;304,280n;343,272d;343,272n",
@@ -4069,6 +4070,15 @@
     "creature.slagback": "33,205d",
     "creature.soot_bat": "40,79n;33,205n;62,228n;61,253n;276,254n",
     "creature.stone_sentinel": "84,36d;84,36n;33,227n;62,228d;35,249n;36,275d;36,275n",
-    "creature.tunnel_rat": "252,194;265,194"
+    "creature.tunnel_rat": "252,194;265,194",
+    "fixture.alchemy_table": "153,148",
+    "fixture.anvil": "134,148",
+    "fixture.loom": "165,148",
+    "fixture.oven": "143,188",
+    "fixture.rune_stone": "146,160",
+    "fixture.tinker_bench": "195,148",
+    "fixture.workbench": "182,148",
+    "node.fishing_hot_spring": "304,112;315,119",
+    "node.larch_tree": "144,49;244,49;332,50;144,80;334,178;336,240;118,277;304,272;181,296;243,339"
   }
 }

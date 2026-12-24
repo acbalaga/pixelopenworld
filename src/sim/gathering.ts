@@ -28,6 +28,11 @@ export function bestTool(inv: Inventory, kind: string): { slot: number; tier: nu
   return best;
 }
 
+/** The tool this node cannot be worked without, when the bag has none. Null when it can be worked. */
+export function toolMissing(def: NodeDef, inv: Inventory): string | null {
+  return def.needsTool && def.tool && !bestTool(inv, def.tool) ? def.tool : null;
+}
+
 /** The base sweep for a node, before any tool: the default with the node's own overrides. */
 export function baseSweep(def: NodeDef): SweepDef {
   const g = B.gather;
@@ -141,11 +146,12 @@ export function startGather(state: SimState, who: EntityId, target: EntityId): b
   const def = node ? NODES[node.kind] : undefined;
   const inv = getComp(state.entities, who, 'inventory');
   if (!node || !def || !inv || !nodeReady(state, target)) return false;
-  const tool = def.tool ? bestTool(inv, def.tool) : null;
-  if (def.needsTool && def.tool && !tool) {
-    emit(state.events, { type: 'gatherRefused', id: who, node: target, tool: def.tool });
+  const missing = toolMissing(def, inv);
+  if (missing) {
+    emit(state.events, { type: 'gatherRefused', id: who, node: target, tool: missing });
     return false;
   }
+  const tool = def.tool ? bestTool(inv, def.tool) : null;
   if (!def.fishing) centerOn(state, who, target);
   // A cast waits for a bite, with a minnow on the hook if there is one (M6-05).
   const cast = def.fishing ? castWait(state, who, def.water) : null;

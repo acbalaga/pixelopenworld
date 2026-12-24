@@ -142,7 +142,7 @@ import { PEN_H, PEN_W } from '../sim/husbandry';
 import { litFor } from '../sim/systems/dungeon';
 import { rideProgress } from '../sim/systems/lift';
 import { MINE_STRINGS } from '../content/strings/mines';
-import { mapMask, mineSheet } from '../ui/menu/mineSheet';
+import { groundSheet, landEnd, mapMask } from '../ui/menu/mapGround';
 import { roomAt as regionRoomAt, OUTDOORS } from '../content/world/rooms';
 import { UI_STRINGS } from '../content/strings/ui';
 import { PATHS } from '../content/paths';
@@ -4077,7 +4077,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 const fog = state.map.fog[regionId] ?? {};
                 const tx = Math.floor(me.x / 256 / 16);
                 const ty = Math.floor((me.y / 256 - 1) / 16);
-                const sheet = mineSheet(regionId, fog, tx, ty);
+                const sheet = groundSheet(regionId, fog, tx, ty);
                 // Where requests go next changes with the hour and the steps, not with each frame.
                 if (now - mmMarksAt > 500) {
                   mmMarksAt = now;
@@ -4097,7 +4097,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   ty,
                   mmRevealed,
                   sheet ? [] : mmMarks,
-                  mapMask(regionId, sheet),
+                  // In a house there is no sheet, and the small map keeps the room it is in.
+                  !sheet && ty >= landEnd(regionId) ? undefined : mapMask(regionId, sheet),
                   sheet ? `${sheet.label}:${sheet.rooms.length}` : '',
                   sheet ? null : track,
                 );

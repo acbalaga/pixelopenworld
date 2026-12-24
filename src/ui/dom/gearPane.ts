@@ -3,7 +3,7 @@ import { fill } from '../../content/strings/skills';
 import { EQUIP_SLOTS, type EquipSlot } from '../../content/items/types';
 import { bestGear, gearSheetView, gearTotals, type PieceView } from '../menu/gearModel';
 import { button, type MenuHost, type SheetSpec } from './menuHost';
-import { el, emptyState, put } from './parts';
+import { el, emptyState, put, withIcon } from './parts';
 
 const G = S.gearSheet;
 
@@ -58,9 +58,14 @@ export function gearPane(h: MenuHost): HTMLElement[] {
         el('span', 'pow-gear-text'),
         el('span', 'pow-gear-label', v.label),
         el('span', 'pow-gear-item', v.worn?.name ?? S.slotEmpty),
-        more ? el('span', v.better > 0 ? 'pow-gear-more is-better' : 'pow-gear-more', more) : null,
       ),
     );
+    // The same arrow the Bag puts on better gear. The words are in the button's name.
+    if (v.better > 0) {
+      const up = el('span', 'pow-cell-mark is-up');
+      up.setAttribute('aria-hidden', 'true');
+      b.appendChild(up);
+    }
     put(['head', 'body', 'legs'].includes(slot) ? left : right, put(el('li', 'pow-gear-slot'), b));
   }
   put(doll, left, av, right);
@@ -70,10 +75,13 @@ export function gearPane(h: MenuHost): HTMLElement[] {
     el('div', 'pow-gear-sum'),
     el('p', 'pow-gear-totals', fill(G.totals, t)),
     best.length > 0
-      ? button(G.best, 'gear-best', () => {
-          // Each piece trades places with what it replaces, so no other slot moves under the next.
-          for (const slot of bestGear(state, who)) h.deps.send({ type: 'equip', slot });
-        })
+      ? withIcon(
+          button(G.best, 'gear-best', () => {
+            // Each piece trades places with what it replaces, so no other slot moves under the next.
+            for (const slot of bestGear(state, who)) h.deps.send({ type: 'equip', slot });
+          }),
+          'up',
+        )
       : null,
   );
   return [doll, line];

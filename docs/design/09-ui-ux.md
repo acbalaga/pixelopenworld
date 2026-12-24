@@ -136,18 +136,20 @@ Presented in-fiction as the game's system window (the player is "in a VR game").
 - **Phone, and a tablet held upright.** The sheet fills the screen inside the safe areas. The header is one 44 px row: the grip in the middle and a square close button (an X glyph, labelled "Close menu") on the right. The word "Menu" is for screen readers only; the open tab's name stands at the left of that row (POW-M8-29). The tab bar sits above the home indicator, never under it. A tablet that turns switches between the two sizes at once (owner, 2026-12-05).
 - **Desktop, and a tablet held sideways.** The same sheet as a centered card, at most 40rem wide and 52rem tall (90% of the window when smaller), over a dimmed world. A click outside the card closes it, as Escape does.
 - **Tab bar.** Every enabled tab fits in one row with its icon and its full label at any width from 320 CSS px. Labels shrink to fit (down to 10 px) rather than clip; the text setting does not grow them past the cell. The open tab is filled gold, and a 2 px bar marks it for colorblind presets.
+- **Icon tabs (POW-M8-31).** A tab with several things in it turns between pages: a strip of 12 px icons, each over one short word, at the top of the tab. The strip takes a second row when it must and never scrolls out of sight. The page is remembered. A dot on a page's tab means something there waits for the player.
+- **Icon buttons.** An icon stands alone only where a picture says it by itself (zoom, find me, close, order up and down, delete a note), and it then has a name for screen readers and a tooltip. Every other button keeps its words beside the icon. All of them are at least 44 px.
 - Lists inside tabs use the Row part (48 px). Calendar and similar read-outs are compact two-column rows, not one paragraph per line.
 
-| Tab       | Contents                                                                 |
-| --------- | ------------------------------------------------------------------------ |
-| Character | Avatar, gear and its sheets, Power and Defense, worn Paths, Forms, pools |
-| Skills    | The four action buttons, Trials that wait, awakened skills, techniques   |
-| Bag       | Inventory grid by kind, filters with counts, Tidy, quick-use slots       |
-| Map       | World map with fog and names, Waystones, player tags, rumor marks        |
-| Chronicle | Pages: Requests, Recipes, Creatures, People, Home, Fair, Story           |
-| Social    | Friends, party finder, guild, rankings, mail, full chat log              |
-| Routines  | Who needs you, workers, Tactics, Patrol, offline cap                     |
-| System    | Settings, save status and export, calendar, help, **Log Out**            |
+| Tab       | Contents                                                                |
+| --------- | ----------------------------------------------------------------------- |
+| Character | Pages: Gear (avatar, slots and their sheets, pools), Paths              |
+| Skills    | The four action buttons, Trials that wait, a page for each family       |
+| Bag       | Inventory grid, an icon for each kind with its count, Tidy, quick slots |
+| Map       | World map with fog and names; lists: Requests, Places, Waystones, Notes |
+| Chronicle | Pages: Requests, Recipes, Creatures, People, Home, Fair, Story          |
+| Social    | Pages: Friends, Events, Rankings                                        |
+| Routines  | Pages: Workers (who needs you first), Tactics, Patrol                   |
+| System    | Pages: Screen, Controls, Sound, Calendar, Save, Account (**Log Out**)   |
 
 Tabs whose system does not exist yet are hidden, not greyed out. The tab bar shows a 16 px icon and a short label for each tab, and a badge dot when something new is inside.
 
@@ -176,6 +178,10 @@ The game does not pause when the Menu is open in the open world (it is an online
 **What a tab puts first (POW-M8-29).** The thing that needs the player, then the common job, then the rest. A list that grows long gets chips with counts, not a longer scroll. A line in a list says what to do next. A button that cannot act says why, and a change keeps itself, so no tab has a Save button. How a tab is arranged is remembered on the device.
 
 **The map's labels.** Names are drawn on the picture, towns and request places first, and one that would cover another is left out until the player zooms in. A mark opens a card with how far and which way. A place the player is asked to find is never named.
+
+**What the map shows (POW-M8-31).** The open land only. Dungeon rooms, mines and houses stand on ground of their own below it, which stays off the map and the minimap. Whole map is a switch: on, it adds the dungeon areas the player has been in, for reference. Inside a mine or a dungeon the Map shows that place, as far as it has been walked.
+
+**Show on map (POW-M8-31).** It leads to where the next step gets done: the shop, plant, vein, station, creature or door, and back to the asker once there is only the hand-in left. A thing to be searched for gets a dashed circle to look in, never its exact spot. A step that can be done anywhere says so.
 
 **People (POW-M8-30).** The Chronicle's People page lists everyone the player has met, by region, with portrait, work and hearts. A tap opens the person: where they are now, what they do for the player, and Show on map. Nobody is listed, counted or hinted at before they are met.
 

@@ -26,7 +26,8 @@ import { applyDelta, captureDelta } from '../../src/sim/world/deltas';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
 import { blockOf, isRevealed } from '../../src/sim/world/fog';
 import { TileWorld } from '../../src/sim/world/world';
-import { mapMask, mineSheet } from '../../src/ui/menu/mineSheet';
+import { mapMask } from '../../src/ui/menu/mapGround';
+import { mineSheet } from '../../src/ui/menu/mineSheet';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { validateMine } from '../../tools/bake-world/validateMine';
 
@@ -411,7 +412,6 @@ describe('the mine map', () => {
     const r = mineRoomsOf('ironvale')[0]!;
     expect(mask(r.x0 / 2, r.y0 / 2)).toBe(false);
     expect(mask(20, 20)).toBe(true);
-    expect(mapMask('dawnmeadow', null)).toBeUndefined();
   });
 
   it('keeps every mine room on whole map cells and off its neighbors fog blocks', () => {

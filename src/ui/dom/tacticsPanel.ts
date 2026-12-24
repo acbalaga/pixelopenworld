@@ -12,7 +12,8 @@ import {
   tacticsView,
   type Pick,
 } from '../menu/tacticsModel';
-import { el, put } from './parts';
+import { el, iconButton, put, withIcon } from './parts';
+import type { IconId } from '../../content/ui/icons';
 
 export interface TacticsDeps {
   read: () => { state: SimState; who: number };
@@ -132,6 +133,7 @@ export class TacticsPanel {
     const add = this.button(TS.add, 'tactics-add', TS.add, v.full, () =>
       this.edit([...rules, freshRule()]),
     );
+    withIcon(add, 'plus');
     put(this.root, put(el('div', 'pow-tactics-actions'), add));
     const status = v.why ?? (rules.length > 0 ? TS.saved : '');
     const p = el('p', 'pow-bestiary-count', status);
@@ -191,15 +193,24 @@ export class TacticsPanel {
           )
         : null,
     );
+    const tool = (
+      icon: IconId,
+      key: string,
+      label: string,
+      off: boolean,
+      onClick: () => void,
+    ): HTMLElement => {
+      const b = iconButton({ icon, key: `${key}-${i}`, label: `${label} ${i + 1}`, onClick });
+      b.disabled = off;
+      return b;
+    };
     const tools = put(
       el('div', 'pow-tactics-tools'),
-      this.button('↑', `tactics-up-${i}`, `${TS.up} ${i + 1}`, i === 0, () =>
-        this.edit(moveRule(rules, i, i - 1)),
-      ),
-      this.button('↓', `tactics-down-${i}`, `${TS.down} ${i + 1}`, i === rules.length - 1, () =>
+      tool('up', 'tactics-up', TS.up, i === 0, () => this.edit(moveRule(rules, i, i - 1))),
+      tool('down', 'tactics-down', TS.down, i === rules.length - 1, () =>
         this.edit(moveRule(rules, i, i + 1)),
       ),
-      this.button('✕', `tactics-remove-${i}`, `${TS.remove} ${i + 1}`, false, () =>
+      tool('close', 'tactics-remove', TS.remove, false, () =>
         this.edit(rules.filter((_, k) => k !== i)),
       ),
     );

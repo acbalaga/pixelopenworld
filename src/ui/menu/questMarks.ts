@@ -1,32 +1,66 @@
 import { MAP_PLACES, REQUEST_BOARD_PLACES } from '../../content/world/mapPlaces';
 import { builtDungeonsOf } from '../../content/world/dungeons/registry';
 import { INDEX_REGIONS, creatureName, indexed, indexedRegion } from '../../content/regionIndex';
-import { findPerson, findPlace, findRequest, findSpawner } from '../../content/registry';
+import { MAP_BALANCE } from '../../content/balance/map';
+import { CROPS } from '../../content/farming/crops';
+import type { CreatureDef } from '../../content/creatures/types';
+import { NODES, RECIPES } from '../../content/items/recipes';
+import {
+  creatureTable,
+  findPerson,
+  findPlace,
+  findRequest,
+  findSpawner,
+  shopTable,
+} from '../../content/registry';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import { TRIALS } from '../../content/skills';
 import { MAP_STRINGS as S } from '../../content/strings/map';
+import { ITEM_STRINGS } from '../../content/strings/items';
+import { MINE_STRINGS } from '../../content/strings/mines';
 import { pluralName } from '../../content/strings/plural';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
+import { TAMEABLES } from '../../content/taming';
+import { FIXTURES } from '../../content/world/fixtures';
+import { minesOf } from '../../content/world/mines/registry';
+import {
+  FLAG_DUNGEON,
+  FROM_ELSEWHERE,
+  LOST_THINGS,
+  spotOfFixture,
+  spotsOfFlag,
+  type RequestSpot,
+} from '../../content/world/requestSpots';
+import { countItem } from '../../sim/items';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { placeOf } from '../../sim/people';
 import type { RequestRecord, SimState } from '../../sim/state';
 import { slotFor } from '../../sim/systems/schedule';
 import { currentWeather, dayPhase } from '../../sim/time';
+import { CHUNK_TILES } from '../../sim/world/chunk';
+import { BLOCKS_PER_CHUNK, isRevealed } from '../../sim/world/fog';
+import { parseChunkKey } from '../../sim/world/window';
+import { landEnd } from './mapGround';
 import type { MapContext, RequestMark } from './mapModel';
+
+type Spot = { x: number; y: number };
 
 /**
  * Where each request under way goes next, for the map (POW-M8-30, Fred's playtest of 2026-12-24:
- * "Show on map" for quest markers). It used to be only the places a request's own words name, which
- * left three requests in four with nothing to show. Now each has a mark:
+ * "Show on map" for quest markers; POW-M8-31, his playtest the same day: it "shows the quest givers
+ * not the place where the quest can be completed"). The mark is where the step gets done:
  *
  * - ready to hand in: whoever asked for it;
- * - under way: the places its words name, or what the next step is about: the person to bring a
- *   thing to or talk to, the way into the dungeon, or the nearest ground the creature keeps to;
- * - a step that is a search (a flag, a tablet to read, ground to walk) gives nothing away: the mark
- *   is on whoever asked, who can say it again.
+ * - a thing to bring that is not in the bag yet: where it is found, sold or made, and once it is,
+ *   whoever wants it;
+ * - a fight, a person, a dungeon, a craft, a sale: the nearest place for it;
+ * - a search (an old camp, a stray pony): a circle to look in, never the spot itself;
+ * - ground to walk: the nearest that is not on the map yet;
+ * - a thing that can be done wherever the player is: no mark, and the page says so.
  *
- * Pure: it reads the state and content, and the interface alone uses it.
+ * The asker is marked under way only when the step is done with them (`requestGoal`). Pure: it
+ * reads the state and content, and the interface alone uses it.
  */
 
 /** A tile on the map with a name, and the key its mark goes by. */
@@ -35,9 +69,14 @@ export interface Goal {
   name: string;
   x: number;
   y: number;
+  /** A circle to search, in tiles round the middle. Absent for a place that is known. */
+  r?: number;
 }
-/** A goal on this region's map, or the name of the region it is in when that is another one. */
-export type Found = { goals: Goal[] } | { region: string };
+/**
+ * Goals on this region's map, or the name of the region the place is in when that is another one,
+ * or a thing that can be done anywhere.
+ */
+export type Found = { goals: Goal[] } | { region: string } | { anywhere: true };
 
 const at = (g: Goal | null): Found | null => (g ? { goals: [g] } : null);
 const regionName = (id: string): string => INDEX_REGIONS.find((r) => r.id === id)?.name ?? id;
@@ -127,9 +166,13 @@ function creatureGoal(
 
 const dungeonIn = (id: string): string => id.split('.').slice(0, 2).join('.');
 
-/** A named spot: a dungeon by its way in, or a place of the region's own. */
+/** A named spot: a dungeon or a mine by its way in, or a place of the region's own. */
 function spotGoal(id: string, ctx: MapContext): Found | null {
   if (id.startsWith('dungeon.')) return mouthGoal(dungeonIn(id), S.askWayIn, ctx.region);
+  if (id.startsWith('mine.')) {
+    const m = minesOf(ctx.region).find((x) => x.def.id === dungeonIn(id));
+    return at(m ? { placeId: `way.${m.def.id}`, name: S.askWayIn, ...m.spec.mouth.at } : null);
+  }
   const home = indexedRegion('place', id);
   if (home && home !== ctx.region) return { region: regionName(home) };
   const p = findPlace(id);
@@ -137,21 +180,339 @@ function spotGoal(id: string, ctx: MapContext): Found | null {
   return at(s ? { placeId: `at.${id}`, name: S.askThere, x: s[0]!, y: s[1]! } : null);
 }
 
-/** What one step is about, or null for a step that is a search or can be done anywhere. */
+/** Marks from the manifest's table: creatures, nodes and stations, the nearest to `from`. */
+function nearest(
+  ctx: MapContext,
+  kinds: Iterable<string>,
+  from: { x: number; y: number },
+): { kind: string; x: number; y: number } | null {
+  let best: { kind: string; x: number; y: number; far: number } | null = null;
+  for (const kind of kinds)
+    for (const t of (ctx.grounds?.[kind] ?? '').split(';')) {
+      const m = /^(\d+),(\d+)/.exec(t);
+      if (!m) continue;
+      const x = Number(m[1]);
+      const y = Number(m[2]);
+      const far = Math.hypot(x - from.x, y - from.y);
+      if (!best || far < best.far) best = { kind, x, y, far };
+    }
+  return best;
+}
+
+const itemName = (item: string): string => ITEM_STRINGS[`${item}.name`] ?? item;
+
+/** The nearest node that gives an item, or that belongs to a kind of work. */
+function nodeGoal(ctx: MapContext, from: Spot, by: { item?: string; tag?: string }): Found | null {
+  const kinds = Object.values(NODES).filter((n) =>
+    by.item ? n.yields.some((y) => y.item === by.item) : n.tag === by.tag,
+  );
+  // The kind that gives most of it, before one that gives it now and then.
+  const share = (n: (typeof kinds)[number]): number =>
+    (n.yields.find((y) => y.item === by.item)?.weight ?? 0) /
+    n.yields.reduce((t, y) => t + y.weight, 0);
+  const main = by.item ? kinds.filter((n) => share(n) >= 0.25) : kinds;
+  const ids = (l: typeof kinds): string[] => l.map((n) => n.id);
+  const g = nearest(ctx, ids(main), from) ?? nearest(ctx, ids(kinds), from);
+  if (!g) return null;
+  const what = by.item ? itemName(by.item) : (S.work[by.tag as keyof typeof S.work] ?? '');
+  return at({
+    placeId: `get.${by.item ?? by.tag}`,
+    name: by.item ? fill(S.askGather, { what }) : what,
+    x: g.x,
+    y: g.y,
+  });
+}
+
+/** The keeper in this region who sells an item, or with none named, the nearest who trades at all. */
+function shopGoal(state: SimState, ctx: MapContext, from: Spot, item?: string): Found | null {
+  let best: { g: Goal; far: number } | null = null;
+  for (const shop of Object.values(shopTable())) {
+    if (shop.region !== ctx.region || (item && !shop.stock.some((l) => l.item === item))) continue;
+    const f = personGoal(state, shop.npc, ctx.region);
+    if (!f || !('goals' in f)) continue;
+    const g = f.goals[0]!;
+    const far = Math.hypot(g.x - from.x, g.y - from.y);
+    if (!best || far < best.far) best = { g, far };
+  }
+  if (!best) return null;
+  const { g } = best;
+  return at({
+    ...g,
+    placeId: item ? `buy.${item}` : g.placeId,
+    name: item
+      ? fill(S.askShop, { who: g.name, what: itemName(item) })
+      : fill(S.askCounter, { who: g.name }),
+  });
+}
+
+/** The nearest station where an item is made. */
+function makeGoal(ctx: MapContext, from: Spot, item: string): Found | null {
+  const stations = Object.values(RECIPES)
+    .filter((r) => r.result === item)
+    .map((r) => r.station);
+  const g = nearest(ctx, stations, from);
+  return at(
+    g
+      ? {
+          placeId: `make.${item}`,
+          name: fill(S.askMake, { what: itemName(item) }),
+          x: g.x,
+          y: g.y,
+        }
+      : null,
+  );
+}
+
+/** The way down to a node that stands only below ground: a mine first, then a dungeon. */
+function belowGoal(ctx: MapContext, from: Spot, by: { item?: string; tag?: string }): Found | null {
+  const gives = (kind: string): boolean => {
+    const n = NODES[kind];
+    return !!n && (by.item ? n.yields.some((y) => y.item === by.item) : n.tag === by.tag);
+  };
+  const what = by.item ? itemName(by.item) : (S.work[by.tag as keyof typeof S.work] ?? '');
+  for (const list of [minesOf(ctx.region), builtDungeonsOf(ctx.region)]) {
+    const best = list
+      .filter((d) => d.stamps.some((st) => (st.objects ?? []).some((o) => gives(o.kind))))
+      .map((d) => ({ d, far: Math.hypot(d.spec.mouth.at.x - from.x, d.spec.mouth.at.y - from.y) }))
+      .sort((x, y) => x.far - y.far)[0];
+    if (best)
+      return at({
+        placeId: `way.${best.d.def.id}`,
+        name: fill(S.askBelow, { what }),
+        ...best.d.spec.mouth.at,
+      });
+  }
+  return null;
+}
+
+/** A creature of this region that drops an item, where it is met: in the open, or below ground. */
+function dropGoal(ctx: MapContext, from: Spot, item: string, open: boolean): Found | null {
+  const chance = (c: CreatureDef): number =>
+    Math.max(
+      0,
+      ...(c.drops ?? []).flatMap((d) => ('item' in d && d.item === item ? [d.chance] : [])),
+    );
+  const by = Object.values(creatureTable())
+    .filter(
+      (c) =>
+        indexedRegion('creature', c.id) === ctx.region &&
+        chance(c) >= (open ? GOOD_DROP : 1) &&
+        (!open || ctx.grounds?.[c.id] !== undefined),
+    )
+    .sort((a, b) => chance(b) - chance(a));
+  for (const c of by) {
+    const g = creatureGoal(c.id, ctx, from, undefined);
+    if (g) return g;
+  }
+  return null;
+}
+/** Percent: a creature worth hunting for a thing. */
+const GOOD_DROP = 20;
+
+/** The fields and pens of a region, or the region that has them. */
+function fieldGoal(ctx: MapContext): Found {
+  const p = MAP_PLACES[ctx.region]?.find((x) => x.id === FIELDS[ctx.region]);
+  return p
+    ? { goals: [{ placeId: 'fields', name: S.askField, x: p.x, y: p.y }] }
+    : { region: regionName('dawnmeadow') };
+}
+
+/** The keeper who sells the seed of a crop, or for one whose seed is the Market's, the fields. */
+function seedGoal(state: SimState, ctx: MapContext, from: Spot, item: string): Found | null {
+  const crop = Object.values(CROPS).find((c) => c.result === item);
+  return crop ? (shopGoal(state, ctx, from, crop.seed) ?? fieldGoal(ctx)) : null;
+}
+
+/** Where to get a thing: from the ground, off a creature, over a counter, or at a station. */
+function itemGoal(
+  state: SimState,
+  ctx: MapContext,
+  from: Spot,
+  item: string,
+  minQuality = 0,
+): Found | null {
+  const made = (): Found | null => makeGoal(ctx, from, item);
+  const away = FROM_ELSEWHERE[item];
+  return (
+    nodeGoal(ctx, from, { item }) ??
+    belowGoal(ctx, from, { item }) ??
+    // A shop sells plain work: a Fine piece is made.
+    (minQuality > 0 ? made() : null) ??
+    dropGoal(ctx, from, item, true) ??
+    shopGoal(state, ctx, from, item) ??
+    made() ??
+    seedGoal(state, ctx, from, item) ??
+    dropGoal(ctx, from, item, false) ??
+    (away && away !== ctx.region ? { region: regionName(away) } : null)
+  );
+}
+
+/** Any creature that can be fought, nearest first. After dark, one that is out then. */
+function foeGoal(ctx: MapContext, from: Spot, phases: readonly string[] | undefined): Found | null {
+  const kinds = Object.keys(ctx.grounds ?? {}).filter((k) => k.startsWith('creature.'));
+  const night = phases?.every((p) => p === 'dusk' || p === 'night') ?? false;
+  const out = night
+    ? kinds.filter((k) => ctx.grounds![k]!.split(';').some((t) => !t.endsWith('d')))
+    : kinds;
+  const g = nearest(ctx, out, from);
+  return at(g ? { placeId: 'foes', name: S.askFoes, x: g.x, y: g.y } : null);
+}
+
+/** The nearest creature a hand can tame. */
+function tameGoal(ctx: MapContext, from: Spot): Found | null {
+  const g = nearest(ctx, Object.keys(TAMEABLES), from);
+  const what = g ? (creatureName(g.kind) ?? '') : '';
+  return at(g ? { placeId: 'tame', name: fill(S.askTame, { what }), x: g.x, y: g.y } : null);
+}
+
+/** The nearest land that can be walked to and is not on the map yet. */
+function newGround(state: SimState, ctx: MapContext, from: Spot): Found | null {
+  const fog = state.map.fog[ctx.region] ?? {};
+  const land = ctx.reachable?.fog;
+  if (!land) return null;
+  const end = landEnd(ctx.region);
+  let best: { x: number; y: number; far: number } | null = null;
+  for (const key of Object.keys(land)) {
+    const c = parseChunkKey(key);
+    if (!c || c.cy * CHUNK_TILES >= end) continue;
+    for (let ly = 0; ly < BLOCKS_PER_CHUNK; ly++)
+      for (let lx = 0; lx < BLOCKS_PER_CHUNK; lx++) {
+        const bx = c.cx * BLOCKS_PER_CHUNK + lx;
+        const by = c.cy * BLOCKS_PER_CHUNK + ly;
+        const x = bx * MAP_BALANCE.blockTiles + 2;
+        const y = by * MAP_BALANCE.blockTiles + 2;
+        const far = Math.hypot(x - from.x, y - from.y);
+        if ((best && far >= best.far) || !isRevealed(land, bx, by) || isRevealed(fog, bx, by))
+          continue;
+        best = { x, y, far };
+      }
+  }
+  return at(best ? { placeId: 'new', name: S.askNew, x: best.x, y: best.y } : null);
+}
+
+/** The dungeon of a region that holds a fixture, sets a flag or keeps a boss. */
+const holds = new Map<string, ReadonlyMap<string, string>>();
+function dungeonHolding(region: string, key: string): string | undefined {
+  let known = holds.get(region);
+  if (!known) {
+    const m = new Map<string, string>();
+    for (const d of builtDungeonsOf(region)) {
+      const add = (k: string | undefined): void => {
+        if (k && !m.has(k)) m.set(k, d.def.id);
+      };
+      if (d.def.boss) add(`cleared:${d.def.boss}`);
+      const here = new Set(d.stamps.flatMap((s) => (s.objects ?? []).map((o) => o.kind)));
+      for (const kind of here) {
+        add(kind);
+        add(FIXTURES[kind]?.setsFlag);
+        add(FIXTURES[kind]?.secret?.flag);
+      }
+    }
+    holds.set(region, (known = m));
+  }
+  return known.get(key);
+}
+const holdingGoal = (region: string, key: string): Found | null => {
+  const d = dungeonHolding(region, key) ?? FLAG_DUNGEON[key];
+  return d ? mouthGoal(d, S.askWayIn, region) : null;
+};
+
+const spotGoals = (list: readonly RequestSpot[], ctx: MapContext): Found | null => {
+  if (list.length === 0) return null;
+  if (list[0]!.region !== ctx.region) return { region: regionName(list[0]!.region) };
+  return {
+    goals: list.map((s) => ({
+      placeId: s.id,
+      name: s.r ? S.askSearch : S.askThere,
+      x: s.x,
+      y: s.y,
+      ...(s.r ? { r: s.r } : {}),
+    })),
+  };
+};
+
+/** Every place in a list that is not found yet, in one answer. */
+function together(list: readonly (Found | null)[]): Found | null {
+  const goals = new Map<string, Goal>();
+  for (const f of list) if (f && 'goals' in f) for (const g of f.goals) goals.set(g.placeId, g);
+  return goals.size > 0 ? { goals: [...goals.values()] } : (list.find((f) => f !== null) ?? null);
+}
+
+function flagGoal(state: SimState, who: EntityId, flag: string, ctx: MapContext): Found | null {
+  const open = spotGoals(spotsOfFlag(flag), ctx);
+  if (open) return open;
+  // The first goods in a leased shaft's crate: the way down to the shafts the player holds.
+  if (flag.startsWith('claimYield:')) {
+    const j = getComp(state.entities, who, 'journal');
+    const mine = minesOf(ctx.region).filter((m) => j?.flags.includes(`claim:${m.mine}`));
+    if (mine.length > 0)
+      return {
+        goals: mine.map((m) => ({
+          placeId: `way.${m.def.id}`,
+          name: MINE_STRINGS.names[m.mine] ?? S.askWayIn,
+          ...m.spec.mouth.at,
+        })),
+      };
+  }
+  return holdingGoal(ctx.region, flag);
+}
+
+/** The objective of a step, with what is known of it: nothing but the state and the content. */
 export function stepGoal(
   state: SimState,
+  who: EntityId,
   o: RequestObjective,
   ctx: MapContext,
   from: { x: number; y: number },
+  prog?: { t0: number },
 ): Found | null {
   switch (o.kind) {
     case 'defeat':
-    case 'feed':
       return o.creature
-        ? creatureGoal(o.creature, ctx, from, 'phases' in o ? o.phases : undefined)
-        : null;
-    case 'deliver':
-      return o.to.startsWith('board.') ? boardGoal(o.to, ctx) : personGoal(state, o.to, ctx.region);
+        ? creatureGoal(o.creature, ctx, from, o.phases)
+        : foeGoal(ctx, from, o.phases);
+    case 'feed':
+      return o.creature ? creatureGoal(o.creature, ctx, from, undefined) : tameGoal(ctx, from);
+    case 'tame':
+      return tameGoal(ctx, from);
+    case 'deliver': {
+      const to = o.to.startsWith('board.')
+        ? boardGoal(o.to, ctx)
+        : personGoal(state, o.to, ctx.region);
+      if (carried(state, who, o)) return to;
+      return itemGoal(state, ctx, from, o.item, o.minQuality) ?? to;
+    }
+    case 'gather': {
+      const away = o.item ? FROM_ELSEWHERE[o.item] : undefined;
+      return (
+        nodeGoal(ctx, from, o) ??
+        belowGoal(ctx, from, o) ??
+        (away && away !== ctx.region ? { region: regionName(away) } : null)
+      );
+    }
+    case 'craft': {
+      const r = RECIPES[o.recipe];
+      if (!r) return null;
+      if (r.result) return makeGoal(ctx, from, r.result);
+      const g = nearest(ctx, [r.station], from);
+      return at(g ? { placeId: `at.${r.station}`, name: S.askThere, x: g.x, y: g.y } : null);
+    }
+    case 'sell':
+      return shopGoal(state, ctx, from);
+    case 'harvest':
+    case 'tend':
+      return fieldGoal(ctx);
+    case 'read':
+      return together(
+        o.fixtures
+          .filter((_f, i) => !((prog?.t0 ?? 0) & (1 << i)))
+          .map((f) => {
+            const s = spotOfFixture(f);
+            return s ? spotGoals([s], ctx) : holdingGoal(ctx.region, f);
+          }),
+      );
+    case 'explore':
+      return newGround(state, ctx, from);
     case 'talk':
       return personGoal(state, o.npc, ctx.region);
     case 'reach':
@@ -159,17 +520,49 @@ export function stepGoal(
     case 'carry':
       return spotGoal(o.place, ctx);
     case 'perform':
-      return o.at ? spotGoal(o.at, ctx) : null;
-    default:
-      return null;
+      if (o.at) return spotGoal(o.at, ctx);
+      if (o.action === 'haggle' || o.action === 'fillOrder') return shopGoal(state, ctx, from);
+      if (o.action === 'parry' || o.action === 'perfectDodge') return foeGoal(ctx, from, undefined);
+      return { anywhere: true };
+    case 'flag':
+      return flagGoal(state, who, o.flag, ctx);
   }
 }
 
-/** The step the player is on: that of the way furthest along, as the Chronicle shows it. */
-function stepNow(def: RequestDef, rec: RequestRecord): RequestObjective | undefined {
+/** True once the bag holds what a delivery asks for. */
+const carried = (
+  state: SimState,
+  who: EntityId,
+  o: Extract<RequestObjective, { kind: 'deliver' }>,
+): boolean => {
+  const inv = getComp(state.entities, who, 'inventory');
+  return !!inv && countItem(inv, o.item, o.minQuality ?? 0) >= o.qty;
+};
+
+/** Where crops and pens are tended, by region: a place's id in `mapPlaces`. */
+const FIELDS: Readonly<Record<string, string>> = {
+  dawnmeadow: 'reeve_field',
+  saltreach: 'brinefield',
+};
+
+/**
+ * The step the player is on, and its progress: that of the way furthest along, as the Chronicle
+ * shows it, or of two as far, the one whose goods are in the bag already.
+ */
+function stepNow(
+  state: SimState,
+  who: EntityId,
+  def: RequestDef,
+  rec: RequestRecord,
+): { o: RequestObjective; prog: { t0: number } | undefined } | null {
   const done = (id: string): number => rec.prog[id]?.step ?? 0;
-  const way = [...def.solutions].sort((a, b) => done(b.id) - done(a.id))[0];
-  return way?.steps[done(way.id)];
+  const has = (w: RequestDef['solutions'][number]): number => {
+    const o = w.steps[done(w.id)];
+    return Number(o?.kind === 'deliver' && carried(state, who, o));
+  };
+  const way = [...def.solutions].sort((a, b) => done(b.id) - done(a.id) || has(b) - has(a))[0];
+  const o = way?.steps[done(way.id)];
+  return way && o ? { o, prog: rec.prog[way.id]?.p } : null;
 }
 
 /** The places a request's own words name, on this region's map. */
@@ -198,6 +591,7 @@ function namedElsewhere(def: RequestDef): string | null {
 /** Where one request goes next. Null only when nobody and nothing about it can be placed. */
 export function requestGoal(
   state: SimState,
+  who: EntityId,
   id: string,
   rec: RequestRecord,
   ctx: MapContext,
@@ -206,26 +600,59 @@ export function requestGoal(
   if (!def || rec.state === 'done') return null;
   const giver = giverGoal(state, def, ctx);
   if (rec.state === 'ready') return giver;
+  const step = stepNow(state, who, def, rec);
+  const o = step?.o;
+  // From where it was asked, so the mark stays put while the player walks.
+  const from = giver && 'goals' in giver ? giver.goals[0]! : { x: 0, y: 0 };
+  // Goods in the bag go to whoever wants them, wherever the asker's words say to look for them.
+  if (o?.kind === 'deliver') {
+    if (carried(state, who, o)) return stepGoal(state, who, o, ctx, from) ?? giver;
+    const to = stepTarget(state, o, ctx);
+    const found = itemGoal(state, ctx, from, o.item, o.minQuality);
+    // A place the words name is where to look, unless it is only where the goods are to go.
+    const look = namedGoals(def, ctx).filter((g) => !to || !holdsTile(ctx.region, g.placeId, to));
+    if (look.length > 0) return { goals: look };
+    if (found) return found;
+  }
+  const lost = LOST_THINGS[id];
+  if (lost) return spotGoals(lost, ctx);
   const named = namedGoals(def, ctx);
   if (named.length > 0) return { goals: named };
   const away = namedElsewhere(def);
   if (away) return { region: away };
-  // From where it was asked, so the mark stays put while the player walks.
-  const from = giver && 'goals' in giver ? giver.goals[0]! : { x: 0, y: 0 };
-  // A creature of the asker's region is not looked for on another region's map.
-  const step = stepNow(def, rec);
-  const elsewhere = def.region !== ctx.region && step && step.kind !== 'deliver';
-  if (elsewhere && step.kind !== 'talk') return { region: regionName(def.region) };
-  return (step ? stepGoal(state, step, ctx, from) : null) ?? giver;
+  // A thing of the asker's region is not looked for on another region's map.
+  const elsewhere = def.region !== ctx.region && o && o.kind !== 'deliver';
+  if (elsewhere && o.kind !== 'talk') return { region: regionName(def.region) };
+  return (o ? stepGoal(state, who, o, ctx, from, step.prog) : null) ?? giver;
 }
 
-/** Where a Trial under way goes next, or null for one that can be done anywhere. */
-export function trialGoal(state: SimState, id: string, ctx: MapContext): Found | null {
+/** Whoever a delivery goes to, as a tile on this map. */
+function stepTarget(
+  state: SimState,
+  o: Extract<RequestObjective, { kind: 'deliver' }>,
+  ctx: MapContext,
+): Goal | null {
+  const f = o.to.startsWith('board.') ? boardGoal(o.to, ctx) : personGoal(state, o.to, ctx.region);
+  return f && 'goals' in f ? f.goals[0]! : null;
+}
+const holdsTile = (region: string, place: string, t: { x: number; y: number }): boolean => {
+  const p = MAP_PLACES[region]?.find((x) => x.id === place);
+  return !!p && Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) <= p.r + 2;
+};
+
+/** Where a Trial under way goes next. */
+export function trialGoal(
+  state: SimState,
+  who: EntityId,
+  id: string,
+  ctx: MapContext,
+): Found | null {
   const t = TRIALS[id];
   if (!t) return null;
   const giver = 'npc' in t.giver ? personGoal(state, t.giver.npc, ctx.region) : null;
   const from = giver && 'goals' in giver ? giver.goals[0]! : { x: 0, y: 0 };
-  return stepGoal(state, t.objective, ctx, from) ?? giver;
+  const prog = getComp(state.entities, who, 'skills')?.trial[id];
+  return stepGoal(state, who, t.objective, ctx, from, prog) ?? giver;
 }
 
 /**
@@ -237,7 +664,7 @@ export function requestMarks(state: SimState, who: EntityId, ctx: MapContext): R
   if (!j) return [];
   const byPlace = new Map<string, RequestMark>();
   for (const [id, rec] of Object.entries(j.requests)) {
-    const found = requestGoal(state, id, rec, ctx);
+    const found = requestGoal(state, who, id, rec, ctx);
     if (!found || !('goals' in found)) continue;
     const def = (findRequest(id) ?? rec.gen)!;
     const title = fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {});

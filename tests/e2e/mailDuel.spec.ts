@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M5-12: letters in the post stand, and a duel from a profile card. Dev server (`window.__pow`,
 // `?at=`, `?localtime=`). Phone portrait.
@@ -57,6 +57,7 @@ test('a duel from the card begins, is fought, and ends with a result', async ({ 
   expect(handle).not.toBeNull();
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="social"]').click();
+  await menuPage(page, 'friends');
   await page
     .locator('.pow-friend-row')
     .filter({ hasText: handle! })

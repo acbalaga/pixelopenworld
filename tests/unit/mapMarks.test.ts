@@ -11,6 +11,7 @@ import { srMouthPortal } from '../../src/content/world/dungeons/saltreachMinis';
 import { WW_DUNGEON_MOUTHS } from '../../src/content/world/dungeons/whisperwood';
 import { wwMouthPortal } from '../../src/content/world/dungeons/whisperwoodMinis';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
+import { give } from '../../src/sim/items';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { regionFog } from '../../src/sim/systems/map';
 import { startRequest, turnIn } from '../../src/sim/systems/requests';
@@ -34,7 +35,8 @@ function game(): { s: SimState; me: number } {
   return { s, me: createAvatar(s, f.x, f.y) };
 }
 
-const QUARRY = 'request.oil_quarry';
+/** Its text names the quarry. With no baked grounds in `ctx`, the named place is where it points. */
+const QUARRY = 'request.cart_wheels';
 
 /**
  * Takes a request. The real rule is used when its requirements are met. Some need Renown the test
@@ -157,6 +159,11 @@ describe('request marks', () => {
   it('a request that names no place marks where its next step is (POW-M8-30)', () => {
     const { s, me } = game();
     accept(s, me, 'request.bread_road');
+    // Where to get the bread, then, with it in the bag, who it is for (POW-M8-31).
+    expect(mapView(s, me, ctx).marks).toMatchObject([
+      { placeId: 'buy.item.dish_bread', name: 'Brin sells Bread' },
+    ]);
+    give(s, me, 'item.dish_bread', 5, 'start');
     expect(mapView(s, me, ctx).marks).toMatchObject([{ placeId: 'npc.cook', name: 'Hesper' }]);
   });
 
@@ -167,7 +174,7 @@ describe('request marks', () => {
     const m = mapView(s, me, ctx).marks;
     expect(m).toHaveLength(1);
     expect(m[0]).toMatchObject({ placeId: 'quarry', name: 'The quarry', x: 195, y: 35 });
-    expect(m[0]!.requests).toEqual(['Lamp oil for the quarry']);
+    expect(m[0]!.requests).toEqual(['Cart wheels']);
     // Ground not uncovered: the mark is there, the place is not in the list.
     expect(mapView(s, me, ctx).places.some((p) => p.placeId === 'quarry')).toBe(false);
     // Finished.
@@ -176,16 +183,19 @@ describe('request marks', () => {
     expect(turnIn(s, me, QUARRY)).toBe(true);
     expect(mapView(s, me, ctx).marks).toEqual([]);
     // Dropped (a record that is gone): nothing is marked either.
-    accept(s, me, 'request.cart_wheels');
+    accept(s, me, 'request.oil_quarry');
     expect(mapView(s, me, ctx).marks).toHaveLength(1);
-    delete j.requests['request.cart_wheels'];
+    delete j.requests['request.oil_quarry'];
     expect(mapView(s, me, ctx).marks).toEqual([]);
   });
 
-  it('two requests naming one place give one mark that lists both', () => {
+  it('two requests that go to one place give one mark that lists both', () => {
     const { s, me } = game();
     accept(s, me, QUARRY);
-    accept(s, me, 'request.cart_wheels');
+    accept(s, me, 'request.oil_quarry');
+    // Both sets of goods are in the bag, and both go to the foreman.
+    give(s, me, 'item.cart_wheel', 2, 'start');
+    give(s, me, 'item.lantern_oil', 3, 'start');
     const m = mapView(s, me, ctx).marks;
     expect(m).toHaveLength(1);
     expect(m[0]!.requests).toHaveLength(2);
@@ -222,6 +232,6 @@ describe('tappable places', () => {
     revealDisc(regionFog(s, 'dawnmeadow'), Math.floor(quarry.x / 4), Math.floor(quarry.y / 4), 3);
     accept(s, me, QUARRY);
     const h = highlightOf(mapView(s, me, ctx), ctx, 'place.quarry')!;
-    expect(h.requests).toEqual(['Lamp oil for the quarry']);
+    expect(h.requests).toEqual(['Cart wheels']);
   });
 });

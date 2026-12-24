@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
 import { ITEMS } from '../../src/content/items';
+import { ACTIVITIES } from '../../src/content/automation/activities';
 import { NODES } from '../../src/content/items/recipes';
+import { SHOPS } from '../../src/content/regions/dawnmeadow/dialogue';
+import { AUTHORED } from '../../src/content/regions/dawnmeadow/requests/authored';
 import type { NodeDef } from '../../src/content/items/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { bestTool, sweepFor, yieldsFor } from '../../src/sim/gathering';
@@ -133,22 +136,22 @@ describe('the tool rule', () => {
     expect(bestTool(bag(r), 'rod')).toBeNull();
   });
 
-  it('through the real loop: no tool runs longer, and pays at least one', () => {
-    const runs = (tool: string | null): { len: number; qty: number } => {
+  it('through the real loop: a tool below the tier runs longer, and pays at least one', () => {
+    const runs = (tool: string): { len: number; qty: number } => {
       const r = rig();
-      if (tool) give(r.s, r.me, tool, 1, 'start');
-      nodeAhead(r, 'node.copper_vein');
+      give(r.s, r.me, tool, 1, 'start');
+      nodeAhead(r, 'node.iron_vein');
       const len = lengthOf(r);
       const e = ofType(r.events, 'gatherResolved')[0]!;
       return { len, qty: e.qty };
     };
-    const none = runs(null);
-    const at = runs('item.pick_copper');
-    const above = runs('item.pick_iron');
-    expect(none.len).toBeGreaterThan(at.len);
+    const below = runs('item.pick_copper');
+    const at = runs('item.pick_iron');
+    const above = runs('item.pick_cobalt');
+    expect(below.len).toBeGreaterThan(at.len);
     expect(at.len).toBe(above.len);
-    expect(none.qty).toBeGreaterThanOrEqual(1);
-    expect(none.qty).toBeLessThanOrEqual(B.gather.baseMax - 1 || 1);
+    expect(below.qty).toBeGreaterThanOrEqual(1);
+    expect(below.qty).toBeLessThanOrEqual(B.gather.baseMax - 1 || 1);
     expect(at.qty).toBeGreaterThanOrEqual(B.gather.baseMin);
     expect(at.qty).toBeLessThanOrEqual(B.gather.baseMax);
   });
@@ -219,6 +222,7 @@ describe('quality from a sweet hit', () => {
   });
   it('a missed press never rolls quality', () => {
     const r = rig();
+    give(r.s, r.me, 'item.pick_copper', 1, 'start');
     r.s.entities.comps.skills[r.me]!.points['skill.mining'] = 100;
     nodeAhead(r, 'node.copper_vein');
     work(r, null);
@@ -248,6 +252,46 @@ describe('logging takes three swings', () => {
     expect(r.s.entities.comps.node[id]!.readyAt).toBeGreaterThan(r.s.worldTick);
     // One gathered event for the whole tree.
     expect(ofType(r.events, 'gathered')).toHaveLength(1);
+  });
+});
+
+describe('ore and rock need a pick (POW-M8-31, owner playtest of 2026-12-24)', () => {
+  const kinds = Object.values(NODES)
+    .filter((n) => n.tag === 'mining')
+    .map((n) => n.id);
+  it.each(kinds)('%s cannot be worked bare-handed, and can with any pick', (kind) => {
+    const r = rig();
+    const id = nodeAhead(r, kind);
+    r.tick({ type: 'interact' });
+    expect(r.s.entities.comps.gather[r.me]).toBeFalsy();
+    expect(ofType(r.events, 'gatherRefused')).toEqual([
+      expect.objectContaining({ id: r.me, node: id, tool: 'pick' }),
+    ]);
+    // An axe is not a pick.
+    give(r.s, r.me, 'item.axe_iron', 1, 'start');
+    r.tick({ type: 'interact' });
+    expect(r.s.entities.comps.gather[r.me]).toBeFalsy();
+    give(r.s, r.me, 'item.pick_copper', 1, 'start');
+    r.tick({ type: 'interact' });
+    expect(r.s.entities.comps.gather[r.me]).toBeTruthy();
+  });
+
+  it('a Routine at a vein names the same tool, for every kind of ore', () => {
+    for (const kind of kinds) expect(ACTIVITIES[`gather:${kind}`]?.tool, kind).toBe('pick');
+  });
+
+  it('a new player has a pick within reach: the smith sells one, and pays one for his first request', () => {
+    const sold = Object.values(SHOPS).filter((x) =>
+      x.stock.some((i) => i.item === 'item.pick_copper'),
+    );
+    expect(sold.map((x) => x.npc)).toContain('npc.smith');
+    // His first request is the first of his in the list: a giver offers them in order.
+    const first = AUTHORED.find((a) => a.giver === 'npc.smith')!;
+    expect(first.key).toBe('kindling_forge');
+    expect(first.reward.items).toEqual([{ item: 'item.pick_copper', qty: 1 }]);
+    // And nothing on the way to it needs ore.
+    for (const w of first.ways)
+      for (const o of w.steps) expect(JSON.stringify(o)).not.toMatch(/ore|ingot/);
   });
 });
 

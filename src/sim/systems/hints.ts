@@ -1,6 +1,7 @@
 import { HINT_BY_ID, HINTS, type HintDef } from '../../content/hints';
 import { NODES } from '../../content/items/recipes';
 import { len } from '../combat/geometry';
+import { toolMissing } from '../gathering';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
@@ -39,7 +40,10 @@ function opportune(
     case 'nodeInReach': {
       const t = contextTarget(state, who);
       const n = t === null ? undefined : getComp(state.entities, t, 'node');
-      return !!n && !!NODES[n.kind] && state.worldTick >= n.readyAt;
+      const def = n && NODES[n.kind];
+      const inv = getComp(state.entities, who, 'inventory');
+      // Not at a vein with no pick, or a tree with no axe: the press would only be refused.
+      return !!def && state.worldTick >= n.readyAt && !(inv && toolMissing(def, inv));
     }
     case 'potInReach': {
       const t = contextTarget(state, who);

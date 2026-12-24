@@ -11,7 +11,7 @@ export const MINE_STRINGS = {
   } as Readonly<Record<string, string>>,
   level: '{mine}, level {level}',
   canvasLabel: 'Map of {level}. Drag to move it, pinch or use the buttons to zoom.',
-  ways: 'Ways on this level',
+  ways: 'Ways',
   way: {
     ladder: 'Ladder to level {level}',
     ladderOut: 'Ladder to the surface',

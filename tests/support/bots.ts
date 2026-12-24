@@ -173,12 +173,17 @@ export class Run {
     this.tick({ type: 'talk', npc, node, choice });
   }
 
-  sellAll(item: string): void {
-    this.stand(32, 30, 2);
+  /** Sells every one of an item where the avatar stands, which is beside `shop`'s keeper. */
+  sellHere(shop: string, item: string): void {
     const slot = this.slotOf((i) => i === item);
     if (slot < 0) return;
     const qty = this.s.entities.comps.inventory[this.me]!.slots[slot]!.qty;
-    this.tick({ type: 'sell', shop: 'shop.brin', slot, qty });
+    this.tick({ type: 'sell', shop, slot, qty });
+  }
+
+  sellAll(item: string): void {
+    this.stand(32, 30, 2);
+    this.sellHere('shop.brin', item);
   }
 
   buy(item: string, qty: number): void {
@@ -192,9 +197,14 @@ export class Run {
    * is on the ledger, so the save still validates.
    */
   getAxe(): void {
+    this.getTool('item.axe_copper');
+  }
+
+  /** Gets any tool Tobin sells, the same way. Ore needs a pick (POW-M8-31). */
+  getTool(item: string): void {
     const smith = spawnNpc(this.s, 'npc.smith', 37, 34);
     void smith;
-    for (let round = 0; round < 40 && this.count('item.axe_copper') === 0; round++) {
+    for (let round = 0; round < 40 && this.count(item) === 0; round++) {
       for (const y of [30, 32, 34]) {
         // The patches grow back at once: this is the setup of the test, not a rule under test.
         for (const id of this.s.entities.comps.node.keys()) {
@@ -206,7 +216,10 @@ export class Run {
       this.sellAll('item.sunwort');
       this.sellAll('item.dewmint');
       this.stand(37, 35, 0);
-      this.tick({ type: 'buy', shop: 'shop.tobin', item: 'item.axe_copper', qty: 1 });
+      // One shop's purse does not stretch to two tools: the smith takes what is left.
+      this.sellHere('shop.tobin', 'item.sunwort');
+      this.sellHere('shop.tobin', 'item.dewmint');
+      this.tick({ type: 'buy', shop: 'shop.tobin', item, qty: 1 });
     }
   }
 

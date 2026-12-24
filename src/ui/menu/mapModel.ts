@@ -34,7 +34,8 @@ import {
   type Fog,
 } from '../../sim/world/fog';
 
-import { mineSheet, type MineSheet } from './mineSheet';
+import type { MineSheet } from './mineSheet';
+import { groundSheet, mouthOf } from './mapGround';
 import { requestMarks } from './questMarks';
 import { clockView } from './model';
 import { modAdd, pathMods } from '../../sim/mods';
@@ -80,6 +81,8 @@ export interface RequestMark {
   name: string;
   x: number;
   y: number;
+  /** A circle to search, in tiles. Absent for a place that is known. */
+  r?: number;
   /** Titles of the requests under way that it is for, and their ids in the same order. */
   requests: string[];
   ids: string[];
@@ -134,8 +137,10 @@ export interface MapView {
   /** Waystones attuned, with whether travel is possible now (M4-07). */
   stones: StoneView[];
   notes: NoteView[];
-  /** The mine level the avatar is on (POW-M8-07 part C), or null above ground. */
+  /** The mine level or the dungeon the avatar is in, or null on open land and in a house. */
   sheet: MineSheet | null;
+  /** The way in, on the open land, of the dungeon, mine or house the avatar is in. Null outdoors. */
+  outside: { x: number; y: number } | null;
   /** Cartography points, for the rumor precision line. */
   points: number;
   /** The next tides as a line (Tidewatcher, POW-M8-09 part D), or empty. */
@@ -291,7 +296,8 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     region: ctx.region,
     regionName: ctx.regionName,
     player,
-    sheet: player ? mineSheet(ctx.region, fog, player.x, player.y) : null,
+    sheet: player ? groundSheet(ctx.region, fog, player.x, player.y) : null,
+    outside: player ? mouthOf(ctx.region, player.x, player.y) : null,
     percent: percentCounted(fog, ctx),
     revealed: countRevealed(fog),
     places,

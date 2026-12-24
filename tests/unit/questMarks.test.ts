@@ -1,22 +1,44 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { INDEX_REGIONS } from '../../src/content/regionIndex';
+import { INDEX_REGIONS, indexed } from '../../src/content/regionIndex';
 import { MOUTHS } from '../../src/content/world/dungeons/mouths';
 import { PLACE_SPOTS } from '../../src/content/regions/dawnmeadow/people/placeSpots';
 import { createAvatar } from '../../src/sim/avatar';
 import { createDemoState, type RequestRecord, type SimState } from '../../src/sim/state';
 import type { MapContext } from '../../src/ui/menu/mapModel';
-import { requestGoal, requestMarks, type Goal } from '../../src/ui/menu/questMarks';
+import {
+  requestGoal,
+  requestMarks,
+  trialGoal,
+  type Found,
+  type Goal,
+} from '../../src/ui/menu/questMarks';
 import { REQUESTS } from '../support/content';
+import { TRIALS } from '../../src/content/skills';
+import { give } from '../../src/sim/items';
+import { blockOf, revealBlock } from '../../src/sim/world/fog';
+import { spotOfFixture } from '../../src/content/world/requestSpots';
+import { REQUEST_VIGILS } from '../../src/content/pois/requestSites';
+import { WW_REQUEST_SITES } from '../../src/content/pois/whisperwoodRequestSites';
+import { SR_REQUEST_SITES } from '../../src/content/pois/saltreachRequestSites';
+import { IV_REQUEST_SITES } from '../../src/content/pois/ironvaleRequestSites';
 
 /** "Show on map" for every request (POW-M8-30). */
 const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale'];
+type Baked = Pick<MapContext, 'chunks' | 'landmarks' | 'waystones' | 'grounds'> & {
+  reachableBlocks?: MapContext['reachable'];
+};
 const ctxOf = (region: string): MapContext => {
   const m = JSON.parse(
     readFileSync(join(__dirname, '..', '..', 'baked', 'world', region, 'manifest.json'), 'utf8'),
-  ) as Pick<MapContext, 'chunks' | 'landmarks' | 'waystones' | 'grounds'>;
-  return { ...m, region, regionName: region };
+  ) as Baked;
+  return {
+    ...m,
+    region,
+    regionName: region,
+    ...(m.reachableBlocks ? { reachable: m.reachableBlocks } : {}),
+  };
 };
 const CTX = Object.fromEntries(REGIONS.map((r) => [r, ctxOf(r)]));
 
@@ -33,10 +55,14 @@ const rec = (state: RequestRecord['state'] = 'active', prog = {}): RequestRecord
   progress: 0,
 });
 const goal = (id: string, r = rec(), region = REQUESTS[id]!.region): Goal | string | null => {
-  const { s } = game(region);
-  const f = requestGoal(s, id, r, CTX[region]!);
-  return f === null ? null : 'region' in f ? f.region : f.goals[0]!;
+  const { s, me } = game(region);
+  return first(requestGoal(s, me, id, r, CTX[region]!));
 };
+const first = (f: Found | null): Goal | string | null =>
+  f === null ? null : 'anywhere' in f ? 'anywhere' : 'region' in f ? f.region : f.goals[0]!;
+/** On step `i` of one way. */
+const onStep = (way: string, i: number): RequestRecord =>
+  rec('active', { [way]: { step: i, p: { n: 0, t0: 0 } } });
 
 describe('where a request goes next', () => {
   it('every request has a place on its own region’s map, or names the region it is in', () => {
@@ -55,8 +81,8 @@ describe('where a request goes next', () => {
         expect(g!.y, q.id).toBeGreaterThan(0);
         expect(g!.y, q.id).toBeLessThan(384);
       }
-    // Nearly all of them: only the Brine Ledger's trips to Saltreach are off their own map.
-    expect(on).toBeGreaterThan(320);
+    // Nearly all of them. The rest name another region, or can be done anywhere.
+    expect(on).toBeGreaterThan(315);
   });
 
   it('points to the asker once it is ready to hand in', () => {
@@ -78,37 +104,142 @@ describe('where a request goes next', () => {
     expect((goal('request.moorhounds_dusk') as Goal).placeId).toBe('creature.moorhound');
   });
 
-  it('points to the person a thing goes to, and follows the step', () => {
-    expect(goal('request.ledger_goods')).toMatchObject({ placeId: 'npc.fisher' });
-    const sluice = REQUESTS['request.mill_sluice']!.solutions[0]!.id;
-    expect(goal('request.mill_sluice')).toMatchObject({ placeId: 'way.dungeon.undermill' });
-    expect(
-      goal('request.mill_sluice', rec('active', { [sluice]: { step: 1, p: { n: 0, t0: 0 } } })),
-    ).toMatchObject({ placeId: 'npc.miller' });
+  it('points to where a thing is found, sold or made, and once it is in the bag, to who wants it', () => {
+    const cases = [
+      ['old_lamps', 'item.lantern_oil', 2, /^buy\./, 'npc.scholar'],
+      ['anvil_metal', 'item.copper_ore', 6, /^get\./, 'npc.shopkeeper'],
+      ['moss_poultice', 'item.moss_tuft', 8, /^creature\./, 'npc.herbalist'],
+      ['net_nessa', 'item.fishing_net', 1, /^make\./, 'npc.fisher'],
+      // Its own words name the silk's place, and the quarry is only where the oil is to go.
+      ['ww_deep_silk', 'item.silk_floss', 6, /^spinners_deep$/, 'npc.osric'],
+      ['oil_quarry', 'item.lantern_oil', 3, /^buy\./, 'npc.foreman'],
+    ] as const;
+    for (const [key, item, qty, look, who] of cases) {
+      const id = `request.${key}`;
+      const region = REQUESTS[id]!.region;
+      const { s, me } = game(region);
+      const at = () => first(requestGoal(s, me, id, rec(), CTX[region]!)) as Goal;
+      expect(at().placeId, key).toMatch(look);
+      for (let i = 0; i < qty; i++) give(s, me, item, 1, 'start');
+      expect(at().placeId, key).toBe(who);
+    }
   });
 
-  it('gives nothing away for a search: the mark is on whoever asked', () => {
-    for (const key of [
-      'yew_find',
-      'yew_stave',
-      'road_map',
-      'road_marks',
-      'road_end',
-      'shanty_pool',
-    ])
-      expect((goal(`request.${key}`) as Goal).placeId, key).toMatch(/^npc\./);
+  it('of two ways, points on for the one whose goods are in the bag', () => {
+    const { s, me } = game('dawnmeadow');
+    give(s, me, 'item.ash_log', 10, 'start');
+    expect(
+      first(requestGoal(s, me, 'request.kindling_forge', rec(), CTX['dawnmeadow']!)),
+    ).toMatchObject({ placeId: 'npc.smith' });
+  });
+
+  it('follows the step', () => {
+    const sluice = REQUESTS['request.mill_sluice']!.solutions[0]!.id;
+    expect(goal('request.mill_sluice')).toMatchObject({ placeId: 'way.dungeon.undermill' });
+    expect(goal('request.mill_sluice', onStep(sluice, 1))).toMatchObject({
+      placeId: 'make.item.oak_plank',
+    });
+  });
+
+  it('no step under way ends on the asker, but for the few that are done with them', () => {
+    const stays: string[] = [];
+    for (const q of Object.values(REQUESTS).filter((x) => REGIONS.includes(x.region))) {
+      const asker = 'npc' in q.giver ? q.giver.npc : q.giver.board;
+      for (const w of q.solutions)
+        w.steps.forEach((_o, i) => {
+          const g = goal(q.id, onStep(w.id, i));
+          expect(g, `${q.id} ${w.id} ${i}`).not.toBeNull();
+          if (typeof g !== 'string' && g!.placeId === asker) stays.push(q.id);
+        });
+    }
+    expect([...new Set(stays)].sort()).toEqual([
+      // Ada, Brin and Osric keep the nearest counter themselves: the bargain or the sale is theirs.
+      'request.contract_terms',
+      // Bryn is told where the pony is.
+      'request.iv_stray_pony',
+      // Greta leases the shafts, and until one is leased there is no crate to look at.
+      'request.shaft_hands',
+      'request.shaft_lease',
+      'request.stock_stalls',
+      'request.ww_bough_stock',
+    ]);
+  });
+
+  it('every Trial has a place, another region, or can be done anywhere', () => {
+    const stays: string[] = [];
+    let anywhere = 0;
+    for (const t of Object.values(TRIALS)) {
+      if (!('npc' in t.giver)) continue;
+      const region = indexed('npc', t.giver.npc)!.region;
+      const { s, me } = game(region);
+      const g = first(trialGoal(s, me, t.id, CTX[region]!));
+      expect(g, t.id).not.toBeNull();
+      if (g === 'anywhere') anywhere++;
+      else if (typeof g !== 'string' && g!.placeId === t.giver.npc) stays.push(t.id);
+    }
+    // Brin's bargaining Trial is held at his own counter.
+    expect(stays).toEqual(['trial.bartering.15']);
+    expect(anywhere).toBeGreaterThan(5);
+  });
+
+  it('a search is a circle that holds the thing, off the spot itself (owner, 2026-12-24)', () => {
+    const sites = [
+      ...REQUEST_VIGILS,
+      ...WW_REQUEST_SITES,
+      ...SR_REQUEST_SITES,
+      ...IV_REQUEST_SITES,
+    ];
+    let circles = 0;
+    for (const at of sites) {
+      const c = spotOfFixture(at.kind)!;
+      if (!c.r) {
+        expect([c.x, c.y], at.kind).toEqual([at.x, at.y]);
+        continue;
+      }
+      circles++;
+      const off = Math.hypot(c.x - at.x, c.y - at.y);
+      expect(off, at.kind).toBeGreaterThan(4);
+      expect(off, at.kind).toBeLessThan(c.r - 4);
+    }
+    expect(circles).toBeGreaterThan(10);
+    for (const key of ['yew_find', 'road_map', 'road_marks', 'iv_stray_pony', 'pages_wrecks'])
+      expect((goal(`request.${key}`) as Goal).r, key).toBeGreaterThan(10);
+  });
+
+  it('leaves out the carvings already read', () => {
+    const { s, me } = game('whisperwood');
+    const way = REQUESTS['request.road_marks']!.solutions[0]!.id;
+    const at = (t0: number): number => {
+      const r = rec('active', { [way]: { step: 0, p: { n: 1, t0 } } });
+      const f = requestGoal(s, me, 'request.road_marks', r, CTX['whisperwood']!);
+      return f && 'goals' in f ? f.goals.length : 0;
+    };
+    expect([at(0), at(0b0101)]).toEqual([4, 2]);
+  });
+
+  it('for land to walk, points to the nearest not on the map yet', () => {
+    const { s, me } = game('dawnmeadow');
+    const at = () =>
+      first(requestGoal(s, me, 'request.pages_map', rec(), CTX['dawnmeadow']!)) as Goal;
+    const a = at();
+    const fog = (s.map.fog['dawnmeadow'] ??= {});
+    expect(revealBlock(fog, blockOf(a.x), blockOf(a.y))).toBe(true);
+    expect([at().x, at().y]).not.toEqual([a.x, a.y]);
+    s.map.fog['dawnmeadow'] = { ...CTX['dawnmeadow']!.reachable!.fog };
+    // All of it walked: back to the one who asked.
+    expect(at().placeId).toBe('npc.scholar');
   });
 
   it('names the region when it is on another map', () => {
     expect(goal('request.rats_cellar', rec(), 'whisperwood')).toBe('Dawnmeadow');
-    expect(goal('request.silk_brine')).toBe('Saltreach');
+    expect(goal('request.silk_salt')).toBe('Saltreach');
   });
 
   it('puts two requests for one person on one mark', () => {
     const { s, me } = game('dawnmeadow');
     const j = s.entities.comps.journal[me]!;
-    j.requests['request.bread_road'] = rec();
-    j.requests['request.watch_supper'] = rec();
+    j.requests['request.bread_road'] = rec('ready');
+    j.requests['request.watch_supper'] = rec('ready');
     j.requests['request.old_lamps'] = rec('done');
     const m = requestMarks(s, me, CTX['dawnmeadow']!);
     expect(m).toHaveLength(1);

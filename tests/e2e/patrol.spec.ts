@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M7-06: Patrol in the commons. A character who meets every requirement starts it from the
 // Routines tab, watches it make two kills on its own, then presses a direction and it stops.
@@ -41,6 +41,7 @@ test.describe('Patrol', () => {
 
     await page.keyboard.press('Escape');
     await page.locator('[data-tab="routines"]').click();
+    await menuPage(page, 'patrol');
     const card = page.locator('.pow-menu-body .pow-patrol');
     await expect(card).toBeVisible();
     await expect(card.locator('.pow-patrol-unmet')).toHaveCount(0);

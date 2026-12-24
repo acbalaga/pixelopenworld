@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { watchProblems } from './helpers';
+import { menuPage, watchProblems } from './helpers';
 
 // Time, weather and lighting (POW-M4-09). Runs on the dev server because `?time=` and `?weather=`
 // exist only there. Screenshots go to docs/ops/evidence/pow-m4-09/ when POW_EVIDENCE=1.
@@ -68,6 +68,7 @@ test('System shows the calendar', async ({ page }) => {
   await ready(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'calendar');
   const cal = page.locator('[data-key="calendar"]');
   await expect(cal).toBeVisible();
   await expect(cal).toContainText('Spring');

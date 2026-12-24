@@ -2,7 +2,7 @@ import { FRIEND_STRINGS as F } from '../../content/strings/friends';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimState } from '../../sim/state';
 import { friendRows, requestRows } from '../menu/friendsModel';
-import { el, put } from './parts';
+import { el, put, withIcon } from './parts';
 
 /**
  * The friend list for the Social tab (POW-M5-06): who is online, where they are and what they are
@@ -25,18 +25,17 @@ export class FriendsPanel {
     const rows = friendRows(state);
     const asks = requestRows(state);
     this.root.textContent = '';
-    put(this.root, el('h3', 'pow-section-title', F.title));
     if (asks.length > 0) {
       put(this.root, el('p', 'pow-part-sheet-desc', F.requests));
       const ul = el('ul', 'pow-friend-list');
       for (const a of asks) {
         const li = el('li', 'pow-friend-row');
-        const accept = el('button', 'pow-button', F.accept);
+        const accept = withIcon(el('button', 'pow-button', F.accept), 'check');
         accept.type = 'button';
         accept.addEventListener('click', () =>
           this.deps.send({ type: 'friend', slot: a.slot, op: 'accept' }),
         );
-        const decline = el('button', 'pow-button', F.decline);
+        const decline = withIcon(el('button', 'pow-button', F.decline), 'close');
         decline.type = 'button';
         decline.addEventListener('click', () =>
           this.deps.send({ type: 'friend', slot: a.slot, op: 'decline' }),

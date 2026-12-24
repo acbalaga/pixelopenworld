@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M5-09: the rankings on the Social tab and on the request board's wall. Phone portrait, at
 // 100% and 160% text scale. The crowd needs the clock, so these boot Dawnmeadow.
@@ -17,6 +17,7 @@ async function openSocial(page: Page): Promise<void> {
   await expect(page.locator('.pow-menu')).toBeVisible();
   await page.locator('[data-tab="social"]').click();
   await expect(page.locator('[data-tab="social"]')).toHaveAttribute('aria-selected', 'true');
+  await menuPage(page, 'rankings');
 }
 
 for (const scale of [100, 160]) {

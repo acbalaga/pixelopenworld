@@ -1,6 +1,7 @@
 import { MAP_STRINGS as S } from '../../content/strings/map';
 import { fill } from '../../content/strings/skills';
 import { NOTE_TAGS, TOWNS, type TagGlyph } from '../../content/world/mapTags';
+import { landEnd } from './mapGround';
 import type { MapView, StoneView } from './mapModel';
 
 /**
@@ -21,6 +22,8 @@ export interface MapTag {
   short: string;
   x: number;
   y: number;
+  /** A circle to search round it, in tiles, for a thing nobody can place exactly (POW-M8-31). */
+  r?: number;
   /** Steps from the player, and which way, or null with no player on the map. */
   far: number | null;
   away: string;
@@ -54,11 +57,22 @@ export function awayTo(
   return { far, text: fill(S.away, { n: far, dir: S.dirs[at]! }) };
 }
 
+/**
+ * Where the way to a tile starts: the player, or the door they came in by when they are inside
+ * and the tile is not (POW-M8-31). Rooms below ground stand far from their doors on the grid.
+ */
+export function awayFrom(
+  v: Pick<MapView, 'player' | 'outside' | 'region'>,
+  to: { x: number; y: number },
+): { x: number; y: number } | null {
+  return v.outside && to.y < landEnd(v.region) ? v.outside : v.player;
+}
+
 /** Everything marked, nearest first. */
 export function tagsOf(v: MapView): MapTag[] {
   const out: MapTag[] = [];
   const add = (t: Pick<MapTag, 'key' | 'kind' | 'name' | 'x' | 'y'> & Partial<MapTag>): MapTag => {
-    const a = awayTo(v.player, t);
+    const a = awayTo(awayFrom(v, t), t);
     const tag: MapTag = {
       short: t.name,
       far: a.far,
@@ -107,6 +121,7 @@ export function tagsOf(v: MapView): MapTag[] {
         name: m.name,
         x: m.x,
         y: m.y,
+        ...(m.r ? { r: m.r } : {}),
         requests: m.requests,
       });
   }
