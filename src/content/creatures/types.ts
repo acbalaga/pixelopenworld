@@ -142,6 +142,13 @@ export interface CreatureDef {
    * cracks and takes more (`quenchedTakePct`) until it dries out.
    */
   slag?: true;
+  /**
+   * Walks its round whatever happens (POW-M9-03 part A, the Sexton): it never gives chase, strikes
+   * only what is ahead of it, and stone turns a blow from ahead (`MIRE.sexton`).
+   */
+  treads?: true;
+  /** Its heavy blow passes sentence: the Bog Court's mark lands on whoever it hits (the Peat Judge). */
+  sentences?: true;
 }
 
 /** A placed spawner: keeps up to `cap` of a creature alive near a point. */
@@ -175,6 +182,8 @@ export interface SpawnerDef {
    * light is looking at it (`sim/unseen`).
    */
   unseen?: true;
+  /** Its creature walks this round (`content/world/rounds`), and sees only what is ahead of it (POW-M9-03 part A). */
+  round?: string;
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */

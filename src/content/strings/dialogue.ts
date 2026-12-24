@@ -112,23 +112,24 @@ const TABLE: Record<string, string> = {
   'dlg.orla.c_accept': 'I will handle it.',
   'dlg.orla.c_later': 'Not right now.',
   'dlg.orla.accepted':
-    'Good. They gather out in the meadow, east and west of the square. Come back when it is done.',
+    'Good. They gather out on the commons, all round the town. Come back when it is done.',
   'dlg.orla.progress': 'Still at it? Four Mosslings, no more and no fewer.',
   'dlg.orla.report': 'That is all four. Take this, you have earned it.',
   'dlg.orla.after': 'Quiet meadows at last. Thank you.',
   'dlg.orla.c_boar': 'Is there anything else that needs doing?',
   'dlg.orla.c_boar_remind': 'About the boar.',
-  'dlg.orla.boar_accepted': 'Mind its charge. The cave mouth is south-east of the square.',
+  'dlg.orla.boar_accepted':
+    'Mind its charge. The cave mouth is south-west of town, under the great oak on the downs.',
   'dlg.orla.boar_progress':
-    'The boar is still at the cave mouth, or the satchel is still in the first room. Either will do.',
-  'dlg.orla.boar_report': 'The cave mouth is clear. Here is your pay.',
+    'The boar is still in the cave, or the satchel is still in the Narrow Crawl. Either will do.',
+  'dlg.orla.boar_report': 'That is the cave seen to. Here is your pay.',
 
   'dlg.wren.ask':
     'I study how a seed holds fire. The Spitblooms down in the cave keep theirs in the pods. Put two of them down and I will show you how it is done.',
   'dlg.wren.c_accept': 'I will go and see.',
   'dlg.wren.c_later': 'Not right now.',
   'dlg.wren.accepted':
-    'The cave mouth is south-east of town, past the stream. They sit rooted in the side rooms and spit from a distance, so do not stand still.',
+    'The cave mouth is south-west of town, under the great oak on the downs. They sit rooted in the Root Hall and spit from a distance, so do not stand still. Put one down and another soon grows.',
   'dlg.wren.progress': 'Two Spitblooms, no more and no fewer. They are in the cave.',
   'dlg.wren.report':
     'Good. Now hold it, aim, and let go. It costs Focus, not breath. That is the Ember bolt, and it is yours.',
@@ -142,8 +143,8 @@ const TABLE: Record<string, string> = {
   'dlg.pilgrim.one': 'anyone know where the good loot is around here?',
   'dlg.pilgrim.two': 'also this dummy has 2000 hp. send help',
   'dlg.pilgrim.c_deep': 'heard anything odd from the cave?',
-  'dlg.pilgrim.c_deep_remind': 'about the deep room',
-  'dlg.pilgrim.deep_accepted': 'cool. its past the first rooms. dont stand still',
+  'dlg.pilgrim.c_deep_remind': 'about the root hall',
+  'dlg.pilgrim.deep_accepted': 'cool. its the big hall, left at the fork. dont stand still',
   'dlg.pilgrim.deep_progress': 'still stirring down there. 3 spitblooms or a song',
   'dlg.pilgrim.deep_report': 'quiet now. thanks. here, for the trouble',
   ...FRIEND_BASE_STRINGS,

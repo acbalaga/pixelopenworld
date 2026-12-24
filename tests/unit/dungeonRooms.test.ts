@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
+import { FIXTURES } from '../../src/content/world/fixtures';
 import { fxRoom } from '../../src/render/dungeonFx';
 
 /** Every drawn room of every dungeon (POW-M8-12), read as a player on a phone would find it. */
@@ -12,7 +13,11 @@ const ROOMS = ALL_BUILT_DUNGEONS.flatMap((d) =>
 
 describe('drawn dungeon rooms', () => {
   it('have no floor walled off from the rest, but for what a gate, a drop or water keeps', () => {
-    for (const { name, fx } of ROOMS) {
+    for (const { name, fx, stamp } of ROOMS) {
+      const dives = (stamp.objects ?? []).flatMap((o) => {
+        const dive = FIXTURES[o.kind]?.dive;
+        return dive ? [{ x: o.x, y: o.y, pair: dive.pair }] : [];
+      });
       const wall = (x: number, y: number): boolean => {
         const c = fx.map[y]?.[x] ?? '#';
         // A drop and a pool can be crossed by some means. Rock and furniture cannot.
@@ -29,6 +34,10 @@ describe('drawn dungeon rooms', () => {
         if (seen.has(k) || wall(x, y)) continue;
         seen.add(k);
         queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+        // Down one dive hole and up its other end (POW-M9-02).
+        const end = dives.find((h) => h.x === x && h.y === y);
+        const pair = end && dives.find((h) => h !== end && h.pair === end.pair);
+        if (pair) queue.push(pair);
       }
       // A pool or a pit may be set in the rock on its own.
       const lost = open.filter(
@@ -48,7 +57,7 @@ describe('drawn dungeon rooms', () => {
       expect(Math.max(w, h), name).toBeLessThanOrEqual(cell - 2);
       const fight =
         (r.objects ?? []).length > 0 ||
-        Object.values(r.keys ?? {}).some((k) => k.startsWith('spawner.'));
+        Object.values(r.keys ?? {}).some((k) => /(^|@)spawner\./.test(k));
       if (!fight) expect(w, name).toBeLessThanOrEqual(16);
     }
   });

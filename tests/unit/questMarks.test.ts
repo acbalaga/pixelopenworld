@@ -180,6 +180,12 @@ describe('where a request goes next', () => {
     // Brin's bargaining Trial is held at his own counter.
     expect(stays).toEqual(['trial.bartering.15']);
     expect(anywhere).toBeGreaterThan(5);
+    // A night under the sky does not count in a house, so it does not say "anywhere".
+    const { s, me } = game('dawnmeadow');
+    const camp = Object.values(TRIALS).find(
+      (t) => t.objective.kind === 'perform' && t.objective.action === 'sleepOutdoors',
+    )!;
+    expect(trialGoal(s, me, camp.id, CTX['dawnmeadow']!)).toEqual({ anywhere: 'outdoors' });
   });
 
   it('a search is a circle that holds the thing, off the spot itself (owner, 2026-12-24)', () => {

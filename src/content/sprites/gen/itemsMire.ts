@@ -37,6 +37,34 @@ export const MIRE_ICONS: readonly SpriteDef[] = [
       [6, 9],
     ]);
   }),
+  // POW-M9-03 part A: the court's three finds and the small bell.
+  icon('court_writ', (im) => {
+    im.rect(2, 1, 9, 10, WOOD[2]);
+    im.rect(3, 2, 8, 9, WOOD[3]);
+    for (const y of [3, 5, 7]) line(im, 4, y, y === 7 ? 6 : 8, y, WOOD[0]);
+    im.rect(7, 8, 9, 10, ROSE[1]);
+  }),
+  icon('court_seal', (im) => {
+    im.rect(4, 0, 7, 5, WOOD[1]);
+    im.rect(5, 0, 5, 5, WOOD[2]);
+    im.rect(2, 6, 9, 9, GOLD[2]);
+    im.rect(2, 6, 9, 6, GOLD[3]);
+    im.rect(2, 9, 9, 10, GOLD[1]);
+  }),
+  icon('court_glove', (im) => {
+    im.rect(3, 4, 8, 9, WOOD[1]);
+    for (const x of [3, 5, 7]) im.rect(x, 0, x, 4, WOOD[2]);
+    im.rect(9, 4, 10, 6, WOOD[2]);
+    im.rect(3, 10, 8, 11, WOOD[0]);
+    line(im, 4, 6, 7, 6, WOOD[2]);
+  }),
+  icon('drowned_bell', (im) => {
+    im.rect(4, 1, 7, 3, METAL[1]);
+    im.rect(3, 3, 8, 7, LEAF[2]);
+    im.rect(2, 8, 9, 9, LEAF[1]);
+    im.rect(3, 4, 4, 7, LEAF[3]);
+    im.rect(5, 10, 6, 11, GOLD[2]);
+  }),
   icon('cloudberry', (im) => {
     im.rect(3, 4, 8, 9, FIRE[2]);
     im.rect(4, 3, 7, 10, FIRE[2]);

@@ -64,16 +64,27 @@ function glow(y0: number, r: number, color: string, alpha: number, out: Dab[]): 
   }
 }
 
-function smoke(r: number, now: number, k: number, out: Dab[]): void {
+/** Three tones of a bank of smoke: lit from above on the far side, dark on the near one. */
+const SMOKE = ['#8c8d96', '#5b5f73', '#4a423e'] as const;
+/** What a wrong pour goes up in, and what comes off a tub of salt (the Mire, POW-M9-03). */
+const BREW = ['#b8c46a', '#6f8f4a', '#3d5a3a'] as const;
+const SALT = ['#ffffff', '#d6d9dd', '#a4a8b0'] as const;
+
+function smoke(
+  r: number,
+  now: number,
+  k: number,
+  out: Dab[],
+  tones: readonly [string, string, string] = SMOKE,
+): void {
   const n = 30;
   const puffs = Array.from({ length: n }, (_, i) => {
     const [x, y] = spread(i, n, r * 0.85);
     const drift = Math.sin(now / 900 + i) * 3;
     return { x: x + drift, y: y - 6 + Math.cos(now / 1100 + i * 2) * 2, s: 6 + (i % 3) };
   }).sort((a, b) => a.y - b.y);
-  // The far side is lit from above, the near side is dark.
   puffs.forEach((p, i) => {
-    const color = i < n / 3 ? '#8c8d96' : i < (2 * n) / 3 ? '#5b5f73' : '#4a423e';
+    const color = i < n / 3 ? tones[0] : i < (2 * n) / 3 ? tones[1] : tones[2];
     puff(p.x, p.y, p.s, color, 0.62 * k, out);
   });
 }
@@ -149,9 +160,33 @@ export function cloudDabs(kind: string, radius: number, left: number, now: numbe
   const fade = Math.max(0, Math.min(1, left / 20));
   const B = CONSUMABLES56.bomb;
   if (kind === 'smoke') smoke(radius, now, fade, out);
+  else if (kind === 'brew') smoke(radius, now, fade, out, BREW);
+  else if (kind === 'salt') smoke(radius, now, fade, out, SALT);
   else if (kind === 'fire') fire(radius, now, fade, out);
   else if (kind === 'frost') frost(radius, 1 - Math.min(1, left / B.frost.showTicks), out);
   else if (kind === 'flash') flash(radius, 1 - Math.min(1, left / B.flash.showTicks), out);
   else steam(radius, now, fade, out);
   return out;
+}
+
+const RING = 14;
+/**
+ * The Bog Court's mark over whoever carries it (POW-M9-03): a ring of sparks that go out one by one
+ * as its time runs, and turn red for the last of it. `left` is 1 to 0.
+ */
+export function markDabs(left: number, now: number): Dab[] {
+  const on = Math.ceil(Math.max(0, Math.min(1, left)) * RING);
+  const last = left < 0.3;
+  const beat = last && Math.floor(now / 120) % 2 === 0;
+  return Array.from({ length: on }, (_, i): Dab => {
+    const a = (i / RING) * Math.PI * 2 - Math.PI / 2;
+    return {
+      dx: Math.round(Math.cos(a) * 8) - 1,
+      dy: Math.round(Math.sin(a) * 5) - 1,
+      w: 2,
+      h: 2,
+      color: last ? (beat ? '#ffffff' : '#d8463c') : i % 2 === 0 ? '#c58af0' : '#8a4fc0',
+      alpha: 0.95,
+    };
+  });
 }

@@ -176,12 +176,16 @@ Return secret: the lock-keeper's loft, reached only by the old culvert.
 | 4   | Crane Loft        | Alder swamp        | Climb past nests without a sound                  |
 | 5   | Bell Tower Stair  | Drowned bell tower | Down through flooded floors on one breath each    |
 | 6   | Hexcap Hollow     | Drowned wood       | Mushrooms that hex you when lit                   |
-| 7   | Toad Hole         | Still marsh        | Rot Toads. Trick them into poisoning each other.  |
+| 7   | Toad Hole         | Still marsh        | Rot Toads, and a jar of gas to turn on the room.  |
 | 8   | Eel Works         | Lowlight           | Sluices that move the eels, and you               |
 | 9   | The Long Barrow   | Quaking bog        | Peatmen wake when you take something              |
 | 10  | Smugglers' Float  | Boat landing       | Rafts that drift apart. Keep your cargo.          |
 | 11  | One Straight Room | Straight ruins     | A single long room, and a count to keep           |
 | 12  | Crake's Attic     | Last Posts         | A hermit's traps, all of them polite              |
+
+### As built (POW-M9-03 part A)
+
+The rooms, signs and ways without a fight follow the plan above. Fights were tuned with the fight simulator at tier 5 par: Old Proof has 4,600 Health, the Peat Judge 4,700, the Sexton 3,600 and the Grey Heron 9,000. The simulator only trades blows. It knows nothing of the taps, the mark, the lamps or the ripples, so face-on losses there (Heavy and Ember against the Heron, casters against the Sexton) are a prompt to use the room, to be judged at gate G10. Marks, rounds and clouds are not saved, and the Weir's water is high again on every visit. Taps, lamps and thrown levers stay as they were left.
 
 ### Field boss
 

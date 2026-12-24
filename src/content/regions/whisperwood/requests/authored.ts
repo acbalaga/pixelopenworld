@@ -38,7 +38,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Are the lamps short of anything?',
       remind: 'About the lamp oil.',
-      accepted: 'Liss brews it, or any alchemist does. I am not proud about where it comes from.',
+      accepted: 'Osric sells it by the flask. I am not proud about where it comes from.',
       progress: 'Ten flasks of lamp oil.',
       report: 'That is a month of light. Here, for your feet.',
     },
@@ -77,7 +77,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r3',
     giver: 'npc.hob',
     title: 'Fletching',
-    ask: 'Arrows want feathers and I am down to the quills. The driftgulls on the lake shed good ones. Eight feathers, any bird, as long as they are straight.',
+    ask: 'Arrows want feathers and I am down to the quills. Duck feathers are best, and the driftgulls on the lake shed the same kind. Eight of them, as long as they are straight.',
     ways: [
       {
         id: 'feathers',
@@ -90,7 +90,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the range short of anything?',
       remind: 'About the feathers.',
-      accepted: 'Glimmerpool has gulls. Osric buys and sells them too, if you would rather trade.',
+      accepted: 'Glimmerpool has gulls, and gulls drop them. Take your time.',
       progress: 'Eight feathers, straight ones.',
       report: 'Good vanes. These will fly true. Here.',
     },
@@ -288,7 +288,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Working on something?',
       remind: 'About the lantern.',
-      accepted: 'Copper, glass, a good wick and patience. Mostly patience.',
+      accepted: 'Copper, quartz, a flask of oil and patience. Mostly patience.',
       progress: 'A lantern, Fine or better.',
       report: 'Oh, that is neat work. I may not take it apart after all.',
     },
@@ -447,11 +447,11 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r18',
     giver: 'npc.liss',
     title: 'A remedy for Thessaly',
-    ask: 'The elder has a cough she will not admit to. A healing draught, Fine quality, would do more than my scolding.',
+    ask: 'The elder has a cough she will not admit to. A Health Potion, Fine quality, would do more than my scolding.',
     ways: [
       {
         id: 'draught',
-        label: 'Bring a Fine healing draught',
+        label: 'Bring a Fine Health Potion',
         steps: [deliver('item.potion_health_m', 1, 'npc.liss', 1)],
       },
     ],
@@ -462,7 +462,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is somebody unwell?',
       remind: 'About the remedy.',
       accepted: 'Do not tell her it is for her. Tell her it is for the stores.',
-      progress: 'A healing draught, Fine or better.',
+      progress: 'A Health Potion, Fine or better.',
       report: 'She drank it to prove me wrong. The cough is quieter.',
     },
   },

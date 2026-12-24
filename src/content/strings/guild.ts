@@ -4,8 +4,7 @@ export const GUILD_STRINGS = {
   joinsBy: 'Joins by: {rule}.',
   hallOf: '{guild} hall',
   backRoom: "The inn's back room",
-  backRoomDesc:
-    'Guilds whose homes lie in lands not yet open meet here: their banner, stash and weekly board.',
+  backRoomDesc: 'Guilds with no hall of their own meet here: their banner, stash and weekly board.',
   notMember: 'You are not a member here.',
   members: '{n} members online',
   goals: 'This week',

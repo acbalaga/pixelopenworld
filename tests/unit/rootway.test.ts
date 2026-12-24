@@ -1,5 +1,6 @@
 import {
   IRONVALE_BUILT,
+  SUNKEN_MIRE_BUILT,
   SALTREACH_BUILT,
   WHISPERWOOD_BUILT,
 } from '../../src/content/world/dungeons/registry';
@@ -103,11 +104,15 @@ describe('the Rootway graph', () => {
     const solid = (x: number, y: number): number => grid.solidAt(x, y);
     // Whisperwood's, Saltreach's and Ironvale's portals stand in their own maps
     // (tests/unit/whisperwoodDungeons, tests/sim/saltreachDungeons, tests/unit/ironvaleMines,
-    // tests/unit/dungeonLandings for Ironvale's dungeons).
+    // tests/unit/dungeonLandings for Ironvale's and Sunken Mire's dungeons).
     const elsewhere = new Set(
-      [...WHISPERWOOD_BUILT, ...SALTREACH_BUILT, ...MINES, ...IRONVALE_BUILT].flatMap((d) =>
-        d.fixtures().map((f) => f.kind),
-      ),
+      [
+        ...WHISPERWOOD_BUILT,
+        ...SALTREACH_BUILT,
+        ...MINES,
+        ...IRONVALE_BUILT,
+        ...SUNKEN_MIRE_BUILT,
+      ].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
     for (const f of Object.values(FIXTURES)) {
       if (elsewhere.has(f.kind)) continue;

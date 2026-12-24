@@ -11,6 +11,9 @@ import type { SimState } from './state';
 import { applyAvatarCommand } from './avatar';
 import { aiSystem } from './systems/ai';
 import { unseenSystem } from './systems/unseen';
+import { roundsSystem } from './systems/rounds';
+import { courtMarkSystem } from './systems/courtMark';
+import { brewSystem } from './systems/brew';
 import { partyScaleSystem } from './partyScale';
 import { combatSystem } from './systems/combat';
 import { roamSystem } from './systems/roamers';
@@ -104,6 +107,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   spawnerSystem,
   roamSystem,
   unseenSystem,
+  roundsSystem,
   aiSystem,
   partyScaleSystem,
   combatSystem,
@@ -119,6 +123,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   seaSystem,
   beamSystem,
   fixturesSystem,
+  brewSystem,
   liftSystem,
   tiltSystem,
   gustSystem,
@@ -134,6 +139,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   channelSystem,
   elementsSystem,
   thirdBandSystem,
+  // After every system that lands a blow, so the mark goes with it the same tick (POW-M9-03).
+  courtMarkSystem,
   statusSystem,
   poolsSystem,
   itemsSystem,

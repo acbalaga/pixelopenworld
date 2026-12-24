@@ -2,7 +2,7 @@
 export const STALL_STRINGS = {
   titleStall: 'Day stall',
   titleCounter: 'Your counter',
-  noLicense: 'Brin sells a license to trade from a stall or a counter of your own.',
+  noLicense: 'A license lets you trade from a stall or a counter of your own.',
   buyLicense: 'Buy the license for {price} coin',
   away: 'Come to the market street or your house to do this.',
   days: 'Stall days',

@@ -173,17 +173,23 @@ const T34: Readonly<Record<string, readonly [name: string, desc: string]>> = {
   ],
   'item.potion_stamina_l': [
     'Greater Stamina Draught',
-    'A green draught. Restores all your Stamina.',
+    'A green draught. Restores a great deal of Stamina.',
   ],
-  'item.potion_focus_l': ['Greater Focus Draught', 'A blue draught. Restores all your Focus.'],
+  'item.potion_focus_l': [
+    'Greater Focus Draught',
+    'A blue draught. Restores a great deal of Focus.',
+  ],
   'item.potion_ward_l': ['Greater Ward Draught', 'Raises your Health for a while.'],
   'item.potion_clarity_l': ['Greater Clarity Draught', 'Restores Focus and raises it for a while.'],
   'item.potion_health_xl': ['Health Elixir', 'Restores most of your Health at once.'],
   'item.potion_stamina_xl': [
     'Stamina Elixir',
-    'Restores all your Stamina and raises it for a while.',
+    'Restores a great deal of Stamina and raises it for a while.',
   ],
-  'item.potion_focus_xl': ['Focus Elixir', 'Restores all your Focus and raises it for a while.'],
+  'item.potion_focus_xl': [
+    'Focus Elixir',
+    'Restores a great deal of Focus and raises it for a while.',
+  ],
   'item.potion_ward_xl': ['Ward Elixir', 'Raises your Health a long way, for a while.'],
   'item.potion_vigor_xl': ['Vigor Elixir', 'Restores and raises all three pools for a while.'],
   'item.burn_salve': ['Burn Salve', 'Puts out Burning, heals a little and wards you for a while.'],

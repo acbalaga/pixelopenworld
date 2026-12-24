@@ -1,4 +1,4 @@
-import { cloudDabs } from '../render/cloudArt';
+import { cloudDabs, markDabs } from '../render/cloudArt';
 import { findCreature, findNpc, npcTable } from '../content/registry';
 // Temporary demo: the 3 x 3 chunk test map with the sim avatar and three practice creatures.
 // Walk, fight (Flow or Classic, button top right), dodge with the button or Space, lock by tapping.
@@ -266,7 +266,7 @@ import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
-import { badWaterAt, clearedAt, inWater } from '../sim/mireWater';
+import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
 import { MIRE_STRINGS } from '../content/strings/mire';
@@ -1539,6 +1539,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     return out;
   };
 
+  /** Clouds a pour left in the air (POW-M9-03 part A). */
+  const BREW_MS = 1400;
+  const brews: { x: number; y: number; radius: number; kind: string; born: number }[] = [];
   // Clouds: steam, and what a flask or a Fire Field leaves (`render/cloudArt.ts`).
   const drawClouds = (now: number): void => {
     const e = state.entities;
@@ -1551,6 +1554,25 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       for (const d of cloudDabs(c.kind, c.radius, c.until - state.tick, now))
         renderer.drawRect(Layer.Objects, x + d.dx, y + d.dy, d.w, d.h, d.color, d.alpha);
     }
+    // A wrong pour or a tub of salt: over at once in the sim, and a moment longer to the eye.
+    while (brews[0] && now - brews[0].born > BREW_MS) brews.shift();
+    for (const b of brews)
+      for (const d of cloudDabs(b.kind, b.radius, ((BREW_MS - now + b.born) * 30) / 1000, now))
+        renderer.drawRect(Layer.Objects, b.x + d.dx, b.y + d.dy, d.w, d.h, d.color, d.alpha);
+    // The Bog Court's mark, over whoever carries it.
+    const m = state.mark;
+    const at = m && e.comps.pos[m.who];
+    if (m && at)
+      for (const d of markDabs((m.until - state.tick) / m.of, now))
+        renderer.drawRect(
+          Layer.Objects,
+          Math.round(at.x / 256) + d.dx,
+          Math.round(at.y / 256) - (e.comps.boss[m.who] ? 40 : 30) + d.dy,
+          d.w,
+          d.h,
+          d.color,
+          d.alpha,
+        );
   };
 
   // Rooms: the camera is held to the room the avatar is in and snaps when it changes.
@@ -2304,7 +2326,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const t = world.terrainAt(tx, ty, 0);
     if (t !== Terrain.LowBog && t !== Terrain.Murk) return null;
     if (badWaterAt(state, tx, ty)) return t === Terrain.LowBog ? 'murk' : null;
-    return clearedAt(state, tx, ty) && t === Terrain.Murk ? 'clean' : null;
+    // Cleared, water stands clean: over a pool always, over low ground while it is under.
+    return clearedAt(state, tx, ty) && wadingAt(state, tx, ty) ? 'clean' : null;
   };
   // The three boats' frames by facing and sail, found once (POW-M8-05 part B).
   const boatFrames = {
@@ -2808,6 +2831,22 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 );
               else if (e.type === 'dive' && e.step === 'back' && e.who === who)
                 mireLine(MIRE_STRINGS.diveBack);
+              // Its dungeons (POW-M9-03 part A).
+              else if (e.type === 'brewCloud')
+                brews.push({
+                  x: Math.round(e.x),
+                  y: Math.round(e.y),
+                  radius: e.radius,
+                  kind: e.salt ? 'salt' : 'brew',
+                  born: now,
+                });
+              else if (e.type === 'mark' && (e.who === who || e.step === 'passed'))
+                mireLine(MIRE_STRINGS.mark[e.who === who ? e.step : 'gave']);
+              else if (e.type === 'followed' && e.who === who)
+                mireLine(e.done ? MIRE_STRINGS.followed : MIRE_STRINGS.following);
+              else if (e.type === 'poolFed' && e.who === who)
+                mireLine(MIRE_STRINGS.given.replace('{item}', itemName(e.fish)));
+              else if (e.type === 'bossDrank') mireLine(MIRE_STRINGS.drank);
               // Boats (POW-M8-05 part B): the sheet, and a System line for each thing that happens.
               else if (e.type === 'boatSheet' && e.who === who) boatSheet.open(e.mode);
               else if (e.type === 'gatherRefused' && e.id === who)

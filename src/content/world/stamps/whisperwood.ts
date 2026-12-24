@@ -481,7 +481,9 @@ function causeway(): StampV2 {
   b.wall(0, 0, 0, h - 1, [9, 10]);
   b.rect(0, 9, 15, 2, Terrain.Cobble);
   b.wall(0, h - 1, 15, h - 1, [2, 7, 8]);
-  b.object(4, h - 2, 'tile.reed_pole');
+  // The way south to the Reedwalk's far end: planks through the small gap, a pole on each side.
+  b.rect(2, h - 5, 1, 5, Terrain.Planks);
+  b.object(1, h - 2, 'tile.reed_pole').object(3, h - 2, 'tile.reed_pole');
   b.wall(15, 0, 15, h - 1, [9, 10, 11, 12]);
   b.object(4, 4, 'tile.sign_post');
   // The beacon tower's foot (its tower and brazier are drawn as a landmark, POW-M8-02 part B).

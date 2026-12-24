@@ -737,11 +737,164 @@ function bubbles(v: number): SpriteDef {
   return toSprite(`fx.bubbles_${v}`, 'core', [5, 5], { base: im });
 }
 
+// ---- The dungeons' working parts (POW-M9-03 part A). Each lever has an `up` and a `down`.
+
+const lever2 = (id: string, up: Img, down: Img): SpriteDef =>
+  toSprite(id, GROUP, [Math.floor(up.w / 2), up.h - 2], { up: outlined(up), down: outlined(down) });
+
+/** The Still's tap: a copper pipe out of the floor with a wheel on it. Open, it runs. */
+function stillTap(): SpriteDef {
+  const draw = (on: boolean): Img => {
+    const im = new Img(16, 20);
+    im.rect(6, 6, 9, 17, BARK[1]);
+    im.rect(6, 6, 6, 17, FLAME[1]);
+    im.rect(4, 16, 11, 18, BARK[0]);
+    im.rect(9, 9, 13, 11, BARK[1]);
+    im.rect(9, 9, 13, 9, FLAME[1]);
+    im.rect(12, 11, 13, 13, BARK[1]);
+    if (on) {
+      im.rect(12, 14, 13, 18, METAL[3]);
+      im.rect(11, 18, 14, 18, METAL[2]);
+    }
+    shadedEllipse(im, 7.5, 4, on ? 2 : 5, 3, [FLAME[0], FLAME[0], FLAME[1], FLAME[2]]);
+    im.set(7, 4, DARK);
+    return im;
+  };
+  return lever2('prop.still_tap', draw(false), draw(true));
+}
+
+/** A tub with a scoop: heaped with salt, or tipped out and empty. */
+function tub(id: string, heap: Tones4): SpriteDef {
+  const draw = (spent: boolean): Img => {
+    const im = new Img(18, 16);
+    im.rect(2, 6, 15, 14, WOOD[1]);
+    for (let x = 3; x < 15; x += 3) im.rect(x, 7, x, 13, WOOD[0]);
+    for (const y of [9, 13]) im.rect(2, y, 15, y, METAL[0]);
+    shadedEllipse(im, 8.5, 6, 6.4, 2.6, spent ? [DARK, DARK, SOOT, SOOT] : heap);
+    if (!spent) shadedEllipse(im, 8.5, 4.4, 4, 2.4, heap);
+    return im;
+  };
+  return lever2(id, draw(false), draw(true));
+}
+
+/** The court's brand: a stone hand on a post, pointing at whoever comes in. */
+function courtBrand(): SpriteDef {
+  const draw = (lit: boolean): Img => {
+    const im = new Img(16, 24);
+    im.rect(6, 11, 9, 21, STONE[1]);
+    im.rect(6, 11, 6, 21, STONE[2]);
+    im.rect(4, 20, 11, 22, STONE[0]);
+    im.rect(4, 4, 11, 11, STONE[2]);
+    im.rect(4, 4, 11, 5, STONE[3]);
+    im.rect(6, 11, 8, 14, STONE[3]);
+    for (const x of [6, 8, 10]) im.rect(x, 7, x, 10, STONE[0]);
+    im.set(7, 14, lit ? FLAME[2] : VIOLET[2]);
+    im.set(7, 13, lit ? FLAME[1] : VIOLET[1]);
+    return im;
+  };
+  return lever2('prop.court_brand', draw(false), draw(true));
+}
+
+/** The court's totem: a black oak head on a stake. Holding a mark, its eyes and mouth are lit. */
+function courtTotem(): SpriteDef {
+  const draw = (held: boolean): Img => {
+    const im = new Img(16, 26);
+    im.rect(5, 3, 10, 23, BARK[0]);
+    im.rect(4, 4, 11, 13, BARK[1]);
+    im.rect(4, 4, 5, 13, BARK[2]);
+    im.rect(3, 2, 12, 4, BARK[0]);
+    im.rect(4, 1, 11, 1, BARK[1]);
+    const c = held ? VIOLET[3] : DARK;
+    im.rect(5, 6, 6, 7, c);
+    im.rect(9, 6, 10, 7, c);
+    im.rect(6, 10, 9, 11, c);
+    if (held) im.set(7, 9, VIOLET[2]);
+    for (const y of [15, 18, 21]) im.rect(5, y, 10, y, WOOD[1]);
+    return im;
+  };
+  return lever2('prop.court_totem', draw(false), draw(true));
+}
+
+/** The Still's bench: glass on a plank, and a flask that is full once something is brewed. */
+function stillBench(): SpriteDef {
+  const draw = (brewed: boolean): Img => {
+    const im = new Img(20, 20);
+    im.rect(1, 10, 18, 12, WOOD[2]);
+    im.rect(1, 13, 18, 13, WOOD[0]);
+    for (const x of [2, 16]) im.rect(x, 13, x + 1, 18, WOOD[1]);
+    im.rect(3, 5, 5, 9, METAL[2]);
+    im.rect(4, 2, 4, 5, METAL[3]);
+    im.rect(8, 7, 9, 9, STONE[3]);
+    shadedEllipse(im, 14, 7, 3, 3, brewed ? VIOLET : [METAL[0], METAL[1], METAL[2], METAL[3]]);
+    im.rect(13, 1, 14, 4, METAL[2]);
+    if (brewed) im.set(13, 6, PALE);
+    return im;
+  };
+  return lever2('prop.still_bench', draw(false), draw(true));
+}
+
+/** The court's dock: a rail to stand at with a book on it, open once the case is read. */
+function courtDock(): SpriteDef {
+  const draw = (read: boolean): Img => {
+    const im = new Img(20, 18);
+    im.rect(1, 7, 18, 8, WOOD[3]);
+    im.rect(1, 9, 18, 9, WOOD[0]);
+    for (let x = 2; x < 18; x += 4) im.rect(x, 9, x + 1, 16, WOOD[1]);
+    if (read) {
+      im.rect(5, 4, 14, 6, STRAW[3]);
+      im.rect(9, 4, 10, 6, STRAW[1]);
+      im.rect(6, 5, 8, 5, BARK[1]);
+      im.rect(11, 5, 13, 5, BARK[1]);
+    } else im.rect(7, 4, 12, 6, BARK[2]);
+    return im;
+  };
+  return lever2('prop.court_dock', draw(false), draw(true));
+}
+
+/** The Heron's basin: a ring of stones round still water, for what is laid in it. */
+function heronBasin(): SpriteDef {
+  const im = new Img(20, 16);
+  shadedEllipse(im, 10, 9, 9, 6, STONE);
+  shadedEllipse(im, 10, 9, 7, 4.2, [DARK, METAL[0], METAL[0], METAL[1]]);
+  im.rect(6, 8, 9, 8, METAL[2]);
+  im.set(12, 10, METAL[2]);
+  return toSprite('prop.heron_basin', GROUP, [10, 14], { base: outlined(im) });
+}
+
+/** The bell post by the Heron's pool: a black arm with an empty hook. */
+function bellPost(): SpriteDef {
+  const im = new Img(16, 26);
+  im.rect(3, 2, 5, 23, BARK[1]);
+  im.rect(3, 2, 3, 23, BARK[2]);
+  im.rect(3, 2, 13, 3, BARK[2]);
+  im.rect(5, 5, 7, 5, BARK[0]);
+  im.set(6, 4, BARK[0]);
+  for (const [x, y] of [
+    [12, 4],
+    [12, 5],
+    [12, 6],
+    [11, 7],
+    [10, 6],
+  ] as const)
+    im.set(x, y, METAL[3]);
+  im.rect(1, 22, 8, 24, STONE[0]);
+  return toSprite('prop.heron_bell_post', GROUP, [8, 24], { base: outlined(im) });
+}
+
 /** Every sprite of Sunken Mire's own art. */
 export function sunkenMireSprites(): SpriteDef[] {
   const water = (id: string, source: SpriteDef, rim: number): SpriteDef =>
     autotileSprite({ id, source, frames: ['flow_0', 'flow_1'], rim, group: GROUP });
   return [
+    stillTap(),
+    tub('prop.salt_tub', [STONE[2], STONE[3], PALE, PALE]),
+    tub('prop.toad_jar', [LEAF[0], LEAF[1], LEAF[2], LEAF[3]]),
+    courtBrand(),
+    courtTotem(),
+    heronBasin(),
+    bellPost(),
+    stillBench(),
+    courtDock(),
     deck(0),
     deck(1),
     peat(0),

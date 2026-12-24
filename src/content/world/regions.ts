@@ -1,4 +1,5 @@
 import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
+import { SM_BOSS_SPAWNS, SM_DUNGEON_SPAWNS, SM_ROUND_SPAWNS } from './dungeons/sunkenMireSpawns';
 import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
 import { WW_BOSS_SPAWNS, WW_DUNGEON_SPAWNS } from './dungeons/whisperwoodSpawns';
 import { REQUEST_FIXTURES } from '../pois/requestSites';
@@ -230,8 +231,8 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
-  // Sunken Mire (POW-M9-02): its land, nodes, waters and creatures. Its dungeons and secrets come
-  // with POW-M9-03.
+  // Sunken Mire (POW-M9-02): its land, nodes, waters and creatures, and its dungeons (POW-M9-03).
+  // Its secrets in the open come with part B.
   {
     id: 'sunken_mire',
     name: 'Sunken Mire',
@@ -253,6 +254,10 @@ export const REGIONS: readonly RegionDef[] = [
       spawners: [
         // Gulper, the field boss on its nightly route.
         'spawner.gulper',
+        // Its dungeons' rooms and bosses (POW-M9-03 part A).
+        ...SM_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...SM_ROUND_SPAWNS.map((r) => r.kind),
+        ...SM_BOSS_SPAWNS,
         ...[
           ...new Set(
             Object.keys(ROSTERS)

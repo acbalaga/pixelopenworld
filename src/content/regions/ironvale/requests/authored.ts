@@ -211,7 +211,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the forge shelf stocked?',
       remind: 'About the salve.',
-      accepted: 'Sabine sells the makings. Or brew it yourself, if you have the hand.',
+      accepted: 'Pine resin, clay, and tide essence from the deep sort. Any alchemy table will do.',
       progress: 'Two burn salves.',
       report: 'On the shelf where everyone can reach it. Here.',
     },
@@ -282,7 +282,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the works busy?',
       remind: 'About the rivets.',
-      accepted: 'Iron is fine for these. The frame is old, not fussy.',
+      accepted: 'Deepiron, please. The frame is old, and iron will not hold it.',
       progress: 'Twelve rivets.',
       report: 'That frame will turn for another ten years. Here.',
     },

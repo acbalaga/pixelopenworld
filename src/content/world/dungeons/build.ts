@@ -427,6 +427,16 @@ export function defineDungeon(spec: DungeonSpec) {
     }
     if (room === spec.def.entrance && !spec.mouth.via) out.push(spec.mouth.exit);
     for (const d of spec.doors ?? []) if (d.room === room && !d.unlockedBy) out.push(d.tile);
+    // A way on to another region (`content/world/crossings`) is a doorway like any other.
+    const { map, keys } = specOf(room);
+    const over = new Set((spec.parts ?? []).filter((f) => f.cross).map((f) => f.kind));
+    if (map && over.size > 0)
+      map.forEach((row, y) =>
+        [...row].forEach((c, x) => {
+          if (over.has(({ ...spec.keys, ...keys }[c] ?? '').replace(/^\+/, 'fixture.')))
+            out.push({ x, y });
+        }),
+      );
     return out;
   }
 

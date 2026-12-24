@@ -215,6 +215,8 @@ function stiltwater(): StampV2 {
   b.place('fixture.mirror', 7, 74);
   b.place('fixture.mailbox', 16, 74);
   b.object(4, 68, 'tile.barrel').object(19, 68, 'tile.lamp_pole');
+  // The hatch to the inn's cellar, between two casks (dungeons/sunkenMireMinis `mm1`).
+  b.object(29, 66, 'tile.barrel').object(31, 66, 'tile.barrel');
 
   // Punt Market, south-east: Petra's counter, two stalls sold from punts, the terminal.
   deck(50, 62, 42, 14);

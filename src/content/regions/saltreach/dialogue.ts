@@ -246,7 +246,7 @@ export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
 /** The words of the first talks and the shop doors. */
 export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.quill.greet':
-    'Harbor is quiet. Mind the steps, and mind the bell. It rings on the quarter whether you are ready or not.',
+    'Harbor is quiet. Mind the steps, and mind the bell. It rings at every turn of the tide, whether you are ready or not.',
   'dlg.gannet.greet': 'Quiet on the boards. The fish hear you long before you see them.',
   'dlg.ottilie.greet':
     'Welcome to the Ledger house. Prices are posted, margins are not. What can the Company do for you?',

@@ -53,7 +53,7 @@ Acceptance: template.
 
 ### POW-M9-03 Sunken Mire: content
 
-Size: L Depends: M9-02 Status: DRAFT
+Size: L Depends: M9-02 Status: IN PROGRESS (part A done: dungeons and bosses; part B next: people, requests and places)
 
 Goal: template. Signature: Alchemy, Hexing, Stealth. First Form questline hooks (system arrives in M10).
 Acceptance: template.

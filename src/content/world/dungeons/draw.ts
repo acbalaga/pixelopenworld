@@ -6,12 +6,13 @@
  *   `#` wall   `.` floor   `O` pillar   `~` the room's pool   `_` a drop (shots cross it, people do not)
  *
  * Every other character is named in `keys`: a fixture or spawner kind (`fixture.x`, `spawner.x`),
- * something hung over a drop (`_fixture.x`), a piece of furniture (`barrel`), a flat tile (`tile.rail_h`), or `*` for a tile that is only a mark, which `markOf` finds
- * again. A capital that `keys` leaves out is a mark: by custom the two ends of a way between rooms.
+ * something hung over a drop (`_fixture.x`), a piece of furniture (`barrel`), a flat tile
+ * (`tile.rail_h`), a tile that stands in the way (`=tile.rock`), or `*` for a tile that is only a mark, which `markOf` finds again. A key may open
+ * with the water it stands in (`wade@`, `murk@` or `deep@`, POW-M9-03), alone for plain water. A capital that `keys` leaves out is a mark: by custom the two ends of a way between rooms.
  * A marked tile is floor and is kept clear of litter.
  */
 import type { StampCell, StampV2 } from '../../../sim/world/stamp';
-import { tilesetId } from '../tileset';
+import { Terrain, tilesetId } from '../tileset';
 import { PIECES, type PoolName } from './setDressing';
 import {
   FACE_VARIANTS,
@@ -98,9 +99,31 @@ const LITTER_BY_WALL = 0.2;
 const LITTER_IN_OPEN = 0.035;
 
 const FIRST_CHAR = 0xe000;
+/** Water in the ground layer, by terrain id. */
+const WET_CHAR = 0xf000;
 
 /** The legend character of every doorway, so a room's ways out can be found in its stamp. */
 export const DOORWAY = 'A';
+
+/** A key for something people walk round: a bare name is furniture, and `=` stands a tile up. */
+export const standsInWay = (k: string): boolean =>
+  k.startsWith('=') || (k !== '*' && !/[.@]/.test(k));
+
+/** The Mire's water, as a key's opening names it: waded, waded with bad water in it, and deep. */
+const WATERS: Readonly<Record<string, number>> = {
+  wade: Terrain.Wade,
+  murk: Terrain.Murk,
+  deep: Terrain.BlackWater,
+};
+
+/** A key's ground, when it names a water, and what stands on it. */
+function wetKey(k: string): { ground?: number; kind: string } {
+  const at = k.indexOf('@');
+  if (at < 0) return { kind: k };
+  const ground = WATERS[k.slice(0, at)];
+  if (ground === undefined) throw new Error(`no water named ${k.slice(0, at)}`);
+  return { ground, kind: k.slice(at + 1) || '*' };
+}
 
 /** Turns a room map into a stamp in its theme's tiles. `doors` are the portal tiles with a doorway. */
 export function drawRoom(
@@ -140,6 +163,7 @@ export function drawRoom(
   };
   const object = Array.from({ length: h }, () => Array<string>(w).fill(' '));
   const detail = Array.from({ length: h }, () => Array<string>(w).fill(' '));
+  const wet = Array.from({ length: h }, () => Array<string>(w).fill('.'));
   const objects: { x: number; y: number; kind: string }[] = [];
   const clear = new Set<string>();
   const keep = (x: number, y: number): void => void clear.add(`${x},${y}`);
@@ -172,12 +196,19 @@ export function drawRoom(
         (detail[y] as string[])[x] = char('detail', `tile.dg_chasm${drop(x, y - 1) ? '' : '_lip'}`);
         if (c !== '_') objects.push({ x, y, kind: (opt.keys[c] as string).slice(1) });
       } else {
-        const k = opt.keys[c] ?? (/[A-Z]/.test(c) ? '*' : undefined);
-        if (k === undefined)
+        const key = opt.keys[c] ?? (/[A-Z]/.test(c) ? '*' : undefined);
+        if (key === undefined)
           throw new Error(`${id}: '${c}' at ${x},${y} is not in the room's keys`);
         keep(x, y);
+        const { ground: water, kind: k } = wetKey(key);
+        if (water !== undefined) {
+          const ch = String.fromCharCode(WET_CHAR + water);
+          legend[ch] = { ground: water };
+          (wet[y] as string[])[x] = ch;
+        }
         if (k === '*') continue;
         if (k.startsWith('tile.')) (detail[y] as string[])[x] = char('detail', k);
+        else if (k.startsWith('=')) row[x] = char('object', k.slice(1));
         else if (k.includes('.')) objects.push({ x, y, kind: k });
         else if ((PIECES as readonly string[]).includes(k))
           row[x] = char('object', `tile.dg_p_${k}`);
@@ -210,7 +241,7 @@ export function drawRoom(
     id,
     legend,
     layers: {
-      ground: Array.from({ length: h }, () => '.'.repeat(w)),
+      ground: join(wet),
       detail: join(detail),
       object: join(object),
     },

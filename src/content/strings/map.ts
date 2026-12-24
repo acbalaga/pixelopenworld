@@ -84,7 +84,10 @@ export const MAP_STRINGS = {
   },
   askSearch: 'Look around here',
   /** In place of the button for a thing that can be done wherever the player is. */
-  anywhere: 'You can do this anywhere.',
+  anywhere: {
+    here: 'You can do this anywhere.',
+    outdoors: 'Rest out of doors after dusk. The Character tab has the button.',
+  },
   /** On the card of a circle to search. */
   searchHint: 'Somewhere in this circle.',
   /** In place of the button when it is on another region's map. */

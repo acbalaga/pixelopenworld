@@ -548,7 +548,7 @@ function passShelter(): StampV2 {
   return b.toStamp('pass_shelter');
 }
 
-/** The Wyrmstair's door at its top, in stamp tiles: closed from this side until the regions join. */
+/** The Wyrmstair's door at its top, in stamp tiles: a shut leaf of it. */
 export const WYRMSTAIR_TOP_DOOR = { x: 7, y: 8 } as const;
 
 /** The top of the Wyrmstair (regions/04 section 5, A1): a landing at the head of the stair. */
@@ -556,7 +556,8 @@ function wyrmstairTop(): StampV2 {
   const b = new StampBuilder(16, 12);
   b.rect(0, 0, 16, 8, Terrain.Cobble);
   rockRow(b, 0, 8, 16, 4);
-  for (let x = 5; x <= 10; x++) b.object(x, 8, 'tile.sealed_gate');
+  // The way down stands open at the last leaf but two: its crossing is on the tile before it.
+  for (let x = 5; x <= 10; x++) b.object(x, 8, x === 8 ? 'tile.cave_arch' : 'tile.sealed_gate');
   b.object(4, 8, 'tile.gate_pier').object(11, 8, 'tile.gate_pier');
   b.object(3, 2, 'tile.sign_post');
   b.object(12, 5, 'tile.crate').object(13, 5, 'tile.barrel');
@@ -571,9 +572,11 @@ function goatCairn(): StampV2 {
   b.building(1, 1, 5, 4, { roof: 'thatch', door: 3, label: 'rest hut' });
   b.object(9, 3, 'tile.cairn');
   b.place('fixture.rest_point', 5, 6);
-  // The path goes on down the cliff: shut until the regions are joined.
+  // The path goes on down the cliff to Saltreach, by a ladder at the lip. The crossing is on the tile
+  // before it.
   rockRow(b, 0, 9, 14, 2);
-  b.object(6, 9, 'tile.sealed_gate').object(7, 9, 'tile.sealed_gate');
+  b.rect(4, 7, 1, 3, Terrain.Dirt).object(4, 9, 'tile.rope_ladder');
+  b.object(3, 9, 'tile.gate_pier').object(5, 9, 'tile.gate_pier');
   return b.toStamp('goat_cairn');
 }
 
@@ -582,7 +585,7 @@ function driftMouth(): StampV2 {
   const b = new StampBuilder(11, 8);
   b.rect(0, 3, 11, 5, Terrain.Slate);
   rockRow(b, 0, 0, 11, 3);
-  b.object(4, 2, 'tile.pan_edge').object(6, 2, 'tile.pan_edge').object(5, 2, 'tile.sealed_gate');
+  b.object(4, 2, 'tile.pan_edge').object(6, 2, 'tile.pan_edge').object(5, 2, 'tile.cave_arch');
   b.object(2, 4, 'tile.sign_post').object(9, 4, 'tile.salt_heap');
   return b.toStamp('drift_mouth');
 }

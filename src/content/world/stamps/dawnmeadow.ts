@@ -263,7 +263,13 @@ function fernsideClimb(): StampV2 {
   return b.toStamp('fernside_climb');
 }
 
-/** The closed yard at the far west where the three ways out of Dawnmeadow end (dungeons/west.ts). */
+/** The yard's three gaps, in stamp tiles: the tunnels', the climb's and the pass's way on. */
+const WEST_GAPS: readonly number[] = [4, 8, 12];
+
+/**
+ * The yard at the far west where the three ways out of Dawnmeadow come together (dungeons/west.ts),
+ * and go on into Whisperwood by the south wall.
+ */
 function whisperwoodEdge(): StampV2 {
   const b = new StampBuilder(16, 14);
   b.rect(0, 0, 16, 14, Terrain.Dirt);
@@ -274,6 +280,17 @@ function whisperwoodEdge(): StampV2 {
   for (let y = 1; y < 13; y++) {
     b.object(0, y, 'tile.cave_wall_top');
     b.object(15, y, 'tile.cave_wall_top');
+  }
+  // The three ways on (POW-M8-10's crossings), each a road through its own gap in the south wall. The
+  // wall is thick there and closed behind, so the only way into a gap is over its crossing
+  // (`WEST_GAPS`, row 11).
+  for (let x = 1; x < 15; x++)
+    if (!WEST_GAPS.includes(x))
+      for (const y of [11, 12])
+        b.object(x, y, y === 11 ? 'tile.cave_wall_face' : 'tile.cave_wall_top');
+  for (const x of WEST_GAPS) {
+    b.rect(x, 6, 1, 7, Terrain.Cobble);
+    b.object(x - 1, 11, 'tile.torch').object(x + 1, 11, 'tile.torch');
   }
   b.place('fixture.sign_edge', 8, 2);
   b.object(3, 3, 'tile.tree_pine_0_trunk');

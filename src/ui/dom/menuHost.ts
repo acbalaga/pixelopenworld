@@ -124,7 +124,7 @@ export function whereParts(
   key: string,
 ): { action: SheetAction[]; line: string } {
   if (!found) return { action: [], line: '' };
-  if ('anywhere' in found) return { action: [], line: MAP_STRINGS.anywhere };
+  if ('anywhere' in found) return { action: [], line: MAP_STRINGS.anywhere[found.anywhere] };
   if ('region' in found)
     return { action: [], line: MAP_STRINGS.inRegion.replace('{region}', found.region) };
   const goal = found.goals[0];

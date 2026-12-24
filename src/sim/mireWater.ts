@@ -44,8 +44,13 @@ export function clearedAt(state: SimState, tx: number, ty: number): boolean {
   );
 }
 
+/** True where a drained channel has left bad water standing (POW-M9-03 part A, the Weir). */
+const dregsAt = (state: SimState, tx: number, ty: number): boolean =>
+  state.dregs?.some((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h) ?? false;
+
 /** True where the tile is bad water now: a standing pool, or low ground after dark. */
 export function badWaterAt(state: SimState, tx: number, ty: number): boolean {
+  if (dregsAt(state, tx, ty)) return !clearedAt(state, tx, ty);
   const t = state.world?.terrainAt?.(tx, ty, 0);
   if (t !== Terrain.Murk && t !== Terrain.LowBog) return false;
   if (t === Terrain.LowBog && !lowGroundUnder(state.worldTick, tx, ty)) return false;
@@ -55,7 +60,7 @@ export function badWaterAt(state: SimState, tx: number, ty: number): boolean {
 /** True where the tile is water to wade in: knee-deep, bad, or low ground after dark. */
 export function wadingAt(state: SimState, tx: number, ty: number): boolean {
   const t = state.world?.terrainAt?.(tx, ty, 0);
-  if (t === Terrain.Wade || t === Terrain.Murk) return true;
+  if (t === Terrain.Wade || t === Terrain.Murk || dregsAt(state, tx, ty)) return true;
   return t === Terrain.LowBog && lowGroundUnder(state.worldTick, tx, ty);
 }
 

@@ -305,7 +305,9 @@ export const DAWNMEADOW: RegionSpec = {
       coast1: { x: 330, y: 126 },
       coast2: { x: 368, y: 150 },
       coast3: { x: 376, y: 205 },
-      coast4: { x: 378, y: 252 },
+      coast4: { x: 378, y: 250 },
+      // Off the edge of the map: the coast road goes on into Saltreach (`content/world/crossings`).
+      coast_end: { x: 383, y: 250 },
       cart1: { x: 272, y: 200 },
       cart2: { x: 286, y: 230 },
       reed: { x: 294, y: 244 },
@@ -327,6 +329,7 @@ export const DAWNMEADOW: RegionSpec = {
       { a: 'coast1', b: 'coast2', width: 3, surface: 'cobble' },
       { a: 'coast2', b: 'coast3', width: 3, surface: 'cobble' },
       { a: 'coast3', b: 'coast4', width: 3, surface: 'cobble' },
+      { a: 'coast4', b: 'coast_end', width: 3, surface: 'cobble' },
       { a: 'east_mid', b: 'cart1', width: 2, surface: 'dirt' },
       { a: 'cart1', b: 'cart2', width: 2, surface: 'dirt' },
       { a: 'cart2', b: 'reed', width: 2, surface: 'dirt' },

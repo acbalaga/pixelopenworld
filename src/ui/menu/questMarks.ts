@@ -76,7 +76,7 @@ export interface Goal {
  * Goals on this region's map, or the name of the region the place is in when that is another one,
  * or a thing that can be done anywhere.
  */
-export type Found = { goals: Goal[] } | { region: string } | { anywhere: true };
+export type Found = { goals: Goal[] } | { region: string } | { anywhere: 'here' | 'outdoors' };
 
 const at = (g: Goal | null): Found | null => (g ? { goals: [g] } : null);
 const regionName = (id: string): string => INDEX_REGIONS.find((r) => r.id === id)?.name ?? id;
@@ -523,7 +523,7 @@ export function stepGoal(
       if (o.at) return spotGoal(o.at, ctx);
       if (o.action === 'haggle' || o.action === 'fillOrder') return shopGoal(state, ctx, from);
       if (o.action === 'parry' || o.action === 'perfectDodge') return foeGoal(ctx, from, undefined);
-      return { anywhere: true };
+      return { anywhere: o.action === 'sleepOutdoors' ? 'outdoors' : 'here' };
     case 'flag':
       return flagGoal(state, who, o.flag, ctx);
   }

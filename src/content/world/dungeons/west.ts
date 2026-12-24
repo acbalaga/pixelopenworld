@@ -1,8 +1,8 @@
 /**
- * The way west (POW-M4-11, regions/01-dawnmeadow section 7). Whisperwood is built in M8, so the
- * three ways out of Dawnmeadow (the Thornwall Pass, the Fernside climb and the badger tunnels) end
- * at one closed yard on the region's far west edge, reached only by their portals. M8 replaces its
- * far wall with the road. Nothing on foot leads in.
+ * The way west (POW-M4-11, regions/01-dawnmeadow section 7). The three ways out of Dawnmeadow (the
+ * Thornwall Pass, the Fernside climb and the badger tunnels) come out in one yard on the region's far
+ * west edge, reached only by their portals. Three gaps in its south wall lead on into Whisperwood
+ * (`content/world/crossings`). Nothing on foot leads in.
  */
 import type { FixtureDef } from '../fixtures';
 
