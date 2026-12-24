@@ -53,7 +53,7 @@ export const FURNITURE_STRINGS = {
     tankNone: 'The tank is empty. Land a fish and it will be shown here.',
     tankRow: '{name}: {cm} cm, {n} landed',
     bookshelfTitle: 'Bookshelf',
-    bookshelfNone: 'A shelf of your own. Books you find can stand here.',
+    bookshelfNone: 'A shelf of your own, with room to spare.',
     close: 'Close',
     potGrowing: 'The herb is still growing.',
     potHarvested: 'You pick a fresh herb from the pot.',

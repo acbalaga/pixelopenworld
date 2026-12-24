@@ -208,7 +208,7 @@ const sm2 = mini({
 });
 
 /** The drift's crossing in Ironvale, and where its way back lands: sm3's last hall (s3, 4, 3). */
-export const SALT_DRIFT_IRONVALE = { x: 82, y: 293 } as const;
+export const SALT_DRIFT_IRONVALE = { x: 83, y: 293 } as const;
 export const SALT_DRIFT_LANDING = { x: 38, y: 693 } as const;
 
 // ---- sm3 Old Salt Mine: light sent round a hall of salt, over brine that stings. ----

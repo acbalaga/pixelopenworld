@@ -99,7 +99,8 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What is wrong with the mill?',
         remind: 'About the gears.',
-        accepted: 'Tobin at the smithy will smelt it for you, or you can do it yourself.',
+        accepted:
+          'You will want an anvil to smelt it. Tobin lets people use the one at the smithy.',
         progress: 'Four iron ingots. The gears will not cut themselves.',
         report: 'Good iron. I will start on the wheel tonight.',
       },
@@ -127,7 +128,8 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What about the sails?',
         remind: 'About the sails.',
-        accepted: 'Mara at the tailor will sell you cloth, if you would rather not weave it.',
+        accepted:
+          'You will want a loom to weave it. Mara keeps one at the tailor, and she does not mind sharing.',
         progress: 'Six lengths of cloth, linen or wool.',
         report: 'They will catch the wind now. Here, for the cloth.',
       },
@@ -155,7 +157,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'And the water?',
         remind: 'About the sluice.',
-        accepted: 'Pell the carpenter has planks, or you can saw your own.',
+        accepted: 'You will want a bench to saw them. Pell has one at the carpentry.',
         progress: 'Eight planks, oak or ash.',
         report: 'Solid. Listen, you can hear the water already.',
       },
@@ -173,7 +175,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [{ kind: 'talk', npc: 'npc.shopkeeper' }],
         },
       ],
-      reward: { coin: 135, coinBefore: 120, renown: 3, items: [{ item: 'item.bakers_peel', qty: 1 }] },
+      reward: {
+        coin: 135,
+        coinBefore: 120,
+        renown: 3,
+        items: [{ item: 'item.bakers_peel', qty: 1 }],
+      },
       estMinutes: 9,
       talk: {
         offer: 'Is the mill turning?',
@@ -281,7 +288,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Why is the quarry quiet?',
         remind: 'About the stew.',
-        accepted: 'The inn does a good stew, or make your own. They can tell the difference.',
+        accepted: 'Make it yourself, there is a pot at the inn. They can tell when it is rushed.',
         progress: 'Three hearty stews, hot if you can manage it.',
         report: 'They are eating, and talking. That is something.',
       },
@@ -410,7 +417,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Did Nessa have an answer?',
         remind: 'About the baked fish.',
-        accepted: 'The inn will bake them, or do it yourself. Salt helps.',
+        accepted: 'There is a pot at the inn you can use. Salt helps.',
         progress: 'Three baked fish.',
         report: 'They keep. Even I could tell.',
       },

@@ -840,6 +840,14 @@ export interface SimState {
   stilts?: number | undefined;
   /** Transient: a dive under way (POW-M9-02). A load finds the diver at the hole. */
   dive?: import('./dive').DiveRun | undefined;
+  /** Transient: the Bog Court's mark, on whoever carries it (POW-M9-03 part A). */
+  mark?: import('./courtMark').CourtMark | undefined;
+  /** Transient: where each walker is on its round, by entity id. A load finds them at its start. */
+  rounds?: Record<number, import('./rounds').RoundRun> | undefined;
+  /** Transient: ticks each avatar has kept a step behind the Sexton. */
+  following?: Record<number, number> | undefined;
+  /** Transient: tiles where a drained channel leaves bad water standing, set each tick. */
+  dregs?: readonly { x: number; y: number; w: number; h: number }[] | undefined;
   /** Transient: until which world tick an antidote holds bad water off, by entity id. */
   poisonProof?: Record<number, number> | undefined;
   /** Transient: mine lifts at work (POW-M8-07 part C). Not saved. */

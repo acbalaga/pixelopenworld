@@ -41,4 +41,34 @@ export const MIRE = {
     /** Ticks between two breaths of bubbles. */
     bubbleEvery: 9,
   },
+  /** The Still (POW-M9-03 part A): a wrong pour's cloud, and how soon a tub that makes one refills. */
+  brew: { cloudPct: 22, refillTicks: 240 },
+  /** The Bog Court's mark: how long it sits before it bites, and what the bite takes of full Health. */
+  mark: {
+    ticks: 270,
+    /** Handed on by a blow, it has less time left. */
+    passedTicks: 150,
+    avatarPct: 18,
+    creaturePct: 45,
+    bossPct: 7,
+    /** How near a door made for the marked has to be, px. */
+    gatePx: 30,
+  },
+  /** The Quiet Rows' rounds: what a walker sees ahead of it, px and the cosine of half its cone. */
+  rounds: {
+    sightPx: 92,
+    /** In the dark, with no lantern on whoever is there. */
+    darkPx: 30,
+    cos256: 150,
+    ticksPerTile: 16,
+    /** Ticks it stands at each turn. */
+    turnTicks: 14,
+  },
+  /** The Sexton: what a blow from ahead does, percent, and the step behind it that puts it to rest. */
+  sexton: {
+    frontPct: 25,
+    /** Faster by this percent of its pace with each phase. */
+    phasePct: 30,
+    follow: { skill: 'skill.stealth', points: 50, px: 40, ticks: 300 },
+  },
 } as const;

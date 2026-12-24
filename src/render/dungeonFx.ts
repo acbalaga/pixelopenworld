@@ -5,7 +5,7 @@
  */
 import { PALETTE } from '../content/sprites/palette';
 import { FIXTURES } from '../content/world/fixtures';
-import type { RoomMap } from '../content/world/dungeons/draw';
+import { standsInWay, type RoomMap } from '../content/world/dungeons/draw';
 import { ALL_BUILT_DUNGEONS } from '../content/world/dungeons/registry';
 import { THEME_BY_ID, type DungeonTheme } from '../content/world/dungeons/themes';
 import type { BeamRun } from '../sim/systems/beams';
@@ -59,8 +59,7 @@ for (const d of ALL_BUILT_DUNGEONS) {
     const o = d.roomOrigin(s.id);
     const keys = { ...d.spec.keys, ...s.keys };
     const solid = new Set(['#', 'O', '~', '_']);
-    // A bare name is furniture. Kinds and flat tiles have a dot in them.
-    for (const [c, k] of Object.entries(keys)) if (k !== '*' && !k.includes('.')) solid.add(c);
+    for (const [c, k] of Object.entries(keys)) if (standsInWay(k)) solid.add(c);
     ROOMS.set(d.roomId(s.id), { id: d.roomId(s.id), theme, map: s.map, solid, x0: o.x, y0: o.y });
   }
 }
@@ -194,12 +193,12 @@ function drawFloods(pen: FxPen, all: readonly FxFixture[], now: number): void {
   for (const f of all) {
     const def = FIXTURES[f.kind];
     if (def?.type !== 'flood' || !def.flood) continue;
-    const { w, h, pool = 'water' } = def.flood;
+    const { w, h, pool = 'water', bad } = def.flood;
     const raft = def.water?.when === 'high';
     const x0 = f.tx * TILE;
     const y0 = f.ty * TILE;
     // Dry stone with a wet sheen when a race has drained; otherwise water, or the empty drop.
-    const fill = raft ? (f.open ? pool : 'chasm') : f.open ? null : pool;
+    const fill = raft ? (f.open ? pool : 'chasm') : f.open ? (bad ? 'fen' : null) : pool;
     if (fill === null) {
       pen.rect(Layer.Detail, x0, y0, w * TILE, h * TILE, '#1c3a4a', 0.28);
       for (let i = 0; i < w * h; i++) {

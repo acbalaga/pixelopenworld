@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "ironvale",
-  "hash": "a82846cc3c06e80b",
+  "hash": "eff40dc991a9ae75",
   "seed": 20260407,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 24,
   "reachableBlocks": {
-    "count": 5878,
+    "count": 5879,
     "fog": {
       "5,5": "ffffffffffffffff",
       "3,6": "fffffbffffffffff",
@@ -106,7 +106,7 @@
       "9,9": "ffffffffffffffff",
       "8,9": "ffffffffffffffff",
       "7,10": "ffffffffffffffff",
-      "6,11": "3c3c3c3c3c000000",
+      "6,11": "3c3c3c3c3c100000",
       "8,10": "ffffffffffffffff"
     }
   },
@@ -775,7 +775,7 @@
       "file": "chunk-2-9.bin",
       "cx": 2,
       "cy": 9,
-      "hash": "04484f9fdcab2776"
+      "hash": "4c5d3b36e5979b28"
     },
     {
       "file": "chunk-3-9.bin",
@@ -859,7 +859,7 @@
       "file": "chunk-4-10.bin",
       "cx": 4,
       "cy": 10,
-      "hash": "58541ad90109930a"
+      "hash": "9a75052eedd73da9"
     },
     {
       "file": "chunk-5-10.bin",
@@ -943,7 +943,7 @@
       "file": "chunk-6-11.bin",
       "cx": 6,
       "cy": 11,
-      "hash": "51061a888d5fc179"
+      "hash": "05ac09455ccd8a8a"
     },
     {
       "file": "chunk-7-11.bin",

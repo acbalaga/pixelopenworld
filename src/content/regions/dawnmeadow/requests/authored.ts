@@ -94,7 +94,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r7',
     giver: 'npc.outfitter',
     title: 'Wool from the downs',
-    ask: 'I am out of wool. The rams on the downs shed more than they need. Six tufts, or two lengths of wool cloth, and I can start on coats again.',
+    ask: 'I am out of wool. The rams in the Millbrook fields shed more than they need. Six tufts, or two lengths of wool cloth, and I can start on coats again.',
     ways: [
       {
         id: 'tufts',
@@ -353,7 +353,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Anything the quarry is short of?',
       remind: 'About the oil.',
-      accepted: 'The apothecary makes it, or the tinker does. Either will do.',
+      accepted: 'Brin sells it by the flask, up in Hearthford.',
       progress: 'Three flasks of lantern oil.',
       report: 'The night shift will thank you. I thank you now.',
     },
@@ -443,7 +443,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r13',
     giver: 'npc.fisher',
     title: "Nessa's net",
-    ask: 'My net went down the delta with the last flood. A length of wool cloth and some flax cord, knotted tight on a loom, and I will have a new one.',
+    ask: 'My net went down the delta with the last flood. A length of wool cloth and some flax fiber, knotted tight on a loom, and I will have a new one.',
     ways: [
       {
         id: 'net',
@@ -456,8 +456,8 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Where is your net?',
       remind: 'About the net.',
-      accepted: 'Wool cloth and flax cord, at a loom. Tailors do it before breakfast.',
-      progress: 'A fishing net. Wool cloth, flax cord and a loom.',
+      accepted: 'Wool cloth and flax fiber, at a loom. Tailors do it before breakfast.',
+      progress: 'A fishing net. Wool cloth, flax fiber and a loom.',
       report: 'That will hold a river fish. Take this, you earned it.',
     },
   },

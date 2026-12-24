@@ -14,6 +14,8 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { drain } from '../statuses';
 import { countItem } from '../items';
+import { shutTap, tapOpen } from '../taps';
+import { rippling } from '../mireWater';
 import type { SimState } from '../state';
 
 const TILE = 16;
@@ -47,6 +49,26 @@ export function patternDriven(state: SimState, id: EntityId): boolean {
   const b = getComp(state.entities, id, 'boss');
   const def = b ? findBoss(b.id) : undefined;
   return !!b && !!def && (def.phases[b.phase]?.pattern.length ?? 0) > 0;
+}
+
+/** How near is too near for anyone to go unheard, px. */
+const BESIDE_PX = 44;
+
+/** True if a boss can tell where `who` is: always, unless it hunts by ripples (the Grey Heron). */
+function heard(state: SimState, def: BossDef, phase: number, who: EntityId, d: number): boolean {
+  if (!def.hears || d <= BESIDE_PX) return true;
+  const px = def.hears.px[Math.min(phase, def.hears.px.length - 1)] ?? 0;
+  return d <= px && rippling(state, who);
+}
+
+/** True if a boss that hunts by ripples has lost `who`: they stand still, or are too far to hear. */
+export function lostTo(state: SimState, id: EntityId, who: EntityId): boolean {
+  const b = getComp(state.entities, id, 'boss');
+  const def = b ? findBoss(b.id) : undefined;
+  const me = def?.hears ? centerPx(state, id) : null;
+  const c = me ? centerPx(state, who) : null;
+  if (!b || !def || !me || !c) return false;
+  return !heard(state, def, b.phase, who, len({ x: c.x - me.x, y: c.y - me.y }));
 }
 
 /** Fixture kinds that switched on, were pressed, broke or opened this tick. */
@@ -194,13 +216,22 @@ export function bossSystem(state: SimState): void {
           const c = centerPx(state, a);
           if (!c || !me) continue;
           const d = len({ x: c.x - me.x, y: c.y - me.y });
+          if (!heard(state, def, b.phase, a, d)) continue;
           if (d < best && d <= 400) {
             best = d;
             aim = c;
           }
         }
         const step = phase.pattern[b.step % phase.pattern.length];
-        if (aim && step && startAttack(state, id, step.attack, aim)) {
+        // Old Proof drinks what stands open, and it changes what it does next.
+        const drink = def.drinks?.find((k) => tapOpen(state, k.tap));
+        if (aim && step && startAttack(state, id, drink?.attack ?? step.attack, aim)) {
+          if (drink) {
+            shutTap(state, drink.tap);
+            emit(state.events, { type: 'bossDrank', id, boss: def.id, tap: drink.tap });
+            if (drink.hurtPct > 0)
+              drain(state, id, Math.ceil((pools.hpMax * drink.hurtPct) / 100), -1, 'hazard');
+          }
           b.wait = step.wait;
           b.step = (b.step + 1) % phase.pattern.length;
         }
@@ -222,6 +253,13 @@ export function bossSystem(state: SimState): void {
       }
       if (def.objective.steps.every((s) => b.done.includes(s.id))) {
         b.resolved = 'objective';
+        // What was done to it was done to it today: tomorrow's has to be followed again.
+        const flags = who === null ? undefined : getComp(state.entities, who, 'journal')?.flags;
+        for (const s of def.objective.steps) {
+          const k = flags && 'flag' in s.done ? flags.indexOf(s.done.flag) : -1;
+          if (k >= 0 && 'flag' in s.done && s.done.flag.startsWith('followed:'))
+            flags!.splice(k, 1);
+        }
         // The same death path as a fight, so the reward table, the ledger and any way this boss
         // keeps shut all work as they do for a kill. Only the line it is announced with differs.
         kill(state, id);

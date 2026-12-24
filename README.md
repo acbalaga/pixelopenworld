@@ -51,16 +51,17 @@ You log into a world that feels like a living online game, full of other "player
 
 ## Status
 
-| Milestone | What it delivers                                                                                        | State       |
-| --------- | ------------------------------------------------------------------------------------------------------- | ----------- |
-| M0 to M2  | Engine, first playable slice, save security                                                             | Done        |
-| M3        | Core RPG: skills, gathering, crafting, combat                                                           | Done        |
-| M4        | World tech and the first region, Dawnmeadow                                                             | Done        |
-| M5        | The simulated MMO crowd                                                                                 | Done        |
-| M6        | Life systems: farming, cooking, fishing, animals, taming, homes, relationships, shops, the harvest fair | Done        |
-| M7        | Automation: hired hands, routines, combat tactics, progress while you are away                          | Done        |
-| M8        | Three more regions: Whisperwood, Saltreach with its boats, and Ironvale                                 | In progress |
-| M9 to M12 | Four more regions, the hidden layer, the frontier, release                                              | Planned     |
+| Milestone  | What it delivers                                                                                        | State       |
+| ---------- | ------------------------------------------------------------------------------------------------------- | ----------- |
+| M0 to M2   | Engine, first playable slice, save security                                                             | Done        |
+| M3         | Core RPG: skills, gathering, crafting, combat                                                           | Done        |
+| M4         | World tech and the first region, Dawnmeadow                                                             | Done        |
+| M5         | The simulated MMO crowd                                                                                 | Done        |
+| M6         | Life systems: farming, cooking, fishing, animals, taming, homes, relationships, shops, the harvest fair | Done        |
+| M7         | Automation: hired hands, routines, combat tactics, progress while you are away                          | Done        |
+| M8         | Three more regions: Whisperwood, Saltreach with its boats, and Ironvale                                 | Done        |
+| M9         | Four more regions, from Sunken Mire to the Crown                                                        | In progress |
+| M10 to M12 | The hidden layer, the frontier, release                                                                 | Planned     |
 
 The full roadmap is in [docs/tickets/](docs/tickets/README.md).
 

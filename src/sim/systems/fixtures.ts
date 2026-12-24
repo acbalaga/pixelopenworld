@@ -26,6 +26,7 @@ import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
 import { applyMods, pathMods } from '../mods';
 import { startDive } from '../dive';
+import { touchMark } from '../courtMark';
 
 const TILE = 16;
 
@@ -280,9 +281,15 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   if (!f || !def) return;
   if (def.bell) return ringBell(state, who, id);
   if (def.fires) return fire(state, who, id, def.fires.dir);
+  if (def.markRole) return touchMark(state, who, id);
   if (def.latch && f.open) return;
   if (def.needs && pointsOf(state, who, def.needs.skill) < def.needs.points) {
     emit(state.events, { type: 'doorLocked', id, who, key: def.needs.skill });
+    return;
+  }
+  if (def.pour || def.cloud) {
+    // `systems/brew` sees to what comes of it.
+    emit(state.events, { type: 'poured', id, who });
     return;
   }
   f.open = !f.open;

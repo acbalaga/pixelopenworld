@@ -93,7 +93,7 @@ test('guard: accepting the request pins a progress line, and the text is clear t
   const talk = page.locator('.pow-talk');
   await expect(talk.locator('.pow-talk-name')).toHaveText('Orla');
   await talk.getByRole('button', { name: 'I will handle it.' }).click();
-  await expect(talk.locator('.pow-talk-log')).toContainText('They gather out in the meadow');
+  await expect(talk.locator('.pow-talk-log')).toContainText('They gather out on the commons');
   await talk.getByRole('button', { name: 'Done' }).click();
   await expect(talk).toHaveCount(0);
   await page.waitForTimeout(300);

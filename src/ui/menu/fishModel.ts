@@ -5,6 +5,7 @@
  */
 import { FISH } from '../../content/fishing/fish';
 import { ITEMS } from '../../content/items';
+import { INDEX_REGIONS } from '../../content/regionIndex';
 import { fill } from '../../content/strings/skills';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { FISH_STRINGS } from '../../content/strings/fishing';
@@ -36,7 +37,10 @@ export function fishView(state: SimState): FishView {
       name: ITEM_STRINGS[def?.nameKey ?? ''] ?? f.item,
       line: fill(FISH_STRINGS.record, {
         cm: r.best,
-        place: FISH_STRINGS.places[r.where] ?? r.where,
+        // The named waters are Dawnmeadow's, so another land's own fish says the land it came from.
+        place: f.region
+          ? (INDEX_REGIONS.find((x) => x.id === f.region)?.name ?? f.region)
+          : (FISH_STRINGS.places[r.where] ?? r.where),
         n: r.n,
       }),
     });

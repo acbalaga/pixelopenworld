@@ -54,4 +54,32 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   // The Forge of Ash (POW-M8-08 part B2a): the key pattern chalked on the hearth board.
   fa_key_pattern:
     'The side key: three wards, a long bit, the bow round. Any smith of the second hammer can cut it here.',
+  // Sunken Mire (POW-M9-03 part A). The Still: what each pour wants, and one board that is wrong.
+  st_board_1: 'GREEN WATER IN THE RUN: lime, and nothing with it. Shut the salt first.',
+  st_board_2: 'SLIME IN THE RUN: salt and spirit together. Keep the lime shut, or stand well back.',
+  st_board_3: 'BOILER ROOM LOCK: lime and salt. The word "salt" has a line scratched through it.',
+  st_board_4:
+    'The board is wrong again. Salt went up in my face twice this week. It is spirit that goes with the lime.',
+  st_board_5:
+    'It drinks from any tap left open. Lime disagrees with it. If it has to be put down, brew it a sleeper at the bench and pour it in at the valve.',
+  // The Bog Court: the rule of the house, and the case held over.
+  bc_board_steps:
+    'THE DOOR OPENS TO THE ACCUSED. Touch the hand and carry the mark in. A totem will hold it. So will anyone you strike.',
+  bc_board_records:
+    'Held over, for want of three things: a writ, a seal, and a left glove. Whoever can read the mark may plead it from the dock.',
+  // The Quiet Rows: cut into the end of a shelf.
+  qr_board_crossing:
+    'They see what is ahead of them. Put out a lamp and a round goes another way. Put out all three, and count the aisles again.',
+  qr_board_aisles:
+    'It turns at the corners and nowhere else. One who walked a step behind it, all the way round, saw where it goes to stop.',
+  // The Weir: the lock-keeper's boards.
+  wr_board_foot: 'ONE WHEEL FOR ALL OF IT. High water floats the rafts. Low water opens the races.',
+  wr_board_wheel: 'What low water leaves in the races is not clean. Do not stand about in it.',
+  wr_board_pool:
+    'It goes to the ripples. Stand still. For the Long Quiet: a fen eel and a stillwater draught in the basin, with a quiet hand, and then the small bell.',
+  // The Long Barrow and Crake's Attic.
+  mm9_stone: 'TAKE NOTHING, AND WE WILL NOT GET UP.',
+  mm12_mat: 'Please wipe your feet. Please do not stand in the middle. Thank you. C.',
+  mm12_note:
+    'The floor to either side goes off every so often. It is not personal. Mind your ankles. C.',
 };

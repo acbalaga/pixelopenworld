@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "saltreach",
-  "hash": "830da3adfa6b7633",
+  "hash": "8419019be2ba854f",
   "seed": 20260316,
   "chunks": {
     "w": 12,
@@ -36,8 +36,8 @@
       "1,3": "ffffffffffffffff",
       "3,6": "ffffffffffffffff",
       "2,6": "ffffffffffffffff",
-      "5,8": "ffff3f3f00000000",
       "7,2": "ffffffffffffffff",
+      "5,8": "ffff3f3f00000000",
       "6,6": "ffffffffffffffff",
       "4,4": "fffffffffff1ffff",
       "3,2": "fcfcffffffffffff",
@@ -132,7 +132,7 @@
       "file": "chunk-6-0.bin",
       "cx": 6,
       "cy": 0,
-      "hash": "e50868005dce41d7"
+      "hash": "955c273b166c1106"
     },
     {
       "file": "chunk-7-0.bin",
@@ -210,7 +210,7 @@
       "file": "chunk-7-1.bin",
       "cx": 7,
       "cy": 1,
-      "hash": "49d0784aa9b886a0"
+      "hash": "72a72e82259c082d"
     },
     {
       "file": "chunk-8-1.bin",
@@ -1614,7 +1614,7 @@
       "file": "chunk-1-21.bin",
       "cx": 1,
       "cy": 21,
-      "hash": "e39154cdc830589b"
+      "hash": "72f0c114f9c5653c"
     },
     {
       "file": "chunk-2-21.bin",

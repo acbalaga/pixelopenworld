@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../support/content';
+import { BOSSES, CREATURES } from '../support/content';
 import { CALLOUT_STRINGS } from '../../src/content/strings/callouts';
 import { CombatFeedback } from '../../src/render/feedback';
 import type { SimState } from '../../src/sim/state';
@@ -59,7 +59,13 @@ describe('callouts (POW-M5-22)', () => {
     let n = 0;
     for (const b of Object.values(BOSSES))
       for (const [attack, key] of Object.entries(b.callouts ?? {})) {
-        const used = b.phases.some((p) => p.pattern.some((s) => s.attack === attack));
+        const used =
+          b.phases.some((p) => p.pattern.some((s) => s.attack === attack)) ||
+          // Old Proof's taps answer in place of its next move.
+          (b.drinks ?? []).some((d) => d.attack === attack) ||
+          // The Sexton has no pattern: it strikes with its own attacks.
+          (b.phases.every((p) => !p.pattern.length) &&
+            CREATURES[b.creature]!.attacks.some((a) => a.attack === attack));
         expect(used, `${b.id} ${attack}`).toBe(true);
         expect(CALLOUT_STRINGS[key], key).toBeTruthy();
         expect(CALLOUT_STRINGS[key]!.length, key).toBeLessThanOrEqual(16);

@@ -429,7 +429,7 @@ export const QA: readonly ChatTemplate[] = [
     'question.game.n10',
     'question',
     'state.question',
-    ['are mastery paths worth picking early?', 'is there a wrong mastery path?'],
+    ['are mastery paths worth going for early?', 'which mastery path do people wear most?'],
     { topic: 'tip', when: { archetype: ['Completionist', 'Veteran', 'Newbie'] } },
   ),
 

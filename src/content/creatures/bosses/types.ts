@@ -82,6 +82,16 @@ export interface BossDef {
   /** One to three phases. The first enters at the start (`hpPct` 100). */
   phases: readonly BossPhase[];
   objective?: ObjectiveGraph;
+  /**
+   * Old Proof (POW-M9-03 part A) drinks what stands open before it strikes: the first of these taps
+   * found open is drunk dry, changes that strike to `attack`, and costs it `hurtPct` of its Health.
+   */
+  drinks?: readonly { tap: string; attack: string; hurtPct: number }[];
+  /**
+   * The Grey Heron strikes where the ripples are: its pattern aims only at someone moving in water,
+   * within `px` of it by phase, or right beside it.
+   */
+  hears?: { px: readonly number[] };
   /** The dungeon this boss clears, if any. */
   dungeon?: string;
   /**

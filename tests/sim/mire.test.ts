@@ -242,4 +242,18 @@ describe('diving (POW-M9-02)', () => {
     expect(pools.hp).toBe(pools.hpMax);
     expect(pools.sta).toBe(0);
   });
+
+  it('ends where the diver is when something else carries them off', () => {
+    const { s, me } = bog(22);
+    spawnFixture(s, diveKind('bell', 'a'), 23, 10);
+    s.entities.comps.avatar[me]!.facing = 2;
+    applyAvatarCommand(s, me, { type: 'interact' });
+    expect(isDiving(s, me)).toBe(true);
+    const p = getComp(s.entities, me, 'pos')!;
+    p.x = 60 * 4096;
+    p.y = 60 * 4096;
+    for (let i = 0; i < 200; i++) diveSystem(s);
+    expect(s.dive).toBeUndefined();
+    expect([p.x, p.y]).toEqual([60 * 4096, 60 * 4096]);
+  });
 });

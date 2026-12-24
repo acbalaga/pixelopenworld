@@ -136,6 +136,11 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.vat_slime': 'critter',
   'creature.pale_diver': 'common',
   'creature.gulper': 'miniboss',
+  // Its dungeons' bosses (POW-M9-03 part A).
+  'creature.old_proof': 'miniboss',
+  'creature.peat_judge': 'miniboss',
+  'creature.sexton': 'miniboss',
+  'creature.grey_heron': 'miniboss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

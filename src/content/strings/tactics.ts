@@ -26,7 +26,8 @@ export const TACTICS_STRINGS = {
   state: {
     off: 'Off. Nobody follows your rules until you turn this on.',
     offEmpty: 'Off. Turn this on and your character fights when you let go of the controls.',
-    ready: 'Ready. Let go of the controls for {s} seconds with a creature near, and it fights for you.',
+    ready:
+      'Ready. Let go of the controls for {s} seconds with a creature near, and it fights for you.',
     boss: 'Resting. A boss is near, and that fight is always yours.',
     dungeon: 'Resting. Tactics never fights inside a dungeon.',
   } as Record<string, string>,
@@ -52,7 +53,7 @@ export const TACTICS_STRINGS = {
     noTechnique: 'No technique in this slot. Set one on the Skills tab.',
     passive: 'That technique works by itself, so this rule is skipped.',
     noCompanion: 'No companion is out with you.',
-    noFeed: 'Nothing feeds a companion in a fight yet, so this rule is skipped.',
+    noFeed: 'Companions do not eat in a fight, so this rule is skipped.',
     covers: 'This rule always fits, so the rules under it are never reached.',
   } as Record<string, string>,
   conditions: {
