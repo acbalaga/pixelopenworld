@@ -14,7 +14,7 @@ import { bakeRegion } from '../../tools/bake-world/bake';
 
 /** The ways between regions (POW-M8-10 part A): each stands on open ground, lands on open ground, and has a way back. */
 
-const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale'] as const;
+const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale', 'sunken_mire'] as const;
 const baked = new Map<string, Map<string, Uint8Array>>();
 const collision = (region: string, x: number, y: number): number => {
   if (!baked.has(region))
@@ -46,14 +46,15 @@ const ALL = [
 ];
 
 describe('crossings between regions (POW-M8-10A)', () => {
-  it('are the eight ways of the M8 table, each with its way back, minus the boat', () => {
+  it('are the ways of the M8 table and the three to Sunken Mire, each with its way back, minus the boat', () => {
     const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
     expect([...between].sort()).toEqual([
       'dawnmeadow-saltreach',
       'dawnmeadow-whisperwood',
       'ironvale-saltreach',
+      'sunken_mire-whisperwood',
     ]);
-    expect(ALL).toHaveLength(14);
+    expect(ALL).toHaveLength(20);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);

@@ -653,4 +653,18 @@ describe('dungeon walks', () => {
       const bot = new DungeonBot(d).play(script);
       expect(bot.log.at(-1)).toBe('out');
     });
+  it('Shaft 2 has a second way under its sump: a dive, with no Tinkering (POW-M9-02)', () => {
+    const d = ALL_BUILT_DUNGEONS.find((x) => x.def.id === 'dungeon.im2')!;
+    const bot = new DungeonBot(d).play([
+      'use im2_dive_a',
+      'wait 200',
+      'go s2',
+      'use im2_chest',
+      'go s1',
+      'use im2_dive_b',
+      'wait 200',
+      'go out',
+    ]);
+    expect(bot.log.at(-1)).toBe('out');
+  });
 });

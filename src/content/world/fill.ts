@@ -30,6 +30,21 @@ export interface FillBiome {
    * open to the sky.
    */
   canopy?: readonly string[];
+  /**
+   * Pools (POW-M9-02): wet ground laid over the biome's own by one smooth noise field, so a pool runs
+   * on across a biome's edge. Each entry takes the tiles where the field is at least `above` (0 to
+   * 1); the last that fits wins, so list the edges of a pool before its middle.
+   */
+  pools?: readonly { ground: number; above: number }[];
+  /** What grows in the biome's wading water. */
+  wet?: {
+    objectRate: number;
+    objects: readonly ScatterEntry[];
+    detailRate: number;
+    details: readonly ScatterEntry[];
+  };
+  /** A true wall: every tile is solid, and no one is meant to find anything in it. */
+  wall?: true;
 }
 
 /** The forest canopy's variants, for the biomes that have one. */
@@ -45,7 +60,209 @@ const flower = (name: string, weight: number): ScatterEntry => ({
   weight,
 });
 
+/** An alder and its hanging crown. */
+const ALDER = (weight: number): ScatterEntry => ({
+  object: 'tile.alder_trunk',
+  overhead: 'tile.alder_canopy',
+  weight,
+});
+const CATTAILS: readonly ScatterEntry[] = [
+  { object: 'tile.cattail_0', weight: 1 },
+  { object: 'tile.cattail_1', weight: 1 },
+];
+const LILIES: readonly ScatterEntry[] = [{ detail: 'tile.lilypad', weight: 1 }];
+/** What the Mire's open wading water holds: reeds at a rate, and lilies. */
+const reedy = (objectRate: number): NonNullable<FillBiome['wet']> => ({
+  objectRate,
+  objects: CATTAILS,
+  detailRate: 0.05,
+  details: LILIES,
+});
+
 export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
+  // Sunken Mire (POW-M9-02, regions/05-sunken-mire). Its pools come from one field for the whole
+  // region: a biome says how high the water stands in it, and what grows there.
+  eelshallows: {
+    id: 'eelshallows',
+    ground: Terrain.Sedge,
+    detailRate: 0.02,
+    details: [flower('white', 1)],
+    objectRate: 0.05,
+    objects: [...CATTAILS, { object: 'tile.bush_green_0', weight: 1 }],
+    pools: [
+      { ground: Terrain.Wade, above: 0.44 },
+      { ground: Terrain.BlackWater, above: 0.68 },
+    ],
+    wet: reedy(0.05),
+  },
+  lanternreeds: {
+    id: 'lanternreeds',
+    ground: Terrain.Sedge,
+    detailRate: 0.02,
+    details: [flower('ochre', 1)],
+    objectRate: 0.16,
+    objects: CATTAILS,
+    pools: [
+      { ground: Terrain.Wade, above: 0.42 },
+      { ground: Terrain.BlackWater, above: 0.7 },
+    ],
+    wet: reedy(0.18),
+  },
+  drownedwood: {
+    id: 'drownedwood',
+    ground: Terrain.Peat,
+    detailRate: 0.05,
+    details: [{ detail: 'tile.moss_0', weight: 1 }],
+    objectRate: 0.08,
+    objects: [
+      ALDER(3),
+      { object: 'tile.snag_0', weight: 2 },
+      { object: 'tile.snag_1', weight: 2 },
+      { object: 'tile.bush_dry_0', weight: 1 },
+    ],
+    pools: [
+      { ground: Terrain.Wade, above: 0.42 },
+      { ground: Terrain.BlackWater, above: 0.7 },
+    ],
+    wet: {
+      objectRate: 0.05,
+      objects: [
+        { object: 'tile.snag_0', weight: 3 },
+        { object: 'tile.snag_1', weight: 3 },
+        ...CATTAILS,
+      ],
+      detailRate: 0.04,
+      details: LILIES,
+    },
+  },
+  alderswamp: {
+    id: 'alderswamp',
+    ground: Terrain.Sedge,
+    detailRate: 0.06,
+    details: [
+      { detail: 'tile.fern_0', weight: 2 },
+      { detail: 'tile.moss_1', weight: 1 },
+    ],
+    objectRate: 0.13,
+    objects: [ALDER(7), { object: 'tile.bush_green_0', weight: 2 }],
+    pools: [
+      { ground: Terrain.Wade, above: 0.52 },
+      { ground: Terrain.BlackWater, above: 0.76 },
+    ],
+    wet: reedy(0.06),
+  },
+  peatfields: {
+    id: 'peatfields',
+    ground: Terrain.Peat,
+    detailRate: 0.03,
+    details: [{ detail: 'tile.tussock', weight: 1 }],
+    objectRate: 0.012,
+    objects: [
+      { object: 'tile.bush_dry_0', weight: 3 },
+      { object: 'tile.peat_stack', weight: 2 },
+    ],
+    pools: [
+      { ground: Terrain.LowBog, above: 0.55 },
+      { ground: Terrain.Wade, above: 0.7 },
+    ],
+    wet: reedy(0.06),
+  },
+  stillmarsh: {
+    id: 'stillmarsh',
+    ground: Terrain.Sedge,
+    detailRate: 0.02,
+    details: [{ detail: 'tile.mushroom_0', weight: 1 }],
+    objectRate: 0.05,
+    objects: [...CATTAILS, { object: 'tile.snag_1', weight: 1 }],
+    pools: [
+      { ground: Terrain.LowBog, above: 0.45 },
+      { ground: Terrain.Murk, above: 0.66 },
+    ],
+  },
+  quakingbog: {
+    id: 'quakingbog',
+    ground: Terrain.Peat,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.moss_0', weight: 2 },
+      { detail: 'tile.tussock', weight: 1 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.snag_0', weight: 1 },
+      { object: 'tile.bush_dry_0', weight: 2 },
+      ...CATTAILS,
+    ],
+    pools: [
+      { ground: Terrain.LowBog, above: 0.48 },
+      { ground: Terrain.Murk, above: 0.7 },
+    ],
+  },
+  straightruins: {
+    id: 'straightruins',
+    ground: Terrain.Sedge,
+    detailRate: 0.02,
+    details: [{ detail: 'tile.rubble_0', weight: 1 }],
+    objectRate: 0.012,
+    objects: [
+      { object: 'tile.row_ruin', weight: 2 },
+      { object: 'tile.bush_dry_0', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Wade, above: 0.68 }],
+    wet: reedy(0.03),
+  },
+  weirpools: {
+    id: 'weirpools',
+    ground: Terrain.Sedge,
+    detailRate: 0.02,
+    details: [flower('white', 1)],
+    objectRate: 0.04,
+    objects: [...CATTAILS, { object: 'tile.rock', weight: 1 }],
+    pools: [
+      { ground: Terrain.Wade, above: 0.44 },
+      { ground: Terrain.BlackWater, above: 0.6 },
+    ],
+    wet: reedy(0.04),
+  },
+  lastposts: {
+    id: 'lastposts',
+    ground: Terrain.LowBog,
+    detailRate: 0.03,
+    details: [{ detail: 'tile.moss_0', weight: 1 }],
+    objectRate: 0.05,
+    objects: [...CATTAILS, { object: 'tile.snag_0', weight: 1 }],
+    pools: [
+      { ground: Terrain.Wade, above: 0.48 },
+      { ground: Terrain.BlackWater, above: 0.74 },
+    ],
+    wet: reedy(0.1),
+  },
+  duckwalk: {
+    id: 'duckwalk',
+    ground: Terrain.Sedge,
+    detailRate: 0.03,
+    details: [flower('ochre', 1)],
+    objectRate: 0.05,
+    objects: [...CATTAILS, ALDER(1), { object: 'tile.bush_green_0', weight: 1 }],
+    pools: [
+      { ground: Terrain.Wade, above: 0.42 },
+      { ground: Terrain.BlackWater, above: 0.66 },
+    ],
+    wet: reedy(0.07),
+  },
+  // The Grey Bank: the world's edge until M11. Reed too thick to pass, and fog.
+  greybank: {
+    id: 'greybank',
+    ground: Terrain.LowBog,
+    detailRate: 0,
+    details: [],
+    objectRate: 1,
+    objects: [
+      { object: 'tile.reedwall_0', weight: 1 },
+      { object: 'tile.reedwall_1', weight: 1 },
+    ],
+    wall: true,
+  },
   // Dawnmeadow (M4-04). Open downs: grass, a few bushes and rocks, wide views.
   downs: {
     id: 'downs',

@@ -1,5 +1,5 @@
 import type { RegionSpec, RoadSurface, TilePoint } from '../../src/content/world/regions/types';
-import { Terrain } from '../../src/content/world/tileset';
+import { MIRE_WATER, Terrain, tilesetId } from '../../src/content/world/tileset';
 import { BakeError } from '../../src/sim/world/bakeError';
 import { Grid, Protect } from './grid';
 
@@ -7,6 +7,7 @@ const SURFACE: Record<RoadSurface, number> = {
   dirt: Terrain.Dirt,
   cobble: Terrain.Cobble,
   planks: Terrain.Planks,
+  boards: Terrain.Deck,
 };
 
 /** Tiles on the straight line between two points, in order (integer Bresenham). */
@@ -111,6 +112,22 @@ export function carveRoads(spec: RegionSpec, g: Grid): { bridgeTiles: number } {
     }
   }
   return { bridgeTiles };
+}
+
+/**
+ * Boards over the Mire's water (POW-M9-02): the tile south of a deck or plank road, where it is
+ * water, shows the boards' ends and the posts they stand on.
+ */
+export function carveDeckFeet(g: Grid): void {
+  const foot = tilesetId('tile.deck_foot');
+  for (let y = 1; y < g.h; y++)
+    for (let x = 0; x < g.w; x++) {
+      const i = g.at(x, y);
+      if (!MIRE_WATER.has(g.ground[i] as number) || g.ground[i - g.w] !== Terrain.Deck) continue;
+      g.clearAbove(x, y);
+      g.detail[i] = foot;
+      g.mark(i, Protect.Bank);
+    }
 }
 
 /**

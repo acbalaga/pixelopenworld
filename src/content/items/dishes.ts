@@ -20,7 +20,7 @@ export type DishKind = 'hp' | 'sta' | 'foc' | 'all';
 export interface DishDef {
   /** `item.<key>` and `recipe.<key>`. */
   key: string;
-  tier: 1 | 2 | 3 | 4;
+  tier: 1 | 2 | 3 | 4 | 5;
   station: 'pot' | 'oven';
   ingredients: readonly (readonly [item: string, qty?: number])[];
   learn: Exclude<RecipeLearn, 'start'>;
@@ -1146,6 +1146,127 @@ const ROWS: readonly Row[] = [
     'Miners Platter',
     'Meat, melon and artichoke. Enough for a shift.',
   ],
+  // ---- Tier 5, Sunken Mire (POW-M9-02) ----
+  [
+    'eel_pie',
+    5,
+    'oven',
+    [['item.fish_fen_eel'], ['item.flour'], ['item.garlic']],
+    X,
+    'hp',
+    'Eel Pie',
+    'Eel and garlic under a hard crust. Stiltwater eats it cold.',
+  ],
+  [
+    'peat_smoked_eel',
+    5,
+    'pot',
+    [['item.fish_fen_eel'], ['item.peat_brick']],
+    X,
+    'sta',
+    'Peat-Smoked Eel',
+    'Hung over a slow peat fire until it is nearly black.',
+  ],
+  [
+    'pike_dumplings',
+    5,
+    'pot',
+    [['item.fish_reed_pike'], ['item.flour'], ['item.leek']],
+    X,
+    'hp',
+    'Pike Dumplings',
+    'The only way around the bones.',
+  ],
+  [
+    'cattail_cakes',
+    5,
+    'oven',
+    [['item.cattail_root', 2], ['item.flour']],
+    X,
+    'sta',
+    'Cattail Cakes',
+    'Flat, sweet and filling. Peat cutters carry them in a sleeve.',
+  ],
+  [
+    'cloudberry_tart',
+    5,
+    'oven',
+    [['item.cloudberry', 2], ['item.flour'], ['item.goat_milk']],
+    X,
+    'foc',
+    'Cloudberry Tart',
+    'Gold berries that taste of honey and rain.',
+  ],
+  [
+    'moonwort_tea',
+    5,
+    'pot',
+    [['item.moonwort'], ['item.cloudberry'], ['item.dew_vial']],
+    X,
+    'foc',
+    'Moonwort Tea',
+    'Pale, bitter and very clear. So is your head, after.',
+  ],
+  [
+    'hexcap_fry',
+    5,
+    'pot',
+    [['item.hexcap', 2], ['item.salt']],
+    X,
+    'foc',
+    'Twice-Fried Hexcap',
+    'Fried once to make it safe, and once more to be sure.',
+  ],
+  [
+    'fen_stew',
+    5,
+    'pot',
+    [['item.raw_meat'], ['item.cattail_root'], ['item.hexcap']],
+    X,
+    'hp',
+    'Fen Stew',
+    'Meat, roots and mushrooms, and something to mop it with.',
+  ],
+  [
+    'gar_roast',
+    5,
+    'pot',
+    [['item.fish_swamp_gar'], ['item.pepper']],
+    X,
+    'sta',
+    'Gar Roast',
+    'Cooked in its own armor and cracked open at the table.',
+  ],
+  [
+    'black_soup',
+    5,
+    'pot',
+    [['item.fish_lamprey'], ['item.beet'], ['item.salt']],
+    X,
+    'hp',
+    'Black Soup',
+    'Nobody tells you what is in it until you have finished.',
+  ],
+  [
+    'catfish_skewer',
+    5,
+    'pot',
+    [['item.fish_walking_catfish'], ['item.onion']],
+    X,
+    'sta',
+    'Catfish Skewers',
+    'It was still walking when it met the fire.',
+  ],
+  [
+    'stiltwater_supper',
+    5,
+    'pot',
+    [['item.fish_black_tench'], ['item.cattail_root'], ['item.moonwort'], ['item.garlic']],
+    X,
+    'all',
+    'Stiltwater Supper',
+    'What the whole of Lamp Deck eats on a wet night.',
+  ],
 ];
 
 /**
@@ -1154,6 +1275,11 @@ const ROWS: readonly Row[] = [
  */
 export const TIER34_DISH_KEYS: ReadonlySet<string> = new Set(
   ROWS.slice(ROWS.findIndex((r) => r[0] === 'cod_chowder')).map((r) => r[0]),
+);
+
+/** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
+export const MIRE_DISH_KEYS: ReadonlySet<string> = new Set(
+  ROWS.filter((r) => r[1] === 5).map((r) => r[0]),
 );
 
 /** The animal goods the dishes use. Animals in pens give them (POW-M6-03). */

@@ -1,6 +1,8 @@
 import { setTactics } from './tactics/rules';
 import { boatCommand, interactDock } from './boats';
 import { isRiding } from './railRide';
+import { isDiving } from './dive';
+import { onStilts } from './stilts';
 import { aboardCart, boardLeftCart, rideTo } from './systems/rails';
 import { isAboard } from './boatMoor';
 import { NODES } from '../content/items/recipes';
@@ -139,6 +141,14 @@ const SWIM_BLOCKED: ReadonlySet<string> = new Set([
   'work',
 ]);
 
+/**
+ * Commands that do nothing up on stilts (POW-M9-02): both hands hold the poles. A press on a thing to
+ * use still talks, reads and opens; only gathering waits.
+ */
+const STILTS_BLOCKED: ReadonlySet<string> = new Set(
+  [...SWIM_BLOCKED].filter((c) => c !== 'interact'),
+);
+
 /** Commands that do nothing aboard a boat: no sprint, melee, gathering, crafting or tending. */
 const BOAT_BLOCKED: ReadonlySet<string> = new Set([
   'dodge',
@@ -206,6 +216,15 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   if (SWIM_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) {
     if (isSwimming(state, who)) return;
   }
+  if (onStilts(state, who)) {
+    if (STILTS_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return;
+    if (c.type === 'interact') {
+      const t = contextTarget(state, who);
+      if (t !== null && getComp(state.entities, t, 'node')) return;
+    }
+  }
+  // Under the water there is only the way up (POW-M9-02).
+  if (isDiving(state, who) && (SWIM_BLOCKED.has(c.type) || c.type === 'use')) return;
   applyItemCommand(state, who, c);
   if (c.type === 'interact') {
     // A plot, a pen or the water is used only when nothing else is in front (M6-02, M6-03).

@@ -66,6 +66,18 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'oathhold', x: 296, y: 50, r: 16 },
     { id: 'quarry_cut', x: 113, y: 111, r: 12 },
   ],
+  // Stiltwater, the three smaller places, and the land's own names (POW-M9-02).
+  sunken_mire: [
+    { id: 'stiltwater', x: 176, y: 176, r: 48 },
+    { id: 'lowlight', x: 272, y: 238, r: 16 },
+    { id: 'peatcut', x: 52, y: 176, r: 16 },
+    { id: 'halfway_house', x: 240, y: 302, r: 14 },
+    { id: 'weir', x: 176, y: 38, r: 16 },
+    { id: 'duckwalk', x: 316, y: 112, r: 6 },
+    { id: 'straight_ruins', x: 64, y: 80, r: 24 },
+    { id: 'quaking_bog', x: 60, y: 256, r: 24 },
+    { id: 'last_posts', x: 60, y: 326, r: 16 },
+  ],
 };
 
 /**

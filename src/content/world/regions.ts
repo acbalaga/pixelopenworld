@@ -230,6 +230,40 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
+  // Sunken Mire (POW-M9-02): its land, nodes, waters and creatures. Its dungeons and secrets come
+  // with POW-M9-03.
+  {
+    id: 'sunken_mire',
+    name: 'Sunken Mire',
+    tier: 5,
+    status: 'planned',
+    supply: {
+      nodes: [
+        'node.bog_iron_bed',
+        'node.peat_cutting',
+        'node.bog_oak',
+        'node.bog_cotton',
+        'node.tar_pool',
+        'node.reed_bed',
+        'node.cloudberry_patch',
+        'node.moonwort',
+        'node.fishing_mire',
+        'node.fishing_mire_deep',
+      ],
+      spawners: [
+        // Gulper, the field boss on its nightly route.
+        'spawner.gulper',
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.sm_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
+      chests: [],
+    },
+  },
 ];
 
 /** The region a node, spawner or chest kind belongs to, or undefined. */

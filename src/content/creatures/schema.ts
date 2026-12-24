@@ -78,7 +78,7 @@ export const creatureSchema = z.object({
     }),
   ),
   sounds: z.object({ notice: id, die: id }),
-  habitat: z.literal('sea').optional(),
+  habitat: z.enum(['sea', 'wade', 'deep']).optional(),
   openOnTilt: z.literal(true).optional(),
   gas: z.literal(true).optional(),
   slag: z.literal(true).optional(),

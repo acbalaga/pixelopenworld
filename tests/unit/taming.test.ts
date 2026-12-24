@@ -113,9 +113,9 @@ function pressMiddle(r: Rig): void {
 }
 
 describe('the tameables', () => {
-  it('are the eight of Dawnmeadow and 18 of regions 2 to 4, each with food and a creature that exist', () => {
+  it('are the eight of Dawnmeadow, 18 of regions 2 to 4 and six of Sunken Mire, each with food and a creature that exist', () => {
     // Regions 2 to 4 have their own test (tests/sim/regionTameables.test.ts).
-    expect(Object.keys(TAMEABLES)).toHaveLength(26);
+    expect(Object.keys(TAMEABLES)).toHaveLength(32);
     for (const d of Object.values(TAMEABLES)) {
       expect(CREATURES[d.creature], d.creature).toBeDefined();
       expect(ITEMS[d.food], d.food).toBeDefined();

@@ -119,7 +119,9 @@ export const TIER56_CONSUMABLES: readonly ItemDef[] = [
   bomb('item.flask_frost', 85, 6, 'frost'),
   bomb('item.flask_flash', 85, 6, 'flash'),
   // Poured into fouled water, for the Mire's dungeon and quests (POW-M9-02).
-  item('item.pool_cleanser', 'misc', { value: 90, tier: 5, bag: 'other' }),
+  // What calms Gulper (POW-M9-02).
+  item('item.candlefly_jar', 'misc', { value: 96, tier: 5, bag: 'other', stack: 10 }),
+  item('item.pool_cleanser', 'misc', { value: 90, tier: 5, bag: 'tools', gadget: 'cleanse' }),
 ];
 
 const ALCH = 'fixture.alchemy_table';

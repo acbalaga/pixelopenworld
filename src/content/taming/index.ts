@@ -2,7 +2,7 @@ import type { DayPhase, Weather } from '../balance/time';
 
 /**
  * The tameables: eight in Dawnmeadow (POW-M6-06, design/13 section 5) and 18 in regions 2 to 4
- * (POW-M8-09 part C, design/14 section 8). Which creature, what it wants, the condition beyond the
+ * (POW-M8-09 part C, design/14 section 8) and six in Sunken Mire (POW-M9-02). Which creature, what it wants, the condition beyond the
  * right food at a calm moment, and what it does as a companion. The conditions are checked in the
  * sim (`sim/taming.ts`). Text is in `strings/taming.ts`.
  */
@@ -53,6 +53,8 @@ export interface TameableDef {
   mount?: true;
   /** A mount that takes a climbing ledge (the goat path's) without the rider's skill check. */
   climbs?: true;
+  /** A mount that wades at its full speed (POW-M9-02). */
+  wades?: true;
 }
 
 export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntries(
@@ -267,6 +269,54 @@ export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntri
         roles: ['fight'],
         stance: 'striker',
         minRank: 35,
+      },
+      // Sunken Mire (POW-M9-02, regions/05 section 9).
+      {
+        creature: 'creature.reedbuck',
+        food: 'item.cattail_root',
+        cond: { kind: 'notHurtToday' },
+        roles: ['sniff'],
+        minRank: 35,
+      },
+      {
+        creature: 'creature.fen_ox',
+        food: 'item.hay',
+        cond: { kind: 'phase', phases: ['day'], why: 'notDay' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        wades: true,
+        minRank: 45,
+      },
+      {
+        creature: 'creature.stilt_crane',
+        food: 'item.fish_loach',
+        cond: { kind: 'dawn' },
+        roles: ['gather'],
+        gathers: ['foraging'],
+        minRank: 40,
+      },
+      {
+        creature: 'creature.snapback',
+        food: 'item.fish_mudfish',
+        cond: { kind: 'weakened' },
+        roles: ['fight'],
+        stance: 'vanguard',
+        minRank: 40,
+      },
+      {
+        creature: 'creature.candlefly',
+        food: 'item.cloudberry',
+        cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
+        roles: ['sniff'],
+        minRank: 35,
+      },
+      {
+        creature: 'creature.mire_hound',
+        food: 'item.peat_smoked_eel',
+        cond: { kind: 'weakened' },
+        roles: ['fight', 'sniff'],
+        stance: 'striker',
+        minRank: 45,
       },
     ] satisfies TameableDef[]
   ).map((d) => [d.creature, d]),

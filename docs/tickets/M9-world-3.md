@@ -45,7 +45,7 @@ Acceptance: owner approves each.
 
 ### POW-M9-02 Sunken Mire: world
 
-Size: L Depends: M9-01 Status: DRAFT
+Size: L Depends: M9-01 Status: DONE
 
 Goal: tier 5 swamp and drowned ruins. Stiltwater.
 Scope: template. Region-specific: wading and deep water, poison hazards, ruins whose layout rhymes with something technical without saying so. First reachable continental edge (entry to the Unwritten is stubbed until M11 with a natural barrier).

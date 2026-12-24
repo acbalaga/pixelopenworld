@@ -25,6 +25,7 @@ import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
 import { applyMods, pathMods } from '../mods';
+import { startDive } from '../dive';
 
 const TILE = 16;
 
@@ -699,6 +700,9 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return useSwitch(state, who, target);
     case 'pool':
       return useFeedingPool(state, who, target);
+    case 'dive':
+      startDive(state, who, target);
+      return;
     case 'ledge':
       return useLedge(state, who, target);
     case 'tablet':

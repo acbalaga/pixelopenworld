@@ -49,6 +49,18 @@ export const TIER34_MATERIALS: readonly ItemDef[] = [
  * Tier 5 (Sunken Mire) and tier 6 (Frostspine) materials: design/15 section 2, POW-M9-10A. Their
  * sources come with the regions (`content/items/sources.ts`).
  */
+/**
+ * What Sunken Mire grows and its creatures leave (POW-M9-02): the plants its dishes are cooked from,
+ * a Hexcap's cap, and Candleflies, loose or in a jar.
+ */
+export const MIRE_MATERIALS: readonly ItemDef[] = [
+  mat('item.cattail_root', 14, 5),
+  mat('item.cloudberry', 16, 5),
+  mat('item.moonwort', 34, 5),
+  mat('item.hexcap', 26, 5),
+  mat('item.candlefly', 12, 5, false),
+];
+
 export const TIER56_MATERIALS: readonly ItemDef[] = [
   mat('item.bog_iron_ore', 50, 5),
   mat('item.bog_iron_ingot', 118, 5),
@@ -165,4 +177,5 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.essence_stone', 24, 2, false),
   ...TIER34_MATERIALS,
   ...TIER56_MATERIALS,
+  ...MIRE_MATERIALS,
 ];

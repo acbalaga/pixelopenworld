@@ -75,6 +75,14 @@ export type SimEvent =
   /** A thrown flask broke (POW-M9-10A). */
   | { type: 'bombBroke'; who: number; kind: string }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
+  /** Sunken Mire's water (POW-M9-02): a wader's ripple, stilts on or off, a pool cleared, and a dive. */
+  | { type: 'ripple'; who: number; x: number; y: number }
+  | { type: 'stilts'; who: number; on: boolean; knocked: boolean }
+  | { type: 'poolCleared'; who: number; x: number; y: number }
+  | { type: 'badWater'; who: number }
+  | { type: 'noBadWater'; who: number }
+  | { type: 'dive'; who: number; step: 'down' | 'up' | 'back' }
+  | { type: 'bubbles'; who: number; x: number; y: number }
   | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
   | { type: 'tideSplash'; x: number; y: number }
   | { type: 'swimSplash'; who: number; enter: boolean }

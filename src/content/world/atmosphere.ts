@@ -96,6 +96,17 @@ export const LIGHTS = {
     // The great forge's smoke, lit from below at the chimney's mouth.
     'tile.forge_smoke': { radius: 70, color: 22, alpha: 0.6, rise: 6 },
     'tile.far_monastery': { radius: 26, color: 47, alpha: 0.6, rise: 31 },
+    // Sunken Mire (POW-M9-02): lamps on poles, lit windows, the mast's great lamp, and the small
+    // lights in the straight ruins.
+    'tile.lamp_pole': { radius: 48, color: 23, alpha: 0.8, rise: 20 },
+    'tile.wall_tar_window': { radius: 28, color: 47, alpha: 0.6 },
+    'tile.wall_tar_counter': { radius: 26, color: 47, alpha: 0.35 },
+    'tile.mast_lamp': { radius: 110, color: 23, alpha: 0.9 },
+    'tile.peat_kiln': { radius: 44, color: 21, alpha: 0.7, rise: 4 },
+    'tile.still': { radius: 26, color: 22, alpha: 0.5 },
+    'tile.row_cabinet_0': { radius: 14, color: 26, alpha: 0.3, rise: 8 },
+    'tile.row_cabinet_1': { radius: 14, color: 14, alpha: 0.3, rise: 8 },
+    'tile.far_glass': { radius: 60, color: 15, alpha: 0.7 },
     // What glows in the dungeons (POW-M8-12): growing things, then fires and lamps.
     'tile.dg_l_glowcap': { radius: 18, color: 14, alpha: 0.5 },
     'tile.dg_l_mistcap': { radius: 16, color: 15, alpha: 0.4 },

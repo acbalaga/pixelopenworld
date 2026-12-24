@@ -9,6 +9,7 @@ import { groundShadeSprites } from './gen/groundShade';
 import { animalSprites } from './gen/animals';
 import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
+import { MIRE_ICONS } from './gen/itemsMire';
 import { TIER56_ICONS } from './gen/itemsTier56';
 import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
@@ -18,6 +19,9 @@ import { landmarkSprites } from './gen/landmarks';
 import { whisperwoodSprites } from './gen/whisperwood';
 import { saltreachSprites } from './gen/saltreach';
 import { ironvaleSprites } from './gen/ironvale';
+import { sunkenMireSprites } from './gen/sunkenMire';
+import { sunkenMireCreatureSprites } from './gen/creaturesSunkenMire';
+import { sunkenMireNodeSprites } from './gen/nodesSunkenMire';
 import { dungeonPropSprites } from './gen/dungeon/props';
 import { dungeonTileSprites } from './gen/dungeon/tiles';
 import { boatSprites } from './gen/boats';
@@ -53,6 +57,9 @@ export const SPRITES: readonly SpriteDef[] = [
   ...whisperwoodSprites(),
   ...saltreachSprites(),
   ...ironvaleSprites(),
+  ...sunkenMireSprites(),
+  ...sunkenMireCreatureSprites(),
+  ...sunkenMireNodeSprites(),
   ...dungeonTileSprites(),
   ...dungeonPropSprites(),
   ...boatSprites(),
@@ -67,6 +74,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...MARK_SPRITES,
   ...ITEM_ICONS,
   ...TIER56_ICONS,
+  ...MIRE_ICONS,
   ...FONT_SPRITES,
 ];
 

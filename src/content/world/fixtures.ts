@@ -25,6 +25,7 @@ import { SECRET_FIXTURES } from '../pois/secrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { WEST_FIXTURES } from './dungeons/west';
 import { CROSSINGS, crossingFixture } from './crossings';
+import { DIVE_FIXTURES } from './dives';
 import type { ElementId } from '../combat/statuses';
 
 /** What an element hit does to a fixture (M3-09). */
@@ -118,6 +119,8 @@ export type FixtureType =
   | 'pitBoard'
   /** A guild's hall post: its banner, stash and goal board (POW-M5-08). `hall` says whose. */
   | 'guildHall'
+  /** A dark hole in the water: using it dives to its other end (POW-M9-02, `world/dives`). */
+  | 'dive'
   /** A plot of the reeve's field (POW-M6-02): 2 x 3 tiles from its top left. `plot` says which. */
   | 'plot'
   /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
@@ -149,6 +152,8 @@ export interface ArenaWave {
 export interface FixtureDef {
   kind: string;
   type: FixtureType;
+  /** For a `dive`: the pair of holes it belongs to, and which end it is. */
+  dive?: { pair: string; end: 'a' | 'b' };
   /** Guild hall: the guild it belongs to (4, 7), or 0 for the inn's back room, where the rest meet. */
   hall?: number;
   /** Plot: its index in the field (`state.farm.plots`). */
@@ -974,6 +979,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...LIST,
     ...MANUAL_CHESTS,
     ...WEST_FIXTURES,
+    ...DIVE_FIXTURES,
     ...CROSSINGS.map(crossingFixture),
     ...SECRET_FIXTURES,
     ...WW_SECRET_FIXTURES,

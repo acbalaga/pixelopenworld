@@ -73,21 +73,21 @@ export const MAP_MARK = {
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */
 function kindOfTile(def: string): number {
-  if (/^tile\.(tree_|bush_)/.test(def)) return Cell.Tree;
+  if (/^tile\.(tree_|bush_|alder_)/.test(def)) return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
   if (
-    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_)/.test(
+    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_)/.test(
       def,
     )
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall)/.test(
       def,
     )
   )
     return Cell.Rock;
-  if (/^tile\.(crop_|hay_|reeds_)/.test(def)) return Cell.Crop;
+  if (/^tile\.(crop_|hay_|reeds_|cattail_)/.test(def)) return Cell.Crop;
   return Cell.Unknown;
 }
 
@@ -107,15 +107,20 @@ export function terrainCell(id: number): number {
     case Terrain.Salt:
     case Terrain.Scree:
     case Terrain.Slate:
+    case Terrain.Peat:
       return Cell.Dirt;
     case Terrain.Water:
     case Terrain.Sea:
     case Terrain.Shallows:
     case Terrain.Spring:
+    case Terrain.BlackWater:
+    case Terrain.Wade:
+    case Terrain.Murk:
       return Cell.Water;
     case Terrain.Cobble:
       return Cell.Cobble;
     case Terrain.Planks:
+    case Terrain.Deck:
       return Cell.Planks;
     case Terrain.Cave:
       return Cell.Cave;

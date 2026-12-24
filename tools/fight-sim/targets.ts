@@ -1,5 +1,6 @@
 import { IRONVALE_BOSS_CREATURES } from '../../src/content/regions/ironvale/bosses';
 import { IRONVALE_CREATURES } from '../../src/content/regions/ironvale/creatures';
+import { MIRE_CREATURES } from '../../src/content/regions/sunken_mire/creatures';
 import { CREATURES } from '../../tests/support/content';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { ROLES, type Role } from '../../src/content/creatures/roles';
@@ -53,6 +54,12 @@ export const TIER4_PAR: ReadonlySet<string> = new Set([
   ...Object.keys(IRONVALE_CREATURES),
   ...Object.keys(IRONVALE_BOSS_CREATURES),
 ]);
+
+/**
+ * Sunken Mire's roster (POW-M9-02) is met at tier 5 par: rank 40 in tier 5 gear, where `--tier56`
+ * measures it.
+ */
+export const TIER5_PAR: ReadonlySet<string> = new Set(Object.keys(MIRE_CREATURES));
 
 /**
  * The tier 3 bosses tuned at the end of M8 (POW-M8-10 part C) are met at tier 3 par: rank 22 in tier

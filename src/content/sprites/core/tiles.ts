@@ -136,16 +136,14 @@ const dawnmeadow: TileDef[] = [
   ),
   ...['', '_window', '_door'].map((k) => solidTile(`tile.wall_timber${k}`)),
   ...['h', 'v', 'post'].map((k) => solidTile(`tile.wall_stone_${k}`)),
-  ...[0, 1].map(
-    (v): TileDef => ({
-      id: `tile.crop_barley_${v}`,
-      sprite: `tile.crop_barley_${v}`,
-      frame: 'base',
-      layer: 'detail',
-      collision: 'none',
-      tags: ['flammable'],
-    }),
-  ),
+  ...[0, 1].map((v): TileDef => ({
+    id: `tile.crop_barley_${v}`,
+    sprite: `tile.crop_barley_${v}`,
+    frame: 'base',
+    layer: 'detail',
+    collision: 'none',
+    tags: ['flammable'],
+  })),
   solidTile('tile.hay_bale', { tags: ['flammable'] }),
   ...[0, 1].map((v) => solidTile(`tile.reeds_${v}`, { collision: 'none', tags: ['flammable'] })),
   solidTile('tile.door_open', { collision: 'none' }),
@@ -201,16 +199,14 @@ const whisperwood: TileDef[] = [
   solidTile('tile.serpent_hump'),
   solidTile('tile.ladder_bark'),
   // The forest canopy (POW-M8-02 part B): leaves overhead that the avatar walks under.
-  ...[0, 1, 2, 3].map(
-    (v): TileDef => ({
-      id: `tile.canopy_${v}`,
-      sprite: `tile.canopy_${v}`,
-      frame: 'base',
-      layer: 'overhead',
-      collision: 'none',
-      tags: [],
-    }),
-  ),
+  ...[0, 1, 2, 3].map((v): TileDef => ({
+    id: `tile.canopy_${v}`,
+    sprite: `tile.canopy_${v}`,
+    frame: 'base',
+    layer: 'overhead',
+    collision: 'none',
+    tags: [],
+  })),
 ];
 
 /** Terrain, props and generated nature tiles for the core group. */
@@ -261,12 +257,10 @@ const saltreach: TileDef[] = [
  */
 const ironvale: TileDef[] = [
   ...['scree_0', 'scree_1', 'slate_0', 'slate_1'].map((n) => baseTile(`tile.${n}`)),
-  ...['rubble_0', 'rubble_1', 'sulfur_crust', 'snow_patch_0', 'snow_patch_1'].map(
-    (n): TileDef => ({
-      ...detailTile(`tile.${n}`),
-      tags: [],
-    }),
-  ),
+  ...['rubble_0', 'rubble_1', 'sulfur_crust', 'snow_patch_0', 'snow_patch_1'].map((n): TileDef => ({
+    ...detailTile(`tile.${n}`),
+    tags: [],
+  })),
   detailTile('tile.tussock'),
   { ...detailTile('tile.mine_puddle'), tags: [] },
   { ...detailTile('tile.rail_h'), tags: [] },
@@ -352,6 +346,84 @@ const dungeon: TileDef[] = [
   ...PIECE_IDS.map((id) => solidTile(id, PASSABLE_PIECES.has(id) ? { collision: 'none' } : {})),
 ];
 
+/**
+ * Sunken Mire's own tiles (POW-M9-02): peat, sedge and low ground, reeds and drowned trees, tarred
+ * walls under reed roofs, the straight ruins, the Weir and the bell tower. Their sprites are in the
+ * `region-5` atlas.
+ */
+const sunkenMire: TileDef[] = [
+  ...[
+    'deck_0',
+    'deck_1',
+    'peat_0',
+    'peat_1',
+    'sedge_0',
+    'sedge_1',
+    'sedge_2',
+    'lowbog_0',
+    'lowbog_1',
+  ].map((n) => baseTile(`tile.${n}`)),
+  ...['lilypad', 'deck_foot'].map((n): TileDef => ({ ...detailTile(`tile.${n}`), tags: [] })),
+  ...['cattail_0', 'cattail_1'].map((n) =>
+    solidTile(`tile.${n}`, { collision: 'none', tags: ['flammable'] }),
+  ),
+  ...[
+    'snag_0',
+    'snag_1',
+    'reedwall_0',
+    'reedwall_1',
+    'white_stake',
+    'rope_h',
+    'rope_v',
+    'lamp_pole',
+    'lamp_dark',
+    'wall_tar',
+    'wall_tar_window',
+    'wall_tar_door',
+    'wall_tar_counter',
+    'punt',
+    'eel_trap',
+    'peat_stack',
+    'peat_face',
+    'peat_kiln',
+    'still',
+    'cistern',
+    'jars',
+    'row_ruin',
+    'wall_weir',
+    'wall_weir_top',
+    'wall_weir_glass',
+    'weir_gate',
+    'weir_wheel',
+    'bell_shaft',
+    'bell_shaft_l',
+    'bell_shaft_r',
+    'bell_belfry',
+    'bell_cap',
+    'bell_foot',
+    'mast_foot',
+    'mast_pole',
+    'mast_lamp',
+    'far_stones',
+    'far_glass',
+    'far_shapes',
+    'alder_trunk',
+    'roof_reed_0l',
+    'roof_reed_0m',
+    'roof_reed_0r',
+    'roof_reed_1l',
+    'roof_reed_1m',
+    'roof_reed_1r',
+  ].map((n) => solidTile(`tile.${n}`)),
+  ...['alder_canopy', 'root_bundle_h', 'root_bundle_v'].map((n) =>
+    solidTile(`tile.${n}`, { layer: 'overhead', collision: 'none' }),
+  ),
+  ...['row_cabinet_0', 'row_cabinet_1'].map((n) =>
+    solidTile(`tile.${n}`, { frame: 'blink', animated: true }),
+  ),
+  solidTile('tile.weir_fall', { frame: 'fall', animated: true }),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -361,4 +433,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...saltreach,
   ...ironvale,
   ...dungeon,
+  ...sunkenMire,
 ];

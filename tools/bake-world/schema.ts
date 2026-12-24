@@ -20,6 +20,7 @@ const specSchema = z
       .object({ w: z.number().int().min(1).max(64), h: z.number().int().min(1).max(64) })
       .strict(),
     biomeLegend: z.record(z.string().length(1), id),
+    wander: z.number().int().min(0).max(7).optional(),
     biomes: z.array(z.string()),
     elevation: z.array(z.string()),
     tide: z.array(z.string()).optional(),
@@ -28,7 +29,14 @@ const specSchema = z
       .object({
         nodes: z.record(id, point),
         edges: z.array(
-          z.object({ a: id, b: id, width, surface: z.enum(['dirt', 'cobble', 'planks']) }).strict(),
+          z
+            .object({
+              a: id,
+              b: id,
+              width,
+              surface: z.enum(['dirt', 'cobble', 'planks', 'boards']),
+            })
+            .strict(),
         ),
       })
       .strict(),

@@ -1,9 +1,9 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
 import { FILL_BIOMES, scatterIds } from '../../../src/content/world/fill';
 import { Grid, Protect } from '../grid';
-import { tilesetId } from '../../../src/content/world/tileset';
+import { Terrain, tilesetId } from '../../../src/content/world/tileset';
 import { pickWeighted, roll } from '../rng';
-import { MASK_CELL } from './terrain';
+import { biomeAt } from './terrain';
 
 const SALT = { detail: 11, detailPick: 12, object: 21, objectPick: 22, canopy: 31 } as const;
 
@@ -16,23 +16,23 @@ export function fillScatter(spec: RegionSpec, g: Grid): void {
     for (let x = 0; x < g.w; x++) {
       const i = g.at(x, y);
       if (g.protect[i] !== 0 || g.object[i] !== 0) continue;
-      const id =
-        spec.biomeLegend[
-          (spec.biomes[Math.floor(y / MASK_CELL)] as string)[Math.floor(x / MASK_CELL)] as string
-        ];
+      const id = spec.biomeLegend[biomeAt(spec, x, y)];
       const biome = id ? FILL_BIOMES[id] : undefined;
       if (!biome) continue;
-      if (g.ground[i] !== biome.ground) continue;
-      if (roll(spec.seed, x, y, SALT.object) < biome.objectRate) {
-        const e = scatterIds(pickWeighted(biome.objects, roll(spec.seed, x, y, SALT.objectPick)));
+      // A biome's wading water has a table of its own; other pools grow nothing.
+      const table =
+        g.ground[i] === biome.ground ? biome : g.ground[i] === Terrain.Wade ? biome.wet : undefined;
+      if (!table) continue;
+      if (roll(spec.seed, x, y, SALT.object) < table.objectRate) {
+        const e = scatterIds(pickWeighted(table.objects, roll(spec.seed, x, y, SALT.objectPick)));
         g.object[i] = e.object;
         g.overhead[i] = e.overhead;
         if (e.detail) g.detail[i] = e.detail;
         continue;
       }
-      if (g.detail[i] === 0 && roll(spec.seed, x, y, SALT.detail) < biome.detailRate) {
+      if (g.detail[i] === 0 && roll(spec.seed, x, y, SALT.detail) < table.detailRate) {
         g.detail[i] = scatterIds(
-          pickWeighted(biome.details, roll(spec.seed, x, y, SALT.detailPick)),
+          pickWeighted(table.details, roll(spec.seed, x, y, SALT.detailPick)),
         ).detail;
       }
     }
@@ -55,10 +55,7 @@ export function fillCanopy(spec: RegionSpec, g: Grid): void {
     for (let x = 0; x < g.w; x++) {
       const i = g.at(x, y);
       if (g.protect[i] !== 0 || g.overhead[i] !== 0) continue;
-      const id =
-        spec.biomeLegend[
-          (spec.biomes[Math.floor(y / MASK_CELL)] as string)[Math.floor(x / MASK_CELL)] as string
-        ];
+      const id = spec.biomeLegend[biomeAt(spec, x, y)];
       const biome = id ? FILL_BIOMES[id] : undefined;
       const list = biome?.canopy;
       if (!biome || !list || list.length === 0 || g.ground[i] !== biome.ground) continue;

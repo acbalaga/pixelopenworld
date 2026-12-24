@@ -274,7 +274,8 @@ describe('the shallows bake', () => {
     dawnmeadow: '5cab204ed118138516ee03e92d731dcffe850f3886443a0c088c2168a637989c',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
-    whisperwood: 'f30770e0b6e0b20549784648854d28b915f9a9dc3ec381af203114eaaaa1a36a',
+    // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.
+    whisperwood: '2cec2b17755be3e82bf007f4f53ccf1a8599b60ecfeae7342fa93817da1cdac3',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);

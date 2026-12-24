@@ -1,4 +1,5 @@
-import type { CreatureDef, DropDef } from '../../creatures/types';
+import { coin, drop, make } from '../../creatures/make';
+import type { CreatureDef } from '../../creatures/types';
 
 /**
  * Ironvale's roster (POW-M8-08 part A, regions/04-ironvale section 3): sixteen tier 4 creatures of
@@ -8,33 +9,6 @@ import type { CreatureDef, DropDef } from '../../creatures/types';
  * steps b and c (`balance/world.ts`). Every body is one of the existing archetypes and every attack
  * an existing one, so the tells are ones the player has met, now with tier 4 bite.
  */
-export const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
-export const coin = (chance: number, min: number, max = min): DropDef =>
-  drop('item.coin', chance, min, max);
-
-export type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'staggerMax' | 'sounds' | 'sprite'> & {
-  tier?: number;
-  wander?: boolean;
-  staggerMax?: number;
-  voice: string;
-};
-
-export function make(c: Entry): CreatureDef {
-  const { voice, ...rest } = c;
-  return {
-    tier: 4,
-    wander: true,
-    staggerMax: 50,
-    ...rest,
-    sprite: c.id,
-    sounds: { notice: `sfx.${voice}_notice`, die: `sfx.${voice}_die` },
-  } as CreatureDef;
-}
 
 const LIST: CreatureDef[] = [
   // ---- Lower hills (step a)

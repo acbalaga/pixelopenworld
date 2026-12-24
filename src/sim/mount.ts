@@ -24,7 +24,8 @@ export function groundAt(state: SimState, x: number, y: number): Ground {
   const tx = Math.floor(x / SUBPX / TILE);
   const ty = Math.floor((y / SUBPX - 1) / TILE);
   const t = w.terrainAt?.(tx, ty, 0) ?? 0;
-  if (t === Terrain.Dirt || t === Terrain.Cobble || t === Terrain.Planks) return 'road';
+  if (t === Terrain.Dirt || t === Terrain.Cobble || t === Terrain.Planks || t === Terrain.Deck)
+    return 'road';
   if (t !== Terrain.Grass) return 'other';
   let blocked = 0;
   for (let dy = -2; dy <= 2; dy++)

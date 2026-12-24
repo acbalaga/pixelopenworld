@@ -334,7 +334,8 @@ describe('item set', () => {
   });
   it('adds the cooking items: 85 dishes, flour, five animal goods and four cookbooks (M6-04)', () => {
     // POW-M8-09A added 22 dishes (95 before).
-    expect(DISH_ITEMS).toHaveLength(117);
+    // POW-M9-02 added Sunken Mire's twelve.
+    expect(DISH_ITEMS).toHaveLength(129);
     for (const i of DISH_ITEMS) expect(ITEMS[i.id]).toBe(i);
   });
   it('adds the farming items: 26 new crops, 30 seeds, compost, the hoe and the can (M6-02)', () => {

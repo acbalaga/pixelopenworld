@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { ITEMS } from '../src/content/items';
 import { DISHES } from '../src/content/items/dishes';
 import { SPRITES } from '../src/content/sprites';
-import { DISH_VARIANTS, dishIcon } from '../src/content/sprites/gen/dishIcons';
+import { DISH_VARIANTS, dishIcon, HAND_DRAWN_DISHES } from '../src/content/sprites/gen/dishIcons';
 import type { SpriteDef } from '../src/content/sprites/types';
 import { LOOKALIKE_MIN, pixelDistance } from './bake-assets/lookalike';
 
@@ -20,6 +20,7 @@ const placed: SpriteDef[] = [];
 const out: Record<string, number> = {};
 const stuck: string[] = [];
 for (const d of DISHES) {
+  if (HAND_DRAWN_DISHES.has(d.key)) continue;
   let chosen = -1;
   for (let v = 0; v < MAX_V && chosen < 0; v++) {
     const s = dishIcon(d, v);

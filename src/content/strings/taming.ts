@@ -64,6 +64,7 @@ export const TAMING_STRINGS = {
     packFull: 'Empty the pack first.',
     atWork: 'It is at work. Stop its work on the Routines tab first.',
     notNight: 'Not at this hour. After dark.',
+    notDay: 'It is lying up. Come back in daylight.',
     notFog: 'It only comes close in fog.',
     notStorm: 'It wants wind and rain.',
     notLowTide: 'Not while the tide is in.',

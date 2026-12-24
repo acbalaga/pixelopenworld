@@ -214,7 +214,8 @@ describe('the table', () => {
     // Ironvale's eight with the Furnace Koi (POW-M8-08 part A, `ironvaleFish.test.ts`), and
     // Whisperwood's eight with the Fogking (POW-M8-09 part C, `whisperwoodFish.test.ts`).
     expect(FISH.filter((f) => f.water.includes('sea'))).toHaveLength(16);
-    expect(FISH.filter((f) => f.legend)).toHaveLength(4);
+    // Sunken Mire's eleven and the Abbot are POW-M9-02's (`sunkenMireFish.test.ts`).
+    expect(FISH.filter((f) => f.legend)).toHaveLength(5);
     for (const f of FISH) {
       expect(ITEMS[f.item], f.item).toBeDefined();
       expect(f.size[0]).toBeLessThan(f.size[1]);
@@ -225,7 +226,7 @@ describe('the table', () => {
 
   it('every water in the table has a spot on the Dawnmeadow map, and every spot kind is a real node', () => {
     for (const w of WATERS) {
-      const kind = Object.values(NODES).find((n) => n.water === w)!;
+      const kind = Object.values(NODES).find((n) => n.water === w && n.tier === 1)!;
       expect(dawnWaters.has(kind.id), w).toBe(true);
     }
     for (const k of dawnWaters) expect(NODES[k]?.fishing, k).toBe(true);

@@ -60,6 +60,8 @@ export const TAMING = {
     'creature.cliff_goat': { meadow: 140, road: 145, woods: 100, other: 160 },
     'creature.hill_pony': { meadow: 175, road: 185, woods: 95, other: 140 },
     'creature.fell_ibex': { meadow: 155, road: 160, woods: 110, other: 175 },
+    // The Fen Ox is no racer on a road, but water does not slow it (`wades`, POW-M9-02).
+    'creature.fen_ox': { meadow: 135, road: 140, woods: 120, other: 135 },
   } as Readonly<Record<string, Readonly<Record<string, number>>>>,
   /** A tile with this many blocked neighbours in its 5 x 5 square counts as woods. */
   woodsBlocked: 4,

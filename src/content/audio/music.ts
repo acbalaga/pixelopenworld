@@ -220,9 +220,69 @@ export const IRONVALE_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// Sunken Mire (regions/05 section 1): flat black water and a plank path. Day is a hollow, unhurried
+// tune in A minor that stops as often as it moves, over a drone and a slow drip; night is two notes
+// at a time, a long way apart.
+export const MIRE_DAY_TRACK: TrackDef = {
+  id: 'music.sunken_mire_day',
+  bpm: 72,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.02, release: 0.3, gain: 0.2 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.06, release: 0.4, gain: 0.26 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.4, release: 0.8, gain: 0.09 } },
+    { name: 'drip', instrument: { wave: 'sine', attack: 0, release: 0.09, gain: 0.06 } },
+  ],
+  patterns: {
+    lead1: ['A4:3', 'C5:1', 'E5:4', '.:2', 'D5:2', 'C5:4'],
+    lead2: ['B4:3', 'D5:1', 'G5:4', '.:2', 'E5:2', 'D5:4'],
+    lead3: ['C5:2', 'E5:2', 'A5:4', 'G5:2', 'E5:2', '.:4'],
+    lead4: ['D5:4', 'B4:4', 'A4:6', '.:2'],
+    bassAF: ['A1:8', 'F2:8'],
+    bassGA: ['G1:8', 'A1:8'],
+    padAF: ['E4:8', 'C4:8'],
+    padGA: ['D4:8', 'E4:8'],
+    drip: ['.:5', 'E7:1', '.:6', 'B6:1', '.:3'],
+  },
+  order: [
+    ['lead1', 'bassAF', 'padAF', 'drip'],
+    ['lead2', 'bassGA', 'padGA', 'drip'],
+    ['lead3', 'bassAF', 'padAF', 'drip'],
+    ['lead4', 'bassGA', 'padGA', 'drip'],
+  ],
+};
+
+export const MIRE_NIGHT_TRACK: TrackDef = {
+  id: 'music.sunken_mire_night',
+  bpm: 54,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'sine', attack: 0.08, release: 0.7, gain: 0.15 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.1, release: 0.6, gain: 0.24 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.8, release: 1.2, gain: 0.08 } },
+  ],
+  patterns: {
+    lead1: ['E5:4', '.:4', 'A4:8'],
+    lead2: ['.:6', 'D5:2', 'C5:8'],
+    lead3: ['G4:4', '.:6', 'B4:6'],
+    lead4: ['A4:10', '.:6'],
+    bassA: ['A1:16'],
+    bassF: ['F1:16'],
+    padA: ['E4:16'],
+    padF: ['A3:16'],
+  },
+  order: [
+    ['lead1', 'bassA', 'padA'],
+    ['lead2', 'bassF', 'padF'],
+    ['lead3', 'bassA', 'padA'],
+    ['lead4', 'bassF', 'padF'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
   saltreach: { day: SALTREACH_DAY_TRACK.id, night: SALTREACH_NIGHT_TRACK.id },
   ironvale: { day: IRONVALE_DAY_TRACK.id, night: IRONVALE_NIGHT_TRACK.id },
+  sunken_mire: { day: MIRE_DAY_TRACK.id, night: MIRE_NIGHT_TRACK.id },
 };

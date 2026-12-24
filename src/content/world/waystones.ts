@@ -55,6 +55,16 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'quarry_cut', x: 113, y: 111 },
     { id: 'highgate_shelter', x: 212, y: 45 },
   ],
+  // Sunken Mire (POW-M9-02, regions/05 section 6). The tiles match the stamps that stand them. The
+  // bell tower's stone is reached by diving, on stilts, or in waxed waders.
+  sunken_mire: [
+    { id: 'lamp_deck', x: 168, y: 171 },
+    { id: 'lowlight', x: 271, y: 243 },
+    { id: 'peatcut', x: 48, y: 175 },
+    { id: 'halfway_house', x: 246, y: 305 },
+    { id: 'weir_steps', x: 181, y: 45 },
+    { id: 'bell_tower', x: 275, y: 83 },
+  ],
 };
 
 /**
@@ -67,6 +77,7 @@ export const HUB_STONES: Readonly<Record<string, string>> = {
   whisperwood: 'mossgate',
   saltreach: 'harbor_square',
   ironvale: 'stamp_square',
+  sunken_mire: 'lamp_deck',
 };
 
 /** The key a stone is saved under: its region and id. */

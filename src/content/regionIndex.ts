@@ -25,6 +25,7 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'whisperwood', name: 'Whisperwood', tier: 2 },
   { id: 'saltreach', name: 'Saltreach', tier: 3 },
   { id: 'ironvale', name: 'Ironvale', tier: 4 },
+  { id: 'sunken_mire', name: 'Sunken Mire', tier: 5 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
@@ -154,6 +155,25 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.gatekeeper', region: 'ironvale', name: 'the Gatekeeper', tier: 4 },
   // POW-M8-09 part C: the Fog Wolf's tameable pup.
   { id: 'creature.fog_wolf_pup', region: 'whisperwood', name: 'Fog Wolf Pup', tier: 2 },
+  // Sunken Mire (POW-M9-02).
+  { id: 'creature.reedbuck', region: 'sunken_mire', name: 'Reedbuck', tier: 5 },
+  { id: 'creature.stilt_crane', region: 'sunken_mire', name: 'Stilt Crane', tier: 5 },
+  { id: 'creature.snapback', region: 'sunken_mire', name: 'Snapback', tier: 5 },
+  { id: 'creature.candlefly', region: 'sunken_mire', name: 'Candlefly', tier: 5 },
+  { id: 'creature.blackleech', region: 'sunken_mire', name: 'Blackleech', tier: 5 },
+  { id: 'creature.bog_adder', region: 'sunken_mire', name: 'Bog Adder', tier: 5 },
+  { id: 'creature.hexcap', region: 'sunken_mire', name: 'Hexcap', tier: 5 },
+  { id: 'creature.mire_hound', region: 'sunken_mire', name: 'Mire Hound', tier: 5 },
+  { id: 'creature.fen_ox', region: 'sunken_mire', name: 'Fen Ox', tier: 5 },
+  { id: 'creature.peatman', region: 'sunken_mire', name: 'Peatman', tier: 5 },
+  { id: 'creature.rot_toad', region: 'sunken_mire', name: 'Rot Toad', tier: 5 },
+  { id: 'creature.reed_mantis', region: 'sunken_mire', name: 'Reed Mantis', tier: 5 },
+  { id: 'creature.row_sentry', region: 'sunken_mire', name: 'Row Sentry', tier: 5 },
+  { id: 'creature.murk_eel', region: 'sunken_mire', name: 'Murk Eel', tier: 5 },
+  { id: 'creature.dry_husk', region: 'sunken_mire', name: 'Dry Husk', tier: 6 },
+  { id: 'creature.vat_slime', region: 'sunken_mire', name: 'Vat Slime', tier: 5 },
+  { id: 'creature.pale_diver', region: 'sunken_mire', name: 'Pale Diver', tier: 5 },
+  { id: 'creature.gulper', region: 'sunken_mire', name: 'Gulper', tier: 5 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

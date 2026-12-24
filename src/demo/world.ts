@@ -15,6 +15,7 @@ import coreUrl from '../../baked/atlas-core.png?url';
 import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
+import region5Url from '../../baked/atlas-region-5.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -265,6 +266,11 @@ import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
+import { badWaterAt, clearedAt, inWater } from '../sim/mireWater';
+import { divePoint, isDiving } from '../sim/dive';
+import { onStilts } from '../sim/stilts';
+import { MIRE_STRINGS } from '../content/strings/mire';
+import { Terrain } from '../content/world/tileset';
 import { berthTile } from '../sim/boats';
 import { HAZARDS, hazardBlocks } from '../content/sea';
 import { newBoat } from '../sim/boatState';
@@ -404,6 +410,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-2': region2Url,
       'region-3': region3Url,
       'region-4': region4Url,
+      'region-5': region5Url,
       dungeon: dungeonUrl,
     }),
   }));
@@ -2277,6 +2284,28 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     ring: [0, 1].map((v) => atlas.frame(`fx.swim_ring_${v}`, 'base')),
     wave: [0, 1].map((v) => atlas.frame(`fx.swim_wave_${v}`, 'base')),
   };
+  const mireFrames = {
+    wade: [0, 1].map((v) => atlas.frame(`fx.wade_line_${v}`, 'base')),
+    stilts: [0, 1, 2].map((v) => atlas.frame(`fx.stilts_${v}`, 'base')),
+    bubbles: [0, 1].map((v) => atlas.frame(`fx.bubbles_${v}`, 'base')),
+  };
+  /** Rings a wader sends out and bubbles over a diver, each for half a second (POW-M9-02). */
+  const ripples: { x: number; y: number; born: number; bubbles: boolean }[] = [];
+  const drawRipples = (now: number): void => {
+    while (ripples[0] && now - ripples[0].born > 500) ripples.shift();
+    for (const p of ripples) {
+      const k = now - p.born < 250 ? 0 : 1;
+      const f = p.bubbles ? mireFrames.bubbles[k] : swimFrames.ring[k];
+      renderer.drawSprite(Layer.Detail, f as number, p.x, p.y, false, k === 0 ? 0.8 : 0.4);
+    }
+  };
+  // Only low ground and bad pools can change, so the draw asks the sim about those tiles alone.
+  chunkRenderer.mire = (tx, ty) => {
+    const t = world.terrainAt(tx, ty, 0);
+    if (t !== Terrain.LowBog && t !== Terrain.Murk) return null;
+    if (badWaterAt(state, tx, ty)) return t === Terrain.LowBog ? 'murk' : null;
+    return clearedAt(state, tx, ty) && t === Terrain.Murk ? 'clean' : null;
+  };
   // The three boats' frames by facing and sail, found once (POW-M8-05 part B).
   const boatFrames = {
     wake: [0, 1].map((v) => atlas.frame(`fx.wake_${v}`, 'base')),
@@ -2364,7 +2393,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       drawBoat(t, 2, false, b.x * 16 + 8, b.y * 16 + 14 + off);
     }
   };
+  const mireLine = (text: string): void => notices.toast(text, 'mire');
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
+    // A diver is under the water: only their bubbles show (POW-M9-02).
+    if (isDiving(state, id)) return;
     const f = state.entities.comps.fighter[id];
     const v = state.entities.comps.vel[id];
     let facing = state.entities.comps.avatar[id]?.facing ?? (f ? cardinalOf(f.aim) : 4);
@@ -2401,6 +2433,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // ripple spreads from the feet (POW-M8-05). The doll layers are one sprite, so the waist line
     // is the water strip drawn over the lower body, not a clipped redraw.
     const swim = id === who && isSwimming(state, id);
+    // Sunken Mire (POW-M9-02): shins under in knee-deep water, or up on two poles above it.
+    const wade = id === who && !swim && inWater(state, id);
+    const poles = id === who && onStilts(state, id);
     // Aboard: the boat under the avatar, who sits a little higher, with a wake while it moves.
     const aboard = id === who ? state.boats.aboard : null;
     if (aboard) {
@@ -2427,11 +2462,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       Layer.Objects,
       atlas.animFrame(a, t),
       x,
-      swim ? y + 4 - stroke : aboard ? y - 2 : carted ? y - 6 : y,
+      swim ? y + 4 - stroke : aboard ? y - 2 : carted ? y - 6 : poles ? y - 10 : wade ? y + 2 : y,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
     );
     if (carted) drawCart(x, y);
+    if (poles) {
+      const moving = !!v && (v.x !== 0 || v.y !== 0);
+      const k = moving ? 1 + (Math.floor(now / 180) % 2) : 0;
+      renderer.drawSprite(Layer.Objects, mireFrames.stilts[k] as number, x, y + 1, false, 1);
+    } else if (wade)
+      renderer.drawSprite(Layer.Objects, mireFrames.wade[stroke] as number, x, y + 3, false, 0.9);
     if (swim) {
       renderer.drawSprite(Layer.Detail, swimFrames.ring[stroke] as number, x, y, false, 0.8);
       renderer.drawSprite(Layer.Objects, swimFrames.wave[stroke] as number, x, y + 6, false, 1);
@@ -2751,6 +2792,22 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   channel: 'system',
                   text: e.cause === 'swim' ? TIDE_STRINGS.washedAshore : TIDE_STRINGS.stranded,
                 });
+              // Sunken Mire's water (POW-M9-02): rings and bubbles, and a line for what changed.
+              else if (e.type === 'ripple' || e.type === 'bubbles')
+                ripples.push({ x: e.x, y: e.y, born: now, bubbles: e.type === 'bubbles' });
+              else if (e.type === 'badWater' && e.who === who) mireLine(MIRE_STRINGS.badWater);
+              else if (e.type === 'noBadWater' && e.who === who) mireLine(MIRE_STRINGS.noBadWater);
+              else if (e.type === 'poolCleared' && e.who === who) mireLine(MIRE_STRINGS.cleared);
+              else if (e.type === 'stilts' && e.who === who)
+                mireLine(
+                  e.on
+                    ? MIRE_STRINGS.stiltsUp
+                    : e.knocked
+                      ? MIRE_STRINGS.stiltsKnocked
+                      : MIRE_STRINGS.stiltsDown,
+                );
+              else if (e.type === 'dive' && e.step === 'back' && e.who === who)
+                mireLine(MIRE_STRINGS.diveBack);
               // Boats (POW-M8-05 part B): the sheet, and a System line for each thing that happens.
               else if (e.type === 'boatSheet' && e.who === who) boatSheet.open(e.mode);
               else if (e.type === 'gatherRefused' && e.id === who)
@@ -3242,7 +3299,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 .preload(Math.floor(far.x / CHUNK_TILES), Math.floor(far.y / CHUNK_TILES))
                 .catch(() => {});
         }
-        camera.follow(pxX, pxY - 14, dt);
+        // Under the water the view follows the diver, not the body left at the hole (POW-M9-02).
+        const under = !fly && state.dive?.who === who ? divePoint(state.dive) : null;
+        if (under) camera.follow(under.x / 256, under.y / 256 - 14, dt);
+        else camera.follow(pxX, pxY - 14, dt);
         const shake = feedback.shake(now);
         renderer.begin(camera.x + shake.x, camera.y + shake.y);
         // A dark room shows telegraphs, the avatar and the ground at their feet, and nothing else,
@@ -3611,6 +3671,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             riding,
           );
         drawHazards();
+        drawRipples(now);
         drawBerthed();
         if (!dark && state.rail && state.rail.rider === null)
           drawCart(Math.round(state.rail.at.x / 256), Math.round(state.rail.at.y / 256));

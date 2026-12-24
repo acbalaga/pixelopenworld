@@ -28,13 +28,13 @@ const FLAT = [
   /^(ui|mark|auto|fx|sea|boat|landmark|proj|plot|pen|crop)\./,
   /^icon\.(?!node_\w+_tall$|node_stump_\w+$)/,
   /^furn\.(rug|banner|bunting|tapestry|painting|wallpaper|pennant|clock|lantern_string|chandelier|hanging|mirror|harvest_wreath)/,
-  /^prop\.(plate|stone_gap|mine_ladder|ballast_line|hidden_niche|feeding_pool|windmill_gate|gate|door|brush_wall|earth_wall|block)/,
+  /^prop\.(dive_hole|plate|stone_gap|mine_ladder|ballast_line|hidden_niche|feeding_pool|windmill_gate|gate|door|brush_wall|earth_wall|block)/,
   // Dungeons: a wall face casts a band, furniture and litter an oval, and the rest lies flat.
   /^tile\.dg_(?!p_|l_|\w+_(face_\d|pillar)$)/,
   /^tile\.dg_l_(puddle|oil|honey|silk|petal|rootlet|shaving|straw)/,
   /^tile\.dg_p_(hammock|kelpbed|ladder|banner)/,
   /^prop\.dg_(gate|plate|crack|vent|ledge|read_mural)/,
-  /^tile\.(roof|cave_|mine_wall|mine_seam|mine_cart_arch|lighthouse|forge_|far_|quarry_face|rail_|ice_wall|ship_lantern|serpent|buoy|blizzard|rope_ladder|ladder_bark|sealed_gate|stilts|pan_edge|sea_stack|loom_cloth|mill_wheel|wall_tower|torch|oath_banner|bell_drowned|root_|bole_bark|rock_shelf|iron_door|brick_chimney|door_open|reeds)/,
+  /^tile\.(roof|cave_|mine_wall|mine_seam|mine_cart_arch|lighthouse|forge_|far_|quarry_face|rail_|ice_wall|ship_lantern|serpent|buoy|blizzard|rope_ladder|ladder_bark|sealed_gate|stilts|pan_edge|sea_stack|loom_cloth|mill_wheel|wall_tower|torch|oath_banner|bell_|mast_(pole|lamp)|weir_|snag|reedwall|cattail|lilypad|deck_foot|rope_|peat_face|root_|bole_bark|rock_shelf|iron_door|brick_chimney|door_open|reeds)/,
 ];
 
 /** A tree throws a wide shadow the size of its crown, though only its trunk stands on the ground. */
@@ -44,6 +44,7 @@ const CROWN: readonly (readonly [RegExp, number])[] = [
   [/tree_pine_\d_trunk$/, 14],
   [/tree_dead_\d_trunk$/, 9],
   [/^icon\.node_\w+_tall$/, 17],
+  [/alder_trunk$/, 13],
 ];
 
 /** Tall one-tile walls: a band along the foot that joins from tile to tile. */

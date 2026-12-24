@@ -72,6 +72,8 @@ import { visitSystem } from './visits';
 import { pitSystem } from './travelers/pit';
 import { rankingsSystem } from './rankings/system';
 import { snareSystem } from './gadgets';
+import { mireSystem } from './systems/mire';
+import { diveSystem } from './systems/dive';
 import { deedsSystem, pathsSystem } from './systems/deeds';
 import { channelSystem } from './combat/techniques';
 import { statusSystem } from './statuses';
@@ -112,6 +114,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   railSystem,
   cartRiderSystem,
   swimSystem,
+  mireSystem,
+  diveSystem,
   seaSystem,
   beamSystem,
   fixturesSystem,

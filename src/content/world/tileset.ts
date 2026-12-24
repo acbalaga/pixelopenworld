@@ -23,6 +23,16 @@ export const Terrain = {
   Scree: 12,
   Slate: 13,
   Spring: 14,
+  // Sunken Mire (POW-M9-02): cut peat, wiry sedge, low ground that turns bad at night, and black
+  // water in three kinds: deep (solid), wading (knee-deep) and bad (a green film that poisons).
+  Peat: 15,
+  Sedge: 16,
+  LowBog: 17,
+  BlackWater: 18,
+  Wade: 19,
+  Murk: 20,
+  /** Stiltwater's boards and the Duckwalk: tarred, over water. */
+  Deck: 21,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -92,6 +102,42 @@ export const TERRAINS: readonly TerrainInfo[] = [
     bases: ['tile.scree_0', 'tile.scree_1'],
     overlay: { sprite: 'auto.spring', phases: 2 },
   },
+  { id: Terrain.Peat, key: 'peat', collision: 'none', bases: ['tile.peat_0', 'tile.peat_1'] },
+  {
+    id: Terrain.Sedge,
+    key: 'sedge',
+    collision: 'none',
+    bases: ['tile.sedge_0', 'tile.sedge_1', 'tile.sedge_2'],
+  },
+  {
+    id: Terrain.LowBog,
+    key: 'lowbog',
+    collision: 'none',
+    bases: ['tile.lowbog_0', 'tile.lowbog_1'],
+  },
+  {
+    id: Terrain.BlackWater,
+    key: 'blackwater',
+    collision: 'water',
+    bases: ['tile.peat_0', 'tile.peat_1'],
+    overlay: { sprite: 'auto.blackwater', phases: 2 },
+  },
+  // Wading water: walkable, and it slows you and gives you away (src/sim/mire.ts).
+  {
+    id: Terrain.Wade,
+    key: 'wade',
+    collision: 'none',
+    bases: ['tile.peat_0', 'tile.peat_1'],
+    overlay: { sprite: 'auto.wade', phases: 2 },
+  },
+  {
+    id: Terrain.Murk,
+    key: 'murk',
+    collision: 'none',
+    bases: ['tile.peat_0', 'tile.peat_1'],
+    overlay: { sprite: 'auto.murk', phases: 2 },
+  },
+  { id: Terrain.Deck, key: 'deck', collision: 'none', bases: ['tile.deck_0', 'tile.deck_1'] },
   // The dungeons' own floors (POW-M8-12), one to a theme, from id 64 up.
   ...DUNGEON_THEMES.map((t, i) => ({
     id: FLOOR_TERRAIN_BASE + i,
@@ -102,9 +148,19 @@ export const TERRAINS: readonly TerrainInfo[] = [
 ];
 
 /** Water that lies below the ground beside it, so its banks are shaded (D38). */
-export const BANKED_WATER: ReadonlySet<number> = new Set([Terrain.Water, Terrain.Spring]);
+export const BANKED_WATER: ReadonlySet<number> = new Set([
+  Terrain.Water,
+  Terrain.Spring,
+  Terrain.BlackWater,
+]);
+/** Black water a wader or a boat's keel can be in: every kind Sunken Mire has. */
+export const MIRE_WATER: ReadonlySet<number> = new Set([
+  Terrain.BlackWater,
+  Terrain.Wade,
+  Terrain.Murk,
+]);
 /** Built over the water, not beside it: no bank. */
-export const OVER_WATER: ReadonlySet<number> = new Set([Terrain.Planks]);
+export const OVER_WATER: ReadonlySet<number> = new Set([Terrain.Planks, Terrain.Deck]);
 /** Laid stone and bare rock, which grass grows over at the edge (POW-M12-07). */
 export const GRASS_GROWS_OVER: ReadonlySet<number> = new Set([
   Terrain.Cobble,
@@ -349,6 +405,63 @@ export const TILESET: readonly string[] = [
   ...DUNGEON_THEMES.slice(0, 48).flatMap((t) => themeTiles(t.id)),
   // Ironvale's dungeon themes (POW-M8-08 part B1): Number Nine and the Switchyard.
   ...DUNGEON_THEMES.slice(48).flatMap((t) => themeTiles(t.id)),
+  // Sunken Mire (POW-M9-02). Appended: chunk files store these ids by position.
+  'tile.lilypad',
+  'tile.deck_foot',
+  'tile.cattail_0',
+  'tile.cattail_1',
+  'tile.snag_0',
+  'tile.snag_1',
+  'tile.reedwall_0',
+  'tile.reedwall_1',
+  'tile.white_stake',
+  'tile.rope_h',
+  'tile.rope_v',
+  'tile.lamp_pole',
+  'tile.lamp_dark',
+  'tile.wall_tar',
+  'tile.wall_tar_window',
+  'tile.wall_tar_door',
+  'tile.wall_tar_counter',
+  'tile.punt',
+  'tile.eel_trap',
+  'tile.peat_stack',
+  'tile.peat_face',
+  'tile.peat_kiln',
+  'tile.still',
+  'tile.cistern',
+  'tile.jars',
+  'tile.row_ruin',
+  'tile.wall_weir',
+  'tile.wall_weir_top',
+  'tile.wall_weir_glass',
+  'tile.weir_gate',
+  'tile.weir_wheel',
+  'tile.bell_shaft',
+  'tile.bell_shaft_l',
+  'tile.bell_shaft_r',
+  'tile.bell_belfry',
+  'tile.bell_cap',
+  'tile.bell_foot',
+  'tile.mast_foot',
+  'tile.mast_pole',
+  'tile.mast_lamp',
+  'tile.far_stones',
+  'tile.far_glass',
+  'tile.far_shapes',
+  'tile.alder_trunk',
+  'tile.roof_reed_0l',
+  'tile.roof_reed_0m',
+  'tile.roof_reed_0r',
+  'tile.roof_reed_1l',
+  'tile.roof_reed_1m',
+  'tile.roof_reed_1r',
+  'tile.alder_canopy',
+  'tile.root_bundle_h',
+  'tile.root_bundle_v',
+  'tile.row_cabinet_0',
+  'tile.row_cabinet_1',
+  'tile.weir_fall',
 ];
 
 /**
@@ -422,6 +535,16 @@ export const TILE_FLAGS: Readonly<Record<string, readonly TileFlag[]>> = {
   'tile.heather_0': ['flammable'],
   'tile.heather_1': ['flammable'],
   'tile.tussock': ['flammable'],
+  'tile.cattail_0': ['flammable'],
+  'tile.cattail_1': ['flammable'],
+  'tile.wall_tar': ['flammable'],
+  'tile.wall_tar_window': ['flammable'],
+  'tile.wall_tar_door': ['flammable'],
+  'tile.wall_tar_counter': ['flammable'],
+  'tile.alder_trunk': ['flammable'],
+  'tile.peat_stack': ['flammable'],
+  'tile.punt': ['flammable'],
+  'tile.eel_trap': ['flammable'],
 };
 
 /** Flags of a terrain id. Water is `water`. */
@@ -430,6 +553,9 @@ export const TERRAIN_FLAGS: Readonly<Record<number, readonly TileFlag[]>> = {
   [Terrain.Sea]: ['water'],
   [Terrain.Shallows]: ['water'],
   [Terrain.Spring]: ['water'],
+  [Terrain.BlackWater]: ['water'],
+  [Terrain.Wade]: ['water'],
+  [Terrain.Murk]: ['water'],
 };
 
 /** True if the tile definition id carries the flag. */

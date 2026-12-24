@@ -10,6 +10,7 @@ import {
   block,
   cart,
   chest,
+  diveHole,
   flood,
   gate,
   lever,
@@ -104,7 +105,7 @@ const im1 = mini({
   minutes: 6,
 });
 
-// ---- im2 Copperbottom Shaft 2: a flooded shaft; Tinkering 25 sets the old pump going and drains the sump. ----
+// ---- im2 Copperbottom Shaft 2: a flooded shaft; Tinkering 25 sets the old pump going and drains the sump, or dive it. ----
 const im2 = mini({
   n: 'im2',
   maps: {
@@ -112,11 +113,11 @@ const im2 = mini({
       '#############',
       '#####.A.#####',
       '####.....####',
-      '###.......###',
+      '###.....y.###',
       '##..t...t..##',
       '##f........##',
       '##.........##',
-      '##..p......##',
+      '##..p...z..##',
       '###.......###',
       '####.....####',
       '#####.X.#####',
@@ -139,11 +140,14 @@ const im2 = mini({
     q: 'spawner.ivd_tunnel_rat',
     c: '+chest',
   },
-  rooms: { s1: { keys: { f: '+sump', p: '+pump' } } },
+  rooms: { s1: { keys: { f: '+sump', p: '+pump', y: '+dive_b', z: '+dive_a' } } },
   ways: [['s1', 's2', 'A']],
   parts: [
     skilled('im2_pump', 'tinkering', 25),
     flood('im2_sump', 'im2_pump', 'low', 9, 1),
+    // The other way under it, for whoever would sooner hold their breath (POW-M9-02).
+    diveHole('im2_dive_a', 'im2', 'a'),
+    diveHole('im2_dive_b', 'im2', 'b'),
     chest('dungeon.im2', 'im2_chest', { items: [{ item: 'item.copper_ore', qty: 6 }], coin: 70 }),
   ],
   skills: ['skill.tinkering'],

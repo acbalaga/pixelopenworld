@@ -8,7 +8,7 @@ import type { RailSpec } from '../rails/types';
 import type { DungeonDef } from '../dungeons/types';
 
 /** Ground a road lays down. */
-export type RoadSurface = 'dirt' | 'cobble' | 'planks';
+export type RoadSurface = 'dirt' | 'cobble' | 'planks' | 'boards';
 
 export interface TilePoint {
   x: number;
@@ -114,6 +114,11 @@ export interface RegionSpec {
   chunks: { w: number; h: number };
   /** Biome character to biome id (see `FILL_BIOMES`). */
   biomeLegend: Readonly<Record<string, string>>;
+  /**
+   * Tiles a biome's edge may wander from the mask, 0 to 7 (POW-M9-02), so a coast is a shore and not
+   * a stair of squares. Cliffs and walls stay as drawn.
+   */
+  wander?: number;
   /** One character per 8 x 8 tiles: `chunks.h * 4` rows of `chunks.w * 4` characters. */
   biomes: readonly string[];
   /** Same grid, digits 0 to 9. A drop between neighbors becomes a cliff. */

@@ -15,6 +15,7 @@ import type { DuelState } from './duel';
 import { newMailbox, normalMailbox, type Mailbox } from './mail';
 import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
+import { newMire, normalMire, type MireState } from './mireState';
 import { newQuay, normalQuay, type QuayState } from './quayState';
 import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
@@ -55,6 +56,8 @@ export interface Body {
   pass?: boolean;
   /** A sea creature: it moves on water and in the shallows only (POW-M8-05 part C). */
   sea?: boolean;
+  /** A creature of the Mire's water, or of its deep water only: it never leaves it (POW-M9-02). */
+  mire?: 'wade' | 'deep';
   /** Walks and swims alike: a flooded tile does not stop it, and the tide never sweeps it off (the Sea Hag's Crab). */
   amphibious?: boolean;
 }
@@ -831,6 +834,14 @@ export interface SimState {
   firedampLit?: number[] | undefined;
   /** Transient: the tick each creature's last cart ride ended, by entity id. Not saved. */
   cartRideEnded?: Record<number, number> | undefined;
+  /** Pools a cleanser holds clean (POW-M9-02). Saved. */
+  mire: MireState;
+  /** Transient: who is up on stilts (POW-M9-02). A load finds them on foot. */
+  stilts?: number | undefined;
+  /** Transient: a dive under way (POW-M9-02). A load finds the diver at the hole. */
+  dive?: import('./dive').DiveRun | undefined;
+  /** Transient: until which world tick an antidote holds bad water off, by entity id. */
+  poisonProof?: Record<number, number> | undefined;
   /** Transient: mine lifts at work (POW-M8-07 part C). Not saved. */
   lift?: import('./systems/liftCage').LiftState | undefined;
   /** Transient: dark rooms an Ember technique lights, by room id, until which tick. Not saved. */
@@ -954,6 +965,7 @@ export function createDemoState(seed: number, entityCount: number, region: strin
     lanterns: [],
     boats: newBoats(),
     quay: newQuay(),
+    mire: newMire(),
     farm: newFarm(),
     fishing: newFishing(),
     home: newHome(),
@@ -1018,12 +1030,13 @@ function entitiesForSave(state: SimState): EntityStore<Components> {
 
 function persistent(state: SimState): Omit<
   SimState,
-  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns' | 'boats' | 'quay'
+  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns' | 'boats' | 'quay' | 'mire'
 > & {
   travelers: string | undefined;
   lanterns: HungLantern[] | undefined;
   boats: BoatState | undefined;
   quay: QuayState | undefined;
+  mire: MireState | undefined;
 } {
   return {
     seed: state.seed,
@@ -1057,6 +1070,8 @@ function persistent(state: SimState): Omit<
     boats: hasBoats(state.boats) ? state.boats : undefined,
     // Written only while today's purchases are kept, so an older save reads as it did.
     quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
+    // Written only while a pool is held clean, so an older save reads as it did.
+    mire: state.mire.cleared.length > 0 ? state.mire : undefined,
     farm: state.farm,
     fishing: state.fishing,
     home: state.home,
@@ -1093,6 +1108,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     lanterns?: HungLantern[];
     boats?: BoatState;
     quay?: QuayState;
+    mire?: MireState;
     farm?: FarmState;
     fishing?: FishingState;
     home?: HomeState;
@@ -1141,6 +1157,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     boats: normalBoats(raw.boats),
     // A state from before the quay stalls bought nothing there.
     quay: normalQuay(raw.quay),
+    // A state from before the Mire holds no pool clean.
+    mire: normalMire(raw.mire),
     // A state from before farming has an unleased, untilled field and a full can.
     farm: normalFarm(raw.farm),
     // A state from before the minigame has landed nothing and met no legend.

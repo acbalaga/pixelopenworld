@@ -26,6 +26,21 @@ There is no festival here. Spring still needs a home, and Whisperwood suits it b
 
 12 x 12 chunks, one cell each. North is up. The east edge meets Whisperwood's south-west.
 
+```
+^^^^^P^^^^^^
+^uuuwwwaa^^^
+#uVuwwwaBae^
+#uuurrrrrre1
+#kkrSSSddee2
+#KkrSSSddde~
+#kkrSSSrdd~~
+#qqrrrrrHr~~
+#qQqtttrhh3~
+#xqqtTtLh~~~
+#xxxttt~~~~~
+#####~~~~~~~
+```
+
 | Mark     | Place                                                  |
 | -------- | ------------------------------------------------------ |
 | S        | Stiltwater, the hub                                    |
