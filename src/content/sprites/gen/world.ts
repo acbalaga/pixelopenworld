@@ -1563,6 +1563,7 @@ export function worldSprites(): SpriteDef[] {
     guildPost('prop.guild_ledger', VIOLET, 'lantern'),
     guildPost('prop.guild_iron_oath', METAL, 'board'),
     guildPost('prop.guild_brass_union', GOLD, 'lantern'),
+    guildPost('prop.guild_stiltwalkers', LEAF, 'board'),
     waystone(),
     lockedDoor(),
     gate(),

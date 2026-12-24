@@ -13,6 +13,7 @@ export type PacingCategory =
   | 'trials15'
   | 'trials30'
   | 'trials50'
+  | 'trials75'
   | 'singulars'
   | 'extras';
 
@@ -32,6 +33,7 @@ export const PACING_LABELS: Readonly<Record<PacingCategory, string>> = {
   trials15: 'Rank 15 Trials',
   trials30: 'Rank 30 Trials',
   trials50: 'Rank 50 Trials',
+  trials75: 'Rank 75 Trials',
   singulars: 'Singulars',
   extras: 'Field boss, Waystones, routes',
 };
@@ -46,6 +48,7 @@ export const PACING_ORDER: readonly PacingCategory[] = [
   'trials15',
   'trials30',
   'trials50',
+  'trials75',
   'singulars',
   'extras',
 ];
@@ -64,6 +67,7 @@ export const PACING_BUDGETS: Readonly<
     // Dawnmeadow sets no rank 30 or 50 Trials (planning decision on PR #111).
     trials30: { count: 0, minutes: 0 },
     trials50: { count: 0, minutes: 0 },
+    trials75: { count: 0, minutes: 0 },
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
@@ -78,6 +82,7 @@ export const PACING_BUDGETS: Readonly<
     trials15: { count: 0, minutes: 0 },
     trials30: { count: 12, minutes: 120 },
     trials50: { count: 3, minutes: 45 },
+    trials75: { count: 0, minutes: 0 },
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
@@ -92,6 +97,7 @@ export const PACING_BUDGETS: Readonly<
     trials15: { count: 0, minutes: 0 },
     trials30: { count: 12, minutes: 120 },
     trials50: { count: 2, minutes: 30 },
+    trials75: { count: 0, minutes: 0 },
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
@@ -106,6 +112,21 @@ export const PACING_BUDGETS: Readonly<
     trials15: { count: 0, minutes: 0 },
     trials30: { count: 11, minutes: 110 },
     trials50: { count: 3, minutes: 45 },
+    trials75: { count: 0, minutes: 0 },
+    singulars: { count: 3, minutes: 90 },
+    extras: { count: 0, minutes: 90 },
+  },
+  // regions/05-sunken-mire section 14: 1,191 minutes, about 20 hours.
+  sunken_mire: {
+    dungeons: { count: 4, minutes: 135 },
+    miniDungeons: { count: 12, minutes: 96 },
+    pois: { count: 30, minutes: 120 },
+    requests: { count: 25, minutes: 255 },
+    threads: { count: 5, minutes: 225 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 0, minutes: 0 },
+    trials50: { count: 0, minutes: 0 },
+    trials75: { count: 9, minutes: 180 },
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },

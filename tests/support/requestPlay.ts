@@ -114,6 +114,12 @@ export function standAt(s: SimState, me: number, at: string): () => void {
   };
 }
 
+/** Waits until the clock reads one of these phases, a minute in. */
+function waitFor(r: Rig, phases: readonly string[]): void {
+  while (!phases.includes(dayPhase(r.s.tick))) r.s.tick += 1800;
+  r.s.worldTick = r.s.tick;
+}
+
 /** Does the work of one way of a request, as a player would. Leaves it ready to turn in. */
 export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
   const id = `request.${a.key}`;
@@ -154,10 +160,33 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       r.front(o.npc);
       r.run(2, { type: 'interact' });
     } else if (o.kind === 'defeat') {
-      for (let i = 0; i < o.count; i++) kill(r, o.creature ?? 'creature.mossling');
+      if (o.phases) waitFor(r, o.phases);
+      if (o.only) {
+        // Dealt with the school asked for: the blow that ends it says so.
+        for (let i = 0; i < o.count; i++) {
+          const foe = spawnCreature(r.s, o.creature ?? 'creature.mossling', 400, 300, -1);
+          r.s.entities.comps.fighter[foe]!.state = 'dead';
+          r.s.events.list.length = 0;
+          emit(r.s.events, {
+            type: 'damageDealt',
+            src: r.me,
+            dst: foe,
+            amount: 3,
+            crit: false,
+            bonus: false,
+            heavy: false,
+            tag: (o.only.weapon ?? o.only.element)!,
+          });
+          requestsSystem(r.s);
+          destroy(r.s.entities, foe);
+        }
+      } else for (let i = 0; i < o.count; i++) kill(r, o.creature ?? 'creature.mossling');
     } else if (o.kind === 'feed') {
       // Something the creature takes from a hand.
-      const food = feedTable()[o.creature!]?.items[0] ?? 'item.berry_red';
+      const def = feedTable()[o.creature!];
+      const food = def?.items[0] ?? 'item.berry_red';
+      if (def?.phases) waitFor(r, def.phases);
+      if (def?.skill) r.s.entities.comps.skills[r.me]!.points[def.skill.skill] = def.skill.points;
       for (let i = 0; i < o.count; i++) {
         give(r.s, r.me, food, 1, 'start');
         const c = spawnCreature(r.s, o.creature!, 20 * 16 + 8 + 14, 20 * 16 + 14, -1);
@@ -246,8 +275,11 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       }
       learnTechnique(r.s, r.me, o.technique!);
       assign(r.s, r.me, 1, o.technique!);
+      if (tech?.requires?.off === 'instrument')
+        r.s.entities.comps.inventory[r.me]!.equipment.off = { item: 'item.flute_reed', qty: 1 };
       const pools = r.s.entities.comps.pools[r.me]!;
       const back = o.at ? standAt(r.s, r.me, o.at) : () => {};
+      if (o.weather) r.s.weatherOverride = o.weather[0]!;
       // Each cast once the last has cooled down, on a full pool.
       for (let i = 0; i < (o.count ?? 1); i++) {
         pools.foc = pools.focMax;
@@ -310,9 +342,50 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         y: (rect.y * 16 + 8) * SUBPX,
       };
       r.s.events.list.length = 0;
+      const region = r.s.region;
+      r.s.region = indexedRegion('place', o.place)!;
+      if (o.unseen) {
+        // Someone on the step looking the avatar's way: nothing is left while they look.
+        const p = r.s.entities.comps.pos[r.me]!;
+        const who = spawnNpc(r.s, 'npc.guard', 0, 0);
+        r.s.entities.comps.pos[who] = { x: p.x, y: p.y - 32 * SUBPX };
+        const inv = r.s.entities.comps.inventory[r.me]!;
+        const had = countItem(inv, o.item);
+        requestsSystem(r.s);
+        expect(countItem(inv, o.item), 'kept while watched').toBe(had);
+        destroy(r.s.entities, who);
+      }
       requestsSystem(r.s);
+      if (region === undefined) delete r.s.region;
+      else r.s.region = region;
       r.s.worldTick = before;
       r.s.entities.comps.pos[r.me] = home;
+    } else if (o.kind === 'use') {
+      const before = r.s.worldTick;
+      const weather = r.s.weatherOverride;
+      for (let t = 0; t < 48 * 1800; t += 1800)
+        if (!o.phases || o.phases.includes(dayPhase(t))) {
+          r.s.worldTick = t;
+          break;
+        }
+      r.s.weatherOverride = o.weather?.[0] ?? 'clear';
+      const inv = r.s.entities.comps.inventory[r.me]!;
+      if (o.takes && countItem(inv, o.takes) < o.count)
+        give(r.s, r.me, o.takes, o.count - countItem(inv, o.takes), 'start');
+      const had = o.takes ? countItem(inv, o.takes) : 0;
+      for (let i = 0; i < o.count; i++) {
+        const id = spawnFixture(r.s, o.fixture, 30 + i * 2, 30);
+        // Twice at the same spot counts once, and spends once.
+        for (let k = 0; k < 2; k++) {
+          r.s.events.list.length = 0;
+          emit(r.s.events, { type: 'fixtureUsed', id, who: r.me, kind: o.fixture });
+          requestsSystem(r.s);
+        }
+      }
+      if (o.takes) expect(countItem(inv, o.takes)).toBe(had - o.count);
+      r.s.worldTick = before;
+      if (weather === undefined) delete r.s.weatherOverride;
+      else r.s.weatherOverride = weather;
     } else throw new Error(`unhandled step ${o.kind}`);
   }
 }

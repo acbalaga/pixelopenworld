@@ -22,6 +22,13 @@ import {
   WW_WOOD_CHUNKS,
 } from '../pois/whisperwoodSingularSites';
 
+import {
+  SM_BELL,
+  SM_HIDDEN_FLAGS,
+  SM_LIGHT_JAR,
+  SM_REED_SHRINE,
+} from '../pois/sunkenMireSingularSites';
+
 export type { SingularDef, SingularStep, SingularPred, SingularEffect } from './types';
 
 /** Flags the Cold Oven sets, read by Tobin's dialogue (never by a UI string). */
@@ -327,6 +334,86 @@ const WHISPERWOOD_SINGULARS: SingularDef[] = [
   },
 ];
 
+/**
+ * Sunken Mire's hidden quests (POW-M9-03 part B, regions/05-sunken-mire section 11). None is posted,
+ * hinted or marked. The shrine the ten lights lead to stays empty until M10.
+ */
+const SUNKEN_MIRE_SINGULARS: SingularDef[] = [
+  {
+    id: 'singular.bell_below',
+    region: 'sunken_mire',
+    estMinutes: 30,
+    // The drowned bell, rung at dusk on two different days: the water answers.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: SM_BELL,
+      when: [{ phase: ['dusk'] }],
+      count: { n: 2, by: 'day' },
+    },
+    // And a third day.
+    steps: [
+      {
+        id: 'third',
+        on: 'fixtureUsed',
+        subject: SM_BELL,
+        when: [{ phase: ['dusk'] }],
+        count: { n: 3, by: 'day' },
+        inherit: true,
+      },
+    ],
+    reward: [{ give: 'item.hand_bell', qty: 1 }],
+  },
+  {
+    id: 'singular.same_step',
+    region: 'sunken_mire',
+    estMinutes: 30,
+    // A Row Sentry's whole round, watched unseen, three times over.
+    trigger: {
+      id: 'trigger',
+      on: 'roundWatched',
+      subject: 'creature.row_sentry',
+      count: { n: 3, by: 'none' },
+    },
+    // And twice more.
+    steps: [
+      {
+        id: 'more',
+        on: 'roundWatched',
+        subject: 'creature.row_sentry',
+        count: { n: 2, by: 'none' },
+      },
+    ],
+    reward: [
+      { give: 'item.grey_cloak', qty: 1 },
+      { give: 'item.manual_ambush', qty: 1 },
+    ],
+  },
+  {
+    id: 'singular.ten_lights',
+    region: 'sunken_mire',
+    estMinutes: 30,
+    // The ten jars at the Last Posts, opened one by one.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: SM_LIGHT_JAR,
+      count: { n: 10, by: 'spot' },
+      then: [{ setFlag: SM_HIDDEN_FLAGS.freed }],
+    },
+    steps: [
+      // Where they went, after dark: a shrine in the reeds with nothing on it.
+      {
+        id: 'shrine',
+        on: 'fixtureUsed',
+        subject: SM_REED_SHRINE,
+        when: [{ phase: ['dusk', 'night'] }],
+      },
+    ],
+    reward: [{ give: 'item.candle_hat', qty: 1 }],
+  },
+];
+
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
 
 /**
@@ -428,6 +515,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
       ...SALTREACH_SINGULARS,
       ...IRONVALE_SINGULARS,
       ...WHISPERWOOD_SINGULARS,
+      ...SUNKEN_MIRE_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

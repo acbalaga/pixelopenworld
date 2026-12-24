@@ -61,6 +61,8 @@ export const TRIGGERS = [
   /** Whisperwood and Ironvale (POW-M8-10 part B): their own talk, only while the player is there. */
   'state.wood',
   'state.forge',
+  /** Sunken Mire (POW-M9-03 part B): the same. */
+  'state.mire',
   'state.answer',
   /** A generic nod to a public deed of the player. */
   'playerDeed',

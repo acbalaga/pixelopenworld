@@ -881,6 +881,132 @@ function bellPost(): SpriteDef {
   return toSprite('prop.heron_bell_post', GROUP, [8, 24], { base: outlined(im) });
 }
 
+/**
+ * What its requests, quest lines and hidden quests stand on the land (POW-M9-03 part B): a leaning
+ * stake, a marked gauge, broken plank ends, a sleeping Hexcap, a traveler asleep in the reeds, a
+ * covered figure in the peat, a jammed gate, a jar of lights, the drowned bell and a bare shrine.
+ */
+function storyProps(): SpriteDef[] {
+  const draw = (id: string, paint: (im: Img) => void): SpriteDef => {
+    const im = new Img(16, 16);
+    paint(im);
+    return prop(id, im);
+  };
+  return [
+    draw('prop.sm_stake', (im) => {
+      for (let k = 0; k < 10; k++) im.rect(4 + (k >> 1), 13 - k, 5 + (k >> 1), 13 - k, PALE);
+      for (let k = 0; k < 10; k += 3) im.set(5 + (k >> 1), 13 - k, GREY);
+      im.rect(8, 3, 10, 4, FLAME[1]);
+      im.rect(2, 13, 9, 14, BARK[1]);
+      im.rect(3, 13, 6, 13, BARK[2]);
+    }),
+    draw('prop.sm_gauge', (im) => {
+      im.rect(6, 1, 9, 14, STRAW[3]);
+      im.rect(9, 1, 9, 14, STRAW[1]);
+      for (let y = 3; y < 14; y += 2) im.rect(6, y, y % 4 === 3 ? 8 : 7, y, DARK);
+      im.rect(6, 9, 9, 10, LEAF[1]);
+      im.rect(6, 1, 9, 1, FLAME[2]);
+      im.rect(4, 14, 11, 14, METAL[1]);
+    }),
+    draw('prop.sm_plank_gap', (im) => {
+      im.rect(0, 6, 4, 8, BARK[2]);
+      im.rect(0, 6, 4, 6, BARK[3]);
+      im.rect(0, 10, 3, 12, BARK[1]);
+      im.rect(0, 10, 3, 10, BARK[2]);
+      im.rect(12, 6, 15, 8, BARK[2]);
+      im.rect(12, 6, 15, 6, BARK[3]);
+      im.rect(11, 10, 15, 12, BARK[1]);
+      im.rect(11, 10, 15, 10, BARK[2]);
+      im.set(5, 7, BARK[1]);
+      im.set(10, 11, BARK[0]);
+      im.rect(6, 9, 9, 9, METAL[1]);
+    }),
+    draw('prop.sm_hexcap_asleep', (im) => {
+      shadedEllipse(im, 8, 7, 6, 4, VIOLET);
+      for (const [x, y] of [
+        [5, 5],
+        [8, 4],
+        [11, 6],
+        [7, 7],
+      ] as const)
+        im.set(x, y, PALE);
+      im.rect(6, 10, 10, 13, STRAW[3]);
+      im.rect(10, 10, 10, 13, STRAW[1]);
+      im.rect(6, 11, 7, 11, DARK);
+      im.rect(9, 11, 10, 11, DARK);
+      im.rect(4, 13, 12, 14, LEAF[1]);
+    }),
+    draw('prop.sm_sick_traveler', (im) => {
+      im.rect(1, 9, 14, 13, WOOD[1]);
+      im.rect(1, 9, 14, 9, WOOD[2]);
+      im.rect(5, 7, 14, 11, METAL[1]);
+      im.rect(5, 7, 14, 7, METAL[2]);
+      for (let x = 7; x < 14; x += 3) im.rect(x, 8, x, 11, METAL[0]);
+      im.rect(2, 7, 4, 10, STRAW[3]);
+      im.rect(1, 6, 4, 7, WOOD[0]);
+      im.rect(3, 9, 4, 9, DARK);
+    }),
+    draw('prop.sm_peat_figure', (im) => {
+      im.rect(1, 8, 14, 13, BARK[0]);
+      im.rect(1, 8, 14, 8, BARK[1]);
+      im.rect(3, 6, 13, 11, STRAW[1]);
+      im.rect(3, 6, 13, 6, STRAW[2]);
+      im.rect(4, 5, 6, 6, STRAW[2]);
+      for (const [x, y] of [
+        [6, 8],
+        [9, 7],
+        [11, 9],
+        [7, 10],
+      ] as const)
+        im.rect(x, y, x + 1, y, STRAW[0]);
+      im.rect(12, 11, 14, 12, WOOD[1]);
+      im.set(13, 12, METAL[3]);
+    }),
+    draw('prop.sm_jammed_gate', (im) => {
+      im.rect(1, 1, 2, 14, STONE[2]);
+      im.rect(13, 1, 14, 14, STONE[1]);
+      for (let k = 0; k < 10; k++) im.rect(3 + k, 4 + (k >> 2), 3 + k, 11 + (k >> 2), METAL[1]);
+      for (let k = 0; k < 10; k++) im.set(3 + k, 4 + (k >> 2), METAL[3]);
+      for (const x of [5, 8, 11]) im.rect(x, 6, x, 12, METAL[0]);
+      im.rect(4, 11, 7, 13, WOOD[1]);
+      im.rect(4, 11, 7, 11, WOOD[2]);
+    }),
+    draw('prop.sm_light_jar', (im) => {
+      im.rect(5, 5, 10, 13, METAL[2]);
+      im.rect(5, 5, 5, 12, METAL[3]);
+      im.rect(6, 7, 9, 12, METAL[1]);
+      im.rect(5, 3, 10, 4, WOOD[2]);
+      im.rect(7, 9, 8, 10, STRAW[3]);
+      im.set(7, 8, STRAW[2]);
+      im.set(8, 11, STRAW[2]);
+      im.set(6, 9, STRAW[1]);
+      im.set(9, 10, STRAW[1]);
+    }),
+    draw('prop.sm_drowned_bell', (im) => {
+      im.rect(5, 2, 9, 4, LEAF[1]);
+      im.rect(4, 5, 10, 9, LEAF[2]);
+      im.rect(3, 10, 12, 11, LEAF[1]);
+      im.rect(5, 4, 6, 9, LEAF[3]);
+      im.rect(7, 12, 8, 13, STRAW[1]);
+      im.rect(1, 13, 5, 14, METAL[1]);
+      im.rect(10, 13, 14, 14, METAL[1]);
+      im.set(9, 6, STRAW[2]);
+      im.set(8, 8, STRAW[2]);
+    }),
+    draw('prop.sm_reed_shrine', (im) => {
+      im.rect(2, 11, 13, 14, STONE[1]);
+      im.rect(2, 11, 13, 11, STONE[3]);
+      im.rect(4, 7, 11, 10, STONE[2]);
+      im.rect(4, 7, 11, 7, STONE[3]);
+      im.rect(6, 6, 9, 6, STONE[0]);
+      im.rect(2, 3, 3, 10, BARK[2]);
+      im.rect(12, 3, 13, 10, BARK[1]);
+      im.rect(1, 1, 14, 2, STRAW[2]);
+      im.rect(1, 1, 14, 1, STRAW[3]);
+    }),
+  ];
+}
+
 /** Every sprite of Sunken Mire's own art. */
 export function sunkenMireSprites(): SpriteDef[] {
   const water = (id: string, source: SpriteDef, rim: number): SpriteDef =>
@@ -938,6 +1064,7 @@ export function sunkenMireSprites(): SpriteDef[] {
     ...mast(),
     ...sights(),
     diveHole(),
+    ...storyProps(),
     stiltPoles(0),
     stiltPoles(1),
     stiltPoles(2),

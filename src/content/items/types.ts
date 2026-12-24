@@ -111,6 +111,8 @@ export interface ItemDef {
     | 'lantern'
     | 'hang'
     | 'bomb'
+    /** The hand bell: creatures nearby lose interest for a while. Never used up (POW-M9-03 part B). */
+    | 'hush'
     /** Steps up on stilts, or down. Never used up (POW-M9-02). */
     | 'stilts'
     /** Clears bad water nearby for a day (POW-M9-02). */

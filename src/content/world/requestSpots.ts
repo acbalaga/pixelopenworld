@@ -13,6 +13,12 @@ import {
 } from '../pois/ironvaleRequestSites';
 import { PAGE_SITES, REQUEST_FIXTURES, REQUEST_VIGILS } from '../pois/requestSites';
 import { SR_REQUEST_FIXTURES, SR_REQUEST_SITES } from '../pois/saltreachRequestSites';
+import {
+  SM_REQUEST_FIXTURES,
+  SM_REQUEST_SITES,
+  SM_SITES,
+  SM_WATER_POSTS,
+} from '../pois/sunkenMireRequestSites';
 import { WW_REQUEST_FIXTURES, WW_REQUEST_SITES } from '../pois/whisperwoodRequestSites';
 import type { FixtureDef } from './fixtures';
 import { IV_TIMETABLE } from './rails/ironvale';
@@ -37,6 +43,15 @@ const KNOWN: ReadonlySet<string> = new Set([
   'fixture.sr_req_pier_song',
   'fixture.iv_req_inn_song',
   'fixture.ww_req_stave',
+  // Sunken Mire: what stands beside the boards, at a camp, or in a room the asker can name.
+  SM_SITES.lamp,
+  SM_SITES.gauge,
+  SM_SITES.stack,
+  SM_SITES.gap,
+  SM_SITES.mark,
+  SM_SITES.records,
+  SM_SITES.gate,
+  ...SM_WATER_POSTS,
 ]);
 
 /** A fixed direction for each thing, so its circle never moves. */
@@ -63,6 +78,7 @@ const SITES: readonly (readonly [string, readonly { kind: string; x: number; y: 
   ['whisperwood', WW_REQUEST_SITES],
   ['saltreach', SR_REQUEST_SITES],
   ['ironvale', IV_REQUEST_SITES],
+  ['sunken_mire', SM_REQUEST_SITES],
 ];
 const BY_KIND: ReadonlyMap<string, RequestSpot> = new Map(
   SITES.flatMap(([region, list]) =>
@@ -74,6 +90,7 @@ const FIXTURES: readonly FixtureDef[] = [
   ...WW_REQUEST_FIXTURES,
   ...SR_REQUEST_FIXTURES,
   ...IV_REQUEST_FIXTURES,
+  ...SM_REQUEST_FIXTURES,
 ];
 const BY_FLAG: ReadonlyMap<string, RequestSpot> = new Map(
   FIXTURES.flatMap((f) => {
@@ -84,6 +101,24 @@ const BY_FLAG: ReadonlyMap<string, RequestSpot> = new Map(
 
 /** The spot of a tablet or carving in the open. Undefined for one in a dungeon. */
 export const spotOfFixture = (kind: string): RequestSpot | undefined => BY_KIND.get(kind);
+
+/** One spot of a fixture that stands in several (a lamp along the Duckwalk), and its tile. */
+export interface SiteSpot extends RequestSpot {
+  /** The true tile, as `x,y`: how a `use` step remembers it. */
+  tile: string;
+}
+const EVERY: ReadonlyMap<string, readonly SiteSpot[]> = (() => {
+  const out = new Map<string, SiteSpot[]>();
+  for (const [region, list] of SITES)
+    for (const s of list) {
+      const tile = `${s.x},${s.y}`;
+      const at = search({ id: s.kind, region, x: s.x, y: s.y });
+      out.set(s.kind, [...(out.get(s.kind) ?? []), { ...at, id: `${s.kind}@${tile}`, tile }]);
+    }
+  return out;
+})();
+/** Every spot of a kind of site, for a step that uses several of them. */
+export const spotsOfFixture = (kind: string): readonly SiteSpot[] => EVERY.get(kind) ?? [];
 
 /** The junction levers of the rail network, for Jory's timetable. */
 const levers = (): RequestSpot[] =>

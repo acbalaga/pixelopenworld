@@ -24,6 +24,8 @@ export const DIVES: readonly DivePair[] = [
   // From the reeds south of the walk toward the lantern reeds, and from there to Halfway House.
   { id: 'reeds', region: 'sunken_mire', a: { x: 201, y: 224 }, b: { x: 234, y: 215 } },
   { id: 'halfway', region: 'sunken_mire', a: { x: 258, y: 279 }, b: { x: 225, y: 301 } },
+  // Through a gap in Stiltwater's own boards, to a dry pocket among the stilts (POW-M9-03 part B).
+  { id: 'lamp_deck', region: 'sunken_mire', a: { x: 138, y: 187 }, b: { x: 131, y: 184 } },
 ];
 
 export const diveKind = (id: string, end: 'a' | 'b'): string => `fixture.dive_${id}_${end}`;

@@ -118,7 +118,7 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Alchemists and sneaks.',
     tone: 'dry, few words, odd humor',
     home: 5,
-    hall: null,
+    hall: 'halfway.hall',
     joinsBy: 'Alchemy or Stealth 25',
     voices: ['dry', 'terse', 'lowercase'],
   },

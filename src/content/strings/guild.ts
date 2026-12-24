@@ -17,6 +17,8 @@ export const GUILD_STRINGS = {
   /** A quality commission turned down what the bag held. */
   refusedQuality: 'The Union takes only work at the quality it asked for.',
   goalClear: 'Bring down {qty} {creature}',
+  /** The Stiltwalkers' night post: `{place}` is the door the next one goes to. */
+  goalPost: 'Leave {qty} {item} on doorsteps after dark, unseen. Next: {place}',
   progress: '{n} of {qty}',
   pay: 'Pays {coin} coin',
   stash: 'Stash',

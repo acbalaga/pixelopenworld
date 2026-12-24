@@ -13,7 +13,7 @@ import { REQUESTS, SPAWNERS } from '../support/content';
  * pass, which was in its zone's list and on no tile. This reads the baked maps, as the game does.
  */
 const WORLD = join(__dirname, '..', '..', 'baked', 'world');
-const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale'];
+const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale', 'sunken_mire'];
 
 /** How many of each creature a region can show in one day, or Infinity where they come back sooner. */
 const supply = Object.fromEntries(

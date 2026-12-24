@@ -945,6 +945,48 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     inn: 'anvilrest.inn',
     halls: { 1: 'oathhold.hall', 2: 'anvilrest.brass_union_hall' },
   },
+  // Sunken Mire (POW-M9-03 part B).
+  sunken_mire: {
+    tier: 5,
+    gather: {
+      'skill.foraging': 'lowlight.boards',
+      'skill.mining': 'peatcut.stacks',
+      'skill.logging': 'peatcut.kiln',
+      'skill.fishing': 'lowlight.jetty',
+    },
+    station: {
+      'fixture.anvil': 'stiltwater.smithy',
+      'fixture.workbench': 'stiltwater.stilt_shop',
+      'fixture.loom': 'stiltwater.tailor',
+      'fixture.alchemy_table': 'stiltwater.apothecary',
+      'fixture.tinker_bench': 'stiltwater.tinker',
+      'fixture.rune_stone': 'stiltwater.rune_house',
+      camp_pot: 'stiltwater.inn',
+      'fixture.oven': 'stiltwater.inn',
+    },
+    fight: [
+      { place: 'lowlight.boards', creature: 'creature.stilt_crane' },
+      { place: 'lowlight.boards', creature: 'creature.snapback' },
+      { place: 'lowlight.jetty', creature: 'creature.murk_eel' },
+      { place: 'peatcut.stacks', creature: 'creature.mire_hound' },
+      { place: 'peatcut.stacks', creature: 'creature.peatman' },
+      { place: 'weir.steps', creature: 'creature.murk_eel' },
+      { place: 'last_posts.planks', creature: 'creature.hexcap' },
+    ],
+    social: [
+      ['stiltwater.lamp_deck', 5],
+      ['stiltwater.inn', 4],
+      ['stiltwater.punt_market', 2],
+    ],
+    trade: 'stiltwater.petra_counter',
+    square: 'stiltwater.lamp_deck',
+    shelter: [
+      ['stiltwater.inn', 6],
+      ['stiltwater.petra_counter', 1],
+    ],
+    inn: 'stiltwater.inn',
+    halls: { 11: 'halfway.hall' },
+  },
 };
 
 /**
@@ -956,6 +998,7 @@ export const HOME_REGIONS: Readonly<Record<number, string>> = {
   2: 'whisperwood',
   3: 'saltreach',
   4: 'ironvale',
+  5: 'sunken_mire',
 };
 
 /**
@@ -969,6 +1012,7 @@ export const LOST_CAMPS: Readonly<
   // The lost travelers' camps (POW-M8-10 part B): each is kept by one hand-tuned Traveler of the
   // region, who spends most of an idle or social stretch there and never roams.
   saltreach: { handle: 'RiverStone', place: 'saltreach.lost_camp', chance: 0.6 },
+  sunken_mire: { handle: 'quietcat', place: 'sunken_mire.lost_camp', chance: 0.6 },
   ironvale: { handle: 'Marrow', place: 'ironvale.lost_camp', chance: 0.6 },
 };
 

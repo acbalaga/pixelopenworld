@@ -381,6 +381,7 @@ const MANUAL_BOOKS: readonly [string, readonly [number, number], readonly string
   ['manual_mend', [40, 41], ['#.#.', '.#.#', '#.#.', '.#.#']],
   ['manual_road_songs', [44, 45], ['.#..', '##..', '####', '###.']],
   ['manual_hide', [1, 2], ['....', '####', '.##.', '....']],
+  ['manual_ambush', [1, 3], ['#..#', '.##.', '..##', '#...']],
   ['manual_hex', [24, 25], ['####', '#..#', '#..#', '####']],
 ];
 

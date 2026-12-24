@@ -594,6 +594,9 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.manual_road_songs.name': 'Road Songs',
   'item.manual_road_songs.desc':
     'Lyrics and a few notes in the margins. Read it to learn Hum of Courage.',
+  'item.manual_ambush.name': 'The Same Step',
+  'item.manual_ambush.desc':
+    'One walk drawn over and over, with a mark where nobody is looking. Read it to learn Ambush.',
   'item.manual_hide.name': 'A Passage Scratched in Stone',
   'item.manual_hide.desc': 'Marks on the wall of a back passage. Read them to learn Hide.',
   'item.scroll_sword_iron.name': 'Recipe: Iron Sword',

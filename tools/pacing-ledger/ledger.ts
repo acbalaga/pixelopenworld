@@ -52,13 +52,18 @@ export function collectItems(): { items: LedgerItem[]; problems: string[] } {
   // A Thread is its region's: the region its first stage raises Renown in.
   for (const t of threadList())
     add(t.id, REQUESTS[`request.${t.stages[0]}`]?.region ?? HOME_REGION, 'threads', t.estMinutes);
-  // Rank 15 Trials. They carry no region: the first map's are Dawnmeadow's. A rank 30 or 50
-  // Trial is its giver's region (POW-M8-03C3).
+  // Rank 15 Trials. They carry no region: the first map's are Dawnmeadow's. A rank 30, 50
+  // or 75 Trial is its giver's region (POW-M8-03C3).
   for (const t of Object.values(TRIALS)) {
     const giver = 'npc' in t.giver ? indexedRegion('npc', t.giver.npc) : undefined;
     if (t.threshold === 15) add(t.id, HOME_REGION, 'trials15', t.estMinutes);
-    else if (t.threshold === 30 || t.threshold === 50)
-      add(t.id, giver ?? HOME_REGION, t.threshold === 30 ? 'trials30' : 'trials50', t.estMinutes);
+    else if (t.threshold !== 100)
+      add(
+        t.id,
+        giver ?? HOME_REGION,
+        t.threshold === 30 ? 'trials30' : t.threshold === 50 ? 'trials50' : 'trials75',
+        t.estMinutes,
+      );
   }
   for (const s of Object.values(SINGULARS)) add(s.id, s.region, 'singulars', s.estMinutes);
   // Dungeons with a region (the sample used by the framework tests has none).

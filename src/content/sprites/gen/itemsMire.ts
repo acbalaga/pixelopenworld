@@ -65,6 +65,70 @@ export const MIRE_ICONS: readonly SpriteDef[] = [
     im.rect(3, 4, 4, 7, LEAF[3]);
     im.rect(5, 10, 6, 11, GOLD[2]);
   }),
+  // POW-M9-03 part B: what the requests hand over, and the hidden quests' rewards.
+  icon('court_rubbing', (im) => {
+    im.rect(1, 2, 10, 10, CREAM[2]);
+    im.rect(1, 2, 10, 2, CREAM[3]);
+    line(im, 5, 2, 5, 10, CREAM[1]);
+    line(im, 3, 8, 3, 4, 0);
+    line(im, 3, 4, 8, 4, 0);
+    line(im, 8, 4, 8, 7, 0);
+    im.set(6, 8, 0);
+  }),
+  icon('night_parcel', (im) => {
+    im.rect(1, 3, 10, 10, WOOD[2]);
+    im.rect(1, 3, 10, 4, WOOD[3]);
+    im.rect(5, 3, 6, 10, CREAM[2]);
+    im.rect(1, 6, 10, 6, CREAM[2]);
+    im.rect(4, 1, 5, 2, CREAM[3]);
+    im.rect(7, 1, 8, 2, CREAM[3]);
+  }),
+  icon('walk_plank', (im) => {
+    for (let k = 0; k < 9; k++) im.rect(k, 9 - k, k + 2, 11 - k, k % 3 === 0 ? DEEP[1] : DEEP[2]);
+    line(im, 1, 9, 9, 1, WOOD[3]);
+    im.set(2, 10, METAL[3]);
+    im.set(9, 3, METAL[3]);
+  }),
+  icon('last_cure', (im) => {
+    im.rect(4, 0, 7, 1, WOOD[2]);
+    im.rect(4, 2, 7, 4, METAL[3]);
+    im.rect(3, 5, 8, 10, ROSE[2]);
+    im.rect(3, 5, 8, 6, GOLD[3]);
+    im.rect(4, 7, 4, 9, 3);
+  }),
+  icon('peat_ring', (im) => {
+    im.rect(3, 3, 8, 4, DEEP[1]);
+    im.rect(2, 4, 3, 9, DEEP[1]);
+    im.rect(8, 4, 9, 9, DEEP[0]);
+    im.rect(3, 9, 8, 10, DEEP[0]);
+    line(im, 4, 3, 7, 3, METAL[3]);
+    im.set(2, 6, METAL[2]);
+  }),
+  icon('hand_bell', (im) => {
+    im.rect(5, 0, 6, 4, WOOD[2]);
+    im.rect(4, 4, 7, 5, GOLD[1]);
+    im.rect(3, 6, 8, 8, GOLD[2]);
+    im.rect(2, 9, 9, 9, GOLD[3]);
+    im.rect(5, 10, 6, 11, METAL[1]);
+    im.set(4, 6, GOLD[3]);
+  }),
+  icon('grey_cloak', (im) => {
+    im.rect(4, 0, 7, 2, STONE[1]);
+    im.rect(3, 2, 8, 6, STONE[2]);
+    im.rect(2, 6, 9, 10, STONE[2]);
+    im.rect(5, 3, 6, 10, STONE[0]);
+    im.rect(2, 10, 9, 11, STONE[1]);
+    im.rect(3, 3, 3, 9, STONE[3]);
+  }),
+  icon('candle_hat', (im) => {
+    im.rect(0, 9, 11, 10, WOOD[1]);
+    im.rect(3, 5, 8, 9, WOOD[2]);
+    im.rect(3, 8, 8, 8, VIOLET[1]);
+    im.rect(5, 2, 6, 4, CREAM[3]);
+    im.set(5, 1, GOLD[3]);
+    im.set(6, 0, FIRE[2]);
+    im.set(6, 1, GOLD[3]);
+  }),
   icon('cloudberry', (im) => {
     im.rect(3, 4, 8, 9, FIRE[2]);
     im.rect(4, 3, 7, 10, FIRE[2]);

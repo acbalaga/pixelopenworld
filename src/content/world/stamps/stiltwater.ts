@@ -131,6 +131,11 @@ function stiltwater(): StampV2 {
       b.object(x, 60, 'tile.rope_h').object(x + 1, 60, 'tile.rope_h');
     }
 
+  // A dry pocket among the stilts, with black water all round it: only a diver comes up in it. And the
+  // request board, by the other boards (POW-M9-03 part B).
+  b.rect(2, 53, 3, 4, Terrain.Slate);
+  b.place('fixture.board_stiltwater', 52, 39);
+
   // Cooper's Row, north-west: smithy, carpentry and stilt shop, tailor, tinker, and the rune house
   // at its quiet end. One lane before all of them.
   deck(4, 11, 42, 15);

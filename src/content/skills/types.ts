@@ -1,4 +1,4 @@
-import type { DayPhase } from '../balance/time';
+import type { DayPhase, Weather } from '../balance/time';
 import type { ElementId } from '../combat/statuses';
 import type { Quality } from '../items/types';
 
@@ -117,6 +117,8 @@ export type TrialObjective =
       onMarketDay?: boolean;
       /** Songs: only counts in hearing of this place, or in a room of this dungeon (POW-M8-26). */
       at?: string;
+      /** Songs: only counts in these kinds of weather (POW-M9-03 part B). */
+      weather?: Weather[];
     }
   | { kind: 'craft'; recipe: string; minQuality: Quality }
   /** Uncover this many 4 by 4 tile blocks of the map (Cartography). */
@@ -128,7 +130,30 @@ export type TrialObjective =
   /** Sell this many crafted goods (any item a recipe makes) to a shop. */
   | { kind: 'sell'; count: number }
   /** Stand at a named place holding the item, in these phases of the day: the item is handed over. */
-  | { kind: 'carry'; item: string; place: string; phases?: DayPhase[] }
+  | {
+      kind: 'carry';
+      item: string;
+      place: string;
+      phases?: DayPhase[];
+      /** Only while nobody near is looking (POW-M9-03 part B, `sim/watchers`). */
+      unseen?: true;
+    }
+  /**
+   * Use a fixture of this kind in `count` different spots (POW-M9-03 part B): a lamp to fill, a
+   * stake to set, a gauge to read. With `takes`, each use spends one of the item, and nothing is
+   * done without it.
+   */
+  | {
+      kind: 'use';
+      fixture: string;
+      count: number;
+      takes?: string;
+      phases?: DayPhase[];
+      /** Only in these kinds of weather. */
+      weather?: Weather[];
+      /** The whole count must fall inside this many ticks from the first. */
+      withinTicks?: number;
+    }
   /** Harvest `distinct` different crops, at least one of them at `minQuality` or better (M6-02). */
   | { kind: 'harvest'; distinct: number; minQuality: Quality }
   /** Collect goods from `kinds` different kinds of animal, each from a pen with an animal at `minHearts` or more (M6-03). */

@@ -63,6 +63,8 @@ export const MIRE = {
     ticksPerTile: 16,
     /** Ticks it stands at each turn. */
     turnTicks: 14,
+    /** How near an avatar must keep, px, to have watched a walker's whole round. */
+    watchPx: 224,
   },
   /** The Sexton: what a blow from ahead does, percent, and the step behind it that puts it to rest. */
   sexton: {

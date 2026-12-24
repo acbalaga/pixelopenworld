@@ -23,9 +23,10 @@ import { REQUEST_VIGILS } from '../../src/content/pois/requestSites';
 import { WW_REQUEST_SITES } from '../../src/content/pois/whisperwoodRequestSites';
 import { SR_REQUEST_SITES } from '../../src/content/pois/saltreachRequestSites';
 import { IV_REQUEST_SITES } from '../../src/content/pois/ironvaleRequestSites';
+import { SM_REQUEST_SITES } from '../../src/content/pois/sunkenMireRequestSites';
 
 /** "Show on map" for every request (POW-M8-30). */
-const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale'];
+const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale', 'sunken_mire'];
 type Baked = Pick<MapContext, 'chunks' | 'landmarks' | 'waystones' | 'grounds'> & {
   reachableBlocks?: MapContext['reachable'];
 };
@@ -194,6 +195,10 @@ describe('where a request goes next', () => {
       ...WW_REQUEST_SITES,
       ...SR_REQUEST_SITES,
       ...IV_REQUEST_SITES,
+      // Several of the Mire's jobs are done at any of a set of like spots: only the lone ones are here.
+      ...SM_REQUEST_SITES.filter(
+        (x) => SM_REQUEST_SITES.filter((y) => y.kind === x.kind).length === 1,
+      ),
     ];
     let circles = 0;
     for (const at of sites) {

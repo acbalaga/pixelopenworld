@@ -66,11 +66,14 @@ export const JOIN_RULES: Readonly<Record<number, JoinRule>> = {
   12: { all: [{ kind: 'trial', skill: 'skill.athletics' }] },
 };
 
-/** A weekly goal: give N of an item to the guild, or bring down N of a creature. */
+/**
+ * A weekly goal: give N of an item to the guild, bring down N of a creature, or (the Stiltwalkers'
+ * night post, POW-M9-03 part B) leave one of an item at each of N doors after dark, unseen.
+ */
 export interface GoalDef {
   id: string;
-  kind: 'give' | 'clear';
-  /** Item id for `give`, creature id for `clear`. */
+  kind: 'give' | 'clear' | 'post';
+  /** Item id for `give` and `post`, creature id for `clear`. */
   thing: string;
   qty: number;
   coin: number;
@@ -165,6 +168,8 @@ export const GOALS: Readonly<Record<number, readonly GoalDef[]>> = {
     give('g10.glowcap', 'item.glowcap', 4, 40),
   ],
   11: [
+    // Their duty: the night post.
+    { id: 'g11.post', kind: 'post', thing: 'item.antidote', qty: 4, coin: 120 },
     give('g11.dew', 'item.dew_vial', 8, 40),
     give('g11.nightshade', 'item.nightshade', 4, 50),
     clear('g11.leeches', 'creature.marsh_leech', 8, 40),
@@ -175,6 +180,16 @@ export const GOALS: Readonly<Record<number, readonly GoalDef[]>> = {
     give('g12.ash', 'item.ash_log', 10, 35),
   ],
 };
+
+/** The night post's doors, in the order of the round. The next is the count already left, from the week. */
+export const POST_DOORS: readonly string[] = [
+  'stiltwater.home_4',
+  'stiltwater.home_6',
+  'lowlight.fishers_house',
+  'stiltwater.home_8',
+  'peatcut.warm_hut',
+  'stiltwater.home_1',
+];
 
 export const GUILD = {
   /** Goals a guild posts each real week. */

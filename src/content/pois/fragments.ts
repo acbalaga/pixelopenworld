@@ -118,3 +118,25 @@ export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('iv_f17', 177, 80), // the frozen supply cart
   open('iv_f18', 229, 226), // the rail turntable's pit
 ];
+
+/**
+ * Sunken Mire's lore fragment slots (POW-M9-03 part B, regions/05-sunken-mire section 13): SM-F01 to
+ * SM-F14, empty markers like the other regions'. SM-F11 to SM-F14 stand in the rooms of its four
+ * dungeons (the region spec places them); the rest stand in the open, beside a place of interest.
+ */
+export const SM_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('sm_f01', 98, 60), // the straight ruins, by the north rows
+  open('sm_f02', 236, 48), // the alder look-out
+  open('sm_f03', 300, 108), // the leaning shrine
+  open('sm_f04', 78, 235), // the floating stones
+  open('sm_f05', 64, 114), // the sealed shaft
+  open('sm_f06', 295, 146), // the chapel roof
+  open('sm_f07', 349, 102), // the broken arch
+  open('sm_f08', 38, 337), // the last plank
+  open('sm_f09', 48, 216), // the cutting south of Peatcut
+  open('sm_f10', 304, 262), // the shrine in the reeds
+  inside('sm_f11', 'dungeon.the_still'),
+  inside('sm_f12', 'dungeon.bog_court'),
+  inside('sm_f13', 'dungeon.quiet_rows'),
+  inside('sm_f14', 'dungeon.the_weir'),
+];

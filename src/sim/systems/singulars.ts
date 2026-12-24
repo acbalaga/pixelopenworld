@@ -106,6 +106,10 @@ function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
             tile: { x: e.x, y: e.y },
           }
         : null;
+    case 'roundWatched':
+      return e.who === who
+        ? { kind: 'roundWatched', subject: e.kind, item: null, place: null, spot: null }
+        : null;
     case 'tameFed':
     case 'tamed':
     case 'tameFailed':

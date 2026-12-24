@@ -23,6 +23,32 @@ const MIRE: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'Small Bell',
     'Green all over but for the clapper. It hums a little on its own.',
   ],
+  'item.court_rubbing': [
+    'Folded Rubbing',
+    'Charcoal on good paper, folded small. Somebody pressed very hard on the last stroke.',
+  ],
+  'item.night_parcel': ['Small Parcel', 'Brown paper, no name on it. It smells of clean linen.'],
+  'item.walk_plank': ['Walk Plank', 'Bog oak, cut to a stride and a bit. Col has numbered it.'],
+  'item.last_cure': [
+    'One Dose',
+    'A thimble of something the color of early morning. There is no more.',
+  ],
+  'item.peat_ring': [
+    'Peat-Black Ring',
+    'Silver, under the black. There are letters on the inside.',
+  ],
+  'item.hand_bell': [
+    'Hand Bell',
+    'A small sound with a long tail. Creatures nearby forget what they were doing.',
+  ],
+  'item.grey_cloak': [
+    'Grey Cloak',
+    'Folded with perfectly square corners. It makes no sound at all.',
+  ],
+  'item.candle_hat': [
+    'Candle Hat',
+    'One small light lives on the brim. It seems to have chosen you.',
+  ],
   'item.candlefly': ['Candlefly', 'It goes on glowing in your hand. It does not seem to mind.'],
   'item.candlefly_jar': [
     'Jar of Candleflies',

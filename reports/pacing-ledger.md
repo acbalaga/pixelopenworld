@@ -4,7 +4,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 
 ## dawnmeadow
 
-**1574 of 1193 minutes** (132%, 26.2 h of 19.9 h). Floor 1224. Budget enforced: yes.
+**1574 of 1193 minutes** (132%, 26.2 h of 19.9 h). Floor 1574. Budget enforced: yes.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -16,12 +16,13 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Rank 15 Trials | 35 | 32 | 545 | 192 | 284% |
 | Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
 
 ## whisperwood
 
-**1305 of 1171 minutes** (111%, 21.8 h of 19.5 h). Floor 1035. Budget enforced: not yet.
+**1305 of 1171 minutes** (111%, 21.8 h of 19.5 h). Floor 1305. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -33,12 +34,13 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 30 Trials | 12 | 12 | 120 | 120 | 100% |
 | Rank 50 Trials | 12 | 3 | 180 | 45 | 400% |
+| Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
 
 ## saltreach
 
-**1326 of 1143 minutes** (116%, 22.1 h of 19.1 h). Floor 1176. Budget enforced: not yet.
+**1326 of 1143 minutes** (116%, 22.1 h of 19.1 h). Floor 1326. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -50,6 +52,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 30 Trials | 12 | 12 | 123 | 120 | 102% |
 | Rank 50 Trials | 12 | 2 | 190 | 30 | 633% |
+| Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 3 | 3 | 115 | 90 | 128% |
 | Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
 
@@ -70,7 +73,7 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## ironvale
 
-**1301 of 1177 minutes** (111%, 21.7 h of 19.6 h). Floor 652. Budget enforced: not yet.
+**1301 of 1177 minutes** (111%, 21.7 h of 19.6 h). Floor 1301. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -82,6 +85,25 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 30 Trials | 11 | 11 | 135 | 110 | 123% |
 | Rank 50 Trials | 11 | 3 | 180 | 45 | 400% |
+| Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 3 | 3 | 100 | 90 | 111% |
+| Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
+
+## sunken_mire
+
+**1175 of 1191 minutes** (99%, 19.6 h of 19.9 h). Floor unset. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 4 | 4 | 145 | 135 | 107% |
+| Mini-dungeons | 12 | 12 | 80 | 96 | 83% |
+| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Requests | 25 | 25 | 275 | 255 | 108% |
+| Threads | 5 | 5 | 225 | 225 | 100% |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 75 Trials | 9 | 9 | 180 | 180 | 100% |
+| Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
 

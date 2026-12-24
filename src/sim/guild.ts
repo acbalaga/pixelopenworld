@@ -1,16 +1,27 @@
-import { GOALS, GUILD, JOIN_RULES, type GoalDef, type JoinCond } from '../content/balance/guilds';
+import {
+  GOALS,
+  GUILD,
+  JOIN_RULES,
+  POST_DOORS,
+  type GoalDef,
+  type JoinCond,
+} from '../content/balance/guilds';
+import { indexedRegion } from '../content/regionIndex';
 import { GUILDS } from '../content/travelers/guilds';
 import { FIXTURES } from '../content/world/fixtures';
 import { FLAG, MEMORY_KINDS } from '../content/travelers/types';
-import { getComp, type EntityId } from './kernel/entities';
+import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { addStack, countItem, give, removeItem } from './items';
 import { earnCoin } from './ledger';
+import { currentRegion } from './region';
 import { renownIn } from './renown';
 import type { ItemStack, SimState } from './state';
 import { contextTarget } from './systems/interact';
+import { dayPhase } from './time';
 import { hash01 } from './travelers/dice';
 import { dayIndexOf, localMinute } from './travelers/schedule';
+import { atPlace, watcherOf } from './watchers';
 
 /**
  * Guilds (POW-M5-08, design/12 section 7). The player belongs to at most one guild. Joining needs
@@ -247,6 +258,30 @@ export function guildCommand(
   else if (c.op === 'claim' && c.goal !== undefined) claimGoal(state, who, c.goal);
 }
 
+/** The door the night post goes to next, with `left` parcels left this week. */
+export const postDoor = (week: number, left: number): string =>
+  POST_DOORS[(((week * 2 + left) % POST_DOORS.length) + POST_DOORS.length) % POST_DOORS.length]!;
+
+/** The night post (POW-M9-03 part B): a parcel on the next door's step after dark, with nobody looking. */
+function nightPost(state: SimState, goals: readonly GoalDef[]): void {
+  if (state.worldTick % 15 !== 0) return;
+  const i = goals.findIndex((d) => d.kind === 'post');
+  const def = goals[i];
+  const g = state.guild;
+  const left = g.progress[i] ?? 0;
+  if (!def || left >= def.qty || !['dusk', 'night'].includes(dayPhase(state.worldTick))) return;
+  const door = postDoor(g.week, left);
+  if (indexedRegion('place', door) !== currentRegion(state)) return;
+  for (const who of query(state.entities, 'avatar', 'inventory')) {
+    const inv = getComp(state.entities, who, 'inventory');
+    if (!inv || countItem(inv, def.thing) < 1 || !atPlace(state, who, door)) continue;
+    if (watcherOf(state, who) !== null || !removeItem(inv, def.thing, 1)) continue;
+    g.progress[i] = left + 1;
+    emit(state.events, { type: 'guildContributed', goal: def.id, qty: 1 });
+    return;
+  }
+}
+
 /**
  * Once a tick: keeps the week's goals current and counts kills toward `clear` goals. A goal counts
  * only kills by the player's own hand.
@@ -258,6 +293,7 @@ export function guildSystem(state: SimState): void {
   if (week >= 0 && week !== g.week) freshWeek(g, week);
   if (g.week < 0) return;
   const goals = goalsFor(state.seed, g.id, g.week);
+  nightPost(state, goals);
   for (const e of state.events.list) {
     if (e.type !== 'killed' || !getComp(state.entities, e.src, 'avatar')) continue;
     goals.forEach((def, i) => {

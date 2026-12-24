@@ -25,6 +25,9 @@ const GADGET = {
   smokeTicks: 90,
   bellRadius: 64,
   bellMaxTier: 1,
+  /** The hand bell's hearing, px, and ticks between rings. */
+  hushRadius: 96,
+  hushRestTicks: 900,
   gritTicks: 30,
   gritRange: 80,
   repairPct: 30,
@@ -122,6 +125,24 @@ function throwBomb(state: SimState, who: EntityId, kind: NonNullable<ItemDef['bo
   return true;
 }
 
+/**
+ * The hand bell (POW-M9-03 part B, The Bell Below): creatures in hearing lose track of the ringer, as
+ * in smoke. A great foe pays it no mind. It rests between rings, and is never used up.
+ */
+function hush(state: SimState, who: EntityId, item: string): boolean {
+  const me = centerPx(state, who);
+  if (!me) return false;
+  if (state.tick < (state.bellRest ?? 0)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
+    return true;
+  }
+  state.bellRest = state.tick + GADGET.hushRestTicks;
+  for (const id of foesNear(state, who, me, GADGET.hushRadius))
+    if (!isGreatFoe(state, id)) loseTrack(state, id);
+  emit(state.events, { type: 'gadgetUsed', who, item, gadget: 'hush' });
+  return true;
+}
+
 /** Uses a gadget from a bag slot. Returns false, using nothing, if it is not one or cannot be used now. */
 export function useGadget(state: SimState, who: EntityId, slot: number): boolean {
   const inv = getComp(state.entities, who, 'inventory');
@@ -140,6 +161,7 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   if (kind === 'hang') return hangLantern(state, who, slot);
   // Stilts go up and down and are never used up (POW-M9-02).
   if (kind === 'stilts') return useStilts(state, who);
+  if (kind === 'hush') return hush(state, who, stack.item);
 
   if (kind === 'cleanse') {
     if (!cleansePool(state, who)) return false;

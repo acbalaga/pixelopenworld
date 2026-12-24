@@ -24,6 +24,7 @@ import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
 import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { pointsOf } from '../skills';
+import { onStilts } from '../stilts';
 import { ITEMS } from '../../content/items';
 
 const TILE = 16;
@@ -515,7 +516,8 @@ function vigils(state: SimState): void {
         const m = minuteOfDay(state.worldTick);
         if (m < s.minutes[0] || m >= s.minutes[1]) continue;
       }
-      if (s.weather === 'clear' && currentWeather(state) !== 'clear') continue;
+      if (s.weather && currentWeather(state) !== s.weather) continue;
+      if (s.stilts && !onStilts(state, a)) continue;
       if (s.tide === 'lowest' && !isLowestTide(state.worldTick)) continue;
       const give = (flag: string): void => {
         if (flags.includes(flag)) return;

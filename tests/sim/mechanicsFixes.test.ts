@@ -86,7 +86,8 @@ describe('a school Trial can be passed with its own spells', () => {
     if (!sk.offered.includes(trial)) sk.offered.push(trial);
     const f = r.s.entities.comps.fighter[r.me]!;
     f.slots[1] = technique;
-    for (let i = 0; i < 1500 && up(r, id); i++) {
+    // A tier 5 creature takes a new character's spells several hundred casts.
+    for (let i = 0; i < 9000 && up(r, id); i++) {
       const p = r.s.entities.comps.pools[r.me]!;
       p.foc = p.focMax;
       p.hp = p.hpMax;
