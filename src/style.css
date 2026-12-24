@@ -2198,6 +2198,8 @@ body {
   border: 0;
   border-left: 2px solid var(--ui-name);
   border-radius: 0;
+  /* The layer over the game lets presses through to it; this line takes its own. */
+  pointer-events: auto;
   cursor: pointer;
   touch-action: manipulation;
 }
