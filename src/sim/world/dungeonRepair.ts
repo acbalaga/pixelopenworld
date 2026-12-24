@@ -18,6 +18,7 @@ import { countItem } from '../items';
 import { destroy, getComp, query, type EntityId } from '../kernel/entities';
 import { SUBPX, px, type Vec } from '../kernel/fixed';
 import { currentRegion } from '../region';
+import { arriveAt } from '../doorstep';
 import type { Fixture, SimState } from '../state';
 import { chunkKeyOfTile, objectKey, pristine, tileOf, type ObjectDelta } from './deltas';
 import { CHUNK_TILES } from './chunk';
@@ -281,6 +282,7 @@ function moveOut(state: SimState, l: Layout, stale: ReadonlySet<string>): void {
     else {
       p.x = room.landing.x;
       p.y = room.landing.y;
+      arriveAt(state, id, true);
     }
   }
   // A rest point someone wakes at may have moved too.

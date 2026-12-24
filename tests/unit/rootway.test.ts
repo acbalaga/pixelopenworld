@@ -152,6 +152,8 @@ describe('scripted clears through the portals', () => {
   const take = (s: SimState, me: number, room: string, at: { x: number; y: number }): void => {
     const t = regionTile(room, at);
     s.entities.comps.pos[me] = { x: px(t.x * 16 + 8), y: px(t.y * 16 + 16 - 8 + 8) };
+    // No door is still shut behind it (POW-M8-32).
+    s.doorsteps = undefined;
     run(s, me);
   };
 

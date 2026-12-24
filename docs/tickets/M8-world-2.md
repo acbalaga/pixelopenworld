@@ -911,3 +911,31 @@ Out of scope: iron axes for ash trees, new marks for the open-world secrets (own
 Save: none. The open page of each tab is a device setting.
 
 Acceptance: a test that bare hands get nothing from any mining spot and that a new character can earn a pick. A test that no dungeon, mine or house room is on the map unless Whole map is on. A test that every request and Trial leads to a place, a region or "anywhere", and that only the steps done with the asker end there. A test that every control in the Menu has a name and every icon alone has a tooltip, and a browser check that each is at least 44 px on every page. `npm run verify` passes.
+
+### POW-M8-32 Third playtest of Dec 24: doors that take you through once
+
+Size: M Depends: POW-M8-10, POW-M8-31 (owner playtest 2026-12-24 09:40 UTC: "if I move slightly I move to and from different locations. Can you fix the waypoints of going to and from the dungeons, making sure there is no looping animations of going in and out? Check all the waypoints and dungeons for this") Status: READY
+Refs: design/02 (Travel, Dungeons), design/regions/01 section 7, `src/sim/doorstep.ts`, `src/sim/systems/fixtures.ts`, `src/sim/systems/lift.ts`, `src/content/world/dungeons/west.ts`
+
+Goal: every way on in the world carries the player through once, and leaves them there.
+
+Faults found first:
+
+- A doorway works within 10 px of its middle, sets the avatar down 16 to 24 px from the way back, and worked again on the next tick. Three taps of the stick sent the avatar back through 636 of the world's 675 ways. A stick held on in the same direction went round and round through 96 of them, up to eight times a second.
+- The yard where Dawnmeadow's three west routes meet had six ways in 14 by 5 tiles, three of them in the open with nothing drawn.
+- The view blended the two ends of a passage as if the avatar had walked between them, so it swept across the map and faded in once for each room on the way.
+- A crossing whose far region could not load (no network) stayed dead until the game was restarted.
+- Whisperwood's landmark markers sat behind the Health bars on a phone with a notch.
+
+Scope:
+
+- After any arrival (a door, a ladder, a lift, a crossing, a Waystone, waking after a fall, a load) the ways close by are shut to the avatar and stop it like a wall. They open once it has walked 44 px clear, or when the stick, let go or turned round since, is held against one for 0.4 seconds. So a nudge or a held stick never goes back, and nobody is ever kept in.
+- The west yard: the three ways in are arches in the north wall, each at the head of its own road, ten tiles from the gap it leads to.
+- One cut and one fade for each passage.
+- Landmark markers start below the bars and inside the phone's safe area.
+
+Out of scope: creature numbers in Whisperwood, the look of the Root Walk's planks and the chat's hide button (owner, 2026-12-24: neither is the block).
+
+Save: none. A load starts at the door it was saved by, with that door shut behind it.
+
+Acceptance: a test that walks into every way of every region from every side, taps the stick all eight ways and then holds it, and is never sent back. A test that turning round goes back by every two way door. A test of the three routes from Dawnmeadow to Whisperwood and home. A new door is in these tests as soon as a region places it. `npm run verify` passes.

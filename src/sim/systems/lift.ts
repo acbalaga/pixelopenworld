@@ -6,11 +6,11 @@
  * on a ride resumes in the cage at the end it left, and the ride starts again.
  */
 import { MINES_BALANCE as B } from '../../content/balance/mines';
-import { WORLD_TUNABLES as W } from '../../content/balance/world';
 import { FIXTURES } from '../../content/world/fixtures';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
-import { px, SUBPX } from '../kernel/fixed';
+import { px } from '../kernel/fixed';
+import { arriveAt, loadedIn, stepsInto } from '../doorstep';
 import type { SimState } from '../state';
 import { movedRooms, portalTarget, roomOfPos } from './fixtures';
 import { fixtureOfKind, setCage, type LiftState } from './liftCage';
@@ -45,11 +45,10 @@ export function liftSystem(state: SimState): void {
     for (const who of query(state.entities, 'avatar', 'pos')) {
       const q = getComp(state.entities, who, 'pos');
       if (!q || getComp(state.entities, who, 'fighter')?.state === 'dead') continue;
-      if (
-        Math.abs(q.x - p.x) / SUBPX > W.portalRadius ||
-        Math.abs(q.y - (p.y - px(TILE / 2))) / SUBPX > W.portalRadius
-      )
-        continue;
+      // Just set down here: the cage stays shut until they walk clear or mean it (POW-M8-32).
+      // One saved on a ride is in it already, and rides on.
+      const middle = { x: p.x, y: p.y - px(TILE / 2) };
+      if (!loadedIn(state, who, middle) && !stepsInto(state, who, middle)) continue;
       (state.lift ??= {}).ride = {
         who,
         from: f.kind,
@@ -88,6 +87,7 @@ function ride(state: SimState, lift: LiftState): void {
   const from = roomOfPos(state, q.x, q.y);
   q.x = dest.x + px(off[0]);
   q.y = dest.y - px(TILE / 2) + px(off[1]);
+  arriveAt(state, r.who);
   setCage(state, r.from, false);
   if (!setCage(state, r.to, true)) lift.arrived = r.to;
   lift.ride = undefined;

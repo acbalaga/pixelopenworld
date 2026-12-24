@@ -67,19 +67,19 @@ export const CROSSINGS: readonly Crossing[] = [
   // The Fernside climb's landing and Whisperwood's A1, the Fern ledge.
   ...pair(
     'climb',
-    { region: 'dawnmeadow', x: 10, y: 157, land: { x: 10, y: 155 } },
+    { region: 'dawnmeadow', x: 10, y: 157, land: { x: 10, y: 153 } },
     { region: 'whisperwood', x: 349, y: 112, land: { x: 346, y: 112 } },
   ),
   // Thornwall Pass's landing (after the Hedge Warden) and A2, the end of the Thornwall road.
   ...pair(
     'pass',
-    { region: 'dawnmeadow', x: 14, y: 157, land: { x: 14, y: 155 } },
+    { region: 'dawnmeadow', x: 14, y: 157, land: { x: 14, y: 153 } },
     { region: 'whisperwood', x: 382, y: 144, land: { x: 380, y: 144 } },
   ),
   // The badger tunnels' landing and A3, the tunnels' mouth.
   ...pair(
     'tunnels',
-    { region: 'dawnmeadow', x: 6, y: 157, land: { x: 6, y: 155 } },
+    { region: 'dawnmeadow', x: 6, y: 157, land: { x: 6, y: 153 } },
     { region: 'whisperwood', x: 382, y: 208, land: { x: 380, y: 208 } },
   ),
   // The Wyrmstair's top: the landing yard past it opens when Old Coil falls. Ironvale's A1.

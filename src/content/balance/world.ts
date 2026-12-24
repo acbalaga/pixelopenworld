@@ -2,6 +2,10 @@
 export const WORLD_TUNABLES = {
   /** An avatar whose center is this close to a portal's tile center takes it. */
   portalRadius: 10,
+  /** After an arrival, doors nearby stay shut until the avatar is this far (px) from where it was set down (POW-M8-32). */
+  doorClearPx: 44,
+  /** Or until the stick, let go or turned round since, is held against the doorway this many ticks in a row. */
+  doorPushTicks: 12,
   /** An avatar or block whose center is this close to a plate's center presses it. */
   plateRadius: 7,
   /** A push moves a block one tile. */

@@ -1,5 +1,5 @@
 import type { Compartment } from '../content/furniture/pieces';
-import { createStore, destroy, spawn, setComp, type EntityStore } from './kernel/entities';
+import { createStore, destroy, query, spawn, setComp, type EntityStore } from './kernel/entities';
 import { createEventQueue, type EventQueue } from './kernel/events';
 import { createStreams, int, type RngStreams } from './kernel/rng';
 import { px, type Direction, type Vec } from './kernel/fixed';
@@ -34,6 +34,7 @@ import type { HungLantern } from './lanterns';
 import { hasBoats, newBoats, normalBoats, type BoatState } from './boatState';
 import { railResume } from './railRide';
 import { moorBoats } from './boatMoor';
+import { arriveAt } from './doorstep';
 import { newCalendar, type CalendarState, type WorldEventsState } from './worldEvents';
 import { newFarm, normalFarm, type FarmState } from './farmState';
 import { newHusbandry, normalHusbandry, type HusbandryState } from './penState';
@@ -773,6 +774,8 @@ export interface SimState {
         boat?: { tier: import('../content/balance/boats').BoatTierId; berth: string };
       }
     | undefined;
+  /** Transient: where each avatar last arrived, while the doors there stay shut (POW-M8-32). A load starts one. */
+  doorsteps?: Record<number, import('./doorstep').Doorstep> | undefined;
   /** Fog, notes and rumors (M4-06). Saved. */
   map: MapState;
   /** The 240 Travelers' lives (M5-02). Saved as a compact binary section. Identity is derived from `seed`. */
@@ -1210,6 +1213,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
   };
   // A player saved aboard wakes at the home dock with the boat (POW-M8-05 part B).
   if (out.boats.aboard !== null) moorBoats(out);
+  // One saved in or by a doorway stays on the side they were on (POW-M8-32).
+  for (const who of query(out.entities, 'avatar', 'pos')) arriveAt(out, who, true);
   return out;
 }
 

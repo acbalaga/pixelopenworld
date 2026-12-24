@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "dawnmeadow",
-  "hash": "e3769f88421a3430",
+  "hash": "116d27d0c57bd16d",
   "seed": 20260101,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 26,
   "reachableBlocks": {
-    "count": 6317,
+    "count": 6326,
     "fog": {
       "8,3": "ffffffffffff9fff",
       "8,4": "ffffffffffffffff",
@@ -110,7 +110,7 @@
       "11,4": "0303ffffffffffff",
       "11,8": "0f0f030300000000",
       "10,9": "0303030303030000",
-      "0,4": "f3f3fffffff1f1f1",
+      "0,4": "f3f3ffffffffffff",
       "2,3": "fcfcffff3f3f3f3f",
       "7,0": "0000000000003030",
       "8,10": "ffffffffffff3f3f",
@@ -424,7 +424,7 @@
       "file": "chunk-0-4.bin",
       "cx": 0,
       "cy": 4,
-      "hash": "ff7dfca82f6c4fd0"
+      "hash": "cead5f9aee134398"
     },
     {
       "file": "chunk-1-4.bin",

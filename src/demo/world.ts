@@ -215,6 +215,7 @@ import { singularBanner } from '../ui/menu/singularModel';
 import { MAP_STRINGS } from '../content/strings/map';
 import { acrossBlock, travelBlock } from '../sim/systems/waystones';
 import { HUB_STONES, WAYSTONES } from '../content/world/waystones';
+import { arriveAt as startDoorstep } from '../sim/doorstep';
 import { crossRegion, placeOf } from '../sim/regionCross';
 import {
   clearRegionRetry,
@@ -289,6 +290,7 @@ import { DollFactory } from '../render/dollSprite';
 import type { DevOverlay } from '../dev/overlay';
 import { Canvas2DRenderer, Layer } from '../render/renderer';
 import { edgeMarkers, type LandmarkBox } from '../render/edgeMarkers';
+import { isJump } from '../render/interp';
 import { FOG_RING_BOX, MARKER_PX, fogRingStones } from '../content/sprites/gen/landmarks';
 import { readSafeInsets, watchViewport } from '../render/viewport';
 import { createAvatar } from '../sim/avatar';
@@ -1146,7 +1148,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     }
   };
   /** Markers at the screen edge for landmarks off screen within range. */
-  const drawLandmarkMarkers = (cx: number, cy: number, ax: number, ay: number): void => {
+  const drawLandmarkMarkers = (
+    cx: number,
+    cy: number,
+    ax: number,
+    ay: number,
+    safe: { y: number; h: number },
+  ): void => {
     if (landmarkBoxes.length === 0) return;
     const L = LANDMARK_BALANCE;
     const marks = edgeMarkers(
@@ -1158,8 +1166,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         max: L.markersShown,
         size: MARKER_PX,
         inset: L.markerInsetPx,
-        top: L.markerTopPx,
-        bottom: L.markerBottomPx,
+        // Below the bars and the status row, and inside the phone's own safe area (POW-M8-32).
+        top: safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + L.markerInsetPx,
+        bottom: renderer.height - safe.y - safe.h + L.markerBottomPx,
       },
     );
     for (const m of marks)
@@ -2090,6 +2099,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       console.error(`region content did not load: ${missing.join(', ')}`);
       root.querySelector('.pow-travel')?.remove();
       crossingOut = false;
+      // The way is there to try again, once they have stepped off it (POW-M8-32).
+      state.crossing = undefined;
+      startDoorstep(state, who);
       return;
     }
     demoteAll(state);
@@ -3396,6 +3408,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             if (h !== null) vibrate(h, settings.get().haptics);
           }
         }
+        // A door, a lift or a trip sets the avatar down somewhere else in one tick. Blending the two
+        // places swept the view across the map between them, through the rooms on the way, and each
+        // of those faded in anew (POW-M8-32). The view cuts there under a single fade instead.
+        if (!fly && isJump(prev, apos)) {
+          prev = { x: apos.x, y: apos.y };
+          camera.snap();
+          fadeAt = performance.now();
+        }
         // The board redraws when what it shows changes, such as the bag (POW-M4-22A).
         board.update();
         meter?.tickEnd(performance.now());
@@ -3692,7 +3712,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const gx = camera.x + shake.x;
           const gy = camera.y + shake.y;
           drawLandmarks(pxX, pxY - 8);
-          drawLandmarkMarkers(gx, gy, pxX, pxY);
+          drawLandmarkMarkers(gx, gy, pxX, pxY, vp.current.safe);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
           if (sky2.multiply)

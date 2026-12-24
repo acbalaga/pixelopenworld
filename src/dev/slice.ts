@@ -480,6 +480,8 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       if (!pos) return;
       pos.x = (tx * TILE + TILE / 2) * 256;
       pos.y = (ty * TILE + TILE - 2) * 256;
+      // Put down as if they had walked there: no door is still shut behind them (POW-M8-32).
+      state.doorsteps = undefined;
     },
     workHours(hours) {
       const span = Math.round(hours * AUTOMATION.hourTicks);
