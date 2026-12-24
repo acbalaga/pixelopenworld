@@ -14,7 +14,8 @@ export const collisionOfCell: CollisionOf = (cell) => {
   if (
     cell.ground === Terrain.Water ||
     cell.ground === Terrain.Sea ||
-    cell.ground === Terrain.Spring
+    cell.ground === Terrain.Spring ||
+    cell.ground === Terrain.BlackWater
   )
     return Solid.Water;
   if (cell.object) {

@@ -1,6 +1,6 @@
 import type { BossDef } from '../../creatures/bosses/types';
 import type { CreatureDef, SpawnerDef } from '../../creatures/types';
-import { coin, drop, make } from './creatures';
+import { coin, drop, make } from '../../creatures/make';
 
 /**
  * Ironvale's dungeon bosses (POW-M8-08 part B1, regions/04-ironvale section 8).

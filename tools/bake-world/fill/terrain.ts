@@ -1,11 +1,35 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
-import { FILL_BIOMES, CLIFF_TILES } from '../../../src/content/world/fill';
+import { FILL_BIOMES, CLIFF_TILES, type FillBiome } from '../../../src/content/world/fill';
 import { Terrain, tilesetId } from '../../../src/content/world/tileset';
 import { BakeError } from '../../../src/sim/world/bakeError';
 import { Grid, Protect } from '../grid';
+import { roll } from '../rng';
 
 /** Cells are 8 x 8 tiles. */
 export const MASK_CELL = 8;
+
+const POOL = { salt: 41, fine: 42, scale: 11 } as const;
+
+/** One octave of smooth noise, 0 to 1: rolls on a lattice `s` tiles apart, eased between. */
+function octave(seed: number, x: number, y: number, s: number, salt: number): number {
+  const ix = Math.floor(x / s);
+  const iy = Math.floor(y / s);
+  const ease = (t: number): number => t * t * (3 - 2 * t);
+  const fx = ease(x / s - ix);
+  const fy = ease(y / s - iy);
+  const at = (dx: number, dy: number): number => roll(seed, ix + dx, iy + dy, salt);
+  const top = at(0, 0) * (1 - fx) + at(1, 0) * fx;
+  const low = at(0, 1) * (1 - fx) + at(1, 1) * fx;
+  return top * (1 - fy) + low * fy;
+}
+
+/** The field a biome's pools are cut from, 0 to 1: broad pools with a ragged edge. */
+export function poolField(seed: number, x: number, y: number): number {
+  return (
+    octave(seed, x, y, POOL.scale, POOL.salt) * 0.8 +
+    octave(seed, x, y, POOL.scale / 3, POOL.fine) * 0.2
+  );
+}
 
 /** Checks a mask grid has the size the region asks for. Names the first bad row. */
 function checkMask(
@@ -25,6 +49,32 @@ function checkMask(
         y,
       });
   });
+}
+
+/** The mask cell a tile takes its biome from: its own, or a neighbor's where the region's edges wander. */
+export function biomeAt(spec: RegionSpec, x: number, y: number): string {
+  const cell = (tx: number, ty: number): string =>
+    spec.biomes[Math.floor(ty / MASK_CELL)]?.[Math.floor(tx / MASK_CELL)] ?? '';
+  const own = cell(x, y);
+  const w = spec.wander;
+  if (!w) return own;
+  const level = (tx: number, ty: number): string =>
+    spec.elevation[Math.floor(ty / MASK_CELL)]?.[Math.floor(tx / MASK_CELL)] ?? '';
+  const shift = (salt: number): number =>
+    Math.round((octave(spec.seed, x, y, 7, salt) - 0.5) * 2 * w);
+  const [tx, ty] = [x + shift(51), y + shift(52)];
+  const other = cell(tx, ty);
+  const wall = (ch: string): boolean => FILL_BIOMES[spec.biomeLegend[ch] ?? '']?.wall === true;
+  return other === '' || wall(own) || wall(other) || level(tx, ty) !== level(x, y) ? own : other;
+}
+
+/** The biome's ground at a tile: its own, or the pool the field puts there. */
+function wetGround(seed: number, x: number, y: number, biome: FillBiome): number {
+  if (!biome.pools) return biome.ground;
+  const v = poolField(seed, x, y);
+  let ground = biome.ground;
+  for (const p of biome.pools) if (v >= p.above) ground = p.ground;
+  return ground;
 }
 
 /** Ground from the biome mask, and the elevation band of every tile. Cells under a stamp keep the stamp's ground. */
@@ -61,7 +111,12 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
             g.ground[i] =
               biome.ground === Terrain.Sea && shallowsCell === '1'
                 ? Terrain.Shallows
-                : biome.ground;
+                : wetGround(
+                    spec.seed,
+                    x,
+                    y,
+                    FILL_BIOMES[spec.biomeLegend[biomeAt(spec, x, y)] as string] ?? biome,
+                  );
         }
     }
   }

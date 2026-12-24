@@ -96,6 +96,11 @@ export class ChunkRenderer {
   show = { ground: true, objects: true, overhead: true };
   /** A storm is over the region: whitecaps draw over the sea and the surf is heavier. */
   storm = false;
+  /**
+   * Sunken Mire's moving water (POW-M9-02): what lies over a tile now that the ground does not show.
+   * Bad water over low ground after dark, or clean water where a cleanser holds a pool.
+   */
+  mire: ((tx: number, ty: number) => 'murk' | 'clean' | null) | null = null;
   private whitecaps: number[] = [];
   /** Storybook ground (D38): shaded banks, grass over stone, and sun patches. */
   private bank: number[] = [];
@@ -430,6 +435,53 @@ export class ChunkRenderer {
     return false;
   }
 
+  /** Bad water creeping over low ground after dark, and pools held clean (POW-M9-02). */
+  private drawMire(
+    r: Renderer,
+    camX: number,
+    camY: number,
+    viewW: number,
+    viewH: number,
+    phase: number,
+  ): void {
+    const at = this.mire;
+    if (!at) return;
+    const infos = {
+      murk: this.terrainInfo[Terrain.Murk],
+      clean: this.terrainInfo[Terrain.Wade],
+    };
+    const ty1 = Math.floor((camY + viewH - 1) / TILE_PX);
+    const tx1 = Math.floor((camX + viewW - 1) / TILE_PX);
+    for (let ty = Math.floor(camY / TILE_PX); ty <= ty1; ty++)
+      for (let tx = Math.floor(camX / TILE_PX); tx <= tx1; tx++) {
+        const kind = at(tx, ty);
+        const info = kind ? infos[kind] : undefined;
+        const set = info?.overlay ? this.blob.get(info.key) : undefined;
+        if (!kind || !info || !set) continue;
+        const own = kind === 'murk' ? Terrain.Murk : Terrain.Wade;
+        const same = (dx: number, dy: number): boolean =>
+          at(tx + dx, ty + dy) === kind || this.world.terrainAt(tx + dx, ty + dy, own) === own;
+        const mask =
+          (same(0, -1) ? NB.N : 0) |
+          (same(1, -1) ? NB.NE : 0) |
+          (same(1, 0) ? NB.E : 0) |
+          (same(1, 1) ? NB.SE : 0) |
+          (same(0, 1) ? NB.S : 0) |
+          (same(-1, 1) ? NB.SW : 0) |
+          (same(-1, 0) ? NB.W : 0) |
+          (same(-1, -1) ? NB.NW : 0);
+        const phases = info.overlay?.phases ?? 1;
+        r.drawSprite(
+          Layer.Detail,
+          set[blobIndex(mask) * phases + (phase % phases)] as number,
+          tx * TILE_PX,
+          ty * TILE_PX,
+          false,
+          kind === 'murk' ? 0.9 : 0.75,
+        );
+      }
+  }
+
   /**
    * The tide and the storm over the sea (POW-M8-04 part C). A flooded tidal tile draws as shallow
    * sea over the sand it covers. In a storm, whitecaps break over open sea tiles and a heavier foam
@@ -532,6 +584,7 @@ export class ChunkRenderer {
           r.drawBlit(Layer.Ground, canvas, cx * CHUNK_PX, cy * CHUNK_PX);
       }
     }
+    if (this.show.ground) this.drawMire(r, camX, camY, viewW, viewH, phase);
     if (this.show.ground) this.drawSea(r, camX, camY, viewW, viewH, phase);
     // Overhead sprites reach up to 32 px above their tile, so scan a few extra rows below the view.
     const tx0 = Math.floor(camX / TILE_PX) - 2;

@@ -995,6 +995,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       if (a?.quiver) while (a.quiver.n.length < ARROW_TIERS.length) a.quiver.n.push(0);
     return { ...old, schema: 63, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
+  /**
+   * 63 to 64 (POW-M9-02): Sunken Mire. The save remembers the pools a cleanser holds clean, none in
+   * an older one, and every avatar gains the region's start recipes.
+   */
+  63: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    return { ...old, schema: 64, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

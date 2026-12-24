@@ -149,6 +149,15 @@ export const flood = (
   flood: { w, h, ...(pool ? { pool } : {}) },
 });
 
+/** One end of a dive (POW-M9-02): a dark hole in the water, and its pair in the same region. */
+export const diveHole = (name: string, pair: string, end: 'a' | 'b'): FixtureDef => ({
+  kind: k(name),
+  type: 'dive',
+  sprite: 'prop.dive_hole',
+  size: 12,
+  dive: { pair, end },
+});
+
 /** Something to read. Its words are in `strings/dungeonSigns`, by the same name. */
 export const reading = (
   name: string,

@@ -4,6 +4,8 @@ import { ROAMERS as DM_ROAMERS } from '../../src/content/regions/dawnmeadow/crea
 import { WHISPERWOOD_ROAMERS } from '../../src/content/regions/whisperwood/roamers';
 import { SALTREACH_ROAMERS } from '../../src/content/regions/saltreach/roamers';
 import { IRONVALE_ROAMERS } from '../../src/content/regions/ironvale/roamers';
+import { MIRE_ROAMERS } from '../../src/content/regions/sunken_mire/roamers';
+import { Terrain } from '../../src/content/world/tileset';
 import { routeAt, tideRouteAt, TIDE_WALK_SHARE } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';
 import { zoneSpawnerKind } from '../../src/content/world/zoneSpawners';
@@ -22,6 +24,7 @@ const ROAMERS = {
   ...WHISPERWOOD_ROAMERS,
   ...SALTREACH_ROAMERS,
   ...IRONVALE_ROAMERS,
+  ...MIRE_ROAMERS,
 };
 
 const SALT = { jitterX: 0x5a01, jitterY: 0x5a02 } as const;
@@ -108,6 +111,42 @@ export function openGround(g: Grid, x: number, y: number): boolean {
   return true;
 }
 
+/** A tile in the Mire's water with water of the same kind on all four sides (POW-M9-02). */
+function openWater(g: Grid, x: number, y: number, habitat: 'wade' | 'deep'): boolean {
+  const wet = (nx: number, ny: number): boolean => {
+    if (!g.inside(nx, ny)) return false;
+    const i = g.at(nx, ny);
+    if (g.has(i, Protect.Stamp | Protect.Road) || g.object[i] !== 0) return false;
+    const t = g.ground[i];
+    return (
+      t === Terrain.BlackWater || (habitat === 'wade' && (t === Terrain.Wade || t === Terrain.Murk))
+    );
+  };
+  return wet(x, y) && wet(x + 1, y) && wet(x - 1, y) && wet(x, y + 1) && wet(x, y - 1);
+}
+
+/** The nearest open water to a lattice point that clears the full rule, or null. */
+function waterSpot(
+  g: Grid,
+  dist: Uint16Array,
+  poly: readonly TilePoint[],
+  cx: number,
+  cy: number,
+  habitat: 'wade' | 'deep',
+): TilePoint | null {
+  for (let r = 0; r <= Math.floor(SPAWNS.spacingTiles / 2); r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = cx + dx;
+        const y = cy + dy;
+        if (!g.inside(x, y) || !inPolygon(poly, x, y)) continue;
+        if ((dist[g.at(x, y)] as number) > ZONE_CLEAR && openWater(g, x, y, habitat))
+          return { x, y };
+      }
+  return null;
+}
+
 /**
  * Places each zone's spawners (POW-M4-05). A lattice `SPAWNS.spacingTiles` apart covers the
  * region; each lattice point inside a zone is nudged by a seeded amount and then moved to the
@@ -152,22 +191,34 @@ export function placeZoneSpawners(spec: RegionSpec, g: Grid): void {
             else calm ??= { x, y };
           }
       const spot = at ?? calm;
-      if (!spot) continue;
+      const homeOf = (c: string): 'wade' | 'deep' | null => {
+        const h = CREATURES[c]?.habitat;
+        return h === 'wade' || h === 'deep' ? h : null;
+      };
+      const wet = {
+        wade: waterSpot(g, dist, zone.polygon, cx, cy, 'wade'),
+        deep: waterSpot(g, dist, zone.polygon, cx, cy, 'deep'),
+      };
+      if (!spot && !wet.wade) continue;
       // Near a road or wall only creatures that never pick a fight may spawn.
       const lists: ['day' | 'night', readonly string[]][] = [['day', roster.creatures]];
       if (roster.night) lists.push(['night', roster.night]);
       for (const [when, all] of lists) {
         const hours = roster.night ? when : undefined;
-        const list = all.filter((c) => at !== null || !picksFights(c, hours));
+        const list = all.filter((c) => {
+          const h = homeOf(c);
+          if (h) return wet[h] !== null;
+          return spot !== null && (at !== null || !picksFights(c, hours));
+        });
         if (list.length === 0) continue;
         // Each roster takes its creatures in turn across all its zones, so none is crowded out.
         const key = `${roster.id}:${when}:${at ? 'any' : 'calm'}`;
         const n = used.get(key) ?? 0;
         used.set(key, n + 1);
-        g.objects.push({
-          ...spot,
-          kind: zoneSpawnerKind(list[n % list.length] as string, s, hours),
-        });
+        const c = list[n % list.length] as string;
+        const h = homeOf(c);
+        const place = h ? wet[h] : spot;
+        if (place) g.objects.push({ ...place, kind: zoneSpawnerKind(c, s, hours) });
       }
     }
 }
@@ -204,7 +255,7 @@ export function checkSpawnClearance(spec: RegionSpec, g: Grid): string[] {
     if (!def || !picksFights(def.creature, def.when) || !g.inside(o.x, o.y)) continue;
     // A sea creature cannot come ashore: its rule is the dock and landing clearance (`SEA.hostileClear`,
     // checked on the placements by the sea tests), not distance from a road or a stamp.
-    if (CREATURES[def.creature]?.habitat === 'sea') continue;
+    if (CREATURES[def.creature]?.habitat !== undefined) continue;
     const i = g.at(o.x, o.y);
     const authored = g.has(i, Protect.Stamp) && !single.has(`${o.kind}@${o.x},${o.y}`);
     if (authored) continue;

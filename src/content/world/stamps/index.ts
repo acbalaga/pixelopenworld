@@ -12,6 +12,8 @@ import { WHISPERWOOD_STAMPS } from './whisperwood';
 import { SALTREACH_STAMPS } from './saltreach';
 import { ANVIL_REST_STAMPS } from './anvilRest';
 import { IRONVALE_STAMPS } from './ironvale';
+import { STILTWATER_STAMPS } from './stiltwater';
+import { SUNKEN_MIRE_STAMPS } from './sunkenMire';
 import { SR_CAPTAIN_STAMP, SR_POI_STAMPS } from './saltreachPois';
 import { WW_POI_STAMPS } from './whisperwoodPois';
 import { IV_POI_STAMPS } from './ironvalePois';
@@ -27,6 +29,8 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...SALTREACH_STAMPS,
     ...IRONVALE_STAMPS,
     ...ANVIL_REST_STAMPS,
+    ...STILTWATER_STAMPS,
+    ...SUNKEN_MIRE_STAMPS,
     ...SR_POI_STAMPS,
     SR_CAPTAIN_STAMP,
     ...PORT_BRINE_STAMPS,

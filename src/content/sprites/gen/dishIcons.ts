@@ -82,6 +82,18 @@ const COLOR: Readonly<Record<string, Ramp>> = {
   'item.fish_octopus': VIOLET,
   'item.fish_tuna': [20, 4, 5, 41],
   'item.fish_sea_bream': METAL,
+  // Sunken Mire (POW-M9-02).
+  'item.fish_fen_eel': LEAF,
+  'item.peat_brick': DEEP,
+  'item.fish_reed_pike': LEAF,
+  'item.cattail_root': WOOD,
+  'item.cloudberry': FIRE,
+  'item.moonwort': VIOLET,
+  'item.hexcap': VIOLET,
+  'item.fish_swamp_gar': STONE,
+  'item.fish_lamprey': DEEP,
+  'item.fish_walking_catfish': PEACH,
+  'item.fish_black_tench': DEEP,
   'item.salt': STONE,
   'item.dew_vial': WATER,
 };
@@ -319,6 +331,14 @@ export const DISH_ICON_VARIANT: Readonly<Record<string, number>> = {
   saffron_broth: 10,
   forge_flatbread: 87,
   miners_platter: 71,
+  peat_smoked_eel: 21,
+  cattail_cakes: 74,
+  moonwort_tea: 36,
+  hexcap_fry: 109,
+  fen_stew: 21,
+  black_soup: 11,
+  catfish_skewer: 36,
+  stiltwater_supper: 36,
 };
 
 /** The materials and books the cooking set adds. */
@@ -375,6 +395,14 @@ function extras(): SpriteDef[] {
   ];
 }
 
+/** Dishes drawn by hand (`itemsMire.ts`), because every variant of their template is taken. */
+export const HAND_DRAWN_DISHES: ReadonlySet<string> = new Set([
+  'eel_pie',
+  'pike_dumplings',
+  'cloudberry_tart',
+]);
+
 export function dishIcons(): SpriteDef[] {
-  return [...DISHES.map((d) => dishIcon(d, DISH_ICON_VARIANT[d.key] ?? 0)), ...extras()];
+  const drawn = DISHES.filter((d) => !HAND_DRAWN_DISHES.has(d.key));
+  return [...drawn.map((d) => dishIcon(d, DISH_ICON_VARIANT[d.key] ?? 0)), ...extras()];
 }

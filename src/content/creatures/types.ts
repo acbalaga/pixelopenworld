@@ -113,7 +113,11 @@ export interface CreatureDef {
    * A sea creature (POW-M8-05 part C): it moves on water and in the shallows and never on land. What
    * it hits while the player is aboard a boat lands on the hull.
    */
-  habitat?: 'sea';
+  habitat?:
+    | 'sea'
+    /** Any of the Mire's water, or only its deep water (POW-M9-02): it never comes ashore. */
+    | 'wade'
+    | 'deep';
   /**
    * Walks and swims alike (POW-M8-06 part B1). The tide's flooding does not block it or sweep it
    * away, and it moves this percent as fast while the tile it stands on is under water.

@@ -19,6 +19,7 @@ import { frozenAt } from '../world/stream';
 import { patternDriven } from './boss';
 import { noticePct } from '../weatherEffects';
 import { entityFlooded } from '../tide';
+import { ripplePct } from '../mireWater';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
 /** Ticks a creature spends noticing before it commits (about a third of a second). */
@@ -41,10 +42,12 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
   // Fog, sand and storm cut how far a creature notices (M4-09).
   const range = Math.floor((rangeIn * noticePct(state, me.x * SUBPX, me.y * SUBPX)) / 100);
   let best: EntityId | null = null;
-  let bestD = range;
+  let bestD = Infinity;
   for (const id of query(state.entities, 'fighter', 'pos')) {
     const f = getComp(state.entities, id, 'fighter');
     if (!f || f.team !== 0 || f.state === 'dead') continue;
+    // Nothing notices a diver, and ripples give a wader away to what stands in the water (POW-M9-02).
+    if (state.dive?.who === id) continue;
     const c = centerPx(state, id);
     if (!c) continue;
     const d = len({ x: c.x - me.x, y: c.y - me.y });
@@ -56,7 +59,9 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     const hidden = (getComp(state.entities, id, 'statuses') ?? []).find((s) => s.id === 'hidden');
     // Quiet Step (POW-M9-10A): noticed from closer, hidden or not.
     const quiet = Math.max(0, 100 + modPct(statusMods(state, id), 'noticedPct'));
-    const reach = Math.floor((range * quiet * (hidden ? TB.hide.noticePct : 100)) / 10000);
+    const reach = Math.floor(
+      (range * ripplePct(state, id, by) * quiet * (hidden ? TB.hide.noticePct : 100)) / 1000000,
+    );
     if (hidden && d <= range && d > reach && !(hidden.ids ??= []).includes(by)) {
       hidden.ids.push(by);
       emit(state.events, { type: 'sneak', who: id, creature: by });

@@ -457,9 +457,9 @@ function fogRing(): StampV2 {
 
 /**
  * The Greywater Causeway's outer end and the closed landing yard (regions/02 section 7). The
- * causeway runs west from the Sinks over the water to a walled yard. Until the Sunken Mire is built
- * (M9) the yard is where the way south-west stops, as Dawnmeadow's west yard did. The causeway
- * dungeon itself comes with POW-M8-03. The yard's south wall has a gap where the Reedwalk comes in.
+ * causeway runs west from the Sinks over the water to a walled yard, and on through its west wall to
+ * Sunken Mire (POW-M9-02). The causeway dungeon itself comes with POW-M8-03. The yard's south wall
+ * has a gap where the Reedwalk comes in, and a small one where it goes on.
  */
 export const CAUSEWAY_SIZE = { w: 64, h: 22 } as const;
 /** The beacon tower's foot in the landing yard, by the causeway's mouth. */
@@ -476,8 +476,12 @@ function causeway(): StampV2 {
   // The yard: trodden earth in a low wall, open to the causeway and, at the south, to the Reedwalk.
   b.rect(0, 0, 16, h, Terrain.Dirt);
   b.wall(0, 0, 15, 0);
-  b.wall(0, 0, 0, h - 1);
-  b.wall(0, h - 1, 15, h - 1, [7, 8]);
+  // Two ways on to Sunken Mire (POW-M9-02): the causeway's stones go on west, and the last poles of
+  // the Reedwalk south.
+  b.wall(0, 0, 0, h - 1, [9, 10]);
+  b.rect(0, 9, 15, 2, Terrain.Cobble);
+  b.wall(0, h - 1, 15, h - 1, [2, 7, 8]);
+  b.object(4, h - 2, 'tile.reed_pole');
   b.wall(15, 0, 15, h - 1, [9, 10, 11, 12]);
   b.object(4, 4, 'tile.sign_post');
   // The beacon tower's foot (its tower and brazier are drawn as a landmark, POW-M8-02 part B).
@@ -553,6 +557,8 @@ function coveJetty(): StampV2 {
   b.object(0, 2, 'tile.sign_post');
   b.object(5, 3, 'tile.crate');
   b.object(5, 4, 'tile.barrel');
+  // A board out to the punt that goes to Sunken Mire's landing (POW-M9-02, `cove_punt`).
+  b.rect(0, 10, 1, 1, Terrain.Planks);
   for (const y of [8, 13, 18]) {
     b.object(0, y, 'tile.fence_post');
     b.object(5, y, 'tile.fence_post');

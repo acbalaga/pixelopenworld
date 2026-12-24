@@ -46,6 +46,11 @@ export const FISHING = {
    * the skill it asks for (POW-M8-09 part C). Landed once per save.
    */
   fogking: { pct: 20, skill: 35 },
+  /**
+   * The Abbot (Sunken Mire): the chance a bite in a deep pool on a night of rain is him, in percent,
+   * and the skill it asks for (POW-M9-02). Landed once per save.
+   */
+  abbot: { pct: 15, skill: 60 },
   /** A fight landed within this many ticks of the fewest it can take may lift the catch to Fine. */
   cleanSlack: 20,
   /** A catch rolls its size from two draws, averaged, so the middle is common and the ends are rare. */

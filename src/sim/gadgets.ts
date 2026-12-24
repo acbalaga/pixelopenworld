@@ -13,6 +13,7 @@ import { hasStatus } from './mods';
 import { isGreatFoe, loseTrack, scare } from './systems/ai';
 import { spawnFixture } from './systems/fixtures';
 import { hangLantern } from './lanterns';
+import { cleansePool, useStilts } from './mire';
 
 /**
  * Gadgets (M3-14): the Use button on an item with a `gadget` does its one thing and uses it up.
@@ -137,8 +138,12 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   const item = stack.item;
   // A hanging lantern (POW-M8-02) goes on the tree trunk ahead and is used up there.
   if (kind === 'hang') return hangLantern(state, who, slot);
+  // Stilts go up and down and are never used up (POW-M9-02).
+  if (kind === 'stilts') return useStilts(state, who);
 
-  if (kind === 'bomb') {
+  if (kind === 'cleanse') {
+    if (!cleansePool(state, who)) return false;
+  } else if (kind === 'bomb') {
     const bomb = ITEMS[item]?.bomb;
     if (!bomb || !throwBomb(state, who, bomb)) return false;
   } else if (kind === 'spark' || kind === 'flask') {

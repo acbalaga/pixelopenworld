@@ -87,7 +87,13 @@ export function sfxFor(
     case 'dodgeStarted':
       return 'sfx.step';
     case 'swimSplash':
+    case 'dive':
+    case 'poolCleared':
+    case 'badWater':
       return e.who === playerId ? 'sfx.splash' : null;
+    case 'ripple':
+    case 'stilts':
+      return e.who === playerId ? 'sfx.step' : null;
     case 'boatStroke':
       return e.who === playerId ? 'sfx.oar' : null;
     case 'boatBoarded':

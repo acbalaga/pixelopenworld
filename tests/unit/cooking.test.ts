@@ -66,7 +66,9 @@ describe('the recipe set (M6-04)', () => {
     expect([at(1), at(2), at(3), at(4)]).toEqual([30, 31, 25, 15]);
     // POW-M8-09A added 12 tier 3 fish dishes and 10 tier 4 dishes, all by experiment.
     const all = (t: number): number => COOKS.filter((r) => r.tier === t).length;
-    expect(COOKS).toHaveLength(123);
+    // POW-M9-02 added Sunken Mire's twelve at tier 5.
+    expect(COOKS).toHaveLength(135);
+    expect(all(5)).toBe(12);
     expect([all(3), all(4)]).toEqual([37, 25]);
     for (const r of COOKS.filter((c) => !M604.includes(c)))
       expect(r.learn, r.id).toBe('experiment');

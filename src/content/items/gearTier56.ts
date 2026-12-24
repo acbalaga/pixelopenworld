@@ -101,7 +101,7 @@ export const TIER56_GEAR: readonly ItemDef[] = [
     bottom: 'trousers',
     bottomColor: 'green',
   }),
-  item('item.stilts', 'misc', { value: 240, tier: 5, stack: 1, bag: 'tools' }),
+  item('item.stilts', 'misc', { value: 240, tier: 5, stack: 1, bag: 'tools', gadget: 'stilts' }),
   item('item.ice_spikes', 'misc', { value: 380, tier: 6, stack: 1, bag: 'tools' }),
   item('item.hand_warmer', 'misc', { value: 320, tier: 6, stack: 1, bag: 'tools' }),
 ];
@@ -169,6 +169,7 @@ export const TIER56_GEAR_RECIPES: readonly RecipeDef[] = [
   make('woodworking', BENCH, 5, 'item.shield_snapback', [[BO, 2], [BI], ['item.bog_tar']]),
   make('woodworking', BENCH, 5, 'item.sickle_bog_iron', [[BI], [BO]]),
   make('woodworking', BENCH, 5, 'item.rod_bog_oak', [[BO], [CORD]]),
+  make('tinkering', TINK, 5, 'item.candlefly_jar', [['item.candlefly', 3], ['item.sea_glass']]),
   make('woodworking', BENCH, 5, 'item.stilts', [
     [BO, 2],
     [CORD, 2],

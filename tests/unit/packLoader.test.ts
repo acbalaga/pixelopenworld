@@ -105,6 +105,7 @@ describe('the pack loader', () => {
       'ironvale',
       'saltreach',
       'slice',
+      'sunken_mire',
       'whisperwood',
     ]);
   });

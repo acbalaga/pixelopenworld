@@ -386,6 +386,8 @@ const placements: Placement[] = [
   stamp('ww_reedwalk', AT.reedwalk.x, AT.reedwalk.y),
   // The way south: Driftwood Cove's jetty, idle until boats (POW-M8-05).
   stamp('cove_jetty', AT.jetty.x, AT.jetty.y),
+  // The punt to Sunken Mire, moored off the jetty's side (POW-M9-02).
+  stamp('cove_punt', AT.jetty.x - 7, AT.jetty.y + 9),
   // Above-tier sights (regions/02 section 7).
   stamp('floating_stones', 104, 2),
   stamp('drowned_bell', 12, 232),

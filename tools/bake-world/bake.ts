@@ -5,7 +5,7 @@ import type { RegionSpec } from '../../src/content/world/regions/types';
 import { BakeError } from '../../src/sim/world/bakeError';
 import { CHUNK_TILES, encodeChunk } from '../../src/sim/world/chunk';
 import { resolveStamp, type ResolvedStamp, type StampV2 } from '../../src/sim/world/stamp';
-import { carveRailCorridors, carveRivers, carveRoads } from './carve';
+import { carveDeckFeet, carveRailCorridors, carveRivers, carveRoads } from './carve';
 import { fillCanopy, fillScatter } from './fill/scatter';
 import { fillCliffs, fillTerrain } from './fill/terrain';
 import { Grid, Protect } from './grid';
@@ -137,6 +137,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   carveRivers(spec, g);
   const { bridgeTiles } = carveRoads(spec, g);
   carveRailCorridors(spec, g);
+  carveDeckFeet(g);
   layRailTiles(spec, g);
   // 3. Single objects, then scatter on what is left.
   for (const p of spec.placements) {

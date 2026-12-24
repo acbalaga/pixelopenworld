@@ -309,7 +309,8 @@ describe('the 40 recipes', () => {
     expect(by('enchanting')).toHaveLength(8);
     // POW-M8-02 added the hanging lantern (Tinkering).
     // POW-M8-09A added the tier 3 and 4 tinkered gear (17 before).
-    expect(by('tinkering')).toHaveLength(27);
+    // POW-M9-02 added the jar of Candleflies.
+    expect(by('tinkering')).toHaveLength(28);
     for (const craft of ['tailoring', 'alchemy', 'enchanting', 'tinkering'])
       expect(
         by(craft).some((r) => r.learn === 'start'),
@@ -520,7 +521,7 @@ describe('gadgets', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
     // POW-M8-02 added the hanging lantern, POW-M8-09A the guarded lantern.
-    expect(gadgets).toHaveLength(15); // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
+    expect(gadgets).toHaveLength(17); // POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
     // The Moth Lantern is a Singular's reward (POW-M8-10): one of a kind, made by nothing.
     for (const g of gadgets.filter((x) => x.id !== 'item.moth_lantern'))
       expect(

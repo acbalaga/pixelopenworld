@@ -136,6 +136,17 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.koi.pct
   )
     return 'item.furnace_koi';
+  // The Abbot: a deep pool of the Mire, on a night of rain, for a Fishing 60 hand who has not landed
+  // him. Once per save, by his record (POW-M9-02).
+  if (
+    def.id === 'node.fishing_mire_deep' &&
+    state.fishing.records['item.the_abbot'] === undefined &&
+    dayPhase(state.worldTick) === 'night' &&
+    currentWeather(state) === 'rain' &&
+    pointsOf(state, who, 'skill.fishing') >= F.abbot.skill &&
+    int(state.rng.loot, 0, 99) < F.abbot.pct
+  )
+    return 'item.the_abbot';
   // The Fogking: Glimmerpool, at dawn in fog, for a Fishing 35 hand who has not landed him. Once
   // per save, by his record (POW-M8-09 part C).
   if (

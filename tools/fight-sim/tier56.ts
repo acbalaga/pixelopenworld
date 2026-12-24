@@ -5,13 +5,14 @@ import { ROLES } from '../../src/content/creatures/roles';
 import { CREATURES } from '../../tests/support/content';
 import { BUILDS, type SimTier } from './builds';
 import { fight } from './harness';
-import { STEP_OF, TARGETS, TIER4_PAR } from './targets';
+import { BANDS, STEP_OF, TARGETS, TIER4_PAR, TIER5_PAR } from './targets';
 
 /**
- * Tiers 5 and 6 of the gear curve (POW-M9-10A). Their own creatures come with Sunken Mire and
- * Frostspine, so this measures the step itself: each build at par in tier 4, 5 and 6 gear against
+ * Tiers 5 and 6 of the gear curve (POW-M9-10A). The tier 6 creatures come with Frostspine,
+ * so this measures the step itself: each build at par in tier 4, 5 and 6 gear against
  * the strongest roster in the game, Ironvale's. Each tier should end the same fight sooner and lose
- * it no more often. The regions' tickets set the target bands for the creatures they add.
+ * it no more often. Sunken Mire's roster
+ * (POW-M9-02) follows at tier 5 par, against its target bands.
  */
 const STEPS: readonly SimTier[] = [4, 5, 6];
 
@@ -50,13 +51,35 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
       if (m[0] != null && m[2] != null && m[2] > m[0]) slower.push(`${b.id} on ${c}`);
       rows.push(`| ${b.label} | ${CREATURES[c]?.name ?? c} (${ROLES[c]}) | ${cols.join(' | ')} |`);
     }
+  const mire: string[] = [];
+  const at5 = { cells: 0, inBand: 0, fell: 0, fights: 0 };
+  const out5: string[] = [];
+  for (const b of BUILDS)
+    for (const c of TIER5_PAR) {
+      const role = ROLES[c] as keyof typeof BANDS;
+      const [lo, hi] = BANDS[role];
+      const rs = Array.from({ length: seeds }, (_, i) =>
+        fight(b, 5, par[5] as number, c, i + 1, 1, 'engaged', STEP_OF[c]),
+      );
+      const m = median(rs.filter((r) => r.ttk !== null).map((r) => r.ttk as number));
+      const fell = rs.filter((r) => r.died).length;
+      const ok = m !== null && m >= lo - 0.75 && m <= hi + 0.75;
+      at5.cells++;
+      if (ok) at5.inBand++;
+      else out5.push(`${b.id}|${c} ${f1(m)}`);
+      at5.fell += fell;
+      at5.fights += rs.length;
+      mire.push(
+        `| ${b.label} | ${CREATURES[c]?.name ?? c} (${role}) | ${lo} to ${hi} | ${f1(m)} (${fell}/${rs.length}) | ${ok ? 'ok' : 'out'} |`,
+      );
+    }
   const head = STEPS.map((t) => {
     const s = sum[t]!;
     return `| ${t} | ${par[t]} | ${(s.t / Math.max(1, s.n)).toFixed(1)} | ${s.fell} of ${s.fights} |`;
   });
   const md = `# Fight simulator: tiers 5 and 6
 
-Made by \`npm run fight-sim -- --tier56\` (POW-M9-10A). Do not edit by hand. ${seeds} seeds per cell. Each build at the par rank of tiers 4, 5 and 6 in that tier's gear, against Ironvale's roster without its bosses. Cells are the median time to kill in seconds, then fights lost over fights. The creatures of tiers 5 and 6 come with their regions, which set their own target bands.
+Made by \`npm run fight-sim -- --tier56\` (POW-M9-10A). Do not edit by hand. ${seeds} seeds per cell. Each build at the par rank of tiers 4, 5 and 6 in that tier's gear, against Ironvale's roster without its bosses. Cells are the median time to kill in seconds, then fights lost over fights. The creatures of tier 6 come with Frostspine.
 
 | Gear tier | Rank | Mean time to kill, s | Fights lost |
 | --- | --- | --- | --- |
@@ -67,7 +90,18 @@ Slower in tier 6 gear than in tier 4: ${slower.length === 0 ? 'none' : slower.jo
 | Build | Creature | Tier 4 | Tier 5 | Tier 6 |
 | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
+
+## Sunken Mire at tier 5 par (POW-M9-02)
+
+Sunken Mire's roster met alone by every build at rank ${par[5]} in tier 5 gear, the region's par.
+
+**At tier 5 par:** ${at5.inBand} of ${at5.cells} cells inside the target band (0.75 s of give). The avatar fell in ${at5.fell} of ${at5.fights} fights.
+
+| Build | Creature | Target s | Tier 5 | Band |
+| --- | --- | --- | --- | --- |
+${mire.join('\n')}
 `;
+  if (out5.length > 0) console.log(`tier 5 cells out of band: ${out5.join(', ')}`);
   if (write) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, md);

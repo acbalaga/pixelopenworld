@@ -1,6 +1,7 @@
 import { Terrain } from '../../content/world/tileset';
 import { findCreature, findSpawner } from '../../content/registry';
 import { boatPassable } from '../boatMoor';
+import { mirePassable } from './movement';
 import { SPAWNS } from '../../content/balance/world';
 import { spawnCreature } from '../combat/enemy';
 import { spawnBoss } from './boss';
@@ -118,6 +119,8 @@ function openFor(state: SimState, creature: string, tx: number, ty: number): boo
   const def = findCreature(creature);
   // A sea creature appears on water, in the shallows or deep, and never on land (POW-M8-05 part C).
   if (def?.habitat === 'sea') return boatPassable(state.world, tx, ty);
+  // One of the Mire's water creatures appears in its water (POW-M9-02).
+  if (def?.habitat) return mirePassable(state.world, def.habitat, tx, ty);
   // An amphibious creature (the Sea Hag's Crab) also stands where the tide has flooded.
   const low = def?.amphibious
     ? (state.world as { lowSolidAt?: (x: number, y: number) => number }).lowSolidAt?.(tx, ty)

@@ -1588,42 +1588,56 @@ export function figureMaker(id: string, look: FigureLook): Maker {
       };
 
       if (figure === 'toad') {
-        // Squat and wide, haunches out, on a hop: it stretches as it leaves the ground.
+        // Squat and wide, haunches out, on a hop: it stretches as it leaves the ground. Drawn in
+        // units of a 16 px body, so a hut-sized frog (Gulper) is the same frog.
         const hop = p.step === 1 ? 2 : p.step === 2 ? 1 : 0;
         const sq = p.step === 3 || p.stretch < 0 ? 0.5 : 0;
         const y0 = 10 - hop + sq - (p.stretch > 0 ? 0.3 : 0);
+        const orb = (x: number, y: number, rx: number, ry: number): ReturnType<typeof ball> =>
+          ball(x * k, y * k, rx * k, ry * k);
+        const box = (h: Img, x0: number, y: number, x1: number, y1: number, c: number): void =>
+          h.rect(
+            Math.floor(x0 * k),
+            Math.floor(y * k),
+            Math.floor((x1 + 1) * k) - 1,
+            Math.floor((y1 + 1) * k) - 1,
+            c,
+          );
         pair(im, (h) => {
-          sculpt(h, [ball(8 - 4.2, 11.6 - hop, 2, 2)], body);
-          h.rect(2, 14 - hop + (hop > 0 ? 1 : 0), 5, 14 - hop + (hop > 0 ? 1 : 0), body[1]);
+          sculpt(h, [orb(8 - 4.2, 11.6 - hop, 2, 2)], body);
+          const foot = 14 - hop + (hop > 0 ? 1 : 0);
+          box(h, 2, foot, 5, foot, body[1]);
         });
-        const lx = right ? cx + 0.6 : cx;
-        sculpt(
-          im,
-          [ball(lx, y0, 5, 3.9 - sq), ball(lx + (right ? 1.4 : 0), y0 - 2, 3.8, 2.6)],
-          body,
-        );
+        const ux = cx / k;
+        const lx = right ? ux + 0.6 : ux;
+        sculpt(im, [orb(lx, y0, 5, 3.9 - sq), orb(lx + (right ? 1.4 : 0), y0 - 2, 3.8, 2.6)], body);
         for (const [dx, dy] of [
           [-3, -1],
           [1.5, -3],
           [-1, 0],
           [3, 0],
-        ] as const)
-          im.set(Math.floor(lx + dx), Math.floor(y0 + dy), body[3] === 10 ? 11 : body[3]);
+        ] as const) {
+          const x = Math.floor(lx + dx);
+          const y = Math.floor(y0 + dy);
+          box(im, x, y, x, y, body[3] === 10 ? 11 : body[3]);
+        }
         if (p.view === 'up') return im;
         sculpt(
           im,
-          [ball(lx + (right ? 2 : 0), y0 + 1.9, right ? 2.6 : 3.2, 1.7)],
+          [orb(lx + (right ? 2 : 0), y0 + 1.9, right ? 2.6 : 3.2, 1.7)],
           [accent[1], accent[2], accent[3], accent[3]],
         );
-        const ex = right ? [Math.floor(cx + 2)] : [4, 10];
+        const ex = right ? [Math.floor(ux + 2)] : [4, 10];
         for (const x of ex) {
-          im.rect(x, Math.floor(y0 - 6), x + 1, Math.floor(y0 - 4), body[2]);
-          im.rect(x, Math.floor(y0 - 5), x + 1, Math.floor(y0 - 5), p.hurt ? 0 : accent[3]);
-          if (!p.hurt) im.set(x + (right ? 1 : x < 8 ? 1 : 0), Math.floor(y0 - 5), 0);
+          box(im, x, Math.floor(y0 - 6), x + 1, Math.floor(y0 - 4), body[2]);
+          const ey = Math.floor(y0 - 5);
+          box(im, x, ey, x + 1, ey, p.hurt ? 0 : accent[3]);
+          const pupil = x + (right ? 1 : x < 8 ? 1 : 0);
+          if (!p.hurt) box(im, pupil, ey, pupil, ey, 0);
         }
         const my = Math.floor(y0 - 0.5);
-        const [m0, m1] = right ? [Math.floor(cx + 1), Math.floor(cx + 5)] : [5, 10];
-        im.rect(m0, my, m1, my + (p.open ? 1 : 0), p.open ? MAW : 0);
+        const [m0, m1] = right ? [Math.floor(ux + 1), Math.floor(ux + 5)] : [5, 10];
+        box(im, m0, my, m1, my + (p.open ? 1 : 0), p.open ? MAW : 0);
         return im;
       }
 

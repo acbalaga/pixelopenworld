@@ -17,6 +17,7 @@ const GROUND: Readonly<Record<string, SceneryId>> = {
   whisperwood: 'forest',
   saltreach: 'shore',
   ironvale: 'hills',
+  sunken_mire: 'fog',
 };
 
 export interface LastPlace {

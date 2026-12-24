@@ -21,6 +21,8 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   // Ironvale (POW-M8-07): clear most often, then fog, rain and storm, and a little snow. No morning
   // kind and no kind of its own.
   ironvale: { clear: 46, fog: 20, rain: 16, storm: 12, snow: 6 },
+  // Sunken Mire (regions/05 section 3): fog and rain most often, then clear, then storm.
+  sunken_mire: { fog: 34, rain: 32, clear: 22, storm: 12 },
 };
 
 /**

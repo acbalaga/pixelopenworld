@@ -116,6 +116,26 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.clatterjaw': 'miniboss',
   'creature.slag_golem': 'miniboss',
   'creature.gatekeeper': 'miniboss',
+  // Sunken Mire's roster (POW-M9-02). The Dry Husk is a tier 6 visitor, an elite to a tier 5 build,
+  // and Gulper the field boss.
+  'creature.reedbuck': 'critter',
+  'creature.stilt_crane': 'critter',
+  'creature.snapback': 'common',
+  'creature.candlefly': 'critter',
+  'creature.blackleech': 'critter',
+  'creature.bog_adder': 'common',
+  'creature.hexcap': 'common',
+  'creature.mire_hound': 'common',
+  'creature.fen_ox': 'common',
+  'creature.peatman': 'common',
+  'creature.rot_toad': 'common',
+  'creature.reed_mantis': 'common',
+  'creature.row_sentry': 'common',
+  'creature.murk_eel': 'common',
+  'creature.dry_husk': 'elite',
+  'creature.vat_slime': 'critter',
+  'creature.pale_diver': 'common',
+  'creature.gulper': 'miniboss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

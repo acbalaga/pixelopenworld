@@ -21,7 +21,8 @@ import { dayPhase } from '../../src/sim/time';
 import { CREATURES } from '../support/content';
 
 /**
- * The 18 tameables of regions 2 to 4 (POW-M8-09 part C, design/14 section 8): each can be tamed at
+ * The 18 tameables of regions 2 to 4 (POW-M8-09 part C, design/14 section 8) and Sunken Mire's six
+ * (POW-M9-02): each can be tamed at
  * its rank with its food, each mount row is under the cap, and a mounted Cliff Goat takes the goat
  * path's ledges with no Athletics check.
  */
@@ -54,6 +55,14 @@ const REGION_TAMEABLES = {
     'creature.fell_ibex',
     'creature.glowworm_grub',
     'creature.furnace_toad',
+  ],
+  sunken_mire: [
+    'creature.reedbuck',
+    'creature.fen_ox',
+    'creature.stilt_crane',
+    'creature.snapback',
+    'creature.candlefly',
+    'creature.mire_hound',
   ],
 } as const;
 const ALL = Object.values(REGION_TAMEABLES).flat();
@@ -122,10 +131,10 @@ function ready(kind: string): { r: Rig; id: number } {
   return { r, id };
 }
 
-describe('the tameables of regions 2 to 4', () => {
-  it('are 18 more, 26 in all, each with a creature and a food that exist', () => {
-    expect(ALL).toHaveLength(18);
-    expect(Object.keys(TAMEABLES)).toHaveLength(26);
+describe('the tameables of regions 2 to 5', () => {
+  it('are 24 more, each with a creature and a food that exist', () => {
+    expect(ALL).toHaveLength(24);
+    expect(Object.keys(TAMEABLES)).toHaveLength(32);
     for (const kind of ALL) {
       const d = TAMEABLES[kind];
       expect(d, kind).toBeDefined();
@@ -168,9 +177,7 @@ describe('the tameables of regions 2 to 4', () => {
     expect(tameBlock(otter.s, otter.me, place(otter, 'creature.shore_otter'))).toBe('notLowTide');
     const petrel = rig('saltreach', AT.day, 'clear');
     petrel.s.entities.comps.skills[petrel.me]!.points['skill.taming'] = 30;
-    expect(tameBlock(petrel.s, petrel.me, place(petrel, 'creature.storm_petrel'))).toBe(
-      'notStorm',
-    );
+    expect(tameBlock(petrel.s, petrel.me, place(petrel, 'creature.storm_petrel'))).toBe('notStorm');
   });
 
   it('a Fog Wolf pup comes only at its den, and not with the pack near', () => {
@@ -198,6 +205,7 @@ describe('the new mounts', () => {
       'creature.cliff_goat',
       'creature.hill_pony',
       'creature.fell_ibex',
+      'creature.fen_ox',
     ]);
   });
 });

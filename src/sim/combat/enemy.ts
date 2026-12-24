@@ -27,6 +27,7 @@ export function spawnCreature(
     solid: true,
     ...(def.archetype === 'flyer' ? { pass: true } : {}),
     ...(def.habitat === 'sea' ? { sea: true } : {}),
+    ...(def.habitat === 'wade' || def.habitat === 'deep' ? { mire: def.habitat } : {}),
     ...(def.amphibious ? { amphibious: true } : {}),
   });
   setComp(state.entities, id, 'pools', {

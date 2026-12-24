@@ -50,7 +50,7 @@ function pair(
 }
 
 /**
- * The eight ways of the M8 ticket's table. Dawnmeadow's three west ways all come out in its landing
+ * The ways of the M8 ticket's table, and since M9 Sunken Mire's three. Dawnmeadow's three west ways all come out in its landing
  * yard on the far west edge (`dungeons/west`): each has its own crossing south of its landing spot,
  * to its own arrival in Whisperwood. Saltreach's salt mine drift is a crossing in the back of the
  * Old Salt Mine's last hall (`saltreachMinis`, sm3), so it is not listed here. The boat's way out
@@ -93,6 +93,25 @@ export const CROSSINGS: readonly Crossing[] = [
     'goat_path',
     { region: 'saltreach', x: 251, y: 58, land: { x: 251, y: 60 } },
     { region: 'ironvale', x: 144, y: 344, land: { x: 147, y: 343 } },
+  ),
+  // Whisperwood's landing yard past the Greywater Causeway, and Sunken Mire's A1, where the stones
+  // come out onto the Duckwalk (POW-M9-02, regions/05 sections 5 and 7).
+  ...pair(
+    'causeway',
+    { region: 'whisperwood', x: 2, y: 267, land: { x: 5, y: 267 } },
+    { region: 'sunken_mire', x: 381, y: 110, land: { x: 377, y: 110 } },
+  ),
+  // The last poles of the Reedwalk, and A2 at the other end of them.
+  ...pair(
+    'reedwalk',
+    { region: 'whisperwood', x: 4, y: 279, land: { x: 4, y: 276 } },
+    { region: 'sunken_mire', x: 381, y: 144, land: { x: 377, y: 144 } },
+  ),
+  // The punt off Driftwood Cove's jetty, and A3, the boat landing below Lowlight.
+  ...pair(
+    'punt',
+    { region: 'whisperwood', x: 134, y: 346, land: { x: 137, y: 346 } },
+    { region: 'sunken_mire', x: 332, y: 280, land: { x: 332, y: 276 } },
   ),
 ];
 

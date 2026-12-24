@@ -1,5 +1,6 @@
 import { LANDMARK_BALANCE } from '../../src/content/balance/landmarks';
 import { SKILLS } from '../../src/content/skills';
+import { FILL_BIOMES } from '../../src/content/world/fill';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { STAMPS } from '../../src/content/world/stamps';
 import { resolveStamp } from '../../src/sim/world/stamp';
@@ -255,6 +256,11 @@ const SETTLEMENT_STAMPS = new Set([
   'copperbottom',
   'cinderwell',
   'oathhold',
+  // Sunken Mire (POW-M9-02).
+  'stiltwater',
+  'lowlight',
+  'peatcut',
+  'halfway_house',
 ]);
 
 /**
@@ -275,7 +281,8 @@ function validateDiscoverables(spec: RegionSpec): string[] {
     for (let y = 0; y < 4; y++)
       for (let x = 0; x < 4; x++) {
         const [b, e] = cell(cx, cy, x, y);
-        if (!(spec.biomeLegend[b] ?? '').endsWith('sea') && Number(e) < 3) dry++;
+        const biome = spec.biomeLegend[b] ?? '';
+        if (!biome.endsWith('sea') && !FILL_BIOMES[biome]?.wall && Number(e) < 3) dry++;
       }
     return dry >= 8;
   };

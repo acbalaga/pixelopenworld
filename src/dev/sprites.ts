@@ -5,6 +5,7 @@ import coreUrl from '../../baked/atlas-core.png?url';
 import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
+import region5Url from '../../baked/atlas-region-5.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import { randomDoll } from '../content/dolls/parts';
@@ -70,6 +71,7 @@ export async function startSpritesPage(): Promise<void> {
     'region-2': region2Url,
     'region-3': region3Url,
     'region-4': region4Url,
+    'region-5': region5Url,
     dungeon: dungeonUrl,
   });
 

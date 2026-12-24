@@ -72,3 +72,34 @@ describe('calming Cinderwing on its roost', () => {
     expect(feedTarget(meat.s, meat.me, 'item.raw_meat')).toBeNull();
   });
 });
+
+describe('calming Gulper out on the bog (POW-M9-02, regions/05 section 8)', () => {
+  const frog = (phase: 'day' | 'night', taming: number): ReturnType<typeof rig> => {
+    const r = rig(phase, taming);
+    addItem(r.s.entities.comps.inventory[r.me]!, 'item.candlefly_jar', 1);
+    const p = r.s.entities.comps.pos[r.drake]!;
+    p.x -= 1_000_000;
+    const at = r.s.entities.comps.pos[r.me]!;
+    const d = dirStep(r.s.entities.comps.avatar[r.me]!.facing);
+    const drake = spawnCreature(
+      r.s,
+      'creature.gulper',
+      Math.round(at.x / 256 + d.x * 20),
+      Math.round(at.y / 256 + d.y * 20),
+    );
+    return { ...r, drake };
+  };
+
+  it('takes a jar of Candleflies after dark from a Taming 50 hand, and is calm until dawn is over', () => {
+    const { s, me, drake } = frog('night', 50);
+    expect(feedCreature(s, me, slotOf(s, me, 'item.candlefly_jar'))).toBe(true);
+    expect(minuteOfDay(getComp(s.entities, drake, 'ai')!.calmUntil!)).toBeCloseTo(4, 5);
+  });
+
+  it('refuses a lesser hand, and the day', () => {
+    const low = frog('night', 49);
+    expect(feedTarget(low.s, low.me, 'item.candlefly_jar')).toBeNull();
+    const day = frog('day', 50);
+    expect(feedTarget(day.s, day.me, 'item.candlefly_jar')).toBeNull();
+  });
+});

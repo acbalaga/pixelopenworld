@@ -5,10 +5,14 @@ export const SHOP_BALANCE = {
   /** Selling pays this percent of an item's value, rounded down. */
   sellPct: 50,
   /** Percent of the price by region. Prices differ a little between hubs. */
-  // Whisperwood (POW-M8-03C): a tier 2 region, a little dearer (design/05: small regional differences). Saltreach (POW-M8-06) is dearer again, a port that ships its goods in. Ironvale (POW-M8-08 part C1) follows the tier step.
-  regionPct: { dawnmeadow: 100, whisperwood: 105, saltreach: 110, ironvale: 115 } as Readonly<
-    Record<string, number>
-  >,
+  // Whisperwood (POW-M8-03C): a tier 2 region, a little dearer (design/05: small regional differences). Saltreach (POW-M8-06) is dearer again, a port that ships its goods in. Ironvale (POW-M8-08 part C1) follows the tier step, and so does Sunken Mire (POW-M9-02).
+  regionPct: {
+    dawnmeadow: 100,
+    whisperwood: 105,
+    saltreach: 110,
+    ironvale: 115,
+    sunken_mire: 120,
+  } as Readonly<Record<string, number>>,
   /** Percent of the price by item quality (Common, Fine, Superior, Masterwork). Buy and sell alike. */
   qualityPct: [100, 125, 160, 250] as readonly number[],
   /** A shopkeeper who holds less than their starting coin earns back this much every interval. */

@@ -102,3 +102,12 @@ test('a boat sailed out past the west sea lands at Driftwood Cove', async ({ pag
   expect(page.url()).not.toMatch(/aboard=/);
   expect(problems.pageErrors).toEqual([]);
 });
+
+test('the causeway from Whisperwood reaches Sunken Mire and leads back', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=whisperwood&at=5,267&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 2, y: 267 }, 'sunken_mire', { x: 377, y: 110 });
+  await cross(page, { x: 381, y: 110 }, 'whisperwood', { x: 5, y: 267 });
+  expect(problems.pageErrors).toEqual([]);
+});

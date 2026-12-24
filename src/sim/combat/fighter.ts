@@ -1,4 +1,5 @@
 import { patrolFloor } from '../patrol/state';
+import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
 import { MINES_BALANCE } from '../../content/balance/mines';
@@ -284,6 +285,8 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const pools = getComp(e, dst, 'pools');
   const cb = getComp(e, dst, 'combatant');
   if (!f || !pools || f.state === 'dead') return;
+  // Nothing reaches a diver (POW-M9-02).
+  if (state.dive?.who === dst) return;
 
   if (f.invuln > 0) {
     emit(state.events, { type: 'dodged', src: h.src, dst });
@@ -443,6 +446,8 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     ...(h.inflict && !blocked ? { inflict: h.inflict } : {}),
   });
   if (blocked) emit(state.events, { type: 'blocked', who: dst, src: h.src, amount });
+  // A blow knocks whoever is on stilts off them (POW-M9-02).
+  if (h.src !== dst && h.src >= 0) stepDown(state, dst, true);
   // Drain: the caster is healed for a share of what the hit did.
   if (h.drain && srcPools && h.src !== dst) {
     const back = Math.floor((amount * h.drain) / 100);

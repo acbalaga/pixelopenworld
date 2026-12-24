@@ -11,6 +11,9 @@ import { guardWalkPct } from '../combat/guard';
 import { applyMods, hasStatus, modPct, pathMods, statusMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
 import { isRiding } from '../railRide';
+import { inWater, wadePct } from '../mireWater';
+import { onStilts } from '../stilts';
+import { isDiving } from '../dive';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
 import { pointsOf } from '../skills';
@@ -68,6 +71,26 @@ function amphibiousGrid(w: CollisionGrid): CollisionGrid {
   return g;
 }
 
+const MIRE_GRIDS = { wade: new WeakMap<object, CollisionGrid>(), deep: new WeakMap() };
+
+/** True where a creature of the Mire's water can be: any of its water, or only the deep (POW-M9-02). */
+export function mirePassable(w: CollisionGrid, kind: 'wade' | 'deep', tx: number, ty: number) {
+  const t = w.terrainAt?.(tx, ty, 0);
+  return t === Terrain.BlackWater
+    ? w.solidAt(tx, ty) !== Solid.Full
+    : kind === 'wade' && (t === Terrain.Wade || t === Terrain.Murk) && w.solidAt(tx, ty) === 0;
+}
+
+/** The world as a creature of the Mire's water sees it: everything but its water is a wall. */
+function mireGrid(w: CollisionGrid, kind: 'wade' | 'deep'): CollisionGrid {
+  let g = MIRE_GRIDS[kind].get(w) as CollisionGrid | undefined;
+  if (!g) {
+    g = { solidAt: (tx, ty) => (mirePassable(w, kind, tx, ty) ? 0 : Solid.Full) };
+    MIRE_GRIDS[kind].set(w, g);
+  }
+  return g;
+}
+
 /** Solid bodies other than `self`, as boxes in sub-pixel units. */
 function solidBoxes(state: SimState, self: number): Box[] {
   const out: Box[] = [];
@@ -100,13 +123,15 @@ export function nudge(
   const world =
     state.world && b.sea
       ? seaCreatureGrid(state.world, state.region ?? '')
-      : state.world && b.amphibious
-        ? amphibiousGrid(state.world)
-        : state.world && !getComp(state.entities, id, 'avatar')
-          ? landGrid(state.world)
-          : state.world && state.boats?.aboard
-            ? boatGrid(state.world, state.region ?? '', state.boats.aboard)
-            : state.world;
+      : state.world && b.mire
+        ? mireGrid(state.world, b.mire)
+        : state.world && b.amphibious
+          ? amphibiousGrid(state.world)
+          : state.world && !getComp(state.entities, id, 'avatar')
+            ? landGrid(state.world)
+            : state.world && state.boats?.aboard
+              ? boatGrid(state.world, state.region ?? '', state.boats.aboard)
+              : state.world;
   const grid = b.pass ? NO_TILES : world;
   const to = grid
     ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))
@@ -132,7 +157,8 @@ export function movementSystem(state: SimState): void {
     if (!a || !v || !pools) continue;
     if (f && f.hitstop > 0) continue;
     // A cart carries its rider (POW-M8-07 part D): `railSystem` moves them.
-    if (isRiding(state, id)) {
+    // A diver is under the water until `diveSystem` brings them up (POW-M9-02).
+    if (isRiding(state, id) || isDiving(state, id)) {
       a.sprinting = false;
       a.fullTicks = 0;
       continue;
@@ -145,6 +171,8 @@ export function movementSystem(state: SimState): void {
     const sprint =
       !swimming &&
       !boat &&
+      !onStilts(state, id) &&
+      !inWater(state, id) &&
       a.fullTicks >= M.sprintHoldTicks &&
       !a.winded &&
       pools.sta > 0 &&
@@ -182,7 +210,9 @@ export function movementSystem(state: SimState): void {
           ? Math.round((M.walkSpeed * swimSpeedPct(pointsOf(state, id, 'skill.athletics'))) / 100)
           : mountSpeed(state, id);
       const speed = applyMods(
-        Math.round(((ride ?? base) * swing) / 100),
+        Math.round(
+          (((ride ?? base) * swing) / 100) * (boat || swimming ? 1 : wadePct(state, id) / 100),
+        ),
         'moveSpeed',
         statusMods(state, id),
       );

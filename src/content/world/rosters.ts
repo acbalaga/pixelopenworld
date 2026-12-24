@@ -106,7 +106,12 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         id: 'roster.ww_old_wood',
         step: 'b',
         // The Fog Wolf's pups keep to their dens by day (POW-M8-09 part C); the pack is out at night.
-        creatures: ['creature.stumpwalker', 'creature.sporeling', 'creature.fogcap', 'creature.fog_wolf_pup'],
+        creatures: [
+          'creature.stumpwalker',
+          'creature.sporeling',
+          'creature.fogcap',
+          'creature.fog_wolf_pup',
+        ],
         night: ['creature.hollow_owl', 'creature.fog_wolf'],
       },
       {
@@ -224,6 +229,49 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         step: 'c',
         creatures: ['creature.crag_bear', 'creature.rimeback'],
         night: ['creature.fell_wolf', 'creature.rimeback'],
+      },
+      // Sunken Mire (POW-M9-02, regions/05 section 3).
+      {
+        id: 'roster.sm_shallows',
+        step: 'a',
+        creatures: ['creature.reedbuck', 'creature.stilt_crane', 'creature.snapback'],
+        night: ['creature.candlefly', 'creature.blackleech'],
+      },
+      {
+        id: 'roster.sm_drowned_wood',
+        step: 'b',
+        creatures: ['creature.bog_adder', 'creature.hexcap', 'creature.snapback'],
+        night: ['creature.mire_hound', 'creature.candlefly'],
+      },
+      {
+        id: 'roster.sm_peat_fields',
+        step: 'b',
+        creatures: ['creature.fen_ox', 'creature.bog_adder'],
+        night: ['creature.peatman', 'creature.mire_hound'],
+      },
+      {
+        id: 'roster.sm_still_marsh',
+        step: 'b',
+        creatures: ['creature.rot_toad', 'creature.hexcap'],
+        night: ['creature.rot_toad', 'creature.blackleech'],
+      },
+      {
+        id: 'roster.sm_quaking_bog',
+        step: 'c',
+        creatures: ['creature.reed_mantis', 'creature.rot_toad'],
+        night: ['creature.peatman', 'creature.mire_hound'],
+      },
+      {
+        id: 'roster.sm_straight_ruins',
+        step: 'c',
+        creatures: ['creature.row_sentry'],
+        night: ['creature.row_sentry', 'creature.hexcap'],
+      },
+      {
+        id: 'roster.sm_weir_pools',
+        step: 'c',
+        creatures: ['creature.murk_eel', 'creature.dry_husk'],
+        night: ['creature.murk_eel', 'creature.dry_husk'],
       },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),

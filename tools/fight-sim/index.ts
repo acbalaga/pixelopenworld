@@ -22,7 +22,16 @@ import { CREATURES, SPAWNERS } from '../../tests/support/content';
 import { BUILDS } from './builds';
 import { DEVIATIONS } from './deviations';
 import { fight, type FightResult, type FightStart } from './harness';
-import { BANDS, PAR_TIER, ROLES, STEP_OF, TARGETS, TIER3_PAR, TIER4_PAR } from './targets';
+import {
+  BANDS,
+  PAR_TIER,
+  ROLES,
+  STEP_OF,
+  TARGETS,
+  TIER3_PAR,
+  TIER4_PAR,
+  TIER5_PAR,
+} from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
 import { runTier34 } from './tier34';
@@ -155,6 +164,8 @@ for (const b of BUILDS)
     for (const creature of TARGETS) {
       // Ironvale's roster is checked at tier 4 par by `--tier34` (POW-M8-08 part A).
       if (TIER4_PAR.has(creature)) continue;
+      // Sunken Mire's is checked at tier 5 par by `--tier56` (POW-M9-02).
+      if (TIER5_PAR.has(creature)) continue;
       // The tuned tier 3 bosses are checked at tier 3 par by `--tier34` (POW-M8-10 part C).
       if (TIER3_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);

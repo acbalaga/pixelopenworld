@@ -110,7 +110,11 @@ export interface ItemDef {
     | 'grit'
     | 'lantern'
     | 'hang'
-    | 'bomb';
+    | 'bomb'
+    /** Steps up on stilts, or down. Never used up (POW-M9-02). */
+    | 'stilts'
+    /** Clears bad water nearby for a day (POW-M9-02). */
+    | 'cleanse';
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
   bomb?: 'fire' | 'smoke' | 'frost' | 'flash';
   /**
