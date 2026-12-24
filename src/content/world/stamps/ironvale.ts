@@ -473,11 +473,13 @@ function highgateFront(): StampV2 {
   return b.toStamp('highgate_front');
 }
 
-/** The landing yard past the Highgate, for Frostspine (regions/04 section 7): walled and shut. */
+/** The landing yard past the Highgate (regions/04 section 7): walled, with the road to Frostspine out of its north side. */
 function frostspineYard(): StampV2 {
   const b = new StampBuilder(16, 9);
   b.rect(0, 0, 16, 9, Terrain.Cobble);
-  b.wall(0, 0, 15, 0);
+  // The way on north: one gap between two piers, with its crossing in it, so nobody walks past it.
+  b.wall(0, 0, 15, 0, [7, 7]);
+  b.object(6, 0, 'tile.gate_pier').object(8, 0, 'tile.gate_pier');
   b.wall(0, 0, 0, 8);
   b.wall(15, 0, 15, 8);
   b.wall(0, 8, 15, 8, [7, 8]);
@@ -509,6 +511,10 @@ function iceChimney(): StampV2 {
       else if ((x + y) % 5 === 0) b.detail(x, y, 'tile.snow_patch_0');
   // The hatch at the top: the engineers' room's way in (the Highgate's `hg_hatch`), open since B2b.
   b.ground(left(3) + 1, 2, Terrain.Slate).clear(left(3) + 1, 2);
+  // West of it the chimney goes on up: a last pitch only a good climber takes, which comes out on
+  // Frostspine's pasture (POW-M9-04, `crossings`).
+  for (const x of [left(3) - 2, left(3) - 1]) b.ground(x, 3, Terrain.Slate).clear(x, 3);
+  b.place('fixture.ice_pitch', left(3) - 1, 3);
   // The last rest point, higher up, keeps its gear locked until the storm hut's key is found.
   ICE_CHIMNEY_REST.forEach(([x, y], i) =>
     b.place(

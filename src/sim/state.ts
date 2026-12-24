@@ -16,6 +16,7 @@ import { newMailbox, normalMailbox, type Mailbox } from './mail';
 import { newGuildState, type GuildState } from './guild';
 import { newMarket, type MarketState } from './market';
 import { newMire, normalMire, type MireState } from './mireState';
+import { hasFrost, newFrost, normalFrost, type FrostState } from './frostState';
 import { newQuay, normalQuay, type QuayState } from './quayState';
 import { newShop, normalShop, type ShopState } from './shop';
 import { newFriends, normalFriends, type FriendState } from './friendship';
@@ -839,6 +840,12 @@ export interface SimState {
   cartRideEnded?: Record<number, number> | undefined;
   /** Pools a cleanser holds clean (POW-M9-02). Saved. */
   mire: MireState;
+  /** Frostspine: the cold gauge and best sled times (POW-M9-04). */
+  frost: FrostState;
+  /** On the sled now (POW-M9-04). Transient. */
+  sled?: import('./sled').SledRide | undefined;
+  /** The Gentle cold setting. Transient: the device's settings say it. */
+  gentleCold?: boolean;
   /** Transient: who is up on stilts (POW-M9-02). A load finds them on foot. */
   stilts?: number | undefined;
   /** Transient: a dive under way (POW-M9-02). A load finds the diver at the hole. */
@@ -981,6 +988,7 @@ export function createDemoState(seed: number, entityCount: number, region: strin
     boats: newBoats(),
     quay: newQuay(),
     mire: newMire(),
+    frost: newFrost(),
     farm: newFarm(),
     fishing: newFishing(),
     home: newHome(),
@@ -1045,13 +1053,23 @@ function entitiesForSave(state: SimState): EntityStore<Components> {
 
 function persistent(state: SimState): Omit<
   SimState,
-  'events' | 'world' | 'worldTick' | 'stream' | 'travelers' | 'lanterns' | 'boats' | 'quay' | 'mire'
+  | 'events'
+  | 'world'
+  | 'worldTick'
+  | 'stream'
+  | 'travelers'
+  | 'lanterns'
+  | 'boats'
+  | 'quay'
+  | 'mire'
+  | 'frost'
 > & {
   travelers: string | undefined;
   lanterns: HungLantern[] | undefined;
   boats: BoatState | undefined;
   quay: QuayState | undefined;
   mire: MireState | undefined;
+  frost: FrostState | undefined;
 } {
   return {
     seed: state.seed,
@@ -1087,6 +1105,8 @@ function persistent(state: SimState): Omit<
     quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
     // Written only while a pool is held clean, so an older save reads as it did.
     mire: state.mire.cleared.length > 0 ? state.mire : undefined,
+    // Written only once the cold or a sled run has something to say, so an older save reads as it did.
+    frost: hasFrost(state.frost) ? state.frost : undefined,
     farm: state.farm,
     fishing: state.fishing,
     home: state.home,
@@ -1124,6 +1144,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     boats?: BoatState;
     quay?: QuayState;
     mire?: MireState;
+    frost?: FrostState;
     farm?: FarmState;
     fishing?: FishingState;
     home?: HomeState;
@@ -1174,6 +1195,8 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     quay: normalQuay(raw.quay),
     // A state from before the Mire holds no pool clean.
     mire: normalMire(raw.mire),
+    // A state from before Frostspine is warm and has run no sled.
+    frost: normalFrost(raw.frost),
     // A state from before farming has an unleased, untilled field and a full can.
     farm: normalFarm(raw.farm),
     // A state from before the minigame has landed nothing and met no legend.

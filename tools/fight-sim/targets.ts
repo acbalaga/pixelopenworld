@@ -1,6 +1,7 @@
 import { IRONVALE_BOSS_CREATURES } from '../../src/content/regions/ironvale/bosses';
 import { IRONVALE_CREATURES } from '../../src/content/regions/ironvale/creatures';
 import { MIRE_BOSS_CREATURES } from '../../src/content/regions/sunken_mire/bosses';
+import { FROST_CREATURES } from '../../src/content/regions/frostspine/creatures';
 import { MIRE_CREATURES } from '../../src/content/regions/sunken_mire/creatures';
 import { CREATURES } from '../../tests/support/content';
 import { ROSTERS } from '../../src/content/world/rosters';
@@ -64,6 +65,9 @@ export const TIER5_PAR: ReadonlySet<string> = new Set([
   ...Object.keys(MIRE_CREATURES),
   ...Object.keys(MIRE_BOSS_CREATURES),
 ]);
+
+/** Frostspine's roster (POW-M9-04) is met at tier 6 par: rank 50 in tier 6 gear, measured by `--tier56`. */
+export const TIER6_PAR: ReadonlySet<string> = new Set(Object.keys(FROST_CREATURES));
 
 /**
  * The tier 3 bosses tuned at the end of M8 (POW-M8-10 part C) are met at tier 3 par: rank 22 in tier

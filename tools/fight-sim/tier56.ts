@@ -6,14 +6,13 @@ import { CREATURES } from '../../tests/support/content';
 import { MIRE_BOSSES } from '../../src/content/regions/sunken_mire/bosses';
 import { ARMOR, BUILDS, type SimTier } from './builds';
 import { fight, runScript } from './harness';
-import { BANDS, STEP_OF, TARGETS, TIER4_PAR, TIER5_PAR } from './targets';
+import { BANDS, STEP_OF, TARGETS, TIER4_PAR, TIER5_PAR, TIER6_PAR } from './targets';
 
 /**
- * Tiers 5 and 6 of the gear curve (POW-M9-10A). The tier 6 creatures come with Frostspine,
- * so this measures the step itself: each build at par in tier 4, 5 and 6 gear against
+ * Tiers 5 and 6 of the gear curve (POW-M9-10A). This measures the step itself first: each build at par in tier 4, 5 and 6 gear against
  * the strongest roster in the game, Ironvale's. Each tier should end the same fight sooner and lose
- * it no more often. Sunken Mire's roster
- * (POW-M9-02) follows at tier 5 par, against its target bands.
+ * it no more often. Sunken Mire's roster (POW-M9-02) follows at tier 5 par and Frostspine's
+ * (POW-M9-04) at tier 6, against their target bands.
  */
 const STEPS: readonly SimTier[] = [4, 5, 6];
 
@@ -52,29 +51,43 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
       if (m[0] != null && m[2] != null && m[2] > m[0]) slower.push(`${b.id} on ${c}`);
       rows.push(`| ${b.label} | ${CREATURES[c]?.name ?? c} (${ROLES[c]}) | ${cols.join(' | ')} |`);
     }
-  const mire: string[] = [];
-  const at5 = { cells: 0, inBand: 0, fell: 0, fights: 0 };
-  const out5: string[] = [];
-  for (const b of BUILDS)
-    for (const c of TIER5_PAR) {
-      if (MIRE_BOSSES.some((x) => x.creature === c)) continue;
-      const role = ROLES[c] as keyof typeof BANDS;
-      const [lo, hi] = BANDS[role];
-      const rs = Array.from({ length: seeds }, (_, i) =>
-        fight(b, 5, par[5] as number, c, i + 1, 1, 'engaged', STEP_OF[c]),
-      );
-      const m = median(rs.filter((r) => r.ttk !== null).map((r) => r.ttk as number));
-      const fell = rs.filter((r) => r.died).length;
-      const ok = m !== null && m >= lo - 0.75 && m <= hi + 0.75;
-      at5.cells++;
-      if (ok) at5.inBand++;
-      else out5.push(`${b.id}|${c} ${f1(m)}`);
-      at5.fell += fell;
-      at5.fights += rs.length;
-      mire.push(
-        `| ${b.label} | ${CREATURES[c]?.name ?? c} (${role}) | ${lo} to ${hi} | ${f1(m)} (${fell}/${rs.length}) | ${ok ? 'ok' : 'out'} |`,
-      );
-    }
+  /** A region's roster met alone by every build at its par, against the target bands. */
+  const roster = (tier: 5 | 6, who: Iterable<string>) => {
+    const r = {
+      rows: [] as string[],
+      cells: 0,
+      inBand: 0,
+      fell: 0,
+      fights: 0,
+      out: [] as string[],
+    };
+    const list = [...who];
+    for (const b of BUILDS)
+      for (const c of list) {
+        const role = ROLES[c] as keyof typeof BANDS;
+        const [lo, hi] = BANDS[role];
+        const rs = Array.from({ length: seeds }, (_, i) =>
+          fight(b, tier, par[tier] as number, c, i + 1, 1, 'engaged', STEP_OF[c]),
+        );
+        const m = median(rs.filter((x) => x.ttk !== null).map((x) => x.ttk as number));
+        const fell = rs.filter((x) => x.died).length;
+        const ok = m !== null && m >= lo - 0.75 && m <= hi + 0.75;
+        r.cells++;
+        if (ok) r.inBand++;
+        else r.out.push(`${b.id}|${c} ${f1(m)}`);
+        r.fell += fell;
+        r.fights += rs.length;
+        r.rows.push(
+          `| ${b.label} | ${CREATURES[c]?.name ?? c} (${role}) | ${lo} to ${hi} | ${f1(m)} (${fell}/${rs.length}) | ${ok ? 'ok' : 'out'} |`,
+        );
+      }
+    return r;
+  };
+  const at5 = roster(
+    5,
+    [...TIER5_PAR].filter((c) => !MIRE_BOSSES.some((x) => x.creature === c)),
+  );
+  const at6 = roster(6, TIER6_PAR);
   // The dungeons' bosses with their phases, by someone who stands and trades blows: no tap opened,
   // no mark sent back on purpose, no standing still, and the Sexton met face on.
   const bosses = MIRE_BOSSES.map((x) => {
@@ -101,7 +114,7 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
   });
   const md = `# Fight simulator: tiers 5 and 6
 
-Made by \`npm run fight-sim -- --tier56\` (POW-M9-10A). Do not edit by hand. ${seeds} seeds per cell. Each build at the par rank of tiers 4, 5 and 6 in that tier's gear, against Ironvale's roster without its bosses. Cells are the median time to kill in seconds, then fights lost over fights. The creatures of tier 6 come with Frostspine.
+Made by \`npm run fight-sim -- --tier56\` (POW-M9-10A). Do not edit by hand. ${seeds} seeds per cell. Each build at the par rank of tiers 4, 5 and 6 in that tier's gear, against Ironvale's roster without its bosses. Cells are the median time to kill in seconds, then fights lost over fights. Sunken Mire's roster and Frostspine's follow at their own par.
 
 | Gear tier | Rank | Mean time to kill, s | Fights lost |
 | --- | --- | --- | --- |
@@ -121,7 +134,7 @@ Sunken Mire's roster met alone by every build at rank ${par[5]} in tier 5 gear, 
 
 | Build | Creature | Target s | Tier 5 | Band |
 | --- | --- | --- | --- | --- |
-${mire.join('\n')}
+${at5.rows.join('\n')}
 
 ## Sunken Mire's dungeon bosses at tier 5 par (POW-M9-03 part A)
 
@@ -130,8 +143,22 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 | Boss | ${BUILDS.map((b) => b.label).join(' | ')} |
 | --- | ${BUILDS.map(() => '---').join(' | ')} |
 ${bosses.join('\n')}
+
+## Frostspine at tier 6 par (POW-M9-04)
+
+Frostspine's roster met alone by every build at rank ${par[6]} in tier 6 gear, the region's par, warm the whole time.
+
+**At tier 6 par:** ${at6.inBand} of ${at6.cells} cells inside the target band (0.75 s of give). The avatar fell in ${at6.fell} of ${at6.fights} fights.
+
+| Build | Creature | Target s | Tier 6 | Band |
+| --- | --- | --- | --- | --- |
+${at6.rows.join('\n')}
 `;
-  if (out5.length > 0) console.log(`tier 5 cells out of band: ${out5.join(', ')}`);
+  for (const [t, r] of [
+    [5, at5],
+    [6, at6],
+  ] as const)
+    if (r.out.length > 0) console.log(`tier ${t} cells out of band: ${r.out.join(', ')}`);
   if (write) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, md);

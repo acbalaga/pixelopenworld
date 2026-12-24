@@ -94,6 +94,18 @@ export function sfxFor(
     case 'ripple':
     case 'stilts':
       return e.who === playerId ? 'sfx.step' : null;
+    // Frostspine (POW-M9-04).
+    case 'slipped':
+      return e.who === playerId ? 'sfx.slam' : null;
+    case 'handWarmer':
+      return e.who === playerId ? (e.ok ? 'sfx.pickup' : 'sfx.error') : null;
+    case 'sled':
+      if (e.who !== playerId) return null;
+      return e.step === 'spill' ? 'sfx.hit_heavy' : e.step === 'on' ? 'sfx.sail' : 'sfx.step';
+    case 'sledRun':
+      return e.who === playerId ? 'sfx.chime' : null;
+    case 'blizzardBell':
+      return 'sfx.chime';
     case 'mark':
       return e.who !== playerId ? null : e.step === 'bit' ? 'sfx.hit_heavy' : 'sfx.chime';
     case 'brewCloud':

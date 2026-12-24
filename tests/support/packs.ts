@@ -2,6 +2,7 @@ import { registerPack, type RegionPack } from '../../src/content/registry';
 import { PACK as DAWNMEADOW_PACK } from '../../src/content/regions/dawnmeadow/pack';
 import { PACK as IRONVALE_PACK } from '../../src/content/regions/ironvale/pack';
 import { PACK as MIRE_PACK } from '../../src/content/regions/sunken_mire/pack';
+import { PACK as FROST_PACK } from '../../src/content/regions/frostspine/pack';
 import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
@@ -10,7 +11,15 @@ import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/
  * Every region pack, imported statically for tests and tools (POW-M8-00). The game itself loads a
  * pack with its region (`src/platform/world/packs.ts`, the only game module that imports one).
  */
-export { DAWNMEADOW_PACK, IRONVALE_PACK, MIRE_PACK, SALTREACH_PACK, SLICE_PACK, WHISPERWOOD_PACK };
+export {
+  DAWNMEADOW_PACK,
+  FROST_PACK,
+  IRONVALE_PACK,
+  MIRE_PACK,
+  SALTREACH_PACK,
+  SLICE_PACK,
+  WHISPERWOOD_PACK,
+};
 
 export const PACKS: readonly RegionPack[] = [
   DAWNMEADOW_PACK,
@@ -18,6 +27,7 @@ export const PACKS: readonly RegionPack[] = [
   SALTREACH_PACK,
   IRONVALE_PACK,
   MIRE_PACK,
+  FROST_PACK,
   SLICE_PACK,
 ];
 

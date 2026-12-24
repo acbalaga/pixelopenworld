@@ -75,6 +75,13 @@ export type SimEvent =
   /** A thrown flask broke (POW-M9-10A). */
   | { type: 'bombBroke'; who: number; kind: string }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
+  /** Frostspine (POW-M9-04): the cold gauge's steps, a hand warmer, a slip off a wall, a sled, the bell. */
+  | { type: 'cold'; who: number; step: 'half' | 'full' | 'eased' }
+  | { type: 'handWarmer'; who: number; ok: boolean }
+  | { type: 'slipped'; who: number }
+  | { type: 'sled'; who: number; step: 'on' | 'off' | 'spill' | 'noSnow' }
+  | { type: 'sledRun'; who: number; run: string; ticks: number; best: boolean }
+  | { type: 'blizzardBell' }
   /** Sunken Mire's water (POW-M9-02): a wader's ripple, stilts on or off, a pool cleared, and a dive. */
   | { type: 'ripple'; who: number; x: number; y: number }
   | { type: 'stilts'; who: number; on: boolean; knocked: boolean }

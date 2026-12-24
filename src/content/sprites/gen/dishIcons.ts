@@ -94,6 +94,17 @@ const COLOR: Readonly<Record<string, Ramp>> = {
   'item.fish_lamprey': DEEP,
   'item.fish_walking_catfish': PEACH,
   'item.fish_black_tench': DEEP,
+  // Frostspine (POW-M9-04).
+  'item.snowcap': PALE,
+  'item.frostberry': VIOLET,
+  'item.edelweiss': CREAM,
+  'item.fish_ice_char': FIRE,
+  'item.fish_snow_smelt': METAL,
+  'item.fish_blue_burbot': WATER,
+  'item.fish_glass_pike': WATER,
+  'item.fish_melt_trout': PEACH,
+  'item.fish_silver_huchen': METAL,
+  'item.cloud_pine_log': DEEP,
   'item.salt': STONE,
   'item.dew_vial': WATER,
 };
@@ -339,6 +350,15 @@ export const DISH_ICON_VARIANT: Readonly<Record<string, number>> = {
   black_soup: 11,
   catfish_skewer: 36,
   stiltwater_supper: 36,
+  hearth_soup: 36,
+  char_in_crust: 36,
+  fried_smelt: 36,
+  burbot_chowder: 134,
+  pine_smoked_trout: 9,
+  frostberry_tart: 36,
+  edelweiss_tea: 36,
+  monks_porridge: 11,
+  long_night_supper: 10,
 };
 
 /** The materials and books the cooking set adds. */
@@ -400,6 +420,9 @@ export const HAND_DRAWN_DISHES: ReadonlySet<string> = new Set([
   'eel_pie',
   'pike_dumplings',
   'cloudberry_tart',
+  'glass_pike_roast',
+  'snowcap_buns',
+  'herders_toast',
 ]);
 
 export function dishIcons(): SpriteDef[] {

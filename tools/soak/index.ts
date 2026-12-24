@@ -30,7 +30,14 @@ const LAPS = Number(arg('--laps') ?? 6);
 /** In-game hours of play in each region per lap. An in-game hour is 120 real seconds. */
 const HOURS_PER_REGION = 2;
 const HOUR_TICKS = 120 * TPS;
-const ORDER = ['dawnmeadow', 'saltreach', 'whisperwood', 'ironvale', 'sunken_mire'] as const;
+const ORDER = [
+  'dawnmeadow',
+  'saltreach',
+  'whisperwood',
+  'ironvale',
+  'sunken_mire',
+  'frostspine',
+] as const;
 const gc = (globalThis as { gc?: () => void }).gc;
 
 interface Row {

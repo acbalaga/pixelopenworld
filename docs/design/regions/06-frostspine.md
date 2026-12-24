@@ -26,6 +26,21 @@ The size matches Sunken Mire: about 20 hours and 16 new creatures. The north sta
 
 12 x 12 chunks, one cell each. North is up. The south edge meets Ironvale.
 
+```
+############
+#wwiiiwwww^^
+#wwiIiwwBww^
+^ggiiisssww^
+^gGgrrrsscc^
+PrrrrHHHrrC^
+^tttrHHHrcc^
+^tTtrHHHrvv^
+^ttfrrrrrvV^
+^ffffLrppvv^
+^^fSffrpp^^^
+^^3^^1r2^^^^
+```
+
 | Mark    | Place                                           |
 | ------- | ----------------------------------------------- |
 | H       | Highhearth, the hub                             |
@@ -86,6 +101,19 @@ A small gauge fills while you're outdoors, and frost creeps in at the edge of th
 | **Sleds** (Woodworking) | Ride down marked runs, steer round rocks, stop at the foot. You walk back up.                                                                                 | Carts and mounts                          |
 
 The sled is on the tier 6 gear list. Climbing also gives Ironvale's gorge bridge its missing second way.
+
+### As built (POW-M9-04)
+
+- **Numbers** are in `src/content/balance/frost.ts`: the gauge fills in two minutes of play on the pasture by day, in about 50 seconds on the heights, and a full gauge leaves about 50 seconds to find a fire.
+- **Two levels.** The White and the summit stand on a band of cliff. Four climbing walls go up to it: the Guides' Wall north of Highhearth, one from the crags, one from the Ledgewalk, and the Blue Wall, which is ice and asks for spikes. No stretch between two ledges is longer than ten tiles, so a new climber can take any of them on one bar of Stamina.
+- **Sled runs:** The Long White, The Short Drop and The Elbow, each cut through the cliff. The first ride down a run on each in-game day earns Athletics, and best times are saved. Walking back up a run is slow, at two fifths of the usual pace.
+- **Deep snow** slows a walk by a fifth. A Woolback, or any mount, minds neither.
+- **Blizzards** come on three snow days in five, blow for five in-game minutes, and the bell rings two before.
+- **Underwhite** lies in avalanche valley by day, not the snowfields: the sled runs left it no room there. After dark it hunts down the valley to the pasture's edge.
+- **Ways in:** the ice chimney asks for Athletics 40 and no pick. The deep rail line starts behind an old points lever by the surveyor's arrow in Number Nine.
+- **Ironvale's gorge bridge** has its second way over: two ledges in the cut rock (Athletics 30).
+- **Meltwater:** a stream runs from under the glacier through the pines and holds four of the nine fish.
+- **Shut until POW-M9-05:** the four dungeons' fronts, the pass gate, and every door in the settlements.
 
 ## 4. Settlements
 

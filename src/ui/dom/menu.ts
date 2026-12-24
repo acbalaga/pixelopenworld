@@ -1057,6 +1057,11 @@ export class MenuSheet {
       () => st.get().tacticsAssist,
       (v) => st.set({ tacticsAssist: v }),
     );
+    toggle(
+      sys.gentleCold,
+      () => st.get().gentleCold,
+      (v) => st.set({ gentleCold: v }),
+    );
     box = screen;
     toggle(
       sys.minimap,

@@ -147,6 +147,16 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.abbot.pct
   )
     return 'item.the_abbot';
+  // The Winter King: an ice hole in Frostspine while a blizzard blows, for a Fishing 65 hand who has
+  // not landed him. Once per save, by his record (POW-M9-04).
+  if (
+    def.id === 'node.fishing_ice_hole' &&
+    state.fishing.records['item.the_winter_king'] === undefined &&
+    currentWeather(state) === 'blizzard' &&
+    pointsOf(state, who, 'skill.fishing') >= F.winterKing.skill &&
+    int(state.rng.loot, 0, 99) < F.winterKing.pct
+  )
+    return 'item.the_winter_king';
   // The Fogking: Glimmerpool, at dawn in fog, for a Fishing 35 hand who has not landed him. Once
   // per save, by his record (POW-M8-09 part C).
   if (

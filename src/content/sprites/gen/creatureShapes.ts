@@ -1423,15 +1423,22 @@ export function crabMaker(id: string, look: CrabLook): Maker {
 export type SlugKind = 'slug' | 'eel' | 'grub';
 
 /** A long body: a slug that humps along, a finned eel that winds, or a fat ringed grub. */
-export function leechMaker(id: string, tones: Tones4, kind: SlugKind = 'slug'): Maker {
+export function leechMaker(
+  id: string,
+  tones: Tones4,
+  kind: SlugKind = 'slug',
+  /** 16 unless it is a boss. */
+  size = 16,
+): Maker {
+  const k = size / 16;
   const fat = kind === 'grub' ? 1.15 : kind === 'eel' ? 0.82 : 1;
   return {
     id,
-    size: 16,
-    origin: [8, 13],
+    size,
+    origin: [size / 2, Math.round(13 * k)],
     walks: true,
     draw(p) {
-      const im = new Img(16, 16);
+      const im = new Img(size, size);
       const n = p.step < 0 ? (p.stretch > 0 ? 0.5 : 0) : p.step;
       const pts: [number, number, number][] = [];
       const count = 9;
@@ -1464,6 +1471,7 @@ export function leechMaker(id: string, tones: Tones4, kind: SlugKind = 'slug'): 
           ]);
         }
       }
+      if (k !== 1) pts.forEach(([x, y, r], i) => (pts[i] = [x * k, y * k, r * k]));
       const parts: Part[] = [];
       for (let i = 1; i < pts.length; i++) {
         const [ax, ay, ar] = pts[i - 1]!;

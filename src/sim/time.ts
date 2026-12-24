@@ -10,7 +10,8 @@ import {
 import { TIDE } from '../content/balance/dungeons';
 import { LANTERN_BALANCE } from '../content/balance/lanterns';
 import { roomAt } from '../content/world/rooms';
-import { weatherFor, withMorning } from '../content/world/weather';
+import { FROST } from '../content/balance/frost';
+import { blizzardStart, weatherFor, withMorning } from '../content/world/weather';
 import type { SimState } from './state';
 
 const CYCLE_MIN = TIME.phases.reduce((n, p) => n + p.minutes, 0);
@@ -98,7 +99,11 @@ export function calendarOf(tick: number): { day: number; season: Season; year: n
 export function weatherOn(state: SimState, tick: number): Weather {
   if (state.weatherOverride) return state.weatherOverride;
   const region = currentRegion(state);
-  return withMorning(region, weatherFor(region, state.seed, dayIndex(tick)), minuteOfDay(tick));
+  const minute = minuteOfDay(tick);
+  const start = blizzardStart(region, state.seed, dayIndex(tick));
+  if (start !== null && minute >= start && minute < start + FROST.blizzard.minutes)
+    return 'blizzard';
+  return withMorning(region, weatherFor(region, state.seed, dayIndex(tick)), minute);
 }
 
 /** The weather in the region now. */

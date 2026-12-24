@@ -279,10 +279,70 @@ export const MIRE_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// Frostspine (regions/06 section 1): white light and thin air. Day is a slow bright tune in D with a
+// bell on every other bar and a lot of sky between the notes; night is a low hum and one bell.
+export const FROST_DAY_TRACK: TrackDef = {
+  id: 'music.frostspine_day',
+  bpm: 66,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.04, release: 0.5, gain: 0.18 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.1, release: 0.6, gain: 0.24 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.6, release: 1, gain: 0.09 } },
+    { name: 'bell', instrument: { wave: 'sine', attack: 0, release: 1.2, gain: 0.08 } },
+  ],
+  patterns: {
+    lead1: ['D5:4', 'F#5:2', 'A5:6', '.:4'],
+    lead2: ['G5:4', 'F#5:2', 'E5:6', '.:4'],
+    lead3: ['F#5:3', 'A5:3', 'D6:6', '.:4'],
+    lead4: ['B5:2', 'A5:2', 'F#5:4', 'D5:4', '.:4'],
+    bassDG: ['D2:8', 'G2:8'],
+    bassAD: ['A1:8', 'D2:8'],
+    padDG: ['A4:8', 'B4:8'],
+    padAD: ['E4:8', 'F#4:8'],
+    bell: ['D6:1', '.:15'],
+    hush: ['.:12', 'A6:1', '.:3'],
+  },
+  order: [
+    ['lead1', 'bassDG', 'padDG', 'bell'],
+    ['lead2', 'bassAD', 'padAD', 'hush'],
+    ['lead3', 'bassDG', 'padDG', 'bell'],
+    ['lead4', 'bassAD', 'padAD', 'hush'],
+  ],
+};
+
+export const FROST_NIGHT_TRACK: TrackDef = {
+  id: 'music.frostspine_night',
+  bpm: 50,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'sine', attack: 0.1, release: 0.9, gain: 0.14 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.2, release: 0.8, gain: 0.24 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 1, release: 1.4, gain: 0.08 } },
+  ],
+  patterns: {
+    lead1: ['A5:4', '.:8', 'F#5:4'],
+    lead2: ['.:8', 'E5:8'],
+    lead3: ['D5:6', '.:10'],
+    lead4: ['.:4', 'B4:4', 'D5:8'],
+    bassD: ['D2:16'],
+    bassB: ['B1:16'],
+    padD: ['F#4:16'],
+    padB: ['D4:16'],
+  },
+  order: [
+    ['lead1', 'bassD', 'padD'],
+    ['lead2', 'bassB', 'padB'],
+    ['lead3', 'bassD', 'padD'],
+    ['lead4', 'bassB', 'padB'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
   saltreach: { day: SALTREACH_DAY_TRACK.id, night: SALTREACH_NIGHT_TRACK.id },
   ironvale: { day: IRONVALE_DAY_TRACK.id, night: IRONVALE_NIGHT_TRACK.id },
   sunken_mire: { day: MIRE_DAY_TRACK.id, night: MIRE_NIGHT_TRACK.id },
+  frostspine: { day: FROST_DAY_TRACK.id, night: FROST_NIGHT_TRACK.id },
 };

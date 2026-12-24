@@ -57,6 +57,8 @@ export interface Settings {
   menuViews: Readonly<Record<string, string>>;
   /** Tactics Assist (POW-M7-05): with no input, the saved Tactics set fights. Off by default. */
   tacticsAssist: boolean;
+  /** Gentle cold (POW-M9-04): Frostspine's cold fills half as fast. Off by default. */
+  gentleCold: boolean;
 }
 
 /** Keep marks the store holds. Past this the oldest goes. */
@@ -115,6 +117,7 @@ export class SettingsStore {
       keepItems: [],
       menuViews: {},
       tacticsAssist: false,
+      gentleCold: false,
     };
   }
 
@@ -149,6 +152,7 @@ export class SettingsStore {
       next.showNames === this.value.showNames &&
       next.prefetchRegions === this.value.prefetchRegions &&
       next.tacticsAssist === this.value.tacticsAssist &&
+      next.gentleCold === this.value.gentleCold &&
       next.pinnedRegions.length === this.value.pinnedRegions.length &&
       next.pinnedRegions.every((x, i) => x === this.value.pinnedRegions[i]) &&
       next.quickPick === this.value.quickPick &&

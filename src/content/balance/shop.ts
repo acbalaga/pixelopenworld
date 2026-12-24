@@ -12,6 +12,7 @@ export const SHOP_BALANCE = {
     saltreach: 110,
     ironvale: 115,
     sunken_mire: 120,
+    frostspine: 125,
   } as Readonly<Record<string, number>>,
   /** Percent of the price by item quality (Common, Fine, Superior, Masterwork). Buy and sell alike. */
   qualityPct: [100, 125, 160, 250] as readonly number[],

@@ -1004,6 +1004,16 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     learnStart(raw);
     return { ...old, schema: 64, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
+  /**
+   * 64 to 65 (POW-M9-04): Frostspine. The save remembers how cold the avatar is, a tonic and a hand
+   * warmer at work, and the best time down each sled run, none of it in an older one, and every
+   * avatar gains the region's start recipes.
+   */
+  64: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    return { ...old, schema: 65, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

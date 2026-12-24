@@ -133,7 +133,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   const surfaceEnd = (spec.surfaceRows ?? spec.chunks.h) * CHUNK_TILES * g.w;
   for (let i = 0; i < Math.min(g.tide.length, surfaceEnd); i++)
     if (g.has(i, Protect.Stamp)) g.tide[i] = 0;
-  fillCliffs(g);
+  fillCliffs(g, spec.id);
   carveRivers(spec, g);
   const { bridgeTiles } = carveRoads(spec, g);
   carveRailCorridors(spec, g);

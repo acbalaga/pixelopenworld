@@ -78,6 +78,22 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'quaking_bog', x: 60, y: 256, r: 24 },
     { id: 'last_posts', x: 60, y: 326, r: 16 },
   ],
+  // Highhearth, the three smaller places, and the land's own names (POW-M9-04).
+  frostspine: [
+    { id: 'highhearth', x: 208, y: 208, r: 48 },
+    { id: 'snowline', x: 112, y: 334, r: 14 },
+    { id: 'base_camp', x: 176, y: 304, r: 14 },
+    { id: 'bell_court', x: 336, y: 176, r: 14 },
+    { id: 'pilgrims_way', x: 17, y: 175, r: 14 },
+    { id: 'lantern_road', x: 104, y: 180, r: 6 },
+    { id: 'high_pasture', x: 216, y: 300, r: 24 },
+    { id: 'glacier', x: 64, y: 256, r: 24 },
+    { id: 'avalanche_valley', x: 312, y: 240, r: 24 },
+    { id: 'broken_crags', x: 48, y: 126, r: 24 },
+    { id: 'snowfields', x: 256, y: 120, r: 24 },
+    { id: 'the_white', x: 210, y: 56, r: 24 },
+    { id: 'summit', x: 144, y: 76, r: 14 },
+  ],
 };
 
 /**

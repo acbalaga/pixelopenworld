@@ -31,6 +31,7 @@ import {
   TIER3_PAR,
   TIER4_PAR,
   TIER5_PAR,
+  TIER6_PAR,
 } from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
@@ -166,6 +167,8 @@ for (const b of BUILDS)
       if (TIER4_PAR.has(creature)) continue;
       // Sunken Mire's is checked at tier 5 par by `--tier56` (POW-M9-02).
       if (TIER5_PAR.has(creature)) continue;
+      // Frostspine's at tier 6 par, there too (POW-M9-04).
+      if (TIER6_PAR.has(creature)) continue;
       // The tuned tier 3 bosses are checked at tier 3 par by `--tier34` (POW-M8-10 part C).
       if (TIER3_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);
