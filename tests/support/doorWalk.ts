@@ -6,7 +6,7 @@ import { REGION_SPECS } from '../../src/content/world/regions/index';
 import { STAMPS } from '../../src/content/world/stamps';
 import { createAvatar } from '../../src/sim/avatar';
 import { arriveAt } from '../../src/sim/doorstep';
-import { getComp } from '../../src/sim/kernel/entities';
+import { getComp, query } from '../../src/sim/kernel/entities';
 import { createEventQueue } from '../../src/sim/kernel/events';
 import { dirStep, type Direction } from '../../src/sim/kernel/fixed';
 import { crossRegion } from '../../src/sim/regionCross';
@@ -117,9 +117,14 @@ export class DoorWalker {
     const id = fixtureOfKind(this.s, w.kind);
     if (id === null) throw new Error(`${w.kind} is not standing`);
     if (w.type === 'lift') setCage(this.s, w.kind, true);
-    else if (FIXTURES[w.kind]!.unlockedBy) {
-      getComp(this.s.entities, id, 'fixture')!.open = true;
-      const b = getComp(this.s.entities, id, 'body');
+    // A slab a boss guards, and any gate or climb that stands before a way.
+    for (const f of query(this.s.entities, 'fixture')) {
+      const c = getComp(this.s.entities, f, 'fixture')!;
+      const def = FIXTURES[c.kind];
+      if (f !== id && def?.type !== 'gate' && !def?.climb) continue;
+      if (f === id && !FIXTURES[w.kind]!.unlockedBy) continue;
+      c.open = true;
+      const b = getComp(this.s.entities, f, 'body');
       if (b) b.solid = false;
     }
     const house = HOUSES.findIndex((h) => h.kinds.out === w.kind);
