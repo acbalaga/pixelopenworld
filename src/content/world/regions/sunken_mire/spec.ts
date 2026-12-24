@@ -1,5 +1,7 @@
 import { GULPER_WALLOW } from '../../../regions/sunken_mire/roamers';
 import { crossingsIn } from '../../crossings';
+import { SUNKEN_MIRE_BUILT } from '../../dungeons/registry';
+import { SM_MOUTHS } from '../../dungeons/sunkenMireMinis';
 import { WAYSTONES } from '../../waystones';
 import {
   LAMP_MAST,
@@ -16,7 +18,6 @@ import {
   HALFWAY_STONE,
   LOWLIGHT_STONE,
   PEATCUT_STONE,
-  WEIR_DOOR,
   WEIR_HEIGHT,
   WEIR_STONE,
 } from '../../stamps/sunkenMire';
@@ -27,8 +28,14 @@ import { CHUNKS, ZONE_OF } from './zones';
 /*
  * Sunken Mire (POW-M9-02, regions/05-sunken-mire). 12 x 12 chunks of land, one level. This file is
  * authoritative for coordinates; the region doc is authoritative for intent, names and counts.
- * Dungeons (POW-M9-03 part A) and people, requests and places (part B) come after it.
+ * Its dungeons are POW-M9-03 part A; people, requests and places (part B) come after it.
  */
+
+/**
+ * Chunk rows: 12 of land, four of rock under them for the four dungeons (the first three in rows 12
+ * and 13, the Weir in 14 and 15) and one for the twelve small ones.
+ */
+const CHUNK_ROWS = 17;
 
 /** Biome by sketch letter (see `biomeLegend`). The hub's chunks are the walk's: its stamp covers them. */
 const BIOME_OF: Record<string, string> = {
@@ -83,7 +90,7 @@ function masks(): { biomes: string[]; elevation: string[] } {
   const fixed = (l: string): boolean => '^#P'.includes(l);
   const biomes: string[] = [];
   const elevation: string[] = [];
-  for (let y = 0; y < CHUNKS.length * 4; y++) {
+  for (let y = 0; y < CHUNK_ROWS * 4; y++) {
     let b = '';
     let e = '';
     for (let x = 0; x < 48; x++) {
@@ -280,6 +287,10 @@ const placements: Placement[] = [
   { kind: 'spawner.gulper', ...GULPER_WALLOW },
   // Gathering, fishing and the ways down into the water.
   ...SUNKEN_MIRE_CLUSTERS,
+  // The mini-dungeons' mouths; the one in Stiltwater is a hatch in the town's own boards.
+  ...Object.values(SM_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
+  // The dungeons (POW-M9-03 part A): their rooms in the rock, and their mouths and back doors.
+  ...SUNKEN_MIRE_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
 ];
 
 const districts: District[] = STILTWATER_PARTS.map((p) => ({
@@ -303,8 +314,17 @@ export const SUNKEN_MIRE_STONES = {
   bell_tower: at(AT.bellIsle, BELL_STONE),
 } as const;
 
-/** The Weir's door, shut until its dungeon is built. */
-export const SUNKEN_MIRE_CLOSED = { weir: at(AT.weir, WEIR_DOOR) } as const;
+/** The four dungeons' return secrets, each held by its own rooms (section 8). */
+const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
+  // The Still's cold cellar, through the drowned pipe.
+  { id: 'still_cold_cellar' },
+  // The Bog Court clerk's drawer, for a mark carried from the front door.
+  { id: 'court_clerks_drawer' },
+  // The Quiet Rows' side aisle, open while every lamp is out.
+  { id: 'rows_side_aisle' },
+  // The Weir's lock-keeper's loft, by the old culvert.
+  { id: 'weir_loft', skill: 'skill.delving' },
+];
 
 /** Stiltwater's four bridges, as an open tile of each. */
 export const STILTWATER_BRIDGES = {
@@ -345,7 +365,8 @@ function zones(): SpawnZone[] {
 export const SUNKEN_MIRE: RegionSpec = {
   id: 'sunken_mire',
   seed: 20260512,
-  chunks: { w: 12, h: CHUNKS.length },
+  chunks: { w: 12, h: CHUNK_ROWS },
+  surfaceRows: CHUNKS.length,
   biomeLegend: {
     '^': 'peaks',
     w: 'weirpools',
@@ -387,6 +408,7 @@ export const SUNKEN_MIRE: RegionSpec = {
   arrivals: Object.entries(SUNKEN_MIRE_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['sunken_mire'] ?? [],
+  secrets: DUNGEON_SECRETS,
   pois: [],
   pendingDiscoverables: SUNKEN_MIRE_PENDING_DISCOVERABLES,
 };

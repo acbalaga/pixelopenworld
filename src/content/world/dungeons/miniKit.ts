@@ -16,7 +16,7 @@ export interface MiniSpec<R extends string> {
   maps: Readonly<Record<R, RoomMap>>;
   /** Grid cell of each room. */
   cells: Readonly<Record<R, readonly [col: number, row: number]>>;
-  /** Characters for every room. `+gate` is this dungeon's own `fixture.<n>_gate`. */
+  /** Characters for every room. `+gate` is this dungeon's own `fixture.<n>_gate`, `wade@+gate` the same in water. */
   keys?: RoomKeys;
   /** What only one room has: its dark, its reset, its pool, its own characters. */
   rooms?: Partial<Readonly<Record<R, Pick<RoomSpec, 'keys' | 'extra' | 'pool'>>>>;
@@ -37,7 +37,10 @@ export function miniMaker(region: {
     const M = roomMaps(d.maps);
     const own = (keys: RoomKeys | undefined): RoomKeys =>
       Object.fromEntries(
-        Object.entries(keys ?? {}).map(([c, k]) => [c, k.replace(/^(_?)\+/, `$1fixture.${d.n}_`)]),
+        Object.entries(keys ?? {}).map(([c, k]) => [
+          c,
+          k.replace(/^(_|[a-z]+@)?\+/, `$1fixture.${d.n}_`),
+        ]),
       );
     const ids = Object.keys(d.maps) as R[];
     const first = ids[0] as R;

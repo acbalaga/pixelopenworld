@@ -262,7 +262,10 @@ function wyrmstairFoot(): StampV2 {
   return b.toStamp('wyrmstair_foot');
 }
 
-/** The closed landing yard past the Wyrmstair, for Ironvale (regions/03 section 7). */
+/**
+ * The landing yard past the Wyrmstair (regions/03 section 7), and the arch in its back wall where the
+ * way goes on up to Ironvale. The crossing is on the tile before the arch.
+ */
 function ironvaleYard(): StampV2 {
   const b = new StampBuilder(16, 9);
   b.rect(0, 0, 16, 9, Terrain.Cobble);
@@ -274,6 +277,7 @@ function ironvaleYard(): StampV2 {
   b.object(8, 8, 'tile.sealed_gate');
   b.object(3, 4, 'tile.crate');
   b.object(12, 4, 'tile.barrel');
+  b.object(10, 1, 'tile.cave_arch').object(9, 1, 'tile.torch').object(11, 1, 'tile.torch');
   return b.toStamp('ironvale_yard');
 }
 
@@ -289,6 +293,14 @@ export const GOAT_PATH_REST: readonly (readonly [number, number])[] = [
   [4, 17],
   [3, 7],
 ];
+/** The head of the goat path, over the cliff's lip: the last of the climb, between two cairns. */
+function goatPathHead(): StampV2 {
+  const b = new StampBuilder(5, 5);
+  b.rect(1, 0, 3, 5, Terrain.Dirt);
+  b.object(0, 0, 'tile.cairn').object(4, 0, 'tile.cairn');
+  return b.toStamp('goat_path_head');
+}
+
 /** The goat path's ledge rows, as [row, first column]: the path is three tiles wide there. */
 export const GOAT_PATH_LEDGES: readonly (readonly [number, number])[] = [
   [24, 3],
@@ -443,6 +455,7 @@ export const SALTREACH_STAMPS: StampV2[] = [
   ironvaleYard(),
   bellBuoy(),
   goatPath(),
+  goatPathHead(),
   twins(),
   wreckIsle(),
   gannetRock(),

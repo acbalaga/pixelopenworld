@@ -1,9 +1,10 @@
 /**
- * Ironvale's twelve mini-dungeons, fight by fight (POW-M8-10, `npm run fight-sim:minis`). Each
+ * Ironvale's and Sunken Mire's twelve mini-dungeons each, fight by fight (POW-M8-10, POW-M9-03 part
+ * A, `npm run fight-sim:minis`). Each
  * mini's rooms are fought in order on the real sim with Health and food carried over, every
  * creature its spawners hold (a room's creatures as one encounter each). Each build goes in at
- * Ironvale's par, rank 30 in tier 4 gear, with its potions and three dishes, and once at tier 3's
- * par (rank 22, tier 3 gear), a player who reaches Ironvale early.
+ * the region's par (rank 30 in tier 4 gear, rank 40 in tier 5), with its potions and three dishes,
+ * and once at the par below, a player who reaches the region early.
  *
  * A mini is a short side trip (5 to 8 minutes): at par it should be won nearly always (at least
  * 90% of runs), and its fights should not drag (median under 90 seconds in all). The early row is
@@ -22,6 +23,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { IV_MINIS } from '../../src/content/world/dungeons/ironvaleMinis';
+import { SM_MINIS } from '../../src/content/world/dungeons/sunkenMireMinis';
 import { ARMOR, BUILDS, type SimTier } from './builds';
 import { runScript, type Encounter } from './harness';
 
@@ -36,13 +38,17 @@ const OUT = arg('--out') ?? 'reports/fight-sim-minis.md';
 export const MINI_BAND = { winPct: 90, medianSec: 90 } as const;
 
 /** The creatures of each room of a mini, in room order, as encounters. */
-export function miniEncounters(m: (typeof IV_MINIS)[number]): Encounter[] {
+export function miniEncounters(
+  m: (typeof IV_MINIS)[number] | (typeof SM_MINIS)[number],
+): Encounter[] {
   const out: Encounter[] = [];
   for (const st of m.stamps) {
     const counts = new Map<string, number>();
     for (const o of st.objects ?? []) {
-      const hit = /^spawner\.iv[dur]_(.+)$/.exec(o.kind);
-      if (hit) counts.set(`creature.${hit[1]}`, (counts.get(`creature.${hit[1]}`) ?? 0) + 1);
+      const hit = /^spawner\.(?:iv[dur]|smd)_(.+)$/.exec(o.kind);
+      // A Sentry on its round is met one at a time, if it is met at all.
+      const c = hit?.[1] ?? (o.kind.startsWith('spawner.sm_round_') ? 'row_sentry' : undefined);
+      if (c) counts.set(`creature.${c}`, (counts.get(`creature.${c}`) ?? 0) + 1);
     }
     for (const [creature, count] of counts) out.push({ creature, count });
   }
@@ -88,9 +94,9 @@ function runMini(enc: Encounter[], tier: SimTier, rank: number): Cell[] {
 
 const par = SKILLS_BALANCE.challenge.parRank;
 const lines: string[] = [
-  '# Fight sim: Ironvale mini-dungeons (POW-M8-10)',
+  '# Fight sim: Ironvale and Sunken Mire mini-dungeons (POW-M8-10, POW-M9-03 part A)',
   '',
-  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear; early is rank ${par[3]} in tier 3 gear.`,
+  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear for Ironvale (im) and rank ${par[5]} in tier 5 gear for Sunken Mire (mm); early is the tier below.`,
   `Band at par: won in at least ${MINI_BAND.winPct}% of runs, median under ${MINI_BAND.medianSec} s.`,
   '',
   `| Mini | Fights | ${BUILDS.map((b) => b.label).join(' | ')} |`,
@@ -99,7 +105,10 @@ const lines: string[] = [
 const bad: string[] = [];
 /** Creatures that move only unseen, which the harness fights as plain creatures. */
 const UNSEEN = new Set(['creature.stone_sentinel']);
-for (const m of IV_MINIS) {
+for (const [tier, m] of [
+  ...IV_MINIS.map((x) => [4, x] as const),
+  ...SM_MINIS.map((x) => [5, x] as const),
+]) {
   const enc = miniEncounters(m);
   const name = m.def.id.replace('dungeon.', '');
   if (enc.length === 0) {
@@ -107,8 +116,8 @@ for (const m of IV_MINIS) {
     continue;
   }
   const what = enc.map((e) => `${e.count} ${e.creature.replace('creature.', '')}`).join(', ');
-  const atPar = runMini(enc, 4, par[4] as number);
-  const early = runMini(enc, 3, par[3] as number);
+  const atPar = runMini(enc, tier, par[tier] as number);
+  const early = runMini(enc, (tier - 1) as SimTier, par[tier - 1] as number);
   const cell = (c: Cell): string =>
     `${c.wins}/${SEEDS}${c.fell ? ` (fell ${c.fell})` : ''}, ${c.median === null ? '-' : c.median.toFixed(0)}`;
   lines.push(`| ${name} at par | ${what} | ${atPar.map(cell).join(' | ')} |`);

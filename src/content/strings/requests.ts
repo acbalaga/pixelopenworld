@@ -44,9 +44,9 @@ const TABLE: Record<string, string> = {
   'request.anvil_metal.ore': 'Bring copper ore',
   'request.anvil_metal.ingots': 'Bring copper ingots',
 
-  'request.deep_room.title': 'A stir in the deep room',
+  'request.deep_room.title': 'A stir in the root hall',
   'request.deep_room.ask':
-    'something is stirring in the deep room of the cave. put down 3 spitblooms in there. or sing it quiet, a hermit swears the courage song settles the place',
+    'something is stirring in the root hall of the cave. put down 3 spitblooms, they grow back quick. or sing it quiet, a hermit swears the courage song settles the place',
   'request.deep_room.defeat': 'Put the Spitblooms down',
   'request.deep_room.sing': 'Finish the Hum of Courage',
 

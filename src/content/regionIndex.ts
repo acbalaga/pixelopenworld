@@ -174,6 +174,11 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.vat_slime', region: 'sunken_mire', name: 'Vat Slime', tier: 5 },
   { id: 'creature.pale_diver', region: 'sunken_mire', name: 'Pale Diver', tier: 5 },
   { id: 'creature.gulper', region: 'sunken_mire', name: 'Gulper', tier: 5 },
+  // Its dungeons' bosses (POW-M9-03 part A).
+  { id: 'creature.old_proof', region: 'sunken_mire', name: 'Old Proof', tier: 5 },
+  { id: 'creature.peat_judge', region: 'sunken_mire', name: 'the Peat Judge', tier: 5 },
+  { id: 'creature.sexton', region: 'sunken_mire', name: 'the Sexton', tier: 5 },
+  { id: 'creature.grey_heron', region: 'sunken_mire', name: 'the Grey Heron', tier: 5 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -195,6 +200,10 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.clatterjaw', region: 'ironvale', name: 'Clatterjaw', tier: 4 },
   { id: 'boss.slag_golem', region: 'ironvale', name: 'the Slag Golem', tier: 4 },
   { id: 'boss.gatekeeper', region: 'ironvale', name: 'the Gatekeeper', tier: 4 },
+  { id: 'boss.old_proof', region: 'sunken_mire', name: 'Old Proof', tier: 5 },
+  { id: 'boss.peat_judge', region: 'sunken_mire', name: 'the Peat Judge', tier: 5 },
+  { id: 'boss.sexton', region: 'sunken_mire', name: 'the Sexton', tier: 5 },
+  { id: 'boss.grey_heron', region: 'sunken_mire', name: 'the Grey Heron', tier: 5 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */

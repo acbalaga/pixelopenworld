@@ -27,6 +27,8 @@ const PALE: Tones4 = [18, 19, 2, 3];
 const DEEP: Tones4 = [0, 12, 13, 14];
 const DUST: Tones4 = [4, 44, 45, 46];
 
+const COPPER: Tones4 = [4, 32, 21, 22];
+
 const GROUP = 'region-5' as const;
 
 export function sunkenMireCreatureSprites(): SpriteDef[] {
@@ -94,5 +96,22 @@ export function sunkenMireCreatureSprites(): SpriteDef[] {
     figureMaker('creature.pale_diver', { figure: 'drowned', body: PALE, accent: DEEP, size: 20 }),
     // Gulper: a bullfrog the size of a hut, lamplight in its throat.
     figureMaker('creature.gulper', { figure: 'toad', body: [0, 8, 9, 10], accent: LAMP, size: 32 }),
+    // The dungeons' bosses (POW-M9-03 part A): a copper boiler on legs, a judge gone to peat, the
+    // rows' own stone in a long coat of moss, and a heron as tall as the gatehouse.
+    figureMaker('creature.old_proof', {
+      figure: 'engine',
+      body: COPPER,
+      accent: [8, 9, 10, 11],
+      size: 32,
+    }),
+    figureMaker('creature.peat_judge', { figure: 'drowned', body: PEAT, accent: PALE, size: 32 }),
+    figureMaker('creature.sexton', { figure: 'rubblet', body: STONE, accent: MOSS, size: 32 }),
+    birdMaker('creature.grey_heron', {
+      size: 32,
+      body: [17, 28, 29, 30],
+      wing: [0, 16, 28, 29],
+      beak: 46,
+      crest: true,
+    }),
   ].map((m) => regionSprite(m, GROUP));
 }

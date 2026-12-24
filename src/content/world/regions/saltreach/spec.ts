@@ -277,6 +277,7 @@ const placements: Placement[] = [
   stamp('bell_buoy', { x: BELL_BUOY.x, y: BELL_BUOY.y }),
   ...Object.values(SR_MINI_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
   stamp('goat_path', AT.goatPath),
+  stamp('goat_path_head', { x: AT.goatPath.x + 1, y: AT.goatPath.y - 5 }),
   stamp('twins', AT.twins),
   stamp('wreck_isle', AT.wreckIsle),
   stamp('gannet_rock', AT.gannetRock),

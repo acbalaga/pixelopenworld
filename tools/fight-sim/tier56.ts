@@ -3,8 +3,9 @@ import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { ROLES } from '../../src/content/creatures/roles';
 import { CREATURES } from '../../tests/support/content';
-import { BUILDS, type SimTier } from './builds';
-import { fight } from './harness';
+import { MIRE_BOSSES } from '../../src/content/regions/sunken_mire/bosses';
+import { ARMOR, BUILDS, type SimTier } from './builds';
+import { fight, runScript } from './harness';
 import { BANDS, STEP_OF, TARGETS, TIER4_PAR, TIER5_PAR } from './targets';
 
 /**
@@ -56,6 +57,7 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
   const out5: string[] = [];
   for (const b of BUILDS)
     for (const c of TIER5_PAR) {
+      if (MIRE_BOSSES.some((x) => x.creature === c)) continue;
       const role = ROLES[c] as keyof typeof BANDS;
       const [lo, hi] = BANDS[role];
       const rs = Array.from({ length: seeds }, (_, i) =>
@@ -73,6 +75,26 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
         `| ${b.label} | ${CREATURES[c]?.name ?? c} (${role}) | ${lo} to ${hi} | ${f1(m)} (${fell}/${rs.length}) | ${ok ? 'ok' : 'out'} |`,
       );
     }
+  // The dungeons' bosses with their phases, by someone who stands and trades blows: no tap opened,
+  // no mark sent back on purpose, no standing still, and the Sexton met face on.
+  const bosses = MIRE_BOSSES.map((x) => {
+    const cells = BUILDS.map((b) => {
+      const rs = Array.from({ length: seeds }, (_, i) =>
+        runScript({
+          build: b,
+          tier: 5,
+          rank: par[5] as number,
+          seed: i + 1,
+          start: 'engaged',
+          armor: ARMOR[5],
+          encounters: [{ creature: x.creature, count: 1, boss: x.id }],
+        }),
+      );
+      const m = median(rs.filter((r) => r.won === 1).map((r) => r.seconds[0] as number));
+      return `${f1(m)} (${rs.filter((r) => r.died).length}/${rs.length})`;
+    });
+    return `| ${CREATURES[x.creature]?.name ?? x.id} | ${cells.join(' | ')} |`;
+  });
   const head = STEPS.map((t) => {
     const s = sum[t]!;
     return `| ${t} | ${par[t]} | ${(s.t / Math.max(1, s.n)).toFixed(1)} | ${s.fell} of ${s.fights} |`;
@@ -100,6 +122,14 @@ Sunken Mire's roster met alone by every build at rank ${par[5]} in tier 5 gear, 
 | Build | Creature | Target s | Tier 5 | Band |
 | --- | --- | --- | --- | --- |
 ${mire.join('\n')}
+
+## Sunken Mire's dungeon bosses at tier 5 par (POW-M9-03 part A)
+
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: no tap is opened for Old Proof, nobody stands still for the Grey Heron, and the Sexton is met face on, where its stone turns three quarters of a blow. Median seconds, then fights lost over fights. Shown, not checked.
+
+| Boss | ${BUILDS.map((b) => b.label).join(' | ')} |
+| --- | ${BUILDS.map(() => '---').join(' | ')} |
+${bosses.join('\n')}
 `;
   if (out5.length > 0) console.log(`tier 5 cells out of band: ${out5.join(', ')}`);
   if (write) {

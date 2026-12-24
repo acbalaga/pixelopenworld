@@ -20,6 +20,11 @@ export function diveSystem(state: SimState): void {
     state.dive = undefined;
     return;
   }
+  // Carried off by something else (map travel): the dive is over where they are.
+  if (Math.hypot(p.x - d.from.x, p.y - d.from.y) > SUBPX * 32) {
+    state.dive = undefined;
+    return;
+  }
   d.t++;
   const mods = pathMods(state, d.who);
   const pct =

@@ -10,6 +10,19 @@ const MIRE: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'Hexcap Cap',
     'Violet, spotted and still a little warm. Do not lick your fingers.',
   ],
+  'item.court_writ': [
+    'Peat-Dark Writ',
+    'The ink has gone brown and the peat has gone black. The names still show.',
+  ],
+  'item.court_seal': ['Court Seal', 'Heavy brass, worn smooth where a thumb went.'],
+  'item.court_glove': [
+    'Left Glove',
+    'Good leather, tanned twice over. Someone wrote a number on the lining.',
+  ],
+  'item.drowned_bell': [
+    'Small Bell',
+    'Green all over but for the clapper. It hums a little on its own.',
+  ],
   'item.candlefly': ['Candlefly', 'It goes on glowing in your hand. It does not seem to mind.'],
   'item.candlefly_jar': [
     'Jar of Candleflies',

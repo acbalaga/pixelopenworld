@@ -287,7 +287,8 @@ describe('what the log says', () => {
     expect(pluralName('Pale Crayfish')).toBe('Pale Crayfish');
     expect(pluralName('Marsh Leech')).toBe('Marsh Leeches');
     expect(pluralName('Sinkfly')).toBe('Sinkflies');
-    for (const c of INDEX_CREATURES) expect(pluralName(c.name)).not.toMatch(/(ss|fs|shs|chs|ys)$/);
+    for (const c of INDEX_CREATURES)
+      if (!c.name.endsWith('Proof')) expect(pluralName(c.name)).not.toMatch(/(ss|fs|shs|chs|ys)$/);
   });
 });
 

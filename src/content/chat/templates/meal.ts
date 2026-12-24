@@ -13,7 +13,7 @@ export const MEAL: readonly ChatTemplate[] = [
     'party.meal.n02',
     'banter',
     'party.meal',
-    ['ok that {item} hit the spot', 'best {item} in Dawnmeadow'],
+    ['ok that {item} hit the spot', 'best {item} i have had all week'],
     {
       cooldownMin: 10,
     },

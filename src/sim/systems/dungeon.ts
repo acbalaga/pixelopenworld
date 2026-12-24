@@ -19,7 +19,7 @@ import { destroy, getComp, isAlive, query, type EntityId } from '../kernel/entit
 import { emit } from '../kernel/events';
 import { SUBPX, type Vec } from '../kernel/fixed';
 import { int } from '../kernel/rng';
-import { drain } from '../statuses';
+import { applyStatus, drain } from '../statuses';
 import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
 import { floodedAt, heightAtRow, isLowestTide } from '../tide';
@@ -419,12 +419,38 @@ function fires(state: SimState): void {
   }
 }
 
+/** Gates that open only while every lamp named is out (the Quiet Rows, POW-M9-03 part A). */
+function darkGates(state: SimState): void {
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    const lamps = f ? FIXTURES[f.kind]?.allOff : undefined;
+    if (!f || !lamps) continue;
+    const open = !lamps.some((k) => anyOpen(state, k));
+    if (f.open === open || (!open && someoneIn(state, id))) continue;
+    f.open = open;
+    const body = getComp(state.entities, id, 'body');
+    if (body) body.solid = !open;
+    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+  }
+}
+
 /** Water gates stand open when the water is at the level they want. Low water: a sluice is on. */
 function waters(state: SimState): void {
+  const dregs: { x: number; y: number; w: number; h: number }[] = [];
   for (const id of query(state.entities, 'fixture')) {
     const f = getComp(state.entities, id, 'fixture');
     const w = f ? FIXTURES[f.kind]?.water : undefined;
     if (!f || !w) continue;
+    // A drained channel can leave bad water standing in it (the Weir).
+    const flood = FIXTURES[f.kind]?.flood;
+    const p = getComp(state.entities, id, 'pos');
+    if (flood?.bad && f.open && p)
+      dregs.push({
+        x: Math.round(p.x / SUBPX / TILE - flood.w / 2),
+        y: Math.round(p.y / SUBPX / TILE) - flood.h,
+        w: flood.w,
+        h: flood.h,
+      });
     const high = !anyOpen(state, w.sluice) || (w.basin !== undefined && anyOpen(state, w.basin));
     const open = w.when === 'high' ? high : !high;
     if (f.open === open) continue;
@@ -435,6 +461,7 @@ function waters(state: SimState): void {
     if (body) body.solid = !open;
     emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
   }
+  state.dregs = dregs.length > 0 ? dregs : undefined;
 }
 
 /** Vents burst on their cycle, once, and hurt every avatar within reach. */
@@ -447,7 +474,7 @@ function vents(state: SimState): void {
     // A vent's own place in the cycle comes from where it stands, so a row of them is not in step.
     const t = (state.tick + ((p.x >> 8) * 7 + (p.y >> 8) * 13)) % v.period;
     // Damped: what fed it is shut off, or what fell from it is propped.
-    if (v.damper && anyOpen(state, v.damper)) {
+    if ((v.damper && anyOpen(state, v.damper)) || (v.only && !anyOpen(state, v.only))) {
       f!.open = false;
       continue;
     }
@@ -456,8 +483,9 @@ function vents(state: SimState): void {
     for (const a of query(state.entities, 'avatar', 'pos')) {
       if (!alive(state, a)) continue;
       const q = getComp(state.entities, a, 'pos');
-      if (q && len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) <= v.radius)
-        drain(state, a, v.damage, id, 'hazard');
+      if (!q || len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) > v.radius) continue;
+      drain(state, a, v.damage, id, 'hazard');
+      if (v.leaves) applyStatus(state, a, v.leaves.status, id, { ticks: v.leaves.ticks });
     }
     if (!v.all) continue;
     for (const c of query(state.entities, 'fighter', 'pos')) {
@@ -524,6 +552,7 @@ export function dungeonSystem(state: SimState): void {
   flagGates(state);
   sluices(state);
   waters(state);
+  darkGates(state);
   fires(state);
   vents(state);
   vigils(state);

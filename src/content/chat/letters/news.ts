@@ -54,7 +54,7 @@ export const NEWS: readonly LetterTemplate[] = [
   L(44, 'sorry about the mess last time. i owe you one'),
   L(45, 'i tried to join the guild notice wall and got lost. i am fine'),
   L(46, 'watch out for the wind near the cliffs. it is stronger than it looks'),
-  L(47, '{player}, if you pass the smithy, say hi to Brin for me'),
+  L(47, '{player}, if you pass the smithy, say hi to Tobin for me'),
   L(48, 'i have more ore than i can carry. what a problem to have'),
   L(49, 'the night shift is long. your last note made it shorter'),
   L(50, 'i am off to bed. say hi to everyone for me'),

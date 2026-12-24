@@ -33,7 +33,7 @@ export const MORE_RUMORS: readonly Rumor[] = [
   R('roast_salt', 'recipe', 'roast meat is raw meat and a pinch of salt. that is all', true),
   R('stew_berry', 'recipe', 'hearty stew is raw meat, sunwort and a red berry', true),
   R('stew_beans', 'recipe', 'hearty stew is meat, beans and a carrot, if you ask me', false),
-  R('fish_baked', 'recipe', 'baked fish is a river fish and salt, in the oven', true),
+  R('fish_baked', 'recipe', 'baked fish is a river fish and salt, in the pot', true),
   R('compote', 'recipe', 'berry compote takes one red berry and one blue berry', true),
   R('compote_honey', 'recipe', 'berry compote needs two red berries and a drop of honey', false),
   R('mushroom_soup', 'recipe', 'mushroom soup is a glowcap, dewmint and salt', true),
@@ -63,7 +63,7 @@ export const MORE_RUMORS: readonly Rumor[] = [
   R('stamina_tonic', 'recipe', 'a stamina tonic is dewmint and a dew vial', true),
   R('stamina_wrong', 'recipe', 'a stamina tonic is sunwort and a red berry', false),
   R('antidote', 'recipe', 'an antidote is sunwort, salt and a dew vial', true),
-  R('leather', 'recipe', 'leather is a rough hide and a pinch of salt at the tanning stand', true),
+  R('leather', 'recipe', 'leather is a rough hide and a pinch of salt at the loom', true),
   R('linen', 'recipe', 'two flax fibers weave into one linen cloth', true),
   R('wool_cloth', 'recipe', 'two wool tufts make one wool cloth', true),
   R(

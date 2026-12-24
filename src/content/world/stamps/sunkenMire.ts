@@ -8,7 +8,7 @@ import { tarHouse } from './stiltwater';
  * Sunken Mire's smaller stamps (POW-M9-02, regions/05-sunken-mire sections 2 and 4 to 7): the three
  * small settlements, the Weir and the closed yard past it, the bell tower's island, the dungeons'
  * fronts, the straight ruins' rows, the Last Posts, the arrivals and the far sights. The dungeons
- * themselves are POW-M9-03, so their ways down are shut until then.
+ * behind the fronts are POW-M9-03 part A (`dungeons/sunkenMire`).
  */
 
 type Xy = readonly [number, number];
@@ -58,6 +58,8 @@ function lowlight(): StampV2 {
     [17, 13],
     [23, 13],
   ]);
+  // The hatch down to the eel works (dungeons/sunkenMireMinis `mm8`).
+  b.object(7, 10, 'tile.barrel').object(9, 10, 'tile.eel_trap');
   b.object(9, 9, 'tile.jars').object(1, 9, 'tile.sign_post').object(20, 17, 'tile.punt');
   for (const [x, y] of [
     [3, 17],
@@ -152,11 +154,11 @@ function weirFront(): StampV2 {
     b.object(x, 13, 'tile.weir_fall').object(x, 14, 'tile.weir_fall');
   }
   b.rect(0, 15, 12, 7, Terrain.BlackWater);
-  b.rect(20, 15, 9, 4, Terrain.BlackWater);
+  b.rect(20, 15, 7, 4, Terrain.BlackWater);
   b.rect(12, 15, 8, h - 15, Terrain.Cobble);
   b.rect(20, 19, 8, 5, Terrain.Cobble);
-  b.object(WEIR_DOOR.x, WEIR_DOOR.y, 'tile.wall_dressed_shut');
-  b.object(WEIR_CULVERT.x, WEIR_CULVERT.y, 'tile.weir_gate');
+  // The gatehouse door and the old culvert's grate, open (POW-M9-03 part A).
+  for (const d of [WEIR_DOOR, WEIR_CULVERT]) b.ground(d.x, d.y, Terrain.Slate).clear(d.x, d.y);
   b.place('fixture.waystone', WEIR_STONE.x, WEIR_STONE.y);
   b.place('fixture.rest_point', 25, 22);
   each(b, 'tile.lamp_pole', [
@@ -165,7 +167,14 @@ function weirFront(): StampV2 {
     [19, 24],
   ]);
   b.object(13, 23, 'tile.sign_post');
-  // Behind the wall, the dry road north: rock either side of it.
+  // Behind the wall, the hatch the Weir comes out by, and the dry road north: rock either side.
+  each(b, 'tile.wall_dressed', [
+    [14, 4],
+    [15, 4],
+    [16, 4],
+    [14, 5],
+    [16, 5],
+  ]);
   for (let y = 0; y < 10; y++)
     for (const x of [0, 1, 2, 3, 28, 29, 30, 31]) b.object(x, y, 'tile.rock');
   return b.toStamp('weir_front');
@@ -234,7 +243,8 @@ function bellIsle(): StampV2 {
 function stillFront(): StampV2 {
   const b = new StampBuilder(20, 16, Terrain.Peat);
   tarHouse(b, 3, 3, 14, 6, 6, 'the still');
-  b.object(9, 8, 'tile.wall_tar');
+  // The front door, off its hinges (POW-M9-03 part A).
+  b.clear(9, 8);
   b.rect(1, 10, 6, 4, Terrain.Murk).rect(13, 11, 6, 3, Terrain.Murk);
   each(b, 'tile.still', [
     [2, 8],
@@ -258,7 +268,9 @@ function courtFront(): StampV2 {
   }
   for (const x of [3, 6, 13, 16]) b.object(x, 5, 'tile.wall_stone_post');
   b.rect(8, 5, 4, 5, Terrain.Slate);
-  b.object(9, 4, 'tile.wall_dressed_shut').object(10, 4, 'tile.wall_dressed_shut');
+  // One leaf of the door has gone; the way down is behind it (POW-M9-03 part A).
+  b.object(10, 4, 'tile.wall_dressed_shut');
+  b.ground(9, 4, Terrain.Slate).clear(9, 4);
   each(b, 'tile.row_ruin', [
     [1, 8],
     [18, 7],
@@ -278,7 +290,9 @@ function rowsFront(): StampV2 {
       if (x < 9 || x > 13) b.object(x, y, `tile.row_cabinet_${(x + y) % 4 === 0 ? 1 : 0}`);
   for (const y of [1, 5, 9, 13, 17])
     for (let x = 0; x < 24; x++) b.overhead(x, y, 'tile.root_bundle_h');
-  b.object(11, 2, 'tile.iron_door_l').object(12, 2, 'tile.iron_door_r');
+  // The iron door stands a leaf open (POW-M9-03 part A).
+  b.object(12, 2, 'tile.iron_door_r');
+  b.ground(11, 2, Terrain.Slate).clear(11, 2);
   for (const x of [9, 10, 13]) b.object(x, 2, 'tile.wall_weir');
   b.object(14, 2, 'tile.wall_weir');
   return b.toStamp('rows_front');

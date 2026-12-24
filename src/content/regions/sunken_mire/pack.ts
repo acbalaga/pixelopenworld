@@ -1,12 +1,15 @@
+import type { BossDef } from '../../creatures/bosses/types';
 import { zoneSpawners } from '../../world/zoneSpawners';
-import { emptyPack, type RegionPack } from '../../registry';
+import { byId, emptyPack, type RegionPack } from '../../registry';
+import { MIRE_BOSS_CREATURES, MIRE_BOSS_SPAWNERS, MIRE_BOSSES } from './bosses';
 import { MIRE_CREATURES } from './creatures';
+import { smDungeonSpawners } from './dungeonSpawners';
 import { MIRE_ROAMER_SPAWNERS, MIRE_ROAMERS } from './roamers';
 
 /**
  * Sunken Mire's content pack, tier 5 (POW-M9-02): its creatures, zone spawners and Gulper, the field
- * boss. Its dungeons and their bosses are POW-M9-03 part A; its people, requests, quest lines and
- * places are part B.
+ * boss, and its dungeons' creatures and bosses (POW-M9-03 part A). Its people, requests, quest lines
+ * and places are part B.
  */
 
 /**
@@ -25,6 +28,16 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('sunken_mire'),
-  creatures: { defs: MIRE_CREATURES, bosses: {}, roamers: MIRE_ROAMERS, feeds: FEEDS },
-  spawners: { ...zoneSpawners('roster.sm_', MIRE_CREATURES), ...MIRE_ROAMER_SPAWNERS },
+  creatures: {
+    defs: { ...MIRE_CREATURES, ...MIRE_BOSS_CREATURES },
+    bosses: byId<BossDef>(MIRE_BOSSES),
+    roamers: MIRE_ROAMERS,
+    feeds: FEEDS,
+  },
+  spawners: {
+    ...zoneSpawners('roster.sm_', MIRE_CREATURES),
+    ...MIRE_ROAMER_SPAWNERS,
+    ...smDungeonSpawners(MIRE_CREATURES),
+    ...MIRE_BOSS_SPAWNERS,
+  },
 };

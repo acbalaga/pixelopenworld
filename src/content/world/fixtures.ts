@@ -26,7 +26,7 @@ import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { WEST_FIXTURES } from './dungeons/west';
 import { CROSSINGS, crossingFixture } from './crossings';
 import { DIVE_FIXTURES } from './dives';
-import type { ElementId } from '../combat/statuses';
+import type { ElementId, StatusId } from '../combat/statuses';
 
 /** What an element hit does to a fixture (M3-09). */
 export type ElementAction = 'open' | 'close' | 'toggle' | 'reveal' | 'grow' | 'raise';
@@ -152,6 +152,25 @@ export interface ArenaWave {
 export interface FixtureDef {
   kind: string;
   type: FixtureType;
+  /**
+   * Switch: a pouring lever (POW-M9-03 part A, the Still). It stays down only if each tap named
+   * stands as it should, open or shut; a wrong pour bursts in a cloud and shuts them all.
+   */
+  pour?: Readonly<Record<string, boolean>>;
+  /**
+   * Switch: what a pour goes up in, or, with no `pour`, what using it makes each time (a salt tub).
+   * It hurts everything within `radius` px, or only creatures.
+   */
+  cloud?: { radius: number; pct?: number; harms?: 'creatures' };
+  /**
+   * Switch: the Bog Court's mark (POW-M9-03 part A). A `brand` sets it on whoever touches it. A
+   * `totem` takes it off a carrier and holds it, and gives it back to the next hand, fresh.
+   */
+  markRole?: 'brand' | 'totem';
+  /** Gate: opens, for good, for someone who comes up to it carrying the mark. */
+  markGate?: true;
+  /** Gate: open only while every switch named is off (the Quiet Rows' lamps). */
+  allOff?: readonly string[];
   /** For a `dive`: the pair of holes it belongs to, and which end it is. */
   dive?: { pair: string; end: 'a' | 'b' };
   /** Guild hall: the guild it belongs to (4, 7), or 0 for the inn's back room, where the rest meet. */
@@ -300,7 +319,13 @@ export interface FixtureDef {
    * it is passable while the water stands where `when` says: `low` is a channel that drains dry,
    * `high` a raft that floats level with its banks.
    */
-  flood?: { w: number; h: number; pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey' };
+  flood?: {
+    w: number;
+    h: number;
+    pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey';
+    /** Drained, it leaves bad water standing: it can be waded, and poisons (POW-M9-03 part A). */
+    bad?: true;
+  };
   /** Vent: every `period` ticks it shows for `telegraph` ticks, then bursts, hurting an avatar within `radius` px. */
   vent?: {
     radius: number;
@@ -310,6 +335,10 @@ export interface FixtureDef {
     damage: number;
     /** It is still while a fixture of this kind is on: a damper, a prop under a beam (POW-M8-12). */
     damper?: string;
+    /** It stirs only while a fixture of this kind is on (Hexcap Hollow's lamp, POW-M9-03 part A). */
+    only?: string;
+    /** Its burst also leaves this on whoever it hurts, for so many ticks. */
+    leaves?: { status: StatusId; ticks: number };
     /** It hurts creatures too, not only the avatar (a crossbow trap). */
     all?: true;
   };

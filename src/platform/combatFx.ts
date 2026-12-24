@@ -94,6 +94,14 @@ export function sfxFor(
     case 'ripple':
     case 'stilts':
       return e.who === playerId ? 'sfx.step' : null;
+    case 'mark':
+      return e.who !== playerId ? null : e.step === 'bit' ? 'sfx.hit_heavy' : 'sfx.chime';
+    case 'brewCloud':
+      return 'sfx.splash';
+    case 'bossDrank':
+      return 'sfx.slam';
+    case 'followed':
+      return e.who === playerId ? 'sfx.chime' : null;
     case 'boatStroke':
       return e.who === playerId ? 'sfx.oar' : null;
     case 'boatBoarded':

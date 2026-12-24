@@ -404,7 +404,7 @@ export const TILESET: readonly string[] = [
   ...PIECE_IDS,
   ...DUNGEON_THEMES.slice(0, 48).flatMap((t) => themeTiles(t.id)),
   // Ironvale's dungeon themes (POW-M8-08 part B1): Number Nine and the Switchyard.
-  ...DUNGEON_THEMES.slice(48).flatMap((t) => themeTiles(t.id)),
+  ...DUNGEON_THEMES.slice(48, 64).flatMap((t) => themeTiles(t.id)),
   // Sunken Mire (POW-M9-02). Appended: chunk files store these ids by position.
   'tile.lilypad',
   'tile.deck_foot',
@@ -462,6 +462,8 @@ export const TILESET: readonly string[] = [
   'tile.row_cabinet_0',
   'tile.row_cabinet_1',
   'tile.weir_fall',
+  // Sunken Mire's dungeon themes (POW-M9-03 part A).
+  ...DUNGEON_THEMES.slice(64).flatMap((t) => themeTiles(t.id)),
 ];
 
 /**

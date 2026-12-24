@@ -83,6 +83,12 @@ export type SimEvent =
   | { type: 'noBadWater'; who: number }
   | { type: 'dive'; who: number; step: 'down' | 'up' | 'back' }
   | { type: 'bubbles'; who: number; x: number; y: number }
+  /** Sunken Mire's dungeons (POW-M9-03 part A). */
+  | { type: 'poured'; id: number; who: number }
+  | { type: 'brewCloud'; who: number; x: number; y: number; radius: number; salt: boolean }
+  | { type: 'mark'; who: number; step: 'set' | 'passed' | 'held' | 'bit' }
+  | { type: 'followed'; who: number; creature: string; done: boolean }
+  | { type: 'bossDrank'; id: number; boss: string; tap: string }
   | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
   | { type: 'tideSplash'; x: number; y: number }
   | { type: 'swimSplash'; who: number; enter: boolean }

@@ -16,6 +16,12 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.hg_cog', 'misc', { value: 0, stack: 1 }),
   item('item.hg_cam', 'misc', { value: 0, stack: 1 }),
   item('item.hg_spring', 'misc', { value: 0, stack: 1 }),
+  // Sunken Mire's dungeons (POW-M9-03 part A): the three finds that plead a case in the Bog Court,
+  // and the small bell under the drowned tower.
+  item('item.court_writ', 'misc', { value: 0, stack: 1 }),
+  item('item.court_seal', 'misc', { value: 0, stack: 1 }),
+  item('item.court_glove', 'misc', { value: 0, stack: 1 }),
+  item('item.drowned_bell', 'misc', { value: 0, stack: 1 }),
   item('item.river_pebble', 'misc', { value: 1 }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),

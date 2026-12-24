@@ -59,7 +59,7 @@ const CORE: readonly Rumor[] = [
   {
     id: 'rumor.rootway_sneak',
     about: 'place',
-    text: 'there is a quiet way through the Rootway if you can sneak past the boar and climb',
+    text: 'right at the fork in the Rootway is the quiet way, if you can sneak past a boar',
     true: true,
   },
   {

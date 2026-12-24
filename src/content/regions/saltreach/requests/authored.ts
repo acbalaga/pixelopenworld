@@ -140,7 +140,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is that hull still dry?',
       remind: 'About the planks.',
-      accepted: 'Oak and pitch, and patience while it cures.',
+      accepted: 'Ash and pitch, and patience while it cures.',
       progress: 'Six tarred planks.',
       report: 'That will hold the sea out. Take this.',
     },
@@ -212,7 +212,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is anything at the pens?',
       remind: 'About the jackals.',
-      accepted: 'From the dunes, on the east side. Bring a light.',
+      accepted: 'They come in off the dunes, on the west side. Bring a light.',
       progress: 'Five Dune Jackals, at night.',
       report: 'The hens slept through it. First time in a month. Here.',
     },
@@ -311,7 +311,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the lamp lit?',
       remind: 'About the oil.',
-      accepted: 'Vell mixes it on Ropewalk Street. Cross at low tide or wade.',
+      accepted: 'Orrin sells it at the Market Hall. Cross at low tide or wade.',
       progress: 'Six flasks of lamp oil.',
       report: 'That is six nights of light. Thank you.',
     },
@@ -359,7 +359,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the shelf bare?',
       remind: 'About the antidote.',
-      accepted: 'Any apothecary can make it. Brine and fern, mostly.',
+      accepted: 'Any apothecary can make it. Sunwort, salt and dew.',
       progress: 'Three antidotes.',
       report: 'Good. The crossing will be kinder to someone this week.',
     },

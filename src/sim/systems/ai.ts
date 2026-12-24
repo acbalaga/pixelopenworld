@@ -16,7 +16,7 @@ import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '..
 import { TEMPERAMENT as TP } from '../../content/balance/temperament';
 import { provenTierOf, temperamentNow, territoryOf } from '../combat/temperament';
 import { frozenAt } from '../world/stream';
-import { patternDriven } from './boss';
+import { lostTo, patternDriven } from './boss';
 import { noticePct } from '../weatherEffects';
 import { entityFlooded } from '../tide';
 import { ripplePct } from '../mireWater';
@@ -67,7 +67,12 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
       emit(state.events, { type: 'sneak', who: id, creature: by });
     }
     // Steam hides whoever stands in or behind it.
-    if (d <= Math.min(bestD, reach) && !sightBlocked(state, me, c)) {
+    if (
+      d <= Math.min(bestD, reach) &&
+      !sightBlocked(state, me, c) &&
+      // One on a round sees what is ahead of it (`systems/rounds`).
+      state.rounds?.[by]?.sees.includes(id) !== false
+    ) {
       best = id;
       bestD = d;
     }
@@ -532,8 +537,17 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         enter(ai, 'leash');
         break;
       }
+      // The Grey Heron stands where it is while nothing stirs the water.
+      if (lostTo(state, id, ai.target as number)) break;
       const d = { x: (tpos as Vec).x - me.x, y: (tpos as Vec).y - me.y };
-      f.aim = d;
+      // A treader keeps to its round (`systems/rounds`), faces along it, and strikes only what is
+      // ahead of it.
+      if (!def.treads) f.aim = d;
+      else {
+        if (state.rounds?.[id]?.sees.includes(ai.target as number))
+          tryAttack(state, id, ai, def, tpos as Vec, tdist);
+        break;
+      }
       // A guard lets go of a target that has drawn it past its tether, and walks home.
       if (def.archetype === 'guard' && beyondTether(state, def, ai.target as number, homePx)) {
         ai.target = null;

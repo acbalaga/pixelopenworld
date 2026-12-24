@@ -3,6 +3,7 @@ import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
 import { MINES_BALANCE } from '../../content/balance/mines';
+import { MIRE } from '../../content/balance/mire';
 import { COMBAT as C } from '../../content/balance/combat';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
@@ -173,6 +174,12 @@ export function spend(
 function isGas(state: SimState, who: EntityId): boolean {
   const ai = getComp(state.entities, who, 'ai');
   return ai !== undefined && findCreature(ai.creature)?.gas === true;
+}
+
+/** True for a creature that keeps to its round, stone in front (the Sexton). */
+function isTreader(state: SimState, id: EntityId): boolean {
+  const ai = getComp(state.entities, id, 'ai');
+  return ai !== undefined && findCreature(ai.creature)?.treads === true;
 }
 
 /** True for a creature of cooling slag (the Slag Golem). */
@@ -419,6 +426,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
       : MINES_BALANCE.slag.hotTakePct;
     amount = Math.max(1, Math.floor((amount * pct) / 100));
   }
+  // The Sexton's stone turns a blow from ahead; from behind it lands whole (POW-M9-03 part A).
+  if (amount > 0 && isTreader(state, dst) && hitAngle256(facingOf(state, dst), mid, h.from) >= 0)
+    amount = Math.max(1, Math.floor((amount * MIRE.sexton.frontPct) / 100));
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.
   if (h.elem === 'ember' && amount > 0 && isGas(state, dst)) {
     pools.hp = Math.min(pools.hpMax, pools.hp + amount);
