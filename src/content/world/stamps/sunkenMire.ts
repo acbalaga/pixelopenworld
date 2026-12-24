@@ -100,6 +100,8 @@ function peatcut(): StampV2 {
 
 export const HALFWAY_SIZE = { w: 24, h: 22 } as const;
 export const HALFWAY_STONE = { x: 18, y: 13 } as const;
+/** The door of the hall's upper floor, in stamp tiles. */
+export const HALFWAY_LOFT = { x: 19, y: 6 } as const;
 
 /** Halfway House: the Stiltwalkers' hall, over the water at the south road's end. No lamp outside. */
 function halfwayHouse(): StampV2 {
@@ -114,7 +116,18 @@ function halfwayHouse(): StampV2 {
     [9, 3],
     [15, 14],
   ]);
-  b.object(19, 6, 'tile.jars').object(19, 9, 'tile.crate').object(20, 9, 'tile.crate');
+  // The Stiltwalkers' post, and the stair up to the hall's upper floor: a room behind the east wall
+  // with its own door (POW-M9-03 part B).
+  b.place('fixture.guild_hall_stiltwalkers', 14, 13);
+  for (let x = 17; x <= 21; x++) {
+    b.object(x, 2, 'tile.wall_tar');
+    if (x !== HALFWAY_LOFT.x) b.object(x, 6, 'tile.wall_tar');
+  }
+  for (let y = 3; y <= 5; y++) b.object(17, y, 'tile.wall_tar').object(21, y, 'tile.wall_tar');
+  b.place('fixture.sm_hall_loft_door', HALFWAY_LOFT.x, HALFWAY_LOFT.y);
+  b.place('fixture.alchemy_table', 18, 3);
+  b.place('fixture.sm_loft_chest', 20, 3);
+  b.object(20, 5, 'tile.jars').object(19, 9, 'tile.crate').object(20, 9, 'tile.crate');
   b.object(6, 18, 'tile.punt');
   for (let x = 3; x < 21; x++) if (x < 9 || x > 14) b.object(x, 15, 'tile.rope_h');
   return b.toStamp('halfway_house');

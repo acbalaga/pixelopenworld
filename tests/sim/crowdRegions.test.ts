@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   DAWNMEADOW_PACK,
   IRONVALE_PACK,
+  MIRE_PACK,
   SALTREACH_PACK,
   WHISPERWOOD_PACK,
   registerBootPacks,
@@ -21,7 +22,7 @@ import { standPx } from '../../src/sim/travelers/entities';
 import { campKept, homeRegion, regionOn } from '../../src/sim/travelers/regions';
 
 /**
- * The crowd across four regions (POW-M8-10 part B). Travelers live in their home regions, a few
+ * The crowd across five regions (POW-M8-10 part B, POW-M9-03 part B). Travelers live in their home regions, a few
  * travel, and the crowd of a region the player is not in runs from the region index alone: with only
  * the player's region's pack registered, any reach into another region's pack throws.
  */
@@ -32,6 +33,7 @@ const PACKS: Readonly<Record<string, RegionPack>> = {
   whisperwood: WHISPERWOOD_PACK,
   saltreach: SALTREACH_PACK,
   ironvale: IRONVALE_PACK,
+  sunken_mire: MIRE_PACK,
 };
 const REGIONS = Object.keys(PACKS);
 
@@ -69,7 +71,7 @@ function evening(s: SimState, minutes: number): Map<string, number> {
   return new Map([...seen].map(([r, slots]) => [r, slots.size]));
 }
 
-describe('the crowd across four regions', () => {
+describe('the crowd across five regions', () => {
   afterEach(() => {
     resetRegistry();
     registerBootPacks();

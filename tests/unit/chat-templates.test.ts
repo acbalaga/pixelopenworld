@@ -94,7 +94,7 @@ describe('the full template set', () => {
 
   it('has about 600 templates, weighted toward trade, lfg, questions, answers and weather', () => {
     expect(TEMPLATES.length).toBeGreaterThanOrEqual(560);
-    expect(TEMPLATES.length).toBeLessThanOrEqual(700); // POW-M8-10 added Whisperwood's and Ironvale's talk.
+    expect(TEMPLATES.length).toBeLessThanOrEqual(760); // POW-M8-10 added Whisperwood's and Ironvale's talk.
     const n = (c: string): number => TEMPLATES.filter((t) => t.category === c).length;
     for (const c of CATEGORIES) if (c !== 'banter') expect(n(c), c).toBeGreaterThanOrEqual(12);
     const mean = TEMPLATES.length / CATEGORIES.length;

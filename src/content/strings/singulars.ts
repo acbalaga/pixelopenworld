@@ -123,6 +123,25 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     chronicle:
       "I fed the wood's deer for five days and hurt none. A white fawn led me to a glade at the edge of the map.",
   },
+  'singular.bell_below': {
+    steps: [
+      'The note goes down instead of up. A moment later, something under the water gives it back.',
+    ],
+    done: 'Three dusks, three answers. A small bell has come up on the step, dry, with its handle toward you.',
+    chronicle: 'I rang a drowned bell at dusk until whatever is under it rang back.',
+  },
+  'singular.same_step': {
+    steps: ['Every step falls in the same place. You have started to breathe in time with it.'],
+    done: 'On the fifth round it leaves something folded at the turn, and does not break its stride.',
+    chronicle:
+      'I watched a Row Sentry walk its whole round five times. It never saw me. I am nearly sure.',
+  },
+  'singular.ten_lights': {
+    steps: ['Ten small lights climb out over the bog, and turn north-east together.'],
+    done: 'They have settled on an empty shrine in the reeds. One comes down and sits on your head as if it had been asked to.',
+    chronicle:
+      'I let ten small lights out of their jars, and they showed me a shrine with nothing on it.',
+  },
 };
 
 export const WORLD_FIRST_LINE = 'A world first.';

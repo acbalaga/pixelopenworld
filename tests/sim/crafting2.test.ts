@@ -521,9 +521,9 @@ describe('gadgets', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
     // POW-M8-02 added the hanging lantern, POW-M8-09A the guarded lantern.
-    expect(gadgets).toHaveLength(17); // POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
-    // The Moth Lantern is a Singular's reward (POW-M8-10): one of a kind, made by nothing.
-    for (const g of gadgets.filter((x) => x.id !== 'item.moth_lantern'))
+    expect(gadgets).toHaveLength(18); // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
+    // The Moth Lantern and the hand bell are Singulars' rewards: one of a kind, made by nothing.
+    for (const g of gadgets.filter((x) => !['item.moth_lantern', 'item.hand_bell'].includes(x.id)))
       expect(
         Object.values(RECIPES).some((r) => r.result === g.id),
         g.id,

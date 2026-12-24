@@ -57,12 +57,16 @@ export function roundsSystem(state: SimState): void {
     const run = (runs[id] ??= { alt: lampOut(), t: 0, sees: [] });
     run.sees = query(state.entities, 'avatar', 'pos').filter((a) => sees(state, id, a));
     const treads = findCreature(ai.creature)?.treads === true;
+    keepWatch(state, id, ai.target !== null, run.sees);
     if (f.state !== 'idle' || f.hitstop > 0) continue;
     if (!treads && (ai.target !== null || (ai.state !== 'idle' && ai.state !== 'wander'))) continue;
     // Round again: from the first point it takes the walk the lamp says.
     const path = (): typeof round.path => (run.alt && round.alt ? round.alt.path : round.path);
     run.t += treads ? 1 + (ai.phase * S.phasePct) / 100 : 1;
-    if (run.t >= roundTicks(path())) run.t = 0;
+    if (run.t >= roundTicks(path())) {
+      run.t = 0;
+      roundDone(state, id, ai.creature);
+    }
     if (run.t < 1.5) run.alt = lampOut();
     const at = placeOn(path(), run.t);
     pos.x = px(at.x * 16 + 8);
@@ -71,6 +75,35 @@ export function roundsSystem(state: SimState): void {
     ai.heading = at.heading;
     if (ai.state === 'wander') ai.state = 'idle';
     if (treads) follow(state, id, ai.creature);
+  }
+}
+
+/**
+ * Watching a whole round (POW-M9-03 part B, a hidden quest): from the moment a walker sets out till it
+ * is back, near enough to follow it by eye and never seen. Losing it, or being seen, spoils that round.
+ */
+function keepWatch(state: SimState, id: EntityId, hunting: boolean, by: readonly EntityId[]): void {
+  const on = state.roundWatch;
+  if (!on) return;
+  for (const a of query(state.entities, 'avatar', 'pos'))
+    if (on[`${a}:${id}`] && (hunting || by.includes(a) || !inView(state, id, a)))
+      delete on[`${a}:${id}`];
+}
+
+function inView(state: SimState, id: EntityId, who: EntityId): boolean {
+  const me = centerPx(state, id);
+  const at = centerPx(state, who);
+  return !!me && !!at && len({ x: at.x - me.x, y: at.y - me.y }) <= B.watchPx;
+}
+
+/** A walker is back where it began: whoever watched it all the way has seen one round, and may start on the next. */
+function roundDone(state: SimState, id: EntityId, kind: string): void {
+  const on = (state.roundWatch ??= {});
+  for (const a of query(state.entities, 'avatar', 'pos')) {
+    const key = `${a}:${id}`;
+    if (on[key]) emit(state.events, { type: 'roundWatched', who: a, id, kind });
+    if (inView(state, id, a)) on[key] = true;
+    else delete on[key];
   }
 }
 

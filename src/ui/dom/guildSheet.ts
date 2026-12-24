@@ -1,10 +1,11 @@
 import { findCreature } from '../../content/registry';
+import { indexed } from '../../content/regionIndex';
 import { ITEMS } from '../../content/items';
 import { GUILD_STRINGS as GS } from '../../content/strings/guild';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { GUILDS } from '../../content/travelers/guilds';
-import { currentGoals, hallOf } from '../../sim/guild';
+import { currentGoals, hallOf, postDoor } from '../../sim/guild';
 import type { Command } from '../../sim/kernel/commands';
 import type { ItemStack, SimState } from '../../sim/state';
 import { detailSheet, el, put } from './parts';
@@ -113,9 +114,17 @@ export class GuildSheet {
                 .replace('{qty}', String(x.def.qty))
                 .replace('{item}', itemName(x.def.thing))
                 .replace('{quality}', UI_STRINGS.quality[x.def.minQuality ?? 0] ?? '')
-            : GS.goalClear
-                .replace('{qty}', String(x.def.qty))
-                .replace('{creature}', findCreature(x.def.thing)?.name ?? x.def.thing);
+            : x.def.kind === 'post'
+              ? GS.goalPost
+                  .replace('{qty}', String(x.def.qty))
+                  .replace('{item}', itemName(x.def.thing))
+                  .replace(
+                    '{place}',
+                    indexed('place', postDoor(state.guild.week, x.progress))?.name ?? '',
+                  )
+              : GS.goalClear
+                  .replace('{qty}', String(x.def.qty))
+                  .replace('{creature}', findCreature(x.def.thing)?.name ?? x.def.thing);
         const info = el('div', 'pow-guild-text');
         put(
           info,

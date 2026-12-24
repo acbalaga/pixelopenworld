@@ -292,7 +292,8 @@ describe('a conversation', () => {
   }, 60_000);
 
   it('makes someone who was free to stop and face the player', () => {
-    const { s, slot } = beside(3);
+    // On seed 3 the nearest Traveler has a seat, and someone seated keeps it.
+    const { s, slot } = beside(4);
     const crowd = crowdOf(s);
     crowd.doing[slot] = { ...crowd.doing[slot]!, kind: 'social', eta: 0, left: 900 };
     const ent = crowd.ents.get(crowd.entOf[slot]!)!;

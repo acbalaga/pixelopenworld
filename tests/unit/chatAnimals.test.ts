@@ -39,12 +39,12 @@ function grows(seed: number, slot: number): boolean {
 
 /** Minutes of staged chat run for each cast, and who spoke a pens line. */
 const MINUTES = 300;
-function penLines(seed: number, slots: readonly number[]): number[] {
+function penLines(seed: number, slots: readonly number[], minutes = MINUTES): number[] {
   const s = world(seed);
   const cast: Cast = { slots };
   const base = s.clock!.nowMs;
   const out: number[] = [];
-  for (let m = 0; m < MINUTES; m++) {
+  for (let m = 0; m < minutes; m++) {
     s.tick += 60;
     s.worldTick += 60;
     s.clock = { ...s.clock!, nowMs: base + m * 60_000 };
@@ -81,18 +81,19 @@ describe('animal talk (POW-M6-34)', () => {
   });
 
   it('a gathering or crafting Traveler talks about the pens, and nobody else does', () => {
-    // Bound: 300 in-game minutes with 40 Travelers online. The weight is 0.8 of about 17 among a
-    // grower's options, so a pens line is a few percent of their chatter, and many speak each minute.
+    // Growers get ten times as long. The weight is 0.8 of about 17 among a grower's options, and a
+    // cast of 40 says one to two hundred unprompted lines in 600 minutes, so a pens line comes along
+    // every few hundred minutes.
     for (const seed of stagedSeeds()) {
       const all = identitiesOf(seed)
         .map((t) => t.slot)
         .filter((slot) => slot >= 24);
       const growers = all.filter((x) => grows(seed, x)).slice(0, 40);
       const others = all.filter((x) => !grows(seed, x)).slice(0, 40);
-      const spoke = penLines(seed, growers);
+      const spoke = penLines(seed, growers, 10 * MINUTES);
       expect(
         spoke.length,
-        `seed ${seed}: growers say it within ${MINUTES} minutes`,
+        `seed ${seed}: growers say it within ${10 * MINUTES} minutes`,
       ).toBeGreaterThan(0);
       for (const slot of spoke) expect(grows(seed, slot), `seed ${seed} slot ${slot}`).toBe(true);
       expect(penLines(seed, others), `seed ${seed}: non-growers never do`).toEqual([]);

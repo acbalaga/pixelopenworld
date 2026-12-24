@@ -2,7 +2,7 @@ import type { ChatTemplate } from '../types';
 import { T } from './helper';
 
 /**
- * Talk about Whisperwood and Ironvale (POW-M8-10 part B), as the coast has its own (`sea.ts`): said
+ * Talk about Whisperwood, Ironvale (POW-M8-10 part B) and Sunken Mire (POW-M9-03 part B), as the coast has its own (`sea.ts`): said
  * only while the player is in that region. Every claim matches what the game does, and nothing
  * here touches the hidden layer.
  */
@@ -128,4 +128,69 @@ export const FORGE: readonly ChatTemplate[] = [
     'the Forge of Ash drains you just standing in it. bring drinks',
     'hot rooms eat your stamina. learned that the hard way',
   ]),
+];
+
+export const MIRE: readonly ChatTemplate[] = [
+  T('mire.water.n01', 'complaint', 'state.mire', [
+    'the low ground goes bad at night. found out with my boots',
+    'if there is a green film on the water, go round. trust me',
+  ]),
+  T('mire.water.n02', 'question', 'state.mire', [
+    'how do you cross the bad water without getting sick?',
+    'is there a way over the green water or do you just suffer',
+  ]),
+  T('mire.water.n03', 'answer', 'state.mire', [
+    'stilts walk right over it, and waxed waders keep it out',
+    'carry an antidote, or get up on stilts. a hit knocks you off them though',
+  ]),
+  T(
+    'mire.walk.n01',
+    'event',
+    'state.mire',
+    [
+      'stay on the Duckwalk after dark. the lamps are there for a reason',
+      'walked the Duckwalk end to end, only fell in once',
+    ],
+    { when: { archetype: ['Casual', 'Explorer', 'Newbie'] } },
+  ),
+  T(
+    'mire.fish.n01',
+    'trade',
+    'state.mire',
+    [
+      'fen eels off the Lowlight jetty, best money I made all day',
+      'the smokers at Lowlight take every eel you can carry',
+    ],
+    { when: { archetype: ['Grinder', 'Casual', 'Trader'] } },
+  ),
+  T(
+    'mire.peat.n01',
+    'banter',
+    'state.mire',
+    [
+      'everything I own smells of peat smoke now. I do not hate it',
+      'Peatcut has one kettle and it is always on. five stars',
+    ],
+    { when: { archetype: ['Socializer', 'Roleplayer', 'Casual'] } },
+  ),
+  T(
+    'mire.gulper.n01',
+    'lfg',
+    'state.mire',
+    [
+      'anyone for Gulper tonight? it only comes out after dark',
+      'need one more for Gulper, bring something for poison',
+    ],
+    { when: { archetype: ['Grinder', 'Veteran'], phase: ['dusk', 'night'] } },
+  ),
+  T(
+    'mire.guild.n01',
+    'question',
+    'state.mire',
+    [
+      'how do you get into the Stiltwalkers? is it Alchemy?',
+      'who runs the hall with no lamp outside? asking for me',
+    ],
+    { when: { archetype: ['Newbie', 'Casual', 'Socializer'] } },
+  ),
 ];

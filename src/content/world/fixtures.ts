@@ -18,6 +18,9 @@ import { IV_REQUEST_FIXTURES } from '../pois/ironvaleRequestSites';
 import { IV_SINGULAR_FIXTURES } from '../pois/ironvaleSingularSites';
 import { WW_SINGULAR_FIXTURES } from '../pois/whisperwoodSingularSites';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { SM_REQUEST_FIXTURES } from '../pois/sunkenMireRequestSites';
+import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
+import { SM_SINGULAR_FIXTURES } from '../pois/sunkenMireSingularSites';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { SR_SINGULAR_FIXTURES } from '../pois/saltreachSingularSites';
 import { SIGN_FIXTURES } from '../pois/signs';
@@ -270,7 +273,9 @@ export interface FixtureDef {
     flag: string;
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
-    weather?: 'clear';
+    weather?: 'clear' | 'rain' | 'storm';
+    /** Only for someone up on stilts (POW-M9-03 part B). */
+    stilts?: true;
     /** Wakes only while the week's lowest tide holds (`isLowestTide`). */
     tide?: 'lowest';
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
@@ -576,6 +581,29 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     hall: 2,
   },
+  // The Stiltwalkers' hall post on the deck at Halfway House, and the door to the hall's upper floor,
+  // shut till the Night Post is walked or the player is one of them (POW-M9-03 part B).
+  {
+    kind: 'fixture.guild_hall_stiltwalkers',
+    type: 'guildHall',
+    sprite: 'prop.guild_stiltwalkers',
+    size: 12,
+    hall: 11,
+  },
+  {
+    kind: 'fixture.sm_hall_loft_door',
+    type: 'door',
+    sprite: 'prop.door_locked',
+    size: 16,
+    opensFor: { request: 'request.post_three_doors', guild: 11 },
+  },
+  {
+    kind: 'fixture.sm_loft_chest',
+    type: 'chest',
+    sprite: 'prop.chest',
+    size: 12,
+    loot: { items: [{ item: 'item.elixir_quiet', qty: 2 }], coin: 240 },
+  },
   {
     kind: 'fixture.ww_oath_door',
     type: 'door',
@@ -726,6 +754,13 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.board',
     size: 14,
     board: 'board.port_brine',
+  },
+  {
+    kind: 'fixture.board_stiltwater',
+    type: 'board',
+    sprite: 'prop.board',
+    size: 14,
+    board: 'board.stiltwater',
   },
   // A satchel a patrol dropped in the first cave room. Taking it is one way to finish the boar request.
   {
@@ -1022,6 +1057,9 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...IV_SINGULAR_FIXTURES,
     ...WW_SINGULAR_FIXTURES,
     ...IV_SECRET_FIXTURES,
+    ...SM_REQUEST_FIXTURES,
+    ...SM_SINGULAR_FIXTURES,
+    ...SM_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),

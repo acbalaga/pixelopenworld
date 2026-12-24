@@ -22,6 +22,28 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.court_seal', 'misc', { value: 0, stack: 1 }),
   item('item.court_glove', 'misc', { value: 0, stack: 1 }),
   item('item.drowned_bell', 'misc', { value: 0, stack: 1 }),
+  // What its requests and quest lines hand over, and the folded copy Morwen has never seen (part B).
+  item('item.court_rubbing', 'misc', { value: 0, stack: 1 }),
+  item('item.night_parcel', 'misc', { value: 0, stack: 6 }),
+  item('item.walk_plank', 'misc', { value: 0, stack: 8 }),
+  item('item.last_cure', 'misc', { value: 0, stack: 1 }),
+  item('item.peat_ring', 'misc', { value: 0, stack: 1 }),
+  // Its hidden quests' rewards. None can be sold or made. The hand bell is never used up.
+  item('item.hand_bell', 'misc', { value: 0, stack: 1, bag: 'tools', gadget: 'hush' }),
+  item('item.grey_cloak', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
+  item('item.candle_hat', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
   item('item.river_pebble', 'misc', { value: 1 }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),

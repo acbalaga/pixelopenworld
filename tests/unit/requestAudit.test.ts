@@ -247,7 +247,7 @@ describe('what the log says', () => {
     for (const { d, sol, o, i } of steps) {
       const v = views.find((x) => x.d.id === d.id)!.v;
       const text = v.ways[d.solutions.indexOf(sol)]!.steps[i]!.text;
-      if ('phases' in o && o.phases) expect(text, d.id).toMatch(/dark|night|dawn|dusk/);
+      if ('phases' in o && o.phases) expect(text, d.id).toMatch(/dark|night|dawn|dusk|day/);
       if ('minQuality' in o && o.minQuality) expect(text, d.id).toMatch(/Fine|Superior|Masterwork/);
       if (o.kind === 'perform' && o.onMarketDay) expect(text, d.id).toMatch(/market day/);
       if (o.kind === 'defeat' && (o.inARow || o.untouched))

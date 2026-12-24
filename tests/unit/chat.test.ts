@@ -280,6 +280,13 @@ describe('the chat engine over a simulated day', () => {
   it('keeps one speaker from talking twice within the gap unless it is a reply', () => {
     const last = new Map<number, number>();
     for (const l of lines) {
+      // A death or a goodbye is said when it happens, however lately they spoke.
+      const src = l.e.source.startsWith('ev:') ? l.e.source.split(':') : null;
+      const why = src ? streams.get(Number(src[1]))?.[Number(src[2])]?.type : undefined;
+      if (why === 'travelerDied' || why === 'travelerLoggedOut') {
+        last.set(l.e.slot, l.tick);
+        continue;
+      }
       const prev = last.get(l.e.slot);
       if (!l.e.reply && prev !== undefined)
         expect(l.tick - prev, `slot ${l.e.slot}`).toBeGreaterThanOrEqual(CHAT.speakerGapTicks);

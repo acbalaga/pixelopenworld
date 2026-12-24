@@ -14,5 +14,9 @@
   "ironvale": {
     "minutes": 1301,
     "enforceBudget": false
+  },
+  "sunken_mire": {
+    "minutes": 1175,
+    "enforceBudget": false
   }
 }

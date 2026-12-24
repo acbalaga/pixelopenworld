@@ -252,6 +252,8 @@ export type SimEvent =
       who: number;
     }
   | { type: 'railRefused'; who: number; reason: string }
+  /** An avatar kept a walker in sight for its whole round, and was not seen (POW-M9-03 part B). */
+  | { type: 'roundWatched'; who: number; id: number; kind: string }
   | { type: 'railLever'; id: number; who: number; branch: boolean }
   | { type: 'gateClosed'; id: number }
   /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */

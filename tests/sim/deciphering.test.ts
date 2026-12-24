@@ -35,7 +35,7 @@ const xpOf = (s: SimState): number => s.ledger.xpEarned[SKILL] ?? 0;
 describe('Deciphering (POW-M4-23E)', () => {
   it('has the tablets and manuals the tunables were set for', () => {
     expect(TABLETS).toHaveLength(7);
-    expect(MANUALS).toHaveLength(12);
+    expect(MANUALS).toHaveLength(13);
   });
 
   it('reaches 14 with a full bar by reading every tablet at every band and every manual', () => {

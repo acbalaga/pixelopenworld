@@ -1,6 +1,18 @@
+import { SM_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
+import { SM_REQUEST_SITES } from '../../../pois/sunkenMireRequestSites';
+import { SM_PUZZLE_SITES, SM_RUBBING_AT, SM_YARD_AT } from '../../../pois/sunkenMireSecrets';
+import { SM_SINGULAR_SITES } from '../../../pois/sunkenMireSingularSites';
+import { SUNKEN_MIRE_POIS } from '../../../regions/sunken_mire/pois/pois';
+import { SM_REGION_SECRETS } from '../../../regions/sunken_mire/pois/secrets';
 import { GULPER_WALLOW } from '../../../regions/sunken_mire/roamers';
 import { crossingsIn } from '../../crossings';
 import { SUNKEN_MIRE_BUILT } from '../../dungeons/registry';
+import {
+  BOG_COURT_BUILT,
+  QUIET_ROWS_BUILT,
+  STILL_BUILT,
+  WEIR_BUILT,
+} from '../../dungeons/sunkenMire';
 import { SM_MOUTHS } from '../../dungeons/sunkenMireMinis';
 import { WAYSTONES } from '../../waystones';
 import {
@@ -259,6 +271,33 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
   y: o.y,
 });
 
+/** The dungeons' fragment markers: a quiet corner of a far room in each. */
+const DUNGEON_FRAGMENTS: readonly Placement[] = [
+  { kind: fragmentMarker('sm_f11'), ...STILL_BUILT.regionTile('t4', { x: 15, y: 1 }) },
+  { kind: fragmentMarker('sm_f12'), ...BOG_COURT_BUILT.regionTile('c3', { x: 5, y: 5 }) },
+  { kind: fragmentMarker('sm_f13'), ...QUIET_ROWS_BUILT.regionTile('r4', { x: 9, y: 1 }) },
+  { kind: fragmentMarker('sm_f14'), ...WEIR_BUILT.regionTile('w4', { x: 5, y: 2 }) },
+];
+
+/** Where the working day finds each person (their place's slot; a test holds the two together). */
+const PEOPLE_AT: readonly Placement[] = [
+  { kind: 'npc.hettie', x: 172, y: 173 }, // stiltwater.lamp_deck
+  { kind: 'npc.silas', x: 186, y: 148 }, // stiltwater.apothecary
+  { kind: 'npc.morwen', x: 137, y: 148 }, // stiltwater.rune_house
+  { kind: 'npc.lisbet', x: 236, y: 306 }, // halfway.deck
+  { kind: 'npc.bede', x: 211, y: 148 }, // stiltwater.healers_house
+  { kind: 'npc.nerys', x: 177, y: 44 }, // weir.steps
+  { kind: 'npc.posy', x: 270, y: 237 }, // lowlight.boards
+  { kind: 'npc.roz', x: 272, y: 245 }, // lowlight.jetty
+  { kind: 'npc.col', x: 44, y: 180 }, // peatcut.stacks
+  { kind: 'npc.ivo', x: 137, y: 196 }, // stiltwater.inn
+  { kind: 'npc.tam', x: 157, y: 148 }, // stiltwater.stilt_shop
+  { kind: 'npc.petra', x: 184, y: 198 }, // stiltwater.petra_counter
+  { kind: 'npc.gil', x: 168, y: 148 }, // stiltwater.smithy
+  { kind: 'npc.agnes', x: 46, y: 174 }, // peatcut.kiln
+  { kind: 'npc.crake', x: 56, y: 339 }, // last_posts.planks
+];
+
 const placements: Placement[] = [
   // The ways to the other regions.
   ...crossingsIn('sunken_mire'),
@@ -291,6 +330,27 @@ const placements: Placement[] = [
   ...Object.values(SM_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
   // The dungeons (POW-M9-03 part A): their rooms in the rock, and their mouths and back doors.
   ...SUNKEN_MIRE_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
+  // Its people, each where the working day finds them (POW-M9-03 part B).
+  ...PEOPLE_AT,
+  // Its places of interest, and the sealed shaft in the straight ruins (section 13).
+  ...SUNKEN_MIRE_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
+  stamp('sm_sealed_shaft', { x: 62, y: 108 }),
+  // The places its requests, quest lines and hidden quests send people to.
+  ...SM_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  ...SM_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  // Its secrets in the open: a chest each, and what wakes it.
+  stamp('sm_poi_yard', SM_YARD_AT),
+  ...SM_PUZZLE_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  { kind: 'fixture.sm_rubbing', ...SM_RUBBING_AT },
+  ...SM_REGION_SECRETS.flatMap((s) => [
+    { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
+    ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
+  ]),
+  // Story slots: empty markers (their content arrives in M10).
+  ...SM_FRAGMENT_SLOTS.flatMap((f) =>
+    f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
+  ),
+  ...DUNGEON_FRAGMENTS,
 ];
 
 const districts: District[] = STILTWATER_PARTS.map((p) => ({
@@ -408,7 +468,10 @@ export const SUNKEN_MIRE: RegionSpec = {
   arrivals: Object.entries(SUNKEN_MIRE_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['sunken_mire'] ?? [],
-  secrets: DUNGEON_SECRETS,
-  pois: [],
+  secrets: [
+    ...DUNGEON_SECRETS,
+    ...SM_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
+  pois: SUNKEN_MIRE_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   pendingDiscoverables: SUNKEN_MIRE_PENDING_DISCOVERABLES,
 };

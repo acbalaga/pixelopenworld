@@ -99,4 +99,5 @@ export const REQUEST_BOARD_PLACES: Readonly<Record<string, { region: string; pla
   'board.square': { region: 'dawnmeadow', place: 'hearthford' },
   'board.mossgate': { region: 'whisperwood', place: 'mossgate' },
   'board.port_brine': { region: 'saltreach', place: 'port_brine' },
+  'board.stiltwater': { region: 'sunken_mire', place: 'stiltwater' },
 };

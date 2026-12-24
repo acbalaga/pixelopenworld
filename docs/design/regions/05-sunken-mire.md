@@ -306,6 +306,16 @@ Each dungeon keeps one secret for a return visit (section 8). Six more belong to
 - Roots overhead in straight bundles, tied at equal gaps.
 - Cold air along the floor and a low, steady hum. No moss grows here.
 
+### As built (POW-M9-03 part B)
+
+- **Givers.** The four who can become partners give no requests (design/13), so theirs moved. Hettie gives 2, 4 and 24, Nerys gives 3, Posy gives 10 and 11, and Bede gives 25.
+- **Shapes.** 7 asks for two eels. 9 asks for a look at a sleeping Hexcap by day, not a pick. 15 and 17 end at a room (the cutting's far end, the Still's vats). 18 asks for ten bog cotton, then four linen cloth. 21 asks for three Hexcaps laid down with hexes alone.
+- **Being seen.** Someone sees the player when they are near, face them and are awake. Stealth shortens how far they see, and running or standing on stilts lengthens it. Requests 22, the Night Post and the guild's night post all use this rule.
+- **The night post** is a weekly guild goal: an antidote at each of four doors, one after another, after dark and unseen.
+- **The air pocket** is reached by its own dive from the hub.
+- **The empty shrine** and the 14 story slots stand and hold nothing yet, as planned.
+- **Not built:** the two day stalls at the Punt Market, and marsh fish in the fish records. The fish records need a save change, so they wait for the next one.
+
 ## 14. Pacing
 
 | Source                        | Count | Minutes                   |

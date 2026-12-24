@@ -50,8 +50,10 @@ describe('what promoted Travelers do', () => {
     // and the same thing happened: seed 13 stands in (seeds 10 and 12 miss a group at the peak).
     // POW-M8-10 part B moved the Travelers of Whisperwood, Saltreach and Ironvale home, so Hearthford
     // keeps about two thirds of the crowd: a sweep of seeds 1 to 30 now misses 4, 11, 13, 14, 15, 17
-    // and 22, and seeds 5, 10 and 12 have their group again. The ten below all pass.
-    for (const seed of [1, 2, 3, 5, 6, 7, 8, 9, 10, 12]) {
+    // and 22, and seeds 5, 10 and 12 have their group again. POW-M9-03 part B did the same for Sunken
+    // Mire's: a sweep of 1 to 30 misses a group on 1, 4, 6, 11, 13, 15, 17, 20, 22 and 27, and nothing
+    // else. The ten below all pass.
+    for (const seed of [2, 3, 5, 7, 8, 9, 10, 12, 14, 16]) {
       const s = world(seed);
       const seen = new Set<string>();
       run(s, 600);

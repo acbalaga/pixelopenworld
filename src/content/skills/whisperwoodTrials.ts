@@ -14,7 +14,7 @@ import type { TrialDef } from './types';
  * Voice: plain, dry, no lore. No em dashes.
  */
 export interface RankTrial extends AuthoredTrial {
-  threshold: 30 | 50;
+  threshold: 30 | 50 | 75;
 }
 
 export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [

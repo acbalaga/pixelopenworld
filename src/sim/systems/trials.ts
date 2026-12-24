@@ -18,7 +18,8 @@ import { SUBPX } from '../kernel/fixed';
 import { currentRegion } from '../region';
 import { offerTrial, passTrial } from '../skills';
 import type { Inventory, SimState, TrialProgress } from '../state';
-import { dayPhase } from '../time';
+import { currentWeather, dayPhase } from '../time';
+import { atPlace, watcherOf } from '../watchers';
 
 /**
  * Trials (M3-03). A Trial is a short authored manual test that gates a rank threshold. This
@@ -151,6 +152,36 @@ function onGathered(
     if (o.tag !== undefined && o.tag !== e.tag) continue;
     if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
     p.n += e.qty;
+    finish(t, o.count);
+  }
+}
+
+/** A `use` objective counts each spot its fixture is used in once. */
+function onFixtureUsed(
+  state: SimState,
+  who: EntityId,
+  e: Extract<SimEvent, { type: 'fixtureUsed' }>,
+  list: readonly Tracked[],
+): void {
+  const q = getComp(state.entities, e.id, 'pos');
+  if (!q) return;
+  const spot = `${Math.floor(q.x / SUBPX / 16)},${Math.floor(q.y / SUBPX / 16)}`;
+  const inv = getComp(state.entities, who, 'inventory');
+  for (const t of list) {
+    const { o, p } = t;
+    if (o.kind !== 'use' || o.fixture !== e.kind || (t.live && !t.live())) continue;
+    if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
+    if (o.weather && !o.weather.includes(currentWeather(state))) continue;
+    if (o.withinTicks !== undefined && p.n > 0 && state.tick - p.t0 > o.withinTicks) {
+      p.n = 0;
+      p.crops = [];
+    }
+    const spots = (p.crops ??= []);
+    if (spots.includes(spot)) continue;
+    if (o.takes && (!inv || !removeItem(inv, o.takes, 1))) continue;
+    if (spots.length === 0) p.t0 = state.tick;
+    spots.push(spot);
+    p.n = spots.length;
     finish(t, o.count);
   }
 }
@@ -324,6 +355,9 @@ export function advanceTracked(
       }
       return;
     }
+    case 'fixtureUsed':
+      if (e.who === who) onFixtureUsed(state, who, e, list);
+      return;
     case 'techniqueUsed':
       // A self technique with no attack and no song to finish (Mend) counts when it is cast.
       if (e.who !== who) return;
@@ -345,6 +379,7 @@ export function advanceTracked(
           continue;
         if (TECHNIQUES[o.technique]?.attack) continue;
         if (o.at && !inHearing(state, who, o.at)) continue;
+        if (o.weather && !o.weather.includes(currentWeather(state))) continue;
         countInFight(state, who, t);
       }
       return;
@@ -371,6 +406,7 @@ export const TRIALS_READS = [
   'creatureFed',
   'sold',
   'tabletRead',
+  'fixtureUsed',
   'techniqueUsed',
   'perform',
   'roomChanged',
@@ -446,12 +482,11 @@ export function carryTracked(state: SimState, who: EntityId, list: readonly Trac
     const o = t.o;
     if (o.kind !== 'carry' || (t.live && !t.live())) continue;
     if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
-    const rect = findPlace(o.place)?.spot?.rect;
-    if (!rect || countItem(inv, o.item) < 1) continue;
-    const tx = Math.floor(pos.x / SUBPX / 16);
-    const ty = Math.floor((pos.y / SUBPX - 1) / 16);
-    if (tx < rect.x - 1 || tx > rect.x + rect.w || ty < rect.y - 1 || ty > rect.y + rect.h + 2)
-      continue;
+    if (countItem(inv, o.item) < 1) continue;
+    // Every region's map starts at the same tile, so the place counts only on its own.
+    if (indexedRegion('place', o.place) !== currentRegion(state)) continue;
+    if (!atPlace(state, who, o.place)) continue;
+    if (o.unseen && watcherOf(state, who) !== null) continue;
     removeItem(inv, o.item, 1);
     t.done();
   }

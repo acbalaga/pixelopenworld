@@ -378,7 +378,10 @@ export interface TrialProgress {
   n: number;
   t0: number;
   bad?: number[];
-  /** A `harvest` objective: the different crops harvested so far (M6-02). A `tend` objective: the kinds (M6-03). */
+  /**
+   * A `harvest` objective: the different crops harvested so far (M6-02). A `tend` objective: the
+   * kinds (M6-03). A `use` step: the spots used, as "x,y" tiles (POW-M9-03 part B).
+   */
   crops?: string[];
 }
 
@@ -844,6 +847,10 @@ export interface SimState {
   mark?: import('./courtMark').CourtMark | undefined;
   /** Transient: where each walker is on its round, by entity id. A load finds them at its start. */
   rounds?: Record<number, import('./rounds').RoundRun> | undefined;
+  /** Transient: the tick the hand bell may be rung again (POW-M9-03 part B). */
+  bellRest?: number | undefined;
+  /** Transient: walkers an avatar has watched unseen since they last began their round (`avatar:walker`). */
+  roundWatch?: Record<string, true> | undefined;
   /** Transient: ticks each avatar has kept a step behind the Sexton. */
   following?: Record<number, number> | undefined;
   /** Transient: tiles where a drained channel leaves bad water standing, set each tick. */

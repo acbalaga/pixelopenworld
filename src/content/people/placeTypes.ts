@@ -41,7 +41,14 @@ export interface PlaceDef {
     | 'cinderwell'
     | 'oathhold'
     | 'quarry'
-    | 'fells';
+    | 'fells'
+    // Sunken Mire (POW-M9-03 part B): the hub, its three small places, the Weir and the Last Posts.
+    | 'stiltwater'
+    | 'lowlight'
+    | 'peatcut'
+    | 'halfway'
+    | 'weir'
+    | 'last_posts';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

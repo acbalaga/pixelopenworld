@@ -71,6 +71,7 @@ describe('request objectives: sell, carry, read (M4-11)', () => {
     startRequest(r.s, r.me, REQUESTS['request.pilgrim_errand']!);
     const inv = r.s.entities.comps.inventory[r.me]!;
     expect(inv.slots.some((s) => s?.item === 'item.pilgrim_letter')).toBe(true);
+    r.s.region = 'dawnmeadow';
     const rect = PLACES['wayside.chapel']!.spot!.rect;
     const at = (x: number, y: number): void => {
       r.s.entities.comps.pos[r.me] = { x: (x * 16 + 8) * SUBPX, y: (y * 16 + 8) * SUBPX };

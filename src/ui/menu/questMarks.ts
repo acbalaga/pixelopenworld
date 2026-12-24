@@ -23,12 +23,14 @@ import { REQUEST_STRINGS as T } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
 import { TAMEABLES } from '../../content/taming';
 import { FIXTURES } from '../../content/world/fixtures';
+import { roomAt } from '../../content/world/rooms';
 import { minesOf } from '../../content/world/mines/registry';
 import {
   FLAG_DUNGEON,
   FROM_ELSEWHERE,
   LOST_THINGS,
   spotOfFixture,
+  spotsOfFixture,
   spotsOfFlag,
   type RequestSpot,
 } from '../../content/world/requestSpots';
@@ -464,7 +466,7 @@ export function stepGoal(
   o: RequestObjective,
   ctx: MapContext,
   from: { x: number; y: number },
-  prog?: { t0: number },
+  prog?: { t0: number; crops?: string[] },
 ): Found | null {
   switch (o.kind) {
     case 'defeat':
@@ -511,6 +513,17 @@ export function stepGoal(
             return s ? spotGoals([s], ctx) : holdingGoal(ctx.region, f);
           }),
       );
+    case 'use': {
+      const left = spotsOfFixture(o.fixture).filter((s) => !prog?.crops?.includes(s.tile));
+      const [first] = left;
+      if (!first) return null;
+      // One in a dungeon is marked by the way in.
+      const [x, y] = first.tile.split(',').map(Number) as [number, number];
+      const room = roomAt(x, y, first.region)?.id;
+      return room?.startsWith('dungeon.') && first.region === ctx.region
+        ? mouthGoal(dungeonIn(room), S.askWayIn, ctx.region)
+        : spotGoals(left, ctx);
+    }
     case 'explore':
       return newGround(state, ctx, from);
     case 'talk':
@@ -554,7 +567,7 @@ function stepNow(
   who: EntityId,
   def: RequestDef,
   rec: RequestRecord,
-): { o: RequestObjective; prog: { t0: number } | undefined } | null {
+): { o: RequestObjective; prog: { t0: number; crops?: string[] } | undefined } | null {
   const done = (id: string): number => rec.prog[id]?.step ?? 0;
   const has = (w: RequestDef['solutions'][number]): number => {
     const o = w.steps[done(w.id)];

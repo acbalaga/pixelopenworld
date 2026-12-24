@@ -78,6 +78,7 @@ function conditionsOf(o: RequestObjective): string {
   const out: string[] = [];
   if ('phases' in o && o.phases)
     out.push(T[`request.when.${[...o.phases].sort().join('_')}`] ?? '');
+  if (o.kind === 'carry' && o.unseen) out.push(T['request.when.unseen'] as string);
   if (o.kind === 'perform' && o.inOneFight) out.push(T['request.when.oneFight'] as string);
   if (o.kind === 'perform' && o.onMarketDay) out.push(T['request.when.market'] as string);
   if (o.kind === 'perform' && o.at) {
@@ -88,6 +89,8 @@ function conditionsOf(o: RequestObjective): string {
       }),
     );
   }
+  if ('weather' in o && o.weather)
+    out.push(T[`request.when.weather.${[...o.weather].sort().join('_')}`] ?? '');
   if (o.kind === 'defeat' && (o.untouched || o.inARow)) out.push(T['request.when.unhit'] as string);
   return out.filter(Boolean).join('');
 }
@@ -146,6 +149,8 @@ function baseText(o: RequestObjective): string {
       return T[`${o.room}.step`] ?? say('other');
     case 'carry':
       return say('carry', { what: itemName(o.item), place: indexed('place', o.place)?.name ?? '' });
+    case 'use':
+      return T[`${o.fixture}.step`] ?? say('other');
     case 'talk':
       return say('talk', { who: findNpc(o.npc)?.name ?? '' });
     case 'flag':
@@ -162,6 +167,7 @@ const OWN_WORDS: ReadonlySet<RequestObjective['kind']> = new Set([
   'explore',
   'tame',
   'read',
+  'use',
 ]);
 
 /** One step of one way. A way that is a single such step is said in its own label. */

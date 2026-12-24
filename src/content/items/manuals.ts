@@ -48,6 +48,13 @@ export const MANUALS: readonly {
     skill: 'skill.hexing',
     via: 'singular',
   },
+  // The second source of Ambush is the end of The Same Step (POW-M9-03 part B).
+  {
+    id: 'item.manual_ambush',
+    technique: 'technique.stealth_ambush',
+    skill: 'skill.stealth',
+    via: 'singular',
+  },
 ];
 
 export const MANUAL_ITEMS: readonly ItemDef[] = MANUALS.map((m) =>

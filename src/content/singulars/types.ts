@@ -29,6 +29,8 @@ export type SingularEvent =
    * in (`cx,cy`), so `by: 'spot'` counts chunks.
    */
   | 'lanternHung'
+  /** A walker's whole round was watched, unseen (POW-M9-03 part B). The subject is its creature kind. */
+  | 'roundWatched'
   /** Food was given to a wild creature by hand, whether it was tamed or ran. The subject is its kind. */
   | 'animalFed'
   /** A part of the day began. The subject is the phase (`dawn`, `day`, `dusk`, `night`). */

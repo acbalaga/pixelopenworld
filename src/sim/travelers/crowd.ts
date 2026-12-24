@@ -209,7 +209,7 @@ const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
  * up to the region's tier whose skill the region has a place for, its own tier's among them.
  */
 const REGION_NODES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  ['whisperwood', 'saltreach', 'ironvale'].map((region) => {
+  ['whisperwood', 'saltreach', 'ironvale', 'sunken_mire'].map((region) => {
     const rc = crowdPlaces(region);
     return [
       region,
