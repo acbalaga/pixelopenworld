@@ -2,6 +2,7 @@ import { FROST } from '../content/balance/frost';
 import { coldStepAt, WARM_TYPES } from '../content/world/coldGround';
 import { FIXTURES } from '../content/world/fixtures';
 import { roomAt } from '../content/world/rooms';
+import { flameKeeps } from './flame';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
@@ -25,7 +26,7 @@ export function warmAt(state: SimState, x: number, y: number): boolean {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
     const reach = def ? (def.warm ?? WARM_TYPES[def.type]) : undefined;
-    if (!reach) continue;
+    if (!reach || (def?.warmLit && !f?.open)) continue;
     const p = getComp(state.entities, id, 'pos');
     if (p && Math.hypot(p.x - x, p.y - y) <= reach * TILE * SUBPX) return true;
   }
@@ -42,7 +43,7 @@ export function coldKept(state: SimState, who: EntityId): number {
   const tm = state.taming;
   const mount = tm?.mounted ? tm.owned.find((o) => o.id === tm.active) : undefined;
   if (mount) n += C.mount[mount.kind] ?? 0;
-  return n;
+  return n + flameKeeps(state, who);
 }
 
 /**
@@ -53,10 +54,12 @@ export function exposureOf(state: SimState, who: EntityId): number {
   const p = getComp(state.entities, who, 'pos');
   if (!p || state.region === undefined) return 0;
   const t = feetTile(p);
+  const room = roomAt(t.x, t.y, state.region);
+  // Under the ground the cold is the room's own, whatever the sky is doing (POW-M9-05).
+  if (room && !room.outdoors)
+    return room.chill ? room.chill + (hasStatus(state, who, 'wet') ? C.wet : 0) : 0;
   const step = coldStepAt(state.region, t.x, t.y);
   if (step === null) return 0;
-  const room = roomAt(t.x, t.y, state.region);
-  if (room && !room.outdoors) return 0;
   const w = currentWeather(state);
   let n: number = C.exposure[step];
   if (dayPhase(state.worldTick) === 'night') n += C.night;

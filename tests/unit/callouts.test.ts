@@ -63,6 +63,8 @@ describe('callouts (POW-M5-22)', () => {
           b.phases.some((p) => p.pattern.some((s) => s.attack === attack)) ||
           // Old Proof's taps answer in place of its next move.
           (b.drinks ?? []).some((d) => d.attack === attack) ||
+          // The Hearthless and the Whitemane put out fires between moves.
+          b.fires?.snuff === attack ||
           // The Sexton has no pattern: it strikes with its own attacks.
           (b.phases.every((p) => !p.pattern.length) &&
             CREATURES[b.creature]!.attacks.some((a) => a.attack === attack));

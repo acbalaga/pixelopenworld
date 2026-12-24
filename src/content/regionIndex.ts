@@ -200,6 +200,12 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.cold_candle', region: 'frostspine', name: 'Cold Candle', tier: 6 },
   { id: 'creature.drop_icicle', region: 'frostspine', name: 'Drop Icicle', tier: 6 },
   { id: 'creature.underwhite', region: 'frostspine', name: 'Underwhite', tier: 6 },
+  // Its dungeons' bosses, and what one of them breaks into (POW-M9-05 part A).
+  { id: 'creature.shardback', region: 'frostspine', name: 'the Shardback', tier: 6 },
+  { id: 'creature.ice_shard', region: 'frostspine', name: 'Shard', tier: 6 },
+  { id: 'creature.hearthless', region: 'frostspine', name: 'the Hearthless', tier: 6 },
+  { id: 'creature.ram_king', region: 'frostspine', name: 'the Ram King', tier: 6 },
+  { id: 'creature.whitemane', region: 'frostspine', name: 'the Whitemane', tier: 6 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -225,6 +231,10 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.peat_judge', region: 'sunken_mire', name: 'the Peat Judge', tier: 5 },
   { id: 'boss.sexton', region: 'sunken_mire', name: 'the Sexton', tier: 5 },
   { id: 'boss.grey_heron', region: 'sunken_mire', name: 'the Grey Heron', tier: 5 },
+  { id: 'boss.shardback', region: 'frostspine', name: 'the Shardback', tier: 6 },
+  { id: 'boss.hearthless', region: 'frostspine', name: 'the Hearthless', tier: 6 },
+  { id: 'boss.ram_king', region: 'frostspine', name: 'the Ram King', tier: 6 },
+  { id: 'boss.whitemane', region: 'frostspine', name: 'the Whitemane', tier: 6 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */

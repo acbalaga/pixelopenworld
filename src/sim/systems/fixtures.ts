@@ -26,6 +26,8 @@ import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
 import { applyMods, pathMods } from '../mods';
 import { startDive } from '../dive';
+import { touchFlame } from '../flame';
+import { tapOpen } from '../taps';
 import { touchMark } from '../courtMark';
 
 const TILE = 16;
@@ -63,6 +65,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type === 'firedamp' ||
     def.type === 'tilt' ||
     def.type === 'gust' ||
+    def.type === 'melt' ||
     (def.type === 'mover' && !def.mover?.wall) ||
     def.type === 'plot' ||
     def.type === 'pen'
@@ -101,7 +104,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type !== 'element' &&
     def.type !== 'wall' &&
     def.type !== 'decor' &&
-    def.type !== 'breakable' &&
+    (def.type !== 'breakable' || def.dig !== undefined) &&
     def.type !== 'beam' &&
     def.type !== 'lens' &&
     def.type !== 'molten'
@@ -282,7 +285,17 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   if (def.bell) return ringBell(state, who, id);
   if (def.fires) return fire(state, who, id, def.fires.dir);
   if (def.markRole) return touchMark(state, who, id);
+  if (def.flame) return touchFlame(state, who, id);
   if (def.latch && f.open) return;
+  if (def.needsFlag && !getComp(state.entities, who, 'journal')?.flags.includes(def.needsFlag)) {
+    emit(state.events, { type: 'doorLocked', id, who, key: def.needsFlag });
+    return;
+  }
+  // The finish of a race counts only while its start still runs (POW-M9-05).
+  if (def.race && !f.open && !tapOpen(state, def.race)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
   if (def.needs && pointsOf(state, who, def.needs.skill) < def.needs.points) {
     emit(state.events, { type: 'doorLocked', id, who, key: def.needs.skill });
     return;
@@ -293,9 +306,28 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
     return;
   }
   f.open = !f.open;
+  if (def.runs) {
+    if (f.open) f.until = state.worldTick + def.runs;
+    else delete f.until;
+  }
   // The sluice holds the water for a turn from now. It latches: once a visit.
   if (def.sluice && f.open) f.until = state.worldTick + SLUICE_HOLD_TICKS;
   emit(state.events, { type: 'switchChanged', id, on: f.open });
+}
+
+/** Digs a bank of snow by hand: quietly, for whoever has the skill (POW-M9-05, Undersnow). */
+function useDig(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const dig = f ? FIXTURES[f.kind]?.dig : undefined;
+  if (!f || !dig || f.open) return;
+  if (pointsOf(state, who, dig.skill) < dig.points) {
+    emit(state.events, { type: 'denied', id: who, reason: 'skill' });
+    return;
+  }
+  f.open = true;
+  const body = getComp(state.entities, id, 'body');
+  if (body) body.solid = false;
+  emit(state.events, { type: 'dug', who, id });
 }
 
 /** Looses a bolt thrower's shot. It strikes creatures like an arrow and breaks a target it reaches. */
@@ -705,6 +737,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return useResetPost(state, who, target);
     case 'switch':
       return useSwitch(state, who, target);
+    case 'breakable':
+      return useDig(state, who, target);
     case 'pool':
       return useFeedingPool(state, who, target);
     case 'dive':

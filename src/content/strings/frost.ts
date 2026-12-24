@@ -11,4 +11,27 @@ export const FROST_STRINGS = {
   run: '{run}: {time}.',
   best: '{run}: {time}. Your best.',
   bell: 'A bell rings, a long way off. A blizzard is coming.',
+  // The dungeons (POW-M9-05 part A).
+  dug: 'You dig it out, a little at a time. Nothing falls.',
+  roofFell: 'The roof comes down!',
+  flame: {
+    taken: 'You carry the flame.',
+    given: 'The flame catches.',
+    out: 'The flame goes out.',
+  },
+  keepStill: 'You settle, and keep still.',
+  shattered: {
+    apart: 'It comes apart! The pieces make for home.',
+    whole: 'The pieces find each other, and it is mended a little.',
+    melted: 'No piece is left. It comes together badly, and reels.',
+  },
+  doused: 'A fire goes out.',
+  bossCrash: 'He hits the pillar, and staggers.',
+  nightWatch: {
+    begun: 'All five are burning. Keep them so till dawn.',
+    dark: 'One of the fires is out.',
+    lost: 'The watch is broken for tonight.',
+    kept: 'Dawn. It lifts its head, and waits.',
+    skill: 'You do not know fires well enough to keep five all night.',
+  },
 } as const;

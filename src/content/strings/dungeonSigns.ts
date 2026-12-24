@@ -82,4 +82,36 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   mm12_mat: 'Please wipe your feet. Please do not stand in the middle. Thank you. C.',
   mm12_note:
     'The floor to either side goes off every so often. It is not personal. Mind your ankles. C.',
+  // Frostspine (POW-M9-05 part A). The Blue Stair: scratched in the ice by someone who had been before.
+  bs_board_lip:
+    'It takes you where you point and no further than the first thing you meet. Look before you step.',
+  bs_board_well:
+    'East: a brazier on a chain. Where it hangs, the ice is only water. West: two islands. The bear sleeps when its nine lamps burn.',
+  // Undersnow: a village that left in the middle of a day.
+  us_board_house: 'Whoever is last out, bank the fire. Whoever is first back, light it.',
+  us_board_bakery:
+    'BREAD WHEN THE FLUE IS HOT. The flue is hot when the loft and the smithy light their hearths. The hall doors thaw off the same flue.',
+  us_board_hall:
+    'Midwinter supper. Set for thirty-one. The stew is made and only wants warming. Start without me if I am late.',
+  us_board_school: 'Today: sums. Tomorrow: the letter R. No shouting under the roof.',
+  // The Thousand Steps: advice, cut by the people who climbed them.
+  ts_board_foot: 'IT BREATHES. Stand behind a stone while it does. Walk while it does not.',
+  ts_board_shutters:
+    'West shutter: it blows you west. East shutter: it blows you east. Never both. There is nothing up the middle but a hole.',
+  ts_board_crown:
+    'A ram on a high rock, and a small figure ahead of it with one hand on a bell. The ram is bowing.',
+  // The Pilgrims' Way: the monks' own stones.
+  pw_board_first: 'Take the flame. Show it to the door. Give it to the bowls as you go.',
+  pw_board_cistern:
+    'The east door opens to the flame. The west door opens to the dark. Water makes one of the other.',
+  pw_board_last:
+    'We lit five and sat with it till morning, and at first light we sang. It let us by. It always did.',
+  pw_board_road: 'The road goes on. We do not.',
+  // The small ones.
+  fm1_note: 'Something is at the cheese again. I have left the box open for them. L.',
+  fm6_board: 'The bath is theirs. Sit down, be quiet, and they will let you through. No splashing.',
+  fm7_board: 'One stone each. That was always the rule. Two of us never had ours.',
+  fm8_board: 'It stops at night. By day, if you must: the old sluice, up on the right.',
+  fm9_tune: 'Changing of the watch: first rope, last rope, second rope, third rope.',
+  fm11_rule: 'One hour. The mat is there. That is all it is.',
 };

@@ -1,3 +1,4 @@
+import { atPeace, fireTakePct } from '../bossFires';
 import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
@@ -105,7 +106,8 @@ export function foes(state: SimState, team: 0 | 1): EntityId[] {
 /** True if a fed creature is calm now: it starts nothing, and Flow's auto swing leaves it be (M4-05). */
 export function isCalm(state: SimState, id: EntityId): boolean {
   const until = getComp(state.entities, id, 'ai')?.calmUntil;
-  return until !== undefined && state.worldTick < until;
+  // A boss at peace among its fires is let be as well (the Whitemane, POW-M9-05).
+  return (until !== undefined && state.worldTick < until) || atPeace(state, id);
 }
 
 /**
@@ -429,6 +431,11 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // The Sexton's stone turns a blow from ahead; from behind it lands whole (POW-M9-03 part A).
   if (amount > 0 && isTreader(state, dst) && hitAngle256(facingOf(state, dst), mid, h.from) >= 0)
     amount = Math.max(1, Math.floor((amount * MIRE.sexton.frontPct) / 100));
+  // Frostspine's bosses are hurt most beside a fire that burns (POW-M9-05).
+  if (amount > 0) {
+    const pct = fireTakePct(state, dst);
+    if (pct !== 100) amount = Math.max(1, Math.floor((amount * pct) / 100));
+  }
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.
   if (h.elem === 'ember' && amount > 0 && isGas(state, dst)) {
     pools.hp = Math.min(pools.hpMax, pools.hp + amount);

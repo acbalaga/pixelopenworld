@@ -235,6 +235,8 @@ function highhearth(): StampV2 {
   b.place('prop.camp_pot', 84, 77);
   b.place('fixture.oven', 87, 75);
   b.place('fixture.mirror', 78, 78);
+  // The cellar hatch (`dungeons/frostspineMinis`), its lid propped behind it.
+  b.object(82, 76, 'tile.crate');
   b.place('fixture.mailbox', 87, 78);
   fireAt(b, 82, 78);
   fireAt(b, 71, 68);

@@ -124,6 +124,11 @@ export type FixtureType =
   | 'guildHall'
   /** A dark hole in the water: using it dives to its other end (POW-M9-02, `world/dives`). */
   | 'dive'
+  /**
+   * A patch of slick ice (POW-M9-05, the Blue Stair): `melt.w` by `melt.h` tiles from its own. `open`
+   * is melted: meltwater that a slide stops in.
+   */
+  | 'melt'
   /** A plot of the reeve's field (POW-M6-02): 2 x 3 tiles from its top left. `plot` says which. */
   | 'plot'
   /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
@@ -157,6 +162,30 @@ export interface FixtureDef {
   type: FixtureType;
   /** Keeps the cold off whoever stands within this many tiles (POW-M9-04). */
   warm?: number;
+  /** Its warmth comes only while it burns (a hearth, POW-M9-05). */
+  warmLit?: true;
+  /** Melt: the patch's size, and a switch that thaws it while it is on (a brazier hung over it). */
+  melt?: { w: number; h: number; by?: string };
+  /** Breakable: a careful hand digs it quietly, with this much of the skill. */
+  dig?: { skill: string; points: number };
+  /**
+   * Breakable: broken by anything but a careful hand or a thaw, the roof comes down: Health in percent
+   * and cold, for everyone within `radius` px (Undersnow).
+   */
+  falls?: { radius: number; pct: number; cold: number };
+  /**
+   * Switch: the carried flame (POW-M9-05, the Pilgrims' Way). A `shrine` always burns and gives it. A
+   * `brazier` is lit by whoever brings it, and lit, gives it on.
+   */
+  flame?: 'shrine' | 'brazier';
+  /** Gate: opens, for good, to someone who comes up carrying the flame, or to one who comes in the dark. */
+  flameGate?: 'carried' | 'dark';
+  /** Gate: open only in this half of the day. `tideHold` names a switch that holds it open. */
+  hours?: 'night' | 'day';
+  /** Switch: once on, it goes off again after this many ticks (a brazier's fuel, a race's sand glass). */
+  runs?: number;
+  /** Switch: works only while the switch of this kind is still on (the finish of a race). */
+  race?: string;
   /**
    * Switch: a pouring lever (POW-M9-03 part A, the Still). It stays down only if each tap named
    * stands as it should, open or shut; a wrong pour bursts in a cloud and shuts them all.
@@ -176,6 +205,8 @@ export interface FixtureDef {
   markGate?: true;
   /** Gate: open only while every switch named is off (the Quiet Rows' lamps). */
   allOff?: readonly string[];
+  /** Gate: open while every fire or switch named burns (Undersnow's hearths, POW-M9-05). */
+  allOn?: readonly string[];
   /** For a `dive`: the pair of holes it belongs to, and which end it is. */
   dive?: { pair: string; end: 'a' | 'b' };
   /** Guild hall: the guild it belongs to (4, 7), or 0 for the inn's back room, where the rest meet. */
@@ -214,7 +245,7 @@ export interface FixtureDef {
    * (POW-M8-03C3, the Wardens' inner hall). It stays open, like a door opened by a key.
    */
   opensFor?: { request?: string; guild?: number };
-  /** Chest: stays shut until the avatar holds this journal flag (a boss's `cleared:` flag). */
+  /** Chest or switch: does nothing until the avatar holds this journal flag (a boss's `cleared:` flag). */
   needsFlag?: string;
   /** Gate: the plate kind that opens it. A gate stays open once opened. */
   plate?: string;
@@ -276,6 +307,10 @@ export interface FixtureDef {
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
     weather?: 'clear' | 'rain' | 'storm';
+    /** Only for someone who has kept still here for this many ticks (POW-M9-05). */
+    still?: number;
+    /** Only while a fixture of this kind burns. */
+    lit?: string;
     /** Only for someone up on stilts (POW-M9-03 part B). */
     stilts?: true;
     /** Wakes only while the week's lowest tide holds (`isLowestTide`). */
@@ -374,6 +409,8 @@ export interface FixtureDef {
     w: number;
     h: number;
     phase?: number;
+    /** It blows only while every shutter named is as it says, open or shut (the Thousand Steps). */
+    shutters?: Readonly<Record<string, boolean>>;
     crossing?: { dx: number; dy: number };
   };
   /**
@@ -1099,6 +1136,8 @@ export interface RoomDef extends Partial<MineLevel> {
   dark?: true;
   /** Hot: Stamina drains here, less with heat cloth worn (POW-M8-08 part B2a, `sim/heat.ts`). */
   hot?: true;
+  /** Cold: the points a second its air puts on the cold gauge (POW-M9-05, `sim/cold.ts`). */
+  chill?: number;
   /** Blocks that belong to an unsolved puzzle here go back to their start when the room is entered. */
   reset?: true;
 }

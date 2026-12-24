@@ -134,6 +134,7 @@ export function terrainCell(id: number): number {
       return Cell.Snow;
     case Terrain.Ice:
     case Terrain.IceHolds:
+    case Terrain.SlickIce:
     case Terrain.SledRun:
       return Cell.Ice;
     case Terrain.Planks:

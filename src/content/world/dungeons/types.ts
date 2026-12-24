@@ -19,6 +19,8 @@ export interface DungeonRoom extends Partial<MineLevel> {
   dark?: true;
   /** Hot: Stamina drains here, less with heat cloth worn (POW-M8-08 part B2a). */
   hot?: true;
+  /** Cold: points a second on the cold gauge, a fire or two apart (POW-M9-05). */
+  chill?: number;
   /** Blocks of an unsolved puzzle go back to their start on entry. A room without it must have no soft lock. */
   reset?: true;
   /** Item ids of keys lying in this room (in chests or on the floor). The validator needs to know where keys are. */

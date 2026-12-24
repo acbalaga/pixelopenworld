@@ -16,6 +16,7 @@ import { inWater, wadePct } from '../mireWater';
 import { onStilts } from '../stilts';
 import { isDiving } from '../dive';
 import { climbPct, hasSpikes, isClimbing } from '../climb';
+import { slideMoved, slideVelocity } from '../slide';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
@@ -199,6 +200,7 @@ export function movementSystem(state: SimState): void {
       !inWater(state, id) &&
       !isClimbing(state, id) &&
       !isSledding(state, id) &&
+      state.slide?.who !== id &&
       a.fullTicks >= M.sprintHoldTicks &&
       !a.winded &&
       pools.sta > 0 &&
@@ -219,7 +221,12 @@ export function movementSystem(state: SimState): void {
     const state_ = f?.state ?? 'idle';
     const forced = state_ === 'dodge' || (state_ === 'attack' && (f?.dv.x !== 0 || f?.dv.y !== 0));
     const sled = isSledding(state, id);
-    if (sled) {
+    // On slick ice nobody's feet are their own, whatever else they are at (POW-M9-05).
+    const slip = sled ? null : slideVelocity(state, id);
+    if (slip) {
+      v.x = slip.x;
+      v.y = slip.y;
+    } else if (sled) {
       const s = sledVelocity(state, id, v, a.intent);
       v.x = s.x;
       v.y = s.y;
@@ -268,6 +275,10 @@ export function movementSystem(state: SimState): void {
       continue;
     }
     const moved = nudge(state, id, v.x, v.y);
+    if (slip) {
+      slideMoved(state, id, moved);
+      continue;
+    }
     // A blocked axis loses its speed, so pushing into a wall does not store momentum.
     if (moved.x !== v.x) v.x = 0;
     const stopped = moved.y !== v.y && Math.abs(v.y) > FROST.sled.min;

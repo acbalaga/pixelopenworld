@@ -91,7 +91,8 @@ function act(state: SimState, id: EntityId, action: ElementAction, element: Elem
   const body = getComp(state.entities, id, 'body');
   const setOpen = (open: boolean): void => {
     f.open = open;
-    if (body) body.solid = !open;
+    // A hearth lit by an Ember hit is still a hearth to walk round.
+    if (body && def.type !== 'switch') body.solid = !open;
   };
   switch (action) {
     case 'open':
@@ -115,6 +116,7 @@ function act(state: SimState, id: EntityId, action: ElementAction, element: Elem
       break;
   }
   if (def.regrows && f.open) f.until = state.worldTick + B.brushRegrowTicks;
+  if (def.runs && f.open) f.until = state.worldTick + def.runs;
   emit(state.events, { type: 'elementWorld', id, element, action });
   return true;
 }

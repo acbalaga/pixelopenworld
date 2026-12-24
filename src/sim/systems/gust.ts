@@ -14,6 +14,8 @@ import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import type { SimState } from '../state';
+import { flameOut } from '../flame';
+import { tapOpen } from '../taps';
 import { nudge } from './movement';
 
 const TILE = 16;
@@ -102,7 +104,9 @@ export function gustSystem(state: SimState): void {
       if (p && inside(r, p.x / SUBPX, p.y / SUBPX - 1))
         f.calm = t >= GUST.periodTicks - GUST.warnTicks ? beat + 1 : beat;
     }
-    const calmed = f.calm === beat;
+    // A shutter that stands the wrong way keeps the wind out of this lane (POW-M9-05).
+    const shut = Object.entries(def.gust.shutters ?? {}).some(([k, on]) => tapOpen(state, k) !== on);
+    const calmed = f.calm === beat || shut;
     f.open = warning(t) && !calmed;
     if (!blowing(t) || calmed) continue;
     if (t === 0) emit(state.events, { type: 'gustBlew', id, dir: def.gust.dir });
@@ -112,6 +116,7 @@ export function gustSystem(state: SimState): void {
       const x = p.x / SUBPX;
       const y = p.y / SUBPX - 1;
       if (!inside(r, x, y) || sheltered(state, r, def.gust.dir, x, y)) continue;
+      flameOut(state, e);
       if (def.gust.crossing && t === 0 && getComp(state.entities, e, 'avatar')) {
         p.x += def.gust.crossing.dx * TILE * SUBPX;
         p.y += def.gust.crossing.dy * TILE * SUBPX;

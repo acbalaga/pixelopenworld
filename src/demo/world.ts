@@ -1,4 +1,4 @@
-import { cloudDabs, markDabs } from '../render/cloudArt';
+import { cloudDabs, flameDabs, markDabs } from '../render/cloudArt';
 import { findCreature, findNpc, npcTable } from '../content/registry';
 // Temporary demo: the 3 x 3 chunk test map with the sim avatar and three practice creatures.
 // Walk, fight (Flow or Classic, button top right), dodge with the button or Space, lock by tapping.
@@ -267,6 +267,9 @@ import { WEATHER } from '../content/balance/time';
 import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
+import { inPieces } from '../sim/bossFires';
+import { carriesFlame } from '../sim/flame';
+import { thawedAt } from '../sim/slide';
 import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
@@ -1567,6 +1570,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     for (const b of brews)
       for (const d of cloudDabs(b.kind, b.radius, ((BREW_MS - now + b.born) * 30) / 1000, now))
         renderer.drawRect(Layer.Objects, b.x + d.dx, b.y + d.dy, d.w, d.h, d.color, d.alpha);
+    // The flame carried down the Pilgrims' Way (POW-M9-05), held up beside its bearer.
+    const flame = state.flame === undefined ? undefined : e.comps.pos[state.flame];
+    if (flame)
+      for (const d of flameDabs(now))
+        renderer.drawRect(
+          Layer.Objects,
+          Math.round(flame.x / 256) + 7 + d.dx,
+          Math.round(flame.y / 256) - 18 + d.dy,
+          d.w,
+          d.h,
+          d.color,
+          d.alpha,
+        );
     // The Bog Court's mark, over whoever carries it.
     const m = state.mark;
     const at = m && e.comps.pos[m.who];
@@ -2383,9 +2399,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       renderer.drawRect(Layer.Hud, w - d, d, d, h - 2 * d, c, a);
     }
   };
-  // Only low ground and bad pools can change, so the draw asks the sim about those tiles alone.
+  // Only low ground, bad pools and slick ice can change, so the draw asks the sim about those tiles alone.
   chunkRenderer.mire = (tx, ty) => {
     const t = world.terrainAt(tx, ty, 0);
+    // Slick ice stands under water where a fire has been at it (POW-M9-05).
+    if (t === Terrain.SlickIce) return thawedAt(state, tx, ty) ? 'clean' : null;
     if (t !== Terrain.LowBog && t !== Terrain.Murk) return null;
     if (badWaterAt(state, tx, ty)) return t === Terrain.LowBog ? 'murk' : null;
     // Cleared, water stands clean: over a pool always, over low ground while it is under.
@@ -2940,7 +2958,25 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   'frost.run',
                 );
               else if (e.type === 'blizzardBell') frostLine(FROST_STRINGS.bell);
-              // Its dungeons (POW-M9-03 part A).
+              // Its dungeons (POW-M9-05 part A): the roof, the flame, the bosses' turns, and the watch.
+              else if (e.type === 'roofFell') {
+                brews.push({
+                  x: Math.round(e.x),
+                  y: Math.round(e.y),
+                  radius: e.radius,
+                  kind: 'snow',
+                  born: now,
+                });
+                frostLine(FROST_STRINGS.roofFell);
+              } else if (e.type === 'dug' && e.who === who) frostLine(FROST_STRINGS.dug);
+              else if (e.type === 'flame' && e.who === who) frostLine(FROST_STRINGS.flame[e.step]);
+              else if (e.type === 'keepStill' && e.who === who) frostLine(FROST_STRINGS.keepStill);
+              else if (e.type === 'shattered') frostLine(FROST_STRINGS.shattered[e.step]);
+              else if (e.type === 'doused') frostLine(FROST_STRINGS.doused);
+              else if (e.type === 'bossCrash') frostLine(FROST_STRINGS.bossCrash);
+              else if (e.type === 'nightWatch' && e.who === who)
+                frostLine(FROST_STRINGS.nightWatch[e.step]);
+              // Sunken Mire's dungeons (POW-M9-03 part A).
               else if (e.type === 'brewCloud')
                 brews.push({
                   x: Math.round(e.x),
@@ -3796,14 +3832,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           lightIndex.forVisible(view.x, view.y, view.w, view.h, 64, (l) => glow(l.x, l.y, l.def));
           for (const f of fixturesIn(room)) {
             const def = FIXTURES[f.kind];
-            const l = def?.brazier
+            const l = def?.brazier || (def?.glows && f.open)
               ? LIGHTS.fixtures.torch
               : f.open
                 ? LIGHTS.fixtures[def?.type ?? '']
                 : undefined;
             if (l && def?.type !== 'waystone') glow(f.tx * 16 + 8, f.ty * 16 + 6, l);
           }
-          if (state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern')
+          if (
+            state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern' ||
+            carriesFlame(state, who)
+          )
             glow(pxX, pxY - 8, LIGHTS.lantern);
         }
         // A mine lift's ride: the light goes as the cage sinks or climbs, until the far landing.
@@ -3867,7 +3906,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const ai = state.entities.comps.ai[id];
           const p = state.entities.comps.pos[id];
           const def = ai ? findCreature(ai.creature) : undefined;
-          if (ai && p && def && state.entities.alive[id])
+          // A boss in pieces is its pieces, until they come together (the Shardback).
+          if (ai && p && def && state.entities.alive[id] && !inPieces(state, id))
             drawActor(def.sprite, id, now, Math.round(p.x / 256), Math.round(p.y / 256));
         }
         if (fly) {

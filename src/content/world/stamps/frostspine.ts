@@ -316,21 +316,29 @@ function warmHut(): StampV2 {
   return b.toStamp('fs_hut');
 }
 
-// ---- The dungeons' fronts, shut until POW-M9-05
+// ---- The dungeons' fronts. Their portals are in `dungeons/frostspine.ts`
 
 export const PILGRIMS_SIZE = { w: 30, h: 18 } as const;
 export const PILGRIMS_STONE = { x: 19, y: 11 } as const;
 /** The pass gate's door, in stamp tiles. */
 export const PILGRIMS_DOOR = { x: 12, y: 7 } as const;
 
-/** The Pilgrims' Way: a gate in the pass's west cliff, two great braziers, the monks' shut doors. */
+/** The Pilgrims' Way: a gate in the pass's west cliff, two great braziers, the monks' doors,
+ *  and at the far end a fall of ice with the stub of an old rope line above it. */
 function pilgrimsGate(): StampV2 {
   const { w, h } = PILGRIMS_SIZE;
   const b = new StampBuilder(w, h, Terrain.Court);
-  cliff(b, 0, 0, w, 8);
+  // The cliff, but for the fall of ice and the shelf over it.
+  cliff(b, 0, 0, w, 2);
+  cliff(b, 0, 2, 25, 6);
+  cliff(b, 28, 2, w - 28, 6);
+  b.rect(25, 2, 3, 2, Terrain.Snow);
+  for (const x of [25, 27]) cliff(b, x, 4, 1, 4);
   cliff(b, 0, 8, 3, h - 8);
   const d = PILGRIMS_DOOR;
-  b.object(d.x, d.y, 'tile.pilgrim_gate_shut');
+  b.object(d.x, d.y, 'tile.pilgrim_gate');
+  for (const y of [4, 5, 6, 7]) b.ground(26, y, Terrain.IceHolds);
+  b.object(26, 1, 'tile.cave_arch').object(27, 3, 'tile.fence_post');
   fireAt(b, d.x - 3, d.y + 2);
   fireAt(b, d.x + 3, d.y + 2);
   b.place('fixture.waystone', PILGRIMS_STONE.x, PILGRIMS_STONE.y);
@@ -344,7 +352,7 @@ function pilgrimsGate(): StampV2 {
   return b.toStamp('pilgrims_gate');
 }
 
-/** The Blue Stair: a crack in the glacier's face with ice grown over it. */
+/** The Blue Stair: a crack in the glacier's face. */
 function blueStairFront(): StampV2 {
   const b = new StampBuilder(20, 14, Terrain.Ice);
   for (let x = 0; x < 20; x++) for (let y = 0; y < 6; y++) b.object(x, y, 'tile.ice_wall');
@@ -357,7 +365,7 @@ function blueStairFront(): StampV2 {
     [7, 7],
     [12, 7],
   ]);
-  b.object(9, 6, 'tile.ice_spire_0').object(17, 11, 'tile.sign_post');
+  b.object(17, 11, 'tile.sign_post');
   b.place('fixture.rest_point', 3, 11);
   return b.toStamp('blue_stair_front');
 }
@@ -393,7 +401,7 @@ function undersnowFront(): StampV2 {
 function thousandStepsFront(): StampV2 {
   const b = new StampBuilder(20, 15, Terrain.Snow);
   cliff(b, 0, 0, 20, 7);
-  b.object(10, 6, 'tile.pilgrim_gate_shut');
+  b.object(10, 6, 'tile.pilgrim_gate');
   b.rect(8, 7, 5, 8, Terrain.Court);
   each(b, 'tile.snow_flags', [
     [6, 8],

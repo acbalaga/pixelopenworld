@@ -3,6 +3,8 @@ import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { ROLES } from '../../src/content/creatures/roles';
 import { CREATURES } from '../../tests/support/content';
+import type { BossDef } from '../../src/content/creatures/bosses/types';
+import { FROST_BOSSES } from '../../src/content/regions/frostspine/bosses';
 import { MIRE_BOSSES } from '../../src/content/regions/sunken_mire/bosses';
 import { ARMOR, BUILDS, type SimTier } from './builds';
 import { fight, runScript } from './harness';
@@ -87,19 +89,22 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
     5,
     [...TIER5_PAR].filter((c) => !MIRE_BOSSES.some((x) => x.creature === c)),
   );
-  const at6 = roster(6, TIER6_PAR);
+  const at6 = roster(
+    6,
+    [...TIER6_PAR].filter((c) => !FROST_BOSSES.some((x) => x.creature === c)),
+  );
   // The dungeons' bosses with their phases, by someone who stands and trades blows: no tap opened,
-  // no mark sent back on purpose, no standing still, and the Sexton met face on.
-  const bosses = MIRE_BOSSES.map((x) => {
+  // no mark sent back on purpose, no standing still, no fire lit, and the Sexton met face on.
+  const line = (x: BossDef, tier: 5 | 6): string => {
     const cells = BUILDS.map((b) => {
       const rs = Array.from({ length: seeds }, (_, i) =>
         runScript({
           build: b,
-          tier: 5,
-          rank: par[5] as number,
+          tier,
+          rank: par[tier] as number,
           seed: i + 1,
           start: 'engaged',
-          armor: ARMOR[5],
+          armor: ARMOR[tier],
           encounters: [{ creature: x.creature, count: 1, boss: x.id }],
         }),
       );
@@ -107,7 +112,9 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
       return `${f1(m)} (${rs.filter((r) => r.died).length}/${rs.length})`;
     });
     return `| ${CREATURES[x.creature]?.name ?? x.id} | ${cells.join(' | ')} |`;
-  });
+  };
+  const bosses = MIRE_BOSSES.map((x) => line(x, 5));
+  const frost = FROST_BOSSES.map((x) => line(x, 6));
   const head = STEPS.map((t) => {
     const s = sum[t]!;
     return `| ${t} | ${par[t]} | ${(s.t / Math.max(1, s.n)).toFixed(1)} | ${s.fell} of ${s.fights} |`;
@@ -153,6 +160,14 @@ Frostspine's roster met alone by every build at rank ${par[6]} in tier 6 gear, t
 | Build | Creature | Target s | Tier 6 | Band |
 | --- | --- | --- | --- | --- |
 ${at6.rows.join('\n')}
+
+## Frostspine's dungeon bosses at tier 6 par (POW-M9-05 part A)
+
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: no fire is lit, so the Shardback's pieces always get home and the Hearthless and the Whitemane take less from every blow, and the Ram King has no pillar to run into. Median seconds, then fights lost over fights. Shown, not checked.
+
+| Boss | ${BUILDS.map((b) => b.label).join(' | ')} |
+| --- | ${BUILDS.map(() => '---').join(' | ')} |
+${frost.join('\n')}
 `;
   for (const [t, r] of [
     [5, at5],

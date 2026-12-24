@@ -1,11 +1,15 @@
+import type { BossDef } from '../../creatures/bosses/types';
 import { zoneSpawners } from '../../world/zoneSpawners';
-import { emptyPack, type RegionPack } from '../../registry';
+import { byId, emptyPack, type RegionPack } from '../../registry';
+import { FROST_BOSS_CREATURES, FROST_BOSS_SPAWNERS, FROST_BOSSES } from './bosses';
 import { FROST_CREATURES } from './creatures';
+import { fsDungeonSpawners } from './dungeonSpawners';
 import { FROST_ROAMER_SPAWNERS, FROST_ROAMERS } from './roamers';
 
 /**
  * Frostspine's content pack, tier 6 (POW-M9-04): its creatures, zone spawners and Underwhite, the field
- * boss. Its dungeons, people, requests, quest lines and places are POW-M9-05.
+ * boss, and its dungeons' creatures and bosses (POW-M9-05 part A). Its people, requests, quest lines
+ * and places are part B.
  */
 
 /**
@@ -25,9 +29,16 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('frostspine'),
-  creatures: { defs: FROST_CREATURES, bosses: {}, roamers: FROST_ROAMERS, feeds: FEEDS },
+  creatures: {
+    defs: { ...FROST_CREATURES, ...FROST_BOSS_CREATURES },
+    bosses: byId<BossDef>(FROST_BOSSES),
+    roamers: FROST_ROAMERS,
+    feeds: FEEDS,
+  },
   spawners: {
     ...zoneSpawners('roster.fs_', FROST_CREATURES, ['creature.pine_marten']),
     ...FROST_ROAMER_SPAWNERS,
+    ...fsDungeonSpawners(FROST_CREATURES),
+    ...FROST_BOSS_SPAWNERS,
   },
 };

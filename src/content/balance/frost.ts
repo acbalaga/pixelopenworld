@@ -81,6 +81,26 @@ export const FROST = {
     /** Tiles walked back is no way to earn: Athletics for a run finished, once an in-game day each. */
     xp: 60,
   },
+  /** The dungeons' own rules (POW-M9-05, section 8). */
+  slide: {
+    /** Sub-pixels a tick on slick ice, and how fast a slide finds the middle of its lane. */
+    speed: 1024,
+    center: 192,
+  },
+  flame: {
+    /** How near a gate made for the flame has to be, px, and points a second a carried flame keeps off. */
+    gatePx: 30,
+    keeps: 10,
+  },
+  /** A fire in a room, lit by hand: ticks a brazier in the Whitemane's hall burns. */
+  brazierTicks: 30 * 150,
+  vigil: {
+    /** Minutes into the night by which all five have to burn, and ticks one may lie dark. */
+    startMinutes: 1.5,
+    graceTicks: 30 * 20,
+    /** How near whoever keeps it has to stay, px. */
+    roomPx: 420,
+  },
   blizzard: {
     /** A snow day brings a blizzard this often, percent. */
     chancePct: 60,
