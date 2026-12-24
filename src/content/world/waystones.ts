@@ -65,6 +65,16 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'weir_steps', x: 181, y: 45 },
     { id: 'bell_tower', x: 275, y: 83 },
   ],
+  // Frostspine (POW-M9-04, regions/06 section 6). The tiles match the stamps that stand them. The
+  // frozen beacon's stone is up in the White, over a climbing wall or up a sled run.
+  frostspine: [
+    { id: 'hearth_court', x: 199, y: 203 },
+    { id: 'snowline', x: 113, y: 335 },
+    { id: 'base_camp', x: 180, y: 306 },
+    { id: 'bell_court', x: 328, y: 179 },
+    { id: 'pass_gate', x: 21, y: 175 },
+    { id: 'frozen_beacon', x: 276, y: 79 },
+  ],
 };
 
 /**
@@ -78,6 +88,7 @@ export const HUB_STONES: Readonly<Record<string, string>> = {
   saltreach: 'harbor_square',
   ironvale: 'stamp_square',
   sunken_mire: 'lamp_deck',
+  frostspine: 'hearth_court',
 };
 
 /** The key a stone is saved under: its region and id. */

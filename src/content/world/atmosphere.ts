@@ -33,6 +33,7 @@ export const WEATHER_GRADE: Readonly<Record<Weather, Grade>> = {
   snow: { color: 3, alpha: 0.14, blend: 'normal' },
   heat: { color: 22, alpha: 0.1, blend: 'normal' },
   sandstorm: { color: 6, alpha: 0.3, blend: 'normal' },
+  blizzard: { color: 3, alpha: 0.36, blend: 'normal' },
 };
 
 /** A kind of falling or blowing particle. Speeds are logical px a second. */
@@ -54,6 +55,7 @@ export const WEATHER_PARTICLES: Readonly<Partial<Record<Weather, ParticleDef>>> 
   rain: { count: 70, fall: 260, drift: -40, w: 1, h: 4, color: 14, alpha: 0.7 },
   storm: { count: 130, fall: 340, drift: -110, w: 1, h: 5, color: 15, alpha: 0.8 },
   snow: { count: 60, fall: 40, drift: -12, w: 2, h: 2, color: 3, alpha: 0.9 },
+  blizzard: { count: 170, fall: 70, drift: -260, w: 3, h: 1, color: 3, alpha: 0.9 },
   sandstorm: { count: 90, fall: 6, drift: -220, w: 4, h: 1, color: 6, alpha: 0.6 },
 };
 
@@ -107,6 +109,16 @@ export const LIGHTS = {
     'tile.row_cabinet_0': { radius: 14, color: 26, alpha: 0.3, rise: 8 },
     'tile.row_cabinet_1': { radius: 14, color: 14, alpha: 0.3, rise: 8 },
     'tile.far_glass': { radius: 60, color: 15, alpha: 0.7 },
+    // Frostspine (POW-M9-04): the fires, the lit windows, the bells' lamps, and the far sights.
+    'tile.brazier': { radius: 62, color: 22, alpha: 0.85, rise: 14 },
+    'tile.great_hearth': { radius: 150, color: 22, alpha: 0.95, rise: 14 },
+    'tile.wall_abbey_window': { radius: 28, color: 47, alpha: 0.6 },
+    'tile.wall_abbey_counter': { radius: 26, color: 47, alpha: 0.35 },
+    'tile.abbey_shaft_m': { radius: 14, color: 47, alpha: 0.35 },
+    'tile.abbey_belfry': { radius: 40, color: 46, alpha: 0.6 },
+    'tile.felt_tent': { radius: 26, color: 22, alpha: 0.5 },
+    'tile.far_crown': { radius: 40, color: 47, alpha: 0.4, rise: 24 },
+    'tile.far_shine': { radius: 70, color: 47, alpha: 0.6 },
     // What glows in the dungeons (POW-M8-12): growing things, then fires and lamps.
     'tile.dg_l_glowcap': { radius: 18, color: 14, alpha: 0.5 },
     'tile.dg_l_mistcap': { radius: 16, color: 15, alpha: 0.4 },

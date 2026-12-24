@@ -9,12 +9,21 @@ import {
   SALT_DRIFT_LANDING,
   SR_MINIS,
 } from '../../src/content/world/dungeons/saltreachMinis';
+import { NUMBER_NINE_BUILT } from '../../src/content/world/dungeons/ironvale';
+import { DEEP_RAIL_LANDING } from '../../src/content/world/dungeons/numberNine';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 
 /** The ways between regions (POW-M8-10 part A): each stands on open ground, lands on open ground, and has a way back. */
 
-const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale', 'sunken_mire'] as const;
+const REGIONS = [
+  'dawnmeadow',
+  'whisperwood',
+  'saltreach',
+  'ironvale',
+  'sunken_mire',
+  'frostspine',
+] as const;
 const baked = new Map<string, Map<string, Uint8Array>>();
 const collision = (region: string, x: number, y: number): number => {
   if (!baked.has(region))
@@ -28,7 +37,7 @@ const collision = (region: string, x: number, y: number): number => {
 const open = (region: string, x: number, y: number): boolean =>
   collision(region, x, y) === Solid.None;
 
-/** Every crossing in the world: the table's, and the salt mine drift's two ends. */
+/** Every crossing in the world: the table's, the salt mine drift's two ends and the deep rail line's. */
 const ALL = [
   ...CROSSINGS.map((c) => ({ kind: c.kind, region: c.region, x: c.x, y: c.y, to: c.to })),
   {
@@ -43,18 +52,32 @@ const ALL = [
     ...SALT_DRIFT_IRONVALE,
     to: FIXTURES['fixture.cross_drift_ironvale']!.cross!,
   },
+  {
+    kind: 'fixture.nn_deep_rail',
+    region: 'ironvale',
+    ...NUMBER_NINE_BUILT.regionTile('n8', { x: 9, y: 1 }),
+    to: FIXTURES['fixture.nn_deep_rail']!.cross!,
+  },
+  {
+    kind: 'fixture.cross_deep_rail_frostspine',
+    region: 'frostspine',
+    x: 79,
+    y: 356,
+    to: FIXTURES['fixture.cross_deep_rail_frostspine']!.cross!,
+  },
 ];
 
 describe('crossings between regions (POW-M8-10A)', () => {
-  it('are the ways of the M8 table and the three to Sunken Mire, each with its way back, minus the boat', () => {
+  it('are the ways of the M8 table and the three each to Sunken Mire and Frostspine, each with its way back, minus the boat', () => {
     const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
     expect([...between].sort()).toEqual([
       'dawnmeadow-saltreach',
       'dawnmeadow-whisperwood',
+      'frostspine-ironvale',
       'ironvale-saltreach',
       'sunken_mire-whisperwood',
     ]);
-    expect(ALL).toHaveLength(20);
+    expect(ALL).toHaveLength(26);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);
@@ -65,13 +88,17 @@ describe('crossings between regions (POW-M8-10A)', () => {
     expect(SR_MINIS[2].regionTile('s3', { x: 4, y: 3 })).toEqual(SALT_DRIFT_LANDING);
   });
 
+  it('the deep rail line lands on the floor of Number Nine’s sealed level', () => {
+    expect(NUMBER_NINE_BUILT.regionTile('n8', { x: 9, y: 4 })).toEqual(DEEP_RAIL_LANDING);
+  });
+
   it('stand in the regions that place them, on open ground', () => {
     for (const c of ALL) {
       const spec = REGION_SPECS[c.region]!;
       expect(
         spec.placements.some((p) => 'kind' in p && p.kind === c.kind && p.x === c.x && p.y === c.y),
         c.kind,
-      ).toBe(c.kind !== 'fixture.sm3_drift');
+      ).toBe(!['fixture.sm3_drift', 'fixture.nn_deep_rail'].includes(c.kind));
       expect.soft(open(c.region, c.x, c.y), `${c.kind} stands at ${c.x}, ${c.y}`).toBe(true);
     }
   });

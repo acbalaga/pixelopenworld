@@ -454,7 +454,7 @@ const im9 = mini({
   minutes: 6,
 });
 
-// ---- im10 The Gorge Bridge: a broken trestle over the drop; Woodworking 25 lays the missing planks. ----
+// ---- im10 The Gorge Bridge: a broken trestle over the drop; Woodworking 25 lays the missing planks, or climb across the cut rock (POW-M9-04). ----
 const im10 = mini({
   n: 'im10',
   maps: {
@@ -463,9 +463,9 @@ const im10 = mini({
       '#####.A.#####',
       '####.....####',
       '####.....####',
-      '####__g__####',
-      '####__.__####',
-      '####__.__####',
+      '####l_g__####',
+      '####._.__####',
+      '####l_.__####',
       '####.....####',
       '####..j..####',
       '####.....####',
@@ -484,14 +484,22 @@ const im10 = mini({
   },
   cells: { b1: [18, 0], b2: [19, 0] },
   keys: { k: 'spawner.ivd_scree_snake', q: 'spawner.ivd_rock_beetle', c: '+chest' },
-  rooms: { b1: { keys: { g: '+planks', j: '+timbers' } } },
+  rooms: { b1: { keys: { g: '+planks', j: '+timbers', l: '+ledge' } } },
   ways: [['b1', 'b2', 'A']],
   parts: [
     skilled('im10_timbers', 'woodworking', 25),
     gate('im10_planks', 'im10_timbers'),
+    // The second way over: two ledges in the cut rock, for a climber (POW-M9-04).
+    {
+      kind: 'fixture.im10_ledge',
+      type: 'ledge',
+      sprite: 'prop.block',
+      size: 12,
+      climb: { skill: 'skill.athletics', points: 30, stamina: 30 },
+    },
     chest('dungeon.im10', 'im10_chest', { items: [{ item: 'item.larch_log', qty: 4 }], coin: 70 }),
   ],
-  skills: ['skill.woodworking'],
+  skills: ['skill.woodworking', 'skill.athletics'],
   minutes: 6,
 });
 

@@ -1,6 +1,6 @@
 # Fight simulator: tiers 5 and 6
 
-Made by `npm run fight-sim -- --tier56` (POW-M9-10A). Do not edit by hand. 10 seeds per cell. Each build at the par rank of tiers 4, 5 and 6 in that tier's gear, against Ironvale's roster without its bosses. Cells are the median time to kill in seconds, then fights lost over fights. The creatures of tier 6 come with Frostspine.
+Made by `npm run fight-sim -- --tier56` (POW-M9-10A). Do not edit by hand. 10 seeds per cell. Each build at the par rank of tiers 4, 5 and 6 in that tier's gear, against Ironvale's roster without its bosses. Cells are the median time to kill in seconds, then fights lost over fights. Sunken Mire's roster and Frostspine's follow at their own par.
 
 | Gear tier | Rank | Mean time to kill, s | Fights lost |
 | --- | --- | --- | --- |
@@ -336,3 +336,164 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 | the Peat Judge | 83.5 (7/10) | 71.0 (0/10) | 120.9 (7/10) | 66.9 (0/10) | 71.2 (4/10) | 107.6 (6/10) | 111.9 (7/10) | 107.2 (1/10) |
 | the Sexton | 186.5 (0/10) | 160.8 (0/10) | never (5/10) | 230.8 (0/10) | never (10/10) | never (10/10) | never (10/10) | 188.6 (9/10) |
 | the Grey Heron | 158.6 (2/10) | 144.1 (3/10) | 239.1 (9/10) | 184.1 (0/10) | 135.2 (0/10) | never (10/10) | 211.8 (5/10) | 193.2 (5/10) |
+
+## Frostspine at tier 6 par (POW-M9-04)
+
+Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the region's par, warm the whole time.
+
+**At tier 6 par:** 138 of 152 cells inside the target band (0.75 s of give). The avatar fell in 37 of 1520 fights.
+
+| Build | Creature | Target s | Tier 6 | Band |
+| --- | --- | --- | --- | --- |
+| Blades (sword) | Woolback (common) | 4 to 8 | 5.9 (0/10) | ok |
+| Blades (sword) | Snow Hare (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Blades (sword) | Snow Grouse (critter) | 1 to 4 | 2.0 (0/10) | ok |
+| Blades (sword) | Rime Wolf (common) | 4 to 8 | 4.7 (0/10) | ok |
+| Blades (sword) | Frost Fox (critter) | 1 to 4 | 2.3 (0/10) | ok |
+| Blades (sword) | Pine Marten (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Blades (sword) | Snow Ape (common) | 4 to 8 | 7.4 (0/10) | ok |
+| Blades (sword) | Ice Moth (critter) | 1 to 4 | 1.0 (0/10) | ok |
+| Blades (sword) | Glacier Crab (common) | 4 to 8 | 4.7 (0/10) | ok |
+| Blades (sword) | Ice Sprite (common) | 4 to 8 | 3.7 (0/10) | ok |
+| Blades (sword) | Rimehorn (common) | 4 to 8 | 5.8 (0/10) | ok |
+| Blades (sword) | Frozen Pilgrim (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Blades (sword) | Cairnling (critter) | 1 to 4 | 2.3 (0/10) | ok |
+| Blades (sword) | Snow Leopard (common) | 4 to 8 | 4.1 (0/10) | ok |
+| Blades (sword) | Rimeback (elite) | 20 to 40 | 21.0 (0/10) | ok |
+| Blades (sword) | Skyling (elite) | 20 to 40 | 21.8 (0/10) | ok |
+| Blades (sword) | Cold Candle (common) | 4 to 8 | 3.7 (0/10) | ok |
+| Blades (sword) | Drop Icicle (critter) | 1 to 4 | 1.6 (0/10) | ok |
+| Blades (sword) | Underwhite (miniboss) | 60 to 90 | 67.3 (0/10) | ok |
+| Polearms (spear) | Woolback (common) | 4 to 8 | 4.1 (0/10) | ok |
+| Polearms (spear) | Snow Hare (critter) | 1 to 4 | 1.9 (0/10) | ok |
+| Polearms (spear) | Snow Grouse (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Polearms (spear) | Rime Wolf (common) | 4 to 8 | 4.4 (0/10) | ok |
+| Polearms (spear) | Frost Fox (critter) | 1 to 4 | 2.0 (0/10) | ok |
+| Polearms (spear) | Pine Marten (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Polearms (spear) | Snow Ape (common) | 4 to 8 | 4.1 (0/10) | ok |
+| Polearms (spear) | Ice Moth (critter) | 1 to 4 | 0.8 (0/10) | ok |
+| Polearms (spear) | Glacier Crab (common) | 4 to 8 | 3.5 (0/10) | ok |
+| Polearms (spear) | Ice Sprite (common) | 4 to 8 | 3.8 (0/10) | ok |
+| Polearms (spear) | Rimehorn (common) | 4 to 8 | 4.3 (0/10) | ok |
+| Polearms (spear) | Frozen Pilgrim (common) | 4 to 8 | 4.0 (0/10) | ok |
+| Polearms (spear) | Cairnling (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Polearms (spear) | Snow Leopard (common) | 4 to 8 | 3.8 (0/10) | ok |
+| Polearms (spear) | Rimeback (elite) | 20 to 40 | 20.9 (0/10) | ok |
+| Polearms (spear) | Skyling (elite) | 20 to 40 | 19.9 (0/10) | ok |
+| Polearms (spear) | Cold Candle (common) | 4 to 8 | 3.9 (0/10) | ok |
+| Polearms (spear) | Drop Icicle (critter) | 1 to 4 | 2.2 (0/10) | ok |
+| Polearms (spear) | Underwhite (miniboss) | 60 to 90 | 50.8 (0/10) | out |
+| Heavy Arms (maul) | Woolback (common) | 4 to 8 | 7.5 (0/10) | ok |
+| Heavy Arms (maul) | Snow Hare (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Heavy Arms (maul) | Snow Grouse (critter) | 1 to 4 | 1.3 (0/10) | ok |
+| Heavy Arms (maul) | Rime Wolf (common) | 4 to 8 | 5.9 (0/10) | ok |
+| Heavy Arms (maul) | Frost Fox (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Heavy Arms (maul) | Pine Marten (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Heavy Arms (maul) | Snow Ape (common) | 4 to 8 | 6.9 (0/10) | ok |
+| Heavy Arms (maul) | Ice Moth (critter) | 1 to 4 | 1.3 (0/10) | ok |
+| Heavy Arms (maul) | Glacier Crab (common) | 4 to 8 | 6.6 (0/10) | ok |
+| Heavy Arms (maul) | Ice Sprite (common) | 4 to 8 | 5.1 (0/10) | ok |
+| Heavy Arms (maul) | Rimehorn (common) | 4 to 8 | 8.5 (0/10) | ok |
+| Heavy Arms (maul) | Frozen Pilgrim (common) | 4 to 8 | 7.7 (0/10) | ok |
+| Heavy Arms (maul) | Cairnling (critter) | 1 to 4 | 3.0 (0/10) | ok |
+| Heavy Arms (maul) | Snow Leopard (common) | 4 to 8 | 6.1 (0/10) | ok |
+| Heavy Arms (maul) | Rimeback (elite) | 20 to 40 | 33.8 (2/10) | ok |
+| Heavy Arms (maul) | Skyling (elite) | 20 to 40 | 36.3 (3/10) | ok |
+| Heavy Arms (maul) | Cold Candle (common) | 4 to 8 | 5.0 (0/10) | ok |
+| Heavy Arms (maul) | Drop Icicle (critter) | 1 to 4 | 3.3 (0/10) | ok |
+| Heavy Arms (maul) | Underwhite (miniboss) | 60 to 90 | 102.6 (6/10) | out |
+| Archery (bow) | Woolback (common) | 4 to 8 | 4.5 (0/10) | ok |
+| Archery (bow) | Snow Hare (critter) | 1 to 4 | 1.9 (0/10) | ok |
+| Archery (bow) | Snow Grouse (critter) | 1 to 4 | 2.6 (0/10) | ok |
+| Archery (bow) | Rime Wolf (common) | 4 to 8 | 4.2 (0/10) | ok |
+| Archery (bow) | Frost Fox (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Archery (bow) | Pine Marten (critter) | 1 to 4 | 2.0 (0/10) | ok |
+| Archery (bow) | Snow Ape (common) | 4 to 8 | 4.5 (0/10) | ok |
+| Archery (bow) | Ice Moth (critter) | 1 to 4 | 2.3 (0/10) | ok |
+| Archery (bow) | Glacier Crab (common) | 4 to 8 | 3.6 (0/10) | ok |
+| Archery (bow) | Ice Sprite (common) | 4 to 8 | 3.5 (0/10) | ok |
+| Archery (bow) | Rimehorn (common) | 4 to 8 | 4.5 (0/10) | ok |
+| Archery (bow) | Frozen Pilgrim (common) | 4 to 8 | 3.9 (0/10) | ok |
+| Archery (bow) | Cairnling (critter) | 1 to 4 | 2.3 (0/10) | ok |
+| Archery (bow) | Snow Leopard (common) | 4 to 8 | 3.9 (0/10) | ok |
+| Archery (bow) | Rimeback (elite) | 20 to 40 | 16.9 (0/10) | out |
+| Archery (bow) | Skyling (elite) | 20 to 40 | 29.4 (0/10) | ok |
+| Archery (bow) | Cold Candle (common) | 4 to 8 | 3.3 (0/10) | ok |
+| Archery (bow) | Drop Icicle (critter) | 1 to 4 | 1.9 (0/10) | ok |
+| Archery (bow) | Underwhite (miniboss) | 60 to 90 | 60.4 (0/10) | ok |
+| Unarmed (cloth wraps) | Woolback (common) | 4 to 8 | 5.6 (0/10) | ok |
+| Unarmed (cloth wraps) | Snow Hare (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Unarmed (cloth wraps) | Snow Grouse (critter) | 1 to 4 | 1.8 (0/10) | ok |
+| Unarmed (cloth wraps) | Rime Wolf (common) | 4 to 8 | 5.0 (0/10) | ok |
+| Unarmed (cloth wraps) | Frost Fox (critter) | 1 to 4 | 1.9 (0/10) | ok |
+| Unarmed (cloth wraps) | Pine Marten (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Unarmed (cloth wraps) | Snow Ape (common) | 4 to 8 | 5.6 (0/10) | ok |
+| Unarmed (cloth wraps) | Ice Moth (critter) | 1 to 4 | 1.9 (0/10) | ok |
+| Unarmed (cloth wraps) | Glacier Crab (common) | 4 to 8 | 4.0 (0/10) | ok |
+| Unarmed (cloth wraps) | Ice Sprite (common) | 4 to 8 | 3.5 (0/10) | ok |
+| Unarmed (cloth wraps) | Rimehorn (common) | 4 to 8 | 6.0 (0/10) | ok |
+| Unarmed (cloth wraps) | Frozen Pilgrim (common) | 4 to 8 | 4.5 (0/10) | ok |
+| Unarmed (cloth wraps) | Cairnling (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Unarmed (cloth wraps) | Snow Leopard (common) | 4 to 8 | 4.6 (0/10) | ok |
+| Unarmed (cloth wraps) | Rimeback (elite) | 20 to 40 | 20.3 (0/10) | ok |
+| Unarmed (cloth wraps) | Skyling (elite) | 20 to 40 | 20.4 (0/10) | ok |
+| Unarmed (cloth wraps) | Cold Candle (common) | 4 to 8 | 3.2 (0/10) | out |
+| Unarmed (cloth wraps) | Drop Icicle (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Unarmed (cloth wraps) | Underwhite (miniboss) | 60 to 90 | 58.6 (0/10) | out |
+| Ember (fire) | Woolback (common) | 4 to 8 | 8.0 (0/10) | ok |
+| Ember (fire) | Snow Hare (critter) | 1 to 4 | 2.8 (0/10) | ok |
+| Ember (fire) | Snow Grouse (critter) | 1 to 4 | 2.8 (0/10) | ok |
+| Ember (fire) | Rime Wolf (common) | 4 to 8 | 6.3 (0/10) | ok |
+| Ember (fire) | Frost Fox (critter) | 1 to 4 | 3.3 (0/10) | ok |
+| Ember (fire) | Pine Marten (critter) | 1 to 4 | 3.4 (0/10) | ok |
+| Ember (fire) | Snow Ape (common) | 4 to 8 | 10.8 (0/10) | out |
+| Ember (fire) | Ice Moth (critter) | 1 to 4 | 2.8 (0/10) | ok |
+| Ember (fire) | Glacier Crab (common) | 4 to 8 | 7.2 (0/10) | ok |
+| Ember (fire) | Ice Sprite (common) | 4 to 8 | 4.9 (0/10) | ok |
+| Ember (fire) | Rimehorn (common) | 4 to 8 | 9.8 (0/10) | out |
+| Ember (fire) | Frozen Pilgrim (common) | 4 to 8 | 6.9 (0/10) | ok |
+| Ember (fire) | Cairnling (critter) | 1 to 4 | 3.4 (0/10) | ok |
+| Ember (fire) | Snow Leopard (common) | 4 to 8 | 5.9 (1/10) | ok |
+| Ember (fire) | Rimeback (elite) | 20 to 40 | 29.1 (1/10) | ok |
+| Ember (fire) | Skyling (elite) | 20 to 40 | 32.8 (3/10) | ok |
+| Ember (fire) | Cold Candle (common) | 4 to 8 | 5.6 (0/10) | ok |
+| Ember (fire) | Drop Icicle (critter) | 1 to 4 | 4.2 (0/10) | ok |
+| Ember (fire) | Underwhite (miniboss) | 60 to 90 | 91.5 (7/10) | out |
+| Tide (water) | Woolback (common) | 4 to 8 | 9.2 (0/10) | out |
+| Tide (water) | Snow Hare (critter) | 1 to 4 | 2.8 (0/10) | ok |
+| Tide (water) | Snow Grouse (critter) | 1 to 4 | 3.6 (0/10) | ok |
+| Tide (water) | Rime Wolf (common) | 4 to 8 | 6.7 (0/10) | ok |
+| Tide (water) | Frost Fox (critter) | 1 to 4 | 3.8 (0/10) | ok |
+| Tide (water) | Pine Marten (critter) | 1 to 4 | 3.4 (0/10) | ok |
+| Tide (water) | Snow Ape (common) | 4 to 8 | 12.9 (0/10) | out |
+| Tide (water) | Ice Moth (critter) | 1 to 4 | 3.0 (0/10) | ok |
+| Tide (water) | Glacier Crab (common) | 4 to 8 | 8.8 (0/10) | out |
+| Tide (water) | Ice Sprite (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Tide (water) | Rimehorn (common) | 4 to 8 | 10.2 (0/10) | out |
+| Tide (water) | Frozen Pilgrim (common) | 4 to 8 | 8.6 (0/10) | ok |
+| Tide (water) | Cairnling (critter) | 1 to 4 | 4.1 (0/10) | ok |
+| Tide (water) | Snow Leopard (common) | 4 to 8 | 7.4 (0/10) | ok |
+| Tide (water) | Rimeback (elite) | 20 to 40 | 38.9 (0/10) | ok |
+| Tide (water) | Skyling (elite) | 20 to 40 | 35.6 (4/10) | ok |
+| Tide (water) | Cold Candle (common) | 4 to 8 | 6.4 (0/10) | ok |
+| Tide (water) | Drop Icicle (critter) | 1 to 4 | 3.9 (0/10) | ok |
+| Tide (water) | Underwhite (miniboss) | 60 to 90 | 98.4 (5/10) | out |
+| Stone (earth) | Woolback (common) | 4 to 8 | 7.1 (0/10) | ok |
+| Stone (earth) | Snow Hare (critter) | 1 to 4 | 1.8 (0/10) | ok |
+| Stone (earth) | Snow Grouse (critter) | 1 to 4 | 1.3 (0/10) | ok |
+| Stone (earth) | Rime Wolf (common) | 4 to 8 | 6.1 (0/10) | ok |
+| Stone (earth) | Frost Fox (critter) | 1 to 4 | 1.8 (0/10) | ok |
+| Stone (earth) | Pine Marten (critter) | 1 to 4 | 1.8 (0/10) | ok |
+| Stone (earth) | Snow Ape (common) | 4 to 8 | 6.9 (0/10) | ok |
+| Stone (earth) | Ice Moth (critter) | 1 to 4 | 1.3 (0/10) | ok |
+| Stone (earth) | Glacier Crab (common) | 4 to 8 | 6.1 (0/10) | ok |
+| Stone (earth) | Ice Sprite (common) | 4 to 8 | 3.9 (0/10) | ok |
+| Stone (earth) | Rimehorn (common) | 4 to 8 | 8.0 (0/10) | ok |
+| Stone (earth) | Frozen Pilgrim (common) | 4 to 8 | 6.4 (0/10) | ok |
+| Stone (earth) | Cairnling (critter) | 1 to 4 | 2.5 (0/10) | ok |
+| Stone (earth) | Snow Leopard (common) | 4 to 8 | 6.0 (0/10) | ok |
+| Stone (earth) | Rimeback (elite) | 20 to 40 | 28.1 (0/10) | ok |
+| Stone (earth) | Skyling (elite) | 20 to 40 | 27.9 (1/10) | ok |
+| Stone (earth) | Cold Candle (common) | 4 to 8 | 4.5 (0/10) | ok |
+| Stone (earth) | Drop Icicle (critter) | 1 to 4 | 1.8 (0/10) | ok |
+| Stone (earth) | Underwhite (miniboss) | 60 to 90 | 92.0 (4/10) | out |

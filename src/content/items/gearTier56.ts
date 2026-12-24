@@ -103,7 +103,14 @@ export const TIER56_GEAR: readonly ItemDef[] = [
   }),
   item('item.stilts', 'misc', { value: 240, tier: 5, stack: 1, bag: 'tools', gadget: 'stilts' }),
   item('item.ice_spikes', 'misc', { value: 380, tier: 6, stack: 1, bag: 'tools' }),
-  item('item.hand_warmer', 'misc', { value: 320, tier: 6, stack: 1, bag: 'tools' }),
+  item('item.hand_warmer', 'misc', {
+    value: 320,
+    tier: 6,
+    stack: 1,
+    bag: 'tools',
+    gadget: 'warm',
+  }),
+  item('item.sled', 'misc', { value: 420, tier: 6, stack: 1, bag: 'tools', gadget: 'sled' }),
 ];
 
 const BI = 'item.bog_iron_ingot';
@@ -170,6 +177,9 @@ export const TIER56_GEAR_RECIPES: readonly RecipeDef[] = [
   make('woodworking', BENCH, 5, 'item.sickle_bog_iron', [[BI], [BO]]),
   make('woodworking', BENCH, 5, 'item.rod_bog_oak', [[BO], [CORD]]),
   make('tinkering', TINK, 5, 'item.candlefly_jar', [['item.candlefly', 3], ['item.sea_glass']]),
+  // Packed in salt and snow until it rings: what Underwhite takes from a still hand (POW-M9-04).
+  make('tinkering', TINK, 6, 'item.frozen_fish', [['item.fish_ice_char'], ['item.salt', 2]]),
+  make('woodworking', BENCH, 6, 'item.sled', [[CP, 2], [ROPE], [GLUE]]),
   make('woodworking', BENCH, 5, 'item.stilts', [
     [BO, 2],
     [CORD, 2],

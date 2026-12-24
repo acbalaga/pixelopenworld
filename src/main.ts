@@ -5,9 +5,10 @@ import { dropSplash, failSplash, preloadArt, startSplash } from './shell/splash'
 
 // The page commits to one device class before anything paints (design/09, D35).
 commitDevice();
-// The splash fills by real stages, and the art downloads beside the game code (POW-M7-12).
+// The splash fills by real stages, and the art downloads beside the game code (POW-M7-12). A dev page
+// asks for its art its own way, so a hint there is never used and the browser complains of it.
 startSplash();
-preloadArt();
+if (!(import.meta.env.DEV && location.pathname.startsWith('/dev/'))) preloadArt();
 
 // The shell: this file and the stylesheet are all the page loads up front. The game itself is a
 // separate chunk, fetched at once and started when it arrives, so the page paints its splash

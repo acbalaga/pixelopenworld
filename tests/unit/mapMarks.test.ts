@@ -68,6 +68,8 @@ describe('request marks', () => {
     ironvale: 'anvil_rest copperbottom cinderwell oathhold quarry_cut',
     sunken_mire:
       'stiltwater lowlight peatcut halfway_house weir duckwalk straight_ruins quaking_bog last_posts',
+    frostspine:
+      'highhearth snowline base_camp bell_court pilgrims_way lantern_road high_pasture glacier avalanche_valley broken_crags snowfields the_white summit',
   };
   const SPECS: Record<string, RegionSpec> = {
     dawnmeadow: DAWNMEADOW,

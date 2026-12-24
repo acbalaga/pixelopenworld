@@ -61,6 +61,13 @@ export const MIRE_MATERIALS: readonly ItemDef[] = [
   mat('item.candlefly', 12, 5, false),
 ];
 
+/** What Frostspine grows (POW-M9-04): the plants its dishes are cooked from. */
+export const FROST_MATERIALS: readonly ItemDef[] = [
+  mat('item.frostberry', 21, 6),
+  mat('item.snowcap', 33, 6),
+  mat('item.edelweiss', 44, 6),
+];
+
 export const TIER56_MATERIALS: readonly ItemDef[] = [
   mat('item.bog_iron_ore', 50, 5),
   mat('item.bog_iron_ingot', 118, 5),
@@ -178,4 +185,5 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   ...TIER34_MATERIALS,
   ...TIER56_MATERIALS,
   ...MIRE_MATERIALS,
+  ...FROST_MATERIALS,
 ];

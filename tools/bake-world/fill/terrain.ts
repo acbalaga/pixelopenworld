@@ -1,5 +1,10 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
-import { FILL_BIOMES, CLIFF_TILES, type FillBiome } from '../../../src/content/world/fill';
+import {
+  FILL_BIOMES,
+  CLIFF_TILES,
+  REGION_CLIFFS,
+  type FillBiome,
+} from '../../../src/content/world/fill';
 import { Terrain, tilesetId } from '../../../src/content/world/tileset';
 import { BakeError } from '../../../src/sim/world/bakeError';
 import { Grid, Protect } from '../grid';
@@ -127,9 +132,10 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
  * tile is to the south, a top piece for any other side. Stamps and roads are never touched (a
  * road is how you climb).
  */
-export function fillCliffs(g: Grid): void {
-  const face = tilesetId(CLIFF_TILES.face);
-  const top = tilesetId(CLIFF_TILES.top);
+export function fillCliffs(g: Grid, region = ''): void {
+  const tiles = REGION_CLIFFS[region] ?? CLIFF_TILES;
+  const face = tilesetId(tiles.face);
+  const top = tilesetId(tiles.top);
   const marks: { x: number; y: number; tile: number }[] = [];
   for (let y = 0; y < g.h; y++)
     for (let x = 0; x < g.w; x++) {

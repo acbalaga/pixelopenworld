@@ -165,6 +165,7 @@ describe('runtime atlas', () => {
     'region-3': {} as CanvasImageSource,
     'region-4': {} as CanvasImageSource,
     'region-5': {} as CanvasImageSource,
+    'region-6': {} as CanvasImageSource,
     dungeon: {} as CanvasImageSource,
   });
 

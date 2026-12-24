@@ -20,7 +20,7 @@ export type DishKind = 'hp' | 'sta' | 'foc' | 'all';
 export interface DishDef {
   /** `item.<key>` and `recipe.<key>`. */
   key: string;
-  tier: 1 | 2 | 3 | 4 | 5;
+  tier: 1 | 2 | 3 | 4 | 5 | 6;
   station: 'pot' | 'oven';
   ingredients: readonly (readonly [item: string, qty?: number])[];
   learn: Exclude<RecipeLearn, 'start'>;
@@ -1267,6 +1267,127 @@ const ROWS: readonly Row[] = [
     'Stiltwater Supper',
     'What the whole of Lamp Deck eats on a wet night.',
   ],
+  // ---- Tier 6, Frostspine (POW-M9-04) ----
+  [
+    'hearth_soup',
+    6,
+    'pot',
+    [['item.raw_meat'], ['item.snowcap'], ['item.leek']],
+    X,
+    'hp',
+    'Hearth Soup',
+    'Kept at a low boil by the Great Hearth. There is always a bowl left.',
+  ],
+  [
+    'char_in_crust',
+    6,
+    'oven',
+    [['item.fish_ice_char'], ['item.flour'], ['item.onion']],
+    X,
+    'hp',
+    'Char in Crust',
+    'Baked in dough, so it stays hot all the way up the hill.',
+  ],
+  [
+    'fried_smelt',
+    6,
+    'pot',
+    [['item.fish_snow_smelt', 2], ['item.salt']],
+    X,
+    'sta',
+    'Fried Smelt',
+    'Eaten whole, by the handful, out of a mitten.',
+  ],
+  [
+    'burbot_chowder',
+    6,
+    'pot',
+    [['item.fish_blue_burbot'], ['item.milk'], ['item.onion']],
+    X,
+    'hp',
+    'Burbot Chowder',
+    'White, thick and very hot. Climbers ask for it by the pail.',
+  ],
+  [
+    'glass_pike_roast',
+    6,
+    'pot',
+    [['item.fish_glass_pike'], ['item.pepper'], ['item.garlic']],
+    X,
+    'sta',
+    'Glass Pike Roast',
+    'You can see the bones through it until it is done.',
+  ],
+  [
+    'pine_smoked_trout',
+    6,
+    'pot',
+    [['item.fish_melt_trout'], ['item.cloud_pine_log']],
+    X,
+    'sta',
+    'Pine-Smoked Trout',
+    'It keeps for a month, if you hide it from the martens.',
+  ],
+  [
+    'frostberry_tart',
+    6,
+    'oven',
+    [['item.frostberry', 2], ['item.flour'], ['item.goat_milk']],
+    X,
+    'foc',
+    'Frostberry Tart',
+    'Sharp enough to wake you, sweet enough to forgive it.',
+  ],
+  [
+    'edelweiss_tea',
+    6,
+    'pot',
+    [['item.edelweiss'], ['item.frostberry'], ['item.dew_vial']],
+    X,
+    'foc',
+    'Edelweiss Tea',
+    'What the bell-ringers drink before the night watch.',
+  ],
+  [
+    'snowcap_buns',
+    6,
+    'oven',
+    [['item.snowcap', 2], ['item.flour'], ['item.salt']],
+    X,
+    'hp',
+    'Snowcap Buns',
+    'Steamed white buns with something savory in the middle.',
+  ],
+  [
+    'herders_toast',
+    6,
+    'oven',
+    [['item.goat_milk'], ['item.flour'], ['item.edelweiss']],
+    X,
+    'sta',
+    "Herder's Toast",
+    'Curds and mountain flowers melted over thick bread, black at the edges.',
+  ],
+  [
+    'monks_porridge',
+    6,
+    'pot',
+    [['item.barley'], ['item.frostberry'], ['item.milk']],
+    X,
+    'foc',
+    "Monk's Porridge",
+    'Plain for six days of the week. This is the seventh.',
+  ],
+  [
+    'long_night_supper',
+    6,
+    'pot',
+    [['item.fish_silver_huchen'], ['item.raw_meat'], ['item.snowcap'], ['item.frostberry']],
+    X,
+    'all',
+    'Long Night Supper',
+    'Made once a year for the whole house, and any time you can carry the fish up.',
+  ],
 ];
 
 /**
@@ -1280,6 +1401,11 @@ export const TIER34_DISH_KEYS: ReadonlySet<string> = new Set(
 /** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
 export const MIRE_DISH_KEYS: ReadonlySet<string> = new Set(
   ROWS.filter((r) => r[1] === 5).map((r) => r[0]),
+);
+
+/** Frostspine's twelve (design/15 section 4, POW-M9-04), among those above. */
+export const FROST_DISH_KEYS: ReadonlySet<string> = new Set(
+  ROWS.filter((r) => r[1] === 6).map((r) => r[0]),
 );
 
 /** The animal goods the dishes use. Animals in pens give them (POW-M6-03). */

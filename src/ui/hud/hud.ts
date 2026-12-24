@@ -14,6 +14,8 @@ const BAR_BACK = PALETTE[16] as string;
 const HP = PALETTE[21] as string;
 const STAMINA = PALETTE[10] as string;
 const FOCUS = PALETTE[14] as string;
+const COLD = PALETTE[15] as string;
+const FREEZING = PALETTE[31] as string;
 
 /** Everything the HUD needs for one frame. */
 export interface HudFrame {
@@ -28,6 +30,8 @@ export interface HudFrame {
   width: number;
   mmPerLogicalPx: number;
   settings: Readonly<Settings>;
+  /** Frostspine's cold gauge, 0 to 1, or null where there is no cold (POW-M9-04). */
+  cold: number | null;
   /** Atlas handle for an icon sprite id. */
   icon: (id: string) => number;
 }
@@ -76,6 +80,28 @@ export class Hud {
     });
     if (rule.renderer === 'pixel')
       f.fonts.large.draw(r, num, x + 52, y - 2, INK, { outline: DARK, alpha: pa });
+
+    // The cold (POW-M9-04): a flake and a bar right of the pools, under the Health number, with a
+    // notch at half, where Stamina slows. It never fades while it is up.
+    if (f.cold !== null) {
+      const cx = x + 53;
+      const cy = y + 9;
+      r.drawRect(Layer.Hud, cx + 9, cy - 1, 32, 6, DARK, op);
+      r.drawRect(Layer.Hud, cx + 10, cy, 30, 4, BAR_BACK, op);
+      const w = Math.round(30 * Math.min(1, Math.max(0, f.cold)));
+      if (w > 0) r.drawRect(Layer.Hud, cx + 10, cy, w, 4, f.cold >= 1 ? FREEZING : COLD, op);
+      r.drawRect(Layer.Hud, cx + 25, cy - 1, 1, 6, DARK, op);
+      r.drawRect(Layer.Hud, cx, cy - 1, 7, 7, DARK, op);
+      r.drawRect(Layer.Hud, cx + 3, cy - 1, 1, 7, FREEZING, op);
+      r.drawRect(Layer.Hud, cx, cy + 2, 7, 1, FREEZING, op);
+      for (const [dx, dy] of [
+        [1, 0],
+        [5, 0],
+        [1, 4],
+        [5, 4],
+      ] as const)
+        r.drawRect(Layer.Hud, cx + dx, cy + dy, 1, 1, COLD, op);
+    }
 
     // Status icons, each with a shape and a timer bar.
     const status = statusIcons(state, who);

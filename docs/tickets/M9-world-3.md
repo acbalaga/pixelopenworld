@@ -60,7 +60,7 @@ Acceptance: template.
 
 ### POW-M9-04 Frostspine: world
 
-Size: L Depends: M9-01 Status: DRAFT
+Size: L Depends: M9-01 Status: DONE
 
 Goal: tier 6 alpine. Highhearth monastery.
 Scope: template. Region-specific: climbing routes as the main traversal, snow and blizzard weather, ice caves.

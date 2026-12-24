@@ -20,6 +20,10 @@ import { whisperwoodSprites } from './gen/whisperwood';
 import { saltreachSprites } from './gen/saltreach';
 import { ironvaleSprites } from './gen/ironvale';
 import { sunkenMireSprites } from './gen/sunkenMire';
+import { frostspineSprites } from './gen/frostspine';
+import { frostspineCreatureSprites } from './gen/creaturesFrostspine';
+import { frostspineNodeSprites } from './gen/nodesFrostspine';
+import { FROST_ICONS } from './gen/itemsFrost';
 import { sunkenMireCreatureSprites } from './gen/creaturesSunkenMire';
 import { sunkenMireNodeSprites } from './gen/nodesSunkenMire';
 import { dungeonPropSprites } from './gen/dungeon/props';
@@ -60,6 +64,9 @@ export const SPRITES: readonly SpriteDef[] = [
   ...sunkenMireSprites(),
   ...sunkenMireCreatureSprites(),
   ...sunkenMireNodeSprites(),
+  ...frostspineSprites(),
+  ...frostspineCreatureSprites(),
+  ...frostspineNodeSprites(),
   ...dungeonTileSprites(),
   ...dungeonPropSprites(),
   ...boatSprites(),
@@ -75,6 +82,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...ITEM_ICONS,
   ...TIER56_ICONS,
   ...MIRE_ICONS,
+  ...FROST_ICONS,
   ...FONT_SPRITES,
 ];
 

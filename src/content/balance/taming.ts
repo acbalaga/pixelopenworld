@@ -62,6 +62,8 @@ export const TAMING = {
     'creature.fell_ibex': { meadow: 155, road: 160, woods: 110, other: 175 },
     // The Fen Ox is no racer on a road, but water does not slow it (`wades`, POW-M9-02).
     'creature.fen_ox': { meadow: 135, road: 140, woods: 120, other: 135 },
+    // The Woolback is sure on snow and warm to sit on (POW-M9-04).
+    'creature.woolback': { meadow: 145, road: 150, woods: 120, other: 160 },
   } as Readonly<Record<string, Readonly<Record<string, number>>>>,
   /** A tile with this many blocked neighbours in its 5 x 5 square counts as woods. */
   woodsBlocked: 4,

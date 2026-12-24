@@ -44,6 +44,8 @@ export type Command =
    */
   | { type: 'technique'; slot: number; phase: 'press' | 'aim' | 'release'; aim: Direction | null }
   | { type: 'scheme'; scheme: 'flow' | 'classic' }
+  /** The Gentle cold setting (POW-M9-04): Frostspine's cold fills half as fast. */
+  | { type: 'gentleCold'; on: boolean }
   /** Raise or lower the guard. Raising needs a shield in the off hand. */
   | { type: 'guard'; on: boolean }
   /** The context button: work the node in front, or take the second press of a gather. */
@@ -329,6 +331,9 @@ export function validateCommand(raw: unknown): Validated {
       if (r.scheme === 'flow' || r.scheme === 'classic')
         return { ok: true, command: { type: 'scheme', scheme: r.scheme } };
       return { ok: false, reason: 'bad scheme' };
+    case 'gentleCold':
+      if (typeof r.on !== 'boolean') return { ok: false, reason: 'bad setting' };
+      return { ok: true, command: { type: 'gentleCold', on: r.on } };
     case 'guard':
       if (typeof r.on !== 'boolean') return { ok: false, reason: 'bad guard' };
       return { ok: true, command: { type: 'guard', on: r.on } };

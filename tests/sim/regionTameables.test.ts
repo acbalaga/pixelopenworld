@@ -22,7 +22,7 @@ import { CREATURES } from '../support/content';
 
 /**
  * The 18 tameables of regions 2 to 4 (POW-M8-09 part C, design/14 section 8) and Sunken Mire's six
- * (POW-M9-02): each can be tamed at
+ * (POW-M9-02) and Frostspine's (POW-M9-04): each can be tamed at
  * its rank with its food, each mount row is under the cap, and a mounted Cliff Goat takes the goat
  * path's ledges with no Athletics check.
  */
@@ -63,6 +63,14 @@ const REGION_TAMEABLES = {
     'creature.snapback',
     'creature.candlefly',
     'creature.mire_hound',
+  ],
+  frostspine: [
+    'creature.woolback',
+    'creature.snow_hare',
+    'creature.pine_marten',
+    'creature.frost_fox',
+    'creature.snow_ape',
+    'creature.ice_moth',
   ],
 } as const;
 const ALL = Object.values(REGION_TAMEABLES).flat();
@@ -131,10 +139,10 @@ function ready(kind: string): { r: Rig; id: number } {
   return { r, id };
 }
 
-describe('the tameables of regions 2 to 5', () => {
-  it('are 24 more, each with a creature and a food that exist', () => {
-    expect(ALL).toHaveLength(24);
-    expect(Object.keys(TAMEABLES)).toHaveLength(32);
+describe('the tameables of regions 2 to 6', () => {
+  it('are 30 more, each with a creature and a food that exist', () => {
+    expect(ALL).toHaveLength(30);
+    expect(Object.keys(TAMEABLES)).toHaveLength(38);
     for (const kind of ALL) {
       const d = TAMEABLES[kind];
       expect(d, kind).toBeDefined();
@@ -206,6 +214,7 @@ describe('the new mounts', () => {
       'creature.hill_pony',
       'creature.fell_ibex',
       'creature.fen_ox',
+      'creature.woolback',
     ]);
   });
 });

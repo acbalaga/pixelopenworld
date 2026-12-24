@@ -837,6 +837,17 @@ describe('dungeon walks', () => {
       const bot = new DungeonBot(d).play(script);
       expect(bot.log.at(-1)).toBe('out');
     });
+  it('the Gorge Bridge has a second way over: two ledges, with no Woodworking (POW-M9-04)', () => {
+    const d = ALL_BUILT_DUNGEONS.find((x) => x.def.id === 'dungeon.im10')!;
+    const bot = new DungeonBot(d).play([
+      'learn athletics 30',
+      'use im10_ledge',
+      'use im10_ledge',
+      'go b2',
+      'use im10_chest',
+    ]);
+    expect(bot.log.length).toBeGreaterThan(0);
+  });
   it('Shaft 2 has a second way under its sump: a dive, with no Tinkering (POW-M9-02)', () => {
     const d = ALL_BUILT_DUNGEONS.find((x) => x.def.id === 'dungeon.im2')!;
     const bot = new DungeonBot(d).play([

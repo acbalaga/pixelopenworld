@@ -12,13 +12,4 @@ export const PENDING_SOURCES: Readonly<Record<string, { region: string; source: 
     region: 'ironvale',
     source: 'Cinderwell felting at the hot springs (POW-M8-07, POW-M8-08)',
   },
-  // Tier 5 and 6 (design/15 section 2, POW-M9-10A).
-  'item.rime_ore': { region: 'frostspine', source: 'rime veins' },
-  'item.blue_coal': { region: 'frostspine', source: 'blue coal seams' },
-  'item.cloud_pine_log': { region: 'frostspine', source: 'cloud pines on the high slopes' },
-  'item.rimehide': { region: 'frostspine', source: 'mountain creatures' },
-  'item.snow_wool': { region: 'frostspine', source: 'snow goats' },
-  'item.blue_topaz': { region: 'frostspine', source: 'rime veins' },
-  'item.moonstone': { region: 'frostspine', source: 'rime veins, deep' },
-  'item.horn_glue': { region: 'frostspine', source: 'boiled horn from the herders' },
 };
