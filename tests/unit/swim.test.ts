@@ -273,7 +273,8 @@ describe('the shallows bake', () => {
     // Dawnmeadow's once more when Orla moved to the yard's opening (POW-M8-30): chunk 5-6.
     // Both again when POW-M9-03 part A opened the west yard's gaps, ran the coast road to the edge and
     // laid planks to the Reedwalk: chunks 0-4 and 11-7, and Whisperwood's 0-8.
-    dawnmeadow: '05b297fe90b230e3b868a9de043f8050a3230015a006003ce81d6503abd68d0b',
+    // Dawnmeadow's when POW-M8-32 moved the west yard's ways in to its north wall: chunk 0-4.
+    dawnmeadow: 'f4d7753ee3184ef2aed2d39eabf43ad691bb11f457ffcc0543f26d24d575b6a9',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.

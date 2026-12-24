@@ -11,8 +11,7 @@ export const LANDMARK_BALANCE = {
   markersShown: 2,
   /** Gap between a marker and the screen edge, in px. */
   markerInsetPx: 6,
-  /** Markers keep clear of the top bar and the bottom buttons, in px. */
-  markerTopPx: 28,
+  /** Markers keep clear of the bottom buttons, in px. At the top they start below the HUD's bars. */
   markerBottomPx: 56,
   /** The Glimmerpool shine is light, not a thing: drawn see-through. */
   shineAlpha: 0.7,

@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest';
+import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
+import { LANDING } from '../../src/content/world/dungeons/west';
+import { FIXTURES } from '../../src/content/world/fixtures';
+import { arriveAt } from '../../src/sim/doorstep';
+import { getComp } from '../../src/sim/kernel/entities';
+import type { Direction } from '../../src/sim/kernel/fixed';
+import { deserializeState, serializeState } from '../../src/sim/state';
+import '../support/content';
+import {
+  DOOR_REGIONS,
+  DoorWalker,
+  ground,
+  middle,
+  sides,
+  walkBack,
+  walkInto,
+  wayBack,
+  type Way,
+} from '../support/doorWalk';
+
+/**
+ * Every way on in the world, walked with the stick (POW-M8-32, owner playtest 2026-12-24: "if I move
+ * slightly I move to and from different locations"). A new door, lift or crossing is in here as
+ * soon as a region places it.
+ */
+
+const wayOf = (region: string, kind: string): Way => {
+  const w = ground(region).ways.find((o) => o.kind === kind);
+  if (!w) throw new Error(`${kind} does not stand in ${region}`);
+  return w;
+};
+
+describe.each(DOOR_REGIONS)('the ways of %s', (region) => {
+  const ways = ground(region).ways;
+
+  it('can all be walked into, and none sends the avatar back for a nudge or a held stick', () => {
+    expect(ways.length).toBeGreaterThan(20);
+    for (const w of ways) {
+      const from = sides(w);
+      let entered = 0;
+      for (const d of from) {
+        const g = walkInto(w, d);
+        if (!g) continue;
+        entered++;
+        const id = `${w.kind} heading ${d}`;
+        const back = wayBack(w);
+        const reset = g.mark();
+        // Three taps of the stick, each way of the compass. They land alike from every side.
+        for (let tap = 0; tap < 8 && entered === 1; tap++) {
+          reset();
+          g.tick(null);
+          for (let n = 0; n < 3; n++) {
+            g.hold(tap as Direction, 4);
+            g.hold(null, 3);
+          }
+          expect(g.passed, `${id}, tapping ${tap}`).toEqual([w.kind]);
+        }
+        // The stick never let go: on through the next room is fine, back again is not.
+        reset();
+        g.hold(d, 150);
+        expect(new Set(g.passed).size, `${id}, held: ${g.passed.join(' ')}`).toBe(g.passed.length);
+        if (back) expect(g.passed, `${id}, held`).not.toContain(back);
+      }
+      expect(entered, `${w.kind} at ${w.x}, ${w.y}`).toBeGreaterThan(0);
+    }
+  }, 120_000);
+
+  it('all let someone who turns round go straight back', () => {
+    for (const w of ways) {
+      const back = wayBack(w);
+      const g = walkInto(w, sides(w)[0]!);
+      if (!back || !g) continue;
+      const home = wayOf(g.s.region!, back);
+      g.tick(null);
+      expect(walkBack(g, home), `${w.kind}, back by ${back}`).toBe(true);
+      expect(g.passed).toEqual([w.kind, back]);
+    }
+  }, 60_000);
+
+  it('hold the avatar at their edge while they are shut, never past it', () => {
+    for (const w of ways) {
+      const back = wayBack(w);
+      const g = walkInto(w, sides(w)[0]!);
+      if (!back || !g || w.type === 'cross') continue;
+      const m = middle(wayOf(region, back));
+      // Toward the way back, as if the stick had been held that way on arrival.
+      const dx = m.x - g.pos.x;
+      const dy = m.y - g.pos.y;
+      const d: Direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 6) : dy > 0 ? 4 : 0;
+      if (Math.min(Math.abs(dx), Math.abs(dy)) > W.portalRadius * 256) continue;
+      const step = g.s.doorsteps![g.me]!;
+      step.heading = d;
+      step.fresh = false;
+      g.hold(d, 60);
+      expect(g.passed, back).toEqual([w.kind]);
+      const gap = Math.max(Math.abs(m.x - g.pos.x), Math.abs(m.y - g.pos.y)) / 256;
+      expect(gap, back).toBeGreaterThan(W.portalRadius);
+      expect(gap, back).toBeLessThan(W.portalRadius + 8);
+    }
+  }, 60_000);
+});
+
+describe('the way from Dawnmeadow to Whisperwood', () => {
+  const ROUTES = [
+    ['the Fernside climb', 'fixture.fc_top', 'fixture.wl_climb', 'climb'],
+    ['Thornwall Pass', 'fixture.tw_out', 'fixture.wl_pass', 'pass'],
+    ['the badger tunnels', 'fixture.m2_back', 'fixture.m2_back_out', 'tunnels'],
+  ] as const;
+
+  it.each(ROUTES)('by %s: one passage a door, there and back', (_name, inner, yard, id) => {
+    const out = `fixture.cross_${id}_dawnmeadow`;
+    const home = `fixture.cross_${id}_whisperwood`;
+    const g = walkInto(wayOf('dawnmeadow', inner), sides(wayOf('dawnmeadow', inner))[0]!)!;
+    // Out of the cave, under its own arch, with the stick still held for a moment.
+    const inYard = (): boolean => g.pos.x < (LANDING.x + LANDING.w) * 4096;
+    expect(inYard()).toBe(true);
+    g.hold(null, 5);
+    expect(walkBack(g, wayOf('dawnmeadow', out), 120)).toBe(true);
+    expect(g.s.region).toBe('whisperwood');
+    // West, into the wood, a good way.
+    g.hold(6, 60);
+    expect(g.passed).toEqual([inner, out]);
+    // And home by the same road.
+    expect(walkBack(g, wayOf('whisperwood', home), 200)).toBe(true);
+    expect(g.s.region).toBe('dawnmeadow');
+    g.hold(null, 5);
+    expect(walkBack(g, wayOf('dawnmeadow', yard), 120)).toBe(true);
+    g.hold(null, 30);
+    expect(g.passed).toEqual([inner, out, home, yard]);
+  });
+});
+
+describe('a doorstep', () => {
+  const door = (): { w: Way; back: Way } => {
+    const w = wayOf('dawnmeadow', 'fixture.m1_mouth');
+    return { w, back: wayOf('dawnmeadow', wayBack(w)!) };
+  };
+
+  it('ends once the avatar has walked clear, and the door works at a touch again', () => {
+    const { w, back } = door();
+    const g = walkInto(w, 0)!;
+    expect(g.s.doorsteps?.[g.me]).toBeDefined();
+    g.hold(0, 25);
+    expect(g.s.doorsteps?.[g.me]).toBeUndefined();
+    const m = middle(back);
+    let ticks = 0;
+    while (g.passed.length === 1 && ticks++ < 60) {
+      g.tick(4);
+      const inIt = Math.abs(g.pos.y - m.y) <= W.portalRadius * 256;
+      if (inIt) expect(g.passed.length).toBe(2);
+    }
+    expect(g.passed).toEqual([w.kind, back.kind]);
+  });
+
+  it('is not saved, and a load starts one, so a save by a doorway stays on its side', () => {
+    const { w, back } = door();
+    const g = walkInto(w, 0)!;
+    expect(serializeState(g.s)).not.toContain('doorstep');
+    // Saved standing in the doorway itself.
+    Object.assign(g.pos, middle(back));
+    const s = deserializeState(serializeState(g.s), g.s.world);
+    s.region = 'dawnmeadow';
+    s.stream = g.s.stream!;
+    s.stream.adopted = false;
+    g.s = s;
+    g.passed.length = 0;
+    g.hold(null, 30);
+    g.hold(0, 40);
+    expect(g.passed).toEqual([]);
+    // And it lets them out by the same door when they turn round.
+    expect(walkBack(g, back)).toBe(true);
+  });
+
+  it('starts wherever the avatar is set down, so a crossing by a wake point waits too', () => {
+    const w = wayOf('whisperwood', 'fixture.cross_pass_whisperwood');
+    const m = middle(w);
+    const g = new DoorWalker('whisperwood', { x: m.x - 32 * 256, y: m.y });
+    arriveAt(g.s, g.me);
+    g.hold(2, 6);
+    g.hold(null, 5);
+    expect(g.passed).toEqual([]);
+    expect(FIXTURES[w.kind]?.cross?.region).toBe('dawnmeadow');
+    expect(getComp(g.s.entities, g.me, 'avatar')?.intent).toBeNull();
+  });
+});

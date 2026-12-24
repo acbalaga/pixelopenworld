@@ -27,6 +27,7 @@ import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
 import { applyMods, pathMods } from '../mods';
 import { startDive } from '../dive';
 import { touchMark } from '../courtMark';
+import { arriveAt, doorstepSystem, stepsInto } from '../doorstep';
 
 const TILE = 16;
 
@@ -834,6 +835,7 @@ export function fixturesSystem(state: SimState): void {
     }
   }
   // Portals.
+  doorstepSystem(state);
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
@@ -843,11 +845,9 @@ export function fixturesSystem(state: SimState): void {
     for (const a of avatars) {
       const q = getComp(state.entities, a, 'pos');
       if (!q) continue;
-      if (
-        Math.abs(q.x - p.x) / SUBPX > W.portalRadius ||
-        Math.abs(q.y - (p.y - px(TILE / 2))) / SUBPX > W.portalRadius
-      )
-        continue;
+      // Just arrived here: the way back stays shut until they walk clear or mean it (POW-M8-32).
+      const middle = { x: p.x, y: p.y - px(TILE / 2) };
+      if (!stepsInto(state, a, middle, def.cross !== undefined)) continue;
       // A crossing into another region (POW-M8-10 part A): the game moves the world once the save
       // is written. Shut until its flag is held; touched once until the move is made.
       if (def.cross) {
@@ -884,6 +884,7 @@ export function fixturesSystem(state: SimState): void {
         v.x = 0;
         v.y = 0;
       }
+      arriveAt(state, a);
       if (def.fall) fall(state, a, def.fall);
       movedRooms(state, a, from);
     }

@@ -14,6 +14,7 @@ import { destroy } from './kernel/entities';
 import { px } from './kernel/fixed';
 import { moorBoats } from './boatMoor';
 import type { BoatTierId } from '../content/balance/boats';
+import { arriveAt } from './doorstep';
 import { currentRegion } from './region';
 import type { SimState } from './state';
 import { dematerializeAll } from './world/stream';
@@ -104,6 +105,7 @@ export function crossRegion(
     if (a) {
       a.respawn = { ...to2 };
       a.intent = null;
+      arriveAt(state, id);
     }
     c.gather[id] = null;
     const fighter = c.fighter[id];

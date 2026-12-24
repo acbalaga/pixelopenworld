@@ -59,6 +59,8 @@ const put = (s: SimState, me: number, t: { x: number; y: number }, dy = 8): void
   const p = getComp(s.entities, me, 'pos')!;
   p.x = px(t.x * 16 + 8);
   p.y = px(t.y * 16 + dy);
+  // Put down away from where it last arrived, so no door is still shut behind it (POW-M8-32).
+  s.doorsteps = undefined;
 };
 const where = (s: SimState, me: number): string | undefined => {
   const p = getComp(s.entities, me, 'pos')!;

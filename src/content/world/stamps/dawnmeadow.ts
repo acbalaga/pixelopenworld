@@ -288,15 +288,19 @@ function whisperwoodEdge(): StampV2 {
     if (!WEST_GAPS.includes(x))
       for (const y of [11, 12])
         b.object(x, y, y === 11 ? 'tile.cave_wall_face' : 'tile.cave_wall_top');
+  // Each road starts at the way in it belongs to, an arch in the north wall (POW-M8-32): the three
+  // used to stand unmarked in the open, a few steps from the gaps, so crossing the yard set off one
+  // or another.
   for (const x of WEST_GAPS) {
-    b.rect(x, 6, 1, 7, Terrain.Cobble);
+    b.rect(x, 0, 1, 13, Terrain.Cobble);
+    b.object(x, 0, 'tile.cave_arch');
     b.object(x - 1, 11, 'tile.torch').object(x + 1, 11, 'tile.torch');
   }
-  b.place('fixture.sign_edge', 8, 2);
-  b.object(3, 3, 'tile.tree_pine_0_trunk');
-  b.overhead(3, 3, 'tile.tree_pine_0_canopy');
-  b.object(12, 3, 'tile.tree_pine_1_trunk');
-  b.overhead(12, 3, 'tile.tree_pine_1_canopy');
+  b.place('fixture.sign_edge', 10, 2);
+  b.object(2, 6, 'tile.tree_pine_0_trunk');
+  b.overhead(2, 6, 'tile.tree_pine_0_canopy');
+  b.object(14, 6, 'tile.tree_pine_1_trunk');
+  b.overhead(14, 6, 'tile.tree_pine_1_canopy');
   return b.toStamp('whisperwood_edge');
 }
 

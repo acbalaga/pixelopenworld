@@ -124,7 +124,9 @@ describe('the closed yard at the west edge', () => {
       expect(p.x).toBeLessThan(LANDING.x + LANDING.w - 1);
     }
     for (let x = LANDING.x; x < LANDING.x + LANDING.w; x++) {
-      expect(grid.solidAt(x, LANDING.y)).not.toBe(Solid.None);
+      // The three ways in stand under arches in the north wall.
+      const arch = Object.values(LANDING_SPOTS).some((p) => Number(p.x) === x);
+      if (!arch) expect(grid.solidAt(x, LANDING.y)).not.toBe(Solid.None);
       expect(grid.solidAt(x, LANDING.y + LANDING.h - 1)).not.toBe(Solid.None);
     }
     for (let y = LANDING.y; y < LANDING.y + LANDING.h; y++) {
