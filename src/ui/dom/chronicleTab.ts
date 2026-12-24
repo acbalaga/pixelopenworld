@@ -27,15 +27,27 @@ import {
 } from '../menu/journalModel';
 import { dateLine, type TrialLogRow } from '../menu/model';
 import { chronicleLines } from '../menu/singularModel';
-import { button, chips, whereParts, type MenuHost, type SheetSpec } from './menuHost';
-import { el, emptyState, header, pickOne, put, row, section, type SheetAction } from './parts';
-import { setView, viewOf } from './views';
+import { button, pageTabs, whereParts, type MenuHost, type SheetSpec } from './menuHost';
+import {
+  el,
+  emptyState,
+  header,
+  pickOne,
+  put,
+  row,
+  section,
+  uiIcon,
+  withIcon,
+  type SheetAction,
+} from './parts';
 
 const J = S.journal;
 const P = S.people;
 
 type Page = keyof typeof J.pages;
 const PAGES = Object.keys(J.pages) as Page[];
+/** Pages whose number would say nothing. */
+const UNCOUNTED: readonly Page[] = ['home', 'fair'];
 
 /**
  * The Chronicle (POW-M4-22B, POW-M8-29): the journal on pages, each with a count. Requests come
@@ -105,25 +117,18 @@ export class ChronicleTab {
       put(body, emptyState(S.chronicleEmpty));
       return;
     }
-    const page = viewOf<Page>(h.deps.settings, 'chronicle', have);
-    if (have.length > 1)
-      put(
-        body,
-        chips({
-          label: J.pagesLabel,
-          key: 'page',
-          value: page,
-          options: have.map((value) => ({
-            value,
-            label: J.pages[value],
-            ...(value === 'home' || value === 'fair' ? {} : { count: n[value] }),
-          })),
-          onPick: (p) => {
-            setView(h.deps.settings, 'chronicle', p);
-            h.redraw(true);
-          },
-        }),
-      );
+    const page = pageTabs<Page>(
+      { settings: h.deps.settings, redraw: h.redraw },
+      body,
+      'chronicle',
+      S.pages.label,
+      have.map((value) => ({
+        value,
+        label: J.pages[value],
+        icon: value,
+        ...(UNCOUNTED.includes(value) ? {} : { count: n[value] }),
+      })),
+    );
     this[page](body);
   }
 
@@ -147,11 +152,12 @@ export class ChronicleTab {
         for (const t of now.trials) {
           const w = whereParts(
             h,
-            h.where((at) => trialGoal(state, t.id, at)),
+            h.where((at) => trialGoal(state, who, t.id, at)),
             `where-${t.id}`,
           );
           const li = trialRow(t);
-          for (const a of w.action) put(li, button(a.label, a.key, a.onClick!));
+          for (const a of w.action)
+            put(li, withIcon(button(a.label, a.key, a.onClick!), a.icon ?? 'find'));
           if (w.line) put(li, el('p', 'pow-hint', w.line));
           ul.appendChild(li);
         }
@@ -204,9 +210,12 @@ export class ChronicleTab {
     b.dataset.request = r.id;
     if (r.pinned) {
       b.classList.add('is-pinned');
-      b.querySelector('.pow-part-row-main')?.appendChild(
-        el('span', 'pow-request-pinned', J.pinned),
+      const mark = put(
+        el('span', 'pow-request-pinned'),
+        uiIcon('pin'),
+        el('span', 'pow-sr', J.pinned),
       );
+      b.insertBefore(mark, b.firstChild);
     }
     return b;
   }
@@ -239,7 +248,7 @@ export class ChronicleTab {
     const rec = state.entities.comps.journal[who]?.requests[id];
     const w = whereParts(
       h,
-      rec ? h.where((at) => requestGoal(state, id, rec, at)) : null,
+      rec ? h.where((at) => requestGoal(state, who, id, rec, at)) : null,
       `where-${id}`,
     );
     if (w.line) extra.push(el('p', 'pow-hint', w.line));
@@ -249,6 +258,7 @@ export class ChronicleTab {
       actions.push({
         label: RS[armed ? 'request.log.dropSure' : 'request.log.drop'] as string,
         key: `drop-${r.id}`,
+        icon: 'trash',
         onClick: () => {
           this.armed = armed ? '' : r.id;
           if (armed) h.deps.send({ type: 'dropRequest', id: r.id });
@@ -259,6 +269,7 @@ export class ChronicleTab {
     actions.push({
       label: (r.pinned ? RS['request.log.unpin'] : RS['request.log.pin']) as string,
       key: `pin-${r.id}`,
+      icon: r.pinned ? 'unpin' : 'pin',
       primary: true,
       onClick: () => h.deps.send({ type: 'pinRequest', id: r.pinned ? null : r.id }),
     });

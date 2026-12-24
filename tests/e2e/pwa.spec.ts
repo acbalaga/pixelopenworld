@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { watchProblems } from './helpers';
+import { menuPage, watchProblems } from './helpers';
 
 // The only spec that lets the service worker run.
 test.use({ viewport: { width: 360, height: 800 }, serviceWorkers: 'allow' });
@@ -192,6 +192,7 @@ test('System says whether storage is protected and how to install', async ({ pag
   await ready(page);
   await page.touchscreen.tap(360 - 12 - 22, 12 + 22);
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'save');
   await expect(page.locator('[data-key="storage-state"]')).toHaveAttribute(
     'data-state',
     /granted|denied|unsupported/,
@@ -211,6 +212,7 @@ test('Update now: System offers it when a version is waiting, saves, restarts on
     const openSystem = async (): Promise<void> => {
       await page.touchscreen.tap(360 - 12 - 22, 12 + 22);
       await page.locator('[data-tab="system"]').click();
+      await menuPage(page, 'save');
     };
     // Nothing new yet: up to date, with a way to check.
     await openSystem();

@@ -21,6 +21,7 @@ const view = (o: Partial<MapView> = {}): MapView => ({
   region: 'dawnmeadow',
   regionName: 'Dawnmeadow',
   player: { x: 100, y: 100 },
+  outside: null,
   percent: 10,
   revealed: 5,
   places: [

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M5-06: reply chips under a Traveler's line, the friend list on the Social tab, and the shared
 // history on a profile card. Dev server (`window.__pow`, `?localtime=`). Phone portrait.
@@ -80,6 +80,7 @@ test('a friend shows on the Social tab, and their card shows what you share', as
   await page.keyboard.press('Escape');
   await expect(page.locator('.pow-menu')).toBeVisible();
   await page.locator('[data-tab="social"]').click();
+  await menuPage(page, 'friends');
   const row = page.locator('.pow-friend-row').filter({ hasText: handle! });
   await expect(row).toBeVisible();
   await expect(row).toContainText('Friend');

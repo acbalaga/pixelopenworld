@@ -1,11 +1,15 @@
 import { UI_STRINGS as S } from '../../../content/strings/ui';
+import type { IconId } from '../../../content/ui/icons';
 import { el, nextId, put } from './dom';
 import { holdToConfirm } from './hold';
+import { uiIcon, withIcon } from './icon';
 
 /** One of the (at most three) buttons at the bottom of a sheet. The primary one is last. */
 export interface SheetAction {
   label: string;
   key: string;
+  /** A picture before the words. */
+  icon?: IconId;
   primary?: boolean;
   /** A tap does this. */
   onClick?: () => void;
@@ -52,8 +56,10 @@ export function detailSheet(o: {
   const title = el('h3', 'pow-part-sheet-title', o.title);
   title.id = `${id}-title`;
   title.tabIndex = -1;
-  const close = el('button', 'pow-button pow-part-sheet-close', 'x');
+  const close = el('button', 'pow-button pow-icon-button pow-part-sheet-close');
   close.type = 'button';
+  close.appendChild(uiIcon('close'));
+  close.title = S.parts.closeSheet;
   close.setAttribute('aria-label', S.parts.closeSheet);
   close.addEventListener('click', o.onClose);
   put(head, o.icon ?? null, title, close);
@@ -75,6 +81,7 @@ export function detailSheet(o: {
     );
     b.type = 'button';
     b.textContent = a.label;
+    if (a.icon) withIcon(b, a.icon);
     b.dataset.key = a.key;
     if (a.onHold) bar.appendChild(holdToConfirm(b, a.onHold));
     else if (a.onClick) b.addEventListener('click', a.onClick);

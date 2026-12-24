@@ -6,7 +6,7 @@ Everything here is a complete way to play. A player who never fights must still 
 
 - Nodes (ore veins, trees, herb patches, fishing spots, forage bushes) have a tier and respawn on a real-time timer (minutes for common, an in-game day for rare).
 - Gather with the context button. Each skill has a light timing input: hit the swing at the sweet spot for bonus yield and quality. Missing still yields. It is never a fail state.
-- Tools (pick, axe, sickle, rod) have tiers and are crafted. Tool tier below node tier means slow and low yield, not impossible.
+- Tools (pick, axe, sickle, rod) have tiers and are crafted. Tool tier below node tier means slow and low yield, not impossible. Wood needs an axe, and ore, coal, rock and peat need a pick (owner, 2026-12-24): bare hands get nothing there. Tobin's first request pays a copper pick.
 - Rare variants appear by weather, season, and time of day.
 
 ## Crafting

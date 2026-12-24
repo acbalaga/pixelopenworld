@@ -12,7 +12,10 @@ import {
   type WorkerCard,
 } from '../menu/routinesModel';
 import { tacticsShown } from '../menu/tacticsModel';
-import { el, emptyState, put } from './parts';
+import { UI_STRINGS } from '../../content/strings/ui';
+import type { IconId } from '../../content/ui/icons';
+import { pageTabs } from './menuHost';
+import { el, emptyState, put, withIcon, type StripOption } from './parts';
 import { TacticsPanel } from './tacticsPanel';
 
 export interface RoutinesTabDeps {
@@ -25,10 +28,13 @@ export interface RoutinesTabDeps {
 }
 
 /**
- * The Routines tab (POW-M7-09, POW-M8-29): Tactics, Patrol, then the workers. A worker who stands
- * still for something the player can fix comes first and says what and where. Giving work lists
- * what is ready before what is not, with what each job still needs.
+ * The Routines tab (POW-M7-09, POW-M8-29): the workers, Tactics and Patrol, each on a page of its
+ * own (POW-M8-31). A worker who stands still for something the player can fix comes first, says what
+ * and where, and puts a dot on the page's tab. Giving work lists what is ready before what is not,
+ * with what each job still needs.
  */
+type Page = keyof typeof UI_STRINGS.pages.routines;
+
 export class RoutinesTab {
   /** The assign flow: a worker, then the work chosen, then the place when there are two. */
   private draft: { worker: number; activity?: string } | null = null;
@@ -46,6 +52,7 @@ export class RoutinesTab {
       this.draft,
       this.tactics?.signature() ?? null,
       patrolView(state, who),
+      this.deps.settings.get().menuViews['routinesPage'] ?? '',
     ]);
   }
 
@@ -67,11 +74,20 @@ export class RoutinesTab {
     }
     this.draft = null;
     const stuck = view.cards.filter((c) => c.stuck);
+    const page = this.page(body, view, stuck.length > 0);
+    if (page === 'tactics') {
+      put(body, this.tacticsCard());
+      return;
+    }
+    if (page === 'patrol') {
+      put(body, this.patrol());
+      return;
+    }
     if (stuck.length > 0) {
       put(body, el('h3', 'pow-group-title', RT.needsYou));
       for (const c of stuck) put(body, this.card(c));
     }
-    put(body, this.tacticsCard(), this.patrol(), this.crate(view));
+    put(body, this.crate(view));
     const crew = view.cards.filter((c) => !c.stuck);
     put(body, el('h3', 'pow-group-title', RT.crew));
     if (view.cards.length === 0) put(body, emptyState(RT.empty));
@@ -112,10 +128,45 @@ export class RoutinesTab {
     put(body, this.golem(view));
   }
 
-  private button(label: string, key: string, on: () => void, primary = false): HTMLButtonElement {
+  /** The pages there are now. With nobody at work the workers' page, which says how to hire, is last. */
+  private page(body: HTMLElement, view: RoutinesView, stuck: boolean): Page {
+    const { state, who } = this.deps.read();
+    const P = UI_STRINGS.pages;
+    const at = (value: Page): StripOption<Page> => ({
+      value,
+      label: P.routines[value],
+      icon: value,
+    });
+    const crew: StripOption<Page> = {
+      ...at('workers'),
+      ...(view.cards.length > 0 ? { count: view.cards.length } : {}),
+      ...(stuck ? { dot: P.waiting } : {}),
+    };
+    const rest = [
+      ...(tacticsShown(state, who) ? [at('tactics')] : []),
+      ...(this.patrol() ? [at('patrol')] : []),
+    ];
+    const none = view.cards.length + view.idle.length === 0 && !view.crate && !view.golem;
+    return pageTabs<Page>(
+      this.deps,
+      body,
+      'routinesPage',
+      P.label,
+      none ? [...rest, crew] : [crew, ...rest],
+    );
+  }
+
+  private button(
+    label: string,
+    key: string,
+    on: () => void,
+    primary = false,
+    icon?: IconId,
+  ): HTMLButtonElement {
     const b = el('button', primary ? 'pow-button pow-primary' : 'pow-button', label);
     b.type = 'button';
     b.dataset.key = key;
+    if (icon) withIcon(b, icon);
     b.addEventListener('click', on);
     return b;
   }
@@ -152,8 +203,12 @@ export class RoutinesTab {
       const rid = c.routine.id;
       put(
         row,
-        this.button(RT.unassign, `stop-${c.id}`, () =>
-          send({ type: 'work', op: 'unassign', routine: rid }),
+        this.button(
+          RT.unassign,
+          `stop-${c.id}`,
+          () => send({ type: 'work', op: 'unassign', routine: rid }),
+          false,
+          'stop',
         ),
       );
     } else
@@ -167,19 +222,28 @@ export class RoutinesTab {
             this.deps.redraw(true);
           },
           true,
+          'tools',
         ),
       );
     if (c.pay) {
       const pay = c.pay;
-      const b = this.button(pay.label, `pay-${c.id}`, () =>
-        send({ type: 'work', op: 'pay', worker: c.id, days: pay.days }),
+      const b = this.button(
+        pay.label,
+        `pay-${c.id}`,
+        () => send({ type: 'work', op: 'pay', worker: c.id, days: pay.days }),
+        false,
+        'coin',
       );
       b.disabled = pay.why !== null;
       put(row, b);
     }
     if (c.upgrade) {
-      const b = this.button(RT.upgrade.replace('{cost}', c.upgrade.cost), `up-${c.id}`, () =>
-        send({ type: 'work', op: 'upgrade', worker: c.id }),
+      const b = this.button(
+        RT.upgrade.replace('{cost}', c.upgrade.cost),
+        `up-${c.id}`,
+        () => send({ type: 'work', op: 'upgrade', worker: c.id }),
+        false,
+        'up',
       );
       b.disabled = !c.upgrade.can;
       put(row, b);
@@ -187,8 +251,12 @@ export class RoutinesTab {
     if (c.canLeave)
       put(
         row,
-        this.button(RT.letGo, `leave-${c.id}`, () =>
-          send({ type: 'work', op: 'dismiss', worker: c.id }),
+        this.button(
+          RT.letGo,
+          `leave-${c.id}`,
+          () => send({ type: 'work', op: 'dismiss', worker: c.id }),
+          false,
+          'home',
         ),
       );
     put(box, row);
@@ -209,10 +277,16 @@ export class RoutinesTab {
       this.draft = null;
       this.deps.redraw(true);
     };
-    const back = this.button(RT.back, 'back', () => {
-      this.draft = sel ? { worker: draft.worker } : null;
-      this.deps.redraw(true);
-    });
+    const back = this.button(
+      RT.back,
+      'back',
+      () => {
+        this.draft = sel ? { worker: draft.worker } : null;
+        this.deps.redraw(true);
+      },
+      false,
+      'back',
+    );
     put(
       body,
       el('h3', 'pow-group-title', (sel ? RT.choosePlace : RT.chooseWork).replace('{name}', name)),

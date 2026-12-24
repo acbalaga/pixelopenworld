@@ -278,5 +278,7 @@
   ],
   "waystones": [],
   "zones": [],
-  "grounds": {}
+  "grounds": {
+    "node.oak_tree": "10,12"
+  }
 }

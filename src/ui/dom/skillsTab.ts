@@ -9,8 +9,9 @@ import {
   trialsWaiting,
   type SkillSort,
 } from '../menu/skillsModel';
-import { button, chips, type MenuHost, type SheetSpec } from './menuHost';
-import { el, emptyState, put, row } from './parts';
+import { button, pageTabs, type MenuHost, type SheetSpec } from './menuHost';
+import { el, emptyState, pickOne, put, row, withIcon } from './parts';
+import type { SkillFamily } from '../../content/skills/types';
 import { setView, viewOf } from './views';
 
 const T = S.skillsTab;
@@ -22,14 +23,15 @@ export function skillsSignature(h: MenuHost): string {
     skillsView(state, who),
     barView(state, who),
     viewOf(st, 'skillSort', SKILL_SORTS),
+    st.get().menuViews['skillsPage'] ?? '',
     st.get().closedSections,
   ]);
 }
 
 /**
  * The Skills tab (POW-M8-29). The four action buttons come first, as they are on the HUD: a tap
- * on one chooses what it does. Then the skills waiting on a Trial, then every awake skill, by
- * family, by rank or by how near the next point is.
+ * on one chooses what it does. Then the skills waiting on a Trial, then a page for all of them and
+ * one for each family (POW-M8-31). The first can be put in order of rank or of the next point.
  */
 export function renderSkills(h: MenuHost, body: HTMLElement): void {
   const { state, who } = h.deps.read();
@@ -60,15 +62,38 @@ export function renderSkills(h: MenuHost, body: HTMLElement): void {
     }
     put(body, box);
   }
+  const page = pageTabs<'all' | SkillFamily>(
+    { settings: st, redraw: h.redraw },
+    body,
+    'skillsPage',
+    S.pages.label,
+    fams.length < 2
+      ? [{ value: 'all', label: T.all, icon: 'all' }]
+      : [
+          { value: 'all', label: T.all, icon: 'all' },
+          ...fams.map((f) => ({
+            value: f.family,
+            label: f.label,
+            icon: f.family,
+            count: f.rows.length,
+          })),
+        ],
+  );
+  const one = fams.find((f) => f.family === page);
+  if (one) {
+    put(body, ...one.rows.map((r) => line(r)));
+    return;
+  }
   const sort = viewOf<SkillSort>(st, 'skillSort', SKILL_SORTS);
   put(
     body,
-    chips({
+    pickOne<SkillSort>({
       label: T.sort,
       key: 'sort-skills',
+      icon: 'sort',
       value: sort,
       options: SKILL_SORTS.map((value) => ({ value, label: T.sorts[value] })),
-      onPick: (v) => {
+      onChange: (v) => {
         setView(st, 'skillSort', v);
         h.redraw();
       },
@@ -89,8 +114,9 @@ function bar(h: MenuHost): HTMLElement {
   const v = barView(state, who);
   const box = el('section', 'pow-bar');
   const other = v.loadout === 1 ? 2 : 1;
-  const swap = button(fill(T.swap, { n: other }), 'bar-swap', () =>
-    h.deps.send({ type: 'loadout' }),
+  const swap = withIcon(
+    button(fill(T.swap, { n: other }), 'bar-swap', () => h.deps.send({ type: 'loadout' })),
+    'swap',
   );
   swap.title = T.swapNote;
   put(
@@ -185,6 +211,7 @@ export function buttonSheet(h: MenuHost, id: string): SheetSpec | null {
         ? [
             {
               label: T.clear,
+              icon: 'close',
               key: 'bar-clear',
               onClick: () => {
                 h.deps.send({ type: 'assign', slot: n - 1, technique: null });

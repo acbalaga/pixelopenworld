@@ -2,7 +2,7 @@
 export const UI_STRINGS = {
   menuTitle: 'Menu',
   /** A node that cannot be worked without a tool (a tree without an axe). `{tool}` is its name. */
-  needsTool: 'You need {tool} for this.',
+  needsTool: 'You need {tool} for this. A smith sells them.',
   toolNames: { axe: 'an axe', pick: 'a pick', sickle: 'a sickle', rod: 'a rod' } as Readonly<
     Record<string, string>
   >,
@@ -19,6 +19,23 @@ export const UI_STRINGS = {
     routines: 'Routines',
     system: 'System',
   },
+  /** The pages inside the tabs, each under its icon (POW-M8-31). One short word each. */
+  pages: {
+    label: 'Pages',
+    character: { gear: 'Gear', paths: 'Paths' },
+    social: { friends: 'Friends', events: 'Events', rankings: 'Rankings' },
+    routines: { workers: 'Workers', tactics: 'Tactics', patrol: 'Patrol' },
+    system: {
+      screen: 'Screen',
+      controls: 'Controls',
+      sound: 'Sound',
+      calendar: 'Calendar',
+      save: 'Save',
+      account: 'Account',
+    },
+    /** Read out after a page's name when something there waits for the player. */
+    waiting: 'needs you',
+  },
   sleepHere: 'Sleep in the open',
   chronicleEmpty: 'Nothing is written here yet.',
   /** The Chronicle's sections (POW-M4-22B). */
@@ -33,7 +50,6 @@ export const UI_STRINGS = {
       fair: 'Fair',
       story: 'Story',
     },
-    pagesLabel: 'Pages',
     ready: 'Ready to hand in',
     handTo: 'Go back to {who}.',
     trials: 'Trials',
@@ -143,7 +159,7 @@ export const UI_STRINGS = {
     trials: 'Ready for a Trial',
     sort: 'Order',
     sorts: { family: 'By family', rank: 'Highest rank', next: 'Closest to next' },
-    all: 'All skills',
+    all: 'All',
     toNext: '{pct}% to {n}',
   },
   techniquesTitle: 'Techniques',
@@ -270,7 +286,7 @@ export const UI_STRINGS = {
   },
   /** The Bag's own tools (POW-M8-29). */
   bagTools: {
-    tidy: 'Tidy bag',
+    tidy: 'Tidy',
     tidyNote: 'Joins stacks and puts like with like.',
     keep: 'Keep',
     kept: 'Kept',
@@ -396,7 +412,7 @@ export const UI_STRINGS = {
   system: {
     title: 'System',
     screen: 'Screen',
-    more: 'Sound and offline play',
+    offline: 'Offline play',
     textScale: 'Text size',
     hudScale: 'HUD size',
     buttonScale: 'Button size',
@@ -419,7 +435,6 @@ export const UI_STRINGS = {
     off: 'Off',
     logOut: 'Log Out',
     logOutNote: 'Returns to the login screen. Your progress is kept.',
-    account: 'Account',
     percent: '{n} percent',
   },
   clock: { dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' },

@@ -2,7 +2,7 @@ import { devices, expect, test, type Browser, type Page } from '@playwright/test
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { watchProblems } from './helpers';
+import { menuPage, watchProblems } from './helpers';
 
 test.use({ viewport: { width: 360, height: 800 } });
 test.setTimeout(90_000);
@@ -43,6 +43,7 @@ async function newCharacter(page: Page, handle: string): Promise<void> {
 async function exportFile(page: Page): Promise<{ path: string; bytes: Buffer; name: string }> {
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'save');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export save file' }).click();
   const d = await download;
@@ -56,6 +57,7 @@ async function exportFile(page: Page): Promise<{ path: string; bytes: Buffer; na
 async function openSystem(page: Page): Promise<void> {
   await page.touchscreen.tap(360 - 12 - 22, 12 + 22);
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'save');
 }
 
 const fresh = async (browser: Browser): Promise<Page> => {

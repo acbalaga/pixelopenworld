@@ -150,14 +150,15 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       { id: 'oak', label: 'Bring oak logs', steps: [deliver('item.oak_log', 10, 'npc.smith')] },
       { id: 'ash', label: 'Bring ash logs', steps: [deliver('item.ash_log', 10, 'npc.smith')] },
     ],
-    reward: { coin: 45, renown: 1 },
+    // The first pick, for a player with no coin for one: ore needs a pick (owner decision, 2026-12-21).
+    reward: { coin: 45, renown: 1, items: [{ item: 'item.pick_copper', qty: 1 }] },
     estMinutes: 8,
     talk: {
       offer: 'Does the forge need fuel?',
       remind: 'About the logs.',
       accepted: 'Stack them by the door. I will not ask how many trees you cursed.',
       progress: 'Ten logs, oak or ash. Green wood smokes, so mind the state of it.',
-      report: 'That will burn. Here, for your back.',
+      report: 'That will burn. Take a pick with your coin. Ore does not come loose for bare hands.',
     },
   },
   {

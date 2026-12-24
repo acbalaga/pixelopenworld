@@ -53,6 +53,7 @@ test('the minimap opens the Map tab, which draws, zooms and keeps notes', async 
   await page.locator('[data-key="map-center"]').click();
 
   // A note: added at the avatar, listed, and removed.
+  await page.locator('[data-key="map-page-notes"]').click();
   await page.locator('.pow-map-input').fill('  my   camp ');
   await page.locator('[data-key="map-note-add"]').click();
   const note = page.locator('.pow-map-note');

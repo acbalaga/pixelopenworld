@@ -891,3 +891,23 @@ Out of scope: teachers who are not Trial givers, a place for Saltreach's Kelp Lu
 Save: none. Lesson coin is a new kind of spending in the ledger, and the integrity check allows exactly the experience that coin can buy.
 
 Acceptance: a test that a daily pack is whole at dawn and stays beaten that day. A test that every defeat request has enough of its creature in the world. A test that every request has a mark or says why not. A lesson never passes a Trial, never gives more experience than it charges for, and leaves an honest save intact. `npm run verify` passes.
+
+### POW-M8-31 Second playtest of Dec 24: picks for ore, the land on the map, icon tabs, where a request gets done
+
+Size: L Depends: POW-M4-06, POW-M8-29, POW-M8-30 (owner playtest 2026-12-24 04:04 UTC: "Ores must need a pickaxe or a pick, can still be gathered even without the tool", "Map shows dungeon maps, it should only be the ones outside the dungeon, those areas are for reference only when Whole map is shown", "Use tabs and icons within the menu as applicable to make it cleaner instead of text", "Show on map shows the quest givers not the place where the quest can be completed") Status: READY
+Refs: design/05 (Gathering), design/09 (The Menu), `src/sim/gathering.ts`, `src/ui/menu/mapGround.ts`, `src/ui/menu/questMarks.ts`, `src/content/world/requestSpots.ts`, `src/ui/dom/parts/strip.ts`, `src/content/ui/icons.ts`
+
+Goal: the map and the Menu show what the player needs next, and nothing in the way of it.
+
+Scope:
+
+- Every vein, seam, vent and cutting needs a pick, as every tree already needs an axe. "You need a pick for this. A smith sells them." Tobin's first request pays a copper pick, so nobody is stuck without coin. The gather hint does not show at a spot the player has no tool for. The bake fails on a mining or logging spot that asks for no tool.
+- The map and the minimap show the open land. Where the land ends is read from the registry of rooms, so new dungeons are off the map without a rule of their own. Whole map switches the dungeon areas on, for reference. Inside a dungeon the Map shows the rooms entered so far, as it does a mine level.
+- Show on map leads to where the next step of a request or Trial gets done, and to the asker once only the hand-in is left. A thing to be found gets a circle to search (owner, 2026-12-24: "area works instead of exact location"). The world bake writes where each kind of plant, vein and station stands beside where creatures are met.
+- Icon tabs in every Menu tab, icons on its buttons, and the map's controls on its corners. An icon alone always has a name and a tooltip.
+
+Out of scope: iron axes for ash trees, new marks for the open-world secrets (owner, 2026-12-24: no added clues), menus outside the Menu sheet.
+
+Save: none. The open page of each tab is a device setting.
+
+Acceptance: a test that bare hands get nothing from any mining spot and that a new character can earn a pick. A test that no dungeon, mine or house room is on the map unless Whole map is on. A test that every request and Trial leads to a place, a region or "anywhere", and that only the steps done with the asker end there. A test that every control in the Menu has a name and every icon alone has a tooltip, and a browser check that each is at least 44 px on every page. `npm run verify` passes.

@@ -203,7 +203,7 @@ export interface NodeDef {
   workAnim: WorkAnim;
   /** The tool that helps. Without one the node needs none, unless `needsTool` says it cannot be worked bare-handed. */
   tool?: ToolKind;
-  /** The node cannot be worked at all without a tool of `tool` in the bag (a tree wants an axe). */
+  /** The node cannot be worked at all without a tool of `tool` in the bag (a tree wants an axe, ore wants a pick). */
   needsTool?: true;
   yields: readonly YieldDef[];
   /** World ticks until the node can be worked again. */

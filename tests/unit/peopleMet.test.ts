@@ -95,6 +95,7 @@ describe('people met', () => {
     expect(
       requestGoal(
         s,
+        me,
         'request.bread_road',
         { state: 'ready', solution: null, prog: {}, progress: 0 },
         ctx,

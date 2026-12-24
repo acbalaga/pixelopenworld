@@ -734,13 +734,16 @@ export const NODES: Record<string, NodeDef> = {
     respawn: 4 * MIN,
     sprite: { ready: 'node.berry_bush', spent: 'node.berry_bush_spent' },
   },
-  // Mining: one sweep, a narrow window and a big bonus. The pick sets the pace.
+  // Mining: one sweep, a narrow window and a big bonus. The pick sets the pace, and there is no
+  // mining without one (POW-M8-31, owner decision of 2026-12-21). `validateNodes` holds every
+  // mining and logging node to that, so a new region's ore follows it too.
   'node.copper_vein': {
     id: 'node.copper_vein',
     tag: 'mining',
     workAnim: 'work_swing',
     tier: 1,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.copper_ore', weight: 5 },
       { item: 'item.coal', weight: 2 },
@@ -755,6 +758,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 2,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.iron_ore', weight: 5 },
       { item: 'item.coal', weight: 2 },
@@ -798,6 +802,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 3,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.cobalt_ore', weight: 5 },
       { item: 'item.sea_coal', weight: 2 },
@@ -813,6 +818,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 3,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.sea_coal', weight: 5 },
       { item: 'item.cobalt_ore', weight: 1 },
@@ -878,6 +884,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 4,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.deepiron_ore', weight: 5 },
       { item: 'item.ember_coal', weight: 1 },
@@ -893,6 +900,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 4,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.ember_coal', weight: 6 },
       { item: 'item.fire_opal', weight: 1 },
@@ -924,6 +932,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 5,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.bog_iron_ore', weight: 6 },
       { item: 'item.clay', weight: 1 },
@@ -939,6 +948,7 @@ export const NODES: Record<string, NodeDef> = {
     workAnim: 'work_swing',
     tier: 5,
     tool: 'pick',
+    needsTool: true,
     yields: [
       { item: 'item.peat_brick', weight: 12 },
       { item: 'item.amber', weight: 2 },

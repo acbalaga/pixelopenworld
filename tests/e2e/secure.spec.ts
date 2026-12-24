@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { watchProblems } from './helpers';
+import { menuPage, watchProblems } from './helpers';
 
 test.use({ viewport: { width: 360, height: 800 } });
 
@@ -209,6 +209,7 @@ test('an honest save shows a solid seal on the title screen and in System, with 
   await inWorld(page);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'save');
   await expect(page.locator('.pow-menu .pow-seal')).toHaveClass(/pow-seal-intact/);
 });
 
@@ -242,6 +243,7 @@ test('a hand-edited save is flagged: cracked seal with the reason, it still play
   await page.keyboard.up('KeyD');
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'save');
   await expect(page.locator('.pow-menu .pow-seal')).toHaveClass(/pow-seal-flagged/);
   await page.keyboard.press('Escape');
   await saveNow(page);

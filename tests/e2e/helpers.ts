@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 
 /** Screenshots land here, outside Playwright's outputDir (which it empties each run). */
@@ -58,6 +58,13 @@ export async function pinEvening(page: Page): Promise<void> {
 }
 
 /** Saves a full-page screenshot as `e2e-screenshots/<name>.png` and returns the PNG bytes. */
+/** Turns to a page inside the open Menu tab, by its icon tab (POW-M8-31). */
+export async function menuPage(page: Page, name: string): Promise<void> {
+  const tab = page.locator(`.pow-menu [data-key="page-${name}"]`);
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
+
 export async function shot(page: Page, name: string): Promise<Buffer> {
   mkdirSync(SHOT_DIR, { recursive: true });
   return page.screenshot({ path: join(SHOT_DIR, `${name}.png`) });

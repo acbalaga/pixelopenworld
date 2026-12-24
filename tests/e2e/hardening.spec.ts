@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { SECURITY_HEADERS } from '../../src/shared/headers';
-import { watchProblems } from './helpers';
+import { menuPage, watchProblems } from './helpers';
 
 test.use({ viewport: { width: 360, height: 800 } });
 
@@ -117,6 +117,7 @@ test('System > Help carries the privacy note', async ({ page }) => {
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   await page.touchscreen.tap(360 - 12 - 22, 12 + 22);
   await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'account');
   const note = page.locator('[data-key="privacy-note"]');
   await note.scrollIntoViewIfNeeded();
   await expect(note).toContainText('no accounts');

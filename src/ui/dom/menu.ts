@@ -5,8 +5,19 @@ import type { Trust } from '../../save/integrity/reasons';
 import { createBackupSection, type BackupDeps } from './backup';
 import { createDeviceSection } from './device';
 import { createSeal } from './seal';
-import { detailSheet, emptyState, section } from './parts';
-import { CLOSE_GLYPH, TAB_ICONS } from '../../content/ui/tabIcons';
+import {
+  coinLine,
+  detailSheet,
+  el,
+  emptyState,
+  pixelSvg,
+  put,
+  section,
+  withIcon,
+  type StripOption,
+} from './parts';
+import { ICONS } from '../../content/ui/icons';
+import { TAB_ICONS } from '../../content/ui/tabIcons';
 import { UI_BALANCE } from '../../content/balance/ui';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
@@ -32,6 +43,7 @@ import { MapPane, type MapPaneDeps } from './mapPane';
 import { mapPercentOf } from '../menu/mapModel';
 import { requestGoal } from '../menu/questMarks';
 import { factsOf } from '../../sim/rankings/system';
+import { requestRows } from '../menu/friendsModel';
 import { FriendsPanel } from './friendsPanel';
 import { fairView } from '../menu/fairModel';
 import { FESTIVAL_STRINGS as FAIR_S } from '../../content/strings/festivals';
@@ -46,7 +58,7 @@ import { buttonSheet, renderSkills, skillSheet, skillsSignature } from './skills
 import { BagTab, itemSheet } from './bagTab';
 import { ChronicleTab, journalSheet, recipeSheet } from './chronicleTab';
 import { setView } from './views';
-import { button, type MenuHost, type SheetKind, type SheetSpec } from './menuHost';
+import { button, pageTabs, type MenuHost, type SheetKind, type SheetSpec } from './menuHost';
 
 export const TAB_IDS = [
   'character',
@@ -120,50 +132,8 @@ const hasRoutines = ({ state, who }: { state: SimState; who: number }): boolean 
   idleCompanions(state).length > 0 ||
   patrolView(state, who) !== null;
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
 /** The 16 x 16 tab icon, drawn from `TAB_ICONS` in the text color. Decorative. */
-function tabIcon(tab: string): SVGElement {
-  return pixelSvg(TAB_ICONS[tab] ?? [], 'pow-tab-icon');
-}
-
-/** A pixel glyph from `#` rows as crisp SVG rects in the text color. Decorative. */
-function pixelSvg(rows: readonly string[], cls: string): SVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${rows[0]?.length ?? 16} ${rows.length || 16}`);
-  svg.setAttribute('class', cls);
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('shape-rendering', 'crispEdges');
-  rows.forEach((rowStr, y) => {
-    for (let x = 0; x < rowStr.length; x++) {
-      if (rowStr[x] !== '#') continue;
-      const r = document.createElementNS(SVG_NS, 'rect');
-      r.setAttribute('x', String(x));
-      r.setAttribute('y', String(y));
-      r.setAttribute('width', '1');
-      r.setAttribute('height', '1');
-      svg.appendChild(r);
-    }
-  });
-  return svg;
-}
-
-/** Adds children in order. (`Element.append` is typed for the Worker's HTMLRewriter here.) */
-function put<T extends HTMLElement>(parent: T, ...kids: (HTMLElement | null)[]): T {
-  for (const k of kids) if (k) parent.appendChild(k);
-  return parent;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
+const tabIcon = (tab: string): HTMLElement => pixelSvg(TAB_ICONS[tab] ?? [], 'pow-tab-icon');
 
 /**
  * The Menu sheet (design/09): a full-height sheet in portrait with a tab bar at the bottom, a
@@ -247,7 +217,7 @@ export class MenuSheet {
     close.type = 'button';
     close.setAttribute('aria-label', S.close);
     close.title = S.close;
-    close.appendChild(pixelSvg(CLOSE_GLYPH, 'pow-close-glyph') as unknown as HTMLElement);
+    close.appendChild(pixelSvg(ICONS.close, 'pow-close-glyph'));
     close.addEventListener('click', () => this.close());
     put(head, grip, title, close);
 
@@ -274,7 +244,7 @@ export class MenuSheet {
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-controls', this.body.id);
       b.dataset.tab = t;
-      put(b, tabIcon(t) as unknown as HTMLElement, el('span', 'pow-tab-label', S.tabs[t]));
+      put(b, tabIcon(t), el('span', 'pow-tab-label', S.tabs[t]));
       const dot = el('span', 'pow-part-dot pow-tab-dot');
       dot.hidden = true;
       dot.setAttribute('aria-hidden', 'true');
@@ -364,7 +334,7 @@ export class MenuSheet {
   openRequest(id: string): void {
     const { state, who } = this.deps.read();
     const rec = state.entities.comps.journal[who]?.requests[id];
-    const found = rec ? this.host.where((at) => requestGoal(state, id, rec, at)) : null;
+    const found = rec ? this.host.where((at) => requestGoal(state, who, id, rec, at)) : null;
     const goal = found && 'goals' in found ? found.goals[0] : undefined;
     if (goal) {
       this.open('map');
@@ -382,6 +352,7 @@ export class MenuSheet {
     this.removeSheet();
     this.detail = null;
     this.opened = false;
+    this.mapPane?.closed();
     this.sheet.hidden = true;
     this.scrim.hidden = true;
     if (this.timer !== null) window.clearInterval(this.timer);
@@ -522,6 +493,7 @@ export class MenuSheet {
           closed,
           calendarOf(state).map((c) => [c.kind, c.inMin, c.on]),
           fairView(state, who).next,
+          requestRows(state).length,
         ]);
       case 'routines':
         // Redraws once a crate, golem or assign command has applied (POW-M7-20).
@@ -659,16 +631,52 @@ export class MenuSheet {
     }));
   }
 
+  /** The open page of the tab on show, with the icon tabs that turn to the others (POW-M8-31). */
+  private page<T extends string>(view: string, pages: readonly StripOption<T>[]): T {
+    const h = { settings: this.deps.settings, redraw: this.host.redraw };
+    return pageTabs(h, this.body, view, S.pages.label, pages);
+  }
+
   // ---- Chronicle ----
 
   /**
    * The journal (POW-M4-22B): what is under way, what is finished, the recipes known, the
    * Bestiary, and the Singular lines. Nothing here names a place.
    */
-  /** The Social tab: the friend list (M5-06), then the rankings (M5-09). */
+  /** The Social tab: the friend list (M5-06), what is coming up, and the rankings (M5-09). */
   private renderSocial(): void {
-    // The calendar of world events, with countdowns (M5-11).
     const { state } = this.deps.read();
+    const asks = requestRows(state).length;
+    const page = this.page('socialPage', [
+      {
+        value: 'friends',
+        label: S.pages.social.friends,
+        icon: 'friends',
+        ...(asks > 0 ? { dot: S.pages.waiting } : {}),
+      },
+      { value: 'events', label: S.pages.social.events, icon: 'events' },
+      { value: 'rankings', label: S.pages.social.rankings, icon: 'rankings' },
+    ]);
+    if (page === 'friends') {
+      this.friends ??= new FriendsPanel({
+        read: () => this.deps.read(),
+        send: (c) => this.deps.send(c),
+        openCard: (slot) => this.deps.openTraveler?.(slot),
+      });
+      this.friends.render();
+      this.body.appendChild(this.friends.root);
+      return;
+    }
+    if (page === 'rankings') {
+      this.rankings ??= new RankingsPanel({
+        read: () => this.deps.read(),
+        mapPercent: () => this.mapPercent(),
+      });
+      this.rankings.render();
+      this.body.appendChild(this.rankings.root);
+      return;
+    }
+    // The calendar of world events, with countdowns (M5-11).
     const cal = calendarOf(state);
     if (cal.length > 0) {
       const ul = el('ul', 'pow-calendar');
@@ -700,19 +708,6 @@ export class MenuSheet {
       fest.appendChild(li);
     }
     this.body.appendChild(this.sec('festivals', FAIR_S.calendarHeading, undefined, fest));
-    this.friends ??= new FriendsPanel({
-      read: () => this.deps.read(),
-      send: (c) => this.deps.send(c),
-      openCard: (slot) => this.deps.openTraveler?.(slot),
-    });
-    this.friends.render();
-    this.body.appendChild(this.friends.root);
-    this.rankings ??= new RankingsPanel({
-      read: () => this.deps.read(),
-      mapPercent: () => this.mapPercent(),
-    });
-    this.rankings.render();
-    this.body.appendChild(this.rankings.root);
   }
 
   // ---- Map ----
@@ -738,6 +733,14 @@ export class MenuSheet {
   private renderCharacter(): void {
     const { state, who } = this.deps.read();
     const v = characterView(state, who);
+    const page = this.page('characterPage', [
+      { value: 'gear', label: S.pages.character.gear, icon: 'gear' },
+      { value: 'paths', label: S.pages.character.paths, icon: 'paths', count: v.paths.length },
+    ]);
+    if (page === 'paths') {
+      this.renderPaths(v.paths);
+      return;
+    }
     if (canRestOutdoors(state, who))
       put(
         this.body,
@@ -769,24 +772,19 @@ export class MenuSheet {
       li.appendChild(bar);
       pools.appendChild(li);
     }
-    put(this.body, pools, el('p', 'pow-coin', `${S.coin}: ${v.coin}`));
+    put(this.body, pools, coinLine(v.coin));
+  }
 
-    // Worn Paths as chips. The loadouts live on the Skills tab, with the buttons they fill.
-    const worn = v.paths.filter((p) => p.worn);
+  /** The Paths: the ones worn as chips, then every one with its gift or its hint. */
+  private renderPaths(paths: readonly PathRowView[]): void {
+    const worn = paths.filter((p) => p.worn);
     if (worn.length > 0) {
       const list = el('ul', 'pow-chips');
       list.setAttribute('aria-label', S.pathsTitle);
       for (const p of worn) put(list, el('li', 'pow-chip', p.name));
       this.body.appendChild(list);
     }
-    this.body.appendChild(
-      this.sec(
-        'paths',
-        S.pathsTitle,
-        v.paths.length,
-        v.paths.length === 0 ? emptyState(S.parts.pathsEmpty) : this.pathsList(v.paths),
-      ),
-    );
+    put(this.body, paths.length === 0 ? emptyState(S.parts.pathsEmpty) : this.pathsList(paths));
   }
 
   /** The Paths list. Hidden Paths are not in the model until earned. */
@@ -929,10 +927,11 @@ export class MenuSheet {
   private renderSystem(): void {
     const st = this.deps.settings;
     const sys = S.system;
-    // Three short groups in place of one long list (POW-M8-29).
+    // Short pages, each under its icon, in place of one long list (POW-M8-31).
     const controls = el('div', 'pow-settings');
     const screen = el('div', 'pow-settings');
-    const more = el('div', 'pow-settings');
+    const sound = el('div', 'pow-settings');
+    const offline = el('div', 'pow-settings');
     /** The group the next setting goes in. */
     let box = controls;
 
@@ -1054,11 +1053,6 @@ export class MenuSheet {
       (v) => st.set({ guardToggle: v }),
     );
     toggle(
-      sys.haptics,
-      () => st.get().haptics,
-      (v) => st.set({ haptics: v }),
-    );
-    toggle(
       sys.tacticsAssist,
       () => st.get().tacticsAssist,
       (v) => st.set({ tacticsAssist: v }),
@@ -1084,12 +1078,18 @@ export class MenuSheet {
       () => st.get().reducedMotion,
       (v) => st.set({ reducedMotion: v }),
     );
-    box = more;
+    box = sound;
     toggle(
       sys.mute,
       () => st.get().muted,
       (v) => st.set({ muted: v }),
     );
+    toggle(
+      sys.haptics,
+      () => st.get().haptics,
+      (v) => st.set({ haptics: v }),
+    );
+    box = offline;
     toggle(
       sys.prefetchRegions,
       () => st.get().prefetchRegions,
@@ -1124,42 +1124,49 @@ export class MenuSheet {
       el('h4', 'pow-h', S.calendar.ahead),
       ...cal.ahead.map((l) => el('p', 'pow-hint pow-cal-ahead', l)),
     );
-    // Each group folds, and the fold is remembered.
-    this.body.appendChild(this.sec('sys-screen', sys.screen, undefined, screen));
-    this.body.appendChild(this.sec('sys-controls', sys.scheme, undefined, controls));
-    this.body.appendChild(this.sec('sys-more', sys.more, undefined, more));
-    this.body.appendChild(this.sec('sys-calendar', S.calendar.heading, undefined, calBox));
-    this.body.appendChild(
-      this.sec('sys-save', S.title.sealLabel, undefined, createSeal(this.deps.trust())),
-    );
-    this.body.appendChild(
-      this.sec(
-        'sys-device',
-        S.device.heading,
-        undefined,
-        createDeviceSection({ beforeUpdate: this.deps.beforeUpdate }),
-      ),
-    );
-    this.body.appendChild(
-      this.sec(
-        'sys-backup',
-        S.backup.heading,
-        undefined,
-        createBackupSection(this.root, this.deps.backup),
-      ),
-    );
-    this.body.appendChild(this.sec('sys-help', S.help.heading, undefined, privacy));
-
-    const out = el('div', 'pow-logout');
-    const btn = el('button', 'pow-button pow-danger', sys.logOut);
-    btn.type = 'button';
-    btn.addEventListener('click', () => this.deps.onLogOut());
-    put(out, btn, el('p', 'pow-hint', sys.logOutNote));
-    const del = el('button', 'pow-button pow-danger', S.retire.button);
-    del.type = 'button';
-    del.dataset.key = 'delete-character';
-    del.addEventListener('click', () => this.deps.onDeleteCharacter());
-    put(out, del, el('p', 'pow-hint', S.retire.note));
-    this.body.appendChild(this.sec('sys-account', sys.account, undefined, out));
+    const P = S.pages.system;
+    const page = this.page('systemPage', [
+      { value: 'screen', label: P.screen, icon: 'screen' },
+      { value: 'controls', label: P.controls, icon: 'controls' },
+      { value: 'sound', label: P.sound, icon: 'sound' },
+      { value: 'calendar', label: P.calendar, icon: 'events' },
+      { value: 'save', label: P.save, icon: 'save' },
+      { value: 'account', label: P.account, icon: 'account' },
+    ]);
+    if (page === 'screen') put(this.body, screen);
+    else if (page === 'controls') put(this.body, controls);
+    else if (page === 'sound') put(this.body, sound);
+    else if (page === 'calendar') put(this.body, calBox);
+    else if (page === 'save')
+      // Each group folds, and the fold is remembered.
+      put(
+        this.body,
+        this.sec('sys-save', S.title.sealLabel, undefined, createSeal(this.deps.trust())),
+        this.sec(
+          'sys-backup',
+          S.backup.heading,
+          undefined,
+          createBackupSection(this.root, this.deps.backup),
+        ),
+        this.sec(
+          'sys-device',
+          S.device.heading,
+          undefined,
+          createDeviceSection({ beforeUpdate: this.deps.beforeUpdate }),
+        ),
+        this.sec('sys-offline', sys.offline, undefined, offline),
+      );
+    else {
+      const out = el('div', 'pow-logout');
+      const btn = el('button', 'pow-button pow-danger', sys.logOut);
+      btn.type = 'button';
+      btn.addEventListener('click', () => this.deps.onLogOut());
+      const del = withIcon(el('button', 'pow-button pow-danger', S.retire.button), 'trash');
+      del.type = 'button';
+      del.dataset.key = 'delete-character';
+      del.addEventListener('click', () => this.deps.onDeleteCharacter());
+      put(out, btn, el('p', 'pow-hint', sys.logOutNote), del, el('p', 'pow-hint', S.retire.note));
+      put(this.body, out, this.sec('sys-help', S.help.heading, undefined, privacy));
+    }
   }
 }

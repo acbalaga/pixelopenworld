@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { shot, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // POW-M5-11: the calendar of world events in the Menu's Social tab, with countdowns. Phone portrait.
 test.use({ baseURL: 'http://127.0.0.1:5173', viewport: { width: 360, height: 800 } });
@@ -14,6 +14,7 @@ test('the calendar lists the field raid, the invasion and market day with countd
   await page.waitForTimeout(1500);
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="social"]').click();
+  await menuPage(page, 'events');
   const cal = page.locator('.pow-calendar');
   await expect(cal).toBeVisible();
   await expect(cal).toContainText('Field raid');
