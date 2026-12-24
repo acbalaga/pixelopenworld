@@ -59,12 +59,13 @@ test('every settlement and district loads and draws, and the screenshots are kep
 // Owner playtest of 2026-12-23: "we can't properly talk to him because he's beside the dummy".
 test('the guard stands inside the opening of the yard, and answers', async ({ page }) => {
   const problems = await watchProblems(page);
-  await page.goto('/?region=dawnmeadow&at=175,199&time=day&weather=clear&foes=0&nosave=1&crowd=0');
+  await page.goto('/?region=dawnmeadow&at=176,198&time=day&weather=clear&foes=0&nosave=1&crowd=0');
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   await page.waitForTimeout(1200);
   await shot(page, 'm8-30-guard-yard');
+  // A step north, to face them: a longer walk would pass by.
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(150);
   await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyE');
   await expect(page.locator('.pow-talk .pow-talk-name')).toHaveText('Orla');
