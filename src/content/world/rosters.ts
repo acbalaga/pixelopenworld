@@ -273,6 +273,43 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.murk_eel', 'creature.dry_husk'],
         night: ['creature.murk_eel', 'creature.dry_husk'],
       },
+      // Frostspine (POW-M9-04, regions/06 section 3).
+      {
+        id: 'roster.fs_pasture',
+        step: 'a',
+        creatures: ['creature.woolback', 'creature.snow_hare', 'creature.snow_grouse'],
+        night: ['creature.rime_wolf', 'creature.frost_fox'],
+      },
+      {
+        id: 'roster.fs_pines',
+        step: 'a',
+        creatures: ['creature.pine_marten', 'creature.snow_ape'],
+        night: ['creature.rime_wolf', 'creature.ice_moth'],
+      },
+      {
+        id: 'roster.fs_glacier',
+        step: 'b',
+        creatures: ['creature.glacier_crab', 'creature.ice_sprite'],
+        night: ['creature.ice_sprite', 'creature.ice_moth'],
+      },
+      {
+        id: 'roster.fs_valley',
+        step: 'b',
+        creatures: ['creature.rimehorn', 'creature.snow_hare'],
+        night: ['creature.frozen_pilgrim', 'creature.rime_wolf'],
+      },
+      {
+        id: 'roster.fs_crags',
+        step: 'c',
+        creatures: ['creature.cairnling', 'creature.snow_ape'],
+        night: ['creature.snow_leopard', 'creature.cairnling'],
+      },
+      {
+        id: 'roster.fs_white',
+        step: 'c',
+        creatures: ['creature.rimehorn', 'creature.snow_leopard', 'creature.skyling'],
+        night: ['creature.frozen_pilgrim', 'creature.skyling'],
+      },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),
 );

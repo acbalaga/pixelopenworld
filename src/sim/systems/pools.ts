@@ -5,6 +5,8 @@ import { nudge } from './movement';
 import { applyMods, statusMods } from '../mods';
 import { isSwimming } from '../swim';
 import { heatShare, heatDrain } from '../heat';
+import { isChilledThrough } from '../cold';
+import { FROST } from '../../content/balance/frost';
 import type { RoomDef } from '../../content/world/fixtures';
 import { roomsOf } from '../../content/world/rooms';
 import { currentRegion } from '../region';
@@ -27,7 +29,12 @@ export function poolsSystem(
     // A hot room holds Stamina back and drains it (POW-M8-08 part B2a), down to zero.
     const hot = heatShare(state, id, rooms) > 0;
     if (hot) p.sta = Math.max(0, p.sta - heatDrain(state, id, rooms));
-    if (!hot && t - p.lastSpend >= C.pools.staRegenDelay && !isSwimming(state, id))
+    // Chilled through, Stamina comes back at half the pace (POW-M9-04): every other tick's worth.
+    const cold =
+      isChilledThrough(state) &&
+      !!getComp(state.entities, id, 'avatar') &&
+      (t * FROST.cold.staPct) % 100 >= FROST.cold.staPct;
+    if (!hot && !cold && t - p.lastSpend >= C.pools.staRegenDelay && !isSwimming(state, id))
       p.sta = Math.min(
         p.staMax,
         p.sta + applyMods(C.pools.staRegen, 'staRegen', statusMods(state, id)),

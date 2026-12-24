@@ -111,3 +111,12 @@ test('the causeway from Whisperwood reaches Sunken Mire and leads back', async (
   await cross(page, { x: 381, y: 110 }, 'whisperwood', { x: 5, y: 267 });
   expect(problems.pageErrors).toEqual([]);
 });
+
+test('the yard past the Highgate leads on to Frostspine and back', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=ironvale&at=175,6&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 175, y: 2 }, 'frostspine', { x: 175, y: 379 });
+  await cross(page, { x: 175, y: 383 }, 'ironvale', { x: 175, y: 6 });
+  expect(problems.pageErrors).toEqual([]);
+});

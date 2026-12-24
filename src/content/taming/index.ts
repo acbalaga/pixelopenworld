@@ -2,7 +2,7 @@ import type { DayPhase, Weather } from '../balance/time';
 
 /**
  * The tameables: eight in Dawnmeadow (POW-M6-06, design/13 section 5) and 18 in regions 2 to 4
- * (POW-M8-09 part C, design/14 section 8) and six in Sunken Mire (POW-M9-02). Which creature, what it wants, the condition beyond the
+ * (POW-M8-09 part C, design/14 section 8) and six each in Sunken Mire (POW-M9-02) and Frostspine (POW-M9-04). Which creature, what it wants, the condition beyond the
  * right food at a calm moment, and what it does as a companion. The conditions are checked in the
  * sim (`sim/taming.ts`). Text is in `strings/taming.ts`.
  */
@@ -316,6 +316,53 @@ export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntri
         cond: { kind: 'weakened' },
         roles: ['fight', 'sniff'],
         stance: 'striker',
+        minRank: 45,
+      },
+      // Frostspine (POW-M9-04, regions/06 section 9). The Woolback keeps its rider warm (`FROST.cold`).
+      {
+        creature: 'creature.woolback',
+        food: 'item.hay',
+        cond: { kind: 'phase', phases: ['day'], why: 'notDay' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        minRank: 55,
+      },
+      {
+        creature: 'creature.snow_hare',
+        food: 'item.frostberry',
+        cond: { kind: 'dawn' },
+        roles: ['sniff'],
+        minRank: 45,
+      },
+      {
+        creature: 'creature.pine_marten',
+        food: 'item.egg',
+        cond: { kind: 'notHurtToday' },
+        roles: ['gather'],
+        gathers: ['foraging'],
+        minRank: 50,
+      },
+      {
+        creature: 'creature.frost_fox',
+        food: 'item.fish_snow_smelt',
+        cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
+        roles: ['fight', 'sniff'],
+        stance: 'striker',
+        minRank: 50,
+      },
+      {
+        creature: 'creature.snow_ape',
+        food: 'item.snowcap_buns',
+        cond: { kind: 'weakened' },
+        roles: ['fight'],
+        stance: 'vanguard',
+        minRank: 55,
+      },
+      {
+        creature: 'creature.ice_moth',
+        food: 'item.spark_dust',
+        cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
+        roles: ['sniff'],
         minRank: 45,
       },
     ] satisfies TameableDef[]

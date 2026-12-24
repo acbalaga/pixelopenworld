@@ -3,6 +3,8 @@ import { boatCommand, interactDock } from './boats';
 import { isRiding } from './railRide';
 import { isDiving } from './dive';
 import { onStilts } from './stilts';
+import { isClimbing } from './climb';
+import { isSledding, leaveSled } from './sled';
 import { aboardCart, boardLeftCart, rideTo } from './systems/rails';
 import { isAboard } from './boatMoor';
 import { NODES } from '../content/items/recipes';
@@ -217,6 +219,19 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
     if (isSwimming(state, who)) return;
   }
   if (onStilts(state, who)) {
+    if (STILTS_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return;
+    if (c.type === 'interact') {
+      const t = contextTarget(state, who);
+      if (t !== null && getComp(state.entities, t, 'node')) return;
+    }
+  }
+  if (c.type === 'gentleCold') {
+    state.gentleCold = c.on;
+    return;
+  }
+  // Both hands on the wall, or on the sled (POW-M9-04). A dodge rolls off a sled.
+  if (isClimbing(state, who) || isSledding(state, who)) {
+    if (c.type === 'dodge') leaveSled(state, who);
     if (STILTS_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return;
     if (c.type === 'interact') {
       const t = contextTarget(state, who);

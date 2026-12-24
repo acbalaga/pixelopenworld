@@ -155,6 +155,8 @@ export interface ArenaWave {
 export interface FixtureDef {
   kind: string;
   type: FixtureType;
+  /** Keeps the cold off whoever stands within this many tiles (POW-M9-04). */
+  warm?: number;
   /**
    * Switch: a pouring lever (POW-M9-03 part A, the Still). It stays down only if each tap named
    * stands as it should, open or shut; a wrong pour bursts in a cloud and shuts them all.
@@ -963,7 +965,20 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     climb: { skill: 'skill.athletics', points: 30, stamina: 30, mount: true },
   },
+  // The ice chimney's last pitch, up to Frostspine (POW-M9-04): Athletics 40.
+  {
+    kind: 'fixture.ice_pitch',
+    type: 'ledge',
+    sprite: 'prop.block',
+    size: 14,
+    climb: { skill: 'skill.athletics', points: 40, stamina: 30 },
+  },
   { kind: 'fixture.rest_point', type: 'rest', sprite: 'prop.bedroll', size: 12 },
+  // What keeps the cold off in Frostspine (POW-M9-04): the fires are tiles, and these stand on them.
+  // A brazier on the road, one on a climbing ledge, and the Great Hearth, which warms its whole court.
+  { kind: 'fixture.brazier', type: 'decor', size: 0, warm: 5 },
+  { kind: 'fixture.ledge_fire', type: 'decor', size: 0, warm: 6 },
+  { kind: 'fixture.hearth_fire', type: 'decor', size: 0, warm: 24 },
   // The ice chimney's last rest point: its gear is locked away until the storm hut's key is found
   // (Ironvale's Pass Shelter, `PASS_SHELTER_FLAG`; POW-M8-10).
   {

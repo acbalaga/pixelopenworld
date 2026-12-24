@@ -21,12 +21,17 @@ export const Cell = {
   Roof: 9,
   Wall: 10,
   Crop: 11,
+  /** Frostspine (POW-M9-04): snow, ice, and the packed snow of a sled run. */
+  Snow: 12,
+  Ice: 13,
 } as const;
 
 /** Higher wins when a cell holds several kinds. */
 export const CELL_PRIORITY: Readonly<Record<number, number>> = {
   [Cell.Unknown]: 0,
   [Cell.Grass]: 1,
+  [Cell.Snow]: 1,
+  [Cell.Ice]: 2,
   [Cell.Cave]: 2,
   [Cell.Dirt]: 3,
   [Cell.Crop]: 4,
@@ -43,6 +48,8 @@ export const CELL_PRIORITY: Readonly<Record<number, number>> = {
 export const CELL_COLOR: Readonly<Record<number, { fill: number; ink: number; alt?: number }>> = {
   [Cell.Grass]: { fill: 10, ink: 9, alt: 11 },
   [Cell.Dirt]: { fill: 6, ink: 5 },
+  [Cell.Snow]: { fill: 31, ink: 30, alt: 3 },
+  [Cell.Ice]: { fill: 15, ink: 14, alt: 31 },
   [Cell.Water]: { fill: 13, ink: 12, alt: 14 },
   [Cell.Cobble]: { fill: 18, ink: 17 },
   [Cell.Planks]: { fill: 6, ink: 4 },
@@ -73,16 +80,16 @@ export const MAP_MARK = {
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */
 function kindOfTile(def: string): number {
-  if (/^tile\.(tree_|bush_|alder_)/.test(def)) return Cell.Tree;
+  if (/^tile\.(tree_|bush_|alder_|cloudpine_)/.test(def)) return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
   if (
-    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_)/.test(
+    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon)/.test(
       def,
     )
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire)/.test(
       def,
     )
   )
@@ -118,7 +125,17 @@ export function terrainCell(id: number): number {
     case Terrain.Murk:
       return Cell.Water;
     case Terrain.Cobble:
+    case Terrain.Court:
+    case Terrain.Holds:
       return Cell.Cobble;
+    case Terrain.Snow:
+    case Terrain.DeepSnow:
+    case Terrain.Needles:
+      return Cell.Snow;
+    case Terrain.Ice:
+    case Terrain.IceHolds:
+    case Terrain.SledRun:
+      return Cell.Ice;
     case Terrain.Planks:
     case Terrain.Deck:
       return Cell.Planks;

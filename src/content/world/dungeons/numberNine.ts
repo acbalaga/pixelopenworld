@@ -13,18 +13,22 @@
  *   Firedamp cannot catch over water. The canary by the last door sings while the air is good. The
  *   cage goes up to the shift office, one way.
  * - Level 5, the sealed level: reached only along the lost line from the Switchyard's terminus. The
- *   fire's cause, the last shift board, fragment slot IV-F06, and the surveyor's arrow north.
+ *   fire's cause, the last shift board, fragment slot IV-F06, and the surveyor's arrow north. For a
+ *   Delving 30 hand the crawl it points up opens, and goes on under the pass to Frostspine (POW-M9-04).
  *
  * Rooms sit in the rock under Copperbottom, from chunk row 14, on 32 tile cells.
  */
 import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
-import { basket, chest, reading, torch } from './parts';
+import { basket, chest, gate, reading, skilled, torch } from './parts';
 import type { DungeonEdge } from './types';
 import type { FixtureDef } from '../fixtures';
 
 const ID = 'dungeon.number_nine';
 export const NUMBER_NINE_ORIGIN = { x: 0, y: 14 * 32 } as const;
+
+/** Where the lost line's way back from Frostspine lands: the sealed level's floor (n8, 9, 4). */
+export const DEEP_RAIL_LANDING = { x: 43, y: 550 } as const;
 
 const M = roomMaps({
   // Level 1. The adit narrows to a timbered passage and opens into the office round the lamp desk.
@@ -153,9 +157,9 @@ const M = roomMaps({
   // The sealed level: where the fire began. Reached only along the lost line.
   n8: [
     '##############',
-    '#####Z########',
-    '####....######',
-    '###.......####',
+    '#####Z###D####',
+    '####....#g####',
+    '###.....l.####',
     '##..b..x...###',
     '##.......q..##',
     '###......t..##',
@@ -243,6 +247,9 @@ const SPECS: readonly RoomSpec[] = [
       b: 'spawner.ivd_deep_shrieker',
       q: 'fixture.nn_last_board',
       a: 'fixture.nn_arrow',
+      l: 'fixture.nn_deep_lever',
+      g: 'fixture.nn_deep_gate',
+      D: 'fixture.nn_deep_rail',
       // A fragment slot, empty (IV-F06). Lore arrives in M10.
       t: 'marker.fragment.iv_f06',
     },
@@ -294,6 +301,21 @@ const PARTS: FixtureDef[] = [
   // The lamp trolley: a lamp burning on a cart on its own runners. Pushed into the pocket, it sets
   // the gas off, and the blast clears the fall.
   { ...basket('nn_trolley', `${ID}.n6`, 'nn_fall_way'), sprite: 'prop.dg_block_brazier' },
+  // The crawl past the arrow (POW-M9-04): the old points lever, stiff enough to need Delving 30, the
+  // shutter it lifts, and the lost line north, which comes out at Frostspine's A3.
+  skilled('nn_deep_lever', 'delving', 30),
+  gate('nn_deep_gate', 'nn_deep_lever'),
+  {
+    kind: 'fixture.nn_deep_rail',
+    type: 'portal',
+    cross: { region: 'frostspine', x: 79, y: 359 },
+  },
+  // Its other end, which stands in Frostspine's rail mouth: back down to the sealed level's floor.
+  {
+    kind: 'fixture.cross_deep_rail_frostspine',
+    type: 'portal',
+    cross: { region: 'ironvale', ...DEEP_RAIL_LANDING },
+  },
   chest(ID, 'nn_chest_lamp', { items: [{ item: 'item.lantern_guarded', qty: 1 }] }),
   chest(ID, 'nn_chest_stope', {
     items: [

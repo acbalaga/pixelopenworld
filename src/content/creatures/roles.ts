@@ -141,6 +141,27 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.peat_judge': 'miniboss',
   'creature.sexton': 'miniboss',
   'creature.grey_heron': 'miniboss',
+  // Frostspine's roster (POW-M9-04). The Skyling is a tier 7 visitor and the Rimeback Ironvale's, both
+  // elites here, and Underwhite the field boss.
+  'creature.woolback': 'common',
+  'creature.snow_hare': 'critter',
+  'creature.snow_grouse': 'critter',
+  'creature.rime_wolf': 'common',
+  'creature.frost_fox': 'critter',
+  'creature.pine_marten': 'critter',
+  'creature.snow_ape': 'common',
+  'creature.ice_moth': 'critter',
+  'creature.glacier_crab': 'common',
+  'creature.ice_sprite': 'common',
+  'creature.rimehorn': 'common',
+  'creature.frozen_pilgrim': 'common',
+  'creature.cairnling': 'critter',
+  'creature.snow_leopard': 'common',
+  'creature.pasture_rimeback': 'elite',
+  'creature.skyling': 'elite',
+  'creature.cold_candle': 'common',
+  'creature.drop_icicle': 'critter',
+  'creature.underwhite': 'miniboss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

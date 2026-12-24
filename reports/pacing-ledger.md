@@ -91,7 +91,7 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## sunken_mire
 
-**1175 of 1191 minutes** (99%, 19.6 h of 19.9 h). Floor unset. Budget enforced: not yet.
+**1175 of 1191 minutes** (99%, 19.6 h of 19.9 h). Floor 1175. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |

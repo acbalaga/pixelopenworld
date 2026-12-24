@@ -26,6 +26,7 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'saltreach', name: 'Saltreach', tier: 3 },
   { id: 'ironvale', name: 'Ironvale', tier: 4 },
   { id: 'sunken_mire', name: 'Sunken Mire', tier: 5 },
+  { id: 'frostspine', name: 'Frostspine', tier: 6 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
@@ -179,6 +180,26 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.peat_judge', region: 'sunken_mire', name: 'the Peat Judge', tier: 5 },
   { id: 'creature.sexton', region: 'sunken_mire', name: 'the Sexton', tier: 5 },
   { id: 'creature.grey_heron', region: 'sunken_mire', name: 'the Grey Heron', tier: 5 },
+  // Frostspine (POW-M9-04).
+  { id: 'creature.woolback', region: 'frostspine', name: 'Woolback', tier: 6 },
+  { id: 'creature.snow_hare', region: 'frostspine', name: 'Snow Hare', tier: 6 },
+  { id: 'creature.snow_grouse', region: 'frostspine', name: 'Snow Grouse', tier: 6 },
+  { id: 'creature.rime_wolf', region: 'frostspine', name: 'Rime Wolf', tier: 6 },
+  { id: 'creature.frost_fox', region: 'frostspine', name: 'Frost Fox', tier: 6 },
+  { id: 'creature.pine_marten', region: 'frostspine', name: 'Pine Marten', tier: 6 },
+  { id: 'creature.snow_ape', region: 'frostspine', name: 'Snow Ape', tier: 6 },
+  { id: 'creature.ice_moth', region: 'frostspine', name: 'Ice Moth', tier: 6 },
+  { id: 'creature.glacier_crab', region: 'frostspine', name: 'Glacier Crab', tier: 6 },
+  { id: 'creature.ice_sprite', region: 'frostspine', name: 'Ice Sprite', tier: 6 },
+  { id: 'creature.rimehorn', region: 'frostspine', name: 'Rimehorn', tier: 6 },
+  { id: 'creature.frozen_pilgrim', region: 'frostspine', name: 'Frozen Pilgrim', tier: 6 },
+  { id: 'creature.cairnling', region: 'frostspine', name: 'Cairnling', tier: 6 },
+  { id: 'creature.snow_leopard', region: 'frostspine', name: 'Snow Leopard', tier: 6 },
+  { id: 'creature.pasture_rimeback', region: 'frostspine', name: 'Rimeback', tier: 5 },
+  { id: 'creature.skyling', region: 'frostspine', name: 'Skyling', tier: 7 },
+  { id: 'creature.cold_candle', region: 'frostspine', name: 'Cold Candle', tier: 6 },
+  { id: 'creature.drop_icicle', region: 'frostspine', name: 'Drop Icicle', tier: 6 },
+  { id: 'creature.underwhite', region: 'frostspine', name: 'Underwhite', tier: 6 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

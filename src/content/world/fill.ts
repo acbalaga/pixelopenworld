@@ -66,6 +66,12 @@ const ALDER = (weight: number): ScatterEntry => ({
   overhead: 'tile.alder_canopy',
   weight,
 });
+/** A cloud pine and its snowed crown. */
+const CLOUD_PINE = (v: 0 | 1, weight: number): ScatterEntry => ({
+  object: `tile.cloudpine_${v}_trunk`,
+  overhead: `tile.cloudpine_${v}_canopy`,
+  weight,
+});
 const CATTAILS: readonly ScatterEntry[] = [
   { object: 'tile.cattail_0', weight: 1 },
   { object: 'tile.cattail_1', weight: 1 },
@@ -262,6 +268,156 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.reedwall_1', weight: 1 },
     ],
     wall: true,
+  },
+  // Frostspine (POW-M9-04, regions/06-frostspine). Deep snow lies in one field across the region, and
+  // ice shows through it on the glacier. The wall is the world's edge and every cliff's middle.
+  whitewall: {
+    id: 'whitewall',
+    ground: Terrain.Snow,
+    detailRate: 0,
+    details: [],
+    objectRate: 1,
+    objects: [{ object: 'tile.snow_cliff_top', weight: 1 }],
+    wall: true,
+  },
+  snowpasture: {
+    id: 'snowpasture',
+    ground: Terrain.Snow,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.tracks', weight: 2 },
+      { detail: 'tile.tussock', weight: 3 },
+    ],
+    objectRate: 0.025,
+    objects: [
+      { object: 'tile.snow_bush', weight: 4 },
+      { object: 'tile.snow_rock_0', weight: 1 },
+      { object: 'tile.snow_rock_1', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.DeepSnow, above: 0.62 }],
+  },
+  lanternroad: {
+    id: 'lanternroad',
+    ground: Terrain.Snow,
+    detailRate: 0.03,
+    details: [{ detail: 'tile.tracks', weight: 1 }],
+    objectRate: 0.045,
+    objects: [CLOUD_PINE(0, 2), CLOUD_PINE(1, 1), { object: 'tile.snow_bush', weight: 2 }],
+    pools: [{ ground: Terrain.DeepSnow, above: 0.55 }],
+  },
+  cloudpines: {
+    id: 'cloudpines',
+    ground: Terrain.Needles,
+    detailRate: 0.03,
+    details: [{ detail: 'tile.tracks', weight: 1 }],
+    objectRate: 0.16,
+    objects: [
+      CLOUD_PINE(0, 5),
+      CLOUD_PINE(1, 5),
+      { object: 'tile.snow_bush', weight: 2 },
+      { object: 'tile.snow_rock_0', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Snow, above: 0.5 }],
+  },
+  glacier: {
+    id: 'glacier',
+    ground: Terrain.Snow,
+    detailRate: 0.01,
+    details: [{ detail: 'tile.tracks', weight: 1 }],
+    objectRate: 0.035,
+    objects: [
+      { object: 'tile.ice_spire_0', weight: 2 },
+      { object: 'tile.ice_spire_1', weight: 2 },
+      { object: 'tile.snow_rock_1', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Ice, above: 0.38 }],
+  },
+  avalanchevalley: {
+    id: 'avalanchevalley',
+    ground: Terrain.DeepSnow,
+    detailRate: 0.01,
+    details: [{ detail: 'tile.tracks', weight: 1 }],
+    objectRate: 0.05,
+    objects: [
+      { object: 'tile.snow_rock_0', weight: 3 },
+      { object: 'tile.snow_rock_1', weight: 3 },
+      { object: 'tile.snow_bush', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Snow, above: 0.56 }],
+  },
+  snowfields: {
+    id: 'snowfields',
+    ground: Terrain.DeepSnow,
+    detailRate: 0.02,
+    details: [{ detail: 'tile.tracks', weight: 1 }],
+    objectRate: 0.012,
+    objects: [
+      { object: 'tile.snow_rock_1', weight: 1 },
+      { object: 'tile.snow_bush', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Snow, above: 0.5 }],
+  },
+  crags: {
+    id: 'crags',
+    ground: Terrain.Scree,
+    detailRate: 0.14,
+    details: [
+      { detail: 'tile.snow_patch_0', weight: 3 },
+      { detail: 'tile.snow_patch_1', weight: 3 },
+      { detail: 'tile.rubble_0', weight: 1 },
+    ],
+    objectRate: 0.07,
+    objects: [
+      { object: 'tile.snow_rock_0', weight: 4 },
+      { object: 'tile.snow_rock_1', weight: 4 },
+      { object: 'tile.cairn', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Snow, above: 0.48 }],
+  },
+  ledgewalk: {
+    id: 'ledgewalk',
+    ground: Terrain.Slate,
+    detailRate: 0.12,
+    details: [
+      { detail: 'tile.snow_patch_0', weight: 2 },
+      { detail: 'tile.snow_patch_1', weight: 2 },
+      { detail: 'tile.rubble_1', weight: 1 },
+    ],
+    objectRate: 0.05,
+    objects: [
+      { object: 'tile.snow_rock_0', weight: 3 },
+      { object: 'tile.snow_flags', weight: 1 },
+      { object: 'tile.cairn', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Snow, above: 0.5 }],
+  },
+  thewhite: {
+    id: 'thewhite',
+    ground: Terrain.Snow,
+    detailRate: 0.01,
+    details: [{ detail: 'tile.tracks', weight: 1 }],
+    objectRate: 0.014,
+    objects: [
+      { object: 'tile.snow_rock_1', weight: 2 },
+      { object: 'tile.ice_spire_1', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.DeepSnow, above: 0.42 }],
+  },
+  summitslopes: {
+    id: 'summitslopes',
+    ground: Terrain.Snow,
+    detailRate: 0.04,
+    details: [{ detail: 'tile.rubble_0', weight: 1 }],
+    objectRate: 0.05,
+    objects: [
+      { object: 'tile.snow_rock_0', weight: 3 },
+      { object: 'tile.snow_rock_1', weight: 3 },
+      { object: 'tile.ice_spire_0', weight: 1 },
+    ],
+    pools: [
+      { ground: Terrain.DeepSnow, above: 0.55 },
+      { ground: Terrain.Ice, above: 0.74 },
+    ],
   },
   // Dawnmeadow (M4-04). Open downs: grass, a few bushes and rocks, wide views.
   downs: {
@@ -765,6 +921,10 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
 
 /** Tiles a drop in elevation turns into. The face is the wall you see from the south. */
 export const CLIFF_TILES = { face: 'tile.cave_wall_face', top: 'tile.cave_wall_top' } as const;
+/** Regions whose cliffs are not the plain brown rock (POW-M9-04). */
+export const REGION_CLIFFS: Readonly<Record<string, { face: string; top: string }>> = {
+  frostspine: { face: 'tile.snow_cliff', top: 'tile.snow_cliff_top' },
+};
 
 /** Resolved tileset ids, so the baker does not look names up per tile. */
 export function scatterIds(e: ScatterEntry): { object: number; overhead: number; detail: number } {

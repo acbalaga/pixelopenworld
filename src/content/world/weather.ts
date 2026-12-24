@@ -2,6 +2,7 @@
  * Weather (M4-09, design/02): one kind per region per in-game day, drawn from a seeded table.
  * Pure data and one pure function, so the sim, the renderer and the tests agree.
  */
+import { FROST } from '../balance/frost';
 import { WEATHER, type Weather } from '../balance/time';
 
 /** Relative weight of each kind in a region's table. A kind with no entry never occurs there. */
@@ -23,6 +24,9 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   ironvale: { clear: 46, fog: 20, rain: 16, storm: 12, snow: 6 },
   // Sunken Mire (regions/05 section 3): fog and rain most often, then clear, then storm.
   sunken_mire: { fog: 34, rain: 32, clear: 22, storm: 12 },
+  // Frostspine (regions/06 section 3): snow and clear most often, some fog. Its blizzards come on
+  // snow days (`blizzardStart`).
+  frostspine: { snow: 44, clear: 42, fog: 14 },
 };
 
 /**
@@ -39,6 +43,21 @@ export const REGION_MORNING: Readonly<Record<string, { kind: Weather; untilMinut
 export function withMorning(region: string, dayKind: Weather, minuteOfDay: number): Weather {
   const m = REGION_MORNING[region];
   return m && dayKind === 'clear' && minuteOfDay < m.untilMinute ? m.kind : dayKind;
+}
+
+/** The regions whose snow days can bring a blizzard (POW-M9-04). */
+const BLIZZARD_REGIONS: ReadonlySet<string> = new Set(['frostspine']);
+
+/**
+ * The minute of the day a blizzard begins, or null on a day with none. A function of the world seed,
+ * the region and the day, like the weather, so the bell can ring before it.
+ */
+export function blizzardStart(region: string, seed: number, day: number): number | null {
+  if (!BLIZZARD_REGIONS.has(region) || weatherFor(region, seed, day) !== 'snow') return null;
+  const B = FROST.blizzard;
+  const roll = mix(seed >>> 0, hashString(`${region}.blizzard`), day);
+  if (roll % 100 >= B.chancePct) return null;
+  return B.from + (Math.floor(roll / 100) % (B.to - B.from + 1));
 }
 
 /** The table for a region that has none of its own. */

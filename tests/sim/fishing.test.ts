@@ -215,7 +215,8 @@ describe('the table', () => {
     // Whisperwood's eight with the Fogking (POW-M8-09 part C, `whisperwoodFish.test.ts`).
     expect(FISH.filter((f) => f.water.includes('sea'))).toHaveLength(16);
     // Sunken Mire's eleven and the Abbot are POW-M9-02's (`sunkenMireFish.test.ts`).
-    expect(FISH.filter((f) => f.legend)).toHaveLength(5);
+    // Frostspine's nine and the Winter King are POW-M9-04's (`frostspineFish.test.ts`).
+    expect(FISH.filter((f) => f.legend)).toHaveLength(6);
     for (const f of FISH) {
       expect(ITEMS[f.item], f.item).toBeDefined();
       expect(f.size[0]).toBeLessThan(f.size[1]);

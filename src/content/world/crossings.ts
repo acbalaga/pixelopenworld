@@ -50,10 +50,11 @@ function pair(
 }
 
 /**
- * The ways of the M8 ticket's table, and since M9 Sunken Mire's three. Dawnmeadow's three west ways all come out in its landing
+ * The ways of the M8 ticket's table, and since M9 Sunken Mire's three and two of Frostspine's. Dawnmeadow's three west ways all come out in its landing
  * yard on the far west edge (`dungeons/west`): each has its own crossing south of its landing spot,
  * to its own arrival in Whisperwood. Saltreach's salt mine drift is a crossing in the back of the
- * Old Salt Mine's last hall (`saltreachMinis`, sm3), so it is not listed here. The boat's way out
+ * Old Salt Mine's last hall (`saltreachMinis`, sm3), and Frostspine's deep rail one in Number Nine's
+ * sealed level (`numberNine`, n8), so they are not listed here. The boat's way out
  * of Saltreach's west sea is POW-M8-10's boat crossing (`content/boats`).
  */
 export const CROSSINGS: readonly Crossing[] = [
@@ -112,6 +113,18 @@ export const CROSSINGS: readonly Crossing[] = [
     'punt',
     { region: 'whisperwood', x: 134, y: 346, land: { x: 137, y: 346 } },
     { region: 'sunken_mire', x: 332, y: 280, land: { x: 332, y: 276 } },
+  ),
+  // Ironvale's yard past the Highgate, and Frostspine's A1 (POW-M9-04, regions/06 sections 5 and 7).
+  ...pair(
+    'highgate',
+    { region: 'ironvale', x: 175, y: 2, land: { x: 175, y: 6 } },
+    { region: 'frostspine', x: 175, y: 383, land: { x: 175, y: 379 } },
+  ),
+  // The last pitch of Ironvale's ice chimney, and A2, the hole it comes out by.
+  ...pair(
+    'ice_chimney',
+    { region: 'ironvale', x: 185, y: 9, land: { x: 187, y: 13 } },
+    { region: 'frostspine', x: 243, y: 380, land: { x: 243, y: 376 } },
   ),
 ];
 

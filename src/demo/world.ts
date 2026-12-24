@@ -16,6 +16,7 @@ import region2Url from '../../baked/atlas-region-2.png?url';
 import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
 import region5Url from '../../baked/atlas-region-5.png?url';
+import region6Url from '../../baked/atlas-region-6.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -271,6 +272,12 @@ import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
 import { MIRE_STRINGS } from '../content/strings/mire';
+import { FROST_STRINGS } from '../content/strings/frost';
+import { FROST } from '../content/balance/frost';
+import { SLED_RUNS } from '../content/world/sledRuns';
+import { exposureOf } from '../sim/cold';
+import { isClimbing } from '../sim/climb';
+import { isSledding } from '../sim/sled';
 import { Terrain } from '../content/world/tileset';
 import { berthTile } from '../sim/boats';
 import { HAZARDS, hazardBlocks } from '../content/sea';
@@ -413,6 +420,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-3': region3Url,
       'region-4': region4Url,
       'region-5': region5Url,
+      'region-6': region6Url,
       dungeon: dungeonUrl,
     }),
   }));
@@ -1650,6 +1658,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   };
   settings.subscribe(syncScheme);
   syncScheme();
+  let gentle: boolean | null = null;
+  const syncCold = (): void => {
+    if (settings.get().gentleCold === gentle) return;
+    gentle = settings.get().gentleCold;
+    pendingCommands.push({ type: 'gentleCold', on: gentle });
+  };
+  settings.subscribe(syncCold);
+  syncCold();
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyT' && !e.repeat && !menuOpen)
       settings.set({ controlScheme: settings.get().controlScheme === 'flow' ? 'classic' : 'flow' });
@@ -2333,6 +2349,52 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       renderer.drawSprite(Layer.Detail, f as number, p.x, p.y, false, k === 0 ? 0.8 : 0.4);
     }
   };
+  // Frostspine (POW-M9-04): the sled under its rider, the snow it throws, and breath on cold air.
+  const frostFrames = {
+    sled: atlas.frame('fx.sled', 'base'),
+    over: atlas.frame('fx.sled_over', 'base'),
+    spray: [0, 1].map((v) => atlas.frame(`fx.sled_spray_${v}`, 'base')),
+    breath: [0, 1].map((v) => atlas.frame(`fx.breath_${v}`, 'base')),
+  };
+  /** The cold where the avatar stands, asked of the sim twice a second, and when a breath last showed. */
+  let coldNow = 0;
+  let coldAskedAt = 0;
+  let breathAt = 0;
+  const drawBreath = (now: number, x: number, y: number): void => {
+    if (now - coldAskedAt > 500) {
+      coldAskedAt = now;
+      coldNow = exposureOf(state, who);
+    }
+    if (coldNow <= 0 || settings.get().reducedMotion) return;
+    if (now - breathAt > 2800) breathAt = now;
+    const t = now - breathAt;
+    if (t > 900) return;
+    const f = state.entities.comps.avatar[who]?.facing ?? 4;
+    if (f === 0) return;
+    const side = f === 2 ? 1 : f === 6 ? -1 : 0;
+    renderer.drawSprite(
+      Layer.Objects,
+      frostFrames.breath[t < 400 ? 0 : 1] as number,
+      Math.round(x + side * (7 + t / 180)),
+      Math.round(y - 15 - t / 220),
+      side < 0,
+      t < 400 ? 0.8 : 0.45,
+    );
+  };
+  /** Rime creeping in from the edges of the screen, from half cold to freezing. */
+  const drawRime = (w: number, h: number): void => {
+    const k = Math.min(1, (state.frost.cold - FROST.cold.half) / FROST.cold.half);
+    if (k <= 0) return;
+    const c = PALETTE[31] as string;
+    for (let i = 0; i < 4; i++) {
+      const d = Math.round((i + 1) * (2 + 3 * k));
+      const a = 0.05 + 0.13 * k;
+      renderer.drawRect(Layer.Hud, 0, 0, w, d, c, a);
+      renderer.drawRect(Layer.Hud, 0, h - d, w, d, c, a);
+      renderer.drawRect(Layer.Hud, 0, d, d, h - 2 * d, c, a);
+      renderer.drawRect(Layer.Hud, w - d, d, d, h - 2 * d, c, a);
+    }
+  };
   // Only low ground and bad pools can change, so the draw asks the sim about those tiles alone.
   chunkRenderer.mire = (tx, ty) => {
     const t = world.terrainAt(tx, ty, 0);
@@ -2429,6 +2491,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     }
   };
   const mireLine = (text: string): void => notices.toast(text, 'mire');
+  const frostLine = (text: string): void => notices.toast(text, 'frost');
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
     // A diver is under the water: only their bubbles show (POW-M9-02).
     if (isDiving(state, id)) return;
@@ -2460,6 +2523,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       facing = Math.abs(wx) > Math.abs(wy) ? (wx > 0 ? 2 : 6) : wy > 0 ? 4 : 0;
     } else if ((v && (v.x !== 0 || v.y !== 0)) || (!state.entities.comps.avatar[id] && walking))
       name = 'walk';
+    // On a wall the climber faces it, whichever way they move (POW-M9-04).
+    if (id === who && isClimbing(state, id)) facing = 0;
+    else if (id === who && isSledding(state, id)) facing = 4;
     const a = animOf(spriteId, name, facing);
     const dead = f?.state === 'dead';
     // A blink always means "hit". A creature winding up a blow has a mark of its own (`drawTells`).
@@ -2471,6 +2537,21 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // Sunken Mire (POW-M9-02): shins under in knee-deep water, or up on two poles above it.
     const wade = id === who && !swim && inWater(state, id);
     const poles = id === who && onStilts(state, id);
+    // Frostspine (POW-M9-04): on a sled, the sled is under the rider and snow flies off its runners.
+    const sledding = id === who && isSledding(state, id);
+    const spilled = sledding && state.tick < (state.sled?.spilled ?? 0);
+    if (sledding && !spilled) {
+      if (v && v.y > FROST.sled.min)
+        renderer.drawSprite(
+          Layer.Detail,
+          frostFrames.spray[Math.floor(now / 90) % 2] as number,
+          x,
+          y - 10,
+          false,
+          0.9,
+        );
+      renderer.drawSprite(Layer.Objects, frostFrames.sled, x, y + 2, false, 1);
+    }
     // Aboard: the boat under the avatar, who sits a little higher, with a wake while it moves.
     const aboard = id === who ? state.boats.aboard : null;
     if (aboard) {
@@ -2497,10 +2578,23 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       Layer.Objects,
       atlas.animFrame(a, t),
       x,
-      swim ? y + 4 - stroke : aboard ? y - 2 : carted ? y - 6 : poles ? y - 10 : wade ? y + 2 : y,
+      swim
+        ? y + 4 - stroke
+        : aboard
+          ? y - 2
+          : carted
+            ? y - 6
+            : poles
+              ? y - 10
+              : wade
+                ? y + 2
+                : sledding
+                  ? y - 4
+                  : y,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
     );
+    if (spilled) renderer.drawSprite(Layer.Objects, frostFrames.over, x + 9, y + 2, false, 1);
     if (carted) drawCart(x, y);
     if (poles) {
       const moving = !!v && (v.x !== 0 || v.y !== 0);
@@ -2843,6 +2937,21 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 );
               else if (e.type === 'dive' && e.step === 'back' && e.who === who)
                 mireLine(MIRE_STRINGS.diveBack);
+              // Frostspine (POW-M9-04): the cold, the walls, the sled and the bell.
+              else if (e.type === 'cold' && e.who === who) frostLine(FROST_STRINGS[e.step]);
+              else if (e.type === 'handWarmer' && e.who === who)
+                frostLine(e.ok ? FROST_STRINGS.warmer : FROST_STRINGS.warmerNo);
+              else if (e.type === 'slipped' && e.who === who) frostLine(FROST_STRINGS.slipped);
+              else if (e.type === 'sled' && e.who === who) {
+                if (e.step === 'noSnow' || e.step === 'spill') frostLine(FROST_STRINGS[e.step]);
+              } else if (e.type === 'sledRun' && e.who === who)
+                notices.toast(
+                  (e.best ? FROST_STRINGS.best : FROST_STRINGS.run)
+                    .replace('{run}', SLED_RUNS.find((r) => r.id === e.run)?.name ?? '')
+                    .replace('{time}', `${(e.ticks / 30).toFixed(1)} s`),
+                  'frost.run',
+                );
+              else if (e.type === 'blizzardBell') frostLine(FROST_STRINGS.bell);
               // Its dungeons (POW-M9-03 part A).
               else if (e.type === 'brewCloud')
                 brews.push({
@@ -3785,7 +3894,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const moving = avatar.intent !== null;
           const a = animOf('char.player', moving ? 'walk' : 'idle', avatar.facing);
           renderer.drawSprite(Layer.Objects, atlas.animFrame(a, now), pxX, pxY, atlas.animFlip(a));
-        } else drawActor('char.player', who, now, pxX, pxY);
+        } else {
+          drawActor('char.player', who, now, pxX, pxY);
+          drawBreath(now, pxX, pxY);
+        }
         const b = born(now);
         if (b < 1) {
           // The materialize beam: wide and bright at first, narrowing to nothing as the avatar fills in.
@@ -3888,6 +4000,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             GOLD,
             { align: 'center', outline: DARK },
           );
+        drawRime(v.width, v.height);
         hud.draw({
           r: renderer,
           fonts,
@@ -3898,6 +4011,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           width: v.width,
           mmPerLogicalPx: v.mmPerLogicalPx,
           settings: settings.get(),
+          cold: state.frost.cold > 0 || coldNow > 0 ? state.frost.cold / FROST.cold.full : null,
           icon: iconOf,
         });
         drawLockFrame(renderer, fonts.small, state, who, Math.floor(v.width / 2), v.safe.y + 15);

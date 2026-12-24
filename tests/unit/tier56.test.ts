@@ -103,9 +103,9 @@ describe('tier 5 and 6 gear', () => {
   });
 });
 
-describe('before Frostspine opens', () => {
-  it('nobody sells its goods, so coin cannot buy tier 6 metal, and tier 5 is on sale', () => {
-    for (const i of TIER56_ITEMS) if (i.tier === 6) expect(TRADEABLE.has(i.id), i.id).toBe(false);
+describe('with both regions open', () => {
+  it('tier 5 and 6 metal is on sale beside tier 4', () => {
+    expect(TRADEABLE.has('item.froststeel_ingot')).toBe(true);
     expect(TRADEABLE.has('item.bog_iron_ingot')).toBe(true);
     expect(TRADEABLE.has('item.deepiron_ingot')).toBe(true);
   });

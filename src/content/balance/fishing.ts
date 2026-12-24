@@ -51,6 +51,11 @@ export const FISHING = {
    * and the skill it asks for (POW-M9-02). Landed once per save.
    */
   abbot: { pct: 15, skill: 60 },
+  /**
+   * The Winter King (Frostspine): the chance a bite at an ice hole in a blizzard is him, in percent,
+   * and the skill it asks for (POW-M9-04). A blizzard is short, so he is not. Landed once per save.
+   */
+  winterKing: { pct: 25, skill: 65 },
   /** A fight landed within this many ticks of the fewest it can take may lift the catch to Fine. */
   cleanSlack: 20,
   /** A catch rolls its size from two draws, averaged, so the middle is common and the ends are rare. */

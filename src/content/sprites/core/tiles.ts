@@ -424,6 +424,66 @@ const sunkenMire: TileDef[] = [
   solidTile('tile.weir_fall', { frame: 'fall', animated: true }),
 ];
 
+/**
+ * Frostspine's own tiles (POW-M9-04): snow, ice and the walls and runs on them, Highhearth's stone,
+ * the camps, cloud pines and the far sights. Their sprites are in the `region-6` atlas.
+ */
+const frostspine: TileDef[] = [
+  ...['snow', 'deepsnow', 'ice', 'needles', 'holds', 'iceholds', 'sledrun', 'court'].flatMap((n) =>
+    [0, 1].map((v) => baseTile(`tile.${n}_${v}`)),
+  ),
+  { ...detailTile('tile.tracks'), tags: [] },
+  ...['snow_flags', 'snow_bush'].map((n) => solidTile(`tile.${n}`, { collision: 'none' })),
+  ...['cloudpine_0_canopy', 'cloudpine_1_canopy'].map((n) =>
+    solidTile(`tile.${n}`, { layer: 'overhead', collision: 'none' }),
+  ),
+  ...[
+    'cloudpine_0_trunk',
+    'cloudpine_1_trunk',
+    'snow_rock_0',
+    'snow_rock_1',
+    'ice_spire_0',
+    'ice_spire_1',
+    'snow_cliff',
+    'snow_cliff_top',
+    'tent_side',
+    'brazier',
+    'brazier_out',
+    'great_hearth',
+    'hearth_rim',
+    'wall_abbey',
+    'wall_abbey_window',
+    'wall_abbey_door',
+    'wall_abbey_counter',
+    'wall_abbey_top',
+    'roof_snow_0l',
+    'roof_snow_0m',
+    'roof_snow_0r',
+    'roof_snow_1l',
+    'roof_snow_1m',
+    'roof_snow_1r',
+    'abbey_shaft_l',
+    'abbey_shaft_m',
+    'abbey_shaft_r',
+    'abbey_belfry',
+    'abbey_cap',
+    'felt_tent',
+    'summit_flag',
+    'sled_rack',
+    'times_board',
+    'bell_rack',
+    'pine_logs',
+    'fodder',
+    'buried_roof',
+    'crushed_cart',
+    'frozen_beacon',
+    'pilgrim_gate',
+    'pilgrim_gate_shut',
+    'far_crown',
+    'far_shine',
+  ].map((n) => solidTile(`tile.${n}`)),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -434,4 +494,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...ironvale,
   ...dungeon,
   ...sunkenMire,
+  ...frostspine,
 ];

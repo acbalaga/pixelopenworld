@@ -33,6 +33,7 @@ import { feedCreature } from './creatureFeed';
 import { inFight } from './fight';
 import { useGadget } from './gadgets';
 import { drankAntidote } from './mire';
+import { warmedByFood } from './cold';
 import type { Inventory, ItemStack, SimState, Storage } from './state';
 import { activeMods, applyMods, modPct, stackMods } from './mods';
 import { contextTarget } from './systems/interact';
@@ -459,6 +460,7 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   if (cure?.apply)
     applyStatus(state, who, cure.apply.status as StatusId, -1, { ticks: cure.apply.ticks });
   drankAntidote(state, who, item);
+  warmedByFood(state, item, food.fed !== undefined);
   const elixir = ITEMS[item]?.elixir;
   if (elixir) applyStatus(state, who, 'elixir', -1, { ticks: elixir.ticks, item });
   if (food.fed) {

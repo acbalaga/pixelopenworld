@@ -275,6 +275,41 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
+  // Frostspine (POW-M9-04): its land, nodes, waters and creatures. Its dungeons and secrets come with
+  // POW-M9-05.
+  {
+    id: 'frostspine',
+    name: 'Frostspine',
+    tier: 6,
+    status: 'planned',
+    supply: {
+      nodes: [
+        'node.rime_vein',
+        'node.blue_coal_seam',
+        'node.cloud_pine',
+        'node.moonstone_drift',
+        'node.snow_wool_tufts',
+        'node.frostberry_bush',
+        'node.snowcap_patch',
+        'node.edelweiss',
+        'node.fishing_ice_hole',
+        'node.fishing_meltwater',
+      ],
+      spawners: [
+        // Underwhite, the field boss on its nightly route, and the Rimeback up from Ironvale.
+        'spawner.underwhite',
+        'spawner.fs_rimeback',
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.fs_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
+      chests: [],
+    },
+  },
 ];
 
 /** The region a node, spawner or chest kind belongs to, or undefined. */

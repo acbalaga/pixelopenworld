@@ -33,6 +33,17 @@ export const Terrain = {
   Murk: 20,
   /** Stiltwater's boards and the Duckwalk: tarred, over water. */
   Deck: 21,
+  // Frostspine (POW-M9-04): trodden snow, deep snow, blue ice, the needle floor under the pines, the
+  // holds of a climbing wall in rock and in ice, and the packed snow of a sled run.
+  Snow: 22,
+  DeepSnow: 23,
+  Ice: 24,
+  Needles: 25,
+  Holds: 26,
+  IceHolds: 27,
+  SledRun: 28,
+  /** Highhearth's swept stone. */
+  Court: 29,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -138,6 +149,35 @@ export const TERRAINS: readonly TerrainInfo[] = [
     overlay: { sprite: 'auto.murk', phases: 2 },
   },
   { id: Terrain.Deck, key: 'deck', collision: 'none', bases: ['tile.deck_0', 'tile.deck_1'] },
+  { id: Terrain.Snow, key: 'snow', collision: 'none', bases: ['tile.snow_0', 'tile.snow_1'] },
+  {
+    id: Terrain.DeepSnow,
+    key: 'deepsnow',
+    collision: 'none',
+    bases: ['tile.deepsnow_0', 'tile.deepsnow_1'],
+  },
+  { id: Terrain.Ice, key: 'ice', collision: 'none', bases: ['tile.ice_0', 'tile.ice_1'] },
+  {
+    id: Terrain.Needles,
+    key: 'needles',
+    collision: 'none',
+    bases: ['tile.needles_0', 'tile.needles_1'],
+  },
+  // Walls to climb: walkable, and `src/sim/climb.ts` makes it cost Stamina.
+  { id: Terrain.Holds, key: 'holds', collision: 'none', bases: ['tile.holds_0', 'tile.holds_1'] },
+  {
+    id: Terrain.IceHolds,
+    key: 'iceholds',
+    collision: 'none',
+    bases: ['tile.iceholds_0', 'tile.iceholds_1'],
+  },
+  {
+    id: Terrain.SledRun,
+    key: 'sledrun',
+    collision: 'none',
+    bases: ['tile.sledrun_0', 'tile.sledrun_1'],
+  },
+  { id: Terrain.Court, key: 'court', collision: 'none', bases: ['tile.court_0', 'tile.court_1'] },
   // The dungeons' own floors (POW-M8-12), one to a theme, from id 64 up.
   ...DUNGEON_THEMES.map((t, i) => ({
     id: FLOOR_TERRAIN_BASE + i,
@@ -463,7 +503,56 @@ export const TILESET: readonly string[] = [
   'tile.row_cabinet_1',
   'tile.weir_fall',
   // Sunken Mire's dungeon themes (POW-M9-03 part A).
-  ...DUNGEON_THEMES.slice(64).flatMap((t) => themeTiles(t.id)),
+  ...DUNGEON_THEMES.slice(64, 80).flatMap((t) => themeTiles(t.id)),
+  // Frostspine (POW-M9-04).
+  'tile.cloudpine_0_trunk',
+  'tile.cloudpine_0_canopy',
+  'tile.cloudpine_1_trunk',
+  'tile.cloudpine_1_canopy',
+  'tile.snow_rock_0',
+  'tile.snow_rock_1',
+  'tile.ice_spire_0',
+  'tile.ice_spire_1',
+  'tile.snow_cliff',
+  'tile.snow_cliff_top',
+  'tile.tent_side',
+  'tile.snow_bush',
+  'tile.tracks',
+  'tile.brazier',
+  'tile.brazier_out',
+  'tile.great_hearth',
+  'tile.hearth_rim',
+  'tile.wall_abbey',
+  'tile.wall_abbey_window',
+  'tile.wall_abbey_door',
+  'tile.wall_abbey_counter',
+  'tile.wall_abbey_top',
+  'tile.roof_snow_0l',
+  'tile.roof_snow_0m',
+  'tile.roof_snow_0r',
+  'tile.roof_snow_1l',
+  'tile.roof_snow_1m',
+  'tile.roof_snow_1r',
+  'tile.abbey_shaft_l',
+  'tile.abbey_shaft_m',
+  'tile.abbey_shaft_r',
+  'tile.abbey_belfry',
+  'tile.abbey_cap',
+  'tile.felt_tent',
+  'tile.summit_flag',
+  'tile.snow_flags',
+  'tile.sled_rack',
+  'tile.times_board',
+  'tile.bell_rack',
+  'tile.pine_logs',
+  'tile.fodder',
+  'tile.buried_roof',
+  'tile.crushed_cart',
+  'tile.frozen_beacon',
+  'tile.pilgrim_gate',
+  'tile.pilgrim_gate_shut',
+  'tile.far_crown',
+  'tile.far_shine',
 ];
 
 /**

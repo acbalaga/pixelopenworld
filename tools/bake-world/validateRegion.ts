@@ -261,6 +261,11 @@ const SETTLEMENT_STAMPS = new Set([
   'lowlight',
   'peatcut',
   'halfway_house',
+  // Frostspine (POW-M9-04).
+  'highhearth',
+  'snowline',
+  'base_camp',
+  'bell_court',
 ]);
 
 /**

@@ -1,3 +1,4 @@
+import { FROST } from '../../content/balance/frost';
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { mountSpeed } from '../mount';
 import { COMBAT } from '../../content/balance/combat';
@@ -14,6 +15,8 @@ import { isRiding } from '../railRide';
 import { inWater, wadePct } from '../mireWater';
 import { onStilts } from '../stilts';
 import { isDiving } from '../dive';
+import { climbPct, hasSpikes, isClimbing } from '../climb';
+import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
 import { pointsOf } from '../skills';
@@ -51,10 +54,29 @@ function landGrid(w: CollisionGrid): CollisionGrid {
   let g = LAND_GRIDS.get(w);
   if (!g) {
     g = {
-      solidAt: (tx, ty) =>
-        w.terrainAt?.(tx, ty, 0) === Terrain.Shallows ? Solid.Water : w.solidAt(tx, ty),
+      solidAt: (tx, ty) => {
+        const t = w.terrainAt?.(tx, ty, 0);
+        if (t === Terrain.Shallows) return Solid.Water;
+        // Nothing but a climber goes up a wall (POW-M9-04).
+        return t === Terrain.Holds || t === Terrain.IceHolds ? Solid.Full : w.solidAt(tx, ty);
+      },
     };
     LAND_GRIDS.set(w, g);
+  }
+  return g;
+}
+
+const NO_SPIKES_GRIDS = new WeakMap<object, CollisionGrid>();
+
+/** The world as someone with no ice spikes sees it: an ice wall is a wall (POW-M9-04). */
+function noSpikesGrid(w: CollisionGrid): CollisionGrid {
+  let g = NO_SPIKES_GRIDS.get(w);
+  if (!g) {
+    g = {
+      solidAt: (tx, ty) =>
+        w.terrainAt?.(tx, ty, 0) === Terrain.IceHolds ? Solid.Full : w.solidAt(tx, ty),
+    };
+    NO_SPIKES_GRIDS.set(w, g);
   }
   return g;
 }
@@ -131,7 +153,9 @@ export function nudge(
             ? landGrid(state.world)
             : state.world && state.boats?.aboard
               ? boatGrid(state.world, state.region ?? '', state.boats.aboard)
-              : state.world;
+              : state.world && state.region === 'frostspine' && !hasSpikes(state, id)
+                ? noSpikesGrid(state.world)
+                : state.world;
   const grid = b.pass ? NO_TILES : world;
   const to = grid
     ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))
@@ -173,6 +197,8 @@ export function movementSystem(state: SimState): void {
       !boat &&
       !onStilts(state, id) &&
       !inWater(state, id) &&
+      !isClimbing(state, id) &&
+      !isSledding(state, id) &&
       a.fullTicks >= M.sprintHoldTicks &&
       !a.winded &&
       pools.sta > 0 &&
@@ -192,7 +218,12 @@ export function movementSystem(state: SimState): void {
 
     const state_ = f?.state ?? 'idle';
     const forced = state_ === 'dodge' || (state_ === 'attack' && (f?.dv.x !== 0 || f?.dv.y !== 0));
-    if (forced && f) {
+    const sled = isSledding(state, id);
+    if (sled) {
+      const s = sledVelocity(state, id, v, a.intent);
+      v.x = s.x;
+      v.y = s.y;
+    } else if (forced && f) {
       v.x = f.dv.x;
       v.y = f.dv.y;
     } else {
@@ -211,7 +242,10 @@ export function movementSystem(state: SimState): void {
           : mountSpeed(state, id);
       const speed = applyMods(
         Math.round(
-          (((ride ?? base) * swing) / 100) * (boat || swimming ? 1 : wadePct(state, id) / 100),
+          (((ride ?? base) * swing) / 100) *
+            (boat || swimming ? 1 : wadePct(state, id) / 100) *
+            (climbPct(state, id) / 100) *
+            (snowPct(state, id, a.intent) / 100),
         ),
         'moveSpeed',
         statusMods(state, id),
@@ -229,10 +263,15 @@ export function movementSystem(state: SimState): void {
       if (a.intent !== null && !frozen && !f?.lock) a.facing = facingFor(a.intent, a.facing);
     }
 
-    if (v.x === 0 && v.y === 0) continue;
+    if (v.x === 0 && v.y === 0) {
+      if (sled) sledMoved(state, id, false);
+      continue;
+    }
     const moved = nudge(state, id, v.x, v.y);
     // A blocked axis loses its speed, so pushing into a wall does not store momentum.
     if (moved.x !== v.x) v.x = 0;
+    const stopped = moved.y !== v.y && Math.abs(v.y) > FROST.sled.min;
     if (moved.y !== v.y) v.y = 0;
+    if (sled) sledMoved(state, id, stopped);
   }
 }

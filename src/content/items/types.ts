@@ -116,7 +116,10 @@ export interface ItemDef {
     /** Steps up on stilts, or down. Never used up (POW-M9-02). */
     | 'stilts'
     /** Clears bad water nearby for a day (POW-M9-02). */
-    | 'cleanse';
+    | 'cleanse'
+    /** Frostspine (POW-M9-04): warms the hands, then heats again; and a sled, on packed snow. */
+    | 'warm'
+    | 'sled';
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
   bomb?: 'fire' | 'smoke' | 'frost' | 'flash';
   /**

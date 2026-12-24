@@ -21,6 +21,7 @@ const SOURCES: PackSources = {
   saltreach: () => import('../../content/regions/saltreach/pack'),
   ironvale: () => import('../../content/regions/ironvale/pack'),
   sunken_mire: () => import('../../content/regions/sunken_mire/pack'),
+  frostspine: () => import('../../content/regions/frostspine/pack'),
   ...(__SLICE_PACK__ ? { slice: () => import('../../content/regions/slice/pack') } : {}),
 };
 
