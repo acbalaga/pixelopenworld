@@ -410,6 +410,8 @@ export interface FixtureDef {
    * to not including) at the level it stands at, for a tide turn, once a visit.
    */
   sluice?: { rows: readonly [number, number] };
+  /** Switch: shut again when its dungeon is left (the Weir's wheel, so every visit starts with high water). */
+  perVisit?: true;
   /** Pool: the fish it wants, one of each, and the skill the offering takes. */
   pool?: { fish: readonly string[]; skill: string; points: number };
   /**

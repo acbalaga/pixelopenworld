@@ -56,11 +56,14 @@ test('a request is answered inside the chat sheet, and nothing covers the game u
   const bar = page.locator('.pow-chips');
   await expect(bar.locator('[data-chip="friend.yes"]')).toBeVisible({ timeout: 120_000 });
   const chips = bar.locator('.pow-chip[data-chip]:not([data-chip="emotes"])');
-  const n = await chips.count();
-  expect(n).toBeGreaterThanOrEqual(2);
-  expect(n).toBeLessThanOrEqual(4);
-  for (let i = 0; i < n; i++)
-    expect((await chips.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  // All of them in one look: the bar is drawn anew when someone else starts or stops waiting, and a
+  // chip measured across that is gone from the page.
+  await expect(async () => {
+    const tall = await chips.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(tall.length).toBeGreaterThanOrEqual(2);
+    expect(tall.length).toBeLessThanOrEqual(4);
+    for (const h of tall) expect(h).toBeGreaterThanOrEqual(48);
+  }).toPass({ timeout: 10_000 });
   await shot(page, 'm5-06-chips');
   await bar.locator('[data-chip="friend.yes"]').click();
   await expect(page.locator('.pow-chat-list')).toContainText('You to ', { timeout: 10_000 });

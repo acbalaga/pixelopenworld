@@ -330,7 +330,7 @@ function flagGates(state: SimState): void {
   }
 }
 
-/** The sluice is once a visit: leaving the well by any way sets it ready for the next one. */
+/** A sluice, and any `perVisit` switch: leaving the dungeon by any way sets it ready for the next visit. */
 function sluices(state: SimState): void {
   for (const e of state.events.list) {
     if (e.type !== 'roomChanged') continue;
@@ -338,9 +338,8 @@ function sluices(state: SimState): void {
     if (!from || dungeonOfRoom(e.to) === from) continue;
     for (const id of query(state.entities, 'fixture')) {
       const f = getComp(state.entities, id, 'fixture');
-      const rule = f ? FIXTURES[f.kind]?.sluice : undefined;
-      if (!f || !rule || !f.open) continue;
-      if (FIXTURES[f.kind]?.dungeon !== from) continue;
+      const def = f ? FIXTURES[f.kind] : undefined;
+      if (!f?.open || !(def?.sluice || def?.perVisit) || def.dungeon !== from) continue;
       f.open = false;
       delete f.until;
     }

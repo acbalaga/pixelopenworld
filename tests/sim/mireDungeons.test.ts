@@ -20,6 +20,7 @@ import { placeOn, roundOf, roundTicks } from '../../src/sim/rounds';
 import { stepWorld } from '../../src/sim/step';
 import { tapOpen } from '../../src/sim/taps';
 import { brewSystem } from '../../src/sim/systems/brew';
+import { dungeonSystem } from '../../src/sim/systems/dungeon';
 import { blocks } from '../../src/sim/systems/collision';
 import { courtMarkSystem } from '../../src/sim/systems/courtMark';
 import { DungeonBot, dungeonWorld } from '../support/dungeonBot';
@@ -310,6 +311,20 @@ describe('the Weir: one water level', () => {
       [0, -1, false],
     ] as const)
       expect(badWaterAt(b.s, o.x + dx, o.y + dy), `${dx},${dy}`).toBe(bad);
+  });
+
+  it('has high water again on the next visit', () => {
+    const b = at(WEIR_BUILT, 'w2', 10, 10);
+    open(b, 'wr_wheel');
+    const room = (to: string): void => {
+      clearEvents(b.s.events);
+      emit(b.s.events, { type: 'roomChanged', who: b.me, from: 'dungeon.the_weir.w2', to });
+      dungeonSystem(b.s);
+    };
+    room('dungeon.the_weir.w1');
+    expect(b.isOpen('wr_wheel')).toBe(true);
+    room('none');
+    expect(b.isOpen('wr_wheel')).toBe(false);
   });
 
   it('lets the culvert in to the loft for Delving 50 and one breath', () => {

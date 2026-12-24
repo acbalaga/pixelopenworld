@@ -185,7 +185,7 @@ Return secret: the lock-keeper's loft, reached only by the old culvert.
 
 ### As built (POW-M9-03 part A)
 
-The rooms, signs and ways without a fight follow the plan above. Fights were tuned with the fight simulator at tier 5 par: Old Proof has 4,600 Health, the Peat Judge 4,700, the Sexton 3,600 and the Grey Heron 9,000. The simulator only trades blows. It knows nothing of the taps, the mark, the lamps or the ripples, so face-on losses there (Heavy and Ember against the Heron, casters against the Sexton) are a prompt to use the room, to be judged at gate G10. What a room holds in motion (poured mixes, marks, rounds, water height) is not saved: leaving the dungeon resets it.
+The rooms, signs and ways without a fight follow the plan above. Fights were tuned with the fight simulator at tier 5 par: Old Proof has 4,600 Health, the Peat Judge 4,700, the Sexton 3,600 and the Grey Heron 9,000. The simulator only trades blows. It knows nothing of the taps, the mark, the lamps or the ripples, so face-on losses there (Heavy and Ember against the Heron, casters against the Sexton) are a prompt to use the room, to be judged at gate G10. Marks, rounds and clouds are not saved, and the Weir's water is high again on every visit. Taps, lamps and thrown levers stay as they were left.
 
 ### Field boss
 

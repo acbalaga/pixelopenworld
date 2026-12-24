@@ -256,8 +256,8 @@ const race = (name: string, w: number, h: number): FixtureDef => {
 };
 
 const PARTS: FixtureDef[] = [
-  // Turned, the wheel lets the water down. Turned back, it rises.
-  lever('wr_wheel'),
+  // Turned, the wheel lets the water down. Turned back, or once the dungeon is left, it rises.
+  lever('wr_wheel', { dungeon: ID, perVisit: true }),
   race('wr_race_1', 10, 2),
   race('wr_race_2', 14, 3),
   race('wr_race_3', 14, 3),

@@ -995,7 +995,7 @@ export const UI_STRINGS = {
     },
   },
   world: {
-    locked: 'It will not open yet.',
+    locked: 'Locked. It will not open yet.',
     unlocked: 'Unlocked.',
     chest: 'Opened.',
     roomReset: 'The blocks slide back to where they began.',
