@@ -89,6 +89,7 @@ const COIN_SINKS = [
   'claim',
   'homestead',
   'marketHold',
+  'lesson',
 ];
 const ITEM_SOURCES = [
   'start',

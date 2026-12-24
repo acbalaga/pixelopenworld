@@ -16,7 +16,7 @@ export const MAP_STRINGS = {
     town: 'Town',
     place: 'Place',
     stone: 'Waystone',
-    ask: 'A request names this place',
+    ask: 'Where a request goes next',
     note: 'Your note',
     rumor: 'Heard of, may sit a little off',
     spot: 'A spot on the map',
@@ -53,6 +53,14 @@ export const MAP_STRINGS = {
   places: 'Places',
   placesNone: 'Nothing marked yet. Walk, and the map draws itself.',
   requestMarks: 'Requests',
+  /** Marks for where a request goes next, when no named place says it (POW-M8-30). */
+  askNight: '{what}, after dark',
+  askDay: '{what}, by day',
+  askBelow: '{what}, down this way',
+  askWayIn: 'The way in',
+  askThere: 'The place asked for',
+  /** In place of the button when it is on another region's map. */
+  inRegion: 'This is in {region}.',
   highlightFor: 'Under way here: {titles}',
   heardHint: 'Marked from what you were told. The mark may sit a little off.',
   notes: 'Your notes',

@@ -898,6 +898,28 @@ body {
 .pow-talk-gifthead {
   margin: 0 0 0.4em;
 }
+/* A person's head and shoulders in the Chronicle (POW-M8-30), at whole pixels. */
+.pow-face {
+  flex: none;
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 16);
+  image-rendering: pixelated;
+}
+.pow-face-big {
+  width: calc(var(--px) * 32);
+  height: calc(var(--px) * 32);
+}
+/* A lesson on offer: the skill, its price at the right, and under both why there is none now. */
+.pow-lesson {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1em;
+  text-align: left;
+}
+.pow-lesson-why {
+  grid-column: 1 / -1;
+  font-size: 0.85em;
+}
 .pow-hearts {
   list-style: none;
   margin: 0 0 1em;
@@ -2164,19 +2186,37 @@ body {
   position: fixed;
   /* Its place comes from the lane layout: under the bars and status icons. */
   box-sizing: border-box;
+  margin: 0;
+  /* None above or below: the line after the last would show in it. */
+  padding: 0 0.6em;
+  font: inherit;
+  font-size: calc(0.8rem * var(--text-scale, 1));
+  line-height: 1.2;
+  text-align: left;
+  color: var(--ui-text);
+  background: rgba(47, 24, 38, 0.78);
+  border: 0;
+  border-left: 2px solid var(--ui-name);
+  border-radius: 0;
+  /* The layer over the game lets presses through to it; this line takes its own. */
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pow-pin-words {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  margin: 0;
-  /* None above or below: the line after the last would show in it. */
-  padding: 0 0.6em;
-  font-size: calc(0.8rem * var(--text-scale, 1));
-  line-height: 1.2;
-  color: var(--ui-text);
-  background: rgba(47, 24, 38, 0.78);
-  border-left: 2px solid var(--ui-name);
-  pointer-events: none;
+}
+/* A finger's reach: over the status icons above it, which take no press, not over the notices. */
+.pow-pin-line::after {
+  content: '';
+  position: absolute;
+  inset: -14px 0 -2px;
+}
+.pow-pin-line:focus-visible {
+  outline: 2px solid var(--ui-focus);
 }
 .pow-pin-ready {
   border-left-color: var(--ui-mark);

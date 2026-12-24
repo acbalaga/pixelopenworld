@@ -63,6 +63,17 @@ export const UI_STRINGS = {
       tinkering: 'Tinkering',
     } as Record<string, string>,
   },
+  /** The People page of the Chronicle (POW-M8-30). */
+  people: {
+    title: 'People you have met',
+    count: '{n} met',
+    now: 'Now at {place}',
+    shop: 'Keeps a shop',
+    partner: 'Shares your home',
+    ready: 'Waiting to hear from you',
+    asked: 'You are doing for them: {list}',
+    findOut: 'Talk to someone and they are listed here.',
+  },
   /** The Bestiary section of the Chronicle (M4-05). Entries open on a first kill or a first friend. */
   bestiary: {
     title: 'Bestiary',

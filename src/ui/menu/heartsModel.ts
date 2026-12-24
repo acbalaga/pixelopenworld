@@ -41,7 +41,9 @@ export function heartsView(state: SimState): HeartsView {
       name: findNpc(npc)?.name ?? npc,
       hearts,
       label: fill(H.hearts, { n: hearts }),
-      next: nextU ? fill(H.next, { n: nextU.at, line: nextU.line }) : H.all,
+      next: nextU
+        ? fill(nextU.at === 1 ? H.nextOne : H.next, { n: nextU.at, line: nextU.line })
+        : H.all,
       helpReady: helpReady(state, npc),
     });
   }

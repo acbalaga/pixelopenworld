@@ -88,8 +88,8 @@ export function plausibility(v: View): Reason[] {
 
   // XP per skill against the fastest every source can pay.
   for (const [id, earned] of Object.entries(ledger.xpEarned)) {
-    if (SKILLS[id] && earned > xpCeiling(id, seconds))
-      fail('XP_IMPLAUSIBLE', `${id} earned ${earned}, ceiling ${xpCeiling(id, seconds)}`);
+    const most = SKILLS[id] ? xpCeiling(id, seconds, ledger.coinSpent.lesson) : Infinity;
+    if (earned > most) fail('XP_IMPLAUSIBLE', `${id} earned ${earned}, ceiling ${most}`);
   }
 
   // Kills and crafts per second. Patrol's kills (M7-06), made offline too, have their own rule below.

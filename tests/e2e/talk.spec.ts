@@ -107,6 +107,25 @@ test('guard: accepting the request pins a progress line, and the text is clear t
   expect(problems.pageErrors).toEqual([]);
 });
 
+// POW-M8-30: "Trainers for skills with cap and at a cost". The production build, so the purse is empty.
+test('guard: teaches for coin, says the price, and says what is missing', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await talkTo(page, '50,45', 'KeyW');
+  const talk = page.locator('.pow-talk');
+  await talk.locator('[data-key="lessons"]').click();
+  const lesson = talk.locator('[data-key="lesson-skill.blades"]');
+  await expect(lesson).toContainText('Blades 0 to 1');
+  await expect(lesson).toContainText('30 coin');
+  await expect(lesson).toContainText('You need 30 coin.');
+  await expect(lesson).toBeDisabled();
+  await expectThumbSized(talk.locator('.pow-talk-actions button'));
+  await shot(page, 'talk-lessons');
+  await talk.locator('[data-key="lessons-back"]').click();
+  await expect(talk.getByRole('button', { name: 'I will handle it.' })).toBeVisible();
+  expect(problems.pageErrors).toEqual([]);
+  expect(problems.csp).toEqual([]);
+});
+
 test('pilgrim: two lines that read as chat messages', async ({ page }) => {
   await talkTo(page, '54,39', 'KeyD');
   const talk = page.locator('.pow-talk.pow-chat');

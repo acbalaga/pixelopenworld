@@ -4,6 +4,7 @@ export const HEART_STRINGS = {
   empty: 'Talk to someone and they will be listed here.',
   hearts: '{n} of 5 hearts',
   next: 'At {n} hearts: {line}',
+  nextOne: 'At 1 heart: {line}',
   all: 'Everything they have to give is yours.',
   helpReady: 'Help ready',
   partner: 'Sharing your home: {name}',

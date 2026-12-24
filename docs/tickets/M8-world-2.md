@@ -862,3 +862,32 @@ Out of scope: new sprites, combat numbers, prices, wages, the Social tab.
 Save: none. How a tab is arranged, and the place pointed to, are kept with the device's settings.
 
 Acceptance: a test for each fault. Tidy neither makes, loses nor changes an item, and each loadout still finds its weapon. "Wear best" never swaps the kind of weapon in hand. No two names on the map overlap. Every button is at least 44px. `npm run verify` passes.
+
+### POW-M8-30 Playtest of Dec 24: full crews, people met, the guard, lessons, Show on map
+
+Size: L Depends: POW-M4-08, POW-M6-09, POW-M8-10, POW-M8-29 (owner playtest 2026-12-23 22:39 UTC: "6 rats need to be defeated, only two spawn, we might need to add more", "add a chronicle list for the NPCs met", "the NPC near the training dummy should be moved near the fence entrance", "Trainers for skills with cap and at a cost", "'Show on map' for quest markers") Status: READY
+Refs: design/02 (Dungeons, Secrets and discovery), design/03 (Mastery ranks and Trials), design/09 (HUD, The Menu), `src/sim/systems/spawner.ts`, `src/sim/trainers.ts`, `src/ui/menu/questMarks.ts`, `src/ui/menu/peopleModel.ts`
+
+Goal: each request can be finished in the place it points to, and the player can find who and what it needs.
+
+Faults found first:
+
+- A dungeon pack that comes back daily sent its creatures one at a time, 20 seconds apart. Beating the first left the pack empty, and an empty pack counts as cleared until dawn. So the Inn Cellar gave two rats of six. Every pack in Dawnmeadow's dungeons did the same.
+- "What Came Down the Pass" asks for a Rimeback, and no Rimeback stood anywhere in Ironvale.
+- Show on map appeared on 39 of 168 requests.
+- Loading a save dropped the hearts of anyone whose region was not loaded at that moment.
+
+Scope:
+
+- A daily pack arrives whole, and none of it comes back until the next dawn.
+- A Rimeback on Ironvale's high pass, one a day.
+- Guard Orla stands inside the opening of the yard's fence, clear of the training dummy.
+- Chronicle, People: everyone the player has met, by region, with portrait, work and hearts. A page for each: where they are now, their shop, what they teach, their requests, what the next heart gives, Show on map. It reads what saves already keep, so a character from before this ticket has a list at once. Nobody is listed or counted before they are met.
+- Lessons: whoever sets a skill's Trials teaches that skill for coin, one point a lesson, and never past a Trial that has not been passed (owner decision 2026-12-23: "Stop at each Trial"). At the last point before one, the lesson fills the bar and the Trial gives the point. Prices and the highest point taught are in `src/content/balance/trainers.ts`.
+- Show on map on every request, Trial and person met. For a hunt it is the ground nearest the asker where the creature is met, uncovered or not, and the fog stays as it is. When the thing itself is meant to be searched for, it is the person who asked. A tap on the pinned request shows the way on the map, or opens its page when there is none to show here.
+
+Out of scope: teachers who are not Trial givers, a place for Saltreach's Kelp Lurker, other changes to creature numbers.
+
+Save: none. Lesson coin is a new kind of spending in the ledger, and the integrity check allows exactly the experience that coin can buy.
+
+Acceptance: a test that a daily pack is whole at dawn and stays beaten that day. A test that every defeat request has enough of its creature in the world. A test that every request has a mark or says why not. A lesson never passes a Trial, never gives more experience than it charges for, and leaves an honest save intact. `npm run verify` passes.

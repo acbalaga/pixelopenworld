@@ -12,7 +12,12 @@ import { Grid, Protect } from './grid';
 import { layRailTiles, validateRails } from './rails';
 import { reachableBlocks } from './reach';
 import { parseRegionSpec } from './schema';
-import { checkRoamerRoutes, checkSpawnClearance, placeZoneSpawners } from './zones';
+import {
+  checkRoamerRoutes,
+  checkSpawnClearance,
+  creatureGrounds,
+  placeZoneSpawners,
+} from './zones';
 
 export type StampLibrary = Readonly<Record<string, StampV2>>;
 /** Baked files by path under `baked/world/`. */
@@ -220,6 +225,7 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
     wakePoints: spec.wakePoints,
     waystones: spec.waystones,
     zones: spec.zones,
+    grounds: creatureGrounds(spec, g),
   };
   out.set(`${dir}manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
   return out;

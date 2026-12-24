@@ -81,3 +81,10 @@ export const HOMESTEAD_PLACE: MapPlace & { region: string } = {
   y: HOMESTEAD.site.y + HOMESTEAD.site.h / 2,
   r: HOMESTEAD.site.w / 2,
 };
+
+/** The town each request board stands in, for the map mark of a job it posted (POW-M8-30). */
+export const REQUEST_BOARD_PLACES: Readonly<Record<string, { region: string; place: string }>> = {
+  'board.square': { region: 'dawnmeadow', place: 'hearthford' },
+  'board.mossgate': { region: 'whisperwood', place: 'mossgate' },
+  'board.port_brine': { region: 'saltreach', place: 'port_brine' },
+};

@@ -210,6 +210,7 @@ export const REGIONS: readonly RegionDef[] = [
       spawners: [
         // Cinderwing, the field boss on its daily route, and the depot's Tunnel Rats (POW-M8-08).
         'spawner.cinderwing',
+        'spawner.rimeback',
         'spawner.iv_depot_rats',
         // The rooms and bosses of Number Nine and the Switchyard (POW-M8-08 part B1).
         ...IV_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),

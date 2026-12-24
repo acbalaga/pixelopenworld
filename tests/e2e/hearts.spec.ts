@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { shot, watchProblems } from './helpers';
 
-// POW-M6-09: a heart event at two hearts, a gift, and the Hearts page in the Chronicle. Dev server.
+// POW-M6-09: a heart event at two hearts, a gift, and the People page in the Chronicle. Dev server.
 // Phone portrait.
 test.use({ baseURL: 'http://127.0.0.1:5173', viewport: { width: 360, height: 800 } });
 test.setTimeout(120_000);
 
 type Pow = { stageHearts(): void };
 
-test('Brin at two hearts tells a scene, takes a gift, and the Hearts page lists everyone', async ({
+test('Brin at two hearts tells a scene, takes a gift, and the People page lists who was met', async ({
   page,
 }) => {
   const problems = await watchProblems(page);
@@ -36,9 +36,16 @@ test('Brin at two hearts tells a scene, takes a gift, and the Hearts page lists 
   await page.keyboard.press('Escape');
   await page.locator('[data-tab="chronicle"]').click();
   await page.locator('[data-key="page-people"]').click();
-  await expect(page.locator('.pow-hearts')).toContainText('At 3 hearts');
-  await page.locator('.pow-hearts').scrollIntoViewIfNeeded();
+  // Only people the player has met (POW-M8-30): Brin, and nobody whose hearts were only staged.
+  await expect(page.locator('[data-key^="person-"]')).toHaveCount(1);
   await shot(page, 'm6-09-hearts-page');
+  // Their page: what the next heart gives, and the way there.
+  await page.locator('[data-key="person-npc.shopkeeper"]').click();
+  const sheet = page.locator('.pow-menu .pow-part-sheet');
+  await expect(sheet).toContainText('Brin');
+  await expect(sheet).toContainText('At 3 hearts');
+  await expect(sheet).toContainText('Keeps a shop');
+  await shot(page, 'm8-30-person-sheet');
   expect(problems.pageErrors).toEqual([]);
   expect(problems.console).toEqual([]);
 });

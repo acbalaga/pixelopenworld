@@ -154,6 +154,8 @@ export type Command =
       days?: number;
     }
   /** Friendship (M6-09): give a bag item as a gift, claim a person's help, empty the partner's basket. */
+  /** Pays a person for one lesson in a skill they teach (POW-M8-30). */
+  | { type: 'lesson'; npc: string; skill: string }
   | { type: 'heart'; op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number }
   /** The homestead (M6-08): build a structure at a tile, or raise one a tier. A workshop names its station. */
   | {
@@ -573,6 +575,12 @@ export function validateCommand(raw: unknown): Validated {
       }
       return { ok: true, command: out as unknown as Command };
     }
+    case 'lesson':
+      if (typeof r.npc !== 'string' || !/^npc\.[a-z0-9_]{1,56}$/.test(r.npc))
+        return { ok: false, reason: 'bad person' };
+      if (typeof r.skill !== 'string' || !/^skill\.[a-z0-9_]{1,54}$/.test(r.skill))
+        return { ok: false, reason: 'bad skill' };
+      return { ok: true, command: { type: 'lesson', npc: r.npc, skill: r.skill } };
     case 'heart': {
       const ops = ['gift', 'help', 'basket'];
       if (typeof r.op !== 'string' || !ops.includes(r.op))

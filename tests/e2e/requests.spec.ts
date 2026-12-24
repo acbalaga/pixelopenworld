@@ -105,5 +105,9 @@ test('an authored request: accepted from Orla, shown in her words, pinned as her
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.locator('.pow-pin-line')).toContainText('Mosslings are chewing up');
+  // A press on it opens the way there, or the request's own page (POW-M8-30).
+  await page.locator('.pow-pin-line').click();
+  await expect(page.locator('.pow-menu')).toBeVisible();
+  await shot(page, 'requests-pin-pressed');
   expect(problems.pageErrors).toEqual([]);
 });

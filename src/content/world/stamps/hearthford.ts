@@ -137,7 +137,8 @@ function hearthford(): StampV2 {
   b.place('spawner.training_dummy', 8, 35);
   b.object(4, 33, 'tile.crate');
   b.object(5, 33, 'tile.crate');
-  b.place('npc.guard', 13, 32);
+  // Orla stands just inside the opening, well clear of the dummy, so a press reaches her (POW-M8-30).
+  b.place('npc.guard', 12, 33);
 
   // The inn: a facade, and behind it the common room, a timber building with a planked floor and a
   // three tile doorway on its north wall. The bed is upstairs (the stair house, below); the chest,

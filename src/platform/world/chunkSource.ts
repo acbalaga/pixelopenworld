@@ -30,6 +30,8 @@ export interface RegionManifest {
   roadCells?: string;
   /** Off-screen landmarks show as markers at the screen edge (POW-M8-02 part B). */
   landmarkMarkers?: boolean;
+  /** Where each creature is met above ground, as `x,y[d|n];...` (POW-M8-30). */
+  grounds?: Record<string, string>;
 }
 
 const dec = new TextDecoder();

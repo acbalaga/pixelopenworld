@@ -29,6 +29,7 @@ import { SKILLS } from '../../content/skills';
 import { MANUALS } from '../../content/items/manuals';
 import { STATUS_BALANCE } from '../../content/balance/status';
 import { xpToNext } from '../../sim/skills';
+import { LESSON_COIN_MIN } from '../../sim/trainers';
 import type { XpSource } from '../../content/skills/types';
 
 /** Sim ticks per second. */
@@ -234,12 +235,13 @@ function studyAllowance(skill: string): number {
 /**
  * The most XP a skill can have earned in `seconds` of play: every source firing at its fastest
  * rate for the whole time at the top challenge pay, plus every first-time lump, plus a known
- * manual's study for each copy, plus slack.
+ * manual's study for each copy, plus what the coin paid to trainers could have bought at their
+ * lowest rate (POW-M8-30), plus slack.
  */
-export function xpCeiling(skill: string, seconds: number): number {
+export function xpCeiling(skill: string, seconds: number, lessonCoin = 0): number {
   const def = SKILLS[skill];
   if (!def) return 0;
-  let total = XP_SLACK + studyAllowance(skill);
+  let total = XP_SLACK + studyAllowance(skill) + (lessonCoin * 100) / LESSON_COIN_MIN;
   for (const s of def.sources) {
     total += perEvent(s) * rateOf(s.on) * seconds;
     total +=

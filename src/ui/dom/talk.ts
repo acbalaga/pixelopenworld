@@ -18,6 +18,10 @@ import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { holds, startNode } from '../../sim/journal';
 import { HEART_STRINGS as H } from '../../content/strings/hearts';
+import { TRAINER_STRINGS as L } from '../../content/strings/trainers';
+import { SKILLS } from '../../content/skills';
+import { lessonOf, taughtBy } from '../../sim/trainers';
+import { lessonWhy } from '../menu/lessonModel';
 import { friendKey } from '../../content/people/friendship';
 import { heartsOf, helpOf, helpReady } from '../../sim/friendship';
 import { addressOf } from '../../sim/systems/deeds';
@@ -73,6 +77,7 @@ export class TalkSheet {
   private shop: ShopPanel | null = null;
   private ready = false;
   private giftOpen = false;
+  private lessonsOpen = false;
   private nodeId = '';
   private storageOpen = false;
   private restOpen = false;
@@ -161,12 +166,14 @@ export class TalkSheet {
       gift.type = 'button';
       gift.addEventListener('click', () => {
         this.giftOpen = !this.giftOpen;
+        this.lessonsOpen = false;
         this.drawActions();
       });
       put(head, gift);
     }
     put(head, close);
     this.giftOpen = false;
+    this.lessonsOpen = false;
     this.log = el('div', 'pow-talk-log');
     this.log.setAttribute('role', 'log');
     this.log.setAttribute('aria-label', S.talk.log);
@@ -219,6 +226,7 @@ export class TalkSheet {
     if (hearts && findPerson(this.npc))
       hearts.textContent = H.headHearts.replace('{n}', String(heartsOf(state, this.npc)));
     if (this.giftOpen) return this.drawGifts();
+    if (this.lessonsOpen) return this.drawLessons();
     this.actions.textContent = '';
     const choices = (node.choices ?? [])
       .map((c, i) => ({ c, i }))
@@ -240,6 +248,17 @@ export class TalkSheet {
       const b = el('button', 'pow-button pow-choice', next ? S.talk.continue : S.talk.done);
       b.type = 'button';
       b.addEventListener('click', () => (next ? this.show(next) : this.close()));
+      this.actions.appendChild(b);
+    }
+    // Lessons from whoever sets a skill's Trials (POW-M8-30).
+    if (taughtBy(this.npc).length > 0) {
+      const b = el('button', 'pow-button', L.open);
+      b.type = 'button';
+      b.dataset.key = 'lessons';
+      b.addEventListener('click', () => {
+        this.lessonsOpen = true;
+        this.drawActions();
+      });
       this.actions.appendChild(b);
     }
     // At five hearts a person's help, once its period has passed (the smith mends at the shop instead).
@@ -284,6 +303,64 @@ export class TalkSheet {
     this.actions.appendChild(back);
   }
 
+  /** What this person teaches for coin: a button a skill, or why there is no lesson in it now. */
+  private drawLessons(): void {
+    const box = this.actions;
+    if (!box) return;
+    const { state, who } = this.deps.read();
+    const name = findNpc(this.npc)?.name ?? '';
+    box.textContent = '';
+    box.appendChild(el('p', 'pow-talk-gifthead', fill(L.title, { name })));
+    const coin = state.entities.comps.avatar[who]?.coin ?? 0;
+    box.appendChild(el('p', 'pow-hint', `${L.hint} ${fill(L.purse, { n: coin })}`));
+    for (const { skill } of taughtBy(this.npc)) {
+      const l = lessonOf(state, who, this.npc, skill);
+      if (!l) continue;
+      const at = { skill: SKILLS[skill]?.name ?? '', from: l.points, to: l.points + 1 };
+      const why = lessonWhy(l, this.npc);
+      const b = el('button', 'pow-button pow-choice pow-lesson');
+      b.type = 'button';
+      b.dataset.key = `lesson-${skill}`;
+      b.disabled = l.block !== null;
+      const what =
+        l.block === 'cap' || l.block === 'trial'
+          ? `${at.skill} ${at.from}`
+          : fill(l.trial === null ? L.row : L.rowLast, at);
+      put(b, el('span', 'pow-lesson-name', what));
+      if (l.price > 0) put(b, el('span', 'pow-lesson-price', fill(L.price, { n: l.price })));
+      if (why) put(b, el('span', 'pow-lesson-why', why));
+      b.addEventListener('click', () => {
+        b.disabled = true;
+        this.deps.send({ type: 'lesson', npc: this.npc, skill });
+      });
+      box.appendChild(b);
+    }
+    const back = el('button', 'pow-button', L.back);
+    back.type = 'button';
+    back.dataset.key = 'lessons-back';
+    back.addEventListener('click', () => {
+      this.lessonsOpen = false;
+      this.drawActions();
+    });
+    box.appendChild(back);
+  }
+
+  /** A lesson was given: say what came of it, and show the next one with its price. */
+  private onLesson(skill: string): void {
+    const { state, who } = this.deps.read();
+    const l = lessonOf(state, who, this.npc, skill);
+    const name = SKILLS[skill]?.name ?? '';
+    this.note(
+      l?.block === 'trial'
+        ? fill(L.doneReady, { skill: name })
+        : fill(L.done, { skill: name, n: l?.points ?? 0 }),
+    );
+    this.drawActions();
+    // Focus stays on the skill, so the next lesson is one more press.
+    const next = this.actions?.querySelector<HTMLButtonElement>(`[data-key="lesson-${skill}"]`);
+    if (next && !next.disabled) next.focus();
+  }
+
   /** A line in the log that is not the person speaking: what the hearts did. */
   private note(text: string): void {
     if (!this.log) return;
@@ -317,6 +394,7 @@ export class TalkSheet {
   /** Reacts to sim events: opens the shop, and reports what happened there. */
   onEvent(e: SimEvent): void {
     if (this.sheet) this.onHeartEvent(e);
+    if (e.type === 'lessonTaken' && this.sheet && e.npc === this.npc) this.onLesson(e.skill);
     if (e.type === 'talkStarted') this.openTalk(e.npc);
     else if (e.type === 'shopOpened') this.openShop(e.shop);
     else if (e.type === 'storageOpened') this.openStorage();

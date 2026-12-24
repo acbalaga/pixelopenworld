@@ -152,10 +152,10 @@ describe('request marks', () => {
     expect(mapView(s, me, ctx).marks).toEqual([]);
   });
 
-  it('a request that names no place marks nothing', () => {
+  it('a request that names no place marks where its next step is (POW-M8-30)', () => {
     const { s, me } = game();
     accept(s, me, 'request.bread_road');
-    expect(mapView(s, me, ctx).marks).toEqual([]);
+    expect(mapView(s, me, ctx).marks).toMatchObject([{ placeId: 'npc.cook', name: 'Hesper' }]);
   });
 
   it('a mark appears on accept and goes on finish or drop', () => {

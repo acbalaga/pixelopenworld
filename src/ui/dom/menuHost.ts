@@ -1,9 +1,13 @@
-import type { detailSheet } from './parts';
+import { MAP_STRINGS } from '../../content/strings/map';
+import { UI_STRINGS } from '../../content/strings/ui';
+import type { detailSheet, SheetAction } from './parts';
 import type { MenuDeps } from './menu';
+import type { MapContext } from '../menu/mapModel';
+import type { Found, Goal } from '../menu/questMarks';
 
 /** What a detail sheet is about. One sheet at a time, one level below a tab (design/09). */
 export type SheetKind =
-  'skill' | 'item' | 'request' | 'trial' | 'gear' | 'button' | 'ask' | 'recipe';
+  'skill' | 'item' | 'request' | 'trial' | 'gear' | 'button' | 'ask' | 'recipe' | 'person';
 
 /** A sheet as a tab builds it: what it shows, and a string that changes when that does. */
 export interface SheetSpec {
@@ -30,10 +34,10 @@ export interface MenuHost {
   closeSheet: () => void;
   /** The open sheet's kind and id, or null. */
   sheet: () => { kind: SheetKind; id: string } | null;
-  /** The marked place a request under way names, by the request's title, or null. */
-  placeOf: (title: string) => string | null;
-  /** Opens the Map tab on a named place. */
-  showOnMap: (place: string) => void;
+  /** Where something is: on this region's map, in another region, or null when it has no place. */
+  where: (find: (at: MapContext) => Found | null) => Found | null;
+  /** Opens the Map tab on a place. */
+  showOnMap: (goal: Goal) => void;
 }
 
 /** A plain button with a key, for tests and for keeping focus over a redraw. */
@@ -75,4 +79,21 @@ export function chips<T extends string>(o: {
     box.appendChild(b);
   }
   return box;
+}
+
+/** "Show on map" for a thing with a place, or the line that names its region, or neither. */
+export function whereParts(
+  h: MenuHost,
+  found: Found | null,
+  key: string,
+): { action: SheetAction[]; line: string } {
+  if (!found) return { action: [], line: '' };
+  if ('region' in found)
+    return { action: [], line: MAP_STRINGS.inRegion.replace('{region}', found.region) };
+  const goal = found.goals[0];
+  if (!goal) return { action: [], line: '' };
+  return {
+    action: [{ label: UI_STRINGS.journal.showOnMap, key, onClick: () => h.showOnMap(goal) }],
+    line: '',
+  };
 }

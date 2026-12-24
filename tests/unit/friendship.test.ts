@@ -285,7 +285,7 @@ describe('heart events and deed lines', () => {
     const row = heartsView(s).rows[0]!;
     expect(row.name).toBe(NPCS['npc.hermit']!.name);
     expect(row.hearts).toBe(0);
-    expect(row.next).toContain('1 hearts');
+    expect(row.next).toContain('At 1 heart: ');
     addPoints(s, me, 'npc.hermit', F.heartAt[4]!);
     expect(heartsView(s).rows[0]!.next).not.toContain('At ');
   });

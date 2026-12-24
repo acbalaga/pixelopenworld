@@ -270,7 +270,8 @@ describe('the shallows bake', () => {
   const BEFORE: Record<string, string> = {
     // Both taken again when POW-M8-10 part A placed the crossings at the route ends: the chunks
     // that hold them (Dawnmeadow 0-4 and 11-7, Whisperwood 10-3, 11-4 and 11-6) and nothing else.
-    dawnmeadow: 'b6e1a2ec6e2abaa944d8342238c1f639e52b42920f051c4473cb75d6d6a910a7',
+    // Dawnmeadow's once more when Orla moved to the yard's opening (POW-M8-30): chunk 5-6.
+    dawnmeadow: '5cab204ed118138516ee03e92d731dcffe850f3886443a0c088c2168a637989c',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     whisperwood: 'f30770e0b6e0b20549784648854d28b915f9a9dc3ec381af203114eaaaa1a36a',

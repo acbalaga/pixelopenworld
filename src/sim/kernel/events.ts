@@ -370,6 +370,8 @@ export type SimEvent =
   | { type: 'heartsUp'; who: number; npc: string; hearts: number }
   | { type: 'friendUnlock'; who: number; npc: string; at: number }
   | { type: 'friendDenied'; who: number; npc: string; reason: string }
+  /** A trainer's lesson was paid for and given (POW-M8-30). */
+  | { type: 'lessonTaken'; who: number; npc: string; skill: string; price: number }
   | { type: 'helpGiven'; who: number; npc: string }
   | { type: 'partnerChanged'; who: number; npc: string; partner: boolean }
   | { type: 'partnerRoutine'; npc: string; days: number }

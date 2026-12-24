@@ -14,6 +14,8 @@ import { companionsView } from '../menu/companionsModel';
 import { fairView, songsView } from '../menu/fairModel';
 import { fishView } from '../menu/fishModel';
 import { heartsView } from '../menu/heartsModel';
+import { peopleView, personSheetView } from '../menu/peopleModel';
+import { personGoal, requestGoal, trialGoal } from '../menu/questMarks';
 import { homesteadView } from '../menu/homesteadModel';
 import {
   finished,
@@ -25,11 +27,12 @@ import {
 } from '../menu/journalModel';
 import { dateLine, type TrialLogRow } from '../menu/model';
 import { chronicleLines } from '../menu/singularModel';
-import { chips, type MenuHost, type SheetSpec } from './menuHost';
+import { button, chips, whereParts, type MenuHost, type SheetSpec } from './menuHost';
 import { el, emptyState, header, pickOne, put, row, section, type SheetAction } from './parts';
 import { setView, viewOf } from './views';
 
 const J = S.journal;
+const P = S.people;
 
 type Page = keyof typeof J.pages;
 const PAGES = Object.keys(J.pages) as Page[];
@@ -57,7 +60,9 @@ export class ChronicleTab {
         now.requests.length + now.trials.length || done.requests.length + done.trials.length,
       recipes: knownRecipes(state, who).reduce((n, g) => n + g.rows.length, 0),
       creatures: bestiaryView(state, who).rows.length + fishView(state).rows.length,
-      people: heartsView(state).rows.length + companionsView(state).rows.length,
+      people:
+        peopleView(state, who).reduce((n, g) => n + g.rows.length, 0) +
+        companionsView(state).rows.length,
       home: homesteadView(state, who).show ? homesteadView(state, who).built.length || 1 : 0,
       fair:
         Number(fairView(state, who).show) +
@@ -76,7 +81,9 @@ export class ChronicleTab {
       chronicleLines(state, who),
       bestiaryView(state, who),
       fishView(state),
-      heartsView(state),
+      peopleView(state, who),
+      heartsView(state).basket,
+      heartsView(state).partner,
       companionsView(state),
       homesteadView(state, who),
       fairView(state, who),
@@ -137,7 +144,17 @@ export class ChronicleTab {
         put(box, el('h3', 'pow-group-title', J.underWay), ...going.map((r) => this.requestRow(r)));
       if (now.trials.length > 0) {
         const ul = el('ul', 'pow-skills');
-        for (const t of now.trials) ul.appendChild(trialRow(t));
+        for (const t of now.trials) {
+          const w = whereParts(
+            h,
+            h.where((at) => trialGoal(state, t.id, at)),
+            `where-${t.id}`,
+          );
+          const li = trialRow(t);
+          for (const a of w.action) put(li, button(a.label, a.key, a.onClick!));
+          if (w.line) put(li, el('p', 'pow-hint', w.line));
+          ul.appendChild(li);
+        }
         put(box, el('h3', 'pow-group-title', J.trials), ul);
       }
       put(body, box);
@@ -219,7 +236,13 @@ export class ChronicleTab {
       extra.push(el('p', 'pow-piece-versus', fill(J.handTo, { who: r.giver })));
     extra.push(el('p', 'pow-hint', r.reward));
     if (r.drop !== 'no' && r.drop !== 'yes') extra.push(el('p', 'pow-hint', r.drop));
-    const place = h.placeOf(r.title);
+    const rec = state.entities.comps.journal[who]?.requests[id];
+    const w = whereParts(
+      h,
+      rec ? h.where((at) => requestGoal(state, id, rec, at)) : null,
+      `where-${id}`,
+    );
+    if (w.line) extra.push(el('p', 'pow-hint', w.line));
     const actions: SheetAction[] = [];
     const armed = this.armed === r.id;
     if (r.drop === 'yes')
@@ -232,12 +255,7 @@ export class ChronicleTab {
           h.redraw();
         },
       });
-    if (place)
-      actions.push({
-        label: J.showOnMap,
-        key: `where-${r.id}`,
-        onClick: () => h.showOnMap(place),
-      });
+    actions.push(...w.action);
     actions.push({
       label: (r.pinned ? RS['request.log.unpin'] : RS['request.log.pin']) as string,
       key: `pin-${r.id}`,
@@ -245,7 +263,7 @@ export class ChronicleTab {
       onClick: () => h.deps.send({ type: 'pinRequest', id: r.pinned ? null : r.id }),
     });
     return {
-      sig: JSON.stringify([r, armed, place]),
+      sig: JSON.stringify([r, armed, w]),
       parts: { title: r.title, lines: [r.giver], extra, actions },
     };
   }
@@ -365,36 +383,65 @@ export class ChronicleTab {
 
   // ---- People and companions ----
 
+  /** A person's head and shoulders, or null where the game gives no picture. */
+  private portrait(npc: string, big = false): HTMLElement | null {
+    const draw = this.h.deps.drawPortrait;
+    if (!draw) return null;
+    const c = el('canvas', big ? 'pow-face pow-face-big' : 'pow-face');
+    c.width = 16;
+    c.height = 16;
+    c.setAttribute('aria-hidden', 'true');
+    draw(c, npc);
+    return c;
+  }
+
+  /** One person met: who they are, where they are now, what they do for the player, and the way there. */
+  personSheet(npc: string): SheetSpec | null {
+    const h = this.h;
+    const { state, who } = h.deps.read();
+    const v = personSheetView(state, who, npc);
+    if (!v) return null;
+    const w = whereParts(
+      h,
+      h.where((at) => personGoal(state, npc, at.region)),
+      `where-${npc}`,
+    );
+    return {
+      sig: JSON.stringify([v, w]),
+      parts: {
+        title: v.name,
+        icon: this.portrait(npc, true),
+        desc: v.role,
+        lines: v.lines,
+        extra: [
+          v.requests.length > 0
+            ? el('p', 'pow-piece-versus', fill(P.asked, { list: v.requests.join(', ') }))
+            : null,
+          v.next ? el('p', 'pow-hint', v.next) : null,
+          w.line ? el('p', 'pow-hint', w.line) : null,
+        ],
+        actions: w.action,
+      },
+    };
+  }
+
   private people(body: HTMLElement): void {
     const h = this.h;
-    const { state } = h.deps.read();
+    const { state, who } = h.deps.read();
     const hv = heartsView(state);
-    if (hv.rows.length > 0) {
-      const ul = el('ul', 'pow-hearts');
-      for (const r of hv.rows) {
-        const li = el('li', 'pow-hearts-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', r.name),
-          el(
-            'span',
-            'pow-hearts-count',
-            r.helpReady ? `${r.label}. ${HEART_STRINGS.helpReady}` : r.label,
-          ),
-          el('span', 'pow-hearts-next', r.next),
-        );
-        put(ul, li);
-      }
-      const info = el(
-        'p',
-        'pow-bestiary-count',
-        hv.partner ? HEART_STRINGS.partner.replace('{name}', hv.partner) : HEART_STRINGS.noPartner,
+    const groups = peopleView(state, who);
+    const met = groups.reduce((n, g) => n + g.rows.length, 0);
+    if (met > 0) {
+      put(
+        body,
+        header(P.title),
+        el(
+          'p',
+          'pow-bestiary-count',
+          `${fill(P.count, { n: met })}. ${hv.partner ? HEART_STRINGS.partner.replace('{name}', hv.partner) : HEART_STRINGS.noPartner}`,
+        ),
       );
-      put(body, header(HEART_STRINGS.title), info, ul);
-      if (hv.basket > 0 && hv.partner) {
-        const b = el('button', 'pow-button', HEART_STRINGS.collect);
-        b.type = 'button';
-        b.addEventListener('click', () => h.deps.send({ type: 'heart', op: 'basket' }));
+      if (hv.basket > 0 && hv.partner)
         put(
           body,
           el(
@@ -402,8 +449,25 @@ export class ChronicleTab {
             'pow-bestiary-count',
             HEART_STRINGS.basket.replace('{name}', hv.partner).replace('{n}', String(hv.basket)),
           ),
-          b,
+          button(HEART_STRINGS.collect, 'basket', () =>
+            h.deps.send({ type: 'heart', op: 'basket' }),
+          ),
         );
+      for (const g of groups) {
+        if (groups.length > 1) put(body, el('h3', 'pow-group-title', g.label));
+        for (const r of g.rows)
+          put(
+            body,
+            row({
+              key: `person-${r.npc}`,
+              name: r.name,
+              ...(r.role ? { sub: r.role } : {}),
+              state: r.state,
+              badge: r.badge,
+              icon: this.portrait(r.npc),
+              onOpen: () => h.openSheet('person', r.npc, `person-${r.npc}`),
+            }),
+          );
       }
     }
     const cv = companionsView(state);

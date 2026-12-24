@@ -360,12 +360,13 @@ export function boardReady(state: SimState, who: EntityId, boardId: string): str
 
 /**
  * The line the HUD shows: the asker's own words for the pinned request, or for the first one
- * under way when none is pinned. Null when nothing is under way. Never a place or a direction.
+ * under way when none is pinned, and its id, for the press that opens it. Null when nothing is
+ * under way. Never a place or a direction.
  */
 export function pinnedLine(
   state: SimState,
   who: EntityId,
-): { text: string; ready: boolean } | null {
+): { id: string; text: string; ready: boolean } | null {
   const j = getComp(state.entities, who, 'journal');
   if (!j) return null;
   const open = Object.entries(j.requests).filter(([, r]) => r.state !== 'done');
@@ -375,5 +376,5 @@ export function pinnedLine(
   const def = findRequest(id) ?? rec.gen;
   if (!def) return null;
   const vars = def.vars ?? {};
-  return { text: fill(T[def.askKey] ?? def.askKey, vars), ready: rec.state === 'ready' };
+  return { id, text: fill(T[def.askKey] ?? def.askKey, vars), ready: rec.state === 'ready' };
 }

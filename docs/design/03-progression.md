@@ -73,6 +73,8 @@ The full source of every band 0 and band 15 technique is in [11-skill-table](11-
 
 Crossing 15, 30, 50, 75, and 100 requires a **Trial**: a short, authored, manual test for that skill given by a specific person or place in the world. A smith asks for a blade of a given quality. A river spirit wants a fish caught at night in rain. Skill XP is banked at the threshold until the Trial is passed. Trials cannot be automated. This keeps every rank a moment the player remembers.
 
+**Lessons (POW-M8-30).** Whoever sets a skill's Trials also teaches it for coin, one point a lesson, up to the highest Trial they set. A lesson never passes a Trial (owner, 2026-12-23: "Stop at each Trial"). At the last point before one it fills the bar, and the Trial gives the point. The coin takes longer to earn than the points would, so a lesson is for a skill the player would rather not practice, not a faster road.
+
 ### Techniques
 
 Each skill grants techniques at ranks, each through a source (see Awakening and sources). Arms and Magic techniques are active combat abilities slotted into the four action slots. Gathering and Crafting techniques are passives and minigame aids. Social and Exploration techniques are a mix (Stealth has actives, Cartography has passives).

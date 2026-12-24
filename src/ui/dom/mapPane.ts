@@ -31,6 +31,7 @@ import {
 } from '../menu/mapModel';
 import { MINE_STRINGS } from '../../content/strings/mines';
 import { mapMask, type MineSheet } from '../menu/mineSheet';
+import type { Goal } from '../menu/questMarks';
 import { el, put } from './parts/dom';
 import { emptyState } from './parts/emptyState';
 import { NOTE_TAGS, type TagGlyph } from '../../content/world/mapTags';
@@ -101,8 +102,8 @@ export class MapPane {
   private readonly tagTitle: HTMLElement;
   /** Everything marked, nearest first. */
   private tags: MapTag[] = [];
-  /** What the card is about: a mark, by key, or a bare spot, in tiles. */
-  private picked: { key: string } | { x: number; y: number } | null = null;
+  /** What the card is about: a mark, by key, or a spot, in tiles, with a name if it has one. */
+  private picked: { key: string } | { x: number; y: number; name?: string } | null = null;
   private pickedPlace: Highlight | null = null;
   private pressed: { x: number; y: number; moved: boolean } | null = null;
   private readonly input: HTMLInputElement;
@@ -425,13 +426,16 @@ export class MapPane {
     this.draw();
   }
 
-  /** Centers on a named place and opens its card, for a request that names it. */
-  showPlace(place: string): void {
+  /** Centers on a place and opens its card: its mark if it has one, or the bare spot by name. */
+  showPlace(g: Goal): void {
     this.update();
-    const t = this.tags.find((x) => x.key.endsWith(`.${place}`) && x.kind !== 'stone');
-    if (!t) return;
+    const t = this.tags.find((x) => x.key.endsWith(`.${g.placeId}`) && x.kind !== 'stone');
     this.picked = null;
-    this.pick({ key: t.key }, true);
+    if (t) this.pick({ key: t.key }, true);
+    else {
+      this.centerOn(g, false);
+      this.pick({ x: g.x, y: g.y, name: g.name });
+    }
   }
 
   private pickedTag(): MapTag | null {
@@ -466,7 +470,7 @@ export class MapPane {
       return;
     }
     const at = tag ?? spot!;
-    const name = tag?.name ?? S.spot;
+    const name = tag?.name ?? spot?.name ?? S.spot;
     const box = el('section', 'pow-map-picked');
     const close = button('x', 'map-card-close', () => this.pick(null), 'pow-button pow-map-del');
     close.setAttribute('aria-label', S.close);
@@ -477,7 +481,7 @@ export class MapPane {
         put(
           el('div', 'pow-map-picked-text'),
           el('h4', 'pow-map-highlight', name),
-          el('p', 'pow-hint', S.kindOne[tag?.kind ?? 'spot']),
+          spot?.name ? null : el('p', 'pow-hint', S.kindOne[tag?.kind ?? 'spot']),
           el('p', 'pow-hint', awayTo(v.player, at).text),
         ),
         close,

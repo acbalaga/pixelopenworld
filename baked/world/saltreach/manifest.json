@@ -2951,5 +2951,26 @@
         }
       ]
     }
-  ]
+  ],
+  "grounds": {
+    "creature.barnacle_brute": "79,39d;89,56d;61,82d",
+    "creature.cliff_goat": "37,33d;128,39d;277,33d;36,62d;155,57d;10,78d;85,83d;129,80d;203,86d;224,79d;12,110d;58,110d;39,136d;58,128d",
+    "creature.coilback": "255,355n",
+    "creature.drowned_sailor": "128,39n;184,36n;114,58n;155,57n;279,62n;156,79n",
+    "creature.dune_jackal": "37,33n;79,39n;57,55n;10,78n;61,82n;85,83n;32,105d;32,105n;14,158n;32,158n;62,152d;59,211n;14,226n;58,227n;109,230n;34,254n;35,274n;86,278n",
+    "creature.gull_raider": "110,85d;250,109d;32,158d;86,155d",
+    "creature.jellyfloat": "262,131;322,132;330,158",
+    "creature.kingclaw": "112,200",
+    "creature.razorbeak": "112,40d;112,40n;158,40n;184,36d;277,33n;137,62d;137,62n;173,57n;279,62d;129,80n;277,80d;277,80n",
+    "creature.reef_eel": "299,106;325,201;290,272",
+    "creature.reef_shark": "200,345;310,340",
+    "creature.saltcrab": "108,128d;103,181d;112,204d;205,200d;133,227d;152,226d;155,244d;183,254d",
+    "creature.saltwisp": "58,40n;36,62n;89,56n;37,86n;12,110n;8,128n;108,128n;320,132n;321,158n;350,154n;41,182n;103,181n;6,206n;87,199n;112,204n;39,232n;79,225n;13,254n;60,251n;76,254n;104,245n;57,277n",
+    "creature.sand_hopper": "8,128d;41,182d;59,211d;39,232d;109,230d;60,251d;76,254d;86,278d",
+    "creature.shellback_tortoise": "6,206d;14,226d;79,225d;34,254d;57,277d",
+    "creature.shore_otter": "14,158d;87,199d;58,227d;13,254d;104,245d;35,274d",
+    "creature.slagback": "158,40d;114,58d;173,57d;156,79d",
+    "creature.storm_petrel": "58,40d;57,55d;37,86d",
+    "creature.wreck_rat": "110,85n;39,136n;62,152n"
+  }
 }

@@ -1,4 +1,4 @@
-import { findMapRumor, findRequest } from '../../content/registry';
+import { findMapRumor } from '../../content/registry';
 /**
  * What the Map tab and the minimap show, as plain data (POW-M4-06). No DOM. The rules live here
  * so they are tested: a landmark appears only once its block is uncovered, a rumor mark sits off
@@ -15,8 +15,6 @@ import type { SimState } from '../../sim/state';
 import { currentRegion } from '../../sim/region';
 import { HOMESTEAD_PLACE, MAP_PLACES } from '../../content/world/mapPlaces';
 import { deedOffered } from '../../sim/homestead';
-import { REQUEST_STRINGS as T } from '../../content/strings/requests';
-import { fill } from '../../content/strings/skills';
 import {
   acrossBlock,
   acrossCost,
@@ -37,6 +35,7 @@ import {
 } from '../../sim/world/fog';
 
 import { mineSheet, type MineSheet } from './mineSheet';
+import { requestMarks } from './questMarks';
 import { clockView } from './model';
 import { modAdd, pathMods } from '../../sim/mods';
 import { nextTurns } from '../../sim/tide';
@@ -58,6 +57,8 @@ export interface MapContext {
   waystones: readonly Spot[];
   /** The blocks that can be walked to. The percent counts and divides by these only (POW-M6-29). */
   reachable?: { count: number; fog: Record<string, string> };
+  /** Where each creature is met above ground, from the manifest (POW-M8-30). */
+  grounds?: Readonly<Record<string, string>>;
 }
 
 export type PlaceKind = 'landmark' | 'waystone' | 'rumor';
@@ -73,14 +74,15 @@ export interface PlaceView {
   y: number;
 }
 
-/** A place a request under way names. It shows at the place's own spot, whether or not it is uncovered. */
+/** Where requests under way go next (`questMarks`). It shows whether or not its ground is uncovered. */
 export interface RequestMark {
   placeId: string;
   name: string;
   x: number;
   y: number;
-  /** Titles of the requests under way that name it. */
+  /** Titles of the requests under way that it is for, and their ids in the same order. */
   requests: string[];
+  ids: string[];
 }
 
 /** What the map shows for a tapped place (POW-M6-28). */
@@ -163,41 +165,6 @@ const millbrookLeased = (state: SimState): boolean =>
   state.farm.plots
     .slice(FARMING.millbrook.first, FARMING.millbrook.first + FARMING.millbrook.plots)
     .some((p) => state.worldTick < p.paidUntil);
-
-/**
- * The places named by requests the avatar has accepted and not finished. A request without `marks`
- * adds nothing. Only the place's spot is marked: no ground around it is drawn.
- */
-export function requestMarks(state: SimState, who: EntityId, ctx: MapContext): RequestMark[] {
-  const j = getComp(state.entities, who, 'journal');
-  if (!j) return [];
-  const places = MAP_PLACES[ctx.region] ?? [];
-  const byPlace = new Map<string, RequestMark>();
-  for (const [id, rec] of Object.entries(j.requests)) {
-    if (rec.state === 'done') continue;
-    const def = findRequest(id) ?? rec.gen;
-    if (!def) continue;
-    for (const placeId of def.marks ?? []) {
-      // A landmark carries its own name on the map, so a request may mark it by its landmark id.
-      const p = places.find((x) => x.id === placeId) ?? ctx.landmarks.find((x) => x.id === placeId);
-      const name =
-        S.named[placeId as keyof typeof S.named] ??
-        S.landmarks[placeId as keyof typeof S.landmarks];
-      if (!p || !name) continue;
-      const title = fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {});
-      const m = byPlace.get(placeId) ?? {
-        placeId,
-        name,
-        x: p.x,
-        y: p.y,
-        requests: [],
-      };
-      m.requests.push(title);
-      byPlace.set(placeId, m);
-    }
-  }
-  return [...byPlace.values()].sort((a, b) => a.placeId.localeCompare(b.placeId));
-}
 
 /**
  * Taps a place label. Only a place in the view (uncovered) can be tapped, so ground the player has
