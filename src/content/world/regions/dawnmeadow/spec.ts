@@ -1,5 +1,5 @@
 import { poiChest } from '../../../pois/types';
-import { crossingsIn } from '../../crossings';
+import { WOOD_ROAD, crossingsIn } from '../../crossings';
 import { DAWNMEADOW_POIS } from '../../../regions/dawnmeadow/pois/pois';
 import { PAGE_SITES, REQUEST_VIGILS } from '../../../pois/requestSites';
 import { signKind } from '../../../pois/signs';
@@ -299,6 +299,11 @@ export const DAWNMEADOW: RegionSpec = {
       wlink: { x: 126, y: 190 },
       fernside: { x: 88, y: 172 },
       thornwall: { x: 24, y: 150 },
+      // The wood road leaves the Thornwall road here and runs west off the map (POW-M8-33).
+      wood_fork: { x: 46, y: 158 },
+      wood_cut: { x: 38, y: WOOD_ROAD.dawnmeadow.y },
+      wood_mouth: { x: WOOD_ROAD.dawnmeadow.x + 7, y: WOOD_ROAD.dawnmeadow.y },
+      wood_end: { x: WOOD_ROAD.dawnmeadow.x, y: WOOD_ROAD.dawnmeadow.y },
       lark_bridge: { x: 240, y: 192 },
       east_mid: { x: 262, y: 160 },
       millbrook_s: { x: 276, y: 126 },
@@ -322,6 +327,9 @@ export const DAWNMEADOW: RegionSpec = {
       { a: 'hearth_w', b: 'wlink', width: 3, surface: 'dirt' },
       { a: 'wlink', b: 'fernside', width: 3, surface: 'dirt' },
       { a: 'fernside', b: 'thornwall', width: 3, surface: 'dirt' },
+      { a: 'wood_fork', b: 'wood_cut', width: 3, surface: 'dirt' },
+      { a: 'wood_cut', b: 'wood_mouth', width: 3, surface: 'dirt' },
+      { a: 'wood_mouth', b: 'wood_end', width: 5, surface: 'dirt' },
       { a: 'hearth_e', b: 'lark_bridge', width: 3, surface: 'cobble' },
       { a: 'lark_bridge', b: 'east_mid', width: 3, surface: 'cobble' },
       { a: 'east_mid', b: 'millbrook_s', width: 3, surface: 'cobble' },

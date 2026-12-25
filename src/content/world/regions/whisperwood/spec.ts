@@ -1,5 +1,5 @@
 import { WAYSTONES } from '../../waystones';
-import { crossingsIn } from '../../crossings';
+import { WOOD_ROAD, crossingsIn } from '../../crossings';
 import {
   BARKHOLLOW_STONE,
   CAUSEWAY_BEACON,
@@ -154,6 +154,8 @@ export const WHISPERWOOD_ARRIVALS = {
   thornwall_road: { x: 380, y: 144 },
   /** A3, the mouth of the badger tunnels. */
   badger_tunnels: { x: 380, y: 208 },
+  /** A4, the wood road, open to everyone (POW-M8-33). */
+  wood_road: WOOD_ROAD.whisperwood.land,
 } as const;
 
 const districts: District[] = MOSSGATE_PARTS.map((p) => ({
@@ -192,6 +194,8 @@ const nodes = {
   a2: WHISPERWOOD_ARRIVALS.thornwall_road,
   t1: { x: 340, y: 162 },
   a3: WHISPERWOOD_ARRIVALS.badger_tunnels,
+  a4: { x: WOOD_ROAD.whisperwood.x, y: WOOD_ROAD.whisperwood.y },
+  t4: { x: WOOD_ROAD.whisperwood.x - 7, y: WOOD_ROAD.whisperwood.y },
   f3: { x: 332, y: 200 },
   // The north road to the Wardens' Lodge, with its branch west to Glimmerpool.
   n1: { x: 196, y: 120 },
@@ -237,6 +241,8 @@ const RING: [NodeId, NodeId][] = [
 const TRAILS: [NodeId, NodeId, number][] = [
   ['a2', 't1', 3],
   ['t1', 'eaves', 3],
+  ['a4', 't4', 5],
+  ['t4', 't1', 3],
   ['a1', 'f1', 2],
   ['f1', 'eaves', 2],
   ['a3', 'f3', 2],
