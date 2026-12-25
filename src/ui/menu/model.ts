@@ -687,6 +687,7 @@ export function aboutItem(state: SimState, who: number, item: string): string {
         wpower: String(ws?.power ?? 0),
         wdefense: String(ws?.defense ?? 0),
       }),
+      ...magicLines(newStack(item, 1)).map((x) => `${x}.`),
     );
   }
   return out.filter(Boolean).join(' ');
