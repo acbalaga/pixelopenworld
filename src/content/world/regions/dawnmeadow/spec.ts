@@ -14,7 +14,7 @@ import { THORNWALL_MOUTH } from '../../dungeons/thornwall';
 import { DEEPS_MOUTH } from '../../dungeons/deeps';
 import { UNDERMILL_MOUTH } from '../../dungeons/undermill';
 import { BUILT_DUNGEONS } from '../../dungeons/registry';
-import { WORLD_INTERIORS } from '../../interiors';
+import { interiorsOf } from '../../interiors';
 import { HEARTHFORD_SIZE, TOWN_PARTS } from '../../stamps/hearthford';
 import { DAWNMEADOW_WAKE_POINTS, WAKE_IDS } from '../../wake';
 import { WAYSTONES } from '../../waystones';
@@ -175,8 +175,8 @@ const placements: Placement[] = [
   // mouths, with a stamp to mark each mini-dungeon's.
   ...BUILT_DUNGEONS.flatMap((d) => d.placements().map((r) => stamp(r.stamp, r.x, r.y))),
   ...BUILT_DUNGEONS.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
-  ...WORLD_INTERIORS.flatMap((i) => i.placements().map((r) => stamp(r.stamp, r.x, r.y))),
-  ...WORLD_INTERIORS.flatMap((i) => i.outside().map((o) => at(o.kind, o.x, o.y))),
+  ...interiorsOf('dawnmeadow').flatMap((i) => i.placements().map((r) => stamp(r.stamp, r.x, r.y))),
+  ...interiorsOf('dawnmeadow').flatMap((i) => i.outside().map((o) => at(o.kind, o.x, o.y))),
   stamp(UNDERMILL_MOUTH.stamp, UNDERMILL_MOUTH.x, UNDERMILL_MOUTH.y),
   stamp(DEEPS_MOUTH.stamp, DEEPS_MOUTH.x, DEEPS_MOUTH.y),
   stamp(THORNWALL_MOUTH.stamp, THORNWALL_MOUTH.x, THORNWALL_MOUTH.y),

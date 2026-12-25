@@ -109,7 +109,7 @@ An online Traveler is always doing one thing, at one place:
 
 The next activity is chosen when the current one ends, by archetype weights, focus, time of day, weather, world events, and what their stock and coin need (a crafter low on ore goes mining or buys ore). Weights live in `src/content/balance/travelers.ts`.
 
-Places come from the baked people places table (`src/content/people/places.ts`) and the dungeon and node tables. A Traveler's region of play is Dawnmeadow until their home region is baked (D25). When it is, a migration moves them home on their next login. About one day in three a Traveler from another region plays in Dawnmeadow (`TOWN_VISIT`), so Hearthford's evenings stay busy as the regions fill up. The keepers of the lost camps never leave.
+Places come from the baked people places table (`src/content/people/places.ts`) and the dungeon and node tables. A Traveler's region of play is Dawnmeadow until their home region is baked (D25). When it is, a migration moves them home on their next login. About two days in seven a Traveler from another region plays in Dawnmeadow (`TOWN_VISIT`), so Hearthford's evenings stay busy as the regions fill up. The keepers of the lost camps never leave.
 
 ### 3.3 The tick
 

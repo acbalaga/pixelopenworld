@@ -127,7 +127,7 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## glass_desert
 
-**1203 of 1251 minutes** (96%, 20.1 h of 20.9 h). Floor unset. Budget enforced: not yet.
+**1203 of 1251 minutes** (96%, 20.1 h of 20.9 h). Floor 1203. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |

@@ -2991,7 +2991,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'potHarvested' && e.who === who)
                 notices.toast(FURNITURE_STRINGS.piece.potHarvested, 'pot.harvested');
               else if (e.type === 'houseBought' && e.id === who)
-                notices.toast(FURNITURE_STRINGS.house.bought, 'house.bought');
+                notices.toast(
+                  e.plot > 2
+                    ? FURNITURE_STRINGS.house.wagon.bought
+                    : FURNITURE_STRINGS.house.bought,
+                  'house.bought',
+                );
               else if (e.type === 'farmRefused') {
                 const t = FARM_STRINGS.refused[e.why];
                 if (t) notices.toast(t);

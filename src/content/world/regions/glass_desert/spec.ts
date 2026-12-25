@@ -8,6 +8,7 @@ import { MANYFOLD_REST, MANYFOLD_ROUND } from '../../../regions/glass_desert/roa
 import { CAMP_PLACEMENTS, CAMP_SIZE, CAMPS, MIRAGE_AT, type CampId } from '../../camps';
 import { crossingsIn, DROVE_ROAD, SALT_ROAD } from '../../crossings';
 import { SAND_HATCHES } from '../../desertFixtures';
+import { interiorsOf, MIRAGE_WAGON } from '../../interiors';
 import { GD_MOUTHS } from '../../dungeons/glassDesertMinis';
 import {
   BURNING_GLASS_BUILT,
@@ -368,6 +369,11 @@ const placements: Placement[] = [
   stamp('gd_west_well', AT.westWell),
   stamp('gd_old_gate_well', AT.oldGateWell),
   ...CAMP_PLACEMENTS,
+  // The wagon a player can buy: its room in the rows under the city, its door on the first plot.
+  ...interiorsOf('glass_desert').flatMap((i) => [...i.placements(), ...i.outside()]),
+  ...MIRAGE_WAGON.outside()
+    .filter((o) => o.kind === MIRAGE_WAGON.kinds.out)
+    .map((o) => ({ ...o, kind: 'fixture.gd_own_wagon' })),
   stamp('gd_oasis_a', AT.oasisA),
   stamp('gd_oasis_b', AT.oasisB),
   stamp('lantern_steps', AT.lanternSteps),

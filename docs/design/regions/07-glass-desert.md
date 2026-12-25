@@ -227,6 +227,19 @@ The save format is unchanged. Turned mirrors, hung signs, the great glass and op
 | A Corrected Map     | Corvin, Linnet | The guild's best map has one deliberate mistake. Find it, and who made it. |
 | Bread by Lamplight  | Cyprian, Marlo | Lantern Steps and Mirage haven't spoken in a generation. Cook for both.    |
 
+### As built (POW-M9-07 part B)
+
+- **Twenty one of the 25 requests** can be done without a fight. The four who can become partners (Senna, Leda, Haddon and Farrow) give no requests (design/13), only their Trials.
+- **Night workers.** Cyprian and Linnet are up from dusk to dawn, and so is Senna's rune wagon. By day they can be woken.
+- **The trading wagon** has some goods from one well only: saffron and dew at South Well, salt and salt coal at West Well, lapis and rune dust at Old Gate Well.
+- **The Fourth Well** is there for whoever dug it, and works like any other.
+- **A wagon of your own** stands on the first of Mirage's two plots, at 20,000 coin and Renown 20 in the Glass Desert. It's a second home beside a house in Hearthford, with the inn room's floor. It has no garden, and nobody calls there yet. The save format is unchanged: owning it is having its room.
+- **The buried city's creatures** have their own spots in the ruins, a clerk by day and a jar by night, because its walls leave no room for a spawn zone.
+- **The Society of the Folded Map** keeps its hall's post. Its weekly goals are the ones it had, and measuring blocks of the map isn't one of them yet.
+- **The hidden quests' rewards** are a paper parasol that keeps a little sun off, a clear bead with some Survival experience, and a camel bell that rings some hours before a sandstorm.
+- **Hearthford's evenings.** With the Glass Desert's Travelers at home, other regions' Travelers now visit Hearthford on 28 days in a hundred (it was 25). Groups in the square are fewer than before Frostspine opened: they form on about half of the evenings tested, not three quarters.
+- The 18 story slots stand and hold nothing yet, as planned.
+
 ## Pacing
 
 | Source                        | Count | Minutes                   |
