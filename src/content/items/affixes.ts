@@ -73,7 +73,16 @@ export type ModStat =
   /** How far off creatures notice this unit, percent. */
   | 'noticedPct'
   /** The unit cannot be Chilled (a flag). */
-  | 'chillProof';
+  | 'chillProof'
+  // Tier 7 and 8 elixirs (POW-M9-10B).
+  /** How fast the sun fills the gauge, percent. The Glass Desert reads it. */
+  | 'heatFillPct'
+  /** Hidden things nearby glint (a flag). */
+  | 'glint'
+  /** A fall costs no Health (a flag). */
+  | 'fallProof'
+  /** The next craft cannot fail; it uses the elixir up (a flag). */
+  | 'sureCraft';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {

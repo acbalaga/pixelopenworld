@@ -1,6 +1,6 @@
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { STATUS_PRIORITY, STATUSES, type StatusId } from '../content/combat/statuses';
-import { fell, healthFloor } from './combat/fighter';
+import { fell, healthAfter } from './combat/fighter';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import type { SimState, StatusEntry } from './state';
@@ -107,7 +107,7 @@ export function drain(
   if (!pools || !alive(state, dst) || amount <= 0) return;
   const after = pools.hp - amount;
   // The same floor a direct hit has: nobody falls in a duel or under Patrol.
-  pools.hp = Math.max(healthFloor(state, dst, after), after);
+  pools.hp = healthAfter(state, dst, after);
   pools.lastCombat = state.tick;
   emit(state.events, {
     type: 'damageDealt',

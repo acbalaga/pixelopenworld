@@ -282,6 +282,18 @@ function dropStatus(state: SimState, who: EntityId, id: string): void {
 export const healthFloor = (state: SimState, id: EntityId, after: number): number =>
   Math.max(0, duelFloor(state, id), patrolFloor(state, id, after));
 
+/**
+ * The Health a unit is left with after a loss. Second Breath (POW-M9-10B) holds through the one
+ * blow that would have felled its bearer, and is spent by it.
+ */
+export function healthAfter(state: SimState, id: EntityId, after: number): number {
+  const left = Math.max(healthFloor(state, id, after), after);
+  if (left > 0 || !hasStatus(state, id, 'second_breath')) return left;
+  dropStatus(state, id, 'second_breath');
+  emit(state.events, { type: 'secondBreath', who: id });
+  return 1;
+}
+
 /** Applies one hit to `dst`: i-frames, perfect dodge, damage, stagger, knockback, hit pause, death. */
 export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const e = state.entities;
@@ -350,6 +362,21 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     }
     pools.lastCombat = state.tick;
     emit(state.events, { type: 'caught', who: dst, src: h.src });
+    return;
+  }
+  // Hold the Line (POW-M9-10B): a melee blow on a planted point is turned, and goes back with
+  // `masterySystem`, which reads `turned`.
+  if (h.src !== dst && MELEE.has(h.tag) && hasStatus(state, dst, 'planted')) {
+    const atk = getComp(e, h.src, 'fighter')?.atk;
+    pools.lastCombat = state.tick;
+    emit(state.events, {
+      type: 'turned',
+      who: dst,
+      src: h.src,
+      power: h.power,
+      mult: h.mult,
+      charge: !!atk && ATTACKS[atk]?.dash !== undefined,
+    });
     return;
   }
   // Stoneskin (POW-M8-09B): the hit is absorbed whole while it has hits left.
@@ -440,7 +467,7 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // In a duel neither side can fall (M5-12): health stops at 1 for the two of them.
   // Under Patrol (POW-M7-06) the avatar never falls: it is left at 1 and Patrol stops.
   const after = pools.hp - amount;
-  pools.hp = Math.max(healthFloor(state, dst, after), after);
+  pools.hp = healthAfter(state, dst, after);
   if (h.src !== dst) provoke(state, dst, h.src);
   pools.lastCombat = state.tick;
   const srcPools = getComp(e, h.src, 'pools');

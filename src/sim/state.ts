@@ -334,6 +334,8 @@ export interface Cloud {
   /** Radius in px. */
   radius: number;
   src: number;
+  /** Percent on top of a hit it deals: the arrows' tier in an Arrowfall (POW-M9-10B). */
+  pct?: number;
 }
 
 /** Skill points and Trial progress for the avatar. Every key is a skill id from content. */
@@ -908,6 +910,10 @@ export interface SimState {
   ate?: Record<number, number> | undefined;
   /** Transient. The Stamina each fighter's dodge cost, by id. A perfect dodge gives it back once. */
   dodgeSpent?: Record<number, number> | undefined;
+  /** Transient. The rank 75 techniques at work (`combat/mastery.ts`). */
+  mastery?: import('./combat/masteryMarks').MasteryRt | undefined;
+  /** Transient. Until which tick veins glint after a clean strike (Deep Ring, POW-M9-10B). */
+  ring?: number | undefined;
   /** Transient. The dodge or technique pressed while the body was busy (`combat/buffer.ts`). */
   held?: { who: number; c: import('./combat/buffer').HeldPress; until: number } | undefined;
   /** The duel in progress, if any (M5-12). Session only: never saved. */

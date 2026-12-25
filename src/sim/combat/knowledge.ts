@@ -1,5 +1,6 @@
 import { WEAPONS } from '../../content/combat/attacks';
 import { TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
+import { MASTERY } from '../../content/combat/techniques75';
 import { getComp, type EntityId } from '../kernel/entities';
 import { isAwake } from '../skills';
 import type { SimState } from '../state';
@@ -26,6 +27,15 @@ export function knows(state: SimState, who: EntityId, t: TechniqueDef): boolean 
     return true;
   }
   return getComp(state.entities, who, 'journal')?.flags.includes(learnedFlag(t.id)) === true;
+}
+
+/**
+ * True once the avatar has passed a skill's rank 75 Trial and so has its technique (POW-M9-10B).
+ * The twenty-one that work by themselves are asked for here, each by the system it belongs to.
+ */
+export function mastered(state: SimState, who: EntityId, skill: string): boolean {
+  const t = MASTERY[skill];
+  return t !== undefined && knows(state, who, t);
 }
 
 /** Slot 1 holds the technique of the weapon held, but only once it is known. */

@@ -81,19 +81,19 @@ export const ITEMS_BALANCE = {
     maxIngredients: 3,
   },
   /**
-   * The gear curve for tiers 3 to 6 (design/14 and design/15, section 3). Each piece is its
+   * The gear curve for tiers 3 to 8 (design/14, design/15 and design/16, section 3). Each piece is its
    * family's tier 2 piece scaled by these percents: the common line from the tier 2 common, the
    * finer line from the tier 2 finer piece (or the common one, where tier 2 has only one) and then
    * `finePct` on top. Starting values: the fight-sim and the bot tune them.
    */
   gearCurve: {
-    power: { 3: 130, 4: 165, 5: 207, 6: 250 } as Readonly<Record<3 | 4 | 5 | 6, number>>,
-    defense: { 3: 140, 4: 185, 5: 229, 6: 286 } as Readonly<Record<3 | 4 | 5 | 6, number>>,
+    power: { 3: 130, 4: 165, 5: 207, 6: 250, 7: 314, 8: 393 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
+    defense: { 3: 140, 4: 185, 5: 229, 6: 286, 7: 357, 8: 443 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
     /** The finer weapon or piece of a family over its common one, percent. */
     finePct: 110,
     /** Durability over the tier 2 piece, percent: weapons, armor and tools alike. */
-    durability: { 3: 130, 4: 160, 5: 190, 6: 220 } as Readonly<Record<3 | 4 | 5 | 6, number>>,
+    durability: { 3: 130, 4: 160, 5: 190, 6: 220, 7: 250, 8: 280 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
     /** Sell value over the tier 2 piece, percent. */
-    value: { 3: 210, 4: 400, 5: 620, 6: 900 } as Readonly<Record<3 | 4 | 5 | 6, number>>,
+    value: { 3: 210, 4: 400, 5: 620, 6: 900, 7: 1320, 8: 1940 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
   },
 } as const;

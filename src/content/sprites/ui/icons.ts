@@ -117,6 +117,18 @@ const BADGES: readonly (readonly [number, number][])[] = [
     [9, 10],
     [10, 10],
   ],
+  // Rank 75 (POW-M9-10B): a star.
+  [
+    [9, 7],
+    [8, 9],
+    [9, 8],
+    [9, 9],
+    [10, 9],
+    [7, 9],
+    [11, 9],
+    [9, 10],
+    [9, 11],
+  ],
 ];
 
 /**
@@ -124,7 +136,7 @@ const BADGES: readonly (readonly [number, number][])[] = [
  * that reuses a status picture). It is the same art with a small badge on a dark corner, so the
  * button changes when the player swaps one for the other (G4 playtest).
  */
-function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3): SpriteDef {
+function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3 | 4): SpriteDef {
   const base = DRAWN.get(baseId);
   if (!base) throw new Error(`no icon ${baseId} to vary`);
   const im = paint(base);
@@ -413,6 +425,48 @@ const elixirStatus = icon('ui.status_elixir', [
   '..wwwww...',
 ]);
 
+/** Blinded: an eye with a bar of sand across it. */
+const blinded = icon('ui.status_blinded', [
+  '..........',
+  '..wwwwww..',
+  '.wM....Mw.',
+  'wM..mm..Mw',
+  'JJJJJJJJJJ',
+  'IJIJJIJJIJ',
+  'wM..mm..Mw',
+  '.wM....Mw.',
+  '..wwwwww..',
+  '..........',
+]);
+
+/** Hushed: a speech bubble with a line through it. */
+const hushed = icon('ui.status_hushed', [
+  '.wwwwwww.H',
+  'wmmmmmmMH.',
+  'wm....mHw.',
+  'wm...mH.w.',
+  'wm..mHm.w.',
+  'wm.mH.m.w.',
+  'wmmHmmmMw.',
+  '.wHwwwww..',
+  '.Hww......',
+  'H.w.......',
+]);
+
+/** Rank 75: a star over a level line. */
+const mastery = icon('ui.icon_mastery', [
+  '....JJ....',
+  '....JJ....',
+  '...JwwJ...',
+  'JJJJwwJJJJ',
+  '.JwwwwwwI.',
+  '..JwwwwI..',
+  '..JwwwwI..',
+  '.JwII.IwI.',
+  '.JI....II.',
+  '..........',
+]);
+
 /** Rested: a crescent moon. */
 const rested = icon('ui.status_rested', [
   '...JJJ....',
@@ -643,6 +697,22 @@ const VARIANTS: readonly SpriteDef[] = [
   variant('ui.icon_echo', 'ui.status_hexed', 3),
   variant('ui.icon_pickpocket', 'ui.icon_hide', 3),
   variant('ui.icon_rally', 'ui.icon_note', 3),
+  // Rank 75 (POW-M9-10B): the family's art with a star.
+  variant('ui.icon_thousand_cuts', 'ui.icon_attack', 4),
+  variant('ui.icon_fault_line', 'ui.icon_slam', 4),
+  variant('ui.icon_hold_the_line', 'ui.icon_lunge', 4),
+  variant('ui.icon_arrowfall', 'ui.icon_arrow', 4),
+  variant('ui.icon_open_hand', 'ui.icon_palm', 4),
+  variant('ui.icon_gatehouse', 'ui.icon_guard', 4),
+  variant('ui.icon_afterimage', 'ui.icon_dodge', 4),
+  variant('ui.icon_falling_star', 'ui.icon_ember', 4),
+  variant('ui.icon_spring_tide', 'ui.icon_splash', 4),
+  variant('ui.icon_skystep', 'ui.icon_gust', 4),
+  variant('ui.icon_standing_stones', 'ui.icon_stone', 4),
+  variant('ui.icon_second_breath', 'ui.icon_heart', 4),
+  variant('ui.icon_borrowed_shadow', 'ui.status_hexed', 4),
+  variant('ui.icon_vanish', 'ui.icon_hide', 4),
+  variant('ui.icon_whole_room', 'ui.icon_note', 4),
 ];
 
 export const UI_ICONS: readonly SpriteDef[] = [
@@ -666,6 +736,9 @@ export const UI_ICONS: readonly SpriteDef[] = [
   dazed,
   warded,
   elixirStatus,
+  blinded,
+  hushed,
+  mastery,
   rested,
   shaken,
   buy,

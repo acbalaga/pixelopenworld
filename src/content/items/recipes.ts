@@ -5,6 +5,8 @@ import { TIER34_GEAR_RECIPES } from './gearTier34';
 import { TIER34_POTION_RECIPES } from './consumablesTier34';
 import { TIER56_CONSUMABLE_RECIPES } from './consumablesTier56';
 import { TIER56_GEAR_RECIPES } from './gearTier56';
+import { TIER78_CONSUMABLE_RECIPES } from './consumablesTier78';
+import { TIER78_GEAR_RECIPES } from './gearTier78';
 import type { NodeDef, RecipeDef } from './types';
 
 type Ing = readonly [item: string, qty?: number];
@@ -17,6 +19,7 @@ const ALCH = 'fixture.alchemy_table';
 const RUNE = 'fixture.rune_stone';
 const TINK = 'fixture.tinker_bench';
 const HEARTH = 'fixture.great_hearth';
+const CROWN = 'fixture.crown_forge';
 
 /** Builds a recipe. The id is `recipe.<result without item.>`. */
 function make(
@@ -263,6 +266,54 @@ const LIST: readonly RecipeDef[] = [
       [i < 2 ? 'item.blue_topaz' : 'item.moonstone'],
     ]),
   ]),
+  // Tier 7 and 8 refining (design/16 section 2, POW-M9-10B). Skysteel is worked only at the ruined
+  // forge of the Crown. Everything else is made in any hub.
+  make(
+    'smithing',
+    ANVIL,
+    7,
+    'item.star_iron_ingot',
+    [['item.star_iron_ore', 2], ['item.salt_coal']],
+    'start',
+  ),
+  make(
+    'smithing',
+    CROWN,
+    8,
+    'item.skysteel_ingot',
+    [['item.skystone_ore', 2], ['item.white_coal']],
+    'start',
+  ),
+  make('woodworking', BENCH, 7, 'item.ironpalm_plank', [['item.ironpalm_log', 2]], 'start', 2),
+  make('woodworking', BENCH, 8, 'item.crownwood_plank', [['item.crownwood_log', 2]], 'start', 2),
+  make(
+    'tailoring',
+    LOOM,
+    7,
+    'item.viper_leather',
+    [['item.viperskin', 2], ['item.glass_resin']],
+    'start',
+  ),
+  make('tailoring', LOOM, 7, 'item.sunweave', [['item.dune_silk', 4]], 'start'),
+  make(
+    'tailoring',
+    LOOM,
+    8,
+    'item.storm_leather',
+    [['item.stormhide', 2], ['item.silver_sap']],
+    'start',
+  ),
+  make('tailoring', LOOM, 8, 'item.skycloth', [['item.cloudflax', 4]], 'start'),
+  ...(['ember', 'tide', 'gale', 'stone'] as const).flatMap((e, i) => [
+    make('alchemy', ALCH, 7, `item.essence_${e}_great`, [
+      [`item.essence_${e}_high`, 2],
+      [i < 2 ? 'item.sunstone' : 'item.lapis'],
+    ]),
+    make('alchemy', ALCH, 8, `item.essence_${e}_pure`, [
+      [`item.essence_${e}_great`, 2],
+      [i < 2 ? 'item.diamond' : 'item.star_sapphire'],
+    ]),
+  ]),
   // Woodworking, 12, at the workbench.
   make('woodworking', BENCH, 1, 'item.oak_plank', [['item.oak_log', 2]], 'start', 2),
   make('woodworking', BENCH, 2, 'item.ash_plank', [['item.ash_log', 2]], 'start', 2),
@@ -348,6 +399,25 @@ const LIST: readonly RecipeDef[] = [
     'start',
     100,
   ),
+  // Star iron and skysteel heads (POW-M9-10B).
+  make(
+    'woodworking',
+    BENCH,
+    7,
+    'item.arrow_t5',
+    [['item.ironpalm_plank', 3], ['item.star_iron_ingot']],
+    'start',
+    100,
+  ),
+  make(
+    'woodworking',
+    BENCH,
+    8,
+    'item.arrow_t6',
+    [['item.crownwood_plank', 3], ['item.skysteel_ingot']],
+    'start',
+    100,
+  ),
   make('woodworking', BENCH, 1, 'item.sickle_copper', [['item.copper_ingot'], ['item.oak_plank']]),
   make('woodworking', BENCH, 2, 'item.sickle_iron', [['item.iron_ingot'], ['item.ash_plank']]),
   make('woodworking', BENCH, 2, 'item.shield_tower', [
@@ -415,6 +485,8 @@ const LIST: readonly RecipeDef[] = [
   ...TIER34_POTION_RECIPES,
   ...TIER56_GEAR_RECIPES,
   ...TIER56_CONSUMABLE_RECIPES,
+  ...TIER78_GEAR_RECIPES,
+  ...TIER78_CONSUMABLE_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is found by trying its materials at the bench or loom.
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the

@@ -54,6 +54,7 @@ import { trialsSystem } from './systems/trials';
 import { craftSystem } from './crafting';
 import { elementsSystem } from './elements';
 import { thirdBandSystem } from './combat/thirdBand';
+import { masterySystem } from './combat/mastery';
 import { tradeSystem } from './trade';
 import { scheduleSystem } from './systems/schedule';
 import { travelersSystem } from './travelers/crowd';
@@ -75,6 +76,7 @@ import { visitSystem } from './visits';
 import { pitSystem } from './travelers/pit';
 import { rankingsSystem } from './rankings/system';
 import { snareSystem } from './gadgets';
+import { bombs78System } from './bombs78';
 import { mireSystem } from './systems/mire';
 import { diveSystem } from './systems/dive';
 import { frostRoomsSystem } from './systems/frostRooms';
@@ -148,6 +150,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   channelSystem,
   elementsSystem,
   thirdBandSystem,
+  bombs78System,
+  masterySystem,
   // After every system that lands a blow, so the mark goes with it the same tick (POW-M9-03).
   courtMarkSystem,
   statusSystem,

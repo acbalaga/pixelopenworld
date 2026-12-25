@@ -1,3 +1,5 @@
+import { TECHNIQUE_75_STRINGS } from './techniques75';
+
 /** Names and one-sentence descriptions of techniques. Short, clear text for the Skills tab. */
 export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
   'technique.blades_lunge.name': 'Lunge',
@@ -110,4 +112,5 @@ export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
   'technique.performance_rally.name': 'Rally',
   'technique.performance_rally.desc':
     'A song that gives Courage to your party and Travelers near you. In a town, Travelers may tip.',
+  ...TECHNIQUE_75_STRINGS,
 };
