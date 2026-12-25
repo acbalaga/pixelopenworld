@@ -198,6 +198,7 @@ import { collectAll } from '../sim/settle/collect';
 import { AUTOMATION as A } from '../content/balance/automation';
 import { validateSave, intact } from '../save/integrity';
 import { exportBytes, exportFileName, planImport } from '../save/exportImport';
+import { needsEveryRegion } from '../save/regions';
 import { warmSealMaterial } from '../save/seal/source';
 import {
   browserReminderStore,
@@ -480,12 +481,26 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const clock = new TrustedClock(browserClockEnv());
   const bootSync = clock.sync();
   const deviceKey = savesWanted ? loadDeviceKey(new IdbKeyStore()) : null;
+  // A player who has been in another region may carry its requests, Threads and goods: every region's
+  // content is registered before their save is checked or played, so nothing they hold is looked up in
+  // a pack not loaded, and nothing honest is flagged (POW-M9-20).
+  let contentMissing: Error | null = null;
+  const everyRegion = async (): Promise<void> => {
+    const missing = await packs.loadAll(PACK_REGIONS);
+    if (missing.length === 0) return;
+    contentMissing = new Error(`region content did not load: ${missing.join(', ')}`);
+    throw contentMissing;
+  };
+  const contentFor = async (raw: SavePlain): Promise<void> => {
+    if (needsEveryRegion(raw)) await everyRegion();
+  };
   const saves = savesWanted
     ? new SaveManager({
         codec: new SecureCodec(() => deviceKey as Promise<CryptoKey>, true),
         storage: createStorage(),
         now: () => clock.trustedNow(),
         newId: newSaveId,
+        ready: contentFor,
         // Dev builds check every save as it is written and warn, so a legitimate change that
         // would trip a rule is found by the developer, not by a player.
         ...(import.meta.env.DEV
@@ -510,6 +525,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     try {
       loaded = await saves.load();
     } catch {
+      // Not the save's fault: the start fails, as it does when the region itself cannot be fetched.
+      if (contentMissing) throw contentMissing;
       loadFailed = true;
     }
   }
@@ -538,12 +555,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   }
   clearRegionRetry();
   setRegionHint(regionId);
-  // A player who has been in another region may carry its requests, Threads and goods: every
-  // region's content is registered for them, so nothing they hold is looked up in a pack not loaded.
-  if (restored?.visited !== undefined) {
-    const missing = await packs.loadAll(PACK_REGIONS);
-    if (missing.length > 0) throw new Error(`region content did not load: ${missing.join(', ')}`);
-  }
+  // A save that a dev start crossed into another region just now has been somewhere too.
+  if (restored?.visited !== undefined) await everyRegion();
   reportBoot('saves');
   const { m, atlas } = await artP;
   reportBoot('art');
@@ -672,7 +685,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       root,
       updated,
       importer: {
-        planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow()),
+        planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow(), contentFor),
         hasSave: () => loaded !== null,
         // At the title the import becomes the save to continue from, with no reload: the loaded
         // save and state are replaced here, and the title then steps into the world.
@@ -1869,7 +1882,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     },
     backup: {
       exportCurrent: () => exportFile(),
-      planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow()),
+      planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow(), contentFor),
       hasSave: () => saves !== null,
       applyImport: async (plan) => {
         if (!saves) throw new Error('saving is off');

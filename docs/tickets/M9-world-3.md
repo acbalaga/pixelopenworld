@@ -137,3 +137,12 @@ Goal: owner playtest, 2026-12-25: "we must scale their costs too compared to the
 Scope: bolts of wands and staves cost Focus by the weapon's tier. The last quarter of the pool is kept, and bolts below it are free and weak. Orb, Quickfire and Siphon are the signature moves of staff, wand and spell rod. The weapon's details name both. The fight simulator can use signature moves. Save schema 69 gives a magic weapon its move and finds a free button for the spell that stood there.
 Acceptance: a bolt takes its cost, and one the pool cannot spare flies dim for nothing. Each move works with no magic learned and leaves with the weapon. At par, mages clear commons at a pace near the arms builds, one at a time, in packs and in a long run with no rest. An old save keeps its spells on buttons and passes the integrity check.
 Follow-ups: the focus orb off-hand, and Travelers who fight with the staff they carry.
+
+### POW-M9-20 A traveler's save is checked with every region loaded
+
+Size: S Depends: POW-M8-00 Status: DONE
+
+Goal: found while building the Crown. A page loads only the region the save stands in, and the save was checked before the rest arrived. A kill or loot from anywhere else then looked impossible: the save was marked "Save flagged" for good, and a backup of it was refused at the title.
+Scope: the save manager and the importer wait for a save's content before they check it. Content that can't be fetched never counts against the save. A save that never left Dawnmeadow loads nothing more.
+Acceptance: `tests/unit/saveCheckRegions.test.ts`.
+Follow-up: a one-time repair for saves the fault already marked, with the next change to the save format.
