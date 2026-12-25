@@ -234,7 +234,9 @@ describe('a party in a fight', () => {
     // 19 to 60, six clear it (23, 27, 41, 44, 46, 51).
     // Seed 41 became 45 in POW-M8-10 part B: Travelers of the other regions moved home, which changed
     // who is online in Hearthford. Of seeds 19 to 68, five clear it (30, 39, 45, 49, 51).
-    const s = world(45);
+    // Seed 45 became 41 in POW-M9-05 part B, when Travelers of every region began to visit Hearthford
+    // (`TOWN_VISIT`). Of seeds 19 to 68, five clear it (30, 39, 41, 49, 51).
+    const s = world(41);
     run(s, 60);
     const me = findAvatar(s)!;
     // The target loadout of the Rootway scenarios (M4-21): a sword at rank 8, leather, dishes.

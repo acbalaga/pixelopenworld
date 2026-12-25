@@ -728,17 +728,16 @@ export const CAMP = {
   noWeather: ['rain', 'storm'] as readonly string[],
   /** The most Travelers bound for or at one camp, so it never drains the square of its crowd. */
   max: 5,
-  // Raised by about a fifth in POW-M9-05 part B, when Frostspine's Travelers moved home.
   chance: {
     Grinder: 0.05,
-    Explorer: 0.55,
-    Socializer: 0.3,
+    Explorer: 0.45,
+    Socializer: 0.2,
     Crafter: 0.05,
     Trader: 0.05,
-    Roleplayer: 0.55,
+    Roleplayer: 0.45,
     Completionist: 0.1,
-    Casual: 0.6,
-    Newbie: 0.3,
+    Casual: 0.5,
+    Newbie: 0.2,
     Veteran: 0.1,
   } as Record<Archetype, number>,
 } as const;
@@ -1066,6 +1065,17 @@ export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
   Completionist: 0.3,
   Veteran: 0.2,
 };
+
+/**
+ * Odds that a Traveler whose home is another region spends a real day in Dawnmeadow (POW-M9-05
+ * part B). Hearthford is the first town and the busiest one, and every region that gets built takes
+ * its own Travelers home. Without this its weekday evenings fell from about 21 Travelers online to
+ * 18 when Frostspine's moved out, and the square held 13. With it there are about 23 online and
+ * 18 in the square, and no other region goes more than one evening in forty without anyone.
+ * `tests/sim/crowdRegions.test.ts` checks the evenings, so the Glass Desert and the Crown will show
+ * there when their Travelers move, and raise this number then.
+ */
+export const TOWN_VISIT = 0.25;
 
 /** Travelers as entities near the player (POW-M5-04). Speeds are sub-pixels per tick unless noted. */
 export const ENTITY = {
