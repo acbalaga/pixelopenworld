@@ -69,9 +69,10 @@ export type Command =
   | { type: 'feed'; slot: number }
   /**
    * Craft from these ingredient units (1 to 4) at the station in front. A known or unknown
-   * recipe of the station's craft starts the manual step. No recipe is a failed craft.
+   * recipe of the station's craft starts the manual step. No recipe is a failed craft. `n` makes
+   * that many in a row (POW-M9-12).
    */
-  | { type: 'craft'; items: string[] }
+  | { type: 'craft'; items: string[]; n?: number }
   /** Craft with no manual step. For bots, tests and automation: the grade is 0. */
   | { type: 'cook'; items: string[] }
   /** A tap of the manual step. The sim records the tick itself. */
@@ -369,13 +370,25 @@ export function validateCommand(raw: unknown): Validated {
     case 'craft':
     case 'cook':
       if (
+        r.n !== undefined &&
+        (!Number.isInteger(r.n) || (r.n as number) < 1 || (r.n as number) > CRAFTING.batch.max)
+      )
+        return { ok: false, reason: 'bad count' };
+      if (
         !Array.isArray(r.items) ||
         r.items.length < 1 ||
         r.items.length > CRAFTING.maxIngredients ||
         !r.items.every((i) => typeof i === 'string' && /^item\.[a-z0-9_]{1,40}$/.test(i))
       )
         return { ok: false, reason: 'bad ingredients' };
-      return { ok: true, command: { type: r.type, items: [...(r.items as string[])] } };
+      return {
+        ok: true,
+        command: {
+          type: r.type,
+          items: [...(r.items as string[])],
+          ...(r.type === 'craft' && r.n !== undefined ? { n: r.n as number } : {}),
+        },
+      };
     case 'craftStep':
       return { ok: true, command: { type: 'craftStep' } };
     case 'craftPoint':

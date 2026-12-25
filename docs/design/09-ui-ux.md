@@ -102,9 +102,9 @@ Minimal by default. Elements fade when unchanged for a few seconds, return on ch
 Every timed step the player performs (gather sweep, craft step, fishing bite, and any later minigame) is an **action meter** (D16).
 
 - **Where.** In the world view, centered above the avatar's head, 6 logical px above the name plate. If that would leave the upper world view (near the top edge, or under the status row) it flips below the avatar's feet. It never enters the thumb zone and never covers the thing being worked.
-- **Size.** At least 72 logical px wide and 7 tall for a sweep or rhythm track. A trace or hold step uses a panel up to 120 px square, anchored the same way, with the avatar still visible beside it. Widths are in `src/content/balance/ui.ts`.
+- **Size.** At least 72 logical px wide and 7 tall for a sweep or rhythm track. A craft step is a small scene of its station, 124 by 40, and the loom and the rune stone use a panel up to 120 px square, anchored the same way, with the avatar still visible beside it. Widths are in `src/content/balance/ui.ts`.
 - **Work feedback.** The avatar plays the work animation of the skill (swing, chop, stir, hammer, cast) on each beat. The node or station being worked gets a 1 px highlight outline. A hit lands with a small spark and a sound on the node, not on the meter.
-- **Input.** Unchanged: one tap anywhere in the lower zone, or the context key, is a hit. Tapping the meter itself also counts.
+- **Input.** One tap anywhere in the lower zone, or the context key, is a hit. Tapping the meter itself also counts. In a craft step the whole screen counts, a press is judged as the finger lands, and the stick and the buttons rest until it ends. The needle of the loom and the rune stone moves as the thumb moves, so the thumb never covers the line.
 - **Leaving.** Moving off cancels a gather as today. The meter fades in 150 ms.
 - Reduced motion: no spark, no pulse, the marker still moves.
 
@@ -187,7 +187,7 @@ The game does not pause when the Menu is open in the open world (it is an online
 
 **Skills tab layout.** The four action buttons in use at the top, as the HUD shows them. A tap on one lists the known techniques, those usable now first.
 
-**Crafting station.** A fixed tray of four ingredient cells with Craft beside it at the top, then one list at a time under a switch (Recipes, Bag, and Repair at the anvil). The tray and Craft never scroll away. The Bag list shows only things that can be ingredients.
+**Crafting station.** The skill's rank and a close button at the top. Icon tabs under it: Recipes with its count, Try (put things together without a recipe), and Repair at the anvil. Seven recipes or more get Show and Sort. Each recipe says what it needs, its tier and how many can be made, and opens in place: what it is, how it compares with what is worn, the odds with a flawless hand, and for an enchant the pieces it can go on. The foot never scrolls away: the step in one line, how many, Max, and Craft in gold. After crafting the panel comes back as it was, with what was made and how the hand did.
 
 **Skills tab layout.** Awakened skills only, by family, each family a section. A row shows name, rank name and a progress bar. The detail sheet shows the XP to next point, the Trial hint or progress, and that skill's techniques with their source state ("Known", "Insight 18 of 30", "Someone in Hearthford teaches this"). Assigning a technique to a slot happens from the detail sheet.
 

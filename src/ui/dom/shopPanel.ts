@@ -7,12 +7,11 @@ import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { acceptChance } from '../../sim/economy';
-import { gearStats, newStack } from '../../sim/items';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { Haggle, SimState } from '../../sim/state';
 import { haggleAsk, haggleLot, haggleOf, lotPay, shopPurse, type LotAsk } from '../../sim/trade';
-import { effectLines, usedInLine } from '../menu/model';
+import { aboutItem, usedInLine } from '../menu/model';
 import { itemName } from '../menu/recipeModel';
 import {
   buyCommands,
@@ -268,28 +267,6 @@ export class ShopPanel {
     };
   }
 
-  /** What a thing on the shelf is and does, and for gear how it compares with what is worn. */
-  private aboutBuying(state: SimState, who: number, item: string): string {
-    const def = ITEMS[item];
-    if (!def) return '';
-    const out = [ITEM_STRINGS[def.descKey] ?? '', ...effectLines(def)];
-    if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon)) {
-      const g = gearStats(def, newStack(item, 1));
-      const w = state.entities.comps.inventory[who]?.equipment[def.equip.slot];
-      const wd = w ? ITEMS[w.item] : undefined;
-      const ws = w && wd ? gearStats(wd, w) : null;
-      out.push(
-        fill(ws ? S.shop.statsWorn : S.shop.stats, {
-          power: n(g.power),
-          defense: n(g.defense),
-          wpower: n(ws?.power ?? 0),
-          wdefense: n(ws?.defense ?? 0),
-        }),
-      );
-    }
-    return out.filter(Boolean).join(' ');
-  }
-
   private buyView(state: SimState, who: number): TradeList {
     const rows = buyRows(state, who, this.shopId);
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
@@ -299,7 +276,7 @@ export class ShopPanel {
       name: itemName(r.key),
       price: fill(S.shop.price, { n: n(r.each) }),
       count: r.left > 0 ? fill(S.shop.left, { n: n(r.left) }) : S.shop.soldOut,
-      detail: this.aboutBuying(state, who, r.key),
+      detail: aboutItem(state, who, r.key),
       ...(r.have > 0 ? { sub: fill(S.trade.have, { n: n(r.have) }) } : {}),
       ...(r.left <= 0
         ? { blocked: S.shop.denied.stock }
