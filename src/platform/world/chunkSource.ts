@@ -28,7 +28,7 @@ export interface RegionManifest {
   landmarks?: { id: string; x: number; y: number }[];
   /** Map cells the map always shows (the Root Walk under a canopy), as runs `x,y,length,cell;...`. */
   roadCells?: string;
-  /** Off-screen landmarks show as markers at the screen edge (POW-M8-02 part B). */
+  /** The landmarks are drawn above the canopy (POW-M8-02 part B). */
   landmarkMarkers?: boolean;
   /** Where each creature is met above ground, as `x,y[d|n];...` (POW-M8-30). */
   grounds?: Record<string, string>;

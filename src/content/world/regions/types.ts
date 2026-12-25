@@ -185,8 +185,9 @@ export interface RegionSpec {
    */
   mapShowsRoads?: boolean;
   /**
-   * Off-screen landmarks show as markers at the screen edge (POW-M8-02 part B). The bake checks
-   * that every land chunk has a landmark within the marker range, in place of the height check.
+   * The landmarks are drawn above the canopy (POW-M8-02 part B). The bake checks that every land
+   * chunk has a landmark near it, in place of the height check. Named for the markers these
+   * landmarks once had at the screen edge (turned off in POW-M8-37).
    */
   landmarkMarkers?: boolean;
   /**

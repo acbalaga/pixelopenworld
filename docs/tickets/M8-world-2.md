@@ -1034,3 +1034,23 @@ Out of scope: any road or sign in Ironvale, creature strength, the Glass Desert 
 Save: none. A saved ice pitch is taken away on load, as any piece no build knows.
 
 Acceptance: a test that a new character reaches every region with no door, climb, boss or skill, and gets home again from wherever any crossing lands. A walk down the Wyrmstair before Old Coil and back up. `npm run verify` passes.
+
+### POW-M8-37 No icons at the edge of the screen in Whisperwood
+
+Size: S Depends: POW-M8-02 (owner 2026-12-25 14:05 UTC: "Why do I see tile icons floating in Whisperwood?"; 14:09 UTC on the three choices: "Turn them off") Status: READY
+Refs: design/regions/02 section 3, `src/render/edgeMarker.ts`
+
+Goal: nothing on the screen in Whisperwood looks like a stray tile.
+
+Found first: the icons were the landmark markers of POW-M8-02 part B. Two showed nearly everywhere in the wood, with no name, and since POW-M8-32 they start below the bars, so they read as tiles over the grass.
+
+Scope:
+
+- Whisperwood's six landmarks no longer show an icon at the screen's edge. Their icons leave the atlas.
+- The landmarks themselves, their night lights and their names on the map stay.
+
+Out of scope: the caravan's smoke at the edge of the screen in the Glass Desert (POW-M9-06), the only sign of a town that moves.
+
+Save: none.
+
+Acceptance: a test that no Whisperwood landmark has an edge icon. The marker's place on the screen is still tested for the camp. `npm run verify` passes.
