@@ -82,6 +82,16 @@ export type SimEvent =
   | { type: 'sled'; who: number; step: 'on' | 'off' | 'spill' | 'noSnow' }
   | { type: 'sledRun'; who: number; run: string; ticks: number; best: boolean }
   | { type: 'blizzardBell' }
+  /** Frostspine's dungeons (POW-M9-05). */
+  | { type: 'slid'; who: number }
+  | { type: 'dug'; who: number; id: number }
+  | { type: 'roofFell'; id: number; x: number; y: number; radius: number }
+  | { type: 'flame'; who: number; step: 'taken' | 'given' | 'out' }
+  | { type: 'keepStill'; who: number; ticks: number }
+  | { type: 'shattered'; id: number; boss: string; step: 'apart' | 'whole' | 'melted' }
+  | { type: 'doused'; id: number; by: number }
+  | { type: 'bossCrash'; id: number; boss: string }
+  | { type: 'nightWatch'; who: number; step: 'begun' | 'dark' | 'lost' | 'kept' | 'skill' }
   /** Sunken Mire's water (POW-M9-02): a wader's ripple, stilts on or off, a pool cleared, and a dive. */
   | { type: 'ripple'; who: number; x: number; y: number }
   | { type: 'stilts'; who: number; on: boolean; knocked: boolean }

@@ -2,7 +2,7 @@ import { FROST } from '../../content/balance/frost';
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { mountSpeed } from '../mount';
 import { COMBAT } from '../../content/balance/combat';
-import { Dir, dirStep, type Direction } from '../kernel/fixed';
+import { dirStep, facingFor, type Direction } from '../kernel/fixed';
 import { getComp, query } from '../kernel/entities';
 import type { SimState } from '../state';
 import { moveBoxSolid, type Box, type CollisionGrid } from './collision';
@@ -16,6 +16,7 @@ import { inWater, wadePct } from '../mireWater';
 import { onStilts } from '../stilts';
 import { isDiving } from '../dive';
 import { climbPct, hasSpikes, isClimbing } from '../climb';
+import { slideMoved, slideVelocity } from '../slide';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
@@ -34,14 +35,6 @@ function ramp(v: number, target: number, accel: number, decel: number): number {
   const step = Math.abs(target) < Math.abs(v) || Math.sign(target) !== Math.sign(v) ? decel : accel;
   if (Math.abs(target - v) <= step) return target;
   return v + Math.sign(target - v) * step;
-}
-
-/** Cardinal facing after the stick points `dir`. A diagonal keeps the current facing if it is one of its axes. */
-export function facingFor(dir: Direction, current: Direction): Direction {
-  if (dir % 2 === 0) return dir;
-  const horizontal = dir <= Dir.SE ? Dir.E : Dir.W;
-  const vertical = dir === Dir.NE || dir === Dir.NW ? Dir.N : Dir.S;
-  return current === horizontal || current === vertical ? current : horizontal;
 }
 
 /** A grid with nothing in it, for bodies that pass over or under the tiles. */
@@ -199,6 +192,7 @@ export function movementSystem(state: SimState): void {
       !inWater(state, id) &&
       !isClimbing(state, id) &&
       !isSledding(state, id) &&
+      state.slide?.who !== id &&
       a.fullTicks >= M.sprintHoldTicks &&
       !a.winded &&
       pools.sta > 0 &&
@@ -219,7 +213,12 @@ export function movementSystem(state: SimState): void {
     const state_ = f?.state ?? 'idle';
     const forced = state_ === 'dodge' || (state_ === 'attack' && (f?.dv.x !== 0 || f?.dv.y !== 0));
     const sled = isSledding(state, id);
-    if (sled) {
+    // On slick ice nobody's feet are their own, whatever else they are at (POW-M9-05).
+    const slip = sled ? null : slideVelocity(state, id);
+    if (slip) {
+      v.x = slip.x;
+      v.y = slip.y;
+    } else if (sled) {
       const s = sledVelocity(state, id, v, a.intent);
       v.x = s.x;
       v.y = s.y;
@@ -268,6 +267,10 @@ export function movementSystem(state: SimState): void {
       continue;
     }
     const moved = nudge(state, id, v.x, v.y);
+    if (slip) {
+      slideMoved(state, id, moved);
+      continue;
+    }
     // A blocked axis loses its speed, so pushing into a wall does not store momentum.
     if (moved.x !== v.x) v.x = 0;
     const stopped = moved.y !== v.y && Math.abs(v.y) > FROST.sled.min;

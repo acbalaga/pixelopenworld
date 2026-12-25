@@ -32,7 +32,11 @@ export type FloorStyle =
   /** Fire brick in a running bond, worn hollow, splashed with slag (the Forge of Ash). */
   | 'firebrick'
   /** Dressed granite slabs with an iron drain grate between them (the Highgate). */
-  | 'granite';
+  | 'granite'
+  /** Snow trodden hard, with old prints in it (Frostspine). */
+  | 'packed'
+  /** Clear blue ice over rock, frosted at the seams (Frostspine). */
+  | 'rime';
 
 /** What a wall is made of. */
 export type WallStyle =
@@ -64,7 +68,13 @@ export type WallStyle =
   /** Black slag in rough courses with an iron band, the run glowing in its cracks (the Forge of Ash). */
   | 'slag'
   /** Dressed granite courses with an iron gear wheel set in some (the Highgate). */
-  | 'gearwork';
+  | 'gearwork'
+  /** Glacier: ice in slanting bands, with air caught in it (the Blue Stair). */
+  | 'glacier'
+  /** A house wall under the snow: boards above, a drift heaped against them (Undersnow). */
+  | 'buried'
+  /** Round logs, chinked with moss, their ends showing (Highhearth's sheds). */
+  | 'logs';
 
 /** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
 export interface ThemeKit {
@@ -1234,6 +1244,230 @@ const ROWS: readonly Row[] = [
     ['page', 'straw', 'candle'],
     41,
     0.1,
+  ],
+  // Frostspine's four (POW-M9-05 part A). The Blue Stair: blue ice, and light coming through it.
+  [
+    'bluestair',
+    'rime',
+    [12, 13, 14, 15],
+    [29, 30, 31, 3],
+    'glacier',
+    [12, 13, 14, 15],
+    [30, 31, 15, 3],
+    kit('slab', 'iron', 'ice', 'chain'),
+    ['ice', 'pebble', 'glass'],
+    15,
+    0.14,
+  ],
+  // Undersnow: boards and plaster with the snow pressing in at every window.
+  [
+    'undersnow',
+    'boards',
+    [32, 4, 33, 34],
+    [29, 30, 31, 3],
+    'buried',
+    [4, 32, 33, 34],
+    [30, 31, 15, 3],
+    kit('plank', 'wood', 'sack', 'arm'),
+    ['ice', 'straw', 'candle'],
+    14,
+    0.24,
+  ],
+  // The Thousand Steps: a stair cut in the rock, worn hollow by feet and wind.
+  [
+    'thousand',
+    'steps',
+    [16, 17, 18, 2],
+    [29, 30, 31, 3],
+    'megalith',
+    [28, 16, 17, 18],
+    [29, 30, 31, 3],
+    kit('iron', 'stone', 'stone', 'chain'),
+    ['pebble', 'feather', 'ice'],
+    30,
+    0.12,
+  ],
+  // The Pilgrims' Way: the monks' pale stone, smoked by a great many small flames.
+  [
+    'pilgrims',
+    'flag',
+    [28, 16, 17, 18],
+    OCHRE,
+    'ashlar',
+    [28, 17, 18, 2],
+    FIRE,
+    kit('iron', 'gold', 'idol', 'chain'),
+    ['candle', 'ash', 'rubble'],
+    12,
+    0.28,
+  ],
+  // fm1 the Guesthouse Cellar: straw, casks and a great deal of cheese.
+  [
+    'fm1',
+    'flag',
+    [32, 33, 34, 35],
+    OCHRE,
+    'logs',
+    [4, 5, 6, 7],
+    LEAF,
+    kit('plank', 'wood', 'barrel', 'arm'),
+    ['straw', 'sack', 'bottle'],
+    46,
+    0.14,
+  ],
+  // fm2 the Woolshed: fleece on the boards and daylight in the slats.
+  [
+    'fm2',
+    'boards',
+    [4, 33, 34, 7],
+    BONE,
+    'planks',
+    [32, 33, 34, 35],
+    BONE,
+    kit('plank', 'wood', 'sack', 'knot'),
+    ['silk', 'straw', 'rope'],
+    3,
+    0.06,
+  ],
+  // fm3 the Marten Tree: heartwood and old nests.
+  [
+    'fm3',
+    'rings',
+    [32, 33, 6, 7],
+    LEAF,
+    'bark',
+    [0, 32, 33, 34],
+    [29, 30, 31, 3],
+    kit('root', 'wood', 'log', 'knot'),
+    ['nest', 'feather', 'shaving'],
+    34,
+    0.18,
+  ],
+  // fm4 the Blue Crack: a split in the ice an arm and a half wide.
+  [
+    'fm4',
+    'rime',
+    [8, 28, 29, 30],
+    WATER,
+    'glacier',
+    [8, 28, 13, 14],
+    [29, 30, 31, 3],
+    kit('slab', 'iron', 'ice', 'chain'),
+    ['ice', 'glass'],
+    13,
+    0.26,
+  ],
+  // fm5 the Lost Hut: snow up to the sills, and in under the door.
+  [
+    'fm5',
+    'boards',
+    [4, 5, 33, 6],
+    [29, 30, 31, 3],
+    'buried',
+    [32, 4, 5, 33],
+    [29, 30, 31, 3],
+    kit('plank', 'wood', 'crate', 'arm'),
+    ['ice', 'straw', 'rope'],
+    28,
+    0.24,
+  ],
+  // fm6 the Ape Baths: warm wet stone with steam on it.
+  [
+    'fm6',
+    'flag',
+    [28, 17, 18, 2],
+    LEAF,
+    'rock',
+    [28, 29, 17, 18],
+    LEAF,
+    kit('net', 'stone', 'stone', 'wheel'),
+    ['puddle', 'fern', 'pebble'],
+    31,
+    0.1,
+  ],
+  // fm7 Cairn Hollow: snow over stones over stones.
+  [
+    'fm7',
+    'packed',
+    [29, 30, 31, 3],
+    STONE,
+    'megalith',
+    [0, 16, 17, 30],
+    [29, 30, 31, 3],
+    kit('slab', 'stone', 'stone', 'chain'),
+    ['rubble', 'pebble', 'ice'],
+    30,
+    0.12,
+  ],
+  // fm8 the Frozen Falls: green rock, wet by day and glazed by night.
+  [
+    'fm8',
+    'cobble',
+    [8, 28, 29, 30],
+    WATER,
+    'rock',
+    [0, 8, 28, 29],
+    [14, 15, 31, 3],
+    kit('sluice', 'stone', 'ice', 'wheel'),
+    ['ice', 'puddle', 'weed'],
+    29,
+    0.2,
+  ],
+  // fm9 the Ninth Rope: a bell loft over a very long drop.
+  [
+    'fm9',
+    'boards',
+    [33, 34, 6, 35],
+    OCHRE,
+    'ashlar',
+    [16, 17, 18, 2],
+    OCHRE,
+    kit('iron', 'wood', 'stone', 'knot'),
+    ['rope', 'feather', 'candle'],
+    47,
+    0.1,
+  ],
+  // fm10 Sledmaker's Folly: a barn with a floor flooded on purpose.
+  [
+    'fm10',
+    'packed',
+    [14, 30, 31, 3],
+    WOOD,
+    'logs',
+    [32, 33, 34, 35],
+    [29, 30, 31, 3],
+    kit('plank', 'wood', 'crate', 'wheel'),
+    ['shaving', 'nailbox', 'ice'],
+    31,
+    0.1,
+  ],
+  // fm11 the Quiet Cell: scrubbed stone, one lamp.
+  [
+    'fm11',
+    'slab',
+    [17, 18, 2, 19],
+    BONE,
+    'plaster',
+    [17, 18, 2, 19],
+    BONE,
+    kit('iron', 'stone', 'stone', 'chain'),
+    ['candle', 'page'],
+    44,
+    0.16,
+  ],
+  // fm12 the Beacon Stair: soot, ice, and a stair going round.
+  [
+    'fm12',
+    'steps',
+    [0, 1, 28, 29],
+    FIRE,
+    'ashlar',
+    [0, 28, 29, 30],
+    FIRE,
+    kit('iron', 'iron', 'stone', 'chain'),
+    ['ash', 'ice', 'ember'],
+    13,
+    0.26,
   ],
 ];
 

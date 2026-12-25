@@ -44,6 +44,8 @@ export const Terrain = {
   SledRun: 28,
   /** Highhearth's swept stone. */
   Court: 29,
+  /** The Blue Stair's floor (POW-M9-05): step on it and go until something stops you. */
+  SlickIce: 30,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -178,6 +180,12 @@ export const TERRAINS: readonly TerrainInfo[] = [
     bases: ['tile.sledrun_0', 'tile.sledrun_1'],
   },
   { id: Terrain.Court, key: 'court', collision: 'none', bases: ['tile.court_0', 'tile.court_1'] },
+  {
+    id: Terrain.SlickIce,
+    key: 'slickice',
+    collision: 'none',
+    bases: ['tile.slick_0', 'tile.slick_1'],
+  },
   // The dungeons' own floors (POW-M8-12), one to a theme, from id 64 up.
   ...DUNGEON_THEMES.map((t, i) => ({
     id: FLOOR_TERRAIN_BASE + i,
@@ -553,6 +561,8 @@ export const TILESET: readonly string[] = [
   'tile.pilgrim_gate_shut',
   'tile.far_crown',
   'tile.far_shine',
+  // Frostspine's dungeon themes (POW-M9-05 part A).
+  ...DUNGEON_THEMES.slice(80, 96).flatMap((t) => themeTiles(t.id)),
 ];
 
 /**

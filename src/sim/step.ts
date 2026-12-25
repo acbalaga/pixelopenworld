@@ -77,6 +77,8 @@ import { rankingsSystem } from './rankings/system';
 import { snareSystem } from './gadgets';
 import { mireSystem } from './systems/mire';
 import { diveSystem } from './systems/dive';
+import { frostRoomsSystem } from './systems/frostRooms';
+import { nightWatchSystem } from './nightWatch';
 import { climbSystem } from './climb';
 import { coldSystem } from './systems/cold';
 import { deedsSystem, pathsSystem } from './systems/deeds';
@@ -132,7 +134,10 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   tiltSystem,
   gustSystem,
   moverSystem,
+  // After the shutters and the gusts, before the bosses that go for the fires (POW-M9-05).
+  frostRoomsSystem,
   bossSystem,
+  nightWatchSystem,
   dungeonSystem,
   emberLightSystem,
   firedampSystem,

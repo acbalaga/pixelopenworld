@@ -26,6 +26,7 @@ import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { pointsOf } from '../skills';
 import { onStilts } from '../stilts';
 import { ITEMS } from '../../content/items';
+import { carriesFlame } from '../flame';
 
 const TILE = 16;
 /** How long a burning strand takes to light the next. */
@@ -77,6 +78,7 @@ export function litFor(
   const p = getComp(state.entities, who, 'pos');
   const room = p ? roomAtPx(rooms, p.x, p.y) : null;
   if (!room?.dark) return true;
+  if (carriesFlame(state, who)) return true;
   // Any lantern in the off hand, the guarded one too (POW-M8-08 part B1).
   const off = getComp(state.entities, who, 'inventory')?.equipment.off?.item;
   if (off && ITEMS[off]?.gadget === 'lantern') return true;
@@ -419,13 +421,16 @@ function fires(state: SimState): void {
   }
 }
 
-/** Gates that open only while every lamp named is out (the Quiet Rows, POW-M9-03 part A). */
+/** Gates that open only while every lamp named is out (the Quiet Rows), or every one lit (Undersnow). */
 function darkGates(state: SimState): void {
   for (const id of query(state.entities, 'fixture')) {
     const f = getComp(state.entities, id, 'fixture');
-    const lamps = f ? FIXTURES[f.kind]?.allOff : undefined;
+    const def = f ? FIXTURES[f.kind] : undefined;
+    const lamps = def?.allOff ?? def?.allOn;
     if (!f || !lamps) continue;
-    const open = !lamps.some((k) => anyOpen(state, k));
+    const open = def?.allOn
+      ? lamps.every((k) => anyOpen(state, k))
+      : !lamps.some((k) => anyOpen(state, k));
     if (f.open === open || (!open && someoneIn(state, id))) continue;
     f.open = open;
     const body = getComp(state.entities, id, 'body');
@@ -497,6 +502,25 @@ function vents(state: SimState): void {
   }
 }
 
+/**
+ * True once `who` has not stirred for `ticks` (POW-M9-05). Counted between two looks, so a step, a swing
+ * or a turn to fight begins it again.
+ */
+function keptStill(state: SimState, who: EntityId, flag: string, ticks: number): boolean {
+  const on = (state.still ??= {});
+  const k = `${who}:${flag}`;
+  const quiet = (getComp(state.entities, who, 'fighter')?.still ?? 0) >= 15;
+  if (!quiet) {
+    delete on[k];
+    return false;
+  }
+  if (on[k] === undefined) {
+    on[k] = state.worldTick;
+    emit(state.events, { type: 'keepStill', who, ticks });
+  }
+  return state.worldTick - on[k] >= ticks;
+}
+
 /** Secrets: standing at a vigil the right way sets its flag, once. Checked twice a second. */
 function vigils(state: SimState): void {
   if (state.worldTick % 15 !== 0) return;
@@ -510,7 +534,12 @@ function vigils(state: SimState): void {
       const q = getComp(state.entities, a, 'pos');
       const flags = getComp(state.entities, a, 'journal')?.flags;
       if (!q || !flags || flags.includes(s.flag)) continue;
-      if (len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) > s.radius) continue;
+      if (len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) > s.radius) {
+        if (s.still && state.still) delete state.still[`${a}:${s.flag}`];
+        continue;
+      }
+      if (s.lit && !anyOpen(state, s.lit)) continue;
+      if (s.still && !keptStill(state, a, s.flag, s.still)) continue;
       if (s.need && pointsOf(state, a, s.need.skill) < s.need.points) continue;
       if (s.minutes) {
         const m = minuteOfDay(state.worldTick);

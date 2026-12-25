@@ -1,3 +1,4 @@
+import { FS_BOSS_SPAWNS, FS_DUNGEON_SPAWNS } from './dungeons/frostspineSpawns';
 import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
 import { SM_BOSS_SPAWNS, SM_DUNGEON_SPAWNS, SM_ROUND_SPAWNS } from './dungeons/sunkenMireSpawns';
 import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
@@ -275,8 +276,8 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
-  // Frostspine (POW-M9-04): its land, nodes, waters and creatures. Its dungeons and secrets come with
-  // POW-M9-05.
+  // Frostspine (POW-M9-04): its land, nodes, waters and creatures, and its dungeons (POW-M9-05).
+  // Its secrets in the open come with part B.
   {
     id: 'frostspine',
     name: 'Frostspine',
@@ -299,6 +300,9 @@ export const REGIONS: readonly RegionDef[] = [
         // Underwhite, the field boss on its nightly route, and the Rimeback up from Ironvale.
         'spawner.underwhite',
         'spawner.fs_rimeback',
+        // Its dungeons' rooms and bosses (POW-M9-05 part A).
+        ...FS_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...FS_BOSS_SPAWNS,
         ...[
           ...new Set(
             Object.keys(ROSTERS)

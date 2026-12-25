@@ -162,6 +162,12 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.cold_candle': 'common',
   'creature.drop_icicle': 'critter',
   'creature.underwhite': 'miniboss',
+  // Its dungeons' bosses (POW-M9-05 part A).
+  'creature.shardback': 'miniboss',
+  'creature.ice_shard': 'critter',
+  'creature.hearthless': 'miniboss',
+  'creature.ram_king': 'miniboss',
+  'creature.whitemane': 'boss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

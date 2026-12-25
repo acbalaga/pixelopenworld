@@ -68,6 +68,8 @@ function glow(y0: number, r: number, color: string, alpha: number, out: Dab[]): 
 const SMOKE = ['#8c8d96', '#5b5f73', '#4a423e'] as const;
 /** What a wrong pour goes up in, and what comes off a tub of salt (the Mire, POW-M9-03). */
 const BREW = ['#b8c46a', '#6f8f4a', '#3d5a3a'] as const;
+/** A roof of snow coming down (Undersnow, POW-M9-05). */
+const SNOW = ['#ffffff', '#e4f0f2', '#9fd4ea'] as const;
 const SALT = ['#ffffff', '#d6d9dd', '#a4a8b0'] as const;
 
 function smoke(
@@ -162,6 +164,7 @@ export function cloudDabs(kind: string, radius: number, left: number, now: numbe
   if (kind === 'smoke') smoke(radius, now, fade, out);
   else if (kind === 'brew') smoke(radius, now, fade, out, BREW);
   else if (kind === 'salt') smoke(radius, now, fade, out, SALT);
+  else if (kind === 'snow') smoke(radius, now, fade, out, SNOW);
   else if (kind === 'fire') fire(radius, now, fade, out);
   else if (kind === 'frost') frost(radius, 1 - Math.min(1, left / B.frost.showTicks), out);
   else if (kind === 'flash') flash(radius, 1 - Math.min(1, left / B.flash.showTicks), out);
@@ -189,4 +192,16 @@ export function markDabs(left: number, now: number): Dab[] {
       alpha: 0.95,
     };
   });
+}
+
+/** The small flame someone carries, on its own middle: two tongues that lean and a bright heart. */
+export function flameDabs(now: number): Dab[] {
+  const lean = Math.round(Math.sin(now / 170));
+  const tall = 7 + Math.round(Math.sin(now / 90) * 1.4);
+  return [
+    { dx: -2, dy: 1, w: 5, h: 2, color: '#6b4a2c', alpha: 1 },
+    { dx: -2, dy: -4, w: 5, h: 5, color: '#c2402a', alpha: 0.95 },
+    { dx: -1 + lean, dy: -tall, w: 3, h: tall, color: '#ef8a2e', alpha: 1 },
+    { dx: 0, dy: -4, w: 1, h: 4, color: '#ffd96a', alpha: 1 },
+  ];
 }

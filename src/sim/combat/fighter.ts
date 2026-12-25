@@ -1,3 +1,4 @@
+import { atPeace, fireTakePct } from '../bossFires';
 import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
@@ -13,6 +14,7 @@ import { getComp, type EntityId } from '../kernel/entities';
 import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
 import { nextU32 } from '../kernel/rng';
 import type { Fighter, Pools, SimState } from '../state';
+import { centerPx } from './center';
 import { computeDamage } from './damage';
 import { damageHull, isAboard } from '../boatMoor';
 import { SEA } from '../../content/balance/sea';
@@ -77,13 +79,7 @@ export function pxPos(state: SimState, id: EntityId): Vec | null {
   return p ? { x: Math.round(p.x / SUBPX), y: Math.round(p.y / SUBPX) } : null;
 }
 
-/** Center of the body in px, so aim and hit tests use the middle of the figure, not the feet. */
-export function centerPx(state: SimState, id: EntityId): Vec | null {
-  const p = getComp(state.entities, id, 'pos');
-  const b = getComp(state.entities, id, 'body');
-  if (!p) return null;
-  return { x: Math.round(p.x / SUBPX), y: Math.round((p.y - (b ? b.h >> 1 : 0)) / SUBPX) };
-}
+export { centerPx };
 
 /** Half size of a body in px, for hit tests. */
 function radiusOf(state: SimState, id: EntityId): number {
@@ -105,7 +101,8 @@ export function foes(state: SimState, team: 0 | 1): EntityId[] {
 /** True if a fed creature is calm now: it starts nothing, and Flow's auto swing leaves it be (M4-05). */
 export function isCalm(state: SimState, id: EntityId): boolean {
   const until = getComp(state.entities, id, 'ai')?.calmUntil;
-  return until !== undefined && state.worldTick < until;
+  // A boss at peace among its fires is let be as well (the Whitemane, POW-M9-05).
+  return (until !== undefined && state.worldTick < until) || atPeace(state, id);
 }
 
 /**
@@ -429,6 +426,11 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // The Sexton's stone turns a blow from ahead; from behind it lands whole (POW-M9-03 part A).
   if (amount > 0 && isTreader(state, dst) && hitAngle256(facingOf(state, dst), mid, h.from) >= 0)
     amount = Math.max(1, Math.floor((amount * MIRE.sexton.frontPct) / 100));
+  // Frostspine's bosses are hurt most beside a fire that burns (POW-M9-05).
+  if (amount > 0) {
+    const pct = fireTakePct(state, dst);
+    if (pct !== 100) amount = Math.max(1, Math.floor((amount * pct) / 100));
+  }
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.
   if (h.elem === 'ember' && amount > 0 && isGas(state, dst)) {
     pools.hp = Math.min(pools.hpMax, pools.hp + amount);

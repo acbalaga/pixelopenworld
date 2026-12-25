@@ -106,6 +106,26 @@ export function sfxFor(
       return e.who === playerId ? 'sfx.chime' : null;
     case 'blizzardBell':
       return 'sfx.chime';
+    // Its dungeons (POW-M9-05).
+    case 'slid':
+      return e.who === playerId ? 'sfx.sail' : null;
+    case 'dug':
+      return e.who === playerId ? 'sfx.step' : null;
+    case 'roofFell':
+    case 'bossCrash':
+      return 'sfx.slam';
+    case 'flame':
+      return e.who !== playerId ? null : e.step === 'out' ? 'sfx.splash' : 'sfx.chime';
+    case 'shattered':
+      return e.step === 'melted' ? 'sfx.chime' : 'sfx.slam';
+    case 'doused':
+      return 'sfx.splash';
+    case 'nightWatch':
+      return e.who !== playerId
+        ? null
+        : e.step === 'begun' || e.step === 'kept'
+          ? 'sfx.chime'
+          : 'sfx.error';
     case 'mark':
       return e.who !== playerId ? null : e.step === 'bit' ? 'sfx.hit_heavy' : 'sfx.chime';
     case 'brewCloud':

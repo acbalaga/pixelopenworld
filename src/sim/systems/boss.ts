@@ -5,14 +5,16 @@ import { findBoss } from '../../content/registry';
  * creature with a `boss` component, so every combat rule still applies to it.
  */
 
-import type { BossDef, ObjectiveDone, Summon } from '../../content/creatures/bosses/types';
+import type { BossDef, ObjectiveDone, Shatter, Summon } from '../../content/creatures/bosses/types';
 import { centerPx, kill, startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
 import { spawnCreature } from '../combat/enemy';
-import { getComp, query, setComp, type EntityId } from '../kernel/entities';
+import { destroy, getComp, isAlive, query, setComp, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
-import { drain } from '../statuses';
+import { ATTACKS } from '../../content/combat/attacks';
+import { atPeace, douseTarget, firesOf } from '../bossFires';
+import { applyStatus, drain } from '../statuses';
 import { countItem } from '../items';
 import { shutTap, tapOpen } from '../taps';
 import { rippling } from '../mireWater';
@@ -65,6 +67,8 @@ function heard(state: SimState, def: BossDef, phase: number, who: EntityId, d: n
 export function lostTo(state: SimState, id: EntityId, who: EntityId): boolean {
   const b = getComp(state.entities, id, 'boss');
   const def = b ? findBoss(b.id) : undefined;
+  // With all its fires burning it leaves whoever lit them alone (the Whitemane).
+  if (def?.fires?.calm && atPeace(state, id)) return true;
   const me = def?.hears ? centerPx(state, id) : null;
   const c = me ? centerPx(state, who) : null;
   if (!b || !def || !me || !c) return false;
@@ -108,10 +112,14 @@ function stepDone(state: SimState, done: ObjectiveDone, who: EntityId | null): b
   return n >= done.qty;
 }
 
-/** Calls a phase's creatures in a ring around the boss, on open ground where there is any. */
-function summon(state: SimState, id: EntityId, call: Summon): void {
+/**
+ * Calls a phase's creatures in a ring around the boss, on open ground where there is any. Returns
+ * their ids.
+ */
+function summon(state: SimState, id: EntityId, call: Summon): EntityId[] {
   const at = centerPx(state, id);
-  if (!at) return;
+  const out: EntityId[] = [];
+  if (!at) return out;
   for (let k = 0; k < call.count; k++) {
     const turn = (k / call.count) * Math.PI * 2;
     const x = Math.round(at.x + Math.cos(turn) * call.radius * TILE);
@@ -124,7 +132,87 @@ function summon(state: SimState, id: EntityId, call: Summon): void {
       solid !== 0 ? Math.round(at.y) + 8 : y,
     );
     emit(state.events, { type: 'spawned', id: c, creature: call.creature });
+    out.push(c);
   }
+  return out;
+}
+
+/** Lays a boss open: off its feet for `ticks`, whatever it was doing. */
+function layOpen(state: SimState, id: EntityId, ticks: number): void {
+  const f = getComp(state.entities, id, 'fighter');
+  if (!f || f.state === 'dead') return;
+  f.state = 'stagger';
+  f.t = 0;
+  f.atk = null;
+  f.dv = { x: 0, y: 0 };
+  applyStatus(state, id, 'dazed', id, { ticks });
+  applyStatus(state, id, 'rooted', id, { ticks });
+  emit(state.events, { type: 'staggerBreak', id });
+}
+
+/** Breaks a boss into pieces. It is nowhere to be hit until they come together. */
+function breakApart(state: SimState, id: EntityId, def: BossDef, s: Shatter): void {
+  const b = getComp(state.entities, id, 'boss');
+  const body = getComp(state.entities, id, 'body');
+  if (!b) return;
+  b.shards = { until: state.tick + s.ticks, ids: summon(state, id, s) };
+  if (body) body.solid = false;
+  emit(state.events, { type: 'shattered', id, boss: def.id, step: 'apart' });
+}
+
+/** The pieces: each melts beside a lit fire, and those left at the end go home and mend it. */
+function pieces(state: SimState, id: EntityId, def: BossDef, s: Shatter): void {
+  const b = getComp(state.entities, id, 'boss');
+  const f = getComp(state.entities, id, 'fighter');
+  const pools = getComp(state.entities, id, 'pools');
+  if (!b?.shards || !f || !pools) return;
+  f.invuln = 2;
+  const fires = firesOf(state, def).filter((x) => x.lit);
+  const left = b.shards.ids.filter(
+    (k) => isAlive(state.entities, k) && getComp(state.entities, k, 'fighter')?.state !== 'dead',
+  );
+  if (state.tick % 10 === 0)
+    for (const k of left) {
+      const at = centerPx(state, k);
+      const hp = getComp(state.entities, k, 'pools')?.hpMax ?? 0;
+      if (at && fires.some((x) => len({ x: x.at.x - at.x, y: x.at.y - at.y }) <= s.meltPx))
+        drain(state, k, Math.ceil((hp * 10) / s.meltTicks), id, 'hazard');
+    }
+  if (left.length > 0 && state.tick < b.shards.until) return;
+  const body = getComp(state.entities, id, 'body');
+  if (body) body.solid = true;
+  b.shards = undefined;
+  for (const k of left) destroy(state.entities, k);
+  if (left.length > 0) {
+    pools.hp = Math.min(
+      pools.hpMax,
+      pools.hp + Math.ceil((pools.hpMax * s.healPct * left.length) / 100),
+    );
+    emit(state.events, { type: 'shattered', id, boss: def.id, step: 'whole' });
+  } else {
+    layOpen(state, id, s.dazeTicks);
+    emit(state.events, { type: 'shattered', id, boss: def.id, step: 'melted' });
+  }
+}
+
+/** A charge that runs into something solid: the Ram King and his pillars. */
+function crashes(state: SimState, id: EntityId, def: BossDef): void {
+  const b = getComp(state.entities, id, 'boss');
+  const f = getComp(state.entities, id, 'fighter');
+  const p = getComp(state.entities, id, 'pos');
+  const pools = getComp(state.entities, id, 'pools');
+  if (!def.crash || !b || !f || !p || !pools) return;
+  const was = b.lastAt;
+  b.lastAt = { x: p.x, y: p.y };
+  const a = f.atk === def.crash.attack ? ATTACKS[f.atk] : undefined;
+  if (!was || !a || f.state !== 'attack') return;
+  // From the second tick of the run: he is moving by then if he is going to.
+  if (f.t < a.windup + 2 || f.t >= a.windup + a.active) return;
+  const want = len({ x: f.dv.x, y: f.dv.y });
+  if (want === 0 || len({ x: p.x - was.x, y: p.y - was.y }) > want / 3) return;
+  drain(state, id, Math.ceil((pools.hpMax * def.crash.hurtPct) / 100), id, 'hazard');
+  layOpen(state, id, def.crash.opens);
+  emit(state.events, { type: 'bossCrash', id, boss: def.id });
 }
 
 /** Marks the hazards' tiles that hurt now, and hurts an avatar standing on one. */
@@ -136,6 +224,7 @@ function hazards(state: SimState, id: EntityId, def: BossDef, bossHome: { x: num
   for (const h of phase.hazards) {
     const t = (state.tick - b.phaseTick) % h.period;
     if (t < h.telegraph) b.hazardHit = false;
+    if (h.opens && t === h.telegraph + h.active) layOpen(state, id, h.opens);
     if (t < h.telegraph || t >= h.telegraph + h.active) continue;
     if (b.hazardHit) continue;
     for (const a of query(state.entities, 'avatar', 'pos')) {
@@ -200,14 +289,22 @@ export function bossSystem(state: SimState): void {
       emit(state.events, { type: 'bossPhase', id, boss: def.id, phase: target });
       const call = def.phases[target]?.summon;
       if (call) summon(state, id, call);
+      const split = def.phases[target]?.shatter;
+      if (split) breakApart(state, id, def, split);
     }
     const phase = def.phases[b.phase];
     if (!phase) continue;
+    if (b.shards) {
+      if (phase.shatter) pieces(state, id, def, phase.shatter);
+      continue;
+    }
+    crashes(state, id, def);
 
     // The scripted pattern: one attack, a wait, the next, around.
     if (phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {
       if (b.wait > 0) b.wait--;
-      else {
+      // On its way to a fire, or at peace, it has no eyes for anyone.
+      else if (!douseTarget(state, id) && !atPeace(state, id)) {
         const me = centerPx(state, id);
         let aim: { x: number; y: number } | null = null;
         let best = Infinity;

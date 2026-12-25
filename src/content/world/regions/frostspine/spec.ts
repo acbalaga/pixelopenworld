@@ -1,5 +1,7 @@
 import { FROST_BURROW, RIMEBACK_PASTURE } from '../../../regions/frostspine/roamers';
 import { crossingsIn } from '../../crossings';
+import { FS_MOUTHS } from '../../dungeons/frostspineMinis';
+import { FROSTSPINE_BUILT } from '../../dungeons/registry';
 import { SLED_RUNS } from '../../sledRuns';
 import { WAYSTONES } from '../../waystones';
 import {
@@ -28,8 +30,15 @@ import { CHUNKS, ZONE_OF } from './zones';
  * Frostspine (POW-M9-04, regions/06-frostspine). 12 x 12 chunks of land on two levels: the slopes, and
  * the heights (the White and the summit) behind a band of cliff that is climbed or, going the other
  * way, sledded. This file is authoritative for coordinates; the region doc is authoritative for
- * intent, names and counts. Its dungeons, people, requests and places come with POW-M9-05.
+ * intent, names and counts. Its dungeons are POW-M9-05 part A; people, requests and places (part B)
+ * come after them.
  */
+
+/**
+ * Chunk rows: 12 of land, four of rock under them for the four dungeons (the first three in rows 12
+ * and 13, the Pilgrims' Way in 14 and 15) and one for the twelve small ones.
+ */
+const CHUNK_ROWS = 17;
 
 /** Biome by sketch letter (see `biomeLegend`). The hub's chunks are the road's: its stamp covers them. */
 const BIOME_OF: Record<string, string> = {
@@ -84,7 +93,7 @@ function hash(a: number, b: number, c: number): number {
  * where a stamp or a road needs the ground.
  */
 function masks(): { biomes: string[]; elevation: string[] } {
-  const rows = CHUNKS.length * 4;
+  const rows = CHUNK_ROWS * 4;
   const letter = (cx: number, cy: number): string => CHUNKS[cy]?.[cx] ?? '^';
   const walled = (l: string): boolean => l === '^' || l === '#';
   const high = (l: string): boolean => HIGH_LETTERS.includes(l);
@@ -349,6 +358,22 @@ const placements: Placement[] = [
   { kind: 'spawner.fs_rimeback', ...RIMEBACK_PASTURE },
   // Gathering and fishing.
   ...FROSTSPINE_CLUSTERS,
+  // The mini-dungeons' mouths; the cellar's and the beacon's are in the town's and the tower's ground.
+  ...Object.values(FS_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
+  // The dungeons (POW-M9-05 part A): their rooms in the rock, and their mouths and back doors.
+  ...FROSTSPINE_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
+];
+
+/** The four dungeons' return secrets, each held by its own rooms (section 8). */
+const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
+  // The Blue Stair's room under the ice, once its window is thawed.
+  { id: 'stair_under_ice' },
+  // Undersnow's schoolhouse, by the bell behind the deep drift.
+  { id: 'undersnow_school', skill: 'skill.delving' },
+  // The Thousand Steps' lowest cellar, down the middle of the shaft.
+  { id: 'steps_lowest_cellar' },
+  // The first pilgrim's cell, by the old rope line.
+  { id: 'pilgrims_first_cell' },
 ];
 
 const districts: District[] = HIGHHEARTH_PARTS.map((p) => ({
@@ -435,7 +460,7 @@ function zones(): SpawnZone[] {
 export const FROSTSPINE: RegionSpec = {
   id: 'frostspine',
   seed: 20260604,
-  chunks: { w: 12, h: CHUNKS.length },
+  chunks: { w: 12, h: CHUNK_ROWS },
   surfaceRows: CHUNKS.length,
   biomeLegend: {
     '^': 'whitewall',
@@ -481,6 +506,7 @@ export const FROSTSPINE: RegionSpec = {
   arrivals: Object.entries(FROSTSPINE_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['frostspine'] ?? [],
+  secrets: DUNGEON_SECRETS,
   pois: [],
   pendingDiscoverables: FROSTSPINE_PENDING_DISCOVERABLES,
 };

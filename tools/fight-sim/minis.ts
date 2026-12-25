@@ -1,9 +1,9 @@
 /**
- * Ironvale's and Sunken Mire's twelve mini-dungeons each, fight by fight (POW-M8-10, POW-M9-03 part
- * A, `npm run fight-sim:minis`). Each
+ * The twelve mini-dungeons each of Ironvale, Sunken Mire and Frostspine, fight by fight (POW-M8-10,
+ * POW-M9-03 and 05 part A, `npm run fight-sim:minis`). Each
  * mini's rooms are fought in order on the real sim with Health and food carried over, every
  * creature its spawners hold (a room's creatures as one encounter each). Each build goes in at
- * the region's par (rank 30 in tier 4 gear, rank 40 in tier 5), with its potions and three dishes,
+ * the region's par (rank 30 in tier 4 gear, rank 40 in tier 5, rank 50 in tier 6), with its potions and three dishes,
  * and once at the par below, a player who reaches the region early.
  *
  * A mini is a short side trip (5 to 8 minutes): at par it should be won nearly always (at least
@@ -22,6 +22,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
+import { FS_MINIS } from '../../src/content/world/dungeons/frostspineMinis';
 import { IV_MINIS } from '../../src/content/world/dungeons/ironvaleMinis';
 import { SM_MINIS } from '../../src/content/world/dungeons/sunkenMireMinis';
 import { ARMOR, BUILDS, type SimTier } from './builds';
@@ -39,13 +40,13 @@ export const MINI_BAND = { winPct: 90, medianSec: 90 } as const;
 
 /** The creatures of each room of a mini, in room order, as encounters. */
 export function miniEncounters(
-  m: (typeof IV_MINIS)[number] | (typeof SM_MINIS)[number],
+  m: (typeof IV_MINIS)[number] | (typeof SM_MINIS)[number] | (typeof FS_MINIS)[number],
 ): Encounter[] {
   const out: Encounter[] = [];
   for (const st of m.stamps) {
     const counts = new Map<string, number>();
     for (const o of st.objects ?? []) {
-      const hit = /^spawner\.(?:iv[dur]|smd)_(.+)$/.exec(o.kind);
+      const hit = /^spawner\.(?:iv[dur]|smd|fsd)_(.+)$/.exec(o.kind);
       // A Sentry on its round is met one at a time, if it is met at all.
       const c = hit?.[1] ?? (o.kind.startsWith('spawner.sm_round_') ? 'row_sentry' : undefined);
       if (c) counts.set(`creature.${c}`, (counts.get(`creature.${c}`) ?? 0) + 1);
@@ -94,9 +95,9 @@ function runMini(enc: Encounter[], tier: SimTier, rank: number): Cell[] {
 
 const par = SKILLS_BALANCE.challenge.parRank;
 const lines: string[] = [
-  '# Fight sim: Ironvale and Sunken Mire mini-dungeons (POW-M8-10, POW-M9-03 part A)',
+  '# Fight sim: the mini-dungeons of Ironvale, Sunken Mire and Frostspine (POW-M8-10, POW-M9-03 and 05 part A)',
   '',
-  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear for Ironvale (im) and rank ${par[5]} in tier 5 gear for Sunken Mire (mm); early is the tier below.`,
+  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear for Ironvale (im) and rank ${par[5]} in tier 5 gear for Sunken Mire (mm) and rank ${par[6]} in tier 6 gear for Frostspine (fm); early is the tier below.`,
   `Band at par: won in at least ${MINI_BAND.winPct}% of runs, median under ${MINI_BAND.medianSec} s.`,
   '',
   `| Mini | Fights | ${BUILDS.map((b) => b.label).join(' | ')} |`,
@@ -108,6 +109,7 @@ const UNSEEN = new Set(['creature.stone_sentinel']);
 for (const [tier, m] of [
   ...IV_MINIS.map((x) => [4, x] as const),
   ...SM_MINIS.map((x) => [5, x] as const),
+  ...FS_MINIS.map((x) => [6, x] as const),
 ]) {
   const enc = miniEncounters(m);
   const name = m.def.id.replace('dungeon.', '');

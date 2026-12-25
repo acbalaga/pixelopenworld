@@ -68,7 +68,7 @@ Acceptance: template.
 
 ### POW-M9-05 Frostspine: content and survival hazards
 
-Size: L Depends: M9-04 Status: DRAFT
+Size: L Depends: M9-04 Status: IN PROGRESS (part A done: dungeons and bosses; part B next: people, requests and places)
 
 Goal: template. Signature: Survival, Athletics. Cold exposure as a status managed by gear, food, and fire (heat exposure reuses it in the desert). Assist option to soften exposure.
 Acceptance: template. Exposure rules tested. Exposure can down the player but never soft-locks (a route back to warmth always exists from any Waystone).

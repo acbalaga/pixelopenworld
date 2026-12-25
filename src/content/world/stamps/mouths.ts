@@ -10,12 +10,12 @@ import { StampBuilder } from './builder';
  */
 export const MOUTH_PORTAL = { x: 1, y: 1 } as const;
 
-function mouth(id: string, top: string, floor: number): StampV2 {
+function mouth(id: string, top: string, floor: number, side = 'tile.rock'): StampV2 {
   const b = new StampBuilder(3, 2);
   b.rect(0, 0, 3, 2, floor);
   b.object(1, 0, top);
-  b.object(0, 0, 'tile.rock');
-  b.object(2, 0, 'tile.rock');
+  b.object(0, 0, side);
+  b.object(2, 0, side);
   return b.toStamp(id);
 }
 
@@ -24,4 +24,9 @@ export const MOUTH_STAMPS: StampV2[] = [
   mouth('dg_mouth_hatch', 'tile.crate', Terrain.Planks),
   mouth('dg_mouth_tomb', 'tile.sign_post', Terrain.Dirt),
   mouth('dg_mouth_tower', 'tile.wall_stone_post', Terrain.Cobble),
+  // Frostspine's, on trodden snow (POW-M9-05).
+  mouth('fs_mouth_arch', 'tile.cave_arch', Terrain.Snow, 'tile.snow_rock_0'),
+  mouth('fs_mouth_ice', 'tile.cave_arch', Terrain.Ice, 'tile.ice_spire_0'),
+  mouth('fs_mouth_tree', 'tile.cave_arch', Terrain.Needles, 'tile.pine_logs'),
+  mouth('fs_mouth_cairn', 'tile.cairn', Terrain.Snow, 'tile.snow_rock_1'),
 ];

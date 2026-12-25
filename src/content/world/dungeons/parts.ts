@@ -199,3 +199,78 @@ export const rung = (name: string): FixtureDef => ({
   size: 12,
   climb: { skill: 'skill.athletics', points: 15, stamina: 25 },
 });
+
+/** A hearth lit by hand or by Ember, warm only while it burns (POW-M9-05). */
+export const hearth = (name: string, warm = 5, more: More = {}): FixtureDef =>
+  lever(name, {
+    sprite: 'prop.fs_hearth',
+    size: 16,
+    latch: true,
+    warm,
+    warmLit: true,
+    glows: true,
+    onElement: { ember: 'open' },
+    ...more,
+  });
+
+/** Where the carried flame is lit. It never goes out. */
+export const shrine = (name: string): FixtureDef =>
+  lever(name, {
+    sprite: 'prop.fs_shrine',
+    size: 16,
+    flame: 'shrine',
+    litAtStart: true,
+    warm: 3,
+    glows: true,
+  });
+
+/** A brazier that waits for the carried flame. */
+export const flameBowl = (name: string, more: More = {}): FixtureDef =>
+  lever(name, {
+    sprite: 'prop.fs_bowl',
+    size: 12,
+    flame: 'brazier',
+    warm: 4,
+    warmLit: true,
+    glows: true,
+    ...more,
+  });
+
+/** A bank of snow across a way: dug quietly by a careful hand, or broken loudly with what that brings. */
+export const drift = (
+  name: string,
+  points: number,
+  loud: FixtureDef['falls'] | null = { radius: 70, pct: 22, cold: 420 },
+): FixtureDef => ({
+  kind: k(name),
+  type: 'breakable',
+  sprite: 'prop.fs_drift',
+  size: 16,
+  dig: { skill: 'skill.delving', points },
+  ...(loud ? { breaksBy: ['heavy', 'stone', 'ember'], falls: loud } : {}),
+});
+
+/** A patch of slick ice under a brazier on a chain. */
+export const thaw = (name: string, by: string, w = 1, h = 1): FixtureDef => ({
+  kind: k(name),
+  type: 'melt',
+  melt: { w, h, by: k(by) },
+  onElement: { ember: 'open', tide: 'close' },
+});
+
+/** Wind down a lane, on the beat. */
+export const wind = (name: string, g: NonNullable<FixtureDef['gust']>): FixtureDef => ({
+  kind: k(name),
+  type: 'gust',
+  sprite: 'prop.wind_flag',
+  size: 8,
+  gust: g,
+});
+
+export const windbreak = (name: string): FixtureDef => ({
+  kind: k(name),
+  type: 'decor',
+  sprite: 'prop.block',
+  size: 14,
+  shelter: true,
+});

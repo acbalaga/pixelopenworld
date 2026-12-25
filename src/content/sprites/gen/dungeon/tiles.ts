@@ -56,6 +56,46 @@ const blade = (im: Img, x: number, y: number, a: Tones4): void => {
 };
 
 const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
+  packed(r, t, a, v) {
+    // Snow trodden hard: a dull shine, boot prints on some, and a stone coming through on others.
+    const im = fill(t[2]);
+    marks(im, r, 5, 0.6, (x, y) => {
+      wrap(im, x, y, t[3]);
+      wrap(im, x + 1, y, t[3]);
+      wrap(im, x + 1, y + 1, t[1]);
+    });
+    if (v === 1 || v === 3)
+      for (const [x, y] of [
+        [4, 3],
+        [10, 9],
+      ] as const) {
+        im.rect(x, y, x + 1, y + 3, t[1]);
+        im.rect(x, y + 5, x + 1, y + 5, t[1]);
+        im.set(x, y, t[0]);
+      }
+    if (v === 2) marks(im, r, 2, 0.9, (x, y) => pebble(im, x, y, a));
+    return im;
+  },
+  rime(r, t, a, v) {
+    // Ice over rock: a dark sheet with a frosted seam wandering across, and a crack or two.
+    const im = fill(t[1]);
+    marks(im, r, 4, 0.5, (x, y) => {
+      wrap(im, x, y, t[2]);
+      wrap(im, x + 1, y - 1, t[2]);
+      wrap(im, x + 2, y - 2, t[2]);
+    });
+    if (v > 0) {
+      let y = 3 + Math.floor(r() * 9);
+      for (let x = 0; x < 16; x++) {
+        wrap(im, x, y, a[1]);
+        if (r() < 0.6) wrap(im, x, y + 1, a[2]);
+        if (r() < 0.45) y += r() < 0.5 ? -1 : 1;
+      }
+    }
+    if (v === 3) marks(im, r, 3, 0.8, (x, y) => wrap(im, x, y, a[3]));
+    if (v === 2) for (let i = 0; i < 7; i++) wrap(im, 4 + i, 12 - i + Math.floor(r() * 2), t[0]);
+    return im;
+  },
   granite(r, t, a, v) {
     // Big dressed slabs, a fine joint round each; an iron drain grate across the joint on some.
     const im = fill(t[2]);
@@ -565,6 +605,77 @@ function lumps(
 }
 
 const FACES: Readonly<Record<WallStyle, FaceFn>> = {
+  glacier(im, r, t, a, v) {
+    // Ice laid down in bands that have since tipped; light in the upper edge of each, air below it.
+    const f = new Img(16, 16);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        // The bands meet themselves at the sides: they fall four pixels across a tile and rise back.
+        const slope = x < 8 ? x / 2 : (16 - x) / 2;
+        const k = (((y + slope) % 6) + 6) % 6;
+        f.set(x, y, k < 1 ? t[3] : k < 3 ? t[2] : k < 5 ? t[1] : t[0]);
+      }
+    for (let i = 0; i < 5; i++) f.set(Math.floor(r() * 16), Math.floor(r() * 16), a[2]);
+    if (v === 1) {
+      let x = 5 + Math.floor(r() * 6);
+      for (let y = 1; y < 15; y++) {
+        f.set(x, y, a[3]);
+        f.set(x + 1, y, t[0]);
+        if (r() < 0.6) x += r() < 0.5 ? -1 : 1;
+        x = Math.max(1, Math.min(13, x));
+      }
+    }
+    // Something dark a long way in.
+    if (v === 2) {
+      f.rect(5, 6, 9, 10, t[0]);
+      f.rect(6, 5, 8, 5, t[0]);
+      f.set(6, 7, t[1]);
+    }
+    below(im, f);
+  },
+  buried(im, r, t, a, v) {
+    // Upright boards, and the drift that has come up them; a shuttered window on some.
+    const f = new Img(16, 16);
+    for (let x = 0; x < 16; x++)
+      f.rect(x, 0, x, 15, x % 5 === 4 ? t[0] : x % 5 === 0 ? t[3] : t[2]);
+    f.rect(0, 1, 15, 2, t[1]);
+    f.rect(0, 1, 15, 1, t[3]);
+    if (v === 2) {
+      f.rect(4, 4, 11, 11, t[0]);
+      f.rect(5, 5, 7, 10, a[0]);
+      f.rect(8, 5, 10, 10, a[0]);
+      f.rect(5, 8, 10, 10, a[2]);
+      f.rect(7, 4, 8, 11, t[1]);
+    }
+    const lift = r() * 6;
+    for (let x = 0; x < 16; x++) {
+      const top = Math.round(11.5 + Math.sin(((x + lift) / 16) * Math.PI * 2) * 1.6);
+      f.rect(x, top, x, 15, a[2]);
+      f.set(x, top, a[3]);
+      f.set(x, 15, a[1]);
+    }
+    if (v === 1) f.rect(9, 3, 9, 7, t[0]);
+    below(im, f);
+  },
+  logs(im, r, t, a, v) {
+    // Four round logs, one on another, chinked between; the sawn ends stand proud on some.
+    const f = new Img(16, 16);
+    for (let k = 0; k < 4; k++) {
+      const y = k * 4;
+      f.rect(0, y, 15, y, t[3]);
+      f.rect(0, y + 1, 15, y + 1, t[2]);
+      f.rect(0, y + 2, 15, y + 2, t[1]);
+      f.rect(0, y + 3, 15, y + 3, t[0]);
+      for (let i = 0; i < 3; i++) f.set(Math.floor(r() * 16), y + 1, t[1]);
+      if (r() < 0.6) f.set(Math.floor(r() * 16), y + 3, a[1]);
+      if (v === 2) {
+        f.rect(10, y, 13, y + 2, t[3]);
+        f.rect(11, y + 1, 12, y + 1, t[1]);
+      }
+    }
+    if (v === 1) f.rect(4, 5, 5, 5, t[0]);
+    below(im, f);
+  },
   gearwork(im, r, t, a, v) {
     // Dressed granite in even courses; an iron gear wheel set into the face on some, its hub bright.
     const f = new Img(16, 16);

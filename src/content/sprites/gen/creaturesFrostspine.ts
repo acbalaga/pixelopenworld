@@ -143,5 +143,44 @@ export function frostspineCreatureSprites(): SpriteDef[] {
     figureMaker('creature.drop_icicle', { figure: 'strawman', body: ICE, accent: SNOW }),
     // Underwhite: a pike as long as a cart, white over a black back.
     leechMaker('creature.underwhite', [NIGHT[0], 29, 30, 3], 'eel', 32),
+    // The dungeons' bosses (POW-M9-05 part A): a bear of ice and a lump of it, a house's cold given
+    // legs, a ram with a great deal to say, and the pass's own snow, up on its feet.
+    quadMaker('creature.shardback', {
+      size: 32,
+      build: 'bear',
+      body: ICE,
+      snout: 31,
+      eye: 23,
+      ears: 'round',
+      horns: 'none',
+      tail: 'none',
+      pale: 3,
+    }),
+    figureMaker('creature.ice_shard', { figure: 'rubblet', body: ICE, accent: SNOW, size: 16 }),
+    figureMaker('creature.hearthless', { figure: 'drowned', body: NIGHT, accent: SNOW, size: 32 }),
+    quadMaker('creature.ram_king', {
+      size: 32,
+      build: 'stout',
+      body: DUN,
+      snout: 0,
+      eye: 22,
+      ears: 'point',
+      horns: 'ram',
+      tail: 'short',
+      pale: 47,
+      wool: true,
+    }),
+    quadMaker('creature.whitemane', {
+      size: 32,
+      build: 'bear',
+      body: SNOW,
+      snout: 16,
+      eye: 14,
+      ears: 'point',
+      horns: 'ram',
+      tail: 'bush',
+      pale: 3,
+      wool: true,
+    }),
   ].map((m) => regionSprite(m, GROUP));
 }

@@ -14,6 +14,7 @@ import { getComp, query } from '../../src/sim/kernel/entities';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { blocks } from '../../src/sim/systems/collision';
+import { slickAt } from '../../src/sim/slide';
 import { CHUNK_TILES, createChunk, tileIndex, type Chunk } from '../../src/sim/world/chunk';
 import { populateMap } from '../../src/sim/world/populate';
 import { resolveStamp } from '../../src/sim/world/stamp';
@@ -188,9 +189,15 @@ export class DungeonBot {
         return out.reverse();
       }
       for (const [dx, dy] of Object.values(STEP)) {
-        const n = { x: c.x + dx, y: c.y + dy };
+        const free = (x: number, y: number): boolean =>
+          !shut.has(`${x},${y}`) && !blocks(this.grid.solidAt(x, y));
+        let n = { x: c.x + dx, y: c.y + dy };
+        if (!free(n.x, n.y)) continue;
+        // Out on slick ice there is no stopping short of the next thing that stands (POW-M9-05).
+        while (slickAt(this.s, n.x, n.y) && free(n.x + dx, n.y + dy))
+          n = { x: n.x + dx, y: n.y + dy };
         const k = `${n.x},${n.y}`;
-        if (prev.has(k) || shut.has(k) || blocks(this.grid.solidAt(n.x, n.y))) continue;
+        if (prev.has(k)) continue;
         prev.set(k, `${c.x},${c.y}`);
         queue.push(n);
       }
@@ -210,16 +217,34 @@ export class DungeonBot {
       const way = this.path(to);
       if (!way) throw new Error(`${this.at()}: no way to ${to.x},${to.y}`);
       if (way.length <= 1) {
-        this.center(to);
+        // On ice, a step to the middle would be a slide away from it.
+        if (!slickAt(this.s, to.x, to.y)) this.center(to);
         return;
       }
       const next = way[1]!;
-      this.center(this.tile);
-      if (!this.center(next)) continue;
+      const slick = slickAt(this.s, this.tile.x, this.tile.y);
+      if (!slick) this.center(this.tile);
+      if (!this.slide(next) && !this.center(next)) continue;
       if (this.room !== start) return;
       tries = 0;
     }
     throw new Error(`${this.at()}: stuck on the way to ${to.x},${to.y}`);
+  }
+
+  /** Over slick ice to where it lets go. False when the next step is an ordinary one. */
+  private slide(to: { x: number; y: number }): boolean {
+    const from = this.tile;
+    const d = { x: Math.sign(to.x - from.x), y: Math.sign(to.y - from.y) };
+    if (!slickAt(this.s, from.x + d.x, from.y + d.y)) return false;
+    const way: Way = d.x > 0 ? 'e' : d.x < 0 ? 'w' : d.y > 0 ? 's' : 'n';
+    for (let i = 0; i < 400; i++) {
+      this.tick({ type: 'move', dir: DIRS[way] });
+      const at = this.tile;
+      if (at.x === to.x && at.y === to.y) break;
+    }
+    this.tick({ type: 'move', dir: null });
+    for (let i = 0; i < 40 && this.s.slide; i++) this.tick();
+    return this.tile.x === to.x && this.tile.y === to.y;
   }
 
   /** Steps until the feet stand in the middle of a tile next door. */
@@ -334,7 +359,14 @@ export class DungeonBot {
   ride(kind: string, to: { x: number; y: number }): void {
     const goal = this.d.regionTile(this.room, to);
     for (let i = 0; i < 1200; i++) {
-      if (this.path(goal)) return this.walk(goal);
+      if (this.path(goal))
+        // What moves may move across the way again before the walker is through.
+        try {
+          return this.walk(goal);
+        } catch {
+          this.tick();
+          continue;
+        }
       const id = this.fixtures(kind)[0];
       if (id === undefined) throw new Error(`${this.at()}: no ${kind}`);
       const m = FIXTURES[getComp(this.s.entities, id, 'fixture')!.kind]!.mover!;
@@ -370,7 +402,7 @@ export class DungeonBot {
     throw new Error(`${this.at()}: no boss came`);
   }
 
-  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `boss`. */
+  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `boss`. */
   play(script: readonly string[]): this {
     for (const line of script) {
       const [verb, a, b, c] = line.split(' ');
@@ -394,6 +426,23 @@ export class DungeonBot {
       } else if (verb === 'ride') {
         const [x, y] = b!.split(',').map(Number) as [number, number];
         this.ride(a!, { x, y });
+      } else if (verb === 'cross') {
+        // A breath of wind that carries whoever stands in it (a gust's `crossing`).
+        const [x, y] = a!.split(',').map(Number) as [number, number];
+        const to = this.d.regionTile(this.room, { x, y });
+        let was = this.tile;
+        for (let i = 0; ; i++) {
+          if (i > 400) throw new Error(`${this.at()}: no wind took it from ${a}`);
+          const next = this.path(to)?.[1];
+          if (!next || !this.center(next)) this.tick();
+          const at = this.tile;
+          if (Math.abs(at.x - was.x) + Math.abs(at.y - was.y) > 3) break;
+          was = at;
+        }
+      } else if (verb === 'lull') {
+        // Until a gust has just blown itself out.
+        for (let i = 0; i < 400 && !this.isOpen(a!); i++) this.tick();
+        for (let i = 0; i < 400 && this.isOpen(a!); i++) this.tick();
       } else throw new Error(`unknown step '${line}'`);
     }
     return this;

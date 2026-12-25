@@ -568,6 +568,12 @@ export interface Boss {
   done: string[];
   /** How the encounter ended, once it has. */
   resolved?: 'fight' | 'objective';
+  /** In pieces (the Shardback): which pieces are left, and the tick it pulls itself together. */
+  shards?: { until: number; ids: number[] } | undefined;
+  /** The tick it next goes for a fire (the Hearthless, the Whitemane). */
+  douseAt?: number;
+  /** Where its last tick left it, sub-pixels, to see a charge run into something (the Ram King). */
+  lastAt?: { x: number; y: number };
 }
 
 /** What the avatar has done with people: flags set by dialogue, and requests taken. */
@@ -847,6 +853,13 @@ export interface SimState {
   frost: FrostState;
   /** On the sled now (POW-M9-04). Transient. */
   sled?: import('./sled').SledRide | undefined;
+  /** Frostspine's dungeons (POW-M9-05), all transient: a slide under way, thawed ice, the flame
+   *  carried, a stillness being kept, and the Whitemane's night watch. */
+  slide?: import('./slide').Slide | undefined;
+  thawed?: readonly { x: number; y: number; w: number; h: number }[] | undefined;
+  flame?: number | undefined;
+  still?: Record<string, number> | undefined;
+  nightWatch?: import('./nightWatch').NightWatch | undefined;
   /** The Gentle cold setting. Transient: the device's settings say it. */
   gentleCold?: boolean;
   /** Transient: who is up on stilts (POW-M9-02). A load finds them on foot. */

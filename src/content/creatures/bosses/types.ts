@@ -24,6 +24,8 @@ export interface Hazard {
   period: number;
   /** Health lost by the avatar standing on one while it is active. */
   damage: number;
+  /** After each burst the boss lies open for this many ticks: it is digging itself out too. */
+  opens?: number;
 }
 
 /** Holds Health at this percent until `until` happens, so a boss cannot be burst past its mechanic. */
@@ -39,8 +41,24 @@ export interface Summon {
   radius: number;
 }
 
+/**
+ * The Shardback breaks (POW-M9-05): `count` pieces, each a `creature`, `radius` tiles out. After `ticks`
+ * those still about go home and each gives back `healPct`. With none left it comes together dazed.
+ */
+export interface Shatter extends Summon {
+  ticks: number;
+  healPct: number;
+  /** A piece this near a lit fire (`fires.kinds`) melts, px, in about this many ticks. */
+  meltPx: number;
+  meltTicks: number;
+  /** Ticks it lies open when it comes back to nothing. */
+  dazeTicks: number;
+}
+
 export interface BossPhase {
   enter: PhaseTrigger;
+  /** It breaks apart on entering the phase. */
+  shatter?: Shatter;
   /** Called once, on entering the phase. */
   summon?: Summon;
   /** The pattern of this phase, repeated. Empty leaves the creature's own attacks in charge. */
@@ -92,6 +110,25 @@ export interface BossDef {
    * within `px` of it by phase, or right beside it.
    */
   hears?: { px: readonly number[] };
+  /**
+   * The fires of its arena (POW-M9-05). A blow lands for `nearPct` within `px` of one that burns and
+   * `awayPct` anywhere else. In the phases of `douses` it goes to the nearest every `every` ticks and
+   * puts it out with `snuff`. With `calm`, unhurt, it leaves alone whoever has them all burning.
+   */
+  fires?: {
+    kinds: readonly string[];
+    px: number;
+    nearPct: number;
+    awayPct: number;
+    douses?: readonly number[];
+    every?: number;
+    snuff?: string;
+    calm?: true;
+  };
+  /** A charge that ends in something solid costs it this much of its Health, and it lies open. */
+  crash?: { attack: string; hurtPct: number; opens: number };
+  /** The Whitemane's vigil: every fire kept burning a whole night by someone with the skill sets `flag`. */
+  vigil?: { skill: string; points: number; flag: string };
   /** The dungeon this boss clears, if any. */
   dungeon?: string;
   /**

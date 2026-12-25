@@ -16,6 +16,7 @@ import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '..
 import { TEMPERAMENT as TP } from '../../content/balance/temperament';
 import { provenTierOf, temperamentNow, territoryOf } from '../combat/temperament';
 import { frozenAt } from '../world/stream';
+import { douseTarget, inPieces, snuffOf, trySnuff } from '../bossFires';
 import { lostTo, patternDriven } from './boss';
 import { noticePct } from '../weatherEffects';
 import { entityFlooded } from '../tide';
@@ -369,6 +370,8 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   const me = centerPx(state, id);
   if (!ai || !f || !pos || !pools || !def || !me) return;
   if (f.state === 'dead') return;
+  // In pieces there is nothing of it to move or to strike (the Shardback).
+  if (inPieces(state, id)) return;
   if (def.archetype === 'dummy') {
     // A dummy is pinned to where it was placed, so knockback never moves it.
     pos.x = ai.home.x;
@@ -535,6 +538,15 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         // Lost the target: go home and reset.
         ai.target = null;
         enter(ai, 'leash');
+        break;
+      }
+      // The Hearthless and the Whitemane go for the fires, and only then for whoever lit them.
+      const fire = douseTarget(state, id);
+      if (fire) {
+        f.aim = { x: fire.at.x - me.x, y: fire.at.y - me.y };
+        const blow = snuffOf(state, id);
+        if (!trySnuff(state, id, fire)) walk(state, id, f.aim, speed);
+        else if (blow) startAttack(state, id, blow, fire.at);
         break;
       }
       // The Grey Heron stands where it is while nothing stirs the water.
