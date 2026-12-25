@@ -76,3 +76,11 @@ export function dirStep(d: Direction): Vec {
 export function isDirection(n: unknown): n is Direction {
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 7;
 }
+
+/** Cardinal facing after the stick points `dir`. A diagonal keeps the current facing if it is one of its axes. */
+export function facingFor(dir: Direction, current: Direction): Direction {
+  if (dir % 2 === 0) return dir;
+  const horizontal = dir <= Dir.SE ? Dir.E : Dir.W;
+  const vertical = dir === Dir.NE || dir === Dir.NW ? Dir.N : Dir.S;
+  return current === horizontal || current === vertical ? current : horizontal;
+}

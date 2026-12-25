@@ -14,6 +14,7 @@ import { getComp, type EntityId } from '../kernel/entities';
 import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
 import { nextU32 } from '../kernel/rng';
 import type { Fighter, Pools, SimState } from '../state';
+import { centerPx } from './center';
 import { computeDamage } from './damage';
 import { damageHull, isAboard } from '../boatMoor';
 import { SEA } from '../../content/balance/sea';
@@ -78,13 +79,7 @@ export function pxPos(state: SimState, id: EntityId): Vec | null {
   return p ? { x: Math.round(p.x / SUBPX), y: Math.round(p.y / SUBPX) } : null;
 }
 
-/** Center of the body in px, so aim and hit tests use the middle of the figure, not the feet. */
-export function centerPx(state: SimState, id: EntityId): Vec | null {
-  const p = getComp(state.entities, id, 'pos');
-  const b = getComp(state.entities, id, 'body');
-  if (!p) return null;
-  return { x: Math.round(p.x / SUBPX), y: Math.round((p.y - (b ? b.h >> 1 : 0)) / SUBPX) };
-}
+export { centerPx };
 
 /** Half size of a body in px, for hit tests. */
 function radiusOf(state: SimState, id: EntityId): number {

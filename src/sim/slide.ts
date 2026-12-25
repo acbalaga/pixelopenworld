@@ -5,8 +5,7 @@
  */
 import { FROST } from '../content/balance/frost';
 import { Terrain } from '../content/world/tileset';
-import { facingFor } from './systems/movement';
-import { dirStep, SUBPX, type Direction } from './kernel/fixed';
+import { dirStep, facingFor, SUBPX, type Direction } from './kernel/fixed';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import type { SimState } from './state';

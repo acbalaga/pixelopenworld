@@ -6,7 +6,7 @@
 import { FIXTURES } from '../content/world/fixtures';
 import { findBoss } from '../content/registry';
 import type { BossDef } from '../content/creatures/bosses/types';
-import { centerPx, startAttack } from './combat/fighter';
+import { centerPx } from './combat/center';
 import { len } from './combat/geometry';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -68,12 +68,15 @@ export function douseTarget(state: SimState, id: EntityId): Fire | null {
   return best;
 }
 
-/** Puts a fire out if it is close enough. True once it has. */
+/** The blow a boss puts a fire out with, if it has one. */
+export const snuffOf = (state: SimState, id: EntityId): string | undefined =>
+  bossOf(state, id)?.def.fires?.snuff;
+
+/** Puts a fire out if it is close enough. True once it has. The caller plays `fires.snuff`. */
 export function trySnuff(state: SimState, id: EntityId, fire: Fire): boolean {
   const k = bossOf(state, id);
   const at = centerPx(state, id);
   if (!k?.def.fires || !at || apart(fire.at, at) > SNUFF_PX) return false;
-  if (k.def.fires.snuff) startAttack(state, id, k.def.fires.snuff, fire.at);
   putOut(state, fire.id, id);
   k.b.douseAt = state.tick + (k.def.fires.every ?? 0);
   return true;

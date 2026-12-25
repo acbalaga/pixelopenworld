@@ -2,7 +2,7 @@ import { FROST } from '../../content/balance/frost';
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { mountSpeed } from '../mount';
 import { COMBAT } from '../../content/balance/combat';
-import { Dir, dirStep, type Direction } from '../kernel/fixed';
+import { Dir, dirStep, facingFor, type Direction } from '../kernel/fixed';
 import { getComp, query } from '../kernel/entities';
 import type { SimState } from '../state';
 import { moveBoxSolid, type Box, type CollisionGrid } from './collision';
@@ -35,14 +35,6 @@ function ramp(v: number, target: number, accel: number, decel: number): number {
   const step = Math.abs(target) < Math.abs(v) || Math.sign(target) !== Math.sign(v) ? decel : accel;
   if (Math.abs(target - v) <= step) return target;
   return v + Math.sign(target - v) * step;
-}
-
-/** Cardinal facing after the stick points `dir`. A diagonal keeps the current facing if it is one of its axes. */
-export function facingFor(dir: Direction, current: Direction): Direction {
-  if (dir % 2 === 0) return dir;
-  const horizontal = dir <= Dir.SE ? Dir.E : Dir.W;
-  const vertical = dir === Dir.NE || dir === Dir.NW ? Dir.N : Dir.S;
-  return current === horizontal || current === vertical ? current : horizontal;
 }
 
 /** A grid with nothing in it, for bodies that pass over or under the tiles. */
