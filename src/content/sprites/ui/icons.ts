@@ -176,6 +176,48 @@ const lunge = icon('ui.icon_lunge', [
   '..........',
 ]);
 
+/** Orb, a staff's signature: a round light with sparks thrown off it. */
+const orb = icon('ui.icon_orb', [
+  'X...xx...X',
+  '.x.xXXx.x.',
+  '..xXwwXx..',
+  '.xXwwwXXx.',
+  'xXwwwXXxxU',
+  'xXXwXXxxxU',
+  '.xXXXxxxU.',
+  '..UxxxxU..',
+  '.x.UUUU.x.',
+  'X........X',
+]);
+
+/** Quickfire, a wand's signature: a stream of bolts down one line. */
+const quickfire = icon('ui.icon_quickfire', [
+  '.......xX.',
+  '......xXwX',
+  '.....U.xX.',
+  '....xX....',
+  '...xXwX...',
+  '..U.xX....',
+  '.xX.......',
+  'xXwX......',
+  '.xX.......',
+  'U.........',
+]);
+
+/** Siphon, a spell rod's signature: a ring drawn in to a blue heart. */
+const siphon = icon('ui.icon_siphon', [
+  '..xXXXXx..',
+  '.X......X.',
+  'x..x..x..x',
+  'X...ss...X',
+  'X..stws..X',
+  'X..ssts..X',
+  'X...ss...X',
+  'x..x..x..x',
+  '.X......X.',
+  '..xXXXXx..',
+]);
+
 /** Ember bolt: a fireball with a tail. */
 const ember = icon('ui.icon_ember', [
   '.....FFFF.',
@@ -722,6 +764,9 @@ export const UI_ICONS: readonly SpriteDef[] = [
   attack,
   lunge,
   ember,
+  orb,
+  quickfire,
+  siphon,
   dodge,
   guard,
   context,

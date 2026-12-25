@@ -67,11 +67,7 @@ export function learnTechnique(
   emit(state.events, { type: 'techniqueLearned', who, technique, via });
   // The weapon's own technique goes in slot 1 once it is known.
   syncSignature(state, who);
-  // A spell gets a button of its own even while a wand holds it on the first, or it would leave the
-  // bar with the wand (POW-M9-18).
-  const magic =
-    WEAPONS[getComp(state.entities, who, 'combatant')?.weapon ?? '']?.family === 'magic';
-  if (t.kind === 'active' && !f.slots.some((s, i) => s === technique && !(magic && i === 0))) {
+  if (t.kind === 'active' && !f.slots.includes(technique)) {
     const free = f.slots.findIndex((s, i) => i > 0 && s === null);
     if (free >= 0) assign(state, who, free, technique);
   }
@@ -107,8 +103,6 @@ export function assign(state: SimState, who: EntityId, slot: number, id: string 
   }
   f.slots[slot] = id;
   if (ld) ld.sets[ld.active].slots = [...f.slots];
-  // With a magic weapon the first button holds a spell no other button does, so it may change too.
-  syncSignature(state, who);
   return true;
 }
 
@@ -169,6 +163,7 @@ export function requirementsMet(state: SimState, who: EntityId, t: TechniqueDef)
   const f = getComp(state.entities, who, 'fighter');
   const inv = getComp(state.entities, who, 'inventory');
   if (r.main && WEAPONS[cb?.weapon ?? '']?.family !== r.main) return false;
+  if (r.weapon && cb?.weapon !== r.weapon) return false;
   if (r.off === 'shield' && !hasShield(state, who)) return false;
   if (r.off === 'instrument' && !INSTRUMENTS.includes(inv?.equipment.off?.item ?? '')) return false;
   if (r.outOfCombat && inFight(state, who)) return false;

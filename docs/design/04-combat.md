@@ -44,13 +44,15 @@ Five arms families, and one for magic (below), each tied to an Arms skill, each 
 | Bows, slings               | Archery    | Ranged, needs space   | Charge by standing still                          |
 | Fists, claws               | Unarmed    | Very fast, tiny reach | Hits refund Stamina                               |
 
-**Magic weapons (POW-M9-18, owner 2026-12-25).** Staves moved here from Polearms. Their own blows cost nothing, practice the holder's strongest magic school, and start no reaction. Holding one puts the first spell of that school on the first button, unless another button has it.
+**Magic weapons (POW-M9-18, owner 2026-12-25).** Staves moved here from Polearms. Their own blows practice the holder's strongest magic school and start no reaction.
 
-| Weapon    | Own blow              | What it does for spells                      |
-| --------- | --------------------- | -------------------------------------------- |
-| Staff     | Bolt, long reach      | Spells hit harder: the most power for a tier |
-| Wand      | Quick bolt, mid reach | Spells cost 25% less Focus                   |
-| Spell rod | Sweep, close          | Each hit gives 4 Focus back (two at most)    |
+| Weapon    | Own blow              | What it does for spells                      | A blow costs                      | Signature move                                                                       |
+| --------- | --------------------- | -------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------ |
+| Staff     | Bolt, long reach      | Spells hit harder: the most power for a tier | 6 Focus at tier 1 to 13 at tier 8 | **Orb**: slow and heavy, bursts on all near where it lands (35 Focus)                |
+| Wand      | Quick bolt, mid reach | Spells cost 25% less Focus                   | 4 Focus at tier 1 to 8 at tier 8  | **Quickfire**: five bolts down one line (24 Focus, less with a wand's own discount)  |
+| Spell rod | Sweep, close          | Each hit gives 4 Focus back (two at most)    | Nothing                           | **Siphon**: strikes all around, 8 Focus back for each hit, four at most (30 Stamina) |
+
+**What a bolt costs (POW-M9-19, owner 2026-12-25).** A bow pays for a shot in arrows, so a wand and a staff pay for a bolt in Focus, and a better weapon asks for more, as a better arrow costs more coin. The last quarter of the pool is kept for spells: a bolt that would eat into it costs nothing, does half damage and flies with a short tail. So a mage is never disarmed, and never left with nothing to cast. Like every weapon, a magic weapon has a signature move on the first button. It comes with the weapon, needs no magic learned, and is of the holder's strongest school. Numbers are in `src/content/balance/magic.ts`.
 
 Off-hand: shield (Shieldcraft, hold to block, timed block parries), focus orb (magic strength), tool (lantern, instrument), or nothing (faster dodge recovery).
 

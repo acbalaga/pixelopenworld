@@ -713,7 +713,7 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
       ...(def.crit ? { crit: true } : {}),
       ...(def.lastHitStaggers && lastHit ? { asStaggered: true } : {}),
       ...(def.inflict ? { inflict: def.inflict } : {}),
-      ...(def.focBack && f.hit.length <= MAGIC.rod.maxTargets ? { focBack: def.focBack } : {}),
+      ...(def.focBack && f.hit.length <= (def.focBackMax ?? MAGIC.rod.maxTargets) ? { focBack: def.focBack } : {}),
     });
   }
 }

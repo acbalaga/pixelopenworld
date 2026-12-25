@@ -15,6 +15,28 @@ export const MAGIC = {
   /** A rod: Focus back for each thing its own blow hits, in tenths, and the most from one blow. */
   rod: { focBack: 40, maxTargets: 2 },
   /**
+   * What a bolt of a wand's or staff's own costs (POW-M9-19, owner 2026-12-25), in tenths of Focus,
+   * by the weapon's tier: a better weapon asks for more, as a better arrow costs more coin. The last
+   * `reservePct` of the pool is kept for spells: a bolt that would eat into it costs nothing and does
+   * `dimPct` of its damage, so a mage is never disarmed, and never left with nothing to cast.
+   */
+  bolt: {
+    cost: {
+      wand: { 1: 40, 2: 50, 3: 50, 4: 60, 5: 60, 6: 70, 7: 70, 8: 80 } as ByTier,
+      staff: { 1: 60, 2: 70, 3: 80, 4: 90, 5: 100, 6: 110, 7: 120, 8: 130 } as ByTier,
+    },
+    reservePct: 25,
+    dimPct: 50,
+  },
+  /**
+   * The signature moves (POW-M9-19). Orb: how far its burst reaches, px, and what it does to all but
+   * the one it struck, percent. Quickfire: bolts. Siphon: Focus back for each thing hit, in tenths,
+   * and the most from one.
+   */
+  orb: { burstRadius: 32, burstPct: 80 },
+  quickfire: { bolts: 5 },
+  siphon: { focBack: 80, maxTargets: 4 },
+  /**
    * A full set of caster cloth (hood, robe, skirt) by tier: Focus added to the pool in tenths, Focus
    * regeneration percent, and spell damage percent. Each piece gives its `share` of the set.
    */

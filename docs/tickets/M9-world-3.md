@@ -128,3 +128,12 @@ Goal: owner playtest, 2026-12-25: "Attire won't be worn when the character logs 
 Scope: the avatar is drawn in the saved clothes from the first frame. Spells grow with their school. Wands, staves and spell rods at tiers 1 to 8, crafted, with some sold in shops. Focus and spell power on caster cloth, charms and amulets. Mages in the fight simulator dress and arm as mages. Save schema 67 fills the deeper pools of a mage already in cloth.
 Acceptance: a saved outfit is on the avatar after a load (browser test). At par, Ember, Tide and Stone clear commons at a pace near the arms builds. An old save of a mage in silk passes the integrity check.
 Follow-ups: the focus orb off-hand, and Travelers who fight with the staff they carry.
+
+### POW-M9-19 What a bolt costs, and signature moves for magic weapons
+
+Size: M Depends: M9-18 Status: DONE
+
+Goal: owner playtest, 2026-12-25: "we must scale their costs too compared to the range variant of bow and arrow since it doesn't cost anything to fire the bolt from the staff/wand", "Staffs, rods, etc should have different signature move", and "refine and balance this together with other forms of combat".
+Scope: bolts of wands and staves cost Focus by the weapon's tier. The last quarter of the pool is kept, and bolts below it are free and weak. Orb, Quickfire and Siphon are the signature moves of staff, wand and spell rod. The weapon's details name both. The fight simulator can use signature moves. Save schema 69 gives a magic weapon its move and finds a free button for the spell that stood there.
+Acceptance: a bolt takes its cost, and one the pool cannot spare flies dim for nothing. Each move works with no magic learned and leaves with the weapon. At par, mages clear commons at a pace near the arms builds, one at a time, in packs and in a long run with no rest. An old save keeps its spells on buttons and passes the integrity check.
+Follow-ups: the focus orb off-hand, and Travelers who fight with the staff they carry.
