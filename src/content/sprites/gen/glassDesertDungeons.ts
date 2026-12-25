@@ -149,8 +149,8 @@ const SIGN_MARKS: Readonly<Record<string, Paint>> = {
   small: (im) => {
     im.rect(6, 8, 8, 11, DARK);
     im.rect(6, 6, 8, 7, SOOT);
-    im.rect(2, 5, 3, 11, GOLD[0]);
-    im.rect(11, 5, 12, 11, GOLD[0]);
+    im.rect(2, 5, 3, 11, SOOT);
+    im.rect(11, 5, 12, 11, SOOT);
   },
   speak: (im) => {
     im.rect(3, 7, 6, 10, DARK);
@@ -164,8 +164,22 @@ const SIGN_MARKS: Readonly<Record<string, Paint>> = {
   },
 };
 
+const hookPost = (paint: Paint): SpriteDef => {
+  const im = drawn(14, 24, paint);
+  return toSprite('prop.hr_hook', GROUP, feet(im), { closed: outlined(im), open: outlined(im) });
+};
+
+/** What each sign is made of, as its icon in the bag is. */
+const SIGN_STUFF: Readonly<Record<string, readonly number[]>> = {
+  fall: GOLD,
+  small: WOOD,
+  speak: METAL,
+  quiet: STONE,
+};
+
 const houseOfRules = (): SpriteDef[] => [
-  one('prop.hr_hook', 14, 24, (im) => {
+  // The same with a sign on it as without: the sign is drawn over it.
+  hookPost((im) => {
     im.rect(4, 2, 9, 9, WOOD[1]);
     im.rect(4, 2, 9, 2, WOOD[3]);
     im.rect(4, 9, 9, 9, WOOD[0]);
@@ -177,13 +191,14 @@ const houseOfRules = (): SpriteDef[] => [
   }),
   // The signs as they hang.
   ...Object.entries(SIGN_MARKS).map(([n, mark]) => {
+    const stuff = SIGN_STUFF[n] ?? GOLD;
     const im = drawn(15, 15, (g) => {
       seg(g, 3, 3, 7, 0, METAL[2]);
       seg(g, 11, 3, 7, 0, METAL[2]);
-      g.rect(1, 3, 13, 13, GOLD[2]);
-      g.rect(1, 3, 13, 3, GOLD[3]);
-      g.rect(1, 13, 13, 13, GOLD[0]);
-      g.rect(13, 4, 13, 13, GOLD[1]);
+      g.rect(1, 3, 13, 13, stuff[2]!);
+      g.rect(1, 3, 13, 3, stuff[3]!);
+      g.rect(1, 13, 13, 13, stuff[0]!);
+      g.rect(13, 4, 13, 13, stuff[1]!);
       mark(g);
     });
     return toSprite(`prop.hr_sign_${n}`, GROUP, [7, 13], { base: outlined(im) });

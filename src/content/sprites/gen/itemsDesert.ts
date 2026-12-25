@@ -20,20 +20,20 @@ const at = (im: Img, c: number, pts: readonly (readonly [number, number])[]): vo
   for (const [x, y] of pts) im.set(x, y, c);
 };
 
-/** A brass plate on a chain, with what it is about cut in the middle. */
-const ruleSign = (im: Img): void => {
+/** A plate on a chain, with what it is about cut in the middle. Each of the four is its own stuff. */
+const ruleSign = (im: Img, stuff: readonly number[]): void => {
   line(im, 2, 3, 5, 0, METAL[1]);
   line(im, 9, 3, 6, 0, METAL[1]);
-  im.rect(0, 3, 11, 10, GOLD[1]);
-  im.rect(0, 3, 11, 3, GOLD[3]);
-  im.rect(0, 4, 0, 10, GOLD[2]);
-  im.rect(0, 10, 11, 10, GOLD[0]);
+  im.rect(0, 3, 11, 10, stuff[1]!);
+  im.rect(0, 3, 11, 3, stuff[3]!);
+  im.rect(0, 4, 0, 10, stuff[2]!);
+  im.rect(0, 10, 11, 10, stuff[0]!);
 };
 
 export const DESERT_ICONS: readonly SpriteDef[] = [
   // The House of Rules' signs, and a plank (POW-M9-07 part A).
   icon('rule_fall', (im) => {
-    ruleSign(im);
+    ruleSign(im, GOLD);
     line(im, 6, 5, 6, 8, 0);
     at(im, 0, [
       [5, 7],
@@ -43,7 +43,7 @@ export const DESERT_ICONS: readonly SpriteDef[] = [
     ]);
   }),
   icon('rule_small', (im) => {
-    ruleSign(im);
+    ruleSign(im, WOOD);
     im.rect(5, 7, 6, 9, 0);
     im.set(5, 6, 0);
     at(im, 0, [
@@ -52,7 +52,7 @@ export const DESERT_ICONS: readonly SpriteDef[] = [
     ]);
   }),
   icon('rule_speak', (im) => {
-    ruleSign(im);
+    ruleSign(im, METAL);
     im.rect(2, 6, 4, 8, 0);
     at(im, 0, [
       [6, 5],
@@ -64,7 +64,7 @@ export const DESERT_ICONS: readonly SpriteDef[] = [
     ]);
   }),
   icon('rule_quiet', (im) => {
-    ruleSign(im);
+    ruleSign(im, STONE);
     im.rect(3, 7, 8, 7, 0);
     im.rect(5, 5, 5, 9, 0);
     im.set(6, 9, 0);

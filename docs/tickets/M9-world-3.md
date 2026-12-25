@@ -83,7 +83,7 @@ Acceptance: template. The moving hub never strands the player or breaks a reques
 
 ### POW-M9-07 Glass Desert: content
 
-Size: L Depends: M9-06 Status: DRAFT
+Size: L Depends: M9-06 Status: part A (dungeons and bosses) DONE, part B DRAFT
 
 Goal: template. Signature: Deciphering, Enchanting. Densest placement of fragment placeholders.
 Acceptance: template.

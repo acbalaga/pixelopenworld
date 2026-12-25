@@ -9,6 +9,7 @@ import { STAMPS } from '../../src/content/world/stamps';
 import { createAvatar } from '../../src/sim/avatar';
 import { arriveAt } from '../../src/sim/doorstep';
 import { campNow } from '../../src/sim/desert';
+import { isPresent } from '../../src/sim/fixturePresent';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import { createEventQueue } from '../../src/sim/kernel/events';
 import { dirStep, type Direction } from '../../src/sim/kernel/fixed';
@@ -133,6 +134,12 @@ export class DoorWalker {
     const { when, crossNeeds } = FIXTURES[w.kind]!;
     if (when && 'camp' in when)
       while (campNow(this.s).id !== when.camp) this.s.worldTick += 24 * 3600;
+    // The storms leave one hatch of three bare at a time (POW-M9-06).
+    for (const def of [FIXTURES[w.kind], FIXTURES[FIXTURES[w.kind]?.to ?? '']])
+      if (def?.when && 'sand' in def.when) {
+        this.s.region = 'glass_desert';
+        while (!isPresent(this.s, id, def)) this.s.worldTick += 24 * 3600;
+      }
     if (crossNeeds) {
       const need = DESERT.ways;
       const { points } = getComp(this.s.entities, this.me, 'skills')!;
