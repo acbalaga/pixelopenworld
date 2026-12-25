@@ -18,6 +18,8 @@ import {
   serializeState,
   type SimState,
 } from '../../src/sim/state';
+import { identitiesOf } from '../../src/sim/travelers/generate';
+import { regionOn } from '../../src/sim/travelers/regions';
 import { crowdOf, travelersSystem } from '../../src/sim/travelers/crowd';
 import { PLACE_LIST } from '../../src/sim/travelers/lists';
 import { localMinute } from '../../src/sim/travelers/schedule';
@@ -175,7 +177,15 @@ describe('a field raid', () => {
     const off = raiders.filter((r) => crowd.doing[r]?.place !== gate && !busy(r));
     expect(off).toEqual([]);
     expect(raiders.filter((r) => !busy(r)).length).toBeGreaterThan(0);
-    if (s.travelers.some((l, i) => l.guild === RAID.firstGuild && crowd.online[i] === 1))
+    // The Iron Oath leads where enough of it for a party plays in this region that day.
+    const day = Math.floor(s.clock!.nowMs / DAY);
+    const oath = identitiesOf(s.seed).filter(
+      (t) =>
+        s.travelers[t.slot]!.guild === RAID.firstGuild &&
+        crowd.online[t.slot] === 1 &&
+        regionOn(s.seed, t, day) === 'dawnmeadow',
+    );
+    if (oath.length >= RAID.partySize[0])
       expect(s.travelers[ev.parties![0]![0]!]!.guild).toBe(RAID.firstGuild);
     // Looked at in the minute they set out: later one may log off, or come back to an evening of their own.
     for (let m = 0; m <= RAID.musterMin && !ev.walked; m++) advance(s, 1, 1, undefined, true);
