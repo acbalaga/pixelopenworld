@@ -74,11 +74,16 @@ const answers = (events: SimEvent[], slot: number): Spoke[] =>
       e.type === 'travelerSpoke' && e.slot === slot && /^(reply|talk)\./.test(e.template),
   );
 
+/** Up and about, as `hailable` asks it. */
+const awake = (s: SimState, slot: number): boolean =>
+  travelerViews(s).some((v) => v.slot === slot && v.mode !== 'afk');
+
 /** A world with the player standing beside a Traveler who is free to talk. */
 function beside(seed: number): { s: SimState; slot: number } {
   const s = world(seed);
   run(s, 2400);
-  const slot = slotsWithin(s, 420)[0]!.slot;
+  // The nearest who is awake: with every region built, Hearthford's square has fewer in it.
+  const slot = slotsWithin(s, 420).find(({ slot: x }) => awake(s, x))!.slot;
   const at = s.entities.comps.pos[crowdOf(s).entOf[slot]!]!;
   s.entities.comps.pos[findAvatar(s)!] = { x: at.x + px(20), y: at.y };
   return { s, slot };

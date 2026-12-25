@@ -6,6 +6,7 @@
  * a point off the true spot, so there is still something to find (owner decision, 2026-12-24:
  * "area works instead of exact location").
  */
+import { FORGE_FLAG } from '../balance/crown';
 import {
   IV_REQUEST_FIXTURES,
   IV_REQUEST_FLAGS,
@@ -204,6 +205,9 @@ export function spotsOfFlag(flag: string): readonly RequestSpot[] {
   // The carried flame: the fire it is lit at, and the bowl it is for.
   if (flag === FS_REQUEST_FLAGS.hearth)
     return [FS_SUMMIT_FIRE, FS_HEARTH_BOWL].flatMap((k) => BY_KIND.get(k) ?? []);
+  // The Crown's cold forge, which says itself what it wants (POW-M9-08).
+  if (flag === FORGE_FLAG)
+    return [{ id: 'fixture.cr_forge_cold', region: 'crown', x: 192, y: 236 }];
   const at = BY_FLAG.get(flag);
   return at ? [at] : [];
 }

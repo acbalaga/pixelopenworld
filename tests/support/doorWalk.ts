@@ -17,6 +17,7 @@ import { dirStep, type Direction } from '../../src/sim/kernel/fixed';
 import { crossRegion } from '../../src/sim/regionCross';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { fixturesSystem } from '../../src/sim/systems/fixtures';
+import { give } from '../../src/sim/items';
 import { liftSystem } from '../../src/sim/systems/lift';
 import { fixtureOfKind, setCage } from '../../src/sim/systems/liftCage';
 import { movementSystem } from '../../src/sim/systems/movement';
@@ -101,6 +102,8 @@ export class DoorWalker {
     this.me = createAvatar(this.s, at.x, at.y);
     const a = getComp(this.s.entities, this.me, 'avatar')!;
     a.coin = 100_000;
+    // For a way that stands over an ice wall.
+    give(this.s, this.me, 'item.ice_spikes', 1, 'start');
     this.enter(region);
   }
 

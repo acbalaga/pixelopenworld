@@ -347,8 +347,19 @@ function itemGoal(
     made() ??
     seedGoal(state, ctx, from, item) ??
     dropGoal(ctx, from, item, false) ??
-    (away && away !== ctx.region ? { region: regionName(away) } : null)
+    (away && away !== ctx.region ? { region: regionName(away) } : null) ??
+    partGoal(ctx, from, item)
   );
+}
+
+/** In a region with no bench for a thing, where the first of what it is made of is found. */
+function partGoal(ctx: MapContext, from: Spot, item: string): Found | null {
+  const r = Object.values(RECIPES).find((x) => x.result === item);
+  for (const g of r?.ingredients ?? []) {
+    const found = nodeGoal(ctx, from, { item: g.item }) ?? dropGoal(ctx, from, g.item, true);
+    if (found) return found;
+  }
+  return null;
 }
 
 /** Any creature that can be fought, nearest first. After dark, one that is out then. */

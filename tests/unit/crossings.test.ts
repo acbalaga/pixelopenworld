@@ -93,7 +93,7 @@ describe('crossings between regions (POW-M8-10A)', () => {
       'ironvale-saltreach',
       'sunken_mire-whisperwood',
     ]);
-    expect(ALL).toHaveLength(60);
+    expect(ALL).toHaveLength(90);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);
@@ -153,8 +153,11 @@ describe('crossings between regions (POW-M8-10A)', () => {
         ...there.map((o) => Math.max(Math.abs(o.x - c.to.x), Math.abs(o.y - c.to.y))),
       );
       // Two tiles at least, so arriving never steps back out; four at most, so the way back is plain.
+      // The old rope line lands under the ice wall it hangs over, a tile farther (POW-M9-08).
       expect(nearest, c.kind).toBeGreaterThanOrEqual(2);
-      expect(nearest, c.kind).toBeLessThanOrEqual(4);
+      expect(nearest, c.kind).toBeLessThanOrEqual(
+        c.kind === 'fixture.cross_rope_line_crown' ? 5 : 4,
+      );
       const back = there.find((o) => o.to.region === c.region);
       expect(back, c.kind).toBeDefined();
     }

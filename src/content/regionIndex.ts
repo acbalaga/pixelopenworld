@@ -596,7 +596,7 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
   { id: 'woodwards_lodge.stacks', region: 'crown', name: "the woodward's stacks", tier: 8 },
   { id: 'lightning_house.tower', region: 'crown', name: 'the Lightning House', tier: 8 },
   { id: 'lightning_house.pens', region: 'crown', name: 'the pens at the Lightning House', tier: 8 },
-  { id: 'leaning_wall.tent', region: 'crown', name: "Maud's tent", tier: 8 },
+  { id: 'leaning_wall.tent', region: 'crown', name: 'the tent by the leaning wall', tier: 8 },
   { id: 'leaning_wall.wall', region: 'crown', name: 'the leaning wall', tier: 8 },
   { id: 'hesters_stone.house', region: 'crown', name: "Hester's house", tier: 8 },
   { id: 'hesters_stone.garden', region: 'crown', name: "Hester's garden", tier: 8 },

@@ -56,6 +56,12 @@ describe('schema 69 to 70', () => {
     expect(travelRepair(flagged).state).toBe('intact');
   });
 
+  it('clears a mark for sales that only the shops of another region could have paid', () => {
+    const sold = old();
+    sold.trust = { state: 'flagged', reasons: ['MALFORMED_STATE', 'SALE_RATE'], flaggedAt: 1 };
+    expect(travelRepair(sold)).toEqual({ state: 'intact', reasons: [], flaggedAt: null });
+  });
+
   it('keeps the mark of a save that never left home, or has any other reason', () => {
     const home = old();
     const s = deserializeState(home.sim);

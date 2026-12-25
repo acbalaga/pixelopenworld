@@ -76,6 +76,8 @@ describe.each(DOOR_REGIONS)('the ways of %s', (region) => {
       if (!back || !g) continue;
       const home = wayOf(g.s.region!, back);
       g.tick(null);
+      // The old rope line comes down under an ice wall: up that first, to its ledge (POW-M9-08).
+      if (w.kind === 'fixture.cross_rope_line_crown') g.hold(0, 240);
       expect(walkBack(g, home), `${w.kind}, back by ${back}`).toBe(true);
       expect(g.passed).toEqual([w.kind, back]);
     }

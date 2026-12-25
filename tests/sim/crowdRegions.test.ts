@@ -87,7 +87,7 @@ describe('the crowd across eight regions', () => {
   it('eight days with the player in each region in turn: every region has Travelers active, and none reads another region pack', () => {
     for (let day = 0; day < REGIONS.length; day++) {
       const region = REGIONS[day % REGIONS.length]!;
-      const s = alone(region, 5, day);
+      const s = alone(region, 6, day);
       const active = evening(s, 3 * 60);
       for (const r of REGIONS)
         expect(active.get(r) ?? 0, `day ${day} in ${region}: ${r}`).toBeGreaterThan(0);

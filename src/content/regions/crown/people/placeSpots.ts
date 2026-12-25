@@ -121,7 +121,7 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
     [
       [12, 13],
       [10, 14],
-      [16, 15],
+      [14, 14],
     ],
   ),
   'lightning_house.pens': spot(

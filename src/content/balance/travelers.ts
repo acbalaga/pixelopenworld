@@ -1154,7 +1154,7 @@ export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
  * part B). Hearthford is the first town and the busiest one, and every region that gets built takes
  * its own Travelers home. Without this its weekday evenings fell from about 21 Travelers online to
  * 18 when Frostspine's moved out, and the square held 13. With it there are about 23 online and
- * 18 in the square, and no other region goes more than one evening in forty without anyone.
+ * 18 in the square, and no other region goes more than about one evening in twelve without anyone.
  * `tests/sim/crowdRegions.test.ts` checks the evenings. It was 0.25 until the Glass Desert's moved
  * out (POW-M9-07 part B), which left 21.6 online, and 0.28 until the Crown's did (POW-M9-08), which
  * left 20. Every region is built now, so nothing more should pull this up.

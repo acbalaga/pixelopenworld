@@ -1132,7 +1132,8 @@ export function oldBrineRepair(old: SavePlain): Trust {
 /**
  * What the validator said of an honest save while the content of the regions its goods came from was
  * not loaded (fixed in #333): the rules that ask a region's pack what a creature drops, what a request
- * is or pays, and what a rumor points to, or that fail outright without it.
+ * is or pays, and what a rumor points to, or that fail outright without it. The two about coin go by
+ * how many shopkeepers and requests there are to earn it from.
  */
 const TRAVEL_REASONS: ReadonlySet<string> = new Set([
   'MALFORMED_STATE',
@@ -1143,6 +1144,8 @@ const TRAVEL_REASONS: ReadonlySet<string> = new Set([
   'LOOT_WITHOUT_KILL',
   'REQUEST_PAYOUT_MISMATCH',
   'REQUEST_REWARD_UNMATCHED',
+  'SALE_RATE',
+  'COIN_IMPLAUSIBLE',
 ]);
 
 /**

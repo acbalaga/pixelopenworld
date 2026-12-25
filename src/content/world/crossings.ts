@@ -238,7 +238,7 @@ export const CROSSINGS: readonly Crossing[] = [
   // The old rope line, from its stub over the Pilgrims' Way, and the hermits' tunnel by the mule track.
   ...pair(
     'rope_line',
-    { region: 'frostspine', x: 28, y: 168, land: { x: 28, y: 172 } },
+    { region: 'frostspine', x: 27, y: 167, land: { x: 28, y: 172 } },
     { region: 'crown', x: 337, y: 66, land: { x: 337, y: 69 } },
     { needs: 'rope' },
   ),
