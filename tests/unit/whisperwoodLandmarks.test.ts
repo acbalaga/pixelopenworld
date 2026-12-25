@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { LANDMARK_BALANCE } from '../../src/content/balance/landmarks';
 import { LANDMARK_IDS } from '../../src/content/sprites/gen/landmarks';
 import { SPRITES } from '../../src/content/sprites';
 import { MAP_STRINGS } from '../../src/content/strings/map';
@@ -8,7 +7,7 @@ import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { tilesetId } from '../../src/content/world/tileset';
 import { STAMPS } from '../../src/content/world/stamps';
 import { CHUNK_TILES, Solid, decodeChunk, tileIndex, type Chunk } from '../../src/sim/world/chunk';
-import { edgeMarkers, type LandmarkBox } from '../../src/render/edgeMarkers';
+import { edgeMarker, type PlaceBox } from '../../src/render/edgeMarker';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { validateRegion } from '../../tools/bake-world/validateRegion';
 
@@ -34,14 +33,15 @@ const at = (id: string): { x: number; y: number } => {
 };
 
 describe('Whisperwood landmarks (POW-M8-02 part B)', () => {
-  it('lists the six landmarks, each with a name, a sprite, a marker and a night light', () => {
+  it('lists the six landmarks, each with a name, a sprite and a night light, and no edge icon', () => {
     expect(WHISPERWOOD.landmarks.map((l) => l.id)).toEqual([...LANDMARK_IDS]);
     expect(WHISPERWOOD.landmarkMarkers).toBe(true);
     const ids = new Set(SPRITES.map((s) => s.id));
     for (const id of LANDMARK_IDS) {
       expect(MAP_STRINGS.landmarks[id as keyof typeof MAP_STRINGS.landmarks]).toBeTruthy();
       expect(ids.has(`landmark.${id}`)).toBe(true);
-      expect(ids.has(`mark.${id}`)).toBe(true);
+      // Fred turned the icons at the screen edge off on Dec 25, 2026 (POW-M8-37).
+      expect(ids.has(`mark.${id}`)).toBe(false);
       expect((LIGHTS.landmarks[id] ?? []).length).toBeGreaterThan(0);
     }
     const beacon = SPRITES.find((s) => s.id === 'landmark.causeway_beacon');
@@ -64,7 +64,7 @@ describe('Whisperwood landmarks (POW-M8-02 part B)', () => {
     expect(objectAt(pine.x, pine.y)).toBe(tilesetId('tile.ladder_bark'));
   });
 
-  it('passes the bake check: every land chunk has a landmark within marker range', () => {
+  it('passes the bake check: every land chunk has a landmark near it', () => {
     expect(validateRegion(WHISPERWOOD, files).filter((e) => e.includes('landmark'))).toEqual([]);
   });
 
@@ -75,46 +75,25 @@ describe('Whisperwood landmarks (POW-M8-02 part B)', () => {
     expect(errors[0]).toMatch(/land chunk \d+,\d+ has no landmark within 6 chunks/);
   });
 
-  it('opts out when a region shows no markers', () => {
+  it('opts out when a region draws no landmarks above a canopy', () => {
     const off = { ...WHISPERWOOD, landmarkMarkers: false, landmarks: [] };
     expect(validateRegion(off, files).filter((e) => e.includes('landmark'))).toEqual([]);
   });
 });
 
-describe('landmark edge markers', () => {
+describe("the marker at the screen's edge (the Glass Desert's camp)", () => {
   const view = { cx: 1000, cy: 1000, w: 180, h: 320 };
-  const avatar = { x: 1090, y: 1160 };
-  const o = {
-    rangePx: LANDMARK_BALANCE.markerRangeChunks * CHUNK_TILES * 16,
-    max: 2,
-    size: 14,
-    inset: 6,
-    top: 28,
-    bottom: 56,
-  };
-  const box = (id: string, x: number, y: number): LandmarkBox => ({ id, x, y, w: 40, h: 60 });
+  const o = { size: 14, inset: 6, top: 28, bottom: 56 };
+  const box = (x: number, y: number): PlaceBox => ({ x, y, w: 40, h: 60 });
 
-  it('shows none for a landmark on screen', () => {
-    expect(edgeMarkers(view, avatar, [box('a', 1050, 1100)], o)).toEqual([]);
+  it('shows none for a place on screen', () => {
+    expect(edgeMarker(view, box(1050, 1100), o)).toBeNull();
   });
 
-  it('puts an off-screen landmark on its side of the screen, inside the band', () => {
-    const [east] = edgeMarkers(view, avatar, [box('a', 1600, 1130)], o);
-    expect(east?.x).toBe(view.w - o.inset - o.size);
-    const [north] = edgeMarkers(view, avatar, [box('a', 1070, 300)], o);
-    expect(north?.y).toBe(o.top);
-    const [south] = edgeMarkers(view, avatar, [box('a', 1070, 1900)], o);
-    expect(south?.y).toBe(view.h - o.bottom - o.size);
-    const [west] = edgeMarkers(view, avatar, [box('a', 400, 1130)], o);
-    expect(west?.x).toBe(o.inset);
-  });
-
-  it('shows only landmarks within range, the nearest first, at most the limit', () => {
-    const far = box('far', 1000 + o.rangePx + 400, 1130);
-    const near = box('near', 1500, 1130);
-    const mid = box('mid', 1800, 1130);
-    const next = box('next', 400, 1130);
-    const out = edgeMarkers(view, avatar, [far, mid, next, near], o).map((m) => m.id);
-    expect(out).toEqual(['near', 'next']);
+  it('puts an off-screen place on its side of the screen, inside the band', () => {
+    expect(edgeMarker(view, box(1600, 1130), o)?.x).toBe(view.w - o.inset - o.size);
+    expect(edgeMarker(view, box(1070, 300), o)?.y).toBe(o.top);
+    expect(edgeMarker(view, box(1070, 1900), o)?.y).toBe(view.h - o.bottom - o.size);
+    expect(edgeMarker(view, box(400, 1130), o)?.x).toBe(o.inset);
   });
 });
