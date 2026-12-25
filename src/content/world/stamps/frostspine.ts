@@ -464,6 +464,17 @@ function chimneyTop(): StampV2 {
   return b.toStamp('fs_chimney_top');
 }
 
+/** The hermits' tunnel to the Crown (POW-M9-08): a low arch behind a fall of rock, by the mule track. */
+function hermitsTunnel(): StampV2 {
+  const b = new StampBuilder(14, 11, Terrain.Snow);
+  cliff(b, 0, 0, 14, 7);
+  b.object(7, 6, 'tile.cave_arch');
+  b.object(4, 8, 'tile.snow_rock_1').object(10, 7, 'tile.snow_rock_0');
+  b.place('fixture.rest_point', 11, 9);
+  b.object(2, 9, 'tile.cairn');
+  return b.toStamp('fs_hermits_tunnel');
+}
+
 /** The deep rail mouth (A3): a timbered adit in the cliff, with the end of an old line. */
 function railMouth(): StampV2 {
   const b = new StampBuilder(14, 11, Terrain.Snow);
@@ -492,6 +503,7 @@ export const FROSTSPINE_STAMPS: readonly StampV2[] = [
   ...Object.entries(WALLS).map(([id, [parts, ground]]) => climbWall(id, parts, ground)),
   ...SLED_RUNS.filter((r) => r.region === 'frostspine').map(sledRun),
   snowline(),
+  hermitsTunnel(),
   baseCamp(),
   bellCourt(),
   summit(),

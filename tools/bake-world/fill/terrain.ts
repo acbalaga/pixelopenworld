@@ -121,6 +121,58 @@ function finishCoast(spec: RegionSpec, g: Grid): void {
     if (!p.holds && p.tiles.length < main) for (const i of p.tiles) g.ground[i] = Terrain.Water;
 }
 
+/** The fewest tiles a hole of open sky, or a scrap of land out in it, has to have to stay. */
+const SKY_SCRAP = 40;
+
+/**
+ * Finishes the edge of the land over open air (POW-M9-08): the wander leaves a hole here and a crumb
+ * there, and a hole you can fall down should be one somebody drew. Scraps on either side are given to
+ * the other. Anything a stamp or a placement stands on stays.
+ */
+function finishSky(spec: RegionSpec, g: Grid): void {
+  const rows = (spec.surfaceRows ?? spec.chunks.h) * 32;
+  const isSky = (i: number): boolean => g.ground[i] === Terrain.Sky;
+  const held = new Set<number>();
+  for (const p of spec.placements) if (!p.stamp && p.y < rows) held.add(g.at(p.x, p.y));
+  const n = rows * g.w;
+  if (!g.ground.some((t) => t === Terrain.Sky)) return;
+  const seen = new Uint8Array(n);
+  let land = 0;
+  for (let i = 0; i < n && !land; i++) if (!isSky(i)) land = g.ground[i] as number;
+  for (let start = 0; start < n; start++) {
+    if (seen[start]) continue;
+    const sky = isSky(start);
+    const tiles = [start];
+    seen[start] = 1;
+    let holds = false;
+    let edge = land;
+    for (let head = 0; head < tiles.length; head++) {
+      const i = tiles[head] as number;
+      if (held.has(i) || g.has(i, Protect.Stamp)) holds = true;
+      const x = i % g.w;
+      const y = (i - x) / g.w;
+      for (const [nx, ny] of [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ] as const) {
+        if (nx < 0 || ny < 0 || nx >= g.w || ny >= rows) continue;
+        const j = g.at(nx, ny);
+        if (isSky(j) !== sky) {
+          if (sky) edge = g.ground[j] as number;
+          continue;
+        }
+        if (seen[j]) continue;
+        seen[j] = 1;
+        tiles.push(j);
+      }
+    }
+    if (holds || tiles.length >= SKY_SCRAP) continue;
+    for (const i of tiles) g.ground[i] = sky ? edge : Terrain.Sky;
+  }
+}
+
 /** Tiles near something placed, where a coast keeps to the mask. */
 function coastKeeps(spec: RegionSpec, g: Grid): (x: number, y: number) => boolean {
   const near = new Uint8Array(g.w * g.h);
@@ -193,6 +245,7 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
     }
   }
   if (spec.coast !== undefined) finishCoast(spec, g);
+  finishSky(spec, g);
 }
 
 /**

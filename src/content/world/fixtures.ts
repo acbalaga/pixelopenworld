@@ -7,6 +7,7 @@ import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
 import { onPackRegistered } from '../registry';
 import type { BuiltDungeon } from './dungeons/build';
+import type { WayNeeds } from './crossings';
 import { BUILT_DUNGEONS } from './dungeons/dawnmeadow';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
@@ -307,7 +308,7 @@ export interface FixtureDef {
   /** There only while the Glass Desert says so (POW-M9-06, `desertFixtures`). */
   when?: FixtureWhen;
   /** Portal: a way out of the region that asks for more than walking (POW-M9-06, `sim/desert`). */
-  crossNeeds?: 'ford' | 'glide';
+  crossNeeds?: WayNeeds;
   /** Portal: leads to the well the caravan city stands at today (POW-M9-06, `camps`). */
   toCamp?: true;
   /** Not drawn and not solid until revealed. */

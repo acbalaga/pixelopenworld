@@ -1,3 +1,5 @@
+import type { WayNeeds } from '../../content/world/crossings';
+
 /** Per-tick event queue. Render, audio, UI and chat read events. They never poll state. */
 
 /** All sim events. Extend this union as systems appear. */
@@ -94,7 +96,13 @@ export type SimEvent =
   | { type: 'stormWarning' }
   | { type: 'well'; who: number; filled: boolean }
   | { type: 'waterSkin'; who: number; left: number; ok: boolean }
-  | { type: 'wayShut'; who: number; way: 'ford' | 'glide'; why: string }
+  | { type: 'stoneRide'; who: number; stone: string }
+  | { type: 'stoneCalled'; who: number; ok: boolean; why?: 'far' | 'rest'; stone?: string }
+  | { type: 'tumbled'; who: number }
+  | { type: 'boltComing'; x: number; y: number; drawn: boolean }
+  | { type: 'boltStruck'; x: number; y: number; drawn: boolean }
+  | { type: 'ironDoor'; who: number }
+  | { type: 'wayShut'; who: number; way: WayNeeds; why: string }
   /** The tenth bell, in the bag, before the monastery's own (POW-M9-05 part B). */
   | { type: 'charmBell'; who: number; of?: 'sandstorm' }
   /** Frostspine's dungeons (POW-M9-05). */

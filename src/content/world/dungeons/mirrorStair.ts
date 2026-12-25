@@ -23,6 +23,8 @@ import { chest, gate, lever, plate, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
 
 const ID = 'dungeon.mirror_stair';
+/** The top of the stair, two tiles below the way out to the Crown, in region tiles. */
+export const STAIR_TOP_LANDING = { x: 297, y: 453 } as const;
 export const MIRROR_STAIR_ORIGIN = { x: 3 * 32, y: 14 * 32 } as const;
 
 const M = roomMaps({
@@ -161,8 +163,8 @@ const M = roomMaps({
   ],
   // The last flight.
   m7: [
-    '##############',
-    '######......##',
+    '#######c######',
+    '######.u....##',
     '#####...n...##',
     '####........##',
     '###.........##',
@@ -269,7 +271,7 @@ const SPECS: readonly RoomSpec[] = [
     col: 6,
     row: 0,
     ...M.size('m7'),
-    keys: { n: k('board_crown'), y: k('short_bar'), o: 'lamp' },
+    keys: { n: k('board_crown'), y: k('short_bar'), o: 'lamp', u: k('top'), c: '=tile.cave_arch' },
   },
   {
     id: 'm8',
@@ -319,6 +321,17 @@ const PARTS: FixtureDef[] = [
   lever('ms_winch', { sprite: 'prop.ms_winch', latch: true, race: k('marks'), ...SAIL }),
   gate('ms_crown_bar', undefined, { flagGate: 'cleared:boss.noon_lion' }),
   reading('ms_board_noon', 'mural'),
+  // The top of the stair, and the gate it comes out by (POW-M9-08).
+  {
+    kind: k('top'),
+    type: 'portal',
+    cross: { region: 'crown', x: 6, y: 208 },
+  },
+  {
+    kind: 'fixture.cross_mirror_stair_crown',
+    type: 'portal',
+    cross: { region: 'glass_desert', ...STAIR_TOP_LANDING },
+  },
   reading('ms_board_crown', 'stone'),
   gate('ms_short_bar', undefined, { flagGate: 'cleared:boss.noon_lion' }),
   reading('ms_board_behind', 'mural'),

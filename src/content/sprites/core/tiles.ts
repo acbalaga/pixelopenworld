@@ -485,6 +485,89 @@ const frostspine: TileDef[] = [
 ];
 
 /**
+ * The Crown's own tiles (POW-M9-08): open sky and the undersides of the land in it, the courts, the
+ * storm rim, the crownwood, the terraces' hedges, the undercity, and what stands of the palace. Their
+ * sprites are in `region-8`.
+ */
+const crown: TileDef[] = [
+  ...['sky_0', 'sky_1'].map((n): TileDef => ({ ...baseTile(`tile.${n}`), collision: 'chasm' })),
+  ...['whitepave', 'stormrock', 'undercobble', 'giltfloor', 'goldlitter', 'kingroad'].flatMap((n) =>
+    [0, 1].map((v) => baseTile(`tile.${n}_${v}`)),
+  ),
+  ...[
+    'sky_under_0',
+    'sky_under_1',
+    'sky_under_tip_0',
+    'sky_under_tip_1',
+    'pave_weed_0',
+    'pave_weed_1',
+    'pave_crack',
+    'gold_leaves',
+    'storm_scorch',
+    'stone_landing',
+    'carpet_court',
+  ].map((n) => ({ ...detailTile(`tile.${n}`), tags: [] })),
+  ...['crownwood_0_canopy', 'crownwood_1_canopy'].map((n) =>
+    solidTile(`tile.${n}`, { layer: 'overhead', collision: 'none' }),
+  ),
+  ...[
+    'crownwood_0_trunk',
+    'crownwood_1_trunk',
+    'crown_cliff',
+    'crown_cliff_top',
+    'crown_rock_0',
+    'crown_rock_1',
+    'storm_spire_0',
+    'storm_spire_1',
+    'hedge_block',
+    'hedge_ball',
+    'hedge_spire',
+    'hedge_stag',
+    'wall_crown',
+    'wall_crown_window',
+    'wall_crown_door',
+    'wall_crown_top',
+    'wall_crown_broken',
+    'crown_column',
+    'crown_column_broken',
+    'gilt_pillar',
+    'gilt_pillar_scraped',
+    'statue_footman',
+    'plinth_empty',
+    'statue_king',
+    'crown_fountain',
+    'crown_arch',
+    'crown_tent_0',
+    'crown_tent_1',
+    'crown_tent_2',
+    'woodward_lodge',
+    'lightning_house',
+    'crown_palace',
+    'keep_front',
+    'garrison_front',
+    'evening_front',
+    'hester_house',
+    'cr_solid',
+    'crown_urn',
+    'balustrade_h',
+    'balustrade_v',
+    'balustrade_post',
+    'crown_lamp',
+    'crown_banner',
+    'fuel_store',
+    'guest_table',
+    'lightning_rod',
+    'chair_gilt',
+    'great_dresser',
+    'street_sign',
+    'under_lamp',
+    'kite_post',
+    'white_logs',
+    'anvil_cold',
+  ].map((n) => solidTile(`tile.${n}`)),
+];
+
+/**
  * The Glass Desert's own tiles (POW-M9-06): its sands, glass and salt, red rock, the caravan city's
  * wagons and tents, the buried city, and the dungeons' fronts. Their sprites are in `region-7`.
  */
@@ -574,4 +657,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...sunkenMire,
   ...frostspine,
   ...glassDesert,
+  ...crown,
 ];

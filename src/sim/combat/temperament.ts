@@ -74,11 +74,17 @@ export function isDark(tick: number): boolean {
 }
 
 /**
- * The temperament a creature acts on right now: its night one in the dark, then a rung up when its
+ * The temperament a creature acts on right now: its storm one in a storm, its night one in the dark, then a rung up when its
  * tier is at least `tierGap` above the target's proven tier. Provocation is separate (see `ai.ts`).
  */
-export function temperamentNow(def: CreatureDef, worldTick: number, proven: number): Temperament {
-  let t = def.night && isDark(worldTick) ? def.night : def.temperament;
+export function temperamentNow(
+  def: CreatureDef,
+  worldTick: number,
+  proven: number,
+  storm = false,
+): Temperament {
+  let t =
+    def.stormy && storm ? def.stormy : def.night && isDark(worldTick) ? def.night : def.temperament;
   if (def.tier - proven >= TB.tierGap) t = stepUp(t);
   return t;
 }

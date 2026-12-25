@@ -2,7 +2,7 @@
 
 A tier 8 highland in the middle of the Continent, and the last region on its surface. A great capital fell to pieces here, and a good part of it never came down.
 
-**Waiting for the owner's approval.** Ticket: POW-M9-08. Tier 8 materials, gear and consumables are built already: [16-tiers-7-and-8](../16-tiers-7-and-8.md).
+**Approved by the owner on December 25, 2026,** with all three queries at the end answered as proposed: plain roads on both sides, a fall that costs a tenth of Health, and a camp you build up. Ticket: POW-M9-08. Tier 8 materials, gear and consumables are built already: [16-tiers-7-and-8](../16-tiers-7-and-8.md).
 
 ## The choices that shape it
 

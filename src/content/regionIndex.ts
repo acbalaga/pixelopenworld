@@ -28,6 +28,7 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'sunken_mire', name: 'Sunken Mire', tier: 5 },
   { id: 'frostspine', name: 'Frostspine', tier: 6 },
   { id: 'glass_desert', name: 'Glass Desert', tier: 7 },
+  { id: 'crown', name: 'The Crown', tier: 8 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
@@ -231,6 +232,24 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.hearthless', region: 'frostspine', name: 'the Hearthless', tier: 6 },
   { id: 'creature.ram_king', region: 'frostspine', name: 'the Ram King', tier: 6 },
   { id: 'creature.whitemane', region: 'frostspine', name: 'the Whitemane', tier: 6 },
+  // The Crown (POW-M9-08).
+  { id: 'creature.footman', region: 'crown', name: 'Footman', tier: 8 },
+  { id: 'creature.gilt_pheasant', region: 'crown', name: 'Gilt Pheasant', tier: 8 },
+  { id: 'creature.gargoyle', region: 'crown', name: 'Gargoyle', tier: 8 },
+  { id: 'creature.topiary_stag', region: 'crown', name: 'Topiary Stag', tier: 8 },
+  { id: 'creature.cloudling', region: 'crown', name: 'Cloudling', tier: 8 },
+  { id: 'creature.bark_drake', region: 'crown', name: 'Bark Drake', tier: 8 },
+  { id: 'creature.thunder_elk', region: 'crown', name: 'Thunder Elk', tier: 8 },
+  { id: 'creature.lantern_owl', region: 'crown', name: 'Lantern Owl', tier: 8 },
+  { id: 'creature.skimmer', region: 'crown', name: 'Skimmer', tier: 8 },
+  { id: 'creature.rift_hawk', region: 'crown', name: 'Rift Hawk', tier: 8 },
+  { id: 'creature.grapnel', region: 'crown', name: 'Grapnel', tier: 8 },
+  { id: 'creature.storm_drake', region: 'crown', name: 'Storm Drake', tier: 8 },
+  { id: 'creature.spark_swarm', region: 'crown', name: 'Spark Swarm', tier: 8 },
+  { id: 'creature.court_herald', region: 'crown', name: 'Stone Herald', tier: 8 },
+  { id: 'creature.guest', region: 'crown', name: 'Guest', tier: 8 },
+  { id: 'creature.loose_stone', region: 'crown', name: 'Loose Stone', tier: 8 },
+  { id: 'creature.overcast', region: 'crown', name: 'Overcast', tier: 8 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

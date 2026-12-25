@@ -899,6 +899,9 @@ export interface SimState {
   thawed?: readonly { x: number; y: number; w: number; h: number }[] | undefined;
   flame?: number | undefined;
   still?: Record<string, number> | undefined;
+  /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */
+  drift?: import('./stones').DriftRide | undefined;
+  bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;
   /** The Glass Desert's dungeons (POW-M9-07), transient: the rooms nothing stirs in, and the ones woken. */
   hushed?: readonly string[] | undefined;
   woken?: readonly string[] | undefined;

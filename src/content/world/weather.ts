@@ -31,6 +31,8 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   // The Glass Desert (regions/07): clear or a hot spell, now and then a haze, and hardly ever rain. Its
   // sandstorms come on some dry days (`sandstormStart`).
   glass_desert: { clear: 54, heat: 34, fog: 8, rain: 4 },
+  // The Crown (regions/08): very bright, very high, and a storm more often than anywhere but the sea.
+  crown: { clear: 58, storm: 24, fog: 10, rain: 8 },
 };
 
 /**

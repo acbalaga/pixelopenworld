@@ -37,6 +37,7 @@ export const creatureSchema = z.object({
   leash: z.number().int().positive(),
   temperament: temperament,
   night: temperament.optional(),
+  stormy: temperament.optional(),
   pack: z.object({ id: z.string().min(1), radius: z.number().int().positive() }).optional(),
   territory: z
     .object({ radius: z.number().int().positive(), warnTicks: z.number().int().positive() })

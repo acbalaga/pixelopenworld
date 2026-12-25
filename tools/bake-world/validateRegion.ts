@@ -292,7 +292,7 @@ function validateDiscoverables(spec: RegionSpec): string[] {
       for (let x = 0; x < 4; x++) {
         const [b, e] = cell(cx, cy, x, y);
         const biome = spec.biomeLegend[b] ?? '';
-        if (!biome.endsWith('sea') && !FILL_BIOMES[biome]?.wall && Number(e) < 3) dry++;
+        if (!biome.endsWith('sea') && biome !== 'opensky' && !FILL_BIOMES[biome]?.wall && Number(e) < 3) dry++;
       }
     return dry >= 8;
   };

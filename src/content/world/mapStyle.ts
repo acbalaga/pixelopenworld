@@ -29,6 +29,10 @@ export const Cell = {
   Glass: 15,
   Salt: 16,
   RedRock: 17,
+  /** The Crown (POW-M9-08): open air, pale paving, and the crownwood's gold floor. */
+  Sky: 18,
+  Pave: 19,
+  Gold: 20,
 } as const;
 
 /** Higher wins when a cell holds several kinds. */
@@ -41,6 +45,9 @@ export const CELL_PRIORITY: Readonly<Record<number, number>> = {
   [Cell.Glass]: 2,
   [Cell.Salt]: 1,
   [Cell.RedRock]: 1,
+  [Cell.Sky]: 1,
+  [Cell.Pave]: 1,
+  [Cell.Gold]: 1,
   [Cell.Cave]: 2,
   [Cell.Dirt]: 3,
   [Cell.Crop]: 4,
@@ -63,6 +70,9 @@ export const CELL_COLOR: Readonly<Record<number, { fill: number; ink: number; al
   [Cell.Glass]: { fill: 14, ink: 13, alt: 15 },
   [Cell.Salt]: { fill: 3, ink: 31, alt: 2 },
   [Cell.RedRock]: { fill: 5, ink: 4, alt: 6 },
+  [Cell.Sky]: { fill: 15, ink: 14, alt: 31 },
+  [Cell.Pave]: { fill: 2, ink: 1, alt: 3 },
+  [Cell.Gold]: { fill: 46, ink: 45, alt: 47 },
   [Cell.Water]: { fill: 13, ink: 12, alt: 14 },
   [Cell.Cobble]: { fill: 18, ink: 17 },
   [Cell.Planks]: { fill: 6, ink: 4 },
@@ -93,16 +103,17 @@ export const MAP_MARK = {
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */
 function kindOfTile(def: string): number {
-  if (/^tile\.(tree_|bush_|alder_|cloudpine_|ironpalm_|cactus_)/.test(def)) return Cell.Tree;
+  if (/^tile\.(tree_|bush_|alder_|cloudpine_|ironpalm_|cactus_|crownwood_|hedge_)/.test(def))
+    return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
   if (
-    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon|old_wall|old_column|cliff_door|cliff_window|gd_solid|mirror_gate|read_gate)/.test(
+    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon|old_wall|old_column|cliff_door|cliff_window|gd_solid|mirror_gate|read_gate|crown_column|gilt_pillar|cr_solid|balustrade_|crown_arch)/.test(
       def,
     )
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack|crown_cliff|crown_rock|storm_spire)/.test(
       def,
     )
   )
@@ -154,6 +165,18 @@ export function terrainCell(id: number): number {
       return Cell.Salt;
     case Terrain.RedFloor:
       return Cell.RedRock;
+    case Terrain.Sky:
+      return Cell.Sky;
+    case Terrain.WhitePave:
+    case Terrain.GiltFloor:
+      return Cell.Pave;
+    case Terrain.KingRoad:
+    case Terrain.UnderCobble:
+      return Cell.Cobble;
+    case Terrain.StormRock:
+      return Cell.Rock;
+    case Terrain.GoldLitter:
+      return Cell.Gold;
     case Terrain.Snow:
     case Terrain.DeepSnow:
     case Terrain.Needles:

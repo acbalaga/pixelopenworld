@@ -1,5 +1,5 @@
 import { FROST_BURROW, RIMEBACK_PASTURE } from '../../../regions/frostspine/roamers';
-import { crossingsIn, SALT_ROAD } from '../../crossings';
+import { crossingsIn, MULE_ROAD, SALT_ROAD } from '../../crossings';
 import { FS_MOUTHS } from '../../dungeons/frostspineMinis';
 import { FROSTSPINE_BUILT } from '../../dungeons/registry';
 import { SLED_RUNS } from '../../sledRuns';
@@ -199,6 +199,7 @@ export const AT = {
   ledgeWall: { x: 338, y: 118 },
   cragWall: { x: 48, y: 86 },
   blueWall: { x: 301, y: 86 },
+  hermitsTunnel: { x: 40, y: 243 },
 } as const;
 
 /** Warm huts, off the road: where a trip between two warm places runs long (section 3). */
@@ -225,6 +226,7 @@ export const FROSTSPINE_ARRIVALS = {
   ice_chimney_top: { x: 243, y: 376 },
   deep_rail_mouth: { x: 79, y: 359 },
   salt_road: SALT_ROAD.frostspine.land,
+  mule_road: MULE_ROAD.frostspine.land,
 } as const;
 
 const T = AT.highhearth;
@@ -259,6 +261,10 @@ const nodes = {
   sr_3: { x: 26, y: 120 },
   sr_4: { x: 8, y: SALT_ROAD.frostspine.y },
   sr_5: { x: 0, y: SALT_ROAD.frostspine.y },
+  // And the mule track to the Crown, round the shoulder of the pass (POW-M9-08).
+  mr_w: { x: 0, y: MULE_ROAD.frostspine.y },
+  mr_1: { x: 40, y: MULE_ROAD.frostspine.y },
+  mr_2: { x: 96, y: 280 },
   pg_e: { x: AT.pilgrims.x + 30, y: 177 },
   // North, round the walls, to the Guides' Wall and the foot of the sled runs.
   n1: { x: 148, y: 158 },
@@ -307,6 +313,8 @@ const PATHS: readonly [NodeId, NodeId][] = [
   ['sr_1', 'sr_2'],
   ['sr_2', 'sr_3'],
   ['sr_3', 'sr_4'],
+  ['mr_1', 'mr_2'],
+  ['mr_2', 'f3'],
 ];
 
 /** The meltwater: out from under the glacier, through the cloud pines, and into the rock past Snowline. */
@@ -394,6 +402,7 @@ const placements: Placement[] = [
   stamp('fs_highgate_yard', AT.highgateYard),
   stamp('fs_chimney_top', AT.chimneyTop),
   stamp('fs_rail_mouth', AT.railMouth),
+  stamp('fs_hermits_tunnel', AT.hermitsTunnel),
   // The ways up to the heights, and the quick ways down.
   stamp('fs_guides_wall', AT.guidesWall),
   stamp('fs_ledge_wall', AT.ledgeWall),
@@ -559,6 +568,7 @@ export const FROSTSPINE: RegionSpec = {
       ...LANTERN.map(([a, b]) => ({ a, b, width: 3, surface: 'cobble' as const })),
       ...PATHS.map(([a, b]) => ({ a, b, width: 2, surface: 'dirt' as const })),
       { a: 'sr_4', b: 'sr_5', width: 5, surface: 'dirt' },
+      { a: 'mr_1', b: 'mr_w', width: 5, surface: 'dirt' },
     ],
   },
   rivers: [{ id: 'meltwater', width: 4, points: [...MELTWATER] }],

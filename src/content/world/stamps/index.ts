@@ -17,6 +17,7 @@ import { SUNKEN_MIRE_STAMPS } from './sunkenMire';
 import { HIGHHEARTH_STAMPS } from './highhearth';
 import { FROSTSPINE_STAMPS } from './frostspine';
 import { GLASS_DESERT_STAMPS } from './glassDesert';
+import { CROWN_STAMPS } from './crown';
 import { SR_CAPTAIN_STAMP, SR_POI_STAMPS } from './saltreachPois';
 import { WW_POI_STAMPS } from './whisperwoodPois';
 import { IV_POI_STAMPS } from './ironvalePois';
@@ -47,6 +48,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...SM_POI_STAMPS,
     ...FS_POI_STAMPS,
     ...GLASS_DESERT_STAMPS,
+    ...CROWN_STAMPS,
     ...GD_POI_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,

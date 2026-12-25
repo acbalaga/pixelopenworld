@@ -81,6 +81,8 @@ export interface CreatureDef {
   temperament: Temperament;
   /** Replaces `temperament` from dusk to dawn. */
   night?: Temperament;
+  /** Replaces both while a storm is overhead (POW-M9-08). */
+  stormy?: Temperament;
   /** Members of one pack id within `radius` px of a member that is hit are provoked too. */
   pack?: { id: string; radius: number };
   /**

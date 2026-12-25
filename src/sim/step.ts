@@ -85,6 +85,7 @@ import { nightWatchSystem } from './nightWatch';
 import { climbSystem } from './climb';
 import { coldSystem } from './systems/cold';
 import { desertSystem } from './systems/desert';
+import { fallSystem, stonesSystem } from './systems/stones';
 import { deedsSystem, pathsSystem } from './systems/deeds';
 import { channelSystem } from './combat/techniques';
 import { statusSystem } from './statuses';
@@ -122,7 +123,10 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   tamingSystem,
   duelSystem,
   thiefSystem,
+  // The Crown's stones carry whoever stands on one, then they walk, then they fall (POW-M9-08).
+  stonesSystem,
   movementSystem,
+  fallSystem,
   railSystem,
   cartRiderSystem,
   swimSystem,

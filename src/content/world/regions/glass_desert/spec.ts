@@ -6,7 +6,7 @@ import { GLASS_DESERT_POIS } from '../../../regions/glass_desert/pois/pois';
 import { GD_REGION_SECRETS } from '../../../regions/glass_desert/pois/secrets';
 import { MANYFOLD_REST, MANYFOLD_ROUND } from '../../../regions/glass_desert/roamers';
 import { CAMP_PLACEMENTS, CAMP_SIZE, CAMPS, MIRAGE_AT, type CampId } from '../../camps';
-import { crossingsIn, DROVE_ROAD, SALT_ROAD } from '../../crossings';
+import { crossingsIn, DROVE_ROAD, LEDGE_ROAD, SALT_ROAD } from '../../crossings';
 import { SAND_HATCHES } from '../../desertFixtures';
 import { interiorsOf, MIRAGE_WAGON } from '../../interiors';
 import { GD_MOUTHS } from '../../dungeons/glassDesertMinis';
@@ -218,6 +218,7 @@ export const GLASS_DESERT_ARRIVALS = {
   weir_yard: { x: 175, y: 379 },
   drove_road: DROVE_ROAD.glass_desert.land,
   salt_road: SALT_ROAD.glass_desert.land,
+  ledge_road: LEDGE_ROAD.glass_desert.land,
   culvert_mouth: { x: 83, y: 332 },
   ford_end: { x: 271, y: 347 },
   glide_landing: { x: 336, y: 48 },
@@ -258,6 +259,9 @@ const nodes = {
   sr_n: { x: SALT_ROAD.glass_desert.x, y: 0 },
   sr_1: { x: SALT_ROAD.glass_desert.x, y: 40 },
   sr_2: { x: 250, y: 96 },
+  // And the caravan ledge to the Crown, round the foot of the Mirror Stair (POW-M9-08).
+  lr_1: { x: 336, y: LEDGE_ROAD.glass_desert.y },
+  lr_e: { x: 383, y: LEDGE_ROAD.glass_desert.y },
   // The harder ways in join it.
   a2: { x: 83, y: 337 },
   c1: { x: 112, y: 314 },
@@ -287,6 +291,7 @@ const LINE: readonly [NodeId, NodeId][] = [
   ['c1', 's1'],
   ['sr_1', 'sr_2'],
   ['sr_2', 'e1'],
+  ['e2', 'lr_1'],
 ];
 /** Foot tracks: narrower, and no poles on them. */
 const TRACKS: readonly [NodeId, NodeId][] = [
@@ -480,6 +485,7 @@ function keptCells(): Set<number> {
   const ends: readonly [NodeId, NodeId][] = [
     ['dr_s', 'dr_n'],
     ['sr_n', 'sr_1'],
+    ['lr_1', 'lr_e'],
   ];
   for (const [a, b] of [...LINE, ...TRACKS, ...ends]) {
     const [p, q] = [nodes[a], nodes[b]];
@@ -558,6 +564,7 @@ export const GLASS_DESERT: RegionSpec = {
       ...LINE.map(([a, b]) => ({ a, b, width: 4, surface: 'packed' as const })),
       { a: 'dr_s', b: 'dr_n', width: 5, surface: 'packed' },
       { a: 'sr_n', b: 'sr_1', width: 5, surface: 'packed' },
+      { a: 'lr_1', b: 'lr_e', width: 5, surface: 'packed' },
       ...TRACKS.map(([a, b]) => ({ a, b, width: 2, surface: 'packed' as const })),
     ],
   },
