@@ -36,6 +36,7 @@ const REGIONS = [
   'sunken_mire',
   'frostspine',
   'glass_desert',
+  'crown',
 ];
 type Baked = Pick<MapContext, 'chunks' | 'landmarks' | 'waystones' | 'grounds'> & {
   reachableBlocks?: MapContext['reachable'];

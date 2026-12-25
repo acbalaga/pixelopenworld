@@ -250,7 +250,6 @@ export const MAP_STRINGS = {
     outer_courts: 'The outer courts',
     lower_streets: 'The lower streets',
     the_drift: 'The drift',
-    undercity: 'The undercity',
   },
   waystones: {
     hearthford: 'Hearthford Waystone',

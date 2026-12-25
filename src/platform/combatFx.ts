@@ -69,6 +69,7 @@ export function sfxFor(
       return e.id === playerId && e.step === 'bellows' ? 'sfx.oar' : null;
     case 'craftMark':
       if (e.id !== playerId) return null;
+      if (e.step === 'quench') return e.how === 2 ? 'sfx.chime' : 'sfx.splash';
       if (e.how === 0) return 'sfx.step';
       return e.step === 'strike'
         ? e.how === 2

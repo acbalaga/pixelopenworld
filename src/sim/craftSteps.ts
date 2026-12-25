@@ -25,7 +25,7 @@ export interface StepInput {
   /** The tick the craft began. It places what is new each time (the glow, the parts). */
   start: number;
   /**
-   * Ticks since `start`. Taps for strike, bellows, fit and rhythm. For saw and simmer the pointer
+   * Ticks since `start`. Taps for strike, bellows, quench, fit and rhythm. For saw and simmer the pointer
    * going down and up in turn, so even entries are presses.
    */
   taps: readonly number[];
@@ -47,6 +47,7 @@ interface Common {
 export type StepView = Common &
   (
     | { kind: 'strike'; k: number; spot: number; pos: number; resting: boolean; heat: number }
+    | { kind: 'quench'; k: number; heat: number; want: number; resting: boolean }
     | {
         kind: 'saw';
         k: number;
@@ -111,7 +112,13 @@ export type StepView = Common &
   );
 
 /** The steps a tap plays, those the pointer's press and release play, and those the needle plays. */
-export const TAP_STEPS: ReadonlySet<StepKind> = new Set(['strike', 'bellows', 'fit', 'rhythm']);
+export const TAP_STEPS: ReadonlySet<StepKind> = new Set([
+  'strike',
+  'bellows',
+  'quench',
+  'fit',
+  'rhythm',
+]);
 export const PRESS_STEPS: ReadonlySet<StepKind> = new Set(['saw', 'simmer', 'hold']);
 export const NEEDLE_STEPS: ReadonlySet<StepKind> = new Set(['trace', 'rune']);
 
@@ -421,6 +428,73 @@ function bellows(s: StepInput, t: number): StepView {
   return bandView('bellows', heat, R.center, R, inside, t);
 }
 
+/** The color heat `k` of a piece of skysteel is quenched at, never near the last one's. */
+export function temperOf(s: Pick<StepInput, 'recipe' | 'start'>, k: number): number {
+  const R = C.quench;
+  const span = R.high - R.low;
+  const at = (n: number): number => R.low + (stepHash(s.recipe, s.start + n * 211) % (span + 1));
+  let want = at(0);
+  for (let i = 1; i <= k; i++) {
+    const next = at(i);
+    want =
+      Math.abs(next - want) >= 130 ? next : want >= (R.low + R.high) / 2 ? want - 200 : want + 200;
+  }
+  return want;
+}
+
+/** How hot the steel is `t` ticks out of the fire: white for a while, and then very quickly not. */
+const cooled = (t: number, fall: number): number =>
+  Math.round(1000 * (1 - Math.min(1, t / fall) ** 2));
+
+function quench(s: StepInput, t: number): StepView {
+  const R = C.quench;
+  const n = R.fall.length;
+  const marks: Mark[] = [];
+  let from: number = R.lead;
+  let i = 0;
+  let heat = 1000;
+  for (let k = 0; k < n; k++) {
+    const fall = R.fall[k] as number;
+    const black = from + fall;
+    // Taps while the next piece is still in the fire quench nothing.
+    while (i < s.taps.length && (s.taps[i] as number) < from) i++;
+    const tap = s.taps[i];
+    if (tap !== undefined && tap <= black && tap <= t) {
+      heat = cooled(tap - from, fall);
+      const d = Math.abs(heat - temperOf(s, k));
+      marks.push(d <= R.perfect ? 2 : d <= R.good ? 1 : 0);
+      i++;
+      from = tap + R.rest;
+    } else if (t > black) {
+      marks.push(0);
+      heat = 0;
+      from = black + R.rest;
+    } else {
+      const resting = t < from;
+      return {
+        kind: 'quench',
+        k,
+        heat: resting ? (k === 0 ? 1000 : heat) : cooled(t - from, fall),
+        want: temperOf(s, k),
+        resting,
+        marks,
+        grade: gradeMarks(marks, n),
+        over: untouched(s, t),
+      };
+    }
+  }
+  return {
+    kind: 'quench',
+    k: n - 1,
+    heat,
+    want: temperOf(s, n - 1),
+    resting: true,
+    marks,
+    grade: gradeMarks(marks, n),
+    over: true,
+  };
+}
+
 /** Where a potion wants its heat at tick `t`. */
 export function heatWanted(recipe: string, t: number): number {
   const R = C.simmer;
@@ -615,6 +689,8 @@ export function stepView(kind: StepKind, s: StepInput, t: number): StepView {
       return strike(s, t);
     case 'bellows':
       return bellows(s, t);
+    case 'quench':
+      return quench(s, t);
     case 'saw':
       return saw(s, t);
     case 'fit':

@@ -1,5 +1,6 @@
 import { HOUSES, MIRAGE_WAGON } from '../../src/content/world/interiors';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
+import { CROWN, IRON_DOOR_FLAG } from '../../src/content/balance/crown';
 import { DESERT } from '../../src/content/balance/desert';
 import { campGateKind, campOn } from '../../src/content/world/camps';
 import { CROSSINGS } from '../../src/content/world/crossings';
@@ -150,6 +151,13 @@ export class DoorWalker {
         this.s.taming.owned = [{ id: 1, kind: need.ford.mount } as never];
         this.s.taming.active = 1;
         this.s.taming.mounted = true;
+      }
+      // The Crown's harder ways ask for a skill each, and the iron door for its handle turned.
+      if (crossNeeds === 'iron')
+        getComp(this.s.entities, this.me, 'journal')!.flags.push(IRON_DOOR_FLAG);
+      else if (crossNeeds !== 'glide' && crossNeeds !== 'ford') {
+        const n = CROWN.ways[crossNeeds];
+        points[n.skill] = n.points;
       }
     }
     const house = HOUSES.findIndex((h) => h.kinds.out === w.kind);

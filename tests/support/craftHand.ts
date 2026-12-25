@@ -41,6 +41,8 @@ export function flawless(kind: StepKind, s: StepInput, t: number): Command[] {
   switch (v.kind) {
     case 'strike':
       return !v.resting && Math.abs(v.pos - v.spot) <= C.strike.perfect ? tap : [];
+    case 'quench':
+      return !v.resting && Math.abs(v.heat - v.want) <= C.quench.perfect ? tap : [];
     case 'fit':
       return !v.resting && v.part === v.want ? tap : [];
     case 'rhythm':
@@ -86,6 +88,7 @@ export function playCraft(
 export const STEP_RECIPES: readonly (readonly [StepKind, string])[] = [
   ['strike', 'recipe.sword_iron'],
   ['bellows', 'recipe.froststeel_ingot'],
+  ['quench', 'recipe.skysteel_ingot'],
   ['saw', 'recipe.oak_plank'],
   ['fit', Object.values(RECIPES).find((r) => r.craft === 'tinkering' && /ring/.test(r.id))!.id],
   ['rhythm', 'recipe.herb_tea'],

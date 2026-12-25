@@ -382,7 +382,7 @@ export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ],
       give: [{ item: 'item.last_letter', qty: 1 }],
       reward: { coin: 1900, renown: 5 },
-      estMinutes: 14,
+      estMinutes: 18,
       talk: {
         offer: 'Whose is the last one?',
         remind: 'About the last letter.',

@@ -13,8 +13,8 @@ import { indexedRegion } from '../../src/content/regionIndex';
 const WIRED = Object.keys(SKILLS).filter((s) => !PENDING_SKILLS.includes(s));
 
 describe('rank 30 and rank 50 Trials (POW-M8-09D)', () => {
-  it('are one of each for all 35 wired skills', () => {
-    expect(WIRED).toHaveLength(35);
+  it('are one of each for all 36 skills', () => {
+    expect(WIRED).toHaveLength(36);
     for (const skill of WIRED)
       for (const rank of [30, 50]) {
         const id = `trial.${skill.slice(6)}.${rank}`;

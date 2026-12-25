@@ -195,6 +195,8 @@ export function validateDialogue(
       ...(f.setsFlag ? [f.setsFlag] : []),
       // A vigil sets its flag when its way is met (a secret, a place a request sends you to).
       ...(f.secret ? [f.secret.flag] : []),
+      // A place that asks for things to be laid down sets its flag when it has them all.
+      ...(f.offering ? [f.offering.flag] : []),
     ]),
   );
   // Flags the sim sets itself: a boss clear, a boat built, a song that opens a place.

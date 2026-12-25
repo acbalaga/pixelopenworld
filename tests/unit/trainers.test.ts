@@ -43,7 +43,8 @@ describe('lessons', () => {
     );
     for (const id of Object.keys(SKILLS))
       if (!PENDING_SKILLS.includes(id)) expect(taught.has(id), id).toBe(true);
-    expect(taughtBy('npc.reeve')).toEqual([]);
+    expect(taughtBy('npc.thessaly')).toEqual([]);
+    expect(taughtBy('npc.reeve')).toEqual([{ skill: 'skill.leadership', cap: 15 }]);
     expect(taughtBy('npc.guard')).toContainEqual({ skill: BLADES, cap: 15 });
     expect(taughtBy('npc.teodor')).toContainEqual({ skill: BLADES, cap: 50 });
   });

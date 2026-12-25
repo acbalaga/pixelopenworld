@@ -131,7 +131,6 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'outer_courts', x: 200, y: 312, r: 24 },
     { id: 'lower_streets', x: 70, y: 334, r: 20 },
     { id: 'the_drift', x: 262, y: 100, r: 24 },
-    { id: 'undercity', x: 192, y: 424, r: 24 },
   ],
 };
 

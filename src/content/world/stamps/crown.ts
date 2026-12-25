@@ -639,7 +639,7 @@ function undercity(): StampV2 {
         // A square: paving, a lamp each side, the shop fronts behind it, and its stair.
         b.rect(x0, y0, BW, BH, PAVE);
         wallRun(b, x0, y0, BW, { windows: [1, 3, 10, 12], doors: [6] });
-        b.object(x0, y0 + BH - 1, 'tile.under_lamp').object(x0 + BW - 1, y0 + 3, 'tile.under_lamp');
+        b.object(x0, y0 + BH - 1, 'tile.under_lamp').object(x0 + BW - 1, y0 + 6, 'tile.under_lamp');
         b.object(x0 + 1, y0 + 4, 'tile.street_sign');
         b.detail(s.x, s.y, 'tile.stone_landing');
         b.place(stairFootKind(s.id), s.foot.x - UNDERCITY.x, s.foot.y - UNDERCITY.y);

@@ -2010,6 +2010,20 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     shape: { kind: 'line', reach: 24, halfWidth: 11 },
     dash: 46,
   },
+  /** A Thunder Elk lowers its head and comes, which is a thing to stand aside from. */
+  'attack.elk_charge': {
+    id: 'attack.elk_charge',
+    family: 'creature',
+    windup: 26,
+    active: 8,
+    recover: 34,
+    mult: 125,
+    stagger: 0,
+    knock: 18,
+    shape: { kind: 'line', reach: 16, halfWidth: 11 },
+    dash: 92,
+    heavy: true,
+  },
   /** A Thunder Elk brings both feet down, and the ground passes it on. */
   'attack.elk_stamp': {
     id: 'attack.elk_stamp',

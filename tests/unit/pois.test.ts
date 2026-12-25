@@ -83,7 +83,7 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
     }
     expect(new Set(pois.map((p) => p.id)).size).toBe(pois.length);
     // Every POI in the table is Dawnmeadow's, Whisperwood's, Saltreach's, Ironvale's, Sunken Mire's,
-    // Frostspine's or the Glass Desert's.
+    // Frostspine's, the Glass Desert's or the Crown's.
     expect(Object.keys(POIS)).toHaveLength(
       pois.length +
         poisOf('whisperwood').length +
@@ -91,7 +91,8 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
         poisOf('ironvale').length +
         poisOf('sunken_mire').length +
         poisOf('frostspine').length +
-        poisOf('glass_desert').length,
+        poisOf('glass_desert').length +
+        poisOf('crown').length,
     );
   });
 

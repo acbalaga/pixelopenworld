@@ -60,9 +60,9 @@ function offer(s: SimState, me: number, t: RankTrial): void {
 }
 
 describe('Ironvale rank 30 and 50 Trials (POW-M8-08 part C1)', () => {
-  it('has eleven rank 30 Trials and eleven rank 50 (eight added by POW-M8-09 part D)', () => {
-    expect(IRONVALE_TRIALS.filter((t) => t.threshold === 30)).toHaveLength(11);
-    expect(IRONVALE_TRIALS.filter((t) => t.threshold === 50)).toHaveLength(11);
+  it('has twelve rank 30 Trials and twelve rank 50 (eight added by POW-M8-09 part D, Leadership by POW-M9-08)', () => {
+    expect(IRONVALE_TRIALS.filter((t) => t.threshold === 30)).toHaveLength(12);
+    expect(IRONVALE_TRIALS.filter((t) => t.threshold === 50)).toHaveLength(12);
   });
 
   it('a rank 50 Trial is not offered before the rank 30 one is passed', () => {
@@ -228,6 +228,18 @@ describe('Ironvale rank 30 and 50 Trials (POW-M8-08 part C1)', () => {
         for (let i = 0; i < o.count; i++) {
           expect(passed(s, me, t)).toBe(false);
           feed(s, one());
+        }
+      } else if (o.kind === 'lead') {
+        // Somebody going down does not spoil these; a fight led is a fight led.
+        for (let i = 0; i < o.count; i++) {
+          expect(passed(s, me, t), `after ${i}`).toBe(false);
+          feed(s, {
+            type: 'ledFight',
+            who: me,
+            foes: o.foes ?? 1,
+            members: o.members ?? 1,
+            downed: o.noneDown ? 0 : 1,
+          });
         }
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t), 'passed').toBe(true);

@@ -52,6 +52,12 @@ export const CRAFTING = {
       full: 90,
     },
     /**
+     * The Crown's forge: three heats of skysteel, each hotter to handle than the last. The steel cools
+     * from white to black in `fall` ticks, slowly at first and then all at once, and a tap quenches
+     * it. Every heat wants a color of its own, between `low` and `high`.
+     */
+    quench: { lead: 12, fall: [42, 36, 31], rest: 9, perfect: 90, good: 200, low: 260, high: 720 },
+    /**
      * Workbench: the saw crosses the plank by itself, one way then the other. Hold through the
      * marked wood and let go at its end. Each cut is judged by how well the hold fits the mark:
      * the ticks they share over the ticks either covers, in percent.

@@ -82,7 +82,7 @@ export const CROWN_FIXTURES: readonly FixtureDef[] = [
     present: { from: FORGE_FLAG },
   },
   // The camp.
-  camp('pot', 'station', 'prop.camp_pot', 'pot'),
+  camp('pot', 'station', 'furn.cook_pot', 'pot'),
   camp('bed', 'bed', 'prop.bedroll', 'bed'),
   camp('chest', 'storage', 'prop.chest', 'chest'),
   camp('bench', 'station', 'prop.workbench', 'bench'),

@@ -44,6 +44,8 @@ export function drawCraftStep(
   switch (view.kind) {
     case 'strike':
       return strike(p, view);
+    case 'quench':
+      return quench(p, view);
     case 'saw':
       return saw(p, view);
     case 'fit':
@@ -340,6 +342,38 @@ function bake(p: Pen, v: Of<'hold'>): void {
     perfect: C.hold.perfect,
     y: p.h - 8,
   });
+}
+
+/** The Crown's forge: a blade cooling over a trough, the color it wants, and the steam when it goes in. */
+function quench(p: Pen, v: Of<'quench'>): void {
+  p.box(0, 0, p.w, p.h, pal(28));
+  const mid = Math.round(p.w / 2);
+  const under = v.resting && v.marks.length > 0;
+  const hot =
+    v.heat > 820 ? pal(3) : EMBER[v.heat > 560 ? 3 : v.heat > 300 ? 2 : v.heat > 90 ? 1 : 0];
+  // The trough, with the sky in it.
+  p.box(mid - 30, 18, 60, 9, DARK);
+  p.box(mid - 28, 18, 56, 7, pal(24));
+  p.box(mid - 28, 18, 56, 1, pal(27));
+  // The blade in its tongs: over the water, or under it.
+  const y = under ? 19 : 6;
+  p.box(mid - 23, y - 1, 40, 5, under ? pal(24) : DARK);
+  p.box(mid - 22, y, 38, 3, hot);
+  p.box(mid + 16, y, 14, 1, INK);
+  p.box(mid + 16, y + 2, 14, 1, INK);
+  if (under)
+    for (let i = 0; i < 7; i++) {
+      const up = (p.t * 0.7 + i * 5) % 16;
+      p.box(mid - 22 + i * 6, 16 - up, 4, 3, INK, Math.max(0, 0.7 - up / 22));
+    }
+  heatBar(p, {
+    heat: v.heat,
+    center: v.want,
+    good: C.quench.good,
+    perfect: C.quench.perfect,
+    y: p.h - 8,
+  });
+  pips(p, v.marks, C.quench.fall.length);
 }
 
 /** The great hearth and the alchemy table: a heat to keep in its band for as long as it lasts. */

@@ -4,6 +4,7 @@ import { PACK as IRONVALE_PACK } from '../../src/content/regions/ironvale/pack';
 import { PACK as MIRE_PACK } from '../../src/content/regions/sunken_mire/pack';
 import { PACK as FROST_PACK } from '../../src/content/regions/frostspine/pack';
 import { PACK as DESERT_PACK } from '../../src/content/regions/glass_desert/pack';
+import { PACK as CROWN_PACK } from '../../src/content/regions/crown/pack';
 import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
@@ -13,6 +14,7 @@ import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/
  * pack with its region (`src/platform/world/packs.ts`, the only game module that imports one).
  */
 export {
+  CROWN_PACK,
   DAWNMEADOW_PACK,
   DESERT_PACK,
   FROST_PACK,
@@ -31,6 +33,7 @@ export const PACKS: readonly RegionPack[] = [
   MIRE_PACK,
   FROST_PACK,
   DESERT_PACK,
+  CROWN_PACK,
   SLICE_PACK,
 ];
 

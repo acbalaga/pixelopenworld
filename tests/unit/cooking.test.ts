@@ -68,8 +68,8 @@ describe('the recipe set (M6-04)', () => {
     const all = (t: number): number => COOKS.filter((r) => r.tier === t).length;
     // POW-M9-02 added Sunken Mire's twelve at tier 5.
     // POW-M9-04 added Frostspine's twelve at tier 6, POW-M9-06 the Glass Desert's at tier 7.
-    expect(COOKS).toHaveLength(159);
-    expect([all(5), all(6), all(7)]).toEqual([12, 12, 12]);
+    expect(COOKS).toHaveLength(171);
+    expect([all(5), all(6), all(7), all(8)]).toEqual([12, 12, 12, 12]);
     expect([all(3), all(4)]).toEqual([37, 25]);
     for (const r of COOKS.filter((c) => !M604.includes(c)))
       expect(r.learn, r.id).toBe('experiment');

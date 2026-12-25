@@ -55,7 +55,7 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
     [
       [13, 5],
       [11, 6],
-      [15, 6],
+      [14, 6],
     ],
   ),
   'first_camp.tents': spot(
@@ -92,9 +92,9 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
     [
       [24, 15],
       [22, 21],
-      [14, 20],
+      [16, 20],
       [26, 21],
-      [14, 14],
+      [16, 15],
     ],
   ),
   'woodwards_lodge.house': spot(
@@ -121,7 +121,7 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
     [
       [12, 13],
       [10, 14],
-      [14, 14],
+      [16, 15],
     ],
   ),
   'lightning_house.pens': spot(

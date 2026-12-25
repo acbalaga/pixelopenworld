@@ -448,6 +448,8 @@ export const UI_STRINGS = {
     steps: {
       strike: 'Three blows. Tap when the hammer is over the glow.',
       bellows: 'Tap to pump the bellows. Keep the heat in the gold.',
+      quench:
+        'Three heats. Tap to quench when the color reaches the gold. It cools slowly, then fast.',
       saw: 'Three cuts. Hold through the marked wood, let go at its end.',
       fit: 'Three parts. Tap when the one on top fits the hole.',
       rhythm: 'Tap as each bubble meets the ring. Every dish has its own beat.',
@@ -460,6 +462,7 @@ export const UI_STRINGS = {
     cues: {
       strike: 'Tap on the glow',
       bellows: 'Tap to pump',
+      quench: 'Tap to quench',
       saw: 'Hold on the mark',
       fit: 'Tap when it fits',
       rhythm: 'Tap at the ring',

@@ -588,7 +588,7 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
     tier: 8,
   },
   { id: 'west_gate.post', region: 'crown', name: 'the western gate', tier: 8 },
-  { id: 'first_camp.tent', region: 'crown', name: "Winifred's tent", tier: 8 },
+  { id: 'first_camp.tent', region: 'crown', name: 'the big tent at First Camp', tier: 8 },
   { id: 'first_camp.tents', region: 'crown', name: 'the tents at First Camp', tier: 8 },
   { id: 'first_camp.fire', region: 'crown', name: 'the fire at First Camp', tier: 8 },
   { id: 'cold_forge.square', region: 'crown', name: 'the Cold Forge', tier: 8 },

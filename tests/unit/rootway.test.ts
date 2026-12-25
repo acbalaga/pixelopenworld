@@ -17,6 +17,7 @@ import {
 } from '../../src/content/world/dungeons/rootway';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { dungeonOfRoom } from '../../src/content/world/dungeons';
+import { CROWN_FIXTURES } from '../../src/content/world/crownFixtures';
 import { DESERT_FIXTURES } from '../../src/content/world/desertFixtures';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt, roomsOf } from '../../src/content/world/rooms';
@@ -122,6 +123,8 @@ describe('the Rootway graph', () => {
       ].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
     for (const f of DESERT_FIXTURES) elsewhere.add(f.kind);
+    // The stairs to the Crown's lower streets (tests/sim/doorways).
+    for (const f of CROWN_FIXTURES) elsewhere.add(f.kind);
     // The wagon in the caravan (tests/sim/housing).
     for (const f of interiorsOf('glass_desert').flatMap((i) => i.fixtures())) elsewhere.add(f.kind);
     for (const f of Object.values(FIXTURES)) {

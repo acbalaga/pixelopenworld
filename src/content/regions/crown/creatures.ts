@@ -194,6 +194,7 @@ const LIST: CreatureDef[] = [
     bodyH: 14,
     attacks: [
       { attack: 'attack.ram_butt', range: 26, cooldown: 52 },
+      { attack: 'attack.elk_charge', range: 96, cooldown: 170 },
       { attack: 'attack.elk_stamp', range: 44, cooldown: 115 },
     ],
     drops: [
