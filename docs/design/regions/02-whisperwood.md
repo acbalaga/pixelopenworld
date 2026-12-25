@@ -121,13 +121,14 @@ A long timber hall at the foot of the Lookout Pine, home of the Wardens of the F
 
 None. New characters wake only in Dawnmeadow (D19).
 
-Instead, Whisperwood has three **arrival points** where the routes from Dawnmeadow come out:
+Instead, Whisperwood has four **arrival points** where the routes from Dawnmeadow come out:
 
-| #   | Arrival point       | Chunk | Comes from                                | Walk to Mossgate | On the way                                                   |
-| --- | ------------------- | ----- | ----------------------------------------- | ---------------- | ------------------------------------------------------------ |
-| A1  | Fern ledge          | 10,3  | The Fernside climb                        | 3 min            | A view over the whole canopy with all six landmarks in sight |
-| A2  | Thornwall road end  | 11,4  | Thornwall Pass, after the Hedge Warden    | 2.5 min          | The Root Walk's first lantern post, Moss Deer grazing        |
-| A3  | Badger tunnel mouth | 11,6  | The badger tunnels behind the Badger Sett | 3 min            | A Barkback Beetle at its stump, a hidden Nutcache            |
+| #   | Arrival point       | Chunk | Comes from                                  | Walk to Mossgate | On the way                                                   |
+| --- | ------------------- | ----- | ------------------------------------------- | ---------------- | ------------------------------------------------------------ |
+| A1  | Fern ledge          | 10,3  | The Fernside climb                          | 3 min            | A view over the whole canopy with all six landmarks in sight |
+| A2  | Thornwall road end  | 11,4  | Thornwall Pass, after the Hedge Warden      | 2.5 min          | The Root Walk's first lantern post, Moss Deer grazing        |
+| A3  | Badger tunnel mouth | 11,6  | The badger tunnels behind the Badger Sett   | 3 min            | A Barkback Beetle at its stump, a hidden Nutcache            |
+| A4  | Wood road end       | 11,5  | The wood road, open to everyone (POW-M8-33) | 2.5 min          | Moss Deer grazing, the first lantern post at the Eaves       |
 
 The landing yard that M4 left at Dawnmeadow's west edge (`src/content/world/dungeons/west.ts`) is replaced by these three points, and its portals lead here.
 
@@ -137,13 +138,13 @@ Six: Mossgate Root Square, Barkhollow sawpit, Glimmerpool jetty, the Wardens' Lo
 
 ## 7. Routes out (freedom of route)
 
-| Exit       | Leads to         | Easy way                                                             | Harder ways                                                                                                                                                                               |
-| ---------- | ---------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| East       | Dawnmeadow (T1)  | The Thornwall road, open both ways once the Hedge Warden is resolved | The Fernside climb down (no check going down) and the badger tunnels (Stealth 15 past the sett mother).                                                                                   |
-| South-west | Sunken Mire (T5) | Greywater Causeway pass dungeon and its regional boss                | The Reedwalk across the Sinks at night (Survival 30, poles over sinkholes, two rest points). Until the Sunken Mire is built (M9), all three end at a closed landing yard, as west.ts did. |
-| South      | The sea          | Driftwood Cove's jetty, once boats ship (POW-M8-05)                  | None. The cove links Whisperwood to Saltreach's western islands by sea.                                                                                                                   |
-| North      | The Crown        | None. The cliffs are a true wall.                                    | None in M8.                                                                                                                                                                               |
-| West       | Open sea         | None. The Greyfell scarp is a true wall down to the sea.             | None.                                                                                                                                                                                     |
+| Exit       | Leads to         | Easy way                                                 | Harder ways                                                                                                                                                                               |
+| ---------- | ---------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| East       | Dawnmeadow (T1)  | The wood road, open both ways from day one               | Thornwall Pass, once the Hedge Warden is resolved. The Fernside climb down (no check going down) and the badger tunnels (Stealth 15 past the sett mother).                                |
+| South-west | Sunken Mire (T5) | Greywater Causeway pass dungeon and its regional boss    | The Reedwalk across the Sinks at night (Survival 30, poles over sinkholes, two rest points). Until the Sunken Mire is built (M9), all three end at a closed landing yard, as west.ts did. |
+| South      | The sea          | Driftwood Cove's jetty, once boats ship (POW-M8-05)      | None. The cove links Whisperwood to Saltreach's western islands by sea.                                                                                                                   |
+| North      | The Crown        | None. The cliffs are a true wall.                        | None in M8.                                                                                                                                                                               |
+| West       | Open sea         | None. The Greyfell scarp is a true wall down to the sea. | None.                                                                                                                                                                                     |
 
 Above-tier sights, at least three:
 

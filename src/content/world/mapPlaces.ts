@@ -28,6 +28,8 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'reedmouth', x: 308, y: 245, r: 14 },
     { id: 'stonecrop', x: 177, y: 47, r: 12 },
     { id: 'quarry', x: 195, y: 35, r: 14 },
+    // The plain way west (POW-M8-33), at each end of it.
+    { id: 'wood_road', x: 12, y: 171, r: 4 },
   ],
   // The Fog Ring is a landmark, so it has its name on the map already and a request may mark it by
   // that. Nothing that is there to be found is in these lists: no old yew, no lost camp, no shortcut.
@@ -42,6 +44,7 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'wending', x: 221, y: 100, r: 3 },
     { id: 'spinners_deep', x: 290, y: 227, r: 3 },
     { id: 'old_watchtower', x: 50, y: 49, r: 3 },
+    { id: 'wood_road', x: 372, y: 169, r: 4 },
   ],
   saltreach: [
     { id: 'port_brine', x: 176, y: 144, r: 48 },

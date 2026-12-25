@@ -50,7 +50,33 @@ function pair(
 }
 
 /**
- * The ways of the M8 ticket's table, and since M9 Sunken Mire's three and two of Frostspine's. Dawnmeadow's three west ways all come out in its landing
+ * A road that runs off the edge of the map, five tiles wide at its end: a crossing on each, so
+ * walking off it anywhere goes on (one crossing answers for one tile). `y` is the middle tile. Each
+ * keeps its side of the road on the far side.
+ */
+function road(
+  id: string,
+  a: { region: string; x: number; y: number; land: { x: number; y: number } },
+  b: { region: string; x: number; y: number; land: { x: number; y: number } },
+): Crossing[] {
+  const lane = (e: typeof a, d: number): typeof a => ({
+    ...e,
+    y: e.y + d,
+    land: { x: e.land.x, y: e.land.y + Math.sign(d) },
+  });
+  const lanes = [0, -1, 1, -2, 2];
+  return lanes.flatMap((d, i) => pair(i === 0 ? id : `${id}_${i}`, lane(a, d), lane(b, d)));
+}
+
+/** Where the wood road leaves Dawnmeadow and comes into Whisperwood (POW-M8-33): its middle tile. */
+export const WOOD_ROAD = {
+  dawnmeadow: { x: 0, y: 171, land: { x: 3, y: 171 } },
+  whisperwood: { x: 383, y: 171, land: { x: 380, y: 171 } },
+} as const;
+
+/**
+ * The ways of the M8 ticket's table, and since M9 Sunken Mire's three and two of Frostspine's. Dawnmeadow's three older west ways (the wood
+ * road aside) all come out in its landing
  * yard on the far west edge (`dungeons/west`): each has its own crossing south of its landing spot,
  * to its own arrival in Whisperwood. Saltreach's salt mine drift is a crossing in the back of the
  * Old Salt Mine's last hall (`saltreachMinis`, sm3), and Frostspine's deep rail one in Number Nine's
@@ -63,6 +89,12 @@ export const CROSSINGS: readonly Crossing[] = [
     'coast',
     { region: 'dawnmeadow', x: 383, y: 250, land: { x: 380, y: 250 } },
     { region: 'saltreach', x: 2, y: 176, land: { x: 4, y: 176 } },
+  ),
+  // The wood road, open to everyone from the first day (POW-M8-33, owner playtest 2026-12-25).
+  ...road(
+    'wood_road',
+    { region: 'dawnmeadow', ...WOOD_ROAD.dawnmeadow },
+    { region: 'whisperwood', ...WOOD_ROAD.whisperwood },
   ),
   // The Fernside climb's landing and Whisperwood's A1, the Fern ledge.
   ...pair(

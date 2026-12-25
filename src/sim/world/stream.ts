@@ -44,6 +44,12 @@ export interface StreamState {
   live: Set<string>;
   /** Existing entities have been assigned to chunks (after a load or a migration). */
   adopted: boolean;
+  /**
+   * Chunks that came with a save and have not been held against the map yet. The map ships with the
+   * build, so a newer build can stand things there (a new road's end, a sign) that the save has
+   * never seen: they are placed as the chunk arrives (POW-M8-33).
+   */
+  unchecked?: Set<string>;
   /** The avatar's chunk as of the last check, and whether any wanted chunk was still missing. */
   ax: number;
   ay: number;
@@ -188,6 +194,7 @@ export function streamSystem(state: SimState): void {
   if (!s.adopted) {
     // Entities that came with a save belong to the chunks they stand in.
     for (const e of mapEntities(state)) s.live.add(chunkKeyOfTile(e.tx, e.ty));
+    s.unchecked = new Set(s.live);
     s.adopted = true;
     s.pending = true;
   }
@@ -200,18 +207,25 @@ export function streamSystem(state: SimState): void {
   const leaving = new Set<string>();
   for (const k of s.live) if (!wantKeys.has(k)) leaving.add(k);
   dematerialize(state, leaving);
-  for (const k of leaving) s.live.delete(k);
+  for (const k of leaving) {
+    s.live.delete(k);
+    s.unchecked?.delete(k);
+  }
   s.removed += leaving.size;
   let missing = false;
   for (const c of want) {
     const k = chunkKey(c.cx, c.cy);
-    if (s.live.has(k)) continue;
+    const known = s.live.has(k);
+    if (known && !s.unchecked?.has(k)) continue;
     const chunk = s.source.chunk(c.cx, c.cy);
     if (!chunk) {
       missing = true;
       continue;
     }
+    // Only what is missing is placed, so a chunk the save holds in full stays as it is.
     materialize(state, chunk, s.spawners);
+    s.unchecked?.delete(k);
+    if (known) continue;
     s.live.add(k);
     s.placed++;
   }

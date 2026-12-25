@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "dawnmeadow",
-  "hash": "116d27d0c57bd16d",
+  "hash": "f6aa90b57365788f",
   "seed": 20260101,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 26,
   "reachableBlocks": {
-    "count": 6326,
+    "count": 6330,
     "fog": {
       "8,3": "ffffffffffff9fff",
       "8,4": "ffffffffffffffff",
@@ -94,8 +94,8 @@
       "10,6": "ffffffffffffffff",
       "5,10": "0c0c000000000000",
       "3,3": "fffffffffcfcfcfc",
+      "0,5": "ffffffffffffffff",
       "4,0": "0000000000003c3c",
-      "0,5": "ffff3f3fffffffff",
       "1,3": "3f3fffffffffffff",
       "9,1": "0000000000003030",
       "3,2": "ffffffffffffffff",
@@ -430,7 +430,7 @@
       "file": "chunk-1-4.bin",
       "cx": 1,
       "cy": 4,
-      "hash": "fa899b708a544d3c"
+      "hash": "0cdf3d8a0c87d0b0"
     },
     {
       "file": "chunk-2-4.bin",
@@ -496,13 +496,13 @@
       "file": "chunk-0-5.bin",
       "cx": 0,
       "cy": 5,
-      "hash": "0eccde9c672a1539"
+      "hash": "d65e49167c225c65"
     },
     {
       "file": "chunk-1-5.bin",
       "cx": 1,
       "cy": 5,
-      "hash": "db3066f86eaaab8e"
+      "hash": "1ab4f81914f555b8"
     },
     {
       "file": "chunk-2-5.bin",
@@ -3129,13 +3129,13 @@
     "creature.marsh_leech": "346,206n;350,232d;295,281n;299,298d;299,298n;248,327n;279,320d;233,345n;271,349d;271,349n",
     "creature.meadow_hare": "184,137d;202,149d;128,208d;203,227d",
     "creature.moor_wisp": "184,137n;203,129n;175,156n;202,149n;154,182n;155,202n;326,206n;171,237n;203,227n;296,225n;323,224n;350,232n;179,251n;199,254n;327,250n;350,253n;322,275n;279,305n;230,320n;279,320n;250,344n",
-    "creature.moorhound": "13,41d;13,41n;85,33n;135,36n;248,33n;15,58d;15,58n;90,61n;136,62n;250,57n;57,80d;57,80n;85,80n;134,83n;173,80n;229,84n;7,105n;79,110d;79,110n;82,138n;82,146n;41,183n;41,198n;57,198n;13,232n;32,227n;62,228n;16,245n;32,249n;61,252n;14,278n",
+    "creature.moorhound": "13,41d;13,41n;85,33n;135,36n;248,33n;15,58d;15,58n;90,61n;136,62n;250,57n;57,80d;57,80n;85,80n;134,83n;173,80n;229,84n;7,105n;79,110d;79,110n;82,138n;82,146n;39,188n;41,198n;57,198n;13,232n;32,227n;62,228n;16,245n;32,249n;61,252n;14,278n",
     "creature.mossling": "175,156d;128,208n;155,202d;199,254d",
     "creature.reed_crab": "326,206d;296,225d;323,224d;327,250d;350,253d;295,281d;322,275d;230,320d;233,345d",
     "creature.rubblet": "111,35d;111,35n;148,36d;148,36n;104,62d;104,62n;224,62d;224,62n;102,86d;102,86n;154,83d;154,83n;210,78d;210,78n;250,82d;250,82n",
     "creature.spitbloom": "82,138d;41,198d;346,206d;32,227d;32,249d;279,305d;248,327d;250,344d",
     "creature.strawman": "350,109n;338,158n;326,185n;299,206n",
-    "creature.thornling_scout": "7,105d;41,183d;13,232d;16,245d;14,278d",
+    "creature.thornling_scout": "7,105d;39,188d;13,232d;16,245d;14,278d",
     "fixture.alchemy_table": "207,183",
     "fixture.anvil": "197,174",
     "fixture.loom": "197,183;281,117",
