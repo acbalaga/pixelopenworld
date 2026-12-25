@@ -142,7 +142,11 @@ describe('slick ice', () => {
           const seen = new Set([from]);
           const q = [from];
           while (q.length)
-            for (const n of next(q.pop()!)) if (!seen.has(n)) seen.add(n) && q.push(n);
+            for (const n of next(q.pop()!)) {
+              if (seen.has(n)) continue;
+              seen.add(n);
+              q.push(n);
+            }
           return seen;
         };
         // From wherever a slide can end, some way leads back to ground that can be walked on.
