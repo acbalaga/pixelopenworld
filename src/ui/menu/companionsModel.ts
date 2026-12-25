@@ -6,6 +6,7 @@ import { findCreature } from '../../content/registry';
 
 import { TAMEABLES, type CompanionRole } from '../../content/taming';
 import { TAMING_STRINGS as S } from '../../content/strings/taming';
+import { mastered } from '../../sim/combat/knowledge';
 import { bondHearts } from '../../sim/tamingState';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
@@ -26,6 +27,10 @@ export interface CompanionRow {
   roles: { role: CompanionRole; label: string; on: boolean }[];
   canRide: boolean;
   mounted: boolean;
+  /** Walks beside the first one (Two at Heel). */
+  second: boolean;
+  /** Could walk beside the first one now. */
+  canSecond: boolean;
 }
 
 export interface CompanionsView {
@@ -37,10 +42,15 @@ const fill = (t: string, v: Record<string, string | number>): string =>
 
 export function companionsView(state: SimState): CompanionsView {
   const tm = state.taming;
+  const two = Object.keys(state.entities.comps.avatar).some((id) =>
+    mastered(state, Number(id), 'skill.taming'),
+  );
+  const works = (id: number): boolean => state.automation.workers.some((w) => w.companion === id);
   const rows: CompanionRow[] = tm.owned.map((c) => {
     const def = TAMEABLES[c.kind];
     const hearts = bondHearts(c.goodDays);
     const out = tm.active === c.id;
+    const second = two && tm.second === c.id;
     return {
       id: c.id,
       name: c.name,
@@ -54,10 +64,13 @@ export function companionsView(state: SimState): CompanionsView {
       roles: (def?.roles ?? []).map((r) => ({ role: r, label: S.just[r], on: r === c.role })),
       canRide: out && c.role === 'ride',
       mounted: out && tm.mounted,
+      second,
+      canSecond: two && !out && !second && !works(c.id),
     };
   });
   // The one that is out comes first.
-  rows.sort((a, b) => Number(b.out) - Number(a.out) || a.id - b.id);
+  const at = (r: CompanionRow): number => (r.out ? 0 : r.second ? 1 : 2);
+  rows.sort((a, b) => at(a) - at(b) || a.id - b.id);
   return { rows };
 }
 

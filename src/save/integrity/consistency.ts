@@ -26,6 +26,8 @@ import { RENOWN_REGIONS } from '../../content/regionIndex';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { STANDING_TEMPLATES } from '../../content/requests/templates';
 import { solutionMax } from '../../sim/systems/requests';
+import type { ItemDef } from '../../content/items/types';
+import { T75 } from '../../content/balance/techniques75';
 import { validAffix } from '../../content/items/affixes';
 import { ITEMS } from '../../content/items';
 import type { ItemStack } from '../../sim/state';
@@ -48,6 +50,10 @@ import {
 } from './bounds';
 import type { Reason } from './reasons';
 import type { View } from './view';
+
+/** Its own slots, and one more from tier 5 for a hand with Third Rune (POW-M9-10B). */
+const maxAffixes = (def: ItemDef): number =>
+  (def.affixSlots ?? 0) === 2 && def.tier >= T75.thirdRuneTier ? 3 : (def.affixSlots ?? 0);
 
 const COIN_SOURCES = [
   'loot',
@@ -239,7 +245,7 @@ export function consistency(v: View): Reason[] {
     if (st.q !== undefined && (!def.quality || ![1, 2, 3].includes(st.q)))
       fail('QUALITY_ON_PLAIN', `${st.item} q ${st.q}`);
     const affixes = st.affixes ?? [];
-    if (affixes.length > (def.affixSlots ?? 0) || affixes.some((a) => !validAffix(a)))
+    if (affixes.length > maxAffixes(def) || affixes.some((a) => !validAffix(a)))
       fail('AFFIX_OVERFLOW', `${st.item} ${affixes.join(',')}`);
     if (st.mark) markedHeld[st.item] = (markedHeld[st.item] ?? 0) + st.qty;
     if (st.q === 3) masterHeld[st.item] = (masterHeld[st.item] ?? 0) + st.qty;

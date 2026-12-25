@@ -1,3 +1,5 @@
+import { T75 } from '../content/balance/techniques75';
+import { mastered } from './combat/knowledge';
 import { giveAmmo, noteBow, pinTier } from './quiver';
 import { tidyBag } from './bagOrder';
 import { addStack, sameStack, stackSize } from './stacks';
@@ -427,6 +429,39 @@ export function mealWait(state: SimState, who: EntityId): number {
   return Math.max(0, last + COMBAT.mealGap - state.tick);
 }
 
+/** The dish the player calls their own (House Dish, POW-M9-10B), or undefined. */
+export const houseDishOf = (state: SimState, who: EntityId): string | undefined =>
+  mastered(state, who, 'skill.cooking')
+    ? getComp(state.entities, who, 'journal')?.houseDish
+    : undefined;
+
+/** True for a potion: a drink that gives one pool back and starts no meal. */
+export function potionPool(item: string): 'hp' | 'sta' | 'foc' | null {
+  const d = ITEMS[item];
+  const f = d?.food;
+  if (!f || f.fed || f.raw || !item.startsWith('item.potion_')) return null;
+  const has = (['hp', 'sta', 'foc'] as const).filter((p) => f[p] > 0);
+  return has.length === 1 ? has[0]! : null;
+}
+
+/**
+ * Two in One (POW-M9-10B): a potion holds a weaker one of the player's choice. It gives the second
+ * pool half of what a potion this strong gives, by share of the pool.
+ */
+function secondDraught(state: SimState, who: EntityId, item: string): void {
+  const second = getComp(state.entities, who, 'journal')?.twoInOne;
+  const first = potionPool(item);
+  const pools = getComp(state.entities, who, 'pools');
+  if (!second || !first || second === first || !pools) return;
+  if (!mastered(state, who, 'skill.alchemy')) return;
+  const max = { hp: 'hpMax', sta: 'staMax', foc: 'focMax' } as const;
+  // Health is counted in points, Stamina and Focus in tenths.
+  const unit = (p: 'hp' | 'sta' | 'foc'): number => (p === 'hp' ? 1 : 10);
+  const given = (ITEMS[item]?.food?.[first] ?? 0) / unit(first);
+  const add = Math.floor((given * unit(second) * T75.twoInOnePct) / 100);
+  pools[second] = Math.min(pools[max[second]], pools[second] + add);
+}
+
 /**
  * Eats food from a bag slot: restores pools and starts a Fed buff that replaces any other. Too soon
  * after the last one in a fight, nothing is used up and the avatar is told. True when the slot held
@@ -455,6 +490,7 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   pools.foc = Math.min(pools.focMax, pools.foc + more(food.foc));
   emit(state.events, { type: 'eaten', id: who, item, raw: food.raw === true });
   // Remedies clear statuses and some leave one.
+  secondDraught(state, who, item);
   const cure = ITEMS[item]?.status;
   for (const id of cure?.clear ?? []) clearStatus(state, who, id as StatusId);
   if (cure?.apply)
@@ -468,7 +504,11 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
     const old = statusesOf(state, who).find((s) => s.id === 'fed');
     const replaced = old?.item ?? null;
     applyStatus(state, who, 'fed', -1, {
-      ticks: applyMods(food.fed.ticks, 'fedTicksPct', gift),
+      ticks: Math.floor(
+        (applyMods(food.fed.ticks, 'fedTicksPct', gift) *
+          (houseDishOf(state, who) === item ? T75.houseDishPct : 100)) /
+          100,
+      ),
       item,
     });
     emit(state.events, { type: 'fedStarted', id: who, item, replaced });
@@ -723,6 +763,13 @@ function loseDurability(stack: ItemStack, amount: number): void {
  * `armorHits` hits taken, and every worn item loses `deathPct` of its maximum on death. Counters
  * live on the inventory so they survive a save. Reads the tick's events, like skills do.
  */
+function wearDown(state: SimState, who: EntityId, s: ItemStack): void {
+  // Maker's Mark (POW-M9-10B): a Masterwork the player signed loses every other point it would.
+  const signed = s.mark === 1 && s.q === 3 && mastered(state, who, 'skill.smithing');
+  if (signed && (state.signed = !state.signed)) return;
+  loseDurability(s, 1);
+}
+
 export function wearSystem(state: SimState): void {
   for (const who of query(state.entities, 'avatar', 'inventory')) {
     const inv = getComp(state.entities, who, 'inventory');
@@ -734,7 +781,7 @@ export function wearSystem(state: SimState): void {
       if (e.type === 'damageDealt' && e.src === who) {
         if (++inv.wear.hits >= B.wear.weaponHits) {
           inv.wear.hits = 0;
-          if (inv.equipment.main) loseDurability(inv.equipment.main, 1);
+          if (inv.equipment.main) wearDown(state, who, inv.equipment.main);
           changed = true;
         }
       } else if (e.type === 'damageDealt' && e.dst === who) {
@@ -742,7 +789,7 @@ export function wearSystem(state: SimState): void {
           inv.wear.taken = 0;
           for (const slot of ['off', 'head', 'body', 'legs'] as const) {
             const s = inv.equipment[slot];
-            if (s) loseDurability(s, 1);
+            if (s) wearDown(state, who, s);
           }
           changed = true;
         }
@@ -774,6 +821,6 @@ export function useTool(state: SimState, who: EntityId, slot: number, tag?: stri
   );
   if (++inv.wear.uses < uses) return false;
   inv.wear.uses = 0;
-  loseDurability(stack, 1);
+  wearDown(state, who, stack);
   return true;
 }

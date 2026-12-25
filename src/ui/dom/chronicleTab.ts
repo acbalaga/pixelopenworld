@@ -503,7 +503,7 @@ export class ChronicleTab {
           el(
             'span',
             'pow-hearts-count',
-            `${r.label}. ${r.out ? TAMING_STRINGS.out : TAMING_STRINGS.stable}`,
+            `${r.label}. ${r.out ? TAMING_STRINGS.out : r.second ? TAMING_STRINGS.second : TAMING_STRINGS.stable}`,
           ),
           el('span', 'pow-hearts-next', r.roleLine),
         );
@@ -514,6 +514,15 @@ export class ChronicleTab {
             ? btn(TAMING_STRINGS.away, 'away', { type: 'companion', op: 'away' })
             : btn(TAMING_STRINGS.bring, 'out', { type: 'companion', op: 'out', id: r.id }),
         );
+        if (r.second || r.canSecond)
+          put(
+            row,
+            btn(r.second ? TAMING_STRINGS.away : TAMING_STRINGS.bringSecond, 'second', {
+              type: 'companion',
+              op: 'second',
+              id: r.id,
+            }),
+          );
         if (r.canRide)
           put(
             row,

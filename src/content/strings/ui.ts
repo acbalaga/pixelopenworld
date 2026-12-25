@@ -164,6 +164,13 @@ export const UI_STRINGS = {
   },
   techniquesTitle: 'Techniques',
   techniquesLoadout: 'Loadout {n}',
+  /** The choices two rank 75 techniques ask for (POW-M9-10B). */
+  masteryPick: {
+    houseDish: 'Your dish',
+    twoInOne: 'The second one gives back',
+    none: 'None yet',
+    draughts: { hp: 'Health', sta: 'Stamina', foc: 'Focus' },
+  },
   techniquesHint: 'Tap a slot number to put a technique there. Slot 1 follows the weapon you hold.',
   techNeedSkill: 'Reach {skill} {n} to learn it.',
   techNeedTeacher: 'Someone must teach you this one.',
@@ -302,7 +309,15 @@ export const UI_STRINGS = {
   detailAffixes: 'Affixes: {list}',
   quiver: {
     title: 'Quiver',
-    tiers: ['Plain', 'Copper-tipped', 'Iron-tipped', 'Bog iron', 'Froststeel', 'Star iron', 'Skysteel'],
+    tiers: [
+      'Plain',
+      'Copper-tipped',
+      'Iron-tipped',
+      'Bog iron',
+      'Froststeel',
+      'Star iron',
+      'Skysteel',
+    ],
     auto: 'Highest',
     using: 'The bow shoots: {tier}',
     pin: 'Shoot {tier}',

@@ -1,3 +1,5 @@
+import { T75 } from '../content/balance/techniques75';
+import { mastered } from './combat/knowledge';
 import { CRAFTING as C } from '../content/balance/crafting';
 import { recordManual } from './automation/rate';
 import { SKILLS_BALANCE } from '../content/balance/skills';
@@ -10,7 +12,7 @@ import type { Quality, RecipeDef } from '../content/items/types';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { int, type Rng } from './kernel/rng';
-import { countItem, give, removeItem } from './items';
+import { addItem, countItem, give, removeItem } from './items';
 import { roomFor } from './quiver';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
@@ -251,9 +253,14 @@ export function startCraft(
       matN++;
     }
   }
+  const recipe = recipeFor(station.kind, rest);
+  // Sure Hand: a mix that makes nothing is not begun.
+  if (!recipe && modAdd(activeMods(state, who), 'sureCraft') > 0) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return false;
+  }
   for (const [item, n] of counts) if (n > 0) removeItem(inv, item, n);
 
-  const recipe = recipeFor(station.kind, rest);
   if (!recipe) {
     const fail = C.failItem[station.craft];
     if (fail) give(state, who, fail, 1, 'craft');
@@ -314,13 +321,11 @@ export function holdStep(state: SimState, who: EntityId, on: boolean): void {
 export function enchantTarget(state: SimState, who: EntityId, units: readonly string[]): number {
   const inv = getComp(state.entities, who, 'inventory');
   if (!inv) return -1;
-  const room = enchantRoom(state, who);
   for (const u of new Set(units)) {
     const def = ITEMS[u];
     if (!def?.affixSlots) continue;
     const i = inv.slots.findIndex(
-      (s) =>
-        s && s.item === u && (s.affixes?.length ?? 0) < Math.min(def.affixSlots as number, room),
+      (s) => s && s.item === u && (s.affixes?.length ?? 0) < runeSlots(state, who, u),
     );
     if (i >= 0) return i;
   }
@@ -334,6 +339,17 @@ export function enchantRoom(state: SimState, who: EntityId): number {
   for (const [band, slots] of Object.entries(C.enchantSlots))
     if (pts >= Number(band)) n = Math.max(n, slots);
   return n;
+}
+
+/** Affixes a piece can hold: its own slots, and a third from tier 5 with Third Rune (POW-M9-10B). */
+export function runeSlots(state: SimState, who: EntityId, item: string): number {
+  const def = ITEMS[item];
+  const own = Math.min(def?.affixSlots ?? 0, enchantRoom(state, who));
+  return own === 2 &&
+    (def?.tier ?? 0) >= T75.thirdRuneTier &&
+    mastered(state, who, 'skill.enchanting')
+    ? 3
+    : own;
 }
 
 /** The ticks since the step began at which a step is over, whatever the player did. */
@@ -381,7 +397,12 @@ export function finishCraft(state: SimState, who: EntityId): void {
   state.entities.comps.craft[who] = null;
   const inv = getComp(state.entities, who, 'inventory');
   if (!s || !recipe || !station || !inv) return;
-  const grade = gradeSession(station, s);
+  // Sure Hand (POW-M9-10B): this one cannot go wrong, and the elixir is used up by it.
+  const sure = modAdd(activeMods(state, who), 'sureCraft') > 0;
+  if (sure)
+    for (const st of getComp(state.entities, who, 'statuses') ?? [])
+      if (st.id === 'elixir') st.until = state.tick;
+  const grade = sure ? C.step.grade : gradeSession(station, s);
   if (recipe.enchant) return finishEnchant(state, who, s, recipe, station, grade);
   const def = ITEMS[recipe.result];
   const q: Quality = def?.quality
@@ -409,6 +430,12 @@ export function finishCraft(state: SimState, who: EntityId): void {
       ...(q ? { q } : {}),
       ...(marked ? { mark: 1 as const } : {}),
     });
+  // Nothing Wasted: one plank in four was not needed after all. It was never used, so nothing is made.
+  if (recipe.craft === 'woodworking' && mastered(state, who, 'skill.woodworking'))
+    for (const u of unitsOf(recipe))
+      if (u.startsWith('item.plank_') && int(state.rng.craft, 0, 99) < T75.nothingWastedPct)
+        if (addItem(inv, u, 1) === 0)
+          emit(state.events, { type: 'itemGained', who, item: u, qty: 1 });
   recordCraft(state, recipe.id);
   if (s.source === 'manual')
     recordManual(state, who, `craft:${recipe.id}`, { units: recipe.qty, q, proof: false });
@@ -479,7 +506,7 @@ function finishEnchant(
   if (!inv || !stack || !affix) return void emit(state.events, { type: 'craftFailed', id: who });
   const def = ITEMS[stack.item];
   const slot = def?.equip?.slot;
-  const room = Math.min(def?.affixSlots ?? 0, enchantRoom(state, who));
+  const room = runeSlots(state, who, stack.item);
   // The piece must still fit the affix and have room: if not, the materials are lost.
   if (!slot || !affix.slots.includes(slot) || (stack.affixes?.length ?? 0) >= room)
     return void emit(state.events, { type: 'craftFailed', id: who });

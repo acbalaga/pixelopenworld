@@ -15,8 +15,10 @@ export interface ControlLayout {
   /** Where a floating stick may begin. */
   stickZone: Rect;
   /** Every button except `attack`, which exists only in Classic. */
-  buttons: Readonly<Record<Exclude<ButtonId, 'attack' | 'quickNext'>, Rect>> & {
+  buttons: Readonly<Record<Exclude<ButtonId, 'attack' | 'quickNext' | 'quick2'>, Rect>> & {
     readonly attack?: Rect;
+    /** Only for a hand with Spare Hand. */
+    readonly quick2?: Rect;
   };
 }
 
@@ -41,6 +43,8 @@ export function computeLayout(
     scheme?: 'flow' | 'classic';
     /** A shield is worn, so there is a Guard button. */
     guard?: boolean;
+    /** The second quick slot is earned (Spare Hand, POW-M9-10B). */
+    spare?: boolean;
     hudScale?: number;
     /** Button size on its own, on top of `hudScale`. */
     buttonScale?: number;
@@ -98,6 +102,14 @@ export function computeLayout(
     w: size,
     h: size,
   });
+  // The second one stands on top of the first, where the arc has already turned away.
+  if (opts.spare)
+    buttons.quick2 = mirror({
+      x: baseX - (size + gap) * (classic ? 2.45 : 1.6),
+      y: baseY - (size + gap) * 2.6,
+      w: size,
+      h: size,
+    });
   buttons.menu = mirror({
     x: width - margin - ins.right - min,
     y: margin + ins.top,

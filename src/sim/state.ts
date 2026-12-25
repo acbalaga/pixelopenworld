@@ -598,6 +598,10 @@ export interface Journal {
   singulars: Record<string, SingularProgress>;
   /** What the avatar has learned of each kind of creature (M4-05), by creature id. */
   bestiary: Record<string, BestiaryEntry>;
+  /** House Dish (POW-M9-10B): the dish the player named as their own. Absent for none. */
+  houseDish?: string;
+  /** Two in One (POW-M9-10B): the pool the second draught in a potion gives. Absent for none. */
+  twoInOne?: 'hp' | 'sta' | 'foc';
 }
 
 /**
@@ -891,6 +895,8 @@ export interface SimState {
   tameTry?: { who: number; id: number; item: string; start: number } | undefined;
   /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */
   companionRt?: import('./taming').CompanionRt | undefined;
+  /** Transient. The body of the second companion (Two at Heel, POW-M9-10B). */
+  secondRt?: { ent: number; cid: number } | undefined;
   /** Transient. What the player bought from Traveler listings this session (M5-10). */
   marketTaken?: Map<string, number>;
   /**
@@ -914,6 +920,8 @@ export interface SimState {
   mastery?: import('./combat/masteryMarks').MasteryRt | undefined;
   /** Transient. Until which tick veins glint after a clean strike (Deep Ring, POW-M9-10B). */
   ring?: number | undefined;
+  /** Transient. Whether signed Masterwork gear was spared its last point of wear (Maker's Mark). */
+  signed?: boolean | undefined;
   /** Transient. The dodge or technique pressed while the body was busy (`combat/buffer.ts`). */
   held?: { who: number; c: import('./combat/buffer').HeldPress; until: number } | undefined;
   /** The duel in progress, if any (M5-12). Session only: never saved. */

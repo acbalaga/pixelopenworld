@@ -989,6 +989,31 @@ function earthWall(): SpriteDef {
   return toSprite('prop.earth_wall', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
+/** A slab of rock stood on end by the Stone school's rank 75 technique, cracked and faintly lit. */
+function standingStone(): SpriteDef {
+  const im = new Img(16, 24);
+  sculpt(
+    im,
+    [ball(8, 20, 6, 4), ball(8, 14, 5, 7), ball(7.5, 7, 4.2, 6.5), ball(9, 3.5, 2.6, 3)],
+    STONE,
+    { grain: 0.25 },
+  );
+  im.rect(0, 23, 15, 23, null);
+  for (const [x, y] of [
+    [9, 6],
+    [8, 7],
+    [8, 8],
+    [7, 9],
+    [7, 10],
+    [8, 11],
+    [9, 12],
+    [9, 13],
+  ] as const)
+    im.set(x, y, GOLD[2]);
+  im.rect(6, 5, 6, 8, STONE[3]);
+  return toSprite('prop.standing_stone', 'core', [8, 23], { base: outlined(im) });
+}
+
 /** A loom: a frame with warp threads and a cloth bar. */
 function loom(): SpriteDef {
   const im = new Img(16, 16);
@@ -1594,6 +1619,7 @@ export function worldSprites(): SpriteDef[] {
     hiddenNiche(),
     bedroll(),
     earthWall(),
+    standingStone(),
     loom(),
     alchemyTable(),
     runeStone(),

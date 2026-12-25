@@ -71,6 +71,7 @@ const KEY_BUTTONS: Record<string, ButtonId> = {
   KeyB: 'bag',
   KeyQ: 'swap',
   KeyF: 'quick',
+  KeyR: 'quick2',
   KeyV: 'quickNext',
 };
 

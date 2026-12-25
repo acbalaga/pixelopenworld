@@ -725,6 +725,7 @@ export class MapPane {
     for (const run of sheet?.rails ?? []) this.rails(ctx, run);
     const drawn = this.drawn();
     for (const { tag } of drawn) if (tag.r) this.circle(ctx, tag, tag.r);
+    for (const e of v.edges) if (this.inSheet(e)) this.edge(ctx, e);
     if (this.picked && !('key' in this.picked) && this.picked.r)
       this.circle(ctx, this.picked, this.picked.r);
     // The nearest are drawn last, over the rest.
@@ -809,6 +810,19 @@ export class MapPane {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;
+  }
+
+  /** The edge of a place not found yet (The Lie of It): a faint broken line, with nothing in it. */
+  private edge(ctx: CanvasRenderingContext2D, e: { x: number; y: number; r: number }): void {
+    const { x, y } = this.toScreen(e.x + 0.5, e.y + 0.5);
+    ctx.beginPath();
+    ctx.arc(x, y, (e.r / CELL_TILES) * this.scale, 0, Math.PI * 2);
+    ctx.globalAlpha = 0.6;
+    ctx.strokeStyle = color(MAP_MARK.name);
+    ctx.setLineDash([3, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
   }
 
   /** Four ticks round the picked mark or spot, so it is clear what the card is about. */

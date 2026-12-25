@@ -57,8 +57,8 @@ export const T75 = {
   twoInOnePct: 50,
   /** Third Rune: the lowest tier of gear that takes a third. */
   thirdRuneTier: 5,
-  /** First Name: friendship points with a keeper, and how much the opening gives, in percent. */
-  firstName: { hearts: 2, pct: 5 },
+  /** First Name: hearts with a keeper before they open a haggle at the fair price. */
+  firstName: { hearts: 2 },
   /** Well Led: Health at which a member falls back, and at which they come forward again. */
   wellLed: { backPct: 25, forwardPct: 50, standOffPx: 72 },
   /** Nothing Out There: how fast weather fills the gauge, in percent. */

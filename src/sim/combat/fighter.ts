@@ -10,7 +10,7 @@ import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
 import { ATTACKS, type AttackDef, WEAPONS } from '../../content/combat/attacks';
 import { emit } from '../kernel/events';
-import { getComp, type EntityId } from '../kernel/entities';
+import { getComp, query, type EntityId } from '../kernel/entities';
 import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
 import { nextU32 } from '../kernel/rng';
 import type { Fighter, Pools, SimState } from '../state';
@@ -22,6 +22,7 @@ import { provoke } from './temperament';
 import { blocking, facingOf, hitAngle256 } from './guard';
 import { breaksGuard, knockPx, propertyPct, refundOf, staggerPoints } from './properties';
 import { inShape, len } from './geometry';
+import { mastered } from './knowledge';
 import { recordKill } from '../ledger';
 import { hasArrows } from '../quiver';
 import { isTravelerEntity } from '../travelers/kind';
@@ -282,12 +283,25 @@ function dropStatus(state: SimState, who: EntityId, id: string): void {
 export const healthFloor = (state: SimState, id: EntityId, after: number): number =>
   Math.max(0, duelFloor(state, id), patrolFloor(state, id, after));
 
+/** True for a member of a party whose leader has Well Led and is standing. */
+function ledWell(state: SimState, id: EntityId): boolean {
+  if (!state.party || !isPartyEnt(state, id)) return false;
+  const lead = query(state.entities, 'avatar', 'fighter')[0];
+  return (
+    lead !== undefined &&
+    getComp(state.entities, lead, 'fighter')?.state !== 'dead' &&
+    mastered(state, lead, 'skill.leadership')
+  );
+}
+
 /**
  * The Health a unit is left with after a loss. Second Breath (POW-M9-10B) holds through the one
  * blow that would have felled its bearer, and is spent by it.
  */
 export function healthAfter(state: SimState, id: EntityId, after: number): number {
   const left = Math.max(healthFloor(state, id, after), after);
+  // Well Led: a party member is never felled while their leader stands.
+  if (left <= 0 && ledWell(state, id)) return 1;
   if (left > 0 || !hasStatus(state, id, 'second_breath')) return left;
   dropStatus(state, id, 'second_breath');
   emit(state.events, { type: 'secondBreath', who: id });
