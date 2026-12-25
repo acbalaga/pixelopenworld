@@ -13,9 +13,7 @@ export function gdDungeonSpawners(
       const kind = `spawner.${k}`;
       const creature = `creature.${k.replace(/^gdd_/, '')}`;
       if (!defs[creature]) throw new Error(`dungeon spawner ${kind}: no ${creature}`);
-      // The pack in the den has only just been woken, and fights like it.
-      const step = k === 'gdd_moon_jackal' ? { step: 'a' as const } : {};
-      return [kind, { kind, creature, cap: 1, respawn: 600, radius: 0, daily: true, ...step }];
+      return [kind, { kind, creature, cap: 1, respawn: 600, radius: 0, daily: true }];
     }),
   );
 }

@@ -152,7 +152,7 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   // The small ones.
   gm1_board: 'DRAINS OPEN. Shut the drain and the floor comes up to you.',
   gm2_board:
-    'Left here in a hurry: three bells off our lead camels. They sleep all day. They wake if you run. D.',
+    'Left here in a hurry: three bells off our lead camels. What lives here sleeps all day. It wakes if you run. D.',
   gm3_board: 'Planks: two. They take a while to notice you. Take up what you lay down.',
   gm4_board: 'Forty jars, Potter. I count forty jars. Why did you write thirty-nine and one?',
   gm5_board:

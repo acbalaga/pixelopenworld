@@ -58,10 +58,7 @@ export function miniEncounters(
       const c = hit?.[1] ?? (o.kind.startsWith('spawner.sm_round_') ? 'row_sentry' : undefined);
       if (c) counts.set(`creature.${c}`, (counts.get(`creature.${c}`) ?? 0) + 1);
     }
-    for (const [creature, count] of counts) {
-      const step = creature === 'creature.moon_jackal' ? 'a' : undefined;
-      out.push({ creature, count, ...(step ? { step } : {}) });
-    }
+    for (const [creature, count] of counts) out.push({ creature, count });
   }
   return out;
 }

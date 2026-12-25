@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "glass_desert",
-  "hash": "0400f2f6cfeaa48d",
+  "hash": "689c9e2c14528797",
   "seed": 20260706,
   "chunks": {
     "w": 12,
@@ -1217,7 +1217,7 @@
       "file": "chunk-1-15.bin",
       "cx": 1,
       "cy": 15,
-      "hash": "e53a8c38aef718f9"
+      "hash": "1f2088e40e5c7ab7"
     },
     {
       "file": "chunk-2-15.bin",
