@@ -752,4 +752,8 @@ export const FROSTSPINE_CLUSTERS: readonly Placement[] = [
   at('node.fishing_meltwater', 99, 273),
   at('node.fishing_meltwater', 92, 306),
   at('node.fishing_meltwater', 90, 294),
+
+  // The mule track to the Crown.
+  at('node.edelweiss', 12, 266),
+  at('node.edelweiss', 14, 267),
 ];

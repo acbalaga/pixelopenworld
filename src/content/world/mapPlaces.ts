@@ -115,6 +115,24 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'glass_flats', x: 326, y: 110, r: 24 },
     { id: 'shade_cliffs', x: 308, y: 280, r: 20 },
   ],
+  // Four places with people, the forge, and the land's own names (POW-M9-08).
+  crown: [
+    { id: 'cold_forge', x: 191, y: 240, r: 16 },
+    { id: 'first_camp', x: 58, y: 222, r: 12 },
+    { id: 'woodwards_lodge', x: 336, y: 266, r: 12 },
+    { id: 'lightning_house', x: 56, y: 76, r: 12 },
+    { id: 'west_gate', x: 14, y: 208, r: 12 },
+    { id: 'east_gate', x: 366, y: 144, r: 12 },
+    { id: 'palace', x: 208, y: 144, r: 24 },
+    { id: 'the_keep', x: 208, y: 76, r: 16 },
+    { id: 'storm_rim', x: 80, y: 60, r: 24 },
+    { id: 'hanging_terraces', x: 64, y: 156, r: 24 },
+    { id: 'crownwood', x: 330, y: 226, r: 24 },
+    { id: 'outer_courts', x: 200, y: 312, r: 24 },
+    { id: 'lower_streets', x: 70, y: 334, r: 20 },
+    { id: 'the_drift', x: 262, y: 100, r: 24 },
+    { id: 'undercity', x: 192, y: 424, r: 24 },
+  ],
 };
 
 /**

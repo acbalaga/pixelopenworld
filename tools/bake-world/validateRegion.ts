@@ -271,6 +271,13 @@ const SETTLEMENT_STAMPS = new Set([
   'lantern_steps',
   'saltcamp',
   'map_hall',
+  // The Crown (POW-M9-08): its two camps, the lodge and the Lightning House.
+  'cr_first_camp',
+  'cr_cold_forge',
+  'cr_lodge',
+  'cr_lightning_house',
+  'cr_iron_yard',
+  'cr_palace',
 ]);
 
 /**
@@ -292,7 +299,13 @@ function validateDiscoverables(spec: RegionSpec): string[] {
       for (let x = 0; x < 4; x++) {
         const [b, e] = cell(cx, cy, x, y);
         const biome = spec.biomeLegend[b] ?? '';
-        if (!biome.endsWith('sea') && biome !== 'opensky' && !FILL_BIOMES[biome]?.wall && Number(e) < 3) dry++;
+        if (
+          !biome.endsWith('sea') &&
+          biome !== 'opensky' &&
+          !FILL_BIOMES[biome]?.wall &&
+          Number(e) < 3
+        )
+          dry++;
       }
     return dry >= 8;
   };

@@ -130,6 +130,16 @@ export const LIGHTS = {
     'tile.silk_tent_0': { radius: 30, color: 47, alpha: 0.45, rise: 12 },
     'tile.silk_tent_1': { radius: 30, color: 22, alpha: 0.45, rise: 12 },
     'tile.burning_glass': { radius: 80, color: 22, alpha: 0.6, rise: 120 },
+    // The Crown (POW-M9-08): lamps nobody lights, windows in a palace nobody lives in, First Camp's
+    // tents, and the streets below.
+    'tile.crown_lamp': { radius: 46, color: 47, alpha: 0.7, rise: 22 },
+    'tile.under_lamp': { radius: 52, color: 15, alpha: 0.75, rise: 22 },
+    'tile.crown_palace': { radius: 130, color: 47, alpha: 0.4, rise: 70 },
+    'tile.lightning_house': { radius: 60, color: 27, alpha: 0.6, rise: 90 },
+    'tile.woodward_lodge': { radius: 40, color: 23, alpha: 0.55, rise: 16 },
+    'tile.hester_house': { radius: 34, color: 23, alpha: 0.5, rise: 12 },
+    'tile.crown_tent_0': { radius: 28, color: 22, alpha: 0.45, rise: 10 },
+    'tile.crown_tent_1': { radius: 28, color: 23, alpha: 0.45, rise: 10 },
     // What glows in the dungeons (POW-M8-12): growing things, then fires and lamps.
     'tile.dg_l_glowcap': { radius: 18, color: 14, alpha: 0.5 },
     'tile.dg_l_mistcap': { radius: 16, color: 15, alpha: 0.4 },

@@ -10,6 +10,7 @@ import { IRONVALE_ROAMERS } from '../../src/content/regions/ironvale/roamers';
 import { MIRE_ROAMERS } from '../../src/content/regions/sunken_mire/roamers';
 import { FROST_ROAMERS } from '../../src/content/regions/frostspine/roamers';
 import { DESERT_ROAMERS } from '../../src/content/regions/glass_desert/roamers';
+import { CROWN_ROAMERS } from '../../src/content/regions/crown/roamers';
 import { Terrain } from '../../src/content/world/tileset';
 import { routeAt, tideRouteAt, TIDE_WALK_SHARE } from '../../src/sim/systems/roamers';
 import { DAY_MINUTES } from '../../src/sim/time';
@@ -32,6 +33,7 @@ const ROAMERS = {
   ...MIRE_ROAMERS,
   ...FROST_ROAMERS,
   ...DESERT_ROAMERS,
+  ...CROWN_ROAMERS,
 };
 
 const SALT = { jitterX: 0x5a01, jitterY: 0x5a02 } as const;

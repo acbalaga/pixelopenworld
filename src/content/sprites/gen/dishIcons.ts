@@ -361,7 +361,7 @@ export const DISH_ICON_VARIANT: Readonly<Record<string, number>> = {
   melon_ice: 23,
   frostroot_hash: 110,
   honey_roast: 47,
-  truffle_omelette: 15,
+  truffle_omelette: 1,
   saffron_broth: 10,
   forge_flatbread: 87,
   miners_platter: 71,
@@ -394,6 +394,7 @@ export const DISH_ICON_VARIANT: Readonly<Record<string, number>> = {
   court_soup: 111,
   koi_in_silver: 35,
   sky_pear_tart: 86,
+  crown_omelette: 15,
   storm_broth: 110,
   pear_cordial: 34,
 };

@@ -397,6 +397,65 @@ export const DESERT_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// The Crown (regions/08 "Identity"): very high, very quiet, bright air. Day is a court dance in C with
+// most of the dancers gone; night is one voice in a big room and a bell a long way down.
+export const CROWN_DAY_TRACK: TrackDef = {
+  id: 'music.crown_day',
+  bpm: 76,
+  rowsPerPattern: 12,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.02, release: 0.45, gain: 0.17 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.02, release: 0.4, gain: 0.24 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.5, release: 1, gain: 0.09 } },
+    { name: 'bell', instrument: { wave: 'sine', attack: 0, release: 0.9, gain: 0.07 } },
+  ],
+  patterns: {
+    lead1: ['G5:3', 'E5:1', 'C5:2', 'D5:4', '.:2'],
+    lead2: ['E5:3', 'F5:1', 'G5:2', 'A5:5', '.:1'],
+    lead3: ['G5:2', 'F5:2', 'E5:2', 'D5:3', 'C5:3'],
+    lead4: ['B4:3', 'D5:1', 'G4:2', 'C5:5', '.:1'],
+    bassC: ['C3:2', 'G3:2', 'G3:2', 'C3:2', 'G3:2', '.:2'],
+    bassF: ['F2:2', 'C3:2', 'C3:2', 'G2:2', 'D3:2', '.:2'],
+    padC: ['E4:6', 'G4:6'],
+    padF: ['A3:6', 'B3:6'],
+    bell: ['.:8', 'C6:2', '.:2'],
+    hush: ['.:12'],
+  },
+  order: [
+    ['lead1', 'bassC', 'padC', 'bell'],
+    ['lead2', 'bassF', 'padF', 'hush'],
+    ['lead3', 'bassC', 'padC', 'hush'],
+    ['lead4', 'bassF', 'padF', 'bell'],
+  ],
+};
+
+export const CROWN_NIGHT_TRACK: TrackDef = {
+  id: 'music.crown_night',
+  bpm: 50,
+  rowsPerPattern: 12,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.06, release: 0.9, gain: 0.13 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.3, release: 0.9, gain: 0.22 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 1, release: 1.4, gain: 0.08 } },
+  ],
+  patterns: {
+    lead1: ['E5:3', '.:3', 'C5:2', 'B4:4'],
+    lead2: ['.:4', 'A4:4', '.:4'],
+    lead3: ['C5:2', 'D5:2', 'E5:4', '.:4'],
+    lead4: ['.:3', 'G4:3', 'A4:6'],
+    bassA: ['A2:12'],
+    bassF: ['F2:12'],
+    padA: ['C4:12'],
+    padF: ['A3:12'],
+  },
+  order: [
+    ['lead1', 'bassA', 'padA'],
+    ['lead2', 'bassF', 'padF'],
+    ['lead3', 'bassA', 'padA'],
+    ['lead4', 'bassF', 'padF'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
@@ -405,4 +464,5 @@ export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string 
   sunken_mire: { day: MIRE_DAY_TRACK.id, night: MIRE_NIGHT_TRACK.id },
   frostspine: { day: FROST_DAY_TRACK.id, night: FROST_NIGHT_TRACK.id },
   glass_desert: { day: DESERT_DAY_TRACK.id, night: DESERT_NIGHT_TRACK.id },
+  crown: { day: CROWN_DAY_TRACK.id, night: CROWN_NIGHT_TRACK.id },
 };

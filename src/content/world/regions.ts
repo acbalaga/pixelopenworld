@@ -366,6 +366,41 @@ export const REGIONS: readonly RegionDef[] = [
       ],
     },
   },
+  // The Crown (POW-M9-08 part A): its land, nodes, waters and creatures. Its dungeons are part B.
+  {
+    id: 'crown',
+    name: 'The Crown',
+    tier: 8,
+    status: 'planned',
+    supply: {
+      nodes: [
+        'node.skystone_vein',
+        'node.sky_geode',
+        'node.white_coal_store',
+        'node.crownwood',
+        'node.silver_sap',
+        'node.cloudflax',
+        'node.gilt_panel',
+        'node.sky_pear',
+        'node.crown_truffle',
+        'node.cloudcress',
+        'node.fishing_palace_pond',
+        'node.fishing_flooded_street',
+      ],
+      spawners: [
+        // Overcast, the field boss on its nightly round.
+        'spawner.overcast',
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.cr_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
+      chests: [],
+    },
+  },
 ];
 
 /** The region a node, spawner or chest kind belongs to, or undefined. */

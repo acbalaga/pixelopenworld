@@ -1541,13 +1541,13 @@ const ROWS: readonly Row[] = [
     'The pears are lighter than the crust. Hold it down while it cools.',
   ],
   [
-    'truffle_omelette',
+    'crown_omelette',
     8,
     'pot',
     [['item.crown_truffle'], ['item.duck_egg', 2]],
     X,
     'hp',
-    'Truffle Omelette',
+    'Crown Omelette',
     'The recipe says one truffle. The cook has written two, and then three.',
   ],
   [

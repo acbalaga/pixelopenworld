@@ -3,7 +3,7 @@ import type { DayPhase, Weather } from '../balance/time';
 /**
  * The tameables: eight in Dawnmeadow (POW-M6-06, design/13 section 5) and 18 in regions 2 to 4
  * (POW-M8-09 part C, design/14 section 8) and six each in Sunken Mire (POW-M9-02), Frostspine
- * (POW-M9-04) and the Glass Desert (POW-M9-06). Which creature, what it wants, the condition beyond the
+ * (POW-M9-04), the Glass Desert (POW-M9-06) and the Crown (POW-M9-08). Which creature, what it wants, the condition beyond the
  * right food at a calm moment, and what it does as a companion. The conditions are checked in the
  * sim (`sim/taming.ts`). Text is in `strings/taming.ts`.
  */
@@ -413,6 +413,55 @@ export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntri
         roles: ['fight'],
         stance: 'vanguard',
         minRank: 60,
+      },
+      // The Crown (POW-M9-08, regions/08 "Creatures"). The Skimmer leaps two tiles of open air with its
+      // rider (`CROWN.drift.skimmer`).
+      {
+        creature: 'creature.skimmer',
+        food: 'item.fish_gilt_minnow',
+        cond: { kind: 'notHurtToday' },
+        roles: ['ride', 'sniff'],
+        mount: true,
+        minRank: 65,
+      },
+      {
+        creature: 'creature.thunder_elk',
+        food: 'item.cloudcress',
+        cond: { kind: 'weather', weathers: ['storm', 'rain'], why: 'notStorm' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        minRank: 65,
+      },
+      {
+        creature: 'creature.gilt_pheasant',
+        food: 'item.sky_pear',
+        cond: { kind: 'dawn' },
+        roles: ['sniff'],
+        minRank: 60,
+      },
+      {
+        creature: 'creature.cloudling',
+        food: 'item.pear_cordial',
+        cond: { kind: 'weather', weathers: ['fog'], why: 'notFog' },
+        roles: ['gather'],
+        gathers: ['foraging'],
+        minRank: 60,
+      },
+      {
+        creature: 'creature.lantern_owl',
+        food: 'item.fish_lamp_eel',
+        cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
+        roles: ['sniff', 'fight'],
+        stance: 'striker',
+        minRank: 65,
+      },
+      {
+        creature: 'creature.topiary_stag',
+        food: 'item.cloudflax',
+        cond: { kind: 'weakened' },
+        roles: ['fight'],
+        stance: 'vanguard',
+        minRank: 70,
       },
     ] satisfies TameableDef[]
   ).map((d) => [d.creature, d]),
