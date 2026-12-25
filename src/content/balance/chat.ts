@@ -38,11 +38,12 @@ export const CHAT = {
 /**
  * Small scenes (POW-M5-27): fountain wishes, inn dance-offs, camp ghost stories and arguments with
  * the training dummy. Each needs promoted Travelers, so the player can see it. `chance` is per
- * abstract minute while a candidate exists. `capPerHour` is per scene kind per real local hour.
+ * abstract minute while a candidate exists (the dance and the ghost story went up in POW-M9-05 part B,
+ * when Frostspine's Travelers moved home and Hearthford's evenings got thinner). `capPerHour` is per scene kind per real local hour.
  */
 export const SCENES = {
   capPerHour: 3,
-  chance: { wish: 0.06, wishCame: 0.5, dance: 0.3, ghost: 0.08, dummy: 0.08 },
+  chance: { wish: 0.06, wishCame: 0.5, dance: 0.4, ghost: 0.2, dummy: 0.08 },
   /** The same Traveler is not picked for the same scene again within this many minutes. */
   cooldownMin: 30,
   /** Ticks a wisher spends at the fountain, a dance-off lasts (range), and a dummy fight lasts. */

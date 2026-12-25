@@ -1,15 +1,25 @@
+import { friendStrings } from '../../people/friendship';
 import type { BossDef } from '../../creatures/bosses/types';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import { byId, emptyPack, type RegionPack } from '../../registry';
 import { FROST_BOSS_CREATURES, FROST_BOSS_SPAWNERS, FROST_BOSSES } from './bosses';
 import { FROST_CREATURES } from './creatures';
+import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
 import { fsDungeonSpawners } from './dungeonSpawners';
+import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
+import { PEOPLE } from './people/people';
+import { PLACES } from './people/places';
+import { PLACE_SPOTS } from './people/placeSpots';
+import { FROSTSPINE_POIS } from './pois/pois';
+import { FS_REGION_SECRETS } from './pois/secrets';
+import { fsRequestDefs, fsRequestStrings } from './requests/authored';
+import { FS_THREADS } from './requests/threads';
 import { FROST_ROAMER_SPAWNERS, FROST_ROAMERS } from './roamers';
 
 /**
  * Frostspine's content pack, tier 6 (POW-M9-04): its creatures, zone spawners and Underwhite, the field
  * boss, and its dungeons' creatures and bosses (POW-M9-05 part A). Its people, requests, quest lines
- * and places are part B.
+ * and places are POW-M9-05 part B.
  */
 
 /**
@@ -40,5 +50,15 @@ export const PACK: RegionPack = {
     ...FROST_ROAMER_SPAWNERS,
     ...fsDungeonSpawners(FROST_CREATURES),
     ...FROST_BOSS_SPAWNERS,
+  },
+  requests: fsRequestDefs(),
+  threads: FS_THREADS,
+  pois: { defs: byId(FROSTSPINE_POIS), secrets: FS_REGION_SECRETS },
+  people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
+  places: { defs: PLACES, spots: PLACE_SPOTS },
+  dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  strings: {
+    requests: fsRequestStrings(),
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
   },
 };

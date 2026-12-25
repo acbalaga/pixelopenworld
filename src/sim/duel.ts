@@ -47,19 +47,23 @@ export const duelFoeOf = (state: SimState, ent: EntityId): EntityId | null => {
   return d && d.ent === ent ? findAvatar(state) : null;
 };
 
-/** Does this Traveler take a challenge? By regard and temper, and only if they are free. */
+/**
+ * Does this Traveler take a challenge? By regard and temper, and only if they are free. Whoever
+ * stands in the Ninth Bell's yard is there for it (`inYard`).
+ */
 export function acceptsDuel(
   state: SimState,
   slot: number,
   temper: Temper,
   nowMin: number,
+  inYard = false,
 ): boolean {
   if (state.duel || state.party?.members.some((m) => m.slot === slot)) return false;
   const bout = state.pitBouts?.bout;
   if (bout && (bout.a === slot || bout.b === slot)) return false;
   const life = state.travelers[slot];
   if (!life) return false;
-  return regardNow(life, nowMin) >= DUELS.acceptAt[temper];
+  return regardNow(life, nowMin) >= (inYard ? DUELS.yard.acceptAt : DUELS.acceptAt[temper]);
 }
 
 const distPx = (state: SimState, a: EntityId, b: EntityId): number => {

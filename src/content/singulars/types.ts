@@ -80,6 +80,8 @@ export interface SingularCount {
   by: 'day' | 'item' | 'place' | 'spot' | 'turn' | 'none';
   /** Only a run of `n` days (or tide turns) one after another counts. For `day` and `turn`. */
   consecutive?: true;
+  /** All of them inside one in-game day: the next day starts the count again (POW-M9-05 part B). */
+  sameDay?: true;
   /** Also at most one count for each in-game day, whatever `by` is. */
   oncePerDay?: boolean;
 }

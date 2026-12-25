@@ -177,9 +177,12 @@ describe('a field raid', () => {
     expect(raiders.filter((r) => !busy(r)).length).toBeGreaterThan(0);
     if (s.travelers.some((l, i) => l.guild === RAID.firstGuild && crowd.online[i] === 1))
       expect(s.travelers[ev.parties![0]![0]!]!.guild).toBe(RAID.firstGuild);
-    advance(s, RAID.musterMin + 1, 1, undefined, true);
+    // Looked at in the minute they set out: later one may log off, or come back to an evening of their own.
+    for (let m = 0; m <= RAID.musterMin && !ev.walked; m++) advance(s, 1, 1, undefined, true);
     const site = PLACE_LIST.indexOf(ev.site!);
-    expect(raiders.filter((r) => !busy(r)).every((r) => crowd.doing[r]?.place === site)).toBe(true);
+    const out = raiders.filter((r) => !busy(r));
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.every((r) => crowd.doing[r]?.place === site)).toBe(true);
   });
 
   it('has the same parties after a reload mid-raid, at the muster and out at the fight', () => {

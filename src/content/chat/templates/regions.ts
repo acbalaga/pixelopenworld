@@ -2,7 +2,8 @@ import type { ChatTemplate } from '../types';
 import { T } from './helper';
 
 /**
- * Talk about Whisperwood, Ironvale (POW-M8-10 part B) and Sunken Mire (POW-M9-03 part B), as the coast has its own (`sea.ts`): said
+ * Talk about Whisperwood, Ironvale (POW-M8-10 part B), Sunken Mire (POW-M9-03 part B)
+ * and Frostspine (POW-M9-05 part B), as the coast has its own (`sea.ts`): said
  * only while the player is in that region. Every claim matches what the game does, and nothing
  * here touches the hidden layer.
  */
@@ -190,6 +191,65 @@ export const MIRE: readonly ChatTemplate[] = [
     [
       'how do you get into the Stiltwalkers? is it Alchemy?',
       'who runs the hall with no lamp outside? asking for me',
+    ],
+    { when: { archetype: ['Newbie', 'Casual', 'Socializer'] } },
+  ),
+];
+
+export const FROST: readonly ChatTemplate[] = [
+  T('frost.cold.n01', 'complaint', 'state.frost', [
+    'I cannot feel my hands. send a brazier',
+    'got too cold on the pass and everything went slow. never again',
+  ]),
+  T('frost.cold.n02', 'question', 'state.frost', [
+    'how do you stay warm up here? I keep running back to the fire',
+    'what do you wear for the cold? my nice coat is useless',
+  ]),
+  T('frost.cold.n03', 'answer', 'state.frost', [
+    'go from brazier to brazier, and get something with wool in it',
+    'hot food helps, snowfelt helps more. do not stand about in a blizzard',
+  ]),
+  T('frost.blizzard.n01', 'event', 'state.frost', [
+    'if the wind drops and it goes quiet, find a hut. blizzard is coming',
+    'sat out a blizzard in a hut with three strangers. ten out of ten',
+  ]),
+  T(
+    'frost.sled.n01',
+    'banter',
+    'state.frost',
+    [
+      'took the Long White on a sled. hit every rock. going again',
+      'the sled runs are the best thing up here and I will not hear otherwise',
+    ],
+    { when: { archetype: ['Casual', 'Explorer', 'Newbie', 'Grinder'] } },
+  ),
+  T(
+    'frost.climb.n01',
+    'question',
+    'state.frost',
+    [
+      'do you need spikes for the blue ice or just nerve?',
+      'how do people climb the Guides Wall in one go? I run out of breath',
+    ],
+    { when: { archetype: ['Newbie', 'Casual', 'Explorer'] } },
+  ),
+  T(
+    'frost.pike.n01',
+    'lfg',
+    'state.frost',
+    [
+      'anyone for Underwhite? it comes up out of the snow after dark',
+      'need one more for Underwhite tonight, keep moving and you will be fine',
+    ],
+    { when: { archetype: ['Grinder', 'Veteran'], phase: ['dusk', 'night'] } },
+  ),
+  T(
+    'frost.guild.n01',
+    'question',
+    'state.frost',
+    [
+      'does the Summit Club really write your sled times on the wall?',
+      'how do you get into the Ninth Bell? is it all duels?',
     ],
     { when: { archetype: ['Newbie', 'Casual', 'Socializer'] } },
   ),

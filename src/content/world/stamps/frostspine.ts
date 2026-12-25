@@ -181,6 +181,8 @@ function baseCamp(): StampV2 {
   fireAt(b, 21, 17);
   fireAt(b, 1, 12);
   b.place('fixture.workbench', 4, 12);
+  // The Summit Club's post, by its hall's door (POW-M9-05 part B).
+  b.place('fixture.guild_hall_summit', 14, 10);
   each(b, 'tile.sled_rack', [
     [22, 3],
     [20, 3],
@@ -193,6 +195,9 @@ export const BELL_COURT_SIZE = { w: 28, h: 26 } as const;
 export const BELL_COURT_STONE = { x: 6, y: 16 } as const;
 /** Bell Court's gate, on its west side, where the road comes in. */
 export const BELL_COURT_GATE = { lo: 12, hi: 15 } as const;
+
+/** The door of the hall's inner court, in stamp tiles. */
+export const INNER_COURT = { x: 24, y: 8 } as const;
 
 /** Bell Court (section 4): the Ninth Bell's hall on the Ledgewalk, round an open duelling yard. */
 function bellCourt(): StampV2 {
@@ -229,6 +234,14 @@ function bellCourt(): StampV2 {
     [23, 5],
     [25, 5],
   ]);
+  // The Ninth Bell's post, and the inner court behind its hall, shut till the nine bells have been
+  // rung or the player is one of them (POW-M9-05 part B).
+  b.place('fixture.guild_hall_ninth_bell', 19, 10);
+  for (let x = 21; x < w - 1; x++)
+    if (x !== INNER_COURT.x) b.object(x, INNER_COURT.y, 'tile.wall_abbey');
+  for (let y = 2; y < INNER_COURT.y; y++) b.object(21, y, 'tile.wall_abbey_top');
+  b.place('fixture.fs_inner_court_door', INNER_COURT.x, INNER_COURT.y);
+  b.place('fixture.fs_inner_court_chest', 24, 3);
   return b.toStamp('bell_court');
 }
 

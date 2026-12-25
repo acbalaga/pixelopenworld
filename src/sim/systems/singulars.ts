@@ -255,6 +255,11 @@ function counts(state: SimState, step: SingularStep, p: SingularProgress, s: See
   if (!c) return true;
   const day = dayIndex(state.worldTick);
   const list = (p.counters[step.id] ??= []);
+  if (c.sameDay) {
+    const on = (p.counters[`${step.id}#on`] ??= []);
+    if (on[0] !== String(day)) list.length = 0;
+    on[0] = String(day);
+  }
   if (c.oncePerDay) {
     const days = (p.counters[`${step.id}#day`] ??= []);
     if (days.includes(String(day))) return list.length >= c.n;

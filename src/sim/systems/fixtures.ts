@@ -93,6 +93,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     h: size,
     solid:
       def.hidden !== true &&
+      def.present === undefined &&
       def.arenaDoor !== true &&
       def.cageAtStart !== true &&
       !(def.type === 'decor' && !def.size),

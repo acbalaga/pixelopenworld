@@ -1,4 +1,6 @@
 import { MOVEMENT as M } from '../../content/balance/movement';
+import { FIXTURES } from '../../content/world/fixtures';
+import { isPresent } from '../fixturePresent';
 import { entityFlooded } from '../tide';
 import { dirStep, SUBPX } from '../kernel/fixed';
 import { getComp, query, type EntityId } from '../kernel/entities';
@@ -27,6 +29,9 @@ export function contextTarget(state: SimState, who: EntityId): EntityId | null {
     if (id === who) continue;
     // A fixture on a flooded tile is hidden and cannot be used (POW-M8-04 part C).
     if (entityFlooded(state, id)) continue;
+    // Nor one that is not there for this avatar just now (POW-M9-05 part B).
+    const def = FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? ''];
+    if (def?.present && !isPresent(state, who, def)) continue;
     const q = getComp(state.entities, id, 'pos');
     if (!q) continue;
     const dx = q.x - p.x;

@@ -20,6 +20,7 @@ export const FROST = {
     /** Points a second each worn piece keeps off. A full set covers the lower slopes on a clear day. */
     worn: {
       'item.hood_snowfelt': 3,
+      'item.guest_scarf': 2,
       'item.robe_snowfelt': 5,
       'item.skirt_snowfelt': 3,
       'item.cap_rime': 2,
@@ -110,5 +111,10 @@ export const FROST = {
     minutes: 5,
     /** The bell rings this long before: one in-game hour. */
     warnMinutes: 2,
+    /** The tenth bell, in the bag, rings this long before it. */
+    charmMinutes: 6,
   },
 } as const;
+
+/** The Summit Club's wall of times: a clean ride's ticks a row and to get going, and the members' spread over it. */
+export const SUMMIT_WALL = { ticksPerRow: 3.2, pushOff: 27, best: 1.03, spread: 0.6 } as const;

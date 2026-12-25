@@ -30,8 +30,10 @@ import { hold, stagedSeeds, topPoints, type Cast } from '../support/stage';
 // POW-M8-10 part B moved the Travelers of Whisperwood, Saltreach and Ironvale home, so Hearthford
 // keeps about two thirds of the crowd and these scenes come a little less often: the dance-off on 6
 // of 10 seeds (was 8), the ghost story and the dummy on 7. POW-M9-03 part B moved Sunken Mire's
-// home too: the ghost story comes on 6 and the dummy on 5.
-const RATE = { seeds: 10, wish: 8, dance: 6, ghost: 6, dummy: 5 } as const;
+// home too: the ghost story comes on 6 and the dummy on 5. POW-M9-05 part B moved Frostspine's: with the
+// camps and the two scenes' odds raised to match, the dance-off and the ghost story come on about half
+// of 30 seeds, and on 4 and 5 of these ten.
+const RATE = { seeds: 10, wish: 8, dance: 4, ghost: 5, dummy: 5 } as const;
 
 const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const DAY0 = (MON + 2) * 86_400_000;

@@ -12,6 +12,7 @@ export const REQUEST_BALANCE = {
     'board.mossgate': 'whisperwood',
     'board.port_brine': 'saltreach',
     'board.stiltwater': 'sunken_mire',
+    'board.highhearth': 'frostspine',
   } as Readonly<Record<string, string>>,
   /** Requests posted at each board at dawn. */
   boardSize: 3,

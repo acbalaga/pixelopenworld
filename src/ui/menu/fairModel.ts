@@ -10,7 +10,7 @@ import { DISHES } from '../../content/items/dishes';
 import { ITEMS } from '../../content/items';
 import { FESTIVAL_STRINGS as S } from '../../content/strings/festivals';
 import { ITEM_STRINGS } from '../../content/strings/items';
-import { fairNow, tokensFor } from '../../sim/festival';
+import { fairNow, POT_DISHES, tokensFor } from '../../sim/festival';
 import { nextFestival } from '../../sim/fairDay';
 import { instrumentOf, whyNotPlay } from '../../sim/performance';
 import { getComp } from '../../sim/kernel/entities';
@@ -90,7 +90,7 @@ export function fairView(state: SimState, who: number): FairView {
   if (!show) return { show, on, tokens: 0, ribbons: [], contests: [], goods: [], next };
   const inv = getComp(state.entities, who, 'inventory');
   const slots = inv?.slots ?? [];
-  const best = (set: Set<string>): { slot: number; item: string; q: number }[] => {
+  const best = (set: ReadonlySet<string>): { slot: number; item: string; q: number }[] => {
     const seen = new Set<string>();
     const out: { slot: number; item: string; q: number }[] = [];
     slots.forEach((s, slot) => {
@@ -108,12 +108,14 @@ export function fairView(state: SimState, who: number): FairView {
     if (e && e.place > 0) status = fill(S.status.done, { n: e.place, tokens: tokensFor(e.place) });
     else if (e)
       status =
-        (c === 'race' || c === 'boatRace') && state.fairRun ? S.status.running : S.status.entered;
+        (state.fairRun?.contest ?? 'race') === c && state.fairRun
+          ? S.status.running
+          : S.status.entered;
     if (!on) status = S.status.closed;
     const options: EntryOption[] = [];
     if (on && !e) {
-      if (c === 'cooking' || c === 'crop')
-        for (const o of best(c === 'cooking' ? dishes : crops))
+      if (c === 'cooking' || c === 'crop' || c === 'soup')
+        for (const o of best(c === 'cooking' ? dishes : c === 'soup' ? POT_DISHES : crops))
           options.push({
             label: fill(T.enter, { item: itemName(o.item) }),
             command: { type: 'fair', op: 'enter', contest: c, slot: o.slot },
@@ -220,6 +222,11 @@ export function fairToast(state: SimState, e: SimEvent, who: number): string | n
         if (e.step === 'go') return L.boatGo;
         if (e.step === 'corner') return fill(L.boatBuoy, { n: e.n });
         if (e.step === 'done') return fill(L.boatDone, { s: Math.round(e.n / 30) });
+      }
+      if (fairNow(state)?.fest.contests.includes('lanterns')) {
+        if (e.step === 'go') return L.lanternGo;
+        if (e.step === 'corner') return fill(L.lanternCorner, { n: e.n });
+        if (e.step === 'done') return fill(L.lanternDone, { s: Math.round(e.n / 30) });
       }
       if (e.step === 'go') return L.raceGo;
       if (e.step === 'corner') return fill(L.raceCorner, { n: e.n });

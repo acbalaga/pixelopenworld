@@ -22,6 +22,23 @@ import {
   HIGHHEARTH_SIZE,
   HIGHHEARTH_STONE,
 } from '../../stamps/highhearth';
+import {
+  BLUE_STAIR_BUILT,
+  PILGRIMS_WAY_BUILT,
+  THOUSAND_STEPS_BUILT,
+  UNDERSNOW_BUILT,
+} from '../../dungeons/frostspine';
+import { FS_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
+import { FS_REQUEST_SITES } from '../../../pois/frostspineRequestSites';
+import {
+  FS_CARVER_YARD_AT,
+  FS_ICE_ROOM_AT,
+  FS_PUZZLE_SITES,
+} from '../../../pois/frostspineSecrets';
+import { FS_SINGULAR_SITES } from '../../../pois/frostspineSingularSites';
+import { FS_TRIAL_SITES } from '../../../pois/frostspineTrialSites';
+import { FROSTSPINE_POIS } from '../../../regions/frostspine/pois/pois';
+import { FS_REGION_SECRETS } from '../../../regions/frostspine/pois/secrets';
 import type { District, Placement, RegionSpec, SpawnZone, TilePoint } from '../types';
 import { FROSTSPINE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
@@ -322,6 +339,32 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
   y: o.y,
 });
 
+/** The dungeons' fragment markers: a quiet corner of a far room in each. */
+const DUNGEON_FRAGMENTS: readonly Placement[] = [
+  { kind: fragmentMarker('fs_f09'), ...BLUE_STAIR_BUILT.regionTile('b6', { x: 5, y: 5 }) },
+  { kind: fragmentMarker('fs_f10'), ...UNDERSNOW_BUILT.regionTile('u7', { x: 9, y: 6 }) },
+  { kind: fragmentMarker('fs_f11'), ...THOUSAND_STEPS_BUILT.regionTile('t6', { x: 4, y: 3 }) },
+  { kind: fragmentMarker('fs_f12'), ...PILGRIMS_WAY_BUILT.regionTile('p8', { x: 4, y: 3 }) },
+];
+
+/** Where the working day finds each person (their place's slot; a test holds the two together). */
+const PEOPLE_AT: readonly Placement[] = [
+  { kind: 'npc.ursel', x: 210, y: 203 }, // highhearth.hearth_court
+  { kind: 'npc.eirik', x: 175, y: 305 }, // base_camp.flagpole
+  { kind: 'npc.sunniva', x: 172, y: 300 }, // base_camp.hall
+  { kind: 'npc.bram', x: 338, y: 178 }, // bell_court.yard
+  { kind: 'npc.kasper', x: 340, y: 180 }, // bell_court.yard
+  { kind: 'npc.ingrid', x: 342, y: 178 }, // bell_court.yard
+  { kind: 'npc.oswin', x: 207, y: 188 }, // highhearth.cloister_walk
+  { kind: 'npc.yrsa', x: 182, y: 178 }, // highhearth.bell_tower
+  { kind: 'npc.nils', x: 176, y: 226 }, // highhearth.pilgrim_market
+  { kind: 'npc.dorte', x: 121, y: 334 }, // snowline.pens
+  { kind: 'npc.magnus', x: 244, y: 232 }, // highhearth.guesthouse
+  { kind: 'npc.astrid', x: 218, y: 183 }, // highhearth.smithy
+  { kind: 'npc.jonas', x: 229, y: 183 }, // highhearth.sled_shop
+  { kind: 'npc.signe', x: 195, y: 229 }, // highhearth.signe_counter
+];
+
 const placements: Placement[] = [
   // The ways to the other regions.
   ...crossingsIn('frostspine'),
@@ -362,6 +405,27 @@ const placements: Placement[] = [
   ...Object.values(FS_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
   // The dungeons (POW-M9-05 part A): their rooms in the rock, and their mouths and back doors.
   ...FROSTSPINE_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
+  // Its people, each where the working day finds them (POW-M9-05 part B).
+  ...PEOPLE_AT,
+  // Its places of interest, and the sealed shaft in the crags (section 13).
+  ...FROSTSPINE_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
+  stamp('fs_sealed_shaft', { x: 75, y: 67 }),
+  // The places its requests, quest lines, Trials and hidden quests send people to.
+  ...[...FS_REQUEST_SITES, ...FS_TRIAL_SITES, ...FS_SINGULAR_SITES].map((v) => ({ ...v })),
+  // Its secrets in the open: a chest each, and what wakes it.
+  stamp('fs_poi_falls', { x: 116, y: 104 }),
+  stamp('fs_poi_carver_yard', FS_CARVER_YARD_AT),
+  stamp('fs_poi_ice_room', FS_ICE_ROOM_AT),
+  ...FS_PUZZLE_SITES.map((v) => ({ ...v })),
+  ...FS_REGION_SECRETS.flatMap((s) => [
+    { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
+    ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
+  ]),
+  // Story slots: empty markers (their content arrives in M10).
+  ...FS_FRAGMENT_SLOTS.flatMap((f) =>
+    f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
+  ),
+  ...DUNGEON_FRAGMENTS,
 ];
 
 /** The four dungeons' return secrets, each held by its own rooms (section 8). */
@@ -506,7 +570,10 @@ export const FROSTSPINE: RegionSpec = {
   arrivals: Object.entries(FROSTSPINE_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['frostspine'] ?? [],
-  secrets: DUNGEON_SECRETS,
-  pois: [],
+  secrets: [
+    ...DUNGEON_SECRETS,
+    ...FS_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
+  pois: FROSTSPINE_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   pendingDiscoverables: FROSTSPINE_PENDING_DISCOVERABLES,
 };

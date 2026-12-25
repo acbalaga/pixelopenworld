@@ -226,6 +226,7 @@ const LIST: readonly RecipeDef[] = [
   ),
   make('woodworking', BENCH, 5, 'item.bog_oak_plank', [['item.bog_oak_log', 2]], 'start', 2),
   make('woodworking', BENCH, 6, 'item.cloud_pine_plank', [['item.cloud_pine_log', 2]], 'start', 2),
+  make('woodworking', BENCH, 6, 'item.pine_carving', [['item.cloud_pine_plank']], 'start'),
   make(
     'tailoring',
     LOOM,

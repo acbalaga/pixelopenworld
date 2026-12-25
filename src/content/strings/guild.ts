@@ -19,6 +19,12 @@ export const GUILD_STRINGS = {
   goalClear: 'Bring down {qty} {creature}',
   /** The Stiltwalkers' night post: `{place}` is the door the next one goes to. */
   goalPost: 'Leave {qty} {item} on doorsteps after dark, unseen. Next: {place}',
+  /** The Summit Club's and the Ninth Bell's duties (POW-M9-05 part B). */
+  goalRun: 'Ride a sled run to its foot {qty} times',
+  goalDuel: 'Win {qty} duels',
+  wall: 'The wall of times',
+  wallRow: '{who}: {s} seconds',
+  wallYou: 'You',
   progress: '{n} of {qty}',
   pay: 'Pays {coin} coin',
   stash: 'Stash',

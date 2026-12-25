@@ -34,6 +34,7 @@ import {
   spotsOfFlag,
   type RequestSpot,
 } from '../../content/world/requestSpots';
+import { runMid, SLED_RUNS } from '../../content/world/sledRuns';
 import { countItem } from '../../sim/items';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { placeOf } from '../../sim/people';
@@ -459,6 +460,18 @@ function flagGoal(state: SimState, who: EntityId, flag: string, ctx: MapContext)
   return holdingGoal(ctx.region, flag);
 }
 
+/** The top of a sled run: the one asked for, or the nearest. */
+function runGoal(ctx: MapContext, from: { x: number; y: number }, run?: string): Found | null {
+  const tops = SLED_RUNS.filter((r) => !run || r.id === run).map((r) => ({
+    region: r.region,
+    goal: { placeId: `run.${r.id}`, name: r.name, x: r.x + runMid(r, 0), y: r.y + 1 },
+  }));
+  const here = tops.filter((t) => t.region === ctx.region).map((t) => t.goal);
+  if (here.length === 0) return tops[0] ? { region: regionName(tops[0].region) } : null;
+  const far = (g: { x: number; y: number }): number => Math.hypot(g.x - from.x, g.y - from.y);
+  return at(here.reduce((a, b) => (far(b) < far(a) ? b : a)));
+}
+
 /** The objective of a step, with what is known of it: nothing but the state and the content. */
 export function stepGoal(
   state: SimState,
@@ -532,6 +545,10 @@ export function stepGoal(
       return spotGoal(o.room, ctx);
     case 'carry':
       return spotGoal(o.place, ctx);
+    case 'duel':
+      return o.at ? spotGoal(o.at, ctx) : { anywhere: 'here' };
+    case 'sledRun':
+      return runGoal(ctx, from, o.run);
     case 'perform':
       if (o.at) return spotGoal(o.at, ctx);
       if (o.action === 'haggle' || o.action === 'fillOrder') return shopGoal(state, ctx, from);

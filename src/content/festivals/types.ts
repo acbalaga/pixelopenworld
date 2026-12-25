@@ -12,6 +12,8 @@ export interface FestivalDef {
   day: number;
   /** The hub it is held in, as a place id. */
   hub: string;
+  /** The region the hub is in: regions share tile coordinates, so a place alone is not enough. */
+  region: string | null;
   baked: boolean;
   /** Text key prefix in `strings/festivals.ts`. */
   name: string;

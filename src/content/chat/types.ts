@@ -63,6 +63,8 @@ export const TRIGGERS = [
   'state.forge',
   /** Sunken Mire (POW-M9-03 part B): the same. */
   'state.mire',
+  /** Frostspine (POW-M9-05 part B): the same. */
+  'state.frost',
   'state.answer',
   /** A generic nod to a public deed of the player. */
   'playerDeed',

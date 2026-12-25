@@ -1,7 +1,7 @@
 import { findShop } from '../../content/registry';
 import { currentRegion } from '../region';
 import { placeIfLoaded, placeRegion } from './regions';
-import { fairOnAt } from '../fairDay';
+import { fairOnAt, winterOnAt } from '../fairDay';
 import { WEAPONS } from '../../content/combat/attacks';
 import {
   ABSTRACT_TICKS,
@@ -671,7 +671,7 @@ function noteDoing(state: SimState, crowd: Crowd, ent: TravelerEnt, d: Doing | n
   // On fair day the square dances more (POW-M6-10).
   const chance =
     (BEHAVIOR.danceChance[phaseName(state)] ?? 0) +
-    (fairOnAt(state.worldTick) ? BEHAVIOR.festivalDanceBoost : 0);
+    (fairOnAt(state.worldTick) || winterOnAt(state.worldTick) ? BEHAVIOR.festivalDanceBoost : 0);
   ent.dancing = hash01(crowd.seed, ent.slot, 11, state.tick >> 6) < chance;
 }
 

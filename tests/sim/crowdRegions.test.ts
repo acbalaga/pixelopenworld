@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   DAWNMEADOW_PACK,
+  FROST_PACK,
   IRONVALE_PACK,
   MIRE_PACK,
   SALTREACH_PACK,
@@ -22,7 +23,7 @@ import { standPx } from '../../src/sim/travelers/entities';
 import { campKept, homeRegion, regionOn } from '../../src/sim/travelers/regions';
 
 /**
- * The crowd across five regions (POW-M8-10 part B, POW-M9-03 part B). Travelers live in their home regions, a few
+ * The crowd across six regions (POW-M8-10 part B, POW-M9-03 part B, POW-M9-05 part B). Travelers live in their home regions, a few
  * travel, and the crowd of a region the player is not in runs from the region index alone: with only
  * the player's region's pack registered, any reach into another region's pack throws.
  */
@@ -34,6 +35,7 @@ const PACKS: Readonly<Record<string, RegionPack>> = {
   saltreach: SALTREACH_PACK,
   ironvale: IRONVALE_PACK,
   sunken_mire: MIRE_PACK,
+  frostspine: FROST_PACK,
 };
 const REGIONS = Object.keys(PACKS);
 
@@ -71,7 +73,7 @@ function evening(s: SimState, minutes: number): Map<string, number> {
   return new Map([...seen].map(([r, slots]) => [r, slots.size]));
 }
 
-describe('the crowd across five regions', () => {
+describe('the crowd across six regions', () => {
   afterEach(() => {
     resetRegistry();
     registerBootPacks();
@@ -95,7 +97,7 @@ describe('the crowd across five regions', () => {
     for (const t of ids) homes.set(homeRegion(t), (homes.get(homeRegion(t)) ?? 0) + 1);
     for (const r of REGIONS) expect(homes.get(r) ?? 0, r).toBeGreaterThan(10);
     // Dawnmeadow keeps its own and everyone whose home is not built yet (D25).
-    expect(homes.get('dawnmeadow')!).toBeGreaterThan(ids.length / 2);
+    expect(homes.get('dawnmeadow')!).toBeGreaterThan(ids.length / 3);
     for (const t of ids) {
       const days = Array.from({ length: 30 }, (_, d) => regionOn(5, t, 19_000 + d));
       const away = days.filter((r) => r !== homeRegion(t)).length;
@@ -109,6 +111,8 @@ describe('the crowd across five regions', () => {
     for (const [region, keeper] of [
       ['saltreach', 'RiverStone'],
       ['ironvale', 'Marrow'],
+      ['sunken_mire', 'quietcat'],
+      ['frostspine', 'NoScopeNed'],
     ] as const) {
       const s = alone(region, 5, 0);
       const crowd = crowdOf(s);

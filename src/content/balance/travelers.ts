@@ -728,16 +728,17 @@ export const CAMP = {
   noWeather: ['rain', 'storm'] as readonly string[],
   /** The most Travelers bound for or at one camp, so it never drains the square of its crowd. */
   max: 5,
+  // Raised by about a fifth in POW-M9-05 part B, when Frostspine's Travelers moved home.
   chance: {
     Grinder: 0.05,
-    Explorer: 0.45,
-    Socializer: 0.2,
+    Explorer: 0.55,
+    Socializer: 0.3,
     Crafter: 0.05,
     Trader: 0.05,
-    Roleplayer: 0.45,
+    Roleplayer: 0.55,
     Completionist: 0.1,
-    Casual: 0.5,
-    Newbie: 0.2,
+    Casual: 0.6,
+    Newbie: 0.3,
     Veteran: 0.1,
   } as Record<Archetype, number>,
 } as const;
@@ -987,6 +988,48 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     inn: 'stiltwater.inn',
     halls: { 11: 'halfway.hall' },
   },
+  // Frostspine (POW-M9-05 part B).
+  frostspine: {
+    tier: 6,
+    gather: {
+      'skill.foraging': 'snowline.fire',
+      'skill.mining': 'glacier.front',
+      'skill.logging': 'base_camp.flagpole',
+      'skill.fishing': 'highhearth.guesthouse',
+    },
+    station: {
+      'fixture.anvil': 'highhearth.smithy',
+      'fixture.workbench': 'highhearth.sled_shop',
+      'fixture.loom': 'highhearth.tailor',
+      'fixture.alchemy_table': 'highhearth.apothecary',
+      'fixture.tinker_bench': 'highhearth.tinker',
+      'fixture.rune_stone': 'highhearth.rune_house',
+      camp_pot: 'highhearth.guesthouse',
+      'fixture.oven': 'highhearth.guesthouse',
+    },
+    fight: [
+      { place: 'snowline.pens', creature: 'creature.rime_wolf' },
+      { place: 'snowline.fire', creature: 'creature.frost_fox' },
+      { place: 'base_camp.flagpole', creature: 'creature.snow_ape' },
+      { place: 'glacier.front', creature: 'creature.glacier_crab' },
+      { place: 'glacier.front', creature: 'creature.ice_sprite' },
+      { place: 'bell_court.yard', creature: 'creature.rimehorn' },
+      { place: 'pass.gate', creature: 'creature.frozen_pilgrim' },
+    ],
+    social: [
+      ['highhearth.hearth_court', 5],
+      ['highhearth.guesthouse', 4],
+      ['highhearth.pilgrim_market', 2],
+    ],
+    trade: 'highhearth.signe_counter',
+    square: 'highhearth.hearth_court',
+    shelter: [
+      ['highhearth.guesthouse', 6],
+      ['highhearth.signe_counter', 1],
+    ],
+    inn: 'highhearth.guesthouse',
+    halls: { 9: 'bell_court.hall', 12: 'base_camp.hall' },
+  },
 };
 
 /**
@@ -999,6 +1042,7 @@ export const HOME_REGIONS: Readonly<Record<number, string>> = {
   3: 'saltreach',
   4: 'ironvale',
   5: 'sunken_mire',
+  6: 'frostspine',
 };
 
 /**
@@ -1013,6 +1057,7 @@ export const LOST_CAMPS: Readonly<
   // region, who spends most of an idle or social stretch there and never roams.
   saltreach: { handle: 'RiverStone', place: 'saltreach.lost_camp', chance: 0.6 },
   sunken_mire: { handle: 'quietcat', place: 'sunken_mire.lost_camp', chance: 0.6 },
+  frostspine: { handle: 'NoScopeNed', place: 'frostspine.lost_camp', chance: 0.6 },
   ironvale: { handle: 'Marrow', place: 'ironvale.lost_camp', chance: 0.6 },
 };
 

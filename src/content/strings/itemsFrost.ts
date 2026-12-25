@@ -42,6 +42,40 @@ const FROST: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'The Winter King',
     'A white char with a crown of ice on its brow, older than the hole you pulled it through. He comes up once, when nobody sensible is fishing.',
   ],
+  // POW-M9-05 part B.
+  'item.box_trap': [
+    'Box Trap',
+    'A box with one door and a bit of ham in it. It hurts nothing but pride.',
+  ],
+  'item.hut_stores': [
+    'Hut Stores',
+    'Bread, a blanket, dry wood and a candle, packed by somebody who has needed them.',
+  ],
+  'item.route_flag': [
+    'Route Flag',
+    'Red, so that it shows in any weather. Sunniva has written a number on it.',
+  ],
+  'item.name_page': [
+    'Page of Names',
+    'Four names in your own hand, and one of them underlined by Nils.',
+  ],
+  'item.name_paint': ['Pot of Blue', 'The good blue. There is just enough in it for one name.'],
+  'item.pine_carving': [
+    'Carved Ram',
+    'Cloud pine, no bigger than a thumb. It looks as if it is about to disagree.',
+  ],
+  'item.tenth_bell': [
+    'The Tenth Bell',
+    'A bell of clear ice that does not melt. It rings by itself, some hours before a blizzard.',
+  ],
+  'item.carrot_hat': [
+    'Carrot-Nose Hat',
+    'White felt with a carrot on the front. You did not make it, and nobody is admitting to it.',
+  ],
+  'item.guest_scarf': [
+    'Red Scarf',
+    'Knitted by somebody who had to guess your size. It keeps a little of the cold off.',
+  ],
 };
 
 export const ITEM_FROST_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(

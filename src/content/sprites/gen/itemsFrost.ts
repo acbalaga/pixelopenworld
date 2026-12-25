@@ -287,4 +287,74 @@ export const FROST_ICONS: readonly SpriteDef[] = [
       [6, 8],
     ]);
   }),
+  // POW-M9-05 part B: what the requests hand over, a carving, and the hidden quests' rewards.
+  icon('box_trap', (im) => {
+    im.rect(0, 5, 11, 10, WOOD[1]);
+    im.rect(0, 5, 11, 5, WOOD[3]);
+    for (const x of [2, 5, 8]) im.rect(x, 6, x, 10, METAL[2]);
+    im.rect(1, 2, 3, 4, WOOD[2]);
+    im.set(10, 8, FIRE[1]);
+  }),
+  icon('hut_stores', (im) => {
+    im.rect(1, 3, 10, 11, WOOD[1]);
+    im.rect(1, 3, 10, 5, WOOD[2]);
+    im.rect(3, 0, 8, 2, GOLD[2]);
+    im.rect(3, 0, 8, 0, GOLD[3]);
+    im.rect(5, 6, 6, 8, METAL[3]);
+    im.rect(0, 6, 0, 10, WATER[1]);
+    im.rect(11, 6, 11, 10, WATER[1]);
+  }),
+  icon('route_flag', (im) => {
+    line(im, 3, 11, 3, 0, WOOD[2]);
+    im.rect(4, 0, 10, 2, FIRE[2]);
+    im.rect(4, 3, 8, 4, FIRE[1]);
+    im.set(3, 0, GOLD[3]);
+  }),
+  icon('name_page', (im) => {
+    im.rect(2, 0, 9, 11, 31);
+    im.rect(8, 0, 9, 1, METAL[2]);
+    for (const y of [3, 5, 7, 9]) im.rect(3, y, y === 7 ? 6 : 8, y, DEEP[1]);
+  }),
+  icon('name_paint', (im) => {
+    im.rect(2, 4, 9, 11, METAL[1]);
+    im.rect(2, 4, 3, 11, METAL[2]);
+    im.rect(3, 3, 8, 4, WATER[2]);
+    im.rect(5, 5, 6, 8, WATER[1]);
+    line(im, 7, 3, 10, 0, WOOD[2]);
+  }),
+  icon('pine_carving', (im) => {
+    // A ram, no bigger than a thumb.
+    im.rect(2, 5, 9, 8, WOOD[2]);
+    im.rect(2, 5, 9, 5, WOOD[3]);
+    im.rect(0, 2, 3, 6, WOOD[2]);
+    im.rect(3, 1, 5, 2, WOOD[1]);
+    im.rect(5, 2, 5, 4, WOOD[1]);
+    im.set(1, 4, 0);
+    im.rect(3, 9, 3, 11, WOOD[1]);
+    im.rect(8, 9, 8, 11, WOOD[1]);
+  }),
+  icon('tenth_bell', (im) => {
+    im.rect(5, 0, 6, 1, METAL[2]);
+    im.rect(4, 2, 7, 4, WATER[3]);
+    im.rect(3, 5, 8, 8, WATER[2]);
+    im.rect(2, 9, 9, 9, WATER[3]);
+    im.rect(5, 10, 6, 11, GOLD[2]);
+    im.set(4, 5, 31);
+  }),
+  icon('carrot_hat', (im) => {
+    im.rect(1, 9, 10, 10, METAL[3]);
+    im.rect(3, 4, 8, 9, 31);
+    im.rect(3, 8, 8, 8, FIRE[1]);
+    im.rect(8, 5, 11, 6, FIRE[2]);
+    im.set(5, 5, 0);
+    im.set(7, 4, 0);
+  }),
+  icon('guest_scarf', (im) => {
+    im.rect(1, 2, 10, 4, FIRE[1]);
+    im.rect(1, 2, 10, 2, FIRE[2]);
+    im.rect(2, 5, 4, 10, FIRE[1]);
+    im.rect(6, 5, 8, 8, FIRE[0]);
+    for (const x of [2, 4]) im.set(x, 11, GOLD[3]);
+    im.rect(2, 7, 4, 7, GOLD[2]);
+  }),
 ];
