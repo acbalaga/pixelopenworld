@@ -213,6 +213,14 @@ Return secret: the first pilgrim's cell, reached only from the old rope line.
 | 11  | The Quiet Cell    | Summit slopes    | One room, one hour, no movement                      |
 | 12  | Beacon Stair      | The White        | Carry fire to the top of the frozen beacon           |
 
+### As built (POW-M9-05 part A)
+
+The rooms, signs and ways without a fight follow the plan above. Nobody teaches the night song yet: Yrsa arrives in part B, and until then it can only be read off the wall of the first pilgrim's cell. The far door at the end of the Pilgrims' Way stays shut until the Crown is built.
+
+Fights were tuned with the fight simulator at tier 6 par: the Shardback has 4,000 Health, the Hearthless 4,400, the Ram King 5,200 and the Whitemane 9,600. The simulator only trades blows. It knows nothing of the braziers that melt the Shardback's pieces, the hearths, the pillars or the ledge, so face-on losses there (Heavy and Ember above all) are a prompt to use the room, to be judged at gate G10.
+
+The save format is unchanged. Lit hearths and bowls, lamps, thrown levers and opened ways stay as they were left. A load puts out a carried flame and begins the Vigil's night again.
+
 ### Field boss
 
 **Underwhite** swims under the snowfields like a pike in a pond. You see only the ridge it pushes up. Two phases: it strikes from below, then it breaches in long leaps. It can be calmed with Taming 50 and a frozen fish, laid down while you stand still.

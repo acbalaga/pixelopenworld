@@ -238,7 +238,7 @@ function highhearth(): StampV2 {
   // The cellar hatch (`dungeons/frostspineMinis`), its lid propped behind it.
   b.object(82, 76, 'tile.crate');
   b.place('fixture.mailbox', 87, 78);
-  fireAt(b, 82, 78);
+  fireAt(b, 80, 79);
   fireAt(b, 71, 68);
 
   // The pilgrim market, south-west: Signe's counter, two day stalls' pitches, the terminal.

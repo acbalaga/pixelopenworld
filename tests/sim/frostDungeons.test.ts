@@ -23,6 +23,7 @@ import { hitFixtures } from '../../src/sim/systems/dungeon';
 import { frostRoomsSystem } from '../../src/sim/systems/frostRooms';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import type { SimEvent } from '../../src/sim/kernel/events';
+import { deserializeState, serializeState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { blocks } from '../../src/sim/systems/collision';
 import { dayPhase } from '../../src/sim/time';
@@ -344,6 +345,22 @@ describe('the four bosses', () => {
     expect(ev.some((e) => e.type === 'shattered' && e.step === 'melted')).toBe(true);
     expect(hp(b, id)).toBe(was);
     expect(getComp(b.s.entities, id, 'fighter')!.state).toBe('stagger');
+  });
+
+  it('a load in the middle of it all leaves the bear whole again and nobody carrying a flame', () => {
+    const b = at(BLUE_STAIR_BUILT, 'b5', 13, 14);
+    const id = broken(b);
+    b.s.flame = b.me;
+    const text = serializeState(b.s);
+    const s = deserializeState(text, b.s.world);
+    expect(serializeState(s)).toBe(text);
+    expect(s.flame).toBeUndefined();
+    s.worldTick = b.s.worldTick;
+    s.region = b.s.region!;
+    (b as { s: typeof s }).s = s;
+    run(b, SHARDBACK_BOSS.phases[1]!.shatter!.ticks + 5);
+    expect(inPieces(b.s, id)).toBe(false);
+    expect(hp(b, id)).toBeGreaterThan(0);
   });
 
   it('the Shardback sleeps by nine lamps, for Survival 50', () => {

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "frostspine",
-  "hash": "999e360a21a644ed",
+  "hash": "92a69fd67ac8b90e",
   "seed": 20260604,
   "chunks": {
     "w": 12,
@@ -666,7 +666,7 @@
       "file": "chunk-7-7.bin",
       "cx": 7,
       "cy": 7,
-      "hash": "d8aa902825c48e91"
+      "hash": "b4179c45035cc879"
     },
     {
       "file": "chunk-8-7.bin",
@@ -996,7 +996,7 @@
       "file": "chunk-2-12.bin",
       "cx": 2,
       "cy": 12,
-      "hash": "92c182a2d24badf9"
+      "hash": "2f4811b2b3a450dc"
     },
     {
       "file": "chunk-3-12.bin",
@@ -1206,7 +1206,7 @@
       "file": "chunk-1-15.bin",
       "cx": 1,
       "cy": 15,
-      "hash": "49aa0fa62013783c"
+      "hash": "013c3822bbc4b96b"
     },
     {
       "file": "chunk-2-15.bin",
@@ -1302,7 +1302,7 @@
       "file": "chunk-5-16.bin",
       "cx": 5,
       "cy": 16,
-      "hash": "e60fe1ed89add6cf"
+      "hash": "c17bbf6820f0efdf"
     },
     {
       "file": "chunk-6-16.bin",
@@ -1314,7 +1314,7 @@
       "file": "chunk-7-16.bin",
       "cx": 7,
       "cy": 16,
-      "hash": "e73a82516adfb4f0"
+      "hash": "696985240eab61d0"
     },
     {
       "file": "chunk-8-16.bin",

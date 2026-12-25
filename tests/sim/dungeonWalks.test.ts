@@ -984,7 +984,7 @@ export const WALKS: Readonly<Record<string, readonly string[]>> = {
     'go h1',
     'go out',
   ],
-  fm6: ['shut A', 'step 6,6', 'wait 460', 'go b2', 'use fm6_chest', 'go b1', 'go out'],
+  fm6: ['shut A', 'step 6,7', 'wait 460', 'go b2', 'use fm6_chest', 'go b1', 'go out'],
   fm7: [
     'shut A',
     'push fm7_stone_a n 3',

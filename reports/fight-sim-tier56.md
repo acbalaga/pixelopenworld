@@ -341,7 +341,7 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 
 Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the region's par, warm the whole time.
 
-**At tier 6 par:** 138 of 152 cells inside the target band (0.75 s of give). The avatar fell in 37 of 1520 fights.
+**At tier 6 par:** 146 of 160 cells inside the target band (0.75 s of give). The avatar fell in 37 of 1600 fights.
 
 | Build | Creature | Target s | Tier 6 | Band |
 | --- | --- | --- | --- | --- |
@@ -364,6 +364,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Blades (sword) | Cold Candle (common) | 4 to 8 | 3.7 (0/10) | ok |
 | Blades (sword) | Drop Icicle (critter) | 1 to 4 | 1.6 (0/10) | ok |
 | Blades (sword) | Underwhite (miniboss) | 60 to 90 | 67.3 (0/10) | ok |
+| Blades (sword) | Shard (critter) | 1 to 4 | 2.2 (0/10) | ok |
 | Polearms (spear) | Woolback (common) | 4 to 8 | 4.1 (0/10) | ok |
 | Polearms (spear) | Snow Hare (critter) | 1 to 4 | 1.9 (0/10) | ok |
 | Polearms (spear) | Snow Grouse (critter) | 1 to 4 | 1.5 (0/10) | ok |
@@ -383,6 +384,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Polearms (spear) | Cold Candle (common) | 4 to 8 | 3.9 (0/10) | ok |
 | Polearms (spear) | Drop Icicle (critter) | 1 to 4 | 2.2 (0/10) | ok |
 | Polearms (spear) | Underwhite (miniboss) | 60 to 90 | 50.8 (0/10) | out |
+| Polearms (spear) | Shard (critter) | 1 to 4 | 1.5 (0/10) | ok |
 | Heavy Arms (maul) | Woolback (common) | 4 to 8 | 7.5 (0/10) | ok |
 | Heavy Arms (maul) | Snow Hare (critter) | 1 to 4 | 2.4 (0/10) | ok |
 | Heavy Arms (maul) | Snow Grouse (critter) | 1 to 4 | 1.3 (0/10) | ok |
@@ -402,6 +404,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Heavy Arms (maul) | Cold Candle (common) | 4 to 8 | 5.0 (0/10) | ok |
 | Heavy Arms (maul) | Drop Icicle (critter) | 1 to 4 | 3.3 (0/10) | ok |
 | Heavy Arms (maul) | Underwhite (miniboss) | 60 to 90 | 102.6 (6/10) | out |
+| Heavy Arms (maul) | Shard (critter) | 1 to 4 | 2.9 (0/10) | ok |
 | Archery (bow) | Woolback (common) | 4 to 8 | 4.5 (0/10) | ok |
 | Archery (bow) | Snow Hare (critter) | 1 to 4 | 1.9 (0/10) | ok |
 | Archery (bow) | Snow Grouse (critter) | 1 to 4 | 2.6 (0/10) | ok |
@@ -421,6 +424,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Archery (bow) | Cold Candle (common) | 4 to 8 | 3.3 (0/10) | ok |
 | Archery (bow) | Drop Icicle (critter) | 1 to 4 | 1.9 (0/10) | ok |
 | Archery (bow) | Underwhite (miniboss) | 60 to 90 | 60.4 (0/10) | ok |
+| Archery (bow) | Shard (critter) | 1 to 4 | 2.1 (0/10) | ok |
 | Unarmed (cloth wraps) | Woolback (common) | 4 to 8 | 5.6 (0/10) | ok |
 | Unarmed (cloth wraps) | Snow Hare (critter) | 1 to 4 | 1.5 (0/10) | ok |
 | Unarmed (cloth wraps) | Snow Grouse (critter) | 1 to 4 | 1.8 (0/10) | ok |
@@ -440,6 +444,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Unarmed (cloth wraps) | Cold Candle (common) | 4 to 8 | 3.2 (0/10) | out |
 | Unarmed (cloth wraps) | Drop Icicle (critter) | 1 to 4 | 2.4 (0/10) | ok |
 | Unarmed (cloth wraps) | Underwhite (miniboss) | 60 to 90 | 58.6 (0/10) | out |
+| Unarmed (cloth wraps) | Shard (critter) | 1 to 4 | 1.5 (0/10) | ok |
 | Ember (fire) | Woolback (common) | 4 to 8 | 8.0 (0/10) | ok |
 | Ember (fire) | Snow Hare (critter) | 1 to 4 | 2.8 (0/10) | ok |
 | Ember (fire) | Snow Grouse (critter) | 1 to 4 | 2.8 (0/10) | ok |
@@ -459,6 +464,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Ember (fire) | Cold Candle (common) | 4 to 8 | 5.6 (0/10) | ok |
 | Ember (fire) | Drop Icicle (critter) | 1 to 4 | 4.2 (0/10) | ok |
 | Ember (fire) | Underwhite (miniboss) | 60 to 90 | 91.5 (7/10) | out |
+| Ember (fire) | Shard (critter) | 1 to 4 | 3.1 (0/10) | ok |
 | Tide (water) | Woolback (common) | 4 to 8 | 9.2 (0/10) | out |
 | Tide (water) | Snow Hare (critter) | 1 to 4 | 2.8 (0/10) | ok |
 | Tide (water) | Snow Grouse (critter) | 1 to 4 | 3.6 (0/10) | ok |
@@ -478,6 +484,7 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Tide (water) | Cold Candle (common) | 4 to 8 | 6.4 (0/10) | ok |
 | Tide (water) | Drop Icicle (critter) | 1 to 4 | 3.9 (0/10) | ok |
 | Tide (water) | Underwhite (miniboss) | 60 to 90 | 98.4 (5/10) | out |
+| Tide (water) | Shard (critter) | 1 to 4 | 3.9 (0/10) | ok |
 | Stone (earth) | Woolback (common) | 4 to 8 | 7.1 (0/10) | ok |
 | Stone (earth) | Snow Hare (critter) | 1 to 4 | 1.8 (0/10) | ok |
 | Stone (earth) | Snow Grouse (critter) | 1 to 4 | 1.3 (0/10) | ok |
@@ -497,3 +504,15 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Stone (earth) | Cold Candle (common) | 4 to 8 | 4.5 (0/10) | ok |
 | Stone (earth) | Drop Icicle (critter) | 1 to 4 | 1.8 (0/10) | ok |
 | Stone (earth) | Underwhite (miniboss) | 60 to 90 | 92.0 (4/10) | out |
+| Stone (earth) | Shard (critter) | 1 to 4 | 1.8 (0/10) | ok |
+
+## Frostspine's dungeon bosses at tier 6 par (POW-M9-05 part A)
+
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: no fire is lit, so the Shardback's pieces always get home and the Hearthless and the Whitemane take less from every blow, and the Ram King has no pillar to run into. Median seconds, then fights lost over fights. Shown, not checked.
+
+| Boss | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the Shardback | 82.9 (1/10) | 60.1 (0/10) | 126.7 (5/10) | 62.0 (0/10) | 71.1 (2/10) | never (10/10) | 110.3 (6/10) | 113.0 (4/10) |
+| the Hearthless | 77.4 (3/10) | 66.4 (0/10) | 119.5 (7/10) | 58.2 (0/10) | 62.8 (1/10) | 98.8 (6/10) | 113.1 (4/10) | 102.8 (4/10) |
+| the Ram King | 77.3 (0/10) | 69.1 (0/10) | 108.8 (0/10) | 88.6 (0/10) | 66.2 (0/10) | 113.6 (2/10) | 115.8 (0/10) | 100.5 (0/10) |
+| the Whitemane | 138.4 (5/10) | 129.7 (4/10) | 223.6 (4/10) | 121.4 (3/10) | 114.3 (1/10) | 187.9 (7/10) | 211.0 (5/10) | 195.3 (3/10) |
