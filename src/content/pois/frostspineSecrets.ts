@@ -1,6 +1,6 @@
 import { FS_ICE_DOOR_FLAG } from '../world/dungeons/blueStair';
 import type { FixtureDef } from '../world/fixtures';
-import { FS_CARVER_YARD, FS_ICE_ROOM } from '../world/stamps/frostspinePois';
+import { FS_CARVER_YARD, FS_ICE_ROOM } from './yards';
 
 /**
  * Frostspine's secrets (POW-M9-05 part B, regions/06-frostspine section 13). The four return-visit

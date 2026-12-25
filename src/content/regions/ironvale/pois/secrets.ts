@@ -1,6 +1,6 @@
 import type { SecretDef } from '../../../pois/types';
 import { IV_ENGINEER_AT, IV_GORGE_AT, IV_PIT_AT } from '../../../pois/ironvaleSecrets';
-import { IV_YARD } from '../../../world/stamps/ironvalePois';
+import { IV_YARD } from '../../../pois/yards';
 
 /**
  * Ironvale's secrets in the open (POW-M8-08 part C2, regions/04-ironvale section 13). Each is a

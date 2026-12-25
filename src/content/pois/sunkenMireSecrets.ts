@@ -1,5 +1,5 @@
 import type { FixtureDef } from '../world/fixtures';
-import { SM_YARD } from '../world/stamps/sunkenMirePois';
+import { SM_YARD } from './yards';
 
 /**
  * Sunken Mire's secrets (POW-M9-03 part B, regions/05-sunken-mire section 13). The four return-visit

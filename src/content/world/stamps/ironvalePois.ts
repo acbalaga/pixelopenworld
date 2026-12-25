@@ -1,3 +1,4 @@
+import { IV_YARD } from '../../pois/yards';
 import type { StampV2 } from '../../../sim/world/stamp';
 import { StampBuilder } from './builder';
 
@@ -7,13 +8,6 @@ import { StampBuilder } from './builder';
  * twice. The retired engineer's workshop shuts its gap with a locked door; the rail turntable's
  * pit shuts it with a gate. Offsets are in the stamp's own tiles (`IV_YARD`).
  */
-export const IV_YARD = {
-  w: 7,
-  h: 5,
-  gap: { x: 3, y: 4 },
-  chest: { x: 3, y: 2 },
-  fragment: { x: 4, y: 2 },
-} as const;
 
 function yard(): StampV2 {
   const b = new StampBuilder(IV_YARD.w, IV_YARD.h);

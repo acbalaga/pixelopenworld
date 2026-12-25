@@ -1,5 +1,5 @@
 import type { FixtureDef } from '../world/fixtures';
-import { IV_YARD } from '../world/stamps/ironvalePois';
+import { IV_YARD } from './yards';
 
 /**
  * Ironvale's secrets (POW-M8-08 part C2, regions/04-ironvale section 13). The four return-visit
