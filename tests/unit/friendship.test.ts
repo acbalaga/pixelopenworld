@@ -4,7 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { FRIENDSHIP as F } from '../../src/content/balance/people';
 import { TIME } from '../../src/content/balance/time';
-import { BOSSES, CREATURES, DIALOGUES, NPCS, SHOPS, PEOPLE, REQUESTS } from '../support/content';
+import {
+  BOSSES,
+  CREATURES,
+  DIALOGUES,
+  NPCS,
+  SHOPS,
+  PEOPLE,
+  REQUESTS,
+  DUNGEONS,
+} from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { friendFlag } from '../../src/content/people/friendship';
 import { FRIEND_LIST } from '../../src/content/regions/dawnmeadow/people/friendship';
@@ -12,7 +21,6 @@ import { THREADS } from '../../src/content/regions/dawnmeadow/requests/threads';
 import { SINGULARS } from '../../src/content/singulars';
 import { TRIALS } from '../../src/content/skills';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { JsonCodec } from '../../src/save/codec';
 import { validateSave } from '../../src/save/integrity';
 import { MIGRATIONS, migrate } from '../../src/save/migrations';

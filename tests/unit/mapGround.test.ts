@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_BALANCE } from '../../src/content/balance/map';
 import { MAP_PLACES } from '../../src/content/world/mapPlaces';
-import { builtDungeonsOf } from '../../src/content/world/dungeons/registry';
+import { builtDungeonsOf } from '../../src/content/world/dungeons/loaded';
 import { inMirage } from '../../src/content/world/camps';
 import { WORLD_INTERIORS } from '../../src/content/world/interiors';
 import { mineRoomsOf } from '../../src/content/world/mines/registry';

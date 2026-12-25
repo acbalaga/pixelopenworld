@@ -1,4 +1,3 @@
-import { SR_MINIS } from '../world/dungeons/saltreachMinis';
 import { IV_GATE_RUNES } from '../pois/ironvaleRequestSites';
 import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
@@ -157,7 +156,7 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     // From the Waystone in Port Brine's square to the Gull Tower's mouth under Gullrock.
     objective: {
       kind: 'reach',
-      room: SR_MINIS[4].roomId('g1'),
+      room: 'dungeon.sm5.g1',
       from: 'fixture.waystone',
       withinTicks: 90 * 30,
     },
@@ -300,7 +299,7 @@ export const SALTREACH_TRIALS: readonly RankTrial[] = [
     giver: 'npc.maren',
     objective: {
       kind: 'reach',
-      room: SR_MINIS[4].roomId('g3'),
+      room: 'dungeon.sm5.g3',
       from: 'fixture.waystone',
       withinTicks: 150 * 30,
     },

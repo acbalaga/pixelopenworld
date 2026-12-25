@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TIME } from '../../src/content/balance/time';
-import { FOG_RING_KEY_FLAG } from '../../src/content/world/dungeons/whisperwoodMinis';
+import { FOG_RING_KEY_FLAG } from '../../src/content/world/dungeons/flags';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { getComp } from '../../src/sim/kernel/entities';
 import { createDemoState, type SimState } from '../../src/sim/state';

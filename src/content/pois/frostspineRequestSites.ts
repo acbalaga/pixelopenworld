@@ -1,5 +1,4 @@
 import type { FixtureDef } from '../world/fixtures';
-import { UNDERSNOW_BUILT } from '../world/dungeons/frostspine';
 import { flameBowl, shrine } from '../world/dungeons/parts';
 
 /**
@@ -104,17 +103,12 @@ export const FS_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   ...all(FS_SITES.camp3, [[144, 96]]),
   ...all(FS_SITES.top, [[145, 74]]),
   // Names Under Snow: beside four doors of the buried village, and a wall of the cloister.
-  ...(
-    [
-      ['u1', 4, 6],
-      ['u3', 5, 8],
-      ['u4', 5, 3],
-      ['u5', 4, 10],
-    ] as const
-  ).map(([room, x, y]) => ({
-    kind: FS_SITES.doorName,
-    ...UNDERSNOW_BUILT.regionTile(room, { x, y }),
-  })),
+  ...all(FS_SITES.doorName, [
+    [102, 392],
+    [167, 394],
+    [199, 389],
+    [166, 428],
+  ]),
   ...all(FS_SITES.wall, [
     [212, 192],
     [214, 192],

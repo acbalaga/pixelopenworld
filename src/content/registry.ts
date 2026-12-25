@@ -7,6 +7,7 @@ import type { PersonDef } from './people/index';
 import type { PlaceDef, PlaceSpot } from './people/placeTypes';
 import type { PoiDef, SecretDef } from './pois/types';
 import type { RequestDef, ThreadDef } from './requests/types';
+import type { BuiltDungeon } from './world/dungeons/build';
 import type { RoomDef } from './world/fixtures';
 import type { RumorDef } from './world/rumorTypes';
 import { indexedRegion, INDEX_CREATURES, type IndexKind } from './regionIndex';
@@ -73,6 +74,8 @@ export interface RegionPack {
     requests: Table<string>;
     dialogue: Table<string>;
   };
+  /** The region's dungeons, with their rooms and fixtures. Absent: none, or (Dawnmeadow) always loaded. */
+  dungeons?: readonly BuiltDungeon[];
   /** Rooms of a region whose rooms are its own (the slice). Absent: the world's rooms. */
   rooms?: readonly RoomDef[];
 }
@@ -280,6 +283,10 @@ export function derived<T>(make: () => T): () => T {
     return v;
   };
 }
+
+/** The dungeons a region's pack brought. None while the pack is not registered. */
+export const packDungeons = (region: string): readonly BuiltDungeon[] =>
+  packs.get(region)?.dungeons ?? [];
 
 export function hasPack(region: string): boolean {
   return packs.has(region);

@@ -9,7 +9,7 @@ import { WORLD_TUNABLES as W } from '../../content/balance/world';
 import { MINES_BALANCE } from '../../content/balance/mines';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
-import { DUNGEONS, dungeonOfRoom } from '../../content/world/dungeons';
+import { dungeonOfRoom, dungeonTable } from '../../content/world/dungeons';
 import { FIXTURES, type HitKind, type RoomDef } from '../../content/world/fixtures';
 import { roomsOf } from '../../content/world/rooms';
 import { spawnCreature } from '../combat/enemy';
@@ -235,7 +235,7 @@ function delving(state: SimState): void {
   for (let i = 0; i < count; i++) {
     const e = state.events.list[i];
     if (e?.type !== 'bossResolved') continue;
-    const dungeon = Object.values(DUNGEONS).find((d) => d.boss === e.boss);
+    const dungeon = Object.values(dungeonTable()).find((d) => d.boss === e.boss);
     if (!dungeon) continue;
     for (const who of query(state.entities, 'avatar')) {
       // The boss's chest and any other `needsFlag` thing opens for those who were there.

@@ -1,5 +1,5 @@
 import type { FixtureDef } from '../world/fixtures';
-import { FOG_RING_KEY_FLAG } from '../world/dungeons/whisperwoodMinis';
+import { FOG_RING_KEY_FLAG } from '../world/dungeons/flags';
 
 /**
  * Whisperwood's secrets (POW-M8-03C3, regions/02-whisperwood section 13). The four return-visit

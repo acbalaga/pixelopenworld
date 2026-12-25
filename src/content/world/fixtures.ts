@@ -5,7 +5,9 @@
 
 import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
-import { ALL_BUILT_DUNGEONS } from './dungeons/registry';
+import { onPackRegistered } from '../registry';
+import type { BuiltDungeon } from './dungeons/build';
+import { BUILT_DUNGEONS } from './dungeons/dawnmeadow';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
 import { MINES, MINE_FIXTURES } from './mines/registry';
@@ -1195,8 +1197,9 @@ const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => !m.via).map((
   loot: { items: [{ item: m.id, qty: 1 }] },
 }));
 
-/** Every fixture kind. */
-export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries(
+const ofDungeon = (d: BuiltDungeon): readonly FixtureDef[] => [...d.fixtures(), ...d.parts()];
+
+const table: Record<string, FixtureDef> = Object.fromEntries(
   [
     ...LIST,
     ...MANUAL_CHESTS,
@@ -1225,7 +1228,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...GD_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
-    ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
+    ...BUILT_DUNGEONS.flatMap(ofDungeon),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...MINES.flatMap((m) => [...m.fixtures(), ...m.parts()]),
     ...MINE_FIXTURES,
@@ -1234,6 +1237,13 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );
+// A region's dungeons bring theirs with its pack (POW-M9-08).
+onPackRegistered((p) => {
+  for (const f of (p.dungeons ?? []).flatMap(ofDungeon)) table[f.kind] = f;
+});
+
+/** Every fixture kind that is loaded: all but the dungeons of regions whose pack is not here yet. */
+export const FIXTURES: Readonly<Record<string, FixtureDef>> = table;
 
 /** A named rectangle of the world, in tiles (x1 and y1 exclusive). The camera snaps to it. */
 export interface RoomDef extends Partial<MineLevel> {

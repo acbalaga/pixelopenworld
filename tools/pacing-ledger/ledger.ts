@@ -11,13 +11,12 @@ import {
   WAYSTONE_MINUTES,
   type PacingCategory,
 } from '../../src/content/balance/pacing';
-import { POIS, REQUESTS } from '../../tests/support/content';
+import { POIS, REQUESTS, DUNGEONS } from '../../tests/support/content';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { roamerTable, threadList } from '../../src/content/registry';
 import { TRIALS } from '../../src/content/skills';
 import { SINGULARS } from '../../src/content/singulars';
 import { ROUTES } from '../../src/content/world/routes';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { WAYSTONES } from '../../src/content/world/waystones';
 
 /** An estimate is a whole number of minutes above zero. */

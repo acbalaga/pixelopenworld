@@ -18,12 +18,11 @@
 import type { FixtureDef } from '../fixtures';
 import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
+import { FS_ICE_DOOR_FLAG } from './flags';
 import { basket, chest, crack, gate, hearth, lever, reading, skilled, thaw } from './parts';
 import type { DungeonEdge } from './types';
 
 const ID = 'dungeon.blue_stair';
-/** Set by the brazier at the back of the room under the ice: the door in the glacier melts. */
-export const FS_ICE_DOOR_FLAG = 'secret.fs_ice_door';
 export const BLUE_STAIR_ORIGIN = { x: 0, y: 12 * 32 } as const;
 
 const M = roomMaps({

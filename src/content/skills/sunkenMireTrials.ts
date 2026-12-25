@@ -1,4 +1,3 @@
-import { BOG_COURT_BUILT, QUIET_ROWS_BUILT } from '../world/dungeons/sunkenMire';
 import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
 
@@ -48,7 +47,7 @@ export const SUNKEN_MIRE_TRIALS: readonly RankTrial[] = [
     giver: 'npc.lisbet',
     objective: {
       kind: 'reach',
-      room: QUIET_ROWS_BUILT.roomId('r4'),
+      room: 'dungeon.quiet_rows.r4',
       from: 'fixture.qr_mouth',
       withinTicks: 5 * MIN,
     },
@@ -119,7 +118,7 @@ export const SUNKEN_MIRE_TRIALS: readonly RankTrial[] = [
     giver: 'npc.col',
     objective: {
       kind: 'reach',
-      room: BOG_COURT_BUILT.roomId('c5'),
+      room: 'dungeon.bog_court.c5',
       from: 'fixture.bc_mouth',
       withinTicks: 8 * MIN,
     },

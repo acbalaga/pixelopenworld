@@ -10,7 +10,6 @@ import { DUNGEON_NAMES } from '../content/chat/names';
 import { ITEMS } from '../content/items';
 import { RECIPES } from '../content/items/recipes';
 import { TRIALS } from '../content/skills';
-import { DUNGEONS } from '../content/world/dungeons';
 import { ACTIVITIES } from '../content/travelers/types';
 import { findAvatar } from '../shared/summary';
 import { applyFighterCommand, startComboStep } from './combat/commands';
@@ -122,8 +121,9 @@ const known = (id: string): boolean => indexed('creature', id) !== undefined;
 /** Everything a party can be for, in a stable order: dungeons, creature areas, Trials. */
 export const PARTY_ACTIVITIES: readonly PartyActivity[] = (() => {
   const out: PartyActivity[] = [];
+  // Every named dungeon is built (`content/chat/validate`).
   for (const id of Object.keys(DUNGEON_NAMES))
-    if (DUNGEONS[id]) out.push({ id, kind: 'dungeon', tier: PARTY.dungeonTier[id] ?? 1 });
+    out.push({ id, kind: 'dungeon', tier: PARTY.dungeonTier[id] ?? 1 });
   const seen = new Set<string>();
   for (const a of FIGHT_AREAS) {
     if (seen.has(a.creature) || !known(a.creature)) continue;

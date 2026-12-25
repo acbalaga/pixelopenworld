@@ -15,6 +15,8 @@ import { SM_REGION_SECRETS } from './pois/secrets';
 import { smRequestDefs, smRequestStrings } from './requests/authored';
 import { SM_THREADS } from './requests/threads';
 import { MIRE_ROAMER_SPAWNERS, MIRE_ROAMERS } from './roamers';
+import { SUNKEN_MIRE_MAIN_DUNGEONS } from '../../world/dungeons/sunkenMire';
+import { SM_MINIS } from '../../world/dungeons/sunkenMireMinis';
 
 /**
  * Sunken Mire's content pack, tier 5 (POW-M9-02): its creatures, zone spawners and Gulper, the field
@@ -40,6 +42,7 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('sunken_mire'),
+  dungeons: [...SUNKEN_MIRE_MAIN_DUNGEONS, ...SM_MINIS],
   creatures: {
     defs: { ...MIRE_CREATURES, ...MIRE_BOSS_CREATURES },
     bosses: byId<BossDef>(MIRE_BOSSES),

@@ -1,6 +1,4 @@
 import type { FixtureDef } from '../world/fixtures';
-import { FORGE_OF_ASH_BUILT, NUMBER_NINE_BUILT } from '../world/dungeons/ironvale';
-import { IV_MINIS } from '../world/dungeons/ironvaleMinis';
 import { IRONVALE_MINES } from '../world/mines/ironvale';
 import { IV_TIMETABLE } from '../world/rails/ironvale';
 
@@ -59,9 +57,9 @@ const TAGS = [
  * third hall, and in the Old Works Hall's second room. Each is open floor.
  */
 const TONGS = [
-  NUMBER_NINE_BUILT.regionTile('n3', { x: 12, y: 6 }),
-  FORGE_OF_ASH_BUILT.regionTile('f3', { x: 7, y: 4 }),
-  IV_MINIS[6].regionTile('w2', { x: 5, y: 2 }),
+  { x: 14, y: 488 },
+  { x: 329, y: 454 },
+  { x: 215, y: 580 },
 ];
 
 export const IV_SINGULAR_SITES: readonly { kind: string; x: number; y: number }[] = [

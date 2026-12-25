@@ -8,7 +8,7 @@ import { NODES, RECIPES } from '../../src/content/items/recipes';
 import { SKILLS } from '../../src/content/skills';
 import { TAMEABLES } from '../../src/content/taming';
 import { FIXTURES } from '../../src/content/world/fixtures';
-import { builtDungeonsOf } from '../../src/content/world/dungeons/registry';
+import { builtDungeonsOf } from '../../src/content/world/dungeons/loaded';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { Terrain } from '../../src/content/world/tileset';
 import { applyAvatarCommand, createAvatar, feetAt } from '../../src/sim/avatar';

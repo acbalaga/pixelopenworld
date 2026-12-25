@@ -23,6 +23,8 @@ import { RUMORS as CHAT_RUMORS } from './chat/rumors';
 import { RUMORS as MAP_RUMORS } from './mapRumors';
 import { WHISPERWOOD_POIS } from './pois/pois';
 import { WW_REGION_SECRETS } from './pois/secrets';
+import { WHISPERWOOD_MAIN_DUNGEONS } from '../../world/dungeons/whisperwood';
+import { WW_MINIS } from '../../world/dungeons/whisperwoodMinis';
 
 const DEFS = { ...WHISPERWOOD_CREATURES, ...WHISPERWOOD_NEW_CREATURES };
 
@@ -47,6 +49,7 @@ const FEEDS = {
  */
 export const PACK: RegionPack = {
   ...emptyPack('whisperwood'),
+  dungeons: [...WHISPERWOOD_MAIN_DUNGEONS, ...WW_MINIS],
   creatures: {
     defs: { ...DEFS, ...WHISPERWOOD_BOSS_CREATURES },
     bosses: byId<BossDef>(WHISPERWOOD_BOSSES),

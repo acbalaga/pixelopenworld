@@ -16,6 +16,8 @@ import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
 import { srRequestDefs, srRequestStrings } from './requests/authored';
 import { SR_THREADS } from './requests/threads';
+import { SALTREACH_MAIN_DUNGEONS } from '../../world/dungeons/saltreach';
+import { SR_MINIS } from '../../world/dungeons/saltreachMinis';
 
 const DEFS = {
   ...SALTREACH_LAND_CREATURES,
@@ -30,6 +32,7 @@ const DEFS = {
  */
 export const PACK: RegionPack = {
   ...emptyPack('saltreach'),
+  dungeons: [...SALTREACH_MAIN_DUNGEONS, ...SR_MINIS],
   creatures: {
     defs: { ...DEFS, ...SALTREACH_BOSS_CREATURES },
     bosses: byId<BossDef>(SALTREACH_BOSSES),

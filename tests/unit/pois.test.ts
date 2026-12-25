@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { STAMPS } from '../../src/content/world/stamps';
 import {
   HEDGE_MAZE_CENTER,
@@ -10,7 +9,7 @@ import {
 import { CHUNK_TILES, decodeChunk, Solid, tileIndex } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { MANUALS } from '../../src/content/items/manuals';
-import { POIS, poisOf } from '../support/content';
+import { POIS, poisOf, DUNGEONS } from '../support/content';
 import { poiChest } from '../../src/content/pois';
 import { DAWNMEADOW_PENDING_DISCOVERABLES } from '../../src/content/pois/pending';
 import { POI_STRINGS } from '../../src/content/strings/pois';

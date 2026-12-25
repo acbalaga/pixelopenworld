@@ -13,10 +13,11 @@
  * Pure: no DOM.
  */
 import { MAP_BALANCE } from '../../content/balance/map';
+import { derived } from '../../content/registry';
 import { MAP_STRINGS as S } from '../../content/strings/map';
 import { CAMP_REGION, MIRAGE_AT, MIRAGE_SIZE } from '../../content/world/camps';
 import { MIRAGE_DOOR } from '../../content/world/desertFixtures';
-import { builtDungeonsOf } from '../../content/world/dungeons/registry';
+import { builtDungeonsOf } from '../../content/world/dungeons/loaded';
 import type { RoomDef } from '../../content/world/fixtures';
 import { interiorsOf } from '../../content/world/interiors';
 import { mineRoomsOf, minesOf } from '../../content/world/mines/registry';
@@ -36,10 +37,11 @@ interface Inside {
   exit: TilePoint | null;
 }
 
-const INSIDES = new Map<string, readonly Inside[]>();
+/** By region, made again when a pack brings more dungeons. */
+const insides = derived(() => new Map<string, readonly Inside[]>());
 
 function insidesOf(region: string): readonly Inside[] {
-  const known = INSIDES.get(region);
+  const known = insides().get(region);
   if (known) return known;
   const out: Inside[] = [
     ...builtDungeonsOf(region).map((d) => ({ d, kind: 'dungeon' as const })),
@@ -77,7 +79,7 @@ function insidesOf(region: string): readonly Inside[] {
   const rest = roomsOf(region).filter((r) => !r.outdoors && !owned.has(r.id));
   if (rest.length > 0)
     out.push({ id: 'below', kind: 'dungeon', rooms: rest, mouth: null, exit: null });
-  INSIDES.set(region, out);
+  insides().set(region, out);
   return out;
 }
 

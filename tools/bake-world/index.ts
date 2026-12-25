@@ -9,6 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
+import { DUNGEONS } from '../../tests/support/content';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
@@ -16,7 +17,6 @@ import { STAMPS } from '../../src/content/world/stamps/index';
 import { BakeError } from '../../src/sim/world/bakeError';
 import { bakeRegion, type WorldFiles } from './bake';
 import { bakeSliceRegion } from './slice';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { validateDungeon } from './validateDungeon';
 import { validateRegion } from './validateRegion';
 

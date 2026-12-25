@@ -1,5 +1,5 @@
-import { packRooms } from '../registry';
-import { builtDungeonsOf } from './dungeons/registry';
+import { derived, packRooms } from '../registry';
+import { builtDungeonsOf } from './dungeons/loaded';
 import { minesOf } from './mines/registry';
 import { interiorsOf } from './interiors';
 import type { RoomDef } from './fixtures';
@@ -29,7 +29,8 @@ export const CAVE_ROOMS: readonly RoomDef[] = [
 
 export const ROOMS: readonly RoomDef[] = [OUTDOORS, ...CAVE_ROOMS];
 
-const REGION_ROOMS: Record<string, readonly RoomDef[]> = {};
+/** By region, made again when a pack brings more dungeons. */
+const regionRooms = derived((): Record<string, readonly RoomDef[]> => ({}));
 
 /**
  * The rooms of a region (M4-21). The slice has its square and its cave, which come with its pack
@@ -40,7 +41,8 @@ const REGION_ROOMS: Record<string, readonly RoomDef[]> = {};
 export function roomsOf(region: string): readonly RoomDef[] {
   const own = packRooms(region);
   if (own) return own;
-  const cached = REGION_ROOMS[region];
+  const known = regionRooms();
+  const cached = known[region];
   if (cached) return cached;
   const open: RoomDef = {
     id: 'room.region',
@@ -56,7 +58,7 @@ export function roomsOf(region: string): readonly RoomDef[] {
     ...minesOf(region).flatMap((m) => m.rooms()),
     open,
   ];
-  return (REGION_ROOMS[region] = rooms);
+  return (known[region] = rooms);
 }
 
 /** The room containing a tile in a region, or null in the rock between rooms. */

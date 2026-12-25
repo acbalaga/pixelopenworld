@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../support/content';
+import { BOSSES, DUNGEONS } from '../support/content';
 import { ATTACKS, type AttackDef } from '../../src/content/combat/attacks';
 import { TIME } from '../../src/content/balance/time';
 import { BEACON_LIT_FLAG } from '../../src/content/balance/landmarks';
 import { FIXTURES } from '../../src/content/world/fixtures';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { LANTERN_ORDER } from '../../src/content/world/dungeons/whisperwood';
 import { WHISPERWOOD_BUILT } from '../../src/content/world/dungeons/registry';
 import { createAvatar, feetAt } from '../../src/sim/avatar';

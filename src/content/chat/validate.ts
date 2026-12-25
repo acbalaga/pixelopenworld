@@ -2,7 +2,7 @@ import { HAND_TUNED } from '../travelers/handTuned';
 import { ACTIVITIES, ARCHETYPES, TIE_KINDS, VOICE_IDS } from '../travelers/types';
 import { isBlocked } from '../travelers/blocklist';
 import { findPlace, rumorList } from '../registry';
-import { DUNGEONS } from '../world/dungeons';
+import { dungeonTable } from '../world/dungeons';
 import { GLYPHS } from './glyphs';
 import { DUNGEON_NAMES, PLACE_NAMES, UNBAKED_NAMES } from './names';
 import { SLOTS_BY_TRIGGER } from './slots';
@@ -293,7 +293,7 @@ export function validateChat(c: ChatContent): string[] {
   for (const id of Object.keys(PLACE_NAMES))
     if (!findPlace(id)) errors.push(`place name ${id}: no such place`);
   for (const id of Object.keys(DUNGEON_NAMES))
-    if (!DUNGEONS[id]) errors.push(`dungeon name ${id}: no such dungeon`);
+    if (!dungeonTable()[id]) errors.push(`dungeon name ${id}: no such dungeon`);
   return errors;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { DUNGEONS } from '../support/content';
 import { FRAGMENT_SLOTS, fragmentMarker } from '../../src/content/pois/fragments';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { STAMPS } from '../../src/content/world/stamps';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';

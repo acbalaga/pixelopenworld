@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DUNGEONS } from '../support/content';
 import { SR_FRAGMENT_SLOTS, fragmentMarker } from '../../src/content/pois/fragments';
 import {
   SR_CAPTAIN_AT,
@@ -9,7 +10,6 @@ import { SALTREACH_POIS } from '../../src/content/regions/saltreach/pois/pois';
 import { SR_REGION_SECRETS } from '../../src/content/regions/saltreach/pois/secrets';
 import { poiTable, secretList } from '../../src/content/registry';
 import { POI_STRINGS } from '../../src/content/strings/pois';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGIONS } from '../../src/content/world/regions';
 import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';
