@@ -34,7 +34,7 @@ const specSchema = z
               a: id,
               b: id,
               width,
-              surface: z.enum(['dirt', 'cobble', 'planks', 'boards']),
+              surface: z.enum(['dirt', 'cobble', 'planks', 'boards', 'packed']),
             })
             .strict(),
         ),

@@ -97,6 +97,12 @@ export class TileWorld {
     return v;
   }
 
+  /** Tileset id of what stands on a tile, 0 for nothing or outside the loaded world (shade reads it). */
+  objectAt(tx: number, ty: number): number {
+    const t = this.at(tx, ty);
+    return t ? (t.c.object[t.i] as number) : 0;
+  }
+
   /** The water height that governs a row of tiles: the held height inside the sluice's rows. */
   heightAt(ty: number): number {
     const h = this.hold;

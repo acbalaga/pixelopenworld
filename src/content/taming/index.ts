@@ -2,7 +2,8 @@ import type { DayPhase, Weather } from '../balance/time';
 
 /**
  * The tameables: eight in Dawnmeadow (POW-M6-06, design/13 section 5) and 18 in regions 2 to 4
- * (POW-M8-09 part C, design/14 section 8) and six each in Sunken Mire (POW-M9-02) and Frostspine (POW-M9-04). Which creature, what it wants, the condition beyond the
+ * (POW-M8-09 part C, design/14 section 8) and six each in Sunken Mire (POW-M9-02), Frostspine
+ * (POW-M9-04) and the Glass Desert (POW-M9-06). Which creature, what it wants, the condition beyond the
  * right food at a calm moment, and what it does as a companion. The conditions are checked in the
  * sim (`sim/taming.ts`). Text is in `strings/taming.ts`.
  */
@@ -364,6 +365,54 @@ export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntri
         cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
         roles: ['sniff'],
         minRank: 45,
+      },
+      // The Glass Desert (POW-M9-06, regions/07 section 9). The camel keeps the sun off its rider
+      // (`DESERT.sun.mount`), and sand does not slow it.
+      {
+        creature: 'creature.saltback_camel',
+        food: 'item.dune_date',
+        cond: { kind: 'phase', phases: ['day'], why: 'notDay' },
+        roles: ['ride', 'carry'],
+        mount: true,
+        minRank: 60,
+      },
+      {
+        creature: 'creature.dune_hopper',
+        food: 'item.cactus_fig',
+        cond: { kind: 'dawn' },
+        roles: ['sniff'],
+        minRank: 55,
+      },
+      {
+        creature: 'creature.fennec',
+        food: 'item.fish_pan_pupfish',
+        cond: { kind: 'phase', phases: ['night'], why: 'notNight' },
+        roles: ['sniff', 'gather'],
+        gathers: ['foraging'],
+        minRank: 55,
+      },
+      {
+        creature: 'creature.sand_skink',
+        food: 'item.egg',
+        cond: { kind: 'notHurtToday' },
+        roles: ['fight'],
+        stance: 'striker',
+        minRank: 55,
+      },
+      {
+        creature: 'creature.mirrorfly',
+        food: 'item.night_bloom',
+        cond: { kind: 'phase', phases: ['dusk', 'night'], why: 'notNight' },
+        roles: ['sniff'],
+        minRank: 55,
+      },
+      {
+        creature: 'creature.sunray_lizard',
+        food: 'item.barb_skewers',
+        cond: { kind: 'weakened' },
+        roles: ['fight'],
+        stance: 'vanguard',
+        minRank: 60,
       },
     ] satisfies TameableDef[]
   ).map((d) => [d.creature, d]),

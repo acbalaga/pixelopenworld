@@ -14,6 +14,10 @@ import { mastered } from '../../sim/combat/knowledge';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { currentRegion } from '../../sim/region';
+import { CAMP_REGION, campGate, inMirage, onLand } from '../../content/world/camps';
+import { stoneKey } from '../../content/world/waystones';
+import { campNow } from '../../sim/desert';
+import { dayIndex } from '../../sim/time';
 import { HOMESTEAD_PLACE, MAP_PLACES } from '../../content/world/mapPlaces';
 import { deedOffered } from '../../sim/homestead';
 import {
@@ -247,6 +251,12 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         x: w.x,
         y: w.y,
       });
+  // The caravan city, at the well it is at today, once its gate or its stone has been seen (POW-M9-06).
+  if (ctx.region === CAMP_REGION) {
+    const g = campGate(campNow(state));
+    if (seen(g.x, g.y) || state.map.waystones.includes(stoneKey(CAMP_REGION, 'mirage')))
+      places.push({ key: 'camp.mirage', kind: 'landmark', name: S.mirageNow, x: g.x, y: g.y });
+  }
   for (const id of state.map.rumors) {
     const r = findMapRumor(id);
     // Heard of in this region, and not found yet: once the real place is uncovered the mark goes.
@@ -300,11 +310,22 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     regionName: ctx.regionName,
     player,
     sheet: player ? groundSheet(ctx.region, fog, player.x, player.y) : null,
-    outside: player ? mouthOf(ctx.region, player.x, player.y) : null,
+    outside: !player
+      ? null
+      : inMirage(ctx.region, player.x, player.y)
+        ? campGate(campNow(state))
+        : mouthOf(ctx.region, player.x, player.y),
     percent: percentCounted(fog, ctx),
     revealed: countRevealed(fog),
     places,
-    marks: requestMarks(state, who, ctx),
+    // From out on the sand, whoever is in the city is wherever its gate is.
+    marks:
+      player && inMirage(ctx.region, player.x, player.y)
+        ? requestMarks(state, who, ctx)
+        : requestMarks(state, who, ctx).map((m) => ({
+            ...m,
+            ...onLand(ctx.region, m, dayIndex(state.worldTick)),
+          })),
     stones,
     // A note stands on the map of the region it was left in (POW-M8-10).
     notes: state.map.notes

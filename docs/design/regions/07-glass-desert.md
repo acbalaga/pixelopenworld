@@ -70,9 +70,9 @@ The size matches Frostspine: about 20 hours and 16 new creatures.
 
 | Zone         | Day                                                                                 | Night                                                               |
 | ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Dunes        | Sand Skink (shy, dives), Dune Hopper (shy, herd), Antlion (hostile, waits in a pit) | Dune Jackal (hostile, pack), Fennec (curious, steals)               |
+| Dunes        | Sand Skink (shy, dives), Dune Hopper (shy, herd), Antlion (hostile, waits in a pit) | Moon Jackal (hostile, pack), Fennec (curious, steals)               |
 | Oasis        | Saltback Camel (defensive, herd), Fennec (curious)                                  | Saltback Camel (defensive)                                          |
-| Salt pan     | Salt Golem (defensive, guard), Cinder Vulture (hostile, circles the tired)          | Dune Jackal (hostile, pack), Salt Golem (defensive)                 |
+| Salt pan     | Salt Golem (defensive, guard), Cinder Vulture (hostile, circles the tired)          | Moon Jackal (hostile, pack), Salt Golem (defensive)                 |
 | Canyons      | Horned Viper (hostile, waits in shade), Sunray Lizard (territorial, shoots light)   | Horned Viper (hostile)                                              |
 | Glass flats  | Glass Scorpion (territorial, guard), Mirrorfly (curious, swarm)                     | Glass Scorpion (hostile), **Manyfold** (field boss)                 |
 | Buried city  | Dust Clerk (territorial, walks rounds)                                              | Jar Lurker (hostile, sits still as a pot), Dust Clerk (territorial) |

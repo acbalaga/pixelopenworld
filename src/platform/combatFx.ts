@@ -109,6 +109,17 @@ export function sfxFor(
       return e.step === 'spill' ? 'sfx.hit_heavy' : e.step === 'on' ? 'sfx.sail' : 'sfx.step';
     case 'sledRun':
       return e.who === playerId ? 'sfx.chime' : null;
+    // The Glass Desert (POW-M9-06).
+    case 'well':
+      return e.who === playerId ? 'sfx.splash' : null;
+    case 'waterSkin':
+      return e.who === playerId ? (e.ok ? 'sfx.splash' : 'sfx.error') : null;
+    case 'wayShut':
+      return e.who === playerId ? 'sfx.error' : null;
+    case 'campMoved':
+      return e.who === playerId ? 'sfx.chime' : null;
+    case 'stormWarning':
+      return 'sfx.sail';
     case 'charmBell':
     case 'blizzardBell':
       return 'sfx.chime';

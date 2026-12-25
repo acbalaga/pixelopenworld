@@ -23,6 +23,7 @@ const REGIONS = [
   'ironvale',
   'sunken_mire',
   'frostspine',
+  'glass_desert',
 ] as const;
 const baked = new Map<string, Map<string, Uint8Array>>();
 const collision = (region: string, x: number, y: number): number => {
@@ -68,20 +69,34 @@ const ALL = [
 ];
 
 describe('crossings between regions (POW-M8-10A)', () => {
-  it('are the ways of the M8 table, the wood road and the three each to Sunken Mire and Frostspine, each with its way back, minus the boat', () => {
+  it('are the ways of the M8 table, the wood road, the three each to Sunken Mire and Frostspine and those of the Glass Desert, each with its way back, minus the boat', () => {
     const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
     expect([...between].sort()).toEqual([
       'dawnmeadow-saltreach',
       'dawnmeadow-whisperwood',
+      'frostspine-glass_desert',
       'frostspine-ironvale',
+      'glass_desert-sunken_mire',
       'ironvale-saltreach',
       'sunken_mire-whisperwood',
     ]);
-    expect(ALL).toHaveLength(36);
+    expect(ALL).toHaveLength(60);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);
     }
+  });
+
+  it("the Glass Desert's borders each have a road anybody can walk, both ways", () => {
+    for (const from of ['sunken_mire', 'frostspine'])
+      for (const [a, b] of [
+        [from, 'glass_desert'],
+        ['glass_desert', from],
+      ])
+        expect(
+          CROSSINGS.some((c) => c.region === a && c.to.region === b && !c.flagGate && !c.needs),
+          `${a} to ${b}`,
+        ).toBe(true);
   });
 
   it('the drift lands on the floor of the Old Salt Mine’s last hall', () => {

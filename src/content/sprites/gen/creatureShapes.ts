@@ -49,6 +49,8 @@ export interface QuadLook {
   pale?: number;
   /** Curled wool in place of a smooth coat. */
   wool?: boolean;
+  /** A camel's hump, seen from the side. */
+  hump?: true;
 }
 
 interface Frame4 {
@@ -270,6 +272,7 @@ export function quadMaker(id: string, look: QuadLook): Maker {
       ball(X(b.belly[0]), Y(b.belly[1]), b.belly[2] * k, b.belly[3] * k * s),
       ball(X(b.chest[0]), Y(b.chest[1]), b.chest[2] * k, b.chest[3] * k * s),
       tube(X(b.chest[0] + 0.2), Y(b.chest[1] - 0.8), b.neck * 1.15 * k, hx, hy, b.neck * 0.8 * k),
+      ...(look.hump ? [ball(X(b.belly[0] - 0.4), Y(b.belly[1] - 2.7), 2 * k, 1.9 * k * s)] : []),
     ];
     sculpt(im, trunk, look.body, { grain: furred, at });
     if (look.wool) fleece(im, X(6.8), Y(8.4), 5 * k, 2.6 * k);

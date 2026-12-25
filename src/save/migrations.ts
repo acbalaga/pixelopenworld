@@ -1026,6 +1026,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       if (a?.quiver) while (a.quiver.n.length < ARROW_TIERS.length) a.quiver.n.push(0);
     return { ...old, schema: 66, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
+  /**
+   * 66 to 67 (POW-M9-06): the Glass Desert. The save remembers how many drinks the water skin holds,
+   * none in an older one, and every avatar gains the region's start recipes.
+   */
+  66: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    return { ...old, schema: 67, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

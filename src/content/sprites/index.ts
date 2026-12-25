@@ -26,6 +26,10 @@ import { frostspineDungeonSprites } from './gen/frostspineDungeons';
 import { frostspineCreatureSprites } from './gen/creaturesFrostspine';
 import { frostspineNodeSprites } from './gen/nodesFrostspine';
 import { FROST_ICONS } from './gen/itemsFrost';
+import { glassDesertSprites } from './gen/glassDesert';
+import { glassDesertCreatureSprites } from './gen/creaturesGlassDesert';
+import { glassDesertNodeSprites } from './gen/nodesGlassDesert';
+import { DESERT_ICONS } from './gen/itemsDesert';
 import { sunkenMireCreatureSprites } from './gen/creaturesSunkenMire';
 import { sunkenMireNodeSprites } from './gen/nodesSunkenMire';
 import { dungeonPropSprites } from './gen/dungeon/props';
@@ -70,6 +74,9 @@ export const SPRITES: readonly SpriteDef[] = [
   ...frostspineDungeonSprites(),
   ...frostspineCreatureSprites(),
   ...frostspineNodeSprites(),
+  ...glassDesertSprites(),
+  ...glassDesertCreatureSprites(),
+  ...glassDesertNodeSprites(),
   ...dungeonTileSprites(),
   ...dungeonPropSprites(),
   ...boatSprites(),
@@ -87,6 +94,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...TIER78_ICONS,
   ...MIRE_ICONS,
   ...FROST_ICONS,
+  ...DESERT_ICONS,
   ...FONT_SPRITES,
 ];
 

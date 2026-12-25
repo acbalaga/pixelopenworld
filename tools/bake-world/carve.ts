@@ -8,6 +8,7 @@ const SURFACE: Record<RoadSurface, number> = {
   cobble: Terrain.Cobble,
   planks: Terrain.Planks,
   boards: Terrain.Deck,
+  packed: Terrain.Drove,
 };
 
 /** Tiles on the straight line between two points, in order (integer Bresenham). */

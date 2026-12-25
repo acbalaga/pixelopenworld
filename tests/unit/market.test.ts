@@ -112,7 +112,7 @@ describe('prices', () => {
 
   it('a real round trip through the terminal loses coin, never gains it', () => {
     const { s, me } = world(9);
-    earnCoin(s, me, 10_000, 'seed');
+    earnCoin(s, me, 30_000, 'seed');
     const a = s.entities.comps.avatar[me]!;
     for (let cycle = 0; cycle < 200; cycle++) {
       const item = ITEMS[cycle % ITEMS.length]!;

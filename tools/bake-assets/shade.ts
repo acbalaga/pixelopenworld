@@ -29,6 +29,9 @@ const FLAT = [
   /^icon\.(?!node_\w+_tall$|node_stump_\w+$)/,
   /^furn\.(rug|banner|bunting|tapestry|painting|wallpaper|pennant|clock|lantern_string|chandelier|hanging|mirror|harvest_wreath)/,
   /^prop\.(dive_hole|ice_hole|plate|stone_gap|mine_ladder|ballast_line|hidden_niche|feeding_pool|windmill_gate|gate|door|brush_wall|earth_wall|block)/,
+  // The Glass Desert (POW-M9-06): a mirage has no shadow, and some things lie flat or fill a wall.
+  /^prop\.(mirage_(well|chest|traveler|palms)|salt_hole|sand_hatch)$/,
+  /^tile\.(gd_solid|sand_bank|burrow|cliff_|mirror_gate|read_gate|rules_hall)/,
   // Dungeons: a wall face casts a band, furniture and litter an oval, and the rest lies flat.
   /^tile\.dg_(?!p_|l_|\w+_(face_\d|pillar)$)/,
   /^tile\.dg_l_(puddle|oil|honey|silk|petal|rootlet|shaving|straw)/,
@@ -46,6 +49,7 @@ const CROWN: readonly (readonly [RegExp, number])[] = [
   [/^icon\.node_\w+_tall$/, 17],
   [/alder_trunk$/, 13],
   [/cloudpine_\d_trunk$/, 14],
+  [/ironpalm_\d_trunk$/, 15],
 ];
 
 /** Tall one-tile walls: a band along the foot that joins from tile to tile. */

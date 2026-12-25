@@ -6,6 +6,7 @@
  *
  * - above ground: the open land alone;
  * - below ground: a sheet of the rooms entered so far, as a mine level has had since POW-M8-07;
+ * - in the caravan city, which moves (POW-M9-06): a sheet of its own, and on the land its gate;
  * - in a house: the open land, with the player at its door;
  * - Whole map: all of it. Mine levels keep to their own sheets.
  *
@@ -13,6 +14,8 @@
  */
 import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
+import { CAMP_REGION, MIRAGE_AT, MIRAGE_SIZE } from '../../content/world/camps';
+import { MIRAGE_DOOR } from '../../content/world/desertFixtures';
 import { builtDungeonsOf } from '../../content/world/dungeons/registry';
 import type { RoomDef } from '../../content/world/fixtures';
 import { WORLD_INTERIORS } from '../../content/world/interiors';
@@ -26,7 +29,7 @@ import { mineSheet, type MineSheet } from './mineSheet';
 /** One dungeon, mine or house: its rooms, and the tile of its way in from the open land. */
 interface Inside {
   id: string;
-  kind: 'dungeon' | 'mine' | 'house';
+  kind: 'dungeon' | 'mine' | 'house' | 'town';
   rooms: readonly RoomDef[];
   mouth: TilePoint | null;
   /** The tile in the entrance room that leads out. */
@@ -57,6 +60,19 @@ function insidesOf(region: string): readonly Inside[] {
         mouth: i.outside().find((o) => o.kind === i.kinds.out) ?? null,
         exit: null,
       });
+  // The caravan city stands in the rows under the land, open to the sky (POW-M9-06).
+  if (region === CAMP_REGION) {
+    const { x, y } = MIRAGE_AT;
+    out.push({
+      id: 'mirage',
+      kind: 'town',
+      rooms: [
+        { id: 'mirage', x0: x, y0: y, x1: x + MIRAGE_SIZE, y1: y + MIRAGE_SIZE, outdoors: true },
+      ],
+      mouth: null,
+      exit: { x: x + MIRAGE_DOOR.x, y: y + MIRAGE_DOOR.y },
+    });
+  }
   // Rooms that belong to nothing above (the test slice's cave) are a dungeon of their own.
   const owned = new Set(out.flatMap((i) => i.rooms.map((r) => r.id)));
   const rest = roomsOf(region).filter((r) => !r.outdoors && !owned.has(r.id));
@@ -89,7 +105,7 @@ export function groundSheet(region: string, fog: Fog, x: number, y: number): Min
   const mine = mineSheet(region, fog, x, y);
   if (mine) return mine;
   const here = insideAt(region, x, y);
-  if (here?.kind !== 'dungeon') return null;
+  if (here?.kind !== 'dungeon' && here?.kind !== 'town') return null;
   const seen = (r: RoomDef): boolean => {
     for (let by = blockOf(r.y0); by <= blockOf(r.y1 - 1); by++)
       for (let bx = blockOf(r.x0); bx <= blockOf(r.x1 - 1); bx++)
@@ -101,7 +117,7 @@ export function groundSheet(region: string, fog: Fog, x: number, y: number): Min
   return {
     mine: here.id,
     level: 0,
-    label: S.below,
+    label: here.kind === 'town' ? S.mirage : S.below,
     rooms,
     ways:
       exit && rooms.some((r) => within(r, exit.x, exit.y))

@@ -20,7 +20,7 @@ export type DishKind = 'hp' | 'sta' | 'foc' | 'all';
 export interface DishDef {
   /** `item.<key>` and `recipe.<key>`. */
   key: string;
-  tier: 1 | 2 | 3 | 4 | 5 | 6;
+  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   station: 'pot' | 'oven';
   ingredients: readonly (readonly [item: string, qty?: number])[];
   learn: Exclude<RecipeLearn, 'start'>;
@@ -1388,6 +1388,127 @@ const ROWS: readonly Row[] = [
     'Long Night Supper',
     'Made once a year for the whole house, and any time you can carry the fish up.',
   ],
+  // ---- Tier 7, the Glass Desert (POW-M9-06) ----
+  [
+    'mirage_stew',
+    7,
+    'pot',
+    [['item.raw_meat'], ['item.dune_date'], ['item.onion']],
+    X,
+    'hp',
+    'Mirage Stew',
+    'Three days in the same pot, at three different wells.',
+  ],
+  [
+    'salt_baked_bream',
+    7,
+    'oven',
+    [['item.fish_salt_bream'], ['item.salt', 2]],
+    X,
+    'hp',
+    'Salt-Baked Bream',
+    'Crack the crust at the table. Half the fun is the hammer.',
+  ],
+  [
+    'pupfish_crisps',
+    7,
+    'pot',
+    [['item.fish_pan_pupfish', 2], ['item.pepper']],
+    X,
+    'sta',
+    'Pupfish Crisps',
+    'A paper cone of them, still jumping.',
+  ],
+  [
+    'date_cakes',
+    7,
+    'oven',
+    [['item.dune_date', 2], ['item.flour']],
+    X,
+    'sta',
+    'Date Cakes',
+    'Pressed flat to ride under a saddle.',
+  ],
+  [
+    'fig_ice',
+    7,
+    'pot',
+    [['item.cactus_fig', 2], ['item.dew_vial']],
+    X,
+    'foc',
+    'Cactus Fig Ice',
+    'Made at night on the salt, when even the sand is cold.',
+  ],
+  [
+    'night_bloom_tea',
+    7,
+    'pot',
+    [['item.night_bloom'], ['item.dune_date'], ['item.dew_vial']],
+    X,
+    'foc',
+    'Night Bloom Tea',
+    'One flower to a pot. It opens again in the cup.',
+  ],
+  [
+    'barb_skewers',
+    7,
+    'pot',
+    [['item.fish_well_barb'], ['item.garlic']],
+    X,
+    'sta',
+    'Barb Skewers',
+    'Four to a stick, and nobody has ever eaten one stick.',
+  ],
+  [
+    'lamp_bread',
+    7,
+    'oven',
+    [['item.flour', 2], ['item.night_bloom']],
+    X,
+    'foc',
+    'Lamp Bread',
+    'Baked after dark in Lantern Steps, with petals in the crust.',
+  ],
+  [
+    'drovers_porridge',
+    7,
+    'pot',
+    [['item.barley'], ['item.dune_date'], ['item.goat_milk']],
+    X,
+    'sta',
+    "Drover's Porridge",
+    'Eaten in the saddle, with a spoon tied to the bowl.',
+  ],
+  [
+    'tilapia_tagine',
+    7,
+    'pot',
+    [['item.fish_oasis_tilapia'], ['item.saffron'], ['item.onion']],
+    X,
+    'hp',
+    'Tilapia Tagine',
+    'Slow, yellow and worth waiting for.',
+  ],
+  [
+    'eel_in_fig',
+    7,
+    'oven',
+    [['item.fish_white_eel'], ['item.cactus_fig'], ['item.salt']],
+    X,
+    'hp',
+    'White Eel with Fig',
+    'Sweet and salt from the same acre of nothing.',
+  ],
+  [
+    'caravan_feast',
+    7,
+    'pot',
+    [['item.fish_sand_lungfish'], ['item.raw_meat'], ['item.dune_date'], ['item.cactus_fig']],
+    X,
+    'all',
+    'Caravan Feast',
+    'For the night before the wagons roll. Everyone brings a bowl.',
+  ],
 ];
 
 /**
@@ -1401,6 +1522,11 @@ export const TIER34_DISH_KEYS: ReadonlySet<string> = new Set(
 /** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
 export const MIRE_DISH_KEYS: ReadonlySet<string> = new Set(
   ROWS.filter((r) => r[1] === 5).map((r) => r[0]),
+);
+
+/** The Glass Desert's twelve (design/16, POW-M9-06), among those above. */
+export const DESERT_DISH_KEYS: ReadonlySet<string> = new Set(
+  ROWS.filter((r) => r[1] === 7).map((r) => r[0]),
 );
 
 /** Frostspine's twelve (design/15 section 4, POW-M9-04), among those above. */

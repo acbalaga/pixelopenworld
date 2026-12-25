@@ -10,8 +10,9 @@ import {
 import { TIDE } from '../content/balance/dungeons';
 import { LANTERN_BALANCE } from '../content/balance/lanterns';
 import { roomAt } from '../content/world/rooms';
+import { DESERT } from '../content/balance/desert';
 import { FROST } from '../content/balance/frost';
-import { blizzardStart, weatherFor, withMorning } from '../content/world/weather';
+import { blizzardStart, sandstormStart, weatherFor, withMorning } from '../content/world/weather';
 import type { SimState } from './state';
 
 const CYCLE_MIN = TIME.phases.reduce((n, p) => n + p.minutes, 0);
@@ -103,6 +104,8 @@ export function weatherOn(state: SimState, tick: number): Weather {
   const start = blizzardStart(region, state.seed, dayIndex(tick));
   if (start !== null && minute >= start && minute < start + FROST.blizzard.minutes)
     return 'blizzard';
+  const sand = sandstormStart(region, state.seed, dayIndex(tick));
+  if (sand !== null && minute >= sand && minute < sand + DESERT.storm.minutes) return 'sandstorm';
   return withMorning(region, weatherFor(region, state.seed, dayIndex(tick)), minute);
 }
 

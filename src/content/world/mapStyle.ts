@@ -24,6 +24,11 @@ export const Cell = {
   /** Frostspine (POW-M9-04): snow, ice, and the packed snow of a sled run. */
   Snow: 12,
   Ice: 13,
+  /** The Glass Desert (POW-M9-06): sand, glass, the salt pan and red rock floor. */
+  Sand: 14,
+  Glass: 15,
+  Salt: 16,
+  RedRock: 17,
 } as const;
 
 /** Higher wins when a cell holds several kinds. */
@@ -32,6 +37,10 @@ export const CELL_PRIORITY: Readonly<Record<number, number>> = {
   [Cell.Grass]: 1,
   [Cell.Snow]: 1,
   [Cell.Ice]: 2,
+  [Cell.Sand]: 1,
+  [Cell.Glass]: 2,
+  [Cell.Salt]: 1,
+  [Cell.RedRock]: 1,
   [Cell.Cave]: 2,
   [Cell.Dirt]: 3,
   [Cell.Crop]: 4,
@@ -50,6 +59,10 @@ export const CELL_COLOR: Readonly<Record<number, { fill: number; ink: number; al
   [Cell.Dirt]: { fill: 6, ink: 5 },
   [Cell.Snow]: { fill: 31, ink: 30, alt: 3 },
   [Cell.Ice]: { fill: 15, ink: 14, alt: 31 },
+  [Cell.Sand]: { fill: 7, ink: 6, alt: 8 },
+  [Cell.Glass]: { fill: 14, ink: 13, alt: 15 },
+  [Cell.Salt]: { fill: 3, ink: 31, alt: 2 },
+  [Cell.RedRock]: { fill: 5, ink: 4, alt: 6 },
   [Cell.Water]: { fill: 13, ink: 12, alt: 14 },
   [Cell.Cobble]: { fill: 18, ink: 17 },
   [Cell.Planks]: { fill: 6, ink: 4 },
@@ -80,16 +93,16 @@ export const MAP_MARK = {
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */
 function kindOfTile(def: string): number {
-  if (/^tile\.(tree_|bush_|alder_|cloudpine_)/.test(def)) return Cell.Tree;
+  if (/^tile\.(tree_|bush_|alder_|cloudpine_|ironpalm_|cactus_)/.test(def)) return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
   if (
-    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon)/.test(
+    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon|old_wall|old_column|cliff_door|cliff_window|gd_solid|mirror_gate|read_gate)/.test(
       def,
     )
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack)/.test(
       def,
     )
   )
@@ -128,6 +141,19 @@ export function terrainCell(id: number): number {
     case Terrain.Court:
     case Terrain.Holds:
       return Cell.Cobble;
+    case Terrain.OldPaving:
+    case Terrain.Mats:
+      return Cell.Cobble;
+    case Terrain.Drove:
+      return Cell.Dirt;
+    case Terrain.Dune:
+      return Cell.Sand;
+    case Terrain.Glass:
+      return Cell.Glass;
+    case Terrain.SaltPan:
+      return Cell.Salt;
+    case Terrain.RedFloor:
+      return Cell.RedRock;
     case Terrain.Snow:
     case Terrain.DeepSnow:
     case Terrain.Needles:

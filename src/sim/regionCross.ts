@@ -76,6 +76,8 @@ export function crossRegion(
   const seen = new Set(state.visited ?? []);
   for (const r of [from, to]) if (r !== 'dawnmeadow') seen.add(r);
   state.visited = seen.size > 0 ? [...seen].sort() : undefined;
+  // Heat and cold share a gauge, and neither follows the avatar over a border (POW-M9-06).
+  state.frost.cold = 0;
   state.place = to;
   state.region = to;
   state.crossing = undefined;

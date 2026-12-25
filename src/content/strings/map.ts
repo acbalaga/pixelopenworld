@@ -28,6 +28,9 @@ export const MAP_STRINGS = {
   wholeHint: 'Dungeons you have been in show below the land, for reference.',
   /** The title of a dungeon's own sheet, and the mark on its way out. */
   below: 'Below ground',
+  /** The caravan city's own sheet, and its mark on the land, wherever it is camped (POW-M9-06). */
+  mirage: 'Mirage',
+  mirageNow: 'Mirage, camped here today',
   wayOut: 'The way out',
   /** How far and which way, for lists and the card. */
   away: '{n} steps {dir}',
@@ -147,6 +150,8 @@ export const MAP_STRINGS = {
     weir_gatehouse: 'The Weir gatehouse',
     highhearth_tower: 'The bell tower of Highhearth',
     frozen_beacon: 'The frozen beacon',
+    buried_tower: 'The buried tower',
+    burning_glass: 'The Burning Glass',
   },
   /** What the Millbrook fields are called once the player leases the field there (POW-M6-25). */
   millbrookLeased: 'Your Millbrook field',
@@ -215,6 +220,20 @@ export const MAP_STRINGS = {
     snowfields: 'The snowfields',
     the_white: 'The White',
     summit: 'The summit',
+    south_well: 'South Well',
+    west_well: 'West Well',
+    old_gate_well: 'Old Gate Well',
+    lantern_steps: 'Lantern Steps',
+    saltcamp: 'Saltcamp',
+    map_hall: 'The Map Hall',
+    mirror_stair: 'The Mirror Stair',
+    burning_glass: 'The Burning Glass',
+    drovers_line: "The Drover's Line",
+    red_canyons: 'The red canyons',
+    salt_pan: 'The salt pan',
+    buried_city: 'The buried city',
+    glass_flats: 'The glass flats',
+    shade_cliffs: 'The shade cliffs',
   },
   waystones: {
     hearthford: 'Hearthford Waystone',
@@ -253,6 +272,12 @@ export const MAP_STRINGS = {
     bell_court: 'Bell Court Waystone',
     pass_gate: 'Pass Gate Waystone',
     frozen_beacon: 'Frozen Beacon Waystone',
+    mirage: 'Mirage Waystone',
+    lantern_steps: 'Lantern Steps Waystone',
+    saltcamp: 'Saltcamp Waystone',
+    map_hall: 'Map Hall Waystone',
+    mirror_stair: 'Mirror Stair Waystone',
+    buried_tower: 'Buried Tower Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

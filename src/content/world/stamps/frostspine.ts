@@ -276,6 +276,9 @@ function summit(): StampV2 {
   b.object(10, 16, 'tile.brazier').place('fixture.ledge_fire', 10, 16);
   b.object(SUMMIT_FLAG.x, SUMMIT_FLAG.y, 'tile.summit_flag');
   b.place('fixture.rest_point', 15, 9);
+  // The long glide (POW-M9-06): off the north-east edge, with the wind behind you.
+  b.place('fixture.fs_long_glide', 15, 5);
+  b.object(14, 5, 'tile.snow_flags').object(16, 6, 'tile.snow_flags');
   b.object(9, 8, 'tile.cairn').object(8, 11, 'tile.cairn');
   return b.toStamp('fs_summit');
 }

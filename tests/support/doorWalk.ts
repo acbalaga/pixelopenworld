@@ -1,11 +1,14 @@
 import { HOUSES } from '../../src/content/world/interiors';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
+import { DESERT } from '../../src/content/balance/desert';
+import { campGateKind, campOn } from '../../src/content/world/camps';
 import { CROSSINGS } from '../../src/content/world/crossings';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
 import { STAMPS } from '../../src/content/world/stamps';
 import { createAvatar } from '../../src/sim/avatar';
 import { arriveAt } from '../../src/sim/doorstep';
+import { campNow } from '../../src/sim/desert';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import { createEventQueue } from '../../src/sim/kernel/events';
 import { dirStep, type Direction } from '../../src/sim/kernel/fixed';
@@ -63,7 +66,7 @@ export function ground(region: string): Ground {
             : def.cross
               ? 'cross'
               : 'portal';
-      if (type === null || (type === 'portal' && !def?.to)) continue;
+      if (type === null || (type === 'portal' && !def?.to && !def?.toCamp)) continue;
       ways.push({
         kind: o.kind,
         region,
@@ -126,6 +129,22 @@ export class DoorWalker {
       c.open = true;
       const b = getComp(this.s.entities, f, 'body');
       if (b) b.solid = false;
+    }
+    // The caravan city's gate is only there on its days, and two ways ask for a mount or a wind.
+    const { when, crossNeeds } = FIXTURES[w.kind]!;
+    if (when && 'camp' in when)
+      while (campNow(this.s).id !== when.camp) this.s.worldTick += 24 * 3600;
+    if (crossNeeds) {
+      const need = DESERT.ways;
+      const { points } = getComp(this.s.entities, this.me, 'skills')!;
+      this.s.weatherOverride = crossNeeds === 'glide' ? 'snow' : 'clear';
+      points['skill.gale'] = need.glide.gale;
+      points['skill.taming'] = need.ford.taming;
+      if (crossNeeds === 'ford') {
+        this.s.taming.owned = [{ id: 1, kind: need.ford.mount } as never];
+        this.s.taming.active = 1;
+        this.s.taming.mounted = true;
+      }
     }
     const house = HOUSES.findIndex((h) => h.kinds.out === w.kind);
     if (house >= 0) this.s.home.house = house + 1;
@@ -240,6 +259,8 @@ export function walkBack(g: DoorWalker, w: Way, ticks = 90): boolean {
 /** The way that leads back from where `w` leads: the partner door, or null after a drop. */
 export function wayBack(w: Way): string | null {
   const def = FIXTURES[w.kind]!;
+  // Out of the caravan city, to the well it is at on the first day.
+  if (def.toCamp) return campGateKind(campOn(0).id);
   if (w.type !== 'cross')
     return FIXTURES[def.to!]?.type === 'portal' || w.type === 'lift' ? def.to! : null;
   const to = def.cross!;
@@ -247,5 +268,6 @@ export function wayBack(w: Way): string | null {
     .ways.filter((o) => o.type === 'cross')
     .map((o) => ({ o, d: Math.hypot(o.x - to.x, o.y - to.y) }))
     .sort((a, b) => a.d - b.d)[0];
-  return near ? near.o.kind : null;
+  // A landing with no way out by it is a drop, as the long glide off the summit is.
+  return near && near.d <= 12 ? near.o.kind : null;
 }

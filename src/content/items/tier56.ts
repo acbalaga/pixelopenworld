@@ -25,7 +25,7 @@ const REGION_OF: Readonly<Record<number, string>> = {
 };
 
 /** The regions that bring the tier 5 to 8 sources, until their maps are built. */
-export const COMING_REGIONS: readonly string[] = ['glass_desert', 'crown'];
+export const COMING_REGIONS: readonly string[] = ['crown'];
 
 /**
  * Items no one in the world has yet: a tier waits until its region is built. Travelers have none to

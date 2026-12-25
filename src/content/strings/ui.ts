@@ -451,7 +451,7 @@ export const UI_STRINGS = {
     giverMarks: 'Show who has work',
     showNames: 'Show names over people',
     tacticsAssist: 'Tactics Assist: your Tactics fight when you are not touching the controls',
-    gentleCold: 'Gentle cold: Frostspine chills you half as fast',
+    gentleCold: 'Gentle weather: cold and heat wear you down half as fast',
     prefetchRegions: 'Download the region for offline play',
     pinRegion: 'Keep this region for offline play',
     scheme: 'Controls',

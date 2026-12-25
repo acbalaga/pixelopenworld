@@ -5,6 +5,8 @@ import { FROST } from '../content/balance/frost';
 import { coldStepAt, WARM_TYPES } from '../content/world/coldGround';
 import { FIXTURES } from '../content/world/fixtures';
 import { roomAt } from '../content/world/rooms';
+import { desertExposure, heatFill, heatWorn, inDesert, isHot } from './desert';
+import { isPresent } from './fixturePresent';
 import { flameKeeps } from './flame';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -29,7 +31,8 @@ export function warmAt(state: SimState, x: number, y: number): boolean {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
     const reach = def ? (def.warm ?? WARM_TYPES[def.type]) : undefined;
-    if (!reach || (def?.warmLit && !f?.open)) continue;
+    if (!def || !reach || (def.warmLit && !f?.open)) continue;
+    if (def.when && !isPresent(state, id, def)) continue;
     const p = getComp(state.entities, id, 'pos');
     if (p && Math.hypot(p.x - x, p.y - y) <= reach * TILE * SUBPX) return true;
   }
@@ -56,9 +59,13 @@ export function linedKeeps(state: SimState, who: EntityId): number {
 /** Points a second the avatar's clothes, mount, elixir and tonic keep off. */
 export function coldKept(state: SimState, who: EntityId): number {
   const eq = getComp(state.entities, who, 'inventory')?.equipment;
-  let n = 0;
+  let n = linedKeeps(state, who);
+  // In the sun other clothes count, and a flame is no help (POW-M9-06).
+  if (isHot(state))
+    return (
+      n + heatWorn(state, who) + (state.frost.tonicUntil > state.worldTick ? C.tonic.keeps : 0)
+    );
   if (eq) for (const s of Object.values(eq)) if (s) n += C.worn[s.item] ?? 0;
-  n += linedKeeps(state, who);
   if (modAdd(activeMods(state, who), 'chillProof') > 0) n += C.coldBlood;
   if (state.frost.tonicUntil > state.worldTick) n += C.tonic.keeps;
   const tm = state.taming;
@@ -79,6 +86,7 @@ export function exposureOf(state: SimState, who: EntityId): number {
   // Under the ground the cold is the room's own, whatever the sky is doing (POW-M9-05).
   if (room && !room.outdoors)
     return room.chill ? room.chill + (hasStatus(state, who, 'wet') ? C.wet : 0) : 0;
+  if (inDesert(state)) return desertExposure(state, who);
   const step = coldStepAt(state.region, t.x, t.y);
   if (step === null) return 0;
   const w = currentWeather(state);
@@ -92,6 +100,10 @@ export function exposureOf(state: SimState, who: EntityId): number {
 /** True while the gauge is past half, so Stamina comes back slowly. */
 export const isChilledThrough = (state: SimState): boolean => state.frost.cold >= C.half;
 
+/** How fast the gauge fills, percent, whatever fills it (POW-M9-06). */
+export const fillPct = (state: SimState, who: EntityId): number =>
+  isHot(state) ? heatFill(state, who) : 100;
+
 /** Takes `points` off the gauge. */
 export function warmBy(state: SimState, points: number): void {
   state.frost.cold = Math.max(0, state.frost.cold - points);
@@ -99,7 +111,7 @@ export function warmBy(state: SimState, points: number): void {
 
 /** A cooked dish warms whoever eats it, and the tonic keeps the cold off for a while. */
 export function warmedByFood(state: SimState, item: string, dish: boolean): void {
-  if (item === 'item.warming_tonic') {
+  if (item === (isHot(state) ? 'item.cooling_tonic' : 'item.warming_tonic')) {
     state.frost.tonicUntil = state.worldTick + C.tonic.ticks;
     warmBy(state, C.tonic.gives);
   } else if (dish) warmBy(state, C.dish);

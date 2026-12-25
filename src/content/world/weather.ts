@@ -2,6 +2,7 @@
  * Weather (M4-09, design/02): one kind per region per in-game day, drawn from a seeded table.
  * Pure data and one pure function, so the sim, the renderer and the tests agree.
  */
+import { DESERT } from '../balance/desert';
 import { FROST } from '../balance/frost';
 import { WEATHER, type Weather } from '../balance/time';
 
@@ -27,6 +28,9 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   // Frostspine (regions/06 section 3): snow and clear most often, some fog. Its blizzards come on
   // snow days (`blizzardStart`).
   frostspine: { snow: 44, clear: 42, fog: 14 },
+  // The Glass Desert (regions/07): clear or a hot spell, now and then a haze, and hardly ever rain. Its
+  // sandstorms come on some dry days (`sandstormStart`).
+  glass_desert: { clear: 54, heat: 34, fog: 8, rain: 4 },
 };
 
 /**
@@ -58,6 +62,32 @@ export function blizzardStart(region: string, seed: number, day: number): number
   const roll = mix(seed >>> 0, hashString(`${region}.blizzard`), day);
   if (roll % 100 >= B.chancePct) return null;
   return B.from + (Math.floor(roll / 100) % (B.to - B.from + 1));
+}
+
+/** The regions a sandstorm blows in (POW-M9-06). */
+const SANDSTORM_REGIONS: ReadonlySet<string> = new Set(['glass_desert']);
+
+/** The minute of the day a sandstorm begins, or null on a day with none. As `blizzardStart`. */
+export function sandstormStart(region: string, seed: number, day: number): number | null {
+  if (!SANDSTORM_REGIONS.has(region) || weatherFor(region, seed, day) === 'rain') return null;
+  const S = DESERT.storm;
+  const roll = mix(seed >>> 0, hashString(`${region}.sandstorm`), day);
+  if (roll % 100 >= S.chancePct) return null;
+  return S.from + (Math.floor(roll / 100) % (S.to - S.from + 1));
+}
+
+/**
+ * Which of the three sets of hatches the sand has left bare (0 to 2), at a minute of a day. Only a
+ * storm changes it: the set belongs to the last day a storm blew itself out, looked for no further
+ * back than a fortnight, so every device agrees without anything saved.
+ */
+export function sandSet(region: string, seed: number, day: number, minute: number): 0 | 1 | 2 {
+  for (let d = day; d > day - 14; d--) {
+    const start = d < 0 ? null : sandstormStart(region, seed, d);
+    if (start === null || (d === day && minute < start + DESERT.storm.minutes)) continue;
+    return (mix(seed >>> 0, hashString(`${region}.sand`), d) % 3) as 0 | 1 | 2;
+  }
+  return 0;
 }
 
 /** The table for a region that has none of its own. */

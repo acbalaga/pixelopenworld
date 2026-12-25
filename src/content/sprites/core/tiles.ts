@@ -484,6 +484,82 @@ const frostspine: TileDef[] = [
   ].map((n) => solidTile(`tile.${n}`)),
 ];
 
+/**
+ * The Glass Desert's own tiles (POW-M9-06): its sands, glass and salt, red rock, the caravan city's
+ * wagons and tents, the buried city, and the dungeons' fronts. Their sprites are in `region-7`.
+ */
+const glassDesert: TileDef[] = [
+  ...['dune', 'drove', 'glass', 'saltpan', 'redfloor', 'oldpaving', 'mats'].flatMap((n) =>
+    [0, 1].map((v) => baseTile(`tile.${n}_${v}`)),
+  ),
+  ...['silk_grass_wild', 'sand_tracks', 'red_pebbles', 'rug_red', 'rug_blue', 'sand_pit'].map(
+    (n) => ({ ...detailTile(`tile.${n}`), tags: [] }),
+  ),
+  ...['old_bones', 'cushions'].map((n) => solidTile(`tile.${n}`, { collision: 'none' })),
+  ...['ironpalm_0_canopy', 'ironpalm_1_canopy', 'sail_0', 'sail_1'].map((n) =>
+    solidTile(`tile.${n}`, { layer: 'overhead', collision: 'none' }),
+  ),
+  ...[
+    'ironpalm_0_trunk',
+    'ironpalm_1_trunk',
+    'red_cliff',
+    'red_cliff_top',
+    'red_rock_0',
+    'red_rock_1',
+    'cactus_0',
+    'cactus_1',
+    'glass_spire_0',
+    'glass_spire_1',
+    'sand_bank',
+    'drover_pole',
+    'sail_post',
+    'wagon_smith',
+    'wagon_wright',
+    'wagon_weaver',
+    'wagon_tinker',
+    'wagon_still',
+    'wagon_rune',
+    'wagon_store',
+    'wagon_home',
+    'silk_tent_0',
+    'silk_tent_1',
+    'inn_tent',
+    'square_fire',
+    'wall_salt',
+    'wall_salt_window',
+    'wall_salt_door',
+    'wall_salt_top',
+    'cliff_door',
+    'cliff_window',
+    'map_dome',
+    'old_wall',
+    'old_wall_carved',
+    'old_wall_top',
+    'old_column',
+    'old_column_broken',
+    'old_jars',
+    'jar_fallen',
+    'buried_tower',
+    'burning_glass',
+    'rules_hall',
+    'hourglass_front',
+    'mirror_gate',
+    'read_gate',
+    'salt_stack',
+    'salt_saw',
+    'camel_saddle',
+    'water_jars',
+    'lamp_row',
+    'night_lamp',
+    'map_table',
+    'spice_stall',
+    'star_board',
+    'half_wheel',
+    'burrow',
+    'gd_solid',
+  ].map((n) => solidTile(`tile.${n}`)),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -495,4 +571,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...dungeon,
   ...sunkenMire,
   ...frostspine,
+  ...glassDesert,
 ];

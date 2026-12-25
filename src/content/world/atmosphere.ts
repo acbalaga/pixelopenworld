@@ -119,6 +119,17 @@ export const LIGHTS = {
     'tile.felt_tent': { radius: 26, color: 22, alpha: 0.5 },
     'tile.far_crown': { radius: 40, color: 47, alpha: 0.4, rise: 24 },
     'tile.far_shine': { radius: 70, color: 47, alpha: 0.6 },
+    // The Glass Desert (POW-M9-06): the caravan's lamps and its fire, lit cliff and salt windows, tents
+    // with somebody home, and the last of the sun in the Burning Glass.
+    'tile.night_lamp': { radius: 40, color: 23, alpha: 0.75, rise: 14 },
+    'tile.lamp_row': { radius: 44, color: 23, alpha: 0.7, rise: 14 },
+    'tile.square_fire': { radius: 130, color: 22, alpha: 0.9, rise: 12 },
+    'tile.cliff_window': { radius: 26, color: 47, alpha: 0.6 },
+    'tile.wall_salt_window': { radius: 28, color: 47, alpha: 0.6 },
+    'tile.inn_tent': { radius: 48, color: 23, alpha: 0.5, rise: 14 },
+    'tile.silk_tent_0': { radius: 30, color: 47, alpha: 0.45, rise: 12 },
+    'tile.silk_tent_1': { radius: 30, color: 22, alpha: 0.45, rise: 12 },
+    'tile.burning_glass': { radius: 80, color: 22, alpha: 0.6, rise: 120 },
     // What glows in the dungeons (POW-M8-12): growing things, then fires and lamps.
     'tile.dg_l_glowcap': { radius: 18, color: 14, alpha: 0.5 },
     'tile.dg_l_mistcap': { radius: 16, color: 15, alpha: 0.4 },

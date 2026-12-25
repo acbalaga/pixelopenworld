@@ -15,6 +15,7 @@ import {
 } from '../../src/content/world/dungeons/rootway';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { dungeonOfRoom } from '../../src/content/world/dungeons';
+import { DESERT_FIXTURES } from '../../src/content/world/desertFixtures';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt, roomsOf } from '../../src/content/world/rooms';
 import { STAMPS } from '../../src/content/world/stamps';
@@ -105,7 +106,8 @@ describe('the Rootway graph', () => {
     const solid = (x: number, y: number): number => grid.solidAt(x, y);
     // Whisperwood's, Saltreach's and Ironvale's portals stand in their own maps
     // (tests/unit/whisperwoodDungeons, tests/sim/saltreachDungeons, tests/unit/ironvaleMines,
-    // tests/unit/dungeonLandings for Ironvale's, Sunken Mire's and Frostspine's dungeons).
+    // tests/unit/dungeonLandings for Ironvale's, Sunken Mire's and Frostspine's dungeons,
+    // tests/unit/glassDesertRoster for the caravan city's gates).
     const elsewhere = new Set(
       [
         ...WHISPERWOOD_BUILT,
@@ -116,6 +118,7 @@ describe('the Rootway graph', () => {
         ...FROSTSPINE_BUILT,
       ].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
+    for (const f of DESERT_FIXTURES) elsewhere.add(f.kind);
     for (const f of Object.values(FIXTURES)) {
       if (elsewhere.has(f.kind)) continue;
       if (!f.at || (f.type !== 'portal' && f.type !== 'arrival')) continue;

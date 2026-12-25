@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "frostspine",
-  "hash": "5e76bffbe7ba8d12",
+  "hash": "d9d695c5dbc3670f",
   "seed": 20260604,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 0,
   "reachableBlocks": {
-    "count": 6014,
+    "count": 6052,
     "fog": {
       "6,6": "ffffffffffffffff",
       "3,10": "ffffffffffffffff",
@@ -40,7 +40,7 @@
       "6,10": "ffffffffffffffff",
       "3,11": "0301000000000000",
       "10,4": "fcfcffffffffffff",
-      "1,4": "fcfcffffffffffff",
+      "1,4": "ffffffffffffffff",
       "9,1": "c3c3ffffffffffff",
       "9,4": "ffffffffffffffff",
       "1,6": "fffffcfcfcfcfcfc",
@@ -50,6 +50,7 @@
       "2,9": "ffffffffffffffff",
       "2,11": "ffffffffffffffff",
       "7,5": "ffffffffedffffcf",
+      "0,4": "c0c0c0c080808000",
       "7,1": "0f0fffffffffffff",
       "4,8": "ffffffffffffffff",
       "8,5": "ffffffffffffffff",
@@ -73,9 +74,10 @@
       "2,6": "ffffffffffffffff",
       "4,7": "ffffffffffffffff",
       "10,3": "3f3f3f3fffff6060",
+      "1,3": "ffffffffffffffff",
       "7,8": "ffffffffffffffff",
       "2,8": "ffffffffffffffff",
-      "1,3": "fffffcfcfffffcfc",
+      "0,3": "000000071f786040",
       "1,7": "fcfcfffffcfcfcfc",
       "6,1": "ffffffffffffffff",
       "6,3": "ffffffffffffffff",
@@ -288,7 +290,7 @@
       "file": "chunk-4-2.bin",
       "cx": 4,
       "cy": 2,
-      "hash": "092215256f5a7c8c"
+      "hash": "4188be4539fa1668"
     },
     {
       "file": "chunk-5-2.bin",
@@ -336,13 +338,13 @@
       "file": "chunk-0-3.bin",
       "cx": 0,
       "cy": 3,
-      "hash": "1f8f530a59876144"
+      "hash": "3f13ca5623b9ae6d"
     },
     {
       "file": "chunk-1-3.bin",
       "cx": 1,
       "cy": 3,
-      "hash": "21f12d0b6ab2902e"
+      "hash": "ae1212e6f1b0d678"
     },
     {
       "file": "chunk-2-3.bin",
@@ -408,13 +410,13 @@
       "file": "chunk-0-4.bin",
       "cx": 0,
       "cy": 4,
-      "hash": "c2294a1703c54fab"
+      "hash": "f75abb388b01f9bb"
     },
     {
       "file": "chunk-1-4.bin",
       "cx": 1,
       "cy": 4,
-      "hash": "c13b8cc644e348d9"
+      "hash": "6fa2e708408bca6b"
     },
     {
       "file": "chunk-2-4.bin",
@@ -486,13 +488,13 @@
       "file": "chunk-1-5.bin",
       "cx": 1,
       "cy": 5,
-      "hash": "5946830b51a3ca85"
+      "hash": "32a9687f6279ff9d"
     },
     {
       "file": "chunk-2-5.bin",
       "cx": 2,
       "cy": 5,
-      "hash": "f632836700ab5033"
+      "hash": "d61d3c4dbdfe2d14"
     },
     {
       "file": "chunk-3-5.bin",

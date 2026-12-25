@@ -56,6 +56,11 @@ export const FISHING = {
    * and the skill it asks for (POW-M9-04). A blizzard is short, so he is not. Landed once per save.
    */
   winterKing: { pct: 25, skill: 65 },
+  /**
+   * Grandmother Carp (the Glass Desert): the chance a bite after dark is her, at the well the caravan
+   * city stands at, and the skill she asks for (POW-M9-06). Landed once per save.
+   */
+  grandmother: { pct: 20, skill: 75 },
   /** A fight landed within this many ticks of the fewest it can take may lift the catch to Fine. */
   cleanSlack: 20,
   /** A catch rolls its size from two draws, averaged, so the middle is common and the ends are rare. */

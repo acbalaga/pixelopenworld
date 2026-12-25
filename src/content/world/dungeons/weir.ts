@@ -12,7 +12,8 @@
  *   a Fen Eel laid in its pool with a quiet hand (Stealth 50), and the bell rung.
  * - The gate's back: the yard on the desert road, and a stair down to the wheel hall.
  * - The old culvert (another way, and the return secret): Delving 50 through the fallen stone, one
- *   dive in the dark, and the lock-keeper's loft. The only way out of it is back the same way.
+ *   dive in the dark, and the lock-keeper's loft. Past the loft the culvert is dry, and comes up in the
+ *   Glass Desert (POW-M9-06).
  *
  * Every room is beside the wheel hall, so the wheel is always loaded where its water is. Rooms sit
  * from chunk row 14, on 32 tile cells.
@@ -24,6 +25,8 @@ import { chest, diveHole, flood, gate, lever, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
 
 const ID = 'dungeon.the_weir';
+/** The loft's floor, two tiles below the way out to the Glass Desert, in region tiles. */
+export const LOFT_LANDING = { x: 10, y: 485 } as const;
 export const WEIR_ORIGIN = { x: 0, y: 14 * 32 } as const;
 
 const M = roomMaps({
@@ -146,7 +149,7 @@ const M = roomMaps({
   // The old culvert: dark, blocked with stone, and one dive to the lock-keeper's loft.
   w7: [
     '############',
-    '####.......#',
+    '####....D..#',
     '####.h...d.#',
     '##.......z.#',
     '####.......#',
@@ -233,6 +236,7 @@ const SPECS: readonly RoomSpec[] = [
       v: k('stone'),
       y: k('culvert_a'),
       z: k('culvert_b'),
+      D: k('loft_way'),
       h: k('chest_loft'),
       d: 'desk',
     },
@@ -296,6 +300,18 @@ const PARTS: FixtureDef[] = [
   gate('wr_stone_gate', 'wr_stone'),
   diveHole('wr_culvert_a', 'wr_culvert', 'a'),
   diveHole('wr_culvert_b', 'wr_culvert', 'b'),
+  // The rest of the old culvert, dry past the loft (POW-M9-06): it comes up in the Glass Desert.
+  {
+    kind: 'fixture.wr_loft_way',
+    type: 'portal',
+    cross: { region: 'glass_desert', x: 83, y: 332 },
+  },
+  // Its other end, in the desert's culvert mouth: back down to the loft's floor.
+  {
+    kind: 'fixture.cross_old_culvert_glass_desert',
+    type: 'portal',
+    cross: { region: 'sunken_mire', ...LOFT_LANDING },
+  },
   chest(ID, 'wr_chest_foot', { items: [{ item: 'item.antidote_5', qty: 2 }], coin: 120 }),
   chest(ID, 'wr_chest_race', { items: [{ item: 'item.bog_iron_ore', qty: 6 }], coin: 150 }),
   chest(ID, 'wr_chest_loft', { items: [{ item: 'item.amber', qty: 4 }], coin: 320 }),

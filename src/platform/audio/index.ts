@@ -2,6 +2,8 @@ import { SFX } from '../../content/audio/sfx';
 import {
   IRONVALE_DAY_TRACK,
   IRONVALE_NIGHT_TRACK,
+  DESERT_DAY_TRACK,
+  DESERT_NIGHT_TRACK,
   FROST_DAY_TRACK,
   FROST_NIGHT_TRACK,
   MIRE_DAY_TRACK,
@@ -33,6 +35,8 @@ export function createGameAudio(): AudioEngine {
         MIRE_NIGHT_TRACK,
         FROST_DAY_TRACK,
         FROST_NIGHT_TRACK,
+        DESERT_DAY_TRACK,
+        DESERT_NIGHT_TRACK,
       ].map((t) => [t.id, t]),
     ),
   });
