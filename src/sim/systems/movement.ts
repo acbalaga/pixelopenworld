@@ -2,7 +2,7 @@ import { FROST } from '../../content/balance/frost';
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { mountSpeed } from '../mount';
 import { COMBAT } from '../../content/balance/combat';
-import { Dir, dirStep, facingFor, type Direction } from '../kernel/fixed';
+import { dirStep, facingFor, type Direction } from '../kernel/fixed';
 import { getComp, query } from '../kernel/entities';
 import type { SimState } from '../state';
 import { moveBoxSolid, type Box, type CollisionGrid } from './collision';

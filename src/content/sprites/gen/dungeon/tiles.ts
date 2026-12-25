@@ -93,8 +93,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       }
     }
     if (v === 3) marks(im, r, 3, 0.8, (x, y) => wrap(im, x, y, a[3]));
-    if (v === 2)
-      for (let i = 0; i < 7; i++) wrap(im, 4 + i, 12 - i + Math.floor(r() * 2), t[0]);
+    if (v === 2) for (let i = 0; i < 7; i++) wrap(im, 4 + i, 12 - i + Math.floor(r() * 2), t[0]);
     return im;
   },
   granite(r, t, a, v) {

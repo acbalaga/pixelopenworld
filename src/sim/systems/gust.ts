@@ -105,7 +105,9 @@ export function gustSystem(state: SimState): void {
         f.calm = t >= GUST.periodTicks - GUST.warnTicks ? beat + 1 : beat;
     }
     // A shutter that stands the wrong way keeps the wind out of this lane (POW-M9-05).
-    const shut = Object.entries(def.gust.shutters ?? {}).some(([k, on]) => tapOpen(state, k) !== on);
+    const shut = Object.entries(def.gust.shutters ?? {}).some(
+      ([k, on]) => tapOpen(state, k) !== on,
+    );
     const calmed = f.calm === beat || shut;
     f.open = warning(t) && !calmed;
     if (!blowing(t) || calmed) continue;

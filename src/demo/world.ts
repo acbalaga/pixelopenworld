@@ -3852,11 +3852,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           lightIndex.forVisible(view.x, view.y, view.w, view.h, 64, (l) => glow(l.x, l.y, l.def));
           for (const f of fixturesIn(room)) {
             const def = FIXTURES[f.kind];
-            const l = def?.brazier || (def?.glows && f.open)
-              ? LIGHTS.fixtures.torch
-              : f.open
-                ? LIGHTS.fixtures[def?.type ?? '']
-                : undefined;
+            const l =
+              def?.brazier || (def?.glows && f.open)
+                ? LIGHTS.fixtures.torch
+                : f.open
+                  ? LIGHTS.fixtures[def?.type ?? '']
+                  : undefined;
             if (l && def?.type !== 'waystone') glow(f.tx * 16 + 8, f.ty * 16 + 6, l);
           }
           if (
