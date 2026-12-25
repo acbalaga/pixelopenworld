@@ -1,5 +1,5 @@
 import { poiChest } from '../../../pois/types';
-import { crossingsIn } from '../../crossings';
+import { WOOD_ROAD, crossingsIn } from '../../crossings';
 import { DAWNMEADOW_POIS } from '../../../regions/dawnmeadow/pois/pois';
 import { PAGE_SITES, REQUEST_VIGILS } from '../../../pois/requestSites';
 import { signKind } from '../../../pois/signs';
@@ -13,13 +13,13 @@ import { MOUTHS } from '../../dungeons/mouths';
 import { THORNWALL_MOUTH } from '../../dungeons/thornwall';
 import { DEEPS_MOUTH } from '../../dungeons/deeps';
 import { UNDERMILL_MOUTH } from '../../dungeons/undermill';
-import { CLIMB_TOP, LANDING, LANDING_SPOTS } from '../../dungeons/west';
 import { BUILT_DUNGEONS } from '../../dungeons/registry';
 import { WORLD_INTERIORS } from '../../interiors';
 import { HEARTHFORD_SIZE, TOWN_PARTS } from '../../stamps/hearthford';
 import { DAWNMEADOW_WAKE_POINTS, WAKE_IDS } from '../../wake';
 import { WAYSTONES } from '../../waystones';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { tidyCliffs } from '../tidy';
 import { CHUNKS, ZONE_OF } from './zones';
 
 /*
@@ -119,6 +119,8 @@ function masks(): { biomes: string[]; elevation: string[] } {
     biomes.push(b);
     elevation.push(e);
   }
+  // The cliffs round the Lark spring keep their line: its lookout is built into them.
+  tidyCliffs(biomes, elevation, 48, (x, y) => x >= 33 && x <= 37 && y <= 6);
   return { biomes, elevation };
 }
 
@@ -175,10 +177,6 @@ const placements: Placement[] = [
   ...BUILT_DUNGEONS.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
   ...WORLD_INTERIORS.flatMap((i) => i.placements().map((r) => stamp(r.stamp, r.x, r.y))),
   ...WORLD_INTERIORS.flatMap((i) => i.outside().map((o) => at(o.kind, o.x, o.y))),
-  // The closed yard at the far west, and the ends of the climb.
-  stamp(LANDING.stamp, LANDING.x, LANDING.y),
-  at('fixture.fc_top', CLIMB_TOP.x, CLIMB_TOP.y),
-  at('fixture.wl_climb', LANDING_SPOTS.climb.x, LANDING_SPOTS.climb.y),
   stamp(UNDERMILL_MOUTH.stamp, UNDERMILL_MOUTH.x, UNDERMILL_MOUTH.y),
   stamp(DEEPS_MOUTH.stamp, DEEPS_MOUTH.x, DEEPS_MOUTH.y),
   stamp(THORNWALL_MOUTH.stamp, THORNWALL_MOUTH.x, THORNWALL_MOUTH.y),
@@ -288,6 +286,7 @@ export const DAWNMEADOW: RegionSpec = {
     a: 'marsh',
     x: 'sea',
   },
+  coast: 6,
   biomes,
   elevation,
   roads: {
@@ -299,6 +298,11 @@ export const DAWNMEADOW: RegionSpec = {
       wlink: { x: 126, y: 190 },
       fernside: { x: 88, y: 172 },
       thornwall: { x: 24, y: 150 },
+      // The wood road leaves the Thornwall road here and runs west off the map (POW-M8-33).
+      wood_fork: { x: 46, y: 158 },
+      wood_cut: { x: 38, y: WOOD_ROAD.dawnmeadow.y },
+      wood_mouth: { x: WOOD_ROAD.dawnmeadow.x + 7, y: WOOD_ROAD.dawnmeadow.y },
+      wood_end: { x: WOOD_ROAD.dawnmeadow.x, y: WOOD_ROAD.dawnmeadow.y },
       lark_bridge: { x: 240, y: 192 },
       east_mid: { x: 262, y: 160 },
       millbrook_s: { x: 276, y: 126 },
@@ -322,6 +326,9 @@ export const DAWNMEADOW: RegionSpec = {
       { a: 'hearth_w', b: 'wlink', width: 3, surface: 'dirt' },
       { a: 'wlink', b: 'fernside', width: 3, surface: 'dirt' },
       { a: 'fernside', b: 'thornwall', width: 3, surface: 'dirt' },
+      { a: 'wood_fork', b: 'wood_cut', width: 3, surface: 'dirt' },
+      { a: 'wood_cut', b: 'wood_mouth', width: 3, surface: 'dirt' },
+      { a: 'wood_mouth', b: 'wood_end', width: 5, surface: 'dirt' },
       { a: 'hearth_e', b: 'lark_bridge', width: 3, surface: 'cobble' },
       { a: 'lark_bridge', b: 'east_mid', width: 3, surface: 'cobble' },
       { a: 'east_mid', b: 'millbrook_s', width: 3, surface: 'cobble' },

@@ -939,3 +939,47 @@ Out of scope: creature numbers in Whisperwood, the look of the Root Walk's plank
 Save: none. A load starts at the door it was saved by, with that door shut behind it.
 
 Acceptance: a test that walks into every way of every region from every side, taps the stick all eight ways and then holds it, and is never sent back. A test that turning round goes back by every two way door. A test of the three routes from Dawnmeadow to Whisperwood and home. A new door is in these tests as soon as a region places it. `npm run verify` passes.
+
+### POW-M8-33 Playtest of Dec 25: a plain road to Whisperwood
+
+Size: M Depends: POW-M8-10, POW-M8-32 (owner playtest 2026-12-25 09:19 UTC: "It seems Tier 3 map is more accessible since it's in the southeast, can we change the access to Tier 2 map too? Let's make it simpler (a road path of sorts)") Status: READY
+Refs: design/02 (Freedom of route), design/regions/01 section 7, design/regions/02 sections 5 and 7, `src/content/world/crossings.ts`, `src/content/world/regions/dawnmeadow/spec.ts`
+
+Goal: a new character walks from Hearthford to Whisperwood by road, as they already can to Saltreach.
+
+Fault found first: Saltreach is a walk along the coast road. Every way into Whisperwood needed a boss beaten, Athletics 25 or Stealth 15, and then a walled yard with three gaps.
+
+Scope:
+
+- The wood road: it leaves the Thornwall road west of Fernside, runs west over the rise and off the edge of the map, and joins the road to the Eaves on the far side.
+- The road widens to five tiles at its end, with a crossing on each, so the end works wherever the player walks off it.
+- A save made near the road's end before there was one gets the crossings too. A load used to place nothing in ground the save already held, so whatever a build added there stayed missing until the player had walked three chunks off and back.
+- A sign at the fork, the west gate's sign, and the road's name on both maps once its ground is uncovered.
+- Thornwall Pass, the Fernside climb, the badger tunnels and their yard stay as they are. The Hedge Warden still earns Edda's deed, Routines and its chest.
+
+Out of scope: the coast road's end, creature numbers in Whisperwood, any clearing of the map (a list goes to the owner first).
+
+Save: none. No tile a character could stand on became solid.
+
+Acceptance: a test that a new character walks from the west gate to the Eaves and home in under a minute and a half to the border. A test that the road leads on from anywhere across its end. A check that no open tile of either region became solid. `npm run verify` passes.
+
+### POW-M8-35 A cleaner land: no yard, straight cliffs, natural water
+
+Size: M Depends: POW-M8-33 (owner playtest 2026-12-25 09:19 UTC: "For complications we can remove it from the major map if it isn't useful or just for visuals and redraw, and refine them given the whole map will be mostly complete"; owner 2026-12-25 09:53 UTC on the list of three changes: "Yes, merge, as long as this move makes the game more "open world"") Status: READY
+Refs: design/02 (Freedom of route), design/regions/01 section 7, design/regions/02 sections 5 and 7, `src/content/world/dungeons/west.ts`, `src/content/world/regions/tidy.ts`, `tools/bake-world/fill/terrain.ts`
+
+Goal: Dawnmeadow and Whisperwood keep what a player uses and lose what is only in the way.
+
+Scope:
+
+- The walled west yard comes off the map. Thornwall Pass, the Fernside climb and the badger tunnels each open straight into their own place in Whisperwood, both ways.
+- The pass and the sett let a traveler back out without the Warden or the sneak, so nobody who comes in from the wood is shut in.
+- Stray one-cell cliff boxes and notches are straightened. The cells by the Lark spring stay, because without them the Crown's cliff has a way up.
+- Lakes, ponds and the coast get a natural edge in place of the 8-tile steps. Ground near a placed object or a stamp keeps its shape, so no dock, fishing spot or chest loses its bank.
+- A save made before this is fitted to the new land on load: anyone standing where there is now water or rock (the character, companions, dropped goods, an Echo, a respawn point) is moved to the nearest open ground.
+
+Out of scope: Saltreach, Ironvale, Frostspine and the Sunken Mire; the borders of Frostspine and the Glass Desert; a crossing with no pause between regions.
+
+Save: no change of shape. Fitted on load by `fitLand` in `src/sim/world/landRepair.ts`.
+
+Acceptance: tests that each old way opens into Whisperwood and back. A test that a save made on every spot that closed loads onto open ground that is not cut off. A check that no placed object, chest or Waystone was lost or cut off. `npm run verify` passes.

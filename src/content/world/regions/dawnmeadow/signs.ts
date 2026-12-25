@@ -20,6 +20,8 @@ export const PLACED_SIGNS: readonly SignDef[] = [
   vista('crane_top'),
   vista('lark_spring'),
   vista('delta_lookout'),
+  // Where the wood road leaves the Thornwall road (POW-M8-33).
+  { id: 'wood_fork', x: 50, y: 156 },
   { id: 'millbrook', x: 280, y: 126 },
   { id: 'reedmouth', x: 292, y: 242 },
   { id: 'stonecrop', x: 176, y: 60 },

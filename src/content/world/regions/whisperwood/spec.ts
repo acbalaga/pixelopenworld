@@ -1,5 +1,5 @@
 import { WAYSTONES } from '../../waystones';
-import { crossingsIn } from '../../crossings';
+import { WOOD_ROAD, crossingsIn } from '../../crossings';
 import {
   BARKHOLLOW_STONE,
   CAUSEWAY_BEACON,
@@ -13,9 +13,11 @@ import {
   MOSSGATE_STONE,
 } from '../../stamps/whisperwood';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { WAYS_WEST } from '../../dungeons/west';
 import { WHISPERWOOD_BUILT } from '../../dungeons/registry';
 import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
 import { WW_MOUTHS } from '../../dungeons/whisperwoodMinis';
+import { tidyCliffs } from '../tidy';
 import { CHUNKS, ZONE_OF } from './zones';
 import { WW_REQUEST_SITES } from '../../../pois/whisperwoodRequestSites';
 import { WW_SINGULAR_SITES } from '../../../pois/whisperwoodSingularSites';
@@ -121,6 +123,7 @@ function masks(): { biomes: string[]; elevation: string[] } {
     biomes.push(b);
     elevation.push(e);
   }
+  tidyCliffs(biomes, elevation, 48);
   for (const [cx, cy] of GREYMAW_WALK)
     biomes[cy] = `${biomes[cy]!.slice(0, cx)}k${biomes[cy]!.slice(cx + 1)}`;
   return { biomes, elevation };
@@ -154,6 +157,8 @@ export const WHISPERWOOD_ARRIVALS = {
   thornwall_road: { x: 380, y: 144 },
   /** A3, the mouth of the badger tunnels. */
   badger_tunnels: { x: 380, y: 208 },
+  /** A4, the wood road, open to everyone (POW-M8-33). */
+  wood_road: WOOD_ROAD.whisperwood.land,
 } as const;
 
 const districts: District[] = MOSSGATE_PARTS.map((p) => ({
@@ -192,6 +197,8 @@ const nodes = {
   a2: WHISPERWOOD_ARRIVALS.thornwall_road,
   t1: { x: 340, y: 162 },
   a3: WHISPERWOOD_ARRIVALS.badger_tunnels,
+  a4: { x: WOOD_ROAD.whisperwood.x, y: WOOD_ROAD.whisperwood.y },
+  t4: { x: WOOD_ROAD.whisperwood.x - 7, y: WOOD_ROAD.whisperwood.y },
   f3: { x: 332, y: 200 },
   // The north road to the Wardens' Lodge, with its branch west to Glimmerpool.
   n1: { x: 196, y: 120 },
@@ -237,6 +244,8 @@ const RING: [NodeId, NodeId][] = [
 const TRAILS: [NodeId, NodeId, number][] = [
   ['a2', 't1', 3],
   ['t1', 'eaves', 3],
+  ['a4', 't4', 5],
+  ['t4', 't1', 3],
   ['a1', 'f1', 2],
   ['f1', 'eaves', 2],
   ['a3', 'f3', 2],
@@ -350,6 +359,13 @@ export const WHISPERWOOD_FISHING_SPOTS = {
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).
   ...crossingsIn('whisperwood'),
+  // The far ends of Thornwall Pass, the badger tunnels and the Fernside climb: an arch each, so a
+  // way back down is seen before it is stepped into (POW-M8-35).
+  ...Object.values(WAYS_WEST).flatMap((w) => [
+    at(w.kind, w.wood.x, w.wood.y),
+    stamp('dg_mouth_arch', w.wood.x - 1, w.wood.y - 1),
+  ]),
+  stamp('dg_mouth_arch', 348, 111),
   ...WHISPERWOOD_FISHING_SPOTS.lake.map((p) => ({ kind: 'node.fishing_lake', ...p })),
   ...WHISPERWOOD_FISHING_SPOTS.river.map((p) => ({ kind: 'node.fishing_whisperwood', ...p })),
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).
@@ -503,6 +519,7 @@ export const WHISPERWOOD: RegionSpec = {
     r: 'rise',
     x: 'sea',
   },
+  coast: 6,
   biomes,
   elevation,
   roads: {

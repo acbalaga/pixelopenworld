@@ -4,8 +4,8 @@
  * (Ember, or the watch's fire basket, which anyone can push), or the withered root beside it is
  * grown aside (Mending). Rooms: the gorge mouth, the
  * briar walk, the keep hall with the carving of the bell order, the bell wall (three ledges up,
- * Athletics 20), the Warden's grove, the way out (shut behind a slab until the Warden is down or
- * asleep) and the keep's upper room, which only the Fernside climb reaches from outside.
+ * Athletics 20), the Warden's grove, the way out into Whisperwood (open to whoever
+ * gets past the Warden, POW-M8-35) and the keep's upper room, which only the Fernside climb reaches from outside.
  * Boss: the Hedge Warden. Non-combat: the Keeper's Bells in order, then a song at its root
  * (Performance 30). 3 to 5 minutes at par; 25 to 35 for a first clear.
  */
@@ -13,7 +13,7 @@ import type { FixtureDef } from '../fixtures';
 import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import type { DungeonEdge } from './types';
-import { LANDING_SPOTS } from './west';
+import { WAYS_WEST } from './west';
 
 const ID = 'dungeon.thornwall';
 export const THORNWALL_ORIGIN = { x: 0, y: 14 * 32 } as const;
@@ -191,7 +191,7 @@ const SPECS: readonly RoomSpec[] = [
       h: 'fixture.tw_chest_grove',
     },
   },
-  { id: 't6', col: 1, row: 1, ...M.size('t6') },
+  { id: 't6', col: 1, row: 1, ...M.size('t6'), keys: { Y: 'fixture.cross_thornwall_dawnmeadow' } },
   {
     id: 't7',
     col: 2,
@@ -274,6 +274,8 @@ const PARTS: FixtureDef[] = [
     latch: true,
     needs: { skill: 'skill.performance', points: 30 },
   },
+  // The way out, west: straight into Whisperwood, and its other end there (POW-M8-35).
+  ...WAYS_WEST.thornwall.fixtures,
   chest('fixture.tw_chest_grove', { items: [{ item: 'item.ash_plank', qty: 4 }], coin: 120 }),
   chest('fixture.tw_chest_keep', { items: [{ item: 'item.iron_ingot', qty: 3 }], coin: 80 }),
 ];
@@ -301,15 +303,6 @@ export const THORNWALL_BUILT = defineDungeon({
     estMinutes: 35,
   },
   doors: [
-    {
-      // The way out, west, into the closed yard: shut until the Warden is down or asleep.
-      room: 't6',
-      tile: M.at('t6', 'Y'),
-      at: LANDING_SPOTS.pass,
-      kind: 'fixture.tw_out',
-      outKind: 'fixture.wl_pass',
-      unlockedBy: 'creature.hedge_warden',
-    },
     {
       // From the Fernside climb into the keep's upper room.
       room: 't7',

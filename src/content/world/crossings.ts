@@ -50,11 +50,35 @@ function pair(
 }
 
 /**
- * The ways of the M8 ticket's table, and since M9 Sunken Mire's three and two of Frostspine's. Dawnmeadow's three west ways all come out in its landing
- * yard on the far west edge (`dungeons/west`): each has its own crossing south of its landing spot,
- * to its own arrival in Whisperwood. Saltreach's salt mine drift is a crossing in the back of the
- * Old Salt Mine's last hall (`saltreachMinis`, sm3), and Frostspine's deep rail one in Number Nine's
- * sealed level (`numberNine`, n8), so they are not listed here. The boat's way out
+ * A road that runs off the edge of the map, five tiles wide at its end: a crossing on each, so
+ * walking off it anywhere goes on (one crossing answers for one tile). `y` is the middle tile. Each
+ * keeps its side of the road on the far side.
+ */
+function road(
+  id: string,
+  a: { region: string; x: number; y: number; land: { x: number; y: number } },
+  b: { region: string; x: number; y: number; land: { x: number; y: number } },
+): Crossing[] {
+  const lane = (e: typeof a, d: number): typeof a => ({
+    ...e,
+    y: e.y + d,
+    land: { x: e.land.x, y: e.land.y + Math.sign(d) },
+  });
+  const lanes = [0, -1, 1, -2, 2];
+  return lanes.flatMap((d, i) => pair(i === 0 ? id : `${id}_${i}`, lane(a, d), lane(b, d)));
+}
+
+/** Where the wood road leaves Dawnmeadow and comes into Whisperwood (POW-M8-33): its middle tile. */
+export const WOOD_ROAD = {
+  dawnmeadow: { x: 0, y: 171, land: { x: 3, y: 171 } },
+  whisperwood: { x: 383, y: 171, land: { x: 380, y: 171 } },
+} as const;
+
+/**
+ * The ways of the M8 ticket's table, and since M9 Sunken Mire's three and two of Frostspine's. Four
+ * more start inside a dungeon, so they are not listed here: Thornwall Pass and the badger tunnels
+ * (`dungeons/west`), Saltreach's salt mine drift in the back of the Old Salt Mine's last hall
+ * (`saltreachMinis`, sm3), and Frostspine's deep rail in Number Nine's sealed level (`numberNine`, n8). The boat's way out
  * of Saltreach's west sea is POW-M8-10's boat crossing (`content/boats`).
  */
 export const CROSSINGS: readonly Crossing[] = [
@@ -64,23 +88,17 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'dawnmeadow', x: 383, y: 250, land: { x: 380, y: 250 } },
     { region: 'saltreach', x: 2, y: 176, land: { x: 4, y: 176 } },
   ),
-  // The Fernside climb's landing and Whisperwood's A1, the Fern ledge.
+  // The wood road, open to everyone from the first day (POW-M8-33, owner playtest 2026-12-25).
+  ...road(
+    'wood_road',
+    { region: 'dawnmeadow', ...WOOD_ROAD.dawnmeadow },
+    { region: 'whisperwood', ...WOOD_ROAD.whisperwood },
+  ),
+  // The top of the Fernside climb, and Whisperwood's A1, the Fern ledge (POW-M8-35).
   ...pair(
-    'climb',
-    { region: 'dawnmeadow', x: 10, y: 157, land: { x: 10, y: 153 } },
+    'fernside',
+    { region: 'dawnmeadow', x: 50, y: 100, land: { x: 50, y: 102 } },
     { region: 'whisperwood', x: 349, y: 112, land: { x: 346, y: 112 } },
-  ),
-  // Thornwall Pass's landing (after the Hedge Warden) and A2, the end of the Thornwall road.
-  ...pair(
-    'pass',
-    { region: 'dawnmeadow', x: 14, y: 157, land: { x: 14, y: 153 } },
-    { region: 'whisperwood', x: 382, y: 144, land: { x: 380, y: 144 } },
-  ),
-  // The badger tunnels' landing and A3, the tunnels' mouth.
-  ...pair(
-    'tunnels',
-    { region: 'dawnmeadow', x: 6, y: 157, land: { x: 6, y: 153 } },
-    { region: 'whisperwood', x: 382, y: 208, land: { x: 380, y: 208 } },
   ),
   // The Wyrmstair's top: the landing yard past it opens when Old Coil falls. Ironvale's A1.
   ...pair(
