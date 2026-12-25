@@ -11,6 +11,7 @@ export const FROST_STRINGS = {
   run: '{run}: {time}.',
   best: '{run}: {time}. Your best.',
   bell: 'A bell rings, a long way off. A blizzard is coming.',
+  charm: 'The small bell in your bag rings by itself. A blizzard is on its way.',
   // The dungeons (POW-M9-05 part A).
   dug: 'You dig it out, a little at a time. Nothing falls.',
   roofFell: 'The roof comes down!',

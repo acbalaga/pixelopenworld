@@ -2,7 +2,7 @@
 
 Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 10 seeds per cell. Each tier 3 creature with a role, met alone by every build at the par rank of tiers 2, 3 and 4 (15, 22, 30) in that tier's gear (`tools/fight-sim/builds.ts`). Each cell is the median time to kill in seconds, then fights lost over fights. Magic builds cast their tier 2 spells at tiers 2 and 3; at tier 4 (rank 30) Ember and Tide add their rank 30 spell (POW-M8-09B).
 
-**At tier 3 par:** 192 of 216 cells inside the target band (0.75 s of give). The avatar fell in 76 of 2160 fights.
+**At tier 3 par:** 181 of 216 cells inside the target band (0.75 s of give). The avatar fell in 63 of 2160 fights.
 
 | Build | Creature | Target s | Tier 2 | Tier 3 | Tier 4 |
 | --- | --- | --- | --- | --- | --- |
@@ -141,93 +141,93 @@ Made by `npm run fight-sim -- --tier34` (POW-M8-09A). Do not edit by hand. 10 se
 | Unarmed (cloth wraps) | Coral Crawler (common) | 4 to 8 | 5.9 (0/10) | 5.0 (0/10) | 4.0 (0/10) |
 | Unarmed (cloth wraps) | Cave Shrieker (common) | 4 to 8 | 3.8 (0/10) | 3.1 (0/10) | 2.7 (0/10) |
 | Unarmed (cloth wraps) | Kingclaw (miniboss) | 60 to 90 | 88.1 (0/10) | 67.8 (0/10) | 49.0 (0/10) |
-| Ember (fire) | Mireling (elite) | 20 to 40 | 27.9 (0/10) | 22.5 (0/10) | 18.4 (0/10) |
-| Ember (fire) | the Sea Hag's Crab (miniboss) | 60 to 90 | 100.7 (1/10) | 76.2 (0/10) | 58.1 (2/10) |
-| Ember (fire) | the Drowned Captain (miniboss) | 60 to 90 | 103.8 (6/10) | 77.5 (1/10) | 62.9 (1/10) |
-| Ember (fire) | the Razorbeak Queen (miniboss) | 60 to 90 | 90.9 (0/10) | 76.3 (0/10) | 60.3 (0/10) |
-| Ember (fire) | Old Coil (boss) | 180 to 300 | never (3/10) | 213.0 (4/10) | 177.7 (8/10) |
-| Ember (fire) | Reef Eel (common) | 4 to 8 | 7.3 (0/10) | 6.3 (0/10) | 5.3 (0/10) |
-| Ember (fire) | Jellyfloat (common) | 4 to 8 | 6.6 (0/10) | 5.9 (0/10) | 4.3 (0/10) |
-| Ember (fire) | Reef Shark (elite) | 20 to 40 | 24.1 (0/10) | 20.1 (0/10) | 15.6 (0/10) |
-| Ember (fire) | Coilback (elite) | 20 to 40 | 36.9 (2/10) | 29.7 (0/10) | 23.1 (1/10) |
-| Ember (fire) | Sand Hopper (critter) | 1 to 4 | 2.3 (0/10) | 2.3 (0/10) | 1.9 (0/10) |
-| Ember (fire) | Shore Otter (critter) | 1 to 4 | 4.7 (0/10) | 4.3 (0/10) | 2.9 (0/10) |
-| Ember (fire) | Shellback Tortoise (common) | 4 to 8 | 6.8 (0/10) | 6.1 (0/10) | 5.3 (0/10) |
-| Ember (fire) | Saltwisp (critter) | 1 to 4 | 3.3 (0/10) | 2.9 (0/10) | 2.6 (0/10) |
-| Ember (fire) | Dune Jackal (common) | 4 to 8 | 7.6 (0/10) | 6.6 (0/10) | 5.3 (0/10) |
-| Ember (fire) | Saltcrab (common) | 4 to 8 | 7.0 (0/10) | 5.7 (0/10) | 5.3 (0/10) |
-| Ember (fire) | Brine Slug (common) | 4 to 8 | 7.4 (0/10) | 6.8 (0/10) | 5.0 (0/10) |
-| Ember (fire) | Cliff Goat (common) | 4 to 8 | 7.9 (0/10) | 6.7 (0/10) | 5.4 (0/10) |
-| Ember (fire) | Gull Raider (critter) | 1 to 4 | 3.9 (0/10) | 3.7 (0/10) | 2.7 (0/10) |
-| Ember (fire) | Wreck Rat (critter) | 1 to 4 | 2.7 (0/10) | 2.3 (0/10) | 2.4 (0/10) |
-| Ember (fire) | Kelp Lurker (common) | 4 to 8 | 7.9 (0/10) | 5.9 (0/10) | 5.1 (0/10) |
-| Ember (fire) | Drowned Sailor (common) | 4 to 8 | 7.3 (0/10) | 5.8 (0/10) | 5.0 (0/10) |
-| Ember (fire) | Storm Petrel (critter) | 1 to 4 | 2.7 (0/10) | 2.7 (0/10) | 2.2 (0/10) |
-| Ember (fire) | Barnacle Brute (common) | 4 to 8 | 7.4 (0/10) | 6.4 (0/10) | 5.7 (0/10) |
-| Ember (fire) | Razorbeak (common) | 4 to 8 | 6.7 (0/10) | 5.7 (0/10) | 5.3 (0/10) |
-| Ember (fire) | Coral Crawler (common) | 4 to 8 | 6.8 (0/10) | 6.4 (0/10) | 5.4 (0/10) |
-| Ember (fire) | Cave Shrieker (common) | 4 to 8 | 5.4 (0/10) | 4.9 (0/10) | 4.2 (0/10) |
-| Ember (fire) | Kingclaw (miniboss) | 60 to 90 | 96.3 (4/10) | 72.9 (3/10) | 57.6 (3/10) |
-| Tide (water) | Mireling (elite) | 20 to 40 | 33.7 (0/10) | 25.5 (0/10) | 21.8 (0/10) |
-| Tide (water) | the Sea Hag's Crab (miniboss) | 60 to 90 | 103.5 (3/10) | 81.1 (2/10) | 69.3 (0/10) |
-| Tide (water) | the Drowned Captain (miniboss) | 60 to 90 | 109.7 (6/10) | 94.4 (8/10) | 73.1 (0/10) |
-| Tide (water) | the Razorbeak Queen (miniboss) | 60 to 90 | 99.8 (0/10) | 86.6 (0/10) | 70.7 (0/10) |
-| Tide (water) | Old Coil (boss) | 180 to 300 | never (4/10) | 230.7 (2/10) | 207.6 (0/10) |
-| Tide (water) | Reef Eel (common) | 4 to 8 | 8.0 (0/10) | 6.9 (0/10) | 7.3 (0/10) |
-| Tide (water) | Jellyfloat (common) | 4 to 8 | 8.1 (0/10) | 6.3 (0/10) | 5.6 (0/10) |
-| Tide (water) | Reef Shark (elite) | 20 to 40 | 26.8 (0/10) | 22.5 (0/10) | 19.1 (0/10) |
-| Tide (water) | Coilback (elite) | 20 to 40 | 43.2 (2/10) | 32.8 (1/10) | 26.9 (2/10) |
-| Tide (water) | Sand Hopper (critter) | 1 to 4 | 2.2 (0/10) | 2.0 (0/10) | 2.0 (0/10) |
-| Tide (water) | Shore Otter (critter) | 1 to 4 | 5.4 (0/10) | 5.0 (0/10) | 2.7 (0/10) |
-| Tide (water) | Shellback Tortoise (common) | 4 to 8 | 8.3 (0/10) | 7.3 (0/10) | 6.9 (0/10) |
-| Tide (water) | Saltwisp (critter) | 1 to 4 | 3.5 (0/10) | 2.9 (0/10) | 2.6 (0/10) |
-| Tide (water) | Dune Jackal (common) | 4 to 8 | 8.5 (0/10) | 7.4 (0/10) | 6.1 (0/10) |
-| Tide (water) | Saltcrab (common) | 4 to 8 | 8.2 (0/10) | 6.8 (0/10) | 6.5 (0/10) |
-| Tide (water) | Brine Slug (common) | 4 to 8 | 8.0 (0/10) | 6.9 (0/10) | 5.9 (0/10) |
-| Tide (water) | Cliff Goat (common) | 4 to 8 | 9.1 (0/10) | 7.7 (0/10) | 5.9 (0/10) |
-| Tide (water) | Gull Raider (critter) | 1 to 4 | 4.0 (0/10) | 3.7 (0/10) | 2.5 (0/10) |
-| Tide (water) | Wreck Rat (critter) | 1 to 4 | 2.8 (0/10) | 2.8 (0/10) | 2.2 (0/10) |
-| Tide (water) | Kelp Lurker (common) | 4 to 8 | 9.0 (0/10) | 7.5 (0/10) | 6.5 (0/10) |
-| Tide (water) | Drowned Sailor (common) | 4 to 8 | 8.5 (0/10) | 7.1 (0/10) | 6.5 (0/10) |
-| Tide (water) | Storm Petrel (critter) | 1 to 4 | 3.7 (0/10) | 3.5 (0/10) | 2.0 (0/10) |
-| Tide (water) | Barnacle Brute (common) | 4 to 8 | 8.6 (0/10) | 7.5 (0/10) | 6.7 (0/10) |
-| Tide (water) | Razorbeak (common) | 4 to 8 | 7.5 (0/10) | 6.0 (0/10) | 5.2 (0/10) |
-| Tide (water) | Coral Crawler (common) | 4 to 8 | 7.9 (0/10) | 7.4 (0/10) | 6.9 (0/10) |
-| Tide (water) | Cave Shrieker (common) | 4 to 8 | 7.2 (0/10) | 6.9 (0/10) | 4.8 (0/10) |
-| Tide (water) | Kingclaw (miniboss) | 60 to 90 | 105.9 (6/10) | 93.8 (6/10) | 70.6 (3/10) |
-| Stone (earth) | Mireling (elite) | 20 to 40 | 26.6 (0/10) | 21.6 (0/10) | 16.8 (0/10) |
-| Stone (earth) | the Sea Hag's Crab (miniboss) | 60 to 90 | 104.9 (3/10) | 77.0 (0/10) | 66.2 (0/10) |
-| Stone (earth) | the Drowned Captain (miniboss) | 60 to 90 | 101.7 (5/10) | 81.5 (3/10) | 64.1 (0/10) |
-| Stone (earth) | the Razorbeak Queen (miniboss) | 60 to 90 | 101.1 (0/10) | 79.3 (0/10) | 61.9 (0/10) |
-| Stone (earth) | Old Coil (boss) | 180 to 300 | never (4/10) | 230.4 (2/10) | 196.9 (1/10) |
-| Stone (earth) | Reef Eel (common) | 4 to 8 | 6.7 (0/10) | 4.9 (0/10) | 3.9 (0/10) |
-| Stone (earth) | Jellyfloat (common) | 4 to 8 | 5.4 (0/10) | 3.9 (0/10) | 3.4 (0/10) |
-| Stone (earth) | Reef Shark (elite) | 20 to 40 | 24.0 (0/10) | 19.7 (0/10) | 16.1 (0/10) |
-| Stone (earth) | Coilback (elite) | 20 to 40 | 35.4 (1/10) | 28.3 (0/10) | 22.7 (0/10) |
-| Stone (earth) | Sand Hopper (critter) | 1 to 4 | 1.3 (0/10) | 0.9 (0/10) | 0.9 (0/10) |
-| Stone (earth) | Shore Otter (critter) | 1 to 4 | 1.8 (0/10) | 1.8 (0/10) | 1.3 (0/10) |
-| Stone (earth) | Shellback Tortoise (common) | 4 to 8 | 7.0 (0/10) | 5.0 (0/10) | 4.0 (0/10) |
-| Stone (earth) | Saltwisp (critter) | 1 to 4 | 1.8 (0/10) | 1.3 (0/10) | 1.3 (0/10) |
-| Stone (earth) | Dune Jackal (common) | 4 to 8 | 6.9 (0/10) | 5.0 (0/10) | 4.3 (0/10) |
-| Stone (earth) | Saltcrab (common) | 4 to 8 | 7.0 (0/10) | 6.0 (0/10) | 3.9 (0/10) |
-| Stone (earth) | Brine Slug (common) | 4 to 8 | 6.6 (0/10) | 5.5 (0/10) | 3.7 (0/10) |
-| Stone (earth) | Cliff Goat (common) | 4 to 8 | 7.0 (0/10) | 5.3 (0/10) | 4.5 (0/10) |
-| Stone (earth) | Gull Raider (critter) | 1 to 4 | 1.8 (0/10) | 1.3 (0/10) | 1.3 (0/10) |
-| Stone (earth) | Wreck Rat (critter) | 1 to 4 | 1.8 (0/10) | 1.3 (0/10) | 1.3 (0/10) |
-| Stone (earth) | Kelp Lurker (common) | 4 to 8 | 7.3 (0/10) | 6.4 (0/10) | 4.1 (0/10) |
-| Stone (earth) | Drowned Sailor (common) | 4 to 8 | 6.9 (0/10) | 6.1 (0/10) | 3.9 (0/10) |
-| Stone (earth) | Storm Petrel (critter) | 1 to 4 | 1.3 (0/10) | 1.3 (0/10) | 0.9 (0/10) |
-| Stone (earth) | Barnacle Brute (common) | 4 to 8 | 7.0 (0/10) | 5.4 (0/10) | 4.5 (0/10) |
-| Stone (earth) | Razorbeak (common) | 4 to 8 | 6.7 (0/10) | 5.2 (0/10) | 4.6 (0/10) |
-| Stone (earth) | Coral Crawler (common) | 4 to 8 | 5.8 (0/10) | 4.9 (0/10) | 4.2 (0/10) |
-| Stone (earth) | Cave Shrieker (common) | 4 to 8 | 3.2 (0/10) | 2.8 (0/10) | 2.3 (0/10) |
-| Stone (earth) | Kingclaw (miniboss) | 60 to 90 | 95.2 (7/10) | 77.4 (3/10) | 59.0 (1/10) |
+| Ember (fire) | Mireling (elite) | 20 to 40 | 21.7 (1/10) | 15.5 (0/10) | 11.9 (0/10) |
+| Ember (fire) | the Sea Hag's Crab (miniboss) | 60 to 90 | 59.7 (0/10) | 43.0 (0/10) | 32.0 (0/10) |
+| Ember (fire) | the Drowned Captain (miniboss) | 60 to 90 | 60.6 (0/10) | 43.5 (0/10) | 32.8 (0/10) |
+| Ember (fire) | the Razorbeak Queen (miniboss) | 60 to 90 | 72.3 (0/10) | 52.3 (0/10) | 40.9 (0/10) |
+| Ember (fire) | Old Coil (boss) | 180 to 300 | 227.3 (0/10) | 161.8 (0/10) | 126.5 (0/10) |
+| Ember (fire) | Reef Eel (common) | 4 to 8 | 5.3 (0/10) | 4.2 (0/10) | 3.4 (0/10) |
+| Ember (fire) | Jellyfloat (common) | 4 to 8 | 4.8 (0/10) | 3.4 (0/10) | 2.8 (0/10) |
+| Ember (fire) | Reef Shark (elite) | 20 to 40 | 17.3 (0/10) | 12.7 (0/10) | 10.1 (0/10) |
+| Ember (fire) | Coilback (elite) | 20 to 40 | 26.6 (1/10) | 19.9 (1/10) | 14.6 (1/10) |
+| Ember (fire) | Sand Hopper (critter) | 1 to 4 | 2.2 (0/10) | 1.6 (0/10) | 1.6 (0/10) |
+| Ember (fire) | Shore Otter (critter) | 1 to 4 | 2.8 (0/10) | 2.6 (0/10) | 2.5 (0/10) |
+| Ember (fire) | Shellback Tortoise (common) | 4 to 8 | 5.6 (0/10) | 4.1 (0/10) | 3.3 (0/10) |
+| Ember (fire) | Saltwisp (critter) | 1 to 4 | 2.8 (0/10) | 2.4 (0/10) | 1.6 (0/10) |
+| Ember (fire) | Dune Jackal (common) | 4 to 8 | 5.8 (0/10) | 4.6 (0/10) | 4.0 (0/10) |
+| Ember (fire) | Saltcrab (common) | 4 to 8 | 5.6 (0/10) | 4.2 (0/10) | 3.2 (0/10) |
+| Ember (fire) | Brine Slug (common) | 4 to 8 | 5.1 (0/10) | 3.8 (0/10) | 3.2 (0/10) |
+| Ember (fire) | Cliff Goat (common) | 4 to 8 | 6.1 (0/10) | 4.8 (0/10) | 4.2 (0/10) |
+| Ember (fire) | Gull Raider (critter) | 1 to 4 | 2.7 (0/10) | 2.5 (0/10) | 2.3 (0/10) |
+| Ember (fire) | Wreck Rat (critter) | 1 to 4 | 2.7 (0/10) | 2.3 (0/10) | 2.3 (0/10) |
+| Ember (fire) | Kelp Lurker (common) | 4 to 8 | 5.7 (0/10) | 4.7 (0/10) | 3.2 (0/10) |
+| Ember (fire) | Drowned Sailor (common) | 4 to 8 | 5.9 (0/10) | 4.7 (0/10) | 3.1 (0/10) |
+| Ember (fire) | Storm Petrel (critter) | 1 to 4 | 2.7 (0/10) | 2.2 (0/10) | 2.4 (0/10) |
+| Ember (fire) | Barnacle Brute (common) | 4 to 8 | 5.8 (0/10) | 4.8 (0/10) | 3.4 (0/10) |
+| Ember (fire) | Razorbeak (common) | 4 to 8 | 7.1 (0/10) | 6.1 (0/10) | 4.7 (0/10) |
+| Ember (fire) | Coral Crawler (common) | 4 to 8 | 9.9 (0/10) | 8.7 (0/10) | 6.5 (0/10) |
+| Ember (fire) | Cave Shrieker (common) | 4 to 8 | 4.4 (0/10) | 3.7 (0/10) | 3.1 (0/10) |
+| Ember (fire) | Kingclaw (miniboss) | 60 to 90 | 66.6 (0/10) | 46.2 (0/10) | 35.0 (0/10) |
+| Tide (water) | Mireling (elite) | 20 to 40 | 27.3 (1/10) | 20.3 (0/10) | 14.9 (0/10) |
+| Tide (water) | the Sea Hag's Crab (miniboss) | 60 to 90 | 70.2 (0/10) | 49.8 (0/10) | 40.0 (0/10) |
+| Tide (water) | the Drowned Captain (miniboss) | 60 to 90 | 74.8 (1/10) | 53.9 (0/10) | 40.6 (0/10) |
+| Tide (water) | the Razorbeak Queen (miniboss) | 60 to 90 | 89.6 (0/10) | 64.9 (0/10) | 48.2 (0/10) |
+| Tide (water) | Old Coil (boss) | 180 to 300 | never (1/10) | 193.2 (2/10) | 148.5 (0/10) |
+| Tide (water) | Reef Eel (common) | 4 to 8 | 6.8 (0/10) | 5.1 (0/10) | 4.2 (0/10) |
+| Tide (water) | Jellyfloat (common) | 4 to 8 | 5.6 (0/10) | 4.1 (0/10) | 3.6 (0/10) |
+| Tide (water) | Reef Shark (elite) | 20 to 40 | 19.9 (0/10) | 14.4 (0/10) | 11.8 (0/10) |
+| Tide (water) | Coilback (elite) | 20 to 40 | 32.4 (4/10) | 23.2 (3/10) | 19.2 (1/10) |
+| Tide (water) | Sand Hopper (critter) | 1 to 4 | 1.9 (0/10) | 1.7 (0/10) | 1.5 (0/10) |
+| Tide (water) | Shore Otter (critter) | 1 to 4 | 2.7 (0/10) | 2.4 (0/10) | 2.1 (0/10) |
+| Tide (water) | Shellback Tortoise (common) | 4 to 8 | 6.7 (0/10) | 4.5 (0/10) | 3.9 (0/10) |
+| Tide (water) | Saltwisp (critter) | 1 to 4 | 3.1 (0/10) | 2.2 (0/10) | 1.9 (0/10) |
+| Tide (water) | Dune Jackal (common) | 4 to 8 | 6.9 (0/10) | 5.7 (0/10) | 4.4 (0/10) |
+| Tide (water) | Saltcrab (common) | 4 to 8 | 7.0 (0/10) | 4.9 (0/10) | 3.9 (0/10) |
+| Tide (water) | Brine Slug (common) | 4 to 8 | 6.5 (0/10) | 4.1 (0/10) | 3.9 (0/10) |
+| Tide (water) | Cliff Goat (common) | 4 to 8 | 7.7 (0/10) | 6.3 (0/10) | 4.7 (0/10) |
+| Tide (water) | Gull Raider (critter) | 1 to 4 | 2.4 (0/10) | 2.1 (0/10) | 1.7 (0/10) |
+| Tide (water) | Wreck Rat (critter) | 1 to 4 | 2.7 (0/10) | 2.0 (0/10) | 2.0 (0/10) |
+| Tide (water) | Kelp Lurker (common) | 4 to 8 | 7.2 (0/10) | 5.4 (0/10) | 4.0 (0/10) |
+| Tide (water) | Drowned Sailor (common) | 4 to 8 | 7.4 (0/10) | 5.5 (0/10) | 4.0 (0/10) |
+| Tide (water) | Storm Petrel (critter) | 1 to 4 | 2.4 (0/10) | 2.1 (0/10) | 1.7 (0/10) |
+| Tide (water) | Barnacle Brute (common) | 4 to 8 | 7.5 (0/10) | 6.0 (0/10) | 4.3 (0/10) |
+| Tide (water) | Razorbeak (common) | 4 to 8 | 9.5 (0/10) | 7.0 (0/10) | 6.4 (0/10) |
+| Tide (water) | Coral Crawler (common) | 4 to 8 | 10.7 (0/10) | 8.1 (0/10) | 5.5 (0/10) |
+| Tide (water) | Cave Shrieker (common) | 4 to 8 | 5.2 (0/10) | 4.3 (0/10) | 3.3 (0/10) |
+| Tide (water) | Kingclaw (miniboss) | 60 to 90 | 71.8 (1/10) | 52.1 (1/10) | 42.4 (0/10) |
+| Stone (earth) | Mireling (elite) | 20 to 40 | 23.4 (0/10) | 16.5 (0/10) | 12.0 (0/10) |
+| Stone (earth) | the Sea Hag's Crab (miniboss) | 60 to 90 | 82.7 (5/10) | 62.8 (1/10) | 45.8 (0/10) |
+| Stone (earth) | the Drowned Captain (miniboss) | 60 to 90 | 87.2 (3/10) | 61.4 (0/10) | 44.6 (1/10) |
+| Stone (earth) | the Razorbeak Queen (miniboss) | 60 to 90 | 83.4 (1/10) | 59.4 (0/10) | 43.5 (0/10) |
+| Stone (earth) | Old Coil (boss) | 180 to 300 | never (7/10) | 197.6 (8/10) | 145.9 (4/10) |
+| Stone (earth) | Reef Eel (common) | 4 to 8 | 5.0 (0/10) | 4.2 (0/10) | 3.4 (0/10) |
+| Stone (earth) | Jellyfloat (common) | 4 to 8 | 4.3 (0/10) | 3.2 (0/10) | 2.6 (0/10) |
+| Stone (earth) | Reef Shark (elite) | 20 to 40 | 21.0 (0/10) | 15.6 (0/10) | 10.7 (0/10) |
+| Stone (earth) | Coilback (elite) | 20 to 40 | 32.0 (3/10) | 23.2 (1/10) | 16.8 (0/10) |
+| Stone (earth) | Sand Hopper (critter) | 1 to 4 | 0.9 (0/10) | 0.9 (0/10) | 0.4 (0/10) |
+| Stone (earth) | Shore Otter (critter) | 1 to 4 | 1.5 (0/10) | 1.5 (0/10) | 0.9 (0/10) |
+| Stone (earth) | Shellback Tortoise (common) | 4 to 8 | 5.3 (0/10) | 3.9 (0/10) | 3.5 (0/10) |
+| Stone (earth) | Saltwisp (critter) | 1 to 4 | 1.5 (0/10) | 0.9 (0/10) | 0.9 (0/10) |
+| Stone (earth) | Dune Jackal (common) | 4 to 8 | 5.8 (0/10) | 4.3 (0/10) | 3.3 (0/10) |
+| Stone (earth) | Saltcrab (common) | 4 to 8 | 5.7 (0/10) | 4.2 (0/10) | 3.7 (0/10) |
+| Stone (earth) | Brine Slug (common) | 4 to 8 | 5.5 (0/10) | 3.7 (0/10) | 3.0 (0/10) |
+| Stone (earth) | Cliff Goat (common) | 4 to 8 | 6.2 (0/10) | 4.6 (0/10) | 3.5 (0/10) |
+| Stone (earth) | Gull Raider (critter) | 1 to 4 | 1.5 (0/10) | 0.9 (0/10) | 0.9 (0/10) |
+| Stone (earth) | Wreck Rat (critter) | 1 to 4 | 1.5 (0/10) | 0.9 (0/10) | 0.9 (0/10) |
+| Stone (earth) | Kelp Lurker (common) | 4 to 8 | 6.4 (0/10) | 4.3 (0/10) | 3.4 (0/10) |
+| Stone (earth) | Drowned Sailor (common) | 4 to 8 | 6.4 (0/10) | 4.3 (0/10) | 3.3 (0/10) |
+| Stone (earth) | Storm Petrel (critter) | 1 to 4 | 0.9 (0/10) | 0.9 (0/10) | 0.9 (0/10) |
+| Stone (earth) | Barnacle Brute (common) | 4 to 8 | 5.6 (0/10) | 4.6 (0/10) | 3.7 (0/10) |
+| Stone (earth) | Razorbeak (common) | 4 to 8 | 5.1 (0/10) | 3.9 (0/10) | 3.2 (0/10) |
+| Stone (earth) | Coral Crawler (common) | 4 to 8 | 5.4 (0/10) | 3.9 (0/10) | 3.4 (0/10) |
+| Stone (earth) | Cave Shrieker (common) | 4 to 8 | 3.3 (0/10) | 2.1 (0/10) | 1.5 (0/10) |
+| Stone (earth) | Kingclaw (miniboss) | 60 to 90 | 86.6 (5/10) | 62.7 (5/10) | 42.0 (4/10) |
 
 ## Ironvale at tier 4 par (POW-M8-08 part A)
 
 Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region's par. The main report leaves these out, as it has no build that high.
 
-**At tier 4 par:** 167 of 192 tier 4 cells inside the target band (0.75 s of give). The avatar fell in 133 of 1920 fights. The Rimeback is tier 5 and is shown for reference.
+**At tier 4 par:** 165 of 192 tier 4 cells inside the target band (0.75 s of give). The avatar fell in 116 of 1920 fights. The Rimeback is tier 5 and is shown for reference.
 
 | Build | Creature | Target s | Tier 4 | Band |
 | --- | --- | --- | --- | --- |
@@ -356,81 +356,81 @@ Ironvale's roster met alone by every build at rank 30 in tier 4 gear, the region
 | Unarmed (cloth wraps) | Clatterjaw (miniboss) | 60 to 90 | 60.4 (0/10) | ok |
 | Unarmed (cloth wraps) | the Slag Golem (miniboss) | 60 to 90 | 144.9 (3/10) | out |
 | Unarmed (cloth wraps) | the Gatekeeper (miniboss) | 60 to 90 | 68.0 (5/10) | ok |
-| Ember (fire) | Hill Pony (critter) | 1 to 4 | 3.1 (0/10) | ok |
-| Ember (fire) | Fell Ibex (critter) | 1 to 4 | 2.8 (0/10) | ok |
-| Ember (fire) | Rock Beetle (common) | 4 to 8 | 6.2 (0/10) | ok |
-| Ember (fire) | Fell Wolf (common) | 4 to 8 | 6.3 (0/10) | ok |
-| Ember (fire) | Glowworm Grub (critter) | 1 to 4 | 2.2 (0/10) | ok |
-| Ember (fire) | Ore Hound (common) | 4 to 8 | 5.0 (0/10) | ok |
+| Ember (fire) | Hill Pony (critter) | 1 to 4 | 2.5 (0/10) | ok |
+| Ember (fire) | Fell Ibex (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Ember (fire) | Rock Beetle (common) | 4 to 8 | 4.3 (0/10) | ok |
+| Ember (fire) | Fell Wolf (common) | 4 to 8 | 4.6 (0/10) | ok |
+| Ember (fire) | Glowworm Grub (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Ember (fire) | Ore Hound (common) | 4 to 8 | 4.0 (0/10) | ok |
 | Ember (fire) | Tunnel Rat (critter) | 1 to 4 | 2.3 (0/10) | ok |
-| Ember (fire) | Soot Bat (critter) | 1 to 4 | 2.7 (0/10) | ok |
-| Ember (fire) | Scree Snake (common) | 4 to 8 | 5.3 (0/10) | ok |
-| Ember (fire) | Gravel Golem (common) | 4 to 8 | 7.6 (0/10) | ok |
-| Ember (fire) | Ashhawk (common) | 4 to 8 | 5.5 (0/10) | ok |
-| Ember (fire) | Furnace Toad (common) | 4 to 8 | 7.3 (0/10) | ok |
-| Ember (fire) | Ember Sprite (common) | 4 to 8 | 5.3 (0/10) | ok |
-| Ember (fire) | Sulfur Slime (critter) | 1 to 4 | 2.6 (0/10) | ok |
-| Ember (fire) | Crag Bear (common) | 4 to 8 | 7.2 (0/10) | ok |
-| Ember (fire) | Stone Sentinel (common) | 4 to 8 | 7.5 (0/10) | ok |
-| Ember (fire) | Rimeback (elite) | 20 to 40 | 36.0 (4/10) | ok |
-| Ember (fire) | Tunnel Crawler (common) | 4 to 8 | 6.6 (0/10) | ok |
-| Ember (fire) | Deep Shrieker (common) | 4 to 8 | 5.5 (0/10) | ok |
-| Ember (fire) | Cinderwing (miniboss) | 60 to 90 | 76.7 (1/10) | ok |
-| Ember (fire) | the Firedamp (miniboss) | 60 to 90 | never (10/10) | out |
-| Ember (fire) | Firedamp Drift (common) | 4 to 8 | 10.6 (0/10) | out |
-| Ember (fire) | Clatterjaw (miniboss) | 60 to 90 | 74.5 (0/10) | ok |
-| Ember (fire) | the Slag Golem (miniboss) | 60 to 90 | 156.1 (9/10) | out |
-| Ember (fire) | the Gatekeeper (miniboss) | 60 to 90 | 95.5 (5/10) | out |
-| Tide (water) | Hill Pony (critter) | 1 to 4 | 4.4 (0/10) | ok |
-| Tide (water) | Fell Ibex (critter) | 1 to 4 | 3.9 (0/10) | ok |
-| Tide (water) | Rock Beetle (common) | 4 to 8 | 8.6 (0/10) | ok |
-| Tide (water) | Fell Wolf (common) | 4 to 8 | 7.3 (0/10) | ok |
-| Tide (water) | Glowworm Grub (critter) | 1 to 4 | 2.6 (0/10) | ok |
-| Tide (water) | Ore Hound (common) | 4 to 8 | 6.1 (0/10) | ok |
-| Tide (water) | Tunnel Rat (critter) | 1 to 4 | 2.2 (0/10) | ok |
-| Tide (water) | Soot Bat (critter) | 1 to 4 | 3.0 (0/10) | ok |
-| Tide (water) | Scree Snake (common) | 4 to 8 | 7.0 (0/10) | ok |
-| Tide (water) | Gravel Golem (common) | 4 to 8 | 9.3 (0/10) | out |
-| Tide (water) | Ashhawk (common) | 4 to 8 | 8.0 (0/10) | ok |
-| Tide (water) | Furnace Toad (common) | 4 to 8 | 9.2 (0/10) | out |
-| Tide (water) | Ember Sprite (common) | 4 to 8 | 5.6 (0/10) | ok |
-| Tide (water) | Sulfur Slime (critter) | 1 to 4 | 2.2 (0/10) | ok |
-| Tide (water) | Crag Bear (common) | 4 to 8 | 10.9 (2/10) | out |
-| Tide (water) | Stone Sentinel (common) | 4 to 8 | 9.2 (1/10) | out |
-| Tide (water) | Rimeback (elite) | 20 to 40 | 45.2 (7/10) | out |
-| Tide (water) | Tunnel Crawler (common) | 4 to 8 | 7.9 (0/10) | ok |
-| Tide (water) | Deep Shrieker (common) | 4 to 8 | 6.4 (0/10) | ok |
-| Tide (water) | Cinderwing (miniboss) | 60 to 90 | 89.9 (2/10) | ok |
-| Tide (water) | the Firedamp (miniboss) | 60 to 90 | 79.2 (7/10) | ok |
-| Tide (water) | Firedamp Drift (common) | 4 to 8 | 7.7 (0/10) | ok |
-| Tide (water) | Clatterjaw (miniboss) | 60 to 90 | 84.4 (0/10) | ok |
-| Tide (water) | the Slag Golem (miniboss) | 60 to 90 | 65.0 (7/10) | ok |
-| Tide (water) | the Gatekeeper (miniboss) | 60 to 90 | 87.1 (3/10) | ok |
-| Stone (earth) | Hill Pony (critter) | 1 to 4 | 1.8 (0/10) | ok |
-| Stone (earth) | Fell Ibex (critter) | 1 to 4 | 1.8 (0/10) | ok |
-| Stone (earth) | Rock Beetle (common) | 4 to 8 | 5.6 (0/10) | ok |
-| Stone (earth) | Fell Wolf (common) | 4 to 8 | 5.0 (0/10) | ok |
-| Stone (earth) | Glowworm Grub (critter) | 1 to 4 | 1.3 (0/10) | ok |
-| Stone (earth) | Ore Hound (common) | 4 to 8 | 4.3 (0/10) | ok |
-| Stone (earth) | Tunnel Rat (critter) | 1 to 4 | 1.3 (0/10) | ok |
-| Stone (earth) | Soot Bat (critter) | 1 to 4 | 1.3 (0/10) | ok |
-| Stone (earth) | Scree Snake (common) | 4 to 8 | 4.7 (0/10) | ok |
-| Stone (earth) | Gravel Golem (common) | 4 to 8 | 6.5 (0/10) | ok |
-| Stone (earth) | Ashhawk (common) | 4 to 8 | 4.6 (0/10) | ok |
-| Stone (earth) | Furnace Toad (common) | 4 to 8 | 7.0 (0/10) | ok |
-| Stone (earth) | Ember Sprite (common) | 4 to 8 | 3.8 (0/10) | ok |
-| Stone (earth) | Sulfur Slime (critter) | 1 to 4 | 1.8 (0/10) | ok |
-| Stone (earth) | Crag Bear (common) | 4 to 8 | 6.5 (0/10) | ok |
-| Stone (earth) | Stone Sentinel (common) | 4 to 8 | 6.4 (0/10) | ok |
-| Stone (earth) | Rimeback (elite) | 20 to 40 | 35.4 (5/10) | ok |
-| Stone (earth) | Tunnel Crawler (common) | 4 to 8 | 5.6 (0/10) | ok |
-| Stone (earth) | Deep Shrieker (common) | 4 to 8 | 3.8 (0/10) | ok |
-| Stone (earth) | Cinderwing (miniboss) | 60 to 90 | 80.7 (0/10) | ok |
-| Stone (earth) | the Firedamp (miniboss) | 60 to 90 | 73.5 (4/10) | ok |
-| Stone (earth) | Firedamp Drift (common) | 4 to 8 | 5.3 (0/10) | ok |
-| Stone (earth) | Clatterjaw (miniboss) | 60 to 90 | 131.0 (0/10) | out |
-| Stone (earth) | the Slag Golem (miniboss) | 60 to 90 | 196.0 (7/10) | out |
-| Stone (earth) | the Gatekeeper (miniboss) | 60 to 90 | 97.2 (5/10) | out |
+| Ember (fire) | Soot Bat (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Ember (fire) | Scree Snake (common) | 4 to 8 | 4.7 (0/10) | ok |
+| Ember (fire) | Gravel Golem (common) | 4 to 8 | 4.8 (0/10) | ok |
+| Ember (fire) | Ashhawk (common) | 4 to 8 | 5.8 (0/10) | ok |
+| Ember (fire) | Furnace Toad (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Ember (fire) | Ember Sprite (common) | 4 to 8 | 3.9 (0/10) | ok |
+| Ember (fire) | Sulfur Slime (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Ember (fire) | Crag Bear (common) | 4 to 8 | 4.4 (0/10) | ok |
+| Ember (fire) | Stone Sentinel (common) | 4 to 8 | 4.6 (0/10) | ok |
+| Ember (fire) | Rimeback (elite) | 20 to 40 | 26.3 (1/10) | ok |
+| Ember (fire) | Tunnel Crawler (common) | 4 to 8 | 7.6 (0/10) | ok |
+| Ember (fire) | Deep Shrieker (common) | 4 to 8 | 4.8 (0/10) | ok |
+| Ember (fire) | Cinderwing (miniboss) | 60 to 90 | 44.5 (2/10) | out |
+| Ember (fire) | the Firedamp (miniboss) | 60 to 90 | 91.6 (6/10) | out |
+| Ember (fire) | Firedamp Drift (common) | 4 to 8 | 7.4 (0/10) | ok |
+| Ember (fire) | Clatterjaw (miniboss) | 60 to 90 | 43.8 (0/10) | out |
+| Ember (fire) | the Slag Golem (miniboss) | 60 to 90 | 225.6 (7/10) | out |
+| Ember (fire) | the Gatekeeper (miniboss) | 60 to 90 | 73.5 (0/10) | ok |
+| Tide (water) | Hill Pony (critter) | 1 to 4 | 2.4 (0/10) | ok |
+| Tide (water) | Fell Ibex (critter) | 1 to 4 | 2.9 (0/10) | ok |
+| Tide (water) | Rock Beetle (common) | 4 to 8 | 4.9 (0/10) | ok |
+| Tide (water) | Fell Wolf (common) | 4 to 8 | 5.8 (0/10) | ok |
+| Tide (water) | Glowworm Grub (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Tide (water) | Ore Hound (common) | 4 to 8 | 4.3 (0/10) | ok |
+| Tide (water) | Tunnel Rat (critter) | 1 to 4 | 2.0 (0/10) | ok |
+| Tide (water) | Soot Bat (critter) | 1 to 4 | 2.1 (0/10) | ok |
+| Tide (water) | Scree Snake (common) | 4 to 8 | 5.2 (0/10) | ok |
+| Tide (water) | Gravel Golem (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Tide (water) | Ashhawk (common) | 4 to 8 | 5.8 (0/10) | ok |
+| Tide (water) | Furnace Toad (common) | 4 to 8 | 6.2 (0/10) | ok |
+| Tide (water) | Ember Sprite (common) | 4 to 8 | 6.1 (0/10) | ok |
+| Tide (water) | Sulfur Slime (critter) | 1 to 4 | 2.0 (0/10) | ok |
+| Tide (water) | Crag Bear (common) | 4 to 8 | 4.8 (0/10) | ok |
+| Tide (water) | Stone Sentinel (common) | 4 to 8 | 4.7 (1/10) | ok |
+| Tide (water) | Rimeback (elite) | 20 to 40 | 29.3 (2/10) | ok |
+| Tide (water) | Tunnel Crawler (common) | 4 to 8 | 8.9 (0/10) | out |
+| Tide (water) | Deep Shrieker (common) | 4 to 8 | 5.0 (0/10) | ok |
+| Tide (water) | Cinderwing (miniboss) | 60 to 90 | 54.7 (0/10) | out |
+| Tide (water) | the Firedamp (miniboss) | 60 to 90 | 64.3 (4/10) | ok |
+| Tide (water) | Firedamp Drift (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Tide (water) | Clatterjaw (miniboss) | 60 to 90 | 51.5 (0/10) | out |
+| Tide (water) | the Slag Golem (miniboss) | 60 to 90 | 62.9 (4/10) | ok |
+| Tide (water) | the Gatekeeper (miniboss) | 60 to 90 | 87.6 (2/10) | ok |
+| Stone (earth) | Hill Pony (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Stone (earth) | Fell Ibex (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Stone (earth) | Rock Beetle (common) | 4 to 8 | 4.7 (0/10) | ok |
+| Stone (earth) | Fell Wolf (common) | 4 to 8 | 3.8 (0/10) | ok |
+| Stone (earth) | Glowworm Grub (critter) | 1 to 4 | 0.9 (0/10) | ok |
+| Stone (earth) | Ore Hound (common) | 4 to 8 | 3.3 (0/10) | ok |
+| Stone (earth) | Tunnel Rat (critter) | 1 to 4 | 0.9 (0/10) | ok |
+| Stone (earth) | Soot Bat (critter) | 1 to 4 | 0.9 (0/10) | ok |
+| Stone (earth) | Scree Snake (common) | 4 to 8 | 3.5 (0/10) | ok |
+| Stone (earth) | Gravel Golem (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Stone (earth) | Ashhawk (common) | 4 to 8 | 3.5 (0/10) | ok |
+| Stone (earth) | Furnace Toad (common) | 4 to 8 | 4.8 (0/10) | ok |
+| Stone (earth) | Ember Sprite (common) | 4 to 8 | 2.7 (0/10) | out |
+| Stone (earth) | Sulfur Slime (critter) | 1 to 4 | 1.5 (0/10) | ok |
+| Stone (earth) | Crag Bear (common) | 4 to 8 | 5.5 (0/10) | ok |
+| Stone (earth) | Stone Sentinel (common) | 4 to 8 | 5.8 (0/10) | ok |
+| Stone (earth) | Rimeback (elite) | 20 to 40 | 26.0 (3/10) | ok |
+| Stone (earth) | Tunnel Crawler (common) | 4 to 8 | 5.2 (0/10) | ok |
+| Stone (earth) | Deep Shrieker (common) | 4 to 8 | 2.7 (0/10) | out |
+| Stone (earth) | Cinderwing (miniboss) | 60 to 90 | 56.5 (3/10) | out |
+| Stone (earth) | the Firedamp (miniboss) | 60 to 90 | 52.6 (6/10) | out |
+| Stone (earth) | Firedamp Drift (common) | 4 to 8 | 4.0 (0/10) | ok |
+| Stone (earth) | Clatterjaw (miniboss) | 60 to 90 | 55.3 (1/10) | out |
+| Stone (earth) | the Slag Golem (miniboss) | 60 to 90 | 150.7 (9/10) | out |
+| Stone (earth) | the Gatekeeper (miniboss) | 60 to 90 | 67.6 (1/10) | ok |
 
 ## Technique lines (POW-M8-09B)
 
@@ -447,8 +447,8 @@ One cast at rank 30 in tier 4 gear on a Mireling that stands still, with the dam
 | archery_pinning | 30 | 38 | 40 Stamina | 95.0 | 4.0 s |
 | archery_scatter | 15 | 17 | 40 Stamina | 42.5 | 3.0 s |
 | ember_fire_field | 30 | 20 | 55 Focus | 36.4 | 8.0 s |
-| ember_flame_ring | 15 | 25 | 45 Focus | 55.6 | 5.0 s |
-| tide_bubble | 30 | 8 | 40 Focus | 20.0 | 4.0 s |
-| tide_undertow | 15 | 19 | 40 Focus | 47.5 | 4.0 s |
-| gale_cyclone | 30 | 12 | 50 Focus | 24.0 | 6.0 s |
-| gale_gust | 0 | 8 | 25 Focus | 32.0 | 2.0 s |
+| ember_flame_ring | 15 | 34 | 45 Focus | 75.6 | 5.0 s |
+| tide_bubble | 30 | 11 | 40 Focus | 27.5 | 4.0 s |
+| tide_undertow | 15 | 24 | 40 Focus | 60.0 | 4.0 s |
+| gale_cyclone | 30 | 19 | 50 Focus | 38.0 | 6.0 s |
+| gale_gust | 0 | 13 | 25 Focus | 52.0 | 2.0 s |

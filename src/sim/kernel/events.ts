@@ -82,6 +82,8 @@ export type SimEvent =
   | { type: 'sled'; who: number; step: 'on' | 'off' | 'spill' | 'noSnow' }
   | { type: 'sledRun'; who: number; run: string; ticks: number; best: boolean }
   | { type: 'blizzardBell' }
+  /** The tenth bell, in the bag, before the monastery's own (POW-M9-05 part B). */
+  | { type: 'charmBell'; who: number }
   /** Frostspine's dungeons (POW-M9-05). */
   | { type: 'slid'; who: number }
   | { type: 'dug'; who: number; id: number }

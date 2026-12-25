@@ -119,6 +119,8 @@ export type TrialObjective =
       at?: string;
       /** Songs: only counts in these kinds of weather (POW-M9-03 part B). */
       weather?: Weather[];
+      /** Songs: only counts in these phases of the day (POW-M9-05 part B). */
+      phases?: DayPhase[];
     }
   | { kind: 'craft'; recipe: string; minQuality: Quality }
   /** Uncover this many 4 by 4 tile blocks of the map (Cartography). */
@@ -154,6 +156,13 @@ export type TrialObjective =
       /** The whole count must fall inside this many ticks from the first. */
       withinTicks?: number;
     }
+  /**
+   * Win `count` duels (POW-M9-05 part B, the Ninth Bell's ladder), each kept to the rule: quick,
+   * untouched, with one school of arms, or without rolling or techniques. `at` is where it is fought.
+   */
+  | { kind: 'duel'; count: number; at?: string; phases?: DayPhase[]; rule?: DuelRule }
+  /** Reach the foot of a sled run from its top, `count` times (POW-M9-05 part B). */
+  | { kind: 'sledRun'; count: number; run?: string; withinTicks?: number }
   /** Harvest `distinct` different crops, at least one of them at `minQuality` or better (M6-02). */
   | { kind: 'harvest'; distinct: number; minQuality: Quality }
   /** Collect goods from `kinds` different kinds of animal, each from a pen with an animal at `minHearts` or more (M6-03). */
@@ -162,6 +171,16 @@ export type TrialObjective =
   | { kind: 'tame'; conditions: number }
   /** Read `count` different tablets from this list (copying what they say). */
   | { kind: 'read'; fixtures: string[]; count: number };
+
+/** What a duel must keep to for its win to count. A broken rule is forgiven when the next duel starts. */
+export interface DuelRule {
+  withinTicks?: number;
+  untouched?: true;
+  noDodge?: true;
+  noTechnique?: true;
+  /** Every hit of the player's by this weapon family or element. */
+  only?: { weapon?: string; element?: ElementId };
+}
 
 /** A Trial: a short authored test, given by a person or place, that opens the next rank of a skill. */
 export interface TrialDef {

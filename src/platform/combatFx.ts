@@ -104,6 +104,7 @@ export function sfxFor(
       return e.step === 'spill' ? 'sfx.hit_heavy' : e.step === 'on' ? 'sfx.sail' : 'sfx.step';
     case 'sledRun':
       return e.who === playerId ? 'sfx.chime' : null;
+    case 'charmBell':
     case 'blizzardBell':
       return 'sfx.chime';
     // Its dungeons (POW-M9-05).

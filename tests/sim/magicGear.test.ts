@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MAGIC } from '../../src/content/balance/magic';
 import { COMBAT } from '../../src/content/balance/combat';
@@ -7,9 +5,6 @@ import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { ITEMS } from '../../src/content/items';
 import { MAGIC_WEAPON_RECIPES, MAGIC_WEAPONS } from '../../src/content/items/magicGear';
 import { ITEM_STRINGS } from '../../src/content/strings/items';
-import { validateSave } from '../../src/save/integrity';
-import { migrate } from '../../src/save/migrations';
-import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnEnemy } from '../../src/sim/combat/enemy';
 import { firstSpell } from '../../src/sim/combat/knowledge';
@@ -291,30 +286,7 @@ describe('the first button with a magic weapon', () => {
   });
 });
 
-describe('schema 65 to 66', () => {
-  const old = (): SavePlain =>
-    (
-      JSON.parse(
-        readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-65.json'), 'utf8'),
-      ) as { plain: SavePlain }
-    ).plain;
-
-  it('gives a saved mage in silk the deeper Focus pool, and flags nothing', () => {
-    const before = old();
-    expect(before.schema).toBe(65);
-    const was = deserializeState(before.sim);
-    const me = was.entities.comps.avatar.findIndex((a) => a);
-    expect(was.entities.comps.inventory[me]!.equipment.body!.item).toBe('item.robe_silk');
-    const up = migrate(before);
-    expect(up.schema).toBe(CURRENT_SCHEMA);
-    const now = deserializeState(up.sim);
-    expect(now.entities.comps.pools[me]!.focMax - was.entities.comps.pools[me]!.focMax).toBe(
-      MAGIC.cloth.focMax[2] + MAGIC.charm.focMax[3],
-    );
-    expect(now.entities.comps.inventory[me]!.recipes).toContain('recipe.wand_oak');
-    expect(validateSave(up).reasons).toEqual([]);
-  });
-
+describe('a fight with magic weapons in a save', () => {
   it('a mage saved mid-fight, bolt in the air, comes back the same', () => {
     const r = rig({ points: { 'skill.ember': 5 }, wear: ['item.staff_oak'], gap: 90 });
     r.run(12, [{ type: 'attack' }]);

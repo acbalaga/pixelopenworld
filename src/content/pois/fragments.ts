@@ -140,3 +140,23 @@ export const SM_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('sm_f13', 'dungeon.quiet_rows'),
   inside('sm_f14', 'dungeon.the_weir'),
 ];
+
+/**
+ * Frostspine's lore fragment slots (POW-M9-05 part B, regions/06-frostspine section 13): FS-F01 to
+ * FS-F12, empty markers like the other regions'. FS-F09 to FS-F12 stand in the rooms of its four
+ * dungeons (the region spec places them); the rest stand in the open, beside a place of interest.
+ */
+export const FS_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('fs_f01', 57, 190), // the fourth pilgrims' shrine
+  open('fs_f02', 270, 82), // the frozen beacon
+  open('fs_f03', 77, 72), // the sealed shaft
+  open('fs_f04', 121, 91), // the frozen gate
+  open('fs_f05', 57, 235), // the old camp in the ice
+  open('fs_f06', 45, 77), // the echo wall
+  open('fs_f07', 307, 210), // the crushed cart train
+  open('fs_f08', 135, 299), // the house of the monk who left
+  inside('fs_f09', 'dungeon.blue_stair'),
+  inside('fs_f10', 'dungeon.undersnow'),
+  inside('fs_f11', 'dungeon.thousand_steps'),
+  inside('fs_f12', 'dungeon.pilgrims_way'),
+];

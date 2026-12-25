@@ -5,7 +5,6 @@
  * loaded yet it slows and waits.
  */
 import { RAILS_BALANCE as B } from '../../content/balance/rails';
-import { WEAPONS } from '../../content/combat/attacks';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { railLever } from '../../content/world/rails/ironvale';
 import { railRoute, railTiles, type Leg, type RailNet } from '../../content/world/rails/network';

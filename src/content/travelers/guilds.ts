@@ -97,7 +97,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Duelists. Sporting rivalry, ladders.',
     tone: 'jokey trash talk, never cruel',
     home: 6,
-    hall: null,
+    // The hall on the Ledgewalk (POW-M9-05 part B).
+    hall: 'bell_court.hall',
     joinsBy: 'Win three duels',
     voices: ['jokey', 'veteran', 'excitable'],
   },
@@ -128,7 +129,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Speedrunners and climbers. Times, routes.',
     tone: 'excitable, numbers',
     home: 6,
-    hall: null,
+    // The hall at Base Camp (POW-M9-05 part B).
+    hall: 'base_camp.hall',
     joinsBy: 'An Athletics Trial under par',
     voices: ['excitable', 'terse', 'veteran'],
   },

@@ -448,6 +448,8 @@ describe('who can be a partner (content)', () => {
       .filter((p) => p.partner)
       .map((p) => p.npc);
     expect(partners.sort()).toEqual([
+      // Frostspine's four are Astrid, Jonas, Magnus and Signe (POW-M9-05 part B).
+      'npc.astrid',
       'npc.carpenter',
       'npc.dagny',
       // Ironvale's four (POW-M8-08 part C1).
@@ -457,12 +459,15 @@ describe('who can be a partner (content)', () => {
       'npc.iona',
       // Sunken Mire's four are Ivo, Petra, Roz and Tam (POW-M9-03 part B).
       'npc.ivo',
+      'npc.jonas',
       'npc.lark',
+      'npc.magnus',
       'npc.perrin',
       'npc.petra',
       'npc.pim',
       'npc.roz',
       'npc.sabine',
+      'npc.signe',
       'npc.sprat',
       'npc.tam',
       'npc.tansy',

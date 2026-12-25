@@ -280,6 +280,7 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       const pools = r.s.entities.comps.pools[r.me]!;
       const back = o.at ? standAt(r.s, r.me, o.at) : () => {};
       if (o.weather) r.s.weatherOverride = o.weather[0]!;
+      if (o.phases) waitFor(r, o.phases);
       // Each cast once the last has cooled down, on a full pool.
       for (let i = 0; i < (o.count ?? 1); i++) {
         pools.foc = pools.focMax;
@@ -386,6 +387,56 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       r.s.worldTick = before;
       if (weather === undefined) delete r.s.weatherOverride;
       else r.s.weatherOverride = weather;
+    } else if (o.kind === 'duel') {
+      const back = o.at ? standAt(r.s, r.me, o.at) : () => {};
+      const before = r.s.worldTick;
+      if (o.phases)
+        for (let t = 0; t < 48 * 1800; t += 1800)
+          if (o.phases.includes(dayPhase(t))) {
+            r.s.worldTick = t;
+            break;
+          }
+      const send = (...evs: SimEvent[]): void => {
+        for (const e of evs) {
+          r.s.events.list.length = 0;
+          r.s.tick++;
+          emit(r.s.events, e);
+          requestsSystem(r.s);
+        }
+      };
+      // One lost, then one drawn: neither counts.
+      const active = state(r, id);
+      for (const result of ['traveler', 'draw'] as const)
+        send({ type: 'duelStarted', slot: 7 }, { type: 'duelEnded', slot: 7, result });
+      expect(state(r, id)).toBe(active);
+      for (let i = 0; i < o.count; i++)
+        send({ type: 'duelStarted', slot: 7 }, { type: 'duelEnded', slot: 7, result: 'player' });
+      r.s.worldTick = before;
+      back();
+    } else if (o.kind === 'sledRun') {
+      const run = o.run ?? 'short_drop';
+      if (o.withinTicks !== undefined) {
+        emit(r.s.events, {
+          type: 'sledRun',
+          who: r.me,
+          run,
+          ticks: o.withinTicks + 1,
+          best: false,
+        });
+        requestsSystem(r.s);
+        expect(state(r, id), 'too slow').toBe('active');
+      }
+      for (let i = 0; i < o.count; i++) {
+        r.s.events.list.length = 0;
+        emit(r.s.events, {
+          type: 'sledRun',
+          who: r.me,
+          run,
+          ticks: o.withinTicks ?? 400,
+          best: true,
+        });
+        requestsSystem(r.s);
+      }
     } else throw new Error(`unhandled step ${o.kind}`);
   }
 }
@@ -396,6 +447,13 @@ export function meet(r: Rig, requires: readonly Cond[] | undefined): void {
   for (const c of requires ?? []) {
     if ('awake' in c) awaken(r.s, r.me, c.awake);
     else if ('renown' in c) addRenown(r.s, r.me, c.renown.region, c.renown.atLeast);
+    else if ('request' in c && c.is === 'done')
+      journal(r).requests[c.request] ??= {
+        state: 'done',
+        solution: null,
+        prog: {},
+        progress: 0,
+      };
   }
 }
 

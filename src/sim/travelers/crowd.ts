@@ -2,9 +2,9 @@ import { findCreature, hasPack } from '../../content/registry';
 import { indexed, indexedRegion } from '../../content/regionIndex';
 import { crowdPlaces, placeIfLoaded, placeRegion, regionOn, campKept } from './regions';
 import { LOST_CAMPS, TRAVEL_REGION_MINUTES } from '../../content/balance/travelers';
-import { FAIR } from '../../content/balance/festivals';
+import { FAIR, WINTER } from '../../content/balance/festivals';
 import { COAST_HOOKS } from '../../content/balance/quay';
-import { fairOnAt, summerOnAt } from '../fairDay';
+import { fairOnAt, summerOnAt, winterOnAt } from '../fairDay';
 import {
   CAMP,
   ABSTRACT_TICKS,
@@ -209,7 +209,7 @@ const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
  * up to the region's tier whose skill the region has a place for, its own tier's among them.
  */
 const REGION_NODES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  ['whisperwood', 'saltreach', 'ironvale', 'sunken_mire'].map((region) => {
+  ['whisperwood', 'saltreach', 'ironvale', 'sunken_mire', 'frostspine'].map((region) => {
     const rc = crowdPlaces(region);
     return [
       region,
@@ -496,6 +496,22 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     return {
       kind: 'social',
       place: placeIdx(COAST_HOOKS.seaPlace),
+      left: pickMinutes(state, 'social'),
+      eta: 0,
+      from: 0,
+      total: 0,
+      skill: -1,
+      thing: '',
+    };
+  // On the Long Night the Hearth Court does (POW-M9-05 part B).
+  if (
+    region === 'frostspine' &&
+    winterOnAt(state.worldTick) &&
+    hash01(crowd.seed, t.slot, 807, state.tick >> 11) < FAIR.festivalPull
+  )
+    return {
+      kind: 'social',
+      place: placeIdx(WINTER.place),
       left: pickMinutes(state, 'social'),
       eta: 0,
       from: 0,

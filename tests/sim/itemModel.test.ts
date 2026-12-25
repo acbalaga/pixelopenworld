@@ -325,12 +325,12 @@ describe('item set', () => {
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));
     expect(all.length).toBeGreaterThanOrEqual(110);
-    expect(all.length).toBeLessThanOrEqual(227); // POW-M9-03 part B added Sunken Mire's request items and its Singulars' rewards. POW-M9-03 part A added the court's three finds and the drowned bell. POW-M9-10A added two arrows. POW-M8-08C2 added Ironvale's request items, POW-M8-10 the lost tongs and the anvil bell.
+    expect(all.length).toBeLessThanOrEqual(236); // POW-M9-05 part B added Frostspine's request items, the pine carving and its Singulars' rewards. POW-M9-03 part B added Sunken Mire's request items and its Singulars' rewards. POW-M9-03 part A added the court's three finds and the drowned bell. POW-M9-10A added two arrows. POW-M8-08C2 added Ironvale's request items, POW-M8-10 the lost tongs and the anvil bell.
     const n = (f: (i: (typeof all)[number]) => boolean) => all.filter(f).length;
     expect(n((i) => i.tool !== undefined)).toBe(11); // POW-M8-10 added the Cold Hammer.
     expect(n((i) => i.category === 'material')).toBe(49); // POW-M8-05B added four boat materials.
     expect(n((i) => i.category === 'consumable')).toBe(31); // POW-M8-03B added the moss cake.
-    expect(n((i) => i.equip?.slot === 'accessory')).toBe(15); // POW-M9-03 part B added the grey cloak and the candle hat. POW-M8-08C2 and POW-M8-10 added Singulars' rewards.
+    expect(n((i) => i.equip?.slot === 'accessory')).toBe(17); // POW-M9-05 part B added the carrot-nose hat and the red scarf. POW-M9-03 part B added the grey cloak and the candle hat. POW-M8-08C2 and POW-M8-10 added Singulars' rewards.
     expect(n((i) => i.equip?.slot === 'off' && !!i.equip.doll?.offHand)).toBe(4);
     expect(ITEMS['item.flute_reed']?.equip?.slot).toBe('off');
   });

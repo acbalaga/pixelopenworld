@@ -28,6 +28,8 @@ export const DUELS = {
   loseShare: 0.3,
   /** Regard points needed to accept, by temper: a bold Traveler takes any challenge. */
   acceptAt: { bold: 0, steady: 20, shy: 60 } as Record<'bold' | 'steady' | 'shy', number>,
+  /** In the Ninth Bell's yard anyone who does not dislike the player takes a challenge. */
+  yard: { place: 'bell_court.yard', acceptAt: 0 },
   /** A challenge is only taken by a Traveler within this many px of the player. */
   nearPx: 260,
   /** Seconds of sim time before a duel nobody finishes is called a draw. */

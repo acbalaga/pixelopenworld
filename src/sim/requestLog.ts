@@ -2,6 +2,7 @@ import { findCreature, findNpc, findRequest, threadList } from '../content/regis
 import { RECIPES } from '../content/items/recipes';
 import { DUNGEON_NAMES } from '../content/chat/names';
 import { creatureName, indexed } from '../content/regionIndex';
+import { SLED_RUNS } from '../content/world/sledRuns';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
 import { TRIALS, trialCount } from '../content/skills';
 import type { TrialObjective } from '../content/skills/types';
@@ -91,6 +92,17 @@ function conditionsOf(o: RequestObjective): string {
   }
   if ('weather' in o && o.weather)
     out.push(T[`request.when.weather.${[...o.weather].sort().join('_')}`] ?? '');
+  if (o.kind === 'duel') {
+    const r = o.rule ?? {};
+    if (r.only) out.push(T[`request.when.only.${r.only.weapon ?? r.only.element}`] ?? '');
+    if (r.noDodge) out.push(T['request.when.noDodge'] as string);
+    if (r.noTechnique) out.push(T['request.when.noTechnique'] as string);
+    if (r.untouched) out.push(T['request.when.unhit'] as string);
+    if (o.at)
+      out.push(fill(T['request.when.at'] as string, { place: indexed('place', o.at)?.name ?? '' }));
+  }
+  const within = o.kind === 'duel' ? o.rule?.withinTicks : o.kind === 'sledRun' && o.withinTicks;
+  if (within) out.push(fill(T['request.when.within'] as string, { n: Math.round(within / 30) }));
   if (o.kind === 'defeat' && (o.untouched || o.inARow)) out.push(T['request.when.unhit'] as string);
   return out.filter(Boolean).join('');
 }
@@ -140,6 +152,12 @@ function baseText(o: RequestObjective): string {
     }
     case 'explore':
       return say('explore', { n: o.blocks });
+    case 'duel':
+      return say(o.count === 1 ? 'duel.one' : 'duel', { n: o.count });
+    case 'sledRun': {
+      const run = SLED_RUNS.find((r) => r.id === o.run)?.name;
+      return say(run ? 'sledRun.at' : 'sledRun', { n: o.count, run: run ?? '' });
+    }
     case 'sell':
     case 'read':
       return say(o.kind, { n: o.count });

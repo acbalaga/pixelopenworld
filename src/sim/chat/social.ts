@@ -1,4 +1,4 @@
-import { CREATURE_IDS, creatureName } from '../../content/regionIndex';
+import { CREATURE_IDS, creatureName, indexedRegion } from '../../content/regionIndex';
 import { FRIENDS, MEMORY } from '../../content/balance/social';
 import {
   CHIPS,
@@ -29,6 +29,8 @@ import { FLAG, MEMORY_KINDS, type MemoryKind } from '../../content/travelers/typ
 import { findAvatar } from '../../shared/summary';
 import { emit, type SimEvent } from '../kernel/events';
 import type { SimState } from '../state';
+import { currentRegion } from '../region';
+import { atPlace } from '../watchers';
 import { emoteBack, isAsleep } from '../travelers/entities';
 import {
   canAsk,
@@ -584,13 +586,24 @@ function say(
   });
 }
 
+/** True while the player stands in the Ninth Bell's yard (POW-M9-05 part B). */
+function inYard(state: SimState): boolean {
+  const me = findAvatar(state);
+  const { place } = DUELS.yard;
+  return (
+    me !== null &&
+    indexedRegion('place', place) === currentRegion(state) &&
+    atPlace(state, me, place)
+  );
+}
+
 /** The player challenges a Traveler from their profile card. */
 function challenge(c: Ctx, h: Helpers, slot: number): void {
   const t = c.ids[slot]!;
   const d = h.dice(c, 8600 + slot + c.minute);
   const near = nearSlots(c, DUELS.nearPx).includes(slot);
   if (c.state.crowd!.online[slot] !== 1 || !near || c.state.duel) return;
-  if (acceptsDuel(c.state, slot, t.temper, c.real) && startDuel(c.state, slot)) {
+  if (acceptsDuel(c.state, slot, t.temper, c.real, inYard(c.state)) && startDuel(c.state, slot)) {
     say(c, h, slot, lineFor(DUEL_LINES.accept, t, d), 'duel.accept', 'local', d);
     emit(c.state.events, { type: 'playerSpoke', channel: 'local', slot, text: 'Duel?' });
   } else say(c, h, slot, lineFor(DUEL_LINES.refuse, t, d), 'duel.refuse', 'local', d);

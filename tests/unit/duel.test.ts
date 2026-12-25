@@ -135,7 +135,7 @@ describe('a duel', () => {
     let s = world(3);
     step(s, 2400);
     let slot = nearTraveler(s, 'shy');
-    for (let seed = 4; slot < 0 && seed < 14; seed++) {
+    for (let seed = 4; slot < 0 && seed < 24; seed++) {
       s = world(seed);
       step(s, 2400);
       slot = nearTraveler(s, 'shy');

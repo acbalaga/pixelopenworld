@@ -29,6 +29,16 @@ import {
   SM_REED_SHRINE,
 } from '../pois/sunkenMireSingularSites';
 
+import {
+  FS_GUEST_NOTE,
+  FS_GUEST_TABLE,
+  FS_HIDDEN_FLAGS,
+  FS_LEDGE_BELL,
+  FS_SNOW_HEAP,
+  FS_SNOWMEN,
+  FS_TENTH_BELL,
+} from '../pois/frostspineSingularSites';
+
 export type { SingularDef, SingularStep, SingularPred, SingularEffect } from './types';
 
 /** Flags the Cold Oven sets, read by Tobin's dialogue (never by a UI string). */
@@ -414,6 +424,109 @@ const SUNKEN_MIRE_SINGULARS: SingularDef[] = [
   },
 ];
 
+/** Dishes that come hot from a pot or an oven: what a guest would be glad of. */
+const HOT_MEALS = [
+  'item.hearth_soup',
+  'item.char_in_crust',
+  'item.burbot_chowder',
+  'item.glass_pike_roast',
+  'item.monks_porridge',
+  'item.long_night_supper',
+  'item.herders_toast',
+  'item.hearty_stew',
+  'item.fen_stew',
+] as const;
+const GUEST = { fixture: FS_GUEST_TABLE, px: 48 } as const;
+const [WALK1, WALK2, WALK3, GONE] = FS_HIDDEN_FLAGS.walks;
+
+/**
+ * Frostspine's hidden quests (POW-M9-05 part B, regions/06-frostspine section 11). None is posted,
+ * hinted or marked. The table's reward for The Guest is "a second way to learn a Survival technique",
+ * but Survival has no techniques, so the note comes with a scarf and Survival experience.
+ */
+const FROSTSPINE_SINGULARS: SingularDef[] = [
+  {
+    id: 'singular.tenth_bell',
+    region: 'frostspine',
+    estMinutes: 30,
+    // The nine bells of the Ledgewalk, all rung in one day's climb.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: FS_LEDGE_BELL,
+      count: { n: 9, by: 'spot', sameDay: true },
+    },
+    // The one that answers has no bell to be seen, and answers only after dark.
+    steps: [
+      {
+        id: 'tenth',
+        on: 'fixtureUsed',
+        subject: FS_TENTH_BELL,
+        when: [{ phase: ['dusk', 'night'] }],
+      },
+    ],
+    reward: [{ give: 'item.tenth_bell', qty: 1 }],
+  },
+  {
+    id: 'singular.snowman',
+    region: 'frostspine',
+    estMinutes: 30,
+    // The same heap, built up on four different days while it snows.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: FS_SNOW_HEAP,
+      when: [{ weather: ['snow', 'blizzard'] }],
+      count: { n: 4, by: 'day' },
+      then: [{ setFlag: WALK1 }],
+    },
+    // He is somewhere else each morning.
+    steps: [
+      {
+        id: 'first',
+        on: 'fixtureUsed',
+        subject: FS_SNOWMEN[0],
+        when: [{ phase: ['dawn', 'day'] }],
+        then: [{ setFlag: WALK2 }],
+      },
+      {
+        id: 'second',
+        on: 'fixtureUsed',
+        subject: FS_SNOWMEN[1],
+        when: [{ phase: ['dawn', 'day'] }],
+        then: [{ setFlag: WALK3 }],
+      },
+      {
+        id: 'third',
+        on: 'fixtureUsed',
+        subject: FS_SNOWMEN[2],
+        when: [{ phase: ['dawn', 'day'] }],
+        then: [{ setFlag: GONE }],
+      },
+    ],
+    reward: [{ give: 'item.carrot_hat', qty: 1 }],
+  },
+  {
+    id: 'singular.the_guest',
+    region: 'frostspine',
+    estMinutes: 30,
+    // A hot meal left on the table of the empty hut, five nights running. It is always gone.
+    trigger: {
+      id: 'trigger',
+      on: 'itemDropped',
+      when: [{ itemIn: HOT_MEALS }, { near: GUEST }, { phase: ['dusk', 'night'] }],
+      count: { n: 5, by: 'day', consecutive: true },
+      takes: true,
+      then: [{ setFlag: FS_HIDDEN_FLAGS.note }],
+    },
+    steps: [{ id: 'note', on: 'fixtureUsed', subject: FS_GUEST_NOTE }],
+    reward: [
+      { give: 'item.guest_scarf', qty: 1 },
+      { xp: { skill: 'skill.survival', amount: 400 } },
+    ],
+  },
+];
+
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
 
 /**
@@ -516,6 +629,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
       ...IRONVALE_SINGULARS,
       ...WHISPERWOOD_SINGULARS,
       ...SUNKEN_MIRE_SINGULARS,
+      ...FROSTSPINE_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

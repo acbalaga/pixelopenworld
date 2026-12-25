@@ -9,7 +9,7 @@ import { TAMEABLES } from '../../content/taming';
 import { FIXTURES } from '../../content/world/fixtures';
 import { RECIPES } from '../../content/items/recipes';
 import { TRIALS } from '../../content/skills';
-import type { TrialObjective } from '../../content/skills/types';
+import type { DuelRule, TrialObjective } from '../../content/skills/types';
 import { fightId, trackFight } from '../fight';
 import { countItem, removeItem } from '../items';
 import { getComp, query, type EntityId } from '../kernel/entities';
@@ -186,6 +186,47 @@ function onFixtureUsed(
   }
 }
 
+/**
+ * A `duel` objective (POW-M9-05 part B): the clock and a clean slate at the start, a mark in `bad`
+ * for anything the rule forbids, and a count when the player wins an unmarked one.
+ */
+function onDuel(state: SimState, who: EntityId, e: SimEvent, list: readonly Tracked[]): void {
+  for (const t of list) {
+    const { o, p } = t;
+    if (o.kind !== 'duel') continue;
+    if (e.type === 'duelStarted') {
+      p.t0 = state.tick;
+      p.bad = [];
+      continue;
+    }
+    if (p.t0 === 0) continue;
+    const r = o.rule ?? {};
+    if (e.type === 'duelEnded') {
+      const ok =
+        e.result === 'player' &&
+        !p.bad?.length &&
+        (r.withinTicks === undefined || state.tick - p.t0 <= r.withinTicks) &&
+        (!o.phases || o.phases.includes(dayPhase(state.worldTick))) &&
+        (!o.at || inHearing(state, who, o.at));
+      p.t0 = 0;
+      p.bad = [];
+      if (ok) p.n++;
+      if (ok) finish(t, o.count);
+    } else if (breaksRule(who, e, r)) p.bad = [who];
+  }
+}
+
+function breaksRule(who: EntityId, e: SimEvent, r: DuelRule): boolean {
+  if (e.type === 'dodgeStarted') return !!r.noDodge && e.id === who;
+  if (e.type === 'attackStarted')
+    return !!r.noTechnique && e.id === who && e.attack.startsWith('technique.');
+  if (e.type === 'techniqueUsed') return !!r.noTechnique && e.who === who;
+  if (e.type !== 'damageDealt') return false;
+  if (e.dst === who) return !!r.untouched && e.amount > 0;
+  const school = r.only && e.src === who ? damageSchool(e.tag) : null;
+  return school !== null && school !== (r.only?.weapon ?? r.only?.element);
+}
+
 /** A `perform` objective counts one action. `inOneFight` ones start over when a new fight begins. */
 function perform(
   state: SimState,
@@ -236,6 +277,7 @@ export function advanceTracked(
   e: SimEvent,
   list: readonly Tracked[],
 ): void {
+  onDuel(state, who, e, list);
   switch (e.type) {
     case 'damageDealt':
       return onDamageDealt(state, who, e, list);
@@ -355,6 +397,16 @@ export function advanceTracked(
       }
       return;
     }
+    case 'sledRun':
+      if (e.who !== who) return;
+      for (const t of list) {
+        const { o, p } = t;
+        if (o.kind !== 'sledRun' || (o.run !== undefined && o.run !== e.run)) continue;
+        if (o.withinTicks !== undefined && e.ticks > o.withinTicks) continue;
+        p.n++;
+        finish(t, o.count);
+      }
+      return;
     case 'fixtureUsed':
       if (e.who === who) onFixtureUsed(state, who, e, list);
       return;
@@ -379,6 +431,7 @@ export function advanceTracked(
           continue;
         if (TECHNIQUES[o.technique]?.attack) continue;
         if (o.at && !inHearing(state, who, o.at)) continue;
+        if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
         if (o.weather && !o.weather.includes(currentWeather(state))) continue;
         countInFight(state, who, t);
       }
@@ -410,6 +463,10 @@ export const TRIALS_READS = [
   'techniqueUsed',
   'perform',
   'roomChanged',
+  'sledRun',
+  'duelStarted',
+  'duelEnded',
+  'dodgeStarted',
 ] as const satisfies readonly SimEvent['type'][];
 
 /**

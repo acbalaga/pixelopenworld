@@ -17,7 +17,7 @@ import { SOCIAL } from './social';
 import { CAMP } from './camp';
 import { EVENTS } from './events';
 import { SEA } from './sea';
-import { FORGE, MIRE, WOOD } from './regions';
+import { FORGE, FROST, MIRE, WOOD } from './regions';
 
 /**
  * Every chat template. About 120 for M5-05 to test the engine; POW-M5-15 grows the set to about 600. Files are by theme, ids by category.
@@ -43,6 +43,7 @@ export const TEMPLATES: readonly ChatTemplate[] = [
   ...WOOD,
   ...FORGE,
   ...MIRE,
+  ...FROST,
 ];
 
 /** Every exchange: the generic ones by tie kind and the pair-specific ones. */

@@ -96,9 +96,9 @@ import { worldTickAt } from '../sim/time';
 import { gatherSweep } from '../sim/gathering';
 import { FARMING } from '../content/balance/farming';
 import { TAMING } from '../content/balance/taming';
-import { FAIR, PERFORM, SCORING, SUMMER } from '../content/balance/festivals';
+import { FAIR, PERFORM, SCORING, SUMMER, WINTER } from '../content/balance/festivals';
 import { hasPack } from '../content/registry';
-import { fairOnAt, summerOnAt } from '../sim/fairDay';
+import { fairOnAt, summerOnAt, winterOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { tamingToast } from '../ui/menu/companionsModel';
 import { homesteadToast } from '../ui/menu/homesteadModel';
@@ -297,6 +297,7 @@ import { isJump } from '../render/interp';
 import { FOG_RING_BOX, MARKER_PX, fogRingStones } from '../content/sprites/gen/landmarks';
 import { readSafeInsets, watchViewport } from '../render/viewport';
 import { createAvatar } from '../sim/avatar';
+import { isPresent } from '../sim/fixturePresent';
 import { giverMarks, type GiverMark } from '../sim/giverMarks';
 import { SKILLS } from '../content/skills';
 import { TECHNIQUE_STRINGS } from '../content/strings/techniques';
@@ -1461,6 +1462,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         c.y * 16 + 15,
       );
   };
+  /** The Hearth Court on the Long Night: bunting between the braziers, from the calendar only. */
+  const drawWinterDressing = (): void => {
+    if (!winterOnAt(state.worldTick) || state.region !== 'frostspine') return;
+    for (const [x, y] of WINTER.dressing.bunting)
+      renderer.drawSprite(
+        Layer.Objects,
+        spriteFrame('prop.fair_bunting', 'base'),
+        x! * 16 + 8,
+        y! * 16 + 15,
+      );
+  };
   /** Where each block was last drawn, so a push is seen as a slide. Speeds in px a second. */
   const slides = new Map<number, { x: number; y: number }>();
   let slidAt = 0;
@@ -1520,6 +1532,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       }
       // A hidden niche is drawn only once Hexing has revealed it.
       if (def.hidden && !f.revealed) continue;
+      if (def.present && !isPresent(state, who, def)) continue;
       let frame = fixtureFrame(def.type, f.open);
       if (def.type === 'door' || def.type === 'gate' || def.type === 'chest') {
         // A fixture opened this session plays its opening frames first. One loaded already open
@@ -2980,6 +2993,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   'frost.run',
                 );
               else if (e.type === 'blizzardBell') frostLine(FROST_STRINGS.bell);
+              else if (e.type === 'charmBell' && e.who === who) frostLine(FROST_STRINGS.charm);
               // Its dungeons (POW-M9-05 part A): the roof, the flame, the bosses' turns, and the watch.
               else if (e.type === 'roofFell') {
                 brews.push({
@@ -3552,6 +3566,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             drawBeams(fxPen, traceBeams(state).runs, now);
           drawFairDressing();
           drawSummerDressing();
+          drawWinterDressing();
           drawClouds(now);
           // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
           // drawn: four bands of black cover the rest of the view.

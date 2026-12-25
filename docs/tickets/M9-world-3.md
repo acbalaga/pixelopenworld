@@ -68,7 +68,7 @@ Acceptance: template.
 
 ### POW-M9-05 Frostspine: content and survival hazards
 
-Size: L Depends: M9-04 Status: IN PROGRESS (part A done: dungeons and bosses; part B next: people, requests and places)
+Size: L Depends: M9-04 Status: DONE (part A: dungeons and bosses; part B: people, requests and places)
 
 Goal: template. Signature: Survival, Athletics. Cold exposure as a status managed by gear, food, and fire (heat exposure reuses it in the desert). Assist option to soften exposure.
 Acceptance: template. Exposure rules tested. Exposure can down the player but never soft-locks (a route back to warmth always exists from any Waystone).
@@ -119,3 +119,12 @@ Size: L Depends: M9-02 to M9-10 Status: DRAFT
 Goal: the remaining "second life" systems and a whole-Continent check.
 Scope: caravans (goods between hubs, a late Routine). Civic life (run for office, town projects that change the map). Founding a guild and recruiting Travelers. Whole-Continent integration, pacing ledger for all eight regions and the Undercroft, soak run, save size check. These three systems are first in the cut order (design/10) and may be deferred by owner decision without blocking M10.
 Acceptance: each system has scenario tests. Ledger totals reach the 100% hours model. Soak clean.
+
+### POW-M9-18 Magic weapons, caster cloth, and attire that stays on
+
+Size: L Depends: M9-10 part A Status: DONE
+
+Goal: owner playtest, 2026-12-25: "Attire won't be worn when the character logs out", and "Magic is underserved in the game".
+Scope: the avatar is drawn in the saved clothes from the first frame. Spells grow with their school. Wands, staves and spell rods at tiers 1 to 6, crafted, with some sold in shops. Focus and spell power on caster cloth, charms and amulets. Mages in the fight simulator dress and arm as mages. Save schema 66 fills the deeper pools of a mage already in cloth.
+Acceptance: a saved outfit is on the avatar after a load (browser test). At par, Ember, Tide and Stone clear commons at a pace near the arms builds. An old save of a mage in silk passes the integrity check.
+Follow-ups: the focus orb off-hand, tier 7 and 8 magic weapons, and Travelers who fight with the staff they carry.

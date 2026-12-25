@@ -48,7 +48,14 @@ export interface PlaceDef {
     | 'peatcut'
     | 'halfway'
     | 'weir'
-    | 'last_posts';
+    | 'last_posts'
+    // Frostspine (POW-M9-05 part B): the monastery, the three camps, the glacier's foot and the pass.
+    | 'highhearth'
+    | 'snowline'
+    | 'base_camp'
+    | 'bell_court'
+    | 'glacier'
+    | 'pass';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

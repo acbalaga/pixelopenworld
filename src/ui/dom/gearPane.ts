@@ -1,7 +1,13 @@
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { fill } from '../../content/strings/skills';
 import { EQUIP_SLOTS, type EquipSlot } from '../../content/items/types';
-import { bestGear, gearSheetView, gearTotals, magicTotals, type PieceView } from '../menu/gearModel';
+import {
+  bestGear,
+  gearSheetView,
+  gearTotals,
+  magicTotals,
+  type PieceView,
+} from '../menu/gearModel';
 import { button, type MenuHost, type SheetSpec } from './menuHost';
 import { el, emptyState, put, withIcon } from './parts';
 

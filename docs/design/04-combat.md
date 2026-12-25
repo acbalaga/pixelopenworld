@@ -34,15 +34,23 @@ Both schemes get: left-handed mirror, adjustable button size and opacity, haptic
 
 ## Weapons
 
-Five weapon families, each tied to an Arms skill, each with a distinct cadence, reach, and one built-in property.
+Five arms families, and one for magic (below), each tied to an Arms skill, each with a distinct cadence, reach, and one built-in property.
 
 | Family                     | Skill      | Feel                  | Property                                          |
 | -------------------------- | ---------- | --------------------- | ------------------------------------------------- |
 | Swords, daggers            | Blades     | Fast, short reach     | Bonus damage from behind and on staggered targets |
 | Hammers, axes, greatswords | Heavy Arms | Slow, wide arc        | Builds stagger fast, breaks guards                |
-| Spears, staves             | Polearms   | Medium, long reach    | Hits two tiles deep, keeps enemies out            |
+| Spears                     | Polearms   | Medium, long reach    | Hits two tiles deep, keeps enemies out            |
 | Bows, slings               | Archery    | Ranged, needs space   | Charge by standing still                          |
 | Fists, claws               | Unarmed    | Very fast, tiny reach | Hits refund Stamina                               |
+
+**Magic weapons (POW-M9-18, owner 2026-12-25).** Staves moved here from Polearms. Their own blows cost nothing, practice the holder's strongest magic school, and start no reaction. Holding one puts the first spell of that school on the first button, unless another button has it.
+
+| Weapon    | Own blow              | What it does for spells                      |
+| --------- | --------------------- | -------------------------------------------- |
+| Staff     | Bolt, long reach      | Spells hit harder: the most power for a tier |
+| Wand      | Quick bolt, mid reach | Spells cost 25% less Focus                   |
+| Spell rod | Sweep, close          | Each hit gives 4 Focus back (two at most)    |
 
 Off-hand: shield (Shieldcraft, hold to block, timed block parries), focus orb (magic strength), tool (lantern, instrument), or nothing (faster dodge recovery).
 
@@ -54,7 +62,9 @@ Two loadouts can be saved and swapped with one tap out of combat, with a short l
 
 ## Magic
 
-Six schools. Each is a skill. Spells are techniques.
+Six schools. Each is a skill. Spells are techniques. A spell's damage grows with the rank of its school, never with the arms skill of the weapon held.
+
+Cloth robes, hoods and skirts from the scholar's robe up are caster cloth: a set trades defense for a deeper Focus pool, faster Focus and stronger spells. Charms and amulets add Focus. Everyday wool and linen, leather and metal do not. The numbers are in `src/content/balance/magic.ts`.
 
 | School  | Role                              | Interacts with world                        |
 | ------- | --------------------------------- | ------------------------------------------- |

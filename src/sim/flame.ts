@@ -33,6 +33,12 @@ export function touchFlame(state: SimState, who: EntityId, id: EntityId): void {
     if (def.runs) f.until = state.worldTick + def.runs;
     if (!was) emit(state.events, { type: 'switchChanged', id, on: true });
     emit(state.events, { type: 'flame', who, step: 'given' });
+    // A hearth that remembers the flame it was given (POW-M9-05 part B).
+    const flags = getComp(state.entities, who, 'journal')?.flags;
+    if (def.setsFlag && flags && !flags.includes(def.setsFlag)) {
+      flags.push(def.setsFlag);
+      emit(state.events, { type: 'flagSet', who, flag: def.setsFlag });
+    }
   } else if (!carried) emit(state.events, { type: 'denied', id: who, reason: 'requires' });
 }
 

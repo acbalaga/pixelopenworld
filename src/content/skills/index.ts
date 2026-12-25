@@ -2,6 +2,7 @@ import { FARMING } from '../balance/farming';
 import { HUSBANDRY } from '../balance/husbandry';
 import { TAMING } from '../balance/taming';
 import { authoredTrialDefs } from './dawnmeadowTrials';
+import { frostspineTrialDefs } from './frostspineTrials';
 import { ironvaleTrialDefs } from './ironvaleTrials';
 import { saltreachTrialDefs } from './saltreachTrials';
 import { sunkenMireTrialDefs } from './sunkenMireTrials';
@@ -385,6 +386,8 @@ Object.assign(TRIALS, saltreachTrialDefs());
 Object.assign(TRIALS, ironvaleTrialDefs());
 // Sunken Mire's rank 75 Trials (POW-M9-03 part B).
 Object.assign(TRIALS, sunkenMireTrialDefs());
+// Frostspine's (POW-M9-05 part B).
+Object.assign(TRIALS, frostspineTrialDefs());
 
 /** Adds or replaces a skill. For content that loads later, and for tests. */
 export function registerSkill(def: SkillDef): void {
@@ -421,6 +424,8 @@ export function trialCount(o: TrialDef['objective']): number {
     case 'read':
     case 'use':
     case 'feed':
+    case 'duel':
+    case 'sledRun':
       return o.count;
     case 'deliver':
       return o.qty;
