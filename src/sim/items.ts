@@ -377,6 +377,7 @@ export function dropFromBag(state: SimState, who: EntityId, slot: number): boole
   const inv = getComp(state.entities, who, 'inventory');
   const stack = inv?.slots[slot];
   if (!inv || !stack || getComp(state.entities, who, 'fighter')?.state === 'dead') return false;
+  if (ITEMS[stack.item]?.kept) return false;
   inv.slots[slot] = null;
   const f = feet(state, who);
   const id = spawnPickup(state, stack.item, stack.qty, f.x, f.y, stack);

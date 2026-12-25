@@ -82,7 +82,8 @@ describe('the studs between a plate and its gate', () => {
     for (const d of ALL_BUILT_DUNGEONS)
       d.spec.rooms.forEach((r, i) => {
         const fx = fxRoom(d.roomId(r.id));
-        if (!fx) return;
+        // A stud can't run through a glass to the plate on its far side (POW-M9-07).
+        if (!fx || r.extra?.mirror) return;
         const objects = d.stamps[i]!.objects ?? [];
         for (const g of objects) {
           const plate = FIXTURES[g.kind]?.type === 'gate' ? FIXTURES[g.kind]?.plate : undefined;

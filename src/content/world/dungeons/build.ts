@@ -86,6 +86,8 @@ export interface DungeonSpec {
     out?: readonly [number, number];
     /** A ladder down from the open and up again, in place of a doorway. */
     via?: 'ladder';
+    /** What else the portal outside is: there only at times, with a look of its own (POW-M9-07). */
+    more?: Pick<FixtureDef, 'when' | 'sprite' | 'flat'>;
   };
   def: Pick<DungeonDef, 'skills' | 'entrance' | 'boss' | 'region' | 'estMinutes' | 'mini'>;
   /** Back doors to the open world, besides the mouth. */
@@ -339,6 +341,7 @@ export function defineDungeon(spec: DungeonSpec) {
         arrive: spec.mouth.out ?? [0, 24],
         at: spec.mouth.at,
         ...(spec.mouth.via ? LADDER_DOWN : {}),
+        ...spec.mouth.more,
       },
       {
         kind: spec.mouth.exitKind,
@@ -384,6 +387,9 @@ export function defineDungeon(spec: DungeonSpec) {
         ...(s.extra?.dark ? { dark: true as const } : {}),
         ...(s.extra?.hot ? { hot: true as const } : {}),
         ...(s.extra?.chill ? { chill: s.extra.chill } : {}),
+        ...(s.extra?.sun ? { sun: s.extra.sun } : {}),
+        ...(s.extra?.asleep ? { asleep: true as const } : {}),
+        ...(s.extra?.mirror ? { mirror: s.extra.mirror } : {}),
         ...(s.extra?.reset ? { reset: true as const } : {}),
         ...(spec.mine !== undefined && s.level !== undefined
           ? { mine: spec.mine, level: s.level }

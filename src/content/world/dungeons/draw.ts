@@ -8,7 +8,7 @@
  * Every other character is named in `keys`: a fixture or spawner kind (`fixture.x`, `spawner.x`),
  * something hung over a drop (`_fixture.x`), a piece of furniture (`barrel`), a flat tile
  * (`tile.rail_h`), a tile that stands in the way (`=tile.rock`), or `*` for a tile that is only a mark, which `markOf` finds again. A key may open
- * with the ground it stands on (`wade@`, `murk@`, `deep@`, `slick@`, `snow@`, `trod@`, `climb@` or `iceclimb@`), alone for that ground bare. A capital that `keys` leaves out is a mark: by custom the two ends of a way between rooms.
+ * with the ground it stands on (`wade@`, `murk@`, `deep@`, `slick@`, `snow@`, `trod@`, `climb@`, `iceclimb@` or `glass@`), alone for that ground bare. A capital that `keys` leaves out is a mark: by custom the two ends of a way between rooms.
  * A marked tile is floor and is kept clear of litter.
  */
 import type { StampCell, StampV2 } from '../../../sim/world/stamp';
@@ -111,7 +111,8 @@ export const standsInWay = (k: string): boolean =>
 
 /**
  * Ground a key's opening names: the Mire's water (waded, waded with bad water in it, and deep), and
- * Frostspine's ice to slide on, deep snow, and walls to climb, in rock and in ice (POW-M9-05).
+ * Frostspine's ice to slide on, deep snow, and walls to climb, in rock and in ice (POW-M9-05), and the
+ * Desert's glass, which rings under a run (POW-M9-07).
  */
 const WATERS: Readonly<Record<string, number>> = {
   wade: Terrain.Wade,
@@ -122,6 +123,7 @@ const WATERS: Readonly<Record<string, number>> = {
   trod: Terrain.Snow,
   climb: Terrain.Holds,
   iceclimb: Terrain.IceHolds,
+  glass: Terrain.Glass,
 };
 
 /** A key's ground, when it names one, and what stands on it. */

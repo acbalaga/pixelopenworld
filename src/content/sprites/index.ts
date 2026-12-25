@@ -28,6 +28,7 @@ import { frostspineCreatureSprites } from './gen/creaturesFrostspine';
 import { frostspineNodeSprites } from './gen/nodesFrostspine';
 import { FROST_ICONS } from './gen/itemsFrost';
 import { glassDesertSprites } from './gen/glassDesert';
+import { glassDesertDungeonSprites } from './gen/glassDesertDungeons';
 import { glassDesertCreatureSprites } from './gen/creaturesGlassDesert';
 import { glassDesertNodeSprites } from './gen/nodesGlassDesert';
 import { DESERT_ICONS } from './gen/itemsDesert';
@@ -76,6 +77,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...frostspineCreatureSprites(),
   ...frostspineNodeSprites(),
   ...glassDesertSprites(),
+  ...glassDesertDungeonSprites(),
   ...glassDesertCreatureSprites(),
   ...glassDesertNodeSprites(),
   ...dungeonTileSprites(),

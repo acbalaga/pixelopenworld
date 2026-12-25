@@ -52,6 +52,11 @@ export class Camera {
     this.started = false;
   }
 
+  /** True when a stretch this tall, in px, shows above the controls. */
+  shows(tall: number): boolean {
+    return tall <= 2 * this.focusY;
+  }
+
   /** Moves toward the target (world px). `dtMs` is frame time. */
   follow(tx: number, ty: number, dtMs: number): void {
     const wantX = tx - Math.floor(this.viewW / 2);

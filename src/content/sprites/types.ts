@@ -27,13 +27,7 @@ export interface SpriteDef {
 
 /** Tile collision shapes. */
 export type TileCollision =
-  | 'none'
-  | 'full'
-  | 'half_top'
-  | 'half_bottom'
-  | 'water'
-  | 'ledge'
-  | 'chasm';
+  'none' | 'full' | 'half_top' | 'half_bottom' | 'water' | 'ledge' | 'chasm';
 /** Tile draw layers. */
 export type TileLayer = 'ground' | 'detail' | 'object' | 'overhead';
 

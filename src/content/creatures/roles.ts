@@ -182,6 +182,11 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.glass_sentry': 'common',
   'creature.ink_blot': 'common',
   'creature.manyfold': 'miniboss',
+  // Its dungeons' bosses (POW-M9-07 part A).
+  'creature.burning_lens': 'miniboss',
+  'creature.recorder': 'miniboss',
+  'creature.grinder': 'miniboss',
+  'creature.noon_lion': 'boss',
   // Its dungeons' bosses (POW-M9-05 part A).
   'creature.shardback': 'miniboss',
   'creature.ice_shard': 'critter',

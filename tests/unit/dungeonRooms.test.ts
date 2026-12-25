@@ -13,7 +13,9 @@ const ROOMS = ALL_BUILT_DUNGEONS.flatMap((d) =>
 
 describe('drawn dungeon rooms', () => {
   it('have no floor walled off from the rest, but for what a gate, a drop or water keeps', () => {
-    for (const { name, fx, stamp } of ROOMS) {
+    for (const { name, r, fx, stamp } of ROOMS) {
+      // Nobody walks on the far side of a glass (POW-M9-07).
+      if (r.extra?.mirror) continue;
       const dives = (stamp.objects ?? []).flatMap((o) => {
         const dive = FIXTURES[o.kind]?.dive;
         return dive ? [{ x: o.x, y: o.y, pair: dive.pair }] : [];

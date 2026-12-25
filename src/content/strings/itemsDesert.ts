@@ -53,6 +53,23 @@ const DESERT: Readonly<Record<string, readonly [name: string, desc: string]>> = 
     'Grandmother Carp',
     'Gold gone white, and older than any wagon in the caravan. She goes where the city goes. Nobody has worked out how.',
   ],
+  'item.rule_fall': [
+    'Sign: Nothing Falls Here',
+    'A brass plate on a chain. The house takes it at its word.',
+  ],
+  'item.rule_small': [
+    'Sign: Only the Small',
+    'A brass plate on a chain. Where it hangs, anybody large finds somewhere else to stand.',
+  ],
+  'item.rule_speak': [
+    'Sign: Speak and Be Heard',
+    'A brass plate on a chain. Somebody has polished the word Speak nearly off it.',
+  ],
+  'item.rule_quiet': [
+    'Sign: Quiet, Please',
+    'A brass plate on a chain. It does not swing, however you hold it.',
+  ],
+  'item.gd_plank': ['Farm Plank', 'Long enough for one gap. The farm has two.'],
 };
 
 export const ITEM_DESERT_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(

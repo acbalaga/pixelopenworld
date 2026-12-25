@@ -251,6 +251,14 @@ import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
+import {
+  betweenTheTwo,
+  bossShows,
+  desertFixture,
+  drawNoonRoom,
+  inTheGlass,
+  signSprite,
+} from '../render/desertRooms';
 import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
 import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
@@ -1593,7 +1601,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         (def.type === 'decor' && !def.size)
           ? Layer.Detail
           : Layer.Objects;
-      renderer.drawSprite(layer, spriteFrame(def.sprite, frame), x, y);
+      const own = desertFixture(state, id, now);
+      if (own && own.sprite !== def.sprite) frame = 'base';
+      renderer.drawSprite(
+        layer,
+        spriteFrame(own?.sprite ?? def.sprite, frame),
+        x + (own?.dx ?? 0),
+        y,
+      );
+      // A sign hangs where it was put (POW-M9-07).
+      const sign = signSprite(f.fed?.[0]);
+      if (sign && def.type === 'slot')
+        renderer.drawSprite(Layer.Objects, spriteFrame(sign, 'base'), x, y - 6);
     }
     slidAt = now;
   };
@@ -2653,9 +2672,29 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         );
       }
     }
-    // Manyfold shows as five, and only one of the five has a shadow (POW-M9-06).
-    if (spriteId === 'creature.manyfold' && !dead) {
-      const b = animOf('fx.manyfold', name, facing);
+    // In a room with a glass in it, everybody is there twice (POW-M9-07).
+    const twin = dead ? null : inTheGlass(state, id, facing);
+    const shows = bossShows(state, id);
+    if (twin) {
+      const g = animOf(shows ? spriteId.replace('creature.', 'fx.') : spriteId, name, twin.facing);
+      renderer.drawSprite(
+        Layer.Objects,
+        atlas.animFrame(g, t),
+        twin.x,
+        twin.y,
+        atlas.animFlip(g),
+        0.82,
+      );
+    }
+    // The Noon Lion at the last is only in the glass: out here there is its shadow, and nothing over it.
+    if (shows === 'glass') {
+      renderer.drawRect(Layer.Detail, x - 13, y - 5, 26, 7, '#2b1a4d', 0.4);
+      renderer.drawRect(Layer.Detail, x - 10, y - 7, 20, 11, '#2b1a4d', 0.3);
+      return;
+    }
+    // Manyfold shows as five, and only one of the five has a shadow (POW-M9-06). So does the Noon Lion.
+    if ((spriteId === 'creature.manyfold' || shows === 'five') && !dead) {
+      const b = animOf(spriteId.replace('creature.', 'fx.'), name, facing);
       for (const o of manyfoldOthers(now))
         renderer.drawSprite(
           Layer.Objects,
@@ -3088,6 +3127,39 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'bossCrash') frostLine(FROST_STRINGS.bossCrash);
               else if (e.type === 'nightWatch' && e.who === who)
                 frostLine(FROST_STRINGS.nightWatch[e.step]);
+              // The Glass Desert's dungeons (POW-M9-07 part A).
+              else if (e.type === 'slotUsed' && e.who === who) {
+                const plank = e.item === 'item.gd_plank';
+                const S = DESERT_STRINGS.slot;
+                frostLine(
+                  (plank ? (e.step === 'taken' ? S.lifted : S.laid) : S[e.step]).replace(
+                    '{item}',
+                    itemName(e.item),
+                  ),
+                );
+              } else if (e.type === 'wokeRoom' && e.who === who) frostLine(DESERT_STRINGS.woke);
+              else if (e.type === 'handsWet' && e.who === who) frostLine(DESERT_STRINGS.wet);
+              else if (e.type === 'turnedBack') frostLine(DESERT_STRINGS.turnedBack);
+              else if (e.type === 'decree')
+                frostLine(
+                  e.step === 'made'
+                    ? DESERT_STRINGS.decree.made[e.rule]
+                    : e.step === 'broken'
+                      ? DESERT_STRINGS.decree.fined
+                      : DESERT_STRINGS.decree.lifted,
+                );
+              else if (e.type === 'bossDrag') frostLine(DESERT_STRINGS.drags);
+              else if (e.type === 'basking') frostLine(DESERT_STRINGS.basking[e.step]);
+              else if (e.type === 'sandFall') {
+                frostLine(DESERT_STRINGS.sandFall[e.hit ? 'hit' : 'miss']);
+                brews.push({
+                  x: Math.round(e.x),
+                  y: Math.round(e.y),
+                  radius: 34,
+                  kind: 'sand',
+                  born: now,
+                });
+              }
               // Sunken Mire's dungeons (POW-M9-03 part A).
               else if (e.type === 'brewCloud')
                 brews.push({
@@ -3607,7 +3679,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         // Under the water the view follows the diver, not the body left at the hole (POW-M9-02).
         const under = !fly && state.dive?.who === who ? divePoint(state.dive) : null;
         if (under) camera.follow(under.x / 256, under.y / 256 - 14, dt);
-        else camera.follow(pxX, pxY - 14, dt);
+        else {
+          const middle = fly ? null : betweenTheTwo(state, who, (h) => camera.shows(h));
+          camera.follow(pxX, (middle ?? pxY) - 14, dt);
+        }
         const shake = feedback.shake(now);
         renderer.begin(camera.x + shake.x, camera.y + shake.y);
         // A dark room shows telegraphs, the avatar and the ground at their feet, and nothing else,
@@ -3649,6 +3724,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           drawSummerDressing();
           drawWinterDressing();
           drawClouds(now);
+          if (drawnRoom) drawNoonRoom(fxPen, state, who, now);
           // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
           // drawn: four bands of black cover the rest of the view.
           if (!room.outdoors) {

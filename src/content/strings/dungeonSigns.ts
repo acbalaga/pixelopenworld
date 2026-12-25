@@ -114,4 +114,69 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   fm8_board: 'It stops at night. By day, if you must: the old sluice, up on the right.',
   fm9_tune: 'Changing of the watch: first rope, last rope, second rope, third rope.',
   fm11_rule: 'One hour. The mat is there. That is all it is.',
+  // The Glass Desert (POW-M9-07 part A). The Burning Glass: the keepers' notes.
+  bg_board_porch: 'Turn the glass until the door sees the light. Then it knows you are here.',
+  bg_board_stair:
+    'East: wax. The light goes through it, and through anything else that stands in it. West: an eye that opens in the dark.',
+  bg_board_lamp:
+    'It gives you whatever it is given. Stand behind a glass that is turned to it. The old lamp in the corner was its first. Seven colors went in, and it has been closed on them ever since.',
+  bg_board_dark:
+    'A tower with its lamp out, and a great many small figures lying on their backs, looking up. Somebody has painted every star.',
+  // The House of Rules: notices.
+  hr_board_porch: 'A RULE HOLDS WHERE ITS SIGN HANGS. One sign to a visitor, please.',
+  hr_board_hall:
+    'NORTH: only the small, and only if nothing falls. EAST: the hall of hearing. WEST: the registry. A hook with no sign on it is a hook.',
+  hr_board_hearing:
+    'This office hears everyone. This office is also to be kept quiet. Ask the ear.',
+  hr_board_books:
+    'Five books, and an index in a hand nobody uses now. Whoever can read it could put them back in the order they were written, and then there would be nothing left to add.',
+  hr_board_blank: 'The page is ruled in neat lines all the way down, and nothing is written on it.',
+  // The Hourglass: cut in the salt.
+  hg7_board_foot: 'What is up will be down. Turn it and see what it was standing on.',
+  hg7_board_neck:
+    'When the west has the sand, its floor is whole and its doors are buried. Then turn it, and it is the other way about. Each hall has its own hand on the glass. In here it never stops.',
+  hg7_board_bulb:
+    'It lives where the sand comes to. Three spouts let the sand down on it. On its side, the glass gives it nothing at all.',
+  hg7_board_empty:
+    'Two people on either side of a table, and a small glass between them lying on its side. Neither is in a hurry.',
+  // The Mirror Stair.
+  ms_board_first: 'It goes where you go. Mind where that is.',
+  ms_board_turn: 'EAST, IT GOES LEFT AS YOU GO RIGHT. WEST, IT KNOWS THE STEPS AND YOU DO NOT.',
+  ms_board_floor:
+    'A dancer, four times over, with one stroke, two strokes, three strokes and four strokes by the foot. In the glass, all four are smiling.',
+  ms_board_noon:
+    'A lion asleep, and people hauling a sail across the sun to keep it so. Three sails, all torn now. The winches have marks on them for whoever can read marks.',
+  ms_board_crown: 'UP. It is not far. It only looks it.',
+  ms_board_behind:
+    'The painting is of this room, and of somebody looking at a painting. They have their hand up, as if to a glass.',
+  // The small ones.
+  gm1_board: 'DRAINS OPEN. Shut the drain and the floor comes up to you.',
+  gm2_board:
+    'Left here in a hurry: three bells off our lead camels. What lives here sleeps all day. It wakes if you run. D.',
+  gm3_board: 'Planks: two. They take a while to notice you. Take up what you lay down.',
+  gm4_board: 'Forty jars, Potter. I count forty jars. Why did you write thirty-nine and one?',
+  gm5_board:
+    'FORM A LINE. When it looks at you, you are waiting. When it does not, the line moves.',
+  gm6_board: 'The gate listens to what comes back, not to what you send.',
+  gm7_board: 'There is one cloud, and it is a bird. Go up when it goes up.',
+  gm8_board: 'Some of this wall is only salt, and nobody carries a trough to a stone.',
+  gm9_board: 'A BEAD, A BOWL, AN EYE. One breath of the fire does one. Drink something in between.',
+  gm10_board:
+    'A snake goes into a jar. The sun looks in, and then an eye does. Then it is dark, and there is only the moon.',
+  gm11_book:
+    'Day 9. Wind getting up. Have let the tailgate stick on purpose: what is in the hold is safer under sand.',
+  gm11_last_page:
+    'Day 11. All of us are out and walking. Take the wagon, whoever you are. It pulls left.',
+  gm12_rules:
+    'Lessons in here. The test is through the door. Lever down for yes, up for no. Then hand it in.',
+  gm12_lesson_1:
+    'LESSON ONE. The city stands at three wells, one after another, and never two at once. A camel drinks once and walks for nine days.',
+  gm12_lesson_2:
+    'LESSON TWO. Glass sings under a runner, and says nothing to a walker. What trembles is not there, and is gone when you get to it.',
+  gm12_teacher:
+    'The teacher is only a coat, a hat and a great deal of dust. "One of you," it says. "One of you has to pass it, or I am here for the summer too."',
+  gm12_ask_wells: 'QUESTION ONE. Does the city have three wells to stand at?',
+  gm12_ask_camel: 'QUESTION TWO. Must a camel drink every day?',
+  gm12_ask_glass: 'QUESTION THREE. Does the glass give away somebody who walks?',
+  gm12_ask_mirage: 'QUESTION FOUR. Is a mirage gone when you reach it?',
 };

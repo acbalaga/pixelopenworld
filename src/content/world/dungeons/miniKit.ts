@@ -3,7 +3,7 @@
  * fills in what a region's twelve have in common, so each is its maps and its own puzzle.
  */
 import type { FixtureDef } from '../fixtures';
-import { defineDungeon, type DoorSpec, type RoomSpec } from './build';
+import { defineDungeon, type DoorSpec, type DungeonSpec, type RoomSpec } from './build';
 import { doorSide, markOf, roomMaps, type RoomKeys, type RoomMap } from './draw';
 import type { DungeonEdge } from './types';
 
@@ -25,6 +25,8 @@ export interface MiniSpec<R extends string> {
   parts: readonly FixtureDef[];
   skills?: readonly string[];
   minutes?: number;
+  /** What else its mouth in the open is (`DungeonSpec.mouth.more`). */
+  mouth?: NonNullable<DungeonSpec['mouth']['more']>;
   doors?: readonly DoorSpec[];
 }
 
@@ -83,6 +85,7 @@ export function miniMaker(region: {
         exit,
         kind: `fixture.${d.n}_mouth`,
         exitKind: `fixture.${d.n}_exit`,
+        ...(d.mouth ? { more: d.mouth } : {}),
       },
       def: {
         skills: d.skills ?? [],

@@ -136,6 +136,11 @@ export type FixtureType =
   | 'melt'
   /** A desert well: using it drinks, and fills a water skin (POW-M9-06, `sim/desert`). */
   | 'well'
+  /**
+   * A place that holds one thing, and gives it back (POW-M9-07, `systems/desertRooms`): a hook for a
+   * sign in the House of Rules, a gap for a plank. `open` is holding something; `fed` says what.
+   */
+  | 'slot'
   /** A plot of the reeve's field (POW-M6-02): 2 x 3 tiles from its top left. `plot` says which. */
   | 'plot'
   /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
@@ -151,9 +156,10 @@ export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall';
 /**
  * Kinds of hit that break a wall: a heavy weapon swing, a Stone hit, an Ember hit, a Tide hit,
  * `shot`: any arrow, bolt or thrown thing that reaches it (a target in the Hollow Oak), and `blast`:
- * firedamp going off (POW-M8-08 part B1), which clears any breakable wall in its radius.
+ * firedamp going off (POW-M8-08 part B1), which clears any breakable wall in its radius. `light` is a
+ * burning beam resting on it (POW-M9-07).
  */
-export type HitKind = 'heavy' | 'stone' | 'ember' | 'tide' | 'shot' | 'blast';
+export type HitKind = 'heavy' | 'stone' | 'ember' | 'tide' | 'shot' | 'blast' | 'light';
 
 /** A side of a door, for a shortcut that opens from one side only. */
 export type Side = 'N' | 'E' | 'S' | 'W';
@@ -175,6 +181,26 @@ export interface FixtureDef {
   melt?: { w: number; h: number; by?: string };
   /** Breakable: a careful hand digs it quietly, with this much of the skill. */
   dig?: { skill: string; points: number };
+  /** Breakable: wet hands cut it, with no skill at all (the Salt Maze, POW-M9-07). */
+  wetCut?: true;
+  /** Well: whoever uses it comes away wet to the elbows. */
+  wets?: true;
+  /** Slot: the items it takes, one at a time, and what it holds from the start. `bridge` is a gap. */
+  slot?: { takes: readonly string[]; starts?: string; bridge?: true };
+  /**
+   * Gate or flood: open only while the hook of this kind holds this sign, and a switch works only
+   * then (the House of Rules, POW-M9-07).
+   */
+  ruled?: { hook: string; sign: string };
+  /** Gate: opens `after` ticks behind its `plate` going on, for `holds` ticks, and shuts (an echo). */
+  echo?: { after: number; holds: number };
+  /**
+   * Plate: one of a tune, stepped on in order (1 up). It stays down when it is next, and any other
+   * lets the whole tune up again. Another's step in a mirror counts as one's own.
+   */
+  tune?: { group: string; order: number };
+  /** Switch: using it puts out every switch of this kind (one breath of a furnace). */
+  spends?: string;
   /**
    * Breakable: broken by anything but a careful hand or a thaw, the roof comes down: Health in percent
    * and cold, for everyone within `radius` px (Undersnow).
@@ -360,8 +386,11 @@ export interface FixtureDef {
    * so nobody has to wait for the clock (POW-M8-12).
    */
   tideHold?: string;
-  /** Beam: the way it shines, and the kind that must be on before it does. */
-  beam?: { dir: 0 | 2 | 4 | 6; needs?: string };
+  /**
+   * Beam: the way it shines, and the kind that must be on before it does. A beam that `burns` hurts
+   * whoever stands in it, is stopped by any creature in its way, and breaks what light breaks.
+   */
+  beam?: { dir: 0 | 2 | 4 | 6; needs?: string; burns?: true };
   /** Switch: a lamp. While it is on, its dark room is lit. A spark marks it in the dark (POW-M8-12). */
   glows?: true;
   /** Breakable: burnt, it sets light to what burns on the four tiles beside it a moment later. */
@@ -382,7 +411,9 @@ export interface FixtureDef {
   flood?: {
     w: number;
     h: number;
-    pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey';
+    /** `sand` is a pit it fills or a bank it buries (`bank`); `pit` is a drop to walk over on a rule. */
+    pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey' | 'sand' | 'pit';
+    bank?: true;
     /** Drained, it leaves bad water standing: it can be waded, and poisons (POW-M9-03 part A). */
     bad?: true;
   };
@@ -401,6 +432,8 @@ export interface FixtureDef {
     leaves?: { status: StatusId; ticks: number };
     /** It hurts creatures too, not only the avatar (a crossbow trap). */
     all?: true;
+    /** It minds only whoever is moving while it is up (the Long Queue, POW-M9-07). */
+    moving?: true;
   };
   /** A quench tub: a creature of slag that passes it is wetted (POW-M8-08 part B2a). */
   quench?: true;
@@ -454,6 +487,8 @@ export interface FixtureDef {
     stopsOn?: string;
     stopFlag?: string;
     wall?: true;
+    /** It carries nothing and stops for nobody: a shadow going over the ground (POW-M9-07). */
+    airy?: true;
   };
   tilt?: {
     w: number;
@@ -1192,8 +1227,25 @@ export interface RoomDef extends Partial<MineLevel> {
   hot?: true;
   /** Cold: the points a second its air puts on the cold gauge (POW-M9-05, `sim/cold.ts`). */
   chill?: number;
+  /** Open to the sun: points a second of heat, but in the shade of something (POW-M9-07). */
+  sun?: number;
+  /** What is in here sleeps until somebody runs, rolls or strikes (Jackal Den, POW-M9-07). */
+  asleep?: true;
+  /** A wall of glass, and another you behind it (POW-M9-07, `sim/mirrorRoom`). */
+  mirror?: RoomMirror;
   /** Blocks that belong to an unsolved puzzle here go back to their start when the room is entered. */
   reset?: true;
+}
+
+/**
+ * The glass in a room: the column or the row of tiles it stands in, from the room's own corner. With
+ * `flip` the other goes left as you go right. With `view` it is only to look at, and stops nobody.
+ */
+export interface RoomMirror {
+  col?: number;
+  row?: number;
+  flip?: true;
+  view?: true;
 }
 
 /** Glyphs the tablet shows. Each is a polyline set on a 5 by 7 grid. Not a language: a placeholder. */

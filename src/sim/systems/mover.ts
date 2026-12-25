@@ -104,7 +104,7 @@ export function moverSystem(state: SimState): void {
     const dx = next.x - p.x;
     const dy = next.y - p.y;
     const here = rectOf(state, id)!;
-    const carried = new Set(riders(state, here, id));
+    const carried = new Set(m.airy ? [] : riders(state, here, id));
     const moved: [number, number, number, number] = [
       here[0] + dx / SUBPX,
       here[1] + dy / SUBPX,
@@ -112,7 +112,7 @@ export function moverSystem(state: SimState): void {
       here[3] + dy / SUBPX,
     ];
     // Never crush: a unit in the way that is not riding makes the platform wait.
-    if (!clear(state, moved, id, carried)) continue;
+    if (!m.airy && !clear(state, moved, id, carried)) continue;
     p.x = next.x;
     p.y = next.y;
     for (const e of carried) {

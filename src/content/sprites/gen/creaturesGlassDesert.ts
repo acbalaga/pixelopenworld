@@ -126,5 +126,29 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
     crabMaker('creature.manyfold', { body: JADE, claw: PRISM, kind: 'spider', size: 32 }),
     // Its four others, which the bake gives no shadow.
     crabMaker('fx.manyfold', { body: JADE, claw: PRISM, kind: 'spider', size: 32 }),
+    // The dungeons' bosses (POW-M9-07 part A): a lamp that learned to look back, a clerk with a great deal
+    // of ink in it, an antlion the size of a hall, and what lies on the horizon at midday.
+    figureMaker('creature.burning_lens', {
+      figure: 'engine',
+      body: GOLD,
+      accent: PRISM,
+      size: 32,
+    }),
+    figureMaker('creature.recorder', { figure: 'bones', body: INK, accent: BONE, size: 32 }),
+    crabMaker('creature.grinder', { body: [32, 33, 34, 35], claw: SALT, kind: 'beetle', size: 32 }),
+    ...(['creature.noon_lion', 'fx.noon_lion'] as const).map((id) =>
+      quadMaker(id, {
+        size: 32,
+        build: 'bear',
+        body: GOLD,
+        snout: 33,
+        eye: 3,
+        ears: 'round',
+        horns: 'none',
+        tail: 'long',
+        pale: 3,
+        wool: true,
+      }),
+    ),
   ].map((m) => regionSprite(m, GROUP));
 }

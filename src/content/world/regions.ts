@@ -1,4 +1,5 @@
 import { FS_BOSS_SPAWNS, FS_DUNGEON_SPAWNS } from './dungeons/frostspineSpawns';
+import { GD_BOSS_SPAWNS, GD_DUNGEON_SPAWNS } from './dungeons/glassDesertSpawns';
 import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
 import { SM_BOSS_SPAWNS, SM_DUNGEON_SPAWNS, SM_ROUND_SPAWNS } from './dungeons/sunkenMireSpawns';
 import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
@@ -345,6 +346,9 @@ export const REGIONS: readonly RegionDef[] = [
       spawners: [
         // Manyfold, the field boss on its nightly round.
         'spawner.manyfold',
+        // Its dungeons' rooms and bosses (POW-M9-07 part A).
+        ...GD_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...GD_BOSS_SPAWNS,
         ...[
           ...new Set(
             Object.keys(ROSTERS)

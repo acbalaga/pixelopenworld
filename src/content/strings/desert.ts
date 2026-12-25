@@ -23,4 +23,30 @@ export const DESERT_STRINGS = {
     gale: 'It is a very long way down. Gale 50 would hold you up.',
     still: 'There is no wind to carry you. Come back when it snows.',
   },
+  // Its dungeons (POW-M9-07 part A).
+  slot: {
+    put: '{item}: hung.',
+    taken: '{item}: in your bag.',
+    changed: '{item}: hung, in place of the other.',
+    laid: 'You lay the plank.',
+    lifted: 'You take the plank up.',
+  },
+  woke: 'They heard that.',
+  wet: 'You are wet to the elbows.',
+  turnedBack: 'It gets its own light back.',
+  decree: {
+    made: {
+      roll: 'A new rule goes up: NO ROLLING.',
+      run: 'A new rule goes up: NO RUNNING.',
+      cast: 'A new rule goes up: NO TECHNIQUES.',
+    },
+    fined: 'That was against the rules.',
+    lifted: 'The board comes down, and the rule with it.',
+  },
+  sandFall: { hit: 'The sand comes down on it.', miss: 'The sand comes down on nothing.' },
+  drags: 'The floor starts to run.',
+  basking: {
+    down: 'It lies down in the light, and starts to mend.',
+    up: 'The last lens cracks. It is not pleased to be woken.',
+  },
 } as const;

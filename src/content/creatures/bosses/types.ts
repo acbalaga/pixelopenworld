@@ -65,6 +65,11 @@ export interface BossPhase {
   pattern: readonly PatternStep[];
   hazards?: readonly Hazard[];
   gate?: HealthGate;
+  /**
+   * How it shows (the Noon Lion, POW-M9-07): as `five`, of which one has a shadow, or only in the
+   * `glass` at the back of the room, with its shadow left on this side. Drawn, and nothing more.
+   */
+  shows?: 'five' | 'glass';
 }
 
 /** What shows a step of an objective graph is done: a world fact the player made happen. */
@@ -90,6 +95,9 @@ export interface ObjectiveGraph {
   /** String key of the title line shown on a resolution this way. */
   title: string;
 }
+
+/** What the Recorder can forbid. */
+export type DecreeRule = 'roll' | 'run' | 'cast';
 
 export interface BossDef {
   id: string;
@@ -127,6 +135,55 @@ export interface BossDef {
   };
   /** A charge that ends in something solid costs it this much of its Health, and it lies open. */
   crash?: { attack: string; hurtPct: number; opens: number };
+  /**
+   * The Lens (POW-M9-07): its beam comes back at it off a mirror turned to face it (a switch that is
+   * on), when whoever it aims at stands behind that mirror. It costs `hurtPct` of its Health, it lies
+   * open for `opens` ticks, and the mirror swings away again.
+   */
+  turnback?: {
+    attack: string;
+    mirrors: readonly string[];
+    px: number;
+    hurtPct: number;
+    opens: number;
+  };
+  /**
+   * The Recorder (POW-M9-07) writes a rule up on one of its `boards` every `every` ticks, in the phases
+   * named: no rolling, no running, no techniques. Breaking it costs `finePct` of maximum Health.
+   * Taking that board down ends it, and costs the Recorder.
+   */
+  decrees?: {
+    boards: readonly string[];
+    rules: readonly DecreeRule[];
+    phases: readonly number[];
+    every: number;
+    finePct: number;
+    hurtPct: number;
+    opens: number;
+  };
+  /** The Grinder (POW-M9-07) drags the floor toward it: `pull` sub-pixels a tick, `on` of every `period`. */
+  drags?: { px: number; pull: number; on: number; period: number; phases: readonly number[] };
+  /**
+   * Sand let down on a boss (POW-M9-07): each lever drops its fall on a spot, in tiles from the boss's
+   * place, and a boss within `px` of it pays.
+   */
+  falls?: {
+    spots: readonly { lever: string; at: readonly [number, number] }[];
+    px: number;
+    hurtPct: number;
+    opens: number;
+  };
+  /**
+   * The Noon Lion lies in the light and mends itself in the phases named (POW-M9-07), `healPct` every
+   * `every` ticks, until each of these lenses is cracked. Then it lies open, and hunts again.
+   */
+  basks?: {
+    lenses: readonly string[];
+    phases: readonly number[];
+    healPct: number;
+    every: number;
+    opens: number;
+  };
   /** The Whitemane's vigil: every fire kept burning a whole night by someone with the skill sets `flag`. */
   vigil?: { skill: string; points: number; flag: string };
   /** The dungeon this boss clears, if any. */

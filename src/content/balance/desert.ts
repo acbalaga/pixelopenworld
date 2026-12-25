@@ -61,6 +61,16 @@ export const DESERT = {
   glassNotice: 220,
   /** How near a mirage lets anybody come before it is gone, and where it starts to go. */
   mirage: { gone: 3, fades: 6 },
+  /** The dungeons' own rules (POW-M9-07). */
+  rooms: {
+    /** How long arms stay wet from the trough in the Salt Maze. */
+    wetTicks: 30 * 20,
+    /** Every so many ticks a burning beam takes this much of maximum Health, from you or a creature. */
+    beam: { every: 15, heroPct: 4, creaturePct: 7, bossPct: 1 },
+    /** Points a second the sun does in a room with no roof, and in front of a furnace. */
+    sun: 95,
+    furnace: 60,
+  },
   /** What the ways that are not roads ask: the ford an ox and a dry day, the long glide Gale and wind. */
   ways: {
     ford: { mount: 'creature.fen_ox', taming: 50 },

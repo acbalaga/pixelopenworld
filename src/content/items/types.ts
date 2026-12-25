@@ -147,6 +147,8 @@ export interface ItemDef {
   bagSlots?: number;
   /** What a failed craft or a burnt meal leaves: worth nothing, no use. It can be thrown away. */
   junk?: true;
+  /** It belongs to a place that needs it back: it can't be dropped (a sign of the House of Rules). */
+  kept?: true;
   /** A shiny thing: a crow takes it from the ground by a scarecrow (M4-20). */
   shiny?: true;
   /** A dish that can be sold from a market stall (POW-M6-11 reads it). */

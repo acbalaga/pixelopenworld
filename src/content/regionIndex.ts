@@ -220,6 +220,11 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.glass_sentry', region: 'glass_desert', name: 'Glass Sentry', tier: 7 },
   { id: 'creature.ink_blot', region: 'glass_desert', name: 'Ink Blot', tier: 7 },
   { id: 'creature.manyfold', region: 'glass_desert', name: 'Manyfold', tier: 7 },
+  // Its dungeons' bosses (POW-M9-07 part A).
+  { id: 'creature.burning_lens', region: 'glass_desert', name: 'the Lens', tier: 7 },
+  { id: 'creature.recorder', region: 'glass_desert', name: 'the Recorder', tier: 7 },
+  { id: 'creature.grinder', region: 'glass_desert', name: 'the Grinder', tier: 7 },
+  { id: 'creature.noon_lion', region: 'glass_desert', name: 'the Noon Lion', tier: 7 },
   // Its dungeons' bosses, and what one of them breaks into (POW-M9-05 part A).
   { id: 'creature.shardback', region: 'frostspine', name: 'the Shardback', tier: 6 },
   { id: 'creature.ice_shard', region: 'frostspine', name: 'Shard', tier: 6 },
@@ -255,6 +260,10 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.hearthless', region: 'frostspine', name: 'the Hearthless', tier: 6 },
   { id: 'boss.ram_king', region: 'frostspine', name: 'the Ram King', tier: 6 },
   { id: 'boss.whitemane', region: 'frostspine', name: 'the Whitemane', tier: 6 },
+  { id: 'boss.burning_lens', region: 'glass_desert', name: 'the Lens', tier: 7 },
+  { id: 'boss.recorder', region: 'glass_desert', name: 'the Recorder', tier: 7 },
+  { id: 'boss.grinder', region: 'glass_desert', name: 'the Grinder', tier: 7 },
+  { id: 'boss.noon_lion', region: 'glass_desert', name: 'the Noon Lion', tier: 7 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */
