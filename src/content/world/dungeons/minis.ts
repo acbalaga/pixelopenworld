@@ -24,7 +24,7 @@ import {
   vent,
   waylight,
 } from './parts';
-import { LANDING_SPOTS } from './west';
+import { WAYS_WEST } from './west';
 
 export { MINI_CELL };
 export const MINI_ORIGIN = { x: 7 * 32, y: 12 * 32 } as const;
@@ -149,6 +149,8 @@ const m2 = mini({
     m: 'spawner.dg_bramble_boar',
     c: '+chest',
     n: 'nest',
+    // The badger tunnels: the back door, straight into Whisperwood (POW-M8-35).
+    T: 'fixture.cross_sett_dawnmeadow',
   },
   skills: ['skill.stealth'],
   minutes: 10,
@@ -157,17 +159,8 @@ const m2 = mini({
     // Past the sleeping mother: the long way round on quiet feet, or a fight.
     ['s2', 's3', 'B', { skill: 'skill.stealth' }],
   ],
-  doors: [
-    {
-      room: 's3',
-      tile: { x: 1, y: 2 },
-      // The badger tunnels' far side: the closed yard on the west edge.
-      at: LANDING_SPOTS.tunnel,
-      kind: 'fixture.m2_back',
-      outKind: 'fixture.m2_back_out',
-    },
-  ],
   parts: [
+    ...WAYS_WEST.sett.fixtures,
     chest('dungeon.m2', 'm2_chest', { items: [{ item: 'item.herbed_skewer', qty: 1 }], coin: 30 }),
   ],
 });

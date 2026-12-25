@@ -61,7 +61,7 @@ export function biomeAt(spec: RegionSpec, x: number, y: number): string {
   const cell = (tx: number, ty: number): string =>
     spec.biomes[Math.floor(ty / MASK_CELL)]?.[Math.floor(tx / MASK_CELL)] ?? '';
   const own = cell(x, y);
-  const w = spec.wander;
+  const w = spec.wander ?? spec.coast;
   if (!w) return own;
   const level = (tx: number, ty: number): string =>
     spec.elevation[Math.floor(ty / MASK_CELL)]?.[Math.floor(tx / MASK_CELL)] ?? '';
@@ -69,8 +69,72 @@ export function biomeAt(spec: RegionSpec, x: number, y: number): string {
     Math.round((octave(spec.seed, x, y, 7, salt) - 0.5) * 2 * w);
   const [tx, ty] = [x + shift(51), y + shift(52)];
   const other = cell(tx, ty);
+  const sea = (ch: string): boolean => (spec.biomeLegend[ch] ?? '').endsWith('sea');
+  if (spec.wander === undefined && sea(own) === sea(other)) return own;
   const wall = (ch: string): boolean => FILL_BIOMES[spec.biomeLegend[ch] ?? '']?.wall === true;
   return other === '' || wall(own) || wall(other) || level(tx, ty) !== level(x, y) ? own : other;
+}
+
+/** How far from an object, and from a stamp's edge, the line of the water keeps to the mask, in tiles. */
+const COAST_KEEPS = { object: 4, stamp: 3 } as const;
+
+/**
+ * Finishes a region's coast (POW-M8-35). Near anything placed on its own (a fishing spot, a chest,
+ * a sign) the water keeps the line the mask gives it, so nothing loses the bank it stands on. Then
+ * every scrap of land that water cuts off, and that holds nothing, goes to the sea.
+ */
+function finishCoast(spec: RegionSpec, g: Grid): void {
+  const rows = (spec.surfaceRows ?? spec.chunks.h) * 32;
+  const seaAt = (x: number, y: number): boolean => g.ground[g.at(x, y)] === Terrain.Water;
+  const held = new Set<number>();
+  for (const p of spec.placements) if (!p.stamp && p.y < rows) held.add(g.at(p.x, p.y));
+  for (let i = 0; i < rows * g.w; i++) if (g.has(i, Protect.Stamp)) held.add(i);
+  const seen = new Uint8Array(rows * g.w);
+  const parts: { tiles: number[]; holds: boolean }[] = [];
+  for (let start = 0; start < seen.length; start++) {
+    if (seen[start] || seaAt(start % g.w, Math.floor(start / g.w))) continue;
+    const tiles = [start];
+    seen[start] = 1;
+    let holds = false;
+    for (let head = 0; head < tiles.length; head++) {
+      const i = tiles[head] as number;
+      if (held.has(i)) holds = true;
+      const x = i % g.w;
+      const y = (i - x) / g.w;
+      for (const [nx, ny] of [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ] as const) {
+        if (nx < 0 || ny < 0 || nx >= g.w || ny >= rows) continue;
+        const j = g.at(nx, ny);
+        if (seen[j] || seaAt(nx, ny)) continue;
+        seen[j] = 1;
+        tiles.push(j);
+      }
+    }
+    parts.push({ tiles, holds });
+  }
+  const main = Math.max(...parts.map((p) => p.tiles.length));
+  for (const p of parts)
+    if (!p.holds && p.tiles.length < main) for (const i of p.tiles) g.ground[i] = Terrain.Water;
+}
+
+/** Tiles near something placed, where a coast keeps to the mask. */
+function coastKeeps(spec: RegionSpec, g: Grid): (x: number, y: number) => boolean {
+  const near = new Uint8Array(g.w * g.h);
+  const keep = (x: number, y: number, r: number): void => {
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) if (g.inside(x + dx, y + dy)) near[g.at(x + dx, y + dy)] = 1;
+  };
+  if (spec.coast !== undefined) {
+    for (const p of spec.placements) if (!p.stamp) keep(p.x, p.y, COAST_KEEPS.object);
+    for (const p of spec.pois ?? []) keep(p.x, p.y, COAST_KEEPS.object);
+    for (let i = 0; i < near.length; i++)
+      if (g.has(i, Protect.Stamp)) keep(i % g.w, Math.floor(i / g.w), COAST_KEEPS.stamp);
+  }
+  return (x, y) => near[g.at(x, y)] === 1;
 }
 
 /** The biome's ground at a tile: its own, or the pool the field puts there. */
@@ -89,6 +153,7 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
   if (spec.tide) checkMask(spec, 'tide', spec.tide);
   if (spec.shallows) checkMask(spec, 'shallows', spec.shallows);
   const src = `region ${spec.id} spec`;
+  const keeps = coastKeeps(spec, g);
   for (let cy = 0; cy < spec.biomes.length; cy++) {
     const row = spec.biomes[cy] as string;
     for (let cx = 0; cx < row.length; cx++) {
@@ -120,11 +185,14 @@ export function fillTerrain(spec: RegionSpec, g: Grid): void {
                     spec.seed,
                     x,
                     y,
-                    FILL_BIOMES[spec.biomeLegend[biomeAt(spec, x, y)] as string] ?? biome,
+                    (keeps(x, y)
+                      ? undefined
+                      : FILL_BIOMES[spec.biomeLegend[biomeAt(spec, x, y)] as string]) ?? biome,
                   );
         }
     }
   }
+  if (spec.coast !== undefined) finishCoast(spec, g);
 }
 
 /**

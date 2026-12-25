@@ -329,6 +329,7 @@ import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
 import { ChunkStreamer } from '../platform/world/streamer';
 import { fitDungeons } from '../sim/world/dungeonRepair';
+import { fitLand } from '../sim/world/landRepair';
 import { newStream } from '../sim/world/stream';
 import { chunkOfPx } from '../sim/world/window';
 import { CHUNK_TILES } from '../sim/world/chunk';
@@ -972,6 +973,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   state.stream = newStream(world, !fly && params.get('foes') !== '0');
   // A save from before a dungeon was redrawn is fitted to it first (POW-M8-12).
   if (restored) fitDungeons(state);
+  // And one from before the land was redrawn, to the land (POW-M8-35).
+  if (restored) fitLand(state, regionManifest.reachableBlocks?.fog);
   const feet = { x: spawnTile.x * TILE_PX + 8, y: spawnTile.y * TILE_PX + 14 };
   const who = restored
     ? (findAvatar(restored) as number)

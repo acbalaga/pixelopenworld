@@ -14,8 +14,6 @@ export const SIGN_STRINGS: Readonly<Record<string, string>> = {
   'sign.crane_top': 'The quarry crane. Work goes on at the foot of it.',
   'sign.lark_spring': 'The Lark spring. The river starts here.',
   'sign.delta_lookout': 'The delta lookout. The far bank is a long way across.',
-  'sign.edge':
-    'To Whisperwood: left gap the tunnels, middle the Fern ledge, right the Thornwall road.',
   'sign.qh_plaque':
     "The keepers' haul: long, short, short, long, long, short, short, long, short, long.",
   'sign.wood_fork':
