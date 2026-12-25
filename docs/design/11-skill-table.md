@@ -47,17 +47,17 @@ All spells cost Focus. Status effects named here (Burning, Wet, Warded, Hexed, D
 
 ## Crafting (7)
 
-The manual step for each craft is in the ticket that builds it (POW-M3-07 and POW-M3-14). Every craft pays on `craft` with its craft as the tag. Cooking moves from the old `cook` event to `craft:cooking` in POW-M3-02, with a save migration so no first-time bonus is paid twice.
+The manual step for each station is in POW-M8-34. Every craft pays on `craft` with its craft as the tag. Cooking moves from the old `cook` event to `craft:cooking` in POW-M3-02, with a save migration so no first-time bonus is paid twice.
 
-| Skill       | XP event                         | Wired in            | Manual step         | Band 0                                               | Band 15                                                       | 30+ theme                 |
-| ----------- | -------------------------------- | ------------------- | ------------------- | ---------------------------------------------------- | ------------------------------------------------------------- | ------------------------- |
-| Smithing    | `craft:smithing`, `repair` _new_ | M3-07               | Timing (hammer)     | Passive: tier 1 recipes; repair own gear at an anvil | Passive **Even Temper**: repairs restore 25% more             | Alloys, named blades      |
-| Woodworking | `craft:woodworking`              | M3-07               | Timing (saw stroke) | Passive: tier 1 recipes                              | Passive **True Grain**: Fine or better 10 points likelier     | Bows, furniture sets      |
-| Tailoring   | `craft:tailoring`                | M3-14               | Trace (stitch line) | Passive: tier 1 recipes                              | Passive **Tight Seam**: crafted armor has 20% more durability | Cloaks, bags              |
-| Cooking     | `craft:cooking`                  | M1 (moved in M3-02) | Rhythm (stir)       | Passive: camp pot dishes                             | Passive **Second Helping**: 1 in 5 dishes makes two           | Feasts, festival dishes   |
-| Alchemy     | `craft:alchemy`                  | M3-14               | Hold (heat in band) | Passive: tier 1 potions                              | Passive **Steady Flame**: hold band 20% wider                 | Elixirs, bombs            |
-| Enchanting  | `craft:enchanting`               | M3-14               | Trace (rune)        | Passive: first affix slot on tier 1 gear             | Passive: second affix slot                                    | Stronger affixes, rerolls |
-| Tinkering   | `craft:tinkering`                | M3-14               | Timing (fit parts)  | Passive: tier 1 gadgets                              | Passive **Spare Parts**: 1 in 4 gadgets refunds one part      | Golem parts (M7)          |
+| Skill       | XP event                         | Wired in            | Manual step                           | Band 0                                               | Band 15                                                       | 30+ theme                 |
+| ----------- | -------------------------------- | ------------------- | ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- | ------------------------- |
+| Smithing    | `craft:smithing`, `repair` _new_ | M3-07               | Blows (anvil), bellows (great hearth) | Passive: tier 1 recipes; repair own gear at an anvil | Passive **Even Temper**: repairs restore 25% more             | Alloys, named blades      |
+| Woodworking | `craft:woodworking`              | M3-07               | Saw strokes                           | Passive: tier 1 recipes                              | Passive **True Grain**: Fine or better 10 points likelier     | Bows, furniture sets      |
+| Tailoring   | `craft:tailoring`                | M3-14               | Seam                                  | Passive: tier 1 recipes                              | Passive **Tight Seam**: crafted armor has 20% more durability | Cloaks, bags              |
+| Cooking     | `craft:cooking`                  | M1 (moved in M3-02) | Beat (camp pot), bake (oven)          | Passive: camp pot dishes                             | Passive **Second Helping**: 1 in 5 dishes makes two           | Feasts, festival dishes   |
+| Alchemy     | `craft:alchemy`                  | M3-14               | Heat to follow                        | Passive: tier 1 potions                              | Passive **Steady Flame**: hold band 20% wider                 | Elixirs, bombs            |
+| Enchanting  | `craft:enchanting`               | M3-14               | Rune to remember                      | Passive: first affix slot on tier 1 gear             | Passive: second affix slot                                    | Stronger affixes, rerolls |
+| Tinkering   | `craft:tinkering`                | M3-14               | Fit parts                             | Passive: tier 1 gadgets                              | Passive **Spare Parts**: 1 in 4 gadgets refunds one part      | Golem parts (M7)          |
 
 ## Social (5)
 

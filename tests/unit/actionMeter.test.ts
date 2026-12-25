@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UI_BALANCE } from '../../src/content/balance/ui';
-import { CRAFTING } from '../../src/content/balance/crafting';
-import { gradeTrace } from '../../src/sim/crafting';
-import { meterRect, stepPoint, type MeterViewport } from '../../src/render/actionMeter';
+import { meterRect, moveNeedle, type MeterViewport } from '../../src/render/actionMeter';
 import { DOLL_ANIMS, DOLL_FRAMES, WORK_ANIMS } from '../../src/content/dolls/parts';
 import { NODES } from '../../src/content/items/recipes';
 import { STATIONS } from '../../src/content/items/stations';
@@ -62,6 +60,15 @@ describe('meterRect', () => {
     }
   });
 
+  it("holds a craft's scene above the avatar of a phone, clear of it and of the thumb", () => {
+    const a = at(90, 135);
+    const view = { safe: { x: 0, y: 0, w: 180, h: 400 }, topLimit: 30, zoneTop: 248 };
+    const r = meterRect(a, view, 'scene');
+    expect([r.w, r.h]).toEqual([b.sceneW, b.sceneH]);
+    expect(r.y).toBeGreaterThanOrEqual(view.topLimit);
+    expect(r.y + r.h + b.tailPx).toBeLessThanOrEqual(a.headY);
+  });
+
   it('shrinks a panel to fit a phone view and keeps the avatar visible', () => {
     // 360 x 800 phone: 180 x 400 logical, feet at 135, thumb zone from 248, status row to 30.
     const a = at(90, 135);
@@ -84,38 +91,19 @@ describe('meterRect', () => {
   });
 });
 
-describe('trace input and drawing share one rect', () => {
-  const path = CRAFTING.paths.tailoring as readonly [number, number][];
-  const k = 2.5;
-  const rect = meterRect(at(180, 220), vp(360), 'panel');
+describe('the needle of a trace or a rune', () => {
+  const k = 0.5;
+  const rect = meterRect(at(90, 220), vp(180), 'panel');
 
-  it('a pointer at the rect center is the center of the 1000 by 1000 space', () => {
-    const c = stepPoint({ x: (rect.x + rect.w / 2) / k, y: (rect.y + rect.h / 2) / k }, rect, k);
-    expect(c.x).toBeCloseTo(500, 6);
-    expect(c.y).toBeCloseTo(500, 6);
-  });
-
-  it('pointer samples drawn along the path grade the same as the path itself', () => {
-    const direct: number[] = [];
-    const viaPointer: number[] = [];
-    for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1] as [number, number];
-      const c = path[i] as [number, number];
-      for (let j = 0; j < 12; j++) {
-        const x = a[0] + ((c[0] - a[0]) * j) / 12;
-        const y = a[1] + ((c[1] - a[1]) * j) / 12;
-        direct.push(x, y);
-        // The pointer sits on the screen where the drawing puts that point.
-        const css = {
-          x: (rect.x + (x / 1000) * rect.w) / k,
-          y: (rect.y + (y / 1000) * rect.h) / k,
-        };
-        const p = stepPoint(css, rect, k);
-        viaPointer.push(p.x, p.y);
-      }
-    }
-    expect(gradeTrace(path, viaPointer)).toBe(gradeTrace(path, direct));
-    expect(gradeTrace(path, viaPointer)).toBeGreaterThan(0);
+  it('goes as far as the thumb does, wherever the thumb is, and stays on the panel', () => {
+    // A thumb that crosses the panel's own width in CSS px crosses the whole of the space.
+    const full = moveNeedle({ x: 0, y: 300 }, { x: rect.w / k, y: 0 }, rect, k);
+    expect(full.x).toBeCloseTo(1000, 6);
+    expect(full.y).toBe(300);
+    const more = moveNeedle({ x: 500, y: 500 }, { x: 10, y: -10 }, rect, k, 2);
+    const less = moveNeedle({ x: 500, y: 500 }, { x: 10, y: -10 }, rect, k);
+    expect(more.x - 500).toBeCloseTo((less.x - 500) * 2, 6);
+    expect(moveNeedle({ x: 990, y: 5 }, { x: 900, y: -900 }, rect, k)).toEqual({ x: 1000, y: 0 });
   });
 });
 

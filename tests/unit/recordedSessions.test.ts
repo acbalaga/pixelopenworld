@@ -7,6 +7,7 @@ import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { tamper } from '../support/saves';
 import { BOAR, BOSS, MOSSLING, Run, SPITBLOOM, TPS } from '../support/bots';
 import { playCast } from '../support/reelBot';
+import { playCraft } from '../support/craftHand';
 
 /** 30 simulated minutes, the shortest session the ticket asks for. */
 const MINUTES_30 = 30 * 60 * TPS;
@@ -177,17 +178,11 @@ describe('recorded sessions: honest play is never flagged', () => {
       }
       run.run(40);
     };
-    /** Crafts at a station south of the avatar, tapping each target on its tick. */
-    const craftAt = (tx: number, ty: number, items: string[], taps: readonly number[]): void => {
+    /** Crafts at a station south of the avatar, with a good hand or none. */
+    const craftAt = (tx: number, ty: number, items: string[], idle = false): void => {
       run.stand(tx, ty - 1, 4);
       run.tick({ type: 'craft', items });
-      const c = run.s.entities.comps.craft[run.me];
-      if (!c) return;
-      for (let i = 0; i < 120 && run.s.entities.comps.craft[run.me]; i++) {
-        run.tick(
-          ...(taps.includes(run.s.tick + 1 - c.start) ? [{ type: 'craftStep' as const }] : []),
-        );
-      }
+      playCraft(run.s, run.me, (...c) => void run.tick(...c), idle);
     };
     let loops = 0;
     while (run.ticks < MINUTES_30) {
@@ -195,15 +190,14 @@ describe('recorded sessions: honest play is never flagged', () => {
       mine(10, y, 1);
       mine(12, y, 3);
       if (run.count('item.copper_ore') >= 2 && run.count('item.coal') >= 1)
-        craftAt(18, 41, ['item.copper_ore', 'item.copper_ore', 'item.coal'], [20, 50, 80]);
-      if (run.count('item.oak_log') >= 2)
-        craftAt(18, 43, ['item.oak_log', 'item.oak_log'], [20, 50, 80]);
+        craftAt(18, 41, ['item.copper_ore', 'item.copper_ore', 'item.coal']);
+      if (run.count('item.oak_log') >= 2) craftAt(18, 43, ['item.oak_log', 'item.oak_log']);
       if (run.count('item.copper_ingot') >= 2 && run.count('item.oak_plank') >= 1)
-        craftAt(18, 41, ['item.copper_ingot', 'item.copper_ingot', 'item.oak_plank'], [20, 50, 80]);
+        craftAt(18, 41, ['item.copper_ingot', 'item.copper_ingot', 'item.oak_plank']);
       if (run.count('item.oak_plank') >= 3)
-        craftAt(18, 43, ['item.oak_plank', 'item.oak_plank', 'item.oak_plank'], [21, 49]);
+        craftAt(18, 43, ['item.oak_plank', 'item.oak_plank', 'item.oak_plank'], true);
       // A wasted experiment now and then.
-      if (loops % 9 === 8 && run.count('item.oak_log') >= 1) craftAt(18, 43, ['item.oak_log'], []);
+      if (loops % 9 === 8 && run.count('item.oak_log') >= 1) craftAt(18, 43, ['item.oak_log']);
       // Mend the pick when it is worn.
       const pick = run.s.entities.comps.inventory[run.me]!.slots.findIndex(
         (x) => x?.item === 'item.pick_copper',

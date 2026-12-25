@@ -27,7 +27,7 @@ import { fill, TRIAL_STRINGS } from '../../content/strings/skills';
 import { AFFIXES, parseAffix } from '../../content/items/affixes';
 import { feedTarget } from '../../sim/creatureFeed';
 import { tameTarget } from '../../sim/taming';
-import { gearStats, isBroken } from '../../sim/items';
+import { gearStats, isBroken, newStack } from '../../sim/items';
 import { statusesOf, visibleStatuses } from '../../sim/statuses';
 import { isAwake, masteryName, pendingTrial, trialPassed, xpToNext } from '../../sim/skills';
 import { calendarOf, dayPhase, weatherOn } from '../../sim/time';
@@ -659,6 +659,28 @@ function craftLines(state: SimState, who: number, def: ItemDef): string[] {
     );
   const uses = usedInLine(state, who, def.id);
   return uses ? [...out, uses] : out;
+}
+
+/** What a thing is and does, and for gear how it compares with what is worn. For shelves and recipes. */
+export function aboutItem(state: SimState, who: number, item: string): string {
+  const def = ITEMS[item];
+  if (!def) return '';
+  const out = [ITEM_STRINGS[def.descKey] ?? '', ...effectLines(def)];
+  if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon)) {
+    const g = gearStats(def, newStack(item, 1));
+    const w = state.entities.comps.inventory[who]?.equipment[def.equip.slot];
+    const wd = w ? ITEMS[w.item] : undefined;
+    const ws = w && wd ? gearStats(wd, w) : null;
+    out.push(
+      fill(ws ? UI_STRINGS.shop.statsWorn : UI_STRINGS.shop.stats, {
+        power: String(g.power),
+        defense: String(g.defense),
+        wpower: String(ws?.power ?? 0),
+        wdefense: String(ws?.defense ?? 0),
+      }),
+    );
+  }
+  return out.filter(Boolean).join(' ');
 }
 
 /** "Used in: ..." for the recipes the player knows, or empty. The sell list shows it too (POW-M8-28). */

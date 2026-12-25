@@ -118,7 +118,16 @@ export const UI_BALANCE = {
     /** Sweep, rhythm and timing track, at least 72 x 7. */
     trackW: 80,
     trackH: 7,
-    /** Trace and hold panel, at most this wide and tall. */
+    /** A craft's scene (POW-M9-12): the anvil, the plank, the pot. */
+    sceneW: 124,
+    sceneH: 40,
+    /** The needle of a trace or a rune goes this much farther than a thumb that is off the panel. */
+    needleGain: 1.3,
+    /** How far an arrow key moves it in a tick, of 1000. */
+    needleKeys: 26,
+    /** How long the word for a stroke ("Perfect") shows. */
+    wordMs: 650,
+    /** Trace and rune panel, at most this wide and tall. */
     panelMax: 120,
     /** A panel shrinks to fit between the status row and the thumb zone, down to this. */
     panelMin: 56,
