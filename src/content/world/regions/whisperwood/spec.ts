@@ -13,9 +13,11 @@ import {
   MOSSGATE_STONE,
 } from '../../stamps/whisperwood';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { WAYS_WEST } from '../../dungeons/west';
 import { WHISPERWOOD_BUILT } from '../../dungeons/registry';
 import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
 import { WW_MOUTHS } from '../../dungeons/whisperwoodMinis';
+import { tidyCliffs } from '../tidy';
 import { CHUNKS, ZONE_OF } from './zones';
 import { WW_REQUEST_SITES } from '../../../pois/whisperwoodRequestSites';
 import { WW_SINGULAR_SITES } from '../../../pois/whisperwoodSingularSites';
@@ -121,6 +123,7 @@ function masks(): { biomes: string[]; elevation: string[] } {
     biomes.push(b);
     elevation.push(e);
   }
+  tidyCliffs(biomes, elevation, 48);
   for (const [cx, cy] of GREYMAW_WALK)
     biomes[cy] = `${biomes[cy]!.slice(0, cx)}k${biomes[cy]!.slice(cx + 1)}`;
   return { biomes, elevation };
@@ -356,6 +359,13 @@ export const WHISPERWOOD_FISHING_SPOTS = {
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).
   ...crossingsIn('whisperwood'),
+  // The far ends of Thornwall Pass, the badger tunnels and the Fernside climb: an arch each, so a
+  // way back down is seen before it is stepped into (POW-M8-35).
+  ...Object.values(WAYS_WEST).flatMap((w) => [
+    at(w.kind, w.wood.x, w.wood.y),
+    stamp('dg_mouth_arch', w.wood.x - 1, w.wood.y - 1),
+  ]),
+  stamp('dg_mouth_arch', 348, 111),
   ...WHISPERWOOD_FISHING_SPOTS.lake.map((p) => ({ kind: 'node.fishing_lake', ...p })),
   ...WHISPERWOOD_FISHING_SPOTS.river.map((p) => ({ kind: 'node.fishing_whisperwood', ...p })),
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).
@@ -509,6 +519,7 @@ export const WHISPERWOOD: RegionSpec = {
     r: 'rise',
     x: 'sea',
   },
+  coast: 6,
   biomes,
   elevation,
   roads: {

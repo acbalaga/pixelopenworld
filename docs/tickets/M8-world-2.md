@@ -912,6 +912,36 @@ Save: none. The open page of each tab is a device setting.
 
 Acceptance: a test that bare hands get nothing from any mining spot and that a new character can earn a pick. A test that no dungeon, mine or house room is on the map unless Whole map is on. A test that every request and Trial leads to a place, a region or "anywhere", and that only the steps done with the asker end there. A test that every control in the Menu has a name and every icon alone has a tooltip, and a browser check that each is at least 44 px on every page. `npm run verify` passes.
 
+### POW-M8-34 Playtest of Dec 25: the crafting screens and a minigame for each station
+
+Size: L Depends: POW-M3-07, POW-M3-14, POW-M8-31 (owner playtest 2026-12-25 09:19 UTC: "Any improvement on the crafting UI and crafting minigame for all disciplines") Status: READY
+Refs: design/05 (Crafting), design/09 (Action meter, Crafting station), design/11 (Crafting), `src/sim/crafting.ts`, `src/sim/craftSteps.ts`, `src/content/items/stepPlans.ts`, `src/render/craftStep.ts`, `src/ui/dom/stationPanel.ts`, `src/ui/menu/stationModel.ts`
+
+Goal: a station shows what it can make and what it will be like, and working at one feels like that craft.
+
+Faults found first:
+
+- Nine stations shared four minigames. The anvil, the workbench and the tinker bench had the same bar with the same three notches. The oven, the great hearth and the alchemy table had the same hold. The loom and the rune stone each had one line that never changed.
+- About 110 of the 506 recipes make a thing with no quality, so its minigame did nothing.
+- One piece at a time, with nothing on what it would be, how likely each quality was or how the hand did.
+- An enchant asked for a piece of gear, and the panel had no way to give one, so Craft did nothing and did not say why.
+- A tap was judged when the finger lifted, not when it landed. The loom ran its full time after the seam was done.
+
+Scope:
+
+- A step for each station. Anvil: three blows as the hammer swings over a glow that moves. Workbench: hold to saw through the marked wood, three cuts. Tinker bench: tap when the part under the press fits the hole. Camp pot: each dish has its own beat, four to six stirs by tier. Oven: hold to bake and let go when it is done, each bake at its own heat. Great hearth: tap the bellows to keep the metal in the band. Alchemy table: hold and let go to follow a heat that moves twice. Loom: guide the needle along the seam of what is being sewn, and it ends when the needle gets there. Rune stone: watch the rune, then join its points in order, each enchant its own rune.
+- The hand is still worth 0 to 30, so the odds of each quality are as they were.
+- A thing with no quality has no step, only the time it takes.
+- Make up to 20 at once. The step is played for the first piece and its hand counts for all. Each piece after it takes 80 ticks. Only the first can be a Masterwork. Walking off or taking a hit stops after the piece in hand, and what was not used stays in the bag.
+- The panel: icon tabs (Recipes, Try, Repair), Show and Sort when there are seven recipes or more, what each needs and how many can be made. A recipe opens in place with what it is, how it compares with what is worn, and the odds with a flawless hand. An enchant asks which piece. How many and Craft stay at the foot, by the thumb. Afterwards the panel comes back as it was, with what was made and how the hand did.
+- A press counts as the finger lands, anywhere on the screen. The stick and the buttons rest during a step.
+
+Out of scope: new recipes, prices, XP, the quality rule, the rank 75 techniques of tier 7 and 8.
+
+Save: none. A run of pieces is not saved. Loading in the middle of one leaves the rest unmade and its materials in the bag.
+
+Acceptance: a test that a flawless hand gets 30 at every step and that not playing gets 0. A test that tapping or holding blindly never does well. A test that a run spends and makes exactly what the same number of single crafts would, and that only its first piece can be a Masterwork. A test that every recipe of the rhythm, bake, simmer, seam and rune steps can be played to the full. A browser check that every control on the sheet is at least 44 px. `npm run verify` passes.
+
 ### POW-M8-32 Third playtest of Dec 24: doors that take you through once
 
 Size: M Depends: POW-M8-10, POW-M8-31 (owner playtest 2026-12-24 09:40 UTC: "if I move slightly I move to and from different locations. Can you fix the waypoints of going to and from the dungeons, making sure there is no looping animations of going in and out? Check all the waypoints and dungeons for this") Status: READY
@@ -962,3 +992,24 @@ Out of scope: the coast road's end, creature numbers in Whisperwood, any clearin
 Save: none. No tile a character could stand on became solid.
 
 Acceptance: a test that a new character walks from the west gate to the Eaves and home in under a minute and a half to the border. A test that the road leads on from anywhere across its end. A check that no open tile of either region became solid. `npm run verify` passes.
+
+### POW-M8-35 A cleaner land: no yard, straight cliffs, natural water
+
+Size: M Depends: POW-M8-33 (owner playtest 2026-12-25 09:19 UTC: "For complications we can remove it from the major map if it isn't useful or just for visuals and redraw, and refine them given the whole map will be mostly complete"; owner 2026-12-25 09:53 UTC on the list of three changes: "Yes, merge, as long as this move makes the game more "open world"") Status: READY
+Refs: design/02 (Freedom of route), design/regions/01 section 7, design/regions/02 sections 5 and 7, `src/content/world/dungeons/west.ts`, `src/content/world/regions/tidy.ts`, `tools/bake-world/fill/terrain.ts`
+
+Goal: Dawnmeadow and Whisperwood keep what a player uses and lose what is only in the way.
+
+Scope:
+
+- The walled west yard comes off the map. Thornwall Pass, the Fernside climb and the badger tunnels each open straight into their own place in Whisperwood, both ways.
+- The pass and the sett let a traveler back out without the Warden or the sneak, so nobody who comes in from the wood is shut in.
+- Stray one-cell cliff boxes and notches are straightened. The cells by the Lark spring stay, because without them the Crown's cliff has a way up.
+- Lakes, ponds and the coast get a natural edge in place of the 8-tile steps. Ground near a placed object or a stamp keeps its shape, so no dock, fishing spot or chest loses its bank.
+- A save made before this is fitted to the new land on load: anyone standing where there is now water or rock (the character, companions, dropped goods, an Echo, a respawn point) is moved to the nearest open ground.
+
+Out of scope: Saltreach, Ironvale, Frostspine and the Sunken Mire; the borders of Frostspine and the Glass Desert; a crossing with no pause between regions.
+
+Save: no change of shape. Fitted on load by `fitLand` in `src/sim/world/landRepair.ts`.
+
+Acceptance: tests that each old way opens into Whisperwood and back. A test that a save made on every spot that closed loads onto open ground that is not cut off. A check that no placed object, chest or Waystone was lost or cut off. `npm run verify` passes.

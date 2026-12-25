@@ -252,7 +252,10 @@ export interface CraftSession {
   recipe: string;
   /** Tick the craft began. */
   start: number;
-  /** Tap ticks, as ticks since `start`. Only the sim records them. */
+  /**
+   * Tap ticks, as ticks since `start`. Only the sim records them. The saw and the flame keep the
+   * pointer going down and up here, in turn (POW-M9-12).
+   */
   taps: number[];
   /** Summed quality and count of the ingredient units that carry quality. */
   matSum: number;
@@ -265,6 +268,22 @@ export interface CraftSession {
   holdTo?: number;
   /** Enchanting: the bag slot of the item being enchanted, or -1. */
   target?: number;
+}
+
+/** Many of one thing made in a row (POW-M9-12). The craft in hand is an ordinary `CraftSession`. */
+export interface CraftRun {
+  who: number;
+  /** One piece's ingredients. Each piece takes its own as it begins. */
+  units: string[];
+  /** Pieces still to begin, and how many were asked for. */
+  left: number;
+  of: number;
+  /** Pieces made so far, by quality. */
+  made: number[];
+  /** What the step was worth, for every piece after the first. */
+  grade: number;
+  /** The first piece is done: the rest are worked with no step. */
+  working: boolean;
 }
 
 /**
@@ -891,6 +910,8 @@ export interface SimState {
   lift?: import('./systems/liftCage').LiftState | undefined;
   /** Transient: dark rooms an Ember technique lights, by room id, until which tick. Not saved. */
   emberLight?: Record<string, number> | undefined;
+  /** Transient: many of one thing being made (POW-M9-12). A load finds the piece in hand, and the rest in the bag. */
+  craftRun?: CraftRun | undefined;
   /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */
   tameTry?: { who: number; id: number; item: string; start: number } | undefined;
   /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */

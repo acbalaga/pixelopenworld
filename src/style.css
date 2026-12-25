@@ -2973,20 +2973,93 @@ body {
   background: var(--ui-held);
 }
 
-/* The crafting station (POW-M4-22C): a fixed tray, one switchable list. The sheet does not scroll. */
+/* The crafting station (POW-M4-22C, POW-M9-12): tabs and tools on top, one list that scrolls, and a
+   foot that never leaves the thumb. The sheet itself does not scroll. */
 .pow-station {
-  height: min(80%, 40rem);
-  max-height: 80%;
+  height: min(82%, 44rem);
+  max-height: 82%;
   overflow: hidden;
 }
 .pow-station > * {
   flex-shrink: 0;
 }
-.pow-station-tray {
+.pow-station > .pow-station-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pow-station-tabs {
+  margin: 0;
+}
+.pow-station .pow-trade-tools {
+  margin: 0;
+}
+.pow-station-recipe .pow-trade-main {
+  gap: 2px;
+}
+.pow-station-need {
   display: flex;
   flex-wrap: wrap;
+  gap: 2px calc(var(--px) * 3);
+}
+.pow-station-chip {
+  display: inline-flex;
   align-items: center;
+  gap: calc(var(--px) * 1);
+  font-size: 0.85em;
+}
+.pow-station-chip .pow-icon {
+  width: 24px;
+  height: 24px;
+}
+.pow-station-lack {
+  font-weight: 700;
+  color: var(--ui-bad);
+  text-decoration: underline;
+}
+.pow-station-can {
+  font-weight: 700;
+}
+/* The odds of a flawless hand: a number, a bar and the word for each quality. */
+.pow-odds-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: calc(var(--px) * 2);
+}
+.pow-odds-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78em;
+  line-height: 1.2;
+}
+.pow-odds-n {
+  font-size: 1.2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pow-odds-bar {
+  height: 6px;
+  border: 1px solid var(--ui-line);
+  background: linear-gradient(var(--ui-mark), var(--ui-mark)) 0 0 / var(--n) 100% no-repeat
+    var(--ui-paper);
+}
+.pow-odds-cell.is-none {
+  opacity: 0.65;
+}
+.pow-station-tray {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px) * 2);
+}
+.pow-station-tray .pow-button {
+  min-height: 48px;
+}
+.pow-station-tray .pow-button:disabled {
+  opacity: 0.5;
 }
 .pow-station-cells {
   display: flex;
@@ -3001,111 +3074,35 @@ body {
   border-style: dashed;
   cursor: default;
 }
-.pow-station-acts {
-  display: flex;
-  gap: calc(var(--px) * 2);
-  /* Beside the tray when there is room, else under it, Craft on the thumb side. */
-  flex: 1 1 10em;
-  justify-content: flex-end;
-}
-.pow-station-acts .pow-button {
-  white-space: nowrap;
-  min-height: 48px;
-}
-.pow-station-acts .pow-choice {
-  width: auto;
-  flex: 1 1 auto;
-  text-align: center;
-}
-.pow-station-line {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-}
-.pow-station-line .pow-shop-msg {
-  min-height: 0;
-  font-size: calc(0.9rem * var(--text-scale, 1));
-}
-.pow-station-line .pow-craft-result {
-  width: 100%;
-  margin: 0;
-}
-.pow-station-line .pow-craft-result .pow-hint {
-  display: none;
-}
-.pow-station-switch {
-  display: flex;
-  gap: calc(var(--px) * 1);
-}
-.pow-station-switch .pow-button {
-  flex: 1 1 0;
-  min-height: 44px;
-}
-.pow-station-switch .pow-button[aria-pressed='true'] {
-  border-color: var(--ui-mark);
-  background: var(--ui-held);
-}
-/* The one list that scrolls. */
-.pow-station .pow-station-list {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-}
-.pow-station-recipes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--px) * 1);
-}
-.pow-station-recipe {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 48px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--px) * 2);
-  padding: calc(var(--px) * 1) calc(var(--px) * 2);
-  font: inherit;
-  text-align: left;
-  color: var(--ui-text);
-  background: var(--ui-paper);
-  border: 1px solid var(--ui-line);
-  cursor: pointer;
-}
-.pow-station-recipe.is-short {
-  opacity: 0.8;
-}
-.pow-station-rname {
-  flex: 1 1 6em;
-}
-.pow-station-need {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--px) * 2);
-}
-.pow-station-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--px) * 1);
-  font-size: calc(0.85rem * var(--text-scale, 1));
-}
-.pow-station-lack {
-  color: var(--ui-bad);
-}
 .pow-station-bag {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  align-content: start;
   gap: calc(var(--px) * 1);
 }
 .pow-station-bag .pow-part-cell {
-  min-height: 48px;
+  min-height: 52px;
+}
+.pow-station-bag .pow-part-cell[aria-pressed='true'] {
+  border-width: 3px;
+  border-color: var(--ui-mark);
+  background: var(--ui-held);
 }
 .pow-station-bag .pow-part-cell:disabled {
   opacity: 0.45;
   cursor: default;
+}
+.pow-trade-more > .pow-station-bag {
+  margin-bottom: calc(var(--px) * 3);
+}
+.pow-station-foot .pow-trade-buttons {
+  align-items: center;
+}
+.pow-station > .pow-craft-result {
+  padding: calc(var(--px) * 2);
+}
+.pow-craft-hand {
+  font-size: 0.9em;
 }
 
 /* A Traveler's profile card (M5-04): the shared detail sheet, shown over the world. */

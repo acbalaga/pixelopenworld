@@ -37,8 +37,8 @@ export interface MeterAnchor {
   feetY: number;
 }
 
-/** A track is a sweep, rhythm or timing bar. A panel is a trace square or a hold bar. */
-export type MeterKind = 'track' | 'panel';
+/** A track is a sweep or rhythm bar. A scene is a craft's little stage. A panel is a trace or rune square. */
+export type MeterKind = 'track' | 'scene' | 'panel';
 
 const SIDE_MARGIN = 4;
 
@@ -53,12 +53,12 @@ export function meterRect(anchor: MeterAnchor, vp: MeterViewport, kind: MeterKin
   const room = Math.max(1, vp.safe.w - SIDE_MARGIN * 2);
   const roomAbove = anchor.headY - b.gapPx - vp.topLimit;
   const roomBelow = vp.zoneTop - (anchor.feetY + b.flipMarginPx);
-  let w = kind === 'track' ? Math.min(b.trackW, room) : Math.min(b.panelMax, room);
-  let body = kind === 'track' ? b.trackH : w;
+  let w = Math.min(kind === 'track' ? b.trackW : kind === 'scene' ? b.sceneW : b.panelMax, room);
+  let body: number = kind === 'track' ? b.trackH : kind === 'scene' ? b.sceneH : w;
   let above = roomAbove >= body + b.tailPx;
   if (!above && roomBelow < body + b.tailPx) {
     // Neither side holds it. A panel shrinks (never below its minimum) to the roomier side so the
-    // avatar stays visible beside it. A track is short enough that this only happens on a tiny view.
+    // avatar stays visible beside it. A track or a scene is short enough that this only happens on a tiny view.
     above = roomAbove > roomBelow;
     if (kind === 'panel') {
       w = Math.max(Math.min(w, b.panelMin), Math.min(w, Math.max(roomAbove, roomBelow) - b.tailPx));
@@ -251,14 +251,18 @@ export function drawReelMeter(
 }
 
 /**
- * A pointer position in CSS px to the trace step's 1000 by 1000 space, through the same rect the
- * trace is drawn in. `k` is logical px per CSS px. The world reads input here and `drawTrace`
- * draws in the rect, so the two cannot disagree. Pure.
+ * Moves the needle of a trace or a rune (POW-M9-12) by a thumb's travel in CSS px, in the 1000 by
+ * 1000 space of the panel `rect`. `k` is logical px per CSS px. Only the travel counts, not where
+ * the thumb is, so a thumb down in its own zone never hides the line. Pure.
  */
-export function stepPoint(
-  ptr: { x: number; y: number },
+export function moveNeedle(
+  at: { x: number; y: number },
+  travel: { x: number; y: number },
   rect: MeterRect,
   k: number,
+  gain = 1,
 ): { x: number; y: number } {
-  return { x: ((ptr.x * k - rect.x) / rect.w) * 1000, y: ((ptr.y * k - rect.y) / rect.h) * 1000 };
+  const to = (v: number, d: number): number =>
+    Math.min(1000, Math.max(0, v + (d * k * gain * 1000) / rect.w));
+  return { x: to(at.x, travel.x), y: to(at.y, travel.y) };
 }

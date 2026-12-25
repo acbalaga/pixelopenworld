@@ -45,7 +45,7 @@ describe('Thornwall Pass', () => {
     expect(validateDungeon(THORNWALL_BUILT.def)).toEqual([]);
   });
 
-  it('has seven rooms, the upper room reached from outside only, and a guarded way out', () => {
+  it('has seven rooms, the upper room reached from outside only, and a way out into the wood', () => {
     expect(THORNWALL_BUILT.def.rooms.map((r) => r.id)).toEqual([
       't1',
       't2',
@@ -57,8 +57,12 @@ describe('Thornwall Pass', () => {
     ]);
     expect(THORNWALL_BUILT.def.rooms.find((r) => r.id === 't7')?.outsideOnly).toBe(true);
     expect(THORNWALL_BUILT.def.edges.some((e) => e.to === 't7' || e.from === 't7')).toBe(false);
-    const doors = THORNWALL_BUILT.fixtures().filter((f) => f.kind === 'fixture.tw_out');
-    expect(doors[0]?.unlockedBy).toBe('creature.hedge_warden');
+    // The way out leads on into Whisperwood, open to whoever gets past the Warden (POW-M8-35).
+    const out = THORNWALL_BUILT.parts().find(
+      (f) => f.kind === 'fixture.cross_thornwall_dawnmeadow',
+    );
+    expect(out?.cross?.region).toBe('whisperwood');
+    expect(out?.unlockedBy).toBeUndefined();
   });
 
   it('cuts or burns the briar, and a Mending hit grows the root aside', () => {
