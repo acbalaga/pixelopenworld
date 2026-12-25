@@ -939,3 +939,25 @@ Out of scope: creature numbers in Whisperwood, the look of the Root Walk's plank
 Save: none. A load starts at the door it was saved by, with that door shut behind it.
 
 Acceptance: a test that walks into every way of every region from every side, taps the stick all eight ways and then holds it, and is never sent back. A test that turning round goes back by every two way door. A test of the three routes from Dawnmeadow to Whisperwood and home. A new door is in these tests as soon as a region places it. `npm run verify` passes.
+
+### POW-M8-33 Playtest of Dec 25: a plain road to Whisperwood
+
+Size: M Depends: POW-M8-10, POW-M8-32 (owner playtest 2026-12-25 09:19 UTC: "It seems Tier 3 map is more accessible since it's in the southeast, can we change the access to Tier 2 map too? Let's make it simpler (a road path of sorts)") Status: READY
+Refs: design/02 (Freedom of route), design/regions/01 section 7, design/regions/02 sections 5 and 7, `src/content/world/crossings.ts`, `src/content/world/regions/dawnmeadow/spec.ts`
+
+Goal: a new character walks from Hearthford to Whisperwood by road, as they already can to Saltreach.
+
+Fault found first: Saltreach is a walk along the coast road. Every way into Whisperwood needed a boss beaten, Athletics 25 or Stealth 15, and then a walled yard with three gaps.
+
+Scope:
+
+- The wood road: it leaves the Thornwall road west of Fernside, runs west over the rise and off the edge of the map, and joins the road to the Eaves on the far side.
+- The road widens to five tiles at its end, with a crossing on each, so the end works wherever the player walks off it.
+- A sign at the fork, the west gate's sign, and the road's name on both maps once its ground is uncovered.
+- Thornwall Pass, the Fernside climb, the badger tunnels and their yard stay as they are. The Hedge Warden still earns Edda's deed, Routines and its chest.
+
+Out of scope: the coast road's end, creature numbers in Whisperwood, any clearing of the map (a list goes to the owner first).
+
+Save: none. No tile a character could stand on became solid.
+
+Acceptance: a test that a new character walks from the west gate to the Eaves and home in under a minute and a half to the border. A test that the road leads on from anywhere across its end. A check that no open tile of either region became solid. `npm run verify` passes.

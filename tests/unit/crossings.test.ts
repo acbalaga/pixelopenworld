@@ -68,7 +68,7 @@ const ALL = [
 ];
 
 describe('crossings between regions (POW-M8-10A)', () => {
-  it('are the ways of the M8 table and the three each to Sunken Mire and Frostspine, each with its way back, minus the boat', () => {
+  it('are the ways of the M8 table, the wood road and the three each to Sunken Mire and Frostspine, each with its way back, minus the boat', () => {
     const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
     expect([...between].sort()).toEqual([
       'dawnmeadow-saltreach',
@@ -77,7 +77,7 @@ describe('crossings between regions (POW-M8-10A)', () => {
       'ironvale-saltreach',
       'sunken_mire-whisperwood',
     ]);
-    expect(ALL).toHaveLength(26);
+    expect(ALL).toHaveLength(36);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);

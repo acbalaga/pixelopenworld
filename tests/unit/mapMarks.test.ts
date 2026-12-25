@@ -60,9 +60,9 @@ describe('request marks', () => {
    */
   const OPEN_PLACES: Record<string, string> = {
     dawnmeadow:
-      'hearthford reeve_field millbrook mill farm_one farm_two millbrook_fields barn reedmouth stonecrop quarry',
+      'hearthford reeve_field millbrook mill farm_one farm_two millbrook_fields barn reedmouth stonecrop quarry wood_road',
     whisperwood:
-      'mossgate root_walk barkhollow glimmerpool wardens_lodge sinks wending spinners_deep old_watchtower',
+      'mossgate root_walk barkhollow glimmerpool wardens_lodge sinks wending spinners_deep old_watchtower wood_road',
     saltreach:
       'port_brine long_pier brinefield gullrock causeway lampwick twins wreck_isle gannet_rock harbor_cellar rope_loft customs_house',
     ironvale: 'anvil_rest copperbottom cinderwell oathhold quarry_cut',

@@ -32,7 +32,7 @@ Executors do not need design/08 for this document. Lore fragment slots are liste
  11   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 ```
 
-Roads: a cross through Hearthford. West road to Fernside and Thornwall Pass. East road over the Lark bridge to Millbrook, then the coast road out at E. North road up Stonecrop Rise to the quarry. South road over the downs to the wayside chapel and the sea cliffs. A cart track from Millbrook down the river to Reedmouth.
+Roads: a cross through Hearthford. West road to Fernside, where it forks: left the wood road out to Whisperwood, right Thornwall Pass. East road over the Lark bridge to Millbrook, then the coast road out at E. North road up Stonecrop Rise to the quarry. South road over the downs to the wayside chapel and the sea cliffs. A cart track from Millbrook down the river to Reedmouth.
 
 The Lark runs from a spring under the Crown cliffs (chunk 8,1), through Millbrook's mill race, past Hearthford's east wall, and fans into the Reedmouth delta.
 
@@ -136,12 +136,12 @@ Six: Hearthford square, Millbrook pond, Reedmouth jetty, Stonecrop crane, Fernsi
 
 ## 7. Routes out (freedom of route)
 
-| Exit  | Leads to         | Easy way                                         | Harder ways                                                                                                                                                                                                |
-| ----- | ---------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| West  | Whisperwood (T2) | Thornwall Pass dungeon and its regional boss     | The Fernside climb (Athletics 25, stamina ledges, two rest points). The badger tunnels from the Badger Sett mini-dungeon's back door (Stealth 15 to pass the sleeping sett mother, or Delving when wired). |
-| East  | Saltreach (T3)   | The coast road from Reedmouth, open from day one | None needed. The road is open and lethal: tier 3 creatures notice from far (design/04 Tier gap).                                                                                                           |
-| North | The Crown        | None. The cliffs are a true wall.                | None in M4. A lit window halfway up the cliff (above-tier sight) hints at a way that opens far later.                                                                                                      |
-| South | The sea          | None until boats (M8)                            | None.                                                                                                                                                                                                      |
+| Exit  | Leads to         | Easy way                                         | Harder ways                                                                                                                                                                                                                                              |
+| ----- | ---------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| West  | Whisperwood (T2) | The wood road, open from day one (POW-M8-33)     | Thornwall Pass dungeon and its regional boss. The Fernside climb (Athletics 25, stamina ledges, two rest points). The badger tunnels from the Badger Sett mini-dungeon's back door (Stealth 15 to pass the sleeping sett mother, or Delving when wired). |
+| East  | Saltreach (T3)   | The coast road from Reedmouth, open from day one | None needed. The road is open and lethal: tier 3 creatures notice from far (design/04 Tier gap).                                                                                                                                                         |
+| North | The Crown        | None. The cliffs are a true wall.                | None in M4. A lit window halfway up the cliff (above-tier sight) hints at a way that opens far later.                                                                                                                                                    |
+| South | The sea          | None until boats (M8)                            | None.                                                                                                                                                                                                                                                    |
 
 Above-tier sights (design/02), at least three:
 
@@ -190,7 +190,7 @@ Old quarry galleries. **Idea:** weight. Pressure plates held by carts, blocks an
 
 ### Thornwall Pass (pass dungeon)
 
-A briar-choked gorge with a ruined keep, the easy road west. **Idea:** cutting and growing. Briar walls burn (Ember), are cut (Heavy Arms) or grow aside (Mending on withered roots). Regional boss: **the Hedge Warden**, a briar-and-stone guardian, three phases (briar lash; thorn walls that split the arena; a rooted bloom that heals it unless burnt or cut). 3 to 5 minutes at par.
+A briar-choked gorge with a ruined keep, the old way west. Since POW-M8-33 the wood road goes round it. Settling the Warden is what earns the homestead deed and opens Routines. **Idea:** cutting and growing. Briar walls burn (Ember), are cut (Heavy Arms) or grow aside (Mending on withered roots). Regional boss: **the Hedge Warden**, a briar-and-stone guardian, three phases (briar lash; thorn walls that split the arena; a rooted bloom that heals it unless burnt or cut). 3 to 5 minutes at par.
 
 Non-combat resolution: **the Keeper's Bells.** Three bells hang on the gorge walls (reached by climbing, Athletics 20). The order to ring them is carved inside the keep and must be found. Rung in order, then a Performance song at rank 30 played at the Warden's root, it sleeps and the gate opens. Same reward as the fight, different title line.
 

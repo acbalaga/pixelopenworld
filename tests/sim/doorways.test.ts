@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
 import { LANDING } from '../../src/content/world/dungeons/west';
+import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
+import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { arriveAt } from '../../src/sim/doorstep';
 import { getComp } from '../../src/sim/kernel/entities';
 import type { Direction } from '../../src/sim/kernel/fixed';
 import { deserializeState, serializeState } from '../../src/sim/state';
+import { lineTiles } from '../../tools/bake-world/carve';
 import '../support/content';
 import {
   DOOR_REGIONS,
@@ -128,6 +131,69 @@ describe('the way from Dawnmeadow to Whisperwood', () => {
     expect(walkBack(g, wayOf('dawnmeadow', yard), 120)).toBe(true);
     g.hold(null, 30);
     expect(g.passed).toEqual([inner, out, home, yard]);
+  });
+});
+
+describe('the wood road (POW-M8-33)', () => {
+  const { nodes, edges } = DAWNMEADOW.roads;
+  const ROAD = ['hearth_w', 'wlink', 'fernside', 'wood_fork', 'wood_cut', 'wood_end'];
+  type Tile = { x: number; y: number };
+  /** The middle of the road through `points`, a tile in every three. */
+  const along = (points: readonly Tile[]): Tile[] =>
+    points.flatMap((p, i) =>
+      lineTiles(points[i - 1] ?? p, p).filter((_t, n, all) => n % 3 === 0 || n === all.length - 1),
+    );
+  /** Walks the avatar down the road by the eight ways of the stick, until it crosses. The ticks. */
+  const walk = (g: DoorWalker, points: readonly Tile[]): number => {
+    const { region } = g.s;
+    let ticks = 0;
+    for (const p of along(points)) {
+      const m = middle(p);
+      while (g.s.region === region && Math.hypot(m.x - g.pos.x, m.y - g.pos.y) > 10 * 256) {
+        const turn = Math.round(Math.atan2(m.x - g.pos.x, m.y - g.pos.y) / (Math.PI / 4));
+        g.tick(((12 - turn) % 8) as Direction);
+        if (++ticks > 6000) throw new Error(`stuck at ${g.pos.x / 4096}, ${g.pos.y / 4096}`);
+      }
+    }
+    return ticks;
+  };
+
+  it('takes a new character from the west gate to Whisperwood on foot, and home again', () => {
+    expect(edges.some((e) => e.a === 'wood_mouth' && e.b === 'wood_end')).toBe(true);
+    // Nobody beaten, no skill, nothing opened.
+    const g = new DoorWalker('dawnmeadow', middle(nodes['hearth_w']!));
+    getComp(g.s.entities, g.me, 'journal')!.flags.length = 0;
+    const out = walk(
+      g,
+      ROAD.map((id) => nodes[id]!),
+    );
+    expect(g.s.region).toBe('whisperwood');
+    expect(g.passed).toEqual(['fixture.cross_wood_road_dawnmeadow']);
+    // Under a minute at a walk (30 ticks a second).
+    expect(out).toBeLessThan(60 * 30);
+    // On to the Eaves milestone, where every way in meets, and back the same way.
+    g.hold(null, 5);
+    const wood = ['a4', 't4', 't1', 'eaves'].map((id) => WHISPERWOOD.roads.nodes[id]!);
+    walk(g, wood.slice(1));
+    expect(g.passed).toHaveLength(1);
+    walk(g, wood.reverse());
+    expect(g.s.region).toBe('dawnmeadow');
+  });
+
+  it('leads on from anywhere across its end, both ways', () => {
+    for (const [region, dir, x] of [
+      ['dawnmeadow', 6, 3],
+      ['whisperwood', 2, 380],
+    ] as const)
+      for (let off = -32; off <= 32; off += 2) {
+        const m = middle({ x, y: 171 });
+        const g = new DoorWalker(region, { x: m.x, y: m.y + off * 256 });
+        expect(g.through(dir, 60), `${region}, ${off} px off the middle`).toBe(true);
+      }
+  });
+
+  it('leaves Thornwall Pass its Warden', () => {
+    expect(FIXTURES['fixture.tw_out']?.unlockedBy).toBe('creature.hedge_warden');
   });
 });
 

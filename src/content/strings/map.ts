@@ -166,6 +166,7 @@ export const MAP_STRINGS = {
     reedmouth: 'Reedmouth',
     stonecrop: 'Stonecrop',
     quarry: 'The quarry',
+    wood_road: 'The wood road',
     mossgate: 'Mossgate',
     root_walk: 'The Root Walk',
     barkhollow: 'Barkhollow',

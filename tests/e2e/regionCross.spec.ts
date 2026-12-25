@@ -68,6 +68,15 @@ test('the coast road crosses to Saltreach and back, and the save remembers the r
   expect(problems.pageErrors).toEqual([]);
 });
 
+test('the wood road crosses to Whisperwood and back, with nothing beaten', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=dawnmeadow&at=6,171&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 0, y: 171 }, 'whisperwood', { x: 380, y: 171 });
+  await cross(page, { x: 383, y: 172 }, 'dawnmeadow', { x: 3, y: 172 });
+  expect(problems.pageErrors).toEqual([]);
+});
+
 test('the Wyrmstair climbs from Ironvale to Saltreach, and stays shut the other way', async ({
   page,
 }) => {
