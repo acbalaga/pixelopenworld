@@ -273,8 +273,8 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
   y: o.y,
 });
 
-/** Overcast, the field boss, asleep over the edge of the land by day. */
-export const OVERCAST_REST: TilePoint = { x: 106, y: 44 };
+/** Overcast, the field boss, asleep at the top of the storm rim by day (`regions/crown/roamers`). */
+export const OVERCAST_REST: TilePoint = { x: 56, y: 33 };
 
 const placements: Placement[] = [
   // The ways to the other regions.

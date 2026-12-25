@@ -1,14 +1,14 @@
 import type { RoamerDef, SpawnerDef } from '../../creatures/types';
 
-/** Where Overcast lies over the edge of the storm rim from dawn to dusk. */
-export const OVERCAST_REST_AT = { x: 106, y: 44 } as const;
+/** Where Overcast lies, low over the top of the storm rim, from dawn to dusk. */
+export const OVERCAST_REST_AT = { x: 56, y: 33 } as const;
 
 /** Its round after dark: over the storm rim and back, a slow lap, seen first as a shadow. */
 export const OVERCAST_ROUND: readonly (readonly [number, number, number])[] = [
-  [104, 62, 36.5],
-  [88, 74, 38.5],
-  [72, 50, 41],
-  [92, 42, 43.5],
+  [46, 44, 36.5],
+  [66, 47, 39.5],
+  [39, 43, 43],
+  [50, 45, 44.5],
 ];
 
 /**
