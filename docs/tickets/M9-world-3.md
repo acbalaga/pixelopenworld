@@ -128,3 +128,12 @@ Goal: owner playtest, 2026-12-25: "Attire won't be worn when the character logs 
 Scope: the avatar is drawn in the saved clothes from the first frame. Spells grow with their school. Wands, staves and spell rods at tiers 1 to 8, crafted, with some sold in shops. Focus and spell power on caster cloth, charms and amulets. Mages in the fight simulator dress and arm as mages. Save schema 67 fills the deeper pools of a mage already in cloth.
 Acceptance: a saved outfit is on the avatar after a load (browser test). At par, Ember, Tide and Stone clear commons at a pace near the arms builds. An old save of a mage in silk passes the integrity check.
 Follow-ups: the focus orb off-hand, and Travelers who fight with the staff they carry.
+
+### POW-M9-20 A traveler's save is checked with every region loaded
+
+Size: S Depends: POW-M8-00 Status: DONE
+
+Goal: found while building the Crown. A page loads only the region the save stands in, and the save was checked before the rest arrived. A kill or loot from anywhere else then looked impossible: the save was marked "Save flagged" for good, and a backup of it was refused at the title.
+Scope: the save manager and the importer wait for a save's content before they check it. Content that can't be fetched never counts against the save. A save that never left Dawnmeadow loads nothing more.
+Acceptance: `tests/unit/saveCheckRegions.test.ts`.
+Follow-up: a one-time repair for saves the fault already marked, with the next change to the save format.
