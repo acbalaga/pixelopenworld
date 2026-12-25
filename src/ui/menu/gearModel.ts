@@ -5,6 +5,9 @@ import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
+import { TECHNIQUES } from '../../content/combat/techniques';
+import { TECHNIQUE_STRINGS } from '../../content/strings/techniques';
+import { boltCost } from '../../sim/combat/magic';
 import { gearStats, isBroken } from '../../sim/items';
 import { innateMods, modAdd, modPct, wornMods } from '../../sim/mods';
 import type { ItemStack, SimState } from '../../sim/state';
@@ -55,9 +58,18 @@ function magicWords(mods: readonly Mod[], weapon: string | undefined): string[] 
   ].filter((x) => x !== '');
 }
 
-/** What one piece does for a mage, as its quality and wear leave it. */
-export const magicLines = (s: ItemStack): string[] =>
-  magicWords(innateMods(s), ITEMS[s.item]?.equip?.weapon);
+/** What one piece does for a mage, as its quality and wear leave it, and what its bolts cost. */
+export function magicLines(s: ItemStack): string[] {
+  const M = UI_STRINGS.magicGear;
+  const weapon = ITEMS[s.item]?.equip?.weapon;
+  const out = magicWords(innateMods(s), weapon);
+  const cost = boltCost(s.item);
+  if (cost > 0) out.push(fill(M.boltCost, { n: cost / 10 }));
+  const w = WEAPONS[weapon ?? ''];
+  const sig = w?.family === 'magic' ? TECHNIQUES[w.signature ?? ''] : undefined;
+  if (sig) out.push(fill(M.signature, { name: TECHNIQUE_STRINGS[sig.nameKey] ?? '' }));
+  return out;
+}
 
 /** What everything worn does for a mage together, for the line under the totals. */
 export const magicTotals = (state: SimState, who: number): string[] =>

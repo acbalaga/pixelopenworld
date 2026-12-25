@@ -332,6 +332,8 @@ export const UI_STRINGS = {
     focRegen: 'Focus returns {n}% faster',
     focCostPct: 'Spells cost {n}% less Focus',
     focBack: 'Each hit gives {n} Focus back',
+    boltCost: 'Each bolt costs {n} Focus',
+    signature: 'Signature: {name}',
   },
   // How fast a weapon swings, as a word (POW-M6-31). Never a number.
   detailSpeed: { quick: 'Quick', steady: 'Steady', heavy: 'Heavy' },
@@ -1150,6 +1152,7 @@ export const UI_STRINGS = {
       'Your skill is too low for this. If you are stuck, travel to a Waystone from the map.',
     deniedLocked: 'Cannot do that now.',
     deniedAmmo: 'The quiver is empty.',
+    boltDim: 'Focus is low, so your bolts are weak.',
     deniedMeal: 'Still swallowing the last one.',
     coin: '{n} coin',
     gate: 'A gate rattles open.',

@@ -15,7 +15,9 @@ import { newLedger } from '../sim/ledger';
 import { addXpExact, xpToNext } from '../sim/skills';
 import { countRevealed } from '../sim/world/fog';
 import { MAP_BALANCE } from '../content/balance/map';
-import { query } from '../sim/kernel/entities';
+import { WEAPONS } from '../content/combat/attacks';
+import { syncSignature } from '../sim/combat/knowledge';
+import { getComp, query } from '../sim/kernel/entities';
 import { NO_FIGHT } from '../sim/fight';
 import { dayIndex } from '../sim/time';
 import { solutionMax } from '../sim/systems/requests';
@@ -1048,6 +1050,24 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const raw = JSON.parse(old.sim) as RawStart;
     learnStart(raw);
     return { ...old, schema: 68, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
+  /**
+   * 68 to 69 (POW-M9-19): wands, staves and spell rods have signature moves of their own. The spell a
+   * magic weapon used to lend the first button goes to a free one if it has no other, and the first
+   * button takes the weapon's. A bolt in flight may be dim, and an Orb's bursts (none in an older one).
+   */
+  68: (old) => {
+    const sim = deserializeState(old.sim);
+    for (const id of query(sim.entities, 'avatar', 'fighter', 'combatant')) {
+      const f = getComp(sim.entities, id, 'fighter');
+      const weapon = WEAPONS[getComp(sim.entities, id, 'combatant')?.weapon ?? ''];
+      if (!f || weapon?.family !== 'magic') continue;
+      const lent = f.slots[0] ?? null;
+      const free = f.slots.findIndex((s, i) => i > 0 && s === null);
+      if (lent !== null && free > 0 && !f.slots.includes(lent, 1)) f.slots[free] = lent;
+      syncSignature(sim, id);
+    }
+    return { ...old, schema: 69, sim: serializeState(sim) };
   },
 };
 

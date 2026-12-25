@@ -63,7 +63,7 @@ import { GUILD_STRINGS } from '../content/strings/guild';
 import { GUILDS } from '../content/travelers/guilds';
 import { PartyFrames } from '../ui/dom/partyFrames';
 import { TravelerCard } from '../ui/dom/travelerCard';
-import { BUTTON_ICONS } from '../content/sprites/ui/icons';
+import { BUTTON_ICONS } from '../content/ui/buttonIcons';
 import { SIGN_STRINGS } from '../content/strings/signs';
 import { DUNGEON_SIGNS } from '../content/strings/dungeonSigns';
 import { BELL_ORDER } from '../content/world/dungeons/west';
@@ -211,6 +211,7 @@ import { download, showReminder } from '../ui/dom/backup';
 import type { SavePlain } from '../save';
 import { findAvatar } from '../shared/summary';
 import { CombatFeedback } from '../render/feedback';
+import { BurstFx } from '../render/burstFx';
 import { PanelCache } from '../ui/panel';
 import { drawCanvasButton, type ButtonKit } from '../ui/hud/canvasButton';
 import { drawFoeBars, drawLockFrame } from '../ui/hud/combatHud';
@@ -367,6 +368,8 @@ const BOLT_TAIL: Readonly<Record<string, string>> = {
   stone: PALETTE[18] as string,
   hexing: PALETTE[26] as string,
 };
+/** The tail of a wand's or staff's bolt with no school behind it. */
+const BOLT_PLAIN = PALETTE[27] as string;
 
 /** Auto flight: a loop through the nine chunks, in world px, one waypoint per entry. */
 const LOOP: readonly [number, number][] = [
@@ -2167,6 +2170,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   audio.setMuted('master', settings.get().muted);
   settings.subscribe((st) => audio.setMuted('master', st.muted));
   const feedback = new CombatFeedback({ hit: INK, crit: GOLD, hurt: HURT });
+  const bursts = new BurstFx((school) => BOLT_TAIL[school] ?? BOLT_PLAIN);
+  /** The player has been told their bolts are weak, and has not had Focus to spare since. */
+  let dimTold = false;
   const skillFeed = new SkillFeed(router);
   const centerOf = (id: number): { x: number; y: number } | null => {
     const p = state.entities.comps.pos[id];
@@ -2953,6 +2959,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           }
           const now = performance.now();
           feedback.onEvents(state.events.list, now, centerOf, who, settings.get().reducedMotion);
+          bursts.onEvents(state.events.list, now);
+          const spare = state.entities.comps.pools[who];
+          if (spare && spare.foc * 2 > spare.focMax) dimTold = false;
           {
             const ids = identitiesOf(state.seed);
             for (const e of state.events.list) {
@@ -3500,7 +3509,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   .replace('{item}', itemName(e.item)),
                 `gather.${e.item}`,
               );
-            else if (e.type === 'denied' && e.id === who)
+            else if (e.type === 'boltDim' && e.who === who) {
+              // Said once, until Focus has come back enough for a full bolt.
+              if (!dimTold) notices.toast(W_STR.boltDim, 'boltDim');
+              dimTold = true;
+            } else if (e.type === 'denied' && e.id === who)
               notices.toast(
                 {
                   cooldown: W_STR.deniedCooldown,
@@ -4237,9 +4250,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           if (bp && pr) {
             const bx = Math.round(bp.x / 256);
             const by = Math.round(bp.y / 256);
-            const kind = ['archery', 'ember', 'hexing', 'stone'].includes(pr.element)
+            const kind = ['archery', 'ember', 'hexing', 'stone', 'tide'].includes(pr.element)
               ? pr.element
-              : 'none';
+              : pr.plain
+                ? 'hexing'
+                : 'none';
             const frame =
               kind === 'archery'
                 ? arrowFrame(pr.vx, pr.vy)
@@ -4248,10 +4263,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   : 'b';
             // A short tail in the school's color shows where a bolt came from and whose it is: a
             // creature's burns red.
-            const tail = pr.team === 1 ? HURT : BOLT_TAIL[pr.element];
+            const tail =
+              pr.team === 1 ? HURT : (BOLT_TAIL[pr.element] ?? (pr.plain ? BOLT_PLAIN : undefined));
+            if (tail && pr.burst) {
+              // An Orb is a big slow light: a glow round the bolt, in the school's color.
+              const beat = Math.floor(now / 90) % 2;
+              renderer.drawRect(Layer.Objects, bx - 5 - beat, by - 3, 10 + 2 * beat, 6, tail, 0.6);
+              renderer.drawRect(Layer.Objects, bx - 3, by - 5 - beat, 6, 10 + 2 * beat, tail, 0.6);
+            }
             const vl = Math.hypot(pr.vx, pr.vy) || 1;
             if (tail)
-              for (let k = 1; k <= 3; k++)
+              for (let k = 1; k <= (pr.dim ? 1 : 3); k++)
                 renderer.drawRect(
                   Layer.Objects,
                   Math.round(bx - (pr.vx / vl) * k * 4) - 1,
@@ -4276,6 +4298,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               '#ffd96a',
             );
         }
+        bursts.draw(renderer, now, settings.get().reducedMotion);
         drawTells(renderer, state, tallOf);
         if (!dark)
           drawFoeBars(renderer, state, camera.x + shake.x, camera.y + shake.y, now, tallOf);

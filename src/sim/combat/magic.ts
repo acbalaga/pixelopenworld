@@ -1,6 +1,9 @@
+import { MAGIC, type MagicTier } from '../../content/balance/magic';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
 import type { TechniqueDef } from '../../content/combat/techniques';
+import { ITEMS } from '../../content/items';
 import { SKILLS } from '../../content/skills';
+import { emit } from '../kernel/events';
 import { getComp, type EntityId } from '../kernel/entities';
 import { activeMods, applyMods, modPct } from '../mods';
 import type { SimState } from '../state';
@@ -61,4 +64,27 @@ export function techniqueCost(state: SimState, who: EntityId, t: TechniqueDef): 
 export function strikesFar(weapon: string | undefined): boolean {
   const w = WEAPONS[weapon ?? ''];
   return w !== undefined && ATTACKS[w.auto]?.projectile !== undefined;
+}
+
+/** What one bolt of a wand or staff item costs, in tenths of Focus. 0 for anything else. */
+export function boltCost(item: string | undefined): number {
+  const def = ITEMS[item ?? ''];
+  const by = MAGIC.bolt.cost[def?.equip?.weapon as keyof typeof MAGIC.bolt.cost];
+  return by?.[(def?.tier ?? 1) as MagicTier] ?? 0;
+}
+
+/**
+ * Pays for a wand's or staff's own bolt (POW-M9-19). False when the Focus left above the reserve
+ * does not cover it: the bolt then costs nothing and flies dim. Only an avatar pays.
+ */
+export function payBolt(state: SimState, who: EntityId): boolean {
+  const p = getComp(state.entities, who, 'pools');
+  if (!p || !getComp(state.entities, who, 'avatar')) return true;
+  const cost = boltCost(getComp(state.entities, who, 'inventory')?.equipment.main?.item);
+  if (p.foc - cost < Math.floor((p.focMax * MAGIC.bolt.reservePct) / 100)) {
+    emit(state.events, { type: 'boltDim', who });
+    return false;
+  }
+  p.foc -= cost;
+  return true;
 }

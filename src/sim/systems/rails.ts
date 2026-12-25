@@ -10,6 +10,7 @@ import { railLever } from '../../content/world/rails/ironvale';
 import { railRoute, railTiles, type Leg, type RailNet } from '../../content/world/rails/network';
 import type { TilePoint } from '../../content/world/regions/types';
 import type { Command } from '../kernel/commands';
+import { MAGIC_WEAPON_SKILL } from '../../content/combat/magicSignatures';
 import { strikesFar } from '../combat/magic';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -373,12 +374,11 @@ export function aboardCart(state: SimState, who: EntityId, c: Command): boolean 
     return true;
   }
   if (c.type === 'attack' || c.type === 'technique') {
-    if (c.type === 'attack') {
-      if (strikesFar(getComp(state.entities, who, 'combatant')?.weapon)) return false;
-    } else {
-      const skill = slotSkill(state, who, c.slot);
-      if (skill === undefined || worksAboard(skill)) return false;
-    }
+    const skill = c.type === 'attack' ? MAGIC_WEAPON_SKILL : slotSkill(state, who, c.slot);
+    if (skill === undefined || worksAboard(skill)) return false;
+    // A weapon's own blow, and a magic weapon's signature, go by whether the weapon strikes far.
+    const far = strikesFar(getComp(state.entities, who, 'combatant')?.weapon);
+    if (skill === MAGIC_WEAPON_SKILL && far) return false;
     refuseRail(state, who, 'hands');
     return true;
   }

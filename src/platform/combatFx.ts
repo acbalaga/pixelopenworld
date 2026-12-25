@@ -84,6 +84,7 @@ export function sfxFor(
     case 'caught':
     case 'fireFieldSet':
     case 'bombBroke':
+    case 'magicBurst':
     case 'turned':
       return 'sfx.slam';
     case 'mastery':

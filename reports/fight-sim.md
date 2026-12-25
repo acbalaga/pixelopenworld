@@ -8,7 +8,7 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 - **Gaps between builds are accepted** (owner decision). A family that loses a pack fight that another wins is not a defect: each build is meant to help somewhere in its progression, and these tables show where it does not yet. The thresholds bound the average, not each family.
 - Damage taken is Health lost. Stamina and Focus are whole points spent. Fell is the share of fights where the avatar went down before the creatures did.
 
-**At par:** 527 of 568 cells are inside their target band. 41 are outside: 41 listed with a reason, 0 unlisted. A prepared character fell in 0 of 9600 fights against one common creature. Against a pack, prepared builds fell in 8% of fights and unprepared ones (tier 1 gear, rank 0) in 36%. 920 of 24000 fights over all ended in a fall.
+**At par:** 528 of 568 cells are inside their target band. 40 are outside: 40 listed with a reason, 0 unlisted. A prepared character fell in 0 of 9600 fights against one common creature. Against a pack, prepared builds fell in 9% of fights and unprepared ones (tier 1 gear, rank 0) in 38%. 941 of 24000 fights over all ended in a fall.
 
 ## Tier 1 (par rank 0)
 
@@ -369,148 +369,148 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Coral Crawler (common)      | 9.4          | 10.8      | 4 to 8     | 13           | 83      | 0     | 0.0  | 0      | n/a    |
 | Unarmed (cloth wraps) | Cave Shrieker (common)      | 7.5          | 9.0       | 4 to 8     | 4            | 48      | 0     | 0.0  | 0      | n/a    |
 | Unarmed (cloth wraps) | Fog Wolf Pup (critter)      | 2.5          | 2.7       | 1 to 4     | 2            | 18      | 0     | 0.0  | 0      | n/a    |
-| Ember (fire)          | Meadow Hare (critter)       | 1.9          | 2.2       | 1 to 4     | 0            | 28      | 36    | 0.0  | 0      | ok     |
-| Ember (fire)          | Hedge Sparrow (critter)     | 1.8          | 2.3       | 1 to 4     | 0            | 15      | 39    | 0.0  | 0      | ok     |
-| Ember (fire)          | Moor Wisp (critter)         | 2.3          | 2.6       | 1 to 4     | 1            | 24      | 60    | 0.0  | 0      | ok     |
-| Ember (fire)          | Downs Ram (common)          | 6.6          | 7.1       | 4 to 8     | 2            | 35      | 89    | 0.0  | 0      | ok     |
-| Ember (fire)          | Grain Rat (critter)         | 1.3          | 1.5       | 1 to 4     | 0            | 13      | 30    | 0.0  | 0      | ok     |
-| Ember (fire)          | Fox (common)                | 4.1          | 4.7       | 4 to 8     | 1            | 25      | 63    | 0.0  | 0      | ok     |
-| Ember (fire)          | Strawman (common)           | 5.4          | 5.8       | 4 to 8     | 1            | 23      | 61    | 0.0  | 0      | ok     |
-| Ember (fire)          | Burrow Mole (common)        | 12.7         | 21.6      | 4 to 8     | 5            | 118     | 164   | 0.9  | 0      | listed |
-| Ember (fire)          | Thistle Wasp (critter)      | 2.5          | 2.7       | 1 to 4     | 0            | 25      | 60    | 0.0  | 0      | ok     |
-| Ember (fire)          | Barrow Bones (common)       | 6.1          | 6.6       | 4 to 8     | 1            | 41      | 79    | 0.0  | 0      | ok     |
-| Ember (fire)          | Reed Crab (common)          | 6.1          | 7.7       | 4 to 8     | 1            | 25      | 89    | 0.1  | 0      | ok     |
-| Ember (fire)          | Marsh Leech (common)        | 4.4          | 5.1       | 4 to 8     | 1            | 21      | 60    | 0.0  | 0      | ok     |
-| Ember (fire)          | Rubblet (common)            | 6.4          | 7.1       | 4 to 8     | 2            | 25      | 89    | 0.0  | 0      | ok     |
-| Ember (fire)          | Crag Hawk (common)          | 5.5          | 7.6       | 4 to 8     | 2            | 24      | 66    | 0.0  | 0      | ok     |
-| Ember (fire)          | Moorhound (common)          | 5.1          | 5.9       | 4 to 8     | 1            | 30      | 63    | 0.0  | 0      | ok     |
-| Ember (fire)          | Thornling Scout (common)    | 4.7          | 5.6       | 4 to 8     | 1            | 28      | 62    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Hollowhorn (miniboss)       | 45.1         | 47.9      | 60 to 90   | 23           | 330     | 418   | 3.5  | 0      | listed |
-| Ember (fire)          | Mossling (common)           | 5.2          | 5.3       | 4 to 8     | 1            | 49      | 61    | 0.0  | 0      | ok     |
-| Ember (fire)          | Spitbloom (common)          | 5.7          | 6.3       | 4 to 8     | 1            | 41      | 63    | 0.0  | 0      | ok     |
-| Ember (fire)          | Bramble Boar (common)       | 7.0          | 7.4       | 4 to 8     | 3            | 73      | 81    | 0.0  | 0      | ok     |
-| Ember (fire)          | Thornling (common)          | 7.9          | 8.6       | 4 to 8     | 6            | 59      | 92    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Fogcap (common)             | 7.4          | 10.1      | 4 to 8     | 3            | 89      | 86    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Cinderback Boar (common)    | 7.3          | 7.7       | 4 to 8     | 6            | 79      | 86    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Old Bramblehide (miniboss)  | 61.9         | 118.0     | 60 to 90   | 31           | 508     | 658   | 5.4  | 0      | n/a    |
-| Ember (fire)          | Moss Deer (common)          | 6.2          | 6.5       | 4 to 8     | 7            | 34      | 76    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Nutcache Squirrel (critter) | 2.8          | 2.9       | 1 to 4     | 1            | 26      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Willow Wisp (critter)       | 2.8          | 2.8       | 1 to 4     | 1            | 24      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Lantern Moth (critter)      | 2.6          | 2.8       | 1 to 4     | 1            | 26      | 59    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Barkback Beetle (common)    | 7.5          | 8.1       | 4 to 8     | 6            | 39      | 88    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Hollow Owl (common)         | 9.3          | 10.9      | 4 to 8     | 4            | 66      | 115   | 0.7  | 0      | n/a    |
-| Ember (fire)          | Root Weasel (common)        | 6.2          | 6.5       | 4 to 8     | 2            | 29      | 82    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Mire Toad (common)          | 8.8          | 9.8       | 4 to 8     | 2            | 58      | 104   | 0.1  | 0      | n/a    |
-| Ember (fire)          | Pale Crayfish (common)      | 7.5          | 9.7       | 4 to 8     | 3            | 39      | 91    | 0.1  | 0      | n/a    |
-| Ember (fire)          | Stumpwalker (common)        | 7.0          | 7.5       | 4 to 8     | 9            | 33      | 88    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Sporeling (critter)         | 2.7          | 3.2       | 1 to 4     | 0            | 31      | 56    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Fog Wolf (common)           | 7.6          | 8.3       | 4 to 8     | 5            | 49      | 92    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Briar Lynx (common)         | 6.6          | 7.1       | 4 to 8     | 3            | 21      | 89    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Gloom Spider (common)       | 8.2          | 8.9       | 4 to 8     | 8            | 46      | 101   | 0.1  | 0      | n/a    |
-| Ember (fire)          | Sinkfly (critter)           | 2.2          | 2.4       | 1 to 4     | 1            | 19      | 44    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Mireling (elite)            | 33.2         | 35.4      | 20 to 40   | 44           | 150     | 294   | 1.9  | 5      | n/a    |
-| Ember (fire)          | Driftgull (critter)         | 2.5          | 2.7       | 1 to 4     | 1            | 26      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Rootling (common)           | 13.9         | 25.9      | 4 to 8     | 14           | 131     | 170   | 1.1  | 0      | n/a    |
-| Ember (fire)          | Hush Bat (critter)          | 2.6          | 2.7       | 1 to 4     | 1            | 26      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Greymaw (miniboss)          | 67.7         | 69.7      | 60 to 90   | 48           | 434     | 601   | 6.0  | 2      | n/a    |
-| Ember (fire)          | the Mothwife (miniboss)     | 84.1         | 89.3      | 60 to 90   | 38           | 1140    | 726   | 6.3  | 0      | n/a    |
-| Ember (fire)          | Mother Gloom (miniboss)     | 64.7         | 66.1      | 60 to 90   | 34           | 606     | 590   | 5.9  | 0      | n/a    |
-| Ember (fire)          | the Canopy Talon (miniboss) | 73.1         | 77.3      | 60 to 90   | 16           | 660     | 654   | 5.3  | 1      | n/a    |
-| Ember (fire)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 61           | 1379    | 1529  | 10.2 | 4      | n/a    |
-| Ember (fire)          | Reef Eel (common)           | 8.2          | 8.9       | 4 to 8     | 6            | 23      | 89    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Jellyfloat (common)         | 6.6          | 7.2       | 4 to 8     | 1            | 28      | 89    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Reef Shark (elite)          | 27.3         | 28.1      | 20 to 40   | 6            | 23      | 267   | 1.6  | 0      | n/a    |
-| Ember (fire)          | Coilback (elite)            | 42.9         | 43.7      | 20 to 40   | 54           | 154     | 341   | 2.1  | 6      | n/a    |
-| Ember (fire)          | Sand Hopper (critter)       | 2.6          | 2.8       | 1 to 4     | 2            | 29      | 56    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Shore Otter (critter)       | 3.4          | 4.0       | 1 to 4     | 1            | 28      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Shellback Tortoise (common) | 7.9          | 8.6       | 4 to 8     | 3            | 23      | 92    | 0.1  | 0      | n/a    |
-| Ember (fire)          | Saltwisp (critter)          | 2.8          | 2.9       | 1 to 4     | 2            | 25      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Dune Jackal (common)        | 9.4          | 10.6      | 4 to 8     | 10           | 70      | 104   | 0.4  | 0      | n/a    |
-| Ember (fire)          | Saltcrab (common)           | 8.6          | 9.3       | 4 to 8     | 3            | 34      | 92    | 0.1  | 0      | n/a    |
-| Ember (fire)          | Brine Slug (common)         | 8.0          | 8.7       | 4 to 8     | 1            | 23      | 91    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Cliff Goat (common)         | 9.7          | 10.6      | 4 to 8     | 12           | 46      | 103   | 0.1  | 0      | n/a    |
-| Ember (fire)          | Gull Raider (critter)       | 3.2          | 3.8       | 1 to 4     | 1            | 25      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Wreck Rat (critter)         | 3.0          | 3.3       | 1 to 4     | 2            | 29      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Kelp Lurker (common)        | 9.3          | 10.9      | 4 to 8     | 3            | 43      | 103   | 0.1  | 0      | n/a    |
-| Ember (fire)          | Drowned Sailor (common)     | 8.7          | 9.7       | 4 to 8     | 8            | 53      | 104   | 0.1  | 0      | n/a    |
-| Ember (fire)          | Storm Petrel (critter)      | 3.2          | 3.2       | 1 to 4     | 1            | 28      | 60    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Barnacle Brute (common)     | 8.7          | 9.0       | 4 to 8     | 7            | 20      | 107   | 0.0  | 0      | n/a    |
-| Ember (fire)          | Razorbeak (common)          | 11.6         | 14.7      | 4 to 8     | 9            | 80      | 136   | 0.7  | 0      | n/a    |
-| Ember (fire)          | Slagback (elite)            | 40.1         | 41.0      | 20 to 40   | 29           | 251     | 341   | 2.7  | 4      | n/a    |
-| Ember (fire)          | Coral Crawler (common)      | 17.5         | 30.8      | 4 to 8     | 36           | 140     | 210   | 1.7  | 0      | n/a    |
-| Ember (fire)          | Cave Shrieker (common)      | 6.4          | 7.2       | 4 to 8     | 3            | 30      | 86    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Fog Wolf Pup (critter)      | 2.6          | 3.0       | 1 to 4     | 1            | 24      | 59    | 0.0  | 0      | n/a    |
-| Tide (water)          | Meadow Hare (critter)       | 2.1          | 2.7       | 1 to 4     | 1            | 23      | 35    | 0.0  | 0      | ok     |
-| Tide (water)          | Hedge Sparrow (critter)     | 2.1          | 2.3       | 1 to 4     | 0            | 21      | 26    | 0.0  | 0      | ok     |
-| Tide (water)          | Moor Wisp (critter)         | 3.1          | 3.4       | 1 to 4     | 1            | 24      | 36    | 0.0  | 0      | ok     |
-| Tide (water)          | Downs Ram (common)          | 8.2          | 9.1       | 4 to 8     | 3            | 58      | 70    | 0.0  | 0      | ok     |
-| Tide (water)          | Grain Rat (critter)         | 1.6          | 1.9       | 1 to 4     | 0            | 21      | 23    | 0.0  | 0      | ok     |
-| Tide (water)          | Fox (common)                | 4.7          | 5.9       | 4 to 8     | 1            | 31      | 47    | 0.0  | 0      | ok     |
-| Tide (water)          | Strawman (common)           | 6.6          | 7.5       | 4 to 8     | 2            | 51      | 68    | 0.0  | 0      | ok     |
-| Tide (water)          | Burrow Mole (common)        | 11.3         | 15.0      | 4 to 8     | 4            | 95      | 106   | 0.0  | 0      | listed |
-| Tide (water)          | Thistle Wasp (critter)      | 2.3          | 2.5       | 1 to 4     | 1            | 23      | 33    | 0.0  | 0      | ok     |
-| Tide (water)          | Barrow Bones (common)       | 6.9          | 8.2       | 4 to 8     | 4            | 49      | 65    | 0.0  | 0      | ok     |
-| Tide (water)          | Reed Crab (common)          | 8.3          | 9.5       | 4 to 8     | 2            | 50      | 77    | 0.0  | 0      | ok     |
-| Tide (water)          | Marsh Leech (common)        | 5.0          | 5.6       | 4 to 8     | 1            | 28      | 46    | 0.0  | 0      | ok     |
-| Tide (water)          | Rubblet (common)            | 7.5          | 8.3       | 4 to 8     | 2            | 43      | 72    | 0.0  | 0      | ok     |
-| Tide (water)          | Crag Hawk (common)          | 6.2          | 7.5       | 4 to 8     | 3            | 28      | 60    | 0.0  | 0      | ok     |
-| Tide (water)          | Moorhound (common)          | 6.1          | 7.7       | 4 to 8     | 5            | 49      | 58    | 0.0  | 0      | ok     |
-| Tide (water)          | Thornling Scout (common)    | 5.9          | 7.0       | 4 to 8     | 3            | 48      | 47    | 0.0  | 0      | n/a    |
-| Tide (water)          | Hollowhorn (miniboss)       | 53.5         | 55.9      | 60 to 90   | 44           | 539     | 401   | 3.3  | 1      | listed |
-| Tide (water)          | Mossling (common)           | 6.1          | 6.9       | 4 to 8     | 3            | 44      | 52    | 0.0  | 0      | ok     |
-| Tide (water)          | Spitbloom (common)          | 7.4          | 9.1       | 4 to 8     | 2            | 64      | 72    | 0.0  | 0      | ok     |
-| Tide (water)          | Bramble Boar (common)       | 8.4          | 9.1       | 4 to 8     | 5            | 109     | 62    | 0.0  | 0      | ok     |
-| Tide (water)          | Thornling (common)          | 10.0         | 10.9      | 4 to 8     | 9            | 85      | 82    | 0.0  | 0      | n/a    |
-| Tide (water)          | Fogcap (common)             | 9.0          | 9.9       | 4 to 8     | 7            | 99      | 72    | 0.0  | 0      | n/a    |
-| Tide (water)          | Cinderback Boar (common)    | 9.3          | 10.9      | 4 to 8     | 9            | 96      | 73    | 0.1  | 0      | n/a    |
-| Tide (water)          | Old Bramblehide (miniboss)  | 74.8         | 131.8     | 60 to 90   | 58           | 846     | 589   | 6.4  | 2      | n/a    |
-| Tide (water)          | Moss Deer (common)          | 7.2          | 7.9       | 4 to 8     | 4            | 75      | 69    | 0.0  | 0      | n/a    |
-| Tide (water)          | Nutcache Squirrel (critter) | 2.9          | 3.2       | 1 to 4     | 1            | 20      | 28    | 0.0  | 0      | n/a    |
-| Tide (water)          | Willow Wisp (critter)       | 4.3          | 4.7       | 1 to 4     | 2            | 49      | 39    | 0.0  | 0      | n/a    |
-| Tide (water)          | Lantern Moth (critter)      | 2.5          | 2.7       | 1 to 4     | 1            | 21      | 36    | 0.0  | 0      | n/a    |
-| Tide (water)          | Barkback Beetle (common)    | 9.3          | 10.2      | 4 to 8     | 4            | 66      | 80    | 0.0  | 0      | n/a    |
-| Tide (water)          | Hollow Owl (common)         | 12.2         | 15.0      | 4 to 8     | 4            | 99      | 110   | 0.0  | 0      | n/a    |
-| Tide (water)          | Root Weasel (common)        | 6.9          | 8.4       | 4 to 8     | 7            | 36      | 60    | 0.0  | 0      | n/a    |
-| Tide (water)          | Mire Toad (common)          | 10.5         | 11.6      | 4 to 8     | 3            | 76      | 84    | 0.0  | 0      | n/a    |
-| Tide (water)          | Pale Crayfish (common)      | 10.0         | 11.7      | 4 to 8     | 6            | 68      | 87    | 0.0  | 0      | n/a    |
-| Tide (water)          | Stumpwalker (common)        | 8.7          | 9.4       | 4 to 8     | 4            | 65      | 82    | 0.0  | 0      | n/a    |
-| Tide (water)          | Sporeling (critter)         | 2.9          | 3.0       | 1 to 4     | 1            | 25      | 37    | 0.0  | 0      | n/a    |
-| Tide (water)          | Fog Wolf (common)           | 9.0          | 10.2      | 4 to 8     | 14           | 74      | 75    | 0.1  | 0      | n/a    |
-| Tide (water)          | Briar Lynx (common)         | 8.5          | 11.0      | 4 to 8     | 10           | 49      | 70    | 0.1  | 0      | n/a    |
-| Tide (water)          | Gloom Spider (common)       | 9.6          | 10.7      | 4 to 8     | 12           | 73      | 80    | 0.0  | 0      | n/a    |
-| Tide (water)          | Sinkfly (critter)           | 2.5          | 2.9       | 1 to 4     | 1            | 23      | 36    | 0.0  | 0      | n/a    |
-| Tide (water)          | Mireling (elite)            | 41.5         | 44.0      | 20 to 40   | 55           | 270     | 261   | 0.9  | 7      | n/a    |
-| Tide (water)          | Driftgull (critter)         | 2.5          | 2.7       | 1 to 4     | 1            | 20      | 36    | 0.0  | 0      | n/a    |
-| Tide (water)          | Rootling (common)           | 14.9         | 17.7      | 4 to 8     | 7            | 128     | 132   | 0.1  | 0      | n/a    |
-| Tide (water)          | Hush Bat (critter)          | 2.6          | 3.1       | 1 to 4     | 1            | 23      | 37    | 0.0  | 0      | n/a    |
-| Tide (water)          | Greymaw (miniboss)          | 80.4         | 145.6     | 60 to 90   | 73           | 993     | 698   | 7.5  | 8      | n/a    |
-| Tide (water)          | the Mothwife (miniboss)     | 97.2         | 101.2     | 60 to 90   | 41           | 1376    | 711   | 6.2  | 0      | n/a    |
-| Tide (water)          | Mother Gloom (miniboss)     | 73.9         | 76.6      | 60 to 90   | 18           | 740     | 506   | 2.3  | 0      | n/a    |
-| Tide (water)          | the Canopy Talon (miniboss) | 86.4         | 89.9      | 60 to 90   | 23           | 963     | 604   | 3.0  | 0      | n/a    |
-| Tide (water)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 77           | 1441    | 1193  | 10.8 | 7      | n/a    |
-| Tide (water)          | Reef Eel (common)           | 9.7          | 10.8      | 4 to 8     | 3            | 25      | 81    | 0.0  | 0      | n/a    |
-| Tide (water)          | Jellyfloat (common)         | 8.6          | 9.1       | 4 to 8     | 4            | 26      | 71    | 0.0  | 0      | n/a    |
-| Tide (water)          | Reef Shark (elite)          | 32.0         | 32.6      | 20 to 40   | 8            | 54      | 248   | 0.0  | 0      | n/a    |
-| Tide (water)          | Coilback (elite)            | 49.6         | 51.1      | 20 to 40   | 69           | 223     | 272   | 0.6  | 9      | n/a    |
-| Tide (water)          | Sand Hopper (critter)       | 2.4          | 2.8       | 1 to 4     | 3            | 21      | 36    | 0.0  | 0      | n/a    |
-| Tide (water)          | Shore Otter (critter)       | 3.9          | 4.7       | 1 to 4     | 2            | 23      | 37    | 0.0  | 0      | n/a    |
-| Tide (water)          | Shellback Tortoise (common) | 9.8          | 11.2      | 4 to 8     | 6            | 48      | 84    | 0.0  | 0      | n/a    |
-| Tide (water)          | Saltwisp (critter)          | 4.4          | 5.5       | 1 to 4     | 2            | 48      | 43    | 0.0  | 0      | n/a    |
-| Tide (water)          | Dune Jackal (common)        | 11.9         | 13.5      | 4 to 8     | 20           | 123     | 106   | 0.1  | 0      | n/a    |
-| Tide (water)          | Saltcrab (common)           | 10.9         | 12.8      | 4 to 8     | 10           | 61      | 91    | 0.1  | 0      | n/a    |
-| Tide (water)          | Brine Slug (common)         | 10.3         | 11.1      | 4 to 8     | 4            | 54      | 79    | 0.0  | 0      | n/a    |
-| Tide (water)          | Cliff Goat (common)         | 12.4         | 14.0      | 4 to 8     | 17           | 109     | 109   | 0.2  | 0      | n/a    |
-| Tide (water)          | Gull Raider (critter)       | 4.5          | 5.1       | 1 to 4     | 2            | 44      | 46    | 0.0  | 0      | n/a    |
-| Tide (water)          | Wreck Rat (critter)         | 3.4          | 3.9       | 1 to 4     | 3            | 23      | 37    | 0.0  | 0      | n/a    |
-| Tide (water)          | Kelp Lurker (common)        | 11.7         | 13.6      | 4 to 8     | 4            | 69      | 91    | 0.0  | 0      | n/a    |
-| Tide (water)          | Drowned Sailor (common)     | 10.8         | 11.2      | 4 to 8     | 13           | 65      | 85    | 0.1  | 0      | n/a    |
-| Tide (water)          | Storm Petrel (critter)      | 3.3          | 3.7       | 1 to 4     | 2            | 25      | 37    | 0.0  | 0      | n/a    |
-| Tide (water)          | Barnacle Brute (common)     | 11.4         | 12.6      | 4 to 8     | 7            | 58      | 91    | 0.0  | 0      | n/a    |
-| Tide (water)          | Razorbeak (common)          | 14.9         | 17.2      | 4 to 8     | 15           | 111     | 116   | 0.1  | 0      | n/a    |
-| Tide (water)          | Slagback (elite)            | 49.5         | 51.3      | 20 to 40   | 42           | 468     | 313   | 1.5  | 4      | n/a    |
-| Tide (water)          | Coral Crawler (common)      | 19.7         | 25.0      | 4 to 8     | 14           | 166     | 169   | 0.1  | 0      | n/a    |
-| Tide (water)          | Cave Shrieker (common)      | 9.3          | 10.9      | 4 to 8     | 5            | 64      | 78    | 0.0  | 0      | n/a    |
-| Tide (water)          | Fog Wolf Pup (critter)      | 3.0          | 3.4       | 1 to 4     | 1            | 25      | 37    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Meadow Hare (critter)       | 1.9          | 2.2       | 1 to 4     | 0            | 28      | 47    | 0.0  | 0      | ok     |
+| Ember (fire)          | Hedge Sparrow (critter)     | 1.8          | 2.3       | 1 to 4     | 0            | 15      | 47    | 0.0  | 0      | ok     |
+| Ember (fire)          | Moor Wisp (critter)         | 2.3          | 2.6       | 1 to 4     | 1            | 24      | 73    | 0.0  | 0      | ok     |
+| Ember (fire)          | Downs Ram (common)          | 6.6          | 7.1       | 4 to 8     | 2            | 35      | 125   | 0.4  | 0      | ok     |
+| Ember (fire)          | Grain Rat (critter)         | 1.3          | 1.5       | 1 to 4     | 0            | 13      | 35    | 0.0  | 0      | ok     |
+| Ember (fire)          | Fox (common)                | 4.1          | 4.7       | 4 to 8     | 1            | 25      | 87    | 0.1  | 0      | ok     |
+| Ember (fire)          | Strawman (common)           | 5.4          | 5.8       | 4 to 8     | 1            | 23      | 95    | 0.0  | 0      | ok     |
+| Ember (fire)          | Burrow Mole (common)        | 13.3         | 21.6      | 4 to 8     | 5            | 120     | 248   | 2.9  | 0      | listed |
+| Ember (fire)          | Thistle Wasp (critter)      | 2.5          | 2.7       | 1 to 4     | 0            | 25      | 74    | 0.0  | 0      | ok     |
+| Ember (fire)          | Barrow Bones (common)       | 6.1          | 6.6       | 4 to 8     | 1            | 41      | 115   | 0.1  | 0      | ok     |
+| Ember (fire)          | Reed Crab (common)          | 6.1          | 7.7       | 4 to 8     | 1            | 25      | 125   | 0.1  | 0      | ok     |
+| Ember (fire)          | Marsh Leech (common)        | 4.4          | 5.1       | 4 to 8     | 1            | 21      | 89    | 0.0  | 0      | ok     |
+| Ember (fire)          | Rubblet (common)            | 6.4          | 7.1       | 4 to 8     | 2            | 25      | 124   | 0.2  | 0      | ok     |
+| Ember (fire)          | Crag Hawk (common)          | 5.5          | 7.6       | 4 to 8     | 2            | 24      | 102   | 0.3  | 0      | ok     |
+| Ember (fire)          | Moorhound (common)          | 5.1          | 5.9       | 4 to 8     | 1            | 30      | 94    | 0.1  | 0      | ok     |
+| Ember (fire)          | Thornling Scout (common)    | 4.7          | 5.6       | 4 to 8     | 1            | 28      | 91    | 0.1  | 0      | n/a    |
+| Ember (fire)          | Hollowhorn (miniboss)       | 56.5         | 62.0      | 60 to 90   | 31           | 415     | 617   | 6.5  | 0      | listed |
+| Ember (fire)          | Mossling (common)           | 5.2          | 5.3       | 4 to 8     | 1            | 49      | 90    | 0.1  | 0      | ok     |
+| Ember (fire)          | Spitbloom (common)          | 5.7          | 6.3       | 4 to 8     | 1            | 41      | 97    | 0.0  | 0      | ok     |
+| Ember (fire)          | Bramble Boar (common)       | 7.0          | 7.4       | 4 to 8     | 3            | 73      | 119   | 0.6  | 0      | ok     |
+| Ember (fire)          | Thornling (common)          | 8.0          | 8.6       | 4 to 8     | 6            | 59      | 140   | 0.9  | 0      | n/a    |
+| Ember (fire)          | Fogcap (common)             | 7.4          | 10.4      | 4 to 8     | 3            | 89      | 131   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Cinderback Boar (common)    | 7.3          | 7.7       | 4 to 8     | 6            | 79      | 126   | 0.9  | 0      | n/a    |
+| Ember (fire)          | Old Bramblehide (miniboss)  | 85.1         | 158.6     | 60 to 90   | 42           | 828     | 932   | 7.8  | 2      | n/a    |
+| Ember (fire)          | Moss Deer (common)          | 6.2          | 6.5       | 4 to 8     | 7            | 34      | 114   | 0.1  | 0      | n/a    |
+| Ember (fire)          | Nutcache Squirrel (critter) | 2.8          | 2.9       | 1 to 4     | 1            | 26      | 74    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Willow Wisp (critter)       | 2.8          | 2.8       | 1 to 4     | 1            | 24      | 73    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Lantern Moth (critter)      | 2.6          | 2.8       | 1 to 4     | 1            | 26      | 72    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Barkback Beetle (common)    | 7.5          | 8.1       | 4 to 8     | 6            | 39      | 131   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Hollow Owl (common)         | 9.2          | 10.9      | 4 to 8     | 4            | 64      | 171   | 1.4  | 0      | n/a    |
+| Ember (fire)          | Root Weasel (common)        | 6.2          | 6.5       | 4 to 8     | 2            | 29      | 122   | 0.3  | 0      | n/a    |
+| Ember (fire)          | Mire Toad (common)          | 8.8          | 9.8       | 4 to 8     | 2            | 59      | 161   | 1.1  | 0      | n/a    |
+| Ember (fire)          | Pale Crayfish (common)      | 8.0          | 9.7       | 4 to 8     | 3            | 39      | 138   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Stumpwalker (common)        | 7.0          | 7.5       | 4 to 8     | 9            | 33      | 124   | 0.7  | 0      | n/a    |
+| Ember (fire)          | Sporeling (critter)         | 2.7          | 3.2       | 1 to 4     | 0            | 31      | 69    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Fog Wolf (common)           | 7.6          | 8.3       | 4 to 8     | 5            | 49      | 139   | 1.0  | 0      | n/a    |
+| Ember (fire)          | Briar Lynx (common)         | 6.6          | 7.1       | 4 to 8     | 3            | 21      | 130   | 0.1  | 0      | n/a    |
+| Ember (fire)          | Gloom Spider (common)       | 8.2          | 8.9       | 4 to 8     | 8            | 46      | 149   | 0.9  | 0      | n/a    |
+| Ember (fire)          | Sinkfly (critter)           | 2.2          | 2.4       | 1 to 4     | 1            | 19      | 55    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Mireling (elite)            | 38.2         | 41.9      | 20 to 40   | 44           | 168     | 475   | 5.7  | 5      | n/a    |
+| Ember (fire)          | Driftgull (critter)         | 2.5          | 2.7       | 1 to 4     | 1            | 26      | 74    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Rootling (common)           | 13.2         | 26.0      | 4 to 8     | 14           | 123     | 242   | 2.9  | 0      | n/a    |
+| Ember (fire)          | Hush Bat (critter)          | 2.6          | 2.7       | 1 to 4     | 1            | 26      | 73    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Greymaw (miniboss)          | 98.2         | 109.0     | 60 to 90   | 63           | 656     | 862   | 7.7  | 3      | n/a    |
+| Ember (fire)          | the Mothwife (miniboss)     | 127.1        | 133.2     | 60 to 90   | 52           | 1725    | 961   | 9.1  | 1      | n/a    |
+| Ember (fire)          | Mother Gloom (miniboss)     | 92.4         | 96.5      | 60 to 90   | 43           | 860     | 812   | 6.8  | 1      | n/a    |
+| Ember (fire)          | the Canopy Talon (miniboss) | 107.5        | 112.4     | 60 to 90   | 33           | 973     | 910   | 6.7  | 0      | n/a    |
+| Ember (fire)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 62           | 1260    | 1425  | 8.4  | 6      | n/a    |
+| Ember (fire)          | Reef Eel (common)           | 8.2          | 10.3      | 4 to 8     | 6            | 23      | 140   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Jellyfloat (common)         | 6.6          | 7.2       | 4 to 8     | 1            | 28      | 129   | 0.2  | 0      | n/a    |
+| Ember (fire)          | Reef Shark (elite)          | 29.6         | 31.6      | 20 to 40   | 6            | 23      | 408   | 4.5  | 0      | n/a    |
+| Ember (fire)          | Coilback (elite)            | 52.7         | 53.6      | 20 to 40   | 56           | 173     | 543   | 5.5  | 7      | n/a    |
+| Ember (fire)          | Sand Hopper (critter)       | 2.6          | 2.8       | 1 to 4     | 2            | 29      | 70    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Shore Otter (critter)       | 3.4          | 4.0       | 1 to 4     | 1            | 28      | 79    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Shellback Tortoise (common) | 8.0          | 8.6       | 4 to 8     | 3            | 23      | 139   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Saltwisp (critter)          | 2.8          | 2.9       | 1 to 4     | 2            | 25      | 73    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Dune Jackal (common)        | 9.6          | 10.9      | 4 to 8     | 10           | 71      | 163   | 1.4  | 0      | n/a    |
+| Ember (fire)          | Saltcrab (common)           | 8.6          | 9.3       | 4 to 8     | 3            | 34      | 144   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Brine Slug (common)         | 8.0          | 8.7       | 4 to 8     | 1            | 23      | 142   | 1.0  | 0      | n/a    |
+| Ember (fire)          | Cliff Goat (common)         | 10.3         | 11.4      | 4 to 8     | 12           | 48      | 163   | 1.4  | 0      | n/a    |
+| Ember (fire)          | Gull Raider (critter)       | 3.2          | 3.8       | 1 to 4     | 1            | 25      | 78    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Wreck Rat (critter)         | 3.0          | 3.3       | 1 to 4     | 2            | 29      | 76    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Kelp Lurker (common)        | 9.3          | 10.9      | 4 to 8     | 3            | 43      | 163   | 1.2  | 0      | n/a    |
+| Ember (fire)          | Drowned Sailor (common)     | 8.8          | 10.1      | 4 to 8     | 8            | 54      | 160   | 0.9  | 0      | n/a    |
+| Ember (fire)          | Storm Petrel (critter)      | 3.2          | 3.2       | 1 to 4     | 1            | 28      | 76    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Barnacle Brute (common)     | 8.7          | 9.6       | 4 to 8     | 7            | 20      | 161   | 0.8  | 0      | n/a    |
+| Ember (fire)          | Razorbeak (common)          | 11.7         | 14.7      | 4 to 8     | 9            | 80      | 214   | 2.1  | 0      | n/a    |
+| Ember (fire)          | Slagback (elite)            | 44.8         | 48.3      | 20 to 40   | 27           | 271     | 536   | 6.2  | 2      | n/a    |
+| Ember (fire)          | Coral Crawler (common)      | 17.3         | 23.6      | 4 to 8     | 40           | 123     | 292   | 3.7  | 0      | n/a    |
+| Ember (fire)          | Cave Shrieker (common)      | 6.4          | 7.2       | 4 to 8     | 3            | 30      | 122   | 0.3  | 0      | n/a    |
+| Ember (fire)          | Fog Wolf Pup (critter)      | 2.6          | 3.0       | 1 to 4     | 1            | 24      | 72    | 0.0  | 0      | n/a    |
+| Tide (water)          | Meadow Hare (critter)       | 2.1          | 2.7       | 1 to 4     | 1            | 23      | 46    | 0.0  | 0      | ok     |
+| Tide (water)          | Hedge Sparrow (critter)     | 2.1          | 2.3       | 1 to 4     | 0            | 21      | 35    | 0.0  | 0      | ok     |
+| Tide (water)          | Moor Wisp (critter)         | 3.1          | 3.4       | 1 to 4     | 1            | 24      | 51    | 0.0  | 0      | ok     |
+| Tide (water)          | Downs Ram (common)          | 8.3          | 9.2       | 4 to 8     | 3            | 58      | 113   | 0.0  | 0      | ok     |
+| Tide (water)          | Grain Rat (critter)         | 1.6          | 1.9       | 1 to 4     | 0            | 21      | 29    | 0.0  | 0      | ok     |
+| Tide (water)          | Fox (common)                | 4.7          | 5.9       | 4 to 8     | 1            | 31      | 75    | 0.0  | 0      | ok     |
+| Tide (water)          | Strawman (common)           | 6.6          | 7.8       | 4 to 8     | 2            | 51      | 102   | 0.1  | 0      | ok     |
+| Tide (water)          | Burrow Mole (common)        | 11.3         | 15.5      | 4 to 8     | 4            | 98      | 173   | 1.2  | 0      | listed |
+| Tide (water)          | Thistle Wasp (critter)      | 2.3          | 2.5       | 1 to 4     | 1            | 23      | 46    | 0.0  | 0      | ok     |
+| Tide (water)          | Barrow Bones (common)       | 7.0          | 8.2       | 4 to 8     | 4            | 49      | 103   | 0.1  | 0      | ok     |
+| Tide (water)          | Reed Crab (common)          | 8.5          | 10.0      | 4 to 8     | 2            | 53      | 124   | 0.4  | 0      | ok     |
+| Tide (water)          | Marsh Leech (common)        | 5.0          | 5.6       | 4 to 8     | 1            | 28      | 73    | 0.0  | 0      | ok     |
+| Tide (water)          | Rubblet (common)            | 7.6          | 8.5       | 4 to 8     | 2            | 43      | 113   | 0.1  | 0      | ok     |
+| Tide (water)          | Crag Hawk (common)          | 6.2          | 7.5       | 4 to 8     | 3            | 28      | 96    | 0.1  | 0      | ok     |
+| Tide (water)          | Moorhound (common)          | 6.1          | 7.7       | 4 to 8     | 5            | 49      | 91    | 0.0  | 0      | ok     |
+| Tide (water)          | Thornling Scout (common)    | 5.9          | 7.0       | 4 to 8     | 3            | 48      | 79    | 0.0  | 0      | n/a    |
+| Tide (water)          | Hollowhorn (miniboss)       | 64.8         | 145.9     | 60 to 90   | 43           | 684     | 676   | 6.8  | 0      | ok     |
+| Tide (water)          | Mossling (common)           | 6.1          | 6.9       | 4 to 8     | 3            | 44      | 83    | 0.0  | 0      | ok     |
+| Tide (water)          | Spitbloom (common)          | 7.4          | 9.8       | 4 to 8     | 2            | 68      | 112   | 0.2  | 0      | ok     |
+| Tide (water)          | Bramble Boar (common)       | 8.4          | 9.5       | 4 to 8     | 5            | 109     | 103   | 0.1  | 0      | ok     |
+| Tide (water)          | Thornling (common)          | 10.4         | 11.4      | 4 to 8     | 9            | 85      | 137   | 0.4  | 0      | n/a    |
+| Tide (water)          | Fogcap (common)             | 9.1          | 10.2      | 4 to 8     | 7            | 103     | 122   | 0.5  | 0      | n/a    |
+| Tide (water)          | Cinderback Boar (common)    | 9.7          | 10.9      | 4 to 8     | 9            | 98      | 120   | 0.3  | 0      | n/a    |
+| Tide (water)          | Old Bramblehide (miniboss)  | 106.7        | 195.5     | 60 to 90   | 67           | 1555    | 1034  | 10.2 | 5      | n/a    |
+| Tide (water)          | Moss Deer (common)          | 7.4          | 8.5       | 4 to 8     | 4            | 75      | 108   | 0.0  | 0      | n/a    |
+| Tide (water)          | Nutcache Squirrel (critter) | 2.9          | 3.2       | 1 to 4     | 1            | 20      | 43    | 0.0  | 0      | n/a    |
+| Tide (water)          | Willow Wisp (critter)       | 4.3          | 4.7       | 1 to 4     | 2            | 49      | 60    | 0.0  | 0      | n/a    |
+| Tide (water)          | Lantern Moth (critter)      | 2.5          | 2.7       | 1 to 4     | 1            | 21      | 49    | 0.0  | 0      | n/a    |
+| Tide (water)          | Barkback Beetle (common)    | 9.4          | 10.6      | 4 to 8     | 4            | 66      | 133   | 0.3  | 0      | n/a    |
+| Tide (water)          | Hollow Owl (common)         | 12.4         | 15.6      | 4 to 8     | 4            | 100     | 181   | 1.5  | 0      | n/a    |
+| Tide (water)          | Root Weasel (common)        | 6.9          | 8.6       | 4 to 8     | 7            | 36      | 99    | 0.0  | 0      | n/a    |
+| Tide (water)          | Mire Toad (common)          | 10.7         | 12.0      | 4 to 8     | 3            | 78      | 143   | 0.6  | 0      | n/a    |
+| Tide (water)          | Pale Crayfish (common)      | 10.4         | 12.2      | 4 to 8     | 6            | 70      | 145   | 0.7  | 0      | n/a    |
+| Tide (water)          | Stumpwalker (common)        | 9.1          | 9.6       | 4 to 8     | 4            | 69      | 128   | 0.6  | 0      | n/a    |
+| Tide (water)          | Sporeling (critter)         | 2.9          | 3.0       | 1 to 4     | 1            | 25      | 51    | 0.0  | 0      | n/a    |
+| Tide (water)          | Fog Wolf (common)           | 9.2          | 10.5      | 4 to 8     | 14           | 74      | 125   | 0.1  | 0      | n/a    |
+| Tide (water)          | Briar Lynx (common)         | 8.5          | 11.4      | 4 to 8     | 10           | 53      | 120   | 0.4  | 0      | n/a    |
+| Tide (water)          | Gloom Spider (common)       | 10.1         | 11.5      | 4 to 8     | 12           | 74      | 134   | 0.3  | 0      | n/a    |
+| Tide (water)          | Sinkfly (critter)           | 2.5          | 2.9       | 1 to 4     | 1            | 23      | 48    | 0.0  | 0      | n/a    |
+| Tide (water)          | Mireling (elite)            | 43.9         | 50.7      | 20 to 40   | 53           | 291     | 465   | 5.6  | 6      | n/a    |
+| Tide (water)          | Driftgull (critter)         | 2.5          | 2.7       | 1 to 4     | 1            | 20      | 49    | 0.0  | 0      | n/a    |
+| Tide (water)          | Rootling (common)           | 15.1         | 19.3      | 4 to 8     | 9            | 139     | 217   | 2.0  | 0      | n/a    |
+| Tide (water)          | Hush Bat (critter)          | 2.6          | 3.1       | 1 to 4     | 1            | 23      | 51    | 0.0  | 0      | n/a    |
+| Tide (water)          | Greymaw (miniboss)          | 108.1        | 114.7     | 60 to 90   | 75           | 1053    | 901   | 9.8  | 8      | n/a    |
+| Tide (water)          | the Mothwife (miniboss)     | 151.8        | 159.0     | 60 to 90   | 58           | 2049    | 994   | 8.0  | 3      | n/a    |
+| Tide (water)          | Mother Gloom (miniboss)     | 100.2        | 107.0     | 60 to 90   | 32           | 991     | 818   | 6.8  | 0      | n/a    |
+| Tide (water)          | the Canopy Talon (miniboss) | 123.8        | 134.8     | 60 to 90   | 34           | 1368    | 989   | 7.0  | 1      | n/a    |
+| Tide (water)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 69           | 1572    | 1357  | 11.3 | 5      | n/a    |
+| Tide (water)          | Reef Eel (common)           | 10.6         | 11.2      | 4 to 8     | 3            | 25      | 139   | 0.3  | 0      | n/a    |
+| Tide (water)          | Jellyfloat (common)         | 8.6          | 9.1       | 4 to 8     | 4            | 26      | 119   | 0.0  | 0      | n/a    |
+| Tide (water)          | Reef Shark (elite)          | 32.5         | 32.9      | 20 to 40   | 8            | 55      | 436   | 4.8  | 0      | n/a    |
+| Tide (water)          | Coilback (elite)            | 57.5         | 59.5      | 20 to 40   | 76           | 241     | 477   | 4.8  | 11     | n/a    |
+| Tide (water)          | Sand Hopper (critter)       | 2.4          | 2.8       | 1 to 4     | 3            | 21      | 48    | 0.0  | 0      | n/a    |
+| Tide (water)          | Shore Otter (critter)       | 3.9          | 4.7       | 1 to 4     | 2            | 23      | 58    | 0.0  | 0      | n/a    |
+| Tide (water)          | Shellback Tortoise (common) | 10.4         | 12.2      | 4 to 8     | 6            | 48      | 140   | 0.6  | 0      | n/a    |
+| Tide (water)          | Saltwisp (critter)          | 4.4          | 5.5       | 1 to 4     | 2            | 48      | 66    | 0.0  | 0      | n/a    |
+| Tide (water)          | Dune Jackal (common)        | 12.3         | 13.2      | 4 to 8     | 19           | 121     | 165   | 1.1  | 0      | n/a    |
+| Tide (water)          | Saltcrab (common)           | 11.4         | 13.3      | 4 to 8     | 12           | 63      | 151   | 0.9  | 0      | n/a    |
+| Tide (water)          | Brine Slug (common)         | 11.0         | 11.4      | 4 to 8     | 4            | 54      | 140   | 0.6  | 0      | n/a    |
+| Tide (water)          | Cliff Goat (common)         | 13.0         | 14.5      | 4 to 8     | 17           | 109     | 176   | 1.3  | 0      | n/a    |
+| Tide (water)          | Gull Raider (critter)       | 4.5          | 5.1       | 1 to 4     | 2            | 44      | 68    | 0.0  | 0      | n/a    |
+| Tide (water)          | Wreck Rat (critter)         | 3.4          | 3.9       | 1 to 4     | 3            | 23      | 56    | 0.0  | 0      | n/a    |
+| Tide (water)          | Kelp Lurker (common)        | 12.1         | 14.1      | 4 to 8     | 4            | 70      | 163   | 1.1  | 0      | n/a    |
+| Tide (water)          | Drowned Sailor (common)     | 11.0         | 11.6      | 4 to 8     | 13           | 71      | 145   | 0.8  | 0      | n/a    |
+| Tide (water)          | Storm Petrel (critter)      | 3.3          | 3.7       | 1 to 4     | 2            | 25      | 55    | 0.0  | 0      | n/a    |
+| Tide (water)          | Barnacle Brute (common)     | 11.4         | 13.1      | 4 to 8     | 7            | 59      | 155   | 0.9  | 0      | n/a    |
+| Tide (water)          | Razorbeak (common)          | 14.9         | 18.5      | 4 to 8     | 15           | 114     | 201   | 1.8  | 0      | n/a    |
+| Tide (water)          | Slagback (elite)            | 56.0         | 61.3      | 20 to 40   | 44           | 543     | 567   | 6.7  | 5      | n/a    |
+| Tide (water)          | Coral Crawler (common)      | 20.8         | 25.6      | 4 to 8     | 14           | 170     | 279   | 2.9  | 0      | n/a    |
+| Tide (water)          | Cave Shrieker (common)      | 9.5          | 11.4      | 4 to 8     | 5            | 65      | 128   | 0.3  | 0      | n/a    |
+| Tide (water)          | Fog Wolf Pup (critter)      | 3.0          | 3.4       | 1 to 4     | 1            | 25      | 52    | 0.0  | 0      | n/a    |
 | Stone (earth)         | Meadow Hare (critter)       | 1.5          | 1.9       | 1 to 4     | 0            | 3       | 35    | 0.0  | 0      | ok     |
 | Stone (earth)         | Hedge Sparrow (critter)     | 0.9          | 1.3       | 1 to 4     | 0            | 3       | 35    | 0.0  | 0      | ok     |
 | Stone (earth)         | Moor Wisp (critter)         | 1.5          | 1.5       | 1 to 4     | 0            | 0       | 35    | 0.0  | 0      | ok     |
@@ -942,148 +942,148 @@ Made by `npm run fight-sim` (POW-M3-12). Do not edit by hand. Headless fights on
 | Unarmed (cloth wraps) | Coral Crawler (common)      | 5.6          | 7.2       | 4 to 8     | 4            | 60      | 0     | 0.0  | 0      | ok     |
 | Unarmed (cloth wraps) | Cave Shrieker (common)      | 3.9          | 5.2       | 4 to 8     | 1            | 34      | 0     | 0.0  | 0      | ok     |
 | Unarmed (cloth wraps) | Fog Wolf Pup (critter)      | 2.0          | 2.1       | 1 to 4     | 0            | 19      | 0     | 0.0  | 0      | ok     |
-| Ember (fire)          | Meadow Hare (critter)       | 1.6          | 1.7       | 1 to 4     | 1            | 15      | 45    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Hedge Sparrow (critter)     | 2.3          | 2.5       | 1 to 4     | 0            | 21      | 54    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Moor Wisp (critter)         | 2.3          | 2.5       | 1 to 4     | 1            | 26      | 55    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Downs Ram (common)          | 5.0          | 5.2       | 4 to 8     | 2            | 40      | 83    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Grain Rat (critter)         | 1.6          | 1.8       | 1 to 4     | 0            | 21      | 45    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Fox (common)                | 3.2          | 3.4       | 4 to 8     | 1            | 25      | 74    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Strawman (common)           | 3.6          | 3.8       | 4 to 8     | 1            | 21      | 74    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Burrow Mole (common)        | 7.8          | 11.7      | 4 to 8     | 3            | 75      | 161   | 0.6  | 0      | n/a    |
-| Ember (fire)          | Thistle Wasp (critter)      | 2.2          | 2.5       | 1 to 4     | 1            | 21      | 50    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Barrow Bones (common)       | 3.9          | 4.5       | 4 to 8     | 1            | 26      | 79    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Reed Crab (common)          | 3.9          | 4.9       | 4 to 8     | 1            | 23      | 77    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Marsh Leech (common)        | 3.1          | 3.4       | 4 to 8     | 1            | 23      | 76    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Rubblet (common)            | 4.0          | 4.3       | 4 to 8     | 2            | 21      | 76    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Crag Hawk (common)          | 3.9          | 4.6       | 4 to 8     | 1            | 21      | 74    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Moorhound (common)          | 4.1          | 4.5       | 4 to 8     | 2            | 41      | 79    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Thornling Scout (common)    | 3.2          | 3.4       | 4 to 8     | 1            | 24      | 75    | 0.0  | 0      | listed |
-| Ember (fire)          | Hollowhorn (miniboss)       | 29.2         | 31.7      | 60 to 90   | 24           | 280     | 385   | 1.9  | 0      | n/a    |
-| Ember (fire)          | Mossling (common)           | 3.1          | 4.1       | 4 to 8     | 1            | 26      | 73    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Spitbloom (common)          | 4.6          | 5.3       | 4 to 8     | 1            | 55      | 83    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Bramble Boar (common)       | 4.2          | 4.4       | 4 to 8     | 1            | 55      | 76    | 0.0  | 0      | n/a    |
-| Ember (fire)          | Thornling (common)          | 5.2          | 6.1       | 4 to 8     | 4            | 54      | 101   | 0.0  | 0      | ok     |
-| Ember (fire)          | Fogcap (common)             | 5.8          | 6.3       | 4 to 8     | 3            | 84      | 89    | 0.0  | 0      | ok     |
-| Ember (fire)          | Cinderback Boar (common)    | 5.0          | 6.2       | 4 to 8     | 1            | 65      | 81    | 0.0  | 0      | ok     |
-| Ember (fire)          | Old Bramblehide (miniboss)  | 40.1         | 41.7      | 60 to 90   | 30           | 425     | 502   | 3.1  | 0      | listed |
-| Ember (fire)          | Moss Deer (common)          | 4.2          | 4.6       | 4 to 8     | 3            | 43      | 76    | 0.0  | 0      | ok     |
-| Ember (fire)          | Nutcache Squirrel (critter) | 2.4          | 2.6       | 1 to 4     | 1            | 15      | 52    | 0.0  | 0      | ok     |
-| Ember (fire)          | Willow Wisp (critter)       | 2.3          | 2.5       | 1 to 4     | 1            | 26      | 55    | 0.0  | 0      | ok     |
-| Ember (fire)          | Lantern Moth (critter)      | 2.1          | 2.5       | 1 to 4     | 1            | 16      | 54    | 0.0  | 0      | ok     |
-| Ember (fire)          | Barkback Beetle (common)    | 5.2          | 5.9       | 4 to 8     | 5            | 39      | 93    | 0.0  | 0      | ok     |
-| Ember (fire)          | Hollow Owl (common)         | 5.5          | 7.1       | 4 to 8     | 2            | 44      | 107   | 0.1  | 0      | ok     |
-| Ember (fire)          | Root Weasel (common)        | 3.9          | 4.4       | 4 to 8     | 4            | 24      | 75    | 0.0  | 0      | ok     |
-| Ember (fire)          | Mire Toad (common)          | 5.9          | 6.7       | 4 to 8     | 2            | 46      | 121   | 0.0  | 0      | ok     |
-| Ember (fire)          | Pale Crayfish (common)      | 5.0          | 6.3       | 4 to 8     | 3            | 35      | 100   | 0.0  | 0      | ok     |
-| Ember (fire)          | Stumpwalker (common)        | 4.7          | 4.8       | 4 to 8     | 4            | 20      | 89    | 0.0  | 0      | ok     |
-| Ember (fire)          | Sporeling (critter)         | 2.3          | 2.6       | 1 to 4     | 1            | 26      | 63    | 0.0  | 0      | ok     |
-| Ember (fire)          | Fog Wolf (common)           | 4.9          | 5.7       | 4 to 8     | 6            | 45      | 97    | 0.0  | 0      | ok     |
-| Ember (fire)          | Briar Lynx (common)         | 4.5          | 5.2       | 4 to 8     | 3            | 21      | 78    | 0.0  | 0      | ok     |
-| Ember (fire)          | Gloom Spider (common)       | 5.3          | 6.0       | 4 to 8     | 5            | 34      | 94    | 0.0  | 0      | ok     |
-| Ember (fire)          | Sinkfly (critter)           | 2.3          | 2.4       | 1 to 4     | 1            | 24      | 66    | 0.0  | 0      | ok     |
-| Ember (fire)          | Mireling (elite)            | 21.7         | 22.4      | 20 to 40   | 43           | 135     | 296   | 1.8  | 2      | ok     |
-| Ember (fire)          | Driftgull (critter)         | 2.3          | 2.5       | 1 to 4     | 1            | 19      | 57    | 0.0  | 0      | ok     |
-| Ember (fire)          | Rootling (common)           | 8.0          | 17.7      | 4 to 8     | 6            | 104     | 198   | 1.0  | 0      | ok     |
-| Ember (fire)          | Hush Bat (critter)          | 2.5          | 2.8       | 1 to 4     | 1            | 24      | 66    | 0.0  | 0      | ok     |
-| Ember (fire)          | Greymaw (miniboss)          | 43.2         | 45.2      | 60 to 90   | 41           | 394     | 590   | 4.0  | 0      | listed |
-| Ember (fire)          | the Mothwife (miniboss)     | 53.9         | 55.6      | 60 to 90   | 29           | 745     | 691   | 4.8  | 0      | listed |
-| Ember (fire)          | Mother Gloom (miniboss)     | 40.0         | 42.8      | 60 to 90   | 21           | 435     | 568   | 3.4  | 0      | listed |
-| Ember (fire)          | the Canopy Talon (miniboss) | 46.2         | 48.4      | 60 to 90   | 9            | 508     | 618   | 3.4  | 0      | listed |
-| Ember (fire)          | the Veiled Stag (boss)      | 188.7        | 188.7     | 180 to 300 | 82           | 1425    | 1846  | 10.9 | 8      | ok     |
-| Ember (fire)          | Reef Eel (common)           | 5.8          | 6.4       | 4 to 8     | 4            | 23      | 100   | 0.0  | 0      | ok     |
-| Ember (fire)          | Jellyfloat (common)         | 4.9          | 5.2       | 4 to 8     | 1            | 28      | 85    | 0.0  | 0      | ok     |
-| Ember (fire)          | Reef Shark (elite)          | 17.3         | 18.0      | 20 to 40   | 2            | 28      | 230   | 0.3  | 0      | listed |
-| Ember (fire)          | Coilback (elite)            | 27.0         | 28.5      | 20 to 40   | 33           | 150     | 348   | 1.4  | 2      | ok     |
-| Ember (fire)          | Sand Hopper (critter)       | 2.1          | 3.1       | 1 to 4     | 2            | 21      | 55    | 0.0  | 0      | ok     |
-| Ember (fire)          | Shore Otter (critter)       | 2.9          | 3.2       | 1 to 4     | 2            | 19      | 75    | 0.0  | 0      | ok     |
-| Ember (fire)          | Shellback Tortoise (common) | 5.7          | 6.1       | 4 to 8     | 3            | 23      | 98    | 0.0  | 0      | ok     |
-| Ember (fire)          | Saltwisp (critter)          | 2.8          | 3.0       | 1 to 4     | 1            | 26      | 72    | 0.0  | 0      | ok     |
-| Ember (fire)          | Dune Jackal (common)        | 5.8          | 6.4       | 4 to 8     | 5            | 50      | 115   | 0.0  | 0      | ok     |
-| Ember (fire)          | Saltcrab (common)           | 5.7          | 6.6       | 4 to 8     | 4            | 31      | 95    | 0.0  | 0      | ok     |
-| Ember (fire)          | Brine Slug (common)         | 5.1          | 5.7       | 4 to 8     | 1            | 21      | 91    | 0.0  | 0      | ok     |
-| Ember (fire)          | Cliff Goat (common)         | 5.9          | 6.4       | 4 to 8     | 7            | 45      | 133   | 0.0  | 0      | ok     |
-| Ember (fire)          | Gull Raider (critter)       | 2.7          | 2.8       | 1 to 4     | 1            | 24      | 74    | 0.0  | 0      | ok     |
-| Ember (fire)          | Wreck Rat (critter)         | 2.6          | 3.8       | 1 to 4     | 4            | 23      | 69    | 0.0  | 0      | ok     |
-| Ember (fire)          | Kelp Lurker (common)        | 5.8          | 6.8       | 4 to 8     | 3            | 31      | 99    | 0.0  | 0      | ok     |
-| Ember (fire)          | Drowned Sailor (common)     | 5.9          | 6.4       | 4 to 8     | 10           | 40      | 112   | 0.0  | 0      | ok     |
-| Ember (fire)          | Storm Petrel (critter)      | 2.7          | 2.8       | 1 to 4     | 2            | 20      | 74    | 0.0  | 0      | ok     |
-| Ember (fire)          | Barnacle Brute (common)     | 5.8          | 6.3       | 4 to 8     | 4            | 23      | 97    | 0.0  | 0      | ok     |
-| Ember (fire)          | Razorbeak (common)          | 7.2          | 9.9       | 4 to 8     | 6            | 58      | 139   | 0.1  | 0      | ok     |
-| Ember (fire)          | Slagback (elite)            | 23.9         | 25.6      | 20 to 40   | 21           | 211     | 326   | 1.6  | 2      | ok     |
-| Ember (fire)          | Coral Crawler (common)      | 9.9          | 14.4      | 4 to 8     | 7            | 88      | 193   | 0.9  | 0      | listed |
-| Ember (fire)          | Cave Shrieker (common)      | 4.3          | 5.1       | 4 to 8     | 2            | 26      | 82    | 0.0  | 0      | ok     |
-| Ember (fire)          | Fog Wolf Pup (critter)      | 2.1          | 2.4       | 1 to 4     | 1            | 21      | 63    | 0.0  | 0      | ok     |
-| Tide (water)          | Meadow Hare (critter)       | 1.7          | 2.0       | 1 to 4     | 0            | 21      | 34    | 0.0  | 0      | n/a    |
-| Tide (water)          | Hedge Sparrow (critter)     | 1.3          | 1.9       | 1 to 4     | 0            | 21      | 31    | 0.0  | 0      | n/a    |
-| Tide (water)          | Moor Wisp (critter)         | 2.2          | 2.5       | 1 to 4     | 1            | 26      | 44    | 0.0  | 0      | n/a    |
-| Tide (water)          | Downs Ram (common)          | 5.3          | 5.8       | 4 to 8     | 2            | 46      | 72    | 0.0  | 0      | n/a    |
-| Tide (water)          | Grain Rat (critter)         | 1.3          | 1.4       | 1 to 4     | 0            | 21      | 31    | 0.0  | 0      | n/a    |
-| Tide (water)          | Fox (common)                | 3.0          | 4.4       | 4 to 8     | 1            | 30      | 49    | 0.0  | 0      | n/a    |
-| Tide (water)          | Strawman (common)           | 4.2          | 5.2       | 4 to 8     | 1            | 33      | 60    | 0.0  | 0      | n/a    |
-| Tide (water)          | Burrow Mole (common)        | 8.2          | 11.8      | 4 to 8     | 4            | 93      | 116   | 0.0  | 0      | n/a    |
-| Tide (water)          | Thistle Wasp (critter)      | 2.1          | 2.3       | 1 to 4     | 0            | 24      | 39    | 0.0  | 0      | n/a    |
-| Tide (water)          | Barrow Bones (common)       | 4.7          | 5.2       | 4 to 8     | 1            | 48      | 70    | 0.0  | 0      | n/a    |
-| Tide (water)          | Reed Crab (common)          | 5.1          | 5.7       | 4 to 8     | 1            | 41      | 63    | 0.0  | 0      | n/a    |
-| Tide (water)          | Marsh Leech (common)        | 3.5          | 4.1       | 4 to 8     | 1            | 26      | 52    | 0.0  | 0      | n/a    |
-| Tide (water)          | Rubblet (common)            | 5.0          | 5.8       | 4 to 8     | 3            | 31      | 61    | 0.0  | 0      | n/a    |
-| Tide (water)          | Crag Hawk (common)          | 5.5          | 6.7       | 4 to 8     | 1            | 43      | 64    | 0.0  | 0      | n/a    |
-| Tide (water)          | Moorhound (common)          | 4.5          | 5.1       | 4 to 8     | 2            | 53      | 65    | 0.0  | 0      | n/a    |
-| Tide (water)          | Thornling Scout (common)    | 3.6          | 4.7       | 4 to 8     | 1            | 28      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Hollowhorn (miniboss)       | 33.9         | 37.4      | 60 to 90   | 25           | 330     | 331   | 0.8  | 0      | n/a    |
-| Tide (water)          | Mossling (common)           | 4.0          | 4.5       | 4 to 8     | 1            | 38      | 57    | 0.0  | 0      | n/a    |
-| Tide (water)          | Spitbloom (common)          | 5.1          | 6.4       | 4 to 8     | 1            | 63      | 69    | 0.0  | 0      | n/a    |
-| Tide (water)          | Bramble Boar (common)       | 4.7          | 5.5       | 4 to 8     | 2            | 55      | 55    | 0.0  | 0      | n/a    |
-| Tide (water)          | Thornling (common)          | 6.6          | 7.1       | 4 to 8     | 1            | 73      | 86    | 0.0  | 0      | ok     |
-| Tide (water)          | Fogcap (common)             | 6.1          | 7.5       | 4 to 8     | 3            | 96      | 67    | 0.0  | 0      | ok     |
-| Tide (water)          | Cinderback Boar (common)    | 5.4          | 6.4       | 4 to 8     | 3            | 68      | 55    | 0.0  | 0      | ok     |
-| Tide (water)          | Old Bramblehide (miniboss)  | 47.9         | 84.1      | 60 to 90   | 45           | 526     | 510   | 2.9  | 0      | listed |
-| Tide (water)          | Moss Deer (common)          | 4.5          | 5.3       | 4 to 8     | 5            | 45      | 68    | 0.0  | 0      | ok     |
-| Tide (water)          | Nutcache Squirrel (critter) | 2.3          | 2.5       | 1 to 4     | 1            | 21      | 32    | 0.0  | 0      | ok     |
-| Tide (water)          | Willow Wisp (critter)       | 2.3          | 3.0       | 1 to 4     | 1            | 26      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Lantern Moth (critter)      | 2.1          | 2.3       | 1 to 4     | 1            | 23      | 42    | 0.0  | 0      | ok     |
-| Tide (water)          | Barkback Beetle (common)    | 5.8          | 6.8       | 4 to 8     | 6            | 56      | 71    | 0.0  | 0      | ok     |
-| Tide (water)          | Hollow Owl (common)         | 7.6          | 10.0      | 4 to 8     | 5            | 60      | 89    | 0.0  | 0      | ok     |
-| Tide (water)          | Root Weasel (common)        | 4.9          | 5.9       | 4 to 8     | 5            | 40      | 61    | 0.0  | 0      | ok     |
-| Tide (water)          | Mire Toad (common)          | 7.0          | 7.5       | 4 to 8     | 4            | 70      | 83    | 0.0  | 0      | ok     |
-| Tide (water)          | Pale Crayfish (common)      | 6.6          | 7.7       | 4 to 8     | 3            | 53      | 78    | 0.0  | 0      | ok     |
-| Tide (water)          | Stumpwalker (common)        | 5.6          | 6.0       | 4 to 8     | 3            | 46      | 71    | 0.0  | 0      | ok     |
-| Tide (water)          | Sporeling (critter)         | 2.1          | 2.2       | 1 to 4     | 1            | 24      | 45    | 0.0  | 0      | ok     |
-| Tide (water)          | Fog Wolf (common)           | 6.3          | 6.9       | 4 to 8     | 5            | 65      | 74    | 0.0  | 0      | ok     |
-| Tide (water)          | Briar Lynx (common)         | 6.2          | 6.6       | 4 to 8     | 9            | 50      | 65    | 0.0  | 0      | ok     |
-| Tide (water)          | Gloom Spider (common)       | 6.6          | 7.7       | 4 to 8     | 5            | 71      | 81    | 0.0  | 0      | ok     |
-| Tide (water)          | Sinkfly (critter)           | 1.7          | 1.9       | 1 to 4     | 1            | 23      | 35    | 0.0  | 0      | ok     |
-| Tide (water)          | Mireling (elite)            | 27.2         | 28.0      | 20 to 40   | 43           | 201     | 273   | 0.8  | 2      | ok     |
-| Tide (water)          | Driftgull (critter)         | 2.1          | 2.2       | 1 to 4     | 0            | 21      | 42    | 0.0  | 0      | ok     |
-| Tide (water)          | Rootling (common)           | 7.8          | 14.1      | 4 to 8     | 4            | 91      | 119   | 0.0  | 0      | ok     |
-| Tide (water)          | Hush Bat (critter)          | 2.2          | 2.3       | 1 to 4     | 1            | 23      | 45    | 0.0  | 0      | ok     |
-| Tide (water)          | Greymaw (miniboss)          | 52.4         | 56.2      | 60 to 90   | 54           | 553     | 503   | 3.2  | 1      | listed |
-| Tide (water)          | the Mothwife (miniboss)     | 60.3         | 64.3      | 60 to 90   | 38           | 831     | 553   | 2.4  | 0      | ok     |
-| Tide (water)          | Mother Gloom (miniboss)     | 48.8         | 50.5      | 60 to 90   | 19           | 555     | 429   | 0.5  | 0      | listed |
-| Tide (water)          | the Canopy Talon (miniboss) | 56.5         | 62.4      | 60 to 90   | 30           | 694     | 546   | 1.5  | 0      | listed |
-| Tide (water)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 95           | 1361    | 1296  | 9.9  | 17     | listed |
-| Tide (water)          | Reef Eel (common)           | 6.7          | 6.9       | 4 to 8     | 5            | 23      | 69    | 0.0  | 0      | ok     |
-| Tide (water)          | Jellyfloat (common)         | 5.6          | 5.9       | 4 to 8     | 1            | 24      | 65    | 0.0  | 0      | ok     |
-| Tide (water)          | Reef Shark (elite)          | 20.1         | 20.7      | 20 to 40   | 3            | 51      | 227   | 0.0  | 0      | ok     |
-| Tide (water)          | Coilback (elite)            | 32.4         | 33.7      | 20 to 40   | 55           | 185     | 246   | 0.7  | 7      | ok     |
-| Tide (water)          | Sand Hopper (critter)       | 2.0          | 2.1       | 1 to 4     | 1            | 24      | 45    | 0.0  | 0      | ok     |
-| Tide (water)          | Shore Otter (critter)       | 2.8          | 3.2       | 1 to 4     | 1            | 24      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Shellback Tortoise (common) | 6.9          | 7.3       | 4 to 8     | 7            | 48      | 71    | 0.0  | 0      | ok     |
-| Tide (water)          | Saltwisp (critter)          | 3.1          | 3.4       | 1 to 4     | 1            | 34      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Dune Jackal (common)        | 7.1          | 7.9       | 4 to 8     | 12           | 80      | 84    | 0.0  | 0      | ok     |
-| Tide (water)          | Saltcrab (common)           | 7.0          | 7.8       | 4 to 8     | 5            | 48      | 78    | 0.0  | 0      | ok     |
-| Tide (water)          | Brine Slug (common)         | 6.5          | 7.2       | 4 to 8     | 2            | 45      | 64    | 0.0  | 0      | ok     |
-| Tide (water)          | Cliff Goat (common)         | 7.8          | 8.4       | 4 to 8     | 14           | 64      | 92    | 0.1  | 0      | ok     |
-| Tide (water)          | Gull Raider (critter)       | 2.4          | 3.0       | 1 to 4     | 1            | 25      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Wreck Rat (critter)         | 2.7          | 3.6       | 1 to 4     | 2            | 26      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Kelp Lurker (common)        | 7.2          | 7.9       | 4 to 8     | 1            | 56      | 77    | 0.0  | 0      | ok     |
-| Tide (water)          | Drowned Sailor (common)     | 7.2          | 8.4       | 4 to 8     | 7            | 73      | 93    | 0.0  | 0      | ok     |
-| Tide (water)          | Storm Petrel (critter)      | 2.4          | 2.5       | 1 to 4     | 1            | 24      | 48    | 0.0  | 0      | ok     |
-| Tide (water)          | Barnacle Brute (common)     | 7.5          | 7.9       | 4 to 8     | 6            | 53      | 83    | 0.0  | 0      | ok     |
-| Tide (water)          | Razorbeak (common)          | 9.7          | 12.0      | 4 to 8     | 8            | 75      | 107   | 0.0  | 0      | listed |
-| Tide (water)          | Slagback (elite)            | 31.9         | 32.6      | 20 to 40   | 56           | 293     | 265   | 0.3  | 8      | ok     |
-| Tide (water)          | Coral Crawler (common)      | 10.7         | 14.8      | 4 to 8     | 8            | 115     | 142   | 0.0  | 0      | listed |
-| Tide (water)          | Cave Shrieker (common)      | 5.4          | 5.8       | 4 to 8     | 2            | 50      | 76    | 0.0  | 0      | ok     |
-| Tide (water)          | Fog Wolf Pup (critter)      | 2.1          | 2.2       | 1 to 4     | 1            | 21      | 48    | 0.0  | 0      | ok     |
+| Ember (fire)          | Meadow Hare (critter)       | 1.6          | 1.7       | 1 to 4     | 1            | 15      | 51    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Hedge Sparrow (critter)     | 2.3          | 2.5       | 1 to 4     | 0            | 21      | 66    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Moor Wisp (critter)         | 2.3          | 2.5       | 1 to 4     | 1            | 26      | 68    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Downs Ram (common)          | 5.0          | 5.2       | 4 to 8     | 2            | 40      | 115   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Grain Rat (critter)         | 1.6          | 1.8       | 1 to 4     | 0            | 21      | 51    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Fox (common)                | 3.2          | 3.4       | 4 to 8     | 1            | 25      | 94    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Strawman (common)           | 3.6          | 3.8       | 4 to 8     | 1            | 21      | 95    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Burrow Mole (common)        | 9.0          | 12.6      | 4 to 8     | 3            | 84      | 216   | 1.1  | 0      | n/a    |
+| Ember (fire)          | Thistle Wasp (critter)      | 2.2          | 2.5       | 1 to 4     | 1            | 21      | 61    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Barrow Bones (common)       | 3.9          | 4.5       | 4 to 8     | 1            | 26      | 105   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Reed Crab (common)          | 3.9          | 4.9       | 4 to 8     | 1            | 23      | 105   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Marsh Leech (common)        | 3.1          | 3.4       | 4 to 8     | 1            | 23      | 96    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Rubblet (common)            | 4.0          | 4.3       | 4 to 8     | 2            | 21      | 103   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Crag Hawk (common)          | 3.9          | 4.6       | 4 to 8     | 1            | 21      | 102   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Moorhound (common)          | 4.1          | 4.5       | 4 to 8     | 2            | 41      | 105   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Thornling Scout (common)    | 3.2          | 3.4       | 4 to 8     | 1            | 24      | 95    | 0.0  | 0      | listed |
+| Ember (fire)          | Hollowhorn (miniboss)       | 28.6         | 31.9      | 60 to 90   | 22           | 278     | 570   | 4.3  | 0      | n/a    |
+| Ember (fire)          | Mossling (common)           | 3.1          | 4.1       | 4 to 8     | 1            | 26      | 94    | 0.0  | 0      | n/a    |
+| Ember (fire)          | Spitbloom (common)          | 4.6          | 5.3       | 4 to 8     | 1            | 55      | 114   | 0.1  | 0      | n/a    |
+| Ember (fire)          | Bramble Boar (common)       | 4.2          | 4.4       | 4 to 8     | 1            | 55      | 102   | 0.0  | 0      | n/a    |
+| Ember (fire)          | Thornling (common)          | 5.2          | 6.2       | 4 to 8     | 4            | 54      | 136   | 0.1  | 0      | ok     |
+| Ember (fire)          | Fogcap (common)             | 5.8          | 6.3       | 4 to 8     | 3            | 84      | 127   | 0.1  | 0      | ok     |
+| Ember (fire)          | Cinderback Boar (common)    | 5.0          | 6.2       | 4 to 8     | 1            | 65      | 114   | 0.1  | 0      | ok     |
+| Ember (fire)          | Old Bramblehide (miniboss)  | 40.9         | 95.5      | 60 to 90   | 21           | 458     | 799   | 6.1  | 0      | listed |
+| Ember (fire)          | Moss Deer (common)          | 4.2          | 4.6       | 4 to 8     | 3            | 43      | 103   | 0.0  | 0      | ok     |
+| Ember (fire)          | Nutcache Squirrel (critter) | 2.4          | 2.6       | 1 to 4     | 1            | 15      | 66    | 0.0  | 0      | ok     |
+| Ember (fire)          | Willow Wisp (critter)       | 2.3          | 2.5       | 1 to 4     | 1            | 26      | 69    | 0.0  | 0      | ok     |
+| Ember (fire)          | Lantern Moth (critter)      | 2.1          | 2.5       | 1 to 4     | 1            | 16      | 66    | 0.0  | 0      | ok     |
+| Ember (fire)          | Barkback Beetle (common)    | 5.2          | 5.9       | 4 to 8     | 5            | 39      | 126   | 0.0  | 0      | ok     |
+| Ember (fire)          | Hollow Owl (common)         | 5.5          | 7.2       | 4 to 8     | 2            | 45      | 141   | 0.2  | 0      | ok     |
+| Ember (fire)          | Root Weasel (common)        | 3.9          | 4.4       | 4 to 8     | 4            | 24      | 102   | 0.0  | 0      | ok     |
+| Ember (fire)          | Mire Toad (common)          | 5.9          | 6.7       | 4 to 8     | 2            | 46      | 155   | 0.4  | 0      | ok     |
+| Ember (fire)          | Pale Crayfish (common)      | 5.0          | 6.3       | 4 to 8     | 3            | 35      | 134   | 0.0  | 0      | ok     |
+| Ember (fire)          | Stumpwalker (common)        | 4.7          | 4.8       | 4 to 8     | 4            | 20      | 122   | 0.0  | 0      | ok     |
+| Ember (fire)          | Sporeling (critter)         | 2.3          | 2.6       | 1 to 4     | 1            | 26      | 75    | 0.0  | 0      | ok     |
+| Ember (fire)          | Fog Wolf (common)           | 4.9          | 5.7       | 4 to 8     | 6            | 45      | 130   | 0.1  | 0      | ok     |
+| Ember (fire)          | Briar Lynx (common)         | 4.5          | 5.2       | 4 to 8     | 3            | 21      | 111   | 0.0  | 0      | ok     |
+| Ember (fire)          | Gloom Spider (common)       | 5.3          | 6.0       | 4 to 8     | 5            | 34      | 129   | 0.0  | 0      | ok     |
+| Ember (fire)          | Sinkfly (critter)           | 2.3          | 2.4       | 1 to 4     | 1            | 24      | 78    | 0.0  | 0      | ok     |
+| Ember (fire)          | Mireling (elite)            | 22.4         | 23.7      | 20 to 40   | 26           | 149     | 447   | 3.5  | 1      | ok     |
+| Ember (fire)          | Driftgull (critter)         | 2.3          | 2.5       | 1 to 4     | 1            | 19      | 70    | 0.0  | 0      | ok     |
+| Ember (fire)          | Rootling (common)           | 10.3         | 19.5      | 4 to 8     | 9            | 118     | 277   | 1.6  | 0      | listed |
+| Ember (fire)          | Hush Bat (critter)          | 2.5          | 2.8       | 1 to 4     | 1            | 24      | 82    | 0.0  | 0      | ok     |
+| Ember (fire)          | Greymaw (miniboss)          | 45.8         | 52.1      | 60 to 90   | 40           | 426     | 835   | 6.7  | 0      | listed |
+| Ember (fire)          | the Mothwife (miniboss)     | 65.4         | 69.4      | 60 to 90   | 27           | 911     | 935   | 6.2  | 0      | ok     |
+| Ember (fire)          | Mother Gloom (miniboss)     | 41.4         | 44.9      | 60 to 90   | 19           | 429     | 811   | 6.0  | 0      | listed |
+| Ember (fire)          | the Canopy Talon (miniboss) | 51.4         | 57.3      | 60 to 90   | 14           | 530     | 898   | 6.0  | 0      | listed |
+| Ember (fire)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 74           | 1492    | 1985  | 11.2 | 8      | listed |
+| Ember (fire)          | Reef Eel (common)           | 5.8          | 6.4       | 4 to 8     | 4            | 23      | 138   | 0.0  | 0      | ok     |
+| Ember (fire)          | Jellyfloat (common)         | 4.9          | 5.2       | 4 to 8     | 1            | 28      | 119   | 0.0  | 0      | ok     |
+| Ember (fire)          | Reef Shark (elite)          | 17.3         | 18.1      | 20 to 40   | 2            | 28      | 363   | 2.0  | 0      | listed |
+| Ember (fire)          | Coilback (elite)            | 28.1         | 29.3      | 20 to 40   | 40           | 165     | 529   | 3.9  | 4      | ok     |
+| Ember (fire)          | Sand Hopper (critter)       | 2.1          | 3.1       | 1 to 4     | 2            | 21      | 69    | 0.0  | 0      | ok     |
+| Ember (fire)          | Shore Otter (critter)       | 2.9          | 3.2       | 1 to 4     | 2            | 19      | 93    | 0.0  | 0      | ok     |
+| Ember (fire)          | Shellback Tortoise (common) | 5.7          | 6.1       | 4 to 8     | 3            | 23      | 137   | 0.1  | 0      | ok     |
+| Ember (fire)          | Saltwisp (critter)          | 2.8          | 3.0       | 1 to 4     | 1            | 26      | 89    | 0.0  | 0      | ok     |
+| Ember (fire)          | Dune Jackal (common)        | 5.8          | 6.4       | 4 to 8     | 5            | 50      | 145   | 0.1  | 0      | ok     |
+| Ember (fire)          | Saltcrab (common)           | 5.7          | 6.6       | 4 to 8     | 4            | 31      | 135   | 0.1  | 0      | ok     |
+| Ember (fire)          | Brine Slug (common)         | 5.1          | 5.7       | 4 to 8     | 1            | 21      | 129   | 0.1  | 0      | ok     |
+| Ember (fire)          | Cliff Goat (common)         | 6.3          | 6.5       | 4 to 8     | 7            | 45      | 144   | 0.1  | 0      | ok     |
+| Ember (fire)          | Gull Raider (critter)       | 2.7          | 2.8       | 1 to 4     | 1            | 24      | 93    | 0.0  | 0      | ok     |
+| Ember (fire)          | Wreck Rat (critter)         | 2.6          | 3.8       | 1 to 4     | 4            | 23      | 84    | 0.0  | 0      | ok     |
+| Ember (fire)          | Kelp Lurker (common)        | 5.8          | 6.8       | 4 to 8     | 3            | 31      | 141   | 0.1  | 0      | ok     |
+| Ember (fire)          | Drowned Sailor (common)     | 5.9          | 6.4       | 4 to 8     | 10           | 40      | 150   | 0.1  | 0      | ok     |
+| Ember (fire)          | Storm Petrel (critter)      | 2.7          | 2.8       | 1 to 4     | 2            | 20      | 92    | 0.0  | 0      | ok     |
+| Ember (fire)          | Barnacle Brute (common)     | 5.8          | 6.3       | 4 to 8     | 4            | 23      | 137   | 0.0  | 0      | ok     |
+| Ember (fire)          | Razorbeak (common)          | 7.5          | 9.4       | 4 to 8     | 6            | 58      | 178   | 0.6  | 0      | ok     |
+| Ember (fire)          | Slagback (elite)            | 24.6         | 27.1      | 20 to 40   | 24           | 219     | 479   | 3.7  | 2      | ok     |
+| Ember (fire)          | Coral Crawler (common)      | 10.7         | 17.2      | 4 to 8     | 10           | 99      | 260   | 1.4  | 0      | listed |
+| Ember (fire)          | Cave Shrieker (common)      | 4.3          | 5.1       | 4 to 8     | 2            | 26      | 115   | 0.0  | 0      | ok     |
+| Ember (fire)          | Fog Wolf Pup (critter)      | 2.1          | 2.4       | 1 to 4     | 1            | 21      | 76    | 0.0  | 0      | ok     |
+| Tide (water)          | Meadow Hare (critter)       | 1.7          | 2.0       | 1 to 4     | 0            | 21      | 42    | 0.0  | 0      | n/a    |
+| Tide (water)          | Hedge Sparrow (critter)     | 1.3          | 1.9       | 1 to 4     | 0            | 21      | 37    | 0.0  | 0      | n/a    |
+| Tide (water)          | Moor Wisp (critter)         | 2.2          | 2.5       | 1 to 4     | 1            | 26      | 56    | 0.0  | 0      | n/a    |
+| Tide (water)          | Downs Ram (common)          | 5.3          | 5.8       | 4 to 8     | 2            | 46      | 105   | 0.0  | 0      | n/a    |
+| Tide (water)          | Grain Rat (critter)         | 1.3          | 1.4       | 1 to 4     | 0            | 21      | 35    | 0.0  | 0      | n/a    |
+| Tide (water)          | Fox (common)                | 3.0          | 4.4       | 4 to 8     | 1            | 30      | 71    | 0.0  | 0      | n/a    |
+| Tide (water)          | Strawman (common)           | 4.2          | 5.2       | 4 to 8     | 1            | 33      | 88    | 0.0  | 0      | n/a    |
+| Tide (water)          | Burrow Mole (common)        | 8.2          | 12.9      | 4 to 8     | 4            | 95      | 168   | 0.3  | 0      | n/a    |
+| Tide (water)          | Thistle Wasp (critter)      | 2.1          | 2.3       | 1 to 4     | 0            | 24      | 52    | 0.0  | 0      | n/a    |
+| Tide (water)          | Barrow Bones (common)       | 4.7          | 5.2       | 4 to 8     | 1            | 48      | 99    | 0.0  | 0      | n/a    |
+| Tide (water)          | Reed Crab (common)          | 5.1          | 5.7       | 4 to 8     | 1            | 41      | 95    | 0.0  | 0      | n/a    |
+| Tide (water)          | Marsh Leech (common)        | 3.5          | 4.1       | 4 to 8     | 1            | 26      | 75    | 0.0  | 0      | n/a    |
+| Tide (water)          | Rubblet (common)            | 5.0          | 5.8       | 4 to 8     | 3            | 31      | 93    | 0.0  | 0      | n/a    |
+| Tide (water)          | Crag Hawk (common)          | 5.5          | 6.7       | 4 to 8     | 1            | 43      | 99    | 0.0  | 0      | n/a    |
+| Tide (water)          | Moorhound (common)          | 4.5          | 5.1       | 4 to 8     | 2            | 53      | 91    | 0.0  | 0      | n/a    |
+| Tide (water)          | Thornling Scout (common)    | 3.6          | 4.7       | 4 to 8     | 1            | 28      | 72    | 0.0  | 0      | ok     |
+| Tide (water)          | Hollowhorn (miniboss)       | 38.5         | 46.4      | 60 to 90   | 35           | 379     | 546   | 3.6  | 0      | n/a    |
+| Tide (water)          | Mossling (common)           | 4.0          | 4.5       | 4 to 8     | 1            | 38      | 80    | 0.0  | 0      | n/a    |
+| Tide (water)          | Spitbloom (common)          | 5.1          | 6.4       | 4 to 8     | 1            | 63      | 99    | 0.0  | 0      | n/a    |
+| Tide (water)          | Bramble Boar (common)       | 4.7          | 5.5       | 4 to 8     | 2            | 55      | 86    | 0.0  | 0      | n/a    |
+| Tide (water)          | Thornling (common)          | 6.6          | 7.1       | 4 to 8     | 1            | 73      | 126   | 0.0  | 0      | ok     |
+| Tide (water)          | Fogcap (common)             | 6.1          | 7.5       | 4 to 8     | 3            | 96      | 110   | 0.0  | 0      | ok     |
+| Tide (water)          | Cinderback Boar (common)    | 5.4          | 6.4       | 4 to 8     | 3            | 68      | 90    | 0.0  | 0      | ok     |
+| Tide (water)          | Old Bramblehide (miniboss)  | 53.3         | 118.7     | 60 to 90   | 53           | 779     | 948   | 7.5  | 3      | listed |
+| Tide (water)          | Moss Deer (common)          | 4.5          | 5.3       | 4 to 8     | 5            | 45      | 94    | 0.0  | 0      | ok     |
+| Tide (water)          | Nutcache Squirrel (critter) | 2.3          | 2.5       | 1 to 4     | 1            | 21      | 45    | 0.0  | 0      | ok     |
+| Tide (water)          | Willow Wisp (critter)       | 2.3          | 3.0       | 1 to 4     | 1            | 26      | 62    | 0.0  | 0      | ok     |
+| Tide (water)          | Lantern Moth (critter)      | 2.1          | 2.3       | 1 to 4     | 1            | 23      | 55    | 0.0  | 0      | ok     |
+| Tide (water)          | Barkback Beetle (common)    | 5.8          | 6.8       | 4 to 8     | 6            | 56      | 110   | 0.0  | 0      | ok     |
+| Tide (water)          | Hollow Owl (common)         | 7.6          | 10.0      | 4 to 8     | 5            | 61      | 140   | 0.1  | 0      | ok     |
+| Tide (water)          | Root Weasel (common)        | 4.9          | 5.9       | 4 to 8     | 5            | 40      | 94    | 0.0  | 0      | ok     |
+| Tide (water)          | Mire Toad (common)          | 7.0          | 7.5       | 4 to 8     | 4            | 70      | 129   | 0.0  | 0      | ok     |
+| Tide (water)          | Pale Crayfish (common)      | 6.6          | 7.7       | 4 to 8     | 3            | 53      | 122   | 0.1  | 0      | ok     |
+| Tide (water)          | Stumpwalker (common)        | 5.6          | 6.0       | 4 to 8     | 3            | 46      | 106   | 0.0  | 0      | ok     |
+| Tide (water)          | Sporeling (critter)         | 2.1          | 2.2       | 1 to 4     | 1            | 24      | 57    | 0.0  | 0      | ok     |
+| Tide (water)          | Fog Wolf (common)           | 6.3          | 6.9       | 4 to 8     | 5            | 65      | 113   | 0.0  | 0      | ok     |
+| Tide (water)          | Briar Lynx (common)         | 6.2          | 6.6       | 4 to 8     | 9            | 50      | 107   | 0.0  | 0      | ok     |
+| Tide (water)          | Gloom Spider (common)       | 6.6          | 7.7       | 4 to 8     | 5            | 71      | 123   | 0.0  | 0      | ok     |
+| Tide (water)          | Sinkfly (critter)           | 1.7          | 1.9       | 1 to 4     | 1            | 23      | 44    | 0.0  | 0      | ok     |
+| Tide (water)          | Mireling (elite)            | 29.6         | 32.2      | 20 to 40   | 33           | 233     | 444   | 3.1  | 1      | ok     |
+| Tide (water)          | Driftgull (critter)         | 2.1          | 2.2       | 1 to 4     | 0            | 21      | 55    | 0.0  | 0      | ok     |
+| Tide (water)          | Rootling (common)           | 8.0          | 15.2      | 4 to 8     | 6            | 96      | 174   | 0.3  | 0      | ok     |
+| Tide (water)          | Hush Bat (critter)          | 2.2          | 2.3       | 1 to 4     | 1            | 23      | 59    | 0.0  | 0      | ok     |
+| Tide (water)          | Greymaw (miniboss)          | 57.4         | 61.8      | 60 to 90   | 52           | 573     | 804   | 7.2  | 1      | listed |
+| Tide (water)          | the Mothwife (miniboss)     | 69.8         | 74.5      | 60 to 90   | 38           | 956     | 935   | 6.7  | 0      | ok     |
+| Tide (water)          | Mother Gloom (miniboss)     | 53.4         | 56.5      | 60 to 90   | 24           | 618     | 734   | 4.5  | 0      | listed |
+| Tide (water)          | the Canopy Talon (miniboss) | 62.0         | 66.0      | 60 to 90   | 27           | 758     | 885   | 5.8  | 0      | ok     |
+| Tide (water)          | the Veiled Stag (boss)      | never        | never     | 180 to 300 | 84           | 1517    | 1667  | 11.0 | 9      | listed |
+| Tide (water)          | Reef Eel (common)           | 6.7          | 6.9       | 4 to 8     | 5            | 23      | 114   | 0.0  | 0      | ok     |
+| Tide (water)          | Jellyfloat (common)         | 5.6          | 5.9       | 4 to 8     | 1            | 24      | 105   | 0.0  | 0      | ok     |
+| Tide (water)          | Reef Shark (elite)          | 20.6         | 23.2      | 20 to 40   | 2            | 50      | 357   | 1.6  | 0      | ok     |
+| Tide (water)          | Coilback (elite)            | 35.5         | 37.9      | 20 to 40   | 63           | 204     | 433   | 2.9  | 9      | ok     |
+| Tide (water)          | Sand Hopper (critter)       | 2.0          | 2.1       | 1 to 4     | 1            | 24      | 57    | 0.0  | 0      | ok     |
+| Tide (water)          | Shore Otter (critter)       | 2.8          | 3.2       | 1 to 4     | 1            | 24      | 67    | 0.0  | 0      | ok     |
+| Tide (water)          | Shellback Tortoise (common) | 6.9          | 7.3       | 4 to 8     | 7            | 48      | 117   | 0.0  | 0      | ok     |
+| Tide (water)          | Saltwisp (critter)          | 3.1          | 3.4       | 1 to 4     | 1            | 34      | 66    | 0.0  | 0      | ok     |
+| Tide (water)          | Dune Jackal (common)        | 7.1          | 7.9       | 4 to 8     | 12           | 80      | 128   | 0.0  | 0      | ok     |
+| Tide (water)          | Saltcrab (common)           | 7.0          | 7.8       | 4 to 8     | 5            | 48      | 124   | 0.0  | 0      | ok     |
+| Tide (water)          | Brine Slug (common)         | 6.5          | 7.2       | 4 to 8     | 2            | 45      | 109   | 0.0  | 0      | ok     |
+| Tide (water)          | Cliff Goat (common)         | 7.8          | 8.4       | 4 to 8     | 14           | 64      | 138   | 0.1  | 0      | ok     |
+| Tide (water)          | Gull Raider (critter)       | 2.4          | 3.0       | 1 to 4     | 1            | 25      | 64    | 0.0  | 0      | ok     |
+| Tide (water)          | Wreck Rat (critter)         | 2.7          | 3.6       | 1 to 4     | 2            | 26      | 63    | 0.0  | 0      | ok     |
+| Tide (water)          | Kelp Lurker (common)        | 7.2          | 7.9       | 4 to 8     | 1            | 56      | 128   | 0.1  | 0      | ok     |
+| Tide (water)          | Drowned Sailor (common)     | 7.2          | 8.4       | 4 to 8     | 7            | 73      | 140   | 0.0  | 0      | ok     |
+| Tide (water)          | Storm Petrel (critter)      | 2.4          | 2.5       | 1 to 4     | 1            | 24      | 62    | 0.0  | 0      | ok     |
+| Tide (water)          | Barnacle Brute (common)     | 7.5          | 7.9       | 4 to 8     | 6            | 53      | 133   | 0.0  | 0      | ok     |
+| Tide (water)          | Razorbeak (common)          | 9.9          | 13.1      | 4 to 8     | 8            | 76      | 173   | 0.4  | 0      | listed |
+| Tide (water)          | Slagback (elite)            | 34.1         | 38.0      | 20 to 40   | 52           | 308     | 432   | 2.5  | 5      | ok     |
+| Tide (water)          | Coral Crawler (common)      | 11.3         | 15.7      | 4 to 8     | 11           | 115     | 214   | 0.7  | 0      | listed |
+| Tide (water)          | Cave Shrieker (common)      | 5.4          | 5.8       | 4 to 8     | 2            | 50      | 111   | 0.0  | 0      | ok     |
+| Tide (water)          | Fog Wolf Pup (critter)      | 2.1          | 2.2       | 1 to 4     | 1            | 21      | 60    | 0.0  | 0      | ok     |
 | Stone (earth)         | Meadow Hare (critter)       | 0.9          | 1.3       | 1 to 4     | 0            | 3       | 35    | 0.0  | 0      | n/a    |
 | Stone (earth)         | Hedge Sparrow (critter)     | 0.4          | 0.4       | 1 to 4     | 0            | 3       | 35    | 0.0  | 0      | n/a    |
 | Stone (earth)         | Moor Wisp (critter)         | 0.9          | 0.9       | 1 to 4     | 0            | 0       | 35    | 0.0  | 0      | n/a    |
@@ -1182,13 +1182,13 @@ A pack is as many as the creature's spawner keeps standing together.
 | Unarmed (cloth wraps) | Fogcap x3          | 15.2         | 35           | 0.1  | 0%   |
 | Unarmed (cloth wraps) | Cinderback Boar x2 | 11.9         | 46           | 0.3  | 5%   |
 | Unarmed (cloth wraps) | Lantern Moth x2    | 5.2          | 2            | 0.0  | 0%   |
-| Ember (fire)          | Thornling x4       | 20.0         | 66           | 2.3  | 25%  |
-| Ember (fire)          | Fogcap x3          | 14.6         | 24           | 0.9  | 0%   |
-| Ember (fire)          | Cinderback Boar x2 | 9.6          | 17           | 0.3  | 5%   |
+| Ember (fire)          | Thornling x4       | 20.8         | 60           | 3.3  | 30%  |
+| Ember (fire)          | Fogcap x3          | 16.2         | 30           | 2.0  | 0%   |
+| Ember (fire)          | Cinderback Boar x2 | 10.0         | 15           | 1.1  | 5%   |
 | Ember (fire)          | Lantern Moth x2    | 3.2          | 5            | 0.0  | 0%   |
-| Tide (water)          | Thornling x4       | 20.1         | 50           | 0.6  | 15%  |
-| Tide (water)          | Fogcap x3          | 18.5         | 28           | 0.1  | 0%   |
-| Tide (water)          | Cinderback Boar x2 | 10.4         | 56           | 0.7  | 15%  |
+| Tide (water)          | Thornling x4       | 21.8         | 56           | 1.9  | 15%  |
+| Tide (water)          | Fogcap x3          | 20.1         | 31           | 1.3  | 0%   |
+| Tide (water)          | Cinderback Boar x2 | 10.9         | 56           | 0.9  | 15%  |
 | Tide (water)          | Lantern Moth x2    | 3.3          | 2            | 0.0  | 0%   |
 | Stone (earth)         | Thornling x4       | 16.2         | 40           | 0.8  | 10%  |
 | Stone (earth)         | Fogcap x3          | 12.4         | 46           | 0.5  | 0%   |
@@ -1221,13 +1221,13 @@ The first map does not make a character ready by itself. These are what the outs
 | Unarmed (cloth wraps) | Fogcap x3          | 30.7         | 88           | 3.3  | 70%  |
 | Unarmed (cloth wraps) | Cinderback Boar x2 | 24.7         | 86           | 1.9  | 65%  |
 | Unarmed (cloth wraps) | Lantern Moth x2    | 7.2          | 7            | 0.0  | 0%   |
-| Ember (fire)          | Thornling x4       | 38.1         | 95           | 3.8  | 85%  |
-| Ember (fire)          | Fogcap x3          | 29.5         | 65           | 2.9  | 25%  |
-| Ember (fire)          | Cinderback Boar x2 | 14.9         | 66           | 2.1  | 30%  |
+| Ember (fire)          | Thornling x4       | 46.0         | 98           | 6.0  | 95%  |
+| Ember (fire)          | Fogcap x3          | 29.7         | 72           | 4.7  | 45%  |
+| Ember (fire)          | Cinderback Boar x2 | 16.9         | 73           | 3.1  | 45%  |
 | Ember (fire)          | Lantern Moth x2    | 4.5          | 8            | 0.0  | 0%   |
-| Tide (water)          | Thornling x4       | 30.8         | 70           | 2.9  | 40%  |
-| Tide (water)          | Fogcap x3          | 35.7         | 37           | 1.1  | 10%  |
-| Tide (water)          | Cinderback Boar x2 | 17.9         | 79           | 1.6  | 60%  |
+| Tide (water)          | Thornling x4       | 33.4         | 81           | 5.3  | 55%  |
+| Tide (water)          | Fogcap x3          | 39.3         | 46           | 5.3  | 15%  |
+| Tide (water)          | Cinderback Boar x2 | 19.8         | 82           | 1.9  | 70%  |
 | Tide (water)          | Lantern Moth x2    | 3.7          | 6            | 0.0  | 0%   |
 | Stone (earth)         | Thornling x4       | 23.6         | 46           | 1.3  | 10%  |
 | Stone (earth)         | Fogcap x3          | 18.5         | 83           | 2.1  | 50%  |
@@ -1259,20 +1259,19 @@ The first map does not make a character ready by itself. These are what the outs
 - `ember|creature.hollowhorn`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `ember|creature.old_bramblehide`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `ember|creature.greymaw`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
-- `ember|creature.mothwife`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `ember|creature.mother_gloom`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `ember|creature.canopy_talon`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
-- `tide|creature.hollowhorn`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `tide|creature.old_bramblehide`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `tide|creature.greymaw`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `tide|creature.mother_gloom`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
-- `tide|creature.canopy_talon`: A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.
 - `ember|creature.burrow_mole`: It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.
+- `ember|creature.rootling`: It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.
 - `ember|creature.coral_crawler`: It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.
 - `tide|creature.burrow_mole`: It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.
 - `tide|creature.coral_crawler`: It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.
-- `tide|creature.veiled_stag`: The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows landed in four minutes come to more than its Health. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.
-- `stone|creature.veiled_stag`: The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows landed in four minutes come to more than its Health. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.
+- `ember|creature.veiled_stag`: The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows a mage lands in four minutes come to about its whole Health, no more, and free bolts do not change that. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.
+- `tide|creature.veiled_stag`: The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows a mage lands in four minutes come to about its whole Health, no more, and free bolts do not change that. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.
+- `stone|creature.veiled_stag`: The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows a mage lands in four minutes come to about its whole Health, no more, and free bolts do not change that. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.
 - `ember|creature.thornling_scout`: A staff opens on it before it closes, and it is the frailest of its kind: about 3.2 s against a 4 to 8 s band.
 - `ember|creature.reef_shark`: A staff strikes it on every pass: about 17 s against a 20 to 40 s band, as with a bow.
 - `tide|creature.razorbeak`: A Razorbeak wheels round after each swoop, so a bolt aimed where it was can miss: about 9.7 s against a 4 to 8 s band, as with a bow.

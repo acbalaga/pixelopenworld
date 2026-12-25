@@ -23,6 +23,13 @@ export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
   'technique.unarmed_palm.desc': 'A palm strike that knocks back and refunds Stamina on a hit.',
   'technique.unarmed_flurry.name': 'Flurry',
   'technique.unarmed_flurry.desc': 'Five fast hits, each refunding a little Stamina.',
+  'technique.staff_orb.name': 'Orb',
+  'technique.staff_orb.desc': 'A slow, heavy orb that bursts and hurts everything near.',
+  'technique.wand_quickfire.name': 'Quickfire',
+  'technique.wand_quickfire.desc': 'Five quick bolts, one after the other, at one target.',
+  'technique.rod_siphon.name': 'Siphon',
+  'technique.rod_siphon.desc':
+    'Strikes all around you, draws Focus from each thing it hits, and wards you.',
   'technique.shieldcraft_bash.name': 'Bash',
   'technique.shieldcraft_bash.desc':
     'A short shove with the shield. Heavy stagger. Needs a shield.',

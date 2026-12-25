@@ -447,6 +447,10 @@ export interface Projectile {
    * but carries no element, so it sets nothing alight and starts no reaction.
    */
   plain?: true;
+  /** A bolt with too little Focus behind it (POW-M9-19): its power is already cut, this is for its look. */
+  dim?: true;
+  /** Bursts where it lands (Orb): how far, px, and the percent of its damage there. */
+  burst?: { radius: number; pct: number };
 }
 
 /** Coin left behind by a death. */
