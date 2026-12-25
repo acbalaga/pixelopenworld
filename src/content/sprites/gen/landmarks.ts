@@ -4,7 +4,6 @@ import {
   leafMass,
   outlined,
   rng,
-  shadedEllipse,
   toSprite,
   type LeafTones,
   type Puff,
@@ -15,8 +14,7 @@ import {
  * Whisperwood's six landmarks (POW-M8-02 part B, regions/02-whisperwood section 3), drawn above
  * the canopy so they read from anywhere in the wood: the Great Bole's crown with its lanterns, the
  * Lookout Pine, the Hollow Oak, the Fog Ring's white stones, the Glimmerpool shine and the
- * Causeway beacon. Each has a small marker for the screen edge (Fred's pick, Dec 13, 2026). Light
- * from the top left (tech/03 art bible).
+ * Causeway beacon. Light from the top left (tech/03 art bible).
  */
 
 const WOOD: Tones4 = [4, 5, 6, 7];
@@ -423,61 +421,7 @@ function causewayBeacon(): SpriteDef {
   });
 }
 
-/**
- * A marker for the screen edge: the landmark's outline, simplified to a few pixels, on a dark round
- * chip so it reads as a sign on the screen and not a thing in the world.
- */
-function marker(id: LandmarkId): SpriteDef {
-  const chip = new Img(MARKER_PX, MARKER_PX);
-  shadedEllipse(chip, 8, 8, 7.5, 7.5, [DARK, DARK, 1, 1]);
-  const im = new Img(14, 14);
-  switch (id) {
-    case 'great_bole':
-      shadedEllipse(im, 7, 5, 6, 4, LEAF);
-      im.rect(5, 8, 8, 12, WOOD[1]);
-      im.set(4, 5, FLAME[3]);
-      im.set(9, 4, FLAME[3]);
-      break;
-    case 'lookout_pine':
-      for (let y = 1; y < 11; y++) {
-        const w = Math.floor(y / 3);
-        im.rect(7 - w, y, 7 + w, y, LEAF[1]);
-      }
-      im.rect(4, 4, 10, 4, WOOD[2]);
-      im.rect(7, 11, 7, 12, WOOD[1]);
-      break;
-    case 'hollow_oak':
-      shadedEllipse(im, 4.5, 5, 3.5, 3, LEAF);
-      shadedEllipse(im, 9.5, 5, 3.5, 3, LEAF);
-      im.rect(5, 7, 8, 12, WOOD[1]);
-      im.rect(6, 9, 7, 11, DARK);
-      break;
-    case 'fog_ring':
-      for (const x of [2, 5, 8, 11]) im.rect(x, x === 5 || x === 8 ? 3 : 5, x + 1, 10, PALE);
-      im.rect(1, 11, 12, 12, STONE[3]);
-      break;
-    case 'glimmerpool_shine':
-      shadedEllipse(im, 7, 7, 6, 5, LEAF);
-      shadedEllipse(im, 7, 7, 4, 3, [WATER[3], PALE, PALE, PALE]);
-      break;
-    case 'causeway_beacon':
-      im.rect(5, 5, 8, 12, STONE[2]);
-      im.rect(4, 4, 9, 4, STONE[3]);
-      im.rect(5, 1, 8, 3, FLAME[2]);
-      im.set(6, 1, FLAME[3]);
-      break;
-  }
-  for (let y = 0; y < 14; y++)
-    for (let x = 0; x < 14; x++) {
-      const c = im.get(x, y);
-      if (c !== null) chip.set(x + 1, y + 1, c);
-    }
-  return toSprite(`mark.${id}`, 'core', ORIGIN_TILE, { base: chip });
-}
-/** A marker's size, in px. */
-export const MARKER_PX = 16;
-
-/** Every landmark and marker sprite. */
+/** Every landmark sprite. */
 export function landmarkSprites(): SpriteDef[] {
   return [
     greatBole(),
@@ -486,6 +430,5 @@ export function landmarkSprites(): SpriteDef[] {
     fogRingStone(),
     glimmerShine(),
     causewayBeacon(),
-    ...LANDMARK_IDS.map(marker),
   ];
 }
