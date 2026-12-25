@@ -217,6 +217,8 @@ export const UI_STRINGS = {
     power: 'Power {n}',
     defense: 'Defense {n}',
     same: 'Same numbers',
+    magicUp: 'more for magic',
+    magicDown: 'less for magic',
     other: 'but another kind',
     plain: 'No numbers of its own',
     /** On the item sheet in the Bag. */
@@ -323,6 +325,14 @@ export const UI_STRINGS = {
     pin: 'Shoot {tier}',
   },
   detailStats: 'Power {power}. Defense {defense}',
+  /** What a mage's gear does (POW-M9-18), on the item sheet, the gear sheet and in shops. */
+  magicGear: {
+    spellPct: 'Spells {n}% stronger',
+    focMax: '+{n} max Focus',
+    focRegen: 'Focus returns {n}% faster',
+    focCostPct: 'Spells cost {n}% less Focus',
+    focBack: 'Each hit gives {n} Focus back',
+  },
   // How fast a weapon swings, as a word (POW-M6-31). Never a number.
   detailSpeed: { quick: 'Quick', steady: 'Steady', heavy: 'Heavy' },
   /** What an item does, from its data (G4 playtest). Pools are named in `detailPools`. */

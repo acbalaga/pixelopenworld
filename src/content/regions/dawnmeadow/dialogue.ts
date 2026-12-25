@@ -335,6 +335,10 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.maul_oak', max: 3 },
       { item: 'item.bow_short', max: 3 },
       { item: 'item.wraps_cloth', max: 3 },
+      // One of each magic weapon, for whoever Wren has taught (POW-M9-18).
+      { item: 'item.wand_oak', max: 2 },
+      { item: 'item.staff_oak', max: 2 },
+      { item: 'item.spell_rod_copper', max: 2 },
       { item: 'item.lantern_oil', max: 10 },
       { item: 'item.scroll_sword_iron', max: 1 },
       // Iron ore (POW-M4-23D): buying is possible and costs more than mining one, see the price rule test.

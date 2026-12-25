@@ -12,6 +12,7 @@ import { TIER56_CONSUMABLES } from './consumablesTier56';
 import { TIER56_GEAR } from './gearTier56';
 import { TIER78_CONSUMABLES } from './consumablesTier78';
 import { TIER78_GEAR } from './gearTier78';
+import { MAGIC_WEAPONS } from './magicGear';
 import { MANUAL_ITEMS } from './manuals';
 import { MATERIAL_ITEMS } from './materials';
 import { AMMO_ITEMS } from './ammo';
@@ -49,6 +50,7 @@ const LIST: readonly ItemDef[] = [
   ...TIER56_CONSUMABLES,
   ...TIER78_GEAR,
   ...TIER78_CONSUMABLES,
+  ...MAGIC_WEAPONS,
 ];
 
 /** Things a crow likes (M4-20). Tagged here so the item tables stay as they were. */

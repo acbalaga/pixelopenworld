@@ -19,6 +19,8 @@ export interface Build {
   kind: 'weapon' | 'magic';
   /** Main-hand weapon by tier. Missing means bare hands. */
   weapon?: Partial<Record<SimTier, string>>;
+  /** Worn in place of `ARMOR`: mages wear caster cloth (POW-M9-18). */
+  armor?: Partial<Record<SimTier, string[]>>;
   /** What the character carries besides bread, by tier: mages carry Focus potions. */
   potion?: { 1: string; 2: string } & Partial<Record<SimTier, string>>;
   /**
@@ -28,6 +30,18 @@ export interface Build {
    */
   spells?: { 1: string[]; 2: string[] } & Partial<Record<SimTier, string[]>>;
 }
+
+/** Caster cloth by tier. Nothing at tier 1, as every build. */
+export const CLOTH: Record<SimTier, string[]> = {
+  1: [],
+  2: ['item.hood_silk', 'item.robe_silk', 'item.skirt_silk'],
+  3: ['item.hood_sailcloth', 'item.robe_sailcloth', 'item.skirt_sailcloth'],
+  4: ['item.hood_heat', 'item.robe_heat', 'item.skirt_heat'],
+  5: ['item.hood_waxed', 'item.robe_waxed', 'item.skirt_waxed'],
+  6: ['item.hood_snowfelt', 'item.robe_snowfelt', 'item.skirt_snowfelt'],
+  7: ['item.hood_sunweave', 'item.robe_sunweave', 'item.skirt_sunweave'],
+  8: ['item.hood_skycloth', 'item.robe_skycloth', 'item.skirt_skycloth'],
+};
 
 export const BUILDS: readonly Build[] = [
   {
@@ -115,17 +129,18 @@ export const BUILDS: readonly Build[] = [
     label: 'Ember (fire)',
     skill: 'skill.ember',
     kind: 'magic',
-    // Spell power follows the weapon in hand (no focus orb exists yet), so a mage carries a blade.
+    // Since POW-M9-18 a mage carries a magic weapon and wears caster cloth. Ember has the staff.
     weapon: {
-      1: 'item.sword_rusty',
-      2: 'item.sword_iron',
-      3: 'item.sword_cobalt',
-      4: 'item.sword_deepiron',
-      5: 'item.sword_bog_iron',
-      6: 'item.sword_froststeel',
-      7: 'item.sword_star_iron',
-      8: 'item.sword_skysteel',
+      1: 'item.staff_oak',
+      2: 'item.staff_ash',
+      3: 'item.staff_black_pine',
+      4: 'item.staff_larch',
+      5: 'item.staff_bog_oak',
+      6: 'item.staff_cloud_pine',
+      7: 'item.staff_ironpalm',
+      8: 'item.staff_crownwood',
     },
+    armor: CLOTH,
     potion: {
       1: 'item.potion_focus',
       2: 'item.potion_focus_m',
@@ -152,17 +167,18 @@ export const BUILDS: readonly Build[] = [
     label: 'Tide (water)',
     skill: 'skill.tide',
     kind: 'magic',
-    // Spell power follows the weapon in hand (no focus orb exists yet), so a mage carries a blade.
+    // Tide has the wand.
     weapon: {
-      1: 'item.sword_rusty',
-      2: 'item.sword_iron',
-      3: 'item.sword_cobalt',
-      4: 'item.sword_deepiron',
-      5: 'item.sword_bog_iron',
-      6: 'item.sword_froststeel',
-      7: 'item.sword_star_iron',
-      8: 'item.sword_skysteel',
+      1: 'item.wand_oak',
+      2: 'item.wand_ash',
+      3: 'item.wand_black_pine',
+      4: 'item.wand_larch',
+      5: 'item.wand_bog_oak',
+      6: 'item.wand_cloud_pine',
+      7: 'item.wand_ironpalm',
+      8: 'item.wand_crownwood',
     },
+    armor: CLOTH,
     potion: {
       1: 'item.potion_focus',
       2: 'item.potion_focus_m',
@@ -188,17 +204,18 @@ export const BUILDS: readonly Build[] = [
     label: 'Stone (earth)',
     skill: 'skill.stone',
     kind: 'magic',
-    // Spell power follows the weapon in hand (no focus orb exists yet), so a mage carries a blade.
+    // Stone Fist is thrown from close by, so Stone has the spell rod.
     weapon: {
-      1: 'item.sword_rusty',
-      2: 'item.sword_iron',
-      3: 'item.sword_cobalt',
-      4: 'item.sword_deepiron',
-      5: 'item.sword_bog_iron',
-      6: 'item.sword_froststeel',
-      7: 'item.sword_star_iron',
-      8: 'item.sword_skysteel',
+      1: 'item.spell_rod_copper',
+      2: 'item.spell_rod_iron',
+      3: 'item.spell_rod_cobalt',
+      4: 'item.spell_rod_deepiron',
+      5: 'item.spell_rod_bog_iron',
+      6: 'item.spell_rod_froststeel',
+      7: 'item.spell_rod_star_iron',
+      8: 'item.spell_rod_skysteel',
     },
+    armor: CLOTH,
     potion: {
       1: 'item.potion_focus',
       2: 'item.potion_focus_m',
@@ -214,7 +231,7 @@ export const BUILDS: readonly Build[] = [
 ];
 
 /**
- * What every build wears: nothing at tier 1 (a new character has no armor), and head, body and
+ * What every weapon build wears: nothing at tier 1 (a new character has no armor), and head, body and
  * legs of iron at tier 2, which is what the first map is meant to lead to.
  */
 export const ARMOR: Record<SimTier, string[]> = {

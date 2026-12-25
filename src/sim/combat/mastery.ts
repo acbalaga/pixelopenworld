@@ -3,6 +3,7 @@ import { T75 } from '../../content/balance/techniques75';
 import { ATTACKS } from '../../content/combat/attacks';
 import { TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
 import { findCreature } from '../../content/registry';
+import { SKILLS } from '../../content/skills';
 import { elementHitsWorld } from '../elements';
 import { fightId } from '../fight';
 import {
@@ -34,6 +35,7 @@ import {
 } from './fighter';
 import { inShape, len } from './geometry';
 import { mastered } from './knowledge';
+import { rankFor, spellPower } from './magic';
 import type { MasteryRt } from './masteryMarks';
 import { castsShadow, inHand, skystepLanding } from './masteryReady';
 
@@ -91,7 +93,10 @@ function cloudAt(
   return id;
 }
 
-/** One hit of a technique by `who`, with its weapon's power and rank. */
+/**
+ * One hit of a technique by `who`, with its weapon's power. A spell has the rank of its school and
+ * what worn gear adds, as every other spell does (POW-M9-18).
+ */
 function strike(
   state: SimState,
   who: EntityId,
@@ -101,11 +106,12 @@ function strike(
 ): void {
   const cb = getComp(state.entities, who, 'combatant');
   if (!cb) return;
+  const spell = SKILLS[`skill.${h.tag}`]?.family === 'magic';
   dealDamage(state, dst, {
     src: who,
     from,
-    power: cb.power,
-    rank: cb.skillRank,
+    power: spell ? spellPower(state, who, cb.power) : cb.power,
+    rank: rankFor(state, who, h.tag),
     stagger: 0,
     knock: 0,
     element: 100,
@@ -262,7 +268,7 @@ function borrowShadow(state: SimState, who: EntityId): void {
     weapon: 'claws',
     power: Math.max(1, Math.round((def.power * S.powerPct) / 100)),
     defense: def.defense,
-    skillRank: getComp(state.entities, who, 'combatant')?.skillRank ?? 0,
+    skillRank: rankFor(state, who, 'hexing'),
     name: def.id,
     kind: def.id,
     tier: def.tier,

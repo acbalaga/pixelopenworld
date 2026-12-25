@@ -314,7 +314,7 @@ import { ITEMS_BALANCE } from '../content/balance/items';
 import { ITEMS } from '../content/items';
 import { ITEM_STRINGS } from '../content/strings/items';
 import { NODES } from '../content/items/recipes';
-import { dollWithGear } from '../render/gearDoll';
+import { dollWithGear, wornIn, type Worn } from '../render/gearDoll';
 import { madeItems } from '../sim/ledger';
 import { addItem, mealWait, newInventory } from '../sim/items';
 import type { Command } from '../sim/kernel/commands';
@@ -690,8 +690,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               place: lastPlace(restored, regionId, indexed('region', regionId)?.name ?? ''),
             }
           : null,
-      drawPreview: (canvas, look, dir = 'down') => {
-        previewDolls0().draw(dollWithGear(look, startGear0));
+      drawPreview: (canvas, look, dir = 'down', saved = false) => {
+        previewDolls0().draw(dollWithGear(look, wornIn(saved ? restored : null, startGear0)));
         paintPreview(canvas, dir);
       },
       drawCrop: paintCrop,
@@ -729,8 +729,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     return { epoch: worldEpoch, ...memory };
   }
   let baseDoll = entry ? entry.look : restored && loaded ? loaded.plain.look : randomDoll(rand);
-  const startGear = startGear0;
+  // A continued game starts in what the character had on when it was saved.
+  const startGear = wornIn(restored, startGear0);
   const player = dolls.create('char.player', dollWithGear(baseDoll, startGear));
+  /** Draws the avatar in what is worn, and says so on the canvas for the browser tests. */
+  const dressPlayer = (worn: Worn): void => {
+    const d = dollWithGear(baseDoll, worn);
+    player.draw(d);
+    canvas.dataset.look = [d.top, d.topColor, d.bottom, d.bottomColor, d.mainHand, d.offHand].join(
+      ' ',
+    );
+  };
+  dressPlayer(startGear);
   for (const n of Object.values(npcTable())) dolls.create(`char.${n.id}`, n.doll);
   // Anim handles by sprite, action and facing, looked up once. A missing action (a rooted plant
   // has no walk) falls back to idle.
@@ -1080,7 +1090,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     if (!inv) return;
     if (e.code === 'KeyR') {
       baseDoll = randomDoll(rand);
-      player.draw(dollWithGear(baseDoll, inv.equipment));
+      dressPlayer(inv.equipment);
     } else if (e.code === 'KeyG') {
       const slot = inv.slots.findIndex((x) => x && ITEMS[x.item]?.equip);
       if (slot >= 0) pendingCommands.push({ type: 'equip', slot });
@@ -1103,7 +1113,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     apply: (look) => {
       baseDoll = look;
       const inv = state.entities.comps.inventory[who];
-      player.draw(dollWithGear(baseDoll, inv ? inv.equipment : startGear));
+      dressPlayer(inv ? inv.equipment : startGear);
       requestSave('manual');
     },
     onOpenChange: (open) => {
@@ -3254,9 +3264,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               (ev) => (ev.type === 'equipped' || ev.type === 'unequipped') && ev.id === who,
             )
           )
-            player.draw(
-              dollWithGear(baseDoll, state.entities.comps.inventory[who]?.equipment ?? startGear),
-            );
+            dressPlayer(state.entities.comps.inventory[who]?.equipment ?? startGear);
           for (const e of state.events.list) {
             if (e.type === 'roomChanged' && e.who === who) {
               const tx = Math.floor(apos.x / 256 / TILE_PX);

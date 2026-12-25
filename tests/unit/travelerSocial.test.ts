@@ -297,8 +297,9 @@ describe('chips over a simulated day', () => {
   it('every line that offers chips offers 2 to 4, each with a valid reply for that speaker', () => {
     // Seed 3 became 4 in POW-M8-10 part B: with the other regions' Travelers moved home, seed 3's
     // six minutes in Hearthford have no line with chips (seeds 1 to 12 but 3 and 8 have one).
-    const s = world(4);
-    const ids = identitiesOf(4);
+    // Seed 4 became 5 in POW-M9-18, whose new recipes reshuffle the dice (4, 6 and 12 have none now).
+    const s = world(5);
+    const ids = identitiesOf(5);
     const seen = step(s, 30 * 60 * 6);
     const offered = seen.filter((l) => l.chips.length > 0);
     expect(offered.length).toBeGreaterThan(0);

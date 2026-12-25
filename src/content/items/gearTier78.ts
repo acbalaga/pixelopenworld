@@ -98,8 +98,8 @@ export const TIER78_GEAR: readonly ItemDef[] = [
   // Special pieces, read by id by the region that brings their rule: the Desert's heat and mirages
   // (POW-M9-06), the Crown's floating stones (POW-M9-08).
   item('item.water_skin', 'misc', { value: 460, tier: 7, stack: 1, bag: 'tools' }),
-  piece('item.cloak_shade', 7, 'item.robe_silk', false, { top: 'robe', topColor: 'brown' }),
-  piece('item.glasses_smoked', 7, 'item.hood_silk'),
+  piece('item.cloak_shade', 7, 'item.robe_silk', false, { top: 'robe', topColor: 'brown' }, true),
+  piece('item.glasses_smoked', 7, 'item.hood_silk', false, undefined, true),
   piece('item.boots_feather', 8, 'item.band_iron'),
   item('item.stone_caller', 'misc', { value: 900, tier: 8, stack: 1, bag: 'tools' }),
 ];

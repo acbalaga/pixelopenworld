@@ -8,7 +8,9 @@
  *
  * A mini is a short side trip (5 to 8 minutes): at par it should be won nearly always (at least
  * 90% of runs), and its fights should not drag (median under 90 seconds in all). The early row is
- * shown, not checked: it says how hard the minis are for a player ahead of the curve.
+ * shown, not checked: it says how hard the minis are for a player ahead of the curve. Ten runs are
+ * few: a build that truly wins 92% loses two of ten one time in five. So a build under the band is run
+ * again on 40 seeds and judged on those (POW-M9-18).
  *
  * The Old Works Hall's Stone Sentinels are watching statues: in the game they are held while the
  * player looks at them, and the room is crossed by keeping them in view, not by fighting them. The
@@ -63,12 +65,21 @@ interface Cell {
   median: number | null;
 }
 
-function runMini(enc: Encounter[], tier: SimTier, rank: number): Cell[] {
-  return BUILDS.map((b) => {
+/** Runs a build that missed the band is judged on. */
+const RECHECK = 40;
+
+function runMini(
+  enc: Encounter[],
+  tier: SimTier,
+  rank: number,
+  builds: readonly (typeof BUILDS)[number][] = BUILDS,
+  seeds = SEEDS,
+): Cell[] {
+  return builds.map((b) => {
     let wins = 0;
     let fell = 0;
     const times: number[] = [];
-    for (let seed = 1; seed <= SEEDS; seed++) {
+    for (let seed = 1; seed <= seeds; seed++) {
       const r = runScript({
         build: b,
         tier,
@@ -76,7 +87,7 @@ function runMini(enc: Encounter[], tier: SimTier, rank: number): Cell[] {
         seed,
         start: 'engaged',
         food: 3,
-        armor: ARMOR[tier],
+        armor: b.armor?.[tier] ?? ARMOR[tier],
         encounters: enc,
       });
       if (r.won === enc.length) {
@@ -104,6 +115,8 @@ const lines: string[] = [
   `| --- | --- | ${BUILDS.map(() => '---').join(' | ')} |`,
 ];
 const bad: string[] = [];
+/** Under the band on the first runs, inside it on more. */
+const rechecked: string[] = [];
 /** Creatures that move only unseen, which the harness fights as plain creatures. */
 const UNSEEN = new Set(['creature.stone_sentinel']);
 for (const [tier, m] of [
@@ -125,10 +138,14 @@ for (const [tier, m] of [
   lines.push(`| ${name} at par | ${what} | ${atPar.map(cell).join(' | ')} |`);
   lines.push(`| ${name} early | | ${early.map(cell).join(' | ')} |`);
   if (enc.every((e) => UNSEEN.has(e.creature))) continue;
-  atPar.forEach((c, i) => {
-    const pct = (c.wins * 100) / SEEDS;
-    if (pct < MINI_BAND.winPct || c.median === null || c.median > MINI_BAND.medianSec)
-      bad.push(`${name}: ${BUILDS[i]!.label} won ${pct.toFixed(0)}%, median ${c.median ?? '-'} s`);
+  const under = (c: Cell, n: number): boolean =>
+    c.wins * 100 < MINI_BAND.winPct * n || c.median === null || c.median > MINI_BAND.medianSec;
+  atPar.forEach((first, i) => {
+    if (!under(first, SEEDS)) return;
+    const n = Math.max(RECHECK, SEEDS);
+    const c = runMini(enc, tier, par[tier] as number, [BUILDS[i]!], n)[0]!;
+    const line = `${name}: ${BUILDS[i]!.label} won ${((c.wins * 100) / n).toFixed(0)}% of ${n}, median ${c.median?.toFixed(0) ?? '-'} s`;
+    (under(c, n) ? bad : rechecked).push(line);
   });
 }
 lines.push(
@@ -136,6 +153,12 @@ lines.push(
   bad.length
     ? `Outside the band:\n${bad.map((b) => `- ${b}`).join('\n')}`
     : 'All minis in the band at par.',
+  ...(rechecked.length
+    ? [
+        '',
+        `Under it in the first runs and inside it on more:\n${rechecked.map((b) => `- ${b}`).join('\n')}`,
+      ]
+    : []),
 );
 const text = lines.join('\n') + '\n';
 console.log(text);

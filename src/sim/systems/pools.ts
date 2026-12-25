@@ -1,8 +1,8 @@
 import { COMBAT as C } from '../../content/balance/combat';
-import { getComp, query } from '../kernel/entities';
+import { getComp, query, type EntityId } from '../kernel/entities';
 import type { SimState } from '../state';
 import { nudge } from './movement';
-import { applyMods, statusMods } from '../mods';
+import { applyMods, modPct, statusMods, wornMods } from '../mods';
 import { isSwimming } from '../swim';
 import { heatShare, heatDrain } from '../heat';
 import { isChilledThrough } from '../cold';
@@ -42,12 +42,19 @@ export function poolsSystem(
     const v = getComp(state.entities, id, 'vel');
     const still = !v || (v.x === 0 && v.y === 0);
     const every = still ? C.pools.focRegenStillEvery : C.pools.focRegenEvery;
-    if (t % every === 0)
-      p.foc = Math.min(
-        p.focMax,
-        p.foc + applyMods(C.pools.focRegenAmount, 'focRegen', statusMods(state, id)),
-      );
+    if (t % every === 0) p.foc = Math.min(p.focMax, p.foc + focRegen(state, id, t / every));
   }
+}
+
+/**
+ * Focus regained on the `n`th turn, in tenths. A percent is counted in hundredths and the rest
+ * carries over the turns, so a small one is never rounded away: the base is only 2 tenths.
+ */
+function focRegen(state: SimState, id: EntityId, n: number): number {
+  const mods = [...statusMods(state, id), ...wornMods(state, id)];
+  if (mods.length === 0) return C.pools.focRegenAmount;
+  const centi = C.pools.focRegenAmount * (100 + modPct(mods, 'focRegen'));
+  return Math.floor(((n + 1) * centi) / 100) - Math.floor((n * centi) / 100);
 }
 
 /** Applies pending knockback to anything with a body, with collision. */

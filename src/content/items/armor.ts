@@ -1,4 +1,6 @@
 import type { DollGear, EquipSlot, ItemDef } from './types';
+import type { Mod } from './affixes';
+import { casterMods, charmMods } from './casterMods';
 import { item } from './define';
 
 /** Shields, cloth, leather and mail for head, body and legs at two tiers, and accessories. */
@@ -10,6 +12,7 @@ const piece = (
   value: number,
   dur: number,
   doll?: DollGear,
+  mods?: readonly Mod[],
 ): ItemDef =>
   item(id, 'armor', {
     value,
@@ -17,7 +20,7 @@ const piece = (
     quality: true,
     durability: dur,
     affixSlots: slot === 'body' || slot === 'off' ? 2 : 1,
-    equip: { slot, defense, ...(doll ? { doll } : {}) },
+    equip: { slot, defense, ...(mods ? { mods } : {}), ...(doll ? { doll } : {}) },
   });
 
 /**
@@ -37,14 +40,41 @@ export const ARMOR_ITEMS: readonly ItemDef[] = [
   piece('item.shield_buckler', 'off', 1, 2, 18, 60, { offHand: 'shield' }),
   piece('item.shield_iron', 'off', 2, 6, 85, 100, { offHand: 'shield' }),
   piece('item.shield_tower', 'off', 2, 8, 120, 110, { offHand: 'shield' }),
-  // Cloth, tier 1 and 2.
+  // Cloth, tier 1 and 2. The scholar's robe and the silks are caster cloth (POW-M9-18).
   piece('item.cap_wool', 'head', 1, 1, 12, 40),
   piece('item.outfit_wayfarer', 'body', 1, 2, 30, 50, { top: 'tunic', topColor: 'blue' }),
-  piece('item.outfit_scholar', 'body', 1, 1, 45, 50, { top: 'robe', topColor: 'violet' }),
+  piece(
+    'item.outfit_scholar',
+    'body',
+    1,
+    1,
+    45,
+    50,
+    { top: 'robe', topColor: 'violet' },
+    casterMods('body', 1),
+  ),
   piece('item.trousers_wool', 'legs', 1, 1, 14, 40, { bottom: 'trousers', bottomColor: 'brown' }),
-  piece('item.hood_silk', 'head', 2, 2, 40, 60),
-  piece('item.robe_silk', 'body', 2, 3, 90, 70, { top: 'robe', topColor: 'rose' }),
-  piece('item.skirt_silk', 'legs', 2, 2, 42, 60, { bottom: 'skirt', bottomColor: 'rose' }),
+  piece('item.hood_silk', 'head', 2, 2, 40, 60, undefined, casterMods('head', 2)),
+  piece(
+    'item.robe_silk',
+    'body',
+    2,
+    3,
+    90,
+    70,
+    { top: 'robe', topColor: 'rose' },
+    casterMods('body', 2),
+  ),
+  piece(
+    'item.skirt_silk',
+    'legs',
+    2,
+    2,
+    42,
+    60,
+    { bottom: 'skirt', bottomColor: 'rose' },
+    casterMods('legs', 2),
+  ),
   // Leather.
   piece('item.cap_leather', 'head', 1, 2, 22, 50),
   piece('item.jerkin_leather', 'body', 1, 3, 40, 60, { top: 'vest', topColor: 'ochre' }),
@@ -62,8 +92,8 @@ export const ARMOR_ITEMS: readonly ItemDef[] = [
   // Accessories.
   piece('item.ring_copper', 'accessory', 1, 1, 20, 30),
   piece('item.ring_silver', 'accessory', 2, 2, 70, 50),
-  piece('item.amulet_bone', 'accessory', 1, 1, 26, 30),
-  piece('item.charm_sun', 'accessory', 2, 2, 90, 50),
+  piece('item.amulet_bone', 'accessory', 1, 1, 26, 30, undefined, charmMods(1)),
+  piece('item.charm_sun', 'accessory', 2, 2, 90, 50, undefined, charmMods(2)),
   piece('item.belt_leather', 'accessory', 1, 1, 22, 40),
   piece('item.band_iron', 'accessory', 2, 3, 80, 60),
 ];

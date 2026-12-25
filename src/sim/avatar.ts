@@ -50,6 +50,7 @@ import { interactNpc, talk } from './systems/npcs';
 import { claimHelp, collectBasket, giveGift } from './friendship';
 import { interactTraveler } from './travelers/interact';
 import { buy, buyback, haggle, mend, sell } from './trade';
+import { strikesFar } from './combat/magic';
 import { assign, swapLoadout } from './combat/techniques';
 import { newDeeds, showPath, wearPath } from './systems/deeds';
 import { bedNear, sleep } from './systems/fixtures';
@@ -174,7 +175,7 @@ const BOAT_BLOCKED: ReadonlySet<string> = new Set([
  */
 function aboardRefuses(state: SimState, who: EntityId, c: Command): boolean {
   if (BOAT_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return true;
-  if (c.type === 'attack') return getComp(state.entities, who, 'combatant')?.weapon !== 'bow';
+  if (c.type === 'attack') return !strikesFar(getComp(state.entities, who, 'combatant')?.weapon);
   if (c.type === 'interact') {
     const t = contextTarget(state, who);
     const node = t === null ? undefined : getComp(state.entities, t, 'node');

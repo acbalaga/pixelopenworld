@@ -1,8 +1,11 @@
 import { ITEMS_BALANCE } from '../balance/items';
+import type { Mod } from './affixes';
 import { ARMOR_ITEMS } from './armor';
+import { casterMods, charmMods } from './casterMods';
 import { item } from './define';
 import { TOOL_ITEMS } from './tools';
 import type { DollGear, ItemDef, RecipeDef } from './types';
+import { MAGIC_BASE } from './magicBase';
 import { WEAPON_ITEMS } from './weapons';
 
 /**
@@ -15,7 +18,9 @@ const C = ITEMS_BALANCE.gearCurve;
 export type GearTier = keyof typeof C.power;
 
 const base = (id: string): ItemDef => {
-  const d = [...WEAPON_ITEMS, ...ARMOR_ITEMS, ...TOOL_ITEMS].find((i) => i.id === id);
+  const d = [...WEAPON_ITEMS, ...MAGIC_BASE, ...ARMOR_ITEMS, ...TOOL_ITEMS].find(
+    (i) => i.id === id,
+  );
   if (!d) throw new Error(`gear: no tier 2 base ${id}`);
   return d;
 };
@@ -43,21 +48,36 @@ export function weapon(
       weapon: e.weapon as string,
       power,
       ...((speed ?? e.speed) ? { speed: speed ?? e.speed } : {}),
+      ...(e.mods ? { mods: e.mods } : {}),
       ...(e.doll ? { doll: e.doll } : {}),
     },
   });
 }
 
-/** A piece of armor, a shield or an accessory, from its tier 2 base, with its own doll colors. */
+/** Caster cloth and charms keep what they do for magic, at the strength of their tier (POW-M9-18). */
+function modsAt(b: ItemDef, tier: GearTier): readonly Mod[] | undefined {
+  const e = b.equip;
+  if (!e?.mods) return undefined;
+  return e.slot === 'head' || e.slot === 'body' || e.slot === 'legs'
+    ? casterMods(e.slot, tier)
+    : charmMods(tier);
+}
+
+/**
+ * A piece of armor, a shield or an accessory, from its tier 2 base, with its own doll colors. A
+ * `plain` one has its base's shape and nothing it does for magic.
+ */
 export function piece(
   id: string,
   tier: GearTier,
   from: string,
   fine = false,
   doll?: DollGear,
+  plain = false,
 ): ItemDef {
   const b = base(from);
   const e = b.equip!;
+  const mods = plain ? undefined : modsAt(b, tier);
   return item(id, 'armor', {
     value: pct(pct(b.value, C.value[tier]), fine ? C.finePct : 100),
     tier,
@@ -67,6 +87,7 @@ export function piece(
     equip: {
       slot: e.slot,
       defense: pct(pct(e.defense ?? 0, C.defense[tier]), fine ? C.finePct : 100),
+      ...(mods ? { mods } : {}),
       ...(doll ? { doll } : e.doll ? { doll: e.doll } : {}),
     },
   });
