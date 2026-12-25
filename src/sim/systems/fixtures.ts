@@ -892,10 +892,8 @@ export function fixturesSystem(state: SimState): void {
       const middle = { x: p.x, y: p.y - px(TILE / 2) };
       if (!stepsInto(state, a, middle, def.cross !== undefined)) continue;
       // A crossing into another region (POW-M8-10 part A): the game moves the world once the save
-      // is written. Shut until its flag is held; touched once until the move is made.
+      // is written. Touched once until the move is made.
       if (def.cross) {
-        if (def.flagGate && !getComp(state.entities, a, 'journal')?.flags.includes(def.flagGate))
-          continue;
         if (state.crossing) continue;
         const why = def.crossNeeds ? wayShut(state, a, def.crossNeeds) : null;
         if (why !== null && def.crossNeeds) {

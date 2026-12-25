@@ -103,17 +103,6 @@ describe('crossings', () => {
     fixturesSystem(s);
     expect(s.events.list.filter((e) => e.type === 'regionCross')).toEqual([]);
   });
-
-  it('a closed one (the Wyrmstair top before Old Coil) stays shut', () => {
-    const { s, me } = rig('saltreach');
-    spawnFixture(s, 'fixture.cross_wyrmstair_saltreach', 20, 20);
-    s.events.list.length = 0;
-    fixturesSystem(s);
-    expect(s.events.list.some((e) => e.type === 'regionCross')).toBe(false);
-    getComp(s.entities, me, 'journal')!.flags.push('cleared:boss.old_coil');
-    fixturesSystem(s);
-    expect(s.events.list.some((e) => e.type === 'regionCross')).toBe(true);
-  });
 });
 
 describe('Waystones across regions', () => {
