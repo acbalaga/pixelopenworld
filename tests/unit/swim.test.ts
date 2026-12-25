@@ -275,11 +275,12 @@ describe('the shallows bake', () => {
     // laid planks to the Reedwalk: chunks 0-4 and 11-7, and Whisperwood's 0-8.
     // Dawnmeadow's when POW-M8-32 moved the west yard's ways in to its north wall: chunk 0-4.
     // Both when POW-M8-33 laid the wood road: chunks 0-5, 1-4 and 1-5, and Whisperwood's 10-5 and 11-5.
-    dawnmeadow: '9fe3c6f9d5d7226e9ba18ae5b301c7824d439773867e95596c274da4f8c168de',
+    // Both when POW-M8-35 took the west yard away, straightened the cliffs and drew natural water.
+    dawnmeadow: 'f9f4d2c528088be80b615f26c4753d1c7e0e2def5e5be1d82236aa719f2e2000',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.
-    whisperwood: '648b577bb6c9c794e281ed458a85db5ae6c7199e67f8a0f03628099b6abd6ca7',
+    whisperwood: '6a228c7088fb34977bccc44fdaf88aaf9b8e4c234c16d80769c9b00d70af237d',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);

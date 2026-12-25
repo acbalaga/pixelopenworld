@@ -119,6 +119,11 @@ export interface RegionSpec {
    * a stair of squares. Cliffs and walls stay as drawn.
    */
   wander?: number;
+  /**
+   * The same for the line between land and sea alone (POW-M8-35): coasts, lakes and ponds. Every
+   * other edge stays as the mask draws it. Land that this would cut off by water is given to the sea.
+   */
+  coast?: number;
   /** One character per 8 x 8 tiles: `chunks.h * 4` rows of `chunks.w * 4` characters. */
   biomes: readonly string[];
   /** Same grid, digits 0 to 9. A drop between neighbors becomes a cliff. */

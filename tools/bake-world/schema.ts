@@ -21,6 +21,7 @@ const specSchema = z
       .strict(),
     biomeLegend: z.record(z.string().length(1), id),
     wander: z.number().int().min(0).max(7).optional(),
+    coast: z.number().int().min(0).max(7).optional(),
     biomes: z.array(z.string()),
     elevation: z.array(z.string()),
     tide: z.array(z.string()).optional(),
