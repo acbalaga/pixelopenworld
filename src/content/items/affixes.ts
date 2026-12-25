@@ -68,12 +68,17 @@ export type ModStat =
   /** Stamina a ledge climb costs, percent. */
   | 'climbStaPct'
   // Elixirs (POW-M9-10A).
-  /** Focus regeneration, percent. */
+  /** Focus regeneration, percent (elixirs, and caster cloth since POW-M9-18). */
   | 'focRegen'
   /** How far off creatures notice this unit, percent. */
   | 'noticedPct'
   /** The unit cannot be Chilled (a flag). */
-  | 'chillProof';
+  | 'chillProof'
+  // A mage's gear (POW-M9-18).
+  /** Damage of spells and of a wand's, staff's or rod's own blows, percent. */
+  | 'spellPct'
+  /** Focus every technique costs, percent. */
+  | 'focCostPct';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {

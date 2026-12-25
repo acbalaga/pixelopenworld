@@ -1,7 +1,7 @@
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { fill } from '../../content/strings/skills';
 import { EQUIP_SLOTS, type EquipSlot } from '../../content/items/types';
-import { bestGear, gearSheetView, gearTotals, type PieceView } from '../menu/gearModel';
+import { bestGear, gearSheetView, gearTotals, magicTotals, type PieceView } from '../menu/gearModel';
 import { button, type MenuHost, type SheetSpec } from './menuHost';
 import { el, emptyState, put, withIcon } from './parts';
 
@@ -71,6 +71,7 @@ export function gearPane(h: MenuHost): HTMLElement[] {
   put(doll, left, av, right);
   const best = bestGear(state, who);
   const t = gearTotals(state, who);
+  const magic = magicTotals(state, who);
   const line = put(
     el('div', 'pow-gear-sum'),
     el('p', 'pow-gear-totals', fill(G.totals, t)),
@@ -84,7 +85,10 @@ export function gearPane(h: MenuHost): HTMLElement[] {
         )
       : null,
   );
-  return [doll, line];
+  // A mage's gear says what it adds up to on a line of its own (POW-M9-18).
+  return magic.length > 0
+    ? [doll, line, el('p', 'pow-gear-totals', magic.join('. ') + '.')]
+    : [doll, line];
 }
 
 const isSlot = (s: string): s is EquipSlot => (EQUIP_SLOTS as readonly string[]).includes(s);

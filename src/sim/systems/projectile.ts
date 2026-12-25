@@ -1,8 +1,9 @@
 import type { AttackDef } from '../../content/combat/attacks';
-import { dealDamage, centerPx, foes } from '../combat/fighter';
+import { dealDamage, centerPx, foes, radiusOf } from '../combat/fighter';
 import { elementHitsWorld } from '../elements';
 import { hitFixtures } from './dungeon';
 import { len } from '../combat/geometry';
+import { blowSchool, magicRank, rankFor, spellPower } from '../combat/magic';
 import { chargePct } from '../combat/properties';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -38,6 +39,10 @@ export function launchProjectile(
     n = spent.taken;
     tierPct = tierDamagePct(spent.tier);
   }
+  // A wand's or staff's own bolt is of its holder's strongest school, and carries no element.
+  const plain = def.family === 'magic' && proj.element === 'magic';
+  const element = plain ? blowSchool(state, owner) : proj.element;
+  const power = def.family === 'magic' ? spellPower(state, owner, cb.power) : cb.power;
   for (let k = 0; k < n; k++) {
     const turn = n === 1 ? 0 : ((k - (n - 1) / 2) * (def.volley?.spreadDeg ?? 0) * Math.PI) / 180;
     const ax = (f.aim.x * Math.cos(turn) - f.aim.y * Math.sin(turn)) / l;
@@ -50,14 +55,15 @@ export function launchProjectile(
       vx: Math.round(ax * proj.speed * SUBPX),
       vy: Math.round(ay * proj.speed * SUBPX),
       ttl: proj.ttl,
-      power: cb.power,
+      power,
       mult:
         def.family === 'archery'
           ? Math.floor((Math.floor((def.mult * chargePct(f.still)) / 100) * tierPct) / 100)
           : def.mult,
       stagger: def.stagger,
       knock: def.knock,
-      element: proj.element,
+      element,
+      ...(plain ? { plain: true as const } : {}),
       ...(def.applies ? { applies: true } : {}),
       ...(def.drain ? { drain: def.drain } : {}),
       ...(def.inflict ? { inflict: def.inflict } : {}),
@@ -111,7 +117,7 @@ export function projectileSystem(state: SimState): void {
     // A bolt of an element that changes a fixture is spent on it, and so is any shot that breaks a
     // target (a fixture that breaks to `shot`). A creature's shot breaks nothing.
     if (
-      elementHitsWorld(state, pr.element, here) > 0 ||
+      (!pr.plain && elementHitsWorld(state, pr.element, here) > 0) ||
       (pr.team === 0 && hitFixtures(state, 'shot', here) > 0)
     ) {
       destroy(state.entities, id);
@@ -119,7 +125,13 @@ export function projectileSystem(state: SimState): void {
     }
     for (const target of foes(state, pr.team)) {
       const c = centerPx(state, target);
-      if (!c || len({ x: c.x - here.x, y: c.y - here.y }) > HIT_RADIUS) continue;
+      // A player's bolt of magic is met by the whole of a big body, not only its middle (POW-M9-18):
+      // aimed at a boss on the move, it used to pass through its side.
+      const reach =
+        pr.team === 0 && pr.element !== 'archery'
+          ? Math.max(HIT_RADIUS, radiusOf(state, target))
+          : HIT_RADIUS;
+      if (!c || len({ x: c.x - here.x, y: c.y - here.y }) > reach) continue;
       // Reflect (POW-M8-09B): a raised shield turns the bolt back at its source, now the shield's.
       if (hasStatus(state, target, 'reflecting')) {
         const tf = getComp(state.entities, target, 'fighter');
@@ -131,19 +143,18 @@ export function projectileSystem(state: SimState): void {
         emit(state.events, { type: 'reflected', who: target, id });
         break;
       }
-      const owner = getComp(state.entities, pr.owner, 'combatant');
       dealDamage(state, target, {
         src: pr.owner,
         from: here,
         power: pr.power,
-        rank: owner?.skillRank ?? 0,
+        rank: pr.plain ? magicRank(state, pr.owner) : rankFor(state, pr.owner, pr.element),
         mult: pr.mult,
         stagger: pr.stagger,
         knock: pr.knock,
         element: 100,
         heavy: false,
         tag: pr.element,
-        elem: pr.element,
+        ...(pr.plain ? {} : { elem: pr.element }),
         applies: pr.applies === true,
         ...(pr.drain ? { drain: pr.drain } : {}),
         ...(pr.inflict ? { inflict: pr.inflict } : {}),

@@ -32,9 +32,9 @@ const LINES: readonly [string, string, string | null][] = [
   ['technique.heavy_quake', 'technique.heavy_whirl', 'item.maul_deepiron'],
   ['technique.polearms_vault', 'technique.polearms_sweep', 'item.spear_deepiron'],
   ['technique.archery_pinning', 'technique.archery_scatter', 'item.bow_larch'],
-  ['technique.ember_fire_field', 'technique.ember_flame_ring', 'item.sword_deepiron'],
-  ['technique.tide_bubble', 'technique.tide_undertow', 'item.sword_deepiron'],
-  ['technique.gale_cyclone', 'technique.gale_gust', 'item.sword_deepiron'],
+  ['technique.ember_fire_field', 'technique.ember_flame_ring', 'item.staff_larch'],
+  ['technique.tide_bubble', 'technique.tide_undertow', 'item.wand_larch'],
+  ['technique.gale_cyclone', 'technique.gale_gust', 'item.staff_larch'],
 ];
 const WINDOW = 300;
 

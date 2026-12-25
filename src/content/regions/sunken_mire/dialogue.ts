@@ -110,6 +110,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.sword_bog_iron', max: 1 },
       { item: 'item.maul_bog_iron', max: 1 },
       { item: 'item.spear_bog_iron', max: 1 },
+      { item: 'item.spell_rod_bog_iron', max: 1 },
       { item: 'item.helm_bog_iron', max: 1 },
       { item: 'item.greaves_bog_iron', max: 1 },
       { item: 'item.shield_bog_iron', max: 1 },

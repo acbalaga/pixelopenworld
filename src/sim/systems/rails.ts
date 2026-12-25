@@ -11,6 +11,7 @@ import { railLever } from '../../content/world/rails/ironvale';
 import { railRoute, railTiles, type Leg, type RailNet } from '../../content/world/rails/network';
 import type { TilePoint } from '../../content/world/regions/types';
 import type { Command } from '../kernel/commands';
+import { strikesFar } from '../combat/magic';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { dirStep, SUBPX, type Direction } from '../kernel/fixed';
@@ -373,10 +374,12 @@ export function aboardCart(state: SimState, who: EntityId, c: Command): boolean 
     return true;
   }
   if (c.type === 'attack' || c.type === 'technique') {
-    const weapon = WEAPONS[getComp(state.entities, who, 'combatant')?.weapon ?? ''];
-    const skill =
-      c.type === 'attack' ? weapon && `skill.${weapon.family}` : slotSkill(state, who, c.slot);
-    if (skill === undefined || worksAboard(skill)) return false;
+    if (c.type === 'attack') {
+      if (strikesFar(getComp(state.entities, who, 'combatant')?.weapon)) return false;
+    } else {
+      const skill = slotSkill(state, who, c.slot);
+      if (skill === undefined || worksAboard(skill)) return false;
+    }
     refuseRail(state, who, 'hands');
     return true;
   }

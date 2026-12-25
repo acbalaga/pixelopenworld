@@ -49,6 +49,11 @@ export interface EquipDef {
    * frames. Clamped to `COMBAT.weaponSpeed`.
    */
   speed?: number;
+  /**
+   * What the piece does for its wearer besides its numbers (POW-M9-18): caster cloth, charms and
+   * the magic weapons. Quality and wear scale it as they scale power and defense.
+   */
+  mods?: readonly Mod[];
   doll?: DollGear;
 }
 

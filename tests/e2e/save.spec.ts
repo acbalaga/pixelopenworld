@@ -91,6 +91,34 @@ test('play, gain an item and XP, reload: the state is identical', async ({ page 
   expect(problems.csp).toEqual([]);
 });
 
+/**
+ * Owner playtest, December 25: attire came off to the eye on every log out. The save kept it worn,
+ * but the avatar was drawn in a new character's clothes until something was put on again.
+ */
+test('clothes and weapon are still on the avatar after a log out', async ({ page }) => {
+  await page.goto('/?region=slice&foes=0&at=48,41');
+  await ready(page);
+  const fresh = await attr(page, 'data-look');
+  for (const item of ['item.robe_silk', 'item.staff_oak'])
+    await page.evaluate(
+      (i) => (window as unknown as { __pow: { wear(item: string): void } }).__pow.wear(i),
+      item,
+    );
+  await expect.poll(() => attr(page, 'data-look')).toMatch(/robe.*staff/);
+  const worn = await attr(page, 'data-look');
+  expect(worn).not.toBe(fresh);
+  const seq0 = Number((await attr(page, 'data-saved-seq')) ?? '0');
+  await hide(page);
+  await expect
+    .poll(async () => Number((await attr(page, 'data-saved-seq')) ?? '0'))
+    .toBeGreaterThan(seq0);
+
+  await page.goto('/?region=slice&skip=1');
+  await ready(page);
+  expect(await attr(page, 'data-look')).toBe(worn);
+  await shot(page, 'worn-after-reload');
+});
+
 test('a killed save leaves the latest readable: an aborted IndexedDB transaction changes nothing', async ({
   page,
 }) => {

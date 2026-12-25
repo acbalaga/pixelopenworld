@@ -3,6 +3,7 @@ import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
+import { MAGIC } from '../../content/balance/magic';
 import { MINES_BALANCE } from '../../content/balance/mines';
 import { MIRE } from '../../content/balance/mire';
 import { COMBAT as C } from '../../content/balance/combat';
@@ -22,6 +23,7 @@ import { provoke } from './temperament';
 import { blocking, facingOf, hitAngle256 } from './guard';
 import { breaksGuard, knockPx, propertyPct, refundOf, staggerPoints } from './properties';
 import { inShape, len } from './geometry';
+import { blowSchool, magicRank, rankFor, spellPower } from './magic';
 import { recordKill } from '../ledger';
 import { hasArrows } from '../quiver';
 import { isTravelerEntity } from '../travelers/kind';
@@ -82,7 +84,7 @@ export function pxPos(state: SimState, id: EntityId): Vec | null {
 export { centerPx };
 
 /** Half size of a body in px, for hit tests. */
-function radiusOf(state: SimState, id: EntityId): number {
+export function radiusOf(state: SimState, id: EntityId): number {
   const b = getComp(state.entities, id, 'body');
   return b ? Math.max(b.w, b.h) / 2 / SUBPX : 4;
 }
@@ -260,6 +262,8 @@ export interface HitInfo {
   pull?: boolean;
   /** Percent of the damage that heals the attacker. */
   drain?: number;
+  /** Focus the blow gives its attacker back, in tenths (a rod, POW-M9-18). */
+  focBack?: number;
   /** A critical hit whatever the roll. */
   crit?: boolean;
   /** Count the target as staggered for the damage bonus. */
@@ -478,6 +482,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const refund = refundOf(h.tag);
   if (srcPools && refund > 0) srcPools.sta = Math.min(srcPools.staMax, srcPools.sta + refund);
 
+  // A rod's own blow gives some Focus back.
+  if (srcPools && h.focBack) srcPools.foc = Math.min(srcPools.focMax, srcPools.foc + h.focBack);
+
   // Knockback away from the source, spread over a few ticks. A block takes half of it.
   const pos = getComp(e, dst, 'pos');
   if (pos && h.knock > 0) {
@@ -633,7 +640,11 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
   if (hits.length === 0) return;
   hits.sort((a, b) => a.dist - b.dist || a.id - b.id);
   const chosen = def.pierce ? hits : hits.slice(0, f.hit.length === 0 ? 1 : 0);
-  const weaponPower = cb.power;
+  // A spell, or a rod's own sweep, is as strong as its caster is in its school (POW-M9-18).
+  const magic = def.family === 'magic';
+  const blow = magic && !def.element;
+  const power = magic ? spellPower(state, who, cb.power) : cb.power;
+  const rank = blow ? magicRank(state, who) : rankFor(state, who, def.element);
   for (const { id } of chosen) {
     f.hit.push(id);
     // Cyclone draws in only what is small enough; the rest it only strikes.
@@ -646,21 +657,22 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
     dealDamage(state, id, {
       src: who,
       from: me,
-      power: weaponPower,
-      rank: cb.skillRank,
+      power,
+      rank,
       mult: def.mult,
       stagger: def.stagger,
       knock: big ? 0 : def.knock,
       element: 100,
       heavy: def.heavy === true,
       // A spell pays XP to its element, a blow to its weapon family.
-      tag: def.element ?? def.family,
+      tag: def.element ?? (blow ? blowSchool(state, who) : def.family),
       ...(def.element ? { elem: def.element, applies: def.applies === true } : {}),
       ...(def.pull ? { pull: true } : {}),
       ...(def.drain ? { drain: def.drain } : {}),
       ...(def.crit ? { crit: true } : {}),
       ...(def.lastHitStaggers && lastHit ? { asStaggered: true } : {}),
       ...(def.inflict ? { inflict: def.inflict } : {}),
+      ...(def.focBack && f.hit.length <= MAGIC.rod.maxTargets ? { focBack: def.focBack } : {}),
     });
   }
 }

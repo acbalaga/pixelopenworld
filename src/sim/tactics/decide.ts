@@ -13,6 +13,7 @@ import { dungeonOfRoom } from '../../content/world/dungeons';
 import { roomAt } from '../../content/world/rooms';
 import type { TacticRule } from '../automationState';
 import { centerPx } from '../combat/fighter';
+import { techniqueCost } from '../combat/magic';
 import { mealWait } from '../items';
 import type { Command } from '../kernel/commands';
 import { query, type EntityId } from '../kernel/entities';
@@ -181,7 +182,7 @@ export function decide(
     return slot;
   };
   const weapon = WEAPONS[state.entities.comps.combatant[who]?.weapon ?? ''];
-  const reach = weapon?.family === 'archery' ? 90 : (weapon?.reach ?? 20);
+  const reach = Math.min(90, weapon?.reach ?? 20);
   const lockOn = (e: Foe): Command[] => (f.lock === e.id ? [] : [{ type: 'lock', x: e.x, y: e.y }]);
 
   /** The commands for an action, or null when it cannot be taken now. */
@@ -204,7 +205,7 @@ export function decide(
         if ((f.cooldowns[k] ?? 0) > 0) return null;
         const cost = tech.cost;
         const have = cost ? (cost.pool === 'sta' ? pools.sta : pools.foc) : 0;
-        if (cost && have < cost.amount) return null;
+        if (cost && have < techniqueCost(state, who, tech)) return null;
         const aim = dirToward(e.x - me.x, e.y - me.y);
         // Out of the technique's reach, close in first, the way a player walks into range.
         const atk = ATTACKS[tech.attack ?? ''];

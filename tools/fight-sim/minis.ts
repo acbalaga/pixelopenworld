@@ -76,7 +76,7 @@ function runMini(enc: Encounter[], tier: SimTier, rank: number): Cell[] {
         seed,
         start: 'engaged',
         food: 3,
-        armor: ARMOR[tier],
+        armor: b.armor?.[tier] ?? ARMOR[tier],
         encounters: enc,
       });
       if (r.won === enc.length) {

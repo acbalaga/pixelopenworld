@@ -12,6 +12,7 @@ import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { Haggle, SimState } from '../../sim/state';
 import { haggleAsk, haggleLot, haggleOf, lotPay, shopPurse, type LotAsk } from '../../sim/trade';
+import { magicLines } from '../menu/gearModel';
 import { effectLines, usedInLine } from '../menu/model';
 import { itemName } from '../menu/recipeModel';
 import {
@@ -285,6 +286,7 @@ export class ShopPanel {
           wpower: n(ws?.power ?? 0),
           wdefense: n(ws?.defense ?? 0),
         }),
+        ...magicLines(newStack(item, 1)).map((x) => `${x}.`),
       );
     }
     return out.filter(Boolean).join(' ');

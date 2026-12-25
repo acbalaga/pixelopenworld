@@ -421,6 +421,11 @@ export interface Projectile {
   inflict?: readonly { status: string; ticks?: number; staggeredPct?: number }[];
   /** A bolt thrower's bolt: a shut gate or a block stops it (POW-M8-12). */
   bolt?: true;
+  /**
+   * A wand's or staff's own bolt (POW-M9-18): it is of its holder's strongest school for practice,
+   * but carries no element, so it sets nothing alight and starts no reaction.
+   */
+  plain?: true;
 }
 
 /** Coin left behind by a death. */

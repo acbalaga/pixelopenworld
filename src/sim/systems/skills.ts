@@ -9,6 +9,7 @@ import { FIXTURES } from '../../content/world/fixtures';
 import { inSettlement } from '../../content/world/settlements';
 import { WEAPONS } from '../../content/combat/attacks';
 import { TECHNIQUE_LIST } from '../../content/combat/techniques';
+import { magicRank } from '../combat/magic';
 import { countInsight } from '../combat/techniques';
 import { SKILLS, type XpEvent } from '../../content/skills';
 import { getComp, query, type EntityId } from '../kernel/entities';
@@ -77,6 +78,10 @@ function syncWeaponRank(state: SimState, who: EntityId): void {
   if (!cb) return;
   cb.skillRank = 0;
   if (!family) return;
+  if (family === 'magic') {
+    cb.skillRank = magicRank(state, who);
+    return;
+  }
   for (const id of Object.keys(SKILLS).sort()) {
     if (SKILLS[id]?.weapon === family) {
       cb.skillRank = pointsOf(state, who, id);

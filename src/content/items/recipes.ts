@@ -5,6 +5,7 @@ import { TIER34_GEAR_RECIPES } from './gearTier34';
 import { TIER34_POTION_RECIPES } from './consumablesTier34';
 import { TIER56_CONSUMABLE_RECIPES } from './consumablesTier56';
 import { TIER56_GEAR_RECIPES } from './gearTier56';
+import { MAGIC_WEAPON_RECIPES } from './magicGear';
 import type { NodeDef, RecipeDef } from './types';
 
 type Ing = readonly [item: string, qty?: number];
@@ -414,6 +415,7 @@ const LIST: readonly RecipeDef[] = [
   ...TIER34_POTION_RECIPES,
   ...TIER56_GEAR_RECIPES,
   ...TIER56_CONSUMABLE_RECIPES,
+  ...MAGIC_WEAPON_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is found by trying its materials at the bench or loom.
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the

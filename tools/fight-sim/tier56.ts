@@ -104,7 +104,7 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
           rank: par[tier] as number,
           seed: i + 1,
           start: 'engaged',
-          armor: ARMOR[tier],
+          armor: b.armor?.[tier] ?? ARMOR[tier],
           encounters: [{ creature: x.creature, count: 1, boss: x.id }],
         }),
       );

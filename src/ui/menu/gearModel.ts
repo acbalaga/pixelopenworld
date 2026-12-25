@@ -1,10 +1,12 @@
 import { ITEMS } from '../../content/items';
-import { AFFIXES, parseAffix } from '../../content/items/affixes';
+import { AFFIXES, parseAffix, type Mod } from '../../content/items/affixes';
 import { EQUIP_SLOTS, type EquipSlot } from '../../content/items/types';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
+import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
 import { gearStats, isBroken } from '../../sim/items';
+import { innateMods, modAdd, modPct, wornMods } from '../../sim/mods';
 import type { ItemStack, SimState } from '../../sim/state';
 
 /**
@@ -39,18 +41,50 @@ export function pieceName(s: ItemStack): string {
 const affixNames = (s: ItemStack): string[] =>
   (s.affixes ?? []).map((a) => ITEM_STRINGS[AFFIXES[parseAffix(a).id]?.nameKey ?? ''] ?? a);
 
+/** The magic numbers of a piece or of all that is worn, in words (POW-M9-18). Empty for plain gear. */
+function magicWords(mods: readonly Mod[], weapon: string | undefined): string[] {
+  const M = UI_STRINGS.magicGear;
+  const back = ATTACKS[WEAPONS[weapon ?? '']?.auto ?? '']?.focBack ?? 0;
+  const said = (text: string, n: number): string => (n > 0 ? fill(text, { n }) : '');
+  return [
+    said(M.spellPct, modPct(mods, 'spellPct')),
+    said(M.focCostPct, -modPct(mods, 'focCostPct')),
+    said(M.focMax, Math.floor(modAdd(mods, 'focMax') / 10)),
+    said(M.focRegen, modPct(mods, 'focRegen')),
+    said(M.focBack, Math.floor(back / 10)),
+  ].filter((x) => x !== '');
+}
+
+/** What one piece does for a mage, as its quality and wear leave it. */
+export const magicLines = (s: ItemStack): string[] =>
+  magicWords(innateMods(s), ITEMS[s.item]?.equip?.weapon);
+
+/** What everything worn does for a mage together, for the line under the totals. */
+export const magicTotals = (state: SimState, who: number): string[] =>
+  magicWords(wornMods(state, who), state.entities.comps.combatant[who]?.weapon);
+
 const slotOf = (s: ItemStack | null | undefined): EquipSlot | null =>
   (s && ITEMS[s.item]?.equip?.slot) || null;
 
-/** Only pieces of one kind are compared: a bow is not a better sword, nor a shield a lantern. */
+/**
+ * Only pieces of one kind are compared: a bow is not a better sword, nor a shield a lantern, nor an
+ * iron helm a better silk hood. So "Wear best" never takes a mage out of caster cloth.
+ */
 const kindOf = (s: ItemStack): string => {
   const d = ITEMS[s.item];
-  return d?.equip?.weapon ?? d?.gadget ?? d?.equip?.slot ?? '';
+  const e = d?.equip;
+  return e?.weapon ?? d?.gadget ?? (e?.mods ? `${e.slot}.magic` : (e?.slot ?? ''));
 };
 
 const statsOf = (s: ItemStack | null | undefined): { power: number; defense: number } => {
   const d = s ? ITEMS[s.item] : undefined;
   return s && d ? gearStats(d, s) : { power: 0, defense: 0 };
+};
+
+/** How much a piece does for magic, as one number: only pieces of one kind are held against it. */
+const magicOf = (s: ItemStack | null | undefined): number => {
+  const mods = innateMods(s);
+  return modPct(mods, 'spellPct') + modPct(mods, 'focRegen') + modAdd(mods, 'focMax') / 10;
 };
 
 const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
@@ -68,9 +102,11 @@ export function versus(
     dp !== 0 ? fill(S.power, { n: signed(dp) }) : '',
     dd !== 0 ? fill(S.defense, { n: signed(dd) }) : '',
   ].filter((x) => x !== '');
+  const dm = magicOf(s) - magicOf(worn);
+  if (dm !== 0) parts.push(dm > 0 ? S.magicUp : S.magicDown);
   const text = parts.length > 0 ? parts.join(', ') : S.same;
   if (worn && kindOf(worn) !== kindOf(s)) return { text: `${text}, ${S.other}`, sign: 0 };
-  return { text, sign: Math.sign(dp + dd) as 1 | 0 | -1 };
+  return { text, sign: Math.sign(dp + dd + dm) as 1 | 0 | -1 };
 }
 
 function pieceView(s: ItemStack, bag: number | null, worn: ItemStack | null): PieceView {
@@ -80,6 +116,7 @@ function pieceView(s: ItemStack, bag: number | null, worn: ItemStack | null): Pi
   const stats = [
     g.power > 0 ? fill(S.power, { n: g.power }) : '',
     g.defense > 0 ? fill(S.defense, { n: g.defense }) : '',
+    ...magicLines(s),
     ...affixNames(s),
     isBroken(s) ? UI_STRINGS.detailBroken : '',
   ].filter((x) => x !== '');
@@ -107,7 +144,7 @@ export interface GearSheetView {
 
 const total = (s: ItemStack): number => {
   const g = statsOf(s);
-  return g.power + g.defense;
+  return g.power + g.defense + magicOf(s);
 };
 
 /** Everything the sheet of one gear slot shows. */

@@ -3,26 +3,14 @@
  * `<build id>|<creature id>`. An entry here means the number is out of its band on purpose.
  */
 export const DEVIATIONS: Readonly<Record<string, string>> = {
-  'stone|creature.fox':
-    'Stone Fist is a point-blank burst on a fixed cadence, so a creature this small dies to the same number of casts whatever its Health within a few points (3.2 s, just under the band). A gap between builds, accepted (owner decision, see the report notes).',
-  'stone|creature.marsh_leech':
-    'Stone Fist is a point-blank burst on a fixed cadence, so a creature this small dies to the same number of casts whatever its Health within a few points (3.2 s, just under the band). A gap between builds, accepted (owner decision, see the report notes).',
-  'stone|creature.crag_hawk':
-    'Stone Fist is a point-blank burst on a fixed cadence, so a creature this small dies to the same number of casts whatever its Health within a few points (3.2 s, just under the band). A gap between builds, accepted (owner decision, see the report notes).',
   'archery|creature.hollowhorn':
     'A bow stands off a field boss whose melee reach is short, so its damage is not interrupted (about 50 s against a 60 to 90 s band). Fighting from a distance is what the family is for.',
-  'ember|creature.hollowhorn':
-    'Ember Bolt lands from outside its reach now that a cast is never lost (POW-M8-21): about 53 s against a 60 to 90 s band, as with a bow.',
-  'stone|creature.hollowhorn':
-    'Stone Fist staggers it on nearly every cast now that a cast is never lost (POW-M8-21): about 56 s against a 60 to 90 s band, level with the maul.',
   'unarmed|creature.veiled_stag':
     'About 171 s against a 180 to 300 s band. A perfect dodge pays its Stamina back (POW-M8-23), and the wraps spend all of it on blows.',
   'unarmed|creature.bramble_boar':
     'A boar gives ground before it charges (POW-M8-22) and wraps reach only a step, so part of the fight is spent closing in: about 9.0 s against a 4 to 8 s band.',
   'archery|creature.razorbeak':
     'A Razorbeak swoops through and wheels round (POW-M8-22), so an arrow aimed where it was can miss: about 9.1 s against a 4 to 8 s band.',
-  'ember|creature.cinderback_boar':
-    'A boar gives ground before it charges (POW-M8-22), out of the reach of Flame Ring: about 8.9 s against a 4 to 8 s band.',
   'heavy|creature.hollowhorn':
     'The maul is the fastest melee family against Hollowhorn (about 55 s). A gap between builds, which is accepted (owner decision, see the report notes).',
   'archery|creature.old_bramblehide':
@@ -34,8 +22,6 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
   'unarmed|creature.fox':
     'Less knockback (knockPct 45): a Fox is skittish and wraps reach only a step, so the fight turns into a chase. Median 9.2 s against a 4 to 8 s band (6.3 s at full knockback).',
   // Whisperwood's roster (POW-M8-03).
-  'stone|creature.root_weasel':
-    'Stone Fist is a point-blank burst on a fixed cadence, so a creature this small dies to the same number of casts whatever its Health within a few points (3.2 s, just under the band). A gap between builds, accepted (owner decision, see the report notes).',
   'archery|creature.rootling':
     'A Rootling burrows between strikes, as a Burrow Mole does, and an arrow cannot reach it underground, so a bow spends much of the fight waiting for it to surface. Melee and spells punish the surface window.',
   'archery|creature.greymaw':
@@ -53,29 +39,55 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
   'polearms|creature.veiled_stag':
     'Open: at par the spear build loses the Veiled Stag in most seeds. The fight runs past three minutes on six bread, and the charge outranges the poke. Raised as a design query in POW-M8-03B. The stag can also be calmed without a fight.',
   ...saltreachDeviations(),
-  ...tideDeviations(),
+  ...mageDeviations(),
 };
 
 /**
- * Tide pushes and soaks more than it hurts (design/04), so it is the slowest school on a single
- * target even after POW-M8-22 raised Splash and Undertow. These sit just past the give. Anything
- * more would pull its other cells under.
+ * Mages since POW-M9-18: a staff (Ember) and a wand (Tide) strike from a distance, so their fights
+ * are shaped like the bow's above. Against a boss whose reach is short nothing interrupts them, and
+ * a bolt cannot reach what is under the ground or has already wheeled away.
  */
-function tideDeviations(): Record<string, string> {
-  const slow =
-    'Tide controls more than it hurts, so it is the slowest school on one target: just past the band. Raising it further pulls its other fights under.';
-  return Object.fromEntries(
+function mageDeviations(): Record<string, string> {
+  const far =
+    'A bolt strikes from outside its reach, so nothing interrupts it: about 40 to 58 s against a 60 to 90 s band, level with a bow. Fighting from a distance is what a wand and a staff are for.';
+  const under =
+    'It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.';
+  const stag =
+    'The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows landed in four minutes come to more than its Health. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.';
+  const on = (build: string, creatures: readonly string[], why: string): [string, string][] =>
+    creatures.map((c) => [`${build}|creature.${c}`, why]);
+  return Object.fromEntries([
+    ...on(
+      'ember',
+      ['hollowhorn', 'old_bramblehide', 'greymaw', 'mothwife', 'mother_gloom', 'canopy_talon'],
+      far,
+    ),
+    ...on(
+      'tide',
+      ['hollowhorn', 'old_bramblehide', 'greymaw', 'mother_gloom', 'canopy_talon'],
+      far,
+    ),
+    ...on('ember', ['burrow_mole', 'coral_crawler'], under),
+    ...on('tide', ['burrow_mole', 'coral_crawler'], under),
+    ...on('tide', ['veiled_stag'], stag),
+    ...on('stone', ['veiled_stag'], stag),
     [
-      'thornling',
-      'cinderback_boar',
-      'mire_toad',
-      'briar_lynx',
-      'canopy_talon',
-      'coilback',
-      'shore_otter',
-      'cliff_goat',
-    ].map((c) => [`tide|creature.${c}`, slow]),
-  );
+      'ember|creature.thornling_scout',
+      'A staff opens on it before it closes, and it is the frailest of its kind: about 3.2 s against a 4 to 8 s band.',
+    ],
+    [
+      'ember|creature.reef_shark',
+      'A staff strikes it on every pass: about 17 s against a 20 to 40 s band, as with a bow.',
+    ],
+    [
+      'tide|creature.razorbeak',
+      'A Razorbeak wheels round after each swoop, so a bolt aimed where it was can miss: about 9.7 s against a 4 to 8 s band, as with a bow.',
+    ],
+    [
+      'stone|creature.old_bramblehide',
+      'Stone Fist staggers it on nearly every cast, and the rod keeps the Focus for the next: about 57 s against a 60 to 90 s band, level with the maul.',
+    ],
+  ]);
 }
 
 /**
@@ -93,7 +105,5 @@ function saltreachDeviations(): Record<string, string> {
     'A bow shoots a skirmisher on every pass: about 15 s against a 20 to 40 s band, as with Greymaw.';
   out['archery|creature.coral_crawler'] =
     'A Coral Crawler burrows between strikes, as a Burrow Mole does, and an arrow cannot reach it underground: about 12 s against a 4 to 8 s band.';
-  out['stone|creature.cave_shrieker'] =
-    'Stone Fist is point-blank on a fixed cadence, so a creature this small dies to the same number of casts: about 3.2 s, just under the band.';
   return out;
 }

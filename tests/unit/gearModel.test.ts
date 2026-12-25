@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { equip } from '../../src/sim/items';
 import { createDemoState, type ItemStack } from '../../src/sim/state';
-import { bestGear, gearSheetView, pieceName, upgrades, versus } from '../../src/ui/menu/gearModel';
+import {
+  bestGear,
+  gearSheetView,
+  magicTotals,
+  pieceName,
+  upgrades,
+  versus,
+} from '../../src/ui/menu/gearModel';
 
 function rig(worn: Record<string, ItemStack | null>, bag: ItemStack[]) {
   const s = createDemoState(3, 0, 'slice');
@@ -94,5 +101,24 @@ describe('gear against what is worn (POW-M8-29)', () => {
   it('names a piece with its quality', () => {
     expect(pieceName(it1('sword_iron', { q: 1 }))).toBe('Fine Iron Sword');
     expect(pieceName(it1('sword_iron'))).toBe('Iron Sword');
+  });
+
+  it('says what caster gear does, and never calls iron a better silk hood (POW-M9-18)', () => {
+    const { s, me } = rig({ main: it1('staff_ash'), head: it1('hood_silk') }, [
+      it1('helm_iron'),
+      it1('hood_silk', { q: 2 }),
+      it1('sword_steel'),
+      it1('wand_ash'),
+    ]);
+    const v = gearSheetView(s, me, 'head');
+    expect(v.worn!.stats).toContain('Spells 4% stronger');
+    expect(v.worn!.stats).toContain('+7 max Focus');
+    expect(v.fits[0]).toMatchObject({ bag: 1, sign: 1 });
+    expect(v.fits[0]!.versus).toContain('more for magic');
+    expect(v.fits[1]!.versus).toContain('another kind');
+    expect(bestGear(s, me)).toEqual([1]);
+    expect(magicTotals(s, me).join(' ')).toMatch(/Spells 14% stronger/);
+    const wand = gearSheetView(s, me, 'main').fits.find((p) => p.item === 'item.wand_ash');
+    expect(wand!.stats).toContain('Spells cost 25% less Focus');
   });
 });
