@@ -544,6 +544,8 @@ const glassDesert: TileDef[] = [
     'rules_hall',
     'hourglass_front',
     'mirror_gate',
+    // The glass with another you in it (POW-M9-07).
+    'mirror_pane',
     'read_gate',
     'salt_stack',
     'salt_saw',

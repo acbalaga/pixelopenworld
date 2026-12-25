@@ -141,11 +141,26 @@ export function sfxFor(
       return e.who === playerId ? 'sfx.step' : null;
     case 'roofFell':
     case 'bossCrash':
+    case 'sandFall':
+    case 'turnedBack':
       return 'sfx.slam';
     case 'flame':
       return e.who !== playerId ? null : e.step === 'out' ? 'sfx.splash' : 'sfx.chime';
     case 'shattered':
       return e.step === 'melted' ? 'sfx.chime' : 'sfx.slam';
+    // The Glass Desert's (POW-M9-07).
+    case 'slotUsed':
+      return e.who === playerId ? 'sfx.pickup' : null;
+    case 'handsWet':
+      return e.who === playerId ? 'sfx.splash' : null;
+    case 'wokeRoom':
+      return e.who === playerId ? 'sfx.error' : null;
+    case 'decree':
+      return e.step === 'broken' ? 'sfx.error' : 'sfx.chime';
+    case 'basking':
+      return e.step === 'up' ? 'sfx.slam' : 'sfx.chime';
+    case 'bossDrag':
+      return 'sfx.slam';
     case 'doused':
       return 'sfx.splash';
     case 'nightWatch':

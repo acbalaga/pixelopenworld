@@ -188,12 +188,59 @@ function deck(pen: FxPen, x: number, y: number, w: number, h: number, alpha: num
   pen.rect(Layer.Detail, x, y + h - 1, w, 1, DECK.seam, alpha);
 }
 
+const SAND = { shade: '#9a6a48', body: '#c8946a', light: '#efc08c', crest: '#f8d6b8' } as const;
+
+/**
+ * Sand and what it covers (POW-M9-07): a pit that is a drop or filled level, a bank heaped across a way or
+ * run off it, and a drop with nothing under it but a rule, which shows as a faint grid of light to walk on.
+ */
+function drawSand(
+  pen: FxPen,
+  f: FxFixture,
+  s: { w: number; h: number; pool: 'sand' | 'pit'; bank: boolean },
+): void {
+  const x0 = f.tx * TILE;
+  const y0 = f.ty * TILE;
+  for (let y = 0; y < s.h; y++)
+    for (let x = 0; x < s.w; x++) {
+      const [px, py] = [x0 + x * TILE, y0 + y * TILE];
+      if (s.bank) {
+        if (f.open) pen.rect(Layer.Detail, px + 2, py + 12, 12, 2, SAND.body, 0.7);
+        else {
+          pen.rect(Layer.Detail, px, py - 6, TILE, 22, SAND.body);
+          pen.rect(Layer.Detail, px + 1, py - 9, 13, 4, SAND.light);
+          pen.rect(Layer.Detail, px + 3, py - 11, 8, 2, SAND.crest);
+          pen.rect(Layer.Detail, px, py + 12, TILE, 4, SAND.shade);
+          pen.rect(Layer.Detail, px + 2, py + 2, 7, 1, SAND.light);
+          pen.rect(Layer.Detail, px + 6, py + 7, 8, 1, SAND.light);
+        }
+        continue;
+      }
+      if (s.pool === 'sand' && f.open) {
+        pen.sprite(Layer.Detail, `tile.dune_${(f.tx + x + f.ty + y) & 1}`, 'base', px, py);
+        if (y === 0) pen.rect(Layer.Detail, px, py, TILE, 1, SAND.shade);
+        continue;
+      }
+      pen.sprite(Layer.Detail, `tile.dg_chasm${y === 0 ? '_lip' : ''}`, 'base', px + 8, py + 14);
+      if (f.open) {
+        pen.rect(Layer.Detail, px, py + 4, TILE, 1, '#fbe58a', 0.5);
+        pen.rect(Layer.Detail, px, py + 11, TILE, 1, '#fbe58a', 0.5);
+        pen.rect(Layer.Detail, px + 7, py, 1, TILE, '#fbe58a', 0.35);
+        pen.rect(Layer.Detail, px, py, TILE, TILE, '#fbe58a', 0.12);
+      }
+    }
+}
+
 /** Channels: a race that is full or drained, and a raft that floats level or hangs in the drop. */
 function drawFloods(pen: FxPen, all: readonly FxFixture[], now: number): void {
   for (const f of all) {
     const def = FIXTURES[f.kind];
     if (def?.type !== 'flood' || !def.flood) continue;
     const { w, h, pool = 'water', bad } = def.flood;
+    if (pool === 'sand' || pool === 'pit') {
+      drawSand(pen, f, { w, h, pool, bank: def.flood.bank === true });
+      continue;
+    }
     const raft = def.water?.when === 'high';
     const x0 = f.tx * TILE;
     const y0 = f.ty * TILE;
@@ -286,6 +333,8 @@ export function drawWind(pen: FxPen, all: readonly FxFixture[], now: number): vo
 }
 
 const BEAM = { glow: '#ffe9a8', core: '#fffbe6' } as const;
+/** A beam that burns is a hotter color, and shakes. */
+const HOT = { glow: '#ef8a2e', core: '#ffd96a' } as const;
 
 /** Beams of light, a little above the floor, with motes drifting along them. */
 export function drawBeams(pen: FxPen, runs: readonly BeamRun[], now: number): void {
@@ -298,9 +347,11 @@ export function drawBeams(pen: FxPen, runs: readonly BeamRun[], now: number): vo
       across
         ? pen.rect(Layer.Overhead, x, y + off, len, wide, color, alpha, 'lighter')
         : pen.rect(Layer.Overhead, x + off, y, wide, len, color, alpha, 'lighter');
-    bar(-3, 7, BEAM.glow, 0.16);
-    bar(-1, 3, BEAM.glow, 0.32);
-    bar(0, 1, BEAM.core, 0.55);
+    const c = r.burns ? HOT : BEAM;
+    const k = r.burns ? 1.5 + 0.3 * Math.sin(now / 70) : 1;
+    bar(-3, 7, c.glow, 0.16 * k);
+    bar(-1, 3, c.glow, 0.32 * k);
+    bar(0, 1, c.core, Math.min(1, 0.55 * k));
     for (let i = 0; i < len / 24; i++) {
       const d = (i * 24 + now / 60) % len;
       const o = Math.round(Math.sin(now / 400 + i * 2.1) * 2);
