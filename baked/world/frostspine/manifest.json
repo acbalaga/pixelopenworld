@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "frostspine",
-  "hash": "92a69fd67ac8b90e",
+  "hash": "ff905dac42816dba",
   "seed": 20260604,
   "chunks": {
     "w": 12,
@@ -1302,7 +1302,7 @@
       "file": "chunk-5-16.bin",
       "cx": 5,
       "cy": 16,
-      "hash": "c17bbf6820f0efdf"
+      "hash": "940ea5b15f25ae14"
     },
     {
       "file": "chunk-6-16.bin",
