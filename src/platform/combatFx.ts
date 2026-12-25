@@ -64,8 +64,19 @@ export function sfxFor(
     case 'gatherSwing':
     case 'gatherResolved':
       return e.id === playerId && e.sweet ? 'sfx.hit_light' : null;
+    // The step's own sounds (POW-M9-12): a pump of the bellows, and each stroke by how it went.
     case 'craftTap':
-      return e.id === playerId ? 'sfx.hit_light' : null;
+      return e.id === playerId && e.step === 'bellows' ? 'sfx.oar' : null;
+    case 'craftMark':
+      if (e.id !== playerId) return null;
+      if (e.how === 0) return 'sfx.step';
+      return e.step === 'strike'
+        ? e.how === 2
+          ? 'sfx.hit_heavy'
+          : 'sfx.hit_light'
+        : e.how === 2
+          ? 'sfx.pickup'
+          : 'sfx.hit_light';
     case 'perfectDodge':
     case 'parried':
       return 'sfx.chime';

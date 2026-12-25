@@ -176,11 +176,27 @@ export type SimEvent =
       qty: number;
       quality: number;
       source: 'manual' | 'routine';
+      /** What the manual step was worth, 0 to 30. Absent when there was none. */
+      grade?: number;
+      /** One of many (POW-M9-12): how many were asked for, those made by quality, and if more follow. */
+      run?: { of: number; made: number[]; grade: number; more: boolean };
     }
   /** The avatar used a crafting station: the client opens its panel. */
   | { type: 'stationOpened'; id: number; who: number; station: string }
   | { type: 'craftStarted'; id: number; station: string; recipe: string }
-  | { type: 'craftTap'; id: number; n: number }
+  | {
+      type: 'craftTap';
+      id: number;
+      n: number;
+      step: import('../../content/items/stations').StepKind;
+    }
+  /** One stroke of the step was judged: 0 a miss, 1 good, 2 perfect (POW-M9-12). */
+  | {
+      type: 'craftMark';
+      id: number;
+      step: import('../../content/items/stations').StepKind;
+      how: 0 | 1 | 2;
+    }
   | { type: 'repaired'; id: number; item: string; tier: number }
   | { type: 'skillXp'; id: number; skill: string; amount: number }
   | { type: 'skillRankUp'; id: number; skill: string; points: number; mastery: string | null }

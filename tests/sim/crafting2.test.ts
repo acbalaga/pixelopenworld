@@ -6,7 +6,7 @@ import { RECIPES, expand, ingredientKey } from '../../src/content/items/recipes'
 import { STATIONS } from '../../src/content/items/stations';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature, spawnEnemy } from '../../src/sim/combat/enemy';
-import { enchantRoom, gradeHold, gradeTrace, heatAfter, rollQuality } from '../../src/sim/crafting';
+import { enchantRoom, rollQuality } from '../../src/sim/crafting';
 import { activeMods } from '../../src/sim/mods';
 import { addItem, countItem, give } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
@@ -16,9 +16,9 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 import { hasStatus, applyStatus } from '../../src/sim/statuses';
 import { stepWorld } from '../../src/sim/step';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
+import { playCraft } from '../support/craftHand';
 
 const OPEN = { solidAt: (): number => 0 };
-type Point = readonly [number, number];
 
 interface Rig {
   s: SimState;
@@ -57,148 +57,54 @@ const ofType = <T extends SimEvent['type']>(evs: SimEvent[], t: T) =>
   evs.filter((e): e is Extract<SimEvent, { type: T }> => e.type === t);
 const inv = (r: Rig) => r.s.entities.comps.inventory[r.me]!;
 
-/** Points along the craft's path: one per tick for `n` ticks, each `off` units off the line. */
-function along(craft: string, n: number, off = 0): [number, number][] {
-  const path = C.paths[craft] as readonly Point[];
-  const segs = path.slice(1).map((b, i) => ({ a: path[i] as Point, b }));
-  const lens = segs.map((s) => Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]));
-  const total = lens.reduce((x, y) => x + y, 0);
-  const out: [number, number][] = [];
-  for (let i = 0; i < n; i++) {
-    let d = (i / (n - 1)) * total;
-    let k = 0;
-    while (k < segs.length - 1 && d > (lens[k] as number)) d -= lens[k++] as number;
-    const s = segs[k]!;
-    const t = d / (lens[k] as number);
-    out.push([s.a[0] + (s.b[0] - s.a[0]) * t + off, s.a[1] + (s.b[1] - s.a[1]) * t + off]);
-  }
-  return out;
-}
-const flat = (pts: readonly (readonly number[])[]): number[] => pts.flatMap((p) => [...p]);
-
-describe('the trace grade', () => {
-  const path = C.paths.tailoring as readonly Point[];
-  const full = C.step.grade;
-  it('a thumb that follows the line the whole way earns the full grade', () => {
-    expect(gradeTrace(path, flat(along('tailoring', 80)))).toBe(full);
-  });
-  it('samples outside the width earn nothing, and a half way off earns about half', () => {
-    expect(gradeTrace(path, flat(along('tailoring', 80, 400)))).toBe(0);
-    const mixed = [...along('tailoring', 40), ...along('tailoring', 40, 400)];
-    expect(gradeTrace(path, flat(mixed))).toBeGreaterThan(0);
-    expect(gradeTrace(path, flat(mixed))).toBeLessThan(full * 0.75);
-  });
-  it('too few samples, or parking on one spot of the line, scales the grade down', () => {
-    expect(gradeTrace(path, flat(along('tailoring', 8)))).toBeLessThan(full);
-    const parked = Array.from({ length: 80 }, () => [100, 500]).flat();
-    expect(gradeTrace(path, parked)).toBe(0);
-    expect(gradeTrace(path, [])).toBe(0);
-  });
-  it('is the grade of whoever follows the other craft path too', () => {
-    expect(gradeTrace(C.paths.enchanting as readonly Point[], flat(along('enchanting', 90)))).toBe(
-      full,
-    );
-  });
-});
-
-describe('the hold grade', () => {
-  const h = C.step.hold;
-  const centerTicks = h.center / h.perTick;
-  it('releasing in the band is perfect, nearby is partial, far is nothing, and never is nothing', () => {
-    expect(heatAfter(0)).toBe(0);
-    expect(heatAfter(1000)).toBe(1000);
-    expect(gradeHold(Math.round(centerTicks))).toBe(C.step.grade);
-    const partial = gradeHold(Math.round((h.center + 100) / h.perTick));
-    expect(partial).toBeGreaterThan(0);
-    expect(partial).toBeLessThan(C.step.grade);
-    expect(gradeHold(2)).toBe(0);
-    expect(gradeHold(null)).toBe(0);
-    // Farther from the center is never better.
-    let last: number = C.step.grade;
-    for (let t = Math.round(centerTicks); t < 80; t++) {
-      const g = gradeHold(t);
-      expect(g).toBeLessThanOrEqual(last);
-      last = g;
-    }
-  });
-});
-
 describe('the four new crafts, played from fed input', () => {
-  it('Tailoring at the loom: trace the line and a cap comes off the loom', () => {
-    const r = rig('fixture.loom');
-    give(r.s, r.me, 'item.wool_cloth', 1, 'seed');
-    r.tick({ type: 'craft', items: ['item.wool_cloth'] });
-    expect(ofType(r.events, 'craftStarted')[0]).toMatchObject({ station: 'fixture.loom' });
-    const pts = along('tailoring', 90);
-    for (const [x, y] of pts) r.tick({ type: 'craftPoint', x, y });
-    r.run(20);
-    const made = ofType(r.events, 'crafted')[0]!;
-    expect(made).toMatchObject({ item: 'item.cap_wool', tag: 'tailoring' });
-    expect(countItem(inv(r), 'item.cap_wool')).toBe(1);
+  const made = (kind: string, items: string[], idle = false) => {
+    const r = rig(kind);
+    for (const i of items) give(r.s, r.me, i, 1, 'seed');
+    r.tick({ type: 'craft', items });
+    expect(ofType(r.events, 'craftStarted')[0]).toMatchObject({ station: kind });
+    playCraft(r.s, r.me, r.tick, idle);
     expect(r.s.entities.comps.craft[r.me]).toBeNull();
+    return { r, e: ofType(r.events, 'crafted')[0]! };
+  };
+  it('Tailoring at the loom: sew the seam and a cap comes off the loom', () => {
+    const { r, e } = made('fixture.loom', ['item.wool_cloth']);
+    expect(e).toMatchObject({ item: 'item.cap_wool', tag: 'tailoring', grade: C.step.grade });
+    expect(countItem(inv(r), 'item.cap_wool')).toBe(1);
   });
-
-  it('a trace that wanders makes a worse cap than one that follows, and samples outside the window are dropped', () => {
-    const grade = (off: number): number => {
-      const r = rig('fixture.loom', 11);
-      give(r.s, r.me, 'item.wool_cloth', 1, 'seed');
-      r.tick({ type: 'craft', items: ['item.wool_cloth'] });
-      for (const [x, y] of along('tailoring', 90, off)) r.tick({ type: 'craftPoint', x, y });
-      return gradeTrace(
-        C.paths.tailoring as readonly Point[],
-        r.s.entities.comps.craft[r.me]?.samples ?? flat(along('tailoring', 90, off)),
-      );
-    };
-    expect(grade(0)).toBeGreaterThan(grade(300));
+  it('two points in one tick are one sample, and samples past the window are dropped', () => {
     const r = rig('fixture.loom');
     give(r.s, r.me, 'item.wool_cloth', 1, 'seed');
     r.tick({ type: 'craft', items: ['item.wool_cloth'] });
-    r.tick({ type: 'craftPoint', x: 100, y: 500 });
-    r.tick({ type: 'craftPoint', x: 100, y: 500 });
-    // Two points in one tick are one sample.
-    expect((r.s.entities.comps.craft[r.me]!.samples ?? []).length).toBeLessThanOrEqual(4);
+    for (let i = 0; i < 3; i++)
+      r.tick({ type: 'craftPoint', x: 100, y: 500 }, { type: 'craftPoint', x: 100, y: 500 });
+    const c = r.s.entities.comps.craft[r.me]!;
+    expect((c.samples ?? []).length).toBeLessThanOrEqual(2 * (r.s.tick - c.start + 1));
   });
-
-  it('Alchemy at the table: hold, let go in the band, and a potion is made; the pointer can come up on its own', () => {
-    const r = rig('fixture.alchemy_table');
-    give(r.s, r.me, 'item.sunwort', 1, 'seed');
-    give(r.s, r.me, 'item.dew_vial', 1, 'seed');
-    r.tick({ type: 'craft', items: ['item.sunwort', 'item.dew_vial'] });
+  it('Alchemy at the table: keep the flame in its band and a potion is made, or leave it and it is still made', () => {
+    const potion = ['item.sunwort', 'item.dew_vial'];
+    expect(made('fixture.alchemy_table', potion).e).toMatchObject({
+      item: 'item.potion_health_s',
+      grade: C.step.grade,
+    });
+    expect(made('fixture.alchemy_table', potion, true).e).toMatchObject({
+      item: 'item.potion_health_s',
+      grade: 0,
+    });
+  });
+  it('at the oven, never letting go ends the step by itself', () => {
+    const bake = Object.values(RECIPES).find((r) => r.station === 'fixture.oven')!;
+    const units = expand(bake.ingredients);
+    const r = rig('fixture.oven');
+    for (const i of units) give(r.s, r.me, i, 1, 'seed');
+    r.tick({ type: 'craft', items: units });
     r.tick({ type: 'craftHold', on: true });
-    r.run(Math.round(C.step.hold.center / C.step.hold.perTick));
-    r.tick({ type: 'craftHold', on: false });
-    r.run(3);
-    expect(ofType(r.events, 'crafted')[0]).toMatchObject({ item: 'item.potion_health_s' });
-
-    // Never letting go: the heat tops out and the step ends by itself.
-    const q = rig('fixture.alchemy_table');
-    give(q.s, q.me, 'item.sunwort', 1, 'seed');
-    give(q.s, q.me, 'item.dew_vial', 1, 'seed');
-    q.tick({ type: 'craft', items: ['item.sunwort', 'item.dew_vial'] });
-    q.tick({ type: 'craftHold', on: true });
-    q.run(C.step.hold.window + 10);
-    expect(ofType(q.events, 'crafted')).toHaveLength(1);
-    // Never pressing is a craft with no grade, not a stuck one.
-    const z = rig('fixture.alchemy_table');
-    give(z.s, z.me, 'item.sunwort', 1, 'seed');
-    give(z.s, z.me, 'item.dew_vial', 1, 'seed');
-    z.tick({ type: 'craft', items: ['item.sunwort', 'item.dew_vial'] });
-    z.run(C.step.hold.window + 10);
-    expect(ofType(z.events, 'crafted')).toHaveLength(1);
+    r.run(C.step.hold.window);
+    expect(ofType(r.events, 'crafted')[0]).toMatchObject({ item: bake.result, grade: 0 });
   });
-
-  it('Tinkering at the bench uses the timing step, and a gadget is the result', () => {
-    expect(STATIONS['fixture.tinker_bench']!.step).toBe('timing');
-    const r = rig('fixture.tinker_bench');
-    give(r.s, r.me, 'item.clay', 1, 'seed');
-    give(r.s, r.me, 'item.dew_vial', 1, 'seed');
-    r.tick({ type: 'craft', items: ['item.clay', 'item.dew_vial'] });
-    for (const t of C.step.timing.targets) {
-      while (r.s.tick - r.s.entities.comps.craft[r.me]!.start < t) r.tick();
-      r.tick({ type: 'craftStep' });
-    }
-    r.run(12);
-    expect(ofType(r.events, 'crafted')[0]).toMatchObject({ item: 'item.water_flask' });
+  it('Tinkering at the bench: a gadget is the result', () => {
+    const { e } = made('fixture.tinker_bench', ['item.clay', 'item.dew_vial']);
+    expect(e).toMatchObject({ item: 'item.water_flask' });
   });
 });
 
@@ -214,8 +120,7 @@ describe('Enchanting', () => {
     return r;
   }
   const play = (r: Rig): void => {
-    for (const [x, y] of along('enchanting', 95)) r.tick({ type: 'craftPoint', x, y });
-    r.run(12);
+    playCraft(r.s, r.me, r.tick);
   };
   const sword = (r: Rig) => inv(r).slots.find((x) => x?.item === 'item.sword_bronze')!;
 
