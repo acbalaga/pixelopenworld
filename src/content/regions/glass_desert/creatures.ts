@@ -455,9 +455,9 @@ const LIST: CreatureDef[] = [
     territory: { radius: 95, warnTicks: 70 },
     phases: [{ hpPct: 50, speedPct: 120 }],
     archetype: 'chaser',
-    hp: 5100,
+    hp: 5200,
     defense: 40,
-    power: 32,
+    power: 30,
     speed: 270,
     notice: 150,
     lose: 250,
@@ -466,8 +466,8 @@ const LIST: CreatureDef[] = [
     bodyW: 24,
     bodyH: 16,
     attacks: [
-      { attack: 'attack.manyfold_cut', range: 36, cooldown: 70 },
-      { attack: 'attack.manyfold_lunge', range: 96, cooldown: 120 },
+      { attack: 'attack.manyfold_cut', range: 36, cooldown: 90 },
+      { attack: 'attack.manyfold_lunge', range: 96, cooldown: 150 },
       { attack: 'attack.manyfold_fan', range: 120, cooldown: 130, phase: 1 },
     ],
     drops: [
