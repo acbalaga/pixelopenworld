@@ -69,6 +69,13 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     noWear: true,
   }),
   item('item.river_pebble', 'misc', { value: 1 }),
+  // The Glass Desert's dungeons (POW-M9-07 part A): the House of Rules' four signs, carried one at a time,
+  // and the Antlion Farm's planks.
+  item('item.rule_fall', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.rule_small', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.rule_speak', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.rule_quiet', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.gd_plank', 'misc', { value: 0, stack: 2 }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),
   item('item.cart_wheel', 'misc', { value: 12 }),

@@ -18,7 +18,7 @@ export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
     return open ? 'down' : 'up';
   // The reset post borrows the plate sprite and always shows it raised: it is never pressed down.
   if (type === 'resetpost') return 'up';
-  if (type === 'element' || type === 'breakable') return open ? 'open' : 'closed';
+  if (type === 'element' || type === 'breakable' || type === 'slot') return open ? 'open' : 'closed';
   // The storage chest shares the chest sprite and stays shut: it is a counter, not a find.
   if (type === 'storage') return 'closed';
   if (type === 'door' || type === 'gate' || type === 'chest' || type === 'slide' || type === 'lift')

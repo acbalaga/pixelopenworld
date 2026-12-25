@@ -3,11 +3,14 @@ import { campOn, inMirage, type CampDef } from '../content/world/camps';
 import { heatStepAt } from '../content/world/coldGround';
 import { inShadow, shadowAt, sunPct } from '../content/world/shade';
 import { Terrain } from '../content/world/tileset';
-import { getComp, type EntityId } from './kernel/entities';
+import type { RoomDef } from '../content/world/fixtures';
+import { roomAt } from '../content/world/rooms';
+import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { activeMods, modPct } from './mods';
 import { pointsOf } from './skills';
+import { applyStatus } from './statuses';
 import type { SimState } from './state';
 import { feetTile } from './tide';
 import { currentWeather, dayIndex, dayPhase, minuteOfDay } from './time';
@@ -24,7 +27,22 @@ export const inDesert = (state: SimState): boolean => state.region === 'glass_de
 
 /** True while the gauge in the desert means heat and not cold. */
 export const isHot = (state: SimState): boolean =>
-  inDesert(state) && sunPct(minuteOfDay(state.worldTick)) > 0;
+  inDesert(state) && (sunPct(minuteOfDay(state.worldTick)) > 0 || inSunRoom(state));
+
+const roomOf = (state: SimState, who: EntityId): RoomDef | null => {
+  const p = getComp(state.entities, who, 'pos');
+  if (!p) return null;
+  const t = feetTile(p);
+  return state.region === undefined ? null : roomAt(t.x, t.y, state.region);
+};
+
+/** True in a room with no roof to it, where the sun gets in whatever the hour (POW-M9-07). */
+const inSunRoom = (state: SimState): boolean =>
+  query(state.entities, 'avatar').some((who) => roomOf(state, who)?.sun !== undefined);
+
+/** True where nothing notices `who`: a quiet room, or one still asleep (POW-M9-07). */
+const hushedFor = (state: SimState, who: EntityId): boolean =>
+  state.hushed !== undefined && state.hushed.includes(roomOf(state, who)?.id ?? '');
 
 /** The well the caravan city stands at now. */
 export const campNow = (state: SimState): CampDef => campOn(dayIndex(state.worldTick));
@@ -80,7 +98,7 @@ export function drinkSkin(state: SimState, who: EntityId): boolean {
 }
 
 /** Drinks at a well, and fills a water skin that is carried. */
-export function useWell(state: SimState, who: EntityId): void {
+export function useWell(state: SimState, who: EntityId, wets = false): void {
   const f = state.frost;
   f.cold = Math.max(0, f.cold - S.drink);
   const inv = getComp(state.entities, who, 'inventory');
@@ -88,6 +106,10 @@ export function useWell(state: SimState, who: EntityId): void {
     f.skin < S.skinDrinks && (inv?.slots.some((s) => s?.item === 'item.water_skin') ?? false);
   if (filled) f.skin = S.skinDrinks;
   emit(state.events, { type: 'well', who, filled });
+  // A trough to put your arms in (the Salt Maze, POW-M9-07).
+  if (!wets) return;
+  applyStatus(state, who, 'wet', who, { ticks: DESERT.rooms.wetTicks });
+  emit(state.events, { type: 'handsWet', who });
 }
 
 /** The share of walking speed soft sand leaves, percent. A camel does not mind it. */
@@ -104,9 +126,14 @@ export function dunePct(state: SimState, who: EntityId): number {
     : 100;
 }
 
-/** How far off a creature notices `who`, percent: glass rings under anybody running on it. */
+/**
+ * How far off a creature notices `who`, percent: glass rings under anybody running on it, and a room
+ * that is hushed hears nothing.
+ */
 export function glassPct(state: SimState, who: EntityId): number {
-  if (!inDesert(state) || !getComp(state.entities, who, 'avatar')?.sprinting) return 100;
+  if (!inDesert(state)) return 100;
+  if (hushedFor(state, who)) return 0;
+  if (!getComp(state.entities, who, 'avatar')?.sprinting) return 100;
   const p = getComp(state.entities, who, 'pos');
   if (!p) return 100;
   const t = feetTile(p);

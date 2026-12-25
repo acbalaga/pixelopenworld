@@ -13,6 +13,8 @@ import { SUNKEN_MIRE_MAIN_DUNGEONS } from './sunkenMire';
 import { SM_MINIS } from './sunkenMireMinis';
 import { FROSTSPINE_MAIN_DUNGEONS } from './frostspine';
 import { FS_MINIS } from './frostspineMinis';
+import { GLASS_DESERT_MAIN_DUNGEONS } from './glassDesert';
+import { GD_MINIS } from './glassDesertMinis';
 
 /** Every dungeon built with `defineDungeon`, in Dawnmeadow: the Rootway, then the mini-dungeons. */
 export const BUILT_DUNGEONS = [
@@ -38,6 +40,9 @@ export const SUNKEN_MIRE_BUILT = [...SUNKEN_MIRE_MAIN_DUNGEONS, ...SM_MINIS] as 
 /** Frostspine's dungeons (POW-M9-05 part A): the four, then the mini-dungeons. */
 export const FROSTSPINE_BUILT = [...FROSTSPINE_MAIN_DUNGEONS, ...FS_MINIS] as const;
 
+/** The Glass Desert's dungeons (POW-M9-07 part A): the four, then the mini-dungeons. */
+export const GLASS_DESERT_BUILT = [...GLASS_DESERT_MAIN_DUNGEONS, ...GD_MINIS] as const;
+
 /** Every built dungeon of every region. */
 export const ALL_BUILT_DUNGEONS = [
   ...BUILT_DUNGEONS,
@@ -46,6 +51,7 @@ export const ALL_BUILT_DUNGEONS = [
   ...IRONVALE_BUILT,
   ...SUNKEN_MIRE_BUILT,
   ...FROSTSPINE_BUILT,
+  ...GLASS_DESERT_BUILT,
 ] as const;
 
 /** A region's built dungeons. */
@@ -56,5 +62,6 @@ export function builtDungeonsOf(region: string): readonly (typeof ALL_BUILT_DUNG
   if (region === 'ironvale') return IRONVALE_BUILT;
   if (region === 'sunken_mire') return SUNKEN_MIRE_BUILT;
   if (region === 'frostspine') return FROSTSPINE_BUILT;
+  if (region === 'glass_desert') return GLASS_DESERT_BUILT;
   return [];
 }

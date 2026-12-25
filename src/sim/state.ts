@@ -600,6 +600,15 @@ export interface Boss {
   douseAt?: number;
   /** Where its last tick left it, sub-pixels, to see a charge run into something (the Ram King). */
   lastAt?: { x: number; y: number };
+  /** The rule standing over the room, the board it is on, and how many there have been (the Recorder). */
+  decree?:
+    { rule: import('../content/creatures/bosses/types').DecreeRule; board: string } | undefined;
+  decrees?: number;
+  /** The tick it next writes, and the tick a broken rule can next be fined. */
+  decreeAt?: number;
+  finedAt?: number;
+  /** It has had its last light, and is up again (the Noon Lion). */
+  basked?: true;
 }
 
 /** What the avatar has done with people: flags set by dialogue, and requests taken. */
@@ -890,6 +899,9 @@ export interface SimState {
   thawed?: readonly { x: number; y: number; w: number; h: number }[] | undefined;
   flame?: number | undefined;
   still?: Record<string, number> | undefined;
+  /** The Glass Desert's dungeons (POW-M9-07), transient: the rooms nothing stirs in, and the ones woken. */
+  hushed?: readonly string[] | undefined;
+  woken?: readonly string[] | undefined;
   nightWatch?: import('./nightWatch').NightWatch | undefined;
   /** The Gentle cold setting. Transient: the device's settings say it. */
   gentleCold?: boolean;

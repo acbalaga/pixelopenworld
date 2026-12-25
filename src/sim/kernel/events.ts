@@ -121,6 +121,20 @@ export type SimEvent =
   | { type: 'mark'; who: number; step: 'set' | 'passed' | 'held' | 'bit' }
   | { type: 'followed'; who: number; creature: string; done: boolean }
   | { type: 'bossDrank'; id: number; boss: string; tap: string }
+  /** The Glass Desert's dungeons (POW-M9-07). */
+  | { type: 'slotUsed'; who: number; id: number; item: string; step: 'taken' | 'put' | 'changed' }
+  | { type: 'wokeRoom'; who: number; room: string }
+  | { type: 'handsWet'; who: number }
+  | { type: 'turnedBack'; id: number; boss: string }
+  | {
+      type: 'decree';
+      id: number;
+      step: 'made' | 'broken' | 'lifted';
+      rule: 'roll' | 'run' | 'cast';
+    }
+  | { type: 'sandFall'; x: number; y: number; hit: boolean }
+  | { type: 'bossDrag'; id: number }
+  | { type: 'basking'; id: number; step: 'down' | 'up' }
   | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
   | { type: 'tideSplash'; x: number; y: number }
   | { type: 'swimSplash'; who: number; enter: boolean }

@@ -20,7 +20,67 @@ const at = (im: Img, c: number, pts: readonly (readonly [number, number])[]): vo
   for (const [x, y] of pts) im.set(x, y, c);
 };
 
+/** A brass plate on a chain, with what it is about cut in the middle. */
+const ruleSign = (im: Img): void => {
+  line(im, 2, 3, 5, 0, METAL[1]);
+  line(im, 9, 3, 6, 0, METAL[1]);
+  im.rect(0, 3, 11, 10, GOLD[1]);
+  im.rect(0, 3, 11, 3, GOLD[3]);
+  im.rect(0, 4, 0, 10, GOLD[2]);
+  im.rect(0, 10, 11, 10, GOLD[0]);
+};
+
 export const DESERT_ICONS: readonly SpriteDef[] = [
+  // The House of Rules' signs, and a plank (POW-M9-07 part A).
+  icon('rule_fall', (im) => {
+    ruleSign(im);
+    line(im, 6, 5, 6, 8, 0);
+    at(im, 0, [
+      [5, 7],
+      [7, 7],
+      [4, 9],
+      [8, 9],
+    ]);
+  }),
+  icon('rule_small', (im) => {
+    ruleSign(im);
+    im.rect(5, 7, 6, 9, 0);
+    im.set(5, 6, 0);
+    at(im, 0, [
+      [2, 5],
+      [9, 5],
+    ]);
+  }),
+  icon('rule_speak', (im) => {
+    ruleSign(im);
+    im.rect(2, 6, 4, 8, 0);
+    at(im, 0, [
+      [6, 5],
+      [7, 7],
+      [6, 9],
+      [9, 5],
+      [10, 7],
+      [9, 9],
+    ]);
+  }),
+  icon('rule_quiet', (im) => {
+    ruleSign(im);
+    im.rect(3, 7, 8, 7, 0);
+    im.rect(5, 5, 5, 9, 0);
+    im.set(6, 9, 0);
+  }),
+  icon('gd_plank', (im) => {
+    im.rect(0, 4, 11, 8, WOOD[2]);
+    im.rect(0, 4, 11, 4, WOOD[3]);
+    im.rect(0, 8, 11, 8, WOOD[0]);
+    im.rect(3, 6, 7, 6, WOOD[1]);
+    at(im, METAL[2], [
+      [1, 5],
+      [1, 7],
+      [10, 5],
+      [10, 7],
+    ]);
+  }),
   // Three dishes the drawn-to-pattern icons could not tell apart from older ones.
   icon('salt_baked_bream', (im) => {
     // A fish-shaped crust of salt, cracked open along the back.

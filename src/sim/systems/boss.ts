@@ -14,11 +14,13 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { ATTACKS } from '../../content/combat/attacks';
 import { atPeace, douseTarget, firesOf } from '../bossFires';
-import { applyStatus, drain } from '../statuses';
+import { layOpen } from '../bossOpen';
+import { drain } from '../statuses';
 import { countItem } from '../items';
 import { shutTap, tapOpen } from '../taps';
 import { rippling } from '../mireWater';
 import type { SimState } from '../state';
+import { desertBossDone, desertBossTurn } from './bossDesert';
 
 const TILE = 16;
 
@@ -137,19 +139,6 @@ function summon(state: SimState, id: EntityId, call: Summon): EntityId[] {
   return out;
 }
 
-/** Lays a boss open: off its feet for `ticks`, whatever it was doing. */
-function layOpen(state: SimState, id: EntityId, ticks: number): void {
-  const f = getComp(state.entities, id, 'fighter');
-  if (!f || f.state === 'dead') return;
-  f.state = 'stagger';
-  f.t = 0;
-  f.atk = null;
-  f.dv = { x: 0, y: 0 };
-  applyStatus(state, id, 'dazed', id, { ticks });
-  applyStatus(state, id, 'rooted', id, { ticks });
-  emit(state.events, { type: 'staggerBreak', id });
-}
-
 /** Breaks a boss into pieces. It is nowhere to be hit until they come together. */
 function breakApart(state: SimState, id: EntityId, def: BossDef, s: Shatter): void {
   const b = getComp(state.entities, id, 'boss');
@@ -255,6 +244,7 @@ export function bossSystem(state: SimState): void {
     if (b.resolved) continue;
     if (f.state === 'dead') {
       b.resolved = 'fight';
+      desertBossDone(state, def);
       emit(state.events, { type: 'bossResolved', id, boss: def.id, how: 'fight' });
       continue;
     }
@@ -299,9 +289,10 @@ export function bossSystem(state: SimState): void {
       continue;
     }
     crashes(state, id, def);
+    const busy = desertBossTurn(state, id, def);
 
     // The scripted pattern: one attack, a wait, the next, around.
-    if (phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {
+    if (!busy && phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {
       if (b.wait > 0) b.wait--;
       // On its way to a fire, or at peace, it has no eyes for anyone.
       else if (!douseTarget(state, id) && !atPeace(state, id)) {
@@ -350,6 +341,7 @@ export function bossSystem(state: SimState): void {
       }
       if (def.objective.steps.every((s) => b.done.includes(s.id))) {
         b.resolved = 'objective';
+        desertBossDone(state, def);
         // What was done to it was done to it today: tomorrow's has to be followed again.
         const flags = who === null ? undefined : getComp(state.entities, who, 'journal')?.flags;
         for (const s of def.objective.steps) {

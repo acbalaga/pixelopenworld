@@ -29,4 +29,11 @@ export const MOUTH_STAMPS: StampV2[] = [
   mouth('fs_mouth_ice', 'tile.cave_arch', Terrain.Ice, 'tile.ice_spire_0'),
   mouth('fs_mouth_tree', 'tile.cave_arch', Terrain.Needles, 'tile.pine_logs'),
   mouth('fs_mouth_cairn', 'tile.cairn', Terrain.Snow, 'tile.snow_rock_1'),
+  // The Glass Desert's, each on the ground of its place (POW-M9-07).
+  mouth('gd_mouth_well', 'tile.crate', Terrain.Drove, 'tile.water_jars'),
+  mouth('gd_mouth_den', 'tile.cave_arch', Terrain.Dune, 'tile.red_rock_0'),
+  mouth('gd_mouth_city', 'tile.cliff_door', Terrain.OldPaving, 'tile.old_column_broken'),
+  mouth('gd_mouth_slot', 'tile.cave_arch', Terrain.RedFloor, 'tile.red_rock_1'),
+  mouth('gd_mouth_salt', 'tile.cave_arch', Terrain.SaltPan, 'tile.salt_stack'),
+  mouth('gd_mouth_glass', 'tile.cliff_door', Terrain.Glass, 'tile.glass_spire_0'),
 ];

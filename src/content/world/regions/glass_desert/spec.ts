@@ -2,6 +2,8 @@ import { MANYFOLD_REST, MANYFOLD_ROUND } from '../../../regions/glass_desert/roa
 import { CAMP_PLACEMENTS, CAMP_SIZE, CAMPS, MIRAGE_AT, type CampId } from '../../camps';
 import { crossingsIn, DROVE_ROAD, SALT_ROAD } from '../../crossings';
 import { SAND_HATCHES } from '../../desertFixtures';
+import { GD_MOUTHS } from '../../dungeons/glassDesertMinis';
+import { GLASS_DESERT_BUILT } from '../../dungeons/registry';
 import {
   BURNING_GLASS_AT,
   BURNING_GLASS_HEIGHT,
@@ -21,14 +23,14 @@ import { GLASS_DESERT_MIRAGES } from './mirages';
 import { CHUNKS, ZONE_OF } from './zones';
 
 /*
- * The Glass Desert (POW-M9-06, regions/07-glass-desert). 12 x 12 chunks of land on one level, and three
- * rows of rock under it: Mirage, the caravan city, stands in the first three columns of those rows, and
- * its gate at one of three wells by the day of the week (`camps`). This file is authoritative for
- * coordinates; the region doc is authoritative for intent, names and counts. Its dungeons, people,
- * requests and places are POW-M9-07.
+ * The Glass Desert (POW-M9-06, regions/07-glass-desert). 12 x 12 chunks of land on one level, and four
+ * rows of rock under it: Mirage, the caravan city, stands in the first three columns of the first three,
+ * and its gate at one of three wells by the day of the week (`camps`). The rest hold the rooms of its
+ * dungeons (POW-M9-07 part A). This file is authoritative for coordinates; the region doc is
+ * authoritative for intent, names and counts. Its people, requests and places are POW-M9-07 part B.
  */
 
-const CHUNK_ROWS = 15;
+const CHUNK_ROWS = 16;
 
 /** Biome by sketch letter (see `biomeLegend`). */
 const BIOME_OF: Record<string, string> = {
@@ -350,6 +352,22 @@ const placements: Placement[] = [
   ...GLASS_DESERT_MIRAGES,
   // Gathering and fishing.
   ...GLASS_DESERT_CLUSTERS,
+  // The mini-dungeons' mouths. The lost wagon has the open sand for its own.
+  ...Object.values(GD_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
+  // The dungeons (POW-M9-07 part A): their rooms in the rock, and their mouths.
+  ...GLASS_DESERT_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
+];
+
+/** The four dungeons' return secrets, each held by its own rooms (section 8). */
+const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
+  // The Burning Glass's dark room, once its bar has let go.
+  { id: 'glass_dark_room', skill: 'skill.enchanting' },
+  // The House of Rules' room with no sign, for the right sign on the blank hook.
+  { id: 'rules_blank_room' },
+  // The Hourglass's empty half, once the sand is still.
+  { id: 'hourglass_empty_half', skill: 'skill.tinkering' },
+  // The room behind the glass on the Mirror Stair.
+  { id: 'behind_the_glass' },
 ];
 
 const districts: District[] = MIRAGE_PARTS.map((p) => ({
@@ -491,7 +509,7 @@ export const GLASS_DESERT: RegionSpec = {
   arrivals: Object.entries(GLASS_DESERT_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['glass_desert'] ?? [],
-  secrets: [],
+  secrets: DUNGEON_SECRETS,
   pois: [],
   pendingDiscoverables: GLASS_DESERT_PENDING_DISCOVERABLES,
 };

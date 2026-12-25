@@ -14,6 +14,7 @@ import { getComp, query } from '../../src/sim/kernel/entities';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { blocks } from '../../src/sim/systems/collision';
+import { otherTile } from '../../src/sim/mirrorRoom';
 import { slickAt } from '../../src/sim/slide';
 import { CHUNK_TILES, createChunk, tileIndex, type Chunk } from '../../src/sim/world/chunk';
 import { populateMap } from '../../src/sim/world/populate';
@@ -189,8 +190,13 @@ export class DungeonBot {
         return out.reverse();
       }
       for (const [dx, dy] of Object.values(STEP)) {
-        const free = (x: number, y: number): boolean =>
+        const open = (x: number, y: number): boolean =>
           !shut.has(`${x},${y}`) && !blocks(this.grid.solidAt(x, y));
+        // By a glass, the other in it has to have room as well (POW-M9-07).
+        const free = (x: number, y: number): boolean => {
+          const o = open(x, y) ? otherTile(this.s, x, y) : null;
+          return open(x, y) && (!o || open(o.x, o.y));
+        };
         let n = { x: c.x + dx, y: c.y + dy };
         if (!free(n.x, n.y)) continue;
         // Out on slick ice there is no stopping short of the next thing that stands (POW-M9-05).
@@ -307,6 +313,14 @@ export class DungeonBot {
     if (!best) throw new Error(`${this.at()}: cannot reach ${kind}`);
     this.walk(best.stand);
     this.press(best.way);
+    this.back(best.stand);
+  }
+
+  /** Off the edge of what was leaned on, so the next way does not start inside it. */
+  private back(stand: { x: number; y: number }): void {
+    const at = this.tile;
+    if ((at.x !== stand.x || at.y !== stand.y) && this.shut().has(`${at.x},${at.y}`))
+      this.center(stand);
   }
 
   /** Pushes a block `n` tiles. */
@@ -402,7 +416,7 @@ export class DungeonBot {
     throw new Error(`${this.at()}: no boss came`);
   }
 
-  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `boss`. */
+  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `at 3,4 n`, `until kind`, `boss`. */
   play(script: readonly string[]): this {
     for (const line of script) {
       const [verb, a, b, c] = line.split(' ');
@@ -423,6 +437,15 @@ export class DungeonBot {
       } else if (verb === 'step') {
         const [x, y] = a!.split(',').map(Number) as [number, number];
         this.walk(this.d.regionTile(this.room, { x, y }));
+      } else if (verb === 'at') {
+        // Stands on a tile and uses what is that way, where a kind has more than one of it.
+        const [x, y] = a!.split(',').map(Number) as [number, number];
+        this.walk(this.d.regionTile(this.room, { x, y }));
+        this.press(b as Way);
+        this.back(this.d.regionTile(this.room, { x, y }));
+      } else if (verb === 'until') {
+        for (let i = 0; i < 400 && !this.isOpen(a!); i++) this.tick();
+        if (!this.isOpen(a!)) throw new Error(`${this.at()}: ${a} never opened`);
       } else if (verb === 'ride') {
         const [x, y] = b!.split(',').map(Number) as [number, number];
         this.ride(a!, { x, y });

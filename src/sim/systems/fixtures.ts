@@ -27,10 +27,12 @@ import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
-import { applyMods, pathMods } from '../mods';
+import { applyMods, hasStatus, pathMods } from '../mods';
 import { startDive } from '../dive';
 import { touchFlame } from '../flame';
-import { tapOpen } from '../taps';
+import { shutTap, tapOpen } from '../taps';
+import { signOn, useSlot } from '../slots';
+import { otherAt } from '../mirrorRoom';
 import { touchMark } from '../courtMark';
 import { arriveAt, doorstepSystem, stepsInto } from '../doorstep';
 
@@ -47,6 +49,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     kind,
     open: def.litAtStart === true || def.cageAtStart === true,
     home: { ...pos },
+    ...(def.slot?.starts ? { open: true, fed: [def.slot.starts] } : {}),
     ...(def.arena ? { arena: { state: 'idle' as const, wave: 0, foes: [] } } : {}),
   });
   if (def.type === 'board' && def.board)
@@ -109,7 +112,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type !== 'element' &&
     def.type !== 'wall' &&
     def.type !== 'decor' &&
-    (def.type !== 'breakable' || def.dig !== undefined) &&
+    (def.type !== 'breakable' || def.dig !== undefined || def.wetCut !== undefined) &&
     def.type !== 'beam' &&
     def.type !== 'lens' &&
     def.type !== 'molten'
@@ -305,6 +308,11 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
     emit(state.events, { type: 'doorLocked', id, who, key: def.needs.skill });
     return;
   }
+  // Under the wrong sign, or none, nobody is heard (POW-M9-07).
+  if (def.ruled && !signOn(state, def.ruled)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
   if (def.pour || def.cloud) {
     // `systems/brew` sees to what comes of it.
     emit(state.events, { type: 'poured', id, who });
@@ -318,12 +326,14 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   // The sluice holds the water for a turn from now. It latches: once a visit.
   if (def.sluice && f.open) f.until = state.worldTick + SLUICE_HOLD_TICKS;
   emit(state.events, { type: 'switchChanged', id, on: f.open });
+  if (def.spends && f.open) shutTap(state, def.spends);
 }
 
 /** Digs a bank of snow by hand: quietly, for whoever has the skill (POW-M9-05, Undersnow). */
 function useDig(state: SimState, who: EntityId, id: EntityId): void {
   const f = getComp(state.entities, id, 'fixture');
   const dig = f ? FIXTURES[f.kind]?.dig : undefined;
+  if (f && !f.open && FIXTURES[f.kind]?.wetCut) return cutWet(state, who, id);
   if (!f || !dig || f.open) return;
   if (pointsOf(state, who, dig.skill) < dig.points) {
     emit(state.events, { type: 'denied', id: who, reason: 'skill' });
@@ -333,6 +343,20 @@ function useDig(state: SimState, who: EntityId, id: EntityId): void {
   const body = getComp(state.entities, id, 'body');
   if (body) body.solid = false;
   emit(state.events, { type: 'dug', who, id });
+}
+
+/** Cuts a wall of salt with wet hands (POW-M9-07, the Salt Maze). */
+function cutWet(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  if (!f) return;
+  if (!hasStatus(state, who, 'wet')) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  f.open = true;
+  const body = getComp(state.entities, id, 'body');
+  if (body) body.solid = false;
+  emit(state.events, { type: 'wallBroken', id, kind: 'tide' });
 }
 
 /** Looses a bolt thrower's shot. It strikes creatures like an arrow and breaks a target it reaches. */
@@ -698,7 +722,9 @@ export function interactFixture(state: SimState, who: EntityId): void {
     case 'slide':
       return useSlide(state, who, target);
     case 'well':
-      return useWell(state, who);
+      return useWell(state, who, def.wets);
+    case 'slot':
+      return useSlot(state, who, target);
     case 'mailbox':
       emit(state.events, { type: 'mailOpened', id: target, who });
       return;
@@ -790,11 +816,42 @@ export function interactFixture(state: SimState, who: EntityId): void {
   }
 }
 
+/** A step on one plate of a tune: down if it is next, and all of them up again if it is not. */
+function stepTune(state: SimState, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const mine = f ? FIXTURES[f.kind]?.tune : undefined;
+  if (!f || !mine || f.open) return;
+  const down = query(state.entities, 'fixture').filter((other) => {
+    const g = getComp(state.entities, other, 'fixture');
+    return g?.open === true && FIXTURES[g.kind]?.tune?.group === mine.group;
+  });
+  const played = new Set(
+    down.map((other) => FIXTURES[getComp(state.entities, other, 'fixture')!.kind]!.tune!.order),
+  );
+  // A second plate of a note already played says nothing.
+  if (played.has(mine.order)) return;
+  if (played.size === mine.order - 1 && [...played].every((n) => n < mine.order)) {
+    f.open = true;
+    emit(state.events, { type: 'plateChanged', id, pressed: true });
+    return;
+  }
+  for (const other of down) {
+    getComp(state.entities, other, 'fixture')!.open = false;
+    emit(state.events, { type: 'plateChanged', id: other, pressed: false });
+  }
+}
+
 /** Plates, gates and portals, once per tick. */
 export function fixturesSystem(state: SimState): void {
   const avatars = query(state.entities, 'avatar', 'pos').filter(
     (a) => getComp(state.entities, a, 'fighter')?.state !== 'dead',
   );
+  // In a room with a glass in it, what the other stands on counts too (POW-M9-07).
+  const feet = avatars.flatMap((a) => {
+    const p = getComp(state.entities, a, 'pos')!;
+    const g = otherAt(state, p, getComp(state.entities, a, 'body')?.h ?? 0);
+    return g ? [p, g] : [p];
+  });
   const blocks = query(state.entities, 'fixture', 'pos').filter(
     (id) => FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? '']?.type === 'block',
   );
@@ -828,12 +885,22 @@ export function fixturesSystem(state: SimState): void {
           Math.abs(q.y / SUBPX - lift - c.y) <= W.plateRadius
         );
       };
+      const stood = feet.some(
+        (q) =>
+          Math.abs(q.x / SUBPX - c.x) <= W.plateRadius &&
+          Math.abs(q.y / SUBPX - 4 - c.y) <= W.plateRadius,
+      );
+      if (def.tune) {
+        if (stood) stepTune(state, id);
+        if (f.open) pressedKinds.add(f.kind);
+        continue;
+      }
       // Plates take weight. What counts is the plate's `holds`: a block alone unless it says more.
       const holds = def.holds ?? ['block'];
       const byBlock = holds.includes('block') ? blocks.find((b) => near(b, 7)) : undefined;
       const pressed =
         byBlock !== undefined ||
-        (holds.includes('avatar') && avatars.some((a) => near(a, 4))) ||
+        (holds.includes('avatar') && stood) ||
         (holds.includes('creature') && creatures.some((e) => near(e, 4))) ||
         (holds.includes('wall') && walls.some((w) => near(w, 7)));
       if (pressed !== f.open) {
