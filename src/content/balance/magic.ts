@@ -31,11 +31,11 @@ export const MAGIC = {
   /**
    * The signature moves (POW-M9-19). Orb: how far its burst reaches, px, and what it does to all but
    * the one it struck, percent. Quickfire: bolts. Siphon: Focus back for each thing hit, in tenths,
-   * and the most from one.
+   * the most from one, and the ticks its caster is Warded: a rod fights up close in cloth.
    */
   orb: { burstRadius: 32, burstPct: 80 },
   quickfire: { bolts: 5 },
-  siphon: { focBack: 80, maxTargets: 4 },
+  siphon: { focBack: 80, maxTargets: 4, wardTicks: 150 },
   /**
    * A full set of caster cloth (hood, robe, skirt) by tier: Focus added to the pool in tenths, Focus
    * regeneration percent, and spell damage percent. Each piece gives its `share` of the set.

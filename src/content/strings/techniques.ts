@@ -28,7 +28,8 @@ export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
   'technique.wand_quickfire.name': 'Quickfire',
   'technique.wand_quickfire.desc': 'Five quick bolts, one after the other, at one target.',
   'technique.rod_siphon.name': 'Siphon',
-  'technique.rod_siphon.desc': 'Strikes all around you and draws Focus from each thing it hits.',
+  'technique.rod_siphon.desc':
+    'Strikes all around you, draws Focus from each thing it hits, and wards you.',
   'technique.shieldcraft_bash.name': 'Bash',
   'technique.shieldcraft_bash.desc':
     'A short shove with the shield. Heavy stagger. Needs a shield.',

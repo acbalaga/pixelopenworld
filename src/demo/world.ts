@@ -62,7 +62,7 @@ import { GUILD_STRINGS } from '../content/strings/guild';
 import { GUILDS } from '../content/travelers/guilds';
 import { PartyFrames } from '../ui/dom/partyFrames';
 import { TravelerCard } from '../ui/dom/travelerCard';
-import { BUTTON_ICONS } from '../content/sprites/ui/icons';
+import { BUTTON_ICONS } from '../content/ui/buttonIcons';
 import { SIGN_STRINGS } from '../content/strings/signs';
 import { DUNGEON_SIGNS } from '../content/strings/dungeonSigns';
 import { BELL_ORDER } from '../content/world/dungeons/west';

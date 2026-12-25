@@ -1,3 +1,4 @@
+import { MAGIC } from '../balance/magic';
 import type { TechniqueDef } from './techniques';
 
 /**
@@ -12,7 +13,7 @@ const signature = (
   weapon: 'staff' | 'wand' | 'rod',
   name: string,
   icon: string,
-  rest: Pick<TechniqueDef, 'cost' | 'cooldown' | 'aim'>,
+  rest: Pick<TechniqueDef, 'cost' | 'cooldown' | 'aim' | 'effects'>,
 ): TechniqueDef => ({
   id: `technique.${weapon}_${name}`,
   skill: MAGIC_WEAPON_SKILL,
@@ -42,5 +43,6 @@ export const MAGIC_SIGNATURES: readonly TechniqueDef[] = [
     cost: { pool: 'sta', amount: 300 },
     cooldown: 90,
     aim: 'self',
+    effects: [{ kind: 'selfStatus', status: 'warded', ticks: MAGIC.siphon.wardTicks }],
   }),
 ];

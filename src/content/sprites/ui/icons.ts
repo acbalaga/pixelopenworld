@@ -803,14 +803,3 @@ export const UI_ICONS: readonly SpriteDef[] = [
   note,
   ...VARIANTS,
 ];
-
-/** Icon sprite id for each on-screen button. Technique buttons take their icon from the technique. */
-export const BUTTON_ICONS: Readonly<Record<string, string>> = {
-  attack: 'ui.icon_attack',
-  dodge: 'ui.icon_dodge',
-  guard: 'ui.icon_guard',
-  context: 'ui.icon_context',
-  menu: 'ui.icon_menu',
-  bag: 'ui.icon_bag',
-  swap: 'ui.icon_haggle',
-};

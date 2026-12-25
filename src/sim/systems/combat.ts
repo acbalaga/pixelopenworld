@@ -180,7 +180,12 @@ function advanceAttack(state: SimState, id: EntityId): void {
       f.dv = { x: Math.round((f.aim.x / l) * per), y: Math.round((f.aim.y / l) * per) };
     }
     // A rod's Siphon goes off all around: the ring is drawn whatever it hits.
-    if (f.t === activeFrom && def.family === 'magic' && !def.element && def.shape.kind === 'circle') {
+    if (
+      f.t === activeFrom &&
+      def.family === 'magic' &&
+      !def.element &&
+      def.shape.kind === 'circle'
+    ) {
       const me = centerPx(state, id);
       if (me)
         emit(state.events, {

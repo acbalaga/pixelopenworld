@@ -392,6 +392,14 @@ describe('the signature moves of magic weapons (POW-M9-19)', () => {
     expect(hits).toHaveLength(MAGIC.quickfire.bolts);
   });
 
+  it('Siphon wards its caster, who fights up close in cloth', () => {
+    const r = rig({ wear: ['item.spell_rod_copper'], gap: 200 });
+    const seen = r.run(20, [cast(0)]);
+    expect(
+      seen.some((e) => e.type === 'statusApplied' && e.id === r.me && e.status === 'warded'),
+    ).toBe(true);
+  });
+
   it('Siphon strikes all around and pays Focus back for each, up to its limit', () => {
     const back = (extra: number): number => {
       const r = rig({ points: { 'skill.tide': 5 }, wear: ['item.spell_rod_copper'], gap: 18 });

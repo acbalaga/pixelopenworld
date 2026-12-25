@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { SPRITES } from '../../src/content/sprites';
-import { BUTTON_ICONS, UI_ICONS } from '../../src/content/sprites/ui/icons';
+import { UI_ICONS } from '../../src/content/sprites/ui/icons';
+import { BUTTON_ICONS } from '../../src/content/ui/buttonIcons';
 import { gridFromDef, TRANSPARENT } from '../../src/content/sprites/grid';
 import { BUILD_ID, BUILD_LABEL, BUILD_TIME } from '../../src/shared/version';
 

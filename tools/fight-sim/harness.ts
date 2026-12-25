@@ -320,9 +320,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
   const memory = newTacticsMemory(seed);
   // A weapon's own move is learned by using it, so a build at its par rank has it.
   if (o.signature && weapon?.signature) learnTechnique(s, me, weapon.signature);
-  const sig = o.signature
-    ? TECHNIQUES[s.entities.comps.fighter[me]!.slots[0] ?? '']
-    : undefined;
+  const sig = o.signature ? TECHNIQUES[s.entities.comps.fighter[me]!.slots[0] ?? ''] : undefined;
   let ttk: number | null = null;
   let died = false;
   let eaten = 0;
