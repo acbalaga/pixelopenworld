@@ -55,6 +55,13 @@ export interface SaveManagerDeps {
   newId: () => string;
   /** Called with every committed save. Dev builds use it to run the validator on each save. */
   audit?: (plain: SavePlain) => void;
+  /**
+   * Awaited before a save is migrated and checked, with the save as it was stored. The game registers
+   * the content the save's items and requests come from here: the checks ask that content where each
+   * thing can come from, so a save read without it would be flagged for good (POW-M9-20). A failure is
+   * the caller's to handle. It never counts against the save.
+   */
+  ready?: (raw: SavePlain) => Promise<void>;
 }
 
 /** The save module's front door: commit snapshots, load with fallback. Callers never see storage or encoding. */
@@ -245,9 +252,19 @@ export class SaveManager {
     for (const s of order) {
       const rec = slots[s];
       if (!rec) continue;
+      let raw: SavePlain;
       try {
         if ((await sha256Hex(rec.bytes)) !== rec.checksum) throw new Error('checksum mismatch');
-        const migrated = migrate(await codec.decode(rec.bytes));
+        raw = await codec.decode(rec.bytes);
+      } catch (e) {
+        skipped.push({ slot: s, reason: e instanceof Error ? e.message : String(e) });
+        firstBad ??= rec;
+        continue;
+      }
+      // Outside the try: content that did not load says nothing about the save.
+      await this.deps.ready?.(raw);
+      try {
+        const migrated = migrate(raw);
         const chain = chainOf(migrated, s, slots);
         // The validator runs on every load. A Flagged save stays Flagged; a new finding adds to it.
         const found: Reason[] = validateSave(migrated, { chain }).reasons;
