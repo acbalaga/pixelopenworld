@@ -1029,6 +1029,47 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     inn: 'highhearth.guesthouse',
     halls: { 9: 'bell_court.hall', 12: 'base_camp.hall' },
   },
+  // The Glass Desert (POW-M9-07 part B). Mirage's places go with it from well to well.
+  glass_desert: {
+    tier: 7,
+    gather: {
+      'skill.foraging': 'oasis.gardens',
+      'skill.mining': 'saltcamp.saws',
+      'skill.logging': 'mirage.wright',
+      'skill.fishing': 'oasis.gardens',
+    },
+    station: {
+      'fixture.anvil': 'mirage.smithy',
+      'fixture.workbench': 'mirage.wright',
+      'fixture.loom': 'mirage.weaver',
+      'fixture.alchemy_table': 'mirage.still',
+      'fixture.tinker_bench': 'mirage.tinker',
+      'fixture.rune_stone': 'mirage.rune_house',
+      camp_pot: 'mirage.inn_yard',
+      'fixture.oven': 'mirage.inn',
+    },
+    fight: [
+      { place: 'saltcamp.pens', creature: 'creature.moon_jackal' },
+      { place: 'mirror_stair.gate', creature: 'creature.glass_scorpion' },
+      { place: 'burning_glass.front', creature: 'creature.sunray_lizard' },
+      { place: 'buried_city.court', creature: 'creature.jar_lurker' },
+      { place: 'oasis.gardens', creature: 'creature.dune_hopper' },
+      { place: 'map_hall.tables', creature: 'creature.sand_skink' },
+    ],
+    social: [
+      ['mirage.square', 5],
+      ['mirage.inn_yard', 4],
+      ['lantern_steps.terrace', 2],
+    ],
+    trade: 'mirage.market',
+    square: 'mirage.square',
+    shelter: [
+      ['mirage.inn', 6],
+      ['mirage.weaver', 1],
+    ],
+    inn: 'mirage.inn',
+    halls: { 3: 'map_hall.hall' },
+  },
 };
 
 /**
@@ -1042,6 +1083,7 @@ export const HOME_REGIONS: Readonly<Record<number, string>> = {
   4: 'ironvale',
   5: 'sunken_mire',
   6: 'frostspine',
+  7: 'glass_desert',
 };
 
 /**
@@ -1057,6 +1099,7 @@ export const LOST_CAMPS: Readonly<
   saltreach: { handle: 'RiverStone', place: 'saltreach.lost_camp', chance: 0.6 },
   sunken_mire: { handle: 'quietcat', place: 'sunken_mire.lost_camp', chance: 0.6 },
   frostspine: { handle: 'NoScopeNed', place: 'frostspine.lost_camp', chance: 0.6 },
+  glass_desert: { handle: 'ByTheBook', place: 'glass_desert.lost_camp', chance: 0.6 },
   ironvale: { handle: 'Marrow', place: 'ironvale.lost_camp', chance: 0.6 },
 };
 

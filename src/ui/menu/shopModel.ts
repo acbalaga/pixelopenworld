@@ -10,6 +10,7 @@ import { wantedItems } from '../../sim/requestLog';
 import { addStack, sameStack, stackSize } from '../../sim/stacks';
 import type { ItemStack, SimState } from '../../sim/state';
 import { lotReach } from '../../sim/lot';
+import { dayIndex } from '../../sim/time';
 import {
   keeper,
   lotLines,
@@ -17,6 +18,7 @@ import {
   openBuy,
   openSell,
   payable,
+  soldHere,
   shopPurse,
   shopTakes,
   type LotAsk,
@@ -251,7 +253,9 @@ export function buyRows(state: SimState, who: number, shopId: string): BuyRow[] 
   const shop = findShop(shopId);
   const k = keeper(state, shopId)?.npc;
   const inv = state.entities.comps.inventory[who];
-  return (shop?.stock ?? []).map(({ item }) => {
+  const day = dayIndex(state.worldTick);
+  const shelf = (shop?.stock ?? []).filter((l) => soldHere(l, day));
+  return shelf.map(({ item }) => {
     const ammo = ITEMS[item]?.ammo;
     return {
       key: item,

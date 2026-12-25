@@ -68,6 +68,22 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     equip: { slot: 'accessory' },
     noWear: true,
   }),
+  // The Glass Desert (POW-M9-07 part B): what its requests and quest lines hand over.
+  item('item.line_flag', 'misc', { value: 0, stack: 5 }),
+  item('item.wax_paper', 'misc', { value: 0, stack: 4 }),
+  item('item.shade_cloth', 'misc', { value: 0, stack: 5 }),
+  item('item.survey_peg', 'misc', { value: 0, stack: 4 }),
+  item('item.old_sheet', 'misc', { value: 0, stack: 1 }),
+  // Its hidden quests' rewards. None can be sold or made.
+  item('item.camel_bell', 'misc', { value: 0, stack: 1 }),
+  item('item.mirage_bead', 'misc', { value: 0, stack: 1 }),
+  item('item.paper_parasol', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
   item('item.river_pebble', 'misc', { value: 1 }),
   // The Glass Desert's dungeons (POW-M9-07 part A): the House of Rules' four signs, carried one at a time,
   // and the Antlion Farm's planks.

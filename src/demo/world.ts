@@ -3103,7 +3103,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   'frost.run',
                 );
               else if (e.type === 'blizzardBell') frostLine(FROST_STRINGS.bell);
-              else if (e.type === 'charmBell' && e.who === who) frostLine(FROST_STRINGS.charm);
+              else if (e.type === 'charmBell' && e.who === who)
+                frostLine(e.of === 'sandstorm' ? DESERT_STRINGS.charm : FROST_STRINGS.charm);
               // Its dungeons (POW-M9-05 part A): the roof, the flame, the bosses' turns, and the watch.
               else if (e.type === 'roofFell') {
                 brews.push({

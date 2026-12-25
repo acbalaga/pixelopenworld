@@ -4,6 +4,7 @@ export const DESERT_STRINGS = {
   full: 'The heat is too much. Shade, a well or a Waystone will cool you.',
   eased: 'You can think again.',
   storm: 'A brown wall stands on the horizon, and it is getting taller. A sandstorm is coming.',
+  charm: 'The camel bell in your bag rings by itself. A sandstorm is on its way.',
   moved: 'The caravan has packed up. Its smoke is over {well} now.',
   movedInside: 'The wagons rolled at dawn, and took you along. Mirage is at {well}.',
   wells: {

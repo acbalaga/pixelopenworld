@@ -1185,6 +1185,171 @@ function smallProps(): SpriteDef[] {
   ];
 }
 
+/**
+ * What its requests, quest lines and hidden quests stand on the land (POW-M9-07 part B): a pole with no
+ * flag, a wheel sunk to the hub, a carved wall, prints, a peg's hole, a gauge stone, damp sand, a stone
+ * of names, a wagon under a dune, a map mark, a spring, half a table, a chair, a full jar and a bell.
+ */
+function storyProps(): SpriteDef[] {
+  const draw = (id: string, paint: (im: Img) => void): SpriteDef => {
+    const im = new Img(16, 16);
+    paint(im);
+    return prop(id, im);
+  };
+  const flat = (id: string, paint: (im: Img) => void): SpriteDef => {
+    const im = new Img(16, 16);
+    paint(im);
+    return mark(id, im);
+  };
+  return [
+    draw('prop.gd_bare_pole', (im) => {
+      im.rect(7, 1, 8, 13, WOOD[1]);
+      im.rect(7, 1, 7, 13, WOOD[2]);
+      im.rect(6, 2, 9, 2, STRAW[1]);
+      im.rect(9, 3, 9, 5, STRAW[2]);
+      im.rect(5, 13, 10, 14, SAND[2]);
+    }),
+    draw('prop.gd_stuck_wheel', (im) => {
+      shadedEllipse(im, 8, 9, 6, 6, WOOD);
+      shadedEllipse(im, 8, 9, 4, 4, SAND);
+      im.rect(7, 3, 8, 14, WOOD[1]);
+      im.rect(2, 8, 13, 9, WOOD[1]);
+      im.rect(7, 8, 8, 9, METAL[2]);
+      im.rect(1, 11, 14, 14, SAND[1]);
+      im.rect(1, 11, 14, 11, SAND[2]);
+    }),
+    draw('prop.gd_carved_wall', (im) => {
+      im.rect(1, 2, 14, 13, BONE[2]);
+      im.rect(1, 2, 14, 3, BONE[3]);
+      im.rect(1, 13, 14, 13, BONE[1]);
+      for (const [x, y] of [
+        [3, 5],
+        [7, 5],
+        [11, 5],
+        [3, 9],
+        [7, 9],
+        [11, 9],
+      ] as const) {
+        im.rect(x, y, x + 2, y, BONE[1]);
+        im.rect(x + ((x + y) & 1), y + 1, x + ((x + y) & 1), y + 2, BONE[1]);
+      }
+    }),
+    flat('prop.gd_prints', (im) => {
+      for (const [x, y] of [
+        [3, 12],
+        [7, 9],
+        [5, 5],
+        [10, 3],
+      ] as const) {
+        im.rect(x, y, x + 1, y + 1, SAND[0]);
+        im.set(x - 1, y - 1, SAND[0]);
+        im.set(x + 2, y - 1, SAND[0]);
+      }
+    }),
+    draw('prop.gd_peg_hole', (im) => {
+      for (const [x, y] of [
+        [3, 11],
+        [11, 11],
+        [4, 7],
+        [10, 7],
+      ] as const)
+        im.rect(x, y, x + 1, y + 1, STONE[2]);
+      im.rect(6, 9, 9, 11, STONE[3]);
+      im.rect(7, 10, 8, 10, DARK);
+    }),
+    draw('prop.gd_gauge', (im) => {
+      im.rect(5, 2, 10, 14, BONE[2]);
+      im.rect(5, 2, 10, 2, BONE[3]);
+      im.rect(5, 3, 5, 14, BONE[3]);
+      for (let y = 4; y < 14; y += 2) im.rect(7, y, y % 4 ? 8 : 9, y, WATER[0]);
+      im.rect(6, 11, 10, 11, WATER[2]);
+    }),
+    flat('prop.gd_damp_sand', (im) => {
+      shadedEllipse(im, 8, 9, 6, 4, BARK);
+      im.rect(6, 8, 9, 9, BARK[1]);
+      im.set(5, 7, WATER[2]);
+      im.set(10, 10, WATER[2]);
+    }),
+    draw('prop.gd_name_stone', (im) => {
+      im.rect(4, 3, 11, 14, BONE[2]);
+      im.rect(5, 2, 10, 2, BONE[3]);
+      im.rect(4, 3, 4, 14, BONE[3]);
+      for (let y = 5; y < 13; y += 2) im.rect(6, y, y === 7 ? 8 : 9, y, BONE[1]);
+      im.rect(3, 13, 12, 14, SAND[1]);
+    }),
+    draw('prop.gd_wagon_tip', (im) => {
+      shadedEllipse(im, 8, 11, 7, 3, SAND);
+      im.rect(6, 4, 10, 9, WOOD[1]);
+      im.rect(6, 4, 10, 4, WOOD[3]);
+      im.rect(7, 2, 7, 4, FLAME[2]);
+      im.rect(5, 9, 11, 10, SAND[2]);
+    }),
+    draw('prop.gd_wagon_side', (im) => {
+      im.rect(1, 3, 14, 11, FLAME[1]);
+      im.rect(1, 3, 14, 3, FLAME[3]);
+      im.rect(5, 5, 9, 8, WOOD[0]);
+      im.rect(6, 6, 6, 7, STRAW[3]);
+      im.rect(1, 10, 14, 11, WOOD[1]);
+      im.rect(0, 12, 15, 14, SAND[1]);
+      im.rect(0, 12, 15, 12, SAND[2]);
+    }),
+    draw('prop.gd_wagon_board', (im) => {
+      im.rect(2, 4, 13, 11, WOOD[2]);
+      im.rect(2, 4, 13, 4, WOOD[3]);
+      for (let y = 6; y < 11; y += 2) im.rect(4, y, y === 8 ? 9 : 11, y, STRAW[3]);
+      im.rect(1, 11, 14, 14, SAND[1]);
+    }),
+    draw('prop.gd_map_mark', (im) => {
+      im.rect(6, 6, 10, 13, STONE[2]);
+      im.rect(5, 9, 11, 13, STONE[1]);
+      im.rect(6, 6, 10, 6, STONE[3]);
+      im.rect(4, 13, 12, 14, STONE[0]);
+      im.rect(7, 1, 7, 6, METAL[2]);
+      im.rect(8, 1, 11, 3, WATER[2]);
+    }),
+    draw('prop.gd_spring', (im) => {
+      shadedEllipse(im, 8, 9, 6, 4, STONE);
+      shadedEllipse(im, 8, 9, 4, 2, WATER);
+      im.set(6, 8, PALE);
+      im.set(9, 9, PALE);
+      im.rect(2, 5, 3, 8, LEAF[2]);
+      im.rect(12, 4, 13, 7, LEAF[1]);
+    }),
+    draw('prop.gd_low_table', (im) => {
+      im.rect(1, 6, 14, 10, WOOD[2]);
+      im.rect(1, 6, 14, 6, WOOD[3]);
+      im.rect(2, 11, 3, 13, WOOD[0]);
+      im.rect(12, 11, 13, 13, WOOD[0]);
+      im.rect(5, 6, 10, 10, ROSE[1]);
+      im.rect(7, 4, 8, 7, STRAW[3]);
+    }),
+    draw('prop.gd_chair', (im) => {
+      im.rect(4, 1, 5, 9, WOOD[2]);
+      im.rect(4, 1, 11, 2, WOOD[3]);
+      im.rect(6, 3, 10, 7, WATER[1]);
+      im.rect(4, 8, 12, 9, WOOD[2]);
+      im.rect(4, 8, 12, 8, WOOD[3]);
+      im.rect(4, 10, 5, 14, WOOD[1]);
+      im.rect(11, 10, 12, 14, WOOD[1]);
+    }),
+    draw('prop.gd_full_jar', (im) => {
+      shadedEllipse(im, 8, 10, 4, 4, RED);
+      im.rect(6, 4, 9, 6, RED[2]);
+      im.rect(5, 3, 10, 4, RED[3]);
+      im.rect(6, 3, 9, 3, WATER[3]);
+    }),
+    draw('prop.gd_camel_bell', (im) => {
+      im.rect(3, 1, 4, 14, WOOD[1]);
+      im.rect(3, 1, 10, 2, WOOD[2]);
+      im.rect(8, 3, 9, 3, STRAW[0]);
+      im.rect(6, 4, 11, 9, STRAW[1]);
+      im.rect(6, 4, 7, 9, STRAW[2]);
+      im.rect(5, 9, 12, 9, STRAW[2]);
+      im.rect(8, 10, 9, 11, METAL[1]);
+    }),
+  ];
+}
+
 /** What stands on the sky line and what the rules draw: a sun glint, ripples of a ring, a mirage's shimmer. */
 function fx(): SpriteDef[] {
   const glint = (v: number): SpriteDef => {
@@ -1258,6 +1423,7 @@ export function glassDesertSprites(): SpriteDef[] {
     mirrorGate(),
     readGate(),
     ...smallProps(),
+    ...storyProps(),
     ...fx(),
   ];
 }

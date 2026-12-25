@@ -138,4 +138,5 @@ export const REQUEST_BOARD_PLACES: Readonly<Record<string, { region: string; pla
   'board.port_brine': { region: 'saltreach', place: 'port_brine' },
   'board.stiltwater': { region: 'sunken_mire', place: 'stiltwater' },
   'board.highhearth': { region: 'frostspine', place: 'highhearth' },
+  'board.mirage': { region: 'glass_desert', place: 'south_well' },
 };

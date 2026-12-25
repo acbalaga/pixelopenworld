@@ -144,6 +144,20 @@ export const PACING_BUDGETS: Readonly<
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
+  // regions/07-glass-desert section 14: 1,251 minutes, about 21 hours.
+  glass_desert: {
+    dungeons: { count: 4, minutes: 135 },
+    miniDungeons: { count: 12, minutes: 96 },
+    pois: { count: 30, minutes: 120 },
+    requests: { count: 25, minutes: 255 },
+    threads: { count: 5, minutes: 225 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 0, minutes: 0 },
+    trials50: { count: 0, minutes: 0 },
+    trials75: { count: 12, minutes: 240 },
+    singulars: { count: 3, minutes: 90 },
+    extras: { count: 0, minutes: 90 },
+  },
 };
 
 /** A Waystone found, read and attuned, in minutes (counted under `extras`). */

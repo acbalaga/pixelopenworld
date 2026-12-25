@@ -17,6 +17,7 @@ import type {
 } from '../../content/singulars/types';
 import { ITEMS } from '../../content/items';
 import { inArea } from '../../content/world/areas';
+import { CAMP_SIZE, CAMPS } from '../../content/world/camps';
 import { WAKE_TABLES } from '../../content/world/wake';
 import { destroy, getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
@@ -26,7 +27,7 @@ import { liveLanterns } from '../lanterns';
 import { addXp, pointsOf } from '../skills';
 import type { DayPhase } from '../../content/balance/time';
 import { dayPhase, dayIndex, weatherOn } from '../time';
-import { isLowestTide, TIDE_HALF_TICKS } from '../tide';
+import { feetTile, isLowestTide, TIDE_HALF_TICKS } from '../tide';
 import { TIDE_CLOCK } from '../../content/balance/tide';
 import type { SimState, SingularProgress } from '../state';
 
@@ -42,6 +43,18 @@ const GULL_FEED = {
 } as const;
 /** How near a wake point (tiles) counts as being at it. */
 export const WAKE_RADIUS_TILES = 12;
+
+/** The well whose camp the avatar is in, in the Glass Desert (POW-M9-07 part B). */
+function wellAt(state: SimState, who: EntityId): string | null {
+  const p = getComp(state.entities, who, 'pos');
+  if (!p || currentRegion(state) !== 'glass_desert') return null;
+  const t = feetTile(p);
+  return (
+    CAMPS.find(
+      (c) => t.x >= c.x && t.x < c.x + CAMP_SIZE.w && t.y >= c.y && t.y < c.y + CAMP_SIZE.h,
+    )?.id ?? null
+  );
+}
 
 /** What an event says, in the terms a step asks for. */
 interface Seen {
@@ -63,7 +76,7 @@ function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
         : null;
     case 'sleptOutdoors':
       return e.who === who
-        ? { kind: 'slept', subject: null, item: null, place: e.wake, spot: null }
+        ? { kind: 'slept', subject: null, item: null, place: e.wake, spot: wellAt(state, who) }
         : null;
     case 'stationOpened': {
       return e.who === who

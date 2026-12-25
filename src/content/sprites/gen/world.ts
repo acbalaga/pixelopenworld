@@ -1591,6 +1591,7 @@ export function worldSprites(): SpriteDef[] {
     guildPost('prop.guild_stiltwalkers', LEAF, 'board'),
     guildPost('prop.guild_summit', FIRE, 'board'),
     guildPost('prop.guild_ninth_bell', VIOLET, 'flame'),
+    guildPost('prop.guild_folded_map', GOLD, 'board'),
     waystone(),
     lockedDoor(),
     gate(),

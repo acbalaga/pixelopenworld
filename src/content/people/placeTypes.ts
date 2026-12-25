@@ -55,7 +55,17 @@ export interface PlaceDef {
     | 'base_camp'
     | 'bell_court'
     | 'glacier'
-    | 'pass';
+    | 'pass'
+    // The Glass Desert (POW-M9-07 part B): the caravan city, its villages and what stands on the sand.
+    | 'mirage'
+    | 'lantern_steps'
+    | 'saltcamp'
+    | 'map_hall'
+    | 'oasis'
+    | 'buried_city'
+    | 'glass_flats'
+    | 'mirror_stair'
+    | 'dunes';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

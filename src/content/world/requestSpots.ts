@@ -28,6 +28,7 @@ import {
   FS_SUMMIT_FIRE,
 } from '../pois/frostspineRequestSites';
 import { FS_CLOCK, FS_TRIAL_SITES } from '../pois/frostspineTrialSites';
+import { GD_REQUEST_FIXTURES, GD_REQUEST_SITES, GD_SITES } from '../pois/glassDesertRequestSites';
 import { WW_REQUEST_FIXTURES, WW_REQUEST_SITES } from '../pois/whisperwoodRequestSites';
 import type { FixtureDef } from './fixtures';
 import { IV_TIMETABLE } from './rails/ironvale';
@@ -45,6 +46,20 @@ export interface RequestSpot {
 /** Tiles round the middle of a search's circle, and how far off the true spot the middle sits. */
 export const SEARCH_TILES = 18;
 const OFF_TILES = 10;
+
+/** What a Mirage asker can name outright. The tracks, the poles and the dune wagon are a search. */
+const KNOWN_GD: readonly string[] = [
+  GD_SITES.wheel,
+  GD_SITES.bed,
+  GD_SITES.lamp,
+  GD_SITES.marker,
+  GD_SITES.gauge,
+  GD_SITES.names1,
+  GD_SITES.names2,
+  GD_SITES.gate,
+  GD_SITES.check,
+  GD_SITES.table,
+];
 
 /** What the asker can place: a named building, a road, or a tree already found. */
 const KNOWN: ReadonlySet<string> = new Set([
@@ -83,6 +98,8 @@ const KNOWN: ReadonlySet<string> = new Set([
   FS_HEARTH_BOWL,
   // The clock posts stand on the way up, in plain sight. The stakes are a search.
   FS_CLOCK,
+  // The Glass Desert: a wagon, a lamp, a bed, a well or a wall the asker can name.
+  ...KNOWN_GD,
 ]);
 
 /** A fixed direction for each thing, so its circle never moves. */
@@ -111,6 +128,7 @@ const SITES: readonly (readonly [string, readonly { kind: string; x: number; y: 
   ['ironvale', IV_REQUEST_SITES],
   ['sunken_mire', SM_REQUEST_SITES],
   ['frostspine', [...FS_REQUEST_SITES, ...FS_TRIAL_SITES]],
+  ['glass_desert', GD_REQUEST_SITES],
 ];
 const BY_KIND: ReadonlyMap<string, RequestSpot> = new Map(
   SITES.flatMap(([region, list]) =>
@@ -124,6 +142,7 @@ const FIXTURES: readonly FixtureDef[] = [
   ...IV_REQUEST_FIXTURES,
   ...SM_REQUEST_FIXTURES,
   ...FS_REQUEST_FIXTURES,
+  ...GD_REQUEST_FIXTURES,
 ];
 const BY_FLAG: ReadonlyMap<string, RequestSpot> = new Map(
   FIXTURES.flatMap((f) => {

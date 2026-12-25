@@ -1,4 +1,5 @@
 import { authoredTrialStrings } from '../skills/dawnmeadowTrials';
+import { glassDesertTrialStrings } from '../skills/glassDesertTrials';
 import { frostspineTrialStrings } from '../skills/frostspineTrials';
 import { ironvaleTrialStrings } from '../skills/ironvaleTrials';
 import { sunkenMireTrialStrings } from '../skills/sunkenMireTrials';
@@ -28,6 +29,7 @@ export const TRIAL_STRINGS: Readonly<Record<string, string>> = {
   ...ironvaleTrialStrings(),
   ...sunkenMireTrialStrings(),
   ...frostspineTrialStrings(),
+  ...glassDesertTrialStrings(),
   'trial.blades.15.intro':
     'Three Mosslings, one after another, with a blade, and not one of them lands a hit on you. Then I will believe your edge.',
   'trial.blades.15.hint': 'Orla, at the gate, wants a clean fight with a blade.',

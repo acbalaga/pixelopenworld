@@ -96,7 +96,7 @@ export type SimEvent =
   | { type: 'waterSkin'; who: number; left: number; ok: boolean }
   | { type: 'wayShut'; who: number; way: 'ford' | 'glide'; why: string }
   /** The tenth bell, in the bag, before the monastery's own (POW-M9-05 part B). */
-  | { type: 'charmBell'; who: number }
+  | { type: 'charmBell'; who: number; of?: 'sandstorm' }
   /** Frostspine's dungeons (POW-M9-05). */
   | { type: 'slid'; who: number }
   | { type: 'dug'; who: number; id: number }

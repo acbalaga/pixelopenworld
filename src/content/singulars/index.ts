@@ -39,6 +39,15 @@ import {
   FS_TENTH_BELL,
 } from '../pois/frostspineSingularSites';
 
+import {
+  GD_BELL_POST,
+  GD_CHAIR,
+  GD_FULL_JAR,
+  GD_HIDDEN_FLAGS,
+  GD_MIRAGE_TRAVELER,
+  GD_SECOND_CHAIR,
+} from '../pois/glassDesertSingularSites';
+
 export type { SingularDef, SingularStep, SingularPred, SingularEffect } from './types';
 
 /** Flags the Cold Oven sets, read by Tobin's dialogue (never by a UI string). */
@@ -527,6 +536,89 @@ const FROSTSPINE_SINGULARS: SingularDef[] = [
   },
 ];
 
+/**
+ * The Glass Desert's hidden quests (POW-M9-07 part B, regions/07-glass-desert). None is posted, hinted or
+ * marked.
+ */
+const GLASS_DESERT_SINGULARS: SingularDef[] = [
+  {
+    id: 'singular.empty_chair',
+    region: 'glass_desert',
+    estMinutes: 30,
+    // The chair in the dunes, sat in at dusk on three different days.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: GD_CHAIR,
+      when: [{ phase: ['dusk'] }],
+      count: { n: 3, by: 'day' },
+      then: [{ setFlag: GD_HIDDEN_FLAGS.company }],
+    },
+    steps: [
+      {
+        id: 'company',
+        on: 'fixtureUsed',
+        subject: GD_SECOND_CHAIR,
+        when: [{ phase: ['dusk'] }],
+      },
+    ],
+    reward: [{ give: 'item.paper_parasol', qty: 1 }],
+  },
+  {
+    id: 'singular.thirsty_mirage',
+    region: 'glass_desert',
+    estMinutes: 30,
+    // A bowl of water set down for a wanderer who isn't there, on three different days.
+    trigger: {
+      id: 'trigger',
+      on: 'itemDropped',
+      subject: 'item.water_bowl',
+      when: [
+        { near: { fixture: GD_MIRAGE_TRAVELER, px: 160 } },
+        { phase: ['day'] },
+        { weather: ['clear', 'heat'] },
+      ],
+      count: { n: 3, by: 'day' },
+      takes: true,
+      then: [{ setFlag: GD_HIDDEN_FLAGS.jar }],
+    },
+    steps: [
+      {
+        id: 'jar',
+        on: 'fixtureUsed',
+        subject: GD_FULL_JAR,
+        then: [{ setFlag: GD_HIDDEN_FLAGS.drunk }],
+      },
+    ],
+    reward: [
+      { give: 'item.mirage_bead', qty: 1 },
+      { xp: { skill: 'skill.survival', amount: 500 } },
+    ],
+  },
+  {
+    id: 'singular.three_wells',
+    region: 'glass_desert',
+    estMinutes: 30,
+    // A night slept out beside each of the three wells, in any order.
+    trigger: {
+      id: 'trigger',
+      on: 'slept',
+      when: [{ near: { fixture: 'fixture.gd_well', px: 240 } }],
+      count: { n: 3, by: 'spot' },
+      then: [{ setFlag: GD_HIDDEN_FLAGS.bell }],
+    },
+    steps: [
+      {
+        id: 'bell',
+        on: 'fixtureUsed',
+        subject: GD_BELL_POST,
+        then: [{ setFlag: GD_HIDDEN_FLAGS.taken }],
+      },
+    ],
+    reward: [{ give: 'item.camel_bell', qty: 1 }],
+  },
+];
+
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
 
 /**
@@ -630,6 +722,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
       ...WHISPERWOOD_SINGULARS,
       ...SUNKEN_MIRE_SINGULARS,
       ...FROSTSPINE_SINGULARS,
+      ...GLASS_DESERT_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

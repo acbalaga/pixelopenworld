@@ -19,6 +19,9 @@ import { IV_REQUEST_FIXTURES } from '../pois/ironvaleRequestSites';
 import { IV_SINGULAR_FIXTURES } from '../pois/ironvaleSingularSites';
 import { WW_SINGULAR_FIXTURES } from '../pois/whisperwoodSingularSites';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { GD_REQUEST_FIXTURES } from '../pois/glassDesertRequestSites';
+import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
+import { GD_SINGULAR_FIXTURES } from '../pois/glassDesertSingularSites';
 import { FS_REQUEST_FIXTURES } from '../pois/frostspineRequestSites';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { FS_SINGULAR_FIXTURES } from '../pois/frostspineSingularSites';
@@ -295,9 +298,10 @@ export interface FixtureDef {
   regrows?: boolean;
   /**
    * There only for an avatar whose journal holds `from` and does not yet hold `until` (POW-M9-05
-   * part B, a snowman that is somewhere else each morning). It blocks nothing.
+   * part B, a snowman that is somewhere else each morning), or once that avatar's `request` is done
+   * (POW-M9-07 part B, a well they dug). It blocks nothing.
    */
-  present?: { from: string; until?: string };
+  present?: { from: string; until?: string } | { request: string };
   /** There only while the Glass Desert says so (POW-M9-06, `desertFixtures`). */
   when?: FixtureWhen;
   /** Portal: a way out of the region that asks for more than walking (POW-M9-06, `sim/desert`). */
@@ -350,7 +354,7 @@ export interface FixtureDef {
     flag: string;
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
-    weather?: 'clear' | 'rain' | 'storm' | 'blizzard';
+    weather?: 'clear' | 'rain' | 'storm' | 'blizzard' | 'sandstorm';
     /** Only for someone who has kept still here for this many ticks (POW-M9-05). */
     still?: number;
     /** Only while a fixture of this kind burns. */
@@ -712,6 +716,14 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     hall: 9,
   },
+  // The Society of the Folded Map's post, in its hall (POW-M9-07 part B).
+  {
+    kind: 'fixture.guild_hall_folded_map',
+    type: 'guildHall',
+    sprite: 'prop.guild_folded_map',
+    size: 12,
+    hall: 3,
+  },
   {
     kind: 'fixture.fs_inner_court_door',
     type: 'door',
@@ -890,6 +902,14 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.board',
     size: 14,
     board: 'board.highhearth',
+  },
+  // Mirage's board stands in its square, and goes with the city (POW-M9-07 part B).
+  {
+    kind: 'fixture.board_mirage',
+    type: 'board',
+    sprite: 'prop.board',
+    size: 14,
+    board: 'board.mirage',
   },
   // A satchel a patrol dropped in the first cave room. Taking it is one way to finish the boar request.
   {
@@ -1200,6 +1220,9 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...FS_TRIAL_FIXTURES,
     ...FS_SINGULAR_FIXTURES,
     ...FS_SECRET_FIXTURES,
+    ...GD_REQUEST_FIXTURES,
+    ...GD_SINGULAR_FIXTURES,
+    ...GD_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),

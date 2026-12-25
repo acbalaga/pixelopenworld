@@ -164,6 +164,7 @@ const TABLE: Record<string, string> = {
   'board.port_brine.name': 'Port Brine board',
   'board.stiltwater.name': 'Stiltwater board',
   'board.highhearth.name': 'Highhearth board',
+  'board.mirage.name': 'Mirage board',
   'request.board.empty': 'Nothing is posted. New jobs go up at dawn.',
   'request.board.take': 'Take it',
   'request.board.turnIn': 'Hand in',

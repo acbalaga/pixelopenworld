@@ -1,3 +1,4 @@
+import type { CampId } from '../world/camps';
 import type { DayPhase, Season, Weather } from '../balance/time';
 import type { DollSpec } from '../dolls/parts';
 import type { BagFilter } from '../items/types';
@@ -109,8 +110,11 @@ export interface ShopDef {
   npc: string;
   /** The region whose price table applies (`SHOP_BALANCE.regionPct`). */
   region: string;
-  /** What is on sale, in order, and how many are on the shelf after each dawn restock. */
-  stock: readonly { item: string; max: number }[];
+  /**
+   * What is on sale, in order, and how many are on the shelf after each dawn restock. A line with a
+   * `well` is there only while the caravan city stands at that one (POW-M9-07 part B, `camps`).
+   */
+  stock: readonly { item: string; max: number; well?: CampId }[];
   /** The Bag filters of the things this shop will buy. Anything with a value in them. */
   buys: readonly BagFilter[];
   /** The shopkeeper's coin: what they hold at the start, and the most they will hold. */

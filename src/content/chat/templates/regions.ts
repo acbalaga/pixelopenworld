@@ -3,7 +3,7 @@ import { T } from './helper';
 
 /**
  * Talk about Whisperwood, Ironvale (POW-M8-10 part B), Sunken Mire (POW-M9-03 part B)
- * and Frostspine (POW-M9-05 part B), as the coast has its own (`sea.ts`): said
+ * , Frostspine (POW-M9-05 part B) and the Glass Desert (POW-M9-07 part B), as the coast has its own (`sea.ts`): said
  * only while the player is in that region. Every claim matches what the game does, and nothing
  * here touches the hidden layer.
  */
@@ -250,6 +250,63 @@ export const FROST: readonly ChatTemplate[] = [
     [
       'does the Summit Club really write your sled times on the wall?',
       'how do you get into the Ninth Bell? is it all duels?',
+    ],
+    { when: { archetype: ['Newbie', 'Casual', 'Socializer'] } },
+  ),
+];
+
+export const SAND: readonly ChatTemplate[] = [
+  T('sand.sun.n01', 'complaint', 'state.sand', [
+    'I can hear my own hat cooking. where is the shade',
+    'crossed the dunes at noon. do not cross the dunes at noon',
+  ]),
+  T('sand.sun.n02', 'question', 'state.sand', [
+    'what do you wear out here? I drink the whole skin before the first well',
+    'is there any shade between the wells or do I just run',
+  ]),
+  T('sand.sun.n03', 'answer', 'state.sand', [
+    'walk on the north side of the cliffs, go from sail to sail, and fill your skin at every well',
+    'silk helps, a shade cloak helps more, and it is all easier after dark',
+  ]),
+  T('sand.town.n01', 'question', 'state.sand', [
+    'does anyone know which well Mirage is at today?',
+    'the town was HERE yesterday. there was a town',
+  ]),
+  T('sand.town.n02', 'answer', 'state.sand', [
+    'look for the smoke, Mirage is always under it',
+    'it moves every few days. the map shows you where it is now',
+  ]),
+  T('sand.storm.n01', 'event', 'state.sand', [
+    'brown wall on the horizon, get behind a rock',
+    'the storm blew the sand off a hatch by the road, look around after it',
+  ]),
+  T(
+    'sand.mirage.n01',
+    'banter',
+    'state.sand',
+    [
+      'waved at somebody for a full minute. they were not there',
+      'chased a chest all the way over a dune. there was no chest',
+    ],
+    { when: { archetype: ['Casual', 'Explorer', 'Newbie', 'Socializer'] } },
+  ),
+  T(
+    'sand.fold.n01',
+    'lfg',
+    'state.sand',
+    [
+      'anyone for Manyfold? it gets up off the glass after dark',
+      'need one more for Manyfold tonight, and mind the edges',
+    ],
+    { when: { archetype: ['Grinder', 'Veteran'], phase: ['dusk', 'night'] } },
+  ),
+  T(
+    'sand.guild.n01',
+    'question',
+    'state.sand',
+    [
+      'does the Folded Map really correct your map before they say hello?',
+      'how do you get into the Folded Map? is it all measuring?',
     ],
     { when: { archetype: ['Newbie', 'Casual', 'Socializer'] } },
   ),
