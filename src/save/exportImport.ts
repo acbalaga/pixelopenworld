@@ -42,6 +42,8 @@ export async function planImport(
   bytes: Uint8Array,
   source?: SealSource,
   now: () => number = wallNow,
+  /** As `SaveManagerDeps.ready`: registers the content the save is checked against. */
+  ready?: (raw: SavePlain) => Promise<void>,
 ): Promise<ImportPlan> {
   let opened: SavePlain;
   try {
@@ -50,6 +52,7 @@ export async function planImport(
     if (e instanceof SealError) throw new ImportError(e.code, e.message);
     throw e;
   }
+  await ready?.(opened);
   let migrated: SavePlain;
   try {
     migrated = migrate(opened);

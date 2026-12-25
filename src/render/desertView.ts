@@ -9,7 +9,7 @@ import type { EntityId } from '../sim/kernel/entities';
 import type { SimState } from '../sim/state';
 import { minuteOfDay } from '../sim/time';
 import type { FxPen } from './dungeonFx';
-import type { LandmarkBox } from './edgeMarkers';
+import type { PlaceBox } from './edgeMarker';
 import { Layer } from './renderer';
 
 /**
@@ -147,11 +147,11 @@ export class DesertView {
     pen.sprite(Layer.Overhead, `fx.camp_smoke_${(k + 1) % 3}`, 'base', x, y - 124, 0.45);
   }
 
-  /** The camp as a landmark for the screen's edge, or null inside the city or out of the region. */
-  campBox(x: number, y: number): LandmarkBox | null {
+  /** The camp's box for the marker at the screen's edge, or null inside the city or out of the region. */
+  campBox(x: number, y: number): PlaceBox | null {
     if (!this.on || inMirage(CAMP_REGION, Math.floor(x / TILE), Math.floor(y / TILE))) return null;
     const g = campGate(campNow(this.state));
-    return { id: 'mirage', x: g.x * TILE - 16, y: g.y * TILE - 150, w: 48, h: 166 };
+    return { x: g.x * TILE - 16, y: g.y * TILE - 150, w: 48, h: 166 };
   }
 }
 
