@@ -453,9 +453,8 @@ export const WHISPERWOOD_STONES = {
 /**
  * The six landmarks (regions/02 section 3), each at the tile its sprite stands on: the middle of
  * the trunk for the trees, the Waystone in the Fog Ring, the middle of the lake for the shine, the
- * tower's foot for the beacon, the southmost stone for the Fog Ring. They are drawn above the canopy, and when off screen within range
- * a marker shows at the screen edge (Fred's pick, Dec 13, 2026). The bake checks every land chunk
- * has one within range.
+ * tower's foot for the beacon, the southmost stone for the Fog Ring. They are drawn above the
+ * canopy. The bake checks every land chunk has one near it.
  */
 export const WHISPERWOOD_LANDMARKS = [
   { id: 'great_bole', x: M.x + 48, y: M.y + 29 },

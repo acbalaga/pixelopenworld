@@ -310,9 +310,9 @@ import { TIDE_STRINGS } from '../content/strings/tide';
 import { DollFactory } from '../render/dollSprite';
 import type { DevOverlay } from '../dev/overlay';
 import { Canvas2DRenderer, Layer } from '../render/renderer';
-import { edgeMarkers, type LandmarkBox } from '../render/edgeMarkers';
+import { edgeMarker, type PlaceBox } from '../render/edgeMarker';
 import { isJump } from '../render/interp';
-import { FOG_RING_BOX, MARKER_PX, fogRingStones } from '../content/sprites/gen/landmarks';
+import { FOG_RING_BOX, fogRingStones } from '../content/sprites/gen/landmarks';
 import { readSafeInsets, watchViewport } from '../render/viewport';
 import { createAvatar } from '../sim/avatar';
 import { isPresent } from '../sim/fixturePresent';
@@ -1158,25 +1158,25 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     }
     return h;
   };
-  // Whisperwood's landmarks (POW-M8-02 part B): drawn above the canopy, lit at night, and marked at
-  // the screen edge when off screen within range (Fred's pick, Dec 13, 2026). Each stands on its
-  // tile: its sprite's bottom middle at the tile's bottom middle.
-  const landmarkBoxes: (LandmarkBox & { handle: number })[] = regionManifest.landmarkMarkers
-    ? (regionManifest.landmarks ?? []).map((l) => {
-        const handle = atlas.frame(`landmark.${l.id}`, 'base');
-        const ring = l.id === 'fog_ring';
-        const w = ring ? FOG_RING_BOX.w : atlas.width(handle);
-        const h = ring ? FOG_RING_BOX.h : atlas.height(handle);
-        return {
-          id: l.id,
-          handle,
-          w,
-          h,
-          x: l.x * TILE_PX + 8 - (w >> 1),
-          y: (l.y + 1) * TILE_PX - h,
-        };
-      })
-    : [];
+  // Whisperwood's landmarks (POW-M8-02 part B): drawn above the canopy and lit at night. Each
+  // stands on its tile: its sprite's bottom middle at the tile's bottom middle.
+  const landmarkBoxes: (PlaceBox & { id: string; handle: number })[] =
+    regionManifest.landmarkMarkers
+      ? (regionManifest.landmarks ?? []).map((l) => {
+          const handle = atlas.frame(`landmark.${l.id}`, 'base');
+          const ring = l.id === 'fog_ring';
+          const w = ring ? FOG_RING_BOX.w : atlas.width(handle);
+          const h = ring ? FOG_RING_BOX.h : atlas.height(handle);
+          return {
+            id: l.id,
+            handle,
+            w,
+            h,
+            x: l.x * TILE_PX + 8 - (w >> 1),
+            y: (l.y + 1) * TILE_PX - h,
+          };
+        })
+      : [];
   const beaconLit = (): boolean =>
     state.entities.comps.journal[who]?.flags.includes(BEACON_LIT_FLAG) === true;
   const landmarkHandle = (b: (typeof landmarkBoxes)[number]): number =>
@@ -1198,34 +1198,26 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       else renderer.drawSprite(Layer.Overhead, landmarkHandle(b), b.x, b.y, false, alpha);
     }
   };
-  /** Markers at the screen edge for landmarks off screen within range. */
-  const drawLandmarkMarkers = (
+  /** The caravan's smoke, marked at the screen edge from anywhere in the Glass Desert (POW-M9-06). */
+  const drawCampMarker = (
     cx: number,
     cy: number,
     ax: number,
     ay: number,
     safe: { y: number; h: number },
   ): void => {
-    // The caravan's smoke is seen from anywhere in the Glass Desert (POW-M9-06).
     const camp = desertView.campBox(ax, ay);
-    if (landmarkBoxes.length === 0 && !camp) return;
+    if (!camp) return;
     const L = LANDMARK_BALANCE;
-    const marks = edgeMarkers(
-      { cx, cy, w: renderer.width, h: renderer.height },
-      { x: ax, y: ay },
-      camp ? [camp] : landmarkBoxes,
-      {
-        rangePx: camp ? Infinity : L.markerRangeChunks * CHUNK_TILES * TILE_PX,
-        max: L.markersShown,
-        size: MARKER_PX,
-        inset: L.markerInsetPx,
-        // Below the bars and the status row, and inside the phone's own safe area (POW-M8-32).
-        top: safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + L.markerInsetPx,
-        bottom: renderer.height - safe.y - safe.h + L.markerBottomPx,
-      },
-    );
-    for (const m of marks)
-      renderer.drawSprite(Layer.Hud, iconOf(`mark.${m.id}`), m.x, m.y, false, 0.9);
+    const h = iconOf('mark.mirage');
+    const m = edgeMarker({ cx, cy, w: renderer.width, h: renderer.height }, camp, {
+      size: atlas.width(h),
+      inset: L.markerInsetPx,
+      // Below the bars and the status row, and inside the phone's own safe area (POW-M8-32).
+      top: safe.y + 3 + POOLS_HEIGHT + STATUS_HEIGHT + L.markerInsetPx,
+      bottom: renderer.height - safe.y - safe.h + L.markerBottomPx,
+    });
+    if (m) renderer.drawSprite(Layer.Hud, h, m.x, m.y, false, 0.9);
   };
   /** Nodes, the camp pot and drops lying in the world. Drops arc out for a few ticks. */
   const drawItemsWorld = (): void => {
@@ -3936,7 +3928,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const gx = camera.x + shake.x;
           const gy = camera.y + shake.y;
           drawLandmarks(pxX, pxY - 8);
-          drawLandmarkMarkers(gx, gy, pxX, pxY, vp.current.safe);
+          drawCampMarker(gx, gy, pxX, pxY, vp.current.safe);
           desertView.drawSmoke(fxPen, now, settings.get().reducedMotion);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
