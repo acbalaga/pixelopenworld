@@ -4,6 +4,7 @@ export const FURNITURE_STRINGS = {
     'interior.inn_room': 'Your room at the inn',
     'interior.house_1': 'Your house',
     'interior.house_2': 'Your house',
+    'interior.mirage_wagon': 'Your wagon',
   } as Record<string, string>,
   /** The house plots in Hearthford (POW-M6-13). */
   house: {
@@ -22,9 +23,19 @@ export const FURNITURE_STRINGS = {
       inn: 'A room at the inn costs a coin, and your purse is empty.',
       'one house': 'You already own a house.',
       yours: 'This house is already yours.',
+      'your wagon': 'This wagon is already yours.',
+      stranger: 'The caravan does not know you well enough yet.',
       'no such house': 'There is no such house.',
     } as Record<string, string>,
     bought: 'The house is yours.',
+    /** The wagon in the caravan, sold like a house plot (POW-M9-07 part B). */
+    wagon: {
+      title: 'A wagon of your own',
+      desc: 'An empty wagon with a sound roof and four good wheels. It has room for a bed, a chest and a few things you like. Buy it once and it goes wherever the caravan goes.',
+      renown: 'Renown in the Glass Desert',
+      buy: 'Buy the wagon',
+      bought: 'The wagon is yours. It will be wherever the caravan is.',
+    },
     innPaid: 'You pay {coin} coin for the room.',
     gardenTitle: 'Kitchen garden',
     gardenYours: 'Yours, for as long as the house is.',

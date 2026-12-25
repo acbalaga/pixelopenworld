@@ -18,7 +18,7 @@ import { CAMP_REGION, MIRAGE_AT, MIRAGE_SIZE } from '../../content/world/camps';
 import { MIRAGE_DOOR } from '../../content/world/desertFixtures';
 import { builtDungeonsOf } from '../../content/world/dungeons/registry';
 import type { RoomDef } from '../../content/world/fixtures';
-import { WORLD_INTERIORS } from '../../content/world/interiors';
+import { interiorsOf } from '../../content/world/interiors';
 import { mineRoomsOf, minesOf } from '../../content/world/mines/registry';
 import type { TilePoint } from '../../content/world/regions/types';
 import { roomsOf } from '../../content/world/rooms';
@@ -51,15 +51,14 @@ function insidesOf(region: string): readonly Inside[] {
     mouth: d.spec.mouth.at,
     exit: d.regionTile(d.def.entrance, d.spec.mouth.exit),
   }));
-  if (region === 'dawnmeadow')
-    for (const i of WORLD_INTERIORS)
-      out.push({
-        id: i.id,
-        kind: 'house',
-        rooms: i.rooms(),
-        mouth: i.outside().find((o) => o.kind === i.kinds.out) ?? null,
-        exit: null,
-      });
+  for (const i of interiorsOf(region))
+    out.push({
+      id: i.id,
+      kind: 'house',
+      rooms: i.rooms(),
+      mouth: i.outside().find((o) => o.kind === i.kinds.out) ?? null,
+      exit: null,
+    });
   // The caravan city stands in the rows under the land, open to the sky (POW-M9-06).
   if (region === CAMP_REGION) {
     const { x, y } = MIRAGE_AT;

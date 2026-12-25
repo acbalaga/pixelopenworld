@@ -3,11 +3,11 @@ import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { ROLES } from '../../src/content/creatures/roles';
 import { CREATURES } from '../../tests/support/content';
-import type { BossDef } from '../../src/content/creatures/bosses/types';
 import { FROST_BOSSES } from '../../src/content/regions/frostspine/bosses';
 import { MIRE_BOSSES } from '../../src/content/regions/sunken_mire/bosses';
-import { ARMOR, BUILDS, type SimTier } from './builds';
-import { fight, runScript } from './harness';
+import { bossRow } from './bossRow';
+import { BUILDS, type SimTier } from './builds';
+import { fight } from './harness';
 import { BANDS, STEP_OF, TARGETS, TIER4_PAR, TIER5_PAR, TIER6_PAR } from './targets';
 
 /**
@@ -95,26 +95,8 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
   );
   // The dungeons' bosses with their phases, by someone who stands and trades blows: no tap opened,
   // no mark sent back on purpose, no standing still, no fire lit, and the Sexton met face on.
-  const line = (x: BossDef, tier: 5 | 6): string => {
-    const cells = BUILDS.map((b) => {
-      const rs = Array.from({ length: seeds }, (_, i) =>
-        runScript({
-          build: b,
-          tier,
-          rank: par[tier] as number,
-          seed: i + 1,
-          start: 'engaged',
-          armor: b.armor?.[tier] ?? ARMOR[tier],
-          encounters: [{ creature: x.creature, count: 1, boss: x.id }],
-        }),
-      );
-      const m = median(rs.filter((r) => r.won === 1).map((r) => r.seconds[0] as number));
-      return `${f1(m)} (${rs.filter((r) => r.died).length}/${rs.length})`;
-    });
-    return `| ${CREATURES[x.creature]?.name ?? x.id} | ${cells.join(' | ')} |`;
-  };
-  const bosses = MIRE_BOSSES.map((x) => line(x, 5));
-  const frost = FROST_BOSSES.map((x) => line(x, 6));
+  const bosses = MIRE_BOSSES.map((x) => bossRow(x, 5, seeds));
+  const frost = FROST_BOSSES.map((x) => bossRow(x, 6, seeds));
   const head = STEPS.map((t) => {
     const s = sum[t]!;
     return `| ${t} | ${par[t]} | ${(s.t / Math.max(1, s.n)).toFixed(1)} | ${s.fell} of ${s.fights} |`;

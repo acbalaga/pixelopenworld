@@ -1,3 +1,4 @@
+import { FS_CARVER_YARD, FS_ICE_ROOM } from '../../pois/yards';
 import type { StampV2 } from '../../../sim/world/stamp';
 import { Terrain } from '../tileset';
 import { StampBuilder } from './builder';
@@ -81,7 +82,6 @@ function hut(id: string, yard: readonly [number, number, string][]): StampV2 {
 }
 
 /** The ice carver's back room: a walled yard behind the house, with a door in it that is kept shut. */
-export const FS_CARVER_YARD = { w: 7, h: 6, door: { x: 3, y: 5 }, chest: { x: 3, y: 2 } } as const;
 function carverYard(): StampV2 {
   const { w, h, door } = FS_CARVER_YARD;
   const b = new StampBuilder(w, h, Terrain.Court);
@@ -200,7 +200,6 @@ function flower(): StampV2 {
 }
 
 /** The door in the glacier: a room cut in the ice, with one gate in its south wall. */
-export const FS_ICE_ROOM = { w: 7, h: 6, gap: { x: 3, y: 4 }, chest: { x: 3, y: 2 } } as const;
 function iceRoom(): StampV2 {
   const { w, h, gap } = FS_ICE_ROOM;
   const b = new StampBuilder(w, h, Terrain.Ice);

@@ -60,8 +60,10 @@ describe("the Wardens' inner hall (POW-M8-03C3)", () => {
 
   it("holds the Wardens of the Fog's own hall post, and a Warden's stash is there", () => {
     expect(hallOf(10)).toBe(10);
-    // Guild 1, the Iron Oath, has its own hall since POW-M8-08 part C1; guild 3 still has none.
-    expect(hallOf(3)).toBe(0);
+    // Guild 1, the Iron Oath, has its own hall since POW-M8-08 part C1, and guild 3, the Folded Map,
+    // since POW-M9-07 part B; guild 8 still has none.
+    expect(hallOf(3)).toBe(3);
+    expect(hallOf(8)).toBe(0);
     expect(FIXTURES['fixture.guild_hall_wardens']).toMatchObject({ type: 'guildHall', hall: 10 });
     const { s, me } = at('fixture.guild_hall_wardens');
     s.guild.id = 10;

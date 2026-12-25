@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAP_BALANCE } from '../../src/content/balance/map';
 import { MAP_PLACES } from '../../src/content/world/mapPlaces';
 import { builtDungeonsOf } from '../../src/content/world/dungeons/registry';
+import { inMirage } from '../../src/content/world/camps';
 import { WORLD_INTERIORS } from '../../src/content/world/interiors';
 import { mineRoomsOf } from '../../src/content/world/mines/registry';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
@@ -30,8 +31,7 @@ describe('what part of a region the map shows', () => {
       for (const r of mineRoomsOf(region)) expect(shows(mid(r)), r.id).toBe(false);
     }
     for (const i of WORLD_INTERIORS)
-      for (const r of i.rooms())
-        expect(mapMask('dawnmeadow', null)!(r.x0 / n, r.y0 / n)).toBe(false);
+      for (const r of i.rooms()) expect(mapMask(i.region, null)!(r.x0 / n, r.y0 / n)).toBe(false);
     for (const p of [...DAWNMEADOW.landmarks, ...DAWNMEADOW.waystones])
       expect(p.y, p.id).toBeLessThan(landEnd('dawnmeadow'));
   });
@@ -74,11 +74,13 @@ describe('what part of a region the map shows', () => {
   it('in a house: the land, with the player at its door', () => {
     for (const i of WORLD_INTERIORS) {
       const t = mid(i.rooms()[0]!);
-      expect(groundSheet('dawnmeadow', {}, t.x, t.y), i.id).toBeNull();
-      const door = mouthOf('dawnmeadow', t.x, t.y)!;
-      expect(door.y, i.id).toBeLessThan(landEnd('dawnmeadow'));
+      expect(groundSheet(i.region, {}, t.x, t.y), i.id).toBeNull();
+      const door = mouthOf(i.region, t.x, t.y)!;
+      // The wagon's door is in the caravan city, on ground of its own.
+      if (i.region === 'dawnmeadow') expect(door.y, i.id).toBeLessThan(landEnd('dawnmeadow'));
+      else expect(inMirage(i.region, door.x, door.y)).toBe(true);
       // How far to a place on the land counts from the door.
-      const v = { region: 'dawnmeadow', player: t, outside: door };
+      const v = { region: i.region, player: t, outside: door };
       expect(awayFrom(v, { x: 192, y: 192 })).toEqual(door);
       expect(awayFrom(v, t)).toEqual(t);
     }

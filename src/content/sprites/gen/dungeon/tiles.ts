@@ -56,6 +56,42 @@ const blade = (im: Img, x: number, y: number, a: Tones4): void => {
 };
 
 const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
+  sanded(r, t, a, v) {
+    // Two flags to a tile, and the sand that has got into every joint and stayed in the corners.
+    const im = fill(t[2]);
+    im.rect(0, 7, 15, 7, t[1]);
+    im.rect(v % 2 ? 5 : 11, 0, v % 2 ? 5 : 11, 6, t[1]);
+    im.rect(v % 2 ? 11 : 5, 8, v % 2 ? 11 : 5, 15, t[1]);
+    im.rect(0, 0, 15, 0, t[3]);
+    im.rect(0, 8, 15, 8, t[3]);
+    for (let x = 0; x < 16; x++) if (r() < 0.7) wrap(im, x, 7, a[1]);
+    marks(im, r, 5, 0.35 + v * 0.1, (x, y) => {
+      wrap(im, x, y, a[2]);
+      wrap(im, x + 1, y, a[1]);
+      wrap(im, x + 2, y, a[2]);
+    });
+    if (v === 3)
+      for (let k = 0; k < 6; k++)
+        im.rect(0, 15 - k, 9 - Math.round(k * 1.6), 15 - k, a[k > 3 ? 3 : 2]);
+    return im;
+  },
+  panes(r, t, a, v) {
+    // A pane to a tile. The frame is thin, and a bar of light lies across some of them.
+    const im = fill(t[1]);
+    im.rect(0, 0, 15, 0, t[2]);
+    im.rect(0, 0, 0, 15, t[2]);
+    im.rect(15, 0, 15, 15, t[0]);
+    im.rect(0, 15, 15, 15, t[0]);
+    if (v > 0) {
+      const x0 = 2 + Math.floor(r() * 7);
+      for (let k = 0; k < 7; k++) {
+        im.set(x0 + k, 10 - k, v === 3 ? a[0] : t[2]);
+        if (v > 1) im.set(x0 + k + 2, 10 - k, t[2]);
+      }
+    }
+    if (v === 3) im.set(12, 4, a[1]);
+    return im;
+  },
   packed(r, t, a, v) {
     // Snow trodden hard: a dull shine, boot prints on some, and a stone coming through on others.
     const im = fill(t[2]);
@@ -605,6 +641,76 @@ function lumps(
 }
 
 const FACES: Readonly<Record<WallStyle, FaceFn>> = {
+  lenswork(im, r, t, a, v) {
+    // An iron rib at each side, a crossbar, and a round lens in the space between with the sun in it.
+    const f = new Img(16, 16);
+    f.rect(0, 0, 15, 15, t[1]);
+    f.rect(0, 0, 1, 15, t[2]);
+    f.rect(14, 0, 15, 15, t[0]);
+    f.rect(0, 14, 15, 15, t[0]);
+    for (const [x, y] of [
+      [1, 1],
+      [14, 1],
+      [1, 13],
+      [14, 13],
+    ] as const)
+      f.set(x, y, t[3]);
+    if (v !== 1) {
+      const lit = v === 0;
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 16; x++) {
+          const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 7);
+          if (d < 5.4) f.set(x, y, d > 4.4 ? a[0] : lit ? (x + y < 13 ? a[3] : a[2]) : t[2]);
+        }
+      f.set(6, 5, a[3]);
+      f.set(5, 6, a[3]);
+    } else for (let k = 0; k < 11; k++) f.set(3 + k, 2 + k, r() < 0.8 ? t[2] : t[3]);
+    below(im, f);
+  },
+  mirrors(im, r, t, a, v) {
+    // A tall glass in a gilt frame; the far side of the room slides across it.
+    const f = new Img(16, 16);
+    f.rect(0, 0, 15, 15, t[0]);
+    f.rect(2, 1, 13, 14, t[2]);
+    f.rect(1, 0, 1, 15, a[0]);
+    f.rect(14, 0, 14, 15, a[0]);
+    f.rect(1, 0, 14, 0, a[1]);
+    const k0 = 3 + Math.floor(r() * 3) + v * 2;
+    for (let y = 1; y < 15; y++) {
+      const x = k0 + Math.floor((14 - y) / 2);
+      if (x > 1 && x < 14) f.set(x, y, t[3]);
+      if (x + 1 > 1 && x + 1 < 14) f.set(x + 1, y, v === 1 ? a[3] : t[3]);
+    }
+    if (v === 2) {
+      // A crack, from a corner.
+      let x = 3;
+      for (let y = 2; y < 12; y++) {
+        f.set(x, y, t[0]);
+        if (y % 2) x++;
+      }
+    }
+    f.rect(2, 13, 13, 14, t[1]);
+    below(im, f);
+  },
+  strata(im, r, t, a, v) {
+    // Bands that dip and rise back, so they meet at the sides, with a pale one now and then.
+    const f = new Img(16, 16);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const k = (y + Math.round(Math.sin((x / 16) * Math.PI * 2) * 1.4) + v * 3 + 16) % 8;
+        f.set(
+          x,
+          y,
+          k === 0 ? t[3] : k < 3 ? t[2] : k < 5 ? t[1] : k === 5 ? a[0] : k === 6 ? t[1] : t[0],
+        );
+      }
+    for (let i = 0; i < 4; i++) f.set(Math.floor(r() * 16), Math.floor(r() * 16), t[0]);
+    if (v === 2) {
+      f.rect(6, 6, 9, 9, t[0]);
+      f.rect(6, 10, 9, 10, t[3]);
+    }
+    below(im, f);
+  },
   glacier(im, r, t, a, v) {
     // Ice laid down in bands that have since tipped; light in the upper edge of each, air below it.
     const f = new Img(16, 16);

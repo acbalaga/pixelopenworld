@@ -1,8 +1,7 @@
-import { HOUSING } from '../../content/balance/housing';
 import { FURNITURE_STRINGS } from '../../content/strings/furniture';
 import type { EntityId } from '../../sim/kernel/entities';
 import type { Command } from '../../sim/kernel/commands';
-import { whyNotHouse } from '../../sim/housing';
+import { offerOf, WAGON_PLOT, whyNotHouse } from '../../sim/housing';
 import { renownIn } from '../../sim/renown';
 import type { SimState } from '../../sim/state';
 import { detailSheet, el, put, type SheetAction } from './parts';
@@ -38,20 +37,22 @@ export class HouseSheet {
   open(plot: number, graceMs = 4000): void {
     if (this.wrap || performance.now() - this.closedAt < graceMs) return;
     const { state, who } = this.opts.read();
-    const have = renownIn(state, who, HOUSING.region);
+    const offer = offerOf(plot);
+    const W = plot === WAGON_PLOT ? S.wagon : null;
+    const have = renownIn(state, who, offer.region);
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
     const ok = whyNotHouse(state, who, plot) === null;
     const extra: HTMLElement[] = [
-      el('p', 'pow-part-sheet-desc', S.desc),
+      el('p', 'pow-part-sheet-desc', W?.desc ?? S.desc),
       el(
         'p',
         'pow-part-sheet-desc',
-        `${S.price}: ${S.coin.replace('{n}', HOUSING.price.toLocaleString('en'))}`,
+        `${S.price}: ${S.coin.replace('{n}', offer.price.toLocaleString('en'))}`,
       ),
       el(
         'p',
         'pow-part-sheet-desc',
-        `${S.renown}: ${S.renownOf.replace('{have}', String(have)).replace('{need}', String(HOUSING.renown))}`,
+        `${W?.renown ?? S.renown}: ${S.renownOf.replace('{have}', String(have)).replace('{need}', String(offer.renown))}`,
       ),
       el(
         'p',
@@ -62,7 +63,7 @@ export class HouseSheet {
     const actions: SheetAction[] = [
       { label: S.close, key: 'house-close', onClick: () => this.close() },
       {
-        label: S.buy,
+        label: W?.buy ?? S.buy,
         key: 'house-buy',
         primary: true,
         // A tap is enough, and the sim refuses what cannot be bought and says why.
@@ -74,7 +75,7 @@ export class HouseSheet {
     ];
     if (!ok) actions[1]!.primary = false;
     const sheet = detailSheet({
-      title: S.title.replace('{n}', String(plot)),
+      title: W?.title ?? S.title.replace('{n}', String(plot)),
       extra,
       actions,
       onClose: () => this.close(),

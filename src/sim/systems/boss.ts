@@ -19,6 +19,7 @@ import { countItem } from '../items';
 import { shutTap, tapOpen } from '../taps';
 import { rippling } from '../mireWater';
 import type { SimState } from '../state';
+import { desertBossDone, desertBossTurn, type Hands } from './bossDesert';
 
 const TILE = 16;
 
@@ -150,6 +151,17 @@ function layOpen(state: SimState, id: EntityId, ticks: number): void {
   emit(state.events, { type: 'staggerBreak', id });
 }
 
+/** What the desert's bosses do to anybody goes through here. */
+const HANDS: Hands = {
+  layOpen,
+  hurt: (state, id, amount, by) => {
+    drain(state, id, amount, by, 'hazard');
+  },
+  hold: (state, id, ticks) => {
+    applyStatus(state, id, 'rooted', id, { ticks });
+  },
+};
+
 /** Breaks a boss into pieces. It is nowhere to be hit until they come together. */
 function breakApart(state: SimState, id: EntityId, def: BossDef, s: Shatter): void {
   const b = getComp(state.entities, id, 'boss');
@@ -255,6 +267,7 @@ export function bossSystem(state: SimState): void {
     if (b.resolved) continue;
     if (f.state === 'dead') {
       b.resolved = 'fight';
+      desertBossDone(state, def);
       emit(state.events, { type: 'bossResolved', id, boss: def.id, how: 'fight' });
       continue;
     }
@@ -299,9 +312,10 @@ export function bossSystem(state: SimState): void {
       continue;
     }
     crashes(state, id, def);
+    const busy = desertBossTurn(state, id, def, HANDS);
 
     // The scripted pattern: one attack, a wait, the next, around.
-    if (phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {
+    if (!busy && phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {
       if (b.wait > 0) b.wait--;
       // On its way to a fire, or at peace, it has no eyes for anyone.
       else if (!douseTarget(state, id) && !atPeace(state, id)) {
@@ -350,6 +364,7 @@ export function bossSystem(state: SimState): void {
       }
       if (def.objective.steps.every((s) => b.done.includes(s.id))) {
         b.resolved = 'objective';
+        desertBossDone(state, def);
         // What was done to it was done to it today: tomorrow's has to be followed again.
         const flags = who === null ? undefined : getComp(state.entities, who, 'journal')?.flags;
         for (const s of def.objective.steps) {

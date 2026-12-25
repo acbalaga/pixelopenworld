@@ -3,7 +3,9 @@ import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { ROLES } from '../../src/content/creatures/roles';
 import { FROST_BOSSES } from '../../src/content/regions/frostspine/bosses';
+import { DESERT_BOSSES } from '../../src/content/regions/glass_desert/bosses';
 import { CREATURES } from '../../tests/support/content';
+import { bossRow } from './bossRow';
 import { BUILDS, type SimTier } from './builds';
 import { fight } from './harness';
 import { BANDS, STEP_OF, TIER6_PAR, TIER7_PAR } from './targets';
@@ -53,9 +55,18 @@ export function runTier78(seeds: number, out: string, write: boolean): void {
     return `| ${t} | ${par[t]} | ${(s.t / Math.max(1, s.n)).toFixed(1)} | ${s.fell} of ${s.fights} |`;
   });
   // The Glass Desert's own, at its par.
-  const at7 = { cells: 0, inBand: 0, fell: 0, fights: 0, rows: [] as string[], out: [] as string[] };
+  const lords = DESERT_BOSSES.map((x) => bossRow(x, 7, seeds));
+  const desert = [...TIER7_PAR].filter((c) => !DESERT_BOSSES.some((x) => x.creature === c));
+  const at7 = {
+    cells: 0,
+    inBand: 0,
+    fell: 0,
+    fights: 0,
+    rows: [] as string[],
+    out: [] as string[],
+  };
   for (const b of BUILDS)
-    for (const c of TIER7_PAR) {
+    for (const c of desert) {
       const role = ROLES[c] as keyof typeof BANDS;
       const [lo, hi] = BANDS[role];
       const rs = Array.from({ length: seeds }, (_, i) =>
@@ -74,7 +85,9 @@ export function runTier78(seeds: number, out: string, write: boolean): void {
       );
     }
   if (at7.out.length > 0) console.log(`tier 7 cells out of band: ${at7.out.join(', ')}`);
-  console.log(`tier 7: ${at7.inBand} of ${at7.cells} in band, fell in ${at7.fell} of ${at7.fights}`);
+  console.log(
+    `tier 7: ${at7.inBand} of ${at7.cells} in band, fell in ${at7.fell} of ${at7.fights}`,
+  );
   const md = `# Fight simulator: tiers 7 and 8
 
 Made by \`npm run fight-sim -- --tier78\` (POW-M9-10B). Do not edit by hand. ${seeds} seeds per cell. Each build at the par rank of tiers 6, 7 and 8 in that tier's gear, against Frostspine's roster without its bosses. Nobody has a rank 75 technique yet at these ranks. Cells are the median time to kill in seconds, then fights lost over fights.
@@ -98,10 +111,19 @@ The Glass Desert's roster met alone by every build at rank ${par[7]} in tier 7 g
 | Build | Creature | Target s | Tier 7 | Band |
 | --- | --- | --- | --- | --- |
 ${at7.rows.join('\n')}
+
+## The Glass Desert's dungeon bosses at tier 7 par (POW-M9-07 part A)
+
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: nobody turns the Lens's beam back, no board of the Recorder's comes down, no sand falls on the Grinder, and the Noon Lion is left to mend in the light. Median seconds, then fights lost over fights. Shown, not checked.
+
+| Boss | ${BUILDS.map((b) => b.label).join(' | ')} |
+| --- | ${BUILDS.map(() => '---').join(' | ')} |
+${lords.join('\n')}
 `;
   if (write) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, md);
   }
   console.log(md.split('\n').slice(4, 11).join('\n'));
+  console.log(lords.join('\n'));
 }

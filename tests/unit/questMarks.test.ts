@@ -1,3 +1,4 @@
+import { onLand } from '../../src/content/world/camps';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -27,7 +28,15 @@ import { FS_REQUEST_SITES } from '../../src/content/pois/frostspineRequestSites'
 import { SM_REQUEST_SITES } from '../../src/content/pois/sunkenMireRequestSites';
 
 /** "Show on map" for every request (POW-M8-30). */
-const REGIONS = ['dawnmeadow', 'whisperwood', 'saltreach', 'ironvale', 'sunken_mire', 'frostspine'];
+const REGIONS = [
+  'dawnmeadow',
+  'whisperwood',
+  'saltreach',
+  'ironvale',
+  'sunken_mire',
+  'frostspine',
+  'glass_desert',
+];
 type Baked = Pick<MapContext, 'chunks' | 'landmarks' | 'waystones' | 'grounds'> & {
   reachableBlocks?: MapContext['reachable'];
 };
@@ -78,10 +87,12 @@ describe('where a request goes next', () => {
         expect(g!.name.length, q.id).toBeGreaterThan(1);
         expect(g!.name, q.id).not.toMatch(/[{}]|\bnpc\.|creature\./);
         // On the open land of the map, not in the rock the dungeons are cut from.
-        expect(g!.x, q.id).toBeGreaterThan(0);
-        expect(g!.x, q.id).toBeLessThan(384);
-        expect(g!.y, q.id).toBeGreaterThan(0);
-        expect(g!.y, q.id).toBeLessThan(384);
+        // What is in the caravan city is drawn at its gate (`ui/menu/mapModel`).
+        const p = onLand(q.region, g!, 1);
+        expect(p.x, q.id).toBeGreaterThan(0);
+        expect(p.x, q.id).toBeLessThan(384);
+        expect(p.y, q.id).toBeGreaterThan(0);
+        expect(p.y, q.id).toBeLessThan(384);
       }
     // Nearly all of them. The rest name another region, or can be done anywhere.
     expect(on).toBeGreaterThan(315);
@@ -179,8 +190,8 @@ describe('where a request goes next', () => {
       if (g === 'anywhere') anywhere++;
       else if (typeof g !== 'string' && g!.placeId === t.giver.npc) stays.push(t.id);
     }
-    // Brin's bargaining Trial is held at his own counter.
-    expect(stays).toEqual(['trial.bartering.15']);
+    // Brin's and Oriel's bargaining Trials are held at their own counters.
+    expect(stays).toEqual(['trial.bartering.15', 'trial.bartering.75']);
     expect(anywhere).toBeGreaterThan(5);
     // A night under the sky does not count in a house, so it does not say "anywhere".
     const { s, me } = game('dawnmeadow');

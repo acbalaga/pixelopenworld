@@ -18,6 +18,7 @@ import { isDiving } from '../dive';
 import { climbPct, hasSpikes, isClimbing } from '../climb';
 import { slideMoved, slideVelocity } from '../slide';
 import { dunePct } from '../desert';
+import { moveWithOther } from '../mirrorRoom';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
@@ -151,8 +152,14 @@ export function nudge(
                 ? noSpikesGrid(state.world)
                 : state.world;
   const grid = b.pass ? NO_TILES : world;
+  const others = grid ? solidBoxes(state, id) : [];
+  // Where another of you walks behind the glass, neither goes where the other cannot (POW-M9-07).
+  const both =
+    grid && getComp(state.entities, id, 'avatar')
+      ? moveWithOther(state, grid, from, dx, dy, others)
+      : null;
   const to = grid
-    ? moveBoxSolid(grid, from, dx, dy, solidBoxes(state, id))
+    ? (both ?? moveBoxSolid(grid, from, dx, dy, others))
     : { ...from, x: from.x + dx, y: from.y + dy };
   p.x = to.x + (b.w >> 1);
   p.y = to.y + b.h;

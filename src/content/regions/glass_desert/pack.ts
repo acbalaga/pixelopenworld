@@ -1,17 +1,31 @@
+import { friendStrings } from '../../people/friendship';
 import { zoneSpawners } from '../../world/zoneSpawners';
-import { emptyPack, type RegionPack } from '../../registry';
+import type { BossDef } from '../../creatures/bosses/types';
+import { byId, emptyPack, type RegionPack } from '../../registry';
+import { DESERT_BOSS_CREATURES, DESERT_BOSS_SPAWNERS, DESERT_BOSSES } from './bosses';
 import { DESERT_CREATURES } from './creatures';
+import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
+import { gdDungeonSpawners } from './dungeonSpawners';
+import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
+import { PEOPLE } from './people/people';
+import { PLACES } from './people/places';
+import { PLACE_SPOTS } from './people/placeSpots';
+import { GLASS_DESERT_POIS } from './pois/pois';
+import { GD_REGION_SECRETS } from './pois/secrets';
+import { gdRequestDefs, gdRequestStrings } from './requests/authored';
+import { GD_THREADS } from './requests/threads';
 import { DESERT_ROAMER_SPAWNERS, DESERT_ROAMERS } from './roamers';
 
 /**
  * The Glass Desert's content pack, tier 7 (POW-M9-06): its creatures, zone spawners and Manyfold, the
- * field boss. Its dungeons, people, requests, quest lines and places are POW-M9-07.
+ * field boss, and its dungeons' creatures and bosses (POW-M9-07 part A). Its people, requests, quest
+ * lines and places are POW-M9-07 part B.
  */
 
 /**
  * What the region's creatures take from a hand. Manyfold, out on the glass after dark, lets a Taming 60
  * hand with a bowl of water calm it until it is folded up again at dawn (regions/07). A camel takes hay
- * or dates from anyone.
+ * or dates from anyone, and a fennec takes anything sweet.
  */
 const FEEDS = {
   'creature.manyfold': {
@@ -21,18 +35,31 @@ const FEEDS = {
     calmUntilMinute: 4,
   },
   'creature.saltback_camel': { items: ['item.hay', 'item.dune_date'] },
+  'creature.fennec': { items: ['item.dune_date', 'item.cactus_fig', 'item.flatbread'] },
 } as const;
 
 export const PACK: RegionPack = {
   ...emptyPack('glass_desert'),
   creatures: {
-    defs: DESERT_CREATURES,
-    bosses: {},
+    defs: { ...DESERT_CREATURES, ...DESERT_BOSS_CREATURES },
+    bosses: byId<BossDef>(DESERT_BOSSES),
     roamers: DESERT_ROAMERS,
     feeds: FEEDS,
   },
   spawners: {
     ...zoneSpawners('roster.gd_', DESERT_CREATURES, ['creature.fennec']),
     ...DESERT_ROAMER_SPAWNERS,
+    ...gdDungeonSpawners(DESERT_CREATURES),
+    ...DESERT_BOSS_SPAWNERS,
+  },
+  requests: gdRequestDefs(),
+  threads: GD_THREADS,
+  pois: { defs: byId(GLASS_DESERT_POIS), secrets: GD_REGION_SECRETS },
+  people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
+  places: { defs: PLACES, spots: PLACE_SPOTS },
+  dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  strings: {
+    requests: gdRequestStrings(),
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
   },
 };

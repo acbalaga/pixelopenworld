@@ -69,8 +69,11 @@ function build(): Map<string, Set<ItemSource>> {
     // Items handed over when the request is taken (a letter to carry).
     for (const i of r.give ?? []) add(i.item, 'request');
   }
-  for (const f of Object.values(FIXTURES))
+  for (const f of Object.values(FIXTURES)) {
     for (const i of f.loot?.items ?? []) add(i.item, 'chest');
+    // What a hook or a slot is built holding (POW-M9-07).
+    if (f.slot?.starts) add(f.slot.starts, 'chest');
+  }
   for (const s of Object.values(shopTable())) for (const i of s.stock) add(i.item, 'shop');
   // The quay stalls' tables are bought like a shop's shelves (C2e).
   for (const s of QUAY_STALL_DATA) for (const i of s.pool) add(i, 'shop');

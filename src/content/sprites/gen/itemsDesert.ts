@@ -20,7 +20,67 @@ const at = (im: Img, c: number, pts: readonly (readonly [number, number])[]): vo
   for (const [x, y] of pts) im.set(x, y, c);
 };
 
+/** A plate on a chain, with what it is about cut in the middle. Each of the four is its own stuff. */
+const ruleSign = (im: Img, stuff: readonly number[]): void => {
+  line(im, 2, 3, 5, 0, METAL[1]);
+  line(im, 9, 3, 6, 0, METAL[1]);
+  im.rect(0, 3, 11, 10, stuff[1]!);
+  im.rect(0, 3, 11, 3, stuff[3]!);
+  im.rect(0, 4, 0, 10, stuff[2]!);
+  im.rect(0, 10, 11, 10, stuff[0]!);
+};
+
 export const DESERT_ICONS: readonly SpriteDef[] = [
+  // The House of Rules' signs, and a plank (POW-M9-07 part A).
+  icon('rule_fall', (im) => {
+    ruleSign(im, GOLD);
+    line(im, 6, 5, 6, 8, 0);
+    at(im, 0, [
+      [5, 7],
+      [7, 7],
+      [4, 9],
+      [8, 9],
+    ]);
+  }),
+  icon('rule_small', (im) => {
+    ruleSign(im, WOOD);
+    im.rect(5, 7, 6, 9, 0);
+    im.set(5, 6, 0);
+    at(im, 0, [
+      [2, 5],
+      [9, 5],
+    ]);
+  }),
+  icon('rule_speak', (im) => {
+    ruleSign(im, METAL);
+    im.rect(2, 6, 4, 8, 0);
+    at(im, 0, [
+      [6, 5],
+      [7, 7],
+      [6, 9],
+      [9, 5],
+      [10, 7],
+      [9, 9],
+    ]);
+  }),
+  icon('rule_quiet', (im) => {
+    ruleSign(im, STONE);
+    im.rect(3, 7, 8, 7, 0);
+    im.rect(5, 5, 5, 9, 0);
+    im.set(6, 9, 0);
+  }),
+  icon('gd_plank', (im) => {
+    im.rect(0, 4, 11, 8, WOOD[2]);
+    im.rect(0, 4, 11, 4, WOOD[3]);
+    im.rect(0, 8, 11, 8, WOOD[0]);
+    im.rect(3, 6, 7, 6, WOOD[1]);
+    at(im, METAL[2], [
+      [1, 5],
+      [1, 7],
+      [10, 5],
+      [10, 7],
+    ]);
+  }),
   // Three dishes the drawn-to-pattern icons could not tell apart from older ones.
   icon('salt_baked_bream', (im) => {
     // A fish-shaped crust of salt, cracked open along the back.
@@ -289,5 +349,86 @@ export const DESERT_ICONS: readonly SpriteDef[] = [
     line(im, 1, 8, 0, 11, STONE[3]);
     im.rect(1, 11, 2, 11, GOLD[1]);
     im.set(2, 5, 0);
+  }),
+  // POW-M9-07 part B: what its requests hand over, and its hidden quests' rewards.
+  icon('line_flag', (im) => {
+    im.rect(1, 2, 10, 6, FIRE[2]);
+    im.rect(1, 2, 10, 2, FIRE[3]);
+    im.rect(8, 7, 10, 9, FIRE[1]);
+    im.rect(3, 7, 5, 8, FIRE[1]);
+    line(im, 0, 0, 0, 11, CREAM[2]);
+    line(im, 1, 1, 11, 1, CREAM[2]);
+  }),
+  icon('wax_paper', (im) => {
+    im.rect(1, 1, 8, 11, 31);
+    at(im, STONE[2], [
+      [3, 3],
+      [4, 3],
+      [6, 3],
+      [3, 5],
+      [5, 5],
+      [3, 7],
+      [4, 7],
+      [6, 7],
+    ]);
+    im.rect(9, 6, 11, 7, METAL[0]);
+    im.rect(8, 8, 9, 9, METAL[1]);
+  }),
+  icon('shade_cloth', (im) => {
+    im.rect(1, 3, 10, 9, CREAM[2]);
+    im.rect(1, 3, 10, 3, CREAM[3]);
+    im.rect(1, 6, 10, 6, ROSE[2]);
+    at(im, METAL[2], [
+      [0, 2],
+      [11, 2],
+      [0, 10],
+      [11, 10],
+    ]);
+    line(im, 6, 4, 6, 9, CREAM[1]);
+  }),
+  icon('survey_peg', (im) => {
+    im.rect(4, 0, 7, 3, GOLD[2]);
+    im.rect(4, 0, 7, 0, GOLD[3]);
+    im.set(5, 2, WOOD[0]);
+    im.rect(5, 4, 6, 9, GOLD[1]);
+    im.rect(5, 10, 5, 11, GOLD[1]);
+    im.rect(8, 2, 10, 4, FIRE[2]);
+  }),
+  icon('old_sheet', (im) => {
+    im.rect(0, 1, 11, 10, CREAM[2]);
+    im.rect(0, 1, 11, 1, CREAM[3]);
+    im.rect(4, 1, 4, 10, CREAM[1]);
+    im.rect(8, 1, 8, 10, CREAM[1]);
+    line(im, 1, 8, 5, 4, WATER[1]);
+    line(im, 5, 4, 7, 6, WATER[1]);
+    im.rect(9, 7, 11, 9, 31);
+    im.set(2, 3, FIRE[1]);
+  }),
+  icon('camel_bell', (im) => {
+    im.rect(4, 0, 7, 1, WOOD[2]);
+    im.rect(3, 2, 8, 9, GOLD[1]);
+    im.rect(3, 2, 4, 9, GOLD[2]);
+    im.rect(2, 9, 9, 9, GOLD[2]);
+    im.rect(5, 10, 6, 11, METAL[1]);
+    im.set(4, 3, GOLD[3]);
+    im.rect(3, 6, 8, 6, WOOD[1]);
+  }),
+  icon('mirage_bead', (im) => {
+    im.rect(3, 2, 8, 9, WATER[3]);
+    im.rect(2, 3, 9, 8, WATER[3]);
+    im.rect(3, 6, 8, 7, WATER[2]);
+    im.rect(4, 7, 7, 8, WATER[1]);
+    im.rect(4, 3, 5, 4, 31);
+    im.rect(5, 0, 6, 1, STONE[2]);
+  }),
+  icon('paper_parasol', (im) => {
+    im.rect(4, 0, 7, 1, FIRE[1]);
+    im.rect(2, 2, 9, 3, FIRE[2]);
+    im.rect(0, 4, 11, 5, FIRE[2]);
+    im.rect(1, 4, 3, 4, CREAM[3]);
+    im.rect(5, 3, 7, 3, CREAM[3]);
+    im.rect(8, 4, 10, 4, CREAM[3]);
+    im.rect(5, 6, 5, 11, WOOD[2]);
+    im.set(6, 11, WOOD[1]);
   }),
 ];

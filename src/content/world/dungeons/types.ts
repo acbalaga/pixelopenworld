@@ -1,4 +1,5 @@
 import type { StampV2 } from '../../../sim/world/stamp';
+import type { RoomMirror } from '../fixtures';
 import type { MineLevel } from '../regions/types';
 
 /** A tile inside a room, in the room stamp's own coordinates. */
@@ -21,6 +22,12 @@ export interface DungeonRoom extends Partial<MineLevel> {
   hot?: true;
   /** Cold: points a second on the cold gauge, a fire or two apart (POW-M9-05). */
   chill?: number;
+  /** Open to the sun: points a second of heat, out of the shade (POW-M9-07). */
+  sun?: number;
+  /** What is in here sleeps until somebody makes a noise. */
+  asleep?: true;
+  /** A wall of glass with another you behind it. */
+  mirror?: RoomMirror;
   /** Blocks of an unsolved puzzle go back to their start on entry. A room without it must have no soft lock. */
   reset?: true;
   /** Item ids of keys lying in this room (in chests or on the floor). The validator needs to know where keys are. */

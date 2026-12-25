@@ -659,6 +659,9 @@ export const TILESET: readonly string[] = [
   'tile.half_wheel',
   'tile.burrow',
   'tile.gd_solid',
+  // The Glass Desert's dungeons (POW-M9-07 part A): their themes, and the glass with another you in it.
+  ...DUNGEON_THEMES.slice(96, 112).flatMap((t) => themeTiles(t.id)),
+  'tile.mirror_pane',
 ];
 
 /**

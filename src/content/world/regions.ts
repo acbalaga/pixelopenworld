@@ -1,4 +1,5 @@
 import { FS_BOSS_SPAWNS, FS_DUNGEON_SPAWNS } from './dungeons/frostspineSpawns';
+import { GD_BOSS_SPAWNS, GD_DUNGEON_SPAWNS } from './dungeons/glassDesertSpawns';
 import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
 import { SM_BOSS_SPAWNS, SM_DUNGEON_SPAWNS, SM_ROUND_SPAWNS } from './dungeons/sunkenMireSpawns';
 import { SR_BOSS_SPAWNS, SR_DUNGEON_SPAWNS } from './dungeons/saltreachSpawns';
@@ -7,6 +8,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
@@ -345,6 +347,9 @@ export const REGIONS: readonly RegionDef[] = [
       spawners: [
         // Manyfold, the field boss on its nightly round.
         'spawner.manyfold',
+        // Its dungeons' rooms and bosses (POW-M9-07 part A).
+        ...GD_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...GD_BOSS_SPAWNS,
         ...[
           ...new Set(
             Object.keys(ROSTERS)
@@ -353,8 +358,12 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      // The hatches the sand covers and uncovers.
-      chests: SAND_HATCHES.map((h) => `fixture.gd_hatch_${h.id}`),
+      chests: [
+        // The hatches the sand covers and uncovers.
+        ...SAND_HATCHES.map((h) => `fixture.gd_hatch_${h.id}`),
+        // The secrets in the open (POW-M9-07 part B).
+        ...GD_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+      ],
     },
   },
 ];

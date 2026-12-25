@@ -84,6 +84,7 @@ export function exposureOf(state: SimState, who: EntityId): number {
   const t = feetTile(p);
   const room = roomAt(t.x, t.y, state.region);
   // Under the ground the cold is the room's own, whatever the sky is doing (POW-M9-05).
+  if (room?.sun) return room.sun;
   if (room && !room.outdoors)
     return room.chill ? room.chill + (hasStatus(state, who, 'wet') ? C.wet : 0) : 0;
   if (inDesert(state)) return desertExposure(state, who);

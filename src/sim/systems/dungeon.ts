@@ -359,7 +359,7 @@ function anyOpen(state: SimState, kind: string): boolean {
 }
 
 /** True while a living avatar stands in the space a fixture's body fills when it is shut. */
-function someoneIn(state: SimState, id: EntityId): boolean {
+export function someoneIn(state: SimState, id: EntityId): boolean {
   const b = getComp(state.entities, id, 'body');
   const p = getComp(state.entities, id, 'pos');
   if (!b || !p) return false;
@@ -484,9 +484,12 @@ function vents(state: SimState): void {
       continue;
     }
     f!.open = t >= v.telegraph && t < v.telegraph + v.active;
-    if (t !== v.telegraph) continue;
+    // The Queue's eye looks for as long as it is open, and only at whoever stirs (POW-M9-07).
+    if (v.moving ? !f!.open || (t - v.telegraph) % 15 !== 0 : t !== v.telegraph) continue;
     for (const a of query(state.entities, 'avatar', 'pos')) {
       if (!alive(state, a)) continue;
+      const w = getComp(state.entities, a, 'vel');
+      if (v.moving && w && w.x === 0 && w.y === 0) continue;
       const q = getComp(state.entities, a, 'pos');
       if (!q || len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) > v.radius) continue;
       drain(state, a, v.damage, id, 'hazard');

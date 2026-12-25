@@ -20,6 +20,7 @@ export const DESERT = {
     /** Points a second each worn piece keeps off by day. The silk set or a shade cloak covers the dunes. */
     worn: {
       'item.cloak_shade': 9,
+      'item.paper_parasol': 2,
       'item.hood_sunweave': 3,
       'item.robe_sunweave': 5,
       'item.skirt_sunweave': 3,
@@ -52,6 +53,8 @@ export const DESERT = {
     minutes: 4,
     /** The wall of dust shows on the horizon this long before it. */
     warnMinutes: 2,
+    /** The camel bell, in the bag, rings this long before it. */
+    charmMinutes: 6,
     /** Sub-pixels a tick it moves whoever is out in it: about a sixth of a walk, to the west. */
     push: 100,
   },
@@ -61,6 +64,16 @@ export const DESERT = {
   glassNotice: 220,
   /** How near a mirage lets anybody come before it is gone, and where it starts to go. */
   mirage: { gone: 3, fades: 6 },
+  /** The dungeons' own rules (POW-M9-07). */
+  rooms: {
+    /** How long arms stay wet from the trough in the Salt Maze. */
+    wetTicks: 30 * 20,
+    /** Every so many ticks a burning beam takes this much of maximum Health, from you or a creature. */
+    beam: { every: 15, heroPct: 4, creaturePct: 7, bossPct: 1 },
+    /** Points a second the sun does in a room with no roof, and in front of a furnace. */
+    sun: 95,
+    furnace: 60,
+  },
   /** What the ways that are not roads ask: the ford an ox and a dry day, the long glide Gale and wind. */
   ways: {
     ford: { mount: 'creature.fen_ox', taming: 50 },

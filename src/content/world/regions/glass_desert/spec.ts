@@ -1,7 +1,22 @@
+import { GD_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
+import { GD_REQUEST_SITES } from '../../../pois/glassDesertRequestSites';
+import { GD_POTTER_YARD_AT, GD_PUZZLE_SITES } from '../../../pois/glassDesertSecrets';
+import { GD_SINGULAR_SITES } from '../../../pois/glassDesertSingularSites';
+import { GLASS_DESERT_POIS } from '../../../regions/glass_desert/pois/pois';
+import { GD_REGION_SECRETS } from '../../../regions/glass_desert/pois/secrets';
 import { MANYFOLD_REST, MANYFOLD_ROUND } from '../../../regions/glass_desert/roamers';
 import { CAMP_PLACEMENTS, CAMP_SIZE, CAMPS, MIRAGE_AT, type CampId } from '../../camps';
 import { crossingsIn, DROVE_ROAD, SALT_ROAD } from '../../crossings';
 import { SAND_HATCHES } from '../../desertFixtures';
+import { interiorsOf, MIRAGE_WAGON } from '../../interiors';
+import { GD_MOUTHS } from '../../dungeons/glassDesertMinis';
+import {
+  BURNING_GLASS_BUILT,
+  HOURGLASS_BUILT,
+  HOUSE_OF_RULES_BUILT,
+  MIRROR_STAIR_BUILT,
+} from '../../dungeons/glassDesert';
+import { GLASS_DESERT_BUILT } from '../../dungeons/registry';
 import {
   BURNING_GLASS_AT,
   BURNING_GLASS_HEIGHT,
@@ -21,14 +36,14 @@ import { GLASS_DESERT_MIRAGES } from './mirages';
 import { CHUNKS, ZONE_OF } from './zones';
 
 /*
- * The Glass Desert (POW-M9-06, regions/07-glass-desert). 12 x 12 chunks of land on one level, and three
- * rows of rock under it: Mirage, the caravan city, stands in the first three columns of those rows, and
- * its gate at one of three wells by the day of the week (`camps`). This file is authoritative for
- * coordinates; the region doc is authoritative for intent, names and counts. Its dungeons, people,
- * requests and places are POW-M9-07.
+ * The Glass Desert (POW-M9-06, regions/07-glass-desert). 12 x 12 chunks of land on one level, and four
+ * rows of rock under it: Mirage, the caravan city, stands in the first three columns of the first three,
+ * and its gate at one of three wells by the day of the week (`camps`). The rest hold the rooms of its
+ * dungeons (POW-M9-07 part A). This file is authoritative for coordinates; the region doc is
+ * authoritative for intent, names and counts. Its people, requests and places came in POW-M9-07 part B.
  */
 
-const CHUNK_ROWS = 15;
+const CHUNK_ROWS = 16;
 
 /** Biome by sketch letter (see `biomeLegend`). */
 const BIOME_OF: Record<string, string> = {
@@ -169,6 +184,9 @@ export const AT = {
   culvert: { x: 76, y: 326 },
   ford: { x: 264, y: 341 },
   glide: { x: 330, y: 42 },
+  // Its people's places (POW-M9-07 part B).
+  gardens: { x: 208, y: 311 },
+  readersTent: { x: 224, y: 203 },
 } as const;
 
 /** Blocks of the old city, off the road. */
@@ -317,6 +335,31 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
   y: o.y,
 });
 
+/** The dungeons' fragment markers: a quiet corner of a far room in each. */
+const DUNGEON_FRAGMENTS: readonly Placement[] = [
+  { kind: fragmentMarker('gd_f15'), ...BURNING_GLASS_BUILT.regionTile('g4', { x: 4, y: 4 }) },
+  { kind: fragmentMarker('gd_f16'), ...HOUSE_OF_RULES_BUILT.regionTile('h4', { x: 13, y: 5 }) },
+  { kind: fragmentMarker('gd_f17'), ...HOURGLASS_BUILT.regionTile('s4', { x: 4, y: 4 }) },
+  { kind: fragmentMarker('gd_f18'), ...MIRROR_STAIR_BUILT.regionTile('m7', { x: 4, y: 4 }) },
+];
+
+/** Where the working day finds each person (their place's slot; a test holds the two together). */
+const PEOPLE_AT: readonly Placement[] = [
+  { kind: 'npc.oriel', x: 37, y: 448 }, // mirage.market
+  { kind: 'npc.idris', x: 208, y: 207 }, // buried_city.court
+  { kind: 'npc.marlo', x: 74, y: 429 }, // mirage.inn
+  { kind: 'npc.joss', x: 41, y: 416 }, // mirage.wright
+  { kind: 'npc.sabeth', x: 47, y: 416 }, // mirage.weaver
+  { kind: 'npc.amara', x: 214, y: 316 }, // oasis.gardens
+  { kind: 'npc.cyprian', x: 329, y: 241 }, // lantern_steps.lamp_room
+  { kind: 'npc.linnet', x: 337, y: 241 }, // lantern_steps.hunters_room
+  { kind: 'npc.corvin', x: 81, y: 83 }, // map_hall.tables
+  { kind: 'npc.senna', x: 63, y: 450 }, // mirage.home_2
+  { kind: 'npc.leda', x: 33, y: 416 }, // mirage.smithy
+  { kind: 'npc.haddon', x: 53, y: 416 }, // mirage.tinker
+  { kind: 'npc.farrow', x: 87, y: 203 }, // saltcamp.saws
+];
+
 const placements: Placement[] = [
   // The ways to the other regions.
   ...crossingsIn('glass_desert'),
@@ -326,6 +369,11 @@ const placements: Placement[] = [
   stamp('gd_west_well', AT.westWell),
   stamp('gd_old_gate_well', AT.oldGateWell),
   ...CAMP_PLACEMENTS,
+  // The wagon a player can buy: its room in the rows under the city, its door on the first plot.
+  ...interiorsOf('glass_desert').flatMap((i) => [...i.placements(), ...i.outside()]),
+  ...MIRAGE_WAGON.outside()
+    .filter((o) => o.kind === MIRAGE_WAGON.kinds.out)
+    .map((o) => ({ ...o, kind: 'fixture.gd_own_wagon' })),
   stamp('gd_oasis_a', AT.oasisA),
   stamp('gd_oasis_b', AT.oasisB),
   stamp('lantern_steps', AT.lanternSteps),
@@ -350,6 +398,49 @@ const placements: Placement[] = [
   ...GLASS_DESERT_MIRAGES,
   // Gathering and fishing.
   ...GLASS_DESERT_CLUSTERS,
+  // The mini-dungeons' mouths. The lost wagon has the open sand for its own.
+  ...Object.values(GD_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
+  // The dungeons (POW-M9-07 part A): their rooms in the rock, and their mouths.
+  ...GLASS_DESERT_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
+  // Its people, each where the working day finds them (POW-M9-07 part B), and their own places.
+  ...PEOPLE_AT,
+  stamp('gd_gardens', AT.gardens),
+  stamp('gd_readers_tent', AT.readersTent),
+  { kind: 'fixture.board_mirage', x: AT.mirage.x + 40, y: AT.mirage.y + 42 },
+  { kind: 'fixture.guild_hall_folded_map', x: AT.mapHall.x + 13, y: AT.mapHall.y + 15 },
+  // Its places of interest.
+  ...GLASS_DESERT_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
+  // The places its requests, quest lines, Trials and hidden quests send people to.
+  stamp('gd_name_gate', { x: 197, y: 214 }),
+  stamp('gd_stuck_wagon', { x: 146, y: 280 }),
+  stamp('gd_buried_wagon', { x: 96, y: 162 }),
+  stamp('gd_leaning_palms', { x: 41, y: 73 }),
+  stamp('gd_left_out_spring', { x: 131, y: 57 }),
+  ...[...GD_REQUEST_SITES, ...GD_SINGULAR_SITES].map((v) => ({ ...v })),
+  // Its secrets in the open: a chest each, and what wakes it.
+  stamp('gd_poi_potter_yard', GD_POTTER_YARD_AT),
+  ...GD_PUZZLE_SITES.map((v) => ({ ...v })),
+  ...GD_REGION_SECRETS.flatMap((s) => [
+    { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
+    ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
+  ]),
+  // Story slots: empty markers (their content arrives in M10).
+  ...GD_FRAGMENT_SLOTS.flatMap((f) =>
+    f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
+  ),
+  ...DUNGEON_FRAGMENTS,
+];
+
+/** The four dungeons' return secrets, each held by its own rooms (section 8). */
+const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
+  // The Burning Glass's dark room, once its bar has let go.
+  { id: 'glass_dark_room', skill: 'skill.enchanting' },
+  // The House of Rules' room with no sign, for the right sign on the blank hook.
+  { id: 'rules_blank_room' },
+  // The Hourglass's empty half, once the sand is still.
+  { id: 'hourglass_empty_half', skill: 'skill.tinkering' },
+  // The room behind the glass on the Mirror Stair.
+  { id: 'behind_the_glass' },
 ];
 
 const districts: District[] = MIRAGE_PARTS.map((p) => ({
@@ -491,7 +582,10 @@ export const GLASS_DESERT: RegionSpec = {
   arrivals: Object.entries(GLASS_DESERT_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['glass_desert'] ?? [],
-  secrets: [],
-  pois: [],
+  secrets: [
+    ...DUNGEON_SECRETS,
+    ...GD_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
+  pois: GLASS_DESERT_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   pendingDiscoverables: GLASS_DESERT_PENDING_DISCOVERABLES,
 };

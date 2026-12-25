@@ -14,6 +14,18 @@ export const HOUSING = {
   plots: 2,
   /** Interior floor tiles across and down (POW-M7-19: 8 by 6 felt cramped at G7a). */
   interior: { w: 9, h: 7 },
+  /**
+   * The wagon in the caravan (POW-M9-07 part B, regions/07-glass-desert): in place of a house plot, a
+   * second home beside the one in Hearthford, bought once and kept for good. About twenty five of the
+   * region's requests pay for it.
+   */
+  wagon: {
+    price: 20_000,
+    renown: 20,
+    region: 'glass_desert',
+    /** The inn room's floor: it is a wagon. */
+    interior: { w: 6, h: 5 },
+  },
   /** Rested from a bed in your own house lasts this percent longer than at the inn. */
   ownBedRestedPct: 25,
   /** More, by bed, on top of `ownBedRestedPct` (percent of a night's Rested). */

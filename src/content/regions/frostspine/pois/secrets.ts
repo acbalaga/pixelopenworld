@@ -1,7 +1,7 @@
 import { FS_CARVER_YARD_AT, FS_ICE_ROOM_AT } from '../../../pois/frostspineSecrets';
 import { FS_ICE_DOOR_FLAG } from '../../../world/dungeons/blueStair';
 import type { SecretDef } from '../../../pois/types';
-import { FS_CARVER_YARD, FS_ICE_ROOM } from '../../../world/stamps/frostspinePois';
+import { FS_CARVER_YARD, FS_ICE_ROOM } from '../../../pois/yards';
 
 /**
  * Frostspine's secrets in the open (POW-M9-05 part B, regions/06-frostspine section 13). Each is a

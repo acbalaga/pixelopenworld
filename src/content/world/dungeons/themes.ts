@@ -36,7 +36,11 @@ export type FloorStyle =
   /** Snow trodden hard, with old prints in it (Frostspine). */
   | 'packed'
   /** Clear blue ice over rock, frosted at the seams (Frostspine). */
-  | 'rime';
+  | 'rime'
+  /** Flagstones with sand blown into their joints and over their corners (the Glass Desert). */
+  | 'sanded'
+  /** Panes of dark glass in a thin frame, with the light sliding across them (the Mirror Stair). */
+  | 'panes';
 
 /** What a wall is made of. */
 export type WallStyle =
@@ -74,7 +78,13 @@ export type WallStyle =
   /** A house wall under the snow: boards above, a drift heaped against them (Undersnow). */
   | 'buried'
   /** Round logs, chinked with moss, their ends showing (Highhearth's sheds). */
-  | 'logs';
+  | 'logs'
+  /** Iron ribs with a round lens set between them (the Burning Glass). */
+  | 'lenswork'
+  /** Tall mirrors side by side in narrow frames (the Mirror Stair). */
+  | 'mirrors'
+  /** Red rock laid down in bands by an old wind (the Glass Desert's canyons). */
+  | 'strata';
 
 /** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
 export interface ThemeKit {
@@ -1468,6 +1478,230 @@ const ROWS: readonly Row[] = [
     ['ash', 'ice', 'ember'],
     13,
     0.26,
+  ],
+  // The Glass Desert's four (POW-M9-07 part A). The Burning Glass: iron, brass and lenses, all of it warm.
+  [
+    'burnglass',
+    'grate',
+    [28, 44, 29, 45],
+    OCHRE,
+    'lenswork',
+    [0, 28, 29, 30],
+    [45, 46, 47, 3],
+    kit('copper', 'gold', 'idol', 'wheel'),
+    ['glass', 'shard', 'ash'],
+    46,
+    0.12,
+  ],
+  // The House of Rules: a pale office, every slab square to every other.
+  [
+    'rules',
+    'slab',
+    [18, 2, 19, 3],
+    OCHRE,
+    'plaster',
+    [1, 2, 19, 3],
+    OCHRE,
+    kit('iron', 'gold', 'idol', 'chain'),
+    ['page', 'ink', 'page'],
+    3,
+    0.05,
+  ],
+  // The Hourglass: salt blocks, and sand in everything.
+  [
+    'hourglass',
+    'sanded',
+    [34, 18, 2, 19],
+    [34, 35, 7, 39],
+    'ashlar',
+    [17, 18, 19, 3],
+    [34, 35, 7, 39],
+    kit('slab', 'stone', 'salt', 'wheel'),
+    ['grain', 'saltlump', 'pebble'],
+    7,
+    0.12,
+  ],
+  // The Mirror Stair: dark panes underfoot, and yourself on every wall.
+  [
+    'mirrorstair',
+    'panes',
+    [24, 16, 17, 18],
+    [30, 31, 3, 3],
+    'mirrors',
+    [16, 29, 30, 31],
+    [46, 47, 31, 3],
+    kit('iron', 'gold', 'stone', 'arm'),
+    ['glass', 'shard', 'coin'],
+    25,
+    0.12,
+  ],
+  // gm1 the Dry Cistern: brick, and a line where the water used to be.
+  [
+    'gm1',
+    'brick',
+    [33, 34, 35, 7],
+    WATER,
+    'ashlar',
+    [33, 34, 35, 7],
+    WATER,
+    kit('sluice', 'stone', 'pot', 'wheel'),
+    ['puddle', 'weed', 'shell'],
+    14,
+    0.14,
+  ],
+  // gm2 Jackal Den: a dry burrow, and what they have brought home to it.
+  [
+    'gm2',
+    'bone',
+    [33, 34, 35, 7],
+    BONE,
+    'burrow',
+    [32, 33, 34, 35],
+    BONE,
+    kit('bone', 'stone', 'stone', 'knot'),
+    ['bones', 'feather', 'coin'],
+    33,
+    0.2,
+  ],
+  // gm3 the Antlion Farm: fenced sand, and a row of buckets.
+  [
+    'gm3',
+    'sand',
+    [34, 35, 7, 39],
+    OCHRE,
+    'planks',
+    [4, 33, 34, 35],
+    OCHRE,
+    kit('plank', 'wood', 'crate', 'arm'),
+    ['straw', 'rope', 'shell'],
+    35,
+    0.08,
+  ],
+  // gm4 the Potter's Cellar: red clay, red dust, red thumbprints.
+  [
+    'gm4',
+    'earth',
+    [32, 33, 5, 37],
+    [33, 5, 37, 38],
+    'brick',
+    [32, 33, 5, 37],
+    BONE,
+    kit('slab', 'stone', 'pot', 'arm'),
+    ['urnlet', 'rubble', 'urnlet'],
+    37,
+    0.14,
+  ],
+  // gm5 the Long Queue: a waiting room. The floor is worn in a line.
+  [
+    'gm5',
+    'flag',
+    [17, 18, 2, 19],
+    ROSE,
+    'panel',
+    [4, 33, 34, 35],
+    ROSE,
+    kit('iron', 'iron', 'crate', 'arm'),
+    ['page', 'coin', 'page'],
+    41,
+    0.06,
+  ],
+  // gm6 Whispering Slot: red rock, polished to the height of a shoulder.
+  [
+    'gm6',
+    'crust',
+    [33, 5, 37, 6],
+    OCHRE,
+    'strata',
+    [32, 33, 5, 6],
+    [45, 46, 38, 39],
+    kit('slab', 'stone', 'stone', 'chain'),
+    ['pebble', 'feather', 'bones'],
+    5,
+    0.12,
+  ],
+  // gm7 Vulture's Table: ledges with the sky on them.
+  [
+    'gm7',
+    'sand',
+    [5, 6, 38, 39],
+    BONE,
+    'strata',
+    [33, 5, 6, 38],
+    [46, 47, 39, 3],
+    kit('bone', 'stone', 'stone', 'knot'),
+    ['bones', 'feather', 'pebble'],
+    47,
+    0.06,
+  ],
+  // gm8 the Salt Maze: white on white.
+  [
+    'gm8',
+    'slab',
+    [18, 19, 31, 3],
+    [29, 30, 31, 3],
+    'crystal',
+    [18, 19, 31, 3],
+    [30, 31, 3, 3],
+    kit('slab', 'stone', 'salt', 'wheel'),
+    ['saltlump', 'saltlump', 'pebble'],
+    31,
+    0.08,
+  ],
+  // gm9 the Glassblower's Shop: soot, brick and a lot of beads.
+  [
+    'gm9',
+    'firebrick',
+    [32, 20, 33, 5],
+    FIRE,
+    'brick',
+    [0, 32, 33, 5],
+    [22, 23, 27, 31],
+    kit('copper', 'iron', 'pot', 'chain'),
+    ['glass', 'ember', 'shard'],
+    21,
+    0.18,
+  ],
+  // gm10 the Singing Floor: one great sheet of glass, and pictures under it.
+  [
+    'gm10',
+    'mosaic',
+    [28, 29, 30, 31],
+    VIOLET,
+    'crystal',
+    [28, 29, 30, 31],
+    VIOLET,
+    kit('iron', 'gold', 'stone', 'knot'),
+    ['glass', 'shard', 'bolt'],
+    15,
+    0.1,
+  ],
+  // gm11 A Wagon Gone Missing: a good wagon, on its side, half full of desert.
+  [
+    'gm11',
+    'boards',
+    [4, 5, 34, 35],
+    [34, 35, 7, 39],
+    'planks',
+    [4, 5, 6, 7],
+    ROSE,
+    kit('plank', 'wood', 'crate', 'knot'),
+    ['grain', 'rope', 'sack'],
+    45,
+    0.16,
+  ],
+  // gm12 the Night School: a schoolroom lit from inside.
+  [
+    'gm12',
+    'boards',
+    [32, 33, 34, 35],
+    OCHRE,
+    'plaster',
+    [12, 16, 17, 18],
+    OCHRE,
+    kit('plank', 'wood', 'crate', 'arm'),
+    ['page', 'candle', 'feather'],
+    12,
+    0.18,
   ],
 ];
 

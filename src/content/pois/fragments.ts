@@ -160,3 +160,29 @@ export const FS_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('fs_f11', 'dungeon.thousand_steps'),
   inside('fs_f12', 'dungeon.pilgrims_way'),
 ];
+
+/**
+ * The Glass Desert's lore fragment slots (POW-M9-07 part B, regions/07-glass-desert section 13): GD-F01 to
+ * GD-F18, empty markers like the other regions'. GD-F15 to GD-F18 stand in the rooms of its four
+ * dungeons (the region spec places them); the rest stand in the open, beside a place of interest.
+ */
+export const GD_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('gd_f01', 201, 314), // the first well's shrine
+  open('gd_f02', 185, 196), // the doorkeepers' shrine
+  open('gd_f03', 243, 236), // the buried tower
+  open('gd_f04', 209, 110), // the old gate
+  open('gd_f05', 59, 287), // the door by itself
+  open('gd_f06', 105, 179), // the sundial
+  open('gd_f07', 227, 73), // the sand table
+  open('gd_f08', 181, 206), // the four jars
+  open('gd_f09', 299, 178), // the glass shrine
+  open('gd_f10', 300, 46), // the prints in the glass
+  open('gd_f11', 370, 146), // the foot of the Mirror Stair
+  open('gd_f12', 103, 323), // the broken wagon
+  open('gd_f13', 109, 121), // the canyon rim
+  open('gd_f14', 263, 253), // the chair in the dunes
+  inside('gd_f15', 'dungeon.burning_glass'),
+  inside('gd_f16', 'dungeon.house_of_rules'),
+  inside('gd_f17', 'dungeon.hourglass'),
+  inside('gd_f18', 'dungeon.mirror_stair'),
+];

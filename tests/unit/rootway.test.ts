@@ -2,10 +2,12 @@ import {
   IRONVALE_BUILT,
   SUNKEN_MIRE_BUILT,
   FROSTSPINE_BUILT,
+  GLASS_DESERT_BUILT,
   SALTREACH_BUILT,
   WHISPERWOOD_BUILT,
 } from '../../src/content/world/dungeons/registry';
 import { describe, expect, it } from 'vitest';
+import { interiorsOf } from '../../src/content/world/interiors';
 import { MINES } from '../../src/content/world/mines/registry';
 import {
   ROOTWAY,
@@ -116,9 +118,12 @@ describe('the Rootway graph', () => {
         ...IRONVALE_BUILT,
         ...SUNKEN_MIRE_BUILT,
         ...FROSTSPINE_BUILT,
+        ...GLASS_DESERT_BUILT,
       ].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
     for (const f of DESERT_FIXTURES) elsewhere.add(f.kind);
+    // The wagon in the caravan (tests/sim/housing).
+    for (const f of interiorsOf('glass_desert').flatMap((i) => i.fixtures())) elsewhere.add(f.kind);
     for (const f of Object.values(FIXTURES)) {
       if (elsewhere.has(f.kind)) continue;
       if (!f.at || (f.type !== 'portal' && f.type !== 'arrival')) continue;

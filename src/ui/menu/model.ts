@@ -541,7 +541,7 @@ export function itemActions(def: ItemDef): ItemAction[] {
   // Food and gadgets can be pinned to the quick slot (G4 playtest).
   if (!def.junk && (def.food || (def.gadget && def.gadget !== 'lantern'))) out.push('quick');
   // Junk is thrown away for good; everything else is dropped where it can be picked up again.
-  out.push(def.junk ? 'trash' : 'drop');
+  if (!def.kept) out.push(def.junk ? 'trash' : 'drop');
   return out;
 }
 

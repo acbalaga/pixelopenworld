@@ -132,10 +132,17 @@ export const HOMESTEAD_PLACE: MapPlace & { region: string } = {
 };
 
 /** The town each request board stands in, for the map mark of a job it posted (POW-M8-30). */
-export const REQUEST_BOARD_PLACES: Readonly<Record<string, { region: string; place: string }>> = {
+export const REQUEST_BOARD_PLACES: Readonly<
+  Record<
+    string,
+    { region: string; place: string } | { region: string; at: { x: number; y: number } }
+  >
+> = {
   'board.square': { region: 'dawnmeadow', place: 'hearthford' },
   'board.mossgate': { region: 'whisperwood', place: 'mossgate' },
   'board.port_brine': { region: 'saltreach', place: 'port_brine' },
   'board.stiltwater': { region: 'sunken_mire', place: 'stiltwater' },
   'board.highhearth': { region: 'frostspine', place: 'highhearth' },
+  // On the city's own ground: from out on the sand it is wherever the gate is (`camps`).
+  'board.mirage': { region: 'glass_desert', at: { x: 40, y: 427 } },
 };

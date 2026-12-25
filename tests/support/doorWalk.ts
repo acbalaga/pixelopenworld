@@ -1,4 +1,4 @@
-import { HOUSES } from '../../src/content/world/interiors';
+import { HOUSES, MIRAGE_WAGON } from '../../src/content/world/interiors';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
 import { DESERT } from '../../src/content/balance/desert';
 import { campGateKind, campOn } from '../../src/content/world/camps';
@@ -9,6 +9,7 @@ import { STAMPS } from '../../src/content/world/stamps';
 import { createAvatar } from '../../src/sim/avatar';
 import { arriveAt } from '../../src/sim/doorstep';
 import { campNow } from '../../src/sim/desert';
+import { isPresent } from '../../src/sim/fixturePresent';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import { createEventQueue } from '../../src/sim/kernel/events';
 import { dirStep, type Direction } from '../../src/sim/kernel/fixed';
@@ -133,6 +134,12 @@ export class DoorWalker {
     const { when, crossNeeds } = FIXTURES[w.kind]!;
     if (when && 'camp' in when)
       while (campNow(this.s).id !== when.camp) this.s.worldTick += 24 * 3600;
+    // The storms leave one hatch of three bare at a time (POW-M9-06).
+    for (const def of [FIXTURES[w.kind], FIXTURES[FIXTURES[w.kind]?.to ?? '']])
+      if (def?.when && 'sand' in def.when) {
+        this.s.region = 'glass_desert';
+        while (!isPresent(this.s, id, def)) this.s.worldTick += 24 * 3600;
+      }
     if (crossNeeds) {
       const need = DESERT.ways;
       const { points } = getComp(this.s.entities, this.me, 'skills')!;
@@ -147,6 +154,7 @@ export class DoorWalker {
     }
     const house = HOUSES.findIndex((h) => h.kinds.out === w.kind);
     if (house >= 0) this.s.home.house = house + 1;
+    if (w.kind === MIRAGE_WAGON.kinds.out) this.s.home.rooms[MIRAGE_WAGON.id] = [];
   }
 
   /** One tick with the stick held in `dir`, or let go. */

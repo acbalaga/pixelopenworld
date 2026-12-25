@@ -158,6 +158,24 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     done: 'He is not here. There is a warm patch in the snow, and a hat on it, and it is your size.',
     chronicle: 'I built a snowman, and then I followed him about. He was very good about it.',
   },
+  'singular.empty_chair': {
+    steps: ['There are two chairs. You are nearly certain that there was one.'],
+    done: 'Nobody says anything. The sun goes down as if it had been asked to. When you look round, there is a parasol leaning on the arm of your chair, and nobody holding it.',
+    chronicle:
+      'I sat in a chair in the dunes and watched the sun go down. On the fourth evening I had company.',
+  },
+  'singular.thirsty_mirage': {
+    steps: [
+      'The bowl is dry before you have straightened your back. The sand under it is dry too.',
+    ],
+    done: 'It is one of the old jars, and it is full to the brim, and it is cold. Something small and clear rolls about in the bottom of it.',
+    chronicle: 'I gave water to somebody who was not there, three days running. They paid me back.',
+  },
+  'singular.three_wells': {
+    steps: ['In the morning there is one more camel print by the well than there are camels.'],
+    done: 'It is a camel bell, worn thin on one side. Whoever hung it here meant it for somebody who stays the night.',
+    chronicle: 'I slept a night beside each of the three wells, and one of them left me a bell.',
+  },
   'singular.the_guest': {
     steps: ['The bowl is empty, and washed, and somebody has left a page under it.'],
     done: "It says: thank you, it was hot all the way down. There is a scarf folded under the page, still warm from somebody's hands.",

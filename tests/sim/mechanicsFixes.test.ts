@@ -16,6 +16,7 @@ import type { SimEvent } from '../../src/sim/kernel/events';
 import { px, SUBPX } from '../../src/sim/kernel/fixed';
 import { marketSystem } from '../../src/sim/market';
 import { createDemoState, type SimState } from '../../src/sim/state';
+import { dayPhase } from '../../src/sim/time';
 import { applyStatus, drain } from '../../src/sim/statuses';
 import { stepWorld } from '../../src/sim/step';
 import { spawnNpc } from '../../src/sim/systems/npcs';
@@ -80,6 +81,9 @@ describe('a school Trial can be passed with its own spells', () => {
   });
   it.each(cases)('%s counts a kill made only with %s', (trial, technique, o) => {
     const r = rig();
+    // One of them counts only after dark.
+    if ((o as { phases?: string[] }).phases?.includes('night'))
+      while (dayPhase(r.s.tick + 1) !== 'night') r.s.tick += TIME.ticksPerMinute;
     const id = still(r, (o as { creature: string }).creature);
     const home = { ...r.s.entities.comps.pos[id]! };
     const sk = r.s.entities.comps.skills[r.me]!;

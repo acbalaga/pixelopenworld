@@ -22,6 +22,7 @@ import { WW_POI_STAMPS } from './whisperwoodPois';
 import { IV_POI_STAMPS } from './ironvalePois';
 import { SM_POI_STAMPS } from './sunkenMirePois';
 import { FS_POI_STAMPS } from './frostspinePois';
+import { GD_POI_STAMPS } from './glassDesertPois';
 
 /** Every v2 stamp the region baker can place, by id. */
 export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
@@ -46,6 +47,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...SM_POI_STAMPS,
     ...FS_POI_STAMPS,
     ...GLASS_DESERT_STAMPS,
+    ...GD_POI_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => d.stamps),

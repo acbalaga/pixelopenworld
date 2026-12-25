@@ -11,7 +11,7 @@ import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGIONS } from '../../src/content/world/regions';
 import { SUNKEN_MIRE } from '../../src/content/world/regions/sunken_mire/spec';
 import { STAMPS } from '../../src/content/world/stamps';
-import { SM_YARD } from '../../src/content/world/stamps/sunkenMirePois';
+import { SM_YARD } from '../../src/content/pois/yards';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { validateRegion } from '../../tools/bake-world/validateRegion';

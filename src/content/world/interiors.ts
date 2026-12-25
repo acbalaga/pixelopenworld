@@ -13,6 +13,7 @@ import { defineDungeon } from './dungeons/build';
 import type { RoomDef } from './fixtures';
 import type { StampV2 } from '../../sim/world/stamp';
 import { HOUSING } from '../balance/housing';
+import { MIRAGE_AT } from './camps';
 
 /** Region tile of grid cell (0, 0) for interiors: chunk column 11, row 15, free of the dungeons. */
 export const INTERIOR_ORIGIN = { x: 11 * 32, y: 15 * 32 } as const;
@@ -35,6 +36,9 @@ export interface InteriorSpec {
   /** The region tile of the door outside, and the fixture kinds of the two ends. */
   outside: { x: number; y: number };
   kinds: { out: string; in: string };
+  /** The region it is in, and the tile of its block's first cell. Default: Dawnmeadow's block. */
+  region?: string;
+  origin?: { x: number; y: number };
   floor?: number;
   wall?: string;
   /** The tile drawn at the doorway inside. Default: an open house door. */
@@ -49,7 +53,7 @@ export function defineInterior(spec: InteriorSpec) {
   const built = defineDungeon({
     id: `dungeon.${spec.prefix}`,
     prefix: spec.prefix,
-    origin: INTERIOR_ORIGIN,
+    origin: spec.origin ?? INTERIOR_ORIGIN,
     cell: INTERIOR_CELL,
     doorway: spec.doorway ?? 'tile.door_open',
     rooms: [
@@ -71,11 +75,12 @@ export function defineInterior(spec: InteriorSpec) {
       kind: spec.kinds.out,
       exitKind: spec.kinds.in,
     },
-    def: { skills: [], entrance: 'room', region: 'dawnmeadow' },
+    def: { skills: [], entrance: 'room', region: spec.region ?? 'dawnmeadow' },
   });
   const origin = built.roomOrigin('room');
   return {
     ...spec,
+    region: spec.region ?? 'dawnmeadow',
     /** The region tile of the floor's top left. */
     floorOrigin: { x: origin.x + 1, y: origin.y + 1 },
     fixtures: built.fixtures,
@@ -138,8 +143,26 @@ export const HOUSE_2 = defineInterior({
 /** The houses, in plot order (plot 1 is index 0). */
 export const HOUSES: readonly Interior[] = [HOUSE_1, HOUSE_2];
 
-/** Every interior. */
-export const INTERIORS: readonly Interior[] = [INN_ROOM, HOUSE_1, HOUSE_2];
+/**
+ * The wagon a player can buy in the caravan (POW-M9-07 part B, regions/07-glass-desert): a floor the size
+ * of the inn room, in the free rows under Mirage. Its door is the middle of the first wagon plot, and
+ * goes with the city from well to well. Its boards are ironpalm, its walls planks.
+ */
+export const MIRAGE_WAGON = defineInterior({
+  id: 'interior.mirage_wagon',
+  prefix: 'gdwagon',
+  region: 'glass_desert',
+  origin: { x: 0, y: 496 },
+  ...HOUSING.wagon.interior,
+  col: 0,
+  row: 0,
+  door: { x: 3 },
+  outside: { x: MIRAGE_AT.x + 71, y: MIRAGE_AT.y + 75 },
+  kinds: { out: 'fixture.gdwagon_door', in: 'fixture.gdwagon_exit' },
+});
+
+/** Every home: each can be furnished. */
+export const INTERIORS: readonly Interior[] = [INN_ROOM, HOUSE_1, HOUSE_2, MIRAGE_WAGON];
 
 /**
  * The Pit hall (POW-M6-21): the old working cut into the quarry wall, reached through an open arch on
@@ -186,3 +209,7 @@ export const PIT_HALL = defineInterior({
 
 /** Every interior the world builds: the homes and the hall. Only `INTERIORS` can be furnished. */
 export const WORLD_INTERIORS: readonly Interior[] = [...INTERIORS, PIT_HALL];
+
+/** The interiors of one region. */
+export const interiorsOf = (region: string): readonly Interior[] =>
+  WORLD_INTERIORS.filter((i) => i.region === region);
