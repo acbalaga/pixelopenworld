@@ -9,6 +9,7 @@
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
+ *   --tier78      the tier 7 and 8 builds against Frostspine's roster (POW-M9-10B)
  *   --tier56      the tier 5 and 6 builds against Ironvale's roster (POW-M9-10A)
  *   --tier34      the tier 3 and 4 builds against the tier 3 roster (POW-M8-09A)
  *   --patrol      Patrol kills an hour for each Dawnmeadow zone (POW-M7-06)
@@ -37,6 +38,7 @@ import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
 import { runTier34 } from './tier34';
 import { runTier56 } from './tier56';
+import { runTier78 } from './tier78';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -80,6 +82,16 @@ if (process.argv.includes('--tier56')) {
   runTier56(
     Number(arg('--seeds') ?? 10),
     arg('--out') ?? 'reports/fight-sim-tier56.md',
+    !process.argv.includes('--no-write'),
+  );
+  process.exit(0);
+}
+
+// Tier 7 and 8 mode (POW-M9-10B): the last two steps of the gear curve, then done.
+if (process.argv.includes('--tier78')) {
+  runTier78(
+    Number(arg('--seeds') ?? 10),
+    arg('--out') ?? 'reports/fight-sim-tier78.md',
     !process.argv.includes('--no-write'),
   );
   process.exit(0);

@@ -314,7 +314,7 @@ Each dungeon keeps one secret for a return visit (section 8). Six more belong to
 - **The night post** is a weekly guild goal: an antidote at each of four doors, one after another, after dark and unseen.
 - **The air pocket** is reached by its own dive from the hub.
 - **The empty shrine** and the 14 story slots stand and hold nothing yet, as planned.
-- **Not built:** the two day stalls at the Punt Market, and marsh fish in the fish records. The fish records need a save change, so they wait for the next one.
+- **Not built:** the two day stalls at the Punt Market. The marsh fish are in the fish records like any other.
 
 ## 14. Pacing
 

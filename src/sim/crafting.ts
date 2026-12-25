@@ -433,7 +433,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
   // Nothing Wasted: one plank in four was not needed after all. It was never used, so nothing is made.
   if (recipe.craft === 'woodworking' && mastered(state, who, 'skill.woodworking'))
     for (const u of unitsOf(recipe))
-      if (u.startsWith('item.plank_') && int(state.rng.craft, 0, 99) < T75.nothingWastedPct)
+      if (u.endsWith('_plank') && int(state.rng.craft, 0, 99) < T75.nothingWastedPct)
         if (addItem(inv, u, 1) === 0)
           emit(state.events, { type: 'itemGained', who, item: u, qty: 1 });
   recordCraft(state, recipe.id);

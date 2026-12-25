@@ -189,7 +189,14 @@ function glass(r: number, now: number, k: number, out: Dab[]): void {
     const dy = Math.round(y);
     const tall = 2 + (i % 3);
     out.push({ dx, dy: dy - tall + 1, w: 1, h: tall, color: '#4f8fa0', alpha: 0.9 * k });
-    out.push({ dx: dx + 1, dy: dy - tall + 2, w: 1, h: tall - 1, color: '#bfe6ea', alpha: 0.9 * k });
+    out.push({
+      dx: dx + 1,
+      dy: dy - tall + 2,
+      w: 1,
+      h: tall - 1,
+      color: '#bfe6ea',
+      alpha: 0.9 * k,
+    });
     if (rnd(i, step) > 0.9)
       out.push({ dx: dx - 1, dy: dy - tall, w: 3, h: 1, color: '#ffffff', alpha: k });
   }
@@ -201,7 +208,14 @@ function storm(p: number, now: number, out: Dab[]): void {
   let x = 0;
   for (let y = -46, i = 0; y < -4; y += 4, i++) {
     const next = Math.round((rnd(i, Math.floor(now / 60)) - 0.5) * 8 * (-y / 46));
-    out.push({ dx: Math.min(x, next), dy: y, w: Math.abs(next - x) + 2, h: 4, color: '#e8f3ff', alpha: k });
+    out.push({
+      dx: Math.min(x, next),
+      dy: y,
+      w: Math.abs(next - x) + 2,
+      h: 4,
+      color: '#e8f3ff',
+      alpha: k,
+    });
     x = next;
   }
   glow(-5, 8, '#8fb8ff', 0.5 * k, out);
@@ -226,7 +240,13 @@ function star(r: number, left: number, now: number, out: Dab[]): void {
   }
   const fall = Math.round((1 - p) * 150);
   for (let i = 5; i >= 0; i--)
-    glow(-8 - fall - i * 7, 5 - Math.floor(i / 2), i === 0 ? '#ffffff' : '#ef8a2e', 0.9 - i * 0.13, out);
+    glow(
+      -8 - fall - i * 7,
+      5 - Math.floor(i / 2),
+      i === 0 ? '#ffffff' : '#ef8a2e',
+      0.9 - i * 0.13,
+      out,
+    );
 }
 
 /** Arrows falling in a circle, and those that stand in the ground. */

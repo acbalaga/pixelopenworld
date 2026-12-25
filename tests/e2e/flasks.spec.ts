@@ -26,12 +26,17 @@ test('flasks break into their own clouds, and an elixir is drunk', async ({ page
   for (const [kind, wait, gap] of [
     ['flash', 80, 600],
     ['frost', 150, 1000],
+    // Tiers 7 and 8 (POW-M9-10B).
+    ['sand', 150, 1000],
+    ['storm', 80, 700],
+    ['quiet', 200, 1000],
+    ['glass', 700, 8500],
     ['fire', 700, 5500],
     ['smoke', 700, 0],
   ] as const) {
     await use(`item.flask_${kind}`);
     await page.waitForTimeout(wait);
-    await shot(page, `m9-10a-flask-${kind}`);
+    await shot(page, `flask-${kind}`);
     await page.waitForTimeout(gap);
   }
   expect(problems.pageErrors).toEqual([]);

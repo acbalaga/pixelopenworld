@@ -141,7 +141,7 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
     [SI, 2],
     [IP, 2],
   ]),
-  make('smithing', ANVIL, 7, 'item.shield_mirror', [[SI, 2], [RESIN, 2], [IP]]),
+  make('smithing', ANVIL, 7, 'item.shield_mirror', [[SI], [RESIN, 2], [IP]]),
   make('smithing', ANVIL, 7, 'item.pick_star_iron', [[SI, 2], [IP], [RESIN]]),
   make('smithing', ANVIL, 7, 'item.axe_star_iron', [[SI, 2], ['item.ironpalm_log']]),
   make('smithing', ANVIL, 7, 'item.hammer_star_iron', [[SI, 3], [RESIN]]),
@@ -150,7 +150,7 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
   make('smithing', ANVIL, 8, 'item.maul_skysteel', [[SK, 3], [CW]]),
   make('smithing', ANVIL, 8, 'item.maul_keystone', [[SK, 3], [WIRE]]),
   make('smithing', ANVIL, 8, 'item.spear_skysteel', [[SK], [CW], [WIRE]]),
-  make('smithing', ANVIL, 8, 'item.pike_banner', [[SK, 2], [CW, 2], [SC]]),
+  make('smithing', ANVIL, 8, 'item.pike_banner', [[SK, 2], [CW], [SC]]),
   make('smithing', ANVIL, 8, 'item.helm_skysteel', [[SK, 2], [SL], [SAP]]),
   make('smithing', ANVIL, 8, 'item.cuirass_skysteel', [[SK, 3], [SL]]),
   make('smithing', ANVIL, 8, 'item.greaves_skysteel', [
@@ -191,7 +191,7 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 8, 'item.cap_storm', [[SL], [SAP]]),
   make('tailoring', LOOM, 8, 'item.jerkin_storm', [[SL, 3], [FLAX]]),
   make('tailoring', LOOM, 8, 'item.chaps_storm', [[SL, 2]]),
-  make('tailoring', LOOM, 8, 'item.boots_feather', [[SL], [SC], ['item.duck_feather', 3]]),
+  make('tailoring', LOOM, 8, 'item.boots_feather', [[SL], [SC], ['item.duck_feather', 2]]),
   // Tinkering: rings, amulets, a belt of wire, glasses and the caller.
   make('tinkering', TINK, 7, 'item.ring_sunstone', [['item.sunstone'], [SI]]),
   make('tinkering', TINK, 7, 'item.amulet_lapis', [['item.lapis'], [CORD]]),

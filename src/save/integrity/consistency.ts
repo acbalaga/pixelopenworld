@@ -521,7 +521,10 @@ export function consistency(v: View): Reason[] {
   // Statuses: known ids, one of each on a unit, and no longer than the longest a meal or a spell gives.
   const longest = Math.max(
     ...Object.values(STATUSES).map((d) => d.ticks),
-    ...Object.values(ITEMS).map((i) => Math.max(i.food?.fed?.ticks ?? 0, i.elixir?.ticks ?? 0)),
+    // House Dish (POW-M9-10B) makes a player's own meal last longer.
+    ...Object.values(ITEMS).map((i) =>
+      Math.max(((i.food?.fed?.ticks ?? 0) * T75.houseDishPct) / 100, i.elixir?.ticks ?? 0),
+    ),
   );
   const limit = Math.floor((longest * (100 + SBAL.hexedExtendPct)) / 100);
   sim.entities.comps.statuses.forEach((list) => {

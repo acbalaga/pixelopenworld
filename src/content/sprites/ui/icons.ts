@@ -81,6 +81,8 @@ function icon(id: string, rows: readonly string[]): SpriteDef {
 /** The badge: light marks on the darkest neutral, so it stays apart from the art under it. */
 const BADGE_BACK = 0;
 const BADGE_INK = 3;
+/** Rank 75 has gold ones. */
+const BADGE_GOLD = 47;
 
 /** Corner badges that tell two techniques of one family apart: bars, dots, a plus. */
 const BADGES: readonly (readonly [number, number][])[] = [
@@ -117,17 +119,17 @@ const BADGES: readonly (readonly [number, number][])[] = [
     [9, 10],
     [10, 10],
   ],
-  // Rank 75 (POW-M9-10B): a star.
+  // Rank 75 (POW-M9-10B): a gold square, full.
   [
-    [9, 7],
-    [8, 9],
+    [8, 8],
     [9, 8],
+    [10, 8],
+    [8, 9],
     [9, 9],
     [10, 9],
-    [7, 9],
-    [11, 9],
+    [8, 10],
     [9, 10],
-    [9, 11],
+    [10, 10],
   ],
 ];
 
@@ -141,7 +143,8 @@ function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3 | 4): SpriteDe
   if (!base) throw new Error(`no icon ${baseId} to vary`);
   const im = paint(base);
   im.rect(7, 7, 11, 11, BADGE_BACK);
-  for (const [x, y] of BADGES[badge] as readonly [number, number][]) im.set(x, y, BADGE_INK);
+  for (const [x, y] of BADGES[badge] as readonly [number, number][])
+    im.set(x, y, badge === 4 ? BADGE_GOLD : BADGE_INK);
   return toSprite(id, 'ui', [0, 0], { base: im });
 }
 
@@ -697,7 +700,7 @@ const VARIANTS: readonly SpriteDef[] = [
   variant('ui.icon_echo', 'ui.status_hexed', 3),
   variant('ui.icon_pickpocket', 'ui.icon_hide', 3),
   variant('ui.icon_rally', 'ui.icon_note', 3),
-  // Rank 75 (POW-M9-10B): the family's art with a star.
+  // Rank 75 (POW-M9-10B): the family's art with a gold badge.
   variant('ui.icon_thousand_cuts', 'ui.icon_attack', 4),
   variant('ui.icon_fault_line', 'ui.icon_slam', 4),
   variant('ui.icon_hold_the_line', 'ui.icon_lunge', 4),

@@ -91,7 +91,7 @@ Minimal by default. Elements fade when unchanged for a few seconds, return on ch
 - Minimap toggle, top right. Tap for full map.
 - Chat lane in the bottom corner on the stick's side (see Message lanes).
 - Build label in the opposite bottom corner, dim (alpha 0.45), never interactive.
-- Four technique buttons, context button, menu, bag, and the quick slot: one button for a consumable, pinned from the Bag (up to three, a long press steps between them).
+- Four technique buttons, context button, menu, bag, and the quick slot: one button for a consumable, pinned from the Bag (up to three, a long press steps between them). Spare Hand (Tinkering 75) adds a second button above it for the next one along (R on a keyboard, d-pad right on a pad).
 - Target frame (name, health, stagger) when locked.
 - Party frames, left edge, when in a party.
 - No quest tracker by default. The player can pin one request, which shows as a single line of the asker's own words. A tap on it shows the way on the map, or opens the request's page when there is no way to show here (POW-M8-30).

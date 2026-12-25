@@ -129,7 +129,7 @@ export const TIER78_CONSUMABLE_RECIPES: readonly RecipeDef[] = [
   at('item.elixir_clear_eye', 7, [['item.moonwort'], ['item.edelweiss'], DEW]),
   at('item.elixir_light_foot', 8, [['item.duck_feather'], ['item.cloudflax'], DEW]),
   at('item.elixir_sure_hand', 8, [['item.edelweiss'], ['item.silver_sap'], DEW]),
-  at('item.flask_sand', 7, [['item.salt', 3], ['item.jet'], ['item.sea_glass']], 3),
+  at('item.flask_sand', 7, [['item.salt', 2], ['item.jet'], ['item.sea_glass']], 3),
   at('item.flask_glass', 7, [['item.blue_topaz'], ['item.salt'], ['item.sea_glass', 2]], 3),
   at('item.flask_storm', 8, [['item.white_coal'], ['item.gold_wire'], ['item.sea_glass']], 3),
   at('item.flask_quiet', 8, [['item.cloudflax'], ['item.snowfelt'], ['item.sea_glass']], 3),

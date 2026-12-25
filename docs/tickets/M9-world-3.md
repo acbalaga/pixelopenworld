@@ -21,7 +21,7 @@ M9 is built in 17 PRs, each with one full pass of checks. The owner approves eac
 | 5   | POW-M9-04        | Frostspine: land, climbing, blizzards, cold, sled, creatures, fish, dishes, field boss                                                                        | 1            |
 | 6   | POW-M9-05 part A | Frostspine: dungeons                                                                                                                                          | 5            |
 | 7   | POW-M9-05 part B | Frostspine: people and quests, two guild halls, the winter festival                                                                                           | 5            |
-| 8   | POW-M9-10 part B | Tier 7 and 8 groundwork, and the rank 75 techniques                                                                                                           | 1            |
+| 8   | POW-M9-10 part B | Tier 7 and 8 groundwork ([design/16](../design/16-tiers-7-and-8.md)), and the rank 75 techniques                                                              | 1            |
 | 9   | POW-M9-06        | Glass Desert: land and creatures                                                                                                                              | 5, 8         |
 | 10  | POW-M9-07 part A | Glass Desert: dungeons                                                                                                                                        | 9            |
 | 11  | POW-M9-07 part B | Glass Desert: people and quests                                                                                                                               | 9            |
@@ -32,7 +32,7 @@ M9 is built in 17 PRs, each with one full pass of checks. The owner approves eac
 | 16  | POW-M9-10 part C | Last Trials, Paths and collections                                                                                                                            | 4, 7, 11, 13 |
 | 17  | POW-M9-11        | Whole-world check                                                                                                                                             | all above    |
 
-Owner decisions, December 23, 2026: no cap at 900 items. 120 techniques first. Caravans, civic life and founding a guild (POW-M9-11) move to after M10. The first mystery stays in M10. Region plans approved: [Sunken Mire](../design/regions/05-sunken-mire.md), [Frostspine](../design/regions/06-frostspine.md).
+Owner decisions, December 23, 2026: no cap at 900 items. 120 techniques first. Caravans, civic life and founding a guild (POW-M9-11) move to after M10. The first mystery stays in M10. Region plans approved: [Sunken Mire](../design/regions/05-sunken-mire.md), [Frostspine](../design/regions/06-frostspine.md), and on December 25 the [Glass Desert](../design/regions/07-glass-desert.md) and the [tier 7 and 8 list](../design/16-tiers-7-and-8.md).
 
 ---
 

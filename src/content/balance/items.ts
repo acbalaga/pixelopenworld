@@ -87,13 +87,21 @@ export const ITEMS_BALANCE = {
    * `finePct` on top. Starting values: the fight-sim and the bot tune them.
    */
   gearCurve: {
-    power: { 3: 130, 4: 165, 5: 207, 6: 250, 7: 314, 8: 393 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
-    defense: { 3: 140, 4: 185, 5: 229, 6: 286, 7: 357, 8: 443 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
+    power: { 3: 130, 4: 165, 5: 207, 6: 250, 7: 314, 8: 393 } as Readonly<
+      Record<3 | 4 | 5 | 6 | 7 | 8, number>
+    >,
+    defense: { 3: 140, 4: 185, 5: 229, 6: 286, 7: 357, 8: 443 } as Readonly<
+      Record<3 | 4 | 5 | 6 | 7 | 8, number>
+    >,
     /** The finer weapon or piece of a family over its common one, percent. */
     finePct: 110,
     /** Durability over the tier 2 piece, percent: weapons, armor and tools alike. */
-    durability: { 3: 130, 4: 160, 5: 190, 6: 220, 7: 250, 8: 280 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
+    durability: { 3: 130, 4: 160, 5: 190, 6: 220, 7: 250, 8: 280 } as Readonly<
+      Record<3 | 4 | 5 | 6 | 7 | 8, number>
+    >,
     /** Sell value over the tier 2 piece, percent. */
-    value: { 3: 210, 4: 400, 5: 620, 6: 900, 7: 1320, 8: 1940 } as Readonly<Record<3 | 4 | 5 | 6 | 7 | 8, number>>,
+    value: { 3: 210, 4: 400, 5: 620, 6: 900, 7: 1320, 8: 1940 } as Readonly<
+      Record<3 | 4 | 5 | 6 | 7 | 8, number>
+    >,
   },
 } as const;

@@ -30,7 +30,6 @@ import {
   maulIcon,
   pick,
   plank,
-  ring,
   rod,
   sickle,
   skirt,
@@ -43,22 +42,26 @@ import {
 
 /**
  * Tier 7 and 8 item icons (design/16, POW-M9-10B). The common line recolors its family's shape with
- * the tier's metal or wood; each finer piece has a shape of its own. The Glass Desert is dark violet
+ * the tier's metal or wood; each finer piece has a shape of its own. The Glass Desert is wine-dark
  * iron, sand and orange. The Crown is pale blue, gold and white.
  */
-/** Star iron: near-black violet with a pale grain. */
-const STAR: Ramp = [16, 24, 17, 27];
-/** Ironpalm: red-brown wood with a sand grain. */
-const PALM: Ramp = [20, 33, 34, 46];
+/** Star iron: dark wine-red metal with a pale edge. */
+const STAR: Ramp = [16, 40, 41, 42];
+/** Ironpalm: green-black wood with a sand grain. */
+const PALM: Ramp = [8, 9, 10, 46];
 const VIPER: Ramp = [32, 44, 21, 47];
 const SUN: Ramp = [44, 46, 47, 3];
 const RESIN: Ramp = [45, 23, 47, 3];
 const OPAL: Ramp = [20, 21, 22, 47];
 const LAPIS: Ramp = [12, 12, 13, 46];
-/** Skysteel: clear sky blue under white. */
+/** Skysteel: a pale metal with sky in its shadow. */
+const SKYSTEEL: Ramp = [13, 14, 39, 3];
 const SKY: Ramp = [13, 14, 15, 3];
-const CROWN: Ramp = [44, 45, 47, 3];
-const STORM: Ramp = [16, 28, 25, 15];
+/** Crownwood: bone white. */
+const CROWN: Ramp = [18, 19, 31, 3];
+/** Gold wire round a tool's handle. */
+const GRIP: Ramp = [44, 45, 45, 47];
+const STORM: Ramp = [16, 24, 25, 15];
 const FLAX: Ramp = [19, 31, 3, 3];
 const WIRE: Ramp = [44, 45, 46, 47];
 const SAP: Ramp = [29, 30, 31, 3];
@@ -102,7 +105,9 @@ function gourdPotion(name: string, c: Ramp): SpriteDef {
     disc(im, 6, 3, 2, c);
     disc(im, 6, 8, 3, c);
     im.rect(4, 5, 8, 5, SUN[1]);
-    im.rect(8, 6, 9, 7, SUN[2]);
+    line(im, 9, 5, 11, 9, SUN[2]);
+    line(im, 2, 2, 1, 6, SUN[2]);
+    im.rect(4, 11, 8, 11, SUN[0]);
   });
 }
 
@@ -204,11 +209,15 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
   }),
   cloth('sunweave', SUN),
   icon('sunstone', (im) => {
-    disc(im, 6, 6, 4, OPAL);
-    im.rect(4, 4, 6, 5, 47);
-    line(im, 6, 0, 6, 1, GOLD[2]);
-    line(im, 0, 6, 1, 6, GOLD[2]);
-    line(im, 11, 6, 11, 6, GOLD[2]);
+    // A six-sided cut stone with a bright table.
+    im.rect(4, 1, 7, 1, OPAL[2]);
+    im.rect(2, 2, 9, 3, OPAL[2]);
+    im.rect(1, 4, 10, 7, OPAL[1]);
+    im.rect(2, 8, 9, 9, OPAL[0]);
+    im.rect(4, 10, 7, 10, OPAL[0]);
+    im.rect(4, 4, 7, 7, 47);
+    line(im, 2, 3, 4, 4, 3);
+    line(im, 7, 7, 9, 9, GOLD[1]);
   }),
   icon('lapis', (im) => {
     im.rect(2, 3, 9, 9, LAPIS[2]);
@@ -258,7 +267,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     // It floats: a shadow well below it.
     im.rect(4, 11, 7, 11, STONE[0]);
   }),
-  ingot('skysteel_ingot', SKY),
+  ingot('skysteel_ingot', SKYSTEEL),
   icon('white_coal', (im) => {
     disc(im, 4, 5, 3, [18, 19, 31, 3]);
     disc(im, 8, 8, 3, [18, 19, 31, 3]);
@@ -266,7 +275,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     line(im, 7, 9, 9, 7, FIRE[2]);
   }),
   log('crownwood_log', FLAX, CROWN),
-  plank('crownwood_plank', CROWN),
+  plank('crownwood_plank', [44, 45, 47, 3]),
   fiber('stormhide', STORM),
   cloth('storm_leather', STORM),
   icon('cloudflax', (im) => {
@@ -356,7 +365,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     line(im, 2, 7, 5, 10, PALM[1]);
     line(im, 3, 6, 6, 9, PALM[2]);
   }),
-  bowIcon('bow_ironpalm', PALM, SUN[2]),
+  bowIcon('bow_ironpalm', PALM, STONE[3]),
   icon('bow_mirage', (im) => {
     line(im, 3, 0, 9, 5, RESIN[2]);
     line(im, 9, 6, 3, 11, RESIN[2]);
@@ -375,7 +384,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     im.rect(5, 8, 6, 9, OPAL[2]);
   }),
   // Weapons, tier 8.
-  swordGuarded('sword_skysteel', SKY, CROWN),
+  swordGuarded('sword_skysteel', SKYSTEEL, SAPPHIRE),
   icon('sword_herald', (im) => {
     line(im, 10, 0, 4, 6, SKY[3]);
     line(im, 11, 1, 5, 7, SKY[2]);
@@ -384,7 +393,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     line(im, 3, 8, 1, 10, WIRE[1]);
     im.set(0, 11, OPAL[1]);
   }),
-  maulIcon('maul_skysteel', CROWN, SKY),
+  maulIcon('maul_skysteel', CROWN, SKYSTEEL),
   icon('maul_keystone', (im) => {
     line(im, 1, 11, 6, 6, CROWN[1]);
     im.rect(2, 0, 11, 1, STONE[3]);
@@ -394,7 +403,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     im.rect(9, 2, 10, 4, STONE[1]);
     im.rect(6, 2, 7, 5, WIRE[2]);
   }),
-  spear('spear_skysteel', CROWN, SKY),
+  spear('spear_skysteel', CROWN, SKYSTEEL),
   icon('pike_banner', (im) => {
     line(im, 1, 11, 9, 1, CROWN[1]);
     line(im, 2, 11, 9, 2, CROWN[2]);
@@ -404,7 +413,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     im.rect(2, 7, 3, 8, OPAL[1]);
     im.rect(5, 7, 5, 7, OPAL[1]);
   }),
-  bowIcon('bow_crownwood', CROWN, SKY[2]),
+  bowIcon('bow_crownwood', CROWN, ROSE[3]),
   icon('bow_horizon', (im) => {
     line(im, 0, 7, 3, 4, CROWN[1]);
     line(im, 3, 4, 8, 4, CROWN[2]);
@@ -473,16 +482,33 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
   trousers('chaps_viper', VIPER),
   hood('cap_storm', STORM),
   tunic('jerkin_storm', STORM, false),
-  trousers('chaps_storm', STORM),
+  icon('chaps_storm', (im) => {
+    im.rect(2, 1, 9, 2, STORM[3]);
+    im.rect(2, 3, 5, 10, STORM[2]);
+    im.rect(7, 3, 9, 10, STORM[2]);
+    im.rect(5, 3, 5, 9, STORM[1]);
+    im.rect(9, 3, 9, 9, STORM[1]);
+    line(im, 3, 5, 4, 7, 47);
+    line(im, 4, 7, 3, 9, 47);
+    im.rect(1, 10, 5, 10, STORM[0]);
+    im.rect(7, 10, 10, 10, STORM[0]);
+  }),
   // Heavy metal.
   helm('helm_star_iron', STAR),
   mail('cuirass_star_iron', STAR),
   trousers('greaves_star_iron', STAR),
-  helm('helm_skysteel', SKY, true),
-  mail('cuirass_skysteel', SKY),
-  trousers('greaves_skysteel', SKY),
+  helm('helm_skysteel', SKYSTEEL, true),
+  mail('cuirass_skysteel', SKYSTEEL),
+  trousers('greaves_skysteel', SKYSTEEL),
   // Accessories.
-  ring('ring_sunstone', STAR, OPAL),
+  icon('ring_sunstone', (im) => {
+    disc(im, 6, 8, 3, STAR);
+    im.rect(5, 7, 7, 9, null);
+    im.rect(3, 1, 8, 4, OPAL[2]);
+    im.rect(4, 2, 7, 3, 47);
+    im.set(3, 1, 3);
+    im.rect(4, 5, 7, 5, GOLD[1]);
+  }),
   icon('amulet_lapis', (im) => {
     line(im, 2, 0, 5, 4, ROSE[3]);
     line(im, 10, 0, 7, 4, ROSE[3]);
@@ -497,7 +523,15 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     im.rect(7, 7, 8, 11, SUN[1]);
     im.rect(9, 8, 10, 10, SUN[2]);
   }),
-  ring('ring_diamond', WIRE, [14, 15, 31, 3]),
+  icon('ring_diamond', (im) => {
+    disc(im, 6, 8, 3, WIRE);
+    im.rect(5, 7, 7, 9, null);
+    im.rect(4, 0, 8, 1, 3);
+    im.rect(3, 2, 9, 2, 31);
+    im.rect(4, 3, 8, 3, 15);
+    im.rect(5, 4, 7, 4, 14);
+    im.rect(5, 1, 6, 1, 15);
+  }),
   icon('amulet_sapphire', (im) => {
     line(im, 1, 0, 5, 5, WIRE[2]);
     line(im, 10, 0, 7, 5, WIRE[2]);
@@ -521,11 +555,11 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
   sickle('sickle_star_iron', STAR, PALM),
   rod('rod_ironpalm', PALM),
   hammer('hammer_star_iron', STAR),
-  pick('pick_skysteel', SKY, CROWN),
-  axe('axe_skysteel', SKY),
-  sickle('sickle_skysteel', SKY, CROWN),
+  pick('pick_skysteel', SKYSTEEL, GRIP),
+  axe('axe_skysteel', SKYSTEEL),
+  sickle('sickle_skysteel', SKYSTEEL, GRIP),
   rod('rod_crownwood', CROWN),
-  hammer('hammer_skysteel', SKY),
+  hammer('hammer_skysteel', SKYSTEEL),
   // Special pieces.
   icon('water_skin', (im) => {
     im.rect(7, 0, 9, 1, WOOD[2]);

@@ -302,16 +302,17 @@ describe('the 40 recipes', () => {
     // M6-07 added the two rugs, M6-03 silk cloth spun from floss, M6-33 thread from rabbit wool. M6-13 added furniture at the loom and the tinker bench.
     // POW-M8-09A added the tier 3 and 4 leathers, heat cloth and cloth and leather armor (33 before).
     // POW-M9-10A added tiers 5 and 6 to Tailoring, Alchemy and Tinkering.
-    expect(by('tailoring')).toHaveLength(76);
+    // POW-M9-10B added tiers 7 and 8 to all three.
+    expect(by('tailoring')).toHaveLength(100);
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     // POW-M8-09A added eight essence refinings and eleven tier 3 and 4 potions.
-    expect(by('alchemy')).toHaveLength(64);
+    expect(by('alchemy')).toHaveLength(90);
     expect(by('enchanting')).toHaveLength(8);
     // POW-M8-02 added the hanging lantern (Tinkering).
     // POW-M8-09A added the tier 3 and 4 tinkered gear (17 before).
     // POW-M9-02 added the jar of Candleflies.
     // POW-M9-04 added the frozen fish.
-    expect(by('tinkering')).toHaveLength(29);
+    expect(by('tinkering')).toHaveLength(36);
     for (const craft of ['tailoring', 'alchemy', 'enchanting', 'tinkering'])
       expect(
         by(craft).some((r) => r.learn === 'start'),
@@ -522,7 +523,7 @@ describe('gadgets', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
     // POW-M8-02 added the hanging lantern, POW-M8-09A the guarded lantern.
-    expect(gadgets).toHaveLength(20); // POW-M9-04 gave the hand warmer its Use and added the sled. // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
+    expect(gadgets).toHaveLength(24); // POW-M9-10B added four bombs. // POW-M9-04 gave the hand warmer its Use and added the sled. // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
     // The Moth Lantern and the hand bell are Singulars' rewards: one of a kind, made by nothing.
     for (const g of gadgets.filter((x) => !['item.moth_lantern', 'item.hand_bell'].includes(x.id)))
       expect(
