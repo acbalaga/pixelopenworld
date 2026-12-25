@@ -1,4 +1,6 @@
 import { CONSUMABLES56 } from '../content/balance/consumables56';
+import { CONSUMABLES78 } from '../content/balance/consumables78';
+import { T75 } from '../content/balance/techniques75';
 
 /**
  * What a cloud looks like (POW-M9-10A): small blocks of color round its middle, worked out from its
@@ -156,11 +158,144 @@ function flash(r: number, p: number, out: Dab[]): void {
   }
 }
 
+/** A band of sand thrown up: warm puffs that open outward and thin. */
+const SAND = ['#f2dfae', '#d9b56c', '#a87f43'] as const;
+/** A hush: slow rings of pale violet going out. */
+function quiet(r: number, p: number, out: Dab[]): void {
+  for (const lag of [0, 0.25, 0.5]) {
+    const k = p - lag;
+    if (k <= 0) continue;
+    const d = r * Math.min(1, k * 1.6);
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      out.push({
+        dx: Math.round(Math.cos(a) * d) - 1,
+        dy: Math.round(Math.sin(a) * d * 0.62) - 5,
+        w: 2,
+        h: 2,
+        color: i % 2 === 0 ? '#cfc2ea' : '#8f83b8',
+        alpha: 0.85 * (1 - p),
+      });
+    }
+  }
+}
+
+/** Broken glass on the ground, a few pieces of it catching the light. */
+function glass(r: number, now: number, k: number, out: Dab[]): void {
+  const step = Math.floor(now / 160);
+  for (let i = 0; i < 30; i++) {
+    const [x, y] = spread(i, 30, r * 0.92);
+    const dx = Math.round(x);
+    const dy = Math.round(y);
+    const tall = 2 + (i % 3);
+    out.push({ dx, dy: dy - tall + 1, w: 1, h: tall, color: '#4f8fa0', alpha: 0.9 * k });
+    out.push({
+      dx: dx + 1,
+      dy: dy - tall + 2,
+      w: 1,
+      h: tall - 1,
+      color: '#bfe6ea',
+      alpha: 0.9 * k,
+    });
+    if (rnd(i, step) > 0.9)
+      out.push({ dx: dx - 1, dy: dy - tall, w: 3, h: 1, color: '#ffffff', alpha: k });
+  }
+}
+
+/** Lightning coming down on one spot: a broken line from above and a burst where it lands. */
+function storm(p: number, now: number, out: Dab[]): void {
+  const k = 1 - p;
+  let x = 0;
+  for (let y = -46, i = 0; y < -4; y += 4, i++) {
+    const next = Math.round((rnd(i, Math.floor(now / 60)) - 0.5) * 8 * (-y / 46));
+    out.push({
+      dx: Math.min(x, next),
+      dy: y,
+      w: Math.abs(next - x) + 2,
+      h: 4,
+      color: '#e8f3ff',
+      alpha: k,
+    });
+    x = next;
+  }
+  glow(-5, 8, '#8fb8ff', 0.5 * k, out);
+  glow(-5, 4, '#ffffff', 0.9 * k, out);
+}
+
+/** The circle a star is coming down on, closing in, and the star over it. */
+function star(r: number, left: number, now: number, out: Dab[]): void {
+  const total = T75.star.fallTicks;
+  const p = 1 - Math.min(1, left / total);
+  const n = 36;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    out.push({
+      dx: Math.round(Math.cos(a) * r) - 1,
+      dy: Math.round(Math.sin(a) * r * 0.62) - 1,
+      w: 2,
+      h: 2,
+      color: (i + Math.floor(now / 90)) % 4 === 0 ? '#ffd96a' : '#ef8a2e',
+      alpha: 0.9,
+    });
+  }
+  const fall = Math.round((1 - p) * 150);
+  for (let i = 5; i >= 0; i--)
+    glow(
+      -8 - fall - i * 7,
+      5 - Math.floor(i / 2),
+      i === 0 ? '#ffffff' : '#ef8a2e',
+      0.9 - i * 0.13,
+      out,
+    );
+}
+
+/** Arrows falling in a circle, and those that stand in the ground. */
+function arrowfall(r: number, left: number, now: number, out: Dab[]): void {
+  const k = Math.min(1, left / 10);
+  for (let i = 0; i < 22; i++) {
+    const [x, y] = spread(i, 22, r * 0.9);
+    const t = ((now / 420 + rnd(i)) % 1) * 1.4;
+    const dx = Math.round(x);
+    if (t < 1) {
+      const h = Math.round((1 - t) * 60);
+      out.push({ dx, dy: Math.round(y) - h - 9, w: 1, h: 9, color: '#e9dcc0', alpha: 0.95 * k });
+      out.push({ dx: dx - 1, dy: Math.round(y) - h - 10, w: 3, h: 2, color: '#c2402a', alpha: k });
+    } else {
+      out.push({ dx, dy: Math.round(y) - 6, w: 1, h: 6, color: '#8a6a44', alpha: k });
+      out.push({ dx: dx - 1, dy: Math.round(y) - 7, w: 3, h: 2, color: '#c2402a', alpha: k });
+    }
+  }
+}
+
+/** A Gatehouse: two posts and a barred gate of light between them. */
+function gatehouse(r: number, now: number, k: number, out: Dab[]): void {
+  const w = Math.round(r * 0.8);
+  const beat = 0.75 + 0.25 * Math.sin(now / 160);
+  for (const s of [-1, 1]) {
+    out.push({ dx: s * w - 3, dy: -30, w: 6, h: 34, color: '#8fb8ff', alpha: 0.75 * k });
+    out.push({ dx: s * w - 4, dy: -34, w: 8, h: 4, color: '#e8f3ff', alpha: 0.9 * k });
+  }
+  for (let x = -w + 6; x < w - 4; x += 6)
+    out.push({ dx: x, dy: -28, w: 2, h: 32, color: '#cfe3ff', alpha: 0.55 * k * beat });
+  for (const y of [-28, -16, -4])
+    out.push({ dx: -w + 3, dy: y, w: w * 2 - 6, h: 2, color: '#e8f3ff', alpha: 0.6 * k });
+}
+
+/** The double a dodge leaves: a pale shape of a person that thins. */
+function double(k: number, out: Dab[]): void {
+  const c = '#bcd6ff';
+  out.push({ dx: -3, dy: -12, w: 6, h: 6, color: c, alpha: 0.7 * k });
+  out.push({ dx: -5, dy: -6, w: 10, h: 8, color: c, alpha: 0.6 * k });
+  out.push({ dx: -4, dy: 2, w: 3, h: 5, color: c, alpha: 0.55 * k });
+  out.push({ dx: 1, dy: 2, w: 3, h: 5, color: c, alpha: 0.55 * k });
+}
+
 /** The blocks to draw for a cloud, back to front. `left` is the ticks it has still to run. */
 export function cloudDabs(kind: string, radius: number, left: number, now: number): Dab[] {
   const out: Dab[] = [];
   const fade = Math.max(0, Math.min(1, left / 20));
   const B = CONSUMABLES56.bomb;
+  const B78 = CONSUMABLES78.bomb;
   if (kind === 'smoke') smoke(radius, now, fade, out);
   else if (kind === 'brew') smoke(radius, now, fade, out, BREW);
   else if (kind === 'salt') smoke(radius, now, fade, out, SALT);
@@ -168,6 +303,14 @@ export function cloudDabs(kind: string, radius: number, left: number, now: numbe
   else if (kind === 'fire') fire(radius, now, fade, out);
   else if (kind === 'frost') frost(radius, 1 - Math.min(1, left / B.frost.showTicks), out);
   else if (kind === 'flash') flash(radius, 1 - Math.min(1, left / B.flash.showTicks), out);
+  else if (kind === 'sand') smoke(radius, now, fade, out, SAND);
+  else if (kind === 'glass') glass(radius, now, fade, out);
+  else if (kind === 'storm') storm(1 - Math.min(1, left / B78.storm.showTicks), now, out);
+  else if (kind === 'quiet') quiet(radius, 1 - Math.min(1, left / B78.quiet.showTicks), out);
+  else if (kind === 'star') star(radius, left, now, out);
+  else if (kind === 'arrowfall') arrowfall(radius, left, now, out);
+  else if (kind === 'gatehouse') gatehouse(radius, now, fade, out);
+  else if (kind === 'double') double(Math.min(1, left / 45), out);
   else steam(radius, now, fade, out);
   return out;
 }

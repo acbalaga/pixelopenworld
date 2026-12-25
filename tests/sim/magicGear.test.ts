@@ -168,7 +168,7 @@ describe('caster cloth and charms (POW-M9-18)', () => {
 
 describe('wands, staves and spell rods', () => {
   it('one of each at every tier, named, and made by hand', () => {
-    for (const tier of [1, 2, 3, 4, 5, 6]) {
+    for (const tier of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const kinds = MAGIC_WEAPONS.filter((w) => w.tier === tier).map((w) => w.equip!.weapon);
       expect(kinds.sort(), `tier ${tier}`).toEqual(['rod', 'staff', 'wand']);
     }

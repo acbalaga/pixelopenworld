@@ -39,6 +39,21 @@ const MAGIC_GEAR: Readonly<Record<string, readonly [name: string, desc: string]>
   'item.wand_cloud_pine': ['Cloud Pine Wand', 'Almost weightless. So is the cost of a spell.'],
   'item.staff_cloud_pine': ['Cloud Pine Staff', 'White wood under a moonstone. Hits like weather.'],
   'item.spell_rod_froststeel': ['Frost Spell Rod', 'Cold sparks run down it when it strikes.'],
+  'item.wand_ironpalm': ['Ironpalm Wand', 'Hard as iron, light on Focus. The tip glows like noon.'],
+  'item.staff_ironpalm': [
+    'Ironpalm Staff',
+    'Yellow-green wood, deep blue stone. Spells land hard.',
+  ],
+  'item.spell_rod_star_iron': ['Star Iron Spell Rod', 'Each blow rings, and gives Focus back.'],
+  'item.wand_crownwood': ['Crownwood Wand', 'White wood, one diamond. A spell costs it little.'],
+  'item.staff_crownwood': [
+    'Crownwood Staff',
+    'A star sapphire in white wood. Nothing casts harder.',
+  ],
+  'item.spell_rod_skysteel': [
+    'Skysteel Spell Rod',
+    'Pale steel, white spark. Each blow gives Focus back.',
+  ],
 };
 
 export const ITEM_MAGIC_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(

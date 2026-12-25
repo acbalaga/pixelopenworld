@@ -1,3 +1,5 @@
+import { T75 } from '../content/balance/techniques75';
+import { mastered } from './combat/knowledge';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { entityFlooded, tideState } from './tide';
 import { recordManual } from './automation/rate';
@@ -85,6 +87,13 @@ export function yieldsFor(def: NodeDef, state: SimState): readonly YieldDef[] {
   );
   if (open.length > 0) return open;
   return def.yields.filter((y) => !y.phases && !y.seasons && !y.weather && !y.tide);
+}
+
+/** Read the Water (POW-M9-10B): what bites at a fishing spot now, the likeliest first. */
+export function bitingAt(state: SimState, who: EntityId, node: EntityId): string[] {
+  const def = NODES[getComp(state.entities, node, 'node')?.kind ?? ''];
+  if (!def?.fishing || !mastered(state, who, 'skill.fishing') || !nodeReady(state, node)) return [];
+  return [...yieldsFor(def, state)].sort((a, b) => b.weight - a.weight).map((y) => y.item);
 }
 
 /** True when the node is ready to work. Respawn counts in world ticks, so it runs while closed. */
@@ -211,6 +220,15 @@ function finishSweep(state: SimState, who: EntityId, sweet: boolean): void {
   const g = getComp(state.entities, who, 'gather');
   const s = gatherSweep(state, who);
   if (!g || !s) return;
+  // One Stroke (POW-M9-10B): a clean strike on a kind of tree felled before does all the rest.
+  if (
+    sweet &&
+    s.def.tag === 'logging' &&
+    g.swing + 1 < s.sweep.swings &&
+    mastered(state, who, 'skill.logging') &&
+    s.def.yields.some((y) => (state.ledger.itemsMade.gather?.[y.item] ?? 0) > 0)
+  )
+    return resolveGather(state, who, g.hits + s.sweep.swings - g.swing);
   if (g.swing + 1 < s.sweep.swings) {
     g.hits += sweet ? 1 : 0;
     g.swing++;
@@ -248,6 +266,16 @@ export function resolveGather(state: SimState, who: EntityId, hits: number): voi
     if (pct > 0 && int(state.rng.loot, 0, 99) < pct) q = 1;
   }
   node.readyAt = state.worldTick + def.respawn;
+  // Second Bloom: one plant in five stands ready again at once. Deep Ring: a clean strike sets the
+  // veins glinting (POW-M9-10B).
+  if (
+    def.tag === 'foraging' &&
+    mastered(state, who, 'skill.foraging') &&
+    int(state.rng.loot, 0, 99) < T75.secondBloomPct
+  )
+    node.readyAt = state.worldTick;
+  if (hits > 0 && def.tag === 'mining' && mastered(state, who, 'skill.mining'))
+    state.ring = state.tick + T75.deepRing.ticks;
   emit(state.events, { type: 'gatherResolved', id: who, node: g.node, sweet: hits > 0, item, qty });
   give(state, who, item, qty, 'gather', q ? { q } : {});
   recordManual(state, who, `gather:${node.kind}`, { units: qty, q });

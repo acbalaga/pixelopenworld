@@ -3,6 +3,7 @@ import { dealDamage, centerPx, foes, radiusOf } from '../combat/fighter';
 import { elementHitsWorld } from '../elements';
 import { hitFixtures } from './dungeon';
 import { len } from '../combat/geometry';
+import { gatehouseAt } from '../combat/masteryMarks';
 import { blowSchool, magicRank, rankFor, spellPower } from '../combat/magic';
 import { chargePct } from '../combat/properties';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
@@ -111,6 +112,11 @@ export function projectileSystem(state: SimState): void {
     const here = { x: Math.round(p.x / SUBPX), y: Math.round(p.y / SUBPX) };
     // A wall raised by a technique stops bolts.
     if (blockedByWall(state, here, pr.bolt === true)) {
+      destroy(state.entities, id);
+      continue;
+    }
+    // So does a Gatehouse, for what a creature sends (POW-M9-10B).
+    if (pr.team === 1 && gatehouseAt(state, here)) {
       destroy(state.entities, id);
       continue;
     }

@@ -2,6 +2,8 @@ import type { Mod } from '../items/affixes';
 import { CONSUMABLES56 } from '../balance/consumables56';
 import { STATUS_BALANCE as B } from '../balance/status';
 import { TECHNIQUE_BALANCE as TB } from '../balance/techniques';
+import { T75 } from '../balance/techniques75';
+import { CONSUMABLES78 } from '../balance/consumables78';
 
 /** The statuses of design/04 (Bleeding from design/14). Each has one icon with its own shape and one clear rule. */
 export type StatusId =
@@ -30,7 +32,15 @@ export type StatusId =
   | 'stoneskin'
   | 'echoed'
   // An elixir at work (POW-M9-10A).
-  | 'elixir';
+  | 'elixir'
+  // Tier 7 and 8 flasks (POW-M9-10B): sand in the eyes, and a hush no spell gets out of.
+  | 'blinded'
+  | 'hushed'
+  // The rank 75 techniques (POW-M9-10B).
+  | 'cutting'
+  | 'planted'
+  | 'second_breath'
+  | 'encore';
 
 /** The six schools, as the element ids attacks and fixtures use. */
 export type ElementId = 'ember' | 'tide' | 'gale' | 'stone' | 'mending' | 'hexing';
@@ -60,12 +70,18 @@ export const STATUS_PRIORITY: readonly StatusId[] = [
   'echoed',
   'chilled',
   'dazed',
+  'blinded',
+  'hushed',
+  'second_breath',
   'wet',
   'warded',
   'stoneskin',
   'gripping',
   'reflecting',
   'riposte',
+  'cutting',
+  'planted',
+  'encore',
   'fed',
   'elixir',
   'rested',
@@ -260,6 +276,55 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     stacks: 'refresh',
     mods: [{ stat: 'xp', pct: B.restedXpPct }],
     rule: 'rested',
+  },
+  /** A creature with sand in its eyes finds nobody. */
+  blinded: {
+    id: 'blinded',
+    iconKey: 'ui.status_blinded',
+    ticks: CONSUMABLES78.bomb.sand.ticks,
+    stacks: 'refresh',
+    rule: 'blinded',
+  },
+  /** A creature in a hush casts, spits and shoots nothing. */
+  hushed: {
+    id: 'hushed',
+    iconKey: 'ui.status_hushed',
+    ticks: CONSUMABLES78.bomb.quiet.ticks,
+    stacks: 'refresh',
+    rule: 'hushed',
+  },
+  cutting: {
+    id: 'cutting',
+    iconKey: 'ui.icon_thousand_cuts',
+    ticks: T75.thousand.maxTicks,
+    stacks: 'refresh',
+    rule: 'cutting',
+  },
+  planted: {
+    id: 'planted',
+    iconKey: 'ui.icon_hold_the_line',
+    ticks: T75.hold.ticks,
+    stacks: 'refresh',
+    rule: 'planted',
+  },
+  second_breath: {
+    id: 'second_breath',
+    iconKey: 'ui.icon_second_breath',
+    ticks: T75.breath.ticks,
+    stacks: 'refresh',
+    rule: 'second_breath',
+  },
+  encore: {
+    id: 'encore',
+    iconKey: 'ui.icon_whole_room',
+    ticks: T75.room.ticks,
+    stacks: 'refresh',
+    mods: [
+      { stat: 'staRegen', pct: T75.room.staRegenPct },
+      { stat: 'focRegen', pct: T75.room.focRegenPct },
+      { stat: 'critPct', add: T75.room.critPct },
+    ],
+    rule: 'encore',
   },
 };
 

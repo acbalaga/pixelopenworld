@@ -39,6 +39,8 @@ export function enlistCompanion(state: SimState, companionId: number): Worker | 
   const a = state.automation;
   const have = a.workers.find((w) => w.companion === companionId);
   if (have) return have;
+  // Nor does the second one that comes along (Two at Heel).
+  if (state.taming.second === companionId) delete state.taming.second;
   const w: Worker = {
     id: a.next++,
     kind: 'companion',

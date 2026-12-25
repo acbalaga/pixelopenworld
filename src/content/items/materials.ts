@@ -1,7 +1,7 @@
 import type { ItemDef } from './types';
 import { item } from './define';
 
-/** Materials of tiers 1 to 6: ores, ingots, logs, planks, fibers, cloth, hides, leather, herbs, reagents, essences. */
+/** Materials of tiers 1 to 8: ores, ingots, logs, planks, fibers, cloth, hides, leather, herbs, reagents, essences. */
 const mat = (id: string, value: number, tier = 1, quality = true): ItemDef =>
   item(id, 'material', { value, tier, ...(quality ? { quality: true as const } : {}) });
 
@@ -106,6 +106,48 @@ export const TIER56_MATERIALS: readonly ItemDef[] = [
   mat('item.ice_rope', 62, 6),
 ];
 
+/**
+ * Tier 7 (Glass Desert) and tier 8 (the Crown) materials: design/16 section 2, POW-M9-10B. Their
+ * sources come with the regions (`content/items/sources.ts`).
+ */
+export const TIER78_MATERIALS: readonly ItemDef[] = [
+  mat('item.star_iron_ore', 109, 7),
+  mat('item.star_iron_ingot', 256, 7),
+  mat('item.salt_coal', 34, 7),
+  mat('item.ironpalm_log', 69, 7),
+  mat('item.ironpalm_plank', 147, 7),
+  mat('item.viperskin', 94, 7),
+  mat('item.viper_leather', 212, 7),
+  mat('item.dune_silk', 43, 7),
+  mat('item.sunweave', 186, 7),
+  mat('item.sunstone', 228, 7),
+  mat('item.lapis', 305, 7),
+  mat('item.essence_ember_great', 2220, 7, false),
+  mat('item.essence_tide_great', 2220, 7, false),
+  mat('item.essence_gale_great', 2220, 7, false),
+  mat('item.essence_stone_great', 2220, 7, false),
+  mat('item.glass_resin', 44, 7),
+  mat('item.sinew_cord', 56, 7),
+  // Tier 8, the Crown.
+  mat('item.skystone_ore', 160, 8),
+  mat('item.skysteel_ingot', 376, 8),
+  mat('item.white_coal', 50, 8),
+  mat('item.crownwood_log', 102, 8),
+  mat('item.crownwood_plank', 216, 8),
+  mat('item.stormhide', 138, 8),
+  mat('item.storm_leather', 312, 8),
+  mat('item.cloudflax', 63, 8),
+  mat('item.skycloth', 274, 8),
+  mat('item.diamond', 335, 8),
+  mat('item.star_sapphire', 450, 8),
+  mat('item.essence_ember_pure', 4700, 8, false),
+  mat('item.essence_tide_pure', 4700, 8, false),
+  mat('item.essence_gale_pure', 4700, 8, false),
+  mat('item.essence_stone_pure', 4700, 8, false),
+  mat('item.gold_wire', 90, 8),
+  mat('item.silver_sap', 65, 8),
+];
+
 export const MATERIAL_ITEMS: readonly ItemDef[] = [
   // Herbs and berries gathered from the meadow. Edible as found (Survival XP).
   item('item.sunwort', 'material', {
@@ -184,6 +226,7 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   mat('item.essence_stone', 24, 2, false),
   ...TIER34_MATERIALS,
   ...TIER56_MATERIALS,
+  ...TIER78_MATERIALS,
   ...MIRE_MATERIALS,
   ...FROST_MATERIALS,
 ];

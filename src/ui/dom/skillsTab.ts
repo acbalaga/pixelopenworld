@@ -1,5 +1,8 @@
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { fill } from '../../content/strings/skills';
+import { ITEM_STRINGS } from '../../content/strings/items';
+import { ITEMS } from '../../content/items';
+import { DRAUGHTS, dishesKnown } from '../../sim/masteryPick';
 import { skillsView, techniquesView, type SkillRowView } from '../menu/model';
 import {
   SKILL_SORTS,
@@ -225,6 +228,33 @@ export function buttonSheet(h: MenuHost, id: string): SheetSpec | null {
 }
 
 /** One skill: how far, its Trials, and every technique it gives, each with the button it is on. */
+/** The choice House Dish and Two in One ask for, under the technique itself (POW-M9-10B). */
+function masteryPick(h: MenuHost, id: string): HTMLElement | null {
+  const { state, who } = h.deps.read();
+  const j = state.entities.comps.journal[who];
+  const what =
+    id === 'technique.cooking_house_dish'
+      ? 'houseDish'
+      : id === 'technique.alchemy_two_in_one'
+        ? 'twoInOne'
+        : null;
+  if (!what) return null;
+  const options =
+    what === 'houseDish'
+      ? dishesKnown(state, who).map((d) => ({
+          value: d,
+          label: ITEM_STRINGS[ITEMS[d]?.nameKey ?? ''] ?? d,
+        }))
+      : DRAUGHTS.map((d) => ({ value: d as string, label: S.masteryPick.draughts[d] }));
+  return pickOne<string>({
+    label: S.masteryPick[what],
+    key: `mastery-${what}`,
+    value: j?.[what] ?? '',
+    options: [{ value: '', label: S.masteryPick.none }, ...options],
+    onChange: (pick) => h.deps.send({ type: 'mastery', what, pick }),
+  });
+}
+
 export function skillSheet(h: MenuHost, id: string): SheetSpec | null {
   const { state, who } = h.deps.read();
   const r: SkillRowView | undefined = skillsView(state, who)
@@ -274,6 +304,7 @@ export function skillSheet(h: MenuHost, id: string): SheetSpec | null {
       // Where it comes from: "Known", "Insight 18 of 30", "Someone in Hearthford teaches this".
       li.appendChild(el('p', 'pow-hint', t.known ? t.desc : (t.need ?? '')));
       if (t.known && t.kind === 'passive') li.appendChild(el('p', 'pow-hint', S.techPassive));
+      if (t.known) put(li, masteryPick(h, t.id));
       if (t.known && t.kind === 'active') {
         const slots = el('div', 'pow-tech-slots');
         for (const n of [2, 3, 4]) {
@@ -310,7 +341,12 @@ export function skillSheet(h: MenuHost, id: string): SheetSpec | null {
     extra.push(ul);
   }
   return {
-    sig: JSON.stringify([r, techs]),
+    sig: JSON.stringify([
+      r,
+      techs,
+      state.entities.comps.journal[who]?.houseDish ?? '',
+      state.entities.comps.journal[who]?.twoInOne ?? '',
+    ]),
     parts: { title: r.name, lines: [`${r.mastery} ${r.points}`], extra },
   };
 }

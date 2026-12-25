@@ -26,6 +26,7 @@ import { hasShield } from './guard';
 import { techniqueCost } from './magic';
 import { knows, learnedFlag, syncSignature } from './knowledge';
 import { awaken } from '../skills';
+import { leapsOn, masteryReady } from './masteryReady';
 import { castThirdBand, freshStoneskin, vaultLanding } from './thirdBandCast';
 
 /**
@@ -171,6 +172,7 @@ export function requirementsMet(state: SimState, who: EntityId, t: TechniqueDef)
   if (r.off === 'shield' && !hasShield(state, who)) return false;
   if (r.off === 'instrument' && !INSTRUMENTS.includes(inv?.equipment.off?.item ?? '')) return false;
   if (r.outOfCombat && inFight(state, who)) return false;
+  if (r.inFight && !inFight(state, who)) return false;
   if (r.hidden && !hasStatus(state, who, 'hidden')) return false;
   if (r.target && (f?.lock ?? null) === null) return false;
   return true;
@@ -268,7 +270,7 @@ export function fireTechnique(
     emit(state.events, { type: 'denied', id: who, reason: 'locked' });
     return;
   }
-  if ((f.cooldowns[slot] ?? 0) > 0) {
+  if ((f.cooldowns[slot] ?? 0) > 0 && !leapsOn(state, who, tech)) {
     emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
     return;
   }
@@ -279,6 +281,11 @@ export function fireTechnique(
   // Vault refuses a leap that would cross a wall, water or a gap, before anything is spent.
   const vault = tech.effects?.find((e) => e.kind === 'vault');
   if (vault?.kind === 'vault' && !vaultLanding(state, who, vault.px)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  // A rank 75 technique with nothing to work on is refused the same way.
+  if (!masteryReady(state, who, tech)) {
     emit(state.events, { type: 'denied', id: who, reason: 'requires' });
     return;
   }

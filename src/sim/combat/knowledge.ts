@@ -1,5 +1,6 @@
 import { WEAPONS } from '../../content/combat/attacks';
 import { TECHNIQUE_LIST, TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
+import { MASTERY } from '../../content/combat/techniques75';
 import { SKILLS } from '../../content/skills';
 import { getComp, type EntityId } from '../kernel/entities';
 import { isAwake } from '../skills';
@@ -27,6 +28,15 @@ export function knows(state: SimState, who: EntityId, t: TechniqueDef): boolean 
     return true;
   }
   return getComp(state.entities, who, 'journal')?.flags.includes(learnedFlag(t.id)) === true;
+}
+
+/**
+ * True once the avatar has passed a skill's rank 75 Trial and so has its technique (POW-M9-10B).
+ * The twenty-one that work by themselves are asked for here, each by the system it belongs to.
+ */
+export function mastered(state: SimState, who: EntityId, skill: string): boolean {
+  const t = MASTERY[skill];
+  return t !== undefined && knows(state, who, t);
 }
 
 /** The six schools of magic, in table order. */

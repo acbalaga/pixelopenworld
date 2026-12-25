@@ -7,8 +7,9 @@
  * yet wears its tier 1 one at both ranks.
  */
 /** The gear tiers a build can be dressed at. Tiers 3 and 4 are run by `--tier34`
- * (POW-M8-09A), 5 and 6 by `--tier56` (POW-M9-10A). */
-export type SimTier = 1 | 2 | 3 | 4 | 5 | 6;
+ * (POW-M8-09A), 5 and 6 by `--tier56` (POW-M9-10A), 7 and 8 by
+ * `--tier78` (POW-M9-10B). */
+export type SimTier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface Build {
   id: string;
@@ -38,6 +39,8 @@ export const CLOTH: Record<SimTier, string[]> = {
   4: ['item.hood_heat', 'item.robe_heat', 'item.skirt_heat'],
   5: ['item.hood_waxed', 'item.robe_waxed', 'item.skirt_waxed'],
   6: ['item.hood_snowfelt', 'item.robe_snowfelt', 'item.skirt_snowfelt'],
+  7: ['item.hood_sunweave', 'item.robe_sunweave', 'item.skirt_sunweave'],
+  8: ['item.hood_skycloth', 'item.robe_skycloth', 'item.skirt_skycloth'],
 };
 
 export const BUILDS: readonly Build[] = [
@@ -53,6 +56,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.sword_deepiron',
       5: 'item.sword_bog_iron',
       6: 'item.sword_froststeel',
+      7: 'item.sword_star_iron',
+      8: 'item.sword_skysteel',
     },
   },
   {
@@ -67,6 +72,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.spear_deepiron',
       5: 'item.spear_bog_iron',
       6: 'item.spear_froststeel',
+      7: 'item.spear_star_iron',
+      8: 'item.spear_skysteel',
     },
   },
   {
@@ -81,6 +88,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.maul_deepiron',
       5: 'item.maul_bog_iron',
       6: 'item.maul_froststeel',
+      7: 'item.maul_star_iron',
+      8: 'item.maul_skysteel',
     },
   },
   {
@@ -95,6 +104,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.bow_larch',
       5: 'item.bow_bog_oak',
       6: 'item.bow_cloud_pine',
+      7: 'item.bow_ironpalm',
+      8: 'item.bow_crownwood',
     },
   },
   {
@@ -109,6 +120,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.wraps_heavy',
       5: 'item.wraps_eelskin',
       6: 'item.wraps_rime',
+      7: 'item.wraps_viper',
+      8: 'item.wraps_storm',
     },
   },
   {
@@ -124,6 +137,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.staff_larch',
       5: 'item.staff_bog_oak',
       6: 'item.staff_cloud_pine',
+      7: 'item.staff_ironpalm',
+      8: 'item.staff_crownwood',
     },
     armor: CLOTH,
     potion: {
@@ -133,6 +148,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.potion_focus_xl',
       5: 'item.potion_focus_5',
       6: 'item.potion_focus_6',
+      7: 'item.potion_focus_7',
+      8: 'item.potion_focus_8',
     },
     spells: {
       1: ['technique.ember_bolt'],
@@ -141,6 +158,8 @@ export const BUILDS: readonly Build[] = [
       4: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
       5: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
       6: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
+      7: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
+      8: ['technique.ember_fire_field', 'technique.ember_flame_ring', 'technique.ember_bolt'],
     },
   },
   {
@@ -156,6 +175,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.wand_larch',
       5: 'item.wand_bog_oak',
       6: 'item.wand_cloud_pine',
+      7: 'item.wand_ironpalm',
+      8: 'item.wand_crownwood',
     },
     armor: CLOTH,
     potion: {
@@ -165,6 +186,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.potion_focus_xl',
       5: 'item.potion_focus_5',
       6: 'item.potion_focus_6',
+      7: 'item.potion_focus_7',
+      8: 'item.potion_focus_8',
     },
     spells: {
       1: ['technique.tide_splash'],
@@ -172,6 +195,8 @@ export const BUILDS: readonly Build[] = [
       4: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
       5: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
       6: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
+      7: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
+      8: ['technique.tide_bubble', 'technique.tide_undertow', 'technique.tide_splash'],
     },
   },
   {
@@ -187,6 +212,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.spell_rod_deepiron',
       5: 'item.spell_rod_bog_iron',
       6: 'item.spell_rod_froststeel',
+      7: 'item.spell_rod_star_iron',
+      8: 'item.spell_rod_skysteel',
     },
     armor: CLOTH,
     potion: {
@@ -196,6 +223,8 @@ export const BUILDS: readonly Build[] = [
       4: 'item.potion_focus_xl',
       5: 'item.potion_focus_5',
       6: 'item.potion_focus_6',
+      7: 'item.potion_focus_7',
+      8: 'item.potion_focus_8',
     },
     spells: { 1: ['technique.stone_fist'], 2: ['technique.stone_fist'] },
   },
@@ -214,4 +243,7 @@ export const ARMOR: Record<SimTier, string[]> = {
   // POW-M9-10A: tiers 5 and 6.
   5: ['item.helm_bog_iron', 'item.cuirass_bog_iron', 'item.greaves_bog_iron'],
   6: ['item.helm_froststeel', 'item.cuirass_froststeel', 'item.greaves_froststeel'],
+  // POW-M9-10B: tiers 7 and 8.
+  7: ['item.helm_star_iron', 'item.cuirass_star_iron', 'item.greaves_star_iron'],
+  8: ['item.helm_skysteel', 'item.cuirass_skysteel', 'item.greaves_skysteel'],
 };

@@ -63,17 +63,21 @@ function modsAt(b: ItemDef, tier: GearTier): readonly Mod[] | undefined {
     : charmMods(tier);
 }
 
-/** A piece of armor, a shield or an accessory, from its tier 2 base, with its own doll colors. */
+/**
+ * A piece of armor, a shield or an accessory, from its tier 2 base, with its own doll colors. A
+ * `plain` one has its base's shape and nothing it does for magic.
+ */
 export function piece(
   id: string,
   tier: GearTier,
   from: string,
   fine = false,
   doll?: DollGear,
+  plain = false,
 ): ItemDef {
   const b = base(from);
   const e = b.equip!;
-  const mods = modsAt(b, tier);
+  const mods = plain ? undefined : modsAt(b, tier);
   return item(id, 'armor', {
     value: pct(pct(b.value, C.value[tier]), fine ? C.finePct : 100),
     tier,

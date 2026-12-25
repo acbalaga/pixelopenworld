@@ -1,3 +1,5 @@
+import { T75 } from '../content/balance/techniques75';
+import { mastered } from './combat/knowledge';
 import { HUSBANDRY as H } from '../content/balance/husbandry';
 import { recordManual } from './automation/rate';
 import { TIME } from '../content/balance/time';
@@ -208,7 +210,10 @@ export function buyAnimal(state: SimState, who: EntityId, kind: string): boolean
     kind,
     name: ANIMAL_NAMES[n] ?? 'Clover',
     mood: H.mood.start,
-    goodDays: 0,
+    // Good Name (POW-M9-10B): it has heard of you.
+    goodDays: mastered(state, who, 'skill.husbandry')
+      ? (H.bondDays[T75.goodNameHearts - 1] ?? 0)
+      : 0,
     progress: 0,
     fedAt: -1,
     pettedAt: -1,

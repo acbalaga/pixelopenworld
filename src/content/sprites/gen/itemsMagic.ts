@@ -29,6 +29,11 @@ const DEEP: Ramp = [24, 28, 25, 26];
 const BOG: Ramp = [4, 32, 33, 21];
 const FROST: Ramp = [16, 18, 19, 3];
 const PEARL: Ramp = [17, 19, 3, 3];
+// Tier 7 and 8, near `itemsTier78.ts`.
+const PALM: Ramp = [10, 11, 46, 47];
+const STAR: Ramp = [16, 40, 41, 42];
+const CROWN: Ramp = [18, 19, 31, 3];
+const SKYSTEEL: Ramp = [13, 14, 39, 3];
 
 /** A short stick with a thick grip, a star of the stone's color at the tip and sparks round it. */
 const wand = (name: string, wood: Ramp, gem: Ramp): SpriteDef =>
@@ -83,18 +88,24 @@ export const MAGIC_ICONS: readonly SpriteDef[] = [
   wand('wand_larch', LARCH, VIOLET),
   wand('wand_bog_oak', BOAK, GOLD),
   wand('wand_cloud_pine', CLOUD, WATER),
+  wand('wand_ironpalm', PALM, FIRE),
+  wand('wand_crownwood', CROWN, METAL),
   staff('staff_oak', WOOD, VIOLET),
   staff('staff_ash', ASH, FIRE),
   staff('staff_black_pine', PINE, WATER),
   staff('staff_larch', LARCH, ROSE),
   staff('staff_bog_oak', BOAK, METAL),
   staff('staff_cloud_pine', CLOUD, PEARL),
+  staff('staff_ironpalm', PALM, COBALT),
+  staff('staff_crownwood', CROWN, COBALT),
   spellRod('spell_rod_copper', COPPER, GOLD),
   spellRod('spell_rod_iron', METAL, CREAM),
   spellRod('spell_rod_cobalt', COBALT, PEARL),
   spellRod('spell_rod_deepiron', DEEP, ROSE),
   spellRod('spell_rod_bog_iron', BOG, FIRE),
   spellRod('spell_rod_froststeel', FROST, VIOLET),
+  spellRod('spell_rod_star_iron', STAR, COBALT),
+  spellRod('spell_rod_skysteel', SKYSTEEL, METAL),
 ];
 
 /** The three tier lines, for `ICON_VARIANT_GROUPS`. */

@@ -1,7 +1,10 @@
 import { FROST } from '../content/balance/frost';
+import { T75 } from '../content/balance/techniques75';
 import { Terrain } from '../content/world/tileset';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
+import { mastered } from './combat/knowledge';
+import { activeMods, modAdd } from './mods';
 import { addXp, pointsOf } from './skills';
 import type { SimState } from './state';
 import { feetTile } from './tide';
@@ -62,6 +65,8 @@ interface Climb {
   at: { x: number; y: number };
   n: number;
   spent: number;
+  /** The one rest away from a ledge has been taken since the last ledge. */
+  rested?: boolean;
 }
 const notes = new WeakMap<SimState, Map<EntityId, Climb>>();
 
@@ -99,6 +104,13 @@ export function climbSystem(state: SimState): void {
       }
     }
     if (pools.sta > 0) continue;
+    // No Ledge Needed (POW-M9-10B): once between two ledges, a breath caught on the holds.
+    if (!c.rested && mastered(state, id, 'skill.athletics')) {
+      c.rested = true;
+      pools.sta = Math.floor((pools.staMax * T75.wallRestPct) / 100);
+      emit(state.events, { type: 'mastery', who: id, what: 'wallRest', x: t.x * 16, y: t.y * 16 });
+      continue;
+    }
     // Out of breath: down to the last ledge. With none known (a save made on the wall) hold on here.
     if (c.ledge) {
       p.x = c.ledge.x;
@@ -106,6 +118,10 @@ export function climbSystem(state: SimState): void {
       if (v) v.x = v.y = 0;
       emit(state.events, { type: 'slipped', who: id });
     }
-    pools.sta = Math.min(pools.staMax, C.slipStamina);
+    // Light Foot (POW-M9-10B): the slip costs nothing, and the climber is up again at once.
+    pools.sta =
+      modAdd(activeMods(state, id), 'fallProof') > 0
+        ? pools.staMax
+        : Math.min(pools.staMax, C.slipStamina);
   }
 }

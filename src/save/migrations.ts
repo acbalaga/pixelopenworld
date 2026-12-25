@@ -1016,17 +1016,29 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     return { ...old, schema: 65, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
   /**
-   * 65 to 66 (POW-M9-18): caster cloth and charms deepen the Focus pool, so whoever wears one has its
-   * pools worked out again, or the validator would find them short. Every avatar gains the first
-   * wand, staff and spell rod recipes, and a wand's bolt in flight is marked plain (none in an older
-   * one).
+   * 65 to 66 (POW-M9-10B): tiers 7 and 8. The quiver counts seven tiers of arrows, a character may
+   * keep a dish of their own, a second draught and a second companion, none of them in an older
+   * save, and every avatar gains the new start recipes.
    */
   65: (old) => {
     const raw = JSON.parse(old.sim) as RawStart;
     learnStart(raw);
+    for (const a of raw.entities.comps.avatar)
+      if (a?.quiver) while (a.quiver.n.length < ARROW_TIERS.length) a.quiver.n.push(0);
+    return { ...old, schema: 66, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
+  /**
+   * 66 to 67 (POW-M9-18): caster cloth and charms deepen the Focus pool, so whoever wears one has its
+   * pools worked out again, or the validator would find them short. Every avatar gains the first
+   * wand, staff and spell rod recipes, and a wand's bolt in flight is marked plain (none in an older
+   * one).
+   */
+  66: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
     const sim = deserializeState(JSON.stringify(raw));
     for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
-    return { ...old, schema: 66, sim: serializeState(sim) };
+    return { ...old, schema: 67, sim: serializeState(sim) };
   },
 };
 

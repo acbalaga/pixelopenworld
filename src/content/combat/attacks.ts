@@ -866,6 +866,49 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     pullMaxBodyPx: TB.cyclone.maxBodyPx,
     element: 'gale',
   },
+  // ---- Rank 75 (POW-M9-10B, design/16 section 5) ----
+  /** Blades 75: one of a run of quick cuts. The next follows by itself. */
+  'technique.blades_thousand_cuts': {
+    id: 'technique.blades_thousand_cuts',
+    family: 'blades',
+    windup: 2,
+    active: 2,
+    recover: 3,
+    mult: 95,
+    stagger: 5,
+    knock: 1,
+    shape: { kind: 'arc', reach: 28, cos256: 60 },
+    pierce: true,
+  },
+  /** Heavy Arms 75: a crack along a long line. A great deal of stagger, and a guard does not hold. */
+  'technique.heavy_fault_line': {
+    id: 'technique.heavy_fault_line',
+    family: 'heavy',
+    windup: 16,
+    active: 4,
+    recover: 16,
+    mult: 330,
+    stagger: 90,
+    knock: 6,
+    shape: { kind: 'line', reach: 132, halfWidth: 13 },
+    pierce: true,
+    heavy: true,
+  },
+  /** Tide 75: a wave all round the caster. Wet, and thrown well back. */
+  'technique.tide_spring_tide': {
+    id: 'technique.tide_spring_tide',
+    family: 'magic',
+    windup: 10,
+    active: 4,
+    recover: 12,
+    mult: 170,
+    stagger: 18,
+    knock: 44,
+    shape: { kind: 'circle', radius: 76 },
+    pierce: true,
+    element: 'tide',
+    applies: true,
+  },
   /** A common creature's swipe. Telegraph of 12 ticks is 400 ms, above the 350 ms tier 1 minimum. */
   'attack.creature_swipe': {
     id: 'attack.creature_swipe',

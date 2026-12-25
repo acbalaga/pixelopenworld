@@ -74,6 +74,15 @@ export type ModStat =
   | 'noticedPct'
   /** The unit cannot be Chilled (a flag). */
   | 'chillProof'
+  // Tier 7 and 8 elixirs (POW-M9-10B).
+  /** How fast the sun fills the gauge, percent. The Glass Desert reads it. */
+  | 'heatFillPct'
+  /** Hidden things nearby glint (a flag). */
+  | 'glint'
+  /** A fall costs no Health (a flag). */
+  | 'fallProof'
+  /** The next craft cannot fail; it uses the elixir up (a flag). */
+  | 'sureCraft'
   // A mage's gear (POW-M9-18).
   /** Damage of spells and of a wand's, staff's or rod's own blows, percent. */
   | 'spellPct'

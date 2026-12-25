@@ -10,6 +10,7 @@ import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { SUBPX } from '../../sim/kernel/fixed';
+import { mastered } from '../../sim/combat/knowledge';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { currentRegion } from '../../sim/region';
@@ -143,6 +144,8 @@ export interface MapView {
   outside: { x: number; y: number } | null;
   /** Cartography points, for the rumor precision line. */
   points: number;
+  /** Edges of named places not found yet, for The Lie of It (POW-M9-10B). Empty without it. */
+  edges: { x: number; y: number; r: number }[];
   /** The next tides as a line (Tidewatcher, POW-M8-09 part D), or empty. */
   tides: string;
 }
@@ -308,6 +311,11 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
       .filter((n) => (n.region ?? 'dawnmeadow') === ctx.region)
       .map((x) => ({ ...x })),
     points,
+    edges: mastered(state, who, 'skill.cartography')
+      ? (MAP_PLACES[ctx.region] ?? [])
+          .filter((m) => !seen(m.x, m.y))
+          .map((m) => ({ x: m.x, y: m.y, r: m.r }))
+      : [],
     tides: tideLine(state, who, ctx.region),
   };
 }

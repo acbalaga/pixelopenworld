@@ -153,10 +153,7 @@ const T56: Readonly<Record<string, readonly [name: string, desc: string]>> = {
   'item.pool_cleanser': ['Pool Cleanser', 'A jar of white grains. A pinch clears a bucket.'],
   // Arrows.
   'item.arrow_t3': ['Bog Iron Arrow', 'A barbed head that digs in. It goes in the quiver.'],
-  'item.arrow_t4': [
-    'Froststeel Arrow',
-    'The hardest hitting arrow there is. It goes in the quiver.',
-  ],
+  'item.arrow_t4': ['Froststeel Arrow', 'A long pale arrow that hits hard. It goes in the quiver.'],
 };
 
 export const ITEM_T56_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(

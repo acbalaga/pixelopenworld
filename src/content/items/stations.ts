@@ -38,6 +38,14 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
     step: 'hold',
     workAnim: 'work_swing',
   },
+  // The ruined forge of the Crown, where skysteel is worked once it is lit again (POW-M9-10B). Its
+  // place in the world comes with the Crown.
+  'fixture.crown_forge': {
+    kind: 'fixture.crown_forge',
+    craft: 'smithing',
+    step: 'hold',
+    workAnim: 'work_swing',
+  },
   'fixture.workbench': {
     kind: 'fixture.workbench',
     craft: 'woodworking',

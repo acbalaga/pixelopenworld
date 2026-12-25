@@ -3,6 +3,7 @@ import type { Mod } from '../items/affixes';
 import type { Family } from './attacks';
 import type { StatusId } from './statuses';
 import type { InsightEvent } from '../skills/types';
+import { TECHNIQUES_75 } from './techniques75';
 
 /** Where a technique comes from. */
 export type TechniqueSource = 'innate' | 'insight' | 'taught' | 'manual' | 'trial';
@@ -29,7 +30,19 @@ export type TechniqueEffect =
   /** One roll of an unaware creature's drop table, once per creature (Pickpocket). */
   | { kind: 'pickpocket'; reach: number }
   /** Courage to party and Travelers near the song; tips in a town square when it ends (Rally). */
-  | { kind: 'rally'; radius: number };
+  | { kind: 'rally'; radius: number }
+  // ---- Rank 75 (POW-M9-10B). Their numbers are in `balance/techniques75.ts`. ----
+  | { kind: 'arrowfall' }
+  | { kind: 'openHand' }
+  | { kind: 'gatehouse' }
+  | { kind: 'fallingStar' }
+  | { kind: 'springTide' }
+  | { kind: 'skystep' }
+  | { kind: 'standingStones' }
+  | { kind: 'secondBreath' }
+  | { kind: 'borrowedShadow' }
+  | { kind: 'vanish' }
+  | { kind: 'wholeRoom' };
 
 /**
  * What a technique is to the world's fixtures (design/14 section 5): `light` lights a dark room
@@ -68,6 +81,8 @@ export interface TechniqueDef {
     main?: Family;
     off?: 'shield' | 'instrument';
     outOfCombat?: true;
+    /** Only in a fight (Vanish). */
+    inFight?: true;
     hidden?: true;
     target?: true;
   };
@@ -730,6 +745,7 @@ const LIST: readonly TechniqueDef[] = [
       { kind: 'rally', radius: TB.rally.radius },
     ],
   },
+  ...TECHNIQUES_75,
 ];
 
 /** Name and description keys: `<id>.name` and `<id>.desc` in `content/strings/techniques.ts`. */

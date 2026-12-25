@@ -24,6 +24,11 @@ export function calloutFor(
     const text = t ? TECHNIQUE_STRINGS[t.nameKey] : undefined;
     return text ? { id: e.who, text, boss: false } : null;
   }
+  // Second Breath says so when it catches you (POW-M9-10B).
+  if (e.type === 'secondBreath') {
+    const text = TECHNIQUE_STRINGS['technique.mending_second_breath.name'];
+    return e.who === avatar && text ? { id: e.who, text, boss: false } : null;
+  }
   if (e.type === 'attackStarted') {
     const kind = state.entities.comps.combatant[e.id]?.kind;
     const key = kind ? calloutsOf(kind)?.[e.attack] : undefined;

@@ -16,6 +16,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.sword_deepiron',
     'icon.sword_bog_iron',
     'icon.sword_froststeel',
+    'icon.sword_star_iron',
+    'icon.sword_skysteel',
   ],
   [
     'icon.spear_ash',
@@ -26,6 +28,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.spear_deepiron',
     'icon.spear_bog_iron',
     'icon.spear_froststeel',
+    'icon.spear_star_iron',
+    'icon.spear_skysteel',
   ],
   [
     'icon.pick_copper',
@@ -34,6 +38,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.pick_deepiron',
     'icon.pick_bog_iron',
     'icon.pick_froststeel',
+    'icon.pick_star_iron',
+    'icon.pick_skysteel',
   ],
   [
     'icon.axe_copper',
@@ -42,6 +48,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.axe_deepiron',
     'icon.axe_bog_iron',
     'icon.axe_froststeel',
+    'icon.axe_star_iron',
+    'icon.axe_skysteel',
   ],
   [
     'icon.sickle_copper',
@@ -50,6 +58,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.sickle_deepiron',
     'icon.sickle_bog_iron',
     'icon.sickle_froststeel',
+    'icon.sickle_star_iron',
+    'icon.sickle_skysteel',
   ],
   [
     'icon.hammer_copper',
@@ -58,6 +68,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.hammer_deepiron',
     'icon.hammer_bog_iron',
     'icon.hammer_froststeel',
+    'icon.hammer_star_iron',
+    'icon.hammer_skysteel',
   ],
   [
     'icon.maul_oak',
@@ -66,6 +78,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.maul_deepiron',
     'icon.maul_bog_iron',
     'icon.maul_froststeel',
+    'icon.maul_star_iron',
+    'icon.maul_skysteel',
   ],
   [
     'icon.rod_ash',
@@ -74,6 +88,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.rod_larch',
     'icon.rod_bog_oak',
     'icon.rod_cloud_pine',
+    'icon.rod_ironpalm',
+    'icon.rod_crownwood',
   ],
   [
     'icon.bow_long',
@@ -81,6 +97,8 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.bow_larch',
     'icon.bow_bog_oak',
     'icon.bow_cloud_pine',
+    'icon.bow_ironpalm',
+    'icon.bow_crownwood',
   ],
   [
     'icon.wraps_leather',
@@ -88,5 +106,7 @@ export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
     'icon.wraps_heavy',
     'icon.wraps_eelskin',
     'icon.wraps_rime',
+    'icon.wraps_viper',
+    'icon.wraps_storm',
   ],
 ];

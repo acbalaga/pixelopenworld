@@ -20,6 +20,12 @@ export const MAGIC_WEAPONS: readonly ItemDef[] = [
   weapon('item.wand_cloud_pine', 6, 'item.wand_ash'),
   weapon('item.staff_cloud_pine', 6, 'item.staff_ash'),
   weapon('item.spell_rod_froststeel', 6, 'item.spell_rod_iron'),
+  weapon('item.wand_ironpalm', 7, 'item.wand_ash'),
+  weapon('item.staff_ironpalm', 7, 'item.staff_ash'),
+  weapon('item.spell_rod_star_iron', 7, 'item.spell_rod_iron'),
+  weapon('item.wand_crownwood', 8, 'item.wand_ash'),
+  weapon('item.staff_crownwood', 8, 'item.staff_ash'),
+  weapon('item.spell_rod_skysteel', 8, 'item.spell_rod_iron'),
 ];
 
 type Low = readonly (readonly [string, number?])[];
@@ -102,5 +108,26 @@ export const MAGIC_WEAPON_RECIPES: readonly RecipeDef[] = [
   make('smithing', ANVIL, 6, 'item.spell_rod_froststeel', [
     ['item.froststeel_ingot', 2],
     ['item.blue_topaz'],
+  ]),
+  make('woodworking', BENCH, 7, 'item.wand_ironpalm', [['item.ironpalm_plank'], ['item.sunstone']]),
+  make('woodworking', BENCH, 7, 'item.staff_ironpalm', [
+    ['item.ironpalm_plank', 2],
+    ['item.lapis'],
+  ]),
+  make('smithing', ANVIL, 7, 'item.spell_rod_star_iron', [
+    ['item.star_iron_ingot', 2],
+    ['item.lapis'],
+  ]),
+  make('woodworking', BENCH, 8, 'item.wand_crownwood', [
+    ['item.crownwood_plank'],
+    ['item.diamond'],
+  ]),
+  make('woodworking', BENCH, 8, 'item.staff_crownwood', [
+    ['item.crownwood_plank', 2],
+    ['item.star_sapphire'],
+  ]),
+  make('smithing', ANVIL, 8, 'item.spell_rod_skysteel', [
+    ['item.skysteel_ingot', 2],
+    ['item.diamond'],
   ]),
 ];

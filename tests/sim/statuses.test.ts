@@ -77,40 +77,47 @@ describe('status framework: the same rules for the avatar and for creatures', ()
   ] as const;
   for (const [label, pick] of units) {
     describe(label, () => {
-      it.each(IDS)('%s: applies, refreshes or holds, clears, and expires', (id) => {
-        const r = rig();
-        const who = pick(r);
-        const def = STATUSES[id];
-        expect(applyStatus(r.s, who, id, 99)).toBe(true);
-        const first = r.s.entities.comps.statuses[who]!.find((x) => x.id === id)!;
-        expect(first).toMatchObject({ id, until: r.s.tick + def.ticks, src: 99 });
-        expect(ofType(r.s.events.list, 'statusApplied')[0]).toMatchObject({ id: who, status: id });
-        r.s.tick += 10;
-        const again = applyStatus(r.s, who, id, 98);
-        const entry = r.s.entities.comps.statuses[who]!.find((x) => x.id === id)!;
-        if (def.stacks === 'refresh') {
-          expect(again).toBe(true);
-          expect(entry.until).toBe(r.s.tick + def.ticks);
-        } else {
-          expect(again).toBe(false);
-          expect(entry.until).toBe(first.until);
-        }
-        expect(r.s.entities.comps.statuses[who]!.filter((x) => x.id === id)).toHaveLength(1);
-        // Expires on time, and not before.
-        r.s.tick = entry.until - 2;
-        r.run(1);
-        expect(hasStatus(r.s, who, id)).toBe(true);
-        r.run(2);
-        expect(hasStatus(r.s, who, id)).toBe(false);
-        expect(
-          ofType(r.events, 'statusEnded').some((e) => e.status === id && e.how === 'expired'),
-        ).toBe(true);
-        // And can be cleared by hand.
-        applyStatus(r.s, who, id);
-        expect(clearStatus(r.s, who, id)).toBe(true);
-        expect(clearStatus(r.s, who, id)).toBe(false);
-        expect(r.s.entities.comps.statuses[who]).toBeNull();
-      });
+      // Thousand Cuts ends by itself with nobody near (`mastery.test.ts`).
+      it.each(IDS.filter((i) => i !== 'cutting'))(
+        '%s: applies, refreshes or holds, clears, and expires',
+        (id) => {
+          const r = rig();
+          const who = pick(r);
+          const def = STATUSES[id];
+          expect(applyStatus(r.s, who, id, 99)).toBe(true);
+          const first = r.s.entities.comps.statuses[who]!.find((x) => x.id === id)!;
+          expect(first).toMatchObject({ id, until: r.s.tick + def.ticks, src: 99 });
+          expect(ofType(r.s.events.list, 'statusApplied')[0]).toMatchObject({
+            id: who,
+            status: id,
+          });
+          r.s.tick += 10;
+          const again = applyStatus(r.s, who, id, 98);
+          const entry = r.s.entities.comps.statuses[who]!.find((x) => x.id === id)!;
+          if (def.stacks === 'refresh') {
+            expect(again).toBe(true);
+            expect(entry.until).toBe(r.s.tick + def.ticks);
+          } else {
+            expect(again).toBe(false);
+            expect(entry.until).toBe(first.until);
+          }
+          expect(r.s.entities.comps.statuses[who]!.filter((x) => x.id === id)).toHaveLength(1);
+          // Expires on time, and not before.
+          r.s.tick = entry.until - 2;
+          r.run(1);
+          expect(hasStatus(r.s, who, id)).toBe(true);
+          r.run(2);
+          expect(hasStatus(r.s, who, id)).toBe(false);
+          expect(
+            ofType(r.events, 'statusEnded').some((e) => e.status === id && e.how === 'expired'),
+          ).toBe(true);
+          // And can be cleared by hand.
+          applyStatus(r.s, who, id);
+          expect(clearStatus(r.s, who, id)).toBe(true);
+          expect(clearStatus(r.s, who, id)).toBe(false);
+          expect(r.s.entities.comps.statuses[who]).toBeNull();
+        },
+      );
 
       it('burning and poisoned take Health on their beat', () => {
         const r = rig();
@@ -223,9 +230,10 @@ describe('status framework: the same rules for the avatar and for creatures', ()
   });
 
   it('every status has its own icon and its own rule', () => {
+    // POW-M9-10B added six for the rank 75 techniques and the new flasks.
     // POW-M9-10A added Elixir.
     // POW-M8-09B added Bleeding and five timed effects of the third technique band (15 before).
-    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(22);
+    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(28);
     for (const id of IDS) expect(STATUS_PRIORITY).toContain(id);
   });
 });

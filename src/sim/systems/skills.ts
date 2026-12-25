@@ -1,3 +1,5 @@
+import { T75 } from '../../content/balance/techniques75';
+import { mastered } from '../combat/knowledge';
 import { currentRegion } from '../region';
 import { SKILLS_BALANCE as B } from '../../content/balance/skills';
 import { isPatrolling } from '../patrol/state';
@@ -184,6 +186,23 @@ function tabletSubject(state: SimState, who: EntityId, id: EntityId): string | n
   const { tx, ty } = feetTile(f.home);
   const points = getComp(state.entities, who, 'skills')?.points['skill.deciphering'] ?? 0;
   return `${f.kind}@${tx},${ty}#${Math.floor(points / B.deciphering.bandSize)}`;
+}
+
+/** Old Hand (POW-M9-10B): an inscription a few steps off is read in passing, once for each band. */
+function readInPassing(state: SimState, who: EntityId): void {
+  if (state.tick % 15 !== 0 || !mastered(state, who, 'skill.deciphering')) return;
+  const p = getComp(state.entities, who, 'pos');
+  if (!p) return;
+  for (const id of query(state.entities, 'fixture', 'pos')) {
+    if (FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? '']?.type !== 'tablet') continue;
+    const q = getComp(state.entities, id, 'pos')!;
+    if (Math.hypot(q.x - p.x, q.y - p.y) / SUBPX / TILE > T75.oldHandTiles) continue;
+    const subject = tabletSubject(state, who, id);
+    // The same key `practice` marks a first reading with, so nothing pays twice.
+    const key = `skill.deciphering:tabletRead:${subject}`;
+    if (!subject || getComp(state.entities, who, 'skills')?.seen.includes(key)) continue;
+    practice(state, who, { on: 'tabletRead', tag: undefined, tier: 0, subject });
+  }
 }
 
 /** Survival: sleeping outdoors pays a lump, at most once an in-game hour. */
@@ -378,6 +397,7 @@ export function skillsSystem(state: SimState): void {
         practice(state, who, { on: 'manualRead', tag: undefined, tier: 0, subject: e.item });
       }
     }
+    readInPassing(state, who);
     sprint(state, who);
     outdoorsNight(state, who);
     camping(state, who, count);
