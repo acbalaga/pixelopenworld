@@ -5,10 +5,11 @@ import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { arriveAt } from '../../src/sim/doorstep';
-import { getComp } from '../../src/sim/kernel/entities';
+import { destroy, getComp, query } from '../../src/sim/kernel/entities';
 import type { Direction } from '../../src/sim/kernel/fixed';
 import { deserializeState, serializeState } from '../../src/sim/state';
 import { lineTiles } from '../../tools/bake-world/carve';
+import { newStream } from '../../src/sim/world/stream';
 import '../support/content';
 import {
   DOOR_REGIONS,
@@ -190,6 +191,24 @@ describe('the wood road (POW-M8-33)', () => {
         const g = new DoorWalker(region, { x: m.x, y: m.y + off * 256 });
         expect(g.through(dir, 60), `${region}, ${off} px off the middle`).toBe(true);
       }
+  });
+
+  it('stands for a save made beside its end before there was a road', () => {
+    const g = new DoorWalker('dawnmeadow', middle({ x: 20, y: 171 }));
+    const isNew = (id: number): boolean =>
+      getComp(g.s.entities, id, 'fixture')!.kind.startsWith('fixture.cross_wood_road');
+    for (const id of query(g.s.entities, 'fixture').filter(isNew)) destroy(g.s.entities, id);
+    const before = query(g.s.entities, 'fixture').length;
+    const s = deserializeState(serializeState(g.s), g.s.world);
+    s.region = 'dawnmeadow';
+    s.stream = newStream(ground('dawnmeadow').grid, false);
+    g.s = s;
+    g.tick(null);
+    // The five crossings are placed, and nothing that stood there already is placed twice.
+    expect(query(s.entities, 'fixture').filter(isNew)).toHaveLength(5);
+    expect(query(s.entities, 'fixture')).toHaveLength(before + 5);
+    expect(g.through(6, 300)).toBe(true);
+    expect(g.s.region).toBe('whisperwood');
   });
 
   it('leaves Thornwall Pass its Warden', () => {

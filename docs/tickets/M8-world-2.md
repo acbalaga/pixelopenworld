@@ -953,6 +953,7 @@ Scope:
 
 - The wood road: it leaves the Thornwall road west of Fernside, runs west over the rise and off the edge of the map, and joins the road to the Eaves on the far side.
 - The road widens to five tiles at its end, with a crossing on each, so the end works wherever the player walks off it.
+- A save made near the road's end before there was one gets the crossings too. A load used to place nothing in ground the save already held, so whatever a build added there stayed missing until the player had walked three chunks off and back.
 - A sign at the fork, the west gate's sign, and the road's name on both maps once its ground is uncovered.
 - Thornwall Pass, the Fernside climb, the badger tunnels and their yard stay as they are. The Hedge Warden still earns Edda's deed, Routines and its chest.
 
