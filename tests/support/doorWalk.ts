@@ -96,7 +96,6 @@ export class DoorWalker {
     this.me = createAvatar(this.s, at.x, at.y);
     const a = getComp(this.s.entities, this.me, 'avatar')!;
     a.coin = 100_000;
-    getComp(this.s.entities, this.me, 'journal')!.flags.push('cleared:boss.old_coil');
     this.enter(region);
   }
 

@@ -136,10 +136,11 @@ describe('crossings between regions (POW-M8-10A)', () => {
     }
   });
 
-  it('the Wyrmstair top stays shut until Old Coil falls', () => {
-    const top = CROSSINGS.find((c) => c.region === 'saltreach' && c.to.region === 'ironvale');
-    expect(top?.flagGate).toBe('cleared:boss.old_coil');
-    expect(FIXTURES[top!.kind]?.flagGate).toBe('cleared:boss.old_coil');
+  it('none is ever shut: what guards a way stands before it (POW-M8-36)', () => {
+    for (const c of CROSSINGS) expect(FIXTURES[c.kind]?.flagGate, c.kind).toBeUndefined();
+    // Old Coil still guards the yard under the Wyrmstair's top, from Saltreach's side.
+    for (const k of ['a', 'b'])
+      expect(FIXTURES[`fixture.wy_yard_gate_${k}`]?.flagGate).toBe('cleared:boss.old_coil');
   });
 
   it('the boat lands at Driftwood Cove: open ground on the jetty with the sea within three tiles', () => {
