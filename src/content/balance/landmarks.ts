@@ -1,14 +1,11 @@
 /**
- * Landmark edge markers (POW-M8-02 part B, Fred's pick on Dec 13, 2026). Under Whisperwood's canopy
- * a landmark is rarely in view, so when one is off screen but within range, a small silhouette of
- * it sits at the edge of the screen on its side. The bake checks that every land chunk has a
- * landmark within range.
+ * Landmarks above a canopy (POW-M8-02 part B), and the one marker at the screen's edge: the smoke of
+ * the Glass Desert's moving camp (POW-M9-06). Whisperwood's landmarks had markers too; Fred turned
+ * them off on Dec 25, 2026 (POW-M8-37).
  */
 export const LANDMARK_BALANCE = {
-  /** How far a landmark's marker shows, in chunks (32 tiles), from the avatar. */
-  markerRangeChunks: 6,
-  /** Most markers on screen at once: the nearest ones. */
-  markersShown: 2,
+  /** The bake checks that every land chunk has a landmark this near, in chunks (32 tiles). */
+  nearChunks: 6,
   /** Gap between a marker and the screen edge, in px. */
   markerInsetPx: 6,
   /** Markers keep clear of the bottom buttons, in px. At the top they start below the HUD's bars. */
