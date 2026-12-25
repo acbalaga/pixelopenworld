@@ -455,7 +455,7 @@ const LIST: CreatureDef[] = [
     territory: { radius: 95, warnTicks: 70 },
     phases: [{ hpPct: 50, speedPct: 120 }],
     archetype: 'chaser',
-    hp: 4500,
+    hp: 5100,
     defense: 40,
     power: 32,
     speed: 270,
