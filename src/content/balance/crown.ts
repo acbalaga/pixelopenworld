@@ -7,6 +7,8 @@ export const CROWN = {
   drift: {
     /** What a fall costs, percent of full Health. Never the last point of it. */
     fallPct: 10,
+    /** The dancing shoes, worn: the share of a fall that is left. */
+    shoes: { item: 'item.dancing_shoes', pct: 50 },
     /** Ticks of leaning on the edge of the land before you go over it on purpose. */
     pushTicks: 15,
     /** How far a step reaches over open air, tiles, and with feather boots on or on a Skimmer. */
@@ -36,6 +38,8 @@ export const CROWN = {
     radius: 22,
     hurtPct: 14,
     dazeTicks: 24,
+    /** In the bag, it drinks a strike that was meant for whoever carries it. */
+    jar: 'item.weather_jar',
   },
   /** What the harder ways in ask for: skill and points. */
   ways: {

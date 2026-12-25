@@ -193,6 +193,8 @@ const RATES: Record<XpSource['on'], number> = {
   sale: 2,
   perform: 2,
   sneak: 2,
+  /** A kill with a party beside you: four of you bring down two a second at the very most. */
+  lead: 2,
   /** A try needs food and a sweep: far under one a second. */
   tame: 1,
 };

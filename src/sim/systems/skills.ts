@@ -159,6 +159,7 @@ export const SKILLS_READS = [
   'roomChanged',
   'blockSolved',
   'dungeonCleared',
+  'ledKill',
   'revealed',
   'tabletRead',
   'manualRead',
@@ -380,6 +381,8 @@ export function skillsSystem(state: SimState): void {
         });
       } else if (e.type === 'dungeonCleared' && e.who === who) {
         practice(state, who, { on: 'delveClear', tag: undefined, tier: 0, subject: e.dungeon });
+      } else if (e.type === 'ledKill' && e.who === who) {
+        practice(state, who, { on: 'lead', tag: undefined, tier: e.tier, subject: e.kind });
       } else if (e.type === 'revealed' && e.who === who) {
         const pay = revealPay(state, who, e.blocks);
         for (let n = 0; n < pay; n++)

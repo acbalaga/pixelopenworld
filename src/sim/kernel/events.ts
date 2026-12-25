@@ -772,6 +772,10 @@ export type SimEvent =
   | { type: 'partyRevived'; slot: number }
   | { type: 'partyWipe' }
   | { type: 'partyFightOver' }
+  /** A creature brought down with a party at the player's side: by them or by one of the party. */
+  | { type: 'ledKill'; who: number; kind: string; tier: number }
+  /** A party fight is over and won: how many foes, how many of the party, and how many of them fell. */
+  | { type: 'ledFight'; who: number; foes: number; members: number; downed: number }
   | {
       type: 'partyLootRoll';
       item: string;

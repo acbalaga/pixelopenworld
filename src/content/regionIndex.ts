@@ -580,6 +580,28 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
     name: "the lost traveler's camp",
     tier: 7,
   },
+  // The Crown (POW-M9-08).
+  {
+    id: 'west_gate.guardroom',
+    region: 'crown',
+    name: 'the guardroom at the western gate',
+    tier: 8,
+  },
+  { id: 'west_gate.post', region: 'crown', name: 'the western gate', tier: 8 },
+  { id: 'first_camp.tent', region: 'crown', name: "Winifred's tent", tier: 8 },
+  { id: 'first_camp.tents', region: 'crown', name: 'the tents at First Camp', tier: 8 },
+  { id: 'first_camp.fire', region: 'crown', name: 'the fire at First Camp', tier: 8 },
+  { id: 'cold_forge.square', region: 'crown', name: 'the Cold Forge', tier: 8 },
+  { id: 'woodwards_lodge.house', region: 'crown', name: "the woodward's lodge", tier: 8 },
+  { id: 'woodwards_lodge.stacks', region: 'crown', name: "the woodward's stacks", tier: 8 },
+  { id: 'lightning_house.tower', region: 'crown', name: 'the Lightning House', tier: 8 },
+  { id: 'lightning_house.pens', region: 'crown', name: 'the pens at the Lightning House', tier: 8 },
+  { id: 'leaning_wall.tent', region: 'crown', name: "Maud's tent", tier: 8 },
+  { id: 'leaning_wall.wall', region: 'crown', name: 'the leaning wall', tier: 8 },
+  { id: 'hesters_stone.house', region: 'crown', name: "Hester's house", tier: 8 },
+  { id: 'hesters_stone.garden', region: 'crown', name: "Hester's garden", tier: 8 },
+  { id: 'garrison.court', region: 'crown', name: 'the court before the garrison', tier: 8 },
+  { id: 'long_evening.lawn', region: 'crown', name: 'the lawn before the Long Evening', tier: 8 },
 ];
 
 /** Every point of interest. */
@@ -826,6 +848,37 @@ export const INDEX_POIS: readonly IndexEntry[] = [
   { id: 'poi.gd_ribbon_palm', region: 'glass_desert', name: 'Ribbon palm', tier: 7 },
   { id: 'poi.gd_glass_prints', region: 'glass_desert', name: 'Footprints in the glass', tier: 7 },
   { id: 'poi.gd_lone_chair', region: 'glass_desert', name: 'A chair in the dunes', tier: 7 },
+  // The Crown (POW-M9-08).
+  { id: 'poi.cr_threshold_shrine', region: 'crown', name: 'Shrine of the threshold', tier: 8 },
+  { id: 'poi.cr_ferrymans_shrine', region: 'crown', name: "Ferrymen's shrine", tier: 8 },
+  { id: 'poi.cr_rain_shrine', region: 'crown', name: 'Shrine of the first rain', tier: 8 },
+  { id: 'poi.cr_wood_shrine', region: 'crown', name: "Woodwards' shrine", tier: 8 },
+  { id: 'poi.cr_kitchen_shrine', region: 'crown', name: 'Kitchen shrine', tier: 8 },
+  { id: 'poi.cr_snow_shrine', region: 'crown', name: 'Shrine in the snow', tier: 8 },
+  { id: 'poi.cr_west_view', region: 'crown', name: 'The western gate', tier: 8 },
+  { id: 'poi.cr_palace_steps', region: 'crown', name: 'The palace steps', tier: 8 },
+  { id: 'poi.cr_long_view', region: 'crown', name: 'The long view south', tier: 8 },
+  { id: 'poi.cr_rim_edge', region: 'crown', name: 'Storm look-out', tier: 8 },
+  { id: 'poi.cr_terrace_end', region: 'crown', name: 'Terrace look-out', tier: 8 },
+  { id: 'poi.cr_ledge_view', region: 'crown', name: 'The caravan ledge', tier: 8 },
+  { id: 'poi.cr_fallen_carriage', region: 'crown', name: 'Fallen carriage', tier: 8 },
+  { id: 'poi.cr_sky_barge', region: 'crown', name: 'Sky barge', tier: 8 },
+  { id: 'poi.cr_dropped_bell', region: 'crown', name: 'Dropped bell', tier: 8 },
+  { id: 'poi.cr_broken_bridge', region: 'crown', name: 'Broken bridge', tier: 8 },
+  { id: 'poi.cr_kite_flyer', region: 'crown', name: "Kite flyer's house", tier: 8 },
+  { id: 'poi.cr_cloud_painter', region: 'crown', name: "Cloud painter's house", tier: 8 },
+  { id: 'poi.cr_last_cook', region: 'crown', name: "Last cook's house", tier: 8 },
+  { id: 'poi.cr_roof_sleeper', region: 'crown', name: "Roof sleeper's camp", tier: 8 },
+  { id: 'poi.cr_sun_stair', region: 'crown', name: 'Stair to nowhere', tier: 8 },
+  { id: 'poi.cr_lone_plinth', region: 'crown', name: 'Lone plinth', tier: 8 },
+  { id: 'poi.cr_empty_parade', region: 'crown', name: 'Empty parade', tier: 8 },
+  { id: 'poi.cr_weather_vanes', region: 'crown', name: 'Four weather vanes', tier: 8 },
+  { id: 'poi.cr_hedge_letters', region: 'crown', name: 'Hedge letters', tier: 8 },
+  { id: 'poi.cr_locked_kennel', region: 'crown', name: 'Locked kennel', tier: 8 },
+  { id: 'poi.cr_door_in_sky', region: 'crown', name: 'Door on the sky', tier: 8 },
+  { id: 'poi.cr_dinner_for_one', region: 'crown', name: 'Dinner for one', tier: 8 },
+  { id: 'poi.cr_floating_pebble', region: 'crown', name: 'Floating pebble', tier: 8 },
+  { id: 'poi.cr_upside_fountain', region: 'crown', name: 'Fountain the wrong way up', tier: 8 },
 ];
 
 /**
@@ -952,6 +1005,13 @@ export const INDEX_NPCS: readonly IndexEntry[] = [
   { id: 'npc.leda', region: 'glass_desert', name: 'Leda', tier: 7 },
   { id: 'npc.haddon', region: 'glass_desert', name: 'Haddon', tier: 7 },
   { id: 'npc.farrow', region: 'glass_desert', name: 'Farrow', tier: 7 },
+  // The Crown (POW-M9-08).
+  { id: 'npc.maud', region: 'crown', name: 'Maud', tier: 8 },
+  { id: 'npc.aldous', region: 'crown', name: 'Aldous', tier: 8 },
+  { id: 'npc.hester', region: 'crown', name: 'Hester', tier: 8 },
+  { id: 'npc.ambrose', region: 'crown', name: 'Ambrose', tier: 8 },
+  { id: 'npc.winifred', region: 'crown', name: 'Winifred', tier: 8 },
+  { id: 'npc.roswell', region: 'crown', name: 'Roswell', tier: 8 },
 ];
 
 /**

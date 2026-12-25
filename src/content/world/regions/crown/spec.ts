@@ -1,3 +1,9 @@
+import { CR_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
+import { CR_REQUEST_SITES } from '../../../pois/crownRequestSites';
+import { CR_COOK_YARD_AT, CR_PUZZLE_SITES } from '../../../pois/crownSecrets';
+import { CR_SINGULAR_SITES } from '../../../pois/crownSingularSites';
+import { CROWN_POIS } from '../../../regions/crown/pois/pois';
+import { CR_REGION_SECRETS } from '../../../regions/crown/pois/secrets';
 import { crossingsIn, LEDGE_ROAD, MULE_ROAD } from '../../crossings';
 import {
   DRIFT_STONES,
@@ -137,6 +143,8 @@ export const AT = {
   garrison: { x: 98, y: 283 },
   evening: { x: 66, y: 164 },
   longGlide: { x: 206, y: 342 },
+  leaningWall: { x: 226, y: 265 },
+  nursery: { x: 332, y: 281 },
 } as const;
 
 /** Blocks of the outer courts, off the road. */
@@ -276,6 +284,16 @@ const stamp = (id: string, o: { x: number; y: number }): Placement => ({
 /** Overcast, the field boss, asleep at the top of the storm rim by day (`regions/crown/roamers`). */
 export const OVERCAST_REST: TilePoint = { x: 56, y: 33 };
 
+/** Where the working day finds each hermit (their place's slot; a test holds the two together). */
+const PEOPLE_AT: readonly Placement[] = [
+  { kind: 'npc.maud', x: 231, y: 270 }, // leaning_wall.wall
+  { kind: 'npc.aldous', x: 16, y: 211 }, // west_gate.post
+  { kind: 'npc.hester', x: 263, y: 178 }, // hesters_stone.garden
+  { kind: 'npc.ambrose', x: 340, y: 268 }, // woodwards_lodge.stacks
+  { kind: 'npc.winifred', x: 62, y: 226 }, // first_camp.fire
+  { kind: 'npc.roswell', x: 58, y: 79 }, // lightning_house.pens
+];
+
 const placements: Placement[] = [
   // The ways to the other regions.
   ...crossingsIn('crown'),
@@ -316,6 +334,25 @@ const placements: Placement[] = [
   { kind: 'spawner.overcast', ...OVERCAST_REST },
   // Gathering and fishing.
   ...CROWN_CLUSTERS,
+  // Its hermits, and the two pieces of ground that are only theirs.
+  ...PEOPLE_AT,
+  stamp('cr_maud_yard', AT.leaningWall),
+  stamp('cr_nursery', AT.nursery),
+  // Its places of interest.
+  ...CROWN_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
+  // The places its requests, quest lines and hidden quests send people to.
+  ...[...CR_REQUEST_SITES, ...CR_SINGULAR_SITES].map((v) => ({ ...v })),
+  // Its secrets in the open: a chest each, and what wakes it.
+  stamp('cr_poi_cook_yard', CR_COOK_YARD_AT),
+  ...CR_PUZZLE_SITES.map((v) => ({ ...v })),
+  ...CR_REGION_SECRETS.flatMap((s) => [
+    { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
+    ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
+  ]),
+  // Story slots: empty markers (their content arrives in M10).
+  ...CR_FRAGMENT_SLOTS.flatMap((f) =>
+    f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
+  ),
 ];
 
 /** The mask cells a stamp or a road stands on, with a few tiles to spare. */
@@ -438,7 +475,7 @@ export const CROWN: RegionSpec = {
   arrivals: Object.entries(CROWN_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['crown'] ?? [],
-  secrets: [],
-  pois: [],
+  secrets: CR_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  pois: CROWN_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   pendingDiscoverables: CROWN_PENDING_DISCOVERABLES,
 };

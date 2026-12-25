@@ -3,6 +3,7 @@ import { DRIFT_STONES } from '../../content/world/drift';
 import { roomAt } from '../../content/world/rooms';
 import { TILESET } from '../../content/world/tileset';
 import { arriveAt } from '../doorstep';
+import { countItem } from '../items';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
@@ -114,9 +115,13 @@ function land(state: SimState, who: EntityId, p: { x: number; y: number }): void
   const pools = getComp(state.entities, who, 'pools');
   if (pools) {
     const soft = modAdd(activeMods(state, who), 'fallProof') > 0;
+    const worn = Object.values(getComp(state.entities, who, 'inventory')?.equipment ?? {});
+    const pct = worn.some((s) => s?.item === D.shoes.item)
+      ? (D.fallPct * D.shoes.pct) / 100
+      : D.fallPct;
     const amount = soft
       ? 0
-      : Math.max(0, Math.min(pools.hp - 1, Math.ceil((pools.hpMax * D.fallPct) / 100)));
+      : Math.max(0, Math.min(pools.hp - 1, Math.ceil((pools.hpMax * pct) / 100)));
     pools.hp -= amount;
     emit(state.events, { type: 'fell', who, amount });
   }
@@ -202,6 +207,8 @@ function strike(state: SimState): void {
     const p = getComp(state.entities, who, 'pos');
     const pools = getComp(state.entities, who, 'pools');
     if (!p || !pools || Math.hypot(p.x / SUBPX - b.x, p.y / SUBPX - b.y) > S.radius) continue;
+    const inv = getComp(state.entities, who, 'inventory');
+    if (inv && countItem(inv, S.jar) > 0) continue;
     drain(state, who, Math.ceil((pools.hpMax * S.hurtPct) / 100), -1, 'hazard');
     applyStatus(state, who, 'dazed', who, { ticks: S.dazeTicks });
   }

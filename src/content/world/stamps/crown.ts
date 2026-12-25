@@ -12,7 +12,7 @@ import { each } from './ironvale';
  */
 
 /** A tall picture on its foot tile, with something solid under the rest of its foot. */
-function wide(
+export function wide(
   b: StampBuilder,
   tile: string,
   x: number,
@@ -29,7 +29,7 @@ function wide(
 }
 
 /** A rounded patch of ground with a slightly ragged edge. */
-function patch(
+export function patch(
   b: StampBuilder,
   cx: number,
   cy: number,
@@ -99,6 +99,8 @@ function westGate(): StampV2 {
   each(b, 'tile.crown_lamp', [
     [14, 8],
     [14, 16],
+    [20, 8],
+    [20, 16],
   ]);
   b.place('fixture.waystone', WEST_GATE_STONE.x, WEST_GATE_STONE.y);
   b.place('fixture.rest_point', 21, 6);

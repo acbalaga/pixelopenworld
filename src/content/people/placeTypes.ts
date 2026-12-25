@@ -65,7 +65,16 @@ export interface PlaceDef {
     | 'buried_city'
     | 'glass_flats'
     | 'mirror_stair'
-    | 'dunes';
+    | 'dunes'
+    // The Crown (POW-M9-08): the gate, the two camps, and each hermit's own ground.
+    | 'west_gate'
+    | 'first_camp'
+    | 'cold_forge'
+    | 'woodwards_lodge'
+    | 'lightning_house'
+    | 'leaning_wall'
+    | 'hesters_stone'
+    | 'crown_courts';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

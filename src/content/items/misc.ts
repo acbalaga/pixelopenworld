@@ -74,7 +74,24 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.shade_cloth', 'misc', { value: 0, stack: 5 }),
   item('item.survey_peg', 'misc', { value: 0, stack: 4 }),
   item('item.old_sheet', 'misc', { value: 0, stack: 1 }),
+  // The Crown (POW-M9-08): what its requests and quest lines hand over.
+  item('item.paper_kite', 'misc', { value: 0, stack: 3 }),
+  item('item.crown_sapling', 'misc', { value: 0, stack: 5 }),
+  item('item.guide_rope', 'misc', { value: 0, stack: 5 }),
+  item('item.camp_kettle', 'misc', { value: 0, stack: 1 }),
+  item('item.late_letter', 'misc', { value: 0, stack: 3 }),
+  item('item.last_letter', 'misc', { value: 0, stack: 1 }),
   // Its hidden quests' rewards. None can be sold or made.
+  item('item.dancing_shoes', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
+  item('item.weather_jar', 'misc', { value: 0, stack: 1 }),
+  item('item.glass_bell', 'misc', { value: 0, stack: 1 }),
+  // The Glass Desert's hidden quests' rewards. None can be sold or made.
   item('item.camel_bell', 'misc', { value: 0, stack: 1 }),
   item('item.mirage_bead', 'misc', { value: 0, stack: 1 }),
   item('item.paper_parasol', 'misc', {

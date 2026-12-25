@@ -36,6 +36,7 @@ import { crownCreatureSprites } from './gen/creaturesCrown';
 import { crownNodeSprites } from './gen/nodesCrown';
 import { CROWN_ICONS } from './gen/itemsCrown';
 import { crownSprites } from './gen/crown';
+import { crownPlaceSprites } from './gen/crownPlaces';
 import { sunkenMireCreatureSprites } from './gen/creaturesSunkenMire';
 import { sunkenMireNodeSprites } from './gen/nodesSunkenMire';
 import { dungeonPropSprites } from './gen/dungeon/props';
@@ -85,6 +86,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...glassDesertCreatureSprites(),
   ...glassDesertNodeSprites(),
   ...crownSprites(),
+  ...crownPlaceSprites(),
   ...dungeonTileSprites(),
   ...dungeonPropSprites(),
   ...boatSprites(),

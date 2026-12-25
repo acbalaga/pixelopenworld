@@ -2,6 +2,7 @@ import { FARMING } from '../balance/farming';
 import { HUSBANDRY } from '../balance/husbandry';
 import { TAMING } from '../balance/taming';
 import { authoredTrialDefs } from './dawnmeadowTrials';
+import { crownTrialDefs } from './crownTrials';
 import { glassDesertTrialDefs } from './glassDesertTrials';
 import { frostspineTrialDefs } from './frostspineTrials';
 import { ironvaleTrialDefs } from './ironvaleTrials';
@@ -204,7 +205,13 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         // A finished song pays, and the first of each song a lump.
         sources: [{ on: 'perform', base: 12, firstTime: 80, scaled: false }],
       },
-      { id: 'skill.leadership', name: 'Leadership', family: 'social', sources: [] },
+      {
+        id: 'skill.leadership',
+        name: 'Leadership',
+        family: 'social',
+        // Each creature brought down with a party at your side, and the first of each kind a lump.
+        sources: [{ on: 'lead', base: 60, firstTime: 100 }],
+      },
       {
         id: 'skill.taming',
         name: 'Taming',
@@ -284,14 +291,10 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
 );
 
 /**
- * Skills with no XP source yet. The six late skills wait for their milestone. The rest wait for
- * the M3 ticket that adds their system, and that ticket removes them from this list. Never wire
- * XP to a skill listed here. A test checks that every skill not listed earns XP.
+ * Skills with no XP source yet. Leadership was the last (POW-M9-08), so the list is empty until a
+ * new skill waits for its system. Never wire XP to a skill listed here. A test checks that every skill not listed earns XP.
  */
-export const PENDING_SKILLS: string[] = [
-  // Late skills, M4 to M6.
-  'skill.leadership',
-];
+export const PENDING_SKILLS: string[] = [];
 
 /**
  * Trials (design/03). Six rank 15 Trials are authored on the slice map. The rest of rank 15 and
@@ -391,6 +394,8 @@ Object.assign(TRIALS, sunkenMireTrialDefs());
 Object.assign(TRIALS, frostspineTrialDefs());
 // The Glass Desert's (POW-M9-07 part B).
 Object.assign(TRIALS, glassDesertTrialDefs());
+// The Crown's: rank 75 for the last six skills (POW-M9-08).
+Object.assign(TRIALS, crownTrialDefs());
 
 /** Adds or replaces a skill. For content that loads later, and for tests. */
 export function registerSkill(def: SkillDef): void {
@@ -429,6 +434,7 @@ export function trialCount(o: TrialDef['objective']): number {
     case 'feed':
     case 'duel':
     case 'sledRun':
+    case 'lead':
       return o.count;
     case 'deliver':
       return o.qty;

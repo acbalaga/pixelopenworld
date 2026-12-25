@@ -47,6 +47,39 @@ const CROWN: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'The Ambassador',
     'A koi as long as you are, with a scrap of ribbon still tied round its tail. It arrived as a gift and outlived everybody it was meant for.',
   ],
+  'item.paper_kite': [
+    'Paper Kite',
+    'Made from the good paper. There is part of a letter on the back, about a hat.',
+  ],
+  'item.crown_sapling': [
+    'Crownwood Sapling',
+    'A gold leaf, a green leaf, and a stick with a great deal of confidence.',
+  ],
+  'item.guide_rope': [
+    'Guide Rope',
+    'One length, with a red thread in it, so that you can see it in cloud.',
+  ],
+  'item.camp_kettle': [
+    'Camp Kettle',
+    'Dented on one side, where it once saved somebody. It still pours.',
+  ],
+  'item.late_letter': [
+    'Late Letter',
+    'Eight years late. The ink has run a little, and the name on the front has not.',
+  ],
+  'item.last_letter': ['Last Letter', 'To whoever is counting. There is sawdust in the fold.'],
+  'item.dancing_shoes': [
+    'Dancing Shoes',
+    'They know the steps. If you come down off a stone in them, you come down in time.',
+  ],
+  'item.weather_jar': [
+    'Jar of Small Weather',
+    'A cloud lives in it. In a storm it sits up, and any lightning meant for you goes to it instead.',
+  ],
+  'item.glass_bell': [
+    'Glass Clapper',
+    'From a bell that made no sound for longer than anybody has been listening.',
+  ],
 };
 
 export const ITEM_CROWN_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(

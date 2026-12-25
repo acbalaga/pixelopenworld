@@ -26,6 +26,9 @@ import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
 import { GD_REQUEST_FIXTURES } from '../pois/glassDesertRequestSites';
 import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
 import { GD_SINGULAR_FIXTURES } from '../pois/glassDesertSingularSites';
+import { CR_REQUEST_FIXTURES } from '../pois/crownRequestSites';
+import { CR_SECRET_FIXTURES } from '../pois/crownSecrets';
+import { CR_SINGULAR_FIXTURES } from '../pois/crownSingularSites';
 import { FS_REQUEST_FIXTURES } from '../pois/frostspineRequestSites';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { FS_SINGULAR_FIXTURES } from '../pois/frostspineSingularSites';
@@ -303,9 +306,9 @@ export interface FixtureDef {
   /**
    * There only for an avatar whose journal holds `from` and does not yet hold `until` (POW-M9-05
    * part B, a snowman that is somewhere else each morning), or once that avatar's `request` is done
-   * (POW-M9-07 part B, a well they dug). It blocks nothing.
+   * (POW-M9-07 part B, a well they dug), or only until it is (`undone`, POW-M9-08). It blocks nothing.
    */
-  present?: { from?: string; until?: string } | { request: string };
+  present?: { from?: string; until?: string } | { request: string } | { undone: string };
   /** Site: takes these things, all at once, and sets the flag (the Cold Forge, POW-M9-08). */
   offering?: { flag: string; items: readonly { item: string; qty: number }[] };
   /** Site: what using it turns (POW-M9-08, `sim/crownWays`). */
@@ -1232,6 +1235,9 @@ const table: Record<string, FixtureDef> = Object.fromEntries(
     ...GD_REQUEST_FIXTURES,
     ...GD_SINGULAR_FIXTURES,
     ...GD_SECRET_FIXTURES,
+    ...CR_REQUEST_FIXTURES,
+    ...CR_SINGULAR_FIXTURES,
+    ...CR_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
     ...BUILT_DUNGEONS.flatMap(ofDungeon),

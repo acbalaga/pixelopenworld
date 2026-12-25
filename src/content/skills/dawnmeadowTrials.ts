@@ -378,6 +378,17 @@ export const AUTHORED_TRIALS: readonly AuthoredTrial[] = [
     button: 'The running test.',
     estMinutes: 3,
   },
+  // Leadership's first test (POW-M9-08): it earns from fights won with a party.
+  {
+    skill: 'skill.leadership',
+    giver: 'npc.reeve',
+    objective: { kind: 'lead', count: 3 },
+    intro:
+      'People will follow anyone once. Get a party together from the board, win three fights with them at your side, and see whether they are still there after the third. That is the part I want to know about.',
+    hint: 'Edda, the reeve, wants three fights won with a party at your side.',
+    button: 'The leading test.',
+    estMinutes: 8,
+  },
 ];
 
 const skillName = (skill: string): string => skill.replace(/^skill\./, '');

@@ -297,4 +297,91 @@ export const CROWN_ICONS: readonly SpriteDef[] = [
     im.rect(9, 0, 10, 3, LEAF[1]);
     im.set(9, 0, 3);
   }),
+  // What its requests hand over, and its hidden quests' rewards.
+  icon('paper_kite', (im) => {
+    for (let k = 0; k < 5; k++) im.rect(6 - k, k, 6 + k, k, FIRE[2]);
+    for (let k = 0; k < 4; k++) im.rect(3 + k, 5 + k, 9 - k, 5 + k, FIRE[1]);
+    line(im, 6, 0, 6, 8, CREAM[3]);
+    line(im, 2, 4, 10, 4, CREAM[3]);
+    at(im, WATER[2], [
+      [5, 9],
+      [4, 10],
+      [5, 11],
+    ]);
+  }),
+  icon('crown_sapling', (im) => {
+    im.rect(3, 8, 8, 11, FIRE[1]);
+    im.rect(2, 7, 9, 8, FIRE[2]);
+    im.rect(5, 3, 6, 7, CREAM[3]);
+    im.rect(2, 2, 4, 4, GOLD[2]);
+    im.rect(7, 1, 9, 3, GOLD[3]);
+    im.rect(5, 0, 6, 1, GOLD[2]);
+  }),
+  icon('guide_rope', (im) => {
+    im.rect(1, 2, 10, 9, CREAM[2]);
+    im.rect(3, 4, 8, 7, 0);
+    for (let x = 1; x < 11; x += 2) {
+      im.set(x, 2, CREAM[3]);
+      im.set(x, 9, CREAM[1]);
+    }
+    im.rect(8, 9, 10, 11, CREAM[1]);
+    im.rect(5, 1, 6, 10, FIRE[2]);
+  }),
+  icon('camp_kettle', (im) => {
+    im.rect(2, 5, 9, 10, METAL[1]);
+    im.rect(2, 5, 3, 10, METAL[2]);
+    im.rect(3, 4, 8, 4, METAL[2]);
+    im.rect(5, 3, 6, 3, METAL[3]);
+    line(im, 2, 3, 5, 0, METAL[0]);
+    line(im, 6, 0, 9, 3, METAL[0]);
+    im.rect(10, 5, 11, 6, METAL[1]);
+  }),
+  icon('late_letter', (im) => {
+    im.rect(0, 3, 11, 10, CREAM[3]);
+    line(im, 0, 3, 5, 7, CREAM[1]);
+    line(im, 11, 3, 6, 7, CREAM[1]);
+    im.rect(5, 6, 6, 7, FIRE[1]);
+    im.rect(0, 10, 11, 10, CREAM[1]);
+  }),
+  icon('last_letter', (im) => {
+    im.rect(1, 1, 10, 11, CREAM[3]);
+    im.rect(1, 4, 10, 4, CREAM[1]);
+    im.rect(1, 8, 10, 8, CREAM[1]);
+    im.rect(3, 6, 8, 6, WOOD[1]);
+    line(im, 8, 9, 10, 11, GOLD[2]);
+    im.set(9, 9, GOLD[3]);
+  }),
+  icon('dancing_shoes', (im) => {
+    im.rect(0, 6, 5, 8, ROSE[2]);
+    im.rect(0, 5, 2, 6, ROSE[2]);
+    im.rect(0, 9, 1, 10, ROSE[1]);
+    im.rect(3, 9, 5, 9, ROSE[1]);
+    im.rect(6, 3, 11, 5, ROSE[3]);
+    im.rect(6, 2, 8, 3, ROSE[3]);
+    im.rect(6, 6, 7, 7, ROSE[2]);
+    im.rect(9, 6, 11, 6, ROSE[2]);
+    im.set(4, 6, GOLD[3]);
+    im.set(10, 3, GOLD[3]);
+  }),
+  icon('weather_jar', (im) => {
+    im.rect(3, 0, 8, 1, WOOD[2]);
+    im.rect(2, 2, 9, 11, WATER[3]);
+    im.rect(2, 2, 2, 11, 3);
+    im.rect(3, 4, 8, 6, 3);
+    im.rect(4, 3, 6, 3, 3);
+    im.rect(3, 6, 8, 6, STONE[3]);
+    at(im, WATER[1], [
+      [4, 8],
+      [6, 9],
+      [8, 8],
+    ]);
+  }),
+  icon('glass_bell', (im) => {
+    im.rect(5, 0, 6, 1, GOLD[2]);
+    im.rect(3, 2, 8, 8, WATER[3]);
+    im.rect(3, 2, 4, 7, 3);
+    im.rect(8, 3, 8, 8, WATER[2]);
+    im.rect(2, 9, 9, 9, WATER[2]);
+    im.rect(5, 10, 6, 11, GOLD[3]);
+  }),
 ];

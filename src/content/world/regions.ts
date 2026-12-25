@@ -8,6 +8,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { CR_SECRET_FIXTURES } from '../pois/crownSecrets';
 import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
@@ -398,7 +399,8 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      chests: [],
+      // The secrets in the open.
+      chests: CR_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
     },
   },
 ];

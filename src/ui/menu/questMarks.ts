@@ -513,6 +513,8 @@ export function stepGoal(
       const g = nearest(ctx, [r.station], from);
       return at(g ? { placeId: `at.${r.station}`, name: S.askThere, x: g.x, y: g.y } : null);
     }
+    case 'lead':
+      return foeGoal(ctx, from, undefined);
     case 'sell':
       return shopGoal(state, ctx, from);
     case 'harvest':

@@ -761,6 +761,19 @@ export const TILESET: readonly string[] = [
   'tile.anvil_cold',
   'tile.crownwood_0_canopy',
   'tile.crownwood_1_canopy',
+  'tile.fallen_carriage',
+  'tile.sky_barge',
+  'tile.dropped_bell',
+  'tile.sky_hut_0',
+  'tile.sky_hut_1',
+  'tile.sky_hut_2',
+  'tile.stair_to_nowhere',
+  'tile.fountain_up',
+  'tile.gilt_kennel',
+  'tile.weather_vane',
+  'tile.lone_doorway',
+  'tile.floating_pebble',
+  'tile.cloud_easel',
 ];
 
 /**
