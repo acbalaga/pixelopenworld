@@ -110,7 +110,7 @@ The sled is on the tier 6 gear list. Climbing also gives Ironvale's gorge bridge
 - **Deep snow** slows a walk by a fifth. A Woolback, or any mount, minds neither.
 - **Blizzards** come on three snow days in five, blow for five in-game minutes, and the bell rings two before.
 - **Underwhite** lies in avalanche valley by day, not the snowfields: the sled runs left it no room there. After dark it hunts down the valley to the pasture's edge.
-- **Ways in:** the ice chimney asks for Athletics 40 and no pick. The deep rail line starts behind an old points lever by the surveyor's arrow in Number Nine.
+- **Ways in:** the ice chimney asks for nothing since POW-M8-36: anyone can walk up it. The deep rail line starts behind an old points lever by the surveyor's arrow in Number Nine.
 - **Ironvale's gorge bridge** has its second way over: two ledges in the cut rock (Athletics 30).
 - **Meltwater:** a stream runs from under the glacier through the pines and holds four of the nine fish.
 - **Shut until POW-M9-05:** the four dungeons' fronts, the pass gate, and every door in the settlements.
@@ -143,7 +143,7 @@ No wake points. New characters wake only in Dawnmeadow.
 | #   | Arrival         | Chunk | Comes from                                           | On the way to Highhearth                |
 | --- | --------------- | ----- | ---------------------------------------------------- | --------------------------------------- |
 | A1  | Highgate yard   | 5,11  | The Highgate, after the Gatekeeper                   | The first brazier, Woolbacks, Base Camp |
-| A2  | Ice chimney top | 7,11  | Ironvale's ice chimney (Athletics 40, climbing pick) | The pasture, a warm hut                 |
+| A2  | Ice chimney top | 7,11  | Ironvale's ice chimney, open to everyone (POW-M8-36) | The pasture, a warm hut                 |
 | A3  | Deep rail mouth | 2,11  | Number Nine's lowest line (Delving 30)               | Snowline's tents                        |
 
 The storm hut's key opens the ice chimney's last rest point, the second of its two, as the approved Ironvale plan has it. The end of M8 builds that part.

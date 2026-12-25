@@ -4,8 +4,8 @@
  * stands at the matching arrival point. Every crossing has one back, a few tiles from where its
  * partner lands, so arriving never steps straight back out.
  *
- * A crossing that is still closed (the Wyrmstair's top before Old Coil falls) stays shut and quiet:
- * the yard's own walls and gates say why, as they did before the regions joined.
+ * No crossing is ever shut (POW-M8-36, owner 2026-12-25): whoever stands at one goes on. What guards
+ * a way is on the land before it, so nobody arrives somewhere they can't walk back from.
  */
 import type { FixtureDef } from './fixtures';
 
@@ -18,8 +18,6 @@ export interface Crossing {
   y: number;
   /** Where it leads: a region and the tile the avatar arrives on. */
   to: { region: string; x: number; y: number };
-  /** Shut until the journal holds this flag. */
-  flagGate?: string;
 }
 
 /** A pair of crossings: `a` leads to `b`'s landing, `b` back to `a`'s. */
@@ -27,9 +25,7 @@ function pair(
   id: string,
   a: { region: string; x: number; y: number; land: { x: number; y: number } },
   b: { region: string; x: number; y: number; land: { x: number; y: number } },
-  flagGate?: string,
 ): Crossing[] {
-  const gate = flagGate ? { flagGate } : {};
   return [
     {
       kind: `fixture.cross_${id}_${a.region}`,
@@ -37,7 +33,6 @@ function pair(
       x: a.x,
       y: a.y,
       to: { region: b.region, ...b.land },
-      ...gate,
     },
     {
       kind: `fixture.cross_${id}_${b.region}`,
@@ -100,12 +95,12 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'dawnmeadow', x: 50, y: 100, land: { x: 50, y: 102 } },
     { region: 'whisperwood', x: 349, y: 112, land: { x: 346, y: 112 } },
   ),
-  // The Wyrmstair's top: the landing yard past it opens when Old Coil falls. Ironvale's A1.
+  // The Wyrmstair's top, and Ironvale's A1. From Saltreach the yard before it opens when Old Coil
+  // falls. Whoever comes down from Ironvale before that can only go back up.
   ...pair(
     'wyrmstair',
     { region: 'saltreach', x: 210, y: 4, land: { x: 210, y: 7 } },
     { region: 'ironvale', x: 208, y: 371, land: { x: 208, y: 368 } },
-    'cleared:boss.old_coil',
   ),
   // The goat path's top and Ironvale's A2, the goat path's cairn.
   ...pair(
@@ -138,7 +133,7 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'ironvale', x: 175, y: 2, land: { x: 175, y: 6 } },
     { region: 'frostspine', x: 175, y: 383, land: { x: 175, y: 379 } },
   ),
-  // The last pitch of Ironvale's ice chimney, and A2, the hole it comes out by.
+  // The top of Ironvale's ice chimney, open to everyone (POW-M8-36), and A2, the hole it comes out by.
   ...pair(
     'ice_chimney',
     { region: 'ironvale', x: 185, y: 9, land: { x: 187, y: 13 } },
@@ -151,7 +146,6 @@ export const crossingFixture = (c: Crossing): FixtureDef => ({
   kind: c.kind,
   type: 'portal',
   cross: { ...c.to },
-  ...(c.flagGate ? { flagGate: c.flagGate } : {}),
 });
 
 /** The crossings that stand in a region, as placements. */
