@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   DAWNMEADOW_PACK,
+  DESERT_PACK,
   FROST_PACK,
   IRONVALE_PACK,
   MIRE_PACK,
@@ -24,7 +25,7 @@ import { standPx } from '../../src/sim/travelers/entities';
 import { campKept, homeRegion, regionOn } from '../../src/sim/travelers/regions';
 
 /**
- * The crowd across six regions (POW-M8-10 part B, POW-M9-03 part B, POW-M9-05 part B). Travelers live in their home regions, a few
+ * The crowd across seven regions (POW-M8-10 part B, POW-M9-03 part B, POW-M9-05 part B, POW-M9-07 part B). Travelers live in their home regions, a few
  * travel, and the crowd of a region the player is not in runs from the region index alone: with only
  * the player's region's pack registered, any reach into another region's pack throws.
  */
@@ -37,6 +38,7 @@ const PACKS: Readonly<Record<string, RegionPack>> = {
   ironvale: IRONVALE_PACK,
   sunken_mire: MIRE_PACK,
   frostspine: FROST_PACK,
+  glass_desert: DESERT_PACK,
 };
 const REGIONS = Object.keys(PACKS);
 
@@ -74,7 +76,7 @@ function evening(s: SimState, minutes: number): Map<string, number> {
   return new Map([...seen].map(([r, slots]) => [r, slots.size]));
 }
 
-describe('the crowd across six regions', () => {
+describe('the crowd across seven regions', () => {
   afterEach(() => {
     resetRegistry();
     registerBootPacks();
@@ -140,6 +142,7 @@ describe('the crowd across six regions', () => {
       ['ironvale', 'Marrow'],
       ['sunken_mire', 'quietcat'],
       ['frostspine', 'NoScopeNed'],
+      ['glass_desert', 'ByTheBook'],
     ] as const) {
       const s = alone(region, 5, 0);
       const crowd = crowdOf(s);

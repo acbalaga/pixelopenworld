@@ -25,7 +25,7 @@ import { DESERT_ROAMER_SPAWNERS, DESERT_ROAMERS } from './roamers';
 /**
  * What the region's creatures take from a hand. Manyfold, out on the glass after dark, lets a Taming 60
  * hand with a bowl of water calm it until it is folded up again at dawn (regions/07). A camel takes hay
- * or dates from anyone.
+ * or dates from anyone, and a fennec takes anything sweet.
  */
 const FEEDS = {
   'creature.manyfold': {
@@ -35,6 +35,7 @@ const FEEDS = {
     calmUntilMinute: 4,
   },
   'creature.saltback_camel': { items: ['item.hay', 'item.dune_date'] },
+  'creature.fennec': { items: ['item.dune_date', 'item.cactus_fig', 'item.flatbread'] },
 } as const;
 
 export const PACK: RegionPack = {

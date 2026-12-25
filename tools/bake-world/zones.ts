@@ -1,3 +1,4 @@
+import { inMirage } from '../../src/content/world/camps';
 import { SPAWNS } from '../../src/content/balance/world';
 import { NODES } from '../../src/content/items/recipes';
 import { STATIONS } from '../../src/content/items/stations';
@@ -316,7 +317,8 @@ export function creatureGrounds(spec: RegionSpec, g: Grid): Record<string, strin
   const floor = (spec.surfaceRows ?? SURFACE_ROWS) * CHUNK_TILES;
   const out = new Map<string, Set<string>>();
   for (const o of g.objects) {
-    if (o.y >= floor) continue;
+    // The caravan city stands on ground of its own under the land, and the map shows it at its gate.
+    if (o.y >= floor && !inMirage(spec.id, o.x, o.y)) continue;
     // Gathering nodes and crafting stations too (POW-M8-31), one of a kind for each cluster.
     // A camp pot is placed by its picture.
     const kind = o.kind === 'prop.camp_pot' ? 'camp_pot' : o.kind;

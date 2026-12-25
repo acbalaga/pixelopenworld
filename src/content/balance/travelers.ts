@@ -1116,9 +1116,10 @@ export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
  * 18 when Frostspine's moved out, and the square held 13. With it there are about 23 online and
  * 18 in the square, and no other region goes more than one evening in forty without anyone.
  * `tests/sim/crowdRegions.test.ts` checks the evenings, so the Glass Desert and the Crown will show
- * there when their Travelers move, and raise this number then.
+ * there when their Travelers move, and raise this number then. It was 0.25 until the Glass Desert's
+ * moved out (POW-M9-07 part B), which left 21.6 online.
  */
-export const TOWN_VISIT = 0.25;
+export const TOWN_VISIT = 0.28;
 
 /** Travelers as entities near the player (POW-M5-04). Speeds are sub-pixels per tick unless noted. */
 export const ENTITY = {

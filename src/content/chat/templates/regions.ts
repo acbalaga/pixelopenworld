@@ -269,11 +269,11 @@ export const SAND: readonly ChatTemplate[] = [
     'silk helps, a shade cloak helps more, and it is all easier after dark',
   ]),
   T('sand.town.n01', 'question', 'state.sand', [
-    'does anyone know which well Mirage is at today?',
+    'does anyone know which well the caravan is at today?',
     'the town was HERE yesterday. there was a town',
   ]),
   T('sand.town.n02', 'answer', 'state.sand', [
-    'look for the smoke, Mirage is always under it',
+    'look for the smoke, the caravan is always under it',
     'it moves every few days. the map shows you where it is now',
   ]),
   T('sand.storm.n01', 'event', 'state.sand', [
