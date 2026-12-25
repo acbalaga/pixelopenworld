@@ -511,10 +511,9 @@ function iceChimney(): StampV2 {
       else if ((x + y) % 5 === 0) b.detail(x, y, 'tile.snow_patch_0');
   // The hatch at the top: the engineers' room's way in (the Highgate's `hg_hatch`), open since B2b.
   b.ground(left(3) + 1, 2, Terrain.Slate).clear(left(3) + 1, 2);
-  // West of it the chimney goes on up: a last pitch only a good climber takes, which comes out on
-  // Frostspine's pasture (POW-M9-04, `crossings`).
+  // West of it the chimney goes on up and comes out on Frostspine's pasture, for anyone who walks it
+  // (POW-M8-36, `crossings`).
   for (const x of [left(3) - 2, left(3) - 1]) b.ground(x, 3, Terrain.Slate).clear(x, 3);
-  b.place('fixture.ice_pitch', left(3) - 1, 3);
   // The last rest point, higher up, keeps its gear locked until the storm hut's key is found.
   ICE_CHIMNEY_REST.forEach(([x, y], i) =>
     b.place(

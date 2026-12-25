@@ -231,8 +231,7 @@ export interface FixtureDef {
   to?: string;
   /**
    * Portal: a crossing into another region (POW-M8-10 part A) instead of a fixture in this one. The
-   * avatar arrives on tile `x`, `y` of `region`. With `flagGate` it is shut until the journal
-   * holds that flag, and stays a wall with its own line.
+   * avatar arrives on tile `x`, `y` of `region`. It is never shut (POW-M8-36).
    */
   cross?: { region: string; x: number; y: number };
   /** Portal or arrival: where the avatar stands on arrival, px from the fixture's feet. */
@@ -1047,14 +1046,6 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.block',
     size: 12,
     climb: { skill: 'skill.athletics', points: 30, stamina: 30, mount: true },
-  },
-  // The ice chimney's last pitch, up to Frostspine (POW-M9-04): Athletics 40.
-  {
-    kind: 'fixture.ice_pitch',
-    type: 'ledge',
-    sprite: 'prop.block',
-    size: 14,
-    climb: { skill: 'skill.athletics', points: 40, stamina: 30 },
   },
   { kind: 'fixture.rest_point', type: 'rest', sprite: 'prop.bedroll', size: 12 },
   // What keeps the cold off in Frostspine (POW-M9-04): the fires are tiles, and these stand on them.

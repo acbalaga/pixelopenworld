@@ -983,3 +983,24 @@ Out of scope: Saltreach, Ironvale, Frostspine and the Sunken Mire; the borders o
 Save: no change of shape. Fitted on load by `fitLand` in `src/sim/world/landRepair.ts`.
 
 Acceptance: tests that each old way opens into Whisperwood and back. A test that a save made on every spot that closed loads onto open ground that is not cut off. A check that no placed object, chest or Waystone was lost or cut off. `npm run verify` passes.
+
+### POW-M8-36 Open borders: Frostspine for everyone, and no yard that shuts you in
+
+Size: S Depends: POW-M8-35, POW-M9-05 (owner 2026-12-25 10:55 UTC: "The loading screen is okay as long as we're not restricting the player of wandering around the different maps"; 11:09 UTC on the two borders left: "Build both") Status: READY
+Refs: design/02 (Freedom of route), design/regions/04 section 7, design/regions/06 sections 3, 5 and 7, `src/content/world/crossings.ts`
+
+Goal: a new character can wander into every live region and out again.
+
+Fault found first: every border was open but two. Frostspine asked for the Gatekeeper, Athletics 40 or Delving 30. And the Wyrmstair, walked down from Ironvale before Old Coil fell, ended in a walled yard with its way back shut too: only paid travel by the map led out.
+
+Scope:
+
+- The last pitch of the ice chimney comes out, so the crack beside the Highgate is a plain walk up to Frostspine's pasture.
+- No crossing is ever shut. The Wyrmstair's top leads back up to Ironvale. Old Coil still guards the yard's gates from Saltreach's side.
+- The Gatekeeper, the deep rail line's Delving 30 and the goat path's ledges stay as they are.
+
+Out of scope: any road or sign in Ironvale, creature strength, the Glass Desert and the Crown (their plans follow the same rule).
+
+Save: none. A saved ice pitch is taken away on load, as any piece no build knows.
+
+Acceptance: a test that a new character reaches every region with no door, climb, boss or skill, and gets home again from wherever any crossing lands. A walk down the Wyrmstair before Old Coil and back up. `npm run verify` passes.
