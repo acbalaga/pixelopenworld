@@ -53,22 +53,20 @@ function mageDeviations(): Record<string, string> {
   const under =
     'It burrows between strikes, and a bolt cannot reach it underground, as an arrow cannot: about 10 to 13 s against a 4 to 8 s band. A spell rod or a spear punishes the surface window.';
   const stag =
-    'The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows landed in four minutes come to more than its Health. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.';
+    'The simulator has no arena walls: dodging the charges drifts past the leash and the stag heals to full. The blows a mage lands in four minutes come to about its whole Health, no more, and free bolts do not change that. A mage in cloth also falls more often than a fighter in iron. The stag can be calmed without a fight.';
   const on = (build: string, creatures: readonly string[], why: string): [string, string][] =>
     creatures.map((c) => [`${build}|creature.${c}`, why]);
   return Object.fromEntries([
     ...on(
       'ember',
-      ['hollowhorn', 'old_bramblehide', 'greymaw', 'mothwife', 'mother_gloom', 'canopy_talon'],
-      far,
-    ),
-    ...on(
-      'tide',
       ['hollowhorn', 'old_bramblehide', 'greymaw', 'mother_gloom', 'canopy_talon'],
       far,
     ),
-    ...on('ember', ['burrow_mole', 'coral_crawler'], under),
+    ...on('tide', ['old_bramblehide', 'greymaw', 'mother_gloom'], far),
+    ...on('ember', ['burrow_mole', 'rootling', 'coral_crawler'], under),
     ...on('tide', ['burrow_mole', 'coral_crawler'], under),
+    // Ember won one run in twenty while bolts were free (POW-M9-19), and lands as much without that.
+    ...on('ember', ['veiled_stag'], stag),
     ...on('tide', ['veiled_stag'], stag),
     ...on('stone', ['veiled_stag'], stag),
     [

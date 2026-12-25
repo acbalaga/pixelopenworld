@@ -1,6 +1,6 @@
 import { isAboard } from '../boatMoor';
 import { isRiding } from '../railRide';
-import { strikesFar } from '../combat/magic';
+import { blowSchool, strikesFar } from '../combat/magic';
 import { COMBAT as C } from '../../content/balance/combat';
 import { ITEMS } from '../../content/items';
 import { EQUIP_SLOTS } from '../../content/items/types';
@@ -179,7 +179,28 @@ function advanceAttack(state: SimState, id: EntityId): void {
       const l = len(f.aim);
       f.dv = { x: Math.round((f.aim.x / l) * per), y: Math.round((f.aim.y / l) * per) };
     }
-    if (f.t === activeFrom && def.projectile) launchProjectile(state, id, def, def.projectile);
+    // A rod's Siphon goes off all around: the ring is drawn whatever it hits.
+    if (
+      f.t === activeFrom &&
+      def.family === 'magic' &&
+      !def.element &&
+      def.shape.kind === 'circle'
+    ) {
+      const me = centerPx(state, id);
+      if (me)
+        emit(state.events, {
+          type: 'magicBurst',
+          who: id,
+          x: me.x,
+          y: me.y,
+          radius: def.shape.radius,
+          school: blowSchool(state, id),
+        });
+    }
+    // A stream of bolts is spread evenly over the active frames (Quickfire).
+    const every = def.projectile ? def.active / (def.hits ?? 1) : 0;
+    if (def.projectile && Number.isInteger((f.t - activeFrom) / every))
+      launchProjectile(state, id, def, def.projectile);
     // A heavy weapon's swing breaks heavy walls at the end of its reach.
     if (f.t === activeFrom && f.team === 0 && def.shape.kind !== 'circle') {
       const wf = WEAPONS[getComp(state.entities, id, 'combatant')?.weapon ?? '']?.family;

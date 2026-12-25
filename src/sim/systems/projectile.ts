@@ -4,15 +4,16 @@ import { elementHitsWorld } from '../elements';
 import { hitFixtures } from './dungeon';
 import { len } from '../combat/geometry';
 import { gatehouseAt } from '../combat/masteryMarks';
-import { blowSchool, magicRank, rankFor, spellPower } from '../combat/magic';
+import { blowSchool, magicRank, payBolt, rankFor, spellPower } from '../combat/magic';
 import { chargePct } from '../combat/properties';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { takeArrows, tierDamagePct } from '../quiver';
-import type { SimState } from '../state';
+import type { Projectile, SimState } from '../state';
 import { FIXTURES } from '../../content/world/fixtures';
 import { hasStatus } from '../mods';
+import { MAGIC } from '../../content/balance/magic';
 
 /** Bolt radius in px: how close to a body center counts as a hit. */
 const HIT_RADIUS = 6;
@@ -43,7 +44,10 @@ export function launchProjectile(
   // A wand's or staff's own bolt is of its holder's strongest school, and carries no element.
   const plain = def.family === 'magic' && proj.element === 'magic';
   const element = plain ? blowSchool(state, owner) : proj.element;
-  const power = def.family === 'magic' ? spellPower(state, owner, cb.power) : cb.power;
+  // Its own bolts are paid for in Focus, as arrows are in arrows, and fly dim without it.
+  const dim = def.drawsFocus === true && !payBolt(state, owner);
+  const full = def.family === 'magic' ? spellPower(state, owner, cb.power) : cb.power;
+  const power = dim ? Math.max(1, Math.floor((full * MAGIC.bolt.dimPct) / 100)) : full;
   for (let k = 0; k < n; k++) {
     const turn = n === 1 ? 0 : ((k - (n - 1) / 2) * (def.volley?.spreadDeg ?? 0) * Math.PI) / 180;
     const ax = (f.aim.x * Math.cos(turn) - f.aim.y * Math.sin(turn)) / l;
@@ -65,6 +69,8 @@ export function launchProjectile(
       knock: def.knock,
       element,
       ...(plain ? { plain: true as const } : {}),
+      ...(dim ? { dim: true as const } : {}),
+      ...(proj.burst ? { burst: proj.burst } : {}),
       ...(def.applies ? { applies: true } : {}),
       ...(def.drain ? { drain: def.drain } : {}),
       ...(def.inflict ? { inflict: def.inflict } : {}),
@@ -95,6 +101,42 @@ function blockedByWall(state: SimState, at: { x: number; y: number }, bolt: bool
   return false;
 }
 
+/** An Orb goes off: everything near but the one it struck takes its share. */
+function burst(
+  state: SimState,
+  pr: Projectile,
+  at: { x: number; y: number },
+  struck: EntityId | null,
+): void {
+  const b = pr.burst;
+  if (!b) return;
+  emit(state.events, {
+    type: 'magicBurst',
+    who: pr.owner,
+    x: at.x,
+    y: at.y,
+    radius: b.radius,
+    school: pr.element,
+  });
+  for (const target of foes(state, pr.team)) {
+    const c = centerPx(state, target);
+    if (target === struck || !c) continue;
+    if (len({ x: c.x - at.x, y: c.y - at.y }) > b.radius + radiusOf(state, target)) continue;
+    dealDamage(state, target, {
+      src: pr.owner,
+      from: at,
+      power: pr.power,
+      rank: magicRank(state, pr.owner),
+      mult: Math.floor((pr.mult * b.pct) / 100),
+      stagger: Math.floor((pr.stagger * b.pct) / 100),
+      knock: pr.knock,
+      element: 100,
+      heavy: false,
+      tag: pr.element,
+    });
+  }
+}
+
 /** Moves projectiles, ends them on walls or range, and hits the first foe they reach. */
 export function projectileSystem(state: SimState): void {
   for (const id of query(state.entities, 'projectile', 'pos')) {
@@ -105,13 +147,15 @@ export function projectileSystem(state: SimState): void {
     p.y += pr.vy;
     pr.ttl--;
     const tile = state.world?.solidAt(Math.floor(p.x / SUBPX / 16), Math.floor(p.y / SUBPX / 16));
+    const here = { x: Math.round(p.x / SUBPX), y: Math.round(p.y / SUBPX) };
     if (pr.ttl <= 0 || (tile !== undefined && tile !== 0 && tile !== 3)) {
+      burst(state, pr, here, null);
       destroy(state.entities, id);
       continue;
     }
-    const here = { x: Math.round(p.x / SUBPX), y: Math.round(p.y / SUBPX) };
     // A wall raised by a technique stops bolts.
     if (blockedByWall(state, here, pr.bolt === true)) {
+      burst(state, pr, here, null);
       destroy(state.entities, id);
       continue;
     }
@@ -165,6 +209,7 @@ export function projectileSystem(state: SimState): void {
         ...(pr.drain ? { drain: pr.drain } : {}),
         ...(pr.inflict ? { inflict: pr.inflict } : {}),
       });
+      burst(state, pr, here, target);
       destroy(state.entities, id);
       break;
     }

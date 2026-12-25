@@ -80,6 +80,10 @@ export type SimEvent =
   | { type: 'pathEarned'; who: number; path: string }
   | { type: 'pathWorn'; who: number; path: string; on: boolean }
   /** A thrown flask broke (POW-M9-10A). */
+  /** A wand's or staff's bolt flew weak, for want of Focus (POW-M9-19). */
+  | { type: 'boltDim'; who: number }
+  /** An Orb burst, or a Siphon went off: where, how far, and in which school's color. */
+  | { type: 'magicBurst'; who: number; x: number; y: number; radius: number; school: string }
   | { type: 'bombBroke'; who: number; kind: string; x: number; y: number }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
   /** Frostspine (POW-M9-04): the cold gauge's steps, a hand warmer, a slip off a wall, a sled, the bell. */

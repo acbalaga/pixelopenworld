@@ -197,6 +197,8 @@ export interface ScriptOptions {
    * of the scripted policy, as a player with Assist on and no hand on the controls.
    */
   tactics?: readonly TacticRule[];
+  /** The first button too (POW-M9-19): the weapon's signature move goes whenever it can. */
+  signature?: boolean;
 }
 
 /** A script's outcome: how far it got, and the cost. `ttk` is the seconds of the whole script. */
@@ -316,6 +318,9 @@ export function runScript(o: ScriptOptions): ScriptResult {
   const meleeEngage = Math.min(90, weapon?.reach ?? 20) * 0.85;
   const spellEngage = Math.min(90, Math.min(...spells.map(reachOf), 90) * 0.7);
   const memory = newTacticsMemory(seed);
+  // A weapon's own move is learned by using it, so a build at its par rank has it.
+  if (o.signature && weapon?.signature) learnTechnique(s, me, weapon.signature);
+  const sig = o.signature ? TECHNIQUES[s.entities.comps.fighter[me]!.slots[0] ?? ''] : undefined;
   let ttk: number | null = null;
   let died = false;
   let eaten = 0;
@@ -459,6 +464,16 @@ export function runScript(o: ScriptOptions): ScriptResult {
           aim: toward,
         });
         cd.set(cast, s.tick + (TECHNIQUES[cast]!.cooldown ?? 0));
+      } else if (
+        sig?.cost &&
+        (cd.get(sig.id) ?? 0) <= s.tick &&
+        pools[sig.cost.pool] >= techniqueCost(s, me, sig) &&
+        dist <= Math.max(meleeEngage + 14, spellReach(sig.id))
+      ) {
+        // Techniques that charge (the bow's) are let go at once by a second press of the button.
+        cmds.push({ type: 'technique', slot: 0, phase: 'press', aim: toward });
+        cmds.push({ type: 'technique', slot: 0, phase: 'release', aim: toward });
+        cd.set(sig.id, s.tick + (sig.cooldown ?? 0));
       } else if (dist <= meleeEngage + 14) {
         cmds.push({ type: 'attack' });
       }

@@ -3,6 +3,7 @@ import type { Mod } from '../items/affixes';
 import type { Family } from './attacks';
 import type { StatusId } from './statuses';
 import type { InsightEvent } from '../skills/types';
+import { MAGIC_SIGNATURES } from './magicSignatures';
 import { TECHNIQUES_75 } from './techniques75';
 
 /** Where a technique comes from. */
@@ -79,6 +80,8 @@ export interface TechniqueDef {
   attack?: string;
   requires?: {
     main?: Family;
+    /** This very weapon (`WEAPONS`), where a family's differ (a staff, a wand, a rod). */
+    weapon?: string;
     off?: 'shield' | 'instrument';
     outOfCombat?: true;
     /** Only in a fight (Vanish). */
@@ -754,10 +757,10 @@ function text(short: string): { nameKey: string; descKey: string } {
 }
 
 export const TECHNIQUES: Readonly<Record<string, TechniqueDef>> = Object.fromEntries(
-  LIST.map((t) => [t.id, t]),
+  [...LIST, ...MAGIC_SIGNATURES].map((t) => [t.id, t]),
 );
 
-/** Every technique, in table order. */
+/** Every technique a skill gives, in table order. A magic weapon's signature is only in `TECHNIQUES`. */
 export const TECHNIQUE_LIST: readonly TechniqueDef[] = LIST;
 
 /** True for a technique that is held to aim and released to fire. */

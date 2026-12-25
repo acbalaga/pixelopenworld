@@ -1,5 +1,5 @@
 import { WEAPONS } from '../../content/combat/attacks';
-import { TECHNIQUE_LIST, TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
+import { TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
 import { MASTERY } from '../../content/combat/techniques75';
 import { SKILLS } from '../../content/skills';
 import { getComp, type EntityId } from '../kernel/entities';
@@ -18,6 +18,9 @@ export const learnedFlag = (id: string): string => `learned.${id}`;
  * without its Trial passed.
  */
 export function knows(state: SimState, who: EntityId, t: TechniqueDef): boolean {
+  // A magic weapon's signature comes with the weapon, whatever its holder has learned (POW-M9-19).
+  if (t.requires?.weapon)
+    return getComp(state.entities, who, 'combatant')?.weapon === t.requires.weapon;
   const s = getComp(state.entities, who, 'skills');
   if (!s || !isAwake(s, t.skill) || (s.points[t.skill] ?? 0) < t.band) return false;
   if (t.source === 'trial') return true;
@@ -53,29 +56,12 @@ export function schoolsOf(state: SimState, who: EntityId): string[] {
   );
 }
 
-/**
- * The spell slot 1 holds with a magic weapon in hand: the first spell of the strongest school that
- * is on no other button. Null when every one it knows is slotted already.
- */
-export function firstSpell(state: SimState, who: EntityId): string | null {
-  const f = getComp(state.entities, who, 'fighter');
-  for (const skill of schoolsOf(state, who)) {
-    const t = TECHNIQUE_LIST.find((x) => x.skill === skill && x.band === 0 && x.kind === 'active');
-    if (t && knows(state, who, t) && !f?.slots.some((s, i) => i > 0 && s === t.id)) return t.id;
-  }
-  return null;
-}
-
-/**
- * Slot 1 holds the technique of the weapon held, but only once it is known. A wand, staff or rod has
- * none of its own: it holds a spell of its holder's (`firstSpell`, POW-M9-18).
- */
+/** Slot 1 holds the technique of the weapon held, but only once it is known. */
 export function syncSignature(state: SimState, who: EntityId): void {
   const f = getComp(state.entities, who, 'fighter');
   const cb = getComp(state.entities, who, 'combatant');
   if (!f || !cb) return;
-  const w = WEAPONS[cb.weapon];
-  const sig = w?.family === 'magic' ? firstSpell(state, who) : (w?.signature ?? null);
+  const sig = WEAPONS[cb.weapon]?.signature ?? null;
   const t = sig ? TECHNIQUES[sig] : undefined;
   f.slots[0] = t && knows(state, who, t) ? sig : null;
   const ld = getComp(state.entities, who, 'loadouts');

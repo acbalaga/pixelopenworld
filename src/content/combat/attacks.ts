@@ -39,7 +39,13 @@ export interface AttackDef {
   /** A hit applies its element's paired status (`ELEMENT_STATUS`). Set per technique by data. */
   applies?: boolean;
   /** Launches a projectile when the active frames begin (spells, spat seeds). */
-  projectile?: { speed: number; ttl: number; element: string };
+  projectile?: {
+    speed: number;
+    ttl: number;
+    element: string;
+    /** Bursts where it lands: everything within `radius` px takes `pct` of the damage (Orb). */
+    burst?: { radius: number; pct: number };
+  };
   /** The active frames hold this many separate hits, evenly spaced (Crosscut, Flurry). */
   hits?: number;
   /** The last of several hits counts the target as staggered (Crosscut). */
@@ -61,6 +67,10 @@ export interface AttackDef {
   inflict?: readonly { status: StatusId; ticks?: number; staggeredPct?: number }[];
   /** Focus given back for each target the blow lands on, in tenths (a rod, POW-M9-18). */
   focBack?: number;
+  /** The most targets one blow is paid for (`focBack`). A rod's own limit when absent. */
+  focBackMax?: number;
+  /** A wand's or staff's own bolt: it costs Focus, or flies dim (`MAGIC.bolt`, POW-M9-19). */
+  drawsFocus?: true;
   /** With `pull`: only units no wider or taller than this many px are drawn in (Cyclone). */
   pullMaxBodyPx?: number;
 }
@@ -258,7 +268,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 6, ttl: 36, element: 'archery' },
   },
-  /** A wand (POW-M9-18): quick, light bolts that cost nothing. The bolt is of its holder's strongest school. */
+  /** A wand (POW-M9-18): quick, light bolts, each for a little Focus (`MAGIC.bolt`). The bolt is of its holder's strongest school. */
   'attack.wand_bolt': {
     id: 'attack.wand_bolt',
     family: 'magic',
@@ -270,6 +280,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 3,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 7, ttl: 14, element: 'magic' },
+    drawsFocus: true,
   },
   'attack.wand_combo_1': {
     id: 'attack.wand_combo_1',
@@ -282,6 +293,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 3,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 7, ttl: 14, element: 'magic' },
+    drawsFocus: true,
   },
   'attack.wand_combo_2': {
     id: 'attack.wand_combo_2',
@@ -294,6 +306,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 3,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 7, ttl: 14, element: 'magic' },
+    drawsFocus: true,
   },
   'attack.wand_combo_3': {
     id: 'attack.wand_combo_3',
@@ -306,6 +319,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 6,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 7, ttl: 14, element: 'magic' },
+    drawsFocus: true,
   },
   /** A staff: slower, heavier bolts that fly further. */
   'attack.staff_bolt': {
@@ -319,6 +333,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 6,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 6, ttl: 20, element: 'magic' },
+    drawsFocus: true,
   },
   'attack.staff_combo_1': {
     id: 'attack.staff_combo_1',
@@ -331,6 +346,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 6,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 6, ttl: 20, element: 'magic' },
+    drawsFocus: true,
   },
   'attack.staff_combo_2': {
     id: 'attack.staff_combo_2',
@@ -343,6 +359,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 6,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 6, ttl: 20, element: 'magic' },
+    drawsFocus: true,
   },
   'attack.staff_combo_3': {
     id: 'attack.staff_combo_3',
@@ -355,6 +372,7 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     knock: 12,
     shape: { kind: 'line', reach: 0, halfWidth: 0 },
     projectile: { speed: 6, ttl: 20, element: 'magic' },
+    drawsFocus: true,
   },
   /** A rod: a close, crackling sweep that gives Focus back for what it hits. */
   'attack.rod_sweep': {
@@ -528,6 +546,53 @@ export const ATTACKS: Readonly<Record<string, AttackDef>> = {
     dash: 28,
     pierce: true,
     heavy: true,
+  },
+  /** Staff signature: a slow orb that bursts where it lands (POW-M9-19). */
+  'technique.staff_orb': {
+    id: 'technique.staff_orb',
+    family: 'magic',
+    windup: 9,
+    active: 1,
+    recover: 9,
+    mult: 230,
+    stagger: 20,
+    knock: 14,
+    shape: { kind: 'line', reach: 0, halfWidth: 0 },
+    projectile: {
+      speed: 4,
+      ttl: 28,
+      element: 'magic',
+      burst: { radius: MAGIC.orb.burstRadius, pct: MAGIC.orb.burstPct },
+    },
+  },
+  /** Wand signature: a stream of quick bolts down one line. */
+  'technique.wand_quickfire': {
+    id: 'technique.wand_quickfire',
+    family: 'magic',
+    windup: 4,
+    active: 2 * MAGIC.quickfire.bolts,
+    recover: 5,
+    mult: 58,
+    stagger: 5,
+    knock: 2,
+    shape: { kind: 'line', reach: 0, halfWidth: 0 },
+    projectile: { speed: 7, ttl: 14, element: 'magic' },
+    hits: MAGIC.quickfire.bolts,
+  },
+  /** Rod signature: a ring of sparks that draws Focus out of everything near. */
+  'technique.rod_siphon': {
+    id: 'technique.rod_siphon',
+    family: 'magic',
+    windup: 6,
+    active: 3,
+    recover: 8,
+    mult: 130,
+    stagger: 14,
+    knock: 6,
+    shape: { kind: 'circle', radius: 36 },
+    pierce: true,
+    focBack: MAGIC.siphon.focBack,
+    focBackMax: MAGIC.siphon.maxTargets,
   },
   /** Ember technique: casting only. The bolt itself is a projectile. */
   'technique.ember_bolt': {
@@ -2116,7 +2181,7 @@ export const WEAPONS: Readonly<Record<string, WeaponDef>> = {
     reach: 16,
     signature: 'technique.unarmed_palm',
   },
-  /** Magic (POW-M9-18). Slot 1 holds a spell of the holder, see `combat/magic.ts`. Reach is range, as for a bow. */
+  /** Magic (POW-M9-18). Their signatures come with the weapon (`magicSignatures.ts`). Reach is range, as for a bow. */
   wand: {
     id: 'wand',
     family: 'magic',
@@ -2125,7 +2190,7 @@ export const WEAPONS: Readonly<Record<string, WeaponDef>> = {
     combo: ['attack.wand_combo_1', 'attack.wand_combo_2', 'attack.wand_combo_3'],
     chainWindow: 4,
     reach: 80,
-    signature: null,
+    signature: 'technique.wand_quickfire',
   },
   /** Magic: the strongest spells. */
   staff: {
@@ -2136,7 +2201,7 @@ export const WEAPONS: Readonly<Record<string, WeaponDef>> = {
     combo: ['attack.staff_combo_1', 'attack.staff_combo_2', 'attack.staff_combo_3'],
     chainWindow: 4,
     reach: 100,
-    signature: null,
+    signature: 'technique.staff_orb',
   },
   /** Magic: fought up close. */
   rod: {
@@ -2147,7 +2212,7 @@ export const WEAPONS: Readonly<Record<string, WeaponDef>> = {
     combo: ['attack.rod_combo_1', 'attack.rod_combo_2', 'attack.rod_combo_3'],
     chainWindow: 4,
     reach: 30,
-    signature: null,
+    signature: 'technique.rod_siphon',
   },
   /** What a common creature fights with. */
   claws: {

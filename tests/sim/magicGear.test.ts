@@ -7,8 +7,8 @@ import { MAGIC_WEAPON_RECIPES, MAGIC_WEAPONS } from '../../src/content/items/mag
 import { ITEM_STRINGS } from '../../src/content/strings/items';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnEnemy } from '../../src/sim/combat/enemy';
-import { firstSpell } from '../../src/sim/combat/knowledge';
-import { strikesFar, techniqueCost } from '../../src/sim/combat/magic';
+import { syncSignature } from '../../src/sim/combat/knowledge';
+import { boltCost, strikesFar, techniqueCost } from '../../src/sim/combat/magic';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
 import { equip, give, unequip } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
@@ -213,16 +213,15 @@ describe('wands, staves and spell rods', () => {
     expect(back(20) - back(200)).toBe(MAGIC.rod.focBack);
   });
 
-  it('a wand and a staff strike from a distance for nothing, a rod does not reach', () => {
+  it('a wand and a staff strike from a distance, a rod does not reach', () => {
     for (const [id, gap] of [
       ['item.wand_oak', 60],
       ['item.staff_oak', 80],
-    ] as const) {
-      const r = rig({ points: { 'skill.gale': 3 }, wear: [id], gap });
-      const before = r.pools.foc;
-      expect(r.blow({ type: 'attack' }, 'gale'), id).toBeGreaterThan(0);
-      expect(r.pools.foc, id).toBeGreaterThanOrEqual(before);
-    }
+    ] as const)
+      expect(
+        rig({ points: { 'skill.gale': 3 }, wear: [id], gap }).blow({ type: 'attack' }, 'gale'),
+        id,
+      ).toBeGreaterThan(0);
     expect(['wand', 'staff', 'rod', 'bow', 'sword', undefined].map(strikesFar)).toEqual([
       true,
       true,
@@ -254,34 +253,181 @@ describe('wands, staves and spell rods', () => {
   });
 });
 
-describe('the first button with a magic weapon', () => {
-  it('holds the first spell of the strongest school that no other button has', () => {
-    const r = rig({ points: { 'skill.ember': 9, 'skill.tide': 4 }, wear: ['item.staff_oak'] });
-    const slots = () => r.s.entities.comps.fighter[r.me]!.slots;
-    expect(slots()[0]).toBeNull();
-    // Learning puts a spell in the next free slot, so the first button waits for one to spare.
-    learnTechnique(r.s, r.me, BOLT);
-    learnTechnique(r.s, r.me, 'technique.tide_splash');
-    expect(slots()).toEqual([null, BOLT, 'technique.tide_splash', null]);
-    assign(r.s, r.me, 1, null);
-    expect(slots()[0]).toBe(BOLT);
-    // Put back on a button of its own, it is on one button only.
-    assign(r.s, r.me, 3, BOLT);
-    expect(slots().filter((x) => x === BOLT)).toHaveLength(1);
-    assign(r.s, r.me, 2, null);
-    expect(slots()[0]).toBe('technique.tide_splash');
-    expect(firstSpell(r.s, r.me)).toBe('technique.tide_splash');
+describe('bolts are paid for in Focus, as arrows are in arrows (POW-M9-19)', () => {
+  it('cost more with every tier or two, less from a wand, and nothing from a rod or a bow', () => {
+    const by = (kind: string): number[] =>
+      MAGIC_WEAPONS.filter((w) => w.equip!.weapon === kind)
+        .sort((a, b) => a.tier - b.tier)
+        .map((w) => boltCost(w.id));
+    const wand = by('wand');
+    const staff = by('staff');
+    expect(wand).toHaveLength(8);
+    expect(staff).toHaveLength(8);
+    for (let i = 0; i < 8; i++) {
+      expect(wand[i]).toBeGreaterThan(0);
+      expect(staff[i]).toBeGreaterThan(wand[i]!);
+      if (i > 0) expect(staff[i]).toBeGreaterThan(staff[i - 1]!);
+      if (i > 0) expect(wand[i]).toBeGreaterThanOrEqual(wand[i - 1]!);
+      // The weapon's details give the cost in whole points.
+      expect(wand[i]! % 10).toBe(0);
+      expect(staff[i]! % 10).toBe(0);
+    }
+    expect(by('rod').every((n) => n === 0)).toBe(true);
+    expect(['item.bow_short', 'item.sword_iron', undefined].map(boltCost)).toEqual([0, 0, 0]);
   });
 
-  it('never doubles a spell when loadouts swap', () => {
+  /** One bolt loosed with `foc` in the pool: what it took, and the bolt. */
+  function loose(item: string, foc: (max: number) => number) {
+    const r = rig({ points: { 'skill.ember': 5 }, wear: [item], gap: 90 });
+    r.pools.foc = foc(r.pools.focMax);
+    const events = [];
+    let took = 0;
+    for (let i = 0; i < 30; i++) {
+      const before = r.pools.foc;
+      events.push(...r.run(1, i === 0 ? [{ type: 'attack' }] : []));
+      took = Math.max(took, before - r.pools.foc);
+      const bolt = r.s.entities.comps.projectile.find((p) => p);
+      if (bolt) return { took, bolt, dim: events.some((e) => e.type === 'boltDim') };
+    }
+    throw new Error('no bolt flew');
+  }
+
+  it('a bolt takes its cost, and one the pool cannot spare flies dim for nothing', () => {
+    for (const id of ['item.wand_ash', 'item.staff_ash']) {
+      const full = loose(id, (max) => max);
+      expect(full.took, id).toBeGreaterThan(boltCost(id) - 10);
+      expect(full.took, id).toBeLessThanOrEqual(boltCost(id));
+      expect(full.dim, id).toBe(false);
+      expect(full.bolt.dim, id).toBeUndefined();
+      const low = loose(id, (max) => Math.floor((max * MAGIC.bolt.reservePct) / 100));
+      expect(low.took, id).toBe(0);
+      expect(low.dim, id).toBe(true);
+      expect(low.bolt.dim, id).toBe(true);
+      expect(low.bolt.power / full.bolt.power, id).toBeCloseTo(MAGIC.bolt.dimPct / 100, 1);
+    }
+  });
+
+  it('never leaves a mage without a spell: bolts alone stop at the reserve', () => {
+    const r = rig({ points: { 'skill.ember': 5 }, wear: ['item.staff_ash'], gap: 60 });
+    let low = r.pools.foc;
+    for (let i = 0; i < 40; i++) {
+      r.run(22, [{ type: 'attack' }]);
+      low = Math.min(low, r.pools.foc);
+    }
+    expect(low).toBeGreaterThanOrEqual(Math.floor((r.pools.focMax * MAGIC.bolt.reservePct) / 100));
+  });
+});
+
+describe('the signature moves of magic weapons (POW-M9-19)', () => {
+  const slot0 = (r: ReturnType<typeof rig>) => r.s.entities.comps.fighter[r.me]!.slots[0];
+  const another = (r: ReturnType<typeof rig>, dx: number): number => {
+    const p = r.s.entities.comps.pos[r.foe]!;
+    const id = spawnEnemy(
+      r.s,
+      'creature.mossling',
+      Math.round(p.x / 256) + dx,
+      Math.round(p.y / 256),
+    );
+    r.s.entities.comps.pools[id]!.hp = r.s.entities.comps.pools[id]!.hpMax = 1_000_000;
+    return id;
+  };
+
+  it('come with the weapon, with no magic learned, and go when it is put away', () => {
+    for (const [item, move] of [
+      ['item.staff_oak', 'technique.staff_orb'],
+      ['item.wand_oak', 'technique.wand_quickfire'],
+      ['item.spell_rod_copper', 'technique.rod_siphon'],
+    ] as const) {
+      const r = rig({ wear: [item] });
+      expect(slot0(r), item).toBe(move);
+      r.wear('item.sword_iron');
+      expect(slot0(r), item).not.toBe(move);
+      // And never on a button of its own choosing.
+      assign(r.s, r.me, 2, move);
+      expect(r.s.entities.comps.fighter[r.me]!.slots.slice(1)).not.toContain(move);
+    }
+  });
+
+  it('leave the spells on the buttons the player gave them', () => {
+    const r = rig({ points: { 'skill.ember': 9, 'skill.tide': 4 }, wear: ['item.staff_oak'] });
+    learnTechnique(r.s, r.me, BOLT);
+    learnTechnique(r.s, r.me, 'technique.tide_splash');
+    syncSignature(r.s, r.me);
+    expect(r.s.entities.comps.fighter[r.me]!.slots).toEqual([
+      'technique.staff_orb',
+      BOLT,
+      'technique.tide_splash',
+      null,
+    ]);
+  });
+
+  it('Orb bursts where it lands, and what stands by the one it struck takes a share', () => {
+    const r = rig({ points: { 'skill.ember': 9 }, wear: ['item.staff_oak'], gap: 50 });
+    const near = another(r, 18);
+    const far = another(r, 120);
+    const seen = r.run(60, [cast(0)]);
+    const on = (id: number) =>
+      seen.flatMap((e) => (e.type === 'damageDealt' && e.dst === id && !e.crit ? [e.amount] : []));
+    expect(seen.some((e) => e.type === 'magicBurst' && e.school === 'ember')).toBe(true);
+    expect(seen.filter((e) => e.type === 'damageDealt' && e.dst === near)).toHaveLength(1);
+    expect(seen.some((e) => e.type === 'damageDealt' && e.dst === far)).toBe(false);
+    if (on(r.foe).length && on(near).length) expect(on(near)[0]).toBeLessThan(on(r.foe)[0]!);
+  });
+
+  it('Quickfire looses its five bolts for the one price', () => {
+    const r = rig({ points: { 'skill.ember': 9 }, wear: ['item.wand_oak'], gap: 60 });
+    const before = r.pools.foc;
+    const flown = new Set<number>();
+    let low = before;
+    for (let i = 0; i < 40; i++) {
+      r.run(1, i === 0 ? [cast(0)] : []);
+      low = Math.min(low, r.pools.foc);
+      r.s.entities.comps.projectile.forEach((p, id) => p && flown.add(id * 1000 + p.vx));
+    }
+    const t = TECHNIQUES['technique.wand_quickfire']!;
+    expect(before - low).toBeLessThanOrEqual(techniqueCost(r.s, r.me, t));
+    r.pools.foc = r.pools.focMax;
+    r.run(60);
+    const hits = r.run(40, [cast(0)]).filter((e) => e.type === 'damageDealt' && e.dst === r.foe);
+    expect(hits).toHaveLength(MAGIC.quickfire.bolts);
+  });
+
+  it('Siphon wards its caster, who fights up close in cloth', () => {
+    const r = rig({ wear: ['item.spell_rod_copper'], gap: 200 });
+    const seen = r.run(20, [cast(0)]);
+    expect(
+      seen.some((e) => e.type === 'statusApplied' && e.id === r.me && e.status === 'warded'),
+    ).toBe(true);
+  });
+
+  it('Siphon strikes all around and pays Focus back for each, up to its limit', () => {
+    const back = (extra: number): number => {
+      const r = rig({ points: { 'skill.tide': 5 }, wear: ['item.spell_rod_copper'], gap: 18 });
+      for (let i = 0; i < extra; i++) another(r, i % 2 ? 4 : -36);
+      r.pools.foc = 0;
+      let paid = 0;
+      for (let i = 0; i < 14; i++) {
+        const before = r.pools.foc;
+        r.run(1, i === 0 ? [cast(0)] : []);
+        if (r.pools.foc - before > 20) paid += r.pools.foc - before;
+      }
+      return Math.round(paid / MAGIC.siphon.focBack);
+    };
+    expect(back(0)).toBe(1);
+    expect(back(2)).toBe(3);
+    expect(back(6)).toBe(MAGIC.siphon.maxTargets);
+  });
+
+  it('stay with the weapon when loadouts swap', () => {
     const r = rig({ points: { 'skill.ember': 9 }, wear: ['item.staff_oak'] });
     learnTechnique(r.s, r.me, BOLT);
     r.run(30);
     r.s.entities.comps.pos[r.foe]!.x += 400 * 256;
     const slots = () => r.s.entities.comps.fighter[r.me]!.slots;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       expect(swapLoadout(r.s, r.me)).toBe(true);
-      expect(slots().filter((x) => x === BOLT)).toHaveLength(1);
+      const holds = r.s.entities.comps.combatant[r.me]!.weapon === 'staff';
+      expect(slots()[0] === 'technique.staff_orb').toBe(holds);
     }
   });
 });
@@ -291,6 +437,19 @@ describe('a fight with magic weapons in a save', () => {
     const r = rig({ points: { 'skill.ember': 5 }, wear: ['item.staff_oak'], gap: 90 });
     r.run(12, [{ type: 'attack' }]);
     expect(r.s.entities.comps.projectile.some((p) => p?.plain)).toBe(true);
+    const text = serializeState(r.s);
+    expect(serializeState(deserializeState(text))).toBe(text);
+  });
+
+  it('and so do an Orb and a dim bolt', () => {
+    const r = rig({ points: { 'skill.ember': 5 }, wear: ['item.staff_oak'], gap: 90 });
+    r.run(12, [cast(0)]);
+    expect(r.s.entities.comps.projectile.some((p) => p?.burst)).toBe(true);
+    r.pools.foc = 0;
+    r.run(20);
+    const dim = (): boolean => r.s.entities.comps.projectile.some((p) => p?.dim);
+    for (let i = 0; i < 30 && !dim(); i++) r.run(1, i === 0 ? [{ type: 'attack' }] : []);
+    expect(dim()).toBe(true);
     const text = serializeState(r.s);
     expect(serializeState(deserializeState(text))).toBe(text);
   });
