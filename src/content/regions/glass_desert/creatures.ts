@@ -382,7 +382,7 @@ const LIST: CreatureDef[] = [
     // It walked down out of the Crown with something to announce, and still means to.
     temperament: 'hostile',
     tier: 8,
-    archetype: 'charger',
+    archetype: 'chaser',
     hp: 1500,
     defense: 46,
     power: 84,

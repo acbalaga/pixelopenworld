@@ -75,7 +75,7 @@ Acceptance: template. Exposure rules tested. Exposure can down the player but ne
 
 ### POW-M9-06 Glass Desert: world
 
-Size: L Depends: M9-01 Status: DRAFT
+Size: L Depends: M9-01 Status: DONE
 
 Goal: tier 7 dunes, glass flats, the buried city. Mirage caravan city.
 Scope: template. Region-specific: sandstorm weather, heat by day and cold by night, a hub that relocates between three sites on a schedule.
