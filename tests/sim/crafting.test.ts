@@ -3,7 +3,15 @@ import { CRAFTING as C } from '../../src/content/balance/crafting';
 import { ITEMS } from '../../src/content/items';
 import { RECIPES, expand } from '../../src/content/items/recipes';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
-import { gradeStep, rollQuality, unitsOf, type ActingSource } from '../../src/sim/crafting';
+import {
+  craftMeter,
+  craftOdds,
+  craftable,
+  qualityOdds,
+  rollQuality,
+  unitsOf,
+  type ActingSource,
+} from '../../src/sim/crafting';
 import { give, learnRecipe, spawnCampPot } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
 import { validateCommand } from '../../src/sim/kernel/commands';
@@ -14,6 +22,7 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { deliverTrials } from '../../src/sim/systems/trials';
+import { playCraft } from '../support/craftHand';
 
 const OPEN = { solidAt: (): number => 0 };
 
@@ -66,97 +75,72 @@ const count = (r: Rig, item: string): number =>
 const stash = (r: Rig, item: string, qty = 1, q = 0): void =>
   give(r.s, r.me, item, qty, 'start', q ? { q: q as 1 | 2 | 3 } : {});
 
-/** Stocks the bag for a recipe and crafts it, tapping each target on its tick. Returns the event. */
-function craft(r: Rig, id: string, tapAt: readonly number[] | null) {
+/** Stocks the bag for `n` of a recipe and crafts them with a flawless hand, or none at all. */
+function craft(r: Rig, id: string, hand: 'flawless' | 'none' = 'flawless', n = 1) {
   const rec = RECIPES[id]!;
   const units = unitsOf(rec);
   for (const u of new Set(units)) {
-    const need = units.filter((x) => x === u).length;
+    const need = units.filter((x) => x === u).length * n;
     const have = count(r, u);
     if (have < need) stash(r, u, need - have);
   }
   r.events.length = 0;
-  r.tick({ type: 'craft', items: units });
+  r.tick({ type: 'craft', items: units, ...(n > 1 ? { n } : {}) });
   expect(ofType(r.events, 'craftStarted')).toHaveLength(1);
-  const start = r.s.entities.comps.craft[r.me]!.start;
-  while (r.s.entities.comps.craft[r.me]) {
-    const t = r.s.tick + 1 - start;
-    if (tapAt?.includes(t)) r.tick({ type: 'craftStep' });
-    else r.tick();
-    if (r.s.tick - start > 200) throw new Error('craft never ended');
-  }
-  return ofType(r.events, 'crafted')[0]!;
+  playCraft(r.s, r.me, r.tick, hand === 'none');
+  return ofType(r.events, 'crafted').at(-1)!;
 }
 
-/** Tap ticks that land every target exactly. */
-const PERFECT = {
-  timing: C.step.timing.targets,
-  rhythm: C.step.rhythm.targets,
-} as const;
-
-describe('the manual step is graded by the sim from tap ticks', () => {
-  it('perfect, good and miss taps on the timing step add up to 0..30', () => {
-    const t = C.step.timing;
-    expect(gradeStep('timing', [...t.targets])).toBe(30);
-    expect(
-      gradeStep(
-        'timing',
-        t.targets.map((x) => x + t.perfect + 1),
-      ),
-    ).toBe(15);
-    expect(
-      gradeStep(
-        'timing',
-        t.targets.map((x) => x + t.good + 1),
-      ),
-    ).toBe(0);
-    expect(gradeStep('timing', [t.targets[0]!])).toBe(10);
-    expect(gradeStep('timing', [])).toBe(0);
-    // Two perfect, one good.
-    expect(gradeStep('timing', [t.targets[0]!, t.targets[1]!, t.targets[2]! + 4])).toBe(25);
-  });
-  it('rhythm has four beats and scales to the same 30', () => {
-    const t = C.step.rhythm;
-    expect(t.targets).toHaveLength(4);
-    expect(gradeStep('rhythm', [...t.targets])).toBe(30);
-    expect(
-      gradeStep(
-        'rhythm',
-        t.targets.map((x) => x + t.perfect + 1),
-      ),
-    ).toBe(15);
-    expect(gradeStep('rhythm', [])).toBe(0);
-    expect(gradeStep('trace', [1, 2, 3])).toBe(0);
-  });
-  it('the sim records the tick of each craftStep itself, once per target, and ends the step', () => {
+describe('the manual step is graded by the sim from its own record of the taps', () => {
+  it('the sim records the tick of each tap itself, judges each blow and ends the step', () => {
     const r = rig('anvil');
-    const e = craft(r, 'recipe.copper_ingot', [...PERFECT.timing]);
+    const e = craft(r, 'recipe.copper_ingot');
     expect(ofType(r.events, 'craftTap')).toHaveLength(3);
-    expect(e.item).toBe('item.copper_ingot');
-    // A fourth tap, or a tap with nothing under way, does nothing.
+    expect(ofType(r.events, 'craftMark').map((m) => m.how)).toEqual([2, 2, 2]);
+    expect(e).toMatchObject({ item: 'item.copper_ingot', grade: C.step.grade });
+    // A tap with nothing under way does nothing.
     r.tick({ type: 'craftStep' });
     expect(ofType(r.events, 'craftTap')).toHaveLength(3);
     expect(r.s.entities.comps.craft[r.me]).toBeNull();
   });
-  it('with no taps the step runs out after the last target and its grace', () => {
+  it('with no taps the step runs out by itself, with no grade', () => {
     const r = rig('anvil');
     const start = r.s.tick + 1;
-    craft(r, 'recipe.copper_ingot', null);
-    const last = C.step.timing.targets.at(-1)!;
-    expect(r.s.tick - start).toBeGreaterThan(last);
-    expect(r.s.tick - start).toBeLessThanOrEqual(last + C.step.endGrace + 2);
+    expect(craft(r, 'recipe.copper_ingot', 'none').grade).toBe(0);
+    expect(r.s.tick - start).toBeLessThanOrEqual(C.step.idle + 2);
   });
-  it('the context key is the tap during a craft, and one hand is enough', () => {
+  it('the context key is the tap during a craft, and a key and a button for one press are one tap', () => {
     const r = rig('anvil');
     for (const u of unitsOf(RECIPES['recipe.copper_ingot']!)) stash(r, u);
     r.tick({ type: 'craft', items: unitsOf(RECIPES['recipe.copper_ingot']!) });
-    r.tick({ type: 'interact' });
+    r.tick({ type: 'interact' }, { type: 'craftStep' });
+    r.tick({ type: 'craftStep' });
     expect(ofType(r.events, 'craftTap')).toHaveLength(1);
   });
+  it('a step only takes the input it is played with', () => {
+    const r = rig('anvil');
+    for (const u of unitsOf(RECIPES['recipe.copper_ingot']!)) stash(r, u);
+    r.tick({ type: 'craft', items: unitsOf(RECIPES['recipe.copper_ingot']!) });
+    r.tick({ type: 'craftHold', on: true }, { type: 'craftPoint', x: 5, y: 5 });
+    const c = r.s.entities.comps.craft[r.me]!;
+    expect([c.taps, c.samples, c.holdFrom]).toEqual([[], undefined, undefined]);
+    const b = rig('bench');
+    stash(b, 'item.oak_log', 2);
+    b.tick({ type: 'craft', items: ['item.oak_log', 'item.oak_log'] });
+    // The context key is held for the saw. Its press is not a tap of its own.
+    b.tick({ type: 'interact' }, { type: 'craftHold', on: true }, { type: 'craftHold', on: true });
+    b.tick({ type: 'craftHold', on: false });
+    expect(b.s.entities.comps.craft[b.me]!.taps).toEqual([1, 2]);
+  });
   it('the commands validate', () => {
-    expect(validateCommand({ type: 'craft', items: ['item.copper_ore', 'item.coal'] }).ok).toBe(
-      true,
-    );
+    const one = { type: 'craft', items: ['item.copper_ore', 'item.coal'] };
+    expect(validateCommand(one).ok).toBe(true);
+    expect(validateCommand({ ...one, n: C.batch.max })).toMatchObject({
+      ok: true,
+      command: { n: C.batch.max },
+    });
+    for (const n of [0, -1, 1.5, C.batch.max + 1, '3', NaN])
+      expect(validateCommand({ ...one, n }).ok, String(n)).toBe(false);
     expect(validateCommand({ type: 'craft', items: [] }).ok).toBe(false);
     expect(
       validateCommand({ type: 'craft', items: ['item.a', 'item.b', 'item.c', 'item.d', 'item.e'] })
@@ -165,6 +149,130 @@ describe('the manual step is graded by the sim from tap ticks', () => {
     expect(validateCommand({ type: 'craftStep' }).ok).toBe(true);
     expect(validateCommand({ type: 'repair', slot: 2 }).ok).toBe(true);
     expect(validateCommand({ type: 'repair', slot: -1 }).ok).toBe(false);
+  });
+});
+
+describe('making many at once (POW-M9-12)', () => {
+  const INGOT = 'recipe.copper_ingot';
+  it('plays the step once and makes them all, each from its own ingredients', () => {
+    const r = rig('anvil');
+    const e = craft(r, INGOT, 'flawless', 6);
+    expect(ofType(r.events, 'craftTap')).toHaveLength(3);
+    const made = ofType(r.events, 'crafted');
+    expect(made).toHaveLength(6);
+    expect(made.map((x) => x.run!.more)).toEqual([true, true, true, true, true, false]);
+    expect(e.run).toMatchObject({ of: 6, grade: C.step.grade, more: false });
+    expect(e.run!.made.reduce((a, b) => a + b, 0)).toBe(6);
+    expect(count(r, 'item.copper_ingot')).toBe(6);
+    expect(count(r, 'item.copper_ore')).toBe(0);
+    expect(count(r, 'item.coal')).toBe(0);
+    expect(r.s.ledger.crafts[INGOT]).toBe(6);
+    expect(r.s.ledger.itemsMade.craft?.['item.copper_ingot']).toBe(6);
+    expect(r.s.craftRun).toBeUndefined();
+  });
+  it('saves taps and not time: a run is no faster than the same pieces made one by one', () => {
+    const ticks = (n: number, times: number): number => {
+      const r = rig('anvil');
+      const from = r.s.tick;
+      for (let i = 0; i < times; i++) craft(r, INGOT, 'flawless', n);
+      return r.s.tick - from;
+    };
+    expect(ticks(10, 1)).toBeGreaterThanOrEqual(ticks(1, 10));
+  });
+  it('only the first piece can be a Masterwork, and a poor hand is poor for the whole run', () => {
+    const best = {
+      skillPts: 100,
+      tier: 1,
+      matSum: 9,
+      matN: 3,
+      grade: 30,
+      source: 'manual',
+    } as const;
+    expect(qualityOdds(best)[3]).toBeGreaterThan(0.5);
+    const after = qualityOdds({ ...best, following: true });
+    expect(after[3]).toBe(0);
+    expect(after[2]).toBe(1);
+    const mean = (hand: 'flawless' | 'none'): number => {
+      let sum = 0;
+      for (let seed = 1; seed < 9; seed++) {
+        const m = craft(rig('anvil', seed), INGOT, hand, 12).run!.made;
+        expect(m[3]).toBeLessThanOrEqual(1);
+        sum += m.reduce((a, x, q) => a + x * q, 0);
+      }
+      return sum;
+    };
+    expect(mean('flawless')).toBeGreaterThan(mean('none'));
+  });
+  it('walking off ends it after the piece in hand, and the rest stays in the bag', () => {
+    const r = rig('anvil');
+    stash(r, 'item.copper_ore', 20);
+    stash(r, 'item.coal', 10);
+    r.tick({ type: 'craft', items: ['item.copper_ore', 'item.copper_ore', 'item.coal'], n: 10 });
+    while (ofType(r.events, 'crafted').length < 3) r.run(1);
+    r.tick({ type: 'move', dir: 0 });
+    r.run(400);
+    const made = ofType(r.events, 'crafted');
+    expect(made).toHaveLength(4);
+    expect(made.at(-1)!.run).toMatchObject({ of: 10, more: false });
+    expect(count(r, 'item.copper_ore')).toBe(12);
+    expect(count(r, 'item.coal')).toBe(6);
+  });
+  it('asked for more than the bag holds, it makes what there is', () => {
+    const r = rig('anvil');
+    stash(r, 'item.copper_ore', 5);
+    stash(r, 'item.coal', 9);
+    r.tick({ type: 'craft', items: ['item.copper_ore', 'item.copper_ore', 'item.coal'], n: 8 });
+    playCraft(r.s, r.me, r.tick);
+    expect(ofType(r.events, 'crafted')).toHaveLength(2);
+    expect(count(r, 'item.copper_ore')).toBe(1);
+    expect(count(r, 'item.coal')).toBe(7);
+  });
+  it('a load in the middle keeps the piece in hand and the rest of the bag', () => {
+    const r = rig('anvil');
+    stash(r, 'item.copper_ore', 8);
+    stash(r, 'item.coal', 4);
+    r.tick({ type: 'craft', items: ['item.copper_ore', 'item.copper_ore', 'item.coal'], n: 4 });
+    while (ofType(r.events, 'crafted').length < 2) r.run(1);
+    // What a load does: the run is not in the save, the craft in hand is.
+    r.s.craftRun = undefined;
+    r.run(300);
+    expect(count(r, 'item.copper_ingot')).toBe(3);
+    expect(count(r, 'item.copper_ore')).toBe(2);
+    expect(r.s.entities.comps.craft[r.me]).toBeNull();
+  });
+  it('things with no quality have no step: they are only worked', () => {
+    const r = rig('bench');
+    const id = 'recipe.arrow_t0';
+    expect(ITEMS[RECIPES[id]!.result]!.quality).toBeFalsy();
+    for (const u of unitsOf(RECIPES[id]!)) stash(r, u);
+    r.tick({ type: 'craft', items: unitsOf(RECIPES[id]!) });
+    expect(craftMeter(r.s, r.me)).toMatchObject({ work: { n: 1, of: 1 } });
+    r.tick({ type: 'craftHold', on: true });
+    playCraft(r.s, r.me, r.tick);
+    const e = ofType(r.events, 'crafted')[0]!;
+    expect(e.grade).toBeUndefined();
+    expect(ofType(r.events, 'craftMark')).toHaveLength(0);
+  });
+  it('the panel counts what can be made and gives the odds the roll has', () => {
+    const r = rig('anvil');
+    const units = unitsOf(RECIPES[INGOT]!);
+    expect(craftable(bag(r), units)).toBe(0);
+    stash(r, 'item.copper_ore', 9, 2);
+    stash(r, 'item.coal', 60);
+    expect(craftable(bag(r), units)).toBe(4);
+    const odds = craftOdds(r.s, r.me, RECIPES[INGOT]!, units, 30);
+    expect(odds.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
+    const bare = rig('anvil');
+    stash(bare, 'item.copper_ore', 9);
+    stash(bare, 'item.coal', 9);
+    const plain = craftOdds(bare.s, bare.me, RECIPES[INGOT]!, units, 30);
+    expect(odds[0]!).toBeLessThan(plain[0]!);
+    // The same rule the roll uses, over many rolls.
+    const rng = createStream(3, 'craft');
+    const o = { skillPts: 12, tier: 2, matSum: 4, matN: 3, grade: 20, source: 'manual' as const };
+    const n = [0, 0, 0, 0];
+    for (let i = 0; i < 20_000; i++) n[rollQuality(rng, o)]!++;
+    qualityOdds(o).forEach((p, q) => expect(n[q]! / 20_000).toBeCloseTo(p, 1));
   });
 });
 
@@ -334,10 +442,10 @@ describe('experimenting', () => {
 describe('what a craft makes', () => {
   it("gear and tools carry the maker's mark, materials do not, and the ledger counts both", () => {
     const r = rig('anvil');
-    craft(r, 'recipe.copper_ingot', [...PERFECT.timing]);
+    craft(r, 'recipe.copper_ingot');
     for (const u of ['item.copper_ingot', 'item.copper_ingot', 'item.oak_plank'])
       if (count(r, u) < 2) stash(r, u, 2);
-    craft(r, 'recipe.pick_copper', [...PERFECT.timing]);
+    craft(r, 'recipe.pick_copper');
     const pick = bag(r).slots.find((x) => x?.item === 'item.pick_copper')!;
     expect(pick.mark).toBe(1);
     expect(pick.dur).toBe(ITEMS['item.pick_copper']!.durability);
@@ -350,7 +458,7 @@ describe('what a craft makes', () => {
   });
   it('a recipe with a quantity makes that many: two planks from two logs', () => {
     const r = rig('bench');
-    const e = craft(r, 'recipe.oak_plank', [...PERFECT.timing]);
+    const e = craft(r, 'recipe.oak_plank');
     expect(e.qty).toBe(2);
     expect(count(r, 'item.oak_plank')).toBe(2);
     expect(r.s.ledger.itemsMade.craft?.['item.oak_plank']).toBe(2);
@@ -362,7 +470,7 @@ describe('what a craft makes', () => {
       for (let i = 0; i < 80; i++) {
         stash(r, 'item.sunwort', 1, q);
         stash(r, 'item.dewmint', 1, q);
-        sum += craft(r, 'recipe.herb_tea', [...PERFECT.rhythm]).quality;
+        sum += craft(r, 'recipe.herb_tea').quality;
       }
       return sum / 80;
     };
@@ -373,7 +481,7 @@ describe('what a craft makes', () => {
     r.s.entities.comps.skills[r.me]!.points['skill.smithing'] = 100;
     let got = false;
     for (let i = 0; i < 40 && !got; i++) {
-      const e = craft(r, 'recipe.copper_ingot', [...PERFECT.timing]);
+      const e = craft(r, 'recipe.copper_ingot');
       got = e.quality === 3;
     }
     expect(got).toBe(true);
@@ -437,7 +545,7 @@ describe('the two Trials, in scripted runs through the crafting engine', () => {
     const done = (): boolean => trialPassed(r.s.entities.comps.skills[r.me]!, 'skill.smithing', 15);
     let tries = 0;
     while (!done() && tries < 60) {
-      craft(r, 'recipe.sword_iron', [...PERFECT.timing]);
+      craft(r, 'recipe.sword_iron');
       tries++;
     }
     expect(done()).toBe(true);
@@ -448,7 +556,7 @@ describe('the two Trials, in scripted runs through the crafting engine', () => {
     r.s.entities.comps.skills[r.me]!.points['skill.cooking'] = 14;
     let fine = false;
     for (let i = 0; i < 60 && !fine; i++) {
-      const e = craft(r, 'recipe.hearty_stew', [...PERFECT.rhythm]);
+      const e = craft(r, 'recipe.hearty_stew');
       fine = e.quality >= 1;
     }
     expect(fine).toBe(true);
