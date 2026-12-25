@@ -901,6 +901,8 @@ const LIST: readonly FixtureDef[] = [
   { kind: 'fixture.mirror', type: 'mirror', sprite: 'prop.mirror', size: 12 },
   // Raised by the Earth Wall technique (M3-13). It blocks bodies and bolts and does not last.
   { kind: 'fixture.earth_wall', type: 'wall', sprite: 'prop.earth_wall', size: 16 },
+  // One of the four Standing Stones (POW-M9-10B): cover that bursts when a blow breaks it.
+  { kind: 'fixture.standing_stone', type: 'wall', sprite: 'prop.standing_stone', size: 12 },
   // Dungeon building blocks (M4-08). Generic kinds that every dungeon reuses.
   // A floor switch the avatar turns on and off, and a latching one that stays on.
   { kind: 'fixture.switch', type: 'switch', sprite: 'prop.plate', size: 12 },

@@ -106,8 +106,8 @@ export const COMBAT = {
   quiver: {
     /** Most arrows held per tier. */
     cap: 999,
-    /** Damage bonus by tier, percent: plain to froststeel. */
-    tierBonusPct: [0, 10, 20, 30, 40] as readonly number[],
+    /** Damage bonus by tier, percent: plain to skysteel. */
+    tierBonusPct: [0, 10, 20, 30, 40, 50, 60] as readonly number[],
     /** A save that owns a bow when the quiver arrives gets this many T0, so no one is locked out. */
     migrationGrant: 200,
     /** A new character's first bow comes with this many T0. */

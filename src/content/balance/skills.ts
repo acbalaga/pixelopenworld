@@ -33,7 +33,7 @@ export const SKILLS_BALANCE = {
    * a fair fight. Far below pays `floorPct`. At par pays 100. Above par pays more, capped.
    */
   challenge: {
-    parRank: [0, 0, 15, 22, 30, 40, 50, 75, 85],
+    parRank: [0, 0, 15, 22, 30, 40, 50, 60, 70],
     /** Points below par at which the floor is reached. Pay falls in a straight line to it. */
     farBelowPoints: 15,
     floorPct: 10,

@@ -12,6 +12,9 @@ export const TAMING_STRINGS = {
   stable: 'In the stable',
   bring: 'Bring along',
   away: 'Send to the stable',
+  /** The second one, under Two at Heel (POW-M9-10B). */
+  second: 'Beside the first',
+  bringSecond: 'Bring as a second',
   mount: 'Ride',
   dismount: 'Get down',
   rename: 'Rename',

@@ -84,7 +84,12 @@ export function sfxFor(
     case 'caught':
     case 'fireFieldSet':
     case 'bombBroke':
+    case 'turned':
       return 'sfx.slam';
+    case 'mastery':
+      return e.what === 'star' || e.what === 'stone' ? 'sfx.slam' : 'sfx.chime';
+    case 'secondBreath':
+      return 'sfx.chime';
     case 'absorbed':
       return 'sfx.hit_heavy';
     case 'reflected':

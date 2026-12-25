@@ -1,5 +1,7 @@
 import { findShop, shopTable } from '../content/registry';
-import { friendPrice, takeFreeMend } from './friendship';
+import { T75 } from '../content/balance/techniques75';
+import { mastered } from './combat/knowledge';
+import { friendPrice, heartsOf, takeFreeMend } from './friendship';
 import { ASSAY } from '../content/balance/assay';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
 import { ITEMS } from '../content/items';
@@ -485,6 +487,10 @@ export function haggle(
     const { item, slot } = lines[0]!;
     const open = lotOpen(lines);
     const rounds = haggleRounds(barteringPoints(state, who));
+    // First Name (POW-M9-10B): a friend behind the counter opens at the price a fair ask would win.
+    const known =
+      heartsOf(state, k.npc.id) >= T75.firstName.hearts && mastered(state, who, 'skill.bartering');
+    const start = known ? lotAsk(dir, lines, 'fair', purseFor(dir, k.npc.purse)) : open;
     state.haggleLot = { who, lines };
     state.entities.comps.haggle[who] = {
       shop: c.shop,
@@ -492,7 +498,7 @@ export function haggle(
       dir,
       slot,
       open,
-      cur: open,
+      cur: start,
       round: 0,
       rounds,
     };
@@ -501,7 +507,7 @@ export function haggle(
       who,
       shop: c.shop,
       item,
-      price: open,
+      price: start,
       round: 0,
       result: 'open',
     });
@@ -513,7 +519,8 @@ export function haggle(
   const lines = haggleLot(state, who);
   if (lines.length === 0) return endHaggle(state, who);
   const settle = (): void => {
-    const won = h.dir === 'buy' ? h.cur < h.open : h.cur > h.open;
+    // Taking the price it opened at wins nothing, however good it was.
+    const won = h.round > 0 && (h.dir === 'buy' ? h.cur < h.open : h.cur > h.open);
     const stop = lotStop(state, who, h, lines);
     if (stop) deny(state, who, stop);
     else

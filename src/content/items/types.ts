@@ -70,8 +70,8 @@ export interface FoodDef {
   raw?: true;
 }
 
-/** Arrow tiers, plain to froststeel (POW-M6-32, POW-M9-10A). */
-export type ArrowTier = 0 | 1 | 2 | 3 | 4;
+/** Arrow tiers, plain to skysteel (POW-M6-32, POW-M9-10). */
+export type ArrowTier = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** One item. Text lives in `content/strings/items.ts` under the two keys. */
 export interface ItemDef {
@@ -121,7 +121,7 @@ export interface ItemDef {
     | 'warm'
     | 'sled';
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
-  bomb?: 'fire' | 'smoke' | 'frost' | 'flash';
+  bomb?: 'fire' | 'smoke' | 'frost' | 'flash' | 'sand' | 'glass' | 'storm' | 'quiet';
   /**
    * Drinking it runs these mods for a while as the Elixir status (POW-M9-10A). One elixir at a
    * time; it leaves a Fed meal alone. Set together with `food`, so it is drunk like a potion.

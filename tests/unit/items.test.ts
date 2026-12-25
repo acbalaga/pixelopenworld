@@ -24,15 +24,15 @@ describe('item content', () => {
     expect(Object.keys(ITEMS).length).toBeGreaterThanOrEqual(110);
     // M6-02 added the hoe, the watering can and compost; M6-04 added 85 dishes; M6-03 silk cloth.
     // POW-M8-09A added 110 recipes: tier 3 and 4 refining, 61 gear, 22 dishes and 11 potions.
-    expect(Object.keys(RECIPES)).toHaveLength(507); // POW-M9-05 part B added the pine carving. POW-M9-04 added twelve dishes, the sled and the frozen fish. POW-M9-02 added twelve dishes and the jar of Candleflies. // POW-M9-10A added 103: tier 5 and 6 refining, 64 gear and tools, 22 consumables, two arrows. POW-M8-10 added the Cold Forge's anvil bell. POW-M8-05B added the four boat materials. POW-M8-03B added the moss cake. POW-M8-02 added the hanging lantern. POW-M7-03 added the three golem parts; POW-M6-10 added the lute and the drum. POW-M6-13 added 46 furniture recipes (206 before), POW-M6-11 one more, POW-M6-09 the hearth token.
+    expect(Object.keys(RECIPES)).toHaveLength(606); // POW-M9-10B added 99: tiers 7 and 8. // POW-M9-05 part B added the pine carving. POW-M9-04 added twelve dishes, the sled and the frozen fish. POW-M9-02 added twelve dishes and the jar of Candleflies. // POW-M9-10A added 103: tier 5 and 6 refining, 64 gear and tools, 22 consumables, two arrows. POW-M8-10 added the Cold Forge's anvil bell. POW-M8-05B added the four boat materials. POW-M8-03B added the moss cake. POW-M8-02 added the hanging lantern. POW-M7-03 added the three golem parts; POW-M6-10 added the lute and the drum. POW-M6-13 added 46 furniture recipes (206 before), POW-M6-11 one more, POW-M6-09 the hearth token.
     // POW-M8-09A added nine tier 3 and 4 node kinds.
     expect(Object.keys(NODES)).toHaveLength(51); // POW-M9-04 added Frostspine's eight nodes and two waters. // POW-M9-02 added Sunken Mire's eight nodes and two waters. // POW-M8-09C added the Whisperwood lake and Hushbrook spots. POW-M8-08A added the hot spring fishing spot and the ember vent. POW-M6-33 added node.hay_meadow (16 before), POW-M8-05C node.fishing_sea.
     const count = (c: string) => Object.values(ITEMS).filter((i) => i.category === c).length;
     expect(
       Object.values(ITEMS).filter((i) => i.equip?.slot === 'main' && i.equip.weapon === 'sword'),
-    ).toHaveLength(13); // POW-M9-10A added four tier 5 and 6 blades. POW-M8-09A added four tier 3 and 4 blades.
-    expect(Object.values(ITEMS).filter((i) => i.equip?.weapon === 'spear')).toHaveLength(12);
-    expect(Object.values(ITEMS).filter((i) => i.equip?.slot === 'body')).toHaveLength(20);
+    ).toHaveLength(17); // POW-M9-10B added four tier 7 and 8 blades. // POW-M9-10A added four tier 5 and 6 blades. POW-M8-09A added four tier 3 and 4 blades.
+    expect(Object.values(ITEMS).filter((i) => i.equip?.weapon === 'spear')).toHaveLength(16);
+    expect(Object.values(ITEMS).filter((i) => i.equip?.slot === 'body')).toHaveLength(27);
     expect(count('consumable')).toBeGreaterThanOrEqual(6);
   });
   it('has a name and a description for every item, and an icon in the atlas', () => {

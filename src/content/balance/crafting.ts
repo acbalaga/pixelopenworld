@@ -125,6 +125,8 @@ export const CRAFTING = {
     4: 'item.deepiron_ingot',
     5: 'item.bog_iron_ingot',
     6: 'item.froststeel_ingot',
+    7: 'item.star_iron_ingot',
+    8: 'item.skysteel_ingot',
   } as Readonly<Record<number, string>>,
   /** What a failed craft leaves, by craft. */
   failItem: {

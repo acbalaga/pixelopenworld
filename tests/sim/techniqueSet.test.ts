@@ -117,7 +117,7 @@ describe('the table', () => {
       'technique.evasion_light_feet',
     ]);
     for (const t of TECHNIQUE_LIST) {
-      expect([0, 15, 30]).toContain(t.band);
+      expect([0, 15, 30, 75]).toContain(t.band);
       if (t.attack) expect(ATTACKS[t.attack], t.id).toBeDefined();
       // Cost and cooldown live on the technique, not on the attack.
       if (t.attack)

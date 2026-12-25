@@ -66,6 +66,12 @@ export function quickNext(inv: Inventory | null | undefined, p: QuickPrefs): str
   return list[(list.indexOf(cur as string) + 1) % list.length] as string;
 }
 
+/** The item on the second button (Spare Hand): the next one after the first's, or null. */
+export function quickSecond(inv: Inventory | null | undefined, p: QuickPrefs): string | null {
+  const next = quickNext(inv, p);
+  return next === quickItem(inv, p) ? null : next;
+}
+
 /** The bag slot to use for an item (the first stack of it), or -1. */
 export function quickSlotOf(inv: Inventory | null | undefined, itemId: string): number {
   return inv?.slots.findIndex((s) => s !== null && s.item === itemId && s.qty > 0) ?? -1;

@@ -43,6 +43,13 @@ export type SimEvent =
       items: { item: string; qty: number }[];
     }
   | { type: 'rallyTipped'; who: number; coin: number }
+  // ---- Rank 75 (POW-M9-10B) ----
+  /** Hold the Line turned `src`'s blow back. `power` and `mult` are the blow's own. */
+  | { type: 'turned'; who: number; src: number; power: number; mult: number; charge: boolean }
+  /** Second Breath: a blow that would have felled `who` left 1 Health. */
+  | { type: 'secondBreath'; who: number }
+  /** Something of rank 75 showed itself at a point (px): a star landing, a stone bursting. */
+  | { type: 'mastery'; who: number; what: string; x: number; y: number }
   | { type: 'staggerBreak'; id: number }
   /** A hit landed on a raised guard from the front. `who` blocked it, `src` swung. `amount` is what got through. */
   | { type: 'blocked'; who: number; src: number; amount: number }
@@ -73,7 +80,7 @@ export type SimEvent =
   | { type: 'pathEarned'; who: number; path: string }
   | { type: 'pathWorn'; who: number; path: string; on: boolean }
   /** A thrown flask broke (POW-M9-10A). */
-  | { type: 'bombBroke'; who: number; kind: string }
+  | { type: 'bombBroke'; who: number; kind: string; x: number; y: number }
   | { type: 'gadgetUsed'; who: number; item: string; gadget: string }
   /** Frostspine (POW-M9-04): the cold gauge's steps, a hand warmer, a slip off a wall, a sled, the bell. */
   | { type: 'cold'; who: number; step: 'half' | 'full' | 'eased' }

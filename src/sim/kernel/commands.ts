@@ -186,11 +186,13 @@ export type Command =
   /** A companion (M6-06): bring one out or put it away, name it, set its role, mount or dismount. */
   | {
       type: 'companion';
-      op: 'out' | 'away' | 'name' | 'role' | 'mount' | 'dismount';
+      op: 'out' | 'away' | 'name' | 'role' | 'mount' | 'dismount' | 'second';
       id?: number;
       name?: string;
       role?: 'fight' | 'carry' | 'gather' | 'ride' | 'sniff';
     }
+  /** The dish called your own, or the second draught in your potions (POW-M9-10B). '' for none. */
+  | { type: 'mastery'; what: 'houseDish' | 'twoInOne'; pick: string }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -753,12 +755,18 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad slot' };
       return { ok: true, command: { type: 'boat', op, tier, slot: r.slot as number } };
     }
+    case 'mastery': {
+      const what = r.what === 'houseDish' || r.what === 'twoInOne' ? r.what : null;
+      if (!what || typeof r.pick !== 'string' || r.pick.length > 48)
+        return { ok: false, reason: 'bad pick' };
+      return { ok: true, command: { type: 'mastery', what, pick: r.pick } };
+    }
     case 'companion': {
-      const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount'] as const;
+      const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount', 'second'] as const;
       const op = ops.find((o) => o === r.op);
       if (!op) return { ok: false, reason: 'bad companion action' };
       const out: Record<string, unknown> = { type: 'companion', op };
-      if (op === 'out' || op === 'name' || op === 'role') {
+      if (op === 'out' || op === 'name' || op === 'role' || op === 'second') {
         if (!Number.isInteger(r.id) || (r.id as number) < 1 || (r.id as number) > 100000)
           return { ok: false, reason: 'bad companion' };
         out.id = r.id;

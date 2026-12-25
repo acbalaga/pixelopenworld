@@ -81,6 +81,8 @@ function icon(id: string, rows: readonly string[]): SpriteDef {
 /** The badge: light marks on the darkest neutral, so it stays apart from the art under it. */
 const BADGE_BACK = 0;
 const BADGE_INK = 3;
+/** Rank 75 has gold ones. */
+const BADGE_GOLD = 47;
 
 /** Corner badges that tell two techniques of one family apart: bars, dots, a plus. */
 const BADGES: readonly (readonly [number, number][])[] = [
@@ -117,6 +119,18 @@ const BADGES: readonly (readonly [number, number][])[] = [
     [9, 10],
     [10, 10],
   ],
+  // Rank 75 (POW-M9-10B): a gold square, full.
+  [
+    [8, 8],
+    [9, 8],
+    [10, 8],
+    [8, 9],
+    [9, 9],
+    [10, 9],
+    [8, 10],
+    [9, 10],
+    [10, 10],
+  ],
 ];
 
 /**
@@ -124,12 +138,13 @@ const BADGES: readonly (readonly [number, number][])[] = [
  * that reuses a status picture). It is the same art with a small badge on a dark corner, so the
  * button changes when the player swaps one for the other (G4 playtest).
  */
-function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3): SpriteDef {
+function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3 | 4): SpriteDef {
   const base = DRAWN.get(baseId);
   if (!base) throw new Error(`no icon ${baseId} to vary`);
   const im = paint(base);
   im.rect(7, 7, 11, 11, BADGE_BACK);
-  for (const [x, y] of BADGES[badge] as readonly [number, number][]) im.set(x, y, BADGE_INK);
+  for (const [x, y] of BADGES[badge] as readonly [number, number][])
+    im.set(x, y, badge === 4 ? BADGE_GOLD : BADGE_INK);
   return toSprite(id, 'ui', [0, 0], { base: im });
 }
 
@@ -413,6 +428,48 @@ const elixirStatus = icon('ui.status_elixir', [
   '..wwwww...',
 ]);
 
+/** Blinded: an eye with a bar of sand across it. */
+const blinded = icon('ui.status_blinded', [
+  '..........',
+  '..wwwwww..',
+  '.wM....Mw.',
+  'wM..mm..Mw',
+  'JJJJJJJJJJ',
+  'IJIJJIJJIJ',
+  'wM..mm..Mw',
+  '.wM....Mw.',
+  '..wwwwww..',
+  '..........',
+]);
+
+/** Hushed: a speech bubble with a line through it. */
+const hushed = icon('ui.status_hushed', [
+  '.wwwwwww.H',
+  'wmmmmmmMH.',
+  'wm....mHw.',
+  'wm...mH.w.',
+  'wm..mHm.w.',
+  'wm.mH.m.w.',
+  'wmmHmmmMw.',
+  '.wHwwwww..',
+  '.Hww......',
+  'H.w.......',
+]);
+
+/** Rank 75: a star over a level line. */
+const mastery = icon('ui.icon_mastery', [
+  '....JJ....',
+  '....JJ....',
+  '...JwwJ...',
+  'JJJJwwJJJJ',
+  '.JwwwwwwI.',
+  '..JwwwwI..',
+  '..JwwwwI..',
+  '.JwII.IwI.',
+  '.JI....II.',
+  '..........',
+]);
+
 /** Rested: a crescent moon. */
 const rested = icon('ui.status_rested', [
   '...JJJ....',
@@ -643,6 +700,22 @@ const VARIANTS: readonly SpriteDef[] = [
   variant('ui.icon_echo', 'ui.status_hexed', 3),
   variant('ui.icon_pickpocket', 'ui.icon_hide', 3),
   variant('ui.icon_rally', 'ui.icon_note', 3),
+  // Rank 75 (POW-M9-10B): the family's art with a gold badge.
+  variant('ui.icon_thousand_cuts', 'ui.icon_attack', 4),
+  variant('ui.icon_fault_line', 'ui.icon_slam', 4),
+  variant('ui.icon_hold_the_line', 'ui.icon_lunge', 4),
+  variant('ui.icon_arrowfall', 'ui.icon_arrow', 4),
+  variant('ui.icon_open_hand', 'ui.icon_palm', 4),
+  variant('ui.icon_gatehouse', 'ui.icon_guard', 4),
+  variant('ui.icon_afterimage', 'ui.icon_dodge', 4),
+  variant('ui.icon_falling_star', 'ui.icon_ember', 4),
+  variant('ui.icon_spring_tide', 'ui.icon_splash', 4),
+  variant('ui.icon_skystep', 'ui.icon_gust', 4),
+  variant('ui.icon_standing_stones', 'ui.icon_stone', 4),
+  variant('ui.icon_second_breath', 'ui.icon_heart', 4),
+  variant('ui.icon_borrowed_shadow', 'ui.status_hexed', 4),
+  variant('ui.icon_vanish', 'ui.icon_hide', 4),
+  variant('ui.icon_whole_room', 'ui.icon_note', 4),
 ];
 
 export const UI_ICONS: readonly SpriteDef[] = [
@@ -666,6 +739,9 @@ export const UI_ICONS: readonly SpriteDef[] = [
   dazed,
   warded,
   elixirStatus,
+  blinded,
+  hushed,
+  mastery,
   rested,
   shaken,
   buy,

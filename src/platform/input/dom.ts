@@ -10,6 +10,8 @@ export interface InputOptions {
   scheme?: () => 'flow' | 'classic';
   /** Whether a shield is worn, so the Guard button exists. */
   guard?: () => boolean;
+  /** The second quick slot is earned (Spare Hand). */
+  spare?: () => boolean;
   /** HUD scale setting; scales the buttons. */
   hudScale?: () => number;
   /** Button size setting, on top of the HUD scale. */
@@ -34,6 +36,7 @@ export function attachInput(
     return computeLayout(r.width, r.height, opts.leftHanded(), {
       scheme: opts.scheme?.() ?? 'flow',
       guard: opts.guard?.() ?? false,
+      spare: opts.spare?.() ?? false,
       hudScale: opts.hudScale?.() ?? 1,
       buttonScale: opts.buttonScale?.() ?? 1,
       insets: opts.insets?.() ?? { top: 0, right: 0, bottom: 0, left: 0 },

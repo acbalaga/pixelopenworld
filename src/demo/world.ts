@@ -93,13 +93,15 @@ import {
   writeDeviceClock,
 } from '../platform/clock';
 import { worldTickAt } from '../sim/time';
-import { gatherSweep } from '../sim/gathering';
+import { bitingAt, gatherSweep } from '../sim/gathering';
 import { FARMING } from '../content/balance/farming';
 import { TAMING } from '../content/balance/taming';
 import { FAIR, PERFORM, SCORING, SUMMER, WINTER } from '../content/balance/festivals';
 import { hasPack } from '../content/registry';
 import { fairOnAt, summerOnAt, winterOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
+import { mastered } from '../sim/combat/knowledge';
+import { glints } from '../sim/glint';
 import { tamingToast } from '../ui/menu/companionsModel';
 import { homesteadToast } from '../ui/menu/homesteadModel';
 import { fairToast } from '../ui/menu/fairModel';
@@ -157,7 +159,7 @@ import { TalkSheet } from '../ui/dom/talk';
 import type { TradePrefs } from '../ui/dom/shopPanel';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
-import { quickCount, quickItem, quickNext, quickSlotOf } from '../ui/hud/quickSlot';
+import { quickCount, quickItem, quickNext, quickSecond, quickSlotOf } from '../ui/hud/quickSlot';
 import { quiverOf, tierInUse } from '../sim/quiver';
 import { calloutFor } from '../ui/combat/callout';
 import { lanesFor, minimapRect } from '../ui/messages/layout';
@@ -827,10 +829,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   fit(vp.current);
   // Whether a shield is worn, so the Guard button exists. Kept current by the tick.
   let shieldWorn = false;
+  // Whether the second quick slot is earned (Spare Hand, POW-M9-10B).
+  let spareHand = false;
   const input = attachInput(canvas, {
     leftHanded: () => settings.get().handedness === 'left',
     scheme: () => settings.get().controlScheme,
     guard: () => shieldWorn,
+    spare: () => spareHand,
     hudScale: () => settings.get().hudScale,
     buttonScale: () => settings.get().buttonScale,
     keysEnabled: () =>
@@ -2705,6 +2710,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         } else {
           const rec = input.sampler.sample(performance.now());
           shieldWorn = hasShield(state, who);
+          spareHand = mastered(state, who, 'skill.tinkering');
           mapper.guardToggle = settings.get().guardToggle;
           // A craft's step owns the pointer (POW-M9-12): no walking, no flick and no button under the
           // thumb. A tap counts as the finger lands, anywhere on the screen.
@@ -2776,6 +2782,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           if (rec.quick) {
             const inv = state.entities.comps.inventory[who];
             const item = quickItem(inv, settings.get());
+            const slot = item ? quickSlotOf(inv, item) : -1;
+            if (slot >= 0) pendingCommands.push({ type: 'use', slot });
+          }
+          if (rec.quick2 && spareHand) {
+            const inv = state.entities.comps.inventory[who];
+            const item = quickSecond(inv, settings.get());
             const slot = item ? quickSlotOf(inv, item) : -1;
             if (slot >= 0) pendingCommands.push({ type: 'use', slot });
           }
@@ -3950,6 +3962,35 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           ] as const)
             renderer.drawRect(Layer.Overhead, sp.x + sx - 1, sp.y - 6 + sy, 2, 2, GOLD, 1 - age);
         }
+        // What glints for this player: hidden things under a Clear Eye, veins after a ringing strike.
+        for (const g of dark ? [] : glints(state, who)) {
+          const beat = Math.sin(now / 220 + g.x * 0.7 + g.y);
+          if (beat < 0) continue;
+          const c = g.kind === 'vein' ? '#cfe3ff' : GOLD;
+          renderer.drawRect(Layer.Overhead, g.x - 1, g.y - 12, 2, 6, c, beat);
+          renderer.drawRect(Layer.Overhead, g.x - 3, g.y - 10, 6, 2, c, beat);
+        }
+        // A borrowed shadow is the creature it was cast by, and dark.
+        const shade = state.mastery?.shadow;
+        const sp0 = shade && state.entities.comps.pos[shade.ent];
+        if (!dark && shade && sp0) {
+          const x = Math.round(sp0.x / 256);
+          const y = Math.round(sp0.y / 256);
+          const sprite = findCreature(shade.kind)?.sprite;
+          for (let i = 0; i < 5; i++) {
+            const a = now / 500 + i * 1.26;
+            renderer.drawRect(
+              Layer.Objects,
+              x + Math.round(Math.cos(a) * 9) - 2,
+              y - 6 + Math.round(Math.sin(a) * 6),
+              4,
+              4,
+              '#2a1f3d',
+              0.55,
+            );
+          }
+          if (sprite) drawActor(sprite, shade.ent, now, x, y);
+        }
         // A companion is drawn like the creature it is, and a rider sits on it (M6-06).
         for (const c of dark ? [] : companionDrawList(state)) {
           const p = state.entities.comps.pos[c.id];
@@ -3986,6 +4027,18 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const mx = Math.round(tp.x / 256);
           const my = Math.round(tp.y / 256) - 20;
           renderer.drawRect(Layer.Objects, mx - 2, my - 2, 4, 4, '#ffd96a');
+          // What is biting here, for a hand that reads the water (POW-M9-10B).
+          const biting = target === null ? [] : bitingAt(state, who, target).slice(0, 3);
+          biting.forEach((item, i) => {
+            const icon = ITEMS[item]?.icon;
+            if (icon)
+              renderer.drawSprite(
+                Layer.Overhead,
+                iconOf(icon),
+                mx + Math.round((i - (biting.length - 1) / 2) * 18) - 8,
+                my - 22,
+              );
+          });
         }
         for (const id of state.entities.comps.projectile.keys()) {
           const bp = state.entities.comps.pos[id];
@@ -4098,6 +4151,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           {
             scheme: settings.get().controlScheme,
             guard: shieldWorn,
+            spare: spareHand,
             hudScale: settings.get().hudScale,
             buttonScale: settings.get().buttonScale,
             insets: readSafeInsets(probe),
@@ -4315,6 +4369,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             {
               scheme: settings.get().controlScheme,
               guard: shieldWorn,
+              spare: spareHand,
               hudScale: settings.get().hudScale,
               buttonScale: settings.get().buttonScale,
               insets: readSafeInsets(probe),
@@ -4408,7 +4463,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           if (canvas.dataset.context !== tag) canvas.dataset.context = tag;
           const guardUp = state.entities.comps.fighter[who]?.guard === true;
           const quickInv = state.entities.comps.inventory[who];
-          const quickNow = quickItem(quickInv, settings.get());
+          const quickOf: Record<string, string | null> = {
+            quick: quickItem(quickInv, settings.get()),
+            quick2: quickSecond(quickInv, settings.get()),
+          };
           for (const [id, laid] of Object.entries(layout.buttons)) {
             const r = id === 'context' ? contextRect : laid;
             // Slots with no technique and a context button with nothing to use are not shown.
@@ -4416,7 +4474,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             if (slot !== undefined && !afight.slots[slot]) continue;
             if (id === 'context' && !hasTarget) continue;
             // The quick slot shows while the Bag holds something it can use.
-            if (id === 'quick' && !quickNow) continue;
+            const quickNow = quickOf[id] ?? null;
+            if (id in quickOf && !quickNow) continue;
             const rect = {
               x: Math.round(r.x * k),
               y: Math.round(r.y * k),
@@ -4426,12 +4485,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             // The quick slot dims while the last meal goes down, as a technique does on cooldown.
             const cooling =
               (slot !== undefined && (afight.cooldowns[slot] ?? 0) > 0) ||
-              (id === 'quick' && !!ITEMS[quickNow as string]?.food && mealWait(state, who) > 0);
+              (!!quickNow && !!ITEMS[quickNow]?.food && mealWait(state, who) > 0);
             const iconId =
               slot !== undefined
                 ? TECHNIQUES[afight.slots[slot] as string]?.icon
-                : id === 'quick'
-                  ? ITEMS[quickNow as string]?.icon
+                : quickNow
+                  ? ITEMS[quickNow]?.icon
                   : BUTTON_ICONS[id];
             const icon = iconId
               ? { handle: atlas.frame(iconId, 'base'), size: 12, alpha: cooling ? 0.45 : 1 }
@@ -4443,14 +4502,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               // The swap button shows which loadout is in use.
               id === 'swap'
                 ? String((state.entities.comps.loadouts[who]?.active ?? 0) + 1)
-                : id === 'quick'
-                  ? String(Math.min(99, quickCount(quickInv, quickNow as string)))
+                : quickNow
+                  ? String(Math.min(99, quickCount(quickInv, quickNow)))
                   : (LABELS[id] ?? '?'),
               held.has(id) || cooling || (id === 'guard' && guardUp),
               'small',
               icon,
             );
-            if (id === 'quick' && quickNow) {
+            if (quickNow) {
               // How many are left, in the corner, since the icon takes the label's place.
               const n = String(Math.min(99, quickCount(quickInv, quickNow)));
               fonts.small.draw(renderer, n, rect.x + rect.w - 2, rect.y + rect.h - 8, INK, {

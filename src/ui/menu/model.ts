@@ -1,3 +1,4 @@
+import { CONSUMABLES78 } from '../../content/balance/consumables78';
 import { CONSUMABLES56 } from '../../content/balance/consumables56';
 import { findNpc } from '../../content/registry';
 import { PIT_HONOR_NAMES } from '../../content/strings/pit';
@@ -575,6 +576,14 @@ function withFeed(
 const pts = (pool: 'hp' | 'sta' | 'foc', n: number): number =>
   pool === 'hp' ? n : Math.round(n / 10);
 
+/** How long what a flask leaves behind lasts, in ticks. */
+const bombTicks = (kind: NonNullable<ItemDef['bomb']>): number =>
+  kind === 'glass'
+    ? CONSUMABLES78.bomb.glass.ticks
+    : kind === 'quiet'
+      ? CONSUMABLES78.bomb.quiet.ticks
+      : CONSUMABLES56.bomb.fire.ticks;
+
 /** What eating, drinking or using the item does, read from its data so the sheet never drifts from the rules. */
 export function effectLines(def: ItemDef): string[] {
   const out: string[] = [];
@@ -616,7 +625,7 @@ export function effectLines(def: ItemDef): string[] {
   if (def.bomb)
     out.push(
       fill(UI_STRINGS.detailBomb[def.bomb] ?? '', {
-        sec: Math.round(CONSUMABLES56.bomb.fire.ticks / 30),
+        sec: Math.round(bombTicks(def.bomb) / 30),
       }),
     );
   if (def.bagSlots) out.push(fill(UI_STRINGS.detailBag, { n: def.bagSlots }));

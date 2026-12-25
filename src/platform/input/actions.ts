@@ -21,6 +21,8 @@ export type ButtonId =
   | 'guard'
   /** The quick slot: a tap uses its item (G4 playtest). */
   | 'quick'
+  /** The second quick slot, for a hand with Spare Hand (POW-M9-10B): the next item on. */
+  | 'quick2'
   /** Steps the quick slot to its next item. Keys and pad only; touch long-presses `quick`. */
   | 'quickNext';
 
@@ -57,6 +59,8 @@ export interface InputRecord {
   swap: boolean;
   /** Use the quick slot's item this sample. */
   quick: boolean;
+  /** Use the second quick slot's item this sample (Spare Hand). */
+  quick2: boolean;
   /** Step the quick slot to its next item this sample. */
   quickNext: boolean;
   /** Tap on the game surface outside any button. Caller converts to world position. */
@@ -82,6 +86,7 @@ export function emptyRecord(): InputRecord {
     bag: false,
     swap: false,
     quick: false,
+    quick2: false,
     quickNext: false,
     targetTap: null,
     longPress: null,
@@ -103,6 +108,7 @@ export function anyInput(r: InputRecord): boolean {
     r.bag ||
     r.swap ||
     r.quick ||
+    r.quick2 ||
     r.quickNext ||
     r.targetTap !== null ||
     r.longPress !== null

@@ -53,7 +53,8 @@ function ahead(state: SimState, who: EntityId): Vec | null {
  * Bombs (POW-M9-10A): a thrown flask breaks at the nearest foe ahead, or a short way off when
  * there is none, and does one thing there. Only foes are chilled, dazed or thrown off the scent:
  * townsfolk, Travelers and the thrower's own party never are. Fire is the one that burns whoever
- * threw it too, as Fire Field does.
+ * threw it too, as Fire Field does. What the flasks of tiers 7 and 8 do is in `bombs78.ts`, which
+ * reads `bombBroke`.
  */
 const B = CONSUMABLES56.bomb;
 
@@ -116,14 +117,14 @@ function throwBomb(state: SimState, who: EntityId, kind: NonNullable<ItemDef['bo
         applyStatus(state, id, 'rooted', who, { ticks: B.frost.rootTicks });
       applyStatus(state, id, 'chilled', who, { ticks: B.frost.chillTicks });
     }
-  } else {
+  } else if (kind === 'flash') {
     cloud(state, who, 'flash', at, B.flash.radius, B.flash.showTicks);
     for (const id of foesNear(state, who, at, B.flash.radius))
       applyStatus(state, id, 'dazed', who, {
         ticks: isGreatFoe(state, id) ? B.flash.greatTicks : B.flash.dazeTicks,
       });
   }
-  emit(state.events, { type: 'bombBroke', who, kind });
+  emit(state.events, { type: 'bombBroke', who, kind, x: at.x, y: at.y });
   return true;
 }
 

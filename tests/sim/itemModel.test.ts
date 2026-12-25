@@ -6,6 +6,7 @@ import { FISH_ITEMS } from '../../src/content/items/fish';
 import { FURNITURE_ITEMS } from '../../src/content/items/furniture';
 import { DISH_ITEMS } from '../../src/content/items/dishes';
 import { TIER34_ITEMS } from '../../src/content/items/tier34';
+import { TIER78_ITEMS } from '../../src/content/items/tier78';
 import { TIER56_ITEMS } from '../../src/content/items/tier56';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
 import { AFFIXES } from '../../src/content/items/affixes';
@@ -319,11 +320,12 @@ describe('item set', () => {
         ...FURNITURE_ITEMS,
         ...TIER34_ITEMS,
         ...TIER56_ITEMS,
+        ...TIER78_ITEMS,
       ].map((i) => i.id),
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));
     expect(all.length).toBeGreaterThanOrEqual(110);
-    expect(all.length).toBeLessThanOrEqual(236); // POW-M9-05 part B added Frostspine's request items, the pine carving and its Singulars' rewards. POW-M9-03 part B added Sunken Mire's request items and its Singulars' rewards. POW-M9-03 part A added the court's three finds and the drowned bell. POW-M9-10A added two arrows. POW-M8-08C2 added Ironvale's request items, POW-M8-10 the lost tongs and the anvil bell.
+    expect(all.length).toBeLessThanOrEqual(238); // POW-M9-10B added two arrows. // POW-M9-05 part B added Frostspine's request items, the pine carving and its Singulars' rewards. POW-M9-03 part B added Sunken Mire's request items and its Singulars' rewards. POW-M9-03 part A added the court's three finds and the drowned bell. POW-M9-10A added two arrows. POW-M8-08C2 added Ironvale's request items, POW-M8-10 the lost tongs and the anvil bell.
     const n = (f: (i: (typeof all)[number]) => boolean) => all.filter(f).length;
     expect(n((i) => i.tool !== undefined)).toBe(11); // POW-M8-10 added the Cold Hammer.
     expect(n((i) => i.category === 'material')).toBe(49); // POW-M8-05B added four boat materials.

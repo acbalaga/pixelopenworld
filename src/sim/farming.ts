@@ -1,3 +1,5 @@
+import { findAvatar } from '../shared/summary';
+import { mastered } from './combat/knowledge';
 import { FARMING as F } from '../content/balance/farming';
 import { recordManual } from './automation/rate';
 import { HOMESTEAD } from '../content/balance/housing';
@@ -69,6 +71,7 @@ function rate(full: boolean, fert: boolean): number {
  * Growth a plot's crop makes from `fromTick` to `toTick`, at the plot's watering, fertilizer and
  * lease as they stand. Day by day: a day out of the crop's seasons adds nothing, a rain or storm
  * day is full rate all day, and on other days the watered window is full rate and the rest dry.
+ * With `long` (Long Season, POW-M9-10B) a season that has passed does not stop it.
  * Time past the lease adds nothing. Additive: growth over [a, c) is growth over [a, b) plus [b, c).
  */
 export function growthAt(
@@ -76,6 +79,7 @@ export function growthAt(
   fromTick: number,
   toTick: number,
   weatherOn: (tick: number) => Weather,
+  long = false,
 ): number {
   const c = plot.crop ? CROPS[plot.crop] : undefined;
   const end = Math.min(toTick, plot.paidUntil);
@@ -89,7 +93,7 @@ export function growthAt(
   while (a < end) {
     const d = dayIndex(a);
     const b = Math.min(end, DAY0 + (d + 1) * DAY_TICKS);
-    if (c.seasons.includes(seasonOf(a))) {
+    if (long || c.seasons.includes(seasonOf(a))) {
       if ((F.rainWeather as readonly Weather[]).includes(weatherOn(a))) total += full * (b - a);
       else {
         const w = Math.max(0, Math.min(b, wetTo) - Math.max(a, wetFrom));
@@ -112,10 +116,19 @@ function ripeAt(p: Plot): number {
   return c ? needOf(c) : 0;
 }
 
+/** Long Season: the player's crops go on past the end of their season. */
+function longSeason(state: SimState): boolean {
+  const me = findAvatar(state);
+  return me !== null && mastered(state, me, 'skill.farming');
+}
+
 /** Growth units as of `now`, without changing the plot. Capped at ripe. */
 export function growthNow(state: SimState, p: Plot, now = state.worldTick): number {
   const need = ripeAt(p);
-  return Math.min(need, p.growth + growthAt(p, p.at, Math.max(p.at, now), weatherFn(state)));
+  return Math.min(
+    need,
+    p.growth + growthAt(p, p.at, Math.max(p.at, now), weatherFn(state), longSeason(state)),
+  );
 }
 
 /** Adds the plot's growth up to `now` and moves its settled tick there. */

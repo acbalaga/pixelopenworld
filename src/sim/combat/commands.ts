@@ -8,6 +8,7 @@ import { dirStep, SUBPX, type Direction } from '../kernel/fixed';
 import type { SimState } from '../state';
 import { canAct, cutTail, dropPress, holdPress } from './buffer';
 import { centerPx, foes, spend, startAttack } from './fighter';
+import { leapsOn } from './masteryReady';
 import { fireTechnique } from './techniques';
 import { len } from './geometry';
 import { setGuard } from './guard';
@@ -125,7 +126,8 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       const aim = c.phase === 'press' && lock ? null : c.aim;
       const fire = (): void => {
         const press = { ...c, aim, phase: 'press' as const };
-        const cooling = f.cooldowns[c.slot] ?? 0;
+        // A Skystep on the heels of another does not wait (POW-M9-10B).
+        const cooling = leapsOn(state, who, tech) ? 0 : (f.cooldowns[c.slot] ?? 0);
         // Not ready for a while yet: say so now, busy or not.
         if (cooling > C.pressEarly) {
           emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });

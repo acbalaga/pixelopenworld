@@ -4,6 +4,7 @@ import { ATTACKS } from '../../content/combat/attacks';
 import type { CreatureDef } from '../../content/creatures/types';
 import { centerPx, startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
+import { doubleOf } from '../combat/masteryMarks';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
@@ -41,6 +42,8 @@ function pct(state: SimState, id: EntityId): number {
 /** Nearest living player-side fighter within `range` px of `me`, or null. */
 function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): EntityId | null {
   // Fog, sand and storm cut how far a creature notices (M4-09).
+  // Sand in the eyes (POW-M9-10B).
+  if (hasStatus(state, by, 'blinded')) return null;
   const range = Math.floor((rangeIn * noticePct(state, me.x * SUBPX, me.y * SUBPX)) / 100);
   let best: EntityId | null = null;
   let bestD = Infinity;
@@ -215,7 +218,7 @@ function tryAttack(
   tpos: Vec,
   tdist: number,
 ): boolean {
-  const pick = pickAttack(def, ai, tdist);
+  const pick = pickAttack(def, ai, tdist, hasStatus(state, id, 'hushed'));
   if (pick < 0) return false;
   const a = def.attacks[pick] as { attack: string; cooldown: number };
   if (!startAttack(state, id, a.attack, tpos)) return false;
@@ -304,10 +307,13 @@ const isSwarm = (state: SimState, id: EntityId): boolean =>
   findCreature(getComp(state.entities, id, 'ai')?.creature ?? '')?.archetype === 'swarm';
 
 /** The attack to use at `dist`: the shortest-ranged one that reaches and is ready. */
-function pickAttack(def: CreatureDef, ai: Ai, dist: number): number {
+function pickAttack(def: CreatureDef, ai: Ai, dist: number, hushed = false): number {
   let best = -1;
   def.attacks.forEach((a, i) => {
     if ((a.phase ?? 0) > ai.phase || (ai.cooldowns[i] ?? 0) > 0 || dist > a.range) return;
+    // In a hush nothing is cast, spat or shot (a Quiet Flask, POW-M9-10B).
+    const blow75 = ATTACKS[a.attack];
+    if (hushed && (blow75?.projectile || blow75?.element)) return;
     if (best < 0 || a.range < (def.attacks[best] as { range: number }).range) best = i;
   });
   return best;
@@ -534,6 +540,14 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
       }
       break;
     case 'approach': {
+      // A double a dodge left behind: small foes go to it, and strike at nothing (POW-M9-10B).
+      const lure = doubleOf(state, id);
+      if (lure && targetOk) {
+        const d = { x: lure.x - me.x, y: lure.y - me.y };
+        f.aim = d;
+        if (len(d) > 12) walk(state, id, d, speed);
+        break;
+      }
       if (!targetOk) {
         // Lost the target: go home and reset.
         ai.target = null;
@@ -575,7 +589,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
       // A boss on a scripted pattern attacks when the pattern says (systems/boss.ts), not here.
       if (mayAttack && !patternDriven(state, id)) {
         if (tryAttack(state, id, ai, def, tpos as Vec, tdist)) break;
-        if (pickAttack(def, ai, tdist) >= 0) break;
+        if (pickAttack(def, ai, tdist, hasStatus(state, id, 'hushed')) >= 0) break;
       }
       if (def.archetype === 'shooter') break;
       // A shooting flyer hovers at its distance: it gives ground when the player closes in.

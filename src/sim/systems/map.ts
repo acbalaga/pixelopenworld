@@ -26,6 +26,8 @@ import {
   type Fog,
 } from '../world/fog';
 import { CHUNK_TILES, tileIndex } from '../world/chunk';
+import { builtDungeonsOf } from '../../content/world/dungeons/registry';
+import { mastered } from '../combat/knowledge';
 import { mineRoomsOf, type MineRoom } from '../../content/world/mines/registry';
 import { isCanopyTile } from '../../content/world/tileset';
 
@@ -62,6 +64,33 @@ function mineBlocks(
   return (MINE_BLOCKS[region] = rooms.length > 0 ? { rooms, blocks } : null) ?? undefined;
 }
 
+/**
+ * Room Sense (POW-M9-10B): in a dungeon, the rooms the one underfoot leads to are uncovered too. It
+ * teaches Cartography nothing: that comes from ground walked.
+ */
+function senseRooms(
+  state: SimState,
+  who: EntityId,
+  region: string,
+  tx: number,
+  ty: number,
+  exists?: (cx: number, cy: number) => boolean,
+): void {
+  const d = builtDungeonsOf(region).find((x) =>
+    x.rooms().some((r) => tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1),
+  );
+  if (!d || !mastered(state, who, 'skill.delving')) return;
+  const rooms = d.rooms();
+  const here = rooms.find((r) => tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1);
+  const idOf = (room: string): string => d.roomId(room);
+  for (const e of d.def.edges) {
+    const next =
+      idOf(e.from) === here?.id ? idOf(e.to) : idOf(e.to) === here?.id ? idOf(e.from) : null;
+    const r = next === null ? undefined : rooms.find((x) => x.id === next);
+    if (r) revealRect(regionFog(state, region), r, exists);
+  }
+}
+
 /** Uncovers the map around every avatar. */
 export function mapSystem(state: SimState): void {
   for (const who of query(state.entities, 'avatar', 'pos')) {
@@ -94,6 +123,7 @@ export function mapSystem(state: SimState): void {
     // while any wanted chunk is still missing.
     if (stream?.pending) last.delete(state);
     if (fresh > 0) emit(state.events, { type: 'revealed', who, blocks: fresh });
+    senseRooms(state, who, region, tx, ty, exists);
   }
 }
 

@@ -64,6 +64,7 @@ export class InputSampler {
     r.bag = pressed.has('bag');
     r.swap = pressed.has('swap');
     r.quick = pressed.has('quick');
+    r.quick2 = pressed.has('quick2');
     // A long press on the quick slot steps it on, once per press. Keys and pad have their own button.
     const quickHold = t.buttonsHeld.has('quick');
     r.quickNext = pressed.has('quickNext') || (quickHold && !this.quickHeld);

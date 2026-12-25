@@ -39,6 +39,14 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
     step: 'bellows',
     workAnim: 'work_swing',
   },
+  // The ruined forge of the Crown, where skysteel is worked once it is lit again (POW-M9-10B). Its
+  // place in the world comes with the Crown, and so does a step of its own: until then, the bellows.
+  'fixture.crown_forge': {
+    kind: 'fixture.crown_forge',
+    craft: 'smithing',
+    step: 'bellows',
+    workAnim: 'work_swing',
+  },
   'fixture.workbench': {
     kind: 'fixture.workbench',
     craft: 'woodworking',

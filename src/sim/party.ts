@@ -1,3 +1,5 @@
+import { T75 } from '../content/balance/techniques75';
+import { mastered } from './combat/knowledge';
 import { findCreature } from '../content/registry';
 import { indexed } from '../content/regionIndex';
 import { PARTY } from '../content/balance/party';
@@ -68,6 +70,8 @@ export interface Member {
   warned: number;
   /** Tick they went down, or -1 while standing. */
   downed: number;
+  /** Hurt, and giving ground under Well Led (POW-M9-10B). */
+  back?: boolean;
   /** The wind-up being read: the tick the foe's attack began, when the member notices it, and the plan. */
   seen: number;
   reactAt: number;
@@ -806,6 +810,49 @@ function threat(
 }
 
 /**
+ * Well Led (POW-M9-10B): a member who is hurt gives ground instead of fighting on, until they are
+ * well enough or the fight is over. `healthAfter` keeps them from falling meanwhile.
+ */
+function fallBack(
+  state: SimState,
+  m: Member,
+  id: EntityId,
+  ent: { face: 0 | 2 | 4 | 6; mode: string; still: number },
+  me: EntityId,
+  mp: { x: number; y: number },
+  here: { x: number; y: number },
+): boolean {
+  const W = T75.wellLed;
+  const pools = state.entities.comps.pools[id];
+  if (!pools || !state.party!.fighting || !mastered(state, me, 'skill.leadership')) {
+    m.back = false;
+    return false;
+  }
+  const pct = (pools.hp * 100) / pools.hpMax;
+  if (pct <= W.backPct) m.back = true;
+  else if (pct >= W.forwardPct) m.back = false;
+  if (!m.back) return false;
+  // Away from the nearest foe, with the player between them where that can be.
+  const foe = targetFor(state, me, partyIds(state));
+  const fp = foe === null ? null : posPx(state, foe);
+  const from = fp ?? { x: here.x * 2 - mp.x, y: here.y * 2 - mp.y };
+  const dx = mp.x - from.x;
+  const dy = mp.y - from.y;
+  const l = Math.hypot(dx, dy) || 1;
+  const spot = { x: mp.x + (dx / l) * W.standOffPx, y: mp.y + (dy / l) * W.standOffPx };
+  if (Math.hypot(spot.x - here.x, spot.y - here.y) > 6)
+    stepToward(state, id, ent, spot.x, spot.y, true);
+  else {
+    ent.mode = 'idle';
+    // A breath caught out of reach: a little Health each second.
+    if (state.tick % 30 === 0)
+      pools.hp = Math.min(pools.hpMax, pools.hp + Math.ceil(pools.hpMax / 25));
+  }
+  ent.still = 0;
+  return true;
+}
+
+/**
  * One tick of a member's entity. Called by the entity layer for party members instead of their
  * usual behavior. Returns true when it handled the entity.
  */
@@ -851,6 +898,7 @@ export function partyEntTick(
     ent.still++;
     return true;
   }
+  if (fallBack(state, m, id, ent, me, mp, here)) return true;
   const rank = rankOf(state, m.slot);
   const k = competence(rank);
   const ids = partyIds(state);

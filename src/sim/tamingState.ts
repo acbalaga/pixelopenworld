@@ -36,6 +36,8 @@ export interface TamingState {
   hurt: Record<string, number>;
   /** The in-game day each area last had a find pointed out, by area key. */
   sniffed: Record<string, number>;
+  /** Two at Heel (POW-M9-10B): the id of the companion that comes along too. Absent for none. */
+  second?: number;
   /** Bag slots added by a carrying companion that is out. They are shed only when empty. */
   pack: number;
 }
@@ -50,6 +52,8 @@ export function normalTaming(raw: TamingState | undefined): TamingState {
   const owned = raw.owned.filter((c) => TAMEABLES[c.kind] && Number.isInteger(c.id));
   const next = Math.max(raw.next ?? 1, ...owned.map((c) => c.id + 1));
   const active = owned.some((c) => c.id === raw.active) ? raw.active : -1;
+  const second =
+    owned.some((c) => c.id === raw.second) && raw.second !== active ? raw.second : undefined;
   return {
     next,
     owned,
@@ -57,6 +61,7 @@ export function normalTaming(raw: TamingState | undefined): TamingState {
     mounted: raw.mounted === true && active >= 0,
     hurt: raw.hurt ?? {},
     sniffed: raw.sniffed ?? {},
+    ...(second === undefined ? {} : { second }),
     pack: Number.isInteger(raw.pack) && raw.pack >= 0 ? Math.min(raw.pack, T.carrySlots) : 0,
   };
 }

@@ -56,6 +56,7 @@ const view = (o: Partial<MapView> = {}): MapView => ({
   ],
   sheet: null,
   points: 0,
+  edges: [],
   tides: '',
   ...o,
 });

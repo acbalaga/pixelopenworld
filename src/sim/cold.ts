@@ -1,3 +1,6 @@
+import { T75 } from '../content/balance/techniques75';
+import { RECIPES } from '../content/items/recipes';
+import { mastered } from './combat/knowledge';
 import { FROST } from '../content/balance/frost';
 import { coldStepAt, WARM_TYPES } from '../content/world/coldGround';
 import { FIXTURES } from '../content/world/fixtures';
@@ -33,11 +36,29 @@ export function warmAt(state: SimState, x: number, y: number): boolean {
   return false;
 }
 
+/** What a tailor makes. */
+const TAILORED: ReadonlySet<string> = new Set(
+  Object.values(RECIPES)
+    .filter((r) => r.craft === 'tailoring')
+    .map((r) => r.result),
+);
+
+/** Lined (POW-M9-10B): what clothes of the player's own making keep off besides, heat and cold alike. */
+export function linedKeeps(state: SimState, who: EntityId): number {
+  const eq = getComp(state.entities, who, 'inventory')?.equipment;
+  if (!eq || !mastered(state, who, 'skill.tailoring')) return 0;
+  let n = 0;
+  for (const s of [eq.head, eq.body, eq.legs])
+    if (s?.mark === 1 && TAILORED.has(s.item)) n += T75.linedKeeps;
+  return n;
+}
+
 /** Points a second the avatar's clothes, mount, elixir and tonic keep off. */
 export function coldKept(state: SimState, who: EntityId): number {
   const eq = getComp(state.entities, who, 'inventory')?.equipment;
   let n = 0;
   if (eq) for (const s of Object.values(eq)) if (s) n += C.worn[s.item] ?? 0;
+  n += linedKeeps(state, who);
   if (modAdd(activeMods(state, who), 'chillProof') > 0) n += C.coldBlood;
   if (state.frost.tonicUntil > state.worldTick) n += C.tonic.keeps;
   const tm = state.taming;

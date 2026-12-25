@@ -310,7 +310,10 @@ describe('schema 62 to 63', () => {
     expect(up.schema).toBe(CURRENT_SCHEMA);
     const s = deserializeState(up.sim);
     const me = s.entities.comps.avatar.findIndex((a) => a?.quiver);
-    expect(s.entities.comps.avatar[me]!.quiver).toMatchObject({ n: [150, 100, 100, 0, 0], pin: 1 });
+    expect(s.entities.comps.avatar[me]!.quiver).toMatchObject({
+      n: [150, 100, 100, 0, 0, 0, 0],
+      pin: 1,
+    });
     const known = s.entities.comps.inventory[me]!.recipes;
     expect(known).toContain('recipe.bog_iron_ingot');
     expect(new Set(known).size).toBe(known.length);

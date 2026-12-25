@@ -12,6 +12,7 @@ import { emit } from './kernel/events';
 import { dirStep, px, SUBPX } from './kernel/fixed';
 import { stableSlots } from './homestead';
 import { ridingClimber } from './mount';
+import { mastered } from './combat/knowledge';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { contextTarget } from './systems/interact';
@@ -317,7 +318,7 @@ function noteHurt(state: SimState): void {
 
 // ------------------------------------------------------------ companions
 
-export type CompanionOp = 'out' | 'away' | 'name' | 'role' | 'mount' | 'dismount';
+export type CompanionOp = 'out' | 'away' | 'name' | 'role' | 'mount' | 'dismount' | 'second';
 
 /** Applies one companion action by the player. Returns false if it did nothing. */
 export function companionCommand(
@@ -387,8 +388,23 @@ function runCompanion(
   }
   const target = tm.owned.find((o) => o.id === c.id);
   if (!target) return false;
+  // Two at Heel (POW-M9-10B): a second one comes along, or stays behind again.
+  if (c.op === 'second') {
+    if (tm.second === target.id) {
+      delete tm.second;
+      return true;
+    }
+    const at = state.automation.workers.find((x) => x.companion === target.id);
+    if (tm.active === target.id || at || !mastered(state, who, 'skill.taming')) {
+      emit(state.events, { type: 'tameDenied', who, kind: target.kind, why: 'atWork' });
+      return false;
+    }
+    tm.second = target.id;
+    return true;
+  }
   if (c.op === 'out') {
     if (tm.active === target.id) return false;
+    if (tm.second === target.id) delete tm.second;
     // One body: a companion on a Routine stays at it, and one only signed up for work leaves the
     // list of workers to come along (POW-M8-29).
     const au = state.automation;
@@ -490,8 +506,14 @@ export function companionSprite(state: SimState, c: Companion): string {
 export function companionDrawList(state: SimState): { id: EntityId; sprite: string }[] {
   const rt = rtOf(state);
   const c = activeCompanion(state);
-  if (!rt || !c || !isAlive(state.entities, rt.ent)) return [];
-  return [{ id: rt.ent, sprite: companionSprite(state, c) }];
+  const out: { id: EntityId; sprite: string }[] = [];
+  if (rt && c && isAlive(state.entities, rt.ent))
+    out.push({ id: rt.ent, sprite: companionSprite(state, c) });
+  const second = secondCompanion(state);
+  const sr = state.secondRt;
+  if (sr && second && isAlive(state.entities, sr.ent))
+    out.push({ id: sr.ent, sprite: companionSprite(state, second) });
+  return out;
 }
 
 function spawnBody(state: SimState, c: Companion, at: { x: number; y: number }): EntityId {
@@ -642,11 +664,49 @@ function sniff(state: SimState, c: Companion, rt: CompanionRt, me: EntityId): vo
   });
 }
 
+/** The second companion that comes along, or null (Two at Heel). */
+export function secondCompanion(state: SimState): Companion | null {
+  const id = state.taming.second;
+  return id === undefined ? null : (state.taming.owned.find((c) => c.id === id) ?? null);
+}
+
+/** Its body: it follows, takes no blow and strikes none, and is never saved. */
+function secondAtHeel(state: SimState, me: EntityId | null): void {
+  const c = me !== null && mastered(state, me, 'skill.taming') ? secondCompanion(state) : null;
+  const rt = state.secondRt;
+  if (rt && (!c || rt.cid !== c.id || !isAlive(state.entities, rt.ent))) {
+    if (isAlive(state.entities, rt.ent)) destroy(state.entities, rt.ent);
+    state.secondRt = undefined;
+  }
+  const mp = me === null ? null : centerPx(state, me);
+  if (!c || !mp) return;
+  if (!state.secondRt) {
+    const def = findCreature(c.kind);
+    if (!def) return;
+    const id = spawn(state.entities);
+    setComp(state.entities, id, 'pos', { x: px(mp.x - 16), y: px(mp.y + 12) });
+    setComp(state.entities, id, 'vel', { x: 0, y: 0 });
+    setComp(state.entities, id, 'body', { w: px(def.bodyW), h: px(def.bodyH), solid: false });
+    setComp(state.entities, id, 'interactable', { kind: 'companion:second' });
+    state.secondRt = { ent: id, cid: c.id };
+  }
+  const id = state.secondRt!.ent;
+  const here = centerPx(state, id);
+  const pos = getComp(state.entities, id, 'pos');
+  if (!here || !pos) return;
+  const d = Math.hypot(mp.x - here.x, mp.y - here.y);
+  if (d > T.fight.catchUpPx) {
+    pos.x = px(mp.x - 16);
+    pos.y = px(mp.y + 12);
+  } else if (d > T.fight.followPx + 14) stepTo(state, id, mp, d > 72);
+}
+
 /** Runs each tick: the sweep, the hurt memory, and the companion's body and work. */
 export function tamingSystem(state: SimState): void {
   lapse(state);
   noteHurt(state);
   const me = findAvatar(state);
+  secondAtHeel(state, me);
   const c = activeCompanion(state);
   let rt = rtOf(state);
   // The body follows the record: made when one is out, removed when none is.
@@ -728,10 +788,13 @@ export function gatherBonus(
   tag: string,
   roll: (pct: number) => boolean,
 ): number {
-  const c = activeCompanion(state);
-  const def = c ? TAMEABLES[c.kind] : undefined;
-  if (!c || c.role !== 'gather' || !def?.gathers?.includes(tag)) return 0;
-  const body = companionBody(state);
+  const helps = (x: Companion | null): x is Companion =>
+    x?.role === 'gather' && TAMEABLES[x.kind]?.gathers?.includes(tag) === true;
+  const first = activeCompanion(state);
+  // The second at heel lends a hand when the first does not (Two at Heel).
+  const c = helps(first) ? first : state.secondRt ? secondCompanion(state) : null;
+  if (!helps(c)) return 0;
+  const body = c === first ? companionBody(state) : (state.secondRt?.ent ?? null);
   const at = centerPx(state, node);
   const mine = body === null ? null : centerPx(state, body);
   if (!at || !mine || Math.hypot(at.x - mine.x, at.y - mine.y) > T.gather.nearPx) return 0;

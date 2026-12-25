@@ -1014,6 +1014,18 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     learnStart(raw);
     return { ...old, schema: 65, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
+  /**
+   * 65 to 66 (POW-M9-10B): tiers 7 and 8. The quiver counts seven tiers of arrows, a character may
+   * keep a dish of their own, a second draught and a second companion, none of them in an older
+   * save, and every avatar gains the new start recipes.
+   */
+  65: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    for (const a of raw.entities.comps.avatar)
+      if (a?.quiver) while (a.quiver.n.length < ARROW_TIERS.length) a.quiver.n.push(0);
+    return { ...old, schema: 66, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

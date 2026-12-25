@@ -27,6 +27,9 @@ export function contextTarget(state: SimState, who: EntityId): EntityId | null {
   let bestAhead = Infinity;
   for (const id of query(state.entities, 'interactable', 'pos')) {
     if (id === who) continue;
+    // A borrowed shadow and a second companion take no press (POW-M9-10B).
+    const what = getComp(state.entities, id, 'interactable')?.kind;
+    if (what === 'companion:shadow' || what === 'companion:second') continue;
     // A fixture on a flooded tile is hidden and cannot be used (POW-M8-04 part C).
     if (entityFlooded(state, id)) continue;
     // Nor one that is not there for this avatar just now (POW-M9-05 part B).
