@@ -6,26 +6,31 @@
  */
 import { ATTACKS } from '../../content/combat/attacks';
 import type { BossDef } from '../../content/creatures/bosses/types';
-import { layOpen } from '../bossOpen';
 import { centerPx } from '../combat/center';
 import { len } from '../combat/geometry';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, type Vec } from '../kernel/fixed';
 import type { SimState } from '../state';
-import { applyStatus, drain } from '../statuses';
 import { shutTap, tapOpen } from '../taps';
 import { nudge } from './movement';
+
+/** What the boss system lends these: laying a boss open, Health lost, and feet held. */
+export interface Hands {
+  layOpen(state: SimState, id: EntityId, ticks: number): void;
+  hurt(state: SimState, id: EntityId, amount: number, by: EntityId): void;
+  hold(state: SimState, id: EntityId, ticks: number): void;
+}
 
 const TILE = 16;
 /** Ticks before the same foot is fined again. */
 const FINE_REST = 45;
 
 /** Costs a boss part of its Health and lays it open. */
-function pays(state: SimState, id: EntityId, pct: number, opens: number): void {
+function pays(hands: Hands, state: SimState, id: EntityId, pct: number, opens: number): void {
   const hpMax = getComp(state.entities, id, 'pools')?.hpMax ?? 0;
-  drain(state, id, Math.ceil((hpMax * pct) / 100), id, 'hazard');
-  layOpen(state, id, opens);
+  hands.hurt(state, id, Math.ceil((hpMax * pct) / 100), id);
+  hands.layOpen(state, id, opens);
 }
 
 const alive = (state: SimState, id: EntityId): boolean =>
@@ -38,7 +43,7 @@ const heroes = (state: SimState): { id: EntityId; at: Vec }[] =>
   });
 
 /** The Lens: its beam against a mirror somebody has turned and stands behind. */
-function turnback(state: SimState, id: EntityId, def: BossDef): void {
+function turnback(state: SimState, id: EntityId, def: BossDef, hands: Hands): void {
   const r = def.turnback;
   const f = getComp(state.entities, id, 'fighter');
   const me = r ? centerPx(state, id) : null;
@@ -60,7 +65,7 @@ function turnback(state: SimState, id: EntityId, def: BossDef): void {
     if (!heroes(state).some((h) => along(h.at).on > at.on && along(h.at).off <= r.px)) continue;
     m.open = false;
     emit(state.events, { type: 'switchChanged', id: q, on: false });
-    pays(state, id, r.hurtPct, r.opens);
+    pays(hands, state, id, r.hurtPct, r.opens);
     emit(state.events, { type: 'turnedBack', id, boss: def.id });
     return;
   }
@@ -74,7 +79,7 @@ function board(state: SimState, kind: string, up: boolean): void {
   }
 }
 
-function decrees(state: SimState, id: EntityId, def: BossDef): void {
+function decrees(state: SimState, id: EntityId, def: BossDef, hands: Hands): void {
   const r = def.decrees;
   const b = getComp(state.entities, id, 'boss');
   if (!r || !b) return;
@@ -97,7 +102,7 @@ function decrees(state: SimState, id: EntityId, def: BossDef): void {
   if (!tapOpen(state, b.decree.board)) {
     b.decree = undefined;
     b.decreeAt = state.tick + r.every;
-    pays(state, id, r.hurtPct, r.opens);
+    pays(hands, state, id, r.hurtPct, r.opens);
     emit(state.events, { type: 'decree', id, step: 'lifted', rule });
     return;
   }
@@ -114,7 +119,7 @@ function decrees(state: SimState, id: EntityId, def: BossDef): void {
     if (!broke) continue;
     const hpMax = getComp(state.entities, h.id, 'pools')?.hpMax ?? 0;
     b.finedAt = state.tick + FINE_REST;
-    drain(state, h.id, Math.ceil((hpMax * r.finePct) / 100), id, 'hazard');
+    hands.hurt(state, h.id, Math.ceil((hpMax * r.finePct) / 100), id);
     emit(state.events, { type: 'decree', id, step: 'broken', rule });
   }
 }
@@ -139,7 +144,7 @@ function drags(state: SimState, id: EntityId, def: BossDef): void {
 }
 
 /** Sand let down by a lever, on whatever stands under it. */
-function falls(state: SimState, id: EntityId, def: BossDef): void {
+function falls(state: SimState, id: EntityId, def: BossDef, hands: Hands): void {
   const r = def.falls;
   const home = getComp(state.entities, id, 'ai')?.home;
   const me = r ? centerPx(state, id) : null;
@@ -152,12 +157,12 @@ function falls(state: SimState, id: EntityId, def: BossDef): void {
     const at = { x: home.x / SUBPX + s.at[0] * TILE, y: home.y / SUBPX + s.at[1] * TILE };
     const hit = len({ x: me.x - at.x, y: me.y - at.y }) <= r.px;
     emit(state.events, { type: 'sandFall', ...at, hit });
-    if (hit) pays(state, id, r.hurtPct, r.opens);
+    if (hit) pays(hands, state, id, r.hurtPct, r.opens);
   }
 }
 
 /** The Noon Lion lies in the light. True while it does, and has no eyes for anyone. */
-function basks(state: SimState, id: EntityId, def: BossDef): boolean {
+function basks(state: SimState, id: EntityId, def: BossDef, hands: Hands): boolean {
   const r = def.basks;
   const b = getComp(state.entities, id, 'boss');
   const f = getComp(state.entities, id, 'fighter');
@@ -166,11 +171,11 @@ function basks(state: SimState, id: EntityId, def: BossDef): boolean {
   if (state.tick === b.phaseTick) emit(state.events, { type: 'basking', id, step: 'down' });
   if (r.lenses.every((k) => tapOpen(state, k))) {
     b.basked = true;
-    layOpen(state, id, r.opens);
+    hands.layOpen(state, id, r.opens);
     emit(state.events, { type: 'basking', id, step: 'up' });
     return false;
   }
-  applyStatus(state, id, 'rooted', id, { ticks: 3 });
+  hands.hold(state, id, 3);
   if (f.state === 'attack') {
     f.state = 'idle';
     f.atk = null;
@@ -182,12 +187,12 @@ function basks(state: SimState, id: EntityId, def: BossDef): boolean {
 }
 
 /** Everything above, once a tick for a boss that is up. True while it leaves its pattern alone. */
-export function desertBossTurn(state: SimState, id: EntityId, def: BossDef): boolean {
-  turnback(state, id, def);
-  decrees(state, id, def);
+export function desertBossTurn(state: SimState, id: EntityId, def: BossDef, hands: Hands): boolean {
+  turnback(state, id, def, hands);
+  decrees(state, id, def, hands);
   drags(state, id, def);
-  falls(state, id, def);
-  return basks(state, id, def);
+  falls(state, id, def, hands);
+  return basks(state, id, def, hands);
 }
 
 /** When a boss is down, or gone to sleep: no rule of its stands. */

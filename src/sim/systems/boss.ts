@@ -14,13 +14,12 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { ATTACKS } from '../../content/combat/attacks';
 import { atPeace, douseTarget, firesOf } from '../bossFires';
-import { layOpen } from '../bossOpen';
-import { drain } from '../statuses';
+import { applyStatus, drain } from '../statuses';
 import { countItem } from '../items';
 import { shutTap, tapOpen } from '../taps';
 import { rippling } from '../mireWater';
 import type { SimState } from '../state';
-import { desertBossDone, desertBossTurn } from './bossDesert';
+import { desertBossDone, desertBossTurn, type Hands } from './bossDesert';
 
 const TILE = 16;
 
@@ -138,6 +137,30 @@ function summon(state: SimState, id: EntityId, call: Summon): EntityId[] {
   }
   return out;
 }
+
+/** Lays a boss open: off its feet for `ticks`, whatever it was doing. */
+function layOpen(state: SimState, id: EntityId, ticks: number): void {
+  const f = getComp(state.entities, id, 'fighter');
+  if (!f || f.state === 'dead') return;
+  f.state = 'stagger';
+  f.t = 0;
+  f.atk = null;
+  f.dv = { x: 0, y: 0 };
+  applyStatus(state, id, 'dazed', id, { ticks });
+  applyStatus(state, id, 'rooted', id, { ticks });
+  emit(state.events, { type: 'staggerBreak', id });
+}
+
+/** What the desert's bosses do to anybody goes through here. */
+const HANDS: Hands = {
+  layOpen,
+  hurt: (state, id, amount, by) => {
+    drain(state, id, amount, by, 'hazard');
+  },
+  hold: (state, id, ticks) => {
+    applyStatus(state, id, 'rooted', id, { ticks });
+  },
+};
 
 /** Breaks a boss into pieces. It is nowhere to be hit until they come together. */
 function breakApart(state: SimState, id: EntityId, def: BossDef, s: Shatter): void {
@@ -289,7 +312,7 @@ export function bossSystem(state: SimState): void {
       continue;
     }
     crashes(state, id, def);
-    const busy = desertBossTurn(state, id, def);
+    const busy = desertBossTurn(state, id, def, HANDS);
 
     // The scripted pattern: one attack, a wait, the next, around.
     if (!busy && phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {

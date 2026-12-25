@@ -17,6 +17,7 @@ import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kerne
 import { emit } from '../kernel/events';
 import { dirStep, px, SUBPX } from '../kernel/fixed';
 import { countItem, ensureStorage, give, removeItem } from '../items';
+import { DESERT } from '../../content/balance/desert';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box } from './collision';
@@ -31,7 +32,7 @@ import { applyMods, hasStatus, pathMods } from '../mods';
 import { startDive } from '../dive';
 import { touchFlame } from '../flame';
 import { shutTap, tapOpen } from '../taps';
-import { signOn, useSlot } from '../slots';
+import { signOn } from '../slots';
 import { otherAt } from '../mirrorRoom';
 import { touchMark } from '../courtMark';
 import { arriveAt, doorstepSystem, stepsInto } from '../doorstep';
@@ -343,6 +344,36 @@ function useDig(state: SimState, who: EntityId, id: EntityId): void {
   const body = getComp(state.entities, id, 'body');
   if (body) body.solid = false;
   emit(state.events, { type: 'dug', who, id });
+}
+
+/**
+ * Comes to a slot (POW-M9-07): puts in what is carried, takes out what it holds, or changes the one for
+ * the other.
+ */
+function useSlot(state: SimState, who: EntityId, id: EntityId): void {
+  const f = getComp(state.entities, id, 'fixture');
+  const slot = f ? FIXTURES[f.kind]?.slot : undefined;
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!f || !slot || !inv) return;
+  const holds = f.fed?.[0];
+  const mine = slot.takes.find((k) => k !== holds && countItem(inv, k) > 0);
+  if (holds === undefined && mine === undefined) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
+  if (mine !== undefined) removeItem(inv, mine, 1);
+  if (holds !== undefined) give(state, who, holds, 1, 'chest');
+  f.fed = mine === undefined ? [] : [mine];
+  f.open = mine !== undefined;
+  const body = getComp(state.entities, id, 'body');
+  if (body && slot.bridge) body.solid = !f.open;
+  emit(state.events, {
+    type: 'slotUsed',
+    who,
+    id,
+    item: mine ?? (holds as string),
+    step: mine === undefined ? 'taken' : holds === undefined ? 'put' : 'changed',
+  });
 }
 
 /** Cuts a wall of salt with wet hands (POW-M9-07, the Salt Maze). */
@@ -722,7 +753,13 @@ export function interactFixture(state: SimState, who: EntityId): void {
     case 'slide':
       return useSlide(state, who, target);
     case 'well':
-      return useWell(state, who, def.wets);
+      useWell(state, who);
+      // A trough to put your arms in (the Salt Maze, POW-M9-07).
+      if (def.wets) {
+        applyStatus(state, who, 'wet', who, { ticks: DESERT.rooms.wetTicks });
+        emit(state.events, { type: 'handsWet', who });
+      }
+      return;
     case 'slot':
       return useSlot(state, who, target);
     case 'mailbox':
@@ -918,7 +955,7 @@ export function fixturesSystem(state: SimState): void {
   for (const id of query(state.entities, 'fixture', 'pos')) {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
-    if (!f || def?.type !== 'gate' || !def.plate || def.arenaDoor) continue;
+    if (!f || def?.type !== 'gate' || !def.plate || def.arenaDoor || def.echo) continue;
     if (!pressedKinds.has(def.plate)) continue;
     if (def.holdTicks !== undefined) f.until = state.worldTick + def.holdTicks;
     if (f.open) continue;

@@ -10,7 +10,6 @@ import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { activeMods, modPct } from './mods';
 import { pointsOf } from './skills';
-import { applyStatus } from './statuses';
 import type { SimState } from './state';
 import { feetTile } from './tide';
 import { currentWeather, dayIndex, dayPhase, minuteOfDay } from './time';
@@ -98,7 +97,7 @@ export function drinkSkin(state: SimState, who: EntityId): boolean {
 }
 
 /** Drinks at a well, and fills a water skin that is carried. */
-export function useWell(state: SimState, who: EntityId, wets = false): void {
+export function useWell(state: SimState, who: EntityId): void {
   const f = state.frost;
   f.cold = Math.max(0, f.cold - S.drink);
   const inv = getComp(state.entities, who, 'inventory');
@@ -106,10 +105,6 @@ export function useWell(state: SimState, who: EntityId, wets = false): void {
     f.skin < S.skinDrinks && (inv?.slots.some((s) => s?.item === 'item.water_skin') ?? false);
   if (filled) f.skin = S.skinDrinks;
   emit(state.events, { type: 'well', who, filled });
-  // A trough to put your arms in (the Salt Maze, POW-M9-07).
-  if (!wets) return;
-  applyStatus(state, who, 'wet', who, { ticks: DESERT.rooms.wetTicks });
-  emit(state.events, { type: 'handsWet', who });
 }
 
 /** The share of walking speed soft sand leaves, percent. A camel does not mind it. */
