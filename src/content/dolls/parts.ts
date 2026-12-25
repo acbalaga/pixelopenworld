@@ -103,6 +103,9 @@ export const MAIN_HANDS = [
   'maul',
   'bow',
   'wraps',
+  // POW-M9-18. Added at the end: the list's order is part of how Travelers were drawn.
+  'wand',
+  'rod',
 ] as const;
 export type MainHand = (typeof MAIN_HANDS)[number];
 /** What a new look may start with. */

@@ -7,6 +7,7 @@ import { FURNITURE_ITEMS } from '../../src/content/items/furniture';
 import { DISH_ITEMS } from '../../src/content/items/dishes';
 import { TIER34_ITEMS } from '../../src/content/items/tier34';
 import { TIER78_ITEMS } from '../../src/content/items/tier78';
+import { MAGIC_WEAPONS } from '../../src/content/items/magicGear';
 import { TIER56_ITEMS } from '../../src/content/items/tier56';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
 import { AFFIXES } from '../../src/content/items/affixes';
@@ -321,6 +322,7 @@ describe('item set', () => {
         ...TIER34_ITEMS,
         ...TIER56_ITEMS,
         ...TIER78_ITEMS,
+        ...MAGIC_WEAPONS,
       ].map((i) => i.id),
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));

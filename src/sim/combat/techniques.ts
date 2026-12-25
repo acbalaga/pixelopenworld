@@ -23,6 +23,7 @@ import { spawnFixture } from '../systems/fixtures';
 import { centerPx, nearestInArc, spend, startAttack } from './fighter';
 import { len } from './geometry';
 import { hasShield } from './guard';
+import { techniqueCost } from './magic';
 import { knows, learnedFlag, syncSignature } from './knowledge';
 import { awaken } from '../skills';
 import { leapsOn, masteryReady } from './masteryReady';
@@ -66,7 +67,11 @@ export function learnTechnique(
   emit(state.events, { type: 'techniqueLearned', who, technique, via });
   // The weapon's own technique goes in slot 1 once it is known.
   syncSignature(state, who);
-  if (t.kind === 'active' && !f.slots.includes(technique)) {
+  // A spell gets a button of its own even while a wand holds it on the first, or it would leave the
+  // bar with the wand (POW-M9-18).
+  const magic =
+    WEAPONS[getComp(state.entities, who, 'combatant')?.weapon ?? '']?.family === 'magic';
+  if (t.kind === 'active' && !f.slots.some((s, i) => s === technique && !(magic && i === 0))) {
     const free = f.slots.findIndex((s, i) => i > 0 && s === null);
     if (free >= 0) assign(state, who, free, technique);
   }
@@ -102,6 +107,8 @@ export function assign(state: SimState, who: EntityId, slot: number, id: string 
   }
   f.slots[slot] = id;
   if (ld) ld.sets[ld.active].slots = [...f.slots];
+  // With a magic weapon the first button holds a spell no other button does, so it may change too.
+  syncSignature(state, who);
   return true;
 }
 
@@ -139,6 +146,7 @@ export function swapLoadout(state: SimState, who: EntityId): boolean {
   ld.active = ld.active === 0 ? 1 : 0;
   const keep0 = f.slots[0] ?? null;
   f.slots = [keep0, to.slots[1] ?? null, to.slots[2] ?? null, to.slots[3] ?? null];
+  syncSignature(state, who);
   const fighting = inFight(state, who);
   // In a fight each button keeps its cooldown, or swapping twice would refresh all four.
   if (!fighting) f.cooldowns = [0, 0, 0, 0];
@@ -296,13 +304,8 @@ export function fireTechnique(
     const near = nearestInArc(state, who, dirStep(a.facing), 160, 0);
     point = near === null ? null : centerPx(state, near);
   }
-  // Emberhand makes Ember techniques cheaper in Focus.
   const gift = activeMods(state, who);
-  const cost = tech.cost
-    ? tech.skill === 'skill.ember' && tech.cost.pool === 'foc'
-      ? applyMods(tech.cost.amount, 'emberFocPct', gift)
-      : tech.cost.amount
-    : 0;
+  const cost = techniqueCost(state, who, tech);
   if (tech.cost && !spend(state, who, tech.cost.pool, cost)) return;
   f.cooldowns[slot] = tech.cooldown ?? 0;
   emit(state.events, { type: 'techniqueUsed', who, technique: tech.id });

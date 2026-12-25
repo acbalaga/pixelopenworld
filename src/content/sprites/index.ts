@@ -10,6 +10,7 @@ import { animalSprites } from './gen/animals';
 import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
 import { MIRE_ICONS } from './gen/itemsMire';
+import { MAGIC_ICONS } from './gen/itemsMagic';
 import { TIER56_ICONS } from './gen/itemsTier56';
 import { TIER78_ICONS } from './gen/itemsTier78';
 import { natureSprites } from './gen/nature';
@@ -92,6 +93,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...ITEM_ICONS,
   ...TIER56_ICONS,
   ...TIER78_ICONS,
+  ...MAGIC_ICONS,
   ...MIRE_ICONS,
   ...FROST_ICONS,
   ...DESERT_ICONS,

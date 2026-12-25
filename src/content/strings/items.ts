@@ -5,6 +5,7 @@ import { ITEM_T34_STRINGS } from './itemsTier34';
 import { ITEM_MIRE_STRINGS } from './itemsMire';
 import { ITEM_FROST_STRINGS } from './itemsFrost';
 import { ITEM_DESERT_STRINGS } from './itemsDesert';
+import { ITEM_MAGIC_STRINGS } from './itemsMagic';
 import { ITEM_T56_STRINGS } from './itemsTier56';
 import { ITEM_T78_STRINGS } from './itemsTier78';
 
@@ -719,6 +720,7 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   ...ITEM_T34_STRINGS,
   ...ITEM_T56_STRINGS,
   ...ITEM_T78_STRINGS,
+  ...ITEM_MAGIC_STRINGS,
   ...ITEM_MIRE_STRINGS,
   ...ITEM_FROST_STRINGS,
   ...ITEM_DESERT_STRINGS,

@@ -459,21 +459,101 @@ function daggerLayer(b: BodyType, p: Pose): Img {
   return bladeLayer(b, p, 3, true);
 }
 
+/** A gem in a bronze claw: the head of a staff. */
+function staffGem(im: Img, cx: number, y: number): void {
+  im.rect(cx - 1, y - 2, cx + 1, y, 26);
+  im.set(cx + 1, y, 25);
+  im.set(cx + 1, y - 1, 25);
+  im.set(cx - 1, y - 2, 27);
+  im.set(cx, y - 2, 27);
+}
+
+/**
+ * A staff, carried upright. It is lifted on the windup and leaned toward the target on the strike,
+ * so a cast reads from a distance (POW-M9-18).
+ */
 function staffLayer(b: BodyType, p: Pose): Img {
   const im = new Img(24, 32);
   const [hx, hy] = hands(b, p).main;
-  const cx = p.dir === 'right' ? hx + 1 : hx + 2;
-  im.rect(cx, hy - 7, cx, hy + 3, WOOD.main);
-  im.rect(cx, hy - 3, cx, hy - 1, WOOD.lit);
-  im.rect(cx, hy + 1, cx, hy + 3, WOOD.shade);
-  // A round gem held in a bronze claw.
-  im.rect(cx - 1, hy - 10, cx + 1, hy - 8, 26);
-  im.set(cx + 1, hy - 8, 25);
-  im.set(cx + 1, hy - 9, 25);
-  im.set(cx - 1, hy - 10, 27);
-  im.set(cx, hy - 10, 27);
-  im.set(cx - 1, hy - 7, WOOD.lit);
-  im.set(cx + 1, hy - 7, WOOD.shade);
+  const side = p.dir === 'right';
+  const cx = side ? hx + 1 : hx + 2;
+  if (side && p.stance === 'strike') {
+    // Leaned forward. The head stops short of the frame's edge, where layers are clipped.
+    const tip = Math.min(cx + 4, 20);
+    for (let x = tip - 9; x < tip; x++)
+      im.set(x, hy - Math.round((x - cx) * 0.7), x > cx ? WOOD.lit : WOOD.shade);
+    staffGem(im, tip, hy - 3);
+    return im;
+  }
+  const y = Math.max(12, hy + (p.stance === 'windup' ? -2 : p.stance === 'strike' ? 2 : 0));
+  im.rect(cx, y - 7, cx, y + 3, WOOD.main);
+  im.rect(cx, y - 3, cx, y - 1, WOOD.lit);
+  im.rect(cx, y + 1, cx, y + 3, WOOD.shade);
+  staffGem(im, cx, y - 8);
+  im.set(cx - 1, y - 7, WOOD.lit);
+  im.set(cx + 1, y - 7, WOOD.shade);
+  return im;
+}
+
+/** A wand: a short stick with a bright tip, raised on the windup and pointed on the strike. */
+function wandLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const [hx, hy] = hands(b, p).main;
+  const side = p.dir === 'right';
+  const cx = side ? hx + 1 : hx + 2;
+  const tip = (x: number, y: number): void => {
+    im.set(x, y, 47);
+    im.set(x + 1, y, 46);
+    im.set(x, y - 1, 3);
+  };
+  if (p.stance === 'strike' && side) {
+    const end = Math.min(cx + 4, 20);
+    im.rect(cx - 1, hy, end - 1, hy, WOOD.main);
+    im.set(cx, hy, WOOD.lit);
+    tip(end, hy);
+  } else if (p.stance === 'strike' && p.dir === 'down') {
+    im.rect(cx, hy, cx, hy + 3, WOOD.main);
+    tip(cx, hy + 5);
+  } else {
+    const up = Math.min(p.stance === 'windup' ? 2 : 0, hy - 7);
+    im.rect(cx, hy - 3 - up, cx, hy, WOOD.main);
+    im.set(cx, hy - 2 - up, WOOD.lit);
+    tip(cx, hy - 4 - up);
+  }
+  return im;
+}
+
+/** A spell rod: a short metal bar with a split head that holds a spark, swung like a mace. */
+function rodLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const [hx, hy] = hands(b, p).main;
+  const side = p.dir === 'right';
+  const cx = side ? hx + 1 : hx + 2;
+  const head = (x: number, y: number): void => {
+    im.rect(x - 1, y - 1, x + 1, y + 1, METAL.edge);
+    im.set(x - 1, y - 1, METAL.tip);
+    im.set(x + 1, y - 1, METAL.blade);
+    im.set(x, y, 27);
+    im.set(x, y - 1, 26);
+  };
+  if (p.stance === 'strike' && side) {
+    const end = Math.min(cx + 5, 20);
+    im.rect(cx - 1, hy, end - 1, hy, METAL.blade);
+    head(end, hy);
+  } else if (p.stance === 'strike' && p.dir === 'down') {
+    im.rect(cx, hy, cx, hy + 3, METAL.blade);
+    head(cx, Math.min(hy + 5, 28));
+  } else if (p.stance === 'windup' && side) {
+    im.set(cx - 1, hy - 1, METAL.blade);
+    im.set(cx - 2, hy - 3, METAL.blade);
+    im.set(cx - 2, hy - 2, METAL.blade);
+    im.set(cx - 3, hy - 4, METAL.blade);
+    head(cx - 3, hy - 6);
+  } else {
+    im.rect(cx, hy - 4, cx, hy + 1, METAL.blade);
+    im.set(cx, hy - 3, METAL.tip);
+    head(cx, hy - 6);
+  }
   return im;
 }
 
@@ -732,6 +812,8 @@ export function dollLayers(): SpriteDef[] {
     out.push(layer(`doll.main_maul_${b}`, (p) => maulLayer(b, p), true));
     out.push(layer(`doll.main_bow_${b}`, (p) => bowLayer(b, p), true));
     out.push(layer(`doll.main_wraps_${b}`, (p) => wrapsLayer(b, p), true));
+    out.push(layer(`doll.main_wand_${b}`, (p) => wandLayer(b, p), true));
+    out.push(layer(`doll.main_rod_${b}`, (p) => rodLayer(b, p), true));
     out.push(layer(`doll.off_shield_${b}`, (p) => shieldLayer(b, p), true));
   }
   for (const k of ['short', 'long', 'ponytail', 'curly', 'bun'] as const)

@@ -1,9 +1,12 @@
+import { MAGIC_ICON_GROUPS } from './itemsMagic';
+
 /**
  * Tier lines of one tool or weapon (POW-M4-22F). Members may share a silhouette, so the
  * look-alike check asks less of them: they must differ in 10% of their pixels and in the ramp
  * (metal or wood color) of what differs. Everything else must differ in 20%.
  */
 export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
+  ...MAGIC_ICON_GROUPS,
   [
     'icon.sword_rusty',
     'icon.sword_bronze',

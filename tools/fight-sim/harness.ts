@@ -6,6 +6,7 @@ import { spawnCreature } from '../../src/sim/combat/enemy';
 import { spawnBoss } from '../../src/sim/systems/boss';
 import { query } from '../../src/sim/kernel/entities';
 import { applyStep } from '../../src/sim/systems/spawner';
+import { techniqueCost } from '../../src/sim/combat/magic';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
 import { equip, give, mealWait } from '../../src/sim/items';
 import { giveAmmo } from '../../src/sim/quiver';
@@ -78,7 +79,7 @@ export function dress(
     // arrows a first bow brings. A player who fletches has the same.
     if (weapon.startsWith('item.bow')) giveAmmo(s, me, 'item.arrow_t0', COMBAT.quiver.cap, 'start');
   }
-  for (const piece of ARMOR[tier]) {
+  for (const piece of build.armor?.[tier] ?? ARMOR[tier]) {
     give(s, me, piece, 1, 'start');
     const inv = s.entities.comps.inventory[me]!;
     equip(
@@ -312,7 +313,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
   };
   // Where a blow lands, and where a spell is cast from. A mage closes to the spell's distance
   // while a spell is ready and affordable, and to the blade's reach when it is not.
-  const meleeEngage = (weapon?.family === 'archery' ? 90 : (weapon?.reach ?? 20)) * 0.85;
+  const meleeEngage = Math.min(90, weapon?.reach ?? 20) * 0.85;
   const spellEngage = Math.min(90, Math.min(...spells.map(reachOf), 90) * 0.7);
   const memory = newTacticsMemory(seed);
   let ttk: number | null = null;
@@ -393,7 +394,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
       canEat &&
       !hungry &&
       i % 20 === 0 &&
-      pools.foc < Math.min(...spells.map((id) => TECHNIQUES[id]?.cost?.amount ?? 0))
+      pools.foc < Math.min(...spells.map((id) => techniqueCost(s, me, TECHNIQUES[id]!)))
     ) {
       const slot = s.entities.comps.inventory[me]!.slots.findIndex((x) => x?.item === potion);
       if (slot >= 0) {
@@ -432,7 +433,11 @@ export function runScript(o: ScriptOptions): ScriptResult {
     } else {
       const ready = spells.some((id) => {
         const t = TECHNIQUES[id]!;
-        return (cd.get(id) ?? 0) <= s.tick && t.cost?.pool === 'foc' && pools.foc >= t.cost.amount;
+        return (
+          (cd.get(id) ?? 0) <= s.tick &&
+          t.cost?.pool === 'foc' &&
+          pools.foc >= techniqueCost(s, me, t)
+        );
       });
       const engage = build.kind === 'magic' && ready ? spellEngage : meleeEngage;
       cmds.push({ type: 'move', dir: dist > engage ? toward : null });
@@ -442,7 +447,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
         return (
           (cd.get(id) ?? 0) <= s.tick &&
           t.cost?.pool === 'foc' &&
-          pools.foc >= t.cost.amount &&
+          pools.foc >= techniqueCost(s, me, t) &&
           dist <= spellReach(id)
         );
       });

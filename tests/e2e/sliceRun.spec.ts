@@ -146,6 +146,31 @@ test('slice run: create, take the request, fight, turn in, cook, reload', async 
   expect(problems.csp).toEqual([]);
 });
 
+/**
+ * Owner playtest, December 25: attire came off to the eye on every log out. The save kept it worn,
+ * but the avatar was drawn in a new character's clothes until something was put on again.
+ */
+test('clothes and weapon are still on the avatar after a log out', async ({ page }) => {
+  const look = (): Promise<string | null> => page.locator('#game').getAttribute('data-look');
+  await page.goto('/?region=slice&foes=0&at=48,41');
+  await inWorld(page);
+  const fresh = await look();
+  for (const item of ['item.robe_silk', 'item.staff_oak'])
+    await page.evaluate(
+      (i) => (window as unknown as { __pow: { wear(item: string): void } }).__pow.wear(i),
+      item,
+    );
+  await expect.poll(look).toMatch(/robe.*staff/);
+  const worn = await look();
+  expect(worn).not.toBe(fresh);
+  await saveNow(page);
+
+  await page.goto('/?region=slice&skip=1');
+  await inWorld(page);
+  expect(await look()).toBe(worn);
+  await shot(page, 'worn-after-reload');
+});
+
 test('the dev scheme toggle switches Flow and Classic', async ({ page }) => {
   await page.goto('/?region=slice&skip=1');
   const btn = page.locator('#pow-dev-scheme');

@@ -26,6 +26,7 @@ import { grantQuiverToBowOwners } from '../sim/quiver';
 import { deserializeState, serializeState } from '../sim/state';
 import { newPatrol } from '../sim/automationState';
 import { splitStorage, storageCaps } from '../sim/storage';
+import { recomputePools } from '../sim/skills';
 import { DEFAULT_ORIGIN } from '../content/world/origins';
 import { normalizeDoll } from '../content/dolls/parts';
 import { CURRENT_SCHEMA, type SavePlain } from './types';
@@ -1027,13 +1028,26 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     return { ...old, schema: 66, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
   /**
-   * 66 to 67 (POW-M9-06): the Glass Desert. The save remembers how many drinks the water skin holds,
-   * none in an older one, and every avatar gains the region's start recipes.
+   * 66 to 67 (POW-M9-18): caster cloth and charms deepen the Focus pool, so whoever wears one has its
+   * pools worked out again, or the validator would find them short. Every avatar gains the first
+   * wand, staff and spell rod recipes, and a wand's bolt in flight is marked plain (none in an older
+   * one).
    */
   66: (old) => {
     const raw = JSON.parse(old.sim) as RawStart;
     learnStart(raw);
-    return { ...old, schema: 67, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+    const sim = deserializeState(JSON.stringify(raw));
+    for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
+    return { ...old, schema: 67, sim: serializeState(sim) };
+  },
+  /**
+   * 67 to 68 (POW-M9-06): the Glass Desert. The save remembers how many drinks the water skin holds,
+   * none in an older one, and every avatar gains the region's start recipes.
+   */
+  67: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    return { ...old, schema: 68, sim: serializeState(deserializeState(JSON.stringify(raw))) };
   },
 };
 

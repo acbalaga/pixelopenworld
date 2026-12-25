@@ -1,5 +1,6 @@
 import { AFFIXES, parseAffix, type Mod, type ModStat } from '../content/items/affixes';
 import { CRAFTING as C } from '../content/balance/crafting';
+import { ITEMS_BALANCE as IB } from '../content/balance/items';
 import { EQUIP_SLOTS } from '../content/items/types';
 import { ITEMS } from '../content/items';
 import { STATUSES, type StatusId } from '../content/combat/statuses';
@@ -27,6 +28,29 @@ export function stackMods(stack: ItemStack | null | undefined): Mod[] {
       });
   }
   return out;
+}
+
+/**
+ * What a worn piece does by itself (`equip.mods`, POW-M9-18), as strong as its quality and wear
+ * leave it.
+ */
+export function innateMods(stack: ItemStack | null | undefined): Mod[] {
+  const def = stack ? ITEMS[stack.item] : undefined;
+  if (!stack || !def?.equip?.mods) return [];
+  const worn = def.durability !== undefined && (stack.dur ?? def.durability) <= 0;
+  const pct = ((IB.qualityPct[stack.q ?? 0] ?? 100) * (worn ? IB.brokenPct : 100)) / 100;
+  const scale = (n: number): number => Math.trunc((n * pct) / 100);
+  return def.equip.mods.map((m) => ({
+    stat: m.stat,
+    ...(m.add !== undefined ? { add: scale(m.add) } : {}),
+    ...(m.pct !== undefined ? { pct: scale(m.pct) } : {}),
+  }));
+}
+
+/** The innate mods of everything worn. */
+export function wornMods(state: SimState, who: EntityId): Mod[] {
+  const inv = getComp(state.entities, who, 'inventory');
+  return inv ? EQUIP_SLOTS.flatMap((slot) => innateMods(inv.equipment[slot])) : [];
 }
 
 /** The unit's active statuses, or an empty list. */
@@ -105,6 +129,7 @@ export function activeMods(state: SimState, who: EntityId): Mod[] {
   const out: Mod[] = [];
   const inv = getComp(state.entities, who, 'inventory');
   if (inv) for (const slot of EQUIP_SLOTS) out.push(...stackMods(inv.equipment[slot]));
+  out.push(...wornMods(state, who));
   out.push(...statusMods(state, who));
   out.push(...passiveMods(state, who));
   out.push(...pathMods(state, who));

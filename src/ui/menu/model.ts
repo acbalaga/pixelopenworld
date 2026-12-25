@@ -35,7 +35,7 @@ import { calendarOf, dayPhase, weatherOn } from '../../sim/time';
 import { canSleepOutdoors } from '../../sim/systems/fixtures';
 import { kindRank } from '../../sim/bagOrder';
 import type { SimState } from '../../sim/state';
-import { upgrades } from './gearModel';
+import { magicLines, upgrades } from './gearModel';
 
 /**
  * What the Menu and HUD show, worked out from sim state as plain data. No DOM here, so the
@@ -687,6 +687,7 @@ export function aboutItem(state: SimState, who: number, item: string): string {
         wpower: String(ws?.power ?? 0),
         wdefense: String(ws?.defense ?? 0),
       }),
+      ...magicLines(newStack(item, 1)).map((x) => `${x}.`),
     );
   }
   return out.filter(Boolean).join(' ');
@@ -743,6 +744,7 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
     const g = gearStats(def, s);
     lines.push(fill(UI_STRINGS.detailStats, { power: g.power, defense: g.defense }));
   }
+  lines.push(...magicLines(s));
   if (def.equip?.weapon) lines.push(UI_STRINGS.detailSpeed[speedWord(def.equip.speed)]);
   if (s.affixes && s.affixes.length > 0)
     lines.push(

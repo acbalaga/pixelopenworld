@@ -150,17 +150,17 @@ describe('the picture of the desert', () => {
   });
 });
 
-describe('schema 66 to 67', () => {
+describe('schema 67 to 68', () => {
   const old = (): SavePlain =>
     (
       JSON.parse(
-        readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-66.json'), 'utf8'),
+        readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-67.json'), 'utf8'),
       ) as { plain: SavePlain }
     ).plain;
 
   it('has an empty water skin, keeps how cold the avatar was, and stays valid', () => {
     const before = old();
-    expect(before.schema).toBe(66);
+    expect(before.schema).toBe(67);
     const up = migrate(before);
     expect(up.schema).toBe(CURRENT_SCHEMA);
     expect(deserializeState(up.sim).frost).toMatchObject({ cold: 410, skin: 0 });
@@ -172,7 +172,7 @@ describe('schema 66 to 67', () => {
     const raw = JSON.parse(before.sim) as {
       entities: { comps: { inventory: ({ recipes: string[] } | null)[] } };
     };
-    const s = deserializeState(migrate(before, MIGRATIONS, 67).sim);
+    const s = deserializeState(migrate(before, MIGRATIONS, 68).sim);
     for (const [i, inv] of s.entities.comps.inventory.entries())
       if (inv) {
         const was = raw.entities.comps.inventory[i]!.recipes;

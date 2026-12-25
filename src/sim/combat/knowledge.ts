@@ -1,6 +1,7 @@
 import { WEAPONS } from '../../content/combat/attacks';
-import { TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
+import { TECHNIQUE_LIST, TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
 import { MASTERY } from '../../content/combat/techniques75';
+import { SKILLS } from '../../content/skills';
 import { getComp, type EntityId } from '../kernel/entities';
 import { isAwake } from '../skills';
 import type { SimState } from '../state';
@@ -38,12 +39,43 @@ export function mastered(state: SimState, who: EntityId, skill: string): boolean
   return t !== undefined && knows(state, who, t);
 }
 
-/** Slot 1 holds the technique of the weapon held, but only once it is known. */
+/** The six schools of magic, in table order. */
+export const SCHOOLS: readonly string[] = Object.values(SKILLS)
+  .filter((s) => s.family === 'magic')
+  .map((s) => s.id);
+
+/** The schools the unit has awake, strongest first. Ties keep table order. */
+export function schoolsOf(state: SimState, who: EntityId): string[] {
+  const s = getComp(state.entities, who, 'skills');
+  if (!s) return [];
+  return SCHOOLS.filter((id) => isAwake(s, id)).sort(
+    (a, b) => (s.points[b] ?? 0) - (s.points[a] ?? 0),
+  );
+}
+
+/**
+ * The spell slot 1 holds with a magic weapon in hand: the first spell of the strongest school that
+ * is on no other button. Null when every one it knows is slotted already.
+ */
+export function firstSpell(state: SimState, who: EntityId): string | null {
+  const f = getComp(state.entities, who, 'fighter');
+  for (const skill of schoolsOf(state, who)) {
+    const t = TECHNIQUE_LIST.find((x) => x.skill === skill && x.band === 0 && x.kind === 'active');
+    if (t && knows(state, who, t) && !f?.slots.some((s, i) => i > 0 && s === t.id)) return t.id;
+  }
+  return null;
+}
+
+/**
+ * Slot 1 holds the technique of the weapon held, but only once it is known. A wand, staff or rod has
+ * none of its own: it holds a spell of its holder's (`firstSpell`, POW-M9-18).
+ */
 export function syncSignature(state: SimState, who: EntityId): void {
   const f = getComp(state.entities, who, 'fighter');
   const cb = getComp(state.entities, who, 'combatant');
   if (!f || !cb) return;
-  const sig = WEAPONS[cb.weapon]?.signature ?? null;
+  const w = WEAPONS[cb.weapon];
+  const sig = w?.family === 'magic' ? firstSpell(state, who) : (w?.signature ?? null);
   const t = sig ? TECHNIQUES[sig] : undefined;
   f.slots[0] = t && knows(state, who, t) ? sig : null;
   const ld = getComp(state.entities, who, 'loadouts');

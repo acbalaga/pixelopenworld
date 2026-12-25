@@ -264,7 +264,8 @@ function generatedIdentity(
       ? pick(r, hands)
       : pick(
           r,
-          MAIN_HANDS.filter((h) => h !== 'none'),
+          // Wands and rods came later (POW-M9-18): leaving them out keeps every Traveler's look.
+          MAIN_HANDS.filter((h) => h !== 'none' && h !== 'wand' && h !== 'rod'),
         )
     : 'none';
   if (look.mainHand === 'none' && look.offHand === 'shield') look.offHand = 'none';

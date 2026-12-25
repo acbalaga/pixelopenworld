@@ -31,8 +31,10 @@ import { hold, stagedSeeds, topPoints, type Cast } from '../support/stage';
 // keeps about two thirds of the crowd and these scenes come a little less often: the dance-off on 6
 // of 10 seeds (was 8), the ghost story and the dummy on 7. POW-M9-03 part B moved Sunken Mire's
 // home too: the ghost story comes on 6 and the dummy on 5. POW-M9-05 part B moved Frostspine's, and
-// gave Dawnmeadow visitors from every region (`TOWN_VISIT`), so its evenings stay as full.
-const RATE = { seeds: 10, wish: 8, dance: 6, ghost: 6, dummy: 5 } as const;
+// gave Dawnmeadow visitors from every region (`TOWN_VISIT`), so its evenings stay as full. POW-M9-18
+// gave Travelers new things to make, which reshuffles the dice: the ghost story comes on about half of
+// 60 seeds with or without them, and 10 seeds were too few to tell, so it is counted on 20.
+const RATE = { seeds: 10, wish: 8, dance: 6, ghost: 7, ghostSeeds: 20, dummy: 5 } as const;
 
 const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);
 const DAY0 = (MON + 2) * 86_400_000;
@@ -175,10 +177,10 @@ describe('an evening in Hearthford', () => {
     expect(dancing).toBeGreaterThanOrEqual(RATE.dance);
   }, 180_000);
 
-  it(`rate check: a ghost story at a camp at night on ${RATE.ghost} of ${RATE.seeds} seeds`, () => {
+  it(`rate check: a ghost story at a camp at night on ${RATE.ghost} of ${RATE.ghostSeeds} seeds`, () => {
     let hits = 0;
     const camp = PLACE_SPOTS['wayside.river_camp']!.focus!;
-    for (let seed = 1; seed <= RATE.seeds; seed++) {
+    for (let seed = 1; seed <= RATE.ghostSeeds; seed++) {
       const s = world(seed, { x: camp[0], y: camp[1] + 3 }, 22, NIGHT - 3600);
       const seen = run(s, 3600 + 14_000);
       if (idea(seen, 'ghost') >= 3) hits++;

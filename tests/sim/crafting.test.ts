@@ -421,8 +421,9 @@ describe('experimenting', () => {
     // POW-M8-05B added pitch, tarred plank, rope and sail canvas; POW-M8-09A the nine tier 3 and 4
     // refining recipes (ingots, planks, leathers, heat cloth, rivets, fittings), like the tier 1 and 2 ones.
     // POW-M9-10A added eleven: nine of tier 5 and 6 refining, and two arrow batches.
+    // POW-M9-18 added three: the first wand, staff and spell rod.
     // POW-M9-10B added ten: eight of tier 7 and 8 refining, and two arrow batches.
-    expect(start).toHaveLength(63);
+    expect(start).toHaveLength(66);
     for (const x of start) expect(bag(r).recipes).toContain(x.id);
     expect(bag(r).recipes).not.toContain('recipe.sword_iron');
     expect(learnRecipe(r.s, r.me, 'recipe.sword_iron')).toBe(true);
@@ -434,7 +435,7 @@ describe('experimenting', () => {
     // M6-02 added the hoe to Woodworking, M6-07 six furniture pieces; M6-04 brought Cooking to 100, M6-32 added three arrow batches.
     // POW-M8-03B added the moss cake. POW-M8-05B added pitch, tarred plank (woodworking), rope and sail canvas (tailoring).
     // POW-M8-09A added the tier 3 and 4 refining, gear and 22 dishes.
-    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([117, 108, 159]); // POW-M9-10B added tiers 7 and 8. // POW-M9-05 part B added the pine carving. POW-M9-04 added the sled and Frostspine's twelve dishes. // POW-M9-02 added Sunken Mire's twelve dishes. // POW-M9-10A added tiers 5 and 6. POW-M8-10 added the Cold Forge's anvil bell.
+    expect([by('smithing'), by('woodworking'), by('cooking')]).toEqual([125, 124, 159]); // POW-M9-18 added wands, staves and spell rods. // POW-M9-10B added tiers 7 and 8. // POW-M9-05 part B added the pine carving. POW-M9-04 added the sled and Frostspine's twelve dishes. // POW-M9-02 added Sunken Mire's twelve dishes. // POW-M9-10A added tiers 5 and 6. POW-M8-10 added the Cold Forge's anvil bell.
     for (const x of Object.values(RECIPES))
       expect(expand(x.ingredients).length, x.id).toBeLessThanOrEqual(C.maxIngredients);
   });

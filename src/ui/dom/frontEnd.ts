@@ -37,7 +37,8 @@ export interface FrontEndDeps {
   /** Draws part of a look's front view into a small canvas, from (x, y) of the frame. */
   drawCrop: (canvas: HTMLCanvasElement, look: DollSpec, x: number, y: number) => void;
   /** Paints the character preview (24 x 32) into a canvas. */
-  drawPreview: (canvas: HTMLCanvasElement, look: DollSpec, dir?: Facing) => void;
+  /** `saved` dresses the figure in what the saved character wears, not a new one's clothes. */
+  drawPreview: (canvas: HTMLCanvasElement, look: DollSpec, dir?: Facing, saved?: boolean) => void;
   rand: () => number;
   /** Restoring a save file from the title. `onImported` is set here; the game applies the import. */
   importer: Omit<ImportDeps, 'onImported'>;
@@ -120,7 +121,7 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       portrait.width = 24;
       portrait.height = 32;
       portrait.setAttribute('aria-hidden', 'true');
-      if (save) deps.drawPreview(portrait, save.look);
+      if (save) deps.drawPreview(portrait, save.look, 'down', true);
       else {
         deps.drawPreview(portrait, { ...randomDoll(deps.rand), mainHand: 'none', offHand: 'none' });
         portrait.classList.add('pow-silhouette');
