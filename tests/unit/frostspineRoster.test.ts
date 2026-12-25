@@ -163,7 +163,9 @@ describe('the baked map', () => {
 
   it('comes in from Ironvale three ways', () => {
     expect(
-      CROSSINGS.filter((c) => c.to.region === 'frostspine').map((c) => c.region),
+      CROSSINGS.filter((c) => c.to.region === 'frostspine' && c.region === 'ironvale').map(
+        (c) => c.region,
+      ),
       'the Highgate and the ice chimney',
     ).toEqual(['ironvale', 'ironvale']);
     expect(objects.some((o) => o.kind === 'fixture.cross_deep_rail_frostspine')).toBe(true);
@@ -189,6 +191,7 @@ describe('schema 64 to 65', () => {
       warmerAt: 0,
       runs: {},
       paid: {},
+      skin: 0,
     });
     expect(validateSave(up).reasons).toEqual([]);
   });

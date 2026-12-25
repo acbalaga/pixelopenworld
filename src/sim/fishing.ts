@@ -3,6 +3,7 @@ import { recordManual } from './automation/rate';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { FISH_BY_ITEM, LEGEND_PLACE } from '../content/fishing/fish';
 import { placeOf } from '../content/fishing/places';
+import { inMirage } from '../content/world/camps';
 import { ITEMS } from '../content/items';
 import type { NodeDef } from '../content/items/types';
 import { getComp, type EntityId } from './kernel/entities';
@@ -11,6 +12,7 @@ import { SUBPX } from './kernel/fixed';
 import { int, weighted } from './kernel/rng';
 import type { Fight } from './fishState';
 import { give, removeItem, useTool } from './items';
+import { currentRegion } from './region';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { currentWeather, dayPhase, seasonOf } from './time';
@@ -157,6 +159,17 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.winterKing.pct
   )
     return 'item.the_winter_king';
+  // Grandmother Carp: the well in Mirage's square, after dark, for a Fishing 75 hand who has not
+  // landed her. Once per save, by her record (POW-M9-06). She goes where the city goes.
+  if (
+    def.id === 'node.fishing_well' &&
+    inMirage(currentRegion(state), t.x, t.y) &&
+    state.fishing.records['item.grandmother_carp'] === undefined &&
+    dayPhase(state.worldTick) === 'night' &&
+    pointsOf(state, who, 'skill.fishing') >= F.grandmother.skill &&
+    int(state.rng.loot, 0, 99) < F.grandmother.pct
+  )
+    return 'item.grandmother_carp';
   // The Fogking: Glimmerpool, at dawn in fog, for a Fishing 35 hand who has not landed him. Once
   // per save, by his record (POW-M8-09 part C).
   if (

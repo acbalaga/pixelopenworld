@@ -42,6 +42,8 @@ const bomb = (
   });
 
 export const TIER78_CONSUMABLES: readonly ItemDef[] = [
+  // What calms Manyfold (POW-M9-06).
+  item('item.water_bowl', 'misc', { value: 140, tier: 7, bag: 'other', stack: 10 }),
   // Potions, tier 7.
   potion('item.potion_health_7', 590, 7, { hp: 400, sta: 0, foc: 0 }),
   potion('item.potion_stamina_7', 620, 7, {

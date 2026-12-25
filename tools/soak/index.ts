@@ -37,6 +37,7 @@ const ORDER = [
   'ironvale',
   'sunken_mire',
   'frostspine',
+  'glass_desert',
 ] as const;
 const gc = (globalThis as { gc?: () => void }).gc;
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { campGateKind, campOn } from '../../src/content/world/camps';
 import { CROSSINGS } from '../../src/content/world/crossings';
 import { FIXTURES, type FixtureDef } from '../../src/content/world/fixtures';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
@@ -84,11 +85,13 @@ function wander(region: string, x: number, y: number, free = new Set<string>()):
     const { grid, shut, doors, at } = LANDS[r]!;
     const here = doors.get(`${tx},${ty}`);
     for (const d of here ?? []) {
-      if (d.unlockedBy || d.flagGate || d.hidden) continue;
+      if (d.unlockedBy || d.flagGate || d.hidden || d.crossNeeds) continue;
       if (d.cross) push(d.cross.region, d.cross.x, d.cross.y);
-      const to = d.to ? (FIXTURES[d.to]?.at ?? at.get(d.to)) : undefined;
+      // The caravan city's way out leads to its gate, at whichever well it is.
+      const leads = d.toCamp ? campGateKind(campOn(0).id) : d.to;
+      const to = leads ? (FIXTURES[leads]?.at ?? at.get(leads)) : undefined;
       if (!to) continue;
-      const [ax, ay] = FIXTURES[d.to!]!.arrive ?? [0, 0];
+      const [ax, ay] = FIXTURES[leads!]!.arrive ?? [0, 0];
       push(r, Math.floor((to.x * 16 + 8 + ax) / 16), Math.floor((to.y * 16 + 8 + ay) / 16));
     }
     // A door takes whoever steps on it, so nobody walks on past one.

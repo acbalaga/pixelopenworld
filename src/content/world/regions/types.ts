@@ -8,7 +8,7 @@ import type { RailSpec } from '../rails/types';
 import type { DungeonDef } from '../dungeons/types';
 
 /** Ground a road lays down. */
-export type RoadSurface = 'dirt' | 'cobble' | 'planks' | 'boards';
+export type RoadSurface = 'dirt' | 'cobble' | 'planks' | 'boards' | 'packed';
 
 export interface TilePoint {
   x: number;

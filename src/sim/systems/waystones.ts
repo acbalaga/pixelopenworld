@@ -10,6 +10,8 @@ import { WORLD_TUNABLES as W } from '../../content/balance/world';
 import { spendCoin } from '../ledger';
 import { roomAt } from '../../content/world/rooms';
 import { dungeonOfRoom } from '../../content/world/dungeons';
+import { onLand } from '../../content/world/camps';
+import { dayIndex } from '../time';
 import { WAYSTONES, stoneKey, stoneAtTile } from '../../content/world/waystones';
 import { getComp, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -56,8 +58,11 @@ export function travelCost(state: SimState, who: EntityId, stone: string): numbe
   const def = WAYSTONES[currentRegion(state)]?.find((w) => w.id === stone);
   const pos = getComp(state.entities, who, 'pos');
   if (!def || !pos) return 0;
-  const dx = pos.x / SUBPX / TILE - def.x;
-  const dy = pos.y / SUBPX / TILE - def.y;
+  // Mirage is as far off as the well it stands at today (POW-M9-06).
+  const day = dayIndex(state.worldTick);
+  const from = { x: pos.x / SUBPX / TILE, y: pos.y / SUBPX / TILE };
+  const [a, b] = [onLand(currentRegion(state), from, day), onLand(currentRegion(state), def, day)];
+  const [dx, dy] = [a.x - b.x, a.y - b.y];
   return Math.max(W.travel.min, Math.ceil(Math.hypot(dx, dy) / W.travel.tilesPerCoin));
 }
 

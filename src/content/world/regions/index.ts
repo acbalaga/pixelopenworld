@@ -7,6 +7,7 @@ import { SALTREACH } from './saltreach/spec';
 import { IRONVALE } from './ironvale/spec';
 import { SUNKEN_MIRE } from './sunken_mire/spec';
 import { FROSTSPINE } from './frostspine/spec';
+import { GLASS_DESERT } from './glass_desert/spec';
 
 /** Every region spec the baker bakes, by id. The sample is a fixture for the baker's tests. */
 export const REGION_SPECS: Readonly<Record<string, RegionSpec>> = Object.fromEntries(
@@ -19,5 +20,6 @@ export const REGION_SPECS: Readonly<Record<string, RegionSpec>> = Object.fromEnt
     IRONVALE,
     SUNKEN_MIRE,
     FROSTSPINE,
+    GLASS_DESERT,
   ].map((r) => [r.id, r]),
 );

@@ -2,7 +2,7 @@ import { T75 } from '../../content/balance/techniques75';
 import { mastered } from '../combat/knowledge';
 import { FROST } from '../../content/balance/frost';
 import { blizzardStart } from '../../content/world/weather';
-import { coldKept, exposureOf, warmAt, warmBy } from '../cold';
+import { coldKept, exposureOf, fillPct, warmAt, warmBy } from '../cold';
 import { countItem } from '../items';
 import { getComp, query } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -36,7 +36,8 @@ export function coldSystem(state: SimState): void {
         const gentle = state.gentleCold ? C.gentlePct / 100 : 1;
         // Nothing Out There (POW-M9-10B): weather wears a third more slowly.
         const hardy = mastered(state, id, 'skill.survival') ? T75.weatherPct / 100 : 1;
-        const net = Math.max(0, exposed - coldKept(state, id)) * gentle * hardy;
+        const net =
+          Math.max(0, exposed - coldKept(state, id)) * gentle * hardy * (fillPct(state, id) / 100);
         // Whole points only, and no half point lost or gained over time.
         const k = state.tick / C.every;
         const add = Math.floor((k + 1) * net * share) - Math.floor(k * net * share);

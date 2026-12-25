@@ -34,7 +34,7 @@ export function contextTarget(state: SimState, who: EntityId): EntityId | null {
     if (entityFlooded(state, id)) continue;
     // Nor one that is not there for this avatar just now (POW-M9-05 part B).
     const def = FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? ''];
-    if (def?.present && !isPresent(state, who, def)) continue;
+    if ((def?.present || def?.when) && !isPresent(state, who, def)) continue;
     const q = getComp(state.entities, id, 'pos');
     if (!q) continue;
     const dx = q.x - p.x;

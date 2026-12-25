@@ -66,6 +66,12 @@ const ALDER = (weight: number): ScatterEntry => ({
   overhead: 'tile.alder_canopy',
   weight,
 });
+/** An ironpalm and its fronds. */
+const IRONPALM = (v: 0 | 1, weight: number): ScatterEntry => ({
+  object: `tile.ironpalm_${v}_trunk`,
+  overhead: `tile.ironpalm_${v}_canopy`,
+  weight,
+});
 /** A cloud pine and its snowed crown. */
 const CLOUD_PINE = (v: 0 | 1, weight: number): ScatterEntry => ({
   object: `tile.cloudpine_${v}_trunk`,
@@ -418,6 +424,145 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { ground: Terrain.DeepSnow, above: 0.55 },
       { ground: Terrain.Ice, above: 0.74 },
     ],
+  },
+  // The Glass Desert (POW-M9-06, regions/07-glass-desert). Hard sand shows through the dunes, and the
+  // glass comes up out of them in one field across the flats. The wall is red rock.
+  redwall: {
+    id: 'redwall',
+    ground: Terrain.RedFloor,
+    detailRate: 0,
+    details: [],
+    objectRate: 1,
+    objects: [{ object: 'tile.red_cliff_top', weight: 1 }],
+    wall: true,
+  },
+  softdunes: {
+    id: 'softdunes',
+    ground: Terrain.Dune,
+    detailRate: 0.035,
+    details: [
+      { detail: 'tile.sand_tracks', weight: 4 },
+      { detail: 'tile.silk_grass_wild', weight: 2 },
+      { detail: 'tile.old_bones', weight: 1 },
+    ],
+    objectRate: 0.02,
+    objects: [
+      { object: 'tile.cactus_0', weight: 4 },
+      { object: 'tile.cactus_1', weight: 4 },
+      { object: 'tile.red_rock_0', weight: 2 },
+      { object: 'tile.sand_bank', weight: 3 },
+    ],
+    pools: [{ ground: Terrain.Drove, above: 0.66 }],
+  },
+  droverline: {
+    id: 'droverline',
+    ground: Terrain.Dune,
+    detailRate: 0.04,
+    details: [
+      { detail: 'tile.sand_tracks', weight: 5 },
+      { detail: 'tile.silk_grass_wild', weight: 2 },
+    ],
+    objectRate: 0.014,
+    objects: [
+      { object: 'tile.cactus_1', weight: 2 },
+      { object: 'tile.red_rock_1', weight: 1 },
+      { object: 'tile.sand_bank', weight: 2 },
+    ],
+    pools: [{ ground: Terrain.Drove, above: 0.58 }],
+  },
+  oasis: {
+    id: 'oasis',
+    ground: Terrain.Dune,
+    detailRate: 0.08,
+    details: [
+      { detail: 'tile.silk_grass_wild', weight: 4 },
+      { detail: 'tile.sand_tracks', weight: 1 },
+    ],
+    objectRate: 0.05,
+    objects: [IRONPALM(0, 4), IRONPALM(1, 4), { object: 'tile.cactus_1', weight: 1 }],
+    pools: [{ ground: Terrain.Grass, above: 0.52 }],
+  },
+  whitepan: {
+    id: 'whitepan',
+    ground: Terrain.SaltPan,
+    detailRate: 0.012,
+    details: [
+      { detail: 'tile.old_bones', weight: 1 },
+      { detail: 'tile.sand_tracks', weight: 2 },
+    ],
+    objectRate: 0.012,
+    objects: [
+      { object: 'tile.salt_stack', weight: 1 },
+      { object: 'tile.red_rock_1', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Dune, above: 0.68 }],
+  },
+  redcanyons: {
+    id: 'redcanyons',
+    ground: Terrain.RedFloor,
+    detailRate: 0.09,
+    details: [
+      { detail: 'tile.red_pebbles', weight: 5 },
+      { detail: 'tile.silk_grass_wild', weight: 1 },
+    ],
+    objectRate: 0.045,
+    objects: [
+      { object: 'tile.red_rock_0', weight: 4 },
+      { object: 'tile.red_rock_1', weight: 4 },
+      { object: 'tile.cactus_0', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Dune, above: 0.62 }],
+  },
+  glassflats: {
+    id: 'glassflats',
+    ground: Terrain.Dune,
+    detailRate: 0.015,
+    details: [
+      { detail: 'tile.red_pebbles', weight: 1 },
+      { detail: 'tile.sand_tracks', weight: 1 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.glass_spire_0', weight: 3 },
+      { object: 'tile.glass_spire_1', weight: 3 },
+      { object: 'tile.red_rock_1', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Glass, above: 0.4 }],
+  },
+  buriedcity: {
+    id: 'buriedcity',
+    ground: Terrain.OldPaving,
+    detailRate: 0.03,
+    details: [
+      { detail: 'tile.sand_tracks', weight: 2 },
+      { detail: 'tile.red_pebbles', weight: 1 },
+    ],
+    objectRate: 0.045,
+    objects: [
+      { object: 'tile.old_column', weight: 2 },
+      { object: 'tile.old_column_broken', weight: 3 },
+      { object: 'tile.old_jars', weight: 2 },
+      { object: 'tile.jar_fallen', weight: 2 },
+      { object: 'tile.sand_bank', weight: 4 },
+    ],
+    pools: [{ ground: Terrain.Dune, above: 0.52 }],
+  },
+  shadecliffs: {
+    id: 'shadecliffs',
+    ground: Terrain.RedFloor,
+    detailRate: 0.07,
+    details: [
+      { detail: 'tile.red_pebbles', weight: 4 },
+      { detail: 'tile.silk_grass_wild', weight: 2 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.red_rock_0', weight: 3 },
+      { object: 'tile.red_rock_1', weight: 3 },
+      { object: 'tile.cactus_0', weight: 1 },
+      IRONPALM(0, 1),
+    ],
+    pools: [{ ground: Terrain.Dune, above: 0.6 }],
   },
   // Dawnmeadow (M4-04). Open downs: grass, a few bushes and rocks, wide views.
   downs: {
@@ -924,6 +1069,7 @@ export const CLIFF_TILES = { face: 'tile.cave_wall_face', top: 'tile.cave_wall_t
 /** Regions whose cliffs are not the plain brown rock (POW-M9-04). */
 export const REGION_CLIFFS: Readonly<Record<string, { face: string; top: string }>> = {
   frostspine: { face: 'tile.snow_cliff', top: 'tile.snow_cliff_top' },
+  glass_desert: { face: 'tile.red_cliff', top: 'tile.red_cliff_top' },
 };
 
 /** Resolved tileset ids, so the baker does not look names up per tile. */

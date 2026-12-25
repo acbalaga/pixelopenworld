@@ -1,3 +1,5 @@
+import { DESERT } from '../content/balance/desert';
+
 /** What Frostspine saves (POW-M9-04): how cold the avatar is, and best sled times. Kept apart so the state module can load it. */
 export interface FrostState {
   /** The cold gauge, 0 to `FROST.cold.full`. */
@@ -9,6 +11,8 @@ export interface FrostState {
   runs: Record<string, number>;
   /** The in-game day a run last paid Athletics, by run id. */
   paid: Record<string, number>;
+  /** Drinks left in the water skin (POW-M9-06). */
+  skin: number;
 }
 
 export const newFrost = (): FrostState => ({
@@ -17,6 +21,7 @@ export const newFrost = (): FrostState => ({
   warmerAt: 0,
   runs: {},
   paid: {},
+  skin: 0,
 });
 
 const count = (n: unknown): number =>
@@ -37,6 +42,7 @@ export function normalFrost(raw: Partial<FrostState> | undefined): FrostState {
     warmerAt: count(raw.warmerAt),
     runs: counts(raw.runs),
     paid: counts(raw.paid),
+    skin: Math.min(DESERT.sun.skinDrinks, count(raw.skin)),
   };
 }
 
@@ -45,5 +51,6 @@ export const hasFrost = (f: FrostState): boolean =>
   f.cold > 0 ||
   f.tonicUntil > 0 ||
   f.warmerAt > 0 ||
+  f.skin > 0 ||
   Object.keys(f.runs).length > 0 ||
   Object.keys(f.paid).length > 0;

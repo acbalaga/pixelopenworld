@@ -79,8 +79,8 @@ describe('tier 7 and 8 gear', () => {
     expect(power('item.sword_skysteel')).toBeGreaterThan(power('item.sword_star_iron'));
   });
 
-  it('has 115 things and two arrows, each with a short name, a line about it, and four units or fewer to make it', () => {
-    expect(TIER78_ITEMS).toHaveLength(115);
+  it('has 116 things and two arrows, each with a short name, a line about it, and four units or fewer to make it', () => {
+    expect(TIER78_ITEMS).toHaveLength(116);
     for (const i of TIER78_ITEMS) {
       expect(ITEM_STRINGS[i.nameKey]!.length, i.id).toBeLessThanOrEqual(20);
       expect(ITEM_STRINGS[i.descKey], i.id).toBeTruthy();
@@ -102,6 +102,7 @@ describe('tier 7 and 8 gear', () => {
       'item.elixir_clear_eye',
       'item.flask_glass',
       'item.flask_sand',
+      'item.water_bowl',
     ]);
   });
 });

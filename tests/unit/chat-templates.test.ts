@@ -28,7 +28,14 @@ import { hold, stagedSeeds, type Cast } from '../support/stage';
  * bottom prove every own line and every pair exchange works, whatever the dice.
  */
 const RATE = {
-  own: { seeds: [3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181], need: 8 },
+  // The last four came with POW-M9-06: its recipes shift the crowd's draws, and sixteen days held six.
+  own: {
+    seeds: [
+      3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765, 10946, 17711,
+      28657,
+    ],
+    need: 8,
+  },
   pair: { seeds: [3, 5, 8, 13, 21, 34, 55, 89], need: 1 },
 } as const;
 

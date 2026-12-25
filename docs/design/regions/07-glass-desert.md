@@ -70,9 +70,9 @@ The size matches Frostspine: about 20 hours and 16 new creatures.
 
 | Zone         | Day                                                                                 | Night                                                               |
 | ------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Dunes        | Sand Skink (shy, dives), Dune Hopper (shy, herd), Antlion (hostile, waits in a pit) | Dune Jackal (hostile, pack), Fennec (curious, steals)               |
+| Dunes        | Sand Skink (shy, dives), Dune Hopper (shy, herd), Antlion (hostile, waits in a pit) | Moon Jackal (hostile, pack), Fennec (curious, steals)               |
 | Oasis        | Saltback Camel (defensive, herd), Fennec (curious)                                  | Saltback Camel (defensive)                                          |
-| Salt pan     | Salt Golem (defensive, guard), Cinder Vulture (hostile, circles the tired)          | Dune Jackal (hostile, pack), Salt Golem (defensive)                 |
+| Salt pan     | Salt Golem (defensive, guard), Cinder Vulture (hostile, circles the tired)          | Moon Jackal (hostile, pack), Salt Golem (defensive)                 |
 | Canyons      | Horned Viper (hostile, waits in shade), Sunray Lizard (territorial, shoots light)   | Horned Viper (hostile)                                              |
 | Glass flats  | Glass Scorpion (territorial, guard), Mirrorfly (curious, swarm)                     | Glass Scorpion (hostile), **Manyfold** (field boss)                 |
 | Buried city  | Dust Clerk (territorial, walks rounds)                                              | Jar Lurker (hostile, sits still as a pot), Dust Clerk (territorial) |
@@ -95,6 +95,17 @@ The size matches Frostspine: about 20 hours and 16 new creatures.
 
 You can't get stuck: wells, Waystones and shade cliffs are always cool, and a Waystone always works. The Gentle cold setting becomes **Gentle weather** and covers both regions.
 
+### As built (POW-M9-06)
+
+- **Numbers** are in `src/content/balance/desert.ts`. Bare-headed at noon, the gauge fills in about a minute and a half on the dunes and in under one on the glass. A sunweave robe and hood, or a shade cloak, cover the dunes. The sun is up from minute 4 to minute 34 of the day, strongest at minute 19.
+- **Shade** is worked out from the height of what stands on the ground and where the sun is (`src/content/world/shade.ts`). The picture darkens the same ground the rule cools.
+- **The town** stands on ground of its own in the rows under the land. Its gate, and the wagons round it, are at South Well on days 1 and 2, West Well on 3 to 5 and Old Gate Well on 6 and 7. On the map it has a sheet of its own, and from outside it's marked at whichever well it's at. A trip to its Waystone costs what the walk to that well would.
+- **Sandstorms** come on about three dry days in eight and blow for four minutes, with two minutes' warning. They push whoever is out in one gently west, and not in the lee of a wall. Each leaves one of three sets of hatches bare: nine hatches in all, each opened once.
+- **Mirages** fade from six tiles off and are gone at three. Nothing in one can be used.
+- **The water skin** holds four drinks, and any well fills it.
+- **Twelve by twelve chunks of land:** about 92,000 open tiles, and all of it can be walked to from either road.
+- **Shut until POW-M9-07:** the four dungeons' fronts, the Mirror Stair's gates and every door in the settlements. Nobody lives here yet.
+
 ## Settlements
 
 - **Mirage (the town):** a ring of wagons round a fire. Square, craft wagons, the inn tent, the market, the rune house. Everything a town has.
@@ -106,12 +117,18 @@ Six Waystones: Mirage (it moves), Lantern Steps, Saltcamp, the guild hall, the p
 
 ## Ways in and out
 
-| Side        | Leads to             | Easy way                               | Harder ways                                                                               |
-| ----------- | -------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| South       | Sunken Mire (tier 5) | The Weir                               | The old culvert, the drover's ford                                                        |
-| East        | The Crown (tier 8)   | The Mirror Stair and its regional boss | A climb up the shade cliffs (Athletics 65). A sealed gate you read open (Deciphering 60). |
-| North-east  | Frostspine (tier 6)  | None                                   | You land here from the long glide off the summit. There's no way back up it.              |
-| North, west | The world's edge     | None until M11                         | None                                                                                      |
+| Side  | Leads to             | Easy way                               | Harder ways                                                                               |
+| ----- | -------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| South | Sunken Mire (tier 5) | The drove road                         | The Weir and its boss, the old culvert, the drover's ford                                 |
+| East  | The Crown (tier 8)   | The Mirror Stair and its regional boss | A climb up the shade cliffs (Athletics 65). A sealed gate you read open (Deciphering 60). |
+| North | Frostspine (tier 6)  | The salt road                          | You can also land here from the long glide off the summit. There's no way back up it.     |
+| West  | The world's edge     | None until M11                         | None                                                                                      |
+
+**Open roads (owner, December 25, 2026).** "The loading screen is okay as long as we're not restricting the player of wandering around the different maps." So every border here has a road anybody can walk, both ways, with no boss, skill or key:
+
+- **The drove road** runs from Sunken Mire's north edge, west of the Weir, to the Desert's south edge.
+- **The salt road** runs from the Desert's north edge to Frostspine's west edge.
+- **To the Crown,** proposed: a plain walk round the foot of the Mirror Stair, built with the Crown. The Mirror Stair stays the short way, with its boss, its reward and its Waystone.
 
 ## Dungeons and bosses
 

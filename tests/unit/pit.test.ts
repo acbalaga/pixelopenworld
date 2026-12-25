@@ -257,9 +257,9 @@ function minute(s: SimState, m: number): void {
 describe('over a simulated week', () => {
   it('each rumor is said at least once, in order, and only after its gate', () => {
     // Seed-pinned: the crowd's draw order shifts when items or recipes are added.
-    // POW-M9-05 part B moved Frostspine's Travelers home and added one recipe: seeds 1, 7, 9 and 10 no
-    // longer reach the third rumor in a week, and 8 does soonest.
-    const s = world(8);
+    // With the Glass Desert's recipes (POW-M9-06) seed 8 no longer reaches the third rumor in a week;
+    // 1 to 7 and 9 to 12 all do.
+    const s = world(1);
     const heardAt = new Map<string, number>();
     const quarryAt = new Map<string, number>();
     let visitAt = -1;

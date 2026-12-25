@@ -1,5 +1,5 @@
 import { FROST_BURROW, RIMEBACK_PASTURE } from '../../../regions/frostspine/roamers';
-import { crossingsIn } from '../../crossings';
+import { crossingsIn, SALT_ROAD } from '../../crossings';
 import { FS_MOUTHS } from '../../dungeons/frostspineMinis';
 import { FROSTSPINE_BUILT } from '../../dungeons/registry';
 import { SLED_RUNS } from '../../sledRuns';
@@ -224,6 +224,7 @@ export const FROSTSPINE_ARRIVALS = {
   highgate_yard: { x: 175, y: 379 },
   ice_chimney_top: { x: 243, y: 376 },
   deep_rail_mouth: { x: 79, y: 359 },
+  salt_road: SALT_ROAD.frostspine.land,
 } as const;
 
 const T = AT.highhearth;
@@ -252,6 +253,12 @@ const nodes = {
   w1: { x: 144, y: 204 },
   w2: { x: 128, y: 184 },
   w3: { x: 80, y: 180 },
+  // Off it, through the crags' foot and down: the salt road to the Glass Desert (POW-M9-06).
+  sr_1: { x: 62, y: 162 },
+  sr_2: { x: 28, y: 150 },
+  sr_3: { x: 26, y: 120 },
+  sr_4: { x: 8, y: SALT_ROAD.frostspine.y },
+  sr_5: { x: 0, y: SALT_ROAD.frostspine.y },
   pg_e: { x: AT.pilgrims.x + 30, y: 177 },
   // North, round the walls, to the Guides' Wall and the foot of the sled runs.
   n1: { x: 148, y: 158 },
@@ -296,6 +303,10 @@ const PATHS: readonly [NodeId, NodeId][] = [
   ['sl_e', 'f2'],
   ['f2', 'f3'],
   ['f3', 's5'],
+  ['w3', 'sr_1'],
+  ['sr_1', 'sr_2'],
+  ['sr_2', 'sr_3'],
+  ['sr_3', 'sr_4'],
 ];
 
 /** The meltwater: out from under the glacier, through the cloud pines, and into the rock past Snowline. */
@@ -547,6 +558,7 @@ export const FROSTSPINE: RegionSpec = {
     edges: [
       ...LANTERN.map(([a, b]) => ({ a, b, width: 3, surface: 'cobble' as const })),
       ...PATHS.map(([a, b]) => ({ a, b, width: 2, surface: 'dirt' as const })),
+      { a: 'sr_4', b: 'sr_5', width: 5, surface: 'dirt' },
     ],
   },
   rivers: [{ id: 'meltwater', width: 4, points: [...MELTWATER] }],

@@ -121,6 +121,7 @@ describe('with both regions open', () => {
       'item.elixir_stillwater',
       'item.flask_fire',
       'item.flask_smoke',
+      'item.water_bowl',
     ]);
   });
 });

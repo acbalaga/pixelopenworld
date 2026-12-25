@@ -266,6 +266,13 @@ const SETTLEMENT_STAMPS = new Set([
   'snowline',
   'base_camp',
   'bell_court',
+  // The Glass Desert (POW-M9-06). A well is a stopping place whether or not the caravan is there.
+  'gd_south_well',
+  'gd_west_well',
+  'gd_old_gate_well',
+  'lantern_steps',
+  'saltcamp',
+  'map_hall',
 ]);
 
 /**

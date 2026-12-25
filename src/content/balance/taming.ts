@@ -64,6 +64,8 @@ export const TAMING = {
     'creature.fen_ox': { meadow: 135, road: 140, woods: 120, other: 135 },
     // The Woolback is sure on snow and warm to sit on (POW-M9-04).
     'creature.woolback': { meadow: 145, road: 150, woods: 120, other: 160 },
+    // The Saltback Camel carries its own shade, and sand is only ground to it (POW-M9-06).
+    'creature.saltback_camel': { meadow: 150, road: 165, woods: 100, other: 170 },
   } as Readonly<Record<string, Readonly<Record<string, number>>>>,
   /** A tile with this many blocked neighbours in its 5 x 5 square counts as woods. */
   woodsBlocked: 4,

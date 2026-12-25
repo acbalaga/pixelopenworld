@@ -75,6 +75,17 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'pass_gate', x: 21, y: 175 },
     { id: 'frozen_beacon', x: 276, y: 79 },
   ],
+  // The Glass Desert (POW-M9-06, regions/07). The tiles match the stamps that stand them. Mirage's is
+  // in the caravan city itself, so it goes where the city goes (`camps`); the buried tower's is up a
+  // climb.
+  glass_desert: [
+    { id: 'mirage', x: 40, y: 429 },
+    { id: 'lantern_steps', x: 335, y: 246 },
+    { id: 'saltcamp', x: 79, y: 206 },
+    { id: 'map_hall', x: 85, y: 84 },
+    { id: 'mirror_stair', x: 365, y: 147 },
+    { id: 'buried_tower', x: 243, y: 234 },
+  ],
 };
 
 /**
@@ -89,6 +100,7 @@ export const HUB_STONES: Readonly<Record<string, string>> = {
   ironvale: 'stamp_square',
   sunken_mire: 'lamp_deck',
   frostspine: 'hearth_court',
+  glass_desert: 'mirage',
 };
 
 /** The key a stone is saved under: its region and id. */

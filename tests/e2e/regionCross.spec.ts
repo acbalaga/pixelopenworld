@@ -135,3 +135,14 @@ test('the yard past the Highgate leads on to Frostspine and back', async ({ page
   await cross(page, { x: 175, y: 383 }, 'ironvale', { x: 175, y: 6 });
   expect(problems.pageErrors).toEqual([]);
 });
+
+test('the drove road leads from Sunken Mire into the Glass Desert and back, open to anyone', async ({
+  page,
+}) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=sunken_mire&at=140,5&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 140, y: 0 }, 'glass_desert', { x: 108, y: 380 });
+  await cross(page, { x: 108, y: 383 }, 'sunken_mire', { x: 140, y: 3 });
+  expect(problems.pageErrors).toEqual([]);
+});

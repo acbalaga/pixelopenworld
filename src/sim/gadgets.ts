@@ -16,6 +16,7 @@ import { hangLantern } from './lanterns';
 import { cleansePool, useStilts } from './mire';
 import { useHandWarmer } from './cold';
 import { useSled } from './sled';
+import { drinkSkin } from './desert';
 
 /**
  * Gadgets (M3-14): the Use button on an item with a `gadget` does its one thing and uses it up.
@@ -166,6 +167,7 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   if (kind === 'stilts') return useStilts(state, who);
   // The hand warmer and the sled are kept too (POW-M9-04).
   if (kind === 'warm') return useHandWarmer(state, who);
+  if (kind === 'skin') return drinkSkin(state, who);
   if (kind === 'sled') return useSled(state, who);
   if (kind === 'hush') return hush(state, who, stack.item);
 

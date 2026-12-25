@@ -97,6 +97,24 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'the_white', x: 210, y: 56, r: 24 },
     { id: 'summit', x: 144, y: 76, r: 14 },
   ],
+  // The three wells, the smaller places, and the land's own names (POW-M9-06). Mirage's name stands at
+  // whichever well it is at, so it is not in this table (`ui/menu/mapModel`).
+  glass_desert: [
+    { id: 'south_well', x: 180, y: 336, r: 14 },
+    { id: 'west_well', x: 116, y: 274, r: 14 },
+    { id: 'old_gate_well', x: 212, y: 114, r: 14 },
+    { id: 'lantern_steps', x: 335, y: 240, r: 14 },
+    { id: 'saltcamp', x: 80, y: 206, r: 14 },
+    { id: 'map_hall', x: 80, y: 80, r: 14 },
+    { id: 'mirror_stair', x: 367, y: 144, r: 12 },
+    { id: 'burning_glass', x: 303, y: 83, r: 12 },
+    { id: 'drovers_line', x: 262, y: 270, r: 6 },
+    { id: 'red_canyons', x: 144, y: 64, r: 24 },
+    { id: 'salt_pan', x: 48, y: 224, r: 24 },
+    { id: 'buried_city', x: 212, y: 200, r: 24 },
+    { id: 'glass_flats', x: 326, y: 110, r: 24 },
+    { id: 'shade_cliffs', x: 308, y: 280, r: 20 },
+  ],
 };
 
 /**

@@ -172,3 +172,156 @@ Slower in tier 8 gear than in tier 6: none.
 | Stone (earth)         | Drop Icicle (critter)   | 0.9 (0/10)   | 0.9 (0/10)  | 0.9 (0/10)  |
 | Stone (earth)         | Underwhite (miniboss)   | 54.2 (0/10)  | 41.5 (0/10) | 31.1 (0/10) |
 | Stone (earth)         | Shard (critter)         | 0.9 (0/10)   | 0.9 (0/10)  | 0.4 (0/10)  |
+
+## The Glass Desert at tier 7 par (POW-M9-06)
+
+The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, the region's par, in the shade the whole time.
+
+**At tier 7 par:** 121 of 144 cells inside the target band (0.75 s of give). The avatar fell in 34 of 1440 fights.
+
+| Build                 | Creature                | Target s | Tier 7       | Band |
+| --------------------- | ----------------------- | -------- | ------------ | ---- |
+| Blades (sword)        | Sand Skink (critter)    | 1 to 4   | 1.6 (0/10)   | ok   |
+| Blades (sword)        | Dune Hopper (critter)   | 1 to 4   | 1.7 (0/10)   | ok   |
+| Blades (sword)        | Antlion (common)        | 4 to 8   | 5.3 (0/10)   | ok   |
+| Blades (sword)        | Moon Jackal (common)    | 4 to 8   | 4.4 (0/10)   | ok   |
+| Blades (sword)        | Fennec (critter)        | 1 to 4   | 2.1 (0/10)   | ok   |
+| Blades (sword)        | Saltback Camel (common) | 4 to 8   | 6.0 (0/10)   | ok   |
+| Blades (sword)        | Salt Golem (common)     | 4 to 8   | 5.3 (0/10)   | ok   |
+| Blades (sword)        | Cinder Vulture (common) | 4 to 8   | 3.4 (0/10)   | ok   |
+| Blades (sword)        | Horned Viper (common)   | 4 to 8   | 3.6 (0/10)   | ok   |
+| Blades (sword)        | Sunray Lizard (common)  | 4 to 8   | 4.8 (0/10)   | ok   |
+| Blades (sword)        | Glass Scorpion (common) | 4 to 8   | 6.7 (0/10)   | ok   |
+| Blades (sword)        | Mirrorfly (critter)     | 1 to 4   | 1.0 (0/10)   | ok   |
+| Blades (sword)        | Dust Clerk (common)     | 4 to 8   | 5.3 (0/10)   | ok   |
+| Blades (sword)        | Jar Lurker (common)     | 4 to 8   | 6.4 (0/10)   | ok   |
+| Blades (sword)        | Stone Herald (elite)    | 20 to 40 | 21.8 (2/10)  | ok   |
+| Blades (sword)        | Glass Sentry (common)   | 4 to 8   | 3.8 (0/10)   | ok   |
+| Blades (sword)        | Ink Blot (common)       | 4 to 8   | 3.1 (0/10)   | out  |
+| Blades (sword)        | Manyfold (miniboss)     | 60 to 90 | 74.7 (0/10)  | ok   |
+| Polearms (spear)      | Sand Skink (critter)    | 1 to 4   | 1.9 (0/10)   | ok   |
+| Polearms (spear)      | Dune Hopper (critter)   | 1 to 4   | 1.9 (0/10)   | ok   |
+| Polearms (spear)      | Antlion (common)        | 4 to 8   | 4.4 (0/10)   | ok   |
+| Polearms (spear)      | Moon Jackal (common)    | 4 to 8   | 3.9 (0/10)   | ok   |
+| Polearms (spear)      | Fennec (critter)        | 1 to 4   | 1.9 (0/10)   | ok   |
+| Polearms (spear)      | Saltback Camel (common) | 4 to 8   | 5.0 (0/10)   | ok   |
+| Polearms (spear)      | Salt Golem (common)     | 4 to 8   | 4.9 (0/10)   | ok   |
+| Polearms (spear)      | Cinder Vulture (common) | 4 to 8   | 3.7 (0/10)   | ok   |
+| Polearms (spear)      | Horned Viper (common)   | 4 to 8   | 3.3 (0/10)   | ok   |
+| Polearms (spear)      | Sunray Lizard (common)  | 4 to 8   | 3.5 (0/10)   | ok   |
+| Polearms (spear)      | Glass Scorpion (common) | 4 to 8   | 4.7 (0/10)   | ok   |
+| Polearms (spear)      | Mirrorfly (critter)     | 1 to 4   | 0.8 (0/10)   | ok   |
+| Polearms (spear)      | Dust Clerk (common)     | 4 to 8   | 4.6 (0/10)   | ok   |
+| Polearms (spear)      | Jar Lurker (common)     | 4 to 8   | 4.6 (0/10)   | ok   |
+| Polearms (spear)      | Stone Herald (elite)    | 20 to 40 | 21.3 (1/10)  | ok   |
+| Polearms (spear)      | Glass Sentry (common)   | 4 to 8   | 3.4 (0/10)   | ok   |
+| Polearms (spear)      | Ink Blot (common)       | 4 to 8   | 3.3 (0/10)   | ok   |
+| Polearms (spear)      | Manyfold (miniboss)     | 60 to 90 | 61.2 (0/10)  | ok   |
+| Heavy Arms (maul)     | Sand Skink (critter)    | 1 to 4   | 2.4 (0/10)   | ok   |
+| Heavy Arms (maul)     | Dune Hopper (critter)   | 1 to 4   | 2.4 (0/10)   | ok   |
+| Heavy Arms (maul)     | Antlion (common)        | 4 to 8   | 6.9 (0/10)   | ok   |
+| Heavy Arms (maul)     | Moon Jackal (common)    | 4 to 8   | 5.9 (0/10)   | ok   |
+| Heavy Arms (maul)     | Fennec (critter)        | 1 to 4   | 2.4 (0/10)   | ok   |
+| Heavy Arms (maul)     | Saltback Camel (common) | 4 to 8   | 8.8 (0/10)   | out  |
+| Heavy Arms (maul)     | Salt Golem (common)     | 4 to 8   | 7.7 (0/10)   | ok   |
+| Heavy Arms (maul)     | Cinder Vulture (common) | 4 to 8   | 5.0 (0/10)   | ok   |
+| Heavy Arms (maul)     | Horned Viper (common)   | 4 to 8   | 4.9 (0/10)   | ok   |
+| Heavy Arms (maul)     | Sunray Lizard (common)  | 4 to 8   | 4.9 (0/10)   | ok   |
+| Heavy Arms (maul)     | Glass Scorpion (common) | 4 to 8   | 8.4 (0/10)   | ok   |
+| Heavy Arms (maul)     | Mirrorfly (critter)     | 1 to 4   | 1.3 (0/10)   | ok   |
+| Heavy Arms (maul)     | Dust Clerk (common)     | 4 to 8   | 7.5 (0/10)   | ok   |
+| Heavy Arms (maul)     | Jar Lurker (common)     | 4 to 8   | 7.2 (0/10)   | ok   |
+| Heavy Arms (maul)     | Stone Herald (elite)    | 20 to 40 | 37.7 (6/10)  | ok   |
+| Heavy Arms (maul)     | Glass Sentry (common)   | 4 to 8   | 6.0 (0/10)   | ok   |
+| Heavy Arms (maul)     | Ink Blot (common)       | 4 to 8   | 4.9 (0/10)   | ok   |
+| Heavy Arms (maul)     | Manyfold (miniboss)     | 60 to 90 | 118.2 (6/10) | out  |
+| Archery (bow)         | Sand Skink (critter)    | 1 to 4   | 2.1 (0/10)   | ok   |
+| Archery (bow)         | Dune Hopper (critter)   | 1 to 4   | 2.1 (0/10)   | ok   |
+| Archery (bow)         | Antlion (common)        | 4 to 8   | 5.7 (0/10)   | ok   |
+| Archery (bow)         | Moon Jackal (common)    | 4 to 8   | 3.8 (0/10)   | ok   |
+| Archery (bow)         | Fennec (critter)        | 1 to 4   | 2.0 (0/10)   | ok   |
+| Archery (bow)         | Saltback Camel (common) | 4 to 8   | 4.7 (0/10)   | ok   |
+| Archery (bow)         | Salt Golem (common)     | 4 to 8   | 3.8 (0/10)   | ok   |
+| Archery (bow)         | Cinder Vulture (common) | 4 to 8   | 4.4 (0/10)   | ok   |
+| Archery (bow)         | Horned Viper (common)   | 4 to 8   | 3.4 (0/10)   | ok   |
+| Archery (bow)         | Sunray Lizard (common)  | 4 to 8   | 3.8 (0/10)   | ok   |
+| Archery (bow)         | Glass Scorpion (common) | 4 to 8   | 3.5 (0/10)   | ok   |
+| Archery (bow)         | Mirrorfly (critter)     | 1 to 4   | 2.3 (0/10)   | ok   |
+| Archery (bow)         | Dust Clerk (common)     | 4 to 8   | 3.7 (0/10)   | ok   |
+| Archery (bow)         | Jar Lurker (common)     | 4 to 8   | 3.6 (0/10)   | ok   |
+| Archery (bow)         | Stone Herald (elite)    | 20 to 40 | 16.3 (0/10)  | out  |
+| Archery (bow)         | Glass Sentry (common)   | 4 to 8   | 3.4 (0/10)   | ok   |
+| Archery (bow)         | Ink Blot (common)       | 4 to 8   | 2.9 (0/10)   | out  |
+| Archery (bow)         | Manyfold (miniboss)     | 60 to 90 | 54.9 (0/10)  | out  |
+| Unarmed (cloth wraps) | Sand Skink (critter)    | 1 to 4   | 1.5 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Dune Hopper (critter)   | 1 to 4   | 1.5 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Antlion (common)        | 4 to 8   | 2.8 (0/10)   | out  |
+| Unarmed (cloth wraps) | Moon Jackal (common)    | 4 to 8   | 3.8 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Fennec (critter)        | 1 to 4   | 1.5 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Saltback Camel (common) | 4 to 8   | 6.0 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Salt Golem (common)     | 4 to 8   | 4.4 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Cinder Vulture (common) | 4 to 8   | 5.7 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Horned Viper (common)   | 4 to 8   | 3.5 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Sunray Lizard (common)  | 4 to 8   | 4.1 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Glass Scorpion (common) | 4 to 8   | 5.0 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Mirrorfly (critter)     | 1 to 4   | 1.9 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Dust Clerk (common)     | 4 to 8   | 4.4 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Jar Lurker (common)     | 4 to 8   | 4.9 (0/10)   | ok   |
+| Unarmed (cloth wraps) | Stone Herald (elite)    | 20 to 40 | 18.9 (1/10)  | out  |
+| Unarmed (cloth wraps) | Glass Sentry (common)   | 4 to 8   | 3.1 (0/10)   | out  |
+| Unarmed (cloth wraps) | Ink Blot (common)       | 4 to 8   | 2.9 (0/10)   | out  |
+| Unarmed (cloth wraps) | Manyfold (miniboss)     | 60 to 90 | 62.7 (0/10)  | ok   |
+| Ember (fire)          | Sand Skink (critter)    | 1 to 4   | 2.1 (0/10)   | ok   |
+| Ember (fire)          | Dune Hopper (critter)   | 1 to 4   | 2.1 (0/10)   | ok   |
+| Ember (fire)          | Antlion (common)        | 4 to 8   | 5.3 (0/10)   | ok   |
+| Ember (fire)          | Moon Jackal (common)    | 4 to 8   | 3.1 (0/10)   | out  |
+| Ember (fire)          | Fennec (critter)        | 1 to 4   | 2.1 (0/10)   | ok   |
+| Ember (fire)          | Saltback Camel (common) | 4 to 8   | 4.4 (0/10)   | ok   |
+| Ember (fire)          | Salt Golem (common)     | 4 to 8   | 4.1 (0/10)   | ok   |
+| Ember (fire)          | Cinder Vulture (common) | 4 to 8   | 4.4 (0/10)   | ok   |
+| Ember (fire)          | Horned Viper (common)   | 4 to 8   | 3.0 (0/10)   | out  |
+| Ember (fire)          | Sunray Lizard (common)  | 4 to 8   | 3.9 (0/10)   | ok   |
+| Ember (fire)          | Glass Scorpion (common) | 4 to 8   | 3.9 (2/10)   | ok   |
+| Ember (fire)          | Mirrorfly (critter)     | 1 to 4   | 2.4 (0/10)   | ok   |
+| Ember (fire)          | Dust Clerk (common)     | 4 to 8   | 3.3 (0/10)   | ok   |
+| Ember (fire)          | Jar Lurker (common)     | 4 to 8   | 3.3 (0/10)   | ok   |
+| Ember (fire)          | Stone Herald (elite)    | 20 to 40 | 15.6 (4/10)  | out  |
+| Ember (fire)          | Glass Sentry (common)   | 4 to 8   | 3.0 (0/10)   | out  |
+| Ember (fire)          | Ink Blot (common)       | 4 to 8   | 2.6 (0/10)   | out  |
+| Ember (fire)          | Manyfold (miniboss)     | 60 to 90 | 49.0 (1/10)  | out  |
+| Tide (water)          | Sand Skink (critter)    | 1 to 4   | 2.0 (0/10)   | ok   |
+| Tide (water)          | Dune Hopper (critter)   | 1 to 4   | 2.0 (0/10)   | ok   |
+| Tide (water)          | Antlion (common)        | 4 to 8   | 4.9 (0/10)   | ok   |
+| Tide (water)          | Moon Jackal (common)    | 4 to 8   | 4.2 (0/10)   | ok   |
+| Tide (water)          | Fennec (critter)        | 1 to 4   | 2.1 (0/10)   | ok   |
+| Tide (water)          | Saltback Camel (common) | 4 to 8   | 5.1 (0/10)   | ok   |
+| Tide (water)          | Salt Golem (common)     | 4 to 8   | 4.3 (0/10)   | ok   |
+| Tide (water)          | Cinder Vulture (common) | 4 to 8   | 3.6 (0/10)   | ok   |
+| Tide (water)          | Horned Viper (common)   | 4 to 8   | 3.1 (0/10)   | out  |
+| Tide (water)          | Sunray Lizard (common)  | 4 to 8   | 4.3 (0/10)   | ok   |
+| Tide (water)          | Glass Scorpion (common) | 4 to 8   | 4.7 (0/10)   | ok   |
+| Tide (water)          | Mirrorfly (critter)     | 1 to 4   | 1.7 (0/10)   | ok   |
+| Tide (water)          | Dust Clerk (common)     | 4 to 8   | 4.7 (0/10)   | ok   |
+| Tide (water)          | Jar Lurker (common)     | 4 to 8   | 4.2 (0/10)   | ok   |
+| Tide (water)          | Stone Herald (elite)    | 20 to 40 | 21.5 (3/10)  | ok   |
+| Tide (water)          | Glass Sentry (common)   | 4 to 8   | 4.1 (0/10)   | ok   |
+| Tide (water)          | Ink Blot (common)       | 4 to 8   | 3.4 (0/10)   | ok   |
+| Tide (water)          | Manyfold (miniboss)     | 60 to 90 | 57.0 (1/10)  | out  |
+| Stone (earth)         | Sand Skink (critter)    | 1 to 4   | 0.9 (0/10)   | ok   |
+| Stone (earth)         | Dune Hopper (critter)   | 1 to 4   | 0.9 (0/10)   | ok   |
+| Stone (earth)         | Antlion (common)        | 4 to 8   | 3.8 (0/10)   | ok   |
+| Stone (earth)         | Moon Jackal (common)    | 4 to 8   | 3.9 (0/10)   | ok   |
+| Stone (earth)         | Fennec (critter)        | 1 to 4   | 0.9 (0/10)   | ok   |
+| Stone (earth)         | Saltback Camel (common) | 4 to 8   | 4.8 (0/10)   | ok   |
+| Stone (earth)         | Salt Golem (common)     | 4 to 8   | 5.0 (0/10)   | ok   |
+| Stone (earth)         | Cinder Vulture (common) | 4 to 8   | 3.0 (0/10)   | out  |
+| Stone (earth)         | Horned Viper (common)   | 4 to 8   | 2.5 (0/10)   | out  |
+| Stone (earth)         | Sunray Lizard (common)  | 4 to 8   | 3.7 (0/10)   | ok   |
+| Stone (earth)         | Glass Scorpion (common) | 4 to 8   | 5.3 (1/10)   | ok   |
+| Stone (earth)         | Mirrorfly (critter)     | 1 to 4   | 0.9 (0/10)   | ok   |
+| Stone (earth)         | Dust Clerk (common)     | 4 to 8   | 4.8 (0/10)   | ok   |
+| Stone (earth)         | Jar Lurker (common)     | 4 to 8   | 4.1 (1/10)   | ok   |
+| Stone (earth)         | Stone Herald (elite)    | 20 to 40 | 18.5 (3/10)  | out  |
+| Stone (earth)         | Glass Sentry (common)   | 4 to 8   | 2.7 (0/10)   | out  |
+| Stone (earth)         | Ink Blot (common)       | 4 to 8   | 3.0 (0/10)   | out  |
+| Stone (earth)         | Manyfold (miniboss)     | 60 to 90 | 60.3 (2/10)  | ok   |

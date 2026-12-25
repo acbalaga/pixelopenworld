@@ -17,6 +17,7 @@ import { onStilts } from '../stilts';
 import { isDiving } from '../dive';
 import { climbPct, hasSpikes, isClimbing } from '../climb';
 import { slideMoved, slideVelocity } from '../slide';
+import { dunePct } from '../desert';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
@@ -244,7 +245,8 @@ export function movementSystem(state: SimState): void {
           (((ride ?? base) * swing) / 100) *
             (boat || swimming ? 1 : wadePct(state, id) / 100) *
             (climbPct(state, id) / 100) *
-            (snowPct(state, id, a.intent) / 100),
+            (snowPct(state, id, a.intent) / 100) *
+            (dunePct(state, id) / 100),
         ),
         'moveSpeed',
         statusMods(state, id),

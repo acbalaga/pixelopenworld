@@ -97,7 +97,7 @@ export const TIER78_GEAR: readonly ItemDef[] = [
   tool('item.hammer_skysteel', 8, 'item.hammer_iron'),
   // Special pieces, read by id by the region that brings their rule: the Desert's heat and mirages
   // (POW-M9-06), the Crown's floating stones (POW-M9-08).
-  item('item.water_skin', 'misc', { value: 460, tier: 7, stack: 1, bag: 'tools' }),
+  item('item.water_skin', 'misc', { value: 460, tier: 7, stack: 1, bag: 'tools', gadget: 'skin' }),
   piece('item.cloak_shade', 7, 'item.robe_silk', false, { top: 'robe', topColor: 'brown' }, true),
   piece('item.glasses_smoked', 7, 'item.hood_silk', false, undefined, true),
   piece('item.boots_feather', 8, 'item.band_iron'),
@@ -193,6 +193,11 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 8, 'item.chaps_storm', [[SL, 2]]),
   make('tailoring', LOOM, 8, 'item.boots_feather', [[SL], [SC], ['item.duck_feather', 2]]),
   // Tinkering: rings, amulets, a belt of wire, glasses and the caller.
+  // Clear water that will not spill, to set down on the glass: what Manyfold comes to (POW-M9-06).
+  make('tinkering', TINK, 7, 'item.water_bowl', [
+    ['item.clay', 2],
+    ['item.dew_vial', 2],
+  ]),
   make('tinkering', TINK, 7, 'item.ring_sunstone', [['item.sunstone'], [SI]]),
   make('tinkering', TINK, 7, 'item.amulet_lapis', [['item.lapis'], [CORD]]),
   make('tinkering', TINK, 7, 'item.glasses_smoked', [[RESIN, 2], ['item.salt_coal'], [SI]]),

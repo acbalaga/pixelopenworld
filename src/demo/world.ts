@@ -17,6 +17,7 @@ import region3Url from '../../baked/atlas-region-3.png?url';
 import region4Url from '../../baked/atlas-region-4.png?url';
 import region5Url from '../../baked/atlas-region-5.png?url';
 import region6Url from '../../baked/atlas-region-6.png?url';
+import region7Url from '../../baked/atlas-region-7.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -249,6 +250,7 @@ import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
+import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
 import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
 import {
@@ -279,7 +281,10 @@ import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
 import { MIRE_STRINGS } from '../content/strings/mire';
+import { DESERT_STRINGS } from '../content/strings/desert';
 import { FROST_STRINGS } from '../content/strings/frost';
+import type { CampId } from '../content/world/camps';
+import { isHot } from '../sim/desert';
 import { FROST } from '../content/balance/frost';
 import { SLED_RUNS } from '../content/world/sledRuns';
 import { exposureOf } from '../sim/cold';
@@ -430,6 +435,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-4': region4Url,
       'region-5': region5Url,
       'region-6': region6Url,
+      'region-7': region7Url,
       dungeon: dungeonUrl,
     }),
   }));
@@ -1179,14 +1185,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     ay: number,
     safe: { y: number; h: number },
   ): void => {
-    if (landmarkBoxes.length === 0) return;
+    // The caravan's smoke is seen from anywhere in the Glass Desert (POW-M9-06).
+    const camp = desertView.campBox(ax, ay);
+    if (landmarkBoxes.length === 0 && !camp) return;
     const L = LANDMARK_BALANCE;
     const marks = edgeMarkers(
       { cx, cy, w: renderer.width, h: renderer.height },
       { x: ax, y: ay },
-      landmarkBoxes,
+      camp ? [camp] : landmarkBoxes,
       {
-        rangePx: L.markerRangeChunks * CHUNK_TILES * TILE_PX,
+        rangePx: camp ? Infinity : L.markerRangeChunks * CHUNK_TILES * TILE_PX,
         max: L.markersShown,
         size: MARKER_PX,
         inset: L.markerInsetPx,
@@ -1557,7 +1565,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       }
       // A hidden niche is drawn only once Hexing has revealed it.
       if (def.hidden && !f.revealed) continue;
-      if (def.present && !isPresent(state, who, def)) continue;
+      if (def.when && 'mirage' in def.when) continue;
+      if ((def.present || def.when) && !isPresent(state, who, def)) continue;
       let frame = fixtureFrame(def.type, f.open);
       if (def.type === 'door' || def.type === 'gate' || def.type === 'chest') {
         // A fixture opened this session plays its opening frames first. One loaded already open
@@ -1591,6 +1600,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     rect: (...a) => renderer.drawRect(...a),
     light: (...a) => renderer.drawLight(...a),
   };
+  const desertView = new DesertView(state);
   /** The fixtures of a room by tile, as the dungeon drawings want them. */
   const fixturesIn = (r: { x0: number; y0: number; x1: number; y1: number }): FxFixture[] => {
     const out: FxFixture[] = [];
@@ -2429,7 +2439,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       coldAskedAt = now;
       coldNow = exposureOf(state, who);
     }
-    if (coldNow <= 0 || settings.get().reducedMotion) return;
+    if (coldNow <= 0 || isHot(state) || settings.get().reducedMotion) return;
     if (now - breathAt > 2800) breathAt = now;
     const t = now - breathAt;
     if (t > 900) return;
@@ -2445,11 +2455,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       t < 400 ? 0.8 : 0.45,
     );
   };
-  /** Rime creeping in from the edges of the screen, from half cold to freezing. */
+  /** Rime creeping in from the edges of the screen, from half cold to freezing, or a glare in the sun. */
   const drawRime = (w: number, h: number): void => {
     const k = Math.min(1, (state.frost.cold - FROST.cold.half) / FROST.cold.half);
     if (k <= 0) return;
-    const c = PALETTE[31] as string;
+    const c = PALETTE[isHot(state) ? 22 : 31] as string;
     for (let i = 0; i < 4; i++) {
       const d = Math.round((i + 1) * (2 + 3 * k));
       const a = 0.05 + 0.13 * k;
@@ -2637,6 +2647,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           0.9,
         );
       }
+    }
+    // Manyfold shows as five, and only one of the five has a shadow (POW-M9-06).
+    if (spriteId === 'creature.manyfold' && !dead) {
+      const b = animOf('fx.manyfold', name, facing);
+      for (const o of manyfoldOthers(now))
+        renderer.drawSprite(
+          Layer.Objects,
+          atlas.animFrame(b, t),
+          x + o.x,
+          y + o.y,
+          atlas.animFlip(b),
+          0.92,
+        );
     }
     const carted = id === who && state.rail?.rider === who;
     const stroke = Math.floor(now / (SWIM.strokeTicks * (1000 / 30))) % 2;
@@ -3005,7 +3028,29 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'dive' && e.step === 'back' && e.who === who)
                 mireLine(MIRE_STRINGS.diveBack);
               // Frostspine (POW-M9-04): the cold, the walls, the sled and the bell.
-              else if (e.type === 'cold' && e.who === who) frostLine(FROST_STRINGS[e.step]);
+              else if (e.type === 'cold' && e.who === who)
+                frostLine((isHot(state) ? DESERT_STRINGS : FROST_STRINGS)[e.step]);
+              // The Glass Desert (POW-M9-06): the storm's warning, the wells, and the moving city.
+              else if (e.type === 'stormWarning') frostLine(DESERT_STRINGS.storm);
+              else if (e.type === 'campMoved' && e.who === who)
+                frostLine(
+                  (e.inside ? DESERT_STRINGS.movedInside : DESERT_STRINGS.moved).replace(
+                    '{well}',
+                    DESERT_STRINGS.wells[e.to as CampId],
+                  ),
+                );
+              else if (e.type === 'well' && e.who === who)
+                frostLine(e.filled ? DESERT_STRINGS.filled : DESERT_STRINGS.drank);
+              else if (e.type === 'waterSkin' && e.who === who)
+                frostLine(
+                  e.ok
+                    ? DESERT_STRINGS.skin.replace('{n}', String(e.left))
+                    : e.left === 0
+                      ? DESERT_STRINGS.skinEmpty
+                      : DESERT_STRINGS.skinNo,
+                );
+              else if (e.type === 'wayShut' && e.who === who)
+                frostLine(DESERT_STRINGS.shut[e.why as keyof typeof DESERT_STRINGS.shut]);
               else if (e.type === 'handWarmer' && e.who === who)
                 frostLine(e.ok ? FROST_STRINGS.warmer : FROST_STRINGS.warmerNo);
               else if (e.type === 'slipped' && e.who === who) frostLine(FROST_STRINGS.slipped);
@@ -3589,7 +3634,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           );
           const working = drawnRoom ? fixturesIn(room) : [];
           if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
+          desertView.drawShade(fxPen, view);
           drawFixtures(now);
+          desertView.drawMirages(fxPen, who, now, settings.get().reducedMotion);
           if (drawnRoom && !dark) drawWind(fxPen, working, now);
           if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
             drawBeams(fxPen, traceBeams(state).runs, now);
@@ -3801,6 +3848,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const gy = camera.y + shake.y;
           drawLandmarks(pxX, pxY - 8);
           drawLandmarkMarkers(gx, gy, pxX, pxY, vp.current.safe);
+          desertView.drawSmoke(fxPen, now, settings.get().reducedMotion);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
           if (sky2.multiply)
@@ -4146,6 +4194,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           mmPerLogicalPx: v.mmPerLogicalPx,
           settings: settings.get(),
           cold: state.frost.cold > 0 || coldNow > 0 ? state.frost.cold / FROST.cold.full : null,
+          hot: isHot(state),
           icon: iconOf,
         });
         drawLockFrame(renderer, fonts.small, state, who, Math.floor(v.width / 2), v.safe.y + 15);

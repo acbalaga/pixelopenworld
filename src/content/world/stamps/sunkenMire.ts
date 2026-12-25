@@ -400,12 +400,23 @@ function covePunt(): StampV2 {
 /** The closed yard past the Weir, on the dry road. All three ways north end here until the Glass Desert. */
 function desertYard(): StampV2 {
   const b = new StampBuilder(16, 10, Terrain.Slate);
-  b.wall(0, 0, 15, 0);
+  // One gap, north: the way out to the Glass Desert (POW-M9-06).
+  b.wall(0, 0, 15, 0, [7]);
   b.wall(0, 0, 0, 9);
   b.wall(15, 0, 15, 9);
-  b.object(7, 1, 'tile.board').object(8, 1, 'tile.board');
+  b.object(4, 1, 'tile.board').object(11, 1, 'tile.board');
   b.object(3, 4, 'tile.crate').object(12, 5, 'tile.barrel').object(8, 5, 'tile.lamp_dark');
   return b.toStamp('desert_yard');
+}
+
+/** The drover's ford (POW-M9-06): a gap in the rock, black water through it, and hoof marks going in. */
+function droversFord(): StampV2 {
+  const b = new StampBuilder(13, 8, Terrain.Slate);
+  for (let x = 0; x < 13; x++)
+    for (let y = 0; y < 4; y++) if (x < 5 || x > 7) b.object(x, y, 'tile.rock');
+  b.rect(5, 0, 3, 6, Terrain.Murk);
+  b.object(3, 5, 'tile.lamp_dark').object(9, 5, 'tile.sign_post').object(10, 6, 'tile.fodder');
+  return b.toStamp('drovers_ford');
 }
 
 /** One far sight as a stamp: the tile is dressing, out of reach. */
@@ -434,6 +445,7 @@ export const SUNKEN_MIRE_STAMPS: readonly StampV2[] = [
   boatLanding(),
   covePunt(),
   desertYard(),
+  droversFord(),
   sight('mire_far_stones', 'tile.far_stones'),
   sight('mire_far_glass', 'tile.far_glass'),
   sight('mire_far_shapes', 'tile.far_shapes'),

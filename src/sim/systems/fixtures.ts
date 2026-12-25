@@ -1,3 +1,6 @@
+import { campGateKind } from '../../content/world/camps';
+import { campNow, useWell, wayShut } from '../desert';
+import { isPresent } from '../fixturePresent';
 import { currentRegion } from '../region';
 import { moorBoats } from '../boatMoor';
 import { pointsOf } from '../skills';
@@ -694,6 +697,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return useChest(state, who, target);
     case 'slide':
       return useSlide(state, who, target);
+    case 'well':
+      return useWell(state, who);
     case 'mailbox':
       emit(state.events, { type: 'mailOpened', id: target, who });
       return;
@@ -875,8 +880,11 @@ export function fixturesSystem(state: SimState): void {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
     const p = getComp(state.entities, id, 'pos');
-    if (!f || def?.type !== 'portal' || (!def.to && !def.cross) || !p) continue;
+    if (!f || def?.type !== 'portal' || !p) continue;
+    const leads = def.toCamp ? campGateKind(campNow(state).id) : def.to;
+    if (!leads && !def.cross) continue;
     if (def.unlockedBy && !f.open) continue;
+    if (def.when && !isPresent(state, id, def)) continue;
     for (const a of avatars) {
       const q = getComp(state.entities, a, 'pos');
       if (!q) continue;
@@ -887,6 +895,12 @@ export function fixturesSystem(state: SimState): void {
       // is written. Touched once until the move is made.
       if (def.cross) {
         if (state.crossing) continue;
+        const why = def.crossNeeds ? wayShut(state, a, def.crossNeeds) : null;
+        if (why !== null && def.crossNeeds) {
+          if (state.tick % 60 === 0)
+            emit(state.events, { type: 'wayShut', who: a, way: def.crossNeeds, why });
+          continue;
+        }
         state.crossing = { ...def.cross };
         const v = getComp(state.entities, a, 'vel');
         if (v) {
@@ -901,9 +915,9 @@ export function fixturesSystem(state: SimState): void {
         emit(state.events, { type: 'houseOffered', id: a, plot: housePlotOfDoor(f.kind) });
         continue;
       }
-      if (!def.to) continue;
-      const dest = FIXTURES[def.to];
-      const dp = portalTarget(state, def.to);
+      if (!leads) continue;
+      const dest = FIXTURES[leads];
+      const dp = portalTarget(state, leads);
       if (!dest || !dp) continue;
       // The inn room is not the player's home: the stair door takes a coin (checked after the
       // target resolves, so a missing target never costs one).

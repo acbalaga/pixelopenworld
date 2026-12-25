@@ -22,6 +22,7 @@ import { lostTo, patternDriven } from './boss';
 import { noticePct } from '../weatherEffects';
 import { entityFlooded } from '../tide';
 import { ripplePct } from '../mireWater';
+import { glassPct } from '../desert';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
 /** Ticks a creature spends noticing before it commits (about a third of a second). */
@@ -64,7 +65,11 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     // Quiet Step (POW-M9-10A): noticed from closer, hidden or not.
     const quiet = Math.max(0, 100 + modPct(statusMods(state, id), 'noticedPct'));
     const reach = Math.floor(
-      (range * ripplePct(state, id, by) * quiet * (hidden ? TB.hide.noticePct : 100)) / 1000000,
+      (range *
+        ((ripplePct(state, id, by) * glassPct(state, id)) / 100) *
+        quiet *
+        (hidden ? TB.hide.noticePct : 100)) /
+        1000000,
     );
     if (hidden && d <= range && d > reach && !(hidden.ids ??= []).includes(by)) {
       hidden.ids.push(by);

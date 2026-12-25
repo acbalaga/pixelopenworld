@@ -142,7 +142,7 @@ function ready(kind: string): { r: Rig; id: number } {
 describe('the tameables of regions 2 to 6', () => {
   it('are 30 more, each with a creature and a food that exist', () => {
     expect(ALL).toHaveLength(30);
-    expect(Object.keys(TAMEABLES)).toHaveLength(38);
+    expect(Object.keys(TAMEABLES)).toHaveLength(44);
     for (const kind of ALL) {
       const d = TAMEABLES[kind];
       expect(d, kind).toBeDefined();

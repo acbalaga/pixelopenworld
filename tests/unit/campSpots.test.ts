@@ -6,6 +6,7 @@ import {
   inSettlement,
   settlementRects,
 } from '../../src/content/world/settlements';
+import { STAMPS } from '../../src/content/world/stamps';
 
 const camps = DAWNMEADOW.placements.filter((p) => p.kind === 'fixture.rest_point' && !p.stamp);
 
@@ -14,6 +15,8 @@ describe('settlements for camps (POW-M4-23C)', () => {
     for (const s of REGION_SETTLEMENTS['dawnmeadow']!) {
       const placed = DAWNMEADOW.placements.find((p) => p.stamp === s.stamp);
       expect(placed, s.stamp).toMatchObject({ x: s.x, y: s.y });
+      const rows = STAMPS[s.stamp]?.layers.ground ?? [];
+      expect([rows[0]?.length, rows.length], s.stamp).toEqual([s.w, s.h]);
     }
     expect(settlementRects('dawnmeadow')).toHaveLength(REGION_SETTLEMENTS['dawnmeadow']!.length);
   });

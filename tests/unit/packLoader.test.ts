@@ -103,6 +103,7 @@ describe('the pack loader', () => {
     expect([...PACK_REGIONS].sort()).toEqual([
       'dawnmeadow',
       'frostspine',
+      'glass_desert',
       'ironvale',
       'saltreach',
       'slice',

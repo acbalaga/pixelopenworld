@@ -83,6 +83,7 @@ import { frostRoomsSystem } from './systems/frostRooms';
 import { nightWatchSystem } from './nightWatch';
 import { climbSystem } from './climb';
 import { coldSystem } from './systems/cold';
+import { desertSystem } from './systems/desert';
 import { deedsSystem, pathsSystem } from './systems/deeds';
 import { channelSystem } from './combat/techniques';
 import { statusSystem } from './statuses';
@@ -128,6 +129,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   diveSystem,
   climbSystem,
   coldSystem,
+  desertSystem,
   seaSystem,
   beamSystem,
   fixturesSystem,

@@ -33,6 +33,7 @@ import {
   TIER4_PAR,
   TIER5_PAR,
   TIER6_PAR,
+  TIER7_PAR,
 } from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
@@ -181,6 +182,8 @@ for (const b of BUILDS)
       if (TIER5_PAR.has(creature)) continue;
       // Frostspine's at tier 6 par, there too (POW-M9-04).
       if (TIER6_PAR.has(creature)) continue;
+      // The Glass Desert's at tier 7 par, in `--tier78` (POW-M9-06).
+      if (TIER7_PAR.has(creature)) continue;
       // The tuned tier 3 bosses are checked at tier 3 par by `--tier34` (POW-M8-10 part C).
       if (TIER3_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);

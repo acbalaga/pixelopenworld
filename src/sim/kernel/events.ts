@@ -89,6 +89,12 @@ export type SimEvent =
   | { type: 'sled'; who: number; step: 'on' | 'off' | 'spill' | 'noSnow' }
   | { type: 'sledRun'; who: number; run: string; ticks: number; best: boolean }
   | { type: 'blizzardBell' }
+  /** The Glass Desert (POW-M9-06): the city moves, a storm's warning, a well, a water skin, a shut way. */
+  | { type: 'campMoved'; who: number; to: string; inside: boolean }
+  | { type: 'stormWarning' }
+  | { type: 'well'; who: number; filled: boolean }
+  | { type: 'waterSkin'; who: number; left: number; ok: boolean }
+  | { type: 'wayShut'; who: number; way: 'ford' | 'glide'; why: string }
   /** The tenth bell, in the bag, before the monastery's own (POW-M9-05 part B). */
   | { type: 'charmBell'; who: number }
   /** Frostspine's dungeons (POW-M9-05). */

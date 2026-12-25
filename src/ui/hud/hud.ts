@@ -16,6 +16,8 @@ const STAMINA = PALETTE[10] as string;
 const FOCUS = PALETTE[14] as string;
 const COLD = PALETTE[15] as string;
 const FREEZING = PALETTE[31] as string;
+const SUN = PALETTE[23] as string;
+const SCORCH = PALETTE[22] as string;
 
 /** Everything the HUD needs for one frame. */
 export interface HudFrame {
@@ -32,6 +34,8 @@ export interface HudFrame {
   settings: Readonly<Settings>;
   /** Frostspine's cold gauge, 0 to 1, or null where there is no cold (POW-M9-04). */
   cold: number | null;
+  /** The same gauge in the Glass Desert's sun: a sun for the flake, and warm colors (POW-M9-06). */
+  hot?: boolean;
   /** Atlas handle for an icon sprite id. */
   icon: (id: string) => number;
 }
@@ -84,23 +88,24 @@ export class Hud {
     // The cold (POW-M9-04): a flake and a bar right of the pools, under the Health number, with a
     // notch at half, where Stamina slows. It never fades while it is up.
     if (f.cold !== null) {
+      const [part, full] = f.hot ? [SUN, SCORCH] : [COLD, FREEZING];
       const cx = x + 53;
       const cy = y + 9;
       r.drawRect(Layer.Hud, cx + 9, cy - 1, 32, 6, DARK, op);
       r.drawRect(Layer.Hud, cx + 10, cy, 30, 4, BAR_BACK, op);
       const w = Math.round(30 * Math.min(1, Math.max(0, f.cold)));
-      if (w > 0) r.drawRect(Layer.Hud, cx + 10, cy, w, 4, f.cold >= 1 ? FREEZING : COLD, op);
+      if (w > 0) r.drawRect(Layer.Hud, cx + 10, cy, w, 4, f.cold >= 1 ? full : part, op);
       r.drawRect(Layer.Hud, cx + 25, cy - 1, 1, 6, DARK, op);
       r.drawRect(Layer.Hud, cx, cy - 1, 7, 7, DARK, op);
-      r.drawRect(Layer.Hud, cx + 3, cy - 1, 1, 7, FREEZING, op);
-      r.drawRect(Layer.Hud, cx, cy + 2, 7, 1, FREEZING, op);
+      r.drawRect(Layer.Hud, cx + 3, cy - 1, 1, 7, full, op);
+      r.drawRect(Layer.Hud, cx, cy + 2, 7, 1, full, op);
       for (const [dx, dy] of [
         [1, 0],
         [5, 0],
         [1, 4],
         [5, 4],
       ] as const)
-        r.drawRect(Layer.Hud, cx + dx, cy + dy, 1, 1, COLD, op);
+        r.drawRect(Layer.Hud, cx + dx, cy + dy, 1, 1, part, op);
     }
 
     // Status icons, each with a shape and a timer bar.

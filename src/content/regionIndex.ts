@@ -27,6 +27,7 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'ironvale', name: 'Ironvale', tier: 4 },
   { id: 'sunken_mire', name: 'Sunken Mire', tier: 5 },
   { id: 'frostspine', name: 'Frostspine', tier: 6 },
+  { id: 'glass_desert', name: 'Glass Desert', tier: 7 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
@@ -200,6 +201,25 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.cold_candle', region: 'frostspine', name: 'Cold Candle', tier: 6 },
   { id: 'creature.drop_icicle', region: 'frostspine', name: 'Drop Icicle', tier: 6 },
   { id: 'creature.underwhite', region: 'frostspine', name: 'Underwhite', tier: 6 },
+  // The Glass Desert (POW-M9-06).
+  { id: 'creature.sand_skink', region: 'glass_desert', name: 'Sand Skink', tier: 7 },
+  { id: 'creature.dune_hopper', region: 'glass_desert', name: 'Dune Hopper', tier: 7 },
+  { id: 'creature.antlion', region: 'glass_desert', name: 'Antlion', tier: 7 },
+  { id: 'creature.moon_jackal', region: 'glass_desert', name: 'Moon Jackal', tier: 7 },
+  { id: 'creature.fennec', region: 'glass_desert', name: 'Fennec', tier: 7 },
+  { id: 'creature.saltback_camel', region: 'glass_desert', name: 'Saltback Camel', tier: 7 },
+  { id: 'creature.salt_golem', region: 'glass_desert', name: 'Salt Golem', tier: 7 },
+  { id: 'creature.cinder_vulture', region: 'glass_desert', name: 'Cinder Vulture', tier: 7 },
+  { id: 'creature.horned_viper', region: 'glass_desert', name: 'Horned Viper', tier: 7 },
+  { id: 'creature.sunray_lizard', region: 'glass_desert', name: 'Sunray Lizard', tier: 7 },
+  { id: 'creature.glass_scorpion', region: 'glass_desert', name: 'Glass Scorpion', tier: 7 },
+  { id: 'creature.mirrorfly', region: 'glass_desert', name: 'Mirrorfly', tier: 7 },
+  { id: 'creature.dust_clerk', region: 'glass_desert', name: 'Dust Clerk', tier: 7 },
+  { id: 'creature.jar_lurker', region: 'glass_desert', name: 'Jar Lurker', tier: 7 },
+  { id: 'creature.stone_herald', region: 'glass_desert', name: 'Stone Herald', tier: 8 },
+  { id: 'creature.glass_sentry', region: 'glass_desert', name: 'Glass Sentry', tier: 7 },
+  { id: 'creature.ink_blot', region: 'glass_desert', name: 'Ink Blot', tier: 7 },
+  { id: 'creature.manyfold', region: 'glass_desert', name: 'Manyfold', tier: 7 },
   // Its dungeons' bosses, and what one of them breaks into (POW-M9-05 part A).
   { id: 'creature.shardback', region: 'frostspine', name: 'the Shardback', tier: 6 },
   { id: 'creature.ice_shard', region: 'frostspine', name: 'Shard', tier: 6 },

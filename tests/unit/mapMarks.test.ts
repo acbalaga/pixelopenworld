@@ -70,6 +70,8 @@ describe('request marks', () => {
       'stiltwater lowlight peatcut halfway_house weir duckwalk straight_ruins quaking_bog last_posts',
     frostspine:
       'highhearth snowline base_camp bell_court pilgrims_way lantern_road high_pasture glacier avalanche_valley broken_crags snowfields the_white summit',
+    glass_desert:
+      'south_well west_well old_gate_well lantern_steps saltcamp map_hall mirror_stair burning_glass drovers_line red_canyons salt_pan buried_city glass_flats shade_cliffs',
   };
   const SPECS: Record<string, RegionSpec> = {
     dawnmeadow: DAWNMEADOW,

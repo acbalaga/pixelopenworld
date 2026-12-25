@@ -68,6 +68,13 @@ export const FROST_MATERIALS: readonly ItemDef[] = [
   mat('item.edelweiss', 44, 6),
 ];
 
+/** What the Glass Desert grows (POW-M9-06): the plants its dishes are cooked from. */
+export const DESERT_MATERIALS: readonly ItemDef[] = [
+  mat('item.dune_date', 30, 7),
+  mat('item.cactus_fig', 47, 7),
+  mat('item.night_bloom', 63, 7),
+];
+
 export const TIER56_MATERIALS: readonly ItemDef[] = [
   mat('item.bog_iron_ore', 50, 5),
   mat('item.bog_iron_ingot', 118, 5),
@@ -229,4 +236,5 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   ...TIER78_MATERIALS,
   ...MIRE_MATERIALS,
   ...FROST_MATERIALS,
+  ...DESERT_MATERIALS,
 ];

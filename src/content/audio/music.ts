@@ -338,6 +338,65 @@ export const FROST_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// The Glass Desert (regions/07 section 1): heat, distance and a road. Day walks on a low drum of a bass
+// in E with a reed tune that keeps turning back on itself; night is cool, wide and nearly empty.
+export const DESERT_DAY_TRACK: TrackDef = {
+  id: 'music.glass_desert_day',
+  bpm: 84,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.03, release: 0.35, gain: 0.18 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.01, release: 0.3, gain: 0.28 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 0.7, release: 1.1, gain: 0.09 } },
+    { name: 'bell', instrument: { wave: 'sine', attack: 0, release: 0.8, gain: 0.07 } },
+  ],
+  patterns: {
+    lead1: ['E4:3', 'F4:1', 'G#4:2', 'A4:4', 'G#4:2', '.:4'],
+    lead2: ['B4:3', 'A4:1', 'G#4:2', 'F4:2', 'E4:4', '.:4'],
+    lead3: ['A4:2', 'B4:2', 'C5:4', 'B4:2', 'A4:2', '.:4'],
+    lead4: ['G#4:2', 'A4:1', 'G#4:1', 'F4:2', 'E4:6', '.:4'],
+    walkE: ['E2:3', '.:3', 'E2:2', 'B2:2', '.:2', 'E2:2', '.:2'],
+    walkF: ['F2:3', '.:3', 'F2:2', 'C3:2', '.:2', 'E2:2', '.:2'],
+    padE: ['B3:8', 'G#3:8'],
+    padF: ['A3:8', 'B3:8'],
+    bell: ['.:6', 'E6:1', '.:9'],
+    hush: ['.:16'],
+  },
+  order: [
+    ['lead1', 'walkE', 'padE', 'bell'],
+    ['lead2', 'walkF', 'padF', 'hush'],
+    ['lead3', 'walkE', 'padE', 'bell'],
+    ['lead4', 'walkF', 'padF', 'hush'],
+  ],
+};
+
+export const DESERT_NIGHT_TRACK: TrackDef = {
+  id: 'music.glass_desert_night',
+  bpm: 52,
+  rowsPerPattern: 16,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.08, release: 0.8, gain: 0.13 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.2, release: 0.8, gain: 0.24 } },
+    { name: 'pad', instrument: { wave: 'sine', attack: 1, release: 1.4, gain: 0.08 } },
+  ],
+  patterns: {
+    lead1: ['E5:4', '.:4', 'C5:2', 'B4:6'],
+    lead2: ['.:6', 'A4:4', '.:6'],
+    lead3: ['B4:3', 'C5:1', 'B4:4', '.:8'],
+    lead4: ['.:4', 'G#4:4', 'E4:8'],
+    bassE: ['E2:16'],
+    bassA: ['A1:16'],
+    padE: ['B3:16'],
+    padA: ['C4:16'],
+  },
+  order: [
+    ['lead1', 'bassE', 'padE'],
+    ['lead2', 'bassA', 'padA'],
+    ['lead3', 'bassE', 'padE'],
+    ['lead4', 'bassA', 'padA'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
@@ -345,4 +404,5 @@ export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string 
   ironvale: { day: IRONVALE_DAY_TRACK.id, night: IRONVALE_NIGHT_TRACK.id },
   sunken_mire: { day: MIRE_DAY_TRACK.id, night: MIRE_NIGHT_TRACK.id },
   frostspine: { day: FROST_DAY_TRACK.id, night: FROST_NIGHT_TRACK.id },
+  glass_desert: { day: DESERT_DAY_TRACK.id, night: DESERT_NIGHT_TRACK.id },
 };

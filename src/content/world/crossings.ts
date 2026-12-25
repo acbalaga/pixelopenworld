@@ -18,6 +18,8 @@ export interface Crossing {
   y: number;
   /** Where it leads: a region and the tile the avatar arrives on. */
   to: { region: string; x: number; y: number };
+  /** Shut unless the avatar has what the way asks for (POW-M9-06, `sim/desert`). */
+  needs?: 'ford' | 'glide';
 }
 
 /** A pair of crossings: `a` leads to `b`'s landing, `b` back to `a`'s. */
@@ -25,6 +27,7 @@ function pair(
   id: string,
   a: { region: string; x: number; y: number; land: { x: number; y: number } },
   b: { region: string; x: number; y: number; land: { x: number; y: number } },
+  gate: Pick<Crossing, 'needs'> = {},
 ): Crossing[] {
   return [
     {
@@ -33,6 +36,7 @@ function pair(
       x: a.x,
       y: a.y,
       to: { region: b.region, ...b.land },
+      ...gate,
     },
     {
       kind: `fixture.cross_${id}_${b.region}`,
@@ -44,21 +48,24 @@ function pair(
   ];
 }
 
+interface RoadEnd {
+  region: string;
+  x: number;
+  y: number;
+  land: { x: number; y: number };
+}
+
 /**
  * A road that runs off the edge of the map, five tiles wide at its end: a crossing on each, so
- * walking off it anywhere goes on (one crossing answers for one tile). `y` is the middle tile. Each
- * keeps its side of the road on the far side.
+ * walking off it anywhere goes on (one crossing answers for one tile). (x, y) is the middle tile. The
+ * road runs off east or west unless its landing is north or south of it. Each keeps its side of the
+ * road on the far side.
  */
-function road(
-  id: string,
-  a: { region: string; x: number; y: number; land: { x: number; y: number } },
-  b: { region: string; x: number; y: number; land: { x: number; y: number } },
-): Crossing[] {
-  const lane = (e: typeof a, d: number): typeof a => ({
-    ...e,
-    y: e.y + d,
-    land: { x: e.land.x, y: e.land.y + Math.sign(d) },
-  });
+function road(id: string, a: RoadEnd, b: RoadEnd): Crossing[] {
+  const lane = (e: RoadEnd, d: number): RoadEnd =>
+    e.land.x === e.x
+      ? { ...e, x: e.x + d, land: { x: e.land.x + Math.sign(d), y: e.land.y } }
+      : { ...e, y: e.y + d, land: { x: e.land.x, y: e.land.y + Math.sign(d) } };
   const lanes = [0, -1, 1, -2, 2];
   return lanes.flatMap((d, i) => pair(i === 0 ? id : `${id}_${i}`, lane(a, d), lane(b, d)));
 }
@@ -70,10 +77,26 @@ export const WOOD_ROAD = {
 } as const;
 
 /**
- * The ways of the M8 ticket's table, and since M9 Sunken Mire's three and two of Frostspine's. Four
- * more start inside a dungeon, so they are not listed here: Thornwall Pass and the badger tunnels
+ * The old drove road between Sunken Mire and the Glass Desert, and the salt road between the Desert and
+ * Frostspine (POW-M9-06): each open to anybody on foot, both ways, from the first day (owner, December
+ * 25, 2026). Their middle tiles.
+ */
+export const DROVE_ROAD = {
+  sunken_mire: { x: 140, y: 0, land: { x: 140, y: 3 } },
+  glass_desert: { x: 108, y: 383, land: { x: 108, y: 380 } },
+} as const;
+export const SALT_ROAD = {
+  glass_desert: { x: 246, y: 0, land: { x: 246, y: 3 } },
+  frostspine: { x: 0, y: 112, land: { x: 3, y: 112 } },
+} as const;
+
+/**
+ * The ways of the M8 ticket's table, and since M9 Sunken Mire's three, two of
+ * Frostspine's and those of the Glass Desert. Five more start inside a dungeon, so they are not listed
+ * here: Thornwall Pass and the badger tunnels
  * (`dungeons/west`), Saltreach's salt mine drift in the back of the Old Salt Mine's last hall
- * (`saltreachMinis`, sm3), and Frostspine's deep rail in Number Nine's sealed level (`numberNine`, n8). The boat's way out
+ * (`saltreachMinis`, sm3), Frostspine's deep rail in Number Nine's sealed level (`numberNine`, n8), and the
+ * Weir's old culvert (`weir`, w7). The boat's way out
  * of Saltreach's west sea is POW-M8-10's boat crossing (`content/boats`).
  */
 export const CROSSINGS: readonly Crossing[] = [
@@ -139,6 +162,30 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'ironvale', x: 185, y: 9, land: { x: 187, y: 13 } },
     { region: 'frostspine', x: 243, y: 380, land: { x: 243, y: 376 } },
   ),
+  // The Weir's yard past its back door, and the desert's own yard (POW-M9-06, regions/07 "Ways in").
+  ...pair(
+    'weir',
+    { region: 'sunken_mire', x: 175, y: 4, land: { x: 175, y: 7 } },
+    { region: 'glass_desert', x: 175, y: 383, land: { x: 175, y: 379 } },
+  ),
+  // The drove road and the salt road: nothing to beat and nothing to know, only a long walk.
+  ...road(
+    'drove_road',
+    { region: 'sunken_mire', ...DROVE_ROAD.sunken_mire },
+    { region: 'glass_desert', ...DROVE_ROAD.glass_desert },
+  ),
+  ...road(
+    'salt_road',
+    { region: 'glass_desert', ...SALT_ROAD.glass_desert },
+    { region: 'frostspine', ...SALT_ROAD.frostspine },
+  ),
+  // The drover's ford: bog too soft for boots, and firm enough for an ox in a dry week.
+  ...pair(
+    'drovers_ford',
+    { region: 'sunken_mire', x: 211, y: 34, land: { x: 211, y: 38 } },
+    { region: 'glass_desert', x: 271, y: 352, land: { x: 271, y: 348 } },
+    { needs: 'ford' },
+  ),
 ];
 
 /** A crossing as a fixture: a portal with nothing to draw, whose way leads out of the region. */
@@ -146,6 +193,7 @@ export const crossingFixture = (c: Crossing): FixtureDef => ({
   kind: c.kind,
   type: 'portal',
   cross: { ...c.to },
+  ...(c.needs ? { crossNeeds: c.needs } : {}),
 });
 
 /** The crossings that stand in a region, as placements. */

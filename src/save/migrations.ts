@@ -1040,6 +1040,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
     return { ...old, schema: 67, sim: serializeState(sim) };
   },
+  /**
+   * 67 to 68 (POW-M9-06): the Glass Desert. The save remembers how many drinks the water skin holds,
+   * none in an older one, and every avatar gains the region's start recipes.
+   */
+  67: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    return { ...old, schema: 68, sim: serializeState(deserializeState(JSON.stringify(raw))) };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

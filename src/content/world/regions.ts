@@ -14,6 +14,7 @@ import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners'
 import { rosterSpawnerKinds } from './zoneSpawners';
 import { MANUALS } from '../items/manuals';
 import { ROSTERS } from './rosters';
+import { SAND_HATCHES } from './desertFixtures';
 /**
  * Regions and what each must supply (design/02, POW-M3-12). The slice is the first map: it is
  * Dawnmeadow's home ground, and it prepares a character for the regions outside it. Everything
@@ -318,6 +319,42 @@ export const REGIONS: readonly RegionDef[] = [
         // The inner court of the Ninth Bell's hall.
         'fixture.fs_inner_court_chest',
       ],
+    },
+  },
+  // The Glass Desert (POW-M9-06): its land, nodes, waters and creatures. Its dungeons, people and
+  // secrets are POW-M9-07.
+  {
+    id: 'glass_desert',
+    name: 'Glass Desert',
+    tier: 7,
+    status: 'planned',
+    supply: {
+      nodes: [
+        'node.star_iron_fall',
+        'node.salt_coal_seam',
+        'node.ironpalm',
+        'node.lapis_vein',
+        'node.resin_beads',
+        'node.silk_grass',
+        'node.date_palm',
+        'node.cactus_fig',
+        'node.night_bloom',
+        'node.fishing_salt_hole',
+        'node.fishing_well',
+      ],
+      spawners: [
+        // Manyfold, the field boss on its nightly round.
+        'spawner.manyfold',
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.gd_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
+      // The hatches the sand covers and uncovers.
+      chests: SAND_HATCHES.map((h) => `fixture.gd_hatch_${h.id}`),
     },
   },
 ];

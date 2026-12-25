@@ -3,6 +3,7 @@ import { PACK as DAWNMEADOW_PACK } from '../../src/content/regions/dawnmeadow/pa
 import { PACK as IRONVALE_PACK } from '../../src/content/regions/ironvale/pack';
 import { PACK as MIRE_PACK } from '../../src/content/regions/sunken_mire/pack';
 import { PACK as FROST_PACK } from '../../src/content/regions/frostspine/pack';
+import { PACK as DESERT_PACK } from '../../src/content/regions/glass_desert/pack';
 import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
@@ -13,6 +14,7 @@ import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/
  */
 export {
   DAWNMEADOW_PACK,
+  DESERT_PACK,
   FROST_PACK,
   IRONVALE_PACK,
   MIRE_PACK,
@@ -28,6 +30,7 @@ export const PACKS: readonly RegionPack[] = [
   IRONVALE_PACK,
   MIRE_PACK,
   FROST_PACK,
+  DESERT_PACK,
   SLICE_PACK,
 ];
 

@@ -310,6 +310,49 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.rimehorn', 'creature.snow_leopard', 'creature.skyling'],
         night: ['creature.frozen_pilgrim', 'creature.skyling'],
       },
+      // The Glass Desert (POW-M9-06, regions/07).
+      {
+        id: 'roster.gd_dunes',
+        step: 'a',
+        creatures: ['creature.sand_skink', 'creature.dune_hopper', 'creature.antlion'],
+        night: ['creature.moon_jackal', 'creature.fennec'],
+      },
+      {
+        id: 'roster.gd_oasis',
+        step: 'a',
+        creatures: ['creature.saltback_camel', 'creature.fennec'],
+        night: ['creature.saltback_camel'],
+      },
+      {
+        id: 'roster.gd_salt',
+        step: 'b',
+        creatures: ['creature.salt_golem', 'creature.cinder_vulture'],
+        night: ['creature.moon_jackal', 'creature.salt_golem'],
+      },
+      {
+        id: 'roster.gd_canyon',
+        step: 'b',
+        creatures: ['creature.horned_viper', 'creature.sunray_lizard'],
+        night: ['creature.horned_viper'],
+      },
+      {
+        id: 'roster.gd_glass',
+        step: 'c',
+        creatures: ['creature.glass_scorpion', 'creature.mirrorfly'],
+        night: ['creature.glass_scorpion'],
+      },
+      {
+        id: 'roster.gd_city',
+        step: 'c',
+        creatures: ['creature.dust_clerk'],
+        night: ['creature.jar_lurker', 'creature.dust_clerk'],
+      },
+      {
+        id: 'roster.gd_cliffs',
+        step: 'c',
+        creatures: ['creature.cinder_vulture', 'creature.stone_herald'],
+        night: ['creature.stone_herald'],
+      },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),
 );

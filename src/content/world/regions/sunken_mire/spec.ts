@@ -5,7 +5,7 @@ import { SM_SINGULAR_SITES } from '../../../pois/sunkenMireSingularSites';
 import { SUNKEN_MIRE_POIS } from '../../../regions/sunken_mire/pois/pois';
 import { SM_REGION_SECRETS } from '../../../regions/sunken_mire/pois/secrets';
 import { GULPER_WALLOW } from '../../../regions/sunken_mire/roamers';
-import { crossingsIn } from '../../crossings';
+import { crossingsIn, DROVE_ROAD } from '../../crossings';
 import { SUNKEN_MIRE_BUILT } from '../../dungeons/registry';
 import {
   BOG_COURT_BUILT,
@@ -141,6 +141,7 @@ export const AT = {
   halfway: { x: 228, y: 292 },
   weir: { x: 160, y: 24 },
   desertYard: { x: 168, y: 4 },
+  ford: { x: 205, y: 33 },
   bellIsle: { x: 258, y: 66 },
   still: { x: 166, y: 296 },
   court: { x: 70, y: 264 },
@@ -173,6 +174,7 @@ export const SUNKEN_MIRE_ARRIVALS = {
   causeway_end: { x: 377, y: 110 },
   reedwalk_end: { x: 377, y: 144 },
   boat_landing: { x: 332, y: 276 },
+  drove_road: DROVE_ROAD.sunken_mire.land,
 } as const;
 
 const T = AT.stiltwater;
@@ -188,6 +190,10 @@ const nodes = {
   // North to the Weir.
   w1: { x: 178, y: 86 },
   w_s: { x: AT.weir.x + 15, y: AT.weir.y + 26 },
+  // The drove road north, past the straight ruins and out through the cutting (POW-M9-06).
+  d1: { x: 135, y: 76 },
+  d2: { x: 140, y: 38 },
+  d3: { x: DROVE_ROAD.sunken_mire.x, y: 0 },
   // West and south round Stiltwater.
   r1: { x: 130, y: 118 },
   r2: { x: 116, y: 132 },
@@ -221,6 +227,8 @@ const WALK: readonly [NodeId, NodeId][] = [
   ['n1', 'w1'],
   ['w1', 'w_s'],
   ['n1', 'r1'],
+  ['r1', 'd1'],
+  ['d1', 'd2'],
   ['r1', 'r2'],
   ['r2', 'r3'],
   ['r3', 'st_w'],
@@ -307,6 +315,7 @@ const placements: Placement[] = [
   stamp('halfway_house', AT.halfway),
   stamp('weir_front', AT.weir),
   stamp('desert_yard', AT.desertYard),
+  stamp('drovers_ford', AT.ford),
   stamp('bell_isle', AT.bellIsle),
   stamp('still_front', AT.still),
   stamp('court_front', AT.court),
@@ -448,7 +457,10 @@ export const SUNKEN_MIRE: RegionSpec = {
   elevation,
   roads: {
     nodes,
-    edges: WALK.map(([a, b]) => ({ a, b, width: 3, surface: 'boards' as const })),
+    edges: [
+      ...WALK.map(([a, b]) => ({ a, b, width: 3, surface: 'boards' as const })),
+      { a: 'd2', b: 'd3', width: 5, surface: 'dirt' },
+    ],
   },
   rivers: [],
   placements,

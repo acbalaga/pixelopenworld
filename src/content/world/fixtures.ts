@@ -3,6 +3,7 @@
  * by kind (`fixture.*` objects). Data only. The sim reads these and never hard-codes a puzzle.
  */
 
+import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
 import { ALL_BUILT_DUNGEONS } from './dungeons/registry';
 import { FARMING } from '../balance/farming';
@@ -133,6 +134,8 @@ export type FixtureType =
    * is melted: meltwater that a slide stops in.
    */
   | 'melt'
+  /** A desert well: using it drinks, and fills a water skin (POW-M9-06, `sim/desert`). */
+  | 'well'
   /** A plot of the reeve's field (POW-M6-02): 2 x 3 tiles from its top left. `plot` says which. */
   | 'plot'
   /** A pen at the reeve's field (POW-M6-03): 5 x 4 tiles inside its fence, from its top left. `pen` says which. */
@@ -231,7 +234,8 @@ export interface FixtureDef {
   to?: string;
   /**
    * Portal: a crossing into another region (POW-M8-10 part A) instead of a fixture in this one. The
-   * avatar arrives on tile `x`, `y` of `region`. It is never shut (POW-M8-36).
+   * avatar arrives on tile `x`, `y` of `region`. It is never shut (POW-M8-36),
+   * but for a harder way beside an open one that asks for something (`crossNeeds`).
    */
   cross?: { region: string; x: number; y: number };
   /** Portal or arrival: where the avatar stands on arrival, px from the fixture's feet. */
@@ -268,6 +272,12 @@ export interface FixtureDef {
    * part B, a snowman that is somewhere else each morning). It blocks nothing.
    */
   present?: { from: string; until?: string };
+  /** There only while the Glass Desert says so (POW-M9-06, `desertFixtures`). */
+  when?: FixtureWhen;
+  /** Portal: a way out of the region that asks for more than walking (POW-M9-06, `sim/desert`). */
+  crossNeeds?: 'ford' | 'glide';
+  /** Portal: leads to the well the caravan city stands at today (POW-M9-06, `camps`). */
+  toCamp?: true;
   /** Not drawn and not solid until revealed. */
   hidden?: boolean;
   /** Board: the id of the request board it is (M3-11). */
@@ -1162,6 +1172,7 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...MINES.flatMap((m) => [...m.fixtures(), ...m.parts()]),
     ...MINE_FIXTURES,
     ...IRONVALE_RAIL_FIXTURES,
+    ...DESERT_FIXTURES,
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );
