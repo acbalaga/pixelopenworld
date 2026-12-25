@@ -77,18 +77,24 @@ test('the wood road crosses to Whisperwood and back, with nothing beaten', async
   expect(problems.pageErrors).toEqual([]);
 });
 
-test('the Wyrmstair climbs from Ironvale to Saltreach, and stays shut the other way', async ({
+test('the Wyrmstair goes down from Ironvale and back up, with Old Coil still standing', async ({
   page,
 }) => {
   const problems = await watchProblems(page);
   await page.goto('/?region=ironvale&at=208,368&nosave=1&foes=0&crowd=0&weather=clear');
   await ready(page);
   await cross(page, { x: 208, y: 371 }, 'saltreach', { x: 210, y: 7 });
-  // Old Coil is not beaten in a fresh game, so the top of the stair does not go down.
-  await step(page, 210, 4);
-  await page.waitForTimeout(2500);
-  expect(page.url()).toMatch(/region=saltreach/);
-  expect(await page.locator('#game').getAttribute('data-region')).toBe('saltreach');
+  // Nobody is shut in the yard: its top leads home whatever Old Coil does (POW-M8-36).
+  await cross(page, { x: 210, y: 4 }, 'ironvale', { x: 208, y: 368 });
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('the ice chimney is a plain walk to Frostspine and back', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=ironvale&at=187,13&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, { x: 185, y: 9 }, 'frostspine', { x: 243, y: 376 });
+  await cross(page, { x: 243, y: 380 }, 'ironvale', { x: 187, y: 13 });
   expect(problems.pageErrors).toEqual([]);
 });
 
