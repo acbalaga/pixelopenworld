@@ -52,5 +52,7 @@ export const CROWN = {
   },
 } as const;
 
+/** The journal flag of the Cold Forge, once it burns. It never goes out. */
+export const FORGE_FLAG = 'crown:forge_lit';
 /** The journal flag of the iron door, once somebody has turned its handle. */
 export const IRON_DOOR_FLAG = 'crown:iron_door';

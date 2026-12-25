@@ -83,8 +83,21 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
  * The stations of the world, and the furniture pieces that stand in for them (POW-M6-13). A piece
  * keeps the canonical `kind`, so its recipes are the station's recipes, and is marked `home`.
  */
+/** The camp at the Cold Forge (POW-M9-08): the same stations, there once the camp has them. */
+const CAMP_STATIONS: Readonly<Record<string, string>> = {
+  'fixture.cr_camp_pot': 'camp_pot',
+  'fixture.cr_camp_bench': 'fixture.workbench',
+  'fixture.cr_camp_tinker': 'fixture.tinker_bench',
+  'fixture.cr_camp_loom': 'fixture.loom',
+  'fixture.cr_camp_table': 'fixture.alchemy_table',
+  'fixture.cr_camp_rune': 'fixture.rune_stone',
+};
+
 export const STATIONS: Readonly<Record<string, StationDef>> = {
   ...BASE_STATIONS,
+  ...Object.fromEntries(
+    Object.entries(CAMP_STATIONS).map(([k, base]) => [k, BASE_STATIONS[base] as StationDef]),
+  ),
   ...Object.fromEntries(
     PIECES.filter((p) => p.station).flatMap((p) => {
       const base = BASE_STATIONS[p.station as string] as StationDef;

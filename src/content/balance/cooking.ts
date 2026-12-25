@@ -7,7 +7,7 @@ import { T } from '../items/define';
  * its own. Health in points, Stamina and Focus in tenths, as in `food.ts`.
  */
 export const COOKING = {
-  /** Restore and Fed buff by tier (1 to 7): the main pool, and the share the others get. */
+  /** Restore and Fed buff by tier (1 to 8): the main pool, and the share the others get. */
   byTier: {
     1: { main: 14, pool: 180, fedMin: 3, max: 10, value: 12 },
     2: { main: 26, pool: 260, fedMin: 4, max: 20, value: 24 },
@@ -16,6 +16,7 @@ export const COOKING = {
     5: { main: 80, pool: 500, fedMin: 10, max: 62, value: 112 },
     6: { main: 106, pool: 580, fedMin: 12, max: 82, value: 170 },
     7: { main: 134, pool: 660, fedMin: 14, max: 104, value: 252 },
+    8: { main: 166, pool: 740, fedMin: 16, max: 130, value: 366 },
   } as Readonly<
     Record<number, { main: number; pool: number; fedMin: number; max: number; value: number }>
   >,

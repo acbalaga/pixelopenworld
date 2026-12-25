@@ -8,6 +8,7 @@ import { MANUALS } from '../items/manuals';
 import { onPackRegistered } from '../registry';
 import type { BuiltDungeon } from './dungeons/build';
 import type { WayNeeds } from './crossings';
+import { CROWN_FIXTURES } from './crownFixtures';
 import { BUILT_DUNGEONS } from './dungeons/dawnmeadow';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
@@ -304,7 +305,11 @@ export interface FixtureDef {
    * part B, a snowman that is somewhere else each morning), or once that avatar's `request` is done
    * (POW-M9-07 part B, a well they dug). It blocks nothing.
    */
-  present?: { from: string; until?: string } | { request: string };
+  present?: { from?: string; until?: string } | { request: string };
+  /** Site: takes these things, all at once, and sets the flag (the Cold Forge, POW-M9-08). */
+  offering?: { flag: string; items: readonly { item: string; qty: number }[] };
+  /** Site: what using it turns (POW-M9-08, `sim/crownWays`). */
+  turns?: 'ironDoor';
   /** There only while the Glass Desert says so (POW-M9-06, `desertFixtures`). */
   when?: FixtureWhen;
   /** Portal: a way out of the region that asks for more than walking (POW-M9-06, `sim/desert`). */
@@ -1235,6 +1240,7 @@ const table: Record<string, FixtureDef> = Object.fromEntries(
     ...MINE_FIXTURES,
     ...IRONVALE_RAIL_FIXTURES,
     ...DESERT_FIXTURES,
+    ...CROWN_FIXTURES,
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );

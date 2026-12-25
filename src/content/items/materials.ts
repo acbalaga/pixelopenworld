@@ -155,6 +155,13 @@ export const TIER78_MATERIALS: readonly ItemDef[] = [
   mat('item.silver_sap', 65, 8),
 ];
 
+/** What the Crown grows (POW-M9-08): the plants its dishes are cooked from. */
+export const CROWN_MATERIALS: readonly ItemDef[] = [
+  mat('item.sky_pear', 45, 8),
+  mat('item.crown_truffle', 92, 8),
+  mat('item.cloudcress', 60, 8),
+];
+
 export const MATERIAL_ITEMS: readonly ItemDef[] = [
   // Herbs and berries gathered from the meadow. Edible as found (Survival XP).
   item('item.sunwort', 'material', {
@@ -237,4 +244,5 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   ...MIRE_MATERIALS,
   ...FROST_MATERIALS,
   ...DESERT_MATERIALS,
+  ...CROWN_MATERIALS,
 ];

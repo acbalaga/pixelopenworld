@@ -42,6 +42,8 @@ const bomb = (
   });
 
 export const TIER78_CONSUMABLES: readonly ItemDef[] = [
+  // What calms Overcast (POW-M9-08).
+  item('item.fish_crate', 'misc', { value: 520, tier: 8, bag: 'other', stack: 5 }),
   // What calms Manyfold (POW-M9-06).
   item('item.water_bowl', 'misc', { value: 140, tier: 7, bag: 'other', stack: 10 }),
   // Potions, tier 7.

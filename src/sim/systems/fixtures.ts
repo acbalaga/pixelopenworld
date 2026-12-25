@@ -1,5 +1,6 @@
 import { campGateKind } from '../../content/world/camps';
 import { campNow, useWell, wayShut } from '../desert';
+import { offer, openIronDoor } from '../crownWays';
 import { isPresent } from '../fixturePresent';
 import { currentRegion } from '../region';
 import { moorBoats } from '../boatMoor';
@@ -825,6 +826,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
       emit(state.events, { type: 'signRead', who, id: target, kind: f.kind });
       return;
     case 'site':
+      if (def.offering) return offer(state, who, def.offering);
+      if (def.turns) return void openIronDoor(state, who);
       emit(state.events, { type: 'fixtureUsed', id: target, who, kind: f.kind });
       return;
     case 'storage': {

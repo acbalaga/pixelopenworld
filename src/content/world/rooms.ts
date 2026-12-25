@@ -3,6 +3,16 @@ import { builtDungeonsOf } from './dungeons/loaded';
 import { minesOf } from './mines/registry';
 import { interiorsOf } from './interiors';
 import type { RoomDef } from './fixtures';
+import { DRIFT_REGION, UNDERCITY } from './drift';
+
+/** The streets under the Crown's drift (POW-M9-08): one roof over all of them, and lamps of their own. */
+export const UNDERCITY_ROOM: RoomDef = {
+  id: 'room.cr_undercity',
+  x0: UNDERCITY.x,
+  y0: UNDERCITY.y,
+  x1: UNDERCITY.x + UNDERCITY.w,
+  y1: UNDERCITY.y + UNDERCITY.h,
+};
 
 /**
  * Where things are in the slice world, in tiles. The outdoor area is chunks 0..2 on both axes
@@ -55,6 +65,7 @@ export function roomsOf(region: string): readonly RoomDef[] {
   const rooms = [
     ...builtDungeonsOf(region).flatMap((d) => d.rooms()),
     ...interiorsOf(region).flatMap((i) => i.rooms()),
+    ...(region === DRIFT_REGION ? [UNDERCITY_ROOM] : []),
     ...minesOf(region).flatMap((m) => m.rooms()),
     open,
   ];

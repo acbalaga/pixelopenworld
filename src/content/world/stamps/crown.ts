@@ -150,6 +150,9 @@ function ironYard(): StampV2 {
     [18, 6],
     [26, 6],
   ]);
+  // The door in the rock, and the tile before it where the way through is.
+  b.ground(28, 4, Terrain.UnderCobble).clear(28, 4);
+  b.place('fixture.cr_iron_door', 28, 4).place('fixture.cr_iron_door_open', 28, 4);
   b.object(12, 6, 'tile.fuel_store').object(14, 6, 'tile.fuel_store');
   b.place('fixture.rest_point', 10, 13);
   b.object(4, 12, 'tile.street_sign').object(20, 13, 'tile.crown_urn');
@@ -240,6 +243,21 @@ function coldForge(): StampV2 {
   const at = COLD_FORGE_AT;
   b.place('fixture.waystone', at.stone.x, at.stone.y);
   b.place('fixture.rest_point', 24, 25);
+  // The forge: its bulk is always there, and which of its two faces it shows is the player's doing.
+  wide(b, 'tile.cr_solid', at.forge.x, at.forge.y, 3, 4);
+  b.place('fixture.cr_forge_cold', at.forge.x, at.forge.y);
+  b.place('fixture.cr_forge_lit', at.forge.x, at.forge.y);
+  b.place('fixture.crown_forge', at.anvil.x, at.anvil.y);
+  // The camp, a piece at a time.
+  b.place('fixture.cr_camp_pot', at.pot.x, at.pot.y);
+  b.place('fixture.cr_camp_bed', at.bed.x, at.bed.y);
+  b.place('fixture.cr_camp_chest', at.chest.x, at.chest.y);
+  ['loom', 'bench', 'tinker'].forEach((k, i) =>
+    b.place(`fixture.cr_camp_${k}`, at.bench.x - 2 + i * 2, at.bench.y),
+  );
+  ['table', 'rune'].forEach((k, i) =>
+    b.place(`fixture.cr_camp_${k}`, at.bench.x - 1 + i * 2, at.bench.y + 2),
+  );
   return b.toStamp('cr_cold_forge');
 }
 
@@ -741,6 +759,7 @@ function longGlide(): StampV2 {
   for (const x of [0, 1, 2, 3, 9, 10, 11, 12, 13])
     b.object(x, 6, x === 3 || x === 9 ? 'tile.balustrade_post' : 'tile.balustrade_h');
   b.object(3, 3, 'tile.kite_post').object(11, 3, 'tile.kite_post');
+  for (const x of [5, 6, 7]) b.place('fixture.cr_long_glide', x, 6);
   b.place('fixture.rest_point', 7, 2);
   return b.toStamp('cr_long_glide');
 }

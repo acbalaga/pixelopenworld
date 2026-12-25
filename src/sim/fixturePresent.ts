@@ -24,5 +24,5 @@ export function isPresent(state: SimState, who: EntityId, def: FixtureDef): bool
   if ('request' in def.present) return journal?.requests[def.present.request]?.state === 'done';
   const flags = journal?.flags ?? [];
   const { from, until } = def.present;
-  return flags.includes(from) && !(until !== undefined && flags.includes(until));
+  return (from === undefined || flags.includes(from)) && !(until !== undefined && flags.includes(until));
 }

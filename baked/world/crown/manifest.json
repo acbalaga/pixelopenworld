@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "crown",
-  "hash": "b3f20422473bef46",
+  "hash": "987621cc617f8295",
   "seed": 20260808,
   "chunks": {
     "w": 12,
@@ -18,9 +18,9 @@
       "6,5": "ffffffff7e000087",
       "6,4": "ffffffffffffffff",
       "5,1": "0000003030300000",
-      "6,7": "ffffffffffffffff",
       "5,6": "ffffffffffffffff",
       "7,4": "3f3f7e7f7f7f3f3f",
+      "6,7": "fffffeffffffffff",
       "7,5": "1f0f0707000000c3",
       "10,4": "ffffffffffffffff",
       "1,6": "ffffffffffffffff",
@@ -64,7 +64,7 @@
       "1,4": "fcfcfcfcfcfcffff",
       "9,5": "ffffffffffffffff",
       "2,7": "ffffffffffffffff",
-      "11,10": "000000ffff3f3f00",
+      "11,10": "000080ffff3f3f00",
       "8,7": "ffffffffffffffff",
       "9,6": "ffffffffffffffff",
       "1,8": "fffffff1ffffffff",
@@ -652,13 +652,13 @@
       "file": "chunk-5-7.bin",
       "cx": 5,
       "cy": 7,
-      "hash": "8a5fd3f347c1e590"
+      "hash": "8161a6bc05da263d"
     },
     {
       "file": "chunk-6-7.bin",
       "cx": 6,
       "cy": 7,
-      "hash": "aa44af9c395c0874"
+      "hash": "facdf3d01e5c501a"
     },
     {
       "file": "chunk-7-7.bin",
@@ -874,7 +874,7 @@
       "file": "chunk-6-10.bin",
       "cx": 6,
       "cy": 10,
-      "hash": "9a27364edaef092a"
+      "hash": "4ea993ce8c811366"
     },
     {
       "file": "chunk-7-10.bin",
@@ -904,7 +904,7 @@
       "file": "chunk-11-10.bin",
       "cx": 11,
       "cy": 10,
-      "hash": "1e96b04cc9b65ce8"
+      "hash": "fb8df08c59794a70"
     },
     {
       "file": "chunk-0-11.bin",
@@ -2438,6 +2438,13 @@
     }
   ],
   "grounds": {
-    "camp_pot": "63,224"
+    "camp_pot": "63,224",
+    "fixture.cr_camp_bench": "201,247",
+    "fixture.cr_camp_loom": "199,247",
+    "fixture.cr_camp_pot": "189,245",
+    "fixture.cr_camp_rune": "202,249",
+    "fixture.cr_camp_table": "200,249",
+    "fixture.cr_camp_tinker": "203,247",
+    "fixture.crown_forge": "199,237"
   }
 }

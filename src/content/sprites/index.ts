@@ -32,6 +32,9 @@ import { glassDesertDungeonSprites } from './gen/glassDesertDungeons';
 import { glassDesertCreatureSprites } from './gen/creaturesGlassDesert';
 import { glassDesertNodeSprites } from './gen/nodesGlassDesert';
 import { DESERT_ICONS } from './gen/itemsDesert';
+import { crownCreatureSprites } from './gen/creaturesCrown';
+import { crownNodeSprites } from './gen/nodesCrown';
+import { CROWN_ICONS } from './gen/itemsCrown';
 import { crownSprites } from './gen/crown';
 import { sunkenMireCreatureSprites } from './gen/creaturesSunkenMire';
 import { sunkenMireNodeSprites } from './gen/nodesSunkenMire';
@@ -101,6 +104,9 @@ export const SPRITES: readonly SpriteDef[] = [
   ...MIRE_ICONS,
   ...FROST_ICONS,
   ...DESERT_ICONS,
+  ...crownCreatureSprites(),
+  ...crownNodeSprites(),
+  ...CROWN_ICONS,
   ...FONT_SPRITES,
 ];
 

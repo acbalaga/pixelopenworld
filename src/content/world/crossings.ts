@@ -34,8 +34,9 @@ function pair(
   id: string,
   a: { region: string; x: number; y: number; land: { x: number; y: number } },
   b: { region: string; x: number; y: number; land: { x: number; y: number } },
-  gate: Pick<Crossing, 'needs'> = {},
+  gate: Pick<Crossing, 'needs'> & { both?: true } = {},
 ): Crossing[] {
+  const { both, ...ask } = gate;
   return [
     {
       kind: `fixture.cross_${id}_${a.region}`,
@@ -43,7 +44,7 @@ function pair(
       x: a.x,
       y: a.y,
       to: { region: b.region, ...b.land },
-      ...gate,
+      ...ask,
     },
     {
       kind: `fixture.cross_${id}_${b.region}`,
@@ -51,6 +52,7 @@ function pair(
       x: b.x,
       y: b.y,
       to: { region: a.region, ...a.land },
+      ...(both ? ask : {}),
     },
   ];
 }
@@ -250,8 +252,8 @@ export const CROSSINGS: readonly Crossing[] = [
   ...pair(
     'iron_door',
     { region: 'ironvale', x: 25, y: 184, land: { x: 26, y: 186 } },
-    { region: 'crown', x: 380, y: 332, land: { x: 380, y: 335 } },
-    { needs: 'iron' },
+    { region: 'crown', x: 380, y: 331, land: { x: 380, y: 335 } },
+    { needs: 'iron', both: true },
   ),
 ];
 

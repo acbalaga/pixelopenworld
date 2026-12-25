@@ -102,6 +102,12 @@ export type SimEvent =
   | { type: 'boltComing'; x: number; y: number; drawn: boolean }
   | { type: 'boltStruck'; x: number; y: number; drawn: boolean }
   | { type: 'ironDoor'; who: number }
+  | {
+      type: 'offering';
+      who: number;
+      flag: string;
+      missing: readonly { item: string; qty: number }[];
+    }
   | { type: 'wayShut'; who: number; way: WayNeeds; why: string }
   /** The tenth bell, in the bag, before the monastery's own (POW-M9-05 part B). */
   | { type: 'charmBell'; who: number; of?: 'sandstorm' }

@@ -12,14 +12,4 @@ export const PENDING_SOURCES: Readonly<Record<string, { region: string; source: 
     region: 'ironvale',
     source: 'Cinderwell felting at the hot springs (POW-M8-07, POW-M8-08)',
   },
-  // Tier 8 (design/16 section 2, POW-M9-10B).
-  'item.skystone_ore': { region: 'crown', source: 'floating stone, near the edges' },
-  'item.white_coal': { region: 'crown', source: 'old fuel stores' },
-  'item.crownwood_log': { region: 'crown', source: 'crownwoods gone wild in the courts' },
-  'item.stormhide': { region: 'crown', source: 'creatures of the high ruins' },
-  'item.cloudflax': { region: 'crown', source: 'flax on the hanging terraces' },
-  'item.diamond': { region: 'crown', source: 'floating stone, deep' },
-  'item.star_sapphire': { region: 'crown', source: 'floating stone, deep' },
-  'item.gold_wire': { region: 'crown', source: 'gilded halls' },
-  'item.silver_sap': { region: 'crown', source: 'tapped from crownwoods' },
 };

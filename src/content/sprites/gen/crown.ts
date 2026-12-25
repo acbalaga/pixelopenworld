@@ -652,6 +652,35 @@ function skyAnvil(): SpriteDef {
   return toSprite('prop.sky_anvil', GROUP, [12, 17], { base: outlined(im) });
 }
 
+/** A stair in the paving down to the undercity, and the foot of one with daylight at the top. */
+function stair(up: boolean): SpriteDef {
+  const im = new Img(28, 26);
+  im.rect(2, 2, 25, 24, STONE[1]);
+  im.rect(2, 2, 25, 3, CREAM[3]);
+  im.rect(2, 2, 3, 24, CREAM[2]);
+  im.rect(24, 4, 25, 24, CREAM[1]);
+  for (let k = 0; k < 7; k++) {
+    // Each step a little darker, away from the light.
+    const n = up ? 6 - k : k;
+    const [lit, dim] = (
+      [
+        [CREAM[3], CREAM[2]],
+        [CREAM[2], STONE[2]],
+        [STONE[3], STONE[2]],
+        [STONE[2], STONE[1]],
+        [STONE[1], STONE[0]],
+        [STONE[0], SOOT],
+        [SOOT, DARK],
+      ] as const
+    )[up ? 6 - n : 6 - n]!;
+    im.rect(5, 4 + k * 3, 22, 5 + k * 3, lit);
+    im.rect(5, 6 + k * 3, 22, 6 + k * 3, dim);
+  }
+  return toSprite(up ? 'prop.cr_stair_up' : 'prop.cr_stair_down', GROUP, [14, 22], {
+    base: outlined(im),
+  });
+}
+
 /** A tent of the First Camp: patched canvas on a ridge pole, each a different trip's color. */
 function campTent(v: number): SpriteDef {
   const cloth = ([WATER, FLAME, LEAF] as const)[v] as Tones4;
@@ -1231,6 +1260,8 @@ export function crownSprites(): SpriteDef[] {
     coldForge(false),
     coldForge(true),
     skyAnvil(),
+    stair(false),
+    stair(true),
     campTent(0),
     campTent(1),
     campTent(2),

@@ -20,7 +20,7 @@ export type DishKind = 'hp' | 'sta' | 'foc' | 'all';
 export interface DishDef {
   /** `item.<key>` and `recipe.<key>`. */
   key: string;
-  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  tier: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   station: 'pot' | 'oven';
   ingredients: readonly (readonly [item: string, qty?: number])[];
   learn: Exclude<RecipeLearn, 'start'>;
@@ -1509,6 +1509,127 @@ const ROWS: readonly Row[] = [
     'Caravan Feast',
     'For the night before the wagons roll. Everyone brings a bowl.',
   ],
+  // ---- Tier 8, the Crown (POW-M9-08) ----
+  [
+    'court_soup',
+    8,
+    'pot',
+    [['item.fish_court_koi'], ['item.cloudcress'], ['item.onion']],
+    X,
+    'hp',
+    'Court Soup',
+    'Served first, at every banquet, whatever else went wrong.',
+  ],
+  [
+    'koi_in_silver',
+    8,
+    'oven',
+    [['item.fish_moon_perch'], ['item.silver_sap']],
+    X,
+    'hp',
+    'Perch in Silver',
+    'Glazed so bright you can see who is asking for seconds.',
+  ],
+  [
+    'sky_pear_tart',
+    8,
+    'oven',
+    [['item.sky_pear', 2], ['item.flour'], ['item.egg']],
+    X,
+    'sta',
+    'Sky Pear Tart',
+    'The pears are lighter than the crust. Hold it down while it cools.',
+  ],
+  [
+    'truffle_omelette',
+    8,
+    'pot',
+    [['item.crown_truffle'], ['item.duck_egg', 2]],
+    X,
+    'hp',
+    'Truffle Omelette',
+    'The recipe says one truffle. The cook has written two, and then three.',
+  ],
+  [
+    'cress_sandwiches',
+    8,
+    'pot',
+    [['item.cloudcress', 2], ['item.flour']],
+    X,
+    'foc',
+    'Cloudcress Sandwiches',
+    'No crusts. You could eat forty.',
+  ],
+  [
+    'minnow_toast',
+    8,
+    'oven',
+    [['item.fish_gilt_minnow', 2], ['item.flour']],
+    X,
+    'sta',
+    'Gilt Minnow Toast',
+    'Four to a slice, all looking the same way.',
+  ],
+  [
+    'storm_broth',
+    8,
+    'pot',
+    [['item.fish_cloud_trout'], ['item.garlic'], ['item.salt']],
+    X,
+    'foc',
+    'Storm Broth',
+    'Best while it is thundering. It stands your hair up.',
+  ],
+  [
+    'pear_cordial',
+    8,
+    'pot',
+    [['item.sky_pear', 2], ['item.dew_vial']],
+    X,
+    'foc',
+    'Pear Cordial',
+    'For toasts. They got through a great deal of it.',
+  ],
+  [
+    'lamp_eel_pie',
+    8,
+    'oven',
+    [['item.fish_lamp_eel'], ['item.flour'], ['item.leek']],
+    X,
+    'hp',
+    'Lamp Eel Pie',
+    'You can find it in the dark.',
+  ],
+  [
+    'watchmans_supper',
+    8,
+    'pot',
+    [['item.raw_meat'], ['item.potato'], ['item.crown_truffle']],
+    X,
+    'sta',
+    "Watchman's Supper",
+    'Left on the step at midnight, under a plate.',
+  ],
+  [
+    'fountain_bream_bake',
+    8,
+    'oven',
+    [['item.fish_fountain_bream'], ['item.sky_pear'], ['item.salt']],
+    X,
+    'sta',
+    'Bream with Pears',
+    'Fish and fruit. Somebody was very sure of themselves.',
+  ],
+  [
+    'last_banquet',
+    8,
+    'pot',
+    [['item.fish_street_pike'], ['item.crown_truffle'], ['item.sky_pear'], ['item.cloudcress']],
+    X,
+    'all',
+    'The Last Banquet',
+    'Eleven courses in one pot. Nobody has to sit up straight.',
+  ],
 ];
 
 /**
@@ -1522,6 +1643,11 @@ export const TIER34_DISH_KEYS: ReadonlySet<string> = new Set(
 /** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
 export const MIRE_DISH_KEYS: ReadonlySet<string> = new Set(
   ROWS.filter((r) => r[1] === 5).map((r) => r[0]),
+);
+
+/** The Crown's twelve (design/16, POW-M9-08), among those above. */
+export const CROWN_DISH_KEYS: ReadonlySet<string> = new Set(
+  ROWS.filter((r) => r[1] === 8).map((r) => r[0]),
 );
 
 /** The Glass Desert's twelve (design/16, POW-M9-06), among those above. */
