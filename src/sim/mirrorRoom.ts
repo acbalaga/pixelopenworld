@@ -1,7 +1,7 @@
 /**
  * Rooms with a wall of glass and another you behind it (POW-M9-07, regions/07-glass-desert, the Mirror
  * Stair). The other stands where you would in the glass, so a wall or a hole on its side stops you on
- * yours, and a plate under it is pressed. In some rooms it goes down as you go up. Where it stands is
+ * yours, and a plate under it is pressed. In some rooms it goes left as you go right. Where it stands is
  * worked out from where you stand, so nothing about it is saved.
  */
 import type { RoomDef } from '../content/world/fixtures';
@@ -24,14 +24,13 @@ export function mirrorRoomAt(state: SimState, x: number, y: number): RoomDef | n
 /** Where a box shows in a room's glass, sub-pixels. */
 function inGlass(room: RoomDef, b: Box): Box {
   const m = room.mirror!;
-  const across = (2 * (room.x0 + (m.col ?? 0)) + 1) * TILE;
-  const x = m.col === undefined ? b.x : across - b.x - b.w;
-  const y =
-    m.row !== undefined
-      ? 2 * (room.y0 + m.row) * TILE + TILE - b.y - b.h
-      : m.flip
-        ? (room.y0 + room.y1) * TILE - b.y - b.h
-        : b.y;
+  const over = m.row === undefined ? b.y : (2 * (room.y0 + m.row) + 1) * TILE - b.y - b.h;
+  const across = m.col === undefined ? b.x : (2 * (room.x0 + m.col) + 1) * TILE - b.x - b.w;
+  // Turned the wrong way round, it is also swapped end for end along the glass.
+  const flipX = m.flip && m.row !== undefined;
+  const flipY = m.flip && m.row === undefined;
+  const x = flipX ? (room.x0 + room.x1) * TILE - b.x - b.w : across;
+  const y = flipY ? (room.y0 + room.y1) * TILE - b.y - b.h : over;
   return { ...b, x, y };
 }
 
@@ -69,8 +68,9 @@ export function moveWithOther(
 ): Box | null {
   const room = mirrorRoomAt(state, from.x + from.w / 2, from.y + from.h);
   if (!room || room.mirror?.view) return null;
-  const sx = room.mirror?.col === undefined ? 1 : -1;
-  const sy = room.mirror?.flip || room.mirror?.row !== undefined ? -1 : 1;
+  const m = room.mirror;
+  const sx = m?.col !== undefined || m?.flip ? -1 : 1;
+  const sy = m?.row !== undefined || m?.flip ? -1 : 1;
   const least = (a: number, b: number): number => (Math.abs(a) < Math.abs(b) ? a : b);
   const at = { ...from };
   if (dx !== 0) {

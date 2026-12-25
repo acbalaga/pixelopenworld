@@ -25,7 +25,7 @@ import { countItem, dropFromBag, give } from '../../src/sim/items';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { otherAt, otherTile } from '../../src/sim/mirrorRoom';
-import { deserializeState, serializeState } from '../../src/sim/state';
+import { deserializeState, serializeState, type Components } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { hasStatus } from '../../src/sim/mods';
 import { fixturesSystem } from '../../src/sim/systems/fixtures';
@@ -50,8 +50,8 @@ function run(b: DungeonBot, ticks: number, cmd?: (i: number) => unknown): SimEve
   }
   return seen;
 }
-const comp = <K extends Parameters<typeof getComp>[2]>(b: DungeonBot, id: number, k: K) =>
-  getComp(b.s.entities, id, k)!;
+const comp = <K extends keyof Components>(b: DungeonBot, id: number, k: K): Components[K] =>
+  getComp(b.s.entities, id, k as never) as unknown as Components[K];
 const hp = (b: DungeonBot, id: number): number => comp(b, id, 'pools').hp;
 const full = (b: DungeonBot, id: number): number => comp(b, id, 'pools').hpMax;
 const tough = (b: DungeonBot): void => {
@@ -214,23 +214,23 @@ describe('sand that runs', () => {
 });
 
 describe('another you in the glass', () => {
-  it('stands where you would in it, and in a room upside down goes down as you go up', () => {
+  it('stands where you would in it, and in the room turned round goes left as you go right', () => {
     const a = at(MIRROR_STAIR_BUILT, 'm1', 4, 8);
     const o = a.d.roomOrigin('m1');
-    expect(otherTile(a.s, o.x + 4, o.y + 8)).toEqual({ x: o.x + 12, y: o.y + 8 });
+    expect(otherTile(a.s, o.x + 4, o.y + 8)).toEqual({ x: o.x + 4, y: o.y + 6 });
     const b = at(MIRROR_STAIR_BUILT, 'm4', 2, 6);
     const p = b.d.roomOrigin('m4');
-    expect(otherTile(b.s, p.x + 2, p.y + 1)).toEqual({ x: p.x + 20, y: p.y + 13 });
+    expect(otherTile(b.s, p.x + 2, p.y + 10)).toEqual({ x: p.x + 13, y: p.y + 6 });
   });
 
   it('is stopped by what stands on its own side, and stops you', () => {
     // In the gallery, a hole on the far side only.
-    const b = at(MIRROR_STAIR_BUILT, 'm2', 3, 4);
-    const { grid } = { grid: b.s.world! };
+    const b = at(MIRROR_STAIR_BUILT, 'm2', 1, 12);
+    const grid = b.s.world!;
     const o = b.d.roomOrigin('m2');
     let tried = 0;
-    for (let y = 3; y <= 10; y++)
-      for (let x = 1; x <= 8; x++) {
+    for (let y = 9; y <= 14; y++)
+      for (let x = 1; x <= 14; x++) {
         const other = otherTile(b.s, o.x + x, o.y + y)!;
         const here = grid.solidAt(o.x + x, o.y + y);
         const there = grid.solidAt(other.x, other.y);
@@ -251,8 +251,7 @@ describe('another you in the glass', () => {
     const o = b.d.roomOrigin('m1');
     const mine = otherTile(b.s, plate.x, plate.y);
     // Where I stand for the other to be on it.
-    const x = 16 - (plate.x - o.x);
-    put(b, b.me, 'm1', x, plate.y - o.y);
+    put(b, b.me, 'm1', plate.x - o.x, 14 - (plate.y - o.y));
     b.wait(3);
     expect(mine).not.toBeNull();
     expect(otherAt(b.s, comp(b, b.me, 'pos'), 0)!.x >> 12).toBe(plate.x);
@@ -360,7 +359,7 @@ describe("the desert's four bosses", () => {
   it('each has a way past that is not a fight, and is in the pack', () => {
     for (const d of DESERT_BOSSES) {
       expect(findBoss(d.id)).toBe(d);
-      expect(d.objective.steps.length).toBeGreaterThan(0);
+      expect((d.objective?.steps ?? []).length).toBeGreaterThan(0);
     }
   });
 

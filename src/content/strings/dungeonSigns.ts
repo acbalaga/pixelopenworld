@@ -141,7 +141,7 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
     'Two people on either side of a table, and a small glass between them lying on its side. Neither is in a hurry.',
   // The Mirror Stair.
   ms_board_first: 'It goes where you go. Mind where that is.',
-  ms_board_turn: 'EAST, IT GOES DOWN AS YOU GO UP. WEST, IT KNOWS THE STEPS AND YOU DO NOT.',
+  ms_board_turn: 'EAST, IT GOES LEFT AS YOU GO RIGHT. WEST, IT KNOWS THE STEPS AND YOU DO NOT.',
   ms_board_floor:
     'A dancer, four times over, with one stroke, two strokes, three strokes and four strokes by the foot. In the glass, all four are smiling.',
   ms_board_noon:

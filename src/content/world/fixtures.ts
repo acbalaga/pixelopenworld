@@ -1239,7 +1239,7 @@ export interface RoomDef extends Partial<MineLevel> {
 
 /**
  * The glass in a room: the column or the row of tiles it stands in, from the room's own corner. With
- * `flip` the other goes down as you go up. With `view` it is only to look at, and stops nobody.
+ * `flip` the other goes left as you go right. With `view` it is only to look at, and stops nobody.
  */
 export interface RoomMirror {
   col?: number;

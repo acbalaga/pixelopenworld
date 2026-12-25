@@ -105,11 +105,14 @@ export const note = (name: string, group: string, order: number, more: More = {}
 });
 
 /**
- * Draws a room with a pane of glass down its middle: this half as it stands, and the other half as it is
- * seen from in here, so the two lie the same way round and are easy to compare. `|` is the glass.
+ * Draws a room with a pane of glass across its middle: this side below it and the far side above. Both
+ * are given from the glass outward, so row by row they lie the way they are walked. `|` is the glass.
  */
-export const pane = (here: readonly string[], there: readonly string[]): string[] =>
-  here.map((row, y) => `${row}|${[...(there[y] ?? '')].reverse().join('')}`);
+export const pane = (here: readonly string[], there: readonly string[]): string[] => [
+  ...[...there].reverse(),
+  [...(here[0] ?? '')].map((c, x) => (c === '#' && there[0]?.[x] === '#' ? '#' : '|')).join(''),
+  ...here,
+];
 
 /** What `|` is in a room map with a pane in it. */
 export const PANE_KEY = { '|': '=tile.mirror_pane' } as const;

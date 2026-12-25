@@ -1,6 +1,7 @@
 import { IRONVALE_BOSS_CREATURES } from '../../src/content/regions/ironvale/bosses';
 import { IRONVALE_CREATURES } from '../../src/content/regions/ironvale/creatures';
 import { MIRE_BOSS_CREATURES } from '../../src/content/regions/sunken_mire/bosses';
+import { DESERT_BOSS_CREATURES } from '../../src/content/regions/glass_desert/bosses';
 import { DESERT_CREATURES } from '../../src/content/regions/glass_desert/creatures';
 import { FROST_BOSS_CREATURES } from '../../src/content/regions/frostspine/bosses';
 import { FROST_CREATURES } from '../../src/content/regions/frostspine/creatures';
@@ -79,9 +80,12 @@ export const TIER6_PAR: ReadonlySet<string> = new Set([
 
 /**
  * The Glass Desert's roster (POW-M9-06) is met at tier 7 par: rank 60 in tier 7 gear, where `--tier78`
- * measures it. The Stone Herald is a tier 8 visitor from the Crown, and tougher than the rest.
+ * measures it, and its dungeons' bosses (POW-M9-07 part A) phase by phase. The Stone Herald is a tier 8 visitor from the Crown, and tougher than the rest.
  */
-export const TIER7_PAR: ReadonlySet<string> = new Set(Object.keys(DESERT_CREATURES));
+export const TIER7_PAR: ReadonlySet<string> = new Set([
+  ...Object.keys(DESERT_CREATURES),
+  ...Object.keys(DESERT_BOSS_CREATURES),
+]);
 
 /**
  * The tier 3 bosses tuned at the end of M8 (POW-M8-10 part C) are met at tier 3 par: rank 22 in tier

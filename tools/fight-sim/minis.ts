@@ -25,6 +25,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { FS_MINIS } from '../../src/content/world/dungeons/frostspineMinis';
+import { GD_MINIS } from '../../src/content/world/dungeons/glassDesertMinis';
 import { IV_MINIS } from '../../src/content/world/dungeons/ironvaleMinis';
 import { SM_MINIS } from '../../src/content/world/dungeons/sunkenMireMinis';
 import { ARMOR, BUILDS, type SimTier } from './builds';
@@ -42,18 +43,25 @@ export const MINI_BAND = { winPct: 90, medianSec: 90 } as const;
 
 /** The creatures of each room of a mini, in room order, as encounters. */
 export function miniEncounters(
-  m: (typeof IV_MINIS)[number] | (typeof SM_MINIS)[number] | (typeof FS_MINIS)[number],
+  m:
+    | (typeof IV_MINIS)[number]
+    | (typeof SM_MINIS)[number]
+    | (typeof FS_MINIS)[number]
+    | (typeof GD_MINIS)[number],
 ): Encounter[] {
   const out: Encounter[] = [];
   for (const st of m.stamps) {
     const counts = new Map<string, number>();
     for (const o of st.objects ?? []) {
-      const hit = /^spawner\.(?:iv[dur]|smd|fsd)_(.+)$/.exec(o.kind);
+      const hit = /^spawner\.(?:iv[dur]|smd|fsd|gdd)_(.+)$/.exec(o.kind);
       // A Sentry on its round is met one at a time, if it is met at all.
       const c = hit?.[1] ?? (o.kind.startsWith('spawner.sm_round_') ? 'row_sentry' : undefined);
       if (c) counts.set(`creature.${c}`, (counts.get(`creature.${c}`) ?? 0) + 1);
     }
-    for (const [creature, count] of counts) out.push({ creature, count });
+    for (const [creature, count] of counts) {
+      const step = creature === 'creature.moon_jackal' ? 'a' : undefined;
+      out.push({ creature, count, ...(step ? { step } : {}) });
+    }
   }
   return out;
 }
@@ -106,9 +114,9 @@ function runMini(
 
 const par = SKILLS_BALANCE.challenge.parRank;
 const lines: string[] = [
-  '# Fight sim: the mini-dungeons of Ironvale, Sunken Mire and Frostspine (POW-M8-10, POW-M9-03 and 05 part A)',
+  '# Fight sim: the mini-dungeons of Ironvale, Sunken Mire, Frostspine and the Glass Desert (POW-M8-10, POW-M9-03, 05 and 07 part A)',
   '',
-  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear for Ironvale (im) and rank ${par[5]} in tier 5 gear for Sunken Mire (mm) and rank ${par[6]} in tier 6 gear for Frostspine (fm); early is the tier below.`,
+  `${SEEDS} runs per build. Each cell: wins of ${SEEDS}, median seconds of a won run. Par is rank ${par[4]} in tier 4 gear for Ironvale (im) and rank ${par[5]} in tier 5 gear for Sunken Mire (mm), rank ${par[6]} in tier 6 gear for Frostspine (fm) and rank ${par[7]} in tier 7 gear for the Glass Desert (gm); early is the tier below.`,
   `Band at par: won in at least ${MINI_BAND.winPct}% of runs, median under ${MINI_BAND.medianSec} s.`,
   '',
   `| Mini | Fights | ${BUILDS.map((b) => b.label).join(' | ')} |`,
@@ -123,6 +131,7 @@ for (const [tier, m] of [
   ...IV_MINIS.map((x) => [4, x] as const),
   ...SM_MINIS.map((x) => [5, x] as const),
   ...FS_MINIS.map((x) => [6, x] as const),
+  ...GD_MINIS.map((x) => [7, x] as const),
 ]) {
   const enc = miniEncounters(m);
   const name = m.def.id.replace('dungeon.', '');

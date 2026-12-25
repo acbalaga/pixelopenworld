@@ -49,12 +49,30 @@ export function inTheGlass(
   }
   const o = otherAt(state, p, getComp(state.entities, id, 'body')?.h ?? 0);
   if (!o) return null;
-  const across = m.col === undefined ? (facing as Facing) : (ACROSS[facing] ?? 4);
+  const across = m.col !== undefined || m.flip ? (ACROSS[facing] ?? 4) : (facing as Facing);
   return {
     x: Math.round(o.x / SUBPX),
     y: Math.round(o.y / SUBPX),
-    facing: m.flip || m.row !== undefined ? (OVER[across] ?? 4) : across,
+    facing: m.row !== undefined || m.flip ? (OVER[across] ?? 4) : across,
   };
+}
+
+/**
+ * What the view follows in a room with a glass across it: the middle of the two of you, so both are seen,
+ * or null where the view is too short for that and follows you.
+ */
+export function betweenTheTwo(
+  state: SimState,
+  who: EntityId,
+  shows: (tall: number) => boolean,
+): number | null {
+  const p = getComp(state.entities, who, 'pos');
+  const g = p && inTheGlass(state, who, 0);
+  if (!p || !g) return null;
+  const t = feetTile(p);
+  const room = roomAt(t.x, t.y, currentRegion(state));
+  if (room?.mirror?.view || !shows((room!.y1 - room!.y0 - 1) * TILE)) return null;
+  return (p.y / SUBPX + g.y) / 2;
 }
 
 /** How a boss shows in the phase it is in: as five, or only in the glass. */

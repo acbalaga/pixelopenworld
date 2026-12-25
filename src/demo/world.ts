@@ -251,6 +251,7 @@ import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
 import {
+  betweenTheTwo,
   bossShows,
   desertFixture,
   drawNoonRoom,
@@ -3673,7 +3674,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         // Under the water the view follows the diver, not the body left at the hole (POW-M9-02).
         const under = !fly && state.dive?.who === who ? divePoint(state.dive) : null;
         if (under) camera.follow(under.x / 256, under.y / 256 - 14, dt);
-        else camera.follow(pxX, pxY - 14, dt);
+        else {
+          const middle = fly ? null : betweenTheTwo(state, who, (h) => camera.shows(h));
+          camera.follow(pxX, (middle ?? pxY) - 14, dt);
+        }
         const shake = feedback.shake(now);
         renderer.begin(camera.x + shake.x, camera.y + shake.y);
         // A dark room shows telegraphs, the avatar and the ground at their feet, and nothing else,
