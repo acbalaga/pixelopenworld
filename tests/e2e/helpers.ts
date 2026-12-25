@@ -42,11 +42,13 @@ export async function watchProblems(page: Page): Promise<Problems> {
  * peak, and makes `/api/time` agree. The game takes the server's time over the device's, so a
  * faked device clock alone leaves the crowd on the real hour of the run: the square thins out at
  * night, UTC, and specs that need a crowd fail depending on when CI happens to run.
+ *
+ * The evening is one fixed Wednesday. Who logs in is dice on the date, and about one Wednesday in
+ * five has a thinner square, so "the next Wednesday" made these specs pass one week and fail the
+ * next with nothing changed.
  */
 export async function pinEvening(page: Page): Promise<void> {
-  const evening = new Date();
-  evening.setDate(evening.getDate() + ((3 - evening.getDay() + 7) % 7));
-  evening.setHours(21, 10, 0, 0);
+  const evening = new Date(2026, 11, 30, 21, 10, 0, 0);
   const shift = evening.getTime() - Date.now();
   await page.route('**/api/time', (route) =>
     route.fulfill({

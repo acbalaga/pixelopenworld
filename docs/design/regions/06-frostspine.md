@@ -335,6 +335,20 @@ Each dungeon keeps one secret for a return visit (section 8). Six more belong to
 
 **Story slots:** 12 empty spots, placed now and filled in M10. **Undercroft:** one sealed shaft in the crags, kept for its way down.
 
+### As built (POW-M9-05 part B)
+
+- **Givers.** The four who can become partners give no requests (design/13), so theirs moved. Ursel gives 2 and 3, Nils gives 4, Sunniva gives 13 and 14, Bram gives 15 and 16, Ingrid gives 17 and Oswin gives 24.
+- **Shapes.** 2 is done by getting through the guesthouse cellar or by setting three box traps at dusk. 8 asks for six of the nine braziers nearest Highhearth. 14 asks for the Long White inside twelve seconds. 23 is the hour in the Quiet Cell, a small dungeon.
+- **Duels.** A challenge in Bell Court's yard is never refused. Nine Bells is nine wins there, each kept to its own rule: untouched, without rolling, without techniques, against the clock, with one kind of weapon, or at one time of day. A broken rule spoils only that duel. The Ninth Bell's weekly goal counts duels won.
+- **The Summit Club** keeps a wall of best times for the three sled runs, the player's among them, and its weekly goal counts timed runs.
+- **The new flame** is lit on the summit and carried to the bowl before the Great Hearth. A Waystone or a blizzard puts it out.
+- **The Long Night** is on the fourth day of winter. The sled race keeps the best ride down the Long White until dark. The soup contest takes a dish from the pot. The lanterns go after dark, from the Great Hearth past the court's two south braziers and up to the bell tower. Its tokens are the harvest fair's and are spent there.
+- **The Guest** leaves a scarf that keeps a little cold off and Survival experience, because Survival has no techniques.
+- **The ice carver** wants a carved ram, a new recipe at the workbench.
+- **Moved to fit the land:** the fallen rope bridge is in the upper valley, clear of Underwhite's way, and the balancing cairns stand south of the crag wall.
+- The 12 story slots stand and hold nothing yet, as planned.
+- The save format is unchanged.
+
 ## 14. Pacing
 
 | Source                        | Count | Minutes                   |

@@ -134,6 +134,8 @@ function highhearth(): StampV2 {
     [36, 35],
     [37, 35],
   ]);
+  // The request board, by the notice boards (POW-M9-05 part B).
+  b.place('fixture.board_highhearth', 44, 38);
   b.place('fixture.post_stand', 40, 36);
   b.place('fixture.party_board', 43, 36);
   // The spring: a warm basin that never freezes.

@@ -18,6 +18,10 @@ import { IV_REQUEST_FIXTURES } from '../pois/ironvaleRequestSites';
 import { IV_SINGULAR_FIXTURES } from '../pois/ironvaleSingularSites';
 import { WW_SINGULAR_FIXTURES } from '../pois/whisperwoodSingularSites';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { FS_REQUEST_FIXTURES } from '../pois/frostspineRequestSites';
+import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
+import { FS_SINGULAR_FIXTURES } from '../pois/frostspineSingularSites';
+import { FS_TRIAL_FIXTURES } from '../pois/frostspineTrialSites';
 import { SM_REQUEST_FIXTURES } from '../pois/sunkenMireRequestSites';
 import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
 import { SM_SINGULAR_FIXTURES } from '../pois/sunkenMireSingularSites';
@@ -260,11 +264,16 @@ export interface FixtureDef {
   flags?: readonly TileFlag[];
   /** An opened piece returns to how it was after `brushRegrowTicks` world ticks. */
   regrows?: boolean;
+  /**
+   * There only for an avatar whose journal holds `from` and does not yet hold `until` (POW-M9-05
+   * part B, a snowman that is somewhere else each morning). It blocks nothing.
+   */
+  present?: { from: string; until?: string };
   /** Not drawn and not solid until revealed. */
   hidden?: boolean;
   /** Board: the id of the request board it is (M3-11). */
   board?: string;
-  /** Chest: opening it sets this journal flag (a request step can ask for it). */
+  /** Chest: opening it (or, for a `flame` brazier, giving it the flame) sets this journal flag (a request step can ask for it). */
   setsFlag?: string;
   /** Plate: what presses it. Defaults to blocks only. */
   holds?: readonly PlateHolder[];
@@ -306,7 +315,7 @@ export interface FixtureDef {
     flag: string;
     need?: { skill: string; points: number };
     minutes?: readonly [number, number];
-    weather?: 'clear' | 'rain' | 'storm';
+    weather?: 'clear' | 'rain' | 'storm' | 'blizzard';
     /** Only for someone who has kept still here for this many ticks (POW-M9-05). */
     still?: number;
     /** Only while a fixture of this kind burns. */
@@ -643,6 +652,36 @@ const LIST: readonly FixtureDef[] = [
     size: 12,
     loot: { items: [{ item: 'item.elixir_quiet', qty: 2 }], coin: 240 },
   },
+  // The Summit Club's post at Base Camp and the Ninth Bell's at Bell Court, with the door of its inner
+  // court, shut till the nine bells are rung or the player is one of them (POW-M9-05 part B).
+  {
+    kind: 'fixture.guild_hall_summit',
+    type: 'guildHall',
+    sprite: 'prop.guild_summit',
+    size: 12,
+    hall: 12,
+  },
+  {
+    kind: 'fixture.guild_hall_ninth_bell',
+    type: 'guildHall',
+    sprite: 'prop.guild_ninth_bell',
+    size: 12,
+    hall: 9,
+  },
+  {
+    kind: 'fixture.fs_inner_court_door',
+    type: 'door',
+    sprite: 'prop.door_locked',
+    size: 16,
+    opensFor: { request: 'request.bells_last_three', guild: 9 },
+  },
+  {
+    kind: 'fixture.fs_inner_court_chest',
+    type: 'chest',
+    sprite: 'prop.chest',
+    size: 12,
+    loot: { items: [{ item: 'item.elixir_steady', qty: 2 }], coin: 300 },
+  },
   {
     kind: 'fixture.ww_oath_door',
     type: 'door',
@@ -800,6 +839,13 @@ const LIST: readonly FixtureDef[] = [
     sprite: 'prop.board',
     size: 14,
     board: 'board.stiltwater',
+  },
+  {
+    kind: 'fixture.board_highhearth',
+    type: 'board',
+    sprite: 'prop.board',
+    size: 14,
+    board: 'board.highhearth',
   },
   // A satchel a patrol dropped in the first cave room. Taking it is one way to finish the boar request.
   {
@@ -1112,6 +1158,10 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...SM_REQUEST_FIXTURES,
     ...SM_SINGULAR_FIXTURES,
     ...SM_SECRET_FIXTURES,
+    ...FS_REQUEST_FIXTURES,
+    ...FS_TRIAL_FIXTURES,
+    ...FS_SINGULAR_FIXTURES,
+    ...FS_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),

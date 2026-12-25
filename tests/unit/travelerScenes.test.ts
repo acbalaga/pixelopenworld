@@ -30,7 +30,8 @@ import { hold, stagedSeeds, topPoints, type Cast } from '../support/stage';
 // POW-M8-10 part B moved the Travelers of Whisperwood, Saltreach and Ironvale home, so Hearthford
 // keeps about two thirds of the crowd and these scenes come a little less often: the dance-off on 6
 // of 10 seeds (was 8), the ghost story and the dummy on 7. POW-M9-03 part B moved Sunken Mire's
-// home too: the ghost story comes on 6 and the dummy on 5.
+// home too: the ghost story comes on 6 and the dummy on 5. POW-M9-05 part B moved Frostspine's, and
+// gave Dawnmeadow visitors from every region (`TOWN_VISIT`), so its evenings stay as full.
 const RATE = { seeds: 10, wish: 8, dance: 6, ghost: 6, dummy: 5 } as const;
 
 const MON = 19_000 - ((((19_000 + 4) % 7) - 1 + 7) % 7);

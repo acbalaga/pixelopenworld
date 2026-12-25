@@ -68,12 +68,13 @@ export const JOIN_RULES: Readonly<Record<number, JoinRule>> = {
 
 /**
  * A weekly goal: give N of an item to the guild, bring down N of a creature, or (the Stiltwalkers'
- * night post, POW-M9-03 part B) leave one of an item at each of N doors after dark, unseen.
+ * night post, POW-M9-03 part B) leave one of an item at each of N doors after dark, unseen. The Summit
+ * Club asks for N timed sled runs (`run`) and the Ninth Bell for N duels won (`duel`), POW-M9-05.
  */
 export interface GoalDef {
   id: string;
-  kind: 'give' | 'clear' | 'post';
-  /** Item id for `give` and `post`, creature id for `clear`. */
+  kind: 'give' | 'clear' | 'post' | 'run' | 'duel';
+  /** Item id for `give` and `post`, creature id for `clear`, empty for `run` and `duel`. */
   thing: string;
   qty: number;
   coin: number;
@@ -158,6 +159,8 @@ export const GOALS: Readonly<Record<number, readonly GoalDef[]>> = {
     give('g8.berries', 'item.berry_red', 10, 30),
   ],
   9: [
+    // Their duty: the ladder.
+    { id: 'g9.duels', kind: 'duel', thing: '', qty: 3, coin: 120 },
     clear('g9.hounds', 'creature.moorhound', 6, 50),
     clear('g9.boars', 'creature.bramble_boar', 5, 50),
     clear('g9.rubblets', 'creature.rubblet', 8, 45),
@@ -175,6 +178,8 @@ export const GOALS: Readonly<Record<number, readonly GoalDef[]>> = {
     clear('g11.leeches', 'creature.marsh_leech', 8, 40),
   ],
   12: [
+    // Their duty: the runs.
+    { id: 'g12.runs', kind: 'run', thing: '', qty: 5, coin: 120 },
     clear('g12.hares', 'creature.meadow_hare', 12, 40),
     clear('g12.hawks', 'creature.crag_hawk', 6, 50),
     give('g12.ash', 'item.ash_log', 10, 35),

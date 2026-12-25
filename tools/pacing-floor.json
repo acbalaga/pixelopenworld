@@ -18,5 +18,9 @@
   "sunken_mire": {
     "minutes": 1175,
     "enforceBudget": false
+  },
+  "frostspine": {
+    "minutes": 1177,
+    "enforceBudget": false
   }
 }

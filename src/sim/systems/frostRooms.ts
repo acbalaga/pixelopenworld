@@ -18,7 +18,7 @@ import { drain } from '../statuses';
 import { thawedAt } from '../slide';
 import { tapOpen } from '../taps';
 import { feetTile } from '../tide';
-import { dayPhase } from '../time';
+import { dayPhase, weatherAt } from '../time';
 
 const TILE = 16;
 
@@ -114,14 +114,19 @@ function gates(state: SimState): void {
   }
 }
 
-/** Water puts the flame out, and so does leaving the dungeon it was lit in. The wind is in `gust.ts`. */
+/**
+ * Water puts the flame out, and so does leaving the dungeon it was lit in, a Waystone's road, and a
+ * blizzard in the open. The wind is in `gust.ts`.
+ */
 function flames(state: SimState): void {
   const who = state.flame;
   if (who === undefined) return;
   const p = getComp(state.entities, who, 'pos');
   const t = p ? feetTile(p) : null;
   const left = state.events.list.some(
-    (e) => e.type === 'roomChanged' && e.who === who && dungeonOfRoom(e.to) === null,
+    (e) =>
+      (e.type === 'roomChanged' && e.who === who && dungeonOfRoom(e.to) === null) ||
+      (e.type === 'traveled' && e.who === who),
   );
   if (
     !t ||
@@ -129,7 +134,8 @@ function flames(state: SimState): void {
     getComp(state.entities, who, 'fighter')?.state === 'dead' ||
     inWater(state, who) ||
     thawedAt(state, t.x, t.y) ||
-    hasStatus(state, who, 'wet')
+    hasStatus(state, who, 'wet') ||
+    (p !== undefined && p !== null && weatherAt(state, p.x, p.y) === 'blizzard')
   )
     flameOut(state, who);
 }

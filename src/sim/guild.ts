@@ -283,7 +283,7 @@ function nightPost(state: SimState, goals: readonly GoalDef[]): void {
 }
 
 /**
- * Once a tick: keeps the week's goals current and counts kills toward `clear` goals. A goal counts
+ * Once a tick: keeps the week's goals current and counts kills toward `clear` goals, sled runs and duels won. A goal counts
  * only kills by the player's own hand.
  */
 export function guildSystem(state: SimState): void {
@@ -294,7 +294,14 @@ export function guildSystem(state: SimState): void {
   if (g.week < 0) return;
   const goals = goalsFor(state.seed, g.id, g.week);
   nightPost(state, goals);
+  const count = (kind: GoalDef['kind']): void =>
+    goals.forEach((def, i) => {
+      if (def.kind === kind && (g.progress[i] ?? 0) < def.qty)
+        g.progress[i] = (g.progress[i] ?? 0) + 1;
+    });
   for (const e of state.events.list) {
+    if (e.type === 'sledRun') count('run');
+    if (e.type === 'duelEnded' && e.result === 'player') count('duel');
     if (e.type !== 'killed' || !getComp(state.entities, e.src, 'avatar')) continue;
     goals.forEach((def, i) => {
       if (def.kind === 'clear' && def.thing === e.kind && (g.progress[i] ?? 0) < def.qty)

@@ -1,6 +1,7 @@
 import { FROST } from '../../content/balance/frost';
 import { blizzardStart } from '../../content/world/weather';
 import { coldKept, exposureOf, warmAt, warmBy } from '../cold';
+import { countItem } from '../items';
 import { getComp, query } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import type { SimState } from '../state';
@@ -56,7 +57,16 @@ function bell(state: SimState): void {
   if (state.region === undefined || state.weatherOverride) return;
   const start = blizzardStart(state.region, state.seed, dayIndex(state.worldTick));
   if (start === null) return;
+  const minute = minuteOfDay(state.worldTick);
+  const before = minuteOfDay(state.worldTick - 1);
+  const early = start - FROST.blizzard.charmMinutes;
+  if (minute >= early && before < early)
+    for (const who of query(state.entities, 'avatar', 'inventory')) {
+      const inv = getComp(state.entities, who, 'inventory');
+      if (inv && countItem(inv, 'item.tenth_bell') > 0)
+        emit(state.events, { type: 'charmBell', who });
+    }
   const at = start - FROST.blizzard.warnMinutes;
-  if (minuteOfDay(state.worldTick) < at || minuteOfDay(state.worldTick - 1) >= at) return;
+  if (minute < at || before >= at) return;
   emit(state.events, { type: 'blizzardBell' });
 }

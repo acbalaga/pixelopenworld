@@ -217,11 +217,12 @@ describe('Traveler handles', () => {
   // same to seeds 1 and 99991 (Quill, Maren, Perrin and Juno are Traveler names too). POW-M8-08 part C1
   // put Ironvale's people in it, which rerolled seeds 1 and 42 the same way. Seed 99991 held.
   // POW-M9-03 part B put Sunken Mire's people in it: Silas, Ivo and Morwen were Traveler names too, so
-  // two or three handles of each seed were drawn again.
+  // two or three handles of each seed were drawn again. POW-M9-05 part B put Frostspine's in it: Sunniva
+  // and Jonas were too, so one or two handles of each seed were.
   const PART_A: Record<number, string> = {
-    1: 'e4555047d8c3bb4b593567d8b714c551f7e80f7b3603f23fd9bd7a51a4a74e42',
-    42: '263e9cafa12f5106a40bd10d587f4e32510d4069bc711881518a27e30a922c7a',
-    99991: 'ec6d5812511d3bcf8c33887535269ff25991a53d6d18203c8c8c6700a1134768',
+    1: '0f23003aafbc6649942bd6595ae08483fdf73dfdac8e369c49dcd158a313e841',
+    42: 'd6ceb328ce4ae7786c1112de48ee3314207b4480163ff9fad8fed3ee428e9cc7',
+    99991: '9d53333c045bed4ec8e0594d3b9bca5c86398657337e211a20d9eb36e1143763',
   };
 
   it('are the same as before packs loaded with their region, with no pack registered', () => {

@@ -107,3 +107,21 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
 
+## frostspine
+
+**1177 of 1191 minutes** (99%, 19.6 h of 19.9 h). Floor 1177. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 4 | 4 | 150 | 135 | 111% |
+| Mini-dungeons | 12 | 12 | 76 | 96 | 79% |
+| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Requests | 25 | 25 | 276 | 255 | 108% |
+| Threads | 5 | 5 | 225 | 225 | 100% |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 75 Trials | 9 | 9 | 180 | 180 | 100% |
+| Singulars | 3 | 3 | 90 | 90 | 100% |
+| Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
+

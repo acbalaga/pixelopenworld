@@ -7,6 +7,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
 import { DUNGEON_SPAWNS } from '../regions/dawnmeadow/creatures/dungeonSpawners';
@@ -277,7 +278,7 @@ export const REGIONS: readonly RegionDef[] = [
     },
   },
   // Frostspine (POW-M9-04): its land, nodes, waters and creatures, and its dungeons (POW-M9-05).
-  // Its secrets in the open come with part B.
+  // Its secrets in the open are part B.
   {
     id: 'frostspine',
     name: 'Frostspine',
@@ -311,7 +312,12 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      chests: [],
+      chests: [
+        // The secrets in the open (POW-M9-05 part B).
+        ...FS_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+        // The inner court of the Ninth Bell's hall.
+        'fixture.fs_inner_court_chest',
+      ],
     },
   },
 ];

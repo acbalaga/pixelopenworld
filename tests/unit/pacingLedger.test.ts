@@ -53,6 +53,7 @@ describe('the pacing ledger (M4-12)', () => {
       saltreach: { minutes: 0, enforceBudget: false },
       ironvale: { minutes: 0, enforceBudget: false },
       sunken_mire: { minutes: 0, enforceBudget: false },
+      frostspine: { minutes: 0, enforceBudget: false },
     });
     expect(check(l, floor(100))).toEqual([]);
     expect(check(l, floor(101)).join()).toMatch(/under its floor of 101/);
@@ -70,6 +71,7 @@ describe('the pacing ledger (M4-12)', () => {
       saltreach: { minutes: 0, enforceBudget: false },
       ironvale: { minutes: 0, enforceBudget: false },
       sunken_mire: { minutes: 0, enforceBudget: false },
+      frostspine: { minutes: 0, enforceBudget: false },
     };
     expect(check(sum(full), floor)).toEqual([]);
     // One category short, though the others are over.

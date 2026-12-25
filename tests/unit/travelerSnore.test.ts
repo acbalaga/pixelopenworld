@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MEMORY } from '../../src/content/balance/social';
 import { WAKE } from '../../src/content/chat/social';
 import { validateShippedChat } from '../../src/content/chat/validate';
 import { createAvatar } from '../../src/sim/avatar';
@@ -10,6 +11,7 @@ import { crowdOf, travelersSystem } from '../../src/sim/travelers/crowd';
 import { isAsleep, profileOf, travelerViews } from '../../src/sim/travelers/entities';
 import { identitiesOf } from '../../src/sim/travelers/generate';
 import { makeFriends } from '../../src/sim/travelers/social';
+import { slotsWithin } from '../../src/sim/chat/common';
 import { wakeFor } from '../../src/sim/chat/social';
 
 /**
@@ -61,7 +63,9 @@ function step(s: SimState, ticks: number, out: Spoke[] = [], each?: () => boolea
 function findSleeper(s: SimState): number {
   step(s, 2400);
   const crowd = crowdOf(s);
-  const first = [...crowd.ents.values()][0];
+  // One the player can reach: a poke does nothing from across the square.
+  const near = new Set(slotsWithin(s, MEMORY.contactPx).map((n) => n.slot));
+  const first = [...crowd.ents.values()].find((e) => near.has(e.slot));
   if (!first) return -1;
   crowd.doing[first.slot] = {
     kind: 'afk',

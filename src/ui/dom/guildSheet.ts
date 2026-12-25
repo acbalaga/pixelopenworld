@@ -6,6 +6,7 @@ import { ITEM_STRINGS } from '../../content/strings/items';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { GUILDS } from '../../content/travelers/guilds';
 import { currentGoals, hallOf, postDoor } from '../../sim/guild';
+import { SUMMIT_CLUB, summitWall } from '../../sim/summitWall';
 import type { Command } from '../../sim/kernel/commands';
 import type { ItemStack, SimState } from '../../sim/state';
 import { detailSheet, el, put } from './parts';
@@ -83,6 +84,31 @@ export class GuildSheet {
     return ul;
   }
 
+  /** The Summit Club's wall of times, for anyone who looks. */
+  private wall(state: SimState): HTMLElement[] {
+    const list = el('ul', 'pow-guild-goals');
+    for (const { run, rows } of summitWall(state)) {
+      const li = el('li', 'pow-guild-row');
+      const info = el('div', 'pow-guild-text');
+      put(
+        info,
+        el('span', 'pow-guild-goal', run.name),
+        ...rows.map((r) =>
+          el(
+            'span',
+            'pow-guild-meta',
+            GS.wallRow
+              .replace('{who}', r.handle ?? GS.wallYou)
+              .replace('{s}', (r.ticks / 30).toFixed(1)),
+          ),
+        ),
+      );
+      li.appendChild(info);
+      list.appendChild(li);
+    }
+    return [el('h4', 'pow-guild-head', GS.wall), list];
+  }
+
   private build(): void {
     const { state, who } = this.opts.read();
     const mine = state.guild.id;
@@ -122,9 +148,14 @@ export class GuildSheet {
                     '{place}',
                     indexed('place', postDoor(state.guild.week, x.progress))?.name ?? '',
                   )
-              : GS.goalClear
-                  .replace('{qty}', String(x.def.qty))
-                  .replace('{creature}', findCreature(x.def.thing)?.name ?? x.def.thing);
+              : x.def.kind === 'run' || x.def.kind === 'duel'
+                ? GS[x.def.kind === 'run' ? 'goalRun' : 'goalDuel'].replace(
+                    '{qty}',
+                    String(x.def.qty),
+                  )
+                : GS.goalClear
+                    .replace('{qty}', String(x.def.qty))
+                    .replace('{creature}', findCreature(x.def.thing)?.name ?? x.def.thing);
         const info = el('div', 'pow-guild-text');
         put(
           info,
@@ -156,6 +187,7 @@ export class GuildSheet {
       if (inv) extra.push(this.stacks(inv.slots, 'in'));
       extra.push(this.button(GS.leave, { type: 'guild', op: 'leave' }));
     }
+    if (this.hall === SUMMIT_CLUB) extra.push(...this.wall(state));
     const sheet = detailSheet({ title, extra, onClose: () => this.close() });
     const wrap = el('div', 'pow-guild');
     put(wrap, sheet.el);

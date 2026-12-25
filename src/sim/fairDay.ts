@@ -1,5 +1,11 @@
 import { DAYS_PER_SEASON, SEASONS, TIME } from '../content/balance/time';
-import { FESTIVALS, HARVEST_FAIR, SUMMER_FESTIVAL, type FestivalDef } from '../content/festivals';
+import {
+  FESTIVALS,
+  HARVEST_FAIR,
+  SUMMER_FESTIVAL,
+  WINTER_FESTIVAL,
+  type FestivalDef,
+} from '../content/festivals';
 import { DAY_MINUTES, dayIndex } from './time';
 
 /**
@@ -26,6 +32,9 @@ export const fairOnAt = (tick: number): boolean => festivalAt(tick) === HARVEST_
 
 /** True while the summer festival's day is on (POW-M8-06 C2e). */
 export const summerOnAt = (tick: number): boolean => festivalAt(tick) === SUMMER_FESTIVAL;
+
+/** True while the Long Night's day is on (POW-M9-05 part B). */
+export const winterOnAt = (tick: number): boolean => festivalAt(tick) === WINTER_FESTIVAL;
 
 /** The tick an in-game day (by index) begins. */
 export const dayStartTick = (d: number): number =>

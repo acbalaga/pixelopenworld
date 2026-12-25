@@ -838,7 +838,8 @@ export interface SimState {
       }
     | undefined;
   stageNext?: number | undefined;
-  fairRun?: { who: number; start: number; next: number; contest?: 'boatRace' } | undefined;
+  fairRun?:
+    { who: number; start: number; next: number; contest?: 'boatRace' | 'lanterns' } | undefined;
   /** Transient: the cart out on the rails (POW-M8-07 part D). Not saved. */
   rail?: import('./railRide').RailCart | undefined;
   /** Transient: creatures riding carts, by entity id (POW-M8-08 part B1). Not saved. */

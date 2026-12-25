@@ -44,6 +44,30 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     equip: { slot: 'accessory' },
     noWear: true,
   }),
+  // Frostspine (POW-M9-05 part B): what its requests and quest lines hand over.
+  item('item.box_trap', 'misc', { value: 0, stack: 3 }),
+  item('item.hut_stores', 'misc', { value: 0, stack: 2 }),
+  item('item.route_flag', 'misc', { value: 0, stack: 5 }),
+  item('item.name_page', 'misc', { value: 0, stack: 1 }),
+  item('item.name_paint', 'misc', { value: 0, stack: 4 }),
+  // A small carving from the bench. It has no use but to be looked at.
+  item('item.pine_carving', 'misc', { value: 150, tier: 6, quality: true }),
+  // Its hidden quests' rewards. None can be sold or made.
+  item('item.tenth_bell', 'misc', { value: 0, stack: 1 }),
+  item('item.carrot_hat', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
+  item('item.guest_scarf', 'misc', {
+    value: 0,
+    stack: 1,
+    bag: 'gear',
+    equip: { slot: 'accessory' },
+    noWear: true,
+  }),
   item('item.river_pebble', 'misc', { value: 1 }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),

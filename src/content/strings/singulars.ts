@@ -142,6 +142,27 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     chronicle:
       'I let ten small lights out of their jars, and they showed me a shrine with nothing on it.',
   },
+  'singular.tenth_bell': {
+    steps: [
+      'Nine notes hang over the ledges. Then, from higher up, where there is no bell, a tenth.',
+    ],
+    done: 'The rock gives it up without any trouble. It weighs nothing, it is cold as a star, and it is already ringing.',
+    chronicle: 'I rang the nine bells of the Ledgewalk in one day, and a tenth one answered.',
+  },
+  'singular.snowman': {
+    steps: [
+      'You could swear that he was facing the other way.',
+      'There is a dent in the snow where he stood, and a smooth track leading off it.',
+      'He has moved again. He looks, if anything, a little out of breath.',
+    ],
+    done: 'He is not here. There is a warm patch in the snow, and a hat on it, and it is your size.',
+    chronicle: 'I built a snowman, and then I followed him about. He was very good about it.',
+  },
+  'singular.the_guest': {
+    steps: ['The bowl is empty, and washed, and somebody has left a page under it.'],
+    done: "It says: thank you, it was hot all the way down. There is a scarf folded under the page, still warm from somebody's hands.",
+    chronicle: 'I left a hot supper at an empty hut for five nights. Somebody washed the bowl.',
+  },
 };
 
 export const WORLD_FIRST_LINE = 'A world first.';

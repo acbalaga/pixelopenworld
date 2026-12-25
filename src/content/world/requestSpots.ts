@@ -19,6 +19,15 @@ import {
   SM_SITES,
   SM_WATER_POSTS,
 } from '../pois/sunkenMireRequestSites';
+import {
+  FS_HEARTH_BOWL,
+  FS_REQUEST_FIXTURES,
+  FS_REQUEST_FLAGS,
+  FS_REQUEST_SITES,
+  FS_SITES,
+  FS_SUMMIT_FIRE,
+} from '../pois/frostspineRequestSites';
+import { FS_CLOCK, FS_TRIAL_SITES } from '../pois/frostspineTrialSites';
 import { WW_REQUEST_FIXTURES, WW_REQUEST_SITES } from '../pois/whisperwoodRequestSites';
 import type { FixtureDef } from './fixtures';
 import { IV_TIMETABLE } from './rails/ironvale';
@@ -52,6 +61,28 @@ const KNOWN: ReadonlySet<string> = new Set([
   SM_SITES.records,
   SM_SITES.gate,
   ...SM_WATER_POSTS,
+  // Frostspine: a hut, a road brazier, a pen, a ledge or a wall the asker can name.
+  FS_SITES.trap,
+  FS_SITES.shelf,
+  FS_SITES.brazier,
+  FS_SITES.beam,
+  FS_SITES.comb,
+  FS_SITES.view,
+  FS_SITES.flag,
+  FS_SITES.camp1,
+  FS_SITES.camp2,
+  FS_SITES.camp3,
+  FS_SITES.top,
+  FS_SITES.doorName,
+  FS_SITES.wall,
+  FS_SITES.hut1,
+  FS_SITES.hut2,
+  FS_SITES.hut3,
+  FS_SITES.hut4,
+  FS_SUMMIT_FIRE,
+  FS_HEARTH_BOWL,
+  // The clock posts stand on the way up, in plain sight. The stakes are a search.
+  FS_CLOCK,
 ]);
 
 /** A fixed direction for each thing, so its circle never moves. */
@@ -79,6 +110,7 @@ const SITES: readonly (readonly [string, readonly { kind: string; x: number; y: 
   ['saltreach', SR_REQUEST_SITES],
   ['ironvale', IV_REQUEST_SITES],
   ['sunken_mire', SM_REQUEST_SITES],
+  ['frostspine', [...FS_REQUEST_SITES, ...FS_TRIAL_SITES]],
 ];
 const BY_KIND: ReadonlyMap<string, RequestSpot> = new Map(
   SITES.flatMap(([region, list]) =>
@@ -91,6 +123,7 @@ const FIXTURES: readonly FixtureDef[] = [
   ...SR_REQUEST_FIXTURES,
   ...IV_REQUEST_FIXTURES,
   ...SM_REQUEST_FIXTURES,
+  ...FS_REQUEST_FIXTURES,
 ];
 const BY_FLAG: ReadonlyMap<string, RequestSpot> = new Map(
   FIXTURES.flatMap((f) => {
@@ -131,6 +164,9 @@ const levers = (): RequestSpot[] =>
 /** Where a request's flag is set in the open, if it is set by being or doing something there. */
 export function spotsOfFlag(flag: string): readonly RequestSpot[] {
   if (flag === IV_REQUEST_FLAGS.signals) return levers();
+  // The carried flame: the fire it is lit at, and the bowl it is for.
+  if (flag === FS_REQUEST_FLAGS.hearth)
+    return [FS_SUMMIT_FIRE, FS_HEARTH_BOWL].flatMap((k) => BY_KIND.get(k) ?? []);
   const at = BY_FLAG.get(flag);
   return at ? [at] : [];
 }

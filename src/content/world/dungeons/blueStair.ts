@@ -22,6 +22,8 @@ import { basket, chest, crack, gate, hearth, lever, reading, skilled, thaw } fro
 import type { DungeonEdge } from './types';
 
 const ID = 'dungeon.blue_stair';
+/** Set by the brazier at the back of the room under the ice: the door in the glacier melts. */
+export const FS_ICE_DOOR_FLAG = 'secret.fs_ice_door';
 export const BLUE_STAIR_ORIGIN = { x: 0, y: 12 * 32 } as const;
 
 const M = roomMaps({
@@ -125,7 +127,7 @@ const M = roomMaps({
   b6: [
     '############',
     '####...#####',
-    '###.....####',
+    '###mv...####',
     '##..o....###',
     '#S.......h##',
     '###......###',
@@ -192,7 +194,13 @@ const SPECS: readonly RoomSpec[] = [
       h: k('chest_boss'),
     },
   },
-  { id: 'b6', col: 2, row: 1, ...M.size('b6'), keys: { h: k('chest_under'), o: 'icestack' } },
+  {
+    id: 'b6',
+    col: 2,
+    row: 1,
+    ...M.size('b6'),
+    keys: { h: k('chest_under'), o: 'icestack', m: k('melt_fire'), v: k('melt_vigil') },
+  },
 ];
 
 const EDGES: readonly DungeonEdge[] = [
@@ -215,6 +223,14 @@ const PARTS: FixtureDef[] = [
   gate('bs_bar_b', 'bs_lever_b'),
   // The way to the window lifts once the bear is down or asleep.
   gate('bs_coal_bar', undefined, { flagGate: 'cleared:boss.shardback' }),
+  // A cold brazier set against the ice at the back of that room: lit, it melts the way out to the
+  // open that has been frozen shut (POW-M9-05 part B, the door in the glacier).
+  hearth('bs_melt_fire'),
+  {
+    kind: k('melt_vigil'),
+    type: 'vigil',
+    secret: { radius: 48, flag: FS_ICE_DOOR_FLAG, lit: k('melt_fire') },
+  },
   basket('bs_basket', `${ID}.b2`, 'bs_window'),
   crack('bs_window', ['ember'], '_ice'),
   ...FIRES.map((n) => hearth(`bs_fire_${n}`, 3)),

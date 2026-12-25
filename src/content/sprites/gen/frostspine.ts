@@ -772,6 +772,170 @@ function fx(): SpriteDef[] {
   ];
 }
 
+/**
+ * What its requests, quest lines, Trials and hidden quests stand on the land (POW-M9-05 part B): box
+ * traps, a hut's stores, a climber in the snow, a bell on a beam, a lamb, a combed woolback, a board to
+ * draw on, a flag's hole, a camp's mark, a wall of names, a stake, a clock post, a ledge bell, a snow
+ * heap and who comes of it, a table with a bowl, and a note.
+ */
+function storyProps(): SpriteDef[] {
+  const draw = (id: string, paint: (im: Img) => void): SpriteDef => {
+    const im = new Img(16, 16);
+    paint(im);
+    return prop(id, im);
+  };
+  const snowman = (im: Img): void => {
+    shadedEllipse(im, 8, 11, 5, 4, SNOW);
+    shadedEllipse(im, 8, 5, 3, 3, SNOW);
+    im.rect(7, 4, 7, 4, DARK);
+    im.rect(9, 4, 9, 4, DARK);
+    im.rect(8, 6, 11, 6, FLAME[2]);
+    im.set(8, 10, DARK);
+    im.set(8, 12, DARK);
+    im.rect(1, 8, 3, 8, BARK[1]);
+    im.rect(13, 7, 14, 7, BARK[1]);
+    im.rect(5, 8, 11, 8, FLAME[1]);
+  };
+  return [
+    draw('prop.fs_trap', (im) => {
+      im.rect(2, 8, 13, 13, WOOD[1]);
+      im.rect(2, 8, 13, 8, WOOD[3]);
+      for (let x = 4; x < 13; x += 3) im.rect(x, 9, x, 13, METAL[1]);
+      im.rect(3, 5, 5, 7, WOOD[2]);
+      im.rect(7, 11, 9, 12, FLAME[1]);
+    }),
+    draw('prop.fs_stores', (im) => {
+      im.rect(2, 6, 13, 14, WOOD[1]);
+      im.rect(2, 6, 13, 6, WOOD[3]);
+      im.rect(2, 10, 13, 10, WOOD[0]);
+      im.rect(3, 3, 7, 5, STRAW[2]);
+      im.rect(3, 3, 7, 3, STRAW[3]);
+      im.rect(9, 2, 12, 5, WATER[1]);
+      im.rect(9, 2, 12, 2, WATER[2]);
+      im.rect(7, 8, 8, 9, METAL[2]);
+    }),
+    draw('prop.fs_climber', (im) => {
+      im.rect(1, 10, 14, 13, METAL[3]);
+      im.rect(5, 7, 13, 11, FLAME[1]);
+      im.rect(5, 7, 13, 7, FLAME[2]);
+      im.rect(2, 7, 4, 10, STRAW[3]);
+      im.rect(1, 6, 4, 7, WATER[1]);
+      im.rect(3, 9, 4, 9, DARK);
+      im.rect(7, 3, 7, 7, BARK[2]);
+      im.rect(6, 12, 14, 13, PALE);
+    }),
+    draw('prop.fs_bell_beam', (im) => {
+      im.rect(1, 1, 14, 2, BARK[2]);
+      im.rect(1, 1, 14, 1, BARK[3]);
+      im.rect(2, 3, 3, 14, BARK[1]);
+      im.rect(12, 3, 13, 14, BARK[1]);
+      im.rect(6, 4, 9, 6, STRAW[2]);
+      im.rect(5, 7, 10, 9, STRAW[1]);
+      im.rect(6, 4, 6, 8, STRAW[3]);
+      im.rect(7, 10, 8, 11, METAL[1]);
+    }),
+    draw('prop.fs_lamb', (im) => {
+      shadedEllipse(im, 8, 9, 5, 3, SNOW);
+      im.rect(2, 7, 4, 9, STONE[2]);
+      im.set(3, 8, DARK);
+      im.rect(5, 12, 5, 14, STONE[1]);
+      im.rect(10, 12, 10, 14, STONE[1]);
+      im.rect(2, 6, 2, 6, STONE[1]);
+    }),
+    draw('prop.fs_combed', (im) => {
+      shadedEllipse(im, 9, 8, 6, 5, SNOW);
+      im.rect(1, 5, 4, 9, STONE[2]);
+      im.rect(2, 7, 2, 7, DARK);
+      im.rect(1, 3, 2, 4, STRAW[1]);
+      for (let x = 5; x < 14; x += 2) im.rect(x, 6, x, 11, METAL[2]);
+      im.rect(5, 13, 6, 14, STONE[0]);
+      im.rect(12, 13, 13, 14, STONE[0]);
+    }),
+    draw('prop.fs_easel', (im) => {
+      im.rect(3, 2, 12, 9, PALE);
+      im.rect(3, 2, 12, 2, WOOD[2]);
+      im.rect(4, 6, 6, 8, WATER[2]);
+      im.rect(7, 5, 9, 8, WATER[1]);
+      im.rect(10, 7, 11, 8, WATER[2]);
+      for (let k = 0; k < 5; k++) {
+        im.set(4 - (k >> 1), 10 + k, WOOD[1]);
+        im.set(11 + (k >> 1), 10 + k, WOOD[1]);
+      }
+      im.rect(8, 10, 8, 13, WOOD[0]);
+    }),
+    draw('prop.fs_flag_hole', (im) => {
+      im.rect(6, 11, 10, 13, STONE[1]);
+      im.rect(6, 11, 10, 11, STONE[3]);
+      im.rect(8, 11, 8, 12, DARK);
+      im.rect(3, 9, 5, 10, FLAME[2]);
+    }),
+    draw('prop.fs_camp_mark', (im) => {
+      im.rect(7, 3, 8, 14, BARK[2]);
+      im.rect(7, 3, 7, 14, BARK[3]);
+      im.rect(3, 4, 12, 7, WOOD[2]);
+      im.rect(3, 4, 12, 4, WOOD[3]);
+      im.rect(5, 5, 9, 6, PALE);
+      im.rect(4, 13, 11, 14, METAL[3]);
+    }),
+    draw('prop.fs_name_wall', (im) => {
+      im.rect(1, 2, 14, 13, STRAW[3]);
+      im.rect(1, 2, 14, 2, PALE);
+      im.rect(1, 13, 14, 13, STONE[2]);
+      for (let y = 4; y < 12; y += 3) {
+        im.rect(3, y, 6, y, WATER[1]);
+        im.rect(9, y, y === 7 ? 10 : 12, y, WATER[1]);
+      }
+    }),
+    draw('prop.fs_iron_stake', (im) => {
+      im.rect(7, 1, 8, 13, METAL[1]);
+      im.rect(7, 1, 7, 13, METAL[2]);
+      im.rect(5, 2, 10, 3, METAL[2]);
+      im.rect(9, 4, 11, 6, FLAME[1]);
+      im.rect(4, 13, 11, 14, METAL[3]);
+    }),
+    draw('prop.fs_clock_post', (im) => {
+      im.rect(7, 7, 8, 14, WOOD[1]);
+      im.rect(4, 1, 11, 7, WOOD[2]);
+      im.rect(5, 2, 10, 6, PALE);
+      im.rect(7, 3, 7, 4, DARK);
+      im.rect(8, 4, 9, 4, DARK);
+      im.rect(4, 1, 11, 1, STRAW[2]);
+    }),
+    draw('prop.fs_ledge_bell', (im) => {
+      im.rect(7, 1, 8, 3, BARK[1]);
+      im.rect(6, 4, 9, 6, STRAW[2]);
+      im.rect(5, 7, 10, 9, STRAW[1]);
+      im.rect(6, 4, 6, 8, STRAW[3]);
+      im.rect(7, 10, 8, 10, METAL[1]);
+      im.rect(5, 13, 10, 14, STONE[1]);
+      im.rect(4, 1, 4, 13, BARK[2]);
+      im.rect(4, 1, 8, 1, BARK[3]);
+    }),
+    draw('prop.fs_snow_heap', (im) => {
+      shadedEllipse(im, 8, 11, 6, 3, SNOW);
+      shadedEllipse(im, 10, 8, 3, 2, SNOW);
+      im.rect(3, 13, 4, 13, FLAME[2]);
+    }),
+    draw('prop.fs_snowman', snowman),
+    draw('prop.fs_guest_table', (im) => {
+      im.rect(1, 7, 14, 9, WOOD[2]);
+      im.rect(1, 7, 14, 7, WOOD[3]);
+      im.rect(2, 10, 3, 14, WOOD[1]);
+      im.rect(12, 10, 13, 14, WOOD[1]);
+      im.rect(5, 5, 10, 6, WATER[1]);
+      im.rect(5, 4, 10, 4, WATER[2]);
+      im.rect(3, 5, 3, 6, METAL[2]);
+    }),
+    draw('prop.fs_note', (im) => {
+      im.rect(4, 7, 11, 12, PALE);
+      im.rect(4, 7, 11, 7, STRAW[3]);
+      im.rect(5, 9, 9, 9, STONE[1]);
+      im.rect(5, 11, 8, 11, STONE[1]);
+      im.rect(9, 5, 11, 7, STONE[2]);
+    }),
+  ];
+}
+
 /** Every sprite of Frostspine's own art. */
 export function frostspineSprites(): SpriteDef[] {
   const two = (f: (v: number) => SpriteDef): SpriteDef[] => [f(0), f(1)];
@@ -813,6 +977,7 @@ export function frostspineSprites(): SpriteDef[] {
     abbeyGate(false),
     abbeyGate(true),
     ...sights(),
+    ...storyProps(),
     iceHole(),
     ...fx(),
   ];

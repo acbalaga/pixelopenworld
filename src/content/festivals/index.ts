@@ -1,4 +1,3 @@
-import { CONTESTS } from '../balance/festivals';
 import type { FestivalDef, StallGood } from './types';
 
 export { SONGS, SONG_BY_ID, INSTRUMENT_ITEMS } from './songs';
@@ -32,9 +31,9 @@ export const STALL_BY_ID: Readonly<Record<string, StallGood>> = Object.fromEntri
 );
 
 /**
- * The four festivals, one a season. Only the autumn fair has a baked hub (Hearthford). The other
- * three are records with a hub that is not baked yet (M8, M9): the calendar names them and nothing
- * happens until the hub exists.
+ * The four festivals, one a season: the harvest fair in Hearthford, the summer festival in Port Brine
+ * and the Long Night in Highhearth. The spring festival's hub is not baked yet: the calendar names it
+ * and nothing happens until the hub exists.
  */
 export const FESTIVALS: readonly FestivalDef[] = [
   {
@@ -42,6 +41,7 @@ export const FESTIVALS: readonly FestivalDef[] = [
     season: 'spring',
     day: 4,
     hub: 'hub.spring',
+    region: null,
     baked: false,
     name: 'festival.spring',
     contests: [],
@@ -52,6 +52,7 @@ export const FESTIVALS: readonly FestivalDef[] = [
     season: 'summer',
     day: 4,
     hub: 'portbrine',
+    region: 'saltreach',
     baked: true,
     name: 'festival.summer',
     contests: ['fishing', 'boatRace'],
@@ -62,22 +63,25 @@ export const FESTIVALS: readonly FestivalDef[] = [
     season: 'autumn',
     day: 4,
     hub: 'hearthford',
+    region: 'dawnmeadow',
     baked: true,
     name: 'festival.harvest',
-    contests: CONTESTS.filter((c) => c !== 'boatRace'),
+    contests: ['cooking', 'crop', 'fishing', 'music', 'pit', 'race'],
     stall: STALL_GOODS.map((g) => g.id),
   },
   {
     id: 'festival.winter',
     season: 'winter',
     day: 4,
-    hub: 'hub.winter',
-    baked: false,
+    hub: 'highhearth',
+    region: 'frostspine',
+    baked: true,
     name: 'festival.winter',
-    contests: [],
+    contests: ['sledRace', 'soup', 'lanterns'],
     stall: [],
   },
 ];
 
 export const HARVEST_FAIR: FestivalDef = FESTIVALS.find((f) => f.id === 'festival.harvest')!;
 export const SUMMER_FESTIVAL: FestivalDef = FESTIVALS.find((f) => f.id === 'festival.summer')!;
+export const WINTER_FESTIVAL: FestivalDef = FESTIVALS.find((f) => f.id === 'festival.winter')!;

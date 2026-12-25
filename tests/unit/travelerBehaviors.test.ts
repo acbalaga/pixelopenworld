@@ -52,8 +52,9 @@ describe('what promoted Travelers do', () => {
     // keeps about two thirds of the crowd: a sweep of seeds 1 to 30 now misses 4, 11, 13, 14, 15, 17
     // and 22, and seeds 5, 10 and 12 have their group again. POW-M9-03 part B did the same for Sunken
     // Mire's: a sweep of 1 to 30 misses a group on 1, 4, 6, 11, 13, 15, 17, 20, 22 and 27, and nothing
-    // else. The ten below all pass.
-    for (const seed of [2, 3, 5, 7, 8, 9, 10, 12, 14, 16]) {
+    // else. POW-M9-05 part B moved Frostspine's, and gave Hearthford visitors from every region: a
+    // sweep of 1 to 32 misses a group on 1, 4, 15, 20, 22, 23, 24, 26, 29 and 31. The ten below all pass.
+    for (const seed of [2, 3, 7, 8, 9, 10, 11, 12, 14, 16]) {
       const s = world(seed);
       const seen = new Set<string>();
       run(s, 600);

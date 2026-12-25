@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   DAWNMEADOW_PACK,
+  FROST_PACK,
   IRONVALE_PACK,
   MIRE_PACK,
   SALTREACH_PACK,
@@ -17,12 +18,13 @@ import { px } from '../../src/sim/kernel/fixed';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { chooseNext, crowdOf, travelersSystem } from '../../src/sim/travelers/crowd';
 import { identitiesOf } from '../../src/sim/travelers/generate';
+import { isOnlineAt, MIN_PER_DAY } from '../../src/sim/travelers/schedule';
 import { PLACE_LIST, placeIdx } from '../../src/sim/travelers/lists';
 import { standPx } from '../../src/sim/travelers/entities';
 import { campKept, homeRegion, regionOn } from '../../src/sim/travelers/regions';
 
 /**
- * The crowd across five regions (POW-M8-10 part B, POW-M9-03 part B). Travelers live in their home regions, a few
+ * The crowd across six regions (POW-M8-10 part B, POW-M9-03 part B, POW-M9-05 part B). Travelers live in their home regions, a few
  * travel, and the crowd of a region the player is not in runs from the region index alone: with only
  * the player's region's pack registered, any reach into another region's pack throws.
  */
@@ -34,6 +36,7 @@ const PACKS: Readonly<Record<string, RegionPack>> = {
   saltreach: SALTREACH_PACK,
   ironvale: IRONVALE_PACK,
   sunken_mire: MIRE_PACK,
+  frostspine: FROST_PACK,
 };
 const REGIONS = Object.keys(PACKS);
 
@@ -71,7 +74,7 @@ function evening(s: SimState, minutes: number): Map<string, number> {
   return new Map([...seen].map(([r, slots]) => [r, slots.size]));
 }
 
-describe('the crowd across five regions', () => {
+describe('the crowd across six regions', () => {
   afterEach(() => {
     resetRegistry();
     registerBootPacks();
@@ -89,26 +92,54 @@ describe('the crowd across five regions', () => {
     }
   });
 
-  it('lives in its home region, and only the travelers among them spend a day elsewhere', () => {
+  it('lives in its home region, visits Dawnmeadow now and then, and only a few go anywhere else', () => {
     const ids = identitiesOf(5);
     const homes = new Map<string, number>();
     for (const t of ids) homes.set(homeRegion(t), (homes.get(homeRegion(t)) ?? 0) + 1);
     for (const r of REGIONS) expect(homes.get(r) ?? 0, r).toBeGreaterThan(10);
     // Dawnmeadow keeps its own and everyone whose home is not built yet (D25).
-    expect(homes.get('dawnmeadow')!).toBeGreaterThan(ids.length / 2);
+    expect(homes.get('dawnmeadow')!).toBeGreaterThan(ids.length / 3);
     for (const t of ids) {
       const days = Array.from({ length: 30 }, (_, d) => regionOn(5, t, 19_000 + d));
-      const away = days.filter((r) => r !== homeRegion(t)).length;
-      if (!['Explorer', 'Completionist', 'Veteran'].includes(t.archetype) || campKept(t))
-        expect(away, t.handle).toBe(0);
+      const away = days.filter((r) => r !== homeRegion(t));
+      if (campKept(t)) expect(away, t.handle).toEqual([]);
+      else if (!['Explorer', 'Completionist', 'Veteran'].includes(t.archetype))
+        expect(
+          away.every((r) => r === 'dawnmeadow'),
+          t.handle,
+        ).toBe(true);
       for (const r of days) expect(Object.keys(REGION_CROWD)).toContain(r);
     }
+  });
+
+  // Each region that is built takes its Travelers home. The first town has to stay busy (design/07):
+  // raise `TOWN_VISIT` when this falls.
+  it('keeps Hearthford busy on weekday evenings, and leaves some Travelers in every other region', () => {
+    const total = new Map<string, number>();
+    let evenings = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const ids = identitiesOf(seed);
+      for (let day = 0; day < 28; day++) {
+        if (day % 7 > 4) continue;
+        evenings++;
+        const local = (MON + day) * MIN_PER_DAY + 21 * 60 + 10;
+        for (const t of ids) {
+          if (!isOnlineAt(seed, t, local)) continue;
+          const r = regionOn(seed, t, MON + day);
+          total.set(r, (total.get(r) ?? 0) + 1);
+        }
+      }
+    }
+    expect(total.get('dawnmeadow')! / evenings).toBeGreaterThan(22);
+    for (const r of REGIONS) expect(total.get(r)! / evenings, r).toBeGreaterThan(2);
   });
 
   it('keeps each lost traveler camp: its keeper spends most idle and social stretches there', () => {
     for (const [region, keeper] of [
       ['saltreach', 'RiverStone'],
       ['ironvale', 'Marrow'],
+      ['sunken_mire', 'quietcat'],
+      ['frostspine', 'NoScopeNed'],
     ] as const) {
       const s = alone(region, 5, 0);
       const crowd = crowdOf(s);
