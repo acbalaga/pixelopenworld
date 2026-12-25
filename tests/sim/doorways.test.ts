@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
-import { LANDING } from '../../src/content/world/dungeons/west';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -105,33 +104,37 @@ describe.each(DOOR_REGIONS)('the ways of %s', (region) => {
   }, 60_000);
 });
 
-describe('the way from Dawnmeadow to Whisperwood', () => {
+describe('the older ways from Dawnmeadow to Whisperwood (POW-M8-35)', () => {
   const ROUTES = [
-    ['the Fernside climb', 'fixture.fc_top', 'fixture.wl_climb', 'climb'],
-    ['Thornwall Pass', 'fixture.tw_out', 'fixture.wl_pass', 'pass'],
-    ['the badger tunnels', 'fixture.m2_back', 'fixture.m2_back_out', 'tunnels'],
+    ['the Fernside climb', 'fernside', { x: 346, y: 112 }],
+    ['Thornwall Pass', 'thornwall', { x: 380, y: 144 }],
+    ['the badger tunnels', 'sett', { x: 380, y: 208 }],
   ] as const;
 
-  it.each(ROUTES)('by %s: one passage a door, there and back', (_name, inner, yard, id) => {
+  it.each(ROUTES)('%s: one passage straight into the wood, and one home', (_name, id, at) => {
     const out = `fixture.cross_${id}_dawnmeadow`;
     const home = `fixture.cross_${id}_whisperwood`;
-    const g = walkInto(wayOf('dawnmeadow', inner), sides(wayOf('dawnmeadow', inner))[0]!)!;
-    // Out of the cave, under its own arch, with the stick still held for a moment.
-    const inYard = (): boolean => g.pos.x < (LANDING.x + LANDING.w) * 4096;
-    expect(inYard()).toBe(true);
-    g.hold(null, 5);
-    expect(walkBack(g, wayOf('dawnmeadow', out), 120)).toBe(true);
+    const way = wayOf('dawnmeadow', out);
+    const g = walkInto(way, sides(way)[0]!)!;
     expect(g.s.region).toBe('whisperwood');
+    expect([Math.floor(g.pos.x / 4096), Math.floor((g.pos.y - 1) / 4096)]).toEqual([at.x, at.y]);
     // West, into the wood, a good way.
-    g.hold(6, 60);
-    expect(g.passed).toEqual([inner, out]);
-    // And home by the same road.
-    expect(walkBack(g, wayOf('whisperwood', home), 200)).toBe(true);
-    expect(g.s.region).toBe('dawnmeadow');
     g.hold(null, 5);
-    expect(walkBack(g, wayOf('dawnmeadow', yard), 120)).toBe(true);
+    g.hold(6, 60);
+    expect(g.passed).toEqual([out]);
+    // And home by the same arch, to stand beside the way out.
+    expect(walkBack(g, wayOf('whisperwood', home), 300)).toBe(true);
+    expect(g.s.region).toBe('dawnmeadow');
     g.hold(null, 30);
-    expect(g.passed).toEqual([inner, out, home, yard]);
+    expect(g.passed).toEqual([out, home]);
+  });
+
+  it('are all open: nothing in the way out asks for the Warden', () => {
+    for (const [, id] of ROUTES) {
+      const f = FIXTURES[`fixture.cross_${id}_dawnmeadow`]!;
+      expect(f.unlockedBy).toBeUndefined();
+      expect(f.flagGate).toBeUndefined();
+    }
   });
 });
 
@@ -210,10 +213,6 @@ describe('the wood road (POW-M8-33)', () => {
     expect(g.through(6, 300)).toBe(true);
     expect(g.s.region).toBe('whisperwood');
   });
-
-  it('leaves Thornwall Pass its Warden', () => {
-    expect(FIXTURES['fixture.tw_out']?.unlockedBy).toBe('creature.hedge_warden');
-  });
 });
 
 describe('a doorstep', () => {
@@ -258,7 +257,7 @@ describe('a doorstep', () => {
   });
 
   it('starts wherever the avatar is set down, so a crossing by a wake point waits too', () => {
-    const w = wayOf('whisperwood', 'fixture.cross_pass_whisperwood');
+    const w = wayOf('whisperwood', 'fixture.cross_thornwall_whisperwood');
     const m = middle(w);
     const g = new DoorWalker('whisperwood', { x: m.x - 32 * 256, y: m.y });
     arriveAt(g.s, g.me);

@@ -9,6 +9,7 @@ import {
   SALT_DRIFT_LANDING,
   SR_MINIS,
 } from '../../src/content/world/dungeons/saltreachMinis';
+import { WAYS_WEST } from '../../src/content/world/dungeons/west';
 import { NUMBER_NINE_BUILT } from '../../src/content/world/dungeons/ironvale';
 import { DEEP_RAIL_LANDING } from '../../src/content/world/dungeons/numberNine';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
@@ -39,6 +40,14 @@ const open = (region: string, x: number, y: number): boolean =>
 
 /** Every crossing in the world: the table's, the salt mine drift's two ends and the deep rail line's. */
 const ALL = [
+  ...Object.values(WAYS_WEST).flatMap((w) => {
+    const [out, home] = w.fixtures;
+    const room = w === WAYS_WEST.sett ? { x: 275, y: 404 } : { x: 39, y: 483 };
+    return [
+      { kind: out!.kind, region: 'dawnmeadow', ...room, to: out!.cross! },
+      { kind: home!.kind, region: 'whisperwood', x: w.wood.x, y: w.wood.y, to: home!.cross! },
+    ];
+  }),
   ...CROSSINGS.map((c) => ({ kind: c.kind, region: c.region, x: c.x, y: c.y, to: c.to })),
   {
     kind: 'fixture.sm3_drift',
@@ -98,7 +107,14 @@ describe('crossings between regions (POW-M8-10A)', () => {
       expect(
         spec.placements.some((p) => 'kind' in p && p.kind === c.kind && p.x === c.x && p.y === c.y),
         c.kind,
-      ).toBe(!['fixture.sm3_drift', 'fixture.nn_deep_rail'].includes(c.kind));
+      ).toBe(
+        ![
+          'fixture.sm3_drift',
+          'fixture.nn_deep_rail',
+          'fixture.cross_thornwall_dawnmeadow',
+          'fixture.cross_sett_dawnmeadow',
+        ].includes(c.kind),
+      );
       expect.soft(open(c.region, c.x, c.y), `${c.kind} stands at ${c.x}, ${c.y}`).toBe(true);
     }
   });

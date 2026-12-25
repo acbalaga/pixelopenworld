@@ -5,8 +5,9 @@ import { recordManual } from './automation/rate';
 import { SKILLS_BALANCE } from '../content/balance/skills';
 import { ITEMS } from '../content/items';
 import { AFFIXES, affixKey } from '../content/items/affixes';
-import { STATIONS, type StationDef } from '../content/items/stations';
+import { STATIONS, type StationDef, type StepKind } from '../content/items/stations';
 import { campMeal } from './cooking';
+import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, stepView, type StepView } from './craftSteps';
 import { RECIPES, expand, recipeFor } from '../content/items/recipes';
 import type { Quality, RecipeDef } from '../content/items/types';
 import { getComp, query, type EntityId } from './kernel/entities';
@@ -17,7 +18,7 @@ import { roomFor } from './quiver';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
 import { activeMods, modAdd, pathMods } from './mods';
-import type { CraftSession, Inventory, SimState } from './state';
+import type { CraftRun, CraftSession, Inventory, SimState } from './state';
 import { contextTarget } from './systems/interact';
 
 /** Who is acting. Only `manual` can roll Masterwork (M3 rule 9). M7 adds `routine`. */
@@ -31,106 +32,40 @@ export function stationOf(state: SimState, who: EntityId): StationDef | null {
   return kind ? (STATIONS[kind] ?? null) : null;
 }
 
-/** Targets of a station's step, in ticks since the craft began. */
-export function stepTargets(step: StationDef['step']): readonly number[] {
-  if (step === 'rhythm') return C.step.rhythm.targets;
-  if (step === 'timing') return C.step.timing.targets;
-  return [];
-}
-
 /**
- * Grades a manual step from the tap ticks (ticks since the craft began) to 0..`step.grade`. The
- * k-th tap is judged against the k-th target. The sim does this itself from `craftStep`
- * commands, so a client cannot hand over a grade.
+ * The manual step a recipe asks for at its station, or null: a thing with no quality has nothing
+ * for a steady hand to better (POW-M9-12).
  */
-export function gradeStep(step: StationDef['step'], taps: readonly number[]): number {
-  const cfg = step === 'rhythm' ? C.step.rhythm : step === 'timing' ? C.step.timing : null;
-  if (!cfg) return 0;
-  let sum = 0;
-  cfg.targets.forEach((target, k) => {
-    const tap = taps[k];
-    if (tap === undefined) return;
-    const d = Math.abs(tap - target);
-    if (d <= cfg.perfect) sum += cfg.points.perfect;
-    else if (d <= cfg.good) sum += cfg.points.good;
-  });
-  const max = cfg.targets.length * cfg.points.perfect;
-  return Math.floor((sum * C.step.grade) / max);
+export function stepOf(recipe: RecipeDef): StepKind | null {
+  if (!recipe.enchant && !ITEMS[recipe.result]?.quality) return null;
+  return STATIONS[recipe.station]?.step ?? null;
 }
 
-type Point = readonly [number, number];
+/** The run a session belongs to, and whether this piece is one after the first. */
+const runOf = (state: SimState, who: EntityId): CraftRun | undefined =>
+  state.craftRun?.who === who ? state.craftRun : undefined;
 
-/** Distance from a point to a segment, and how far along the whole path (0 to 1) the nearest spot is. */
-function nearOnPath(path: readonly Point[], x: number, y: number): { d: number; at: number } {
-  let total = 0;
-  const lens: number[] = [];
-  for (let i = 1; i < path.length; i++) {
-    const l = Math.hypot(
-      (path[i] as Point)[0] - (path[i - 1] as Point)[0],
-      (path[i] as Point)[1] - (path[i - 1] as Point)[1],
-    );
-    lens.push(l);
-    total += l;
-  }
-  let best = { d: Infinity, at: 0 };
-  let run = 0;
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1] as Point;
-    const b = path[i] as Point;
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const l2 = dx * dx + dy * dy;
-    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2));
-    const d = Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y);
-    if (d < best.d) best = { d, at: (run + t * (lens[i - 1] as number)) / (total || 1) };
-    run += lens[i - 1] as number;
-  }
-  return best;
+/** The step under way: its kind, or null while a piece is only being worked. */
+export function activeStep(state: SimState, who: EntityId): StepKind | null {
+  const s = getComp(state.entities, who, 'craft');
+  const recipe = s ? RECIPES[s.recipe] : undefined;
+  if (!s || !recipe || runOf(state, who)?.working) return null;
+  // The piece of furniture that stands in for a station plays its step.
+  return stepOf(recipe) && (STATIONS[s.station]?.step ?? null);
 }
 
-/**
- * Grades a trace from the pointer samples (flat x, y pairs, one per tick the pointer was down) to
- * 0..`step.grade`: the share of samples inside the path width, scaled by how much of the path
- * they reached and by having enough samples to have followed it at all.
- */
-export function gradeTrace(path: readonly Point[], samples: readonly number[]): number {
-  const cfg = C.step.trace;
-  const n = Math.floor(samples.length / 2);
-  if (n === 0 || path.length < 2) return 0;
-  let inside = 0;
-  let lo = 1;
-  let hi = 0;
-  for (let i = 0; i < n; i++) {
-    const r = nearOnPath(path, samples[i * 2] as number, samples[i * 2 + 1] as number);
-    if (r.d > cfg.width) continue;
-    inside++;
-    lo = Math.min(lo, r.at);
-    hi = Math.max(hi, r.at);
-  }
-  const share = inside / n;
-  const coverage = Math.min(1, (hi - lo) / (cfg.minCoverage / 100));
-  const enough = Math.min(1, n / cfg.minSamples);
-  return Math.floor(C.step.grade * share * coverage * enough);
-}
-
-/** The heat (0 to 1000) after the pointer has been held for `ticks`. */
-export function heatAfter(ticks: number): number {
-  return Math.min(1000, Math.max(0, ticks) * C.step.hold.perTick);
-}
-
-/**
- * Grades a hold to 0..`step.grade` by how far the heat at release is from the band center: full
- * within `perfect`, falling to `goodPoints` percent at `good`, nothing past it. No release is 0.
- */
-export function gradeHold(heldTicks: number | null): number {
-  const cfg = C.step.hold;
-  if (heldTicks === null) return 0;
-  const d = Math.abs(heatAfter(heldTicks) - cfg.center);
-  if (d <= cfg.perfect) return C.step.grade;
-  if (d >= cfg.good) return 0;
-  const floor = (C.step.grade * cfg.goodPoints) / 100;
-  const t = (d - cfg.perfect) / (cfg.good - cfg.perfect);
-  return Math.floor(C.step.grade - (C.step.grade - floor) * t);
+/** What the meter shows: the step as it stands, or how far a piece being worked has come. */
+export type CraftMeter =
+  { step: StepView } | { work: { done: number; n: number; of: number } } | null;
+export function craftMeter(state: SimState, who: EntityId): CraftMeter {
+  const s = getComp(state.entities, who, 'craft');
+  if (!s) return null;
+  const t = state.tick - s.start;
+  const kind = activeStep(state, who);
+  if (kind) return { step: stepView(kind, s, t) };
+  const run = runOf(state, who);
+  const of = run?.of ?? 1;
+  return { work: { done: Math.min(1, t / C.batch.eachTicks), n: of - (run?.left ?? 0), of } };
 }
 
 /**
@@ -139,40 +74,67 @@ export function gradeHold(heldTicks: number | null): number {
  * ingredient units that carry quality, kept whole so the average is exact. A `routine` source
  * never gets Masterwork: it stops at Superior.
  */
-export function rollQuality(
-  rng: Rng,
-  o: {
-    skillPts: number;
-    tier: number;
-    matSum: number;
-    matN: number;
-    grade: number;
-    source: ActingSource;
-    /** Score added toward Fine only (Union Hand, POW-M8-09 part D). */
-    fineScore?: number;
-  },
-): Quality {
+export function rollQuality(rng: Rng, o: QualityInput): Quality {
+  return qualityOf(o, int(rng, 0, C.score.rollMax));
+}
+
+export interface QualityInput {
+  skillPts: number;
+  tier: number;
+  matSum: number;
+  matN: number;
+  grade: number;
+  source: ActingSource;
+  /** Score added toward Fine only (Union Hand, POW-M8-09 part D). */
+  fineScore?: number;
+  /** A piece after the first of a run (POW-M9-12): it stops at Superior too. */
+  following?: boolean;
+}
+
+function qualityOf(o: QualityInput, roll: number): Quality {
   const par = SKILLS_BALANCE.challenge.parRank[Math.min(Math.max(o.tier, 1), 8)] ?? 0;
   const gap = Math.min(C.score.parClamp, Math.max(-C.score.parClamp, o.skillPts - par));
   const material = o.matN > 0 ? Math.floor((o.matSum * C.score.perMaterial) / o.matN) : 0;
-  const score = gap * C.score.perPoint + material + o.grade + int(rng, 0, C.score.rollMax);
-  if (score >= C.thresholds.masterwork) return o.source === 'manual' ? 3 : 2;
+  const score = gap * C.score.perPoint + material + o.grade + roll;
+  if (score >= C.thresholds.masterwork) return o.source === 'manual' && !o.following ? 3 : 2;
   if (score >= C.thresholds.superior) return 2;
   if (score + (o.fineScore ?? 0) >= C.thresholds.fine) return 1;
   return 0;
 }
 
-/** The grade of a whole session, whatever its step. */
-export function gradeSession(
-  station: StationDef,
-  s: { taps: readonly number[]; samples?: readonly number[]; holdFrom?: number; holdTo?: number },
-): number {
-  if (station.step === 'trace') return gradeTrace(C.paths[station.craft] ?? [], s.samples ?? []);
-  if (station.step === 'hold')
-    return gradeHold(
-      s.holdFrom === undefined || s.holdTo === undefined ? null : s.holdTo - s.holdFrom,
-    );
-  return gradeStep(station.step, s.taps);
+/** The chance of each quality, 0 to 1, for the panel: the same rule over every roll. */
+export function qualityOdds(o: QualityInput): number[] {
+  const n = [0, 0, 0, 0];
+  for (let r = 0; r <= C.score.rollMax; r++) (n[qualityOf(o, r)] as number)++;
+  return n.map((x) => x / (C.score.rollMax + 1));
+}
+
+/** What making `units` into `recipe` now would come to, with a hand worth `grade`. */
+export function craftOdds(
+  state: SimState,
+  who: EntityId,
+  recipe: RecipeDef,
+  units: readonly string[],
+  grade: number,
+): number[] {
+  const inv = getComp(state.entities, who, 'inventory');
+  return qualityOdds({
+    skillPts: pointsOf(state, who, `skill.${recipe.craft}`),
+    tier: recipe.tier,
+    ...(inv ? worthOf(inv, units) : { matSum: 0, matN: 0 }),
+    grade,
+    source: 'manual',
+    fineScore: recipe.enchant ? 0 : modAdd(pathMods(state, who), 'fineScore'),
+  });
+}
+
+/** How many of a recipe the bag can make now, up to the most one run holds. */
+export function craftable(inv: Inventory, units: readonly string[]): number {
+  const need = new Map<string, number>();
+  for (const u of units) need.set(u, (need.get(u) ?? 0) + 1);
+  let n: number = need.size === 0 ? 0 : C.batch.max;
+  for (const [i, k] of need) n = Math.min(n, Math.floor(countItem(inv, i) / k));
+  return n;
 }
 
 /** Qualities of the `n` units of `item` a craft would take: lowest quality first, as removal does. */
@@ -185,6 +147,22 @@ function qualitiesOf(inv: Inventory, item: string, n: number): number[] {
   for (const { s } of stacks)
     for (let k = 0; k < s!.qty && out.length < n; k++) out.push(s!.q ?? 0);
   return out;
+}
+
+/** What `units` are worth to the quality roll: the summed quality and the count of those that have one. */
+function worthOf(inv: Inventory, units: readonly string[]): { matSum: number; matN: number } {
+  const counts = new Map<string, number>();
+  for (const u of units) counts.set(u, (counts.get(u) ?? 0) + 1);
+  let matSum = 0;
+  let matN = 0;
+  for (const [item, n] of counts) {
+    if (!ITEMS[item]?.quality) continue;
+    for (const q of qualitiesOf(inv, item, n)) {
+      matSum += q;
+      matN++;
+    }
+  }
+  return { matSum, matN };
 }
 
 /** True if the bag holds every unit. */
@@ -203,14 +181,16 @@ export function crafting(state: SimState, who: EntityId): boolean {
 /**
  * Starts a craft at the station in front of `who` from up to four ingredient units. The
  * ingredients are taken now. No recipe at this station is a failed craft: the craft's fail item.
- * A recipe starts the manual step (`skipStep` runs it with no taps, for bots and tests). Returns
- * false, taking nothing, if there is no station, the bag is short or the list is not 1 to 4 units.
+ * A recipe starts the manual step (`skipStep` runs it with no input, for bots and tests). `n` makes
+ * that many in a run: the step is played for the first, and the rest follow by themselves, each
+ * taking its own ingredients as it begins. Returns false, taking nothing, if there is no station,
+ * the bag is short or the list is not 1 to 4 units.
  */
 export function startCraft(
   state: SimState,
   who: EntityId,
   units: readonly string[],
-  o: { source?: ActingSource; skipStep?: boolean } = {},
+  o: { source?: ActingSource; skipStep?: boolean; n?: number } = {},
 ): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   const station = stationOf(state, who);
@@ -229,92 +209,111 @@ export function startCraft(
     rest = units.filter((_, i) => i !== at);
   }
 
-  // Arrows go to the quiver, and a full quiver refuses the batch before anything is spent.
-  const made = recipeFor(station.kind, rest);
-  const ammo = made?.result ? ITEMS[made.result]?.ammo : undefined;
-  if (made && ammo && roomFor(state, who, ammo.tier) < ammo.per * made.qty) {
-    emit(state.events, { type: 'denied', id: who, reason: 'locked' });
-    return false;
-  }
-
-  // What the ingredients are worth, before they are used up.
-  let matSum = 0;
-  let matN = 0;
-  const counts = new Map<string, number>();
-  for (const u of units) counts.set(u, (counts.get(u) ?? 0) + 1);
-  if (target >= 0) {
-    const piece = (inv.slots[target] as { item: string }).item;
-    counts.set(piece, (counts.get(piece) ?? 1) - 1);
-  }
-  for (const [item, n] of counts) {
-    if (n <= 0 || !ITEMS[item]?.quality) continue;
-    for (const q of qualitiesOf(inv, item, n)) {
-      matSum += q;
-      matN++;
-    }
-  }
   const recipe = recipeFor(station.kind, rest);
   // Sure Hand: a mix that makes nothing is not begun.
   if (!recipe && modAdd(activeMods(state, who), 'sureCraft') > 0) {
     emit(state.events, { type: 'denied', id: who, reason: 'requires' });
     return false;
   }
-  for (const [item, n] of counts) if (n > 0) removeItem(inv, item, n);
-
   if (!recipe) {
+    takeUnits(inv, rest);
     const fail = C.failItem[station.craft];
     if (fail) give(state, who, fail, 1, 'craft');
     emit(state.events, { type: 'craftFailed', id: who });
     return true;
   }
-  state.entities.comps.craft[who] = {
-    station: station.kind,
-    recipe: recipe.id,
-    start: state.tick,
-    taps: [],
-    matSum,
-    matN,
-    source: o.source ?? 'manual',
-    ...(target >= 0 ? { target } : {}),
-  };
+  const source = o.source ?? 'manual';
+  if (!beginPiece(state, who, station.kind, recipe, rest, source, target)) return false;
+  const n = target >= 0 ? 1 : Math.min(C.batch.max, Math.max(1, Math.floor(o.n ?? 1)));
+  state.craftRun =
+    n > 1
+      ? { who, units: [...rest], left: n - 1, of: n, made: [0, 0, 0, 0], grade: 0, working: false }
+      : undefined;
   emit(state.events, { type: 'craftStarted', id: who, station: station.kind, recipe: recipe.id });
   if (o.skipStep) finishCraft(state, who);
   return true;
 }
 
-/** A tap of the manual step. Counted once per target and never before the step began. */
-export function tapStep(state: SimState, who: EntityId): void {
-  const s = getComp(state.entities, who, 'craft');
-  const station = s ? STATIONS[s.station] : undefined;
-  if (!s || !station) return;
-  if (s.taps.length >= stepTargets(station.step).length) return;
-  s.taps.push(state.tick - s.start);
-  emit(state.events, { type: 'craftTap', id: who, n: s.taps.length });
+function takeUnits(inv: Inventory, units: readonly string[]): void {
+  const counts = new Map<string, number>();
+  for (const u of units) counts.set(u, (counts.get(u) ?? 0) + 1);
+  for (const [item, n] of counts) removeItem(inv, item, n);
 }
 
-/** One pointer sample of a trace, in the 1000 by 1000 space. One per tick, only while the step runs. */
+/** Takes one piece's ingredients and puts it on the station. False, taking nothing, when it cannot be. */
+function beginPiece(
+  state: SimState,
+  who: EntityId,
+  station: string,
+  recipe: RecipeDef,
+  units: readonly string[],
+  source: ActingSource,
+  target = -1,
+): boolean {
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!inv || !holds(inv, units)) return false;
+  // Arrows go to the quiver, and a full quiver refuses the batch before anything is spent.
+  const ammo = recipe.result ? ITEMS[recipe.result]?.ammo : undefined;
+  if (ammo && roomFor(state, who, ammo.tier) < ammo.per * recipe.qty) {
+    emit(state.events, { type: 'denied', id: who, reason: 'locked' });
+    return false;
+  }
+  // What the ingredients are worth, before they are used up.
+  const worth = worthOf(inv, units);
+  takeUnits(inv, units);
+  state.entities.comps.craft[who] = {
+    station,
+    recipe: recipe.id,
+    start: state.tick,
+    taps: [],
+    ...worth,
+    source,
+    ...(target >= 0 ? { target } : {}),
+  };
+  return true;
+}
+
+/** A tap of the manual step. Only the steps a tap plays count it, and one press is one tap. */
+export function tapStep(state: SimState, who: EntityId): void {
+  const s = getComp(state.entities, who, 'craft');
+  const kind = activeStep(state, who);
+  if (!s || !kind || !TAP_STEPS.has(kind)) return;
+  const since = state.tick - s.start;
+  const last = s.taps[s.taps.length - 1];
+  if (last !== undefined && since - last < C.step.debounce) return;
+  s.taps.push(since);
+  emit(state.events, { type: 'craftTap', id: who, n: s.taps.length, step: kind });
+}
+
+/** One needle sample of a trace or a rune, in the 1000 by 1000 space. One per tick, only while the step runs. */
 export function tracePoint(state: SimState, who: EntityId, x: number, y: number): void {
   const s = getComp(state.entities, who, 'craft');
-  const station = s ? STATIONS[s.station] : undefined;
-  if (!s || station?.step !== 'trace') return;
+  const kind = activeStep(state, who);
+  if (!s || !kind || !NEEDLE_STEPS.has(kind)) return;
   const since = state.tick - s.start;
   const samples = (s.samples ??= []);
+  const window = kind === 'rune' ? C.step.rune.window : C.step.trace.window;
   // One sample a tick, never before the step began or after its window.
-  if (since < 0 || since > C.step.trace.window || samples.length / 2 > since) return;
+  if (since < 0 || since > window || samples.length / 2 > since) return;
   samples.push(
     Math.min(1000, Math.max(0, Math.round(x))),
     Math.min(1000, Math.max(0, Math.round(y))),
   );
 }
 
-/** The pointer goes down or up on a hold step. The first press and the first release count. */
+/**
+ * The pointer goes down or up. At the oven the first press and the first release count. The saw and
+ * the flame take every press and release, in turn.
+ */
 export function holdStep(state: SimState, who: EntityId, on: boolean): void {
   const s = getComp(state.entities, who, 'craft');
-  const station = s ? STATIONS[s.station] : undefined;
-  if (!s || station?.step !== 'hold') return;
+  const kind = activeStep(state, who);
+  if (!s || !kind || !PRESS_STEPS.has(kind)) return;
   const since = state.tick - s.start;
-  if (on && s.holdFrom === undefined) s.holdFrom = since;
-  else if (!on && s.holdFrom !== undefined && s.holdTo === undefined) s.holdTo = since;
+  if (kind === 'hold') {
+    if (on && s.holdFrom === undefined) s.holdFrom = since;
+    else if (!on && s.holdFrom !== undefined && s.holdTo === undefined) s.holdTo = since;
+  } else if (on === (s.taps.length % 2 === 0)) s.taps.push(since);
 }
 
 /** The bag slot of the piece to enchant among `units`: gear with a free affix slot, or -1. */
@@ -352,58 +351,60 @@ export function runeSlots(state: SimState, who: EntityId, item: string): number 
     : own;
 }
 
-/** The ticks since the step began at which a step is over, whatever the player did. */
-function stepEnd(step: StationDef['step']): number {
-  if (step === 'trace') return C.step.trace.window;
-  if (step === 'hold') return C.step.hold.window;
-  const t = stepTargets(step);
-  return (t[t.length - 1] ?? 0) + C.step.endGrace;
+/** How far a step has come in strokes, for the sound and the word each one gets. */
+function strokes(v: StepView): { n: number; how: 0 | 1 | 2 } {
+  if (v.kind === 'rune') return { n: v.got + v.slips, how: v.hint === null ? 2 : 0 };
+  return { n: v.marks.length, how: v.marks[v.marks.length - 1] ?? 0 };
 }
 
-/** Ends the step when the last target is judged, or when the grace after it has run out. */
+/** Runs the step, or the work on a piece, and finishes what is done. */
 export function craftSystem(state: SimState): void {
+  const run = state.craftRun;
+  if (run && !getComp(state.entities, run.who, 'craft')) state.craftRun = undefined;
   for (const who of query(state.entities, 'avatar', 'craft')) {
     const s = getComp(state.entities, who, 'craft');
-    const station = s ? STATIONS[s.station] : undefined;
-    if (!s || !station) continue;
-    const since = state.tick - s.start;
-    if (station.step === 'hold') {
-      // Held at the top too long: released for you. Released: over.
-      const held = s.holdFrom === undefined ? null : since - s.holdFrom;
-      if (
-        held !== null &&
-        s.holdTo === undefined &&
-        heatAfter(held) >= 1000 &&
-        held > 1000 / C.step.hold.perTick + C.step.hold.overGrace
-      )
-        s.holdTo = since;
-      if (s.holdTo !== undefined || since > stepEnd('hold')) finishCraft(state, who);
+    if (!s) continue;
+    const t = state.tick - s.start;
+    const kind = activeStep(state, who);
+    if (kind === null) {
+      // Walking off or being struck ends a run after the piece in hand. What is left stays in the bag.
+      const mine = runOf(state, who);
+      const busy =
+        getComp(state.entities, who, 'avatar')?.intent != null ||
+        getComp(state.entities, who, 'fighter')?.state !== 'idle';
+      if (mine && busy) mine.left = 0;
+      if (t >= C.batch.eachTicks) finishCraft(state, who);
       continue;
     }
-    if (station.step === 'trace') {
-      if (since > stepEnd('trace')) finishCraft(state, who);
-      continue;
-    }
-    const targets = stepTargets(station.step);
-    if (s.taps.length >= targets.length || since > stepEnd(station.step)) finishCraft(state, who);
+    const view = stepView(kind, s, t);
+    const was = strokes(stepView(kind, s, t - 1));
+    const now = strokes(view);
+    if (now.n > was.n) emit(state.events, { type: 'craftMark', id: who, step: kind, how: now.how });
+    if (view.over) finishCraft(state, who);
   }
 }
 
-/** Pays the result of a finished step: quality, maker's mark, ledger, events. */
+/** Pays the result of a finished piece: quality, maker's mark, ledger, events. Then the run's next one. */
 export function finishCraft(state: SimState, who: EntityId): void {
   const s = getComp(state.entities, who, 'craft');
   const recipe: RecipeDef | undefined = s?.recipe ? RECIPES[s.recipe] : undefined;
   const station = s ? STATIONS[s.station] : undefined;
+  const run = runOf(state, who);
+  const following = run?.working === true;
+  const kind = activeStep(state, who);
+  const hand =
+    s && kind ? stepView(kind, s, state.tick - s.start).grade : following ? run.grade : 0;
   state.entities.comps.craft[who] = null;
   const inv = getComp(state.entities, who, 'inventory');
   if (!s || !recipe || !station || !inv) return;
-  // Sure Hand (POW-M9-10B): this one cannot go wrong, and the elixir is used up by it.
-  const sure = modAdd(activeMods(state, who), 'sureCraft') > 0;
+  // Sure Hand (POW-M9-10B): this one cannot go wrong, and the elixir is used up by it. The rest of a
+  // run follow the hand that was played.
+  const sure = modAdd(activeMods(state, who), 'sureCraft') > 0 && stepOf(recipe) !== null;
   if (sure)
     for (const st of getComp(state.entities, who, 'statuses') ?? [])
       if (st.id === 'elixir') st.until = state.tick;
-  const grade = sure ? C.step.grade : gradeSession(station, s);
-  if (recipe.enchant) return finishEnchant(state, who, s, recipe, station, grade);
+  const grade = sure ? C.step.grade : hand;
+  if (recipe.enchant) return finishEnchant(state, who, s, recipe, grade);
   const def = ITEMS[recipe.result];
   const q: Quality = def?.quality
     ? rollQuality(state.rng.craft, {
@@ -414,6 +415,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
         grade,
         source: s.source,
         fineScore: modAdd(pathMods(state, who), 'fineScore'),
+        following,
       })
     : 0;
   // Crafted gear and tools carry the maker's mark.
@@ -450,6 +452,17 @@ export function finishCraft(state: SimState, who: EntityId): void {
   // A dish cooked at the camp pot while in a party feeds the party (M6-04).
   if (station.kind === 'camp_pot' && recipe.craft === 'cooking')
     campMeal(state, who, recipe.result);
+  if (run) {
+    if (!following) run.grade = hand;
+    run.made[q] = (run.made[q] ?? 0) + 1;
+    run.working = true;
+    if (run.left > 0 && beginPiece(state, who, station.kind, recipe, run.units, s.source))
+      run.left--;
+    else {
+      run.left = 0;
+      state.craftRun = undefined;
+    }
+  }
   emit(state.events, {
     type: 'crafted',
     id: who,
@@ -460,6 +473,17 @@ export function finishCraft(state: SimState, who: EntityId): void {
     qty: recipe.qty,
     quality: q,
     source: s.source,
+    ...(kind ? { grade } : {}),
+    ...(run
+      ? {
+          run: {
+            of: run.of,
+            made: [...run.made],
+            grade: run.grade,
+            more: state.craftRun !== undefined,
+          },
+        }
+      : {}),
   });
 }
 
@@ -497,7 +521,6 @@ function finishEnchant(
   who: EntityId,
   s: CraftSession,
   recipe: RecipeDef,
-  station: StationDef,
   grade: number,
 ): void {
   const inv = getComp(state.entities, who, 'inventory');
@@ -530,6 +553,6 @@ function finishEnchant(
     qty: 1,
     quality: q,
     source: s.source,
+    grade,
   });
-  void station;
 }

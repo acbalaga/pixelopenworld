@@ -13,13 +13,13 @@ import { MOUTHS } from '../../dungeons/mouths';
 import { THORNWALL_MOUTH } from '../../dungeons/thornwall';
 import { DEEPS_MOUTH } from '../../dungeons/deeps';
 import { UNDERMILL_MOUTH } from '../../dungeons/undermill';
-import { CLIMB_TOP, LANDING, LANDING_SPOTS } from '../../dungeons/west';
 import { BUILT_DUNGEONS } from '../../dungeons/registry';
 import { WORLD_INTERIORS } from '../../interiors';
 import { HEARTHFORD_SIZE, TOWN_PARTS } from '../../stamps/hearthford';
 import { DAWNMEADOW_WAKE_POINTS, WAKE_IDS } from '../../wake';
 import { WAYSTONES } from '../../waystones';
 import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import { tidyCliffs } from '../tidy';
 import { CHUNKS, ZONE_OF } from './zones';
 
 /*
@@ -119,6 +119,8 @@ function masks(): { biomes: string[]; elevation: string[] } {
     biomes.push(b);
     elevation.push(e);
   }
+  // The cliffs round the Lark spring keep their line: its lookout is built into them.
+  tidyCliffs(biomes, elevation, 48, (x, y) => x >= 33 && x <= 37 && y <= 6);
   return { biomes, elevation };
 }
 
@@ -175,10 +177,6 @@ const placements: Placement[] = [
   ...BUILT_DUNGEONS.flatMap((d) => d.outside().map((o) => at(o.kind, o.x, o.y))),
   ...WORLD_INTERIORS.flatMap((i) => i.placements().map((r) => stamp(r.stamp, r.x, r.y))),
   ...WORLD_INTERIORS.flatMap((i) => i.outside().map((o) => at(o.kind, o.x, o.y))),
-  // The closed yard at the far west, and the ends of the climb.
-  stamp(LANDING.stamp, LANDING.x, LANDING.y),
-  at('fixture.fc_top', CLIMB_TOP.x, CLIMB_TOP.y),
-  at('fixture.wl_climb', LANDING_SPOTS.climb.x, LANDING_SPOTS.climb.y),
   stamp(UNDERMILL_MOUTH.stamp, UNDERMILL_MOUTH.x, UNDERMILL_MOUTH.y),
   stamp(DEEPS_MOUTH.stamp, DEEPS_MOUTH.x, DEEPS_MOUTH.y),
   stamp(THORNWALL_MOUTH.stamp, THORNWALL_MOUTH.x, THORNWALL_MOUTH.y),
@@ -288,6 +286,7 @@ export const DAWNMEADOW: RegionSpec = {
     a: 'marsh',
     x: 'sea',
   },
+  coast: 6,
   biomes,
   elevation,
   roads: {

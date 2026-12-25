@@ -13,58 +13,104 @@ export const CRAFTING = {
   /** Score needed for each quality. Masterwork is a manual craft only. */
   thresholds: { masterwork: 90, superior: 65, fine: 40 },
   /**
-   * The manual step. Taps are ticks since the craft began. Each target is a tick; a tap within
-   * `perfect` ticks of it is perfect, within `good` is good, else a miss. The k-th tap is graded
-   * against the k-th target. The grade sums the points and scales to 0..grade.
+   * Making many at once (POW-M9-12). The step is played once and its grade counts for the whole
+   * run. Every piece after the first takes `eachTicks`, about what a piece takes by hand, so a run
+   * saves taps and not time, and stops at Superior: a Masterwork is made on purpose. Things with no
+   * quality have no step at all.
+   */
+  batch: { max: 20, eachTicks: 80 },
+  /**
+   * The manual step: one of its own for every station (POW-M9-12). Times are ticks since the craft
+   * began, places are on a 0 to 1000 scale. Each step ends in a grade from 0 to `grade`.
    */
   step: {
     grade: 30,
-    timing: { targets: [20, 50, 80], perfect: 2, good: 5, points: { perfect: 10, good: 5 } },
-    rhythm: { targets: [15, 30, 45, 60], perfect: 2, good: 4, points: { perfect: 8, good: 4 } },
-    /** Ticks past the last target before the step ends on its own. */
-    endGrace: 8,
+    /** Two taps nearer than this are one tap (a key and a button for the same press). */
+    debounce: 3,
+    /** A step the player never touches ends after this long. */
+    idle: 120,
+    /** Points for a stroke judged perfect or good. A step's grade is its share of all perfect. */
+    points: { miss: 0, good: 1, perfect: 2 },
     /**
-     * Trace (M3-14): drag along a drawn path in a 1000 by 1000 space. The step runs `window` ticks
-     * from the craft's start. Every tick the pointer is down is one sample. The grade is
-     * `grade * share inside the path width * coverage`, where coverage is how much of the path's
-     * length the inside samples reached, and too few samples scale it down (`minSamples`).
+     * Anvil: a glow sits somewhere new for each blow and the hammer swings over the piece, there and
+     * back, faster each time. A tap brings it down. `swing` is one way across, in ticks. A blow not
+     * struck in `passes` crossings has gone cold.
      */
-    trace: { window: 100, width: 60, minSamples: 40, minCoverage: 60 },
+    strike: { lead: 10, swing: [30, 26, 22], passes: 2, rest: 8, perfect: 90, good: 190 },
     /**
-     * Hold: hold to raise heat (0 to 1000, `perTick` a tick), release inside the band. The grade is
-     * full within `perfect` of the band center, falls to `goodPoints` of the grade at `good`, and
-     * is 0 beyond. Never pressing ends the step after `window` ticks, and a heat held at the top
-     * for `overGrace` ticks is released for you.
+     * Great hearth: each pump of the bellows adds `pump`, the fire falls by `fall` a tick, and the
+     * steel wants the band. Judged from `from` to `window`, full marks at `full` percent of it.
+     */
+    bellows: {
+      window: 110,
+      from: 26,
+      start: 300,
+      pump: 160,
+      fall: 11,
+      center: 700,
+      band: 150,
+      full: 90,
+    },
+    /**
+     * Workbench: the saw crosses the plank by itself, one way then the other. Hold through the
+     * marked wood and let go at its end. Each cut is judged by how well the hold fits the mark:
+     * the ticks they share over the ticks either covers, in percent.
+     */
+    saw: { lead: 12, stroke: [32, 30, 28], rest: 6, perfect: 78, good: 50 },
+    /**
+     * Tinker bench: parts pass over a socket, `dwell` ticks each. A tap drops the one that is there.
+     * The first time the right part comes round is perfect, the second time good.
+     */
+    fit: { lead: 12, rounds: 3, dwell: 13, passes: 2, rest: 8, shapes: 4 },
+    /**
+     * Camp pot: every dish has its own beat, `unit` ticks to a count, so it can be learned. A tap
+     * belongs to the nearest beat not yet judged. A tap that belongs to none costs `stray` of the
+     * grade.
+     */
+    rhythm: { lead: 22, unit: 8, perfect: 2, good: 4, stray: 5, end: 8 },
+    /**
+     * Oven: hold to raise the heat (`perTick`), let go in the band. Every bake has its own band.
+     * Full marks within `perfect` of the center, falling to `goodPoints` percent at `good`, and 0
+     * beyond. Never pressing ends the step after `window` ticks, and a heat held at the top for
+     * `overGrace` ticks is let go for you.
      */
     hold: {
       window: 100,
       perTick: 14,
-      center: 700,
+      centers: [600, 680, 760],
       perfect: 50,
       good: 160,
       goodPoints: 35,
       overGrace: 8,
     },
+    /**
+     * Alchemy table: hold to raise the flame, let go to lower it, and keep it in a band that moves
+     * twice as things go in. Every potion has its own three heats. Judged as the bellows is.
+     */
+    simmer: {
+      window: 114,
+      from: 24,
+      start: 250,
+      up: 22,
+      down: 18,
+      band: 150,
+      /** Ticks at which the band starts to move, and how long it takes. */
+      moves: [50, 82],
+      slide: 12,
+      full: 88,
+    },
+    /**
+     * Loom: drag the needle along the stitch line. The grade is `grade * share inside the width *
+     * coverage`, where coverage is how much of the line the inside samples reached. A thumb that
+     * rushes it (under `minSamples` ticks) loses its share too. The step ends at the end of the line.
+     */
+    trace: { window: 130, width: 60, minSamples: 24, minCoverage: 90, atEnd: 970 },
+    /**
+     * Rune stone: the rune draws itself once in `show` ticks and fades. Join its points in order.
+     * A point joined out of turn is a slip, which costs `slip` of the grade and lights the right one.
+     */
+    rune: { window: 170, show: 40, reach: 110, slip: 5 },
   },
-  /** The paths of the trace step, by craft, as polylines in the 1000 by 1000 space. */
-  paths: {
-    tailoring: [
-      [100, 500],
-      [250, 280],
-      [400, 720],
-      [550, 280],
-      [700, 720],
-      [900, 500],
-    ],
-    enchanting: [
-      [200, 820],
-      [500, 180],
-      [800, 820],
-      [180, 420],
-      [820, 420],
-      [200, 820],
-    ],
-  } as Readonly<Record<string, readonly (readonly [number, number])[]>>,
   /** Enchanting: how many affixes a piece may carry for each Enchanting band reached (0, 15). */
   enchantSlots: { 0: 1, 15: 2 } as Readonly<Record<number, number>>,
   /** Affix strength by the quality of the enchant, percent of the affix's own mods. */

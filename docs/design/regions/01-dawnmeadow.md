@@ -143,6 +143,8 @@ Six: Hearthford square, Millbrook pond, Reedmouth jetty, Stonecrop crane, Fernsi
 | North | The Crown        | None. The cliffs are a true wall.                | None in M4. A lit window halfway up the cliff (above-tier sight) hints at a way that opens far later.                                                                                                                                                    |
 | South | The sea          | None until boats (M8)                            | None.                                                                                                                                                                                                                                                    |
 
+Every way west opens straight into Whisperwood, with no yard between (POW-M8-35).
+
 Above-tier sights (design/02), at least three:
 
 1. The floating stones of the Crown on the northern skyline, visible from anywhere on Stonecrop Rise.

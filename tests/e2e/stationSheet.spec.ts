@@ -48,19 +48,34 @@ const inView = async (page: Page, sel: string): Promise<void> => {
   expect(b.y + b.height).toBeLessThanOrEqual(800);
 };
 
-test('the tray and Craft stay in view, and the sheet does not scroll', async ({ page }) => {
+test('Craft stays in view, only the list scrolls, and a recipe opens in place', async ({
+  page,
+}) => {
   await open(page);
   const sheet = page.locator('.pow-station');
   const fits = async (): Promise<void> => {
     expect(await sheet.evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+    expect(await sheet.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
     await inView(page, '[data-key="craft-go"]');
-    await inView(page, '.pow-station-cells');
+    // Every control is big enough for a thumb.
+    const small = await sheet.evaluate((e) =>
+      [...e.querySelectorAll<HTMLElement>('button, select')]
+        .filter((b) => b.offsetWidth < 44 || b.offsetHeight < 44)
+        .map((b) => `${b.dataset.key ?? b.className} ${b.offsetWidth}x${b.offsetHeight}`),
+    );
+    expect(small).toEqual([]);
   };
   await fits();
   await shot(page, 'station-recipes');
+  await page.locator('.pow-station-recipe:not(.is-blocked *)').first().click();
+  await expect(page.locator('.pow-odds-cell')).toHaveCount(4);
+  await expect(page.locator('[data-key="craft-go"]')).toBeEnabled();
+  await fits();
+  await shot(page, 'station-recipe-open');
   await page.locator('.pow-station-list').evaluate((e) => (e.scrollTop = e.scrollHeight));
   await fits();
   await page.locator('[data-key="view-bag"]').click();
+  await inView(page, '.pow-station-cells');
   await fits();
   await page.locator('.pow-station-list').evaluate((e) => (e.scrollTop = e.scrollHeight));
   await fits();
@@ -69,11 +84,44 @@ test('the tray and Craft stay in view, and the sheet does not scroll', async ({ 
   await expect(page.locator('[data-key^="add-item.sword"]')).toHaveCount(0);
 });
 
-test('a short recipe shows what is missing and leaves the tray empty', async ({ page }) => {
+test('a short recipe shows what is missing and cannot be crafted', async ({ page }) => {
   await open(page);
   expect(SHORT).toBeTruthy();
   await page.locator(`[data-key="recipe-${SHORT!.id}"]`).click();
   await expect(page.locator('.pow-station-line')).toContainText('Missing:');
-  await expect(page.locator('[data-key^="picked-"]')).toHaveCount(0);
   await expect(page.locator('[data-key="craft-go"]')).toBeDisabled();
+});
+
+test('many at once: one step, then the rest, and the sheet comes back as it was', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const p = (window as unknown as { __pow: Pow }).__pow;
+    p.learnRecipe('recipe.herb_tea');
+    p.giveItem('item.sunwort', 5);
+    p.giveItem('item.dewmint', 5);
+  });
+  // The sheet reads the bag again when a tab is picked.
+  await page.locator('[data-key="view-bag"]').click();
+  await page.locator('[data-key="view-recipes"]').click();
+  await page.locator('[data-key="recipe-recipe.herb_tea"]').click();
+  await page.locator('[data-key="more"]').click();
+  await expect(page.locator('[data-key="craft-go"]')).toHaveText('Craft 2');
+  await page.locator('[data-key="craft-go"]').click();
+  await expect(page.locator('.pow-station')).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await shot(page, 'station-step');
+  // Taps anywhere on the screen play the pot.
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.click(180, 600);
+    await page.waitForTimeout(300);
+  }
+  await expect(page.locator('.pow-craft-result')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.pow-craft-name')).toContainText('x2');
+  await expect(page.locator('[data-key="recipe-recipe.herb_tea"]')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await shot(page, 'station-made');
 });

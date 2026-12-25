@@ -664,7 +664,7 @@ export function applyItemCommand(state: SimState, who: EntityId, c: Command): vo
       moveStorage(state, who, c.dir, c.slot);
       return;
     case 'craft':
-      startCraft(state, who, c.items);
+      startCraft(state, who, c.items, c.n === undefined ? {} : { n: c.n });
       return;
     case 'cook':
       startCraft(state, who, c.items, { skipStep: true });

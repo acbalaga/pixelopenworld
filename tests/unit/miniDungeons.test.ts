@@ -3,6 +3,7 @@ import { SPAWNERS } from '../support/content';
 import { ITEMS } from '../../src/content/items';
 import { BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
 import { MINIS } from '../../src/content/world/dungeons/minis';
+import { WAYS_WEST } from '../../src/content/world/dungeons/west';
 import { MOUTHS } from '../../src/content/world/dungeons/mouths';
 import { dungeonOfRoom } from '../../src/content/world/dungeons';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -122,15 +123,11 @@ describe('scripted runs through the mini-dungeons', () => {
     });
   }
 
-  it('m2: the back door comes out west of the gorge, in the open', () => {
+  it('m2: the back way leads into Whisperwood, at the mouth of the tunnels (POW-M8-35)', () => {
     const m2 = MINIS.find((m) => m.def.id === 'dungeon.m2')!;
-    const d = m2.spec.doors![0]!;
     const { s, me } = game();
-    stand(s, me, m2.regionTile(d.room, d.tile));
-    expect(roomOfAvatar(s, me)).toBe('room.region');
-    const p = s.entities.comps.pos[me]!;
-    expect(Math.abs(p.x / 256 / 16 - d.at.x)).toBeLessThan(3);
-    expect(d.at.x).toBeLessThan(26);
+    stand(s, me, m2.regionTile('s3', { x: 1, y: 2 }));
+    expect(s.crossing).toMatchObject({ region: 'whisperwood', ...WAYS_WEST.sett.wood.land });
   });
 });
 

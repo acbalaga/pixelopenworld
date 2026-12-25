@@ -5,8 +5,9 @@ import type { WorkAnim } from '../dolls/parts';
 export type Craft =
   'cooking' | 'smithing' | 'woodworking' | 'tailoring' | 'alchemy' | 'enchanting' | 'tinkering';
 
-/** The manual step a station asks for. */
-export type StepKind = 'timing' | 'rhythm' | 'trace' | 'hold';
+/** The manual step a station asks for: each has one of its own (POW-M9-12). */
+export type StepKind =
+  'strike' | 'bellows' | 'saw' | 'fit' | 'rhythm' | 'hold' | 'simmer' | 'trace' | 'rune';
 
 /** A crafting station: what is made there and how the manual step is played. */
 export interface StationDef {
@@ -27,7 +28,7 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
   'fixture.anvil': {
     kind: 'fixture.anvil',
     craft: 'smithing',
-    step: 'timing',
+    step: 'strike',
     workAnim: 'work_swing',
   },
   // The great hearth of Highhearth, where froststeel is worked (POW-M9-10A). Its place in the world
@@ -35,21 +36,21 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
   'fixture.great_hearth': {
     kind: 'fixture.great_hearth',
     craft: 'smithing',
-    step: 'hold',
+    step: 'bellows',
     workAnim: 'work_swing',
   },
   // The ruined forge of the Crown, where skysteel is worked once it is lit again (POW-M9-10B). Its
-  // place in the world comes with the Crown.
+  // place in the world comes with the Crown, and so does a step of its own: until then, the bellows.
   'fixture.crown_forge': {
     kind: 'fixture.crown_forge',
     craft: 'smithing',
-    step: 'hold',
+    step: 'bellows',
     workAnim: 'work_swing',
   },
   'fixture.workbench': {
     kind: 'fixture.workbench',
     craft: 'woodworking',
-    step: 'timing',
+    step: 'saw',
     workAnim: 'work_hands',
   },
   'fixture.loom': {
@@ -61,19 +62,19 @@ const BASE_STATIONS: Readonly<Record<string, StationDef>> = {
   'fixture.alchemy_table': {
     kind: 'fixture.alchemy_table',
     craft: 'alchemy',
-    step: 'hold',
+    step: 'simmer',
     workAnim: 'work_stir',
   },
   'fixture.rune_stone': {
     kind: 'fixture.rune_stone',
     craft: 'enchanting',
-    step: 'trace',
+    step: 'rune',
     workAnim: 'work_hands',
   },
   'fixture.tinker_bench': {
     kind: 'fixture.tinker_bench',
     craft: 'tinkering',
-    step: 'timing',
+    step: 'fit',
     workAnim: 'work_hands',
   },
 };

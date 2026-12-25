@@ -8,12 +8,12 @@ import { ITEMS } from '../../content/items';
 import { PATHS } from '../../content/paths';
 import { PATHS_BALANCE } from '../../content/balance/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
-import { RECIPES, expand } from '../../content/items/recipes';
 import { STATIONS } from '../../content/items/stations';
 import { DIALOGUE_STRINGS } from '../../content/strings/dialogue';
-import { emptyState, gridCell } from './parts';
+import { emptyState } from './parts';
 import { ShopPanel, type TradePrefs } from './shopPanel';
-import { canBeIngredient, itemName, recipeName } from '../menu/recipeModel';
+import { itemName } from '../menu/recipeModel';
+import { StationPanel, type CraftResult } from './stationPanel';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { holds, startNode } from '../../sim/journal';
@@ -28,7 +28,6 @@ import { addressOf } from '../../sim/systems/deeds';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
-import { countItem } from '../../sim/items';
 
 export interface TalkDeps {
   read: () => { state: SimState; who: number };
@@ -60,9 +59,6 @@ function put<T extends HTMLElement>(parent: T, ...kids: HTMLElement[]): T {
 
 const nameOf = itemName;
 
-/** The list each station kind last showed, for the session. UI state, not saved. */
-const STATION_VIEW = new Map<string, 'recipes' | 'bag' | 'repair'>();
-
 /**
  * The dialogue sheet and the shop sheet (design/09): clear text in a bottom sheet with the
  * speaker's pixel portrait, tap to advance, choices as large buttons, and a scrollable log.
@@ -84,12 +80,12 @@ export class TalkSheet {
   /** The rest panel is for a rest point in the wild: no Paths, a short rest (M5-25). */
   private restCamp = false;
   private restMsg = '';
-  private stationKind: string | null = null;
+  private station: StationPanel | null = null;
   private lastStation: string | null = null;
-  private stationMsg = '';
-  /** What the last craft made, shown as a card until the player starts another pick. */
-  private craftResult: { item: string; qty: number; quality: number } | null = null;
-  private picked: string[] = [];
+  /** What was picked at the station when the craft began, so the panel comes back as it was. */
+  private stationKept: StationPanel['kept'] | undefined;
+  /** A recipe was found by the craft under way. */
+  private learned = false;
 
   constructor(
     private readonly root: HTMLElement,
@@ -123,7 +119,8 @@ export class TalkSheet {
     this.storageOpen = false;
     this.restOpen = false;
     this.restCamp = false;
-    this.stationKind = null;
+    if (this.station) this.stationKept = this.station.kept;
+    this.station = null;
     this.deps.onOpenChange(false);
   }
 
@@ -406,11 +403,10 @@ export class TalkSheet {
       this.renderRest();
     } else if (this.restOpen && e.type === 'pathWorn') this.renderRest();
     else if (e.type === 'craftStarted') this.close();
+    else if (e.type === 'recipeDiscovered') this.learned = true;
     else if (e.type === 'crafted' || e.type === 'craftFailed') this.afterCraft(e);
-    else if (e.type === 'repaired' && this.stationKind) {
-      this.stationMsg = fill(S.craft.mended, { item: nameOf(e.item) });
-      this.renderStation();
-    } else if (this.storageOpen && e.type === 'storageMoved') this.renderStorage();
+    else if (this.station) this.station.onEvent(e);
+    else if (this.storageOpen && e.type === 'storageMoved') this.renderStorage();
     else this.shop?.onEvent(e);
   }
 
@@ -507,300 +503,43 @@ export class TalkSheet {
     this.ready = true;
   }
 
-  /** The result of a craft: the panel comes back with what was made. */
+  /** The end of a craft, or of the last of many: the panel comes back with what was made. */
   private afterCraft(e: Extract<SimEvent, { type: 'crafted' | 'craftFailed' }>): void {
-    if (!this.lastStation) return;
-    const { state, who } = this.deps.read();
-    if (e.id !== who) return;
-    const msg =
-      e.type === 'crafted'
-        ? fill(S.craft.made, {
-            n: String(e.qty),
-            item: nameOf(e.item),
-            quality: S.craft.qualities[e.quality] ?? '',
-          })
-        : fill(S.craft.failed, {
-            item: nameOf(
-              CRAFTING.failItem[STATIONS[this.lastStation]?.craft ?? ''] ?? 'item.burnt_mess',
-            ),
-          });
-    void state;
-    this.craftResult =
-      e.type === 'crafted' ? { item: e.item, qty: e.qty, quality: e.quality } : null;
-    this.openStation(this.lastStation, msg);
+    if (!this.lastStation || e.id !== this.deps.read().who) return;
+    if (e.type === 'craftFailed') {
+      const fail = CRAFTING.failItem[STATIONS[this.lastStation]?.craft ?? ''] ?? 'item.burnt_mess';
+      this.openStation(this.lastStation, null, fill(S.craft.failed, { item: nameOf(fail) }));
+      return;
+    }
+    if (e.run?.more) return;
+    const made = [0, 0, 0, 0];
+    made[e.quality] = 1;
+    this.openStation(this.lastStation, {
+      item: e.item,
+      qty: e.qty,
+      made: e.run?.made ?? made,
+      of: e.run?.of ?? 1,
+      grade: e.grade ?? (e.run && ITEMS[e.item]?.quality ? e.run.grade : null),
+      learned: this.learned,
+    });
+    this.learned = false;
   }
 
-  /** The card for what was just made: its icon, name, and quality in words and glyph, never color alone. */
-  private resultCard(r: { item: string; qty: number; quality: number }): HTMLElement {
-    const q = Math.max(0, Math.min(3, r.quality));
-    const card = el('div', `pow-craft-result pow-craft-q${q}`);
-    card.setAttribute('role', 'status');
-    const icon = el('canvas', 'pow-icon pow-icon-big');
-    icon.width = 12;
-    icon.height = 12;
-    icon.setAttribute('aria-hidden', 'true');
-    this.deps.drawIcon(icon, ITEMS[r.item]?.icon ?? '');
-    const name = r.qty > 1 ? `${nameOf(r.item)} x${r.qty}` : nameOf(r.item);
-    const glyph = S.qualityGlyph[q] ?? '';
-    const grade = el(
-      'span',
-      'pow-craft-grade',
-      glyph ? `${S.quality[q]} ${glyph}` : (S.quality[q] ?? ''),
-    );
-    put(
-      card,
-      icon,
-      put(el('div', 'pow-craft-text'), el('strong', 'pow-craft-name', name), grade),
-      el('p', 'pow-hint', S.craft.resultLine[q] ?? ''),
-    );
-    return card;
-  }
-
-  /** A crafting station: pick up to four ingredients or a known recipe, craft, and repair at the anvil. */
-  openStation(kind: string, msg = ''): void {
-    const def = STATIONS[kind];
-    if (!def) return;
-    this.mount('pow-shop pow-station', S.craft.title[kind] ?? kind);
-    this.stationKind = kind;
+  /** A crafting station (POW-M9-12). After a craft it comes back as it was left, ready for another. */
+  openStation(kind: string, result: CraftResult | null = null, msg = ''): void {
+    if (!STATIONS[kind]) return;
+    const again = (result !== null || msg !== '') && this.lastStation === kind;
+    const sheet = this.mount('pow-shop pow-station', S.craft.title[kind] ?? kind);
     this.lastStation = kind;
-    this.stationMsg = msg;
-    if (!msg) {
-      this.picked = [];
-      this.craftResult = null;
-    }
-    this.renderStation();
-  }
-
-  /**
-   * The station sheet (POW-M4-22C): a fixed tray on top, one switchable list below it. The Craft
-   * button never scrolls away, and only the list scrolls.
-   */
-  private renderStation(): void {
-    const s = this.sheet;
-    const kind = this.stationKind;
-    const def = kind ? STATIONS[kind] : undefined;
-    if (!s || !kind || !def) return;
-    const { state, who } = this.deps.read();
-    const inv = state.entities.comps.inventory[who];
-    s.textContent = '';
-    const head = el('header', 'pow-shop-head');
-    put(head, el('h2', 'pow-talk-name', S.craft.title[kind] ?? kind));
-    const close = el('button', 'pow-button pow-close', S.craft.close);
-    close.type = 'button';
-    close.addEventListener('click', () => this.close());
-    head.appendChild(close);
-
-    const held = (item: string): number => (inv ? countItem(inv, item) : 0);
-    const pickedOf = (item: string): number => this.picked.filter((p) => p === item).length;
-    const full = this.picked.length >= CRAFTING.maxIngredients;
-    const icon = (id: string | undefined): HTMLElement => {
-      const c = el('canvas', 'pow-icon');
-      c.width = 12;
-      c.height = 12;
-      c.setAttribute('aria-hidden', 'true');
-      this.deps.drawIcon(c, ITEMS[id ?? '']?.icon ?? '');
-      return c;
-    };
-
-    // The tray: one cell per ingredient slot. Tap a filled one to take it out.
-    const tray = el('div', 'pow-station-tray');
-    const cells = el('div', 'pow-station-cells');
-    cells.setAttribute('role', 'group');
-    cells.setAttribute('aria-label', S.craft.tray);
-    for (let i = 0; i < CRAFTING.maxIngredients; i++) {
-      const item = this.picked[i];
-      if (item === undefined) {
-        const empty = el('div', 'pow-part-cell pow-tray-empty');
-        empty.setAttribute('aria-hidden', 'true');
-        cells.appendChild(empty);
-        continue;
-      }
-      cells.appendChild(
-        gridCell({
-          key: `picked-${i}`,
-          label: nameOf(item),
-          icon: icon(item),
-          onOpen: () => {
-            this.picked.splice(i, 1);
-            this.renderStation();
-          },
-        }),
-      );
-    }
-    const acts = el('div', 'pow-station-acts');
-    const go = el('button', 'pow-button pow-choice', S.craft.craft);
-    go.type = 'button';
-    go.dataset.key = 'craft-go';
-    go.disabled = this.picked.length === 0;
-    go.addEventListener('click', () => {
-      this.deps.send({ type: 'craft', items: [...this.picked] });
-      this.stationMsg = '';
-    });
-    const clear = el('button', 'pow-button', S.craft.clear);
-    clear.type = 'button';
-    clear.dataset.key = 'craft-clear';
-    clear.addEventListener('click', () => {
-      this.picked = [];
-      this.renderStation();
-    });
-    put(acts, go, clear);
-    put(tray, cells, acts);
-
-    // One line: the result card after a craft, else the message, else how the step plays.
-    const line = el('div', 'pow-station-line');
-    if (this.stationMsg && this.craftResult) line.appendChild(this.resultCard(this.craftResult));
-    else {
-      const msg = el('p', 'pow-shop-msg', this.stationMsg || (S.craft.steps[def.step] ?? ''));
-      msg.setAttribute('role', 'status');
-      line.appendChild(msg);
-    }
-
-    // The known recipes of this station, makeable ones first.
-    const recipes = Object.values(RECIPES)
-      .filter((r) => r.station === kind && inv?.recipes.includes(r.id))
-      .map((r) => {
-        const units = expand(r.ingredients);
-        const short = r.ingredients
-          .map((i) => ({ ...i, lack: Math.max(0, i.qty - held(i.item)) }))
-          .filter((i) => i.lack > 0);
-        return { r, units, short, name: recipeName(r) };
-      })
-      .sort(
-        (a, b) =>
-          Number(a.short.length > 0) - Number(b.short.length > 0) || a.name.localeCompare(b.name),
-      );
-
-    const mode = this.viewFor(kind, recipes.length > 0);
-    const lists = el('div', 'pow-station-list');
-    if (mode === 'recipes') {
-      const ul = el('ul', 'pow-station-recipes');
-      for (const { r, units, short, name } of recipes) {
-        const b = el('button', 'pow-station-recipe');
-        b.type = 'button';
-        b.dataset.key = `recipe-${r.id}`;
-        b.classList.toggle('is-short', short.length > 0);
-        b.setAttribute(
-          'aria-label',
-          `${name}: ${r.ingredients.map((i) => `${held(i.item)} of ${i.qty} ${nameOf(i.item)}`).join(', ')}`,
-        );
-        const need = el('span', 'pow-station-need');
-        for (const i of r.ingredients) {
-          const chip = el('span', 'pow-station-chip');
-          chip.title = nameOf(i.item);
-          put(
-            chip,
-            icon(i.item),
-            el(
-              'span',
-              held(i.item) >= i.qty ? undefined : 'pow-station-lack',
-              `${Math.min(held(i.item), i.qty)}/${i.qty}`,
-            ),
-          );
-          need.appendChild(chip);
-        }
-        put(
-          b,
-          r.result ? icon(r.result) : el('span', 'pow-icon'),
-          el('span', 'pow-station-rname', name),
-          need,
-        );
-        b.addEventListener('click', () => {
-          if (short.length > 0) {
-            this.stationMsg = fill(S.craft.missing, {
-              list: short.map((i) => `${i.lack} ${nameOf(i.item)}`).join(', '),
-            });
-            this.craftResult = null;
-          } else {
-            this.picked = units;
-            this.stationMsg = '';
-          }
-          this.renderStation();
-        });
-        ul.appendChild(el('li')).appendChild(b);
-      }
-      if (recipes.length === 0) ul.appendChild(el('li', 'pow-hint', S.craft.noRecipes));
-      lists.appendChild(ul);
-    } else if (mode === 'bag') {
-      const grid = el('div', 'pow-station-bag');
-      const seen = new Set<string>();
-      inv?.slots.forEach((st) => {
-        if (!st || seen.has(st.item)) return;
-        const gear =
-          def.craft === 'enchanting' &&
-          (ITEMS[st.item]?.category === 'weapon' || ITEMS[st.item]?.category === 'armor');
-        if (!canBeIngredient(st.item) && !gear) return;
-        seen.add(st.item);
-        const left = held(st.item) - pickedOf(st.item);
-        const cell = gridCell({
-          key: `add-${st.item}`,
-          label: `${nameOf(st.item)} x${left}`,
-          icon: icon(st.item),
-          qty: left,
-          onOpen: () => {
-            this.picked.push(st.item);
-            this.stationMsg = '';
-            this.renderStation();
-          },
-        });
-        cell.removeAttribute('aria-haspopup');
-        cell.disabled = left <= 0 || full;
-        grid.appendChild(cell);
-      });
-      if (!grid.hasChildNodes()) grid.appendChild(el('p', 'pow-hint', S.craft.none));
-      lists.appendChild(grid);
-    } else {
-      const rl = el('ul', 'pow-station-recipes');
-      let any = false;
-      inv?.slots.forEach((st, slot) => {
-        const d = st ? ITEMS[st.item] : undefined;
-        if (!st || !d?.durability || (st.dur ?? d.durability) >= d.durability) return;
-        any = true;
-        const b = el('button', 'pow-station-recipe');
-        b.type = 'button';
-        b.dataset.key = `repair-${slot}`;
-        b.setAttribute('aria-label', `${S.craft.repair}: ${nameOf(st.item)}`);
-        put(
-          b,
-          icon(st.item),
-          el('span', 'pow-station-rname', `${S.craft.repair}: ${nameOf(st.item)}`),
-          el(
-            'span',
-            'pow-hint',
-            fill(S.craft.repairCost, { item: nameOf(CRAFTING.repairMaterial[d.tier] ?? '') }),
-          ),
-        );
-        b.addEventListener('click', () => this.deps.send({ type: 'repair', slot }));
-        rl.appendChild(el('li')).appendChild(b);
-      });
-      if (!any) rl.appendChild(el('li', 'pow-hint', S.craft.repairNone));
-      lists.appendChild(rl);
-    }
-
-    // The switch: one list at a time. It remembers its choice per station kind.
-    const modes: ('recipes' | 'bag' | 'repair')[] =
-      def.craft === 'smithing' ? ['recipes', 'bag', 'repair'] : ['recipes', 'bag'];
-    const sw = el('div', 'pow-station-switch');
-    sw.setAttribute('role', 'group');
-    for (const m of modes) {
-      const label =
-        m === 'recipes' ? S.craft.viewRecipes : m === 'bag' ? S.craft.viewBag : S.craft.viewRepair;
-      const b = el('button', 'pow-button', label);
-      b.type = 'button';
-      b.dataset.key = `view-${m}`;
-      b.setAttribute('aria-pressed', String(m === mode));
-      b.addEventListener('click', () => {
-        STATION_VIEW.set(kind, m);
-        this.renderStation();
-      });
-      sw.appendChild(b);
-    }
-    put(s, head, tray, line, sw, lists);
-    (s.querySelector('button.pow-choice') as HTMLElement | null)?.focus();
-  }
-
-  /** The list the switch shows: the remembered one, else Recipes when any is known, else Bag. */
-  private viewFor(kind: string, anyKnown: boolean): 'recipes' | 'bag' | 'repair' {
-    return STATION_VIEW.get(kind) ?? (anyKnown ? 'recipes' : 'bag');
+    if (!again) this.learned = false;
+    this.station = new StationPanel(
+      sheet,
+      { ...this.deps, close: () => this.close() },
+      kind,
+      result,
+      msg,
+      again ? this.stationKept : undefined,
+    );
   }
 
   /** The storage chest: two lists, tap a stack to move it across. */

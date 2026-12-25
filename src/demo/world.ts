@@ -109,21 +109,23 @@ import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
-import { drawCraftStep } from '../render/craftStep';
+import { drawCraftStep, drawCraftWork } from '../render/craftStep';
 import {
   drawGatherMeter,
   drawSongMeter,
   drawReelMeter,
   faded,
   meterRect,
-  stepPoint,
+  moveNeedle,
   type Draws,
-  type MeterRect,
 } from '../render/actionMeter';
 import { UI_BALANCE } from '../content/balance/ui';
 import { FRIEND_STRINGS } from '../content/strings/friends';
 import { MAIL_STRINGS } from '../content/strings/mail';
 import { STATIONS } from '../content/items/stations';
+import { activeStep, craftMeter } from '../sim/crafting';
+import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, needleStart } from '../sim/craftSteps';
+import { emptyRecord } from '../platform/input/actions';
 import type { SaveTime } from '../save/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
 import { browserSettingsEnv, MAX_KEPT, SettingsStore } from '../platform/settings';
@@ -331,6 +333,7 @@ import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
 import { ChunkStreamer } from '../platform/world/streamer';
 import { fitDungeons } from '../sim/world/dungeonRepair';
+import { fitLand } from '../sim/world/landRepair';
 import { newStream } from '../sim/world/stream';
 import { chunkOfPx } from '../sim/world/window';
 import { CHUNK_TILES } from '../sim/world/chunk';
@@ -977,6 +980,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   state.stream = newStream(world, !fly && params.get('foes') !== '0');
   // A save from before a dungeon was redrawn is fitted to it first (POW-M8-12).
   if (restored) fitDungeons(state);
+  // And one from before the land was redrawn, to the land (POW-M8-35).
+  if (restored) fitLand(state, regionManifest.reachableBlocks?.fog);
   const feet = { x: spawnTile.x * TILE_PX + 8, y: spawnTile.y * TILE_PX + 14 };
   const who = restored
     ? (findAvatar(restored) as number)
@@ -1257,7 +1262,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   };
   /** When each door, gate or chest opened this session, for its opening frames. */
   // The trace and hold steps read the pointer directly: where it is, in the step's 1000 by 1000 space.
-  const stepPtr = { down: false, x: 0, y: 0 };
+  // `downs`, `ups` and the travel (`dx`, `dy`) gather between samples, so a quick tap is never lost.
+  const stepPtr = { down: false, x: 0, y: 0, downs: 0, ups: 0, dx: 0, dy: 0, onPanel: false };
   let stepGeom: { x: number; y: number; w: number; h: number; k: number } | null = null;
   /** The avatar's column in CSS px, which the context button centers on; null before the first frame. */
   let contextUnder: { x: number } | null = null;
@@ -1266,12 +1272,26 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   let holdSent = false;
   let reelSent = false;
   let lastMeter: { draw: (r: Draws) => void; until: number } | null = null;
-  let kbCursor = { x: 500, y: 500 };
+  /** The needle of a trace or a rune (POW-M9-12), and the craft it belongs to. */
+  let needle = { x: 500, y: 500, craft: -1 };
+  /** The last stroke's word over the scene, and when it was judged. */
+  let craftWord: { how: 0 | 1 | 2; at: number } | null = null;
   const setPtr = (e: PointerEvent, down: boolean): void => {
     const css = canvas.getBoundingClientRect();
+    const x = e.clientX - css.left;
+    const y = e.clientY - css.top;
+    if (down && stepPtr.down) {
+      stepPtr.dx += x - stepPtr.x;
+      stepPtr.dy += y - stepPtr.y;
+    } else if (down) {
+      stepPtr.downs++;
+      const g = stepGeom;
+      stepPtr.onPanel =
+        !!g && x * g.k >= g.x && x * g.k <= g.x + g.w && y * g.k >= g.y && y * g.k <= g.y + g.h;
+    } else if (stepPtr.down) stepPtr.ups++;
     stepPtr.down = down;
-    stepPtr.x = e.clientX - css.left;
-    stepPtr.y = e.clientY - css.top;
+    stepPtr.x = x;
+    stepPtr.y = y;
   };
   canvas.addEventListener('pointerdown', (e) => setPtr(e, true));
   canvas.addEventListener('pointermove', (e) => {
@@ -2692,45 +2712,39 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           shieldWorn = hasShield(state, who);
           spareHand = mastered(state, who, 'skill.tinkering');
           mapper.guardToggle = settings.get().guardToggle;
-          // During a craft's step one tap anywhere in the lower zone is a hit (the context key
-          // and button are too, in the sim).
-          if (state.entities.comps.craft[who] && rec.targetTap) {
-            const h = canvas.getBoundingClientRect().height;
-            if (rec.targetTap.y > h * 0.5) pendingCommands.push({ type: 'craftStep' });
-            rec.targetTap = null;
-          }
-          // The trace and hold steps own the pointer: no walking, no dodge flick, and the sim is
-          // told where the pointer is, or whether it is down.
-          const cs0 = state.entities.comps.craft[who];
-          const st0 = cs0 ? STATIONS[cs0.station] : undefined;
-          if (cs0 && st0 && (st0.step === 'trace' || st0.step === 'hold')) {
+          // A craft's step owns the pointer (POW-M9-12): no walking, no flick and no button under the
+          // thumb. A tap counts as the finger lands, anywhere on the screen.
+          const craft0 = state.entities.comps.craft[who];
+          const step0 = activeStep(state, who);
+          if (craft0 && step0) {
             const kb = input.sampler.keyboard.move();
-            rec.move = { x: 0, y: 0 };
-            rec.moveDir = null;
-            rec.full = false;
-            rec.dodge = null;
-            rec.targetTap = null;
-            if (st0.step === 'trace' && stepGeom) {
-              kbCursor = {
-                x: Math.min(1000, Math.max(0, kbCursor.x + kb.x * 18)),
-                y: Math.min(1000, Math.max(0, kbCursor.y + kb.y * 18)),
-              };
-              const g = stepGeom;
-              if (stepPtr.down)
-                pendingCommands.push({ type: 'craftPoint', ...stepPoint(stepPtr, g, g.k) });
-              else if (kb.x !== 0 || kb.y !== 0)
-                pendingCommands.push({ type: 'craftPoint', x: kbCursor.x, y: kbCursor.y });
-            } else if (st0.step === 'hold') {
+            // The context button fires as the finger lifts: that press was already counted.
+            const context = rec.context && stepPtr.ups === 0;
+            Object.assign(rec, { ...emptyRecord(), menu: rec.menu, bag: rec.bag, context });
+            if (TAP_STEPS.has(step0)) {
+              if (stepPtr.downs > 0) pendingCommands.push({ type: 'craftStep' });
+            } else if (PRESS_STEPS.has(step0)) {
               const want = stepPtr.down || input.sampler.keyboard.contextHeld();
               if (want !== holdSent) {
                 holdSent = want;
                 pendingCommands.push({ type: 'craftHold', on: want });
               }
+            } else if (stepGeom) {
+              if (needle.craft !== craft0.start) {
+                const [x, y] = needleStart(step0, craft0.recipe);
+                needle = { x, y, craft: craft0.start };
+              }
+              // The needle goes the way the thumb goes, wherever the thumb is, so it never hides it.
+              const g = stepGeom;
+              const gain = stepPtr.onPanel ? 1 : UI_BALANCE.meter.needleGain;
+              const keys = (UI_BALANCE.meter.needleKeys * g.w) / (1000 * g.k * gain);
+              const travel = { x: stepPtr.dx + kb.x * keys, y: stepPtr.dy + kb.y * keys };
+              Object.assign(needle, moveNeedle(needle, travel, g, g.k, gain));
+              if (stepPtr.down || stepPtr.downs > 0 || kb.x !== 0 || kb.y !== 0)
+                pendingCommands.push({ type: 'craftPoint', x: needle.x, y: needle.y });
             }
-          } else {
-            holdSent = false;
-            kbCursor = { x: 500, y: 500 };
-          }
+          } else holdSent = false;
+          Object.assign(stepPtr, { downs: 0, ups: 0, dx: 0, dy: 0 });
           // A fish on the line (M6-05): the pointer anywhere, or the context key, holds the line.
           // The walk, the flick and the lock are off while it fights, so a thumb on the screen only reels.
           const fish0 = state.entities.comps.gather[who]?.fish;
@@ -3214,6 +3228,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               }
             }
           }
+          for (const e of state.events.list)
+            if (e.type === 'craftMark' && e.id === who) craftWord = { how: e.how, at: now };
+            else if (e.type === 'craftStarted' && e.id === who) craftWord = null;
           for (const e of state.events.list) {
             const c = calloutFor(state, who, e);
             if (c) feedback.callout(c.id, c.text, c.boss ? HURT : GOLD, now);
@@ -3223,7 +3240,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             if (w)
               for (const e of state.events.list)
                 if (
-                  (e.type === 'craftTap' && e.id === who) ||
+                  (e.type === 'craftMark' && e.id === who && e.how > 0) ||
                   ((e.type === 'gatherSwing' || e.type === 'gatherResolved') &&
                     e.id === who &&
                     e.sweet)
@@ -4153,10 +4170,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             : null,
         );
         const kCss = v.cssWidth / v.width;
-        const craftNow = state.entities.comps.craft[who];
-        const stepNow = craftNow ? STATIONS[craftNow.station] : undefined;
-        // A trace or hold step is a panel over the avatar: lanes wait behind it like any panel.
-        const panelStep = !!stepNow && (stepNow.step === 'trace' || stepNow.step === 'hold');
+        // A craft's step is a panel over the avatar: lanes wait behind it like any panel.
+        const panelStep = activeStep(state, who) !== null;
         router.update(
           now,
           menuOpen || talkOpen || mirrorOpen || notices.tabletOpen || messageView.open || panelStep,
@@ -4203,6 +4218,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           // The context button sits on the avatar's column, a third up from the bottom.
           contextUnder = { x: anchor.x * kCss };
           let draw: ((r: Draws) => void) | null = null;
+          let craftText: (() => void) | null = null;
           const gat = state.entities.comps.gather[who];
           const gs = gat ? gatherSweep(state, who) : null;
           if (gat && gs) {
@@ -4271,37 +4287,57 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             draw = (rr) =>
               drawSongMeter(rr, r, view, { ink: INK, dark: DARK, gold: GOLD, track: '#3a3f46' });
           }
+          // A craft (POW-M9-12): the station's own step, or the bar of a piece being worked.
           const cs = state.entities.comps.craft[who];
-          const st = cs ? STATIONS[cs.station] : undefined;
-          if (cs && st) {
-            const r: MeterRect = meterRect(
-              anchor,
-              mvp,
-              st.step === 'trace' || st.step === 'hold' ? 'panel' : 'track',
-            );
-            stepGeom = { ...r, h: r.w, k: v.dpr / v.scale };
-            const view = {
-              step: st.step,
-              t: state.tick - cs.start,
-              taps: cs.taps,
-              craft: st.craft,
-              samples: cs.samples ?? [],
-              held:
-                cs.holdFrom === undefined
-                  ? null
-                  : (cs.holdTo ?? state.tick - cs.start) - cs.holdFrom,
-            };
-            draw = (rr) =>
-              drawCraftStep(rr, r, view, {
-                ink: INK,
-                dark: DARK,
-                gold: GOLD,
-                track: '#3a3f46',
-                good: '#8a7a3a',
-              });
-          } else stepGeom = null;
+          const meterNow = craftMeter(state, who);
+          stepGeom = null;
+          if (cs && meterNow && 'step' in meterNow) {
+            const view = meterNow.step;
+            const r = meterRect(anchor, mvp, NEEDLE_STEPS.has(view.kind) ? 'panel' : 'scene');
+            stepGeom = { ...r, k: v.dpr / v.scale };
+            const t = state.tick - cs.start;
+            const still = settings.get().reducedMotion;
+            draw = (rr) => drawCraftStep(rr, r, view, t, still);
+            // One short line in the strip under it: how it is played, then how each stroke went.
+            const fresh = cs.taps.length === 0 && !cs.samples && cs.holdFrom === undefined;
+            const word =
+              craftWord && now - craftWord.at < UI_BALANCE.meter.wordMs ? craftWord : null;
+            const text = word
+              ? (UI_STRINGS.craft.marks[word.how] ?? '')
+              : fresh
+                ? UI_STRINGS.craft.cues[view.kind]
+                : '';
+            if (text)
+              craftText = () =>
+                fonts.small.draw(
+                  renderer,
+                  text,
+                  r.x + r.w,
+                  r.y + r.h + 3,
+                  word?.how === 2 ? GOLD : INK,
+                  {
+                    outline: DARK,
+                    align: 'right',
+                  },
+                );
+          } else if (meterNow && 'work' in meterNow) {
+            const r = meterRect(anchor, mvp, 'track');
+            const { done, n, of } = meterNow.work;
+            draw = (rr) => drawCraftWork(rr, r, done);
+            if (of > 1)
+              craftText = () =>
+                fonts.small.draw(
+                  renderer,
+                  fill(UI_STRINGS.craft.runAt, { n: String(n), of: String(of) }),
+                  r.x + r.w / 2,
+                  r.y + r.h + 3,
+                  INK,
+                  { outline: DARK, align: 'center' },
+                );
+          }
           if (draw) {
             draw(renderer);
+            craftText?.();
             lastMeter = { draw, until: now + UI_BALANCE.meter.fadeMs };
           } else if (lastMeter && now < lastMeter.until) {
             const fade = Math.max(0, (lastMeter.until - now) / UI_BALANCE.meter.fadeMs);
