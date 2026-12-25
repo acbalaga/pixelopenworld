@@ -248,7 +248,8 @@ describe('profile card', () => {
 
 describe('Travelers in combat', () => {
   it('fight creatures in the real combat system and the kill pays nothing', () => {
-    const s = world(3, { x: SQUARE.x + 600, y: SQUARE.y });
+    // Seed 3 became 4 in POW-M9-07 part B, when the Glass Desert's Travelers moved home.
+    const s = world(4, { x: SQUARE.x + 600, y: SQUARE.y });
     // A busy crowd first, so some Traveler is promoted near the square.
     run(s, 300);
     const c = crowdOf(s);

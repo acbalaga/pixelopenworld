@@ -20,7 +20,9 @@ export function isPresent(state: SimState, who: EntityId, def: FixtureDef): bool
     return dayPhase(state.worldTick) === 'day' && (sky === 'clear' || sky === 'heat');
   }
   if (!def.present) return true;
-  const flags = getComp(state.entities, who, 'journal')?.flags ?? [];
+  const journal = getComp(state.entities, who, 'journal');
+  if ('request' in def.present) return journal?.requests[def.present.request]?.state === 'done';
+  const flags = journal?.flags ?? [];
   const { from, until } = def.present;
   return flags.includes(from) && !(until !== undefined && flags.includes(until));
 }

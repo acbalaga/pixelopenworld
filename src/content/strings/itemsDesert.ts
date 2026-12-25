@@ -69,6 +69,39 @@ const DESERT: Readonly<Record<string, readonly [name: string, desc: string]>> = 
     'Sign: Quiet, Please',
     'A brass plate on a chain. It does not swing, however you hold it.',
   ],
+  // POW-M9-07 part B.
+  'item.line_flag': [
+    'Line Flag',
+    'Red cotton with a loop at each end. You can see it from the last pole, which is all it is for.',
+  ],
+  'item.wax_paper': [
+    'Sheet for Rubbings',
+    'Thin paper and a stub of wax. Hold it against a wall, rub, and the wall comes with you.',
+  ],
+  'item.shade_cloth': [
+    'Shade Cloth',
+    'A square of old sail, with a peg at each corner. An onion could sleep under it.',
+  ],
+  'item.survey_peg': [
+    'Survey Peg',
+    'A brass peg with a number on it. The Society would like it back in a hundred years.',
+  ],
+  'item.old_sheet': [
+    'Old Map Sheet',
+    'A map by somebody very sure of themselves. There is a neat blank square in one corner.',
+  ],
+  'item.camel_bell': [
+    'Camel Bell',
+    'Worn thin on one side. It rings by itself, some hours before a sandstorm.',
+  ],
+  'item.mirage_bead': [
+    'Clear Bead',
+    'Look through it and there is water on the horizon. Look round it and there is not.',
+  ],
+  'item.paper_parasol': [
+    'Paper Parasol',
+    'Oiled paper, painted with one line of dunes. It keeps a little of the sun off.',
+  ],
   'item.gd_plank': ['Farm Plank', 'Long enough for one gap. The farm has two.'],
 };
 

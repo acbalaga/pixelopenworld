@@ -125,3 +125,21 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
 
+## glass_desert
+
+**1203 of 1251 minutes** (96%, 20.1 h of 20.9 h). Floor 1203. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 4 | 4 | 131 | 135 | 97% |
+| Mini-dungeons | 12 | 12 | 73 | 96 | 76% |
+| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Requests | 25 | 25 | 264 | 255 | 104% |
+| Threads | 5 | 5 | 225 | 225 | 100% |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 75 Trials | 12 | 12 | 240 | 240 | 100% |
+| Singulars | 3 | 3 | 90 | 90 | 100% |
+| Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
+

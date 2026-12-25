@@ -84,6 +84,13 @@ export const DESERT_FIXTURES: readonly FixtureDef[] = [
     cross: { region: 'glass_desert', x: 336, y: 48 },
     crossNeeds: 'glide',
   },
+  // The wagon on the plot that can be bought: drawn over its own door, which its stamp leaves open.
+  {
+    kind: 'fixture.gd_own_wagon',
+    type: 'decor',
+    sprite: 'prop.mirage_wagon_1',
+    size: 0,
+  },
   // A well: cool to stand at, and where a water skin is filled.
   { kind: 'fixture.gd_well', type: 'well', sprite: 'prop.gd_well', size: 24, warm: 6 },
   // What a sail over the road keeps off: its shade is drawn with tiles, and this stands under it.

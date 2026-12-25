@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "glass_desert",
-  "hash": "689c9e2c14528797",
+  "hash": "0d7093f1382645c6",
   "seed": 20260706,
   "chunks": {
     "w": 12,
@@ -9,7 +9,7 @@
   },
   "bridgeTiles": 0,
   "reachableBlocks": {
-    "count": 6359,
+    "count": 6365,
     "fog": {
       "1,13": "ffffffffffffffff",
       "10,7": "ff80ffc3ffffffff",
@@ -77,7 +77,7 @@
       "3,8": "ffffffffffffffff",
       "5,7": "ffffffffffffffff",
       "8,9": "ffffffffffffffff",
-      "4,1": "00003333f3f33030",
+      "4,1": "00003333f3f33737",
       "5,8": "ffffffffffffffff",
       "6,9": "ffffffffffffffff",
       "8,4": "ffffffffffffffff",
@@ -209,25 +209,25 @@
       "file": "chunk-1-1.bin",
       "cx": 1,
       "cy": 1,
-      "hash": "f0afd1b745166866"
+      "hash": "6b3ac09e41451243"
     },
     {
       "file": "chunk-2-1.bin",
       "cx": 2,
       "cy": 1,
-      "hash": "6445e84a8e5b6264"
+      "hash": "18329d38cf8ac24f"
     },
     {
       "file": "chunk-3-1.bin",
       "cx": 3,
       "cy": 1,
-      "hash": "4a542feb205a4ab9"
+      "hash": "6919463544b949b6"
     },
     {
       "file": "chunk-4-1.bin",
       "cx": 4,
       "cy": 1,
-      "hash": "a538ea3d086a2c7f"
+      "hash": "c7569982c62be13b"
     },
     {
       "file": "chunk-5-1.bin",
@@ -239,25 +239,25 @@
       "file": "chunk-6-1.bin",
       "cx": 6,
       "cy": 1,
-      "hash": "84357dfd53f110d6"
+      "hash": "d1f63a8fc89ce02b"
     },
     {
       "file": "chunk-7-1.bin",
       "cx": 7,
       "cy": 1,
-      "hash": "20e54a4e737e250a"
+      "hash": "4b5e758d23832801"
     },
     {
       "file": "chunk-8-1.bin",
       "cx": 8,
       "cy": 1,
-      "hash": "2e8cd74db1e47a69"
+      "hash": "4a293e2c995517fc"
     },
     {
       "file": "chunk-9-1.bin",
       "cx": 9,
       "cy": 1,
-      "hash": "c584eb0a1412cc13"
+      "hash": "9a2afa55a07e64fd"
     },
     {
       "file": "chunk-10-1.bin",
@@ -281,13 +281,13 @@
       "file": "chunk-1-2.bin",
       "cx": 1,
       "cy": 2,
-      "hash": "e1438288c28f1fbc"
+      "hash": "6b1ed8b28b3b1200"
     },
     {
       "file": "chunk-2-2.bin",
       "cx": 2,
       "cy": 2,
-      "hash": "00370b6e8da98f31"
+      "hash": "885a104cc2480b84"
     },
     {
       "file": "chunk-3-2.bin",
@@ -311,19 +311,19 @@
       "file": "chunk-6-2.bin",
       "cx": 6,
       "cy": 2,
-      "hash": "cd12310f28b65c97"
+      "hash": "9d8175b403d5434a"
     },
     {
       "file": "chunk-7-2.bin",
       "cx": 7,
       "cy": 2,
-      "hash": "e6f456df9544d90f"
+      "hash": "88c33d27b700e8c6"
     },
     {
       "file": "chunk-8-2.bin",
       "cx": 8,
       "cy": 2,
-      "hash": "9e93ccaded0f871c"
+      "hash": "5f911f1fe1f67683"
     },
     {
       "file": "chunk-9-2.bin",
@@ -335,7 +335,7 @@
       "file": "chunk-10-2.bin",
       "cx": 10,
       "cy": 2,
-      "hash": "ef993bfecf897cd6"
+      "hash": "e8ae5979b4f61270"
     },
     {
       "file": "chunk-11-2.bin",
@@ -353,19 +353,19 @@
       "file": "chunk-1-3.bin",
       "cx": 1,
       "cy": 3,
-      "hash": "65dbdaea7a7c3aa1"
+      "hash": "7134671380e2a4e1"
     },
     {
       "file": "chunk-2-3.bin",
       "cx": 2,
       "cy": 3,
-      "hash": "90ae6bb609cc5af2"
+      "hash": "bf2998f059b1ab1a"
     },
     {
       "file": "chunk-3-3.bin",
       "cx": 3,
       "cy": 3,
-      "hash": "24117959e517b37b"
+      "hash": "f004cbb774c89998"
     },
     {
       "file": "chunk-4-3.bin",
@@ -383,7 +383,7 @@
       "file": "chunk-6-3.bin",
       "cx": 6,
       "cy": 3,
-      "hash": "02da8105198939a0"
+      "hash": "16c7fe341ee8b5d4"
     },
     {
       "file": "chunk-7-3.bin",
@@ -395,19 +395,19 @@
       "file": "chunk-8-3.bin",
       "cx": 8,
       "cy": 3,
-      "hash": "f29a932fb9fc50de"
+      "hash": "905c3296a524961e"
     },
     {
       "file": "chunk-9-3.bin",
       "cx": 9,
       "cy": 3,
-      "hash": "2cddaf63d960759e"
+      "hash": "7444c2c0f3506e2f"
     },
     {
       "file": "chunk-10-3.bin",
       "cx": 10,
       "cy": 3,
-      "hash": "2642106dc501ac69"
+      "hash": "ac2b37b5000c84ee"
     },
     {
       "file": "chunk-11-3.bin",
@@ -431,19 +431,19 @@
       "file": "chunk-2-4.bin",
       "cx": 2,
       "cy": 4,
-      "hash": "7016e53f56d87623"
+      "hash": "ea81bc62c14b6ea6"
     },
     {
       "file": "chunk-3-4.bin",
       "cx": 3,
       "cy": 4,
-      "hash": "3ff4e56936e3f30c"
+      "hash": "f0858b9ee254a8d8"
     },
     {
       "file": "chunk-4-4.bin",
       "cx": 4,
       "cy": 4,
-      "hash": "3a56fbf54321fd92"
+      "hash": "2c7706b232daf1e6"
     },
     {
       "file": "chunk-5-4.bin",
@@ -461,31 +461,31 @@
       "file": "chunk-7-4.bin",
       "cx": 7,
       "cy": 4,
-      "hash": "e7a4e341b61ee27b"
+      "hash": "a3ac240ad5d1eec8"
     },
     {
       "file": "chunk-8-4.bin",
       "cx": 8,
       "cy": 4,
-      "hash": "17aedd758a1d0e15"
+      "hash": "7df42ae8d68bf3ad"
     },
     {
       "file": "chunk-9-4.bin",
       "cx": 9,
       "cy": 4,
-      "hash": "7385835c251d86c5"
+      "hash": "5c9416959e11ac7e"
     },
     {
       "file": "chunk-10-4.bin",
       "cx": 10,
       "cy": 4,
-      "hash": "f9cf098fd3761327"
+      "hash": "9d1a2bd40f9bd23e"
     },
     {
       "file": "chunk-11-4.bin",
       "cx": 11,
       "cy": 4,
-      "hash": "27b4cb6e37d54daa"
+      "hash": "3562d88110f50655"
     },
     {
       "file": "chunk-0-5.bin",
@@ -503,13 +503,13 @@
       "file": "chunk-2-5.bin",
       "cx": 2,
       "cy": 5,
-      "hash": "2d94a18d6f8c2031"
+      "hash": "f6aaf1179fdf146c"
     },
     {
       "file": "chunk-3-5.bin",
       "cx": 3,
       "cy": 5,
-      "hash": "64e31690745dac95"
+      "hash": "61545bb061bfecc2"
     },
     {
       "file": "chunk-4-5.bin",
@@ -521,37 +521,37 @@
       "file": "chunk-5-5.bin",
       "cx": 5,
       "cy": 5,
-      "hash": "48f24299fbe0026c"
+      "hash": "356db56258c10e9b"
     },
     {
       "file": "chunk-6-5.bin",
       "cx": 6,
       "cy": 5,
-      "hash": "f779f410d2539716"
+      "hash": "455cc60a82a1f6aa"
     },
     {
       "file": "chunk-7-5.bin",
       "cx": 7,
       "cy": 5,
-      "hash": "5950c2ef40a8e61b"
+      "hash": "04c396a04150388e"
     },
     {
       "file": "chunk-8-5.bin",
       "cx": 8,
       "cy": 5,
-      "hash": "5b8092f113c446c9"
+      "hash": "40ee059f9719c43b"
     },
     {
       "file": "chunk-9-5.bin",
       "cx": 9,
       "cy": 5,
-      "hash": "a773f343a2295d31"
+      "hash": "f254bf996ee7e236"
     },
     {
       "file": "chunk-10-5.bin",
       "cx": 10,
       "cy": 5,
-      "hash": "17feb9d2ba64b1a8"
+      "hash": "29237db9bed4b94d"
     },
     {
       "file": "chunk-11-5.bin",
@@ -569,55 +569,55 @@
       "file": "chunk-1-6.bin",
       "cx": 1,
       "cy": 6,
-      "hash": "d7624d30a06c54b6"
+      "hash": "f323bcad1adb06ca"
     },
     {
       "file": "chunk-2-6.bin",
       "cx": 2,
       "cy": 6,
-      "hash": "68a4d369d96790b7"
+      "hash": "c44f94e548d77c58"
     },
     {
       "file": "chunk-3-6.bin",
       "cx": 3,
       "cy": 6,
-      "hash": "27e7c8728aa42a1b"
+      "hash": "ec99be782d1700a6"
     },
     {
       "file": "chunk-4-6.bin",
       "cx": 4,
       "cy": 6,
-      "hash": "0dbe8133f2283353"
+      "hash": "b6431ee217c88d6d"
     },
     {
       "file": "chunk-5-6.bin",
       "cx": 5,
       "cy": 6,
-      "hash": "a891b9ab03738d85"
+      "hash": "969cc33f6e55dbd0"
     },
     {
       "file": "chunk-6-6.bin",
       "cx": 6,
       "cy": 6,
-      "hash": "a2c109b9f0665346"
+      "hash": "c4e67ca027acda20"
     },
     {
       "file": "chunk-7-6.bin",
       "cx": 7,
       "cy": 6,
-      "hash": "5ff6053bd4bb554d"
+      "hash": "677a4ef966a300d6"
     },
     {
       "file": "chunk-8-6.bin",
       "cx": 8,
       "cy": 6,
-      "hash": "deec40064729524b"
+      "hash": "4e04919b185bd153"
     },
     {
       "file": "chunk-9-6.bin",
       "cx": 9,
       "cy": 6,
-      "hash": "70d49180c4f50806"
+      "hash": "10530b5048fab147"
     },
     {
       "file": "chunk-10-6.bin",
@@ -641,19 +641,19 @@
       "file": "chunk-1-7.bin",
       "cx": 1,
       "cy": 7,
-      "hash": "1004946c7faf9249"
+      "hash": "776328cd311240df"
     },
     {
       "file": "chunk-2-7.bin",
       "cx": 2,
       "cy": 7,
-      "hash": "e6132effedf8fb50"
+      "hash": "1ffeb2e4d75c32bf"
     },
     {
       "file": "chunk-3-7.bin",
       "cx": 3,
       "cy": 7,
-      "hash": "64f7cf5931479258"
+      "hash": "14966b07c324e0c1"
     },
     {
       "file": "chunk-4-7.bin",
@@ -665,37 +665,37 @@
       "file": "chunk-5-7.bin",
       "cx": 5,
       "cy": 7,
-      "hash": "3ab5efb30cc8f4e6"
+      "hash": "d1077ccaf2278855"
     },
     {
       "file": "chunk-6-7.bin",
       "cx": 6,
       "cy": 7,
-      "hash": "7e93cfd4378a726d"
+      "hash": "4ea94ad0ac2e2ca8"
     },
     {
       "file": "chunk-7-7.bin",
       "cx": 7,
       "cy": 7,
-      "hash": "eafce8df580b8134"
+      "hash": "0a891cfd2b253fe3"
     },
     {
       "file": "chunk-8-7.bin",
       "cx": 8,
       "cy": 7,
-      "hash": "9d0c266542056d17"
+      "hash": "9093b6fa09d0a228"
     },
     {
       "file": "chunk-9-7.bin",
       "cx": 9,
       "cy": 7,
-      "hash": "cae0ac94ec18a201"
+      "hash": "520dc034ca1458f1"
     },
     {
       "file": "chunk-10-7.bin",
       "cx": 10,
       "cy": 7,
-      "hash": "d62cfd9d25fdaaf0"
+      "hash": "e42b95160bf66d60"
     },
     {
       "file": "chunk-11-7.bin",
@@ -713,7 +713,7 @@
       "file": "chunk-1-8.bin",
       "cx": 1,
       "cy": 8,
-      "hash": "4a408ebd618d1da6"
+      "hash": "12ffc28cb91a7b46"
     },
     {
       "file": "chunk-2-8.bin",
@@ -725,13 +725,13 @@
       "file": "chunk-3-8.bin",
       "cx": 3,
       "cy": 8,
-      "hash": "c5a287dcd0189e46"
+      "hash": "b5241e1214215f0d"
     },
     {
       "file": "chunk-4-8.bin",
       "cx": 4,
       "cy": 8,
-      "hash": "7125776a175a8213"
+      "hash": "4d6a733a0bd3cf46"
     },
     {
       "file": "chunk-5-8.bin",
@@ -743,7 +743,7 @@
       "file": "chunk-6-8.bin",
       "cx": 6,
       "cy": 8,
-      "hash": "1620b8ca9c4f0fc8"
+      "hash": "30e15ce2c1b0c614"
     },
     {
       "file": "chunk-7-8.bin",
@@ -755,13 +755,13 @@
       "file": "chunk-8-8.bin",
       "cx": 8,
       "cy": 8,
-      "hash": "b8810d456ee6e171"
+      "hash": "141590c27faf5b75"
     },
     {
       "file": "chunk-9-8.bin",
       "cx": 9,
       "cy": 8,
-      "hash": "118b6215522c5cc0"
+      "hash": "0beddab2b046a900"
     },
     {
       "file": "chunk-10-8.bin",
@@ -785,19 +785,19 @@
       "file": "chunk-1-9.bin",
       "cx": 1,
       "cy": 9,
-      "hash": "4ff14bd289945f9c"
+      "hash": "e75094cfc8b211f9"
     },
     {
       "file": "chunk-2-9.bin",
       "cx": 2,
       "cy": 9,
-      "hash": "8f8b6250eb67e344"
+      "hash": "e04fecc212260086"
     },
     {
       "file": "chunk-3-9.bin",
       "cx": 3,
       "cy": 9,
-      "hash": "81c1629272bd4005"
+      "hash": "aed001d3856f42fb"
     },
     {
       "file": "chunk-4-9.bin",
@@ -815,25 +815,25 @@
       "file": "chunk-6-9.bin",
       "cx": 6,
       "cy": 9,
-      "hash": "9ae3e46727d23687"
+      "hash": "a02805dc66a1ed9e"
     },
     {
       "file": "chunk-7-9.bin",
       "cx": 7,
       "cy": 9,
-      "hash": "33f76b3e2b658143"
+      "hash": "7350de26d1dc0865"
     },
     {
       "file": "chunk-8-9.bin",
       "cx": 8,
       "cy": 9,
-      "hash": "e52cb0fffe2eab93"
+      "hash": "4a76a2d1a60daef9"
     },
     {
       "file": "chunk-9-9.bin",
       "cx": 9,
       "cy": 9,
-      "hash": "b296811c7d157a05"
+      "hash": "9759880765c85328"
     },
     {
       "file": "chunk-10-9.bin",
@@ -869,7 +869,7 @@
       "file": "chunk-3-10.bin",
       "cx": 3,
       "cy": 10,
-      "hash": "fbd8092b79604113"
+      "hash": "d2cef472906b877f"
     },
     {
       "file": "chunk-4-10.bin",
@@ -881,7 +881,7 @@
       "file": "chunk-5-10.bin",
       "cx": 5,
       "cy": 10,
-      "hash": "b16e4dabe7356644"
+      "hash": "1e898fa6d0b43924"
     },
     {
       "file": "chunk-6-10.bin",
@@ -899,13 +899,13 @@
       "file": "chunk-8-10.bin",
       "cx": 8,
       "cy": 10,
-      "hash": "dfa224a1f831ec02"
+      "hash": "294715654dd79a4a"
     },
     {
       "file": "chunk-9-10.bin",
       "cx": 9,
       "cy": 10,
-      "hash": "342489e9cd7ace30"
+      "hash": "832ffaa98d14f7e1"
     },
     {
       "file": "chunk-10-10.bin",
@@ -1073,19 +1073,19 @@
       "file": "chunk-1-13.bin",
       "cx": 1,
       "cy": 13,
-      "hash": "ff0e361f5eedc1bf"
+      "hash": "5b1f52e9985a2d6f"
     },
     {
       "file": "chunk-2-13.bin",
       "cx": 2,
       "cy": 13,
-      "hash": "0b897db67d119ab0"
+      "hash": "687c2942c8ba89e9"
     },
     {
       "file": "chunk-3-13.bin",
       "cx": 3,
       "cy": 13,
-      "hash": "7dd7cfb61de72e92"
+      "hash": "4816279502300464"
     },
     {
       "file": "chunk-4-13.bin",
@@ -1103,7 +1103,7 @@
       "file": "chunk-6-13.bin",
       "cx": 6,
       "cy": 13,
-      "hash": "b20a36595d9d0fa5"
+      "hash": "c80182c50029fedb"
     },
     {
       "file": "chunk-7-13.bin",
@@ -1121,7 +1121,7 @@
       "file": "chunk-9-13.bin",
       "cx": 9,
       "cy": 13,
-      "hash": "f4840517babb702d"
+      "hash": "59ccd13e86fc2d12"
     },
     {
       "file": "chunk-10-13.bin",
@@ -1145,13 +1145,13 @@
       "file": "chunk-1-14.bin",
       "cx": 1,
       "cy": 14,
-      "hash": "46ed0f01cfe25873"
+      "hash": "23081ffda42c4b5d"
     },
     {
       "file": "chunk-2-14.bin",
       "cx": 2,
       "cy": 14,
-      "hash": "87fe8890cb52c7f1"
+      "hash": "de640c2fdc379f75"
     },
     {
       "file": "chunk-3-14.bin",
@@ -1193,7 +1193,7 @@
       "file": "chunk-9-14.bin",
       "cx": 9,
       "cy": 14,
-      "hash": "b18eb73342f44775"
+      "hash": "16be677022bcd8ba"
     },
     {
       "file": "chunk-10-14.bin",
@@ -1211,7 +1211,7 @@
       "file": "chunk-0-15.bin",
       "cx": 0,
       "cy": 15,
-      "hash": "4f14608285b1de2b"
+      "hash": "4ea6ee71bce87919"
     },
     {
       "file": "chunk-1-15.bin",
@@ -3177,25 +3177,35 @@
     }
   ],
   "grounds": {
-    "camp_pot": "327,246",
-    "creature.antlion": "203,41d;209,61d;37,84d;230,81d;79,158d;272,184d;111,232d;272,250d;33,302d;277,299d;298,320d",
-    "creature.cinder_vulture": "62,136d;35,204d;300,226d;33,254d;349,278d;345,305d",
-    "creature.dune_hopper": "62,33d;33,57d;56,61d;274,60d;203,80d;62,107d;234,110d;225,130d;279,136d;248,156d;107,175d;106,198d;302,202d;82,246d;106,250d;62,272d;86,297d;111,299d;207,294d;254,299d;283,321d;232,350d;285,346d",
-    "creature.fennec": "62,33n;233,40n;280,37n;56,61n;82,60n;209,61n;274,60n;50,83n;230,81n;62,107n;234,110n;84,135n;225,130n;246,128n;279,136n;106,158n;225,156n;248,156n;283,155n;272,184n;106,198n;302,202n;85,227n;274,228n;106,250n;272,250n;62,272n;86,279n;61,296n;111,299n;132,295n;207,294n;228,301n;254,299n;277,299n;283,321n;82,347n;207,350d;232,350n;250,343n;285,346n;299,350n",
-    "creature.glass_scorpion": "299,35d;299,35n;269,84n;348,79d;348,79n;303,113n;322,105d;322,105n;350,100n;305,180d;305,180n;320,178n;347,184d;347,184n",
-    "creature.horned_viper": "109,36d;109,36n;137,33n;153,37d;153,37n;185,36n;113,60d;113,60n;129,54n;148,60d;148,60n;109,86n;128,81d;128,81n;154,85n;174,85d;174,85n;172,113n",
+    "camp_pot": "75,439;327,246",
+    "creature.antlion": "203,41d;224,52d;271,183d;83,246d;275,297d",
+    "creature.cinder_vulture": "62,136d;300,226d;349,278d;345,305d",
+    "creature.dune_hopper": "62,33d;33,57d;82,60d;207,61d;55,88d;36,105d;234,110d;225,130d;279,136d;79,158d;225,156d;283,155d;298,206d;85,227d;106,250d;62,272d;33,302d;61,296d;111,299d;207,294d;300,298d;301,320d;232,350d;285,346d",
+    "creature.dust_clerk": "175,175d;210,172d;243,180d;243,207d;176,234d;207,238d",
+    "creature.fennec": "62,33n;233,40n;280,37n;33,57n;59,58n;82,60n;224,52n;37,87n;55,88n;232,83n;36,105n;62,105n;234,110n;84,135n;225,130n;246,128n;279,136n;79,158n;113,157n;225,156n;248,156n;283,155n;106,198n;274,209n;85,227n;271,225n;83,246n;106,250n;273,251n;62,272n;86,279n;33,302n;61,296n;92,291n;111,299n;132,295n;207,294n;228,301n;300,298n;278,326n;301,320n;82,347n;207,350d;232,350n;250,343n;285,346n;299,350n",
+    "creature.glass_scorpion": "269,84d;269,84n;348,79n;303,113d;303,113n;322,105n;350,100d;350,100n;350,181n",
+    "creature.horned_viper": "109,36d;109,36n;137,33n;153,37d;153,37n;185,36n;113,60d;113,60n;109,86n;128,81d;128,81n;154,85n;174,85d;174,85n;172,113n",
+    "creature.jar_lurker": "176,175n;211,172n;244,180n;244,207n;177,234n;208,238n",
     "creature.manyfold": "336,116",
-    "creature.mirrorfly": "328,33d;299,62d;320,60d;343,62d;269,84d;323,89d;303,113d;350,100d;324,133d;296,158d;320,155d;339,156d;320,178d",
-    "creature.moon_jackal": "33,36n;203,41n;33,57n;224,54n;37,84n;203,80n;38,105n;33,131n;79,158n;88,178n;107,175n;274,209n;38,229n;111,232n;82,246n;41,273n;33,302n;86,297n;300,298n;298,320n",
-    "creature.salt_golem": "33,131d;62,136n;35,156d;35,156n;59,158d;59,158n;88,178d;35,204n;38,229d;60,230d;60,230n;33,254n;62,254d;62,254n",
+    "creature.mirrorfly": "328,33d;299,62d;320,60d;343,62d;323,89d;348,79d;322,105d;324,133d;296,158d;322,155d;339,156d;308,177d;350,181d",
+    "creature.moon_jackal": "33,35n;203,41n;207,61n;203,80n;33,131n;271,183n;298,206n;33,254n;40,273n;275,297n",
+    "creature.salt_golem": "33,131d;62,136n;35,156d;35,156n;59,158d;59,158n;88,178d;88,178n;40,200d;40,200n;35,226d;35,226n;60,230d;60,230n;33,254d",
     "creature.saltback_camel": "155,350d;155,350n;207,350n",
-    "creature.sand_skink": "33,36d;233,40d;280,37d;82,60d;224,54d;50,83d;38,105d;84,135d;246,128d;106,158d;225,156d;283,155d;274,209d;85,227d;274,228d;41,273d;86,279d;61,296d;132,295d;228,301d;300,298d;82,347d;250,343d;299,350d",
+    "creature.sand_skink": "33,35d;233,40d;280,37d;59,58d;37,87d;203,80d;232,83d;62,105d;84,135d;246,128d;113,157d;248,156d;106,198d;274,209d;271,225d;273,251d;40,273d;86,279d;92,291d;132,295d;228,301d;278,326d;82,347d;250,343d;299,350d",
     "creature.stone_herald": "300,226n;322,283d;322,283n;349,278n;323,300d;323,300n;345,305n",
-    "creature.sunray_lizard": "137,33d;185,36d;129,54d;109,86d;154,85d;172,113d",
+    "creature.sunray_lizard": "137,33d;185,36d;109,86d;154,85d;172,113d",
+    "fixture.alchemy_table": "61,415",
+    "fixture.anvil": "37,415",
+    "fixture.great_hearth": "35,415",
+    "fixture.loom": "49,415",
+    "fixture.oven": "78,436",
+    "fixture.rune_stone": "26,429",
+    "fixture.tinker_bench": "55,415",
+    "fixture.workbench": "43,415",
     "node.cactus_fig": "87,56;100,51;184,53;213,50;267,48;118,85;183,69;214,86;68,123;110,101;186,105;70,151;184,142;281,141;83,171;271,171;70,202;283,215;72,235;268,230;79,261;103,280;180,270;251,269;69,293;153,293;203,307;275,312;123,332;232,329;302,331",
     "node.date_palm": "196,103;145,142;200,136;136,182;154,202;141,238;148,280;215,275;268,266;166,294;154,336;187,343;200,327;170,360;182,363",
     "node.fishing_salt_hole": "77,211;37,146;51,216;46,196;36,235;69,183;70,170",
-    "node.fishing_well": "182,338;118,276;214,116;135,336;216,336",
+    "node.fishing_well": "57,431;182,338;118,276;214,116;135,336;216,336",
     "node.ironpalm": "200,121;138,147;217,155;136,174;185,164;231,170;139,213;186,201;235,219;151,250;167,249;250,230;302,242;144,260;217,281;278,262;300,264;165,315;140,324;183,346;201,346",
     "node.lapis_vein": "117,53;149,55;167,53;71,89;109,82;148,82;184,84;100,118;133,110;183,120;338,200;345,251;341,265;327,313",
     "node.night_bloom": "345,48;283,76;333,75;266,104;346,108;331,150;197,170;328,178;198,218;197,232;298,246;298,276",

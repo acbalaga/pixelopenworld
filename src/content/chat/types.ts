@@ -65,6 +65,8 @@ export const TRIGGERS = [
   'state.mire',
   /** Frostspine (POW-M9-05 part B): the same. */
   'state.frost',
+  /** The Glass Desert (POW-M9-07 part B): the same. */
+  'state.sand',
   'state.answer',
   /** A generic nod to a public deed of the player. */
   'playerDeed',

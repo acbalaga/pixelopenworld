@@ -2,7 +2,7 @@ import { currentRegion } from './region';
 import { FARMING as F } from '../content/balance/farming';
 import { HOUSING as H } from '../content/balance/housing';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
-import { HOUSES } from '../content/world/interiors';
+import { HOUSES, MIRAGE_WAGON } from '../content/world/interiors';
 import { roomAt } from '../content/world/rooms';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -19,8 +19,20 @@ import type { SimState } from './state';
 /** A kitchen garden is leased for as long as the house is the player's. */
 export const FOREVER = Number.MAX_SAFE_INTEGER;
 
-/** The interior id of house plot `plot` (1 or 2). */
-export const houseRoom = (plot: number): string => HOUSES[plot - 1]?.id ?? '';
+/**
+ * The wagon in the caravan (POW-M9-07 part B) is sold like a third plot, beside a house and not in its
+ * place. It is owned once its room is in the save, so the save needs no field for it.
+ */
+export const WAGON_PLOT = HOUSES.length + 1;
+const SOLD = [...HOUSES, MIRAGE_WAGON];
+export const ownsWagon = (state: SimState): boolean =>
+  state.home.rooms[MIRAGE_WAGON.id] !== undefined;
+/** What a plot costs, and the Renown it asks and where. */
+export const offerOf = (plot: number): { price: number; renown: number; region: string } =>
+  plot === WAGON_PLOT ? H.wagon : H;
+
+/** The interior id of house plot `plot` (1 or 2), or of the wagon. */
+export const houseRoom = (plot: number): string => SOLD[plot - 1]?.id ?? '';
 
 /** The house plot the player owns (1 or 2), or 0. */
 export const ownedHouse = (state: SimState): number => state.home.house;
@@ -35,12 +47,15 @@ export const isOwnHouse = (state: SimState, room: string | undefined): boolean =
 
 /** Why `who` cannot buy house `plot` now, or null. */
 export function whyNotHouse(state: SimState, who: EntityId, plot: number): string | null {
-  if (!HOUSES[plot - 1]) return 'no such house';
-  if (state.home.house > 0) return state.home.house === plot ? 'yours' : 'one house';
+  if (!SOLD[plot - 1]) return 'no such house';
+  if (plot === WAGON_PLOT) {
+    if (ownsWagon(state)) return 'your wagon';
+  } else if (state.home.house > 0) return state.home.house === plot ? 'yours' : 'one house';
   const a = getComp(state.entities, who, 'avatar');
   if (!a) return 'no such house';
-  if (renownIn(state, who, H.region) < H.renown) return 'renown';
-  if (a.coin < H.price) return 'coin';
+  const o = offerOf(plot);
+  if (renownIn(state, who, o.region) < o.renown) return plot === WAGON_PLOT ? 'stranger' : 'renown';
+  if (a.coin < o.price) return 'coin';
   return null;
 }
 
@@ -51,10 +66,10 @@ export function buyHouse(state: SimState, who: EntityId, plot: number): boolean 
     emit(state.events, { type: 'houseDenied', id: who, reason: why });
     return false;
   }
-  spendCoin(state, who, H.price, 'house');
-  state.home.house = plot;
+  spendCoin(state, who, offerOf(plot).price, 'house');
   state.home.rooms[houseRoom(plot)] ??= [];
-  for (let k = 0; k < F.garden.perHouse; k++) {
+  if (plot !== WAGON_PLOT) state.home.house = plot;
+  for (let k = 0; plot !== WAGON_PLOT && k < F.garden.perHouse; k++) {
     const p = state.farm.plots[gardenPlot(plot, k)];
     if (p) p.paidUntil = FOREVER;
   }
@@ -67,13 +82,13 @@ export function buyHouse(state: SimState, who: EntityId, plot: number): boolean 
  * door of the player's own house, any door that is not a house door, and every way out.
  */
 export function houseDoorOpen(state: SimState, kind: string): boolean {
-  const k = HOUSES.findIndex((h) => h.kinds.out === kind);
-  return k < 0 || state.home.house === k + 1;
+  const plot = housePlotOfDoor(kind);
+  return plot === 0 || (plot === WAGON_PLOT ? ownsWagon(state) : state.home.house === plot);
 }
 
 /** The house plot whose outer door is `kind`, or 0. */
 export const housePlotOfDoor = (kind: string): number =>
-  HOUSES.findIndex((h) => h.kinds.out === kind) + 1;
+  SOLD.findIndex((h) => h.kinds.out === kind) + 1;
 
 /** The door of the inn room: the stair house east of the inn. */
 export const INN_STAIRS = 'fixture.innroom_stairs';
@@ -111,7 +126,7 @@ function roomIdOf(state: SimState, id: EntityId): string | undefined {
 
 /**
  * How many percent longer a night's Rested lasts in bed `bed`: the bed's own bonus, plus the own
- * bed bonus if it stands in the player's house, plus the cozy bonus if a fireplace stands in the
+ * bed bonus if it stands in the player's house or wagon, plus the cozy bonus if a fireplace stands in the
  * same room. Only the player's own house counts, so a bed at the inn gives exactly what it did.
  */
 export function restedBonusPct(state: SimState, bed: EntityId): number {
@@ -119,7 +134,9 @@ export function restedBonusPct(state: SimState, bed: EntityId): number {
   if (!piece || !PIECE_BY_ID[piece]) return 0;
   const roomId = roomIdOf(state, bed);
   const own =
-    state.home.house > 0 && roomId !== undefined && roomId === HOUSES[state.home.house - 1]?.roomId;
+    roomId !== undefined &&
+    ((state.home.house > 0 && roomId === HOUSES[state.home.house - 1]?.roomId) ||
+      (ownsWagon(state) && roomId === MIRAGE_WAGON.roomId));
   if (!own) return 0;
   let pct = H.ownBedRestedPct + (H.bedRestedPct[piece as keyof typeof H.bedRestedPct] ?? 0);
   for (const id of query(state.entities, 'fixture', 'pos'))

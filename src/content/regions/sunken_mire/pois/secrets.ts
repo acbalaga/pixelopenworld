@@ -1,6 +1,6 @@
 import { SM_YARD_AT } from '../../../pois/sunkenMireSecrets';
 import type { SecretDef } from '../../../pois/types';
-import { SM_YARD } from '../../../world/stamps/sunkenMirePois';
+import { SM_YARD } from '../../../pois/yards';
 
 /**
  * Sunken Mire's secrets in the open (POW-M9-03 part B, regions/05-sunken-mire section 13). Each is a

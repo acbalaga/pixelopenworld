@@ -39,4 +39,4 @@ export interface PersonDef {
 }
 
 /** Weather that keeps people who work outdoors under a roof. */
-export const FOUL: readonly Weather[] = ['rain', 'storm', 'snow', 'fog', 'blizzard'];
+export const FOUL: readonly Weather[] = ['rain', 'storm', 'snow', 'fog', 'blizzard', 'sandstorm'];

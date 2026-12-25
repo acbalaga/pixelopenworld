@@ -1,4 +1,4 @@
-import { HOUSES } from '../../src/content/world/interiors';
+import { HOUSES, MIRAGE_WAGON } from '../../src/content/world/interiors';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
 import { DESERT } from '../../src/content/balance/desert';
 import { campGateKind, campOn } from '../../src/content/world/camps';
@@ -154,6 +154,7 @@ export class DoorWalker {
     }
     const house = HOUSES.findIndex((h) => h.kinds.out === w.kind);
     if (house >= 0) this.s.home.house = house + 1;
+    if (w.kind === MIRAGE_WAGON.kinds.out) this.s.home.rooms[MIRAGE_WAGON.id] = [];
   }
 
   /** One tick with the stick held in `dir`, or let go. */

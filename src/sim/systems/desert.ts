@@ -4,6 +4,7 @@ import { FIXTURES } from '../../content/world/fixtures';
 import { sandstormStart } from '../../content/world/weather';
 import { inDesert } from '../desert';
 import { isPresent } from '../fixturePresent';
+import { countItem } from '../items';
 import { getComp, query } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { px } from '../kernel/fixed';
@@ -57,12 +58,25 @@ function storm(state: SimState): void {
   if (state.region === undefined) return;
   if (!state.weatherOverride) {
     const start = sandstormStart(state.region, state.seed, dayIndex(state.worldTick));
+    const today = dayIndex(state.worldTick) === dayIndex(state.worldTick - 1);
+    const early = start === null ? -1 : start - DESERT.storm.charmMinutes;
+    if (
+      early >= 0 &&
+      today &&
+      minuteOfDay(state.worldTick) >= early &&
+      minuteOfDay(state.worldTick - 1) < early
+    )
+      for (const who of query(state.entities, 'avatar', 'inventory')) {
+        const inv = getComp(state.entities, who, 'inventory');
+        if (inv && countItem(inv, 'item.camel_bell') > 0)
+          emit(state.events, { type: 'charmBell', who, of: 'sandstorm' });
+      }
     const at = start === null ? -1 : start - DESERT.storm.warnMinutes;
     if (
       at >= 0 &&
       minuteOfDay(state.worldTick) >= at &&
       minuteOfDay(state.worldTick - 1) < at &&
-      dayIndex(state.worldTick) === dayIndex(state.worldTick - 1)
+      today
     )
       emit(state.events, { type: 'stormWarning' });
   }

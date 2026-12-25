@@ -101,7 +101,7 @@ function boardGoal(board: string, ctx: MapContext): Found | null {
   const town = REQUEST_BOARD_PLACES[board];
   if (!town) return null;
   if (town.region !== ctx.region) return { region: regionName(town.region) };
-  const p = MAP_PLACES[town.region]?.find((x) => x.id === town.place);
+  const p = 'at' in town ? town.at : MAP_PLACES[town.region]?.find((x) => x.id === town.place);
   return at(p ? { placeId: board, name: T[`${board}.name`] ?? board, x: p.x, y: p.y } : null);
 }
 

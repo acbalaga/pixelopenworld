@@ -10,7 +10,7 @@ import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGIONS } from '../../src/content/world/regions';
 import { FROSTSPINE } from '../../src/content/world/regions/frostspine/spec';
 import { STAMPS } from '../../src/content/world/stamps';
-import { FS_CARVER_YARD, FS_ICE_ROOM } from '../../src/content/world/stamps/frostspinePois';
+import { FS_CARVER_YARD, FS_ICE_ROOM } from '../../src/content/pois/yards';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { validateRegion } from '../../tools/bake-world/validateRegion';

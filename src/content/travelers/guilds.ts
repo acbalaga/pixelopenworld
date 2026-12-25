@@ -35,7 +35,8 @@ export const GUILDS: readonly GuildDef[] = [
     culture: 'Cartographers. Map percent, corrections.',
     tone: 'formal, precise',
     home: 7,
-    hall: null,
+    // The hall in the north west canyons (POW-M9-07 part B).
+    hall: 'map_hall.hall',
     joinsBy: 'Cartography 20 or a member friend',
     voices: ['formal', 'nerdy'],
   },

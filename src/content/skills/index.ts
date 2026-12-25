@@ -2,6 +2,7 @@ import { FARMING } from '../balance/farming';
 import { HUSBANDRY } from '../balance/husbandry';
 import { TAMING } from '../balance/taming';
 import { authoredTrialDefs } from './dawnmeadowTrials';
+import { glassDesertTrialDefs } from './glassDesertTrials';
 import { frostspineTrialDefs } from './frostspineTrials';
 import { ironvaleTrialDefs } from './ironvaleTrials';
 import { saltreachTrialDefs } from './saltreachTrials';
@@ -388,6 +389,8 @@ Object.assign(TRIALS, ironvaleTrialDefs());
 Object.assign(TRIALS, sunkenMireTrialDefs());
 // Frostspine's (POW-M9-05 part B).
 Object.assign(TRIALS, frostspineTrialDefs());
+// The Glass Desert's (POW-M9-07 part B).
+Object.assign(TRIALS, glassDesertTrialDefs());
 
 /** Adds or replaces a skill. For content that loads later, and for tests. */
 export function registerSkill(def: SkillDef): void {

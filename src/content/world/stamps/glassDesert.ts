@@ -360,6 +360,10 @@ function ruin(id: string, w: number, h: number, seed: number): StampV2 {
     const y = 4 + (k(i, 41) % (h - 9));
     if (!b.get(x, y).object) b.object(x, y, i & 1 ? 'tile.jar_fallen' : 'tile.old_jars');
   }
+  // The city is all walls and paving, where no zone spawner finds room: a clerk by day, and what is in
+  // the jars by night (POW-M9-07 part B).
+  const [mx, my] = [w >> 1, h >> 1];
+  b.place('spawner.zc_d_dust_clerk', mx, my).place('spawner.zc_n_jar_lurker', mx + 1, my);
   return b.toStamp(id);
 }
 

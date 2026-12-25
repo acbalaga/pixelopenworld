@@ -7,7 +7,7 @@ import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { HOMESTEAD, HOUSING, type HomeKind } from '../../content/balance/housing';
 import { footprint, totalCoin } from '../../sim/homestead';
-import { HOUSES } from '../../content/world/interiors';
+import { HOUSES, MIRAGE_WAGON } from '../../content/world/interiors';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { ARROW_TIERS } from '../../content/items/ammo';
@@ -126,8 +126,11 @@ export function ledgerRules(v: View): Reason[] {
   // has a furnished room. Its kitchen garden is leased for good, and nothing else is.
   const house = v.sim.home.house;
   const housePaid = ledger.coinSpent.house ?? 0;
-  if (house < 0 || house > HOUSES.length || housePaid !== (house > 0 ? HOUSING.price : 0))
-    fail('HOUSE_UNPAID', `house ${house}, ${housePaid} coin paid`);
+  // The wagon in the caravan is a home beside it, owned once its room is there (POW-M9-07 part B).
+  const wagon = v.sim.home.rooms[MIRAGE_WAGON.id] !== undefined;
+  const due = (house > 0 ? HOUSING.price : 0) + (wagon ? HOUSING.wagon.price : 0);
+  if (house < 0 || house > HOUSES.length || housePaid !== due)
+    fail('HOUSE_UNPAID', `house ${house}, wagon ${wagon}, ${housePaid} coin paid`);
   HOUSES.forEach((h, k) => {
     if (k + 1 !== house && (v.sim.home.rooms[h.id]?.length ?? 0) > 0)
       fail('HOUSE_UNPAID', `${h.id} is furnished and not owned`);

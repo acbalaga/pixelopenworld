@@ -22,5 +22,9 @@
   "frostspine": {
     "minutes": 1177,
     "enforceBudget": false
+  },
+  "glass_desert": {
+    "minutes": 1203,
+    "enforceBudget": false
   }
 }

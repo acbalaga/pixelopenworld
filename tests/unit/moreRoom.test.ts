@@ -44,7 +44,8 @@ describe('more room at home', () => {
   });
 
   it('keeps valid every spot a piece could take at the old size, at the same tile', () => {
-    for (const r of INTERIORS) {
+    // The wagon came later, at the size it is (POW-M9-07 part B).
+    for (const r of INTERIORS.filter((x) => x.id in OLD)) {
       const old = OLD[r.id]!;
       const before: Interior = { ...r, w: old.w, h: old.h };
       let checked = 0;

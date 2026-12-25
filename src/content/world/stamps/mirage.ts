@@ -224,7 +224,17 @@ function mirage(): StampV2 {
     b.object(x + 3, y, ['tile.water_jars', 'tile.lamp_row', 'tile.half_wheel'][i % 3]!);
   });
   [71, 79].forEach((x, i) => {
-    wagon(b, 'home', x, 75);
+    if (i > 0) wagon(b, 'home', x, 75);
+    // The first can be bought (POW-M9-07 part B): its middle is a way in, and a fixture draws it.
+    else
+      for (const [dx, dy] of [
+        [-1, 0],
+        [1, 0],
+        [-1, -1],
+        [0, -1],
+        [1, -1],
+      ] as const)
+        b.object(x + dx, 75 + dy, 'tile.gd_solid');
     part(`wagon_plot_${i + 1}`, 'home', x - 1, 74, 3, 2);
     b.object(x - 3, 75, 'tile.sign_post');
   });

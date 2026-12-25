@@ -434,7 +434,7 @@ export function validateCommand(raw: unknown): Validated {
       };
     }
     case 'buyHouse':
-      if (r.plot !== 1 && r.plot !== 2) return { ok: false, reason: 'bad house' };
+      if (r.plot !== 1 && r.plot !== 2 && r.plot !== 3) return { ok: false, reason: 'bad house' };
       return { ok: true, command: { type: 'buyHouse', plot: r.plot } };
     case 'reel':
       if (typeof r.on !== 'boolean') return { ok: false, reason: 'bad reel' };

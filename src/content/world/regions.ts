@@ -8,6 +8,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
 import { WW_SECRET_FIXTURES } from '../pois/whisperwoodSecrets';
@@ -357,8 +358,12 @@ export const REGIONS: readonly RegionDef[] = [
           ),
         ],
       ],
-      // The hatches the sand covers and uncovers.
-      chests: SAND_HATCHES.map((h) => `fixture.gd_hatch_${h.id}`),
+      chests: [
+        // The hatches the sand covers and uncovers.
+        ...SAND_HATCHES.map((h) => `fixture.gd_hatch_${h.id}`),
+        // The secrets in the open (POW-M9-07 part B).
+        ...GD_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+      ],
     },
   },
 ];

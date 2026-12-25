@@ -1,3 +1,4 @@
+import { SM_YARD } from '../../pois/yards';
 import type { StampV2 } from '../../../sim/world/stamp';
 import { Terrain } from '../tileset';
 import { StampBuilder } from './builder';
@@ -217,7 +218,6 @@ function sealedShaft(): StampV2 {
 }
 
 /** The counting floor's yard: a ring of dressed stone with one gap in its south wall. */
-export const SM_YARD = { w: 7, h: 5, gap: { x: 3, y: 4 }, chest: { x: 3, y: 2 } } as const;
 function yard(): StampV2 {
   const b = new StampBuilder(SM_YARD.w, SM_YARD.h, Terrain.Slate);
   for (let x = 0; x < SM_YARD.w; x++) {

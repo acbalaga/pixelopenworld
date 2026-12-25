@@ -1,4 +1,5 @@
 import { findShop, shopTable } from '../content/registry';
+import type { ShopDef } from '../content/dialogue/types';
 import { T75 } from '../content/balance/techniques75';
 import { mastered } from './combat/knowledge';
 import { friendPrice, heartsOf, takeFreeMend } from './friendship';
@@ -25,15 +26,20 @@ import { earnCoin, madeItems, soldItems, spendCoin, type CoinSink } from './ledg
 import { lotAsk, lotOpen, lotPieces, type LotLine } from './lot';
 import { giveAmmo, noteBow, roomFor } from './quiver';
 import { noteBuyback, noteSale } from './renown';
+import { campOn } from '../content/world/camps';
 import { dayIndex } from './time';
 import { activeMods, applyMods, modPct } from './mods';
 import type { Haggle, Npc, SimState } from './state';
+
+/** Whether a shop has this line on `day`: some of the trading wagon's goods come from one well. */
+export const soldHere = (line: ShopDef['stock'][number], day: number): boolean =>
+  line.well === undefined || campOn(day).id === line.well;
 
 /** A shopkeeper's starting state: a full shelf and their opening purse. Non shopkeepers hold nothing. */
 export function newNpc(id: string, day = 0): Npc {
   const shop = Object.values(shopTable()).find((x) => x.npc === id);
   const stock: Record<string, number> = {};
-  for (const s of shop?.stock ?? []) stock[s.item] = s.max;
+  for (const s of shop?.stock ?? []) stock[s.item] = soldHere(s, day) ? s.max : 0;
   return { id, purse: shop?.purse.start ?? 0, stock, day, locked: [], buyback: [] };
 }
 
@@ -634,7 +640,7 @@ export function tradeSystem(state: SimState): void {
     if (regen && n.purse < shop.purse.start) n.purse = Math.min(shop.purse.start, n.purse + step);
     if (day > n.day) {
       n.day = day;
-      for (const s of shop.stock) n.stock[s.item] = s.max;
+      for (const s of shop.stock) n.stock[s.item] = soldHere(s, day) ? s.max : 0;
       n.locked = [];
       n.buyback = [];
     }

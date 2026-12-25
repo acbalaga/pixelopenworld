@@ -2996,7 +2996,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'potHarvested' && e.who === who)
                 notices.toast(FURNITURE_STRINGS.piece.potHarvested, 'pot.harvested');
               else if (e.type === 'houseBought' && e.id === who)
-                notices.toast(FURNITURE_STRINGS.house.bought, 'house.bought');
+                notices.toast(
+                  e.plot > 2
+                    ? FURNITURE_STRINGS.house.wagon.bought
+                    : FURNITURE_STRINGS.house.bought,
+                  'house.bought',
+                );
               else if (e.type === 'farmRefused') {
                 const t = FARM_STRINGS.refused[e.why];
                 if (t) notices.toast(t);
@@ -3108,7 +3113,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   'frost.run',
                 );
               else if (e.type === 'blizzardBell') frostLine(FROST_STRINGS.bell);
-              else if (e.type === 'charmBell' && e.who === who) frostLine(FROST_STRINGS.charm);
+              else if (e.type === 'charmBell' && e.who === who)
+                frostLine(e.of === 'sandstorm' ? DESERT_STRINGS.charm : FROST_STRINGS.charm);
               // Its dungeons (POW-M9-05 part A): the roof, the flame, the bosses' turns, and the watch.
               else if (e.type === 'roofFell') {
                 brews.push({

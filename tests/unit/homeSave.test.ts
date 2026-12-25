@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { HOUSING } from '../../src/content/balance/housing';
 import { INN_ROOM } from '../../src/content/world/interiors';
 import { JsonCodec } from '../../src/save/codec';
 import { validateSave } from '../../src/save/integrity';
@@ -53,6 +54,20 @@ describe('Room integrity (M6-07)', () => {
       addItem(s.entities.comps.inventory[me]!, 'item.furn_straw_bed', 1);
     });
     expect(codes(p)).toEqual([]);
+  });
+
+  it('a wagon in the caravan is owned only if it was paid for (POW-M9-07 part B)', () => {
+    const { price } = HOUSING.wagon;
+    const bought = tamper(honest(), (s, me) => {
+      earnCoin(s, me, price, 'seed');
+      spendCoin(s, me, price, 'house');
+      s.home.rooms['interior.mirage_wagon'] = [];
+    });
+    expect(codes(bought)).not.toContain('HOUSE_UNPAID');
+    const taken = tamper(honest(), (s) => {
+      s.home.rooms['interior.mirage_wagon'] = [];
+    });
+    expect(codes(taken)).toContain('HOUSE_UNPAID');
   });
 
   it('a piece edited into a room, or the bag, is caught', () => {

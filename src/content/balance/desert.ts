@@ -20,6 +20,7 @@ export const DESERT = {
     /** Points a second each worn piece keeps off by day. The silk set or a shade cloak covers the dunes. */
     worn: {
       'item.cloak_shade': 9,
+      'item.paper_parasol': 2,
       'item.hood_sunweave': 3,
       'item.robe_sunweave': 5,
       'item.skirt_sunweave': 3,
@@ -52,6 +53,8 @@ export const DESERT = {
     minutes: 4,
     /** The wall of dust shows on the horizon this long before it. */
     warnMinutes: 2,
+    /** The camel bell, in the bag, rings this long before it. */
+    charmMinutes: 6,
     /** Sub-pixels a tick it moves whoever is out in it: about a sixth of a walk, to the west. */
     push: 100,
   },
