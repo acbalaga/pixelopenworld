@@ -924,9 +924,8 @@ export interface SimState {
   tied?: (readonly { x: number; y: number }[])[] | undefined;
   haul?: { who: number; at: number; dir?: readonly [number, number] } | undefined;
   snuffed?: number;
-  /** The Long Rope's rest, and the day one of Forty Keys last fitted something. */
+  /** The Long Rope's rest. */
   lineRest?: number;
-  keyDay?: number;
   /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */
   drift?: import('./stones').DriftRide | undefined;
   bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;

@@ -20,7 +20,7 @@ export const UNDERCROFT = {
   /** How fast one of them goes from a lamp lit on it, sub-pixels a tick. */
   flight: 320,
   /** Old Lanternjaw's light, percent of a walk: it can be walked against. */
-  drawPct: 55,
+  drawPct: 40,
   /** The Long Rope: how far it is thrown, px, its rest, in ticks, and the widest thing it will pull. */
   line: { px: 96, rest: 30 * 3, bodyW: 14 },
   /** A Snuffer's touch: ticks a hand light stays out. */

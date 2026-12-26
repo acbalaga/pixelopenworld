@@ -35,23 +35,15 @@ function depthOf(id: string): Depth | undefined {
   const out: Depth = { lamps: [], ways: [] };
   for (const r of d.spec.rooms) {
     const keys = { ...d.spec.keys, ...r.keys };
-    r.map?.forEach((row, y) =>
-      [...row].forEach((c, x) => {
-        const def = FIXTURES[keys[c] ?? ''];
-        if (def?.ring && def.setsFlag)
-          out.lamps.push({ ...d.regionTile(r.id, { x, y }), flag: def.setsFlag });
-      }),
-    );
-    for (const o of r.objects ?? []) {
-      const to = FIXTURES[o.kind]?.cross?.region;
-      const name = INDEX_REGIONS.find((q) => q.id === to)?.name;
-      if (name)
-        out.ways.push({
-          ...d.regionTile(r.id, o),
-          kind: 'ladder',
-          text: fill(S.stairUp, { region: name }),
-        });
-    }
+    const put = (kind: string, tile: Spot): void => {
+      const def = FIXTURES[kind];
+      const at = d.regionTile(r.id, tile);
+      if (def?.ring && def.setsFlag) out.lamps.push({ ...at, flag: def.setsFlag });
+      const name = INDEX_REGIONS.find((q) => q.id === def?.cross?.region)?.name;
+      if (name) out.ways.push({ ...at, kind: 'ladder', text: fill(S.stairUp, { region: name }) });
+    };
+    r.map?.forEach((row, y) => [...row].forEach((c, x) => put(keys[c] ?? '', { x, y })));
+    for (const o of r.objects ?? []) put(o.kind, o);
   }
   const next = all[n + 1]?.spec.mouth.at;
   if (next) out.ways.push({ ...next, kind: 'ladder', text: S.stairDown });

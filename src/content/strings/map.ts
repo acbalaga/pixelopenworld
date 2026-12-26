@@ -38,8 +38,6 @@ export const MAP_STRINGS = {
   } as Readonly<Record<string, string>>,
   shaftHall: 'The shaft hall',
   lampsLit: '{n} of {of} lamps lit',
-  lampLit: 'A lamp that is lit',
-  lampOut: 'A lamp that is out',
   stairUp: 'The stair up to {region}',
   stairDown: 'The stair down',
   lift: 'The lift to the shaft hall',

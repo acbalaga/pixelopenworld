@@ -80,12 +80,16 @@ export function brightSpots(state: SimState): Vec[] {
 export const rootshod = (state: SimState, who: EntityId): boolean =>
   getComp(state.entities, who, 'inventory')?.equipment.legs?.item === 'item.rootwalkers';
 
+/** The day one of Forty Keys last fitted something. One flag, so a save remembers it and there is only ever one. */
+const KEYED = 'uc.keyed.';
+
 /** Whether Forty Keys has a key left for today, and it is for `who` to turn. */
 export function keyFits(state: SimState, who: EntityId): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   if (!inv?.slots.some((s) => s?.item === 'item.forty_keys')) return false;
-  const today = dayIndex(state.worldTick);
-  if (state.keyDay === today) return false;
-  state.keyDay = today;
+  const j = getComp(state.entities, who, 'journal');
+  const today = `${KEYED}${dayIndex(state.worldTick)}`;
+  if (!j || j.flags.includes(today)) return false;
+  j.flags = [...j.flags.filter((f) => !f.startsWith(KEYED)), today];
   return true;
 }
