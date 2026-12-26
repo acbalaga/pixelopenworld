@@ -111,6 +111,11 @@ export class Atlas {
     return h;
   }
 
+  /** Whether a sprite has a frame of this name. */
+  has(spriteId: string, frame: string): boolean {
+    return this.frameIndex.has(`${spriteId}#${frame}`);
+  }
+
   /** The first frame of a sprite, for a still picture of it. */
   firstFrame(spriteId: string): number {
     const h = this.first.get(spriteId);

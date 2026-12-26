@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { SPRITES } from '../../src/content/sprites';
-import { fixtureFrame } from '../../src/render/fixtureFrame';
+import { OPENING_FRAMES, fixtureFrame, openingFrame } from '../../src/render/fixtureFrame';
 
 // A fixture asks the atlas for a frame by its type. A frame the sprite does not have throws inside
 // the render loop and the game stops drawing (a vent on the plate sprite did exactly that).
@@ -23,5 +23,26 @@ describe('fixture sprite frames', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  // The sand hatches of the Glass Desert and the doors of the Crown are drawn shut and open, with
+  // nothing between. Opening one asked for `opening_0` and stopped the game.
+  it('every door, gate and chest can be drawn at each step of its opening', () => {
+    const missing: string[] = [];
+    let plain = 0;
+    for (const [kind, def] of Object.entries(FIXTURES)) {
+      if (!def.sprite || (def.type !== 'door' && def.type !== 'gate' && def.type !== 'chest'))
+        continue;
+      const frames = sheet.get(def.sprite)!;
+      for (let k = 0; k <= OPENING_FRAMES[def.type]; k++) {
+        const f = openingFrame(def.type, k, (name) => frames.has(name));
+        if (f !== null && !frames.has(f)) missing.push(`${kind}: ${def.sprite}#${f}`);
+        if (k === 0 && f === null) plain++;
+      }
+    }
+    expect(missing).toEqual([]);
+    expect(plain).toBeGreaterThan(0);
+    expect(openingFrame('gate', 1, () => true)).toBe('opening_1');
+    expect(openingFrame('gate', 3, () => true)).toBeNull();
   });
 });

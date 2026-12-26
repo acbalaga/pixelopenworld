@@ -20,6 +20,8 @@ import { setGate, signGates } from './desertRooms';
 import { leaving } from './dungeon';
 
 const TILE = 16 * SUBPX;
+/** Tiles from which a counting door is heard. */
+const HEARD = 16;
 
 /** True for an avatar on their feet and up. */
 const walkers = (state: SimState): EntityId[] =>
@@ -99,12 +101,19 @@ export function crownRoomsSystem(state: SimState): void {
     }
     if (def.empty !== undefined) {
       const item = def.empty;
+      const gate = feetTile(getComp(state.entities, id, 'pos')!);
+      const who = walkers(state);
       setGate(
         state,
         id,
-        !walkers(state).some((a) => {
+        !who.some((a) => {
           const inv = getComp(state.entities, a, 'inventory');
           return inv !== undefined && countItem(inv, item) > 0;
+        }),
+        // Nobody is told of a door that swings open in a dungeon they are not in.
+        !who.some((a) => {
+          const t = feetTile(getComp(state.entities, a, 'pos')!);
+          return Math.max(Math.abs(t.x - gate.x), Math.abs(t.y - gate.y)) < HEARD;
         }),
       );
     }

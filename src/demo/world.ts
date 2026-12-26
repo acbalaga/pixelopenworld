@@ -9,7 +9,7 @@ import { findCreature, findNpc, npcTable } from '../content/registry';
 //            Dev regions start with `dev_`.
 //   ?foes=N  number of practice creatures (default 3)
 //   ?at=x,y  start at a world tile (for screenshots)
-import { fixtureFrame } from '../render/fixtureFrame';
+import { fixtureFrame, openingFrame } from '../render/fixtureFrame';
 import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
 import region2Url from '../../baked/atlas-region-2.png?url';
@@ -1341,7 +1341,6 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   canvas.addEventListener('pointercancel', (e) => setPtr(e, false));
   const openedAt = new Map<number, number>();
   const OPENING_STEP_MS = 90;
-  const OPENING_FRAMES = { door: 4, gate: 3, chest: 1 } as const;
   /**
    * A plot of the reeve's field (M6-02), from its top left px: tilled earth (darker when watered),
    * one plant on each of its six tiles at the crop's stage, or the giant over its square of four,
@@ -1595,9 +1594,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         // just shows open.
         const since = f.open ? openedAt.get(id) : undefined;
         if (since !== undefined) {
-          const steps = OPENING_FRAMES[def.type];
           const k = Math.floor((now - since) / OPENING_STEP_MS);
-          if (k < steps) frame = `opening_${k}`;
+          const sprite = def.sprite;
+          const step = openingFrame(def.type, k, (name) => atlas.has(sprite, name));
+          if (step) frame = step;
           else openedAt.delete(id);
         }
       }

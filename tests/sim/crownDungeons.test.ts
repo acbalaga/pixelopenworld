@@ -308,6 +308,14 @@ describe('small rooms with a rule of their own', () => {
     b.wait(2);
     expect(countItem(comp(b, b.me, 'inventory'), 'item.mint_bar')).toBe(1);
     expect(b.isOpen('cm12_counting_door')).toBe(false);
+    // Somebody a dungeon away hears nothing of it.
+    const door = one(b, 'cm12_counting_door');
+    const p = comp(b, b.me, 'pos');
+    p.x += 40 * 16 * 256;
+    comp(b, b.me, 'inventory').slots.fill(null);
+    const ev = run(b, 3);
+    expect(comp(b, door, 'fixture').open).toBe(true);
+    expect(has(ev, 'gateOpened')).toBe(false);
   });
 
   it('nothing these rooms lend you can be dropped, so none is ever lost', () => {
