@@ -7,7 +7,7 @@ import { migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { deserializeState } from '../../src/sim/state';
 
-/** Old saves and the off-hand pieces (POW-M9-23). */
+/** Old saves and the off-hand pieces (POW-M9-22). */
 describe('schema 70 to 71', () => {
   it('gives a saved mage in silk the Health of the cloth and the new recipes, and flags nothing', () => {
     const before = (

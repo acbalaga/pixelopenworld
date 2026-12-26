@@ -339,7 +339,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.wand_oak', max: 2 },
       { item: 'item.staff_oak', max: 2 },
       { item: 'item.spell_rod_copper', max: 2 },
-      // Something for the other hand: a piece for each way to fight (POW-M9-23).
+      // Something for the other hand: a piece for each way to fight (POW-M9-22).
       { item: 'item.orb_spark', max: 2 },
       { item: 'item.quiver_strap', max: 2 },
       { item: 'item.lantern_oil', max: 10 },

@@ -74,7 +74,7 @@ function rig(...ids: string[]) {
   return { s, me, inv, pools, foe, wear, blow, step };
 }
 
-describe('the off-hand pieces (POW-M9-23)', () => {
+describe('the off-hand pieces (POW-M9-22)', () => {
   it('one of each kind at every tier, named, drawn and made by hand', () => {
     const drawn = new Set(SPRITES.map((x) => x.id));
     for (let tier = 1; tier <= 8; tier++)

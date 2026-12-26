@@ -45,7 +45,7 @@ const affixNames = (s: ItemStack): string[] =>
   (s.affixes ?? []).map((a) => ITEM_STRINGS[AFFIXES[parseAffix(a).id]?.nameKey ?? ''] ?? a);
 
 /**
- * What a piece or all that is worn does besides its numbers, in words (POW-M9-18, POW-M9-23). Empty
+ * What a piece or all that is worn does besides its numbers, in words (POW-M9-18, POW-M9-22). Empty
  * for plain gear.
  */
 function magicWords(mods: readonly Mod[], weapon: string | undefined): string[] {
@@ -104,7 +104,7 @@ const statsOf = (s: ItemStack | null | undefined): { power: number; defense: num
   return s && d ? gearStats(d, s) : { power: 0, defense: 0 };
 };
 
-/** What a piece does for a fighter, as one number (the off-hand pieces, POW-M9-23). */
+/** What a piece does for a fighter, as one number (the off-hand pieces, POW-M9-22). */
 const fightOf = (mods: readonly Mod[]): number =>
   modAdd(mods, 'critPct') -
   modPct(mods, 'dodgeCost') +

@@ -69,7 +69,7 @@ export function giveAmmo(
   return arrows;
 }
 
-/** How many of `n` shot arrows a worn quiver keeps (POW-M9-23). Rolls only for whoever wears one. */
+/** How many of `n` shot arrows a worn quiver keeps (POW-M9-22). Rolls only for whoever wears one. */
 function arrowsKept(state: SimState, who: EntityId, n: number): number {
   const pct = modPct(wornMods(state, who), 'arrowSavePct');
   let kept = 0;

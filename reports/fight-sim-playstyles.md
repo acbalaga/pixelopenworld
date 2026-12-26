@@ -1,6 +1,6 @@
 # Fight simulator: every playstyle
 
-Made by `npm run fight-sim -- --playstyles` (POW-M9-23). Do not edit by hand. 8 seeds per boss, 32 bosses, each met at the par of its own tier by a character who has trained one skill only, trades blows, and uses none of what the room offers. Time is against the typical build with an empty off hand: 100% is typical, less is faster. Falls is the share of fights lost. Shown, not checked.
+Made by `npm run fight-sim -- --playstyles` (POW-M9-22). Do not edit by hand. 8 seeds per boss, 32 bosses, each met at the par of its own tier by a character who has trained one skill only, trades blows, and uses none of what the room offers. Time is against the typical build with an empty off hand: 100% is typical, less is faster. Falls is the share of fights lost. Shown, not checked.
 
 | Playstyle             | Time | Falls | Off hand  | Time with it | Falls with it |
 | --------------------- | ---- | ----- | --------- | ------------ | ------------- |

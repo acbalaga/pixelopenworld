@@ -34,7 +34,7 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'A bow shoots the Talon on every dive and is never under it (about 45 s against a 60 to 90 s band), as with Greymaw. Fighting from a distance is what the family is for.',
   'polearms|creature.mother_gloom':
     'The spear outreaches a chaser this low to the ground: about 58 s, a second under the band. Raising her Health to lift it pushes the maul and Stone over. A gap between builds, accepted as the others are.',
-  // The heavier swords and mauls of POW-M9-23.
+  // The heavier swords and mauls of POW-M9-22.
   'blades|creature.old_bramblehide':
     'A clean run ends in about 56 s against a 60 to 90 s band, a rough one in about 88 s. The median sits just under and the spread fills the band, level with the wraps and the earth mage.',
   'heavy|creature.old_bramblehide':

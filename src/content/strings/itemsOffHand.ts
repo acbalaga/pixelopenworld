@@ -1,5 +1,5 @@
 /**
- * Names and descriptions of the off-hand support pieces (POW-M9-23). Plain, names under 20
+ * Names and descriptions of the off-hand support pieces (POW-M9-22). Plain, names under 20
  * characters, no lore, no em dashes. Spread into `ITEM_STRINGS`.
  */
 const OFF_HAND: Readonly<Record<string, readonly [name: string, desc: string]>> = {

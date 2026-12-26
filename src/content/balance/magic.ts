@@ -45,7 +45,7 @@ export const MAGIC = {
     focRegen: { 1: 20, 2: 40, 3: 48, 4: 56, 5: 64, 6: 72, 7: 80, 8: 88 } as ByTier,
     spellPct: { 1: 8, 2: 16, 3: 18, 4: 20, 5: 22, 6: 24, 7: 26, 8: 28 } as ByTier,
     /**
-     * Health (POW-M9-23): ranks in arms make a fighter tougher and ranks in magic do not, so a mage in
+     * Health (POW-M9-22): ranks in arms make a fighter tougher and ranks in magic do not, so a mage in
      * cloth had the least Health and the least defense of anyone at every tier.
      */
     hpMax: { 1: 8, 2: 24, 3: 32, 4: 40, 5: 48, 6: 56, 7: 64, 8: 72 } as ByTier,

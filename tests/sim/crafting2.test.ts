@@ -208,7 +208,7 @@ describe('the 40 recipes', () => {
     // POW-M8-09A added the tier 3 and 4 leathers, heat cloth and cloth and leather armor (33 before).
     // POW-M9-10A added tiers 5 and 6 to Tailoring, Alchemy and Tinkering.
     // POW-M9-10B added tiers 7 and 8 to all three.
-    // POW-M9-23 added tomes and quivers at the loom, orbs and bracers at the tinker bench.
+    // POW-M9-22 added tomes and quivers at the loom, orbs and bracers at the tinker bench.
     expect(by('tailoring')).toHaveLength(116);
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     // POW-M8-09A added eight essence refinings and eleven tier 3 and 4 potions.

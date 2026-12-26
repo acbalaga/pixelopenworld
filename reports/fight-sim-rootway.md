@@ -6,35 +6,35 @@ Made by `npm run fight-sim:rootway` (POW-M4-21). Do not edit by hand. 40 runs pe
 - **Target loadout** (any weapon at rank 8, crafted tier 1 leather armor, three dishes). Design: 65 to 80% won, taken over all eight builds.
 
 **Bare kit:** 8% won (3 of 40).
-**Target loadout:** 68% won over all builds (217 of 320).
+**Target loadout:** 72% won over all builds (231 of 320).
 
-| Character                                            | Won      | Win % | Fell in R5 | Fell in R8 | Median clear s |
-| ---------------------------------------------------- | -------- | ----- | ---------- | ---------- | -------------- |
-| Bare kit (wooden dagger, rags, one bread)            | 3 of 40  | 8%    | 5          | 32         | 176.5          |
-| Blades (sword), rank 8, leather, three dishes        | 28 of 40 | 70%   | 0          | 12         | 106.3          |
-| Polearms (spear), rank 8, leather, three dishes      | 34 of 40 | 85%   | 0          | 6          | 89.5           |
-| Heavy Arms (maul), rank 8, leather, three dishes     | 24 of 40 | 60%   | 0          | 16         | 108.3          |
-| Archery (bow), rank 8, leather, three dishes         | 36 of 40 | 90%   | 0          | 4          | 90.4           |
-| Unarmed (cloth wraps), rank 8, leather, three dishes | 17 of 40 | 43%   | 0          | 23         | 110.4          |
-| Ember (fire), rank 8, leather, three dishes          | 29 of 40 | 73%   | 0          | 11         | 146.2          |
-| Tide (water), rank 8, leather, three dishes          | 18 of 40 | 45%   | 0          | 22         | 150.6          |
-| Stone (earth), rank 8, leather, three dishes         | 31 of 40 | 78%   | 0          | 9          | 86.5           |
+| Character | Won | Win % | Fell in R5 | Fell in R8 | Median clear s |
+| --- | --- | --- | --- | --- | --- |
+| Bare kit (wooden dagger, rags, one bread) | 3 of 40 | 8% | 5 | 32 | 176.5 |
+| Blades (sword), rank 8, leather, three dishes | 28 of 40 | 70% | 0 | 12 | 106.3 |
+| Polearms (spear), rank 8, leather, three dishes | 34 of 40 | 85% | 0 | 6 | 89.5 |
+| Heavy Arms (maul), rank 8, leather, three dishes | 33 of 40 | 83% | 0 | 7 | 98.1 |
+| Archery (bow), rank 8, leather, three dishes | 36 of 40 | 90% | 0 | 4 | 90.4 |
+| Unarmed (cloth wraps), rank 8, leather, three dishes | 17 of 40 | 43% | 0 | 23 | 110.4 |
+| Ember (fire), rank 8, leather, three dishes | 29 of 40 | 73% | 0 | 11 | 146.2 |
+| Tide (water), rank 8, leather, three dishes | 23 of 40 | 57% | 0 | 17 | 129.4 |
+| Stone (earth), rank 8, leather, three dishes | 31 of 40 | 78% | 0 | 9 | 86.5 |
 
 ## Clear time (estimate)
 
-There is no bot that walks a dungeon, so this is built from measured parts, not a run (see the header of `tools/fight-sim/rootway.ts`). The whole Root Hall route as one script, target loadout, 160 runs: 83 cleared it (52%).
+There is no bot that walks a dungeon, so this is built from measured parts, not a run (see the header of `tools/fight-sim/rootway.ts`). The whole Root Hall route as one script, target loadout, 160 runs: 90 cleared it (56%).
 
-| Part                            | Seconds |
-| ------------------------------- | ------- |
-| fights, lit rooms (R3a, R5, R8) | 132     |
-| fights, dark gallery (R4, x2)   | 24      |
-| walking the portals             | 24      |
-| stump puzzle (R6)               | 90      |
-| reading 8 rooms                 | 64      |
-| rest (R7)                       | 20      |
+| Part | Seconds |
+| --- | --- |
+| fights, lit rooms (R3a, R5, R8) | 131 |
+| fights, dark gallery (R4, x2) | 24 |
+| walking the portals | 24 |
+| stump puzzle (R6) | 90 |
+| reading 8 rooms | 64 |
+| rest (R7) | 20 |
 
 **Estimated clear: 5.9 minutes** for a character that does not fail and does not wander (design: 12 to 18 for a person). This line is informational: it is not held by `--check`.
 
-Where the full Root Hall route is lost (runs that fell, by the room of the fight they fell in): R8 36, R5 24, R3A 17.
+Where the full Root Hall route is lost (runs that fell, by the room of the fight they fell in): R8 39, R5 15, R3A 16.
 
 A build that wins less than another is accepted (owner decision, as in the main report): the bound is on the average.

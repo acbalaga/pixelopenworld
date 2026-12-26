@@ -272,7 +272,7 @@ const caster = (
 
 /**
  * The three schools the other reports leave out: they are for moving, cursing and healing, and are
- * held to no time band. `--playstyles` measures them beside the rest (POW-M9-23).
+ * held to no time band. `--playstyles` measures them beside the rest (POW-M9-22).
  */
 export const MORE_BUILDS: readonly Build[] = [
   caster(
@@ -301,7 +301,7 @@ export const MORE_BUILDS: readonly Build[] = [
   ),
 ];
 
-/** The off-hand piece each build is measured with (POW-M9-23). */
+/** The off-hand piece each build is measured with (POW-M9-22). */
 export const OFF_HAND_FOR: Readonly<Record<string, OffHandKind>> = {
   blades: 'sideblade',
   polearms: 'sideblade',

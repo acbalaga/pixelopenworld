@@ -88,7 +88,7 @@ export type ModStat =
   | 'spellPct'
   /** Focus every technique costs, percent. */
   | 'focCostPct'
-  // Off-hand pieces (POW-M9-23).
+  // Off-hand pieces (POW-M9-22).
   /** Damage of blows of one weapon family, percent (arg: the family, `archery` for arrows). */
   | 'familyPct'
   /** What a weapon's blows add to a stagger bar, percent. */

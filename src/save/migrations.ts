@@ -1086,7 +1086,7 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     };
   },
   /**
-   * 70 to 71 (POW-M9-23): caster cloth gives Health, so whoever wears it has its pools worked out
+   * 70 to 71 (POW-M9-22): caster cloth gives Health, so whoever wears it has its pools worked out
    * again, or the validator would find them short. Every avatar gains the first recipe of each
    * off-hand piece.
    */

@@ -18,7 +18,7 @@ import {
 } from './iconKit';
 
 /**
- * Icons of the off-hand support pieces (POW-M9-23). A tier line shares its kind's silhouette and
+ * Icons of the off-hand support pieces (POW-M9-22). A tier line shares its kind's silhouette and
  * changes stone, cloth, hide or metal, as every gear line does (`itemGroups.ts`). The colors are the
  * tier's own, near `itemsMagic.ts`.
  */
