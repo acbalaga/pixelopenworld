@@ -72,7 +72,7 @@ const DAGGER_WOOD: ItemDef = item('item.dagger_wood', 'weapon', {
 
 export const WEAPON_ITEMS: readonly ItemDef[] = [
   DAGGER_WOOD,
-  family2('item.maul_iron', 80, 18, 'maul', 80),
+  family2('item.maul_iron', 80, 21, 'maul', 80),
   family2('item.bow_long', 85, 15, 'bow', 95),
   family2('item.wraps_leather', 40, 11, 'wraps', 115),
   family('item.maul_oak', 35, 14, 'maul', 85),
@@ -81,8 +81,8 @@ export const WEAPON_ITEMS: readonly ItemDef[] = [
   // The rusty sword matches the base sword, so a new avatar fights as before.
   blade('item.sword_rusty', 6, 1, 10, 'sword'),
   blade('item.sword_bronze', 28, 1, 11, 'sword'),
-  blade('item.sword_iron', 60, 2, 14, 'sword'),
-  blade('item.sword_steel', 110, 2, 16, 'sword'),
+  blade('item.sword_iron', 60, 2, 15, 'sword'),
+  blade('item.sword_steel', 110, 2, 17, 'sword'),
   blade('item.spear_ash', 40, 1, 10, 'spear'),
   blade('item.spear_hunter', 55, 1, 12, 'spear', 95),
   blade('item.spear_iron', 90, 2, 17, 'spear', 90),

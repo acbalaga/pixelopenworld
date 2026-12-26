@@ -1,4 +1,5 @@
 import { MAGIC_ICON_GROUPS } from './itemsMagic';
+import { OFF_HAND_ICON_GROUPS } from './itemsOffHand';
 
 /**
  * Tier lines of one tool or weapon (POW-M4-22F). Members may share a silhouette, so the
@@ -7,6 +8,7 @@ import { MAGIC_ICON_GROUPS } from './itemsMagic';
  */
 export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
   ...MAGIC_ICON_GROUPS,
+  ...OFF_HAND_ICON_GROUPS,
   [
     'icon.sword_rusty',
     'icon.sword_bronze',

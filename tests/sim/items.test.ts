@@ -137,7 +137,7 @@ describe('equipment', () => {
     const r = rig();
     const slot = stash(r, 'item.sword_iron');
     r.tick({ type: 'equip', slot });
-    expect(cb(r).power).toBe(14);
+    expect(cb(r).power).toBe(ITEMS['item.sword_iron']!.equip!.power);
     expect(inv(r).equipment.main?.item).toBe('item.sword_iron');
     expect(inv(r).slots[slot]).toMatchObject({ item: 'item.dagger_wood', qty: 1 });
     expect(ofType(r.events, 'equipped')).toHaveLength(1);

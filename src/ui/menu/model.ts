@@ -675,7 +675,7 @@ export function aboutItem(state: SimState, who: number, item: string): string {
   const def = ITEMS[item];
   if (!def) return '';
   const out = [ITEM_STRINGS[def.descKey] ?? '', ...effectLines(def)];
-  if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon)) {
+  if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon || def.equip.mods)) {
     const g = gearStats(def, newStack(item, 1));
     const w = state.entities.comps.inventory[who]?.equipment[def.equip.slot];
     const wd = w ? ITEMS[w.item] : undefined;
@@ -740,7 +740,7 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
     );
     if (broken) lines.push(UI_STRINGS.detailBroken);
   }
-  if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon)) {
+  if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon || def.equip.mods)) {
     const g = gearStats(def, s);
     lines.push(fill(UI_STRINGS.detailStats, { power: g.power, defense: g.defense }));
   }

@@ -219,6 +219,8 @@ export const UI_STRINGS = {
     same: 'Same numbers',
     magicUp: 'more for magic',
     magicDown: 'less for magic',
+    effectUp: 'a stronger effect',
+    effectDown: 'a weaker effect',
     other: 'but another kind',
     plain: 'No numbers of its own',
     /** On the item sheet in the Bag. */
@@ -334,6 +336,13 @@ export const UI_STRINGS = {
     focBack: 'Each hit gives {n} Focus back',
     boltCost: 'Each bolt costs {n} Focus',
     signature: 'Signature: {name}',
+    // What cloth and the off-hand pieces add (POW-M9-22).
+    hpMax: '+{n} max Health',
+    critPct: '+{n}% critical hits',
+    dodgeCost: 'A dodge costs {n}% less Stamina',
+    arrowPct: 'Arrows hit {n}% harder',
+    arrowSavePct: '{n}% of arrows are not used up',
+    staggerPct: 'Blows stagger {n}% faster',
   },
   // How fast a weapon swings, as a word (POW-M6-31). Never a number.
   detailSpeed: { quick: 'Quick', steady: 'Steady', heavy: 'Heavy' },
