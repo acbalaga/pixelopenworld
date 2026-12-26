@@ -12,6 +12,7 @@ import { parseChunkKey } from '../../sim/world/window';
 import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
 import { STATUS_BALANCE as SBAL } from '../../content/balance/status';
 import { STATUSES, type StatusId } from '../../content/combat/statuses';
+import { mealOf } from '../../sim/statuses';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import { CROPS } from '../../content/farming/crops';
@@ -124,6 +125,8 @@ const ITEM_SOURCES = [
   'patrol',
   // One roll of a creature's drop table from Hide (POW-M8-09B).
   'pickpocket',
+  // Old gear broken down at the tinker bench (POW-M9-23).
+  'breakdown',
 ];
 
 /** Renown dialogue can give: each effect once, since each sits on a choice that sets a flag. */
@@ -523,7 +526,7 @@ export function consistency(v: View): Reason[] {
     ...Object.values(STATUSES).map((d) => d.ticks),
     // House Dish (POW-M9-10B) makes a player's own meal last longer.
     ...Object.values(ITEMS).map((i) =>
-      Math.max(((i.food?.fed?.ticks ?? 0) * T75.houseDishPct) / 100, i.elixir?.ticks ?? 0),
+      Math.max(((mealOf(i.id)?.ticks ?? 0) * T75.houseDishPct) / 100, i.elixir?.ticks ?? 0),
     ),
   );
   const limit = Math.floor((longest * (100 + SBAL.hexedExtendPct)) / 100);
@@ -533,8 +536,8 @@ export function consistency(v: View): Reason[] {
     for (const st of list) {
       const def = STATUSES[st.id as StatusId];
       if (!def || seen.has(st.id)) fail('STATUS_UNKNOWN', st.id);
-      else if (st.id === 'fed' && !(st.item && ITEMS[st.item]?.food?.fed))
-        fail('STATUS_UNKNOWN', `fed ${st.item}`);
+      else if ((st.id === 'fed' || st.id === 'baked') && !(st.item && mealOf(st.item)))
+        fail('STATUS_UNKNOWN', `${st.id} ${st.item}`);
       else if (st.id === 'elixir' && !(st.item && ITEMS[st.item]?.elixir))
         fail('STATUS_UNKNOWN', `elixir ${st.item}`);
       else if (!isCount(st.until) || st.until - sim.tick > limit)

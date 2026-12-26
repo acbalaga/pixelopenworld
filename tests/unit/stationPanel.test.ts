@@ -12,11 +12,11 @@ import {
   enchantPieces,
   handWords,
   kindOf,
-  knownTry,
   madeLine,
   missingLine,
   percents,
   recipeRows,
+  tryOf,
 } from '../../src/ui/menu/stationModel';
 
 const ANVIL = 'fixture.anvil';
@@ -41,10 +41,8 @@ describe("the crafting station's list (POW-M9-12)", () => {
     const short = rows.find((r) => r.recipe.id === 'recipe.sword_iron')!;
     expect(short.can).toBe(0);
     expect(missingLine(short.needs)).toBe('2 Iron Ingot, 1 Oak Plank');
-    // Only what is known, and never more than one run holds.
-    expect(rows.every((r) => s.entities.comps.inventory[me]!.recipes.includes(r.recipe.id))).toBe(
-      true,
-    );
+    // Every recipe is open (POW-M9-23), and never more than one run holds.
+    expect(rows.length).toBeGreaterThan(s.entities.comps.inventory[me]!.recipes.length);
     give('item.copper_ore', 90);
     give('item.coal', 90);
     expect(recipeRows(s, me, ANVIL)[0]!.can).toBe(C.batch.max);
@@ -60,9 +58,12 @@ describe("the crafting station's list (POW-M9-12)", () => {
     expect(recipeRows(s, me, ANVIL, { show: 'ready' }).map((r) => r.recipe.id)).toEqual([
       'recipe.copper_ingot',
     ]);
-    const names = recipeRows(s, me, ANVIL, { sort: 'name' }).map((r) => r.name);
+    // What only another forge makes is last in every order.
+    const here = (sort: 'name' | 'tier') =>
+      recipeRows(s, me, ANVIL, { sort }).filter((r) => r.far === null);
+    const names = here('name').map((r) => r.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-    const tiers = recipeRows(s, me, ANVIL, { sort: 'tier' }).map((r) => r.recipe.tier);
+    const tiers = here('tier').map((r) => r.recipe.tier);
     expect(tiers).toEqual([...tiers].sort((a, b) => b - a));
   });
   it('every recipe of the game has a kind, and every kind a name', () => {
@@ -70,15 +71,12 @@ describe("the crafting station's list (POW-M9-12)", () => {
     for (const k of seen) expect(RECIPE_KINDS).toContain(k);
     for (const k of RECIPE_KINDS) expect(S.craft.shows[k], k).toBeTruthy();
   });
-  it('a try names what it makes only once the player knows', () => {
-    const { s, me } = start();
+  it('a try names what it makes', () => {
     const units = expand(RECIPES['recipe.sword_iron']!.ingredients);
-    expect(knownTry(s, me, ANVIL, units)).toBeNull();
-    learnRecipe(s, me, 'recipe.sword_iron');
-    expect(knownTry(s, me, ANVIL, units)?.id).toBe('recipe.sword_iron');
-    expect(knownTry(s, me, ANVIL, [])).toBeNull();
+    expect(tryOf(ANVIL, units)?.id).toBe('recipe.sword_iron');
+    expect(tryOf(ANVIL, [])).toBeNull();
   });
-  it('an enchant offers the gear it fits and has room on, and nothing else', () => {
+  it('a rune offers the gear that takes it, and nothing else', () => {
     const { s, me, give } = start();
     const r = RECIPES['recipe.enchant_power_1']!;
     expect(enchantPieces(s, me, r)).toEqual([]);
@@ -87,7 +85,13 @@ describe("the crafting station's list (POW-M9-12)", () => {
     give('item.coal', 1);
     expect(enchantPieces(s, me, r)).toEqual(['item.sword_bronze']);
     const inv = s.entities.comps.inventory[me]!;
-    inv.slots.find((x) => x?.item === 'item.sword_bronze')!.affixes = ['affix.power_1'];
+    const sword = inv.slots.find((x) => x?.item === 'item.sword_bronze')!;
+    // Full: a rune of another line has no room, and the same one can still come out better.
+    sword.affixes = ['affix.crit_1'];
+    expect(enchantPieces(s, me, r)).toEqual([]);
+    sword.affixes = ['affix.power_1'];
+    expect(enchantPieces(s, me, r)).toEqual(['item.sword_bronze']);
+    sword.affixes = ['affix.power_1~3'];
     expect(enchantPieces(s, me, r)).toEqual([]);
   });
   it('the odds add up, and a thing with no quality has none', () => {

@@ -25,6 +25,11 @@ export const COOKING = {
   /** The share of the main amounts the other pools get, in percent. A feast gets this on all three. */
   sidePct: 35,
   feastPct: 75,
+  /**
+   * What comes out of an oven is eaten beside a meal, not in its place (POW-M9-23): this share of a
+   * dish's Fed amounts, for this much of its time, in percent.
+   */
+  bake: { maxPct: 60, ticksPct: 200 },
   /** Aldo mills wheat to flour: this many wheat make one flour, for this fee. */
   mill: { wheat: 2, fee: 3 },
   /** A camp meal feeds every party member within this many px of the cook. */

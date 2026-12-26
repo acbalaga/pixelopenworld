@@ -7,7 +7,7 @@ import { madeItems } from '../ledger';
 import type { Routine, RoutineStop } from '../automationState';
 import { addXpExact, pointsOf } from '../skills';
 import type { SimState } from '../state';
-import { IMPLS, stationBuilt } from './impls';
+import { IMPLS, workshopMakes } from './impls';
 import { CLAIMS, claimKinds, claimRegion } from '../../content/world/claims';
 import { RECIPES } from '../../content/items/recipes';
 import { workerCanDo, workerGate, workerOf, workerSlots } from './workers';
@@ -112,9 +112,9 @@ export function placeFits(state: SimState, def: ActivityDef, place: string): boo
   if (def.place === 'stall') return place === 'stall' && state.shop.license;
   const kind = def.place.slice('homestead:'.length);
   if (place !== def.place || !state.homestead.built.some((b) => b.kind === kind)) return false;
-  // A craft needs the workshop that holds the recipe's station.
+  // A craft needs the workshop that holds the recipe's station, in a land whose benches can make it.
   const rec = def.key.startsWith('craft:') ? RECIPES[def.key.slice(6)] : undefined;
-  return !rec || stationBuilt(state, rec.station);
+  return !rec || workshopMakes(state, rec);
 }
 
 /** The region boss is settled (the Hedge Warden, by a fight or any other route). */

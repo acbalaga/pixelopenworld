@@ -7,7 +7,9 @@ import { kindsKept } from '../husbandry';
 import type { SimState } from '../state';
 import { storeOf } from './places';
 import { yieldsFor } from '../gathering';
-import type { Quality } from '../../content/items/types';
+import type { Quality, RecipeDef } from '../../content/items/types';
+import { HOMESTEAD } from '../../content/balance/housing';
+import { pastBench } from '../benchReach';
 import { rollFor } from './rolls';
 import type { ActivityImpl } from './types';
 
@@ -87,7 +89,7 @@ const pens: ActivityImpl = (state, who, r, k, q) => {
 const craft: ActivityImpl = (state, _who, r, _k, q) => {
   const rec = RECIPES[r.activity.slice('craft:'.length)];
   if (!rec) return { stop: 'refused', reason: 'activity' };
-  if (!stationBuilt(state, rec.station)) return { stop: 'refused', reason: 'station' };
+  if (!workshopMakes(state, rec)) return { stop: 'refused', reason: 'station' };
   return {
     inputs: rec.ingredients,
     outputs: [
@@ -100,8 +102,9 @@ const craft: ActivityImpl = (state, _who, r, _k, q) => {
   };
 };
 
-/** Does a workshop of the homestead hold this station? */
-export const stationBuilt = (state: SimState, station: string): boolean =>
-  state.homestead.built.some((b) => b.kind === 'workshop' && b.station === station);
+/** Does a workshop of the homestead hold the recipe's station, and can a station of its land make it? */
+export const workshopMakes = (state: SimState, rec: RecipeDef): boolean =>
+  !pastBench(HOMESTEAD.region, rec) &&
+  state.homestead.built.some((b) => b.kind === 'workshop' && b.station === rec.station);
 
 export const IMPLS: Record<string, ActivityImpl> = { gather, farm, pens, craft };

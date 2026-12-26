@@ -47,6 +47,12 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
     if (!FIXTURES[kind] || retired.some(([k, x, y]) => k === kind && x === tx && y === ty))
       destroy(state.entities, id);
   }
+  for (const id of retired.length > 0 ? query(state.entities, 'node', 'pos') : []) {
+    const { kind } = getComp(state.entities, id, 'node')!;
+    const { tx, ty } = tileOf('node', getComp(state.entities, id, 'pos')!);
+    if (retired.some(([k, x, y]) => k === kind && x === tx && y === ty))
+      destroy(state.entities, id);
+  }
   // Only where the land was drawn again. Elsewhere standing in water can be right: a tide came in.
   const cells = CLOSED_CELLS[region];
   if (!cells) return 0;

@@ -41,6 +41,8 @@ import { newSkills } from './skills';
 import { interactFixture } from './systems/fixtures';
 import { takeDownLantern } from './lanterns';
 import { contextTarget } from './systems/interact';
+import { breakDown } from './breakdown';
+import { buyRecipe } from './recipeShop';
 import { takeLesson } from './trainers';
 import { farmCommand, interactField } from './farming';
 import { interactPen, penCommand } from './husbandry';
@@ -272,6 +274,8 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'shop') shopCommand(state, who, c);
   else if (c.type === 'heart') friendCommand(state, who, c);
   else if (c.type === 'lesson') takeLesson(state, who, c.npc, c.skill);
+  else if (c.type === 'breakDown') breakDown(state, who, c.slot);
+  else if (c.type === 'buyRecipe') buyRecipe(state, who, c.npc, c.recipe);
   else if (c.type === 'tame') {
     if (c.op === 'begin') beginTame(state, who, c.slot ?? -1);
     else pressTame(state, who);

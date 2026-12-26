@@ -7,7 +7,7 @@ import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { spendCoin } from './ledger';
 import type { SimState } from './state';
-import { applyStatus, clearStatus } from './statuses';
+import { applyStatus, clearStatus, mealOf } from './statuses';
 import { dayIndexOf, localMinute } from './travelers/schedule';
 import { remember } from './travelers/social';
 
@@ -47,7 +47,7 @@ export function mill(state: SimState, who: EntityId): boolean {
  * range, and members not in the world (not promoted), get nothing.
  */
 export function campMeal(state: SimState, who: EntityId, item: string): number[] {
-  const fed = ITEMS[item]?.food?.fed;
+  const fed = mealOf(item);
   const party = state.party;
   const crowd = state.crowd;
   const me = getComp(state.entities, who, 'pos');
@@ -59,8 +59,8 @@ export function campMeal(state: SimState, who: EntityId, item: string): number[]
     if (!p) continue;
     if (Math.hypot((p.x - me.x) / SUBPX, (p.y - me.y) / SUBPX) > C.campPx) continue;
     // One Fed at a time, as when eating: the meal replaces any other.
-    clearStatus(state, ent, 'fed');
-    applyStatus(state, ent, 'fed', who, { ticks: fed.ticks, item });
+    clearStatus(state, ent, fed.id);
+    applyStatus(state, ent, fed.id, who, { ticks: fed.ticks, item });
     out.push(m.slot);
   }
   if (out.length > 0) emit(state.events, { type: 'campMeal', who, item, slots: out });

@@ -79,6 +79,7 @@ const stash = (r: Rig, item: string, qty = 1, q = 0): void =>
 function craft(r: Rig, id: string, hand: 'flawless' | 'none' = 'flawless', n = 1) {
   const rec = RECIPES[id]!;
   const units = unitsOf(rec);
+  learnRecipe(r.s, r.me, id);
   for (const u of new Set(units)) {
     const need = units.filter((x) => x === u).length * n;
     const have = count(r, u);
@@ -142,10 +143,14 @@ describe('the manual step is graded by the sim from its own record of the taps',
     for (const n of [0, -1, 1.5, C.batch.max + 1, '3', NaN])
       expect(validateCommand({ ...one, n }).ok, String(n)).toBe(false);
     expect(validateCommand({ type: 'craft', items: [] }).ok).toBe(false);
-    expect(
-      validateCommand({ type: 'craft', items: ['item.a', 'item.b', 'item.c', 'item.d', 'item.e'] })
-        .ok,
-    ).toBe(false);
+    // Four, and the piece at the rune stone (POW-M9-23). Any other station refuses a fifth.
+    const units = (n: number): string[] => Array.from({ length: n }, () => 'item.copper_ore');
+    expect(validateCommand({ type: 'craft', items: units(5) }).ok).toBe(true);
+    expect(validateCommand({ type: 'craft', items: units(6) }).ok).toBe(false);
+    const r = rig('anvil');
+    give(r.s, r.me, 'item.copper_ore', 5, 'seed');
+    r.tick({ type: 'craft', items: units(5) });
+    expect(ofType(r.events, 'craftStarted')).toHaveLength(0);
     expect(validateCommand({ type: 'craftStep' }).ok).toBe(true);
     expect(validateCommand({ type: 'repair', slot: 2 }).ok).toBe(true);
     expect(validateCommand({ type: 'repair', slot: -1 }).ok).toBe(false);
@@ -359,25 +364,20 @@ describe('quality roll', () => {
   });
 });
 
-describe('experimenting', () => {
-  it('an unknown valid combination is discovered once and crafts, and the second time it just crafts', () => {
+describe('trying a mix', () => {
+  it('a recipe not learned is refused with nothing spent, and made once it is learned (POW-M9-23)', () => {
     const r = rig('anvil');
     const id = 'recipe.sword_steel';
-    expect(bag(r).recipes).not.toContain(id);
     const units = unitsOf(RECIPES[id]!);
     for (const u of units) stash(r, u);
     r.tick({ type: 'craft', items: units });
-    while (r.s.entities.comps.craft[r.me]) r.tick();
-    expect(ofType(r.events, 'recipeDiscovered')).toEqual([
-      { type: 'recipeDiscovered', id: r.me, recipe: id },
-    ]);
-    expect(bag(r).recipes).toContain(id);
-    expect(count(r, 'item.sword_steel')).toBe(1);
-    for (const u of units) stash(r, u);
+    expect(ofType(r.events, 'denied')).toEqual([{ type: 'denied', id: r.me, reason: 'unlearned' }]);
+    expect(r.s.entities.comps.craft[r.me]).toBeNull();
+    for (const u of new Set(units)) expect(count(r, u)).toBe(units.filter((x) => x === u).length);
+    learnRecipe(r.s, r.me, id);
     r.tick({ type: 'craft', items: units });
     while (r.s.entities.comps.craft[r.me]) r.tick();
-    expect(ofType(r.events, 'recipeDiscovered')).toHaveLength(1);
-    expect(count(r, 'item.sword_steel')).toBe(2);
+    expect(count(r, 'item.sword_steel')).toBe(1);
   });
   it("no match gives the craft's fail item and takes the ingredients: slag, wood scraps, burnt mess", () => {
     for (const [kind, fail] of [
@@ -416,7 +416,7 @@ describe('experimenting', () => {
   it('the start recipes are known from the first day, and the others are not', () => {
     const r = rig('anvil');
     const start = Object.values(RECIPES).filter((x) => x.learn === 'start');
-    // The eight furniture recipes are found by experiment, not taught up front (G6a playtest).
+    // The eight furniture recipes are bought, not taught up front (G6a playtest).
     // POW-M6-32 added the three arrow batches, known from the first day (24 before).
     // POW-M8-05B added pitch, tarred plank, rope and sail canvas; POW-M8-09A the nine tier 3 and 4
     // refining recipes (ingots, planks, leathers, heat cloth, rivets, fittings), like the tier 1 and 2 ones.
@@ -465,9 +465,10 @@ describe('what a craft makes', () => {
     expect(count(r, 'item.oak_plank')).toBe(2);
     expect(r.s.ledger.itemsMade.craft?.['item.oak_plank']).toBe(2);
   });
-  it('an experiment with Fine materials rolls higher than Common ones over many crafts', () => {
+  it('a craft with Fine materials rolls higher than Common ones over many crafts', () => {
     const avg = (q: number): number => {
       const r = rig('pot', 3);
+      learnRecipe(r.s, r.me, 'recipe.herb_tea');
       let sum = 0;
       for (let i = 0; i < 80; i++) {
         stash(r, 'item.sunwort', 1, q);

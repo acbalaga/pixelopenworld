@@ -154,6 +154,7 @@ export const SKILLS_READS = [
   'tended',
   'crafted',
   'repaired',
+  'brokenDown',
   'eaten',
   'delved',
   'roomChanged',
@@ -365,6 +366,8 @@ export function skillsSystem(state: SimState): void {
         practice(state, who, { on: 'craft', tag: e.tag, tier: e.tier, subject: e.recipe });
       } else if (e.type === 'repaired' && e.id === who) {
         practice(state, who, { on: 'repair', tag: undefined, tier: e.tier, subject: null });
+      } else if (e.type === 'brokenDown' && e.id === who) {
+        practice(state, who, { on: 'breakdown', tag: undefined, tier: e.tier, subject: null });
       } else if (e.type === 'eaten' && e.id === who && ITEMS[e.item]?.food?.raw) {
         practice(state, who, { on: 'eatRaw', tag: undefined, tier: 0, subject: null });
       } else if (e.type === 'delved' && e.who === who) {

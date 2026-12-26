@@ -368,7 +368,7 @@ export function ledgerRules(v: View): Reason[] {
     const r = RECIPES[rid];
     if (r?.result) results[r.result] = (results[r.result] ?? 0) + n * r.qty;
   }
-  const fails = new Set<string>(Object.values(CRAFTING.failItem));
+  const fails = new Set<string>([...Object.values(CRAFTING.failItem), 'item.rune_dust']);
   for (const item of new Set([...Object.keys(results), ...Object.keys(crafted)])) {
     if (fails.has(item)) continue;
     if ((crafted[item] ?? 0) !== (results[item] ?? 0))

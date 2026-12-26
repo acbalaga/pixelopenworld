@@ -21,6 +21,8 @@ export type XpEvent =
   | 'tame'
   | 'craft'
   | 'repair'
+  /** Gear broken down at the tinker bench (POW-M9-23). */
+  | 'breakdown'
   | 'haggle'
   | 'sale'
   | 'perform'

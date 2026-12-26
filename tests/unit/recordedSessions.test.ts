@@ -59,8 +59,12 @@ describe('recorded sessions: honest play is never flagged', () => {
     expect(report(run)).toBe('ok');
   }, 120_000);
 
-  it('gatherer and cook: forages, cooks recipes and experiments, eats, with a night offline', async () => {
+  it('gatherer and cook: forages, cooks recipes and spoils some, eats, with a night offline', async () => {
     const run = new Run(202);
+    run.learnDishes([
+      ['item.sunwort', 'item.dewmint'],
+      ['item.berry_red', 'item.berry_blue'],
+    ]);
     await run.save();
     const nodes: [number, number, 'herb' | 'berry'][] = [
       [25, 30, 'herb'],
@@ -79,7 +83,7 @@ describe('recorded sessions: honest play is never flagged', () => {
       if (run.count('item.berry_red') >= 1 && run.count('item.berry_blue') >= 1)
         run.cook(['item.berry_red', 'item.berry_blue']);
       if (loops % 7 === 6 && run.count('item.sunwort') >= 1 && run.count('item.berry_red') >= 1)
-        run.cook(['item.sunwort', 'item.berry_red']); // an experiment: burnt, or a discovery
+        run.cook(['item.sunwort', 'item.berry_red']); // not a dish: burnt
       if (loops % 5 === 4) run.eat();
       if (loops % 9 === 8) run.fight(MOSSLING, { eatBelow: 30 });
       if (run.dead) run.recover();

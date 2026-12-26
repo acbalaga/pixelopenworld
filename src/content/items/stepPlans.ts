@@ -181,6 +181,18 @@ const RUNES: readonly (readonly number[])[] = [
   [1, 3, 4, 0, 2],
   [2, 3, 0, 4, 1],
   [0, 1, 4, 2, 3],
+  // For the runes of tiers 3 to 8 (POW-M9-23).
+  [0, 1, 2, 0, 3],
+  [2, 0, 1, 2, 3],
+  [4, 0, 1, 2, 0],
+  [1, 0, 2, 1, 3],
+  [3, 0, 1, 2, 3],
+  [0, 1, 2, 3, 1],
+  [2, 0, 1, 2, 4],
+  [4, 0, 1, 2, 3],
+  [1, 0, 2, 1, 4],
+  [3, 0, 1, 2, 4],
+  [0, 1, 2, 3, 4],
 ];
 const ENCHANTS: readonly string[] = Object.values(RECIPES)
   .filter((r) => r.enchant)

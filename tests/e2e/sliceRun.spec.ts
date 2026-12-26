@@ -112,13 +112,19 @@ test('slice run: create, take the request, fight, turn in, cook, reload', async 
   await face(page, 'KeyW', 60);
   // Gathering is covered by the sim tests. Here the bag is stocked as if the herbs were picked.
   await page.evaluate(() => {
-    const pow = (window as unknown as { __pow: { giveItem(item: string, qty: number): void } })
-      .__pow;
+    const pow = (
+      window as unknown as {
+        __pow: { giveItem(item: string, qty: number): void; learnRecipe(recipe: string): void };
+      }
+    ).__pow;
+    // As the cook teaches it (POW-M9-23: a mix not learned is not made).
+    pow.learnRecipe('recipe.herb_tea');
     pow.giveItem('item.sunwort', 1);
     pow.giveItem('item.dewmint', 1);
   });
   // The context key opens the pot's panel. Pick the two herbs, craft, and tap the rhythm step.
   await page.keyboard.press('KeyE');
+  await page.locator('[data-key="view-bag"]').click();
   await page.locator('[data-key="add-item.sunwort"]').click();
   await page.locator('[data-key="add-item.dewmint"]').click();
   await page.locator('[data-key="craft-go"]').click();

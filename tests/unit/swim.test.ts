@@ -278,7 +278,8 @@ describe('the shallows bake', () => {
     // Both when POW-M8-35 took the west yard away, straightened the cliffs and drew natural water.
     // Both when POW-M8-38 put Thornwall Keep where the climb was: chunks 1-3 and 1-4, and Whisperwood's 10-3.
     // Both when POW-M9-09 cut the stairs to the Undercroft: chunk 5-5, and Whisperwood's 9-6.
-    dawnmeadow: '27cc98c32a5bb0eee88e4ffe5ea16d432d6172f892d8888f52776057862cac01',
+    // Dawnmeadow's when POW-M9-23 took eight trees and patches out of the walls of Hearthford: chunks 5-6, 6-5 and 6-6.
+    dawnmeadow: '9c6962e7f87c4bf6e4a3aba024a1962a9e42ecb413583f123bdb52f9521e91f1',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.

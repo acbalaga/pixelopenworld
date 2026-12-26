@@ -1,4 +1,5 @@
 import { AFFIXES, parseAffix, type Mod, type ModStat } from '../content/items/affixes';
+import { COOKING } from '../content/balance/cooking';
 import { CRAFTING as C } from '../content/balance/crafting';
 import { ITEMS_BALANCE as IB } from '../content/balance/items';
 import { EQUIP_SLOTS } from '../content/items/types';
@@ -64,8 +65,8 @@ export function hasStatus(state: SimState, who: EntityId, id: StatusId): boolean
 }
 
 /**
- * The mods of every status on an entity. A Fed status takes its pool bonuses from the meal that
- * started it. Statuses of any unit, avatar or creature, go through this one path.
+ * The mods of every status on an entity. A Fed or Baked status takes its pool bonuses from the
+ * dish that started it. Statuses of any unit, avatar or creature, go through this one path.
  */
 export function statusMods(state: SimState, who: EntityId): Mod[] {
   const list = getComp(state.entities, who, 'statuses');
@@ -81,8 +82,17 @@ export function statusMods(state: SimState, who: EntityId): Mod[] {
       if (more) out.push({ stat: 'moveSpeed', pct: more });
     }
     const fed = st.id === 'fed' && st.item ? ITEMS[st.item]?.food?.fed : undefined;
+    const bake = st.id === 'baked' && st.item ? ITEMS[st.item]?.food?.fed : undefined;
     const elixir = st.id === 'elixir' && st.item ? ITEMS[st.item]?.elixir : undefined;
     if (elixir) out.push(...elixir.mods);
+    if (bake) {
+      const part = (n: number): number => Math.floor((n * COOKING.bake.maxPct) / 100);
+      out.push(
+        { stat: 'hpMax', add: part(bake.hpMax) },
+        { stat: 'staMax', add: part(bake.staMax) },
+        { stat: 'focMax', add: part(bake.focMax) },
+      );
+    }
     if (fed) {
       out.push(
         { stat: 'hpMax', add: fed.hpMax },

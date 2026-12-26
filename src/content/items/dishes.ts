@@ -1715,7 +1715,7 @@ export const DISH_ITEMS: readonly ItemDef[] = [
       value: C.byTier[d.tier]!.value,
       tier: d.tier,
       quality: true,
-      food: foodOf(d),
+      food: { ...foodOf(d), ...(d.station === 'oven' ? { bake: true as const } : {}) },
       ...(d.stall === false ? {} : { stall: true as const }),
     }),
   ),

@@ -30,7 +30,7 @@ import { learnTechnique } from './combat/techniques';
 import { int, next, type Rng } from './kernel/rng';
 import { addXp, pointsOf, recomputePools, xpToNext } from './skills';
 import { SKILLS_BALANCE } from '../content/balance/skills';
-import { applyStatus, clearStatus, statusesOf } from './statuses';
+import { applyStatus, clearStatus, mealOf, statusesOf } from './statuses';
 import { feedCreature } from './creatureFeed';
 import { inFight } from './fight';
 import { useGadget } from './gadgets';
@@ -500,13 +500,15 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   warmedByFood(state, item, food.fed !== undefined);
   const elixir = ITEMS[item]?.elixir;
   if (elixir) applyStatus(state, who, 'elixir', -1, { ticks: elixir.ticks, item });
-  if (food.fed) {
-    // One Fed at a time: a new meal replaces the old one, and the pool bonuses come from its mods.
-    const old = statusesOf(state, who).find((s) => s.id === 'fed');
+  const meal = mealOf(item);
+  if (meal) {
+    // One Fed and one Baked at a time: a new dish replaces the old one of its kind, and the pool
+    // bonuses come from its mods.
+    const old = statusesOf(state, who).find((s) => s.id === meal.id);
     const replaced = old?.item ?? null;
-    applyStatus(state, who, 'fed', -1, {
+    applyStatus(state, who, meal.id, -1, {
       ticks: Math.floor(
-        (applyMods(food.fed.ticks, 'fedTicksPct', gift) *
+        (applyMods(meal.ticks, 'fedTicksPct', gift) *
           (houseDishOf(state, who) === item ? T75.houseDishPct : 100)) /
           100,
       ),

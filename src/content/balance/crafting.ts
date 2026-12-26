@@ -3,8 +3,15 @@
  * tunes them.
  */
 export const CRAFTING = {
-  /** Most ingredients in one experiment, counting each unit. */
+  /** Most ingredients in one craft, counting each unit. */
   maxIngredients: 4,
+  /**
+   * A station makes things up to this many tiers above the land it stands in (POW-M9-23, owner
+   * decision of 2026-12-26): Dawnmeadow's to tier 3, Whisperwood's to tier 4, and so on to the Crown,
+   * which makes everything. The developer map has no limit.
+   */
+  reach: 2,
+  reachAll: ['slice'] as readonly string[],
   /**
    * Quality score: `clamp(skillPts - parRank[tier], -parClamp, parClamp) * perPoint +
    * materialAvg * perMaterial + grade + roll(0..rollMax)`.
@@ -134,14 +141,14 @@ export const CRAFTING = {
     7: 'item.star_iron_ingot',
     8: 'item.skysteel_ingot',
   } as Readonly<Record<number, string>>,
-  /** What a failed craft leaves, by craft. */
+  /** What a failed craft leaves, by craft. A rune that does not take left dust until POW-M9-23. */
   failItem: {
     cooking: 'item.burnt_mess',
     smithing: 'item.slag',
     woodworking: 'item.wood_scraps',
     tailoring: 'item.rags',
     alchemy: 'item.sludge',
-    enchanting: 'item.rune_dust',
+    enchanting: 'item.scrap',
     tinkering: 'item.scrap',
   } as Readonly<Record<string, string>>,
 } as const;
