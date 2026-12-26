@@ -15,7 +15,8 @@ const IRONVALE_VALUE: Readonly<Record<number, number>> = { 1: 16, 2: 34, 3: 62, 
 
 /** Sunken Mire's catches, tier 5 water (POW-M9-02): the shallows and the deep pools. */
 const MIRE_VALUE: Readonly<Record<number, number>> = { 1: 22, 2: 44, 3: 80, 4: 128, 5: 0 };
-const mire = (f: FishDef): boolean => f.region === 'sunken_mire';
+/** Tier 5 waters: Sunken Mire's, and the Underlake (POW-M9-09). */
+const mire = (f: FishDef): boolean => f.region === 'sunken_mire' || f.region === 'undercroft';
 
 /** Frostspine's catches, tier 6 water (POW-M9-04): the ice holes and the meltwater. */
 const FROST_VALUE: Readonly<Record<number, number>> = { 1: 28, 2: 56, 3: 102, 4: 164, 5: 0 };

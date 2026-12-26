@@ -48,3 +48,13 @@ export function openingFrame(
   const frame = `opening_${step}`;
   return step < OPENING_FRAMES[type] && has(frame) ? frame : null;
 }
+
+/** The frame of something turned from one setting to the next, at its `n`th setting (POW-M9-08). */
+export function dialFrame(def: FixtureDef, n: number): string {
+  // The shoal's ripple keeps a setting and is no wheel: nobody touches it, so it never turns (POW-M9-09).
+  if (def.type === 'decor') return fixtureFrame(def.type, false);
+  if (def.callsBack) return n === 0 ? 'up' : 'theirs';
+  // A board has a mark for each order. A wheel is only turned, and turned back.
+  if (n === 2 && def.sprite?.startsWith('prop.eg_board')) return 'at_2';
+  return n % 2 ? 'down' : 'up';
+}

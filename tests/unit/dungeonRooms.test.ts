@@ -73,7 +73,8 @@ describe('drawn dungeon rooms', () => {
       const fight =
         (r.objects ?? []).length > 0 ||
         Object.values(r.keys ?? {}).some((k) => /(^|@)spawner\./.test(k));
-      if (!fight) expect(w, name).toBeLessThanOrEqual(16);
+      // The Undercroft is drawn wider than a phone sees, as the open land is: the dark is the edge down there.
+      if (!fight && d.def.region !== 'undercroft') expect(w, name).toBeLessThanOrEqual(16);
     }
   });
 

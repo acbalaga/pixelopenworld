@@ -203,6 +203,25 @@ export interface BossDef {
     opens: number;
     stops?: number;
     most?: number;
+    /**
+     * Its light is the only one (Old Lanternjaw, POW-M9-09): it shuts every one of `taps` as it begins, and
+     * while it stands it draws whoever is within `px`, at `pct` of a walk. `then` is what it does at the end.
+     */
+    draws?: { px: number; pct: number };
+    then?: string;
+  };
+  /**
+   * The Taproot (POW-M9-09): every `every` ticks it goes under for `under`, and comes up with `attack` by the
+   * hole nearest whoever is there, out of those whose bowl is out. `at` is in tiles from its place. With
+   * every bowl lit it comes up in the light: that costs it `hurtPct`, it lies open, and the bowls go out.
+   */
+  rises?: {
+    holes: readonly { lamp: string; at: readonly [number, number] }[];
+    every: number;
+    under: number;
+    attack: string;
+    hurtPct: number;
+    opens: number;
   };
   /**
    * The Drillmaster (POW-M9-08) gives your statues orders: every `every` ticks the next of these boards

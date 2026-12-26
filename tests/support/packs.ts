@@ -7,6 +7,7 @@ import { PACK as DESERT_PACK } from '../../src/content/regions/glass_desert/pack
 import { PACK as CROWN_PACK } from '../../src/content/regions/crown/pack';
 import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
+import { PACK as UNDERCROFT_PACK } from '../../src/content/regions/undercroft/pack';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
 
 /**
@@ -22,6 +23,7 @@ export {
   MIRE_PACK,
   SALTREACH_PACK,
   SLICE_PACK,
+  UNDERCROFT_PACK,
   WHISPERWOOD_PACK,
 };
 
@@ -34,6 +36,7 @@ export const PACKS: readonly RegionPack[] = [
   FROST_PACK,
   DESERT_PACK,
   CROWN_PACK,
+  UNDERCROFT_PACK,
   SLICE_PACK,
 ];
 

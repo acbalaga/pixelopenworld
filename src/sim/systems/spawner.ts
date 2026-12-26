@@ -15,6 +15,7 @@ import { frozenAt } from '../world/stream';
 import { currentWeather, dayIndex, dayPhase } from '../time';
 import { lowWindow } from '../tide';
 import { spawnTicks } from '../weatherEffects';
+import { keptOff } from '../undercroft';
 
 /**
  * Places a spawner at a position in whole px. The first creature comes on the first tick, and the
@@ -101,6 +102,8 @@ function spawnOne(
     const x = Math.round(p.x / SUBPX) + (reach > 0 ? int(state.rng.world, -reach, reach + 1) : 0);
     const y = Math.round(p.y / SUBPX) + (reach > 0 ? int(state.rng.world, -reach, reach + 1) : 0);
     if (!openFor(state, def.creature, Math.floor(x / 16), Math.floor((y - 4) / 16))) continue;
+    // Nothing of the dark comes back to where a lamp is lit (POW-M9-09).
+    if (keptOff(state, def.creature, { x, y: y - 8 })) return;
     const c = def.boss
       ? spawnBoss(state, def.boss, x, y, id)
       : spawnCreature(state, def.creature, x, y, id);

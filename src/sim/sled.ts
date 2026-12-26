@@ -1,3 +1,4 @@
+import { rootshod } from './undercroft';
 import { FROST } from '../content/balance/frost';
 import { Dir, SUBPX, type Direction } from './kernel/fixed';
 import { runAtTop, runFoot, SLED_RUNS } from '../content/world/sledRuns';
@@ -36,7 +37,7 @@ const onRun = (state: SimState, who: EntityId): boolean => {
 
 /** The share of walking speed the snow underfoot leaves, percent: deep drifts, and the way back up a run. */
 export function snowPct(state: SimState, who: EntityId, dir: Direction | null): number {
-  if (state.region !== 'frostspine' || state.taming?.mounted) return 100;
+  if (state.region !== 'frostspine' || state.taming?.mounted || rootshod(state, who)) return 100;
   const p = getComp(state.entities, who, 'pos');
   if (!p) return 100;
   const t = feetTile(p);

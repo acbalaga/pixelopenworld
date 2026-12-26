@@ -65,6 +65,9 @@ describe('callouts (POW-M5-22)', () => {
           (b.drinks ?? []).some((d) => d.attack === attack) ||
           // The Hearthless and the Whitemane put out fires between moves.
           b.fires?.snuff === attack ||
+          // The Taproot comes up through the floor, and Old Lanternjaw's light ends in a gulp.
+          b.rises?.attack === attack ||
+          b.channel?.then === attack ||
           // The Sexton has no pattern: it strikes with its own attacks.
           (b.phases.every((p) => !p.pattern.length) &&
             CREATURES[b.creature]!.attacks.some((a) => a.attack === attack));

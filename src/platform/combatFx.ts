@@ -195,6 +195,16 @@ export function sfxFor(
         : e.step === 'kept' || e.step === 'begun' || e.step === 'skill'
           ? 'sfx.chime'
           : 'sfx.error';
+    // The Undercroft's (POW-M9-09).
+    case 'under':
+      if (e.who !== playerId) return null;
+      return e.step === 'snuffed' || e.step === 'slipped'
+        ? 'sfx.error'
+        : e.step === 'hauled' || e.step === 'stirs' || e.step === 'caught'
+          ? 'sfx.slam'
+          : e.step === 'swung'
+            ? 'sfx.sail'
+            : 'sfx.chime';
     case 'doused':
       return 'sfx.splash';
     case 'nightWatch':

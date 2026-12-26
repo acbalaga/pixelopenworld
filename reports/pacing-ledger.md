@@ -4,7 +4,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 
 ## dawnmeadow
 
-**1575 of 1178 minutes** (134%, 26.3 h of 19.6 h). Floor 1574. Budget enforced: yes.
+**1620 of 1178 minutes** (138%, 27.0 h of 19.6 h). Floor 1574. Budget enforced: yes.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Mini-dungeons | 12 | 12 | 100 | 96 | 104% |
 | Points of interest | 31 | 30 | 128 | 120 | 107% |
 | Requests | 31 | 25 | 284 | 260 | 109% |
-| Threads | 5 | 5 | 225 | 225 | 100% |
+| Threads | 6 | 5 | 270 | 225 | 120% |
 | Rank 15 Trials | 36 | 32 | 553 | 192 | 288% |
 | Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
@@ -145,7 +145,7 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## crown
 
-**1027 of 1160 minutes** (89%, 17.1 h of 19.3 h). Floor 794. Budget enforced: not yet.
+**1027 of 1160 minutes** (89%, 17.1 h of 19.3 h). Floor 1027. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -160,4 +160,22 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Rank 75 Trials | 6 | 6 | 120 | 120 | 100% |
 | Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 7 | n/a | 60 | 170 | 35% |
+
+## undercroft
+
+**290 of 385 minutes** (75%, 4.8 h of 6.4 h). Floor unset. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 5 | 5 | 255 | 255 | 100% |
+| Mini-dungeons | 0 | n/a | 0 | 0 | n/a |
+| Points of interest | 0 | n/a | 0 | 0 | n/a |
+| Requests | 0 | n/a | 0 | 0 | n/a |
+| Threads | 0 | n/a | 0 | 0 | n/a |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
+| Singulars | 0 | n/a | 0 | 0 | n/a |
+| Field boss, Waystones, routes | 7 | n/a | 35 | 130 | 27% |
 

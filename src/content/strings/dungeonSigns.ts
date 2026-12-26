@@ -238,4 +238,22 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   cm10_board:
     'The kite brings it down to the first rod. A rod hands it on, to one side or the other.',
   cm12_board: 'NOBODY GOES THROUGH WITH GOLD ON THEM. The gold has a door of its own.',
+  // The Undercroft (POW-M9-09): chalk, tin plates, and one card in a window.
+  uc1_board_road:
+    'THE UNDERWAY. Goes all the way round. Eight stairs up, one stair down, and a lamp to every room.',
+  uc1_board_store:
+    'LAMPS, WICKS AND GLASSES. Opens when the round is done. The round is done when they are all lit.',
+  uc2_board_first: 'Mind the roots. They mind the light.',
+  uc2_board_bed:
+    'Five bowls, and it comes up by whichever one is out. Under that, in another hand: it is only thirsty.',
+  uc3_board_first:
+    'TAKE THE END WITH YOU. Tie it off at the ring. It goes the way you went, corners and all.',
+  uc3_board_tub:
+    'The winch hauls to the first corner the rope is caught on, and then to the next. So look where you walk.',
+  uc4_board_first:
+    'The stones are always there. You only see them where the light is. Feed the light.',
+  uc4_board_basin:
+    'DO NOT STEER BY THE BIG ONE. Smaller, underneath: it takes a line like any fish, if the line is good enough. Put it back after.',
+  uc5_board_street:
+    'FRONT DOORS ONLY. Every house on this street has two of them, and the other one is somewhere else.',
 };

@@ -1,3 +1,4 @@
+import { rootshod } from './undercroft';
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { STATUS_PRIORITY, STATUSES, type StatusId } from '../content/combat/statuses';
 import { fell, healthAfter } from './combat/fighter';
@@ -36,6 +37,8 @@ export function applyStatus(
   if (!def || !alive(state, who)) return false;
   // Cold Blood: the cold does not take.
   if (id === 'chilled' && modAdd(activeMods(state, who), 'chillProof') > 0) return false;
+  // Rootwalkers: roots and webs know their own (POW-M9-09).
+  if (id === 'rooted' && rootshod(state, who)) return false;
   let ticks = opts.ticks ?? def.ticks;
   // Tidecaller: Wet put on others lasts longer.
   if (id === 'wet' && src >= 0 && src !== who)

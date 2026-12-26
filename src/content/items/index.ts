@@ -19,6 +19,7 @@ import { AMMO_ITEMS } from './ammo';
 import { MISC_ITEMS } from './misc';
 import { POTION_ITEMS } from './potions';
 import { TOOL_ITEMS } from './tools';
+import { UNDERCROFT_ITEMS } from './undercroft';
 import { WEAPON_ITEMS } from './weapons';
 
 export * from './types';
@@ -51,6 +52,7 @@ const LIST: readonly ItemDef[] = [
   ...TIER78_GEAR,
   ...TIER78_CONSUMABLES,
   ...MAGIC_WEAPONS,
+  ...UNDERCROFT_ITEMS,
 ];
 
 /** Things a crow likes (M4-20). Tagged here so the item tables stay as they were. */

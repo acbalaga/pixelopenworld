@@ -1,3 +1,5 @@
+import { SHAFT_STAIR, UNDERCROFT_STAIRS } from '../../src/content/world/undercroftStairs';
+import { stairTile } from '../../src/content/world/dungeons/cellars';
 import { describe, expect, it } from 'vitest';
 import { CROSSINGS } from '../../src/content/world/crossings';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -26,6 +28,7 @@ const REGIONS = [
   'frostspine',
   'glass_desert',
   'crown',
+  'undercroft',
 ] as const;
 const baked = new Map<string, Map<string, Uint8Array>>();
 const collision = (region: string, x: number, y: number): number => {
@@ -51,6 +54,21 @@ const ALL = [
     ];
   }),
   ...CROSSINGS.map((c) => ({ kind: c.kind, region: c.region, x: c.x, y: c.y, to: c.to })),
+  // The Undercroft's ends of its eight stairs, and of the one to Hearthford's square (POW-M9-09).
+  ...[
+    ...UNDERCROFT_STAIRS.map((s) => ({ id: s.region, ...stairTile(s.room) })),
+    { id: 'shaft', ...SHAFT_STAIR.at },
+  ].map(({ id, x, y }) => {
+    const kind = `fixture.cross_uc_${id}_undercroft`;
+    return { kind, region: 'undercroft', x, y, to: FIXTURES[kind]!.cross! };
+  }),
+  // Dawnmeadow's end of its own stair stands in the third cellar, so the dungeon there places it.
+  {
+    kind: 'fixture.cross_uc_dawnmeadow_dawnmeadow',
+    region: 'dawnmeadow',
+    ...UNDERCROFT_STAIRS[0]!.at,
+    to: FIXTURES['fixture.cross_uc_dawnmeadow_dawnmeadow']!.cross!,
+  },
   {
     kind: 'fixture.sm3_drift',
     region: 'saltreach',
@@ -79,21 +97,29 @@ const ALL = [
 ];
 
 describe('crossings between regions (POW-M8-10A)', () => {
-  it('are the ways of the M8 table, the wood road, the three each to Sunken Mire and Frostspine and those of the Glass Desert and the Crown, each with its way back, minus the boat', () => {
+  it('are the ways of the M8 table, the wood road, the three each to Sunken Mire and Frostspine and those of the Glass Desert and the Crown and the stairs to the Undercroft, each with its way back, minus the boat', () => {
     const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
     expect([...between].sort()).toEqual([
       'crown-frostspine',
       'crown-glass_desert',
       'crown-ironvale',
+      'crown-undercroft',
       'dawnmeadow-saltreach',
+      'dawnmeadow-undercroft',
       'dawnmeadow-whisperwood',
       'frostspine-glass_desert',
       'frostspine-ironvale',
+      'frostspine-undercroft',
       'glass_desert-sunken_mire',
+      'glass_desert-undercroft',
       'ironvale-saltreach',
+      'ironvale-undercroft',
+      'saltreach-undercroft',
+      'sunken_mire-undercroft',
       'sunken_mire-whisperwood',
+      'undercroft-whisperwood',
     ]);
-    expect(ALL).toHaveLength(88);
+    expect(ALL).toHaveLength(107);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);
@@ -137,7 +163,8 @@ describe('crossings between regions (POW-M8-10A)', () => {
           'fixture.nn_deep_rail',
           'fixture.cross_thornwall_dawnmeadow',
           'fixture.cross_sett_dawnmeadow',
-        ].includes(c.kind),
+          'fixture.cross_uc_dawnmeadow_dawnmeadow',
+        ].includes(c.kind) && c.region !== 'undercroft',
       );
       expect.soft(open(c.region, c.x, c.y), `${c.kind} stands at ${c.x}, ${c.y}`).toBe(true);
     }
@@ -155,6 +182,8 @@ describe('crossings between regions (POW-M8-10A)', () => {
       // Two tiles at least, so arriving never steps back out; four at most, so the way back is plain.
       // The old rope line lands under the ice wall it hangs over, a tile farther (POW-M9-08).
       expect(nearest, c.kind).toBeGreaterThanOrEqual(2);
+      // Whoever jumps off the edge of the Crown has a lift to mend before there is a way back.
+      if (c.kind === 'fixture.cross_uc_jump_crown') continue;
       expect(nearest, c.kind).toBeLessThanOrEqual(
         c.kind === 'fixture.cross_rope_line_crown' ? 5 : 4,
       );

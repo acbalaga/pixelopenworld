@@ -96,6 +96,17 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'palace_steps', x: 216, y: 160 },
     { id: 'high_stone', x: 180, y: 49 },
   ],
+  // The Undercroft (POW-M9-09, regions/09-the-undercroft): three on the road that goes round, and one at the
+  // bottom of each depth after it.
+  undercroft: [
+    { id: 'under_square', x: 80, y: 135 },
+    { id: 'under_crown', x: 77, y: 7 },
+    { id: 'under_mire', x: 137, y: 71 },
+    { id: 'taproots', x: 230, y: 72 },
+    { id: 'old_diggings', x: 303, y: 71 },
+    { id: 'underlake', x: 230, y: 168 },
+    { id: 'halfway_street', x: 271, y: 149 },
+  ],
 };
 
 /**
@@ -112,6 +123,7 @@ export const HUB_STONES: Readonly<Record<string, string>> = {
   frostspine: 'hearth_court',
   glass_desert: 'mirage',
   crown: 'cold_forge',
+  undercroft: 'under_square',
 };
 
 /** The key a stone is saved under: its region and id. */

@@ -236,6 +236,26 @@ function drawSand(
 }
 
 /** Channels: a race that is full or drained, and a raft that floats level or hangs in the drop. */
+/** A way over that is sometimes there: roots that reach across a drop, or stones just under black water. */
+function drawCrossing(
+  pen: FxPen,
+  f: FxFixture,
+  w: number,
+  h: number,
+  pool: 'roots' | 'stones',
+  now: number,
+): void {
+  const under = pool === 'roots' ? 'chasm' : 'water';
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const cx = (f.tx + x) * TILE + 8;
+      const cy = (f.ty + y) * TILE + 14;
+      const frame = under === 'chasm' ? 'base' : Math.floor(now / 625) % 2 ? 'b' : 'a';
+      pen.sprite(Layer.Detail, `tile.dg_${under}${y === 0 ? '_lip' : ''}`, frame, cx, cy);
+      if (f.open) pen.sprite(Layer.Detail, `prop.uc_${pool}`, (x + y) % 2 ? 'b' : 'a', cx, cy);
+    }
+}
+
 function drawFloods(pen: FxPen, all: readonly FxFixture[], now: number): void {
   for (const f of all) {
     const def = FIXTURES[f.kind];
@@ -243,6 +263,10 @@ function drawFloods(pen: FxPen, all: readonly FxFixture[], now: number): void {
     const { w, h, pool = 'water', bad } = def.flood;
     if (pool === 'sand' || pool === 'pit') {
       drawSand(pen, f, { w, h, pool, bank: def.flood.bank === true });
+      continue;
+    }
+    if (pool === 'roots' || pool === 'stones') {
+      drawCrossing(pen, f, w, h, pool, now);
       continue;
     }
     const raft = def.water?.when === 'high';

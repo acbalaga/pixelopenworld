@@ -1,0 +1,499 @@
+{
+  "version": 1,
+  "region": "undercroft",
+  "hash": "5467a94a5623df7a",
+  "seed": 20260909,
+  "chunks": {
+    "w": 12,
+    "h": 6
+  },
+  "bridgeTiles": 0,
+  "reachableBlocks": {
+    "count": 92,
+    "fog": {
+      "2,4": "187f3e0000000000",
+      "2,0": "087f3e0000000000",
+      "4,2": "0c1e1e0c00000000",
+      "7,2": "123e3e0000000000",
+      "9,2": "041f3e0000000000",
+      "7,5": "123e3e0000000000",
+      "8,4": "000000006efe7e00"
+    }
+  },
+  "files": [
+    {
+      "file": "chunk-0-0.bin",
+      "cx": 0,
+      "cy": 0,
+      "hash": "78c50515593f9a37"
+    },
+    {
+      "file": "chunk-1-0.bin",
+      "cx": 1,
+      "cy": 0,
+      "hash": "63f00dc1ab213b72"
+    },
+    {
+      "file": "chunk-2-0.bin",
+      "cx": 2,
+      "cy": 0,
+      "hash": "81f905bc9c3a8072"
+    },
+    {
+      "file": "chunk-3-0.bin",
+      "cx": 3,
+      "cy": 0,
+      "hash": "aceb1523ea330ceb"
+    },
+    {
+      "file": "chunk-4-0.bin",
+      "cx": 4,
+      "cy": 0,
+      "hash": "257fc6189054cc7e"
+    },
+    {
+      "file": "chunk-5-0.bin",
+      "cx": 5,
+      "cy": 0,
+      "hash": "f5917981d13c1eb1"
+    },
+    {
+      "file": "chunk-6-0.bin",
+      "cx": 6,
+      "cy": 0,
+      "hash": "50e75ed55510e7a6"
+    },
+    {
+      "file": "chunk-7-0.bin",
+      "cx": 7,
+      "cy": 0,
+      "hash": "ff1901db149ce9e7"
+    },
+    {
+      "file": "chunk-8-0.bin",
+      "cx": 8,
+      "cy": 0,
+      "hash": "ad56994e28588863"
+    },
+    {
+      "file": "chunk-9-0.bin",
+      "cx": 9,
+      "cy": 0,
+      "hash": "3f769a22d2fcc784"
+    },
+    {
+      "file": "chunk-10-0.bin",
+      "cx": 10,
+      "cy": 0,
+      "hash": "fc2709ec87eedfb0"
+    },
+    {
+      "file": "chunk-11-0.bin",
+      "cx": 11,
+      "cy": 0,
+      "hash": "c57f0c25fe5efbfd"
+    },
+    {
+      "file": "chunk-0-1.bin",
+      "cx": 0,
+      "cy": 1,
+      "hash": "9f7c88b3ebeb7edb"
+    },
+    {
+      "file": "chunk-1-1.bin",
+      "cx": 1,
+      "cy": 1,
+      "hash": "f1ede37eeb2a3d1c"
+    },
+    {
+      "file": "chunk-2-1.bin",
+      "cx": 2,
+      "cy": 1,
+      "hash": "376e3fa5636265c7"
+    },
+    {
+      "file": "chunk-3-1.bin",
+      "cx": 3,
+      "cy": 1,
+      "hash": "61c7486cbf36c090"
+    },
+    {
+      "file": "chunk-4-1.bin",
+      "cx": 4,
+      "cy": 1,
+      "hash": "39b01d742b6d68c6"
+    },
+    {
+      "file": "chunk-5-1.bin",
+      "cx": 5,
+      "cy": 1,
+      "hash": "0cc2298561d1dc6c"
+    },
+    {
+      "file": "chunk-6-1.bin",
+      "cx": 6,
+      "cy": 1,
+      "hash": "7c63da76dd8f55a1"
+    },
+    {
+      "file": "chunk-7-1.bin",
+      "cx": 7,
+      "cy": 1,
+      "hash": "8b318aa9f846a4ec"
+    },
+    {
+      "file": "chunk-8-1.bin",
+      "cx": 8,
+      "cy": 1,
+      "hash": "bb755f7aa2cd0dfb"
+    },
+    {
+      "file": "chunk-9-1.bin",
+      "cx": 9,
+      "cy": 1,
+      "hash": "861d3ae3e7b7592a"
+    },
+    {
+      "file": "chunk-10-1.bin",
+      "cx": 10,
+      "cy": 1,
+      "hash": "1445dc66c18bf5cb"
+    },
+    {
+      "file": "chunk-11-1.bin",
+      "cx": 11,
+      "cy": 1,
+      "hash": "9181aa285fc46b06"
+    },
+    {
+      "file": "chunk-0-2.bin",
+      "cx": 0,
+      "cy": 2,
+      "hash": "6c18d1fbc5a4c27d"
+    },
+    {
+      "file": "chunk-1-2.bin",
+      "cx": 1,
+      "cy": 2,
+      "hash": "d8097f4677937fc1"
+    },
+    {
+      "file": "chunk-2-2.bin",
+      "cx": 2,
+      "cy": 2,
+      "hash": "550e5788fbae7d65"
+    },
+    {
+      "file": "chunk-3-2.bin",
+      "cx": 3,
+      "cy": 2,
+      "hash": "5f5153d152462a3c"
+    },
+    {
+      "file": "chunk-4-2.bin",
+      "cx": 4,
+      "cy": 2,
+      "hash": "f8ada500fac0c339"
+    },
+    {
+      "file": "chunk-5-2.bin",
+      "cx": 5,
+      "cy": 2,
+      "hash": "7a2e691c1bc62638"
+    },
+    {
+      "file": "chunk-6-2.bin",
+      "cx": 6,
+      "cy": 2,
+      "hash": "b3b655af196ad754"
+    },
+    {
+      "file": "chunk-7-2.bin",
+      "cx": 7,
+      "cy": 2,
+      "hash": "c17963ba42cbbf6c"
+    },
+    {
+      "file": "chunk-8-2.bin",
+      "cx": 8,
+      "cy": 2,
+      "hash": "51003fa2f6403c0d"
+    },
+    {
+      "file": "chunk-9-2.bin",
+      "cx": 9,
+      "cy": 2,
+      "hash": "cf6b329d4c95d9da"
+    },
+    {
+      "file": "chunk-10-2.bin",
+      "cx": 10,
+      "cy": 2,
+      "hash": "d4f2de94d0538472"
+    },
+    {
+      "file": "chunk-11-2.bin",
+      "cx": 11,
+      "cy": 2,
+      "hash": "a901917859648a0d"
+    },
+    {
+      "file": "chunk-0-3.bin",
+      "cx": 0,
+      "cy": 3,
+      "hash": "7796c5be228fb70f"
+    },
+    {
+      "file": "chunk-1-3.bin",
+      "cx": 1,
+      "cy": 3,
+      "hash": "7d5cbe63c86cadee"
+    },
+    {
+      "file": "chunk-2-3.bin",
+      "cx": 2,
+      "cy": 3,
+      "hash": "6cba913dc0210b37"
+    },
+    {
+      "file": "chunk-3-3.bin",
+      "cx": 3,
+      "cy": 3,
+      "hash": "875708f353c606d5"
+    },
+    {
+      "file": "chunk-4-3.bin",
+      "cx": 4,
+      "cy": 3,
+      "hash": "22a271ede944e7ca"
+    },
+    {
+      "file": "chunk-5-3.bin",
+      "cx": 5,
+      "cy": 3,
+      "hash": "ec017841de2de8fb"
+    },
+    {
+      "file": "chunk-6-3.bin",
+      "cx": 6,
+      "cy": 3,
+      "hash": "a22e76a998cf733a"
+    },
+    {
+      "file": "chunk-7-3.bin",
+      "cx": 7,
+      "cy": 3,
+      "hash": "323bdd80aba0051e"
+    },
+    {
+      "file": "chunk-8-3.bin",
+      "cx": 8,
+      "cy": 3,
+      "hash": "07b8831f2f40d5dd"
+    },
+    {
+      "file": "chunk-9-3.bin",
+      "cx": 9,
+      "cy": 3,
+      "hash": "ceea0062e4944b31"
+    },
+    {
+      "file": "chunk-10-3.bin",
+      "cx": 10,
+      "cy": 3,
+      "hash": "94370e9d7cfdf2fc"
+    },
+    {
+      "file": "chunk-11-3.bin",
+      "cx": 11,
+      "cy": 3,
+      "hash": "0ef3f42de672c710"
+    },
+    {
+      "file": "chunk-0-4.bin",
+      "cx": 0,
+      "cy": 4,
+      "hash": "7429526bf4613ba5"
+    },
+    {
+      "file": "chunk-1-4.bin",
+      "cx": 1,
+      "cy": 4,
+      "hash": "e933859fd2c7195a"
+    },
+    {
+      "file": "chunk-2-4.bin",
+      "cx": 2,
+      "cy": 4,
+      "hash": "e9ba5887adb47e3e"
+    },
+    {
+      "file": "chunk-3-4.bin",
+      "cx": 3,
+      "cy": 4,
+      "hash": "c1aea7143a27abef"
+    },
+    {
+      "file": "chunk-4-4.bin",
+      "cx": 4,
+      "cy": 4,
+      "hash": "5c7c0ecf70ec8468"
+    },
+    {
+      "file": "chunk-5-4.bin",
+      "cx": 5,
+      "cy": 4,
+      "hash": "e7a18caf55b83105"
+    },
+    {
+      "file": "chunk-6-4.bin",
+      "cx": 6,
+      "cy": 4,
+      "hash": "0602b7775d7d2053"
+    },
+    {
+      "file": "chunk-7-4.bin",
+      "cx": 7,
+      "cy": 4,
+      "hash": "0bb7158c63520ab1"
+    },
+    {
+      "file": "chunk-8-4.bin",
+      "cx": 8,
+      "cy": 4,
+      "hash": "df2e55f57ee0b28d"
+    },
+    {
+      "file": "chunk-9-4.bin",
+      "cx": 9,
+      "cy": 4,
+      "hash": "775d0839ef8cc4c5"
+    },
+    {
+      "file": "chunk-10-4.bin",
+      "cx": 10,
+      "cy": 4,
+      "hash": "b52ff79307a3315d"
+    },
+    {
+      "file": "chunk-11-4.bin",
+      "cx": 11,
+      "cy": 4,
+      "hash": "940cf8a93fe12e26"
+    },
+    {
+      "file": "chunk-0-5.bin",
+      "cx": 0,
+      "cy": 5,
+      "hash": "94edd634766f96ac"
+    },
+    {
+      "file": "chunk-1-5.bin",
+      "cx": 1,
+      "cy": 5,
+      "hash": "8ea221ca373078a4"
+    },
+    {
+      "file": "chunk-2-5.bin",
+      "cx": 2,
+      "cy": 5,
+      "hash": "f8343b2a5a13cf34"
+    },
+    {
+      "file": "chunk-3-5.bin",
+      "cx": 3,
+      "cy": 5,
+      "hash": "455829c0b7804178"
+    },
+    {
+      "file": "chunk-4-5.bin",
+      "cx": 4,
+      "cy": 5,
+      "hash": "479eae15482acda4"
+    },
+    {
+      "file": "chunk-5-5.bin",
+      "cx": 5,
+      "cy": 5,
+      "hash": "d6e2e72ef524cb75"
+    },
+    {
+      "file": "chunk-6-5.bin",
+      "cx": 6,
+      "cy": 5,
+      "hash": "bfa296a8a5ad173e"
+    },
+    {
+      "file": "chunk-7-5.bin",
+      "cx": 7,
+      "cy": 5,
+      "hash": "32c21fd7e43fe1ef"
+    },
+    {
+      "file": "chunk-8-5.bin",
+      "cx": 8,
+      "cy": 5,
+      "hash": "dade61ec0291fec3"
+    },
+    {
+      "file": "chunk-9-5.bin",
+      "cx": 9,
+      "cy": 5,
+      "hash": "50af4ab1b7deee8b"
+    },
+    {
+      "file": "chunk-10-5.bin",
+      "cx": 10,
+      "cy": 5,
+      "hash": "1849b854dc4eba81"
+    },
+    {
+      "file": "chunk-11-5.bin",
+      "cx": 11,
+      "cy": 5,
+      "hash": "a3ed8a145050a33d"
+    }
+  ],
+  "interiors": [],
+  "landmarks": [],
+  "wakePoints": [],
+  "waystones": [
+    {
+      "id": "under_square",
+      "x": 80,
+      "y": 135
+    },
+    {
+      "id": "under_crown",
+      "x": 77,
+      "y": 7
+    },
+    {
+      "id": "under_mire",
+      "x": 137,
+      "y": 71
+    },
+    {
+      "id": "taproots",
+      "x": 230,
+      "y": 72
+    },
+    {
+      "id": "old_diggings",
+      "x": 303,
+      "y": 71
+    },
+    {
+      "id": "underlake",
+      "x": 230,
+      "y": 168
+    },
+    {
+      "id": "halfway_street",
+      "x": 271,
+      "y": 149
+    }
+  ],
+  "zones": [],
+  "grounds": {}
+}

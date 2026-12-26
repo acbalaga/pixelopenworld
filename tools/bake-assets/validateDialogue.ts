@@ -1,3 +1,4 @@
+import { ROAD_FLAG, SHAFT_FLAG, STREET_FLAG } from '../../src/content/world/undercroftStairs';
 import { PATHS } from '../../src/content/paths';
 import { SHOP_BALANCE } from '../../src/content/balance/shop';
 import { CREATURES, DIALOGUES, NPCS, SHOPS, REQUESTS } from '../../tests/support/content';
@@ -209,7 +210,9 @@ export function validateDialogue(
     songFlags.has(f) ||
     f.startsWith('claimed:') ||
     f.startsWith('claimYield:') ||
-    f === IV_REQUEST_FLAGS.signals;
+    f === IV_REQUEST_FLAGS.signals ||
+    // The Undercroft's road and street, and its lift shaft (POW-M9-09).
+    [ROAD_FLAG, STREET_FLAG, SHAFT_FLAG].includes(f);
   for (const [key, r] of Object.entries(refs.requests)) {
     const label = `request ${key}`;
     if (r.id !== key) errors.push(`${label}: id ${r.id} does not match its key`);

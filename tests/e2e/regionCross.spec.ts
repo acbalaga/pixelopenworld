@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LEDGE_ROAD, MULE_ROAD } from '../../src/content/world/crossings';
+import { stairTile } from '../../src/content/world/dungeons/cellars';
 import { KEEP_DOOR, THORNWALL_BUILT } from '../../src/content/world/dungeons/thornwall';
 import { WAYS_WEST } from '../../src/content/world/dungeons/west';
+import { UNDERCROFT_STAIRS } from '../../src/content/world/undercroftStairs';
 import { watchProblems } from './helpers';
 
 // Crossing between regions (POW-M8-10 part A), on a phone. Each crossing stands at a route's end:
@@ -194,5 +196,17 @@ test('a new character walks up to the Crown from the desert and from the mountai
   await ready(page);
   await cross(page, MULE_ROAD.frostspine, 'crown', MULE_ROAD.crown.land);
   await cross(page, MULE_ROAD.crown, 'frostspine', MULE_ROAD.frostspine.land);
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('a stair in Whisperwood goes down to the Undercroft, and up again', async ({ page }) => {
+  const stair = UNDERCROFT_STAIRS.find((s) => s.region === 'whisperwood')!;
+  const problems = await watchProblems(page);
+  await page.goto(
+    `/?region=whisperwood&at=${stair.land.x},${stair.land.y}&nosave=1&foes=0&crowd=0&weather=clear`,
+  );
+  await ready(page);
+  await cross(page, stair.at, 'undercroft', stair.down);
+  await cross(page, stairTile(stair.room), 'whisperwood', stair.land);
   expect(problems.pageErrors).toEqual([]);
 });

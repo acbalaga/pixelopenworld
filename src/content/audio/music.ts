@@ -456,6 +456,47 @@ export const CROWN_NIGHT_TRACK: TrackDef = {
   ],
 };
 
+// The Undercroft (regions/09): one lamp, a drip, and somebody humming a long way along. It has no day, so the
+// night is the same tune with the hummer farther off.
+export const UNDER_DAY_TRACK: TrackDef = {
+  id: 'music.undercroft_day',
+  bpm: 54,
+  rowsPerPattern: 12,
+  channels: [
+    { name: 'lead', instrument: { wave: 'triangle', attack: 0.08, release: 0.8, gain: 0.12 } },
+    { name: 'bass', instrument: { wave: 'sine', attack: 0.4, release: 1, gain: 0.24 } },
+    { name: 'drip', instrument: { wave: 'sine', attack: 0, release: 0.5, gain: 0.06 } },
+  ],
+  patterns: {
+    lead1: ['.:2', 'D4:3', 'F4:1', 'E4:4', '.:2'],
+    lead2: ['A3:4', 'C4:2', 'D4:4', '.:2'],
+    lead3: ['.:12'],
+    lead4: ['F4:2', 'E4:2', 'D4:6', '.:2'],
+    bassD: ['D2:12'],
+    bassA: ['A2:8', 'C3:4'],
+    drip1: ['.:5', 'A5:1', '.:6'],
+    drip2: ['.:9', 'D6:1', '.:2'],
+  },
+  order: [
+    ['lead1', 'bassD', 'drip1'],
+    ['lead3', 'bassA', 'drip2'],
+    ['lead2', 'bassD', 'drip1'],
+    ['lead4', 'bassA', 'drip2'],
+  ],
+};
+
+export const UNDER_NIGHT_TRACK: TrackDef = {
+  ...UNDER_DAY_TRACK,
+  id: 'music.undercroft_night',
+  bpm: 46,
+  order: [
+    ['lead3', 'bassD', 'drip1'],
+    ['lead1', 'bassD', 'drip2'],
+    ['lead3', 'bassA', 'drip2'],
+    ['lead4', 'bassA', 'drip1'],
+  ],
+};
+
 /** Each region's day and night track ids. Nothing plays them by region yet (in-play music is a later ticket). */
 export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string }>> = {
   whisperwood: { day: WHISPERWOOD_DAY_TRACK.id, night: WHISPERWOOD_NIGHT_TRACK.id },
@@ -465,4 +506,5 @@ export const REGION_MUSIC: Readonly<Record<string, { day: string; night: string 
   frostspine: { day: FROST_DAY_TRACK.id, night: FROST_NIGHT_TRACK.id },
   glass_desert: { day: DESERT_DAY_TRACK.id, night: DESERT_NIGHT_TRACK.id },
   crown: { day: CROWN_DAY_TRACK.id, night: CROWN_NIGHT_TRACK.id },
+  undercroft: { day: UNDER_DAY_TRACK.id, night: UNDER_NIGHT_TRACK.id },
 };

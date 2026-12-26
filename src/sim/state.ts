@@ -624,6 +624,10 @@ export interface Boss {
   taken?: number;
   /** The tick its watch was taken over (the Regent), and where whoever did stood last (px). */
   watch?: { since: number; who: number } | undefined;
+  /** The Taproot (POW-M9-09): the tick it next goes under, the tick it comes up again, and the hole it does by. */
+  riseAt?: number;
+  under?: number | undefined;
+  hole?: number | undefined;
 }
 
 /** What the avatar has done with people: flags set by dialogue, and requests taken. */
@@ -914,6 +918,14 @@ export interface SimState {
   thawed?: readonly { x: number; y: number; w: number; h: number }[] | undefined;
   flame?: number | undefined;
   still?: Record<string, number> | undefined;
+  /** The Undercroft (POW-M9-09), transient: the rope in hand, ropes tied off (px), a winch at work, and the
+   *  tick until which a hand light stays out. */
+  rope?: import('./rope').Rope | undefined;
+  tied?: (readonly { x: number; y: number }[])[] | undefined;
+  haul?: { who: number; at: number; dir?: readonly [number, number] } | undefined;
+  snuffed?: number;
+  /** The Long Rope's rest. */
+  lineRest?: number;
   /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */
   drift?: import('./stones').DriftRide | undefined;
   bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;

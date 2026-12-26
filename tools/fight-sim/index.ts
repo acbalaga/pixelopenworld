@@ -9,6 +9,7 @@
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
+ *   --undercroft  the Undercroft's roster, each at the par of its own tier (POW-M9-09)
  *   --tier78      the tier 7 and 8 builds against Frostspine's roster (POW-M9-10B)
  *   --tier56      the tier 5 and 6 builds against Ironvale's roster (POW-M9-10A)
  *   --tier34      the tier 3 and 4 builds against the tier 3 roster (POW-M8-09A)
@@ -35,12 +36,14 @@ import {
   TIER6_PAR,
   TIER7_PAR,
   TIER8_PAR,
+  UNDERCROFT_PAR,
 } from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
 import { runTier34 } from './tier34';
 import { runTier56 } from './tier56';
 import { runTier78 } from './tier78';
+import { runUndercroft } from './undercroft';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -90,6 +93,14 @@ if (process.argv.includes('--tier56')) {
 }
 
 // Tier 7 and 8 mode (POW-M9-10B): the last two steps of the gear curve, then done.
+if (process.argv.includes('--undercroft')) {
+  runUndercroft(
+    Number(arg('--seeds') ?? 10),
+    arg('--out') ?? 'reports/fight-sim-undercroft.md',
+    !process.argv.includes('--no-write'),
+  );
+  process.exit(0);
+}
 if (process.argv.includes('--tier78')) {
   runTier78(
     Number(arg('--seeds') ?? 10),
@@ -187,6 +198,8 @@ for (const b of BUILDS)
       if (TIER7_PAR.has(creature)) continue;
       // The Crown's at tier 8 par, there too (POW-M9-08).
       if (TIER8_PAR.has(creature)) continue;
+      // The Undercroft's at the par of its own tier, in `--undercroft` (POW-M9-09).
+      if (UNDERCROFT_PAR.has(creature)) continue;
       // The tuned tier 3 bosses are checked at tier 3 par by `--tier34` (POW-M8-10 part C).
       if (TIER3_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);

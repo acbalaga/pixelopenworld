@@ -38,6 +38,8 @@ const solidBody = (d: FixtureDef): boolean =>
   !(d.type === 'mover' && !d.mover?.wall) &&
   !(d.type === 'decor' && !d.size) &&
   !d.hidden &&
+  // A lift of the Undercroft is mended by hand, from beside it, and its door in the hall with it (POW-M9-09).
+  !/\.uc(\d_lift_gate|_cage_\d)$/.test(d.kind) &&
   !d.present;
 
 const land = (region: string): Land => {
@@ -85,7 +87,7 @@ function wander(region: string, x: number, y: number, free = new Set<string>()):
     const { grid, shut, doors, at } = LANDS[r]!;
     const here = doors.get(`${tx},${ty}`);
     for (const d of here ?? []) {
-      if (d.unlockedBy || d.flagGate || d.hidden || d.crossNeeds) continue;
+      if (d.unlockedBy || d.flagGate || d.hidden || d.crossNeeds || d.present) continue;
       if (d.cross) push(d.cross.region, d.cross.x, d.cross.y);
       // The caravan city's way out leads to its gate, at whichever well it is.
       const leads = d.toCamp ? campGateKind(campOn(0).id) : d.to;

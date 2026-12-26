@@ -46,7 +46,7 @@ interface Ground {
 const grounds = new Map<string, Ground>();
 
 /** The regions a player can be in: the ones a crossing leads out of. */
-export const DOOR_REGIONS = [...new Set(CROSSINGS.map((c) => c.region))];
+export const DOOR_REGIONS = [...new Set([...CROSSINGS.map((c) => c.region), 'undercroft'])];
 
 /** A region's ground, and every way on that stands on it, read from the baked map. */
 export function ground(region: string): Ground {
@@ -135,7 +135,10 @@ export class DoorWalker {
       if (b) b.solid = false;
     }
     // The caravan city's gate is only there on its days, and two ways ask for a mount or a wind.
-    const { when, crossNeeds } = FIXTURES[w.kind]!;
+    const { when, crossNeeds, present } = FIXTURES[w.kind]!;
+    // A stair boarded over until a lift is mended below (POW-M9-09).
+    if (present && 'from' in present && present.from)
+      getComp(this.s.entities, this.me, 'journal')!.flags.push(present.from);
     if (when && 'camp' in when)
       while (campNow(this.s).id !== when.camp) this.s.worldTick += 24 * 3600;
     // The storms leave one hatch of three bare at a time (POW-M9-06).

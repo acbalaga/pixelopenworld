@@ -68,6 +68,7 @@ export interface PlaceDef {
     | 'dunes'
     // The Crown (POW-M9-08): the gate, the two camps, and each hermit's own ground.
     | 'west_gate'
+    | 'undercroft'
     | 'first_camp'
     | 'cold_forge'
     | 'woodwards_lodge'

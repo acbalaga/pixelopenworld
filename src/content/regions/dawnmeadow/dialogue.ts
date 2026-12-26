@@ -1300,12 +1300,20 @@ function withAuthored(base: Readonly<Record<string, Dialogue>>): Record<string, 
           { text: 'dlg.c_bye', next: null },
         ],
       };
-      if (rest.length > 0)
-        nodes['work2'] = {
-          id: 'work2',
+      // And a third page past that, if it takes one (Wren, with two Threads: POW-M9-09).
+      for (let page = 2, left = rest; left.length > 0; page++) {
+        const here = left.slice(0, left.length > 5 ? 4 : 5);
+        left = left.slice(here.length);
+        nodes[`work${page}`] = {
+          id: `work${page}`,
           text: 'dlg.rq.work',
-          choices: [...rest.flatMap((f) => [f.offer, f.remind]), { text: 'dlg.c_bye', next: null }],
+          choices: [
+            ...here.flatMap((f) => [f.offer, f.remind]),
+            ...(left.length > 0 ? [{ text: 'dlg.c_more', next: `work${page + 1}` }] : []),
+            { text: 'dlg.c_bye', next: null },
+          ],
         };
+      }
       entries.unshift(...flows.map((f) => f.ready));
       // The door shows only if some job could be offered: what every job needs, this needs.
       const shared = (flows[0]?.gates ?? []).filter((c) =>

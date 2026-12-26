@@ -1,4 +1,5 @@
 import { CR_BOSS_SPAWNS, CR_DUNGEON_SPAWNS } from './dungeons/crownSpawns';
+import { UC_BOSS_SPAWNS, UC_DUNGEON_SPAWNS } from './dungeons/undercroftSpawns';
 import { FS_BOSS_SPAWNS, FS_DUNGEON_SPAWNS } from './dungeons/frostspineSpawns';
 import { GD_BOSS_SPAWNS, GD_DUNGEON_SPAWNS } from './dungeons/glassDesertSpawns';
 import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
@@ -405,6 +406,19 @@ export const REGIONS: readonly RegionDef[] = [
       ],
       // The secrets in the open.
       chests: CR_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
+    },
+  },
+  // The Undercroft (POW-M9-09): under all of them, tiers 3 to 5 so far, by how deep it is. Everything in it
+  // stands in a room, so its supply is its rooms' own.
+  {
+    id: 'undercroft',
+    name: 'The Undercroft',
+    tier: 5,
+    status: 'planned',
+    supply: {
+      nodes: ['node.fishing_underlake'],
+      spawners: [...UC_DUNGEON_SPAWNS.map((k) => `spawner.${k}`), ...UC_BOSS_SPAWNS],
+      chests: [],
     },
   },
 ];

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "sunken_mire",
-  "hash": "fe9d6747b09c29b3",
+  "hash": "63dc9df7269c9a39",
   "seed": 20260512,
   "chunks": {
     "w": 12,
@@ -363,7 +363,7 @@
       "file": "chunk-2-3.bin",
       "cx": 2,
       "cy": 3,
-      "hash": "3bc3fddb80b17e1b"
+      "hash": "22dc4344c0330a5f"
     },
     {
       "file": "chunk-3-3.bin",

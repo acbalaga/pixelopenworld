@@ -4,6 +4,7 @@ import {
   FROSTSPINE_BUILT,
   GLASS_DESERT_BUILT,
   CROWN_BUILT,
+  UNDERCROFT_BUILT,
   SALTREACH_BUILT,
   WHISPERWOOD_BUILT,
 } from '../../src/content/world/dungeons/registry';
@@ -122,6 +123,7 @@ describe('the Rootway graph', () => {
         ...FROSTSPINE_BUILT,
         ...GLASS_DESERT_BUILT,
         ...CROWN_BUILT,
+        ...UNDERCROFT_BUILT,
       ].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
     for (const f of DESERT_FIXTURES) elsewhere.add(f.kind);

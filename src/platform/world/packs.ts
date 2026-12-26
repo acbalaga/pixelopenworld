@@ -24,6 +24,7 @@ const SOURCES: PackSources = {
   frostspine: () => import('../../content/regions/frostspine/pack'),
   glass_desert: () => import('../../content/regions/glass_desert/pack'),
   crown: () => import('../../content/regions/crown/pack'),
+  undercroft: () => import('../../content/regions/undercroft/pack'),
   ...(__SLICE_PACK__ ? { slice: () => import('../../content/regions/slice/pack') } : {}),
 };
 

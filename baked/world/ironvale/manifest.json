@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "ironvale",
-  "hash": "8c896cefe2d2867a",
+  "hash": "1815b255a5834ef4",
   "seed": 20260407,
   "chunks": {
     "w": 12,
@@ -193,7 +193,7 @@
       "file": "chunk-1-1.bin",
       "cx": 1,
       "cy": 1,
-      "hash": "4bb17929f18719ab"
+      "hash": "05104a5290bf9718"
     },
     {
       "file": "chunk-2-1.bin",

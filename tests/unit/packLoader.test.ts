@@ -109,6 +109,7 @@ describe('the pack loader', () => {
       'saltreach',
       'slice',
       'sunken_mire',
+      'undercroft',
       'whisperwood',
     ]);
   });

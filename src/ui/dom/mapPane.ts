@@ -730,6 +730,7 @@ export class MapPane {
       this.circle(ctx, this.picked, this.picked.r);
     // The nearest are drawn last, over the rest.
     for (const { tag } of [...drawn].reverse()) this.tagMark(ctx, tag);
+    for (const l of sheet?.lamps ?? []) this.lamp(ctx, l);
     for (const way of sheet?.ways ?? []) this.mark(ctx, way.kind, way.x, way.y);
     const track = readTrack(this.deps.settings.get().menuViews['mapTrack']);
     if (track && track.region === v.region && this.inSheet(track))
@@ -903,6 +904,18 @@ export class MapPane {
     ctx.stroke();
   }
 
+  /** A lamp of the Undercroft: a full dot where it burns, a hollow one where it doesn't yet. */
+  private lamp(ctx: CanvasRenderingContext2D, l: { x: number; y: number; lit: boolean }): void {
+    const { x, y } = this.toScreen(l.x + 0.5, l.y + 0.5);
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(2.5, this.markSize() * 0.6), 0, Math.PI * 2);
+    ctx.lineWidth = 1;
+    ctx.fillStyle = color(l.lit ? MAP_MARK.rumor : MAP_PAPER);
+    ctx.fill();
+    ctx.strokeStyle = color(l.lit ? MAP_MARK.ink : MAP_MARK.rumor);
+    ctx.stroke();
+  }
+
   /** Draws one mark. Each kind has its own shape, so none depends on color alone. */
   private mark(
     ctx: CanvasRenderingContext2D,
@@ -1017,7 +1030,14 @@ export class MapPane {
         (this.mode === 'whole' && landEnd(v.region) < Infinity ? `. ${S.wholeHint}` : '') +
         (v.tides ? ` ${v.tides}` : '');
     const off = this.off();
-    const sig = JSON.stringify([sheet?.label, sheet?.ways, this.tags, v.stones, [...off]]);
+    const sig = JSON.stringify([
+      sheet?.label,
+      sheet?.ways,
+      sheet?.lamps,
+      this.tags,
+      v.stones,
+      [...off],
+    ]);
     if (sig === this.listSig) return;
     this.listSig = sig;
     this.fillKinds(off);

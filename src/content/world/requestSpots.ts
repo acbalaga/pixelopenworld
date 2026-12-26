@@ -33,6 +33,7 @@ import { CR_REQUEST_FIXTURES, CR_REQUEST_SITES, CR_SITES } from '../pois/crownRe
 import { GD_REQUEST_FIXTURES, GD_REQUEST_SITES, GD_SITES } from '../pois/glassDesertRequestSites';
 import { WW_REQUEST_FIXTURES, WW_REQUEST_SITES } from '../pois/whisperwoodRequestSites';
 import type { FixtureDef } from './fixtures';
+import { ROAD_FLAG, SHAFT_FLAG, STREET_FLAG, UNDERCROFT } from './undercroftStairs';
 import { IV_TIMETABLE } from './rails/ironvale';
 import { railsOf } from './rails/network';
 
@@ -199,6 +200,21 @@ const levers = (): RequestSpot[] =>
       : [],
   );
 
+/**
+ * What The Lamplighter's Round is after, down in the Undercroft (POW-M9-09): the lamp, the lift or the
+ * street. From above, it is by the Inn Cellar. Held to the bake by `undercroftLand.test`.
+ */
+export const BELOW: Readonly<Record<string, { x: number; y: number }>> = {
+  'uc.lamp.uc1_lamp_u10': { x: 106, y: 135 },
+  'uc.lamp.uc1_lamp_u12': { x: 42, y: 136 },
+  [ROAD_FLAG]: { x: 75, y: 135 },
+  'uc.lamp.uc2_lamp_t7': { x: 236, y: 71 },
+  'uc.lift.2': { x: 243, y: 72 },
+  'uc.lamp.uc4_lamp_l6': { x: 232, y: 167 },
+  [STREET_FLAG]: { x: 279, y: 149 },
+  [SHAFT_FLAG]: { x: 281, y: 151 },
+};
+
 /** Where a request's flag is set in the open, if it is set by being or doing something there. */
 export function spotsOfFlag(flag: string): readonly RequestSpot[] {
   if (flag === IV_REQUEST_FLAGS.signals) return levers();
@@ -208,6 +224,12 @@ export function spotsOfFlag(flag: string): readonly RequestSpot[] {
   // The Crown's cold forge, which says itself what it wants (POW-M9-08).
   if (flag === FORGE_FLAG)
     return [{ id: 'fixture.cr_forge_cold', region: 'crown', x: 192, y: 236 }];
+  const under = BELOW[flag];
+  if (under)
+    return [
+      { id: 'way.dungeon.m1', region: 'dawnmeadow', x: 179, y: 215 },
+      { id: flag, region: UNDERCROFT, ...under },
+    ];
   const at = BY_FLAG.get(flag);
   return at ? [at] : [];
 }

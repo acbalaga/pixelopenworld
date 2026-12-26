@@ -9,6 +9,8 @@ import { FROST_BOSS_CREATURES } from '../../src/content/regions/frostspine/bosse
 import { FROST_CREATURES } from '../../src/content/regions/frostspine/creatures';
 import { MIRE_CREATURES } from '../../src/content/regions/sunken_mire/creatures';
 import { CREATURES } from '../../tests/support/content';
+import { UNDERCROFT_BOSS_CREATURES } from '../../src/content/regions/undercroft/bosses';
+import { UNDERCROFT_CREATURES } from '../../src/content/regions/undercroft/creatures';
 import { ROSTERS } from '../../src/content/world/rosters';
 import { ROLES, type Role } from '../../src/content/creatures/roles';
 
@@ -96,6 +98,15 @@ export const TIER7_PAR: ReadonlySet<string> = new Set([
 export const TIER8_PAR: ReadonlySet<string> = new Set([
   ...Object.keys(CROWN_CREATURES),
   ...Object.keys(CROWN_BOSS_CREATURES),
+]);
+
+/**
+ * The Undercroft's (POW-M9-09) go down a tier or so with each depth, so each is met at the par of its own tier,
+ * in `--undercroft`. Its cat never wants a fight.
+ */
+export const UNDERCROFT_PAR: ReadonlySet<string> = new Set([
+  ...Object.keys(UNDERCROFT_CREATURES),
+  ...Object.keys(UNDERCROFT_BOSS_CREATURES),
 ]);
 
 /**

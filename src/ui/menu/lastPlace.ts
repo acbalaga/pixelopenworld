@@ -21,6 +21,7 @@ const GROUND: Readonly<Record<string, SceneryId>> = {
   frostspine: 'hills',
   glass_desert: 'shore',
   crown: 'hills',
+  undercroft: 'fog',
 };
 
 export interface LastPlace {

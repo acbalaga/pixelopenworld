@@ -18,6 +18,12 @@ import { useHandWarmer } from './cold';
 import { useSled } from './sled';
 import { drinkSkin } from './desert';
 import { callStone } from './stones';
+import { rockBetween } from './rope';
+import { arriveAt } from './doorstep';
+import { nudge } from './systems/movement';
+import { tileOf } from './undercroft';
+import { UNDERCROFT as UC } from '../content/balance/undercroft';
+import { FIXTURES } from '../content/world/fixtures';
 
 /**
  * Gadgets (M3-14): the Use button on an item with a `gadget` does its one thing and uses it up.
@@ -148,6 +154,62 @@ function hush(state: SimState, who: EntityId, item: string): boolean {
   return true;
 }
 
+/** The Long Rope, thrown ahead: up the ledge in front, or something small to your feet. */
+function throwLine(state: SimState, who: EntityId): boolean {
+  const me = centerPx(state, who);
+  const p = getComp(state.entities, who, 'pos');
+  const facing = getComp(state.entities, who, 'avatar')?.facing;
+  if (!me || !p || facing === undefined) return false;
+  if (state.tick < (state.lineRest ?? 0)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
+    return true;
+  }
+  const d = dirStep(facing);
+  const l = Math.hypot(d.x, d.y);
+  const ahead = (at: Vec): number | null => {
+    const v = { x: at.x - me.x, y: at.y - me.y };
+    const on = (v.x * d.x + v.y * d.y) / l;
+    const off = Math.abs(v.x * d.y - v.y * d.x) / l;
+    return on > 0 && on <= UC.line.px && off <= 16 ? on : null;
+  };
+  const used = (): true => {
+    state.lineRest = state.tick + UC.line.rest;
+    emit(state.events, { type: 'gadgetUsed', who, item: 'item.long_rope', gadget: 'line' });
+    return true;
+  };
+  // A ledge, square on: it takes you where climbing it would.
+  for (const id of query(state.entities, 'fixture', 'pos')) {
+    if (!FIXTURES[getComp(state.entities, id, 'fixture')!.kind]?.climb || (d.x && d.y)) continue;
+    const q = getComp(state.entities, id, 'pos')!;
+    if (ahead(tileOf(q)) === null) continue;
+    p.x = q.x + d.x * 16 * SUBPX;
+    p.y = q.y + d.y * 16 * SUBPX;
+    arriveAt(state, who);
+    emit(state.events, { type: 'climbed', who, id });
+    return used();
+  }
+  let best: EntityId | null = null;
+  let least = Infinity;
+  for (const id of query(state.entities, 'fighter', 'ai', 'pos')) {
+    const f = getComp(state.entities, id, 'fighter')!;
+    const at = centerPx(state, id);
+    if (f.team === 0 || f.state === 'dead' || !at || isGreatFoe(state, id)) continue;
+    if ((getComp(state.entities, id, 'body')?.w ?? 0) > UC.line.bodyW * SUBPX) continue;
+    const on = ahead(at);
+    if (on === null || on >= least || rockBetween(state, me, at)) continue;
+    least = on;
+    best = id;
+  }
+  if (best === null) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return true;
+  }
+  const pull = Math.max(0, least - 20) * SUBPX;
+  nudge(state, best, Math.round((-d.x / l) * pull), Math.round((-d.y / l) * pull));
+  applyStatus(state, best, 'dazed', who, { ticks: 20 });
+  return used();
+}
+
 /** Uses a gadget from a bag slot. Returns false, using nothing, if it is not one or cannot be used now. */
 export function useGadget(state: SimState, who: EntityId, slot: number): boolean {
   const inv = getComp(state.entities, who, 'inventory');
@@ -171,6 +233,7 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   if (kind === 'skin') return drinkSkin(state, who);
   if (kind === 'caller') return callStone(state, who);
   if (kind === 'sled') return useSled(state, who);
+  if (kind === 'line') return throwLine(state, who);
   if (kind === 'hush') return hush(state, who, stack.item);
 
   if (kind === 'cleanse') {

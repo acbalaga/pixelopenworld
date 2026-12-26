@@ -9,6 +9,7 @@ import { GLASS_DESERT } from '../../src/content/world/regions/glass_desert/spec'
 import { IRONVALE } from '../../src/content/world/regions/ironvale/spec';
 import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';
 import { SUNKEN_MIRE } from '../../src/content/world/regions/sunken_mire/spec';
+import { UNDERCROFT_SPEC } from '../../src/content/world/regions/undercroft/spec';
 import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { STAMPS } from '../../src/content/world/stamps';
 import { Solid, decodeChunk } from '../../src/sim/world/chunk';
@@ -16,14 +17,22 @@ import { TileWorld } from '../../src/sim/world/world';
 import { bakeRegion } from '../../tools/bake-world/bake';
 
 const grids = Object.fromEntries(
-  [DAWNMEADOW, WHISPERWOOD, SALTREACH, IRONVALE, SUNKEN_MIRE, FROSTSPINE, GLASS_DESERT, CROWN].map(
-    (spec) => {
-      const grid = new TileWorld();
-      for (const [name, v] of bakeRegion(spec, STAMPS))
-        if (/\/chunk-\d+-\d+\.bin$/.test(name)) grid.set(decodeChunk(v as Uint8Array));
-      return [spec.id, grid];
-    },
-  ),
+  [
+    DAWNMEADOW,
+    WHISPERWOOD,
+    SALTREACH,
+    IRONVALE,
+    SUNKEN_MIRE,
+    FROSTSPINE,
+    GLASS_DESERT,
+    CROWN,
+    UNDERCROFT_SPEC,
+  ].map((spec) => {
+    const grid = new TileWorld();
+    for (const [name, v] of bakeRegion(spec, STAMPS))
+      if (/\/chunk-\d+-\d+\.bin$/.test(name)) grid.set(decodeChunk(v as Uint8Array));
+    return [spec.id, grid];
+  }),
 );
 
 /**

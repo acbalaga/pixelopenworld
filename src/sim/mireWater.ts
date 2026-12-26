@@ -1,3 +1,4 @@
+import { rootshod } from './undercroft';
 import { MIRE } from '../content/balance/mire';
 import { TAMEABLES } from '../content/taming';
 import { Terrain } from '../content/world/tileset';
@@ -84,7 +85,7 @@ function ridingWader(state: SimState): boolean {
 export function wadePct(state: SimState, who: EntityId): number {
   const wet = inWater(state, who);
   if (onStilts(state, who)) return wet ? MIRE.stilts.speedPct : MIRE.stilts.landPct;
-  if (!wet || ridingWader(state)) return 100;
+  if (!wet || ridingWader(state) || rootshod(state, who)) return 100;
   return MIRE.wade.speedPct;
 }
 

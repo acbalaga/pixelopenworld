@@ -24,6 +24,8 @@ import { currentWeather } from '../time';
 import { entityFlooded } from '../tide';
 import { ripplePct } from '../mireWater';
 import { glassPct } from '../desert';
+import { keptOff, ringAt } from '../undercroft';
+import { UNDERCROFT as UC } from '../../content/balance/undercroft';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
 /** Ticks a creature spends noticing before it commits (about a third of a second). */
@@ -46,6 +48,7 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
   // Fog, sand and storm cut how far a creature notices (M4-09).
   // Sand in the eyes (POW-M9-10B).
   if (hasStatus(state, by, 'blinded')) return null;
+  const own = getComp(state.entities, by, 'ai')?.creature ?? '';
   const range = Math.floor((rangeIn * noticePct(state, me.x * SUBPX, me.y * SUBPX)) / 100);
   let best: EntityId | null = null;
   let bestD = Infinity;
@@ -55,7 +58,7 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     // Nothing notices a diver, and ripples give a wader away to what stands in the water (POW-M9-02).
     if (state.dive?.who === id) continue;
     const c = centerPx(state, id);
-    if (!c) continue;
+    if (!c || keptOff(state, own, c)) continue;
     const d = len({ x: c.x - me.x, y: c.y - me.y });
     // Mossfriend: creatures of a kind the unit wears peace with never notice it first.
     const kind = getComp(state.entities, by, 'combatant')?.kind;
@@ -119,6 +122,10 @@ function walk(state: SimState, id: EntityId, dir: Vec, speed: number): boolean {
   }
   l = Math.sqrt(x * x + y * y);
   if (l === 0) return false;
+  // Nothing of the dark steps into a lit ring. One that is in one is only let out (POW-M9-09).
+  const own = getComp(state.entities, id, 'ai')?.creature ?? '';
+  const next = { x: me.x + (x / l) * 4, y: me.y + (y / l) * 4 };
+  if (keptOff(state, own, next) && !keptOff(state, own, me)) return false;
   const moved = nudge(state, id, Math.round((x / l) * speed), Math.round((y / l) * speed));
   return moved.x !== 0 || moved.y !== 0;
 }
@@ -454,7 +461,23 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   const tpos = ai.target === null ? null : centerPx(state, ai.target);
   const tf = ai.target === null ? null : getComp(state.entities, ai.target, 'fighter');
   const tdist = tpos ? len({ x: tpos.x - me.x, y: tpos.y - me.y }) : Infinity;
-  const targetOk = !!tpos && !!tf && tf.state !== 'dead' && tdist <= def.lose;
+  const targetOk =
+    !!tpos &&
+    !!tf &&
+    tf.state !== 'dead' &&
+    tdist <= def.lose &&
+    !keptOff(state, ai.creature, tpos);
+  // A lamp is lit on a thing of the dark: it goes, before anything else (POW-M9-09).
+  if (keptOff(state, ai.creature, me)) {
+    const lamp = ringAt(state, me)!;
+    if (ai.state === 'burrow') surfaceBody(state, id);
+    if (ai.state !== 'idle') enter(ai, 'idle');
+    ai.target = null;
+    ai.provoked = false;
+    const out = { x: me.x - lamp.x, y: me.y - lamp.y };
+    walk(state, id, len(out) < 1 ? { x: 1, y: 0 } : out, Math.max(speed, UC.flight));
+    return;
+  }
 
   switch (ai.state) {
     case 'idle': {

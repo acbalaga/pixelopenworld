@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "crown",
-  "hash": "efff3dd8fac4ce78",
+  "hash": "76e618aa6e16c89c",
   "seed": 20260808,
   "chunks": {
     "w": 12,
@@ -514,7 +514,7 @@
       "file": "chunk-6-5.bin",
       "cx": 6,
       "cy": 5,
-      "hash": "2b6a31f321dc1384"
+      "hash": "eb56a92b11bd7abc"
     },
     {
       "file": "chunk-7-5.bin",
@@ -1018,7 +1018,7 @@
       "file": "chunk-6-12.bin",
       "cx": 6,
       "cy": 12,
-      "hash": "59a89a745e6f9ba3"
+      "hash": "7075f1f9f40bfb8d"
     },
     {
       "file": "chunk-7-12.bin",

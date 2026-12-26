@@ -147,6 +147,23 @@ export type SimEvent =
   | { type: 'channel'; id: number; boss: string; step: 'begun' | 'stopped' | 'done' | 'last' }
   | { type: 'drill'; id: number; step: 'taken' | 'back' }
   | { type: 'relieve'; who: number; step: 'begun' | 'skill' | 'pull' | 'lost' | 'kept' }
+  /** The Undercroft (POW-M9-09): what became of a rope or a light, and a road or a street all lit. */
+  | {
+      type: 'under';
+      who: number;
+      step:
+        | 'roped'
+        | 'tied'
+        | 'slipped'
+        | 'swung'
+        | 'hauled'
+        | 'snuffed'
+        | 'road'
+        | 'street'
+        | 'stirs'
+        | 'keyed'
+        | 'caught';
+    }
   /** The Glass Desert's dungeons (POW-M9-07). */
   | { type: 'slotUsed'; who: number; id: number; item: string; step: 'taken' | 'put' | 'changed' }
   | { type: 'wokeRoom'; who: number; room: string }

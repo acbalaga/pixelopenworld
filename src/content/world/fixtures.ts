@@ -444,6 +444,31 @@ export interface FixtureDef {
   beam?: { dir: 0 | 2 | 4 | 6; needs?: string; burns?: true };
   /** Switch: a lamp. While it is on, its dark room is lit. A spark marks it in the dark (POW-M8-12). */
   glows?: true;
+  /**
+   * Switch: a lamp of the Undercroft (POW-M9-09). Lit, for good, nothing of the dark comes within this
+   * many tiles of it, and whoever lit it last wakes there.
+   */
+  ring?: number;
+  /**
+   * Gate or flood: a root (the Taproots). `light`: it draws back while anything bright is within `px`.
+   * `water`: it reaches over to wet hands within `px`, and lets go of whatever is lit.
+   */
+  root?: { minds: 'light' | 'water'; px: number };
+  /**
+   * The rope of the Old Diggings (`sim/rope`). A `coil` gives the end of one, `len` tiles long. A `ring`
+   * takes it, and counts as a switch that is on. A `hook` is over a drop: whoever holds a rope goes
+   * `swing` tiles across. A `winch` hauls the block the rope is tied to toward the first corner it is
+   * caught on, so what it does is up to the way it was walked.
+   */
+  rope?: {
+    does: 'coil' | 'ring' | 'hook' | 'winch';
+    len?: number;
+    swing?: readonly [number, number];
+  };
+  /** Gate or flood: open while the fixture of this kind is within `px` of its middle (the shoal's light). */
+  near?: { kind: string; px: number };
+  /** Switch: using it turns this dial to this setting (a handful of crumbs, off one jetty of many). */
+  sets?: { dial: string; to: string };
   /** Breakable: burnt, it sets light to what burns on the four tiles beside it a moment later. */
   fuse?: true;
   /** Switch: a mirror. Using it turns the glass from `/` to `\\` and back. */
@@ -462,8 +487,11 @@ export interface FixtureDef {
   flood?: {
     w: number;
     h: number;
-    /** `sand` is a pit it fills or a bank it buries (`bank`); `pit` is a drop to walk over on a rule. */
-    pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey' | 'sand' | 'pit';
+    /**
+     * `sand` is a pit it fills or a bank it buries (`bank`); `pit` is a drop to walk over on a rule.
+     * `roots` is a drop that roots reach over, and `stones` black water with stones that only show lit.
+     */
+    pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey' | 'sand' | 'pit' | 'roots' | 'stones';
     bank?: true;
     /** Drained, it leaves bad water standing: it can be waded, and poisons (POW-M9-03 part A). */
     bad?: true;

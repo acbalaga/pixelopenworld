@@ -28,6 +28,19 @@ export const MAP_STRINGS = {
   wholeHint: 'Dungeons you have been in show below the land, for reference.',
   /** The title of a dungeon's own sheet, and the mark on its way out. */
   below: 'Below ground',
+  /** The Undercroft's sheets, one to a depth, and what is on them (POW-M9-09). */
+  depths: {
+    'dungeon.uc_cellars': 'Depth 1, the Cellars',
+    'dungeon.uc_taproots': 'Depth 2, the Taproots',
+    'dungeon.uc_diggings': 'Depth 3, the Old Diggings',
+    'dungeon.uc_underlake': 'Depth 4, the Underlake',
+    'dungeon.uc_halfway': 'Depth 5, the Halfway Houses',
+  } as Readonly<Record<string, string>>,
+  shaftHall: 'The shaft hall',
+  lampsLit: '{n} of {of} lamps lit',
+  stairUp: 'The stair up to {region}',
+  stairDown: 'The stair down',
+  lift: 'The lift to the shaft hall',
   /** The caravan city's own sheet, and its mark on the land, wherever it is camped (POW-M9-06). */
   mirage: 'Mirage',
   mirageNow: 'Mirage, camped here today',
@@ -300,6 +313,13 @@ export const MAP_STRINGS = {
     east_gate: 'Eastern Gate Waystone',
     palace_steps: 'Palace Steps Waystone',
     high_stone: 'High Stone Waystone',
+    under_square: 'Under Hearthford Waystone',
+    under_crown: 'Under the Crown Waystone',
+    under_mire: 'Under the Mire Waystone',
+    taproots: 'Taproots Waystone',
+    old_diggings: 'Old Diggings Waystone',
+    underlake: 'Underlake Waystone',
+    halfway_street: 'Halfway Houses Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

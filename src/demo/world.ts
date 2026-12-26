@@ -19,6 +19,7 @@ import region5Url from '../../baked/atlas-region-5.png?url';
 import region6Url from '../../baked/atlas-region-6.png?url';
 import region7Url from '../../baked/atlas-region-7.png?url';
 import region8Url from '../../baked/atlas-region-8.png?url';
+import region9Url from '../../baked/atlas-region-9.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -262,6 +263,8 @@ import {
   signSprite,
 } from '../render/desertRooms';
 import { crownFrame, drawCrownBoss } from '../render/crownRooms';
+import { CROWN_JUMP, UNDERCROFT } from '../content/world/undercroftStairs';
+import { drawUndercroft, isUnder, jarLight } from '../render/undercroftView';
 import { CrownView, falling } from '../render/crownView';
 import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
@@ -288,12 +291,13 @@ import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
 import { inPieces } from '../sim/bossFires';
-import { carriesFlame } from '../sim/flame';
+import { handLight, inUndercroft } from '../sim/undercroft';
 import { thawedAt } from '../sim/slide';
 import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
 import { MIRE_STRINGS } from '../content/strings/mire';
+import { UNDERCROFT_STRINGS } from '../content/strings/undercroft';
 import { CROWN_STRINGS } from '../content/strings/crown';
 import { DESERT_STRINGS } from '../content/strings/desert';
 import { FROST_STRINGS } from '../content/strings/frost';
@@ -454,6 +458,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-6': region6Url,
       'region-7': region7Url,
       'region-8': region8Url,
+      'region-9': region9Url,
       dungeon: dungeonUrl,
     }),
   }));
@@ -1295,7 +1300,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const key = `${sprite}#${frame}`;
     let h = fixtureHandle.get(key);
     if (h === undefined) {
-      h = atlas.frame(sprite, frame);
+      // A frame that is not there throws, and a throw in here stops the game from drawing. Loud while it
+      // is being made and tested, and the wrong picture rather than none for whoever is playing.
+      h =
+        import.meta.env.DEV || atlas.has(sprite, frame)
+          ? atlas.frame(sprite, frame)
+          : atlas.firstFrame(sprite);
       fixtureHandle.set(key, h);
     }
     return h;
@@ -2606,9 +2616,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   };
   const mireLine = (text: string): void => notices.toast(text, 'mire');
   const frostLine = (text: string): void => notices.toast(text, 'frost');
+  let lampSaid = false;
+  // Whoever came off the edge of the Crown is told so where they come down (POW-M9-09).
+  let jumped = crossedInto === UNDERCROFT;
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
     // A diver is under the water: only their bubbles show (POW-M9-02).
-    if (isDiving(state, id)) return;
+    if (isDiving(state, id) || isUnder(state, id)) return;
     const f = state.entities.comps.fighter[id];
     const v = state.entities.comps.vel[id];
     let facing = state.entities.comps.avatar[id]?.facing ?? (f ? cardinalOf(f.aim) : 4);
@@ -3153,17 +3166,31 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 const def = FIXTURES[state.entities.comps.fixture[e.id]?.kind ?? ''];
                 const said = def?.callsBack ? CROWN_STRINGS.yours : CROWN_STRINGS.orders[e.at];
                 if (said && def?.sprite?.startsWith('prop.eg_board')) frostLine(said);
+                else if (def?.sprite === 'prop.uc_ripple') frostLine(UNDERCROFT_STRINGS.crumbs);
               } else if (e.type === 'evening' && e.who === who)
                 frostLine(CROWN_STRINGS.evening[e.part] ?? '');
               else if (e.type === 'channel') {
                 const said = (
-                  CROWN_STRINGS.channel as Record<string, Record<string, string> | undefined>
+                  {
+                    ...CROWN_STRINGS.channel,
+                    'boss.lanternjaw': UNDERCROFT_STRINGS.lanternjaw,
+                  } as Record<string, Record<string, string> | undefined>
                 )[e.boss]?.[e.step];
                 if (said) frostLine(said);
               } else if (e.type === 'drill') frostLine(CROWN_STRINGS.drill[e.step]);
               else if (e.type === 'relieve' && e.who === who)
                 frostLine(CROWN_STRINGS.relieve[e.step]);
-              else if (e.type === 'ironDoor' && e.who === who) frostLine(CROWN_STRINGS.ironDoor);
+              // The Undercroft (POW-M9-09): lamps, the rope, and what is under the floor.
+              else if (e.type === 'under' && e.who === who)
+                frostLine(UNDERCROFT_STRINGS.under[e.step]);
+              else if (e.type === 'switchChanged' && e.on && inUndercroft(state)) {
+                const kind = state.entities.comps.fixture[e.id]?.kind ?? '';
+                // The first lamp of a sitting says what lamps do. After that they only light.
+                if (FIXTURES[kind]?.ring && !lampSaid) {
+                  lampSaid = true;
+                  frostLine(UNDERCROFT_STRINGS.lamp);
+                }
+              } else if (e.type === 'ironDoor' && e.who === who) frostLine(CROWN_STRINGS.ironDoor);
               else if (e.type === 'offering' && e.who === who)
                 frostLine(
                   e.missing.length > 0
@@ -3813,6 +3840,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           drawClouds(now);
           if (drawnRoom) drawNoonRoom(fxPen, state, who, now);
           if (drawnRoom) drawCrownBoss(fxPen, state, now);
+          if (jumped) {
+            jumped = false;
+            if (Math.hypot(pxX / 16 - CROWN_JUMP.down.x, pxY / 16 - CROWN_JUMP.down.y) < 4)
+              frostLine(UNDERCROFT_STRINGS.jump);
+          }
+          drawUndercroft(fxPen, state, { x: pxX, y: pxY - 8 }, now);
           // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
           // drawn: four bands of black cover the rest of the view.
           if (!room.outdoors) {
@@ -4130,11 +4163,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   : undefined;
             if (l && def?.type !== 'waystone') glow(f.tx * 16 + 8, f.ty * 16 + 6, l);
           }
-          if (
-            state.entities.comps.inventory[who]?.equipment.off?.item === 'item.lantern' ||
-            carriesFlame(state, who)
-          )
-            glow(pxX, pxY - 8, LIGHTS.lantern);
+          const jar =
+            state.entities.comps.inventory[who]?.equipment.off?.item === 'item.shoal_jar'
+              ? jarLight(now)
+              : { x: 0, y: 0 };
+          if (handLight(state, who)) glow(pxX + jar.x, pxY - 8 + jar.y, LIGHTS.lantern);
         }
         // A mine lift's ride: the light goes as the cage sinks or climbs, until the far landing.
         const riding = rideProgress(state, who);

@@ -17,6 +17,7 @@ import { GLASS_DESERT_MAIN_DUNGEONS } from './glassDesert';
 import { GD_MINIS } from './glassDesertMinis';
 import { CROWN_MAIN_DUNGEONS } from './crown';
 import { CR_MINIS } from './crownMinis';
+import { UNDERCROFT_BUILT } from './undercroft';
 
 export { BUILT_DUNGEONS };
 
@@ -41,6 +42,8 @@ export const GLASS_DESERT_BUILT = [...GLASS_DESERT_MAIN_DUNGEONS, ...GD_MINIS] a
 /** The Crown's dungeons (POW-M9-08 part B): the four, then the mini-dungeons. */
 export const CROWN_BUILT = [...CROWN_MAIN_DUNGEONS, ...CR_MINIS] as const;
 
+export { UNDERCROFT_BUILT };
+
 /** Every built dungeon of every region. */
 export const ALL_BUILT_DUNGEONS = [
   ...BUILT_DUNGEONS,
@@ -51,4 +54,5 @@ export const ALL_BUILT_DUNGEONS = [
   ...FROSTSPINE_BUILT,
   ...GLASS_DESERT_BUILT,
   ...CROWN_BUILT,
+  ...UNDERCROFT_BUILT,
 ] as const;

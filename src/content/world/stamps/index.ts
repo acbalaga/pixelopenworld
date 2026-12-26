@@ -2,6 +2,7 @@ import type { StampV2 } from '../../../sim/world/stamp';
 import { ALL_BUILT_DUNGEONS } from '../dungeons/registry';
 import { WORLD_INTERIORS } from '../interiors';
 import { MINES } from '../mines/registry';
+import { SHAFT_STAMP } from '../dungeons/shaftHall';
 import { DAWNMEADOW_STAMPS } from './dawnmeadow';
 import { HEARTHFORD } from './hearthford';
 import { MOUTH_STAMPS } from './mouths';
@@ -54,6 +55,7 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...CR_POI_STAMPS,
     ...POI_STAMPS,
     ...MOUTH_STAMPS,
+    SHAFT_STAMP,
     ...ALL_BUILT_DUNGEONS.flatMap((d) => d.stamps),
     ...WORLD_INTERIORS.flatMap((i) => i.stamps),
     ...MINES.flatMap((m) => m.stamps),
