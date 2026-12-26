@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { SPRITES } from '../../src/content/sprites';
-import { OPENING_FRAMES, fixtureFrame, openingFrame } from '../../src/render/fixtureFrame';
+import {
+  OPENING_FRAMES,
+  dialFrame,
+  fixtureFrame,
+  openingFrame,
+} from '../../src/render/fixtureFrame';
 
 // A fixture asks the atlas for a frame by its type. A frame the sprite does not have throws inside
 // the render loop and the game stops drawing (a vent on the plate sprite did exactly that).
@@ -23,6 +28,22 @@ describe('fixture sprite frames', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  // The shoal of the Underlake keeps its setting on a ripple with one frame, and was asked for `up`.
+  it('everything with settings has a frame at each of them', () => {
+    const missing: string[] = [];
+    let n = 0;
+    for (const [kind, def] of Object.entries(FIXTURES)) {
+      if (!def.sprite || !def.dial) continue;
+      n++;
+      def.dial.forEach((_, i) => {
+        const f = dialFrame(def, i);
+        if (!sheet.get(def.sprite!)?.has(f)) missing.push(`${kind}: ${def.sprite}#${f}`);
+      });
+    }
+    expect(missing).toEqual([]);
+    expect(n).toBeGreaterThan(5);
   });
 
   // The sand hatches of the Glass Desert and the doors of the Crown are drawn shut and open, with

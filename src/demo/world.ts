@@ -1300,7 +1300,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     const key = `${sprite}#${frame}`;
     let h = fixtureHandle.get(key);
     if (h === undefined) {
-      h = atlas.frame(sprite, frame);
+      // A frame that is not there throws, and a throw in here stops the game from drawing. Loud while it
+      // is being made and tested, and the wrong picture rather than none for whoever is playing.
+      h =
+        import.meta.env.DEV || atlas.has(sprite, frame)
+          ? atlas.frame(sprite, frame)
+          : atlas.firstFrame(sprite);
       fixtureHandle.set(key, h);
     }
     return h;

@@ -13,6 +13,7 @@ import { SUBPX } from '../sim/kernel/fixed';
 import type { SimState } from '../sim/state';
 import { channelSpot } from '../sim/systems/bossCrown';
 import type { FxPen } from './dungeonFx';
+import { dialFrame } from './fixtureFrame';
 import { Layer } from './renderer';
 
 const TILE = 16;
@@ -27,11 +28,7 @@ export function crownFrame(state: SimState, id: EntityId, frame: string): string
     return part === 0 ? 'base' : `part_${part}`;
   }
   if (!def.dial) return frame;
-  const n = Math.max(0, def.dial.indexOf(f.fed?.[0] ?? (def.dial[0] as string)));
-  if (def.callsBack) return n === 0 ? 'up' : 'theirs';
-  // A board has a mark for each order. A wheel is only turned, and turned back.
-  if (n === 2 && def.sprite?.startsWith('prop.eg_board')) return 'at_2';
-  return n % 2 ? 'down' : 'up';
+  return dialFrame(def, Math.max(0, def.dial.indexOf(f.fed?.[0] ?? (def.dial[0] as string))));
 }
 
 /** Over the floor of a boss's room: what it is doing, and where that can be stopped. */
