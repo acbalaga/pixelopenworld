@@ -299,7 +299,7 @@ export function recomputeGear(state: SimState, who: EntityId): void {
 
 /**
  * The pool maxima for what is worn now. Out of a fight a full pool stays full. In one, every pool
- * keeps what it holds, so taking a piece off and putting it on again never heals (POW-M9-22, gear
+ * keeps what it holds, so taking a piece off and putting it on again never heals (POW-M9-23, gear
  * that gives Health).
  */
 function refitPools(state: SimState, who: EntityId): void {

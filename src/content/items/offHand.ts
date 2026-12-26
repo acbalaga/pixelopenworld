@@ -5,7 +5,7 @@ import { item } from './define';
 import type { ItemDef, RecipeDef } from './types';
 
 /**
- * Support pieces for the off hand (POW-M9-22, owner 2026-12-26): what a character holds there
+ * Support pieces for the off hand (POW-M9-23, owner 2026-12-26): what a character holds there
  * besides a shield, one of each kind at every tier. What each does is in `balance/offHand.ts`; its
  * value, wear and defense follow the gear curve as every other piece's do.
  */

@@ -15,7 +15,7 @@ import { ARMOR, BUILDS, MORE_BUILDS, OFF_HAND_FOR, type Build, type SimTier } fr
 import { runScript } from './harness';
 
 /**
- * Every playstyle side by side (POW-M9-22): each weapon line and each school of magic against every
+ * Every playstyle side by side (POW-M9-23): each weapon line and each school of magic against every
  * boss, at the par of the boss's own tier, with an empty off hand and with its own off-hand piece.
  * One table says who is slow and who falls. The Sleeper is left out: it is met by lamplight.
  */
@@ -86,7 +86,7 @@ export function runPlaystyles(seeds: number, out: string, write: boolean): void 
   });
   const md = `# Fight simulator: every playstyle
 
-Made by \`npm run fight-sim -- --playstyles\` (POW-M9-22). Do not edit by hand. ${seeds} seeds per boss, ${BOSSES.length} bosses, each met at the par of its own tier by a character who has trained one skill only, trades blows, and uses none of what the room offers. Time is against the typical build with an empty off hand: 100% is typical, less is faster. Falls is the share of fights lost. Shown, not checked.
+Made by \`npm run fight-sim -- --playstyles\` (POW-M9-23). Do not edit by hand. ${seeds} seeds per boss, ${BOSSES.length} bosses, each met at the par of its own tier by a character who has trained one skill only, trades blows, and uses none of what the room offers. Time is against the typical build with an empty off hand: 100% is typical, less is faster. Falls is the share of fights lost. Shown, not checked.
 
 | Playstyle | Time | Falls | Off hand | Time with it | Falls with it |
 | --- | --- | --- | --- | --- | --- |

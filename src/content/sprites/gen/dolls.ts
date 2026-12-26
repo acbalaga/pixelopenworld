@@ -765,7 +765,7 @@ function shieldLayer(b: BodyType, p: Pose): Img {
 }
 
 /**
- * The off-hand support pieces (POW-M9-22). Seen from the side the off arm is behind the body, so
+ * The off-hand support pieces (POW-M9-23). Seen from the side the off arm is behind the body, so
  * only what sticks out behind the back shows, as it does for a shield.
  */
 /** An orb: it hangs a little over the open palm, with a glint and two motes. */

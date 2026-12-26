@@ -156,7 +156,7 @@ Scope: a check of all 84 techniques for an icon, a pose and a drawing in the wor
 Acceptance: `tests/unit/skillDrawings.test.ts` uses every active technique and fails if one shows nothing. `tests/unit/techniqueIcons.test.ts` fails on a missing, shared or badge-only icon. Reduced motion shows each drawing standing still. The drawings load after the game has started.
 Follow-ups: a look at them on a phone, for size and frame rate in a crowded fight.
 
-### POW-M9-22 Something for the other hand, and every playstyle in balance
+### POW-M9-23 Something for the other hand, and every playstyle in balance
 
 Size: L Depends: M9-18, M9-19 Status: DONE
 

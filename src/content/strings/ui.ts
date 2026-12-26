@@ -336,7 +336,7 @@ export const UI_STRINGS = {
     focBack: 'Each hit gives {n} Focus back',
     boltCost: 'Each bolt costs {n} Focus',
     signature: 'Signature: {name}',
-    // What cloth and the off-hand pieces add (POW-M9-22).
+    // What cloth and the off-hand pieces add (POW-M9-23).
     hpMax: '+{n} max Health',
     critPct: '+{n}% critical hits',
     dodgeCost: 'A dodge costs {n}% less Stamina',

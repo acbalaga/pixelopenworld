@@ -1,5 +1,5 @@
 /**
- * What the off hand does besides holding a shield (POW-M9-22, owner 2026-12-26). Five kinds of
+ * What the off hand does besides holding a shield (POW-M9-23, owner 2026-12-26). Five kinds of
  * support piece, one of each at every tier: an orb and a tome for whoever casts, a sideblade, a
  * quiver and a bracer for whoever fights. A shield keeps the most defense and the only guard. Percents
  * are whole numbers, Focus is in tenths of a point, Health in points.

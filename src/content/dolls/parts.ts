@@ -113,7 +113,7 @@ const START_HANDS: readonly MainHand[] = ['none', 'sword', 'staff'];
 export const OFF_HANDS = [
   'none',
   'shield',
-  // POW-M9-22. The support pieces.
+  // POW-M9-23. The support pieces.
   'orb',
   'tome',
   'sideblade',

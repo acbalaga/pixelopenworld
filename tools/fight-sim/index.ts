@@ -9,7 +9,7 @@
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
- *   --playstyles  every weapon and school against every boss, off hand empty and full (POW-M9-22)
+ *   --playstyles  every weapon and school against every boss, off hand empty and full (POW-M9-23)
  *   --undercroft  the Undercroft's roster, each at the par of its own tier (POW-M9-09)
  *   --tier78      the tier 7 and 8 builds against Frostspine's roster (POW-M9-10B)
  *   --tier56      the tier 5 and 6 builds against Ironvale's roster (POW-M9-10A)

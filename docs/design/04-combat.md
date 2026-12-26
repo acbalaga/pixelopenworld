@@ -56,7 +56,7 @@ Five arms families, and one for magic (below), each tied to an Arms skill, each 
 
 Off-hand: shield (Shieldcraft, hold to block, timed block parries), a support piece (below), tool (lantern, instrument), or nothing (faster dodge recovery).
 
-**Support pieces (POW-M9-22, owner 2026-12-26).** Five kinds, one of each at every tier. A shield stops a blow, and a support piece gives that up for something else. Any piece goes with any weapon, and does only what its line says. Putting gear on or taking it off never heals. Numbers are in `src/content/balance/offHand.ts`.
+**Support pieces (POW-M9-23, owner 2026-12-26).** Five kinds, one of each at every tier. A shield stops a blow, and a support piece gives that up for something else. Any piece goes with any weapon, and does only what its line says. Putting gear on or taking it off never heals. Numbers are in `src/content/balance/offHand.ts`.
 
 | Piece      | For                 | Tier 1 to tier 8                                                     | Made at      |
 | ---------- | ------------------- | -------------------------------------------------------------------- | ------------ |

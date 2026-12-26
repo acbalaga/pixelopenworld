@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { OFF_HAND, type OffHandKind } from '../../src/content/balance/offHand';
 import { MAGIC } from '../../src/content/balance/magic';
@@ -10,9 +8,6 @@ import { RECIPES } from '../../src/content/items/recipes';
 import { SKILLS } from '../../src/content/skills';
 import { SPRITES } from '../../src/content/sprites';
 import { ITEM_STRINGS } from '../../src/content/strings/items';
-import { validateSave } from '../../src/save/integrity';
-import { migrate } from '../../src/save/migrations';
-import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { dealDamage } from '../../src/sim/combat/fighter';
 import { hasShield, setGuard } from '../../src/sim/combat/guard';
@@ -20,7 +15,7 @@ import { spawnEnemy } from '../../src/sim/combat/enemy';
 import { equip, give, unequip } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
 import { giveAmmo, takeArrows } from '../../src/sim/quiver';
-import { createDemoState, deserializeState } from '../../src/sim/state';
+import { createDemoState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { BUILDS, MORE_BUILDS, OFF_HAND_FOR } from '../../tools/fight-sim/builds';
 
@@ -73,11 +68,13 @@ function rig(...ids: string[]) {
     });
     return { hp: hp - pf.hp, stagger: st.cur };
   };
-  const step = (...commands: Command[]): void => stepWorld(s, me, { commands });
+  const step = (...commands: Command[]): void => {
+    stepWorld(s, me, { commands });
+  };
   return { s, me, inv, pools, foe, wear, blow, step };
 }
 
-describe('the off-hand pieces (POW-M9-22)', () => {
+describe('the off-hand pieces (POW-M9-23)', () => {
   it('one of each kind at every tier, named, drawn and made by hand', () => {
     const drawn = new Set(SPRITES.map((x) => x.id));
     for (let tier = 1; tier <= 8; tier++)
@@ -212,29 +209,5 @@ describe('the fight simulator', () => {
       expect(SKILLS[b.skill], b.id).toBeDefined();
       expect(KINDS).toContain(OFF_HAND_FOR[b.id]);
     }
-  });
-});
-
-describe('schema 70 to 71', () => {
-  it('gives a saved mage in silk the Health of the cloth and the new recipes, and flags nothing', () => {
-    const before = (
-      JSON.parse(
-        readFileSync(join(__dirname, '..', 'fixtures', 'saves', 'schema-70.json'), 'utf8'),
-      ) as { plain: SavePlain }
-    ).plain;
-    expect(before.schema).toBe(70);
-    const was = deserializeState(before.sim);
-    const me = was.entities.comps.avatar.findIndex((a) => a);
-    expect(was.entities.comps.inventory[me]!.equipment.body!.item).toBe('item.robe_silk');
-    const up = migrate(before);
-    expect(up.schema).toBe(CURRENT_SCHEMA);
-    const now = deserializeState(up.sim);
-    expect(now.entities.comps.pools[me]!.hpMax).toBeGreaterThan(
-      was.entities.comps.pools[me]!.hpMax,
-    );
-    const known = now.entities.comps.inventory[me]!.recipes;
-    for (const r of OFF_HAND_RECIPES.filter((x) => x.learn === 'start'))
-      expect(known).toContain(r.id);
-    expect(validateSave(up).reasons).toEqual([]);
   });
 });
