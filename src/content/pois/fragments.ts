@@ -215,7 +215,7 @@ export const CR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 /** The Undercroft's slots (POW-M9-09): one to a depth, the last of the 144. The deeper five come with part B. */
 export const UC_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('uc_f1', 'dungeon.uc_cellars'), // the cats' cellar
-  inside('uc_f2', 'dungeon.uc_taproots'), // the rootlings' hollow
+  inside('uc_f2', 'dungeon.uc_taproots'), // the rootlets' hollow
   inside('uc_f3', 'dungeon.uc_diggings'), // the seam
   inside('uc_f4', 'dungeon.uc_underlake'), // the fishing shelf
   inside('uc_f5', 'dungeon.uc_halfway'), // a house on the third stretch

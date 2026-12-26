@@ -8,6 +8,7 @@ import type { BossDef } from '../../content/creatures/bosses/types';
 import { FIXTURES } from '../../content/world/fixtures';
 import { takenBy } from '../bossDrill';
 import { centerPx } from '../combat/center';
+import { startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -17,6 +18,7 @@ import { dialAt, setDial } from '../slots';
 import type { SimState } from '../state';
 import { shutTap } from '../taps';
 import type { Hands } from './bossDesert';
+import { drawIn } from './bossUndercroft';
 import { nudge } from './movement';
 
 const TILE = 16;
@@ -69,6 +71,7 @@ function channels(state: SimState, id: EntityId, def: BossDef, hands: Hands): bo
     if (state.tick < b.chanAt || f.state !== 'idle') return false;
     b.chanUntil = state.tick + r.ticks;
     say('begun');
+    if (r.draws) for (const t of r.taps) shutTap(state, t);
   }
   const spot = channelSpot(state, id, def);
   if (thrown(state, spot ? [spot.lever] : r.taps).length > 0) {
@@ -82,12 +85,16 @@ function channels(state: SimState, id: EntityId, def: BossDef, hands: Hands): bo
   }
   // Knocked off its feet by plain force it goes on with it once it is up.
   hands.hold(state, id, 3);
+  drawIn(state, id, r);
   if (state.tick < b.chanUntil) return true;
   b.chanUntil = undefined;
   b.chanAt = state.tick + r.every;
   b.begun = (b.begun ?? 0) + 1;
   pools.hp = Math.min(pools.hpMax, pools.hp + Math.ceil((pools.hpMax * r.healPct) / 100));
   say('done');
+  const near = r.then ? query(state.entities, 'avatar', 'pos')[0] : undefined;
+  const at = near === undefined ? null : centerPx(state, near);
+  if (r.then && at) startAttack(state, id, r.then, at);
   return false;
 }
 

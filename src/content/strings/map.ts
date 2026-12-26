@@ -300,6 +300,13 @@ export const MAP_STRINGS = {
     east_gate: 'Eastern Gate Waystone',
     palace_steps: 'Palace Steps Waystone',
     high_stone: 'High Stone Waystone',
+    under_square: 'Under Hearthford Waystone',
+    under_crown: 'Under the Crown Waystone',
+    under_mire: 'Under the Mire Waystone',
+    taproots: 'Taproots Waystone',
+    old_diggings: 'Old Diggings Waystone',
+    underlake: 'Underlake Waystone',
+    halfway_street: 'Halfway Houses Waystone',
   },
   rumors: {
     'rumor.quarry_crane': 'A crane standing over a quarry',

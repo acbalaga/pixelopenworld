@@ -29,6 +29,7 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'frostspine', name: 'Frostspine', tier: 6 },
   { id: 'glass_desert', name: 'Glass Desert', tier: 7 },
   { id: 'crown', name: 'The Crown', tier: 8 },
+  { id: 'undercroft', name: 'The Undercroft', tier: 5 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
@@ -255,6 +256,19 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.drillmaster', region: 'crown', name: 'the Drillmaster', tier: 8 },
   { id: 'creature.chamberlain', region: 'crown', name: 'the Chamberlain', tier: 8 },
   { id: 'creature.regent', region: 'crown', name: 'the Regent', tier: 8 },
+  // The Undercroft, its first five depths (POW-M9-09 part A).
+  { id: 'creature.cellar_cat', region: 'undercroft', name: 'Cellar Cat', tier: 3 },
+  { id: 'creature.cellar_rat', region: 'undercroft', name: 'Cellar Rat', tier: 3 },
+  { id: 'creature.vault_shrieker', region: 'undercroft', name: 'Vault Shrieker', tier: 3 },
+  { id: 'creature.rootlet', region: 'undercroft', name: 'Rootlet', tier: 4 },
+  { id: 'creature.root_crawler', region: 'undercroft', name: 'Root Crawler', tier: 4 },
+  { id: 'creature.lamp_grub', region: 'undercroft', name: 'Lamp Grub', tier: 4 },
+  { id: 'creature.snuffer', region: 'undercroft', name: 'Snuffer', tier: 4 },
+  { id: 'creature.glass_eel', region: 'undercroft', name: 'Glass Eel', tier: 5 },
+  { id: 'creature.lodger', region: 'undercroft', name: 'Lodger', tier: 5 },
+  { id: 'creature.night_porter', region: 'undercroft', name: 'Night Porter', tier: 5 },
+  { id: 'creature.taproot', region: 'undercroft', name: 'the Taproot', tier: 4 },
+  { id: 'creature.lanternjaw', region: 'undercroft', name: 'Old Lanternjaw', tier: 5 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -292,6 +306,8 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.drillmaster', region: 'crown', name: 'the Drillmaster', tier: 8 },
   { id: 'boss.chamberlain', region: 'crown', name: 'the Chamberlain', tier: 8 },
   { id: 'boss.regent', region: 'crown', name: 'the Regent', tier: 8 },
+  { id: 'boss.taproot', region: 'undercroft', name: 'the Taproot', tier: 4 },
+  { id: 'boss.lanternjaw', region: 'undercroft', name: 'Old Lanternjaw', tier: 5 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */
@@ -611,6 +627,12 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
   { id: 'hesters_stone.garden', region: 'crown', name: "Hester's garden", tier: 8 },
   { id: 'garrison.court', region: 'crown', name: 'the court before the garrison', tier: 8 },
   { id: 'long_evening.lawn', region: 'crown', name: 'the lawn before the Long Evening', tier: 8 },
+  // The Undercroft (POW-M9-09).
+  { id: 'halfway_houses.camp', region: 'undercroft', name: 'the camp at the Halfway Houses', tier: 5 },
+  { id: 'halfway_houses.stall', region: 'undercroft', name: 'the stall at the Halfway Houses', tier: 5 },
+  { id: 'halfway_houses.street', region: 'undercroft', name: 'the last street of the Halfway Houses', tier: 5 },
+  { id: 'underlake.shelf', region: 'undercroft', name: 'the shelf by the Underlake', tier: 5 },
+  { id: 'old_diggings.seam', region: 'undercroft', name: 'the seam in the Old Diggings', tier: 5 },
 ];
 
 /** Every point of interest. */

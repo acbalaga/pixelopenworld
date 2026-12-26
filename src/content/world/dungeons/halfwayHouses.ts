@@ -19,6 +19,7 @@ import {
   liftDoor,
   liftParts,
   STAIR_DOWN,
+  strongbox,
   tucked,
 } from './undercroftParts';
 import { UNDERLAKE_STAIR } from './underlake';
@@ -195,7 +196,7 @@ const SPECS: readonly RoomSpec[] = [
       keys: {
         l: k(`lamp_${id}`),
         ...(id === 's1' ? { n: k('board_street') } : {}),
-        ...(id === 's2' || id === 's3' ? { k: 'spawner.ucd_pale_diver' } : {}),
+        ...(id === 's2' || id === 's3' ? { k: 'spawner.ucd_night_porter' } : {}),
         ...(id === 's4'
           ? {
               g: k('lift_gate'),
@@ -222,7 +223,9 @@ const SPECS: readonly RoomSpec[] = [
       keys: { l: k(`lamp_${id}`) },
       ...(KEPT.includes(id)
         ? { objects: [{ ...M.at(id, 'l'), y: M.at(id, 'l').y - 1, kind: 'spawner.ucd_lodger' }] }
-        : {}),
+        : id === 'h09'
+          ? { objects: [{ x: 3, y: 5, kind: k('strongbox') }] }
+          : {}),
       extra: { dark: true },
     }),
   ),
@@ -247,8 +250,10 @@ const PARTS: FixtureDef[] = [
   reading('uc5_board_street', 'board'),
   // Shut until every window on the last stretch of street is lit.
   ...tucked(ID, 'street', { items: [{ item: 'item.pearl', qty: 3 }], coin: 460 }),
+  strongbox(ID, 5, 50, { items: [{ item: 'item.pearl', qty: 2 }], coin: 360 }),
   ...liftParts(5),
-  { kind: k('stall'), type: 'sign', sprite: 'prop.uc_stall', size: 16 },
+  // Whoever comes down this far has something to sell: the Travelers' market, from under the world.
+  { kind: k('stall'), type: 'market', sprite: 'prop.uc_stall', size: 16 },
   chest(ID, 'uc5_chest_street', { items: [{ item: 'item.forty_keys', qty: 1 }], coin: 420 }),
 ];
 

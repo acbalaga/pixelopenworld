@@ -4,15 +4,15 @@
  * above. The pack makes the spawners (`regions/undercroft/spawners`).
  */
 export const UC_DUNGEON_SPAWNS: readonly string[] = [
-  'ucd_wreck_rat',
-  'ucd_cave_shrieker',
+  'ucd_cellar_rat',
+  'ucd_vault_shrieker',
   'ucd_cellar_cat',
-  'ucd_rootling',
-  'ucd_tunnel_crawler',
-  'ucd_glowworm_grub',
+  'ucd_rootlet',
+  'ucd_root_crawler',
+  'ucd_lamp_grub',
   'ucd_snuffer',
   'ucd_glass_eel',
-  'ucd_pale_diver',
+  'ucd_night_porter',
   'ucd_lodger',
 ];
 

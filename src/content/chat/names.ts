@@ -240,6 +240,12 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'hesters_stone.garden': "Hester's garden",
   'garrison.court': 'the court before the garrison',
   'long_evening.lawn': 'the lawn before the Long Evening',
+  // The Undercroft (POW-M9-09).
+  'halfway_houses.camp': 'the camp at the Halfway Houses',
+  'halfway_houses.stall': 'the stall at the Halfway Houses',
+  'halfway_houses.street': 'the last street of the Halfway Houses',
+  'underlake.shelf': 'the shelf by the Underlake',
+  'old_diggings.seam': 'the seam in the Old Diggings',
 };
 
 /** Dungeons a Traveler may look for a group in. */

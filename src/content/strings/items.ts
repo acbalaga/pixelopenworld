@@ -6,6 +6,7 @@ import { ITEM_MIRE_STRINGS } from './itemsMire';
 import { ITEM_FROST_STRINGS } from './itemsFrost';
 import { ITEM_DESERT_STRINGS } from './itemsDesert';
 import { ITEM_CROWN_STRINGS } from './itemsCrown';
+import { ITEM_UNDERCROFT_STRINGS } from './itemsUndercroft';
 import { ITEM_MAGIC_STRINGS } from './itemsMagic';
 import { ITEM_T56_STRINGS } from './itemsTier56';
 import { ITEM_T78_STRINGS } from './itemsTier78';
@@ -726,4 +727,5 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   ...ITEM_FROST_STRINGS,
   ...ITEM_DESERT_STRINGS,
   ...ITEM_CROWN_STRINGS,
+  ...ITEM_UNDERCROFT_STRINGS,
 };

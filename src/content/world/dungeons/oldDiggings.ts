@@ -27,6 +27,7 @@ import {
   ring,
   ropeWinch,
   STAIR_DOWN,
+  strongbox,
   tub,
   tucked,
 } from './undercroftParts';
@@ -183,7 +184,10 @@ const SPECS: readonly RoomSpec[] = [
     objects: [{ ...left(M.at('o4', 'm')), kind: 'fixture.uc_secret_seam_vigil' }],
   },
   room('o5', 0, 2, { a: k('arena'), d: k('cage_in'), g: k('cage_out') }),
-  room('o6', 1, 2, { g: k('lift_gate'), v: k('lift_wheel'), p: k('chest_shaft') }),
+  {
+    ...room('o6', 1, 2, { g: k('lift_gate'), v: k('lift_wheel'), p: k('chest_shaft') }),
+    objects: [{ x: 6, y: 7, kind: k('strongbox') }],
+  },
 ];
 
 const EDGES: readonly DungeonEdge[] = [
@@ -222,7 +226,7 @@ const PARTS: FixtureDef[] = [
       doors: [k('cage_in'), k('cage_out')],
       waves: [
         { creature: 'creature.snuffer', count: 3 },
-        { creature: 'creature.tunnel_crawler', count: 2 },
+        { creature: 'creature.root_crawler', count: 2 },
         { creature: 'creature.snuffer', count: 4 },
       ],
     },
@@ -235,6 +239,7 @@ const PARTS: FixtureDef[] = [
     { items: [{ item: 'item.deepiron_ingot', qty: 4 }], coin: 320 },
     { skill: 'skill.mining', points: 45 },
   ),
+  strongbox(ID, 3, 45, { items: [{ item: 'item.deepiron_ingot', qty: 3 }], coin: 300 }),
   ...liftParts(3),
   chest(ID, 'uc3_chest_shaft', { items: [{ item: 'item.long_rope', qty: 1 }], coin: 300 }),
 ];

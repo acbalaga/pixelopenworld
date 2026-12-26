@@ -105,13 +105,13 @@ export const shoal = (
 });
 
 /** Where the shoal is wanted, kept by one thing nobody touches: every jetty turns this. */
-export const shoalDial = (name: string, places: number): FixtureDef =>
-  lever(name, {
-    sprite: 'prop.uc_ripple',
-    size: 0,
-    flat: true,
-    dial: Array.from({ length: places }, (_, i) => String(i)),
-  });
+export const shoalDial = (name: string, places: number): FixtureDef => ({
+  kind: k(name),
+  type: 'decor',
+  sprite: 'prop.uc_ripple',
+  flat: true,
+  dial: Array.from({ length: places }, (_, i) => String(i)),
+});
 
 /** A box of crumbs on a post: a handful goes in the water, and the shoal goes after it. */
 export const crumbs = (name: string, dial: string, to: number): FixtureDef =>
@@ -189,6 +189,18 @@ export const tucked = (
       ]
     : []),
 ];
+
+/** A strongbox with a plain lock: for whoever knows locks, or has the right key out of forty. */
+export const strongbox = (
+  dungeon: string,
+  n: number,
+  points: number,
+  loot: NonNullable<FixtureDef['loot']>,
+): FixtureDef =>
+  chest(dungeon, `uc${n}_strongbox`, loot, {
+    sprite: 'prop.uc_strongbox',
+    needs: { skill: 'skill.tinkering', points },
+  });
 
 /** The look of a stair going down through a floor. */
 export const STAIR_DOWN = { sprite: 'prop.uc_stair_down', flat: true } as const;

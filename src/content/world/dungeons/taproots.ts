@@ -7,7 +7,7 @@
  * - The carried flame: two gates that open for whoever has a light, and shut after them.
  * - The spring: a drop, and roots that reach over it to wet hands.
  * - The fed channel: what the spring's sluice does farther on.
- * - The rootlings' hollow.
+ * - The rootlets' hollow.
  * - The deep bed (boss): the Taproot comes up wherever it is dark. Light every bowl and it runs out of
  *   places. Without a fight: lead the spring round to it (Farming 35).
  */
@@ -28,6 +28,7 @@ import {
   shyRoot,
   spring,
   STAIR_DOWN,
+  strongbox,
   thirstyRoot,
   tucked,
 } from './undercroftParts';
@@ -81,7 +82,7 @@ const M = roomMaps({
     '####....#______....###',
     '######################',
   ]),
-  // The rootlings' hollow.
+  // The rootlets' hollow.
   t4: fill([
     '################',
     '####......######',
@@ -148,8 +149,8 @@ const M = roomMaps({
 });
 
 const k = (n: string): string => `fixture.uc2_${n}`;
-const CRAWLER = 'spawner.ucd_tunnel_crawler';
-const GRUB = 'spawner.ucd_glowworm_grub';
+const CRAWLER = 'spawner.ucd_root_crawler';
+const GRUB = 'spawner.ucd_lamp_grub';
 /** The five bowls of the deep bed, and the hole in the floor beside each, in tiles from the middle. */
 export const TAPROOT_HOLES = [
   { lamp: k('bowl_1'), at: [-5, -3] },
@@ -159,7 +160,7 @@ export const TAPROOT_HOLES = [
   { lamp: k('bowl_5'), at: [1, 4] },
 ] as const;
 
-const KEYS: RoomKeys = { w: 'fixture.waystone', y: 'spawner.ucd_rootling' };
+const KEYS: RoomKeys = { w: 'fixture.waystone', y: 'spawner.ucd_rootlet' };
 const room = (id: string, col: number, row: number, keys: RoomKeys, dark = true): RoomSpec => ({
   id,
   col,
@@ -187,7 +188,10 @@ const SPECS: readonly RoomSpec[] = [
   }),
   {
     ...room('t4', 1, 1, { p: k('chest_hollow'), m: 'fixture.uc_secret_hollow' }),
-    objects: [{ ...left(M.at('t4', 'm')), kind: 'fixture.uc_secret_hollow_vigil' }],
+    objects: [
+      { ...left(M.at('t4', 'm')), kind: 'fixture.uc_secret_hollow_vigil' },
+      { x: 4, y: 3, kind: k('strongbox') },
+    ],
   },
   room('t5', 2, 0, {
     r: k('fed'),
@@ -270,6 +274,7 @@ const PARTS: FixtureDef[] = [
     { items: [{ item: 'item.moonwort', qty: 5 }], coin: 300 },
     { skill: 'skill.taming', points: 40 },
   ),
+  strongbox(ID, 2, 40, { items: [{ item: 'item.larch_plank', qty: 4 }], coin: 260 }),
   ...liftParts(2),
   reading('uc2_board_first', 'board'),
   reading('uc2_board_bed', 'board'),

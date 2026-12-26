@@ -4,6 +4,8 @@ import {
   IRONVALE_NIGHT_TRACK,
   CROWN_DAY_TRACK,
   CROWN_NIGHT_TRACK,
+  UNDER_DAY_TRACK,
+  UNDER_NIGHT_TRACK,
   DESERT_DAY_TRACK,
   DESERT_NIGHT_TRACK,
   FROST_DAY_TRACK,
@@ -41,6 +43,8 @@ export function createGameAudio(): AudioEngine {
         DESERT_NIGHT_TRACK,
         CROWN_DAY_TRACK,
         CROWN_NIGHT_TRACK,
+        UNDER_DAY_TRACK,
+        UNDER_NIGHT_TRACK,
       ].map((t) => [t.id, t]),
     ),
   });

@@ -18,6 +18,7 @@ import { useHandWarmer } from './cold';
 import { useSled } from './sled';
 import { drinkSkin } from './desert';
 import { callStone } from './stones';
+import { throwLine } from './rope';
 
 /**
  * Gadgets (M3-14): the Use button on an item with a `gadget` does its one thing and uses it up.
@@ -171,6 +172,7 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   if (kind === 'skin') return drinkSkin(state, who);
   if (kind === 'caller') return callStone(state, who);
   if (kind === 'sled') return useSled(state, who);
+  if (kind === 'line') return throwLine(state, who);
   if (kind === 'hush') return hush(state, who, stack.item);
 
   if (kind === 'cleanse') {

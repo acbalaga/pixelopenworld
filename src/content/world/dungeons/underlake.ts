@@ -27,6 +27,7 @@ import {
   shoal,
   shoalDial,
   STAIR_DOWN,
+  strongbox,
   stones,
   tucked,
 } from './undercroftParts';
@@ -194,12 +195,13 @@ const SPECS: readonly RoomSpec[] = [
     n: k('board_basin'),
     j: 'wade@spawner.uc_lanternjaw',
   }),
-  room('l6', 2, 2, {
-    w: 'fixture.waystone',
-    g: k('lift_gate'),
-    v: k('lift_wheel'),
-    p: k('chest_boss'),
-  }),
+  room(
+    'l6',
+    2,
+    2,
+    { w: 'fixture.waystone', g: k('lift_gate'), v: k('lift_wheel'), p: k('chest_boss') },
+    { objects: [{ x: 4, y: 7, kind: k('strongbox') }] },
+  ),
 ];
 
 const EDGES: readonly DungeonEdge[] = [
@@ -260,6 +262,7 @@ const PARTS: FixtureDef[] = [
     { items: [{ item: 'item.pearl', qty: 4 }], coin: 380 },
     { skill: 'skill.fishing', points: 55 },
   ),
+  strongbox(ID, 4, 50, { items: [{ item: 'item.pearl', qty: 2 }], coin: 340 }),
   ...liftParts(4),
   chest(
     ID,

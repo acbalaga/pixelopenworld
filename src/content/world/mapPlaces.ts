@@ -132,6 +132,8 @@ export const MAP_PLACES: Readonly<Record<string, readonly MapPlace[]>> = {
     { id: 'lower_streets', x: 70, y: 334, r: 20 },
     { id: 'the_drift', x: 262, y: 100, r: 24 },
   ],
+  // The Undercroft has no open land to name: its sheets carry their depth's name (`ui/menu/mapGround`).
+  undercroft: [],
 };
 
 /**

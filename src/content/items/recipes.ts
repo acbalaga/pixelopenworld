@@ -1457,6 +1457,11 @@ export const NODES: Record<string, NodeDef> = {
     ...fishingNode('node.fishing_flooded_street', 'river', 'crown'),
     tier: 8,
   },
+  // The shelf by the Underlake (POW-M9-09). Tier 5.
+  'node.fishing_underlake': {
+    ...fishingNode('node.fishing_underlake', 'lake', 'undercroft'),
+    tier: 5,
+  },
   // Fishing (M6-05): one node kind per water. The yields are the species table, so the ledger
   // and the bounds see every fish; the fight itself is `sim/fishing.ts`.
   'node.fishing_spot': fishingNode('node.fishing_spot', 'river'),

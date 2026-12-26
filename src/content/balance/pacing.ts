@@ -173,6 +173,21 @@ export const PACING_BUDGETS: Readonly<
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 170 },
   },
+  // regions/09-the-undercroft: 900 minutes over ten depths. Part A has the first five, their two bosses and
+  // their return secrets, and the Underway.
+  undercroft: {
+    dungeons: { count: 5, minutes: 255 },
+    miniDungeons: { count: 0, minutes: 0 },
+    pois: { count: 0, minutes: 0 },
+    requests: { count: 0, minutes: 0 },
+    threads: { count: 0, minutes: 0 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 0, minutes: 0 },
+    trials50: { count: 0, minutes: 0 },
+    trials75: { count: 0, minutes: 0 },
+    singulars: { count: 0, minutes: 0 },
+    extras: { count: 0, minutes: 130 },
+  },
 };
 
 /** A Waystone found, read and attuned, in minutes (counted under `extras`). */

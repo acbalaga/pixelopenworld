@@ -21,7 +21,7 @@ const rows = (c: string): string[] => Array.from({ length: CHUNKS.h * 4 }, () =>
 export const UNDERCROFT_SECRETS: readonly { id: string; skill?: string }[] = [
   // The Cellars: a bottle that is not a bottle.
   { id: 'uc_bottles', skill: 'skill.alchemy' },
-  // The Taproots: something the rootlings are fond of.
+  // The Taproots: something the rootlets are fond of.
   { id: 'uc_hollow', skill: 'skill.taming' },
   // The Old Diggings: a seam nobody finished.
   { id: 'uc_seam', skill: 'skill.mining' },

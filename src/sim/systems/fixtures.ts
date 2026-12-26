@@ -38,6 +38,8 @@ import { dialAt, setDial, signOn } from '../slots';
 import { otherAt } from '../mirrorRoom';
 import { touchMark } from '../courtMark';
 import { arriveAt, doorstepSystem, stepsInto } from '../doorstep';
+import { useRope } from '../rope';
+import { keyFits } from '../undercroft';
 
 const TILE = 16;
 
@@ -105,6 +107,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
       def.present === undefined &&
       def.arenaDoor !== true &&
       def.cageAtStart !== true &&
+      def.size !== 0 &&
       !(def.type === 'decor' && !def.size),
   });
   if (def.arenaDoor) f0open(state, id);
@@ -298,6 +301,7 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
   if (def.fires) return fire(state, who, id, def.fires.dir);
   if (def.markRole) return touchMark(state, who, id);
   if (def.flame) return touchFlame(state, who, id);
+  if (def.rope) return useRope(state, who, id);
   if (def.latch && f.open) return;
   if (def.needsFlag && !getComp(state.entities, who, 'journal')?.flags.includes(def.needsFlag)) {
     emit(state.events, { type: 'doorLocked', id, who, key: def.needsFlag });
@@ -327,6 +331,12 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
     const n = def.callsBack ? 0 : (dialAt(state, f.kind) + 1) % def.dial.length;
     setDial(state, f.kind, def.dial[n] as string);
     emit(state.events, { type: 'dialTurned', id, who, at: n });
+    return;
+  }
+  // A handful off a post: it is the water it falls in that counts (POW-M9-09).
+  if (def.sets) {
+    setDial(state, def.sets.dial, def.sets.to);
+    emit(state.events, { type: 'dialTurned', id, who, at: Number(def.sets.to) });
     return;
   }
   f.open = !f.open;
@@ -544,6 +554,14 @@ function useChest(state: SimState, who: EntityId, id: EntityId): void {
     emit(state.events, { type: 'doorLocked', id, who, key: def.needsFlag });
     return;
   }
+  // A plain lock (POW-M9-09): a hand that knows locks, or one key of forty, once a day.
+  if (def.needs && pointsOf(state, who, def.needs.skill) < def.needs.points) {
+    if (!keyFits(state, who)) {
+      emit(state.events, { type: 'doorLocked', id, who, key: def.needs.skill });
+      return;
+    }
+    emit(state.events, { type: 'under', who, step: 'keyed' });
+  }
   f.open = true;
   for (const l of def.loot.items) give(state, who, l.item, l.qty, 'chest');
   if (a && def.loot.coin) earnCoin(state, who, def.loot.coin, 'chest');
@@ -735,6 +753,16 @@ const heldBlock = (state: SimState, w: CollisionGrid, b: Box): boolean =>
   state.floors !== undefined &&
   heldUp(state, w, { x: b.x + SUBPX, y: b.y + SUBPX, w: b.w - 2 * SUBPX, h: b.h - 2 * SUBPX });
 
+/** Moves a block a tile over, if it fits there: the winch's hand on it (`sim/rope`). */
+export function shiftBlock(state: SimState, id: EntityId, dx: number, dy: number): boolean {
+  const p = getComp(state.entities, id, 'pos');
+  if (!p || !blockFits(state, id, p.x + dx * px(TILE), p.y + dy * px(TILE))) return false;
+  p.x += dx * px(TILE);
+  p.y += dy * px(TILE);
+  emit(state.events, { type: 'blockPushed', id });
+  return true;
+}
+
 /** Whether a block may stand at a spot: clear of walls and bodies, and not by a way in or out. */
 function blockFits(state: SimState, id: EntityId, nx: number, ny: number): boolean {
   const body = getComp(state.entities, id, 'body');
@@ -816,7 +844,7 @@ export function interactFixture(state: SimState, who: EntityId): void {
       emit(state.events, { type: 'partyBoardOpened', id: target, who });
       return;
     case 'block':
-      return pushBlock(state, who, target);
+      return def.rope ? useRope(state, who, target) : pushBlock(state, who, target);
     case 'supply':
       return useSupply(state, who, target);
     case 'lever':

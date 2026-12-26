@@ -128,7 +128,9 @@ export interface ItemDef {
     /** A drink from a water skin, which any well fills again (POW-M9-06). */
     | 'skin'
     /** Calls the nearest of the Crown's stones. Never used up (POW-M9-08). */
-    | 'caller';
+    | 'caller'
+    /** The Long Rope: up a ledge, or a small thing to your feet. Never used up (POW-M9-09). */
+    | 'line';
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
   bomb?: 'fire' | 'smoke' | 'frost' | 'flash' | 'sand' | 'glass' | 'storm' | 'quiet';
   /**

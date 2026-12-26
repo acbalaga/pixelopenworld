@@ -1108,6 +1108,29 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     inn: 'first_camp.tents',
     halls: {},
   },
+  // The Undercroft (POW-M9-09). Nobody's home, so whoever is here is only passing through: they sleep and
+  // eat at the Halfway Houses, fish the shelf and dig at the seam.
+  undercroft: {
+    tier: 5,
+    gather: {
+      'skill.fishing': 'underlake.shelf',
+      'skill.mining': 'old_diggings.seam',
+    },
+    station: { camp_pot: 'halfway_houses.camp' },
+    fight: [
+      { place: 'halfway_houses.street', creature: 'creature.night_porter' },
+      { place: 'old_diggings.seam', creature: 'creature.snuffer' },
+    ],
+    social: [
+      ['halfway_houses.camp', 6],
+      ['halfway_houses.stall', 3],
+    ],
+    trade: 'halfway_houses.stall',
+    square: 'halfway_houses.camp',
+    shelter: [['halfway_houses.camp', 1]],
+    inn: 'halfway_houses.camp',
+    halls: {},
+  },
 };
 
 /**

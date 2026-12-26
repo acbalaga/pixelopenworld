@@ -736,6 +736,31 @@ export const FISH: readonly FishDef[] = [
     difficulty: 2,
     phases: ['dawn', 'day'],
   },
+  // The Underlake (POW-M9-09): three that have never seen the sky.
+  {
+    item: 'item.fish_shoalfin',
+    water: ['lake'],
+    region: 'undercroft',
+    weight: 9,
+    size: [5, 9],
+    difficulty: 1,
+  },
+  {
+    item: 'item.fish_slate_loach',
+    water: ['lake'],
+    region: 'undercroft',
+    weight: 6,
+    size: [16, 34],
+    difficulty: 2,
+  },
+  {
+    item: 'item.fish_blind_carp',
+    water: ['lake'],
+    region: 'undercroft',
+    weight: 5,
+    size: [40, 95],
+    difficulty: 3,
+  },
   {
     item: 'item.fish_lantern',
     water: ['lake'],

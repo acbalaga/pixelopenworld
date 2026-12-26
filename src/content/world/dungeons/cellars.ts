@@ -14,7 +14,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import { chest, gate, reading } from './parts';
 import type { DungeonEdge } from './types';
-import { cageAt, fill, hangingLamp, left, liftParts, SHUT_DOOR, tucked } from './undercroftParts';
+import { cageAt, fill, hangingLamp, left, liftParts, SHUT_DOOR, strongbox, tucked } from './undercroftParts';
 
 const ID = 'dungeon.uc_cellars';
 export const CELLARS_ORIGIN = { x: 0, y: 0 } as const;
@@ -332,13 +332,13 @@ const FURNITURE: RoomKeys = {
 };
 /** What lives between the lamps: shriekers of the caves, and rats, which are only rats. */
 const DWELLS: Readonly<Record<string, string>> = {
-  u2: 'spawner.ucd_wreck_rat',
-  u4: 'spawner.ucd_cave_shrieker',
-  u6: 'spawner.ucd_cave_shrieker',
-  u8: 'spawner.ucd_cave_shrieker',
-  u10: 'spawner.ucd_wreck_rat',
-  u14: 'spawner.ucd_wreck_rat',
-  u16: 'spawner.ucd_cave_shrieker',
+  u2: 'spawner.ucd_cellar_rat',
+  u4: 'spawner.ucd_vault_shrieker',
+  u6: 'spawner.ucd_vault_shrieker',
+  u8: 'spawner.ucd_vault_shrieker',
+  u10: 'spawner.ucd_cellar_rat',
+  u14: 'spawner.ucd_cellar_rat',
+  u16: 'spawner.ucd_vault_shrieker',
 };
 
 const stairKind = (room: string): string | undefined => {
@@ -378,7 +378,10 @@ const SPECS: readonly RoomSpec[] = [
   ),
   room('c1', 1, 1, { g: k('store_gate'), p: k('chest_store'), n: k('board_store') }),
   { ...room('c2', 3, 1, { m: 'fixture.uc_secret_bottles' }), objects: [{ ...left(M.at('c2', 'm')), kind: 'fixture.uc_secret_bottles_vigil' }] },
-  room('c3', 1, 3, { y: 'spawner.ucd_cellar_cat' }),
+  {
+    ...room('c3', 1, 3, { y: 'spawner.ucd_cellar_cat' }),
+    objects: [{ x: 4, y: 5, kind: k('strongbox') }],
+  },
 ];
 
 const EDGES: readonly DungeonEdge[] = [
@@ -415,6 +418,7 @@ const PARTS: FixtureDef[] = [
     hangingLamp(`uc1_lamp_${r}`, 12, r === 'u11' ? { litAtStart: true } : {}),
   ),
   ...['c1', 'c2', 'c3'].map((r) => hangingLamp(`uc1_lamp_${r}`)),
+  strongbox(ID, 1, 35, { items: [{ item: 'item.cobalt_ingot', qty: 2 }], coin: 220 }),
   ...liftParts(1),
   gate('uc1_store_gate', undefined, { flagGate: UNDERWAY_FLAG }),
   chest(ID, 'uc1_chest_store', {
@@ -424,7 +428,7 @@ const PARTS: FixtureDef[] = [
   ...tucked(
     ID,
     'bottles',
-    { items: [{ item: 'item.essence_ember', qty: 3 }], coin: 260 },
+    { items: [{ item: 'item.essence_ember_deep', qty: 2 }], coin: 260 },
     { skill: 'skill.alchemy', points: 35 },
   ),
   reading('uc1_board_road', 'board'),

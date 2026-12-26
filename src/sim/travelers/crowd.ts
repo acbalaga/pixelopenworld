@@ -218,6 +218,7 @@ const REGION_NODES: Readonly<Record<string, readonly string[]>> = Object.fromEnt
     'frostspine',
     'glass_desert',
     'crown',
+    'undercroft',
   ].map((region) => {
     const rc = crowdPlaces(region);
     return [

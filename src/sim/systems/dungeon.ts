@@ -23,6 +23,7 @@ import { applyStatus, drain } from '../statuses';
 import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
 import { floodedAt, heightAtRow, isLowestTide } from '../tide';
+import { snuffed } from '../undercroft';
 import { pointsOf } from '../skills';
 import { onStilts } from '../stilts';
 import { ITEMS } from '../../content/items';
@@ -81,7 +82,7 @@ export function litFor(
   if (carriesFlame(state, who)) return true;
   // Any lantern in the off hand, the guarded one too (POW-M8-08 part B1).
   const off = getComp(state.entities, who, 'inventory')?.equipment.off?.item;
-  if (off && ITEMS[off]?.gadget === 'lantern') return true;
+  if (off && ITEMS[off]?.gadget === 'lantern' && !snuffed(state)) return true;
   if (p && (state.emberLight?.[room.id] ?? 0) > state.tick) return true;
   if (p && lightAt(state, { x: p.x / SUBPX, y: p.y / SUBPX })) return true;
   for (const id of query(state.entities, 'fixture', 'pos')) {

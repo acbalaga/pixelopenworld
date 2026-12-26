@@ -90,7 +90,7 @@ Ten new kinds, one at home on each depth, and none of them comes up.
 | Depth | Creature   | Temper                                      | Depth | Creature      | Temper                          |
 | ----- | ---------- | ------------------------------------------- | ----- | ------------- | ------------------------------- |
 | 1     | Cellar Cat | Curious. Tame one and it finds unlit lamps. | 6     | Filing Swarm  | Hostile, drawn to iron          |
-| 2     | Rootling   | Shy, hides from light                       | 7     | Listener      | Hostile, blind, hunts by sound  |
+| 2     | Rootlet   | Shy, hides from light                       | 7     | Listener      | Hostile, blind, hunts by sound  |
 | 3     | Snuffer    | Hostile in the dark, puts out hand lights   | 8     | Counterweight | Defensive, as heavy as you are  |
 | 4     | Glass Eel  | Territorial                                 | 9     | Same Again    | Harmless, until there are two   |
 | 5     | Lodger     | Territorial, one house each                 | 10    | Dream         | Hostile while the Sleeper stirs |
