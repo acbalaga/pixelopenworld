@@ -62,7 +62,18 @@ export type SimEvent =
   | {
       type: 'denied';
       id: number;
-      reason: 'stamina' | 'focus' | 'cooldown' | 'requires' | 'skill' | 'locked' | 'ammo' | 'meal';
+      reason:
+        | 'stamina'
+        | 'focus'
+        | 'cooldown'
+        | 'requires'
+        | 'skill'
+        | 'locked'
+        | 'ammo'
+        | 'meal'
+        | 'bench'
+        /** A recipe not learned yet (POW-M9-23). */
+        | 'unlearned';
     }
   | { type: 'techniqueUsed'; who: number; technique: string }
   | { type: 'channelStarted'; who: number; technique: string; ticks: number }
@@ -284,6 +295,14 @@ export type SimEvent =
       how: 0 | 1 | 2;
     }
   | { type: 'repaired'; id: number; item: string; tier: number }
+  /** Gear broken down at a tinker bench, and what came back (POW-M9-23). */
+  | {
+      type: 'brokenDown';
+      id: number;
+      item: string;
+      tier: number;
+      got: readonly { item: string; qty: number }[];
+    }
   | { type: 'skillXp'; id: number; skill: string; amount: number }
   | { type: 'skillRankUp'; id: number; skill: string; points: number; mastery: string | null }
   /** XP has filled the bar but the next point waits on a Trial. */
@@ -515,6 +534,8 @@ export type SimEvent =
   | { type: 'friendUnlock'; who: number; npc: string; at: number }
   | { type: 'friendDenied'; who: number; npc: string; reason: string }
   /** A trainer's lesson was paid for and given (POW-M8-30). */
+  /** A recipe bought from the person who sells it (POW-M9-23). */
+  | { type: 'recipeBought'; who: number; npc: string; recipe: string; price: number }
   | { type: 'lessonTaken'; who: number; npc: string; skill: string; price: number }
   | { type: 'helpGiven'; who: number; npc: string }
   | { type: 'partnerChanged'; who: number; npc: string; partner: boolean }

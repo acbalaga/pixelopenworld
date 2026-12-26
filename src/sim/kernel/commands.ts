@@ -98,6 +98,8 @@ export type Command =
   | { type: 'buyHouse'; plot: number }
   /** Repair the gear in bag slot `slot` at the anvil in front. */
   | { type: 'repair'; slot: number }
+  /** Breaks the gear in a bag slot down at the tinker bench (POW-M9-23). */
+  | { type: 'breakDown'; slot: number }
   /**
    * Dialogue with an NPC: enter `node` (choice -1, runs its effects) or pick choice `choice` of it.
    * The sim looks the effects up itself, so only real conversations can change anything.
@@ -159,6 +161,8 @@ export type Command =
   /** Friendship (M6-09): give a bag item as a gift, claim a person's help, empty the partner's basket. */
   /** Pays a person for one lesson in a skill they teach (POW-M8-30). */
   | { type: 'lesson'; npc: string; skill: string }
+  /** Buys a recipe from the person who sells it (POW-M9-23). */
+  | { type: 'buyRecipe'; npc: string; recipe: string }
   | { type: 'heart'; op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number }
   /** The homestead (M6-08): build a structure at a tile, or raise one a tier. A workshop names its station. */
   | {
@@ -379,7 +383,7 @@ export function validateCommand(raw: unknown): Validated {
       if (
         !Array.isArray(r.items) ||
         r.items.length < 1 ||
-        r.items.length > CRAFTING.maxIngredients ||
+        r.items.length > CRAFTING.maxIngredients + 1 ||
         !r.items.every((i) => typeof i === 'string' && /^item\.[a-z0-9_]{1,40}$/.test(i))
       )
         return { ok: false, reason: 'bad ingredients' };
@@ -440,9 +444,10 @@ export function validateCommand(raw: unknown): Validated {
       if (typeof r.on !== 'boolean') return { ok: false, reason: 'bad reel' };
       return { ok: true, command: { type: 'reel', on: r.on } };
     case 'repair':
+    case 'breakDown':
       if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 255)
         return { ok: false, reason: 'bad slot' };
-      return { ok: true, command: { type: 'repair', slot: r.slot as number } };
+      return { ok: true, command: { type: r.type, slot: r.slot as number } };
     case 'talk': {
       const name = /^[a-z0-9_.]{1,60}$/;
       if (typeof r.npc !== 'string' || !name.test(r.npc) || typeof r.node !== 'string')
@@ -601,6 +606,12 @@ export function validateCommand(raw: unknown): Validated {
       if (typeof r.skill !== 'string' || !/^skill\.[a-z0-9_]{1,54}$/.test(r.skill))
         return { ok: false, reason: 'bad skill' };
       return { ok: true, command: { type: 'lesson', npc: r.npc, skill: r.skill } };
+    case 'buyRecipe':
+      if (typeof r.npc !== 'string' || !/^npc\.[a-z0-9_]{1,56}$/.test(r.npc))
+        return { ok: false, reason: 'bad person' };
+      if (typeof r.recipe !== 'string' || !/^recipe\.[a-z0-9_]{1,54}$/.test(r.recipe))
+        return { ok: false, reason: 'bad recipe' };
+      return { ok: true, command: { type: 'buyRecipe', npc: r.npc, recipe: r.recipe } };
     case 'heart': {
       const ops = ['gift', 'help', 'basket'];
       if (typeof r.op !== 'string' || !ops.includes(r.op))

@@ -1,3 +1,4 @@
+import { RUNES } from '../balance/runes';
 import { FISH, type Water } from '../fishing/fish';
 import { PIECES } from '../furniture/pieces';
 import { DISH_RECIPES } from './dishes';
@@ -63,6 +64,45 @@ function enchant(
     enchant: affix,
   };
 }
+
+/** What a tier's runes are drawn with: metal, leather, wood, cloth, and its two stones (POW-M9-23). */
+const RUNE_STOCK: Readonly<
+  Record<number, readonly [string, string, string, string, string, string]>
+> = {
+  3: ['cobalt_ingot', 'sharkskin_leather', 'black_pine_plank', 'sail_canvas', 'sea_glass', 'pearl'],
+  4: ['deepiron_ingot', 'heavy_leather', 'larch_plank', 'heat_cloth', 'garnet', 'fire_opal'],
+  5: ['bog_iron_ingot', 'eelskin_leather', 'bog_oak_plank', 'waxed_cloth', 'amber', 'jet'],
+  6: [
+    'froststeel_ingot',
+    'rime_leather',
+    'cloud_pine_plank',
+    'snowfelt',
+    'blue_topaz',
+    'moonstone',
+  ],
+  7: ['star_iron_ingot', 'viper_leather', 'ironpalm_plank', 'sunweave', 'sunstone', 'lapis'],
+  8: ['skysteel_ingot', 'storm_leather', 'crownwood_plank', 'skycloth', 'diamond', 'star_sapphire'],
+};
+/** Which two of them each line takes, beside the dust. */
+const RUNE_TAKES = {
+  power: [0, 4],
+  defense: [1, 4],
+  stamina: [2, 4],
+  focus: [3, 5],
+  crit: [0, 5],
+} as const;
+const RUNE_RECIPES: readonly RecipeDef[] = (
+  Object.keys(RUNE_TAKES) as (keyof typeof RUNE_TAKES)[]
+).flatMap((line) =>
+  Object.keys(RUNES[line]).map((t) => {
+    const tier = Number(t);
+    const dust = tier >= RUNES.brightFrom ? 'item.bright_dust' : 'item.rune_dust';
+    return enchant(`affix.${line}_${tier}`, tier, [
+      [dust, RUNES.dust],
+      ...RUNE_TAKES[line].map((i): Ing => [`item.${RUNE_STOCK[tier]![i]}`]),
+    ]);
+  }),
+);
 
 const LIST: readonly RecipeDef[] = [
   // Smithing, 16, at the anvil.
@@ -490,7 +530,7 @@ const LIST: readonly RecipeDef[] = [
   ...TIER78_CONSUMABLE_RECIPES,
   ...MAGIC_WEAPON_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
-  // playtest): each is found by trying its materials at the bench or loom.
+  // playtest): each is bought (POW-M9-23).
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the
   // tinker bench, the rest at the carpentry bench.
   ...PIECES.filter((p) => p.made).map((p) => {
@@ -601,6 +641,7 @@ const LIST: readonly RecipeDef[] = [
   enchant('affix.gather_1', 1, [['item.clay'], ['item.salt']]),
   enchant('affix.power_2', 2, [['item.essence_ember', 2], ['item.quartz']]),
   enchant('affix.defense_2', 2, [['item.essence_tide', 2], ['item.quartz']]),
+  ...RUNE_RECIPES,
   // Tinkering, 8 gadgets, at the tinker bench.
   make(
     'tinkering',

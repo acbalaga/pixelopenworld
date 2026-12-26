@@ -125,3 +125,16 @@ test('many at once: one step, then the rest, and the sheet comes back as it was'
   );
   await shot(page, 'station-made');
 });
+
+test('a recipe not learned says who sells it, and hides what goes into it (POW-M9-23)', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('[data-key="recipe-show"]').selectOption('sold');
+  const row = page.locator('.pow-station-recipe').first();
+  await row.click();
+  await expect(page.locator('.pow-station-line')).toContainText('sells this recipe for');
+  await expect(page.locator('.is-picked .pow-station-chip')).toHaveCount(0);
+  await expect(page.locator('[data-key="craft-go"]')).toBeDisabled();
+  await shot(page, 'station-sold');
+});

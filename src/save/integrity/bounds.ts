@@ -189,6 +189,8 @@ const RATES: Record<XpSource['on'], number> = {
   heal: 2,
   statusApplied: 2,
   repair: 2,
+  /** One command a piece, and each needs a piece of gear. */
+  breakdown: 2,
   haggle: 2,
   sale: 2,
   perform: 2,

@@ -152,7 +152,9 @@ export type ItemSource =
   /** A Patrol kill's common drops (POW-M7-06). */
   | 'patrol'
   /** One roll of a creature's drop table taken from Hide (POW-M8-09B). */
-  | 'pickpocket';
+  | 'pickpocket'
+  /** Old gear broken down at the tinker bench (POW-M9-23). */
+  | 'breakdown';
 
 /** An empty ledger. */
 export function newLedger(): Ledger {

@@ -1,3 +1,4 @@
+import { RUNES } from '../balance/runes';
 import type { EquipSlot } from './types';
 
 /** A number a gear affix, passive, Path gift or status can change. Grows by ticket. */
@@ -114,7 +115,18 @@ export interface AffixDef {
 const WEARABLE: readonly EquipSlot[] = ['main', 'off', 'head', 'body', 'legs', 'accessory'];
 const ARMOR: readonly EquipSlot[] = ['off', 'head', 'body', 'legs'];
 
-/** The tier 1 affixes. Numbers are starting values for M3-12 to tune. */
+/** A line of runes above tier 2 (POW-M9-23): one for each tier its table names. */
+const runes = (
+  line: 'power' | 'defense' | 'stamina' | 'focus' | 'crit',
+  slots: readonly EquipSlot[],
+  stat: ModStat,
+): [string, AffixDef][] =>
+  Object.entries(RUNES[line]).map(([tier, add]) => {
+    const id = `affix.${line}_${tier}`;
+    return [id, { id, nameKey: `${id}.name`, slots, tier: Number(tier), mods: [{ stat, add }] }];
+  });
+
+/** Every rune of the game. Tier 1 numbers are starting values for M3-12 to tune. */
 export const AFFIXES: Readonly<Record<string, AffixDef>> = {
   'affix.power_1': {
     id: 'affix.power_1',
@@ -173,7 +185,17 @@ export const AFFIXES: Readonly<Record<string, AffixDef>> = {
     tier: 2,
     mods: [{ stat: 'defense', add: 2 }],
   },
+  ...Object.fromEntries([
+    ...runes('power', ['main'], 'power'),
+    ...runes('defense', ARMOR, 'defense'),
+    ...runes('stamina', WEARABLE, 'staMax'),
+    ...runes('focus', WEARABLE, 'focMax'),
+    ...runes('crit', ['main', 'accessory'], 'critPct'),
+  ]),
 };
+
+/** The line a rune belongs to, whatever its tier: a piece holds one of a line (POW-M9-23). */
+export const runeLine = (id: string): string => id.replace(/_\d+$/, '');
 
 /**
  * An affix on a stack is stored as its id, or `id~q` when its enchant came out Fine (1), Superior

@@ -3063,6 +3063,7 @@ body {
 }
 .pow-station-cells {
   display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--px) * 1);
 }
 .pow-station-cells .pow-part-cell {

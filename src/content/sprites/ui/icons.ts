@@ -351,6 +351,20 @@ const elixirStatus = icon('ui.status_elixir', [
   '..wwwww...',
 ]);
 
+/** A bake at work: a loaf with two cuts and steam over it. */
+const bakedStatus = icon('ui.status_baked', [
+  '...w..w...',
+  '..w..w....',
+  '...w..w...',
+  '..........',
+  '..JJJJJJ..',
+  '.JwJJwJJJ.',
+  'JJJwJJwJJJ',
+  'JJJJJJJJJn',
+  'nJJJJJJJnn',
+  '.nnnnnnnn.',
+]);
+
 /** Blinded: an eye with a bar of sand across it. */
 const blinded = icon('ui.status_blinded', [
   '..........',
@@ -599,6 +613,7 @@ export const UI_ICONS: readonly SpriteDef[] = [
   dazed,
   warded,
   elixirStatus,
+  bakedStatus,
   blinded,
   hushed,
   rested,

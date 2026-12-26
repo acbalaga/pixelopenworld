@@ -42,5 +42,15 @@ export const RETIRED_PIECES: Readonly<
   dawnmeadow: [
     ['fixture.rest_point', 50, 109],
     ['fixture.rest_point', 50, 117],
+    // Trees and patches from before the town's houses were built, left standing in their walls: both
+    // houses for sale, the inn and home 8 (POW-M9-23).
+    ['node.herb_patch', 206, 187],
+    ['node.oak_tree', 208, 188],
+    ['node.berry_bush', 205, 189],
+    ['node.berry_bush', 214, 203],
+    ['node.herb_patch', 216, 204],
+    ['node.oak_tree', 213, 205],
+    ['node.oak_tree', 170, 205],
+    ['node.oak_tree', 215, 215],
   ],
 };

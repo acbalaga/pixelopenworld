@@ -191,7 +191,9 @@ export const MATERIAL_ITEMS: readonly ItemDef[] = [
   junk('item.wood_scraps'),
   junk('item.rags'),
   junk('item.sludge'),
-  junk('item.rune_dust'),
+  // What is left of old gear at the tinker bench (POW-M9-23): the stuff of runes. Nobody trades it.
+  mat('item.rune_dust', 0, 1, false),
+  mat('item.bright_dust', 0, 5, false),
   junk('item.scrap'),
   // From the water (fishing).
   mat('item.fish_river', 6),

@@ -7,6 +7,7 @@ import { TIME } from '../../content/balance/time';
 import { ITEMS } from '../../content/items';
 import { RECIPES } from '../../content/items/recipes';
 import { STATUS_BALANCE } from '../../content/balance/status';
+import { COOKING } from '../../content/balance/cooking';
 import { STATUSES, type StatusId } from '../../content/combat/statuses';
 import {
   EQUIP_SLOTS,
@@ -15,6 +16,7 @@ import {
   type ItemDef,
 } from '../../content/items/types';
 import { SKILLS, TRIALS, trialCount, type SkillFamily } from '../../content/skills';
+import { recipeName, runeAdds } from './recipeModel';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { PATH_LIST } from '../../content/paths';
@@ -29,7 +31,7 @@ import { AFFIXES, parseAffix } from '../../content/items/affixes';
 import { feedTarget } from '../../sim/creatureFeed';
 import { tameTarget } from '../../sim/taming';
 import { gearStats, isBroken, newStack } from '../../sim/items';
-import { statusesOf, visibleStatuses } from '../../sim/statuses';
+import { mealOf, statusesOf, visibleStatuses } from '../../sim/statuses';
 import { isAwake, masteryName, pendingTrial, trialPassed, xpToNext } from '../../sim/skills';
 import { calendarOf, dayPhase, weatherOn } from '../../sim/time';
 import { canSleepOutdoors } from '../../sim/systems/fixtures';
@@ -594,7 +596,9 @@ export function effectLines(def: ItemDef): string[] {
       .filter((p) => f[p] > 0)
       .map((p) => `${pts(p, f[p])} ${names[p]}`);
     if (gain.length > 0) out.push(fill(UI_STRINGS.detailRestores, { list: gain.join(', ') }));
-    if (f.fed) {
+    const meal = mealOf(def.id);
+    if (f.fed && meal) {
+      const share = f.bake ? COOKING.bake.maxPct : 100;
       const max = (
         [
           ['hp', f.fed.hpMax],
@@ -602,11 +606,12 @@ export function effectLines(def: ItemDef): string[] {
           ['foc', f.fed.focMax],
         ] as const
       )
+        .map(([p, n]) => [p, Math.floor((n * share) / 100)] as const)
         .filter(([, n]) => n > 0)
         .map(([p, n]) => `+${pts(p, n)} max ${names[p]}`);
       out.push(
-        fill(UI_STRINGS.detailFed, {
-          min: Math.max(1, Math.round(f.fed.ticks / TIME.ticksPerMinute)),
+        fill(f.bake ? UI_STRINGS.detailBaked : UI_STRINGS.detailFed, {
+          min: Math.max(1, Math.round(meal.ticks / TIME.ticksPerMinute)),
           list: max.join(', '),
         }),
       );
@@ -649,10 +654,7 @@ export function effectLines(def: ItemDef): string[] {
 /** Most recipe names the "Used in" line lists before it says "and n more". */
 const USED_IN_MAX = 4;
 
-/**
- * Where the item fits in crafting, from the recipes the player already knows. Recipes still to be
- * found by experiment are never shown, so this does not give the discovery away.
- */
+/** Where the item fits in crafting, from the recipes the player has learned. */
 function craftLines(state: SimState, who: number, def: ItemDef): string[] {
   const known = state.entities.comps.inventory[who]?.recipes ?? [];
   const made = Object.values(RECIPES).find(
@@ -693,18 +695,16 @@ export function aboutItem(state: SimState, who: number, item: string): string {
   return out.filter(Boolean).join(' ');
 }
 
-/** "Used in: ..." for the recipes the player knows, or empty. The sell list shows it too (POW-M8-28). */
+/** "Used in: ..." for the recipes the player has learned, or empty. The sell list shows it too (POW-M8-28). */
 export function usedInLine(state: SimState, who: number, item: string): string {
   const known = state.entities.comps.inventory[who]?.recipes ?? [];
   const uses = [
     ...new Set(
       Object.values(RECIPES)
-        .filter(
-          (r) => !r.enchant && known.includes(r.id) && r.ingredients.some((i) => i.item === item),
-        )
-        .map((r) => r.result),
+        .filter((r) => known.includes(r.id) && r.ingredients.some((i) => i.item === item))
+        .map(recipeName),
     ),
-  ].map((id) => itemName(id));
+  ];
   if (uses.length === 0) return '';
   const shown = uses.slice(0, USED_IN_MAX);
   const more = uses.length - shown.length;
@@ -750,7 +750,10 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
     lines.push(
       fill(UI_STRINGS.detailAffixes, {
         list: s.affixes
-          .map((a) => ITEM_STRINGS[AFFIXES[parseAffix(a).id]?.nameKey ?? ''] ?? a)
+          .map((a) => {
+            const name = ITEM_STRINGS[AFFIXES[parseAffix(a).id]?.nameKey ?? ''] ?? a;
+            return `${name} (${runeAdds(a)})`;
+          })
           .join(', '),
       }),
     );
@@ -781,18 +784,26 @@ export function itemDetail(state: SimState, who: number, slot: number): ItemDeta
   };
 }
 
+/** The statuses named for what was eaten or drunk. */
+const FROM_ITEM: Readonly<Record<string, string>> = {
+  fed: UI_STRINGS.statusFed,
+  baked: UI_STRINGS.statusBaked,
+  elixir: UI_STRINGS.statusElixir,
+};
+
 /** The status icons under the pool bars. Each has a shape and a name, never color alone. */
 export function statusIcons(state: SimState, who: number): StatusIconView[] {
   const out: StatusIconView[] = [];
   for (const st of visibleStatuses(statusesOf(state, who))) {
     const def = STATUSES[st.id as StatusId];
     if (!def) continue;
-    const isFed = (st.id === 'fed' || st.id === 'elixir') && st.item !== undefined;
+    const said = FROM_ITEM[st.id];
+    const isFed = said !== undefined && st.item !== undefined;
     out.push({
       id: st.id,
       icon: isFed ? (ITEMS[st.item as string]?.icon ?? def.iconKey) : def.iconKey,
       label: isFed
-        ? fill(st.id === 'fed' ? UI_STRINGS.statusFed : UI_STRINGS.statusElixir, {
+        ? fill(said, {
             item: itemName(st.item as string),
           })
         : UI_STRINGS.statusNames[st.id as StatusId],

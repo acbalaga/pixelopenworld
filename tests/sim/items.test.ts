@@ -15,6 +15,7 @@ import {
   countItem,
   equip,
   give,
+  learnRecipe,
   newInventory,
   removeItem,
   rollDrops,
@@ -482,25 +483,20 @@ describe('cooking and experiments', () => {
     return r;
   }
 
-  it('discovers a recipe exactly once, and knows it after', () => {
+  it('cooks a dish only once it is learned (POW-M9-23)', () => {
     const r = atPot();
-    stash(r, 'item.sunwort', 3);
-    stash(r, 'item.dewmint', 3);
+    stash(r, 'item.sunwort', 2);
+    stash(r, 'item.dewmint', 2);
     // A new avatar knows the start recipes, and none of the cooking ones.
-    const cooking = (): string[] => inv(r).recipes.filter((id) => RECIPES[id]?.craft === 'cooking');
-    expect(cooking()).toEqual([]);
+    expect(inv(r).recipes.filter((id) => RECIPES[id]?.craft === 'cooking')).toEqual([]);
     r.tick({ type: 'cook', items: ['item.dewmint', 'item.sunwort'] });
-    expect(ofType(r.events, 'recipeDiscovered')).toEqual([
-      { type: 'recipeDiscovered', id: r.me, recipe: 'recipe.herb_tea' },
-    ]);
-    expect(cooking()).toEqual(['recipe.herb_tea']);
-    expect(countItem(inv(r), 'item.herb_tea')).toBe(1);
+    expect(ofType(r.events, 'denied')).toHaveLength(1);
     expect(countItem(inv(r), 'item.sunwort')).toBe(2);
+    learnRecipe(r.s, r.me, 'recipe.herb_tea');
     r.tick({ type: 'cook', items: ['item.sunwort', 'item.dewmint'] });
-    expect(ofType(r.events, 'recipeDiscovered')).toHaveLength(1);
-    expect(cooking()).toEqual(['recipe.herb_tea']);
-    expect(countItem(inv(r), 'item.herb_tea')).toBe(2);
-    expect(ofType(r.events, 'crafted')).toHaveLength(2);
+    expect(countItem(inv(r), 'item.herb_tea')).toBe(1);
+    expect(countItem(inv(r), 'item.sunwort')).toBe(1);
+    expect(ofType(r.events, 'crafted')).toHaveLength(1);
   });
   it('a burnt mess is still edible, but weak, and gives no Fed buff', () => {
     const r = atPot();
@@ -553,6 +549,7 @@ describe('cooking and experiments', () => {
     for (const rec of cooking) {
       const units = expand(rec.ingredients);
       for (const i of units) stash(r, i);
+      learnRecipe(r.s, r.me, rec.id);
       r.tick({ type: 'cook', items: units });
       expect(countItem(inv(r), rec.result), rec.id).toBeGreaterThanOrEqual(rec.qty);
     }

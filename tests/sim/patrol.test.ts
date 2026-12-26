@@ -294,7 +294,7 @@ describe('Patrol offline', () => {
     expect(s.automation.patrol.autoKills).toEqual(kills);
   });
 
-  it('online and offline agree within 15% over 2 in-game hours', () => {
+  it('online and offline agree over 2 in-game hours: 15% in kills, 30% in goods', () => {
     // Three 2 hour windows across the day (morning, afternoon, dusk into night), pooled.
     let kills = 0;
     let goods = 0;
@@ -309,9 +309,18 @@ describe('Patrol offline', () => {
     }
     const { s, me } = ready(9);
     const line = advancePatrol(s, me, ticks, 1000)!;
-    const offGoods = Object.values(line.items).reduce((a, b) => a + b, 0);
+    // The mean of twenty offline runs, so only the online drops are down to luck. There are about
+    // fifty of them, and two standard deviations of that is near 30% (POW-M9-23: any change to
+    // what grows in the land rolls them anew, and one offline run against one online failed on
+    // three seeds of four before it).
+    let offGoods = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const off = ready(seed);
+      const l = advancePatrol(off.s, off.me, ticks, 1000)!;
+      offGoods += Object.values(l.items).reduce((a, b) => a + b, 0) / 20;
+    }
     expect(Math.abs(kills - line.kills) / line.kills).toBeLessThanOrEqual(0.15);
-    expect(Math.abs(goods - offGoods) / offGoods).toBeLessThanOrEqual(0.15);
+    expect(Math.abs(goods - offGoods) / offGoods).toBeLessThanOrEqual(0.3);
     // Six in-game hours on the real sim: about 23 s on a GitHub runner, so it gets more than the
     // 30 s default (POW-M8-10).
   }, 90_000);

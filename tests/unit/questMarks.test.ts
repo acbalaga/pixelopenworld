@@ -17,7 +17,8 @@ import {
 } from '../../src/ui/menu/questMarks';
 import { REQUESTS } from '../support/content';
 import { TRIALS } from '../../src/content/skills';
-import { give } from '../../src/sim/items';
+import { give, learnRecipe } from '../../src/sim/items';
+import { RECIPES } from '../../src/content/items/recipes';
 import { blockOf, revealBlock } from '../../src/sim/world/fog';
 import { spotOfFixture } from '../../src/content/world/requestSpots';
 import { REQUEST_VIGILS } from '../../src/content/pois/requestSites';
@@ -54,11 +55,13 @@ const ctxOf = (region: string): MapContext => {
 };
 const CTX = Object.fromEntries(REGIONS.map((r) => [r, ctxOf(r)]));
 
-function game(region: string): { s: SimState; me: number } {
+function game(region: string, learned = true): { s: SimState; me: number } {
   const s = createDemoState(5, 0, 'slice');
   s.region = region;
   s.world = { solidAt: () => 0 };
-  return { s, me: createAvatar(s, 0, 0) };
+  const me = createAvatar(s, 0, 0);
+  if (learned) for (const id of Object.keys(RECIPES)) learnRecipe(s, me, id);
+  return { s, me };
 }
 const rec = (state: RequestRecord['state'] = 'active', prog = {}): RequestRecord => ({
   state,
@@ -153,6 +156,15 @@ describe('where a request goes next', () => {
     expect(goal('request.mill_sluice', onStep(sluice, 1))).toMatchObject({
       placeId: 'make.item.oak_plank',
     });
+  });
+
+  it('points to who sells the recipe first, where it is not learned (POW-M9-23)', () => {
+    const { s, me } = game('saltreach', false);
+    const at = (id: string) => first(trialGoal(s, me, id, CTX['saltreach']!));
+    expect((at('trial.smithing.30') as Goal).placeId).toBe('npc.iona');
+    expect((at('trial.cooking.50') as Goal).placeId).toBe('npc.dagny');
+    learnRecipe(s, me, 'recipe.miners_stew');
+    expect(at('trial.cooking.50') as Goal | string).not.toMatchObject({ placeId: 'npc.dagny' });
   });
 
   it('no step under way ends on the asker, but for the few that are done with them', () => {

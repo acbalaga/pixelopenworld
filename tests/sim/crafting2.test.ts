@@ -8,7 +8,7 @@ import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature, spawnEnemy } from '../../src/sim/combat/enemy';
 import { enchantRoom, rollQuality } from '../../src/sim/crafting';
 import { activeMods } from '../../src/sim/mods';
-import { addItem, countItem, give } from '../../src/sim/items';
+import { addItem, countItem, give, learnRecipe } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { createStream } from '../../src/sim/kernel/rng';
@@ -96,6 +96,7 @@ describe('the four new crafts, played from fed input', () => {
     const bake = Object.values(RECIPES).find((r) => r.station === 'fixture.oven')!;
     const units = expand(bake.ingredients);
     const r = rig('fixture.oven');
+    learnRecipe(r.s, r.me, bake.id);
     for (const i of units) give(r.s, r.me, i, 1, 'seed');
     r.tick({ type: 'craft', items: units });
     r.tick({ type: 'craftHold', on: true });
@@ -113,6 +114,7 @@ describe('Enchanting', () => {
   function enchantRig(points: number): Rig {
     const r = rig('fixture.rune_stone');
     r.s.entities.comps.skills[r.me]!.points['skill.enchanting'] = points;
+    learnRecipe(r.s, r.me, 'recipe.enchant_crit_1');
     give(r.s, r.me, 'item.sword_bronze', 1, 'seed');
     give(r.s, r.me, 'item.essence_ember', 4, 'seed');
     give(r.s, r.me, 'item.spark_dust', 2, 'seed');
@@ -196,14 +198,16 @@ describe('Enchanting', () => {
     r.tick({ type: 'craft', items: ['item.sword_bronze', 'item.quartz', 'item.quartz'] });
     expect(ofType(r.events, 'craftFailed')).toHaveLength(1);
     expect(sword(r).affixes).toBeUndefined();
-    expect(countItem(inv(r), 'item.rune_dust')).toBe(1);
+    // Dust comes only from old gear now (POW-M9-23), never from a spoiled rune.
+    expect(countItem(inv(r), 'item.scrap')).toBe(1);
+    expect(countItem(inv(r), 'item.rune_dust')).toBe(0);
   });
 });
 
 describe('the 40 recipes', () => {
   const by = (craft: string) => Object.values(RECIPES).filter((r) => r.craft === craft);
   // M3-12 added 6 Tailoring (cloth, leather, a scholar's outfit and leather wraps) and 4 Alchemy recipes.
-  it('are 20 Tailoring, 14 Alchemy, 8 Enchanting and 8 Tinkering, each with a station and a start', () => {
+  it('are 20 Tailoring, 14 Alchemy, 27 Enchanting and 8 Tinkering, each with a station and a start', () => {
     // M6-07 added the two rugs, M6-03 silk cloth spun from floss, M6-33 thread from rabbit wool. M6-13 added furniture at the loom and the tinker bench.
     // POW-M8-09A added the tier 3 and 4 leathers, heat cloth and cloth and leather armor (33 before).
     // POW-M9-10A added tiers 5 and 6 to Tailoring, Alchemy and Tinkering.
@@ -212,7 +216,8 @@ describe('the 40 recipes', () => {
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     // POW-M8-09A added eight essence refinings and eleven tier 3 and 4 potions.
     expect(by('alchemy')).toHaveLength(90);
-    expect(by('enchanting')).toHaveLength(8);
+    // POW-M9-23 added 19 runes of tiers 3 to 8.
+    expect(by('enchanting')).toHaveLength(27);
     // POW-M8-02 added the hanging lantern (Tinkering).
     // POW-M8-09A added the tier 3 and 4 tinkered gear (17 before).
     // POW-M9-02 added the jar of Candleflies.
@@ -243,10 +248,10 @@ describe('the 40 recipes', () => {
       seen.set(k, r.id);
     }
   });
-  it('Enchanting has one recipe per affix of M3-05 and two stronger ones', () => {
+  it('Enchanting has one recipe per rune, up to tier 8', () => {
     const affixes = by('enchanting').map((r) => r.enchant);
     for (const id of Object.keys(AFFIXES)) expect(affixes, id).toContain(id);
-    expect(Object.keys(AFFIXES)).toHaveLength(8);
+    expect(Object.keys(AFFIXES)).toHaveLength(27);
   });
   it('Tailoring makes cloth and leather for head, body and legs at two tiers', () => {
     // Cloth and leather stock (M3-12) is material, not worn, so only the gear is counted.
