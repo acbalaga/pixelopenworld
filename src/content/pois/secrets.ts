@@ -15,7 +15,8 @@ export const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   { id: 'rootway_root_wall', skill: 'skill.heavy_arms' },
   { id: 'undermill_cistern', skill: 'skill.tide' },
   { id: 'deeps_sealed_vein', skill: 'skill.mining' },
-  { id: 'thornwall_upper_room', skill: 'skill.athletics' },
+  // Open to anyone since POW-M8-38: found by finding the keep.
+  { id: 'thornwall_upper_room' },
 ];
 
 const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({

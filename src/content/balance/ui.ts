@@ -58,10 +58,11 @@ export const UI_BALANCE = {
     bannerMs: 3000,
     /** Banners that wait their turn. */
     bannerQueueMax: 8,
-    /** Floaters stacked at once, how long each stays, the longest text, and the merge window. */
+    /** Floaters stacked at once and the rows they may fill, how long each stays, the longest text, and the merge window. */
     floaterStack: 3,
+    floaterRows: 5,
     floaterMs: 1600,
-    floaterChars: 24,
+    floaterChars: 40,
     floaterMergeMs: 1500,
     /** Chat lines in the lane, and how long a line stays in it. */
     chatLines: 2,

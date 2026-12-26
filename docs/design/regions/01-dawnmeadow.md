@@ -136,14 +136,14 @@ Six: Hearthford square, Millbrook pond, Reedmouth jetty, Stonecrop crane, Fernsi
 
 ## 7. Routes out (freedom of route)
 
-| Exit  | Leads to         | Easy way                                         | Harder ways                                                                                                                                                                                                                                              |
-| ----- | ---------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| West  | Whisperwood (T2) | The wood road, open from day one (POW-M8-33)     | Thornwall Pass dungeon and its regional boss. The Fernside climb (Athletics 25, stamina ledges, two rest points). The badger tunnels from the Badger Sett mini-dungeon's back door (Stealth 15 to pass the sleeping sett mother, or Delving when wired). |
-| East  | Saltreach (T3)   | The coast road from Reedmouth, open from day one | None needed. The road is open and lethal: tier 3 creatures notice from far (design/04 Tier gap).                                                                                                                                                         |
-| North | The Crown        | None. The cliffs are a true wall.                | None in M4. A lit window halfway up the cliff (above-tier sight) hints at a way that opens far later.                                                                                                                                                    |
-| South | The sea          | None until boats (M8)                            | None.                                                                                                                                                                                                                                                    |
+| Exit  | Leads to         | Easy way                                         | Harder ways                                                                                                                                                                          |
+| ----- | ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| West  | Whisperwood (T2) | The wood road, open from day one (POW-M8-33)     | Thornwall Pass dungeon and its regional boss. The badger tunnels from the Badger Sett mini-dungeon's back door (Stealth 15 to pass the sleeping sett mother, or Delving when wired). |
+| East  | Saltreach (T3)   | The coast road from Reedmouth, open from day one | None needed. The road is open and lethal: tier 3 creatures notice from far (design/04 Tier gap).                                                                                     |
+| North | The Crown        | None. The cliffs are a true wall.                | None in M4. A lit window halfway up the cliff (above-tier sight) hints at a way that opens far later.                                                                                |
+| South | The sea          | None until boats (M8)                            | None.                                                                                                                                                                                |
 
-Every way west opens straight into Whisperwood, with no yard between (POW-M8-35).
+Every way west opens straight into Whisperwood, with no yard between (POW-M8-35). A third harder way, the Fernside climb, lost its use to the wood road and made way for Thornwall Keep (POW-M8-38, section 8).
 
 Above-tier sights (design/02), at least three:
 
@@ -196,24 +196,24 @@ A briar-choked gorge with a ruined keep, the old way west. Since POW-M8-33 the w
 
 Non-combat resolution: **the Keeper's Bells.** Three bells hang on the gorge walls (reached by climbing, Athletics 20). The order to ring them is carved inside the keep and must be found. Rung in order, then a Performance song at rank 30 played at the Warden's root, it sleeps and the gate opens. Same reward as the fight, different title line.
 
-Return secret: the keep's upper room, reached only by the Fernside climb from outside.
+**The keep** stands in the open above the gorge, at the end of a track north from the wood road's fork (POW-M8-38): a walled yard with its gate gone and a corner fallen in, a broken tower at the back, braziers at the gate that show at night. Anyone may walk in. The yard has a bedroll and the watch's standing orders on a post, which tell of the peaceful way with the Warden but not the order of the bells. The tower's door leads to the upper room, with the watch captain's chest and a lore slot (DM-F10).
 
 ### Mini-dungeons (12)
 
-| #   | Name                 | Where            | Idea (5 to 10 min)                                                                    |
-| --- | -------------------- | ---------------- | ------------------------------------------------------------------------------------- |
-| m1  | Inn Cellar           | Hearthford       | Grain Rat swarm, barrels to push into a choke point                                   |
-| m2  | Badger Sett          | Fernside Edge    | Burrows, a sleeping sett mother, the back door west (section 7)                       |
-| m3  | Old Watchtower       | Commons, west    | Climb floors, a crossbow trap that also hits creatures                                |
-| m4  | Smugglers' Cove      | Reedmouth        | Tide timing, a cave that floods twice a day (in-game clock)                           |
-| m5  | Drowned Chapel Crypt | Under the chapel | Light and dark, Barrow Bones, Mending makes them rest                                 |
-| m6  | Fox Hollow           | Millbrook fields | A fox den maze, foxes steal an item and run                                           |
-| m7  | The Sinkhole         | Hollow Downs     | One-way drops, find the way back up                                                   |
-| m8  | Abandoned Kiln       | Stonecrop Rise   | Heat: stand too long near the vents and burn                                          |
-| m9  | Hermit's Well        | Cairnmoor        | Descending rings, a hermit's notes (Deciphering XP)                                   |
-| m10 | Shepherd's Barrow    | Hollow Downs     | A tomb with plates and a guardian that only wakes if you take the urn                 |
-| m11 | Hive Hill            | Hollow Downs     | Thistle Wasp swarms, smoke (Smoke Pellet) calms them                                  |
-| m12 | Lamp Tower           | Stonecrop Rise   | Light the lamp to see the cliff path; the key to the Fernside climb's last rest point |
+| #   | Name                 | Where            | Idea (5 to 10 min)                                                    |
+| --- | -------------------- | ---------------- | --------------------------------------------------------------------- |
+| m1  | Inn Cellar           | Hearthford       | Grain Rat swarm, barrels to push into a choke point                   |
+| m2  | Badger Sett          | Fernside Edge    | Burrows, a sleeping sett mother, the back door west (section 7)       |
+| m3  | Old Watchtower       | Commons, west    | Climb floors, a crossbow trap that also hits creatures                |
+| m4  | Smugglers' Cove      | Reedmouth        | Tide timing, a cave that floods twice a day (in-game clock)           |
+| m5  | Drowned Chapel Crypt | Under the chapel | Light and dark, Barrow Bones, Mending makes them rest                 |
+| m6  | Fox Hollow           | Millbrook fields | A fox den maze, foxes steal an item and run                           |
+| m7  | The Sinkhole         | Hollow Downs     | One-way drops, find the way back up                                   |
+| m8  | Abandoned Kiln       | Stonecrop Rise   | Heat: stand too long near the vents and burn                          |
+| m9  | Hermit's Well        | Cairnmoor        | Descending rings, a hermit's notes (Deciphering XP)                   |
+| m10 | Shepherd's Barrow    | Hollow Downs     | A tomb with plates and a guardian that only wakes if you take the urn |
+| m11 | Hive Hill            | Hollow Downs     | Thistle Wasp swarms, smoke (Smoke Pellet) calms them                  |
+| m12 | Lamp Tower           | Stonecrop Rise   | Light the lamp to see the cliff path                                  |
 
 ### Field boss
 
@@ -300,18 +300,18 @@ Three (POW-M4-20). None is posted, hinted in a UI string, or marked on the map. 
 | Eight Beds of Straw | Sleep outdoors at 3 different wake points (W1 to W8)                            | Sleep at all eight, one per night; at the last, a bundle is left beside you                                       | The Wayfarer's Cloak (unique look, outdoor sleep gives half Rested) |
 | The Cold Oven       | Use the cook pot in the empty house on the market street three times at dawn    | Find the baker's firebricks (Rootway R9, Deeps, Undermill); have Tobin set them (Smithing 10); bake at dawn       | The Baker's Peel (unique tool), a recipe with no other source       |
 
-## 12. Points of interest (30)
+## 12. Points of interest (31)
 
 | Kind     | Count | Examples                                                                                                                                                         |
 | -------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shrines  | 6     | River shrine (Tide manual), wayside chapel (Mending manual), Windmill Hill cairn (Gale manual), quarry camp altar (Stone manual), a roadside idol, a tree shrine |
 | Vistas   | 6     | Windmill Hill, the sea cliffs, Stonecrop crane top, Cairnmoor ring, the Lark spring, the delta lookout                                                           |
-| Wrecks   | 4     | A cart in the ditch, a fallen tower, a beached boat, a burnt barn                                                                                                |
+| Wrecks   | 5     | A cart in the ditch, a fallen tower, a beached boat, a burnt barn, Thornwall Keep                                                                                |
 | Hermits  | 4     | Old Fen's well, a painter on the cliffs, a beekeeper, a lost Traveler's camp (M5 fills it)                                                                       |
 | Puzzles  | 6     | A stone circle that hums at dusk, a lever pond, a sundial, a hedge maze, a bell stone, a scarecrow line                                                          |
 | Oddities | 4     | The "Kindling" manual in a burnt-out shed, the Old Mill loft (Light Feet manual), the inn cellar songsheet, the guardhouse notes (Lunge manual)                  |
 
-The bake check (POW-M4-11) requires every land chunk to hold at least one discoverable: a POI, a node cluster, a secret, a vista or a settlement. A node cluster is two or more gathering nodes in the chunk, of kinds that suit its biome. The 30 POIs, the dungeons and the secrets cover the places worth a detour; node clusters cover the rest of the land (about 80 chunks), and they are where the region's gathering lives.
+The bake check (POW-M4-11) requires every land chunk to hold at least one discoverable: a POI, a node cluster, a secret, a vista or a settlement. A node cluster is two or more gathering nodes in the chunk, of kinds that suit its biome. The 31 POIs, the dungeons and the secrets cover the places worth a detour; node clusters cover the rest of the land (about 80 chunks), and they are where the region's gathering lives.
 
 ## 13. Secrets and lore slots
 
@@ -343,9 +343,9 @@ Planning estimates. `tools/pacing-ledger` (POW-M4-12) sums the authored `estMinu
 | Threads                       | 5     | 45           | 225                    |
 | Rank 15 Trials                | 32    | 6            | 192                    |
 | Singulars                     | 3     | 30           | 90                     |
-| Field boss, Waystones, routes |       |              | 90                     |
-| **Authored total**            |       |              | **1,193 (about 20 h)** |
+| Field boss, Waystones, routes |       |              | 75                     |
+| **Authored total**            |       |              | **1,178 (about 20 h)** |
 
-The last line is Hollowhorn (30), the six Waystones (5 each, 30) and the two harder routes west, the Fernside climb and the badger tunnels (15 each, 30).
+The last line is Hollowhorn (30), the six Waystones (5 each, 30) and the harder route west, the badger tunnels (15).
 
 First pass target (about 6 hours): wake, Hearthford, the Rootway, a handful of requests, one Thread, one more dungeon, the pass. Regional 100% target (about 20 hours): the authored total plus skill time toward the Trials.

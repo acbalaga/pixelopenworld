@@ -109,7 +109,6 @@ describe.each(DOOR_REGIONS)('the ways of %s', (region) => {
 
 describe('the older ways from Dawnmeadow to Whisperwood (POW-M8-35)', () => {
   const ROUTES = [
-    ['the Fernside climb', 'fernside', { x: 346, y: 112 }],
     ['Thornwall Pass', 'thornwall', { x: 380, y: 144 }],
     ['the badger tunnels', 'sett', { x: 380, y: 208 }],
   ] as const;

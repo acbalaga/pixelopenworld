@@ -59,4 +59,7 @@ export const DAWNMEADOW_POIS: readonly PoiDef[] = [
   poi('old_fen_well', 'hermit', 8, 86, { stamp: { id: 'poi_hermit_well', x: 2, y: 82 } }),
   // The Cairnmoor ring stands already (a stamp of its own), so its vista is a point in it.
   poi('cairnmoor_ring', 'vista', 47, 49),
+  // What is left of the watch's keep above the gorge (POW-M8-38): a stamp of its own, and a walk from
+  // the road, with a yard and a room to look round.
+  poi('thornwall_keep', 'wreck', 49, 113, { estMinutes: 8 }),
 ];

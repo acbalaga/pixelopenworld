@@ -19,7 +19,7 @@ import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 describe('Dawnmeadow points of interest (M4-11)', () => {
   const pois = poisOf('dawnmeadow');
 
-  it("hold 29 of the 30 of the region doc, by kind, the last (Old Fen's well) coming with m9", () => {
+  it('hold the 31 of the region doc, by kind', () => {
     const by = (k: string): number => pois.filter((p) => p.kind === k).length;
     expect([
       by('shrine'),
@@ -28,7 +28,7 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
       by('hermit'),
       by('puzzle'),
       by('oddity'),
-    ]).toEqual([6, 6, 4, 4, 6, 4]);
+    ]).toEqual([6, 6, 5, 4, 6, 4]);
   });
 
   it('place each stamp a POI names, and stand the POI on an open tile of it', () => {

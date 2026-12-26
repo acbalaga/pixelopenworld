@@ -11,6 +11,23 @@ export interface DrawTextOptions {
   outline?: string;
   /** Opacity 0 to 1. Default 1. */
   alpha?: number;
+  /** Text anchored inside this span of the screen stays whole inside it, moved over if it must be. */
+  within?: Span;
+}
+
+/** A stretch of the screen across, in logical px. */
+export interface Span {
+  x: number;
+  w: number;
+}
+
+/**
+ * Where text `w` wide that would start at `left` starts instead so all of it, outline and all, is
+ * inside the span. Text whose anchor is off the span is left alone: it belongs to something out of view.
+ */
+export function keepWithin(left: number, w: number, anchor: number, span: Span): number {
+  if (anchor < span.x || anchor > span.x + span.w) return left;
+  return Math.max(span.x + 1, Math.min(left, span.x + span.w - w - 1));
 }
 
 /**
@@ -95,8 +112,8 @@ export class PixelFont {
     opts: DrawTextOptions = {},
   ): number {
     const w = this.measure(text);
-    const left =
-      opts.align === 'center' ? x - Math.floor(w / 2) : opts.align === 'right' ? x - w : x;
+    const at = opts.align === 'center' ? x - Math.floor(w / 2) : opts.align === 'right' ? x - w : x;
+    const left = opts.within ? keepWithin(at, w, x, opts.within) : at;
     if (opts.outline) {
       for (const [dx, dy] of [
         [-1, -1],

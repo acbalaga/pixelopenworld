@@ -1,13 +1,11 @@
 /**
- * The older ways west (POW-M4-11, regions/01-dawnmeadow section 7): Thornwall Pass, the Fernside climb
- * and the badger tunnels. Each leads straight into its own corner of Whisperwood (POW-M8-35). They
- * used to come out together in a walled yard on the region's edge, with a gap for each in its far
- * wall. The wood road goes round them all (`content/world/crossings`).
+ * The older ways west (POW-M4-11, regions/01-dawnmeadow section 7): Thornwall Pass and the
+ * badger tunnels. Each leads straight into its own corner of Whisperwood (POW-M8-35). They used to
+ * come out together in a walled yard on the region's edge, with a gap for each in its far wall. The
+ * wood road goes round them both (`content/world/crossings`). A third, the Fernside climb, made way
+ * for Thornwall Keep (POW-M8-38).
  */
 import type { FixtureDef } from '../fixtures';
-
-/** The top of the Fernside climb: its stamp stands at (46, 100), its route at x 49 to 51. */
-export const CLIMB_TOP = { x: 50, y: 100 } as const;
 
 /** One end of a way: the tile it stands on, and the tile someone who comes in by it arrives on. */
 interface End {

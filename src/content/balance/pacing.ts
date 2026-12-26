@@ -56,7 +56,7 @@ export const PACING_ORDER: readonly PacingCategory[] = [
 export const PACING_BUDGETS: Readonly<
   Record<string, Readonly<Record<PacingCategory, PacingBudget>>>
 > = {
-  // regions/01-dawnmeadow section 14: 1,193 minutes, about 20 hours.
+  // regions/01-dawnmeadow section 14: 1,178 minutes, about 20 hours.
   dawnmeadow: {
     dungeons: { count: 4, minutes: 120 },
     miniDungeons: { count: 12, minutes: 96 },
@@ -69,7 +69,8 @@ export const PACING_BUDGETS: Readonly<
     trials50: { count: 0, minutes: 0 },
     trials75: { count: 0, minutes: 0 },
     singulars: { count: 3, minutes: 90 },
-    extras: { count: 0, minutes: 90 },
+    // One harder way west since POW-M8-38. The Fernside climb's 15 minutes went with it.
+    extras: { count: 0, minutes: 75 },
   },
   // regions/02-whisperwood section 14: 1,171 minutes, about 20 hours. Its rank 15 Trials are
   // Dawnmeadow's (the first map's), so it budgets none here.

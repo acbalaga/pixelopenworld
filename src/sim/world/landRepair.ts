@@ -8,7 +8,7 @@
  */
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { FIXTURES } from '../../content/world/fixtures';
-import { CLOSED_CELLS } from '../../content/world/redrawn';
+import { CLOSED_CELLS, RETIRED_PIECES } from '../../content/world/redrawn';
 import { roomAt } from '../../content/world/rooms';
 import { arriveAt } from '../doorstep';
 import { destroy, getComp, query } from '../kernel/entities';
@@ -17,6 +17,7 @@ import { currentRegion } from '../region';
 import type { SimState } from '../state';
 import { blocks, overlapsSolid } from '../systems/collision';
 import { CHUNK_TILES } from './chunk';
+import { tileOf } from './deltas';
 import { blockOf, isRevealed, type Fog } from './fog';
 
 const TILE = 16;
@@ -39,8 +40,13 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
   const world = state.world;
   if (!world) return 0;
   const region = currentRegion(state);
-  for (const id of query(state.entities, 'fixture'))
-    if (!FIXTURES[getComp(state.entities, id, 'fixture')!.kind]) destroy(state.entities, id);
+  const retired = RETIRED_PIECES[region] ?? [];
+  for (const id of query(state.entities, 'fixture')) {
+    const { kind, home } = getComp(state.entities, id, 'fixture')!;
+    const { tx, ty } = tileOf('fixture', home);
+    if (!FIXTURES[kind] || retired.some(([k, x, y]) => k === kind && x === tx && y === ty))
+      destroy(state.entities, id);
+  }
   // Only where the land was drawn again. Elsewhere standing in water can be right: a tide came in.
   const cells = CLOSED_CELLS[region];
   if (!cells) return 0;

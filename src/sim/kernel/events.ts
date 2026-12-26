@@ -346,7 +346,7 @@ export type SimEvent =
   | { type: 'deckTilted'; id: number; to: 'port' | 'level' | 'starboard' }
   /** The avatar read a sign (`kind` is the sign's fixture kind). */
   | { type: 'signRead'; who: number; id: number; kind: string }
-  /** The avatar climbed a ledge (Fernside climb, the Bell Wall). */
+  /** The avatar climbed a ledge (the Bell Wall, the goat path). */
   | { type: 'climbed'; who: number; id: number }
   /** One tile swum (POW-M8-09 part D: Strong Stroke counts them). */
   | { type: 'swum'; who: number }

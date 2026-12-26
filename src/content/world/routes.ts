@@ -10,8 +10,6 @@ export interface RouteDef {
 }
 
 export const ROUTES: readonly RouteDef[] = [
-  // Athletics 25 and four ledges, two rest points (the Fernside climb stamp).
-  { id: 'route.fernside_climb', region: 'dawnmeadow', estMinutes: 15 },
   // The Badger Sett's back door, past the sleeping sett mother (the badger tunnels).
   { id: 'route.badger_tunnels', region: 'dawnmeadow', estMinutes: 15 },
   // regions/02-whisperwood section 14: the two harder ways in (POW-M8-03C3).

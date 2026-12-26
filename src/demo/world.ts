@@ -4309,6 +4309,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           camera.y + shake.y,
           now,
           DARK,
+          vp.current.safe,
         );
         feedback.drawCallouts(
           renderer,
@@ -4319,6 +4320,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           DARK,
           centerOf,
           settings.get().reducedMotion,
+          vp.current.safe,
         );
 
         // Screen space: bars, lock frame, controls.
@@ -4399,6 +4401,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         drawFloaters(renderer, fonts.small, router, {
           x: lanes.floaters.x / kCss,
           y: lanes.floaters.y / kCss,
+          w: lanes.floaters.w / kCss,
           h: lanes.floaters.h / kCss,
         });
         skillFeed.draw(

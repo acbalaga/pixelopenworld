@@ -636,6 +636,7 @@ export const INDEX_POIS: readonly IndexEntry[] = [
   { id: 'poi.scarecrow_line', region: 'dawnmeadow', name: 'Scarecrow line', tier: 1 },
   { id: 'poi.old_fen_well', region: 'dawnmeadow', name: "Old Fen's well", tier: 1 },
   { id: 'poi.cairnmoor_ring', region: 'dawnmeadow', name: 'Cairnmoor ring', tier: 1 },
+  { id: 'poi.thornwall_keep', region: 'dawnmeadow', name: 'Thornwall Keep', tier: 1 },
   { id: 'poi.moss_shrine', region: 'whisperwood', name: 'The Moss Shrine', tier: 2 },
   { id: 'poi.bole_root_shrine', region: 'whisperwood', name: 'Root shrine of the Bole', tier: 2 },
   { id: 'poi.wind_chime_glade', region: 'whisperwood', name: 'Wind chime glade', tier: 2 },

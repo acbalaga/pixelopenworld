@@ -17,7 +17,9 @@ export const SIGN_STRINGS: Readonly<Record<string, string>> = {
   'sign.qh_plaque':
     "The keepers' haul: long, short, short, long, long, short, short, long, short, long.",
   'sign.wood_fork':
-    'Left: the wood road to Whisperwood. Right: Thornwall Pass, overgrown and guarded.',
+    'Left: Whisperwood. Right: Thornwall Pass, overgrown and guarded. North: the old keep.',
+  'sign.keep_orders':
+    'Watch orders: if the hedge wakes, no swords. Ring the bells in turn. Sing to its root.',
   'sign.millbrook': 'Millbrook. Farms, a mill and a pond.',
   'sign.reedmouth': 'Reedmouth. Fishing huts on the delta. Mind the planks.',
   'sign.stonecrop': 'Stonecrop. Quarry camp. Hard hats are a good idea.',

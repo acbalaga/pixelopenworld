@@ -30,6 +30,7 @@ export const POI_STRINGS: Readonly<Record<string, string>> = {
   'poi.scarecrow_line': 'Scarecrow line',
   'poi.old_fen_well': "Old Fen's well",
   'poi.cairnmoor_ring': 'Cairnmoor ring',
+  'poi.thornwall_keep': 'Thornwall Keep',
   // Whisperwood (POW-M8-03C3).
   'poi.moss_shrine': 'The Moss Shrine',
   'poi.bole_root_shrine': 'Root shrine of the Bole',
