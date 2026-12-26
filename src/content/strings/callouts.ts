@@ -56,7 +56,7 @@ export const CALLOUT_STRINGS: Readonly<Record<string, string>> = {
   'callout.taproot.lash': 'Lash',
   'callout.taproot.burst': 'Up From Below',
   'callout.lanternjaw.wave': 'Black Wave',
-  'callout.lanternjaw.gulp': 'Come to the Light',
+  'callout.lanternjaw.gulp': 'To the Light',
   'callout.lens.beam': 'The Beam',
   'callout.lens.flare': 'Flare',
   'callout.recorder.pen': 'Ruled Line',

@@ -32,8 +32,8 @@ export const UNDERCROFT_STAIRS: readonly UndercroftStair[] = [
   {
     region: 'whisperwood',
     room: 'u9',
-    at: { x: 306, y: 209 },
-    land: { x: 306, y: 211 },
+    at: { x: 305, y: 209 },
+    land: { x: 305, y: 211 },
     down: { x: 147, y: 138 },
   },
   // The smugglers' tunnel under Port Brine's quay, dry at any tide.

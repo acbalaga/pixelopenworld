@@ -9,7 +9,7 @@ import { GLASS_DESERT } from '../../src/content/world/regions/glass_desert/spec'
 import { IRONVALE } from '../../src/content/world/regions/ironvale/spec';
 import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';
 import { SUNKEN_MIRE } from '../../src/content/world/regions/sunken_mire/spec';
-import { UNDERCROFT } from '../../src/content/world/regions/undercroft/spec';
+import { UNDERCROFT_SPEC } from '../../src/content/world/regions/undercroft/spec';
 import { WHISPERWOOD } from '../../src/content/world/regions/whisperwood/spec';
 import { STAMPS } from '../../src/content/world/stamps';
 import { Solid, decodeChunk } from '../../src/sim/world/chunk';
@@ -26,7 +26,7 @@ const grids = Object.fromEntries(
     FROSTSPINE,
     GLASS_DESERT,
     CROWN,
-    UNDERCROFT,
+    UNDERCROFT_SPEC,
   ].map((spec) => {
     const grid = new TileWorld();
     for (const [name, v] of bakeRegion(spec, STAMPS))

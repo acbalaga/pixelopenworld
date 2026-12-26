@@ -1,6 +1,6 @@
 {
   "dawnmeadow": {
-    "minutes": 1574,
+    "minutes": 1620,
     "enforceBudget": true
   },
   "whisperwood": {
@@ -29,6 +29,10 @@
   },
   "crown": {
     "minutes": 1027,
+    "enforceBudget": false
+  },
+  "undercroft": {
+    "minutes": 290,
     "enforceBudget": false
   }
 }

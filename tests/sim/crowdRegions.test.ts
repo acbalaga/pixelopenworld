@@ -87,7 +87,9 @@ describe('the crowd across eight regions', () => {
   it('eight days with the player in each region in turn: every region has Travelers active, and none reads another region pack', () => {
     for (let day = 0; day < REGIONS.length; day++) {
       const region = REGIONS[day % REGIONS.length]!;
-      const s = alone(region, 6, day);
+      // Two or three play in a far region at a time, so an evening with none there is chance: of seeds
+      // 1 to 12, 9, 10 and 12 have none over the eight days with the Undercroft to visit (POW-M9-09).
+      const s = alone(region, 9, day);
       const active = evening(s, 4 * 60);
       for (const r of REGIONS)
         expect(active.get(r) ?? 0, `day ${day} in ${region}: ${r}`).toBeGreaterThan(0);

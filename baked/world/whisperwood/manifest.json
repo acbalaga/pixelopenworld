@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "whisperwood",
-  "hash": "b6a21faa8b21be70",
+  "hash": "acc8833b4a9109f6",
   "seed": 20260202,
   "chunks": {
     "w": 12,
@@ -623,7 +623,7 @@
       "file": "chunk-9-6.bin",
       "cx": 9,
       "cy": 6,
-      "hash": "2ed2f9ac997de204"
+      "hash": "b2f0d1a1a47e7541"
     },
     {
       "file": "chunk-10-6.bin",
