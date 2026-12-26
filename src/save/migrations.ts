@@ -1085,6 +1085,18 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       trust: travelRepair(old),
     };
   },
+  /**
+   * 70 to 71 (POW-M9-22): caster cloth gives Health, so whoever wears it has its pools worked out
+   * again, or the validator would find them short. Every avatar gains the first recipe of each
+   * off-hand piece.
+   */
+  70: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    const sim = deserializeState(JSON.stringify(raw));
+    for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
+    return { ...old, schema: 71, sim: serializeState(sim) };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

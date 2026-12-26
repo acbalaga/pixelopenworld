@@ -2,7 +2,7 @@
 
 Made by `npm run fight-sim -- --tactics` (POW-M7-05). Do not edit by hand. The tier 1 par cells (rank 0) against one common creature, 20 seeds each, fought twice: by the scripted policy of `reports/fight-sim.md`, and by the default Tactics set (`eat` at Health 40, `dodgeAway` on `telegraphNear`, `technique` 1 when affordable for magic builds, ELSE `attack`) through `src/sim/tactics/decide.ts`. Tactics reads a creature `reactionTicks` late and its dodges land off by a seeded error, so it fights worse than the script by design.
 
-**Totals.** Median time to kill: script 5.9 s, Tactics 7.9 s (+33%, at least +10% wanted). Health lost: script 3126, Tactics 38400 (+1128%, at least +20% wanted). Falls: script 0 of 2080, Tactics 10 of 2080 (0.5%, at most 2% wanted).
+**Totals.** Median time to kill: script 5.9 s, Tactics 7.8 s (+32%, at least +10% wanted). Health lost: script 3110, Tactics 37950 (+1120%, at least +20% wanted). Falls: script 0 of 2080, Tactics 10 of 2080 (0.5%, at most 2% wanted).
 
 ## Scripted policy
 
@@ -86,19 +86,19 @@ Made by `npm run fight-sim -- --tactics` (POW-M7-05). Do not edit by hand. The t
 | Ember (fire)          | Mossling     | 5.2          | 1            | 0.1  | 0 of 20 |
 | Ember (fire)          | Spitbloom    | 5.7          | 1            | 0.0  | 0 of 20 |
 | Ember (fire)          | Bramble Boar | 7.0          | 3            | 0.6  | 0 of 20 |
-| Tide (water)          | Downs Ram    | 8.3          | 3            | 0.0  | 0 of 20 |
+| Tide (water)          | Downs Ram    | 7.6          | 3            | 0.0  | 0 of 20 |
 | Tide (water)          | Fox          | 4.7          | 1            | 0.0  | 0 of 20 |
-| Tide (water)          | Strawman     | 6.6          | 2            | 0.1  | 0 of 20 |
-| Tide (water)          | Burrow Mole  | 11.3         | 4            | 1.2  | 0 of 20 |
-| Tide (water)          | Barrow Bones | 7.0          | 4            | 0.1  | 0 of 20 |
-| Tide (water)          | Reed Crab    | 8.5          | 2            | 0.4  | 0 of 20 |
-| Tide (water)          | Marsh Leech  | 5.0          | 1            | 0.0  | 0 of 20 |
-| Tide (water)          | Rubblet      | 7.6          | 2            | 0.1  | 0 of 20 |
-| Tide (water)          | Crag Hawk    | 6.2          | 3            | 0.1  | 0 of 20 |
-| Tide (water)          | Moorhound    | 6.1          | 5            | 0.0  | 0 of 20 |
-| Tide (water)          | Mossling     | 6.1          | 3            | 0.0  | 0 of 20 |
+| Tide (water)          | Strawman     | 6.0          | 2            | 0.1  | 0 of 20 |
+| Tide (water)          | Burrow Mole  | 11.2         | 4            | 1.1  | 0 of 20 |
+| Tide (water)          | Barrow Bones | 6.5          | 4            | 0.1  | 0 of 20 |
+| Tide (water)          | Reed Crab    | 8.0          | 2            | 0.3  | 0 of 20 |
+| Tide (water)          | Marsh Leech  | 4.6          | 1            | 0.0  | 0 of 20 |
+| Tide (water)          | Rubblet      | 7.3          | 2            | 0.1  | 0 of 20 |
+| Tide (water)          | Crag Hawk    | 6.1          | 3            | 0.1  | 0 of 20 |
+| Tide (water)          | Moorhound    | 5.6          | 5            | 0.0  | 0 of 20 |
+| Tide (water)          | Mossling     | 5.4          | 3            | 0.0  | 0 of 20 |
 | Tide (water)          | Spitbloom    | 7.4          | 2            | 0.2  | 0 of 20 |
-| Tide (water)          | Bramble Boar | 8.4          | 5            | 0.1  | 0 of 20 |
+| Tide (water)          | Bramble Boar | 8.3          | 4            | 0.0  | 0 of 20 |
 | Stone (earth)         | Downs Ram    | 7.7          | 4            | 0.0  | 0 of 20 |
 | Stone (earth)         | Fox          | 3.9          | 0            | 0.0  | 0 of 20 |
 | Stone (earth)         | Strawman     | 6.0          | 1            | 0.0  | 0 of 20 |
@@ -195,19 +195,19 @@ Made by `npm run fight-sim -- --tactics` (POW-M7-05). Do not edit by hand. The t
 | Ember (fire)          | Mossling     | 6.1          | 14           | 0.0  | 0 of 20 |
 | Ember (fire)          | Spitbloom    | 7.4          | 12           | 0.0  | 0 of 20 |
 | Ember (fire)          | Bramble Boar | 8.6          | 34           | 0.0  | 0 of 20 |
-| Tide (water)          | Downs Ram    | 12.4         | 37           | 0.0  | 0 of 20 |
-| Tide (water)          | Fox          | 7.4          | 10           | 0.0  | 0 of 20 |
-| Tide (water)          | Strawman     | 9.7          | 12           | 0.0  | 0 of 20 |
-| Tide (water)          | Burrow Mole  | 27.0         | 53           | 1.1  | 0 of 20 |
-| Tide (water)          | Barrow Bones | 9.4          | 25           | 0.0  | 0 of 20 |
-| Tide (water)          | Reed Crab    | 11.1         | 19           | 0.0  | 0 of 20 |
-| Tide (water)          | Marsh Leech  | 5.9          | 5            | 0.0  | 0 of 20 |
-| Tide (water)          | Rubblet      | 10.4         | 17           | 0.0  | 0 of 20 |
-| Tide (water)          | Crag Hawk    | 12.1         | 30           | 0.0  | 0 of 20 |
-| Tide (water)          | Moorhound    | 8.1          | 28           | 0.0  | 0 of 20 |
-| Tide (water)          | Mossling     | 8.7          | 20           | 0.0  | 0 of 20 |
-| Tide (water)          | Spitbloom    | 11.2         | 15           | 0.0  | 0 of 20 |
-| Tide (water)          | Bramble Boar | 14.3         | 37           | 0.1  | 0 of 20 |
+| Tide (water)          | Downs Ram    | 11.4         | 31           | 0.0  | 0 of 20 |
+| Tide (water)          | Fox          | 7.0          | 10           | 0.0  | 0 of 20 |
+| Tide (water)          | Strawman     | 8.8          | 11           | 0.0  | 0 of 20 |
+| Tide (water)          | Burrow Mole  | 24.2         | 51           | 0.8  | 0 of 20 |
+| Tide (water)          | Barrow Bones | 8.6          | 23           | 0.0  | 0 of 20 |
+| Tide (water)          | Reed Crab    | 9.5          | 15           | 0.0  | 0 of 20 |
+| Tide (water)          | Marsh Leech  | 5.4          | 5            | 0.0  | 0 of 20 |
+| Tide (water)          | Rubblet      | 9.7          | 17           | 0.0  | 0 of 20 |
+| Tide (water)          | Crag Hawk    | 11.8         | 27           | 0.0  | 0 of 20 |
+| Tide (water)          | Moorhound    | 7.6          | 28           | 0.0  | 0 of 20 |
+| Tide (water)          | Mossling     | 8.8          | 18           | 0.0  | 0 of 20 |
+| Tide (water)          | Spitbloom    | 10.7         | 15           | 0.0  | 0 of 20 |
+| Tide (water)          | Bramble Boar | 13.7         | 34           | 0.1  | 0 of 20 |
 | Stone (earth)         | Downs Ram    | 9.3          | 25           | 0.0  | 0 of 20 |
 | Stone (earth)         | Fox          | 4.1          | 0            | 0.0  | 0 of 20 |
 | Stone (earth)         | Strawman     | 7.3          | 12           | 0.0  | 0 of 20 |

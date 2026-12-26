@@ -54,7 +54,7 @@ Each piece is its family's tier 2 piece moved along `ITEMS_BALANCE.gearCurve`. A
 
 |                            | Tier 3 | Tier 4 | Tier 5 | Tier 6 |
 | -------------------------- | ------ | ------ | ------ | ------ |
-| Common sword, power        | 18     | 23     | 29     | 35     |
+| Common sword, power        | 20     | 25     | 31     | 38     |
 | Metal chest piece, defense | 10     | 13     | 16     | 20     |
 | Weapon durability          | 130    | 160    | 190    | 220    |
 

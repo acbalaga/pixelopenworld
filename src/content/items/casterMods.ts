@@ -13,6 +13,7 @@ export function casterMods(part: CasterPart, tier: MagicTier): readonly Mod[] {
     { stat: 'spellPct', pct: of(C.spellPct[tier]) },
     { stat: 'focMax', add: of(C.focMax[tier]) },
     { stat: 'focRegen', pct: of(C.focRegen[tier]) },
+    { stat: 'hpMax', add: of(C.hpMax[tier]) },
   ];
 }
 

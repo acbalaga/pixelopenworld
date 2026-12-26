@@ -294,7 +294,25 @@ export function recomputeGear(state: SimState, who: EntityId): void {
   if (fighter) syncSignature(state, who);
   // No shield, no guard.
   if (fighter && !hasShield(state, who)) fighter.guard = false;
+  refitPools(state, who);
+}
+
+/**
+ * The pool maxima for what is worn now. Out of a fight a full pool stays full. In one, every pool
+ * keeps what it holds, so taking a piece off and putting it on again never heals (POW-M9-22, gear
+ * that gives Health).
+ */
+function refitPools(state: SimState, who: EntityId): void {
+  const p = getComp(state.entities, who, 'pools');
+  const had = p && { ...p };
   recomputePools(state, who);
+  if (!p || !had) return;
+  const calm = state.tick - p.lastCombat >= COMBAT.pools.hpRegenDelay;
+  const fit = (cur: number, max: number, now: number): number =>
+    calm && cur >= max ? now : Math.min(now, cur);
+  p.hp = fit(had.hp, had.hpMax, p.hpMax);
+  p.sta = fit(had.sta, had.staMax, p.staMax);
+  p.foc = fit(had.foc, had.focMax, p.focMax);
 }
 
 /** Only while standing free of a fight move or a swing. */

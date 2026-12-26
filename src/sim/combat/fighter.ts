@@ -448,8 +448,10 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   const crit = roll || h.crit === true || riposte;
   // Pestward: more damage to creatures of a tier. The mod's `arg` is the tier.
   const tierPct = 100 + modPct(activeMods(state, h.src), 'tierDamagePct', String(cb?.tier ?? 0));
+  // A quiver: arrows hit harder. The mod's `arg` is the weapon family.
+  const familyPct = 100 + modPct(activeMods(state, h.src), 'familyPct', h.tag);
   const prop = Math.floor(
-    (propertyPct(state, dst, h.tag, mid, h.from, wasStaggered) * tierPct) / 100,
+    (propertyPct(state, dst, h.tag, mid, h.from, wasStaggered) * tierPct * familyPct) / 10_000,
   );
   const defense = Math.max(
     SB.defenseFloor,
@@ -577,7 +579,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     return;
   }
   if (blocked) return;
-  fillStagger(state, dst, staggerPoints(h.tag, h.stagger));
+  // A bracer puts more weight behind a blow struck by hand, not behind a spell or an arrow.
+  const weight = MELEE.has(h.tag) ? 100 + modPct(activeMods(state, h.src), 'staggerPct') : 100;
+  fillStagger(state, dst, Math.floor((staggerPoints(h.tag, h.stagger) * weight) / 100));
   const hurt = f.team === 0 ? C.hurtTicks.player : C.hurtTicks.enemy;
   if (hurt > 0 && f.state !== 'stagger' && !steady) {
     (state.steady ??= {})[dst] = state.tick + hurt + C.stunGuard;

@@ -74,9 +74,9 @@ const clouds = (r: Rig, kind: string): number =>
   r.s.entities.comps.cloud.filter((c) => c?.kind === kind).length;
 
 describe('tier 5 and 6 gear', () => {
-  it('sits on the curve: a tier 5 sword hits for 29 and a tier 6 for 35, metal chests guard 16 and 20', () => {
-    expect(ITEMS['item.sword_bog_iron']!.equip!.power).toBe(29);
-    expect(ITEMS['item.sword_froststeel']!.equip!.power).toBe(35);
+  it('sits on the curve: a tier 5 sword hits for 31 and a tier 6 for 38, metal chests guard 16 and 20', () => {
+    expect(ITEMS['item.sword_bog_iron']!.equip!.power).toBe(31);
+    expect(ITEMS['item.sword_froststeel']!.equip!.power).toBe(38);
     expect(ITEMS['item.cuirass_bog_iron']!.equip!.defense).toBe(16);
     expect(ITEMS['item.cuirass_froststeel']!.equip!.defense).toBe(20);
   });

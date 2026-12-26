@@ -42,6 +42,7 @@ export function innateMods(stack: ItemStack | null | undefined): Mod[] {
   const scale = (n: number): number => Math.trunc((n * pct) / 100);
   return def.equip.mods.map((m) => ({
     stat: m.stat,
+    ...(m.arg !== undefined ? { arg: m.arg } : {}),
     ...(m.add !== undefined ? { add: scale(m.add) } : {}),
     ...(m.pct !== undefined ? { pct: scale(m.pct) } : {}),
   }));
