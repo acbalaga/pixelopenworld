@@ -8,6 +8,8 @@
  * a way is on the land before it, so nobody arrives somewhere they can't walk back from.
  */
 import type { FixtureDef } from './fixtures';
+import { CROWN_JUMP, SHAFT_FLAG, SHAFT_STAIR, UNDERCROFT, UNDERCROFT_STAIRS } from './undercroftStairs';
+import { UNDERCROFT as UC } from '../balance/undercroft';
 
 /**
  * What a harder way beside an open one asks for: an ox at the ford, or the wind (`sim/desert`), and the
@@ -27,7 +29,41 @@ export interface Crossing {
   to: { region: string; x: number; y: number };
   /** Shut unless the avatar has what the way asks for (POW-M9-06, `sim/desert`). */
   needs?: WayNeeds;
+  /** How it is drawn, when the ground does not show it, and what else it is (POW-M9-09). */
+  look?: Pick<FixtureDef, 'sprite' | 'flat' | 'present' | 'fall'>;
 }
+
+const STAIR = { sprite: 'prop.uc_stair_down', flat: true } as const;
+
+/**
+ * The land's ends of the ways down to the Undercroft (POW-M9-09). Their other ends stand in its own rooms
+ * (`dungeons/cellars`, `dungeons/shaftHall`), as do Dawnmeadow's stair's, in the Inn Cellar (`minis`, m1).
+ */
+const DOWN: readonly Crossing[] = [
+  ...UNDERCROFT_STAIRS.filter((s) => s.region !== 'dawnmeadow').map((s) => ({
+    kind: `fixture.cross_uc_${s.region}_${s.region}`,
+    region: s.region,
+    ...s.at,
+    to: { region: UNDERCROFT, ...s.down },
+    look: STAIR,
+  })),
+  // The lift shaft's own stair, by Hearthford's square, once a lift runs.
+  {
+    kind: 'fixture.cross_uc_shaft_dawnmeadow',
+    region: 'dawnmeadow',
+    ...SHAFT_STAIR.up,
+    to: { region: UNDERCROFT, ...SHAFT_STAIR.down },
+    look: { ...STAIR, present: { from: SHAFT_FLAG } },
+  },
+  // A plank off the edge of the palace's island. It is a long way down, and there is no way back up it.
+  {
+    kind: 'fixture.cross_uc_jump_crown',
+    region: 'crown',
+    ...CROWN_JUMP.at,
+    to: { region: UNDERCROFT, ...CROWN_JUMP.down },
+    look: { sprite: 'prop.uc_ledge', flat: true, fall: UC.fallPct },
+  },
+];
 
 /** A pair of crossings: `a` leads to `b`'s landing, `b` back to `a`'s. */
 function pair(
@@ -249,6 +285,7 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'crown', x: 380, y: 331, land: { x: 380, y: 335 } },
     { needs: 'iron', both: true },
   ),
+  ...DOWN,
 ];
 
 /** A crossing as a fixture: a portal with nothing to draw, whose way leads out of the region. */
@@ -257,6 +294,7 @@ export const crossingFixture = (c: Crossing): FixtureDef => ({
   type: 'portal',
   cross: { ...c.to },
   ...(c.needs ? { crossNeeds: c.needs } : {}),
+  ...c.look,
 });
 
 /** The crossings that stand in a region, as placements. */

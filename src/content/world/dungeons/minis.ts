@@ -25,8 +25,11 @@ import {
   waylight,
 } from './parts';
 import { WAYS_WEST } from './west';
+import { UNDERCROFT, UNDERCROFT_STAIRS } from '../undercroftStairs';
 
 export { MINI_CELL };
+/** The Undercroft's stair behind the Inn Cellar. */
+const INN_STAIR = UNDERCROFT_STAIRS[0]!;
 export const MINI_ORIGIN = { x: 7 * 32, y: 12 * 32 } as const;
 
 const mini = miniMaker({
@@ -61,7 +64,7 @@ const m1 = mini({
     ],
     c2: [
       '###########',
-      '#ss.....oo#',
+      '#ss..S..oo#',
       '#s.......o#',
       '#..m...c..#',
       '#.........#',
@@ -85,7 +88,9 @@ const m1 = mini({
       },
       extra: { reset: true },
     },
-    c2: { keys: { m: 'fixture.chest_manual_road_songs', c: '+chest' } },
+    c2: {
+      keys: { m: 'fixture.chest_manual_road_songs', c: '+chest', S: 'fixture.cross_uc_dawnmeadow_dawnmeadow' },
+    },
   },
   ways: [['c1', 'c2', 'A']],
   parts: [
@@ -96,6 +101,14 @@ const m1 = mini({
     gate('m1_gate_a', 'm1_plate_a'),
     gate('m1_gate_b', 'm1_plate_b'),
     chest('dungeon.m1', 'm1_chest', { items: [{ item: 'item.dish_bread', qty: 2 }], coin: 25 }),
+    // The third cellar has no floor in one corner, and a stair where the floor was (POW-M9-09).
+    {
+      kind: 'fixture.cross_uc_dawnmeadow_dawnmeadow',
+      type: 'portal',
+      sprite: 'prop.uc_stair_down',
+      flat: true,
+      cross: { region: UNDERCROFT, ...INN_STAIR.down },
+    },
   ],
 });
 

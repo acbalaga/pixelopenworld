@@ -1020,6 +1020,7 @@ export function fixturesSystem(state: SimState): void {
     if (def.unlockedBy && !f.open) continue;
     if (def.when && !isPresent(state, id, def)) continue;
     for (const a of avatars) {
+      if (def.present && !isPresent(state, a, def)) continue;
       const q = getComp(state.entities, a, 'pos');
       if (!q) continue;
       // Just arrived here: the way back stays shut until they walk clear or mean it (POW-M8-32).
@@ -1040,6 +1041,7 @@ export function fixturesSystem(state: SimState): void {
             emit(state.events, { type: 'wayShut', who: a, way: needs, why });
           continue;
         }
+        if (def.fall) fall(state, a, def.fall);
         state.crossing = { ...def.cross };
         const v = getComp(state.entities, a, 'vel');
         if (v) {

@@ -4,6 +4,7 @@ import { minesOf } from './mines/registry';
 import { interiorsOf } from './interiors';
 import type { RoomDef } from './fixtures';
 import { DRIFT_REGION, UNDERCITY } from './drift';
+import { SHAFT, UNDERCROFT } from './undercroftStairs';
 
 /** The streets under the Crown's drift (POW-M9-08): one roof over all of them, and lamps of their own. */
 export const UNDERCITY_ROOM: RoomDef = {
@@ -12,6 +13,15 @@ export const UNDERCITY_ROOM: RoomDef = {
   y0: UNDERCITY.y,
   x1: UNDERCITY.x + UNDERCITY.w,
   y1: UNDERCITY.y + UNDERCITY.h,
+};
+
+/** The hall every lift of the Undercroft comes to (POW-M9-09): a room of its own, in no depth's dungeon. */
+export const SHAFT_ROOM: RoomDef = {
+  id: 'room.uc_shaft',
+  x0: SHAFT.x,
+  y0: SHAFT.y,
+  x1: SHAFT.x + SHAFT.w,
+  y1: SHAFT.y + SHAFT.h,
 };
 
 /**
@@ -66,6 +76,7 @@ export function roomsOf(region: string): readonly RoomDef[] {
     ...builtDungeonsOf(region).flatMap((d) => d.rooms()),
     ...interiorsOf(region).flatMap((i) => i.rooms()),
     ...(region === DRIFT_REGION ? [UNDERCITY_ROOM] : []),
+    ...(region === UNDERCROFT ? [SHAFT_ROOM] : []),
     ...minesOf(region).flatMap((m) => m.rooms()),
     open,
   ];

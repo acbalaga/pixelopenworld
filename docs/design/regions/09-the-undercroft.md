@@ -2,7 +2,7 @@
 
 Ten depths under the whole Continent, joined to each other and to all eight lands. The last piece of the world M9 builds.
 
-**Waiting for the owner's approval.** Ticket: POW-M9-09. Three queries at the end.
+**Approved by the owner on December 26, 2026,** with all three queries at the end answered as proposed: harder as you go down, lamps that stay lit, and stairs that come up in lands you have never seen. Ticket: POW-M9-09.
 
 ## The choices that shape it
 

@@ -9,6 +9,7 @@ import { SUNKEN_MIRE } from './sunken_mire/spec';
 import { FROSTSPINE } from './frostspine/spec';
 import { GLASS_DESERT } from './glass_desert/spec';
 import { CROWN } from './crown/spec';
+import { UNDERCROFT_SPEC } from './undercroft/spec';
 
 /** Every region spec the baker bakes, by id. The sample is a fixture for the baker's tests. */
 export const REGION_SPECS: Readonly<Record<string, RegionSpec>> = Object.fromEntries(
@@ -23,5 +24,6 @@ export const REGION_SPECS: Readonly<Record<string, RegionSpec>> = Object.fromEnt
     FROSTSPINE,
     GLASS_DESERT,
     CROWN,
+    UNDERCROFT_SPEC,
   ].map((r) => [r.id, r]),
 );
