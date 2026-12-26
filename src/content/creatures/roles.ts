@@ -200,6 +200,11 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.guest': 'common',
   'creature.loose_stone': 'common',
   'creature.overcast': 'miniboss',
+  // The Crown's dungeons' bosses (POW-M9-08 part B).
+  'creature.gate_stone': 'miniboss',
+  'creature.drillmaster': 'miniboss',
+  'creature.chamberlain': 'miniboss',
+  'creature.regent': 'boss',
   // Its dungeons' bosses (POW-M9-07 part A).
   'creature.burning_lens': 'miniboss',
   'creature.recorder': 'miniboss',

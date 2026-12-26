@@ -342,7 +342,9 @@ function sluices(state: SimState): void {
     for (const id of query(state.entities, 'fixture')) {
       const f = getComp(state.entities, id, 'fixture');
       const def = f ? FIXTURES[f.kind] : undefined;
-      if (!f?.open || !(def?.sluice || def?.perVisit) || def.dungeon !== from) continue;
+      if (!f || !(def?.sluice || def?.perVisit) || def.dungeon !== from) continue;
+      if (def.dial) delete f.fed;
+      if (!f.open) continue;
       f.open = false;
       delete f.until;
     }
@@ -421,6 +423,19 @@ function fires(state: SimState): void {
   }
 }
 
+/** True while somebody stands on the side of a gate that people leave by. */
+export function leaving(state: SimState, id: number): boolean {
+  const lets = FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? '']?.lets;
+  const p = getComp(state.entities, id, 'pos');
+  if (!lets || !p) return false;
+  const x = Math.floor(p.x / SUBPX / TILE) + lets[0];
+  const y = Math.floor((p.y / SUBPX - 1) / TILE) + lets[1];
+  return query(state.entities, 'avatar', 'pos').some((a) => {
+    const q = getComp(state.entities, a, 'pos')!;
+    return Math.floor(q.x / SUBPX / TILE) === x && Math.floor((q.y / SUBPX - 1) / TILE) === y;
+  });
+}
+
 /** Gates that open only while every lamp named is out (the Quiet Rows), or every one lit (Undersnow). */
 function darkGates(state: SimState): void {
   for (const id of query(state.entities, 'fixture')) {
@@ -429,7 +444,7 @@ function darkGates(state: SimState): void {
     const lamps = def?.allOff ?? def?.allOn;
     if (!f || !lamps) continue;
     const open = def?.allOn
-      ? lamps.every((k) => anyOpen(state, k))
+      ? lamps.every((k) => anyOpen(state, k)) || leaving(state, id)
       : !lamps.some((k) => anyOpen(state, k));
     if (f.open === open || (!open && someoneIn(state, id))) continue;
     f.open = open;

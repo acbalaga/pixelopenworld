@@ -261,6 +261,7 @@ import {
   inTheGlass,
   signSprite,
 } from '../render/desertRooms';
+import { crownFrame, drawCrownBoss } from '../render/crownRooms';
 import { CrownView, falling } from '../render/crownView';
 import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
@@ -298,6 +299,7 @@ import { DESERT_STRINGS } from '../content/strings/desert';
 import { FROST_STRINGS } from '../content/strings/frost';
 import type { CampId } from '../content/world/camps';
 import { isHot } from '../sim/desert';
+import { partNow } from '../sim/evening';
 import { FROST } from '../content/balance/frost';
 import { SLED_RUNS } from '../content/world/sledRuns';
 import { exposureOf } from '../sim/cold';
@@ -1610,6 +1612,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           : Layer.Objects;
       const own = desertFixture(state, id, now);
       if (own && own.sprite !== def.sprite) frame = 'base';
+      frame = crownFrame(state, id, frame);
       renderer.drawSprite(
         layer,
         spriteFrame(own?.sprite ?? def.sprite, frame),
@@ -3144,6 +3147,22 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'boltComing') {
                 if (!e.drawn) frostLine(CROWN_STRINGS.bolt);
               } else if (e.type === 'boltStruck') crownView.strike(e.x, e.y, now);
+              else if (e.type === 'stepGone' && e.who === who)
+                frostLine(CROWN_STRINGS.stepGone.replace('{n}', String(e.amount)));
+              else if (e.type === 'dialTurned' && e.who === who) {
+                const def = FIXTURES[state.entities.comps.fixture[e.id]?.kind ?? ''];
+                const said = def?.callsBack ? CROWN_STRINGS.yours : CROWN_STRINGS.orders[e.at];
+                if (said && def?.sprite?.startsWith('prop.eg_board')) frostLine(said);
+              } else if (e.type === 'evening' && e.who === who)
+                frostLine(CROWN_STRINGS.evening[e.part] ?? '');
+              else if (e.type === 'channel') {
+                const said = (
+                  CROWN_STRINGS.channel as Record<string, Record<string, string> | undefined>
+                )[e.boss]?.[e.step];
+                if (said) frostLine(said);
+              } else if (e.type === 'drill') frostLine(CROWN_STRINGS.drill[e.step]);
+              else if (e.type === 'relieve' && e.who === who)
+                frostLine(CROWN_STRINGS.relieve[e.step]);
               else if (e.type === 'ironDoor' && e.who === who) frostLine(CROWN_STRINGS.ironDoor);
               else if (e.type === 'offering' && e.who === who)
                 frostLine(
@@ -3527,6 +3546,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 }[e.reason],
                 `denied.${e.reason}`,
               );
+            else if (e.type === 'signRead' && e.kind === 'fixture.le_clock')
+              notices.toast(CROWN_STRINGS.evening[partNow(state)] ?? '', e.kind);
             else if (e.type === 'signRead' && e.who === who) {
               const claim = MINE_STRINGS.names[e.kind.replace('fixture.claim_sign_', '')];
               notices.toast(
@@ -3791,6 +3812,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           drawWinterDressing();
           drawClouds(now);
           if (drawnRoom) drawNoonRoom(fxPen, state, who, now);
+          if (drawnRoom) drawCrownBoss(fxPen, state, now);
           // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
           // drawn: four bands of black cover the rest of the view.
           if (!room.outdoors) {

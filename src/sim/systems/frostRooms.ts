@@ -38,6 +38,8 @@ function melts(state: SimState): void {
     if (!f || !m || !p) continue;
     const turned = m.by === undefined ? undefined : by.get(m.by);
     if (turned !== undefined) f.open = turned;
+    // Under a lens it stands thawed for as long as the light is on it (POW-M9-08).
+    if (m.by !== undefined && FIXTURES[m.by]?.type === 'lens') f.open = tapOpen(state, m.by);
     if (f.open)
       out.push({
         x: Math.floor(p.x / SUBPX / TILE),

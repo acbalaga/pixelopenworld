@@ -14,6 +14,7 @@ import { getComp, query } from '../../src/sim/kernel/entities';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { blocks } from '../../src/sim/systems/collision';
+import { footing } from '../../src/sim/floors';
 import { otherTile } from '../../src/sim/mirrorRoom';
 import { slickAt } from '../../src/sim/slide';
 import { CHUNK_TILES, createChunk, tileIndex, type Chunk } from '../../src/sim/world/chunk';
@@ -190,8 +191,11 @@ export class DungeonBot {
         return out.reverse();
       }
       for (const [dx, dy] of Object.values(STEP)) {
+        // A floor that hangs is ground wherever it stops (POW-M9-08).
         const open = (x: number, y: number): boolean =>
-          !shut.has(`${x},${y}`) && !blocks(this.grid.solidAt(x, y));
+          !shut.has(`${x},${y}`) &&
+          (!blocks(this.grid.solidAt(x, y)) ||
+            footing(this.s, this.grid, (x * TILE + 8) * 256, (y * TILE + 8) * 256));
         // By a glass, the other in it has to have room as well (POW-M9-07).
         const free = (x: number, y: number): boolean => {
           const o = open(x, y) ? otherTile(this.s, x, y) : null;
@@ -416,7 +420,7 @@ export class DungeonBot {
     throw new Error(`${this.at()}: no boss came`);
   }
 
-  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `at 3,4 n`, `until kind`, `boss`. */
+  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `at 3,4 n`, `until kind`, `till 3,4`, `boss`. */
   play(script: readonly string[]): this {
     for (const line of script) {
       const [verb, a, b, c] = line.split(' ');
@@ -444,8 +448,24 @@ export class DungeonBot {
         this.press(b as Way);
         this.back(this.d.regionTile(this.room, { x, y }));
       } else if (verb === 'until') {
-        for (let i = 0; i < 400 && !this.isOpen(a!); i++) this.tick();
+        for (let i = 0; i < 2000 && !this.isOpen(a!); i++) this.tick();
         if (!this.isOpen(a!)) throw new Error(`${this.at()}: ${a} never opened`);
+      } else if (verb === 'till') {
+        // Until somebody has moved out of the way to a tile (the Long Evening).
+        const [x, y] = a!.split(',').map(Number) as [number, number];
+        const to = this.d.regionTile(this.room, { x, y });
+        for (let i = 0; i < 2000; i++) {
+          if (this.path(to))
+            try {
+              this.walk(to);
+              break;
+            } catch {
+              // They came back while the walker was on the way.
+            }
+          this.tick();
+        }
+        if (this.tile.x !== to.x || this.tile.y !== to.y)
+          throw new Error(`${this.at()}: ${a} never came free`);
       } else if (verb === 'ride') {
         const [x, y] = b!.split(',').map(Number) as [number, number];
         this.ride(a!, { x, y });

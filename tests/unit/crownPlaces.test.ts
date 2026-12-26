@@ -51,9 +51,9 @@ describe('Crown points of interest (POW-M9-08)', () => {
 });
 
 describe('Crown secrets (POW-M9-08)', () => {
-  it('are six in the open, with four more to come in its dungeons, a fifth or more by non-combat skills', () => {
+  it('are six in the open and four in its dungeons, a fifth or more by non-combat skills', () => {
     expect(CR_REGION_SECRETS).toHaveLength(6);
-    expect(CROWN.secrets).toHaveLength(6);
+    expect(CROWN.secrets).toHaveLength(10);
     const skilled = CR_REGION_SECRETS.filter((s) => s.skill).length;
     expect(skilled * 5).toBeGreaterThan(CROWN.secrets!.length);
     for (const s of CR_REGION_SECRETS) expect(secretList().some((x) => x.id === s.id)).toBe(true);
@@ -124,13 +124,7 @@ describe('Crown lore fragment slots (POW-M9-08)', () => {
     expect(CR_FRAGMENT_SLOTS.map((f) => f.id)).toEqual(
       Array.from({ length: 18 }, (_v, i) => `cr_f${String(i + 1).padStart(2, '0')}`),
     );
-    // The last four are in part B's dungeons.
-    expect(CR_FRAGMENT_SLOTS.filter((f) => f.pending).map((f) => f.id)).toEqual([
-      'cr_f15',
-      'cr_f16',
-      'cr_f17',
-      'cr_f18',
-    ]);
+    expect(CR_FRAGMENT_SLOTS.filter((f) => f.pending)).toEqual([]);
   });
 
   it('put each open slot on open ground as exactly one marker', () => {

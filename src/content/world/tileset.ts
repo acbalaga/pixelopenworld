@@ -774,6 +774,8 @@ export const TILESET: readonly string[] = [
   'tile.lone_doorway',
   'tile.floating_pebble',
   'tile.cloud_easel',
+  // Its dungeons (POW-M9-08 part B): their themes.
+  ...DUNGEON_THEMES.slice(112, 128).flatMap((t) => themeTiles(t.id)),
 ];
 
 /**

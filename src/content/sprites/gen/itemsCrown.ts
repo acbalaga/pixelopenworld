@@ -384,4 +384,56 @@ export const CROWN_ICONS: readonly SpriteDef[] = [
     im.rect(2, 9, 9, 9, WATER[2]);
     im.rect(5, 10, 6, 11, GOLD[3]);
   }),
+  // What the small dungeons lend you (POW-M9-08 part B).
+  icon('clock_hand_long', (im) => {
+    line(im, 1, 10, 9, 2, GOLD[1]);
+    line(im, 2, 10, 10, 2, GOLD[3]);
+    im.rect(9, 1, 11, 2, GOLD[2]);
+    im.rect(0, 9, 3, 11, GOLD[2]);
+    im.set(1, 10, 0);
+  }),
+  icon('clock_hand_short', (im) => {
+    line(im, 4, 9, 7, 5, GOLD[1]);
+    line(im, 5, 9, 8, 5, GOLD[3]);
+    for (const [x, y] of [
+      [6, 3],
+      [8, 2],
+      [9, 4],
+    ] as const)
+      im.rect(x, y, x + 1, y + 1, GOLD[2]);
+    im.rect(2, 8, 5, 11, GOLD[2]);
+    im.rect(3, 9, 4, 10, 0);
+  }),
+  ...(
+    [
+      ['seed_root', WOOD, WOOD],
+      ['seed_vine', LEAF, LEAF],
+      ['seed_bloom', ROSE, GOLD],
+    ] as const
+  ).map(([name, t, sprout], i) =>
+    icon(name, (im) => {
+      im.rect(3, 5, 8, 9, t[2]);
+      im.rect(4, 4, 7, 10, t[2]);
+      im.rect(4, 5, 5, 6, t[3]);
+      im.rect(7, 8, 8, 9, t[1]);
+      if (i === 0) for (const x of [3, 5, 8]) line(im, x, 10, x + (x > 5 ? 1 : -1), 11, WOOD[1]);
+      if (i === 1) {
+        line(im, 6, 4, 9, 1, sprout[1]);
+        im.rect(9, 1, 11, 2, sprout[3]);
+        line(im, 3, 9, 1, 7, sprout[1]);
+      }
+      if (i === 2) {
+        im.rect(5, 0, 6, 3, sprout[3]);
+        im.rect(4, 1, 7, 2, sprout[2]);
+      }
+    }),
+  ),
+  icon('mint_bar', (im) => {
+    im.rect(1, 5, 10, 9, GOLD[2]);
+    im.rect(2, 3, 11, 5, GOLD[3]);
+    im.rect(1, 9, 10, 9, GOLD[0]);
+    im.rect(11, 4, 11, 7, GOLD[1]);
+    im.rect(4, 6, 7, 8, GOLD[1]);
+    im.set(5, 7, 3);
+  }),
 ];

@@ -84,6 +84,8 @@ describe('the studs between a plate and its gate', () => {
         const fx = fxRoom(d.roomId(r.id));
         // A stud can't run through a glass to the plate on its far side (POW-M9-07).
         if (!fx || r.extra?.mirror) return;
+        // Nor over a drop that only a hanging floor crosses (POW-M9-08).
+        if (d.stamps[i]!.objects?.some((o) => FIXTURES[o.kind]?.mover?.floor)) return;
         const objects = d.stamps[i]!.objects ?? [];
         for (const g of objects) {
           const plate = FIXTURES[g.kind]?.type === 'gate' ? FIXTURES[g.kind]?.plate : undefined;

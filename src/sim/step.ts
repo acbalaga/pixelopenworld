@@ -79,6 +79,7 @@ import { snareSystem } from './gadgets';
 import { bombs78System } from './bombs78';
 import { mireSystem } from './systems/mire';
 import { diveSystem } from './systems/dive';
+import { crownRoomsSystem } from './systems/crownRooms';
 import { desertRoomsSystem } from './systems/desertRooms';
 import { frostRoomsSystem } from './systems/frostRooms';
 import { nightWatchSystem } from './nightWatch';
@@ -146,6 +147,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   // After the shutters and the gusts, before the bosses that go for the fires (POW-M9-05).
   frostRoomsSystem,
   desertRoomsSystem,
+  crownRoomsSystem,
   bossSystem,
   nightWatchSystem,
   dungeonSystem,

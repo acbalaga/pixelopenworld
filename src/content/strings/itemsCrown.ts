@@ -80,6 +80,16 @@ const CROWN: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'Glass Clapper',
     'From a bell that made no sound for longer than anybody has been listening.',
   ],
+  // What its small dungeons lend you.
+  'item.clock_hand_long': [
+    'Long Hand',
+    'As tall as you are. It still leans toward the hour it fell off at.',
+  ],
+  'item.clock_hand_short': ['Short Hand', 'It has been waiting for the long one to come round.'],
+  'item.seed_root': ['Root Seed', 'Heavy, and warm on one side. It pulls down.'],
+  'item.seed_vine': ['Vine Seed', 'It has got hold of your finger already.'],
+  'item.seed_bloom': ['Bloom Seed', 'No bigger than a crumb, and it smells of a whole garden.'],
+  'item.mint_bar': ['Bar of the Mint', 'Stamped on every side. The door can feel it from here.'],
 };
 
 export const ITEM_CROWN_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(

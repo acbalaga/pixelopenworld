@@ -109,6 +109,13 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.rule_speak', 'misc', { value: 0, stack: 1, kept: true }),
   item('item.rule_quiet', 'misc', { value: 0, stack: 1, kept: true }),
   item('item.gd_plank', 'misc', { value: 0, stack: 2 }),
+  // The Crown's small dungeons (POW-M9-08 part B): a clock's two hands, three seeds and a bar of the Mint's.
+  item('item.clock_hand_long', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.clock_hand_short', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.seed_root', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.seed_vine', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.seed_bloom', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.mint_bar', 'misc', { value: 0, stack: 1, kept: true }),
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),
   item('item.cart_wheel', 'misc', { value: 12 }),

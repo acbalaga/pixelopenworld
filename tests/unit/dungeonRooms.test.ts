@@ -58,8 +58,18 @@ describe('drawn dungeon rooms', () => {
       for (let x = 0; x < w; x++)
         expect(wall(fx.map[0]![x]!) + wall(fx.map[h - 1]![x]!), name).toBe('##');
       for (const row of fx.map) expect(row[0]! + row[w - 1]!, name).toBe('##');
-      const cell = d.spec.cell ?? 32;
-      expect(Math.max(w, h), name).toBeLessThanOrEqual(cell - 2);
+      expect(Math.max(w, h), name).toBeLessThanOrEqual(30);
+      // Two tiles of nothing between any two rooms, however the grid they are laid out on is cut.
+      for (const o of ROOMS) {
+        if (o.fx === fx || o.d !== d) continue;
+        const apart = Math.max(
+          o.fx.x0 - fx.x0 - w,
+          fx.x0 - o.fx.x0 - o.fx.map[0]!.length,
+          o.fx.y0 - fx.y0 - h,
+          fx.y0 - o.fx.y0 - o.fx.map.length,
+        );
+        expect(apart, `${name} and ${o.name}`).toBeGreaterThanOrEqual(2);
+      }
       const fight =
         (r.objects ?? []).length > 0 ||
         Object.values(r.keys ?? {}).some((k) => /(^|@)spawner\./.test(k));

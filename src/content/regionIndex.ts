@@ -250,6 +250,11 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.guest', region: 'crown', name: 'Guest', tier: 8 },
   { id: 'creature.loose_stone', region: 'crown', name: 'Loose Stone', tier: 8 },
   { id: 'creature.overcast', region: 'crown', name: 'Overcast', tier: 8 },
+  // The Crown's dungeons' bosses (POW-M9-08 part B).
+  { id: 'creature.gate_stone', region: 'crown', name: "the Gatekeeper's Stone", tier: 8 },
+  { id: 'creature.drillmaster', region: 'crown', name: 'the Drillmaster', tier: 8 },
+  { id: 'creature.chamberlain', region: 'crown', name: 'the Chamberlain', tier: 8 },
+  { id: 'creature.regent', region: 'crown', name: 'the Regent', tier: 8 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -283,6 +288,10 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.recorder', region: 'glass_desert', name: 'the Recorder', tier: 7 },
   { id: 'boss.grinder', region: 'glass_desert', name: 'the Grinder', tier: 7 },
   { id: 'boss.noon_lion', region: 'glass_desert', name: 'the Noon Lion', tier: 7 },
+  { id: 'boss.gate_stone', region: 'crown', name: "the Gatekeeper's Stone", tier: 8 },
+  { id: 'boss.drillmaster', region: 'crown', name: 'the Drillmaster', tier: 8 },
+  { id: 'boss.chamberlain', region: 'crown', name: 'the Chamberlain', tier: 8 },
+  { id: 'boss.regent', region: 'crown', name: 'the Regent', tier: 8 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */

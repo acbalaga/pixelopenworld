@@ -206,8 +206,8 @@ export const CR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('cr_f12', 191, 405), // the order desk
   open('cr_f13', 264, 178), // Hester's garden
   open('cr_f14', 215, 345), // where the glide starts
-  { id: 'cr_f15', pending: true },
-  { id: 'cr_f16', pending: true },
-  { id: 'cr_f17', pending: true },
-  { id: 'cr_f18', pending: true },
+  inside('cr_f15', 'dungeon.keep_in_pieces'), // the Keep, on its loft
+  inside('cr_f16', 'dungeon.empty_garrison'), // the Garrison, in the long drill
+  inside('cr_f17', 'dungeon.long_evening'), // the Long Evening, in the kitchens
+  inside('cr_f18', 'dungeon.high_seat'), // the High Seat, in the gallery
 ];

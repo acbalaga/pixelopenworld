@@ -145,12 +145,12 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## crown
 
-**794 of 1160 minutes** (68%, 13.2 h of 19.3 h). Floor 794. Budget enforced: not yet.
+**1027 of 1160 minutes** (89%, 17.1 h of 19.3 h). Floor 794. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
-| Dungeons | 0 | 4 | 0 | 160 | 0% |
-| Mini-dungeons | 0 | 12 | 0 | 96 | 0% |
+| Dungeons | 4 | 4 | 160 | 160 | 100% |
+| Mini-dungeons | 12 | 12 | 73 | 96 | 76% |
 | Points of interest | 30 | 30 | 120 | 120 | 100% |
 | Requests | 16 | 16 | 184 | 184 | 100% |
 | Threads | 4 | 4 | 220 | 220 | 100% |

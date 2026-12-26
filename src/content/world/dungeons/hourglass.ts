@@ -221,7 +221,8 @@ const PARTS: FixtureDef[] = [
   lever('hg7_glass_foot', { ...GLASS, latch: true }),
   sand('hg7_bank_foot', 'hg7_glass_foot', 'bank', 'off'),
   reading('hg7_board_foot', 'stone'),
-  lever('hg7_glass', GLASS),
+  // One glass, seen from two halls: a hand on it in either turns it in both.
+  lever('hg7_glass', { ...GLASS, twin: 'hg7_glass' }),
   { ...wind('hg7_fall', { dir: 2, w: 20, h: 2 }), sprite: 'prop.gd_spout' },
   gate('hg7_bar_a', 'hg7_lever_a'),
   gate('hg7_bar_b', 'hg7_lever_b'),

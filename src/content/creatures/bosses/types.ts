@@ -184,6 +184,59 @@ export interface BossDef {
     every: number;
     opens: number;
   };
+  /**
+   * It stops to do something slow (POW-M9-08): mend itself with the floor (the Gatekeeper's Stone), or
+   * begin the evening again (the Chamberlain). In the phases named, once under `belowPct`, every `every`
+   * ticks, it stands for `ticks` and then has `healPct` of its Health back. A lever of `taps` thrown while
+   * it stands stops it: that costs it `hurtPct`, and it lies open. With `spots`, only the lever of the
+   * nearest will do. After `stops` of those, or `most` times done, it does it no more.
+   */
+  channel?: {
+    phases: readonly number[];
+    belowPct: number;
+    every: number;
+    ticks: number;
+    healPct: number;
+    taps: readonly string[];
+    spots?: readonly { lever: string; at: readonly [number, number] }[];
+    hurtPct: number;
+    opens: number;
+    stops?: number;
+    most?: number;
+  };
+  /**
+   * The Drillmaster (POW-M9-08) gives your statues orders: every `every` ticks the next of these boards
+   * goes from its first setting to its second, and that statue stands by it. Each one there takes
+   * `guardPct` off every blow. With all of them called back it pays, and lies open.
+   */
+  drills?: {
+    boards: readonly string[];
+    phases: readonly number[];
+    every: number;
+    guardPct: number;
+    hurtPct: number;
+    opens: number;
+  };
+  /**
+   * The Regent's watch, taken over (POW-M9-08). Once `lever` is thrown it leaves whoever did alone, and they
+   * stand at `post`, in tiles from its place, for `ticks`. Every `every` ticks something draws them off for
+   * `pull` ticks: with one of `skills` at `points` they can lean against it.
+   */
+  relieve?: {
+    lever: string;
+    post: readonly [number, number];
+    px: number;
+    /** Ticks to get to the post. */
+    grace: number;
+    ticks: number;
+    every: number;
+    pull: number;
+    /** How hard it draws, percent of a walk: with the skill, and without. */
+    draws: readonly [number, number];
+    skills: readonly string[];
+    points: number;
+    flag: string;
+  };
   /** The Whitemane's vigil: every fire kept burning a whole night by someone with the skill sets `flag`. */
   vigil?: { skill: string; points: number; flag: string };
   /** The dungeon this boss clears, if any. */

@@ -167,6 +167,26 @@ function rayMaker(id: string, size: number, top: Tones4, belly: number, spot: nu
   };
 }
 
+/** A boss: one of the standing figures, with what only it wears drawn over the head of every frame. */
+function dressed(base: Maker, wear: (im: Img, x: number, y: number, p: Pose) => void): Maker {
+  return {
+    ...base,
+    draw(p) {
+      const im = base.draw(p);
+      const mid = Math.floor(im.w / 2);
+      // The top of the head: the first pixel down the middle third.
+      for (let y = 0; y < im.h; y++) {
+        const row = [];
+        for (let x = mid - 5; x <= mid + 5; x++) if (im.get(x, y) !== null) row.push(x);
+        if (row.length < 3) continue;
+        wear(im, Math.round((row[0]! + row.at(-1)!) / 2), y, p);
+        break;
+      }
+      return im;
+    },
+  };
+}
+
 /** A drake: a long low body with a comb of spines down its back, and stub wings if it has them. */
 function drakeMaker(id: string, body: Tones4, eye: number, comb: number, wings: boolean): Maker {
   const base = quadMaker(id, {
@@ -287,6 +307,74 @@ export function crownCreatureSprites(): SpriteDef[] {
       accent: SLATE,
       size: 20,
     }),
+    // The four bosses of the dungeons.
+    dressed(
+      figureMaker('creature.gate_stone', {
+        figure: 'rubblet',
+        body: MARBLE,
+        accent: GOLD,
+        size: 40,
+      }),
+      (im, x, y) => {
+        // The wedge it was cut as, standing on what it has made of itself.
+        for (let k = 0; k < 7; k++) {
+          const w = 6 - Math.floor(k / 2);
+          im.rect(x - w, y - 4 + k, x + w - 1, y - 4 + k, k < 2 ? GOLD[3] : GOLD[2]);
+          im.set(x + w - 1, y - 4 + k, GOLD[0]);
+        }
+      },
+    ),
+    dressed(
+      figureMaker('creature.drillmaster', {
+        figure: 'drowned',
+        body: STORM,
+        accent: GOLD,
+        size: 36,
+      }),
+      (im, x, y, p) => {
+        im.rect(x - 5, y, x + 4, y + 2, GOLD[2]);
+        im.rect(x - 5, y, x + 4, y, GOLD[3]);
+        im.rect(x - 1, y - 5, x, y, ROSE[2]);
+        im.rect(x - 2, y - 5, x + 3, y - 4, ROSE[3]);
+        im.rect(x + 2, y - 3, x + 4, y - 2, ROSE[1]);
+        if (p.view === 'right') im.rect(x + 9, y + 4, x + 9, y + 26, BARK[1]);
+      },
+    ),
+    dressed(
+      figureMaker('creature.chamberlain', {
+        figure: 'drowned',
+        body: PLUM,
+        accent: CLOUD,
+        size: 36,
+      }),
+      (im, x, y, p) => {
+        // A white wig, and a staff with a gold knob.
+        im.rect(x - 5, y - 1, x + 4, y + 2, 3);
+        im.rect(x - 6, y + 2, x - 5, y + 8, 3);
+        im.rect(x + 4, y + 2, x + 5, y + 8, 31);
+        const s = p.view === 'up' ? -11 : 10;
+        im.rect(x + s, y + 1, x + s, y + 28, BARK[1]);
+        im.rect(x + s - 1, y - 2, x + s + 1, y + 1, GOLD[2]);
+        im.set(x + s - 1, y - 2, GOLD[3]);
+      },
+    ),
+    dressed(
+      figureMaker('creature.regent', { figure: 'drowned', body: SLATE, accent: GOLD, size: 40 }),
+      (im, x, y) => {
+        // The circlet with no crown on it, and the light where a face would be.
+        im.rect(x - 6, y + 1, x + 5, y + 3, GOLD[2]);
+        im.rect(x - 6, y + 1, x + 5, y + 1, GOLD[3]);
+        for (const dx of [-6, -2, 1, 5]) im.rect(x + dx, y - 3, x + dx, y + 1, GOLD[3]);
+        im.rect(x - 1, y + 2, x, y + 3, 3);
+        // A mantle down to the floor, behind it.
+        for (let v = y + 9; v < im.h - 3; v++) {
+          const w = 7 + Math.floor((v - y - 9) / 4);
+          for (let u = x - w; u < x + w; u++)
+            if (im.get(u, v) === null)
+              im.set(u, v, v > im.h - 6 ? 3 : u < x - w + 2 ? ROSE[2] : u % 3 ? ROSE[1] : ROSE[0]);
+        }
+      },
+    ),
     // Overcast, whose shadow comes first.
     rayMaker('creature.overcast', 48, NIGHT, 30, 27),
   ].map((m) => regionSprite(m, GROUP));

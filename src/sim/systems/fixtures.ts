@@ -21,7 +21,8 @@ import { countItem, ensureStorage, give, removeItem } from '../items';
 import { DESERT } from '../../content/balance/desert';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
-import { overlapsSolid, type Box } from './collision';
+import { overlapsSolid, type Box, type CollisionGrid } from './collision';
+import { heldUp } from '../floors';
 import { contextTarget } from './interact';
 import { useRailFixture } from '../railRide';
 import { ridingClimber } from '../mount';
@@ -33,7 +34,7 @@ import { applyMods, hasStatus, pathMods } from '../mods';
 import { startDive } from '../dive';
 import { touchFlame } from '../flame';
 import { shutTap, tapOpen } from '../taps';
-import { signOn } from '../slots';
+import { dialAt, setDial, signOn } from '../slots';
 import { otherAt } from '../mirrorRoom';
 import { touchMark } from '../courtMark';
 import { arriveAt, doorstepSystem, stepsInto } from '../doorstep';
@@ -114,6 +115,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     def.type !== 'element' &&
     def.type !== 'wall' &&
     def.type !== 'decor' &&
+    def.type !== 'mover' &&
     (def.type !== 'breakable' || def.dig !== undefined || def.wetCut !== undefined) &&
     def.type !== 'beam' &&
     def.type !== 'lens' &&
@@ -320,7 +322,19 @@ function useSwitch(state: SimState, who: EntityId, id: EntityId): void {
     emit(state.events, { type: 'poured', id, who });
     return;
   }
+  // A winch or an order board goes on to its next setting, and so does its other handle (POW-M9-08).
+  if (def.dial) {
+    const n = def.callsBack ? 0 : (dialAt(state, f.kind) + 1) % def.dial.length;
+    setDial(state, f.kind, def.dial[n] as string);
+    emit(state.events, { type: 'dialTurned', id, who, at: n });
+    return;
+  }
   f.open = !f.open;
+  if (def.twin !== undefined)
+    for (const other of query(state.entities, 'fixture')) {
+      const g = getComp(state.entities, other, 'fixture');
+      if (g && FIXTURES[g.kind]?.twin === def.twin) g.open = f.open;
+    }
   if (def.runs) {
     if (f.open) f.until = state.worldTick + def.runs;
     else delete f.until;
@@ -716,12 +730,19 @@ function pushBlock(state: SimState, who: EntityId, id: EntityId): void {
   if (moved > 0) emit(state.events, { type: 'blockPushed', id });
 }
 
+/** Whether a block over a drop has a hanging floor under it, with a pixel to spare at each side. */
+const heldBlock = (state: SimState, w: CollisionGrid, b: Box): boolean =>
+  state.floors !== undefined &&
+  heldUp(state, w, { x: b.x + SUBPX, y: b.y + SUBPX, w: b.w - 2 * SUBPX, h: b.h - 2 * SUBPX });
+
 /** Whether a block may stand at a spot: clear of walls and bodies, and not by a way in or out. */
 function blockFits(state: SimState, id: EntityId, nx: number, ny: number): boolean {
   const body = getComp(state.entities, id, 'body');
   if (!body) return false;
   const box: Box = { x: nx - body.w / 2, y: ny - body.h, w: body.w, h: body.h };
-  if (state.world && overlapsSolid(state.world, box)) return false;
+  // A block goes onto a floor that hangs, as anybody does (POW-M9-08).
+  if (state.world && overlapsSolid(state.world, box) && !heldBlock(state, state.world, box))
+    return false;
   for (const other of solidBodies(state, id)) if (overlap(box, other)) return false;
   const clear = px(W.blockPortalClear);
   for (const pid of query(state.entities, 'fixture', 'pos')) {
@@ -892,8 +913,13 @@ export function fixturesSystem(state: SimState): void {
     const g = otherAt(state, p, getComp(state.entities, a, 'body')?.h ?? 0);
     return g ? [p, g] : [p];
   });
+  const kindOf = (id: EntityId): (typeof FIXTURES)[string] | undefined =>
+    FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? ''];
   const blocks = query(state.entities, 'fixture', 'pos').filter(
-    (id) => FIXTURES[getComp(state.entities, id, 'fixture')?.kind ?? '']?.type === 'block',
+    (id) => kindOf(id)?.type === 'block',
+  );
+  const statues = query(state.entities, 'fixture', 'pos').filter(
+    (id) => kindOf(id)?.mover?.weighs === true,
   );
   // Raised walls (Earth Wall) weigh a plate down too.
   const walls = query(state.entities, 'fixture', 'pos').filter(
@@ -941,6 +967,7 @@ export function fixturesSystem(state: SimState): void {
       const pressed =
         byBlock !== undefined ||
         (holds.includes('avatar') && stood) ||
+        (holds.includes('statue') && statues.some((s) => near(s, 7))) ||
         (holds.includes('creature') && creatures.some((e) => near(e, 4))) ||
         (holds.includes('wall') && walls.some((w) => near(w, 7)));
       if (pressed !== f.open) {
