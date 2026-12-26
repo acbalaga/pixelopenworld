@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LEDGE_ROAD, MULE_ROAD } from '../../src/content/world/crossings';
+import { KEEP_DOOR, THORNWALL_BUILT } from '../../src/content/world/dungeons/thornwall';
+import { WAYS_WEST } from '../../src/content/world/dungeons/west';
 import { watchProblems } from './helpers';
 
 // Crossing between regions (POW-M8-10 part A), on a phone. Each crossing stands at a route's end:
@@ -99,11 +101,41 @@ test('the ice chimney is a plain walk to Frostspine and back', async ({ page }) 
   expect(problems.pageErrors).toEqual([]);
 });
 
-test('the climb from Dawnmeadow reaches Whisperwood', async ({ page }) => {
+test('the back of Thornwall Pass reaches Whisperwood and leads back', async ({ page }) => {
   const problems = await watchProblems(page);
-  await page.goto('/?region=dawnmeadow&at=50,103&nosave=1&foes=0&crowd=0&weather=clear');
+  const { thornwall } = WAYS_WEST;
+  const room = thornwall.fixtures[1]!.cross!;
+  await page.goto(
+    `/?region=dawnmeadow&at=${room.x},${room.y}&nosave=1&foes=0&crowd=0&weather=clear`,
+  );
   await ready(page);
-  await cross(page, { x: 50, y: 100 }, 'whisperwood', { x: 346, y: 112 });
+  await cross(page, { x: 39, y: 483 }, 'whisperwood', thornwall.wood.land);
+  await cross(page, thornwall.wood, 'dawnmeadow', room);
+  expect(problems.pageErrors).toEqual([]);
+});
+
+// The keep that stands where the Fernside climb was (POW-M8-38).
+test("the door in Thornwall Keep's yard opens on its upper room, and out again", async ({
+  page,
+}) => {
+  const problems = await watchProblems(page);
+  await page.goto(
+    `/?region=dawnmeadow&at=${KEEP_DOOR.x},${KEEP_DOOR.y + 4}&nosave=1&foes=0&crowd=0&weather=clear`,
+  );
+  await ready(page);
+  const chest = THORNWALL_BUILT.regionTile('t7', { x: 6, y: 4 });
+  const near = (at: { x: number; y: number }) =>
+    expect
+      .poll(async () => {
+        const t = await tile(page);
+        return t ? Math.abs(t.x - at.x) + Math.abs(t.y - at.y) : 99;
+      })
+      .toBeLessThanOrEqual(4);
+  await step(page, KEEP_DOOR.x, KEEP_DOOR.y);
+  await near(chest);
+  await page.waitForTimeout(500);
+  await step(page, chest.x, chest.y + 3);
+  await near(KEEP_DOOR);
   expect(problems.pageErrors).toEqual([]);
 });
 
