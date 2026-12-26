@@ -196,6 +196,13 @@ describe('the off-hand pieces (POW-M9-22)', () => {
     }
     expect(r.pools.hp).toBe(50);
     expect(r.pools.foc).toBe(100);
+    // Nor in a fight, for a wound smaller than what the piece gives.
+    r.pools.lastCombat = r.s.tick;
+    r.pools.hp = r.pools.hpMax - 5;
+    const had = r.pools.hp;
+    expect(unequip(r.s, r.me, 'off')).toBe(true);
+    r.wear('item.tome_skycloth');
+    expect(r.pools.hp).toBeLessThanOrEqual(had);
   });
 });
 

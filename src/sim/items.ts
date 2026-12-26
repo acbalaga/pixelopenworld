@@ -298,17 +298,21 @@ export function recomputeGear(state: SimState, who: EntityId): void {
 }
 
 /**
- * The pool maxima for what is worn now. A full pool stays full, and any other keeps what it holds:
- * taking a piece off and putting it on again never fills one (POW-M9-22, gear that gives Health).
+ * The pool maxima for what is worn now. Out of a fight a full pool stays full. In one, every pool
+ * keeps what it holds, so taking a piece off and putting it on again never heals (POW-M9-22, gear
+ * that gives Health).
  */
 function refitPools(state: SimState, who: EntityId): void {
   const p = getComp(state.entities, who, 'pools');
   const had = p && { ...p };
   recomputePools(state, who);
   if (!p || !had) return;
-  p.hp = had.hp >= had.hpMax ? p.hpMax : Math.min(p.hpMax, had.hp);
-  p.sta = had.sta >= had.staMax ? p.staMax : Math.min(p.staMax, had.sta);
-  p.foc = had.foc >= had.focMax ? p.focMax : Math.min(p.focMax, had.foc);
+  const calm = state.tick - p.lastCombat >= COMBAT.pools.hpRegenDelay;
+  const fit = (cur: number, max: number, now: number): number =>
+    calm && cur >= max ? now : Math.min(now, cur);
+  p.hp = fit(had.hp, had.hpMax, p.hpMax);
+  p.sta = fit(had.sta, had.staMax, p.staMax);
+  p.foc = fit(had.foc, had.focMax, p.focMax);
 }
 
 /** Only while standing free of a fight move or a swing. */
