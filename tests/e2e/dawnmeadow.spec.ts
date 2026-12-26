@@ -28,7 +28,7 @@ const SPOTS: { name: string; at: [number, number]; time?: string }[] = [
   { name: 'wayside-chapel', at: [176, 270] },
   { name: 'fernside-arch', at: [96, 175] },
   { name: 'cairnmoor-ring', at: [49, 53] },
-  { name: 'fernside-climb', at: [50, 114] },
+  { name: 'thornwall-keep', at: [50, 114] },
   { name: 'sight-floating-stones', at: [112, 14] },
   { name: 'sight-lit-window-night', at: [59, 29], time: 'night' },
   { name: 'sight-far-den', at: [336, 268] },

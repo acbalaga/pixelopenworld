@@ -4,13 +4,13 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 
 ## dawnmeadow
 
-**1582 of 1193 minutes** (133%, 26.4 h of 19.9 h). Floor 1574. Budget enforced: yes.
+**1575 of 1178 minutes** (134%, 26.3 h of 19.6 h). Floor 1574. Budget enforced: yes.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
 | Dungeons | 4 | 4 | 120 | 120 | 100% |
 | Mini-dungeons | 12 | 12 | 100 | 96 | 104% |
-| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Points of interest | 31 | 30 | 128 | 120 | 107% |
 | Requests | 31 | 25 | 284 | 260 | 109% |
 | Threads | 5 | 5 | 225 | 225 | 100% |
 | Rank 15 Trials | 36 | 32 | 553 | 192 | 288% |
@@ -18,7 +18,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 3 | 3 | 90 | 90 | 100% |
-| Field boss, Waystones, routes | 9 | n/a | 90 | 90 | 100% |
+| Field boss, Waystones, routes | 8 | n/a | 75 | 75 | 100% |
 
 ## whisperwood
 

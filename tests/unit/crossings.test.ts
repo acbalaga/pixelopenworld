@@ -93,7 +93,7 @@ describe('crossings between regions (POW-M8-10A)', () => {
       'ironvale-saltreach',
       'sunken_mire-whisperwood',
     ]);
-    expect(ALL).toHaveLength(90);
+    expect(ALL).toHaveLength(88);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);

@@ -10,7 +10,7 @@ import { FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { DAWNMEADOW_PENDING_DISCOVERABLES } from '../../../pois/pending';
 import { DAWNMEADOW_CLUSTERS } from './clusters';
 import { MOUTHS } from '../../dungeons/mouths';
-import { THORNWALL_MOUTH } from '../../dungeons/thornwall';
+import { THORNWALL_KEEP, THORNWALL_MOUTH } from '../../dungeons/thornwall';
 import { DEEPS_MOUTH } from '../../dungeons/deeps';
 import { UNDERMILL_MOUTH } from '../../dungeons/undermill';
 import { BUILT_DUNGEONS } from '../../dungeons/registry';
@@ -165,7 +165,7 @@ const placements: Placement[] = [
   stamp('shepherd_hut', 108, 232),
   stamp('milestone', 188, 98),
   stamp('great_oak', 118, 244),
-  stamp('fernside_climb', 46, 100),
+  stamp(THORNWALL_KEEP.stamp, THORNWALL_KEEP.x, THORNWALL_KEEP.y),
   // Above-tier sights (regions/01 section 7).
   stamp('floating_stones', 100, 2),
   stamp('cliff_window', 56, 22),
@@ -240,7 +240,7 @@ const placements: Placement[] = [
   at('node.fishing_marsh', 307, 247),
   at('node.fishing_marsh', 315, 254),
 
-  // Camps (POW-M4-23C): a bedroll each, outside every settlement. The Fernside climb has two more.
+  // Camps (POW-M4-23C): a bedroll each, outside every settlement. Thornwall Keep's yard has one more.
   at('fixture.rest_point', 140, 235), // meadow, south
   at('fixture.rest_point', 215, 140), // meadow, north
   // Woods edge: one tile in from 128,176, so it sits inside the 80-tile camp ring (POW-M6-23).
@@ -300,6 +300,9 @@ export const DAWNMEADOW: RegionSpec = {
       thornwall: { x: 24, y: 150 },
       // The wood road leaves the Thornwall road here and runs west off the map (POW-M8-33).
       wood_fork: { x: 46, y: 158 },
+      // The track the watch used, up to the gate of Thornwall Keep (POW-M8-38).
+      keep_track: { x: 50, y: 138 },
+      keep_gate: { x: THORNWALL_KEEP.x + 7, y: THORNWALL_KEEP.y + 18 },
       wood_cut: { x: 38, y: WOOD_ROAD.dawnmeadow.y },
       wood_mouth: { x: WOOD_ROAD.dawnmeadow.x + 7, y: WOOD_ROAD.dawnmeadow.y },
       wood_end: { x: WOOD_ROAD.dawnmeadow.x, y: WOOD_ROAD.dawnmeadow.y },
@@ -326,6 +329,8 @@ export const DAWNMEADOW: RegionSpec = {
       { a: 'hearth_w', b: 'wlink', width: 3, surface: 'dirt' },
       { a: 'wlink', b: 'fernside', width: 3, surface: 'dirt' },
       { a: 'fernside', b: 'thornwall', width: 3, surface: 'dirt' },
+      { a: 'wood_fork', b: 'keep_track', width: 2, surface: 'dirt' },
+      { a: 'keep_track', b: 'keep_gate', width: 2, surface: 'dirt' },
       { a: 'wood_fork', b: 'wood_cut', width: 3, surface: 'dirt' },
       { a: 'wood_cut', b: 'wood_mouth', width: 3, surface: 'dirt' },
       { a: 'wood_mouth', b: 'wood_end', width: 5, surface: 'dirt' },

@@ -30,3 +30,17 @@ export const CLOSED_CELLS: Readonly<Record<string, readonly (readonly [number, n
     [22, 42],
   ],
 };
+
+/**
+ * Pieces a redraw took off the open land, by kind and tile. A save made beside one still holds it, and
+ * its kind stands elsewhere, so it can't be told by its kind alone.
+ */
+export const RETIRED_PIECES: Readonly<
+  Record<string, readonly (readonly [string, number, number])[]>
+> = {
+  // The Fernside climb's two bedrolls (POW-M8-38).
+  dawnmeadow: [
+    ['fixture.rest_point', 50, 109],
+    ['fixture.rest_point', 50, 117],
+  ],
+};

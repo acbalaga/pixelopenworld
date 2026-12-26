@@ -151,7 +151,7 @@ const AT = {
  * checks each is open ground.
  */
 export const WHISPERWOOD_ARRIVALS = {
-  /** A1, the Fern ledge, top of the Fernside climb. */
+  /** A1, the trail camp below the Fern ledge. The Fernside climb came out here till POW-M8-38. */
   fern_ledge: { x: 346, y: 112 },
   /** A2, the end of the Thornwall road. */
   thornwall_road: { x: 380, y: 144 },
@@ -359,13 +359,15 @@ export const WHISPERWOOD_FISHING_SPOTS = {
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).
   ...crossingsIn('whisperwood'),
-  // The far ends of Thornwall Pass, the badger tunnels and the Fernside climb: an arch each, so a
-  // way back down is seen before it is stepped into (POW-M8-35).
+  // The far ends of Thornwall Pass and the badger tunnels: an arch each, so a way back down is seen
+  // before it is stepped into (POW-M8-35).
   ...Object.values(WAYS_WEST).flatMap((w) => [
     at(w.kind, w.wood.x, w.wood.y),
     stamp('dg_mouth_arch', w.wood.x - 1, w.wood.y - 1),
   ]),
-  stamp('dg_mouth_arch', 348, 111),
+  // A trail camp where the Fernside climb came out (POW-M8-38), so the path still leads somewhere.
+  stamp('lean_to', 345, 109),
+  at('fixture.rest_point', 349, 111),
   ...WHISPERWOOD_FISHING_SPOTS.lake.map((p) => ({ kind: 'node.fishing_lake', ...p })),
   ...WHISPERWOOD_FISHING_SPOTS.river.map((p) => ({ kind: 'node.fishing_whisperwood', ...p })),
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "whisperwood",
-  "hash": "c42844bd84ffc6fb",
+  "hash": "d61cc183191be09f",
   "seed": 20260202,
   "chunks": {
     "w": 12,
@@ -111,8 +111,8 @@
       "11,8": "ffff770703070701",
       "8,9": "ffffffffffffefe7",
       "0,8": "dfdfffff1f1f0484",
-      "11,2": "0000000000003f3f",
       "10,9": "c161410001010303",
+      "11,2": "0000000000003f3f",
       "6,10": "ffffffffffffffdf",
       "3,9": "ffffff7ffffffffd",
       "5,10": "ffffffffffcf0600",
@@ -413,7 +413,7 @@
       "file": "chunk-10-3.bin",
       "cx": 10,
       "cy": 3,
-      "hash": "5551080345bc3687"
+      "hash": "1ac499a113f0be24"
     },
     {
       "file": "chunk-11-3.bin",

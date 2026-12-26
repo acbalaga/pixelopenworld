@@ -45,7 +45,7 @@ describe('Thornwall Pass', () => {
     expect(validateDungeon(THORNWALL_BUILT.def)).toEqual([]);
   });
 
-  it('has seven rooms, the upper room reached from outside only, and a way out into the wood', () => {
+  it("has seven rooms, the upper room entered from the keep's yard, and a way out into the wood", () => {
     expect(THORNWALL_BUILT.def.rooms.map((r) => r.id)).toEqual([
       't1',
       't2',

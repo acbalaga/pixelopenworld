@@ -1107,15 +1107,6 @@ const LIST: readonly FixtureDef[] = [
       ],
     },
   },
-  // The Fernside climb (M4-04): a stamina ledge and a rest point along a cliff route.
-  // Athletics 25 and 30 Stamina a ledge (regions/01 section 7).
-  {
-    kind: 'fixture.ledge',
-    type: 'ledge',
-    sprite: 'prop.block',
-    size: 12,
-    climb: { skill: 'skill.athletics', points: 25, stamina: 30 },
-  },
   // The goat path's ledges (regions/03 section 7, POW-M8-09 part C): Athletics 30 on foot, or a
   // tamed Cliff Goat carries the rider up.
   {

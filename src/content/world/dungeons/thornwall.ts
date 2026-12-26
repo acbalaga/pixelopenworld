@@ -5,7 +5,8 @@
  * grown aside (Mending). Rooms: the gorge mouth, the
  * briar walk, the keep hall with the carving of the bell order, the bell wall (three ledges up,
  * Athletics 20), the Warden's grove, the way out into Whisperwood (open to whoever
- * gets past the Warden, POW-M8-35) and the keep's upper room, which only the Fernside climb reaches from outside.
+ * gets past the Warden, POW-M8-35) and the keep's upper room, up in the tower that still stands above
+ * the gorge: a door in the keep's yard is the only way in, and anyone may walk through it (POW-M8-38).
  * Boss: the Hedge Warden. Non-combat: the Keeper's Bells in order, then a song at its root
  * (Performance 30). 3 to 5 minutes at par; 25 to 35 for a first clear.
  */
@@ -19,8 +20,10 @@ const ID = 'dungeon.thornwall';
 export const THORNWALL_ORIGIN = { x: 0, y: 14 * 32 } as const;
 /** The gorge mouth, at the west end of the road. */
 export const THORNWALL_MOUTH = { stamp: 'dg_mouth_arch', x: 26, y: 152 } as const;
-/** The door from the Fernside climb into the keep's upper room (a tile of the climb, region tiles). */
-export const KEEP_DOOR = { x: 49, y: 109 } as const;
+/** What is left of the keep, out in the open above the gorge (`stamps/dawnmeadow`), region tiles. */
+export const THORNWALL_KEEP = { stamp: 'thornwall_keep', x: 41, y: 104 } as const;
+/** The foot of the tower's door, into the keep's upper room. */
+export const KEEP_DOOR = { x: THORNWALL_KEEP.x + 8, y: THORNWALL_KEEP.y + 5 } as const;
 
 /** The rooms as they lie. Capitals are the two ends of a way between rooms. */
 const M = roomMaps({
@@ -123,15 +126,17 @@ const M = roomMaps({
     '####.E.####',
     '###########',
   ],
-  // The keep's upper room, reached from the Fernside climb only.
+  // The keep's upper room, up in the tower: the watch captain's, left in a hurry.
   t7: [
-    '############',
-    '#....##....#',
-    '#.o......t.#',
-    '#Z....h....#',
-    '#..........#',
-    '##.f....f.##',
-    '############',
+    '#############',
+    '##n.k...d.n##',
+    '#...........#',
+    '#u.........t#',
+    '#.....h.....#',
+    '#...........#',
+    '##f.......f##',
+    '####..Z..####',
+    '#############',
   ],
 });
 
@@ -198,7 +203,14 @@ const SPECS: readonly RoomSpec[] = [
     row: 1,
     ...M.size('t7'),
     // A fragment slot, empty (DM-F10). Lore arrives in M10.
-    keys: { h: 'fixture.tw_chest_keep', t: 'marker.fragment.dm_f10' },
+    keys: {
+      h: 'fixture.tw_chest_captain',
+      t: 'marker.fragment.dm_f10',
+      n: 'banner',
+      k: 'bookcase',
+      d: 'desk',
+      u: 'bunk',
+    },
     extra: { outsideOnly: true },
   },
 ];
@@ -277,7 +289,15 @@ const PARTS: FixtureDef[] = [
   // The way out, west: straight into Whisperwood, and its other end there (POW-M8-35).
   ...WAYS_WEST.thornwall.fixtures,
   chest('fixture.tw_chest_grove', { items: [{ item: 'item.ash_plank', qty: 4 }], coin: 120 }),
-  chest('fixture.tw_chest_keep', { items: [{ item: 'item.iron_ingot', qty: 3 }], coin: 80 }),
+  // The watch captain's chest (POW-M8-38): a new one, so it is shut for everyone, whoever opened the
+  // chest that stood in this room before.
+  chest('fixture.tw_chest_captain', {
+    items: [
+      { item: 'item.ring_silver', qty: 1 },
+      { item: 'item.iron_ingot', qty: 3 },
+    ],
+    coin: 80,
+  }),
 ];
 
 export const THORNWALL_BUILT = defineDungeon({
@@ -304,7 +324,7 @@ export const THORNWALL_BUILT = defineDungeon({
   },
   doors: [
     {
-      // From the Fernside climb into the keep's upper room.
+      // From the keep's yard into its upper room.
       room: 't7',
       tile: M.at('t7', 'Z'),
       at: KEEP_DOOR,

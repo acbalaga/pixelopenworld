@@ -1054,3 +1054,27 @@ Out of scope: the caravan's smoke at the edge of the screen in the Glass Desert 
 Save: none.
 
 Acceptance: a test that no Whisperwood landmark has an edge icon. The marker's place on the screen is still tested for the camp. `npm run verify` passes.
+
+### POW-M8-38 A keep where the Fernside climb was, and messages that stay on the screen
+
+Size: M Depends: POW-M8-35 (owner 2026-12-26 00:34 UTC: "what is the purpose of the pillars on the left? It's locked by a skill check but I don't see anything worth it there [...] If not, we can remove and redraw it for some other things"; 00:37 UTC on the two choices: "1, ruined keep") Status: READY
+Refs: design/regions/01 sections 7 and 8, design/09 Messages, `src/content/world/stamps/dawnmeadow.ts`, `src/ui/messages/floaters.ts`
+
+Goal: the pillars north of the Thornwall road are a place worth walking to, with nothing in the way.
+
+Scope:
+
+- The Fernside climb comes out whole: its pillars, its six rows of ledges, its two bedrolls, and the crossing at its top with the arch at the other end. The trail that led from that arch in Whisperwood now leads to a small camp with a bedroll.
+- Thornwall Keep stands in its place: a walled yard with the gate gone and one corner fallen in, a broken tower, briar over the east side, two braziers that light the gate at night. A track runs up to it from the wood road's fork, and the fork's sign names it.
+- In the yard: a bedroll, and the watch's standing orders on a post. They tell of the peaceful way with the Hedge Warden. They do not give the order of the bells.
+- The tower's door leads to the keep's upper room, with no skill check. The room is furnished, and its lore slot (DM-F10, M10) stays.
+- The room's chest is a new one, so it is shut for everybody, whoever opened the old one: a silver ring, 3 iron ingots and 80 coin (the old one held the ingots and the coin).
+- Floaters (the short messages beside the avatar) go on in the next row where they would run off the screen, and are no longer cut at 24 characters. A technique's name or a number over somebody at the side of the screen is moved over so all of it shows.
+
+Out of scope: the names over other players, which move with them. Anything in Thornwall Pass itself.
+
+Kept: ledges climbed still count towards Cragfoot, and the Bell Wall in Thornwall Pass (Athletics 20) and the goat path have ledges to climb.
+
+Save: no change of shape. `fitLand` takes away the climb's pieces and sets whoever stood there on open ground.
+
+Acceptance: a test that a new character walks from the road into the keep and opens the chest. A test that a save made on any tile of the climb wakes on open ground, with one bedroll and a shut chest. A test that every Tactics message is whole on five screen sizes. `npm run verify` passes.

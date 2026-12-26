@@ -1,6 +1,6 @@
 import type { SimEvent } from '../sim/kernel/events';
 import type { Renderer } from './renderer';
-import type { PixelFont } from '../ui/text/pixelFont';
+import type { PixelFont, Span } from '../ui/text/pixelFont';
 import { UI_BALANCE } from '../content/balance/ui';
 import { BATTLE_STRINGS as S } from '../content/strings/battle';
 
@@ -148,7 +148,10 @@ export class CombatFeedback {
       .map(([id, c]) => ({ id, text: c.text }));
   }
 
-  /** Draws and retires shouts, following whoever shouted. One that has gone from the world ends. */
+  /**
+   * Draws and retires shouts, following whoever shouted. One that has gone from the world ends. A long
+   * one over somebody near the side of the screen stays whole inside `within` (POW-M8-38).
+   */
   drawCallouts(
     r: Renderer,
     font: PixelFont,
@@ -158,6 +161,7 @@ export class CombatFeedback {
     outline: string,
     posOf: PosOf,
     reducedMotion: boolean,
+    within: Span,
   ): void {
     for (const [id, c] of this.callouts) {
       const p = posOf(id);
@@ -172,7 +176,7 @@ export class CombatFeedback {
         Math.round(p.x - camX),
         Math.round(p.y - camY) - CALLOUT.abovePx - rise,
         c.color,
-        { align: 'center', outline },
+        { align: 'center', outline, within },
       );
     }
   }
@@ -185,6 +189,7 @@ export class CombatFeedback {
     camY: number,
     now: number,
     outline: string,
+    within: Span,
   ): void {
     this.numbers = this.numbers.filter((n) => now - n.born < NUMBER_MS);
     for (const n of this.numbers) {
@@ -193,6 +198,7 @@ export class CombatFeedback {
       font.draw(r, n.text, Math.round(n.x - camX), Math.round(n.y - camY) - rise, n.color, {
         align: 'center',
         outline,
+        within,
       });
     }
   }

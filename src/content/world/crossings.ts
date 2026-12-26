@@ -135,12 +135,6 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'dawnmeadow', ...WOOD_ROAD.dawnmeadow },
     { region: 'whisperwood', ...WOOD_ROAD.whisperwood },
   ),
-  // The top of the Fernside climb, and Whisperwood's A1, the Fern ledge (POW-M8-35).
-  ...pair(
-    'fernside',
-    { region: 'dawnmeadow', x: 50, y: 100, land: { x: 50, y: 102 } },
-    { region: 'whisperwood', x: 349, y: 112, land: { x: 346, y: 112 } },
-  ),
   // The Wyrmstair's top, and Ironvale's A1. From Saltreach the yard before it opens when Old Coil
   // falls. Whoever comes down from Ironvale before that can only go back up.
   ...pair(

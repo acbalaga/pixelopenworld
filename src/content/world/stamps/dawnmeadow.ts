@@ -1,11 +1,12 @@
 import type { StampV2 } from '../../../sim/world/stamp';
 import { FARMING } from '../../balance/farming';
 import { Terrain } from '../tileset';
+import { themeDoor, wallFace, wallTop } from '../dungeons/themes';
 import { StampBuilder } from './builder';
 
 /*
  * The rest of Dawnmeadow's authored places (POW-M4-04): the three settlements, the Waystone sites,
- * the above-tier sights and the Fernside climb. Hearthford is in hearthford.ts. All are built with
+ * the above-tier sights and Thornwall Keep. Hearthford is in hearthford.ts. All are built with
  * the stamp builder, so each is an ordinary v2 stamp the dev map and stamp editor can open.
  */
 
@@ -247,23 +248,109 @@ function farDen(): StampV2 {
   return b.toStamp('far_den');
 }
 
-/** The Fernside climb: a narrow cliff route with stamina ledges and two rest points (regions/01 section 7). */
-function fernsideClimb(): StampV2 {
-  const b = new StampBuilder(9, 26);
-  for (let y = 0; y < 26; y++)
-    for (let x = 0; x < 9; x++) {
-      const route = x >= 3 && x <= 5;
-      b.ground(x, y, route ? Terrain.Dirt : Terrain.Cave);
-      if (!route) b.object(x, y, y % 3 === 2 ? 'tile.cave_wall_face' : 'tile.cave_wall_top');
-    }
-  // A ledge spans the whole route, so there is no way round it.
-  for (const y of [3, 7, 11, 15, 19, 23]) for (const x of [3, 4, 5]) b.place('fixture.ledge', x, y);
-  b.place('fixture.rest_point', 4, 9);
-  b.place('fixture.rest_point', 4, 17);
-  // The arch at the top, into Whisperwood (POW-M8-35).
-  b.object(4, 0, 'tile.cave_arch');
-  return b.toStamp('fernside_climb');
+/**
+ * Thornwall Keep (POW-M8-38): what is left of the watch's keep above the gorge. A tower stands at the
+ * back with a door into the upper room. The yard before it is open to anyone: the gate is gone and the
+ * south-east corner has come down.
+ *
+ *   `T` `H` the top of a wall, bare or under briar   `F` `C` `W` `G` its face: whole, cracked, with a
+ *   lamp in a niche, or under briar   `S` `P` `R` the tower above it: courses, a window, the rampart
+ *   `D` the door   `,` cobbles   `.` bare earth   `g` grass kept clear of trees   `j` a stone in it
+ *
+ * The rest is in {@link KEEP_THINGS}, each standing on cobbles.
+ */
+const KEEP: readonly string[] = [
+  ' g   RRRR      g  ',
+  ' gg  SSSSRR   gg  ',
+  '  gg SPSSSPGg     ',
+  ' TTTTSSSSSSSTTTT  ',
+  ' TCFFFFFDFGGFFGT  ',
+  ' T,r,,n,,,n,,b,T  ',
+  ' Tc,,,,,,,,,,,,H  ',
+  ' T,,,,,,,,s,,,,G  ',
+  ' H,,,,,,,,,,,,,gj ',
+  ' Hb,,,,,,,,,,ig   ',
+  ' H,,,,,,o,,,,,ggj ',
+  ' T,,,,,,,,,,,gg   ',
+  ' T,,,,,,,,,,i,g   ',
+  ' T,,,,,,,,,,,gjg  ',
+  ' THTTT,,,TTjgg    ',
+  ' GGFFC,,,FCgg j   ',
+  ' ggggl,,,lggg     ',
+  '   ggg...ggg      ',
+];
+/** What stands in the keep's yard: a thing that is walked round, or a fixture. */
+const KEEP_THINGS: Readonly<Record<string, string>> = {
+  n: 'tile.dg_p_banner',
+  c: 'tile.dg_p_crates',
+  o: 'tile.dg_p_statue',
+  b: 'tile.dg_p_bramble',
+  i: 'tile.dg_p_fallenstone',
+  j: 'tile.dg_p_fallenstone',
+  l: 'tile.dg_p_brazier',
+  r: 'fixture.rest_point',
+  s: 'fixture.sign_keep_orders',
+};
+
+const GROUNDS: Readonly<Record<string, number>> = {
+  '.': Terrain.Dirt,
+  g: Terrain.Grass,
+  j: Terrain.Grass,
+};
+
+function thornwallKeep(): StampV2 {
+  const b = new StampBuilder(18, KEEP.length);
+  const at = (x: number, y: number): string => KEEP[y]?.[x] ?? ' ';
+  const wall = (x: number, y: number): boolean => 'THFCWGDSPR'.includes(at(x, y));
+  const FACES: Readonly<Record<string, string>> = {
+    F: wallFace('deeps', 0),
+    C: wallFace('deeps', 1),
+    W: wallFace('deeps', 2),
+    D: themeDoor('deeps', 'n'),
+    S: 'tile.wall_dressed',
+    P: 'tile.wall_dressed_window',
+    R: 'tile.wall_dressed_rampart',
+  };
+  KEEP.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c === ' ') return;
+      b.ground(x, y, GROUNDS[c] ?? Terrain.Cobble);
+      const face = c === 'G' ? wallFace('thornwall', 1 + ((x + y) % 2)) : FACES[c];
+      const thing = KEEP_THINGS[c];
+      if (face) b.object(x, y, face);
+      else if (c === 'T' || c === 'H') {
+        const rims = (wall(x, y - 1) ? 0 : 1) | (wall(x + 1, y) ? 0 : 2) | (wall(x - 1, y) ? 0 : 4);
+        b.object(x, y, wallTop(c === 'H' ? 'thornwall' : 'deeps', rims));
+      } else if (thing?.startsWith('fixture.')) b.place(thing, x, y);
+      else if (thing) b.object(x, y, thing);
+    }),
+  );
+  for (const [x, y, tile] of KEEP_LOOSE) b.detail(x, y, tile);
+  return b.toStamp('thornwall_keep');
 }
+
+/** Loose things on the keep's ground, and what grows there now. */
+const KEEP_LOOSE: readonly (readonly [number, number, string])[] = [
+  [2, 5, 'tile.dg_l_straw'],
+  [4, 5, 'tile.dg_l_candle'],
+  [13, 6, 'tile.dg_l_petal'],
+  [2, 8, 'tile.dg_l_weed'],
+  [7, 9, 'tile.fern_0'],
+  [13, 9, 'tile.dg_l_rubble'],
+  [13, 10, 'tile.fern_1'],
+  [12, 11, 'tile.dg_l_rubble'],
+  [2, 11, 'tile.dg_l_petal'],
+  [3, 11, 'tile.fern_0'],
+  [11, 12, 'tile.fern_1'],
+  [4, 13, 'tile.dg_l_weed'],
+  [10, 13, 'tile.dg_l_rubble'],
+  [13, 13, 'tile.fern_0'],
+  [15, 11, 'tile.flower_rose_0'],
+  [0, 9, 'tile.flower_rose_0'],
+  [0, 11, 'tile.flower_violet_0'],
+  [11, 15, 'tile.flower_white_0'],
+  [16, 13, 'tile.flower_rose_0'],
+];
 
 /**
  * The Pit (POW-M5-29): an old working in the quarry lip, east of the crane, a sunken ring of dirt
@@ -363,5 +450,5 @@ export const DAWNMEADOW_STAMPS: StampV2[] = [
   floatingStones(),
   cliffWindow(),
   farDen(),
-  fernsideClimb(),
+  thornwallKeep(),
 ];
