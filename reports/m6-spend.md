@@ -10,17 +10,17 @@ Spend share (spent over earned): **12.9%**. Earn rate: **2,520 coin per hour**. 
 
 ## Coin earned, by source
 
-| Name | Coin | Share |
-| --- | --- | --- |
-| request | 50 | 71.4% |
-| loot | 18 | 25.7% |
-| sale | 2 | 2.9% |
+| Name    | Coin | Share |
+| ------- | ---- | ----- |
+| request | 50   | 71.4% |
+| loot    | 18   | 25.7% |
+| sale    | 2    | 2.9%  |
 
 ## Coin spent, by sink
 
-| Name | Coin | Share |
-| --- | --- | --- |
-| purchase | 9 | 100.0% |
+| Name     | Coin | Share  |
+| -------- | ---- | ------ |
+| purchase | 9    | 100.0% |
 
 ## The house
 

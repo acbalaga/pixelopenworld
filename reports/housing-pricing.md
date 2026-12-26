@@ -12,11 +12,11 @@ The house costs **10,000 coin** and **Renown 20** in dawnmeadow. `HOUSING.price`
 
 ## Results
 
-| Mix | Hour at Renown 20 | Coin held then | Hour the player can pay (no spending) | Hour the player can pay (with spending) |
-| --- | --- | --- | --- | --- |
-| quest-first | 1.9 | 1,047 | 15.0 | 24.7 |
-| mixed | 3.8 | 1,780 | 21.9 | 36.6 |
-| trader | 13.3 | 4,030 | 34.6 | 58.3 |
+| Mix         | Hour at Renown 20 | Coin held then | Hour the player can pay (no spending) | Hour the player can pay (with spending) |
+| ----------- | ----------------- | -------------- | ------------------------------------- | --------------------------------------- |
+| quest-first | 1.9               | 1,047          | 15.0                                  | 24.7                                    |
+| mixed       | 3.8               | 1,780          | 21.9                                  | 36.6                                    |
+| trader      | 13.3              | 4,030          | 34.6                                  | 58.3                                    |
 
 - **quest-first**: Quest-first: requests and Trials whenever one is open, fights for the rest. 70% of time on Renown work.
 - **mixed**: Mixed: a bit of everything, the way most players spend a week. 35% of time on Renown work.
