@@ -16,6 +16,7 @@ import { TIER78_ICONS } from './gen/itemsTier78';
 import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
 import { projectileSprites } from './gen/projectiles';
+import { skillFxSprites } from './gen/skillFx';
 import { dawnmeadowSprites } from './gen/dawnmeadow';
 import { landmarkSprites } from './gen/landmarks';
 import { whisperwoodSprites } from './gen/whisperwood';
@@ -74,6 +75,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...nodeSprites(),
   ...worldSprites(),
   ...projectileSprites(),
+  ...skillFxSprites(),
   ...dawnmeadowSprites(),
   ...whisperwoodSprites(),
   ...saltreachSprites(),
