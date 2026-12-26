@@ -199,6 +199,21 @@ Two of them can become partners: Maud and Roswell. No request or quest line depe
 | The Same Stone         | Hester            | Her stone's round is getting longer. Follow it, and find out what's pulling it.                |
 | Eleven Home            | Winifred, Ambrose | She has eleven letters she never answered. Help her answer them, from places all over the map. |
 
+### As built (POW-M9-08 part A)
+
+- **Thirteen of the 16 requests** and every stage of the quest lines can be done without a fight. Maud and Roswell give none.
+- **The drift** has fourteen stones. Only the palace, its steps' Waystone and the Keep in Pieces are across it. The Waystone out on its own isle wants feather boots, a Skimmer or a called stone.
+- **The edge of the land is a wall** until you lean on it for half a second, so nobody walks off by accident. A dodge or a dash goes where it goes.
+- **Every harder way in asks one thing:** climbing at Athletics 65, the gate that can be read at Deciphering 60, the old rope line at Athletics 60 (with ice spikes to go back up it), the hermits' tunnel at Delving 60, and the back of Ironvale's iron door at Tinkering 60 or Heavy Arms 65. Off the south edge, Gale 60 or a Skimmer glides all the way down to Dawnmeadow.
+- **The forge's own step.** Skysteel is quenched: three heats, each cooling from white to black, slowly and then all at once. A tap when the color reaches the gold.
+- **The camp** is eight pieces in four stages of The Fire in the Middle: the pot, a bed and a chest, the benches, and the table with the rune stone. Outlines show where each will go.
+- **Leadership earns** (it was the one skill that never did): every creature brought down with a party at your side, by you or by one of them. Edda holds its first Trial, Greta the next two, Winifred the last.
+- **Storms** strike about every ten seconds near whoever is out in one. Something tall within nine tiles takes it. The ground shows where it's coming down for a second first.
+- **The hidden quests' rewards** are shoes that halve a fall, a jar that drinks a strike meant for you, and a bell of glass.
+- **Travelers** live at First Camp and work at the Cold Forge once they've come this far. Skarrow keeps the fire.
+- **Fourteen of the 18 story slots** stand and hold nothing yet, as planned, and so does the guestbook. The other four, and four of the ten secrets, are in the dungeons (part B).
+- **The save format is 70.** With it, a save that a fault had marked "Save flagged" after its player traveled gets that mark taken off, once, and is checked again straight after.
+
 ## Pacing
 
 | Source                        | Count | Minutes                   |

@@ -4,7 +4,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 
 ## dawnmeadow
 
-**1574 of 1193 minutes** (132%, 26.2 h of 19.9 h). Floor 1574. Budget enforced: yes.
+**1582 of 1193 minutes** (133%, 26.4 h of 19.9 h). Floor 1574. Budget enforced: yes.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 | Points of interest | 30 | 30 | 120 | 120 | 100% |
 | Requests | 31 | 25 | 284 | 260 | 109% |
 | Threads | 5 | 5 | 225 | 225 | 100% |
-| Rank 15 Trials | 35 | 32 | 545 | 192 | 284% |
+| Rank 15 Trials | 36 | 32 | 553 | 192 | 288% |
 | Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
@@ -73,7 +73,7 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## ironvale
 
-**1301 of 1177 minutes** (111%, 21.7 h of 19.6 h). Floor 1301. Budget enforced: not yet.
+**1328 of 1177 minutes** (113%, 22.1 h of 19.6 h). Floor 1301. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
@@ -83,8 +83,8 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Requests | 25 | 25 | 261 | 261 | 100% |
 | Threads | 5 | 5 | 225 | 225 | 100% |
 | Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
-| Rank 30 Trials | 11 | 11 | 135 | 110 | 123% |
-| Rank 50 Trials | 11 | 3 | 180 | 45 | 400% |
+| Rank 30 Trials | 12 | 11 | 147 | 110 | 134% |
+| Rank 50 Trials | 12 | 3 | 195 | 45 | 433% |
 | Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 3 | 3 | 100 | 90 | 111% |
 | Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
@@ -142,4 +142,22 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Rank 75 Trials | 12 | 12 | 240 | 240 | 100% |
 | Singulars | 3 | 3 | 90 | 90 | 100% |
 | Field boss, Waystones, routes | 7 | n/a | 60 | 90 | 67% |
+
+## crown
+
+**794 of 1160 minutes** (68%, 13.2 h of 19.3 h). Floor 794. Budget enforced: not yet.
+
+| Category | Authored | Budget | Minutes | Budget minutes | Done |
+| --- | --- | --- | --- | --- | --- |
+| Dungeons | 0 | 4 | 0 | 160 | 0% |
+| Mini-dungeons | 0 | 12 | 0 | 96 | 0% |
+| Points of interest | 30 | 30 | 120 | 120 | 100% |
+| Requests | 16 | 16 | 184 | 184 | 100% |
+| Threads | 4 | 4 | 220 | 220 | 100% |
+| Rank 15 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
+| Rank 75 Trials | 6 | 6 | 120 | 120 | 100% |
+| Singulars | 3 | 3 | 90 | 90 | 100% |
+| Field boss, Waystones, routes | 7 | n/a | 60 | 170 | 35% |
 

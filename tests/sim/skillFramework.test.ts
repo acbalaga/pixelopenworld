@@ -78,14 +78,8 @@ describe('the 36 skills', () => {
     ]);
   });
 
-  it('list 1 pending skill: the late one whose system has not merged', () => {
-    expect(PENDING_SKILLS).toHaveLength(1);
-    for (const id of PENDING_SKILLS) expect(SKILLS[id], id).toBeDefined();
-    // Farming is wired by M6-02, Husbandry by M6-03, Taming by M6-06.
-    expect(PENDING_SKILLS).not.toContain('skill.taming');
-    expect(PENDING_SKILLS).not.toContain('skill.farming');
-    expect(PENDING_SKILLS).not.toContain('skill.husbandry');
-    expect(PENDING_SKILLS).toContain('skill.leadership');
+  it('have no skill left that waits for its system: Leadership was the last (POW-M9-08)', () => {
+    expect(PENDING_SKILLS).toEqual([]);
   });
 });
 
@@ -180,6 +174,8 @@ describe('every skill that is not pending earns XP', () => {
       feed(s, { type: 'tended', who: me, pen: 0, op: 'pet', kind: 'animal.hen', slot: 0 }),
     'skill.taming': (s, me) =>
       feed(s, { type: 'tamed', who: me, kind: 'creature.meadow_hare', companion: 1 }),
+    'skill.leadership': (s, me) =>
+      feed(s, { type: 'ledKill', who: me, kind: 'creature.mossling', tier: 1 }),
     'skill.athletics': (s, me) => {
       const p = s.entities.comps.pos[me]!;
       const a = s.entities.comps.avatar[me]!;
@@ -285,8 +281,8 @@ describe('every skill that is not pending earns XP', () => {
 
   const active = Object.keys(SKILLS).filter((id) => !PENDING_SKILLS.includes(id));
 
-  it('has 35 skills with a system after M6-06', () => {
-    expect(active).toHaveLength(35);
+  it('has 36 skills with a system', () => {
+    expect(active).toHaveLength(36);
   });
 
   it.each(active)('%s is paid by its scripted action', (id) => {
@@ -298,12 +294,6 @@ describe('every skill that is not pending earns XP', () => {
     const { s, me } = world();
     script!(s, me);
     expect(earned(s, me, id)).toBeGreaterThan(0);
-  });
-
-  it('pending skills earn nothing from any script', () => {
-    const { s, me } = world();
-    for (const id of active) SCRIPTS[id]!(s, me);
-    for (const id of PENDING_SKILLS) expect(earned(s, me, id), id).toBe(0);
   });
 });
 

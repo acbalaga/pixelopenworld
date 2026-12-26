@@ -1,6 +1,4 @@
 import { DESERT } from '../content/balance/desert';
-import type { WayNeeds } from '../content/world/crossings';
-import { crownWayShut } from './crownWays';
 import { campOn, inMirage, type CampDef } from '../content/world/camps';
 import { heatStepAt } from '../content/world/coldGround';
 import { inShadow, shadowAt, sunPct } from '../content/world/shade';
@@ -138,8 +136,7 @@ export function glassPct(state: SimState, who: EntityId): number {
 }
 
 /** What a way out that is not a road asks for, or null when this avatar may take it now. */
-export function wayShut(state: SimState, who: EntityId, needs: WayNeeds): string | null {
-  if (needs !== 'ford' && needs !== 'glide') return crownWayShut(state, who, needs);
+export function wayShut(state: SimState, who: EntityId, needs: 'ford' | 'glide'): string | null {
   const w = currentWeather(state);
   if (needs === 'glide') {
     if (pointsOf(state, who, 'skill.gale') < DESERT.ways.glide.gale) return 'gale';

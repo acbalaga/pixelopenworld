@@ -53,7 +53,10 @@ describe('drawn dungeon rooms', () => {
     for (const { name, d, r, fx } of ROOMS) {
       const w = fx.map[0]!.length;
       const h = fx.map.length;
-      for (let x = 0; x < w; x++) expect(fx.map[0]![x]! + fx.map[h - 1]![x]!, name).toBe('##');
+      // An arch drawn in the back wall is wall (the top of the Mirror Stair, POW-M9-08).
+      const wall = (c: string): string => (r.keys?.[c] === '=tile.cave_arch' ? '#' : c);
+      for (let x = 0; x < w; x++)
+        expect(wall(fx.map[0]![x]!) + wall(fx.map[h - 1]![x]!), name).toBe('##');
       for (const row of fx.map) expect(row[0]! + row[w - 1]!, name).toBe('##');
       const cell = d.spec.cell ?? 32;
       expect(Math.max(w, h), name).toBeLessThanOrEqual(cell - 2);

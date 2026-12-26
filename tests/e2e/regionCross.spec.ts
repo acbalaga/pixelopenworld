@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LEDGE_ROAD, MULE_ROAD } from '../../src/content/world/crossings';
 import { watchProblems } from './helpers';
 
 // Crossing between regions (POW-M8-10 part A), on a phone. Each crossing stands at a route's end:
@@ -144,5 +145,22 @@ test('the drove road leads from Sunken Mire into the Glass Desert and back, open
   await ready(page);
   await cross(page, { x: 140, y: 0 }, 'glass_desert', { x: 108, y: 380 });
   await cross(page, { x: 108, y: 383 }, 'sunken_mire', { x: 140, y: 3 });
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('a new character walks up to the Crown from the desert and from the mountain, and home again', async ({
+  page,
+}) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=glass_desert&at=378,176&nosave=1&foes=0&crowd=0&weather=clear');
+  await ready(page);
+  await cross(page, LEDGE_ROAD.glass_desert, 'crown', LEDGE_ROAD.crown.land);
+  await cross(page, LEDGE_ROAD.crown, 'glass_desert', LEDGE_ROAD.glass_desert.land);
+  await page.goto(
+    `/?region=frostspine&at=${MULE_ROAD.frostspine.land.x},${MULE_ROAD.frostspine.land.y}&nosave=1&foes=0&crowd=0&weather=clear`,
+  );
+  await ready(page);
+  await cross(page, MULE_ROAD.frostspine, 'crown', MULE_ROAD.crown.land);
+  await cross(page, MULE_ROAD.crown, 'frostspine', MULE_ROAD.frostspine.land);
   expect(problems.pageErrors).toEqual([]);
 });

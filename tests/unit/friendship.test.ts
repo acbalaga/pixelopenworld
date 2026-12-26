@@ -474,9 +474,12 @@ describe('who can be a partner (content)', () => {
       'npc.lark',
       'npc.leda',
       'npc.magnus',
+      // The Crown's two are Maud and Roswell (POW-M9-08).
+      'npc.maud',
       'npc.perrin',
       'npc.petra',
       'npc.pim',
+      'npc.roswell',
       'npc.roz',
       'npc.sabine',
       'npc.senna',

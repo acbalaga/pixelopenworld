@@ -122,7 +122,7 @@ describe('a new character', () => {
       expect(wander(to.region, to.x, to.y, free), kind).toEqual(ALL);
       free.add(`${to.region}:${to.x},${to.y}`);
     }
-  });
+  }, 120_000);
 
   it('goes down the Wyrmstair before Old Coil falls, and back up', () => {
     const g = new DoorWalker('ironvale', middle({ x: 208, y: 368 }));

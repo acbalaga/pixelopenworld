@@ -4,8 +4,6 @@
  */
 import { CROWN, IRON_DOOR_FLAG } from '../content/balance/crown';
 import type { WayNeeds } from '../content/world/crossings';
-import type { FixtureDef } from '../content/world/fixtures';
-import { countItem, removeItem } from './items';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { pointsOf } from './skills';
@@ -42,23 +40,4 @@ export function openIronDoor(state: SimState, who: EntityId): boolean {
   j.flags.push(IRON_DOOR_FLAG);
   emit(state.events, { type: 'ironDoor', who });
   return true;
-}
-
-/** Gives a place all it asks for at once, or says what is still missing. */
-export function offer(
-  state: SimState,
-  who: EntityId,
-  o: NonNullable<FixtureDef['offering']>,
-): void {
-  const inv = getComp(state.entities, who, 'inventory');
-  const j = getComp(state.entities, who, 'journal');
-  if (!inv || !j || j.flags.includes(o.flag)) return;
-  const missing = o.items.filter((i) => countItem(inv, i.item) < i.qty);
-  if (missing.length > 0) {
-    emit(state.events, { type: 'offering', who, flag: o.flag, missing });
-    return;
-  }
-  for (const i of o.items) removeItem(inv, i.item, i.qty);
-  j.flags.push(o.flag);
-  emit(state.events, { type: 'offering', who, flag: o.flag, missing: [] });
 }
