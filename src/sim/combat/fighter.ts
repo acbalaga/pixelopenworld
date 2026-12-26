@@ -1,5 +1,7 @@
 import { drillTakePct } from '../bossDrill';
 import { atPeace, fireTakePct } from '../bossFires';
+import { coatSaves } from '../deepPieces';
+import { weighsPct } from '../under/hook';
 import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
@@ -307,7 +309,9 @@ export function healthAfter(state: SimState, id: EntityId, after: number): numbe
   const left = Math.max(healthFloor(state, id, after), after);
   // Well Led: a party member is never felled while their leader stands.
   if (left <= 0 && ledWell(state, id)) return 1;
-  if (left > 0 || !hasStatus(state, id, 'second_breath')) return left;
+  // Yesterday's Coat: once a day, back where they stood three seconds ago (POW-M9-09).
+  if (left > 0 || !hasStatus(state, id, 'second_breath'))
+    return left > 0 ? left : (coatSaves(state, id) ?? left);
   dropStatus(state, id, 'second_breath');
   emit(state.events, { type: 'secondBreath', who: id });
   return 1;
@@ -475,7 +479,10 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // Frostspine's bosses are hurt most beside a fire that burns (POW-M9-05).
   if (amount > 0) {
     // The Drillmaster least while your own statues stand by it (POW-M9-08).
-    const pct = Math.round((fireTakePct(state, dst) * drillTakePct(state, dst)) / 100);
+    // The Weigher lands as hard as whoever it lands on is heavy (POW-M9-09).
+    const pct = Math.round(
+      (fireTakePct(state, dst) * drillTakePct(state, dst) * weighsPct(state, h.src, dst)) / 10000,
+    );
     if (pct !== 100) amount = Math.max(1, Math.floor((amount * pct) / 100));
   }
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.

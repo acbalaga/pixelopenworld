@@ -7,6 +7,7 @@ import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
 import { onPackRegistered } from '../registry';
 import type { BuiltDungeon } from './dungeons/build';
+import type { UnderRule } from './underRules';
 import type { WayNeeds } from './crossings';
 import { CROWN_FIXTURES } from './crownFixtures';
 import { BUILT_DUNGEONS } from './dungeons/dawnmeadow';
@@ -455,7 +456,7 @@ export interface FixtureDef {
    */
   root?: { minds: 'light' | 'water'; px: number };
   /**
-   * The rope of the Old Diggings (`sim/rope`). A `coil` gives the end of one, `len` tiles long. A `ring`
+   * The rope of the Old Diggings (`sim/under/rope`). A `coil` gives the end of one, `len` tiles long. A `ring`
    * takes it, and counts as a switch that is on. A `hook` is over a drop: whoever holds a rope goes
    * `swing` tiles across. A `winch` hauls the block the rope is tied to toward the first corner it is
    * caught on, so what it does is up to the way it was walked.
@@ -465,6 +466,8 @@ export interface FixtureDef {
     len?: number;
     swing?: readonly [number, number];
   };
+  /** What it does in the Undercroft's last five depths (POW-M9-09, `sim/under`). */
+  under?: UnderRule;
   /** Gate or flood: open while the fixture of this kind is within `px` of its middle (the shoal's light). */
   near?: { kind: string; px: number };
   /** Switch: using it turns this dial to this setting (a handful of crumbs, off one jetty of many). */
@@ -489,9 +492,11 @@ export interface FixtureDef {
     h: number;
     /**
      * `sand` is a pit it fills or a bank it buries (`bank`); `pit` is a drop to walk over on a rule.
-     * `roots` is a drop that roots reach over, and `stones` black water with stones that only show lit.
+     * `roots` is a drop that roots reach over, `stones` black water with stones that only show lit,
+     * and `slabs` a stone beam over a drop.
      */
-    pool?: 'water' | 'fen' | 'brine' | 'mud' | 'honey' | 'sand' | 'pit' | 'roots' | 'stones';
+    pool?:
+      'water' | 'fen' | 'brine' | 'mud' | 'honey' | 'sand' | 'pit' | 'roots' | 'stones' | 'slabs';
     bank?: true;
     /** Drained, it leaves bad water standing: it can be waded, and poisons (POW-M9-03 part A). */
     bad?: true;
@@ -1341,6 +1346,8 @@ export interface RoomDef extends Partial<MineLevel> {
   chill?: number;
   /** Open to the sun: points a second of heat, but in the shade of something (POW-M9-07). */
   sun?: number;
+  /** No light burns here, whoever brings it: what is seen is what is heard (POW-M9-09, `sim/under/sound`). */
+  deaf?: true;
   /** What is in here sleeps until somebody runs, rolls or strikes (Jackal Den, POW-M9-07). */
   asleep?: true;
   /** A wall of glass, and another you behind it (POW-M9-07, `sim/mirrorRoom`). */

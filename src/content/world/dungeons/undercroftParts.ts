@@ -9,6 +9,7 @@ import type { DoorSpec } from './build';
 import type { RoomMap } from './draw';
 import { chest, flood, gate, lever } from './parts';
 import type { Tile } from './types';
+import type { UnderRule } from '../underRules';
 
 const k = (name: string): string => `fixture.${name}`;
 type More = Partial<FixtureDef>;
@@ -128,6 +129,73 @@ export const stones = (name: string, of: string, w: number, h: number, px: numbe
   flood: { w, h, pool: 'stones' },
   near: { kind: k(of), px },
 });
+
+type Rule<K extends UnderRule['is']> = Omit<Extract<UnderRule, { is: K }>, 'is'>;
+
+/** A lodestone, set in the floor on a foot of its own. */
+export const lodestone = (name: string, rule: Rule<'lode'>): FixtureDef => ({
+  kind: k(name),
+  type: 'decor',
+  sprite: 'prop.uc_lodestone',
+  size: 14,
+  under: { is: 'lode', ...rule },
+});
+
+/** A block of iron that nobody could push: it goes where a stone has it. */
+export const ironBlock = (name: string, room: string, solves: string): FixtureDef => ({
+  kind: k(name),
+  type: 'block',
+  sprite: 'prop.uc_iron_block',
+  size: 14,
+  room,
+  gate: k(solves),
+  under: { is: 'iron' },
+});
+
+/** A long iron tube on a frame: struck, it hums, and everything with ears goes to it. */
+export const chime = (name: string, tiles: number, ticks: number, more: More = {}): FixtureDef =>
+  lever(name, {
+    sprite: 'prop.uc_chime',
+    size: 12,
+    runs: ticks,
+    under: { is: 'chime', tiles, ticks },
+    ...more,
+  });
+
+/** A pile of stones, all of one weight, to carry about the room it is in. */
+export const stonePile = (name: string, most: number): FixtureDef =>
+  lever(name, { sprite: 'prop.uc_pile', size: 14, under: { is: 'pile', most } });
+
+/** A pan of a beam. */
+export const pan = (name: string, beam: string, side: 'a' | 'b', starts: number): FixtureDef =>
+  lever(name, { sprite: 'prop.uc_pan', size: 14, under: { is: 'pan', beam, side, starts } });
+
+/** A bridge that lies flat while its beam is level. */
+export const levelBridge = (
+  name: string,
+  beam: string,
+  or: string,
+  w: number,
+  h: number,
+): FixtureDef => ({
+  kind: k(name),
+  type: 'flood',
+  flood: { w, h, pool: 'slabs' },
+  under: { is: 'level', beam, or: k(or) },
+});
+
+/** A plate that wants exactly this much on it. */
+export const scale = (name: string, exact: number): FixtureDef => ({
+  kind: k(name),
+  type: 'plate',
+  sprite: 'prop.uc_scale',
+  holds: ['avatar'],
+  under: { is: 'scale', exact },
+});
+
+/** One door of the Long Straight. */
+export const againDoor = (name: string, rule: Rule<'again'>): FixtureDef =>
+  lever(name, { sprite: 'prop.uc_same_door', size: 14, under: { is: 'again', ...rule } });
 
 /** A door that is shut, one under each land. Nothing opens it, and there is nothing to read on it. */
 export const SHUT_DOOR: FixtureDef = {

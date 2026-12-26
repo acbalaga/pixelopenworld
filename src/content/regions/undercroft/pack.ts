@@ -7,7 +7,7 @@ import { ucDungeonSpawners } from './dungeonSpawners';
 import { PLACE_SPOTS, PLACES } from './people/places';
 
 /**
- * The Undercroft's content pack (POW-M9-09, regions/09-the-undercroft): five depths of rooms, what lives in
+ * The Undercroft's content pack (POW-M9-09, regions/09-the-undercroft): ten depths of rooms, what lives in
  * them, and two bosses. Nobody has a home down here: the only places are where Travelers camp.
  */
 const DEFS = { ...UNDERCROFT_CREATURES, ...UNDERCROFT_BOSS_CREATURES };

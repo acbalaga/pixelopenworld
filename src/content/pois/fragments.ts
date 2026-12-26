@@ -212,11 +212,16 @@ export const CR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('cr_f18', 'dungeon.high_seat'), // the High Seat, in the gallery
 ];
 
-/** The Undercroft's slots (POW-M9-09): one to a depth, the last of the 144. The deeper five come with part B. */
+/** The Undercroft's slots (POW-M9-09): one to a depth, the last of the 144. */
 export const UC_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('uc_f1', 'dungeon.uc_cellars'), // the cats' cellar
   inside('uc_f2', 'dungeon.uc_taproots'), // the rootlets' hollow
   inside('uc_f3', 'dungeon.uc_diggings'), // the seam
   inside('uc_f4', 'dungeon.uc_underlake'), // the fishing shelf
   inside('uc_f5', 'dungeon.uc_halfway'), // a house on the third stretch
+  inside('uc_f6', 'dungeon.uc_lodestone'), // the seam
+  inside('uc_f7', 'dungeon.uc_listening'), // the shell
+  inside('uc_f8', 'dungeon.uc_weighing'), // the counting house
+  inside('uc_f9', 'dungeon.uc_straight'), // the lodge
+  inside('uc_f10', 'dungeon.uc_bottom'), // the low aisle
 ];

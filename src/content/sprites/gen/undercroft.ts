@@ -193,6 +193,101 @@ const sunk = (cx: number, cy: number, rx: number, ry: number): Img => {
   return im;
 };
 
+/** A needle on a dial, pointing one of the eight ways, its red end first. */
+const needle = (im: Img, cx: number, cy: number, r: number, dx: number, dy: number): void => {
+  seg(im, cx, cy, cx - dx * r, cy - dy * r, STONE[3]);
+  seg(im, cx, cy, cx + dx * r, cy + dy * r, FLAME[1]);
+  im.set(cx + dx * r, cy + dy * r, FLAME[3]);
+  im.set(cx, cy, GOLD[3]);
+};
+/** A stand with a round face of iron on it. */
+const face = (im: Img, cx: number, cy: number, r: number): void => {
+  shadedEllipse(im, cx, cy, r, r, METAL);
+  shadedEllipse(im, cx, cy, r - 2, r - 2, [SOOT, STONE[0], STONE[0], STONE[1]]);
+};
+const WAYS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] } as const;
+
+/** Two courses of pale stone over a drop. */
+const slab = (seed: number): Img => {
+  const im = new Img(16, 16);
+  im.rect(0, 1, 15, 13, STONE[2]);
+  im.rect(0, 1, 15, 2, PALE);
+  im.rect(0, 12, 15, 14, STONE[0]);
+  im.rect(seed, 3, seed, 11, STONE[1]);
+  im.rect(0, 7, 15, 7, STONE[1]);
+  im.rect(2, 4, 4, 4, STONE[3]);
+  return im;
+};
+
+/** A plain door in a plain frame, with a number, a lamp, a mat and a bell pull. `odd` changes one of them. */
+const sameDoor = (im: Img, odd = 0): void => {
+  const wood: Tones4 = odd === 1 ? [40, 41, 42, 43] : WOOD;
+  im.rect(2, 1, 19, 29, WOOD[0]);
+  im.rect(2, 1, 19, 1, WOOD[3]);
+  im.rect(4, 4, 17, 28, wood[1]);
+  im.rect(4, 4, 17, 4, wood[3]);
+  im.rect(4, 4, 4, 28, wood[2]);
+  // Four panels, or three, and one long one.
+  for (const [x, y, h] of [
+    [6, 13, 5],
+    [12, 13, 5],
+    [6, 20, 5],
+    [12, 20, 5],
+  ] as const) {
+    if (odd === 2 && x === 12 && y === 20) continue;
+    im.rect(x, y, x + 3, y + h, wood[0]);
+    im.rect(x, y, x + 3, y, wood[2]);
+  }
+  // The number: two strokes, or three.
+  im.rect(8, 7, 13, 10, PALE);
+  for (const x of odd === 3 ? [9, 11, 13] : [9, 11]) im.rect(x, 8, x, 9, DARK);
+  // The handle, on the right.
+  const hx = odd === 4 ? 5 : 16;
+  im.rect(hx, 18, hx, 19, GOLD[3]);
+  // The lamp over it.
+  im.rect(9, 0, 12, 2, METAL[1]);
+  im.rect(10, 2, 11, 4, odd === 5 ? WATER[3] : FLAME[3]);
+  // The mat.
+  const mx = odd === 6 ? 3 : 0;
+  im.rect(5 + mx, 30, 16 + mx, 32, odd === 7 ? LEAF[1] : ROPE[1]);
+  im.rect(5 + mx, 30, 16 + mx, 30, odd === 7 ? LEAF[3] : ROPE[3]);
+  // The bell pull, on the left of the frame.
+  if (odd !== 8) {
+    im.rect(1, 9, 1, 16, GOLD[1]);
+    im.rect(0, 16, 2, 18, GOLD[3]);
+  }
+};
+
+/** A pan on three chains with so many stones in it. */
+const panOf = (im: Img, n: number): void => {
+  im.rect(9, 0, 10, 2, METAL[3]);
+  seg(im, 9, 3, 2, 15, METAL[2]);
+  seg(im, 10, 3, 17, 15, METAL[1]);
+  seg(im, 9, 3, 9, 14, METAL[0]);
+  for (let i = 0; i < n; i++) {
+    const x = 5 + (i % 3) * 3 + (i > 2 ? 1 : 0);
+    const y = 14 - Math.floor(i / 3) * 3;
+    im.rect(x, y - 1, x + 3, y + 1, STONE[1]);
+    im.rect(x, y - 1, x + 2, y - 1, PALE);
+  }
+  im.rect(1, 16, 18, 17, GOLD[2]);
+  im.rect(1, 16, 18, 16, GOLD[3]);
+  im.rect(4, 18, 15, 19, GOLD[1]);
+};
+
+/** A lamp of the way down: a hook over a hood, with as many rings on its chain as its place in the round. */
+const wick = (im: Img, on: boolean, n: number): void => {
+  post(im, 5, 5, 31, METAL);
+  seg(im, 5, 4, 11, 3, METAL[2]);
+  for (let i = 0; i < n; i++) im.rect(2 + i * 2, 1 + (i % 2), 2 + i * 2, 2 + (i % 2), GOLD[3]);
+  im.rect(8, 8, 14, 8, METAL[3]);
+  im.rect(8, 9, 14, 16, on ? FLAME[3] : STONE[0]);
+  im.rect(8, 9, 8, 16, on ? GOLD[2] : STONE[2]);
+  im.rect(14, 9, 14, 16, on ? FLAME[2] : SOOT);
+  im.rect(8, 17, 14, 18, METAL[1]);
+  if (on) fire(im, 11, 16, 7);
+};
+
 export const undercroftSprites = (): SpriteDef[] => [
   // ---- What stands in the lands above
   many('stair_down', 24, 22, { base: (im) => stair(im, true) }, ABOVE, [12, 18]),
@@ -245,7 +340,6 @@ export const undercroftSprites = (): SpriteDef[] => [
     im.rect(17, 6, 17, 28, STONE[1]);
     im.rect(10, 6, 10, 28, STONE[1]);
   }),
-  many('cage_stuck', 20, 26, { base: (im) => cageDoor(im, false) }),
   two('cage_door', 20, 26, cageDoor, DOOR),
   two('lift_wheel', 18, 25, (im, on) => wheel(im, on, METAL, 17)),
   two(
@@ -468,5 +562,244 @@ export const undercroftSprites = (): SpriteDef[] => [
     ] as const)
       im.rect(x, 13, x + 3, 16, c);
     im.rect(15, 10, 17, 12, FLAME[3]);
+  }),
+  // ---- The Lodestone Halls
+  many('lodestone', 22, 28, {
+    base: (im) => {
+      shadedEllipse(im, 10.5, 11, 8.5, 10, [SOOT, STONE[0], STONE[1], STONE[2]]);
+      im.rect(4, 19, 17, 25, METAL[1]);
+      im.rect(4, 19, 17, 19, METAL[3]);
+      seg(im, 6, 8, 13, 15, STONE[0]);
+      seg(im, 14, 5, 9, 11, SOOT);
+    },
+    on: (im) => {
+      shadedEllipse(im, 10.5, 11, 8.5, 10, [SOOT, STONE[0], STONE[1], STONE[2]]);
+      im.rect(4, 19, 17, 25, METAL[1]);
+      im.rect(4, 19, 17, 19, METAL[3]);
+      seg(im, 6, 8, 13, 15, FLAME[1]);
+      seg(im, 14, 5, 9, 11, FLAME[2]);
+      im.set(10, 11, FLAME[3]);
+      // Everything loose has gone to it and stands on end.
+      for (const [x, y] of [
+        [1, 7],
+        [19, 9],
+        [4, 1],
+        [16, 2],
+        [2, 14],
+        [18, 15],
+      ] as const)
+        im.rect(x, y, x + 1, y + 1, METAL[3]);
+    },
+  }),
+  one('iron_block', 18, 20, (im) => {
+    im.rect(1, 2, 16, 17, METAL[1]);
+    im.rect(1, 2, 16, 4, METAL[2]);
+    im.rect(1, 2, 16, 2, METAL[3]);
+    im.rect(16, 4, 16, 17, METAL[0]);
+    im.rect(4, 7, 13, 14, SOOT);
+    im.rect(5, 8, 12, 13, METAL[0]);
+    for (const [x, y] of [
+      [2, 4],
+      [14, 4],
+      [2, 15],
+      [14, 15],
+    ] as const)
+      im.rect(x, y, x + 1, y + 1, METAL[3]);
+  }),
+  ...(['n', 'e', 's', 'w'] as const).map((n) =>
+    two(`wake_${n}`, 16, 22, (im) => {
+      post(im, 8, 12, 19, WOOD);
+      face(im, 7.5, 7, 6.5);
+      needle(im, 8, 7, 4, WAYS[n][0], WAYS[n][1]);
+    }),
+  ),
+  two('wake_none', 16, 22, (im) => {
+    post(im, 8, 12, 19, WOOD);
+    face(im, 7.5, 7, 6.5);
+    im.rect(4, 7, 11, 7, STONE[3]);
+  }),
+  many(
+    'needle_floor',
+    30,
+    22,
+    {
+      base: (im) => {
+        // A rose set in the floor, let in with brass.
+        for (let i = 0; i < 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          im.set(Math.round(14.5 + Math.cos(a) * 13), Math.round(10 + Math.sin(a) * 8.5), GOLD[1]);
+        }
+        seg(im, 14, 3, 14, 17, GOLD[2]);
+        seg(im, 4, 10, 25, 10, GOLD[2]);
+        seg(im, 8, 6, 21, 14, GOLD[0]);
+        seg(im, 21, 6, 8, 14, GOLD[0]);
+        im.rect(13, 3, 15, 5, FLAME[1]);
+        im.rect(13, 9, 15, 11, GOLD[3]);
+      },
+    },
+    HERE,
+    [15, 14],
+  ),
+  two('chain', 14, 28, (im, on) => {
+    im.rect(1, 1, 12, 3, METAL[1]);
+    im.rect(1, 1, 12, 1, METAL[3]);
+    const to = on ? 24 : 18;
+    for (let y = 4; y < to; y += 3) {
+      im.rect(6, y, 7, y + 1, METAL[3]);
+      im.rect(5, y + 2, 8, y + 2, METAL[1]);
+    }
+    ring(im, 6.5, to + 1, 3, 1, GOLD);
+  }),
+  // Four rivets as big as a fist, each with a needle that points at the one after it.
+  ...(
+    [
+      [1, 1, 0],
+      [2, 0, 1],
+      [3, -1, 0],
+      [4, 0, -1],
+    ] as const
+  ).map(([n, dx, dy]) =>
+    two(`rivet_${n}`, 18, 22, (im, on) => {
+      im.rect(4, 14, 13, 19, METAL[1]);
+      im.rect(4, 14, 13, 14, METAL[2]);
+      face(im, 8.5, 8, 7);
+      needle(im, 8, 8, 5, dx, dy);
+      if (on)
+        for (const [x, y] of [
+          [2, 2],
+          [14, 2],
+          [2, 13],
+          [14, 13],
+        ] as const)
+          im.set(x, y, FLAME[3]);
+    }),
+  ),
+  // ---- The Listening Dark
+  two('chime', 18, 28, (im, on) => {
+    im.rect(1, 1, 16, 3, WOOD[2]);
+    im.rect(1, 1, 16, 1, WOOD[3]);
+    im.rect(2, 3, 3, 25, WOOD[1]);
+    im.rect(14, 3, 15, 25, WOOD[0]);
+    const s = on ? 1 : 0;
+    for (const [x, h] of [
+      [6, 14],
+      [9, 17],
+      [12, 12],
+    ] as const) {
+      im.rect(x + s, 5, x + s, 5 + h, METAL[3]);
+      im.rect(x + 1 + s, 5, x + 1 + s, 5 + h, METAL[1]);
+    }
+  }),
+  two('great_chime', 26, 38, (im, on) => {
+    im.rect(1, 1, 24, 4, WOOD[2]);
+    im.rect(1, 1, 24, 1, WOOD[3]);
+    im.rect(2, 4, 4, 35, WOOD[1]);
+    im.rect(21, 4, 23, 35, WOOD[0]);
+    const s = on ? 1 : 0;
+    im.rect(9 + s, 6, 16 + s, 30, METAL[2]);
+    im.rect(9 + s, 6, 10 + s, 30, METAL[3]);
+    im.rect(15 + s, 6, 16 + s, 30, METAL[0]);
+    im.rect(9 + s, 27, 16 + s, 30, SOOT);
+    im.rect(11 + s, 4, 14 + s, 6, METAL[1]);
+    for (const y of [11, 18]) im.rect(9 + s, y, 16 + s, y, GOLD[2]);
+  }),
+  // ---- The Weighing Rooms
+  two('pile', 22, 18, (im) => {
+    for (const [x, y] of [
+      [2, 10],
+      [8, 11],
+      [14, 10],
+      [5, 6],
+      [11, 6],
+      [8, 2],
+    ] as const) {
+      im.rect(x, y, x + 5, y + 4, STONE[1]);
+      im.rect(x, y, x + 5, y, PALE);
+      im.rect(x, y, x, y + 4, STONE[3]);
+      im.rect(x + 5, y + 1, x + 5, y + 4, STONE[0]);
+    }
+  }),
+  many(
+    'pan',
+    20,
+    24,
+    Object.fromEntries([
+      ...[0, 1, 2, 3, 4, 5].map((n) => [`n${n}`, (im: Img) => panOf(im, n)] as const),
+      ['up', (im: Img) => panOf(im, 0)] as const,
+      ['down', (im: Img) => panOf(im, 3)] as const,
+    ]),
+  ),
+  toSprite('prop.uc_slabs', HERE, [8, 14], { a: slab(5), b: slab(11) }),
+  two('scale', 18, 14, (im, on) => {
+    const y = on ? 4 : 2;
+    im.rect(1, y, 16, y + 8, STONE[2]);
+    im.rect(1, y, 16, y, PALE);
+    im.rect(1, y + 7, 16, y + 8, STONE[0]);
+    im.rect(4, y + 2, 13, y + 5, on ? GOLD[3] : GOLD[1]);
+    im.rect(8, y + 2, 9, y + 5, on ? FLAME[1] : SOOT);
+  }),
+  one('draft', 18, 28, (im) => {
+    im.rect(1, 1, 16, 25, STONE[1]);
+    im.rect(1, 1, 16, 2, STONE[3]);
+    im.rect(3, 4, 14, 22, DARK);
+    for (let y = 5; y < 22; y += 4) {
+      im.rect(3, y, 14, y, METAL[2]);
+      im.rect(3, y + 1, 14, y + 1, METAL[0]);
+    }
+    im.rect(2, 8, 5, 9, PALE);
+  }),
+  one('thin', 14, 14, (im) => {
+    // A little cast plate let into the floor: six dots.
+    im.rect(1, 1, 12, 11, METAL[1]);
+    im.rect(1, 1, 12, 1, METAL[3]);
+    for (const x of [3, 9]) for (const y of [3, 6, 9]) im.rect(x, y, x + 1, y, GOLD[3]);
+  }),
+  // ---- The Long Straight
+  many(
+    'same_door',
+    22,
+    35,
+    Object.fromEntries([
+      ['up', (im: Img) => sameDoor(im)] as const,
+      ['down', (im: Img) => sameDoor(im)] as const,
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`odd_${n}`, (im: Img) => sameDoor(im, n)] as const),
+    ]),
+  ),
+  two(
+    'shy_stair',
+    20,
+    30,
+    (im, open) => {
+      if (!open) {
+        // Paper, like the rest of the wall, with a seam in it if you know.
+        im.rect(1, 1, 18, 27, LEAF[0]);
+        for (let x = 3; x < 18; x += 4) im.rect(x, 1, x, 27, LEAF[1]);
+        im.rect(1, 22, 18, 23, WOOD[2]);
+        im.rect(1, 24, 18, 27, WOOD[1]);
+        return;
+      }
+      im.rect(1, 1, 18, 27, DARK);
+      im.rect(1, 1, 2, 27, WOOD[2]);
+      im.rect(17, 1, 18, 27, WOOD[1]);
+      for (let i = 0; i < 6; i++) {
+        im.rect(3 + i, 24 - i * 4, 16 - i, 25 - i * 4, STONE[Math.max(0, 3 - (i >> 1))]!);
+        im.rect(3 + i, 26 - i * 4, 16 - i, 26 - i * 4, SOOT);
+      }
+    },
+    DOOR,
+  ),
+  // ---- The Bottom
+  ...[1, 2, 3, 4, 5].map((n) => two(`wick_${n}`, 18, 34, (im, on) => wick(im, on, n))),
+  two('bedside', 24, 24, (im, on) => {
+    // A small chair, pulled up close, and a book left open on it.
+    im.rect(4, 2, 5, 21, WOOD[2]);
+    im.rect(17, 2, 18, 21, WOOD[1]);
+    im.rect(4, 2, 18, 4, WOOD[3]);
+    im.rect(4, 7, 18, 8, WOOD[2]);
+    im.rect(3, 13, 19, 16, WOOD[2]);
+    im.rect(3, 13, 19, 13, WOOD[3]);
+    im.rect(7, 11, 11, 13, PALE);
+    im.rect(12, 11, 16, 13, STONE[3]);
+    if (on) im.rect(8, 9, 15, 10, [24, 25, 26, 27][2]!);
   }),
 ];

@@ -242,16 +242,18 @@ function drawCrossing(
   f: FxFixture,
   w: number,
   h: number,
-  pool: 'roots' | 'stones',
+  pool: 'roots' | 'stones' | 'slabs',
   now: number,
 ): void {
-  const under = pool === 'roots' ? 'chasm' : 'water';
-  for (let y = 0; y < h; y++)
+  const under = pool === 'stones' ? 'water' : 'chasm';
+  // A beam hangs in the middle of its drop: no edge over it, and with the beam gone none under it.
+  const mid = pool === 'slabs';
+  for (let y = 0; y < h + (mid && !f.open ? 1 : 0); y++)
     for (let x = 0; x < w; x++) {
       const cx = (f.tx + x) * TILE + 8;
       const cy = (f.ty + y) * TILE + 14;
       const frame = under === 'chasm' ? 'base' : Math.floor(now / 625) % 2 ? 'b' : 'a';
-      pen.sprite(Layer.Detail, `tile.dg_${under}${y === 0 ? '_lip' : ''}`, frame, cx, cy);
+      pen.sprite(Layer.Detail, `tile.dg_${under}${y === 0 && !mid ? '_lip' : ''}`, frame, cx, cy);
       if (f.open) pen.sprite(Layer.Detail, `prop.uc_${pool}`, (x + y) % 2 ? 'b' : 'a', cx, cy);
     }
 }
@@ -265,7 +267,7 @@ function drawFloods(pen: FxPen, all: readonly FxFixture[], now: number): void {
       drawSand(pen, f, { w, h, pool, bank: def.flood.bank === true });
       continue;
     }
-    if (pool === 'roots' || pool === 'stones') {
+    if (pool === 'roots' || pool === 'stones' || pool === 'slabs') {
       drawCrossing(pen, f, w, h, pool, now);
       continue;
     }

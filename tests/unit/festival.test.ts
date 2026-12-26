@@ -659,8 +659,8 @@ describe('songs and the stage', () => {
     performanceSystem(s);
   };
 
-  it('has nine songs: tips, party, calm and three secrets', () => {
-    expect(SONGS).toHaveLength(9);
+  it("has ten songs: tips, party, calm, three secrets and the Sleeper's", () => {
+    expect(SONGS).toHaveLength(10);
     expect(SONGS.filter((x) => x.effect === 'secret')).toHaveLength(3);
     for (const e of ['tip', 'party', 'calm'] as const)
       expect(SONGS.some((x) => x.effect === e)).toBe(true);

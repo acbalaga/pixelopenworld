@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GOALS } from '../../src/content/balance/guilds';
 import { TRIALS } from '../../src/content/skills';
+import { indexedRegion } from '../../src/content/regionIndex';
 import { trialRegion } from '../../src/sim/skills';
 import { decodeChunk } from '../../src/sim/world/chunk';
 import { REQUESTS, SPAWNERS } from '../support/content';
@@ -22,6 +23,7 @@ const REGIONS = [
   'frostspine',
   'glass_desert',
   'crown',
+  'undercroft',
 ];
 
 /** How many of each creature a region can show in one day, or Infinity where they come back sooner. */
@@ -44,7 +46,10 @@ describe('creatures asked for are there', () => {
         for (const o of sol.steps)
           if ((o.kind === 'defeat' || o.kind === 'feed') && o.creature && supply[q.region])
             expect(
-              supply[q.region]![o.creature] ?? 0,
+              // Hearthford asks for what lives in the Undercroft, since nobody lives down there (POW-M9-09).
+              supply[
+                indexedRegion('creature', o.creature) === 'undercroft' ? 'undercroft' : q.region
+              ]![o.creature] ?? 0,
               `${q.id}: ${o.count} ${o.creature}`,
             ).toBeGreaterThanOrEqual(o.count);
   });

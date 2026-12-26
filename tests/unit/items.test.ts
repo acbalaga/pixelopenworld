@@ -32,7 +32,7 @@ describe('item content', () => {
       Object.values(ITEMS).filter((i) => i.equip?.slot === 'main' && i.equip.weapon === 'sword'),
     ).toHaveLength(17); // POW-M9-10B added four tier 7 and 8 blades. // POW-M9-10A added four tier 5 and 6 blades. POW-M8-09A added four tier 3 and 4 blades.
     expect(Object.values(ITEMS).filter((i) => i.equip?.weapon === 'spear')).toHaveLength(16);
-    expect(Object.values(ITEMS).filter((i) => i.equip?.slot === 'body')).toHaveLength(27);
+    expect(Object.values(ITEMS).filter((i) => i.equip?.slot === 'body')).toHaveLength(28);
     expect(count('consumable')).toBeGreaterThanOrEqual(6);
   });
   it('has a name and a description for every item, and an icon in the atlas', () => {

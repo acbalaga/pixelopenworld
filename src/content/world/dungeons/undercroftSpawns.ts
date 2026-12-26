@@ -14,6 +14,17 @@ export const UC_DUNGEON_SPAWNS: readonly string[] = [
   'ucd_glass_eel',
   'ucd_night_porter',
   'ucd_lodger',
+  'ucd_filing_swarm',
+  'ucd_listener',
+  'ucd_chorister',
+  'ucd_same_again',
+  'ucd_dream',
 ];
 
-export const UC_BOSS_SPAWNS: readonly string[] = ['spawner.uc_taproot', 'spawner.uc_lanternjaw'];
+export const UC_BOSS_SPAWNS: readonly string[] = [
+  'spawner.uc_taproot',
+  'spawner.uc_lanternjaw',
+  'spawner.uc_lodestone',
+  'spawner.uc_weigher',
+  'spawner.uc_sleeper',
+];

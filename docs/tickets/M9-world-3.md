@@ -98,7 +98,7 @@ Acceptance: template adjusted. The Crown is survivable only with tier 7+ gear or
 
 ### POW-M9-09 The Undercroft
 
-Size: L (split per depth) Depends: M9-01, M4-08 Status: IN PROGRESS (part A: depths 1 to 5 done; part B: depths 6 to 10)
+Size: L (split per depth) Depends: M9-01, M4-08 Status: DONE (part A: depths 1 to 5; part B: depths 6 to 10)
 
 Goal: ten depths under the Continent, entered from every region.
 Scope: connected dungeon network with its own tile set that shifts with depth. Entrances in all eight regions (earlier regions get theirs added here). 12 Waystones. Deepest bosses. Sealed rooms reserved for M10 Truth locations.

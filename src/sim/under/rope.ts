@@ -5,15 +5,15 @@
  * whoever holds it, and a winch hauls what it is tied to toward the first corner it is caught on. All of
  * it is transient: a room left behind has its ropes coiled again.
  */
-import { UNDERCROFT as UC } from '../content/balance/undercroft';
-import { FIXTURES } from '../content/world/fixtures';
-import { centerPx } from './combat/center';
-import { arriveAt } from './doorstep';
-import { getComp, type EntityId } from './kernel/entities';
-import { emit } from './kernel/events';
-import { SUBPX, type Vec } from './kernel/fixed';
-import type { SimState } from './state';
-import { tileOf } from './undercroft';
+import { UNDERCROFT as UC } from '../../content/balance/undercroft';
+import { FIXTURES } from '../../content/world/fixtures';
+import { centerPx } from '../combat/center';
+import { arriveAt } from '../doorstep';
+import { getComp, type EntityId } from '../kernel/entities';
+import { emit } from '../kernel/events';
+import { SUBPX, type Vec } from '../kernel/fixed';
+import type { SimState } from '../state';
+import { rockBetween, tileOf } from '../undercroft';
 
 const TILE = 16;
 const WALL = 1;
@@ -39,17 +39,6 @@ const cross = (a: Vec, b: Vec, c: Vec): number =>
 
 const wallAt = (state: SimState, tx: number, ty: number): boolean =>
   state.world?.solidAt(tx, ty) === WALL;
-
-/** The first tile of rock on the way from `a` to `b`, px. A drop or water is not in its way. */
-export function rockBetween(state: SimState, a: Vec, b: Vec): { x: number; y: number } | null {
-  const n = Math.ceil(dist(a, b) / 2);
-  for (let i = 1; i < n; i++) {
-    const x = Math.floor((a.x + ((b.x - a.x) * i) / n) / TILE);
-    const y = Math.floor((a.y + ((b.y - a.y) * i) / n) / TILE);
-    if (wallAt(state, x, y)) return { x, y };
-  }
-  return null;
-}
 
 /** The corner of rock a line from `a` to `b` is caught on: the one nearest the line that `a` can see. */
 function cornerFor(state: SimState, a: Vec, b: Vec, t: { x: number; y: number }): Vec | null {

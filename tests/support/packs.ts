@@ -8,6 +8,7 @@ import { PACK as CROWN_PACK } from '../../src/content/regions/crown/pack';
 import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
 import { PACK as UNDERCROFT_PACK } from '../../src/content/regions/undercroft/pack';
+import { bringUnder } from '../../src/platform/under';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
 
 /**
@@ -42,5 +43,6 @@ export const PACKS: readonly RegionPack[] = [
 
 /** Registers every pack, as a game with every region loaded would have them. */
 export function registerBootPacks(): void {
+  bringUnder();
   for (const p of PACKS) registerPack(p);
 }

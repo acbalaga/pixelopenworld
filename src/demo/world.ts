@@ -265,7 +265,8 @@ import {
 } from '../render/desertRooms';
 import { crownFrame, drawCrownBoss } from '../render/crownRooms';
 import { CROWN_JUMP, UNDERCROFT } from '../content/world/undercroftStairs';
-import { drawUndercroft, isUnder, jarLight } from '../render/undercroftView';
+import { PIECE_LINES } from '../content/strings/itemsUndercroft';
+import { drawHeed, isUnder, jarLight, underView } from '../render/under/hook';
 import { CrownView, falling } from '../render/crownView';
 import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
@@ -292,13 +293,12 @@ import { currentWeather } from '../sim/time';
 import { entityFlooded, nextTurns } from '../sim/tide';
 import { isSwimming } from '../sim/swim';
 import { inPieces } from '../sim/bossFires';
-import { handLight, inUndercroft } from '../sim/undercroft';
+import { handLight } from '../sim/undercroft';
 import { thawedAt } from '../sim/slide';
 import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
 import { MIRE_STRINGS } from '../content/strings/mire';
-import { UNDERCROFT_STRINGS } from '../content/strings/undercroft';
 import { CROWN_STRINGS } from '../content/strings/crown';
 import { DESERT_STRINGS } from '../content/strings/desert';
 import { FROST_STRINGS } from '../content/strings/frost';
@@ -1624,6 +1624,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       const own = desertFixture(state, id, now);
       if (own && own.sprite !== def.sprite) frame = 'base';
       frame = crownFrame(state, id, frame);
+      frame = underView()?.frame(state, id, frame) ?? frame;
       renderer.drawSprite(
         layer,
         spriteFrame(own?.sprite ?? def.sprite, frame),
@@ -2637,7 +2638,6 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   };
   const mireLine = (text: string): void => notices.toast(text, 'mire');
   const frostLine = (text: string): void => notices.toast(text, 'frost');
-  let lampSaid = false;
   // Whoever came off the edge of the Crown is told so where they come down (POW-M9-09).
   let jumped = crossedInto === UNDERCROFT;
   const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
@@ -3005,6 +3005,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           {
             const ids = identitiesOf(state.seed);
             for (const e of state.events.list) {
+              const under = underView()?.says(state, e, who);
+              if (under) frostLine(under);
+              if (e.type === 'under' && (e.step === 'north' || e.step === 'coat') && e.who === who)
+                frostLine(PIECE_LINES[e.step]);
               if (e.type === 'travelerInspect') travelerCard.open(profileOf(state, e.slot), state);
               else if (e.type === 'mailOpened') mailSheet.open();
               else if (e.type === 'sleepStarted' && e.who === who) openSleepCard();
@@ -3190,31 +3194,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 const def = FIXTURES[state.entities.comps.fixture[e.id]?.kind ?? ''];
                 const said = def?.callsBack ? CROWN_STRINGS.yours : CROWN_STRINGS.orders[e.at];
                 if (said && def?.sprite?.startsWith('prop.eg_board')) frostLine(said);
-                else if (def?.sprite === 'prop.uc_ripple') frostLine(UNDERCROFT_STRINGS.crumbs);
               } else if (e.type === 'evening' && e.who === who)
                 frostLine(CROWN_STRINGS.evening[e.part] ?? '');
               else if (e.type === 'channel') {
                 const said = (
-                  {
-                    ...CROWN_STRINGS.channel,
-                    'boss.lanternjaw': UNDERCROFT_STRINGS.lanternjaw,
-                  } as Record<string, Record<string, string> | undefined>
+                  CROWN_STRINGS.channel as Record<string, Record<string, string> | undefined>
                 )[e.boss]?.[e.step];
                 if (said) frostLine(said);
               } else if (e.type === 'drill') frostLine(CROWN_STRINGS.drill[e.step]);
               else if (e.type === 'relieve' && e.who === who)
                 frostLine(CROWN_STRINGS.relieve[e.step]);
-              // The Undercroft (POW-M9-09): lamps, the rope, and what is under the floor.
-              else if (e.type === 'under' && e.who === who)
-                frostLine(UNDERCROFT_STRINGS.under[e.step]);
-              else if (e.type === 'switchChanged' && e.on && inUndercroft(state)) {
-                const kind = state.entities.comps.fixture[e.id]?.kind ?? '';
-                // The first lamp of a sitting says what lamps do. After that they only light.
-                if (FIXTURES[kind]?.ring && !lampSaid) {
-                  lampSaid = true;
-                  frostLine(UNDERCROFT_STRINGS.lamp);
-                }
-              } else if (e.type === 'ironDoor' && e.who === who) frostLine(CROWN_STRINGS.ironDoor);
+              else if (e.type === 'ironDoor' && e.who === who) frostLine(CROWN_STRINGS.ironDoor);
               else if (e.type === 'offering' && e.who === who)
                 frostLine(
                   e.missing.length > 0
@@ -3867,9 +3857,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           if (jumped) {
             jumped = false;
             if (Math.hypot(pxX / 16 - CROWN_JUMP.down.x, pxY / 16 - CROWN_JUMP.down.y) < 4)
-              frostLine(UNDERCROFT_STRINGS.jump);
+              frostLine(CROWN_STRINGS.jump);
           }
-          drawUndercroft(fxPen, state, { x: pxX, y: pxY - 8 }, now);
+          underView()?.draw(fxPen, state, { x: pxX, y: pxY - 8 }, now);
           // In a closed room, whatever lies past its walls (the sea over the Rootway, rock) is not
           // drawn: four bands of black cover the rest of the view.
           if (!room.outdoors) {
@@ -4211,12 +4201,16 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         if (!dark && state.rail && state.rail.rider === null)
           drawCart(Math.round(state.rail.at.x / 256), Math.round(state.rail.at.y / 256));
         if (dark && !tunnel) {
-          drawDarkness(fxPen, view, { x: pxX, y: pxY - 10 }, DARK);
+          const here = { x: pxX, y: pxY - 10 };
+          const deaf = underView()?.dark(fxPen, state, view, here, settings.get().longSounds);
+          if (!deaf) drawDarkness(fxPen, view, here, DARK);
           const exits = knowsExits(pathMods(state, who));
           for (const f of drawnRoom ? fixturesIn(room) : [])
             if (FIXTURES[f.kind]?.glows) drawSpark(fxPen, f, now);
             else if (exits && FIXTURES[f.kind]?.type === 'portal') drawExit(fxPen, f, now);
         }
+        underView()?.over(fxPen, state, now, settings.get().oddHint);
+        drawHeed(fxPen, state, { x: pxX, y: pxY - 10 }, now);
         drawTelegraphs(renderer, state, dark ? Layer.Overhead : Layer.Detail);
         drawWarnings(renderer, state, dark ? Layer.Overhead : Layer.Detail);
         drawCommitMarks(renderer, state);

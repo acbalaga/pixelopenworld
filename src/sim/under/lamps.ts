@@ -14,13 +14,13 @@ import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { px, SUBPX, type Vec } from '../kernel/fixed';
 import { hasStatus } from '../mods';
-import { ropeSystem } from '../rope';
 import type { SimState } from '../state';
 import { feetTile } from '../tide';
 import { brightSpots, inUndercroft, tileOf } from '../undercroft';
-import { setGate } from './desertRooms';
-import { leaving } from './dungeon';
-import { shiftBlock } from './fixtures';
+import { setGate } from '../systems/desertRooms';
+import { leaving } from '../systems/dungeon';
+import { shiftBlock } from '../systems/fixtures';
+import { ropeSystem } from './rope';
 
 const TILE = 16;
 
@@ -161,7 +161,7 @@ function minds(state: SimState): void {
 }
 
 /** Runs after the fixtures and the movers, before the bosses. */
-export function undercroftSystem(state: SimState): void {
+export function lampSystem(state: SimState): void {
   if (!inUndercroft(state)) return;
   for (const who of query(state.entities, 'avatar', 'pos')) {
     lantern(state, who);

@@ -43,6 +43,30 @@ function attackSfx(attack: string): string | null {
   return def.shape.kind === 'circle' ? 'sfx.slam' : 'sfx.creature_growl';
 }
 
+/** What the Undercroft's own happenings sound like, where it isn't the plain chime. */
+const UNDER_SFX: Readonly<Record<string, string>> = {
+  snuffed: 'sfx.error',
+  slipped: 'sfx.error',
+  hauled: 'sfx.slam',
+  stirs: 'sfx.slam',
+  caught: 'sfx.slam',
+  swung: 'sfx.sail',
+  flung: 'sfx.slam',
+  stone: 'sfx.rail_tick',
+  stonesBack: 'sfx.rail_brake',
+  panLess: 'sfx.rail_tick',
+  panMore: 'sfx.rail_tick',
+  draft: 'sfx.sail',
+  through: 'sfx.slam',
+  wrongDoor: 'sfx.ui_tap',
+  onlyDoor: 'sfx.ui_tap',
+  wickStays: 'sfx.error',
+  wickTurn: 'sfx.error',
+  wickOut: 'sfx.ui_tap',
+  awake: 'sfx.error',
+  north: 'sfx.rail_lever',
+};
+
 /** Which sound effect an event makes, or null for silence. Ids are in content/audio/sfx. */
 export function sfxFor(
   e: SimEvent,
@@ -198,13 +222,7 @@ export function sfxFor(
     // The Undercroft's (POW-M9-09).
     case 'under':
       if (e.who !== playerId) return null;
-      return e.step === 'snuffed' || e.step === 'slipped'
-        ? 'sfx.error'
-        : e.step === 'hauled' || e.step === 'stirs' || e.step === 'caught'
-          ? 'sfx.slam'
-          : e.step === 'swung'
-            ? 'sfx.sail'
-            : 'sfx.chime';
+      return UNDER_SFX[e.step] ?? 'sfx.chime';
     case 'doused':
       return 'sfx.splash';
     case 'nightWatch':

@@ -25,6 +25,7 @@ import { entityFlooded } from '../tide';
 import { ripplePct } from '../mireWater';
 import { glassPct } from '../desert';
 import { keptOff, ringAt } from '../undercroft';
+import { deepNotice } from '../under/hook';
 import { UNDERCROFT as UC } from '../../content/balance/undercroft';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
@@ -70,7 +71,8 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     const quiet = Math.max(0, 100 + modPct(statusMods(state, id), 'noticedPct'));
     const reach = Math.floor(
       (range *
-        ((ripplePct(state, id, by) * glassPct(state, id)) / 100) *
+        ((ripplePct(state, id, by) * glassPct(state, id) * deepNotice(state, own, by, id)) /
+          10000) *
         quiet *
         (hidden ? TB.hide.noticePct : 100)) /
         1000000,
@@ -466,7 +468,8 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
     !!tf &&
     tf.state !== 'dead' &&
     tdist <= def.lose &&
-    !keptOff(state, ai.creature, tpos);
+    !keptOff(state, ai.creature, tpos) &&
+    deepNotice(state, ai.creature, id, ai.target as EntityId) > 0;
   // A lamp is lit on a thing of the dark: it goes, before anything else (POW-M9-09).
   if (keptOff(state, ai.creature, me)) {
     const lamp = ringAt(state, me)!;

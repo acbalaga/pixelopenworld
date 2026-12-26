@@ -79,6 +79,7 @@ export function litFor(
   const p = getComp(state.entities, who, 'pos');
   const room = p ? roomAtPx(rooms, p.x, p.y) : null;
   if (!room?.dark) return true;
+  if (room.deaf) return false;
   if (carriesFlame(state, who)) return true;
   // Any lantern in the off hand, the guarded one too (POW-M8-08 part B1).
   const off = getComp(state.entities, who, 'inventory')?.equipment.off?.item;

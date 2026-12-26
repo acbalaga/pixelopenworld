@@ -24,7 +24,15 @@ const SOURCES: PackSources = {
   frostspine: () => import('../../content/regions/frostspine/pack'),
   glass_desert: () => import('../../content/regions/glass_desert/pack'),
   crown: () => import('../../content/regions/crown/pack'),
-  undercroft: () => import('../../content/regions/undercroft/pack'),
+  // Its rooms' rules, bosses and view are only for down there, so they come with it (POW-M9-09).
+  undercroft: async () => {
+    const [pack, code] = await Promise.all([
+      import('../../content/regions/undercroft/pack'),
+      import('../under'),
+    ]);
+    code.bringUnder();
+    return pack;
+  },
   ...(__SLICE_PACK__ ? { slice: () => import('../../content/regions/slice/pack') } : {}),
 };
 

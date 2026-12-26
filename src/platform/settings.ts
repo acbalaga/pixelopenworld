@@ -59,6 +59,9 @@ export interface Settings {
   tacticsAssist: boolean;
   /** Gentle cold (POW-M9-04): Frostspine's cold fills half as fast. Off by default. */
   gentleCold: boolean;
+  /** The Undercroft (POW-M9-09): what a sound shows is shown for longer, and the odd door gives itself away. */
+  longSounds: boolean;
+  oddHint: boolean;
 }
 
 /** Keep marks the store holds. Past this the oldest goes. */
@@ -118,6 +121,8 @@ export class SettingsStore {
       menuViews: {},
       tacticsAssist: false,
       gentleCold: false,
+      longSounds: false,
+      oddHint: false,
     };
   }
 
@@ -153,6 +158,8 @@ export class SettingsStore {
       next.prefetchRegions === this.value.prefetchRegions &&
       next.tacticsAssist === this.value.tacticsAssist &&
       next.gentleCold === this.value.gentleCold &&
+      next.longSounds === this.value.longSounds &&
+      next.oddHint === this.value.oddHint &&
       next.pinnedRegions.length === this.value.pinnedRegions.length &&
       next.pinnedRegions.every((x, i) => x === this.value.pinnedRegions[i]) &&
       next.quickPick === this.value.quickPick &&

@@ -526,6 +526,8 @@ export const UI_STRINGS = {
     showNames: 'Show names over people',
     tacticsAssist: 'Tactics Assist: your Tactics fight when you are not touching the controls',
     gentleCold: 'Gentle weather: cold and heat wear you down half as fast',
+    longSounds: 'Longer sounds: in the Listening Dark, what a sound shows stays in view for longer',
+    oddHint: 'Odd one out: in the Long Straight, the door with something changed about it glints',
     prefetchRegions: 'Download the region for offline play',
     pinRegion: 'Keep this region for offline play',
     scheme: 'Controls',
@@ -1107,6 +1109,9 @@ export const UI_STRINGS = {
       },
     },
     price: '{n} coin',
+    /** With the Honest Pan along (POW-M9-09): the best a haggle could do for either side. */
+    panSell: 'The pan says {n} coin, at the most.',
+    panBuy: 'The pan says they would let it go for {n}.',
     nothingToSell: 'Nothing here to sell.',
     close: 'Close shop',
     bought: 'Bought {qty} {item} for {n} coin.',

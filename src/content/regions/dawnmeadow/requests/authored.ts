@@ -1,5 +1,6 @@
 import { REQUEST_BALANCE as RB } from '../../../balance/requests';
 import { UNDERMILL_BUILT } from '../../../world/dungeons/undermill';
+import { BELOW_REQUESTS } from './lamplighter';
 import { THREAD_STAGES } from './threads';
 import type { Cond } from '../../../dialogue/types';
 import { requestDefs, requestStrings, type AuthoredRequest } from '../../../requests/authored';
@@ -654,4 +655,4 @@ export const authoredDefs = (): Record<string, RequestDef> => requestDefs(EVERY,
 export const authoredStrings = (): Record<string, string> => requestStrings(EVERY);
 
 /** Every authored request the builders and the dialogue read: the single ones, then Thread stages. */
-export const EVERY: readonly AuthoredRequest[] = [...AUTHORED, ...THREAD_STAGES];
+export const EVERY: readonly AuthoredRequest[] = [...AUTHORED, ...THREAD_STAGES, ...BELOW_REQUESTS];

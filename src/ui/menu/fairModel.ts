@@ -181,17 +181,20 @@ export function songsView(state: SimState, who: number): SongsView {
   const show = has || Object.keys(plays).length > 0;
   if (!show) return { show, playing: false, rows: [] };
   const P = S.perform;
-  const rows = SONGS.map((sg): SongRow => {
-    const T = S.songs[sg.id];
-    return {
-      id: sg.id,
-      name: T?.name ?? sg.id,
-      desc: `${T?.desc ?? ''} ${P.effects[sg.effect] ?? ''}`.trim(),
-      need: `${fill(P.need, { instrument: P.instruments[sg.instrument] ?? sg.instrument })}. ${fill(P.points, { n: sg.points })}.`,
-      played: fill(P.known, { n: plays[sg.id] ?? 0 }),
-      why: whyNotPlay(state, who, sg),
-    };
-  });
+  const flags = getComp(state.entities, who, 'journal')?.flags ?? [];
+  const rows = SONGS.filter((sg) => !sg.needsFlag || flags.includes(sg.needsFlag)).map(
+    (sg): SongRow => {
+      const T = S.songs[sg.id];
+      return {
+        id: sg.id,
+        name: T?.name ?? sg.id,
+        desc: `${T?.desc ?? ''} ${P.effects[sg.effect] ?? ''}`.trim(),
+        need: `${fill(P.need, { instrument: P.instruments[sg.instrument] ?? sg.instrument })}. ${fill(P.points, { n: sg.points })}.`,
+        played: fill(P.known, { n: plays[sg.id] ?? 0 }),
+        why: whyNotPlay(state, who, sg),
+      };
+    },
+  );
   return { show, playing: state.stage?.who === who, rows };
 }
 

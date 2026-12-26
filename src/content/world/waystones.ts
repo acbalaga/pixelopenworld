@@ -106,6 +106,11 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'old_diggings', x: 303, y: 71 },
     { id: 'underlake', x: 230, y: 168 },
     { id: 'halfway_street', x: 271, y: 149 },
+    { id: 'lodestone_halls', x: 70, y: 264 },
+    { id: 'listening_dark', x: 111, y: 263 },
+    { id: 'weighing_rooms', x: 262, y: 264 },
+    { id: 'long_straight', x: 367, y: 231 },
+    { id: 'the_bottom', x: 72, y: 360 },
   ],
 };
 

@@ -386,6 +386,7 @@ export function defineDungeon(spec: DungeonSpec) {
         y1: o.y + s.h,
         ...(s.extra?.dark ? { dark: true as const } : {}),
         ...(s.extra?.hot ? { hot: true as const } : {}),
+        ...(s.extra?.deaf ? { deaf: true as const } : {}),
         ...(s.extra?.chill ? { chill: s.extra.chill } : {}),
         ...(s.extra?.sun ? { sun: s.extra.sun } : {}),
         ...(s.extra?.asleep ? { asleep: true as const } : {}),

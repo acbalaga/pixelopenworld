@@ -3,14 +3,15 @@
  * Taproot is under the ground, and the light a jar or a lantern throws round whoever carries it. All of it
  * is read from the sim's state, so none of it is saved.
  */
-import { findBoss } from '../content/registry';
-import { FIXTURES } from '../content/world/fixtures';
-import { getComp, type EntityId } from '../sim/kernel/entities';
-import { SUBPX, type Vec } from '../sim/kernel/fixed';
-import type { SimState } from '../sim/state';
-import { inUndercroft } from '../sim/undercroft';
-import type { FxPen } from './dungeonFx';
-import { Layer } from './renderer';
+import { findBoss } from '../../content/registry';
+import { FIXTURES } from '../../content/world/fixtures';
+import { getComp } from '../../sim/kernel/entities';
+import { SUBPX, type Vec } from '../../sim/kernel/fixed';
+import type { SimState } from '../../sim/state';
+import { inUndercroft } from '../../sim/undercroft';
+import type { FxPen } from '../dungeonFx';
+import { drawDeep } from './deep';
+import { Layer } from '../renderer';
 
 const TILE = 16;
 const ROPE = '#d9b382';
@@ -32,19 +33,10 @@ function drawRope(pen: FxPen, pts: readonly Vec[]): void {
   }
 }
 
-/** Where the light in a jar is now: the fish go round whoever carries it, and never quite the same way. */
-export const jarLight = (now: number): { x: number; y: number } => ({
-  x: Math.round(Math.sin(now / 900) * 12 + Math.sin(now / 370) * 3),
-  y: Math.round(Math.cos(now / 900) * 7),
-});
-
-/** True while a boss is under the floor and not to be drawn. */
-export const isUnder = (state: SimState, id: EntityId): boolean =>
-  getComp(state.entities, id, 'boss')?.under !== undefined;
-
 /** Over the floor and under everybody on it. `at` is the hand of whoever is playing, px. */
 export function drawUndercroft(pen: FxPen, state: SimState, at: Vec, now: number): void {
   if (!inUndercroft(state)) return;
+  drawDeep(pen, state, at, now);
   for (const t of state.tied ?? []) drawRope(pen, t);
   if (state.rope) drawRope(pen, [...state.rope.pts, { x: at.x, y: at.y }]);
   let dark = false;

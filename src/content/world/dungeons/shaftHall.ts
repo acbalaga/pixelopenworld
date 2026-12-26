@@ -7,11 +7,12 @@ import type { StampV2 } from '../../../sim/world/stamp';
 import type { FixtureDef } from '../fixtures';
 import { SHAFT, SHAFT_STAIR } from '../undercroftStairs';
 import { drawRoom } from './draw';
-import { gate, reading } from './parts';
+import { gate } from './parts';
 import { cageAt, fill, liftFlag } from './undercroftParts';
 
-/** How many of the ten depths can be reached. The other lifts are there, and go no further yet. */
-export const DEPTHS_OPEN = 5;
+/** How many depths there are, and lifts to them. */
+export const DEPTHS_OPEN = 10;
+const TEN = Array.from({ length: DEPTHS_OPEN }, (_, i) => i + 1);
 
 const MAP = fill([
   '######################',
@@ -25,7 +26,7 @@ const MAP = fill([
   '##.###############..##',
   '##.###############..##',
   '##.#6##7##8##9##0#..##',
-  '##.#n##n##n##n##n#..##',
+  '##.#f##h##i##j##k#..##',
   '##..................##',
   '##..................##',
   '##...O....S...O.....##',
@@ -34,26 +35,22 @@ const MAP = fill([
   '######################',
 ]);
 
-const NO_FURTHER = 'fixture.uc_cage_stuck';
-
 /** The hall as a stamp. The working cages are the depths' own fixtures, placed by their dungeons. */
 export const SHAFT_STAMP: StampV2 = drawRoom('uc_shaft_hall', MAP, {
   theme: 'uc1',
   keys: {
     ...Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((c) => [c, '*'])),
-    ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((c, i) => [c, `fixture.uc_cage_${i + 1}`])),
-    n: NO_FURTHER,
+    ...Object.fromEntries([...'abcdefhijk'].map((c, i) => [c, `fixture.uc_cage_${i + 1}`])),
     S: 'fixture.cross_uc_shaft_undercroft',
   },
   doors: [],
-  taken: [1, 2, 3, 4, 5].map((n) => ({ x: cageAt(n).x - SHAFT.x, y: cageAt(n).y - SHAFT.y })),
+  taken: TEN.map((n) => ({ x: cageAt(n).x - SHAFT.x, y: cageAt(n).y - SHAFT.y })),
 });
 
 export const SHAFT_FIXTURES: readonly FixtureDef[] = [
-  ...[1, 2, 3, 4, 5].map((n) =>
+  ...TEN.map((n) =>
     gate(`uc_cage_${n}`, undefined, { sprite: 'prop.uc_cage_door', flagGate: liftFlag(n) }),
   ),
-  { ...reading('uc_cage_stuck', 'board'), sprite: 'prop.uc_cage_stuck', size: 16 },
   {
     kind: 'fixture.cross_uc_shaft_undercroft',
     type: 'portal',

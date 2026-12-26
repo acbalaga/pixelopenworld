@@ -420,7 +420,7 @@ export class DungeonBot {
     throw new Error(`${this.at()}: no boss came`);
   }
 
-  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `at 3,4 n`, `until kind`, `till 3,4`, `boss`. */
+  /** Plays a script: `go r2`, `shut B`, `use kind`, `push kind e 2`, `wait 60`, `step 3,4`, `learn athletics 15`, `ride kind 3,4`, `cross 3,4`, `lull kind`, `odd c1 gate`, `wear body item.x`, `at 3,4 n`, `until kind`, `till 3,4`, `boss`. */
   play(script: readonly string[]): this {
     for (const line of script) {
       const [verb, a, b, c] = line.split(' ');
@@ -482,6 +482,18 @@ export class DungeonBot {
           if (Math.abs(at.x - was.x) + Math.abs(at.y - was.y) > 3) break;
           was = at;
         }
+      } else if (verb === 'odd') {
+        // The one door of a stretch that is not like the others, as many times as it takes (POW-M9-09).
+        for (let i = 0; i < 12 && this.s.deep?.halls[a!]; i++) {
+          if (this.isOpen(b!)) break;
+          this.use(`${this.d.spec.prefix}_${a}_door_${this.s.deep.halls[a!]!.odd + 1}`);
+          this.wait(3);
+        }
+        if (!this.isOpen(b!)) throw new Error(`${this.at()}: ${b} never opened`);
+      } else if (verb === 'wear') {
+        // `wear body item.x`: put on, so a room that minds what somebody has on can mind it.
+        const eq = getComp(this.s.entities, this.me, 'inventory')!.equipment;
+        (eq as Record<string, unknown>)[a!] = b === undefined ? null : { item: b, qty: 1 };
       } else if (verb === 'lull') {
         // Until a gust has just blown itself out.
         for (let i = 0; i < 400 && !this.isOpen(a!); i++) this.tick();

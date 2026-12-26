@@ -2,19 +2,24 @@ import { UNDERCROFT_BUILT, UNDERCROFT_STONES } from '../../dungeons/undercroft';
 import { fragmentMarker } from '../../../pois/fragments';
 import { CELLARS } from '../../dungeons/cellars';
 import { HALFWAY } from '../../dungeons/halfwayHouses';
+import { LISTENING_DARK } from '../../dungeons/listeningDark';
+import { LODESTONE_HALLS } from '../../dungeons/lodestoneHalls';
+import { LONG_STRAIGHT } from '../../dungeons/longStraight';
 import { DIGGINGS } from '../../dungeons/oldDiggings';
 import { TAPROOTS } from '../../dungeons/taproots';
+import { THE_BOTTOM } from '../../dungeons/theBottom';
 import { UNDERLAKE } from '../../dungeons/underlake';
+import { WEIGHING_ROOMS } from '../../dungeons/weighingRooms';
 import { SHAFT, UNDERCROFT } from '../../undercroftStairs';
 import { WAYSTONES } from '../../waystones';
 import type { Placement, RegionSpec } from '../types';
 
 /**
- * The Undercroft (POW-M9-09, regions/09-the-undercroft). Rock from edge to edge, and five depths of rooms cut
+ * The Undercroft (POW-M9-09, regions/09-the-undercroft). Rock from edge to edge, and ten depths of rooms cut
  * in it, side by side: there is no open ground here, so there are no roads, no landmarks and no creatures but
  * the ones the rooms place.
  */
-const CHUNKS = { w: 12, h: 6 } as const;
+const CHUNKS = { w: 12, h: 12 } as const;
 const rows = (c: string): string[] =>
   Array.from({ length: CHUNKS.h * 4 }, () => c.repeat(CHUNKS.w * 4));
 
@@ -30,6 +35,16 @@ export const UNDERCROFT_SECRETS: readonly { id: string; skill?: string }[] = [
   { id: 'uc_shelf', skill: 'skill.fishing' },
   // The Halfway Houses: every window in the last street.
   { id: 'uc_street' },
+  // The Lodestone Halls: what the seam is held together with.
+  { id: 'uc_filings', skill: 'skill.mining' },
+  // The Listening Dark: a quiet place, for whoever can hold a note in it.
+  { id: 'uc_shell', skill: 'skill.performance' },
+  // The Weighing Rooms: a counter with a false side.
+  { id: 'uc_scales', skill: 'skill.bartering' },
+  // The Long Straight: the one corner nobody looks in.
+  { id: 'uc_lodge', skill: 'skill.stealth' },
+  // The Bottom: somewhere soft.
+  { id: 'uc_pillow', skill: 'skill.survival' },
 ];
 
 const placements: Placement[] = [
@@ -41,6 +56,11 @@ const placements: Placement[] = [
   { kind: fragmentMarker('uc_f3'), ...DIGGINGS.regionTile('o4', { x: 9, y: 6 }) },
   { kind: fragmentMarker('uc_f4'), ...UNDERLAKE.regionTile('l3', { x: 3, y: 5 }) },
   { kind: fragmentMarker('uc_f5'), ...HALFWAY.regionTile('h13', { x: 6, y: 5 }) },
+  { kind: fragmentMarker('uc_f6'), ...LODESTONE_HALLS.regionTile('m3', { x: 10, y: 6 }) },
+  { kind: fragmentMarker('uc_f7'), ...LISTENING_DARK.regionTile('e3', { x: 4, y: 7 }) },
+  { kind: fragmentMarker('uc_f8'), ...WEIGHING_ROOMS.regionTile('w4', { x: 9, y: 5 }) },
+  { kind: fragmentMarker('uc_f9'), ...LONG_STRAIGHT.regionTile('c3', { x: 17, y: 6 }) },
+  { kind: fragmentMarker('uc_f10'), ...THE_BOTTOM.regionTile('z4', { x: 17, y: 4 }) },
 ];
 
 /** The Waystones' tiles, from the rooms that stand them (waystones.ts holds the same tiles). */

@@ -130,7 +130,9 @@ export interface ItemDef {
     /** Calls the nearest of the Crown's stones. Never used up (POW-M9-08). */
     | 'caller'
     /** The Long Rope: up a ledge, or a small thing to your feet. Never used up (POW-M9-09). */
-    | 'line';
+    | 'line'
+    /** The Listener's Bell: shows everything alive nearby for a moment. Never used up. */
+    | 'heed';
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
   bomb?: 'fire' | 'smoke' | 'frost' | 'flash' | 'sand' | 'glass' | 'storm' | 'quiet';
   /**

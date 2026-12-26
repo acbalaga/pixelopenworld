@@ -35,7 +35,7 @@ export interface StallGood {
 }
 
 export type Instrument = 'flute' | 'lute' | 'drum';
-export type SongEffect = 'tip' | 'party' | 'calm' | 'secret';
+export type SongEffect = 'tip' | 'party' | 'calm' | 'secret' | 'sleep';
 
 /** A song: its instrument, tier, what it does and the beats the rhythm input follows. */
 export interface SongDef {
@@ -45,6 +45,8 @@ export interface SongDef {
   effect: SongEffect;
   /** Performance points needed to play it. */
   points: number;
+  /** Known only once this journal flag is set (the Sleeper's Tune, POW-M9-09). */
+  needsFlag?: string;
   /** Gaps between beats, in beats of `PERFORM.beatTicks` (1 or 2), one per beat after the first. */
   gaps: readonly number[];
   /** A secret song: the flag it sets when played within `radius` tiles of the spot. */
