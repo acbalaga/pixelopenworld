@@ -75,7 +75,7 @@ const LIST: CreatureDef[] = [
       drop('item.essence_tide_old', 60),
       coin(100, 140, 200),
     ],
-    voice: 'splash',
+    voice: 'squelch',
   }),
 ];
 

@@ -49,8 +49,8 @@ const M = roomMaps({
     '###~~~~~r~~~~~####',
     '###~~~~~.~~~~~####',
     '####~~~~.~~~~#####',
-    '#C..n..1..####',
-    '######..X...######',
+    '#C.......1####',
+    '######..X.n.######',
     '##################',
   ]),
   // The narrows.
@@ -63,9 +63,9 @@ const M = roomMaps({
     '####...~~~~~t~~~~~~~~~####',
     '#####~~~~~~~.~~~~~~~~~####',
     '####~~~~~~~~.~~~~~~~~~####',
-    '###~~~~~~~....2.~~~~3l.###',
+    '###~~~~~~~....2.~~~~3..###',
     '###.4~~~~~......u.....B###',
-    '###p.v.....4.3~~~~~~..####',
+    '###p.v.....4.3~~~~~~.l####',
     '####~~~~~~~~~~~~~~~~~~####',
     '##########################',
   ]),
@@ -111,7 +111,7 @@ const M = roomMaps({
     '###.wwwwwwwwwwwwwwwwww.###',
     '###..wwwwwwwwwwwwwwww..###',
     '####..wwwwwwwwwwwwww..####',
-    '######....n.q..3....######',
+    '######....n..q.3....######',
     '############D#############',
     '##########################',
   ]),
@@ -157,8 +157,19 @@ const SPECS: readonly RoomSpec[] = [
     'l1',
     0,
     0,
-    { '1': k('crumbs_1a'), '2': k('crumbs_1b'), r: k('stones_1a'), t: k('stones_1b'), n: k('board_first') },
-    { objects: [{ x: 5, y: 6, kind: k('shoal_1') }, { x: 11, y: 5, kind: k('dial_1') }] },
+    {
+      '1': k('crumbs_1a'),
+      '2': k('crumbs_1b'),
+      r: k('stones_1a'),
+      t: k('stones_1b'),
+      n: k('board_first'),
+    },
+    {
+      objects: [
+        { x: 5, y: 6, kind: k('shoal_1') },
+        { x: 11, y: 5, kind: k('dial_1') },
+      ],
+    },
   ),
   room(
     'l2',
@@ -175,16 +186,27 @@ const SPECS: readonly RoomSpec[] = [
       v: k('stones_2d'),
       p: k('chest_nook'),
     },
-    { objects: [{ x: 18, y: 5, kind: k('shoal_2') }, { x: 17, y: 2, kind: k('dial_2') }] },
+    {
+      objects: [
+        { x: 18, y: 5, kind: k('shoal_2') },
+        { x: 17, y: 2, kind: k('dial_2') },
+      ],
+    },
   ),
-  room('l3', 0, 1, { m: 'fixture.uc_secret_shelf', q: 'fixture.rest_point' }, {
-    objects: [
-      { ...left(M.at('l3', 'm')), kind: 'fixture.uc_secret_shelf_vigil' },
-      { x: 9, y: 2, kind: 'node.fishing_underlake' },
-      { x: 12, y: 4, kind: 'node.fishing_underlake' },
-      { x: 10, y: 6, kind: 'node.fishing_underlake' },
-    ],
-  }),
+  room(
+    'l3',
+    0,
+    1,
+    { m: 'fixture.uc_secret_shelf', q: 'fixture.rest_point' },
+    {
+      objects: [
+        { ...left(M.at('l3', 'm')), kind: 'fixture.uc_secret_shelf_vigil' },
+        { x: 9, y: 2, kind: 'node.fishing_underlake' },
+        { x: 12, y: 4, kind: 'node.fishing_underlake' },
+        { x: 10, y: 6, kind: 'node.fishing_underlake' },
+      ],
+    },
+  ),
   room('l4', 2, 0, {}),
   room('l5', 2, 1, {
     '1': k('post_1'),

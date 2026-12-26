@@ -42,14 +42,16 @@ const many = (
       }),
     ),
   );
-const one = (id: string, w: number, h: number, paint: Paint): SpriteDef => many(id, w, h, { base: paint });
+const one = (id: string, w: number, h: number, paint: Paint): SpriteDef =>
+  many(id, w, h, { base: paint });
 const two = (
   id: string,
   w: number,
   h: number,
   paint: (im: Img, on: boolean) => void,
   names: readonly [string, string] = ['up', 'down'],
-): SpriteDef => many(id, w, h, { [names[0]]: (im) => paint(im, false), [names[1]]: (im) => paint(im, true) });
+): SpriteDef =>
+  many(id, w, h, { [names[0]]: (im) => paint(im, false), [names[1]]: (im) => paint(im, true) });
 const DOOR = ['closed', 'open'] as const;
 
 const seg = (im: Img, x0: number, y0: number, x1: number, y1: number, c: number): void => {
@@ -143,6 +145,54 @@ const drum = (im: Img, x: number, y: number, w: number, h: number): void => {
   im.rect(x, y + h - 1, x + w - 1, y + h - 1, ROPE[0]);
 };
 
+const cageDoor = (im: Img, open: boolean): void => {
+  im.rect(1, 1, 18, 3, METAL[1]);
+  im.rect(1, 1, 18, 1, METAL[3]);
+  im.rect(1, 3, 2, 24, METAL[1]);
+  im.rect(17, 3, 18, 24, METAL[0]);
+  const bars = open ? [3, 4, 5, 14, 15, 16] : [4, 6, 8, 10, 12, 14];
+  if (open) im.rect(6, 4, 13, 24, DARK);
+  for (const x of bars) im.rect(x, 4, x, 24, x < 9 ? METAL[2] : METAL[1]);
+  if (!open) for (const y of [9, 17]) im.rect(3, y, 16, y, METAL[3]);
+};
+/** A post with an arm out over the drop, and an iron hook on the end of it. */
+const hookPost = (im: Img): void => {
+  post(im, 10, 3, 26, WOOD);
+  im.rect(3, 3, 18, 5, WOOD[2]);
+  im.rect(3, 3, 18, 3, WOOD[3]);
+  seg(im, 11, 10, 15, 6, WOOD[1]);
+  im.rect(17, 6, 17, 9, METAL[3]);
+  ring(im, 17, 12, 3, 1, METAL);
+  im.rect(18, 9, 20, 11, STONE[0]);
+};
+const rootWeave = (seed: number): Img => {
+  const im = new Img(16, 16);
+  const r = rng(seed);
+  for (let i = 0; i < 5; i++) {
+    let y = 1 + i * 3 + r();
+    for (let x = 0; x < 16; x++) {
+      y += (r() - 0.5) * 0.9;
+      const at = Math.max(0, Math.min(14, Math.round(y)));
+      im.set(x, at, ROOT[i % 2 ? 3 : 2]);
+      im.set(x, at + 1, ROOT[i % 2 ? 1 : 0]);
+    }
+  }
+  for (const x of [3, 11]) seg(im, x, 0, x + 1, 15, ROOT[1]);
+  im.set(6, 4, LEAF[2]);
+  im.set(12, 10, LEAF[3]);
+  return im;
+};
+/** The top of a stone with an inch of water over it. */
+const sunk = (cx: number, cy: number, rx: number, ry: number): Img => {
+  const im = new Img(16, 16);
+  shadedEllipse(im, cx, cy, rx + 1, ry + 1, [WATER[1], WATER[2], WATER[3], WATER[3]]);
+  shadedEllipse(im, cx, cy, rx, ry, STONE);
+  im.rect(6, 6, 8, 6, PALE);
+  im.set(10, 9, LEAF[1]);
+  im.set(5, 10, LEAF[2]);
+  return im;
+};
+
 export const undercroftSprites = (): SpriteDef[] => [
   // ---- What stands in the lands above
   many('stair_down', 24, 22, { base: (im) => stair(im, true) }, ABOVE, [12, 18]),
@@ -195,22 +245,8 @@ export const undercroftSprites = (): SpriteDef[] => [
     im.rect(17, 6, 17, 28, STONE[1]);
     im.rect(10, 6, 10, 28, STONE[1]);
   }),
-  two(
-    'cage_door',
-    20,
-    26,
-    (im, open) => {
-      im.rect(1, 1, 18, 3, METAL[1]);
-      im.rect(1, 1, 18, 1, METAL[3]);
-      im.rect(1, 3, 2, 24, METAL[1]);
-      im.rect(17, 3, 18, 24, METAL[0]);
-      const bars = open ? [3, 4, 5, 14, 15, 16] : [4, 6, 8, 10, 12, 14];
-      if (open) im.rect(6, 4, 13, 24, DARK);
-      for (const x of bars) im.rect(x, 4, x, 24, x < 9 ? METAL[2] : METAL[1]);
-      if (!open) for (const y of [9, 17]) im.rect(3, y, 16, y, METAL[3]);
-    },
-    DOOR,
-  ),
+  many('cage_stuck', 20, 26, { base: (im) => cageDoor(im, false) }),
+  two('cage_door', 20, 26, cageDoor, DOOR),
   two('lift_wheel', 18, 25, (im, on) => wheel(im, on, METAL, 17)),
   two(
     'strongbox',
@@ -284,6 +320,11 @@ export const undercroftSprites = (): SpriteDef[] => [
       im.rect(8, 9, 9, 12, DARK);
     }
   }),
+  // Roots woven over a drop, a tile of them at a time.
+  toSprite('prop.uc_roots', HERE, [8, 14], {
+    a: rootWeave(5),
+    b: rootWeave(23),
+  }),
   // ---- The Old Diggings
   two('coil', 16, 20, (im) => {
     // Hung on two pegs.
@@ -303,24 +344,10 @@ export const undercroftSprites = (): SpriteDef[] => [
       seg(im, 9, 17, 11, 19, ROPE[1]);
     }
   }),
-  many(
-    'hook',
-    16,
-    30,
-    {
-      up: (im) => {
-        im.rect(7, 0, 8, 12, METAL[1]);
-        im.rect(7, 0, 7, 12, METAL[3]);
-        seg(im, 8, 12, 11, 14, METAL[2]);
-        seg(im, 11, 14, 10, 18, METAL[2]);
-        seg(im, 10, 18, 5, 18, METAL[1]);
-        seg(im, 5, 18, 4, 15, METAL[3]);
-      },
-      down: (im) => im.rect(7, 0, 8, 12, METAL[1]),
-    },
-    HERE,
-    [8, 28],
-  ),
+  many('hook', 22, 30, {
+    up: (im) => hookPost(im),
+    down: (im) => hookPost(im),
+  }),
   two('winch', 22, 22, (im, on) => {
     im.rect(2, 6, 4, 20, WOOD[2]);
     im.rect(16, 6, 18, 20, WOOD[1]);
@@ -372,6 +399,7 @@ export const undercroftSprites = (): SpriteDef[] => [
       im.set(x - 1, y, WATER[2]);
     }
   }),
+  toSprite('prop.uc_stones', HERE, [8, 14], { a: sunk(8, 8, 6.4, 5), b: sunk(7.5, 8.5, 5.6, 5.4) }),
   one('ripple', 12, 8, (im) => {
     im.rect(3, 2, 8, 2, WATER[2]);
     im.rect(2, 5, 9, 5, WATER[1]);

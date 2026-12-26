@@ -463,6 +463,14 @@ export const TAMEABLES: Readonly<Record<string, TameableDef>> = Object.fromEntri
         stance: 'vanguard',
         minRank: 70,
       },
+      // The Undercroft's one (POW-M9-09). It knows where every lamp is, lit or not.
+      {
+        creature: 'creature.cellar_cat',
+        food: 'item.fish_carp',
+        cond: { kind: 'notHurtToday' },
+        roles: ['sniff'],
+        minRank: 25,
+      },
     ] satisfies TameableDef[]
   ).map((d) => [d.creature, d]),
 );

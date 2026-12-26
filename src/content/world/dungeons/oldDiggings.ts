@@ -72,9 +72,9 @@ const M = roomMaps({
   o3: fill([
     '########################',
     '###...................##',
-    '##...............O....##',
+    '##....................##',
     '##......o.............##',
-    '#B....................##',
+    '#B.............O......##',
     '##...................F##',
     '##....................##',
     '##..l.................##',
@@ -127,8 +127,8 @@ const M = roomMaps({
     '########Y#############',
     '########.#############',
     '########g#############',
-    '####.......###########',
-    '#H..v........w...#####',
+    '####..v....###########',
+    '#H...........w...#####',
     '####....l.......p..###',
     '#####......Z......####',
     '######..........######',
@@ -149,7 +149,12 @@ const room = (id: string, col: number, row: number, keys: RoomKeys, reset = fals
 });
 
 const SPECS: readonly RoomSpec[] = [
-  room('o1', 0, 0, { a: k('coil_first'), b: k('ring_first'), g: k('gate_first'), n: k('board_first') }),
+  room('o1', 0, 0, {
+    a: k('coil_first'),
+    b: k('ring_first'),
+    g: k('gate_first'),
+    n: k('board_first'),
+  }),
   room('o2', 1, 0, {
     a: k('coil_west'),
     e: k('coil_mid'),
@@ -176,11 +181,11 @@ const SPECS: readonly RoomSpec[] = [
   ),
   {
     ...room('o4', 1, 1, {
-    a: 'node.deepiron_vein',
-    b: 'node.copper_vein',
-    k: SNUFFER,
-    m: 'fixture.uc_secret_seam',
-  }),
+      a: 'node.deepiron_vein',
+      b: 'node.copper_vein',
+      k: SNUFFER,
+      m: 'fixture.uc_secret_seam',
+    }),
     objects: [{ ...left(M.at('o4', 'm')), kind: 'fixture.uc_secret_seam_vigil' }],
   },
   room('o5', 0, 2, { a: k('arena'), d: k('cage_in'), g: k('cage_out') }),

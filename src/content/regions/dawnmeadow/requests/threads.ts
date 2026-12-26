@@ -1,6 +1,7 @@
 import { UNDERMILL_BUILT } from '../../../world/dungeons/undermill';
 import type { RequestObjective, ThreadDef } from '../../../requests/types';
 import type { AuthoredRequest } from './authored';
+import { LAMPLIGHTER, LAMPLIGHTER_STAGES } from './lamplighter';
 
 /** Reach the Undermill's wheel hall from the entry (no race: the time allowed is generous). */
 const WHEEL_HALL: RequestObjective = {
@@ -77,6 +78,7 @@ export const THREADS: readonly ThreadDef[] = [
     stages: ['ledger_prices', 'ledger_goods', 'ledger_return', 'ledger_settled'],
     estMinutes: 45,
   },
+  LAMPLIGHTER,
 ];
 
 export const THREAD_STAGES: readonly AuthoredRequest[] = [
@@ -518,4 +520,5 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
+  ...stages(LAMPLIGHTER.id, [...LAMPLIGHTER_STAGES]),
 ];

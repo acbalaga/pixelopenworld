@@ -111,6 +111,7 @@ describe('the content registry (POW-M8-00)', () => {
       'frostspine',
       'glass_desert',
       'crown',
+      'undercroft',
       'slice',
     ]);
     registerPack(DAWNMEADOW_PACK);
@@ -129,6 +130,7 @@ describe('the content registry (POW-M8-00)', () => {
       'frostspine',
       'glass_desert',
       'crown',
+      'undercroft',
       'slice',
     ]);
     expect(SLICE_PACK.rooms?.length).toBeGreaterThan(0);

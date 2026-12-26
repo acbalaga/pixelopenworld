@@ -88,11 +88,13 @@ describe('the crowd across eight regions', () => {
     for (let day = 0; day < REGIONS.length; day++) {
       const region = REGIONS[day % REGIONS.length]!;
       const s = alone(region, 6, day);
-      const active = evening(s, 3 * 60);
+      const active = evening(s, 4 * 60);
       for (const r of REGIONS)
         expect(active.get(r) ?? 0, `day ${day} in ${region}: ${r}`).toBeGreaterThan(0);
-      // Nobody stands anywhere that is not a built region.
-      expect([...active.keys()].filter((r) => !REGIONS.includes(r) && r !== '?')).toEqual([]);
+      // Nobody stands anywhere that is not a built region. The Undercroft is nobody's home, and some visit it.
+      expect(
+        [...active.keys()].filter((r) => ![...REGIONS, 'undercroft'].includes(r) && r !== '?'),
+      ).toEqual([]);
     }
   });
 

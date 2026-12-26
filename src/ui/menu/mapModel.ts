@@ -40,6 +40,7 @@ import {
 } from '../../sim/world/fog';
 
 import type { MineSheet } from './mineSheet';
+import { withLamps } from './depthSheet';
 import { groundSheet, mouthOf } from './mapGround';
 import { requestMarks } from './questMarks';
 import { clockView } from './model';
@@ -309,7 +310,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     region: ctx.region,
     regionName: ctx.regionName,
     player,
-    sheet: player ? groundSheet(ctx.region, fog, player.x, player.y) : null,
+    sheet: player ? withLamps(state, who, groundSheet(ctx.region, fog, player.x, player.y)) : null,
     outside: !player
       ? null
       : inMirage(ctx.region, player.x, player.y)

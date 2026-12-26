@@ -118,7 +118,7 @@ export function groundSheet(region: string, fog: Fog, x: number, y: number): Min
   return {
     mine: here.id,
     level: 0,
-    label: here.kind === 'town' ? S.mirage : S.below,
+    label: here.kind === 'town' ? S.mirage : (S.depths[here.id] ?? S.below),
     rooms,
     ways:
       exit && rooms.some((r) => within(r, exit.x, exit.y))

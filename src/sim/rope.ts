@@ -21,8 +21,7 @@ import { tileOf } from './undercroft';
 
 const TILE = 16;
 const WALL = 1;
-/** Nearer than this along both ways, a hauled thing is at its corner, px. */
-const AT_CORNER = 8;
+const tile = (v: number): number => Math.floor(v / TILE);
 
 /** A place the rope is caught, and which way it turns there. */
 interface Bend extends Vec {
@@ -101,8 +100,11 @@ export function ropeOut(r: Rope, end: Vec): number {
   return n;
 }
 
-const say = (state: SimState, who: EntityId, step: 'roped' | 'tied' | 'slipped' | 'swung' | 'hauled') =>
-  emit(state.events, { type: 'under', who, step });
+const say = (
+  state: SimState,
+  who: EntityId,
+  step: 'roped' | 'tied' | 'slipped' | 'swung' | 'hauled',
+) => emit(state.events, { type: 'under', who, step });
 
 export function dropRope(state: SimState): void {
   const r = state.rope;
@@ -159,9 +161,10 @@ export function useRope(state: SimState, who: EntityId, id: EntityId): void {
 export function haulStep(r: Rope, end: Vec): readonly [number, number] | null {
   const me = r.pts[0]!;
   const to = r.pts[1] ?? end;
-  const d = { x: to.x - me.x, y: to.y - me.y };
+  // In tiles: a corner is caught just outside its rock, so its tile is the one that clears it.
+  const d = { x: tile(to.x) - tile(me.x), y: tile(to.y) - tile(me.y) };
+  if (d.x === 0 && d.y === 0) return null;
   const along = Math.abs(d.x) >= Math.abs(d.y);
-  if (Math.abs(along ? d.x : d.y) < AT_CORNER) return null;
   return along ? [Math.sign(d.x), 0] : [0, Math.sign(d.y)];
 }
 
@@ -185,9 +188,15 @@ export function ropeSystem(
   const h = state.haul;
   if (h) {
     if ((state.tick - h.at) % UC.rope.haulTicks !== 0) return;
-    const go = h.dir ?? haulStep(r, end);
+    // At its corner it is off it, and what is left of the rope pulls it toward the one after.
+    while (r.pts.length > 1) {
+      const [a, b] = [r.pts[0]!, r.pts[1]!];
+      if (tile(a.x) !== tile(b.x) || tile(a.y) !== tile(b.y)) break;
+      r.pts.splice(1, 1);
+    }
     const now = haulStep(r, end);
-    // One turn of the winch hauls one way, as far as the corner or as far as it will go.
+    const go = h.dir ?? now;
+    // One turn of the winch hauls one way, as far as the rope bends or as far as it will go.
     if (go && now && go[0] === now[0] && go[1] === now[1] && shift(state, r.from, go[0], go[1])) {
       h.dir = go;
       const p = getComp(state.entities, r.from, 'pos')!;
@@ -195,12 +204,6 @@ export function ropeSystem(
       return;
     }
     state.haul = undefined;
-    // At its corner, it is off it, and the next turn hauls toward the one after.
-    while (r.pts.length > 1) {
-      const [a, b] = [r.pts[0]!, r.pts[1]!];
-      if (Math.abs(a.x - b.x) >= AT_CORNER || Math.abs(a.y - b.y) >= AT_CORNER) break;
-      r.pts.splice(1, 1);
-    }
     return say(state, r.who, 'hauled');
   }
   tighten(state, r, end);

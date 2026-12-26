@@ -98,10 +98,14 @@ export const SHAFT = { x: 2 * 32 + 5, y: 2 * 32 + 6, w: 22, h: 18 } as const;
 /** Its stair up to Hearthford, by the square: both ends, and where whoever takes it stands. */
 export const SHAFT_STAIR = {
   at: { x: SHAFT.x + 10, y: SHAFT.y + 14 },
-  down: { x: SHAFT.x + 10, y: SHAFT.y + 15 },
+  down: { x: SHAFT.x + 10, y: SHAFT.y + 16 },
   up: { x: 180, y: 187 },
   land: { x: 180, y: 189 },
 } as const;
 
 /** Set by the first lift anybody mends. The stair by the square is boarded over until then. */
 export const SHAFT_FLAG = 'uc.shaft_open';
+
+/** What the sim sets once every lamp of the ring road is lit, and every one at the far end of the street. */
+export const ROAD_FLAG = 'uc.underway_lit';
+export const STREET_FLAG = 'secret.uc_street';

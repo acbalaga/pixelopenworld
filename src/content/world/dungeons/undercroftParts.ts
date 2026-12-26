@@ -73,7 +73,11 @@ export const ring = (name: string): FixtureDef =>
 
 /** A hook over a drop, and how far a swing on it goes, in tiles. */
 export const hook = (name: string, dx: number, dy: number): FixtureDef =>
-  lever(name, { sprite: 'prop.uc_hook', size: 0, flat: true, rope: { does: 'hook', swing: [dx, dy] } });
+  lever(name, {
+    sprite: 'prop.uc_hook',
+    size: 10,
+    rope: { does: 'hook', swing: [dx, dy] },
+  });
 
 /** An old winch. */
 export const ropeWinch = (name: string): FixtureDef =>

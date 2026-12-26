@@ -89,7 +89,11 @@ const m1 = mini({
       extra: { reset: true },
     },
     c2: {
-      keys: { m: 'fixture.chest_manual_road_songs', c: '+chest', S: 'fixture.cross_uc_dawnmeadow_dawnmeadow' },
+      keys: {
+        m: 'fixture.chest_manual_road_songs',
+        c: '+chest',
+        S: 'fixture.cross_uc_dawnmeadow_dawnmeadow',
+      },
     },
   },
   ways: [['c1', 'c2', 'A']],

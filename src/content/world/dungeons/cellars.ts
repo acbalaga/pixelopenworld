@@ -8,14 +8,23 @@
  * - The bottle cellar and the cats' cellar, inside it too.
  * - The lift, and the stair down to the Taproots.
  */
-import { UNDERCROFT_STAIRS } from '../undercroftStairs';
+import { ROAD_FLAG, UNDERCROFT_STAIRS } from '../undercroftStairs';
 import type { FixtureDef } from '../fixtures';
 import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import { chest, gate, reading } from './parts';
 import { SHAFT_FIXTURES } from './shaftHall';
 import type { DungeonEdge } from './types';
-import { cageAt, fill, hangingLamp, left, liftParts, SHUT_DOOR, strongbox, tucked } from './undercroftParts';
+import {
+  cageAt,
+  fill,
+  hangingLamp,
+  left,
+  liftParts,
+  SHUT_DOOR,
+  strongbox,
+  tucked,
+} from './undercroftParts';
 
 const ID = 'dungeon.uc_cellars';
 export const CELLARS_ORIGIN = { x: 0, y: 0 } as const;
@@ -260,7 +269,7 @@ const M = roomMaps({
     '####.......#####',
     '###..h...h..####',
     '###.n.......####',
-    '####...l...#####',
+    '####.l.....#####',
     '#######g########',
     '######...#######',
     '#####..p..######',
@@ -316,8 +325,6 @@ const RING = [
 ] as const;
 export const UNDERWAY_ROOMS: readonly string[] = RING.map(([id]) => id);
 
-/** Set once every lamp on the road is lit. */
-export const UNDERWAY_FLAG = 'uc.underway_lit';
 export const UNDERWAY_LAMPS: readonly string[] = UNDERWAY_ROOMS.map((r) => k(`lamp_${r}`));
 
 const FURNITURE: RoomKeys = {
@@ -378,7 +385,10 @@ const SPECS: readonly RoomSpec[] = [
     ),
   ),
   room('c1', 1, 1, { g: k('store_gate'), p: k('chest_store'), n: k('board_store') }),
-  { ...room('c2', 3, 1, { m: 'fixture.uc_secret_bottles' }), objects: [{ ...left(M.at('c2', 'm')), kind: 'fixture.uc_secret_bottles_vigil' }] },
+  {
+    ...room('c2', 3, 1, { m: 'fixture.uc_secret_bottles' }),
+    objects: [{ ...left(M.at('c2', 'm')), kind: 'fixture.uc_secret_bottles_vigil' }],
+  },
   {
     ...room('c3', 1, 3, { y: 'spawner.ucd_cellar_cat' }),
     objects: [{ x: 4, y: 5, kind: k('strongbox') }],
@@ -422,7 +432,7 @@ const PARTS: FixtureDef[] = [
   ...['c1', 'c2', 'c3'].map((r) => hangingLamp(`uc1_lamp_${r}`)),
   strongbox(ID, 1, 35, { items: [{ item: 'item.cobalt_ingot', qty: 2 }], coin: 220 }),
   ...liftParts(1),
-  gate('uc1_store_gate', undefined, { flagGate: UNDERWAY_FLAG }),
+  gate('uc1_store_gate', undefined, { flagGate: ROAD_FLAG }),
   chest(ID, 'uc1_chest_store', {
     items: [{ item: 'item.cellar_lantern', qty: 1 }],
     coin: 180,

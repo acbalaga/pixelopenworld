@@ -317,7 +317,10 @@ export function bossSystem(state: SimState): void {
       continue;
     }
     crashes(state, id, def);
-    const busy = desertBossTurn(state, id, def, HANDS) || crownBossTurn(state, id, def, HANDS) || undercroftBossTurn(state, id, def, HANDS);
+    const busy =
+      desertBossTurn(state, id, def, HANDS) ||
+      crownBossTurn(state, id, def, HANDS) ||
+      undercroftBossTurn(state, id, def, HANDS);
 
     // The scripted pattern: one attack, a wait, the next, around.
     if (!busy && phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {

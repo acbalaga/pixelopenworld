@@ -80,7 +80,7 @@ const PLANS: Readonly<Record<string, RoomMap>> = {
     '##...l..##',
     '##.b....##',
     '##....O.##',
-    '##.t....##',
+    '##...t..##',
     '###A######',
     '##########',
   ]),
@@ -91,7 +91,7 @@ const PLANS: Readonly<Record<string, RoomMap>> = {
     '##..t......##',
     '###....l...##',
     '####.......##',
-    '####..h..c.##',
+    '####..h.c..##',
     '#########A###',
     '#############',
   ]),
@@ -147,10 +147,10 @@ const STREETS = {
     '##........................##',
   ]),
   s4: street([
-    '####......................##',
-    '#Y.g..l......w......m.....##',
-    '####......................##',
-    '##.v...t...f......e....q..##',
+    '##......................####',
+    '##.....m.....w.......l..g.Y#',
+    '##......................####',
+    '##.....t...f......e..q.v..##',
     '##......................p.##',
     '##........................##',
   ]),
@@ -191,48 +191,44 @@ const panesOf = (id: string): { x: number; y: number; kind: string }[] =>
   );
 
 const SPECS: readonly RoomSpec[] = [
-  ...(['s1', 's2', 's3', 's4'] as const).map(
-    (id, row): RoomSpec => ({
-      id,
-      col: 0,
-      row,
-      ...M.size(id),
-      keys: {
-        l: k(`lamp_${id}`),
-        ...(id === 's1' ? { n: k('board_street') } : {}),
-        ...(id === 's2' || id === 's3' ? { k: 'spawner.ucd_night_porter' } : {}),
-        ...(id === 's4'
-          ? {
-              g: k('lift_gate'),
-              v: k('lift_wheel'),
-              w: 'fixture.waystone',
-              f: 'prop.camp_pot',
-              e: 'fixture.rest_point',
-              q: k('stall'),
-              p: k('chest_street'),
-              m: 'fixture.uc_secret_street',
-            }
-          : {}),
-      },
-      objects: panesOf(id),
-      extra: { dark: true },
-    }),
-  ),
-  ...HOUSES.map(
-    ([id], i): RoomSpec => ({
-      id,
-      col: 2 + (i % 5),
-      row: Math.floor(i / 5),
-      ...M.size(id),
-      keys: { l: k(`lamp_${id}`) },
-      ...(KEPT.includes(id)
-        ? { objects: [{ ...M.at(id, 'l'), y: M.at(id, 'l').y - 1, kind: 'spawner.ucd_lodger' }] }
-        : id === 'h09'
-          ? { objects: [{ x: 3, y: 5, kind: k('strongbox') }] }
-          : {}),
-      extra: { dark: true },
-    }),
-  ),
+  ...(['s1', 's2', 's3', 's4'] as const).map((id, row): RoomSpec => ({
+    id,
+    col: 0,
+    row,
+    ...M.size(id),
+    keys: {
+      l: k(`lamp_${id}`),
+      ...(id === 's1' ? { n: k('board_street') } : {}),
+      ...(id === 's2' || id === 's3' ? { k: 'spawner.ucd_night_porter' } : {}),
+      ...(id === 's4'
+        ? {
+            g: k('lift_gate'),
+            v: k('lift_wheel'),
+            w: 'fixture.waystone',
+            f: 'prop.camp_pot',
+            e: 'fixture.rest_point',
+            q: k('stall'),
+            p: k('chest_street'),
+            m: 'fixture.uc_secret_street',
+          }
+        : {}),
+    },
+    objects: panesOf(id),
+    extra: { dark: true },
+  })),
+  ...HOUSES.map(([id], i): RoomSpec => ({
+    id,
+    col: 2 + (i % 5),
+    row: Math.floor(i / 5),
+    ...M.size(id),
+    keys: { l: k(`lamp_${id}`) },
+    ...(KEPT.includes(id)
+      ? { objects: [{ ...M.at(id, 'l'), y: M.at(id, 'l').y - 1, kind: 'spawner.ucd_lodger' }] }
+      : id === 'h09'
+        ? { objects: [{ x: 3, y: 5, kind: k('strongbox') }] }
+        : {}),
+    extra: { dark: true },
+  })),
 ];
 
 const EDGES: readonly DungeonEdge[] = HOUSES.flatMap(([id, , a, da, b, db]) => [

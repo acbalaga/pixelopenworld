@@ -56,6 +56,7 @@ describe('the pacing ledger (M4-12)', () => {
       frostspine: { minutes: 0, enforceBudget: false },
       glass_desert: { minutes: 0, enforceBudget: false },
       crown: { minutes: 0, enforceBudget: false },
+      undercroft: { minutes: 0, enforceBudget: false },
     });
     expect(check(l, floor(100))).toEqual([]);
     expect(check(l, floor(101)).join()).toMatch(/under its floor of 101/);
@@ -76,6 +77,7 @@ describe('the pacing ledger (M4-12)', () => {
       frostspine: { minutes: 0, enforceBudget: false },
       glass_desert: { minutes: 0, enforceBudget: false },
       crown: { minutes: 0, enforceBudget: false },
+      undercroft: { minutes: 0, enforceBudget: false },
     };
     expect(check(sum(full), floor)).toEqual([]);
     // One category short, though the others are over.

@@ -15,7 +15,8 @@ import type { Placement, RegionSpec } from '../types';
  * the ones the rooms place.
  */
 const CHUNKS = { w: 12, h: 6 } as const;
-const rows = (c: string): string[] => Array.from({ length: CHUNKS.h * 4 }, () => c.repeat(CHUNKS.w * 4));
+const rows = (c: string): string[] =>
+  Array.from({ length: CHUNKS.h * 4 }, () => c.repeat(CHUNKS.w * 4));
 
 /** Its return secrets, one to a depth. */
 export const UNDERCROFT_SECRETS: readonly { id: string; skill?: string }[] = [

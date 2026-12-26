@@ -53,7 +53,7 @@ export const SHAFT_FIXTURES: readonly FixtureDef[] = [
   ...[1, 2, 3, 4, 5].map((n) =>
     gate(`uc_cage_${n}`, undefined, { sprite: 'prop.uc_cage_door', flagGate: liftFlag(n) }),
   ),
-  { ...reading('uc_cage_stuck', 'board'), sprite: 'prop.uc_cage_door', size: 16 },
+  { ...reading('uc_cage_stuck', 'board'), sprite: 'prop.uc_cage_stuck', size: 16 },
   {
     kind: 'fixture.cross_uc_shaft_undercroft',
     type: 'portal',

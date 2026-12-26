@@ -454,7 +454,10 @@ function together(list: readonly (Found | null)[]): Found | null {
 }
 
 function flagGoal(state: SimState, who: EntityId, flag: string, ctx: MapContext): Found | null {
-  const open = spotGoals(spotsOfFlag(flag), ctx);
+  // A thing below, with the way down to it: whichever of them is in the region the map shows.
+  const spots = spotsOfFlag(flag);
+  const here = spots.filter((s) => s.region === ctx.region);
+  const open = spotGoals(here.length > 0 ? here : spots, ctx);
   if (open) return open;
   // The first goods in a leased shaft's crate: the way down to the shafts the player holds.
   if (flag.startsWith('claimYield:')) {

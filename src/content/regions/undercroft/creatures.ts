@@ -181,7 +181,7 @@ const LIST: CreatureDef[] = [
     bodyH: 8,
     attacks: [{ attack: 'attack.bite', range: 20, cooldown: 44 }],
     drops: [drop('item.eelskin', 50), drop('item.pearl', 8), coin(50, 8, 15)],
-    voice: 'splash',
+    voice: 'squelch',
   }),
   // ---- 5. The Halfway Houses
   at(5)({

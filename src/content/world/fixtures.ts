@@ -460,7 +460,11 @@ export interface FixtureDef {
    * `swing` tiles across. A `winch` hauls the block the rope is tied to toward the first corner it is
    * caught on, so what it does is up to the way it was walked.
    */
-  rope?: { does: 'coil' | 'ring' | 'hook' | 'winch'; len?: number; swing?: readonly [number, number] };
+  rope?: {
+    does: 'coil' | 'ring' | 'hook' | 'winch';
+    len?: number;
+    swing?: readonly [number, number];
+  };
   /** Gate or flood: open while the fixture of this kind is within `px` of its middle (the shoal's light). */
   near?: { kind: string; px: number };
   /** Switch: using it turns this dial to this setting (a handful of crumbs, off one jetty of many). */

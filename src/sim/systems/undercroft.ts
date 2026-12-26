@@ -6,7 +6,7 @@
 import { UNDERCROFT as UC } from '../../content/balance/undercroft';
 import { FIXTURES } from '../../content/world/fixtures';
 import { roomAt } from '../../content/world/rooms';
-import { SHAFT_FLAG } from '../../content/world/undercroftStairs';
+import { ROAD_FLAG, SHAFT_FLAG, STREET_FLAG } from '../../content/world/undercroftStairs';
 import { len } from '../combat/geometry';
 import { centerPx } from '../combat/center';
 import { flameOut } from '../flame';
@@ -73,15 +73,16 @@ function lamps(state: SimState, who: EntityId): void {
   }
   if (!lit) return;
   for (const [flag, of, step] of WHOLE)
-    if (of.every((l) => flags.includes(l)) && set(flag)) emit(state.events, { type: 'under', who, step });
+    if (of.every((l) => flags.includes(l)) && set(flag))
+      emit(state.events, { type: 'under', who, step });
 }
 
 /** What comes of every lamp of a road or a street: its flag, and the flags of its lamps. */
 const lampsOf = (names: readonly string[]): string[] => names.map((n) => `uc.lamp.${n}`);
 export const WHOLE: readonly (readonly [string, readonly string[], 'road' | 'street'])[] = [
-  ['uc.underway_lit', lampsOf(Array.from({ length: 16 }, (_, i) => `uc1_lamp_u${i + 1}`)), 'road'],
+  [ROAD_FLAG, lampsOf(Array.from({ length: 16 }, (_, i) => `uc1_lamp_u${i + 1}`)), 'road'],
   [
-    'secret.uc_street',
+    STREET_FLAG,
     lampsOf(['07', '15', '16', '17', '18', '19', '20'].map((n) => `uc5_lamp_h${n}`)),
     'street',
   ],
@@ -90,7 +91,8 @@ export const WHOLE: readonly (readonly [string, readonly string[], 'road' | 'str
 /** The Cellar Lantern lights the nearest lamp by itself. */
 function lantern(state: SimState, who: EntityId): void {
   if (state.tick % 10 !== 0) return;
-  if (getComp(state.entities, who, 'inventory')?.equipment.off?.item !== 'item.cellar_lantern') return;
+  if (getComp(state.entities, who, 'inventory')?.equipment.off?.item !== 'item.cellar_lantern')
+    return;
   const me = centerPx(state, who);
   if (!me) return;
   const here = feetTile(getComp(state.entities, who, 'pos')!);
@@ -116,7 +118,8 @@ function lantern(state: SimState, who: EntityId): void {
 /** A Snuffer's blow has the light out of the hand it lands on. */
 function snuffs(state: SimState): void {
   for (const e of state.events.list) {
-    if (e.type !== 'damageDealt' || getComp(state.entities, e.dst, 'avatar') === undefined) continue;
+    if (e.type !== 'damageDealt' || getComp(state.entities, e.dst, 'avatar') === undefined)
+      continue;
     if (getComp(state.entities, e.src, 'combatant')?.kind !== 'creature.snuffer') continue;
     flameOut(state, e.dst);
     state.snuffed = state.tick + UC.snuffTicks;

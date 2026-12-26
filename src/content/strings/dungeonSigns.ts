@@ -250,7 +250,8 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
     'TAKE THE END WITH YOU. Tie it off at the ring. It goes the way you went, corners and all.',
   uc3_board_tub:
     'The winch hauls to the first corner the rope is caught on, and then to the next. So look where you walk.',
-  uc4_board_first: 'The stones are always there. You only see them where the light is. Feed the light.',
+  uc4_board_first:
+    'The stones are always there. You only see them where the light is. Feed the light.',
   uc4_board_basin:
     'DO NOT STEER BY THE BIG ONE. Smaller, underneath: it takes a line like any fish, if the line is good enough. Put it back after.',
   uc5_board_street:

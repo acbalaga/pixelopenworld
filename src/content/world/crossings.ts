@@ -8,7 +8,13 @@
  * a way is on the land before it, so nobody arrives somewhere they can't walk back from.
  */
 import type { FixtureDef } from './fixtures';
-import { CROWN_JUMP, SHAFT_FLAG, SHAFT_STAIR, UNDERCROFT, UNDERCROFT_STAIRS } from './undercroftStairs';
+import {
+  CROWN_JUMP,
+  SHAFT_FLAG,
+  SHAFT_STAIR,
+  UNDERCROFT,
+  UNDERCROFT_STAIRS,
+} from './undercroftStairs';
 import { UNDERCROFT as UC } from '../balance/undercroft';
 
 /**

@@ -48,10 +48,10 @@ const LANTERNJAW: Maker = {
     const im = new Img(48, 48);
     const side = p.view === 'right';
     const back = p.view === 'up';
-    const x = 24 + (side ? p.lunge : 0);
+    const x = 24 + (side ? p.lunge : 0) + (p.step === 1 ? 1 : p.step === 3 ? -1 : 0);
     const y = 29 - p.bob + (back ? -p.lunge : side ? 0 : p.lunge);
     const fat = 15 + p.stretch * 0.5;
-    const sway = p.step >= 0 ? [0, 2, 0, -2][p.step]! : 0;
+    const sway = p.step >= 0 ? [1, 2, -1, -2][p.step]! : 0;
     // The tail, behind it.
     if (side) {
       shadedEllipse(im, x - 14, y - 1, 7, 5, DEEP);
@@ -78,14 +78,19 @@ const LANTERNJAW: Maker = {
         im.rect(t + 1, top + gape - 2, t + 1, top + gape, 3);
       }
       // Small eyes, a long way behind where you were looking.
-      for (const ex of side ? [x + 6] : [x - 8, x + 7]) im.rect(ex, y - 5, ex + 1, p.hurt ? y - 5 : y - 4, 47);
+      for (const ex of side ? [x + 6] : [x - 8, x + 7])
+        im.rect(ex, y - 5, ex + 1, p.hurt ? y - 5 : y - 4, 47);
     }
     // The stalk, out over its own mouth.
     const lx = side ? x + 17 : x + (back ? 0 : 1);
     const ly = Math.max(4, side ? y - 12 : y - 21) + (p.step >= 0 ? p.step % 2 : 0);
     for (let i = 0; i <= 8; i++) {
       const k = i / 8;
-      im.set(Math.round(x + (lx - x) * k), Math.round(y - 12 + (ly - y + 12) * k - Math.sin(k * 3.14) * 4), 14);
+      im.set(
+        Math.round(x + (lx - x) * k),
+        Math.round(y - 12 + (ly - y + 12) * k - Math.sin(k * 3.14) * 4),
+        14,
+      );
     }
     im.rect(lx - 2, ly - 1, lx + 2, ly + 1, FLAME[3]);
     im.rect(lx - 1, ly - 2, lx + 1, ly + 2, FLAME[3]);
@@ -116,7 +121,13 @@ export function undercroftCreatureSprites(): SpriteDef[] {
       horns: 'none',
       tail: 'long',
     }),
-    birdMaker('creature.vault_shrieker', { size: 16, body: SOOT, wing: COAT, beak: 3, kind: 'bat' }),
+    birdMaker('creature.vault_shrieker', {
+      size: 16,
+      body: SOOT,
+      wing: COAT,
+      beak: 3,
+      kind: 'bat',
+    }),
     crabMaker('creature.rootlet', { body: ROOT, claw: LEAF, kind: 'spider' }),
     crabMaker('creature.root_crawler', { body: ROOT, claw: DUST, kind: 'beetle', size: 20 }),
     leechMaker('creature.lamp_grub', LAMP, 'grub'),
@@ -131,7 +142,12 @@ export function undercroftCreatureSprites(): SpriteDef[] {
     leechMaker('creature.glass_eel', GLASS, 'eel', 20),
     figureMaker('creature.lodger', { figure: 'drowned', body: COAT, accent: DUST, size: 24 }),
     dressed(
-      figureMaker('creature.night_porter', { figure: 'bones', body: DUST, accent: PORTER, size: 20 }),
+      figureMaker('creature.night_porter', {
+        figure: 'bones',
+        body: DUST,
+        accent: PORTER,
+        size: 20,
+      }),
       (im, x, y) => {
         im.rect(x - 4, y, x + 3, y + 1, PORTER[1]);
         im.rect(x - 3, y - 2, x + 2, y - 1, PORTER[2]);

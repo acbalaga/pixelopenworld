@@ -46,7 +46,8 @@ function rises(state: SimState, id: EntityId, def: BossDef, hands: Hands): boole
   if (!r || !b || !f || !pos || !home || !pools) return false;
   if (b.under === undefined) {
     const who = hero(state);
-    if (!who || len({ x: who.at.x - pos.x / SUBPX, y: who.at.y - pos.y / SUBPX }) > 260) return false;
+    if (!who || len({ x: who.at.x - pos.x / SUBPX, y: who.at.y - pos.y / SUBPX }) > 260)
+      return false;
     b.riseAt ??= state.tick + Math.floor(r.every / 2);
     if (state.tick < b.riseAt || f.state !== 'idle') return false;
     b.under = state.tick + r.under;

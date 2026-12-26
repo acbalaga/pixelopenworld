@@ -28,6 +28,8 @@ export interface MineSheet {
   ways: (MineWay & { text: string })[];
   /** Cart track in those rooms, each a run of tiles (part D). */
   rails: TilePoint[][];
+  /** The Undercroft's lamps in those rooms: the lit ones, and with a Cellar Cat the rest (POW-M9-09). */
+  lamps?: (TilePoint & { lit: boolean })[];
 }
 
 const inRoom = (r: MineRoom, tx: number, ty: number): boolean =>

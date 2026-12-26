@@ -6,6 +6,7 @@
  */
 import { findBoss } from '../content/registry';
 import { FIXTURES } from '../content/world/fixtures';
+import { UNDERCROFT } from '../content/world/undercroftStairs';
 import { partNow } from '../sim/evening';
 import { getComp, type EntityId } from '../sim/kernel/entities';
 import { SUBPX } from '../sim/kernel/fixed';
@@ -35,7 +36,7 @@ export function crownFrame(state: SimState, id: EntityId, frame: string): string
 
 /** Over the floor of a boss's room: what it is doing, and where that can be stopped. */
 export function drawCrownBoss(pen: FxPen, state: SimState, now: number): void {
-  if (state.region !== 'crown') return;
+  if (state.region !== 'crown' && state.region !== UNDERCROFT) return;
   const beat = 0.5 + 0.5 * Math.sin(now / 160);
   for (const [id, b] of state.entities.comps.boss.entries()) {
     const at = b ? getComp(state.entities, id, 'pos') : undefined;

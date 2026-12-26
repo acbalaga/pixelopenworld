@@ -53,6 +53,16 @@ const TABLE: Record<string, string> = {
   // What a flag step says in the log. Never a place on a map.
   'flag.satchel_taken.step': 'Take the satchel from the Narrow Crawl',
 
+  // The Lamplighter's Round (POW-M9-09).
+  'uc.lamp.uc1_lamp_u10.step': 'Light the next lamp along, east of the stair under the inn',
+  'uc.lamp.uc1_lamp_u12.step': 'Light the next lamp along, west of the stair under the inn',
+  'uc.underway_lit.step': 'Light every lamp on the Underway',
+  'uc.lamp.uc2_lamp_t7.step': 'Light the last lamp in the Taproots',
+  'uc.lift.2.step': 'Mend the lift in the Taproots',
+  'uc.lamp.uc4_lamp_l6.step': 'Light the last lamp of the Underlake',
+  'secret.uc_street.step': 'Light every window at the far end of the street',
+  'uc.shaft_open.step': 'Mend a lift, and come up by it',
+
   // Steps, filled from the objective. `{what}` is a name from the content strings.
   'request.step.defeat': 'Defeat {n} {what}',
   'request.step.defeat.one': 'Defeat the {what}',
