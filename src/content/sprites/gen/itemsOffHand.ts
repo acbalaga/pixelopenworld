@@ -32,7 +32,9 @@ const SKYSTEEL: Ramp = [13, 14, 39, 3];
 const SLATE: Ramp = [16, 17, 18, 19];
 const EEL: Ramp = [0, 8, 9, 10];
 const RIME: Ramp = [16, 14, 15, 3];
-const STORM: Ramp = [24, 16, 17, 18];
+const MOON: Ramp = [28, 30, 31, 3];
+const HEAVY: Ramp = [32, 33, 34, 35];
+const SLIPPERY: Ramp = [24, 28, 29, 30];
 
 /** A ball of the stone in a claw of three prongs, on a short foot. */
 const orb = (name: string, gem: Ramp, claw: Ramp): SpriteDef =>
@@ -113,10 +115,10 @@ export const OFF_HAND_ICONS: readonly SpriteDef[] = [
   orb('pearl', PEARL, WOOD),
   orb('garnet', VIOLET, DEEP),
   orb('amber', GOLD, SLATE),
-  orb('moonstone', RIME, SLATE),
+  orb('moonstone', MOON, VIOLET),
   orb('sunstone', FIRE, GOLD),
   orb('sapphire', COBALT, METAL),
-  tome('linen', CREAM, COPPER),
+  tome('linen', WOOD, GOLD),
   tome('silk', ROSE, METAL),
   tome('sailcloth', WATER, GOLD),
   tome('heat', FIRE, GOLD),
@@ -135,11 +137,11 @@ export const OFF_HAND_ICONS: readonly SpriteDef[] = [
   quiver('strap', LEATHER, CREAM),
   quiver('leather', COPPER, METAL),
   quiver('sharkskin', SLATE, WATER),
-  quiver('heavy', [0, 4, 5, 6], FIRE),
-  quiver('eelskin', EEL, GOLD),
+  quiver('heavy', HEAVY, FIRE),
+  quiver('eelskin', SLIPPERY, GOLD),
   quiver('rime', RIME, ROSE),
   quiver('viper', LEAF, FIRE),
-  quiver('storm', STORM, GOLD),
+  quiver('storm', VIOLET, GOLD),
   bracer('copper', COPPER, WOOD),
   bracer('iron', METAL, WOOD),
   bracer('cobalt', COBALT, SLATE),
@@ -147,7 +149,7 @@ export const OFF_HAND_ICONS: readonly SpriteDef[] = [
   bracer('bog_iron', BOG, EEL),
   bracer('froststeel', FROST, RIME),
   bracer('star_iron', STAR, LEAF),
-  bracer('skysteel', SKYSTEEL, STORM),
+  bracer('skysteel', SKYSTEEL, GOLD),
 ];
 
 /** The five tier lines, for `ICON_VARIANT_GROUPS`. */
