@@ -39,6 +39,7 @@ const ORDER = [
   'frostspine',
   'glass_desert',
   'crown',
+  'undercroft',
 ] as const;
 const gc = (globalThis as { gc?: () => void }).gc;
 

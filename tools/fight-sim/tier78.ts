@@ -24,7 +24,7 @@ const median = (xs: number[]): number | null =>
 const f1 = (n: number | null): string => (n === null ? 'never' : n.toFixed(1));
 
 /** Every build at a tier's par against a roster, one at a time, held to the target bands. */
-function atPar(
+export function atPar(
   tier: SimTier,
   roster: readonly string[],
   seeds: number,

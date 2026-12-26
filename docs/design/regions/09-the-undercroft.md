@@ -64,7 +64,7 @@ Every land has one stair, and **none of them asks for a boss, a key or a skill.*
 | Glass Desert | A buried street under the dunes                              | The street carries on under the wall                |
 | The Crown    | The hole the palace floats over                              | You can take the stair, or jump and land on depth 5 |
 
-- **The Underway** is the ring road that joins all eight, about three minutes round. Its lamps are the easiest in the Undercroft, and nothing hostile comes within 12 tiles of the road once they're lit.
+- **The Underway** is the ring road that joins all eight, a little over a minute round at a walk. Its lamps are the easiest in the Undercroft, and nothing hostile comes within 12 tiles of the road once they're lit.
 - **A stair works both ways.** Come up in a land you've never seen and you're simply there, at your own risk, as with every border now.
 - **Lifts.** Each depth has one, stuck until you mend it from below. All ten share one shaft, and it comes up beside Hearthford's square.
 - **Twelve Waystones:** one to each depth, and two on the Underway.
@@ -90,7 +90,7 @@ Ten new kinds, one at home on each depth, and none of them comes up.
 | Depth | Creature   | Temper                                      | Depth | Creature      | Temper                          |
 | ----- | ---------- | ------------------------------------------- | ----- | ------------- | ------------------------------- |
 | 1     | Cellar Cat | Curious. Tame one and it finds unlit lamps. | 6     | Filing Swarm  | Hostile, drawn to iron          |
-| 2     | Rootlet   | Shy, hides from light                       | 7     | Listener      | Hostile, blind, hunts by sound  |
+| 2     | Rootlet    | Shy, hides from light                       | 7     | Listener      | Hostile, blind, hunts by sound  |
 | 3     | Snuffer    | Hostile in the dark, puts out hand lights   | 8     | Counterweight | Defensive, as heavy as you are  |
 | 4     | Glass Eel  | Territorial                                 | 9     | Same Again    | Harmless, until there are two   |
 | 5     | Lodger     | Territorial, one house each                 | 10    | Dream         | Hostile while the Sleeper stirs |
@@ -143,9 +143,21 @@ Two PRs, as in the M9 list:
 2. **Depths 6 to 10** (POW-M9-09 part B): three bosses, the rest of the pieces, the end of the quest line.
 
 - **It loads like a region,** in two packs of its own, when you take a stair. Next to nothing goes in the first download.
-- **The save format changes once,** with part A: lamps lit, lifts mended.
+- **The save format does not change.** Lit lamps and mended lifts are kept the way every switch in a dungeon already is, with a mark in the journal beside each.
 - **Checks:** a fresh character walks down each of the eight stairs, round the Underway and back up. Each depth has a scripted walk with no fight that can be avoided. Every depth is proved to have a way out from every room. Fights go through the simulator at each depth's own tier.
 - **Phones:** darkness is drawn once per frame over the view, as in dark rooms now. Depths 7 and 9 also get an option in Settings: sound rings that last longer, and a hint for what has changed.
+
+## As built, part A (depths 1 to 5)
+
+What differs from the plan above, and what the plan left open:
+
+- **The Halfway Houses have twenty houses,** numbered on the door. Seven of them stand on the last stretch of the street, by the lift.
+- **The road is shorter than planned:** about 300 tiles round.
+- **The Taproot** goes under every eleven seconds and comes up by the nearest of five bowls that is out. With all five burning it comes up in the light, hurt and open.
+- **Old Lanternjaw** draws whoever is near toward its light for five seconds at a time. A walk gets away from it, wading included. Crumbs off any of three posts bring the shoal back and end it.
+- **Boxes with a plain lock,** one to a depth, open for Tinkering 35 to 50, or for one of Forty Keys a day.
+- **Wren asks the quest line,** in Hearthford, from the first lamps to the last street. Its rest comes with part B, and so do the three requests.
+- **Creatures** are met at the par of their own tier (`reports/fight-sim-undercroft.md`).
 
 ## Design queries
 

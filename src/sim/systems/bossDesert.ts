@@ -20,6 +20,7 @@ export interface Hands {
   layOpen(state: SimState, id: EntityId, ticks: number): void;
   hurt(state: SimState, id: EntityId, amount: number, by: EntityId): void;
   hold(state: SimState, id: EntityId, ticks: number): void;
+  strike(state: SimState, id: EntityId, attack: string, at: Vec): void;
 }
 
 const TILE = 16;

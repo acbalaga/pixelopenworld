@@ -214,7 +214,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.lamp_grub': 'critter',
   'creature.snuffer': 'common',
   'creature.glass_eel': 'common',
-  'creature.lodger': 'elite',
+  'creature.lodger': 'common',
   'creature.night_porter': 'common',
   'creature.taproot': 'miniboss',
   'creature.lanternjaw': 'miniboss',

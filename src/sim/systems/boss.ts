@@ -164,6 +164,9 @@ const HANDS: Hands = {
   hold: (state, id, ticks) => {
     applyStatus(state, id, 'rooted', id, { ticks });
   },
+  strike: (state, id, attack, at) => {
+    startAttack(state, id, attack, at);
+  },
 };
 
 /** Breaks a boss into pieces. It is nowhere to be hit until they come together. */

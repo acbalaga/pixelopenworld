@@ -9,14 +9,10 @@ import { UNDERCROFT as UC } from '../content/balance/undercroft';
 import { FIXTURES } from '../content/world/fixtures';
 import { centerPx } from './combat/center';
 import { arriveAt } from './doorstep';
-import { countItem } from './items';
-import { getComp, query, type EntityId } from './kernel/entities';
+import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
-import { dirStep, SUBPX, type Vec } from './kernel/fixed';
+import { SUBPX, type Vec } from './kernel/fixed';
 import type { SimState } from './state';
-import { applyStatus } from './statuses';
-import { isGreatFoe } from './systems/ai';
-import { nudge } from './systems/movement';
 import { tileOf } from './undercroft';
 
 const TILE = 16;
@@ -45,7 +41,7 @@ const wallAt = (state: SimState, tx: number, ty: number): boolean =>
   state.world?.solidAt(tx, ty) === WALL;
 
 /** The first tile of rock on the way from `a` to `b`, px. A drop or water is not in its way. */
-function rockBetween(state: SimState, a: Vec, b: Vec): { x: number; y: number } | null {
+export function rockBetween(state: SimState, a: Vec, b: Vec): { x: number; y: number } | null {
   const n = Math.ceil(dist(a, b) / 2);
   for (let i = 1; i < n; i++) {
     const x = Math.floor((a.x + ((b.x - a.x) * i) / n) / TILE);
@@ -129,7 +125,7 @@ export function useRope(state: SimState, who: EntityId, id: EntityId): void {
   }
   if (rope.does === 'hook') {
     const inv = getComp(state.entities, who, 'inventory');
-    if (!held && !(inv && countItem(inv, 'item.long_rope') > 0))
+    if (!held && !inv?.slots.some((x) => x?.item === 'item.long_rope'))
       return emit(state.events, { type: 'denied', id: who, reason: 'requires' });
     const me = getComp(state.entities, who, 'pos');
     const [dx, dy] = rope.swing ?? [0, 0];
@@ -208,60 +204,4 @@ export function ropeSystem(
   }
   tighten(state, r, end);
   if (ropeOut(r, end) > r.len + UC.rope.giveTiles * TILE) dropRope(state);
-}
-
-/** The Long Rope, thrown ahead: up the ledge in front, or something small to your feet. */
-export function throwLine(state: SimState, who: EntityId): boolean {
-  const me = centerPx(state, who);
-  const p = getComp(state.entities, who, 'pos');
-  const facing = getComp(state.entities, who, 'avatar')?.facing;
-  if (!me || !p || facing === undefined) return false;
-  if (state.tick < (state.lineRest ?? 0)) {
-    emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
-    return true;
-  }
-  const d = dirStep(facing);
-  const l = Math.hypot(d.x, d.y);
-  const ahead = (at: Vec): number | null => {
-    const v = { x: at.x - me.x, y: at.y - me.y };
-    const on = (v.x * d.x + v.y * d.y) / l;
-    const off = Math.abs(v.x * d.y - v.y * d.x) / l;
-    return on > 0 && on <= UC.line.px && off <= TILE ? on : null;
-  };
-  const used = (): true => {
-    state.lineRest = state.tick + UC.line.rest;
-    emit(state.events, { type: 'gadgetUsed', who, item: 'item.long_rope', gadget: 'line' });
-    return true;
-  };
-  // A ledge, square on: it takes you where climbing it would.
-  for (const id of query(state.entities, 'fixture', 'pos')) {
-    if (!FIXTURES[getComp(state.entities, id, 'fixture')!.kind]?.climb || (d.x && d.y)) continue;
-    const q = getComp(state.entities, id, 'pos')!;
-    if (ahead(tileOf(q)) === null) continue;
-    p.x = q.x + d.x * TILE * SUBPX;
-    p.y = q.y + d.y * TILE * SUBPX;
-    arriveAt(state, who);
-    emit(state.events, { type: 'climbed', who, id });
-    return used();
-  }
-  let best: EntityId | null = null;
-  let least = Infinity;
-  for (const id of query(state.entities, 'fighter', 'ai', 'pos')) {
-    const f = getComp(state.entities, id, 'fighter')!;
-    const at = centerPx(state, id);
-    if (f.team === 0 || f.state === 'dead' || !at || isGreatFoe(state, id)) continue;
-    if ((getComp(state.entities, id, 'body')?.w ?? 0) > UC.line.bodyW * SUBPX) continue;
-    const on = ahead(at);
-    if (on === null || on >= least || rockBetween(state, me, at)) continue;
-    least = on;
-    best = id;
-  }
-  if (best === null) {
-    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
-    return true;
-  }
-  const pull = Math.max(0, least - 20) * SUBPX;
-  nudge(state, best, Math.round((-d.x / l) * pull), Math.round((-d.y / l) * pull));
-  applyStatus(state, best, 'dazed', who, { ticks: 20 });
-  return used();
 }

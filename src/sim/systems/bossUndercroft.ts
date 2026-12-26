@@ -6,7 +6,6 @@
 import { MOVEMENT } from '../../content/balance/movement';
 import type { BossDef } from '../../content/creatures/bosses/types';
 import { centerPx } from '../combat/center';
-import { startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -87,7 +86,7 @@ function rises(state: SimState, id: EntityId, def: BossDef, hands: Hands): boole
   emit(state.events, { type: 'surfaced', id });
   if (picked) {
     const me = centerPx(state, id);
-    startAttack(state, id, r.attack, hero(state)?.at ?? me ?? { x: 0, y: 0 });
+    hands.strike(state, id, r.attack, hero(state)?.at ?? me ?? { x: 0, y: 0 });
     return false;
   }
   // Nowhere left that is dark: it comes up in the light, and does not like it.

@@ -349,9 +349,9 @@ describe('the locks', () => {
     expect(b.isOpen(box)).toBe(false);
   });
 
-  it('every depth has one, but the lake', () => {
+  it('every depth has one', () => {
     const boxes = Object.keys(FIXTURES).filter((k) => /^fixture\.uc\d_strongbox$/.test(k));
-    expect(boxes.length).toBeGreaterThanOrEqual(4);
+    expect(boxes).toHaveLength(5);
   });
 });
 

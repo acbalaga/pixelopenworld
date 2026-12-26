@@ -8,7 +8,6 @@ import type { BossDef } from '../../content/creatures/bosses/types';
 import { FIXTURES } from '../../content/world/fixtures';
 import { takenBy } from '../bossDrill';
 import { centerPx } from '../combat/center';
-import { startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -94,7 +93,7 @@ function channels(state: SimState, id: EntityId, def: BossDef, hands: Hands): bo
   say('done');
   const near = r.then ? query(state.entities, 'avatar', 'pos')[0] : undefined;
   const at = near === undefined ? null : centerPx(state, near);
-  if (r.then && at) startAttack(state, id, r.then, at);
+  if (r.then && at) hands.strike(state, id, r.then, at);
   return false;
 }
 
