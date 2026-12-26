@@ -212,7 +212,8 @@ import { download, showReminder } from '../ui/dom/backup';
 import type { SavePlain } from '../save';
 import { findAvatar } from '../shared/summary';
 import { CombatFeedback } from '../render/feedback';
-import { BurstFx } from '../render/burstFx';
+import type { SkillFx } from '../render/skillFx';
+import { shotSprite } from '../render/shots';
 import { PanelCache } from '../ui/panel';
 import { drawCanvasButton, type ButtonKit } from '../ui/hud/canvasButton';
 import { drawFoeBars, drawLockFrame } from '../ui/hud/combatHud';
@@ -1662,6 +1663,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     return out;
   };
 
+  // The drawings of spells and skills (POW-M9-21). They come in after the start, so that a phone does not
+  // wait for them; until then a skill works and goes undrawn.
+  let skillFx: SkillFx | null = null;
+  if (!fly)
+    void import('../render/skillFx').then(
+      (mod) => {
+        skillFx = new mod.SkillFx(state, spriteFrame, (id) =>
+          state.entities.comps.avatar[id] ? 27 : tallOf(id),
+        );
+      },
+      () => undefined,
+    );
+
   /** Clouds a pour left in the air (POW-M9-03 part A). */
   const BREW_MS = 1400;
   const brews: { x: number; y: number; radius: number; kind: string; born: number }[] = [];
@@ -1674,6 +1688,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (!c || !p) continue;
       const x = Math.round(p.x / 256);
       const y = Math.round(p.y / 256);
+      if (skillFx?.cloud(renderer, c, x, y, now, settings.get().reducedMotion)) continue;
+      if (c.kind === 'double') {
+        // What Afterimage leaves is the player, standing where they were (POW-M9-21).
+        const a = animOf('char.player', 'idle', 4);
+        const left = Math.min(1, (c.until - state.tick) / 45);
+        renderer.drawSprite(Layer.Objects, atlas.animFrame(a, 0), x, y + 4, false, 0.5 * left);
+        continue;
+      }
       for (const d of cloudDabs(c.kind, c.radius, c.until - state.tick, now))
         renderer.drawRect(Layer.Objects, x + d.dx, y + d.dy, d.w, d.h, d.color, d.alpha);
     }
@@ -2183,7 +2205,6 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   audio.setMuted('master', settings.get().muted);
   settings.subscribe((st) => audio.setMuted('master', st.muted));
   const feedback = new CombatFeedback({ hit: INK, crit: GOLD, hurt: HURT });
-  const bursts = new BurstFx((school) => BOLT_TAIL[school] ?? BOLT_PLAIN);
   /** The player has been told their bolts are weak, and has not had Focus to spare since. */
   let dimTold = false;
   const skillFeed = new SkillFeed(router);
@@ -2650,6 +2671,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       facing = Math.abs(wx) > Math.abs(wy) ? (wx > 0 ? 2 : 6) : wy > 0 ? 4 : 0;
     } else if ((v && (v.x !== 0 || v.y !== 0)) || (!state.entities.comps.avatar[id] && walking))
       name = 'walk';
+    // The body's part in a spell or skill that no swing shows (POW-M9-21). A singer on the move walks.
+    const cast = id === who && !working ? skillFx?.pose(id, now) : null;
+    if (cast && !(name === 'walk' && cast.name === 'work_hands')) [name, t] = [cast.name, cast.t];
     // On a wall the climber faces it, whichever way they move (POW-M9-04).
     if (id === who && isClimbing(state, id)) facing = 0;
     else if (id === who && isSledding(state, id)) facing = 4;
@@ -2765,7 +2789,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   ? y - 4
                   : y,
       atlas.animFlip(a),
-      (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) : 1),
+      (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) * (skillFx?.solid(id) ?? 1) : 1),
     );
     if (spilled) renderer.drawSprite(Layer.Objects, frostFrames.over, x + 9, y + 2, false, 1);
     if (carted) drawCart(x, y);
@@ -2975,7 +2999,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           }
           const now = performance.now();
           feedback.onEvents(state.events.list, now, centerOf, who, settings.get().reducedMotion);
-          bursts.onEvents(state.events.list, now);
+          skillFx?.onTick(state.events.list, now);
           const spare = state.entities.comps.pools[who];
           if (spare && spare.foc * 2 > spare.focMax) dimTold = false;
           {
@@ -4305,13 +4329,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           if (bp && pr) {
             const bx = Math.round(bp.x / 256);
             const by = Math.round(bp.y / 256);
-            const kind = ['archery', 'ember', 'hexing', 'stone', 'tide'].includes(pr.element)
-              ? pr.element
-              : pr.plain
-                ? 'hexing'
-                : 'none';
+            const kind = shotSprite(pr);
             const frame =
-              kind === 'archery'
+              kind === 'archery' || kind === 'pinning'
                 ? arrowFrame(pr.vx, pr.vy)
                 : Math.floor(now / 90) % 2 === 0
                   ? 'a'
@@ -4353,7 +4373,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               '#ffd96a',
             );
         }
-        bursts.draw(renderer, now, settings.get().reducedMotion);
+        skillFx?.draw(renderer, view, now, settings.get().reducedMotion, dark);
         drawTells(renderer, state, tallOf);
         if (!dark)
           drawFoeBars(renderer, state, camera.x + shake.x, camera.y + shake.y, now, tallOf);

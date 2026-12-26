@@ -146,3 +146,12 @@ Goal: found while building the Crown. A page loads only the region the save stan
 Scope: the save manager and the importer wait for a save's content before they check it. Content that can't be fetched never counts against the save. A save that never left Dawnmeadow loads nothing more.
 Acceptance: `tests/unit/saveCheckRegions.test.ts`.
 Follow-up: a one-time repair for saves the fault already marked, with the next change to the save format.
+
+### POW-M9-21 Every spell and skill has a drawing
+
+Size: L Depends: M9-10 part B Status: DONE
+
+Goal: owner playtest, 2026-12-26: "Check all spells and skills if they have drawn sprites and animations. Case in point, the fire/flame ring doesn't have any drawing or sprite. Other spells too".
+Scope: a check of all 84 techniques for an icon, a pose and a drawing in the world (`docs/ops/skill-drawings.md`). Drawings for every active technique, over the shape it hits: rings, cones, lines, blade sweeps, shields, songs, and what a body wears while it is warded, hexed, hidden or burning. A cast, a song or a leap for every technique that has no swing. An icon of its own for each of the 68 that had a copy or none. Damage, costs, timing and the save are unchanged.
+Acceptance: `tests/unit/skillDrawings.test.ts` uses every active technique and fails if one shows nothing. `tests/unit/techniqueIcons.test.ts` fails on a missing, shared or badge-only icon. Reduced motion shows each drawing standing still. The drawings load after the game has started.
+Follow-ups: a look at them on a phone, for size and frame rate in a crowded fight.

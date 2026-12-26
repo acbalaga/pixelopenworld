@@ -1,6 +1,8 @@
 import type { SpriteDef } from '../types';
 import { Img, toSprite } from '../gen/img';
 import { outline } from '../gen/iconKit';
+import { KEY } from './iconGrid';
+import { skillIcons } from './skillIcons';
 
 /**
  * Button and status icons, 12 x 12, drawn like the item icons (POW-M12-07): shaded from the top
@@ -8,56 +10,6 @@ import { outline } from '../gen/iconKit';
  * read on a dark button, a light one and the open world. One frame each, `base`.
  */
 const SIZE = 12;
-
-/** Grid letters to palette indices. Each ramp runs dark to light. */
-const KEY: Readonly<Record<string, number>> = {
-  // Neutrals.
-  k: 0,
-  w: 3,
-  // Wood and skin.
-  o: 4,
-  b: 5,
-  c: 6,
-  d: 7,
-  // Leaf.
-  g: 8,
-  h: 9,
-  i: 10,
-  j: 11,
-  // Water.
-  q: 12,
-  r: 13,
-  s: 14,
-  t: 15,
-  // Stone.
-  S: 16,
-  T: 17,
-  Z: 18,
-  z: 19,
-  // Fire.
-  e: 20,
-  f: 21,
-  F: 22,
-  y: 23,
-  // Violet.
-  u: 24,
-  U: 25,
-  x: 26,
-  X: 27,
-  // Metal.
-  N: 28,
-  n: 29,
-  m: 30,
-  M: 31,
-  // Gold.
-  G: 44,
-  H: 45,
-  I: 46,
-  J: 47,
-};
-
-/** The drawing of each icon, so a sibling technique can start from the same art (see `variant`). */
-const DRAWN = new Map<string, readonly string[]>();
 
 /** Paints a 10 x 10 grid inside the 1 px margin the outline needs, then outlines it. */
 function paint(rows: readonly string[]): Img {
@@ -74,78 +26,7 @@ function paint(rows: readonly string[]): Img {
 }
 
 function icon(id: string, rows: readonly string[]): SpriteDef {
-  DRAWN.set(id, rows);
   return toSprite(id, 'ui', [0, 0], { base: paint(rows) });
-}
-
-/** The badge: light marks on the darkest neutral, so it stays apart from the art under it. */
-const BADGE_BACK = 0;
-const BADGE_INK = 3;
-/** Rank 75 has gold ones. */
-const BADGE_GOLD = 47;
-
-/** Corner badges that tell two techniques of one family apart: bars, dots, a plus. */
-const BADGES: readonly (readonly [number, number][])[] = [
-  [
-    [8, 8],
-    [8, 9],
-    [8, 10],
-    [10, 8],
-    [10, 9],
-    [10, 10],
-  ],
-  [
-    [8, 8],
-    [10, 8],
-    [9, 9],
-    [8, 10],
-    [10, 10],
-  ],
-  [
-    [9, 8],
-    [8, 9],
-    [9, 9],
-    [10, 9],
-    [9, 10],
-  ],
-  // The third band, rank 30 (POW-M8-09 part B): a ring.
-  [
-    [8, 8],
-    [9, 8],
-    [10, 8],
-    [8, 9],
-    [10, 9],
-    [8, 10],
-    [9, 10],
-    [10, 10],
-  ],
-  // Rank 75 (POW-M9-10B): a gold square, full.
-  [
-    [8, 8],
-    [9, 8],
-    [10, 8],
-    [8, 9],
-    [9, 9],
-    [10, 9],
-    [8, 10],
-    [9, 10],
-    [10, 10],
-  ],
-];
-
-/**
- * A technique that would otherwise share its icon with another (the second of a family, or one
- * that reuses a status picture). It is the same art with a small badge on a dark corner, so the
- * button changes when the player swaps one for the other (G4 playtest).
- */
-function variant(id: string, baseId: string, badge: 0 | 1 | 2 | 3 | 4): SpriteDef {
-  const base = DRAWN.get(baseId);
-  if (!base) throw new Error(`no icon ${baseId} to vary`);
-  const im = paint(base);
-  im.rect(7, 7, 11, 11, BADGE_BACK);
-  for (const [x, y] of BADGES[badge] as readonly [number, number][])
-    im.set(x, y, badge === 4 ? BADGE_GOLD : BADGE_INK);
-  return toSprite(id, 'ui', [0, 0], { base: im });
 }
 
 /** Attack: a sword on the diagonal. */
@@ -498,20 +379,6 @@ const hushed = icon('ui.status_hushed', [
   'H.w.......',
 ]);
 
-/** Rank 75: a star over a level line. */
-const mastery = icon('ui.icon_mastery', [
-  '....JJ....',
-  '....JJ....',
-  '...JwwJ...',
-  'JJJJwwJJJJ',
-  '.JwwwwwwI.',
-  '..JwwwwI..',
-  '..JwwwwI..',
-  '.JwII.IwI.',
-  '.JI....II.',
-  '..........',
-]);
-
 /** Rested: a crescent moon. */
 const rested = icon('ui.status_rested', [
   '...JJJ....',
@@ -708,58 +575,6 @@ const note = icon('ui.icon_note', [
   '.MM....MM.',
 ]);
 
-/** Icons for the techniques that share art with a sibling. */
-const VARIANTS: readonly SpriteDef[] = [
-  variant('ui.icon_crosscut', 'ui.icon_attack', 0),
-  variant('ui.icon_ambush', 'ui.icon_attack', 2),
-  variant('ui.icon_thrust', 'ui.icon_lunge', 1),
-  variant('ui.icon_sweep', 'ui.icon_whirl', 1),
-  variant('ui.icon_scatter', 'ui.icon_arrow', 1),
-  variant('ui.icon_flurry', 'ui.icon_palm', 1),
-  variant('ui.icon_bash', 'ui.icon_guard', 1),
-  variant('ui.icon_bulwark', 'ui.status_warded', 1),
-  variant('ui.icon_ward', 'ui.status_warded', 2),
-  variant('ui.icon_shadowstep', 'ui.icon_dodge', 1),
-  variant('ui.icon_flame_ring', 'ui.icon_ember', 1),
-  variant('ui.icon_undertow', 'ui.icon_splash', 1),
-  variant('ui.icon_tailwind', 'ui.icon_gust', 1),
-  variant('ui.icon_earth_wall', 'ui.icon_stone', 1),
-  variant('ui.icon_drain', 'ui.status_hexed', 1),
-  variant('ui.icon_lullaby', 'ui.icon_note', 1),
-  // The third band, rank 30 (POW-M8-09 part B): the family's art with a ring badge.
-  variant('ui.icon_rend', 'ui.icon_attack', 3),
-  variant('ui.icon_quake', 'ui.icon_slam', 3),
-  variant('ui.icon_vault', 'ui.icon_lunge', 3),
-  variant('ui.icon_pinning', 'ui.icon_arrow', 3),
-  variant('ui.icon_counter_grip', 'ui.icon_palm', 3),
-  variant('ui.icon_reflect', 'ui.icon_guard', 3),
-  variant('ui.icon_riposte', 'ui.icon_dodge', 3),
-  variant('ui.icon_fire_field', 'ui.icon_ember', 3),
-  variant('ui.icon_bubble', 'ui.icon_splash', 3),
-  variant('ui.icon_cyclone', 'ui.icon_gust', 3),
-  variant('ui.icon_stoneskin', 'ui.icon_stone', 3),
-  variant('ui.icon_cleanse', 'ui.icon_heart', 3),
-  variant('ui.icon_echo', 'ui.status_hexed', 3),
-  variant('ui.icon_pickpocket', 'ui.icon_hide', 3),
-  variant('ui.icon_rally', 'ui.icon_note', 3),
-  // Rank 75 (POW-M9-10B): the family's art with a gold badge.
-  variant('ui.icon_thousand_cuts', 'ui.icon_attack', 4),
-  variant('ui.icon_fault_line', 'ui.icon_slam', 4),
-  variant('ui.icon_hold_the_line', 'ui.icon_lunge', 4),
-  variant('ui.icon_arrowfall', 'ui.icon_arrow', 4),
-  variant('ui.icon_open_hand', 'ui.icon_palm', 4),
-  variant('ui.icon_gatehouse', 'ui.icon_guard', 4),
-  variant('ui.icon_afterimage', 'ui.icon_dodge', 4),
-  variant('ui.icon_falling_star', 'ui.icon_ember', 4),
-  variant('ui.icon_spring_tide', 'ui.icon_splash', 4),
-  variant('ui.icon_skystep', 'ui.icon_gust', 4),
-  variant('ui.icon_standing_stones', 'ui.icon_stone', 4),
-  variant('ui.icon_second_breath', 'ui.icon_heart', 4),
-  variant('ui.icon_borrowed_shadow', 'ui.status_hexed', 4),
-  variant('ui.icon_vanish', 'ui.icon_hide', 4),
-  variant('ui.icon_whole_room', 'ui.icon_note', 4),
-];
-
 export const UI_ICONS: readonly SpriteDef[] = [
   attack,
   lunge,
@@ -786,7 +601,6 @@ export const UI_ICONS: readonly SpriteDef[] = [
   elixirStatus,
   blinded,
   hushed,
-  mastery,
   rested,
   shaken,
   buy,
@@ -801,5 +615,5 @@ export const UI_ICONS: readonly SpriteDef[] = [
   heart,
   hide,
   note,
-  ...VARIANTS,
+  ...skillIcons(icon),
 ];

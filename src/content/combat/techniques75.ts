@@ -12,13 +12,13 @@ const text = (short: string): { nameKey: string; descKey: string } => ({
 });
 
 /** One that works by itself. */
-const still = (skill: string, name: string, icon = 'ui.icon_mastery'): TechniqueDef => ({
+const still = (skill: string, name: string): TechniqueDef => ({
   id: `technique.${skill}_${name}`,
   skill: `skill.${skill}`,
   band: 75,
   source: 'trial',
   ...text(`${skill}_${name}`),
-  icon,
+  icon: `ui.icon_${name}`,
   kind: 'passive',
 });
 
@@ -85,7 +85,7 @@ export const TECHNIQUES_75: readonly TechniqueDef[] = [
     requires: { off: 'shield' },
     effects: [{ kind: 'gatehouse' }],
   }),
-  still('evasion', 'afterimage', 'ui.icon_afterimage'),
+  still('evasion', 'afterimage'),
   active('ember', 'ember_falling_star', {
     cost: { pool: 'foc', amount: 750 },
     cooldown: 450,

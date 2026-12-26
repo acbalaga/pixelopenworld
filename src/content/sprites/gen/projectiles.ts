@@ -14,6 +14,7 @@ const STONE: Tones4 = [16, 17, 18, 19];
 const VIOLET: Tones4 = [24, 25, 26, 27];
 const BILE: Tones4 = [8, 9, 10, 11];
 const WATER: Tones4 = [12, 13, 14, 15];
+const WIND: Tones4 = [28, 30, 15, 3];
 
 /** East, south east, south, south west, west, north west, north, north east. */
 export const ARROW_FACINGS = 8;
@@ -100,6 +101,7 @@ export function projectileSprites(): SpriteDef[] {
     toSprite('proj.hexing', 'core', [C, C], { a: orb(VIOLET, 3, false), b: orb(VIOLET, 3, true) }),
     toSprite('proj.stone', 'core', [C, C], { a: stoneImg(false), b: stoneImg(true) }),
     toSprite('proj.tide', 'core', [C, C], { a: orb(WATER, 3, false), b: orb(WATER, 3, true) }),
+    toSprite('proj.gale', 'core', [C, C], { a: orb(WIND, 3, false), b: orb(WIND, 3, true) }),
     toSprite('proj.none', 'core', [C, C], { a: orb(BILE, 2, false), b: orb(BILE, 2, true) }),
   ];
 }

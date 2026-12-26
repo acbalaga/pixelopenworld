@@ -286,7 +286,7 @@ const LIST: readonly TechniqueDef[] = [
     source: 'insight',
     insight: { event: 'perfectDodge' },
     ...text('evasion_light_feet'),
-    icon: 'ui.icon_dodge',
+    icon: 'ui.icon_light_feet',
     kind: 'passive',
     passive: [{ stat: 'perfectWindow', add: TB.lightFeetTicks }],
   },
