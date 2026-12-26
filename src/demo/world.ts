@@ -19,6 +19,7 @@ import region5Url from '../../baked/atlas-region-5.png?url';
 import region6Url from '../../baked/atlas-region-6.png?url';
 import region7Url from '../../baked/atlas-region-7.png?url';
 import region8Url from '../../baked/atlas-region-8.png?url';
+import region9Url from '../../baked/atlas-region-9.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -454,6 +455,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-6': region6Url,
       'region-7': region7Url,
       'region-8': region8Url,
+      'region-9': region9Url,
       dungeon: dungeonUrl,
     }),
   }));

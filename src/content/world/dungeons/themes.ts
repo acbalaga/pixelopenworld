@@ -1951,7 +1951,7 @@ const ROWS: readonly Row[] = [
     [32, 4, 5, 6],
     LEAF,
     kit('root', 'root', 'stump', 'knot'),
-    ['rootlet', 'pebble', 'leafpile'],
+    ['rootlet', 'pebble', 'mistcap'],
     9,
     0.14,
   ],

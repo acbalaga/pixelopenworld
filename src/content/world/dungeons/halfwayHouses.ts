@@ -182,7 +182,11 @@ const panesOf = (id: string): { x: number; y: number; kind: string }[] =>
     ).flatMap(([s, d]) => {
       if (s !== id) return [];
       const at = M.at(s as StreetId, d);
-      return [{ x: at.x + 1, y: at.y, kind: k(`pane_${h}`) }];
+      // A house on the south side shows only what its window throws on the street.
+      const south = at.y > 4;
+      return [
+        { x: at.x + 1, y: south ? at.y - 2 : at.y, kind: k(`${south ? 'spill' : 'pane'}_${h}`) },
+      ];
     }),
   );
 
@@ -240,13 +244,15 @@ const PARTS: FixtureDef[] = [
   ...['s1', 's2', 's3', 's4', ...HOUSES.map(([id]) => id)].map((r) =>
     hangingLamp(`uc5_lamp_${r}`, r.startsWith('s') ? 8 : 6),
   ),
-  ...HOUSES.map(([id]): FixtureDef => ({
-    kind: k(`pane_${id}`),
-    type: 'decor',
-    sprite: 'prop.uc_pane',
-    size: 0,
-    present: { from: lampFlag(`uc5_lamp_${id}`) },
-  })),
+  ...HOUSES.flatMap(([id]) =>
+    (['pane', 'spill'] as const).map((what): FixtureDef => ({
+      kind: k(`${what}_${id}`),
+      type: 'decor',
+      sprite: `prop.uc_${what}`,
+      size: 0,
+      present: { from: lampFlag(`uc5_lamp_${id}`) },
+    })),
+  ),
   reading('uc5_board_street', 'board'),
   // Shut until every window on the last stretch of street is lit.
   ...tucked(ID, 'street', { items: [{ item: 'item.pearl', qty: 3 }], coin: 460 }),

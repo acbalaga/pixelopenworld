@@ -754,7 +754,7 @@ export const FISH: readonly FishDef[] = [
     difficulty: 2,
   },
   {
-    item: 'item.fish_blind_carp',
+    item: 'item.fish_white_carp',
     water: ['lake'],
     region: 'undercroft',
     weight: 5,

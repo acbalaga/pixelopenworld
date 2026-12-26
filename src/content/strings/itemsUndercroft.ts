@@ -24,8 +24,8 @@ const UNDER: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'Shoalfin',
     'As long as a finger, and bright enough to read by. It has never been alone before.',
   ],
-  'item.fish_blind_carp': [
-    'Blind Carp',
+  'item.fish_white_carp': [
+    'White Carp',
     'White all over, with nothing where the eyes would be. It knew you were there an hour ago.',
   ],
   'item.fish_slate_loach': [

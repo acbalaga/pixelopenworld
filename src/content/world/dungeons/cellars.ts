@@ -13,6 +13,7 @@ import type { FixtureDef } from '../fixtures';
 import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import { chest, gate, reading } from './parts';
+import { SHAFT_FIXTURES } from './shaftHall';
 import type { DungeonEdge } from './types';
 import { cageAt, fill, hangingLamp, left, liftParts, SHUT_DOOR, strongbox, tucked } from './undercroftParts';
 
@@ -411,6 +412,7 @@ const EDGES: readonly DungeonEdge[] = [
 ];
 
 const PARTS: FixtureDef[] = [
+  ...SHAFT_FIXTURES,
   SHUT_DOOR,
   // The road's lamps are the easiest in the Undercroft, and hold the dark off farthest.
   ...UNDERWAY_ROOMS.map((r) =>
