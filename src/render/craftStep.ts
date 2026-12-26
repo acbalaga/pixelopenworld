@@ -353,11 +353,11 @@ function quench(p: Pen, v: Of<'quench'>): void {
     v.heat > 820 ? pal(3) : EMBER[v.heat > 560 ? 3 : v.heat > 300 ? 2 : v.heat > 90 ? 1 : 0];
   // The trough, with the sky in it.
   p.box(mid - 30, 18, 60, 9, DARK);
-  p.box(mid - 28, 18, 56, 7, pal(24));
-  p.box(mid - 28, 18, 56, 1, pal(27));
+  p.box(mid - 28, 18, 56, 7, pal(13));
+  p.box(mid - 28, 18, 56, 1, pal(15));
   // The blade in its tongs: over the water, or under it.
   const y = under ? 19 : 6;
-  p.box(mid - 23, y - 1, 40, 5, under ? pal(24) : DARK);
+  p.box(mid - 23, y - 1, 40, 5, under ? pal(13) : DARK);
   p.box(mid - 22, y, 38, 3, hot);
   p.box(mid + 16, y, 14, 1, INK);
   p.box(mid + 16, y + 2, 14, 1, INK);
