@@ -1,3 +1,4 @@
+import { drillTakePct } from '../bossDrill';
 import { atPeace, fireTakePct } from '../bossFires';
 import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
@@ -473,7 +474,8 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     amount = Math.max(1, Math.floor((amount * MIRE.sexton.frontPct) / 100));
   // Frostspine's bosses are hurt most beside a fire that burns (POW-M9-05).
   if (amount > 0) {
-    const pct = fireTakePct(state, dst);
+    // The Drillmaster least while your own statues stand by it (POW-M9-08).
+    const pct = Math.round((fireTakePct(state, dst) * drillTakePct(state, dst)) / 100);
     if (pct !== 100) amount = Math.max(1, Math.floor((amount * pct) / 100));
   }
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.

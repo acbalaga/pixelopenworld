@@ -160,8 +160,11 @@ export type FixtureType =
   /** A placed piece with a use of its own (POW-M6-13): a planter, a trophy stand, a fish tank, a bookshelf. */
   | 'piece';
 
-/** What can press a plate (M4-08). The default is a block alone, as in the first cave. */
-export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall';
+/**
+ * What can press a plate (M4-08). The default is a block alone, as in the first cave. A `statue` is a mover
+ * that `weighs` (POW-M9-08).
+ */
+export type PlateHolder = 'avatar' | 'creature' | 'block' | 'wall' | 'statue';
 
 /**
  * Kinds of hit that break a wall: a heavy weapon swing, a Stone hit, an Ember hit, a Tide hit,
@@ -197,6 +200,39 @@ export interface FixtureDef {
   wets?: true;
   /** Slot: the items it takes, one at a time, and what it holds from the start. `bridge` is a gap. */
   slot?: { takes: readonly string[]; starts?: string; bridge?: true };
+  /**
+   * Switch: turned, it goes round these settings, beginning with the first (POW-M9-08): a winch, an order
+   * board. What it stands at is in `fed`, so a gate reads it with `ruled`, and a mover with `follows`.
+   */
+  dial?: readonly string[];
+  /** Switch with a `dial`: a hand on it only ever puts it back to the first setting (the parade ground). */
+  callsBack?: true;
+  /** Switch: every switch of this group turns when one of them does: two handles on one thing. */
+  twin?: string;
+  /** It hangs from the mover of this kind and goes with it (the winch on a hanging floor). */
+  rides?: string;
+  /**
+   * Gate: open while the Long Evening is at one of these parts of itself (`sim/evening`), or, with the
+   * switch `bell` on, at one of `then` instead.
+   */
+  evening?: { parts: readonly number[]; bell?: string; then?: readonly number[] };
+  /**
+   * Gate that shuts by itself: it opens to whoever stands this far from it, in tiles, whatever else it
+   * minds. That is the side people leave by, so nobody is shut in behind it (POW-M9-08).
+   */
+  lets?: readonly [number, number];
+  /** Gate: shut to anybody who carries this item, and open to anybody who does not (the Mint). */
+  empty?: string;
+  /**
+   * Breakable: cut, it grows back after `ticks`, less `each` for every other of its kind that stands cut,
+   * and never sooner than `least` (the Hedge Maze).
+   */
+  grows?: { ticks: number; each: number; least: number };
+  /**
+   * Flood: a step over a drop, there only while somebody is moving. Whoever stands still on it for `ticks`
+   * goes through, and comes to at `back`, in tiles from it (the Lost Stair).
+   */
+  fleeting?: { ticks: number; back: readonly [number, number] };
   /**
    * Gate or flood: open only while the hook of this kind holds this sign, and a switch works only
    * then (the House of Rules, POW-M9-07).
@@ -504,6 +540,17 @@ export interface FixtureDef {
     wall?: true;
     /** It carries nothing and stops for nobody: a shadow going over the ground (POW-M9-07). */
     airy?: true;
+    /** It hangs over a drop, and can be walked on: a floor on chains (POW-M9-08). */
+    floor?: true;
+    /**
+     * It goes nowhere of its own accord: it goes to the place on its path that a dial is set to, or as far
+     * along as there are switches of these kinds on, or to the part the Long Evening is at (`evening`).
+     */
+    follows?: string | readonly string[];
+    /** It weighs a plate down, as a block does: a statue that does as it's told. */
+    weighs?: true;
+    /** Two that pass walk by each other, and one waits a tile short of a place that is taken. */
+    passes?: true;
   };
   tilt?: {
     w: number;

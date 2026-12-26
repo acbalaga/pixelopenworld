@@ -23,4 +23,40 @@ export const CROWN_STRINGS = {
     lit: 'It catches at the back, and then all at once. The Cold Forge is burning.',
   },
   bolt: 'Your hair stands up.',
+  // Its dungeons (POW-M9-08 part B).
+  stepGone: 'You stop, and the step does not. That cost you {n} Health.',
+  // The order boards, by what they are turned to, and the dinner clock.
+  orders: ['At ease.', 'Forward.', 'Hold.'],
+  yours: 'They are yours again.',
+  evening: [
+    'The clock says soup.',
+    'The clock says dancing.',
+    'The clock says toasts.',
+    'The clock says coats.',
+  ],
+  channel: {
+    'boss.gate_stone': {
+      begun: 'It takes hold of the floor it stands by, and the cracks in it start to close.',
+      stopped: 'The floor goes out from under it.',
+      done: 'It stands up with fewer cracks in it.',
+      last: '',
+    },
+    'boss.chamberlain': {
+      begun: 'It opens its watch. Every clock in the room starts back toward the soup.',
+      stopped: 'One clock is late, and the evening stumbles over it.',
+      done: 'It is the soup again, and nobody has laid a hand on it.',
+      last: 'The third clock is late. There will not be another soup.',
+    },
+  },
+  drill: {
+    taken: 'It gives an order, and one of your soldiers goes over to it.',
+    back: 'All three are yours again, and there is nobody for it to stand behind.',
+  },
+  relieve: {
+    begun: 'It hears the words, and lowers its sword. Stand at the post, and stay there.',
+    skill: 'It hears the words, and lowers its sword. Stand at the post. It will be hard to stay.',
+    pull: 'Something draws you off the post. Lean the other way.',
+    lost: 'The post is empty. It takes up its sword again.',
+    kept: 'The night is over. Somebody came.',
+  },
 } as const;

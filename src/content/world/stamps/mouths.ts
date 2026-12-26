@@ -36,4 +36,11 @@ export const MOUTH_STAMPS: StampV2[] = [
   mouth('gd_mouth_slot', 'tile.cave_arch', Terrain.RedFloor, 'tile.red_rock_1'),
   mouth('gd_mouth_salt', 'tile.cave_arch', Terrain.SaltPan, 'tile.salt_stack'),
   mouth('gd_mouth_glass', 'tile.cliff_door', Terrain.Glass, 'tile.glass_spire_0'),
+  // The Crown's (POW-M9-08 part B).
+  mouth('cr_mouth_court', 'tile.crown_arch', Terrain.WhitePave, 'tile.crown_column_broken'),
+  mouth('cr_mouth_hedge', 'tile.cave_arch', Terrain.Grass, 'tile.hedge_ball'),
+  mouth('cr_mouth_wood', 'tile.cave_arch', Terrain.Grass, 'tile.white_logs'),
+  mouth('cr_mouth_drift', 'tile.cliff_door', Terrain.WhitePave, 'tile.crown_rock_0'),
+  mouth('cr_mouth_storm', 'tile.cave_arch', Terrain.StormRock, 'tile.storm_spire_0'),
+  mouth('cr_mouth_gilt', 'tile.cliff_door', Terrain.GiltFloor, 'tile.gilt_pillar'),
 ];

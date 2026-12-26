@@ -19,6 +19,7 @@ import { countItem } from '../items';
 import { shutTap, tapOpen } from '../taps';
 import { rippling } from '../mireWater';
 import type { SimState } from '../state';
+import { crownBossDone, crownBossTurn } from './bossCrown';
 import { desertBossDone, desertBossTurn, type Hands } from './bossDesert';
 
 const TILE = 16;
@@ -70,6 +71,8 @@ export function lostTo(state: SimState, id: EntityId, who: EntityId): boolean {
   const def = b ? findBoss(b.id) : undefined;
   // With all its fires burning it leaves whoever lit them alone (the Whitemane).
   if (def?.fires?.calm && atPeace(state, id)) return true;
+  // While somebody stands its watch for it, the Regent has no quarrel with anyone.
+  if (b?.watch) return true;
   const me = def?.hears ? centerPx(state, id) : null;
   const c = me ? centerPx(state, who) : null;
   if (!b || !def || !me || !c) return false;
@@ -151,7 +154,7 @@ function layOpen(state: SimState, id: EntityId, ticks: number): void {
   emit(state.events, { type: 'staggerBreak', id });
 }
 
-/** What the desert's bosses do to anybody goes through here. */
+/** What the desert's and the Crown's bosses do to anybody goes through here. */
 const HANDS: Hands = {
   layOpen,
   hurt: (state, id, amount, by) => {
@@ -268,6 +271,7 @@ export function bossSystem(state: SimState): void {
     if (f.state === 'dead') {
       b.resolved = 'fight';
       desertBossDone(state, def);
+      crownBossDone(state, def);
       emit(state.events, { type: 'bossResolved', id, boss: def.id, how: 'fight' });
       continue;
     }
@@ -312,7 +316,7 @@ export function bossSystem(state: SimState): void {
       continue;
     }
     crashes(state, id, def);
-    const busy = desertBossTurn(state, id, def, HANDS);
+    const busy = desertBossTurn(state, id, def, HANDS) || crownBossTurn(state, id, def, HANDS);
 
     // The scripted pattern: one attack, a wait, the next, around.
     if (!busy && phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {
@@ -365,6 +369,7 @@ export function bossSystem(state: SimState): void {
       if (def.objective.steps.every((s) => b.done.includes(s.id))) {
         b.resolved = 'objective';
         desertBossDone(state, def);
+        crownBossDone(state, def);
         // What was done to it was done to it today: tomorrow's has to be followed again.
         const flags = who === null ? undefined : getComp(state.entities, who, 'journal')?.flags;
         for (const s of def.objective.steps) {

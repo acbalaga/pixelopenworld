@@ -15,16 +15,18 @@ import { someoneIn } from './dungeon';
 /** The sign that hushes the room its hook is in. */
 export const QUIET_SIGN = 'item.rule_quiet';
 
-function set(state: SimState, id: number, on: boolean): void {
+/** Opens or shuts a gate or a channel, never on top of anybody. A `quiet` one says nothing of it. */
+export function setGate(state: SimState, id: number, on: boolean, quiet = false): void {
   const f = getComp(state.entities, id, 'fixture');
   const body = getComp(state.entities, id, 'body');
   if (!f || f.open === on || (!on && someoneIn(state, id))) return;
   f.open = on;
   if (body) body.solid = !on;
-  emit(state.events, { type: on ? 'gateOpened' : 'gateClosed', id });
+  if (!quiet) emit(state.events, { type: on ? 'gateOpened' : 'gateClosed', id });
 }
 
-function gates(state: SimState): void {
+/** Gates that mind a sign or a dial, and gates that open on an echo. */
+export function signGates(state: SimState): void {
   const rung = new Set<string>();
   for (const e of state.events.list)
     if ((e.type === 'switchChanged' && e.on) || (e.type === 'plateChanged' && e.pressed)) {
@@ -35,12 +37,13 @@ function gates(state: SimState): void {
     const f = getComp(state.entities, id, 'fixture');
     const def = f ? FIXTURES[f.kind] : undefined;
     if (!f || !def) continue;
-    if (def.ruled && def.type !== 'switch') set(state, id, signOn(state, def.ruled));
+    if (def.ruled && def.type !== 'switch') setGate(state, id, signOn(state, def.ruled));
     if (!def.echo) continue;
     // The echo's own time runs in `until`: it opens for the last of it, and `elements` shuts it again.
     if (def.plate && rung.has(def.plate))
       f.until = state.worldTick + def.echo.after + def.echo.holds;
-    if (f.until !== undefined && state.worldTick >= f.until - def.echo.holds) set(state, id, true);
+    if (f.until !== undefined && state.worldTick >= f.until - def.echo.holds)
+      setGate(state, id, true);
   }
 }
 
@@ -81,6 +84,6 @@ function hush(state: SimState): void {
 /** Runs after the fixtures, before the bosses. */
 export function desertRoomsSystem(state: SimState): void {
   if (state.region !== 'glass_desert') return;
-  gates(state);
+  signGates(state);
   hush(state);
 }

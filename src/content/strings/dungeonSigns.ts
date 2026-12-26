@@ -179,4 +179,63 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
   gm12_ask_camel: 'QUESTION TWO. Must a camel drink every day?',
   gm12_ask_glass: 'QUESTION THREE. Does the glass give away somebody who walks?',
   gm12_ask_mirage: 'QUESTION FOUR. Is a mirage gone when you reach it?',
+  // The Keep in Pieces: cut in the stone.
+  kp_board_porch: 'THE CASTLE STANDS WHERE IT IS PUT. Wind it along.',
+  kp_board_well: 'This was the great hall. The floor of it went down, and the rest of us went up.',
+  kp_board_loft:
+    'Four chains and three floors, all painted. The first chain holds the near floor. The second holds the near one and the middle one. The third holds the middle one and the far one, and the fourth the far one alone. There are two landings in the picture.',
+  kp_board_court:
+    'ONE STONE SHUT THE ARCH, and it has got up. It mends itself out of the floor beside it. There is still a gap at the top of the arch, for whoever knows stone.',
+  kp_board_landing: 'Rooms counted before: two hundred and eleven. Rooms found again: this one.',
+  // The Empty Garrison: orders.
+  eg_board_gate:
+    'THREE ORDERS AND NO MORE. At ease, forward, hold. A soldier given one keeps to it in every room.',
+  eg_board_hall:
+    'The company at drill. The first holds by the west door. The second has gone forward to the east one. Smaller, in the corner: a third door, with the first gone forward and the other two on hold.',
+  eg_board_drill:
+    'NO BOARD FOR THE SECOND IN THIS HALL. Whatever they were told outside, they are doing.',
+  eg_board_ground:
+    'The full parade, the length of the wall. The roll is read. On two notes they stand up straight, and on four they dress the line. On one they turn about. On three they go home, and the Drillmaster goes with them.',
+  eg_board_honor:
+    'Honor guard, by day and by night: the first, the second, the third. Relieved by: and then nothing.',
+  // The Long Evening: cards on easels.
+  le_board_steps: 'SOUP. DANCING. TOASTS. COATS. The front door is answered during the soup.',
+  le_board_hall:
+    'The west door is for the dancing. The east door is for the toasts, when the kitchen has rung.',
+  le_board_kitchen:
+    'Pantry: open for the dancing and the toasts. Scullery: open for the coats, and not before. If the bell goes, prop everything.',
+  le_board_dance:
+    'Blue sits down for the soup. Gold steps out for the dancing. Red goes to see about the coats. Nobody else is in the way of anybody.',
+  le_board_table:
+    'THE LAST COURSE. It was to be served hot, and then everybody was to go home. It has not been served.',
+  le_board_coats: 'Coats taken: forty-one. Tickets given: forty-one. Asked for since: none.',
+  // The High Seat.
+  hs_board_gallery:
+    'Eight doors, a land to each, and lines painted on the floor between them, two and two: crown to meadow, iron to wood, tide to mire, glass to frost. Over the ninth door there is room for eight seals.',
+  hs_board_dawn:
+    'One plate is for a stone, and one is for a soldier. This one takes orders from the crown hall.',
+  hs_board_wood: 'What is in the air here comes up through the floor, from the iron hall.',
+  hs_board_tide:
+    'One way over is for low water and one is for high. The mire hall gets whatever you leave.',
+  hs_board_iron:
+    'A cart stops when something stops it. The handle past the gate is for the steam, in here and in the wood hall.',
+  hs_board_mire: 'There is a causeway. It was laid at low water.',
+  hs_board_frost: 'There used to be sun on this floor, through the wall from the glass hall.',
+  hs_board_glass: 'Two mirrors and a glass eye. What light is left over goes on through the wall.',
+  hs_board_crown: 'At ease, the soldier keeps this door for you. Sent forward, they keep another.',
+  hs_board_seat:
+    'A figure in its own light, and four shutters to turn it back with. Lower down, and smaller: somebody reads the old words, and stands at the post, and a whole night goes by.',
+  hs_board_robing: 'Robes of state, one set. Aired every week. Nobody has been measured for them.',
+  // The small ones.
+  cm2_board: 'BOTH HANDS OFF AT THE SAME HOUR. The weights have not been told.',
+  cm3_board:
+    'He has his supper round the room. Morning side first: the far dish, the near dish, the one between. Then the evening side, the same way. Get it wrong and he goes back to bed.',
+  cm4_board: 'PLEASE DO NOT CUT THE HEDGE. It takes it personally.',
+  cm5_board: 'Root undoes root, vine undoes vine, bloom undoes bloom. One pot is all there is.',
+  cm6_board: 'Sap comes down. So does anybody without a burr to stand behind.',
+  cm7_board: 'Five heaps on one fire, and a draft from the west that breathes in and out.',
+  cm9_board: 'A GOOD STAIR, for anybody who is going somewhere.',
+  cm10_board:
+    'The kite brings it down to the first rod. A rod hands it on, to one side or the other.',
+  cm12_board: 'NOBODY GOES THROUGH WITH GOLD ON THEM. The gold has a door of its own.',
 };

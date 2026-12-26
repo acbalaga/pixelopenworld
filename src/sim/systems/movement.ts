@@ -19,6 +19,7 @@ import { climbPct, hasSpikes, isClimbing } from '../climb';
 import { slideMoved, slideVelocity } from '../slide';
 import { dunePct } from '../desert';
 import { moveWithOther } from '../mirrorRoom';
+import { floorMove } from '../floors';
 import { driftMove } from '../stones';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
@@ -160,12 +161,13 @@ export function nudge(
       ? moveWithOther(state, grid, from, dx, dy, others)
       : null;
   // Over the Crown's drift the edge of the land is a step, a leap or a fall (POW-M9-08).
+  const hung = grid && !b.pass ? floorMove(state, grid, from, dx, dy, others) : null;
   const aloft =
-    grid && state.region === 'crown' && !b.pass && getComp(state.entities, id, 'avatar')
+    !hung && grid && state.region === 'crown' && !b.pass && getComp(state.entities, id, 'avatar')
       ? driftMove(state, id, grid, from, dx, dy, others)
       : null;
   const to = grid
-    ? (aloft ?? both ?? moveBoxSolid(grid, from, dx, dy, others))
+    ? (hung ?? aloft ?? both ?? moveBoxSolid(grid, from, dx, dy, others))
     : { ...from, x: from.x + dx, y: from.y + dy };
   p.x = to.x + (b.w >> 1);
   p.y = to.y + b.h;

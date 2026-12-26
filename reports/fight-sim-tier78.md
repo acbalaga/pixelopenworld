@@ -473,3 +473,14 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Stone (earth) | Stone Herald (elite) | 20 to 40 | 18.7 (6/20) | out |
 | Stone (earth) | Guest (common) | 4 to 8 | 3.1 (0/20) | out |
 | Stone (earth) | Loose Stone (common) | 4 to 8 | 4.1 (0/20) | ok |
+
+## The Crown's dungeon bosses at tier 8 par (POW-M9-08 part B)
+
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: no floor goes out from under the Gatekeeper's Stone, no clock makes the Chamberlain late, and no shutter turns the Regent's light. The Drillmaster has no statues to take. Median seconds, then fights lost over fights. Shown, not checked.
+
+| Boss | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the Gatekeeper's Stone | 76.7 (3/20) | 70.6 (0/20) | 192.4 (18/20) | 58.4 (0/20) | 61.4 (4/20) | 67.5 (3/20) | 88.5 (9/20) | 64.1 (12/20) |
+| the Drillmaster | 75.5 (4/20) | 65.9 (0/20) | 129.2 (9/20) | 56.0 (1/20) | 63.6 (1/20) | 62.9 (7/20) | 81.7 (10/20) | 63.0 (10/20) |
+| the Chamberlain | 94.2 (5/20) | 73.7 (0/20) | 179.0 (12/20) | 59.8 (0/20) | 68.6 (10/20) | 71.3 (1/20) | 95.7 (5/20) | 66.1 (5/20) |
+| the Regent | 99.5 (3/20) | 87.4 (2/20) | 170.5 (15/20) | 84.8 (7/20) | 79.4 (3/20) | 92.8 (11/20) | 109.6 (16/20) | 81.4 (10/20) |

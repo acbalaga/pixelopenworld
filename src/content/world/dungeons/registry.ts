@@ -15,6 +15,8 @@ import { FROSTSPINE_MAIN_DUNGEONS } from './frostspine';
 import { FS_MINIS } from './frostspineMinis';
 import { GLASS_DESERT_MAIN_DUNGEONS } from './glassDesert';
 import { GD_MINIS } from './glassDesertMinis';
+import { CROWN_MAIN_DUNGEONS } from './crown';
+import { CR_MINIS } from './crownMinis';
 
 export { BUILT_DUNGEONS };
 
@@ -36,6 +38,9 @@ export const FROSTSPINE_BUILT = [...FROSTSPINE_MAIN_DUNGEONS, ...FS_MINIS] as co
 /** The Glass Desert's dungeons (POW-M9-07 part A): the four, then the mini-dungeons. */
 export const GLASS_DESERT_BUILT = [...GLASS_DESERT_MAIN_DUNGEONS, ...GD_MINIS] as const;
 
+/** The Crown's dungeons (POW-M9-08 part B): the four, then the mini-dungeons. */
+export const CROWN_BUILT = [...CROWN_MAIN_DUNGEONS, ...CR_MINIS] as const;
+
 /** Every built dungeon of every region. */
 export const ALL_BUILT_DUNGEONS = [
   ...BUILT_DUNGEONS,
@@ -45,4 +50,5 @@ export const ALL_BUILT_DUNGEONS = [
   ...SUNKEN_MIRE_BUILT,
   ...FROSTSPINE_BUILT,
   ...GLASS_DESERT_BUILT,
+  ...CROWN_BUILT,
 ] as const;

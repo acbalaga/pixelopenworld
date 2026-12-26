@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { ROLES } from '../../src/content/creatures/roles';
+import { CROWN_BOSSES } from '../../src/content/regions/crown/bosses';
 import { FROST_BOSSES } from '../../src/content/regions/frostspine/bosses';
 import { DESERT_BOSSES } from '../../src/content/regions/glass_desert/bosses';
 import { CREATURES } from '../../tests/support/content';
@@ -97,9 +98,13 @@ export function runTier78(seeds: number, out: string, write: boolean): void {
   // The Crown's (POW-M9-08). Overcast is a field boss, met by a crowd, so its row is shown apart.
   const at8 = atPar(
     8,
-    [...TIER8_PAR].filter((c) => c !== 'creature.overcast'),
+    [...TIER8_PAR].filter(
+      (c) => c !== 'creature.overcast' && !CROWN_BOSSES.some((x) => x.creature === c),
+    ),
     seeds,
   );
+
+  const court = CROWN_BOSSES.map((x) => bossRow(x, 8, seeds));
 
   const md = `# Fight simulator: tiers 7 and 8
 
@@ -142,11 +147,19 @@ The Crown's roster met alone by every build at rank ${par[8]} in tier 8 gear, th
 | Build | Creature | Target s | Tier 8 | Band |
 | --- | --- | --- | --- | --- |
 ${at8.rows.join('\n')}
+
+## The Crown's dungeon bosses at tier 8 par (POW-M9-08 part B)
+
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: no floor goes out from under the Gatekeeper's Stone, no clock makes the Chamberlain late, and no shutter turns the Regent's light. The Drillmaster has no statues to take. Median seconds, then fights lost over fights. Shown, not checked.
+
+| Boss | ${BUILDS.map((b) => b.label).join(' | ')} |
+| --- | ${BUILDS.map(() => '---').join(' | ')} |
+${court.join('\n')}
 `;
   if (write) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, md);
   }
   console.log(md.split('\n').slice(4, 11).join('\n'));
-  console.log(lords.join('\n'));
+  console.log([...lords, ...court].join('\n'));
 }

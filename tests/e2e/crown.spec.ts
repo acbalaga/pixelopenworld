@@ -2,6 +2,12 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { UNDER_SPOTS } from '../../src/content/world/drift';
+import {
+  EVENING_BUILT,
+  GARRISON_BUILT,
+  HIGH_SEAT_BUILT,
+  KEEP_BUILT,
+} from '../../src/content/world/dungeons/crown';
 import { CROWN } from '../../src/content/world/regions/crown/spec';
 import { watchProblems } from './helpers';
 
@@ -29,6 +35,12 @@ const SHOTS: readonly [string, { x: number; y: number }, number, string][] = [
   ['lodge-night', by('lodge'), NIGHT, 'clear'],
   ['lightning-house-storm', { x: 58, y: 80 }, DAY, 'storm'],
   ['lower-streets', STREET, DAY, 'clear'],
+  // Inside the dungeons (POW-M9-08 part B).
+  ['travelling-room', KEEP_BUILT.regionTile('k3', { x: 13, y: 5 }), DAY, 'clear'],
+  ['long-drill', GARRISON_BUILT.regionTile('e4', { x: 8, y: 6 }), DAY, 'clear'],
+  ['long-evening', EVENING_BUILT.regionTile('l2', { x: 11, y: 12 }), DAY, 'clear'],
+  ['crown-hall', HIGH_SEAT_BUILT.regionTile('h8', { x: 6, y: 4 }), DAY, 'clear'],
+  ['the-seat', HIGH_SEAT_BUILT.regionTile('h9', { x: 13, y: 14 }), DAY, 'clear'],
 ];
 
 for (const [name, at, tick, weather] of SHOTS)

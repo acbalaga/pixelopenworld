@@ -689,6 +689,8 @@ function undercity(): StampV2 {
   for (let i = 0; i < 9; i++)
     for (const y of [18, 52]) if ((i + y) % 3 === 0) b.object(19 + 19 * i, y, 'tile.under_lamp');
   for (const x of [46, 122, 160]) b.place('node.fishing_flooded_street', x, 33);
+  // A cellar door in the wall by the north street: the Wet Streets (POW-M9-08 part B).
+  b.object(100, 1, 'tile.cliff_door');
   return b.toStamp('cr_undercity');
 }
 

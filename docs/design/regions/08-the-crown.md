@@ -214,6 +214,24 @@ Two of them can become partners: Maud and Roswell. No request or quest line depe
 - **Fourteen of the 18 story slots** stand and hold nothing yet, as planned, and so does the guestbook. The other four, and four of the ten secrets, are in the dungeons (part B).
 - **The save format is 70.** With it, a save that a fault had marked "Save flagged" after its player traveled gets that mark taken off, once, and is checked again straight after.
 
+### As built (POW-M9-08 part B)
+
+The rooms, twists and ways without a fight follow the plan above. These things were settled while building:
+
+- **Nobody can walk off a hanging floor.** Its edge holds you, moving or still. A winch aboard and a handle on the landing turn the same chain, so a floor can always be called back.
+- **The three soldiers** have three orders each: at ease, forward, hold. A board says the same thing in every room, so what you told one in the hall is what they're doing in the next room too. Two whose ways cross walk by each other.
+- **The Long Evening is a minute long, not four.** It has four parts of 15 seconds (soup, dancing, toasts, coats), the clock strikes at each, and it can be read in any room that has one. Waiting for a door is never more than 45 seconds.
+- **Doors that shut by themselves open to whoever is leaving,** in the Evening and the Garrison. Nobody is shut in behind one.
+- **The High Seat's halls work in pairs:** the order board in the crown hall moves the meadow hall's soldier, the damper in the iron hall clears the wood hall's air, the water you leave in the tide hall is the mire hall's, and the light of the glass hall thaws the frost hall. All eight seals open the last door, in any order.
+- **The Regent's post** is stood for a minute and a half. A ring on the floor shows where to stay and how much of the night has gone. Leadership 60 or Stealth 60 makes the pull easy to lean against. Without either it can be done, but only just.
+- **The hands, the seeds and the bar** that the small dungeons lend you can't be dropped or sold, so none can be lost.
+- **The Lost Stair** costs a tenth of your Health if you stop on it, as a fall in the drift does, and can't kill you.
+- **The last four of the ten secrets** are one to a dungeon, for a return visit. The last four story slots stand in the dungeons and hold nothing yet.
+
+Fights were tuned with the fight simulator at tier 8 par: the Gatekeeper's Stone has 6,400 Health, the Drillmaster 8,200, the Chamberlain 6,900 and the Regent 11,500. The simulator only trades blows, and knows nothing of winches, statues, clocks or shutters. Face-on losses there (Heavy, Ember and Tide above all) are a prompt to use the room, to be judged at gate G10.
+
+The save format is unchanged. Winches, orders, seals and opened ways stay as they were left. The parts of a boss's room are set back when you leave.
+
 ## Pacing
 
 | Source                        | Count | Minutes                   |

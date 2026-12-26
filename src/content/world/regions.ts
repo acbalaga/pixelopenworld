@@ -1,3 +1,4 @@
+import { CR_BOSS_SPAWNS, CR_DUNGEON_SPAWNS } from './dungeons/crownSpawns';
 import { FS_BOSS_SPAWNS, FS_DUNGEON_SPAWNS } from './dungeons/frostspineSpawns';
 import { GD_BOSS_SPAWNS, GD_DUNGEON_SPAWNS } from './dungeons/glassDesertSpawns';
 import { IV_BOSS_SPAWNS, IV_DUNGEON_SPAWNS } from './dungeons/ironvaleSpawns';
@@ -391,6 +392,9 @@ export const REGIONS: readonly RegionDef[] = [
       spawners: [
         // Overcast, the field boss on its nightly round.
         'spawner.overcast',
+        // Its dungeons' rooms and bosses (part B).
+        ...CR_DUNGEON_SPAWNS.map((k) => `spawner.${k}`),
+        ...CR_BOSS_SPAWNS,
         ...[
           ...new Set(
             Object.keys(ROSTERS)

@@ -613,6 +613,17 @@ export interface Boss {
   finedAt?: number;
   /** It has had its last light, and is up again (the Noon Lion). */
   basked?: true;
+  /** The Crown's (POW-M9-08): the tick it next begins to mend or to begin again, the tick that ends, and how
+   *  often it has been stopped and has done it. */
+  chanAt?: number;
+  chanUntil?: number | undefined;
+  stopped?: number;
+  begun?: number;
+  /** The tick it next takes one of your statues, and how many stand by it (the Drillmaster). */
+  drillAt?: number;
+  taken?: number;
+  /** The tick its watch was taken over (the Regent), and where whoever did stood last (px). */
+  watch?: { since: number; who: number } | undefined;
 }
 
 /** What the avatar has done with people: flags set by dialogue, and requests taken. */
@@ -906,6 +917,9 @@ export interface SimState {
   /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */
   drift?: import('./stones').DriftRide | undefined;
   bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;
+  /** Its dungeons, transient: the floors that hang over a drop now (px), and ticks stood on a fleeting step. */
+  floors?: readonly { x0: number; y0: number; x1: number; y1: number }[] | undefined;
+  stoodOn?: Record<number, number> | undefined;
   /** The Glass Desert's dungeons (POW-M9-07), transient: the rooms nothing stirs in, and the ones woken. */
   hushed?: readonly string[] | undefined;
   woken?: readonly string[] | undefined;

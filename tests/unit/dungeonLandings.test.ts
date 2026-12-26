@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_BUILT_DUNGEONS } from '../../src/content/world/dungeons/registry';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt } from '../../src/content/world/rooms';
+import { CROWN } from '../../src/content/world/regions/crown/spec';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { FROSTSPINE } from '../../src/content/world/regions/frostspine/spec';
 import { GLASS_DESERT } from '../../src/content/world/regions/glass_desert/spec';
@@ -15,7 +16,7 @@ import { TileWorld } from '../../src/sim/world/world';
 import { bakeRegion } from '../../tools/bake-world/bake';
 
 const grids = Object.fromEntries(
-  [DAWNMEADOW, WHISPERWOOD, SALTREACH, IRONVALE, SUNKEN_MIRE, FROSTSPINE, GLASS_DESERT].map(
+  [DAWNMEADOW, WHISPERWOOD, SALTREACH, IRONVALE, SUNKEN_MIRE, FROSTSPINE, GLASS_DESERT, CROWN].map(
     (spec) => {
       const grid = new TileWorld();
       for (const [name, v] of bakeRegion(spec, STAMPS))

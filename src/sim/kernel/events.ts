@@ -139,6 +139,14 @@ export type SimEvent =
   | { type: 'mark'; who: number; step: 'set' | 'passed' | 'held' | 'bit' }
   | { type: 'followed'; who: number; creature: string; done: boolean }
   | { type: 'bossDrank'; id: number; boss: string; tap: string }
+  /** The Crown's dungeons (POW-M9-08): a winch or an order board turned, a step that was not there,
+   *  and what its bosses do besides strike. */
+  | { type: 'dialTurned'; id: number; who: number; at: number }
+  | { type: 'stepGone'; who: number; amount: number }
+  | { type: 'evening'; who: number; part: number }
+  | { type: 'channel'; id: number; boss: string; step: 'begun' | 'stopped' | 'done' | 'last' }
+  | { type: 'drill'; id: number; step: 'taken' | 'back' }
+  | { type: 'relieve'; who: number; step: 'begun' | 'skill' | 'pull' | 'lost' | 'kept' }
   /** The Glass Desert's dungeons (POW-M9-07). */
   | { type: 'slotUsed'; who: number; id: number; item: string; step: 'taken' | 'put' | 'changed' }
   | { type: 'wokeRoom'; who: number; room: string }

@@ -26,6 +26,9 @@ import {
   PALACE_STONE,
   WEST_GATE_STONE,
 } from '../../stamps/crown';
+import { EVENING_BUILT, GARRISON_BUILT, HIGH_SEAT_BUILT, KEEP_BUILT } from '../../dungeons/crown';
+import { CR_MOUTHS } from '../../dungeons/crownMinis';
+import { CROWN_BUILT } from '../../dungeons/registry';
 import { WAYSTONES } from '../../waystones';
 import type { Placement, RegionSpec, SpawnZone, TilePoint } from '../types';
 import { CROWN_CLUSTERS } from './clusters';
@@ -33,12 +36,13 @@ import { CHUNKS, DRIFT_RIM, ZONE_OF } from './zones';
 
 /*
  * The Crown (POW-M9-08, regions/08-the-crown). 12 x 12 chunks of land on one level round a hole in the
- * middle that is open sky, with the palace and nine smaller pieces of the city hanging in it, and four
- * rows of rock under it: the undercity's streets in the first three. This file is authoritative for
- * coordinates; the region doc is authoritative for intent, names and counts. Its dungeons are part B.
+ * middle that is open sky, with the palace and nine smaller pieces of the city hanging in it, and seven
+ * rows of rock under it: the undercity's streets in the first three. The rows below those hold the rooms of
+ * its dungeons (part B). This file is authoritative for coordinates; the region doc is authoritative for
+ * intent, names and counts.
  */
 
-const CHUNK_ROWS = 16;
+const CHUNK_ROWS = 19;
 
 /** Biome by sketch letter (see `biomeLegend`). */
 const BIOME_OF: Record<string, string> = {
@@ -334,6 +338,10 @@ const placements: Placement[] = [
   { kind: 'spawner.overcast', ...OVERCAST_REST },
   // Gathering and fishing.
   ...CROWN_CLUSTERS,
+  // The mini-dungeons' mouths.
+  ...Object.values(CR_MOUTHS).flatMap((m) => (m.stamp ? [stamp(m.stamp, m)] : [])),
+  // The dungeons (part B): their rooms in the rock, and their mouths.
+  ...CROWN_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
   // Its hermits, and the two pieces of ground that are only theirs.
   ...PEOPLE_AT,
   stamp('cr_maud_yard', AT.leaningWall),
@@ -353,6 +361,23 @@ const placements: Placement[] = [
   ...CR_FRAGMENT_SLOTS.flatMap((f) =>
     f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
   ),
+  // The dungeons' own: a quiet corner of a far room in each.
+  { kind: fragmentMarker('cr_f15'), ...KEEP_BUILT.regionTile('k4', { x: 11, y: 12 }) },
+  { kind: fragmentMarker('cr_f16'), ...GARRISON_BUILT.regionTile('e4', { x: 14, y: 3 }) },
+  { kind: fragmentMarker('cr_f17'), ...EVENING_BUILT.regionTile('l3', { x: 3, y: 3 }) },
+  { kind: fragmentMarker('cr_f18'), ...HIGH_SEAT_BUILT.regionTile('h0', { x: 24, y: 9 }) },
+];
+
+/** The four dungeons' return secrets, each held by its own rooms. */
+const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
+  // The Keep in Pieces: the loft's chains meet in two places.
+  { id: 'keep_other_landing' },
+  // The Empty Garrison: three soldiers where the picture has them.
+  { id: 'garrison_honor_guard' },
+  // The Long Evening: somebody has called for the coats.
+  { id: 'evening_cloakroom' },
+  // The High Seat: the room off the crown hall.
+  { id: 'robing_room' },
 ];
 
 /** The mask cells a stamp or a road stands on, with a few tiles to spare. */
@@ -475,7 +500,10 @@ export const CROWN: RegionSpec = {
   arrivals: Object.entries(CROWN_ARRIVALS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
   wakePoints: [],
   waystones: WAYSTONES['crown'] ?? [],
-  secrets: CR_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  secrets: [
+    ...DUNGEON_SECRETS,
+    ...CR_REGION_SECRETS.map((s) => ({ id: s.id, ...(s.skill ? { skill: s.skill } : {}) })),
+  ],
   pois: CROWN_POIS.map((p) => ({ id: p.id, x: p.x, y: p.y })),
   pendingDiscoverables: CROWN_PENDING_DISCOVERABLES,
 };

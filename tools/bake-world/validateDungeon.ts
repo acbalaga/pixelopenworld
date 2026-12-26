@@ -56,7 +56,8 @@ function grid(room: DungeonRoom, edges: readonly DungeonEdge[]): Grid {
   for (const o of r.objects) {
     const def = FIXTURES[o.kind];
     if (!def) continue;
-    if (def.type === 'tilt') tilts = true;
+    // Where the floor itself moves, the scripted walk of the dungeon is the check (POW-M9-08).
+    if (def.type === 'tilt' || def.mover?.floor) tilts = true;
     const i = idx(o.x, o.y);
     if (def.type === 'block') {
       blocks.push(i);

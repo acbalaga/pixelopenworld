@@ -3,6 +3,7 @@ import {
   SUNKEN_MIRE_BUILT,
   FROSTSPINE_BUILT,
   GLASS_DESERT_BUILT,
+  CROWN_BUILT,
   SALTREACH_BUILT,
   WHISPERWOOD_BUILT,
 } from '../../src/content/world/dungeons/registry';
@@ -109,7 +110,7 @@ describe('the Rootway graph', () => {
     const solid = (x: number, y: number): number => grid.solidAt(x, y);
     // Whisperwood's, Saltreach's and Ironvale's portals stand in their own maps
     // (tests/unit/whisperwoodDungeons, tests/sim/saltreachDungeons, tests/unit/ironvaleMines,
-    // tests/unit/dungeonLandings for Ironvale's, Sunken Mire's and Frostspine's dungeons,
+    // tests/unit/dungeonLandings for Ironvale's, Sunken Mire's, Frostspine's and the Crown's dungeons,
     // tests/unit/glassDesertRoster for the caravan city's gates).
     const elsewhere = new Set(
       [
@@ -120,6 +121,7 @@ describe('the Rootway graph', () => {
         ...SUNKEN_MIRE_BUILT,
         ...FROSTSPINE_BUILT,
         ...GLASS_DESERT_BUILT,
+        ...CROWN_BUILT,
       ].flatMap((d) => d.fixtures().map((f) => f.kind)),
     );
     for (const f of DESERT_FIXTURES) elsewhere.add(f.kind);

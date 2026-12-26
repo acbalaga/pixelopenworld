@@ -31,3 +31,20 @@ export function fixtureFrame(type: FixtureDef['type'], open: boolean): string {
   if (type === 'molten') return open ? 'crust' : 'base';
   return 'base';
 }
+
+/** How many frames a door, gate or chest has between shut and open. */
+export const OPENING_FRAMES = { door: 4, gate: 3, chest: 1 } as const;
+
+/**
+ * The frame of a fixture `step` steps into opening, or null once it is open. A sprite drawn with no
+ * opening frames of its own is open at once: asking the atlas for a frame that is not there throws,
+ * and the game stops drawing.
+ */
+export function openingFrame(
+  type: keyof typeof OPENING_FRAMES,
+  step: number,
+  has: (frame: string) => boolean,
+): string | null {
+  const frame = `opening_${step}`;
+  return step < OPENING_FRAMES[type] && has(frame) ? frame : null;
+}

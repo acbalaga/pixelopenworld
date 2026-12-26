@@ -178,6 +178,23 @@ export function sfxFor(
       return e.step === 'up' ? 'sfx.slam' : 'sfx.chime';
     case 'bossDrag':
       return 'sfx.slam';
+    // The Crown's (POW-M9-08).
+    case 'dialTurned':
+      return e.who === playerId ? 'sfx.rail_lever' : null;
+    case 'stepGone':
+      return e.who === playerId ? 'sfx.hit_heavy' : null;
+    case 'evening':
+      return e.who === playerId ? 'sfx.chime' : null;
+    case 'channel':
+      return e.step === 'stopped' || e.step === 'last' ? 'sfx.slam' : 'sfx.chime';
+    case 'drill':
+      return e.step === 'taken' ? 'sfx.error' : 'sfx.slam';
+    case 'relieve':
+      return e.who !== playerId
+        ? null
+        : e.step === 'kept' || e.step === 'begun' || e.step === 'skill'
+          ? 'sfx.chime'
+          : 'sfx.error';
     case 'doused':
       return 'sfx.splash';
     case 'nightWatch':

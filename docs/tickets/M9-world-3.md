@@ -90,7 +90,7 @@ Acceptance: template.
 
 ### POW-M9-08 The Crown
 
-Size: L Depends: M9-01 Status: part A DONE (land, hermits, requests and places); part B (dungeons and bosses) next
+Size: L Depends: M9-01 Status: DONE (part A: land, hermits, requests and places; part B: dungeons and bosses)
 
 Goal: tier 8 central highland. A ruined capital with no hub.
 Scope: template adjusted: no hub, no shops, a handful of hermit NPCs, the hardest dungeons, the final regional boss and its non-combat resolution. Floating stone traversal. The guestbook prop is placed (content in M10).

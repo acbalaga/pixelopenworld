@@ -1,8 +1,13 @@
 import { friendStrings } from '../../people/friendship';
 import { zoneSpawners } from '../../world/zoneSpawners';
+import type { BossDef } from '../../creatures/bosses/types';
 import { byId, emptyPack, type RegionPack } from '../../registry';
+import { CROWN_MAIN_DUNGEONS } from '../../world/dungeons/crown';
+import { CR_MINIS } from '../../world/dungeons/crownMinis';
+import { CROWN_BOSS_CREATURES, CROWN_BOSS_SPAWNERS, CROWN_BOSSES } from './bosses';
 import { CROWN_CREATURES } from './creatures';
 import { DIALOGUES, NPCS, STRINGS } from './dialogue';
+import { crDungeonSpawners } from './dungeonSpawners';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
@@ -15,7 +20,8 @@ import { CROWN_ROAMER_SPAWNERS, CROWN_ROAMERS } from './roamers';
 
 /**
  * The Crown's content pack, tier 8 (POW-M9-08 part A): its creatures, zone spawners and Overcast, the
- * field boss, and its six hermits with their requests, quest lines and places. Its dungeons are part B.
+ * field boss, and its six hermits with their requests, quest lines and places; and its dungeons' rooms,
+ * creatures and bosses (part B).
  */
 
 /**
@@ -35,9 +41,10 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('crown'),
+  dungeons: [...CROWN_MAIN_DUNGEONS, ...CR_MINIS],
   creatures: {
-    defs: CROWN_CREATURES,
-    bosses: {},
+    defs: { ...CROWN_CREATURES, ...CROWN_BOSS_CREATURES },
+    bosses: byId<BossDef>(CROWN_BOSSES),
     roamers: CROWN_ROAMERS,
     feeds: FEEDS,
   },
@@ -47,6 +54,8 @@ export const PACK: RegionPack = {
       'creature.gilt_pheasant',
     ]),
     ...CROWN_ROAMER_SPAWNERS,
+    ...crDungeonSpawners(CROWN_CREATURES),
+    ...CROWN_BOSS_SPAWNERS,
   },
   requests: crRequestDefs(),
   threads: CR_THREADS,
