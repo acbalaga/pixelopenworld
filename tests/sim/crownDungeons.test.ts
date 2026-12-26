@@ -25,6 +25,7 @@ import { FIXTURES } from '../../src/content/world/fixtures';
 import { drillTakePct, takenBy } from '../../src/sim/bossDrill';
 import { PART_TICKS, PARTS, partNow } from '../../src/sim/evening';
 import { footing } from '../../src/sim/floors';
+import { startAttack } from '../../src/sim/combat/fighter';
 import { countItem, dropFromBag } from '../../src/sim/items';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import type { SimEvent } from '../../src/sim/kernel/events';
@@ -523,9 +524,31 @@ describe('the four bosses', () => {
     reload(b);
   });
 
-  it('a shutter turned to it sends its light back', () => {
-    const t = REGENT_BOSS.turnback!;
-    expect(t.mirrors).toHaveLength(4);
-    for (const m of t.mirrors) expect(FIXTURES[m]!.type).toBe('switch');
+  it('a shutter turned to it, with somebody behind, sends its light back', () => {
+    const b = at(HIGH_SEAT_BUILT, 'h9', 13, 14);
+    tough(b);
+    const id = boss(b);
+    const r = REGENT_BOSS.turnback!;
+    for (const m of r.mirrors) expect(FIXTURES[m]!.type).toBe('switch');
+    const shutter = one(b, 'hs_shutter_3');
+    const aim = (): SimEvent[] => {
+      put(b, id, 'h9', 12, 9);
+      const c = comp(b, id, 'pos');
+      const m = comp(b, shutter, 'pos');
+      Object.assign(comp(b, b.me, 'pos'), {
+        x: c.x + Math.round((m.x - c.x) * 1.4),
+        y: c.y + Math.round((m.y - c.y) * 1.4),
+      });
+      comp(b, id, 'fighter').state = 'idle';
+      const p = comp(b, b.me, 'pos');
+      startAttack(b.s, id, r.attack, { x: p.x / 256, y: p.y / 256 });
+      return run(b, 60);
+    };
+    expect(has(aim(), 'turnedBack')).toBe(false);
+    comp(b, shutter, 'fixture').open = true;
+    const was = hp(b, id);
+    expect(has(aim(), 'turnedBack')).toBe(true);
+    expect(was - hp(b, id)).toBeGreaterThan((full(b, id) * (r.hurtPct - 1)) / 100);
+    expect(b.isOpen('hs_shutter_3')).toBe(false);
   });
 });
