@@ -110,6 +110,7 @@ describe('the content registry (POW-M8-00)', () => {
       'sunken_mire',
       'frostspine',
       'glass_desert',
+      'crown',
       'slice',
     ]);
     registerPack(DAWNMEADOW_PACK);
@@ -127,6 +128,7 @@ describe('the content registry (POW-M8-00)', () => {
       'sunken_mire',
       'frostspine',
       'glass_desert',
+      'crown',
       'slice',
     ]);
     expect(SLICE_PACK.rooms?.length).toBeGreaterThan(0);

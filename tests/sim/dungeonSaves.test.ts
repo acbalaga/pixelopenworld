@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { builtDungeonsOf } from '../../src/content/world/dungeons/registry';
+import { builtDungeonsOf } from '../../src/content/world/dungeons/loaded';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { DAWNMEADOW } from '../../src/content/world/regions/dawnmeadow/spec';
 import { SALTREACH } from '../../src/content/world/regions/saltreach/spec';

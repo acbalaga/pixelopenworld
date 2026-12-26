@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES } from '../support/content';
-import { DUNGEONS } from '../../src/content/world/dungeons';
+import { BOSSES, DUNGEONS } from '../support/content';
 import { SALTREACH_BUILT } from '../../src/content/world/dungeons/registry';
 import { MERROW_BUILT, TIDEWELL_BUILT } from '../../src/content/world/dungeons/saltreach';
 import { FIXTURES } from '../../src/content/world/fixtures';

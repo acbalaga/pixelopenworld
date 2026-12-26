@@ -1,5 +1,5 @@
 import type { SecretDef } from '../../../pois/types';
-import { FOG_RING_KEY_FLAG } from '../../../world/dungeons/whisperwoodMinis';
+import { FOG_RING_KEY_FLAG } from '../../../world/dungeons/flags';
 
 /**
  * Whisperwood's secrets in the open (POW-M8-03C3, regions/02-whisperwood section 13). Each is a

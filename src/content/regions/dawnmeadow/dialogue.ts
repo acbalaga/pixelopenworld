@@ -1251,6 +1251,7 @@ const WORK_HOSTS: Readonly<Record<string, readonly string[]>> = {
  */
 const TEST_HOSTS: Readonly<Record<string, readonly string[]>> = {
   'npc.cook': ['lesson'],
+  'npc.reeve': ['more'],
 };
 
 /**

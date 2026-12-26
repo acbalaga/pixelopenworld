@@ -489,3 +489,6 @@ export function defineDungeon(spec: DungeonSpec) {
     roomId: (room: string): string => `${spec.id}.${room}`,
   };
 }
+
+/** A dungeon as `defineDungeon` builds it: its rooms, stamps, fixtures and way in. */
+export type BuiltDungeon = ReturnType<typeof defineDungeon>;

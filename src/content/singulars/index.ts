@@ -48,6 +48,13 @@ import {
   GD_SECOND_CHAIR,
 } from '../pois/glassDesertSingularSites';
 
+import {
+  CR_BALL_CHAIR,
+  CR_DANCING_SHOES,
+  CR_HIDDEN_FLAGS,
+  CR_SILENT_BELL,
+} from '../pois/crownSingularSites';
+
 export type { SingularDef, SingularStep, SingularPred, SingularEffect } from './types';
 
 /** Flags the Cold Oven sets, read by Tobin's dialogue (never by a UI string). */
@@ -619,6 +626,76 @@ const GLASS_DESERT_SINGULARS: SingularDef[] = [
   },
 ];
 
+/**
+ * The Crown's hidden quests (POW-M9-08, regions/08-the-crown). None is posted, hinted or marked.
+ */
+const CROWN_SINGULARS: SingularDef[] = [
+  {
+    id: 'singular.last_dance',
+    region: 'crown',
+    estMinutes: 30,
+    // The chair by the ballroom wall, waited in at dusk on three different days.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: CR_BALL_CHAIR,
+      when: [{ phase: ['dusk'] }],
+      count: { n: 3, by: 'day' },
+      then: [{ setFlag: CR_HIDDEN_FLAGS.shoes }],
+    },
+    steps: [
+      {
+        id: 'shoes',
+        on: 'fixtureUsed',
+        subject: CR_DANCING_SHOES,
+        then: [{ setFlag: CR_HIDDEN_FLAGS.worn }],
+      },
+    ],
+    reward: [
+      { give: 'item.dancing_shoes', qty: 1 },
+      { xp: { skill: 'skill.performance', amount: 600 } },
+    ],
+  },
+  {
+    id: 'singular.small_weather',
+    region: 'crown',
+    estMinutes: 30,
+    // A Cloudling fed by hand on three different days, and then once more in a storm.
+    trigger: {
+      id: 'trigger',
+      on: 'animalFed',
+      subject: 'creature.cloudling',
+      count: { n: 3, by: 'day' },
+    },
+    steps: [
+      {
+        id: 'storm',
+        on: 'animalFed',
+        subject: 'creature.cloudling',
+        when: [{ weather: ['storm'] }],
+      },
+    ],
+    reward: [{ give: 'item.weather_jar', qty: 1 }],
+  },
+  {
+    id: 'singular.four_bells',
+    region: 'crown',
+    estMinutes: 30,
+    // The four silent bells of the lower streets, each pulled in one night, and any one at dawn.
+    trigger: {
+      id: 'trigger',
+      on: 'fixtureUsed',
+      subject: CR_SILENT_BELL,
+      when: [{ phase: ['dusk', 'night'] }],
+      count: { n: 4, by: 'spot', sameDay: true },
+    },
+    steps: [
+      { id: 'dawn', on: 'fixtureUsed', subject: CR_SILENT_BELL, when: [{ phase: ['dawn'] }] },
+    ],
+    reward: [{ give: 'item.glass_bell', qty: 1 }],
+  },
+];
+
 const SCARECROW = { fixture: 'fixture.scarecrow', px: 48 } as const;
 
 /**
@@ -723,6 +800,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
       ...SUNKEN_MIRE_SINGULARS,
       ...FROSTSPINE_SINGULARS,
       ...GLASS_DESERT_SINGULARS,
+      ...CROWN_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

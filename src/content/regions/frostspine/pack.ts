@@ -15,6 +15,8 @@ import { FS_REGION_SECRETS } from './pois/secrets';
 import { fsRequestDefs, fsRequestStrings } from './requests/authored';
 import { FS_THREADS } from './requests/threads';
 import { FROST_ROAMER_SPAWNERS, FROST_ROAMERS } from './roamers';
+import { FROSTSPINE_MAIN_DUNGEONS } from '../../world/dungeons/frostspine';
+import { FS_MINIS } from '../../world/dungeons/frostspineMinis';
 
 /**
  * Frostspine's content pack, tier 6 (POW-M9-04): its creatures, zone spawners and Underwhite, the field
@@ -39,6 +41,7 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('frostspine'),
+  dungeons: [...FROSTSPINE_MAIN_DUNGEONS, ...FS_MINIS],
   creatures: {
     defs: { ...FROST_CREATURES, ...FROST_BOSS_CREATURES },
     bosses: byId<BossDef>(FROST_BOSSES),

@@ -22,7 +22,10 @@ export function isPresent(state: SimState, who: EntityId, def: FixtureDef): bool
   if (!def.present) return true;
   const journal = getComp(state.entities, who, 'journal');
   if ('request' in def.present) return journal?.requests[def.present.request]?.state === 'done';
+  if ('undone' in def.present) return journal?.requests[def.present.undone]?.state !== 'done';
   const flags = journal?.flags ?? [];
   const { from, until } = def.present;
-  return flags.includes(from) && !(until !== undefined && flags.includes(until));
+  return (
+    (from === undefined || flags.includes(from)) && !(until !== undefined && flags.includes(until))
+  );
 }

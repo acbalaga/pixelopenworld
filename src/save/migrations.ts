@@ -34,6 +34,7 @@ import { normalizeDoll } from '../content/dolls/parts';
 import { CURRENT_SCHEMA, type SavePlain } from './types';
 import { deriveSummary } from '../shared/summary';
 import { remapFromSlice } from './sliceRemap';
+import { needsEveryRegion } from './regions';
 
 /**
  * Migrations, keyed by the schema they upgrade FROM. Each takes a save at schema N and returns
@@ -1069,6 +1070,21 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     }
     return { ...old, schema: 69, sim: serializeState(sim) };
   },
+  /**
+   * 69 to 70 (POW-M9-08): the Crown. Every avatar knows the recipes it brings that need no teacher.
+   * With it, a one-time repair of the fault fixed in #333, which flagged honest saves of players who had
+   * been in other regions: see {@link travelRepair}.
+   */
+  69: (old) => {
+    const raw = JSON.parse(old.sim) as RawStart;
+    learnStart(raw);
+    return {
+      ...old,
+      schema: 70,
+      sim: serializeState(deserializeState(JSON.stringify(raw))),
+      trust: travelRepair(old),
+    };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */
@@ -1111,6 +1127,38 @@ export function oldBrineRepair(old: SavePlain): Trust {
     records['item.old_brine'] !== undefined &&
     records['item.old_gnarl'] === undefined;
   return byBrine ? intact() : t;
+}
+
+/**
+ * What the validator said of an honest save while the content of the regions its goods came from was
+ * not loaded (fixed in #333): the rules that ask a region's pack what a creature drops, what a request
+ * is or pays, and what a rumor points to, or that fail outright without it. The two about coin go by
+ * how many shopkeepers and requests there are to earn it from.
+ */
+const TRAVEL_REASONS: ReadonlySet<string> = new Set([
+  'MALFORMED_STATE',
+  'REQUEST_STATE',
+  'RENOWN_RANGE',
+  'MAP_STATE',
+  'ITEM_SOURCE_LOCKED',
+  'LOOT_WITHOUT_KILL',
+  'REQUEST_PAYOUT_MISMATCH',
+  'REQUEST_REWARD_UNMATCHED',
+  'SALE_RATE',
+  'COIN_IMPLAUSIBLE',
+]);
+
+/**
+ * The trust a save has after that repair. It goes back to Intact only when every reason is one the
+ * fault gave and the player has been out of Dawnmeadow. Every other save keeps its trust. The validator
+ * runs again straight after the migration, now with every region loaded, so a save that is wrong for
+ * any other cause is flagged again at once.
+ */
+export function travelRepair(old: SavePlain): Trust {
+  const t = old.trust;
+  if (t.state !== 'flagged' || t.reasons.length === 0) return t;
+  if (!t.reasons.every((r) => TRAVEL_REASONS.has(r))) return t;
+  return needsEveryRegion(old) ? intact() : t;
 }
 
 /** The requests that hand something over when taken, as of schema 60. */

@@ -1,4 +1,4 @@
-import { FS_ICE_DOOR_FLAG } from '../world/dungeons/blueStair';
+import { FS_ICE_DOOR_FLAG } from '../world/dungeons/flags';
 import type { FixtureDef } from '../world/fixtures';
 import { FS_CARVER_YARD, FS_ICE_ROOM } from './yards';
 

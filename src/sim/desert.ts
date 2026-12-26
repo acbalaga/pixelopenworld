@@ -136,11 +136,7 @@ export function glassPct(state: SimState, who: EntityId): number {
 }
 
 /** What a way out that is not a road asks for, or null when this avatar may take it now. */
-export function wayShut(
-  state: SimState,
-  who: EntityId,
-  needs: 'ford' | 'glide',
-): 'ox' | 'taming' | 'wet' | 'gale' | 'still' | null {
+export function wayShut(state: SimState, who: EntityId, needs: 'ford' | 'glide'): string | null {
   const w = currentWeather(state);
   if (needs === 'glide') {
     if (pointsOf(state, who, 'skill.gale') < DESERT.ways.glide.gale) return 'gale';

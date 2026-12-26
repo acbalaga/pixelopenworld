@@ -805,4 +805,8 @@ export const GLASS_DESERT_CLUSTERS: readonly Placement[] = [
   // By the Weir's yard.
   at('node.date_palm', 170, 360),
   at('node.date_palm', 182, 363),
+
+  // The caravan ledge to the Crown.
+  at('node.cactus_fig', 367, 171),
+  at('node.cactus_fig', 369, 172),
 ];

@@ -340,6 +340,17 @@ export function advanceTracked(
       }
       return;
     }
+    case 'ledFight':
+      if (e.who !== who) return;
+      for (const t of list) {
+        const { o, p } = t;
+        if (o.kind !== 'lead') continue;
+        if (e.foes < (o.foes ?? 1) || e.members < (o.members ?? 1)) continue;
+        if (o.noneDown && e.downed > 0) continue;
+        p.n++;
+        finish(t, o.count);
+      }
+      return;
     case 'parried':
       if (e.who === who) perform(state, who, list, 'parry');
       return;
@@ -467,6 +478,7 @@ export const TRIALS_READS = [
   'duelStarted',
   'duelEnded',
   'dodgeStarted',
+  'ledFight',
 ] as const satisfies readonly SimEvent['type'][];
 
 /**

@@ -6,7 +6,8 @@
 import { PALETTE } from '../content/sprites/palette';
 import { FIXTURES } from '../content/world/fixtures';
 import { standsInWay, type RoomMap } from '../content/world/dungeons/draw';
-import { ALL_BUILT_DUNGEONS } from '../content/world/dungeons/registry';
+import { loadedDungeons } from '../content/world/dungeons/loaded';
+import { derived } from '../content/registry';
 import { THEME_BY_ID, type DungeonTheme } from '../content/world/dungeons/themes';
 import type { BeamRun } from '../sim/systems/beams';
 import { Layer, type LayerId } from './renderer';
@@ -50,23 +51,26 @@ export interface FxRoom {
   y0: number;
 }
 
-const ROOMS = new Map<string, FxRoom>();
-for (const d of ALL_BUILT_DUNGEONS) {
-  const theme = THEME_BY_ID.get(d.spec.theme ?? '');
-  if (!theme) continue;
-  for (const s of d.spec.rooms) {
-    if (!s.map) continue;
-    const o = d.roomOrigin(s.id);
-    const keys = { ...d.spec.keys, ...s.keys };
-    const solid = new Set(['#', 'O', '~', '_']);
-    for (const [c, k] of Object.entries(keys)) if (standsInWay(k)) solid.add(c);
-    ROOMS.set(d.roomId(s.id), { id: d.roomId(s.id), theme, map: s.map, solid, x0: o.x, y0: o.y });
+const rooms = derived(() => {
+  const out = new Map<string, FxRoom>();
+  for (const d of loadedDungeons()) {
+    const theme = THEME_BY_ID.get(d.spec.theme ?? '');
+    if (!theme) continue;
+    for (const s of d.spec.rooms) {
+      if (!s.map) continue;
+      const o = d.roomOrigin(s.id);
+      const keys = { ...d.spec.keys, ...s.keys };
+      const solid = new Set(['#', 'O', '~', '_']);
+      for (const [c, k] of Object.entries(keys)) if (standsInWay(k)) solid.add(c);
+      out.set(d.roomId(s.id), { id: d.roomId(s.id), theme, map: s.map, solid, x0: o.x, y0: o.y });
+    }
   }
-}
+  return out;
+});
 
 /** The drawn dungeon room with a camera room's id, or undefined for any other room. */
 export function fxRoom(roomId: string): FxRoom | undefined {
-  return ROOMS.get(roomId);
+  return rooms().get(roomId);
 }
 
 interface Spot {

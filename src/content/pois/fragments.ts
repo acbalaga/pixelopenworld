@@ -186,3 +186,28 @@ export const GD_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('gd_f17', 'dungeon.hourglass'),
   inside('gd_f18', 'dungeon.mirror_stair'),
 ];
+
+/**
+ * The Crown's slots (POW-M9-08, regions/08-the-crown): CR-F01 to CR-F18, empty markers like the rest.
+ * Four are in its main dungeons' rooms, which come with part B.
+ */
+export const CR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
+  open('cr_f01', 71, 198), // the threshold shrine
+  open('cr_f02', 197, 210), // the ferrymen's shrine
+  open('cr_f03', 210, 172), // the palace steps
+  open('cr_f04', 187, 142), // the ballroom with no roof
+  open('cr_f05', 117, 235), // the stair to nowhere
+  open('cr_f06', 87, 234), // the lone plinth
+  open('cr_f07', 141, 295), // the empty parade
+  open('cr_f08', 253, 208), // the door in the sky
+  open('cr_f09', 296, 259), // the dinner for one
+  open('cr_f10', 281, 283), // the dropped bell
+  open('cr_f11', 102, 44), // the weather vanes
+  open('cr_f12', 191, 405), // the order desk
+  open('cr_f13', 264, 178), // Hester's garden
+  open('cr_f14', 215, 345), // where the glide starts
+  { id: 'cr_f15', pending: true },
+  { id: 'cr_f16', pending: true },
+  { id: 'cr_f17', pending: true },
+  { id: 'cr_f18', pending: true },
+];

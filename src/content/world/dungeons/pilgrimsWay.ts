@@ -26,6 +26,8 @@ import { chest, flameBowl, gate, lever, reading, shrine, skilled, wind, windbrea
 import type { DungeonEdge } from './types';
 
 const ID = 'dungeon.pilgrims_way';
+/** The end of the way, two tiles below the gate to the Crown, in region tiles. */
+export const ROAD_LANDING = { x: 72, y: 486 } as const;
 export const PILGRIMS_WAY_ORIGIN = { x: 0, y: 14 * 32 } as const;
 /** Knowing the monks' night song: from its carving here, or from whoever still sings it. */
 export const NIGHT_SONG = 'song:night';
@@ -155,7 +157,7 @@ const M = roomMaps({
   p7: [
     '##############',
     '######d#######',
-    '####......####',
+    '####..u...####',
     '###........###',
     '###.o....o.###',
     '###........###',
@@ -271,7 +273,7 @@ const SPECS: readonly RoomSpec[] = [
     col: 2,
     row: 1,
     ...M.size('p7'),
-    keys: { d: '=tile.pilgrim_gate_shut', n: k('board_road'), o: 'brazier' },
+    keys: { d: '=tile.pilgrim_gate', n: k('board_road'), o: 'brazier', u: k('top') },
   },
   {
     id: 'p8',
@@ -321,6 +323,17 @@ const PARTS: FixtureDef[] = [
   reading('pw_board_first', 'stone'),
   reading('pw_board_cistern', 'stone'),
   reading('pw_board_last', 'stone'),
+  // The gate at the end of the way, and the Crown's own side of it (POW-M9-08).
+  {
+    kind: k('top'),
+    type: 'portal',
+    cross: { region: 'crown', x: 377, y: 144 },
+  },
+  {
+    kind: 'fixture.cross_pilgrims_way_crown',
+    type: 'portal',
+    cross: { region: 'frostspine', ...ROAD_LANDING },
+  },
   reading('pw_board_road', 'stone'),
   {
     kind: k('song_wall'),

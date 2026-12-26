@@ -223,6 +223,23 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'sunken_mire.lost_camp': "the lost traveler's camp",
   'frostspine.lost_camp': "the lost traveler's camp",
   'glass_desert.lost_camp': "the lost traveler's camp",
+  // The Crown (POW-M9-08).
+  'west_gate.guardroom': 'the guardroom at the western gate',
+  'west_gate.post': 'the western gate',
+  'first_camp.tent': 'the big tent at First Camp',
+  'first_camp.tents': 'the tents at First Camp',
+  'first_camp.fire': 'the fire at First Camp',
+  'cold_forge.square': 'the Cold Forge',
+  'woodwards_lodge.house': "the woodward's lodge",
+  'woodwards_lodge.stacks': "the woodward's stacks",
+  'lightning_house.tower': 'the Lightning House',
+  'lightning_house.pens': 'the pens at the Lightning House',
+  'leaning_wall.tent': 'the tent by the leaning wall',
+  'leaning_wall.wall': 'the leaning wall',
+  'hesters_stone.house': "Hester's house",
+  'hesters_stone.garden': "Hester's garden",
+  'garrison.court': 'the court before the garrison',
+  'long_evening.lawn': 'the lawn before the Long Evening',
 };
 
 /** Dungeons a Traveler may look for a group in. */

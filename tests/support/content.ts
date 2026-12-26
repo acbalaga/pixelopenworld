@@ -11,6 +11,7 @@ import {
   shopTable,
   spawnerTable,
 } from '../../src/content/registry';
+import { dungeonTable } from '../../src/content/world/dungeons';
 import type { PoiDef } from '../../src/content/pois';
 
 /**
@@ -33,3 +34,5 @@ export const REQUESTS = requestTable();
 
 export const poisOf = (region: string): readonly PoiDef[] =>
   Object.values(POIS).filter((p) => p.region === region);
+
+export const DUNGEONS = dungeonTable();

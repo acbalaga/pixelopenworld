@@ -161,6 +161,8 @@ function baseText(o: RequestObjective): string {
     case 'sell':
     case 'read':
       return say(o.kind, { n: o.count });
+    case 'lead':
+      return say(o.count === 1 ? 'lead.one' : 'lead', { n: o.count });
     case 'tame':
       return say(o.conditions === 1 ? 'tame.one' : 'tame', { n: o.conditions });
     case 'reach':
@@ -184,6 +186,7 @@ const OWN_WORDS: ReadonlySet<RequestObjective['kind']> = new Set([
   'carry',
   'explore',
   'tame',
+  'lead',
   'read',
   'use',
 ]);

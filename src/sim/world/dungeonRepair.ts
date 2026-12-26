@@ -12,7 +12,8 @@
  * back. What it lets go: where blocks were pushed to, and pieces the new room no longer has. Whoever
  * was in a redrawn room stands at its way in, with whatever lay on its floor.
  */
-import { builtDungeonsOf } from '../../content/world/dungeons/registry';
+import { derived } from '../../content/registry';
+import { builtDungeonsOf } from '../../content/world/dungeons/loaded';
 import { FIXTURES, type FixtureDef } from '../../content/world/fixtures';
 import { countItem } from '../items';
 import { destroy, getComp, query, type EntityId } from '../kernel/entities';
@@ -48,15 +49,15 @@ interface Layout {
   locks: { dungeon: string; door: string; chest: string; key: string }[];
 }
 
-const layouts = new Map<string, Layout>();
+const layouts = derived(() => new Map<string, Layout>());
 
 /** A region's dungeons as this build draws them. Content only, so it is worked out once. */
 function layoutOf(region: string): Layout {
-  const known = layouts.get(region);
+  const known = layouts().get(region);
   if (known) return known;
   const out: Layout = { rooms: [], chunks: new Map(), places: new Map(), locks: [] };
   for (const d of builtDungeonsOf(region)) addDungeon(out, d);
-  layouts.set(region, out);
+  layouts().set(region, out);
   return out;
 }
 

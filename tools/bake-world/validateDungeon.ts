@@ -228,7 +228,7 @@ export function validateDungeon(def: DungeonDef): string[] {
   const both = (e: DungeonEdge): boolean => e.kind === 'open' || e.kind === 'locked';
   const reachable = new Set([def.entrance]);
   const keys = new Set<string>();
-  for (let changed = true; changed; ) {
+  for (let changed = true; changed;) {
     changed = false;
     for (const id of reachable)
       for (const k of rooms.get(id)?.keys ?? []) {

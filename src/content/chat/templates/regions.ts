@@ -3,7 +3,7 @@ import { T } from './helper';
 
 /**
  * Talk about Whisperwood, Ironvale (POW-M8-10 part B), Sunken Mire (POW-M9-03 part B)
- * , Frostspine (POW-M9-05 part B) and the Glass Desert (POW-M9-07 part B), as the coast has its own (`sea.ts`): said
+ * , Frostspine (POW-M9-05 part B), the Glass Desert (POW-M9-07 part B) and the Crown (POW-M9-08), as the coast has its own (`sea.ts`): said
  * only while the player is in that region. Every claim matches what the game does, and nothing
  * here touches the hidden layer.
  */
@@ -309,5 +309,57 @@ export const SAND: readonly ChatTemplate[] = [
       'how do you get into the Folded Map? is it all measuring?',
     ],
     { when: { archetype: ['Newbie', 'Casual', 'Socializer'] } },
+  ),
+];
+
+/** The Crown (POW-M9-08): said only while the player is there. */
+export const CROWN_TALK: readonly ChatTemplate[] = [
+  T('crown.drift.n01', 'event', 'state.crown', [
+    'missed the stone. landed in a street. there is a whole street down here',
+    'I fell off the sky. I am fine. my hat is not fine',
+  ]),
+  T('crown.drift.n02', 'question', 'state.crown', [
+    'how do you time the stones? I keep getting there just after one',
+    'if I fall off the edge up here, do I lose anything?',
+  ]),
+  T('crown.drift.n03', 'answer', 'state.crown', [
+    'they always come round again. let two go by and then step on the third',
+    'you lose a bit of health and some pride. there is a stair back up close by',
+  ]),
+  T('crown.storm.n01', 'complaint', 'state.crown', [
+    'struck by lightning. TWICE. I was standing in the open like a flagpole',
+    'my hair has been standing up since the storm rim',
+  ]),
+  T('crown.storm.n02', 'answer', 'state.crown', [
+    'stay near a spire or a rod when it storms, the lightning would rather have that',
+    'if the ground starts to glow, be somewhere else',
+  ]),
+  T('crown.road.n01', 'question', 'state.crown', [
+    'is there a way up here that is not a boss?',
+    'which road is the easy one? I have seen a ledge and a mule track',
+  ]),
+  T('crown.road.n02', 'answer', 'state.crown', [
+    'the caravan ledge from the desert and the mule track off the mountain are both just roads. long, but just roads',
+    'walk up the ledge road, keep your hand on the rope, and say hello to the guard',
+  ]),
+  T(
+    'crown.pear.n01',
+    'banter',
+    'state.crown',
+    [
+      'put six sky pears in my bag and now I weigh less than I did at breakfast',
+      'there is an old lady living on a flying rock and she gave me tea',
+    ],
+    { when: { archetype: ['Casual', 'Explorer', 'Newbie', 'Socializer'] } },
+  ),
+  T(
+    'crown.overcast.n01',
+    'lfg',
+    'state.crown',
+    [
+      'anyone for Overcast? it comes down off the storm rim after dark',
+      'need one more for Overcast tonight. bring something for lightning',
+    ],
+    { when: { archetype: ['Grinder', 'Veteran'], phase: ['dusk', 'night'] } },
   ),
 ];

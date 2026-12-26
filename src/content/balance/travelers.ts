@@ -1070,6 +1070,44 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     inn: 'mirage.inn',
     halls: { 3: 'map_hall.hall' },
   },
+  // The Crown (POW-M9-08). There is no town: Travelers sleep at First Camp and work at the Cold Forge.
+  crown: {
+    tier: 8,
+    gather: {
+      'skill.foraging': 'hesters_stone.garden',
+      'skill.mining': 'lightning_house.pens',
+      'skill.logging': 'woodwards_lodge.stacks',
+      'skill.fishing': 'first_camp.fire',
+    },
+    station: {
+      'fixture.anvil': 'cold_forge.square',
+      'fixture.workbench': 'cold_forge.square',
+      'fixture.loom': 'cold_forge.square',
+      'fixture.alchemy_table': 'cold_forge.square',
+      'fixture.tinker_bench': 'cold_forge.square',
+      'fixture.rune_stone': 'cold_forge.square',
+      camp_pot: 'first_camp.fire',
+      'fixture.oven': 'first_camp.fire',
+    },
+    fight: [
+      { place: 'garrison.court', creature: 'creature.footman' },
+      { place: 'long_evening.lawn', creature: 'creature.topiary_stag' },
+      { place: 'woodwards_lodge.stacks', creature: 'creature.bark_drake' },
+      { place: 'lightning_house.pens', creature: 'creature.thunder_elk' },
+      { place: 'west_gate.post', creature: 'creature.gargoyle' },
+      { place: 'leaning_wall.wall', creature: 'creature.footman' },
+    ],
+    social: [
+      ['first_camp.fire', 6],
+      ['cold_forge.square', 3],
+      ['west_gate.post', 1],
+    ],
+    trade: 'first_camp.fire',
+    square: 'first_camp.fire',
+    shelter: [['first_camp.tents', 1]],
+    inn: 'first_camp.tents',
+    halls: {},
+  },
 };
 
 /**
@@ -1084,6 +1122,7 @@ export const HOME_REGIONS: Readonly<Record<number, string>> = {
   5: 'sunken_mire',
   6: 'frostspine',
   7: 'glass_desert',
+  8: 'crown',
 };
 
 /**
@@ -1101,6 +1140,7 @@ export const LOST_CAMPS: Readonly<
   frostspine: { handle: 'NoScopeNed', place: 'frostspine.lost_camp', chance: 0.6 },
   glass_desert: { handle: 'ByTheBook', place: 'glass_desert.lost_camp', chance: 0.6 },
   ironvale: { handle: 'Marrow', place: 'ironvale.lost_camp', chance: 0.6 },
+  crown: { handle: 'Skarrow', place: 'first_camp.fire', chance: 0.6 },
 };
 
 export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
@@ -1114,12 +1154,12 @@ export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
  * part B). Hearthford is the first town and the busiest one, and every region that gets built takes
  * its own Travelers home. Without this its weekday evenings fell from about 21 Travelers online to
  * 18 when Frostspine's moved out, and the square held 13. With it there are about 23 online and
- * 18 in the square, and no other region goes more than one evening in forty without anyone.
- * `tests/sim/crowdRegions.test.ts` checks the evenings, so the Glass Desert and the Crown will show
- * there when their Travelers move, and raise this number then. It was 0.25 until the Glass Desert's
- * moved out (POW-M9-07 part B), which left 21.6 online.
+ * 18 in the square, and no other region goes more than about one evening in twelve without anyone.
+ * `tests/sim/crowdRegions.test.ts` checks the evenings. It was 0.25 until the Glass Desert's moved
+ * out (POW-M9-07 part B), which left 21.6 online, and 0.28 until the Crown's did (POW-M9-08), which
+ * left 20. Every region is built now, so nothing more should pull this up.
  */
-export const TOWN_VISIT = 0.28;
+export const TOWN_VISIT = 0.37;
 
 /** Travelers as entities near the player (POW-M5-04). Speeds are sub-pixels per tick unless noted. */
 export const ENTITY = {

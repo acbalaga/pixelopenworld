@@ -16,6 +16,8 @@ import { ivRequestDefs, ivRequestStrings } from './requests/authored';
 import { IV_THREADS } from './requests/threads';
 import { IRONVALE_POIS } from './pois/pois';
 import { IV_REGION_SECRETS } from './pois/secrets';
+import { IRONVALE_MAIN_DUNGEONS } from '../../world/dungeons/ironvale';
+import { IV_MINIS } from '../../world/dungeons/ironvaleMinis';
 
 /**
  * Ironvale's content pack, tier 4. Its creatures, zone spawners, the depot's Tunnel Rats and
@@ -40,6 +42,7 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('ironvale'),
+  dungeons: [...IRONVALE_MAIN_DUNGEONS, ...IV_MINIS],
   creatures: {
     defs: { ...IRONVALE_CREATURES, ...IRONVALE_BOSS_CREATURES },
     bosses: byId<BossDef>(IRONVALE_BOSSES),

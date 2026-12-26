@@ -1,8 +1,8 @@
-import { MINIS } from './minis';
-import { ROOTWAY_BUILT } from './rootway';
-import { DEEPS_BUILT } from './deeps';
-import { THORNWALL_BUILT } from './thornwall';
-import { UNDERMILL_BUILT } from './undermill';
+/**
+ * Every region's dungeons, whether or not their region is loaded: for tools and tests. The game reads
+ * `./loaded` instead, so a region's rooms are downloaded with its pack (POW-M9-08).
+ */
+import { BUILT_DUNGEONS } from './dawnmeadow';
 import { SALTREACH_MAIN_DUNGEONS } from './saltreach';
 import { SR_MINIS } from './saltreachMinis';
 import { WHISPERWOOD_MAIN_DUNGEONS } from './whisperwood';
@@ -16,14 +16,7 @@ import { FS_MINIS } from './frostspineMinis';
 import { GLASS_DESERT_MAIN_DUNGEONS } from './glassDesert';
 import { GD_MINIS } from './glassDesertMinis';
 
-/** Every dungeon built with `defineDungeon`, in Dawnmeadow: the Rootway, then the mini-dungeons. */
-export const BUILT_DUNGEONS = [
-  ROOTWAY_BUILT,
-  UNDERMILL_BUILT,
-  DEEPS_BUILT,
-  THORNWALL_BUILT,
-  ...MINIS,
-] as const;
+export { BUILT_DUNGEONS };
 
 /** Whisperwood's dungeons (POW-M8-03 part B): the four, then the mini-dungeons. */
 export const WHISPERWOOD_BUILT = [...WHISPERWOOD_MAIN_DUNGEONS, ...WW_MINIS] as const;
@@ -53,15 +46,3 @@ export const ALL_BUILT_DUNGEONS = [
   ...FROSTSPINE_BUILT,
   ...GLASS_DESERT_BUILT,
 ] as const;
-
-/** A region's built dungeons. */
-export function builtDungeonsOf(region: string): readonly (typeof ALL_BUILT_DUNGEONS)[number][] {
-  if (region === 'dawnmeadow') return BUILT_DUNGEONS;
-  if (region === 'whisperwood') return WHISPERWOOD_BUILT;
-  if (region === 'saltreach') return SALTREACH_BUILT;
-  if (region === 'ironvale') return IRONVALE_BUILT;
-  if (region === 'sunken_mire') return SUNKEN_MIRE_BUILT;
-  if (region === 'frostspine') return FROSTSPINE_BUILT;
-  if (region === 'glass_desert') return GLASS_DESERT_BUILT;
-  return [];
-}

@@ -1,6 +1,7 @@
 import { T75 } from '../content/balance/techniques75';
 import { mastered } from './combat/knowledge';
 import { findCreature } from '../content/registry';
+import { roleOf as creatureRole } from '../content/creatures/roles';
 import { indexed } from '../content/regionIndex';
 import { PARTY } from '../content/balance/party';
 import { MOVEMENT } from '../content/balance/movement';
@@ -10,7 +11,6 @@ import { DUNGEON_NAMES } from '../content/chat/names';
 import { ITEMS } from '../content/items';
 import { RECIPES } from '../content/items/recipes';
 import { TRIALS } from '../content/skills';
-import { DUNGEONS } from '../content/world/dungeons';
 import { ACTIVITIES } from '../content/travelers/types';
 import { findAvatar } from '../shared/summary';
 import { applyFighterCommand, startComboStep } from './combat/commands';
@@ -103,6 +103,8 @@ export interface Party {
   /** Fight state: on now, and the tick the last one was on. */
   fighting: boolean;
   lastFight: number;
+  /** The fight the player is leading (Leadership): foes beaten, the most members in it, falls. */
+  led?: { foes: number; members: number; downed: number };
 }
 
 /** A group on the board: a Traveler wanting a party, and anyone running with them. */
@@ -122,8 +124,9 @@ const known = (id: string): boolean => indexed('creature', id) !== undefined;
 /** Everything a party can be for, in a stable order: dungeons, creature areas, Trials. */
 export const PARTY_ACTIVITIES: readonly PartyActivity[] = (() => {
   const out: PartyActivity[] = [];
+  // Every named dungeon is built (`content/chat/validate`).
   for (const id of Object.keys(DUNGEON_NAMES))
-    if (DUNGEONS[id]) out.push({ id, kind: 'dungeon', tier: PARTY.dungeonTier[id] ?? 1 });
+    out.push({ id, kind: 'dungeon', tier: PARTY.dungeonTier[id] ?? 1 });
   const seen = new Set<string>();
   for (const a of FIGHT_AREAS) {
     if (seen.has(a.creature) || !known(a.creature)) continue;
@@ -626,6 +629,36 @@ function shareLoot(state: SimState, creature: EntityId, kind: string): void {
   }
 }
 
+/** The record of the fight being led, made when it is first needed. */
+function led(p: Party, members: number): NonNullable<Party['led']> {
+  const l = (p.led ??= { foes: 0, members: 0, downed: 0 });
+  l.members = Math.max(l.members, members);
+  return l;
+}
+
+/**
+ * Leadership (POW-M9-08): a creature brought down while one of the party stands near it is the
+ * player's lead. Critters and training dummies teach nothing, and neither does a party left behind.
+ */
+function ledKill(
+  state: SimState,
+  p: Party,
+  me: EntityId,
+  e: { dst: number; kind: string },
+  byEnt: ReadonlyMap<EntityId, Member>,
+): void {
+  const def = findCreature(e.kind);
+  const at = posPx(state, e.dst);
+  if (!def || !at || creatureRole(e.kind) === 'critter') return;
+  const with_ = [...byEnt].filter(([id, m]) => {
+    const q = posPx(state, id);
+    return m.downed < 0 && q !== null && Math.hypot(q.x - at.x, q.y - at.y) <= PARTY.lootPx;
+  });
+  if (with_.length === 0) return;
+  led(p, byEnt.size).foes++;
+  emit(state.events, { type: 'ledKill', who: me, kind: e.kind, tier: def.tier ?? 1 });
+}
+
 /**
  * Runs once a tick, after the crowd. Keeps the fight state, gets downed members up after a fight,
  * shares the Travelers' loot, counts what the members dealt and took, and once a minute answers the
@@ -659,6 +692,7 @@ export function partySystem(state: SimState): void {
     if (f.state === 'dead') {
       if (m.downed < 0) {
         m.downed = state.tick;
+        if (p.fighting) led(p, byEnt.size).downed++;
         emit(state.events, { type: 'partyDowned', slot: m.slot });
       }
     } else allDown = false;
@@ -677,10 +711,16 @@ export function partySystem(state: SimState): void {
     else if (e.type === 'killed') {
       const ids = partyIds(state);
       if (ids.has(e.src)) shareLoot(state, e.dst, e.kind);
+      if (me !== null && (ids.has(e.src) || e.src === me)) ledKill(state, p, me, e, byEnt);
     }
   }
   // After the fight, the downed get up.
   if (!p.fighting && state.tick - p.lastFight >= PARTY.reviveTicks) {
+    if (p.led) {
+      if (p.led.foes > 0 && me !== null)
+        emit(state.events, { type: 'ledFight', who: me, ...p.led });
+      delete p.led;
+    }
     for (const [id, m] of byEnt) {
       if (m.downed < 0) continue;
       standUp(state, id);

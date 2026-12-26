@@ -24,6 +24,7 @@ import {
   vent,
   waylight,
 } from './parts';
+import { FOG_RING_KEY_FLAG } from './flags';
 
 export const WW_MINI_CELL = 16;
 export const WW_MINI_ORIGIN = { x: 7 * 32, y: 14 * 32 } as const;
@@ -701,8 +702,6 @@ const wm11 = mini({
 });
 
 // ---- wm12 Lookout Pine: up the pine's inside. At the top, the way to the Fog Ring. ----
-/** Set by the chest at the top of the Lookout Pine: the key to the Fog Ring's hidden approach. */
-export const FOG_RING_KEY_FLAG = 'whisperwood.fog_ring_key';
 const wm12 = mini({
   n: 'wm12',
   maps: {

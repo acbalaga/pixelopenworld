@@ -22,6 +22,9 @@ const FROST_VALUE: Readonly<Record<number, number>> = { 1: 28, 2: 56, 3: 102, 4:
 const frost = (f: FishDef): boolean => f.region === 'frostspine';
 /** The Glass Desert's, tier 7 water (POW-M9-06): the wells, the oasis and the lake under the salt. */
 const DESERT_VALUE: Readonly<Record<number, number>> = { 1: 41, 2: 82, 3: 150, 4: 242, 5: 0 };
+/** The Crown's, tier 8 water (POW-M9-08): the palace's ponds and the streets under it. */
+const CROWN_VALUE: Readonly<Record<number, number>> = { 1: 58, 2: 116, 3: 212, 4: 344, 5: 0 };
+const crown = (f: FishDef): boolean => f.region === 'crown';
 const desert = (f: FishDef): boolean => f.region === 'glass_desert';
 
 const ironvale = (f: FishDef): boolean => f.region === 'ironvale' || f.water.includes('hot_spring');
@@ -32,32 +35,36 @@ const whisperwood = (f: FishDef): boolean => f.region === 'whisperwood';
 export const FISH_ITEMS: readonly ItemDef[] = [
   ...FISH.filter((f) => !OLD.has(f.item) && !f.legend).map((f) =>
     item(f.item, 'material', {
-      value: desert(f)
-        ? (DESERT_VALUE[f.difficulty] ?? 41)
-        : frost(f)
-          ? (FROST_VALUE[f.difficulty] ?? 28)
-          : mire(f)
-            ? (MIRE_VALUE[f.difficulty] ?? 22)
-            : ironvale(f)
-              ? (IRONVALE_VALUE[f.difficulty] ?? 16)
-              : f.water.includes('sea')
-                ? (SEA_VALUE[f.difficulty] ?? 12)
-                : whisperwood(f)
-                  ? (WHISPERWOOD_VALUE[f.difficulty] ?? 9)
-                  : (VALUE[f.difficulty] ?? 6),
-      tier: desert(f)
-        ? 7
-        : frost(f)
-          ? 6
-          : mire(f)
-            ? 5
-            : ironvale(f)
-              ? 4
-              : f.water.includes('sea')
-                ? 3
-                : whisperwood(f) || f.difficulty >= 3
-                  ? 2
-                  : 1,
+      value: crown(f)
+        ? (CROWN_VALUE[f.difficulty] ?? 58)
+        : desert(f)
+          ? (DESERT_VALUE[f.difficulty] ?? 41)
+          : frost(f)
+            ? (FROST_VALUE[f.difficulty] ?? 28)
+            : mire(f)
+              ? (MIRE_VALUE[f.difficulty] ?? 22)
+              : ironvale(f)
+                ? (IRONVALE_VALUE[f.difficulty] ?? 16)
+                : f.water.includes('sea')
+                  ? (SEA_VALUE[f.difficulty] ?? 12)
+                  : whisperwood(f)
+                    ? (WHISPERWOOD_VALUE[f.difficulty] ?? 9)
+                    : (VALUE[f.difficulty] ?? 6),
+      tier: crown(f)
+        ? 8
+        : desert(f)
+          ? 7
+          : frost(f)
+            ? 6
+            : mire(f)
+              ? 5
+              : ironvale(f)
+                ? 4
+                : f.water.includes('sea')
+                  ? 3
+                  : whisperwood(f) || f.difficulty >= 3
+                    ? 2
+                    : 1,
       quality: true,
     }),
   ),

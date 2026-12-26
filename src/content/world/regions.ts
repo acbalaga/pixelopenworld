@@ -8,6 +8,7 @@ import { REQUEST_FIXTURES } from '../pois/requestSites';
 import { SECRET_FIXTURES } from '../pois/secrets';
 import { SR_SECRET_FIXTURES } from '../pois/saltreachSecrets';
 import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
+import { CR_SECRET_FIXTURES } from '../pois/crownSecrets';
 import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { SM_SECRET_FIXTURES } from '../pois/sunkenMireSecrets';
@@ -364,6 +365,42 @@ export const REGIONS: readonly RegionDef[] = [
         // The secrets in the open (POW-M9-07 part B).
         ...GD_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
       ],
+    },
+  },
+  // The Crown (POW-M9-08 part A): its land, nodes, waters and creatures. Its dungeons are part B.
+  {
+    id: 'crown',
+    name: 'The Crown',
+    tier: 8,
+    status: 'planned',
+    supply: {
+      nodes: [
+        'node.skystone_vein',
+        'node.sky_geode',
+        'node.white_coal_store',
+        'node.crownwood',
+        'node.silver_sap',
+        'node.cloudflax',
+        'node.gilt_panel',
+        'node.sky_pear',
+        'node.crown_truffle',
+        'node.cloudcress',
+        'node.fishing_palace_pond',
+        'node.fishing_flooded_street',
+      ],
+      spawners: [
+        // Overcast, the field boss on its nightly round.
+        'spawner.overcast',
+        ...[
+          ...new Set(
+            Object.keys(ROSTERS)
+              .filter((id) => id.startsWith('roster.cr_'))
+              .flatMap(rosterSpawnerKinds),
+          ),
+        ],
+      ],
+      // The secrets in the open.
+      chests: CR_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
     },
   },
 ];

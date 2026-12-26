@@ -101,7 +101,13 @@ export const TIER78_GEAR: readonly ItemDef[] = [
   piece('item.cloak_shade', 7, 'item.robe_silk', false, { top: 'robe', topColor: 'brown' }, true),
   piece('item.glasses_smoked', 7, 'item.hood_silk', false, undefined, true),
   piece('item.boots_feather', 8, 'item.band_iron'),
-  item('item.stone_caller', 'misc', { value: 900, tier: 8, stack: 1, bag: 'tools' }),
+  item('item.stone_caller', 'misc', {
+    value: 900,
+    tier: 8,
+    stack: 1,
+    bag: 'tools',
+    gadget: 'caller',
+  }),
 ];
 
 const SI = 'item.star_iron_ingot';
@@ -193,6 +199,12 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 8, 'item.chaps_storm', [[SL, 2]]),
   make('tailoring', LOOM, 8, 'item.boots_feather', [[SL], [SC], ['item.duck_feather', 2]]),
   // Tinkering: rings, amulets, a belt of wire, glasses and the caller.
+  // Fish packed in cress: what Overcast comes down for (POW-M9-08).
+  make('tinkering', TINK, 8, 'item.fish_crate', [
+    ['item.fish_court_koi', 2],
+    ['item.cloudcress', 1],
+    ['item.crownwood_plank'],
+  ]),
   // Clear water that will not spill, to set down on the glass: what Manyfold comes to (POW-M9-06).
   make('tinkering', TINK, 7, 'item.water_bowl', [
     ['item.clay', 2],

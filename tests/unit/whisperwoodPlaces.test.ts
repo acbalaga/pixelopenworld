@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DUNGEONS } from '../support/content';
 import { WW_FRAGMENT_SLOTS, fragmentMarker } from '../../src/content/pois/fragments';
 import {
   WW_CARVER_DOOR,
@@ -9,8 +10,7 @@ import { WHISPERWOOD_POIS } from '../../src/content/regions/whisperwood/pois/poi
 import { WW_REGION_SECRETS } from '../../src/content/regions/whisperwood/pois/secrets';
 import { poiTable, secretList } from '../../src/content/registry';
 import { POI_STRINGS } from '../../src/content/strings/pois';
-import { DUNGEONS } from '../../src/content/world/dungeons';
-import { FOG_RING_KEY_FLAG } from '../../src/content/world/dungeons/whisperwoodMinis';
+import { FOG_RING_KEY_FLAG } from '../../src/content/world/dungeons/flags';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGIONS } from '../../src/content/world/regions';
 import { WHISPERWOOD_CLUSTERS } from '../../src/content/world/regions/whisperwood/clusters';

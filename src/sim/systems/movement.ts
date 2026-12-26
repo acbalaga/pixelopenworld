@@ -19,6 +19,7 @@ import { climbPct, hasSpikes, isClimbing } from '../climb';
 import { slideMoved, slideVelocity } from '../slide';
 import { dunePct } from '../desert';
 import { moveWithOther } from '../mirrorRoom';
+import { driftMove } from '../stones';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
@@ -158,8 +159,13 @@ export function nudge(
     grid && getComp(state.entities, id, 'avatar')
       ? moveWithOther(state, grid, from, dx, dy, others)
       : null;
+  // Over the Crown's drift the edge of the land is a step, a leap or a fall (POW-M9-08).
+  const aloft =
+    grid && state.region === 'crown' && !b.pass && getComp(state.entities, id, 'avatar')
+      ? driftMove(state, id, grid, from, dx, dy, others)
+      : null;
   const to = grid
-    ? (both ?? moveBoxSolid(grid, from, dx, dy, others))
+    ? (aloft ?? both ?? moveBoxSolid(grid, from, dx, dy, others))
     : { ...from, x: from.x + dx, y: from.y + dy };
   p.x = to.x + (b.w >> 1);
   p.y = to.y + b.h;
@@ -183,7 +189,7 @@ export function movementSystem(state: SimState): void {
     if (f && f.hitstop > 0) continue;
     // A cart carries its rider (POW-M8-07 part D): `railSystem` moves them.
     // A diver is under the water until `diveSystem` brings them up (POW-M9-02).
-    if (isRiding(state, id) || isDiving(state, id)) {
+    if (isRiding(state, id) || isDiving(state, id) || state.drift?.fall !== undefined) {
       a.sprinting = false;
       a.fullTicks = 0;
       continue;

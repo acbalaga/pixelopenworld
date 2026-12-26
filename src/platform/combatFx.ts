@@ -69,6 +69,7 @@ export function sfxFor(
       return e.id === playerId && e.step === 'bellows' ? 'sfx.oar' : null;
     case 'craftMark':
       if (e.id !== playerId) return null;
+      if (e.step === 'quench') return e.how === 2 ? 'sfx.chime' : 'sfx.splash';
       if (e.how === 0) return 'sfx.step';
       return e.step === 'strike'
         ? e.how === 2
@@ -132,6 +133,21 @@ export function sfxFor(
       return e.who === playerId ? 'sfx.chime' : null;
     case 'stormWarning':
       return 'sfx.sail';
+    // The Crown (POW-M9-08).
+    case 'stoneRide':
+      return e.who === playerId ? 'sfx.step' : null;
+    case 'stoneCalled':
+      return e.who === playerId ? (e.ok ? 'sfx.chime' : 'sfx.error') : null;
+    case 'tumbled':
+      return e.who === playerId ? 'sfx.sail' : null;
+    case 'boltComing':
+      return e.drawn ? null : 'sfx.charge';
+    case 'boltStruck':
+      return 'sfx.slam';
+    case 'ironDoor':
+      return e.who === playerId ? 'sfx.hit_heavy' : null;
+    case 'offering':
+      return e.who !== playerId ? null : e.missing.length > 0 ? 'sfx.error' : 'sfx.chime';
     case 'charmBell':
     case 'blizzardBell':
       return 'sfx.chime';

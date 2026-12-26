@@ -210,20 +210,26 @@ const gatherSkills = new Set(nodeIds.map(nodeSkill).filter((i) => i >= 0));
  * up to the region's tier whose skill the region has a place for, its own tier's among them.
  */
 const REGION_NODES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  ['whisperwood', 'saltreach', 'ironvale', 'sunken_mire', 'frostspine', 'glass_desert'].map(
-    (region) => {
-      const rc = crowdPlaces(region);
-      return [
-        region,
-        Object.keys(NODES).filter(
-          (id) =>
-            id !== 'node.hay_meadow' &&
-            NODES[id]!.tier <= rc.tier &&
-            rc.gather[`skill.${NODES[id]!.tag}`] !== undefined,
-        ),
-      ];
-    },
-  ),
+  [
+    'whisperwood',
+    'saltreach',
+    'ironvale',
+    'sunken_mire',
+    'frostspine',
+    'glass_desert',
+    'crown',
+  ].map((region) => {
+    const rc = crowdPlaces(region);
+    return [
+      region,
+      Object.keys(NODES).filter(
+        (id) =>
+          id !== 'node.hay_meadow' &&
+          NODES[id]!.tier <= rc.tier &&
+          rc.gather[`skill.${NODES[id]!.tag}`] !== undefined,
+      ),
+    ];
+  }),
 );
 const nodesOf = (region: string): readonly string[] => REGION_NODES[region] ?? nodeIds;
 // Travelers craft the recipe set they had before M6. They do not farm (POW-M6-02: no new

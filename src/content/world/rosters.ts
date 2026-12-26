@@ -353,6 +353,49 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.cinder_vulture', 'creature.stone_herald'],
         night: ['creature.stone_herald'],
       },
+      // The Crown (POW-M9-08, regions/08). The undercity is quiet, on purpose.
+      {
+        id: 'roster.cr_courts',
+        step: 'a',
+        creatures: ['creature.footman', 'creature.gilt_pheasant'],
+        night: ['creature.gargoyle', 'creature.footman'],
+      },
+      {
+        id: 'roster.cr_terraces',
+        step: 'a',
+        creatures: ['creature.topiary_stag', 'creature.cloudling'],
+        night: ['creature.topiary_stag', 'creature.lantern_owl'],
+      },
+      {
+        id: 'roster.cr_wood',
+        step: 'b',
+        creatures: ['creature.bark_drake', 'creature.thunder_elk'],
+        night: ['creature.lantern_owl', 'creature.bark_drake'],
+      },
+      {
+        id: 'roster.cr_drift',
+        step: 'b',
+        creatures: ['creature.skimmer', 'creature.rift_hawk'],
+        night: ['creature.grapnel'],
+      },
+      {
+        id: 'roster.cr_rim',
+        step: 'c',
+        creatures: ['creature.storm_drake', 'creature.spark_swarm'],
+        night: ['creature.storm_drake', 'creature.spark_swarm'],
+      },
+      {
+        id: 'roster.cr_palace',
+        step: 'c',
+        creatures: ['creature.court_herald'],
+        night: ['creature.court_herald', 'creature.gargoyle'],
+      },
+      {
+        id: 'roster.cr_under',
+        step: 'b',
+        creatures: ['creature.cloudling'],
+        night: ['creature.lantern_owl'],
+      },
     ] satisfies RosterDef[]
   ).map((r) => [r.id, r]),
 );

@@ -1,4 +1,3 @@
-import { SPINNERS_BUILT } from '../world/dungeons/whisperwood';
 import type { AuthoredTrial } from './dawnmeadowTrials';
 import type { TrialDef } from './types';
 
@@ -151,8 +150,8 @@ export const WHISPERWOOD_TRIALS: readonly RankTrial[] = [
     // Spinner's Deep has a way round the web hall for the quiet. From there to the deep web, fast.
     objective: {
       kind: 'reach',
-      room: SPINNERS_BUILT.roomId('s5'),
-      from: SPINNERS_BUILT.portal('s1', 's3'),
+      room: 'dungeon.spinners_deep.s5',
+      from: 'fixture.sp_e2a',
       withinTicks: 180 * 30,
     },
     intro:

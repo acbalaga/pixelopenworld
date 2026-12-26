@@ -123,6 +123,7 @@ function seen(state: SimState, who: EntityId, e: SimEvent): Seen | null {
       return e.who === who
         ? { kind: 'roundWatched', subject: e.kind, item: null, place: null, spot: null }
         : null;
+    case 'creatureFed':
     case 'tameFed':
     case 'tamed':
     case 'tameFailed':

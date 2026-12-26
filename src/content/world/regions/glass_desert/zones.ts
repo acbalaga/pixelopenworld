@@ -4,7 +4,7 @@
  * ^ red cliffs (a true wall), # the world's edge, 1 to 3 the wells Mirage stands at in turn, r the
  * Drover's Line, d dunes, o the oasis, g the glass flats, G the Burning Glass, b the buried city, B
  * the House of Rules, s the salt pan, S the Hourglass, k the red canyons, K the Folded Map's hall, h
- * the shade cliffs, H Lantern Steps, P the Mirror Stair, and W the way in from the Weir.
+ * the shade cliffs, H Lantern Steps, P the Mirror Stair and, under it, the ledge the caravans took to the Crown, and W the way in from the Weir.
  */
 export const CHUNKS: readonly string[] = [
   '############',
@@ -12,7 +12,7 @@ export const CHUNKS: readonly string[] = [
   '#dKkkkddgGg^',
   '#ddkkk3dggg^',
   '#sddrrrddggP',
-  '#Ssdrbbbdgg^',
+  '#SsdrbbbdggP',
   '#ssdrbBbddh^',
   '#sddrbbbdhH^',
   '#dd2rrrrrhh^',

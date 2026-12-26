@@ -21,6 +21,7 @@ const REGIONS = [
   'sunken_mire',
   'frostspine',
   'glass_desert',
+  'crown',
 ];
 
 /** How many of each creature a region can show in one day, or Infinity where they come back sooner. */

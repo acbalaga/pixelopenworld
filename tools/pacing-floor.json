@@ -26,5 +26,9 @@
   "glass_desert": {
     "minutes": 1203,
     "enforceBudget": false
+  },
+  "crown": {
+    "minutes": 794,
+    "enforceBudget": false
   }
 }

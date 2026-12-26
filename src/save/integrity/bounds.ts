@@ -1,4 +1,10 @@
-import { creatureTable, findCreature, requestTable, shopTable } from '../../content/registry';
+import {
+  creatureTable,
+  derived,
+  findCreature,
+  requestTable,
+  shopTable,
+} from '../../content/registry';
 import { CREATURE_IDS } from '../../content/regionIndex';
 import { FARMING } from '../../content/balance/farming';
 import { HOMESTEAD } from '../../content/balance/housing';
@@ -187,6 +193,8 @@ const RATES: Record<XpSource['on'], number> = {
   sale: 2,
   perform: 2,
   sneak: 2,
+  /** A kill with a party beside you: four of you bring down two a second at the very most. */
+  lead: 2,
   /** A try needs food and a sweep: far under one a second. */
   tame: 1,
 };
@@ -198,7 +206,7 @@ const perEvent = (s: XpSource): number =>
   s.scaled === false ? s.base : Math.floor((s.base * SKILLS_BALANCE.challenge.ceilPct) / 100);
 
 /** Things a first-time lump can key on: creatures, items, recipes and fixture kinds. */
-const FIRST_TIME_SUBJECTS =
+const firstTimeSubjects = (): number =>
   CREATURE_IDS.length +
   Object.keys(ITEMS).length +
   Object.keys(RECIPES).length +
@@ -245,7 +253,7 @@ export function xpCeiling(skill: string, seconds: number, lessonCoin = 0): numbe
   for (const s of def.sources) {
     total += perEvent(s) * rateOf(s.on) * seconds;
     total +=
-      (s.firstTime ?? 0) * (FIRST_TIME_SUBJECTS + (s.on === 'tabletRead' ? TABLET_SUBJECTS : 0));
+      (s.firstTime ?? 0) * (firstTimeSubjects() + (s.on === 'tabletRead' ? TABLET_SUBJECTS : 0));
   }
   return Math.ceil(total);
 }
@@ -264,10 +272,9 @@ export function maxItemPerKill(creature: string, item: string): number {
     .reduce((n, d) => n + d.max, 0);
 }
 
-/** Coin in every chest in the game, each opened once. */
-export const CHEST_COIN_TOTAL = Object.values(FIXTURES).reduce(
-  (n, f) => n + (f.loot?.coin ?? 0),
-  0,
+/** Coin in every loaded chest, each opened once. */
+export const chestCoinTotal = derived((): number =>
+  Object.values(FIXTURES).reduce((n, f) => n + (f.loot?.coin ?? 0), 0),
 );
 
 /** Coin paid by every loaded request, each once. */
@@ -297,7 +304,7 @@ export function coinCeiling(seconds: number, kills: number, spentOnPurchases: nu
   const perKill = Math.max(0, ...Object.keys(creatureTable()).map(maxCoinPerKill));
   return (
     Math.max(kills, KILLS_PER_SECOND_MAX * seconds + COUNT_SLACK) * perKill +
-    CHEST_COIN_TOTAL +
+    chestCoinTotal() +
     requestCoinTotal() +
     saleCeiling(seconds, spentOnPurchases)
   );

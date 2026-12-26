@@ -4,6 +4,7 @@ import { ITEMS_BALANCE as B } from '../content/balance/items';
 import { FISH_BY_ITEM, LEGEND_PLACE } from '../content/fishing/fish';
 import { placeOf } from '../content/fishing/places';
 import { inMirage } from '../content/world/camps';
+import { ISLANDS } from '../content/world/drift';
 import { ITEMS } from '../content/items';
 import type { NodeDef } from '../content/items/types';
 import { getComp, type EntityId } from './kernel/entities';
@@ -17,6 +18,9 @@ import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { currentWeather, dayPhase, seasonOf } from './time';
 import { tideFishingBitePct } from './tide';
+
+/** The last row of the palace's island: the Ambassador keeps to the pond on it. */
+const CROWN_PALACE_END = ISLANDS.palace.y + ISLANDS.palace.h;
 
 /**
  * The fishing minigame (POW-M6-05), pure and on the sim clock. A cast waits for a bite (`wait`
@@ -170,6 +174,16 @@ function pickFish(
     int(state.rng.loot, 0, 99) < F.grandmother.pct
   )
     return 'item.grandmother_carp';
+  // The Ambassador: the pond in the palace's glass garden, at dawn, once per save (POW-M9-08).
+  if (
+    def.id === 'node.fishing_palace_pond' &&
+    t.y < CROWN_PALACE_END &&
+    state.fishing.records['item.the_ambassador'] === undefined &&
+    dayPhase(state.worldTick) === 'dawn' &&
+    pointsOf(state, who, 'skill.fishing') >= F.ambassador.skill &&
+    int(state.rng.loot, 0, 99) < F.ambassador.pct
+  )
+    return 'item.the_ambassador';
   // The Fogking: Glimmerpool, at dawn in fog, for a Fishing 35 hand who has not landed him. Once
   // per save, by his record (POW-M8-09 part C).
   if (

@@ -66,6 +66,9 @@ export const TAMING = {
     'creature.woolback': { meadow: 145, road: 150, woods: 120, other: 160 },
     // The Saltback Camel carries its own shade, and sand is only ground to it (POW-M9-06).
     'creature.saltback_camel': { meadow: 150, road: 165, woods: 100, other: 170 },
+    // The Skimmer swims in the air and leaps the drift's wider gaps, and the elk runs (POW-M9-08).
+    'creature.skimmer': { meadow: 160, road: 165, woods: 120, other: 170 },
+    'creature.thunder_elk': { meadow: 170, road: 180, woods: 130, other: 160 },
   } as Readonly<Record<string, Readonly<Record<string, number>>>>,
   /** A tile with this many blocked neighbours in its 5 x 5 square counts as woods. */
   woodsBlocked: 4,

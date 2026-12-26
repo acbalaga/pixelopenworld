@@ -1,8 +1,18 @@
-import { packRooms } from '../registry';
-import { builtDungeonsOf } from './dungeons/registry';
+import { derived, packRooms } from '../registry';
+import { builtDungeonsOf } from './dungeons/loaded';
 import { minesOf } from './mines/registry';
 import { interiorsOf } from './interiors';
 import type { RoomDef } from './fixtures';
+import { DRIFT_REGION, UNDERCITY } from './drift';
+
+/** The streets under the Crown's drift (POW-M9-08): one roof over all of them, and lamps of their own. */
+export const UNDERCITY_ROOM: RoomDef = {
+  id: 'room.cr_undercity',
+  x0: UNDERCITY.x,
+  y0: UNDERCITY.y,
+  x1: UNDERCITY.x + UNDERCITY.w,
+  y1: UNDERCITY.y + UNDERCITY.h,
+};
 
 /**
  * Where things are in the slice world, in tiles. The outdoor area is chunks 0..2 on both axes
@@ -29,7 +39,8 @@ export const CAVE_ROOMS: readonly RoomDef[] = [
 
 export const ROOMS: readonly RoomDef[] = [OUTDOORS, ...CAVE_ROOMS];
 
-const REGION_ROOMS: Record<string, readonly RoomDef[]> = {};
+/** By region, made again when a pack brings more dungeons. */
+const regionRooms = derived((): Record<string, readonly RoomDef[]> => ({}));
 
 /**
  * The rooms of a region (M4-21). The slice has its square and its cave, which come with its pack
@@ -40,7 +51,8 @@ const REGION_ROOMS: Record<string, readonly RoomDef[]> = {};
 export function roomsOf(region: string): readonly RoomDef[] {
   const own = packRooms(region);
   if (own) return own;
-  const cached = REGION_ROOMS[region];
+  const known = regionRooms();
+  const cached = known[region];
   if (cached) return cached;
   const open: RoomDef = {
     id: 'room.region',
@@ -53,10 +65,11 @@ export function roomsOf(region: string): readonly RoomDef[] {
   const rooms = [
     ...builtDungeonsOf(region).flatMap((d) => d.rooms()),
     ...interiorsOf(region).flatMap((i) => i.rooms()),
+    ...(region === DRIFT_REGION ? [UNDERCITY_ROOM] : []),
     ...minesOf(region).flatMap((m) => m.rooms()),
     open,
   ];
-  return (REGION_ROOMS[region] = rooms);
+  return (known[region] = rooms);
 }
 
 /** The room containing a tile in a region, or null in the rock between rooms. */

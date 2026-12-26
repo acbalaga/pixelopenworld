@@ -440,8 +440,7 @@ export const MIRROR_STAIR_STONE = { x: 12, y: 17 } as const;
 
 /**
  * The Mirror Stair: the pass gate in the east cliff, a Waystone before it, and beside it the two harder
- * ways east, the gate that opens to whoever can read it and the foot of the long climb. All three are
- * shut until there is a Crown for them to lead to.
+ * ways east, the gate that opens to whoever can read it and the foot of the long climb.
  */
 function mirrorStair(): StampV2 {
   const { w, h } = MIRROR_STAIR_SIZE;
@@ -450,6 +449,8 @@ function mirrorStair(): StampV2 {
   wide(b, 'tile.mirror_gate', 15, 8, 1, 1);
   b.object(24, 8, 'tile.read_gate').object(25, 8, 'tile.gd_solid').object(23, 8, 'tile.gd_solid');
   for (let x = 0; x < w; x++) if (!b.get(x, 8).object) b.object(x, 8, CLIFF);
+  // The foot of the long climb: four rows of holds, and a ledge out of sight above them.
+  for (let y = 4; y < 9; y++) b.ground(3, y, Terrain.Holds).clear(3, y);
   for (let y = 9; y < h; y++) b.object(w - 1, y, CLIFF_TOP).object(w - 2, y, CLIFF_TOP);
   b.place('fixture.waystone', MIRROR_STAIR_STONE.x, MIRROR_STAIR_STONE.y);
   b.place('fixture.rest_point', 6, 14);

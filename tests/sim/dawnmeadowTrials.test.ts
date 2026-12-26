@@ -43,10 +43,10 @@ const passed = (s: SimState, me: number, skill: string): boolean =>
   trialPassed(s.entities.comps.skills[me]!, skill, 15);
 
 describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
-  it('are twenty nine, for twenty nine different skills that exist, each a rank 15 Trial of its own', () => {
-    // Twenty six from M4-12, Farming with Tamsin from M6-02, and Husbandry with Tamsin from M6-03.
-    expect(AUTHORED_TRIALS).toHaveLength(29);
-    expect(new Set(AUTHORED_TRIALS.map((t) => t.skill)).size).toBe(29);
+  it('are thirty, for thirty different skills that exist, each a rank 15 Trial of its own', () => {
+    // Twenty six from M4-12, Farming with Tamsin from M6-02, and Husbandry with Tamsin from M6-03, and Leadership with Edda from M9-08.
+    expect(AUTHORED_TRIALS).toHaveLength(30);
+    expect(new Set(AUTHORED_TRIALS.map((t) => t.skill)).size).toBe(30);
     for (const t of AUTHORED_TRIALS) {
       expect(SKILLS[t.skill], t.skill).toBeDefined();
       const def = TRIALS[`trial.${name(t.skill)}.15`]!;
@@ -251,6 +251,18 @@ describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
         feed(s, tamed('creature.fox', me + 99));
         expect(passed(s, me, t.skill), "someone else's").toBe(false);
         feed(s, tamed('creature.fox'));
+      } else if (o.kind === 'lead') {
+        // Somebody going down does not spoil these; a fight led is a fight led.
+        for (let i = 0; i < o.count; i++) {
+          expect(passed(s, me, t.skill), `after ${i}`).toBe(false);
+          feed(s, {
+            type: 'ledFight',
+            who: me,
+            foes: o.foes ?? 1,
+            members: o.members ?? 1,
+            downed: o.noneDown ? 0 : 1,
+          });
+        }
       } else throw new Error(`unhandled objective ${o.kind}`);
       expect(passed(s, me, t.skill), 'passed').toBe(true);
     });

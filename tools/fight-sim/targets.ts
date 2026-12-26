@@ -2,6 +2,7 @@ import { IRONVALE_BOSS_CREATURES } from '../../src/content/regions/ironvale/boss
 import { IRONVALE_CREATURES } from '../../src/content/regions/ironvale/creatures';
 import { MIRE_BOSS_CREATURES } from '../../src/content/regions/sunken_mire/bosses';
 import { DESERT_BOSS_CREATURES } from '../../src/content/regions/glass_desert/bosses';
+import { CROWN_CREATURES } from '../../src/content/regions/crown/creatures';
 import { DESERT_CREATURES } from '../../src/content/regions/glass_desert/creatures';
 import { FROST_BOSS_CREATURES } from '../../src/content/regions/frostspine/bosses';
 import { FROST_CREATURES } from '../../src/content/regions/frostspine/creatures';
@@ -86,6 +87,9 @@ export const TIER7_PAR: ReadonlySet<string> = new Set([
   ...Object.keys(DESERT_CREATURES),
   ...Object.keys(DESERT_BOSS_CREATURES),
 ]);
+
+/** The Crown's roster (POW-M9-08) is met at tier 8 par: rank 70 in tier 8 gear, in `--tier78` too. */
+export const TIER8_PAR: ReadonlySet<string> = new Set(Object.keys(CROWN_CREATURES));
 
 /**
  * The tier 3 bosses tuned at the end of M8 (POW-M8-10 part C) are met at tier 3 par: rank 22 in tier

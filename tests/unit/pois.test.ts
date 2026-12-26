@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS } from '../../src/content/world/dungeons';
 import { STAMPS } from '../../src/content/world/stamps';
 import {
   HEDGE_MAZE_CENTER,
@@ -10,7 +9,7 @@ import {
 import { CHUNK_TILES, decodeChunk, Solid, tileIndex } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
 import { MANUALS } from '../../src/content/items/manuals';
-import { POIS, poisOf } from '../support/content';
+import { POIS, poisOf, DUNGEONS } from '../support/content';
 import { poiChest } from '../../src/content/pois';
 import { DAWNMEADOW_PENDING_DISCOVERABLES } from '../../src/content/pois/pending';
 import { POI_STRINGS } from '../../src/content/strings/pois';
@@ -84,7 +83,7 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
     }
     expect(new Set(pois.map((p) => p.id)).size).toBe(pois.length);
     // Every POI in the table is Dawnmeadow's, Whisperwood's, Saltreach's, Ironvale's, Sunken Mire's,
-    // Frostspine's or the Glass Desert's.
+    // Frostspine's, the Glass Desert's or the Crown's.
     expect(Object.keys(POIS)).toHaveLength(
       pois.length +
         poisOf('whisperwood').length +
@@ -92,7 +91,8 @@ describe('Dawnmeadow points of interest (M4-11)', () => {
         poisOf('ironvale').length +
         poisOf('sunken_mire').length +
         poisOf('frostspine').length +
-        poisOf('glass_desert').length,
+        poisOf('glass_desert').length +
+        poisOf('crown').length,
     );
   });
 

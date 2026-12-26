@@ -1,5 +1,4 @@
 import type { FixtureDef } from '../world/fixtures';
-import { BOG_COURT_BUILT, WEIR_BUILT } from '../world/dungeons/sunkenMire';
 
 /**
  * Places Sunken Mire's requests and quest lines send people to (POW-M9-03 part B). Region tiles.
@@ -84,12 +83,12 @@ export const SM_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   // Off the road in the reeds, east of the town (r19).
   ...all(SM_SITES.sick, [[276, 195]]),
   // The clerks' chambers of the Bog Court (r20), and its record room (What the Peat Kept).
-  { kind: SM_SITES.mark, ...BOG_COURT_BUILT.regionTile('c7', { x: 7, y: 3 }) },
-  { kind: SM_SITES.records, ...BOG_COURT_BUILT.regionTile('c3', { x: 11, y: 9 }) },
+  { kind: SM_SITES.mark, x: 201, y: 389 },
+  { kind: SM_SITES.records, x: 141, y: 427 },
   // In the cutting south of Peatcut (What the Peat Kept).
   ...all(SM_SITES.figure, [[46, 222]]),
   // The Weir's drained race (The Water Climbs).
-  { kind: SM_SITES.gate, ...WEIR_BUILT.regionTile('w4', { x: 9, y: 4 }) },
+  { kind: SM_SITES.gate, x: 43, y: 486 },
   // South from Peatcut over the quaking bog (Planks to the Last Posts), the last two on the old line.
   ...all(SM_SITES.gap, [
     [62, 262],

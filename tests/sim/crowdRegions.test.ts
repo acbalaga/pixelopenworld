@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  CROWN_PACK,
   DAWNMEADOW_PACK,
   DESERT_PACK,
   FROST_PACK,
@@ -11,7 +12,7 @@ import {
 } from '../support/packs';
 import { registerPack, resetRegistry, type RegionPack } from '../../src/content/registry';
 import { indexedRegion } from '../../src/content/regionIndex';
-import { ENTITY, REGION_CROWD } from '../../src/content/balance/travelers';
+import { ENTITY, LOST_CAMPS, REGION_CROWD } from '../../src/content/balance/travelers';
 import { PLACE_NAMES } from '../../src/content/chat/names';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem } from '../../src/sim/chat/engine';
@@ -25,7 +26,7 @@ import { standPx } from '../../src/sim/travelers/entities';
 import { campKept, homeRegion, regionOn } from '../../src/sim/travelers/regions';
 
 /**
- * The crowd across seven regions (POW-M8-10 part B, POW-M9-03 part B, POW-M9-05 part B, POW-M9-07 part B). Travelers live in their home regions, a few
+ * The crowd across eight regions (POW-M8-10 part B, POW-M9-03 part B, POW-M9-05 part B, POW-M9-07 part B, POW-M9-08). Travelers live in their home regions, a few
  * travel, and the crowd of a region the player is not in runs from the region index alone: with only
  * the player's region's pack registered, any reach into another region's pack throws.
  */
@@ -39,6 +40,7 @@ const PACKS: Readonly<Record<string, RegionPack>> = {
   sunken_mire: MIRE_PACK,
   frostspine: FROST_PACK,
   glass_desert: DESERT_PACK,
+  crown: CROWN_PACK,
 };
 const REGIONS = Object.keys(PACKS);
 
@@ -76,16 +78,16 @@ function evening(s: SimState, minutes: number): Map<string, number> {
   return new Map([...seen].map(([r, slots]) => [r, slots.size]));
 }
 
-describe('the crowd across seven regions', () => {
+describe('the crowd across eight regions', () => {
   afterEach(() => {
     resetRegistry();
     registerBootPacks();
   });
 
-  it('a week with the player in each region in turn: every region has Travelers active, and none reads another region pack', () => {
-    for (let day = 0; day < 7; day++) {
+  it('eight days with the player in each region in turn: every region has Travelers active, and none reads another region pack', () => {
+    for (let day = 0; day < REGIONS.length; day++) {
       const region = REGIONS[day % REGIONS.length]!;
-      const s = alone(region, 5, day);
+      const s = alone(region, 6, day);
       const active = evening(s, 3 * 60);
       for (const r of REGIONS)
         expect(active.get(r) ?? 0, `day ${day} in ${region}: ${r}`).toBeGreaterThan(0);
@@ -99,8 +101,9 @@ describe('the crowd across seven regions', () => {
     const homes = new Map<string, number>();
     for (const t of ids) homes.set(homeRegion(t), (homes.get(homeRegion(t)) ?? 0) + 1);
     for (const r of REGIONS) expect(homes.get(r) ?? 0, r).toBeGreaterThan(10);
-    // Dawnmeadow keeps its own and everyone whose home is not built yet (D25).
-    expect(homes.get('dawnmeadow')!).toBeGreaterThan(ids.length / 3);
+    // Every region is built, so Dawnmeadow keeps its own alone (D25), still the most of any.
+    expect(homes.get('dawnmeadow')!).toBeGreaterThan(ids.length / 4);
+    expect(homes.get('dawnmeadow')!).toBe(Math.max(...homes.values()));
     for (const t of ids) {
       const days = Array.from({ length: 30 }, (_, d) => regionOn(5, t, 19_000 + d));
       const away = days.filter((r) => r !== homeRegion(t));
@@ -143,6 +146,7 @@ describe('the crowd across seven regions', () => {
       ['sunken_mire', 'quietcat'],
       ['frostspine', 'NoScopeNed'],
       ['glass_desert', 'ByTheBook'],
+      ['crown', 'Skarrow'],
     ] as const) {
       const s = alone(region, 5, 0);
       const crowd = crowdOf(s);
@@ -156,7 +160,7 @@ describe('the crowd across seven regions', () => {
         const d = chooseNext(s, crowd, t);
         if (d.kind !== 'social' && d.kind !== 'afk') continue;
         idle++;
-        if (PLACE_LIST[d.place] === `${region}.lost_camp`) atCamp++;
+        if (PLACE_LIST[d.place] === LOST_CAMPS[region]!.place) atCamp++;
       }
       expect(atCamp / idle, keeper).toBeGreaterThan(0.4);
     }

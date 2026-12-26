@@ -158,6 +158,20 @@ export const PACING_BUDGETS: Readonly<
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 90 },
   },
+  // regions/08-the-crown section 14: 1,160 minutes, about 19 hours, once part B's dungeons are in.
+  crown: {
+    dungeons: { count: 4, minutes: 160 },
+    miniDungeons: { count: 12, minutes: 96 },
+    pois: { count: 30, minutes: 120 },
+    requests: { count: 16, minutes: 184 },
+    threads: { count: 4, minutes: 220 },
+    trials15: { count: 0, minutes: 0 },
+    trials30: { count: 0, minutes: 0 },
+    trials50: { count: 0, minutes: 0 },
+    trials75: { count: 6, minutes: 120 },
+    singulars: { count: 3, minutes: 90 },
+    extras: { count: 0, minutes: 170 },
+  },
 };
 
 /** A Waystone found, read and attuned, in minutes (counted under `extras`). */

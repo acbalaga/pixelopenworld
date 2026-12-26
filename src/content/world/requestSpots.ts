@@ -6,6 +6,7 @@
  * a point off the true spot, so there is still something to find (owner decision, 2026-12-24:
  * "area works instead of exact location").
  */
+import { FORGE_FLAG } from '../balance/crown';
 import {
   IV_REQUEST_FIXTURES,
   IV_REQUEST_FLAGS,
@@ -28,6 +29,7 @@ import {
   FS_SUMMIT_FIRE,
 } from '../pois/frostspineRequestSites';
 import { FS_CLOCK, FS_TRIAL_SITES } from '../pois/frostspineTrialSites';
+import { CR_REQUEST_FIXTURES, CR_REQUEST_SITES, CR_SITES } from '../pois/crownRequestSites';
 import { GD_REQUEST_FIXTURES, GD_REQUEST_SITES, GD_SITES } from '../pois/glassDesertRequestSites';
 import { WW_REQUEST_FIXTURES, WW_REQUEST_SITES } from '../pois/whisperwoodRequestSites';
 import type { FixtureDef } from './fixtures';
@@ -59,6 +61,19 @@ const KNOWN_GD: readonly string[] = [
   GD_SITES.gate,
   GD_SITES.check,
   GD_SITES.table,
+];
+
+/** What a hermit can name outright. The ferry marks, the kite posts and all that is below are a search. */
+const KNOWN_CR: readonly string[] = [
+  CR_SITES.gateLamp,
+  CR_SITES.sapling,
+  CR_SITES.ledge,
+  CR_SITES.kettle,
+  CR_SITES.bedding,
+  CR_SITES.timber,
+  CR_SITES.supper,
+  CR_SITES.post,
+  CR_SITES.chalk,
 ];
 
 /** What the asker can place: a named building, a road, or a tree already found. */
@@ -100,6 +115,8 @@ const KNOWN: ReadonlySet<string> = new Set([
   FS_CLOCK,
   // The Glass Desert: a wagon, a lamp, a bed, a well or a wall the asker can name.
   ...KNOWN_GD,
+  // The Crown: the western gate, the lodge, the ledge, the forge and Hester's shore.
+  ...KNOWN_CR,
 ]);
 
 /** A fixed direction for each thing, so its circle never moves. */
@@ -129,6 +146,7 @@ const SITES: readonly (readonly [string, readonly { kind: string; x: number; y: 
   ['sunken_mire', SM_REQUEST_SITES],
   ['frostspine', [...FS_REQUEST_SITES, ...FS_TRIAL_SITES]],
   ['glass_desert', GD_REQUEST_SITES],
+  ['crown', CR_REQUEST_SITES],
 ];
 const BY_KIND: ReadonlyMap<string, RequestSpot> = new Map(
   SITES.flatMap(([region, list]) =>
@@ -143,6 +161,7 @@ const FIXTURES: readonly FixtureDef[] = [
   ...SM_REQUEST_FIXTURES,
   ...FS_REQUEST_FIXTURES,
   ...GD_REQUEST_FIXTURES,
+  ...CR_REQUEST_FIXTURES,
 ];
 const BY_FLAG: ReadonlyMap<string, RequestSpot> = new Map(
   FIXTURES.flatMap((f) => {
@@ -186,6 +205,9 @@ export function spotsOfFlag(flag: string): readonly RequestSpot[] {
   // The carried flame: the fire it is lit at, and the bowl it is for.
   if (flag === FS_REQUEST_FLAGS.hearth)
     return [FS_SUMMIT_FIRE, FS_HEARTH_BOWL].flatMap((k) => BY_KIND.get(k) ?? []);
+  // The Crown's cold forge, which says itself what it wants (POW-M9-08).
+  if (flag === FORGE_FLAG)
+    return [{ id: 'fixture.cr_forge_cold', region: 'crown', x: 192, y: 236 }];
   const at = BY_FLAG.get(flag);
   return at ? [at] : [];
 }

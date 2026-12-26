@@ -22,7 +22,7 @@ void STAMPS;
 
 /** regions/04-ironvale section 9: name, role words, and the Trials each tests. */
 const SECTION_9: readonly [string, string, Record<string, readonly (30 | 50)[]>][] = [
-  ['Greta', 'Mayor', {}],
+  ['Greta', 'Mayor', { leadership: [30, 50] }],
   ['Dirk', 'Mine captain', { mining: [30, 50] }],
   ['Brannoc', 'Master smith', { smithing: [30, 50] }],
   ['Ada', 'Brass Union', { tinkering: [30, 50] }],
@@ -77,9 +77,9 @@ describe('the people of Ironvale (POW-M8-08 part C1)', () => {
           expect(DIALOGUE_STRINGS[t!.hint], id).toContain(name.split(' ').pop()!);
           expect(DIALOGUE_STRINGS[t!.intro], id).toBeTruthy();
         }
-    // Eleven at rank 30 and eleven at rank 50 (POW-M8-09 part D: every giver sets both).
-    expect(want).toHaveLength(22);
-    expect(want.filter((w) => w.endsWith('.50'))).toHaveLength(11);
+    // Twelve at each rank (POW-M8-09 part D: every giver sets both; POW-M9-08: Greta's).
+    expect(want).toHaveLength(24);
+    expect(want.filter((w) => w.endsWith('.50'))).toHaveLength(12);
     const ranked = Object.values(TRIALS).filter(
       (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'ironvale',
     );

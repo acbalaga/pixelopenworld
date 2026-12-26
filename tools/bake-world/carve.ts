@@ -9,6 +9,7 @@ const SURFACE: Record<RoadSurface, number> = {
   planks: Terrain.Planks,
   boards: Terrain.Deck,
   packed: Terrain.Drove,
+  king: Terrain.KingRoad,
 };
 
 /** Tiles on the straight line between two points, in order (integer Bresenham). */
@@ -128,6 +129,25 @@ export function carveDeckFeet(g: Grid): void {
       g.clearAbove(x, y);
       g.detail[i] = foot;
       g.mark(i, Protect.Bank);
+    }
+}
+
+/**
+ * The underside of the land where it breaks off over open air (POW-M9-08): the tile of sky south of a
+ * ground tile hangs with rock, and here and there one more under it.
+ */
+export function carveSkyEdges(g: Grid): void {
+  const under = [tilesetId('tile.sky_under_0'), tilesetId('tile.sky_under_1')];
+  const tip = [tilesetId('tile.sky_under_tip_0'), tilesetId('tile.sky_under_tip_1')];
+  const sky = (i: number): boolean => g.ground[i] === Terrain.Sky;
+  for (let y = 1; y < g.h; y++)
+    for (let x = 0; x < g.w; x++) {
+      const i = g.at(x, y);
+      if (!sky(i) || g.ground[i - g.w] === 0) continue;
+      const v = (Math.imul(x, 7919) ^ Math.imul(y, 104729)) & 1;
+      if (!sky(i - g.w)) g.detail[i] = under[v] as number;
+      else if (y > 1 && !sky(i - 2 * g.w) && g.ground[i - 2 * g.w] !== 0)
+        g.detail[i] = tip[v] as number;
     }
 }
 

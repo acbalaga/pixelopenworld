@@ -26,7 +26,7 @@ import {
   type Fog,
 } from '../world/fog';
 import { CHUNK_TILES, tileIndex } from '../world/chunk';
-import { builtDungeonsOf } from '../../content/world/dungeons/registry';
+import { builtDungeonsOf } from '../../content/world/dungeons/loaded';
 import { mastered } from '../combat/knowledge';
 import { mineRoomsOf, type MineRoom } from '../../content/world/mines/registry';
 import { isCanopyTile } from '../../content/world/tileset';

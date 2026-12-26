@@ -5,7 +5,8 @@
  * Lantern Road, p the high pasture, f the cloud pines, S Snowline, L Base Camp, t the glacier, T the
  * Blue Stair, v avalanche valley, V Undersnow, g the broken crags, G the Thousand Steps, c the
  * Ledgewalk, C Bell Court, s the snowfields, w the White, B the frozen beacon, i the summit slopes,
- * I the summit, P the Pilgrims' Way, and 1 to 3 where the ways in come out (the Highgate yard, the
+ * I the summit, P the Pilgrims' Way and, three rows south of it,
+ * the mule track to the Crown, and 1 to 3 where the ways in come out (the Highgate yard, the
  * ice chimney's top, the deep rail mouth).
  */
 export const CHUNKS: readonly string[] = [
@@ -17,7 +18,7 @@ export const CHUNKS: readonly string[] = [
   'PrrrrHHHrrC^',
   '^tttrHHHrcc^',
   '^tTtrHHHrvv^',
-  '^ttfrrrrrvV^',
+  'PttfrrrrrvV^',
   '^ffffLrppvv^',
   '^^fSffrpp^^^',
   '^^3^^1r2^^^^',

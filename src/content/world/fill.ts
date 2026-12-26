@@ -72,6 +72,12 @@ const IRONPALM = (v: 0 | 1, weight: number): ScatterEntry => ({
   overhead: `tile.ironpalm_${v}_canopy`,
   weight,
 });
+/** A crownwood: white bark and a crown of gold. */
+const CROWNWOOD = (v: 0 | 1, weight: number): ScatterEntry => ({
+  object: `tile.crownwood_${v}_trunk`,
+  overhead: `tile.crownwood_${v}_canopy`,
+  weight,
+});
 /** A cloud pine and its snowed crown. */
 const CLOUD_PINE = (v: 0 | 1, weight: number): ScatterEntry => ({
   object: `tile.cloudpine_${v}_trunk`,
@@ -563,6 +569,142 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       IRONPALM(0, 1),
     ],
     pools: [{ ground: Terrain.Dune, above: 0.6 }],
+  },
+  // The Crown (POW-M9-08, regions/08-the-crown). Meadow comes up through the paving wherever nobody has
+  // swept it for a very long time, which is everywhere.
+  crownscarp: {
+    id: 'crownscarp',
+    ground: Terrain.StormRock,
+    detailRate: 0,
+    details: [],
+    objectRate: 1,
+    objects: [{ object: 'tile.crown_cliff_top', weight: 1 }],
+    wall: true,
+  },
+  opensky: {
+    id: 'opensky',
+    ground: Terrain.Sky,
+    detailRate: 0,
+    details: [],
+    objectRate: 0,
+    objects: [],
+  },
+  kingsverge: {
+    id: 'kingsverge',
+    ground: Terrain.Grass,
+    detailRate: 0.05,
+    details: [flower('white', 3), flower('ochre', 3), { detail: 'tile.gold_leaves', weight: 1 }],
+    objectRate: 0.012,
+    objects: [
+      { object: 'tile.crown_rock_1', weight: 2 },
+      { object: 'tile.crown_column_broken', weight: 1 },
+      CROWNWOOD(0, 1),
+    ],
+    pools: [{ ground: Terrain.WhitePave, above: 0.62 }],
+  },
+  outercourts: {
+    id: 'outercourts',
+    ground: Terrain.WhitePave,
+    detailRate: 0.07,
+    details: [
+      { detail: 'tile.pave_weed_0', weight: 4 },
+      { detail: 'tile.pave_weed_1', weight: 4 },
+      { detail: 'tile.pave_crack', weight: 3 },
+    ],
+    objectRate: 0.02,
+    objects: [
+      { object: 'tile.crown_column', weight: 2 },
+      { object: 'tile.crown_column_broken', weight: 3 },
+      { object: 'tile.crown_urn', weight: 2 },
+      { object: 'tile.statue_footman', weight: 2 },
+      { object: 'tile.plinth_empty', weight: 1 },
+      { object: 'tile.hedge_ball', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Grass, above: 0.6 }],
+  },
+  hangingterraces: {
+    id: 'hangingterraces',
+    ground: Terrain.Grass,
+    detailRate: 0.09,
+    details: [flower('white', 2), flower('rose', 3), flower('violet', 2), flower('ochre', 1)],
+    objectRate: 0.045,
+    objects: [
+      { object: 'tile.hedge_ball', weight: 4 },
+      { object: 'tile.hedge_block', weight: 4 },
+      { object: 'tile.hedge_spire', weight: 3 },
+      { object: 'tile.hedge_stag', weight: 1 },
+      { object: 'tile.crown_urn', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.WhitePave, above: 0.66 }],
+  },
+  crownwood: {
+    id: 'crownwood',
+    ground: Terrain.GoldLitter,
+    detailRate: 0.06,
+    details: [{ detail: 'tile.gold_leaves', weight: 4 }, flower('ochre', 1)],
+    objectRate: 0.085,
+    objects: [CROWNWOOD(0, 5), CROWNWOOD(1, 5), { object: 'tile.crown_rock_1', weight: 1 }],
+    pools: [{ ground: Terrain.Grass, above: 0.62 }],
+  },
+  stormrim: {
+    id: 'stormrim',
+    ground: Terrain.StormRock,
+    detailRate: 0.035,
+    details: [{ detail: 'tile.storm_scorch', weight: 1 }],
+    objectRate: 0.04,
+    objects: [
+      { object: 'tile.crown_rock_0', weight: 4 },
+      { object: 'tile.crown_rock_1', weight: 4 },
+      { object: 'tile.storm_spire_0', weight: 2 },
+      { object: 'tile.storm_spire_1', weight: 2 },
+    ],
+    pools: [{ ground: Terrain.Grass, above: 0.7 }],
+  },
+  driftrim: {
+    id: 'driftrim',
+    ground: Terrain.Grass,
+    detailRate: 0.05,
+    details: [flower('white', 3), { detail: 'tile.pave_weed_0', weight: 1 }],
+    objectRate: 0.014,
+    objects: [
+      { object: 'tile.crown_rock_1', weight: 2 },
+      { object: 'tile.crown_column_broken', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.WhitePave, above: 0.55 }],
+  },
+  gildedhalls: {
+    id: 'gildedhalls',
+    ground: Terrain.GiltFloor,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.pave_weed_1', weight: 3 },
+      { detail: 'tile.gold_leaves', weight: 2 },
+    ],
+    objectRate: 0.022,
+    objects: [
+      { object: 'tile.gilt_pillar', weight: 3 },
+      { object: 'tile.gilt_pillar_scraped', weight: 3 },
+      { object: 'tile.crown_urn', weight: 1 },
+      { object: 'tile.crown_rock_1', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.WhitePave, above: 0.5 }],
+  },
+  lowerstreets: {
+    id: 'lowerstreets',
+    ground: Terrain.UnderCobble,
+    detailRate: 0.05,
+    details: [
+      { detail: 'tile.pave_weed_0', weight: 3 },
+      { detail: 'tile.pave_crack', weight: 2 },
+    ],
+    objectRate: 0.03,
+    objects: [
+      { object: 'tile.wall_crown_broken', weight: 3 },
+      { object: 'tile.crown_rock_1', weight: 2 },
+      { object: 'tile.crown_column_broken', weight: 2 },
+      { object: 'tile.street_sign', weight: 1 },
+    ],
+    pools: [{ ground: Terrain.Grass, above: 0.6 }],
   },
   // Dawnmeadow (M4-04). Open downs: grass, a few bushes and rocks, wide views.
   downs: {
@@ -1070,6 +1212,7 @@ export const CLIFF_TILES = { face: 'tile.cave_wall_face', top: 'tile.cave_wall_t
 export const REGION_CLIFFS: Readonly<Record<string, { face: string; top: string }>> = {
   frostspine: { face: 'tile.snow_cliff', top: 'tile.snow_cliff_top' },
   glass_desert: { face: 'tile.red_cliff', top: 'tile.red_cliff_top' },
+  crown: { face: 'tile.crown_cliff', top: 'tile.crown_cliff_top' },
 };
 
 /** Resolved tileset ids, so the baker does not look names up per tile. */

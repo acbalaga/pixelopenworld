@@ -86,6 +86,16 @@ export const WAYSTONES: Readonly<Record<string, readonly WaystoneDef[]>> = {
     { id: 'mirror_stair', x: 365, y: 147 },
     { id: 'buried_tower', x: 243, y: 234 },
   ],
+  // The Crown (POW-M9-08, regions/08). The tiles match the stamps that stand them. The high stone's isle
+  // is a leap from the nearest drifting stone.
+  crown: [
+    { id: 'west_gate', x: 17, y: 201 },
+    { id: 'cold_forge', x: 183, y: 232 },
+    { id: 'lodge', x: 343, y: 270 },
+    { id: 'east_gate', x: 364, y: 137 },
+    { id: 'palace_steps', x: 216, y: 160 },
+    { id: 'high_stone', x: 180, y: 49 },
+  ],
 };
 
 /**
@@ -101,6 +111,7 @@ export const HUB_STONES: Readonly<Record<string, string>> = {
   sunken_mire: 'lamp_deck',
   frostspine: 'hearth_court',
   glass_desert: 'mirage',
+  crown: 'cold_forge',
 };
 
 /** The key a stone is saved under: its region and id. */

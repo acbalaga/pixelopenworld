@@ -5,7 +5,11 @@
 
 import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
-import { ALL_BUILT_DUNGEONS } from './dungeons/registry';
+import { onPackRegistered } from '../registry';
+import type { BuiltDungeon } from './dungeons/build';
+import type { WayNeeds } from './crossings';
+import { CROWN_FIXTURES } from './crownFixtures';
+import { BUILT_DUNGEONS } from './dungeons/dawnmeadow';
 import { FARMING } from '../balance/farming';
 import { WORLD_INTERIORS } from './interiors';
 import { MINES, MINE_FIXTURES } from './mines/registry';
@@ -22,6 +26,9 @@ import { IV_SECRET_FIXTURES } from '../pois/ironvaleSecrets';
 import { GD_REQUEST_FIXTURES } from '../pois/glassDesertRequestSites';
 import { GD_SECRET_FIXTURES } from '../pois/glassDesertSecrets';
 import { GD_SINGULAR_FIXTURES } from '../pois/glassDesertSingularSites';
+import { CR_REQUEST_FIXTURES } from '../pois/crownRequestSites';
+import { CR_SECRET_FIXTURES } from '../pois/crownSecrets';
+import { CR_SINGULAR_FIXTURES } from '../pois/crownSingularSites';
 import { FS_REQUEST_FIXTURES } from '../pois/frostspineRequestSites';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
 import { FS_SINGULAR_FIXTURES } from '../pois/frostspineSingularSites';
@@ -299,13 +306,17 @@ export interface FixtureDef {
   /**
    * There only for an avatar whose journal holds `from` and does not yet hold `until` (POW-M9-05
    * part B, a snowman that is somewhere else each morning), or once that avatar's `request` is done
-   * (POW-M9-07 part B, a well they dug). It blocks nothing.
+   * (POW-M9-07 part B, a well they dug), or only until it is (`undone`, POW-M9-08). It blocks nothing.
    */
-  present?: { from: string; until?: string } | { request: string };
+  present?: { from?: string; until?: string } | { request: string } | { undone: string };
+  /** Site: takes these things, all at once, and sets the flag (the Cold Forge, POW-M9-08). */
+  offering?: { flag: string; items: readonly { item: string; qty: number }[] };
+  /** Site: what using it turns (POW-M9-08, `sim/crownWays`). */
+  turns?: 'ironDoor';
   /** There only while the Glass Desert says so (POW-M9-06, `desertFixtures`). */
   when?: FixtureWhen;
   /** Portal: a way out of the region that asks for more than walking (POW-M9-06, `sim/desert`). */
-  crossNeeds?: 'ford' | 'glide';
+  crossNeeds?: WayNeeds;
   /** Portal: leads to the well the caravan city stands at today (POW-M9-06, `camps`). */
   toCamp?: true;
   /** Not drawn and not solid until revealed. */
@@ -1195,8 +1206,9 @@ const MANUAL_CHESTS: readonly FixtureDef[] = MANUALS.filter((m) => !m.via).map((
   loot: { items: [{ item: m.id, qty: 1 }] },
 }));
 
-/** Every fixture kind. */
-export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries(
+const ofDungeon = (d: BuiltDungeon): readonly FixtureDef[] => [...d.fixtures(), ...d.parts()];
+
+const table: Record<string, FixtureDef> = Object.fromEntries(
   [
     ...LIST,
     ...MANUAL_CHESTS,
@@ -1223,17 +1235,28 @@ export const FIXTURES: Readonly<Record<string, FixtureDef>> = Object.fromEntries
     ...GD_REQUEST_FIXTURES,
     ...GD_SINGULAR_FIXTURES,
     ...GD_SECRET_FIXTURES,
+    ...CR_REQUEST_FIXTURES,
+    ...CR_SINGULAR_FIXTURES,
+    ...CR_SECRET_FIXTURES,
     ...SR_SINGULAR_FIXTURES,
     ...SR_SECRET_FIXTURES,
-    ...ALL_BUILT_DUNGEONS.flatMap((d) => [...d.fixtures(), ...d.parts()]),
+    ...BUILT_DUNGEONS.flatMap(ofDungeon),
     ...WORLD_INTERIORS.flatMap((i) => i.fixtures()),
     ...MINES.flatMap((m) => [...m.fixtures(), ...m.parts()]),
     ...MINE_FIXTURES,
     ...IRONVALE_RAIL_FIXTURES,
     ...DESERT_FIXTURES,
+    ...CROWN_FIXTURES,
     ...FURNITURE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );
+// A region's dungeons bring theirs with its pack (POW-M9-08).
+onPackRegistered((p) => {
+  for (const f of (p.dungeons ?? []).flatMap(ofDungeon)) table[f.kind] = f;
+});
+
+/** Every fixture kind that is loaded: all but the dungeons of regions whose pack is not here yet. */
+export const FIXTURES: Readonly<Record<string, FixtureDef>> = table;
 
 /** A named rectangle of the world, in tiles (x1 and y1 exclusive). The camera snaps to it. */
 export interface RoomDef extends Partial<MineLevel> {

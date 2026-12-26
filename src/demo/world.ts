@@ -18,6 +18,7 @@ import region4Url from '../../baked/atlas-region-4.png?url';
 import region5Url from '../../baked/atlas-region-5.png?url';
 import region6Url from '../../baked/atlas-region-6.png?url';
 import region7Url from '../../baked/atlas-region-7.png?url';
+import region8Url from '../../baked/atlas-region-8.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -260,6 +261,7 @@ import {
   inTheGlass,
   signSprite,
 } from '../render/desertRooms';
+import { CrownView, falling } from '../render/crownView';
 import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
 import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
@@ -291,6 +293,7 @@ import { badWaterAt, clearedAt, inWater, wadingAt } from '../sim/mireWater';
 import { divePoint, isDiving } from '../sim/dive';
 import { onStilts } from '../sim/stilts';
 import { MIRE_STRINGS } from '../content/strings/mire';
+import { CROWN_STRINGS } from '../content/strings/crown';
 import { DESERT_STRINGS } from '../content/strings/desert';
 import { FROST_STRINGS } from '../content/strings/frost';
 import type { CampId } from '../content/world/camps';
@@ -448,6 +451,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-5': region5Url,
       'region-6': region6Url,
       'region-7': region7Url,
+      'region-8': region8Url,
       dungeon: dungeonUrl,
     }),
   }));
@@ -1628,6 +1632,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     light: (...a) => renderer.drawLight(...a),
   };
   const desertView = new DesertView(state);
+  const crownView = new CrownView(state);
   /** The fixtures of a room by tile, as the dungeon drawings want them. */
   const fixturesIn = (r: { x0: number; y0: number; x1: number; y1: number }): FxFixture[] => {
     const out: FxFixture[] = [];
@@ -2678,6 +2683,19 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         );
       }
     }
+    // Off the edge of the Crown (POW-M9-08): down and away, small and then gone.
+    if (id === who && state.drift?.fall !== undefined) {
+      const { drop, alpha } = falling(state.drift.fall);
+      renderer.drawSprite(
+        Layer.Detail,
+        atlas.animFrame(a, t),
+        x,
+        y + drop,
+        atlas.animFlip(a),
+        alpha,
+      );
+      return;
+    }
     // In a room with a glass in it, everybody is there twice (POW-M9-07).
     const twin = dead ? null : inTheGlass(state, id, facing);
     const shows = bossShows(state, id);
@@ -3108,7 +3126,34 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                       : DESERT_STRINGS.skinNo,
                 );
               else if (e.type === 'wayShut' && e.who === who)
-                frostLine(DESERT_STRINGS.shut[e.why as keyof typeof DESERT_STRINGS.shut]);
+                frostLine(
+                  { ...DESERT_STRINGS.shut, ...CROWN_STRINGS.shut }[
+                    e.why as keyof (typeof DESERT_STRINGS.shut & typeof CROWN_STRINGS.shut)
+                  ],
+                );
+              // The Crown (POW-M9-08): the drift, storms, the forge and the iron door.
+              else if (e.type === 'tumbled' && e.who === who) frostLine(CROWN_STRINGS.tumbled);
+              else if (e.type === 'fell' && e.who === who && state.region === 'crown')
+                frostLine(
+                  e.amount > 0
+                    ? CROWN_STRINGS.fell.replace('{n}', String(e.amount))
+                    : CROWN_STRINGS.fellSoft,
+                );
+              else if (e.type === 'stoneCalled' && e.who === who)
+                frostLine(CROWN_STRINGS.call[e.ok ? 'ok' : (e.why ?? 'far')]);
+              else if (e.type === 'boltComing') {
+                if (!e.drawn) frostLine(CROWN_STRINGS.bolt);
+              } else if (e.type === 'boltStruck') crownView.strike(e.x, e.y, now);
+              else if (e.type === 'ironDoor' && e.who === who) frostLine(CROWN_STRINGS.ironDoor);
+              else if (e.type === 'offering' && e.who === who)
+                frostLine(
+                  e.missing.length > 0
+                    ? CROWN_STRINGS.forge.wants.replace(
+                        '{list}',
+                        e.missing.map((m) => `${m.qty} ${itemName(m.item)}`).join(', '),
+                      )
+                    : CROWN_STRINGS.forge.lit,
+                );
               else if (e.type === 'handWarmer' && e.who === who)
                 frostLine(e.ok ? FROST_STRINGS.warmer : FROST_STRINGS.warmerNo);
               else if (e.type === 'slipped' && e.who === who) frostLine(FROST_STRINGS.slipped);
@@ -3733,9 +3778,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           );
           const working = drawnRoom ? fixturesIn(room) : [];
           if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
+          crownView.drawDrift(fxPen, view, now, settings.get().reducedMotion);
           desertView.drawShade(fxPen, view);
           drawFixtures(now);
           desertView.drawMirages(fxPen, who, now, settings.get().reducedMotion);
+          crownView.drawWarning(fxPen);
           if (drawnRoom && !dark) drawWind(fxPen, working, now);
           if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
             drawBeams(fxPen, traceBeams(state).runs, now);
@@ -3949,6 +3996,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           drawLandmarks(pxX, pxY - 8);
           drawCampMarker(gx, gy, pxX, pxY, vp.current.safe);
           desertView.drawSmoke(fxPen, now, settings.get().reducedMotion);
+          crownView.drawBolts(fxPen, view, now, settings.get().reducedMotion);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
           if (sky2.multiply)

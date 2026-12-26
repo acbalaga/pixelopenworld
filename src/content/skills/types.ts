@@ -35,6 +35,8 @@ export type XpEvent =
   | 'delveRoom'
   | 'delveBlock'
   | 'delveClear'
+  /** A creature brought down with a party at your side (POW-M9-08). */
+  | 'lead'
   /** The first entry of a room of a claimable shaft (POW-M8-08). */
   | 'delveShaft'
   | 'reveal';
@@ -169,6 +171,11 @@ export type TrialObjective =
   | { kind: 'tend'; kinds: number; minHearts: number }
   /** Tame creatures whose conditions differ: `conditions` different kinds of condition (M6-06). */
   | { kind: 'tame'; conditions: number }
+  /**
+   * Win `count` fights with a party at your side (POW-M9-08): at least `foes` creatures brought down
+   * in the one fight, with at least `members` of the party in it. `noneDown` asks that none of them fell.
+   */
+  | { kind: 'lead'; count: number; foes?: number; members?: number; noneDown?: true }
   /** Read `count` different tablets from this list (copying what they say). */
   | { kind: 'read'; fixtures: string[]; count: number };
 

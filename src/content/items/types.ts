@@ -126,7 +126,9 @@ export interface ItemDef {
     | 'warm'
     | 'sled'
     /** A drink from a water skin, which any well fills again (POW-M9-06). */
-    | 'skin';
+    | 'skin'
+    /** Calls the nearest of the Crown's stones. Never used up (POW-M9-08). */
+    | 'caller';
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
   bomb?: 'fire' | 'smoke' | 'frost' | 'flash' | 'sand' | 'glass' | 'storm' | 'quiet';
   /**

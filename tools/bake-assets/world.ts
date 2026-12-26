@@ -18,6 +18,7 @@ export const collisionOfCell: CollisionOf = (cell) => {
     cell.ground === Terrain.BlackWater
   )
     return Solid.Water;
+  if (cell.ground === Terrain.Sky) return Solid.Chasm;
   if (cell.object) {
     const def = byId.get(TILESET[cell.object - 1] as string);
     if (def?.collision === 'full') return Solid.Full;

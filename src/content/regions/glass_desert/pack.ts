@@ -15,6 +15,8 @@ import { GD_REGION_SECRETS } from './pois/secrets';
 import { gdRequestDefs, gdRequestStrings } from './requests/authored';
 import { GD_THREADS } from './requests/threads';
 import { DESERT_ROAMER_SPAWNERS, DESERT_ROAMERS } from './roamers';
+import { GLASS_DESERT_MAIN_DUNGEONS } from '../../world/dungeons/glassDesert';
+import { GD_MINIS } from '../../world/dungeons/glassDesertMinis';
 
 /**
  * The Glass Desert's content pack, tier 7 (POW-M9-06): its creatures, zone spawners and Manyfold, the
@@ -40,6 +42,7 @@ const FEEDS = {
 
 export const PACK: RegionPack = {
   ...emptyPack('glass_desert'),
+  dungeons: [...GLASS_DESERT_MAIN_DUNGEONS, ...GD_MINIS],
   creatures: {
     defs: { ...DESERT_CREATURES, ...DESERT_BOSS_CREATURES },
     bosses: byId<BossDef>(DESERT_BOSSES),

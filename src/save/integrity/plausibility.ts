@@ -14,7 +14,7 @@ import { GUILD_PAY_CEILING } from '../../content/balance/guilds';
 import { RECIPES } from '../../content/items/recipes';
 import { SKILLS } from '../../content/skills';
 import {
-  CHEST_COIN_TOTAL,
+  chestCoinTotal,
   COOK_EVENTS_PER_SECOND,
   COUNT_SLACK,
   GATHER_ITEMS_PER_SECOND,
@@ -149,8 +149,8 @@ export function plausibility(v: View): Reason[] {
   for (const [c, n] of Object.entries(ledger.picks ?? {})) picked += n * maxCoinPerKill(c);
   if ((e.pickpocket ?? 0) > picked)
     fail('COIN_IMPLAUSIBLE', `pickpocket ${e.pickpocket} from picks worth at most ${picked}`);
-  if ((e.chest ?? 0) > CHEST_COIN_TOTAL)
-    fail('COIN_IMPLAUSIBLE', `chests ${e.chest}, all chests hold ${CHEST_COIN_TOTAL}`);
+  if ((e.chest ?? 0) > chestCoinTotal())
+    fail('COIN_IMPLAUSIBLE', `chests ${e.chest}, all chests hold ${chestCoinTotal()}`);
   // SALE_RATE. Every shopkeeper holds a purse, so lifetime sale coin cannot pass what the purses
   // can pay: the coin they start with, the top up they earn on a timer (twice as fast for a Fair
   // Dealer once M3-08 lands), and every coin the player has paid them. Prices and

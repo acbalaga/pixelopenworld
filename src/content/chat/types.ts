@@ -67,6 +67,8 @@ export const TRIGGERS = [
   'state.frost',
   /** The Glass Desert (POW-M9-07 part B): the same. */
   'state.sand',
+  /** The Crown (POW-M9-08): the same. */
+  'state.crown',
   'state.answer',
   /** A generic nod to a public deed of the player. */
   'playerDeed',

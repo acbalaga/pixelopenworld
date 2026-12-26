@@ -15,6 +15,8 @@ export type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'staggerMax' | 'sounds
   wander?: boolean;
   staggerMax?: number;
   voice: string;
+  /** Another creature's picture, for the same beast met in another region. */
+  sprite?: string;
 };
 
 export function make(c: Entry): CreatureDef {
@@ -24,7 +26,7 @@ export function make(c: Entry): CreatureDef {
     wander: true,
     staggerMax: 50,
     ...rest,
-    sprite: c.id,
+    sprite: c.sprite ?? c.id,
     sounds: { notice: `sfx.${voice}_notice`, die: `sfx.${voice}_die` },
   } as CreatureDef;
 }

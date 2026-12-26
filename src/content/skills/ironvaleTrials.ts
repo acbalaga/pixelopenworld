@@ -3,7 +3,7 @@ import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrial
 import type { TrialDef } from './types';
 
 /**
- * Ironvale's Trials (POW-M8-08 part C1, regions/04-ironvale section 9): rank 30 for eleven skills
+ * Ironvale's Trials (POW-M8-08 part C1, regions/04-ironvale section 9): rank 30 for twelve skills
  * and rank 50 for Mining, Smithing and Tinkering, the region's signature skills. The same pattern
  * as Whisperwood's and Saltreach's tables: `skills/index.ts` adds the defs to `TRIALS`,
  * `strings/skills.ts` adds the words, and the region's dialogue adds each giver's offer.
@@ -318,6 +318,29 @@ export const IRONVALE_TRIALS: readonly RankTrial[] = [
       'A beast at five hearts trusts you with its life. Keep four kinds that do, and the Fells are yours to graze.',
     hint: 'Bryn wants goods from four kinds of animal, each with one at five hearts.',
     button: 'The trusted herd.',
+    estMinutes: 15,
+  },
+  // Leadership's middle tests (POW-M9-08). A mayor counts heads for a living.
+  {
+    skill: 'skill.leadership',
+    threshold: 30,
+    giver: 'npc.greta',
+    objective: { kind: 'lead', count: 3, noneDown: true },
+    intro:
+      'I send forty people down a hole every morning and I count them at the top every night. So I will ask you for the same. Three fights with a party, and in each one everybody who started it is on their feet at the end.',
+    hint: 'Greta, the mayor of Anvil Rest, wants three fights won with a party and nobody down.',
+    button: 'The three head counts.',
+    estMinutes: 12,
+  },
+  {
+    skill: 'skill.leadership',
+    threshold: 50,
+    giver: 'npc.greta',
+    objective: { kind: 'lead', count: 2, foes: 4, members: 2, noneDown: true },
+    intro:
+      'Now do it when it goes wrong. Two people with you at the least, four creatures or more in the one fight, and the count still comes out right. Twice, so that I know it was not the weather.',
+    hint: 'Greta wants two fights won against four or more, with two people beside you and nobody down.',
+    button: 'The count when it goes wrong.',
     estMinutes: 15,
   },
 ];

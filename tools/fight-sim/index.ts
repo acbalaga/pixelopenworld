@@ -34,6 +34,7 @@ import {
   TIER5_PAR,
   TIER6_PAR,
   TIER7_PAR,
+  TIER8_PAR,
 } from './targets';
 import { runPatrol } from './patrol';
 import { runTactics } from './tactics';
@@ -184,6 +185,8 @@ for (const b of BUILDS)
       if (TIER6_PAR.has(creature)) continue;
       // The Glass Desert's at tier 7 par, in `--tier78` (POW-M9-06).
       if (TIER7_PAR.has(creature)) continue;
+      // The Crown's at tier 8 par, there too (POW-M9-08).
+      if (TIER8_PAR.has(creature)) continue;
       // The tuned tier 3 bosses are checked at tier 3 par by `--tier34` (POW-M8-10 part C).
       if (TIER3_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);

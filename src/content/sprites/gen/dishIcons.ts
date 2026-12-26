@@ -116,6 +116,18 @@ const COLOR: Readonly<Record<string, Ramp>> = {
   'item.fish_well_barb': FIRE,
   'item.fish_oasis_tilapia': LEAF,
   'item.fish_cistern_cat': DEEP,
+  // The Crown (POW-M9-08).
+  'item.sky_pear': WATER,
+  'item.crown_truffle': PALE,
+  'item.cloudcress': LEAF,
+  'item.silver_sap': METAL,
+  'item.fish_gilt_minnow': GOLD,
+  'item.fish_court_koi': ROSE,
+  'item.fish_fountain_bream': WATER,
+  'item.fish_moon_perch': METAL,
+  'item.fish_cloud_trout': VIOLET,
+  'item.fish_lamp_eel': WATER,
+  'item.fish_street_pike': LEAF,
   'item.salt': STONE,
   'item.dew_vial': WATER,
 };
@@ -379,6 +391,12 @@ export const DISH_ICON_VARIANT: Readonly<Record<string, number>> = {
   tilapia_tagine: 135,
   eel_in_fig: 23,
   caravan_feast: 134,
+  court_soup: 111,
+  koi_in_silver: 35,
+  sky_pear_tart: 86,
+  crown_omelette: 15,
+  storm_broth: 110,
+  pear_cordial: 34,
 };
 
 /** The materials and books the cooking set adds. */
@@ -435,7 +453,7 @@ function extras(): SpriteDef[] {
   ];
 }
 
-/** Dishes drawn by hand (`itemsMire.ts`, `itemsFrost.ts`, `itemsDesert.ts`), because every variant of their template is taken. */
+/** Dishes drawn by hand (`itemsMire.ts`, `itemsFrost.ts`, `itemsDesert.ts`, `itemsCrown.ts`), because every variant of their template is taken. */
 export const HAND_DRAWN_DISHES: ReadonlySet<string> = new Set([
   'eel_pie',
   'pike_dumplings',
@@ -446,6 +464,12 @@ export const HAND_DRAWN_DISHES: ReadonlySet<string> = new Set([
   'salt_baked_bream',
   'pupfish_crisps',
   'barb_skewers',
+  'cress_sandwiches',
+  'minnow_toast',
+  'lamp_eel_pie',
+  'watchmans_supper',
+  'fountain_bream_bake',
+  'last_banquet',
 ]);
 
 export function dishIcons(): SpriteDef[] {

@@ -1,5 +1,5 @@
 import { MAP_PLACES, REQUEST_BOARD_PLACES } from '../../content/world/mapPlaces';
-import { builtDungeonsOf } from '../../content/world/dungeons/registry';
+import { builtDungeonsOf } from '../../content/world/dungeons/loaded';
 import { INDEX_REGIONS, creatureName, indexed, indexedRegion } from '../../content/regionIndex';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { CROPS } from '../../content/farming/crops';
@@ -7,6 +7,7 @@ import type { CreatureDef } from '../../content/creatures/types';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import {
   creatureTable,
+  derived,
   findPerson,
   findPlace,
   findRequest,
@@ -117,9 +118,9 @@ function mouthGoal(dungeon: string, name: string, region: string): Found | null 
 }
 
 /** Creatures met below ground, by region: the first dungeon that holds the most of each. */
-const below = new Map<string, ReadonlyMap<string, string>>();
+const below = derived(() => new Map<string, ReadonlyMap<string, string>>());
 function dungeonOf(region: string, creature: string): string | undefined {
-  let known = below.get(region);
+  let known = below().get(region);
   if (!known) {
     const most = new Map<string, { dungeon: string; n: number }>();
     for (const d of builtDungeonsOf(region)) {
@@ -133,7 +134,7 @@ function dungeonOf(region: string, creature: string): string | undefined {
         if (n > (most.get(c)?.n ?? 0)) most.set(c, { dungeon: d.def.id, n });
     }
     known = new Map([...most].map(([c, m]) => [c, m.dungeon]));
-    below.set(region, known);
+    below().set(region, known);
   }
   return known.get(creature);
 }
@@ -346,8 +347,19 @@ function itemGoal(
     made() ??
     seedGoal(state, ctx, from, item) ??
     dropGoal(ctx, from, item, false) ??
-    (away && away !== ctx.region ? { region: regionName(away) } : null)
+    (away && away !== ctx.region ? { region: regionName(away) } : null) ??
+    partGoal(ctx, from, item)
   );
+}
+
+/** In a region with no bench for a thing, where the first of what it is made of is found. */
+function partGoal(ctx: MapContext, from: Spot, item: string): Found | null {
+  const r = Object.values(RECIPES).find((x) => x.result === item);
+  for (const g of r?.ingredients ?? []) {
+    const found = nodeGoal(ctx, from, { item: g.item }) ?? dropGoal(ctx, from, g.item, true);
+    if (found) return found;
+  }
+  return null;
 }
 
 /** Any creature that can be fought, nearest first. After dark, one that is out then. */
@@ -394,9 +406,9 @@ function newGround(state: SimState, ctx: MapContext, from: Spot): Found | null {
 }
 
 /** The dungeon of a region that holds a fixture, sets a flag or keeps a boss. */
-const holds = new Map<string, ReadonlyMap<string, string>>();
+const holds = derived(() => new Map<string, ReadonlyMap<string, string>>());
 function dungeonHolding(region: string, key: string): string | undefined {
-  let known = holds.get(region);
+  let known = holds().get(region);
   if (!known) {
     const m = new Map<string, string>();
     for (const d of builtDungeonsOf(region)) {
@@ -411,7 +423,7 @@ function dungeonHolding(region: string, key: string): string | undefined {
         add(FIXTURES[kind]?.secret?.flag);
       }
     }
-    holds.set(region, (known = m));
+    holds().set(region, (known = m));
   }
   return known.get(key);
 }
@@ -512,6 +524,8 @@ export function stepGoal(
       const g = nearest(ctx, [r.station], from);
       return at(g ? { placeId: `at.${r.station}`, name: S.askThere, x: g.x, y: g.y } : null);
     }
+    case 'lead':
+      return foeGoal(ctx, from, undefined);
     case 'sell':
       return shopGoal(state, ctx, from);
     case 'harvest':

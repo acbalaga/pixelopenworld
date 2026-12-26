@@ -1,5 +1,6 @@
 import { campGateKind } from '../../content/world/camps';
 import { campNow, useWell, wayShut } from '../desert';
+import { crownWayShut, openIronDoor } from '../crownWays';
 import { isPresent } from '../fixturePresent';
 import { currentRegion } from '../region';
 import { moorBoats } from '../boatMoor';
@@ -11,7 +12,7 @@ import { wakePointAt } from './singulars';
 import { STATUSES } from '../../content/combat/statuses';
 import { offerFromFixture } from './trials';
 import { WORLD_TUNABLES as W } from '../../content/balance/world';
-import { FIXTURES } from '../../content/world/fixtures';
+import { FIXTURES, type FixtureDef } from '../../content/world/fixtures';
 import { roomAt } from '../../content/world/rooms';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -825,6 +826,8 @@ export function interactFixture(state: SimState, who: EntityId): void {
       emit(state.events, { type: 'signRead', who, id: target, kind: f.kind });
       return;
     case 'site':
+      if (def.offering) return offer(state, who, def.offering);
+      if (def.turns) return void openIronDoor(state, who);
       emit(state.events, { type: 'fixtureUsed', id: target, who, kind: f.kind });
       return;
     case 'storage': {
@@ -999,10 +1002,15 @@ export function fixturesSystem(state: SimState): void {
       // is written. Touched once until the move is made.
       if (def.cross) {
         if (state.crossing) continue;
-        const why = def.crossNeeds ? wayShut(state, a, def.crossNeeds) : null;
-        if (why !== null && def.crossNeeds) {
+        const needs = def.crossNeeds;
+        const why = !needs
+          ? null
+          : needs === 'ford' || needs === 'glide'
+            ? wayShut(state, a, needs)
+            : crownWayShut(state, a, needs);
+        if (why !== null && needs) {
           if (state.tick % 60 === 0)
-            emit(state.events, { type: 'wayShut', who: a, way: def.crossNeeds, why });
+            emit(state.events, { type: 'wayShut', who: a, way: needs, why });
           continue;
         }
         state.crossing = { ...def.cross };
@@ -1067,4 +1075,23 @@ function fall(state: SimState, who: EntityId, pct: number): void {
 /** Removes every fixture. For reloading a map. */
 export function clearFixtures(state: SimState): void {
   for (const id of query(state.entities, 'fixture')) destroy(state.entities, id);
+}
+
+/** Gives a place all it asks for at once, or says what is still missing. */
+export function offer(
+  state: SimState,
+  who: EntityId,
+  o: NonNullable<FixtureDef['offering']>,
+): void {
+  const inv = getComp(state.entities, who, 'inventory');
+  const j = getComp(state.entities, who, 'journal');
+  if (!inv || !j || j.flags.includes(o.flag)) return;
+  const missing = o.items.filter((i) => countItem(inv, i.item) < i.qty);
+  if (missing.length > 0) {
+    emit(state.events, { type: 'offering', who, flag: o.flag, missing });
+    return;
+  }
+  for (const i of o.items) removeItem(inv, i.item, i.qty);
+  j.flags.push(o.flag);
+  emit(state.events, { type: 'offering', who, flag: o.flag, missing: [] });
 }

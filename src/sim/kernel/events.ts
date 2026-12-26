@@ -1,3 +1,5 @@
+import type { WayNeeds } from '../../content/world/crossings';
+
 /** Per-tick event queue. Render, audio, UI and chat read events. They never poll state. */
 
 /** All sim events. Extend this union as systems appear. */
@@ -98,7 +100,19 @@ export type SimEvent =
   | { type: 'stormWarning' }
   | { type: 'well'; who: number; filled: boolean }
   | { type: 'waterSkin'; who: number; left: number; ok: boolean }
-  | { type: 'wayShut'; who: number; way: 'ford' | 'glide'; why: string }
+  | { type: 'stoneRide'; who: number; stone: string }
+  | { type: 'stoneCalled'; who: number; ok: boolean; why?: 'far' | 'rest'; stone?: string }
+  | { type: 'tumbled'; who: number }
+  | { type: 'boltComing'; x: number; y: number; drawn: boolean }
+  | { type: 'boltStruck'; x: number; y: number; drawn: boolean }
+  | { type: 'ironDoor'; who: number }
+  | {
+      type: 'offering';
+      who: number;
+      flag: string;
+      missing: readonly { item: string; qty: number }[];
+    }
+  | { type: 'wayShut'; who: number; way: WayNeeds; why: string }
   /** The tenth bell, in the bag, before the monastery's own (POW-M9-05 part B). */
   | { type: 'charmBell'; who: number; of?: 'sandstorm' }
   /** Frostspine's dungeons (POW-M9-05). */
@@ -758,6 +772,10 @@ export type SimEvent =
   | { type: 'partyRevived'; slot: number }
   | { type: 'partyWipe' }
   | { type: 'partyFightOver' }
+  /** A creature brought down with a party at the player's side: by them or by one of the party. */
+  | { type: 'ledKill'; who: number; kind: string; tier: number }
+  /** A party fight is over and won: how many foes, how many of the party, and how many of them fell. */
+  | { type: 'ledFight'; who: number; foes: number; members: number; downed: number }
   | {
       type: 'partyLootRoll';
       item: string;

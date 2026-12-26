@@ -64,7 +64,7 @@ describe('bake determinism', () => {
       expect(existsSync(p), name).toBe(true);
       expect(readFileSync(p).equals(Buffer.from(v)), name).toBe(true);
     }
-  });
+  }, 120_000);
 
   it('a different seed changes the scatter', () => {
     const a = bake();

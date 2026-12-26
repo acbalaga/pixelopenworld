@@ -6,7 +6,7 @@ import {
   COUNT_SLACK,
   KILLS_PER_SECOND_MAX,
   PLAY_SLACK_SECONDS,
-  CHEST_COIN_TOTAL,
+  chestCoinTotal,
   COIN_HARD_CAP,
   COOK_EVENTS_PER_SECOND,
   saleCeiling,
@@ -148,7 +148,7 @@ describe('every rule has a bound: just inside passes, just outside flags', () =>
       s.ledger.coinEarned.chest = v;
       s.entities.comps.avatar[me]!.coin += v;
     },
-    CHEST_COIN_TOTAL,
+    chestCoinTotal(),
   );
   edge(
     'coin from sales against what the shops can pay',

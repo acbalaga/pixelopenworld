@@ -198,7 +198,7 @@ describe('a field raid', () => {
   it('has the same parties after a reload mid-raid, at the muster and out at the fight', () => {
     for (const [seed, after] of [
       [11, 1],
-      [17, RAID.musterMin + 2],
+      [13, RAID.musterMin + 2],
     ] as const) {
       const s = raidNow(seed);
       advance(s, after, 1, undefined, true);

@@ -20,6 +20,7 @@ import { frozenAt } from '../world/stream';
 import { douseTarget, inPieces, snuffOf, trySnuff } from '../bossFires';
 import { lostTo, patternDriven } from './boss';
 import { noticePct } from '../weatherEffects';
+import { currentWeather } from '../time';
 import { entityFlooded } from '../tide';
 import { ripplePct } from '../mireWater';
 import { glassPct } from '../desert';
@@ -122,6 +123,11 @@ function walk(state: SimState, id: EntityId, dir: Vec, speed: number): boolean {
   return moved.x !== 0 || moved.y !== 0;
 }
 
+/** True for a creature with a storm temper while a storm is overhead. */
+function storming(state: SimState, def: CreatureDef): boolean {
+  return def.stormy !== undefined && currentWeather(state) === 'storm';
+}
+
 /** Tells the Bestiary a creature acted on its temperament in front of `target` (M4-05 stores it). */
 function seen(state: SimState, id: EntityId, def: CreatureDef, target: EntityId, t: string): void {
   emit(state.events, { type: 'temperamentSeen', id, target, kind: def.id, temperament: t });
@@ -143,7 +149,12 @@ function react(
   if (ai.calmUntil !== undefined && state.worldTick < ai.calmUntil) return;
   // A guard lets go of anything that stands beyond its tether, so it never starts that chase.
   if (def.archetype === 'guard' && beyondTether(state, def, target, homePx)) return;
-  const base = temperamentNow(def, state.worldTick, provenTierOf(state, target));
+  const base = temperamentNow(
+    def,
+    state.worldTick,
+    provenTierOf(state, target),
+    storming(state, def),
+  );
   const t = ai.provoked && base !== 'passive' ? 'hostile' : base;
   switch (t) {
     case 'hostile':
@@ -495,6 +506,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         def,
         state.worldTick,
         ai.target === null ? 0 : provenTierOf(state, ai.target),
+        storming(state, def),
       );
       const inside =
         targetOk &&
@@ -521,6 +533,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         def,
         state.worldTick,
         ai.target === null ? 0 : provenTierOf(state, ai.target),
+        storming(state, def),
       );
       if (ai.provoked && targetOk) {
         enter(ai, 'notice');

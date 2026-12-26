@@ -9,6 +9,13 @@
  */
 import type { FixtureDef } from './fixtures';
 
+/**
+ * What a harder way beside an open one asks for: an ox at the ford, or the wind (`sim/desert`), and the
+ * Crown's: hands for the long climb, eyes for the sealed gate, arms for the rope line, a pick for the
+ * tunnel, the back of the iron door, and the glide down (`sim/crownWays`).
+ */
+export type WayNeeds = 'ford' | 'glide' | 'climb' | 'read' | 'rope' | 'tunnel' | 'iron' | 'soar';
+
 export interface Crossing {
   /** The fixture kind. Unique: one fixture per crossing. */
   kind: string;
@@ -19,7 +26,7 @@ export interface Crossing {
   /** Where it leads: a region and the tile the avatar arrives on. */
   to: { region: string; x: number; y: number };
   /** Shut unless the avatar has what the way asks for (POW-M9-06, `sim/desert`). */
-  needs?: 'ford' | 'glide';
+  needs?: WayNeeds;
 }
 
 /** A pair of crossings: `a` leads to `b`'s landing, `b` back to `a`'s. */
@@ -27,8 +34,9 @@ function pair(
   id: string,
   a: { region: string; x: number; y: number; land: { x: number; y: number } },
   b: { region: string; x: number; y: number; land: { x: number; y: number } },
-  gate: Pick<Crossing, 'needs'> = {},
+  gate: Pick<Crossing, 'needs'> & { both?: true } = {},
 ): Crossing[] {
+  const { both, ...ask } = gate;
   return [
     {
       kind: `fixture.cross_${id}_${a.region}`,
@@ -36,7 +44,7 @@ function pair(
       x: a.x,
       y: a.y,
       to: { region: b.region, ...b.land },
-      ...gate,
+      ...ask,
     },
     {
       kind: `fixture.cross_${id}_${b.region}`,
@@ -44,6 +52,7 @@ function pair(
       x: b.x,
       y: b.y,
       to: { region: a.region, ...a.land },
+      ...(both ? ask : {}),
     },
   ];
 }
@@ -88,6 +97,20 @@ export const DROVE_ROAD = {
 export const SALT_ROAD = {
   glass_desert: { x: 246, y: 0, land: { x: 246, y: 3 } },
   frostspine: { x: 0, y: 112, land: { x: 3, y: 112 } },
+} as const;
+
+/**
+ * The two plain roads into the Crown (POW-M9-08, owner December 25, 2026): the caravan ledge from the
+ * Glass Desert, round the foot of the Mirror Stair, and the mule track from Frostspine, round the
+ * shoulder of the Pilgrims' Way. Open to anybody on foot, both ways, from the first day.
+ */
+export const LEDGE_ROAD = {
+  glass_desert: { x: 383, y: 176, land: { x: 380, y: 176 } },
+  crown: { x: 0, y: 304, land: { x: 3, y: 304 } },
+} as const;
+export const MULE_ROAD = {
+  frostspine: { x: 0, y: 272, land: { x: 3, y: 272 } },
+  crown: { x: 383, y: 240, land: { x: 380, y: 240 } },
 } as const;
 
 /**
@@ -185,6 +208,52 @@ export const CROSSINGS: readonly Crossing[] = [
     { region: 'sunken_mire', x: 211, y: 34, land: { x: 211, y: 38 } },
     { region: 'glass_desert', x: 271, y: 352, land: { x: 271, y: 348 } },
     { needs: 'ford' },
+  ),
+  // The Crown (POW-M9-08, regions/08 "Ways in and out"). The tops of the Mirror Stair and the Pilgrims'
+  // Way are in their dungeons (`mirrorStair`, m7, and `pilgrimsWay`, p7).
+  ...road(
+    'ledge_road',
+    { region: 'glass_desert', ...LEDGE_ROAD.glass_desert },
+    { region: 'crown', ...LEDGE_ROAD.crown },
+  ),
+  ...road(
+    'mule_road',
+    { region: 'frostspine', ...MULE_ROAD.frostspine },
+    { region: 'crown', ...MULE_ROAD.crown },
+  ),
+  // Up the shade cliffs by hand, and the gate that opens to whoever can read it: both in the Mirror
+  // Stair's yard.
+  ...pair(
+    'shade_climb',
+    { region: 'glass_desert', x: 356, y: 135, land: { x: 356, y: 139 } },
+    { region: 'crown', x: 43, y: 236, land: { x: 43, y: 239 } },
+    { needs: 'climb' },
+  ),
+  ...pair(
+    'read_gate',
+    { region: 'glass_desert', x: 377, y: 139, land: { x: 377, y: 142 } },
+    { region: 'crown', x: 43, y: 272, land: { x: 43, y: 275 } },
+    { needs: 'read' },
+  ),
+  // The old rope line, from its stub over the Pilgrims' Way, and the hermits' tunnel by the mule track.
+  ...pair(
+    'rope_line',
+    { region: 'frostspine', x: 27, y: 167, land: { x: 28, y: 172 } },
+    { region: 'crown', x: 337, y: 66, land: { x: 337, y: 69 } },
+    { needs: 'rope' },
+  ),
+  ...pair(
+    'hermits_tunnel',
+    { region: 'frostspine', x: 47, y: 250, land: { x: 47, y: 253 } },
+    { region: 'crown', x: 341, y: 176, land: { x: 341, y: 179 } },
+    { needs: 'tunnel' },
+  ),
+  // The back of Ironvale's iron door. Its handle is on this side.
+  ...pair(
+    'iron_door',
+    { region: 'ironvale', x: 25, y: 184, land: { x: 26, y: 186 } },
+    { region: 'crown', x: 380, y: 331, land: { x: 380, y: 335 } },
+    { needs: 'iron', both: true },
   ),
 ];
 

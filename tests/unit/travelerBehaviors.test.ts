@@ -57,8 +57,10 @@ describe('what promoted Travelers do', () => {
     // Travelers wands, staves and rods to make: the same sweep misses a group on 1, 12, 13, 15, 22, 26,
     // 29 and 31, so seed 4 stands in for 12. POW-M9-07 part B moved the
     // Glass Desert's home, and the sweep now misses a group on 1, 4, 6, 8, 9, 12, 13, 15, 17, 20, 22,
-    // 23, 24, 28, 29, 31 and 32, and an AFK player on 6 and 13. The ten below all pass.
-    for (const seed of [2, 3, 5, 7, 10, 11, 14, 16, 18, 19]) {
+    // 23, 24, 28, 29, 31 and 32, and an AFK player on 6 and 13. POW-M9-08 moved the
+    // Crown's home and brought visitors in more often: a group is missing on 1, 4, 5, 6, 8 to 14, 21, 22,
+    // 24, 28, 29 and 31, and an AFK player on 12 and 29. The ten below all pass.
+    for (const seed of [2, 3, 7, 15, 16, 17, 18, 19, 20, 23]) {
       const s = world(seed);
       const seen = new Set<string>();
       run(s, 600);

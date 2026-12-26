@@ -176,6 +176,27 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     done: 'It is a camel bell, worn thin on one side. Whoever hung it here meant it for somebody who stays the night.',
     chronicle: 'I slept a night beside each of the three wells, and one of them left me a bell.',
   },
+  'singular.last_dance': {
+    steps: [
+      'Somebody is counting under their breath: one, two, three. There is nobody. There is a pair of shoes in the middle of the floor.',
+    ],
+    done: 'They fit. Of course they fit. For about the length of one song, you are not the only person in the room.',
+    chronicle:
+      'I waited in a chair by the wall of a ballroom, three evenings. On the third one, I was asked.',
+  },
+  'singular.small_weather': {
+    steps: ['It follows you a little way, and rains on your left boot, and only that one.'],
+    done: 'It has decided. It pours itself into the empty jar on your belt, turns round twice, and goes to sleep.',
+    chronicle: 'I was kind to a small cloud, and it has come to live in a jar.',
+  },
+  'singular.four_bells': {
+    steps: [
+      'Four ropes, four bells, and not a sound out of any of them. But the dust has come off the ceiling.',
+    ],
+    done: 'This time it rings. It rings all the way up through the floor of the sky. The clapper comes away in your hand, and it is glass.',
+    chronicle:
+      'I rang four bells that made no noise, and in the morning one of them answered for all of them.',
+  },
   'singular.the_guest': {
     steps: ['The bowl is empty, and washed, and somebody has left a page under it.'],
     done: "It says: thank you, it was hot all the way down. There is a scarf folded under the page, still warm from somebody's hands.",
