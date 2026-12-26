@@ -1,7 +1,7 @@
 /**
  * What the Undercroft's dark and its lamps mean to everything in it (POW-M9-09, regions/09-the-undercroft).
  * A lamp there has a ring round it that nothing of the dark comes into, a hand light can be put out, and
- * some things mind whatever is bright. The rooms' own rules are in `systems/undercroft`.
+ * some things mind whatever is bright. The rooms' own rules are in `sim/under`, which comes with the region.
  */
 import { UNDERCROFT as UC } from '../content/balance/undercroft';
 import { ITEMS } from '../content/items';
@@ -16,11 +16,23 @@ import type { SimState } from './state';
 import { dayIndex } from './time';
 
 const TILE = 16;
+const WALL = 1;
 
 export const inUndercroft = (state: SimState): boolean => state.region === UNDERCROFT;
 
 /** The middle of a fixture's own tile, px. */
 export const tileOf = (p: Vec): Vec => ({ x: p.x / SUBPX, y: p.y / SUBPX - TILE / 2 });
+
+/** The first tile of rock on the way from `a` to `b`, px. A drop or water is not in its way. */
+export function rockBetween(state: SimState, a: Vec, b: Vec): { x: number; y: number } | null {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2);
+  for (let i = 1; i < n; i++) {
+    const x = Math.floor((a.x + ((b.x - a.x) * i) / n) / TILE);
+    const y = Math.floor((a.y + ((b.y - a.y) * i) / n) / TILE);
+    if (state.world?.solidAt(x, y) === WALL) return { x, y };
+  }
+  return null;
+}
 
 interface Ring extends Vec {
   r: number;

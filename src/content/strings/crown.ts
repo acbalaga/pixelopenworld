@@ -1,5 +1,6 @@
 /** The Crown's drift, storms, ways and forge in words (POW-M9-08). */
 export const CROWN_STRINGS = {
+  jump: 'You step off the edge of the world, and it is a long way to the next one down.',
   tumbled: 'You step off, and there is a great deal of air.',
   fell: 'You land in a street with no sky over it. That cost you {n} Health. A stair up is close by.',
   fellSoft: 'You land in a street with no sky over it, on your feet.',

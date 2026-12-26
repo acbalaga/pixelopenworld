@@ -201,8 +201,8 @@ const levers = (): RequestSpot[] =>
   );
 
 /**
- * What The Lamplighter's Round is after, down in the Undercroft (POW-M9-09): the lamp, the lift or the
- * street. From above, it is by the Inn Cellar. Held to the bake by `undercroftLand.test`.
+ * What The Lamplighter's Round and the three requests are after, down in the Undercroft (POW-M9-09): the lamp,
+ * the lift, the street or the Weigher. From above, it is by the Inn Cellar. Held to the bake by `undercroftLand.test`.
  */
 export const BELOW: Readonly<Record<string, { x: number; y: number }>> = {
   'uc.lamp.uc1_lamp_u10': { x: 106, y: 135 },
@@ -213,6 +213,17 @@ export const BELOW: Readonly<Record<string, { x: number; y: number }>> = {
   'uc.lamp.uc4_lamp_l6': { x: 232, y: 167 },
   [STREET_FLAG]: { x: 279, y: 149 },
   [SHAFT_FLAG]: { x: 281, y: 151 },
+  'uc.lamp.uc6_lamp_m6': { x: 72, y: 264 },
+  'uc.lift.6': { x: 83, y: 265 },
+  'uc.lamp.uc7_lamp_e6': { x: 106, y: 265 },
+  'uc.lift.7': { x: 104, y: 263 },
+  'uc.lamp.uc8_lamp_w7': { x: 264, y: 264 },
+  'uc.lift.8': { x: 275, y: 265 },
+  'uc.lamp.uc9_lamp_c5': { x: 362, y: 233 },
+  'uc.lift.9': { x: 360, y: 231 },
+  'uc.lamp.uc10_lamp_z7': { x: 78, y: 359 },
+  'uc.lift.10': { x: 71, y: 359 },
+  'cleared:boss.weigher': { x: 241, y: 268 },
 };
 
 /** Where a request's flag is set in the open, if it is set by being or doing something there. */

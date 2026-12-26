@@ -68,6 +68,8 @@ describe('callouts (POW-M5-22)', () => {
           // The Taproot comes up through the floor, and Old Lanternjaw's light ends in a gulp.
           b.rises?.attack === attack ||
           b.channel?.then === attack ||
+          // A lamp that burns wakes another part of the Sleeper.
+          b.wakes?.attacks.includes(attack) === true ||
           // The Sexton has no pattern: it strikes with its own attacks.
           (b.phases.every((p) => !p.pattern.length) &&
             CREATURES[b.creature]!.attacks.some((a) => a.attack === attack));

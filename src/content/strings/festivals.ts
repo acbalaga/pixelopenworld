@@ -171,6 +171,7 @@ export const FESTIVAL_STRINGS = {
       party: 'Steadies your party.',
       calm: 'Calms weak creatures.',
       secret: 'Opens something if played in the right place.',
+      sleep: 'Ordinary creatures that hear it lie down for a while.',
     } as Record<string, string>,
   },
   songs: {
@@ -185,6 +186,10 @@ export const FESTIVAL_STRINGS = {
     'song.keepers_shanty': {
       name: "Keepers' Shanty",
       desc: 'A hauling song. The water seems to know it.',
+    },
+    'song.sleeper': {
+      name: "The Sleeper's Tune",
+      desc: 'Very slow, with one note left out. Everybody hears the note.',
     },
   } as Record<string, { name: string; desc: string }>,
 };

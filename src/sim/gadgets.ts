@@ -18,10 +18,10 @@ import { useHandWarmer } from './cold';
 import { useSled } from './sled';
 import { drinkSkin } from './desert';
 import { callStone } from './stones';
-import { rockBetween } from './rope';
 import { arriveAt } from './doorstep';
 import { nudge } from './systems/movement';
-import { tileOf } from './undercroft';
+import { ringListener } from './deepPieces';
+import { rockBetween, tileOf } from './undercroft';
 import { UNDERCROFT as UC } from '../content/balance/undercroft';
 import { FIXTURES } from '../content/world/fixtures';
 
@@ -234,6 +234,7 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
   if (kind === 'caller') return callStone(state, who);
   if (kind === 'sled') return useSled(state, who);
   if (kind === 'line') return throwLine(state, who);
+  if (kind === 'heed') return ringListener(state, who, stack.item);
   if (kind === 'hush') return hush(state, who, stack.item);
 
   if (kind === 'cleanse') {

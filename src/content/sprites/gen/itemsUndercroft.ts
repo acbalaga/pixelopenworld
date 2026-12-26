@@ -1,7 +1,7 @@
 import type { SpriteDef } from '../types';
 import { FIRE, GOLD, icon, LEAF, line, METAL, STONE, WATER, WOOD } from './iconKit';
 
-/** Bag icons of the Undercroft's five pieces so far, and of the Underlake's three fish (POW-M9-09). */
+/** Bag icons of the Undercroft's nine pieces that are things, and of the Underlake's three fish (POW-M9-09). */
 export const UNDERCROFT_ICONS: readonly SpriteDef[] = [
   icon('cellar_lantern', (im) => {
     im.rect(4, 0, 7, 0, METAL[3]);
@@ -63,6 +63,53 @@ export const UNDERCROFT_ICONS: readonly SpriteDef[] = [
       im.set(x + 1, 9, c);
       im.set(x + 1, 11, c);
     }
+  }),
+  icon('north_ring', (im) => {
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      im.set(
+        Math.round(5.5 + Math.cos(a) * 4.2),
+        Math.round(7 + Math.sin(a) * 4),
+        METAL[i < 12 ? 1 : 3],
+      );
+    }
+    line(im, 5, 6, 5, 9, METAL[3]);
+    line(im, 5, 0, 5, 5, FIRE[2]);
+    im.set(5, 0, FIRE[3]);
+    im.set(6, 5, METAL[2]);
+  }),
+  icon('listeners_bell', (im) => {
+    im.rect(5, 0, 6, 1, WOOD[2]);
+    im.rect(4, 2, 7, 3, STONE[2]);
+    im.rect(3, 4, 8, 7, STONE[1]);
+    im.rect(3, 4, 3, 7, STONE[3]);
+    im.rect(2, 8, 9, 9, STONE[2]);
+    im.rect(2, 8, 9, 8, STONE[3]);
+    im.rect(5, 10, 6, 11, 26);
+    im.set(0, 5, 27);
+    im.set(11, 5, 27);
+    im.set(1, 3, 26);
+    im.set(10, 3, 26);
+  }),
+  icon('honest_pan', (im) => {
+    line(im, 5, 0, 1, 6, METAL[2]);
+    line(im, 6, 0, 10, 6, METAL[1]);
+    im.rect(0, 7, 11, 8, GOLD[2]);
+    im.rect(0, 7, 11, 7, GOLD[3]);
+    im.rect(2, 9, 9, 10, GOLD[1]);
+    im.rect(4, 5, 7, 6, GOLD[3]);
+    im.set(5, 5, 3);
+  }),
+  icon('yesterdays_coat', (im) => {
+    im.rect(3, 1, 8, 10, STONE[1]);
+    im.rect(1, 2, 2, 8, STONE[2]);
+    im.rect(9, 2, 10, 8, STONE[0]);
+    im.rect(3, 1, 3, 10, STONE[3]);
+    line(im, 5, 1, 5, 10, STONE[0]);
+    im.set(6, 4, GOLD[3]);
+    im.set(6, 7, GOLD[3]);
+    im.rect(4, 1, 7, 1, 26);
+    im.rect(3, 11, 7, 11, STONE[0]);
   }),
   icon('fish_shoalfin', (im) => {
     for (const [x, y] of [

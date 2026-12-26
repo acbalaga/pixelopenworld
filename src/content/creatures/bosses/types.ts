@@ -207,7 +207,12 @@ export interface BossDef {
      * Its light is the only one (Old Lanternjaw, POW-M9-09): it shuts every one of `taps` as it begins, and
      * while it stands it draws whoever is within `px`, at `pct` of a walk. `then` is what it does at the end.
      */
-    draws?: { px: number; pct: number };
+    draws?: {
+      px: number;
+      pct: number;
+      /** What it draws is iron: `pct` for cloth, and more the more iron is worn (the Lodestone). */
+      iron?: true;
+    };
     then?: string;
   };
   /**
@@ -223,6 +228,13 @@ export interface BossDef {
     hurtPct: number;
     opens: number;
   };
+  /** The Weigher (POW-M9-09): its blows land for this many percent for each of its target's weight. */
+  weighs?: number;
+  /**
+   * The Sleeper (POW-M9-09): each of `lamps` that burns wakes the part of it that goes with it. Every `every`
+   * ticks it does one of the woken `attacks`, and `snuffs` puts out the lamp nearest whoever it is after.
+   */
+  wakes?: { lamps: readonly string[]; attacks: readonly string[]; every: number; snuffs: string };
   /**
    * The Drillmaster (POW-M9-08) gives your statues orders: every `every` ticks the next of these boards
    * goes from its first setting to its second, and that statue stands by it. Each one there takes

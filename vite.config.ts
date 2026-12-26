@@ -193,6 +193,17 @@ export default defineConfig(({ mode }) => ({
           const m = /content\/regions\/([a-z0-9_]+)\/pack\.ts$/.exec(chunk.facadeModuleId ?? '');
           return m ? `assets/region-${m[1]}-[hash].js` : 'assets/[name]-[hash].js';
         },
+        // The sim, and what it reads, is one chunk. Left alone, each region that brings code of its own
+        // (`platform/under`) would cut it in two along what it shares, and two halves are bigger than
+        // the whole once compressed. Code that comes with a region stays out of it (POW-M9-09).
+        codeSplitting: {
+          groups: [
+            {
+              name: 'core',
+              test: /src[\\/]sim[\\/](?!under[\\/](?!hook))/,
+            },
+          ],
+        },
       },
     },
   },

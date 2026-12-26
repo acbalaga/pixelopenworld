@@ -1,9 +1,8 @@
 /**
- * What the Undercroft's bosses do besides strike (POW-M9-09, regions/09-the-undercroft): the Taproot goes under
- * and comes up by a bowl that is out, and Old Lanternjaw draws whoever is in the dark toward its light. The
- * numbers are in each `BossDef`.
+ * What the Taproot does besides strike (POW-M9-09, regions/09-the-undercroft): it goes under and comes up by a
+ * bowl that is out. The numbers are in its `BossDef`. What the others do is in `systems/bossCrown` (`channel`) and
+ * `sleep`.
  */
-import { MOVEMENT } from '../../content/balance/movement';
 import type { BossDef } from '../../content/creatures/bosses/types';
 import { centerPx } from '../combat/center';
 import { len } from '../combat/geometry';
@@ -12,8 +11,7 @@ import { emit } from '../kernel/events';
 import { SUBPX, type Vec } from '../kernel/fixed';
 import type { SimState } from '../state';
 import { shutTap, tapOpen } from '../taps';
-import type { Hands } from './bossDesert';
-import { nudge } from './movement';
+import type { Hands } from '../systems/bossDesert';
 
 const TILE = 16;
 
@@ -96,21 +94,6 @@ function rises(state: SimState, id: EntityId, def: BossDef, hands: Hands): boole
   const who = hero(state);
   if (who) emit(state.events, { type: 'under', who: who.id, step: 'caught' });
   return false;
-}
-
-/** Old Lanternjaw, while its own light is the only one: everybody drifts toward it. */
-export function drawIn(state: SimState, id: EntityId, r: NonNullable<BossDef['channel']>): void {
-  const me = centerPx(state, id);
-  if (!r.draws || !me) return;
-  for (const who of query(state.entities, 'avatar', 'pos')) {
-    const at = centerPx(state, who);
-    if (!at) continue;
-    const d = { x: me.x - at.x, y: me.y - at.y };
-    const l = len(d);
-    if (l < 24 || l > r.draws.px) continue;
-    const n = (MOVEMENT.walkSpeed * r.draws.pct) / 100;
-    nudge(state, who, Math.round((d.x / l) * n), Math.round((d.y / l) * n));
-  }
 }
 
 /** Everything above, once a tick for a boss that is up. True while it leaves its pattern alone. */

@@ -18,6 +18,8 @@ export interface DungeonRoom extends Partial<MineLevel> {
   stamp: StampV2;
   /** Dark until a torch is lit here or the avatar carries a lantern. */
   dark?: true;
+  /** No light burns here, whoever brings it (the Listening Dark, POW-M9-09). */
+  deaf?: true;
   /** Hot: Stamina drains here, less with heat cloth worn (POW-M8-08 part B2a). */
   hot?: true;
   /** Cold: points a second on the cold gauge, a fire or two apart (POW-M9-05). */

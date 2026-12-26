@@ -1062,6 +1062,16 @@ export class MenuSheet {
       () => st.get().gentleCold,
       (v) => st.set({ gentleCold: v }),
     );
+    toggle(
+      sys.longSounds,
+      () => st.get().longSounds,
+      (v) => st.set({ longSounds: v }),
+    );
+    toggle(
+      sys.oddHint,
+      () => st.get().oddHint,
+      (v) => st.set({ oddHint: v }),
+    );
     box = screen;
     toggle(
       sys.minimap,

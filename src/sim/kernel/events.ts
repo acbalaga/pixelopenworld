@@ -162,7 +162,30 @@ export type SimEvent =
         | 'street'
         | 'stirs'
         | 'keyed'
-        | 'caught';
+        | 'caught'
+        // Iron, weight, doors and lamps (depths 6 to 10). `n` is a weight, or how many in a row.
+        | 'flung'
+        | 'stone'
+        | 'stonesBack'
+        | 'panLess'
+        | 'panMore'
+        | 'draft'
+        | 'through'
+        | 'rightDoor'
+        | 'wrongDoor'
+        | 'straight'
+        | 'onlyDoor'
+        | 'stair'
+        | 'bottom'
+        | 'wickStays'
+        | 'wickTurn'
+        | 'wickOut'
+        | 'dark'
+        | 'awake'
+        // Two of the pieces, wherever they are worn.
+        | 'north'
+        | 'coat';
+      n?: number;
     }
   /** The Glass Desert's dungeons (POW-M9-07). */
   | { type: 'slotUsed'; who: number; id: number; item: string; step: 'taken' | 'put' | 'changed' }

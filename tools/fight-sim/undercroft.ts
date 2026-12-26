@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
 import { UNDERCROFT_BOSSES } from '../../src/content/regions/undercroft/bosses';
+import { SLEEPER_LAMPS } from '../../src/content/world/dungeons/theBottom';
 import { CREATURES } from '../../tests/support/content';
 import { bossRow } from './bossRow';
 import { BUILDS, type SimTier } from './builds';
@@ -30,7 +31,18 @@ ${at.inBand} of ${at.cells} cells inside the target band (0.75 s of give). The a
 ${at.rows.join('\n')}`;
   });
   const lords = UNDERCROFT_BOSSES.map((x) =>
-    bossRow(x, CREATURES[x.creature]!.tier as SimTier, seeds),
+    bossRow(
+      x,
+      CREATURES[x.creature]!.tier as SimTier,
+      seeds,
+      // In the dark a blow hardly reaches the Sleeper, so two of its four lamps are kept alight.
+      x.id === 'boss.sleeper'
+        ? {
+            lit: SLEEPER_LAMPS.slice(0, 2).map((kind, i) => ({ kind, x: i ? 5 : -5, y: -6 })),
+            seconds: 600,
+          }
+        : {},
+    ),
   );
   const md = `# Fight simulator: the Undercroft
 
@@ -40,7 +52,7 @@ ${parts.join('\n\n')}
 
 ## The bosses, each at the par of its tier
 
-Each boss with its phases, against a build that trades blows and uses none of what the room offers: no bowl is lit over the Taproot, and nobody brings the shoal back from Old Lanternjaw. Median seconds, then fights lost over fights. Shown, not checked.
+Each boss with its phases, against a build that trades blows and uses none of what the room offers: no bowl is lit over the Taproot, nobody brings the shoal back from Old Lanternjaw, and nobody pulls a chain on the Lodestone or the Weigher. Two of the Sleeper's four lamps are kept burning, since in the dark a blow hardly reaches it. Median seconds, then fights lost over fights. Shown, not checked.
 
 | Boss | ${BUILDS.map((b) => b.label).join(' | ')} |
 | --- | ${BUILDS.map(() => '---').join(' | ')} |

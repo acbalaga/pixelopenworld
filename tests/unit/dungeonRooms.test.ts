@@ -58,7 +58,8 @@ describe('drawn dungeon rooms', () => {
       for (let x = 0; x < w; x++)
         expect(wall(fx.map[0]![x]!) + wall(fx.map[h - 1]![x]!), name).toBe('##');
       for (const row of fx.map) expect(row[0]! + row[w - 1]!, name).toBe('##');
-      expect(Math.max(w, h), name).toBeLessThanOrEqual(30);
+      // The Sleeper's hall is the widest there is (POW-M9-09).
+      expect(Math.max(w, h), name).toBeLessThanOrEqual(d.def.region === 'undercroft' ? 34 : 30);
       // Two tiles of nothing between any two rooms, however the grid they are laid out on is cut.
       for (const o of ROOMS) {
         if (o.fx === fx || o.d !== d) continue;

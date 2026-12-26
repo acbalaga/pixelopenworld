@@ -7,18 +7,30 @@ import { UNDERCROFT_BUILT } from '../../src/content/world/dungeons/undercroft';
 import { BASIN_POSTS } from '../../src/content/world/dungeons/underlake';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { ROAD_FLAG, SHAFT_FLAG, STREET_FLAG } from '../../src/content/world/undercroftStairs';
-import { spawnCreature } from '../../src/sim/combat/enemy';
 import { useGadget } from '../../src/sim/gadgets';
 import { getComp, query } from '../../src/sim/kernel/entities';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { hasStatus } from '../../src/sim/mods';
-import { ropeOut } from '../../src/sim/rope';
-import { deserializeState, serializeState, type Components } from '../../src/sim/state';
+import { ropeOut } from '../../src/sim/under/rope';
 import { applyStatus } from '../../src/sim/statuses';
-import { stepWorld } from '../../src/sim/step';
-import { WHOLE } from '../../src/sim/systems/undercroft';
+import { WHOLE } from '../../src/sim/under/lamps';
 import { handLight, keptOff, litRings } from '../../src/sim/undercroft';
-import { DungeonBot } from '../support/dungeonBot';
+import {
+  at,
+  beast,
+  boss,
+  comp,
+  flags,
+  holds,
+  learn,
+  light,
+  local,
+  reload,
+  run,
+  said,
+  tough,
+  wears,
+} from '../support/underBot';
 import '../support/content';
 
 /**
@@ -27,61 +39,6 @@ import '../support/content';
  * with its way past that is not a fight. The walk through every depth is in `dungeonWalks`.
  */
 const [CELLARS, TAPROOTS, DIGGINGS, UNDERLAKE, HALFWAY] = UNDERCROFT_BUILT;
-type Built = NonNullable<typeof CELLARS>;
-const at = (d: Built | undefined, room: string, x: number, y: number): DungeonBot =>
-  new DungeonBot(d!, { room, at: { x, y } });
-
-const comp = <K extends keyof Components>(b: DungeonBot, id: number, k: K): Components[K] =>
-  getComp(b.s.entities, id, k as never) as unknown as Components[K];
-const flags = (b: DungeonBot): string[] => comp(b, b.me, 'journal').flags;
-const local = (b: DungeonBot, id = b.me): [number, number] => {
-  const o = b.d.roomOrigin(b.room);
-  const t = b.tileOf(id);
-  return [t.x - o.x, t.y - o.y];
-};
-const run = (b: DungeonBot, ticks: number, cmd?: (i: number) => unknown): SimEvent[] => {
-  const seen: SimEvent[] = [];
-  for (let i = 0; i < ticks; i++) {
-    const c = cmd?.(i);
-    stepWorld(b.s, b.me, { commands: c ? [c] : [], worldTick: b.s.worldTick + 1 } as never);
-    seen.push(...b.s.events.list);
-  }
-  return seen;
-};
-const said = (ev: SimEvent[]): string[] => ev.flatMap((e) => (e.type === 'under' ? [e.step] : []));
-const learn = (b: DungeonBot, skill: string, points: number): void => {
-  comp(b, b.me, 'skills').points[`skill.${skill}`] = points;
-};
-const wears = (b: DungeonBot, slot: 'off' | 'legs', item: string): void => {
-  comp(b, b.me, 'inventory').equipment[slot] = { item, qty: 1 };
-};
-const holds = (b: DungeonBot, item: string): number => {
-  const inv = comp(b, b.me, 'inventory');
-  const i = inv.slots.findIndex((s) => !s);
-  inv.slots[i < 0 ? inv.slots.length : i] = { item, qty: 1 };
-  return i < 0 ? inv.slots.length - 1 : i;
-};
-const tough = (b: DungeonBot): void => {
-  const p = comp(b, b.me, 'pools');
-  p.hpMax = p.hp = 100000;
-};
-const beast = (b: DungeonBot, creature: string, x: number, y: number): number => {
-  const t = b.d.regionTile(b.room, { x, y });
-  return spawnCreature(b.s, creature, t.x * 16 + 8, t.y * 16 + 14);
-};
-const boss = (b: DungeonBot): number => {
-  for (let i = 0; i < 60 && !query(b.s.entities, 'boss').length; i++) b.tick();
-  return query(b.s.entities, 'boss')[0]!;
-};
-const light = (b: DungeonBot, kind: string): void => {
-  comp(b, b.fixtures(kind)[0]!, 'fixture').open = true;
-};
-const reload = (b: DungeonBot): DungeonBot['s'] => {
-  const text = serializeState(b.s);
-  const s = deserializeState(text, b.s.world);
-  expect(serializeState(s)).toBe(text);
-  return s;
-};
 
 describe('the lamps', () => {
   it('stay lit, bring whoever lit them back there, and are lit again after a load', () => {
@@ -350,8 +307,8 @@ describe('the locks', () => {
   });
 
   it('every depth has one', () => {
-    const boxes = Object.keys(FIXTURES).filter((k) => /^fixture\.uc\d_strongbox$/.test(k));
-    expect(boxes).toHaveLength(5);
+    const boxes = Object.keys(FIXTURES).filter((k) => /^fixture\.uc\d+_strongbox$/.test(k));
+    expect(boxes).toHaveLength(10);
   });
 });
 
@@ -361,7 +318,7 @@ describe('the bosses', () => {
       expect(findBoss(d.id), d.id).toBe(d);
       for (const s of d.objective!.steps) {
         const f = FIXTURES[(s.done as { fixtureOpen: string }).fixtureOpen]!;
-        expect(f.needs, d.id).toBeDefined();
+        expect(f.needs ?? (f.under?.is === 'lull' && f.under.points), d.id).toBeTruthy();
       }
     }
   });

@@ -408,7 +408,7 @@ export const REGIONS: readonly RegionDef[] = [
       chests: CR_SECRET_FIXTURES.filter((f) => f.type === 'chest').map((f) => f.kind),
     },
   },
-  // The Undercroft (POW-M9-09): under all of them, tiers 3 to 5 so far, by how deep it is. Everything in it
+  // The Undercroft (POW-M9-09): under all of them, tiers 3 to 8, by how deep it is. Everything in it
   // stands in a room, so its supply is its rooms' own.
   {
     id: 'undercroft',

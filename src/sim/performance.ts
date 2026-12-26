@@ -1,10 +1,12 @@
 import { FAIR, PERFORM as P } from '../content/balance/festivals';
+import { UNDERCROFT as UC } from '../content/balance/undercroft';
 import { INSTRUMENT_ITEMS, SONG_BY_ID, type SongDef } from '../content/festivals';
 import { query, getComp, type EntityId } from './kernel/entities';
 import type { Command } from './kernel/commands';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { applyStatus } from './statuses';
+import { isGreatFoe } from './systems/ai';
 import { earnCoin } from './ledger';
 import { placeMusic } from './festival';
 import { pointsOf } from './skills';
@@ -69,6 +71,8 @@ export function whyNotPlay(state: SimState, who: EntityId, song: SongDef): strin
   if (!f || f.state !== 'idle') return 'busy';
   if (state.stage) return 'busy';
   if (instrumentOf(state, who) !== song.instrument) return 'need';
+  if (song.needsFlag && !getComp(state.entities, who, 'journal')?.flags.includes(song.needsFlag))
+    return 'need';
   if (pointsOf(state, who, 'skill.performance') < song.points) return 'points';
   if (state.tick < (state.stageNext ?? 0)) return 'busy';
   const pools = getComp(state.entities, who, 'pools');
@@ -186,6 +190,9 @@ function resolve(state: SimState): void {
   } else if (song.effect === 'calm' && at) {
     calmNear(state, who, at);
     effect('calm');
+  } else if (song.effect === 'sleep' && at) {
+    calmNear(state, who, at, UC.tune);
+    effect('sleep');
   } else if (song.effect === 'secret' && song.opens && at) {
     const o = song.opens;
     if (Math.hypot(at.x - (o.x * 16 + 8), at.y - (o.y * 16 + 8)) <= o.radius * 16) {
@@ -223,14 +230,27 @@ function partySong(
   }
 }
 
-function calmNear(state: SimState, who: EntityId, at: { x: number; y: number }): void {
+function calmNear(
+  state: SimState,
+  who: EntityId,
+  at: { x: number; y: number },
+  sleep?: { px: number; ticks: number },
+): void {
   for (const id of query(state.entities, 'fighter', 'combatant', 'pos')) {
     const f = getComp(state.entities, id, 'fighter');
     const cb = getComp(state.entities, id, 'combatant');
     const p = px(state, id);
-    if (!f || !cb || !p || f.team === 0 || f.state === 'dead' || cb.tier > P.calmTier) continue;
-    if (Math.hypot(p.x - at.x, p.y - at.y) <= P.calmRadiusPx)
-      applyStatus(state, id, 'dazed', who, { ticks: P.calmTicks });
+    if (
+      !f ||
+      !cb ||
+      !p ||
+      f.team === 0 ||
+      f.state === 'dead' ||
+      (sleep ? isGreatFoe(state, id) : cb.tier > P.calmTier)
+    )
+      continue;
+    if (Math.hypot(p.x - at.x, p.y - at.y) <= (sleep?.px ?? P.calmRadiusPx))
+      applyStatus(state, id, 'dazed', who, { ticks: sleep?.ticks ?? P.calmTicks });
   }
 }
 

@@ -61,8 +61,8 @@ export const PACING_BUDGETS: Readonly<
     dungeons: { count: 4, minutes: 120 },
     miniDungeons: { count: 12, minutes: 96 },
     pois: { count: 30, minutes: 120 },
-    requests: { count: 25, minutes: 260 },
-    threads: { count: 5, minutes: 225 },
+    requests: { count: 28, minutes: 290 },
+    threads: { count: 5, minutes: 235 },
     trials15: { count: 32, minutes: 192 },
     // Dawnmeadow sets no rank 30 or 50 Trials (planning decision on PR #111).
     trials30: { count: 0, minutes: 0 },
@@ -173,10 +173,10 @@ export const PACING_BUDGETS: Readonly<
     singulars: { count: 3, minutes: 90 },
     extras: { count: 0, minutes: 170 },
   },
-  // regions/09-the-undercroft: 900 minutes over ten depths. Part A has the first five, their two bosses and
-  // their return secrets, and the Underway.
+  // regions/09-the-undercroft: 900 minutes over ten depths, with their five bosses and ten return secrets,
+  // and the Underway. Its quest line is told in Hearthford, and so are its three requests.
   undercroft: {
-    dungeons: { count: 5, minutes: 255 },
+    dungeons: { count: 10, minutes: 570 },
     miniDungeons: { count: 0, minutes: 0 },
     pois: { count: 0, minutes: 0 },
     requests: { count: 0, minutes: 0 },
@@ -186,7 +186,7 @@ export const PACING_BUDGETS: Readonly<
     trials50: { count: 0, minutes: 0 },
     trials75: { count: 0, minutes: 0 },
     singulars: { count: 0, minutes: 0 },
-    extras: { count: 0, minutes: 130 },
+    extras: { count: 0, minutes: 245 },
   },
 };
 

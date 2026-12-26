@@ -35,13 +35,14 @@ describe('the pacing ledger (M4-12)', () => {
     expect(row('requests')).toMatchObject({
       count: 2,
       minutes: 20,
-      budgetMinutes: 260,
-      budgetCount: 25,
+      budgetMinutes: 290,
+      budgetCount: 28,
     });
     expect(row('singulars').minutes).toBe(30);
     expect(d!.minutes).toBe(50);
-    // Dawnmeadow's budget is the 1,178 minutes of regions/01 section 14.
-    expect(d!.budgetMinutes).toBe(1178);
+    // Dawnmeadow's budget is the 1,178 minutes of regions/01 section 14, and 40 of the Undercroft's, told in
+    // Hearthford (POW-M9-09).
+    expect(d!.budgetMinutes).toBe(1218);
     expect(d!.rows.map((r) => r.category)).toEqual([...PACING_ORDER]);
   });
 
@@ -85,10 +86,10 @@ describe('the pacing ledger (M4-12)', () => {
     short.push(item('extra', 'requests', 500));
     const bad = check(sum(short), floor).join('\n');
     expect(bad).toMatch(/pois is 119 minutes, under its budget of 120/);
-    expect(bad).not.toMatch(/under its budget of 1178/);
+    expect(bad).not.toMatch(/under its budget of 1218/);
     // Short in total.
     expect(check(sum([item('a', 'requests', 5)]), floor).join()).toMatch(
-      /under its budget of 1178/,
+      /under its budget of 1218/,
     );
   });
 

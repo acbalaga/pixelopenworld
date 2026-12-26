@@ -428,8 +428,8 @@ describe('gadgets', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
     // POW-M8-02 added the hanging lantern, POW-M8-09A the guarded lantern.
-    expect(gadgets).toHaveLength(29); // POW-M9-09 added the Undercroft's lantern, its jar and the Long Rope. // POW-M9-06 gave the water skin its Use. // POW-M9-10B added four bombs. // POW-M9-04 gave the hand warmer its Use and added the sled. // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
-    // The Moth Lantern and the hand bell are Singulars' rewards, and the last three are found at the end of
+    expect(gadgets).toHaveLength(30); // POW-M9-09 added the Undercroft's lantern, its jar, the Long Rope and the Listener's Bell. // POW-M9-06 gave the water skin its Use. // POW-M9-10B added four bombs. // POW-M9-04 gave the hand warmer its Use and added the sled. // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
+    // The Moth Lantern and the hand bell are Singulars' rewards, and the last four are found at the end of
     // a depth: one of a kind, made by nothing.
     for (const g of gadgets.filter(
       (x) =>
@@ -439,6 +439,7 @@ describe('gadgets', () => {
           'item.cellar_lantern',
           'item.shoal_jar',
           'item.long_rope',
+          'item.listeners_bell',
         ].includes(x.id),
     ))
       expect(

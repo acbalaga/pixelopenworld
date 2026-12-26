@@ -165,7 +165,10 @@ function creatureGoal(
     return at({ placeId: creature, name: fill(name, { what }), x: best.x, y: best.y });
   }
   const dungeon = dungeonOf(ctx.region, creature);
-  return dungeon ? mouthGoal(dungeon, fill(S.askBelow, { what }), ctx.region) : null;
+  if (dungeon) return mouthGoal(dungeon, fill(S.askBelow, { what }), ctx.region);
+  // It lives in another region altogether: Hearthford asks after something in the Undercroft (POW-M9-09).
+  const home = indexedRegion('creature', creature);
+  return home && home !== ctx.region ? { region: regionName(home) } : null;
 }
 
 const dungeonIn = (id: string): string => id.split('.').slice(0, 2).join('.');

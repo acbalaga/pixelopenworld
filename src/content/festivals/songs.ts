@@ -84,6 +84,17 @@ export const SONGS: readonly SongDef[] = [
     gaps: [2, 1, 1, 2, 2, 1, 1, 2, 1, 2],
     opens: { flag: 'flag.feeding_shanty', x: POOL_TILE.x, y: POOL_TILE.y, radius: 5 },
   },
+  // The Sleeper's Tune (POW-M9-09): the tenth of the Undercroft's pieces, and the only one that is not a thing.
+  // Ordinary creatures that hear it lie down for a while, whatever their tier.
+  {
+    id: 'song.sleeper',
+    tier: 4,
+    instrument: 'flute',
+    effect: 'sleep',
+    points: 0,
+    needsFlag: 'uc.tune',
+    gaps: [2, 2, 1, 1, 2, 2, 2, 1, 1, 2, 2, 1, 2],
+  },
 ];
 
 export const SONG_BY_ID: Readonly<Record<string, SongDef>> = Object.fromEntries(

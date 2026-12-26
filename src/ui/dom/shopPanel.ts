@@ -6,7 +6,8 @@ import { findNpc, findShop } from '../../content/registry';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
-import { acceptChance } from '../../sim/economy';
+import { acceptChance, bestPrice } from '../../sim/economy';
+import { countItem } from '../../sim/items';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { Haggle, SimState } from '../../sim/state';
@@ -267,6 +268,16 @@ export class ShopPanel {
     };
   }
 
+  /** What the Honest Pan makes of a price, for whoever has it along (POW-M9-09). */
+  private panSays(state: SimState, who: number, dir: 'buy' | 'sell', each: number): string {
+    const inv = state.entities.comps.inventory[who];
+    if (!inv || countItem(inv, 'item.honest_pan') === 0) return '';
+    const best = bestPrice(dir, each);
+    return best === each
+      ? ''
+      : fill(dir === 'sell' ? S.shop.panSell : S.shop.panBuy, { n: n(best) });
+  }
+
   private buyView(state: SimState, who: number): TradeList {
     const rows = buyRows(state, who, this.shopId);
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
@@ -276,7 +287,9 @@ export class ShopPanel {
       name: itemName(r.key),
       price: fill(S.shop.price, { n: n(r.each) }),
       count: r.left > 0 ? fill(S.shop.left, { n: n(r.left) }) : S.shop.soldOut,
-      detail: aboutItem(state, who, r.key),
+      detail: [aboutItem(state, who, r.key), this.panSays(state, who, 'buy', r.each)]
+        .filter(Boolean)
+        .join(' '),
       ...(r.have > 0 ? { sub: fill(S.trade.have, { n: n(r.have) }) } : {}),
       ...(r.left <= 0
         ? { blocked: S.shop.denied.stock }
@@ -319,6 +332,7 @@ export class ShopPanel {
     const row = (r: SellRow): TradeRow => {
       const id = keepId(r.item, r.q);
       const uses = usedInLine(state, who, r.item);
+      const pan = (each: number): string => this.panSays(state, who, 'sell', each);
       const note = r.kept
         ? S.trade.kept
         : [warnings(r), k?.locked.includes(r.item) ? S.shop.denied.locked : '']
@@ -333,7 +347,7 @@ export class ShopPanel {
         count: `x${r.qty}`,
         first: sellPick(r),
         ...(note ? { note } : {}),
-        ...(uses ? { detail: uses } : {}),
+        ...(uses || pan(r.each) ? { detail: [uses, pan(r.each)].filter(Boolean).join(' ') } : {}),
         ...(r.kept ? { blocked: S.trade.keptHint } : {}),
         extras: () => [
           ...(prefs

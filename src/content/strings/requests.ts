@@ -62,6 +62,17 @@ const TABLE: Record<string, string> = {
   'uc.lamp.uc4_lamp_l6.step': 'Light the last lamp of the Underlake',
   'secret.uc_street.step': 'Light every window at the far end of the street',
   'uc.shaft_open.step': 'Mend a lift, and come up by it',
+  'uc.lamp.uc6_lamp_m6.step': 'Light the last lamp of the Lodestone Halls',
+  'uc.lamp.uc7_lamp_e6.step': 'Light the one lamp of the Listening Dark',
+  'uc.lamp.uc8_lamp_w7.step': 'Light the last lamp of the Weighing Rooms',
+  'uc.lamp.uc9_lamp_c5.step': 'Light the last lamp of the Long Straight',
+  'uc.lamp.uc10_lamp_z7.step': 'Light the lamp under everything',
+  'uc.lift.6.step': 'Mend the lift in the Lodestone Halls',
+  'uc.lift.7.step': 'Mend the lift in the Listening Dark',
+  'uc.lift.8.step': 'Mend the lift in the Weighing Rooms',
+  'uc.lift.9.step': 'Mend the lift in the Long Straight',
+  'uc.lift.10.step': 'Mend the lift at the Bottom',
+  'cleared:boss.weigher.step': 'Settle with the Weigher',
 
   // Steps, filled from the objective. `{what}` is a name from the content strings.
   'request.step.defeat': 'Defeat {n} {what}',

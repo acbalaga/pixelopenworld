@@ -58,6 +58,8 @@ describe('the ground of the Undercroft', () => {
       for (const r of d.spec.rooms) {
         const keys = { ...d.spec.keys, ...r.keys };
         const lamps = (r.map ?? []).join('').split('');
+        // In the Listening Dark nothing will light but the last (part B).
+        if (r.extra?.deaf) continue;
         // A boss has bowls and posts of its own.
         if (Object.values(r.keys ?? {}).some((k) => /spawner\.uc_/.test(k))) continue;
         if (!lamps.some((c) => FIXTURES[keys[c] ?? '']?.ring)) dark.push(`${d.def.id}.${r.id}`);
@@ -75,7 +77,8 @@ describe('the ground of the Undercroft', () => {
     for (const [flag, at] of Object.entries(BELOW)) {
       expect(grid.solidAt(at.x, at.y), flag).toBe(0);
       expect(roomAt(at.x, at.y, UNDERCROFT), flag).toBeDefined();
-      if ([ROAD_FLAG, STREET_FLAG, SHAFT_FLAG].includes(flag)) continue;
+      if ([ROAD_FLAG, STREET_FLAG, SHAFT_FLAG].includes(flag) || flag.startsWith('cleared:'))
+        continue;
       const p = where(flag);
       expect(p, flag).toBeDefined();
       expect(Math.abs(p!.x - at.x) + Math.abs(p!.y - at.y), flag).toBeLessThanOrEqual(2);

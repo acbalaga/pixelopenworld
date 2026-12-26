@@ -254,6 +254,31 @@ export const DUNGEON_SIGNS: Readonly<Record<string, string>> = {
     'The stones are always there. You only see them where the light is. Feed the light.',
   uc4_board_basin:
     'DO NOT STEER BY THE BIG ONE. Smaller, underneath: it takes a line like any fish, if the line is good enough. Put it back after.',
+  uc6_board_first:
+    'IRON THIS WAY. Whatever is iron goes to the stone, and so does whoever is in it. Cloth takes the passage.',
+  uc6_board_stones:
+    'One stone awake at a time. The block goes all the way, or as far as something stops it. The last lever wakes nobody.',
+  uc6_board_deep:
+    'WHEN IT PULLS, LET A WALL HAVE IT. Any chain will do. Lower down, scratched: four rivets, and each one points at the next.',
+  uc7_board_first:
+    'This one you read with your fingers. Nothing will light. Walk, and the walls answer. So does everything else. Go softly past the ones with no eyes.',
+  uc7_board_choir:
+    'With your fingers again. They sing to the big tube on the east side, all of them, and hear nothing else while it sounds.',
+  uc8_board_first:
+    'You weigh four. Iron is one more for a piece, and two for a breastplate. A stone is one. The plate wants nine.',
+  uc8_board_beams:
+    'A beam lies flat when its pans hold the same. A hand on a pan takes a stone, or gives one. The stones stay in the room.',
+  uc8_board_ways:
+    'NORTH: the draft carries off anything under ten. SOUTH: the floor bears six, and no more.',
+  uc8_board_deep:
+    'It hits as hard as you are heavy. When it stops to weigh you, pull a chain. In smaller letters: it has never turned down a fair trade.',
+  uc9_board_first: 'All these doors are the same. One of them is not. Take that one.',
+  uc9_board_long: 'The same again, five times running. Miss, and it is the first time.',
+  uc9_board_end: 'There is no stair here. It does not like to be looked at.',
+  uc10_board_first:
+    'Five lamps, and the way opens. Under that: put them out again if you would sooner not wake it. First lamp first.',
+  uc10_board_deep:
+    'EVERY LAMP WAKES A PART OF IT. Without one you will hardly scratch it. Without any, it might be sung to.',
   uc5_board_street:
     'FRONT DOORS ONLY. Every house on this street has two of them, and the other one is somewhere else.',
 };

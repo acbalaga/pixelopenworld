@@ -9,6 +9,7 @@ import { chargePct } from '../combat/properties';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
+import { northTurns } from '../deepPieces';
 import { takeArrows, tierDamagePct } from '../quiver';
 import type { Projectile, SimState } from '../state';
 import { FIXTURES } from '../../content/world/fixtures';
@@ -183,7 +184,7 @@ export function projectileSystem(state: SimState): void {
           : HIT_RADIUS;
       if (!c || len({ x: c.x - here.x, y: c.y - here.y }) > reach) continue;
       // Reflect (POW-M8-09B): a raised shield turns the bolt back at its source, now the shield's.
-      if (hasStatus(state, target, 'reflecting')) {
+      if (hasStatus(state, target, 'reflecting') || northTurns(state, target)) {
         const tf = getComp(state.entities, target, 'fighter');
         pr.vx = -pr.vx;
         pr.vy = -pr.vy;

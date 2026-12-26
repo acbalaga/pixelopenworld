@@ -20,7 +20,7 @@ import { shutTap, tapOpen } from '../taps';
 import { rippling } from '../mireWater';
 import type { SimState } from '../state';
 import { crownBossDone, crownBossTurn } from './bossCrown';
-import { undercroftBossTurn } from './bossUndercroft';
+import { underSim } from '../under/hook';
 import { desertBossDone, desertBossTurn, type Hands } from './bossDesert';
 
 const TILE = 16;
@@ -323,7 +323,7 @@ export function bossSystem(state: SimState): void {
     const busy =
       desertBossTurn(state, id, def, HANDS) ||
       crownBossTurn(state, id, def, HANDS) ||
-      undercroftBossTurn(state, id, def, HANDS);
+      (underSim()?.bossTurn(state, id, def, HANDS) ?? false);
 
     // The scripted pattern: one attack, a wait, the next, around.
     if (!busy && phase.pattern.length > 0 && f.state === 'idle' && f.hitstop === 0) {

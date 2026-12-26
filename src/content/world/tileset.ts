@@ -776,8 +776,10 @@ export const TILESET: readonly string[] = [
   'tile.cloud_easel',
   // Its dungeons (POW-M9-08 part B): their themes.
   ...DUNGEON_THEMES.slice(112, 128).flatMap((t) => themeTiles(t.id)),
-  // The Undercroft's first five depths (POW-M9-09).
+  // The Undercroft's ten depths (POW-M9-09).
   ...DUNGEON_THEMES.slice(128, 133).flatMap((t) => themeTiles(t.id)),
+  // And the five under those.
+  ...DUNGEON_THEMES.slice(133, 138).flatMap((t) => themeTiles(t.id)),
 ];
 
 /**

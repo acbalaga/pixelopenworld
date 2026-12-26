@@ -24,6 +24,8 @@ const BOOLEANS = [
   'prefetchRegions',
   'tacticsAssist',
   'gentleCold',
+  'longSounds',
+  'oddHint',
 ] as const;
 
 /** Keeps only the fields that are present and of the right type. The store clamps the numbers. */

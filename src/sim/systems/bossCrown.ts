@@ -17,10 +17,27 @@ import { dialAt, setDial } from '../slots';
 import type { SimState } from '../state';
 import { shutTap } from '../taps';
 import type { Hands } from './bossDesert';
-import { drawIn } from './bossUndercroft';
+import { underSim } from '../under/hook';
 import { nudge } from './movement';
 
 const TILE = 16;
+
+/** Old Lanternjaw, while its own light is the only one: everybody drifts toward it. */
+function drawIn(state: SimState, id: EntityId, r: NonNullable<BossDef['channel']>): void {
+  const me = centerPx(state, id);
+  if (!r.draws || !me) return;
+  for (const who of query(state.entities, 'avatar', 'pos')) {
+    const at = centerPx(state, who);
+    if (!at) continue;
+    const d = { x: me.x - at.x, y: me.y - at.y };
+    const l = len(d);
+    if (l < 24 || l > r.draws.px) continue;
+    // What draws iron draws cloth no harder than it did, and never so hard that nobody can walk (POW-M9-09).
+    const iron = r.draws.iron ? (underSim()?.pull(state, who) ?? 0) : 0;
+    const n = (MOVEMENT.walkSpeed * Math.min(75, Math.max(r.draws.pct, iron))) / 100;
+    nudge(state, who, Math.round((d.x / l) * n), Math.round((d.y / l) * n));
+  }
+}
 
 /** Where a boss belongs, px. */
 const homeOf = (state: SimState, id: EntityId): Vec | null => {

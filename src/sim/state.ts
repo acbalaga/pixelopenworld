@@ -920,10 +920,18 @@ export interface SimState {
   still?: Record<string, number> | undefined;
   /** The Undercroft (POW-M9-09), transient: the rope in hand, ropes tied off (px), a winch at work, and the
    *  tick until which a hand light stays out. */
-  rope?: import('./rope').Rope | undefined;
+  rope?: import('./under/rope').Rope | undefined;
   tied?: (readonly { x: number; y: number }[])[] | undefined;
   haul?: { who: number; at: number; dir?: readonly [number, number] } | undefined;
   snuffed?: number;
+  /** What the deeper five depths keep of the room somebody is in (`sim/under/deep`). */
+  deep?: import('./under/deep').Deep | undefined;
+  /** Its last pieces, transient: North's rest, the Listener's Bell's and until when it shows, and where
+   *  whoever wears Yesterday's Coat has been. */
+  northRest?: number;
+  heedRest?: number;
+  heed?: number;
+  trail?: { x: number; y: number }[] | undefined;
   /** The Long Rope's rest. */
   lineRest?: number;
   /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */

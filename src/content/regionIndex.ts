@@ -256,7 +256,7 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.drillmaster', region: 'crown', name: 'the Drillmaster', tier: 8 },
   { id: 'creature.chamberlain', region: 'crown', name: 'the Chamberlain', tier: 8 },
   { id: 'creature.regent', region: 'crown', name: 'the Regent', tier: 8 },
-  // The Undercroft, its first five depths (POW-M9-09 part A).
+  // The Undercroft (POW-M9-09).
   { id: 'creature.cellar_cat', region: 'undercroft', name: 'Cellar Cat', tier: 3 },
   { id: 'creature.cellar_rat', region: 'undercroft', name: 'Cellar Rat', tier: 3 },
   { id: 'creature.vault_shrieker', region: 'undercroft', name: 'Vault Shrieker', tier: 3 },
@@ -269,6 +269,17 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.night_porter', region: 'undercroft', name: 'Night Porter', tier: 5 },
   { id: 'creature.taproot', region: 'undercroft', name: 'the Taproot', tier: 4 },
   { id: 'creature.lanternjaw', region: 'undercroft', name: 'Old Lanternjaw', tier: 5 },
+  { id: 'creature.filing_swarm', region: 'undercroft', name: 'Filing Swarm', tier: 6 },
+  { id: 'creature.lode_crab', region: 'undercroft', name: 'Lode Crab', tier: 6 },
+  { id: 'creature.listener', region: 'undercroft', name: 'Listener', tier: 7 },
+  { id: 'creature.chorister', region: 'undercroft', name: 'Chorister', tier: 7 },
+  { id: 'creature.counterweight', region: 'undercroft', name: 'Counterweight', tier: 8 },
+  { id: 'creature.pan_wight', region: 'undercroft', name: 'Pan Wight', tier: 8 },
+  { id: 'creature.same_again', region: 'undercroft', name: 'Same Again', tier: 8 },
+  { id: 'creature.dream', region: 'undercroft', name: 'Dream', tier: 8 },
+  { id: 'creature.lodestone', region: 'undercroft', name: 'the Lodestone', tier: 6 },
+  { id: 'creature.weigher', region: 'undercroft', name: 'the Weigher', tier: 8 },
+  { id: 'creature.sleeper', region: 'undercroft', name: 'the Sleeper', tier: 8 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -308,6 +319,9 @@ export const INDEX_BOSSES: readonly IndexEntry[] = [
   { id: 'boss.regent', region: 'crown', name: 'the Regent', tier: 8 },
   { id: 'boss.taproot', region: 'undercroft', name: 'the Taproot', tier: 4 },
   { id: 'boss.lanternjaw', region: 'undercroft', name: 'Old Lanternjaw', tier: 5 },
+  { id: 'boss.lodestone', region: 'undercroft', name: 'the Lodestone', tier: 6 },
+  { id: 'boss.weigher', region: 'undercroft', name: 'the Weigher', tier: 8 },
+  { id: 'boss.sleeper', region: 'undercroft', name: 'the Sleeper', tier: 8 },
 ];
 
 /** Every place people and Travelers spend their hours at, in its saved order: append only. */
@@ -628,9 +642,24 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
   { id: 'garrison.court', region: 'crown', name: 'the court before the garrison', tier: 8 },
   { id: 'long_evening.lawn', region: 'crown', name: 'the lawn before the Long Evening', tier: 8 },
   // The Undercroft (POW-M9-09).
-  { id: 'halfway_houses.camp', region: 'undercroft', name: 'the camp at the Halfway Houses', tier: 5 },
-  { id: 'halfway_houses.stall', region: 'undercroft', name: 'the stall at the Halfway Houses', tier: 5 },
-  { id: 'halfway_houses.street', region: 'undercroft', name: 'the last street of the Halfway Houses', tier: 5 },
+  {
+    id: 'halfway_houses.camp',
+    region: 'undercroft',
+    name: 'the camp at the Halfway Houses',
+    tier: 5,
+  },
+  {
+    id: 'halfway_houses.stall',
+    region: 'undercroft',
+    name: 'the stall at the Halfway Houses',
+    tier: 5,
+  },
+  {
+    id: 'halfway_houses.street',
+    region: 'undercroft',
+    name: 'the last street of the Halfway Houses',
+    tier: 5,
+  },
   { id: 'underlake.shelf', region: 'undercroft', name: 'the shelf by the Underlake', tier: 5 },
   { id: 'old_diggings.seam', region: 'undercroft', name: 'the seam in the Old Diggings', tier: 5 },
 ];

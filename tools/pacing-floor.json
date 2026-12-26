@@ -32,7 +32,7 @@
     "enforceBudget": false
   },
   "undercroft": {
-    "minutes": 290,
+    "minutes": 630,
     "enforceBudget": false
   }
 }

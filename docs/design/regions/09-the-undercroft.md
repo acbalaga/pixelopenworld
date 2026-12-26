@@ -159,6 +159,24 @@ What differs from the plan above, and what the plan left open:
 - **Wren asks the quest line,** in Hearthford, from the first lamps to the last street. Its rest comes with part B, and so do the three requests.
 - **Creatures** are met at the par of their own tier (`reports/fight-sim-undercroft.md`).
 
+## As built, part B (depths 6 to 10)
+
+What differs from the plan above, and what the plan left open:
+
+- **Iron is counted by the piece:** two for a breastplate, one for a helm, greaves, a shield or a weapon. A sword alone can be walked against. Three or more can't, and that much is carried clean over a drop.
+- **The Listening Dark** draws its walls by sound alone, in rings. A half-tilted stick is a soft step, a full one is heard further off, and a run or glass underfoot further still. Holding still is silent. A chime is louder than any step.
+- **The Weighing Rooms** count everybody as four, plus their iron, plus the stones they carry. Stones stay in the room they came from. There are always enough on your side of a beam to cross it, however they were left.
+- **The Long Straight** is one stretch of three doors to learn on, and one of five, right five times running. Eight things can be odd about a door, and it's never the same thing twice in a row. Once done, a stretch stays open.
+- **The Bottom** opens for good once its five lamps have all burned together. After that they can be put out, first lamp first, for whoever would rather not wake it.
+- **The Lodestone** draws iron harder than cloth for five seconds at a time. Any of four chains lets a wall have it instead.
+- **The Weigher** hits for 13% of its blow for each of your weight: about half in cloth, and more than all of it in full plate with stones.
+- **The Sleeper** takes a fifth of a blow in the dark, and all of it near a lamp. Each lamp that burns wakes another part of it, and its breath puts out the one nearest you. In the simulator it takes about a third longer than the Regent.
+- **The lifts go all the way down,** each mended from below as before.
+- **Pieces:** North, the Listener's Bell, the Honest Pan and Yesterday's Coat are found at the end of depths 6 to 9. The Sleeper's Tune is learned at the end of the tenth, and needs a flute like any song.
+- **Three requests** are asked in Hearthford by the smith, the shopkeeper and the innkeeper, once a lift comes up by the square.
+- **Settings** has two switches: sound rings that last longer, and a hint of what has changed on a door.
+- **The save format did not change.**
+
 ## Design queries
 
 1. Should it grow harder as you go down, from tier 3 to past tier 8 (proposed), or be all tier 8 and only for the end?

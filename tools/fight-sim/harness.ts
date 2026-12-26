@@ -5,6 +5,7 @@ import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { spawnBoss } from '../../src/sim/systems/boss';
 import { query } from '../../src/sim/kernel/entities';
+import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { applyStep } from '../../src/sim/systems/spawner';
 import { techniqueCost } from '../../src/sim/combat/magic';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
@@ -199,6 +200,10 @@ export interface ScriptOptions {
   tactics?: readonly TacticRule[];
   /** The first button too (POW-M9-19): the weapon's signature move goes whenever it can. */
   signature?: boolean;
+  /** Fixtures that stand on through the fight, some tiles off its middle: a boss's own lamps, kept alight. */
+  lit?: readonly { kind: string; x: number; y: number }[];
+  /** The longest it may last, seconds (default `MAX_SECONDS`). */
+  seconds?: number;
 }
 
 /** A script's outcome: how far it got, and the cost. `ttk` is the seconds of the whole script. */
@@ -224,7 +229,9 @@ export function runScript(o: ScriptOptions): ScriptResult {
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y, 'Sim_1');
   let xp = 0;
+  const lamps = (o.lit ?? []).map((l) => spawnFixture(s, l.kind, 30 + l.x, 30 + l.y));
   const tick = (...cmds: Command[]): void => {
+    for (const id of lamps) s.entities.comps.fixture[id]!.open = true;
     stepWorld(s, me, { commands: cmds, worldTick: s.tick + 1 });
     for (const e of s.events.list) if (e.type === 'skillXp' && e.id === me) xp += e.amount;
   };
@@ -324,7 +331,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
   let ttk: number | null = null;
   let died = false;
   let eaten = 0;
-  const max = MAX_SECONDS * TPS;
+  const max = (o.seconds ?? MAX_SECONDS) * TPS;
   const hostile = (): number[] =>
     query(s.entities, 'fighter', 'combatant', 'pos', 'ai').filter(
       (id) =>
