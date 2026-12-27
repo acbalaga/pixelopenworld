@@ -110,8 +110,19 @@ export const MAIN_HANDS = [
 export type MainHand = (typeof MAIN_HANDS)[number];
 /** What a new look may start with. */
 const START_HANDS: readonly MainHand[] = ['none', 'sword', 'staff'];
-export const OFF_HANDS = ['none', 'shield'] as const;
+export const OFF_HANDS = [
+  'none',
+  'shield',
+  // POW-M9-22. The support pieces.
+  'orb',
+  'tome',
+  'sideblade',
+  'quiver',
+  'bracer',
+] as const;
 export type OffHand = (typeof OFF_HANDS)[number];
+/** What a new look may start with, and all a Traveler's may: their looks stay as they were. */
+const START_OFFS: readonly OffHand[] = ['none', 'shield'];
 
 /** One character's look. */
 export interface DollSpec {
@@ -276,7 +287,7 @@ export function randomDoll(rand: () => number): DollSpec {
     bottomColor: pickOf(rand, Object.keys(CLOTH_COLORS) as ClothColor[]),
     // A new look starts with something a fresh character could hold. The rest come from gear.
     mainHand: pickOf(rand, START_HANDS),
-    offHand: pickOf(rand, OFF_HANDS),
+    offHand: pickOf(rand, START_OFFS),
     ...randomFace(rand),
   };
 }

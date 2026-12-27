@@ -339,6 +339,9 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.wand_oak', max: 2 },
       { item: 'item.staff_oak', max: 2 },
       { item: 'item.spell_rod_copper', max: 2 },
+      // Something for the other hand: a piece for each way to fight (POW-M9-22).
+      { item: 'item.orb_spark', max: 2 },
+      { item: 'item.quiver_strap', max: 2 },
       { item: 'item.lantern_oil', max: 10 },
       { item: 'item.scroll_sword_iron', max: 1 },
       // Iron ore (POW-M4-23D): buying is possible and costs more than mining one, see the price rule test.
@@ -365,6 +368,8 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.sword_bronze', max: 3 },
       { item: 'item.spear_hunter', max: 3 },
       { item: 'item.shield_buckler', max: 3 },
+      { item: 'item.sideblade_copper', max: 2 },
+      { item: 'item.bracer_copper', max: 2 },
       { item: 'item.pick_copper', max: 3 },
       { item: 'item.axe_copper', max: 3 },
       { item: 'item.sickle_copper', max: 3 },
@@ -388,6 +393,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.coif_mail', max: 3 },
       { item: 'item.belt_leather', max: 3 },
       { item: 'item.amulet_bone', max: 3 },
+      { item: 'item.tome_linen', max: 2 },
       { item: 'item.thread_spool', max: 10 },
       { item: 'item.flute_reed', max: 3 },
       { item: 'item.mulberry_leaf', max: 30 },

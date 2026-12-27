@@ -7,6 +7,7 @@ import { FURNITURE_ITEMS } from '../../src/content/items/furniture';
 import { DISH_ITEMS } from '../../src/content/items/dishes';
 import { TIER34_ITEMS } from '../../src/content/items/tier34';
 import { TIER78_ITEMS } from '../../src/content/items/tier78';
+import { OFF_HAND_ITEMS } from '../../src/content/items/offHand';
 import { MAGIC_WEAPONS } from '../../src/content/items/magicGear';
 import { TIER56_ITEMS } from '../../src/content/items/tier56';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
@@ -82,7 +83,7 @@ describe('gear stats', () => {
   });
   it('quality, broken and affixes combine in one order: base, quality, broken, then affixes', () => {
     const st: ItemStack = { ...newStack(sword.id, 1), q: 3, dur: 0, affixes: ['affix.power_1'] };
-    const scaled = Math.floor((14 * B.qualityPct[3]! * B.brokenPct) / 10_000);
+    const scaled = Math.floor((sword.equip!.power! * B.qualityPct[3]! * B.brokenPct) / 10_000);
     expect(gearStats(sword, st).power).toBe(scaled + 2);
   });
   it('applyMods does flat then percent, rounding down', () => {
@@ -323,6 +324,7 @@ describe('item set', () => {
         ...TIER56_ITEMS,
         ...TIER78_ITEMS,
         ...MAGIC_WEAPONS,
+        ...OFF_HAND_ITEMS,
       ].map((i) => i.id),
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));

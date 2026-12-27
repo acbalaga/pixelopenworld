@@ -34,8 +34,15 @@ export const DEVIATIONS: Readonly<Record<string, string>> = {
     'A bow shoots the Talon on every dive and is never under it (about 45 s against a 60 to 90 s band), as with Greymaw. Fighting from a distance is what the family is for.',
   'polearms|creature.mother_gloom':
     'The spear outreaches a chaser this low to the ground: about 58 s, a second under the band. Raising her Health to lift it pushes the maul and Stone over. A gap between builds, accepted as the others are.',
-  'heavy|creature.canopy_talon':
-    "The maul swings late at a diving flyer: about 91 s, a quarter second past the give on a 60 to 90 s band. Lowering the Talon's Health to bring it in drops the spear under. A gap between builds, accepted as the others are.",
+  // The heavier swords and mauls of POW-M9-22.
+  'blades|creature.old_bramblehide':
+    'A clean run ends in about 56 s against a 60 to 90 s band, a rough one in about 88 s. The median sits just under and the spread fills the band, level with the wraps and the earth mage.',
+  'heavy|creature.old_bramblehide':
+    'A clean run ends in about 58 s against a 60 to 90 s band, a rough one in about 97 s, level with the sword and the wraps. The maul took over 80 s before it hit harder.',
+  'heavy|creature.moss_deer':
+    'A deer falls to two blows of a maul: about 2.9 s against a 4 to 8 s band. The same maul is level with the other weapons against everything that fights back.',
+  'heavy|creature.veiled_stag':
+    'About 175 s against a 180 to 300 s band, level with the wraps. One won fight in ten runs past 220 s.',
   'polearms|creature.veiled_stag':
     'Open: at par the spear build loses the Veiled Stag in most seeds. The fight runs past three minutes on six bread, and the charge outranges the poke. Raised as a design query in POW-M8-03B. The stag can also be calmed without a fight.',
   ...saltreachDeviations(),
@@ -62,7 +69,11 @@ function mageDeviations(): Record<string, string> {
       ['hollowhorn', 'old_bramblehide', 'greymaw', 'mother_gloom', 'canopy_talon'],
       far,
     ),
-    ...on('tide', ['old_bramblehide', 'greymaw', 'mother_gloom'], far),
+    ...on(
+      'tide',
+      ['hollowhorn', 'old_bramblehide', 'greymaw', 'mother_gloom', 'canopy_talon'],
+      far,
+    ),
     ...on('ember', ['burrow_mole', 'rootling', 'coral_crawler'], under),
     ...on('tide', ['burrow_mole', 'coral_crawler'], under),
     // Ember won one run in twenty while bolts were free (POW-M9-19), and lands as much without that.
@@ -72,6 +83,10 @@ function mageDeviations(): Record<string, string> {
     [
       'ember|creature.thornling_scout',
       'A staff opens on it before it closes, and it is the frailest of its kind: about 3.2 s against a 4 to 8 s band.',
+    ],
+    [
+      'tide|creature.thornling_scout',
+      'Splash and a bolt open on it before it closes, and it is the frailest of its kind: about 3.0 s against a 4 to 8 s band, as with a staff.',
     ],
     [
       'ember|creature.reef_shark',
@@ -95,8 +110,6 @@ function mageDeviations(): Record<string, string> {
  */
 function saltreachDeviations(): Record<string, string> {
   const out: Record<string, string> = {};
-  out['heavy|creature.coilback'] =
-    'The maul swings late at a fast serpent: about 43 s against a 20 to 40 s band.';
   out['polearms|creature.reef_shark'] =
     'The spear outreaches a circling skirmisher that closes to bite: about 17.6 s against a 20 to 40 s band.';
   out['archery|creature.reef_shark'] =

@@ -156,6 +156,15 @@ Scope: a check of all 84 techniques for an icon, a pose and a drawing in the wor
 Acceptance: `tests/unit/skillDrawings.test.ts` uses every active technique and fails if one shows nothing. `tests/unit/techniqueIcons.test.ts` fails on a missing, shared or badge-only icon. Reduced motion shows each drawing standing still. The drawings load after the game has started.
 Follow-ups: a look at them on a phone, for size and frame rate in a crowded fight.
 
+### POW-M9-22 Something for the other hand, and every playstyle in balance
+
+Size: L Depends: M9-18, M9-19 Status: DONE
+
+Goal: owner playtest, 2026-12-26: "Good offhand support items for magic users and also physical users aside from just a shield, add those" and "Balance all jobs too". The game has no jobs, so this reads as every weapon line and every school of magic.
+Scope: five kinds of support piece at tiers 1 to 8, 40 in all: the orb (spells hit harder), the tome (more Focus, faster), the side blade (critical hits, a cheaper dodge), the quiver (arrows hit harder and some are not spent) and the bracer (stagger and Health). Drawn on the avatar and as icons, crafted at the anvil, the loom and the tinker bench, and the early ones sold in shops. Slow or fragile playstyles are brought up: sword and maul at tiers 1 and 2 and up the curve, five water and wind spells, and caster cloth now adds Health. The fight simulator's Heavy Arms build had trained a skill that does not exist, so its earlier losses were a fault of the test. Save schema 71 teaches old saves the five first recipes and refits their pools.
+Acceptance: `tests/sim/offHand.test.ts` checks what each kind does and what it does not, that swapping gear never heals, and that every simulated build trains a real skill. `npm run fight-sim -- --playstyles` writes `reports/fight-sim-playstyles.md`: every playstyle against every boss, with an empty off hand and with its own piece. All five balance checks pass.
+Follow-ups: how each piece feels on a phone. The simulator trains one skill, trades blows and uses nothing the room offers.
+
 ### POW-M9-23 Recipes sold across the world, a station makes what its land can, and each bench has a use
 
 Size: L Depends: M9-10 Status: DONE

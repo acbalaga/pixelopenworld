@@ -1,5 +1,9 @@
 import { COMBAT } from '../../src/content/balance/combat';
 import { ATTACKS, WEAPONS } from '../../src/content/combat/attacks';
+import { ITEMS } from '../../src/content/items';
+import { AFFIXES } from '../../src/content/items/affixes';
+import { RECIPES } from '../../src/content/items/recipes';
+import type { EquipSlot } from '../../src/content/items/types';
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
@@ -9,7 +13,7 @@ import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { applyStep } from '../../src/sim/systems/spawner';
 import { techniqueCost } from '../../src/sim/combat/magic';
 import { assign, learnTechnique } from '../../src/sim/combat/techniques';
-import { equip, give, mealWait } from '../../src/sim/items';
+import { equip, give, mealWait, recomputeGear } from '../../src/sim/items';
 import { giveAmmo } from '../../src/sim/quiver';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { Direction } from '../../src/sim/kernel/fixed';
@@ -198,6 +202,8 @@ export interface ScriptOptions {
    * of the scripted policy, as a player with Assist on and no hand on the controls.
    */
   tactics?: readonly TacticRule[];
+  /** The best runes up to the tier on every piece worn, one of a kind (POW-M9-22): see `runesFor`. */
+  runed?: boolean;
   /** The first button too (POW-M9-19): the weapon's signature move goes whenever it can. */
   signature?: boolean;
   /** Fixtures that stand on through the fight, some tiles off its middle: a boss's own lamps, kept alight. */
@@ -212,6 +218,27 @@ export interface ScriptResult extends FightResult {
   won: number;
   /** Seconds each took, in order. */
   seconds: number[];
+}
+
+/** What a build looks for in runes, best first. */
+const WANTED = {
+  magic: { main: ['spellPct', 'power', 'focMax'], worn: ['defense', 'focMax', 'hpMax'] },
+  weapon: { main: ['power', 'critPct'], worn: ['defense', 'staMax', 'hpMax'] },
+} as const;
+
+/**
+ * The runes a build puts on a piece, one of a kind: for each stat it wants, the highest tier the
+ * rune stone can make for the slot, up to the gear's tier. Read from the recipes, so new runes
+ * count as soon as they exist.
+ */
+export function runesFor(slot: EquipSlot, build: Build, tier: number): string[] {
+  const made = Object.values(RECIPES).flatMap((r) => (r.enchant ? [AFFIXES[r.enchant]!] : []));
+  const fits = made.filter((a) => a.slots.includes(slot) && a.tier <= tier);
+  return WANTED[build.kind][slot === 'main' ? 'main' : 'worn'].flatMap((stat) => {
+    const of = fits.filter((a) => a.mods.some((m) => m.stat === stat));
+    of.sort((a, b) => b.tier - a.tier);
+    return of[0] ? [of[0].id] : [];
+  });
 }
 
 /**
@@ -249,7 +276,15 @@ export function runScript(o: ScriptOptions): ScriptResult {
       inv.slots.findIndex((x) => x?.item === piece),
     );
   }
-  if (o.armor) {
+  if (o.runed) {
+    const worn = s.entities.comps.inventory[me]!.equipment;
+    for (const stack of Object.values(worn)) {
+      const def = stack && ITEMS[stack.item];
+      if (def) stack.affixes = runesFor(def.equip!.slot, build, tier).slice(0, def.affixSlots ?? 0);
+    }
+    recomputeGear(s, me);
+  }
+  if (o.armor || o.runed) {
     recomputePools(s, me);
     const p = s.entities.comps.pools[me]!;
     p.hp = p.hpMax;

@@ -9,6 +9,7 @@
  *   --out PATH    where to write the report (default reports/fight-sim.md)
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
+ *   --playstyles  every weapon and school against every boss, off hand empty and full (POW-M9-22)
  *   --undercroft  the Undercroft's roster, each at the par of its own tier (POW-M9-09)
  *   --tier78      the tier 7 and 8 builds against Frostspine's roster (POW-M9-10B)
  *   --tier56      the tier 5 and 6 builds against Ironvale's roster (POW-M9-10A)
@@ -39,6 +40,7 @@ import {
   UNDERCROFT_PAR,
 } from './targets';
 import { runPatrol } from './patrol';
+import { runPlaystyles } from './playstyles';
 import { runTactics } from './tactics';
 import { runTier34 } from './tier34';
 import { runTier56 } from './tier56';
@@ -97,6 +99,14 @@ if (process.argv.includes('--undercroft')) {
   runUndercroft(
     Number(arg('--seeds') ?? 10),
     arg('--out') ?? 'reports/fight-sim-undercroft.md',
+    !process.argv.includes('--no-write'),
+  );
+  process.exit(0);
+}
+if (process.argv.includes('--playstyles')) {
+  runPlaystyles(
+    Number(arg('--seeds') ?? 10),
+    arg('--out') ?? 'reports/fight-sim-playstyles.md',
     !process.argv.includes('--no-write'),
   );
   process.exit(0);

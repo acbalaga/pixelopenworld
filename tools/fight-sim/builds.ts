@@ -6,6 +6,8 @@
  * and 15), wearing the best gear of that tier the content has. A family that has no tier 2 weapon
  * yet wears its tier 1 one at both ranks.
  */
+import type { OffHandKind } from '../../src/content/balance/offHand';
+
 /** The gear tiers a build can be dressed at. Tiers 3 and 4 are run by `--tier34`
  * (POW-M8-09A), 5 and 6 by `--tier56` (POW-M9-10A), 7 and 8 by
  * `--tier78` (POW-M9-10B). */
@@ -79,7 +81,7 @@ export const BUILDS: readonly Build[] = [
   {
     id: 'heavy',
     label: 'Heavy Arms (maul)',
-    skill: 'skill.heavy',
+    skill: 'skill.heavy_arms',
     kind: 'weapon',
     weapon: {
       1: 'item.maul_oak',
@@ -246,4 +248,70 @@ export const ARMOR: Record<SimTier, string[]> = {
   // POW-M9-10B: tiers 7 and 8.
   7: ['item.helm_star_iron', 'item.cuirass_star_iron', 'item.greaves_star_iron'],
   8: ['item.helm_skysteel', 'item.cuirass_skysteel', 'item.greaves_skysteel'],
+};
+
+const weaponOf = (id: string): NonNullable<Build['weapon']> =>
+  BUILDS.find((b) => b.id === id)!.weapon!;
+const caster = (
+  id: string,
+  label: string,
+  weapon: string,
+  low: string[],
+  mid: string[],
+  high: string[],
+): Build => ({
+  id,
+  label,
+  skill: `skill.${id}`,
+  kind: 'magic',
+  weapon: weaponOf(weapon),
+  armor: CLOTH,
+  potion: BUILDS.find((b) => b.id === 'ember')!.potion!,
+  spells: { 1: low, 2: mid, 4: high, 5: high, 6: high, 7: high, 8: high },
+});
+
+/**
+ * The three schools the other reports leave out: they are for moving, cursing and healing, and are
+ * held to no time band. `--playstyles` measures them beside the rest (POW-M9-22).
+ */
+export const MORE_BUILDS: readonly Build[] = [
+  caster(
+    'gale',
+    'Gale (wind)',
+    'tide',
+    ['technique.gale_gust'],
+    ['technique.gale_gust'],
+    ['technique.gale_cyclone', 'technique.gale_gust'],
+  ),
+  caster(
+    'hexing',
+    'Hexing (curses)',
+    'ember',
+    ['technique.hexing_hex'],
+    ['technique.hexing_drain', 'technique.hexing_hex'],
+    ['technique.hexing_echo', 'technique.hexing_drain', 'technique.hexing_hex'],
+  ),
+  caster(
+    'mending',
+    'Mending (healing)',
+    'stone',
+    ['technique.mending_mend'],
+    ['technique.mending_mend', 'technique.mending_ward'],
+    ['technique.mending_mend', 'technique.mending_ward'],
+  ),
+];
+
+/** The off-hand piece each build is measured with (POW-M9-22). */
+export const OFF_HAND_FOR: Readonly<Record<string, OffHandKind>> = {
+  blades: 'sideblade',
+  polearms: 'sideblade',
+  heavy: 'bracer',
+  archery: 'quiver',
+  unarmed: 'bracer',
+  ember: 'orb',
+  tide: 'tome',
+  stone: 'tome',
+  gale: 'orb',
+  hexing: 'orb',
+  mending: 'tome',
 };
