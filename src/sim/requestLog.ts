@@ -1,7 +1,7 @@
 import { findCreature, findNpc, findRequest, threadList } from '../content/registry';
 import { RECIPES } from '../content/items/recipes';
 import { DUNGEON_NAMES } from '../content/chat/names';
-import { creatureName, indexed } from '../content/regionIndex';
+import { INDEX_REGIONS, creatureName, indexed } from '../content/regionIndex';
 import { SLED_RUNS } from '../content/world/sledRuns';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
 import { TRIALS, trialCount } from '../content/skills';
@@ -65,6 +65,8 @@ export interface PostedView {
 }
 
 const itemName = (id: string): string => ITEM_STRINGS[`${id}.name`] ?? id;
+
+const landName = (id: string): string => INDEX_REGIONS.find((r) => r.id === id)?.name ?? '';
 
 const boardName = (id: string): string => T[`${id}.name`] ?? (T['request.board.title'] as string);
 
@@ -151,7 +153,9 @@ function baseText(o: RequestObjective): string {
       return o.count === 1 ? say('perform', { what }) : say('perform.n', { what, n: o.count });
     }
     case 'explore':
-      return say('explore', { n: o.blocks });
+      return o.land
+        ? say('explore.land', { n: o.blocks, land: landName(o.land) })
+        : say('explore', { n: o.blocks });
     case 'duel':
       return say(o.count === 1 ? 'duel.one' : 'duel', { n: o.count });
     case 'sledRun': {

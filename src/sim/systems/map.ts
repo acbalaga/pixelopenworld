@@ -20,6 +20,7 @@ import type { SimState } from '../state';
 import {
   blockOf,
   countRevealed,
+  countRevealedIn,
   revealDisc,
   revealRadius,
   revealRect,
@@ -125,6 +126,16 @@ export function mapSystem(state: SimState): void {
     if (fresh > 0) emit(state.events, { type: 'revealed', who, blocks: fresh });
     senseRooms(state, who, region, tx, ty, exists);
   }
+}
+
+/**
+ * How many blocks of a region can be walked to and are not on the map yet, or null while another
+ * region is being played: only the one underfoot has its ground at hand.
+ */
+export function groundLeft(state: SimState, region: string): number | null {
+  const land = state.stream?.land;
+  if (!land || currentRegion(state) !== region) return null;
+  return countRevealed(land) - countRevealedIn(state.map.fog[region] ?? {}, land);
 }
 
 /** Every block uncovered, in every region. */

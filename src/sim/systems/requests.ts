@@ -11,9 +11,10 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import { earnCoin } from '../ledger';
 import { addRenown } from '../renown';
-import type { Journal, RequestRecord, SimState } from '../state';
+import type { Journal, RequestRecord, SimState, TrialProgress } from '../state';
 import { dayIndex } from '../time';
 import { friendRequest } from '../friendship';
+import { groundLeft } from './map';
 import { advanceTracked, carryTracked, deliverTracked, reachTracked, type Tracked } from './trials';
 
 /**
@@ -147,8 +148,23 @@ function trackersOf(state: SimState, who: EntityId, rid: string, rec: RequestRec
   return out;
 }
 
-/** Flag steps are met as soon as the flag is set, which can be the moment the step begins. */
-function settle(state: SimState, who: EntityId): void {
+/**
+ * Counts what is uncovered already toward a map of one land, once less of it is left to find than
+ * the step asks for (POW-M9-25). Whether that is enough.
+ */
+function drawnAlready(state: SimState, o: RequestObjective, p: TrialProgress): boolean {
+  if (o.kind !== 'explore' || o.land === undefined) return false;
+  const left = groundLeft(state, o.land);
+  if (left === null) return false;
+  p.n = Math.max(p.n, o.blocks - left);
+  return p.n >= o.blocks;
+}
+
+/**
+ * Flag steps are met as soon as the flag is set, which can be the moment the step begins. With
+ * `look`, so is a step for the map of a land that has been walked already.
+ */
+function settle(state: SimState, who: EntityId, look = true): void {
   const j = getComp(state.entities, who, 'journal');
   if (!j) return;
   for (const [rid, rec] of Object.entries(j.requests)) {
@@ -158,8 +174,10 @@ function settle(state: SimState, who: EntityId): void {
       for (;;) {
         const pr = rec.prog[sol.id];
         const o = pr && sol.steps[pr.step];
-        if (rec.state !== 'active' || !pr || !o || o.kind !== 'flag' || !j.flags.includes(o.flag))
-          break;
+        if (rec.state !== 'active' || !pr || !o) break;
+        const met =
+          o.kind === 'flag' ? j.flags.includes(o.flag) : look && drawnAlready(state, o, pr.p);
+        if (!met) break;
         completeStep(state, who, rid, sol.id, pr.step);
       }
     }
@@ -227,7 +245,8 @@ export function requestsSystem(state: SimState): void {
       reachTracked(state, who, events, trackersOf(state, who, rid, rec));
       carryTracked(state, who, trackersOf(state, who, rid, rec));
     }
-    settle(state, who);
+    // The map is read once a second: it is long, and ground newly walked has counted above.
+    settle(state, who, state.tick % RB.mapLookTicks === 0);
     progressOf(state, who);
   }
 }

@@ -113,6 +113,7 @@ const TABLE: Record<string, string> = {
   'request.step.sell': 'Sell {n} things you made',
   'request.step.carry': 'Take the {what} to {place}',
   'request.step.explore': 'Uncover {n} new blocks of the map',
+  'request.step.explore.land': 'Uncover {n} new blocks of the map, or all of {land}',
   'request.step.lead': 'Win {n} fights with a party at your side',
   'request.step.lead.one': 'Win a fight with a party at your side',
   'request.step.tame': 'Tame {n} creatures, each won over a different way',

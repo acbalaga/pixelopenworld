@@ -269,6 +269,20 @@ describe('where a request goes next', () => {
     expect(at().placeId).toBe('npc.scholar');
   });
 
+  it('for the last of a land, points to what is left and not to the place the asker named', () => {
+    const { s, me } = game('whisperwood');
+    const ctx = CTX['whisperwood']!;
+    const at = () => first(requestGoal(s, me, 'request.ww_chart_sinks', rec(), ctx)) as Goal;
+    expect(at().placeId).toBe('sinks');
+    // Everything but one block.
+    const fog = { ...ctx.reachable!.fog };
+    const key = Object.keys(fog).find((k) => fog[k] === 'ffffffffffffffff')!;
+    fog[key] = '7fffffffffffffff';
+    s.map.fog['whisperwood'] = fog;
+    expect(at().placeId).toBe('new');
+    expect(`${Math.floor(at().x / 32)},${Math.floor(at().y / 32)}`).toBe(key);
+  });
+
   it('names the region when it is on another map', () => {
     expect(goal('request.rats_cellar', rec(), 'whisperwood')).toBe('Dawnmeadow');
     expect(goal('request.silk_salt')).toBe('Saltreach');
