@@ -177,3 +177,12 @@ Fights: in the simulator, at par in tiers 4 to 8, the best runes, a meal and a b
 Kept: what is made, what it costs, its quality and its step. Every recipe a save already knows, and the Paths and Chronicle that count them. A repeated manual still pays XP. The save's shape. A piece with two runes of one line keeps both, and a meal already eaten runs out as it was.
 Acceptance: `tests/unit/benchReach.test.ts`: every recipe has a station that makes it, in the land the list names; the Crown makes all of them; a recipe past the bench is refused and nothing is spent; nothing to gather stands in a town's wall in any land. `tests/unit/recipeSellers.test.ts`: every recipe is known, taught or sold, by a person who can be met in the land of its tier or an earlier one, and what a Trial or a request asks for by its giver's land; the coin is taken once; a mix not learned spends nothing. `tests/unit/runeChain.test.ts`: a rune's place, refusal and replacement; what each piece of gear gives, never worth more than it; a bake beside a meal.
 Follow-ups: single gathering spots stand inside a rock, a tree or a column in Dawnmeadow (23, 141), the Glass Desert (328, 178; 205, 215; 293, 186) and the Sunken Mire (151, 48; 242, 54).
+
+### POW-M9-24 Reedmouth's jetty is open, and everyone can be walked to
+
+Size: S Depends: M4-08 Status: DONE
+
+Goal: owner playtest, 2026-12-27, on the bank above Nessa: "A bug, how am I suppose to get to him?"
+Scope: a fence stood across all three tiles of the mouth of Reedmouth's jetty. It is gone, and Dawnmeadow is baked again. Behind it by day were Nessa, a fishing spot and the Waystone. The drying racks below the first hut stay, and nothing new is solid, so no saved character can be standing in it.
+Acceptance: `tests/sim/onFoot.test.ts`: in every region, a plain walk from where the region is come into reaches every named person, wherever the map or the hour puts them, and every Waystone. What is apart on purpose is on a list with its reason, which holds only the Crown's palace steps and high stone. A thing on the list that can be walked to fails too. Reedmouth's jetty is open over its whole width.
+Follow-ups: in Dawnmeadow a strip of land between the cliff and the river (256 to 271, 32 to 85) can't be walked to, and holds a berry bush, a herb patch and an oak (262, 44; 264, 45; 261, 46). A Frostspine ice hole (44, 248) is in a cliff. The wall check in `tests/unit/benchReach.test.ts` reads the tile after the one it means (`TILESET[v]` for `TILESET[v - 1]`); read rightly it finds nothing either.
