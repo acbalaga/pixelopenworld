@@ -26,6 +26,8 @@ import { scaledTiming } from '../../sim/combat/timing';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { MAP_BALANCE, MAX_REVEAL_BLOCKS } from '../../content/balance/map';
 import { MOVEMENT } from '../../content/balance/movement';
+import { FRIENDSHIP } from '../../content/balance/people';
+import { QUAY } from '../../content/balance/quay';
 import { SHOP_BALANCE } from '../../content/balance/shop';
 import { ATTACKS } from '../../content/combat/attacks';
 import { NODES, RECIPES } from '../../content/items/recipes';
@@ -33,7 +35,9 @@ import { ITEMS } from '../../content/items';
 import { FIXTURES } from '../../content/world/fixtures';
 import { SKILLS } from '../../content/skills';
 import { MANUALS } from '../../content/items/manuals';
+import { QUAY_STALL_DATA } from '../../content/quay/stalls';
 import { STATUS_BALANCE } from '../../content/balance/status';
+import { buyPrice, lowestBuy } from '../../sim/economy';
 import { xpToNext } from '../../sim/skills';
 import { LESSON_COIN_MIN } from '../../sim/trainers';
 import type { XpSource } from '../../content/skills/types';
@@ -346,3 +350,37 @@ export const HARVEST_BOUND = {
     ),
   ),
 };
+
+/** The lands where coin buys an item: every shop's shelf, and the quay stalls' tables. */
+const landsSelling = derived((): ReadonlyMap<string, ReadonlySet<string>> => {
+  const out = new Map<string, Set<string>>();
+  const add = (item: string, region: string): void => {
+    const lands = out.get(item);
+    if (lands) lands.add(region);
+    else out.set(item, new Set([region]));
+  };
+  for (const s of Object.values(shopTable())) for (const i of s.stock) add(i.item, s.region);
+  for (const s of QUAY_STALL_DATA) for (const i of s.pool) add(i, QUAY.region);
+  return out;
+});
+
+/**
+ * The least and the most coin one of an item can have cost (rule PURCHASE_MISMATCH). Each land has
+ * its own prices, so the range covers every land that sells it. The most is the opening price. The
+ * least is a full haggle with the Haggler Path, from a shopkeeper who is a friend.
+ */
+export function purchaseRange(item: string): [least: number, most: number] {
+  const lands = [...(landsSelling().get(item) ?? ['dawnmeadow'])];
+  const friend = 100 - FRIENDSHIP.discountPct;
+  return [
+    Math.min(...lands.map((r) => Math.max(1, Math.ceil((lowestBuy(item, 0, r) * friend) / 100)))),
+    Math.max(...lands.map((r) => buyPrice(item, 0, r))),
+  ];
+}
+
+/**
+ * The most a recipe bought from a person can have cost: the dearest in the table. Not the recipe's
+ * own price, so a retune of one never flags a save that paid the old one. If the top of the table is
+ * ever lowered, keep the old top here.
+ */
+export const RECIPE_COIN_MAX = Math.max(...SHOP_BALANCE.recipePrice.byTier);
