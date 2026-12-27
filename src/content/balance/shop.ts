@@ -45,10 +45,15 @@ export const SHOP_BALANCE = {
   buybackSlots: 10,
   /**
    * The value of Pell's pattern books (POW-M6-30). Buying costs `buyPct` of it, so 120 and 90 coin.
-   * Reading one is a coin sink (the shop ledger's `recipe` sink), and the recipes it teaches can
-   * still be found by experiment.
+   * Reading one is a coin sink (the shop ledger's `recipe` sink).
    */
   patternBookValue: { carpenter: 80, weaver: 60 },
+  /**
+   * A recipe's price in coin, for tiers 1 to 8 (POW-M9-23). Gear and runes cost it all; food, drink,
+   * furniture and materials this share of it. An hour's fighting earns about 800 coin, so a tier 1
+   * sword's is two minutes of it, and a full set of the last tier's a few hours.
+   */
+  recipePrice: { byTier: [30, 60, 100, 150, 220, 300, 400, 520], plainPct: 50 },
   /** Repair costs `value * (1 - dur / max) * repairPct / 100`, at least 1 coin. */
   repairPct: 60,
 } as const;

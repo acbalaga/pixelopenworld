@@ -1879,6 +1879,21 @@ const BASE_ICONS: readonly SpriteDef[] = [
       im.set(x, y, VIOLET[3]);
     im.rect(2, 9, 9, 9, VIOLET[1]);
   }),
+  icon('bright_dust', (im) => {
+    im.rect(2, 9, 9, 9, VIOLET[2]);
+    im.rect(4, 8, 7, 8, VIOLET[3]);
+    for (const [x, y] of [
+      [5, 2],
+      [5, 6],
+      [3, 4],
+      [7, 4],
+    ] as const)
+      im.set(x, y, VIOLET[3]);
+    im.rect(4, 4, 6, 4, CREAM[3]);
+    im.rect(5, 3, 5, 5, CREAM[3]);
+    im.set(9, 7, CREAM[3]);
+    im.set(2, 6, CREAM[3]);
+  }),
   icon('scrap', (im) => {
     im.rect(2, 5, 6, 9, METAL[1]);
     im.rect(5, 3, 9, 6, METAL[2]);

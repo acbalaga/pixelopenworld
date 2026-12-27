@@ -11,6 +11,7 @@ import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { placeOf } from '../../sim/people';
 import type { SimState } from '../../sim/state';
 import { currentWeather, dayPhase } from '../../sim/time';
+import { soldBy } from '../../sim/recipeShop';
 import { taughtBy } from '../../sim/trainers';
 
 /**
@@ -145,6 +146,20 @@ export function personSheetView(state: SimState, who: EntityId, npc: string): Pe
         list: taught
           .map((t) => fill(L.teachesOne, { skill: SKILLS[t.skill]?.name ?? '', n: t.cap }))
           .join(', '),
+      }),
+    );
+  const sold = [...new Set(soldBy(npc).map((r) => r.craft))];
+  if (sold.length > 0)
+    lines.push(
+      fill(L.recipes.sells, {
+        list: sold
+          .map((c) =>
+            fill(L.recipes.sellsOne, {
+              craft: S.journal.crafts[c] ?? c,
+              n: soldBy(npc).find((r) => r.craft === c)?.tier ?? 1,
+            }),
+          )
+          .join('; '),
       }),
     );
   const nextUp = findFriend(npc)?.unlocks.find((u) => u.at > hearts);

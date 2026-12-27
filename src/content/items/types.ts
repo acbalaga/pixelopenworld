@@ -71,6 +71,8 @@ export interface FoodDef {
   sta: number;
   foc: number;
   fed?: FedDef;
+  /** Baked: its Fed buff runs beside a meal's, weaker and longer (`COOKING.bake`, POW-M9-23). */
+  bake?: true;
   /** Eaten as found, uncooked. Eating it pays Survival XP (eatRaw). */
   raw?: true;
 }
@@ -169,7 +171,11 @@ export function taughtBy(def: { teaches?: string | readonly string[] } | undefin
   return t === undefined ? [] : typeof t === 'string' ? [t] : [...t];
 }
 
-/** How a recipe comes to be known. `start` is known from the first day. */
+/**
+ * How a recipe comes to be known. `start` is known from the first day and `teach` is a cook's to give.
+ * The rest are bought (POW-M9-23, `recipeSellers.ts`): `experiment` ones were found by trying until
+ * then, and a `buy` or `find` one is in a book or scroll as well.
+ */
 export type RecipeLearn = 'start' | 'teach' | 'buy' | 'find' | 'experiment';
 
 /** A recipe: these ingredients, together, at this station, make this. Order never matters. */

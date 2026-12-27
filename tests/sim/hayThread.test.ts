@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NODES, RECIPES } from '../../src/content/items/recipes';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
-import { give, spawnNode } from '../../src/sim/items';
+import { give, learnRecipe, spawnNode } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { Dir } from '../../src/sim/kernel/fixed';
@@ -104,7 +104,7 @@ describe('hay from the meadow', () => {
 });
 
 describe('rabbit wool to thread', () => {
-  it('the recipe is new, makes two thread spools from two rabbit wool, and is learned by experiment', () => {
+  it('the recipe is new, makes two thread spools from two rabbit wool, and is bought', () => {
     const rec = RECIPES['recipe.thread_spool']!;
     expect(rec).toMatchObject({
       craft: 'tailoring',
@@ -123,6 +123,7 @@ describe('rabbit wool to thread', () => {
     r.tick({ type: 'move', dir: null });
     r.run(6);
     give(r.s, r.me, 'item.rabbit_wool', 2, 'start');
+    learnRecipe(r.s, r.me, 'recipe.thread_spool');
     r.events.length = 0;
     r.tick({ type: 'craft', items: ['item.rabbit_wool', 'item.rabbit_wool'] });
     expect(ofType(r.events, 'craftStarted')).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { breakdownItems } from '../../src/sim/breakdown';
 import { describe, expect, it } from 'vitest';
 import { CREATURES, SHOPS } from '../support/content';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
@@ -34,6 +35,8 @@ function raw(): Set<string> {
   for (const a of ANIMALS) out.add(a.good);
   // Aldo's mill turns wheat into flour (`sim/cooking.ts`).
   out.add('item.flour');
+  // Old gear broken down at the tinker bench (POW-M9-23).
+  for (const item of breakdownItems()) if (item.endsWith('_dust')) out.add(item);
   return out;
 }
 

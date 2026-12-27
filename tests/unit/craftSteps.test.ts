@@ -61,7 +61,7 @@ function play(
 describe('every station plays its own step (POW-M9-12)', () => {
   it('no two stations of the world share one, and each has its words', () => {
     // The camp at the Crown's forge has benches of its own (POW-M9-08), which are the same stations.
-    const base = [...new Set(Object.values(STATIONS).filter((s) => !s.home))];
+    const base = [...new Map(Object.values(STATIONS).map((s) => [s.kind, s])).values()];
     expect(new Set(base.map((s) => s.step)).size).toBe(base.length);
     for (const s of base) {
       expect(S.craft.steps[s.step], s.kind).toBeTruthy();

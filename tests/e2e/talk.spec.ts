@@ -147,3 +147,20 @@ test('cook: teaches the recipe', async ({ page }) => {
   await talk.getByRole('button', { name: 'Continue' }).click();
   await expect(talk.locator('.pow-talk-log')).toContainText('pick sunwort at dawn or dusk');
 });
+
+// POW-M9-23: recipes cost coin. The production build, so the purse is empty.
+test('cook: sells recipes, each with what it makes and its price', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await talkTo(page, '43,42', 'KeyW');
+  const talk = page.locator('.pow-talk');
+  await talk.locator('[data-key="recipes"]').click();
+  const offer = talk.locator('[data-key="buy-recipe.herb_tea"]');
+  await expect(offer).toContainText('Herb Tea');
+  await expect(offer).toContainText('15 coin');
+  await expect(offer).toBeDisabled();
+  await expectThumbSized(talk.locator('.pow-talk-actions button'));
+  await shot(page, 'talk-recipes');
+  await talk.locator('[data-key="recipes-back"]').click();
+  await expect(talk.getByRole('button', { name: 'Teach me something.' })).toBeVisible();
+  expect(problems.pageErrors).toEqual([]);
+});

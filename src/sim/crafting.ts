@@ -4,8 +4,10 @@ import { CRAFTING as C } from '../content/balance/crafting';
 import { recordManual } from './automation/rate';
 import { SKILLS_BALANCE } from '../content/balance/skills';
 import { ITEMS } from '../content/items';
-import { AFFIXES, affixKey } from '../content/items/affixes';
+import { RUNES } from '../content/balance/runes';
+import { AFFIXES, affixKey, parseAffix, runeLine, type AffixDef } from '../content/items/affixes';
 import { STATIONS, type StationDef, type StepKind } from '../content/items/stations';
+import { pastBench } from './benchReach';
 import { campMeal } from './cooking';
 import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, stepView, type StepView } from './craftSteps';
 import { RECIPES, expand, recipeFor } from '../content/items/recipes';
@@ -15,10 +17,12 @@ import { emit } from './kernel/events';
 import { int, type Rng } from './kernel/rng';
 import { addItem, countItem, give, removeItem } from './items';
 import { roomFor } from './quiver';
+import { knowsRecipe } from './recipesKnown';
+import { currentRegion } from './region';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
 import { activeMods, modAdd, pathMods } from './mods';
-import type { CraftRun, CraftSession, Inventory, SimState } from './state';
+import type { CraftRun, CraftSession, Inventory, ItemStack, SimState } from './state';
 import { contextTarget } from './systems/interact';
 
 /** Who is acting. Only `manual` can roll Masterwork (M3 rule 9). M7 adds `routine`. */
@@ -39,6 +43,15 @@ export function stationOf(state: SimState, who: EntityId): StationDef | null {
 export function stepOf(recipe: RecipeDef): StepKind | null {
   if (!recipe.enchant && !ITEMS[recipe.result]?.quality) return null;
   return STATIONS[recipe.station]?.step ?? null;
+}
+
+/** The recipe these units make at a station: its own first, then what it does for another. */
+export function recipeAt(station: StationDef, units: readonly string[]): RecipeDef | undefined {
+  for (const kind of station.serves) {
+    const r = recipeFor(kind, units);
+    if (r) return r;
+  }
+  return undefined;
 }
 
 /** The run a session belongs to, and whether this piece is one after the first. */
@@ -184,7 +197,7 @@ export function crafting(state: SimState, who: EntityId): boolean {
  * A recipe starts the manual step (`skipStep` runs it with no input, for bots and tests). `n` makes
  * that many in a run: the step is played for the first, and the rest follow by themselves, each
  * taking its own ingredients as it begins. Returns false, taking nothing, if there is no station,
- * the bag is short or the list is not 1 to 4 units.
+ * the bag is short or the list is not 1 to 4 units (and the piece, at the rune stone).
  */
 export function startCraft(
   state: SimState,
@@ -196,20 +209,32 @@ export function startCraft(
   const station = stationOf(state, who);
   if (!inv || !station || crafting(state, who)) return false;
   if (getComp(state.entities, who, 'fighter')?.state !== 'idle') return false;
-  if (units.length < 1 || units.length > C.maxIngredients || !holds(inv, units)) return false;
-
   // Enchanting: one of the units is the piece to enchant. It stays in the bag, and the rest are the recipe.
-  let target = -1;
-  let rest: readonly string[] = units;
-  if (station.craft === 'enchanting') {
-    target = enchantTarget(state, who, units);
-    if (target < 0) return false;
-    const piece = (inv.slots[target] as { item: string }).item;
-    const at = units.indexOf(piece);
-    rest = units.filter((_, i) => i !== at);
-  }
+  const enchanting = station.craft === 'enchanting';
+  const most = C.maxIngredients + (enchanting ? 1 : 0);
+  if (units.length < 1 || units.length > most || !holds(inv, units)) return false;
 
-  const recipe = recipeFor(station.kind, rest);
+  const at = enchanting ? units.findIndex((u) => ITEMS[u]?.affixSlots) : -1;
+  if (enchanting && at < 0) return false;
+  const rest = units.filter((_, i) => i !== at);
+
+  const recipe = recipeAt(station, rest);
+  // Not learned yet: the person who sells it is told of, and nothing is spent.
+  if (recipe && !knowsRecipe(state, who, recipe.id)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'unlearned' });
+    return false;
+  }
+  // Past what the stations of this land can make (POW-M9-23): nothing is begun and nothing is spent.
+  if (recipe && pastBench(currentRegion(state), recipe)) {
+    emit(state.events, { type: 'denied', id: who, reason: 'bench' });
+    return false;
+  }
+  // The piece must take the rune: nothing is begun and nothing spent when it can't.
+  const target = recipe?.enchant ? enchantTarget(state, who, units[at]!, recipe.enchant) : -1;
+  if (recipe?.enchant && target < 0) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return false;
+  }
   // Sure Hand: a mix that makes nothing is not begun.
   if (!recipe && modAdd(activeMods(state, who), 'sureCraft') > 0) {
     emit(state.events, { type: 'denied', id: who, reason: 'requires' });
@@ -316,19 +341,45 @@ export function holdStep(state: SimState, who: EntityId, on: boolean): void {
   } else if (on === (s.taps.length % 2 === 0)) s.taps.push(since);
 }
 
-/** The bag slot of the piece to enchant among `units`: gear with a free affix slot, or -1. */
-export function enchantTarget(state: SimState, who: EntityId, units: readonly string[]): number {
-  const inv = getComp(state.entities, who, 'inventory');
-  if (!inv) return -1;
-  for (const u of new Set(units)) {
-    const def = ITEMS[u];
-    if (!def?.affixSlots) continue;
-    const i = inv.slots.findIndex(
-      (s) => s && s.item === u && (s.affixes?.length ?? 0) < runeSlots(state, who, u),
-    );
-    if (i >= 0) return i;
+/**
+ * Where a rune would go on a piece: over the one of its line, or -1 for a free slot. Null when the
+ * piece can't take it (POW-M9-23): it must suit the slot, be no finer than the piece, and beat or
+ * match what it replaces. One rune of a line: a second only takes the first one's place.
+ */
+export function runePlace(
+  state: SimState,
+  who: EntityId,
+  stack: ItemStack,
+  affix: AffixDef,
+): number | null {
+  const def = ITEMS[stack.item];
+  if (!def?.affixSlots || !def.equip || !affix.slots.includes(def.equip.slot)) return null;
+  if (affix.tier > Math.max(RUNES.anyTier, def.tier)) return null;
+  const on = stack.affixes ?? [];
+  const same = on.findIndex((k) => runeLine(parseAffix(k).id) === runeLine(affix.id));
+  if (same >= 0) {
+    const old = parseAffix(on[same]!);
+    const best = old.id === affix.id && old.q === 3;
+    return best || (AFFIXES[old.id]?.tier ?? 0) > affix.tier ? null : same;
   }
-  return -1;
+  return on.length < runeSlots(state, who, stack.item) ? -1 : null;
+}
+
+/** The bag slot of the first `piece` that takes the rune, one with room before one to replace, or -1. */
+export function enchantTarget(
+  state: SimState,
+  who: EntityId,
+  piece: string,
+  enchant: string,
+): number {
+  const inv = getComp(state.entities, who, 'inventory');
+  const affix = AFFIXES[enchant];
+  if (!inv || !affix) return -1;
+  const place = inv.slots.map((s) =>
+    s && s.item === piece ? runePlace(state, who, s, affix) : null,
+  );
+  const free = place.indexOf(-1);
+  return free >= 0 ? free : place.findIndex((p) => p !== null);
 }
 
 /** How many affixes Enchanting lets a piece carry: one at the start, two at 15 points. */
@@ -421,10 +472,6 @@ export function finishCraft(state: SimState, who: EntityId): void {
   // Crafted gear and tools carry the maker's mark.
   const marked =
     def?.category === 'weapon' || def?.category === 'armor' || def?.category === 'tool';
-  if (!inv.recipes.includes(recipe.id)) {
-    inv.recipes.push(recipe.id);
-    emit(state.events, { type: 'recipeDiscovered', id: who, recipe: recipe.id });
-  }
   // Gear never stacks, so each piece is made and given on its own.
   const per = def && def.stack === 1 ? 1 : recipe.qty;
   for (let made = 0; made < recipe.qty; made += per)
@@ -527,12 +574,9 @@ function finishEnchant(
   const stack = inv && s.target !== undefined ? inv.slots[s.target] : null;
   const affix = recipe.enchant ? AFFIXES[recipe.enchant] : undefined;
   if (!inv || !stack || !affix) return void emit(state.events, { type: 'craftFailed', id: who });
-  const def = ITEMS[stack.item];
-  const slot = def?.equip?.slot;
-  const room = runeSlots(state, who, stack.item);
-  // The piece must still fit the affix and have room: if not, the materials are lost.
-  if (!slot || !affix.slots.includes(slot) || (stack.affixes?.length ?? 0) >= room)
-    return void emit(state.events, { type: 'craftFailed', id: who });
+  const place = runePlace(state, who, stack, affix);
+  // The piece must still take it: if not, the materials are lost.
+  if (place === null) return void emit(state.events, { type: 'craftFailed', id: who });
   const q = rollQuality(state.rng.craft, {
     skillPts: pointsOf(state, who, 'skill.enchanting'),
     tier: recipe.tier,
@@ -541,7 +585,13 @@ function finishEnchant(
     grade,
     source: s.source,
   });
-  stack.affixes = [...(stack.affixes ?? []), affixKey(affix.id, q)];
+  const on = [...(stack.affixes ?? [])];
+  const old = place >= 0 ? parseAffix(on[place]!) : null;
+  // The same rune again never comes out worse than the one that was there.
+  const key = affixKey(affix.id, old?.id === affix.id ? Math.max(old.q, q) : q);
+  if (place >= 0) on[place] = key;
+  else on.push(key);
+  stack.affixes = on;
   recordCraft(state, recipe.id);
   emit(state.events, {
     type: 'crafted',

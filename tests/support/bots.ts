@@ -5,7 +5,8 @@ import { SaveManager, type LoadResult } from '../../src/save/manager';
 import { MemoryStorage } from '../../src/save/storage';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
-import { spawnCampPot, spawnNode } from '../../src/sim/items';
+import { recipeFor } from '../../src/content/items/recipes';
+import { learnRecipe, spawnCampPot, spawnNode } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
 import { query } from '../../src/sim/kernel/entities';
 import type { SimEvent } from '../../src/sim/kernel/events';
@@ -232,6 +233,14 @@ export class Run {
       this.tick({ type: 'interact' });
     }
     this.run(30);
+  }
+
+  /** Learns the camp pot dishes of these mixes, as from the cook who sells them (POW-M9-23). */
+  learnDishes(mixes: readonly (readonly string[])[]): void {
+    for (const items of mixes) {
+      const r = recipeFor('camp_pot', items);
+      if (r) learnRecipe(this.s, this.me, r.id);
+    }
   }
 
   cook(items: string[]): void {

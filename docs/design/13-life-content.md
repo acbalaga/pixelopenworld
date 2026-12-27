@@ -145,7 +145,7 @@ Crafted at the carpentry, the tailor, the smithy or the tinker bench, or bought.
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Beds (4)              | straw bed, oak bed, quilted bed, four-poster. Sleeping in your own bed gives Rested (better beds last longer)                                  |
 | Storage (5)           | small chest, big chest, wardrobe (gear), pantry (food only, holds 200), seed box. All are function                                             |
-| Stations (7)          | cook pot, oven, workbench, loom, small anvil, alchemy shelf, tinker table. Each is a working station for its craft at tier 1 to 2              |
+| Stations (7)          | cook pot, oven, workbench, loom, small anvil, alchemy shelf, tinker table. Each is a working station for its craft, as in its land             |
 | Tables and seats (10) | stool, bench, chair, armchair, rocking chair, small table, dining table, desk, side table, tea table                                           |
 | Light (6)             | candle, lantern, oil lamp, chandelier, fireplace (warmth, a cozy Rested bonus), glowcap jar                                                    |
 | Display (6)           | trophy stand (shows a boss trophy), fish tank (shows a caught fish), bookshelf (holds found lore, M10 fills it), weapon rack, banner, pedestal |

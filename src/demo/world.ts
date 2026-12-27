@@ -3584,6 +3584,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   locked: W_STR.deniedLocked,
                   ammo: W_STR.deniedAmmo,
                   meal: W_STR.deniedMeal,
+                  bench: W_STR.deniedBench,
+                  unlearned: W_STR.deniedUnlearned,
                 }[e.reason],
                 `denied.${e.reason}`,
               );

@@ -1,4 +1,6 @@
 import { rootshod } from './undercroft';
+import { COOKING } from '../content/balance/cooking';
+import { ITEMS } from '../content/items';
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { STATUS_PRIORITY, STATUSES, type StatusId } from '../content/combat/statuses';
 import { fell, healthAfter } from './combat/fighter';
@@ -125,8 +127,17 @@ export function drain(
   if (pools.hp === 0) fell(state, dst, src, tag);
 }
 
+/** The status a dish gives, and for how long: what comes out of an oven runs beside a meal (POW-M9-23). */
+export const mealOf = (item: string): { id: 'fed' | 'baked'; ticks: number } | null => {
+  const f = ITEMS[item]?.food;
+  if (!f?.fed) return null;
+  return f.bake
+    ? { id: 'baked', ticks: Math.floor((f.fed.ticks * COOKING.bake.ticksPct) / 100) }
+    : { id: 'fed', ticks: f.fed.ticks };
+};
+
 /** What a fall does not take: what was eaten, drunk or slept off. */
-const KEPT_IN_DEATH: ReadonlySet<string> = new Set(['fed', 'rested', 'elixir']);
+const KEPT_IN_DEATH: ReadonlySet<string> = new Set(['fed', 'baked', 'rested', 'elixir']);
 
 /** Expiry, damage over time, and the Staggered mirror of a broken stagger bar. Once per tick. */
 export function statusSystem(state: SimState): void {
@@ -159,7 +170,7 @@ export function statusSystem(state: SimState): void {
       }
       if (state.tick >= st.until) {
         clearStatus(state, who, def.id, 'expired');
-        if (def.id === 'fed')
+        if (def.id === 'fed' || def.id === 'baked')
           emit(state.events, { type: 'fedEnded', id: who, item: st.item ?? '' });
         continue;
       }

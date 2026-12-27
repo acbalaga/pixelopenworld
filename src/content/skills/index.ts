@@ -185,7 +185,10 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         id: 'skill.tinkering',
         name: 'Tinkering',
         family: 'crafting',
-        sources: [{ on: 'craft', tag: 'tinkering', base: 25, firstTime: 100 }],
+        sources: [
+          { on: 'craft', tag: 'tinkering', base: 25, firstTime: 100 },
+          { on: 'breakdown', base: 12 },
+        ],
       },
       // Social.
       {

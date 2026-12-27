@@ -27,6 +27,7 @@ import { STALL_GOODS } from '../../content/festivals';
 import { PATROL_ZONES, commonDrops } from '../../content/automation/patrol';
 import type { ItemSource } from '../../sim/ledger';
 import { QUAY_STALL_DATA } from '../../content/quay/stalls';
+import { breakdownItems } from '../../sim/breakdown';
 import { boundsFor } from '../../sim/market';
 
 /** The item a failed cook makes. */
@@ -64,6 +65,9 @@ function build(): Map<string, Set<ItemSource>> {
   }
   add(BURNT, 'cook');
   for (const fail of Object.values(CRAFTING.failItem)) add(fail, 'craft');
+  // A rune that did not take left dust until POW-M9-23. Now it comes from old gear.
+  add('item.rune_dust', 'craft');
+  for (const i of breakdownItems()) add(i, 'breakdown');
   for (const r of Object.values(requestTable())) {
     for (const i of r.reward.items) add(i.item, 'request');
     // Items handed over when the request is taken (a letter to carry).

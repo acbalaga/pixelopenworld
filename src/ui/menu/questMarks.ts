@@ -5,6 +5,9 @@ import { MAP_BALANCE } from '../../content/balance/map';
 import { CROPS } from '../../content/farming/crops';
 import type { CreatureDef } from '../../content/creatures/types';
 import { NODES, RECIPES } from '../../content/items/recipes';
+import { sellerOf } from '../../content/items/recipeSellers';
+import { STATIONS } from '../../content/items/stations';
+import type { RecipeDef } from '../../content/items/types';
 import {
   creatureTable,
   derived,
@@ -36,9 +39,11 @@ import {
   type RequestSpot,
 } from '../../content/world/requestSpots';
 import { runMid, SLED_RUNS } from '../../content/world/sledRuns';
+import { landFor, pastBench } from '../../sim/benchReach';
 import { countItem } from '../../sim/items';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { placeOf } from '../../sim/people';
+import { knowsRecipe } from '../../sim/recipesKnown';
 import type { RequestRecord, SimState } from '../../sim/state';
 import { slotFor } from '../../sim/systems/schedule';
 import { currentWeather, dayPhase } from '../../sim/time';
@@ -252,12 +257,31 @@ function shopGoal(state: SimState, ctx: MapContext, from: Spot, item?: string): 
   });
 }
 
+/** The stations of this region that can make any of these recipes (POW-M9-23). */
+const benchesFor = (ctx: MapContext, recipes: readonly RecipeDef[]): string[] => {
+  const kinds = new Set(recipes.filter((r) => !pastBench(ctx.region, r)).map((r) => r.station));
+  return Object.keys(STATIONS).filter((k) => STATIONS[k]!.serves.some((s) => kinds.has(s)));
+};
+
+/** Where the first of these recipes that coin buys is sold. */
+function learnGoal(state: SimState, ctx: MapContext, recipes: readonly RecipeDef[]): Found | null {
+  const npc = recipes.map(sellerOf).find((n) => n !== null);
+  return npc ? personGoal(state, npc, ctx.region) : null;
+}
+
 /** The nearest station where an item is made. */
-function makeGoal(ctx: MapContext, from: Spot, item: string): Found | null {
-  const stations = Object.values(RECIPES)
-    .filter((r) => r.result === item)
-    .map((r) => r.station);
-  const g = nearest(ctx, stations, from);
+function makeGoal(
+  state: SimState,
+  who: EntityId,
+  ctx: MapContext,
+  from: Spot,
+  item: string,
+): Found | null {
+  const all = Object.values(RECIPES).filter((r) => r.result === item);
+  const made = all.filter((r) => knowsRecipe(state, who, r.id));
+  // None of its recipes is learned: whoever sells one comes first (POW-M9-23).
+  if (made.length === 0) return learnGoal(state, ctx, all);
+  const g = nearest(ctx, benchesFor(ctx, made), from);
   return at(
     g
       ? {
@@ -333,12 +357,13 @@ function seedGoal(state: SimState, ctx: MapContext, from: Spot, item: string): F
 /** Where to get a thing: from the ground, off a creature, over a counter, or at a station. */
 function itemGoal(
   state: SimState,
+  who: EntityId,
   ctx: MapContext,
   from: Spot,
   item: string,
   minQuality = 0,
 ): Found | null {
-  const made = (): Found | null => makeGoal(ctx, from, item);
+  const made = (): Found | null => makeGoal(state, who, ctx, from, item);
   const away = FROM_ELSEWHERE[item];
   return (
     nodeGoal(ctx, from, { item }) ??
@@ -513,7 +538,7 @@ export function stepGoal(
         ? boardGoal(o.to, ctx)
         : personGoal(state, o.to, ctx.region);
       if (carried(state, who, o)) return to;
-      return itemGoal(state, ctx, from, o.item, o.minQuality) ?? to;
+      return itemGoal(state, who, ctx, from, o.item, o.minQuality) ?? to;
     }
     case 'gather': {
       const away = o.item ? FROM_ELSEWHERE[o.item] : undefined;
@@ -526,8 +551,11 @@ export function stepGoal(
     case 'craft': {
       const r = RECIPES[o.recipe];
       if (!r) return null;
-      if (r.result) return makeGoal(ctx, from, r.result);
-      const g = nearest(ctx, [r.station], from);
+      if (!knowsRecipe(state, who, r.id)) return learnGoal(state, ctx, [r]);
+      // Past this region's benches: the first land that has one for it.
+      if (pastBench(ctx.region, r)) return { region: regionName(landFor(r)) };
+      if (r.result) return makeGoal(state, who, ctx, from, r.result);
+      const g = nearest(ctx, benchesFor(ctx, [r]), from);
       return at(g ? { placeId: `at.${r.station}`, name: S.askThere, x: g.x, y: g.y } : null);
     }
     case 'lead':
@@ -658,7 +686,7 @@ export function requestGoal(
   if (o?.kind === 'deliver') {
     if (carried(state, who, o)) return stepGoal(state, who, o, ctx, from) ?? giver;
     const to = stepTarget(state, o, ctx);
-    const found = itemGoal(state, ctx, from, o.item, o.minQuality);
+    const found = itemGoal(state, who, ctx, from, o.item, o.minQuality);
     // A place the words name is where to look, unless it is only where the goods are to go.
     const look = namedGoals(def, ctx).filter((g) => !to || !holdsTile(ctx.region, g.placeId, to));
     if (look.length > 0) return { goals: look };

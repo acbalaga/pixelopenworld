@@ -17,6 +17,8 @@ export type StatusId =
   | 'dazed'
   | 'warded'
   | 'fed'
+  /** A bake: a second meal beside the first (POW-M9-23). */
+  | 'baked'
   | 'rested'
   | 'shaken'
   // Timed effects of techniques (M3-13).
@@ -83,6 +85,7 @@ export const STATUS_PRIORITY: readonly StatusId[] = [
   'planted',
   'encore',
   'fed',
+  'baked',
   'elixir',
   'rested',
   'shaken',
@@ -176,6 +179,14 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     ticks: B.fedTicks,
     stacks: 'refresh',
     rule: 'fed',
+  },
+  // So does a bake, which runs beside it.
+  baked: {
+    id: 'baked',
+    iconKey: 'ui.status_baked',
+    ticks: B.fedTicks,
+    stacks: 'refresh',
+    rule: 'baked',
   },
   // An elixir takes its mods from the bottle that started it, as Fed does.
   elixir: {

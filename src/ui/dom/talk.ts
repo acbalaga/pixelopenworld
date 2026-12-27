@@ -8,11 +8,12 @@ import { ITEMS } from '../../content/items';
 import { PATHS } from '../../content/paths';
 import { PATHS_BALANCE } from '../../content/balance/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
+import { RECIPES } from '../../content/items/recipes';
 import { STATIONS } from '../../content/items/stations';
 import { DIALOGUE_STRINGS } from '../../content/strings/dialogue';
 import { emptyState } from './parts';
 import { ShopPanel, type TradePrefs } from './shopPanel';
-import { itemName } from '../menu/recipeModel';
+import { itemName, recipeName } from '../menu/recipeModel';
 import { StationPanel, type CraftResult } from './stationPanel';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
@@ -20,8 +21,9 @@ import { holds, startNode } from '../../sim/journal';
 import { HEART_STRINGS as H } from '../../content/strings/hearts';
 import { TRAINER_STRINGS as L } from '../../content/strings/trainers';
 import { SKILLS } from '../../content/skills';
+import { soldBy } from '../../sim/recipeShop';
 import { lessonOf, taughtBy } from '../../sim/trainers';
-import { lessonWhy } from '../menu/lessonModel';
+import { lessonWhy, recipesToBuy } from '../menu/lessonModel';
 import { friendKey } from '../../content/people/friendship';
 import { heartsOf, helpOf, helpReady } from '../../sim/friendship';
 import { addressOf } from '../../sim/systems/deeds';
@@ -52,8 +54,8 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 /** Adds children in order. (`Element.append` is typed for the Worker's HTMLRewriter here.) */
-function put<T extends HTMLElement>(parent: T, ...kids: HTMLElement[]): T {
-  for (const k of kids) parent.appendChild(k);
+function put<T extends HTMLElement>(parent: T, ...kids: (HTMLElement | null)[]): T {
+  for (const k of kids) if (k) parent.appendChild(k);
   return parent;
 }
 
@@ -74,6 +76,7 @@ export class TalkSheet {
   private ready = false;
   private giftOpen = false;
   private lessonsOpen = false;
+  private recipesOpen = false;
   private nodeId = '';
   private storageOpen = false;
   private restOpen = false;
@@ -84,8 +87,6 @@ export class TalkSheet {
   private lastStation: string | null = null;
   /** What was picked at the station when the craft began, so the panel comes back as it was. */
   private stationKept: StationPanel['kept'] | undefined;
-  /** A recipe was found by the craft under way. */
-  private learned = false;
 
   constructor(
     private readonly root: HTMLElement,
@@ -164,6 +165,7 @@ export class TalkSheet {
       gift.addEventListener('click', () => {
         this.giftOpen = !this.giftOpen;
         this.lessonsOpen = false;
+        this.recipesOpen = false;
         this.drawActions();
       });
       put(head, gift);
@@ -171,6 +173,7 @@ export class TalkSheet {
     put(head, close);
     this.giftOpen = false;
     this.lessonsOpen = false;
+    this.recipesOpen = false;
     this.log = el('div', 'pow-talk-log');
     this.log.setAttribute('role', 'log');
     this.log.setAttribute('aria-label', S.talk.log);
@@ -224,6 +227,7 @@ export class TalkSheet {
       hearts.textContent = H.headHearts.replace('{n}', String(heartsOf(state, this.npc)));
     if (this.giftOpen) return this.drawGifts();
     if (this.lessonsOpen) return this.drawLessons();
+    if (this.recipesOpen) return this.drawRecipes();
     this.actions.textContent = '';
     const choices = (node.choices ?? [])
       .map((c, i) => ({ c, i }))
@@ -254,6 +258,17 @@ export class TalkSheet {
       b.dataset.key = 'lessons';
       b.addEventListener('click', () => {
         this.lessonsOpen = true;
+        this.drawActions();
+      });
+      this.actions.appendChild(b);
+    }
+    // Recipes from whoever's craft it is (POW-M9-23).
+    if (soldBy(this.npc).length > 0) {
+      const b = el('button', 'pow-button', L.recipes.open);
+      b.type = 'button';
+      b.dataset.key = 'recipes';
+      b.addEventListener('click', () => {
+        this.recipesOpen = true;
         this.drawActions();
       });
       this.actions.appendChild(b);
@@ -342,6 +357,57 @@ export class TalkSheet {
     box.appendChild(back);
   }
 
+  /** The recipes this person sells and the player lacks: what each makes, and its price. */
+  private drawRecipes(): void {
+    const box = this.actions;
+    if (!box) return;
+    const { state, who } = this.deps.read();
+    const name = findNpc(this.npc)?.name ?? '';
+    const coin = state.entities.comps.avatar[who]?.coin ?? 0;
+    const top = this.sheet?.scrollTop ?? 0;
+    box.textContent = '';
+    // Above the list, which can be long.
+    const back = el('button', 'pow-button', L.back);
+    back.type = 'button';
+    back.dataset.key = 'recipes-back';
+    back.addEventListener('click', () => {
+      this.recipesOpen = false;
+      this.drawActions();
+    });
+    const rows = recipesToBuy(state, who, this.npc);
+    put(
+      box,
+      el('p', 'pow-talk-gifthead', fill(L.recipes.title, { name })),
+      el(
+        'p',
+        'pow-hint',
+        rows.length > 0
+          ? `${L.recipes.hint} ${fill(L.purse, { n: coin })}`
+          : fill(L.recipes.none, { name }),
+      ),
+      back,
+    );
+    for (const r of rows) {
+      const b = el('button', 'pow-button pow-choice pow-lesson');
+      b.type = 'button';
+      b.dataset.key = `buy-${r.id}`;
+      b.disabled = coin < r.price;
+      put(
+        b,
+        el('span', 'pow-lesson-name', fill(L.recipes.row, { recipe: r.name, n: r.tier })),
+        el('span', 'pow-lesson-price', fill(L.price, { n: r.price })),
+        r.about ? el('span', 'pow-lesson-why', r.about) : null,
+      );
+      b.addEventListener('click', () => {
+        b.disabled = true;
+        this.deps.send({ type: 'buyRecipe', npc: this.npc, recipe: r.id });
+      });
+      box.appendChild(b);
+    }
+    // The list stays where it was, one shorter, after a purchase.
+    if (this.sheet) this.sheet.scrollTop = top;
+  }
+
   /** A lesson was given: say what came of it, and show the next one with its price. */
   private onLesson(skill: string): void {
     const { state, who } = this.deps.read();
@@ -392,6 +458,16 @@ export class TalkSheet {
   onEvent(e: SimEvent): void {
     if (this.sheet) this.onHeartEvent(e);
     if (e.type === 'lessonTaken' && this.sheet && e.npc === this.npc) this.onLesson(e.skill);
+    if (e.type === 'recipeBought' && this.sheet && e.npc === this.npc) {
+      const r = RECIPES[e.recipe];
+      const row = this.actions?.querySelector<HTMLElement>(`[data-key="buy-${e.recipe}"]`);
+      const next = (row?.nextElementSibling as HTMLElement | null)?.dataset.key;
+      if (r) this.note(fill(L.recipes.done, { recipe: recipeName(r) }));
+      this.drawActions();
+      this.actions
+        ?.querySelector<HTMLElement>(`[data-key="${next ?? 'recipes-back'}"]`)
+        ?.focus({ preventScroll: true });
+    }
     if (e.type === 'talkStarted') this.openTalk(e.npc);
     else if (e.type === 'shopOpened') this.openShop(e.shop);
     else if (e.type === 'storageOpened') this.openStorage();
@@ -403,7 +479,6 @@ export class TalkSheet {
       this.renderRest();
     } else if (this.restOpen && e.type === 'pathWorn') this.renderRest();
     else if (e.type === 'craftStarted') this.close();
-    else if (e.type === 'recipeDiscovered') this.learned = true;
     else if (e.type === 'crafted' || e.type === 'craftFailed') this.afterCraft(e);
     else if (this.station) this.station.onEvent(e);
     else if (this.storageOpen && e.type === 'storageMoved') this.renderStorage();
@@ -520,9 +595,7 @@ export class TalkSheet {
       made: e.run?.made ?? made,
       of: e.run?.of ?? 1,
       grade: e.grade ?? (e.run && ITEMS[e.item]?.quality ? e.run.grade : null),
-      learned: this.learned,
     });
-    this.learned = false;
   }
 
   /** A crafting station (POW-M9-12). After a craft it comes back as it was left, ready for another. */
@@ -531,7 +604,6 @@ export class TalkSheet {
     const again = (result !== null || msg !== '') && this.lastStation === kind;
     const sheet = this.mount('pow-shop pow-station', S.craft.title[kind] ?? kind);
     this.lastStation = kind;
-    if (!again) this.learned = false;
     this.station = new StationPanel(
       sheet,
       { ...this.deps, close: () => this.close() },

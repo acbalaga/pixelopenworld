@@ -100,6 +100,9 @@ export const CRAFT: Policy = {
   skill: 'skill.cooking',
   pace: 'slow',
   seed: 13,
+  setup(run) {
+    run.learnDishes(COOK);
+  },
   step(run, n) {
     forage(run, n);
     for (let again = true; again;) {

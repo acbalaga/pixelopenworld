@@ -24,4 +24,16 @@ export const TRAINER_STRINGS = {
   /** On a person's page in the Chronicle. */
   teaches: 'Teaches for coin: {list}',
   teachesOne: '{skill} to {n}',
+  /** Recipes for coin (POW-M9-23). */
+  recipes: {
+    open: 'Recipes',
+    title: 'Recipes {name} sells',
+    hint: 'Pay once and it is yours for good.',
+    none: 'You know every recipe {name} sells.',
+    row: '{recipe} (tier {n})',
+    done: 'You learned {recipe}.',
+    /** On a person's page in the Chronicle. */
+    sells: 'Sells recipes: {list}',
+    sellsOne: '{craft}, tier {n}',
+  },
 } as const;

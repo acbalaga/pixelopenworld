@@ -201,8 +201,6 @@ const placements: Placement[] = [
   // Gathering nodes round the Commons and the rises.
   at('node.oak_tree', 150, 160),
   at('node.oak_tree', 145, 185),
-  at('node.oak_tree', 170, 205),
-  at('node.oak_tree', 215, 215),
   at('node.ash_tree', 135, 170),
   at('node.berry_bush', 152, 150),
   at('node.berry_bush', 182, 138),

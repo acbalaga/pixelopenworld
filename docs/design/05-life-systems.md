@@ -13,12 +13,16 @@ Everything here is a complete way to play. A player who never fights must still 
 
 Seven craft skills, each with a station. Stations exist in hubs and can be built at home.
 
-- **Recipes** are learned by: buying, being taught, finding, or **experimenting** (combine materials without a recipe, discover results). Experimenting is the main path and is logged in the Chronicle.
+- **Recipes** cost coin (owner, 2026-12-26). In each land one person for each craft sells the recipes of that land's tier, and a new character knows only the first few. Cooks teach some dishes for nothing, and books and scrolls teach theirs. A station lists every recipe of its craft: one not learned shows its seller and price, not what goes into it. Mixing teaches nothing. The Chronicle logs the ones the player knows.
+- **What a station can make** goes by its land: up to two tiers above it, so Dawnmeadow's stations make tiers 1 to 3 and Whisperwood's 1 to 4. The Crown makes everything. A station at home follows the land the home stands in. The list says which land makes the rest. Froststeel and skysteel keep their own forges.
 - **Quality.** Every crafted item rolls Common, Fine, Superior, or Masterwork. Quality depends on skill rank against recipe tier, material quality, and a short manual step. Automation can never roll Masterwork.
 - **The step.** Each station has its own (POW-M8-34): blows on a moving glow at the anvil, sawing at the workbench, fitting parts at the tinker bench, a stir to each dish's own beat at the camp pot, a bake at the oven, the bellows at the great hearth, a quench at the right color at the Crown's forge, a heat to follow at the alchemy table, a seam at the loom, and a rune to remember at the rune stone. The hand is worth 0 to 30. A thing with no quality has no step.
 - **Many at once.** Up to 20 pieces. The step is played once and its hand counts for all of them. Only the first can be a Masterwork. A run is never faster than the same pieces made one by one.
 - **Maker's mark.** Items the player crafts carry their name. Travelers who buy them mention it.
 - **Gear** has a base (from recipe and tier), quality, and up to two affixes added by Enchanting. No random loot affix soup.
+- **Runes** (POW-M9-23) go from tier 1 to 8. A piece holds one of a kind (Power, Defense, Stamina, Focus, critical hits, gathering), and a better one takes its place. Those above tier 2 need gear of their own tier or better, and rune dust.
+- **Old gear** breaks down at a tinker bench into part of its materials and rune dust: plain up to tier 4, bright from tier 5. Nothing else gives dust. The yield never sells for more than the piece.
+- **A bake** gives Baked, which runs beside the Fed of a pot meal: smaller, and twice as long.
 - About 900 items total. Roughly 320 gear, 200 food and drink, 120 materials, 80 potions, 100 furniture and decor, 80 tools, keys, and oddities.
 
 ### Cooking

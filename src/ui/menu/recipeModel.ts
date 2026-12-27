@@ -3,7 +3,9 @@
  * called and its ingredient line. Words only.
  */
 import { ITEMS } from '../../content/items';
-import { AFFIXES } from '../../content/items/affixes';
+import { CRAFTING } from '../../content/balance/crafting';
+import { RUNES } from '../../content/balance/runes';
+import { AFFIXES, parseAffix, runeLine } from '../../content/items/affixes';
 import { RECIPES } from '../../content/items/recipes';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
@@ -17,6 +19,27 @@ export const recipeName = (r: { result: string; enchant?: string }): string =>
   r.enchant
     ? fill(S.craft.enchant, { name: ITEM_STRINGS[AFFIXES[r.enchant]?.nameKey ?? ''] ?? r.enchant })
     : itemName(r.result);
+
+/** "9 Power": what a rune on a piece adds, at the quality it came out with. */
+export function runeAdds(key: string): string {
+  const { id, q } = parseAffix(key);
+  const mod = AFFIXES[id]?.mods[0];
+  const say = mod && S.craft.runeAdds[mod.stat];
+  if (!mod || !say) return '';
+  const pool = mod.stat === 'staMax' || mod.stat === 'focMax' ? 10 : 1;
+  const n = Math.round(((mod.add ?? 0) * (CRAFTING.affixStrengthPct[q] ?? 100)) / 100) / pool;
+  return fill(say, { n: String(n) });
+}
+
+/** What a rune does and what it goes on, for its recipe. */
+export function runeNote(id: string): string {
+  const tier = AFFIXES[id]?.tier ?? 1;
+  return [
+    fill(S.craft.runeNote, { what: runeAdds(id), on: S.craft.runeOn[runeLine(id).slice(6)] ?? '' }),
+    ...(tier > RUNES.anyTier ? [fill(S.craft.runeTier, { n: String(tier) })] : []),
+    S.craft.runeOne,
+  ].join(' ');
+}
 
 /** "2 Sunwort, 1 Dewmint". */
 export const ingredientLine = (r: {
