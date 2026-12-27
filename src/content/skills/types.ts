@@ -127,8 +127,12 @@ export type TrialObjective =
       phases?: DayPhase[];
     }
   | { kind: 'craft'; recipe: string; minQuality: Quality }
-  /** Uncover this many 4 by 4 tile blocks of the map (Cartography). */
-  | { kind: 'explore'; blocks: number }
+  /**
+   * Uncover this many new 4 by 4 tile blocks of the map (Cartography), in any region. With `land`, a
+   * request asks for that region's map: once less than this is left to find there, what is uncovered
+   * already makes up the rest, so a land walked whole is enough (POW-M9-25).
+   */
+  | { kind: 'explore'; blocks: number; land?: string }
   /** Feed creatures by hand (M4-05 feeding). A creature kind, or any. */
   | { kind: 'feed'; creature?: string; count: number }
   | { kind: 'deliver'; item: string; qty: number; minQuality?: Quality; to: string }

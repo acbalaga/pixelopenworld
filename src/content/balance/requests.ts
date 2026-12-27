@@ -23,6 +23,8 @@ export const REQUEST_BALANCE = {
   keepDoneStanding: 10,
   /** How many dialogue nodes deep the giver mark walks (POW-M4-22D). */
   giverMarkDepth: 8,
+  /** Ticks between two looks at the map for a request that wants one of a whole land (POW-M9-25). */
+  mapLookTicks: 30,
   /** Pixel length limit of a filled title (design/09). */
   titleMax: 24,
 

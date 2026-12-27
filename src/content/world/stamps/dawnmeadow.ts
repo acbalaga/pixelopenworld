@@ -93,7 +93,8 @@ function reedmouth(): StampV2 {
   b.building(2, 3, 6, 4, { roof: 'thatch', door: 2, label: 'hut one' });
   b.building(10, 3, 6, 4, { roof: 'thatch', door: 2, label: 'hut two' });
   b.building(18, 3, 5, 4, { roof: 'thatch', door: 2, label: 'hut three' });
-  for (const x of [3, 4, 5, 11, 12, 13]) b.object(x, 8, 'tile.fence_h');
+  // Drying racks on the bank below the first hut. None at the jetty: they shut it (POW-M9-24).
+  for (const x of [3, 4, 5]) b.object(x, 8, 'tile.fence_h');
   // Reeds along the shore.
   [1, 6, 9, 17, 20, 22].forEach((x, i) => b.object(x, 7, `tile.reeds_${i % 2}`));
   // The jetty runs out into the water.

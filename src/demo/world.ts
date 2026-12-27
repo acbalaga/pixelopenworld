@@ -1029,7 +1029,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   state.world = world;
   // Map objects become entities as their chunks enter the window, and fold into the save's chunk
   // deltas as they leave it. `?foes=0` turns spawners off.
-  state.stream = newStream(world, !fly && params.get('foes') !== '0');
+  state.stream = newStream(
+    world,
+    !fly && params.get('foes') !== '0',
+    regionManifest.reachableBlocks?.fog,
+  );
   // A save from before a dungeon was redrawn is fitted to it first (POW-M8-12).
   if (restored) fitDungeons(state);
   // And one from before the land was redrawn, to the land (POW-M8-35).

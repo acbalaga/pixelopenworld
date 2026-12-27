@@ -363,7 +363,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
           id: 'walk',
           label: 'Chart the wood, then stand at the road end',
           steps: [
-            { kind: 'explore', blocks: 40 },
+            { kind: 'explore', blocks: 40, land: 'whisperwood' },
             { kind: 'flag', flag: WW_REQUEST_FLAGS.roadEnd },
           ],
         },

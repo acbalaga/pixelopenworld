@@ -48,7 +48,7 @@ import type { RequestRecord, SimState } from '../../sim/state';
 import { slotFor } from '../../sim/systems/schedule';
 import { currentWeather, dayPhase } from '../../sim/time';
 import { CHUNK_TILES } from '../../sim/world/chunk';
-import { BLOCKS_PER_CHUNK, isRevealed } from '../../sim/world/fog';
+import { BLOCKS_PER_CHUNK, countRevealedIn, isRevealed } from '../../sim/world/fog';
 import { parseChunkKey } from '../../sim/world/window';
 import { landEnd } from './mapGround';
 import type { MapContext, RequestMark } from './mapModel';
@@ -433,6 +433,16 @@ function newGround(state: SimState, ctx: MapContext, from: Spot): Found | null {
   return at(best ? { placeId: 'new', name: S.askNew, x: best.x, y: best.y } : null);
 }
 
+/** Whether a map of one land asks for more than is left of it to find (POW-M9-25). */
+const nearlyWhole = (
+  state: SimState,
+  o: Extract<RequestObjective, { kind: 'explore' }>,
+  { region, reachable }: MapContext,
+): boolean =>
+  o.land === region &&
+  !!reachable &&
+  reachable.count - countRevealedIn(state.map.fog[region] ?? {}, reachable.fog) < o.blocks;
+
 /** The dungeon of a region that holds a fixture, sets a flag or keeps a boss. */
 const holds = derived(() => new Map<string, ReadonlyMap<string, string>>());
 function dungeonHolding(region: string, key: string): string | undefined {
@@ -694,6 +704,9 @@ export function requestGoal(
   }
   const lost = LOST_THINGS[id];
   if (lost) return spotGoals(lost, ctx);
+  // Less of the land left than the step asks for: what is left is the way on, wherever it is.
+  const last = o?.kind === 'explore' && nearlyWhole(state, o, ctx) && newGround(state, ctx, from);
+  if (last) return last;
   const named = namedGoals(def, ctx);
   if (named.length > 0) return { goals: named };
   const away = namedElsewhere(def);

@@ -25,6 +25,7 @@ import {
   tileOf,
   type DeltaKind,
 } from './deltas';
+import type { Fog } from './fog';
 import { populateMap, type MapObject } from './populate';
 import { dayIndex } from '../time';
 import {
@@ -40,6 +41,8 @@ import {
 export interface StreamState {
   /** Where chunk data comes from: the resident tile world. */
   source: { chunk(cx: number, cy: number): Chunk | undefined };
+  /** The blocks of this region a walk can reach, from its manifest. Absent with no manifest. */
+  land?: Fog;
   /** Chunk keys whose map objects are entities now. */
   live: Set<string>;
   /** Existing entities have been assigned to chunks (after a load or a migration). */
@@ -61,9 +64,14 @@ export interface StreamState {
   removed: number;
 }
 
-export function newStream(source: StreamState['source'], spawners: boolean): StreamState {
+export function newStream(
+  source: StreamState['source'],
+  spawners: boolean,
+  land?: Fog,
+): StreamState {
   return {
     source,
+    ...(land ? { land } : {}),
     live: new Set(),
     adopted: false,
     ax: Number.NaN,
