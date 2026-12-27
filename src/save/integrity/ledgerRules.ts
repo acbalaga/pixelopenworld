@@ -12,20 +12,20 @@ import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { ARROW_TIERS } from '../../content/items/ammo';
 import { RECIPES } from '../../content/items/recipes';
+import { forSale } from '../../content/items/recipeSellers';
 import { SINGULARS } from '../../content/singulars';
 import { ITEMS } from '../../content/items';
 import { INTERIOR_BY_ID, whyNot } from '../../sim/home';
 import { PIECE_BY_ID, STARTER_PIECES } from '../../content/furniture/pieces';
 import { FISH_BY_ITEM } from '../../content/fishing/fish';
 import { FISH_PLACES } from '../../content/fishing/places';
-import { buyPrice, lowestBuy } from '../../sim/economy';
 import { CONTESTS, FAIR, PERFORM } from '../../content/balance/festivals';
 import { STALL_GOODS } from '../../content/festivals';
 import { SONG_BY_ID } from '../../content/festivals/songs';
 import { dayIndex } from '../../sim/time';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { xpToNext } from '../../sim/skills';
-import { maxItemPerKill } from './bounds';
+import { RECIPE_COIN_MAX, maxItemPerKill, purchaseRange } from './bounds';
 import type { Reason } from './reasons';
 import { canCome, droppedBy } from './sources';
 import type { View } from './view';
@@ -378,17 +378,28 @@ export function ledgerRules(v: View): Reason[] {
       );
   }
 
-  // Purchases cost no more than the opening price and no less than the lowest price a full haggle
-  // and the Haggler Path can reach. Recipe scrolls are a sink of their own.
-  const range = { purchase: [0, 0], recipe: [0, 0] } as Record<string, [number, number]>;
+  // Purchases cost no more than the opening price and no less than the lowest price a full haggle,
+  // the Haggler Path and a friend can reach, in the lands that sell the thing. Recipe scrolls are a
+  // sink of their own.
+  const range: Record<'purchase' | 'recipe', [number, number]> = {
+    purchase: [0, 0],
+    recipe: [0, 0],
+  };
   for (const [item, n] of Object.entries(ledger.itemsMade.shop ?? {})) {
-    const r = range[ITEMS[item]?.teaches ? 'recipe' : 'purchase'] as [number, number];
-    r[0] += lowestBuy(item) * n;
-    r[1] += buyPrice(item) * n;
+    const r = range[ITEMS[item]?.teaches ? 'recipe' : 'purchase'];
+    const [least, most] = purchaseRange(item);
+    r[0] += least * n;
+    r[1] += most * n;
+  }
+  // A recipe bought from a person makes no item (POW-M9-23). What is known doesn't say how it was
+  // learned, so each one that is for sale may have been paid for, and none has to have been.
+  for (const id of inv.recipes) {
+    const def = RECIPES[id];
+    if (def && forSale(def)) range.recipe[1] += RECIPE_COIN_MAX;
   }
   for (const sink of ['purchase', 'recipe'] as const) {
     const spent = ledger.coinSpent[sink] ?? 0;
-    const [lo, hi] = range[sink] as [number, number];
+    const [lo, hi] = range[sink];
     if (spent < lo || spent > hi)
       fail('PURCHASE_MISMATCH', `${sink} spent ${spent}, items cost between ${lo} and ${hi}`);
   }

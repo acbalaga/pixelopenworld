@@ -9,12 +9,14 @@ import { ITEMS } from '../content/items';
 import { TECHNIQUES, TECHNIQUE_LIST } from '../content/combat/techniques';
 import { SKILLS } from '../content/skills';
 import { RECIPES } from '../content/items/recipes';
+import { forSale } from '../content/items/recipeSellers';
 import { createStream } from '../sim/kernel/rng';
 import { intact, type Trust } from './integrity/reasons';
 import { newLedger } from '../sim/ledger';
 import { addXpExact, xpToNext } from '../sim/skills';
 import { countRevealed } from '../sim/world/fog';
 import { MAP_BALANCE } from '../content/balance/map';
+import { FRIENDSHIP } from '../content/balance/people';
 import { WEAPONS } from '../content/combat/attacks';
 import { syncSignature } from '../sim/combat/knowledge';
 import { getComp, query } from '../sim/kernel/entities';
@@ -1097,6 +1099,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
     return { ...old, schema: 71, sim: serializeState(sim) };
   },
+  /**
+   * 71 to 72: a one-time repair of the check on what purchases cost (POW-M9-26). It knew no recipe
+   * bought from a person, no price but Dawnmeadow's and no friend's discount, and flagged honest
+   * saves PURCHASE_MISMATCH: see {@link purchaseRepair}.
+   */
+  71: (old) => ({ ...old, schema: 72, trust: purchaseRepair(old) }),
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */
@@ -1218,6 +1226,40 @@ export function requestCheckRepair(old: SavePlain): Trust {
       (r === 'TRIAL_PROGRESS_ORPHAN' && has(TRIALS_V60)),
   );
   return explained ? intact() : t;
+}
+
+/**
+ * The trust a save has after the purchase check repair. PURCHASE_MISMATCH is put down to the fault
+ * only when the save holds what set it off: coin spent on a recipe with one for sale known, or coin
+ * spent in shops by a player who has left Dawnmeadow or made a friend. Any reasons beside it must be
+ * ones an earlier repair would have cleared, had this mark not stood in its way. Every other save
+ * keeps its trust. The validator, now right, runs again straight after the migration, so a save that
+ * is wrong for any reason still in it is flagged again.
+ */
+export function purchaseRepair(old: SavePlain): Trust {
+  const t = old.trust;
+  if (t.state !== 'flagged' || !t.reasons.includes('PURCHASE_MISMATCH')) return t;
+  let explained: boolean;
+  try {
+    const s = deserializeState(old.sim);
+    const spent = s.ledger.coinSpent;
+    const recipes = s.entities.comps.inventory.flatMap((i) => i?.recipes ?? []);
+    const friend = Object.values(s.friends.points).some((n) => n >= FRIENDSHIP.heartAt[0]);
+    explained =
+      ((spent.recipe ?? 0) > 0 && recipes.some((id) => RECIPES[id] && forSale(RECIPES[id]))) ||
+      ((spent.purchase ?? 0) > 0 && (needsEveryRegion(old) || friend));
+  } catch {
+    return t;
+  }
+  if (!explained) return t;
+  const rest = t.reasons.filter((r) => r !== 'PURCHASE_MISMATCH');
+  if (rest.length === 0) return intact();
+  const without: SavePlain = { ...old, trust: { ...t, reasons: rest } };
+  return [oldBrineRepair, requestCheckRepair, travelRepair].some(
+    (repair) => repair(without).state === 'intact',
+  )
+    ? intact()
+    : t;
 }
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */
