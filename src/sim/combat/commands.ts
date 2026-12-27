@@ -13,7 +13,7 @@ import { fireTechnique } from './techniques';
 import { len } from './geometry';
 import { setGuard } from './guard';
 import { attackTiming } from './timing';
-import { activeMods, applyMods, hasStatus, modAdd, statusMods } from '../mods';
+import { activeMods, applyMods, hasStatus, modAdd } from '../mods';
 
 /** World point of the target a swing should face: the lock if there is one. */
 export function lockPoint(state: SimState, who: EntityId): { x: number; y: number } | null {
@@ -78,7 +78,7 @@ export function applyFighterCommand(state: SimState, who: EntityId, c: Command):
       if (f.state !== 'idle' && f.state !== 'attack') return holdPress(state, who, c);
       dropPress(state, who);
       if (hasStatus(state, who, 'rooted')) return;
-      const cost = applyMods(C.dodge.cost, 'dodgeCost', statusMods(state, who));
+      const cost = applyMods(C.dodge.cost, 'dodgeCost', activeMods(state, who));
       if (!spend(state, who, 'sta', cost)) return;
       const d = dirStep(dodgeDir(state, who, c.dir));
       const l = len(d);

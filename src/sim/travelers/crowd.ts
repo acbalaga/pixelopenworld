@@ -35,6 +35,7 @@ import { NODES, RECIPES, TIER34_NODES } from '../../content/items/recipes';
 import { TIER34_ITEMS } from '../../content/items/tier34';
 import { TIER56_ITEMS } from '../../content/items/tier56';
 import { TIER78_ITEMS } from '../../content/items/tier78';
+import { OFF_HAND_ITEMS } from '../../content/items/offHand';
 import { AMMO_ITEMS } from '../../content/items/ammo';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from '../../content/items/furniture';
 import { FARMING_ITEMS } from '../../content/items/farming';
@@ -249,6 +250,8 @@ for (const i of TIER34_ITEMS) NEWER.add(i.id);
 // Tiers 5 to 8 (POW-M9-10) wait for their regions.
 for (const i of [...TIER56_ITEMS, ...TIER78_ITEMS]) NEWER.add(i.id);
 for (const i of AMMO_ITEMS) if (i.tier >= 5) NEWER.add(i.id);
+// Nor do they make the off-hand pieces (POW-M9-22), which run to tier 8.
+for (const i of OFF_HAND_ITEMS) NEWER.add(i.id);
 const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );

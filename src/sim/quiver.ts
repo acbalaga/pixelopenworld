@@ -3,12 +3,14 @@ import { ITEMS } from '../content/items';
 import { ARROW_TIERS } from '../content/items/ammo';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
+import { nextU32 } from './kernel/rng';
 import { madeItems, type ItemSource } from './ledger';
+import { modPct, wornMods } from './mods';
 import type { Quiver, SimState } from './state';
 
 /**
  * The quiver (POW-M6-32). A count of arrows per tier on the avatar, not Bag slots. Pure: it takes
- * the state and returns it changed, no clock and no randomness.
+ * the state and returns it changed. The one roll is a worn quiver's, for the arrows it keeps.
  */
 
 /** A new, empty quiver. */
@@ -67,7 +69,15 @@ export function giveAmmo(
   return arrows;
 }
 
-/** Spends up to `n` arrows from the tier in use. Returns the tier and how many left the quiver. */
+/** How many of `n` shot arrows a worn quiver keeps (POW-M9-22). Rolls only for whoever wears one. */
+function arrowsKept(state: SimState, who: EntityId, n: number): number {
+  const pct = modPct(wornMods(state, who), 'arrowSavePct');
+  let kept = 0;
+  if (pct > 0) for (let i = 0; i < n; i++) if (nextU32(state.rng.combat) % 100 < pct) kept++;
+  return kept;
+}
+
+/** Spends up to `n` arrows from the tier in use. Returns the tier and how many were loosed. */
 export function takeArrows(
   state: SimState,
   who: EntityId,
@@ -78,7 +88,7 @@ export function takeArrows(
   const tier = tierInUse(q);
   if (tier < 0) return { tier: -1, taken: 0 };
   const taken = Math.min(n, q.n[tier]!);
-  q.n[tier] = q.n[tier]! - taken;
+  q.n[tier] = q.n[tier]! - taken + arrowsKept(state, who, taken);
   return { tier, taken };
 }
 

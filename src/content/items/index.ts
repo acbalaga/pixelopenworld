@@ -17,6 +17,7 @@ import { MANUAL_ITEMS } from './manuals';
 import { MATERIAL_ITEMS } from './materials';
 import { AMMO_ITEMS } from './ammo';
 import { MISC_ITEMS } from './misc';
+import { OFF_HAND_ITEMS } from './offHand';
 import { POTION_ITEMS } from './potions';
 import { TOOL_ITEMS } from './tools';
 import { UNDERCROFT_ITEMS } from './undercroft';
@@ -52,6 +53,7 @@ const LIST: readonly ItemDef[] = [
   ...TIER78_GEAR,
   ...TIER78_CONSUMABLES,
   ...MAGIC_WEAPONS,
+  ...OFF_HAND_ITEMS,
   ...UNDERCROFT_ITEMS,
 ];
 

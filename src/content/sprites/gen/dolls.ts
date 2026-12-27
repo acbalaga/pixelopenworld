@@ -764,6 +764,104 @@ function shieldLayer(b: BodyType, p: Pose): Img {
   return im;
 }
 
+/**
+ * The off-hand support pieces (POW-M9-22). Seen from the side the off arm is behind the body, so
+ * only what sticks out behind the back shows, as it does for a shield.
+ */
+/** An orb: it hangs a little over the open palm, with a glint and two motes. */
+function orbLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const [hx, hy] = hands(b, p).off;
+  const side = p.dir === 'right';
+  const x = side ? hx : hx - 1;
+  const y = hy - (side ? 0 : 3) - (p.stance === 'windup' ? 1 : 0);
+  im.rect(x - 1, y - 1, x + 1, y + 1, 14);
+  im.set(x - 1, y - 1, 3);
+  im.set(x, y - 1, 15);
+  im.set(x + 1, y + 1, 13);
+  im.set(x, y - 3, 15);
+  if (!side) im.set(x - 2, y + 1, 15);
+  return im;
+}
+
+/** A tome: open toward its reader from the front, its cover to whoever stands behind. */
+function tomeLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const [hx, hy] = hands(b, p).off;
+  if (p.dir === 'right') {
+    im.rect(hx - 1, hy - 1, hx + 1, hy + 2, 21);
+    im.rect(hx - 1, hy - 1, hx - 1, hy + 2, 3);
+    im.set(hx, hy, 46);
+    return im;
+  }
+  im.rect(hx - 3, hy - 3, hx, hy + 1, 21);
+  im.rect(hx - 3, hy - 3, hx, hy - 3, 22);
+  if (p.dir === 'down') im.rect(hx - 2, hy - 1, hx - 1, hy - 1, 46);
+  else im.rect(hx - 2, hy - 2, hx - 1, hy, 3);
+  im.rect(hx - 3, hy + 1, hx, hy + 1, 20);
+  im.rect(hx, hy - 2, hx, hy, 3);
+  return im;
+}
+
+/** A sideblade: held low and pointing down, its guards spread. */
+function sidebladeLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const [hx, hy] = hands(b, p).off;
+  const x = hx - 1;
+  im.rect(x - 1, hy, x + 1, hy, 46);
+  im.rect(x, hy + 1, x, hy + 5, METAL.blade);
+  im.set(x, hy + 5, METAL.tip);
+  if (p.dir !== 'right') im.rect(x - 1, hy + 1, x - 1, hy + 4, METAL.edge);
+  im.set(x, hy - 1, WOOD.main);
+  return im;
+}
+
+/** A quiver: on the back, so its fletchings show over the shoulder from the front. */
+function quiverLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const g = geo(b);
+  const y = ARM_TOP + p.bob;
+  const shafts = (x: number, top: number): void => {
+    im.set(x, top, 23);
+    im.set(x + 1, top - 1, 3);
+    im.set(x + 2, top, 23);
+    im.set(x + 1, top, WOOD.lit);
+  };
+  if (p.dir === 'down') {
+    im.rect(g.t0 - 1, y - 1, g.t0 + 1, y, WOOD.shade);
+    shafts(g.t0 - 1, y - 2);
+    // The strap over the chest.
+    for (let i = 0; i < 5; i++) im.set(g.t0 + 2 + i, y + 1 + i, WOOD.shade);
+  } else if (p.dir === 'up') {
+    for (let i = 0; i < 7; i++)
+      im.rect(g.t0 + 2 + (i >> 1), y + i, g.t0 + 4 + (i >> 1), y + i, WOOD.main);
+    im.rect(g.t0 + 2, y, g.t0 + 4, y, WOOD.shade);
+    shafts(g.t0 + 2, y - 1);
+  } else {
+    for (let i = 0; i < 6; i++)
+      im.rect(g.pt0 - 3 + (i >> 2), y + i, g.pt0 - 1, y + i, i === 0 ? WOOD.shade : WOOD.main);
+    shafts(g.pt0 - 4, y - 1);
+  }
+  return im;
+}
+
+/** A bracer: plates from the wrist up the forearm. */
+function bracerLayer(b: BodyType, p: Pose): Img {
+  const im = new Img(24, 32);
+  const [hx, hy] = hands(b, p).off;
+  if (p.dir === 'right') {
+    im.rect(hx, hy - 2, hx + 1, hy, METAL.blade);
+    im.rect(hx, hy - 2, hx, hy - 2, METAL.tip);
+    return im;
+  }
+  im.rect(hx - 1, hy - 4, hx, hy - 1, METAL.blade);
+  im.rect(hx - 1, hy - 4, hx, hy - 4, METAL.tip);
+  im.rect(hx - 1, hy - 2, hx, hy - 2, METAL.edge);
+  im.set(hx - 2, hy - 4, METAL.tip);
+  im.set(hx - 2, hy - 3, METAL.blade);
+  return im;
+}
+
 function shifted(src: Img, dx: number, dy: number): Img {
   if (dx === 0 && dy === 0) return src;
   const out = new Img(src.w, src.h);
@@ -815,6 +913,11 @@ export function dollLayers(): SpriteDef[] {
     out.push(layer(`doll.main_wand_${b}`, (p) => wandLayer(b, p), true));
     out.push(layer(`doll.main_rod_${b}`, (p) => rodLayer(b, p), true));
     out.push(layer(`doll.off_shield_${b}`, (p) => shieldLayer(b, p), true));
+    out.push(layer(`doll.off_orb_${b}`, (p) => orbLayer(b, p), true));
+    out.push(layer(`doll.off_tome_${b}`, (p) => tomeLayer(b, p), true));
+    out.push(layer(`doll.off_sideblade_${b}`, (p) => sidebladeLayer(b, p), true));
+    out.push(layer(`doll.off_quiver_${b}`, (p) => quiverLayer(b, p), true));
+    out.push(layer(`doll.off_bracer_${b}`, (p) => bracerLayer(b, p), true));
   }
   for (const k of ['short', 'long', 'ponytail', 'curly', 'bun'] as const)
     out.push(layer(`doll.hair_${k}`, (p) => hairLayer(k, p)));

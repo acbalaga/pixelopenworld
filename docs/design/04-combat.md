@@ -54,7 +54,17 @@ Five arms families, and one for magic (below), each tied to an Arms skill, each 
 
 **What a bolt costs (POW-M9-19, owner 2026-12-25).** A bow pays for a shot in arrows, so a wand and a staff pay for a bolt in Focus, and a better weapon asks for more, as a better arrow costs more coin. The last quarter of the pool is kept for spells: a bolt that would eat into it costs nothing, does half damage and flies with a short tail. So a mage is never disarmed, and never left with nothing to cast. Like every weapon, a magic weapon has a signature move on the first button. It comes with the weapon, needs no magic learned, and is of the holder's strongest school. Numbers are in `src/content/balance/magic.ts`.
 
-Off-hand: shield (Shieldcraft, hold to block, timed block parries), focus orb (magic strength), tool (lantern, instrument), or nothing (faster dodge recovery).
+Off-hand: shield (Shieldcraft, hold to block, timed block parries), a support piece (below), tool (lantern, instrument), or nothing (faster dodge recovery).
+
+**Support pieces (POW-M9-22, owner 2026-12-26).** Five kinds, one of each at every tier. A shield stops a blow, and a support piece gives that up for something else. Any piece goes with any weapon, and does only what its line says. Putting gear on or taking it off never heals. Numbers are in `src/content/balance/offHand.ts`.
+
+| Piece      | For                 | Tier 1 to tier 8                                                     | Made at      |
+| ---------- | ------------------- | -------------------------------------------------------------------- | ------------ |
+| Orb        | Mages who strike    | Spells hit 6% to 13% harder                                          | Tinker bench |
+| Tome       | Mages who last      | 8 to 32 more Focus, faster Focus, and 8 to 36 more Health            | Loom         |
+| Side blade | Blades, quick hands | 6% to 13% more critical hits, a dodge costs 10% to 24% less          | Anvil        |
+| Quiver     | Archers             | Arrows hit 3% to 6% harder, and 20% to 35% of them are not spent     | Loom         |
+| Bracer     | Close fighters      | Blows stagger 20% to 35% more, 6 to 27 more Health, and some defense | Tinker bench |
 
 With a shield equipped, a Guard button appears next to dodge in both schemes. Hold it to block (slower walk, frontal hits reduced, Stamina per blocked hit). A block begun just before an impact is a parry. In Flow, the hold-versus-toggle setting lets the player guard while moving without a second touch. Bows spend arrows from a quiver: a count per tier on the avatar, not Bag slots, fletched 100 a batch at the workbench (D32). Slings need no ammunition.
 
@@ -66,7 +76,7 @@ Two loadouts can be saved and swapped with one tap out of combat, with a short l
 
 Six schools. Each is a skill. Spells are techniques. A spell's damage grows with the rank of its school, never with the arms skill of the weapon held.
 
-Cloth robes, hoods and skirts from the scholar's robe up are caster cloth: a set trades defense for a deeper Focus pool, faster Focus and stronger spells. Charms and amulets add Focus. Everyday wool and linen, leather and metal do not. The numbers are in `src/content/balance/magic.ts`.
+Cloth robes, hoods and skirts from the scholar's robe up are caster cloth: a set trades defense for a deeper Focus pool, faster Focus, stronger spells and some Health, since ranks in magic do not toughen a body as ranks in arms do. Charms and amulets add Focus. Everyday wool and linen, leather and metal do not. The numbers are in `src/content/balance/magic.ts`.
 
 | School  | Role                              | Interacts with world                        |
 | ------- | --------------------------------- | ------------------------------------------- |

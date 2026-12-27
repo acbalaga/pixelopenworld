@@ -52,7 +52,7 @@ A tier stays about a quarter stronger than the one before.
 
 |                            | Tier 6 | Tier 7 | Tier 8 |
 | -------------------------- | ------ | ------ | ------ |
-| Common sword, power        | 35     | 44     | 55     |
+| Common sword, power        | 38     | 47     | 59     |
 | Metal chest piece, defense | 20     | 25     | 31     |
 | Weapon durability          | 220    | 250    | 280    |
 | Par rank (`parRank`)       | 50     | 60     | 70     |

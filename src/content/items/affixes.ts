@@ -87,7 +87,14 @@ export type ModStat =
   /** Damage of spells and of a wand's, staff's or rod's own blows, percent. */
   | 'spellPct'
   /** Focus every technique costs, percent. */
-  | 'focCostPct';
+  | 'focCostPct'
+  // Off-hand pieces (POW-M9-22).
+  /** Damage of blows of one weapon family, percent (arg: the family, `archery` for arrows). */
+  | 'familyPct'
+  /** What a weapon's blows add to a stagger bar, percent. */
+  | 'staggerPct'
+  /** The chance that a shot arrow is not used up, percent. */
+  | 'arrowSavePct';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {
