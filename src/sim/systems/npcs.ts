@@ -1,3 +1,4 @@
+import { formOf } from '../forms';
 import { findDialogue, findRequest, findShop } from '../../content/registry';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { buyClaim } from '../automation/claims';
@@ -69,6 +70,8 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
     if (def) startRequest(state, who, def);
   } else if ('turnIn' in e) turnIn(state, who, e.turnIn);
   else if ('learnTechnique' in e) learnTechnique(state, who, e.learnTechnique);
+  else if ('openShop' in e && formOf(state, who)?.noTrade)
+    emit(state.events, { type: 'formRefused', who, why: 'trade' });
   else if ('openShop' in e && findShop(e.openShop))
     emit(state.events, { type: 'shopOpened', who, shop: e.openShop });
   else if ('renown' in e) addRenown(state, who, RB.homeRegion, e.renown);

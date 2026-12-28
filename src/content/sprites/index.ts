@@ -26,6 +26,7 @@ import { ironvaleSprites } from './gen/ironvale';
 import { sunkenMireSprites } from './gen/sunkenMire';
 import { frostspineSprites } from './gen/frostspine';
 import { frostspineDungeonSprites } from './gen/frostspineDungeons';
+import { formSprites } from './gen/forms';
 import { frostspineCreatureSprites } from './gen/creaturesFrostspine';
 import { frostspineNodeSprites } from './gen/nodesFrostspine';
 import { FROST_ICONS } from './gen/itemsFrost';
@@ -80,6 +81,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...worldSprites(),
   ...loreSprites(),
   ...shutRoomSprites(),
+  ...formSprites(),
   ...projectileSprites(),
   ...skillFxSprites(),
   ...dawnmeadowSprites(),

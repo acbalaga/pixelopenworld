@@ -1,3 +1,4 @@
+import { FORM_IDS, type FormId } from '../../content/forms';
 import { SCRIPT_CHARS } from '../../content/lore/glyphs';
 import { CRAFTING } from '../../content/balance/crafting';
 import { MAP_BALANCE } from '../../content/balance/map';
@@ -200,6 +201,10 @@ export type Command =
   | { type: 'mastery'; what: 'houseDish' | 'twoInOne'; pick: string }
   /** Writes down what a mark of the old script is taken to be, or rubs it out (POW-M10-03). */
   | { type: 'loreMark'; mark: string; as: string | null }
+  /** Takes one of the shapes that are known, or with null is oneself again (POW-M10-09). */
+  | { type: 'form'; form: FormId | null }
+  /** The Chronicle's tally is whole (POW-M10-10). */
+  | { type: 'wholeTally' }
   /** The answer to the one question (POW-M10-08). */
   | { type: 'keeper'; answer: 'keep' | 'rest' }
   /** The player's own groups of old writing (POW-M10-05). */
@@ -788,6 +793,14 @@ export function validateCommand(raw: unknown): Validated {
       if (!what || typeof r.pick !== 'string' || r.pick.length > 48)
         return { ok: false, reason: 'bad pick' };
       return { ok: true, command: { type: 'mastery', what, pick: r.pick } };
+    }
+    case 'wholeTally':
+      return { ok: true, command: { type: 'wholeTally' } };
+    case 'form': {
+      const form = r.form === null ? null : FORM_IDS.find((f) => f === r.form);
+      return form === undefined
+        ? { ok: false, reason: 'bad form' }
+        : { ok: true, command: { type: 'form', form } };
     }
     case 'loreMark':
       if (!isMark(r.mark) || !(r.as === null || isMark(r.as)))

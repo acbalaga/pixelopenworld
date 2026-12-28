@@ -35,6 +35,7 @@ import {
   FS_ICE_ROOM_AT,
   FS_PUZZLE_SITES,
 } from '../../../pois/frostspineSecrets';
+import { FORM_SITES } from '../../../pois/formSites';
 import { FS_SINGULAR_SITES } from '../../../pois/frostspineSingularSites';
 import { FS_TRIAL_SITES } from '../../../pois/frostspineTrialSites';
 import { FROSTSPINE_POIS } from '../../../regions/frostspine/pois/pois';
@@ -431,7 +432,9 @@ const placements: Placement[] = [
   ...FROSTSPINE_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
   stamp('fs_sealed_shaft', { x: 75, y: 67 }),
   // The places its requests, quest lines, Trials and hidden quests send people to.
-  ...[...FS_REQUEST_SITES, ...FS_TRIAL_SITES, ...FS_SINGULAR_SITES].map((v) => ({ ...v })),
+  ...[...FS_REQUEST_SITES, ...FS_TRIAL_SITES, ...FS_SINGULAR_SITES, ...FORM_SITES.frostspine!].map(
+    (v) => ({ ...v }),
+  ),
   // Its secrets in the open: a chest each, and what wakes it.
   stamp('fs_poi_falls', { x: 116, y: 104 }),
   stamp('fs_poi_carver_yard', FS_CARVER_YARD_AT),

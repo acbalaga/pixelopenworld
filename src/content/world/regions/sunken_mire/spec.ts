@@ -1,6 +1,7 @@
 import { SM_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { SM_REQUEST_SITES } from '../../../pois/sunkenMireRequestSites';
 import { SM_PUZZLE_SITES, SM_RUBBING_AT, SM_YARD_AT } from '../../../pois/sunkenMireSecrets';
+import { FORM_SITES } from '../../../pois/formSites';
 import { SM_SINGULAR_SITES } from '../../../pois/sunkenMireSingularSites';
 import { SUNKEN_MIRE_POIS } from '../../../regions/sunken_mire/pois/pois';
 import { SM_REGION_SECRETS } from '../../../regions/sunken_mire/pois/secrets';
@@ -346,7 +347,11 @@ const placements: Placement[] = [
   stamp('sm_sealed_shaft', { x: 62, y: 108 }),
   // The places its requests, quest lines and hidden quests send people to.
   ...SM_REQUEST_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
-  ...SM_SINGULAR_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),
+  ...[...SM_SINGULAR_SITES, ...FORM_SITES.sunken_mire!].map((v) => ({
+    kind: v.kind,
+    x: v.x,
+    y: v.y,
+  })),
   // Its secrets in the open: a chest each, and what wakes it.
   stamp('sm_poi_yard', SM_YARD_AT),
   ...SM_PUZZLE_SITES.map((v) => ({ kind: v.kind, x: v.x, y: v.y })),

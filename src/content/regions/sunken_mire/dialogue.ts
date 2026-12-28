@@ -1,5 +1,6 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
 import { SM_HIDDEN_FLAGS } from '../../pois/sunkenMireSingularSites';
 import { withRequests } from '../../requests/authored';
@@ -95,6 +96,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.rope', max: 10 },
       { item: 'item.salt', max: 12 },
       { item: 'item.hay', max: 6 },
+      ...seedStock('shop.petra'),
       { item: 'item.waxed_cloth', max: 4 },
       { item: 'item.tome_waxed', max: 1 },
       { item: 'item.orb_amber', max: 1 },

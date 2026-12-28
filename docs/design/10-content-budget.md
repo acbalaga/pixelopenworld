@@ -30,6 +30,8 @@ The Chronicle tracks ten categories. 100% is all ten complete. The Unwritten is 
 | 9   | Paths     | 48 standard                                         | All earned. The 12 hidden Paths and 6 Forms are beyond 100%. |
 | 10  | Lore      | 144 fragments, 8 Truths                             | All found and linked                                         |
 
+**As built (POW-M10-10).** `src/sim/completion.ts` counts all ten from what a save already holds, so nothing is lost for somebody who did it before the page existed. The ten weigh the same. The counts of the game as it stands are in `reports/audit-100.md`, which `npx tsx tools/audit-100/index.ts --write` writes, with whether each entry can be had: 220 creatures and 38 bosses, 61 Waystones, 138 dungeons with every chest in them, 1,081 things, 200 requests and 40 Threads, 120 people and 12 halls. A chunk counts once the player has been near enough to uncover any of it. A thing that can only come from a hidden quest or a named fish is beyond the tally. At 100% a letter comes, once.
+
 Skills at 75 and standard Paths only are deliberate. The last stretch of any completion list should not be the worst part of the game. Grandmaster ranks, hidden Paths, Forms, Singulars (design/03), rankings first place, and legendary fish are "beyond 100%" and marked with a separate star. Their `estMinutes` still count toward a region's hours in the pacing ledger, because players do find them.
 
 ## Hours model

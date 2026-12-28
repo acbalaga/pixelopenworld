@@ -1,3 +1,4 @@
+import { normalForm } from './forms';
 import { hasLore, normalLore } from './lore';
 import type { Compartment } from '../content/furniture/pieces';
 import { createStore, destroy, query, spawn, setComp, type EntityStore } from './kernel/entities';
@@ -937,6 +938,8 @@ export interface SimState {
   lineRest?: number;
   /** Old writing found (POW-M10-02). Saved once anything is. */
   lore?: import('./lore').LoreState | undefined;
+  /** The shape the player has on (POW-M10-09), or none. */
+  form?: import('./forms').FormState | undefined;
   /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */
   drift?: import('./stones').DriftRide | undefined;
   bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;
@@ -1219,6 +1222,7 @@ function persistent(state: SimState): Omit<
     quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
     // Written only once a piece is found or a mark written down (POW-M10-02).
     lore: hasLore(state.lore) ? state.lore : undefined,
+    form: state.form?.on ? state.form : undefined,
     // Written only while a pool is held clean, so an older save reads as it did.
     mire: state.mire.cleared.length > 0 ? state.mire : undefined,
     // Written only once the cold or a sled run has something to say, so an older save reads as it did.
@@ -1282,6 +1286,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     deltas: raw.deltas ?? {},
     map: raw.map ?? newMapState(),
     lore: normalLore(raw.lore),
+    form: normalForm(raw.form),
     // A state from before Travelers has none: they start as a fresh generation from the seed.
     travelers: raw.travelers === undefined ? initialLives(raw.seed) : livesFromText(raw.travelers),
     // A state from before the mailbox has an empty one.

@@ -1,3 +1,4 @@
+import { formOf } from '../forms';
 import { drillTakePct } from '../bossDrill';
 import { atPeace, fireTakePct } from '../bossFires';
 import { coatSaves } from '../deepPieces';
@@ -5,7 +6,16 @@ import { weighsPct } from '../under/hook';
 import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
-import { activeMods, applyMods, hasStatus, modAdd, modPct, pathMods, statusMods } from '../mods';
+import {
+  activeMods,
+  applyMods,
+  hasStatus,
+  modAdd,
+  formMods,
+  modPct,
+  pathMods,
+  statusMods,
+} from '../mods';
 import { MAGIC } from '../../content/balance/magic';
 import { MINES_BALANCE } from '../../content/balance/mines';
 import { MIRE } from '../../content/balance/mire';
@@ -456,7 +466,7 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   );
   const defense = Math.max(
     SB.defenseFloor,
-    applyMods(cb?.defense ?? 0, 'defense', statusMods(state, dst)),
+    applyMods(cb?.defense ?? 0, 'defense', [...statusMods(state, dst), ...formMods(state, dst)]),
   );
   let amount = computeDamage(h.power, h.mult, h.rank, defense, h.element, {
     crit,
@@ -469,6 +479,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     if (at)
       amount = Math.max(1, Math.floor((amount * elementPct(state, h.elem, at.x, at.y)) / 100));
   }
+  // Fire is worst for whoever is made of water (POW-M10-09).
+  const wet = h.elem === 'ember' ? formOf(state, dst)?.firePct : undefined;
+  if (wet && amount > 0) amount = Math.floor((amount * wet) / 100);
   // A Grandmaster's blows, and a blow on one (POW-M9-10 part C).
   const friend = state.companionRt?.ent === h.src;
   const lead =

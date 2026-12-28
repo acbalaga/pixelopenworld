@@ -644,6 +644,15 @@ export type SimEvent =
   /** Something that only has words to it was looked at (POW-M10-07). */
   | { type: 'lookedAt'; id: number; who: number; look: string }
   | { type: 'keeperAnswered'; who: number; answer: 'keep' | 'rest' }
+  /** A shape was put on, or with null taken off; `lost` says why, if it was not asked for (POW-M10-09). */
+  | {
+      type: 'formChanged';
+      who: number;
+      form: import('../../content/forms').FormId | null;
+      lost: 'day' | 'water' | 'down' | null;
+    }
+  /** A press that the shape, or the place, does not allow. */
+  | { type: 'formRefused'; who: number; why: 'trade' | 'hands' | 'answer' | 'here' | 'soon' }
   /** One of the eight doors is no longer shut (POW-M10-05). A sound, and no word of it. */
   | { type: 'loreOpened'; who: number; place: number }
   | { type: 'storageOpened'; id: number; who: number }

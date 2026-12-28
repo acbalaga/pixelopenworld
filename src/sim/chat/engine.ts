@@ -1,3 +1,5 @@
+import { ECHO_LINES } from '../../content/chat/stories';
+import { formOf } from '../forms';
 import { rumorList } from '../../content/registry';
 import { creatureName } from '../../content/regionIndex';
 import { CHAT, PIT_RUMOR_BIAS, SCENES as SCENE_BALANCE } from '../../content/balance/chat';
@@ -347,6 +349,13 @@ function speak(
   toPlayer = false,
 ): void {
   const { state, chat } = c;
+  // To an echo, talk close by is what was first said there (POW-M10-09), and it is not to them.
+  const me = findAvatar(state);
+  if (channel === 'local' && !toPlayer && me !== null && formOf(state, me)?.unseen) {
+    text = ECHO_LINES[Math.floor(hash01(state.seed, slot, state.tick, 1300) * ECHO_LINES.length)]!;
+    slots = {};
+    chips = [];
+  }
   // A Local line from a template can be answered: the chips come from its category and regard.
   const offered = chips ?? (reply ? [] : offerFor(c, slot, template, channel, slots));
   const toYou =

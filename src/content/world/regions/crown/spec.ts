@@ -1,6 +1,7 @@
 import { CR_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { CR_REQUEST_SITES } from '../../../pois/crownRequestSites';
 import { CR_COOK_YARD_AT, CR_PUZZLE_SITES } from '../../../pois/crownSecrets';
+import { FORM_SITES } from '../../../pois/formSites';
 import { CR_SINGULAR_SITES } from '../../../pois/crownSingularSites';
 import { CROWN_POIS } from '../../../regions/crown/pois/pois';
 import { CR_REGION_SECRETS } from '../../../regions/crown/pois/secrets';
@@ -352,7 +353,7 @@ const placements: Placement[] = [
   // Its places of interest.
   ...CROWN_POIS.flatMap((p) => (p.stamp ? [stamp(p.stamp.id, p.stamp)] : [])),
   // The places its requests, quest lines and hidden quests send people to.
-  ...[...CR_REQUEST_SITES, ...CR_SINGULAR_SITES].map((v) => ({ ...v })),
+  ...[...CR_REQUEST_SITES, ...CR_SINGULAR_SITES, ...FORM_SITES.crown!].map((v) => ({ ...v })),
   // Its secrets in the open: a chest each, and what wakes it.
   stamp('cr_poi_cook_yard', CR_COOK_YARD_AT),
   ...CR_PUZZLE_SITES.map((v) => ({ ...v })),

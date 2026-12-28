@@ -41,6 +41,10 @@ import { PlotSheet } from '../ui/dom/plotSheet';
 import { HouseSheet } from '../ui/dom/houseSheet';
 import { PieceSheet } from '../ui/dom/pieceSheet';
 import { LorePanel } from '../ui/dom/lorePanel';
+import { FORM_IDS, formFlag } from '../content/forms';
+import { FORM_S } from '../content/strings/forms';
+import { formOf } from '../sim/forms';
+import { paleness, scents } from '../render/formView';
 import { pillarFrame } from '../ui/menu/roomsModel';
 import { PILLAR } from '../content/world/shutRooms';
 import { scriptEl, scriptSay } from '../ui/dom/script';
@@ -2822,7 +2826,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   ? y - 4
                   : y,
       atlas.animFlip(a),
-      (dead ? 0.35 : blink ? 0.45 : 1) * (id === who ? born(now) * (skillFx?.solid(id) ?? 1) : 1),
+      (dead ? 0.35 : blink ? 0.45 : 1) *
+        (id === who ? born(now) * (skillFx?.solid(id) ?? 1) * paleness(state, id, now) : 1),
     );
     if (spilled) renderer.drawSprite(Layer.Objects, frostFrames.over, x + 9, y + 2, false, 1);
     if (carted) drawCart(x, y);
@@ -3761,6 +3766,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             } else if (e.type === 'lookedAt' && e.who === who) {
               input.sampler.releaseAll();
               lorePanel.look(e.look, e.id);
+            } else if (e.type === 'formRefused' && e.who === who)
+              notices.toast(FORM_S.no[e.why], 'form');
+            else if (e.type === 'formChanged' && e.lost) notices.toast(FORM_S.lost[e.lost], 'form');
+            else if (e.type === 'flagSet' && e.flag.startsWith('form.')) {
+              const id = FORM_IDS.find((f) => formFlag(f) === e.flag);
+              if (id) notices.toast(FORM_S.found.replace('{name}', FORM_S.names[id]), 'form');
             }
             if ((e.type === 'requestReady' || e.type === 'requestStep') && e.who === who) {
               const line = requestNotice(state, who, e);
@@ -4330,7 +4341,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const a = animOf('char.player', moving ? 'walk' : 'idle', avatar.facing);
           renderer.drawSprite(Layer.Objects, atlas.animFrame(a, now), pxX, pxY, atlas.animFlip(a));
         } else {
-          drawActor('char.player', who, now, pxX, pxY);
+          drawActor(formOf(state, who)?.sprite ?? 'char.player', who, now, pxX, pxY);
           drawBreath(now, pxX, pxY);
         }
         const b = born(now);
@@ -4748,7 +4759,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   tx,
                   ty,
                   mmRevealed,
-                  sheet ? [] : mmMarks,
+                  sheet ? [] : [...mmMarks, ...scents(state, who)],
                   // In a house there is no sheet, and the small map keeps the room it is in.
                   !sheet && ty >= landEnd(regionId) ? undefined : mapMask(regionId, sheet),
                   sheet ? `${sheet.label}:${sheet.rooms.length}` : '',

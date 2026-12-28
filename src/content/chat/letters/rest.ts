@@ -91,3 +91,10 @@ export const DUEL_LOST: readonly LetterTemplate[] = [
   D(9, 'i won, but you taught me something. thanks'),
   D(10, 'a good fight deserves a good letter. so, thanks, {player}'),
 ];
+
+/** Once, to somebody who has done all of it (POW-M10-10). */
+export const WHOLE: LetterTemplate = {
+  id: 'letter.whole.n01',
+  kind: 'whole',
+  text: 'i asked around, {player}. nobody can name a place you have not been, or a thing you have not done. i have nothing to add. come and sit with me sometime, for no reason at all',
+};

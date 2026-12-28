@@ -38,6 +38,36 @@ export const NEW_STORIES: readonly string[] = [
   'i dreamed. is that strange? there was a door, and it was open, and it was only morning on the other side',
 ];
 
+/** Talk in the street as it was first said there, for whoever goes unseen among it (POW-M10-09). */
+export const ECHO_LINES: readonly string[] = [
+  'one more and then bed. i mean it this time',
+  'brb, dinner',
+  'can anyone hear the rain on my end? it is loud',
+  'my mom says hi',
+  'who has a spare torch. i have a test tomorrow so i have to be quick',
+  'wait for me, the bus is late',
+  'happy birthday!! we got you a hat',
+  'i got the job. i wanted to tell someone',
+  'he is asleep. i can play for an hour',
+  'is it snowing where you are too?',
+  'meet at the well like always',
+  'i have not been on in ages. what did i miss',
+  'my hands are cold, sorry, typing slow',
+  'save me a spot, i will be back after school',
+  'did you see? they added ducks',
+  'i will miss this place when i go to the city',
+  'someone take a picture of all of us',
+  'last night was the most fun i have had all year',
+  'she said yes!!',
+  "i am on my phone at my grandma's, do not make me run",
+  "that was my dad's character. i keep it logged in sometimes",
+  'ok who put forty chickens in the inn',
+  'the power went out here. playing by candle, very fitting',
+  'i do not want it to be sunday',
+  'we should do this every week',
+  'no goodbyes. see you tomorrow',
+];
+
 /** What a friend of long standing might have said, offered now and then as if by mistake, and the answer. */
 export const OLD_CHIPS: readonly { id: string; say: string; answer: string }[] = [
   {

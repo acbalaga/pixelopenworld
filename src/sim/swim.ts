@@ -2,7 +2,7 @@ import { SWIM, type SwimRow } from '../content/balance/swim';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { pointsOf, addXp } from './skills';
-import { modPct, pathMods, statusMods } from './mods';
+import { formMods, modPct, pathMods, statusMods } from './mods';
 import type { SimState } from './state';
 import { feetTile, strandAvatar, swimmableAt } from './tide';
 
@@ -104,10 +104,11 @@ export function swimSystem(state: SimState): void {
     // together quarter it.
     const pct =
       ((100 + modPct(pathMods(state, id), 'swimDrainPct')) *
-        (100 + modPct(statusMods(state, id), 'swimDrainPct'))) /
+        (100 + modPct([...statusMods(state, id), ...formMods(state, id)], 'swimDrainPct'))) /
         100 -
       100;
-    pools.sta = Math.max(0, pools.sta - swimDrain(pools.staMax, points, state.tick, pct));
+    if (pct > -100)
+      pools.sta = Math.max(0, pools.sta - swimDrain(pools.staMax, points, state.tick, pct));
     pools.lastSpend = state.tick;
     const last = m.get(id);
     const v = getComp(state.entities, id, 'vel');

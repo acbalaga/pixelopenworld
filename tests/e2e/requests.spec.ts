@@ -54,6 +54,15 @@ test('the board posts jobs, one is taken, shown in the log, and pinned on the HU
   const log = page.locator('.pow-requests');
   await expect(log).toContainText(title);
   await shot(page, 'requests-log');
+  // The tally loads with the late text: ten counts, and a sheet that names no land nobody has walked.
+  await page.locator('[data-key="page-tally"]').click();
+  await expect(page.locator('[data-key^="tally-"]')).toHaveCount(10);
+  await shot(page, 'tally');
+  await page.locator('[data-key="tally-dungeons"]').click();
+  await expect(page.locator('.pow-menu .pow-tally-land').last()).toContainText('not walked');
+  await shot(page, 'tally-sheet');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-key="page-requests"]').click();
   // One line each; the asker's words are in the request's sheet (POW-M8-29).
   await log.locator('.pow-request').first().click();
   const sheet = page.locator('.pow-menu .pow-part-sheet');

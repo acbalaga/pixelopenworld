@@ -68,11 +68,13 @@ const tickOf = (day: number, phase: string): number => {
 };
 
 describe('Sunken Mire hidden quests', () => {
-  it('are three, each with its text, and none says how it starts', () => {
+  it('are four, each with its text, and none says how it starts', () => {
     const mine = Object.values(SINGULARS).filter((d) => d.region === 'sunken_mire');
+    // With those that end in a shape (POW-M10-09, tests/sim/forms).
     expect(mine.map((d) => d.id).sort()).toEqual([
       'singular.bell_below',
       'singular.same_step',
+      'singular.still_pool',
       'singular.ten_lights',
     ]);
     for (const d of mine) {

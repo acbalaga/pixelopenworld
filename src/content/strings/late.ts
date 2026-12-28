@@ -1,3 +1,4 @@
+import type { Tallies } from '../completion/types';
 import type { Look, RoomWords } from './looks';
 import type { SingularText } from './singulars';
 
@@ -20,6 +21,10 @@ export const LATE: {
   /** What there is to read behind the shut doors (POW-M10-07), and in the last room. */
   looks: Readonly<Record<string, Look>>;
   rooms: RoomWords | null;
+  /** Letters from Travelers, by template. Read only by `sim/chat/letters.ts` when one is opened. */
+  letters: Readonly<Record<string, string>>;
+  /** What every land has, for the Chronicle's tally (POW-M10-10). */
+  tallies: Tallies | null;
 } = {
   signs: {},
   singulars: {},
@@ -29,4 +34,6 @@ export const LATE: {
   lorePlaces: {},
   looks: {},
   rooms: null,
+  letters: {},
+  tallies: null,
 };

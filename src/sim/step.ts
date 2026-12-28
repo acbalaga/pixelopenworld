@@ -26,7 +26,8 @@ import { gustSystem } from './systems/gust';
 import { moverSystem } from './systems/mover';
 import { tiltSystem } from './systems/tilt';
 import { seaSystem } from './sea';
-import { swimSystem } from './swim';
+import { isSwimming, swimSystem } from './swim';
+import { formSystem } from './forms';
 import { beamSystem } from './systems/beams';
 import { dungeonSystem, emberLightSystem } from './systems/dungeon';
 import { firedampSystem } from './systems/firedamp';
@@ -113,6 +114,9 @@ export function step(state: SimState, input: TickInput): number {
   return tick(state, SYSTEMS, input, handle);
 }
 
+/** What a shape does to its wearer (POW-M10-09): daylight, deep water, a fall. */
+const shapeSystem = (s: SimState): void => formSystem(s, (who) => isSwimming(s, who));
+
 /** Systems for a world with an avatar, in run order. */
 export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   streamSystem,
@@ -136,6 +140,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   railSystem,
   cartRiderSystem,
   swimSystem,
+  shapeSystem,
   mireSystem,
   diveSystem,
   climbSystem,

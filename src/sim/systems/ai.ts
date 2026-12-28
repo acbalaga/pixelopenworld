@@ -1,3 +1,4 @@
+import { formNoticePct } from '../forms';
 import { findCreature } from '../../content/registry';
 import { roleOf } from '../../content/creatures/roles';
 import { ATTACKS } from '../../content/combat/attacks';
@@ -76,7 +77,10 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     // it at the full range and did not has been passed by: that counts once per creature per hide.
     const hidden = (getComp(state.entities, id, 'statuses') ?? []).find((s) => s.id === 'hidden');
     // Quiet Step (POW-M9-10A): noticed from closer, hidden or not.
-    const quiet = Math.max(0, 100 + modPct(activeMods(state, id), 'noticedPct'));
+    // A shade after dark is hardly there at all (POW-M10-09).
+    const quiet =
+      (Math.max(0, 100 + modPct(activeMods(state, id), 'noticedPct')) * formNoticePct(state, id)) /
+      100;
     const reach = Math.floor(
       (range *
         ((ripplePct(state, id, by) * glassPct(state, id) * deepNotice(state, own, by, id)) /

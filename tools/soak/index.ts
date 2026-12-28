@@ -14,9 +14,11 @@
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { DOCK_BY_ID, SEA_CROSSING } from '../../src/content/boats';
+import { TALLIES } from '../../src/content/late/lands';
 import { WAYSTONES } from '../../src/content/world/waystones';
 import { validateSave } from '../../src/save/integrity';
 import { newBoat } from '../../src/sim/boatState';
+import { tally, wholePct } from '../../src/sim/completion';
 import { crossRegion, placeOf } from '../../src/sim/regionCross';
 import { serializeState } from '../../src/sim/state';
 import { BOAR, E, MOSSLING, Run, TPS } from '../../tests/support/bots';
@@ -141,6 +143,7 @@ async function main(): Promise<void> {
   const at200 = Math.round(last.gzKb + perHour * (200 - last.playHours));
   const growth = Math.round((last.heapMb - rows[1]!.heapMb) * 10) / 10;
   const flags = rows.flatMap((x) => x.reasons);
+  const cs = tally(r.s, r.me, TALLIES);
   const lines = [
     '# Whole-world soak (POW-M9-11)',
     '',
@@ -151,6 +154,8 @@ async function main(): Promise<void> {
     `**Validator:** ${flags.length === 0 ? 'no reason given on any save' : `${flags.length} reasons: ${[...new Set(flags)].join('; ')}`}.`,
     `**Memory:** ${growth >= 0 ? '+' : ''}${growth} MB from lap 2 to lap ${LAPS}${gc ? '' : ' (run without --expose-gc, so not collected first)'}.`,
     `**Save size:** ${last.gzKb} KB gzipped after ${last.playHours} hours of play, growing ${Math.round(perHour * 10) / 10} KB an hour: about ${at200} KB at 200 hours, against a budget of 500 KB.`,
+    '',
+    `**The Chronicle's tally after it:** ${wholePct(cs)}% (${cs.map((c) => `${c.id} ${c.have} of ${c.total}`).join(', ')}). The rest is out of the bot's reach by what it can do, and \`reports/audit-100.md\` shows that each of it can be had.`,
     '',
     'The bot plays in a small field in each region, so its map, its changes to the world and its journal stay small. A player who does everything saves more than this (`tests/sim/fullSave.test.ts` measures that save); the figure shows that nothing in the save grows on its own with time, region changes or the crowd.',
     '',

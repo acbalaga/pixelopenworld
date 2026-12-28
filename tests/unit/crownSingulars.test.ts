@@ -58,12 +58,14 @@ const tickOf = (day: number, phase: string): number => {
 };
 
 describe('Crown hidden quests', () => {
-  it('are three, each with its text, and none says how it starts', () => {
+  it('are four, each with its text, and none says how it starts', () => {
     const mine = Object.values(SINGULARS).filter((d) => d.region === 'crown');
+    // With those that end in a shape (POW-M10-09, tests/sim/forms).
     expect(mine.map((d) => d.id).sort()).toEqual([
       'singular.four_bells',
       'singular.last_dance',
       'singular.small_weather',
+      'singular.wrong_hour',
     ]);
     for (const d of mine) {
       const t = SINGULAR_TEXT[d.id]!;

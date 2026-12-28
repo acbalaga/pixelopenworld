@@ -1,3 +1,4 @@
+import { LETTERS } from '../chat/letters';
 import { addDialogueStrings } from '../strings/dialogue';
 import { DUNGEON_SIGNS } from '../strings/dungeonSigns';
 import { LATE } from '../strings/late';
@@ -8,6 +9,7 @@ import { addTrialStrings } from '../strings/skills';
 import { addTechniqueStrings } from '../strings/techniques';
 import { GRANDMASTER_TITLES, TECHNIQUE_100_STRINGS } from '../strings/techniques100';
 import { TRIAL_TEXT } from '../strings/trials';
+import { TALLIES } from './lands';
 
 /**
  * The late text (POW-M9-10 part C), a chunk of its own. Only `platform/lateText.ts` imports this in the
@@ -25,5 +27,7 @@ export function bringLateText(): void {
   LATE.lore = LORE_TEXT;
   LATE.lorePlaces = LORE_PLACE;
   LATE.looks = LOOKS;
+  LATE.letters = Object.fromEntries(LETTERS.map((l) => [l.id, l.text]));
+  LATE.tallies = TALLIES;
   LATE.rooms = { book: GUEST_BOOK, pillar: PILLAR_TEXT, keeper: KEEPER };
 }

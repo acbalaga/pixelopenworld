@@ -21,38 +21,38 @@ The field and the homestead are the only outdoor farmland. A house plot has a 2 
 
 Growth is in in-game days on the world clock. **Regrows** means after the first harvest the plant fruits again after that many days, until its season ends. **Seasons** are when it can be planted. A crop in the ground when its season ends stops growing and waits (it never dies). Winter has few crops by design.
 
-| #   | Crop        | Tier | Seasons          | Days | Regrows | Gives                          | Seed source        |
-| --- | ----------- | ---- | ---------------- | ---- | ------- | ------------------------------ | ------------------ |
-| 1   | Turnip      | 1    | spring, autumn   | 1    |         | turnip                         | Brin               |
-| 2   | Radish      | 1    | spring           | 1    |         | radish                         | Brin               |
-| 3   | Potato      | 1    | spring, autumn   | 2    |         | potato                         | Brin               |
-| 4   | Pea         | 1    | spring           | 2    | 1       | pea pod                        | Brin               |
-| 5   | Leek        | 1    | spring, autumn   | 2    |         | leek                           | Brin               |
-| 6   | Flax        | 1    | spring, summer   | 2    |         | `item.flax_fiber` (exists)     | Brin               |
-| 7   | Sunwort     | 1    | not winter       | 1    |         | `item.sunwort` (exists)        | Ilse               |
-| 8   | Dewmint     | 1    | spring, summer   | 1    |         | `item.dewmint` (exists)        | Ilse               |
-| 9   | Wheat       | 2    | summer, autumn   | 3    |         | wheat (Aldo mills it to flour) | Aldo               |
-| 10  | Barley      | 2    | summer           | 3    |         | barley                         | Aldo               |
-| 11  | Onion       | 2    | summer           | 2    |         | onion                          | Brin               |
-| 12  | Carrot      | 2    | spring, autumn   | 2    |         | carrot                         | Brin               |
-| 13  | Cabbage     | 2    | autumn           | 3    |         | cabbage                        | Tamsin             |
-| 14  | Tomato      | 2    | summer           | 3    | 1       | tomato                         | Tamsin             |
-| 15  | Runner bean | 2    | summer           | 2    | 1       | bean                           | Tamsin             |
-| 16  | Strawberry  | 2    | spring           | 3    | 1       | strawberry                     | Tamsin             |
-| 17  | Corn        | 3    | summer           | 4    |         | corn                           | Market             |
-| 18  | Pumpkin     | 3    | autumn           | 4    |         | pumpkin (giant crop, see 2.2)  | Tamsin, heart 3    |
-| 19  | Pepper      | 3    | summer           | 3    | 1       | pepper                         | Market             |
-| 20  | Garlic      | 3    | spring           | 3    |         | garlic                         | Hesper             |
-| 21  | Beet        | 3    | autumn           | 3    |         | beet                           | Market             |
-| 22  | Hops        | 3    | summer           | 4    | 2       | hops                           | Hesper, heart 2    |
-| 23  | Glowcap bed | 3    | any (shade only) | 3    |         | `item.glowcap` (exists)        | Ilse, heart 2      |
-| 24  | Woad        | 3    | summer           | 3    |         | woad leaf (blue dye)           | Mara               |
-| 25  | Sweet melon | 4    | summer           | 5    |         | melon (giant crop)             | Market, Farming 30 |
-| 26  | Saffron     | 4    | autumn           | 5    |         | saffron (spice, high value)    | Market, Farming 30 |
-| 27  | Frost kale  | 4    | winter           | 4    |         | kale                           | Tamsin, heart 4    |
-| 28  | Frostroot   | 4    | winter           | 5    |         | frostroot                      | Old Fen            |
-| 29  | Artichoke   | 4    | spring           | 5    |         | artichoke                      | Market, Farming 30 |
-| 30  | Honeyvine   | 4    | autumn           | 6    | 2       | honeygrape                     | Market, Farming 40 |
+| #   | Crop        | Tier | Seasons          | Days | Regrows | Gives                          | Seed source                      |
+| --- | ----------- | ---- | ---------------- | ---- | ------- | ------------------------------ | -------------------------------- |
+| 1   | Turnip      | 1    | spring, autumn   | 1    |         | turnip                         | Brin                             |
+| 2   | Radish      | 1    | spring           | 1    |         | radish                         | Brin                             |
+| 3   | Potato      | 1    | spring, autumn   | 2    |         | potato                         | Brin                             |
+| 4   | Pea         | 1    | spring           | 2    | 1       | pea pod                        | Brin                             |
+| 5   | Leek        | 1    | spring, autumn   | 2    |         | leek                           | Brin                             |
+| 6   | Flax        | 1    | spring, summer   | 2    |         | `item.flax_fiber` (exists)     | Brin                             |
+| 7   | Sunwort     | 1    | not winter       | 1    |         | `item.sunwort` (exists)        | Ilse                             |
+| 8   | Dewmint     | 1    | spring, summer   | 1    |         | `item.dewmint` (exists)        | Ilse                             |
+| 9   | Wheat       | 2    | summer, autumn   | 3    |         | wheat (Aldo mills it to flour) | Aldo                             |
+| 10  | Barley      | 2    | summer           | 3    |         | barley                         | Aldo                             |
+| 11  | Onion       | 2    | summer           | 2    |         | onion                          | Brin                             |
+| 12  | Carrot      | 2    | spring, autumn   | 2    |         | carrot                         | Brin                             |
+| 13  | Cabbage     | 2    | autumn           | 3    |         | cabbage                        | Tamsin                           |
+| 14  | Tomato      | 2    | summer           | 3    | 1       | tomato                         | Tamsin                           |
+| 15  | Runner bean | 2    | summer           | 2    | 1       | bean                           | Tamsin                           |
+| 16  | Strawberry  | 2    | spring           | 3    | 1       | strawberry                     | Tamsin                           |
+| 17  | Corn        | 3    | summer           | 4    |         | corn                           | Orrin (Saltreach)                |
+| 18  | Pumpkin     | 3    | autumn           | 4    |         | pumpkin (giant crop, see 2.2)  | Tamsin, heart 3                  |
+| 19  | Pepper      | 3    | summer           | 3    | 1       | pepper                         | Marta (Ironvale)                 |
+| 20  | Garlic      | 3    | spring           | 3    |         | garlic                         | Hesper                           |
+| 21  | Beet        | 3    | autumn           | 3    |         | beet                           | Orrin (Saltreach)                |
+| 22  | Hops        | 3    | summer           | 4    | 2       | hops                           | Hesper                           |
+| 23  | Glowcap bed | 3    | any (shade only) | 3    |         | `item.glowcap` (exists)        | Ilse, heart 2                    |
+| 24  | Woad        | 3    | summer           | 3    |         | woad leaf (blue dye)           | Mara                             |
+| 25  | Sweet melon | 4    | summer           | 5    |         | melon (giant crop)             | Oriel (Glass Desert), Farming 30 |
+| 26  | Saffron     | 4    | autumn           | 5    |         | saffron (spice, high value)    | Oriel (Glass Desert), Farming 30 |
+| 27  | Frost kale  | 4    | winter           | 4    |         | kale                           | Signe (Frostspine)               |
+| 28  | Frostroot   | 4    | winter           | 5    |         | frostroot                      | Old Fen                          |
+| 29  | Artichoke   | 4    | spring           | 5    |         | artichoke                      | Petra (Sunken Mire), Farming 30  |
+| 30  | Honeyvine   | 4    | autumn           | 6    | 2       | honeygrape                     | Market, Farming 40               |
 
 Seeds also come from `item.seed_pod` (exists): planting an unknown pod grows a random tier 1 or 2 crop of the season and teaches its seed. That is the farming version of experimenting.
 

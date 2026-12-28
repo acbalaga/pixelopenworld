@@ -13,6 +13,7 @@ export const LETTER_KINDS = [
   'duelWon',
   'duelLost',
   'market',
+  'whole',
 ] as const;
 export type LetterKind = (typeof LETTER_KINDS)[number];
 
@@ -32,4 +33,5 @@ export const LETTER_SLOTS: Readonly<Record<LetterKind, readonly string[]>> = {
   duelWon: ['player'],
   duelLost: ['player'],
   market: ['player', 'item', 'qty', 'coin'],
+  whole: ['player'],
 };
