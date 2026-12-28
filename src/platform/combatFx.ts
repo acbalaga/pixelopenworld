@@ -112,6 +112,9 @@ export function sfxFor(
     case 'magicBurst':
     case 'turned':
       return 'sfx.slam';
+    case 'loreOpened':
+      // A door, a long way off (POW-M10-05).
+      return e.who === playerId ? 'sfx.door_far' : null;
     case 'loreFound':
       return e.who === playerId ? 'sfx.chime' : null;
     case 'mastery':

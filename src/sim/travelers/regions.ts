@@ -1,3 +1,4 @@
+import { ODD } from '../../content/lore/oddities';
 import {
   CROWN_VISIT,
   HOME_REGIONS,
@@ -32,7 +33,7 @@ export const campKept = (t: TravelerIdentity): string | undefined =>
 /** The region a Traveler plays in on real day `day`: home, or by dice the first town, the Crown, or anywhere. */
 export function regionOn(seed: number, t: TravelerIdentity, day: number): string {
   const home = homeRegion(t);
-  if (!Number.isFinite(day) || campKept(t)) return home;
+  if (!Number.isFinite(day) || campKept(t) || t.slot === ODD.mira.slot) return home;
   if (home !== 'dawnmeadow') {
     const roll = hash01(seed, t.slot, 812, day);
     if (roll < TOWN_VISIT) return 'dawnmeadow';

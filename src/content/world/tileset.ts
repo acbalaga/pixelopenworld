@@ -791,6 +791,21 @@ export const TILESET: readonly string[] = [
   'tile.rope_coil',
   'tile.market_sacks',
   'tile.stock_shelf',
+  // Behind the shut doors (POW-M10-07).
+  ...DUNGEON_THEMES.slice(138, 140).flatMap((t) => themeTiles(t.id)),
+  'tile.sr_cube',
+  'tile.sr_cube_far',
+  'tile.sr_flat_tree',
+  'tile.sr_ruler',
+  'tile.sr_desk',
+  'tile.sr_chair',
+  'tile.sr_plant',
+  'tile.sr_try_0',
+  'tile.sr_try_1',
+  'tile.sr_try_2',
+  'tile.sr_try_3',
+  'tile.sr_flowers',
+  'tile.sr_stool',
 ];
 
 /**

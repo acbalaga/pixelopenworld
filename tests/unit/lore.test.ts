@@ -10,6 +10,7 @@ import {
   inScript,
 } from '../../src/content/lore/fragments';
 import { SCRIPT_CHARS, strokesOf } from '../../src/content/lore/glyphs';
+import { SIGHTS } from '../../src/content/lore/theory';
 import { LORE_PLACE, LORE_TEXT } from '../../src/content/strings/lore';
 import { LORE_S, PLAIN_TABLETS } from '../../src/content/strings/lorePage';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -31,10 +32,12 @@ describe('what is written (POW-M10-02)', () => {
   it('has words, a place and a fixture for each of the 144', () => {
     expect(FRAGMENTS).toHaveLength(144);
     const ids = FRAGMENTS.map((f) => f.id).sort();
-    expect(Object.keys(LORE_TEXT).sort()).toEqual(ids);
-    expect(Object.keys(LORE_PLACE).sort()).toEqual(ids);
+    // And for the six things that are seen, not read (POW-M10-06).
+    const all = [...ids, ...Object.values(SIGHTS)].sort();
+    expect(Object.keys(LORE_TEXT).sort()).toEqual(all);
+    expect(Object.keys(LORE_PLACE).sort()).toEqual(all);
     for (const id of ids) expect(FIXTURES[fragmentFixture(id)]?.piece).toBe(id);
-    expect(new Set(Object.values(LORE_TEXT)).size).toBe(144);
+    expect(new Set(Object.values(LORE_TEXT)).size).toBe(150);
   });
 
   it('uses only letters and numerals with a mark, where it is in the old script', () => {

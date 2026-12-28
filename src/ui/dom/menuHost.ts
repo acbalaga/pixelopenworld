@@ -19,7 +19,8 @@ export type SheetKind =
   | 'recipe'
   | 'person'
   | 'writing'
-  | 'mark';
+  | 'mark'
+  | 'pile';
 
 /** A sheet as a tab builds it: what it shows, and a string that changes when that does. */
 export interface SheetSpec {

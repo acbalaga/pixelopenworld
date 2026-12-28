@@ -1,3 +1,5 @@
+import { ODD } from '../../content/lore/oddities';
+import { atRest } from '../oddities';
 import { findCreature, hasPack } from '../../content/registry';
 import { indexed, indexedRegion } from '../../content/regionIndex';
 import { crowdPlaces, placeIfLoaded, placeRegion, regionOn, campKept } from './regions';
@@ -163,6 +165,8 @@ function loadSessions(crowd: Crowd, ids: readonly TravelerIdentity[], day: numbe
 }
 
 function inSession(crowd: Crowd, slot: number, minute: number): boolean {
+  // One of them has never been seen to leave (POW-M10-06).
+  if (slot === ODD.mira.slot) return true;
   for (const s of crowd.today[slot] ?? []) if (minute >= s.start && minute < s.end) return true;
   for (const s of crowd.yesterday[slot] ?? [])
     if (s.end > MIN_PER_DAY && minute + MIN_PER_DAY >= s.start && minute + MIN_PER_DAY < s.end)
@@ -312,6 +316,13 @@ function campFor(state: SimState, crowd: Crowd, t: TravelerIdentity): string | n
     return n < CAMP.max;
   });
   return open.length > 0 ? pick(r, open) : null;
+}
+
+/** Where one of them is at dusk, whatever else there was to do. */
+function atThePier(now: Doing | null): Doing {
+  const place = placeIdx(ODD.mira.place);
+  if (now?.place === place && now.eta === 0) return now;
+  return { kind: 'social', place, left: 1, eta: 0, from: place, total: 0, skill: -1, thing: '' };
 }
 
 /** Picks the next thing for an online Traveler. Pure in the state and the travelers stream. */
@@ -928,7 +939,7 @@ export function travelersSystem(state: SimState): void {
   loadSessions(crowd, ids, day);
   const m = local - day * MIN_PER_DAY;
   for (const t of ids) {
-    const on = inSession(crowd, t.slot, m);
+    const on = inSession(crowd, t.slot, m) && !atRest(state, t.slot);
     const was = crowd.online[t.slot] === 1;
     if (on && !was) login(state, crowd, t);
     else if (!on && was) {
@@ -939,6 +950,11 @@ export function travelersSystem(state: SimState): void {
     if (!on) continue;
     // A party member's minutes are the party's: no abstract step.
     if (memberOf(state, t.slot)) continue;
+    if (t.slot === ODD.mira.slot && dayPhase(state.worldTick) === 'dusk') {
+      crowd.doing[t.slot] = atThePier(crowd.doing[t.slot] ?? null);
+      if (!crowd.promoted[t.slot]) state.travelers[t.slot]!.place = placeIdx(ODD.mira.place);
+      continue;
+    }
     if (!crowd.promoted[t.slot]) stepTraveler(state, crowd, clock, t);
     else if ((crowd.entOf[t.slot] ?? -1) >= 0) stepTraveler(state, crowd, clock, t, true);
   }

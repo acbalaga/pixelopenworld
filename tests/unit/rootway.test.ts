@@ -1,3 +1,4 @@
+import { doorKind, PLACES, roomDoorKind } from '../../src/content/lore/theory';
 import {
   IRONVALE_BUILT,
   SUNKEN_MIRE_BUILT,
@@ -131,6 +132,8 @@ describe('the Rootway graph', () => {
     for (const f of CROWN_FIXTURES) elsewhere.add(f.kind);
     // The wagon in the caravan (tests/sim/housing).
     for (const f of interiorsOf('glass_desert').flatMap((i) => i.fixtures())) elsewhere.add(f.kind);
+    // Both ends of the Undercroft's shut doors (tests/sim/doorways, tests/sim/theory).
+    for (let n = 1; n <= PLACES; n++) elsewhere.add(doorKind(n)).add(roomDoorKind(n));
     for (const f of Object.values(FIXTURES)) {
       if (elsewhere.has(f.kind)) continue;
       if (!f.at || (f.type !== 'portal' && f.type !== 'arrival')) continue;

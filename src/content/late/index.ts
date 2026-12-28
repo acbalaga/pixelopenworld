@@ -1,6 +1,7 @@
 import { addDialogueStrings } from '../strings/dialogue';
 import { DUNGEON_SIGNS } from '../strings/dungeonSigns';
 import { LATE } from '../strings/late';
+import { GUEST_BOOK, KEEPER, LOOKS, PILLAR_TEXT } from '../strings/looks';
 import { LORE_PLACE, LORE_TEXT } from '../strings/lore';
 import { SINGULAR_TEXT, WORLD_FIRST_LINE } from '../strings/singulars';
 import { addTrialStrings } from '../strings/skills';
@@ -23,4 +24,6 @@ export function bringLateText(): void {
   LATE.titles = GRANDMASTER_TITLES;
   LATE.lore = LORE_TEXT;
   LATE.lorePlaces = LORE_PLACE;
+  LATE.looks = LOOKS;
+  LATE.rooms = { book: GUEST_BOOK, pillar: PILLAR_TEXT, keeper: KEEPER };
 }

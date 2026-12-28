@@ -1,3 +1,4 @@
+import { OLD_CHIPS } from './stories';
 import type { Archetype, Temper } from '../travelers/types';
 import type { Category, ChipIntent } from './types';
 
@@ -18,6 +19,8 @@ export const CHIPS: Readonly<Record<string, Chip>> = Object.fromEntries(
   (
     [
       ['hi', 'Hey there', 'reply'],
+      ['story', 'Tell me a story', 'reply'],
+      ...OLD_CHIPS.map((o) => [o.id, o.say, 'reply'] as const),
       ['how', 'How is it going?', 'reply'],
       ['help', 'Need a hand?', 'reply'],
       ['joke', 'Ha, good one', 'reply'],
@@ -185,12 +188,15 @@ export const TOPIC_CHIPS: readonly string[] = [
   'ties',
   'rumor',
   'remember',
+  'story',
 ];
 
 const R = (text: string, temper?: Temper): Reply => (temper ? { text, temper } : { text });
 
 /** The Traveler's side of each chip. Every chip has at least one reply every temper can give. */
 export const REPLIES: Readonly<Record<string, readonly Reply[]>> = {
+  ...Object.fromEntries(OLD_CHIPS.map((o) => [o.id, [{ text: o.answer }]])),
+  story: [R('another time. i cannot think of one')],
   hi: [
     R('hey'),
     R('hello there'),

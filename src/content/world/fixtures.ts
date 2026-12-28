@@ -4,6 +4,8 @@
  */
 
 import { LORE_FIXTURES } from '../lore/fixtures';
+import { SHUT_DOOR_TILES } from './dungeons/cellars';
+import { shutRoomFixtures } from './shutRooms';
 import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
 import { onPackRegistered } from '../registry';
@@ -65,6 +67,8 @@ export type FixtureType =
   | 'tablet'
   /** A piece of old writing (POW-M10-02): looking at it shows it, and keeps it. Nothing solid. */
   | 'lore'
+  /** Something to look at, whose words are in `strings/looks.ts` (POW-M10-07). It keeps nothing. */
+  | 'look'
   | 'waystone'
   | 'storage'
   | 'board'
@@ -192,6 +196,12 @@ export interface FixtureDef {
   type: FixtureType;
   /** Lore: the piece it holds, by id. */
   piece?: string;
+  /** Look: the words to show, by id. */
+  look?: string;
+  /** Portal: one of the eight doors that stay shut until the player's own board opens them (POW-M10-05). */
+  shutDoor?: number;
+  /** Portal: what it looks like once it is open. */
+  openSprite?: string;
   /** Keeps the cold off whoever stands within this many tiles (POW-M9-04). */
   warm?: number;
   /** Its warmth comes only while it burns (a hearth, POW-M9-05). */
@@ -1325,6 +1335,7 @@ const table: Record<string, FixtureDef> = Object.fromEntries(
     ...CROWN_FIXTURES,
     ...FURNITURE_FIXTURES,
     ...LORE_FIXTURES,
+    ...shutRoomFixtures(SHUT_DOOR_TILES),
   ].map((f) => [f.kind, f]),
 );
 // A region's dungeons bring theirs with its pack (POW-M9-08).

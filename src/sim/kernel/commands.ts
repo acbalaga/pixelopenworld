@@ -200,6 +200,16 @@ export type Command =
   | { type: 'mastery'; what: 'houseDish' | 'twoInOne'; pick: string }
   /** Writes down what a mark of the old script is taken to be, or rubs it out (POW-M10-03). */
   | { type: 'loreMark'; mark: string; as: string | null }
+  /** The answer to the one question (POW-M10-08). */
+  | { type: 'keeper'; answer: 'keep' | 'rest' }
+  /** The player's own groups of old writing (POW-M10-05). */
+  | {
+      type: 'loreBoard';
+      op: 'new' | 'clear' | 'put' | 'take' | 'tag';
+      group: number;
+      card: string;
+      tag: number;
+    }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -300,6 +310,8 @@ function isCoord(n: unknown): n is number {
 }
 
 /** Validates untrusted input into a Command. */
+const isSmall = (n: unknown, least: number): n is number =>
+  Number.isInteger(n) && (n as number) >= least && (n as number) < 64;
 const isMark = (c: unknown): c is string => typeof c === 'string' && SCRIPT_CHARS.includes(c);
 
 export function validateCommand(raw: unknown): Validated {
@@ -781,6 +793,24 @@ export function validateCommand(raw: unknown): Validated {
       if (!isMark(r.mark) || !(r.as === null || isMark(r.as)))
         return { ok: false, reason: 'bad mark' };
       return { ok: true, command: { type: 'loreMark', mark: r.mark, as: r.as } };
+    case 'keeper':
+      if (r.answer !== 'keep' && r.answer !== 'rest') return { ok: false, reason: 'bad answer' };
+      return { ok: true, command: { type: 'keeper', answer: r.answer } };
+    case 'loreBoard': {
+      const op = (['new', 'clear', 'put', 'take', 'tag'] as const).find((o) => o === r.op);
+      const group = r.group ?? 0;
+      const card = r.card ?? '';
+      const tag = r.tag ?? -1;
+      if (
+        !op ||
+        !isSmall(group, 0) ||
+        !isSmall(tag, -1) ||
+        typeof card !== 'string' ||
+        card.length > 16
+      )
+        return { ok: false, reason: 'bad group' };
+      return { ok: true, command: { type: 'loreBoard', op, group, card, tag } };
+    }
     case 'companion': {
       const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount', 'second'] as const;
       const op = ops.find((o) => o === r.op);

@@ -641,6 +641,11 @@ export type SimEvent =
   /** A piece of old writing was looked at, and kept for the first time (POW-M10-02). */
   | { type: 'loreRead'; id: number; who: number; piece: string }
   | { type: 'loreFound'; who: number; piece: string }
+  /** Something that only has words to it was looked at (POW-M10-07). */
+  | { type: 'lookedAt'; id: number; who: number; look: string }
+  | { type: 'keeperAnswered'; who: number; answer: 'keep' | 'rest' }
+  /** One of the eight doors is no longer shut (POW-M10-05). A sound, and no word of it. */
+  | { type: 'loreOpened'; who: number; place: number }
   | { type: 'storageOpened'; id: number; who: number }
   | { type: 'boardOpened'; id: number; who: number; board: string }
   | { type: 'storageMoved'; who: number; item: string; qty: number; dir: 'in' | 'out' }

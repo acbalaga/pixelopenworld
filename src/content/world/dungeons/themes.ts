@@ -40,7 +40,11 @@ export type FloorStyle =
   /** Flagstones with sand blown into their joints and over their corners (the Glass Desert). */
   | 'sanded'
   /** Panes of dark glass in a thin frame, with the light sliding across them (the Mirror Stair). */
-  | 'panes';
+  | 'panes'
+  /** A plain gray floor with a line at every tile's edge, as nobody would build it (POW-M10-07). */
+  | 'grid'
+  /** Short carpet, in squares, worn between two desks (POW-M10-07). */
+  | 'carpet';
 
 /** What a wall is made of. */
 export type WallStyle =
@@ -84,7 +88,11 @@ export type WallStyle =
   /** Tall mirrors side by side in narrow frames (the Mirror Stair). */
   | 'mirrors'
   /** Red rock laid down in bands by an old wind (the Glass Desert's canyons). */
-  | 'strata';
+  | 'strata'
+  /** Flat gray, and a line round it (POW-M10-07). */
+  | 'blank'
+  /** A painted wall with a rail along it, and a socket (POW-M10-07). */
+  | 'drywall';
 
 /** The looks of a dungeon's working parts. Each names a sprite `prop.dg_<part>_<look>`. */
 export interface ThemeKit {
@@ -2066,6 +2074,34 @@ const ROWS: readonly Row[] = [
     ['feather', 'pebble', 'feather'],
     24,
     0.26,
+  ],
+  // Behind two of the shut doors (POW-M10-07). blockout: gray, and measured.
+  [
+    'blockout',
+    'grid',
+    [28, 29, 30, 31],
+    OCHRE,
+    'blank',
+    [28, 29, 30, 31],
+    OCHRE,
+    kit('iron', 'iron', 'crate', 'wheel'),
+    ['pebble'],
+    19,
+    0,
+  ],
+  // office: carpet, paint, and a light that has been on for a long time.
+  [
+    'office',
+    'carpet',
+    [16, 17, 18, 19],
+    WATER,
+    'drywall',
+    [1, 2, 19, 3],
+    WATER,
+    kit('iron', 'iron', 'crate', 'wheel'),
+    ['page'],
+    19,
+    0.04,
   ],
 ];
 

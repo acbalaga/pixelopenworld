@@ -1,3 +1,9 @@
+import { NEW_STORIES, OLD_CHIPS, STORIES } from '../../content/chat/stories';
+import { ODD } from '../../content/lore/oddities';
+import { findAvatar } from '../../shared/summary';
+import { loreFor, seeSight } from '../lore';
+import { storyOpen } from '../oddities';
+import { dayIndex } from '../time';
 import { creatureName } from '../../content/regionIndex';
 import { rumorList } from '../../content/registry';
 import { TALK } from '../../content/balance/chat';
@@ -71,6 +77,8 @@ interface Line {
   slots: Record<string, string>;
   /** Chips that answer the line itself, when it asks something. */
   asks: readonly string[];
+  /** Said exactly as it is written, whatever the speaker's way of typing. */
+  plain?: true;
 }
 
 type Facts = Record<string, string | undefined>;
@@ -156,6 +164,8 @@ function open(c: Ctx, t: TravelerIdentity, talk: Talk, topic: string): boolean {
       return tellable(c).length > 0;
     case 'remember':
       return life.memory.length > 0 && !c.chat.said.has(t.slot) && tierNow(life, c.real) >= 1;
+    case 'story':
+      return tierNow(life, c.real) >= 3 && storyOpen(c.state, t.slot);
     default:
       return true;
   }
@@ -198,6 +208,9 @@ function answerTo(c: Ctx, t: TravelerIdentity, talk: Talk, chip: string, d: () =
       line = r ? say(RUMOR_TALK.tell, { rumor: r.text }) : say(RUMOR_TALK.none);
       break;
     }
+    case 'story':
+      line = { text: tellStory(c, t.slot, d), slots: {}, asks: ['goodtoknow'], plain: true };
+      break;
     case 'sure':
       line = say(RUMOR_TALK.sure);
       break;
@@ -211,6 +224,20 @@ function answerTo(c: Ctx, t: TravelerIdentity, talk: Talk, chip: string, d: () =
     }
   }
   return line ?? say(REPLIES[chip] ?? []) ?? { text: 'hm', slots: {}, asks: [] };
+}
+
+/** A close friend's one story, told the same way each time, or now and then a new one (POW-M10-06, 08). */
+function tellStory(c: Ctx, slot: number, d: () => number): string {
+  const lore = loreFor(c.state);
+  const again = lore.told[slot] !== undefined;
+  lore.told[slot] = dayIndex(c.state.worldTick);
+  if (lore.keeper?.answer === 'keep' && d() < ODD.newStory)
+    return NEW_STORIES[Math.floor(d() * NEW_STORIES.length)]!;
+  if (again) {
+    const who = findAvatar(c.state);
+    if (who !== null) seeSight(c.state, who, 'twice');
+  }
+  return STORIES[slot % STORIES.length]!;
 }
 
 /** What the player can say next, 2 to 4 chips, or none when there is nothing left to ask. */
@@ -227,6 +254,9 @@ function nextChips(
   while (topics.length < TALK.topics - answers.length && pool.length > 0)
     topics.push(...pool.splice(Math.floor(d() * pool.length), 1));
   if (answers.length + topics.length === 0) return [];
+  // Now and then, among a friend's chips, one that nobody could know to say (POW-M10-06).
+  if (topics.length > 1 && tierNow(c.state.travelers[t.slot]!, c.real) >= 2 && d() < ODD.oldChip)
+    topics[topics.length - 1] = OLD_CHIPS[Math.floor(d() * OLD_CHIPS.length)]!.id;
   return [...answers, ...topics, 'later'];
 }
 
@@ -248,7 +278,7 @@ function sayTo(
     due,
     slot,
     channel,
-    text: h.voice(c, slot, line.text, d),
+    text: line.plain ? line.text : h.voice(c, slot, line.text, d),
     template,
     source: h.source(c, `state:${template}:${slot}:${due}`, template),
     reply: true,

@@ -58,6 +58,8 @@ export function marksMet(state: SimState, who: EntityId): MarkRow[] {
     if (!inScript(p.def)) continue;
     for (const c of p.text.toLowerCase()) if (strokesOf(c)) seen.set(c, (seen.get(c) ?? 0) + 1);
   }
+  // Whoever has read the chart has every mark written down, met in the world or not.
+  for (const c of Object.keys(key)) if (!seen.has(c)) seen.set(c, 0);
   return [...seen].map(([char, n], i) => ({
     n: i + 1,
     char,

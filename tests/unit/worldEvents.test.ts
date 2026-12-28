@@ -126,7 +126,7 @@ describe('the scheduler', () => {
     for (const x of soon)
       expect(x.inMin).toBeLessThanOrEqual(SCHEDULES[x.kind as 'raid']!.announce);
     const cal = calendarOf(s);
-    expect(cal.map((c) => c.kind).sort()).toEqual(['invasion', 'market', 'raid']);
+    expect(cal.map((c) => c.kind).sort()).toEqual(['invasion', 'maintenance', 'market', 'raid']);
     for (const c of cal) expect(c.inMin).toBeGreaterThanOrEqual(0);
   });
 

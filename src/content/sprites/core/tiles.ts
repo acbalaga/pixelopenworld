@@ -667,6 +667,24 @@ const glassDesert: TileDef[] = [
   ].map((n) => solidTile(`tile.${n}`)),
 ];
 
+/** What stands behind the shut doors of the Undercroft (POW-M10-07). */
+const shutRooms: readonly TileDef[] = [
+  ...['ruler', 'flowers'].map((n): TileDef => ({ ...detailTile(`tile.sr_${n}`), tags: [] })),
+  ...[
+    'cube',
+    'cube_far',
+    'flat_tree',
+    'desk',
+    'chair',
+    'plant',
+    'try_0',
+    'try_1',
+    'try_2',
+    'try_3',
+    'stool',
+  ].map((n) => solidTile(`tile.sr_${n}`)),
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -680,4 +698,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...frostspine,
   ...glassDesert,
   ...crown,
+  ...shutRooms,
 ];

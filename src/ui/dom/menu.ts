@@ -58,7 +58,7 @@ import { buttonSheet, renderSkills, skillSheet, skillsSignature } from './skills
 import { BagTab, itemSheet } from './bagTab';
 import { ChronicleTab, journalSheet, recipeSheet } from './chronicleTab';
 import { setView } from './views';
-import { markSheet, writingSheet } from './writingPage';
+import { markSheet, pileSheet, writingSheet } from './writingPage';
 import { button, pageTabs, type MenuHost, type SheetKind, type SheetSpec } from './menuHost';
 
 export const TAB_IDS = [
@@ -856,6 +856,8 @@ export class MenuSheet {
         return this.chronicle().personSheet(id);
       case 'writing':
         return writingSheet(this.host, id);
+      case 'pile':
+        return pileSheet(this.host, Number(id));
       case 'mark':
         return markSheet(this.host, Number(id));
       default:

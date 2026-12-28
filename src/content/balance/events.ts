@@ -29,8 +29,8 @@ export const SCHEDULES: Readonly<Record<EventKind, EventSchedule | null>> = {
     duration: 12 * 60,
     announce: 30,
   },
-  /** "Maintenance": the mechanism exists, nothing is scheduled yet (M10 fills it). */
-  maintenance: null,
+  /** "Maintenance" (POW-M10-06): two minutes, every fourth day, at an hour of its own. */
+  maintenance: { period: 4 * 1440, offset: 20 * 60, jitter: 90, duration: 2, announce: 5 },
 };
 
 export const RAID = {

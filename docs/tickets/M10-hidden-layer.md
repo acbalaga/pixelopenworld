@@ -41,7 +41,7 @@ Acceptance: an audit tool lists every fragment with its location and reachabilit
 
 ### POW-M10-05 Theory Board
 
-Size: L Depends: M10-02 Status: DRAFT
+Size: L Depends: M10-02 Status: DONE
 
 Goal: the player assembles their own conclusions.
 Scope: a board in the Chronicle where found fragments are cards. Drag to group and link. Free annotation from a fixed vocabulary of tags plus the cipher key. When a group contains an approved evidence set, the corresponding place quietly becomes accessible in the world. The board itself gives no confirmation.
@@ -49,7 +49,7 @@ Acceptance: each of the eight evidence sets opens its place. Near-miss sets open
 
 ### POW-M10-06 Anomalies
 
-Size: L Depends: M10-01, M5 complete Status: DRAFT
+Size: L Depends: M10-01, M5 complete Status: DONE
 
 Goal: the quiet oddities that are the evidence.
 Scope: the always-online Traveler `mira_` and her pier. Exact-schedule regularities and the weekly repeated first line for selected Travelers. The repeated story at Close Friend. Date references in mail and chat. "Maintenance" announcements with their small effects. The population counter terminal. The rare reply chip the player could not know. Each anomaly has an innocent reading (per the clue table).
@@ -57,7 +57,7 @@ Acceptance: each anomaly triggers under its conditions in scenario tests and at 
 
 ### POW-M10-07 Truth locations 1 to 4
 
-Size: L Depends: M10-05 Status: DRAFT
+Size: L Depends: M10-05 Status: DONE
 
 Goal: the reading room, the Workshop, the Empty Server, the Office.
 Scope: author each location in its reserved sealed room. Environmental storytelling only. The Office uses a distinct non-fantasy tile set, the only one in the game.
@@ -65,7 +65,7 @@ Acceptance: screenshots. No text in any location explains what it is. Each is en
 
 ### POW-M10-08 Truth locations 5 to 8 and the Keeper
 
-Size: L Depends: M10-07 Status: DRAFT
+Size: L Depends: M10-07 Status: DONE
 
 Goal: the Garden, the Archive, the Pier, and the meeting.
 Scope: the Archive renders one pillar per Traveler with brightness by Regard. The Keeper meeting as specified: plain system messages, one question, both answers honored. "No" empties hubs gradually over several in-game days and is reversible at the same room. "Yes" enables the new Close Friend lines. Better Drafts and notes flag for M11.

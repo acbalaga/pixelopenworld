@@ -240,7 +240,9 @@ describe('a party in a fight', () => {
     // Of seeds 19 to 70, seven clear it (21, 27, 45, 46, 49, 51, 57).
     // Seed 45 became 46 in POW-M9-09, when some Travelers began to roam to the Undercroft. Of seeds 19
     // to 70, seven clear it (30, 31, 46, 49, 51, 57, 61).
-    const s = world(46);
+    // Seed 46 became 41 in POW-M10-06, when one of them began to be always on and three to keep their
+    // own hours. Of seeds 19 to 70, five clear it (19, 24, 35, 41, 66).
+    const s = world(41);
     run(s, 60);
     const me = findAvatar(s)!;
     // The target loadout of the Rootway scenarios (M4-21): a sword at rank 8, leather, dishes.
@@ -455,8 +457,9 @@ describe('loot', () => {
     // The same world seed both ways: the player's drops come from the loot stream alone, so a kill
     // gives the player what it gives solo. Party fights are slower since POW-M6-22 (creatures scale
     // with the party), so a fight can run out its minute: a kill or two may be missing.
-    const solo = hunt(false, 80, 53);
-    const party = hunt(true, 80, 53);
+    // Seed 53 became 54 in POW-M10-06: another three are on, and one of seed 53's fights runs out.
+    const solo = hunt(false, 80, 54);
+    const party = hunt(true, 80, 54);
     const mean = expected('creature.mossling');
     const cap = most('creature.mossling');
     console.log(

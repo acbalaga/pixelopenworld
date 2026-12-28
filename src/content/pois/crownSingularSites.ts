@@ -38,5 +38,5 @@ export const CR_SINGULAR_FIXTURES: readonly FixtureDef[] = [
     present: { from: CR_HIDDEN_FLAGS.shoes, until: CR_HIDDEN_FLAGS.worn },
   },
   { kind: CR_SILENT_BELL, type: 'site', sprite: 'prop.cr_silent_bell', size: 8 },
-  { kind: CR_GUESTBOOK, type: 'decor', sprite: 'prop.cr_guestbook', size: 10 },
+  { kind: CR_GUESTBOOK, type: 'look', sprite: 'prop.cr_guestbook', size: 10, look: 'guestbook' },
 ];

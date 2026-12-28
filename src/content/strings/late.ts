@@ -1,3 +1,4 @@
+import type { Look, RoomWords } from './looks';
 import type { SingularText } from './singulars';
 
 /**
@@ -16,4 +17,16 @@ export const LATE: {
   /** Old writing and where each piece stands. Read only by `ui/menu/loreModel.ts`, for pieces found. */
   lore: Readonly<Record<string, string>>;
   lorePlaces: Readonly<Record<string, string>>;
-} = { signs: {}, singulars: {}, worldFirst: '', titles: {}, lore: {}, lorePlaces: {} };
+  /** What there is to read behind the shut doors (POW-M10-07), and in the last room. */
+  looks: Readonly<Record<string, Look>>;
+  rooms: RoomWords | null;
+} = {
+  signs: {},
+  singulars: {},
+  worldFirst: '',
+  titles: {},
+  lore: {},
+  lorePlaces: {},
+  looks: {},
+  rooms: null,
+};

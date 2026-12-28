@@ -17,7 +17,11 @@ let page: TinyPage;
 let r: LoreRig;
 let sent: Command[];
 
-const read = (): { state: LoreRig['s']; who: number } => ({ state: r.s, who: r.me });
+const read = (): { state: LoreRig['s']; who: number; player: string } => ({
+  state: r.s,
+  who: r.me,
+  player: 'Emberly',
+});
 function chronicle(): TinyElement {
   const menu = new MenuSheet(page.body as unknown as HTMLElement, {
     read,
@@ -130,6 +134,7 @@ describe('the panel and the shelf', () => {
   it('shows a found piece, and nothing for one that was not found', () => {
     const panel = new LorePanel(page.body as unknown as HTMLElement, {
       read,
+      send: (c) => sent.push(c),
       onOpenChange: () => {},
     });
     panel.open('dm_f01');
