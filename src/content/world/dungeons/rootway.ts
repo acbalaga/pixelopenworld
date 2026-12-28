@@ -284,8 +284,8 @@ const SPECS: readonly RoomSpec[] = [
     keys: {
       p: 'fixture.chest_manual_palm',
       c: 'fixture.rw_chest_heart',
-      // A fragment slot, empty (DM-F07). Lore arrives in M10.
-      e: 'marker.fragment.dm_f07',
+      // Old writing (DM-F07).
+      e: 'fixture.lore_dm_f07',
     },
   },
 ];

@@ -1,3 +1,4 @@
+import { normalLore } from './lore';
 import type { Compartment } from '../content/furniture/pieces';
 import { createStore, destroy, query, spawn, setComp, type EntityStore } from './kernel/entities';
 import { createEventQueue, type EventQueue } from './kernel/events';
@@ -934,6 +935,8 @@ export interface SimState {
   trail?: { x: number; y: number }[] | undefined;
   /** The Long Rope's rest. */
   lineRest?: number;
+  /** Old writing found (POW-M10-02). Saved once anything is. */
+  lore?: import('./lore').LoreState | undefined;
   /** The Crown (POW-M9-08), transient: the avatar's place in the drift, and lightning on its way (px). */
   drift?: import('./stones').DriftRide | undefined;
   bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;
@@ -1180,6 +1183,7 @@ function persistent(state: SimState): Omit<
   quay: QuayState | undefined;
   mire: MireState | undefined;
   frost: FrostState | undefined;
+  lore: SimState['lore'];
 } {
   return {
     seed: state.seed,
@@ -1213,6 +1217,11 @@ function persistent(state: SimState): Omit<
     boats: hasBoats(state.boats) ? state.boats : undefined,
     // Written only while today's purchases are kept, so an older save reads as it did.
     quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
+    // Written only once a piece is found or a mark written down (POW-M10-02).
+    lore:
+      state.lore && state.lore.found.length + Object.keys(state.lore.key).length > 0
+        ? state.lore
+        : undefined,
     // Written only while a pool is held clean, so an older save reads as it did.
     mire: state.mire.cleared.length > 0 ? state.mire : undefined,
     // Written only once the cold or a sled run has something to say, so an older save reads as it did.
@@ -1275,6 +1284,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     ledger: raw.ledger ?? newLedger(),
     deltas: raw.deltas ?? {},
     map: raw.map ?? newMapState(),
+    lore: normalLore(raw.lore),
     // A state from before Travelers has none: they start as a fresh generation from the seed.
     travelers: raw.travelers === undefined ? initialLives(raw.seed) : livesFromText(raw.travelers),
     // A state from before the mailbox has an empty one.

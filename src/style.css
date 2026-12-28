@@ -2897,6 +2897,80 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Old writing (POW-M10-02, 03): marks of the old script, as strokes the height of a letter. */
+.pow-script {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 0.7em;
+}
+.pow-script-word {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.14em;
+}
+.pow-script-break {
+  flex-basis: 100%;
+}
+.pow-mark {
+  width: 0.75em;
+  height: 1em;
+  fill: none;
+  /* Never the color of the letters beside it, so a mark is not taken for one. */
+  stroke: var(--ui-accent);
+  stroke-width: 0.75;
+  stroke-linecap: square;
+}
+.pow-script-note {
+  color: var(--ui-mark);
+  text-decoration: underline dotted;
+}
+.pow-lore-text {
+  margin: calc(var(--px) * 4) 0;
+  line-height: 1.5;
+  color: var(--ui-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.pow-lore-heard {
+  font-style: italic;
+}
+.pow-tablet .pow-script {
+  max-width: min(86vw, 640px);
+  justify-content: center;
+  font-size: calc(var(--px) * 14);
+  color: var(--ui-text);
+}
+.pow-marks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: calc(var(--px) * 2);
+}
+.pow-markbtn {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px) * 1);
+  color: var(--ui-text);
+  background: var(--ui-well);
+  border: calc(var(--px) * 1) solid var(--ui-line);
+  font: inherit;
+  cursor: pointer;
+}
+.pow-markbtn .pow-mark {
+  font-size: 1.4em;
+}
+.pow-markbtn.is-known,
+.pow-markbtn[aria-pressed='true'] {
+  border-color: var(--ui-mark);
+}
+.pow-mark-big {
+  font-size: calc(var(--px) * 24);
+  line-height: 1;
+}
+
 .pow-bestiary {
   list-style: none;
   margin: 0;

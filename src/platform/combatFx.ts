@@ -112,6 +112,8 @@ export function sfxFor(
     case 'magicBurst':
     case 'turned':
       return 'sfx.slam';
+    case 'loreFound':
+      return e.who === playerId ? 'sfx.chime' : null;
     case 'mastery':
       return e.what === 'star' || e.what === 'stone' ? 'sfx.slam' : 'sfx.chime';
     case 'secondBreath':

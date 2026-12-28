@@ -515,7 +515,7 @@ const placements: Placement[] = [
     { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
     ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
   ]),
-  // Lore fragment slots: empty markers (content arrives in M10). Four wait on their dungeons.
+  // Old writing (POW-M10-04). Four wait on their dungeons.
   ...IV_FRAGMENT_SLOTS.flatMap((f) =>
     f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
   ),

@@ -10,14 +10,14 @@ Every executor on this milestone reads design/08-lore-SPOILERS in full, and foll
 
 ### POW-M10-01 Refinement: M10 specs to READY
 
-Size: L Depends: M9 complete Status: DRAFT (design authority)
+Size: L Depends: M9 complete Status: DRAFT (written with M10-02 to 04, waiting on the owner's choice about the texts)
 
 Goal: READY specs. The full text of all 144 fragments, their placements, the evidence sets for the eight Truths, the anomaly schedule, the Keeper's lines, and the Form questlines are written here by the design authority and approved by the owner. Executors implement and place. They do not write lore.
 Acceptance: owner approves the lore package.
 
 ### POW-M10-02 Fragment system and Chronicle lore page
 
-Size: M Depends: M10-01 Status: DRAFT
+Size: M Depends: M10-01 Status: DONE
 
 Goal: fragments can be found and are recorded verbatim.
 Scope: fragment sources (tablet, terminal, note, item text, graffiti, overheard line). Discovery event and a quiet chime. Chronicle page listing found fragments in found order with place and date, no summaries and no "x of 144" until the first Truth is opened. Bookshelf furniture displays them at home.
@@ -25,7 +25,7 @@ Acceptance: no code path shows fragment text the player has not found. The Chron
 
 ### POW-M10-03 Cipher and Deciphering
 
-Size: M Depends: M10-02 Status: DRAFT
+Size: M Depends: M10-02 Status: DONE
 
 Goal: the script can be learned by skill or cracked by hand.
 Scope: cipher font (26 letters, 10 numerals). Rendering of fragments with per-glyph translation state. Deciphering XP from seeing and studying glyphs. Progressive auto-translation by glyph familiarity. A manual glyph key the player can fill in on the Theory Board, which is honored immediately if correct. Deciphering Trials.
@@ -33,7 +33,7 @@ Acceptance: a fragment renders correctly at 0%, partial, and 100% knowledge. Man
 
 ### POW-M10-04 Place the fragments
 
-Size: L Depends: M10-02, M10-03 Status: DRAFT
+Size: L Depends: M10-02, M10-03 Status: DONE
 
 Goal: all 144 fragments in the world at their approved locations.
 Scope: replace placeholders across the Continent and Undercroft. Fragment-bearing item descriptions and overheard lines wired to their triggers. Placement follows the hours schedule in the spoilers doc.

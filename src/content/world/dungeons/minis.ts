@@ -362,8 +362,8 @@ const m5 = mini({
       extra: { dark: true, reset: true },
     },
     k2: {
-      // A fragment slot, empty (DM-F05). Lore arrives in M10.
-      keys: { t: 'marker.fragment.dm_f05', c: '+chest', m: '+candle_b' },
+      // Old writing (DM-F05).
+      keys: { t: 'fixture.lore_dm_f05', c: '+chest', m: '+candle_b' },
       extra: { dark: true },
     },
   },
@@ -602,10 +602,10 @@ const m9 = mini({
   rooms: {
     w1: { keys: { n: '+note_a' } },
     w2: { keys: { n: '+note_b', m: '+note_c' } },
-    // A fragment slot, empty (DM-F13). Lore arrives in M10.
+    // Old writing (DM-F13).
     w3: {
       keys: {
-        t: 'marker.fragment.dm_f13',
+        t: 'fixture.lore_dm_f13',
         n: '+note_d',
         c: '+chest',
         h: '+wheel',
@@ -668,7 +668,7 @@ const m10 = mini({
     g: '+slab',
     // The urn. Taking what is in it wakes what lies with it.
     n: '+urn',
-    t: 'marker.fragment.dm_f06',
+    t: 'fixture.lore_dm_f06',
   },
   ways: [['b1', 'b2', 'A']],
   parts: [

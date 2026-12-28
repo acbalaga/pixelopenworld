@@ -1,6 +1,6 @@
 /**
- * The four-region soak (POW-M8-10 part C). A scripted player in the real sim goes round all four
- * regions in turn: Waystone trips, a boat across the sea to Driftwood Cove and back, and a few
+ * The whole-world soak (POW-M8-10 part C, all nine lands since POW-M9-11). A scripted player in the real
+ * sim goes round every region and the Undercroft in turn: Waystone trips, a boat across the sea to Driftwood Cove and back, and a few
  * in-game hours of play in each (gathering, cooking, sprints, fights, time passing while the crowd
  * of Travelers lives its days). Every in-game hour it saves through the save manager, loads the
  * save back and runs the save validator on it.
@@ -142,17 +142,17 @@ async function main(): Promise<void> {
   const growth = Math.round((last.heapMb - rows[1]!.heapMb) * 10) / 10;
   const flags = rows.flatMap((x) => x.reasons);
   const lines = [
-    '# Four-region soak (POW-M8-10 part C)',
+    '# Whole-world soak (POW-M9-11)',
     '',
     'Written by `node --expose-gc --import tsx tools/soak/index.ts`. Do not edit by hand.',
     '',
-    `${LAPS} laps of Dawnmeadow, Saltreach, Whisperwood (by boat from Saltreach) and Ironvale, ${HOURS_PER_REGION} in-game hours of play in each. A save every in-game hour, loaded back and checked by the save validator.`,
+    `${LAPS} laps of all eight regions and the Undercroft (Whisperwood by boat from Saltreach), ${HOURS_PER_REGION} in-game hours of play in each. A save every in-game hour, loaded back and checked by the save validator.`,
     '',
     `**Validator:** ${flags.length === 0 ? 'no reason given on any save' : `${flags.length} reasons: ${[...new Set(flags)].join('; ')}`}.`,
     `**Memory:** ${growth >= 0 ? '+' : ''}${growth} MB from lap 2 to lap ${LAPS}${gc ? '' : ' (run without --expose-gc, so not collected first)'}.`,
     `**Save size:** ${last.gzKb} KB gzipped after ${last.playHours} hours of play, growing ${Math.round(perHour * 10) / 10} KB an hour: about ${at200} KB at 200 hours, against a budget of 500 KB.`,
     '',
-    'The bot plays in a small field in each region, so its map, its changes to the world and its journal stay small. A player who explores all four regions for 200 hours saves more than this; the figure shows that nothing in the save grows on its own with time, region changes or the crowd.',
+    'The bot plays in a small field in each region, so its map, its changes to the world and its journal stay small. A player who does everything saves more than this (`tests/sim/fullSave.test.ts` measures that save); the figure shows that nothing in the save grows on its own with time, region changes or the crowd.',
     '',
     '| Lap | Ends in | Play hours | Heap MB | Live entities | Save KB | Gzipped KB |',
     '| --- | --- | --- | --- | --- | --- | --- |',

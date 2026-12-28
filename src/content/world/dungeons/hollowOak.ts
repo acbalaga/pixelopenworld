@@ -168,8 +168,8 @@ const ROOMS: readonly RoomSpec[] = [
     keys: {
       g: 'biglamp',
       h: 'fixture.ho_chest_heart',
-      // A fragment slot, empty (WW-F08). Lore arrives in M10.
-      t: 'marker.fragment.ww_f08',
+      // Old writing (WW-F08).
+      t: 'fixture.lore_ww_f08',
     },
   },
 ];

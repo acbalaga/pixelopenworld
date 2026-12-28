@@ -638,6 +638,9 @@ export type SimEvent =
   /** A stack of crates slid aside for good (M5-29). */
   | { type: 'slideOpened'; id: number; who: number }
   | { type: 'tabletRead'; id: number; who: number }
+  /** A piece of old writing was looked at, and kept for the first time (POW-M10-02). */
+  | { type: 'loreRead'; id: number; who: number; piece: string }
+  | { type: 'loreFound'; who: number; piece: string }
   | { type: 'storageOpened'; id: number; who: number }
   | { type: 'boardOpened'; id: number; who: number; board: string }
   | { type: 'storageMoved'; who: number; item: string; qty: number; dir: 'in' | 'out' }

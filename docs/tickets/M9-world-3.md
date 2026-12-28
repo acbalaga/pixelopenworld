@@ -118,7 +118,7 @@ Acceptance, part C: `tests/sim/grandmaster.test.ts` (every Trial offered in orde
 
 ### POW-M9-11 Late systems and integration
 
-Size: L Depends: M9-02 to M9-10 Status: DRAFT
+Size: L Depends: M9-02 to M9-10 Status: DONE (the whole-world check; caravans, civic life and founding a guild wait until after M10, owner 2026-12-23)
 
 Goal: the remaining "second life" systems and a whole-Continent check.
 Scope: caravans (goods between hubs, a late Routine). Civic life (run for office, town projects that change the map). Founding a guild and recruiting Travelers. Whole-Continent integration, pacing ledger for all eight regions and the Undercroft, soak run, save size check. These three systems are first in the cut order (design/10) and may be deferred by owner decision without blocking M10.

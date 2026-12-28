@@ -202,10 +202,10 @@ const SPECS: readonly RoomSpec[] = [
     col: 2,
     row: 1,
     ...M.size('t7'),
-    // A fragment slot, empty (DM-F10). Lore arrives in M10.
+    // Old writing (DM-F10).
     keys: {
       h: 'fixture.tw_chest_captain',
-      t: 'marker.fragment.dm_f10',
+      t: 'fixture.lore_dm_f10',
       n: 'banner',
       k: 'bookcase',
       d: 'desk',

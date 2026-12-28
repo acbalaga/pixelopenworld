@@ -868,6 +868,9 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return;
     case 'ledge':
       return useLedge(state, who, target);
+    case 'lore':
+      emit(state.events, { type: 'loreRead', id: target, who, piece: def.piece ?? '' });
+      return;
     case 'tablet':
       emit(state.events, { type: 'tabletRead', id: target, who });
       return;

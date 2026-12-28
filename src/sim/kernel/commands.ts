@@ -1,3 +1,4 @@
+import { SCRIPT_CHARS } from '../../content/lore/glyphs';
 import { CRAFTING } from '../../content/balance/crafting';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { ARROW_TIERS } from '../../content/items/ammo';
@@ -197,6 +198,8 @@ export type Command =
     }
   /** The dish called your own, or the second draught in your potions (POW-M9-10B). '' for none. */
   | { type: 'mastery'; what: 'houseDish' | 'twoInOne'; pick: string }
+  /** Writes down what a mark of the old script is taken to be, or rubs it out (POW-M10-03). */
+  | { type: 'loreMark'; mark: string; as: string | null }
   /** A plot of the reeve's field (M6-02): till, plant from a bag slot, water, fertilize, harvest. */
   | {
       type: 'farm';
@@ -297,6 +300,8 @@ function isCoord(n: unknown): n is number {
 }
 
 /** Validates untrusted input into a Command. */
+const isMark = (c: unknown): c is string => typeof c === 'string' && SCRIPT_CHARS.includes(c);
+
 export function validateCommand(raw: unknown): Validated {
   if (typeof raw !== 'object' || raw === null) return { ok: false, reason: 'not an object' };
   const r = raw as Record<string, unknown>;
@@ -772,6 +777,10 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad pick' };
       return { ok: true, command: { type: 'mastery', what, pick: r.pick } };
     }
+    case 'loreMark':
+      if (!isMark(r.mark) || !(r.as === null || isMark(r.as)))
+        return { ok: false, reason: 'bad mark' };
+      return { ok: true, command: { type: 'loreMark', mark: r.mark, as: r.as } };
     case 'companion': {
       const ops = ['out', 'away', 'name', 'role', 'mount', 'dismount', 'second'] as const;
       const op = ops.find((o) => o === r.op);
@@ -946,7 +955,10 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad path' };
       return { ok: true, command: { type: 'wearPath', path: r.path, on: r.on } };
     case 'showPath':
-      if (r.path !== null && (typeof r.path !== 'string' || !/^(path|skill)\.[a-z_]{1,24}$/.test(r.path)))
+      if (
+        r.path !== null &&
+        (typeof r.path !== 'string' || !/^(path|skill)\.[a-z_]{1,24}$/.test(r.path))
+      )
         return { ok: false, reason: 'bad path' };
       return { ok: true, command: { type: 'showPath', path: r.path as string | null } };
     case 'assign':
