@@ -19,8 +19,7 @@ import { CROPS } from '../../content/farming/crops';
 import { PATHS } from '../../content/paths';
 import { PATHS_BALANCE } from '../../content/balance/paths';
 import { requirementsMet } from '../../sim/systems/deeds';
-import { crowned } from '../../sim/combat/knowledge';
-import { knows } from '../../sim/combat/techniques';
+import { crowned, earned } from '../../sim/combat/knowledge';
 import { HINTS } from '../../content/hints';
 import { BOATS_BALANCE, BOAT_TIERS } from '../../content/balance/boats';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
@@ -547,7 +546,8 @@ export function consistency(v: View): Reason[] {
     }
   });
 
-  // Every slotted technique is one the avatar knows: its skill reaches the band, and it was taught if it needs that.
+  // Every slotted technique is one the avatar has earned: its skill reaches the band, and it was taught if
+  // it needs that. What is held now is not asked: the other loadout keeps its own weapon's (POW-M9-29).
   {
     const f = sim.entities.comps.fighter[v.who];
     const ld = sim.entities.comps.loadouts[v.who];
@@ -555,7 +555,7 @@ export function consistency(v: View): Reason[] {
     for (const id of slotted) {
       if (id === null) continue;
       const t = TECHNIQUES[id];
-      if (!t || !knows(sim, v.who, t)) fail('TECHNIQUE_UNKNOWN', id);
+      if (!t || !earned(sim, v.who, t)) fail('TECHNIQUE_UNKNOWN', id);
     }
   }
 
