@@ -39,7 +39,7 @@ export const WHISPERWOOD_POIS: readonly PoiDef[] = [
   poi('cove_cliffs', 'vista', 140, 325, 'poi_vista'),
   poi('causeway_roof', 'vista', 36, 262),
   // Wrecks.
-  poi('fallen_giant', 'wreck', 246, 27, 'ww_poi_fallen_giant'),
+  poi('fallen_giant', 'wreck', 260, 58, 'ww_poi_fallen_giant'),
   poi('hushbrook_bridge', 'wreck', 254, 153, 'ww_poi_broken_bridge'),
   poi('beached_longboat', 'wreck', 180, 332, 'poi_beached_boat'),
   poi('warden_camp', 'wreck', 40, 80, 'ww_poi_camp'),

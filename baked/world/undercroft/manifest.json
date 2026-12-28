@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "undercroft",
-  "hash": "9de899ac6d361817",
+  "hash": "02b7671c32ac112f",
   "seed": 20260909,
   "chunks": {
     "w": 12,
@@ -138,7 +138,7 @@
       "file": "chunk-6-1.bin",
       "cx": 6,
       "cy": 1,
-      "hash": "7c63da76dd8f55a1"
+      "hash": "da59f40d3b8267a2"
     },
     {
       "file": "chunk-7-1.bin",
@@ -156,7 +156,7 @@
       "file": "chunk-9-1.bin",
       "cx": 9,
       "cy": 1,
-      "hash": "861d3ae3e7b7592a"
+      "hash": "d383f9b1170b49ec"
     },
     {
       "file": "chunk-10-1.bin",
@@ -252,7 +252,7 @@
       "file": "chunk-1-3.bin",
       "cx": 1,
       "cy": 3,
-      "hash": "7d5cbe63c86cadee"
+      "hash": "a951848146acba11"
     },
     {
       "file": "chunk-2-3.bin",
@@ -348,7 +348,7 @@
       "file": "chunk-5-4.bin",
       "cx": 5,
       "cy": 4,
-      "hash": "e7a18caf55b83105"
+      "hash": "c75b57172f28d69e"
     },
     {
       "file": "chunk-6-4.bin",
@@ -378,7 +378,7 @@
       "file": "chunk-10-4.bin",
       "cx": 10,
       "cy": 4,
-      "hash": "b52ff79307a3315d"
+      "hash": "09a005570f53812a"
     },
     {
       "file": "chunk-11-4.bin",
@@ -474,7 +474,7 @@
       "file": "chunk-2-6.bin",
       "cx": 2,
       "cy": 6,
-      "hash": "1fca67371943d9c7"
+      "hash": "aebcaad31adb5c0d"
     },
     {
       "file": "chunk-3-6.bin",
@@ -510,7 +510,7 @@
       "file": "chunk-8-6.bin",
       "cx": 8,
       "cy": 6,
-      "hash": "c9ccc665f1f1f7b3"
+      "hash": "9ce4647ed7cb2368"
     },
     {
       "file": "chunk-9-6.bin",
@@ -552,7 +552,7 @@
       "file": "chunk-3-7.bin",
       "cx": 3,
       "cy": 7,
-      "hash": "97bdcad8a3771ff7"
+      "hash": "57a671fb681158eb"
     },
     {
       "file": "chunk-4-7.bin",
@@ -594,7 +594,7 @@
       "file": "chunk-10-7.bin",
       "cx": 10,
       "cy": 7,
-      "hash": "593aa21a629cc784"
+      "hash": "f33ea49120cebf43"
     },
     {
       "file": "chunk-11-7.bin",
@@ -762,7 +762,7 @@
       "file": "chunk-2-10.bin",
       "cx": 2,
       "cy": 10,
-      "hash": "8a92e9c77485f469"
+      "hash": "a034cf332c37f326"
     },
     {
       "file": "chunk-3-10.bin",

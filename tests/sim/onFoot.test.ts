@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { indexedRegion } from '../../src/content/regionIndex';
-import { CROSSINGS } from '../../src/content/world/crossings';
-import { FIXTURES } from '../../src/content/world/fixtures';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
 import { WAYSTONES } from '../../src/content/world/waystones';
 import { slotFor, visitorsOf } from '../../src/sim/systems/schedule';
 import { CHUNK_TILES, Solid } from '../../src/sim/world/chunk';
 import { PLACES } from '../support/content';
 import { DOOR_REGIONS, ground } from '../support/doorWalk';
+import { walk, type Tile } from '../support/onFoot';
 
 /**
  * Everyone with a name, and every Waystone, can be walked up to (POW-M9-24, owner playtest
@@ -20,45 +19,6 @@ const APART: Readonly<Record<string, string>> = {
   'waystone palace_steps': 'the palace hangs in the drift: a drifting stone goes there',
   'waystone high_stone': 'an isle of its own in the drift, a leap from the nearest stone',
 };
-
-type Tile = readonly [number, number];
-/** A tile and the four beside it: where someone stands to talk, or to touch a stone. */
-const beside = ([x, y]: Tile): Tile[] => [
-  [x, y],
-  [x + 1, y],
-  [x - 1, y],
-  [x, y + 1],
-  [x, y - 1],
-];
-
-/**
- * Whether a tile can be stood beside after a plain walk from where a region is come into: its wake
- * points and the landings of its crossings. Doors and stairs lead on. No swim, boat, climb or stone,
- * and the tide is out. Anything a player opens (a gate, a boss's slab) counts as open.
- */
-function walk(region: string): (t: Tile) => boolean {
-  const { grid, ways } = ground(region);
-  const { x1: w, y1: h } = grid.bounds()!;
-  const seen = new Uint8Array(w * h);
-  const queue: Tile[] = [];
-  const visit = ([x, y]: Tile): void => {
-    if (x < 0 || y < 0 || x >= w || y >= h || seen[y * w + x]) return;
-    if (grid.solidAt(x, y) !== Solid.None) return;
-    seen[y * w + x] = 1;
-    queue.push([x, y]);
-  };
-  for (const p of REGION_SPECS[region]!.wakePoints) visit([p.x, p.y]);
-  for (const c of CROSSINGS) if (c.to.region === region) visit([c.to.x, c.to.y]);
-  const doors = new Map(ways.map((v) => [v.y * w + v.x, v]));
-  for (let i = 0; i < queue.length; i++)
-    for (const t of beside(queue[i]!)) {
-      visit(t);
-      const door = doors.get(t[1] * w + t[0]);
-      const to = door && ways.find((o) => o.kind === FIXTURES[door.kind]!.to);
-      if (to) beside([to.x, to.y]).forEach(visit);
-    }
-  return (t) => beside(t).some(([x, y]) => seen[y * w + x] === 1);
-}
 
 /** Every Waystone the map stands, and every tile a named person is put on, by the map or by the hour. */
 function marks(region: string): Map<string, Tile> {

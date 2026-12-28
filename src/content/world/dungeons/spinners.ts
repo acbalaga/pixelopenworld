@@ -169,7 +169,7 @@ const ROOMS: readonly RoomSpec[] = [
       g: 'fixture.sp_cocoon_gate',
       o: 'fixture.sp_cocoon',
       h: 'fixture.sp_chest_vault',
-      t: 'marker.fragment.ww_f06',
+      t: 'fixture.lore_ww_f06',
     },
   },
 ];

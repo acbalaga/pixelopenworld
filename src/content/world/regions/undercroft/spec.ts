@@ -50,7 +50,7 @@ export const UNDERCROFT_SECRETS: readonly { id: string; skill?: string }[] = [
 const placements: Placement[] = [
   { kind: 'uc_shaft_hall', stamp: 'uc_shaft_hall', x: SHAFT.x, y: SHAFT.y },
   ...UNDERCROFT_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
-  // Story slots: empty markers (their content arrives in M10), a quiet corner of a far room in each depth.
+  // Old writing (POW-M10-04), a quiet corner of a far room in each depth.
   { kind: fragmentMarker('uc_f1'), ...CELLARS.regionTile('c3', { x: 9, y: 3 }) },
   { kind: fragmentMarker('uc_f2'), ...TAPROOTS.regionTile('t4', { x: 9, y: 4 }) },
   { kind: fragmentMarker('uc_f3'), ...DIGGINGS.regionTile('o4', { x: 9, y: 6 }) },

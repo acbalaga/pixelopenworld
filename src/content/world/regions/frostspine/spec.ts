@@ -441,7 +441,7 @@ const placements: Placement[] = [
     { kind: `fixture.sec_${s.id}_chest`, x: s.chest.x, y: s.chest.y },
     ...(s.trigger && s.vigil ? [{ kind: s.vigil, x: s.trigger.x, y: s.trigger.y }] : []),
   ]),
-  // Story slots: empty markers (their content arrives in M10).
+  // Old writing (POW-M10-04).
   ...FS_FRAGMENT_SLOTS.flatMap((f) =>
     f.at ? [{ kind: fragmentMarker(f.id), x: f.at.x, y: f.at.y }] : [],
   ),

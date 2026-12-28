@@ -9,7 +9,17 @@ import { setView, viewOf } from './views';
 
 /** What a detail sheet is about. One sheet at a time, one level below a tab (design/09). */
 export type SheetKind =
-  'skill' | 'item' | 'request' | 'trial' | 'gear' | 'button' | 'ask' | 'recipe' | 'person';
+  | 'skill'
+  | 'item'
+  | 'request'
+  | 'trial'
+  | 'gear'
+  | 'button'
+  | 'ask'
+  | 'recipe'
+  | 'person'
+  | 'writing'
+  | 'mark';
 
 /** A sheet as a tab builds it: what it shows, and a string that changes when that does. */
 export interface SheetSpec {

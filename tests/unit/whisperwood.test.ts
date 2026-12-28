@@ -83,7 +83,7 @@ describe('the Whisperwood spec (POW-M8-02 part A)', () => {
         // The people (POW-M8-03C).
         (o.kind.startsWith('npc.') && NPCS[o.kind]) ||
         // Empty lore fragment slots in the dungeons (POW-M8-03 part B).
-        o.kind.startsWith('marker.fragment.') ||
+        o.kind.startsWith('fixture.lore_') ||
         o.kind === 'prop.camp_pot';
       expect(known, `${o.kind} at ${o.x}, ${o.y}`).toBeTruthy();
     }

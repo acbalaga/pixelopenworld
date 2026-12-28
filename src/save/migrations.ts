@@ -1105,6 +1105,8 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * saves PURCHASE_MISMATCH: see {@link purchaseRepair}.
    */
   71: (old) => ({ ...old, schema: 72, trust: purchaseRepair(old) }),
+  // Old writing (POW-M10-02): a save from before has found none, and its state says nothing of it.
+  72: (old) => ({ ...old, schema: 73 }),
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

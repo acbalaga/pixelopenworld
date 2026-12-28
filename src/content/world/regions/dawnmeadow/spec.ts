@@ -261,7 +261,7 @@ const placements: Placement[] = [
   ]),
   at('fixture.sec_bee_door', BEE_DOOR.x, BEE_DOOR.y),
 
-  // Lore fragment slots: empty markers (content arrives in M10).
+  // Old writing (POW-M10-04).
   ...FRAGMENT_SLOTS.flatMap((f) => (f.at ? [at(fragmentMarker(f.id), f.at.x, f.at.y)] : [])),
 
   // A node cluster in every land chunk with no other discoverable (POW-M4-11).

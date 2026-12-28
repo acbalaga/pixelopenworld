@@ -40,6 +40,11 @@ import { PitSheet } from '../ui/dom/pitSheet';
 import { PlotSheet } from '../ui/dom/plotSheet';
 import { HouseSheet } from '../ui/dom/houseSheet';
 import { PieceSheet } from '../ui/dom/pieceSheet';
+import { LorePanel } from '../ui/dom/lorePanel';
+import { scriptEl, scriptSay } from '../ui/dom/script';
+import { marksMet } from '../ui/menu/loreModel';
+import { feetTile } from '../sim/tide';
+import { PLAIN_TABLETS } from '../content/strings/lorePage';
 import { PenSheet } from '../ui/dom/penSheet';
 import { BoatSheet } from '../ui/dom/boatSheet';
 import { RailSheet } from '../ui/dom/railSheet';
@@ -2104,6 +2109,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       pieceOpen = open;
       if (open) input.sampler.releaseAll();
     },
+    readPiece: (id) => lorePanel.open(id),
+  });
+  // Old writing, read where it stands or from a shelf at home (POW-M10-02).
+  const lorePanel = new LorePanel(root, {
+    read: () => ({ state, who }),
+    onOpenChange: (open) => {
+      pieceOpen = open;
+      if (open) input.sampler.releaseAll();
+    },
   });
   // A pen at the reeve's field (M6-03).
   let penOpen = false;
@@ -3720,11 +3734,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             } else if (e.type === 'mirrorOpened') mirror.open();
             else if (e.type === 'tabletRead') {
               input.sampler.releaseAll();
-              notices.openTablet(
-                state.entities.comps.fixture[e.id]?.kind === 'fixture.tw_order'
-                  ? BELL_ORDER
-                  : undefined,
-              );
+              const f = state.entities.comps.fixture[e.id];
+              if (f?.kind === 'fixture.tw_order') notices.openTablet({ order: BELL_ORDER });
+              else if (FIXTURES[f?.kind ?? '']?.type === 'tablet') {
+                const at = feetTile(f!.home);
+                const line = PLAIN_TABLETS[(at.x + at.y) % PLAIN_TABLETS.length]!;
+                const marks = marksMet(state, who);
+                notices.openTablet({ line: scriptEl(line, marks), say: scriptSay(line, marks) });
+              }
+            } else if (e.type === 'loreRead' && e.who === who) {
+              input.sampler.releaseAll();
+              lorePanel.open(e.piece);
             }
             if ((e.type === 'requestReady' || e.type === 'requestStep') && e.who === who) {
               const line = requestNotice(state, who, e);

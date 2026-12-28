@@ -49,6 +49,7 @@ import { railSignalsSystem } from './systems/railSignals';
 import { liftSystem } from './systems/lift';
 import { itemsSystem } from './systems/items';
 import { wearSystem } from './items';
+import { loreSystem } from './lore';
 import { skillsSystem } from './systems/skills';
 import { trialsSystem } from './systems/trials';
 import { craftSystem } from './crafting';
@@ -209,6 +210,8 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   // from the end of the previous tick, a lag of one tick that is accepted.
   mapSystem,
   wearSystem,
+  // Sends `tabletRead`, which Trials, skills and deeds read.
+  loreSystem,
   trialsSystem,
   skillsSystem,
   deedsSystem,

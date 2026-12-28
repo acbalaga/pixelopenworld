@@ -247,7 +247,7 @@ const SPECS: readonly RoomSpec[] = [
     row: 1,
     ...M.size('s6'),
     // A fragment slot, empty (IV-F07). Lore arrives in M10.
-    keys: { t: 'marker.fragment.iv_f07', h: 'fixture.sy_chest_terminus' },
+    keys: { t: 'fixture.lore_iv_f07', h: 'fixture.sy_chest_terminus' },
     extra: { outsideOnly: true },
   },
 ];

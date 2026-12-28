@@ -1,3 +1,4 @@
+import { setMark } from './lore';
 import { pickMastery } from './masteryPick';
 import { setTactics } from './tactics/rules';
 import { boatCommand, interactDock } from './boats';
@@ -281,6 +282,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
     else pressTame(state, who);
   } else if (c.type === 'companion') companionCommand(state, who, c);
   else if (c.type === 'mastery') pickMastery(state, who, c.what, c.pick);
+  else if (c.type === 'loreMark') setMark(state, c.mark, c.as);
   else if (c.type === 'homestead') homesteadCommand(state, who, c);
   else if (c.type === 'fair') fairCommand(state, who, c);
   else if (c.type === 'perform') performCommand(state, who, c);

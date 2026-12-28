@@ -193,7 +193,7 @@ const SPECS: readonly RoomSpec[] = [
     keys: {
       h: 'fixture.sd_chest_vein',
       // A fragment slot, empty (DM-F09). Lore arrives in M10.
-      t: 'marker.fragment.dm_f09',
+      t: 'fixture.lore_dm_f09',
       b: 'fixture.chest_firebrick',
     },
   },

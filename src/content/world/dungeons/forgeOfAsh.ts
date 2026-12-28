@@ -218,7 +218,7 @@ const SPECS: readonly RoomSpec[] = [
       a: 'fixture.fa_master_anvil',
       h: 'fixture.fa_chest_master',
       // A fragment slot, empty (IV-F08). Lore arrives in M10.
-      t: 'marker.fragment.iv_f08',
+      t: 'fixture.lore_iv_f08',
     },
   },
 ];

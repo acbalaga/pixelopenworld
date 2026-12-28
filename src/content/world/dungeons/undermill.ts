@@ -203,7 +203,7 @@ const SPECS: readonly RoomSpec[] = [
     keys: {
       h: 'fixture.um_chest_cistern',
       // A fragment slot, empty (DM-F08). Lore arrives in M10.
-      t: 'marker.fragment.dm_f08',
+      t: 'fixture.lore_dm_f08',
       // The firebricks the baker left (the Cold Oven, M4-20).
       b: 'fixture.chest_firebrick',
     },

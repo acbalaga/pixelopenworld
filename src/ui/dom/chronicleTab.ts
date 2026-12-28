@@ -27,6 +27,8 @@ import {
 } from '../menu/journalModel';
 import { dateLine, type TrialLogRow } from '../menu/model';
 import { chronicleLines } from '../menu/singularModel';
+import { writingPage } from './writingPage';
+import { loreOf } from '../../sim/lore';
 import { button, pageTabs, whereParts, type MenuHost, type SheetSpec } from './menuHost';
 import {
   el,
@@ -80,6 +82,7 @@ export class ChronicleTab {
         Number(fairView(state, who).show) +
         (songsView(state, who).show ? songsView(state, who).rows.length : 0),
       story: chronicleLines(state, who).length,
+      writing: loreOf(state).found.length,
     };
   }
 
@@ -100,6 +103,7 @@ export class ChronicleTab {
       homesteadView(state, who),
       fairView(state, who),
       songsView(state, who),
+      state.lore,
       this.h.deps.settings.get().closedSections,
       this.h.deps.settings.get().menuViews,
       open ? open.id : '',
@@ -130,6 +134,10 @@ export class ChronicleTab {
       })),
     );
     this[page](body);
+  }
+
+  private writing(body: HTMLElement): void {
+    writingPage(this.h, body);
   }
 
   // ---- Requests ----

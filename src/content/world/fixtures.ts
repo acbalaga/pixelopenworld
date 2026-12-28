@@ -3,6 +3,7 @@
  * by kind (`fixture.*` objects). Data only. The sim reads these and never hard-codes a puzzle.
  */
 
+import { LORE_FIXTURES } from '../lore/fixtures';
 import { DESERT_FIXTURES, type FixtureWhen } from './desertFixtures';
 import { MANUALS } from '../items/manuals';
 import { onPackRegistered } from '../registry';
@@ -62,6 +63,8 @@ export type FixtureType =
   | 'block'
   | 'chest'
   | 'tablet'
+  /** A piece of old writing (POW-M10-02): looking at it shows it, and keeps it. Nothing solid. */
+  | 'lore'
   | 'waystone'
   | 'storage'
   | 'board'
@@ -187,6 +190,8 @@ export interface ArenaWave {
 export interface FixtureDef {
   kind: string;
   type: FixtureType;
+  /** Lore: the piece it holds, by id. */
+  piece?: string;
   /** Keeps the cold off whoever stands within this many tiles (POW-M9-04). */
   warm?: number;
   /** Its warmth comes only while it burns (a hearth, POW-M9-05). */
@@ -1319,6 +1324,7 @@ const table: Record<string, FixtureDef> = Object.fromEntries(
     ...DESERT_FIXTURES,
     ...CROWN_FIXTURES,
     ...FURNITURE_FIXTURES,
+    ...LORE_FIXTURES,
   ].map((f) => [f.kind, f]),
 );
 // A region's dungeons bring theirs with its pack (POW-M9-08).
@@ -1366,84 +1372,3 @@ export interface RoomMirror {
   flip?: true;
   view?: true;
 }
-
-/** Glyphs the tablet shows. Each is a polyline set on a 5 by 7 grid. Not a language: a placeholder. */
-export const TABLET_GLYPHS: readonly (readonly (readonly [number, number][])[])[] = [
-  [
-    [
-      [2, 0],
-      [2, 6],
-    ],
-    [
-      [0, 2],
-      [4, 2],
-    ],
-  ],
-  [
-    [
-      [0, 0],
-      [4, 0],
-      [4, 6],
-    ],
-    [
-      [0, 3],
-      [3, 3],
-    ],
-  ],
-  [
-    [
-      [0, 6],
-      [2, 0],
-      [4, 6],
-    ],
-    [
-      [1, 4],
-      [3, 4],
-    ],
-  ],
-  [
-    [
-      [0, 0],
-      [0, 6],
-      [4, 6],
-    ],
-    [
-      [2, 1],
-      [2, 4],
-    ],
-  ],
-  [
-    [
-      [0, 3],
-      [2, 0],
-      [4, 3],
-      [2, 6],
-      [0, 3],
-    ],
-  ],
-  [
-    [
-      [0, 0],
-      [4, 3],
-      [0, 6],
-    ],
-    [
-      [4, 0],
-      [4, 6],
-    ],
-  ],
-  [
-    [
-      [1, 0],
-      [1, 6],
-    ],
-    [
-      [3, 0],
-      [3, 6],
-    ],
-    [
-      [0, 3],
-      [4, 3],
-    ],
-  ],
-];

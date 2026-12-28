@@ -251,7 +251,7 @@ const SPECS: readonly RoomSpec[] = [
       g: 'fixture.nn_deep_gate',
       D: 'fixture.nn_deep_rail',
       // A fragment slot, empty (IV-F06). Lore arrives in M10.
-      t: 'marker.fragment.iv_f06',
+      t: 'fixture.lore_iv_f06',
     },
     extra: { dark: true, outsideOnly: true },
   },

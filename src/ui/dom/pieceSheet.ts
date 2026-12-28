@@ -6,7 +6,9 @@ import { ITEMS } from '../../content/items';
 import { BOSS_CLEARED } from '../../sim/systems/dungeon';
 import type { EntityId } from '../../sim/kernel/entities';
 import type { SimState } from '../../sim/state';
-import { detailSheet, el, put } from './parts';
+import { LORE_S } from '../../content/strings/lorePage';
+import { foundPieces, type FoundPiece } from '../menu/loreModel';
+import { detailSheet, el, put, row } from './parts';
 
 const S = FURNITURE_STRINGS.piece;
 
@@ -22,6 +24,8 @@ export class PieceSheet {
     private readonly opts: {
       read: () => { state: SimState; who: EntityId };
       onOpenChange: (open: boolean) => void;
+      /** Opens one piece of old writing from the shelf. */
+      readPiece: (id: string) => void;
     },
   ) {}
 
@@ -33,6 +37,7 @@ export class PieceSheet {
     if (this.wrap) return;
     const { state, who } = this.opts.read();
     const lines: string[] = [];
+    const books: HTMLElement[] = [];
     let title: string = S.bookshelfTitle;
     if (piece === 'trophy_stand') {
       title = S.trophyTitle;
@@ -57,10 +62,13 @@ export class PieceSheet {
         );
       }
       if (!lines.length) lines.push(S.tankNone);
-    } else lines.push(S.bookshelfNone);
+    } else {
+      for (const p of foundPieces(state)) books.push(this.book(p));
+      lines.push(books.length > 0 ? LORE_S.shelf : S.bookshelfNone);
+    }
     const sheet = detailSheet({
       title,
-      extra: lines.map((l) => el('p', 'pow-part-sheet-desc', l)),
+      extra: [...lines.map((l) => el('p', 'pow-part-sheet-desc', l)), ...books],
       actions: [{ label: S.close, key: 'piece-close', primary: true, onClick: () => this.close() }],
       onClose: () => this.close(),
     });
@@ -70,6 +78,19 @@ export class PieceSheet {
     this.wrap = wrap;
     sheet.title.focus();
     this.opts.onOpenChange(true);
+  }
+
+  /** One found piece on the shelf: a tap takes it down. */
+  private book(p: FoundPiece): HTMLElement {
+    return row({
+      key: `book-${p.def.id}`,
+      name: p.place,
+      sub: LORE_S.on[p.def.on],
+      onOpen: () => {
+        this.close();
+        this.opts.readPiece(p.def.id);
+      },
+    });
   }
 
   close(): void {

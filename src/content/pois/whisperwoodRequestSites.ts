@@ -34,7 +34,7 @@ export const WW_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   { kind: 'fixture.ww_req_stave', x: 148, y: 78 },
   // The Mapmaker's Road (t4): the lost Warden's camp, the four marks on the old road, its end.
   { kind: 'fixture.ww_req_map_camp', x: 43, y: 78 },
-  { kind: 'fixture.ww_road_mark_a', x: 249, y: 29 },
+  { kind: 'fixture.ww_road_mark_a', x: 263, y: 60 },
   { kind: 'fixture.ww_road_mark_b', x: 240, y: 111 },
   { kind: 'fixture.ww_road_mark_c', x: 302, y: 139 },
   { kind: 'fixture.ww_road_mark_d', x: 338, y: 141 },

@@ -205,7 +205,7 @@ const ROOMS: readonly RoomSpec[] = [
     ...M.size('g9'),
     keys: {
       h: 'fixture.gc_chest_toll',
-      t: 'marker.fragment.ww_f09',
+      t: 'fixture.lore_ww_f09',
       d: 'desk',
       l: 'shelf',
       b: 'barrel',

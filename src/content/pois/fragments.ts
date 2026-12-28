@@ -1,11 +1,10 @@
 /**
- * Lore fragment slots (POW-M4-11, regions/01-dawnmeadow section 13): eighteen empty markers, DM-F01
- * to DM-F18. Their content arrives in M10; until then a marker is a point in the data and nothing
- * on screen. Nothing here names or explains anything (design/08 "Delivery rules"). A slot is in the
+ * Lore fragment slots (POW-M4-11, regions/01-dawnmeadow section 13): eighteen, DM-F01
+ * to DM-F18. What each says is in `strings/lore.ts` (POW-M10-04). Nothing here names or explains anything (design/08 "Delivery rules"). A slot is in the
  * open world at `at`, or in a dungeon room (a slot may be `pending` until its place is built).
  */
 export interface FragmentSlot {
-  /** `dm_f01`. The marker kind is `marker.fragment.<id>`. */
+  /** `dm_f01`. The marker kind is `fixture.lore_<id>`. */
   id: string;
   /** Region tile, for a slot out in the open. */
   at?: { x: number; y: number };
@@ -39,11 +38,12 @@ export const FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('dm_f18', 279, 47), // the Lark spring grotto
 ];
 
-export const fragmentMarker = (id: string): string => `marker.fragment.${id}`;
+export const fragmentMarker = (id: string): string => `fixture.lore_${id}`;
 
 /**
  * Whisperwood's lore fragment slots (POW-M8-03C3, regions/02-whisperwood section 13): WW-F01 to
- * WW-F18, empty markers like Dawnmeadow's. Four are in dungeon rooms; the rest stand in the open.
+ * WW-F18, one piece of old writing each like Dawnmeadow's. Four are in
+ * dungeon rooms; the rest stand in the open.
  */
 export const WW_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('ww_f01', 215, 201), // the Great Bole's crown
@@ -57,7 +57,7 @@ export const WW_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   inside('ww_f09', 'dungeon.greywater'), // the causeway toll-keeper's room
   open('ww_f10', 51, 276), // the drowned gatehouse cellar
   open('ww_f11', 40, 81), // the abandoned Warden camp
-  open('ww_f12', 246, 29), // the fallen giant tree
+  open('ww_f12', 260, 60), // the fallen giant tree
   open('ww_f13', 241, 271), // the echo stones' chamber
   open('ww_f14', 277, 236), // the Hushbrook falls cave
   open('ww_f15', 32, 240), // the drowned bell tower sightline
@@ -68,7 +68,7 @@ export const WW_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 
 /**
  * Saltreach's lore fragment slots (POW-M8-06 part C2c, regions/03-saltreach section 13): SR-F01 to
- * SR-F18, empty markers like the other regions'. SR-F06 to SR-F09 stand in the rooms of their
+ * SR-F18, one piece of old writing each like the other regions'. SR-F06 to SR-F09 stand in the rooms of their
  * dungeons (the markers are in `world/dungeons`); the rest stand in the open.
  */
 export const SR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
@@ -94,7 +94,7 @@ export const SR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 
 /**
  * Ironvale's lore fragment slots (POW-M8-08 part C2, regions/04-ironvale section 13): IV-F01 to
- * IV-F18, empty markers like the other regions'. IV-F06 to IV-F09 stand inside Number Nine, the
+ * IV-F18, one piece of old writing each like the other regions'. IV-F06 to IV-F09 stand inside Number Nine, the
  * Switchyard (part B1), the Forge of Ash (part B2a) and the Highgate (part B2b); the rest
  * stand in the open, beside the place each is named for.
  */
@@ -121,7 +121,7 @@ export const IV_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 
 /**
  * Sunken Mire's lore fragment slots (POW-M9-03 part B, regions/05-sunken-mire section 13): SM-F01 to
- * SM-F14, empty markers like the other regions'. SM-F11 to SM-F14 stand in the rooms of its four
+ * SM-F14, one piece of old writing each like the other regions'. SM-F11 to SM-F14 stand in the rooms of its four
  * dungeons (the region spec places them); the rest stand in the open, beside a place of interest.
  */
 export const SM_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
@@ -143,7 +143,7 @@ export const SM_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 
 /**
  * Frostspine's lore fragment slots (POW-M9-05 part B, regions/06-frostspine section 13): FS-F01 to
- * FS-F12, empty markers like the other regions'. FS-F09 to FS-F12 stand in the rooms of its four
+ * FS-F12, one piece of old writing each like the other regions'. FS-F09 to FS-F12 stand in the rooms of its four
  * dungeons (the region spec places them); the rest stand in the open, beside a place of interest.
  */
 export const FS_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
@@ -163,7 +163,7 @@ export const FS_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 
 /**
  * The Glass Desert's lore fragment slots (POW-M9-07 part B, regions/07-glass-desert section 13): GD-F01 to
- * GD-F18, empty markers like the other regions'. GD-F15 to GD-F18 stand in the rooms of its four
+ * GD-F18, one piece of old writing each like the other regions'. GD-F15 to GD-F18 stand in the rooms of its four
  * dungeons (the region spec places them); the rest stand in the open, beside a place of interest.
  */
 export const GD_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
@@ -188,7 +188,7 @@ export const GD_FRAGMENT_SLOTS: readonly FragmentSlot[] = [
 ];
 
 /**
- * The Crown's slots (POW-M9-08, regions/08-the-crown): CR-F01 to CR-F18, empty markers like the rest.
+ * The Crown's slots (POW-M9-08, regions/08-the-crown): CR-F01 to CR-F18, one piece of old writing each like the rest.
  * Four are in its main dungeons' rooms, which come with part B.
  */
 export const CR_FRAGMENT_SLOTS: readonly FragmentSlot[] = [

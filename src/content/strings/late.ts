@@ -13,4 +13,7 @@ export const LATE: {
   worldFirst: string;
   /** What a Grandmaster is called, by the capstone's technique id. */
   titles: Readonly<Record<string, string>>;
-} = { signs: {}, singulars: {}, worldFirst: '', titles: {} };
+  /** Old writing and where each piece stands. Read only by `ui/menu/loreModel.ts`, for pieces found. */
+  lore: Readonly<Record<string, string>>;
+  lorePlaces: Readonly<Record<string, string>>;
+} = { signs: {}, singulars: {}, worldFirst: '', titles: {}, lore: {}, lorePlaces: {} };

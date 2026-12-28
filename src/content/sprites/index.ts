@@ -49,6 +49,7 @@ import { sunkenMireNodeSprites } from './gen/nodesSunkenMire';
 import { dungeonPropSprites } from './gen/dungeon/props';
 import { dungeonTileSprites } from './gen/dungeon/tiles';
 import { boatSprites } from './gen/boats';
+import { loreSprites } from './gen/lore';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
 import { MARK_SPRITES } from './ui/marks';
@@ -76,6 +77,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...natureSprites(),
   ...nodeSprites(),
   ...worldSprites(),
+  ...loreSprites(),
   ...projectileSprites(),
   ...skillFxSprites(),
   ...dawnmeadowSprites(),

@@ -49,6 +49,7 @@ export const UI_STRINGS = {
       home: 'Homestead',
       fair: 'Fair',
       story: 'Story',
+      writing: 'Old writing',
     },
     ready: 'Ready to hand in',
     handTo: 'Go back to {who}.',
