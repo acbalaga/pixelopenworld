@@ -1,3 +1,4 @@
+import { doorFlag } from '../../content/lore/theory';
 import { campGateKind } from '../../content/world/camps';
 import { campNow, useWell, wayShut } from '../desert';
 import { crownWayShut, openIronDoor } from '../crownWays';
@@ -59,10 +60,18 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
   });
   if (def.type === 'board' && def.board)
     setComp(state.entities, id, 'board', { id: def.board, day: -1, posted: [] });
-  if (def.unlockedBy) {
+  if (def.unlockedBy || def.shutDoor) {
     // Hidden portal: a solid slab in the doorway until it is unlocked.
     const slab = px(def.size ?? TILE);
-    setComp(state.entities, id, 'body', { w: slab, h: slab, solid: true });
+    // One of the eight that has been earned stands open from the first, so nobody comes out into it shut.
+    const open =
+      def.shutDoor !== undefined &&
+      query(state.entities, 'avatar').some((a) =>
+        getComp(state.entities, a, 'journal')?.flags.includes(doorFlag(def.shutDoor!)),
+      );
+    if (open) getComp(state.entities, id, 'fixture')!.open = true;
+    if (def.shutDoor) setComp(state.entities, id, 'interactable', { kind });
+    setComp(state.entities, id, 'body', { w: slab, h: slab, solid: !open });
     return id;
   }
   if (
@@ -868,6 +877,13 @@ export function interactFixture(state: SimState, who: EntityId): void {
       return;
     case 'ledge':
       return useLedge(state, who, target);
+    case 'look':
+      emit(state.events, { type: 'lookedAt', id: target, who, look: def.look ?? '' });
+      return;
+    case 'portal':
+      if (def.shutDoor && !f.open)
+        emit(state.events, { type: 'lookedAt', id: target, who, look: `door_${def.shutDoor}` });
+      return;
     case 'lore':
       emit(state.events, { type: 'loreRead', id: target, who, piece: def.piece ?? '' });
       return;
@@ -1050,7 +1066,7 @@ export function fixturesSystem(state: SimState): void {
     if (!f || def?.type !== 'portal' || !p) continue;
     const leads = def.toCamp ? campGateKind(campNow(state).id) : def.to;
     if (!leads && !def.cross) continue;
-    if (def.unlockedBy && !f.open) continue;
+    if ((def.unlockedBy || def.shutDoor) && !f.open) continue;
     if (def.when && !isPresent(state, id, def)) continue;
     for (const a of avatars) {
       if (def.present && !isPresent(state, a, def)) continue;

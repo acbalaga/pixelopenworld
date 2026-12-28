@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { validateSave } from '../../src/save/integrity';
+import { newLore } from '../../src/sim/lore';
 import { deserializeState, serializeState } from '../../src/sim/state';
 
 /** Schema 72 to 73 (POW-M10-02): what was found of old writing. The fixture is what the game wrote before. */
@@ -25,6 +26,7 @@ describe('schema 72 to 73', () => {
   it('keeps what was found, and lets go of what does not exist', () => {
     const s = deserializeState(migrate(old()).sim);
     s.lore = {
+      ...newLore(),
       found: [
         { id: 'dm_f02', day: 3 },
         { id: 'dm_f02', day: 4 },
@@ -32,7 +34,7 @@ describe('schema 72 to 73', () => {
       ],
       key: { e: 't', '!': 'a' },
     };
-    expect(deserializeState(serializeState(s)).lore).toEqual({
+    expect(deserializeState(serializeState(s)).lore).toMatchObject({
       found: [{ id: 'dm_f02', day: 3 }],
       key: { e: 't' },
     });

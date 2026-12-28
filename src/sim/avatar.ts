@@ -1,4 +1,5 @@
-import { setMark } from './lore';
+import { answerKeeper } from './oddities';
+import { editBoard, setMark } from './lore';
 import { pickMastery } from './masteryPick';
 import { setTactics } from './tactics/rules';
 import { boatCommand, interactDock } from './boats';
@@ -283,6 +284,8 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   } else if (c.type === 'companion') companionCommand(state, who, c);
   else if (c.type === 'mastery') pickMastery(state, who, c.what, c.pick);
   else if (c.type === 'loreMark') setMark(state, c.mark, c.as);
+  else if (c.type === 'keeper') answerKeeper(state, who, c.answer);
+  else if (c.type === 'loreBoard') editBoard(state, who, c.op, c.group, c.card, c.tag);
   else if (c.type === 'homestead') homesteadCommand(state, who, c);
   else if (c.type === 'fair') fairCommand(state, who, c);
   else if (c.type === 'perform') performCommand(state, who, c);

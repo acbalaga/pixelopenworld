@@ -1107,6 +1107,8 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
   71: (old) => ({ ...old, schema: 72, trust: purchaseRepair(old) }),
   // Old writing (POW-M10-02): a save from before has found none, and its state says nothing of it.
   72: (old) => ({ ...old, schema: 73 }),
+  // The player's own piles, and what they led to (POW-M10-05 to 08): there were none, and reading says so.
+  73: (old) => ({ ...old, schema: 74 }),
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

@@ -111,7 +111,10 @@ export function sessionsFor(seed: number, t: TravelerIdentity, day: number): Ses
     out.push({ start, end: start + len });
   });
   for (const f of FIXED_SESSIONS[t.slot] ?? [])
-    if (f.weekday === dow) out.push({ start: f.start, end: f.start + f.len, line: f.line });
+    if (f.weekday === dow) {
+      const s: Session = { start: f.start, end: f.start + f.len };
+      out.push(f.line === undefined ? s : { ...s, line: f.line });
+    }
   return out;
 }
 

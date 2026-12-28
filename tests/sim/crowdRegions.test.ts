@@ -139,7 +139,8 @@ describe('the crowd across eight regions', () => {
         }
       }
     }
-    expect(total.get('dawnmeadow')! / evenings).toBeGreaterThan(22);
+    // 22 until three of them began to go by the clock, and one to stay on the coast (POW-M10-06).
+    expect(total.get('dawnmeadow')! / evenings).toBeGreaterThan(21.5);
     for (const r of REGIONS) expect(total.get(r)! / evenings, r).toBeGreaterThan(2);
     // The Crown has few of its own, and gets as many again from two others (POW-M9-27).
     expect(total.get('crown')! / evenings).toBeGreaterThan(3.5);

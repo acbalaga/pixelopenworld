@@ -185,6 +185,13 @@ export const LORE_TEXT: Readonly<Record<string, string>> = {
     'you turned left.\nthey all turned right, always.\ni had nothing ready on the left.\ni was so happy.',
   uc_f10:
     'i do not know if it is you.\nthere are three ways that it could be.\ni left a light on for all three.',
+  // What was seen, in the player's own words.
+  s_guest: 'A guest book. 240 names, and a last day beside every one.',
+  s_count: 'A small dark glass, still lit.\nPLAYERS ONLINE: 1',
+  s_mira: 'mira_, at the end of the long pier, at dusk. Also there the last time.',
+  s_twice: 'The same story from the same friend, word for word.',
+  s_clock: 'Online on the minute, with the same first words as before.',
+  s_still: 'Everyone in sight stood still at once. Then everyone walked on.',
 };
 
 /** Where each was found, for the page that keeps them. Shown only beside a piece already found. */
@@ -333,4 +340,10 @@ export const LORE_PLACE: Readonly<Record<string, string>> = {
   uc_f8: 'The Weighing Rooms',
   uc_f9: 'The Long Straight, the lodge',
   uc_f10: 'The bottom, a low aisle',
+  s_guest: 'The palace doors',
+  s_count: 'Under the last stair',
+  s_mira: 'The long pier',
+  s_twice: 'Between friends',
+  s_clock: 'At the hour',
+  s_still: 'In the street',
 };

@@ -1,3 +1,4 @@
+import { ODD } from '../../src/content/lore/oddities';
 import { describe, expect, it } from 'vitest';
 import { PARTY } from '../../src/content/balance/party';
 import { createAvatar } from '../../src/sim/avatar';
@@ -53,12 +54,16 @@ function run(
   }
 }
 
-/** Online, free Travelers, for a party made by hand. */
+/**
+ * Online, free Travelers, for a party made by hand. Not the four who keep their own hours (POW-M10-06):
+ * they are on in every seed, and the scale is judged over a party of anybody.
+ */
+const OWN_HOURS: readonly number[] = [ODD.mira.slot, ...ODD.clock.slots];
 function freeSlots(s: SimState, n: number, want?: (slot: number) => boolean): number[] {
   const c = crowdOf(s);
   const out: number[] = [];
   for (let i = 0; i < 240 && out.length < n; i++)
-    if (c.online[i] && !memberOf(s, i) && (!want || want(i))) out.push(i);
+    if (c.online[i] && !OWN_HOURS.includes(i) && !memberOf(s, i) && (!want || want(i))) out.push(i);
   return out;
 }
 

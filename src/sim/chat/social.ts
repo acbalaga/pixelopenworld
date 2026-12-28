@@ -1,3 +1,6 @@
+import { CLOCK_LINES, ODD } from '../../content/lore/oddities';
+import { halfSee } from '../lore';
+import { dayIndexOf, MIN_PER_DAY, sessionAt } from '../travelers/schedule';
 import { CREATURE_IDS, creatureName, indexedRegion } from '../../content/regionIndex';
 import { FRIENDS, MEMORY } from '../../content/balance/social';
 import {
@@ -318,12 +321,35 @@ export function friendAsks(c: Ctx, h: Helpers): void {
   emit(state.events, { type: 'friendChanged', slot, change: 'requested' });
 }
 
+/** Those who come on by the clock (POW-M10-06): once a week the first thing they say is the same. */
+function clockLine(c: Ctx, h: Helpers, slot: number): void {
+  const said = CLOCK_LINES[slot];
+  const s = said ? sessionAt(c.state.seed, c.ids[slot]!, c.real) : null;
+  const day = dayIndexOf(c.real);
+  if (!said || s?.line === undefined || c.real - day * MIN_PER_DAY - s.start > 5) return;
+  h.enqueue(c, {
+    due: c.minute + 1,
+    slot,
+    channel: 'world',
+    text: said.text,
+    template: s.line,
+    source: h.source(c, `state:${s.line}:${day}`, s.line),
+    reply: false,
+    toPlayer: false,
+    slots: {},
+    chips: [],
+  });
+  const who = findAvatar(c.state);
+  if (who !== null) halfSee(c.state, who, 'clock', ODD.clock.days, day);
+}
+
 /** A friend logs in: a request the player sent is answered, or they say hello (or remember). */
 export function loginHellos(c: Ctx, h: Helpers, events: readonly SimEvent[]): void {
   const crowd = c.state.crowd!;
   for (const e of events) {
     if (e.type === 'travelerLoggedOut') c.chat.said.delete(e.slot);
     if (e.type !== 'travelerLoggedIn' || crowd.online[e.slot] !== 1) continue;
+    clockLine(c, h, e.slot);
     const life = c.state.travelers[e.slot]!;
     if ((life.flags & FLAG.requestOut) !== 0) {
       answerRequest(c, h, e.slot);

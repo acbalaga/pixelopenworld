@@ -1,3 +1,4 @@
+import { doorFlag } from '../../content/lore/theory';
 import { currentRegion } from '../region';
 /**
  * Dungeon rules (M4-08) that sit on top of fixtures: breakable walls, torches and dark rooms,
@@ -322,7 +323,8 @@ function stormGates(state: SimState): void {
 function flagGates(state: SimState): void {
   for (const id of query(state.entities, 'fixture')) {
     const f = getComp(state.entities, id, 'fixture');
-    const flag = f ? FIXTURES[f.kind]?.flagGate : undefined;
+    const def = f ? FIXTURES[f.kind] : undefined;
+    const flag = def?.shutDoor ? doorFlag(def.shutDoor) : def?.flagGate;
     if (!f || !flag) continue;
     let open = false;
     for (const who of query(state.entities, 'avatar'))
@@ -331,7 +333,8 @@ function flagGates(state: SimState): void {
     f.open = open;
     const body = getComp(state.entities, id, 'body');
     if (body) body.solid = !open;
-    emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
+    // One of the eight says nothing at all.
+    if (!def?.shutDoor) emit(state.events, { type: open ? 'gateOpened' : 'gateClosed', id });
   }
 }
 

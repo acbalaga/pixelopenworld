@@ -1,8 +1,9 @@
 import { SCRIPT_CHARS } from '../../content/lore/glyphs';
 import { LORE_S } from '../../content/strings/lorePage';
-import { foundPieces, marksMet, type MarkRow } from '../menu/loreModel';
+import { canStartPile, piles, pileView, roomsSeen } from '../menu/boardModel';
+import { foundPieces, marksMet, type FoundPiece, type MarkRow } from '../menu/loreModel';
 import { dateLine } from '../menu/model';
-import { button, type MenuHost, type SheetSpec } from './menuHost';
+import { button, chips, type MenuHost, type SheetSpec } from './menuHost';
 import { el, put, row } from './parts';
 import { markEl, pieceText } from './script';
 
@@ -48,6 +49,37 @@ export function writingPage(h: MenuHost, body: HTMLElement): void {
       ),
     );
   }
+  const board = el('div', 'pow-piles');
+  for (const g of piles(state))
+    put(
+      board,
+      row({
+        key: `pile-${g.index}`,
+        name: g.tag ? `${g.name}: ${g.tag}` : g.name,
+        sub: g.count,
+        onOpen: () => h.openSheet('pile', String(g.index), `pile-${g.index}`),
+      }),
+    );
+  if (canStartPile(state))
+    put(
+      board,
+      button(LORE_S.newGroup, 'pile-new', () =>
+        h.deps.send({ type: 'loreBoard', op: 'new', group: 0, card: '', tag: -1 }),
+      ),
+    );
+  if (board.childElementCount > 0)
+    put(
+      body,
+      h.sec('writing-board', LORE_S.board, undefined, el('p', 'pow-hint', LORE_S.boardHint), board),
+    );
+  const been = roomsSeen(state);
+  if (been.names.length > 0)
+    put(
+      body,
+      el('h3', 'pow-group-title', LORE_S.places),
+      ...been.names.map((n) => el('p', 'pow-chronicle-line', n)),
+    );
+  if (been.found) put(body, el('p', 'pow-bestiary-count', been.found));
   for (const p of foundPieces(state))
     put(
       body,
@@ -82,6 +114,54 @@ export function writingSheet(h: MenuHost, id: string): SheetSpec | null {
   };
 }
 
+/** One pile: what is on it, a word for it, and every other piece to add with a tap. */
+export function pileSheet(h: MenuHost, index: number): SheetSpec | null {
+  const { state } = h.deps.read();
+  const v = pileView(state, index);
+  if (!v) return null;
+  const send = (op: 'clear' | 'put' | 'take' | 'tag', card = '', tag = -1): void =>
+    h.deps.send({ type: 'loreBoard', op, group: index, card, tag });
+  const line = (p: FoundPiece, on: boolean): HTMLElement =>
+    row({
+      key: `${on ? 'off' : 'on'}-${p.def.id}`,
+      name: p.place,
+      sub: `${LORE_S.on[p.def.on]}. ${dateLine(p.tick)}`,
+      label: (on ? LORE_S.takeOff : LORE_S.putOn).replace('{name}', p.place),
+      state: on ? '\u2212' : '+',
+      onOpen: () => send(on ? 'take' : 'put', p.def.id),
+    });
+  return {
+    sig: JSON.stringify([v.tagIndex, v.on.map((p) => p.def.id), v.off.length]),
+    parts: {
+      title: v.name,
+      extra: [
+        chips({
+          label: LORE_S.tagLabel,
+          key: 'tag',
+          value: String(v.tagIndex),
+          options: LORE_S.tags.map((label, i) => ({ value: String(i), label })),
+          onPick: (t) => send('tag', '', Number(t) === v.tagIndex ? -1 : Number(t)),
+        }),
+        el('h3', 'pow-group-title', LORE_S.onIt),
+        ...(v.on.length > 0 ? v.on.map((p) => line(p, true)) : [el('p', 'pow-hint', LORE_S.empty)]),
+        el('h3', 'pow-group-title', LORE_S.addTo),
+        ...(v.full ? [el('p', 'pow-hint', LORE_S.full)] : v.off.map((p) => line(p, false))),
+      ],
+      actions: [
+        {
+          label: LORE_S.clear,
+          key: 'pile-clear',
+          icon: 'trash',
+          onHold: () => {
+            send('clear');
+            h.closeSheet();
+          },
+        },
+      ],
+    },
+  };
+}
+
 /** One mark: how often it was seen, and the letters and numerals to choose a reading from. */
 export function markSheet(h: MenuHost, n: number): SheetSpec | null {
   const { state, who } = h.deps.read();
@@ -103,7 +183,9 @@ export function markSheet(h: MenuHost, n: number): SheetSpec | null {
       title: nameOf(m),
       icon: big,
       lines: [
-        m.seen === 1 ? LORE_S.markSeenOnce : LORE_S.markSeen.replace('{n}', String(m.seen)),
+        ...(m.seen === 0
+          ? []
+          : [m.seen === 1 ? LORE_S.markSeenOnce : LORE_S.markSeen.replace('{n}', String(m.seen))]),
         readingOf(m),
       ],
       extra: m.known ? [] : [el('p', 'pow-hint', LORE_S.pick), grid],

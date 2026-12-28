@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCHEDULE_SHAPES, FIXED_SESSIONS } from '../../src/content/balance/travelers';
+import { ODD } from '../../src/content/lore/oddities';
 import { validateSave } from '../../src/save/integrity';
 import {
   deserializeState,
@@ -69,9 +70,10 @@ describe('schedules', () => {
     expect(found).toBe(true);
   });
 
-  it('supports a pinned session with exact times and a fixed first line (unused in M5)', () => {
+  it('supports a pinned session with exact times and a fixed first line', () => {
     const t: TravelerIdentity = { ...identitiesOf(5)[0]!, slot: 0 };
-    expect(Object.keys(FIXED_SESSIONS)).toHaveLength(0);
+    // Three of them come on by the clock (POW-M10-06), and nobody else does.
+    expect(Object.keys(FIXED_SESSIONS).map(Number)).toEqual([...ODD.clock.slots]);
     const table = FIXED_SESSIONS as Record<
       number,
       { weekday: number; start: number; len: number; line: string }[]
@@ -103,12 +105,13 @@ describe('online count over a simulated real week', () => {
     return out;
   };
 
-  it('stays between 18 and 48, peaks 20:00 to 23:00 on weekdays and troughs 03:00 to 07:00', () => {
+  // One of them is always on and three keep their own hours (POW-M10-06): 50 at the very most, not 48.
+  it('stays between 18 and 50, peaks 20:00 to 23:00 on weekdays and troughs 03:00 to 07:00', () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const w = week(seed, 0);
       const ns = w.map((s) => s.n);
       expect(Math.min(...ns), `seed ${seed} min`).toBeGreaterThanOrEqual(18);
-      expect(Math.max(...ns), `seed ${seed} max`).toBeLessThanOrEqual(48);
+      expect(Math.max(...ns), `seed ${seed} max`).toBeLessThanOrEqual(50);
       const hourly = (weekday: boolean): number[] =>
         Array.from({ length: 24 }, (_, hr) => {
           const xs = w.filter(

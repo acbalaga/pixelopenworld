@@ -50,6 +50,7 @@ import { liftSystem } from './systems/lift';
 import { itemsSystem } from './systems/items';
 import { wearSystem } from './items';
 import { loreSystem } from './lore';
+import { odditiesSystem } from './oddities';
 import { skillsSystem } from './systems/skills';
 import { trialsSystem } from './systems/trials';
 import { craftSystem } from './crafting';
@@ -186,6 +187,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   pitBoutSystem,
   guildSystem,
   worldEventsSystem,
+  odditiesSystem,
   farmSystem,
   homeSystem,
   visitSystem,

@@ -56,6 +56,26 @@ const blade = (im: Img, x: number, y: number, a: Tones4): void => {
 };
 
 const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
+  grid(_r, t, a, v) {
+    const im = fill(t[2]);
+    im.rect(0, 0, 15, 0, t[1]);
+    im.rect(0, 0, 0, 15, t[1]);
+    if (v === 1) im.rect(8, 8, 8, 8, t[1]);
+    if (v === 3) {
+      im.rect(6, 8, 10, 8, a[1]);
+      im.rect(8, 6, 8, 10, a[1]);
+    }
+    return im;
+  },
+  carpet(r, t, a, v) {
+    // Squares laid crosswise, one nap against the next, and a lighter track where people walked.
+    const im = fill(t[1]);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) if ((v % 2 ? x : y) % 3 === 0 && r() < 0.6) im.set(x, y, t[0]);
+    marks(im, r, 5, 0.5, (x, y) => wrap(im, x, y, a[1]));
+    if (v === 3) marks(im, r, 5, 0.8, (x, y) => wrap(im, x, y, t[2]));
+    return im;
+  },
   sanded(r, t, a, v) {
     // Two flags to a tile, and the sand that has got into every joint and stayed in the corners.
     const im = fill(t[2]);
@@ -641,6 +661,28 @@ function lumps(
 }
 
 const FACES: Readonly<Record<WallStyle, FaceFn>> = {
+  blank(im, _r, t, a, v) {
+    const f = new Img(16, 16);
+    f.rect(0, 0, 15, 15, t[3]);
+    f.rect(0, 0, 15, 0, t[1]);
+    f.rect(0, 0, 0, 15, t[1]);
+    if (v === 2) f.rect(5, 5, 10, 5, a[1]);
+    below(im, f);
+  },
+  drywall(im, _r, t, a, v) {
+    const f = new Img(16, 16);
+    f.rect(0, 0, 15, 15, t[2]);
+    f.rect(0, 0, 15, 1, t[3]);
+    f.rect(0, 9, 15, 9, t[1]);
+    f.rect(0, 13, 15, 15, a[1]);
+    f.rect(0, 13, 15, 13, a[2]);
+    if (v === 1) {
+      f.rect(6, 10, 9, 12, t[3]);
+      f.set(7, 11, 0);
+      f.set(8, 11, 0);
+    }
+    below(im, f);
+  },
   lenswork(im, r, t, a, v) {
     // An iron rib at each side, a crossbar, and a round lens in the space between with the sun in it.
     const f = new Img(16, 16);

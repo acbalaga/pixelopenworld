@@ -50,6 +50,7 @@ import { dungeonPropSprites } from './gen/dungeon/props';
 import { dungeonTileSprites } from './gen/dungeon/tiles';
 import { boatSprites } from './gen/boats';
 import { loreSprites } from './gen/lore';
+import { shutRoomSprites } from './gen/shutRooms';
 import { worldSprites } from './gen/world';
 import { UI_ICONS } from './ui/icons';
 import { MARK_SPRITES } from './ui/marks';
@@ -78,6 +79,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...nodeSprites(),
   ...worldSprites(),
   ...loreSprites(),
+  ...shutRoomSprites(),
   ...projectileSprites(),
   ...skillFxSprites(),
   ...dawnmeadowSprites(),

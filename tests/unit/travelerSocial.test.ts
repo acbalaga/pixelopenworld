@@ -273,7 +273,8 @@ describe('which lines can be answered', () => {
   }, 120_000);
 
   it('offers chips on whispers: a request, a hello and a memory line, always 2 to 4', () => {
-    const s = world(3);
+    // Seed 3 became 4 in POW-M10-06: whoever stands nearest in seed 3 now has other plans.
+    const s = world(4);
     step(s, 2400);
     const crowd = crowdOf(s);
     const slot = [...crowd.ents.values()][0]!.slot;

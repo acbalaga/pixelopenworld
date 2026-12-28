@@ -1,13 +1,15 @@
+import { SIGHT_OF } from './theory';
+
 /**
  * The 144 pieces of old writing (POW-M10-02 and 04, design/08-lore-SPOILERS): what each is, and which of
  * the eight it speaks to. Where each stands is in `content/pois/fragments.ts`; what each says is in
  * `strings/lore.ts`, which comes with the late text. This file names nothing and explains nothing.
  */
-export type FragmentSource = 'stone' | 'machine' | 'note' | 'wall' | 'heard' | 'thing';
+export type FragmentSource = 'stone' | 'machine' | 'note' | 'wall' | 'heard' | 'thing' | 'seen';
 
 export interface FragmentDef {
   id: string;
-  /** What it is found on. Stones and machines are in the old script, the rest in plain words. */
+  /** What it is found on. Stones and machines are in the old script, the rest in plain words. `seen` is no writing at all. */
   on: FragmentSource;
   /** 1 to 8, or 0 for one that speaks to none of them. */
   of: number;
@@ -162,8 +164,15 @@ const ROWS: readonly (readonly [id: string, on: FragmentSource, of: number])[] =
 
 export const FRAGMENTS: readonly FragmentDef[] = ROWS.map(([id, on, of]) => ({ id, on, of }));
 
+/** What was seen and not read, kept beside the rest (POW-M10-06). None of it counts as a piece. */
+export const SIGHT_CARDS: readonly FragmentDef[] = Object.entries(SIGHT_OF).map(([id, of]) => ({
+  id,
+  on: 'seen',
+  of,
+}));
+
 export const FRAGMENT_BY_ID: Readonly<Record<string, FragmentDef>> = Object.fromEntries(
-  FRAGMENTS.map((f) => [f.id, f]),
+  [...FRAGMENTS, ...SIGHT_CARDS].map((f) => [f.id, f]),
 );
 
 /** True for one written in the old script. */

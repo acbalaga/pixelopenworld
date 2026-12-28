@@ -1,3 +1,4 @@
+import { allStill } from '../oddities';
 import { findShop } from '../../content/registry';
 import { currentRegion } from '../region';
 import { placeIfLoaded, placeRegion } from './regions';
@@ -748,10 +749,16 @@ export const isAsleep = (ent: TravelerEnt): boolean =>
 
 /** One tick of every promoted Traveler: walk, stand, work, shop, dance, emote, fight. */
 export function entityTick(state: SimState, crowd: Crowd): void {
+  const still = allStill(state);
   for (const [id, ent] of crowd.ents) {
     const f = state.entities.comps.fighter[id];
     const p = state.entities.comps.pos[id];
     if (!f || !p || !state.entities.alive[id]) continue;
+    if (still && f.state === 'idle') {
+      ent.mode = 'stand';
+      ent.emote = null;
+      continue;
+    }
     // Party members fight and follow by the party's rules (M5-07); duelists in a Pit bout by its (M5-30).
     if (partyEntTick(state, id, ent)) continue;
     if (boutEntTick(state, id, ent)) continue;

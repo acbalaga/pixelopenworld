@@ -41,6 +41,8 @@ import { PlotSheet } from '../ui/dom/plotSheet';
 import { HouseSheet } from '../ui/dom/houseSheet';
 import { PieceSheet } from '../ui/dom/pieceSheet';
 import { LorePanel } from '../ui/dom/lorePanel';
+import { pillarFrame } from '../ui/menu/roomsModel';
+import { PILLAR } from '../content/world/shutRooms';
 import { scriptEl, scriptSay } from '../ui/dom/script';
 import { marksMet } from '../ui/menu/loreModel';
 import { feetTile } from '../sim/tide';
@@ -1581,6 +1583,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (def.type === 'railcart' && state.rail?.depot === def.rail) continue;
       // The slab over a hidden way is drawn only while the way is shut.
       if (def.unlockedBy && f.open) continue;
+      if (def.openSprite && f.open) {
+        renderer.drawSprite(
+          Layer.Objects,
+          spriteFrame(def.openSprite, 'base'),
+          Math.round(p.x / 256),
+          Math.round(p.y / 256),
+        );
+        continue;
+      }
       let x = Math.round(p.x / 256);
       let y = Math.round(p.y / 256);
       if (def.type === 'block') {
@@ -1633,6 +1644,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           : Layer.Objects;
       const own = desertFixture(state, id, now);
       if (own && own.sprite !== def.sprite) frame = 'base';
+      if (def.kind === PILLAR) frame = pillarFrame(state, id);
       frame = crownFrame(state, id, frame);
       frame = underView()?.frame(state, id, frame) ?? frame;
       renderer.drawSprite(
@@ -2113,7 +2125,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   });
   // Old writing, read where it stands or from a shelf at home (POW-M10-02).
   const lorePanel = new LorePanel(root, {
-    read: () => ({ state, who }),
+    read: () => ({ state, who, player: state.entities.comps.avatar[who]?.handle ?? '' }),
+    send: (c) => pendingCommands.push(c),
     onOpenChange: (open) => {
       pieceOpen = open;
       if (open) input.sampler.releaseAll();
@@ -3745,6 +3758,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             } else if (e.type === 'loreRead' && e.who === who) {
               input.sampler.releaseAll();
               lorePanel.open(e.piece);
+            } else if (e.type === 'lookedAt' && e.who === who) {
+              input.sampler.releaseAll();
+              lorePanel.look(e.look, e.id);
             }
             if ((e.type === 'requestReady' || e.type === 'requestStep') && e.who === who) {
               const line = requestNotice(state, who, e);

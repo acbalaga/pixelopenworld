@@ -1,3 +1,4 @@
+import { doorFlag, PLACES } from '../../src/content/lore/theory';
 import { HOUSES, MIRAGE_WAGON } from '../../src/content/world/interiors';
 import { WORLD_TUNABLES as W } from '../../src/content/balance/world';
 import { CROWN, IRON_DOOR_FLAG } from '../../src/content/balance/crown';
@@ -123,13 +124,16 @@ export class DoorWalker {
   open(w: Way): void {
     const id = fixtureOfKind(this.s, w.kind);
     if (id === null) throw new Error(`${w.kind} is not standing`);
+    // The eight shut doors ask the journal, whichever side they are come to from (POW-M10-05).
+    const flags = getComp(this.s.entities, this.me, 'journal')!.flags;
+    for (let n = 1; n <= PLACES; n++) if (!flags.includes(doorFlag(n))) flags.push(doorFlag(n));
     if (w.type === 'lift') setCage(this.s, w.kind, true);
     // A slab a boss guards, and any gate or climb that stands before a way.
     for (const f of query(this.s.entities, 'fixture')) {
       const c = getComp(this.s.entities, f, 'fixture')!;
       const def = FIXTURES[c.kind];
       if (f !== id && def?.type !== 'gate' && !def?.climb) continue;
-      if (f === id && !FIXTURES[w.kind]!.unlockedBy) continue;
+      if (f === id && !FIXTURES[w.kind]!.unlockedBy && !FIXTURES[w.kind]!.shutDoor) continue;
       c.open = true;
       const b = getComp(this.s.entities, f, 'body');
       if (b) b.solid = false;

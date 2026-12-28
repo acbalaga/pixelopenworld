@@ -1,3 +1,4 @@
+import { CLOCK_LINES, ODD } from '../lore/oddities';
 import type { Archetype } from '../travelers/types';
 import type { Culture } from '../travelers/names';
 import type { ScheduleId } from '../travelers/types';
@@ -531,17 +532,27 @@ export const SCHEDULE_SHAPES: Record<ScheduleId, ScheduleShape> = {
 };
 
 /**
- * Sessions pinned to exact times with a fixed first line (design/12 3.1, the lore support). The
- * schedule system honors them and M5 uses none: M10 fills this in. Keyed by slot. `weekday` is
+ * Sessions pinned to exact times with a fixed first line (design/12 3.1, POW-M10-06). The
+ * schedule system honors them. Keyed by slot. `weekday` is
  * 0 (Sunday) to 6; `line` is a chat template id.
  */
 export interface FixedSession {
   weekday: number;
   start: number;
   len: number;
-  line: string;
+  line?: string;
 }
-export const FIXED_SESSIONS: Readonly<Record<number, readonly FixedSession[]>> = {};
+export const FIXED_SESSIONS: Readonly<Record<number, readonly FixedSession[]>> = Object.fromEntries(
+  ODD.clock.slots.map((slot) => [
+    slot,
+    [0, 1, 2, 3, 4, 5, 6].map((weekday): FixedSession => ({
+      weekday,
+      start: ODD.clock.start,
+      len: ODD.clock.len,
+      ...(CLOCK_LINES[slot]?.weekday === weekday ? { line: `clock.${slot}` } : {}),
+    })),
+  ]),
+);
 
 /**
  * Progress (design/12 3.4): `expected = min(plateau, start + pace * (A * playHours + B * realDays)

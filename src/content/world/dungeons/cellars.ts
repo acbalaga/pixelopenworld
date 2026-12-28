@@ -10,21 +10,13 @@
  */
 import { ROAD_FLAG, UNDERCROFT_STAIRS } from '../undercroftStairs';
 import type { FixtureDef } from '../fixtures';
+import { doorKind } from '../../lore/theory';
 import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import { chest, gate, reading } from './parts';
 import { SHAFT_FIXTURES } from './shaftHall';
 import type { DungeonEdge } from './types';
-import {
-  cageAt,
-  fill,
-  hangingLamp,
-  left,
-  liftParts,
-  SHUT_DOOR,
-  strongbox,
-  tucked,
-} from './undercroftParts';
+import { cageAt, fill, hangingLamp, left, liftParts, strongbox, tucked } from './undercroftParts';
 
 const ID = 'dungeon.uc_cellars';
 export const CELLARS_ORIGIN = { x: 0, y: 0 } as const;
@@ -335,7 +327,6 @@ const FURNITURE: RoomKeys = {
   s: 'sacks',
   t: 'table',
   u: 'urn',
-  d: SHUT_DOOR.kind,
   w: 'fixture.waystone',
 };
 /** What lives between the lamps: shriekers of the caves, and rats, which are only rats. */
@@ -349,6 +340,19 @@ const DWELLS: Readonly<Record<string, string>> = {
   u16: 'spawner.ucd_vault_shrieker',
 };
 
+/** Which of the eight shut doors stands under each land (POW-M10-07). */
+const DOOR_OF: Readonly<Record<string, number>> = {
+  dawnmeadow: 1,
+  ironvale: 2,
+  saltreach: 3,
+  frostspine: 4,
+  sunken_mire: 5,
+  glass_desert: 6,
+  crown: 7,
+  whisperwood: 8,
+};
+const regionOf = (room: string): string =>
+  UNDERCROFT_STAIRS.find((x) => x.room === room)?.region ?? '';
 const stairKind = (room: string): string | undefined => {
   const s = UNDERCROFT_STAIRS.find((x) => x.room === room);
   return s ? `fixture.cross_uc_${s.region}_undercroft` : undefined;
@@ -364,7 +368,7 @@ const room = (id: string, col: number, row: number, keys: RoomKeys = {}): RoomSp
     keys: {
       l: k(`lamp_${id}`),
       ...(DWELLS[id] ? { k: DWELLS[id] } : {}),
-      ...(up ? { S: up } : {}),
+      ...(up ? { S: up, d: doorKind(DOOR_OF[regionOf(id)]!) } : {}),
       ...keys,
     },
     extra: { dark: true },
@@ -423,7 +427,6 @@ const EDGES: readonly DungeonEdge[] = [
 
 const PARTS: FixtureDef[] = [
   ...SHAFT_FIXTURES,
-  SHUT_DOOR,
   // The road's lamps are the easiest in the Undercroft, and hold the dark off farthest.
   ...UNDERWAY_ROOMS.map((r) =>
     // Somebody left the one under Hearthford burning.
@@ -481,3 +484,12 @@ export const stairTile = (room: string): { x: number; y: number } =>
 /** The Underway's Waystones. */
 export const cellarsStone = (room: 'u3' | 'u7' | 'u11'): { x: number; y: number } =>
   CELLARS.regionTile(room, M.at(room, 'w'));
+
+/** The region tile of each shut door, by its number. */
+export const SHUT_DOOR_TILES: Readonly<Record<number, { x: number; y: number }>> =
+  Object.fromEntries(
+    UNDERCROFT_STAIRS.map(({ region, room: r }) => [
+      DOOR_OF[region]!,
+      CELLARS.regionTile(r, M.at(r as 'u1', 'd')),
+    ]),
+  );

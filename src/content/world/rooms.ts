@@ -4,6 +4,7 @@ import { minesOf } from './mines/registry';
 import { interiorsOf } from './interiors';
 import type { RoomDef } from './fixtures';
 import { DRIFT_REGION, UNDERCITY } from './drift';
+import { SHUT_ROOMS } from './shutRooms';
 import { SHAFT, UNDERCROFT } from './undercroftStairs';
 
 /** The streets under the Crown's drift (POW-M9-08): one roof over all of them, and lamps of their own. */
@@ -76,7 +77,7 @@ export function roomsOf(region: string): readonly RoomDef[] {
     ...builtDungeonsOf(region).flatMap((d) => d.rooms()),
     ...interiorsOf(region).flatMap((i) => i.rooms()),
     ...(region === DRIFT_REGION ? [UNDERCITY_ROOM] : []),
-    ...(region === UNDERCROFT ? [SHAFT_ROOM] : []),
+    ...(region === UNDERCROFT ? [SHAFT_ROOM, ...SHUT_ROOMS] : []),
     ...minesOf(region).flatMap((m) => m.rooms()),
     open,
   ];

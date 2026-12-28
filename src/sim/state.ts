@@ -1,4 +1,4 @@
-import { normalLore } from './lore';
+import { hasLore, normalLore } from './lore';
 import type { Compartment } from '../content/furniture/pieces';
 import { createStore, destroy, query, spawn, setComp, type EntityStore } from './kernel/entities';
 import { createEventQueue, type EventQueue } from './kernel/events';
@@ -1218,10 +1218,7 @@ function persistent(state: SimState): Omit<
     // Written only while today's purchases are kept, so an older save reads as it did.
     quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
     // Written only once a piece is found or a mark written down (POW-M10-02).
-    lore:
-      state.lore && state.lore.found.length + Object.keys(state.lore.key).length > 0
-        ? state.lore
-        : undefined,
+    lore: hasLore(state.lore) ? state.lore : undefined,
     // Written only while a pool is held clean, so an older save reads as it did.
     mire: state.mire.cleared.length > 0 ? state.mire : undefined,
     // Written only once the cold or a sled run has something to say, so an older save reads as it did.

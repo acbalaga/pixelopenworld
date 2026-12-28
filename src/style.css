@@ -2932,6 +2932,16 @@ body {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.pow-lore-line {
+  margin: calc(var(--px) * 1) 0;
+}
+.pow-keeper {
+  min-height: calc(var(--px) * 60);
+}
+/* The newest line is the one to read. */
+.pow-keeper .pow-lore-text:not(:last-child) {
+  color: var(--ui-muted);
+}
 .pow-lore-heard {
   font-style: italic;
 }

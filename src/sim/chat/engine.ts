@@ -927,6 +927,11 @@ function flush(c: Ctx): void {
       continue;
     }
     q.splice(i, 1);
+    // An exchange that loses a line stops there: nobody answers what was never said.
+    const drop = (): void => {
+      if (!item.template.startsWith('exchange.')) return;
+      for (let j = q.length - 1; j >= i; j--) if (q[j]!.source === item.source) q.splice(j, 1);
+    };
     const crowd = c.state.crowd!;
     const here = item.channel !== 'local' || crowd.promoted[item.slot] === 1;
     if (!crowd.online[item.slot] || !here) {
@@ -934,10 +939,14 @@ function flush(c: Ctx): void {
         c.chat.offers.delete(offerKey(item.slot, item.channel));
         missed(c, item.slot, item.channel, crowd.online[item.slot] ? 'far' : 'offline');
       }
+      drop();
       continue;
     }
     // A line that is not a reply waits its speaker's gap: if they spoke meanwhile, it is dropped.
-    if (!item.reply && !canSpeak(c, item.slot)) continue;
+    if (!item.reply && !canSpeak(c, item.slot)) {
+      drop();
+      continue;
+    }
     speak(
       c,
       item.slot,

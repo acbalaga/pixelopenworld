@@ -427,5 +427,19 @@ export const SFX: readonly SfxDef[] = [
     lowpass: 0.2,
     gain: 0.6,
   },
+  // A bolt drawn back a long way off, heard through a good deal of rock (POW-M10-05).
+  {
+    ...base,
+    id: 'sfx.door_far',
+    wave: 'noise',
+    attack: 0.04,
+    sustain: 0.12,
+    decay: 0.9,
+    freq: 90,
+    slide: -0.3,
+    lowpass: 0.12,
+    gain: 0.28,
+    variance: 0,
+  },
   ...CREATURE_VOICES,
 ];

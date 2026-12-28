@@ -10,6 +10,7 @@ import { TAPROOTS } from '../../dungeons/taproots';
 import { THE_BOTTOM } from '../../dungeons/theBottom';
 import { UNDERLAKE } from '../../dungeons/underlake';
 import { WEIGHING_ROOMS } from '../../dungeons/weighingRooms';
+import { SHUT_ROOM_PLACEMENTS } from '../../shutRooms';
 import { SHAFT, UNDERCROFT } from '../../undercroftStairs';
 import { WAYSTONES } from '../../waystones';
 import type { Placement, RegionSpec } from '../types';
@@ -50,6 +51,9 @@ export const UNDERCROFT_SECRETS: readonly { id: string; skill?: string }[] = [
 const placements: Placement[] = [
   { kind: 'uc_shaft_hall', stamp: 'uc_shaft_hall', x: SHAFT.x, y: SHAFT.y },
   ...UNDERCROFT_BUILT.flatMap((d) => [...d.placements(), ...d.outside()]),
+  // What is behind the eight shut doors (POW-M10-07), in the rock beside the lowest depth.
+  ...SHUT_ROOM_PLACEMENTS,
+  { kind: 'fixture.uc_counter', ...THE_BOTTOM.regionTile('z4', { x: 3, y: 4 }) },
   // Old writing (POW-M10-04), a quiet corner of a far room in each depth.
   { kind: fragmentMarker('uc_f1'), ...CELLARS.regionTile('c3', { x: 9, y: 3 }) },
   { kind: fragmentMarker('uc_f2'), ...TAPROOTS.regionTile('t4', { x: 9, y: 4 }) },

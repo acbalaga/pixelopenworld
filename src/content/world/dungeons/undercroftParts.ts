@@ -197,14 +197,6 @@ export const scale = (name: string, exact: number): FixtureDef => ({
 export const againDoor = (name: string, rule: Rule<'again'>): FixtureDef =>
   lever(name, { sprite: 'prop.uc_same_door', size: 14, under: { is: 'again', ...rule } });
 
-/** A door that is shut, one under each land. Nothing opens it, and there is nothing to read on it. */
-export const SHUT_DOOR: FixtureDef = {
-  kind: 'fixture.uc_shut_door',
-  type: 'decor',
-  sprite: 'prop.uc_shut_door',
-  size: 16,
-};
-
 /** Where the lift of depth `n` (1 to 10) stands in the shaft hall: two rows of five. */
 export const cageAt = (n: number): Tile => ({
   x: SHAFT.x + 4 + ((n - 1) % 5) * 3,

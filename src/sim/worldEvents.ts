@@ -21,6 +21,7 @@ import type { SimState } from './state';
 import { hash01 } from './travelers/dice';
 import { identitiesOf } from './travelers/generate';
 import { PLACE_LIST } from './travelers/lists';
+import { atRest } from './oddities';
 import { dayIndexOf, isOnlineAt, localMinute } from './travelers/schedule';
 import { regionOn } from './travelers/regions';
 import { routeMinutes } from './travelers/crowd';
@@ -86,6 +87,8 @@ export interface WorldEventsState {
   /** Slots announced, by `kind:slot`. */
   announced: Set<string>;
   minute: number;
+  /** The tick "maintenance" last began (POW-M10-06). */
+  stillFrom?: number;
 }
 
 const evOf = (state: SimState): WorldEventsState =>
@@ -210,7 +213,12 @@ function formParties(
   const day = dayIndexOf(start);
   const here = region ?? 'dawnmeadow';
   const free = ids
-    .filter((t) => isOnlineAt(state.seed, t, start) && regionOn(state.seed, t, day) === here)
+    .filter(
+      (t) =>
+        isOnlineAt(state.seed, t, start) &&
+        !atRest(state, t.slot) &&
+        regionOn(state.seed, t, day) === here,
+    )
     .map((t) => t.slot);
   const guildOf = (s: number): number => state.travelers[s]!.guild;
   free.sort(
