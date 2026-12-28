@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "sunken_mire",
-  "hash": "9ca0dd07dd221133",
+  "hash": "ff1b48f9b81982ca",
   "seed": 20260512,
   "chunks": {
     "w": 12,
@@ -159,7 +159,7 @@
       "file": "chunk-4-0.bin",
       "cx": 4,
       "cy": 0,
-      "hash": "e64c7e86c89c5ce8"
+      "hash": "2b140abe647dafc4"
     },
     {
       "file": "chunk-5-0.bin",
@@ -489,7 +489,7 @@
       "file": "chunk-11-4.bin",
       "cx": 11,
       "cy": 4,
-      "hash": "a402681e5171a042"
+      "hash": "4172b1eedd7421c9"
     },
     {
       "file": "chunk-0-5.bin",
@@ -1035,7 +1035,7 @@
       "file": "chunk-6-12.bin",
       "cx": 6,
       "cy": 12,
-      "hash": "350a87629df5a58b"
+      "hash": "b02428f730c502fb"
     },
     {
       "file": "chunk-7-12.bin",
@@ -1047,7 +1047,7 @@
       "file": "chunk-8-12.bin",
       "cx": 8,
       "cy": 12,
-      "hash": "08b7e1bd8f2f7ea3"
+      "hash": "6bb3365babbddaf2"
     },
     {
       "file": "chunk-9-12.bin",
@@ -1095,7 +1095,7 @@
       "file": "chunk-4-13.bin",
       "cx": 4,
       "cy": 13,
-      "hash": "c2b69a5b9ab5e463"
+      "hash": "f9efe3c01e2d8452"
     },
     {
       "file": "chunk-5-13.bin",
@@ -1215,7 +1215,7 @@
       "file": "chunk-0-15.bin",
       "cx": 0,
       "cy": 15,
-      "hash": "3a60789043a988a7"
+      "hash": "6953d70c6e34ac1a"
     },
     {
       "file": "chunk-1-15.bin",
@@ -1233,7 +1233,7 @@
       "file": "chunk-3-15.bin",
       "cx": 3,
       "cy": 15,
-      "hash": "443c2cbab1905848"
+      "hash": "98ebe10da9fcd131"
     },
     {
       "file": "chunk-4-15.bin",
@@ -1287,7 +1287,7 @@
       "file": "chunk-0-16.bin",
       "cx": 0,
       "cy": 16,
-      "hash": "c3f201e8f1d51855"
+      "hash": "0988813cd6c0e716"
     },
     {
       "file": "chunk-1-16.bin",
@@ -1323,7 +1323,7 @@
       "file": "chunk-6-16.bin",
       "cx": 6,
       "cy": 16,
-      "hash": "f1583e8d8395dc08"
+      "hash": "c160b27ab1698b8c"
     },
     {
       "file": "chunk-7-16.bin",
@@ -1353,7 +1353,7 @@
       "file": "chunk-11-16.bin",
       "cx": 11,
       "cy": 16,
-      "hash": "80b7ea7fc0d9252a"
+      "hash": "637d022cd2c6df4c"
     }
   ],
   "interiors": [],

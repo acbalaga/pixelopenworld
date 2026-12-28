@@ -1,6 +1,5 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
 import { FILL_BIOMES, scatterIds } from '../../../src/content/world/fill';
-import { FIXTURES } from '../../../src/content/world/fixtures';
 import { Grid, Protect } from '../grid';
 import { Terrain, tilesetId } from '../../../src/content/world/tileset';
 import { pickWeighted, roll } from '../rng';
@@ -13,14 +12,6 @@ const SALT = { detail: 11, detailPick: 12, object: 21, objectPick: 22, canopy: 3
  * protected (stamp, road, river, bank, cliff) or has an object already is left alone.
  */
 export function fillScatter(spec: RegionSpec, g: Grid): void {
-  // The step in front of a door stays clear, or whoever comes out of it is pushed straight back in.
-  // Solid rock (a rate of 1) is not scatter: it is what the rooms below are cut from.
-  const steps = new Set<number>();
-  for (const o of g.objects)
-    if (FIXTURES[o.kind]?.type === 'portal')
-      for (let dx = -1; dx <= 1; dx++)
-        for (let dy = 1; dy <= 2; dy++)
-          if (g.inside(o.x + dx, o.y + dy)) steps.add(g.at(o.x + dx, o.y + dy));
   for (let y = 0; y < g.h; y++) {
     for (let x = 0; x < g.w; x++) {
       const i = g.at(x, y);
@@ -39,8 +30,7 @@ export function fillScatter(spec: RegionSpec, g: Grid): void {
               ? biome.dry
               : undefined;
       if (!table) continue;
-      const rate = table.objectRate < 1 && steps.has(i) ? 0 : table.objectRate;
-      if (roll(spec.seed, x, y, SALT.object) < rate) {
+      if (roll(spec.seed, x, y, SALT.object) < table.objectRate) {
         const e = scatterIds(pickWeighted(table.objects, roll(spec.seed, x, y, SALT.objectPick)));
         g.object[i] = e.object;
         g.overhead[i] = e.overhead;
