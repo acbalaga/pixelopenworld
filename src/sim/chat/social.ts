@@ -305,7 +305,12 @@ export function friendAsks(c: Ctx, h: Helpers): void {
     );
   });
   if (pool.length === 0) return;
-  const slot = pool[Math.floor(d() * pool.length)] as number;
+  askFriend(c, h, pool[Math.floor(d() * pool.length)] as number, d);
+}
+
+/** This Traveler asks the player to be friends, by whisper. */
+export function askFriend(c: Ctx, h: Helpers, slot: number, d: () => number): void {
+  const { state, chat } = c;
   state.travelers[slot]!.flags |= FLAG.requestIn;
   chat.asked.set(slot, c.real);
   saySocial(

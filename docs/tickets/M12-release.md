@@ -101,6 +101,23 @@ Scope:
 Acceptance: a mockup of each screen approved by the owner at the M12-01 review before building. Before and after phone screenshots of all three screens at iPhone SE and iPhone 13 sizes, portrait. The shell JS budget holds (D34). Reduced motion respected. Every picture option has a screen reader label. Owner sign-off on a preview build.
 Decided by the owner on 2026-12-22: character select keeps one character per device. No character slots, so saves do not change.
 
+### POW-M12-11 A lighter first visit, smaller updates, Install on the title
+
+Size: L Depends: M12-07C, M10 Status: READY
+Refs: tech/01-architecture (PWA), tech/04-quality (budgets), design/09-ui-ux (Startup, Title), src/platform/pwa/README.md
+
+Goal: the game is a good installed app: quick to arrive, cheap to update, easy to install (owner request, 2026-12-28).
+Scope:
+
+- **Smaller updates.** An update copies the files that did not change from the version in use and fetches the rest. The build's stamp moves out of the code.
+- **Lighter first visit.** The title and the first land need only their own code and art. The other lands follow for offline play, a file at a time, going on where they stopped.
+- **Start menu.** Install on the title, with the steps on an iPhone and what happens to the save, and one line for a download under way.
+- **Room.** The Menu and the sheets leave the start path, so the play-ready JS has room for M11. The budget is not raised.
+- A save imported at the title starts in the land it was left in.
+
+Out of scope: the save format, new art, anything else from M11 or M12.
+Acceptance: a first visit reaches the title with none of the other lands' files asked for (e2e). A build with no code changes fetches no hashed file (e2e, unit). An install that lost a file does not activate, and its next try fetches only what is missing (unit). The version that was live before updates to this one with its save as it was. Everything Dawnmeadow draws is in the art its start waits for (unit). Play-ready JS at least 40 KB under budget. Install and its steps fit an iPhone SE. Owner check on his own phone, in the browser and installed.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

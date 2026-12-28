@@ -103,6 +103,7 @@ test('about 30 Travelers in the square with rain and the chat sheet open cost li
   const problems = await watchProblems(page);
   const control = await measure(page, true);
   const crowd = await measure(page, false);
+  console.log('crowd frame budget', JSON.stringify({ control, crowd }));
   if (process.env.POW_EVIDENCE) {
     mkdirSync(DIR, { recursive: true });
     writeFileSync(

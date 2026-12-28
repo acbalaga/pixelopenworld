@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { menuPage, watchProblems } from './helpers';
+import { menuPage, shot, watchProblems } from './helpers';
 
 // The only spec that lets the service worker run.
 test.use({ viewport: { width: 360, height: 800 }, serviceWorkers: 'allow' });
@@ -100,6 +100,10 @@ test('repeat visits serve chunks and atlases from the cache', async ({ page }) =
 function deployServer(): Promise<{
   url: string;
   setVersion: (v: string | null) => void;
+  /** Every path asked for, in order. Empty it to watch from here on. */
+  asked: string[];
+  /** Holds back the files that match, each by a second, so what the page says meanwhile can be read. */
+  hold: (files: RegExp | null) => void;
   close: () => void;
 }> {
   const root = join(process.cwd(), 'dist', 'client');
@@ -112,8 +116,12 @@ function deployServer(): Promise<{
     '.webmanifest': 'application/manifest+json',
   };
   let version: string | null = null;
-  const server = createServer((req, res) => {
+  let held: RegExp | null = null;
+  const asked: string[] = [];
+  const server = createServer(async (req, res) => {
     const path = new URL(req.url ?? '/', 'http://x').pathname;
+    asked.push(path);
+    if (held?.test(path)) await new Promise((r) => setTimeout(r, 1000));
     const rel = path === '/' ? 'index.html' : path.slice(1);
     const file = join(root, rel);
     if (!file.startsWith(root) || !existsSync(file) || rel.startsWith('api/')) {
@@ -137,6 +145,8 @@ function deployServer(): Promise<{
       resolve({
         url: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
         setVersion: (v) => (version = v),
+        asked,
+        hold: (files) => (held = files),
         close: () => server.close(),
       }),
     ),
@@ -332,4 +342,159 @@ test('Reload on the failed splash clears a page cached as game code, and keeps t
   await page.locator('#boot-retry').click();
   await ready(page);
   expect(await attr(page, 'data-loaded-hash')).toBe(hash);
+});
+
+/** The names of the files the app shell caches hold. */
+const keptFiles = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    const out: string[] = [];
+    for (const k of await caches.keys())
+      if (k !== 'pow-world')
+        for (const q of await (await caches.open(k)).keys()) out.push(new URL(q.url).pathname);
+    return out;
+  });
+
+test('a first visit reaches the title on the first land alone, then keeps the others for offline', async ({
+  context,
+}) => {
+  const site = await deployServer();
+  try {
+    const FAR = /\/assets\/(atlas-region-|region-(?!dawnmeadow-|slice-))/;
+    site.hold(FAR);
+    const page = await context.newPage();
+    const problems = await watchProblems(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${site.url}/`);
+    await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
+    // The title did not wait for another land's art or code, and says what comes next.
+    const before = site.asked.filter((f) => FAR.test(f));
+    expect(before.length, before.join(', ')).toBeLessThanOrEqual(1);
+    const load = page.locator('.pow-title-load');
+    await expect(load).toContainText('Getting the other lands', { timeout: 30_000 });
+    await shot(page, 'front-title-loading');
+    // Nothing on the way there moves out of reach: Log In is still on the screen.
+    const box = (await page.getByRole('button', { name: 'Log In' }).boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    site.hold(null);
+    await expect(load).toBeHidden({ timeout: 45_000 });
+    const kept = await keptFiles(page);
+    expect(kept.filter((f) => f.includes('/atlas-region-'))).toHaveLength(8);
+    expect(kept.some((f) => f.includes('/region-whisperwood-'))).toBe(true);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
+    await expect(load).toBeHidden();
+    expect(problems.pageErrors).toEqual([]);
+    await context.setOffline(false);
+  } finally {
+    site.close();
+  }
+});
+
+test('an update fetches only what changed, and brings the lands a first visit did not finish', async ({
+  context,
+}) => {
+  const site = await deployServer();
+  try {
+    const page = await context.newPage();
+    await page.goto(`${site.url}/`);
+    await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
+    await expect
+      .poll(
+        async () => (await keptFiles(page)).filter((f) => f.includes('/atlas-region-')).length,
+        {
+          timeout: 45_000,
+        },
+      )
+      .toBe(8);
+    // Under the worker from here on, with the page's own art read from what it kept.
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
+    await page.waitForTimeout(1500);
+    // As if one land had not come in yet when the next version is out.
+    const gone = await page.evaluate(async () => {
+      const name = (await caches.keys()).find((k) => k !== 'pow-world') as string;
+      const cache = await caches.open(name);
+      const req = (await cache.keys()).find((q) => q.url.includes('/atlas-region-3-')) as Request;
+      await cache.delete(req);
+      return new URL(req.url).pathname;
+    });
+    site.setVersion('next');
+    site.asked.length = 0;
+    await page.evaluate(async () => {
+      await (await navigator.serviceWorker.getRegistration())?.update();
+    });
+    await expect(page.getByText('A new version is ready.')).toBeVisible({ timeout: 30_000 });
+    // Nothing changed but the version, so nothing under a hashed name is fetched but the missing one.
+    expect([...new Set(site.asked.filter((f) => f.startsWith('/assets/')))]).toEqual([gone]);
+    const both = await page.evaluate(async () => {
+      const n = async (k: string): Promise<number> => (await (await caches.open(k)).keys()).length;
+      const [a, b] = (await caches.keys()).filter((k) => k !== 'pow-world');
+      return [await n(a as string), await n(b as string)].sort((x, y) => x - y);
+    });
+    expect(both[1]).toBe((both[0] as number) + 1);
+  } finally {
+    site.close();
+  }
+});
+
+test('Install is on the title on an iPhone, with the steps and what happens to the save', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    baseURL: 'http://127.0.0.1:4173',
+    viewport: { width: 375, height: 667 },
+    hasTouch: true,
+    serviceWorkers: 'block',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/?region=slice');
+    const install = page.getByRole('button', { name: 'Install' });
+    await expect(install).toBeVisible();
+    await shot(page, 'front-title-new-se');
+    for (const b of [page.getByRole('button', { name: 'Log In' }), install]) {
+      const box = (await b.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height, 'on screen with no scrolling').toBeLessThanOrEqual(667);
+    }
+    await install.click();
+    const sheet = page.getByRole('dialog', { name: 'Install the game' });
+    await expect(sheet).toContainText('Add to Home Screen');
+    await expect(sheet).toContainText('then make your character there');
+    await expect(sheet.getByRole('button', { name: 'Export save file' })).toHaveCount(0);
+    await shot(page, 'front-install-new');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(install).toBeFocused();
+
+    // With a character on the device, the sheet offers its save to take along.
+    await page.getByRole('button', { name: 'Log In' }).click();
+    await page.getByLabel('Handle').fill('Mover_5');
+    await page.getByRole('button', { name: 'Enter the world' }).click();
+    await ready(page);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect
+      .poll(async () => Number((await attr(page, 'data-saved-seq')) ?? '0'))
+      .toBeGreaterThan(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?region=slice');
+    await expect(page.getByRole('button', { name: 'Log In as Mover_5' })).toBeVisible();
+    await shot(page, 'front-title-install');
+    await install.click();
+    await expect(sheet).toContainText('starts with no character');
+    const file = page.waitForEvent('download');
+    await sheet.getByRole('button', { name: 'Export save file' }).click();
+    expect((await file).suggestedFilename()).toMatch(/\.powsave$/);
+    await expect(sheet).toContainText('Save exported.');
+    await shot(page, 'front-install-saved');
+  } finally {
+    await context.close();
+  }
 });

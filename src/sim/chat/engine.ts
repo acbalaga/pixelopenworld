@@ -33,6 +33,7 @@ import { cameTrue, planScenes } from './scenes';
 import {
   duelAsks,
   duelEvents,
+  askFriend,
   friendAsks,
   holdOffers,
   loginHellos,
@@ -992,6 +993,14 @@ const HELPERS: Helpers = {
     applyVoice(voiceOf(c.ids[slot]!.voice), text, 'banter', d, [c.player]).text,
   dice: (c, salt) => diceFor(c.state, c.chat, salt),
 };
+
+/** Dev and tests: this Traveler asks to be friends now, with no dice, and is heard at the next minute. */
+export function friendAskNow(state: SimState, slot: number): void {
+  const chat = (state.chat ??= newChatState());
+  const c = contextOf(state, chat, state.crowd!.lastMinute);
+  chat.lastSpoke[slot] = -1e9;
+  askFriend(c, HELPERS, slot, HELPERS.dice(c, 8100 + c.minute));
+}
 
 /** Puts a player command (a chip or a friend action) in line for the chat step. */
 export function queueChatCommand(state: SimState, item: Inbox): void {

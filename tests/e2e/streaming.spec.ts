@@ -36,6 +36,8 @@ interface Stats {
   fps: number;
   p99Ms: number;
   maxMs: number;
+  /** When the longest frame came, ms into the run, to tell a late load from a crossing. */
+  maxAtMs: number;
   over32: number;
   over32Pct: number;
 }
@@ -50,6 +52,7 @@ const stats = (f: number[]): Stats => {
     fps: +(1000 / mean).toFixed(1),
     p99Ms: +(sorted[Math.floor(sorted.length * 0.99)] as number).toFixed(1),
     maxMs: +Math.max(...f).toFixed(1),
+    maxAtMs: Math.round(f.slice(0, f.indexOf(Math.max(...f))).reduce((a, b) => a + b, 0)),
     over32,
     over32Pct: +((100 * over32) / f.length).toFixed(2),
   };

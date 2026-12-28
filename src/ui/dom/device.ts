@@ -1,7 +1,9 @@
+import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import {
   applyUpdate,
   checkForUpdate,
+  downloading,
   onInstallChange,
   onUpdateChange,
   updateReady,
@@ -56,7 +58,12 @@ export function createDeviceSection(
   const apply = el('button', 'pow-button', S.update.applyButton);
   apply.type = 'button';
   apply.dataset.key = 'update-apply';
+  const load = el('p', 'pow-hint');
+  load.dataset.key = 'download-state';
   const showUpdate = (): void => {
+    const d = downloading();
+    load.hidden = d === null;
+    if (d) load.textContent = fill(S.offline[d.what], { n: d.percent });
     const ready = updateReady();
     update.textContent = ready
       ? S.update.ready
@@ -109,6 +116,7 @@ export function createDeviceSection(
   });
   watcher.observe(document.body, { childList: true, subtree: true });
 
-  for (const k of [storage, protect, update, check, apply, install, installBtn]) box.appendChild(k);
+  for (const k of [storage, protect, update, check, apply, load, install, installBtn])
+    box.appendChild(k);
   return box;
 }
