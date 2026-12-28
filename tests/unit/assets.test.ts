@@ -100,9 +100,13 @@ describe('validation', () => {
 });
 
 // A full bake takes 25 s or more on a slow runner, so each test gets room for two.
+// The first one is kept for every test that only reads it.
+let firstBake: ReturnType<typeof bakeAll> | undefined;
+const baked = (): ReturnType<typeof bakeAll> => (firstBake ??= bakeAll(SPRITES, TILES));
+
 describe('bake', { timeout: 120_000 }, () => {
   it('running twice gives byte-identical output', () => {
-    const a = bakeAll(SPRITES, TILES);
+    const a = baked();
     const b = bakeAll(SPRITES, TILES);
     expect([...a.keys()]).toEqual([...b.keys()]);
     for (const [k, v] of a)
@@ -110,7 +114,7 @@ describe('bake', { timeout: 120_000 }, () => {
   });
 
   it('committed baked/ matches the definitions (the CI drift check, run here too)', () => {
-    const out = bakeAll(SPRITES, TILES);
+    const out = baked();
     const dir = join(__dirname, '..', '..', 'baked');
     const on = readdirSync(dir)
       .filter((n) => n !== '.gitkeep' && n !== 'world')
@@ -120,7 +124,7 @@ describe('bake', { timeout: 120_000 }, () => {
   });
 
   it('frames do not overlap in the atlas and stay inside it', () => {
-    const m = JSON.parse(bakeAll(SPRITES, TILES).get('manifest.json') as string) as Manifest;
+    const m = JSON.parse(baked().get('manifest.json') as string) as Manifest;
     for (const [group, a] of Object.entries(m.atlases)) {
       // Frames share a place only when their pixels are the same. All other places are apart.
       const places = new Map<string, { x: number; y: number; w: number; h: number }>();
@@ -157,7 +161,7 @@ describe('bake', { timeout: 120_000 }, () => {
 });
 
 describe('runtime atlas', () => {
-  const m = JSON.parse(bakeAll(SPRITES, TILES).get('manifest.json') as string) as Manifest;
+  const m = JSON.parse(baked().get('manifest.json') as string) as Manifest;
   const atlas = new Atlas(m, {
     core: {} as CanvasImageSource,
     ui: {} as CanvasImageSource,
