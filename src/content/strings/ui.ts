@@ -50,6 +50,7 @@ export const UI_STRINGS = {
       fair: 'Fair',
       story: 'Story',
       writing: 'Old writing',
+      tally: 'Tally',
     },
     ready: 'Ready to hand in',
     handTo: 'Go back to {who}.',

@@ -1,5 +1,6 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { SR_EVERY } from './requests/authored';
@@ -116,6 +117,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.rod_yew', max: 2 },
       { item: 'item.snare', max: 3 },
       { item: 'item.hay', max: 6 },
+      ...seedStock('shop.orrin'),
     ],
   ),
   // Ropewalk Street smithy: tier 3 to 4 stock (section 9).

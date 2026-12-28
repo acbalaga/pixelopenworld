@@ -184,6 +184,48 @@ export const SINGULAR_TEXT: Readonly<Record<string, SingularText>> = {
     chronicle:
       'I waited in a chair by the wall of a ballroom, three evenings. On the third one, I was asked.',
   },
+  'singular.still_pool': {
+    steps: [
+      'The rain is all around it and not one drop has landed in it. Something under there breathes out.',
+      'You dreamed you were asleep at the bottom, and quite comfortable.',
+    ],
+    done: 'You go under, and forget to come up. After a while it turns out not to matter.',
+    chronicle:
+      'I looked into a pool until it looked back, and it taught me to hold my breath for good.',
+  },
+  'singular.howl_stone': {
+    steps: [
+      'The meat is gone each night, and the scratches in the stone are fresh.',
+      'In the morning there are tracks all around you. They came close, and lay down, and left.',
+    ],
+    done: 'You put your hands in the scratches and make the only sound that seems right. The whole ridge answers.',
+    chronicle:
+      'I fed something on a ridge for three nights. It never showed itself. It let me join in.',
+  },
+  'singular.stone_sitter': {
+    steps: [
+      'Five mornings. On the fifth it has moved over a little, to make room.',
+      'You sit until the snow has covered you both. It is warmer than it looks.',
+    ],
+    done: 'The sun comes up. You find that you could stay, and that you could get up. So could it, once.',
+    chronicle: 'I sat beside somebody made of stone until I could see how it was done.',
+  },
+  'singular.lone_lamp': {
+    steps: [
+      'The lamp is out again. But the sand around it is full of small, light steps.',
+      'You put it out yourself. Somebody, very quietly, says thank you.',
+    ],
+    done: 'Your light and the old one lean toward each other. One of them comes with you, and it is not clear which.',
+    chronicle: 'I kept a lamp for nobody in the desert, and nobody came, and was pleased.',
+  },
+  'singular.wrong_hour': {
+    steps: [
+      "You have got it now. The shadow is right. It is only that it is somebody else's.",
+      'The sun is going. The shadow on the dial is not.',
+    ],
+    done: 'There is no light at all to cast it, and there it is. You hold out a hand, and it does too, a moment first.',
+    chronicle: 'I read a sundial at night. It told me the time, and that I would not need a lamp.',
+  },
   'singular.small_weather': {
     steps: ['It follows you a little way, and rains on your left boot, and only that one.'],
     done: 'It has decided. It pours itself into the empty jar on your belt, turns round twice, and goes to sleep.',

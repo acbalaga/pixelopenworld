@@ -139,7 +139,9 @@ The first inspiration principle (D23). A **Singular** is a rare hidden questline
 
 Sketch: Wolfkin (speed and tracking, cannot use shops while shifted), Wisp (pass through thin walls, cannot hold weapons), Stoneborn (huge defense, cannot swim), Tideling (breathe underwater, weak to heat), Shade (invisible at night, harmed by daylight), and a sixth that is a lore reward and listed only in the spoilers doc.
 
-A Form is toggled at a shrine or by an item. It is never permanent.
+A Form is never permanent.
+
+**As built (POW-M10-09).** A Form is put on and taken off on the Paths page of the Character tab, and nowhere else: a shrine or an item would have to be found again each time, and a player who had lost it could be left without a way back. It can be left at any moment, anywhere: in deep water a Stoneborn comes ashore as themselves. It cannot be put on in a fight or off firm ground. Numbers are in `src/content/forms/index.ts`: Wolfkin runs 30% faster and cannot trade; a Wisp drifts through fences, rails and low walls and has no hands for weapons or skills; a Stoneborn takes far less from a blow, is slow and cannot swim; a Tideling swims fast without tiring and takes twice as much from fire; almost nothing notices a Shade after dark, and daylight wears them down to a fifth of their Health and no further. The five are found through hidden quests in lands of tier 5 and up.
 
 ## Respec and regret
 

@@ -184,7 +184,7 @@ const list: PersonDef[] = [
     home: 'mossgate.home_4',
     work: 'mossgate.crown',
     schedule: outAt('mossgate.home_4', [[['dusk', 'night'], 'mossgate.crown']]),
-    loved: ['item.smoke_pellet', 'item.hood_silk', 'item.old_key'],
+    loved: ['item.smoke_pellet', 'item.hood_silk', 'item.spark_flint'],
     liked: [
       'item.grit_pouch',
       'item.snare',

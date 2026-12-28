@@ -427,6 +427,19 @@ export const SFX: readonly SfxDef[] = [
     lowpass: 0.2,
     gain: 0.6,
   },
+  // One shape giving way to another (POW-M10-09).
+  {
+    ...base,
+    id: 'sfx.shift',
+    wave: 'triangle',
+    attack: 0.05,
+    sustain: 0.1,
+    decay: 0.45,
+    freq: 220,
+    slide: 0.5,
+    lowpass: 0.5,
+    gain: 0.35,
+  },
   // A bolt drawn back a long way off, heard through a good deal of rock (POW-M10-05).
   {
     ...base,

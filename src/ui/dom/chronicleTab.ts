@@ -5,6 +5,7 @@ import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
 import { REQUEST_STRINGS as RS } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
 import { TAMING_STRINGS } from '../../content/strings/taming';
+import { LATE } from '../../content/strings/late';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import { TAMING } from '../../content/balance/taming';
 import type { RequestView } from '../../sim/requestLog';
@@ -29,6 +30,7 @@ import { dateLine, type TrialLogRow } from '../menu/model';
 import { chronicleLines } from '../menu/singularModel';
 import { writingPage } from './writingPage';
 import { loreOf } from '../../sim/lore';
+import { LATE_PAGES } from './latePages';
 import { button, pageTabs, whereParts, type MenuHost, type SheetSpec } from './menuHost';
 import {
   el,
@@ -65,7 +67,7 @@ export class ChronicleTab {
 
   constructor(private readonly h: MenuHost) {}
 
-  private counts(): Record<Page, number> {
+  private counts(): Record<Exclude<Page, 'tally'>, number> {
     const { state, who } = this.h.deps.read();
     const now = underWay(state, who);
     const done = finished(state, who);
@@ -116,7 +118,9 @@ export class ChronicleTab {
     if (!h.sheet()) this.armed = '';
     put(body, el('p', 'pow-cal-date', dateLine(state.worldTick)));
     const n = this.counts();
-    const have = PAGES.filter((p) => n[p] > 0);
+    const have = PAGES.filter((p) => p !== 'tally' && n[p] > 0);
+    // The tally comes last, and only beside something to count.
+    if (have.length > 0 && LATE_PAGES.tally && LATE.tallies) have.push('tally');
     if (have.length === 0) {
       put(body, emptyState(S.chronicleEmpty));
       return;
@@ -130,10 +134,14 @@ export class ChronicleTab {
         value,
         label: J.pages[value],
         icon: value,
-        ...(UNCOUNTED.includes(value) ? {} : { count: n[value] }),
+        ...(value === 'tally' || UNCOUNTED.includes(value) ? {} : { count: n[value] }),
       })),
     );
     this[page](body);
+  }
+
+  private tally(body: HTMLElement): void {
+    LATE_PAGES.tally?.page(this.h, body);
   }
 
   private writing(body: HTMLElement): void {

@@ -73,7 +73,7 @@ Acceptance: both answers and the reversal tested end to end. The Log Out button 
 
 ### POW-M10-09 Forms
 
-Size: L Depends: M10-01 Status: DRAFT
+Size: L Depends: M10-01 Status: DONE
 Refs: design/03-progression (Forms)
 
 Goal: six ways to stop being human for a while.
@@ -82,7 +82,7 @@ Acceptance: each Form's trade-off is enforced (tests). Forms never soft-lock (le
 
 ### POW-M10-10 Chronicle completion and the 100% audit
 
-Size: L Depends: M10-04, M9 complete Status: DRAFT
+Size: L Depends: M10-04, M9 complete Status: DONE
 Refs: design/10-content-budget (What 100% means)
 
 Goal: 100% is defined, tracked, and provably reachable.

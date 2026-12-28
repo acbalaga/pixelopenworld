@@ -1,3 +1,5 @@
+import { formRefuses, takeForm } from './forms';
+import { wholeTally } from './completionEnd';
 import { answerKeeper } from './oddities';
 import { editBoard, setMark } from './lore';
 import { pickMastery } from './masteryPick';
@@ -190,12 +192,26 @@ function aboardRefuses(state: SimState, who: EntityId, c: Command): boolean {
   return false;
 }
 
+/** True for two feet on firm ground: where a shape can be taken (POW-M10-09). */
+const steady = (state: SimState, who: EntityId): boolean =>
+  !isRiding(state, who) &&
+  !isAboard(state) &&
+  !isSwimming(state, who) &&
+  !onStilts(state, who) &&
+  !isClimbing(state, who) &&
+  !isSledding(state, who) &&
+  !isDiving(state, who) &&
+  !state.drift?.fall;
+
 /** Applies a command to the avatar entity `who`. */
 export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): void {
   const a = state.entities.comps.avatar[who];
   if (!a) return;
   // A chosen sleep holds every input but waking (POW-M7-14).
   if (state.automation.sleep && c.type !== 'wake') return;
+  // One of the shapes (POW-M10-09): what it will not do, and putting one on or off.
+  if (c.type === 'form') return takeForm(state, who, c.form, steady(state, who));
+  if (formRefuses(state, who, c)) return;
   // A cart on the rails (POW-M8-07 part D): the stick, the button and the hands work its way.
   if (isRiding(state, who)) {
     if (BOAT_BLOCKED.has(c.type) || (c.type === 'companion' && c.op === 'mount')) return;
@@ -284,6 +300,7 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   } else if (c.type === 'companion') companionCommand(state, who, c);
   else if (c.type === 'mastery') pickMastery(state, who, c.what, c.pick);
   else if (c.type === 'loreMark') setMark(state, c.mark, c.as);
+  else if (c.type === 'wholeTally') wholeTally(state, who);
   else if (c.type === 'keeper') answerKeeper(state, who, c.answer);
   else if (c.type === 'loreBoard') editBoard(state, who, c.op, c.group, c.card, c.tag);
   else if (c.type === 'homestead') homesteadCommand(state, who, c);

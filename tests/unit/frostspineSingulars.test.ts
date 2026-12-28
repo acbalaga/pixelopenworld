@@ -76,10 +76,13 @@ const tickOf = (day: number, phase: string): number => {
 };
 
 describe('Frostspine hidden quests', () => {
-  it('are three, each with its text, and none says how it starts', () => {
+  it('are five, each with its text, and none says how it starts', () => {
     const mine = Object.values(SINGULARS).filter((d) => d.region === 'frostspine');
+    // With those that end in a shape (POW-M10-09, tests/sim/forms).
     expect(mine.map((d) => d.id).sort()).toEqual([
+      'singular.howl_stone',
       'singular.snowman',
+      'singular.stone_sitter',
       'singular.tenth_bell',
       'singular.the_guest',
     ]);

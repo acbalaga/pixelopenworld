@@ -1,4 +1,5 @@
 import type { SingularDef } from './types';
+import { FORM_SINGULARS } from './forms';
 import {
   CANARY_FLAGS,
   COLD_FORGE_FLAGS,
@@ -801,6 +802,7 @@ export const SINGULARS: Readonly<Record<string, SingularDef>> = Object.fromEntri
       ...FROSTSPINE_SINGULARS,
       ...GLASS_DESERT_SINGULARS,
       ...CROWN_SINGULARS,
+      ...FORM_SINGULARS,
     ] satisfies SingularDef[]
   ).map((d) => [d.id, d]),
 );

@@ -65,10 +65,12 @@ const tickOf = (day: number, phase: string): number => {
 };
 
 describe('Glass Desert hidden quests', () => {
-  it('are three, each with its text, and none says how it starts', () => {
+  it('are four, each with its text, and none says how it starts', () => {
     const mine = Object.values(SINGULARS).filter((d) => d.region === 'glass_desert');
+    // With those that end in a shape (POW-M10-09, tests/sim/forms).
     expect(mine.map((d) => d.id).sort()).toEqual([
       'singular.empty_chair',
+      'singular.lone_lamp',
       'singular.thirsty_mirage',
       'singular.three_wells',
     ]);

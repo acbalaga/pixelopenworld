@@ -1,5 +1,6 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { GLASS_DESERT_TRIALS } from '../../skills/glassDesertTrials';
@@ -105,6 +106,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.trail_biscuit', max: 10 },
       { item: 'item.lantern_oil', max: 12 },
       { item: 'item.hay', max: 8 },
+      ...seedStock('shop.oriel'),
       { item: 'item.rope', max: 6 },
       { item: 'item.saffron', max: 4, well: 'south_well' },
       { item: 'item.dew_vial', max: 10, well: 'south_well' },

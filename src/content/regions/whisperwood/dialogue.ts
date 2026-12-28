@@ -99,6 +99,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.lantern_oil', max: 10 },
       { item: 'item.lantern', max: 2 },
       { item: 'item.water_flask', max: 3 },
+      { item: 'item.charm_sun', max: 1 },
       { item: 'item.snare', max: 3 },
       { item: 'item.silk_cloth', max: 4 },
       { item: 'item.thread_spool', max: 6 },

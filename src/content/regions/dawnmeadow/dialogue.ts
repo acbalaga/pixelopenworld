@@ -7,7 +7,7 @@ import { COOKING } from '../../balance/cooking';
 import { PIECES } from '../../furniture/pieces';
 import { PATTERN_BOOKS } from '../../items/furniture';
 import { COOKBOOKS, DISHES } from '../../items/dishes';
-import { CROP_LIST } from '../../farming/crops';
+import { seedStock } from '../../farming/seedStock';
 import { HUSBANDRY } from '../../balance/husbandry';
 import { ANIMALS } from '../../husbandry/animals';
 import { withFriendship } from '../../people/friendshipDialogue';
@@ -290,14 +290,6 @@ export const NPCS: Readonly<Record<string, NpcDef>> = {
     },
   },
 };
-
-/** The seeds a shop sells, from the crop table: ten of each on the shelf after each dawn. */
-function seedStock(shop: string): ShopDef['stock'] {
-  return CROP_LIST.filter((c) => 'shop' in c.seedFrom && c.seedFrom.shop === shop).map((c) => ({
-    item: c.seed,
-    max: 10,
-  }));
-}
 
 /** A person who sells seeds and little else. */
 function seedShop(

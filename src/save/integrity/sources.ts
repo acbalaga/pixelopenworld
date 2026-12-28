@@ -135,6 +135,9 @@ export function canCome(item: string, source: string): boolean {
   );
 }
 
+/** Every way `item` can come into the game. */
+export const whereFrom = (item: string): readonly ItemSource[] => [...(sources().get(item) ?? [])];
+
 /** Creatures whose drop table includes `item`. */
 export function droppedBy(item: string): string[] {
   return Object.values(creatureTable())

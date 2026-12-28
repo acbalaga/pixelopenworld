@@ -1109,6 +1109,8 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
   72: (old) => ({ ...old, schema: 73 }),
   // The player's own piles, and what they led to (POW-M10-05 to 08): there were none, and reading says so.
   73: (old) => ({ ...old, schema: 74 }),
+  // The shapes (POW-M10-09): which one is on is said only while one is, so there is nothing to change.
+  74: (old) => ({ ...old, schema: 75 }),
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

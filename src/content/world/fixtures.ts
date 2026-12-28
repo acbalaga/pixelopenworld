@@ -35,6 +35,7 @@ import { CR_SECRET_FIXTURES } from '../pois/crownSecrets';
 import { CR_SINGULAR_FIXTURES } from '../pois/crownSingularSites';
 import { FS_REQUEST_FIXTURES } from '../pois/frostspineRequestSites';
 import { FS_SECRET_FIXTURES } from '../pois/frostspineSecrets';
+import { FORM_FIXTURES } from '../pois/formSites';
 import { FS_SINGULAR_FIXTURES } from '../pois/frostspineSingularSites';
 import { FS_TRIAL_FIXTURES } from '../pois/frostspineTrialSites';
 import { SM_REQUEST_FIXTURES } from '../pois/sunkenMireRequestSites';
@@ -1317,6 +1318,7 @@ const table: Record<string, FixtureDef> = Object.fromEntries(
     ...FS_REQUEST_FIXTURES,
     ...FS_TRIAL_FIXTURES,
     ...FS_SINGULAR_FIXTURES,
+    ...FORM_FIXTURES,
     ...FS_SECRET_FIXTURES,
     ...GD_REQUEST_FIXTURES,
     ...GD_SINGULAR_FIXTURES,

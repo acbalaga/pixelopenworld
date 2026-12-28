@@ -1,3 +1,5 @@
+import { LATE_PAGES } from '../ui/dom/latePages';
+
 /** How long to wait before asking again, ms. */
 const RETRY_MS = 15_000;
 
@@ -7,7 +9,12 @@ const RETRY_MS = 15_000;
  */
 export async function loadLateText(): Promise<void> {
   try {
-    (await import('../content/late')).bringLateText();
+    const [text, tally] = await Promise.all([
+      import('../content/late'),
+      import('../ui/dom/tallyPage'),
+    ]);
+    text.bringLateText();
+    LATE_PAGES.tally = { page: tally.tallyPage, sheet: tally.tallySheet };
   } catch {
     setTimeout(() => void loadLateText(), RETRY_MS);
   }

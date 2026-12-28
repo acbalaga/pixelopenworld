@@ -1,5 +1,6 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { FROSTSPINE_TRIALS } from '../../skills/frostspineTrials';
@@ -104,6 +105,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
       { item: 'item.lantern_oil', max: 12 },
       { item: 'item.salt', max: 12 },
       { item: 'item.hay', max: 8 },
+      ...seedStock('shop.signe'),
       { item: 'item.snowfelt', max: 4 },
       { item: 'item.tome_snowfelt', max: 1 },
       { item: 'item.orb_moonstone', max: 1 },

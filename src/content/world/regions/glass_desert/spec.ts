@@ -1,6 +1,7 @@
 import { GD_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { GD_REQUEST_SITES } from '../../../pois/glassDesertRequestSites';
 import { GD_POTTER_YARD_AT, GD_PUZZLE_SITES } from '../../../pois/glassDesertSecrets';
+import { FORM_SITES } from '../../../pois/formSites';
 import { GD_SINGULAR_SITES } from '../../../pois/glassDesertSingularSites';
 import { GLASS_DESERT_POIS } from '../../../regions/glass_desert/pois/pois';
 import { GD_REGION_SECRETS } from '../../../regions/glass_desert/pois/secrets';
@@ -421,7 +422,9 @@ const placements: Placement[] = [
   stamp('gd_buried_wagon', { x: 96, y: 162 }),
   stamp('gd_leaning_palms', { x: 41, y: 73 }),
   stamp('gd_left_out_spring', { x: 131, y: 57 }),
-  ...[...GD_REQUEST_SITES, ...GD_SINGULAR_SITES].map((v) => ({ ...v })),
+  ...[...GD_REQUEST_SITES, ...GD_SINGULAR_SITES, ...FORM_SITES.glass_desert!].map((v) => ({
+    ...v,
+  })),
   // Its secrets in the open: a chest each, and what wakes it.
   stamp('gd_poi_potter_yard', GD_POTTER_YARD_AT),
   ...GD_PUZZLE_SITES.map((v) => ({ ...v })),

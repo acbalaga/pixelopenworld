@@ -1,3 +1,5 @@
+import { FORM } from '../../content/forms';
+import { formOf, thinGrid } from '../forms';
 import { FROST } from '../../content/balance/frost';
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { mountSpeed } from '../mount';
@@ -154,7 +156,15 @@ export function nudge(
               : state.world && state.region === 'frostspine' && !hasSpikes(state, id)
                 ? noSpikesGrid(state.world)
                 : state.world;
-  const grid = b.pass ? NO_TILES : world;
+  const form = formOf(state, id);
+  const met = !world
+    ? world
+    : form?.noSwim
+      ? landGrid(world)
+      : form?.passesThin
+        ? thinGrid(world, state.world!)
+        : world;
+  const grid = b.pass ? NO_TILES : met;
   const others = grid ? solidBoxes(state, id) : [];
   // Where another of you walks behind the glass, neither goes where the other cannot (POW-M9-07).
   const both =
@@ -257,7 +267,12 @@ export function movementSystem(state: SimState): void {
       const ride = boat
         ? Math.round((boat.topSpeed * (100 + modPct(pathMods(state, id), 'boatSpeedPct'))) / 100)
         : swimming
-          ? Math.round((M.walkSpeed * swimSpeedPct(pointsOf(state, id, 'skill.athletics'))) / 100)
+          ? Math.round(
+              (M.walkSpeed *
+                swimSpeedPct(pointsOf(state, id, 'skill.athletics')) *
+                (formOf(state, id)?.id === 'tide' ? FORM.swimPct : 100)) /
+                10_000,
+            )
           : mountSpeed(state, id);
       const speed = applyMods(
         Math.round(

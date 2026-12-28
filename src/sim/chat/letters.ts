@@ -1,9 +1,11 @@
 import { MAIL } from '../../content/balance/mail';
 import { SOCIAL_PLACES } from '../../content/balance/travelers';
-import { LETTER_BY_ID, lettersOfKind, type LetterKind } from '../../content/chat/letters';
+import { letterIds } from '../../content/chat/letters/ids';
+import type { LetterKind } from '../../content/chat/letters/types';
 import { PLACE_NAMES } from '../../content/chat/names';
 import { VOICES } from '../../content/chat/voices';
 import { ITEMS } from '../../content/items';
+import { LATE } from '../../content/strings/late';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { FLAG } from '../../content/travelers/types';
 import { findAvatar } from '../../shared/summary';
@@ -32,8 +34,8 @@ const PLAYER_FALLBACK = 'friend';
 
 /** The text of a letter, in the sender's voice. Deterministic in the letter. */
 export function letterText(state: SimState, l: Letter): string {
-  const tpl = LETTER_BY_ID.get(l.tpl);
-  if (!tpl) return '';
+  const text = LATE.letters[l.tpl];
+  if (!text) return '';
   const sender = senderOf(state, l.slot);
   const me = findAvatar(state);
   const slots: Record<string, string> = {
@@ -43,7 +45,7 @@ export function letterText(state: SimState, l: Letter): string {
     qty: String(l.qty),
     place: PLACE_NAMES[PLACE_LIST[l.subject] ?? ''] ?? '',
   };
-  const filled = tpl.text.replace(/\{([a-z]+)\}/g, (_, k: string) => slots[k] ?? '');
+  const filled = text.replace(/\{([a-z]+)\}/g, (_, k: string) => slots[k] ?? '');
   const voice = VOICES.find((v) => v.id === sender.voice);
   if (!voice) return filled;
   let n = 0;
@@ -54,8 +56,8 @@ export function letterText(state: SimState, l: Letter): string {
 const senderOf = (state: SimState, slot: number) => identitiesOf(state.seed)[slot]!;
 
 const pickTpl = (kind: LetterKind, d: () => number): string => {
-  const pool = lettersOfKind(kind);
-  return (pool[Math.floor(d() * pool.length)] as { id: string }).id;
+  const pool = letterIds(kind);
+  return pool[Math.floor(d() * pool.length)]!;
 };
 
 /** Days since the sender last wrote, or a large number if they never have. */

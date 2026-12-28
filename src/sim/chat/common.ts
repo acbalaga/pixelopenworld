@@ -1,3 +1,4 @@
+import { formOf } from '../forms';
 import { creatureName, CREATURE_IDS } from '../../content/regionIndex';
 import { PLACE_NAMES } from '../../content/chat/names';
 import { HELLO_CHIPS, MEMORY_CHIPS, MEMORY_LINES, type Reply } from '../../content/chat/social';
@@ -162,6 +163,9 @@ export function slotsWithin(state: SimState, px: number): { slot: number; d: num
 
 /** Promoted Travelers within `px` of the player, by slot, in the order they were promoted. */
 export function nearSlots(c: Ctx, px: number): number[] {
+  // Nobody is near someone they cannot see (POW-M10-09).
+  const me = findAvatar(c.state);
+  if (me !== null && formOf(c.state, me)?.unseen) return [];
   const near = new Set(slotsWithin(c.state, px).map((n) => n.slot));
   return [...c.state.crowd!.ents.values()].map((e) => e.slot).filter((s) => near.has(s));
 }

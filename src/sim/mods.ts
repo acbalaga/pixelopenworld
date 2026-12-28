@@ -6,6 +6,7 @@ import { EQUIP_SLOTS } from '../content/items/types';
 import { ITEMS } from '../content/items';
 import { STATUSES, type StatusId } from '../content/combat/statuses';
 import { TECHNIQUE_LIST } from '../content/combat/techniques';
+import { FORMS } from '../content/forms';
 import { PATHS } from '../content/paths';
 import { getComp, type EntityId } from './kernel/entities';
 import type { ItemStack, SimState, StatusEntry } from './state';
@@ -123,8 +124,13 @@ export function passiveMods(state: SimState, who: EntityId): Mod[] {
       (t.source === 'trial' || flags?.includes(`learned.${t.id}`))
     )
       out.push(...t.passive);
+  out.push(...formMods(state, who));
   return out;
 }
+
+/** What the shape someone has on does by itself (POW-M10-09). */
+export const formMods = (state: SimState, who: EntityId): readonly Mod[] =>
+  state.form?.on && getComp(state.entities, who, 'avatar') ? FORMS[state.form.on].mods : [];
 
 /** The gifts of the Paths the entity wears. Only worn Paths give anything. */
 export function pathMods(state: SimState, who: EntityId): Mod[] {

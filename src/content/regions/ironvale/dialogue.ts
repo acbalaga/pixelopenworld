@@ -1,5 +1,6 @@
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { IRONVALE_TRIALS } from '../../skills/ironvaleTrials';
@@ -117,6 +118,7 @@ export const SHOPS: Readonly<Record<string, ShopDef>> = {
     { item: 'item.pick_cobalt', max: 1 },
     { item: 'item.salt', max: 10 },
     { item: 'item.hay', max: 6 },
+    ...seedStock('shop.marta'),
   ]),
   // The assay office (POW-M8-08 part C2): Marta grades ore and buys it, and sells nothing. It
   // shares her purse, so it is listed after her counter (the keeper's purse is the first shop's).

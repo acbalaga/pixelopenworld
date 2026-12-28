@@ -1,3 +1,4 @@
+import { FORM_S } from '../../content/strings/forms';
 import { EVENT_STRINGS } from '../../content/strings/events';
 import { calendarOf } from '../../sim/worldEvents';
 import { PIT_STRINGS } from '../../content/strings/pit';
@@ -35,6 +36,7 @@ import {
   calendarView,
   canRestOutdoors,
   characterView,
+  type ShapeView,
   skillsView,
   type PathRowView,
 } from '../menu/model';
@@ -58,6 +60,7 @@ import { buttonSheet, renderSkills, skillSheet, skillsSignature } from './skills
 import { BagTab, itemSheet } from './bagTab';
 import { ChronicleTab, journalSheet, recipeSheet } from './chronicleTab';
 import { setView } from './views';
+import { LATE_PAGES } from './latePages';
 import { markSheet, pileSheet, writingSheet } from './writingPage';
 import { button, pageTabs, type MenuHost, type SheetKind, type SheetSpec } from './menuHost';
 
@@ -739,6 +742,7 @@ export class MenuSheet {
       { value: 'paths', label: S.pages.character.paths, icon: 'paths', count: v.paths.length },
     ]);
     if (page === 'paths') {
+      this.renderShapes(v.shapes);
       this.renderPaths(v.paths);
       return;
     }
@@ -774,6 +778,34 @@ export class MenuSheet {
       pools.appendChild(li);
     }
     put(this.body, pools, coinLine(v.coin));
+  }
+
+  /** The shapes that are known, over the Paths, each with a press to put it on or off (POW-M10-09). */
+  private renderShapes(shapes: readonly ShapeView[]): void {
+    if (shapes.length === 0) return;
+    const ul = el('ul', 'pow-skills');
+    for (const f of shapes) {
+      const li = el('li', 'pow-path');
+      const head = el('div', 'pow-tech-head');
+      put(
+        head,
+        el('span', 'pow-skill-name', f.name),
+        f.on ? el('span', 'pow-skill-rank', FORM_S.now) : null,
+      );
+      const b = button(f.on ? FORM_S.takeOff : FORM_S.putOn, `form-${f.id}`, () =>
+        this.deps.send({ type: 'form', form: f.on ? null : f.id }),
+      );
+      b.setAttribute('aria-label', `${f.name}: ${f.on ? FORM_S.takeOff : FORM_S.putOn}`);
+      put(li, head, el('p', 'pow-hint', f.gives), el('p', 'pow-hint', f.takes), b);
+      put(ul, li);
+    }
+    put(
+      this.body,
+      el('h3', 'pow-group-title', FORM_S.title),
+      el('p', 'pow-hint', FORM_S.hint),
+      ul,
+      el('h3', 'pow-group-title', S.pathsTitle),
+    );
   }
 
   /** The Paths: the ones worn as chips, then every one with its gift or its hint. */
@@ -858,6 +890,8 @@ export class MenuSheet {
         return writingSheet(this.host, id);
       case 'pile':
         return pileSheet(this.host, Number(id));
+      case 'tally':
+        return LATE_PAGES.tally?.sheet(this.host, id) ?? null;
       case 'mark':
         return markSheet(this.host, Number(id));
       default:

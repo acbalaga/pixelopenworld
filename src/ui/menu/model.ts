@@ -1,3 +1,6 @@
+import type { FormId } from '../../content/forms';
+import { FORM_S } from '../../content/strings/forms';
+import { formsKnown } from '../../sim/forms';
 import { CONSUMABLES78 } from '../../content/balance/consumables78';
 import { CONSUMABLES56 } from '../../content/balance/consumables56';
 import { findNpc } from '../../content/registry';
@@ -65,6 +68,14 @@ export interface GearSlotView {
   icon: string | null;
 }
 
+export interface ShapeView {
+  id: FormId;
+  name: string;
+  gives: string;
+  takes: string;
+  on: boolean;
+}
+
 export interface PathRowView {
   id: string;
   name: string;
@@ -87,6 +98,8 @@ export interface CharacterView {
   loadouts: LoadoutView[];
   /** The Pit honor's name, or '' (M5-30). Cosmetic: shown here and on the Duels board. */
   honor: string;
+  /** The shapes that are known (POW-M10-09). None until one is, and nothing says there are any. */
+  shapes: ShapeView[];
 }
 
 export interface LoadoutView {
@@ -318,6 +331,13 @@ export function characterView(state: SimState, who: number): CharacterView {
     paths: pathsView(state, who),
     loadouts,
     honor: PIT_HONOR_NAMES[state.mail.duels.honor] ?? '',
+    shapes: formsKnown(state, who).map((id) => ({
+      id,
+      name: FORM_S.names[id],
+      gives: FORM_S.gives[id],
+      takes: FORM_S.takes[id],
+      on: state.form?.on === id,
+    })),
   };
 }
 

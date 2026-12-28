@@ -1,3 +1,4 @@
+import { formFlag } from '../content/forms';
 import { ODD } from '../content/lore/oddities';
 import { roomAt } from '../content/world/rooms';
 import { getComp, query, type EntityId } from './kernel/entities';
@@ -39,6 +40,12 @@ export function answerKeeper(state: SimState, who: EntityId, answer: 'keep' | 'r
   const t = feetTile(p);
   if (roomAt(t.x, t.y, 'undercroft')?.id !== KEEPER_ROOM) return;
   const from = crowdShare(state);
+  const flags = getComp(state.entities, who, 'journal')?.flags;
+  // Whichever it was, the last of the shapes is theirs (POW-M10-09).
+  if (flags && !flags.includes(formFlag('echo'))) {
+    flags.push(formFlag('echo'));
+    emit(state.events, { type: 'flagSet', who, flag: formFlag('echo') });
+  }
   loreFor(state).keeper = { answer, day: state.worldTick / DAY_TICKS, from };
   emit(state.events, { type: 'keeperAnswered', who, answer });
 }
