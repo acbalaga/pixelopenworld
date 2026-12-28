@@ -1,4 +1,5 @@
 import { M8_REGIONAL_BOSSES, PATHS_BALANCE as B } from '../balance/paths';
+import { LAST_DEEDS } from './last';
 
 /**
  * Deeds (M3-08): counted things. A deed reads sim events and keeps a number (or a set of names).
@@ -47,7 +48,8 @@ export type DeedWatch =
   | 'handOre'
   | 'commissions'
   | 'ordersUnder'
-  | 'fogCrossing';
+  | 'fogCrossing'
+  | 'spellStrike';
 
 /** Ore, for the Shaftmaster and Hand Miner counts. */
 export const ORE_ITEMS: readonly string[] = [
@@ -166,6 +168,7 @@ const LIST: readonly DeedDef[] = [
   },
   { id: 'deed.tiles_swum', kind: 'count', on: { type: 'swum', by: 'who' } },
   { id: 'deed.ledges', kind: 'count', on: { type: 'climbed', by: 'who' } },
+  ...LAST_DEEDS,
 ];
 
 export const DEEDS: Readonly<Record<string, DeedDef>> = Object.fromEntries(

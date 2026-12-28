@@ -2,7 +2,7 @@ import { COMBAT as C } from '../../content/balance/combat';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import type { SimState } from '../state';
 import { nudge } from './movement';
-import { applyMods, modPct, statusMods, wornMods } from '../mods';
+import { applyMods, modPct, passiveMods, statusMods, wornMods } from '../mods';
 import { isSwimming } from '../swim';
 import { heatShare, heatDrain } from '../heat';
 import { isChilledThrough } from '../cold';
@@ -51,7 +51,7 @@ export function poolsSystem(
  * carries over the turns, so a small one is never rounded away: the base is only 2 tenths.
  */
 function focRegen(state: SimState, id: EntityId, n: number): number {
-  const mods = [...statusMods(state, id), ...wornMods(state, id)];
+  const mods = [...statusMods(state, id), ...wornMods(state, id), ...passiveMods(state, id)];
   if (mods.length === 0) return C.pools.focRegenAmount;
   const centi = C.pools.focRegenAmount * (100 + modPct(mods, 'focRegen'));
   return Math.floor(((n + 1) * centi) / 100) - Math.floor((n * centi) / 100);

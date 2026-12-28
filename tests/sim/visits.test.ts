@@ -78,10 +78,11 @@ describe('visitors', () => {
     );
   });
 
-  it('a line names a piece that is placed, never one that is not', () => {
+  // Twenty five whole visits, five to a test, so that a slow machine has time for each.
+  let lines = 0;
+  it.each([1, 6, 11, 16, 21])('a line names a piece that is placed (seeds from %i)', (first) => {
     const placed = new Set(LAYOUT.map((p) => p.piece));
-    let lines = 0;
-    for (let seed = 1; seed <= 25; seed++) {
+    for (let seed = first; seed < first + 5; seed++) {
       const { s, events, run } = house(seed);
       s.tick = s.home.nextVisit - 1;
       run(VISIT_TICKS + 10);
@@ -96,7 +97,7 @@ describe('visitors', () => {
       const named = says(events).map((l) => l.piece);
       expect(new Set(named).size).toBe(named.length);
     }
-    expect(lines).toBeGreaterThan(25);
+    if (first === 21) expect(lines).toBeGreaterThan(25);
   });
 
   it('nobody calls with no friend, with an empty room, or when the player is away', () => {

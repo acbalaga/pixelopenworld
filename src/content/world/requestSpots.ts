@@ -269,4 +269,8 @@ export const FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'item.ash_log': 'dawnmeadow',
   'item.coal': 'dawnmeadow',
   'item.larch_log': 'ironvale',
+  // The last Trials of three skills send a Master to the Crown (POW-M9-10 part C).
+  'item.skystone_ore': 'crown',
+  'item.crown_truffle': 'crown',
+  'item.fish_cloud_trout': 'crown',
 };

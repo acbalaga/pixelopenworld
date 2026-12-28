@@ -4,6 +4,7 @@ import { IRONVALE_PACK } from '../support/packs';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { IRONVALE_TRIALS } from '../../src/content/skills/ironvaleTrials';
+import { TRIAL_TEXT } from '../../src/content/strings/trials';
 import { rankTrialButton } from '../../src/content/skills/whisperwoodTrials';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { FRIEND_LIST } from '../../src/content/regions/ironvale/people/friendship';
@@ -97,7 +98,8 @@ describe('the people of Ironvale (POW-M8-08 part C1)', () => {
         (x) => 'trial' in x && x.trial === id.replace(/50$/, '30') && x.is === 'passed' && !x.not,
       );
       expect(gated, id).toBe(t.threshold === 50);
-      for (const s of [t.intro, t.hint, t.button]) expect(s, id).not.toMatch(/[—–]/);
+      for (const k of [`${id}.intro`, `${id}.hint`, rankTrialButton(t)])
+        expect(TRIAL_TEXT[k], k).toMatch(/^[^—–]+$/);
     }
   });
 

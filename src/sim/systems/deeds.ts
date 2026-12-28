@@ -5,6 +5,7 @@ import { PATH_LIST, PATHS, type PathDef } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
 import { centerPx } from '../combat/fighter';
 import { len } from '../combat/geometry';
+import { crowned } from '../combat/knowledge';
 import { inFight } from '../fight';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
@@ -183,10 +184,13 @@ export function wearPath(state: SimState, who: EntityId, id: string, on: boolean
   return true;
 }
 
-/** Chooses the worn Path whose title shows over the avatar, or none. */
+/**
+ * Chooses the title that shows over the avatar: a worn Path's, a Grandmaster's by its skill (POW-M9-10
+ * part C), or none.
+ */
 export function showPath(state: SimState, who: EntityId, id: string | null): boolean {
   const paths = getComp(state.entities, who, 'paths');
-  if (!paths || (id !== null && !paths.worn.includes(id))) return false;
+  if (!paths || (id !== null && !paths.worn.includes(id) && !crowned(state, who, id))) return false;
   paths.shown = id;
   return true;
 }

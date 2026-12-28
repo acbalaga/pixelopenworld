@@ -5,6 +5,7 @@ import { SM_HIDDEN_FLAGS } from '../../pois/sunkenMireSingularSites';
 import { withRequests } from '../../requests/authored';
 import { SUNKEN_MIRE_TRIALS } from '../../skills/sunkenMireTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
+import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { SM_EVERY } from './requests/authored';
 
@@ -184,7 +185,7 @@ function base(): Record<string, Dialogue> {
       nodes['rq_tests'] = {
         id: 'rq_tests',
         text: 'dlg.rq.tests',
-        choices: [...offers, { text: 'dlg.c_bye', next: null }],
+        choices: [...offers, ...lastOffers(npc, nodes), { text: 'dlg.c_bye', next: null }],
       };
       choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
     }

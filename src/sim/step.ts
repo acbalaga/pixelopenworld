@@ -55,6 +55,7 @@ import { craftSystem } from './crafting';
 import { elementsSystem } from './elements';
 import { thirdBandSystem } from './combat/thirdBand';
 import { masterySystem } from './combat/mastery';
+import { capstoneSystem } from './combat/capstones';
 import { tradeSystem } from './trade';
 import { scheduleSystem } from './systems/schedule';
 import { travelersSystem } from './travelers/crowd';
@@ -166,6 +167,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   thirdBandSystem,
   bombs78System,
   masterySystem,
+  capstoneSystem,
   // After every system that lands a blow, so the mark goes with it the same tick (POW-M9-03).
   courtMarkSystem,
   statusSystem,

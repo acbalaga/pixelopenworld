@@ -45,6 +45,8 @@ export function applyStatus(
   // Tidecaller: Wet put on others lasts longer.
   if (id === 'wet' && src >= 0 && src !== who)
     ticks = applyMods(ticks, 'wetTicksPct', activeMods(state, src));
+  // Deep Roots: a good rest lasts.
+  if (id === 'rested') ticks = applyMods(ticks, 'restedPct', activeMods(state, who));
   if (id !== 'hexed' && hasStatus(state, who, 'hexed'))
     ticks = Math.floor((ticks * (100 + B.hexedExtendPct)) / 100);
   let list = getComp(state.entities, who, 'statuses');

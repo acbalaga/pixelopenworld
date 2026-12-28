@@ -1,3 +1,5 @@
+import { LAST_PATH_STRINGS } from './pathsLast';
+
 /**
  * Path text. `title` is the short title shown over the avatar (at most 16 characters). `address`
  * is how people say it in a line (`{address}`). `gift` is the plain line for the Paths section.
@@ -167,4 +169,5 @@ export const PATH_STRINGS: Readonly<Record<string, string>> = {
   'path.cragfoot.address': 'climber',
   'path.cragfoot.gift': 'Climbing a ledge costs half the Stamina.',
   'path.cragfoot.hint': 'Many ledges climbed.',
+  ...LAST_PATH_STRINGS,
 };

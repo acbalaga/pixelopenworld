@@ -6,6 +6,7 @@ import type { DialogueNode } from '../../content/dialogue/types';
 import { CRAFTING } from '../../content/balance/crafting';
 import { ITEMS } from '../../content/items';
 import { PATHS } from '../../content/paths';
+import { grandTitles } from '../menu/model';
 import { PATHS_BALANCE } from '../../content/balance/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
 import { RECIPES } from '../../content/items/recipes';
@@ -575,6 +576,30 @@ export class TalkSheet {
     }
     if ((paths?.earned.length ?? 0) === 0) list.appendChild(el('li', 'pow-hint', S.rest.noPaths));
     s.appendChild(list);
+    const titles = grandTitles(state, who);
+    if (titles.length > 0) {
+      s.appendChild(el('h3', 'pow-heading', S.rest.grand));
+      const ul = el('ul', 'pow-shop-list');
+      for (const t of titles) {
+        const li = el('li', 'pow-shop-row pow-part-listrow');
+        li.appendChild(
+          el(
+            'span',
+            'pow-shop-name',
+            `${t.title}, ${t.name}${t.shown ? ` (${S.pathsShown})` : ''}`,
+          ),
+        );
+        if (!t.shown) {
+          const b = el('button', 'pow-button', S.rest.show);
+          b.type = 'button';
+          b.setAttribute('aria-label', `${S.rest.show}: ${t.title}`);
+          b.addEventListener('click', () => this.deps.send({ type: 'showPath', path: t.skill }));
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      }
+      s.appendChild(ul);
+    }
     this.ready = true;
   }
 

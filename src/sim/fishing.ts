@@ -1,3 +1,5 @@
+import { crowned } from './combat/knowledge';
+import { applyMods, pathMods } from './mods';
 import { FISHING as F } from '../content/balance/fishing';
 import { recordManual } from './automation/rate';
 import { ITEMS_BALANCE as B } from '../content/balance/items';
@@ -60,10 +62,12 @@ export function castWait(
   const rolled = int(state.rng.world, B.gather.fishWaitMin, B.gather.fishWaitMax);
   // The sea bites sooner as the tide comes in and nearer the top of it (`TIDE_FISHING`): the wait is
   // that much shorter. Fresh water has no tide.
-  const base =
+  const tide =
     water === 'sea'
       ? Math.max(1, Math.floor((rolled * (100 - tideFishingBitePct(state.worldTick))) / 100))
       : rolled;
+  // Patient Line: they come sooner to whoever has met them all.
+  const base = Math.max(1, applyMods(tide, 'bitePct', pathMods(state, who)));
   if (inv && removeItem(inv, F.bait.item, 1)) {
     emit(state.events, { type: 'fishBaited', id: who });
     return { wait: Math.max(1, Math.floor((base * F.bait.waitPct) / 100)), bait: true };
@@ -222,6 +226,9 @@ export function bite(
   const fd = FISH_BY_ITEM[item];
   f.item = item;
   f.size = fd ? rollSize(state, fd.size[0], fd.size[1]) : 1;
+  // It Can Be Done: of two that would have bitten, the longer one (POW-M9-10 part C).
+  if (fd && crowned(state, who, 'skill.fishing'))
+    f.size = Math.max(f.size, rollSize(state, fd.size[0], fd.size[1]));
   f.phase = 'bite';
   emit(state.events, { type: 'gatherBite', id: who, node: g.node });
 }

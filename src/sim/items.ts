@@ -1,5 +1,6 @@
 import { T75 } from '../content/balance/techniques75';
-import { mastered } from './combat/knowledge';
+import { T100 } from '../content/balance/techniques100';
+import { crowned, mastered } from './combat/knowledge';
 import { giveAmmo, noteBow, pinTier } from './quiver';
 import { tidyBag } from './bagOrder';
 import { addStack, sameStack, stackSize } from './stacks';
@@ -503,7 +504,9 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   if (stack.qty === 0) inv.slots[slot] = null;
   // Wild Eater: raw forage restores more.
   const gift = activeMods(state, who);
-  const more = (n: number): number => (food.raw ? applyMods(n, 'rawFoodPct', gift) : n);
+  // Still Room: a potion gives more.
+  const boost = food.raw ? 'rawFoodPct' : potionPool(item) ? 'potionPct' : null;
+  const more = (n: number): number => (boost ? applyMods(n, boost, gift) : n);
   pools.hp = Math.min(pools.hpMax, pools.hp + more(food.hp));
   pools.sta = Math.min(pools.staMax, pools.sta + more(food.sta));
   pools.foc = Math.min(pools.focMax, pools.foc + more(food.foc));
@@ -517,7 +520,14 @@ export function eat(state: SimState, who: EntityId, slot: number): boolean {
   drankAntidote(state, who, item);
   warmedByFood(state, item, food.fed !== undefined);
   const elixir = ITEMS[item]?.elixir;
-  if (elixir) applyStatus(state, who, 'elixir', -1, { ticks: elixir.ticks, item });
+  if (elixir)
+    applyStatus(state, who, 'elixir', -1, {
+      // Thinking of Something Else: a master brewer's lasts longer (POW-M9-10 part C).
+      ticks: crowned(state, who, 'skill.alchemy')
+        ? Math.floor((elixir.ticks * T100.alchemy.ticksPct) / 100)
+        : elixir.ticks,
+      item,
+    });
   const meal = mealOf(item);
   if (meal) {
     // One Fed and one Baked at a time: a new dish replaces the old one of its kind, and the pool

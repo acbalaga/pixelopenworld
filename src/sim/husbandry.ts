@@ -1,5 +1,6 @@
 import { T75 } from '../content/balance/techniques75';
-import { mastered } from './combat/knowledge';
+import { T100 } from '../content/balance/techniques100';
+import { crowned, mastered } from './combat/knowledge';
 import { HUSBANDRY as H } from '../content/balance/husbandry';
 import { recordManual } from './automation/rate';
 import { TIME } from '../content/balance/time';
@@ -105,7 +106,7 @@ export const gentleHand = (state: SimState, who: EntityId): boolean =>
  * both are there, a fed animal makes progress toward its good (and its bond bonus) and gains mood,
  * an unfed one loses mood, and every animal's mood falls a little. Mood never goes below the floor.
  */
-function penDay(state: SimState, k: number, p: Pen, d: number, gentle: boolean): void {
+function penDay(state: SimState, k: number, p: Pen, d: number, decay: number): void {
   const M = H.mood;
   const cap =
     H.readyDays * 2 * p.animals.reduce((n, a) => n + (ANIMAL_BY_ID[a.kind]?.batch ?? 1), 0);
@@ -132,8 +133,7 @@ function penDay(state: SimState, k: number, p: Pen, d: number, gentle: boolean):
       }
       a.mood = Math.min(M.max, a.mood + M.fedDay);
     } else a.mood = Math.max(Math.min(a.mood, M.floor), a.mood - M.unfedDay);
-    const fall = gentle ? Math.floor(M.decay / 2) : M.decay;
-    a.mood = Math.max(Math.min(a.mood, M.floor), a.mood - fall);
+    a.mood = Math.max(Math.min(a.mood, M.floor), a.mood - decay);
   });
 }
 
@@ -149,9 +149,11 @@ export function settlePen(state: SimState, who: EntityId, k: number, now = state
     p.day = Math.max(p.day, last);
     return;
   }
-  const gentle = gentleHand(state, who);
+  // Gentle Hand halves what mood loses in a day, and Kettle On halves it again (POW-M9-10 part C).
+  const kept = crowned(state, who, 'skill.husbandry') ? T100.husbandry.fallPct / 100 : 1;
+  const decay = Math.floor((H.mood.decay / (gentleHand(state, who) ? 2 : 1)) * kept);
   for (let d = p.day + 1; d <= last; d++)
-    if (dayStart(d + 1) <= p.paidUntil) penDay(state, k, p, d, gentle);
+    if (dayStart(d + 1) <= p.paidUntil) penDay(state, k, p, d, decay);
   p.day = Math.max(p.day, last);
 }
 

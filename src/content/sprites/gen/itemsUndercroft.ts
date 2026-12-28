@@ -141,4 +141,46 @@ export const UNDERCROFT_ICONS: readonly SpriteDef[] = [
     im.rect(10, 8, 11, 10, STONE[3]);
     im.rect(2, 5, 3, 5, STONE[2]);
   }),
+  // Four fish of POW-M9-10 part C: two of the lake below, two of Ironvale's streams.
+  icon('fish_drip_eel', (im) => {
+    im.rect(1, 9, 7, 10, WATER[1]);
+    im.rect(7, 6, 8, 9, WATER[1]);
+    im.rect(4, 5, 8, 6, WATER[2]);
+    im.rect(3, 3, 4, 5, WATER[2]);
+    im.rect(3, 1, 9, 2, WATER[3]);
+    im.set(9, 1, 0);
+    im.set(10, 4, 3);
+    im.set(10, 6, WATER[3]);
+    im.rect(0, 10, 1, 11, WATER[0]);
+  }),
+  icon('fish_toll_sturgeon', (im) => {
+    im.rect(2, 5, 9, 8, STONE[1]);
+    im.rect(2, 8, 8, 9, STONE[3]);
+    for (const x of [3, 5, 7]) im.rect(x, 3, x, 4, GOLD[2]);
+    im.rect(4, 6, 8, 6, GOLD[1]);
+    im.rect(0, 7, 1, 8, STONE[2]);
+    im.set(2, 6, 3);
+    im.rect(10, 3, 11, 5, STONE[1]);
+    im.rect(10, 7, 10, 9, STONE[2]);
+  }),
+  icon('fish_tin_dace', (im) => {
+    line(im, 2, 9, 8, 3, STONE[3]);
+    line(im, 2, 8, 7, 3, 3);
+    line(im, 3, 9, 9, 3, STONE[2]);
+    line(im, 3, 10, 8, 5, STONE[1]);
+    im.rect(9, 1, 10, 2, STONE[2]);
+    im.set(11, 3, STONE[2]);
+    im.set(2, 9, 0);
+    im.set(5, 6, 26);
+  }),
+  icon('fish_pit_lamprey', (im) => {
+    im.rect(8, 0, 10, 11, 24);
+    im.rect(8, 0, 8, 11, 26);
+    im.rect(5, 2, 8, 4, STONE[0]);
+    im.rect(3, 4, 5, 7, STONE[0]);
+    im.rect(1, 7, 3, 11, STONE[1]);
+    im.rect(4, 3, 5, 3, STONE[2]);
+    im.set(7, 2, 40);
+    im.set(7, 4, 40);
+  }),
 ];

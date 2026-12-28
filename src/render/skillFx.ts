@@ -89,6 +89,15 @@ export function shapeOf(def: AttackDef | undefined, r = 16): Shape {
 type Run = readonly [number, number, number, number];
 const runs = new Map<string, readonly Run[]>();
 const STEPS = 6;
+/** Palette colors of a Grandmaster's aura, by the family of the skill. */
+const AURA: Readonly<Record<string, number>> = {
+  arms: 31,
+  magic: 27,
+  gathering: 11,
+  crafting: 23,
+  social: 47,
+  exploration: 15,
+};
 
 /**
  * A blade's sweep or a thrust, `step` of `STEPS` through: the pixels inside the blow's own shape that
@@ -325,6 +334,18 @@ export class SkillFx {
     }
     this.live.length = n;
     this.bodies(pen, view, now, still, lift);
+  }
+
+  /** The aura of a Grandmaster who shows that title: a few motes in the color of the skill's family. */
+  aura(pen: SkillPen, family: string, x: number, y: number, now: number, still: boolean): void {
+    const color = PALETTE[AURA[family] ?? 47] as string;
+    pen.drawLight(Layer.Detail, x, y + 2, 14, color, 0.16);
+    for (let i = 0; i < 5; i++) {
+      const p = still ? 0.2 + i * 0.15 : (now / 2600 + rnd(i)) % 1;
+      const px = Math.round(x + Math.cos(i * 2.4 + p * 2) * 9);
+      const alpha = Math.min(1, Math.min(p, 1 - p) * 4) * 0.8;
+      pen.drawRect(Layer.Objects, px, Math.round(y - p * 24), 1, 1, color, alpha);
+    }
   }
 
   /**

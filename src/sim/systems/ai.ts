@@ -13,6 +13,7 @@ import type { Ai, SimState } from '../state';
 import { nudge } from './movement';
 import { sightBlocked } from '../elements';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
+import { crowned } from '../combat/knowledge';
 import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
 import { TEMPERAMENT as TP } from '../../content/balance/temperament';
 import { provenTierOf, temperamentNow, territoryOf } from '../combat/temperament';
@@ -64,11 +65,18 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
     // Mossfriend: creatures of a kind the unit wears peace with never notice it first.
     const kind = getComp(state.entities, by, 'combatant')?.kind;
     if (kind && modAdd(activeMods(state, id), 'noAggroCreature', kind) > 0) continue;
+    // What They Were Like: nor do creatures of a kind that a master tamer keeps (POW-M9-10 part C).
+    if (
+      kind &&
+      crowned(state, id, 'skill.taming') &&
+      state.taming.owned.some((c) => c.kind === kind)
+    )
+      continue;
     // A hidden unit is noticed from a fraction of the range. A creature that would have noticed
     // it at the full range and did not has been passed by: that counts once per creature per hide.
     const hidden = (getComp(state.entities, id, 'statuses') ?? []).find((s) => s.id === 'hidden');
     // Quiet Step (POW-M9-10A): noticed from closer, hidden or not.
-    const quiet = Math.max(0, 100 + modPct(statusMods(state, id), 'noticedPct'));
+    const quiet = Math.max(0, 100 + modPct(activeMods(state, id), 'noticedPct'));
     const reach = Math.floor(
       (range *
         ((ripplePct(state, id, by) * glassPct(state, id) * deepNotice(state, own, by, id)) /

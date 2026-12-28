@@ -9,7 +9,7 @@ import { moveBoxSolid, type Box, type CollisionGrid } from './collision';
 import { Solid } from '../world/chunk';
 import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
-import { applyMods, hasStatus, modPct, pathMods, statusMods } from '../mods';
+import { applyMods, hasStatus, modPct, passiveMods, pathMods, statusMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
 import { isRiding } from '../railRide';
 import { inWater, wadePct } from '../mireWater';
@@ -216,7 +216,10 @@ export function movementSystem(state: SimState): void {
       (!f || f.state === 'idle');
     if (sprint) {
       a.sprinting = true;
-      pools.sta = Math.max(0, pools.sta - M.sprintDrain);
+      pools.sta = Math.max(
+        0,
+        pools.sta - applyMods(M.sprintDrain, 'sprintPct', pathMods(state, id)),
+      );
       pools.lastSpend = state.tick;
       if (pools.sta === 0) {
         a.winded = true;
@@ -265,7 +268,7 @@ export function movementSystem(state: SimState): void {
             (dunePct(state, id) / 100),
         ),
         'moveSpeed',
-        statusMods(state, id),
+        [...statusMods(state, id), ...(boat ? [] : passiveMods(state, id))],
       );
       const t = frozen ? { x: 0, y: 0 } : targetVelocity(a.intent, speed);
       const accel = Math.ceil(speed / (boat?.accelTicks ?? M.accelTicks));

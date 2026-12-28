@@ -123,6 +123,7 @@ export const UI_STRINGS = {
     campSlept: 'You rest a while, and wake a little rested.',
     paths: 'Paths you wear (up to {max})',
     noPaths: 'You have not earned a Path yet.',
+    grand: 'Your titles as a Grandmaster',
     wear: 'Wear',
     takeOff: 'Take off',
     show: 'Show as title',

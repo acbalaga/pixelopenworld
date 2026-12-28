@@ -3,6 +3,7 @@
  * read by the shop's own panel, and the Sleeper's Tune is a song (`sim/performance`).
  */
 import { UNDERCROFT as UC } from '../content/balance/undercroft';
+import { restOf } from './combat/knowledge';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import type { SimState } from './state';
@@ -12,7 +13,7 @@ import { dayIndex } from './time';
 export function northTurns(state: SimState, who: EntityId): boolean {
   const worn = getComp(state.entities, who, 'inventory')?.equipment.accessory?.item;
   if (worn !== 'item.north_ring' || state.tick < (state.northRest ?? 0)) return false;
-  state.northRest = state.tick + UC.northTicks;
+  state.northRest = state.tick + restOf(state, who, UC.northTicks);
   emit(state.events, { type: 'under', who, step: 'north' });
   return true;
 }
@@ -59,7 +60,7 @@ export function ringListener(state: SimState, who: EntityId, item: string): bool
     emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
     return true;
   }
-  state.heedRest = state.tick + UC.bell.rest;
+  state.heedRest = state.tick + restOf(state, who, UC.bell.rest);
   state.heed = state.tick + UC.bell.ticks;
   emit(state.events, { type: 'gadgetUsed', who, item, gadget: 'heed' });
   return true;

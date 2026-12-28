@@ -84,6 +84,9 @@ function eventFor(r: Rig, id: string, n: number): SimEvent[] {
   if (m.type === 'killed')
     Object.assign(base, { dst: 99, kind: base.kind ?? 'creature.x', tag: base.tag ?? 'blades' });
   if (m.type === 'sold') Object.assign(base, { item: 'item.moss_tuft', qty: 1, coin: 1, fresh: 1 });
+  const f = def.field ?? '';
+  if (def.kind === 'distinct' && !def.among && !(f in (m.is ?? {}))) base[f] = `${f}.x${n}`;
+  if (def.id === 'deed.coin_earned' || def.id === 'deed.blocks_mapped') base[f] = 10_000;
   if (m.type === 'eaten') Object.assign(base, { item: 'item.berry_red' });
   return [base as unknown as SimEvent];
 }
@@ -100,7 +103,8 @@ function feed(r: Rig, id: string, times: number): void {
     r.events.push(...r.s.events.list);
     return;
   }
-  for (let i = 0; i < times; i++) {
+  const each = id === 'deed.coin_earned' || id === 'deed.blocks_mapped' ? 10_000 : 1;
+  for (let i = 0; i < Math.floor(times / each); i++) {
     r.s.events.list.length = 0;
     r.s.events.list.push(...eventFor(r, id, i));
     deedsSystem(r.s);
@@ -119,10 +123,10 @@ function earn(r: Rig, id: string): void {
   pathsSystem(r.s);
 }
 
-describe('the 32 Paths', () => {
-  it('are sixteen opposite pairs that point back, with titles of at most 16 characters and two hidden', () => {
-    expect(PATH_LIST).toHaveLength(32);
-    expect(PATH_LIST.filter((p) => p.hidden)).toHaveLength(2);
+describe('the 60 Paths', () => {
+  it('are thirty opposite pairs that point back, with titles of at most 16 characters and twelve hidden', () => {
+    expect(PATH_LIST).toHaveLength(60);
+    expect(PATH_LIST.filter((p) => p.hidden)).toHaveLength(12);
     for (const p of PATH_LIST) {
       expect(PATHS[p.opposite]?.opposite, p.id).toBe(p.id);
       expect(p.opposite).not.toBe(p.id);

@@ -95,7 +95,28 @@ export type ModStat =
   /** What a weapon's blows add to a stagger bar, percent. */
   | 'staggerPct'
   /** The chance that a shot arrow is not used up, percent. */
-  | 'arrowSavePct';
+  | 'arrowSavePct'
+  // The last Paths (POW-M9-10 part C).
+  /** Focus a weapon's own blow gives back, in tenths. */
+  | 'strikeFocus'
+  /** Health a foe felled gives back. */
+  | 'killHp'
+  /** How long Rested lasts, percent. */
+  | 'restedPct'
+  /** What the companion's blows are worth, percent. */
+  | 'companionPct'
+  /** Friendship gains with anybody, percent. */
+  | 'friendPct'
+  /** Map blocks more uncovered on every side. */
+  | 'revealBlocks'
+  /** Riding speed, percent. */
+  | 'ridePct'
+  /** What a potion gives, percent. */
+  | 'potionPct'
+  /** How long a fish takes to bite, percent. */
+  | 'bitePct'
+  /** Stamina a sprint costs, percent. */
+  | 'sprintPct';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {

@@ -5,6 +5,7 @@ import type { StatusId } from './statuses';
 import type { InsightEvent } from '../skills/types';
 import { MAGIC_SIGNATURES } from './magicSignatures';
 import { TECHNIQUES_75 } from './techniques75';
+import { TECHNIQUES_100 } from './techniques100';
 
 /** Where a technique comes from. */
 export type TechniqueSource = 'innate' | 'insight' | 'taught' | 'manual' | 'trial';
@@ -749,6 +750,7 @@ const LIST: readonly TechniqueDef[] = [
     ],
   },
   ...TECHNIQUES_75,
+  ...TECHNIQUES_100,
 ];
 
 /** Name and description keys: `<id>.name` and `<id>.desc` in `content/strings/techniques.ts`. */

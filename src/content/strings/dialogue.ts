@@ -3,18 +3,18 @@ import { AUTOMATION_DIALOGUE_STRINGS } from './automation';
 import { HUSBANDRY_DIALOGUE_STRINGS } from './husbandry';
 import { REQUEST_STRINGS, addPackStrings } from './requests';
 import { onPackRegistered } from '../registry';
-import { TRIAL_STRINGS } from './skills';
 
 /** Dialogue, request and shop text. Plain voices, nothing about the world's hidden layer. No em dashes. */
 import { FRIEND_BASE_STRINGS } from '../people/friendship';
 
 const TABLE: Record<string, string> = {
-  ...TRIAL_STRINGS,
   ...REQUEST_STRINGS,
   ...FARM_DIALOGUE_STRINGS,
   ...AUTOMATION_DIALOGUE_STRINGS,
   ...HUSBANDRY_DIALOGUE_STRINGS,
   'dlg.c_bye': 'Goodbye.',
+  'dlg.c_tests': 'Could you test me?',
+  'dlg.rq.tests': 'Which test did you have in mind?',
   'dlg.carpenter.greet':
     'Planks, beams, a good axe handle. If it is wood and it is wrong, bring it here.',
   'dlg.tinker.greet': 'Springs and clips and things that go click. Mind the bench, it bites.',
@@ -155,6 +155,10 @@ onPackRegistered((p) => {
   addPackStrings(TABLE, p.strings.requests);
   addPackStrings(TABLE, p.strings.dialogue);
 });
+
+/** Adds lines that come after the start (`content/late`). */
+export const addDialogueStrings = (t: Readonly<Record<string, string>>): void =>
+  addPackStrings(TABLE, t);
 
 /** Dialogue text: the shared lines and those of every registered pack. */
 export const DIALOGUE_STRINGS: Readonly<Record<string, string>> = TABLE;

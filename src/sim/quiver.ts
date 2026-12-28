@@ -5,7 +5,7 @@ import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { nextU32 } from './kernel/rng';
 import { madeItems, type ItemSource } from './ledger';
-import { modPct, wornMods } from './mods';
+import { activeMods, modPct } from './mods';
 import type { Quiver, SimState } from './state';
 
 /**
@@ -71,7 +71,7 @@ export function giveAmmo(
 
 /** How many of `n` shot arrows a worn quiver keeps (POW-M9-22). Rolls only for whoever wears one. */
 function arrowsKept(state: SimState, who: EntityId, n: number): number {
-  const pct = modPct(wornMods(state, who), 'arrowSavePct');
+  const pct = modPct(activeMods(state, who), 'arrowSavePct');
   let kept = 0;
   if (pct > 0) for (let i = 0; i < n; i++) if (nextU32(state.rng.combat) % 100 < pct) kept++;
   return kept;

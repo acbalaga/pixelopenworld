@@ -204,7 +204,7 @@ describe('where a request goes next', () => {
       else if (typeof g !== 'string' && g!.placeId === t.giver.npc) stays.push(t.id);
     }
     // Brin's and Oriel's bargaining Trials are held at their own counters.
-    expect(stays).toEqual(['trial.bartering.15', 'trial.bartering.75']);
+    expect(stays).toEqual(['trial.bartering.15', 'trial.bartering.75', 'trial.bartering.100']);
     expect(anywhere).toBeGreaterThan(5);
     // A night under the sky does not count in a house, so it does not say "anywhere".
     const { s, me } = game('dawnmeadow');

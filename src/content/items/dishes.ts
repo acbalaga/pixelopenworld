@@ -1630,6 +1630,297 @@ const ROWS: readonly Row[] = [
     'The Last Banquet',
     'Eleven courses in one pot. Nobody has to sit up straight.',
   ],
+  // ---- The last 29 (POW-M9-10 part C): a dish for the fish nobody had cooked yet, in every land ----
+  [
+    'minnow_crisps',
+    1,
+    'pot',
+    [['item.fish_minnow', 2], ['item.salt']],
+    X,
+    'sta',
+    'Minnow Crisps',
+    'Heads and all. Nobody has ever eaten just one.',
+  ],
+  [
+    'fried_perch',
+    1,
+    'pot',
+    [['item.fish_perch'], ['item.flour']],
+    X,
+    'hp',
+    'Fried Perch',
+    'Striped before, golden after.',
+  ],
+  [
+    'chub_hash',
+    1,
+    'pot',
+    [['item.fish_chub'], ['item.potato']],
+    X,
+    'hp',
+    'Chub Hash',
+    'Chub is mostly bones and potato is mostly not. It evens out.',
+  ],
+  [
+    'trout_in_barley',
+    2,
+    'oven',
+    [['item.fish_trout'], ['item.barley']],
+    X,
+    'hp',
+    'Trout in Barley',
+    'Rolled in it, baked in it, served on a bit more of it.',
+  ],
+  [
+    'carp_in_ale',
+    2,
+    'pot',
+    [['item.fish_carp'], ['item.hops'], ['item.onion']],
+    X,
+    'sta',
+    'Carp in Ale',
+    'The ale is for the carp. The cook will say so if you ask.',
+  ],
+  [
+    'flounder_parcel',
+    2,
+    'oven',
+    [['item.fish_flounder'], ['item.leek']],
+    X,
+    'foc',
+    'Flounder Parcel',
+    'Folded like a letter, and nearly as thin.',
+  ],
+  [
+    'salt_crust_bass',
+    2,
+    'oven',
+    [['item.fish_sea_bass'], ['item.salt', 2]],
+    X,
+    'hp',
+    'Salt-crust Bass',
+    'Crack it open with a spoon. Half the fun is there.',
+  ],
+  [
+    'root_carp_stew',
+    2,
+    'pot',
+    [['item.fish_root_carp'], ['item.carrot'], ['item.onion']],
+    X,
+    'hp',
+    'Root Carp Stew',
+    'It tastes of the tree it lived under, and the tree tastes good.',
+  ],
+  [
+    'lantern_broth',
+    2,
+    'pot',
+    [['item.fish_lantern'], ['item.dew_vial']],
+    X,
+    'foc',
+    'Lantern Broth',
+    'You can read by the bowl until you finish it.',
+  ],
+  [
+    'swordfish_steak',
+    3,
+    'pot',
+    [['item.fish_swordfish'], ['item.pepper']],
+    X,
+    'hp',
+    'Swordfish Steak',
+    'Cut thick. The sword goes over the door.',
+  ],
+  [
+    'careful_puffer',
+    3,
+    'pot',
+    [['item.fish_pufferfish'], ['item.garlic'], ['item.salt']],
+    X,
+    'foc',
+    'Careful Puffer',
+    'Cooked by a steady hand, and tasted first by somebody else.',
+  ],
+  [
+    'moonfish_roast',
+    3,
+    'oven',
+    [['item.fish_moonfish'], ['item.beet']],
+    X,
+    'hp',
+    'Moonfish Roast',
+    'Round, red and shining. It takes up the whole table.',
+  ],
+  [
+    'sunfish_chowder',
+    3,
+    'pot',
+    [['item.fish_sunfish'], ['item.milk'], ['item.corn']],
+    X,
+    'sta',
+    'Sunfish Chowder',
+    'One sunfish, eight neighbors, and some left over.',
+  ],
+  [
+    'char_on_embers',
+    4,
+    'pot',
+    [['item.fish_char'], ['item.frostroot']],
+    X,
+    'hp',
+    'Char on Embers',
+    'Laid straight on the coals, the way miners do it after a shift.',
+  ],
+  [
+    'stone_soup',
+    4,
+    'pot',
+    [['item.fish_stonefish'], ['item.onion'], ['item.salt']],
+    X,
+    'sta',
+    'Stone Soup',
+    'Everybody says there is a stone in it. It is only looking at you.',
+  ],
+  [
+    'trout_and_truffle',
+    4,
+    'oven',
+    [['item.fish_mountain_trout'], ['item.truffle']],
+    X,
+    'foc',
+    'Trout and Truffle',
+    'Two things that hide, on one plate.',
+  ],
+  [
+    'ember_carp_curry',
+    4,
+    'pot',
+    [['item.fish_ember_carp'], ['item.pepper'], ['item.saffron']],
+    X,
+    'sta',
+    'Ember Carp Curry',
+    'It was hot before you started.',
+  ],
+  [
+    'aired_eel',
+    4,
+    'oven',
+    [['item.fish_sulfur_eel'], ['item.garlic', 2]],
+    X,
+    'hp',
+    'Aired Eel',
+    'Hang it outside for a day first. Then hang it farther away.',
+  ],
+  [
+    'dace_fritters',
+    4,
+    'pot',
+    [['item.fish_tin_dace', 2], ['item.flour']],
+    X,
+    'sta',
+    'Dace Fritters',
+    'They rattle in the pan, and then they do not.',
+  ],
+  [
+    'bowfin_pot',
+    5,
+    'pot',
+    [['item.fish_bowfin'], ['item.cattail_root'], ['item.pepper']],
+    X,
+    'hp',
+    'Bowfin Pot',
+    'An old fish. It has been in this recipe longer than the pot.',
+  ],
+  [
+    'blind_carp_broth',
+    5,
+    'pot',
+    [['item.fish_blind_carp'], ['item.moonwort']],
+    X,
+    'foc',
+    'Blind Carp Broth',
+    'Drunk with your eyes shut, out of manners.',
+  ],
+  [
+    'lantern_bream_bake',
+    5,
+    'oven',
+    [['item.fish_lantern_bream'], ['item.cloudberry']],
+    X,
+    'sta',
+    'Lantern Bream Bake',
+    'Find it by the light under the crust.',
+  ],
+  [
+    'supper_below',
+    5,
+    'pot',
+    [['item.fish_white_carp'], ['item.fish_slate_loach'], ['item.hexcap']],
+    X,
+    'all',
+    'Supper Below',
+    'Everything in it was caught in the dark, and it knows its way down.',
+  ],
+  [
+    'ghost_perch_soup',
+    6,
+    'pot',
+    [['item.fish_ghost_perch'], ['item.edelweiss']],
+    X,
+    'foc',
+    'Ghost Perch Soup',
+    'It looks like an empty bowl. Bring the spoon anyway.',
+  ],
+  [
+    'sculpin_pie',
+    6,
+    'oven',
+    [['item.fish_stone_sculpin'], ['item.flour'], ['item.snowcap']],
+    X,
+    'hp',
+    'Sculpin Pie',
+    'The ugliest fish in the snow, under the prettiest crust.',
+  ],
+  [
+    'cistern_cat_stew',
+    7,
+    'pot',
+    [['item.fish_cistern_cat'], ['item.dune_date'], ['item.garlic']],
+    X,
+    'hp',
+    'Cistern Cat Stew',
+    'The cat is a fish. Somebody always asks.',
+  ],
+  [
+    'crystal_gar_in_fig',
+    7,
+    'oven',
+    [['item.fish_crystal_gar'], ['item.cactus_fig']],
+    X,
+    'sta',
+    'Crystal Gar in Fig',
+    'You can see the fig straight through it.',
+  ],
+  [
+    'catfish_royal',
+    8,
+    'oven',
+    [['item.fish_drain_catfish'], ['item.crown_truffle']],
+    X,
+    'hp',
+    'Catfish Royal',
+    'It lived under the palace all its life. Tonight it comes in by the front.',
+  ],
+  [
+    'loach_on_toast',
+    8,
+    'pot',
+    [['item.fish_gutter_loach'], ['item.cloudcress'], ['item.flour']],
+    X,
+    'foc',
+    'Loach on Toast',
+    'What the street sweepers ate, while the rest had koi.',
+  ],
 ];
 
 /**
@@ -1640,25 +1931,26 @@ export const TIER34_DISH_KEYS: ReadonlySet<string> = new Set(
   ROWS.slice(ROWS.findIndex((r) => r[0] === 'cod_chowder')).map((r) => r[0]),
 );
 
-/** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
-export const MIRE_DISH_KEYS: ReadonlySet<string> = new Set(
-  ROWS.filter((r) => r[1] === 5).map((r) => r[0]),
+/** The last 29 (POW-M9-10 part C), of every tier. */
+export const LAST_DISH_KEYS: ReadonlySet<string> = new Set(
+  ROWS.slice(ROWS.findIndex((r) => r[0] === 'minnow_crisps')).map((r) => r[0]),
 );
+
+/** The dishes of one land's own ticket. */
+const ofTier = (tier: number): ReadonlySet<string> =>
+  new Set(ROWS.filter((r) => r[1] === tier && !LAST_DISH_KEYS.has(r[0])).map((r) => r[0]));
+
+/** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
+export const MIRE_DISH_KEYS: ReadonlySet<string> = ofTier(5);
 
 /** The Crown's twelve (design/16, POW-M9-08), among those above. */
-export const CROWN_DISH_KEYS: ReadonlySet<string> = new Set(
-  ROWS.filter((r) => r[1] === 8).map((r) => r[0]),
-);
+export const CROWN_DISH_KEYS: ReadonlySet<string> = ofTier(8);
 
 /** The Glass Desert's twelve (design/16, POW-M9-06), among those above. */
-export const DESERT_DISH_KEYS: ReadonlySet<string> = new Set(
-  ROWS.filter((r) => r[1] === 7).map((r) => r[0]),
-);
+export const DESERT_DISH_KEYS: ReadonlySet<string> = ofTier(7);
 
 /** Frostspine's twelve (design/15 section 4, POW-M9-04), among those above. */
-export const FROST_DISH_KEYS: ReadonlySet<string> = new Set(
-  ROWS.filter((r) => r[1] === 6).map((r) => r[0]),
-);
+export const FROST_DISH_KEYS: ReadonlySet<string> = ofTier(6);
 
 /** The animal goods the dishes use. Animals in pens give them (POW-M6-03). */
 export const ANIMAL_GOODS: readonly string[] = [

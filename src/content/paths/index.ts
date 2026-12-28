@@ -1,4 +1,5 @@
 import { PATHS_BALANCE as B } from '../balance/paths';
+import { LAST_PATHS } from './last';
 import type { Mod } from '../items/affixes';
 
 /**
@@ -345,6 +346,7 @@ const LIST: readonly PathDef[] = [
     gift: [{ stat: 'climbStaPct', pct: B.cragfoot.climbStaPct }],
     opposite: 'path.strong_stroke',
   },
+  ...LAST_PATHS,
 ];
 
 export const PATHS: Readonly<Record<string, PathDef>> = Object.fromEntries(

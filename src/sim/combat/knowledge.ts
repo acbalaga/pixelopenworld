@@ -1,3 +1,4 @@
+import { T100 } from '../../content/balance/techniques100';
 import { WEAPONS } from '../../content/combat/attacks';
 import { TECHNIQUES, type TechniqueDef } from '../../content/combat/techniques';
 import { MASTERY } from '../../content/combat/techniques75';
@@ -41,6 +42,22 @@ export function mastered(state: SimState, who: EntityId, skill: string): boolean
   const t = MASTERY[skill];
   return t !== undefined && knows(state, who, t);
 }
+
+/** The points of a Grandmaster: the rank 100 Trial is the only way to them. */
+const CROWNED = 100;
+
+/**
+ * True for a Grandmaster of the skill, who has its capstone (POW-M9-10 part C). The capstones that are
+ * plain numbers go through `sim/mods.ts` instead.
+ */
+export const crowned = (state: SimState, who: EntityId, skill: string): boolean =>
+  (getComp(state.entities, who, 'skills')?.points[skill] ?? 0) >= CROWNED;
+
+/** How long a gadget rests in these hands: What It Looks Like shortens it. */
+export const restOf = (state: SimState, who: EntityId, ticks: number): number =>
+  crowned(state, who, 'skill.tinkering')
+    ? Math.floor((ticks * T100.tinkering.restPct) / 100)
+    : ticks;
 
 /** The six schools of magic, in table order. */
 export const SCHOOLS: readonly string[] = Object.values(SKILLS)

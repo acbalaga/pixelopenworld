@@ -3,6 +3,7 @@ import { WHISPERWOOD_TRIALS, rankTrialId } from '../../src/content/skills/whispe
 import { SALTREACH_TRIALS } from '../../src/content/skills/saltreachTrials';
 import { IRONVALE_TRIALS } from '../../src/content/skills/ironvaleTrials';
 import { GLASS_DESERT_TRIALS } from '../../src/content/skills/glassDesertTrials';
+import { grandmasterTrialDefs } from '../../src/content/skills/grandmasterTrials';
 import { CROWN_TRIALS } from '../../src/content/skills/crownTrials';
 import { FROSTSPINE_TRIALS } from '../../src/content/skills/frostspineTrials';
 import { SUNKEN_MIRE_TRIALS } from '../../src/content/skills/sunkenMireTrials';
@@ -460,6 +461,8 @@ describe('every authored Trial has a scripted run', () => {
     ...GLASS_DESERT_TRIALS.map(rankTrialId),
     // And the Crown's (crownTrials.test.ts).
     ...CROWN_TRIALS.map(rankTrialId),
+    // And the last one of each skill (grandmaster.test.ts).
+    ...Object.keys(grandmasterTrialDefs()),
   ]);
   const m3 = Object.keys(TRIALS).filter((id) => !authored.has(id));
   it.each(m3)('%s', (id) => {

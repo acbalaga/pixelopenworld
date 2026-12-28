@@ -44,6 +44,14 @@ const UNDER: Readonly<Record<string, readonly [name: string, desc: string]>> = {
     'White Carp',
     'White all over, with nothing where the eyes would be. It knew you were there an hour ago.',
   ],
+  'item.fish_drip_eel': [
+    'Drip Eel',
+    'It lives where the roof drips, and moves over when the drip does.',
+  ],
+  'item.fish_toll_sturgeon': [
+    'Toll Sturgeon',
+    'Plated along the back like a toll chest. It has been under this lake longer than the boats have been on it.',
+  ],
   'item.fish_slate_loach': [
     'Slate Loach',
     'Flat, gray and patient. It has been mistaken for the floor all its life.',

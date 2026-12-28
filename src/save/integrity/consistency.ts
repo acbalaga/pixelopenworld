@@ -19,6 +19,7 @@ import { CROPS } from '../../content/farming/crops';
 import { PATHS } from '../../content/paths';
 import { PATHS_BALANCE } from '../../content/balance/paths';
 import { requirementsMet } from '../../sim/systems/deeds';
+import { crowned } from '../../sim/combat/knowledge';
 import { knows } from '../../sim/combat/techniques';
 import { HINTS } from '../../content/hints';
 import { BOATS_BALANCE, BOAT_TIERS } from '../../content/balance/boats';
@@ -570,7 +571,9 @@ export function consistency(v: View): Reason[] {
       if (
         paths.worn.length > PATHS_BALANCE.maxWorn ||
         paths.worn.some((id) => !paths.earned.includes(id)) ||
-        (paths.shown !== null && !paths.worn.includes(paths.shown))
+        (paths.shown !== null &&
+          !paths.worn.includes(paths.shown) &&
+          !crowned(sim, v.who, paths.shown))
       )
         fail('WORN_NOT_EARNED', paths.worn.join(','));
     }

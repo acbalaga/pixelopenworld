@@ -106,11 +106,15 @@ Acceptance: dungeon validator passes for the whole network. Every depth reachabl
 
 ### POW-M9-10 Tier 5 to 8 systems content
 
-Size: L Depends: M9-01 Status: DRAFT
+Size: L Depends: M9-01 Status: DONE (part A: tiers 5 and 6; part B: tiers 7 and 8; part C: the last Trials, Paths and collections)
 
 Goal: items, recipes, techniques, Trials, and Paths for tiers 5 to 8.
 Scope: about 450 items, 160 recipes (dishes reach 200, fish reach 96, tameables reach 48), signature and capstone techniques, Trials at 75 and 100 for all skills, remaining standard Paths to 48, the 12 hidden Paths.
 Acceptance: content validation clean. Reports inside targets for tiers 5 to 8. Chronicle counts match design/10.
+As built, part C: a rank 100 Trial for each of the 36 skills (180 Trials in all), set by whoever set its rank 75 one and offered once that is passed (`content/skills/grandmasterTrials.ts`). Passing it makes a Grandmaster: a capstone that works by itself (`content/combat/techniques100.ts`, `sim/combat/capstones.ts`), a title that can be shown over the head like a Path's, and a faint aura. 28 more Paths (`content/paths/last.ts`) make 60: 48 standard and 12 hidden. The Night Mayor of design/03 waits for civic life, after M10, so another stands in its place. 29 dishes for the fish nobody had cooked make 200, and four fish (two in Ironvale's streams, two in the Underlake) make 96. Tameables were at 51 already.
+The long words of the Trials, and a few other texts nobody reads in the first seconds, now load just after the game has started (`content/late`, `platform/lateText.ts`). That took the play-ready download from 815 KB to about 800 KB, under the 819 KB budget. A Trial's words that have not come yet are asked for again.
+The save's shape is unchanged (schema 72). A save at 99 points in a skill meets the new Trial at its giver.
+Acceptance, part C: `tests/sim/grandmaster.test.ts` (every Trial offered in order, passed, crowned; the capstones at work), `tests/sim/lastPaths.test.ts` and `tests/sim/paths.test.ts` (each Path earned by what it asks and not before; each new kind of gift), `tests/unit/cooking.test.ts`.
 
 ### POW-M9-11 Late systems and integration
 
