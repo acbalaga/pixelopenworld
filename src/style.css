@@ -1224,14 +1224,12 @@ body {
 }
 .pow-title-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 .pow-title-row .pow-button {
   min-height: 48px;
-}
-.pow-title-row {
-  flex-wrap: wrap;
 }
 .pow-title-more {
   min-width: 72px;

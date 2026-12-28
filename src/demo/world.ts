@@ -419,7 +419,7 @@ function state0Avatar(st: SimState): { handle: string } | null {
 }
 
 /** How long the start waits for the sheets' code, for art before it says so, and between tries. ms. */
-const LATE_SHEETS_MS = 4_000;
+const LATE_SHEETS_MS = 8_000;
 const ART_CARD_MS = 400;
 const ART_RETRY_MS = 3_000;
 
@@ -786,11 +786,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     return;
   }
   // The start's art, on a line so slow that the title did not cover it: a card says where to, and it
-  // is asked for until it comes. Nothing is drawn, and nothing runs, without it.
-  await sheets.within(LATE_SHEETS_MS);
+  // is asked for until it comes. Nothing is drawn, and nothing runs, without it. The sheets' code is waited
+  // for too, but not for ever: the world runs without it.
+  const sheetsIn = sheets.within(LATE_SHEETS_MS);
   for (let card = false; ;) {
     const got = await Promise.race([
-      bring(neededArt()).then(
+      Promise.all([bring(neededArt()), sheetsIn]).then(
         () => 'in' as const,
         () => new Promise<'failed'>((r) => setTimeout(() => r('failed'), ART_RETRY_MS)),
       ),
