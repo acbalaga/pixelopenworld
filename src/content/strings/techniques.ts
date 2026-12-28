@@ -1,7 +1,7 @@
 import { TECHNIQUE_75_STRINGS } from './techniques75';
 
 /** Names and one-sentence descriptions of techniques. Short, clear text for the Skills tab. */
-export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
+const TABLE: Record<string, string> = {
   'technique.blades_lunge.name': 'Lunge',
   'technique.blades_lunge.desc': 'A fast dash that cuts through whoever it reaches.',
   'technique.blades_crosscut.name': 'Crosscut',
@@ -121,3 +121,9 @@ export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = {
     'A song that gives Courage to your party and Travelers near you. In a town, Travelers may tip.',
   ...TECHNIQUE_75_STRINGS,
 };
+
+/** Adds the words that come after the start (`content/late`). */
+export const addTechniqueStrings = (t: Readonly<Record<string, string>>): void =>
+  void Object.assign(TABLE, t);
+
+export const TECHNIQUE_STRINGS: Readonly<Record<string, string>> = TABLE;

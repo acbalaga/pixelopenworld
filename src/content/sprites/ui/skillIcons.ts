@@ -1,4 +1,5 @@
 import type { SpriteDef } from '../types';
+import { DRAWN_100 } from './skillIcons100';
 
 /**
  * The icon of every technique past the first of its family (POW-M9-21), 10 x 10 in the letters of
@@ -899,4 +900,4 @@ const DRAWN: Readonly<Record<string, readonly string[]>> = {
 export const skillIcons = (
   icon: (id: string, rows: readonly string[]) => SpriteDef,
 ): readonly SpriteDef[] =>
-  Object.entries(DRAWN).map(([name, rows]) => icon(`ui.icon_${name}`, rows));
+  Object.entries({ ...DRAWN, ...DRAWN_100 }).map(([name, rows]) => icon(`ui.icon_${name}`, rows));

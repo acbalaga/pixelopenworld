@@ -4,6 +4,7 @@ import { CROWN_PACK } from '../support/packs';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { CROWN_TRIALS } from '../../src/content/skills/crownTrials';
+import { TRIAL_TEXT } from '../../src/content/strings/trials';
 import { rankTrialButton } from '../../src/content/skills/whisperwoodTrials';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { FRIEND_LIST } from '../../src/content/regions/crown/people/friendship';
@@ -83,7 +84,8 @@ describe('the people of the Crown (POW-M9-08)', () => {
         ),
         id,
       ).toBe(true);
-      for (const w of [t.intro, t.hint, t.button]) expect(w, id).not.toMatch(/[—–]/);
+      for (const k of [`${id}.intro`, `${id}.hint`, rankTrialButton(t)])
+        expect(TRIAL_TEXT[k], k).toMatch(/^[^—–]+$/);
     }
   });
 

@@ -1,3 +1,5 @@
+import { PATHS_BALANCE } from './paths';
+
 /**
  * Map tunables (POW-M4-06). Fog is kept per 4 x 4 tile block, one bit each, so a chunk is 8 x 8
  * blocks and 64 bits. Everything the player can feel about exploring lives here.
@@ -47,4 +49,6 @@ export const MAP_BALANCE = {
 } as const;
 
 /** The widest reveal radius, in blocks. */
-export const MAX_REVEAL_BLOCKS = MAP_BALANCE.radius[MAP_BALANCE.radius.length - 1]?.blocks ?? 0;
+export const MAX_REVEAL_BLOCKS =
+  (MAP_BALANCE.radius[MAP_BALANCE.radius.length - 1]?.blocks ?? 0) +
+  PATHS_BALANCE.last.revealBlocks;

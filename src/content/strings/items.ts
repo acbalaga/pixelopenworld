@@ -329,6 +329,12 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   'item.old_brine.name': 'Old Brine',
   'item.old_brine.desc':
     'Older than the harbor lamps, and crusted like a pier pile. It is let go or it is kept, and only once.',
+  'item.fish_tin_dace.name': 'Tin Dace',
+  'item.fish_tin_dace.desc':
+    'Small, bright and dented. A shoal of them sounds like a dropped drawer.',
+  'item.fish_pit_lamprey.name': 'Pit Lamprey',
+  'item.fish_pit_lamprey.desc':
+    'It holds on to a mine timber by the mouth, and has an opinion about letting go.',
   'item.fish_char.name': 'Char',
   'item.fish_char.desc': 'Speckled red along the belly. It keeps to the coldest water there is.',
   'item.fish_cave.name': 'Cave Fish',

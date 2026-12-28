@@ -9,6 +9,7 @@ import { emit } from './kernel/events';
 import { dirStep, SUBPX, type Vec } from './kernel/fixed';
 import type { SimState } from './state';
 import { applyStatus } from './statuses';
+import { restOf } from './combat/knowledge';
 import { hasStatus } from './mods';
 import { isGreatFoe, loseTrack, scare } from './systems/ai';
 import { spawnFixture } from './systems/fixtures';
@@ -147,7 +148,7 @@ function hush(state: SimState, who: EntityId, item: string): boolean {
     emit(state.events, { type: 'denied', id: who, reason: 'cooldown' });
     return true;
   }
-  state.bellRest = state.tick + GADGET.hushRestTicks;
+  state.bellRest = state.tick + restOf(state, who, GADGET.hushRestTicks);
   for (const id of foesNear(state, who, me, GADGET.hushRadius))
     if (!isGreatFoe(state, id)) loseTrack(state, id);
   emit(state.events, { type: 'gadgetUsed', who, item, gadget: 'hush' });
@@ -173,7 +174,7 @@ function throwLine(state: SimState, who: EntityId): boolean {
     return on > 0 && on <= UC.line.px && off <= 16 ? on : null;
   };
   const used = (): true => {
-    state.lineRest = state.tick + UC.line.rest;
+    state.lineRest = state.tick + restOf(state, who, UC.line.rest);
     emit(state.events, { type: 'gadgetUsed', who, item: 'item.long_rope', gadget: 'line' });
     return true;
   };

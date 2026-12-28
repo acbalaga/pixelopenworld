@@ -52,6 +52,45 @@ export const PATHS_BALANCE = {
   strongStroke: { tiles: 5000, swimDrainPct: -50 },
   /** Cragfoot: ledges climbed. */
   cragfoot: { ledges: 50, climbStaPct: -50 },
+  /** The last 28 Paths (POW-M9-10 part C, `content/paths/last.ts`): how many of each deed, and the gifts that are not percents. */
+  last: {
+    /** Blows with a blade within `spellWindow` ticks of a spell on the same foe. */
+    spellStrikes: 200,
+    spellWindow: 60,
+    /** Tenths of a point of Focus a weapon's blow gives back. */
+    strikeFocus: 5,
+    duels: 25,
+    campMeals: 40,
+    harvests: 400,
+    kindsTamed: 12,
+    nightsOut: 20,
+    coinEarned: 100_000,
+    gifts: 100,
+    blocks: 20_000,
+    revealBlocks: 2,
+    goodFriends: 20,
+    tablets: 60,
+    focus: 100,
+    songsPlayed: 100,
+    dungeons: 20,
+    waystones: 36,
+    brews: 150,
+    bombs: 100,
+    fishKinds: 60,
+    sledRuns: 40,
+    /** Pacifist: Waystones attuned since the last kill, over this many days with none. */
+    quietWaystones: 8,
+    quietDays: 7,
+    kills: 3000,
+    falls: 50,
+    untouched: 150,
+    failedCrafts: 60,
+    masterworks: 60,
+    chests: 120,
+    boughtBack: 25,
+    straysFed: 100,
+    lockedDoors: 40,
+  },
 } as const;
 
 /** The three M8 regional bosses (design/14 section 6). The Gatekeeper arrives with POW-M8-08 B1. */

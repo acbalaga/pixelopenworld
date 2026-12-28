@@ -288,6 +288,24 @@ export const FISH: readonly FishDef[] = [
     difficulty: 3,
     phases: ['dawn', 'dusk'],
   },
+  // Two more of the mountain's own (POW-M9-10 part C).
+  {
+    item: 'item.fish_tin_dace',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 8,
+    size: [7, 16],
+    difficulty: 1,
+  },
+  {
+    item: 'item.fish_pit_lamprey',
+    water: ['river'],
+    region: 'ironvale',
+    weight: 3,
+    size: [30, 75],
+    difficulty: 4,
+    phases: ['night'],
+  },
   {
     item: 'item.fish_ice_perch',
     water: ['river'],
@@ -760,6 +778,24 @@ export const FISH: readonly FishDef[] = [
     weight: 5,
     size: [40, 95],
     difficulty: 3,
+  },
+  // Two that came later (POW-M9-10 part C).
+  {
+    item: 'item.fish_drip_eel',
+    water: ['lake'],
+    region: 'undercroft',
+    weight: 6,
+    size: [35, 90],
+    difficulty: 3,
+    phases: ['dusk', 'night'],
+  },
+  {
+    item: 'item.fish_toll_sturgeon',
+    water: ['lake'],
+    region: 'undercroft',
+    weight: 2,
+    size: [120, 260],
+    difficulty: 5,
   },
   {
     item: 'item.fish_lantern',

@@ -28,7 +28,7 @@ const IRONVALE_FISH = FISH.filter((f) => f.region === 'ironvale' || f.water.incl
 const yields = (node: string): string[] => NODES[node]!.yields.map((y) => y.item);
 
 describe('the table', () => {
-  it('has the eight of design/13, the Furnace Koi the legend', () => {
+  it('has the eight of design/13 and the two of POW-M9-10C, the Furnace Koi the legend', () => {
     expect(IRONVALE_FISH.map((f) => f.item).sort()).toEqual(
       [
         'item.fish_cave',
@@ -36,7 +36,9 @@ describe('the table', () => {
         'item.fish_ember_carp',
         'item.fish_ice_perch',
         'item.fish_mountain_trout',
+        'item.fish_pit_lamprey',
         'item.fish_stonefish',
+        'item.fish_tin_dace',
         'item.fish_sulfur_eel',
         'item.furnace_koi',
       ].sort(),
@@ -50,7 +52,7 @@ describe('the table', () => {
     expect(FISH.find((f) => f.item === 'item.fish_ice_perch')!.seasons).toEqual(['winter']);
   });
 
-  it('gives the hot springs their two fish, and the region spot its five, and keeps them there', () => {
+  it('gives the hot springs their two fish, and the region spot its seven, and keeps them there', () => {
     expect(yields('node.fishing_hot_spring').sort()).toEqual(
       ['item.fish_ember_carp', 'item.fish_sulfur_eel'].sort(),
     );
@@ -60,7 +62,9 @@ describe('the table', () => {
         'item.fish_char',
         'item.fish_ice_perch',
         'item.fish_mountain_trout',
+        'item.fish_pit_lamprey',
         'item.fish_stonefish',
+        'item.fish_tin_dace',
       ].sort(),
     );
     // Dawnmeadow's river gives none of Ironvale's stream fish.

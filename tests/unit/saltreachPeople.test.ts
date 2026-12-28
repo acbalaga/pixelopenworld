@@ -4,6 +4,7 @@ import { SALTREACH_PACK } from '../support/packs';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { SALTREACH_TRIALS } from '../../src/content/skills/saltreachTrials';
+import { TRIAL_TEXT } from '../../src/content/strings/trials';
 import { rankTrialButton } from '../../src/content/skills/whisperwoodTrials';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { FRIEND_LIST } from '../../src/content/regions/saltreach/people/friendship';
@@ -100,7 +101,8 @@ describe('the people of Saltreach (POW-M8-06 part C1)', () => {
         (x) => 'trial' in x && x.trial === id.replace(/50$/, '30') && x.is === 'passed' && !x.not,
       );
       expect(gated, id).toBe(t.threshold === 50);
-      for (const s of [t.intro, t.hint, t.button]) expect(s, id).not.toMatch(/[—–]/);
+      for (const k of [`${id}.intro`, `${id}.hint`, rankTrialButton(t)])
+        expect(TRIAL_TEXT[k], k).toMatch(/^[^—–]+$/);
     }
   });
 

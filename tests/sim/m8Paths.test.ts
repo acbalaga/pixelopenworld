@@ -99,7 +99,7 @@ describe('the M8 Paths: data (POW-M8-09D)', () => {
         expect(PATH_STRINGS[k], k).toBeTruthy();
       expect(PATH_STRINGS[p!.hintKey]).not.toMatch(/\d/);
     }
-    expect(PATH_LIST).toHaveLength(32);
+    expect(PATH_LIST).toHaveLength(60);
   });
 
   it('name no event that nothing emits, and every watched deed has a watcher', () => {

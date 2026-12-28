@@ -57,6 +57,9 @@ function inDeepWood(tx: number, ty: number): boolean {
   return c === 'w' || c === 'W';
 }
 
+/** The last foe a spell landed on, and when. Not saved: it holds for two seconds. */
+const spelled = new WeakMap<SimState, { dst: EntityId; at: number }>();
+
 type Watcher = (state: SimState, who: EntityId, d: Deeds, id: string) => void;
 
 const WATCHERS: Readonly<Record<DeedWatch, Watcher>> = {
@@ -128,6 +131,19 @@ const WATCHERS: Readonly<Record<DeedWatch, Watcher>> = {
       if (e.type === 'orderBought' && e.qty > 0 && e.coin < priceOf(state, e.item) * e.qty)
         name(d, id, String(e.id));
   },
+  // A spell of the avatar's lands, and a blade of theirs right after it, on the same foe.
+  spellStrike(state, who, d, id) {
+    for (const e of state.events.list) {
+      if (e.type !== 'damageDealt' || e.src !== who || e.dst === who) continue;
+      if (e.elem) spelled.set(state, { dst: e.dst, at: state.tick });
+      else if (e.tag === 'blades') {
+        const s = spelled.get(state);
+        if (s?.dst !== e.dst || state.tick - s.at > B.last.spellWindow) continue;
+        spelled.delete(state);
+        add(d, id);
+      }
+    }
+  },
   // Into Whisperwood's deep wood in fog and out again, far enough from where it began. The map's
   // being closed is the UI's to know, not the sim's: the sim counts the crossing alone.
   fogCrossing(state, who, d, id) {
@@ -170,4 +186,5 @@ export const WATCHED_EVENTS: readonly SimEvent['type'][] = [
   'gathered',
   'guildGoalDone',
   'orderBought',
+  'damageDealt',
 ];

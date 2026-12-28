@@ -8,6 +8,7 @@ import { PACK as CROWN_PACK } from '../../src/content/regions/crown/pack';
 import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
 import { PACK as UNDERCROFT_PACK } from '../../src/content/regions/undercroft/pack';
+import { bringLateText } from '../../src/content/late';
 import { bringUnder } from '../../src/platform/under';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
 
@@ -41,8 +42,9 @@ export const PACKS: readonly RegionPack[] = [
   SLICE_PACK,
 ];
 
-/** Registers every pack, as a game with every region loaded would have them. */
+/** Registers every pack and the late text, as a game with every region loaded would have them. */
 export function registerBootPacks(): void {
   bringUnder();
+  bringLateText();
   for (const p of PACKS) registerPack(p);
 }

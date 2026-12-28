@@ -93,10 +93,12 @@ describe('Dawnmeadow rank 15 Trials (M4-12)', () => {
 
   it('are worded plainly: a clue in the hint, the giver named, no em dash anywhere', () => {
     for (const t of AUTHORED_TRIALS) {
-      const all = [t.intro, t.hint, t.button].join('\n');
-      expect(all, t.skill).not.toMatch(/[—–]/);
-      expect(DIALOGUE_STRINGS[`trial.${name(t.skill)}.15.intro`], t.skill).toBe(t.intro);
-      expect(t.hint, t.skill).toContain(NPCS[t.giver]!.name.split(' ')[0]!.replace('Old', 'Old'));
+      const id = `trial.${name(t.skill)}.15`;
+      for (const k of [`${id}.intro`, `${id}.hint`, `dlg.rq.t_${name(t.skill)}`])
+        expect(DIALOGUE_STRINGS[k], k).toMatch(/^[^—–]+$/);
+      expect(DIALOGUE_STRINGS[`${id}.hint`], t.skill).toContain(
+        NPCS[t.giver]!.name.split(' ')[0]!.replace('Old', 'Old'),
+      );
     }
   });
 

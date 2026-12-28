@@ -103,7 +103,9 @@ export function mapSystem(state: SimState): void {
     const by = blockOf(Math.floor((pos.y / SUBPX - 1) / TILE));
     const tx = Math.floor(pos.x / SUBPX / TILE);
     const ty = Math.floor((pos.y / SUBPX - 1) / TILE);
-    const full = revealRadius(pointsOf(state, who, 'skill.cartography'));
+    const full =
+      revealRadius(pointsOf(state, who, 'skill.cartography')) +
+      modAdd(pathMods(state, who), 'revealBlocks');
     // Fogwalker: the canopy no longer shortens the map's reach (POW-M8-09 part D).
     const clear = modAdd(pathMods(state, who), 'canopyReveal') > 0;
     const r =

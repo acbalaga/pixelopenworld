@@ -1,5 +1,6 @@
 import { findAvatar } from '../shared/summary';
-import { mastered } from './combat/knowledge';
+import { T100 } from '../content/balance/techniques100';
+import { crowned, mastered } from './combat/knowledge';
 import { FARMING as F } from '../content/balance/farming';
 import { recordManual } from './automation/rate';
 import { HOMESTEAD } from '../content/balance/housing';
@@ -423,7 +424,13 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
         tier: c.tier,
         matSum: 0,
         matN: 0,
-        grade: F.soilQualityStep[p.soil] ?? 0,
+        grade:
+          F.soilQualityStep[
+            // Round by the Path: as if from a better soil (POW-M9-10 part C).
+            p.soil + (crowned(state, who, 'skill.farming') ? T100.farming.grade : 0)
+          ] ??
+          F.soilQualityStep[p.soil] ??
+          0,
         source: 'routine',
       })
     : 0;

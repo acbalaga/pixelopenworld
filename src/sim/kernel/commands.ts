@@ -946,7 +946,7 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad path' };
       return { ok: true, command: { type: 'wearPath', path: r.path, on: r.on } };
     case 'showPath':
-      if (r.path !== null && (typeof r.path !== 'string' || !/^path\.[a-z_]{1,24}$/.test(r.path)))
+      if (r.path !== null && (typeof r.path !== 'string' || !/^(path|skill)\.[a-z_]{1,24}$/.test(r.path)))
         return { ok: false, reason: 'bad path' };
       return { ok: true, command: { type: 'showPath', path: r.path as string | null } };
     case 'assign':

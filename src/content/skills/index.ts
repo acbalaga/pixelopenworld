@@ -3,6 +3,7 @@ import { HUSBANDRY } from '../balance/husbandry';
 import { TAMING } from '../balance/taming';
 import { authoredTrialDefs } from './dawnmeadowTrials';
 import { crownTrialDefs } from './crownTrials';
+import { grandmasterTrialDefs } from './grandmasterTrials';
 import { glassDesertTrialDefs } from './glassDesertTrials';
 import { frostspineTrialDefs } from './frostspineTrials';
 import { ironvaleTrialDefs } from './ironvaleTrials';

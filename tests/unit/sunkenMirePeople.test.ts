@@ -4,6 +4,7 @@ import { MIRE_PACK } from '../support/packs';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { SUNKEN_MIRE_TRIALS } from '../../src/content/skills/sunkenMireTrials';
+import { TRIAL_TEXT } from '../../src/content/strings/trials';
 import { rankTrialButton } from '../../src/content/skills/whisperwoodTrials';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { FRIEND_LIST } from '../../src/content/regions/sunken_mire/people/friendship';
@@ -91,7 +92,8 @@ describe('the people of Sunken Mire (POW-M9-03 part B)', () => {
         ),
         id,
       ).toBe(true);
-      for (const w of [t.intro, t.hint, t.button]) expect(w, id).not.toMatch(/[—–]/);
+      for (const k of [`${id}.intro`, `${id}.hint`, rankTrialButton(t)])
+        expect(TRIAL_TEXT[k], k).toMatch(/^[^—–]+$/);
     }
   });
 

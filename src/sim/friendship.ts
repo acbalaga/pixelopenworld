@@ -151,6 +151,8 @@ export function addPoints(state: SimState, who: EntityId, npc: string, n: number
   // Peacemaker: gains with creature-keepers doubled (POW-M8-09 part D). Losses are not.
   if (n > 0 && isKeeper(npc))
     n = Math.floor((n * (100 + modPct(pathMods(state, who), 'keeperFriendPct'))) / 100);
+  // Open Hand: people warm to you faster.
+  if (n > 0) n = Math.floor((n * (100 + modPct(pathMods(state, who), 'friendPct'))) / 100);
   const f = state.friends;
   const before = heartsOfPoints(f.points[npc] ?? 0);
   f.points[npc] = Math.max(0, (f.points[npc] ?? 0) + n);

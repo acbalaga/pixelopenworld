@@ -4,7 +4,7 @@
  * that has not fired is never returned, whatever id is asked for.
  */
 import { SINGULARS } from '../../content/singulars';
-import { SINGULAR_TEXT, WORLD_FIRST_LINE } from '../../content/strings/singulars';
+import { LATE } from '../../content/strings/late';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
@@ -16,12 +16,12 @@ export function singularBanner(state: SimState, who: EntityId, e: SimEvent): str
     const p = j?.singulars?.[e.id];
     // The step must really have been reached, not only named by an event.
     if (!p || p.step < e.step) return null;
-    return SINGULAR_TEXT[e.id]?.steps[e.step] ?? null;
+    return LATE.singulars[e.id]?.steps[e.step] ?? null;
   }
   if (e.type === 'worldFirst' && e.who === who) {
     if (!j?.singulars?.[e.id]?.done) return null;
-    const t = SINGULAR_TEXT[e.id];
-    return t ? `${t.done} ${WORLD_FIRST_LINE}` : null;
+    const t = LATE.singulars[e.id];
+    return t ? `${t.done} ${LATE.worldFirst}` : null;
   }
   return null;
 }
@@ -32,6 +32,6 @@ export function chronicleLines(state: SimState, who: EntityId): string[] {
   if (!j) return [];
   return Object.keys(SINGULARS)
     .filter((id) => j.singulars?.[id]?.done)
-    .map((id) => SINGULAR_TEXT[id]?.chronicle ?? '')
+    .map((id) => LATE.singulars[id]?.chronicle ?? '')
     .filter((t) => t !== '');
 }

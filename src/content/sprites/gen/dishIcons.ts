@@ -1,4 +1,4 @@
-import { COOKBOOKS, DISHES, type DishDef } from '../../items/dishes';
+import { COOKBOOKS, DISHES, LAST_DISH_KEYS, type DishDef } from '../../items/dishes';
 import type { SpriteDef } from '../types';
 import {
   CREAM,
@@ -128,15 +128,48 @@ const COLOR: Readonly<Record<string, Ramp>> = {
   'item.fish_cloud_trout': VIOLET,
   'item.fish_lamp_eel': WATER,
   'item.fish_street_pike': LEAF,
+  // The last fish to be cooked (POW-M9-10 part C).
+  'item.fish_minnow': METAL,
+  'item.fish_perch': GOLD,
+  'item.fish_chub': WOOD,
+  'item.fish_trout': PEACH,
+  'item.fish_carp': GOLD,
+  'item.fish_flounder': WOOD,
+  'item.fish_sea_bass': METAL,
+  'item.fish_root_carp': WOOD,
+  'item.fish_lantern': GOLD,
+  'item.fish_swordfish': PEACH,
+  'item.fish_pufferfish': CREAM,
+  'item.fish_moonfish': ROSE,
+  'item.fish_sunfish': PALE,
+  'item.fish_char': ROSE,
+  'item.fish_stonefish': STONE,
+  'item.fish_mountain_trout': PEACH,
+  'item.fish_ember_carp': FIRE,
+  'item.fish_sulfur_eel': GOLD,
+  'item.fish_tin_dace': METAL,
+  'item.fish_bowfin': LEAF,
+  'item.fish_blind_carp': PALE,
+  'item.fish_lantern_bream': GOLD,
+  'item.fish_white_carp': PALE,
+  'item.fish_slate_loach': STONE,
+  'item.fish_ghost_perch': PALE,
+  'item.fish_stone_sculpin': WOOD,
+  'item.fish_crystal_gar': WATER,
+  'item.fish_drain_catfish': DEEP,
+  'item.fish_gutter_loach': STONE,
   'item.salt': STONE,
   'item.dew_vial': WATER,
 };
 
-type Template = 'bowl' | 'pie' | 'loaf' | 'plate' | 'cup' | 'jar' | 'skewer';
+type Template = 'bowl' | 'pie' | 'loaf' | 'plate' | 'cup' | 'jar' | 'skewer' | 'board' | 'parcel';
 
 /** The template a dish's name asks for. */
 export function templateOf(d: DishDef): Template {
   const k = d.key;
+  // The last dishes are nearly all one fish, whole: on a board, or folded in a leaf.
+  if (LAST_DISH_KEYS.has(k) && !/pie|soup|stew|broth|chowder|curry|pot$/.test(k))
+    return d.station === 'pot' ? 'board' : 'parcel';
   if (/pie|tart|custard|gratin/.test(k)) return 'pie';
   if (/bread|loaf|cake|flatbread|fritter|pancake/.test(k)) return 'loaf';
   if (/tea|water|ale|sorbet/.test(k)) return 'cup';
@@ -153,13 +186,15 @@ const CONTAINERS: readonly Ramp[] = [STONE, WOOD, METAL, CREAM];
 
 /** Templates a dish may fall back to when its own is taken, in order. */
 const FALLBACK: Readonly<Record<Template, readonly Template[]>> = {
-  bowl: ['bowl', 'jar', 'cup', 'plate'],
-  pie: ['pie', 'loaf', 'plate', 'bowl'],
-  loaf: ['loaf', 'pie', 'plate', 'skewer'],
-  plate: ['plate', 'bowl', 'skewer', 'pie'],
-  cup: ['cup', 'jar', 'bowl', 'loaf'],
-  jar: ['jar', 'cup', 'bowl', 'plate'],
-  skewer: ['skewer', 'plate', 'bowl', 'loaf'],
+  bowl: ['bowl', 'jar', 'cup', 'plate', 'board', 'parcel'],
+  pie: ['pie', 'loaf', 'plate', 'bowl', 'board', 'parcel'],
+  loaf: ['loaf', 'pie', 'plate', 'skewer', 'board', 'parcel'],
+  plate: ['plate', 'bowl', 'skewer', 'pie', 'board', 'parcel'],
+  cup: ['cup', 'jar', 'bowl', 'loaf', 'board', 'parcel'],
+  jar: ['jar', 'cup', 'bowl', 'plate', 'board', 'parcel'],
+  skewer: ['skewer', 'plate', 'bowl', 'loaf', 'board', 'parcel'],
+  board: ['board', 'parcel', 'plate', 'bowl', 'jar', 'pie'],
+  parcel: ['parcel', 'board', 'pie', 'loaf', 'plate', 'bowl'],
 };
 
 /** The colors of a dish: its ingredients in order, without salt and flour, each a ramp. */
@@ -176,9 +211,9 @@ function colorsOf(d: DishDef): Ramp[] {
 /**
  * Variant `v` picks, from slowest to fastest changing: the template (its own, then its
  * fallbacks), which ingredient colors the food and which the garnish, a shape knob, and the
- * container. 4 x 3 x 3 x 4 = 144 variants.
+ * container. 6 x 3 x 3 x 4 = 216 variants.
  */
-export const DISH_VARIANTS = 144;
+export const DISH_VARIANTS = 216;
 
 function knobs(
   d: DishDef,
@@ -187,7 +222,7 @@ function knobs(
   const box = CONTAINERS[v % 4] as Ramp;
   const alt = Math.floor(v / 4) % 3;
   const pick = Math.floor(v / 12) % 3;
-  const t = FALLBACK[templateOf(d)][Math.floor(v / 36) % 4] as Template;
+  const t = FALLBACK[templateOf(d)][Math.floor(v / 36) % 6] as Template;
   const cs = colorsOf(d);
   const extra: readonly Ramp[] = [ROSE, VIOLET, WATER, GOLD, LEAF, FIRE];
   const food = cs[pick % cs.length] as Ramp;
@@ -262,6 +297,37 @@ export function dishIcon(d: DishDef, v: number): SpriteDef {
         im.rect(3, 5, 4, 7, food[3]);
         im.rect(2, 1, 9, 2, alt === 1 ? box[1] : garnish[1]);
         im.set(6, 7, garnish[3]);
+      });
+    case 'board':
+      return icon(name, (im) => {
+        // A whole fish on a board, with something green or bright beside it.
+        im.rect(0, 9, 11, 10, box[1]);
+        im.rect(0, 9, 11, 9, box[3]);
+        im.rect(2, 4, 8, 7, food[2]);
+        im.rect(3, 3, 7, 3, food[3]);
+        im.rect(2, 7, 8, 8, food[1]);
+        im.rect(9, 5, 9, 6, food[2]);
+        im.rect(10, 3, 11, 4, food[3]);
+        im.rect(10, 7, 11, 8, food[1]);
+        im.set(3, 5, 0);
+        if (alt === 0) for (const x of [5, 7]) im.rect(x, 4, x, 7, garnish[2]);
+        else if (alt === 1) im.rect(4, 0, 8, 1, garnish[2]);
+        else for (const x of [1, 4, 7]) im.rect(x, 1, x + 1, 2, garnish[2]);
+      });
+    case 'parcel':
+      return icon(name, (im) => {
+        // Baked in a folded leaf or crust, tied across.
+        const wrap = alt === 1 ? CREAM : alt === 2 ? WOOD : LEAF;
+        im.rect(1, 5, 10, 9, wrap[2]);
+        im.rect(1, 9, 10, 10, wrap[1]);
+        line(im, 1, 5, 5, 2, wrap[3]);
+        line(im, 10, 5, 6, 2, wrap[3]);
+        im.rect(4, 4, 7, 6, food[2]);
+        im.rect(4, 4, 6, 4, food[3]);
+        im.rect(3, 7, 3, 10, box[2]);
+        im.rect(8, 7, 8, 10, box[2]);
+        im.set(6, 6, garnish[2]);
+        im.set(4, 6, garnish[3]);
       });
     case 'skewer':
       return icon(name, (im) => {
@@ -397,6 +463,28 @@ export const DISH_ICON_VARIANT: Readonly<Record<string, number>> = {
   crown_omelette: 15,
   storm_broth: 110,
   pear_cordial: 34,
+  carp_in_ale: 1,
+  flounder_parcel: 4,
+  salt_crust_bass: 8,
+  root_carp_stew: 145,
+  lantern_broth: 146,
+  moonfish_roast: 36,
+  sunfish_chowder: 144,
+  char_on_embers: 1,
+  stone_soup: 10,
+  trout_and_truffle: 37,
+  ember_carp_curry: 144,
+  aired_eel: 39,
+  dace_fritters: 5,
+  bowfin_pot: 144,
+  blind_carp_broth: 123,
+  lantern_bream_bake: 44,
+  supper_below: 1,
+  ghost_perch_soup: 146,
+  sculpin_pie: 146,
+  cistern_cat_stew: 144,
+  crystal_gar_in_fig: 36,
+  catfish_royal: 37,
 };
 
 /** The materials and books the cooking set adds. */

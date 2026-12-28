@@ -1,5 +1,5 @@
 import { T75 } from '../content/balance/techniques75';
-import { mastered } from './combat/knowledge';
+import { crowned, mastered } from './combat/knowledge';
 import { CRAFTING as C } from '../content/balance/crafting';
 import { recordManual } from './automation/rate';
 import { SKILLS_BALANCE } from '../content/balance/skills';
@@ -131,7 +131,7 @@ export function craftOdds(
   grade: number,
 ): number[] {
   const inv = getComp(state.entities, who, 'inventory');
-  return qualityOdds({
+  const odds = qualityOdds({
     skillPts: pointsOf(state, who, `skill.${recipe.craft}`),
     tier: recipe.tier,
     ...(inv ? worthOf(inv, units) : { matSum: 0, matN: 0 }),
@@ -139,6 +139,10 @@ export function craftOdds(
     source: 'manual',
     fineScore: recipe.enchant ? 0 : modAdd(pathMods(state, who), 'fineScore'),
   });
+  // No Doorstops: what would have been plain is Fine.
+  return recipe.craft === 'smithing' && crowned(state, who, 'skill.smithing')
+    ? [0, (odds[0] ?? 0) + (odds[1] ?? 0), ...odds.slice(2)]
+    : odds;
 }
 
 /** How many of a recipe the bag can make now, up to the most one run holds. */
@@ -457,7 +461,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
   const grade = sure ? C.step.grade : hand;
   if (recipe.enchant) return finishEnchant(state, who, s, recipe, grade);
   const def = ITEMS[recipe.result];
-  const q: Quality = def?.quality
+  let q: Quality = def?.quality
     ? rollQuality(state.rng.craft, {
         skillPts: pointsOf(state, who, `skill.${recipe.craft}`),
         tier: recipe.tier,
@@ -469,6 +473,9 @@ export function finishCraft(state: SimState, who: EntityId): void {
         following,
       })
     : 0;
+  // No Doorstops: nothing a master smith makes by hand is plain (POW-M9-10 part C).
+  if (q === 0 && def?.quality && recipe.craft === 'smithing' && s.source === 'manual')
+    if (crowned(state, who, 'skill.smithing')) q = 1;
   // Crafted gear and tools carry the maker's mark.
   const marked =
     def?.category === 'weapon' || def?.category === 'armor' || def?.category === 'tool';

@@ -19,12 +19,15 @@ import { SKILLS, TRIALS, trialCount, type SkillFamily } from '../../content/skil
 import { recipeName, runeAdds } from './recipeModel';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { UI_STRINGS } from '../../content/strings/ui';
-import { PATH_LIST } from '../../content/paths';
+import { CAPSTONES } from '../../content/combat/techniques100';
+import { LATE } from '../../content/strings/late';
+import { PATH_LIST, PATHS } from '../../content/paths';
 import { PATH_STRINGS } from '../../content/strings/paths';
 import { anyRequirementMet } from '../../sim/systems/deeds';
 import { COMBAT } from '../../content/balance/combat';
 import { TECHNIQUE_LIST, type TechniqueDef } from '../../content/combat/techniques';
 import { TECHNIQUE_STRINGS } from '../../content/strings/techniques';
+import { crowned } from '../../sim/combat/knowledge';
 import { knows } from '../../sim/combat/techniques';
 import { fill, TRIAL_STRINGS } from '../../content/strings/skills';
 import { AFFIXES, parseAffix } from '../../content/items/affixes';
@@ -127,6 +130,28 @@ export function pathsView(state: SimState, who: number): PathRowView[] {
   }
   return [...earned, ...hints];
 }
+
+/** What a Grandmaster of the skill is called, or null while the late text is not here. */
+export const grandTitle = (skill: string): string | null =>
+  LATE.titles[CAPSTONES[skill]?.id ?? ''] ?? null;
+
+/** The title over the avatar: a worn Path's, or a Grandmaster's. */
+export const shownTitle = (shown: string | null | undefined): string | null =>
+  shown ? (PATH_STRINGS[PATHS[shown]?.titleKey ?? ''] ?? grandTitle(shown)) : null;
+
+/** The titles the avatar has as a Grandmaster, with the skill each is for (POW-M9-10 part C). */
+export const grandTitles = (
+  state: SimState,
+  who: number,
+): { skill: string; name: string; title: string; shown: boolean }[] =>
+  Object.keys(CAPSTONES)
+    .filter((skill) => crowned(state, who, skill))
+    .map((skill) => ({
+      skill,
+      name: SKILLS[skill]?.name ?? skill,
+      title: grandTitle(skill) ?? '',
+      shown: state.entities.comps.paths[who]?.shown === skill,
+    }));
 
 export interface SkillRowView {
   id: string;

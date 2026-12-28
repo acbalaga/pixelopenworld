@@ -5,6 +5,7 @@ import { Terrain } from '../content/world/tileset';
 import { zoneIdAtTile } from '../content/world/regions/dawnmeadow/zones';
 import { getComp, type EntityId } from './kernel/entities';
 import { SUBPX } from './kernel/fixed';
+import { modPct, pathMods } from './mods';
 import type { SimState } from './state';
 
 /**
@@ -44,7 +45,9 @@ export function mountSpeed(state: SimState, who: EntityId): number | null {
   if (!table || !pos) return null;
   const g = groundAt(state, pos.x, pos.y);
   const pct = table[g] ?? table.other ?? 100;
-  return Math.min(T.mountMaxSpeed, Math.round((MOVEMENT.walkSpeed * pct) / 100));
+  // Wayfinder rides faster, never past what the streaming can feed.
+  const ride = 100 + modPct(pathMods(state, who), 'ridePct');
+  return Math.min(T.mountMaxSpeed, Math.round((MOVEMENT.walkSpeed * pct * ride) / 10_000));
 }
 
 /** True while the player rides a mount that climbs (the Cliff Goat on the goat path's ledges). */

@@ -5,7 +5,7 @@ import { weighsPct } from '../under/hook';
 import { patrolFloor } from '../patrol/state';
 import { stepDown } from '../stilts';
 import { duelFloor } from '../duel';
-import { activeMods, applyMods, hasStatus, modAdd, modPct, statusMods } from '../mods';
+import { activeMods, applyMods, hasStatus, modAdd, modPct, pathMods, statusMods } from '../mods';
 import { MAGIC } from '../../content/balance/magic';
 import { MINES_BALANCE } from '../../content/balance/mines';
 import { MIRE } from '../../content/balance/mire';
@@ -26,6 +26,7 @@ import { provoke } from './temperament';
 import { blocking, facingOf, hitAngle256 } from './guard';
 import { breaksGuard, knockPx, propertyPct, refundOf, staggerPoints } from './properties';
 import { inShape, len } from './geometry';
+import { crownedPct } from './crownedPct';
 import { mastered } from './knowledge';
 import { blowSchool, magicRank, rankFor, spellPower } from './magic';
 import { recordKill } from '../ledger';
@@ -468,6 +469,17 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
     if (at)
       amount = Math.max(1, Math.floor((amount * elementPct(state, h.elem, at.x, at.y)) / 100));
   }
+  // A Grandmaster's blows, and a blow on one (POW-M9-10 part C).
+  const friend = state.companionRt?.ent === h.src;
+  const lead =
+    friend || (state.party && isPartyEnt(state, h.src))
+      ? query(e, 'avatar', 'fighter')[0]
+      : undefined;
+  const worth =
+    crownedPct(state, h, dst, friend ? undefined : lead) +
+    // Beast Warden: a companion hits harder.
+    (friend && lead !== undefined ? modPct(pathMods(state, lead), 'companionPct') : 0);
+  if (amount > 0 && worth !== 100) amount = Math.max(1, Math.floor((amount * worth) / 100));
   // Slag turns most of a blow while hot, and cracks while wet (POW-M8-08 part B2a).
   if (amount > 0 && isSlag(state, dst)) {
     const pct = hasStatus(state, dst, 'wet')
@@ -533,6 +545,12 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // Every unarmed hit gives some Stamina back.
   const refund = refundOf(h.tag);
   if (srcPools && refund > 0) srcPools.sta = Math.min(srcPools.staMax, srcPools.sta + refund);
+
+  // Spellblade: so does every blow of a weapon in the hand.
+  if (srcPools && h.src !== dst && MELEE.has(h.tag) && getComp(e, h.src, 'avatar')) {
+    const back = modAdd(activeMods(state, h.src), 'strikeFocus');
+    if (back > 0) srcPools.foc = Math.min(srcPools.focMax, srcPools.foc + back);
+  }
 
   // A rod's own blow gives some Focus back.
   if (srcPools && h.focBack) srcPools.foc = Math.min(srcPools.focMax, srcPools.foc + h.focBack);
@@ -674,6 +692,10 @@ export function fell(state: SimState, dst: EntityId, src: number, tag: string): 
   // A Patrol kill feeds no request, Trial, deed or guild count (POW-M7-06).
   if (kind && team === 1 && !getComp(state.entities, dst, 'ai')?.patrol)
     emit(state.events, { type: 'killed', src, dst, kind, tag });
+  // Red Ledger: every foe gives a little Health back.
+  const p =
+    team === 1 && getComp(state.entities, src, 'avatar') && getComp(state.entities, src, 'pools');
+  if (p) p.hp = Math.min(p.hpMax, p.hp + modAdd(pathMods(state, src), 'killHp'));
 }
 
 /** Resolves the active frames of `who`'s attack: finds targets in the shape and hits them. */

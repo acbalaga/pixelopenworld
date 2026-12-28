@@ -66,7 +66,8 @@ import { PartyFrames } from '../ui/dom/partyFrames';
 import { TravelerCard } from '../ui/dom/travelerCard';
 import { BUTTON_ICONS } from '../content/ui/buttonIcons';
 import { SIGN_STRINGS } from '../content/strings/signs';
-import { DUNGEON_SIGNS } from '../content/strings/dungeonSigns';
+import { LATE } from '../content/strings/late';
+import { loadLateText } from '../platform/lateText';
 import { BELL_ORDER } from '../content/world/dungeons/west';
 import { TECHNIQUES } from '../content/combat/techniques';
 import { BUILD_LABEL } from '../shared/version';
@@ -85,7 +86,7 @@ import {
   takeUpdateNote,
 } from '../platform/pwa';
 import { BUILD_ID } from '../shared/version';
-import { itemName } from '../ui/menu/model';
+import { itemName, shownTitle } from '../ui/menu/model';
 import {
   TrustedClock,
   deviceTzOffsetMin,
@@ -1668,6 +1669,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     return out;
   };
 
+  void loadLateText();
   // The drawings of spells and skills (POW-M9-21). They come in after the start, so that a phone does not
   // wait for them; until then a skill works and goes undrawn.
   let skillFx: SkillFx | null = null;
@@ -3601,7 +3603,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 claim
                   ? fill(MINE_STRINGS.claim, { mine: claim })
                   : (SIGN_STRINGS[e.kind.replace('fixture.sign_', 'sign.')] ??
-                      DUNGEON_SIGNS[e.kind.replace('fixture.', '')] ??
+                      LATE.signs[e.kind.replace('fixture.', '')] ??
                       ''),
                 e.kind,
               );
@@ -4374,6 +4376,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             );
         }
         skillFx?.draw(renderer, view, now, settings.get().reducedMotion, dark);
+        const grand = SKILLS[state.entities.comps.paths[who]?.shown ?? '']?.family;
+        if (grand) skillFx?.aura(renderer, grand, pxX, pxY, now, settings.get().reducedMotion);
         drawTells(renderer, state, tallOf);
         if (!dark)
           drawFoeBars(renderer, state, camera.x + shake.x, camera.y + shake.y, now, tallOf);
@@ -4402,8 +4406,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         const v = vp.current;
         // The shown Path's title, above the avatar's head. Pixel text only where the text rule allows it.
         const shownPath = state.entities.comps.paths[who]?.shown;
-        const titleKey = shownPath ? PATHS[shownPath]?.titleKey : undefined;
-        const title = titleKey ? PATH_STRINGS[titleKey] : undefined;
+        const title = shownTitle(shownPath);
         if (
           title &&
           chooseTextRenderer({ text: title, lines: 1, physicalMmPerLogicalPx: v.mmPerLogicalPx })

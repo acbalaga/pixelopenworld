@@ -4,6 +4,7 @@ import { DESERT_PACK } from '../support/packs';
 import { indexedRegion } from '../../src/content/regionIndex';
 import { SKILLS, TRIALS } from '../../src/content/skills';
 import { GLASS_DESERT_TRIALS } from '../../src/content/skills/glassDesertTrials';
+import { TRIAL_TEXT } from '../../src/content/strings/trials';
 import { rankTrialButton } from '../../src/content/skills/whisperwoodTrials';
 import { DIALOGUE_STRINGS } from '../../src/content/strings/dialogue';
 import { FRIEND_LIST } from '../../src/content/regions/glass_desert/people/friendship';
@@ -91,7 +92,8 @@ describe('the people of Glass Desert (POW-M9-07 part B)', () => {
         ),
         id,
       ).toBe(true);
-      for (const w of [t.intro, t.hint, t.button]) expect(w, id).not.toMatch(/[—–]/);
+      for (const k of [`${id}.intro`, `${id}.hint`, rankTrialButton(t)])
+        expect(TRIAL_TEXT[k], k).toMatch(/^[^—–]+$/);
     }
   });
 

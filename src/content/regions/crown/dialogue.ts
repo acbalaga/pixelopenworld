@@ -4,6 +4,7 @@ import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { CROWN_TRIALS } from '../../skills/crownTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
+import { lastOffers } from '../lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { CR_EVERY } from './requests/authored';
 
@@ -85,7 +86,7 @@ function base(): Record<string, Dialogue> {
     nodes['rq_tests'] = {
       id: 'rq_tests',
       text: 'dlg.rq.tests',
-      choices: [...offers, { text: 'dlg.c_bye', next: null }],
+      choices: [...offers, ...lastOffers(npc, nodes), { text: 'dlg.c_bye', next: null }],
     };
     nodes['greet'] = {
       id: 'greet',
