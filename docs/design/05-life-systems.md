@@ -51,7 +51,7 @@ A calm tension minigame (keep the marker in the band, one thumb). 96 species acr
 1. **Room at the inn** (free, Hearthford). A bed and a chest.
 2. **House plot** in a hub. Requires Renown and coin. Fixed footprint, free interior placement on a tile grid.
 3. **Homestead.** A larger plot outside town in each region after the regional boss is resolved. Farm plots, pens, workshops, storage, a Waystone.
-4. **Outposts** in the Unwritten (M11).
+4. **Outposts** in the Unwritten (M11). Found, not placed. Up to three can be claimed and built on ([17-the-unwritten](17-the-unwritten.md)).
 
 - Furniture is crafted or bought. 100+ pieces. Some are functional (stations, storage, trophy stands, a bookshelf that holds found lore).
 - Sleeping in your own bed gives Rested (bonus skill XP for a while) and is the best logout point.
@@ -65,7 +65,7 @@ One currency: coin.
 - **The Market** (hub in Port Brine, terminals in every hub) is the simulated auction house. Prices come from a supply and demand model driven by Traveler activity, season, world events, and what the player sells. Flooding the market drops the price. Cornering a material is possible and Travelers will complain in chat.
 - **Sinks:** housing, plots, shop licenses, repairs, Waystone crafting, festival entries, guild dues, hired hands' wages. Tuned so a rich player always has something worth buying.
 - **Player shops** (M6). Rent a stall, then a storefront. Stock it, price it, hire a clerk. Sales happen over time from Traveler and NPC foot traffic.
-- **Caravans** (late). Move goods between hubs for regional price differences.
+- **Caravans** (M11). A worker with a cart takes goods between hubs and claimed outposts, to where they are short ([17-the-unwritten](17-the-unwritten.md)).
 
 ## Requests
 
