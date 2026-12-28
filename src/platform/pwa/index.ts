@@ -131,14 +131,17 @@ export function registerServiceWorker(first: Promise<unknown> = Promise.resolve(
       .then((r) => {
         registration = r;
         // A version that finished installing while this one runs is waiting for the player.
-        r.addEventListener('updatefound', () => {
+        const follow = (): void => {
           const w = r.installing;
           w?.addEventListener('statechange', () => {
             // Installed or failed: either way it is not on its way any more.
             if (w.state !== 'installing') installing = null;
             changed();
           });
-        });
+        };
+        r.addEventListener('updatefound', follow);
+        // The browser may have found one on its own before this page asked.
+        follow();
         updateListeners.forEach((f) => f());
       })
       .catch(() => undefined);
