@@ -96,7 +96,7 @@ Hours are measured three ways:
 
 If scope must shrink, cut in this order. Each cut keeps the pillars intact.
 
-1. Caravans and civic life (office, town projects).
+1. Civic life (office, town projects) and founding a guild: put off until after 1.0 (owner, 2026-12-28). Caravans are in M11.
 2. Forms beyond three.
 3. Traveler count from 240 to 160 (keep memory and voice depth).
 4. Mini-dungeons from 12 to 8 per region.

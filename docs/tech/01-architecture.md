@@ -107,7 +107,7 @@ Sim emits events (`damageDealt`, `skillRankUp`, `itemLooted`, `travelerSpoke`) i
 - The client keeps a 3 x 3 active window and a 5 x 5 loaded window. Chunks load asynchronously one ring ahead of the player's movement.
 - Each loaded chunk's static layers are drawn once to an offscreen canvas and blitted per frame. Only animated tiles and entities redraw.
 - Chunk files are cached in IndexedDB after first fetch. A region can be fully downloaded for offline play (default: current and adjacent regions are prefetched on Wi-Fi-like connections, and the player can pin regions).
-- Frontier chunks are generated in a Web Worker from the seed, never fetched.
+- Frontier chunks are generated in a Web Worker from a fixed seed in content (the same for every save), never fetched (design/17).
 - Player-made changes to a chunk (built structures, chopped trees with respawn timers) are stored as deltas in the save, not as modified chunk files.
 
 ## State and saves

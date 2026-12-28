@@ -11,7 +11,7 @@ The sections follow the M8 region plans. Names and numbers can still change in t
 1. **Three water rules:** wading, bad water and diving (section 3). Each reuses something the game already has.
 2. **Stilts:** a craftable pair that walks you over the shallows, dry and quiet, but you can't fight on them.
 3. **The way on:** the Mire's pass dungeon leads north to the Glass Desert. The master plan doesn't say where the Desert sits, so this fixes it.
-4. **The world's edge:** the west and south end in a wall of reed and fog that stays shut until M11.
+4. **The world's edge:** the west and south end in a wall of reed and fog that stays shut until M11 opens two ways through it (design/17).
 5. **Size:** a full region of about 20 hours. It has 16 new creatures where M8's regions had about 20, because the game's total is 160.
 
 There is no festival here. Spring still needs a home, and Whisperwood suits it better because newer players can reach it.

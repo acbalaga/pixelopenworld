@@ -60,6 +60,7 @@ Decisions made with the owner on 2026-11-16. Changing one needs a planning PR.
 | D36 | M7 shape          | Decided 2026-12-05 by the owner at the start of the M7 refinement. Routines open at Apprentice (15) with tiered rates (40%, 50%, 60% of the measured manual rate at 15, 30, 50; upgrades to 80% only at Expert), because Dawnmeadow has no rank 30 Trials and no one could reach 50 before M8. New sim-bot policies measure the manual rates for farming, husbandry, crafting and shop sales before the Routine numbers are set (POW-M7-13). M7 runs in waves: Wave B builds Routines, workers, settlement and the welcome-back, then an owner check (Gate G7a) over real days; Wave C builds Tactics and Patrol after it. Sleep that chooses hours (parked by D32) and filtered storage (parked from PR #213) join Wave B. Hands are hired with Renown in M7; Leadership joins the hiring rule once it earns XP.                                                                                                                                                                                                            |
 | D37 | G7a verdict       | Decided 2026-12-11 by the owner after the G7a playtest: adjust. Wave C starts. The Routine at 15 felt earned, the assign flow was clear, a Routine stays below play by hand, and wages, the claim price and the 8 hour cap stand. Coming home felt cramped (the room or house, owner 2026-12-11), so the inn room grows from 4 x 4 to 6 x 5 floor tiles and a house from 8 x 6 to 9 x 7, keeping every placed piece (POW-M7-19). The Wave B follow-ups close before G7 (POW-M7-20). Wave C refined in POW-M7-18 (the owner approves it with its PR): Tactics unlock from combat ranks (3 to 4 rule slots in Dawnmeadow, 10 at most with Leadership), react late by Evasion (9 ticks, never under 3), and drive an optional assist with normal XP. Patrol needs a settled boss, a zone bestiary of 10 kills by hand per creature, a weapon of the zone's tier and a saved set; it fights only critters and commons, cannot let the avatar fall, gives common drops and no XP, and runs offline at 50% inside the Routine cap. |
 | D38 | Art direction     | Decided 2026-12-22 by the owner after a review of art direction mockups (`docs/design/art/`). The game keeps its 16 x 16 tiles and every generated sprite, and gains a storybook shading pass: soft cast shadows, colored outlines in place of black, a warm key light with cool shade, and wood and parchment HUD frames (tech/03, Storybook shading). The 48-color palette grows by about 16 shading colors, approved by the owner from a swatch sheet. It runs after the sprite refinement and redraw (POW-M12-07) as POW-M12-07A, so it shades final art. A lit dusk layer for nights, caves and towns is optional (POW-M12-07B) and needs its own owner yes.                                                                                                                                                                                                                                                                                                                                                            |
+| D39 | M11 shape         | Decided 2026-12-28 by the owner, on the plan of POW-M11-01 (design/17). M11 comes before M12 and is built in four PRs after Gate G10. The land is the same for everyone. It climbs to about tier 10 at twelve minutes' walk and stays there, with gear still ending at tier 8, so the far land tells a player when they have gone too far. Outposts lie at random spots and are found; their Waystones are the only fixed points on a map that stays dark ("like the other side of the moon"). Up to three can be claimed. Caravans run between towns and claimed outposts, and between two towns. The owner walks the land after PR 2, before the rest is built. The town office and founding a guild wait until after 1.0.                                                                                                                                                                                                                                                                                                 |
 
 Decisions made by the design authority (owner may overrule):
 
@@ -77,22 +78,23 @@ Decisions made by the design authority (owner may overrule):
 
 **Design**
 
-| Doc                                                      | Covers                                                                                |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [01-experience](design/01-experience.md)                 | Player fantasy, core loops, first hour, session shapes                                |
-| [02-world](design/02-world.md)                           | Regions, structure, travel, time, weather, dungeons, the frontier                     |
-| [03-progression](design/03-progression.md)               | Skills, mastery, attributes, Paths, Forms                                             |
-| [04-combat](design/04-combat.md)                         | Controls, weapons, magic, enemies, bosses, death                                      |
-| [05-life-systems](design/05-life-systems.md)             | Gathering, crafting, farming, housing, economy, relationships                         |
-| [06-automation](design/06-automation.md)                 | Routines, Tactics, Patrol, offline gains                                              |
-| [07-simulated-mmo](design/07-simulated-mmo.md)           | Travelers, chat, parties, guilds, rankings, market, events                            |
-| [08-lore-SPOILERS](design/08-lore-SPOILERS.md)           | The hidden layer. Spoils everything.                                                  |
-| [09-ui-ux](design/09-ui-ux.md)                           | Screen layout, text rules, menus, accessibility                                       |
-| [10-content-budget](design/10-content-budget.md)         | Counts, playtime model, 100% definition                                               |
-| [11-skill-table](design/11-skill-table.md)               | The 36 skills: XP sources, band 0 and 15 grants, sources, the M3 Paths                |
-| [12-travelers](design/12-travelers.md)                   | Traveler data, abstract sim, chat grammar, the 24 hand-tuned Travelers, the 12 guilds |
-| [13-life-content](design/13-life-content.md)             | Crops, animals, fish, tameables, furniture, friendship plan, the harvest fair (M6)    |
-| [regions/01-dawnmeadow](design/regions/01-dawnmeadow.md) | Region 1 in full. The pattern for every region doc.                                   |
+| Doc                                                      | Covers                                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [01-experience](design/01-experience.md)                 | Player fantasy, core loops, first hour, session shapes                                            |
+| [02-world](design/02-world.md)                           | Regions, structure, travel, time, weather, dungeons, the frontier                                 |
+| [03-progression](design/03-progression.md)               | Skills, mastery, attributes, Paths, Forms                                                         |
+| [04-combat](design/04-combat.md)                         | Controls, weapons, magic, enemies, bosses, death                                                  |
+| [05-life-systems](design/05-life-systems.md)             | Gathering, crafting, farming, housing, economy, relationships                                     |
+| [06-automation](design/06-automation.md)                 | Routines, Tactics, Patrol, offline gains                                                          |
+| [07-simulated-mmo](design/07-simulated-mmo.md)           | Travelers, chat, parties, guilds, rankings, market, events                                        |
+| [08-lore-SPOILERS](design/08-lore-SPOILERS.md)           | The hidden layer. Spoils everything.                                                              |
+| [09-ui-ux](design/09-ui-ux.md)                           | Screen layout, text rules, menus, accessibility                                                   |
+| [10-content-budget](design/10-content-budget.md)         | Counts, playtime model, 100% definition                                                           |
+| [11-skill-table](design/11-skill-table.md)               | The 36 skills: XP sources, band 0 and 15 grants, sources, the M3 Paths                            |
+| [12-travelers](design/12-travelers.md)                   | Traveler data, abstract sim, chat grammar, the 24 hand-tuned Travelers, the 12 guilds             |
+| [13-life-content](design/13-life-content.md)             | Crops, animals, fish, tameables, furniture, friendship plan, the harvest fair (M6)                |
+| [17-the-unwritten](design/17-the-unwritten.md)           | The endless frontier: ways out, difficulty, lands, places, the dark map, outposts, caravans (M11) |
+| [regions/01-dawnmeadow](design/regions/01-dawnmeadow.md) | Region 1 in full. The pattern for every region doc.                                               |
 
 **Tech**
 
@@ -124,7 +126,7 @@ Thirteen milestones. Each ends with a playable build on the Cloudflare preview U
 | M8  | World II         | Regions 2 to 4.                                                                         | 10      |
 | M9  | World III        | Regions 5 to 8 and the Undercroft.                                                      | 11      |
 | M10 | The Hidden Layer | Lore fragments, cipher, Chronicle, anomalies, the Truths, Forms.                        | 10      |
-| M11 | The Unwritten    | Endless procedural frontier and postgame.                                               | 8       |
+| M11 | The Unwritten    | Endless frontier, outposts, caravans and postgame.                                      | 10      |
 | M12 | Release          | Accessibility, performance, balance, device QA, 1.0.                                    | 10      |
 
 Sequencing logic: M0 to M2 remove the technical risks (render performance on phones, control feel, save trust). M3 to M7 build every system against one region, so systems are proven before content is multiplied. M8 and M9 are content production against stable systems. M10 lands the mystery once the world it hides in exists. M11 and M12 extend and finish.
@@ -144,6 +146,7 @@ A milestone does not close until its gate passes. Gates are owner decisions, mad
 | G7a (mid M7)  | After Routines, workers and settlement (Wave B): over three real days, does earning a Routine at rank 15 feel like a reward, and is the overnight return worth coming home to without beating play by hand? | Retune tiers, wages and caps before Tactics and Patrol build on Routines.       |
 | G7 (end M7)   | Does automation feel earned, and does it leave the game worth playing by hand?                                                                                                                              | Retune gates and caps.                                                          |
 | G10 (end M10) | Can a blind playtester find the first Truth with no prompts? Can they ignore it and still have a full game?                                                                                                 | Adjust clue density.                                                            |
+| G11 (end M11) | Is there always something worth walking to, as far out as a player can last? Is an outpost worth coming back to?                                                                                            | Rework density and places before M12 polishes them.                             |
 
 ## 7. Top risks
 

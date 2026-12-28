@@ -49,7 +49,7 @@ Worker upgrades add to the output rate, but only an Expert Routine can pass 60%.
 - Produce a first: first discovery of a recipe, species, creature, or location.
 - Produce Masterwork quality, legendary catches, boss drops, or lore fragments.
 - Explore, open chests, complete requests, or enter dungeons.
-- Run in a region the player has not finished the boss of.
+- Run in a region the player has not finished the boss of. In the Unwritten that is the great foe of the kind of land the outpost stands in (M11).
 
 ## Yields
 
