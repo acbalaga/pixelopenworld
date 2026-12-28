@@ -16,7 +16,7 @@ import { currentRegion } from './region';
 import type { SimState } from './state';
 import { feetTile } from './tide';
 import { dayPhase } from './time';
-import type { CollisionGrid } from './systems/collision';
+import { overlapsSolid, TILE_FX, type CollisionGrid } from './systems/collision';
 
 /**
  * The shapes a player can take (POW-M10-09). What is known is a flag on the journal, set by a hidden quest
@@ -75,8 +75,43 @@ export function leaveForm(
   lost: 'day' | 'water' | 'down' | null,
 ): void {
   if (!state.form?.on) return;
+  const thin = FORMS[state.form.on].passesThin === true;
   state.form = { on: null, at: state.tick };
+  if (thin) stepClear(state, who);
   emit(state.events, { type: 'formChanged', who, form: null, lost });
+}
+
+/** Out of the fence a wisp was drifting through, to the nearest clear ground, when it is a body again. */
+function stepClear(state: SimState, who: EntityId): void {
+  const p = getComp(state.entities, who, 'pos');
+  const b = getComp(state.entities, who, 'body');
+  const world = state.world;
+  if (!p || !b || !world) return;
+  const clear = (dx: number, dy: number): boolean =>
+    !overlapsSolid(world, {
+      x: p.x + dx - Math.floor(b.w / 2),
+      y: p.y + dy - b.h,
+      w: b.w,
+      h: b.h,
+    });
+  if (clear(0, 0)) return;
+  // Quarter tiles outward, the four ways first and then the corners.
+  for (let r = TILE_FX / 4; r <= TILE_FX * 3; r += TILE_FX / 4)
+    for (const [x, y] of [
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+      [1, 1],
+      [-1, 1],
+      [1, -1],
+      [-1, -1],
+    ] as const)
+      if (clear(x * r, y * r)) {
+        p.x += x * r;
+        p.y += y * r;
+        return;
+      }
 }
 
 const HANDS: ReadonlySet<string> = new Set(['attack', 'guard', 'technique', 'perform']);

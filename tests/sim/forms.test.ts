@@ -153,6 +153,29 @@ describe('the wisp', () => {
       expect(moved === 100 * 256, `${solid} ${object} ${on}`).toBe(passes);
     }
   });
+  it('put off inside a fence, stands beside it and can walk away', () => {
+    const fence = (TILESET as readonly string[]).indexOf('tile.fence_h');
+    for (const into of [200, 2048, 3800])
+      for (const dir of [0, 2, 4, 6] as const) {
+        const { s, me, go } = game('wisp');
+        s.world = {
+          solidAt: (_x: number, y: number) => (y === 141 ? Solid.Full : 0),
+          objectAt: (_x: number, y: number) => (y === 141 ? fence : 0),
+        };
+        const p = s.entities.comps.pos[me]!;
+        p.y = 142 * 4096 - into;
+        go(1, [{ type: 'form', form: null }]);
+        const at = { ...p };
+        expect(Math.abs(at.y - (142 * 4096 - into))).toBeLessThan(2 * 4096);
+        for (let i = 0; i < 40; i++) go(1, [{ type: 'move', dir }]);
+        // Away from the fence and along it. Toward it, it is a fence again.
+        const south = at.y > 142 * 4096;
+        const toward = dir === (south ? 0 : 4);
+        expect(Math.abs(p.x - at.x) + Math.abs(p.y - at.y) > 4 * 4096, `${into} ${dir}`).toBe(
+          !toward,
+        );
+      }
+  });
   it('has no hands for a weapon, and says so', () => {
     const { s, me, go } = game('wisp');
     s.tick = 1200;
