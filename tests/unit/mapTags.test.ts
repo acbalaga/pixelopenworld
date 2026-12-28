@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_STRINGS } from '../../src/content/strings/map';
 import { MAP_PLACES } from '../../src/content/world/mapPlaces';
+import { stoneKey } from '../../src/content/world/waystones';
 import { NOTE_TAGS, TOWNS } from '../../src/content/world/mapTags';
 import { cleanNoteText } from '../../src/sim/kernel/commands';
 import { trackPoint } from '../../src/ui/dom/minimap';
@@ -14,6 +15,7 @@ import {
   tagShown,
   tagsOf,
   trackText,
+  whereAbouts,
   type MapTag,
 } from '../../src/ui/menu/mapTags';
 
@@ -179,5 +181,23 @@ describe('map tags (POW-M8-29)', () => {
     expect(far.x).toBe(24);
     expect(far.y).toBeGreaterThanOrEqual(3);
     expect(far.y).toBeLessThan(24);
+  });
+});
+
+describe('where the sea set the player down (POW-M9-28)', () => {
+  it('is told from the nearest Waystone touched, or from the hub before the first', () => {
+    expect(whereAbouts({ x: 188, y: 186 }, 'saltreach', [])).toBe(
+      'You are 42 steps south of Harbor Square.',
+    );
+    const met = [stoneKey('saltreach', 'lampwick'), stoneKey('saltreach', 'harbor_square')];
+    expect(whereAbouts({ x: 206, y: 250 }, 'saltreach', met)).toMatch(
+      /^You are 6 steps west of Lampwick/,
+    );
+  });
+
+  it('is left unsaid beside the stone, below ground, and in a land with none', () => {
+    expect(whereAbouts({ x: 188, y: 145 }, 'saltreach', [])).toBe('');
+    expect(whereAbouts({ x: 10, y: 390 }, 'saltreach', [])).toBe('');
+    expect(whereAbouts({ x: 1, y: 1 }, 'nowhere', [])).toBe('');
   });
 });

@@ -5,6 +5,7 @@ import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { blocks } from './systems/collision';
 import { currentRegion } from './region';
+import { roomAt } from '../content/world/rooms';
 import { arriveAt } from './doorstep';
 import type { SimState } from './state';
 import { DAY_TICKS, weekOf } from './time';
@@ -156,52 +157,113 @@ export function swimmableAt(state: SimState, tx: number, ty: number): boolean {
   return w.terrainAt?.(tx, ty, 0) === Terrain.Shallows || isFlooded(state, tx, ty);
 }
 
-const NSEW: readonly (readonly [number, number])[] = [
+export const NSEW: readonly (readonly [number, number])[] = [
   [0, -1],
   [1, 0],
   [0, 1],
   [-1, 0],
 ];
 
+export const tileKey = (x: number, y: number): number => (y + 100000) * 200003 + (x + 100000);
+
 /**
- * The nearest tile that is dry now and was reachable on foot at low water, searched breadth first
- * through tiles that are walkable at low tide (a flooded tile is walkable at low tide, open sea
- * and walls are not), ties broken north, east, south, west. Null past `maxTiles` tiles searched.
+ * Whether the `ok` tiles that (x, y) is one of run on to `need` of them. `small` keeps the tiles of
+ * those that do not, so each is counted once a search.
+ */
+export function runsOn(
+  x: number,
+  y: number,
+  need: number,
+  ok: (x: number, y: number) => boolean,
+  small: Set<number>,
+): boolean {
+  if (small.has(tileKey(x, y))) return false;
+  const got = [[x, y] as const];
+  const had = new Set([tileKey(x, y)]);
+  for (const [gx, gy] of got) {
+    if (got.length >= need) return true;
+    for (const [dx, dy] of NSEW) {
+      const k = tileKey(gx + dx, gy + dy);
+      if (had.has(k) || !ok(gx + dx, gy + dy)) continue;
+      had.add(k);
+      got.push([gx + dx, gy + dy]);
+    }
+  }
+  for (const k of had) small.add(k);
+  return got.length >= need;
+}
+
+/** The tiles that something solid and standing covers the middle of: a shut gate, a node, a stall. */
+function builtOn(state: SimState): Set<number> {
+  const out = new Set<number>();
+  const c = state.entities.comps;
+  const tile = 16 * SUBPX;
+  for (const id of query(state.entities, 'pos', 'body')) {
+    const b = c.body[id];
+    const p = c.pos[id];
+    if (!b?.solid || !p || c.ai[id] || c.avatar[id]) continue;
+    const x0 = Math.ceil((p.x - b.w / 2) / tile - 0.5);
+    const x1 = Math.floor((p.x + b.w / 2) / tile - 0.5);
+    const y0 = Math.ceil((p.y - b.h) / tile - 0.5);
+    const y1 = Math.floor(p.y / tile - 0.5);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.add(tileKey(x, y));
+  }
+  return out;
+}
+
+/**
+ * Where the sea sets someone down: the nearest shore that is dry now and was reachable on foot at low
+ * water, searched breadth first through tiles that are walkable at low tide (a flooded tile is
+ * walkable at low tide, open sea, walls and shut gates are not), ties broken north, east, south, west.
+ *
+ * Out of doors a shore has `shoreTiles` dry tiles together, so nobody is left on a rock in the flats
+ * with water all round (POW-M9-28). Where there is none, and indoors, the nearest dry tile will do.
+ * Null past `maxTiles` tiles searched.
  */
 export function nearestDryTile(
   state: SimState,
   from: { x: number; y: number },
-  maxTiles = 4096,
+  maxTiles: number = T.shoreSearch,
 ): { x: number; y: number; steps: number } | null {
   const w = state.world;
   if (!w) return null;
-  const low = (x: number, y: number): number => w.lowSolidAt?.(x, y) ?? w.solidAt(x, y);
+  const built = builtOn(state);
+  const low = (x: number, y: number): boolean =>
+    blocks(w.lowSolidAt?.(x, y) ?? w.solidAt(x, y)) || built.has(tileKey(x, y));
+  const dry = (x: number, y: number): boolean =>
+    !low(x, y) && !swimmableAt(state, x, y) && !blocks(w.solidAt(x, y));
+  const room = state.region === undefined ? null : roomAt(from.x, from.y, currentRegion(state));
+  const need = room && !room.outdoors ? 1 : T.shoreTiles;
+  // Dry ground looked at already and found too small.
+  const small = new Set<number>();
+  let first: { x: number; y: number; steps: number } | null = null;
   const seen = new Set<number>();
-  const key = (x: number, y: number): number => (y + 100000) * 200003 + (x + 100000);
   const q: { x: number; y: number; d: number }[] = [{ ...from, d: 0 }];
-  seen.add(key(from.x, from.y));
+  seen.add(tileKey(from.x, from.y));
   for (let i = 0; i < q.length && i < maxTiles; i++) {
     const c = q[i] as { x: number; y: number; d: number };
-    if (
-      !isFlooded(state, c.x, c.y) &&
-      w.terrainAt?.(c.x, c.y, 0) !== Terrain.Shallows &&
-      !blocks(w.solidAt(c.x, c.y))
-    )
-      return { x: c.x, y: c.y, steps: c.d };
+    if (dry(c.x, c.y)) {
+      const at = { x: c.x, y: c.y, steps: c.d };
+      if (runsOn(c.x, c.y, need, dry, small)) return at;
+      first ??= at;
+    }
     for (const [dx, dy] of NSEW) {
       const x = c.x + dx;
       const y = c.y + dy;
-      const k = key(x, y);
-      if (seen.has(k) || blocks(low(x, y))) continue;
+      const k = tileKey(x, y);
+      if (seen.has(k) || low(x, y)) continue;
       seen.add(k);
       q.push({ x, y, d: c.d + 1 });
     }
   }
-  return null;
+  return first;
 }
 
+/** Transient: when a search for a shore last found none, so an idle swimmer costs no search a tick. */
+const NO_SHORE = new WeakMap<SimState, number>();
+
 /**
- * Washes the avatar ashore: moves it to the nearest dry tile when it is in water with no stamina
+ * Washes the avatar ashore: moves it to the nearest shore when it is in water with no stamina
  * left (swimming, or a tile flooding under it with nothing in the bar). Stamina stays 0, no loss of
  * Health or items, never drowned. A mounted avatar moves with its mount (the mount is a state of
  * the avatar, not a body of its own). Returns true if it moved. `cause` is `tide` when the tile it
@@ -214,13 +276,21 @@ export function strandAvatar(state: SimState, who: EntityId): boolean {
   const { x: tx, y: ty } = feetTile(p);
   if (!swimmableAt(state, tx, ty)) return false;
   const cause = isFlooded(state, tx, ty) ? 'tide' : 'swim';
+  const since = state.tick - (NO_SHORE.get(state) ?? -Infinity);
+  if (since >= 0 && since < T.shoreRetryTicks) return false;
   const to = nearestDryTile(state, { x: tx, y: ty });
-  if (!to) return false;
+  if (!to) {
+    NO_SHORE.set(state, state.tick);
+    return false;
+  }
   p.x = (to.x * 16 + 8) * SUBPX;
   p.y = (to.y * 16 + 16 - 1) * SUBPX;
   arriveAt(state, who);
   const pools = getComp(state.entities, who, 'pools');
   if (pools) pools.sta = 0;
+  // They get their breath back before they can go in again (`movement`).
+  const a = getComp(state.entities, who, 'avatar');
+  if (a) a.winded = true;
   emit(state.events, { type: 'tideStranded', who, cause });
   return true;
 }

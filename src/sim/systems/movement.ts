@@ -66,6 +66,22 @@ function landGrid(w: CollisionGrid): CollisionGrid {
   return g;
 }
 
+const ASHORE_GRIDS = new WeakMap<object, CollisionGrid>();
+
+/** The world as somebody out of breath on dry land sees it: all water is shut (POW-M9-28). */
+function ashoreGrid(w: CollisionGrid): CollisionGrid {
+  let g = ASHORE_GRIDS.get(w);
+  if (!g) {
+    g = {
+      ...amphibiousGrid(w),
+      solidAt: (tx, ty) =>
+        w.terrainAt?.(tx, ty, 0) === Terrain.Shallows ? Solid.Water : w.solidAt(tx, ty),
+    };
+    ASHORE_GRIDS.set(w, g);
+  }
+  return g;
+}
+
 const NO_SPIKES_GRIDS = new WeakMap<object, CollisionGrid>();
 
 /** The world as someone with no ice spikes sees it: an ice wall is a wall (POW-M9-04). */
@@ -83,11 +99,19 @@ function noSpikesGrid(w: CollisionGrid): CollisionGrid {
 
 const AMPHIBIOUS_GRIDS = new WeakMap<object, CollisionGrid>();
 
-/** The world as an amphibious creature sees it: the tide's flooding does not stop it, walls do. */
+/**
+ * The world as a swimmer sees it, the avatar or an amphibious creature: the tide's flooding does not
+ * stop it, walls and the deep do. The world itself reads a flooded tile as shut, which held whoever
+ * swam there to the one tile they were on (POW-M9-28).
+ */
 function amphibiousGrid(w: CollisionGrid): CollisionGrid {
   let g = AMPHIBIOUS_GRIDS.get(w);
   if (!g) {
-    g = { solidAt: (tx, ty) => w.lowSolidAt?.(tx, ty) ?? w.solidAt(tx, ty) };
+    g = {
+      solidAt: (tx, ty) => w.lowSolidAt?.(tx, ty) ?? w.solidAt(tx, ty),
+      ...(w.terrainAt ? { terrainAt: (tx, ty, f) => w.terrainAt!(tx, ty, f) } : {}),
+      ...(w.objectAt ? { objectAt: (tx, ty) => w.objectAt!(tx, ty) } : {}),
+    };
     AMPHIBIOUS_GRIDS.set(w, g);
   }
   return g;
@@ -157,13 +181,22 @@ export function nudge(
                 ? noSpikesGrid(state.world)
                 : state.world;
   const form = formOf(state, id);
+  // The avatar on foot: water the tide brought is swum, as the shallows are. Not by somebody still
+  // winded, or a stick held toward the sea would have it wash them up again and again.
+  const walker = world === state.world ? getComp(state.entities, id, 'avatar') : undefined;
+  const swum =
+    world && walker
+      ? walker.winded && !isSwimming(state, id)
+        ? ashoreGrid(world)
+        : amphibiousGrid(world)
+      : world;
   const met = !world
     ? world
     : form?.noSwim
       ? landGrid(world)
       : form?.passesThin
-        ? thinGrid(world, state.world!)
-        : world;
+        ? thinGrid(swum!, state.world!)
+        : swum;
   const grid = b.pass ? NO_TILES : met;
   const others = grid ? solidBoxes(state, id) : [];
   // Where another of you walks behind the glass, neither goes where the other cannot (POW-M9-07).

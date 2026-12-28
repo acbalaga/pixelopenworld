@@ -26,6 +26,14 @@ export const TIDE_CLOCK = {
   lowestWindowMinutes: 60,
   /** Minutes either side of a tide turn that count as standing at the turn (a Singular asks this). */
   turnWindowMinutes: 20,
+  /**
+   * Ground the sea sets a tired swimmer down on has at least this many dry tiles together, so it is a
+   * shore to walk on and never a rock in the flats (POW-M9-28).
+   */
+  shoreTiles: 24,
+  /** Tiles searched for one, and ticks before a search that found nothing is made again. */
+  shoreSearch: 16_384,
+  shoreRetryTicks: 30,
   /** Lampwick's bell rings this many in-game minutes before the causeway floods. */
   warnMinutes: 60,
   /** The causeway's band, and the others the map names. */

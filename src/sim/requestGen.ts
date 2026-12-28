@@ -210,7 +210,7 @@ function make(
       { id: 'way', labelKey: tpl.wayKey, steps: [{ kind: 'defeat', creature, count: n }] },
     ],
     reward: {
-      coin: n * (B.coinPerTier[def.tier] ?? B.coinPerTier[1] ?? 0),
+      coin: n * (B.coinPerTier[def.tier] ?? Math.max(...B.coinPerTier)),
       items: [],
       renown: RB.renown.standing,
     },

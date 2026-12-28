@@ -840,6 +840,8 @@ export interface SimState {
         boat?: { tier: import('../content/balance/boats').BoatTierId; berth: string };
       }
     | undefined;
+  /** Transient: the player was saved aboard, and this load set them on the home dock (POW-M9-28). */
+  cameIn?: true;
   /** Transient: where each avatar last arrived, while the doors there stay shut (POW-M8-32). A load starts one. */
   doorsteps?: Record<number, import('./doorstep').Doorstep> | undefined;
   /** Fog, notes and rumors (M4-06). Saved. */
@@ -1331,7 +1333,10 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     world,
   };
   // A player saved aboard wakes at the home dock with the boat (POW-M8-05 part B).
-  if (out.boats.aboard !== null) moorBoats(out);
+  if (out.boats.aboard !== null) {
+    moorBoats(out);
+    out.cameIn = true;
+  }
   // One saved in or by a doorway stays on the side they were on (POW-M8-32).
   for (const who of query(out.entities, 'avatar', 'pos')) arriveAt(out, who, true);
   return out;

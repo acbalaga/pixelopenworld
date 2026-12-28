@@ -46,8 +46,8 @@ export const REQUEST_BALANCE = {
   standing: {
     gather: { qty: [4, 8], maxQty: 12, coinPct: 160, minCoin: 8 },
     deliver: { qty: [2, 4], maxQty: 6, coinPct: 190, minCoin: 10 },
-    // About what an authored job of the same tier pays for each creature.
-    defeat: { qty: [3, 6], maxQty: 8, coinPerTier: [0, 12, 16, 20, 24] },
+    // About what an authored job of the same tier pays for each creature. One for every tier there is.
+    defeat: { qty: [3, 6], maxQty: 8, coinPerTier: [0, 12, 16, 20, 24, 45, 65, 90, 140] },
     /** A board rerolls a job naming an item or creature already posted that day, this many times. */
     dedupeTries: 6,
   },

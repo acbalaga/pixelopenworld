@@ -109,6 +109,32 @@ describe('standing request generator', () => {
     expect([...kinds].sort()).toEqual(['defeat', 'deliver']);
   });
 
+  it('pays a hunt by the tier of the creature, at every tier there is (POW-M9-28)', () => {
+    const pay = RB.standing.defeat.coinPerTier;
+    const tiers = [...new Set(Object.values(CREATURES).map((c) => c.tier))].sort((a, b) => a - b);
+    // A tier with no pay of its own is a fault here, not a job at another tier's rate.
+    expect(tiers).toEqual(pay.map((_, t) => t).slice(1));
+    for (const tier of tiers) {
+      expect(pay[tier]!, `tier ${tier}`).toBeGreaterThan(pay[tier - 1]!);
+      const facts: RegionFacts = {
+        nodes: [],
+        creatures: CREATURE_IDS.filter((id) => CREATURES[id]!.tier === tier),
+        outOfStock: [],
+      };
+      let hunts = 0;
+      for (let day = 0; day < 40; day++)
+        for (const board of Object.keys(RB.boards))
+          for (const def of generateStanding(facts, createStream(9, 'requests'), board, day)) {
+            const step = def.solutions[0]!.steps[0]!;
+            if (step.kind !== 'defeat') continue;
+            hunts++;
+            expect(def.reward.coin, `${step.creature}`).toBe(step.count! * pay[tier]!);
+            expect(def.reward.coin).toBeLessThanOrEqual(MAX_STANDING_COIN);
+          }
+      expect(hunts, `tier ${tier}`).toBeGreaterThan(0);
+    }
+  });
+
   it('never posts two jobs naming the same item or creature on one day', () => {
     // Dawnmeadow's own region facts, 200 days.
     const facts: RegionFacts = { nodes: NODE_KINDS, creatures: CREATURE_IDS, outOfStock: STOCK };
