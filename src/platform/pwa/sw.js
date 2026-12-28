@@ -32,6 +32,9 @@ const WORLD = 'pow-world';
 // The page is cached as `/`: the host redirects /index.html to it, and a redirected response
 // cannot be used to answer a navigation.
 const SHELL = '/';
+// A url alone says what a file is. The page asks for code with an Origin and this worker does not, so
+// where a host answers `Vary: Origin` a kept file would not be found without this.
+const ANY = { ignoreVary: true };
 
 /** Whether an answer is the page standing in for some other file. */
 function isFallback(res) {
@@ -40,7 +43,7 @@ function isFallback(res) {
 
 /** Whether a cache holds the file itself. */
 async function held(cache, url) {
-  const hit = await cache.match(url);
+  const hit = await cache.match(url, ANY);
   return hit && !isFallback(hit) ? hit : null;
 }
 
@@ -147,9 +150,9 @@ async function fetchFile(request) {
 /** The cached answer for a file, or a fetch that is kept when `keep` is set. */
 async function cacheFirst(request, name, keep) {
   const cache = await caches.open(name);
-  const hit = await cache.match(request);
+  const hit = await cache.match(request, ANY);
   if (hit && !isFallback(hit)) return hit;
-  if (hit) await cache.delete(request);
+  if (hit) await cache.delete(request, ANY);
   const res = await fetchFile(request);
   if (keep && res.ok && !isFallback(res)) await cache.put(request, res.clone());
   return res;
@@ -162,7 +165,7 @@ async function pruneWorld(cache, region, manifest) {
   for (const req of await cache.keys()) {
     const u = new URL(req.url);
     if (u.pathname.startsWith(`/world/${region}/`) && !keep.has(u.pathname + u.search))
-      await cache.delete(req);
+      await cache.delete(req, ANY);
   }
 }
 
@@ -172,7 +175,7 @@ async function worldManifest(request) {
   try {
     const res = await fetchFile(request);
     // Mid-deploy the page can stand in for the manifest: the kept copy is the better answer.
-    if (isFallback(res)) return (await cache.match(request)) || res;
+    if (isFallback(res)) return (await cache.match(request, ANY)) || res;
     if (res.ok) {
       const copy = res.clone();
       await cache.put(request, copy.clone());
@@ -185,7 +188,7 @@ async function worldManifest(request) {
     }
     return res;
   } catch (e) {
-    const hit = await cache.match(request);
+    const hit = await cache.match(request, ANY);
     if (hit) return hit;
     throw e;
   }
@@ -194,7 +197,7 @@ async function worldManifest(request) {
 /** The shell for any page load, so the game opens with no connection. */
 async function shell(request) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(SHELL);
+  const hit = await cache.match(SHELL, ANY);
   if (hit) return hit;
   return fetch(request);
 }

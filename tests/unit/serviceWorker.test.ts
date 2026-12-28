@@ -38,12 +38,22 @@ function boot(
   const headersOf = (body: string) => ({
     get: () => (body === PAGE ? 'text/html; charset=utf-8' : 'text/javascript'),
   });
+  // Every answer says `Vary: Origin`, as a host may, and a page asks for code with an Origin where the
+  // worker does not. As in Chromium, a cache holds one entry to a url, whatever it varies by.
+  const askedWithOrigin = new Map<string, boolean>();
+  const withOrigin = (r: string | { origin?: boolean }): boolean =>
+    typeof r !== 'string' && r.origin === true;
   const cacheApi = {
     async open(name: string) {
       if (!stores.has(name)) stores.set(name, new Map());
       const s = stores.get(name) as Map<string, string>;
       return {
-        async match(r: string | { url: string }) {
+        async match(
+          r: string | { url: string; origin?: boolean },
+          opts: { ignoreVary?: boolean } = {},
+        ) {
+          const other = askedWithOrigin.get(`${name} ${keyOf(r)}`) ?? false;
+          if (!opts.ignoreVary && other !== withOrigin(r)) return undefined;
           const b = s.get(keyOf(r));
           return b === undefined
             ? undefined
@@ -52,8 +62,9 @@ function boot(
         async delete(r: { url: string }) {
           return s.delete(keyOf(r));
         },
-        async put(r: { url: string }, res: { body: string }) {
+        async put(r: { url: string; origin?: boolean }, res: { body: string }) {
           s.set(keyOf(r), res.body);
+          askedWithOrigin.set(`${name} ${keyOf(r)}`, withOrigin(r));
         },
       };
     },
@@ -107,6 +118,7 @@ function boot(
     method: string;
     mode: string;
     cache: string | undefined;
+    origin = false;
     constructor(u: string, init: { method?: string; mode?: string; cache?: string } = {}) {
       this.cache = init.cache;
       this.url = new URL(u, ORIGIN).href;
@@ -131,8 +143,10 @@ function boot(
     init: { method?: string; mode?: string } = {},
   ): Promise<{ body: string; from: string } | null> => {
     let answer: Promise<{ body: string; from: string }> | null = null;
+    const asked = new FakeRequest(url, init);
+    asked.origin = asked.mode === 'cors';
     (listeners.get('fetch') as Handler)({
-      request: new FakeRequest(url, init),
+      request: asked,
       respondWith: (p: Promise<{ body: string; from: string }>) => (answer = p),
     });
     return answer ? await answer : null;
@@ -327,6 +341,19 @@ describe('service worker downloads (POW-M12-11)', () => {
     expect(await fill()).toEqual({ have: 400, total: 400 });
     expect(world.fetched).toEqual([]);
     expect(kept(world, 'pow-v1')).toEqual(ALL);
+  });
+
+  it('a land the page asked for and the worker then filled is there with no network', async () => {
+    const net = new Map<string, number | 'down' | 'page'>();
+    const land = '/assets/region-far-CCC.js';
+    const { world, run, request, fill } = boot('v1', URLS, net, { later: [[land, 10]] });
+    await run('install');
+    expect((await request(land))?.from).toBe('network');
+    expect(await fill()).toEqual({ have: 10, total: 10 });
+    // The page's own copy counts: it is not fetched a second time.
+    expect(world.fetched.filter((u) => u === land)).toHaveLength(1);
+    net.set('*', 'down');
+    expect((await request(land))?.from).toBe('cache');
   });
 
   it('a file that fails is asked for again next time, and what is here stays', async () => {
