@@ -4,15 +4,15 @@ Made by `npm run pacing` (POW-M4-12). Do not edit by hand. Sums the `estMinutes`
 
 ## dawnmeadow
 
-**1620 of 1178 minutes** (138%, 27.0 h of 19.6 h). Floor 1574. Budget enforced: yes.
+**1660 of 1218 minutes** (136%, 27.7 h of 20.3 h). Floor 1620. Budget enforced: yes.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
 | Dungeons | 4 | 4 | 120 | 120 | 100% |
 | Mini-dungeons | 12 | 12 | 100 | 96 | 104% |
 | Points of interest | 31 | 30 | 128 | 120 | 107% |
-| Requests | 31 | 25 | 284 | 260 | 109% |
-| Threads | 6 | 5 | 270 | 225 | 120% |
+| Requests | 34 | 28 | 314 | 290 | 108% |
+| Threads | 6 | 5 | 280 | 235 | 119% |
 | Rank 15 Trials | 36 | 32 | 553 | 192 | 288% |
 | Rank 30 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
@@ -163,11 +163,11 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 
 ## undercroft
 
-**290 of 385 minutes** (75%, 4.8 h of 6.4 h). Floor unset. Budget enforced: not yet.
+**630 of 815 minutes** (77%, 10.5 h of 13.6 h). Floor 630. Budget enforced: not yet.
 
 | Category | Authored | Budget | Minutes | Budget minutes | Done |
 | --- | --- | --- | --- | --- | --- |
-| Dungeons | 5 | 5 | 255 | 255 | 100% |
+| Dungeons | 10 | 10 | 570 | 570 | 100% |
 | Mini-dungeons | 0 | n/a | 0 | 0 | n/a |
 | Points of interest | 0 | n/a | 0 | 0 | n/a |
 | Requests | 0 | n/a | 0 | 0 | n/a |
@@ -177,5 +177,5 @@ Sailing time is not counted above (regions/03-saltreach section 14). Measured by
 | Rank 50 Trials | 0 | n/a | 0 | 0 | n/a |
 | Rank 75 Trials | 0 | n/a | 0 | 0 | n/a |
 | Singulars | 0 | n/a | 0 | 0 | n/a |
-| Field boss, Waystones, routes | 7 | n/a | 35 | 130 | 27% |
+| Field boss, Waystones, routes | 12 | n/a | 60 | 245 | 24% |
 

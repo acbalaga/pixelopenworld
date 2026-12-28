@@ -1,6 +1,6 @@
 {
   "dawnmeadow": {
-    "minutes": 1620,
+    "minutes": 1660,
     "enforceBudget": true
   },
   "whisperwood": {
@@ -12,7 +12,7 @@
     "enforceBudget": false
   },
   "ironvale": {
-    "minutes": 1301,
+    "minutes": 1328,
     "enforceBudget": false
   },
   "sunken_mire": {
