@@ -1,11 +1,15 @@
 import type { Trust } from '../../save/integrity/reasons';
-import { startImport, type ImportDeps } from './backup';
+import { download, startImport, type ImportDeps } from './backup';
 import { createSeal } from './seal';
 import { confirmRetire } from './retire';
 import {
   applyUpdate,
   checkForUpdate,
+  downloading,
+  installHint,
+  onInstallChange,
   onUpdateChange,
+  promptInstall,
   updateReady,
   updateSupported,
 } from '../../platform/pwa';
@@ -95,10 +99,12 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
     // The saved character shown on the title. Deleting it turns the title into a new-character one.
     let save = deps.save;
     let offUpdate: (() => void) | null = null;
+    let offInstall: (() => void) | null = null;
     let scene: PortalScene | null = null;
     let stopScene = (): void => undefined;
     const finish = (r: FrontEndResult): void => {
       offUpdate?.();
+      offInstall?.();
       stopScene();
       done(r);
     };
@@ -112,6 +118,7 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       screen.textContent = '';
       screen.className = 'pow-front pow-title';
       offUpdate?.();
+      offInstall?.();
       stopScene();
 
       // The gate's place on the page is the loading splash's, so one hands over to the other.
@@ -196,34 +203,16 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       const more = el('button', 'pow-button pow-title-more', S.title.more);
       more.type = 'button';
       more.setAttribute('aria-haspopup', 'dialog');
-      const sheet = el('section', 'pow-panel pow-more');
-      sheet.setAttribute('role', 'dialog');
-      sheet.setAttribute('aria-modal', 'true');
-      sheet.setAttribute('aria-label', S.title.moreTitle);
-      sheet.hidden = true;
       const scrim = el('div', 'pow-more-scrim');
       scrim.hidden = true;
-      const closeMore = (): void => {
-        if (sheet.hidden) return;
-        sheet.hidden = true;
-        scrim.hidden = true;
-        more.focus();
-      };
-      const shut = el('button', 'pow-button', S.title.moreClose);
-      shut.type = 'button';
-      shut.addEventListener('click', closeMore);
-      scrim.addEventListener('click', closeMore);
-      sheet.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeMore();
-      });
-      more.addEventListener('click', () => {
-        sheet.hidden = false;
-        scrim.hidden = false;
-        shut.focus();
-      });
+      const {
+        sheet,
+        open: openMore,
+        close: closeMore,
+      } = bottomSheet(S.title.moreTitle, scrim, more);
+      more.addEventListener('click', openMore);
       // A build found from inside More closes it, so the offer on the title is in view.
       const update = updateBlock(closeMore);
-      put(sheet, put(el('div', 'pow-more-head'), el('h2', undefined, S.title.moreTitle), shut));
       if (save) put(sheet, importer());
       put(
         sheet,
@@ -268,8 +257,95 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
         note.setAttribute('role', 'status');
         put(body, note);
       }
-      put(screen, body, scrim, sheet);
+      const install = installBlock(scrim, say);
+      row.insertBefore(install.button, more);
+      put(body, update.progress);
+      put(screen, body, scrim, sheet, install.sheet);
       go.focus();
+    };
+
+    /** A sheet over the title, with its name and Close on top. One is open at a time. */
+    const bottomSheet = (
+      name: string,
+      scrim: HTMLElement,
+      opener: HTMLElement,
+    ): { sheet: HTMLElement; open: () => void; close: () => void } => {
+      const sheet = el('section', 'pow-panel pow-more');
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.setAttribute('aria-label', name);
+      sheet.hidden = true;
+      const close = (): void => {
+        if (sheet.hidden) return;
+        sheet.hidden = true;
+        scrim.hidden = true;
+        opener.focus();
+      };
+      const shut = el('button', 'pow-button', S.title.moreClose);
+      shut.type = 'button';
+      shut.addEventListener('click', close);
+      scrim.addEventListener('click', close);
+      sheet.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+      put(sheet, put(el('div', 'pow-more-head'), el('h2', undefined, name), shut));
+      const open = (): void => {
+        sheet.hidden = false;
+        scrim.hidden = false;
+        shut.focus();
+      };
+      return { sheet, open, close };
+    };
+
+    /**
+     * Install, on the title itself (POW-M12-11). Where the browser has an install dialog the button
+     * opens it. An iPhone or iPad has none, so the button opens the steps, and says what the player
+     * would otherwise find out too late: the installed game there keeps saves of its own, and starts
+     * with no character. The button is not there once the game is installed, nor in a browser that
+     * offers no way to do it.
+     */
+    const installBlock = (
+      scrim: HTMLElement,
+      say: (text: string) => void,
+    ): { button: HTMLElement; sheet: HTMLElement } => {
+      const T = S.title.install;
+      const button = el('button', 'pow-button pow-title-install', T.button);
+      button.type = 'button';
+      const { sheet, open } = bottomSheet(T.heading, scrim, button);
+      const steps = el('ol', 'pow-install-steps');
+      put(steps, ...T.steps.map((t) => el('li', undefined, t)));
+      put(sheet, el('p', 'pow-install-line', T.why), steps);
+      if (save) {
+        put(sheet, el('p', 'pow-install-save', T.ownSave));
+        const out = el('button', 'pow-button', S.backup.export);
+        out.type = 'button';
+        const told = el('p', 'pow-front-version');
+        told.setAttribute('role', 'status');
+        out.addEventListener('click', () => {
+          out.disabled = true;
+          told.textContent = S.backup.working;
+          deps
+            .exportSaved()
+            .then((f) => {
+              download(f.bytes, f.fileName);
+              told.textContent = S.backup.exported;
+            })
+            .catch(() => (told.textContent = S.backup.errors.failed))
+            .finally(() => (out.disabled = false));
+        });
+        put(sheet, out, told);
+      } else put(sheet, el('p', 'pow-install-save', T.noSave));
+      const show = (): void => {
+        const h = installHint();
+        button.hidden = h !== 'prompt' && h !== 'ios';
+      };
+      button.addEventListener('click', () => {
+        if (installHint() === 'prompt') void promptInstall().catch(() => say(T.failed));
+        else open();
+      });
+      show();
+      offInstall = onInstallChange(show);
+      return { button, sheet };
     };
 
     /** Paints the clearing behind the page, with the gate where the page has kept its place. */
@@ -313,7 +389,9 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
      * whatever build is running, so updating here is what makes new content show up for it. Nothing
      * is running at the title, so there is nothing to save first.
      */
-    const updateBlock = (onFound: () => void): { check: HTMLElement; ready: HTMLElement } => {
+    const updateBlock = (
+      onFound: () => void,
+    ): { check: HTMLElement; ready: HTMLElement; progress: HTMLElement } => {
       const box = el('div', 'pow-front-update');
       // A build that is waiting is worth taking before logging in, so it shows on the title itself.
       const ready = el('div', 'pow-front-ready');
@@ -325,8 +403,21 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       check.type = 'button';
       const apply = el('button', 'pow-button', S.title.updateNow);
       apply.type = 'button';
+      // What is on its way: a new version, or the lands a first visit left for later. Never waited for.
+      const progress = el('div', 'pow-title-load');
+      const loadText = el('span');
+      const loadBar = el('progress', 'pow-title-bar');
+      loadBar.max = 100;
+      loadBar.setAttribute('aria-hidden', 'true');
+      put(progress, loadText, loadBar);
       let asked = false;
       const show = (): void => {
+        const d = downloading();
+        progress.hidden = d === null;
+        if (d) {
+          loadText.textContent = fill(S.title.loading[d.what], { n: d.percent });
+          loadBar.value = d.percent;
+        }
         const waiting = updateReady();
         ready.hidden = !waiting;
         check.hidden = waiting || !updateSupported();
@@ -363,7 +454,7 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       show();
       offUpdate = onUpdateChange(show);
       put(ready, news, apply);
-      return { check: put(box, check, msg), ready };
+      return { check: put(box, check, msg), ready, progress };
     };
 
     /**
@@ -405,6 +496,7 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       screen.textContent = '';
       screen.className = 'pow-front pow-making';
       offUpdate?.();
+      offInstall?.();
       stopScene();
       const look: DollSpec = {
         ...randomDoll(deps.rand),

@@ -26,6 +26,7 @@ export class Atlas {
   private frameIndex = new Map<string, number>();
   private animIndex = new Map<string, number>();
   private images: CanvasImageSource[] = [];
+  private groupSlot = new Map<string, number>();
   private imgOf: number[] = [];
   private sx: number[] = [];
   private sy: number[] = [];
@@ -44,16 +45,15 @@ export class Atlas {
 
   /** `images` maps atlas group name to its decoded image. */
   constructor(manifest: Manifest, images: Readonly<Record<string, CanvasImageSource>>) {
-    const groupSlot = new Map<string, number>();
     for (const name of Object.keys(manifest.atlases).sort()) {
       const img = images[name];
       if (!img) throw new Error(`atlas image for group ${name} not provided`);
-      groupSlot.set(name, this.images.length);
+      this.groupSlot.set(name, this.images.length);
       this.images.push(img);
     }
     for (const id of Object.keys(manifest.sprites).sort()) {
       const s = manifest.sprites[id];
-      if (s) this.register(id, s, groupSlot.get(s.group) ?? 0);
+      if (s) this.register(id, s, this.groupSlot.get(s.group) ?? 0);
     }
   }
 
@@ -66,6 +66,13 @@ export class Atlas {
     const slot = this.images.length;
     this.images.push(image);
     this.register(id, entry, slot);
+  }
+
+  /** Puts a group's image in place, for one that arrives after the atlas is made. */
+  setImage(group: string, image: CanvasImageSource): void {
+    const slot = this.groupSlot.get(group);
+    if (slot === undefined) throw new Error(`unknown atlas group ${group}`);
+    this.images[slot] = image;
   }
 
   /** Moves the origin of every frame of a sprite, for a doll whose height changed. */
@@ -179,32 +186,77 @@ export class Atlas {
   }
 }
 
+/** What stands in an image's place until it arrives: one clear pixel, so a draw from it draws nothing. */
+function blank(): CanvasImageSource {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1;
+  return c;
+}
+
+/** An atlas whose images arrive as they are asked for. */
+export interface AtlasLoader {
+  atlas: Atlas;
+  /**
+   * Resolves once the images of these groups are in. A fetch in flight is shared, and a group that is
+   * in already costs nothing. A failed fetch rejects and is forgotten, so the next call tries again.
+   */
+  bring(groups: readonly string[]): Promise<void>;
+}
+
 /**
- * Fetches atlas images and builds an {@link Atlas}. Groups without a url are skipped, so a scene
- * that only needs the core group does not load the UI atlas; asking for one of their frames
- * throws a clear error.
+ * Builds an {@link Atlas} with every frame known and no image in yet (POW-M12-11). A frame drawn
+ * before its image has arrived draws nothing. Groups without a url are skipped, so a scene that only
+ * needs the core group does not load the UI atlas; asking for one of their frames throws a clear
+ * error.
  */
+export function atlasLoader(
+  manifest: Manifest,
+  imageUrls: Readonly<Record<string, string>>,
+  open: (url: string) => Promise<CanvasImageSource> = decodeImage,
+  empty: () => CanvasImageSource = blank,
+): AtlasLoader {
+  const has = (g: string): boolean => imageUrls[g] !== undefined;
+  const loadable: Manifest = {
+    ...manifest,
+    atlases: Object.fromEntries(Object.entries(manifest.atlases).filter(([g]) => has(g))),
+    sprites: Object.fromEntries(Object.entries(manifest.sprites).filter(([, s]) => has(s.group))),
+  };
+  const none = empty();
+  const atlas = new Atlas(
+    loadable,
+    Object.fromEntries(Object.keys(loadable.atlases).map((g) => [g, none])),
+  );
+  const coming = new Map<string, Promise<void>>();
+  const one = (group: string): Promise<void> => {
+    let p = coming.get(group);
+    if (!p) {
+      p = open(imageUrls[group] as string).then((img) => atlas.setImage(group, img));
+      coming.set(group, p);
+      p.catch(() => coming.delete(group));
+    }
+    return p;
+  };
+  return {
+    atlas,
+    bring: async (groups) => {
+      await Promise.all(groups.filter((g) => g in loadable.atlases).map(one));
+    },
+  };
+}
+
+async function decodeImage(url: string): Promise<CanvasImageSource> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return img;
+}
+
+/** An atlas with every image in, for scenes that load once. */
 export async function loadAtlas(
   manifest: Manifest,
   imageUrls: Readonly<Record<string, string>>,
 ): Promise<Atlas> {
-  const images: Record<string, CanvasImageSource> = {};
-  const loadable: Manifest = {
-    ...manifest,
-    atlases: Object.fromEntries(
-      Object.entries(manifest.atlases).filter(([g]) => imageUrls[g] !== undefined),
-    ),
-    sprites: Object.fromEntries(
-      Object.entries(manifest.sprites).filter(([, s]) => imageUrls[s.group] !== undefined),
-    ),
-  };
-  await Promise.all(
-    Object.keys(loadable.atlases).map(async (group) => {
-      const img = new Image();
-      img.src = imageUrls[group] as string;
-      await img.decode();
-      images[group] = img;
-    }),
-  );
-  return new Atlas(loadable, images);
+  const { atlas, bring } = atlasLoader(manifest, imageUrls);
+  await bring(Object.keys(imageUrls));
+  return atlas;
 }

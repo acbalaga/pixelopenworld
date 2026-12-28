@@ -411,5 +411,8 @@ export function undercroftCreatureSprites(): SpriteDef[] {
     LODESTONE,
     WEIGHER,
     SLEEPER,
-  ].map((m) => regionSprite(m, GROUP));
+  ].map((m) =>
+    // Also met in Dawnmeadow, so in an atlas a first visit has (POW-M12-11).
+    regionSprite(m, m.id === 'creature.same_again' ? 'dungeon' : GROUP),
+  );
 }

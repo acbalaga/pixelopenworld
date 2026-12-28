@@ -705,6 +705,25 @@ export const UI_STRINGS = {
     updateNow: 'Update now',
     updateCheck: 'Check for updates',
     updateRestarting: 'Updating.',
+    loading: {
+      update: 'Getting the new version: {n}%. You can play meanwhile.',
+      lands: 'Getting the other lands: {n}%. You can play meanwhile.',
+    },
+    install: {
+      button: 'Install',
+      heading: 'Install the game',
+      why: 'It opens full screen from your home screen, and plays with no connection.',
+      steps: [
+        "Tap the browser's Share button.",
+        'Choose Add to Home Screen, then Add.',
+        'Open the game from your home screen.',
+      ],
+      ownSave:
+        'The installed game keeps its own save and starts with no character. To bring yours: export it here first, then tap Import save file in the installed game.',
+      noSave:
+        'The installed game keeps its own save. Install first, then make your character there.',
+      failed: 'The browser did not open its install window.',
+    },
   },
   retire: {
     button: 'Delete character',
@@ -904,7 +923,7 @@ export const UI_STRINGS = {
     install: {
       installed: 'Installed. It opens full screen and plays with no connection.',
       prompt: 'Install it to play full screen from your home screen, with no connection needed.',
-      ios: 'To install: tap the Share button, then Add to Home Screen. It then plays with no connection.',
+      ios: 'To install: export your save first, then tap the Share button and Add to Home Screen. The installed game keeps its own save, so import yours there. It then plays with no connection.',
       other:
         'To install: open the browser menu and choose Install app or Add to Home screen. Once loaded, the game plays with no connection.',
     },
@@ -917,6 +936,10 @@ export const UI_STRINGS = {
       checkButton: 'Check for updates',
       applyButton: 'Update now',
       saving: 'Saving, then restarting.',
+    },
+    offline: {
+      lands: 'Getting the other lands, to play with no connection: {n}%.',
+      update: 'Getting the new version: {n}%.',
     },
   },
   backup: {

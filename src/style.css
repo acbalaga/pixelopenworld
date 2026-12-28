@@ -1230,8 +1230,52 @@ body {
 .pow-title-row .pow-button {
   min-height: 48px;
 }
+.pow-title-row {
+  flex-wrap: wrap;
+}
 .pow-title-more {
-  min-width: 96px;
+  min-width: 72px;
+}
+.pow-title-load {
+  display: grid;
+  gap: 4px;
+  padding: 6px 10px;
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--pal-3);
+  background: rgba(47, 24, 38, 0.92);
+}
+.pow-title-load[hidden] {
+  display: none;
+}
+.pow-title-bar {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  background: var(--pal-50);
+}
+.pow-title-bar::-webkit-progress-bar {
+  background: var(--pal-50);
+}
+.pow-title-bar::-webkit-progress-value {
+  background: var(--pal-47);
+}
+.pow-title-bar::-moz-progress-bar {
+  background: var(--pal-47);
+}
+.pow-install-line,
+.pow-install-save {
+  margin: 0;
+}
+.pow-install-save {
+  font-weight: 700;
+}
+.pow-install-steps {
+  margin: 0;
+  padding-left: 1.5em;
+  display: grid;
+  gap: 6px;
 }
 /* While the character steps through, the rest of the screen lets go. */
 .pow-entering .pow-title-card,

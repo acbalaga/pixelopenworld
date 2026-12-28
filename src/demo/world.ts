@@ -33,14 +33,6 @@ import { TRAVELER_SHIMMER } from '../content/sprites/travelerShimmer';
 import { identitiesOf } from '../sim/travelers/generate';
 import { visitorSpot } from '../sim/visits';
 import { demoteAll, profileOf, travelerViews } from '../sim/travelers/entities';
-import { MailSheet } from '../ui/dom/mailSheet';
-import { PartySheet } from '../ui/dom/partySheet';
-import { GuildSheet } from '../ui/dom/guildSheet';
-import { PitSheet } from '../ui/dom/pitSheet';
-import { PlotSheet } from '../ui/dom/plotSheet';
-import { HouseSheet } from '../ui/dom/houseSheet';
-import { PieceSheet } from '../ui/dom/pieceSheet';
-import { LorePanel } from '../ui/dom/lorePanel';
 import { FORM_IDS, formFlag } from '../content/forms';
 import { FORM_S } from '../content/strings/forms';
 import { formOf } from '../sim/forms';
@@ -51,9 +43,6 @@ import { scriptEl, scriptSay } from '../ui/dom/script';
 import { marksMet } from '../ui/menu/loreModel';
 import { feetTile } from '../sim/tide';
 import { PLAIN_TABLETS } from '../content/strings/lorePage';
-import { PenSheet } from '../ui/dom/penSheet';
-import { BoatSheet } from '../ui/dom/boatSheet';
-import { RailSheet } from '../ui/dom/railSheet';
 import { RAIL_STRINGS } from '../content/strings/rails';
 import { railFacing, railNet } from '../sim/railRide';
 import { leftCartNear } from '../sim/systems/rails';
@@ -61,9 +50,6 @@ import { BOAT_STRINGS } from '../content/strings/boats';
 import { ANIMAL_NAMES, PEN_STRINGS } from '../content/strings/husbandry';
 import { COOK_STRINGS, FARM_STRINGS } from '../content/strings/farming';
 import { isDish } from '../sim/cooking';
-import { MarketSheet } from '../ui/dom/marketSheet';
-import { QuaySheet } from '../ui/dom/quaySheet';
-import { StallSheet } from '../ui/dom/stallSheet';
 import { MARKET_STRINGS } from '../content/strings/market';
 import { EVENT_STRINGS } from '../content/strings/events';
 import { PLACE_NAMES } from '../content/chat/names';
@@ -74,11 +60,12 @@ import { PIT_HONOR_NAMES, PIT_STRINGS } from '../content/strings/pit';
 import { GUILD_STRINGS } from '../content/strings/guild';
 import { GUILDS } from '../content/travelers/guilds';
 import { PartyFrames } from '../ui/dom/partyFrames';
-import { TravelerCard } from '../ui/dom/travelerCard';
 import { BUTTON_ICONS } from '../content/ui/buttonIcons';
 import { SIGN_STRINGS } from '../content/strings/signs';
 import { LATE } from '../content/strings/late';
 import { loadLateText } from '../platform/lateText';
+import { LateCode } from '../platform/lateCode';
+import { ART_FIRST, ART_LATER, artFor } from '../render/artGroups';
 import { BELL_ORDER } from '../content/world/dungeons/west';
 import { TECHNIQUES } from '../content/combat/techniques';
 import { BUILD_LABEL } from '../shared/version';
@@ -91,6 +78,7 @@ import { startBrowserLoop } from '../platform/loop';
 import {
   PERSIST_AFTER_SECONDS,
   captureInstallPrompt,
+  fillOffline,
   persistenceAsked,
   registerServiceWorker,
   requestPersistence,
@@ -149,7 +137,7 @@ import {
   persistSettings,
   restoreSettings,
 } from '../platform/settingsStorage';
-import { loadAtlas, type Manifest } from '../render/atlas';
+import { atlasLoader, type Manifest } from '../render/atlas';
 import { loadBakedManifest } from '../render/bakedManifest';
 import { Camera } from '../render/camera';
 import { Notices } from '../ui/dom/notices';
@@ -170,7 +158,6 @@ import { PATH_STRINGS } from '../content/strings/paths';
 import { chooseTextRenderer } from '../ui/text/rule';
 import { fill } from '../content/strings/skills';
 import { pinnedLine, requestNotice } from '../sim/requestLog';
-import { TalkSheet } from '../ui/dom/talk';
 import type { TradePrefs } from '../ui/dom/shopPanel';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
@@ -181,7 +168,6 @@ import { lanesFor, minimapRect } from '../ui/messages/layout';
 import { MessageRouter } from '../ui/messages/router';
 import { MessageView } from '../ui/messages/view';
 import { confirmRetire } from '../ui/dom/retire';
-import { BoardSheet } from '../ui/dom/board';
 import { runFrontEnd, type FrontEndResult } from '../ui/dom/frontEnd';
 import { atlasArt } from '../ui/dom/sceneArt';
 import { lastPlace } from '../ui/menu/lastPlace';
@@ -231,7 +217,6 @@ import { drawCanvasButton, type ButtonKit } from '../ui/hud/canvasButton';
 import { drawFoeBars, drawLockFrame } from '../ui/hud/combatHud';
 import { instantButtons } from '../ui/hud/instantButtons';
 import { Hud, POOLS_HEIGHT, STATUS_HEIGHT } from '../ui/hud/hud';
-import { MenuSheet } from '../ui/dom/menu';
 import { Minimap } from '../ui/dom/minimap';
 import { singularBanner } from '../ui/menu/singularModel';
 import { MAP_STRINGS } from '../content/strings/map';
@@ -433,10 +418,14 @@ function state0Avatar(st: SimState): { handle: string } | null {
   return id === null ? null : (st.entities.comps.avatar[id] ?? null);
 }
 
+/** How long the start waits for the sheets' code, for art before it says so, and between tries. ms. */
+const LATE_SHEETS_MS = 4_000;
+const ART_CARD_MS = 400;
+const ART_RETRY_MS = 3_000;
+
 export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const params = new URLSearchParams(location.search);
   // Installable and offline (M2-05). The note says a new build took over since the last launch.
-  registerServiceWorker();
   captureInstallPrompt();
   const updated = takeUpdateNote(BUILD_ID);
   const auto = params.get('auto') === '1';
@@ -459,9 +448,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       fonts: typeof FONTS;
       tiles: Record<string, { sprite: string; frame: string; offset?: [number, number] }>;
     }
-  >().then(async (m) => ({
-    m,
-    atlas: await loadAtlas(m, {
+  >().then(async (m) => {
+    // Only the art the title and every land share (POW-M12-11). What else the start needs is known
+    // once the save is read, and the rest comes in behind.
+    const { atlas, bring } = atlasLoader(m, {
       core: coreUrl,
       ui: uiUrl,
       'region-2': region2Url,
@@ -473,8 +463,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       'region-8': region8Url,
       'region-9': region9Url,
       dungeon: dungeonUrl,
-    }),
-  }));
+    });
+    await bring(ART_FIRST);
+    return { m, atlas, bring };
+  });
   // Region content loads with its region (POW-M8-00): the packs for this region, for the crowd's
   // home (Dawnmeadow) and for any region whose creatures visit it (`packsFor`) are fetched now,
   // beside the art and the saves, and registered before anything reads them. Offline they come from
@@ -490,6 +482,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   artP.catch(() => undefined);
   regionP.catch(() => undefined);
   packsP.catch(() => undefined);
+  // The worker's own downloads wait until the page has what the title needs, on a first visit.
+  registerServiceWorker(Promise.allSettled([artP, packsP]));
+  // The Menu and the sheets come in behind the title (POW-M12-11).
+  const sheets = new LateCode(() => import('../ui/dom/lateSheets'));
   if (savesWanted) {
     // A browser that cannot keep a safe save says so. It never stores one in the clear.
     const support = await checkSaveSupport();
@@ -582,8 +578,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // A save that a dev start crossed into another region just now has been somewhere too.
   if (restored?.visited !== undefined) await everyRegion();
   reportBoot('saves');
-  const { m, atlas } = await artP;
+  const { m, atlas, bring } = await artP;
   reportBoot('art');
+  void sheets.load();
+  // A game that has only ever been at home needs only the home's art to start; anyone who has been
+  // further may carry anything from anywhere (the rule their content follows, `needsEveryRegion`).
+  // Asked for now, so it is nearly always in by the time the title is left.
+  const neededArt = (): readonly string[] => artFor(regionId, restored?.visited !== undefined);
+  const artComing = bring(neededArt()).catch(() => undefined);
   // The world streams in around the avatar (M4-03). `?region=` picks another baked region, for
   // tools and tests (dev regions are served by the dev server and the preview only).
   const { loader, regionManifest } = (await regionP) as {
@@ -594,8 +596,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // The world loads after the title, so a first launch starts the region download now, while the
   // player is at the title screen. Without it a first start that goes offline before login has no
   // chunks. Later launches find the region cached and this returns at once.
-  void loader.status(regionManifest).then((st) => {
-    if (!st.complete) void loader.prefetch(regionManifest).catch(() => {});
+  const homeIn = loader
+    .status(regionManifest)
+    .then((st) => (st.complete ? undefined : loader.prefetch(regionManifest)))
+    .catch(() => undefined);
+  // Then the other lands, for play with no connection: the worker keeps them a file at a time, and
+  // the page takes their art from there. Nothing here is waited for.
+  void Promise.all([artComing, homeIn]).then(async () => {
+    await fillOffline();
+    for (const g of ART_LATER) await bring([g]).catch(() => undefined);
   });
   const world = new TileWorld();
   // No chunk is put in the world before its region's pack is registered (POW-M8-00). There are no
@@ -768,6 +777,33 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     reportBoot('title');
     await showRecover(root, loaded.report, loaded.plain.createdAt);
   }
+  // A save brought in at the title may stand in another land than this page started in: the page starts
+  // again there, straight into the world, as after a crossing (POW-M12-11).
+  if (!entry && restored && !regionParam && placeOf(restored) !== regionId) {
+    setRegionHint(placeOf(restored));
+    markCrossing(placeOf(restored));
+    location.reload();
+    return;
+  }
+  // The start's art, on a line so slow that the title did not cover it: a card says where to, and it
+  // is asked for until it comes. Nothing is drawn, and nothing runs, without it.
+  await sheets.within(LATE_SHEETS_MS);
+  for (let card = false; ;) {
+    const got = await Promise.race([
+      bring(neededArt()).then(
+        () => 'in' as const,
+        () => new Promise<'failed'>((r) => setTimeout(() => r('failed'), ART_RETRY_MS)),
+      ),
+      ...(card ? [] : [new Promise<'slow'>((r) => setTimeout(() => r('slow'), ART_CARD_MS))]),
+    ]);
+    if (got === 'in') break;
+    if (!card) {
+      card = true;
+      reportBoot('title');
+      showTravelCard(root, indexed('region', regionId)?.name ?? regionId);
+    }
+  }
+  root.querySelector('.pow-travel')?.remove();
   // The boot sync has had the whole title screen to finish. Offline or blocked, it just says no.
   await bootSync;
   const timeMemory = restored && loaded ? loaded.plain.time : null;
@@ -1876,152 +1912,159 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(atlas.image(h), atlas.srcX(h) + 4, atlas.srcY(h) + 3, 16, 16, 0, 0, 16, 16);
   };
-  const menu = new MenuSheet(root, {
-    lastAwayMs: () => lastAwayMs,
-    region: regionId,
-    openTraveler: (slot) => travelerCard.open(profileOf(state, slot), state),
-    map: {
-      ctx: mapCtx,
-      image: mapImage,
-      travel: (stone, region) => {
-        // A stone in another region: the trip is a crossing, which saves and starts the world there.
-        if (region && region !== regionId) {
-          if (acrossBlock(state, who, region, stone) !== null) return;
-          menu.close();
-          pendingCommands.push({ type: 'travel', stone, region });
-          return;
-        }
-        const def = regionManifest.waystones?.find((w) => w.id === stone);
-        const block = travelBlock(state, who, stone);
-        if (!def || (block !== null && block !== 'loading')) return;
-        menu.close();
-        // Load the ground around the stone first, so the avatar lands on it and nothing hitches.
-        fadeAt = performance.now();
-        void streamer
-          .preload(Math.floor(def.x / CHUNK_TILES), Math.floor(def.y / CHUNK_TILES))
-          .then(() => pendingCommands.push({ type: 'travel', stone }))
-          .catch(() => notices.toast(MAP_STRINGS.blocked.loading));
-      },
-      fill: async (chunks) => {
-        for (const c of chunks) {
-          const f = regionManifest.files.find((x) => x.cx === c.cx && x.cy === c.cy);
-          if (f) mapImage.setChunk(await loader.load(regionId, f));
-        }
-      },
-    },
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    settings,
-    drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
-    drawCreature: (canvas, spriteId) => {
-      try {
-        const h = atlas.animFrame(animOf(spriteId, 'idle', 4), 0);
-        canvas.width = atlas.width(h);
-        canvas.height = atlas.height(h);
-        blit(canvas, h);
-      } catch {
-        canvas.width = 1;
-        canvas.height = 1;
-      }
-    },
-    drawPortrait: (canvas, npcId) => {
-      // Someone from a region whose art is not loaded has no picture here.
-      try {
-        drawPortrait(canvas, npcId);
-      } catch {
-        canvas.hidden = true;
-      }
-    },
-    drawAvatar: (canvas) => blit(canvas, atlas.animFrame(animOf('char.player', 'idle', 4), 0)),
-    // Log Out saves, then returns to the title screen (a fresh page start shows it).
-    trust: () => saves?.currentTrust() ?? intact(),
-    beforeUpdate: async () => {
-      if (!saves) return;
-      saver.request('manual');
-      await saver.idle();
-    },
-    backup: {
-      exportCurrent: () => exportFile(),
-      planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow(), contentFor),
-      hasSave: () => saves !== null,
-      applyImport: async (plan) => {
-        if (!saves) throw new Error('saving is off');
-        await saves.importSave(plan.plain);
-      },
-      // The game in memory is the old one. Reloading starts from the imported save.
-      onImported: () => location.reload(),
-      onExported: () => markExported(),
-    },
-    onDeleteCharacter: () => {
-      if (!saves) return;
-      void confirmRetire(root, {
-        handle: state0Avatar(state)?.handle ?? 'save',
-        playSeconds: state.tick / 30,
-        exportCurrent: () => exportFile(),
-        onExported: () => markExported(),
-      }).then(async (yes) => {
-        if (!yes) return;
-        try {
-          // Let a save in flight finish, then stop all saving so the old game is not written back.
-          await saver.idle();
-          retired = true;
-          await saves.retire();
-          location.reload();
-        } catch {
-          retired = false;
-          notices.toast(UI_STRINGS.retire.failed);
-        }
-      });
-    },
-    onLogOut: () => {
-      void (async () => {
-        if (saves) {
+  const menu = sheets.make(
+    (l) =>
+      new l.MenuSheet(root, {
+        lastAwayMs: () => lastAwayMs,
+        region: regionId,
+        openTraveler: (slot) => travelerCard.do((l) => l.open(profileOf(state, slot), state)),
+        map: {
+          ctx: mapCtx,
+          image: mapImage,
+          travel: (stone, region) => {
+            // A stone in another region: the trip is a crossing, which saves and starts the world there.
+            if (region && region !== regionId) {
+              if (acrossBlock(state, who, region, stone) !== null) return;
+              menu.now?.close();
+              pendingCommands.push({ type: 'travel', stone, region });
+              return;
+            }
+            const def = regionManifest.waystones?.find((w) => w.id === stone);
+            const block = travelBlock(state, who, stone);
+            if (!def || (block !== null && block !== 'loading')) return;
+            menu.now?.close();
+            // Load the ground around the stone first, so the avatar lands on it and nothing hitches.
+            fadeAt = performance.now();
+            void streamer
+              .preload(Math.floor(def.x / CHUNK_TILES), Math.floor(def.y / CHUNK_TILES))
+              .then(() => pendingCommands.push({ type: 'travel', stone }))
+              .catch(() => notices.toast(MAP_STRINGS.blocked.loading));
+          },
+          fill: async (chunks) => {
+            for (const c of chunks) {
+              const f = regionManifest.files.find((x) => x.cx === c.cx && x.cy === c.cy);
+              if (f) mapImage.setChunk(await loader.load(regionId, f));
+            }
+          },
+        },
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        settings,
+        drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
+        drawCreature: (canvas, spriteId) => {
+          try {
+            const h = atlas.animFrame(animOf(spriteId, 'idle', 4), 0);
+            canvas.width = atlas.width(h);
+            canvas.height = atlas.height(h);
+            blit(canvas, h);
+          } catch {
+            canvas.width = 1;
+            canvas.height = 1;
+          }
+        },
+        drawPortrait: (canvas, npcId) => {
+          // Someone from a region whose art is not loaded has no picture here.
+          try {
+            drawPortrait(canvas, npcId);
+          } catch {
+            canvas.hidden = true;
+          }
+        },
+        drawAvatar: (canvas) => blit(canvas, atlas.animFrame(animOf('char.player', 'idle', 4), 0)),
+        // Log Out saves, then returns to the title screen (a fresh page start shows it).
+        trust: () => saves?.currentTrust() ?? intact(),
+        beforeUpdate: async () => {
+          if (!saves) return;
           saver.request('manual');
           await saver.idle();
-        }
-        location.reload();
-      })();
-    },
-    onOpenChange: (open) => {
-      menuOpen = open;
-      if (open) {
-        // One sheet at a time (G4 playtest): the Menu sits over a station, shop or board panel
-        // that is still open, so the Menu would seem not to open. The panel closes instead.
-        if (talk.isOpen) talk.close();
-        if (board.isOpen) board.close();
-        input.sampler.releaseAll();
-        pendingCommands.push({ type: 'hint', id: 'hint.menu' });
-      }
-    },
-  });
+        },
+        backup: {
+          exportCurrent: () => exportFile(),
+          planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow(), contentFor),
+          hasSave: () => saves !== null,
+          applyImport: async (plan) => {
+            if (!saves) throw new Error('saving is off');
+            await saves.importSave(plan.plain);
+          },
+          // The game in memory is the old one. Reloading starts from the imported save.
+          onImported: () => location.reload(),
+          onExported: () => markExported(),
+        },
+        onDeleteCharacter: () => {
+          if (!saves) return;
+          void confirmRetire(root, {
+            handle: state0Avatar(state)?.handle ?? 'save',
+            playSeconds: state.tick / 30,
+            exportCurrent: () => exportFile(),
+            onExported: () => markExported(),
+          }).then(async (yes) => {
+            if (!yes) return;
+            try {
+              // Let a save in flight finish, then stop all saving so the old game is not written back.
+              await saver.idle();
+              retired = true;
+              await saves.retire();
+              location.reload();
+            } catch {
+              retired = false;
+              notices.toast(UI_STRINGS.retire.failed);
+            }
+          });
+        },
+        onLogOut: () => {
+          void (async () => {
+            if (saves) {
+              saver.request('manual');
+              await saver.idle();
+            }
+            location.reload();
+          })();
+        },
+        onOpenChange: (open) => {
+          menuOpen = open;
+          if (open) {
+            // One sheet at a time (G4 playtest): the Menu sits over a station, shop or board panel
+            // that is still open, so the Menu would seem not to open. The panel closes instead.
+            if (talk.now?.isOpen) talk.now?.close();
+            if (board.now?.isOpen) board.now?.close();
+            input.sampler.releaseAll();
+            pendingCommands.push({ type: 'hint', id: 'hint.menu' });
+          }
+        },
+      }),
+  );
   const FACING = { up: 0, right: 2, down: 4, left: 6 } as const;
   // A Traveler's profile card (M5-04), opened with the context button on a promoted Traveler.
   let cardOpen = false;
-  const travelerCard = new TravelerCard(root, {
-    drawDoll: (canvas, slot) => {
-      const look = identitiesOf(state.seed)[slot]?.look;
-      if (!look) return;
-      const h = atlas.animFrame(animOf(travelerDoll(slot, look), 'idle', 4), 0);
-      blit(canvas, h);
-    },
-    onOpenChange: (open) => {
-      cardOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-    onFriend: (slot, op) => pendingCommands.push({ type: 'friend', slot, op }),
-    onTalk: (slot) => messageView.talkTo(slot, identitiesOf(state.seed)[slot]?.handle ?? 'someone'),
-    canTalk: (slot) => hailable(state, Infinity).includes(slot),
-    onPoke: (slot) => pendingCommands.push({ type: 'poke', slot }),
-    onDuel: (slot) => pendingCommands.push({ type: 'duel', slot }),
-    onGuildAsk: (slot) => pendingCommands.push({ type: 'guildAsk', slot }),
-    onShareFood: (slot) => pendingCommands.push({ type: 'shareFood', slot }),
-    hasDish: () =>
-      state.entities.comps.inventory[who]?.slots.some((s) => !!s && isDish(s.item)) ?? false,
-    myGuild: () => state.guild.id,
-  });
+  const travelerCard = sheets.make(
+    (l) =>
+      new l.TravelerCard(root, {
+        drawDoll: (canvas, slot) => {
+          const look = identitiesOf(state.seed)[slot]?.look;
+          if (!look) return;
+          const h = atlas.animFrame(animOf(travelerDoll(slot, look), 'idle', 4), 0);
+          blit(canvas, h);
+        },
+        onOpenChange: (open) => {
+          cardOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+        onFriend: (slot, op) => pendingCommands.push({ type: 'friend', slot, op }),
+        onTalk: (slot) =>
+          messageView.talkTo(slot, identitiesOf(state.seed)[slot]?.handle ?? 'someone'),
+        canTalk: (slot) => hailable(state, Infinity).includes(slot),
+        onPoke: (slot) => pendingCommands.push({ type: 'poke', slot }),
+        onDuel: (slot) => pendingCommands.push({ type: 'duel', slot }),
+        onGuildAsk: (slot) => pendingCommands.push({ type: 'guildAsk', slot }),
+        onShareFood: (slot) => pendingCommands.push({ type: 'shareFood', slot }),
+        hasDish: () =>
+          state.entities.comps.inventory[who]?.slots.some((s) => !!s && isDish(s.item)) ?? false,
+        myGuild: () => state.guild.id,
+      }),
+  );
   messageView.onChip = (slot, chip) => pendingCommands.push({ type: 'chip', slot, chip });
   messageView.onHail = (slot) => pendingCommands.push({ type: 'hail', slot });
-  messageView.onProfile = (slot) => travelerCard.open(profileOf(state, slot), state);
+  messageView.onProfile = (slot) => travelerCard.do((l) => l.open(profileOf(state, slot), state));
   messageView.nearby = () =>
     hailable(state).map((slot) => ({
       slot,
@@ -2030,14 +2073,17 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   // The mailbox in the inn yard and the post stand in the square (M5-12).
   // The party finder in the square, and the party frames under the bars (M5-07).
   let partyOpen = false;
-  const partySheet = new PartySheet(root, {
-    read: () => ({ state }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      partyOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const partySheet = sheets.make(
+    (l) =>
+      new l.PartySheet(root, {
+        read: () => ({ state }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          partyOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   const partyFrames = new PartyFrames(root);
   // The market terminal (M5-10).
   let marketOpen = false;
@@ -2054,171 +2100,218 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       });
     },
   };
-  const marketSheet = new MarketSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    drawIcon,
-    prefs: tradePrefs,
-    onOpenChange: (open) => {
-      marketOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const marketSheet = sheets.make(
+    (l) =>
+      new l.MarketSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        drawIcon,
+        prefs: tradePrefs,
+        onOpenChange: (open) => {
+          marketOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // A quay stall at Port Brine (POW-M8-06 C2e).
   let quayOpen = false;
-  const quaySheet = new QuaySheet(root, {
-    read: () => ({ state, who }),
-    drawIcon,
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      quayOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const quaySheet = sheets.make(
+    (l) =>
+      new l.QuaySheet(root, {
+        read: () => ({ state, who }),
+        drawIcon,
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          quayOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // A market stall or the counter at home (M6-11).
   let stallOpen = false;
-  const stallSheet = new StallSheet(root, {
-    read: () => ({ state, who }),
-    drawIcon,
-    prefs: tradePrefs,
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      stallOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const stallSheet = sheets.make(
+    (l) =>
+      new l.StallSheet(root, {
+        read: () => ({ state, who }),
+        drawIcon,
+        prefs: tradePrefs,
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          stallOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // The Pit's "Next" board (M5-30).
   let pitOpen = false;
-  const pitSheet = new PitSheet(root, {
-    read: () => ({ state }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      pitOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const pitSheet = sheets.make(
+    (l) =>
+      new l.PitSheet(root, {
+        read: () => ({ state }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          pitOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // A plot of the reeve's field (M6-02).
   let plotOpen = false;
-  const plotSheet = new PlotSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      plotOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const plotSheet = sheets.make(
+    (l) =>
+      new l.PlotSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          plotOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // The offer on the door of a house plot (M6-13).
   let houseOpen = false;
-  const houseSheet = new HouseSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      houseOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const houseSheet = sheets.make(
+    (l) =>
+      new l.HouseSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          houseOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // A trophy stand, a fish tank or a bookshelf (M6-13).
   let pieceOpen = false;
-  const pieceSheet = new PieceSheet(root, {
-    read: () => ({ state, who }),
-    onOpenChange: (open) => {
-      pieceOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-    readPiece: (id) => lorePanel.open(id),
-  });
+  const pieceSheet = sheets.make(
+    (l) =>
+      new l.PieceSheet(root, {
+        read: () => ({ state, who }),
+        onOpenChange: (open) => {
+          pieceOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+        readPiece: (id) => lorePanel.do((l) => l.open(id)),
+      }),
+  );
   // Old writing, read where it stands or from a shelf at home (POW-M10-02).
-  const lorePanel = new LorePanel(root, {
-    read: () => ({ state, who, player: state.entities.comps.avatar[who]?.handle ?? '' }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      pieceOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const lorePanel = sheets.make(
+    (l) =>
+      new l.LorePanel(root, {
+        read: () => ({ state, who, player: state.entities.comps.avatar[who]?.handle ?? '' }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          pieceOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // A pen at the reeve's field (M6-03).
   let penOpen = false;
-  const penSheet = new PenSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      penOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const penSheet = sheets.make(
+    (l) =>
+      new l.PenSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          penOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // Boats (POW-M8-05 part B): the dry dock, a dock and the deck.
   let boatOpen = false;
-  const boatSheet = new BoatSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      boatOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const boatSheet = sheets.make(
+    (l) =>
+      new l.BoatSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          boatOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // The rails (POW-M8-07 part D): a station's board.
   let railOpen = false;
-  const railSheet = new RailSheet(root, {
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      railOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
+  const railSheet = sheets.make(
+    (l) =>
+      new l.RailSheet(root, {
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          railOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
   // A guild hall post (M5-08): goals, stash and leave for members, how to join for the rest.
   let guildOpen = false;
-  const guildSheet = new GuildSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      guildOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
-  let mailOpen = false;
-  const mailSheet = new MailSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      mailOpen = open;
-      if (open) input.sampler.releaseAll();
-    },
-  });
-  const talk = new TalkSheet(root, {
-    read: () => ({ state, who }),
-    send: (c) => pendingCommands.push(c),
-    prefs: tradePrefs,
-    drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
-    drawPortrait,
-    onOpenChange: (open) => {
-      talkOpen = open;
-      if (!open) giverMarkDirty = true;
-      audio.setDucked(open);
-      if (open && menu.isOpen) menu.close();
-      if (open) input.sampler.releaseAll();
-    },
-  });
-  const board = new BoardSheet(root, {
-    read: () => ({ state, who }),
-    mapPercent: () =>
-      mapPercentOf(state, {
-        region: regionId,
-        regionName: regionId,
-        chunks: regionManifest.chunks,
-        landmarks: [],
-        waystones: [],
-        ...(regionManifest.reachableBlocks ? { reachable: regionManifest.reachableBlocks } : {}),
+  const guildSheet = sheets.make(
+    (l) =>
+      new l.GuildSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          guildOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
       }),
-    send: (c) => pendingCommands.push(c),
-    onOpenChange: (open) => {
-      talkOpen = open;
-      if (open && menu.isOpen) menu.close();
-      if (open) input.sampler.releaseAll();
-    },
-  });
-  const pinned = new PinnedLine(root, (id) => menu.openRequest(id));
+  );
+  let mailOpen = false;
+  const mailSheet = sheets.make(
+    (l) =>
+      new l.MailSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          mailOpen = open;
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
+  const talk = sheets.make(
+    (l) =>
+      new l.TalkSheet(root, {
+        read: () => ({ state, who }),
+        send: (c) => pendingCommands.push(c),
+        prefs: tradePrefs,
+        drawIcon: (canvas, id) => blit(canvas, atlas.frame(id, 'base')),
+        drawPortrait,
+        onOpenChange: (open) => {
+          talkOpen = open;
+          if (!open) giverMarkDirty = true;
+          audio.setDucked(open);
+          if (open && menu.now?.isOpen) menu.now?.close();
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
+  const board = sheets.make(
+    (l) =>
+      new l.BoardSheet(root, {
+        read: () => ({ state, who }),
+        mapPercent: () =>
+          mapPercentOf(state, {
+            region: regionId,
+            regionName: regionId,
+            chunks: regionManifest.chunks,
+            landmarks: [],
+            waystones: [],
+            ...(regionManifest.reachableBlocks
+              ? { reachable: regionManifest.reachableBlocks }
+              : {}),
+          }),
+        send: (c) => pendingCommands.push(c),
+        onOpenChange: (open) => {
+          talkOpen = open;
+          if (open && menu.now?.isOpen) menu.now?.close();
+          if (open) input.sampler.releaseAll();
+        },
+      }),
+  );
+  const pinned = new PinnedLine(root, (id) => menu.do((l) => l.openRequest(id)));
   // The minimap (M4-06): a tap opens the Map tab. It sits beside the loadout swap button.
-  const minimap = new Minimap(root, mapImage, () => menu.open('map'));
+  const minimap = new Minimap(root, mapImage, () => menu.do((l) => l.open('map')));
   let mmRevealedAt = 0;
   let mmRevealed = 0;
   let mmMarks: ReturnType<typeof requestMarks> = [];
@@ -2226,9 +2319,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   attachSwipe({
     height: () => canvas.getBoundingClientRect().height,
     bottomInset: () => readSafeInsets(probe).bottom,
-    onEdgeUp: () => menu.open(),
-    onDown: () => menu.close(),
-    downZone: (t) => menu.isOpen && menu.isGrip(t),
+    onEdgeUp: () => menu.do((l) => l.open()),
+    onDown: () => menu.now?.close(),
+    downZone: (t) => menu.now !== null && menu.now.isOpen && menu.now.isGrip(t),
   });
   const hud = new Hud();
 
@@ -2275,6 +2368,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     // own pack at once (its rooms, its people), and the save written next carries goods and
     // requests from wherever the player has been, as a start with `visited` loads them all.
     const missing = await packs.loadAll(PACK_REGIONS);
+    // Its art too: the next page starts with it, and could not start without (POW-M12-11).
+    if (missing.length === 0) await bring(ART_LATER).catch(() => missing.push('art'));
     if (missing.length > 0) {
       // Not loaded (no network and nothing cached): the player stays where they are.
       console.error(`region content did not load: ${missing.join(', ')}`);
@@ -2943,8 +3038,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             pendingCommands.push({ type: 'reel', on: false });
           }
           mapper.syncGuard(state.entities.comps.fighter[who]?.guard === true);
-          if (rec.menu) menu.toggle();
-          if (rec.bag) menu.toggle('bag');
+          if (rec.menu) menu.do((l) => l.toggle());
+          if (rec.bag) menu.do((l) => l.toggle('bag'));
           // The quick slot (G4 playtest): a tap uses its item, a long press steps it on.
           if (rec.quickNext) {
             const inv = state.entities.comps.inventory[who];
@@ -3047,8 +3142,9 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               if (under) frostLine(under);
               if (e.type === 'under' && (e.step === 'north' || e.step === 'coat') && e.who === who)
                 frostLine(PIECE_LINES[e.step]);
-              if (e.type === 'travelerInspect') travelerCard.open(profileOf(state, e.slot), state);
-              else if (e.type === 'mailOpened') mailSheet.open();
+              if (e.type === 'travelerInspect')
+                travelerCard.do((l) => l.open(profileOf(state, e.slot), state));
+              else if (e.type === 'mailOpened') mailSheet.do((l) => l.open());
               else if (e.type === 'sleepStarted' && e.who === who) openSleepCard();
               else if (e.type === 'woke' && e.who === who) {
                 closeSleepCard();
@@ -3067,13 +3163,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               ) {
                 const t = patrolNotice(state, e);
                 if (t) notices.toast(t, 'patrol');
-              } else if (e.type === 'partyBoardOpened') partySheet.open();
-              else if (e.type === 'guildHallOpened') guildSheet.open(e.hall);
-              else if (e.type === 'pitBoardOpened') pitSheet.open();
+              } else if (e.type === 'partyBoardOpened') partySheet.do((l) => l.open());
+              else if (e.type === 'guildHallOpened') guildSheet.do((l) => l.open(e.hall));
+              else if (e.type === 'pitBoardOpened') pitSheet.do((l) => l.open());
               // Farming (M6-02): the plot sheet, and a word when something cannot be done.
-              else if (e.type === 'plotOpened') plotSheet.open(e.plot);
+              else if (e.type === 'plotOpened') plotSheet.do((l) => l.open(e.plot));
               // Housing (M6-13): the offer on a house door, and a word when a sale is refused.
-              else if (e.type === 'houseOffered' && e.id === who) houseSheet.open(e.plot);
+              else if (e.type === 'houseOffered' && e.id === who)
+                houseSheet.do((l) => l.open(e.plot));
               else if (e.type === 'houseDenied' && e.id === who)
                 notices.toast(FURNITURE_STRINGS.house.denied[e.reason] ?? '', 'house.denied');
               else if (e.type === 'innPaid' && e.id === who)
@@ -3099,7 +3196,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   `${identitiesOf(state.seed)[e.slot]?.handle ?? ''}: ${text}`,
                   `visit.says.${e.t}`,
                 );
-              } else if (e.type === 'pieceOpened' && e.who === who) pieceSheet.open(e.piece);
+              } else if (e.type === 'pieceOpened' && e.who === who)
+                pieceSheet.do((l) => l.open(e.piece));
               else if (e.type === 'potGrowing' && e.who === who)
                 notices.toast(FURNITURE_STRINGS.piece.potGrowing, 'pot.growing');
               else if (e.type === 'potHarvested' && e.who === who)
@@ -3116,12 +3214,13 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 if (t) notices.toast(t);
               } else if (e.type === 'canFilled') notices.toast(FARM_STRINGS.filled);
               // Husbandry (M6-03): the pen sheet, an animal's card, and a word for each thing done.
-              else if (e.type === 'penOpened') penSheet.open(e.pen);
+              else if (e.type === 'penOpened') penSheet.do((l) => l.open(e.pen));
               else if (e.type === 'penRefused') {
                 const t = PEN_STRINGS.refused[e.why];
                 if (t) notices.toast(t);
-              } else if (e.type === 'tended' && e.op === 'pet') penSheet.open(e.pen, e.slot);
-              else if (e.type === 'animalNamed') penSheet.open(e.pen);
+              } else if (e.type === 'tended' && e.op === 'pet')
+                penSheet.do((l) => l.open(e.pen, e.slot));
+              else if (e.type === 'animalNamed') penSheet.do((l) => l.open(e.pen));
               else if (e.type === 'goodsCollected')
                 notices.toast(PEN_STRINGS.collected.replace('{n}', String(e.qty)));
               else if (e.type === 'animalBought') {
@@ -3148,11 +3247,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                   FARM_STRINGS.learned.replace('{crop}', CROP_NAMES[e.crop]?.crop ?? e.crop),
                 );
               else if (e.type === 'giantGrew') notices.toast(FARM_STRINGS.giantGrew);
-              else if (e.type === 'marketOpened') marketSheet.open();
-              else if (e.type === 'quayOpened') quaySheet.open(e.stall);
-              else if (e.type === 'stallOpened') stallSheet.open(e.stall);
-              else if (e.type === 'stallDenied') stallSheet.deny(e.reason);
-              else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.refresh();
+              else if (e.type === 'marketOpened') marketSheet.do((l) => l.open());
+              else if (e.type === 'quayOpened') quaySheet.do((l) => l.open(e.stall));
+              else if (e.type === 'stallOpened') stallSheet.do((l) => l.open(e.stall));
+              else if (e.type === 'stallDenied') stallSheet.do((l) => l.deny(e.reason));
+              else if (e.type === 'shopDone' || e.type === 'shopSold') stallSheet.now?.refresh();
               // The tide (POW-M8-04 part C): the bells and the washed-up line go to System.
               else if (e.type === 'tideBell')
                 router.post({
@@ -3335,7 +3434,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                 mireLine(MIRE_STRINGS.given.replace('{item}', itemName(e.fish)));
               else if (e.type === 'bossDrank') mireLine(MIRE_STRINGS.drank);
               // Boats (POW-M8-05 part B): the sheet, and a System line for each thing that happens.
-              else if (e.type === 'boatSheet' && e.who === who) boatSheet.open(e.mode);
+              else if (e.type === 'boatSheet' && e.who === who) boatSheet.do((l) => l.open(e.mode));
               else if (e.type === 'gatherRefused' && e.id === who)
                 router.post({
                   lane: 'chat',
@@ -3348,21 +3447,21 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               else if (e.type === 'boatRefused' && e.who === who) {
                 const t = BOAT_STRINGS.refused[e.reason];
                 if (t) router.post({ lane: 'chat', channel: 'system', text: t });
-              } else if (e.type === 'boatHold' && e.who === who) boatSheet.open();
+              } else if (e.type === 'boatHold' && e.who === who) boatSheet.do((l) => l.open());
               else if (e.type === 'boatBuilt' && e.who === who) {
                 router.post({
                   lane: 'chat',
                   channel: 'system',
                   text: BOAT_STRINGS.built.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
                 });
-                boatSheet.open();
+                boatSheet.do((l) => l.open());
               } else if (e.type === 'boatRepaired' && e.who === who) {
                 router.post({
                   lane: 'chat',
                   channel: 'system',
                   text: BOAT_STRINGS.repaired.replace('{boat}', BOAT_STRINGS.tiers[e.tier].name),
                 });
-                boatSheet.open();
+                boatSheet.do((l) => l.open());
               } else if (e.type === 'boatBoarded' && e.who === who)
                 router.post({
                   lane: 'chat',
@@ -3458,12 +3557,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                     name,
                   ),
                 );
-                if (guildSheet.isOpen) guildSheet.refresh();
+                if (guildSheet.now?.isOpen) guildSheet.now?.refresh();
               } else if (e.type === 'guildGoalDone')
                 notices.toast(GUILD_STRINGS.goalDone.replace('{coin}', String(e.coin)));
               else if (e.type === 'partyLootRoll') partyFrames.showRoll(state, e, now);
-              else if (partySheet.isOpen && (e.type === 'partyJoined' || e.type === 'partyLeft'))
-                partySheet.refresh();
+              else if (
+                partySheet.now?.isOpen &&
+                (e.type === 'partyJoined' || e.type === 'partyLeft')
+              )
+                partySheet.now?.refresh();
               else if (e.type === 'mailArrived') notices.toast(MAIL_STRINGS.arrived);
               else if (e.type === 'duelStarted') notices.toast(FRIEND_STRINGS.duel.begins);
               else if (e.type === 'duelEnded')
@@ -3643,7 +3745,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
             else if (e.type === 'liftHere') notices.toast(MINE_STRINGS.liftHere);
             else if (e.type === 'railSheet' && e.who === who) {
               const net = railNet(state);
-              if (net) railSheet.open(net, e.station);
+              if (net) railSheet.do((l) => l.open(net, e.station));
             } else if ((e.type === 'railStarted' || e.type === 'railArrived') && e.who === who)
               notices.toast(
                 fill(e.type === 'railStarted' ? RAIL_STRINGS.riding : RAIL_STRINGS.arrived, {
@@ -3733,7 +3835,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               notices.toast(W_STR.waystone);
               // A second stone makes travel possible, so the Map opens on it (M4-07).
               if ((state.map.waystones.filter((k) => k.startsWith(`${regionId}:`)).length ?? 0) > 1)
-                menu.open('map');
+                menu.do((l) => l.open('map'));
             } else if (
               (e.type === 'singularStep' || e.type === 'worldFirst') &&
               singularBanner(state, who, e)
@@ -3762,10 +3864,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               }
             } else if (e.type === 'loreRead' && e.who === who) {
               input.sampler.releaseAll();
-              lorePanel.open(e.piece);
+              lorePanel.do((l) => l.open(e.piece));
             } else if (e.type === 'lookedAt' && e.who === who) {
               input.sampler.releaseAll();
-              lorePanel.look(e.look, e.id);
+              lorePanel.do((l) => l.look(e.look, e.id));
             } else if (e.type === 'formRefused' && e.who === who)
               notices.toast(FORM_S.no[e.why], 'form');
             else if (e.type === 'formChanged' && e.lost) notices.toast(FORM_S.lost[e.lost], 'form');
@@ -3785,10 +3887,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               e.type === 'trialPassed'
             )
               giverMarkDirty = true;
-            talk.onEvent(e);
-            marketSheet.onEvent(e);
-            quaySheet.onEvent(e);
-            board.onEvent(e);
+            if (talk.now) talk.now.onEvent(e);
+            else talk.do((l) => l.onEvent(e));
+            marketSheet.now?.onEvent(e);
+            quaySheet.now?.onEvent(e);
+            if (board.now) board.now.onEvent(e);
+            else board.do((l) => l.onEvent(e));
             const sfx = sfxFor(e, who, (id) => {
               const c = state.entities.comps.ai[id]?.creature;
               return c ? findCreature(c)?.sounds : undefined;
@@ -3807,7 +3911,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           fadeAt = performance.now();
         }
         // The board redraws when what it shows changes, such as the bag (POW-M4-22A).
-        board.update();
+        board.now?.update();
         meter?.tickEnd(performance.now());
       },
       render: (alpha) => {
@@ -3977,7 +4081,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           // A mark over a person who wants to talk, centered 2 px above the doll's head. Never
           // over the person being talked to, and never anywhere but on screen (design/02).
           const mark = marksOn ? giverMarkMap.get(n.id) : undefined;
-          if (mark && talk.speaker !== n.id) {
+          if (mark && talk.now?.speaker !== n.id) {
             const bob = settings.get().reducedMotion
               ? 0
               : Math.sin((now / 1000) * Math.PI * 2) > 0

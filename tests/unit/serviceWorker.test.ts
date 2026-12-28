@@ -11,9 +11,27 @@ const PAGE = '<!doctype html>';
 type Handler = (event: unknown) => void;
 
 /** A tiny Cache API and fetch, enough to run the worker's own code. */
-function boot(version: string, urls: string[], net: Map<string, number | 'down' | 'page'>) {
-  const stores = new Map<string, Map<string, string>>();
-  const world = { stores, fetched: [] as string[], skipped: 0 };
+function boot(
+  version: string,
+  urls: string[],
+  net: Map<string, number | 'down' | 'page'>,
+  o: {
+    later?: [string, number][];
+    update?: boolean;
+    stores?: Map<string, Map<string, string>>;
+  } = {},
+) {
+  const stores = o.stores ?? new Map<string, Map<string, string>>();
+  const world = {
+    stores,
+    fetched: [] as string[],
+    /** How each fetch treats the browser's own cache. */
+    modes: new Map<string, string>(),
+    told: [] as unknown[],
+    skipped: 0,
+    /** The page the host serves, when a test wants a real one. */
+    page: null as string | null,
+  };
   const keyOf = (r: string | { url: string }): string =>
     new URL(typeof r === 'string' ? r : r.url, ORIGIN).pathname;
   // A body of PAGE is the host's page, sent in place of a file it does not have.
@@ -46,12 +64,16 @@ function boot(version: string, urls: string[], net: Map<string, number | 'down' 
       return stores.delete(name);
     },
   };
-  const fetchFn = async (r: string | { url: string }) => {
+  const fetchFn = async (
+    r: string | { url: string; cache?: string },
+    init: { cache?: string } = {},
+  ) => {
     const k = keyOf(r);
     world.fetched.push(k);
+    world.modes.set(k, init.cache ?? (typeof r === 'string' ? undefined : r.cache) ?? 'default');
     const answer = net.get(k);
     const status = answer === 'page' ? 200 : answer;
-    const body = answer === 'page' ? PAGE : `${version}:${k}`;
+    const body = answer === 'page' ? PAGE : (k === '/' && world.page) || `${version}:${k}`;
     if (status === 'down' || net.get('*') === 'down') throw new TypeError('offline');
     return {
       ok: (status ?? 200) < 400,
@@ -59,6 +81,7 @@ function boot(version: string, urls: string[], net: Map<string, number | 'down' 
       body,
       headers: headersOf(body),
       from: 'network',
+      text: async () => body,
       clone() {
         return this;
       },
@@ -71,7 +94,9 @@ function boot(version: string, urls: string[], net: Map<string, number | 'down' 
     skipWaiting: () => {
       world.skipped += 1;
     },
+    registration: { active: o.update ? {} : null },
     clients: {
+      matchAll: async () => [{ postMessage: (m: unknown) => world.told.push(m) }],
       claim: () => {
         throw new Error('clients.claim must not be called');
       },
@@ -81,16 +106,17 @@ function boot(version: string, urls: string[], net: Map<string, number | 'down' 
     url: string;
     method: string;
     mode: string;
-    constructor(u: string, init: { method?: string; mode?: string } = {}) {
+    cache: string | undefined;
+    constructor(u: string, init: { method?: string; mode?: string; cache?: string } = {}) {
+      this.cache = init.cache;
       this.url = new URL(u, ORIGIN).href;
       this.method = init.method ?? 'GET';
       this.mode = init.mode ?? 'cors';
     }
   }
-  const code = SRC.replace('__VERSION__', version).replace(
-    '/* __PRECACHE__ */ []',
-    JSON.stringify(urls),
-  );
+  const code = SRC.replace('__VERSION__', version)
+    .replace('/* __PRECACHE__ */ []', JSON.stringify(urls))
+    .replace('/* __LATER__ */ []', JSON.stringify(o.later ?? []));
   runInNewContext(code, { self, caches: cacheApi, fetch: fetchFn, Request: FakeRequest, URL });
   const run = async (type: string, event: Record<string, unknown> = {}): Promise<void> => {
     let pending: Promise<unknown> = Promise.resolve();
@@ -111,7 +137,16 @@ function boot(version: string, urls: string[], net: Map<string, number | 'down' 
     });
     return answer ? await answer : null;
   };
-  return { world, run, request, listeners };
+  /** What the page does to have the next land's file kept. */
+  const fill = async (): Promise<{ have: number; total: number } | null> => {
+    let answer: { have: number; total: number } | null = null;
+    await run('message', {
+      data: { type: 'fill' },
+      ports: [{ postMessage: (m: typeof answer) => (answer = m) }],
+    });
+    return answer;
+  };
+  return { world, run, request, listeners, fill };
 }
 
 const URLS = ['/', '/assets/app-AAA.js', '/assets/atlas-BBB.png', '/manifest.webmanifest'];
@@ -153,10 +188,10 @@ describe('service worker', () => {
     await expect(run('install')).rejects.toThrow();
   });
 
-  it('install fails, storing nothing, if the page comes back in place of a file', async () => {
+  it('install fails, never storing it, if the page comes back in place of a file', async () => {
     const { world, run } = boot('v1', URLS, new Map([['/assets/app-AAA.js', 'page']]));
     await expect(run('install')).rejects.toThrow('/assets/app-AAA.js');
-    expect(world.stores.get('pow-v1')?.size ?? 0).toBe(0);
+    expect(world.stores.get('pow-v1')?.has('/assets/app-AAA.js')).toBe(false);
   });
 
   it('never keeps the page as an asset or a chunk, and heals once the file is there', async () => {
@@ -250,5 +285,117 @@ describe('service worker', () => {
     await b.run('install');
     expect(await a.request('/assets/app-AAA.js')).toMatchObject({ body: 'v1:/assets/app-AAA.js' });
     expect(b.world.stores.has('pow-v1')).toBe(true);
+  });
+
+  it('fetches a hashed file through the browser cache and the rest past it', async () => {
+    const { world, run } = boot('v1', URLS, new Map());
+    await run('install');
+    // The page has just downloaded the hashed files itself: fetching them past the browser's cache
+    // would download a first visit twice.
+    expect(Object.fromEntries(world.modes)).toEqual({
+      '/': 'reload',
+      '/assets/app-AAA.js': 'default',
+      '/assets/atlas-BBB.png': 'default',
+      '/manifest.webmanifest': 'reload',
+    });
+  });
+
+  it('asks past the browser cache when that holds the page in place of a file', async () => {
+    const { world, run } = boot('v1', URLS, new Map([['/assets/app-AAA.js', 'page']]));
+    await expect(run('install')).rejects.toThrow();
+    expect(world.fetched.filter((u) => u === '/assets/app-AAA.js')).toHaveLength(2);
+    expect(world.modes.get('/assets/app-AAA.js')).toBe('reload');
+  });
+});
+
+describe('service worker downloads (POW-M12-11)', () => {
+  const LATER: [string, number][] = [
+    ['/assets/atlas-region-2-CCC.png', 300],
+    ['/assets/region-whisperwood-DDD.js', 100],
+  ];
+  const kept = (w: { stores: Map<string, Map<string, string>> }, v: string): string[] =>
+    [...(w.stores.get(v)?.keys() ?? [])].sort();
+  const ALL = [...URLS, ...LATER.map((l) => l[0])].sort();
+
+  it('a first visit installs the first land only, then keeps the others a file at a time', async () => {
+    const { world, run, fill } = boot('v1', URLS, new Map(), { later: LATER });
+    await run('install');
+    expect(kept(world, 'pow-v1')).toEqual([...URLS].sort());
+    expect(await fill()).toEqual({ have: 300, total: 400 });
+    expect(await fill()).toEqual({ have: 400, total: 400 });
+    world.fetched.length = 0;
+    expect(await fill()).toEqual({ have: 400, total: 400 });
+    expect(world.fetched).toEqual([]);
+    expect(kept(world, 'pow-v1')).toEqual(ALL);
+  });
+
+  it('a file that fails is asked for again next time, and what is here stays', async () => {
+    const net = new Map<string, number | 'down' | 'page'>([[LATER[1]![0], 'down']]);
+    const { world, run, fill } = boot('v1', URLS, net, { later: LATER });
+    await run('install');
+    await fill();
+    expect(await fill()).toBeNull();
+    net.set(LATER[1]![0], 'page');
+    expect(await fill()).toBeNull();
+    expect(world.stores.get('pow-v1')?.has(LATER[1]![0])).toBe(false);
+    net.clear();
+    expect(await fill()).toEqual({ have: 400, total: 400 });
+  });
+
+  it('an update copies what did not change, fetches the rest, and brings every land', async () => {
+    const old = boot('v1', URLS, new Map(), { later: LATER });
+    await old.run('install');
+    while ((await old.fill())!.have < 400);
+    const urls = ['/', '/assets/app-NEW.js', '/assets/atlas-BBB.png', '/manifest.webmanifest'];
+    const next = boot('v2', urls, new Map(), {
+      later: LATER,
+      update: true,
+      stores: old.world.stores,
+    });
+    await next.run('install');
+    expect(next.world.fetched.sort()).toEqual(['/', '/assets/app-NEW.js', '/manifest.webmanifest']);
+    expect(kept(next.world, 'pow-v2')).toEqual([...urls, ...LATER.map((l) => l[0])].sort());
+    // Copied, not moved: the version in use still has it.
+    expect(next.world.stores.get('pow-v2')?.get('/assets/atlas-BBB.png')).toBe(
+      'v1:/assets/atlas-BBB.png',
+    );
+    expect(kept(old.world, 'pow-v1')).toEqual(ALL);
+    // The page is told how far it is.
+    expect(next.world.told).toContainEqual({ type: 'installing', have: 6, total: 6 });
+  });
+
+  it('an update brings the lands an unfinished first visit never got, or does not install', async () => {
+    const old = boot('v1', URLS, new Map(), { later: LATER });
+    await old.run('install');
+    const net = new Map<string, number | 'down' | 'page'>([[LATER[0]![0], 'down']]);
+    const next = boot('v2', URLS, net, { later: LATER, update: true, stores: old.world.stores });
+    await expect(next.run('install')).rejects.toThrow();
+    // The next try starts from what the last one got.
+    net.clear();
+    next.world.fetched.length = 0;
+    await next.run('install');
+    expect(next.world.fetched.sort()).toEqual(['/', LATER[0]![0], '/manifest.webmanifest']);
+    expect(kept(next.world, 'pow-v2')).toEqual(ALL);
+  });
+
+  it('never copies a page an older worker stored as code, and never reads the world cache', async () => {
+    const stores = new Map([
+      ['pow-v1', new Map([['/assets/app-AAA.js', PAGE]])],
+      ['pow-world', new Map([['/assets/atlas-BBB.png', 'not ours']])],
+    ]);
+    const next = boot('v2', URLS, new Map(), { update: true, stores });
+    await next.run('install');
+    expect(stores.get('pow-v2')?.get('/assets/app-AAA.js')).toBe('v2:/assets/app-AAA.js');
+    expect(stores.get('pow-v2')?.get('/assets/atlas-BBB.png')).toBe('v2:/assets/atlas-BBB.png');
+  });
+
+  it('refuses the page of another build, which would ask for code that is not here', async () => {
+    const { world, run } = boot('v1', URLS, new Map());
+    world.page = '<script src="/assets/app-OTHER.js"></script>';
+    await expect(run('install')).rejects.toThrow('/');
+    expect(world.stores.get('pow-v1')?.has('/')).toBe(false);
+    world.page = '<script src="/assets/app-AAA.js"></script>';
+    await run('install');
+    expect(kept(world, 'pow-v1')).toEqual([...URLS].sort());
   });
 });

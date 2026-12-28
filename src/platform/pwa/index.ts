@@ -64,8 +64,66 @@ export function onUpdateChange(f: () => void): () => void {
   return () => updateListeners.delete(f);
 }
 
-/** Registers the worker in production builds. A failure changes nothing: the game plays online. */
-export function registerServiceWorker(): void {
+/** How far a download is. */
+export interface Progress {
+  have: number;
+  total: number;
+}
+
+let offline: Progress | null = null;
+let installing: Progress | null = null;
+
+const changed = (): void => updateListeners.forEach((f) => f());
+
+/** The download under way, for the title and System: a new version, or the other lands. Else null. */
+export function downloading(): { what: 'update' | 'lands'; percent: number } | null {
+  const part = (p: Progress): number => Math.min(99, Math.floor((p.have / p.total) * 100));
+  if (installing && !updateReady()) return { what: 'update', percent: part(installing) };
+  if (offline && offline.have < offline.total) return { what: 'lands', percent: part(offline) };
+  return null;
+}
+
+/** How long one file may take before the worker is taken to be gone, and between tries, ms. */
+const FILL_ANSWER_MS = 90_000;
+const FILL_RETRY_MS = 15_000;
+const FILL_TRIES = 20;
+
+/**
+ * Has the worker keep the lands a first visit left out, a file at a time (POW-M12-11), until all are
+ * here. What is here stays, so a launch goes on where the last one stopped. Resolves true once
+ * everything is kept, false where there is no worker or the tries run out.
+ */
+export async function fillOffline(): Promise<boolean> {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return false;
+  const wait = (ms: number): Promise<null> => new Promise((r) => setTimeout(() => r(null), ms));
+  const ready = await Promise.race([navigator.serviceWorker.ready, wait(FILL_ANSWER_MS)]);
+  for (let failed = 0; ready?.active && failed < FILL_TRIES;) {
+    const channel = new MessageChannel();
+    const answer = new Promise<Progress | null>((r) => {
+      channel.port1.onmessage = (e: MessageEvent<Progress | null>) => r(e.data);
+    });
+    ready.active.postMessage({ type: 'fill' }, [channel.port2]);
+    const got = await Promise.race([answer, wait(FILL_ANSWER_MS)]);
+    channel.port1.close();
+    if (!got) {
+      // A worker from before this message never answers: there is nothing to wait for.
+      failed += offline ? 1 : FILL_TRIES / 4;
+      await wait(FILL_RETRY_MS);
+      continue;
+    }
+    failed = 0;
+    offline = got;
+    changed();
+    if (got.have >= got.total) return true;
+  }
+  return false;
+}
+
+/**
+ * Registers the worker in production builds. A failure changes nothing: the game plays online. On a
+ * first visit it waits for `first`, what the page itself is downloading, so the two do not compete.
+ */
+export function registerServiceWorker(first: Promise<unknown> = Promise.resolve()): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const go = (): void => {
     navigator.serviceWorker
@@ -74,7 +132,12 @@ export function registerServiceWorker(): void {
         registration = r;
         // A version that finished installing while this one runs is waiting for the player.
         r.addEventListener('updatefound', () => {
-          r.installing?.addEventListener('statechange', () => updateListeners.forEach((f) => f()));
+          const w = r.installing;
+          w?.addEventListener('statechange', () => {
+            // Installed or failed: either way it is not on its way any more.
+            if (w.state !== 'installing') installing = null;
+            changed();
+          });
         });
         updateListeners.forEach((f) => f());
       })
@@ -88,8 +151,18 @@ export function registerServiceWorker(): void {
   armUpdate = () => {
     updating = true;
   };
-  if (document.readyState === 'complete') go();
-  else window.addEventListener('load', go, { once: true });
+  navigator.serviceWorker.addEventListener('message', (e: MessageEvent<unknown>) => {
+    const m = e.data as ({ type?: string } & Progress) | null;
+    if (m?.type !== 'installing') return;
+    installing = { have: m.have, total: m.total };
+    changed();
+  });
+  const start = (): void => {
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  };
+  if (navigator.serviceWorker.controller) start();
+  else void first.then(start, start);
 }
 
 /**
