@@ -29,6 +29,7 @@ import { applyStatus } from '../sim/statuses';
 import { onlineCount, routeMinutes } from '../sim/travelers/crowd';
 import { dayIndexOf, localMinute } from '../sim/travelers/schedule';
 import { deliver } from '../sim/mail';
+import { friendAskNow } from '../sim/chat/engine';
 import { makeFriends, remember } from '../sim/travelers/social';
 import { HOMESTEAD, HOUSING } from '../content/balance/housing';
 import { FARMING } from '../content/balance/farming';
@@ -186,7 +187,10 @@ export interface PowDevApi {
   befriend(): string | null;
   /** Puts two letters in the mailbox, a note and a gift, from the nearest promoted Traveler, for screenshots (M5-12). */
   deliverLetters(): string | null;
-  /** Gives the nearest promoted Traveler a memory of the player and enough regard to ask to be friends. Returns the handle (M5-06). */
+  /**
+   * Gives the nearest promoted Traveler a memory of the player and enough regard to ask to be friends,
+   * and has them ask: left to the dice, one in three walks off first. Returns the handle (M5-06).
+   */
   primeRequest(): string | null;
   /**
    * Sends up to `n` online Travelers, the closest by route first, to spend a social stretch at a
@@ -736,6 +740,7 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       life.regardPts = 40;
       life.regardTier = 2;
       life.lastSeen = now;
+      friendAskNow(state, view.slot);
       return view.handle;
     },
     putToSleep() {

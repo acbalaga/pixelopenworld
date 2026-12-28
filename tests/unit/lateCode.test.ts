@@ -45,6 +45,39 @@ describe('late code (POW-M12-11)', () => {
     expect(opened).toEqual(['new']);
   });
 
+  it('makes a piece at a time when the game is already running, and all at once before it is', async () => {
+    vi.useFakeTimers();
+    try {
+      const code = later<object>();
+      const c = new LateCode(
+        () => code.p,
+        () => 0,
+      );
+      const made: string[] = [];
+      for (const x of ['a', 'b', 'c']) c.make(() => made.push(x));
+      void c.within(1_000);
+      await vi.advanceTimersByTimeAsync(1_100);
+      code.go({});
+      await vi.advanceTimersByTimeAsync(35);
+      expect(made).toEqual(['a']);
+      await vi.advanceTimersByTimeAsync(65);
+      expect(made).toEqual(['a', 'b', 'c']);
+
+      const early = later<object>();
+      const d = new LateCode(
+        () => early.p,
+        () => 0,
+      );
+      for (const x of ['d', 'e']) d.make(() => made.push(x));
+      void d.within(1_000);
+      early.go({});
+      await vi.advanceTimersByTimeAsync(0);
+      expect(made).toEqual(['a', 'b', 'c', 'd', 'e']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('asks again after a failed fetch, and the start waits only so long', async () => {
     vi.useFakeTimers();
     try {

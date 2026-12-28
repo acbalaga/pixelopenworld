@@ -9,6 +9,8 @@
 const RETRY_MS = 5_000;
 /** A call older than this when the code arrives is dropped: the player has moved on. ms. */
 const STALE_MS = 8_000;
+/** Between one thing and the next when they are made under a running game: a frame or two. ms. */
+const PIECE_MS = 30;
 
 /** One thing made from late code. */
 export class Late<T> {
@@ -43,6 +45,8 @@ export class LateCode<M> {
   private module: M | null = null;
   private made: ((m: M) => void)[] = [];
   private coming: Promise<void> | null = null;
+  /** Something is running without the code by now, so what waits is made a piece at a time. */
+  private running = false;
 
   constructor(
     private readonly get: () => Promise<M>,
@@ -63,14 +67,23 @@ export class LateCode<M> {
       const m = this.module as M;
       const made = this.made;
       this.made = [];
-      for (const f of made) f(m);
+      for (const f of made) {
+        // Made all at once under a running game, they are one long frame.
+        if (this.running) await new Promise((r) => setTimeout(r, PIECE_MS));
+        f(m);
+      }
     })();
     return this.coming;
   }
 
   /** Resolves when the code is here or `ms` have passed, whichever is first. */
   async within(ms: number): Promise<void> {
-    await Promise.race([this.load(), new Promise<void>((r) => setTimeout(r, ms))]);
+    await Promise.race([
+      this.load(),
+      new Promise<void>((r) => setTimeout(r, ms)).then(() => {
+        this.running = true;
+      }),
+    ]);
   }
 
   /** Makes something from the module: at once if it is here, else in this order when it comes. */
