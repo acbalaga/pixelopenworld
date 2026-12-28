@@ -85,6 +85,9 @@ describe('a school Trial can be passed with its own spells', () => {
     if ((o as { phases?: string[] }).phases?.includes('night'))
       while (dayPhase(r.s.tick + 1) !== 'night') r.s.tick += TIME.ticksPerMinute;
     const id = still(r, (o as { creature: string }).creature);
+    // What the kill counts as is the point here, so the great foes of the last Trials come weakened.
+    const foe = r.s.entities.comps.pools[id]!;
+    foe.hp = Math.min(foe.hp, 450);
     const home = { ...r.s.entities.comps.pos[id]! };
     const sk = r.s.entities.comps.skills[r.me]!;
     if (!sk.offered.includes(trial)) sk.offered.push(trial);

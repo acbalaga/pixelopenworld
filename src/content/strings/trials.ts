@@ -723,8 +723,8 @@ const ROWS: Readonly<Record<string, readonly [intro: string, hint: string, butto
     'The six different askings.',
   ],
   'blades.100': [
-    'I have one sentence of praise in me, and I have been saving it. Up in the Crown the statues have swords, and very good manners. Five of them, with a blade, one after another, and not a mark on you. Then I shall say it, and we need never speak of it again.',
-    'Bram, at the Ninth Bell, wants five Stone Heralds put down with a blade, untouched.',
+    'I have one sentence of praise in me, and I have been saving it. Up in the Crown the statues have swords, and very good manners. Three of them, with a blade, one after another, and not a mark on you. Then I shall say it, and we need never speak of it again.',
+    'Bram, at the Ninth Bell, wants three Stone Heralds put down with a blade, untouched.',
     'The sentence you were saving.',
   ],
   'heavy_arms.100': [
@@ -783,8 +783,8 @@ const ROWS: Readonly<Record<string, readonly [intro: string, hint: string, butto
     'The good chair.',
   ],
   'hexing.100': [
-    'The marks are dry. All of them. There are heralds in a hall up there that go on announcing somebody who is not coming. It is the best curse that I have ever seen, and nobody signed it. Five, with hexes and nothing else, and none of them to touch you. Then write yours down, and sign it.',
-    'Morwen, among the drying marks, wants five Court Heralds silenced with hexes alone, untouched.',
+    'The marks are dry. All of them. There are heralds in a hall up there that go on announcing somebody who is not coming. It is the best curse that I have ever seen, and nobody signed it. Three of them, with hexes and nothing else. Then write yours down, and sign it.',
+    'Morwen, among the drying marks, wants three Court Heralds silenced with hexes alone.',
     'I will sign it.',
   ],
   'mining.100': [

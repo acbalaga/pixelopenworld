@@ -16,7 +16,7 @@ interface Row {
 
 const MIN = 60 * 30;
 const only = (weapon: string) => ({ only: { weapon }, untouched: true }) as const;
-const school = (element: 'ember' | 'tide' | 'gale' | 'stone' | 'hex') => ({ only: { element } });
+const school = (element: 'ember' | 'tide' | 'gale' | 'stone' | 'hexing') => ({ only: { element } });
 /** A Masterwork of one recipe. */
 const masterwork = (recipe: string): TrialObjective => ({
   kind: 'craft',
@@ -29,7 +29,7 @@ const foes = (creature: string, count: number, rule: object): TrialObjective =>
 const ROWS: Readonly<Record<string, Row>> = {
   blades: {
     giver: 'bram',
-    objective: foes('stone_herald', 5, only('blades')),
+    objective: foes('stone_herald', 3, only('blades')),
     estMinutes: 30,
   },
   heavy_arms: {
@@ -95,7 +95,7 @@ const ROWS: Readonly<Record<string, Row>> = {
   },
   hexing: {
     giver: 'morwen',
-    objective: foes('court_herald', 5, { ...school('hex'), untouched: true }),
+    objective: foes('court_herald', 3, school('hexing')),
     estMinutes: 30,
   },
   mining: {
