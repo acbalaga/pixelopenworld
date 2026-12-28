@@ -97,3 +97,29 @@ The fantasy setting has its own ordinary history for players who never look deep
 | 130+     | Truths 7 and 8.                                                      |
 
 A player who ignores all of it sees a charming world with a few quirks and loses nothing.
+
+## The Unwritten, M11 (POW-M11-05)
+
+The one part of M11 that belongs to this document. The owner chose to be surprised (2026-12-28), so it is named "a few odd things" everywhere else, and no message, PR text, screenshot or play sheet he or a tester will see describes it.
+
+**Drafts.** Places the Keeper has not finished. Each has a plain reading (a bug, a ruin, somebody's joke) and the true one. None is announced, listed, marked or explained, and nothing in the code calls the player's attention to one.
+
+| Draft           | What stands there                                                       |
+| --------------- | ----------------------------------------------------------------------- |
+| The flat field  | A square of ground in three plain colors, with a sharp edge             |
+| The same tree   | One tree, forty times, in rows                                          |
+| The house       | A good house with no door, a lamp lit inside                            |
+| The road        | A paved road that starts, runs straight, and stops                      |
+| The square      | A corner of Hearthford's square, facing the wrong way, its fountain dry |
+| The stair       | Twelve steps up to nothing                                              |
+| The well of sky | A well with daylight at the bottom                                      |
+| The crowd       | A dozen benches, all facing one empty spot                              |
+
+- **Rate.** At most one to each 24 x 24 block of chunks, from 44 chunks out, never on an outpost's cell or a handmade place. About one in an hour's walk. They hold nothing to take and nothing hostile stands in one.
+- **After the meeting** (`lore.keeper` is set, either answer), Drafts not yet seen are better made: the house has a door and a chair, the road has a turn, the tree has thirty-nine different neighbors. One in three has a note of one or two lines, in the Keeper's later voice, plain and a little shy. If the answer stands at "rest", there are no notes.
+- **Seen stays seen.** The save keeps the block and the form (rough or better) of each Draft the player has been near, so one never changes behind their back.
+- **Travelers.** Two or three of the 240 can be met out here, one at a time, seldom. Each stands at a Draft, does what their log did when there was still an edge to stand at, and says one ordinary line. They never know. `mira_` is never one of them.
+- **The ranking.** One of its rows, far above the rest, belongs to nobody who can be met.
+- **Evidence.** Drafts support Truths that can already be reached without them. They are never needed for one, for 100%, or for a trail.
+
+Acceptance for POW-M11-05: Drafts stand at the rate above over a sampled area of 200 x 200 chunks. The change after the meeting touches no Draft that has been seen. A content rule holds that no string, id or label the player can read names what they are. Each Traveler's line has a plain reading. Notes are written with the ticket, by the design authority, in this document.

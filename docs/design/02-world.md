@@ -6,7 +6,7 @@ The world is one continuous map with no loading screens between outdoor areas. T
 
 1. **The Continent.** Handcrafted. Eight regions around a central highland. All 100% content lives here and in the Undercroft.
 2. **The Undercroft.** Handcrafted underground network beneath the Continent. Connects regions, holds the deepest dungeons and most of the hidden layer.
-3. **The Unwritten.** Procedural and endless. Begins past the edge of the Continent. Not counted toward 100%.
+3. **The Unwritten.** Made as you walk, and endless. Begins past the edge of the Continent. Not counted toward 100%.
 
 ## Units
 
@@ -122,10 +122,12 @@ A dev-only in-browser map viewer and stamp editor (POW-M4-10) lets the owner ins
 
 ## The Unwritten (frontier)
 
-- Opens when the player first crosses a continental edge. Edges are reachable from the tier 5 regions onward, so players reach it at around 40 to 60 hours.
-- Infinite in every outward direction. Generated per chunk from the world seed. Difficulty tier rises with distance, beyond tier 8.
-- Biomes are remixes of continental biomes plus frontier-only ones.
-- Contains procedural camps, ruins, mini-dungeons, field bosses, and rare "Drafts": landmarks that look half-finished (missing textures as plain colored tiles, repeated props, geometry that stops). These are intentional and tied to the lore.
-- The player can plant Waystones here (limited, craftable) and build outposts.
-- Travelers appear here rarely. The few that do are worth noticing.
-- Chunks the player has changed are saved as deltas. Untouched chunks are regenerated from the seed.
+In full: [17-the-unwritten](17-the-unwritten.md) (M11).
+
+- Opens past the west and south of the Sunken Mire, the west of the Glass Desert and the north of Frostspine. The first way asks for nothing.
+- Endless to the west, south-west and north. Made chunk by chunk from one fixed seed, the same for every player.
+- It climbs from the tier of the land beside it to about tier 10 at twelve minutes' walk, and stays there. Gear stops at tier 8.
+- Its map stays dark. The only fixed points on it are the Waystones of outposts the player has found and mended.
+- Six lands, built places, forty handmade ones, great foes, and a few odd things (design/08).
+- Travelers appear here rarely.
+- Changes in chunks the player has claimed are saved. Untouched chunks are made again from the seed.
