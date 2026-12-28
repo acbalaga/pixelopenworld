@@ -1310,12 +1310,10 @@ const poolGear = (item: string): boolean => {
 
 /** What each fault of schema 75 needs to have happened, by the reason it gave. */
 const HELD_FAULTS: Record<string, (s: SimState) => boolean> = {
-  // The other loadout kept the move of a magic weapon: so there was one, and the loadouts were swapped.
-  TECHNIQUE_UNKNOWN: (s) =>
-    everMade(s, lendsMove) &&
-    s.entities.comps.loadouts.some(
-      (l) => !!l && (l.active === 1 || l.sets[1].slots.some((x) => x !== null)),
-    ),
+  // A button or the other loadout kept the move of a magic weapon put away: so there was such a weapon.
+  // Nothing more is asked, since the move may be gone from the buttons by now. Anything held was made
+  // (ITEMS_EXCEED_MADE), so the ledger knows of it wherever it came from.
+  TECHNIQUE_UNKNOWN: (s) => everMade(s, lendsMove),
   // A Path or a mended piece changed a pool.
   POOL_MAX_MISMATCH: (s) =>
     everMade(s, poolGear) ||

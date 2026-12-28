@@ -21,6 +21,7 @@ import { pathsSystem, wearPath } from '../../src/sim/systems/deeds';
 import { spawnNpc } from '../../src/sim/systems/npcs';
 import { buy, mend } from '../../src/sim/trade';
 import { SHOPS } from '../support/content';
+import { picksView } from '../../src/ui/menu/skillsModel';
 import { honestState, plainFor, tamper } from '../support/saves';
 
 /** Whatever a player holds, wears or has mended, the save stays sealed (POW-M9-29). */
@@ -136,6 +137,15 @@ describe('what is held never flags a save', () => {
       (id): id is string => id !== null && !earned(s, me, TECHNIQUES[id]!),
     );
   }
+
+  it("the Skills tab offers no weapon's own move for another button", () => {
+    const r = rig();
+    for (const item of [WAND, 'item.staff_oak', ROD]) {
+      hold(r, item);
+      const offered = picksView(r.s, r.me).map((p) => p.id);
+      for (const t of MAGIC_SIGNATURES) expect(offered).not.toContain(t.id);
+    }
+  });
 
   it('and a move whose weapon is put away is refused, and costs nothing', () => {
     const r = rig();
@@ -307,18 +317,53 @@ describe('schema 75 to 76', () => {
     expect(migrate(later).trust).toEqual(clean);
   });
 
+  /** The same player with the loadouts never swapped, and `button` on the second one. */
+  const unswapped = (button: string | null): SavePlain =>
+    edit(old(), (s, me) => {
+      const ld = s.entities.comps.loadouts[me]!;
+      const slots = [SIPHON, button, null, null];
+      ld.active = 0;
+      ld.sets[0].slots = [...slots];
+      ld.sets[1].slots = [null, null, null, null];
+      s.entities.comps.fighter[me]!.slots = slots;
+    });
+
+  it("seals it with no loadout swap: the wand's move left on a button, or cleared from it since", () => {
+    for (const button of [QUICKFIRE, null]) {
+      const up = migrate(unswapped(button));
+      expect(up.trust).toEqual(clean);
+      expect(codes(up)).toEqual([]);
+    }
+    // One that was never earned is found again at once.
+    expect(codes(migrate(unswapped('technique.heavy_whirl')))).toContain('TECHNIQUE_UNKNOWN');
+  });
+
+  it('knows of the magic weapon wherever it came from, and of every one there is', () => {
+    const from = (source: string, item: string): SavePlain =>
+      edit(unswapped(null), (s) => {
+        for (const made of Object.values(s.ledger.itemsMade))
+          for (const i of [WAND, ROD]) delete made[i];
+        (s.ledger.itemsMade[source] ??= {})[item] = 1;
+      });
+    for (const source of ['start', 'seed', 'loot', 'chest', 'craft', 'routine', 'shop', 'buyback'])
+      expect(heldRepair(from(source, WAND)), source).toEqual(clean);
+    for (const source of ['market', 'mailGift', 'request', 'guildRequest', 'dialogue', 'grant'])
+      expect(heldRepair(from(source, WAND)), source).toEqual(clean);
+    const magic = Object.values(ITEMS).filter((i) =>
+      ['wand', 'staff', 'rod'].includes(i.equip?.weapon ?? ''),
+    );
+    expect(magic.length).toBeGreaterThanOrEqual(24);
+    for (const i of magic) expect(heldRepair(from('craft', i.id)), i.id).toEqual(clean);
+    const sword = from('craft', 'item.sword_iron');
+    expect(heldRepair(sword)).toEqual(sword.trust);
+  });
+
   it('clears the mark only where the save holds what set the fault off', () => {
     const never = edit(old(), (s) => {
       for (const made of Object.values(s.ledger.itemsMade))
         for (const i of [WAND, ROD]) delete made[i];
     });
     expect(heldRepair(never)).toEqual(never.trust);
-    const unswapped = edit(old(), (s, me) => {
-      const ld = s.entities.comps.loadouts[me]!;
-      ld.active = 0;
-      ld.sets[1].slots = [null, null, null, null];
-    });
-    expect(heldRepair(unswapped)).toEqual(unswapped.trust);
     const pool = marked(old(), 'POOL_MAX_MISMATCH');
     expect(heldRepair(pool)).toEqual(pool.trust);
     const robed = edit(pool, (s) => void (s.ledger.itemsMade.shop!['item.outfit_scholar'] = 1));
