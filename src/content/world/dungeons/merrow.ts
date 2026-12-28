@@ -180,7 +180,7 @@ const ROOMS: readonly RoomSpec[] = [
       v: 'fixture.mr_stow_b',
       g: 'fixture.mr_gate_c',
       h: 'fixture.mr_chest_secret',
-      // A fragment slot, empty (SR-F07). Lore arrives in M10.
+      // Old writing (SR-F07).
       t: 'fixture.lore_sr_f07',
     },
     extra: { reset: true },

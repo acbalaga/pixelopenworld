@@ -203,7 +203,7 @@ const ROOMS: readonly RoomSpec[] = [
     ...M.size('t7'),
     keys: {
       x: 'fixture.tdw_chest_secret',
-      // A fragment slot, empty (SR-F06). Lore arrives in M10.
+      // Old writing (SR-F06).
       t: 'fixture.lore_sr_f06',
     },
   },
