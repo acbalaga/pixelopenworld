@@ -780,6 +780,17 @@ export const TILESET: readonly string[] = [
   ...DUNGEON_THEMES.slice(128, 133).flatMap((t) => themeTiles(t.id)),
   // And the five under those.
   ...DUNGEON_THEMES.slice(133, 138).flatMap((t) => themeTiles(t.id)),
+  // The streets under the Crown, filled in (POW-M9-27).
+  'tile.glow_moss_0',
+  'tile.glow_moss_1',
+  'tile.street_puddle',
+  'tile.washing_line',
+  'tile.under_stall_0',
+  'tile.under_stall_1',
+  'tile.under_boat',
+  'tile.rope_coil',
+  'tile.market_sacks',
+  'tile.stock_shelf',
 ];
 
 /**

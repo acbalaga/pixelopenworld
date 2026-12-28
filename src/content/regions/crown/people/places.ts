@@ -29,6 +29,8 @@ export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(
     at('hesters_stone.garden', 'hesters_stone'),
     at('garrison.court', 'crown_courts'),
     at('long_evening.lawn', 'crown_courts'),
+    at('crown_arcade.stalls', 'crown_courts'),
+    at('lower_streets.saddlers', 'lower_streets'),
   ].map((p) => {
     const spot = PLACE_SPOTS[p.id];
     return [p.id, spot ? { ...p, spot } : p];

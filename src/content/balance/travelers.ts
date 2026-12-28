@@ -1099,7 +1099,9 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     social: [
       ['first_camp.fire', 6],
+      ['lower_streets.saddlers', 5],
       ['cold_forge.square', 3],
+      ['crown_arcade.stalls', 2],
       ['west_gate.post', 1],
     ],
     trade: 'first_camp.fire',
@@ -1183,6 +1185,18 @@ export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
  * left 20. Every region is built now, so nothing more should pull this up.
  */
 export const TOWN_VISIT = 0.37;
+
+/**
+ * Odds that a Traveler from one of these lands goes up to the Crown for a real day (POW-M9-27), on the
+ * same roll as `TOWN_VISIT`. Fifteen call it home, so with nobody visiting there were about two online in
+ * the whole of it of an evening, and it felt empty (the owner's playtest, December 28, 2026). Now there
+ * are about four. They come from the lands with Travelers to spare: the ones next door have hardly more
+ * than the Crown had.
+ */
+export const CROWN_VISIT: Readonly<Record<string, number>> = {
+  saltreach: 0.15,
+  whisperwood: 0.12,
+};
 
 /** Travelers as entities near the player (POW-M5-04). Speeds are sub-pixels per tick unless noted. */
 export const ENTITY = {

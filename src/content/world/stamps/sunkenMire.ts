@@ -322,6 +322,9 @@ function straightRows(id: string, w: number, h: number, seed: number): StampV2 {
       b.object(x, y, k % 5 === 0 ? 'tile.row_ruin' : `tile.row_cabinet_${k % 2}`);
     }
   for (let y = 3; y < h; y += 8) for (let x = 0; x < w; x++) b.overhead(x, y, 'tile.root_bundle_h');
+  // A Row Sentry keeps each. The rows leave no open ground for the baker to put one on (POW-M9-27).
+  const mid = w >> 1;
+  b.place('spawner.zc_d_row_sentry', mid, 11).place('spawner.zc_n_row_sentry', mid, 11);
   return b.toStamp(id);
 }
 

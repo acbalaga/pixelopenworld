@@ -353,12 +353,13 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         creatures: ['creature.cinder_vulture', 'creature.stone_herald'],
         night: ['creature.stone_herald'],
       },
-      // The Crown (POW-M9-08, regions/08). The undercity is quiet, on purpose.
+      // The Crown (POW-M9-08, regions/08). The palace and the streets under it are stamps, where no zone
+      // places anything: their creatures stand where the stamps put them.
       {
         id: 'roster.cr_courts',
         step: 'a',
         creatures: ['creature.footman', 'creature.gilt_pheasant'],
-        night: ['creature.gargoyle', 'creature.footman'],
+        night: ['creature.gargoyle', 'creature.footman', 'creature.lantern_owl'],
       },
       {
         id: 'roster.cr_terraces',
@@ -376,19 +377,26 @@ export const ROSTERS: Readonly<Record<string, RosterDef>> = Object.fromEntries(
         id: 'roster.cr_drift',
         step: 'b',
         creatures: ['creature.skimmer', 'creature.rift_hawk'],
-        night: ['creature.grapnel'],
+        night: ['creature.grapnel', 'creature.lantern_owl'],
       },
       {
         id: 'roster.cr_rim',
         step: 'c',
-        creatures: ['creature.storm_drake', 'creature.spark_swarm'],
-        night: ['creature.storm_drake', 'creature.spark_swarm'],
+        creatures: ['creature.storm_drake', 'creature.spark_swarm', 'creature.cloudling'],
+        night: ['creature.storm_drake', 'creature.spark_swarm', 'creature.lantern_owl'],
       },
       {
         id: 'roster.cr_palace',
         step: 'c',
         creatures: ['creature.court_herald'],
         night: ['creature.court_herald', 'creature.gargoyle'],
+      },
+      // Beside the King's Road, where nothing picks a fight.
+      {
+        id: 'roster.cr_verge',
+        step: 'a',
+        creatures: ['creature.gilt_pheasant', 'creature.cloudling'],
+        night: ['creature.lantern_owl'],
       },
       {
         id: 'roster.cr_under',

@@ -12,7 +12,7 @@ import {
 } from '../support/packs';
 import { registerPack, resetRegistry, type RegionPack } from '../../src/content/registry';
 import { indexedRegion } from '../../src/content/regionIndex';
-import { ENTITY, LOST_CAMPS, REGION_CROWD } from '../../src/content/balance/travelers';
+import { CROWN_VISIT, ENTITY, LOST_CAMPS, REGION_CROWD } from '../../src/content/balance/travelers';
 import { PLACE_NAMES } from '../../src/content/chat/names';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem } from '../../src/sim/chat/engine';
@@ -114,7 +114,7 @@ describe('the crowd across eight regions', () => {
       if (campKept(t)) expect(away, t.handle).toEqual([]);
       else if (!['Explorer', 'Completionist', 'Veteran'].includes(t.archetype))
         expect(
-          away.every((r) => r === 'dawnmeadow'),
+          away.every((r) => r === 'dawnmeadow' || (r === 'crown' && homeRegion(t) in CROWN_VISIT)),
           t.handle,
         ).toBe(true);
       for (const r of days) expect(Object.keys(REGION_CROWD)).toContain(r);
@@ -141,6 +141,8 @@ describe('the crowd across eight regions', () => {
     }
     expect(total.get('dawnmeadow')! / evenings).toBeGreaterThan(22);
     for (const r of REGIONS) expect(total.get(r)! / evenings, r).toBeGreaterThan(2);
+    // The Crown has few of its own, and gets as many again from two others (POW-M9-27).
+    expect(total.get('crown')! / evenings).toBeGreaterThan(3.5);
   });
 
   it('keeps each lost traveler camp: its keeper spends most idle and social stretches there', () => {

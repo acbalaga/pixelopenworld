@@ -26,6 +26,8 @@ import { SM_POI_STAMPS } from './sunkenMirePois';
 import { FS_POI_STAMPS } from './frostspinePois';
 import { GD_POI_STAMPS } from './glassDesertPois';
 import { CR_POI_STAMPS } from './crownPois';
+import { CROWN_CITY_STAMPS } from './crownCity';
+import { CROWN_STREET_STAMPS } from './crownStreets';
 
 /** Every v2 stamp the region baker can place, by id. */
 export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
@@ -51,6 +53,8 @@ export const STAMPS: Readonly<Record<string, StampV2>> = Object.fromEntries(
     ...FS_POI_STAMPS,
     ...GLASS_DESERT_STAMPS,
     ...CROWN_STAMPS,
+    ...CROWN_CITY_STAMPS,
+    ...CROWN_STREET_STAMPS,
     ...GD_POI_STAMPS,
     ...CR_POI_STAMPS,
     ...POI_STAMPS,
