@@ -1244,6 +1244,18 @@ function brokenLamp(): SpriteDef {
   return toSprite('prop.broken_lamp', GROUP, [7, 9], { base: outlined(im) });
 }
 
+/**
+ * Dawnmeadow is built with these too, so they are in an atlas a first visit has, not in Ironvale's own
+ * (POW-M12-11, `tests/unit/artGroups.test.ts`).
+ */
+const ALSO_AT_HOME: ReadonlySet<string> = new Set([
+  'tile.rail_v',
+  'tile.steam_vent',
+  'tile.gate_pier',
+  'tile.wall_dressed_window',
+  'tile.wall_dressed_door',
+]);
+
 export function ironvaleSprites(): SpriteDef[] {
   return [
     firedamp(),
@@ -1344,5 +1356,5 @@ export function ironvaleSprites(): SpriteDef[] {
     railCart(),
     railLever(),
     railBoard(),
-  ];
+  ].map((s) => (ALSO_AT_HOME.has(s.id) ? { ...s, group: 'dungeon' } : s));
 }

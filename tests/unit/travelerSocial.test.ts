@@ -22,7 +22,12 @@ import {
   replyFor,
   whisperFor,
 } from '../../src/sim/chat/social';
-import { chatSystem, queueChatCommand, socialSystem } from '../../src/sim/chat/engine';
+import {
+  chatSystem,
+  friendAskNow,
+  queueChatCommand,
+  socialSystem,
+} from '../../src/sim/chat/engine';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import type { SimEvent } from '../../src/sim/kernel/events';
 import { px } from '../../src/sim/kernel/fixed';
@@ -317,6 +322,21 @@ describe('chips over a simulated day', () => {
 });
 
 describe('a fight near a Traveler, a request, a friend, a login', () => {
+  it('a Traveler told to ask (the dev hook the browser test uses) is heard within two minutes, every time', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = world(seed);
+      step(s, 2400);
+      const near = [...crowdOf(s).ents.values()][0];
+      expect(near, `seed ${seed}`).toBeDefined();
+      friendAskNow(s, near!.slot);
+      const asks = step(s, 120).filter((l) => l.template === 'whisper.request');
+      expect(
+        asks.map((l) => l.slot),
+        `seed ${seed}`,
+      ).toEqual([near!.slot]);
+    }
+  });
+
   it('ends with a line that brings up the fight', () => {
     const s = world(3);
     const me = findAvatar(s)!;

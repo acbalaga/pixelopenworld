@@ -45,16 +45,21 @@ test('packs load from the precache with no network, and time away settles', asyn
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  // A reload puts the page under the worker, which has precached every pack by now.
+  // A reload puts the page under the worker, which keeps the other lands' packs and art behind the
+  // start (POW-M12-11).
   await page.goto('/?region=slice&skip=1');
   await ready(page);
-  const cached = await page.evaluate(async () => {
-    const names: string[] = [];
-    for (const key of await caches.keys())
-      for (const r of await (await caches.open(key)).keys())
-        if (/\/assets\/region-/.test(r.url)) names.push(r.url);
-    return names;
-  });
+  const kept = (): Promise<string[]> =>
+    page.evaluate(async () => {
+      const names: string[] = [];
+      for (const key of await caches.keys())
+        for (const r of await (await caches.open(key)).keys())
+          if (/\/assets\/(atlas-)?region-/.test(r.url)) names.push(r.url);
+      return names;
+    });
+  // Eight lands' art, and a pack each for ten regions with the slice.
+  await expect.poll(async () => (await kept()).length, { timeout: 45_000 }).toBe(18);
+  const cached = await kept();
   expect(cached.some((u) => u.includes('region-dawnmeadow-'))).toBe(true);
   expect(cached.some((u) => u.includes('region-slice-'))).toBe(true);
   await saveNow(page);
@@ -75,7 +80,9 @@ test('packs load from the precache with no network, and time away settles', asyn
   });
   await later.clock.install({ time: T0 + 10 * 60_000 });
   await later.goto('/?region=slice&skip=1');
-  await ready(later);
+  await ready(later).catch((e: Error) => {
+    throw new Error(`${e.message}\n${JSON.stringify(laterProblems, null, 1)}`);
+  });
   // Both packs came from the worker's precache: there is no network.
   await expect.poll(() => packs.map((p) => p.name).sort()).toEqual(['dawnmeadow', 'slice']);
   expect(packs.every((p) => p.fromWorker)).toBe(true);

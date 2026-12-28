@@ -2,7 +2,8 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { gzipSync } from 'node:zlib';
+import { defineConfig, type Plugin, type Rolldown } from 'vite';
 import { SECURITY_HEADERS } from './src/shared/headers';
 import { cloudflare } from '@cloudflare/vite-plugin';
 
@@ -85,9 +86,58 @@ function worldFiles(): Plugin {
 }
 
 /**
+ * This build's id and time. They are written into the page (`shared/version.ts` reads them), never into
+ * the code: a stamp in the code would rename every file that holds it or imports one that does, and each
+ * update would fetch them all again (POW-M12-11).
+ */
+const STAMP = {
+  id: gitSha().slice(0, 7),
+  // UTC, to the minute, so a refreshed page can be told apart from a stale one.
+  time: new Date().toISOString().slice(5, 16).replace('T', ' '),
+};
+
+function buildStamp(): Plugin {
+  return {
+    name: 'pow-build-stamp',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { name: 'pow-build', content: `${STAMP.id} ${STAMP.time}` },
+        injectTo: 'head',
+      },
+    ],
+  };
+}
+
+/** Chunks a start in the first land never runs: the other lands' packs and code, and the demo scenes. */
+const NOT_AT_START =
+  /src\/content\/regions\/(?!dawnmeadow\/)[a-z0-9_]+\/pack\.ts$|src\/platform\/under\.ts$|src\/demo\/(scene|ui)\.ts$/;
+
+/** Files the worker may fetch after a first visit has started. Anything not known to be so is not. */
+function laterFiles(bundle: Rolldown.OutputBundle): Set<string> {
+  const chunks = new Map(
+    Object.values(bundle).flatMap((c) => (c.type === 'chunk' ? [[c.fileName, c] as const] : [])),
+  );
+  const start = new Set<string>();
+  const queue = [...chunks.values()].filter((c) => c.isEntry).map((c) => c.fileName);
+  for (let f = queue.pop(); f; f = queue.pop()) {
+    const c = chunks.get(f);
+    if (!c || start.has(f) || NOT_AT_START.test(c.facadeModuleId ?? '')) continue;
+    start.add(f);
+    queue.push(...c.imports, ...c.dynamicImports);
+  }
+  return new Set(
+    Object.keys(bundle).filter(
+      (f) => (chunks.has(f) && !start.has(f)) || /^assets\/atlas-region-/.test(f),
+    ),
+  );
+}
+
+/**
  * Writes `/sw.js` from `src/platform/pwa/sw.js` with the precache list filled in: the page, every
- * emitted asset, and the icons and manifest from `public/`. The cache name carries a hash of the
- * list, so any change to a hashed file makes a new version.
+ * emitted asset, and the icons and manifest from `public/`, split into what a first visit starts with
+ * and what comes after (`laterFiles`). The cache name carries a hash of the list and the build's stamp,
+ * so every build is a version of its own.
  */
 function serviceWorker(): Plugin {
   return {
@@ -110,10 +160,34 @@ function serviceWorker(): Plugin {
           .map((f) => `/${f}`),
         ...publicFiles(),
       ].sort();
-      const version = createHash('sha256').update(urls.join('\n')).digest('hex').slice(0, 12);
+      const later = laterFiles(bundle);
+      const wire = (f: string): number => {
+        const b = bundle[f];
+        const body = Buffer.from(b?.type === 'chunk' ? b.code : (b?.source ?? ''));
+        return f.endsWith('.png') ? body.length : gzipSync(body).length;
+      };
+      const version = createHash('sha256')
+        .update([STAMP.id, STAMP.time, ...urls].join('\n'))
+        .digest('hex')
+        .slice(0, 12);
       const source = readFileSync('src/platform/pwa/sw.js', 'utf8')
         .replace('__VERSION__', version)
-        .replace('/* __PRECACHE__ */ []', JSON.stringify(urls, null, 2));
+        .replace(
+          '/* __PRECACHE__ */ []',
+          JSON.stringify(
+            urls.filter((u) => !later.has(u.slice(1))),
+            null,
+            2,
+          ),
+        )
+        .replace(
+          '/* __LATER__ */ []',
+          JSON.stringify(
+            [...later].sort().map((f) => [`/${f}`, wire(f)]),
+            null,
+            2,
+          ),
+        );
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
   };
@@ -161,15 +235,14 @@ function chunkReport(mode: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [cloudflare(), worldFiles(), serviceWorker(), chunkReport(mode)],
+  plugins: [cloudflare(), buildStamp(), worldFiles(), serviceWorker(), chunkReport(mode)],
   define: {
     __SEAL_ENV__: JSON.stringify(sealEnv()),
     // The slice pack (the developer and test map) ships in dev and in `--mode e2e` builds, never
     // in a production build (POW-M8-00; tools/check-packs.ts fails a production build that has it).
     __SLICE_PACK__: JSON.stringify(mode !== 'production'),
+    // The Worker's only: the page's own stamp is in its HTML (`buildStamp`).
     __APP_VERSION__: JSON.stringify(gitSha()),
-    // UTC, to the minute, so a refreshed page can be told apart from a stale one.
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString().slice(5, 16).replace('T', ' ')),
   },
   // The dev server sends the production policy so a violation shows up while developing. Vite
   // injects style tags and talks to its own websocket, so those two directives are relaxed here

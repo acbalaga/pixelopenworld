@@ -240,7 +240,7 @@ A small glyph in the System tab and on the login screen shows trust state: Intac
 The page paints a splash from its own HTML and stylesheet before any game code arrives (POW-M6-38). It stays until the title is drawn, then fades out in 200 ms (none with reduced motion).
 
 - **What it shows.** The stone gate with the daylight world inside it, on the evening sky, and a wood-framed bar of ten cells that light up warm (POW-M12-07C). No text in the shell (D34). The light in the gate moves between two still pictures, slowly enough to keep with reduced motion. The gate is drawn once in `src/content/sprites/ui/gate.ts`, and `npm run splash` writes it into the page. It stands exactly where the title's gate will be, so the title appears round it. The bar fills by real stages: game code, saves read, art decoded, region index read, title drawn. A stage that is already done (a repeat visit, served from cache) fills at once. While the game code downloads, the longest wait on a slow line, the bar creeps a cell at a time up to the cell before "code", so it never looks stuck and never claims a stage that has not happened.
-- **What loads when.** The shell asks the browser to preload the atlas images and the sprite table while the game code downloads. The game then reads saves, art and the region index at the same time, not one after another. The region's chunks start downloading at the title, so Continue and Enter find the world ready.
+- **What loads when.** The shell asks the browser to preload the shared atlas images and the sprite table while the game code downloads. A first visit's title waits for the first land only (POW-M12-11): the other lands come in behind it, and stepping through waits only for the art of where the character stands. The game then reads saves, art and the region index at the same time, not one after another. The region's chunks start downloading at the title, so Continue and Enter find the world ready.
 - **Failure.** If the game code cannot be fetched (offline on a first visit), the bar turns red and a reload button with a circular-arrow glyph appears under it (labelled "Reload" for screen readers).
 
 ## Title
@@ -253,6 +253,8 @@ One character per device, so this is also the character screen (POW-M12-07C).
 - **The card.** Handle, save seal, where they were last seen (the nearest Waystone's name and the region) and time played.
 - **One main button.** "Log In as {name}", brass, full width, in the lower part of the screen. A build that is waiting shows above it with Update now.
 - **More.** Everything needed once in a while opens in a sheet: Import, Check for updates, the build id, and last, set apart, Delete character, which still asks for a yes and offers an export. Delete is never on the same screen as Log In. With no character, Import stays on the title, because a new phone is when it is needed.
+- **Install (POW-M12-11).** A button beside More while the game is not installed and the browser offers a way. Where there is an install window it opens it. On an iPhone or iPad it opens the three steps, and says that the installed game keeps its own save: with a character it offers Export, without one it says to install first.
+- **Downloads.** One line with a thin bar under the buttons while a new version or the other lands are on their way. It never blocks Log In, and goes when it is done.
 - **Stepping through.** The character walks up the steps, the gate fills with light, and the world opens. Any tap skips it.
 
 ## Onboarding

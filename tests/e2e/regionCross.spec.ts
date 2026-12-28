@@ -1,10 +1,13 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { LEDGE_ROAD, MULE_ROAD } from '../../src/content/world/crossings';
 import { stairTile } from '../../src/content/world/dungeons/cellars';
 import { KEEP_DOOR, THORNWALL_BUILT } from '../../src/content/world/dungeons/thornwall';
 import { WAYS_WEST } from '../../src/content/world/dungeons/west';
 import { UNDERCROFT_STAIRS } from '../../src/content/world/undercroftStairs';
-import { watchProblems } from './helpers';
+import { menuPage, watchProblems } from './helpers';
 
 // Crossing between regions (POW-M8-10 part A), on a phone. Each crossing stands at a route's end:
 // stepping on it saves, reloads into the next region and lands at the far side's end of the road.
@@ -54,6 +57,7 @@ async function cross(
 
 test('the coast road crosses to Saltreach and back, and the save remembers the region', async ({
   page,
+  browser,
 }) => {
   const problems = await watchProblems(page);
   await page.goto('/?region=dawnmeadow&at=380,250&foes=0&crowd=0&weather=clear');
@@ -69,6 +73,35 @@ test('the coast road crosses to Saltreach and back, and the save remembers the r
   expect(await page.locator('#game').getAttribute('data-region')).toBe('saltreach');
   const t = await tile(page);
   expect(Math.abs(t!.x - 4) + Math.abs(t!.y - 176)).toBeLessThanOrEqual(2);
+
+  // The same save brought in at the title of a new device, which starts at home, stands where it was
+  // left too: this is how a character moves into the installed game on an iPhone (POW-M12-11).
+  await page.keyboard.press('Escape');
+  await page.locator('[data-tab="system"]').click();
+  await menuPage(page, 'save');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export save file' }).click();
+  const file = join(mkdtempSync(join(tmpdir(), 'pow-cross-')), 'far.powsave');
+  await (await download).saveAs(file);
+  const device = await browser.newContext({
+    baseURL: 'http://127.0.0.1:5173',
+    viewport: { width: 360, height: 640 },
+  });
+  const other = await device.newPage();
+  await other.goto('/');
+  const chooser = other.waitForEvent('filechooser');
+  await other.getByRole('button', { name: 'Import save file' }).click();
+  await (await chooser).setFiles(file);
+  await other.locator('.pow-import').getByRole('button', { name: 'Import' }).click();
+  await expect(other.locator('#game')).toHaveAttribute('data-region', 'saltreach', {
+    timeout: 60_000,
+  });
+  await ready(other);
+  const there = await tile(other);
+  expect(Math.abs(there!.x - 4) + Math.abs(there!.y - 176)).toBeLessThanOrEqual(2);
+  await device.close();
+  await page.keyboard.press('Escape');
+
   await cross(page, { x: 2, y: 176 }, 'dawnmeadow', { x: 380, y: 250 });
   expect(problems.pageErrors).toEqual([]);
 });

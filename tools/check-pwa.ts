@@ -10,7 +10,11 @@ const dist = join(process.cwd(), 'dist', 'client');
 const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 const m = /const PRECACHE = (\[[\s\S]*?\]);/.exec(sw);
 if (!m) throw new Error('check-pwa: no precache list in sw.js');
-const listed = new Set(JSON.parse(m[1] as string) as string[]);
+const l = /const LATER = (\[[\s\S]*?\n?\]);/.exec(sw);
+if (!l) throw new Error('check-pwa: no list of later files in sw.js');
+const first = new Set(JSON.parse(m[1] as string) as string[]);
+const later = new Map(JSON.parse(l[1] as string) as [string, number][]);
+const listed = new Set([...first, ...later.keys()]);
 
 function walk(dir: string, prefix = ''): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -30,7 +34,19 @@ const problems: string[] = [];
 for (const f of shellFiles) if (!listed.has(f)) problems.push(`built but not precached: ${f}`);
 for (const f of listed)
   if (!existsSync(join(dist, f))) problems.push(`precached but missing: ${f}`);
-if (!listed.has('/')) problems.push('the shell (/) is not precached');
+if (!first.has('/')) problems.push('the shell (/) is not precached');
+// What a first visit starts with must be enough to play the first land with no connection; the
+// other lands' code and art, and nothing else, may come after it (POW-M12-11).
+for (const f of later.keys()) if (first.has(f)) problems.push(`listed twice: ${f}`);
+for (const need of ['index', 'world', 'core', 'late', 'lateSheets', 'region-dawnmeadow'])
+  if (![...first].some((f) => f.startsWith(`/assets/${need}-`) && f.endsWith('.js')))
+    problems.push(`not in the first download: ${need}`);
+for (const need of ['atlas-core', 'atlas-ui', 'atlas-dungeon', 'manifest'])
+  if (![...first].some((f) => f.startsWith(`/assets/${need}-`)))
+    problems.push(`not in the first download: ${need}`);
+for (const f of first)
+  if (/\/assets\/(atlas-region-|region-(?!dawnmeadow-))/.test(f))
+    problems.push(`another land in the first download: ${f}`);
 for (const f of listed)
   if (f.startsWith('/world/')) problems.push(`chunk files are not precached: ${f}`);
 if (!world.includes('/world/slice/manifest.json'))
@@ -46,5 +62,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-pwa: OK, ${listed.size} files precached, version ${/VERSION = '([^']+)'/.exec(sw)?.[1]}`,
+  `check-pwa: OK, ${first.size} files at once and ${later.size} after, version ${/VERSION = '([^']+)'/.exec(sw)?.[1]}`,
 );
