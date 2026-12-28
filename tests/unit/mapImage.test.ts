@@ -88,4 +88,3 @@ describe('the map image', () => {
     expect(on).toEqual([4 * 32 + 3, 4 * 32 + 4, 4 * 32 + 5, 6 * 32 + 5]);
   });
 });
-

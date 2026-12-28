@@ -5,7 +5,7 @@ import { withRequests } from '../../requests/authored';
 import { FROSTSPINE_TRIALS } from '../../skills/frostspineTrials';
 import { NIGHT_SONG } from '../../world/dungeons/pilgrimsWay';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
-import { lastOffers } from '../lastOffers';
+import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { FS_EVERY } from './requests/authored';
 

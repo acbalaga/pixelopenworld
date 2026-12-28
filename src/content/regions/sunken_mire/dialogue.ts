@@ -5,7 +5,7 @@ import { SM_HIDDEN_FLAGS } from '../../pois/sunkenMireSingularSites';
 import { withRequests } from '../../requests/authored';
 import { SUNKEN_MIRE_TRIALS } from '../../skills/sunkenMireTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
-import { lastOffers } from '../lastOffers';
+import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { SM_EVERY } from './requests/authored';
 

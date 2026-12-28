@@ -342,7 +342,7 @@ describe('item set', () => {
     // POW-M8-09A added 22 dishes (95 before).
     // POW-M9-02 added Sunken Mire's twelve.
     // POW-M9-04 added Frostspine's twelve, POW-M9-06 the Glass Desert's.
-    expect(DISH_ITEMS).toHaveLength(165);
+    expect(DISH_ITEMS).toHaveLength(194); // POW-M9-10 part C added the last 29.
     for (const i of DISH_ITEMS) expect(ITEMS[i.id]).toBe(i);
   });
   it('adds the farming items: 26 new crops, 30 seeds, compost, the hoe and the can (M6-02)', () => {

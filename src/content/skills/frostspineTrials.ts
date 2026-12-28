@@ -1,5 +1,5 @@
 import { FS_CLOCK, FS_FAR_MARK } from '../pois/frostspineTrialSites';
-import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
+import { rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
 
 /**

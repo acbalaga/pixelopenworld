@@ -1,5 +1,5 @@
 import { IV_GATE_RUNES } from '../pois/ironvaleRequestSites';
-import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
+import { rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
 
 /**

@@ -1,5 +1,5 @@
 import { GD_CITY_STONES } from '../pois/glassDesertRequestSites';
-import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
+import { rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
 
 /**

@@ -4,7 +4,7 @@ import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { CROWN_TRIALS } from '../../skills/crownTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
-import { lastOffers } from '../lastOffers';
+import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { CR_EVERY } from './requests/authored';
 

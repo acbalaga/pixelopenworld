@@ -81,18 +81,24 @@ describe('Singular text', () => {
     expect(chronicleLines(s, me)).toEqual([t.chronicle]);
   });
 
-  it('is imported by one module only, so no other UI path can reach it', () => {
-    const hits: string[] = [];
+  it('is read by one UI module only, so no other UI path can reach it', () => {
+    // The text comes with the late chunk (POW-M9-10 part C): one module brings it, one reads it.
+    const brings: string[] = [];
+    const reads: string[] = [];
     const walk = (dir: string): void => {
       for (const name of readdirSync(dir)) {
         const p = join(dir, name);
         if (statSync(p).isDirectory()) walk(p);
-        else if (p.endsWith('.ts') && /strings\/singulars['"]/.test(readFileSync(p, 'utf8')))
-          hits.push(p);
+        else if (p.endsWith('.ts')) {
+          const text = readFileSync(p, 'utf8');
+          if (/strings\/singulars['"]/.test(text)) brings.push(p.split('src/')[1]!);
+          if (/LATE\.singulars/.test(text)) reads.push(p.split('src/')[1]!);
+        }
       }
     };
     walk(join(__dirname, '..', '..', 'src'));
-    expect(hits.map((h) => h.split('src/')[1])).toEqual(['ui/menu/singularModel.ts']);
+    expect(brings).toEqual(['content/late/index.ts']);
+    expect(reads.sort()).toEqual(['content/late/index.ts', 'ui/menu/singularModel.ts']);
   });
 
   it("keeps the Singular lines of dialogue behind the Singular's own flag", () => {

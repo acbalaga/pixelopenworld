@@ -66,7 +66,8 @@ describe('the people of the Crown (POW-M9-08)', () => {
       }
     expect(want).toHaveLength(6);
     const ranked = Object.values(TRIALS).filter(
-      (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'crown',
+      (t) =>
+        t.threshold === 75 && 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'crown',
     );
     expect(ranked.map((t) => t.id).sort()).toEqual(want.sort());
   });

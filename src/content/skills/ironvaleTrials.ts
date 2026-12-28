@@ -1,5 +1,5 @@
 import { IRONVALE_MINES } from '../world/mines/ironvale';
-import { rankTrialButton, rankTrialId, type RankTrial } from './whisperwoodTrials';
+import { rankTrialId, type RankTrial } from './whisperwoodTrials';
 import type { TrialDef } from './types';
 
 /**

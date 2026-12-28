@@ -73,7 +73,10 @@ describe('the people of Frostspine (POW-M9-05 part B)', () => {
       }
     expect(want).toHaveLength(9);
     const ranked = Object.values(TRIALS).filter(
-      (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'frostspine',
+      (t) =>
+        t.threshold === 75 &&
+        'npc' in t.giver &&
+        indexedRegion('npc', t.giver.npc) === 'frostspine',
     );
     expect(ranked.map((t) => t.id).sort()).toEqual(want.sort());
   });

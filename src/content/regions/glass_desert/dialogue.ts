@@ -4,7 +4,7 @@ import { withFriendship } from '../../people/friendshipDialogue';
 import { withRequests } from '../../requests/authored';
 import { GLASS_DESERT_TRIALS } from '../../skills/glassDesertTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
-import { lastOffers } from '../lastOffers';
+import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { GD_EVERY } from './requests/authored';
 

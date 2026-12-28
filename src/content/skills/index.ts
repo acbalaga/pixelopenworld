@@ -400,6 +400,8 @@ Object.assign(TRIALS, frostspineTrialDefs());
 Object.assign(TRIALS, glassDesertTrialDefs());
 // The Crown's: rank 75 for the last six skills (POW-M9-08).
 Object.assign(TRIALS, crownTrialDefs());
+// The last Trial of every skill (POW-M9-10 part C).
+Object.assign(TRIALS, grandmasterTrialDefs());
 
 /** Adds or replaces a skill. For content that loads later, and for tests. */
 export function registerSkill(def: SkillDef): void {

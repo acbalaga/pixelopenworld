@@ -1,4 +1,4 @@
-import { grandmasterOffers } from '../skills/grandmasterTrials';
+import { grandmasterOffers } from './grandmasterTrials';
 import type { Choice, DialogueNode } from '../dialogue/types';
 
 /**

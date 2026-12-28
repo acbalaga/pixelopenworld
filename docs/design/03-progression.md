@@ -69,7 +69,7 @@ The full source of every band 0 and band 15 technique is in [11-skill-table](11-
 | 30     | Journeyman  | Third technique tier, tier 4 to 5 content                                                                              |
 | 50     | Expert      | **Routines at full rate** (see 06-automation), tier 6 content                                                          |
 | 75     | Master      | Signature technique, tier 7 to 8 content, can teach (Leadership)                                                       |
-| 100    | Grandmaster | Capstone, unique title, cosmetic aura                                                                                  |
+| 100    | Grandmaster | Capstone, unique title, cosmetic aura (POW-M9-10 part C)                                                               |
 
 Crossing 15, 30, 50, 75, and 100 requires a **Trial**: a short, authored, manual test for that skill given by a specific person or place in the world. A smith asks for a blade of a given quality. A river spirit wants a fish caught at night in rain. Skill XP is banked at the threshold until the Trial is passed. Trials cannot be automated. This keeps every rank a moment the player remembers.
 
@@ -116,6 +116,8 @@ Examples (full list is authored in POW-M3-08 and extended per region):
 | Cartographer Royal | Cartography 75, map every continental chunk                          | Sell maps, see rumor marks precisely       |
 | Pacifist           | Reach tier 5 region with zero kills                                  | Creatures do not aggro first (hidden Path) |
 | Night Mayor        | Leadership 50, be elected in a hub, hold office through one season   | Town services discount, town projects      |
+
+As built (POW-M9-10): all 60 are in `src/content/paths/`. The table above is the first sketch, and gifts came out smaller and simpler where a sketch would have made one Path the best or touched coin: Spellblade gives Focus back on a blow, Beast Warden's companion hits harder, and the merchant's gift is fuller purses. Night Mayor waits for civic life, after M10.
 
 Design rule: for every Path there is a different Path that plays opposite to it. No Path is strictly best.
 

@@ -74,7 +74,10 @@ describe('the people of Sunken Mire (POW-M9-03 part B)', () => {
       }
     expect(want).toHaveLength(9);
     const ranked = Object.values(TRIALS).filter(
-      (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'sunken_mire',
+      (t) =>
+        t.threshold === 75 &&
+        'npc' in t.giver &&
+        indexedRegion('npc', t.giver.npc) === 'sunken_mire',
     );
     expect(ranked.map((t) => t.id).sort()).toEqual(want.sort());
   });

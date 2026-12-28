@@ -54,13 +54,16 @@ describe('creatures asked for are there', () => {
             ).toBeGreaterThanOrEqual(o.count);
   });
 
-  it('for every Trial that names one, in its giver’s region', () => {
+  it('for every Trial that names one, in its giver’s region, or anywhere for the last one', () => {
     for (const t of Object.values(TRIALS)) {
       const o = t.objective;
       if (o.kind !== 'defeat' || !o.creature) continue;
-      expect(supply[trialRegion(t)]?.[o.creature] ?? 0, `${t.id}: ${o.creature}`).toBeGreaterThan(
-        0,
-      );
+      // A rank 100 Trial sends a Master wherever the hardest of its kind lives.
+      const where = t.threshold === 100 ? REGIONS : [trialRegion(t)];
+      expect(
+        Math.max(...where.map((r) => supply[r]?.[o.creature!] ?? 0)),
+        `${t.id}: ${o.creature}`,
+      ).toBeGreaterThan(0);
     }
   });
 

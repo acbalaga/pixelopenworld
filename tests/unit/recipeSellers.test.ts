@@ -74,6 +74,8 @@ describe('who sells recipes', () => {
         const npc = RECIPES[id!] && sellerOf(RECIPES[id!]!);
         if (!npc) continue;
         seen++;
+        // The last Trial of a craft asks for the best there is, wherever it is sold.
+        if ('threshold' in a && a.threshold === 100) continue;
         expect(tierOf(npc), `${a.id} ${id}`).toBeLessThanOrEqual(tierOf(giver));
       }
     }

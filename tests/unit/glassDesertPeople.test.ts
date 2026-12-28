@@ -74,7 +74,10 @@ describe('the people of Glass Desert (POW-M9-07 part B)', () => {
       }
     expect(want).toHaveLength(12);
     const ranked = Object.values(TRIALS).filter(
-      (t) => 'npc' in t.giver && indexedRegion('npc', t.giver.npc) === 'glass_desert',
+      (t) =>
+        t.threshold === 75 &&
+        'npc' in t.giver &&
+        indexedRegion('npc', t.giver.npc) === 'glass_desert',
     );
     expect(ranked.map((t) => t.id).sort()).toEqual(want.sort());
   });
