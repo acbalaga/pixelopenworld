@@ -69,17 +69,14 @@ describe('the table', () => {
     }
     // Neither water runs dry at any hour.
     for (const node of ['node.fishing_lake', 'node.fishing_whisperwood'])
-      expect(
-        NODES[node]!.yields.some((y) => !y.phases && !y.seasons && !y.weather),
-        node,
-      ).toBe(true);
+      expect(NODES[node]!.yields.some((y) => !y.phases && !y.seasons && !y.weather), node).toBe(true);
   });
 
   it("places Glimmerpool's and the Hushbrook's spots and lists both in the region's supply", () => {
     expect(WHISPERWOOD.placements.filter((p) => p.kind === 'node.fishing_lake')).toHaveLength(3);
-    expect(
-      WHISPERWOOD.placements.filter((p) => p.kind === 'node.fishing_whisperwood'),
-    ).toHaveLength(3);
+    expect(WHISPERWOOD.placements.filter((p) => p.kind === 'node.fishing_whisperwood')).toHaveLength(
+      3,
+    );
     const supply = REGIONS.find((r) => r.id === 'whisperwood')!.supply.nodes;
     expect(supply).toContain('node.fishing_lake');
     expect(supply).toContain('node.fishing_whisperwood');
