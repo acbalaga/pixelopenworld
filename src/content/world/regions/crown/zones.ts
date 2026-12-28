@@ -26,7 +26,7 @@ const zone = (id: string, roster: string): { id: string; roster: string } => ({
   roster: `roster.cr_${roster}`,
 });
 
-/** The spawn zone of each sketch letter, with its roster. The road, the camp and the ways in have none. */
+/** The spawn zone of each sketch letter, with its roster. The camp and the ways in have none. */
 export const ZONE_OF: Readonly<Record<string, { id: string; roster: string }>> = {
   s: zone('storm_rim', 'rim'),
   t: zone('terraces', 'terraces'),
@@ -34,6 +34,7 @@ export const ZONE_OF: Readonly<Record<string, { id: string; roster: string }>> =
   o: zone('courts', 'courts'),
   g: zone('gilded_halls', 'courts'),
   u: zone('lower_streets', 'courts'),
+  r: zone('verge', 'verge'),
 };
 
 /** Strips of the land's edge over the drift, where its creatures come ashore. They win over the chunks. */

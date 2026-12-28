@@ -1,0 +1,53 @@
+import type { CityKind } from '../../stamps/crownCity';
+import type { TilePoint } from '../types';
+
+/**
+ * Where the rest of the ruined city stands (POW-M9-27), in region tiles: open ground, clear of every road,
+ * place, gathering spot and way in, and never two within a screen of each other. `watched` ones are more
+ * than 15 tiles from any road, Waystone or hermit, and something in them never went off duty.
+ */
+export const CROWN_CITY: readonly (TilePoint & { kind: CityKind; watched?: true })[] = [
+  { kind: 'library', x: 304, y: 58, watched: true },
+  { kind: 'library', x: 74, y: 62 },
+  { kind: 'toppled', x: 38, y: 98 },
+  { kind: 'gatehouse', x: 74, y: 100 },
+  { kind: 'toppled', x: 338, y: 106 },
+  { kind: 'avenue', x: 320, y: 126 },
+  { kind: 'garden', x: 64, y: 128 },
+  { kind: 'gatehouse', x: 324, y: 160 },
+  { kind: 'bath', x: 42, y: 182 },
+  { kind: 'toppled', x: 262, y: 202 },
+  { kind: 'toppled', x: 320, y: 202 },
+  { kind: 'arcade', x: 152, y: 204, watched: true },
+  { kind: 'avenue', x: 218, y: 204 },
+  { kind: 'avenue', x: 34, y: 212 },
+  { kind: 'avenue', x: 262, y: 228 },
+  { kind: 'garden', x: 282, y: 240 },
+  { kind: 'garden', x: 72, y: 248 },
+  { kind: 'bath', x: 152, y: 248 },
+  { kind: 'avenue', x: 110, y: 250, watched: true },
+  { kind: 'toppled', x: 308, y: 250 },
+  { kind: 'gatehouse', x: 226, y: 252 },
+  { kind: 'bath', x: 52, y: 254, watched: true },
+  { kind: 'toppled', x: 286, y: 266 },
+  { kind: 'bath', x: 72, y: 270 },
+  { kind: 'arcade', x: 248, y: 270, watched: true },
+  { kind: 'arcade', x: 126, y: 274 },
+  { kind: 'avenue', x: 224, y: 278 },
+  { kind: 'gatehouse', x: 148, y: 292 },
+  { kind: 'garden', x: 322, y: 298, watched: true },
+  { kind: 'terrace', x: 268, y: 300 },
+  { kind: 'gatehouse', x: 190, y: 308 },
+  { kind: 'terrace', x: 246, y: 310 },
+  { kind: 'bath', x: 46, y: 312, watched: true },
+  { kind: 'library', x: 100, y: 316, watched: true },
+  { kind: 'terrace', x: 284, y: 316 },
+  { kind: 'arcade', x: 138, y: 322, watched: true },
+  { kind: 'terrace', x: 76, y: 324, watched: true },
+  { kind: 'library', x: 180, y: 332, watched: true },
+  { kind: 'arcade', x: 224, y: 336, watched: true },
+  { kind: 'arcade', x: 308, y: 336 },
+  { kind: 'terrace', x: 96, y: 338, watched: true },
+  { kind: 'terrace', x: 156, y: 338, watched: true },
+  { kind: 'library', x: 332, y: 340 },
+];

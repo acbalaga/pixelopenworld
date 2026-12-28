@@ -15,6 +15,14 @@ export interface ScatterEntry {
   weight: number;
 }
 
+/** What is strewn over one kind of ground, and how thickly. */
+export interface ScatterTable {
+  objectRate: number;
+  objects: readonly ScatterEntry[];
+  detailRate: number;
+  details: readonly ScatterEntry[];
+}
+
 export interface FillBiome {
   id: string;
   ground: number;
@@ -37,12 +45,9 @@ export interface FillBiome {
    */
   pools?: readonly { ground: number; above: number }[];
   /** What grows in the biome's wading water. */
-  wet?: {
-    objectRate: number;
-    objects: readonly ScatterEntry[];
-    detailRate: number;
-    details: readonly ScatterEntry[];
-  };
+  wet?: ScatterTable;
+  /** What stands on a pool's dry ground (POW-M9-27). Without one, nothing does. */
+  dry?: ScatterTable;
   /** A true wall: every tile is solid, and no one is meant to find anything in it. */
   wall?: true;
 }
@@ -96,6 +101,39 @@ const reedy = (objectRate: number): NonNullable<FillBiome['wet']> => ({
   detailRate: 0.05,
   details: LILIES,
 });
+
+/** The Crown's paving, wherever it shows through the grass, and its grass wherever that shows through. */
+const CROWN_PAVED: ScatterTable = {
+  detailRate: 0.12,
+  details: [
+    { detail: 'tile.pave_weed_0', weight: 4 },
+    { detail: 'tile.pave_weed_1', weight: 4 },
+    { detail: 'tile.pave_crack', weight: 3 },
+  ],
+  objectRate: 0.026,
+  objects: [
+    { object: 'tile.crown_column', weight: 2 },
+    { object: 'tile.crown_column_broken', weight: 4 },
+    { object: 'tile.crown_urn', weight: 2 },
+    { object: 'tile.statue_footman', weight: 1 },
+    { object: 'tile.plinth_empty', weight: 1 },
+    { object: 'tile.wall_crown_broken', weight: 2 },
+    { object: 'tile.crown_rock_1', weight: 2 },
+  ],
+};
+const CROWN_GRASSED: ScatterTable = {
+  detailRate: 0.09,
+  details: [flower('white', 3), flower('ochre', 2), flower('violet', 1)],
+  objectRate: 0.034,
+  objects: [
+    { object: 'tile.hedge_ball', weight: 3 },
+    { object: 'tile.hedge_block', weight: 2 },
+    { object: 'tile.crown_rock_1', weight: 2 },
+    { object: 'tile.stump', weight: 1 },
+    CROWNWOOD(0, 2),
+    CROWNWOOD(1, 2),
+  ],
+};
 
 export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
   // Sunken Mire (POW-M9-02, regions/05-sunken-mire). Its pools come from one field for the whole
@@ -592,26 +630,32 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
   kingsverge: {
     id: 'kingsverge',
     ground: Terrain.Grass,
-    detailRate: 0.05,
+    detailRate: 0.09,
     details: [flower('white', 3), flower('ochre', 3), { detail: 'tile.gold_leaves', weight: 1 }],
-    objectRate: 0.012,
+    objectRate: 0.034,
     objects: [
       { object: 'tile.crown_rock_1', weight: 2 },
       { object: 'tile.crown_column_broken', weight: 1 },
-      CROWNWOOD(0, 1),
+      { object: 'tile.hedge_ball', weight: 2 },
+      { object: 'tile.hedge_block', weight: 1 },
+      { object: 'tile.crown_urn', weight: 1 },
+      { object: 'tile.stump', weight: 1 },
+      CROWNWOOD(0, 2),
+      CROWNWOOD(1, 1),
     ],
     pools: [{ ground: Terrain.WhitePave, above: 0.62 }],
+    dry: CROWN_PAVED,
   },
   outercourts: {
     id: 'outercourts',
     ground: Terrain.WhitePave,
-    detailRate: 0.07,
+    detailRate: 0.11,
     details: [
       { detail: 'tile.pave_weed_0', weight: 4 },
       { detail: 'tile.pave_weed_1', weight: 4 },
       { detail: 'tile.pave_crack', weight: 3 },
     ],
-    objectRate: 0.02,
+    objectRate: 0.036,
     objects: [
       { object: 'tile.crown_column', weight: 2 },
       { object: 'tile.crown_column_broken', weight: 3 },
@@ -619,15 +663,18 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.statue_footman', weight: 2 },
       { object: 'tile.plinth_empty', weight: 1 },
       { object: 'tile.hedge_ball', weight: 1 },
+      { object: 'tile.wall_crown_broken', weight: 2 },
+      { object: 'tile.crown_rock_1', weight: 2 },
     ],
     pools: [{ ground: Terrain.Grass, above: 0.6 }],
+    dry: CROWN_GRASSED,
   },
   hangingterraces: {
     id: 'hangingterraces',
     ground: Terrain.Grass,
     detailRate: 0.09,
     details: [flower('white', 2), flower('rose', 3), flower('violet', 2), flower('ochre', 1)],
-    objectRate: 0.045,
+    objectRate: 0.055,
     objects: [
       { object: 'tile.hedge_ball', weight: 4 },
       { object: 'tile.hedge_block', weight: 4 },
@@ -636,6 +683,7 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.crown_urn', weight: 1 },
     ],
     pools: [{ ground: Terrain.WhitePave, above: 0.66 }],
+    dry: CROWN_PAVED,
   },
   crownwood: {
     id: 'crownwood',
@@ -645,11 +693,12 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
     objectRate: 0.085,
     objects: [CROWNWOOD(0, 5), CROWNWOOD(1, 5), { object: 'tile.crown_rock_1', weight: 1 }],
     pools: [{ ground: Terrain.Grass, above: 0.62 }],
+    dry: CROWN_GRASSED,
   },
   stormrim: {
     id: 'stormrim',
     ground: Terrain.StormRock,
-    detailRate: 0.035,
+    detailRate: 0.05,
     details: [{ detail: 'tile.storm_scorch', weight: 1 }],
     objectRate: 0.04,
     objects: [
@@ -659,45 +708,52 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.storm_spire_1', weight: 2 },
     ],
     pools: [{ ground: Terrain.Grass, above: 0.7 }],
+    // Flowers alone: Overcast lies low over it, and goes round it at night.
+    dry: { ...CROWN_GRASSED, objectRate: 0 },
   },
   driftrim: {
     id: 'driftrim',
     ground: Terrain.Grass,
-    detailRate: 0.05,
+    detailRate: 0.09,
     details: [flower('white', 3), { detail: 'tile.pave_weed_0', weight: 1 }],
-    objectRate: 0.014,
+    objectRate: 0.032,
     objects: [
       { object: 'tile.crown_rock_1', weight: 2 },
       { object: 'tile.crown_column_broken', weight: 1 },
+      { object: 'tile.hedge_ball', weight: 1 },
+      { object: 'tile.wall_crown_broken', weight: 1 },
     ],
     pools: [{ ground: Terrain.WhitePave, above: 0.55 }],
+    dry: CROWN_PAVED,
   },
   gildedhalls: {
     id: 'gildedhalls',
     ground: Terrain.GiltFloor,
-    detailRate: 0.05,
+    detailRate: 0.08,
     details: [
       { detail: 'tile.pave_weed_1', weight: 3 },
       { detail: 'tile.gold_leaves', weight: 2 },
     ],
-    objectRate: 0.022,
+    objectRate: 0.036,
     objects: [
       { object: 'tile.gilt_pillar', weight: 3 },
       { object: 'tile.gilt_pillar_scraped', weight: 3 },
       { object: 'tile.crown_urn', weight: 1 },
+      { object: 'tile.chair_gilt', weight: 1 },
       { object: 'tile.crown_rock_1', weight: 1 },
     ],
     pools: [{ ground: Terrain.WhitePave, above: 0.5 }],
+    dry: CROWN_PAVED,
   },
   lowerstreets: {
     id: 'lowerstreets',
     ground: Terrain.UnderCobble,
-    detailRate: 0.05,
+    detailRate: 0.09,
     details: [
       { detail: 'tile.pave_weed_0', weight: 3 },
       { detail: 'tile.pave_crack', weight: 2 },
     ],
-    objectRate: 0.03,
+    objectRate: 0.045,
     objects: [
       { object: 'tile.wall_crown_broken', weight: 3 },
       { object: 'tile.crown_rock_1', weight: 2 },
@@ -705,6 +761,7 @@ export const FILL_BIOMES: Readonly<Record<string, FillBiome>> = {
       { object: 'tile.street_sign', weight: 1 },
     ],
     pools: [{ ground: Terrain.Grass, above: 0.6 }],
+    dry: CROWN_GRASSED,
   },
   // Dawnmeadow (M4-04). Open downs: grass, a few bushes and rocks, wide views.
   downs: {

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "saltreach",
-  "hash": "4fda3a2190bc4fd8",
+  "hash": "2c00d0cb61cefd2c",
   "seed": 20260316,
   "chunks": {
     "w": 12,
@@ -462,7 +462,7 @@
       "file": "chunk-1-5.bin",
       "cx": 1,
       "cy": 5,
-      "hash": "2ade6bcc9aab3e1c"
+      "hash": "67b154baa5796024"
     },
     {
       "file": "chunk-2-5.bin",
@@ -546,7 +546,7 @@
       "file": "chunk-3-6.bin",
       "cx": 3,
       "cy": 6,
-      "hash": "80286401d2f75333"
+      "hash": "368a9e13ac0a6fb9"
     },
     {
       "file": "chunk-4-6.bin",
@@ -558,13 +558,13 @@
       "file": "chunk-5-6.bin",
       "cx": 5,
       "cy": 6,
-      "hash": "5ca26debc789eb49"
+      "hash": "84ba16d89094162d"
     },
     {
       "file": "chunk-6-6.bin",
       "cx": 6,
       "cy": 6,
-      "hash": "5078df13fdeb394a"
+      "hash": "ca8fa5ea2fe71a28"
     },
     {
       "file": "chunk-7-6.bin",
@@ -2955,12 +2955,14 @@
   "grounds": {
     "camp_pot": "140,157",
     "creature.barnacle_brute": "79,39d;89,56d;61,82d",
+    "creature.brine_slug": "97,217d;34,160d;97,217n;34,160n",
     "creature.cliff_goat": "37,33d;128,39d;277,33d;36,62d;155,57d;10,78d;85,83d;129,80d;203,86d;224,79d;12,110d;58,110d;39,136d;58,128d",
     "creature.coilback": "255,355n",
     "creature.drowned_sailor": "128,39n;184,36n;114,58n;155,57n;279,62n;156,79n",
     "creature.dune_jackal": "37,33n;79,39n;57,55n;10,78n;61,82n;85,83n;32,105d;32,105n;14,158n;32,158n;62,152d;59,211n;14,226n;58,227n;109,230n;34,254n;35,274n;86,278n",
     "creature.gull_raider": "110,85d;250,109d;32,158d;86,155d",
     "creature.jellyfloat": "262,131;322,132;330,158",
+    "creature.kelp_lurker": "160,220d;220,205d;160,220n;220,205n",
     "creature.kingclaw": "112,200",
     "creature.razorbeak": "112,40d;112,40n;158,40n;184,36d;277,33n;137,62d;137,62n;173,57n;279,62d;129,80n;277,80d;277,80n",
     "creature.reef_eel": "299,106;325,201;290,272",

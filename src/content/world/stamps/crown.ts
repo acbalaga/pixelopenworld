@@ -1,5 +1,5 @@
 import type { StampV2 } from '../../../sim/world/stamp';
-import { ISLANDS, UNDERCITY, UNDER_SPOTS, stairFootKind } from '../drift';
+import { ISLANDS } from '../drift';
 import { Terrain } from '../tileset';
 import { StampBuilder } from './builder';
 import { each } from './ironvale';
@@ -50,7 +50,7 @@ const PAVE = Terrain.WhitePave;
 const ROAD = Terrain.KingRoad;
 
 /** A run of cream wall, two rows of top over a face, with broken ends. */
-function wallRun(
+export function wallRun(
   b: StampBuilder,
   x: number,
   y: number,
@@ -462,6 +462,23 @@ function palace(): StampV2 {
     [60, 44],
   ]);
   b.object(48, 30, 'tile.great_dresser').object(33, 26, 'tile.fuel_store');
+  // Its Stone Heralds, one to the ballroom, one to the glass garden and two on the back lawn, and what
+  // comes down off the roof at night (POW-M9-27). All of them well away from the landings, the Waystone
+  // and the way up from the ferry.
+  for (const [x, y] of [
+    [23, 27],
+    [58, 23],
+    [23, 13],
+    [57, 13],
+  ] as const)
+    b.place('spawner.zc_d_court_herald', x, y).place('spawner.zc_n_court_herald', x, y);
+  b.place('spawner.zc_n_gargoyle', 30, 15).place('spawner.zc_n_gargoyle', 51, 17);
+  for (const [x, y] of [
+    [24, 52],
+    [58, 52],
+    [16, 42],
+  ] as const)
+    b.place('spawner.za_d_gilt_pheasant', x, y).place('spawner.za_n_lantern_owl', x, y);
   return b.toStamp('cr_palace');
 }
 
@@ -513,6 +530,7 @@ const SMALL_ISLANDS: readonly StampV2[] = [
       // A bandstand's floor, and one chair somebody still sits on.
       b.object(4, 8, 'tile.chair_gilt').object(8, 8, 'tile.crown_column_broken');
       b.detail(6, 6, 'tile.pave_weed_0');
+      b.place('spawner.za_d_cloudling', 6, 6);
     },
   ),
   island(
@@ -553,6 +571,7 @@ const SMALL_ISLANDS: readonly StampV2[] = [
     (b) => {
       b.object(5, 3, 'tile.hedge_block').object(6, 3, 'tile.hedge_block');
       b.object(7, 3, 'tile.hedge_ball').object(6, 9, 'tile.crown_urn');
+      b.place('spawner.za_d_gilt_pheasant', 6, 6).place('spawner.za_n_lantern_owl', 6, 6);
     },
   ),
   island(
@@ -610,88 +629,6 @@ function stairHead(): StampV2 {
   const b = new StampBuilder(5, 5, Terrain.UnderCobble);
   b.object(0, 0, 'tile.street_sign').object(4, 0, 'tile.under_lamp');
   return b.toStamp('cr_stair_head');
-}
-
-// ---- The undercity
-
-/**
- * The streets under the drift: ten blocks by four with a canal down the middle, dark and cool. Eight
- * squares are left open where people land, each with a stair up at its side.
- */
-function undercity(): StampV2 {
-  const { w, h } = UNDERCITY;
-  const b = new StampBuilder(w, h, Terrain.UnderCobble);
-  const top = (x: number, y: number): void => void b.object(x, y, 'tile.wall_crown_top');
-  for (let x = 0; x < w; x++) for (const y of [0, h - 1]) top(x, y);
-  for (let y = 0; y < h; y++) for (const x of [0, w - 1]) top(x, y);
-  const local = UNDER_SPOTS.map((s) => ({
-    ...s,
-    x: s.land.x - UNDERCITY.x,
-    y: s.land.y - UNDERCITY.y,
-  }));
-  const [BW, BH] = [14, 12];
-  for (let j = 0; j < 4; j++)
-    for (let i = 0; i < 10; i++) {
-      const [x0, y0] = [3 + 19 * i, 4 + 17 * j];
-      const s = local.find((p) => p.x >= x0 && p.x < x0 + BW && p.y >= y0 && p.y < y0 + BH);
-      const roll = (Math.imul(i + 3, 7919) ^ Math.imul(j + 5, 104729)) >>> 0;
-      if (s) {
-        // A square: paving, a lamp each side, the shop fronts behind it, and its stair.
-        b.rect(x0, y0, BW, BH, PAVE);
-        wallRun(b, x0, y0, BW, { windows: [1, 3, 10, 12], doors: [6] });
-        b.object(x0, y0 + BH - 1, 'tile.under_lamp').object(x0 + BW - 1, y0 + 6, 'tile.under_lamp');
-        b.object(x0 + 1, y0 + 4, 'tile.street_sign');
-        b.detail(s.x, s.y, 'tile.stone_landing');
-        b.place(stairFootKind(s.id), s.foot.x - UNDERCITY.x, s.foot.y - UNDERCITY.y);
-        continue;
-      }
-      if (roll % 5 === 0) {
-        // A block with its front off: rooms to walk through.
-        b.rect(x0, y0, BW, BH, Terrain.Planks);
-        wallRun(b, x0, y0, BW, { windows: [2, 5, 8, 11] });
-        for (let y = y0 + 2; y < y0 + BH; y++) {
-          if (y !== y0 + 6) top(x0, y);
-          if (y !== y0 + 8) top(x0 + BW - 1, y);
-        }
-        b.object(x0 + 4, y0 + 5, 'tile.wall_crown_broken').object(
-          x0 + 9,
-          y0 + 7,
-          'tile.great_dresser',
-        );
-        b.object(x0 + 3, y0 + 9, 'tile.guest_table').object(x0 + 10, y0 + 4, 'tile.crown_rock_1');
-        continue;
-      }
-      // No two blocks are quite the same size, and some run on over the street beside them: the houses
-      // hold the vault up, so their middles are rock.
-      const [l, r, t, d] = [roll % 3, (roll >> 3) % 3, (roll >> 5) % 3, (roll >> 7) % 2];
-      const joined =
-        i < 9 &&
-        (roll >> 9) % 3 === 0 &&
-        !local.some((p) => p.x > x0 + BW && p.x < x0 + 33 && p.y >= y0 && p.y < y0 + BH);
-      const [xa, xb] = [x0 + l, joined ? x0 + BW + 5 : x0 + BW - 1 - r];
-      const [ya, yb] = [y0 + t, y0 + BH - 1 - d];
-      for (let y = ya; y < yb; y++)
-        for (let x = xa; x <= xb; x++)
-          if (y === ya || x === xa || x === xb || y === yb - 1) top(x, y);
-          else b.object(x, y, 'tile.crown_cliff_top');
-      for (let x = xa; x <= xb; x++) {
-        const k = x - xa;
-        const kind =
-          k === 3 + (roll % 3) || k === 10 ? '_door' : (k + j) % 3 === 1 ? '_window' : '';
-        b.object(x, yb, `tile.wall_crown${kind}`);
-      }
-    }
-  // The canal, with a bridge at every street.
-  for (let x = 1; x < w - 1; x++) {
-    const street = (x + 2) % 19 < 5 || x < 3 || x > w - 4;
-    for (let y = 34; y <= 36; y++) b.ground(x, y, street ? Terrain.Planks : Terrain.Water);
-  }
-  for (let i = 0; i < 9; i++)
-    for (const y of [18, 52]) if ((i + y) % 3 === 0) b.object(19 + 19 * i, y, 'tile.under_lamp');
-  for (const x of [46, 122, 160]) b.place('node.fishing_flooded_street', x, 33);
-  // A cellar door in the wall by the north street: the Wet Streets (POW-M9-08 part B).
-  b.object(100, 1, 'tile.cliff_door');
-  return b.toStamp('cr_undercity');
 }
 
 // ---- The dungeons' fronts, and what stands in the courts
@@ -798,7 +735,6 @@ export const CROWN_STAMPS: readonly StampV2[] = [
   pad('cr_pad_w', 'w'),
   pad('cr_pad_n', 'n'),
   stairHead(),
-  undercity(),
   front('cr_garrison_front', 'tile.garrison_front', 26, 3, 3, (b) => {
     each(b, 'tile.statue_footman', [
       [3, 13],

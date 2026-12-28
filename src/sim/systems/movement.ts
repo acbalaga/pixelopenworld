@@ -25,6 +25,7 @@ import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
 import { BOATS_BALANCE } from '../../content/balance/boats';
 import { pointsOf } from '../skills';
+import { outOfWall } from '../walledIn';
 
 /** Target velocity for a direction at a cardinal speed. Diagonals use 1/sqrt(2), so they are not faster. */
 export function targetVelocity(dir: Direction | null, speed: number): { x: number; y: number } {
@@ -284,6 +285,7 @@ export function movementSystem(state: SimState): void {
       continue;
     }
     const moved = nudge(state, id, v.x, v.y);
+    if (moved.x === 0 && moved.y === 0 && !boat && !swimming && outOfWall(state, id)) continue;
     if (slip) {
       slideMoved(state, id, moved);
       continue;

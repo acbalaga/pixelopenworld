@@ -240,6 +240,8 @@ export const PLACE_NAMES: Readonly<Record<string, string>> = {
   'hesters_stone.garden': "Hester's garden",
   'garrison.court': 'the court before the garrison',
   'long_evening.lawn': 'the lawn before the Long Evening',
+  'crown_arcade.stalls': 'the old arcade in the Crown',
+  'lower_streets.saddlers': "the Saddlers' square, under the Crown",
   // The Undercroft (POW-M9-09).
   'halfway_houses.camp': 'the camp at the Halfway Houses',
   'halfway_houses.stall': 'the stall at the Halfway Houses',

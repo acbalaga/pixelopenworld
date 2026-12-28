@@ -31,6 +31,8 @@ import { CR_MOUTHS } from '../../dungeons/crownMinis';
 import { CROWN_BUILT } from '../../dungeons/registry';
 import { WAYSTONES } from '../../waystones';
 import type { Placement, RegionSpec, SpawnZone, TilePoint } from '../types';
+import { cityStamp, CITY_PLANS } from '../../stamps/crownCity';
+import { CROWN_CITY } from './city';
 import { CROWN_CLUSTERS } from './clusters';
 import { CHUNKS, DRIFT_RIM, ZONE_OF } from './zones';
 
@@ -334,6 +336,7 @@ const placements: Placement[] = [
     { kind: stairHeadKind(s.id), ...s.head },
   ]),
   ...RUINS.map((r) => stamp(r.stamp, r)),
+  ...CROWN_CITY.map((r) => stamp(cityStamp(r.kind, r.watched === true), r)),
   ...SPIRE_RINGS.map((r) => stamp('cr_spire_ring', r)),
   { kind: 'spawner.overcast', ...OVERCAST_REST },
   // Gathering and fishing.
@@ -389,6 +392,10 @@ function keptCells(): Set<number> {
   };
   for (const o of Object.values(AT)) keep(o.x - 4, o.y - 4, o.x + 32, o.y + 28);
   for (const o of [...RUINS, ...SPIRE_RINGS]) keep(o.x - 4, o.y - 4, o.x + 20, o.y + 18);
+  for (const o of CROWN_CITY) {
+    const { w, h } = CITY_PLANS[o.kind];
+    keep(o.x - 2, o.y - 2, o.x + w + 1, o.y + h + 1);
+  }
   for (const s of UNDER_SPOTS) keep(s.head.x - 8, s.head.y - 8, s.head.x + 8, s.head.y + 8);
   for (const c of CROWN_CLUSTERS) keep(c.x - 4, c.y - 4, c.x + 4, c.y + 4);
   const ends: readonly [NodeId, NodeId][] = [

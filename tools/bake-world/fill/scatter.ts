@@ -19,9 +19,16 @@ export function fillScatter(spec: RegionSpec, g: Grid): void {
       const id = spec.biomeLegend[biomeAt(spec, x, y)];
       const biome = id ? FILL_BIOMES[id] : undefined;
       if (!biome) continue;
-      // A biome's wading water has a table of its own; other pools grow nothing.
+      // A biome's wading water has a table of its own, and so has other ground its pools lay over it, if
+      // it asks for one: without it, such a pool grows nothing.
       const table =
-        g.ground[i] === biome.ground ? biome : g.ground[i] === Terrain.Wade ? biome.wet : undefined;
+        g.ground[i] === biome.ground
+          ? biome
+          : g.ground[i] === Terrain.Wade
+            ? biome.wet
+            : biome.pools?.some((p) => p.ground === g.ground[i])
+              ? biome.dry
+              : undefined;
       if (!table) continue;
       if (roll(spec.seed, x, y, SALT.object) < table.objectRate) {
         const e = scatterIds(pickWeighted(table.objects, roll(spec.seed, x, y, SALT.objectPick)));

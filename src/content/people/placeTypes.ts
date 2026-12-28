@@ -75,7 +75,8 @@ export interface PlaceDef {
     | 'lightning_house'
     | 'leaning_wall'
     | 'hesters_stone'
-    | 'crown_courts';
+    | 'crown_courts'
+    | 'lower_streets';
   /** Indoors places shelter from weather. */
   indoors: boolean;
   /** The stamp part that makes up a Hearthford place. Absent for the rest. */

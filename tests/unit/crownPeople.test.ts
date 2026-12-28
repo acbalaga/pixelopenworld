@@ -10,7 +10,8 @@ import { FRIEND_LIST } from '../../src/content/regions/crown/people/friendship';
 import { ORIGIN } from '../../src/content/regions/crown/people/placeSpots';
 import { AT, CROWN } from '../../src/content/world/regions/crown/spec';
 import { STAMPS } from '../../src/content/world/stamps';
-import { ISLANDS } from '../../src/content/world/drift';
+import { ISLANDS, UNDER_SPOTS } from '../../src/content/world/drift';
+import { CROWN_CITY } from '../../src/content/world/regions/crown/city';
 import { whereIs } from '../../src/sim/people';
 import { slotFor } from '../../src/sim/systems/schedule';
 import { CHUNK_TILES, decodeChunk } from '../../src/sim/world/chunk';
@@ -114,7 +115,18 @@ describe('the people of the Crown (POW-M9-08)', () => {
 describe('the Crown places (POW-M9-08)', () => {
   it('stand where the region spec puts their stamps', () => {
     for (const k of Object.keys(ORIGIN) as (keyof typeof ORIGIN)[]) {
-      const at = k === 'hester' ? ISLANDS.hester : AT[k];
+      const at =
+        k === 'hester'
+          ? ISLANDS.hester
+          : k === 'arcade'
+            ? CROWN_CITY.find((c) => c.kind === 'arcade' && c.x === ORIGIN.arcade.x)!
+            : k === 'saddlers'
+              ? // Its square's corner is ten tiles west and seven north of where people land in it.
+                (() => {
+                  const { land } = UNDER_SPOTS.find((s) => s.id === 'saddlers')!;
+                  return { x: land.x - 10, y: land.y - 7 };
+                })()
+              : AT[k];
       expect(ORIGIN[k], k).toEqual({ x: at.x, y: at.y });
     }
   });

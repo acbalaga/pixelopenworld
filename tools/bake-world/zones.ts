@@ -230,6 +230,67 @@ export function placeZoneSpawners(spec: RegionSpec, g: Grid): void {
         if (place) g.objects.push({ ...place, kind: zoneSpawnerKind(c, s, hours) });
       }
     }
+  placeMissing(spec, g, dist);
+}
+
+/** Tiles between the spots tried for a creature the lattice left out, and how many it gets. */
+const MISSING = { step: 3, spots: 3, apart: 40 } as const;
+
+/**
+ * The lattice takes a roster's creatures in turn, so in a land cut up by roads and walls one that picks
+ * fights can find every spot that falls to it too near one, and never appear: six creatures in three
+ * regions didn't (POW-M9-27). Whatever a zone lists and the lattice never placed gets up to three spots of
+ * its own, wherever in its zones there is most room. Throws when there is no room at all, so that a
+ * creature with nowhere to live fails the bake and not the player.
+ */
+function placeMissing(spec: RegionSpec, g: Grid, dist: Uint16Array): void {
+  const ids = [...new Set(spec.zones.map((z) => z.roster))];
+  // Out in the land: one that only a dungeon's room holds is still missing from its zone.
+  const rows = (spec.surfaceRows ?? spec.chunks.h) * CHUNK_TILES;
+  const here = new Set(
+    g.objects
+      .filter((o) => o.y < rows && o.kind.startsWith('spawner.z'))
+      .map((o) => SPAWNERS[o.kind]?.creature),
+  );
+  for (const id of ids) {
+    const roster = ROSTERS[id];
+    if (!roster?.step) continue;
+    const zones = spec.zones.filter((z) => z.roster === id);
+    const lists: ['day' | 'night', readonly string[]][] = [['day', roster.creatures]];
+    if (roster.night) lists.push(['night', roster.night]);
+    for (const [when, list] of lists) {
+      const hours = roster.night ? when : undefined;
+      for (const c of list) {
+        const h = CREATURES[c]?.habitat;
+        if (here.has(c) || h) continue;
+        const fights = picksFights(c, hours);
+        // Room for its reach as well, as on the lattice; where a zone has none, the bare rule.
+        const clear = fights ? SPAWNS.clearTiles : CALM_CLEAR;
+        const spots: (TilePoint & { d: number })[] = [];
+        for (let y = 1; y < g.h - 1; y += MISSING.step)
+          for (let x = 1; x < g.w - 1; x += MISSING.step) {
+            const d = dist[g.at(x, y)] as number;
+            if (d <= clear || !openGround(g, x, y)) continue;
+            // The first zone that holds a tile is the one it belongs to, as on the lattice.
+            const zone = spec.zones.find((z) => inPolygon(z.polygon, x, y));
+            if (zone && zones.includes(zone)) spots.push({ x, y, d });
+          }
+        spots.sort((a, b) => b.d - a.d || a.y - b.y || a.x - b.x);
+        const roomy = spots.filter((p) => p.d > ZONE_CLEAR);
+        if (fights && roomy.length > 0) spots.splice(0, spots.length, ...roomy);
+        const taken: TilePoint[] = [];
+        for (const p of spots) {
+          if (taken.length >= MISSING.spots) break;
+          if (taken.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < MISSING.apart)) continue;
+          taken.push(p);
+        }
+        if (taken.length === 0)
+          throw new BakeError(`region ${spec.id}`, `roster ${id}`, `${c} has nowhere to stand`);
+        for (const { x, y } of taken)
+          g.objects.push({ x, y, kind: zoneSpawnerKind(c, roster.step, hours) });
+      }
+    }
+  }
 }
 
 /**

@@ -1,4 +1,5 @@
 import {
+  CROWN_VISIT,
   HOME_REGIONS,
   LOST_CAMPS,
   REGION_CROWD,
@@ -28,11 +29,15 @@ export const homeRegion = (t: TravelerIdentity): string => HOME_REGIONS[t.home] 
 export const campKept = (t: TravelerIdentity): string | undefined =>
   Object.values(LOST_CAMPS).find((c) => c.handle === t.handle)?.place;
 
-/** The region a Traveler plays in on real day `day`: home, or by dice the first town or anywhere. */
+/** The region a Traveler plays in on real day `day`: home, or by dice the first town, the Crown, or anywhere. */
 export function regionOn(seed: number, t: TravelerIdentity, day: number): string {
   const home = homeRegion(t);
   if (!Number.isFinite(day) || campKept(t)) return home;
-  if (home !== 'dawnmeadow' && hash01(seed, t.slot, 812, day) < TOWN_VISIT) return 'dawnmeadow';
+  if (home !== 'dawnmeadow') {
+    const roll = hash01(seed, t.slot, 812, day);
+    if (roll < TOWN_VISIT) return 'dawnmeadow';
+    if (roll >= 1 - (CROWN_VISIT[home] ?? 0)) return 'crown';
+  }
   const odds = ROAM_CHANCE[t.archetype] ?? 0;
   if (odds <= 0) return home;
   if (hash01(seed, t.slot, 807, day) >= odds) return home;

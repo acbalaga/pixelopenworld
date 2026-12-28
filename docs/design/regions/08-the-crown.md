@@ -69,7 +69,7 @@ Grrrrccrrrw^
 - **Nothing you need is only across the drift.** The road, the camp, both ways in, the Garrison and all six hermits can be reached on foot. The drift is the short way, and the way to the best things.
 - **It never strands you.** Every stone comes back, and a Waystone always works.
 - **Creatures don't follow you onto a stone,** apart from the ones that fly.
-- **Resting:** the undercity is cool, dark and mostly quiet. It holds some of the region's best secrets, so a fall isn't only bad luck.
+- **Resting:** the undercity is cool and dark. Shy things live round the squares, and what picks a fight keeps to the far crossings, 14 tiles or more from anywhere you can land. It holds some of the region's best secrets, so a fall isn't only bad luck.
 
 ## The Cold Forge
 
@@ -91,6 +91,8 @@ Everything but skysteel can also be made in any hub, so nobody has to camp here.
 | Drift     | Skimmer (shy, swims in the air), Rift Hawk (territorial)                     | Grapnel (hostile, looks like rock), **Overcast** (field boss) |
 | Storm rim | Storm Drake (hostile), Spark Swarm (hostile in storms, swarm)                | Storm Drake (hostile), Spark Swarm                            |
 | Palace    | Stone Herald (hostile)                                                       | Stone Herald (hostile), Gargoyle (hostile)                    |
+| Verges    | Gilt Pheasant (shy), Cloudling (shy)                                         | Lantern Owl (curious)                                         |
+| Undercity | Cloudling (shy), Footman (territorial)                                       | Lantern Owl (curious), Footman, Gargoyle (hostile)            |
 
 - **Dungeon only:** Guest (harmless until it notices you) and Loose Stone (hostile, part of the wall a moment ago).
 - **Six you can tame:** Skimmer (ride, and it crosses two-tile gaps), Thunder Elk (ride), Gilt Pheasant, Cloudling, Lantern Owl, Topiary Stag.
@@ -231,6 +233,17 @@ The rooms, twists and ways without a fight follow the plan above. These things w
 Fights were tuned with the fight simulator at tier 8 par: the Gatekeeper's Stone has 6,400 Health, the Drillmaster 8,200, the Chamberlain 6,900 and the Regent 11,500. The simulator only trades blows, and knows nothing of winches, statues, clocks or shutters. Face-on losses there (Heavy, Ember and Tide above all) are a prompt to use the room, to be judged at gate G10.
 
 The save format is unchanged. Winches, orders, seals and opened ways stay as they were left. The parts of a boss's room are set back when you leave.
+
+### As built (POW-M9-27)
+
+The owner came up into the Crown from the Undercroft on December 28, 2026, and "it felt empty". Four things made it so, and each is changed:
+
+- **Four of its creatures stood nowhere on the land.** Stone Herald, Grapnel, Rift Hawk and Topiary Stag had no spot, because the baker's lattice never reached them. It now finds a spot for every creature a zone lists, or fails, and a test holds all eight lands to it. The palace and the undercity are stamps, which no zone reaches, so their creatures are placed by hand.
+- **The undercity was walls and cobbles.** Twenty-odd of its houses are open now, as rooms to walk through or yards with a fountain and somebody's washing. Each of the eight squares shows the trade it was named for. There are boats on the canal, and moss and puddles underfoot.
+- **The land above was bare in long stretches.** Forty-three more ruins of eight kinds stand on it: a terrace of houses, an arcade, an avenue of statues, a garden, a bath, a library, a gatehouse, and whatever fell hardest. Paving that shows through grass, and grass that shows through paving, grow and hold things too. Counted over a phone's screen, there is now more in view here than in the Glass Desert, and by day more alive than in any other land.
+- **About two Travelers were online in all of it of an evening.** Now there are about four, as some come up from Saltreach and Whisperwood for the day. They also meet at the Saddlers' square, beside the stair from the Undercroft, and at an arcade in the courts.
+
+It still has no town and no shop, and the safe ground is as it was: nothing that picks a fight stands within 12 tiles of the King's Road, a Waystone, the camp or a hermit. The 18 story slots and the guestbook wait for M10. The save format is unchanged. A character saved where a wall now stands is set on the nearest open ground at their first step.
 
 ## Pacing
 

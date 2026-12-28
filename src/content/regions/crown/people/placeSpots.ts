@@ -17,6 +17,9 @@ export const ORIGIN = {
   hester: { x: 258, y: 170 },
   garrison: { x: 98, y: 283 },
   evening: { x: 66, y: 164 },
+  // An arcade by the southern road, and the Saddlers' square in the streets (POW-M9-27).
+  arcade: { x: 126, y: 274 },
+  saddlers: { x: 213, y: 409 },
 } as const;
 
 type O = { x: number; y: number };
@@ -186,6 +189,31 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [12, 12],
       [9, 14],
       [14, 15],
+    ],
+  ),
+  // Under what is left of an arcade, by the road through the courts.
+  'crown_arcade.stalls': spot(
+    ORIGIN.arcade,
+    [1, 2, 15, 7],
+    [
+      [8, 5],
+      [3, 6],
+      [12, 6],
+      [10, 7],
+      [5, 6],
+    ],
+  ),
+  // The square beside the stair from the Undercroft, round a fire somebody keeps in.
+  'lower_streets.saddlers': spot(
+    ORIGIN.saddlers,
+    [1, 4, 11, 7],
+    [
+      [4, 7],
+      [6, 7],
+      [2, 7],
+      [8, 8],
+      [4, 10],
+      [10, 10],
     ],
   ),
 };

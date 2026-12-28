@@ -662,6 +662,14 @@ export const INDEX_PLACES: readonly IndexEntry[] = [
   },
   { id: 'underlake.shelf', region: 'undercroft', name: 'the shelf by the Underlake', tier: 5 },
   { id: 'old_diggings.seam', region: 'undercroft', name: 'the seam in the Old Diggings', tier: 5 },
+  // Two more in the Crown (POW-M9-27), last because a Traveler's place is saved as an index into this list.
+  { id: 'crown_arcade.stalls', region: 'crown', name: 'the old arcade in the Crown', tier: 8 },
+  {
+    id: 'lower_streets.saddlers',
+    region: 'crown',
+    name: "the Saddlers' square, under the Crown",
+    tier: 8,
+  },
 ];
 
 /** Every point of interest. */

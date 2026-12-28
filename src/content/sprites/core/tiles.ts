@@ -506,8 +506,11 @@ const crown: TileDef[] = [
     'storm_scorch',
     'stone_landing',
     'carpet_court',
+    'glow_moss_0',
+    'glow_moss_1',
+    'street_puddle',
   ].map((n) => ({ ...detailTile(`tile.${n}`), tags: [] })),
-  ...['crownwood_0_canopy', 'crownwood_1_canopy'].map((n) =>
+  ...['crownwood_0_canopy', 'crownwood_1_canopy', 'washing_line'].map((n) =>
     solidTile(`tile.${n}`, { layer: 'overhead', collision: 'none' }),
   ),
   ...[
@@ -577,6 +580,12 @@ const crown: TileDef[] = [
     'lone_doorway',
     'floating_pebble',
     'cloud_easel',
+    'under_stall_0',
+    'under_stall_1',
+    'under_boat',
+    'rope_coil',
+    'market_sacks',
+    'stock_shelf',
   ].map((n) => solidTile(`tile.${n}`)),
 ];
 
