@@ -61,6 +61,8 @@ export const BOAT_STRINGS = {
   repaired: 'The hull is made good. Your {boat} is sound again.',
   boarded: 'You step aboard the {boat}.',
   left: 'You step ashore at {dock}.',
+  /** On starting again after a save made aboard (POW-M9-28). */
+  cameIn: 'Your boat came in while you rested. You are at {dock}.',
   /** The swell at the edge of the water a boat may sail (POW-M8-05 part C). */
   turnedBack: {
     skiff: 'The swell is too much for a skiff. The open sea is for a bigger hull.',

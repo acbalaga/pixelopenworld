@@ -361,7 +361,7 @@ import { px } from '../sim/kernel/fixed';
 import { createDemoState, deserializeState, hashState, type SimState } from '../sim/state';
 import { stepWorld } from '../sim/step';
 import { TACTICS_STRINGS } from '../content/strings/tactics';
-import { TRACK_DONE_TILES, readTrack } from '../ui/menu/mapTags';
+import { TRACK_DONE_TILES, readTrack, whereAbouts } from '../ui/menu/mapTags';
 import { TacticsAssist } from '../sim/tactics/assist';
 import { PatrolDriver, takesControl } from '../sim/patrol/drive';
 import { anyInput, takesOver } from '../platform/input/actions';
@@ -2661,12 +2661,14 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (!boat || !boat.at) continue;
       const dock = DOCK_BY_ID[boat.at];
       if (!dock) continue;
-      let b = berths.get(dock.id);
+      // Low water moves a berth out to the sea.
+      const at = `${dock.id}${Math.floor((state.world?.tideHeight ?? 0) / 10)}`;
+      let b = berths.get(at);
       if (!b) {
         const found = berthTile(state, dock);
         if (!found) continue;
         b = found;
-        berths.set(dock.id, b);
+        berths.set(at, b);
       }
       // Tiers lying at one berth stand a little apart so each can be seen.
       const off = BOAT_TIERS.indexOf(t) * 6;
@@ -3164,11 +3166,11 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
                       : TIDE_STRINGS.lampwickBell[e.kind === 'warn' ? 'warn' : 'flood'],
                 });
               else if (e.type === 'tideStranded' && e.who === who)
-                router.post({
-                  lane: 'chat',
-                  channel: 'system',
-                  text: e.cause === 'swim' ? TIDE_STRINGS.washedAshore : TIDE_STRINGS.stranded,
-                });
+                // On the screen, not only in the log: it moves the player (POW-M9-28).
+                notices.toast(
+                  `${e.cause === 'swim' ? TIDE_STRINGS.washedAshore : TIDE_STRINGS.stranded} ${whereAbouts(feetTile(apos), regionId, state.map.waystones)}`.trim(),
+                  'sea',
+                );
               // Sunken Mire's water (POW-M9-02): rings and bubbles, and a line for what changed.
               else if (e.type === 'ripple' || e.type === 'bubbles')
                 ripples.push({ x: e.x, y: e.y, born: now, bubbles: e.type === 'bubbles' });
@@ -3909,6 +3911,12 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           drawClouds(now);
           if (drawnRoom) drawNoonRoom(fxPen, state, who, now);
           if (drawnRoom) drawCrownBoss(fxPen, state, now);
+          if (state.cameIn) {
+            delete state.cameIn;
+            const b = BOAT_TIERS.map((t) => state.boats.owned[t]).find((o) => o);
+            const dock = BOAT_STRINGS.docks[b?.home as keyof typeof BOAT_STRINGS.docks];
+            if (dock) notices.toast(BOAT_STRINGS.cameIn.replace('{dock}', dock), 'sea');
+          }
           if (jumped) {
             jumped = false;
             if (Math.hypot(pxX / 16 - CROWN_JUMP.down.x, pxY / 16 - CROWN_JUMP.down.y) < 4)

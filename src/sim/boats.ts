@@ -7,7 +7,7 @@ import {
 } from '../content/balance/boats';
 import { DOCKS, DOCK_BY_ID, DRY_DOCK, SEA_CROSSING, type Dock } from '../content/boats';
 import { Terrain } from '../content/world/tileset';
-import { boatPassable, isAboard, moorBoats, placeOnTile } from './boatMoor';
+import { boatPassable, hazardStops, isAboard, moorBoats, placeOnTile } from './boatMoor';
 import { newBoat, type OwnedBoat } from './boatState';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -16,7 +16,7 @@ import { countItem, removeItem } from './items';
 import { addStack } from './stacks';
 import { currentRegion } from './region';
 import type { SimState } from './state';
-import { feetTile, isFlooded } from './tide';
+import { NSEW, feetTile, isFlooded, runsOn, tileKey } from './tide';
 
 /**
  * Boats (POW-M8-05 part B). A boat is registered to the player, not an item. Every refusal says why
@@ -58,7 +58,11 @@ const tileOf = (state: SimState, who: EntityId): { x: number; y: number } | null
   return p ? feetTile(p) : null;
 };
 
-/** The dock or landing within reach of the avatar, nearest first, or null. */
+/**
+ * The dock or landing within reach of the avatar, nearest first, or null. Aboard, the water a boat lies
+ * in there is within reach of it too: Port Brine's pier runs out farther than a step, and nobody could
+ * land at their own home dock (POW-M9-28).
+ */
 export function dockNear(state: SimState, who: EntityId): Dock | null {
   const t = tileOf(state, who);
   if (!t || state.region === undefined) return null;
@@ -66,7 +70,12 @@ export function dockNear(state: SimState, who: EntityId): Dock | null {
   let bestD = BOAT_RULES.reachTiles ** 2 + 1;
   for (const d of DOCKS) {
     if (d.region !== currentRegion(state)) continue;
-    const dd = (d.x - t.x) ** 2 + (d.y - t.y) ** 2;
+    let dd = (d.x - t.x) ** 2 + (d.y - t.y) ** 2;
+    const out = BOAT_RULES.reachTiles + BOAT_RULES.berthSearch;
+    if (dd >= bestD && dd <= out * out && isAboard(state)) {
+      const b = berthTile(state, d);
+      if (b) dd = (b.x - t.x) ** 2 + (b.y - t.y) ** 2;
+    }
     if (dd < bestD) {
       bestD = dd;
       best = d;
@@ -87,38 +96,38 @@ export function inDryDock(state: SimState, who: EntityId): boolean {
   );
 }
 
-const NSEW: readonly (readonly [number, number])[] = [
-  [0, -1],
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-];
-
 /**
  * The water a boat floats in at a dock or landing: the nearest tile a boat can float on, searched
  * breadth first from the dock's tile through anything (a pier, a beach, the shallows), ties north,
- * east, south, west. Null if the sea is out of reach.
+ * east, south, west. A pool that low water left behind is passed over for the sea beyond it, and a rock
+ * is no berth (POW-M9-28). Null if there is no water in reach.
  */
 export function berthTile(state: SimState, dock: Dock): { x: number; y: number } | null {
   const w = state.world;
   if (!w) return null;
   const seen = new Set<number>();
-  const key = (x: number, y: number): number => y * 100003 + x;
+  const floats = (x: number, y: number): boolean =>
+    boatPassable(w, x, y) && !hazardStops(w, dock.region, x, y);
+  const pools = new Set<number>();
+  let pool: { x: number; y: number } | null = null;
   const q: { x: number; y: number; d: number }[] = [{ x: dock.x, y: dock.y, d: 0 }];
-  seen.add(key(dock.x, dock.y));
+  seen.add(tileKey(dock.x, dock.y));
   for (let i = 0; i < q.length; i++) {
     const c = q[i] as { x: number; y: number; d: number };
-    if (boatPassable(w, c.x, c.y)) return { x: c.x, y: c.y };
+    if (floats(c.x, c.y)) {
+      if (runsOn(c.x, c.y, BOAT_RULES.openWater, floats, pools)) return { x: c.x, y: c.y };
+      pool ??= { x: c.x, y: c.y };
+    }
     if (c.d >= BOAT_RULES.berthSearch) continue;
     for (const [dx, dy] of NSEW) {
       const x = c.x + dx;
       const y = c.y + dy;
-      if (seen.has(key(x, y))) continue;
-      seen.add(key(x, y));
+      if (seen.has(tileKey(x, y))) continue;
+      seen.add(tileKey(x, y));
       q.push({ x, y, d: c.d + 1 });
     }
   }
-  return null;
+  return pool;
 }
 
 /** The boat of a tier, if the player owns one. */

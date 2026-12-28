@@ -118,6 +118,8 @@ export const BOAT_RULES = {
    * head; the landings have the sea within three.
    */
   berthSearch: 20,
+  /** Water of fewer tiles than this is a pool the tide left, and no berth while the sea is in reach. */
+  openWater: 400,
   /** Woodworking XP for building and repairing, by tier index (balance only: the skill table pays it). */
   buildXp: [20, 45, 80],
 } as const;

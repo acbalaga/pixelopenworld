@@ -11,9 +11,11 @@ export const TIDE_STRINGS = {
     flood: "Lampwick's bell tolls. The causeway is under water.",
   },
   /** The avatar is moved out of a flooding tile. */
-  stranded: 'The water rises round your feet and carries you back to dry ground. You are winded.',
-  /** Out of breath in the shallows: carried to the nearest dry ground. */
-  washedAshore: 'You tire in the water and the swell carries you to the shore. You are winded.',
+  stranded: 'The tide carries you back to dry ground, winded.',
+  /** Out of breath in the shallows: carried to the nearest shore. */
+  washedAshore: 'You tire, and the swell carries you to the shore, winded.',
+  /** After either: `away` is "42 steps south" and `place` a Waystone's town (POW-M9-28). */
+  where: 'You are {away} of {place}.',
   /** The tide board in Harbor Square: the next two turns. */
   board: {
     title: 'Tide board',

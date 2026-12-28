@@ -1,6 +1,8 @@
 import { MAP_STRINGS as S } from '../../content/strings/map';
 import { fill } from '../../content/strings/skills';
+import { TIDE_STRINGS } from '../../content/strings/tide';
 import { NOTE_TAGS, TOWNS, type TagGlyph } from '../../content/world/mapTags';
+import { HUB_STONES, WAYSTONES, stoneKey } from '../../content/world/waystones';
 import { landEnd } from './mapGround';
 import type { MapView, StoneView } from './mapModel';
 
@@ -55,6 +57,28 @@ export function awayTo(
   if (far < 3) return { far, text: S.hereNow };
   const at = ((Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) % 8) + 8) % 8;
   return { far, text: fill(S.away, { n: far, dir: S.dirs[at]! }) };
+}
+
+/**
+ * "You are 42 steps south of Harbor Square.": a tile told from the nearest Waystone the player has
+ * touched in this region, or from its hub's before the first one (POW-M9-28). Nothing below ground.
+ */
+export function whereAbouts(
+  at: { x: number; y: number },
+  region: string,
+  attuned: readonly string[],
+): string {
+  const all = WAYSTONES[region] ?? [];
+  const met = all.filter((w) => attuned.includes(stoneKey(region, w.id)));
+  const from = (met.length > 0 ? met : all.filter((w) => w.id === HUB_STONES[region])).sort(
+    (a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y),
+  )[0];
+  const name = S.waystones[from?.id as keyof typeof S.waystones];
+  if (!from || !name || at.y >= landEnd(region)) return '';
+  const away = awayTo(from, at);
+  return (away.far ?? 0) < 3
+    ? ''
+    : fill(TIDE_STRINGS.where, { away: away.text, place: name.replace(/ Waystone$/, '') });
 }
 
 /**

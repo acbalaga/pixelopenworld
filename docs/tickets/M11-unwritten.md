@@ -129,7 +129,7 @@ Scope:
 
 - Six great foes, each with signs to track, a fight, a way past it that is not a fight, a piece of its own the first time, and a return after seven in-game days in another place with a twist.
 - Bounties: a request kind of its own on three boards, with its own coin table.
-- **Fault to fix here, or sooner as its own small PR if the owner asks:** `REQUEST_BALANCE.standing.defeat.coinPerTier` stops at tier 4, so `requestGen.ts` pays the tier 1 rate (12 coin) for tiers 5 and up. Extend the table to 8, and fail in validation when a creature's tier has no entry.
+- Give the new tiers their pay in `REQUEST_BALANCE.standing.defeat.coinPerTier`. It has one for each tier up to 8, and `requestBoard.test.ts` fails for a creature of a tier without one (POW-M9-28).
 - The journal's page under "Beyond the tally". The furthest-out board in `sim/rankings`, with Travelers' values derived as the others are.
 
 Acceptance: each foe can be settled both ways (tests). None of the page's entries counts in `completion.ts`; a save at 100% stays there. The fight simulator meets each foe at tier 8 par and reports.
