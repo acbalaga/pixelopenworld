@@ -24,6 +24,7 @@ import { STALL_GOODS } from '../../content/festivals';
 import { SONG_BY_ID } from '../../content/festivals/songs';
 import { dayIndex } from '../../sim/time';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
+import { handsOver } from '../../sim/systems/requestGoods';
 import { xpToNext } from '../../sim/skills';
 import { RECIPE_COIN_MAX, maxItemPerKill, purchaseRange } from './bounds';
 import type { Reason } from './reasons';
@@ -312,12 +313,12 @@ export function ledgerRules(v: View): Reason[] {
   // Coin a request paid before its reward was raised: an older save was paid the smaller sum.
   let raised = 0;
   const gifts: Record<string, number> = {};
-  // Handed over when a request is taken (a letter to carry), so it counts from the moment it is held.
+  // Handed over as a request is taken or a step is done, so it counts from the moment it is held.
   const handed: Record<string, number> = {};
   for (const [id, r] of Object.entries(journal.requests)) {
     const def = findRequest(id) ?? r.gen;
     if (!def) continue;
-    if (!r.gen) for (const g of def.give ?? []) handed[g.item] = (handed[g.item] ?? 0) + g.qty;
+    if (!r.gen) for (const g of handsOver(def)) handed[g.item] = (handed[g.item] ?? 0) + g.qty;
     if (r.state !== 'done' && r.state !== 'ready') continue;
     const sol = def.solutions.find((s) => s.id === r.solution);
     for (const o of sol?.steps ?? []) {

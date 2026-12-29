@@ -54,10 +54,14 @@ const REAL: DialogueRefs = {
 /**
  * The most choices a node can show at once. An offer and a reminder for one request test its state
  * (not yet taken, or under way), so only one of the two is ever on screen: the pair counts once.
+ * On a page of work each job shows only when its turn falls on that page, so however many jobs it
+ * lists, no more than the page holds are on screen.
  */
 export function mostShown(choices: readonly Choice[]): number {
   const seen = new Set<string>();
   let n = 0;
+  let paged = 0;
+  let page = 0;
   for (const c of choices) {
     // The request whose state decides whether this choice shows: its offer (not yet taken) or its
     // reminder (under way). The two never show together, whatever else the offer needs.
@@ -66,9 +70,13 @@ export function mostShown(choices: readonly Choice[]): number {
       if (seen.has(only.request)) continue;
       seen.add(only.request);
     }
-    n++;
+    const turn = c.if?.find((k) => 'anyOf' in k && k.below !== undefined);
+    if (turn && 'anyOf' in turn) {
+      page = Math.max(page, (turn.below as number) - turn.atLeast);
+      paged++;
+    } else n++;
   }
-  return n;
+  return n + Math.min(paged, page);
 }
 
 export function validateDialogue(
@@ -82,6 +90,7 @@ export function validateDialogue(
     else if (v.includes('—')) errors.push(`${where}: string ${key} has an em dash`);
   };
   const cond = (where: string, c: Cond): void => {
+    if ('anyOf' in c) for (const list of c.anyOf) for (const k of list) cond(where, k);
     if ('item' in c && !refs.items.has(c.item)) errors.push(`${where}: unknown item ${c.item}`);
     if ('skill' in c && !refs.skills.has(c.skill))
       errors.push(`${where}: unknown skill ${c.skill}`);

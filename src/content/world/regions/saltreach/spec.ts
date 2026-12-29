@@ -294,6 +294,8 @@ const placements: Placement[] = [
   // The sea (POW-M8-05 part C): its fishing shoals and the spawners of its creatures.
   ...SHOALS['saltreach']!.map((s) => ({ kind: 'node.fishing_sea', x: s.x, y: s.y })),
   ...SEA_SPAWNS['saltreach']!.map((s) => ({ kind: s.kind, x: s.x, y: s.y })),
+  // The rats of Brannagh's quay ring, out on the shore north of the long pier after dark (POW-M9-30).
+  { kind: 'spawner.za_n_wreck_rat', x: 239, y: 121 },
   // Kingclaw's spawner, at the salt pans end of its tide line (regions/saltreach/roamers.ts).
   { kind: 'spawner.kingclaw', x: 112, y: 200 },
   // The dungeons (POW-M8-06 part B1): their rooms under the region, and the portals outside. The

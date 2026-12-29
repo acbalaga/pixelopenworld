@@ -31,4 +31,5 @@ export const reach = (
   room: d.roomId(to),
   from: d.portal(from, to),
   withinTicks: 3600,
+  anyDoor: true,
 });

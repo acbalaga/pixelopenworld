@@ -33,7 +33,8 @@ import {
 } from '../../src/sim/skills';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
-import { advanceTrials, deliverTrials, trialsSystem } from '../../src/sim/systems/trials';
+import { onTalk } from '../../src/sim/systems/requests';
+import { advanceTrials, trialsSystem } from '../../src/sim/systems/trials';
 
 const OPEN = { solidAt: (): number => 0 };
 
@@ -331,12 +332,12 @@ describe('objective kinds', () => {
       add({ objective: { kind: 'deliver', item: 'item.sunwort', qty: 2, to: 'npc.cook' } }),
       (s, me) => {
         give(s, me, 'item.sunwort', 1, 'gather');
-        deliverTrials(s, me, 'npc.cook');
+        onTalk(s, me, 'npc.cook');
         expect(passed(s, me)).toBe(false);
         give(s, me, 'item.sunwort', 1, 'gather');
-        deliverTrials(s, me, 'npc.guard');
+        onTalk(s, me, 'npc.guard');
         expect(passed(s, me)).toBe(false);
-        deliverTrials(s, me, 'npc.cook');
+        onTalk(s, me, 'npc.cook');
         expect(passed(s, me)).toBe(true);
         expect(s.entities.comps.inventory[me]!.slots.some((x) => x?.item === 'item.sunwort')).toBe(
           false,
@@ -351,10 +352,10 @@ describe('objective kinds', () => {
       }),
       (s, me) => {
         addItem(s.entities.comps.inventory[me]!, 'item.sunwort', 1, { q: 1 });
-        deliverTrials(s, me, 'npc.cook');
+        onTalk(s, me, 'npc.cook');
         expect(passed(s, me)).toBe(false);
         addItem(s.entities.comps.inventory[me]!, 'item.sunwort', 1, { q: 2 });
-        deliverTrials(s, me, 'npc.cook');
+        onTalk(s, me, 'npc.cook');
         expect(passed(s, me)).toBe(true);
       },
     );
@@ -424,10 +425,10 @@ describe('every authored Trial has a scripted run', () => {
     },
     'trial.cooking.15': (s, me) => {
       addItem(s.entities.comps.inventory[me]!, 'item.hearty_stew', 1);
-      deliverTrials(s, me, 'npc.cook');
+      onTalk(s, me, 'npc.cook');
       expect(trialPassed(sk(s, me), 'skill.cooking', 15)).toBe(false);
       addItem(s.entities.comps.inventory[me]!, 'item.hearty_stew', 1, { q: 1 });
-      deliverTrials(s, me, 'npc.cook');
+      onTalk(s, me, 'npc.cook');
     },
     'trial.foraging.15': (s, me) => {
       s.worldTick = DAWN;

@@ -1,9 +1,8 @@
 import type { FixtureDef } from '../world/fixtures';
 
 /**
- * Places Saltreach's requests and Threads send people to (POW-M8-06 part C2): the end of the long
- * pier, where the keepers' shanty is sung at dusk (r25). Region tiles. The flags are read by the
- * requests' `flag` steps.
+ * Places Saltreach's requests and Threads send people to (POW-M8-06 part C2). Region tiles. The
+ * flags are read by the requests' `flag` steps.
  */
 export const SR_REQUEST_FLAGS = {
   pierSong: 'request.sr_pier_song',
@@ -17,8 +16,6 @@ export const SR_REQUEST_FLAGS = {
 } as const;
 
 export const SR_REQUEST_SITES: readonly { kind: string; x: number; y: number }[] = [
-  // On the long pier, past the standing spots of the people there.
-  { kind: 'fixture.sr_req_pier_song', x: 241, y: 153 },
   // The Twins' beach (the maiden run), and a verse stone on each of four islands, a step inland of
   // the landing where a boat puts in.
   { kind: 'fixture.sr_req_maiden', x: 333, y: 145 },
@@ -48,7 +45,8 @@ export const SR_REQUEST_FIXTURES: readonly FixtureDef[] = [
     type: 'vigil',
     secret: { radius: 24, flag },
   })),
-  // The song is a Performance of rank 30 sung at dusk on the planks.
+  // Where the shanty was once counted by standing there (POW-M9-30: a song is sung now). No longer
+  // placed. Kept so a save that holds its flag still reads.
   {
     kind: 'fixture.sr_req_pier_song',
     type: 'vigil',

@@ -57,6 +57,7 @@ export const WW_REQUEST_FIXTURES: readonly FixtureDef[] = [
       flag: WW_REQUEST_FLAGS.crown,
       phases: ['night'],
       need: { skill: 'skill.stealth', points: 15 },
+      unseen: true,
     },
   },
   // Standing under the yew is finding it.

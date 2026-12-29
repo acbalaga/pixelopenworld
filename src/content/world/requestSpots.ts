@@ -80,8 +80,6 @@ const KNOWN_CR: readonly string[] = [
 /** What the asker can place: a named building, a road, or a tree already found. */
 const KNOWN: ReadonlySet<string> = new Set([
   'fixture.req_clock',
-  'fixture.sr_req_pier_song',
-  'fixture.iv_req_inn_song',
   'fixture.ww_req_stave',
   // Sunken Mire: what stands beside the boards, at a camp, or in a room the asker can name.
   SM_SITES.lamp,

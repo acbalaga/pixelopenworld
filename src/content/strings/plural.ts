@@ -3,6 +3,10 @@ const LAST_WORD: Readonly<Record<string, string>> = {
   Bones: 'Bones',
   Crayfish: 'Crayfish',
   Deer: 'Deer',
+  Footman: 'Footmen',
+  Grouse: 'Grouse',
+  Ox: 'Oxen',
+  Peatman: 'Peatmen',
   Strawman: 'Strawmen',
   Wolf: 'Wolves',
 };

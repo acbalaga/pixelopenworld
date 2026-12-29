@@ -104,11 +104,12 @@ export type TrialObjective =
   | { kind: 'gather'; item?: string; tag?: string; count: number; phases?: DayPhase[] }
   | {
       kind: 'perform';
-      /** `haggle` is a better price won at a counter, `sleepOutdoors` a night under the sky, `readManual` a technique read from a book. */
+      /** `song` is any song played to its end, `haggle` a better price won at a counter, `sleepOutdoors` a night under the sky, `readManual` a technique read from a book. */
       action:
         | 'perfectDodge'
         | 'parry'
         | 'technique'
+        | 'song'
         | 'haggle'
         | 'sleepOutdoors'
         | 'readManual'
@@ -136,7 +137,8 @@ export type TrialObjective =
   /** Feed creatures by hand (M4-05 feeding). A creature kind, or any. */
   | { kind: 'feed'; creature?: string; count: number }
   | { kind: 'deliver'; item: string; qty: number; minQuality?: Quality; to: string }
-  | { kind: 'reach'; room: string; from: string; withinTicks: number }
+  /** From a fixture to a room inside the time. With `anyDoor`, a visit: the room, whichever way in and however long. */
+  | { kind: 'reach'; room: string; from: string; withinTicks: number; anyDoor?: true }
   /** Sell this many crafted goods (any item a recipe makes) to a shop. */
   | { kind: 'sell'; count: number }
   /** Stand at a named place holding the item, in these phases of the day: the item is handed over. */
@@ -163,6 +165,8 @@ export type TrialObjective =
       weather?: Weather[];
       /** The whole count must fall inside this many ticks from the first. */
       withinTicks?: number;
+      /** Requests: handed over when the step is done (a bowl of what the hole gave). */
+      gives?: { item: string; qty: number };
     }
   /**
    * Win `count` duels (POW-M9-05 part B, the Ninth Bell's ladder), each kept to the rule: quick,

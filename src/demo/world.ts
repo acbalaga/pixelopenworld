@@ -157,7 +157,7 @@ import { PATHS } from '../content/paths';
 import { PATH_STRINGS } from '../content/strings/paths';
 import { chooseTextRenderer } from '../ui/text/rule';
 import { fill } from '../content/strings/skills';
-import { pinnedLine, requestNotice } from '../sim/requestLog';
+import { pinnedLine, requestNotice, waitText } from '../sim/requestLog';
 import type { TradePrefs } from '../ui/dom/shopPanel';
 import { PinnedLine } from '../ui/dom/ambient';
 import { drawFloaters } from '../ui/messages/floaters';
@@ -3382,6 +3382,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
               } else if (e.type === 'dug' && e.who === who) frostLine(FROST_STRINGS.dug);
               else if (e.type === 'flame' && e.who === who) frostLine(FROST_STRINGS.flame[e.step]);
               else if (e.type === 'keepStill' && e.who === who) frostLine(FROST_STRINGS.keepStill);
+              else if (e.type === 'vigilWait' && e.who === who)
+                notices.toast(waitText(e), 'request.wait');
               else if (e.type === 'shattered') frostLine(FROST_STRINGS.shattered[e.step]);
               else if (e.type === 'doused') frostLine(FROST_STRINGS.doused);
               else if (e.type === 'bossCrash') frostLine(FROST_STRINGS.bossCrash);

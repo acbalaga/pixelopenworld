@@ -40,6 +40,7 @@ export const FIRST_MAP_REQUESTS: Readonly<Record<string, RequestDef>> = {
       },
     ],
     reward: { coin: 30, items: [], techniques: ['technique.ember_bolt'], renown: 2 },
+    marks: ['dungeon.rootway'],
     estMinutes: 5,
   },
   'request.old_lamps': {
@@ -79,6 +80,7 @@ export const FIRST_MAP_REQUESTS: Readonly<Record<string, RequestDef>> = {
       },
     ],
     reward: { coin: 60, items: [], renown: 2 },
+    marks: ['dungeon.rootway'],
     estMinutes: 8,
   },
   'request.watch_supper': {
@@ -153,6 +155,7 @@ export const FIRST_MAP_REQUESTS: Readonly<Record<string, RequestDef>> = {
       },
     ],
     reward: { coin: 55, items: [], renown: 2 },
+    marks: ['dungeon.rootway'],
     estMinutes: 8,
   },
 };

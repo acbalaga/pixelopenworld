@@ -471,7 +471,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r19',
     giver: 'npc.cass',
     title: 'Cinders for the Smelter',
-    ask: 'The smelter wants ember coal to start a heat, and the vents give it up only to those who will stand the steam. Eight pieces, and the first heat is yours to watch.',
+    ask: 'The smelter wants ember coal to start a heat, and the vents it comes from are deep in the old mines, where the ground still runs hot. Eight pieces, and the first heat is yours to watch.',
     ways: [
       {
         id: 'coal',
@@ -484,7 +484,8 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the smelter cold?',
       remind: 'About the ember coal.',
-      accepted: 'The vents past the bathhouses. Keep your face out of the steam.',
+      accepted:
+        "The third level down, in the old works, Copperbottom's second shaft or the first mine head. Keep your face out of the steam.",
       progress: 'Eight ember coal.',
       report: 'That will light her. Thank you. Here.',
     },
@@ -614,7 +615,9 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
       {
         id: 'song',
         label: 'Sing at the Broken Pick at dusk',
-        steps: [flag(IV_REQUEST_FLAGS.innSong)],
+        steps: [
+          { kind: 'perform', action: 'song', count: 1, at: 'anvilrest.inn', phases: ['dusk'] },
+        ],
       },
     ],
     reward: { coin: 80, renown: 1 },
@@ -639,7 +642,6 @@ export const ivRequestDefs = (): Record<string, RequestDef> => requestDefs(IV_EV
 const FLAG_STEPS: Readonly<Record<string, string>> = {
   [`${IV_REQUEST_FLAGS.signals}.step`]: "Set the four junctions to Jory's timetable",
   [`${IV_REQUEST_FLAGS.pony}.step`]: 'Find the stray pony in the quarries',
-  [`${IV_REQUEST_FLAGS.innSong}.step`]: 'Sing at the Broken Pick at dusk',
   // Set by the sim (sim/automation/claims.ts and routine.ts) for the Your Own Shaft Thread.
   'claimed:ironvale.step': 'Lease a shaft from Greta',
   'claimYield:ironvale.step': 'Have a hand fill your shaft crate',

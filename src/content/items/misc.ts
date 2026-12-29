@@ -24,10 +24,10 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   item('item.drowned_bell', 'misc', { value: 0, stack: 1 }),
   // What its requests and quest lines hand over, and the folded copy Morwen has never seen (part B).
   item('item.court_rubbing', 'misc', { value: 0, stack: 1 }),
-  item('item.night_parcel', 'misc', { value: 0, stack: 6 }),
-  item('item.walk_plank', 'misc', { value: 0, stack: 8 }),
-  item('item.last_cure', 'misc', { value: 0, stack: 1 }),
-  item('item.peat_ring', 'misc', { value: 0, stack: 1 }),
+  item('item.night_parcel', 'misc', { value: 0, stack: 6, kept: true }),
+  item('item.walk_plank', 'misc', { value: 0, stack: 8, kept: true }),
+  item('item.last_cure', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.peat_ring', 'misc', { value: 0, stack: 1, kept: true }),
   // Its hidden quests' rewards. None can be sold or made. The hand bell is never used up.
   item('item.hand_bell', 'misc', { value: 0, stack: 1, bag: 'tools', gadget: 'hush' }),
   item('item.grey_cloak', 'misc', {
@@ -45,11 +45,11 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     noWear: true,
   }),
   // Frostspine (POW-M9-05 part B): what its requests and quest lines hand over.
-  item('item.box_trap', 'misc', { value: 0, stack: 3 }),
-  item('item.hut_stores', 'misc', { value: 0, stack: 2 }),
-  item('item.route_flag', 'misc', { value: 0, stack: 5 }),
-  item('item.name_page', 'misc', { value: 0, stack: 1 }),
-  item('item.name_paint', 'misc', { value: 0, stack: 4 }),
+  item('item.box_trap', 'misc', { value: 0, stack: 3, kept: true }),
+  item('item.hut_stores', 'misc', { value: 0, stack: 2, kept: true }),
+  item('item.route_flag', 'misc', { value: 0, stack: 5, kept: true }),
+  item('item.name_page', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.name_paint', 'misc', { value: 0, stack: 4, kept: true }),
   // A small carving from the bench. It has no use but to be looked at.
   item('item.pine_carving', 'misc', { value: 150, tier: 6, quality: true }),
   // Its hidden quests' rewards. None can be sold or made.
@@ -69,18 +69,18 @@ export const MISC_ITEMS: readonly ItemDef[] = [
     noWear: true,
   }),
   // The Glass Desert (POW-M9-07 part B): what its requests and quest lines hand over.
-  item('item.line_flag', 'misc', { value: 0, stack: 5 }),
-  item('item.wax_paper', 'misc', { value: 0, stack: 4 }),
-  item('item.shade_cloth', 'misc', { value: 0, stack: 5 }),
-  item('item.survey_peg', 'misc', { value: 0, stack: 4 }),
-  item('item.old_sheet', 'misc', { value: 0, stack: 1 }),
+  item('item.line_flag', 'misc', { value: 0, stack: 5, kept: true }),
+  item('item.wax_paper', 'misc', { value: 0, stack: 4, kept: true }),
+  item('item.shade_cloth', 'misc', { value: 0, stack: 5, kept: true }),
+  item('item.survey_peg', 'misc', { value: 0, stack: 4, kept: true }),
+  item('item.old_sheet', 'misc', { value: 0, stack: 1, kept: true }),
   // The Crown (POW-M9-08): what its requests and quest lines hand over.
-  item('item.paper_kite', 'misc', { value: 0, stack: 3 }),
-  item('item.crown_sapling', 'misc', { value: 0, stack: 5 }),
-  item('item.guide_rope', 'misc', { value: 0, stack: 5 }),
-  item('item.camp_kettle', 'misc', { value: 0, stack: 1 }),
-  item('item.late_letter', 'misc', { value: 0, stack: 3 }),
-  item('item.last_letter', 'misc', { value: 0, stack: 1 }),
+  item('item.paper_kite', 'misc', { value: 0, stack: 3, kept: true }),
+  item('item.crown_sapling', 'misc', { value: 0, stack: 5, kept: true }),
+  item('item.guide_rope', 'misc', { value: 0, stack: 5, kept: true }),
+  item('item.camp_kettle', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.late_letter', 'misc', { value: 0, stack: 3, kept: true }),
+  item('item.last_letter', 'misc', { value: 0, stack: 1, kept: true }),
   // Its hidden quests' rewards. None can be sold or made.
   item('item.dancing_shoes', 'misc', {
     value: 0,
@@ -119,8 +119,8 @@ export const MISC_ITEMS: readonly ItemDef[] = [
   // Goods for the region's requests (M4-11).
   item('item.fishing_net', 'misc', { value: 14 }),
   item('item.cart_wheel', 'misc', { value: 12 }),
-  item('item.pilgrim_letter', 'misc', { value: 0, stack: 1 }),
-  item('item.wren_page', 'misc', { value: 0, stack: 20 }),
+  item('item.pilgrim_letter', 'misc', { value: 0, stack: 1, kept: true }),
+  item('item.wren_page', 'misc', { value: 0, stack: 20, kept: true }),
   item('item.crow_feather', 'misc', { value: 2 }),
   item('item.bone_shard', 'misc', { value: 2 }),
   item('item.lantern_oil', 'misc', { value: 5 }),

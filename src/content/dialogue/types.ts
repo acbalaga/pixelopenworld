@@ -27,7 +27,12 @@ export type Cond =
   | { house: boolean }
   | { phase: DayPhase[] }
   | { season: Season[] }
-  | { weather: Weather[] };
+  | { weather: Weather[] }
+  /**
+   * How many of these lists hold: at least `atLeast`, and fewer than `below` when it is given
+   * (POW-M9-30). A giver's page of work uses it to show only the jobs that are there.
+   */
+  | { anyOf: readonly (readonly Cond[])[]; atLeast: number; below?: number };
 
 /** Something a node or a choice does. The sim applies it, so the client cannot invent one. */
 export type Effect =

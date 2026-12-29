@@ -1596,4 +1596,14 @@ export const NODES: Record<string, NodeDef> = {
     respawn: 8 * MIN,
     sprite: { ready: 'node.silk_web', spent: 'node.silk_web_spent' },
   },
+  // Honeygrapes gone wild in the old wood (POW-M9-30): few, and slow to come back.
+  'node.wild_vine': {
+    id: 'node.wild_vine',
+    tag: 'foraging',
+    workAnim: 'work_reach',
+    tier: 2,
+    yields: [{ item: 'item.honeygrape', weight: 1 }],
+    respawn: 24 * MIN,
+    sprite: { ready: 'node.wild_vine', spent: 'node.wild_vine_spent' },
+  },
 };

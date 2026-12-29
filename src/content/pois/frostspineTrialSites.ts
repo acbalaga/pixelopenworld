@@ -13,7 +13,7 @@ export const FS_TRIAL_SITES: readonly { kind: string; x: number; y: number }[] =
   { kind: FS_FAR_MARK, x: 312, y: 60 },
   { kind: FS_CLOCK, x: 150, y: 144 },
   { kind: FS_CLOCK, x: 151, y: 113 },
-  { kind: FS_CLOCK, x: 147, y: 75 },
+  { kind: FS_CLOCK, x: 149, y: 73 },
 ];
 
 export const FS_TRIAL_FIXTURES: readonly FixtureDef[] = [

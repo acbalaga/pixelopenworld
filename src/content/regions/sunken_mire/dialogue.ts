@@ -1,3 +1,4 @@
+import { testsDoor } from '../../requests/work';
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { seedStock } from '../../farming/seedStock';
@@ -184,12 +185,13 @@ function base(): Record<string, Dialogue> {
           do: [{ offerTrial: trial }],
         };
       });
+      const tested = [...offers, ...lastOffers(npc, nodes)];
       nodes['rq_tests'] = {
         id: 'rq_tests',
         text: 'dlg.rq.tests',
-        choices: [...offers, ...lastOffers(npc, nodes), { text: 'dlg.c_bye', next: null }],
+        choices: [...tested, { text: 'dlg.c_bye', next: null }],
       };
-      choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
+      choices.push(testsDoor(tested));
     }
     // Ten Small Lights (section 11): the hermit speaks of the jars only once they are empty.
     if (npc === 'npc.crake') {

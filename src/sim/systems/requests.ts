@@ -4,7 +4,7 @@ import { isPatrolling } from '../patrol/state';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import type { TrialObjective } from '../../content/skills/types';
 import { learnTechnique } from '../combat/techniques';
-import { countItem, give, removeItem } from '../items';
+import { addItem, countItem, give, removeItem } from '../items';
 import { holds } from '../journal';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
@@ -15,7 +15,15 @@ import type { Journal, RequestRecord, SimState, TrialProgress } from '../state';
 import { dayIndex } from '../time';
 import { friendRequest } from '../friendship';
 import { groundLeft } from './map';
-import { advanceTracked, carryTracked, deliverTracked, reachTracked, type Tracked } from './trials';
+import { dueFrom, handedSoFar } from './requestGoods';
+import {
+  advanceTracked,
+  carryTracked,
+  deliverTracked,
+  reachTracked,
+  trialTrackers,
+  type Tracked,
+} from './trials';
 
 /**
  * The requests engine (M3-11). A request has one or more solutions, each a list of steps that run
@@ -117,6 +125,8 @@ function completeStep(
   const pr = rec?.prog[solutionId];
   const sol = def?.solutions.find((s) => s.id === solutionId);
   if (!rec || !def || !pr || !sol || rec.state !== 'active' || pr.step !== step) return;
+  const did = sol.steps[step];
+  if (did?.kind === 'use' && did.gives) give(state, who, did.gives.item, did.gives.qty, 'request');
   pr.step++;
   pr.p = { n: 0, t0: 0 };
   if (pr.step >= sol.steps.length) {
@@ -209,15 +219,35 @@ function progressOf(state: SimState, who: EntityId): void {
   }
 }
 
+/** The giver of a job makes good what it needs and the player no longer has (`requestGoods`). */
+function makeGood(state: SimState, who: EntityId, npc: string): void {
+  const inv = getComp(state.entities, who, 'inventory');
+  if (!inv) return;
+  for (const { item, qty, again } of dueFrom(state, who, npc)) {
+    if (!again) {
+      give(state, who, item, qty, 'request');
+      continue;
+    }
+    const got = qty - addItem(inv, item, qty);
+    if (got > 0) emit(state.events, { type: 'itemGained', who, item, qty: got });
+  }
+}
+
 /**
- * A talk with `npc` has started: deliveries to them are handed over, and a step that is just to
- * speak with them is met. Called by the talk, before the first line shows.
+ * A talk with `npc` has started: what they handed over and was lost they give again, deliveries to
+ * them are handed over, and a step that is just to speak with them is met. Called by the talk,
+ * before the first line shows.
  */
 export function onTalk(state: SimState, who: EntityId, npc: string): void {
   const j = getComp(state.entities, who, 'journal');
   if (!j) return;
+  makeGood(state, who, npc);
+  // One list, so a piece goes to whoever wants it most, whether a Trial or a job.
+  deliverTracked(state, who, npc, [
+    ...trialTrackers(state, who),
+    ...Object.entries(j.requests).flatMap(([rid, rec]) => trackersOf(state, who, rid, rec)),
+  ]);
   for (const [rid, rec] of Object.entries(j.requests)) {
-    deliverTracked(state, who, npc, trackersOf(state, who, rid, rec));
     const def = requestDefOf(rec, rid);
     if (!def) continue;
     for (const sol of def.solutions) {
@@ -287,8 +317,9 @@ export function turnIn(state: SimState, who: EntityId, rid: string): boolean {
 /** What a request handed over that the bag no longer holds, or null when all of it is there. */
 export function missingGiven(state: SimState, who: EntityId, rid: string): string | null {
   const inv = getComp(state.entities, who, 'inventory');
-  const def = findRequest(rid);
-  return def?.give?.find((g) => !inv || countItem(inv, g.item) < g.qty)?.item ?? null;
+  return (
+    handedSoFar(state, who, rid).find((g) => !inv || countItem(inv, g.item) < g.qty)?.item ?? null
+  );
 }
 
 /**
@@ -303,7 +334,7 @@ export function dropRequest(state: SimState, who: EntityId, rid: string): boolea
   if (!j || !inv || !rec || rec.state !== 'active' || missingGiven(state, who, rid) !== null)
     return false;
   const made = state.ledger.itemsMade.request ?? {};
-  for (const g of findRequest(rid)?.give ?? []) {
+  for (const g of handedSoFar(state, who, rid)) {
     removeItem(inv, g.item, g.qty);
     const left = (made[g.item] ?? 0) - g.qty;
     if (left > 0) made[g.item] = left;

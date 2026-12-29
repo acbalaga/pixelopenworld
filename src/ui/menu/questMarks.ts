@@ -657,6 +657,9 @@ function stepNow(
 function namedGoals(def: RequestDef, ctx: MapContext): Goal[] {
   const out: Goal[] = [];
   for (const placeId of def.marks ?? []) {
+    // A dungeon by its way in.
+    const mouth = placeId.startsWith('dungeon.') && mouthGoal(placeId, S.askWayIn, ctx.region);
+    if (mouth && 'goals' in mouth) out.push(...mouth.goals);
     // A landmark carries its own name on the map, so a request may mark it by its landmark id.
     const p =
       (MAP_PLACES[ctx.region] ?? []).find((x) => x.id === placeId) ??

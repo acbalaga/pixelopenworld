@@ -11,9 +11,11 @@ import { seedStock } from '../../farming/seedStock';
 import { HUSBANDRY } from '../../balance/husbandry';
 import { ANIMALS } from '../../husbandry/animals';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { gatesOf } from '../../requests/authored';
 import { requestFlow } from '../../requests/flow';
+import { testsDoor, workDoor, workNodes } from '../../requests/work';
 import { FRIEND_LIST } from './people/friendship';
-import type { Choice, Cond, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 
 /** The slice NPCs. Their looks are paper doll specs, so they cost no new art. */
 export const NPCS: Readonly<Record<string, NpcDef>> = {
@@ -631,6 +633,15 @@ function animalNodes(npc: string, shop?: Choice): Record<string, DialogueNode> {
 
 const asked = { request: 'request.clear_pests' } as const;
 const pods = { request: 'request.ember_pods' } as const;
+/** "I want to be tested.", while one of these Trials is left to pass. */
+const testDoor = (...trials: readonly string[]): Choice =>
+  testsDoor(
+    trials.map((trial) => ({ text: '', next: null, if: [{ trial, is: 'passed', not: true }] })),
+    'dlg.c_test',
+    'tests',
+  );
+const orlaTests = testDoor('trial.blades.15', 'trial.polearms.15', 'trial.evasion.15');
+const wrenTests = testDoor('trial.ember.15');
 
 const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
   'npc.shopkeeper': {
@@ -811,7 +822,11 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         choices: [
           supper.offer,
           supper.remind,
-          { text: 'dlg.hesper.c_test', next: 'trial_again' },
+          {
+            text: 'dlg.hesper.c_test',
+            next: 'trial_again',
+            if: [{ trial: 'trial.foraging.15', is: 'passed', not: true }],
+          },
           { text: 'dlg.hesper.c_lesson', next: 'lesson' },
           {
             text: 'dlg.hesper.c_cook',
@@ -852,7 +867,7 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.orla.ask',
         choices: [
           { text: 'dlg.orla.c_accept', next: 'accepted', do: [{ startRequest: asked.request }] },
-          { text: 'dlg.c_test', next: 'tests' },
+          orlaTests,
           { text: 'dlg.orla.c_lesson', next: 'lessons' },
           { text: 'dlg.orla.c_later', next: null },
         ],
@@ -871,7 +886,7 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         choices: [
           boar.offer,
           boar.remind,
-          { text: 'dlg.c_test', next: 'tests' },
+          orlaTests,
           { text: 'dlg.orla.c_lesson', next: 'lessons' },
           { text: 'dlg.c_bye', next: null },
         ],
@@ -936,7 +951,7 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         text: 'dlg.wren.ask',
         choices: [
           { text: 'dlg.wren.c_accept', next: 'accepted', do: [{ startRequest: pods.request }] },
-          { text: 'dlg.c_test', next: 'tests' },
+          wrenTests,
           { text: 'dlg.wren.c_later', next: null },
         ],
       },
@@ -955,7 +970,7 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           lamps.offer,
           lamps.remind,
           { text: 'dlg.wren.c_teach', next: 'teach' },
-          { text: 'dlg.c_test', next: 'tests' },
+          wrenTests,
           { text: 'dlg.c_bye', next: null },
         ],
       },
@@ -1273,55 +1288,14 @@ function withAuthored(base: Readonly<Record<string, Dialogue>>): Record<string, 
     const mine = EVERY.filter((a) => a.giver === npc);
     const flows = mine.map((a) => {
       const f = requestFlow(a.key, `request.${a.key}`, 'rq', `request.${a.key}.ask`);
-      // A Thread stage is offered only once the stage before it is done.
-      const after = a.thread?.after;
-      // A job with requirements is not offered until they hold (G4 playtest).
-      const gates: Cond[] = [
-        ...(a.requires ?? []),
-        ...(after ? [{ request: `request.${after}`, is: 'done' as const }] : []),
-      ];
-      return gates.length > 0
-        ? { ...f, offer: { ...f.offer, if: [...(f.offer.if ?? []), ...gates] }, gates }
-        : { ...f, gates };
+      // Not offered until its requirements hold (G4 playtest), nor before the stage before it is done.
+      return { ...f, offer: { ...f.offer, if: [...(f.offer.if ?? []), ...gatesOf(a)] } };
     });
     if (flows.length > 0) {
       for (const f of flows) Object.assign(nodes, f.nodes);
-      // A giver with more than three jobs shows the rest on a second page (at most 6 choices a node).
-      const first = flows.slice(0, 3);
-      const rest = flows.slice(3);
-      nodes['work'] = {
-        id: 'work',
-        text: 'dlg.rq.work',
-        choices: [
-          ...first.flatMap((f) => [f.offer, f.remind]),
-          ...(rest.length > 0 ? [{ text: 'dlg.c_more', next: 'work2' }] : []),
-          { text: 'dlg.c_bye', next: null },
-        ],
-      };
-      // And a third page past that, if it takes one (Wren, with two Threads: POW-M9-09).
-      for (let page = 2, left = rest; left.length > 0; page++) {
-        const here = left.slice(0, left.length > 5 ? 4 : 5);
-        left = left.slice(here.length);
-        nodes[`work${page}`] = {
-          id: `work${page}`,
-          text: 'dlg.rq.work',
-          choices: [
-            ...here.flatMap((f) => [f.offer, f.remind]),
-            ...(left.length > 0 ? [{ text: 'dlg.c_more', next: `work${page + 1}` }] : []),
-            { text: 'dlg.c_bye', next: null },
-          ],
-        };
-      }
+      Object.assign(nodes, workNodes(flows));
       entries.unshift(...flows.map((f) => f.ready));
-      // The door shows only if some job could be offered: what every job needs, this needs.
-      const shared = (flows[0]?.gates ?? []).filter((c) =>
-        flows.every((f) => f.gates.some((g) => JSON.stringify(g) === JSON.stringify(c))),
-      );
-      doors.push({
-        text: 'dlg.c_work',
-        next: 'work',
-        ...(shared.length > 0 ? { if: shared } : {}),
-      });
+      doors.push(workDoor(flows));
     }
 
     const tests = AUTHORED_TRIALS.filter((t) => t.giver === npc);
@@ -1343,7 +1317,8 @@ function withAuthored(base: Readonly<Record<string, Dialogue>>): Record<string, 
         text: 'dlg.rq.tests',
         choices: [...choices, { text: 'dlg.c_bye', next: null }],
       };
-      (TEST_HOSTS[npc] ? testDoors : doors).push({ text: 'dlg.c_tests', next: 'rq_tests' });
+      // There while there is one left to pass (POW-M9-30).
+      (TEST_HOSTS[npc] ? testDoors : doors).push(testsDoor(choices));
     }
 
     const addDoors = (hosts: readonly string[], list: readonly Choice[]): void => {

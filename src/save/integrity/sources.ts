@@ -1,3 +1,4 @@
+import { handsOver } from '../../sim/systems/requestGoods';
 import {
   creatureTable,
   derived,
@@ -71,7 +72,7 @@ function build(): Map<string, Set<ItemSource>> {
   for (const r of Object.values(requestTable())) {
     for (const i of r.reward.items) add(i.item, 'request');
     // Items handed over when the request is taken (a letter to carry).
-    for (const i of r.give ?? []) add(i.item, 'request');
+    for (const i of handsOver(r)) add(i.item, 'request');
   }
   for (const f of Object.values(FIXTURES)) {
     for (const i of f.loot?.items ?? []) add(i.item, 'chest');

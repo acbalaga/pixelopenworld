@@ -424,6 +424,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
             room: UNDERMILL_BUILT.roomId('u2'),
             from: UNDERMILL_BUILT.portal('u1', 'u2'),
             withinTicks: 3600,
+            anyDoor: true,
           },
         ],
       },

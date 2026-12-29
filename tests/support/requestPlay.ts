@@ -25,6 +25,9 @@ import { emit } from '../../src/sim/kernel/events';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { spawnNpc } from '../../src/sim/systems/npcs';
 import { requestsSystem } from '../../src/sim/systems/requests';
+import { performanceSystem, performCommand } from '../../src/sim/performance';
+import { INSTRUMENT_ITEMS, SONG_BY_ID } from '../../src/content/festivals/songs';
+import { PERFORM } from '../../src/content/balance/festivals';
 
 const OPEN = {
   solidAt: (tx: number, ty: number): number => (tx < 0 || ty < 0 || tx > 60 || ty > 60 ? 1 : 0),
@@ -118,6 +121,27 @@ export function standAt(s: SimState, me: number, at: string): () => void {
 function waitFor(r: Rig, phases: readonly string[]): void {
   while (!phases.includes(dayPhase(r.s.tick))) r.s.tick += 1800;
   r.s.worldTick = r.s.tick;
+}
+
+/** Plays a song off the song list from the first beat to the last, with its instrument in hand. */
+export function playSong(r: Rig, id: string): void {
+  const song = SONG_BY_ID[id]!;
+  const { s, me } = r;
+  const sk = s.entities.comps.skills[me]!;
+  sk.points['skill.performance'] = Math.max(sk.points['skill.performance'] ?? 0, song.points, 1);
+  const inv = s.entities.comps.inventory[me]!;
+  inv.equipment.off = { item: INSTRUMENT_ITEMS[song.instrument], qty: 1 };
+  const pools = s.entities.comps.pools[me]!;
+  pools.foc = pools.focMax;
+  s.events.list.length = 0;
+  performCommand(s, me, { type: 'perform', op: 'start', song: id });
+  const st = s.stage!;
+  st.taps.push(...st.times);
+  const clock = s.worldTick;
+  s.tick = st.start + st.times.at(-1)! + PERFORM.windowTicks + 3;
+  performanceSystem(s);
+  s.worldTick = clock;
+  requestsSystem(s);
 }
 
 /** Does the work of one way of a request, as a player would. Leaves it ready to turn in. */
@@ -264,6 +288,11 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         requestsSystem(r.s);
       }
       r.s.worldTick = before;
+    } else if (o.kind === 'perform' && (o.action === 'song' || SONG_BY_ID[o.technique ?? ''])) {
+      const back = o.at ? standAt(r.s, r.me, o.at) : () => {};
+      if (o.phases) waitFor(r, o.phases);
+      for (let i = 0; i < o.count; i++) playSong(r, o.technique ?? 'song.road');
+      back();
     } else if (o.kind === 'perform') {
       r.s.entities.comps.skills[r.me]!.points['skill.performance'] = 1;
       // A technique of a combat skill (Ironvale's earth wall, POW-M8-08 part C2) needs its rank.
