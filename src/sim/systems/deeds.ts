@@ -9,6 +9,7 @@ import { crowned } from '../combat/knowledge';
 import { inFight } from '../fight';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
+import { recomputePools } from '../skills';
 import { dayIndex } from '../time';
 import type { Deeds, SimState } from '../state';
 import { watchDeeds } from './deedWatch';
@@ -163,6 +164,8 @@ export function pathsSystem(state: SimState): void {
       if (paths.worn.length < B.maxWorn) {
         paths.worn.push(p.id);
         if (paths.shown === null) paths.shown = p.id;
+        // Some gifts raise a pool.
+        recomputePools(state, who);
       }
     }
   }
@@ -180,6 +183,7 @@ export function wearPath(state: SimState, who: EntityId, id: string, on: boolean
     paths.worn = paths.worn.filter((p) => p !== id);
     if (paths.shown === id) paths.shown = paths.worn[0] ?? null;
   }
+  recomputePools(state, who);
   emit(state.events, { type: 'pathWorn', who, path: id, on });
   return true;
 }

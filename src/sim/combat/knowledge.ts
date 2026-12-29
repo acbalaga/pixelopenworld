@@ -35,6 +35,19 @@ export function knows(state: SimState, who: EntityId, t: TechniqueDef): boolean 
 }
 
 /**
+ * True if the avatar has earned the technique, whatever is in its hands now (POW-M9-29): what the save
+ * check asks of a technique on a button. A loadout keeps the moves of the weapon it was last used
+ * with, so only `knows` may ask what is held. A magic weapon's signature is there for whoever picks
+ * the weapon up, so it is always earned; using it still takes the weapon.
+ */
+export function earned(state: SimState, who: EntityId, t: TechniqueDef): boolean {
+  if (t.requires?.weapon) return true;
+  if (t.source !== 'innate') return knows(state, who, t);
+  const s = getComp(state.entities, who, 'skills');
+  return !!s && isAwake(s, t.skill) && (s.points[t.skill] ?? 0) >= t.band;
+}
+
+/**
  * True once the avatar has passed a skill's rank 75 Trial and so has its technique (POW-M9-10B).
  * The twenty-one that work by themselves are asked for here, each by the system it belongs to.
  */

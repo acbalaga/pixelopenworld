@@ -675,9 +675,11 @@ export function applyItemCommand(state: SimState, who: EntityId, c: Command): vo
         !eat(state, who, c.slot) &&
         !readScroll(state, who, c.slot) &&
         !readManual(state, who, c.slot) &&
-        !useBagItem(state, who, c.slot)
+        !useBagItem(state, who, c.slot) &&
+        useGadget(state, who, c.slot)
       )
-        useGadget(state, who, c.slot);
+        // A repair kit mends what is worn, and a broken piece does half: count what it does now.
+        recomputeGear(state, who);
       return;
     case 'feed':
       feedCreature(state, who, c.slot);

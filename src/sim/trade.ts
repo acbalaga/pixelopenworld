@@ -17,7 +17,7 @@ import {
   repairCost,
   sellPrice,
 } from './economy';
-import { addStack, canHold, newStack } from './items';
+import { addStack, canHold, newStack, recomputeGear } from './items';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
@@ -303,6 +303,8 @@ export function mend(
     k.npc.purse = Math.min(k.max, k.npc.purse + paid);
   }
   stack.dur = max;
+  // A broken piece does half: mended while worn, it does all of it again at once.
+  if (c.from === 'worn') recomputeGear(state, who);
   emit(state.events, { type: 'mended', who, item: stack.item, coin: paid });
 }
 

@@ -7,6 +7,7 @@ import { REQUEST_BALANCE } from '../content/balance/requests';
 import { TIME } from '../content/balance/time';
 import { ITEMS } from '../content/items';
 import { TECHNIQUES, TECHNIQUE_LIST } from '../content/combat/techniques';
+import { PATHS } from '../content/paths';
 import { SKILLS } from '../content/skills';
 import { RECIPES } from '../content/items/recipes';
 import { forSale } from '../content/items/recipeSellers';
@@ -14,6 +15,7 @@ import { createStream } from '../sim/kernel/rng';
 import { intact, type Trust } from './integrity/reasons';
 import { newLedger } from '../sim/ledger';
 import { addXpExact, xpToNext } from '../sim/skills';
+import { modAdd } from '../sim/mods';
 import { countRevealed } from '../sim/world/fog';
 import { MAP_BALANCE } from '../content/balance/map';
 import { FRIENDSHIP } from '../content/balance/people';
@@ -27,7 +29,7 @@ import { newDeeds } from '../sim/systems/deeds';
 import { newNpc } from '../sim/trade';
 import { ARROW_TIERS } from '../content/items/ammo';
 import { grantQuiverToBowOwners } from '../sim/quiver';
-import { deserializeState, serializeState } from '../sim/state';
+import { deserializeState, serializeState, type SimState } from '../sim/state';
 import { newPatrol } from '../sim/automationState';
 import { splitStorage, storageCaps } from '../sim/storage';
 import { recomputePools } from '../sim/skills';
@@ -1111,6 +1113,19 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
   73: (old) => ({ ...old, schema: 74 }),
   // The shapes (POW-M10-09): which one is on is said only while one is, so there is nothing to change.
   74: (old) => ({ ...old, schema: 75 }),
+  /**
+   * 75 to 76 (POW-M9-29): a one-time repair of two faults that flagged honest saves. The check on
+   * slotted techniques asked what was in hand now: see {@link heldRepair}. And Health, Stamina and
+   * Focus were not worked out again when a Path was earned, worn or taken off, or a broken piece was
+   * mended while worn: see {@link refitPools}.
+   */
+  75: (old) => {
+    const trust = heldRepair(old);
+    const sim = deserializeState(old.sim);
+    return refitPools(sim)
+      ? { ...old, schema: 76, sim: serializeState(sim), trust }
+      : { ...old, schema: 76, trust };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */
@@ -1266,6 +1281,93 @@ export function purchaseRepair(old: SavePlain): Trust {
   )
     ? intact()
     : t;
+}
+
+const POOLS = ['hpMax', 'staMax', 'focMax'] as const;
+
+/** What a Path's gift adds to a pool. */
+const poolGift = (path: string, k: (typeof POOLS)[number]): number =>
+  modAdd(PATHS[path]?.gift ?? [], k);
+
+/** True if any of the player's goods, held now or once, is one `is` says yes to. */
+const everMade = (s: SimState, is: (item: string) => boolean): boolean =>
+  Object.values(s.ledger.itemsMade).some((made) => Object.keys(made).some(is));
+
+/** A weapon with a move of its own that comes with it: a staff, a wand or a spell rod. */
+const lendsMove = (item: string): boolean => {
+  const sig = WEAPONS[ITEMS[item]?.equip?.weapon ?? '']?.signature;
+  return !!sig && TECHNIQUES[sig]?.requires?.weapon !== undefined;
+};
+
+/** Gear that raises a pool, and does less of it once it is broken. */
+const poolGear = (item: string): boolean => {
+  const def = ITEMS[item];
+  return (
+    def?.durability !== undefined &&
+    POOLS.some((k) => (def.equip?.mods ?? []).some((m) => m.stat === k))
+  );
+};
+
+/** What each fault of schema 75 needs to have happened, by the reason it gave. */
+const HELD_FAULTS: Record<string, (s: SimState) => boolean> = {
+  // A button or the other loadout kept the move of a magic weapon put away: so there was such a weapon.
+  // Nothing more is asked, since the move may be gone from the buttons by now. Anything held was made
+  // (ITEMS_EXCEED_MADE), so the ledger knows of it wherever it came from.
+  TECHNIQUE_UNKNOWN: (s) => everMade(s, lendsMove),
+  // A Path or a mended piece changed a pool.
+  POOL_MAX_MISMATCH: (s) =>
+    everMade(s, poolGear) ||
+    s.entities.comps.paths.some((p) => p?.earned.some((id) => POOLS.some((k) => poolGift(id, k)))),
+};
+
+/**
+ * The trust a save has after the repair of the checks on what is held and worn. A reason is put down to
+ * its fault only when the save holds what set it off. Any reasons beside it must be ones an earlier
+ * repair would have cleared, had this mark not stood in its way. Every other save keeps its trust. The
+ * validator, now right, runs again straight after the migration, so a save that is wrong for any
+ * reason still in it is flagged again.
+ */
+export function heldRepair(old: SavePlain): Trust {
+  const t = old.trust;
+  if (t.state !== 'flagged' || !t.reasons.some((r) => HELD_FAULTS[r])) return t;
+  let rest: Trust['reasons'];
+  try {
+    const s = deserializeState(old.sim);
+    rest = t.reasons.filter((r) => !HELD_FAULTS[r]?.(s));
+  } catch {
+    return t;
+  }
+  if (rest.length === 0) return intact();
+  if (rest.length === t.reasons.length) return t;
+  const without: SavePlain = { ...old, trust: { ...t, reasons: rest } };
+  return [oldBrineRepair, requestCheckRepair, travelRepair, purchaseRepair].some(
+    (repair) => repair(without).state === 'intact',
+  )
+    ? intact()
+    : t;
+}
+
+/**
+ * Works a player's pools out again where the fault left them behind. Only a maximum the fault can give
+ * is changed: one below what is due, or above it by no more than the gifts of earned Paths not worn. A
+ * maximum that is higher still is left for the validator to find. Returns whether anything changed.
+ */
+export function refitPools(sim: SimState): boolean {
+  let changed = false;
+  for (const id of query(sim.entities, 'avatar', 'pools')) {
+    const p = getComp(sim.entities, id, 'pools');
+    if (!p) continue;
+    const was = { ...p };
+    recomputePools(sim, id);
+    const paths = getComp(sim.entities, id, 'paths');
+    const off = (paths?.earned ?? []).filter((x) => !paths?.worn.includes(x));
+    const over = POOLS.some(
+      (k) => was[k] > p[k] + off.reduce((n, path) => n + poolGift(path, k), 0),
+    );
+    if (over) Object.assign(p, was);
+    else changed ||= POOLS.some((k) => was[k] !== p[k]);
+  }
+  return changed;
 }
 
 /** Every hint that existed in schema 2, marked as seen for a save made before hints existed. */
