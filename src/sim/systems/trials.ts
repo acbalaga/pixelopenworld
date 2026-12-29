@@ -46,6 +46,41 @@ export interface Tracked {
   done: () => void;
   /** False once something else has already met this objective, so a delivery takes nothing. */
   live?: () => boolean;
+  /** The request it is a step of. A kill, a sale, a haggle or new ground counts for one (`share`). */
+  job?: string;
+}
+
+/**
+ * Shares out `qty` of one deed (POW-M9-31): one kill, one haggle, so many goods sold, so much new
+ * ground. A Trial watches what is done and sees all of it. Requests split it, in the order they
+ * stand in the list, each taking what it still wants. The ways of one request are one ask, so they
+ * all see its share.
+ */
+function share(
+  list: readonly Tracked[],
+  qty: number,
+  wants: (t: Tracked) => number,
+  add: (t: Tracked, n: number) => void,
+): void {
+  let left = qty;
+  let used = 0;
+  let job: string | undefined;
+  for (const t of list) {
+    const want = wants(t);
+    if (want <= 0) continue;
+    if (t.job === undefined) {
+      add(t, qty);
+      continue;
+    }
+    if (t.job !== job) {
+      left -= used;
+      used = 0;
+      job = t.job;
+    }
+    const n = Math.min(left, want);
+    used = Math.max(used, n);
+    if (n > 0) add(t, n);
+  }
 }
 
 /** The Trials that are offered to `who` and not passed, as trackers. */
@@ -120,6 +155,7 @@ function onDamageDealt(
   if (e.src !== who) return;
   const target = getComp(state.entities, e.dst, 'combatant');
   const dead = getComp(state.entities, e.dst, 'fighter')?.state === 'dead';
+  const met = new Set<Tracked>();
   for (const t of list) {
     const { o, p } = t;
     if (o.kind !== 'defeat') continue;
@@ -132,12 +168,17 @@ function onDamageDealt(
     if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
     const tainted = p.bad?.includes(e.dst) ?? false;
     if (p.bad) p.bad = p.bad.filter((x) => x !== e.dst);
-    if (tainted || (o.creature !== undefined && target?.kind !== o.creature)) continue;
+    if (!tainted && (o.creature === undefined || target?.kind === o.creature)) met.add(t);
+  }
+  const count = (t: Tracked): void => {
+    const { o, p } = t;
+    if (o.kind !== 'defeat') return;
     if (o.withinTicks !== undefined && p.n > 0 && state.tick - p.t0 > o.withinTicks) p.n = 0;
     if (p.n === 0) p.t0 = state.tick;
     p.n++;
     finish(t, o.count);
-  }
+  };
+  share(list, 1, (t) => (met.has(t) ? 1 : 0), count);
 }
 
 function onGathered(
@@ -235,18 +276,27 @@ function perform(
   action: Objective<'perform'>['action'],
   attack?: string,
 ): void {
-  for (const t of list) {
-    const { o } = t;
-    if (o.kind !== 'perform' || o.action !== action) continue;
-    if (o.onMarketDay && state.marketDay !== true) continue;
+  const counts = ({ o }: Tracked): boolean => {
+    if (o.kind !== 'perform' || o.action !== action) return false;
+    if (o.onMarketDay && state.marketDay !== true) return false;
+    if (o.land !== undefined && o.land !== currentRegion(state)) return false;
     if (action === 'technique') {
       // A technique with no attack of its own (a song) counts when it finishes, not when it starts.
-      if (o.technique && !TECHNIQUES[o.technique]?.attack) continue;
+      if (o.technique && !TECHNIQUES[o.technique]?.attack) return false;
       const want = o.technique ? TECHNIQUES[o.technique]?.attack : undefined;
-      if (want ? attack !== want : !attack?.startsWith('technique.')) continue;
+      if (want ? attack !== want : !attack?.startsWith('technique.')) return false;
     }
-    countInFight(state, who, t);
-  }
+    return true;
+  };
+  const met = list.filter(counts);
+  if (action === 'haggle')
+    share(
+      met,
+      1,
+      () => 1,
+      (t) => countInFight(state, who, t),
+    );
+  else for (const t of met) countInFight(state, who, t);
 }
 
 /**
@@ -278,6 +328,8 @@ export function advanceTracked(
   list: readonly Tracked[],
 ): void {
   onDuel(state, who, e, list);
+  const here = (land: string | undefined): boolean =>
+    land === undefined || land === currentRegion(state);
   switch (e.type) {
     case 'damageDealt':
       return onDamageDealt(state, who, e, list);
@@ -368,12 +420,15 @@ export function advanceTracked(
       return;
     case 'revealed':
       if (e.who !== who) return;
-      for (const t of list) {
-        const { o, p } = t;
-        if (o.kind !== 'explore') continue;
-        p.n += e.blocks;
-        finish(t, o.blocks);
-      }
+      share(
+        list,
+        e.blocks,
+        ({ o, p }) => (o.kind === 'explore' && here(o.land) ? o.blocks - p.n : 0),
+        (t, n) => {
+          t.p.n += n;
+          if (t.o.kind === 'explore') finish(t, t.o.blocks);
+        },
+      );
       return;
     case 'creatureFed':
       if (e.who !== who) return;
@@ -386,12 +441,15 @@ export function advanceTracked(
       return;
     case 'sold': {
       if (e.who !== who || !CRAFTED.has(e.item)) return;
-      for (const t of list) {
-        const { o, p } = t;
-        if (o.kind !== 'sell') continue;
-        p.n += e.qty;
-        finish(t, o.count);
-      }
+      share(
+        list,
+        e.qty,
+        ({ o, p }) => (o.kind === 'sell' && here(o.land) ? o.count - p.n : 0),
+        (t, n) => {
+          t.p.n += n;
+          if (t.o.kind === 'sell') finish(t, t.o.count);
+        },
+      );
       return;
     }
     case 'tabletRead': {
@@ -514,16 +572,16 @@ export function carriedFor(inv: Inventory, o: Objective<'deliver'>): number {
 /**
  * Turns in the `deliver` objectives whose `to` is this person: takes the items if the bag holds
  * enough of the quality asked, and meets the objective. Called when a talk starts, with everything
- * this person waits for in one list (POW-M9-30).
+ * this person waits for in one list (POW-M9-30). Returns whether anything was handed over.
  */
 export function deliverTracked(
   state: SimState,
   who: EntityId,
   npc: string,
   list: readonly Tracked[],
-): void {
+): boolean {
   const inv = getComp(state.entities, who, 'inventory');
-  if (!inv) return;
+  if (!inv) return false;
   type Ask = Tracked & { o: Objective<'deliver'> };
   const asks = list.filter((t): t is Ask => t.o.kind === 'deliver' && t.o.to === npc);
   // Whoever wants the best piece is served first, so it does not go where a lesser one would do.
@@ -539,11 +597,14 @@ export function deliverTracked(
     );
   // A small ask waits when it would break up a bigger one that the bag fills whole.
   const later = asks.filter(spoils);
+  let any = false;
   for (const t of [...asks.filter((a) => !later.includes(a)), ...later]) {
     if (!met(t)) continue;
     removeItem(inv, t.o.item, t.o.qty, t.o.minQuality);
     t.done();
+    any = true;
   }
+  return any;
 }
 
 /** Every item a recipe makes: what counts as a crafted good. */

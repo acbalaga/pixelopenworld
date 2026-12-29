@@ -120,6 +120,8 @@ export type TrialObjective =
       inOneFight?: boolean;
       /** Only counts while a market day is on (`fillOrder`). */
       onMarketDay?: boolean;
+      /** Only counts in this region (`haggle`, POW-M9-31). */
+      land?: string;
       /** Songs: only counts in hearing of this place, or in a room of this dungeon (POW-M8-26). */
       at?: string;
       /** Songs: only counts in these kinds of weather (POW-M9-03 part B). */
@@ -127,11 +129,16 @@ export type TrialObjective =
       /** Songs: only counts in these phases of the day (POW-M9-05 part B). */
       phases?: DayPhase[];
     }
-  | { kind: 'craft'; recipe: string; minQuality: Quality }
+  /**
+   * Make this. A request also takes one of the player's own make that they have still, or the flag
+   * `into` of something it went into (POW-M9-31).
+   */
+  | { kind: 'craft'; recipe: string; minQuality: Quality; into?: string }
   /**
    * Uncover this many new 4 by 4 tile blocks of the map (Cartography), in any region. With `land`, a
-   * request asks for that region's map: once less than this is left to find there, what is uncovered
-   * already makes up the rest, so a land walked whole is enough (POW-M9-25).
+   * request asks for that region's map, and only ground there counts (POW-M9-31). Once less than this
+   * is left to find there, what is uncovered already makes up the rest, so a land walked whole is
+   * enough (POW-M9-25).
    */
   | { kind: 'explore'; blocks: number; land?: string }
   /** Feed creatures by hand (M4-05 feeding). A creature kind, or any. */
@@ -139,8 +146,8 @@ export type TrialObjective =
   | { kind: 'deliver'; item: string; qty: number; minQuality?: Quality; to: string }
   /** From a fixture to a room inside the time. With `anyDoor`, a visit: the room, whichever way in and however long. */
   | { kind: 'reach'; room: string; from: string; withinTicks: number; anyDoor?: true }
-  /** Sell this many crafted goods (any item a recipe makes) to a shop. */
-  | { kind: 'sell'; count: number }
+  /** Sell this many crafted goods (any item a recipe makes) to a shop, or to one in this region. */
+  | { kind: 'sell'; count: number; land?: string }
   /** Stand at a named place holding the item, in these phases of the day: the item is handed over. */
   | {
       kind: 'carry';

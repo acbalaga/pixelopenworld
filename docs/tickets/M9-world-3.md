@@ -256,3 +256,18 @@ Words (5, 11, 23, 25, 27): the askers' own words are back in three requests. The
 Kept: the save's shape, every request's steps, counts and coin but the one above, and what a finished request has already paid.
 Acceptance: `tests/sim/workChoices.test.ts`: for everyone who can be talked to, through 27 states of every request, the door is there when a job is and only then, every page is full in order, and a talk can always be ended. `tests/unit/questFixes.test.ts`: each fix above, with the save checks run on half-done requests that lost something. `tests/unit/pressable.test.ts`: everything there is to press can be pressed from somewhere, in all nine maps. `tests/unit/questPlaces.test.ts`: the creatures, vines and marks.
 Follow-ups: the audit's 17 to 20 and 24, and its overlaps A to I. None of it has been tried on a phone.
+
+### POW-M9-31 One deed counts for one request, and nobody is told or asked a thing twice
+
+Size: M Depends: M9-25, M9-30 Status: DONE
+
+Goal: owner, 2026-12-29, on the second half of the quest audit: "Build it". Its numbers and letters below are those of `docs/ops/quest-audit-2026-12-29.md`.
+One deed, one request (A, B, C): a kill, a haggle won, a thing sold or a block of new ground counts for one request, authored or off a board. It goes to the pinned one that wants it, then to the most particular (a named creature before any creature, an hour or a weapon before none), then to the one nearest its end. What a big sale or a long walk has over goes to the next. A request that waits its turn says so in the log, with the one that comes first, and a pin changes it. Trials watch the same deed and take nothing from a request.
+Each land its own (A, B, E): the five requests to sell, the five to haggle and the four to chart name their land, in their words and in what counts, and the map points there from any other. "White on the Map" is about the desert and takes a finished map, as the other three do.
+Any order (17): Dirk and Marta, the three letters, and the three asked to supper, whoever comes first (`anyOrder`). The map marks everyone still to be asked.
+One talk (18): whoever is given one thing is given the next in the same talk, while the bag has it.
+One already owned (20): a step that asks the player to make a piece takes one they made before, if they have it still and it is good enough. The canvas may be in the skiff by then. A beast already tamed makes a Warden.
+Old lines (19): the canary's and the mill wheel's requests are worded so that they hold before and after. A request that only asks for things that have happened by then is answered "I have done that already", and pays in the one talk.
+Kept: the save's shape (the people met out of turn are kept in the list a step has for what it has counted), every request's steps, counts and coin, and what a half-done request has counted, wherever that was.
+Acceptance: `tests/unit/questsCountOnce.test.ts`: every authored request under way at once, and no deed moves them on by more than was done; the order, also after a save; every land has a counter for what is asked there; every order of the three, with a save at each step; every request with several things for one person, done in one talk; every piece asked for, made before, bought, plain, worn; every request that can have been done before it was asked. `tests/unit/questMarks.test.ts`: the lands and the people on the map.
+Follow-ups: the audit's 24, and its overlaps D and F to I. None of it has been tried on a phone.

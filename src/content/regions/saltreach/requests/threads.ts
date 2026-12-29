@@ -106,7 +106,14 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
         {
           id: 'canvas',
           label: 'Make Fine sail canvas',
-          steps: [{ kind: 'craft', recipe: 'recipe.sail_canvas', minQuality: 1 }],
+          steps: [
+            {
+              kind: 'craft',
+              recipe: 'recipe.sail_canvas',
+              minQuality: 1,
+              into: 'boat.built.skiff',
+            },
+          ],
         },
       ],
       reward: { coin: 75, renown: 1 },
@@ -237,12 +244,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ottilie',
       title: 'Seat: a week of deals',
-      ask: 'The Company gives its seats to people who have shown they can bargain. Win three better prices at any counter, and I will count them toward your seat.',
+      ask: 'The Company gives its seats to people who have shown they can bargain. Win three better prices at any counter on the coast, and I will count them toward your seat.',
       ways: [
         {
           id: 'haggle',
-          label: 'Win three better prices',
-          steps: [{ kind: 'perform', action: 'haggle', count: 3 }],
+          label: 'Win three better prices in Saltreach',
+          steps: [{ kind: 'perform', action: 'haggle', count: 3, land: 'saltreach' }],
         },
       ],
       reward: { coin: 60, renown: 1 },
@@ -261,12 +268,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ottilie',
       title: 'Seat: the rival house',
-      ask: 'A rival house undercuts us on salt and says it is luck. Sell five of your own crafted goods to any shop, fairly, so the Company can show it is no worse a trader.',
+      ask: 'A rival house undercuts us on salt and says it is luck. Sell five of your own crafted goods to any shop on the coast, fairly, so the Company can show it is no worse a trader.',
       ways: [
         {
           id: 'sell',
-          label: 'Sell five crafted goods',
-          steps: [{ kind: 'sell', count: 5 }],
+          label: 'Sell five crafted goods to shops in Saltreach',
+          steps: [{ kind: 'sell', count: 5, land: 'saltreach' }],
         },
       ],
       reward: { coin: 75, renown: 1 },
@@ -275,7 +282,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'Who is the rival?',
         remind: 'About the sales.',
         accepted: 'Orrin posts the prices. Mind he sees you at the counter.',
-        progress: 'Five crafted goods, sold.',
+        progress: 'Five crafted goods, sold on the coast.',
         report: 'Orrin saw. He will not say so, but the clerk is on our side now.',
       },
     },
@@ -290,7 +297,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
           id: 'strike',
           label: 'Win three better prices on a market day, then bring ten salt',
           steps: [
-            { kind: 'perform', action: 'haggle', count: 3, onMarketDay: true },
+            { kind: 'perform', action: 'haggle', count: 3, onMarketDay: true, land: 'saltreach' },
             deliver('item.salt', 10, 'npc.ottilie'),
           ],
         },

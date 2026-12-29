@@ -9,6 +9,8 @@ export function requestFlow(
   request: string,
   npc: string,
   askText: string,
+  /** For each way that only asks for things that can have happened already: that they have. */
+  already: readonly (readonly Cond[])[] = [],
 ): {
   nodes: Record<string, DialogueNode>;
   ready: { if: readonly Cond[]; node: string };
@@ -25,7 +27,23 @@ export function requestFlow(
         id: `${key}_ask`,
         text: askText,
         choices: [
-          { text: 'dlg.c_accept', next: `${key}_accepted`, do: [{ startRequest: request }] },
+          {
+            text: 'dlg.c_accept',
+            next: `${key}_accepted`,
+            do: [{ startRequest: request }],
+            ...(already.length > 0 ? { if: [{ anyOf: already, atLeast: 0, below: 1 }] } : {}),
+          },
+          // Done before it was asked: straight to what the asker says of it (POW-M9-31).
+          ...(already.length > 0
+            ? [
+                {
+                  text: 'dlg.c_did',
+                  next: `${key}_report`,
+                  do: [{ startRequest: request }],
+                  if: [{ anyOf: already, atLeast: 1 }],
+                },
+              ]
+            : []),
           { text: 'dlg.c_later', next: null },
         ],
       },

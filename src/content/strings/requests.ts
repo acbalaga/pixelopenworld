@@ -115,6 +115,7 @@ const TABLE: Record<string, string> = {
   'request.step.feed': 'Feed {n} {what}',
   'request.step.feed.one': 'Feed the {what}',
   'request.step.sell': 'Sell {n} things you made',
+  'request.step.sell.land': 'Sell {n} things you made to shops in {land}',
   'request.step.carry': 'Take the {what} to {place}',
   'request.step.explore': 'Uncover {n} new blocks of the map',
   'request.step.explore.land': 'Uncover {n} new blocks of the map, or all of {land}',
@@ -188,6 +189,8 @@ const TABLE: Record<string, string> = {
   'request.log.thread': '{title}, part {n} of {max}',
   'request.log.drop': 'Give up',
   'request.log.dropSure': 'Tap again to give it up',
+  'request.log.after':
+    'One deed counts for one request, and {title} comes first. Pin this one to put it first.',
   'request.log.dropNeeds': 'To give this up, have the {what} in your bag to hand back.',
   'request.notice.ready': '{title}: done. Tell {who}.',
   'request.notice.ready.board': '{title}: done. Tell the {board}.',

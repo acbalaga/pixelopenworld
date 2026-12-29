@@ -45,6 +45,7 @@ import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { placeOf } from '../../sim/people';
 import { knowsRecipe } from '../../sim/recipesKnown';
 import type { RequestRecord, SimState } from '../../sim/state';
+import { openSteps } from '../../sim/systems/requestSteps';
 import { slotFor } from '../../sim/systems/schedule';
 import { currentWeather, dayPhase } from '../../sim/time';
 import { CHUNK_TILES } from '../../sim/world/chunk';
@@ -634,23 +635,25 @@ const FIELDS: Readonly<Record<string, string>> = {
 };
 
 /**
- * The step the player is on, and its progress: that of the way furthest along, as the Chronicle
- * shows it, or of two as far, the one whose goods are in the bag already.
+ * The steps the player is on, and their progress: those of the way furthest along, as the Chronicle
+ * shows it, or of two as far, the one whose goods are in the bag already. More than one where the
+ * order is the player's to choose (POW-M9-31).
  */
 function stepNow(
   state: SimState,
   who: EntityId,
   def: RequestDef,
   rec: RequestRecord,
-): { o: RequestObjective; prog: { t0: number; crops?: string[] } | undefined } | null {
+): { open: RequestObjective[]; prog: { t0: number; crops?: string[] } | undefined } | null {
   const done = (id: string): number => rec.prog[id]?.step ?? 0;
   const has = (w: RequestDef['solutions'][number]): number => {
     const o = w.steps[done(w.id)];
     return Number(o?.kind === 'deliver' && carried(state, who, o));
   };
   const way = [...def.solutions].sort((a, b) => done(b.id) - done(a.id) || has(b) - has(a))[0];
-  const o = way?.steps[done(way.id)];
-  return way && o ? { o, prog: rec.prog[way.id]?.p } : null;
+  if (!way) return null;
+  const prog = rec.prog[way.id] ?? { step: 0, p: { n: 0, t0: 0 } };
+  return { open: openSteps(way, prog).map((i) => way.steps[i]!), prog: prog.p };
 }
 
 /** The places a request's own words name, on this region's map. */
@@ -692,7 +695,24 @@ export function requestGoal(
   const giver = giverGoal(state, def, ctx);
   if (rec.state === 'ready') return giver;
   const step = stepNow(state, who, def, rec);
-  const o = step?.o;
+  const open = step?.open ?? [];
+  // Any of several people: each who stands on this map, or else the way to the first.
+  if (open.length > 1)
+    return together(open.map((o) => openGoal(state, who, id, def, ctx, giver, o, step?.prog)));
+  return openGoal(state, who, id, def, ctx, giver, open[0], step?.prog);
+}
+
+/** Where one step of a request goes next. */
+function openGoal(
+  state: SimState,
+  who: EntityId,
+  id: string,
+  def: RequestDef,
+  ctx: MapContext,
+  giver: Found | null,
+  o: RequestObjective | undefined,
+  prog: { t0: number; crops?: string[] } | undefined,
+): Found | null {
   // From where it was asked, so the mark stays put while the player walks.
   const from = giver && 'goals' in giver ? giver.goals[0]! : { x: 0, y: 0 };
   // Goods in the bag go to whoever wants them, wherever the asker's words say to look for them.
@@ -707,6 +727,9 @@ export function requestGoal(
   }
   const lost = LOST_THINGS[id];
   if (lost) return spotGoals(lost, ctx);
+  // What counts in one land only is not looked for in another.
+  const land = o && 'land' in o ? o.land : undefined;
+  if (land && land !== ctx.region) return { region: regionName(land) };
   // Less of the land left than the step asks for: what is left is the way on, wherever it is.
   const last = o?.kind === 'explore' && nearlyWhole(state, o, ctx) && newGround(state, ctx, from);
   if (last) return last;
@@ -715,9 +738,9 @@ export function requestGoal(
   const away = namedElsewhere(def);
   if (away) return { region: away };
   // A thing of the asker's region is not looked for on another region's map.
-  const elsewhere = def.region !== ctx.region && o && o.kind !== 'deliver';
+  const elsewhere = !land && def.region !== ctx.region && o && o.kind !== 'deliver';
   if (elsewhere && o.kind !== 'talk') return { region: regionName(def.region) };
-  return (o ? stepGoal(state, who, o, ctx, from, step.prog) : null) ?? giver;
+  return (o ? stepGoal(state, who, o, ctx, from, prog) : null) ?? giver;
 }
 
 /** Whoever a delivery goes to, as a tile on this map. */

@@ -7,6 +7,7 @@ import { getComp, type EntityId } from './kernel/entities';
 import { canOfferTrial } from './skills';
 import type { SimState } from './state';
 import { canStartRequest, requestDefOf } from './systems/requests';
+import { openSteps } from './systems/requestSteps';
 import { carriedFor } from './systems/trials';
 
 /**
@@ -52,8 +53,10 @@ function hasDeliveryReady(state: SimState, who: EntityId, npc: string): boolean 
     const def = requestDefOf(rec, rid);
     if (!def || rec.state !== 'active') continue;
     for (const sol of def.solutions) {
-      const o = sol.steps[rec.prog[sol.id]?.step ?? -1];
-      if (o?.kind === 'deliver' && o.to === npc && carriedFor(inv, o) >= o.qty) return true;
+      for (const i of openSteps(sol, rec.prog[sol.id])) {
+        const o = sol.steps[i];
+        if (o?.kind === 'deliver' && o.to === npc && carriedFor(inv, o) >= o.qty) return true;
+      }
     }
   }
   const sk = getComp(state.entities, who, 'skills');

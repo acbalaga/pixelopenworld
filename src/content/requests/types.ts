@@ -11,6 +11,11 @@ export interface RequestSolution {
   /** String key: the way, in plain words, for the log. */
   labelKey: string;
   steps: RequestObjective[];
+  /**
+   * This many of the first steps can be done in any order (POW-M9-31). Only `talk` steps and
+   * deliveries, which count nothing on the way.
+   */
+  anyOrder?: number;
 }
 
 /** A job. Authored ones are written by hand. Standing ones are made by the generator (M3-11). */

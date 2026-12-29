@@ -643,12 +643,12 @@ export const FS_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r24',
     giver: 'npc.oswin',
     title: 'Stock From the South',
-    ask: 'Signe says that nobody up here ever sells her anything but wool and rocks. She said it four times, and I began to feel that it was about me. Make ten things, anything you like, and sell them over a counter. It would do the whole house good to see something that is not wool.',
+    ask: 'Signe says that nobody up here ever sells her anything but wool and rocks. She said it four times, and I began to feel that it was about me. Make ten things, anything you like, and sell them over a counter up here. It would do the whole house good to see something that is not wool.',
     ways: [
       {
         id: 'sell',
-        label: 'Sell ten things you made',
-        steps: [{ kind: 'sell', count: 10 }],
+        label: 'Sell ten things you made to shops in Frostspine',
+        steps: [{ kind: 'sell', count: 10, land: 'frostspine' }],
       },
     ],
     reward: { coin: 200, renown: 1 },
@@ -657,7 +657,7 @@ export const FS_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is Signe all right?',
       remind: 'About the stock.',
       accepted: 'I would do it myself, but I only make tea, and she has had it.',
-      progress: 'Ten things of your own make, sold.',
+      progress: 'Ten things of your own make, sold up here.',
       report:
         'She sold a jar to a novice who does not know what it is for. He is delighted with it. So am I. Here.',
     },

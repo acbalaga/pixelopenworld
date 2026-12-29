@@ -22,7 +22,11 @@ const landOf = (region: string): Fog =>
       reachableBlocks: { fog: Fog };
     }
   ).reachableBlocks.fog;
-const LAND = { dawnmeadow: landOf('dawnmeadow'), whisperwood: landOf('whisperwood') };
+const LAND = {
+  dawnmeadow: landOf('dawnmeadow'),
+  whisperwood: landOf('whisperwood'),
+  glass_desert: landOf('glass_desert'),
+};
 
 /** The land with its last `n` blocks still under the fog. */
 function allBut(land: Fog, n: number): Fog {
@@ -72,16 +76,20 @@ const uncover = (r: Rig, blocks: number): void => {
 };
 
 describe('a map of one land (POW-M9-25)', () => {
-  it('asks for new ground, in any region, while there is enough of it', () => {
+  it('asks for new ground, there and nowhere else, while there is enough of it', () => {
     const r = walker('dawnmeadow', allBut(LAND.dawnmeadow, 500));
     take(r);
     wait(r, 60);
     expect([recOf(r).state, nOf(r)]).toEqual(['active', 0]);
     uncover(r, 25);
     expect(nOf(r)).toBe(25);
-    // Over the border: what is new there counts as it did.
+    // Over the border: another land's ground is no part of this map (POW-M9-31).
     r.s.region = 'whisperwood';
     r.s.stream = newStream({ chunk: () => undefined }, false, LAND.whisperwood);
+    uncover(r, 15);
+    expect([recOf(r).state, nOf(r)]).toEqual(['active', 25]);
+    r.s.region = 'dawnmeadow';
+    r.s.stream = newStream({ chunk: () => undefined }, false, LAND.dawnmeadow);
     uncover(r, 15);
     expect(recOf(r).state).toBe('ready');
   });
@@ -132,14 +140,18 @@ describe('a map of one land (POW-M9-25)', () => {
     expect(Object.values(recOf(r, 'request.road_end').prog)[0]!.step).toBe(1);
   });
 
-  it('leaves alone the one that wants ground nobody has walked, anywhere', () => {
+  it('is what the desert one asks as well, and only of the desert (POW-M9-31)', () => {
+    const id = 'request.gd_white_on_map';
     const r = walker('dawnmeadow', { ...LAND.dawnmeadow });
-    take(r, 'request.gd_white_on_map');
+    take(r, id);
     wait(r, 60);
-    expect([recOf(r, 'request.gd_white_on_map').state, nOf(r, 'request.gd_white_on_map')]).toEqual([
-      'active',
-      0,
-    ]);
+    expect([recOf(r, id).state, nOf(r, id)]).toEqual(['active', 0]);
+    const q = walker('glass_desert', allBut(LAND.glass_desert, 100));
+    take(q, id);
+    expect([recOf(q, id).state, nOf(q, id)]).toEqual(['active', 200]);
+    q.s.map.fog = { glass_desert: { ...LAND.glass_desert } };
+    wait(q, RB.mapLookTicks);
+    expect(recOf(q, id).state).toBe('ready');
   });
 
   it('says so in words', () => {
