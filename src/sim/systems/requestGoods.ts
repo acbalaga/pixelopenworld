@@ -1,8 +1,10 @@
 import { findRequest } from '../../content/registry';
 import { ITEMS } from '../../content/items';
+import { RECIPES } from '../../content/items/recipes';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import type { RequestRecord, SimState } from '../state';
+import { stepDone } from './requestSteps';
 
 /**
  * What requests hand over, and what became of it (POW-M9-30). A thing handed over for a job is
@@ -41,7 +43,7 @@ function takenAndWanted(def: RequestDef, rec: RequestRecord, item: string): [num
     }
     const pr = rec.prog[s.id];
     if (!pr) continue;
-    let gone = s.steps.slice(0, pr.step).reduce((n, o) => n + takes(o, item), 0);
+    let gone = s.steps.reduce((n, o, i) => n + (stepDone(s, pr, i) ? takes(o, item) : 0), 0);
     const cur = s.steps[pr.step];
     if (cur?.kind === 'use' && cur.takes === item) gone += pr.p.n;
     taken += gone;
@@ -60,6 +62,18 @@ function hasOf(state: SimState, who: EntityId, item: string): number {
     if (p?.item === item) n += p.qty;
   }
   return n;
+}
+
+/** Whether the player has what a recipe makes, of at least a quality, and has made it themselves. */
+export function ownMake(state: SimState, who: EntityId, recipe: string, q: number): boolean {
+  const item = RECIPES[recipe]?.result;
+  if (!item || (state.ledger.crafts[recipe] ?? 0) < 1) return false;
+  const inv = getComp(state.entities, who, 'inventory');
+  return [
+    ...(inv?.slots ?? []),
+    ...Object.values(inv?.equipment ?? {}),
+    ...(getComp(state.entities, who, 'storage')?.slots ?? []),
+  ].some((s) => s?.item === item && (s.q ?? 0) >= q);
 }
 
 /**
@@ -98,9 +112,12 @@ export function handedSoFar(
 /** What the request should have handed over by now. */
 function dueBy(def: RequestDef, rec: RequestRecord, item: string): number {
   let n = sumOf(def.give ?? [], item);
-  for (const s of def.solutions)
-    for (const o of s.steps.slice(0, rec.prog[s.id]?.step ?? 0))
-      if (o.kind === 'use' && o.gives?.item === item) n += o.gives.qty;
+  for (const s of def.solutions) {
+    const pr = rec.prog[s.id];
+    s.steps.forEach((o, i) => {
+      if (pr && stepDone(s, pr, i) && o.kind === 'use' && o.gives?.item === item) n += o.gives.qty;
+    });
+  }
   return n;
 }
 

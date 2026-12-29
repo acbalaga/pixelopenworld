@@ -614,8 +614,8 @@ export const SM_AUTHORED: readonly AuthoredRequest[] = [
     ways: [
       {
         id: 'sell',
-        label: 'Sell ten things you made',
-        steps: [{ kind: 'sell', count: 10 }],
+        label: 'Sell ten things you made to shops in Sunken Mire',
+        steps: [{ kind: 'sell', count: 10, land: 'sunken_mire' }],
       },
     ],
     reward: { coin: 120, renown: 1 },
@@ -624,7 +624,7 @@ export const SM_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is the market quiet?',
       remind: 'About the market.',
       accepted: 'Petra buys most things. Gil buys most of the rest.',
-      progress: 'Ten things you made, sold over a counter.',
+      progress: 'Ten things you made, sold over a counter in the Mire.',
       report: 'There was a queue this morning. An actual queue. Here.',
     },
   },

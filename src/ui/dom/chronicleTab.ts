@@ -260,6 +260,7 @@ export class ChronicleTab {
     if (r.state === 'ready')
       extra.push(el('p', 'pow-piece-versus', fill(J.handTo, { who: r.giver })));
     extra.push(el('p', 'pow-hint', r.reward));
+    if (r.after) extra.push(el('p', 'pow-hint', r.after));
     if (r.drop !== 'no' && r.drop !== 'yes') extra.push(el('p', 'pow-hint', r.drop));
     const rec = state.entities.comps.journal[who]?.requests[id];
     const w = whereParts(

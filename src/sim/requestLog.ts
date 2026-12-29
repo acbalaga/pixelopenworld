@@ -15,7 +15,8 @@ import { fill } from '../content/strings/skills';
 import { pluralName } from '../content/strings/plural';
 import { TECHNIQUE_STRINGS } from '../content/strings/techniques';
 import { getComp, type EntityId } from './kernel/entities';
-import { boardFull, missingGiven } from './systems/requests';
+import { boardFull, missingGiven, servedFirst } from './systems/requests';
+import { openSteps, stepDone, stepsLeft } from './systems/requestSteps';
 import { carriedFor } from './systems/trials';
 import type { Inventory, RequestRecord, SimState } from './state';
 
@@ -57,6 +58,11 @@ export interface RequestView {
    * what has to be back in the bag first.
    */
   drop: string;
+  /**
+   * Empty, or the line that says another request is served first with the kills, sales, haggles or
+   * ground both are after, and that a pin changes it (POW-M9-31).
+   */
+  after: string;
 }
 
 export interface PostedView {
@@ -86,6 +92,8 @@ function conditionsOf(o: RequestObjective): string {
     out.push(T[`request.when.${[...o.phases].sort().join('_')}`] ?? '');
   if (o.kind === 'carry' && o.unseen) out.push(T['request.when.unseen'] as string);
   if (o.kind === 'perform' && o.inOneFight) out.push(T['request.when.oneFight'] as string);
+  if (o.kind === 'perform' && o.land)
+    out.push(fill(T['request.when.in'] as string, { place: landName(o.land) }));
   if (o.kind === 'perform' && o.onMarketDay) out.push(T['request.when.market'] as string);
   if (o.kind === 'perform' && o.at) {
     const place = indexed('place', o.at)?.name;
@@ -200,8 +208,11 @@ function baseText(o: RequestObjective): string {
       });
     }
     case 'sell':
+      return o.land
+        ? say('sell.land', { n: o.count, land: landName(o.land) })
+        : say('sell', { n: o.count });
     case 'read':
-      return say(o.kind, { n: o.count });
+      return say('read', { n: o.count });
     case 'lead':
       return say(o.count === 1 ? 'lead.one' : 'lead', { n: o.count });
     case 'tame':
@@ -260,8 +271,9 @@ function waysOf(def: RequestDef, rec: RequestRecord | undefined, inv?: Inventory
     label: text(sol.labelKey),
     steps: sol.steps.map((o, i) => {
       const pr = rec?.prog[sol.id];
+      const open = openSteps(sol, pr);
       const done = rec
-        ? (pr ? i < pr.step : false) || (rec.state !== 'active' && rec.solution === sol.id)
+        ? (pr ? stepDone(sol, pr, i) : false) || (rec.state !== 'active' && rec.solution === sol.id)
         : false;
       let status = '';
       if (done) status = T['request.step.done'] as string;
@@ -271,7 +283,14 @@ function waysOf(def: RequestDef, rec: RequestRecord | undefined, inv?: Inventory
           max: trialCount(o),
         });
       // A delivery in hand says how much of it the bag holds now (words only).
-      else if (rec && pr && inv && rec.state === 'active' && i === pr.step && o.kind === 'deliver')
+      else if (
+        rec &&
+        pr &&
+        inv &&
+        rec.state === 'active' &&
+        open.includes(i) &&
+        o.kind === 'deliver'
+      )
         status = fill(T['request.step.inBag'] as string, {
           n: Math.min(carriedFor(inv, o), o.qty),
           max: o.qty,
@@ -294,6 +313,13 @@ function dropView(state: SimState, who: EntityId, id: string, rec: RequestRecord
   if (rec.state !== 'active') return 'no';
   const item = missingGiven(state, who, id);
   return item ? fill(T['request.log.dropNeeds'] as string, { what: itemName(item) }) : 'yes';
+}
+
+function afterView(state: SimState, who: EntityId, first: string | undefined): string {
+  if (first === undefined) return '';
+  const def = findRequest(first) ?? getComp(state.entities, who, 'journal')?.requests[first]?.gen;
+  const title = def ? fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {}) : '';
+  return fill(T['request.log.after'] as string, { title });
 }
 
 /**
@@ -329,6 +355,7 @@ export function requestLog(state: SimState, who: EntityId): RequestView[] {
   const j = getComp(state.entities, who, 'journal');
   if (!j) return [];
   const out: RequestView[] = [];
+  const turns = servedFirst(state, who);
   for (const [id, rec] of Object.entries(j.requests)) {
     const def = findRequest(id) ?? rec.gen;
     if (!def) continue;
@@ -345,6 +372,7 @@ export function requestLog(state: SimState, who: EntityId): RequestView[] {
       reward: rewardText(def),
       thread: threadPart(def),
       drop: dropView(state, who, id, rec),
+      after: afterView(state, who, turns.get(id)),
     });
   }
   const rank = (r: RequestView): number =>
@@ -368,7 +396,7 @@ export function wantedItems(state: SimState, who: EntityId): Map<string, number>
     const most = new Map<string, number>();
     for (const sol of def.solutions) {
       const way = new Map<string, number>();
-      for (const o of sol.steps.slice(rec.prog[sol.id]?.step ?? 0)) {
+      for (const o of stepsLeft(sol, rec.prog[sol.id])) {
         if (o.kind === 'deliver') way.set(o.item, (way.get(o.item) ?? 0) + o.qty);
         else if (o.kind === 'carry') way.set(o.item, Math.max(way.get(o.item) ?? 0, 1));
       }

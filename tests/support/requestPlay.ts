@@ -117,6 +117,15 @@ export function standAt(s: SimState, me: number, at: string): () => void {
   };
 }
 
+/** Does something in another land, and comes back. A step that names no land is done where one is. */
+function inLand(s: SimState, land: string | undefined, act: () => void): void {
+  const home = s.region;
+  if (land !== undefined) s.region = land;
+  act();
+  if (home === undefined) delete s.region;
+  else s.region = home;
+}
+
 /** Waits until the clock reads one of these phases, a minute in. */
 function waitFor(r: Rig, phases: readonly string[]): void {
   while (!phases.includes(dayPhase(r.s.tick))) r.s.tick += 1800;
@@ -239,7 +248,8 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
           item: 'item.salt',
           price: 1,
         });
-        requestsSystem(r.s);
+        inLand(r.s, o.land, () => requestsSystem(r.s));
+        r.s.events.list.length = 0;
       }
     } else if (o.kind === 'perform' && o.action === 'fillOrder') {
       // Orders fill on a market day, five of them, one event each.
@@ -336,7 +346,7 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
       destroy(r.s.entities, door);
     } else if (o.kind === 'explore') {
       emit(r.s.events, { type: 'revealed', who: r.me, blocks: o.blocks });
-      requestsSystem(r.s);
+      inLand(r.s, o.land, () => requestsSystem(r.s));
     } else if (o.kind === 'flag') {
       journal(r).flags.push(o.flag);
       r.run(2);
@@ -349,7 +359,7 @@ export function playWay(r: Rig, a: AuthoredRequest, wayId: string): void {
         coin: 1,
         haggled: false,
       });
-      requestsSystem(r.s);
+      inLand(r.s, o.land, () => requestsSystem(r.s));
     } else if (o.kind === 'read') {
       for (const kind of o.fixtures.slice(0, o.count)) {
         const id = spawnFixture(r.s, kind, 30, 30);

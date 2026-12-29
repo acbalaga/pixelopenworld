@@ -256,6 +256,31 @@ describe('where a request goes next', () => {
     expect([at(0), at(0b0101)]).toEqual([4, 2]);
   });
 
+  it('for what counts in one land only, points there from any other (POW-M9-31)', () => {
+    for (const [key, land, way] of [
+      ['silk_salt', 'Saltreach', 'salt'],
+      ['contract_terms', 'Ironvale', 'deal'],
+      ['stock_stalls', 'Dawnmeadow', 'sell'],
+      ['gd_white_on_map', 'Glass Desert', 'walk'],
+    ] as const) {
+      const id = `request.${key}`;
+      expect(goal(id, onStep(way, 0), 'whisperwood'), key).toBe(land);
+      const home = INDEX_REGIONS.find((r) => r.name === land)!.id;
+      expect(typeof goal(id, onStep(way, 0), home), key).toBe('object');
+    }
+  });
+
+  it('marks everyone who can be asked next, and not the one who was (POW-M9-31)', () => {
+    const { s, me } = game('ironvale');
+    const people = (r: RequestRecord): string[] => {
+      const f = requestGoal(s, me, 'request.fire_witnesses', r, CTX['ironvale']!);
+      return f && 'goals' in f ? f.goals.map((g) => g.placeId).sort() : [];
+    };
+    expect(people(onStep('ask', 0))).toEqual(['npc.dirk', 'npc.marta']);
+    const asked = rec('active', { ask: { step: 0, p: { n: 0, t0: 0, crops: ['1'] } } });
+    expect(people(asked)).toEqual(['npc.dirk']);
+  });
+
   it('for land to walk, points to the nearest not on the map yet', () => {
     const { s, me } = game('dawnmeadow');
     const at = () =>

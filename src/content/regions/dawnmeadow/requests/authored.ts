@@ -413,7 +413,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r6',
     giver: 'npc.miller',
     title: 'Grist and sluice',
-    ask: 'There is a wheel under the mill that used to set the water. I have not been down in years. Go to the wheel hall, see if the wheel still turns, and tell me.',
+    ask: 'There is a wheel under the mill that sets the water. I have not been down to it in years. Go to the wheel hall, see how the wheel is, and tell me.',
     ways: [
       {
         id: 'visit',
@@ -437,7 +437,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       accepted:
         'The door is on the path south of the mill. Mind the crabs. Water gets in everywhere.',
       progress: 'The wheel hall. Go down and look, then come and tell me.',
-      report: 'Still there, you say. Good. That is more than I hoped. Take this.',
+      report: 'Still there, you say, and still round. Good. I sleep better for knowing. Take this.',
     },
   },
   {
@@ -606,12 +606,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r22',
     giver: 'npc.shopkeeper',
     title: 'Stock for the stalls',
-    ask: 'The market stalls are bare. Make things and sell them, anything you made yourself, ten of them. I will not be choosy.',
+    ask: 'The market stalls are bare. Make things and sell them in Dawnmeadow, anything you made yourself, ten of them. I will not be choosy.',
     ways: [
       {
         id: 'sell',
-        label: 'Sell ten things you made',
-        steps: [{ kind: 'sell', count: 10 }],
+        label: 'Sell ten things you made to shops in Dawnmeadow',
+        steps: [{ kind: 'sell', count: 10, land: 'dawnmeadow' }],
       },
     ],
     reward: { coin: 80, renown: 2 },
@@ -619,8 +619,9 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Slow day?',
       remind: 'About the stalls.',
-      accepted: 'Bread, planks, ingots, anything a recipe makes. Sell it to a shop, I will count.',
-      progress: 'Ten things you made, sold to a shop.',
+      accepted:
+        'Bread, planks, ingots, anything a recipe makes. Sell it to a shop in Dawnmeadow, I will count.',
+      progress: 'Ten things you made, sold to a shop in Dawnmeadow.',
       report: 'The stalls look better already. Here, for the trouble.',
     },
   },

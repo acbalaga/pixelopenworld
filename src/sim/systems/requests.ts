@@ -2,7 +2,9 @@ import { findRequest } from '../../content/registry';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { isPatrolling } from '../patrol/state';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
+import { trialCount } from '../../content/skills';
 import type { TrialObjective } from '../../content/skills/types';
+import { TAMEABLES } from '../../content/taming';
 import { learnTechnique } from '../combat/techniques';
 import { addItem, countItem, give, removeItem } from '../items';
 import { holds } from '../journal';
@@ -15,7 +17,8 @@ import type { Journal, RequestRecord, SimState, TrialProgress } from '../state';
 import { dayIndex } from '../time';
 import { friendRequest } from '../friendship';
 import { groundLeft } from './map';
-import { dueFrom, handedSoFar } from './requestGoods';
+import { dueFrom, handedSoFar, ownMake } from './requestGoods';
+import { markDone, openSteps, stepDone } from './requestSteps';
 import {
   advanceTracked,
   carryTracked,
@@ -29,6 +32,10 @@ import {
  * The requests engine (M3-11). A request has one or more solutions, each a list of steps that run
  * in order, and any one finished solution finishes the request. Steps that are Trial objectives
  * are tracked by the same code as Trials (`advanceTracked`), so a rule is written once.
+ *
+ * One deed counts for one request (POW-M9-31, owner request of 2026-12-29): a kill, a haggle, a sale
+ * or new ground goes to the pinned one that wants it. Next comes the most particular, so a job that
+ * takes any creature leaves the wolf to the job that wants wolves, and then the one nearest its end.
  *
  * Only manual play advances a request (M3 rule 9). The engine knows where things are, so nothing
  * outside the sim imports it: the log, the board and the HUD read `sim/requestLog.ts`, which
@@ -124,11 +131,11 @@ function completeStep(
   const def = rec && requestDefOf(rec, rid);
   const pr = rec?.prog[solutionId];
   const sol = def?.solutions.find((s) => s.id === solutionId);
-  if (!rec || !def || !pr || !sol || rec.state !== 'active' || pr.step !== step) return;
+  if (!rec || !def || !pr || !sol || rec.state !== 'active') return;
+  if (!openSteps(sol, pr).includes(step)) return;
   const did = sol.steps[step];
   if (did?.kind === 'use' && did.gives) give(state, who, did.gives.item, did.gives.qty, 'request');
-  pr.step++;
-  pr.p = { n: 0, t0: 0 };
+  markDone(sol, pr, step);
   if (pr.step >= sol.steps.length) {
     rec.state = 'ready';
     rec.solution = solutionId;
@@ -145,16 +152,82 @@ function trackersOf(state: SimState, who: EntityId, rid: string, rec: RequestRec
   const out: Tracked[] = [];
   for (const sol of def.solutions) {
     const pr = rec.prog[sol.id];
-    const o = pr && sol.steps[pr.step];
-    if (!pr || !o || !isTracked(o)) continue;
-    const step = pr.step;
-    out.push({
-      o,
-      p: pr.p,
-      done: () => completeStep(state, who, rid, sol.id, step),
-      live: () => rec.state === 'active' && rec.prog[sol.id]?.step === step,
-    });
+    for (const step of openSteps(sol, pr)) {
+      const o = sol.steps[step];
+      if (!pr || !o || !isTracked(o)) continue;
+      out.push({
+        o,
+        p: pr.p,
+        job: rid,
+        done: () => completeStep(state, who, rid, sol.id, step),
+        live: () => rec.state === 'active' && openSteps(sol, rec.prog[sol.id]).includes(step),
+      });
+    }
   }
+  return out;
+}
+
+/** How particular a step is about what counts. A named creature outweighs an hour or a weapon. */
+const particular = (o: TrialObjective): number =>
+  ('creature' in o && o.creature ? 3 : 0) +
+  Number('phases' in o && !!o.phases) +
+  Number('only' in o && !!o.only) +
+  Number('onMarketDay' in o && !!o.onMarketDay);
+
+/** The trackers of every request, in the order a deed that counts once is offered to them. */
+function trackersAll(state: SimState, who: EntityId, j: Journal): Tracked[] {
+  const jobs: { rid: string; list: Tracked[]; pinned: number; fuss: number; left: number }[] = [];
+  for (const [rid, rec] of Object.entries(j.requests)) {
+    const list = trackersOf(state, who, rid, rec);
+    if (list.length === 0) continue;
+    const job = { rid, list, pinned: Number(rid === j.pinned), fuss: 0, left: Infinity };
+    for (const t of list) {
+      if (!isDeed(t.o)) continue;
+      job.fuss = Math.max(job.fuss, particular(t.o));
+      job.left = Math.min(job.left, trialCount(t.o) - t.p.n);
+    }
+    jobs.push(job);
+  }
+  // By what is saved and never by when a job was taken: a save puts the journal in its own order.
+  jobs.sort(
+    (a, b) =>
+      b.pinned - a.pinned ||
+      b.fuss - a.fuss ||
+      (a.left === b.left ? 0 : a.left - b.left) ||
+      (a.rid < b.rid ? -1 : 1),
+  );
+  return jobs.flatMap((x) => x.list);
+}
+
+/** Deeds of which one counts for one request. */
+const isDeed = (o: RequestObjective): boolean =>
+  o.kind === 'defeat' ||
+  o.kind === 'sell' ||
+  o.kind === 'explore' ||
+  (o.kind === 'perform' && o.action === 'haggle');
+
+/** Whether two steps are after some of the same deeds, in the land each asks for. */
+function sameDeed(a: TrialObjective, b: TrialObjective): boolean {
+  if (a.kind !== b.kind || !isDeed(a) || !isDeed(b)) return false;
+  if (a.kind === 'defeat' && b.kind === 'defeat')
+    return a.creature === b.creature || !a.creature || !b.creature;
+  const land = (o: TrialObjective): string | undefined => ('land' in o ? o.land : undefined);
+  return !land(a) || !land(b) || land(a) === land(b);
+}
+
+/**
+ * For each request that waits its turn, the one that is served before it with the deeds both are
+ * after. The log says so, since pinning the one that waits puts it first.
+ */
+export function servedFirst(state: SimState, who: EntityId): Map<string, string> {
+  const out = new Map<string, string>();
+  const j = getComp(state.entities, who, 'journal');
+  const all = j ? trackersAll(state, who, j).filter((t) => isDeed(t.o)) : [];
+  all.forEach((t, i) => {
+    const first = all.slice(0, i).find((u) => u.job !== t.job && sameDeed(u.o, t.o));
+    if (t.job !== undefined && first?.job !== undefined && !out.has(t.job))
+      out.set(t.job, first.job);
+  });
   return out;
 }
 
@@ -172,7 +245,8 @@ function drawnAlready(state: SimState, o: RequestObjective, p: TrialProgress): b
 
 /**
  * Flag steps are met as soon as the flag is set, which can be the moment the step begins. With
- * `look`, so is a step for the map of a land that has been walked already.
+ * `look`, so is a step for the map of a land that has been walked already, for a piece the player
+ * has made and has still, and for a beast they have tamed (POW-M9-31).
  */
 function settle(state: SimState, who: EntityId, look = true): void {
   const j = getComp(state.entities, who, 'journal');
@@ -186,12 +260,26 @@ function settle(state: SimState, who: EntityId, look = true): void {
         const o = pr && sol.steps[pr.step];
         if (rec.state !== 'active' || !pr || !o) break;
         const met =
-          o.kind === 'flag' ? j.flags.includes(o.flag) : look && drawnAlready(state, o, pr.p);
+          o.kind === 'flag'
+            ? j.flags.includes(o.flag)
+            : look && (drawnAlready(state, o, pr.p) || hasAlready(state, who, j, o));
         if (!met) break;
         completeStep(state, who, rid, sol.id, pr.step);
       }
     }
   }
+}
+
+/** Whether the player has what a step asks them to make or to tame. */
+function hasAlready(state: SimState, who: EntityId, j: Journal, o: RequestObjective): boolean {
+  if (o.kind === 'tame')
+    return (
+      new Set(state.taming.owned.map((c) => TAMEABLES[c.kind]?.cond.kind).filter(Boolean)).size >=
+      o.conditions
+    );
+  if (o.kind !== 'craft') return false;
+  if (o.into !== undefined && j.flags.includes(o.into)) return true;
+  return ownMake(state, who, o.recipe, o.minQuality);
 }
 
 /** Recomputes the count of the leading solution and says so when it grew. */
@@ -207,7 +295,9 @@ function progressOf(state: SimState, who: EntityId): void {
       const pr = rec.prog[sol.id];
       if (!pr) continue;
       let n = 0;
-      for (let i = 0; i < pr.step; i++) n += stepWeight(sol.steps[i] as RequestObjective);
+      sol.steps.forEach((o, i) => {
+        if (stepDone(sol, pr, i)) n += stepWeight(o);
+      });
       const cur = sol.steps[pr.step];
       if (cur && isTracked(cur)) n += Math.min(pr.p.n, stepWeight(cur));
       best = Math.max(best, n);
@@ -242,22 +332,25 @@ export function onTalk(state: SimState, who: EntityId, npc: string): void {
   const j = getComp(state.entities, who, 'journal');
   if (!j) return;
   makeGood(state, who, npc);
-  // One list, so a piece goes to whoever wants it most, whether a Trial or a job.
-  deliverTracked(state, who, npc, [
-    ...trialTrackers(state, who),
-    ...Object.entries(j.requests).flatMap(([rid, rec]) => trackersOf(state, who, rid, rec)),
-  ]);
-  for (const [rid, rec] of Object.entries(j.requests)) {
-    const def = requestDefOf(rec, rid);
-    if (!def) continue;
-    for (const sol of def.solutions) {
-      const pr = rec.prog[sol.id];
-      const o = pr && sol.steps[pr.step];
-      if (rec.state === 'active' && pr && o?.kind === 'talk' && o.npc === npc)
-        completeStep(state, who, rid, sol.id, pr.step);
+  // Everything they can be given now is given in the one talk (POW-M9-31), so again until nothing is.
+  for (let more = true; more;) {
+    // One list, so a piece goes to whoever wants it most, whether a Trial or a job.
+    more = deliverTracked(state, who, npc, [
+      ...trialTrackers(state, who),
+      ...Object.entries(j.requests).flatMap(([rid, rec]) => trackersOf(state, who, rid, rec)),
+    ]);
+    for (const [rid, rec] of Object.entries(j.requests)) {
+      const def = requestDefOf(rec, rid);
+      for (const sol of def?.solutions ?? [])
+        for (const i of openSteps(sol, rec.prog[sol.id])) {
+          const o = sol.steps[i];
+          if (rec.state !== 'active' || o?.kind !== 'talk' || o.npc !== npc) continue;
+          completeStep(state, who, rid, sol.id, i);
+          more = true;
+        }
     }
+    settle(state, who);
   }
-  settle(state, who);
   progressOf(state, who);
 }
 
@@ -267,11 +360,11 @@ export function requestsSystem(state: SimState): void {
     const j = getComp(state.entities, who, 'journal');
     if (!j) continue;
     const events = [...state.events.list];
+    // Patrol kills make no request progress (POW-M7-06).
+    if (!isPatrolling(state, who))
+      for (const e of events) advanceTracked(state, who, e, trackersAll(state, who, j));
     for (const [rid, rec] of Object.entries(j.requests)) {
       if (rec.state !== 'active') continue;
-      // Patrol kills make no request progress (POW-M7-06).
-      if (!isPatrolling(state, who))
-        for (const e of events) advanceTracked(state, who, e, trackersOf(state, who, rid, rec));
       reachTracked(state, who, events, trackersOf(state, who, rid, rec));
       carryTracked(state, who, trackersOf(state, who, rid, rec));
     }

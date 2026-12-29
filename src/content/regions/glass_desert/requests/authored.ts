@@ -624,12 +624,12 @@ export const GD_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r24',
     giver: 'npc.corvin',
     title: 'White on the Map',
-    ask: 'The Society has a rule. A part of the sheet that nobody has walked is left white. It is not a failure. It is a statement. I am, however, a little tired of the statement. Walk three hundred blocks of ground that you have not walked before, anywhere you like, and let us see some brown.',
+    ask: 'The Society has a rule. A part of the sheet that nobody has walked is left white. It is not a failure. It is a statement. I am, however, a little tired of the statement. Walk three hundred blocks of the desert that you have not walked before, any part you like, and let us see some brown. If there is not so much of it left, I will take the sheet that you have.',
     ways: [
       {
         id: 'walk',
-        label: 'Uncover three hundred blocks of the map',
-        steps: [{ kind: 'explore', blocks: 300 }],
+        label: 'Uncover three hundred new blocks of the map, or all of Glass Desert',
+        steps: [{ kind: 'explore', blocks: 300, land: 'glass_desert' }],
       },
     ],
     reward: { coin: 380, renown: 2 },
@@ -638,7 +638,7 @@ export const GD_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Why is that part blank?',
       remind: 'About the white.',
       accepted: 'Do not go in a straight line. Straight lines have been done.',
-      progress: 'Three hundred blocks of the map, uncovered.',
+      progress: 'Three hundred blocks of the desert, uncovered, or the whole of it.',
       report:
         'A dune. Another dune. And what is this? A chair? I am going to have to call a meeting. How splendid.',
     },

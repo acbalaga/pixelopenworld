@@ -27,6 +27,7 @@ const TABLE: Record<string, string> = {
     'Welcome to Hearthford. If something is wrong in the town, it ends up on my table sooner or later.',
 
   'dlg.c_accept': 'I will see to it.',
+  'dlg.c_did': 'I have done that already.',
   'dlg.c_later': 'Not right now.',
   'dlg.c_test': 'I want to be tested.',
   'dlg.orla.tests': 'Which test?',

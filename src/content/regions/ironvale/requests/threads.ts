@@ -179,12 +179,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ada',
       title: 'Contract: settle it',
-      ask: 'Settle it one of two ways. Strike a better bargain for us at the counters, so the Union can afford to redo the work. Or make a Fine deepiron shield and show the Oath what Union work looks like.',
+      ask: 'Settle it one of two ways. Strike a better bargain for us at the counters in the valley, so the Union can afford to redo the work. Or make a Fine deepiron shield and show the Oath what Union work looks like.',
       ways: [
         {
           id: 'deal',
-          label: 'Win three better prices at a counter',
-          steps: [{ kind: 'perform', action: 'haggle', count: 3 }],
+          label: 'Win three better prices at a counter in Ironvale',
+          steps: [{ kind: 'perform', action: 'haggle', count: 3, land: 'ironvale' }],
         },
         {
           id: 'contest',
@@ -198,7 +198,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'How do we settle it?',
         remind: 'About the contract.',
         accepted: 'Either way, the Oath will have to admit we deliver.',
-        progress: 'Three better prices won, or a Fine deepiron shield.',
+        progress: 'Three better prices won in the valley, or a Fine deepiron shield.',
         report: 'That will do. Now carry the word up to Gunnhild and see if she will shake on it.',
       },
     },
@@ -236,6 +236,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       ways: [
         {
           id: 'ask',
+          anyOrder: 2,
           label: 'Ask Dirk and Marta what they saw',
           steps: [
             { kind: 'talk', npc: 'npc.dirk' },

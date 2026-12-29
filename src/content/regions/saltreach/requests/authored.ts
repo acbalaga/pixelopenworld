@@ -249,9 +249,9 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ways: [
       {
         id: 'salt',
-        label: 'Bring ten salt',
+        label: 'Win two better prices in Saltreach, then bring ten salt',
         steps: [
-          { kind: 'perform', action: 'haggle', count: 2 },
+          { kind: 'perform', action: 'haggle', count: 2, land: 'saltreach' },
           deliver('item.salt', 10, 'npc.ottilie'),
         ],
       },
@@ -262,7 +262,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'How is the market?',
       remind: 'About the salt.',
-      accepted: 'Orrin posts the prices. Haggle twice, and bring the salt to me.',
+      accepted: 'Orrin posts the prices. Haggle twice, down here, and bring the salt to me.',
       progress: 'Two better prices, then ten salt.',
       report: 'You pay less than most, and you know why. Here.',
     },

@@ -17,7 +17,7 @@ export interface AuthoredRequest {
   giver: string;
   title: string;
   ask: string;
-  ways: { id: string; label: string; steps: RequestObjective[] }[];
+  ways: { id: string; label: string; steps: RequestObjective[]; anyOrder?: number }[];
   reward: {
     coin: number;
     coinBefore?: number;
@@ -63,6 +63,7 @@ export function requestDefs(
         id: w.id,
         labelKey: wayKey(id, w.id),
         steps: w.steps,
+        ...(w.anyOrder ? { anyOrder: w.anyOrder } : {}),
       })),
       reward: {
         coin: a.reward.coin,
@@ -112,6 +113,13 @@ export const gatesOf = (a: AuthoredRequest): Cond[] => [
   ...(a.thread?.after ? [{ request: `request.${a.thread.after}`, is: 'done' as const }] : []),
 ];
 
+/** The ways of a job that ask only for what can have been done before it was given. */
+const alreadyOf = (a: AuthoredRequest): Cond[][] =>
+  a.ways.flatMap((w) => {
+    const flags = w.steps.flatMap((o) => (o.kind === 'flag' ? [{ flag: o.flag }] : []));
+    return flags.length === w.steps.length ? [flags] : [];
+  });
+
 /**
  * Gives each giver in `list` their jobs: a turn-in entry for each, and a "Is there any work?" door
  * on `hosts` (default the greeting) to what they have to offer now (`work.ts`).
@@ -129,7 +137,13 @@ export function withRequests(
     const flows = list
       .filter((a) => a.giver === npc)
       .map((a) => {
-        const f = requestFlow(a.key, `request.${a.key}`, 'rq', `request.${a.key}.ask`);
+        const f = requestFlow(
+          a.key,
+          `request.${a.key}`,
+          'rq',
+          `request.${a.key}.ask`,
+          alreadyOf(a),
+        );
         return { ...f, offer: { ...f.offer, if: [...(f.offer.if ?? []), ...gatesOf(a)] } };
       });
     for (const f of flows) Object.assign(nodes, f.nodes);

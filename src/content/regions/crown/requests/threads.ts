@@ -142,6 +142,7 @@ export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ways: [
         {
           id: 'table',
+          anyOrder: 3,
           label: 'Ask Aldous, Hester and Ambrose, then be at the forge at dusk',
           steps: [
             { kind: 'talk', npc: 'npc.aldous' },
@@ -347,6 +348,7 @@ export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
       ways: [
         {
           id: 'letters',
+          anyOrder: 3,
           label: 'Take a letter each to Oriel, Greta and Eirik',
           steps: [
             deliver('item.late_letter', 1, 'npc.oriel'),

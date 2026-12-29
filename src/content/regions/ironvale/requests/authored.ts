@@ -165,7 +165,7 @@ export const IV_AUTHORED: readonly AuthoredRequest[] = [
       remind: 'About the canary.',
       accepted: 'Take a guarded lamp. No flame below the first level, whatever you hear.',
       progress: 'The last level of Number Nine.',
-      report: 'So it is still down there. Better known than guessed. Take this.',
+      report: 'So that is what they would not say. Better known than guessed. Take this.',
     },
   },
   {

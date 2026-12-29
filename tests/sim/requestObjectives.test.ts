@@ -39,6 +39,7 @@ describe('request objectives: sell, carry, read (M4-11)', () => {
 
   it('sell counts only goods a recipe makes, and finishes at the count', () => {
     const r = begin('stock_stalls');
+    r.s.region = 'dawnmeadow';
     sold(r, 'item.river_pebble', 20);
     expect(state(r, 'stock_stalls')).toBe('active');
     sold(r, 'item.oak_plank', 6);

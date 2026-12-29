@@ -441,9 +441,9 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       ways: [
         {
           id: 'salt',
-          label: 'Win a better price at a counter, then bring Osric six salt',
+          label: 'Win a better price at a counter in Saltreach, then bring Osric six salt',
           steps: [
-            { kind: 'perform', action: 'haggle', count: 1 },
+            { kind: 'perform', action: 'haggle', count: 1, land: 'saltreach' },
             deliver('item.salt', 6, 'npc.osric'),
           ],
         },
