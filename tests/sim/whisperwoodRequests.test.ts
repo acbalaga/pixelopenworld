@@ -1,3 +1,4 @@
+import { mostShown } from '../../tools/bake-assets/validateDialogue';
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, PEOPLE, REQUESTS } from '../support/content';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -87,13 +88,9 @@ describe('Whisperwood requests: the table', () => {
           a.key,
         ).toBe(true);
       }
-      // Three jobs a page: an offer or a reminder each (never both), more, and goodbye.
+      // Four jobs a page: an offer or a reminder each (never both), more, and goodbye.
       for (const [id, n] of Object.entries(d.nodes))
-        if (/^work\d*$/.test(id))
-          expect(
-            n.choices!.filter((c) => c.text.endsWith('_remind')).length,
-            npc,
-          ).toBeLessThanOrEqual(3);
+        if (/^work\d*$/.test(id)) expect(mostShown(n.choices!), npc).toBeLessThanOrEqual(6);
     }
   });
 

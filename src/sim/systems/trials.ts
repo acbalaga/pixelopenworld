@@ -49,7 +49,7 @@ export interface Tracked {
 }
 
 /** The Trials that are offered to `who` and not passed, as trackers. */
-function trialTrackers(state: SimState, who: EntityId): Tracked[] {
+export function trialTrackers(state: SimState, who: EntityId): Tracked[] {
   const s = getComp(state.entities, who, 'skills');
   if (!s) return [];
   const out: Tracked[] = [];
@@ -438,9 +438,11 @@ export function advanceTracked(
       if (e.who !== who) return;
       for (const t of list) {
         const { o } = t;
-        if (o.kind !== 'perform' || o.action !== 'technique' || o.technique !== e.technique)
+        if (o.kind !== 'perform') continue;
+        // `song` is any song at all. A named one is a technique, or a song off the song list.
+        if (o.action !== 'song' && (o.action !== 'technique' || o.technique !== e.technique))
           continue;
-        if (TECHNIQUES[o.technique]?.attack) continue;
+        if (o.technique && TECHNIQUES[o.technique]?.attack) continue;
         if (o.at && !inHearing(state, who, o.at)) continue;
         if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
         if (o.weather && !o.weather.includes(currentWeather(state))) continue;
@@ -511,7 +513,8 @@ export function carriedFor(inv: Inventory, o: Objective<'deliver'>): number {
 
 /**
  * Turns in the `deliver` objectives whose `to` is this person: takes the items if the bag holds
- * enough of the quality asked, and meets the objective. Called when a talk starts.
+ * enough of the quality asked, and meets the objective. Called when a talk starts, with everything
+ * this person waits for in one list (POW-M9-30).
  */
 export function deliverTracked(
   state: SimState,
@@ -521,18 +524,26 @@ export function deliverTracked(
 ): void {
   const inv = getComp(state.entities, who, 'inventory');
   if (!inv) return;
-  for (const t of list) {
-    const o = t.o;
-    if (o.kind !== 'deliver' || o.to !== npc || (t.live && !t.live())) continue;
-    if (carriedFor(inv, o) < o.qty) continue;
-    removeItem(inv, o.item, o.qty);
+  type Ask = Tracked & { o: Objective<'deliver'> };
+  const asks = list.filter((t): t is Ask => t.o.kind === 'deliver' && t.o.to === npc);
+  // Whoever wants the best piece is served first, so it does not go where a lesser one would do.
+  asks.sort((a, b) => (b.o.minQuality ?? 0) - (a.o.minQuality ?? 0));
+  const met = (t: Ask): boolean => (!t.live || t.live()) && carriedFor(inv, t.o) >= t.o.qty;
+  const spoils = (t: Ask): boolean =>
+    asks.some(
+      (u) =>
+        u.o.item === t.o.item &&
+        u.o.qty > t.o.qty &&
+        met(u) &&
+        carriedFor(inv, u.o) - t.o.qty < u.o.qty,
+    );
+  // A small ask waits when it would break up a bigger one that the bag fills whole.
+  const later = asks.filter(spoils);
+  for (const t of [...asks.filter((a) => !later.includes(a)), ...later]) {
+    if (!met(t)) continue;
+    removeItem(inv, t.o.item, t.o.qty, t.o.minQuality);
     t.done();
   }
-}
-
-/** The `deliver` Trials whose `to` is this person. Called when a talk starts. */
-export function deliverTrials(state: SimState, who: EntityId, npc: string): void {
-  deliverTracked(state, who, npc, trialTrackers(state, who));
 }
 
 /** Every item a recipe makes: what counts as a crafted good. */
@@ -573,6 +584,12 @@ export function reachTracked(
   for (const t of list) {
     const { o, p } = t;
     if (o.kind !== 'reach') continue;
+    // A job that only wants the visit counts it by any door (POW-M9-30). A race keeps its start.
+    if (o.anyDoor) {
+      if (events.some((e) => e.type === 'roomChanged' && e.who === who && e.to === o.room))
+        t.done();
+      continue;
+    }
     if (p.t0 > 0 && state.tick - p.t0 > o.withinTicks) p.t0 = 0;
     if (p.t0 > 0) {
       if (events.some((e) => e.type === 'roomChanged' && e.who === who && e.to === o.room))

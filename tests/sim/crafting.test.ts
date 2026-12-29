@@ -21,7 +21,7 @@ import { offerTrial, trialPassed } from '../../src/sim/skills';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
-import { deliverTrials } from '../../src/sim/systems/trials';
+import { onTalk } from '../../src/sim/systems/requests';
 import { playCraft } from '../support/craftHand';
 
 const OPEN = { solidAt: (): number => 0 };
@@ -564,7 +564,7 @@ describe('the two Trials, in scripted runs through the crafting engine', () => {
       fine = e.quality >= 1;
     }
     expect(fine).toBe(true);
-    deliverTrials(r.s, r.me, 'npc.cook');
+    onTalk(r.s, r.me, 'npc.cook');
     expect(trialPassed(r.s.entities.comps.skills[r.me]!, 'skill.cooking', 15)).toBe(true);
   });
 });

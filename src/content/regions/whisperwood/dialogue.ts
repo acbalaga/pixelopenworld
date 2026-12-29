@@ -1,3 +1,4 @@
+import { testsDoor } from '../../requests/work';
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
@@ -188,7 +189,7 @@ function base(): Record<string, Dialogue> {
         text: 'dlg.rq.tests',
         choices: [...offers, { text: 'dlg.c_bye', next: null }],
       };
-      choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
+      choices.push(testsDoor(offers));
     }
     // Places a person marks on the player's map (POW-M8-03C3).
     const tells = TELLS[npc];

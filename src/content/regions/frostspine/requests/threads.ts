@@ -327,7 +327,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
       key: 'names_dorte',
       row: 't4',
       title: 'Names: somebody knows',
-      ask: "One of these names I have heard before, and I have worked out where. Dorte's dog is called it. Nobody makes up a name like that for a dog. Take her the page, and a slice of her own toast if you can, she talks better with her mouth full. Ask her who it was.",
+      ask: "One of these names I have heard before, and I have worked out where. Dorte's dog is called it. Nobody makes up a name like that for a dog. Take her the page, and a slice of her own toast with it. She will not talk until her mouth is full. Ask her who it was.",
       ways: [
         {
           id: 'dorte',

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "saltreach",
-  "hash": "ce0643f6a64b58a3",
+  "hash": "6a901cba3cb8b6f7",
   "seed": 20260316,
   "chunks": {
     "w": 12,
@@ -354,7 +354,7 @@
       "file": "chunk-7-3.bin",
       "cx": 7,
       "cy": 3,
-      "hash": "1ee41bcc8b91c5dc"
+      "hash": "b10cb78d5a274638"
     },
     {
       "file": "chunk-8-3.bin",
@@ -426,7 +426,7 @@
       "file": "chunk-7-4.bin",
       "cx": 7,
       "cy": 4,
-      "hash": "89c41de129ceaac5"
+      "hash": "7c15869f5d40537d"
     },
     {
       "file": "chunk-8-4.bin",
@@ -2974,7 +2974,7 @@
     "creature.shore_otter": "14,158d;87,199d;58,227d;13,254d;104,245d;35,274d",
     "creature.slagback": "158,40d;114,58d;173,57d;156,79d",
     "creature.storm_petrel": "58,40d;57,55d;37,86d",
-    "creature.wreck_rat": "110,85n;39,136n;62,152n",
+    "creature.wreck_rat": "239,121n;110,85n;39,136n;62,152n",
     "fixture.alchemy_table": "182,104",
     "fixture.anvil": "134,104",
     "fixture.loom": "160,104",

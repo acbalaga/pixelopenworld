@@ -132,6 +132,8 @@ export type SimEvent =
   | { type: 'roofFell'; id: number; x: number; y: number; radius: number }
   | { type: 'flame'; who: number; step: 'taken' | 'given' | 'out' }
   | { type: 'keepStill'; who: number; ticks: number }
+  /** Where a request sent them, and it does not count yet: a skill too low, or someone looking (POW-M9-30). */
+  | { type: 'vigilWait'; who: number; why: 'skill' | 'seen'; skill?: string; points?: number }
   | { type: 'shattered'; id: number; boss: string; step: 'apart' | 'whole' | 'melted' }
   | { type: 'doused'; id: number; by: number }
   | { type: 'bossCrash'; id: number; boss: string }

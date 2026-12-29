@@ -33,7 +33,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
         steps: [deliver('item.lantern_oil', 10, 'npc.wick')],
       },
     ],
-    reward: { coin: 70, renown: 1 },
+    reward: { coin: 85, coinBefore: 70, renown: 1 },
     estMinutes: 10,
     talk: {
       offer: 'Are the lamps short of anything?',
@@ -182,12 +182,12 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 95, renown: 2 },
     estMinutes: 12,
-    marks: ['wardens_lodge'],
     requires: [KNOWN_WOOD],
     talk: {
       offer: 'Do the pens need watching?',
       remind: 'About the wolves.',
-      accepted: 'They come in threes. Keep the rail at your back.',
+      accepted:
+        'They come up from the wood to the south, in threes. Meet them there, before they reach the rails.',
       progress: 'Three Fog Wolves, after dark.',
       report: 'Quiet nights. The deer can sleep. So can I.',
     },
@@ -340,7 +340,8 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Anything wrong at Glimmerpool?',
       remind: 'About the jetty.',
-      accepted: 'West, past the lake shore. They pinch. Do not let them get round you.',
+      accepted:
+        'West, on the lake shore. They come out by day, and they pinch. Do not let them get round you.',
       progress: 'Three Pale Crayfish, off the jetty.',
       report: 'The boards are clear. The fishers send their thanks, and so do I.',
     },
@@ -564,7 +565,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r23',
     giver: 'npc.wick',
     title: 'The thing at the Sinks',
-    ask: 'Something bigger than it should be walks the Sinks at night and puts my lamps out. A Mireling, the Wardens say. Put it down, and go in rested.',
+    ask: 'Something bigger than it should be walks the Sinks in broad daylight and breaks my lamps. A Mireling, the Wardens say. Put it down, and go in rested.',
     ways: [
       {
         id: 'defeat',
@@ -577,7 +578,7 @@ export const WW_AUTHORED: readonly AuthoredRequest[] = [
     marks: ['sinks'],
     requires: [KNOWN_WOOD],
     talk: {
-      offer: 'Who is putting your lamps out?',
+      offer: 'Who is breaking your lamps?',
       remind: 'About the Sinks.',
       accepted: 'South of Barkhollow. It is stronger than anything else out there. Eat first.',
       progress: 'The Mireling at the Sinks.',

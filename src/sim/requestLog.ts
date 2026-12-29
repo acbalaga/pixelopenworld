@@ -4,8 +4,11 @@ import { DUNGEON_NAMES } from '../content/chat/names';
 import { INDEX_REGIONS, creatureName, indexed } from '../content/regionIndex';
 import { SLED_RUNS } from '../content/world/sledRuns';
 import type { RequestDef, RequestObjective } from '../content/requests/types';
-import { TRIALS, trialCount } from '../content/skills';
+import { FIXTURES } from '../content/world/fixtures';
+import { SONG_BY_ID } from '../content/festivals/songs';
+import { SKILLS, TRIALS, trialCount } from '../content/skills';
 import type { TrialObjective } from '../content/skills/types';
+import { FESTIVAL_STRINGS } from '../content/strings/festivals';
 import { ITEM_STRINGS } from '../content/strings/items';
 import { REQUEST_STRINGS as T } from '../content/strings/requests';
 import { fill } from '../content/strings/skills';
@@ -94,6 +97,8 @@ function conditionsOf(o: RequestObjective): string {
   }
   if ('weather' in o && o.weather)
     out.push(T[`request.when.weather.${[...o.weather].sort().join('_')}`] ?? '');
+  if (o.kind === 'defeat' && o.only)
+    out.push(T[`request.when.only.${o.only.weapon ?? o.only.element}`] ?? '');
   if (o.kind === 'duel') {
     const r = o.rule ?? {};
     if (r.only) out.push(T[`request.when.only.${r.only.weapon ?? r.only.element}`] ?? '');
@@ -117,6 +122,28 @@ const wanted = (item: string, q: number | undefined): string =>
         quality: T[`request.quality.${q}`] ?? '',
       })
     : itemName(item);
+
+/** What a place wants of whoever does the thing there, by the flag it sets. */
+const needOf = (flag: string): { skill: string; points: number } | undefined =>
+  Object.values(FIXTURES).find((f) => f.secret?.flag === flag)?.secret?.need;
+
+/** A step with the rank it takes, so nobody waits at a thing that cannot count yet (POW-M9-30). */
+const ranked = (text: string, need: { skill: string; points: number } | undefined): string =>
+  need && need.points > 0
+    ? fill(T['request.step.needs'] as string, {
+        text,
+        skill: SKILLS[need.skill]?.name ?? '',
+        n: need.points,
+      })
+    : text;
+
+/** Why the thing done where a request sent them does not count yet. */
+export function waitText(e: { why: 'skill' | 'seen'; skill?: string; points?: number }): string {
+  return fill(T[`request.wait.${e.why}`] as string, {
+    skill: SKILLS[e.skill ?? '']?.name ?? '',
+    n: e.points ?? 0,
+  });
+}
 
 /** One step in plain words. A flag step names no place. */
 export function objectiveText(o: RequestObjective): string {
@@ -145,6 +172,13 @@ function baseText(o: RequestObjective): string {
     case 'craft':
       return say('craft', { what: wanted(RECIPES[o.recipe]?.result ?? '', o.minQuality) });
     case 'perform': {
+      if (o.action === 'song') return say(o.count === 1 ? 'song.any' : 'song.n', { n: o.count });
+      const song = o.technique ? SONG_BY_ID[o.technique] : undefined;
+      if (song)
+        return ranked(say('song', { what: FESTIVAL_STRINGS.songs[song.id]?.name ?? '' }), {
+          skill: 'skill.performance',
+          points: song.points,
+        });
       if (o.action !== 'technique')
         return say(o.count === 1 ? `${o.action}.one` : o.action, { n: o.count });
       const what =
@@ -160,7 +194,10 @@ function baseText(o: RequestObjective): string {
       return say(o.count === 1 ? 'duel.one' : 'duel', { n: o.count });
     case 'sledRun': {
       const run = SLED_RUNS.find((r) => r.id === o.run)?.name;
-      return say(run ? 'sledRun.at' : 'sledRun', { n: o.count, run: run ?? '' });
+      return say(run ? 'sledRun.at' : o.count === 1 ? 'sledRun.one' : 'sledRun', {
+        n: o.count,
+        run: run ?? '',
+      });
     }
     case 'sell':
     case 'read':
@@ -178,7 +215,7 @@ function baseText(o: RequestObjective): string {
     case 'talk':
       return say('talk', { who: findNpc(o.npc)?.name ?? '' });
     case 'flag':
-      return T[`${o.flag}.step`] ?? say('other');
+      return ranked(T[`${o.flag}.step`] ?? say('other'), needOf(o.flag));
     default:
       return say('other');
   }

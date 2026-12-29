@@ -75,6 +75,10 @@ export function holds(state: SimState, who: EntityId, conds: readonly Cond[] | u
     if ('phase' in c) return c.phase.includes(dayPhase(state.worldTick));
     if ('season' in c) return c.season.includes(seasonOf(state.worldTick));
     if ('weather' in c) return c.weather.includes(currentWeather(state));
+    if ('anyOf' in c) {
+      const n = c.anyOf.filter((list) => holds(state, who, list)).length;
+      return n >= c.atLeast && (c.below === undefined || n < c.below);
+    }
     return requestState(j, c.request) === c.is;
   });
 }

@@ -269,6 +269,16 @@ const TRAILS: [NodeId, NodeId, number][] = [
   ['sh1', 'cove', 2],
 ];
 
+/** Wild honeygrapes, where the light gets in: two glades of the old wood (POW-M9-30). */
+const WILD_VINES = [
+  [160, 43],
+  [157, 45],
+  [163, 45],
+  [187, 72],
+  [189, 74],
+  [185, 75],
+] as const;
+
 /** The Hushbrook: out of Glimmerpool's east end, round the north of Mossgate, south past the Hollow Oak to the sea. */
 const HUSHBROOK = [
   { x: 128, y: 112 },
@@ -370,6 +380,12 @@ const placements: Placement[] = [
   at('fixture.rest_point', 349, 111),
   ...WHISPERWOOD_FISHING_SPOTS.lake.map((p) => ({ kind: 'node.fishing_lake', ...p })),
   ...WHISPERWOOD_FISHING_SPOTS.river.map((p) => ({ kind: 'node.fishing_whisperwood', ...p })),
+  // What requests say is there (POW-M9-30): crayfish on the Glimmerpool jetty, the Mireling at the
+  // Sinks, and wild honeygrapes in two glades of the old wood.
+  { kind: 'spawner.zb_d_pale_crayfish', x: 101, y: 129 },
+  { kind: 'spawner.zb_d_pale_crayfish', x: 111, y: 129 },
+  { kind: 'spawner.zc_d_mireling', x: 115, y: 283 },
+  ...WILD_VINES.map(([x, y]) => ({ kind: 'node.wild_vine', x, y })),
   // Greymaw's den in the old wood: the spawner its nightly route starts from (POW-M8-03).
   { kind: 'spawner.greymaw', x: 212, y: 52 },
   // The people (POW-M8-03C), each at the slot they hold at their day place. The schedule moves

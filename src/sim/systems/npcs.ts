@@ -18,7 +18,6 @@ import { buyAnimal, leasePens } from '../husbandry';
 import { grantDeed } from '../homestead';
 import { mill } from '../cooking';
 import { onTalk, startRequest, turnIn } from './requests';
-import { deliverTrials } from './trials';
 import type { SimState } from '../state';
 import { contextTarget } from './interact';
 import { dayIndex } from '../time';
@@ -47,7 +46,6 @@ export function interactNpc(state: SimState, who: EntityId): void {
   const t = contextTarget(state, who);
   const n = t === null ? undefined : getComp(state.entities, t, 'npc');
   if (n) {
-    deliverTrials(state, who, n.id);
     friendTalk(state, who, n.id);
     onTalk(state, who, n.id);
     emit(state.events, { type: 'talkStarted', who, npc: n.id });

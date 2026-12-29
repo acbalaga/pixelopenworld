@@ -13,6 +13,7 @@ import { STATUS_BALANCE as SB } from '../../content/balance/status';
 import { dungeonOfRoom, dungeonTable } from '../../content/world/dungeons';
 import { FIXTURES, type HitKind, type RoomDef } from '../../content/world/fixtures';
 import { roomsOf } from '../../content/world/rooms';
+import { findRequest } from '../../content/registry';
 import { spawnCreature } from '../combat/enemy';
 import { len } from '../combat/geometry';
 import { lightAt } from '../combat/fieldLight';
@@ -29,6 +30,7 @@ import { pointsOf } from '../skills';
 import { onStilts } from '../stilts';
 import { ITEMS } from '../../content/items';
 import { carriesFlame } from '../flame';
+import { watcherOf } from '../watchers';
 
 const TILE = 16;
 /** How long a burning strand takes to light the next. */
@@ -544,6 +546,33 @@ function keptStill(state: SimState, who: EntityId, flag: string, ticks: number):
   return state.worldTick - on[k] >= ticks;
 }
 
+/**
+ * Someone stands where a request sent them, and it does not count yet: they are told why, once a
+ * visit (POW-M9-30). A secret nobody asked for stays quiet.
+ */
+function tellWhy(
+  state: SimState,
+  who: EntityId,
+  flag: string,
+  why: 'skill' | 'seen',
+  need?: { skill: string; points: number },
+): void {
+  const on = (state.still ??= {});
+  const k = `${who}:${flag}:told`;
+  if (on[k] !== undefined) return;
+  const reqs = getComp(state.entities, who, 'journal')?.requests ?? {};
+  const asked = Object.entries(reqs).some(([id, r]) => {
+    const def = r.state === 'active' ? findRequest(id) : undefined;
+    return def?.solutions.some((s) => {
+      const o = s.steps[r.prog[s.id]?.step ?? -1];
+      return o?.kind === 'flag' && o.flag === flag;
+    });
+  });
+  if (!asked) return;
+  on[k] = state.worldTick;
+  emit(state.events, { type: 'vigilWait', who, why, ...need });
+}
+
 /** Secrets: standing at a vigil the right way sets its flag, once. Checked twice a second. */
 function vigils(state: SimState): void {
   if (state.worldTick % 15 !== 0) return;
@@ -558,12 +587,18 @@ function vigils(state: SimState): void {
       const flags = getComp(state.entities, a, 'journal')?.flags;
       if (!q || !flags || flags.includes(s.flag)) continue;
       if (len({ x: (q.x - p.x) / SUBPX, y: (q.y - p.y) / SUBPX }) > s.radius) {
-        if (s.still && state.still) delete state.still[`${a}:${s.flag}`];
+        if (state.still) {
+          delete state.still[`${a}:${s.flag}`];
+          delete state.still[`${a}:${s.flag}:told`];
+        }
+        continue;
+      }
+      if (s.need && pointsOf(state, a, s.need.skill) < s.need.points) {
+        tellWhy(state, a, s.flag, 'skill', s.need);
         continue;
       }
       if (s.lit && !anyOpen(state, s.lit)) continue;
       if (s.still && !keptStill(state, a, s.flag, s.still)) continue;
-      if (s.need && pointsOf(state, a, s.need.skill) < s.need.points) continue;
       if (s.minutes) {
         const m = minuteOfDay(state.worldTick);
         if (m < s.minutes[0] || m >= s.minutes[1]) continue;
@@ -571,6 +606,12 @@ function vigils(state: SimState): void {
       if (s.weather && currentWeather(state) !== s.weather) continue;
       if (s.stilts && !onStilts(state, a)) continue;
       if (s.tide === 'lowest' && !isLowestTide(state.worldTick)) continue;
+      if (s.unseen && (!s.phases || s.phases.includes(dayPhase(state.worldTick)))) {
+        if (watcherOf(state, a) !== null) {
+          tellWhy(state, a, s.flag, 'seen');
+          continue;
+        }
+      }
       const give = (flag: string): void => {
         if (flags.includes(flag)) return;
         flags.push(flag);

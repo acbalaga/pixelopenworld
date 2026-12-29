@@ -1,3 +1,4 @@
+import { testsDoor } from '../../requests/work';
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { seedStock } from '../../farming/seedStock';
@@ -315,7 +316,7 @@ function base(): Record<string, Dialogue> {
         text: 'dlg.rq.tests',
         choices: [...offers, { text: 'dlg.c_bye', next: null }],
       };
-      choices.push({ text: 'dlg.c_tests', next: 'rq_tests' });
+      choices.push(testsDoor(offers));
     }
     if (npc === GRETA) Object.assign(nodes, shaftNodes(choices));
     // The Canary's Grave (POW-M8-08 part C2): offered only once the Singular's trigger has set its

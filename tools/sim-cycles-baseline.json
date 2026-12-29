@@ -95,7 +95,6 @@
   "src/sim/systems/npcs.ts -> src/sim/items.ts",
   "src/sim/systems/npcs.ts -> src/sim/journal.ts",
   "src/sim/systems/npcs.ts -> src/sim/systems/requests.ts",
-  "src/sim/systems/npcs.ts -> src/sim/systems/trials.ts",
   "src/sim/systems/npcs.ts -> src/sim/trade.ts",
   "src/sim/systems/npcs.ts -> src/sim/trade.ts",
   "src/sim/systems/requests.ts -> src/sim/combat/techniques.ts",

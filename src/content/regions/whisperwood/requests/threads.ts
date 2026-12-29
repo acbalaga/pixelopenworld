@@ -410,7 +410,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.osric',
       title: 'Silk: the run',
-      ask: 'Carry the silk to Ottilie at the Brine Ledger in Port Brine. Walk it through Dawnmeadow and down the coast road, or sail it from the cove if you have a boat. Do not sell it on the way.',
+      ask: 'Here is your silk, wrapped for the road. Carry it to Ottilie at the Brine Ledger in Port Brine. Walk it through Dawnmeadow and down the coast road, or sail it from the cove if you have a boat. Do not sell it on the way.',
       ways: [
         {
           id: 'carry',
@@ -418,6 +418,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
           steps: [deliver('item.silk_cloth', 4, 'npc.ottilie')],
         },
       ],
+      give: [{ item: 'item.silk_cloth', qty: 4 }],
       reward: { coin: 140, renown: 1 },
       estMinutes: 15,
       marks: ['port_brine'],

@@ -1,3 +1,4 @@
+import { testsDoor } from '../../requests/work';
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
@@ -83,18 +84,16 @@ function base(): Record<string, Dialogue> {
         do: [{ offerTrial: trial }],
       };
     });
+    const tested = [...offers, ...lastOffers(npc, nodes)];
     nodes['rq_tests'] = {
       id: 'rq_tests',
       text: 'dlg.rq.tests',
-      choices: [...offers, ...lastOffers(npc, nodes), { text: 'dlg.c_bye', next: null }],
+      choices: [...tested, { text: 'dlg.c_bye', next: null }],
     };
     nodes['greet'] = {
       id: 'greet',
       text: `dlg.${id}.greet`,
-      choices: [
-        { text: 'dlg.c_tests', next: 'rq_tests' },
-        { text: 'dlg.c_bye', next: null },
-      ],
+      choices: [testsDoor(tested), { text: 'dlg.c_bye', next: null }],
     };
     out[npc] = { npc, entries: [{ node: 'greet' }], nodes };
   }

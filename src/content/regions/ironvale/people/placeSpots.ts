@@ -125,6 +125,7 @@ export const PLACE_SPOTS: Readonly<Record<string, PlaceSpot>> = {
       [11, 58],
       [13, 58],
       [8, 57],
+      [10, 57],
     ],
   ),
   'anvilrest.marta_counter': spot(

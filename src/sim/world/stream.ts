@@ -11,6 +11,7 @@
  * with a fixed map) nothing here runs and every entity is simulated.
  */
 import { destroy, getComp, query } from '../kernel/entities';
+import { MOVED_OBJECTS } from '../../content/world/movedObjects';
 import { findAvatar } from '../../shared/summary';
 import type { SimState } from '../state';
 import { removeSpawner } from '../systems/spawner';
@@ -182,6 +183,17 @@ function materialize(state: SimState, chunk: Chunk, spawners: boolean): void {
   placeHomestead(state, key);
 }
 
+/** Takes away what a save still holds where the map no longer has it (`MOVED_OBJECTS`). */
+function clearMoved(state: SimState, key: string): void {
+  const gone = MOVED_OBJECTS.filter(
+    (m) => m.region === state.region && chunkKeyOfTile(m.x, m.y) === key,
+  );
+  if (gone.length === 0) return;
+  for (const e of mapEntities(state))
+    if (gone.some((m) => m.kind === e.kind && m.x === e.tx && m.y === e.ty))
+      destroy(state.entities, e.id);
+}
+
 /** The avatar's chunk, or null if it has none. */
 function avatarChunk(state: SimState): { cx: number; cy: number } | null {
   const who = findAvatar(state);
@@ -230,6 +242,7 @@ export function streamSystem(state: SimState): void {
       missing = true;
       continue;
     }
+    if (known) clearMoved(state, k);
     // Only what is missing is placed, so a chunk the save holds in full stays as it is.
     materialize(state, chunk, s.spawners);
     s.unchecked?.delete(k);

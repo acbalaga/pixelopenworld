@@ -451,11 +451,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     ],
     reward: { coin: 65, renown: 1 },
     estMinutes: 8,
-    marks: ['port_brine'],
     talk: {
       offer: 'Any takers on the quay?',
       remind: 'About the ring.',
-      accepted: 'Come when you are ready. The rats will not wait.',
+      accepted:
+        'After dark they come ashore north of the long pier, past the last houses. That is the ring. The rats will not wait.',
       progress: 'Three bouts, none of them hit.',
       report: 'Not bad. Not bad at all. Here.',
     },
@@ -565,7 +565,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r23',
     giver: 'npc.maren',
     title: 'What Walks the Cliff',
-    ask: 'Something big walks the cliff top at night. It is not a gull and it is not a goat. The eggs are fine, but I would sleep better if it went. Whatever it is, deal with it.',
+    ask: 'Something big walks the cliff top. It is not a gull and it is not a goat. The eggs are fine, but I would sleep better if it went. Whatever it is, deal with it.',
     ways: [
       {
         id: 'defeat',
@@ -579,7 +579,8 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'What is on the cliff?',
       remind: 'About the visitor.',
-      accepted: 'The top of Gullrock, past the ledges. Take food, and your best.',
+      accepted:
+        'The cliff top west of Gullrock, past the ledges. By day you will see it a long way off. Take food, and your best.',
       progress: 'The Slagback on the cliff top.',
       report: 'The cliff is quiet. Thank you. I mean it. Here.',
     },
@@ -618,7 +619,16 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
       {
         id: 'sing',
         label: "Sing the keepers' shanty at the end of the pier at dusk",
-        steps: [{ kind: 'flag', flag: SR_REQUEST_FLAGS.pierSong }],
+        steps: [
+          {
+            kind: 'perform',
+            action: 'technique',
+            technique: 'song.keepers_shanty',
+            count: 1,
+            at: 'piers.long_pier',
+            phases: ['dusk'],
+          },
+        ],
       },
     ],
     reward: { coin: 60, renown: 1 },
@@ -628,7 +638,8 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the pier quiet?',
       remind: 'About the shanty.',
-      accepted: 'At dusk, out at the end. The tune is in the plaque, if you can read a beat.',
+      accepted:
+        'At dusk, out at the end. The tune is in the plaque, if you can read a beat. It wants a flute and a practised breath.',
       progress: 'The shanty, at dusk, at the end of the pier.',
       report: 'I heard it from the hall. It came back off the water. Here.',
     },
@@ -642,8 +653,6 @@ export const srRequestDefs = (): Record<string, RequestDef> => requestDefs(SR_EV
 
 /** What the log shows for a step that waits on a flag a fixture sets. */
 const FLAG_STEPS: Readonly<Record<string, string>> = {
-  [`${SR_REQUEST_FLAGS.pierSong}.step`]:
-    "Sing the keepers' shanty at the end of the long pier at dusk",
   [`${BOAT_BUILT_FLAG}.skiff.step`]: 'Build a skiff at the dry dock',
   [`${SR_REQUEST_FLAGS.maiden}.step`]: "Put in at the Twins' beach",
   [`${SR_REQUEST_FLAGS.verseTwins}.step`]: 'Read the verse stone at the Twins',

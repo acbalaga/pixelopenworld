@@ -409,7 +409,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.brannoc',
       title: 'Anvil: the heat',
-      ask: 'He fired his best work with ember coal from the vents at Cinderwell, where the ground runs hot. Dig me four pieces of it and I will have the heat he had.',
+      ask: 'He fired his best work with ember coal from the vents at the bottom of the old mines, three levels down. Dig me four pieces of it and I will have the heat he had.',
       ways: [
         {
           id: 'coal',
@@ -422,7 +422,8 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the forge hot enough?',
         remind: 'About the ember coal.',
-        accepted: 'Take a good pick. The vents do not give it up easily.',
+        accepted:
+          "The old works have them, and Copperbottom's second shaft, and the first mine head. Take a good pick. The vents do not give it up easily.",
         progress: 'Dig four ember coal from the vents.',
         report:
           'Hot enough to finish it. But the piece was meant for his own anvil, and that is in the Forge of Ash.',

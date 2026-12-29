@@ -126,7 +126,10 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
         {
           id: 'dig',
           label: 'Dig between the leaning palms, then bring Oriel a bowl of water',
-          steps: [use(GD_SITES.dig), deliver('item.water_bowl', 1, 'npc.oriel')],
+          steps: [
+            use(GD_SITES.dig, 1, { gives: { item: 'item.water_bowl', qty: 1 } }),
+            deliver('item.water_bowl', 1, 'npc.oriel'),
+          ],
         },
       ],
       reward: { coin: 860, renown: 4 },

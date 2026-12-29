@@ -1,3 +1,4 @@
+import { DUNGEON_NAMES } from '../../src/content/chat/names';
 import { describe, expect, it } from 'vitest';
 import { REQUESTS } from '../support/content';
 import { MAP_STRINGS } from '../../src/content/strings/map';
@@ -91,6 +92,11 @@ describe('request marks', () => {
     for (const r of marked) {
       expect(r.marks!.length).toBeGreaterThan(0);
       for (const id of r.marks!) {
+        // A dungeon is marked at its way in (POW-M9-30).
+        if (id.startsWith('dungeon.')) {
+          expect(DUNGEON_NAMES[id], `${r.id} marks ${id}`).toBeDefined();
+          continue;
+        }
         expect([...places, ...landmarks], `${r.id} marks ${id}`).toContain(id);
         expect(id in MAP_STRINGS.named || id in MAP_STRINGS.landmarks, `${id} has a name`).toBe(
           true,

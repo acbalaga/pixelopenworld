@@ -34,7 +34,7 @@ export const FRAGMENT_SLOTS: readonly FragmentSlot[] = [
   open('dm_f14', 203, 239), // the sundial
   open('dm_f15', 60, 38), // the lit window sightline
   open('dm_f16', 309, 264), // the beached boat
-  open('dm_f17', 142, 128), // the hedge maze centre
+  open('dm_f17', 144, 128), // the hedge maze centre
   open('dm_f18', 279, 47), // the Lark spring grotto
 ];
 

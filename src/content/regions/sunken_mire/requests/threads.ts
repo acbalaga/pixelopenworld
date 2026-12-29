@@ -435,7 +435,7 @@ export const SM_THREAD_STAGES: readonly AuthoredRequest[] = [
       key: 'planks_end',
       row: 't5',
       title: 'Planks: the last one',
-      ask: 'Now somebody has to tell him. His name is Crake. Take him something hot, a fen stew if you can make one, and tell him the walk is mended and there is a chair here with nobody in it. He will say no. Tell him anyway.',
+      ask: 'Now somebody has to tell him. His name is Crake. Take him something hot. A fen stew, he will not open the door for less. Tell him the walk is mended and there is a chair here with nobody in it. He will say no. Tell him anyway.',
       ways: [
         {
           id: 'tell',

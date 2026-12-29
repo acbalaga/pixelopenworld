@@ -65,7 +65,7 @@ export const SM_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   ...all(SM_SITES.gauge, [
     [182, 47],
     [272, 241],
-    [246, 305],
+    [248, 305],
   ]),
   // A Hexcap asleep in the open, north of the drowned wood (r9).
   ...all(SM_SITES.hexcap, [[261, 116]]),

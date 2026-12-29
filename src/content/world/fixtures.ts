@@ -428,6 +428,8 @@ export interface FixtureDef {
     /** Wakes only while the week's lowest tide holds (`isLowestTide`). */
     tide?: 'lowest';
     phases?: readonly ('dawn' | 'day' | 'dusk' | 'night')[];
+    /** Only while nobody near is looking (POW-M9-30, `sim/watchers`). */
+    unseen?: true;
   };
   /** Ledge: climbing it needs this much of the skill and costs this much Stamina, and carries the avatar two tiles on. */
   climb?: {

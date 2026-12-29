@@ -235,6 +235,34 @@ const NODE_ART: readonly Node[] = [
     ],
   },
   {
+    // A vine run wild over a stump, hung with golden grapes (POW-M9-30).
+    name: 'wild_vine',
+    group: 'region-2',
+    ready: [
+      '..GmG...GG..',
+      '.GmlmGGGmlG.',
+      'GmGyGmmGGmmG',
+      'GGyYyGmGyGGm',
+      '.GYyYkGyYyG.',
+      '.mGyGkKGYyGm',
+      'GmGGkKGkGyGG',
+      '.GyGGkKkGGG.',
+      'GyYyGkKkGmG.',
+      '.GyGGkKkkGG.',
+      '..gGkKKKkg..',
+    ],
+    spent: [
+      '..GmG...GG..',
+      '.GmlmGGGmlG.',
+      'GmGGGmmGGmmG',
+      '.G.GGkmG.GG.',
+      '..G..kK..G..',
+      '.G.GkKk.G...',
+      '...GkKk..G..',
+      '..gGkKKKkg..',
+    ],
+  },
+  {
     // A wet clay mound with two pebbles at its foot.
     name: 'river_bank',
     ready: [

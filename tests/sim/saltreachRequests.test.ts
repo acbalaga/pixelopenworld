@@ -1,3 +1,4 @@
+import { mostShown } from '../../tools/bake-assets/validateDialogue';
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, PEOPLE, REQUESTS } from '../support/content';
 import { FIXTURES } from '../../src/content/world/fixtures';
@@ -85,11 +86,7 @@ describe('Saltreach requests: the table', () => {
         ).toBe(true);
       }
       for (const [id, n] of Object.entries(d.nodes))
-        if (/^work\d*$/.test(id))
-          expect(
-            n.choices!.filter((c) => c.text.endsWith('_remind')).length,
-            npc,
-          ).toBeLessThanOrEqual(3);
+        if (/^work\d*$/.test(id)) expect(mostShown(n.choices!), npc).toBeLessThanOrEqual(6);
     }
   });
 

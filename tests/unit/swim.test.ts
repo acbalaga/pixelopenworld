@@ -280,12 +280,14 @@ describe('the shallows bake', () => {
     // Both when POW-M9-09 cut the stairs to the Undercroft: chunk 5-5, and Whisperwood's 9-6.
     // Dawnmeadow's when POW-M9-23 took eight trees and patches out of the walls of Hearthford: chunks 5-6, 6-5 and 6-6.
     // Dawnmeadow's when POW-M9-24 took the fence off Reedmouth's jetty: chunk 9-7.
+    // Both when POW-M9-30 moved the note off the hedge maze's chest (chunk 4-4), and gave Whisperwood
+    // its jetty crayfish, a Mireling and wild honeygrapes (chunks 3-4, 3-8, 4-1, 5-1 and 5-2).
     // Both when POW-M10-04 set the old writing out, and Whisperwood's fallen giant came down off the cliffs.
-    dawnmeadow: '97ee489029e77181d0b1df32d46751fa90c3be43d26c5eb7597f1b905b693723',
+    dawnmeadow: '34522f4edffbd1d466343dbc3e1ece627247ee6552039c6926be98869ec9838c',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.
-    whisperwood: '48f70655899f4b518c6b5e0fe3d693ef196f986a65c057fb6c1cf8eb4581b7ac',
+    whisperwood: '3b632ca1a7016309c85b4272f12ae410bcc5d39e98eb31370ffcff01eadb8f09',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);
