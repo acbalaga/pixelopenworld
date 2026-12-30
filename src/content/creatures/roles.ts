@@ -240,6 +240,19 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.hearthless': 'miniboss',
   'creature.ram_king': 'miniboss',
   'creature.whitemane': 'boss',
+  // The Unwritten's twelve (POW-M11-03).
+  'creature.mist_heron': 'common',
+  'creature.bog_walker': 'common',
+  'creature.fell_bear': 'elite',
+  'creature.drift_hound': 'common',
+  'creature.pillar_lizard': 'common',
+  'creature.waste_strider': 'common',
+  'creature.grass_cat': 'common',
+  'creature.great_crane': 'common',
+  'creature.stonebark': 'elite',
+  'creature.trunk_crawler': 'common',
+  'creature.mud_toad': 'common',
+  'creature.vent_crab': 'common',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

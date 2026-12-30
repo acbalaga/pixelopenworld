@@ -13,6 +13,8 @@ import { roomAt } from '../content/world/rooms';
 import { DESERT } from '../content/balance/desert';
 import { FROST } from '../content/balance/frost';
 import { blizzardStart, sandstormStart, weatherFor, withMorning } from '../content/world/weather';
+import { farSky } from '../content/world/unwritten/region';
+import { farLandNow } from './far/hook';
 import type { SimState } from './state';
 
 const CYCLE_MIN = TIME.phases.reduce((n, p) => n + p.minutes, 0);
@@ -99,7 +101,8 @@ export function calendarOf(tick: number): { day: number; season: Season; year: n
 /** The weather of the region at a tick: the day's kind, with the region's morning kind on a clear morning. */
 export function weatherOn(state: SimState, tick: number): Weather {
   if (state.weatherOverride) return state.weatherOverride;
-  const region = currentRegion(state);
+  const land = farLandNow(state);
+  const region = land ? farSky(land) : currentRegion(state);
   const minute = minuteOfDay(tick);
   const start = blizzardStart(region, state.seed, dayIndex(tick));
   if (start !== null && minute >= start && minute < start + FROST.blizzard.minutes)

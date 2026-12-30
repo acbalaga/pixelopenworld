@@ -37,6 +37,8 @@ export interface RegionPack {
     feeds: Table<FeedDef>;
   };
   spawners: Table<SpawnerDef>;
+  /** Reads a spawner kind that is not in the table, for land with too many to list (POW-M11-03). */
+  madeSpawner?: (kind: string) => SpawnerDef | undefined;
   requests: Table<RequestDef>;
   threads: readonly ThreadDef[];
   people: {
@@ -299,6 +301,7 @@ export function registeredRegions(): readonly string[] {
 /** Forgets every pack. Tests only: the game never unloads content. */
 export function resetRegistry(): void {
   for (const [kind] of KEYED) kind.clear();
+  made.clear();
   packs.clear();
   order.length = 0;
   relist();
@@ -329,7 +332,20 @@ export const roamerTable = (): Table<RoamerDef> => loaded(roamers.all);
 export const findFeed = (creature: string): FeedDef | undefined => feeds.find(creature);
 export const feedTable = (): Table<FeedDef> => loaded(feeds.all);
 
-export const findSpawner = (kind: string): SpawnerDef | undefined => spawners.find(kind);
+/** Spawner kinds read so far that no table lists. */
+const made = new Map<string, SpawnerDef>();
+export function findSpawner(kind: string): SpawnerDef | undefined {
+  const known = spawners.find(kind) ?? made.get(kind);
+  if (known) return known;
+  for (const p of order) {
+    const def = p.madeSpawner?.(kind);
+    if (def) {
+      made.set(kind, def);
+      return def;
+    }
+  }
+  return undefined;
+}
 export const spawnerTable = (): Table<SpawnerDef> => loaded(spawners.all);
 
 // ---- Requests and Threads ----

@@ -51,5 +51,67 @@ export const FAR = {
    * How hard the land is, by chunks from the Continent (design/17, Distance and difficulty): as hard as
    * the land beside it, then up one tier at a time to 8, then two steps past it.
    */
-  bands: { climb: 18, eight: 44, nine: 70, ten: 105 },
+  bands: {
+    climb: 18,
+    eight: 44,
+    nine: 70,
+    ten: 105,
+    /** The tier from which the fells' cold and the waste's heat are at their worst. */
+    harsh: 8,
+  },
+} as const;
+
+/** What a creature out here is worth at a tier, percent of a tier 8 one: the middle of the Continent's commons. */
+export const FAR_PAR: Readonly<Record<number, { hp: number; power: number; defense: number }>> = {
+  5: { hp: 58, power: 61, defense: 59 },
+  6: { hp: 66, power: 68, defense: 76 },
+  7: { hp: 75, power: 83, defense: 82 },
+  8: { hp: 100, power: 100, defense: 100 },
+  // Two steps past the last tier. Nothing gets harder than the second, however far out.
+  9: { hp: 125, power: 125, defense: 125 },
+  10: { hp: 156, power: 156, defense: 156 },
+};
+
+/** How many live out here, and where (POW-M11-03). */
+export const FAR_LIFE = {
+  /** Percent of chunks with a second spawner beside the first. */
+  second: 42,
+  /** Percent of spawners that are a small shy thing. */
+  shy: 26,
+  /** The most of a creature that start a fight at one spawner, by band. Shy ones come in twos. */
+  group: { near: 1, nine: 2, ten: 3, shy: 2 },
+  /** Percent of the groups past chunk 69 that are as big as they can be; the rest are one fewer. */
+  full: 45,
+  /** Percent of the Continent's creatures that have a twist, by band; and of those past 105, two. */
+  twist: { climb: 22, eight: 34, ten: 56, two: 34 },
+  respawn: 900,
+  radius: 40,
+  /** Tiles a spawner keeps from a landing or a track, one that never starts a fight, and from another. */
+  clear: 12,
+  calmClear: 4,
+  apart: 14,
+  /** Tiles in from the edge of the chunk that a spawner stands. */
+  inset: 6,
+  /** Things to gather in a chunk: at least, and up to this many more. */
+  nodes: { least: 2, more: 2 },
+  /** How much likelier a tier 7 or 8 thing to gather is once the land is tier 8, and past it. */
+  rich: { eight: 2, nine: 3, ten: 4 },
+} as const;
+
+/** The land warns before it kills (POW-M11-03). */
+export const FAR_WARN = {
+  /** The first creatures met at each new tier on a trip out that hold their ground first. */
+  holders: 2,
+  radius: 105,
+  warnTicks: 78,
+  /** Tiers a creature stands above the weapon in hand before its name has the mark. */
+  markGap: 2,
+  /** Tiers past where the player is now whose warnings are forgotten, so the next trip has them again. */
+  forget: 2,
+} as const;
+
+/** What the lands do to whoever walks them (POW-M11-02). */
+export const FAR_GROUND = {
+  /** How far off somebody in the tall grass is noticed, percent. */
+  grassNotice: 45,
 } as const;

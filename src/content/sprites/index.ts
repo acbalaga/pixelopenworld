@@ -43,6 +43,7 @@ import { undercroftSprites } from './gen/undercroft';
 import { undercroftCreatureSprites } from './gen/creaturesUndercroft';
 import { crownSprites } from './gen/crown';
 import { unwrittenSprites } from './gen/unwritten';
+import { unwrittenCreatureSprites } from './gen/creaturesUnwritten';
 import { crownDungeonSprites } from './gen/crownDungeons';
 import { crownPlaceSprites } from './gen/crownPlaces';
 import { crownStreetSprites } from './gen/crownStreets';
@@ -127,6 +128,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...crownCreatureSprites(),
   ...crownNodeSprites(),
   ...unwrittenSprites(),
+  ...unwrittenCreatureSprites(),
   ...undercroftSprites(),
   ...undercroftCreatureSprites(),
   ...CROWN_ICONS,

@@ -7,6 +7,7 @@ import { FIXTURES } from '../content/world/fixtures';
 import { roomAt } from '../content/world/rooms';
 import { desertExposure, heatFill, heatWorn, inDesert, isHot } from './desert';
 import { isPresent } from './fixturePresent';
+import { farSim } from './far/hook';
 import { flameKeeps } from './flame';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -88,7 +89,8 @@ export function exposureOf(state: SimState, who: EntityId): number {
   if (room && !room.outdoors)
     return room.chill ? room.chill + (hasStatus(state, who, 'wet') ? C.wet : 0) : 0;
   if (inDesert(state)) return desertExposure(state, who);
-  const step = coldStepAt(state.region, t.x, t.y);
+  const step =
+    farSim(state)?.exposure(state, t.x, t.y) ?? coldStepAt(state.region, t.x, t.y);
   if (step === null) return 0;
   const w = currentWeather(state);
   let n: number = C.exposure[step];

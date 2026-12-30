@@ -7,7 +7,8 @@ import { FISH } from '../../src/content/fishing/fish';
 import { ITEMS } from '../../src/content/items';
 import { FRAGMENTS, fragmentFixture } from '../../src/content/lore/fragments';
 import { friendList, requestTable, threadList } from '../../src/content/registry';
-import { INDEX_REGIONS, indexedRegion } from '../../src/content/regionIndex';
+import { INDEX_REGIONS,
+  UNCOUNTED_REGIONS, indexedRegion } from '../../src/content/regionIndex';
 import { dungeonOfRoom } from '../../src/content/world/dungeons';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt } from '../../src/content/world/rooms';
@@ -64,7 +65,7 @@ const APART = new Set(['singular', 'grant', 'start', 'buyback', 'mailGift']);
 
 export function buildTallies(): Tallies {
   const requests = Object.values(requestTable());
-  const lands = INDEX_REGIONS.filter((r) => r.id !== 'slice').map(({ id: region }): LandTally => {
+  const lands = INDEX_REGIONS.filter((r) => !UNCOUNTED_REGIONS.has(r.id)).map(({ id: region }): LandTally => {
     const placed = placedIn(region);
     const chests = new Map<string, number[]>();
     for (const o of placed) {

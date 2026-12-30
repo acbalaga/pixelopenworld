@@ -44,6 +44,21 @@ export function nearestWay(x: number, y: number): FarWay {
   return best.way;
 }
 
+/**
+ * How hard a chunk is, 5 to 10: as hard as the land beside it for the first two minutes' walk, up to 8 by
+ * the fifth, and two steps past that. It gets no harder however far out it is.
+ */
+export function farTier(cx: number, cy: number): number {
+  const { climb, eight, nine, ten } = FAR.bands;
+  const d = farDistance(cx, cy);
+  if (d >= ten) return 10;
+  if (d >= nine) return 9;
+  if (d >= eight) return 8;
+  const base = nearestWay(cx * 32 + 16, cy * 32 + 16).from.tier;
+  if (d < climb) return base;
+  return Math.min(8, base + 1 + Math.floor(((d - climb) * (8 - base)) / (eight - climb)));
+}
+
 /** Whether a tile is within `r` of a landing. */
 export const nearLanding = (x: number, y: number, r: number): boolean =>
   LANDINGS.some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.y - y)) <= r);
@@ -165,16 +180,16 @@ export function trackStray(way: FarWay, along: number): number {
   return Math.round((full * along) / T.length) + Math.round((bend * Math.min(along, 32)) / 32);
 }
 
-/** The old track a tile is on or right beside, or null. */
-export function trackAt(x: number, y: number): TrackAt | null {
+/** The old track a tile is on or within `r` of, or null. */
+export function trackAt(x: number, y: number, r: number = FAR.track.clear): TrackAt | null {
   const T = FAR.track;
   for (const { way, x: lx, y: ly } of LANDINGS) {
     const along = (x - lx) * way.dir.x + (y - ly) * way.dir.y;
     if (along < 0 || along > T.length) continue;
     const across = way.dir.x !== 0 ? y - ly : x - lx;
-    if (Math.abs(across) > 2 * T.stray + T.bend + T.clear) continue;
+    if (Math.abs(across) > 2 * T.stray + T.bend + r) continue;
     const off = Math.abs(across - trackStray(way, along));
-    if (off <= T.clear) return { way, along, off };
+    if (off <= r) return { way, along, off };
   }
   return null;
 }

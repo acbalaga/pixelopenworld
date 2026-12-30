@@ -81,6 +81,7 @@ export function crossRegion(
   state.place = to;
   state.region = to;
   state.crossing = undefined;
+  state.farMet = undefined;
   if (state.stream) {
     state.stream.live.clear();
     state.stream.adopted = false;

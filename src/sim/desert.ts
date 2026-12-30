@@ -5,6 +5,7 @@ import { inShadow, shadowAt, sunPct } from '../content/world/shade';
 import { Terrain } from '../content/world/tileset';
 import type { RoomDef } from '../content/world/fixtures';
 import { roomAt } from '../content/world/rooms';
+import { farLandNow, farSim } from './far/hook';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
@@ -22,7 +23,9 @@ import { currentWeather, dayIndex, dayPhase, minuteOfDay } from './time';
 const S = DESERT.sun;
 const TILE = 16;
 
-export const inDesert = (state: SimState): boolean => state.region === 'glass_desert';
+/** The Glass Desert, and the Red Waste, which is what became of the rest of it (POW-M11-02). */
+export const inDesert = (state: SimState): boolean =>
+  state.region === 'glass_desert' || farLandNow(state) === 'red_waste';
 
 /** True while the gauge in the desert means heat and not cold. */
 export const isHot = (state: SimState): boolean =>
@@ -60,7 +63,8 @@ export function desertExposure(state: SimState, who: EntityId): number {
   if (!p) return 0;
   const t = feetTile(p);
   if (inMirage(state.region, t.x, t.y)) return 0;
-  const step = heatStepAt(state.region, t.x, t.y);
+  const step =
+    farSim(state)?.exposure(state, t.x, t.y) ?? heatStepAt(state.region, t.x, t.y);
   if (step === null) return 0;
   const minute = minuteOfDay(state.worldTick);
   const sun = sunPct(minute);

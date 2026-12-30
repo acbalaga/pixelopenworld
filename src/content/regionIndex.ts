@@ -30,16 +30,24 @@ export const INDEX_REGIONS: readonly { id: string; name: string; tier: number }[
   { id: 'glass_desert', name: 'Glass Desert', tier: 7 },
   { id: 'crown', name: 'The Crown', tier: 8 },
   { id: 'undercroft', name: 'The Undercroft', tier: 5 },
+  // Past the edge of the Continent (POW-M11-02). In no build's reach until its ways open.
+  { id: 'unwritten', name: 'The Unwritten', tier: 8 },
   // The developer and test map (dev and test builds).
   { id: 'slice', name: 'The slice', tier: 1 },
 ];
 
 /**
- * The regions a player can earn Renown in: every region with a pack but the developer map
+ * Regions that count toward nothing: the developer map, and the Unwritten, which has no end to count to
+ * (design/17). Their creatures and places are in no tally, ranking or Renown.
+ */
+export const UNCOUNTED_REGIONS: ReadonlySet<string> = new Set(['slice', 'unwritten']);
+
+/**
+ * The regions a player can earn Renown in: every region with a pack but those that count toward nothing
  * (POW-M8-03C2). Requests, Trials, trade and dialogue name one of these.
  */
 export const RENOWN_REGIONS: ReadonlySet<string> = new Set(
-  INDEX_REGIONS.filter((r) => r.id !== 'slice').map((r) => r.id),
+  INDEX_REGIONS.filter((r) => !UNCOUNTED_REGIONS.has(r.id)).map((r) => r.id),
 );
 
 /** Every creature, in its saved order: append only. */
@@ -280,6 +288,19 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.lodestone', region: 'undercroft', name: 'the Lodestone', tier: 6 },
   { id: 'creature.weigher', region: 'undercroft', name: 'the Weigher', tier: 8 },
   { id: 'creature.sleeper', region: 'undercroft', name: 'the Sleeper', tier: 8 },
+  // The Unwritten's twelve (POW-M11-03).
+  { id: 'creature.mist_heron', region: 'unwritten', name: 'Mist Heron', tier: 8 },
+  { id: 'creature.bog_walker', region: 'unwritten', name: 'Bog Walker', tier: 8 },
+  { id: 'creature.fell_bear', region: 'unwritten', name: 'Fell Bear', tier: 8 },
+  { id: 'creature.drift_hound', region: 'unwritten', name: 'Drift Hound', tier: 8 },
+  { id: 'creature.pillar_lizard', region: 'unwritten', name: 'Pillar Lizard', tier: 8 },
+  { id: 'creature.waste_strider', region: 'unwritten', name: 'Waste Strider', tier: 8 },
+  { id: 'creature.grass_cat', region: 'unwritten', name: 'Grass Cat', tier: 8 },
+  { id: 'creature.great_crane', region: 'unwritten', name: 'Great Crane', tier: 8 },
+  { id: 'creature.stonebark', region: 'unwritten', name: 'Stonebark', tier: 8 },
+  { id: 'creature.trunk_crawler', region: 'unwritten', name: 'Trunk Crawler', tier: 8 },
+  { id: 'creature.mud_toad', region: 'unwritten', name: 'Mud Toad', tier: 8 },
+  { id: 'creature.vent_crab', region: 'unwritten', name: 'Vent Crab', tier: 8 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */
@@ -1100,6 +1121,8 @@ export const PACK_USES: Readonly<Record<string, readonly string[]>> = {
 
 /** Every pack a game in `region` needs: the crowd's home, the region and what it uses. */
 export function packsFor(region: string): string[] {
+  // Creatures from all over live past the edge of the Continent.
+  if (region === 'unwritten') return INDEX_REGIONS.filter((r) => r.id !== 'slice').map((r) => r.id);
   return [...new Set([CROWD_HOME, region, ...(PACK_USES[region] ?? [])])];
 }
 

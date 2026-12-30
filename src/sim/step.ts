@@ -80,6 +80,7 @@ import { bombs78System } from './bombs78';
 import { mireSystem } from './systems/mire';
 import { diveSystem } from './systems/dive';
 import { crownRoomsSystem } from './systems/crownRooms';
+import { farSystem } from './far/hook';
 import { undercroftSystem } from './under/hook';
 import { coatSystem } from './deepPieces';
 import { desertRoomsSystem } from './systems/desertRooms';
@@ -139,6 +140,7 @@ export const WORLD_SYSTEMS: readonly System<SimState>[] = [
   desertRoomsSystem,
   crownRoomsSystem,
   undercroftSystem,
+  farSystem,
   coatSystem,
   bossSystem,
   nightWatchSystem,

@@ -180,6 +180,8 @@ export interface Combatant {
   kind: string;
   /** Creature tier 1 to 8, or 0 for the avatar. Sets how much XP fighting it is worth. */
   tier: number;
+  /** Past the last tier (POW-M11-03): how hard it is, 9 or 10. Absent up to tier 8. */
+  hard?: number;
 }
 
 /** Some of one item in a bag slot. */
@@ -475,6 +477,8 @@ export type AiState =
   | 'retreat'
   /** Burrower: tunnelling toward its target, unhurtable. */
   | 'burrow'
+  /** Waiting under its mound for somebody to come near (a Buried one, POW-M11-03). */
+  | 'buried'
   /** Burrower: risen from the ground, striking and open to hits. */
   | 'surface';
 
@@ -503,6 +507,8 @@ export interface Ai {
   provoked?: boolean;
   /** Pickpocket (POW-M8-09B): picked once already. Absent means not, so older saves load as they are. */
   picked?: boolean;
+  /** What it has turned into out in the Unwritten (POW-M11-03). Absent anywhere else. */
+  twists?: import('../content/world/unwritten/twists').FarTwist[];
   /**
    * Party scale (POW-M6-22): set when a creature engages a party. `x` is the Health multiplier, `base`
    * the Health before it. Absent for a solo fight, so saves from before M6 load as they are.
@@ -976,6 +982,8 @@ export interface SimState {
   lift?: import('./systems/liftCage').LiftState | undefined;
   /** Transient: dark rooms an Ember technique lights, by room id, until which tick. Not saved. */
   emberLight?: Record<string, number> | undefined;
+  /** Transient: the creatures that warned first on this trip into the Unwritten, by how hard they are. */
+  farMet?: Record<number, number[]> | undefined;
   /** Transient: many of one thing being made (POW-M9-12). A load finds the piece in hand, and the rest in the bag. */
   craftRun?: CraftRun | undefined;
   /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */

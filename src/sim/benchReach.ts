@@ -1,7 +1,7 @@
 import { CRAFTING as C } from '../content/balance/crafting';
 import { STATIONS } from '../content/items/stations';
 import type { RecipeDef } from '../content/items/types';
-import { INDEX_REGIONS } from '../content/regionIndex';
+import { INDEX_REGIONS, UNCOUNTED_REGIONS } from '../content/regionIndex';
 
 /**
  * What a station can make (POW-M9-23, owner decision of 2026-12-26). Every station of a land works up
@@ -18,7 +18,7 @@ export const pastBench = (region: string, recipe: Pick<RecipeDef, 'tier'>): bool
   recipe.tier > reachOf(region);
 
 /** The lands with towns or a camp to work in, lowest tier first. The Undercroft has none. */
-const LANDS = INDEX_REGIONS.filter((r) => !C.reachAll.includes(r.id) && r.id !== 'undercroft');
+const LANDS = INDEX_REGIONS.filter((r) => !UNCOUNTED_REGIONS.has(r.id) && r.id !== 'undercroft');
 
 /** The first land where a recipe can be made, by id. */
 export function landFor(recipe: Pick<RecipeDef, 'tier' | 'station'>): string {

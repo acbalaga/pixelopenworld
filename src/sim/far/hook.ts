@@ -1,0 +1,46 @@
+/**
+ * The Unwritten's own rules come with its region (POW-M11-02), as the Undercroft's do (`under/hook`):
+ * `platform/far` brings them with the region's pack, so the first download does not carry them. The region
+ * is never entered before its pack is here, and nothing outside it needs them.
+ */
+import type { CreatureDef, SpawnerDef } from '../../content/creatures/types';
+import type { FarLand } from '../../content/world/unwritten/lands';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
+import type { EntityId } from '../kernel/entities';
+import type { Vec } from '../kernel/fixed';
+import type { Ai, SimState } from '../state';
+
+export interface FarSim {
+  /** The rules of the land, once a tick. */
+  system(state: SimState): void;
+  /** The land the player stands in. */
+  landNow(state: SimState): FarLand | null;
+  /** How cold a step of the White Fells is here, and how hot one of the Red Waste. */
+  exposure(state: SimState, tx: number, ty: number): 'a' | 'b' | 'c' | null;
+  /** Makes a creature as hard as the land it stands in, and gives it its twists. */
+  dress(state: SimState, id: EntityId, far: NonNullable<SpawnerDef['far']>): void;
+  /** Its turn, before its own brain's. True when that was all of it. */
+  turn(state: SimState, id: EntityId, ai: Ai, def: CreatureDef): boolean;
+  /** The territory of a creature that warns before it attacks, or null for one that doesn't wait. */
+  holds(state: SimState, id: EntityId, ai: Ai): { radius: number; warnTicks: number } | null;
+  /** It has noticed somebody. */
+  noticed(state: SimState, id: EntityId, target: EntityId): void;
+  /** How far off somebody is noticed by it, percent of its own reach. */
+  notices(state: SimState, by: EntityId, who: EntityId): number;
+  /** What a blow from a point does to it, percent. */
+  takes(state: SimState, dst: EntityId, from: Vec, staggered: boolean): number;
+}
+
+let sim: FarSim | null = null;
+export const bringFarSim = (s: FarSim): void => {
+  sim = s;
+};
+
+/** The land's rules while the player is out there, or null. */
+export const farSim = (state: SimState): FarSim | null => (state.region === UNWRITTEN ? sim : null);
+
+/** The land the player stands in out there, or null anywhere else. */
+export const farLandNow = (state: SimState): FarLand | null => farSim(state)?.landNow(state) ?? null;
+
+/** Runs after the fixtures, with the other lands' rules. */
+export const farSystem = (state: SimState): void => farSim(state)?.system(state);
