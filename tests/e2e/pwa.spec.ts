@@ -378,7 +378,7 @@ test('a first visit reaches the title on the first land alone, then keeps the ot
     site.hold(null);
     await expect(load).toBeHidden({ timeout: 45_000 });
     const kept = await keptFiles(page);
-    expect(kept.filter((f) => f.includes('/atlas-region-'))).toHaveLength(8);
+    expect(kept.filter((f) => f.includes('/atlas-region-'))).toHaveLength(9);
     expect(kept.some((f) => f.includes('/region-whisperwood-'))).toBe(true);
 
     await context.setOffline(true);
@@ -407,7 +407,7 @@ test('an update fetches only what changed, and brings the lands a first visit di
           timeout: 45_000,
         },
       )
-      .toBe(8);
+      .toBe(9);
     // Under the worker from here on, with the page's own art read from what it kept.
     await page.reload();
     await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();

@@ -57,8 +57,8 @@ test('packs load from the precache with no network, and time away settles', asyn
           if (/\/assets\/(atlas-)?region-/.test(r.url)) names.push(r.url);
       return names;
     });
-  // Eight lands' art, and a pack each for ten regions with the slice.
-  await expect.poll(async () => (await kept()).length, { timeout: 45_000 }).toBe(18);
+  // Nine lands' art, and a pack each for eleven regions with the slice.
+  await expect.poll(async () => (await kept()).length, { timeout: 45_000 }).toBe(20);
   const cached = await kept();
   expect(cached.some((u) => u.includes('region-dawnmeadow-'))).toBe(true);
   expect(cached.some((u) => u.includes('region-slice-'))).toBe(true);
