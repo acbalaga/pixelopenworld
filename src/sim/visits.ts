@@ -25,7 +25,7 @@ export const VISIT_TEMPLATES = 8;
 export const VISIT_TICKS = H.visit.minutes * TIME.ticksPerMinute;
 
 /** The free floor tile nearest the middle of a room, where the visitor stands. */
-function standing(state: SimState, room: (typeof HOUSES)[number], list: readonly Placed[]) {
+function standing(room: (typeof HOUSES)[number], list: readonly Placed[]) {
   const stool = PIECE_BY_ID['stool']!;
   let best: { x: number; y: number } | null = null;
   let bestD = Infinity;
@@ -72,7 +72,7 @@ export function visitSystem(state: SimState): void {
   if (state.tick < h.nextVisit) return;
   const list = (h.rooms[room.id] ?? []).filter((o) => PIECE_BY_ID[o.piece]);
   const friends = friendSlots(state);
-  const at = standing(state, room, list);
+  const at = standing(room, list);
   // Nobody to visit, nothing to talk about, or nowhere to stand: look again tomorrow.
   if (friends.length === 0 || list.length === 0 || !at) {
     h.nextVisit = state.tick + DAY_TICKS;

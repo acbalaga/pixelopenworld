@@ -28,9 +28,8 @@ describe('the shell', () => {
     }
   });
 
-  it('loads each scene with a dynamic import', () => {
-    for (const scene of ['scene', 'ui', 'world'])
-      expect(main).toContain(`import('./demo/${scene}')`);
+  it('loads the game with a dynamic import', () => {
+    expect(main).toContain("import('./game/world')");
   });
 
   it('removes the splash for the dev pages as well as the game', () => {

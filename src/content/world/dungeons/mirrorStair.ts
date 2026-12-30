@@ -190,7 +190,6 @@ const M = roomMaps({
 
 const k = (n: string): string => `fixture.ms_${n}`;
 const SENTRY = 'spawner.gdd_glass_sentry';
-export const LION_LENSES = ['1', '2', '3'].map((n) => k(`crack_${n}`));
 
 const SPECS: readonly RoomSpec[] = [
   {

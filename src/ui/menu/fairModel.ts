@@ -1,3 +1,5 @@
+import { itemName } from '../../content/items/name';
+import { fill } from '../../shared/text';
 /**
  * What the Fair and Songs pages show (POW-M6-10): the contests with what could be entered in each,
  * the stall's goods with what is left this fair, the tokens and ribbons, and the songs with what
@@ -7,9 +9,7 @@ import { CONTESTS, FAIR, type Contest } from '../../content/balance/festivals';
 import { CROP_LIST } from '../../content/farming/crops';
 import { FESTIVALS, HARVEST_FAIR, SONGS, STALL_GOODS } from '../../content/festivals';
 import { DISHES } from '../../content/items/dishes';
-import { ITEMS } from '../../content/items';
 import { FESTIVAL_STRINGS as S } from '../../content/strings/festivals';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { fairNow, POT_DISHES, tokensFor } from '../../sim/festival';
 import { nextFestival } from '../../sim/fairDay';
 import { instrumentOf, whyNotPlay } from '../../sim/performance';
@@ -18,14 +18,6 @@ import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { Command } from '../../sim/kernel/commands';
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
-
-const itemName = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
 
 export interface EntryOption {
   label: string;

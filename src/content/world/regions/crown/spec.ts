@@ -1,3 +1,4 @@
+import { zonesOf, at, stamp } from '../kit';
 import { CR_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { CR_REQUEST_SITES } from '../../../pois/crownRequestSites';
 import { CR_COOK_YARD_AT, CR_PUZZLE_SITES } from '../../../pois/crownSecrets';
@@ -15,17 +16,11 @@ import {
   type DriftStone,
 } from '../../drift';
 import {
-  COLD_FORGE_AT,
   COLD_FORGE_SIZE,
-  EAST_GATE_STONE,
-  HIGH_STONE,
   LIGHTNING_HOUSE_AT,
   LIGHTNING_HOUSE_HEIGHT,
-  LODGE_STONE,
   PALACE_AT,
   PALACE_HEIGHT,
-  PALACE_STONE,
-  WEST_GATE_STONE,
 } from '../../stamps/crown';
 import { EVENING_BUILT, GARRISON_BUILT, HIGH_SEAT_BUILT, KEEP_BUILT } from '../../dungeons/crown';
 import { CR_MOUTHS } from '../../dungeons/crownMinis';
@@ -186,11 +181,6 @@ function pads(): Placement[] {
   return out;
 }
 
-const at = (o: { x: number; y: number }, p: { x: number; y: number }): TilePoint => ({
-  x: o.x + p.x,
-  y: o.y + p.y,
-});
-
 /** Where the ways in come out. Not wake points (D19). */
 export const CROWN_ARRIVALS = {
   west_gate: { x: 6, y: 208 },
@@ -280,13 +270,6 @@ const TRACKS: readonly [NodeId, NodeId][] = [
   ['iy_1', 'iy_w'],
   ['rp_s', 'rp_1'],
 ];
-
-const stamp = (id: string, o: { x: number; y: number }): Placement => ({
-  kind: id,
-  stamp: id,
-  x: o.x,
-  y: o.y,
-});
 
 /** Overcast, the field boss, asleep at the top of the storm rim by day (`regions/crown/roamers`). */
 export const OVERCAST_REST: TilePoint = { x: 56, y: 33 };
@@ -417,46 +400,20 @@ function keptCells(): Set<number> {
 
 const { biomes, elevation } = masks();
 
-/** The six Waystones' tiles, from the stamps that stand them (waystones.ts holds the same tiles). */
-export const CROWN_STONES = {
-  west_gate: at(AT.westGate, WEST_GATE_STONE),
-  cold_forge: at(AT.coldForge, COLD_FORGE_AT.stone),
-  lodge: at(AT.lodge, LODGE_STONE),
-  east_gate: at(AT.eastGate, EAST_GATE_STONE),
-  palace_steps: at(ISLANDS.palace, PALACE_STONE),
-  high_stone: at(ISLANDS.waystone, HIGH_STONE),
-} as const;
-
 /** Land chunks with no discoverable yet. The thirty places only shrink it. */
 export const CROWN_PENDING_DISCOVERABLES: readonly string[] = [];
 
-/** The drift's rim first, then one spawn zone a chunk for each chunk whose sketch letter has one. */
-function zones(): SpawnZone[] {
-  const box = (x0: number, y0: number, x1: number, y1: number): TilePoint[] => [
-    { x: x0, y: y0 },
-    { x: x1, y: y0 },
-    { x: x1, y: y1 },
-    { x: x0, y: y1 },
-  ];
-  const out: SpawnZone[] = DRIFT_RIM.map((r) => ({
-    id: r.id,
-    roster: 'roster.cr_drift',
-    polygon: box(r.x0, r.y0, r.x1, r.y1),
-  }));
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: box(cx * t, cy * t, cx * t + t - 1, cy * t + t - 1),
-      });
-    }
-  });
-  return out;
-}
+/** The drift's rim, which comes before the zones a chunk. */
+const DRIFT_ZONES: readonly SpawnZone[] = DRIFT_RIM.map((r) => ({
+  id: r.id,
+  roster: 'roster.cr_drift',
+  polygon: [
+    { x: r.x0, y: r.y0 },
+    { x: r.x1, y: r.y0 },
+    { x: r.x1, y: r.y1 },
+    { x: r.x0, y: r.y1 },
+  ],
+}));
 
 export const CROWN: RegionSpec = {
   id: 'crown',
@@ -489,7 +446,7 @@ export const CROWN: RegionSpec = {
   },
   rivers: [],
   placements,
-  zones: zones(),
+  zones: [...DRIFT_ZONES, ...zonesOf(CHUNKS, ZONE_OF)],
   interiors: [],
   landmarks: [
     {

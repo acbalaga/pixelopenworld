@@ -1,3 +1,4 @@
+import { el } from './parts/dom';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import {
@@ -16,17 +17,6 @@ import {
 } from '../../platform/pwa';
 
 const S = UI_STRINGS.device;
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
 
 /** System > This device: whether storage is protected from being cleared, and how to install. */
 export function createDeviceSection(

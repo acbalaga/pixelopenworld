@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import { FS_ICE_DOOR_FLAG } from '../world/dungeons/flags';
 import type { FixtureDef } from '../world/fixtures';
 import { FS_CARVER_YARD, FS_ICE_ROOM } from './yards';
@@ -24,15 +25,6 @@ export const FS_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: FS_ICE_ROOM_AT.y + FS_ICE_ROOM.gap.y,
   },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 const vigil = (
   kind: string,

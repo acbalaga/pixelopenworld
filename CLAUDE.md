@@ -43,8 +43,6 @@ These exist because breaking them causes damage that is expensive to find later.
 
 ## Commands
 
-These are defined by ticket POW-M0-01. Until it merges they do not exist.
-
 ```
 npm run dev        # local dev server with the Worker
 npm run verify     # lint + typecheck + unit tests + build

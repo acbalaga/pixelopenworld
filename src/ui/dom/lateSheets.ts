@@ -1,6 +1,6 @@
 /**
  * The Menu and every sheet a tap in the world opens, as one chunk off the start path (POW-M12-11).
- * Only `demo/world.ts` imports this, and only with a dynamic `import()`: whatever here is also
+ * Only `game/world.ts` imports this, and only with a dynamic `import()`: whatever here is also
  * imported on the start path lands back on it.
  */
 export { BoardSheet } from './board';

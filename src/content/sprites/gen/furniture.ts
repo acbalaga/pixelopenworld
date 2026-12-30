@@ -57,7 +57,7 @@ const ART: Readonly<Record<string, Art>> = {
     im.rect(4, 11, 5, h - 2, WOOD[2]);
     im.rect(w - 6, 11, w - 5, h - 2, WOOD[2]);
   },
-  candle: (im, w, h) => {
+  candle: (im, _w, h) => {
     im.rect(6, 7, 9, h - 3, CREAM[3]);
     im.rect(6, 7, 6, h - 3, CREAM[2]);
     im.rect(4, h - 3, 11, h - 2, STONE[2]);
@@ -65,7 +65,7 @@ const ART: Readonly<Record<string, Art>> = {
     im.set(7, 2, FIRE[3]);
     im.set(7, 4, GOLD[3]);
   },
-  lantern: (im, w, h) => {
+  lantern: (im, _w, h) => {
     im.rect(5, 3, 10, 4, STEEL[1]);
     im.rect(4, 5, 11, h - 4, GOLD[2]);
     im.rect(6, 6, 9, h - 5, GOLD[3]);
@@ -85,7 +85,7 @@ const ART: Readonly<Record<string, Art>> = {
     for (let y = 5; y < h - 4; y += 4) line(im, 4, y, w - 5, y, WATER[3]);
     for (let x = 2; x < w - 2; x += 4) im.set(x, 2, CREAM[3]);
   },
-  potted_fern: (im, w, h) => {
+  potted_fern: (im, _w, h) => {
     im.rect(4, 10, 11, h - 2, RUST[1]);
     im.rect(3, 9, 12, 10, RUST[2]);
     for (const [x, y] of [

@@ -220,8 +220,6 @@ export function competence(rank: number): {
 
 // ---- The party ----
 
-export const partyOf = (state: SimState): Party | undefined => state.party;
-
 function ensureParty(state: SimState): Party {
   return (state.party ??= {
     activity: null,

@@ -275,7 +275,7 @@ export function boardLeftCart(state: SimState, who: EntityId): boolean {
 }
 
 /** The stick, aboard: sets a standing cart off along the rails. */
-function steer(state: SimState, net: RailNet, r: RailCart, dir: Direction): void {
+function steer(net: RailNet, r: RailCart, dir: Direction): void {
   if (r.v > 0 || r.route || r.tunnel > 0) return;
   const d = dirStep(dir);
   const len = lengthOf(net, r.track);
@@ -355,7 +355,7 @@ export function aboardCart(state: SimState, who: EntityId, c: Command): boolean 
   const net = railNet(state);
   if (!r || !net || r.rider !== who) return false;
   if (c.type === 'move') {
-    if (c.dir !== null) steer(state, net, r, c.dir);
+    if (c.dir !== null) steer(net, r, c.dir);
     return true;
   }
   if (c.type === 'interact') {

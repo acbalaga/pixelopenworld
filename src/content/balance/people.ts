@@ -32,8 +32,6 @@ export const FRIENDSHIP = {
   fair: 15,
   /** At this many hearts a partner scene plays and a partner can be asked. */
   partnerHearts: 5,
-  /** Hearts that unlock: a price cut, a gift of goods, a help. */
-  unlockHearts: [1, 3, 5],
   /** The price cut at the first unlock, in percent. */
   discountPct: 5,
   /** Help is claimed at most once per period, in in-game days. */

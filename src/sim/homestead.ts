@@ -241,9 +241,6 @@ export function stableSlots(state: SimState): number {
   return b ? (HS.tierStableSlots[b.tier - 1] ?? 0) : 0;
 }
 
-/** True once the Waystone is built, so the stone can be touched and travelled to. */
-export const waystoneBuilt = (state: SimState): boolean => builtOf(state, 'waystone').length > 0;
-
 /** Builds a structure: pays the first tier, records it and stands its fixture. */
 export function build(
   state: SimState,

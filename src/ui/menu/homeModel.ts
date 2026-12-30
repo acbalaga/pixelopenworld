@@ -1,10 +1,10 @@
+import { itemName as nameOf } from '../../content/items/name';
 /**
  * What the player sees of the room they stand in (POW-M6-07): the pieces standing there and the
  * pieces in the bag that could be placed. Null outside one of the player's rooms.
  */
 import { PIECE_BY_ID, PIECE_BY_ITEM } from '../../content/furniture/pieces';
 import { ITEMS } from '../../content/items';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { FURNITURE_STRINGS as S } from '../../content/strings/furniture';
 import { getComp } from '../../sim/kernel/entities';
 import { firstSpot, interiorOf, placedIn } from '../../sim/home';
@@ -34,8 +34,6 @@ export interface HomeView {
   placed: PlacedRow[];
   bag: BagPieceRow[];
 }
-
-const nameOf = (item: string): string => ITEM_STRINGS[ITEMS[item]?.nameKey ?? ''] ?? item;
 
 export function homeView(state: SimState, who: number): HomeView | null {
   const room = interiorOf(state, who);

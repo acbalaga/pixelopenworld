@@ -6,7 +6,6 @@ export default defineConfig({
     __SEAL_ENV__: JSON.stringify(''),
     __SLICE_PACK__: JSON.stringify(true),
     __APP_VERSION__: JSON.stringify('test'),
-    __BUILD_TIME__: JSON.stringify('01-01 00:00'),
   },
   // The bake test files run the whole asset bake, which takes a few seconds on a slow runner.
   test: {

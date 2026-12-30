@@ -4,8 +4,6 @@ export const REQUEST_BALANCE = {
   homeRegion: 'dawnmeadow',
   /** Home Renown at which the far or weighty authored jobs are offered (G4 playtest). */
   knownTownRenown: 2,
-  /** The board in the square. */
-  squareBoard: 'board.square',
   /** Every request board, with the region whose Renown its jobs raise. */
   boards: {
     'board.square': 'dawnmeadow',

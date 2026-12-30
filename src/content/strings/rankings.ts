@@ -13,7 +13,6 @@ export const RANKING_STRINGS = {
   yourRank: 'You are {rank} of {total}.',
   yourRankTop: 'You are first of {total}.',
   summary: '{rank} of {total}',
-  notRanked: 'Not ranked',
   boards: {
     wealth: 'Wealth',
     bestiary: 'Bestiary',

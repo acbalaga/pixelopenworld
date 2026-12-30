@@ -43,8 +43,6 @@ export const HOUSING = {
     minutes: 4,
     /** Lines a visitor says, and the most pieces they name in one visit. */
     lines: [1, 3] as readonly [number, number],
-    /** The relationship tier that counts as Friend (design/07). */
-    friendTier: 'friend',
   },
 } as const;
 

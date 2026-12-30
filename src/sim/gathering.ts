@@ -258,7 +258,7 @@ export function resolveGather(state: SimState, who: EntityId, hits: number): voi
     hits * sweep.sweetBonus +
     (hits > 0 ? modAdd(activeMods(state, who), 'gatherYield', def.tag) : 0) +
     // A gathering companion standing near the node lends a hand (M6-06).
-    gatherBonus(state, who, g.node, def.tag, (pct) => int(state.rng.loot, 0, 99) < pct);
+    gatherBonus(state, g.node, def.tag, (pct) => int(state.rng.loot, 0, 99) < pct);
   // A sweet hit can lift the catch to Fine, more often with skill.
   let q: 0 | 1 = 0;
   if (hits > 0 && ITEMS[item]?.quality) {

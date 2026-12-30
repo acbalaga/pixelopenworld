@@ -1,3 +1,4 @@
+import { zonesOf, hash } from '../kit';
 import { poiChest } from '../../../pois/types';
 import { WOOD_ROAD, crossingsIn } from '../../crossings';
 import { DAWNMEADOW_POIS } from '../../../regions/dawnmeadow/pois/pois';
@@ -18,7 +19,7 @@ import { interiorsOf } from '../../interiors';
 import { HEARTHFORD_SIZE, TOWN_PARTS } from '../../stamps/hearthford';
 import { DAWNMEADOW_WAKE_POINTS, WAKE_IDS } from '../../wake';
 import { WAYSTONES } from '../../waystones';
-import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import type { District, Placement, RegionSpec } from '../types';
 import { tidyCliffs } from '../tidy';
 import { CHUNKS, ZONE_OF } from './zones';
 
@@ -26,31 +27,6 @@ import { CHUNKS, ZONE_OF } from './zones';
  * Dawnmeadow (POW-M4-04, regions/01-dawnmeadow). 12 x 12 chunks. This file is authoritative for
  * coordinates; the region doc is authoritative for intent, names and counts.
  */
-
-/** One square zone per sketch chunk that has a roster, named for its zone and chunk. */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
 
 /** Biome by sketch letter. */
 const BIOME_OF: Record<string, string> = {
@@ -77,13 +53,6 @@ const BIOME_OF: Record<string, string> = {
 const ROWS = 16;
 
 const HEIGHT_OF: Record<string, string> = { '^': '3', C: '1', c: '1', s: '1', S: '1', T: '1' };
-
-/** A small stable hash, for the ragged edges between chunks. */
-function hash(a: number, b: number, c: number, d: number): number {
-  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647) + d) >>> 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
-  return (h ^ (h >>> 16)) >>> 0;
-}
 
 /**
  * Expands the chunk sketch to the 48 x 48 mask the baker wants (4 x 4 cells a chunk). A cell on a
@@ -374,7 +343,7 @@ export const DAWNMEADOW: RegionSpec = {
     },
   ],
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   landmarks: [
     { id: 'mill_sails', x: 277, y: 99 },

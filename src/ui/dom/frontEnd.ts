@@ -1,3 +1,5 @@
+import { playedText as minutes } from '../../shared/text';
+import { put, el } from './parts/dom';
 import type { Trust } from '../../save/integrity/reasons';
 import { download, startImport, type ImportDeps } from './backup';
 import { createSeal } from './seal';
@@ -59,28 +61,6 @@ export interface FrontEndDeps {
 export type FrontEndResult =
   | { mode: 'continue' }
   | { mode: 'new'; handle: string; look: DollSpec; seed: number; origin: string };
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-/** Adds children in order. (`Element.append` is typed for the Worker's HTMLRewriter here.) */
-function put<T extends HTMLElement>(parent: T, ...kids: HTMLElement[]): T {
-  for (const k of kids) parent.appendChild(k);
-  return parent;
-}
-
-function minutes(sec: number): string {
-  const m = Math.max(1, Math.round(sec / 60));
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
-}
 
 /**
  * The title screen, then either the connecting beat (a saved character) or the character setup

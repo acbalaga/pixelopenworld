@@ -23,10 +23,6 @@ export class MirrorPanel {
     private readonly deps: MirrorDeps,
   ) {}
 
-  get isOpen(): boolean {
-    return this.panel !== null;
-  }
-
   open(): void {
     if (this.panel) return;
     this.returnFocus =

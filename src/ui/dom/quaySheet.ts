@@ -1,7 +1,8 @@
+import { itemName as nameOf } from '../../content/items/name';
+import { fill } from '../../shared/text';
 import { QUAY_STRINGS as Q } from '../../content/strings/quay';
 import { QUAY_STALL_DATA } from '../../content/quay/stalls';
 import { ITEMS } from '../../content/items';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import type { Command } from '../../sim/kernel/commands';
 import { fishMarketOpen, isFishStall, tableOf } from '../../sim/quay';
 import { countItem } from '../../sim/items';
@@ -11,13 +12,6 @@ import { UI_STRINGS as S } from '../../content/strings/ui';
 import { buyLimit, buyTotal } from '../menu/shopModel';
 import { detailSheet, el, put, swapSheet, tradeList } from './parts';
 import { stopWords } from './shopPanel';
-
-const nameOf = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 /**
  * A quay stall at Port Brine (POW-M8-06 C2e): what is on its table today, with a price and what is
@@ -41,10 +35,6 @@ export class QuaySheet {
       onOpenChange: (open: boolean) => void;
     },
   ) {}
-
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
 
   open(stall: number): void {
     this.close();

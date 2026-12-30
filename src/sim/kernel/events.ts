@@ -445,7 +445,6 @@ export type SimEvent =
   | { type: 'gasFed'; id: number; amount: number }
   /** A rail charger crashed into a buffer (POW-M8-08 part B1). */
   | { type: 'cartCrash'; id: number }
-  | { type: 'torchLit'; id: number }
   | { type: 'arenaStarted'; id: number; wave: number }
   | { type: 'arenaCleared'; id: number }
   | { type: 'shortcutWrongSide'; id: number; who: number }

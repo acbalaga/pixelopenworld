@@ -1,3 +1,4 @@
+import { put, el } from './parts/dom';
 import { emptyState } from './parts';
 import { REQUEST_STRINGS as T } from '../../content/strings/requests';
 import {
@@ -22,22 +23,6 @@ export interface BoardDeps {
   mapPercent?: () => number;
   /** Called with true when the panel opens and false when it closes, so play can pause its keys. */
   onOpenChange?: (open: boolean) => void;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function put<K extends HTMLElement>(parent: K, ...kids: HTMLElement[]): K {
-  for (const k of kids) parent.appendChild(k);
-  return parent;
 }
 
 /**

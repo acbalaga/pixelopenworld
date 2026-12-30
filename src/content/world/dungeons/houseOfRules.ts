@@ -129,7 +129,6 @@ const M = roomMaps({
 const k = (n: string): string => `fixture.hr_${n}`;
 const BLOT = 'spawner.gdd_ink_blot';
 const CLERK = 'spawner.gdd_dust_clerk';
-export const RECORDER_BOARDS = ['a', 'b', 'c'].map((n) => k(`decree_${n}`));
 
 const SPECS: readonly RoomSpec[] = [
   {

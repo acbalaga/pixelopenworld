@@ -44,10 +44,6 @@ export class TravelerCard {
     },
   ) {}
 
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
-
   open(card: ProfileCard, state?: SimState): void {
     this.close();
     const L = S.travelerCard;

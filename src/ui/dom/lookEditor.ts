@@ -1,3 +1,4 @@
+import { put, el } from './parts/dom';
 import {
   ACCESSORY_IDS,
   BODY_TYPES,
@@ -38,20 +39,6 @@ export interface LookEditorDeps {
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-function put<T extends HTMLElement>(parent: T, ...kids: (HTMLElement | null)[]): T {
-  for (const k of kids) if (k) parent.appendChild(k);
-  return parent;
-}
 const titleCase = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** The part of the front view a small picture shows: x, y, width and height in the 24 x 32 frame. */
 type Crop = readonly [x: number, y: number, w: number, h: number];

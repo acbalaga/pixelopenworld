@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { IV_YARD } from './yards';
 
@@ -57,15 +58,6 @@ export const IV_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: IV_GORGE_AT.y + IV_YARD.gap.y,
   },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 const vigil = (
   kind: string,

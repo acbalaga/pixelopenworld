@@ -21,7 +21,7 @@ const NO_REGION_IMPORTS = [
   'src/save/',
   'src/platform/',
   'src/shell/',
-  'src/demo/',
+  'src/game/',
   'src/main.ts',
 ];
 

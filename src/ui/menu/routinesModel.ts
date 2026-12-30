@@ -351,7 +351,7 @@ export function rankGaps(state: SimState, who: number, workerId: number): string
   const need = A.tiers[0]!.from;
   const skills = new Set(
     Object.values(ACTIVITIES)
-      .filter((d) => d.key !== 'sell' && workerCanDo(state, w, d.key))
+      .filter((d) => d.key !== 'sell' && workerCanDo(w, d.key))
       .map((d) => d.skill),
   );
   return [...skills]

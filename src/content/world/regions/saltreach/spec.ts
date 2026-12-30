@@ -1,3 +1,4 @@
+import { zonesOf, hash, stamp } from '../kit';
 import { SEA_SPAWNS, SHOALS } from '../../../sea';
 import { crossingsIn } from '../../crossings';
 import { WAYSTONES } from '../../waystones';
@@ -20,20 +21,18 @@ import {
   PORT_BRINE_PARTS,
   PORT_BRINE_SIZE,
   PORT_BRINE_STONE,
-  PIER_PARTS,
 } from '../../stamps/portBrine';
 import { SALTREACH_BUILT } from '../../dungeons/registry';
 import { TIDEWELL_BANDS, TIDEWELL_BUILT } from '../../dungeons/saltreach';
 import { SR_REQUEST_SITES } from '../../../pois/saltreachRequestSites';
 import { SALTREACH_POIS } from '../../../regions/saltreach/pois/pois';
 import { SR_REGION_SECRETS } from '../../../regions/saltreach/pois/secrets';
-import { SR_CAPTAIN_AT } from '../../../pois/saltreachSecrets';
+import { SR_CAPTAIN_AT, SR_DUNGEON_SECRETS } from '../../../pois/saltreachSecrets';
 import { SR_CAPTAIN_PARTS } from '../../stamps/saltreachPois';
-import { SR_DUNGEON_SECRETS } from '../../../pois/saltreachSecrets';
 import { SR_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { SR_SINGULAR_SITES } from '../../../pois/saltreachSingularSites';
 import { BELL_BUOY, SR_MINI_MOUTHS } from '../../dungeons/saltreachMinis';
-import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import type { District, Placement, RegionSpec } from '../types';
 import { CHUNKS, ZONE_OF } from './zones';
 import { SALTREACH_CLUSTERS } from './clusters';
 
@@ -94,13 +93,6 @@ const ISLAND_CELLS: Record<string, readonly string[]> = {
 
 /** The pass cells of the Wyrmstair chunk: two 8 x 8 cells wide, at the elevation of the cliff top. */
 const PASS_CELLS = new Set(['1', '2']);
-
-/** A small stable hash, for the ragged edges between chunks. */
-function hash(a: number, b: number, c: number, d: number): number {
-  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647) + d) >>> 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
-  return (h ^ (h >>> 16)) >>> 0;
-}
 
 /**
  * Expands the chunk sketch to the 48 x 48 mask the baker wants (4 x 4 cells a chunk). A cell on a
@@ -254,13 +246,6 @@ const ROADS: [NodeId, NodeId, number][] = [
   ['cw3', 'cw4', 3],
 ];
 
-const stamp = (id: string, o: { x: number; y: number }): Placement => ({
-  kind: id,
-  stamp: id,
-  x: o.x,
-  y: o.y,
-});
-
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).
   ...crossingsIn('saltreach'),
@@ -351,15 +336,6 @@ const districts: District[] = PORT_BRINE_PARTS.map((p) => ({
   kind: p.kind,
   x: AT.portBrine.x + p.rect.x,
   y: AT.portBrine.y + p.rect.y,
-  w: p.rect.w,
-  h: p.rect.h,
-}));
-
-/** The piers' parts in region tiles, for the map and the checks. */
-export const SALTREACH_PIER_PARTS = PIER_PARTS.map((p) => ({
-  id: p.id,
-  x: AT.piers.x + p.rect.x,
-  y: AT.piers.y + p.rect.y,
   w: p.rect.w,
   h: p.rect.h,
 }));
@@ -495,31 +471,6 @@ export const PORT_BRINE_GATES = {
   west: { x: P.x, y: P.y + PORT_BRINE_GATE.lo },
 } as const;
 
-/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
-
 /** Land chunks with no discoverable yet. The last POIs of POW-M8-10 only shrink it. */
 export const SALTREACH_PENDING_DISCOVERABLES: readonly string[] = [
   // The Wyrmstair pass, and Port Brine's town and harbor chunks: POW-M8-10's last POIs.
@@ -557,7 +508,7 @@ export const SALTREACH: RegionSpec = {
   },
   rivers: [],
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   landmarks: [
     {

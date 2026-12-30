@@ -1,3 +1,4 @@
+import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { flameBowl, shrine } from '../world/dungeons/parts';
 
@@ -124,12 +125,6 @@ export const FS_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   { kind: FS_SUMMIT_FIRE, x: 143, y: 75 },
   { kind: FS_HEARTH_BOWL, x: 217, y: 207 },
 ];
-
-const site = (kind: string, sprite?: string, size = 8): FixtureDef => ({
-  kind,
-  type: 'site',
-  ...(sprite ? { sprite, size } : {}),
-});
 
 export const FS_REQUEST_FIXTURES: readonly FixtureDef[] = [
   // The road's braziers, the pens' animals and the cloister wall are drawn already.

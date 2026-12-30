@@ -24,9 +24,6 @@ const stages = (thread: string, giver: string, list: Stage[]): AuthoredRequest[]
     thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
   }));
 
-/** The stage that opens the hall's upper floor. */
-export const LOFT_REQUEST = 'request.post_three_doors';
-
 export const SM_THREADS: readonly ThreadDef[] = [
   {
     id: 'thread.water_climbs',

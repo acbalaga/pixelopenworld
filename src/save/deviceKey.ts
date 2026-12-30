@@ -4,6 +4,7 @@
  * encrypt and decrypt but can never read its bytes, so a local save cannot be opened outside
  * this profile.
  */
+import { openStore } from '../platform/idb';
 
 /** Where the CryptoKey object lives. */
 export interface KeyStore {
@@ -26,21 +27,11 @@ const DB_NAME = 'pow-keys';
 const STORE = 'keys';
 const ID = 'device';
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('indexedDB open failed'));
-    req.onblocked = () => reject(new Error('indexedDB open blocked'));
-  });
-}
-
 /** IndexedDB. A CryptoKey survives structured clone, so it is stored as it is. */
 export class IdbKeyStore implements KeyStore {
   private db: Promise<IDBDatabase> | null = null;
   private conn(): Promise<IDBDatabase> {
-    this.db ??= open();
+    this.db ??= openStore(DB_NAME, STORE);
     return this.db;
   }
 

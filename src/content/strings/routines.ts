@@ -33,7 +33,6 @@ export const ROUTINES_STRINGS = {
   payShort: 'Not enough coin for a day of wages ({coin}).',
   upgrade: 'Train, {cost}',
   upgradeNote: 'Trained workers get more done while you are away.',
-  upgradeShort: 'Training costs {cost}.',
   chooseWork: 'What should {name} do?',
   choosePlace: 'Where should {name} work?',
   ready: 'Ready to start',

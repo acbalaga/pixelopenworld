@@ -24,7 +24,6 @@ import {
   waylight,
 } from './parts';
 
-export const IV_MINI_CELL = 16;
 export const IV_MINI_ORIGIN = { x: 0, y: 18 * 32 } as const;
 
 /**

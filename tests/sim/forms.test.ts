@@ -251,7 +251,7 @@ describe('the echo', () => {
 });
 
 describe('the hidden quests behind five of them', () => {
-  const send = (s: SimState, me: number, e: SimEvent): void => {
+  const send = (s: SimState, e: SimEvent): void => {
     clearEvents(s.events);
     s.tick++;
     emit(s.events, e);
@@ -264,10 +264,10 @@ describe('the hidden quests behind five of them', () => {
     const use = (day: number, phase: string, weather = 'clear'): void => {
       g.s.worldTick = tickOf(day, phase);
       g.s.weatherOverride = weather as never;
-      send(g.s, g.me, { type: 'fixtureUsed', id, who: g.me, kind });
+      send(g.s, { type: 'fixtureUsed', id, who: g.me, kind });
     };
     const sleep = (): void =>
-      send(g.s, g.me, { type: 'sleptOutdoors', who: g.me, wake: null } as SimEvent);
+      send(g.s, { type: 'sleptOutdoors', who: g.me, wake: null } as SimEvent);
     const skill = (k: string, n: number): void => {
       g.s.entities.comps.skills[g.me]!.points[k] = n;
     };
@@ -315,7 +315,7 @@ describe('the hidden quests behind five of them', () => {
     const meat = (day: number): void => {
       g.s.worldTick = tickOf(day, 'night');
       const e = { type: 'itemDropped', who: g.me, item: 'item.raw_meat', qty: 1, pickup: -1 };
-      send(g.s, g.me, e as unknown as SimEvent);
+      send(g.s, e as unknown as SimEvent);
     };
     for (const d of [1, 2, 4, 5, 6]) meat(d);
     g.sleep();
@@ -342,7 +342,7 @@ describe('the hidden quests behind five of them', () => {
     for (const d of [1, 2, 5]) g.use(d, 'dusk');
     g.use(6, 'dawn');
     g.s.worldTick = tickOf(6, 'night');
-    send(g.s, g.me, { type: 'lanternHung', who: g.me, x: 191, y: 142 } as SimEvent);
+    send(g.s, { type: 'lanternHung', who: g.me, x: 191, y: 142 } as SimEvent);
     expect(formsKnown(g.s, g.me)).toEqual(['wisp']);
   });
 

@@ -16,8 +16,6 @@ import { MEMORY_RING, type TravelerLife } from './types';
  * Traveler has been an Acquaintance their regard never falls below that.
  */
 
-export const REGARD_TIER_NAMES = ['Stranger', 'Acquaintance', 'Friend', 'Close Friend'] as const;
-
 /** The tier of a point total. */
 export function tierOf(points: number): number {
   let t = 0;

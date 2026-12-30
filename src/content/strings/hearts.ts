@@ -17,7 +17,6 @@ export const HEART_STRINGS = {
   giftNone: 'You have nothing to give.',
   giftBack: 'Back',
   help: 'Ask for help',
-  helpDone: 'Done.',
   denied: {
     range: 'Step closer to give that.',
     today: 'You have already given them something today.',

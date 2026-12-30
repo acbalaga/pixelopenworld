@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 
 /**
@@ -18,15 +19,6 @@ export const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   // Open to anyone since POW-M8-38: found by finding the keep.
   { id: 'thornwall_upper_room' },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 /** The fixtures the secrets place: a chest each, a vigil for the ones that wake by being there, a door for the one that wants a cake. */
 export const SECRET_FIXTURES: readonly FixtureDef[] = [

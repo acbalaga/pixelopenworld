@@ -1,17 +1,7 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
-/**
- * Where Whisperwood's people spend their hours (POW-M8-03C, regions/02-whisperwood sections 4 and
- * 9). Mossgate's places are named for the parts of its stamp where one exists (a test holds the
- * rects to them). Each camp has a roof for foul weather: the bowyer's shed, the fisher's hut and the
- * Lodge hall. Mother Agaric's stump is hollow and lived in, so it counts as indoors. Data only.
- */
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
-});
 const moss = (id: string, indoors: boolean): PlaceDef => at(`mossgate.${id}`, 'mossgate', indoors);
 
 export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(

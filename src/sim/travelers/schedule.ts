@@ -36,12 +36,6 @@ export const dayIndexOf = (localMin: number): number => Math.floor(localMin / MI
 /** Day of the week for a day index: 0 Sunday to 6 Saturday (1970-01-01 was a Thursday). */
 export const weekdayOf = (dayIndex: number): number => (((dayIndex + 4) % 7) + 7) % 7;
 
-/** Minute of the week, 0 at Sunday 00:00 local. */
-export const minuteOfWeek = (localMin: number): number => {
-  const day = dayIndexOf(localMin);
-  return weekdayOf(day) * MIN_PER_DAY + (localMin - day * MIN_PER_DAY);
-};
-
 const isWeekend = (dow: number): boolean => dow === 0 || dow === 6;
 
 /**

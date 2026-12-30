@@ -5,7 +5,8 @@ import { byId, emptyPack, type RegionPack } from '../../registry';
 import { DESERT_BOSS_CREATURES, DESERT_BOSS_SPAWNERS, DESERT_BOSSES } from './bosses';
 import { DESERT_CREATURES } from './creatures';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
-import { gdDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { GD_DUNGEON_SPAWNS } from '../../world/dungeons/glassDesertSpawns';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
@@ -52,7 +53,7 @@ export const PACK: RegionPack = {
   spawners: {
     ...zoneSpawners('roster.gd_', DESERT_CREATURES, ['creature.fennec']),
     ...DESERT_ROAMER_SPAWNERS,
-    ...gdDungeonSpawners(DESERT_CREATURES),
+    ...dungeonSpawners(GD_DUNGEON_SPAWNS, DESERT_CREATURES),
     ...DESERT_BOSS_SPAWNERS,
   },
   requests: gdRequestDefs(),

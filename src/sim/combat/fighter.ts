@@ -22,7 +22,7 @@ import { MIRE } from '../../content/balance/mire';
 import { COMBAT as C } from '../../content/balance/combat';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { STATUS_BALANCE as SB } from '../../content/balance/status';
-import { ATTACKS, type AttackDef, WEAPONS } from '../../content/combat/attacks';
+import { ATTACKS, type AttackDef } from '../../content/combat/attacks';
 import { emit } from '../kernel/events';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
@@ -766,10 +766,4 @@ export function resolveSwing(state: SimState, who: EntityId, def: AttackDef, las
         : {}),
     });
   }
-}
-
-/** The weapon a combatant carries. */
-export function weaponOf(state: SimState, who: EntityId): (typeof WEAPONS)[string] | undefined {
-  const cb = getComp(state.entities, who, 'combatant');
-  return cb ? WEAPONS[cb.weapon] : undefined;
 }

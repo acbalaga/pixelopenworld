@@ -1,3 +1,4 @@
+import { fill } from '../../shared/text';
 import { PLACE_NAMES } from '../../content/chat/names';
 import { FRIEND_STRINGS as F } from '../../content/strings/friends';
 import { ACTIVITIES, FLAG, MEMORY_KINDS } from '../../content/travelers/types';
@@ -18,9 +19,6 @@ export interface FriendRow {
   place: string;
   doing: string;
 }
-
-const fill = (t: string, v: Record<string, string>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
 
 const nowMin = (state: SimState): number =>
   state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : 0;

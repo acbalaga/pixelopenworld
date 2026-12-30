@@ -1,3 +1,4 @@
+import type { SpawnerDef } from '../../creatures/types';
 import { friendStrings } from '../../people/friendship';
 import type { BossDef } from '../../creatures/bosses/types';
 import { zoneSpawners } from '../../world/zoneSpawners';
@@ -5,7 +6,8 @@ import { byId, emptyPack, type RegionPack } from '../../registry';
 import { MIRE_BOSS_CREATURES, MIRE_BOSS_SPAWNERS, MIRE_BOSSES } from './bosses';
 import { MIRE_CREATURES } from './creatures';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
-import { smDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { SM_DUNGEON_SPAWNS, SM_ROUND_SPAWNS } from '../../world/dungeons/sunkenMireSpawns';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
@@ -40,6 +42,14 @@ const FEEDS = {
   'creature.fen_ox': { items: ['item.hay', 'item.cattail_root', 'item.cloudberry'] },
 } as const;
 
+/** The Row Sentries, each on a round of its own. */
+const ROUND_SPAWNERS: Record<string, SpawnerDef> = Object.fromEntries(
+  SM_ROUND_SPAWNS.map(({ kind, round }) => [
+    kind,
+    { kind, creature: 'creature.row_sentry', cap: 1, respawn: 600, radius: 0, daily: true, round },
+  ]),
+);
+
 export const PACK: RegionPack = {
   ...emptyPack('sunken_mire'),
   dungeons: [...SUNKEN_MIRE_MAIN_DUNGEONS, ...SM_MINIS],
@@ -52,7 +62,8 @@ export const PACK: RegionPack = {
   spawners: {
     ...zoneSpawners('roster.sm_', MIRE_CREATURES),
     ...MIRE_ROAMER_SPAWNERS,
-    ...smDungeonSpawners(MIRE_CREATURES),
+    ...dungeonSpawners(SM_DUNGEON_SPAWNS, MIRE_CREATURES),
+    ...ROUND_SPAWNERS,
     ...MIRE_BOSS_SPAWNERS,
   },
   requests: smRequestDefs(),

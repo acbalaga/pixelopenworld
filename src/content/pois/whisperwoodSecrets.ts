@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { FOG_RING_KEY_FLAG } from '../world/dungeons/flags';
 
@@ -18,15 +19,6 @@ export const WW_DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   // The Greywater Causeway: the toll-keeper's room, by the Reedwalk from outside.
   { id: 'greywater_toll_room' },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 const vigil = (
   kind: string,

@@ -12,7 +12,3 @@ export const PARTS = 4;
 /** Which part of the evening it is, 0 to 3. */
 export const partAt = (tick: number): number => Math.floor(tick / PART_TICKS) % PARTS;
 export const partNow = (state: SimState): number => partAt(state.worldTick);
-
-/** How far into its round the evening is, 0 to 1: the hand of the clock in the hall. */
-export const eveningShare = (tick: number): number =>
-  (tick % (PART_TICKS * PARTS)) / (PART_TICKS * PARTS);

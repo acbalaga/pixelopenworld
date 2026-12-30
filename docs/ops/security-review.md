@@ -34,15 +34,26 @@ This is a client-only scheme with no secret that stays secret. A programmer who 
 ## Dependency review
 
 - Runtime dependencies: none. `package.json` has only `devDependencies`, and the shipped client is built output.
-- Lockfile: `package-lock.json` (version 3) pins 270 packages, every one with an integrity hash from `registry.npmjs.org` over https. `npm ci` is used in CI.
-- `npm audit --audit-level=high` is clean (CI gate). `npm audit` at moderate reports 7 findings, all one chain: `minimatch` 7.0.0 to 11.0.0 (denial of service through glob pattern amplification) reached through `typescript-eslint` and its parser and utilities.
-  - **Accepted exception.** These are lint-time development tools. None is in the shipped bundle (there is no runtime dependency), none runs on a player's device, and `minimatch` is fed only this repository's own file globs. Re-check when `typescript-eslint` publishes a release that moves off the affected range.
+- Lockfile: `package-lock.json` (version 3) pins every package with an integrity hash from `registry.npmjs.org` over https. `npm ci` is used in CI.
+- `npm audit` is clean at every level (2026-12-30). CI fails on a high finding.
+- GitHub Actions are pinned to a commit, not a tag, run with read access to the contents only, and leave no token behind in the checkout.
 
 ## Findings from this review
 
-1. **Debug attributes on the canvas.** The page sets `data-saved-hash`, `data-loaded-hash` and similar on the canvas element so the end to end tests can read what was saved. They hold hashes, not state, so nothing useful is exposed. They are left in because the tests need them in the production build. Say if they should be stripped from deployed builds.
+1. **Debug attributes on the canvas.** The page set `data-saved-hash`, `data-loaded-hash` and similar on the canvas element so the end to end tests can read what was saved. **Closed by POW-M12-13:** only the dev and e2e builds write them, and a player's build no longer hashes the state for them.
 2. **Hardening gap closed.** CI did not run `check:seal` or `check:pwa`; both, plus `check:prod` and `check:deps`, now run in CI.
 3. **No Help section existed.** System now has Help with the privacy note, as tech/02 requires.
+
+## Second review, before the public version (POW-M12-13, 2026-12-30)
+
+The whole tree, the Worker, the build, CI and the git history were read again, and about 8,000 altered saves were run through the import. No secret is or was in the repository, the Worker takes no input but the path, and nothing builds HTML from text. What was found, worst first:
+
+1. **Test options in the page address reached players.** They are in dev and e2e builds only now (`src/shared/build.ts`). `npm run check:prod` fails if a player's build reads anything from the address but the control scheme (`?device=`).
+2. **A made-up backup file could replace a good save with one the game cannot start on.** The import now refuses a file whose look, land, clock or trust mark the start could not read (`src/save/playable.ts`), before anything on the device changes. A land the build does not have is ignored as the place to start in, and a start that fails shows Reload instead of an empty screen. `importRefusal.test.ts` holds each case, and that no save fixture of any version is refused.
+3. **A `__proto__` key in a file** is refused by the reader (`src/save/binary.ts`).
+4. **CI** ran actions by tag and left its token in the checkout. See the dependency review above.
+
+Accepted: a file made with the right key and possible numbers still imports (T3), as does one whose game state goes wrong later in play. The player gets back to the title from there, and the save that was replaced is kept on the device.
 
 ## Gate G2 result
 

@@ -96,7 +96,6 @@ export const FESTIVAL_STRINGS = {
     lanternGo: 'Go. The south braziers first.',
     lanternCorner: 'Brazier {n} of 2.',
     lanternDone: 'Your lantern is up the tower in {s} seconds.',
-    derbyOn: 'The derby is on. Your biggest fish counts.',
     pitBout: 'Bracket bout {n} of 3: {result}.',
     bought: 'Bought {name}.',
     fairOver: 'The festival is over. It comes round again next year.',

@@ -225,7 +225,8 @@ function read(inp: In, table: string[], depth: number): Json {
       const out: { [k: string]: Json } = {};
       for (let i = 0; i < n; i++) {
         const k = table[inp.varint()];
-        if (k === undefined) throw new Error('bad key index');
+        // The game never writes `__proto__`. Set on a plain object it would swap its prototype.
+        if (k === undefined || k === '__proto__') throw new Error('bad key');
         out[k] = read(inp, table, depth + 1);
       }
       return out;

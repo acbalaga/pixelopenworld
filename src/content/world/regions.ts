@@ -423,13 +423,3 @@ export const REGIONS: readonly RegionDef[] = [
     },
   },
 ];
-
-/** The region a node, spawner or chest kind belongs to, or undefined. */
-export function regionOf(kind: string): RegionDef | undefined {
-  return REGIONS.find(
-    (r) =>
-      r.supply.nodes.includes(kind) ||
-      r.supply.spawners.includes(kind) ||
-      r.supply.chests.includes(kind),
-  );
-}

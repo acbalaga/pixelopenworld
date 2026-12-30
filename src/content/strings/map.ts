@@ -116,7 +116,6 @@ export const MAP_STRINGS = {
   highlightFor: 'Under way here: {titles}',
   heardHint: 'Marked from what you were told. The mark may sit a little off.',
   notes: 'Your notes',
-  notesNone: 'No notes.',
   noteLabel: 'Note for this spot',
   notePlaceholder: 'Write a note',
   noteAdd: 'Mark here',

@@ -10,7 +10,6 @@
  * stamps the region places.
  */
 import type { FixtureDef, RoomDef } from '../fixtures';
-import type { StampV2 } from '../../../sim/world/stamp';
 import { CELL, defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import type { DungeonDef, DungeonEdge } from './types';
@@ -439,9 +438,6 @@ const D = defineDungeon({
 export const ROOTWAY_BUILT = D;
 export const ROOTWAY: DungeonDef = D.def;
 
-/** Tile of a room's top left in the region. */
-export const roomOrigin = D.roomOrigin;
-
 /** Where a tile of a room is in the region. */
 export const regionTile = D.regionTile;
 
@@ -451,17 +447,5 @@ export const rootwayPortal = D.portal;
 /** The id the avatar's room has while it stands in a Rootway room. */
 export const rootwayRoomId = D.roomId;
 
-/** Portals and arrival markers for every edge, the mouth and the exit, as fixtures. */
-export const rootwayFixtures = D.fixtures;
-
-/** The fixture kinds of the rooms' own puzzles, doors, gates and chests. */
-export const rootwayParts = D.parts;
-
 /** The camera rooms, in region tiles. */
 export const rootwayRooms = (): RoomDef[] => D.rooms();
-
-/** The room stamps, with each room's portals and markers added, by stamp id. */
-export const ROOTWAY_STAMPS: readonly StampV2[] = D.stamps;
-
-/** Where each room stamp goes, for the region spec. */
-export const rootwayPlacements = D.placements;

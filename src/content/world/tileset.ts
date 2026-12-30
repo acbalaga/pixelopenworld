@@ -891,17 +891,6 @@ export const TILE_FLAGS: Readonly<Record<string, readonly TileFlag[]>> = {
   'tile.eel_trap': ['flammable'],
 };
 
-/** Flags of a terrain id. Water is `water`. */
-export const TERRAIN_FLAGS: Readonly<Record<number, readonly TileFlag[]>> = {
-  [Terrain.Water]: ['water'],
-  [Terrain.Sea]: ['water'],
-  [Terrain.Shallows]: ['water'],
-  [Terrain.Spring]: ['water'],
-  [Terrain.BlackWater]: ['water'],
-  [Terrain.Wade]: ['water'],
-  [Terrain.Murk]: ['water'],
-};
-
 /** True if the tile definition id carries the flag. */
 export function tileHasFlag(defId: string, flag: TileFlag): boolean {
   return TILE_FLAGS[defId]?.includes(flag) === true;

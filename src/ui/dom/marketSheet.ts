@@ -1,6 +1,7 @@
+import { itemName as nameOf } from '../../content/items/name';
+import { fill } from '../../shared/text';
 import { BUY_ORDERS, MARKET } from '../../content/balance/market';
 import { ITEMS } from '../../content/items';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { MARKET_STRINGS as M } from '../../content/strings/market';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import type { Command } from '../../sim/kernel/commands';
@@ -21,13 +22,6 @@ import { wantedItems } from '../../sim/requestLog';
 import { buyLimit, buyTotal, keepId, roomLeft, sellersStand, sellPick } from '../menu/shopModel';
 import { detailSheet, el, pickOne, priceForm, put, swapSheet, tradeList } from './parts';
 import { stopWords, warnings, type TradePrefs } from './shopPanel';
-
-const nameOf = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 type Tab = 'browse' | 'sell' | 'mine' | 'orders';
 type Sort = 'name' | 'cheap' | 'dear' | 'deal' | 'move';
@@ -87,10 +81,6 @@ export class MarketSheet {
       onOpenChange: (open: boolean) => void;
     },
   ) {}
-
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
 
   open(): void {
     this.close();

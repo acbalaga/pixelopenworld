@@ -1356,8 +1356,6 @@ function pools(): SpriteDef[] {
   return out;
 }
 
-export const POOL_KINDS = ['water', 'fen', 'brine', 'mud', 'honey'] as const;
-
 export function partSprites(): SpriteDef[] {
   return [
     ...Object.keys(LEAVES).map(gateSprite),

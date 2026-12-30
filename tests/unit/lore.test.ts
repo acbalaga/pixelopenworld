@@ -53,7 +53,7 @@ describe('what is written (POW-M10-02)', () => {
     expect(own).not.toMatch(/truth|secret|theory|clue|fragment|cipher|of 144/i);
     for (const f of [
       'sim/lore.ts',
-      'demo/world.ts',
+      'game/world.ts',
       'ui/dom/lorePanel.ts',
       'ui/dom/writingPage.ts',
     ])

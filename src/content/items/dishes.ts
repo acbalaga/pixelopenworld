@@ -1943,9 +1943,6 @@ const ofTier = (tier: number): ReadonlySet<string> =>
 /** Sunken Mire's twelve (design/15 section 4, POW-M9-02), among those above. */
 export const MIRE_DISH_KEYS: ReadonlySet<string> = ofTier(5);
 
-/** The Crown's twelve (design/16, POW-M9-08), among those above. */
-export const CROWN_DISH_KEYS: ReadonlySet<string> = ofTier(8);
-
 /** The Glass Desert's twelve (design/16, POW-M9-06), among those above. */
 export const DESERT_DISH_KEYS: ReadonlySet<string> = ofTier(7);
 

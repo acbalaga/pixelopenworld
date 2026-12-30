@@ -1,14 +1,16 @@
+// The game on the page: it starts the world, runs the loop, and joins the sim to the canvas, the sheets,
+// the input, the sound and the saves.
+//
+// Options on the page address, in dev and e2e builds only (`shared/build`):
+//   ?region=    start in another baked region (`slice` is the test map; dev regions start with `dev_`)
+//   ?at=x,y     start at a world tile
+//   ?nosave=1   neither load nor save
+//   ?foes=0     no creatures
+//   ?skip=1     go past the title
+//   ?fly=1      no collision, fast, no creatures, no saving
+//   ?auto=1     fly a fixed loop without input (for the frame-rate check)
 import { cloudDabs, flameDabs, markDabs } from '../render/cloudArt';
-import { findCreature, findNpc, npcTable } from '../content/registry';
-// Temporary demo: the 3 x 3 chunk test map with the sim avatar and three practice creatures.
-// Walk, fight (Flow or Classic, button top right), dodge with the button or Space, lock by tapping.
-// Keys: WASD move, J attack (Classic), Space dodge, 1 and 2 techniques (hold to aim), T scheme.
-//   ?fly=1   no collision, fast, no creatures (for crossing all nine chunks)
-//   ?auto=1  fly a fixed loop through all nine chunks without input (for the frame-rate check)
-//   ?region= stream another baked region (default dawnmeadow; `slice` is the M1 map, for tests).
-//            Dev regions start with `dev_`.
-//   ?foes=N  number of practice creatures (default 3)
-//   ?at=x,y  start at a world tile (for screenshots)
+import { findCreature, findNpc, npcTable, hasPack } from '../content/registry';
 import { fixtureFrame, openingFrame } from '../render/fixtureFrame';
 import coreUrl from '../../baked/atlas-core.png?url';
 // Whisperwood's creatures (POW-M8-03) have their own atlas, so the core one keeps its room.
@@ -41,7 +43,7 @@ import { pillarFrame } from '../ui/menu/roomsModel';
 import { PILLAR } from '../content/world/shutRooms';
 import { scriptEl, scriptSay } from '../ui/dom/script';
 import { marksMet } from '../ui/menu/loreModel';
-import { feetTile } from '../sim/tide';
+import { feetTile, entityFlooded, nextTurns } from '../sim/tide';
 import { PLAIN_TABLETS } from '../content/strings/lorePage';
 import { RAIL_STRINGS } from '../content/strings/rails';
 import { railFacing, railNet } from '../sim/railRide';
@@ -68,12 +70,12 @@ import { LateCode } from '../platform/lateCode';
 import { ART_FIRST, ART_LATER, artFor } from '../render/artGroups';
 import { BELL_ORDER } from '../content/world/dungeons/west';
 import { TECHNIQUES } from '../content/combat/techniques';
-import { BUILD_LABEL } from '../shared/version';
+import { BUILD_LABEL, BUILD_ID } from '../shared/version';
 import { attachInput } from '../platform/input/dom';
 import { sfxFor, hapticFor, vibrate } from '../platform/combatFx';
 import { CommandMapper } from '../platform/input/sampler';
 import { computeLayout, contextNear, type Rect } from '../platform/input/layout';
-import type { ButtonId } from '../platform/input/actions';
+import { type ButtonId, emptyRecord, anyInput, takesOver } from '../platform/input/actions';
 import { startBrowserLoop } from '../platform/loop';
 import {
   PERSIST_AFTER_SECONDS,
@@ -84,8 +86,7 @@ import {
   requestPersistence,
   takeUpdateNote,
 } from '../platform/pwa';
-import { BUILD_ID } from '../shared/version';
-import { itemName, shownTitle } from '../ui/menu/model';
+import { itemName, shownTitle, clockView } from '../ui/menu/model';
 import {
   TrustedClock,
   deviceTzOffsetMin,
@@ -95,12 +96,11 @@ import {
   readDeviceClock,
   writeDeviceClock,
 } from '../platform/clock';
-import { worldTickAt } from '../sim/time';
+import { worldTickAt, currentWeather } from '../sim/time';
 import { bitingAt, gatherSweep } from '../sim/gathering';
 import { FARMING } from '../content/balance/farming';
 import { TAMING } from '../content/balance/taming';
 import { FAIR, PERFORM, SCORING, SUMMER, WINTER } from '../content/balance/festivals';
-import { hasPack } from '../content/registry';
 import { fairOnAt, summerOnAt, winterOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { mastered } from '../sim/combat/knowledge';
@@ -128,7 +128,6 @@ import { MAIL_STRINGS } from '../content/strings/mail';
 import { STATIONS } from '../content/items/stations';
 import { activeStep, craftMeter } from '../sim/crafting';
 import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, needleStart } from '../sim/craftSteps';
-import { emptyRecord } from '../platform/input/actions';
 import type { SaveTime } from '../save/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
 import { browserSettingsEnv, MAX_KEPT, SettingsStore } from '../platform/settings';
@@ -183,6 +182,7 @@ import {
   SaveManager,
   SecureCodec,
   type SaveReason,
+  type SavePlain,
 } from '../save';
 import { showRecover, showUnsupported } from '../ui/dom/saveNotices';
 import { showWelcomeBack } from '../ui/dom/welcomeBack';
@@ -193,11 +193,10 @@ import { WELCOME_STRINGS } from '../content/strings/welcome';
 import { indexed, packsFor } from '../content/regionIndex';
 import { showSleepCard } from '../ui/dom/sleepCard';
 import { wake as wakeNow } from '../sim/automation/sleep';
-import { clockView } from '../ui/menu/model';
 import { collectAll } from '../sim/settle/collect';
 import { AUTOMATION as A } from '../content/balance/automation';
 import { validateSave, intact } from '../save/integrity';
-import { exportBytes, exportFileName, planImport } from '../save/exportImport';
+import { exportBytes, exportFileName, planImport, type ImportPlan } from '../save/exportImport';
 import { needsEveryRegion } from '../save/regions';
 import { warmSealMaterial } from '../save/seal/source';
 import {
@@ -207,7 +206,7 @@ import {
   saveReminder,
 } from '../platform/exportReminder';
 import { download, showReminder } from '../ui/dom/backup';
-import type { SavePlain } from '../save';
+import { TEST_BUILD, testParams } from '../shared/build';
 import { findAvatar } from '../shared/summary';
 import { CombatFeedback } from '../render/feedback';
 import type { SkillFx } from '../render/skillFx';
@@ -283,11 +282,7 @@ import {
 } from '../render/dungeonFx';
 import { traceBeams } from '../sim/systems/beams';
 import { BEACON_LIT_FLAG, LANDMARK_BALANCE } from '../content/balance/landmarks';
-import { TIME } from '../content/balance/time';
-import type { Weather } from '../content/balance/time';
-import { WEATHER } from '../content/balance/time';
-import { currentWeather } from '../sim/time';
-import { entityFlooded, nextTurns } from '../sim/tide';
+import { TIME, type Weather, WEATHER } from '../content/balance/time';
 import { isSwimming } from '../sim/swim';
 import { inPieces } from '../sim/bossFires';
 import { handLight } from '../sim/undercroft';
@@ -349,7 +344,6 @@ import { TACTICS_STRINGS } from '../content/strings/tactics';
 import { TRACK_DONE_TILES, readTrack, whereAbouts } from '../ui/menu/mapTags';
 import { TacticsAssist } from '../sim/tactics/assist';
 import { PatrolDriver, takesControl } from '../sim/patrol/drive';
-import { anyInput, takesOver } from '../platform/input/actions';
 import { contextTarget } from '../sim/systems/interact';
 import { TileWorld } from '../sim/world/world';
 import { browserLoader, type ChunkLoader } from '../platform/world/loader';
@@ -423,8 +417,10 @@ const LATE_SHEETS_MS = 8_000;
 const ART_CARD_MS = 400;
 const ART_RETRY_MS = 3_000;
 
-export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
-  const params = new URLSearchParams(location.search);
+export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
+  const params = testParams();
+  // What the browser tests read off the canvas. A player's build writes none of it.
+  const marks: DOMStringMap = TEST_BUILD ? canvas.dataset : {};
   // Installable and offline (M2-05). The note says a new build took over since the last launch.
   captureInstallPrompt();
   const updated = takeUpdateNote(BUILD_ID);
@@ -440,7 +436,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const regionParam = /^[a-z][a-z0-9_]*$/.test(params.get('region') ?? '')
     ? (params.get('region') as string)
     : null;
-  const regionId = regionParam ?? regionHint() ?? 'dawnmeadow';
+  // A land this build does not have (a hand-made save named one) would fail every start from here on.
+  const hint = regionHint();
+  const hinted = hint && (packs.has(hint) || (TEST_BUILD && packs.ready(hint))) ? hint : null;
+  const regionId = regionParam ?? hinted ?? 'dawnmeadow';
   // A crossing reloaded the page into this region: go straight back in under a travel card.
   const crossedInto = takeCrossing();
   const artP = loadBakedManifest<
@@ -514,6 +513,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const contentFor = async (raw: SavePlain): Promise<void> => {
     if (needsEveryRegion(raw)) await everyRegion();
   };
+  /** A backup file, checked before anything is replaced. */
+  const openBackup = (bytes: Uint8Array): Promise<ImportPlan> =>
+    planImport(
+      bytes,
+      undefined,
+      () => clock.trustedNow(),
+      contentFor,
+      (r) => packs.has(r),
+    );
   const saves = savesWanted
     ? new SaveManager({
         codec: new SecureCodec(() => deviceKey as Promise<CryptoKey>, true),
@@ -718,7 +726,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       root,
       updated,
       importer: {
-        planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow(), contentFor),
+        planImport: openBackup,
         hasSave: () => loaded !== null,
         // At the title the import becomes the save to continue from, with no reload: the loaded
         // save and state are replaced here, and the title then steps into the world.
@@ -811,8 +819,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   clock.load(mergeClockMemory(timeMemory, readDeviceClock()));
   // The world clock counts from the save's epoch; a new character starts it now.
   const worldEpoch = timeMemory?.epoch ?? clock.trustedNow();
-  canvas.dataset.timeSynced = String(clock.isSynced());
-  canvas.dataset.closedMs = String(Math.round(clock.elapsedSinceLastSession()));
+  marks.timeSynced = String(clock.isSynced());
+  marks.closedMs = String(Math.round(clock.elapsedSinceLastSession()));
   /** The trusted-time record every save carries. */
   function saveTime(): SaveTime {
     const memory = clock.snapshot();
@@ -827,9 +835,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
   const dressPlayer = (worn: Worn): void => {
     const d = dollWithGear(baseDoll, worn);
     player.draw(d);
-    canvas.dataset.look = [d.top, d.topColor, d.bottom, d.bottomColor, d.mainHand, d.offHand].join(
-      ' ',
-    );
+    marks.look = [d.top, d.topColor, d.bottom, d.bottomColor, d.mainHand, d.offHand].join(' ');
   };
   dressPlayer(startGear);
   for (const n of Object.values(npcTable())) dolls.create(`char.${n.id}`, n.doll);
@@ -1981,7 +1987,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         },
         backup: {
           exportCurrent: () => exportFile(),
-          planImport: (bytes) => planImport(bytes, undefined, () => clock.trustedNow(), contentFor),
+          planImport: openBackup,
           hasSave: () => saves !== null,
           applyImport: async (plan) => {
             if (!saves) throw new Error('saving is off');
@@ -2408,15 +2414,15 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
       if (!saves || retired) return;
       // Promoted Travelers are rebuilt from their lives and never saved: write them back first.
       demoteAll(state);
-      const h = hashState(state);
+      const h = TEST_BUILD ? hashState(state) : '';
       const seq = await saves.commit({
         sim: state,
         look: baseDoll,
         playSeconds: state.tick / 30,
         time: saveTime(),
       });
-      canvas.dataset.savedSeq = String(seq);
-      canvas.dataset.savedHash = h;
+      marks.savedSeq = String(seq);
+      marks.savedHash = h;
     },
     () => undefined,
     () => {
@@ -2510,8 +2516,8 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
     window.addEventListener('error', onCrash);
     window.addEventListener('unhandledrejection', onCrash);
     if (restored) {
-      canvas.dataset.loadedHash = hashState(state);
-      canvas.dataset.loadedSeq = String(loaded?.plain.seq ?? 0);
+      marks.loadedHash = TEST_BUILD ? hashState(state) : '';
+      marks.loadedSeq = String(loaded?.plain.seq ?? 0);
     } else {
       // A save that could not be used: a new game starts, and the damaged one is kept aside.
       if (loadFailed || loaded) notices.toast(UI_STRINGS.save.unreadable);
@@ -4918,7 +4924,7 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
           const tag = shownContext
             ? `${shownContext.x},${shownContext.y},${shownContext.w},${shownContext.h}`
             : '';
-          if (canvas.dataset.context !== tag) canvas.dataset.context = tag;
+          if (marks.context !== tag) marks.context = tag;
           const guardUp = state.entities.comps.fighter[who]?.guard === true;
           const quickInv = state.entities.comps.inventory[who];
           const quickOf: Record<string, string | null> = {
@@ -5016,10 +5022,10 @@ export async function startWorldDemo(canvas: HTMLCanvasElement): Promise<void> {
         if (fade > 0) renderer.drawRect(Layer.Hud, 0, 0, v.width, v.height, '#000000', fade);
         renderer.end();
         // Input, the Menu and the first frame are all live. Tests and tools wait for this.
-        if (hooksIn && canvas.dataset.ready !== 'true') {
+        if (hooksIn && marks.ready !== 'true') {
           // The region this page plays (POW-M8-10), for tests and bug reports.
-          canvas.dataset.region = regionId;
-          canvas.dataset.ready = 'true';
+          marks.region = regionId;
+          marks.ready = 'true';
           // A start that skips the title (`?skip=1`, dev paths) drops the splash here.
           reportBoot('title');
         }

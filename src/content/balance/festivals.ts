@@ -52,8 +52,6 @@ export const FAIR = {
   } as { bunting: number[][]; stalls: number[][]; hay: number[][] },
   /** Hearthford's square, in region tiles: where a song earns tips. */
   square: { x: 180, y: 187, w: 24, h: 13 },
-  /** The stall keeper: the tile you buy from. */
-  stallSpot: { x: 185, y: 194 },
   /** Tokens: 1st, 2nd, 3rd, and for the rest of the field. The fair's cap is every first place. */
   tokens: { place: [5, 3, 2] as readonly number[], enter: 1, perFair: 30 },
   /** The field a score is ranked against: Travelers entered in each contest. */
@@ -225,9 +223,6 @@ export const PERFORM = {
   /** Ticks between song beats at the start, and the window a tap counts in, each side. */
   beatTicks: 15,
   windowTicks: 5,
-  /** A song is played for this many beats at tier 1, plus one per tier. */
-  beatsBase: 8,
-  beatsPerTier: 2,
   /** Rhythm needed for the song's effect (percent), and the least that counts as played. */
   passPct: 50,
   /** Focus a song costs, tenths. */

@@ -100,7 +100,7 @@ Both work offline. Export is how a save moves between devices, so it cannot use 
 
 **Export:** encode, compress, seal, download through an object URL.
 
-**Import:** parse the header strictly, derive the key, decrypt, decompress, validate the schema, migrate if the schema is older, run the integrity validator, then show a confirmation naming the handle, play time, date, and trust state found inside the file. On confirm, the current save is kept as a snapshot and the imported save is re-encrypted under the device key.
+**Import:** parse the header strictly, derive the key, decrypt, decompress, validate the schema, migrate if the schema is older, refuse a file the game could not start on (`src/save/playable.ts`), run the integrity validator, then show a confirmation naming the handle, play time, date, and trust state found inside the file. On confirm, the current save is kept as a snapshot and the imported save is re-encrypted under the device key.
 
 Size cap on import: 4 MB. The design target is under 500 KB compressed at 200 hours.
 

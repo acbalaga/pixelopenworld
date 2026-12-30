@@ -1,3 +1,4 @@
+import { blade, dots as dot } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, toSprite } from './img';
 
@@ -7,14 +8,6 @@ import { Img, outlined, toSprite } from './img';
  */
 const GROUP = 'region-5' as const;
 type Draw = (im: Img, spent: boolean) => void;
-
-const dot = (im: Img, c: number, at: readonly (readonly [number, number])[]): void => {
-  for (const [x, y] of at) im.set(x, y, c);
-};
-const blade = (im: Img, x: number, top: number, foot: number, c: number, lean = 0): void => {
-  for (let y = foot; y >= top; y--)
-    im.set(x + Math.round(((foot - y) / Math.max(1, foot - top)) * lean), y, c);
-};
 
 const ART: readonly (readonly [string, Draw])[] = [
   [

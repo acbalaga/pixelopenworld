@@ -2,7 +2,7 @@
  * The kinds of spawner Saltreach's dungeon rooms place (POW-M8-06 part B1): `spawner.sdg_<name>`
  * holds one creature on its tile in a dry room, and `spawner.sdw_<name>` the same in a room the
  * tide floods, where it spawns only while the water is out. `<name>` is the creature id without
- * its `creature.`. The pack makes the spawners (`regions/saltreach/dungeonSpawners`).
+ * its `creature.`. The pack makes the spawners (`content/creatures/dungeonSpawners`).
  */
 export const SR_DUNGEON_SPAWNS: readonly string[] = [
   'sdg_saltcrab',

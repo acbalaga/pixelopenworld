@@ -198,11 +198,3 @@ export const SEASON_PALETTE: Readonly<Record<Season, Readonly<Record<number, num
   autumn: { 9: 21, 10: 22, 11: 23 },
   winter: { 9: 17, 10: 18, 11: 19 },
 };
-
-/** Crop calendar hooks (M6): which crops grow in which season. Data only. */
-export const CROP_CALENDAR: Readonly<Record<Season, readonly string[]>> = {
-  spring: ['crop.turnip', 'crop.pea'],
-  summer: ['crop.corn', 'crop.tomato'],
-  autumn: ['crop.pumpkin', 'crop.beet'],
-  winter: ['crop.winter_kale'],
-};

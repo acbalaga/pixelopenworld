@@ -1,3 +1,4 @@
+import { openStore } from '../platform/idb';
 import {
   emptySlots,
   SLOTS,
@@ -39,16 +40,6 @@ export class MemoryStorage implements SaveStorage {
 const DB_NAME = 'pow-save';
 const STORE = 'slots';
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'slot' });
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('indexedDB open failed'));
-    req.onblocked = () => reject(new Error('indexedDB open blocked'));
-  });
-}
-
 /**
  * IndexedDB. Every write is ONE readwrite transaction covering all slots, so a tab killed
  * mid-save leaves the old records and never a half-written latest.
@@ -57,7 +48,7 @@ export class IdbStorage implements SaveStorage {
   private db: Promise<IDBDatabase> | null = null;
 
   private conn(): Promise<IDBDatabase> {
-    this.db ??= open();
+    this.db ??= openStore(DB_NAME, STORE, { keyPath: 'slot' });
     return this.db;
   }
 

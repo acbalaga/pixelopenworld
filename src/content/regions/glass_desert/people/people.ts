@@ -1,4 +1,4 @@
-import type { DayPhase } from '../../../balance/time';
+import { dayWorkerOf, stays } from '../../../people/kit';
 import { FOUL, type PersonDef, type ScheduleSlot } from '../../../people';
 import { PLACES } from './places';
 
@@ -9,24 +9,8 @@ import { PLACES } from './places';
  * opens at dusk. Senna, Leda, Haddon and Farrow may become partners (design/13's rule), so no request,
  * quest line or delivery names them.
  */
-const ALL: readonly DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
 
-/** Works at `work` through dawn and day, goes home at dusk and stays there. Indoors in foul weather. */
-function dayWorker(
-  work: string,
-  home: string,
-  o: { foul?: string; dusk?: string } = {},
-): ScheduleSlot[] {
-  return [
-    ...(o.foul ? [{ phases: ['dawn', 'day'] as const, weather: FOUL, place: o.foul }] : []),
-    { phases: ['dawn', 'day'], place: work },
-    ...(o.dusk && !PLACES[o.dusk]?.indoors
-      ? [{ phases: ['dusk'] as const, weather: FOUL, place: home }]
-      : []),
-    { phases: ['dusk'], place: o.dusk ?? home },
-    { phases: ['night'], place: home },
-  ];
-}
+const dayWorker = dayWorkerOf(PLACES);
 
 /** Sleeps through dawn and day, and works from dusk on. */
 const nightWorker = (work: string, home: string): ScheduleSlot[] => [
@@ -36,9 +20,6 @@ const nightWorker = (work: string, home: string): ScheduleSlot[] => [
     : [{ phases: ['dusk', 'night'] as const, weather: FOUL, place: home }]),
   { phases: ['dusk', 'night'], place: work },
 ];
-
-/** Keeps to one roof at every hour. */
-const stays = (place: string): ScheduleSlot[] => [{ phases: ALL, place }];
 
 const mi = (id: string): string => `mirage.${id}`;
 

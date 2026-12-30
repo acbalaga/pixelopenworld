@@ -353,7 +353,7 @@ describe('a station ride', () => {
   it('waits at ground that is not loaded, and goes on when it is', () => {
     const g = game(node('yards_south').stand!);
     let shut = true;
-    const missing = { chunk: (cx: number, cy: number) => (shut && cy < 6 ? undefined : {}) };
+    const missing = { chunk: (_cx: number, cy: number) => (shut && cy < 6 ? undefined : {}) };
     run(g, 1, [{ type: 'rail', to: 'yards_north' }]);
     g.s.stream = { source: missing, live: new Set(), adopted: true, pending: false } as never;
     const only = (n: number): void => {

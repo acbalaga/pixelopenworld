@@ -1,16 +1,7 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
-/**
- * Where Sunken Mire's people spend their hours (POW-M9-03 part B, regions/05-sunken-mire sections 4
- * and 9). Stiltwater's places are named for the parts of its stamp; the smaller places have the few
- * their people need. Every workshop and home is a roof for foul weather. Data only.
- */
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
-});
 const st = (id: string, indoors: boolean): PlaceDef =>
   at(`stiltwater.${id}`, 'stiltwater', indoors);
 

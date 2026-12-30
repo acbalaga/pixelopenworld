@@ -35,10 +35,6 @@ export class Camera {
     this.started = false;
   }
 
-  setWorld(w: number, h: number): void {
-    this.setBounds(0, 0, w, h);
-  }
-
   /** Limits the view to a rectangle in world px, for example the room the avatar is in. */
   setBounds(x0: number, y0: number, x1: number, y1: number): void {
     this.x0 = x0;

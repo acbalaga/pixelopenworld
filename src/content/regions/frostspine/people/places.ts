@@ -1,16 +1,7 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
-/**
- * Where Frostspine's people spend their hours (POW-M9-05 part B, regions/06-frostspine sections 4 and
- * 9). Highhearth's places are named for the parts of its stamp; the smaller places have the few their
- * people need. Every workshop, cell and tent is a roof for foul weather. Data only.
- */
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
-});
 const hhp = (id: string, indoors: boolean): PlaceDef =>
   at(`highhearth.${id}`, 'highhearth', indoors);
 

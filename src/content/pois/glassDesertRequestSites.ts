@@ -1,3 +1,4 @@
+import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 
 /**
@@ -153,12 +154,6 @@ export const GD_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   { kind: GD_CITY_STONES[4], x: 194, y: 238 },
   { kind: GD_CITY_STONES[5], x: 226, y: 248 },
 ];
-
-const site = (kind: string, sprite?: string, size = 8): FixtureDef => ({
-  kind,
-  type: 'site',
-  ...(sprite ? { sprite, size } : {}),
-});
 
 export const GD_REQUEST_FIXTURES: readonly FixtureDef[] = [
   // The lamps, the garden beds and the city's gate are drawn by the ground they stand on.

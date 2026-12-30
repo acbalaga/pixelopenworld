@@ -182,15 +182,6 @@ export const vent = (
   v: NonNullable<FixtureDef['vent']>,
 ): FixtureDef => ({ kind: k(name), type: 'vent', sprite: `prop.dg_vent${look}`, vent: v });
 
-/** A door and the key it takes. */
-export const locked = (name: string, key: string): FixtureDef => ({
-  kind: k(name),
-  type: 'door',
-  sprite: 'prop.door_locked',
-  size: 16,
-  key,
-});
-
 /** Rungs up a face or over a gap: Athletics and Stamina carry the climber two tiles on. */
 export const rung = (name: string): FixtureDef => ({
   kind: k(name),

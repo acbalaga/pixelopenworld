@@ -43,9 +43,9 @@ for (const f of files) {
 }
 console.log(`Shell JS total: ${shell} B gzip, budget ${shellLimit} B`);
 
-// The start path: the shell, the chunk main.ts imports for the default scene (world-*), the chunk
+// The start path: the shell, the chunk main.ts imports (world-*), the chunk
 // worker the world streams through, the start region's pack, and whatever those import
-// statically. The two demo scenes (scene-*, ui-*) load only for `?scene=` and are not on it.
+// statically.
 const assets = join(dist, 'assets');
 const all = readdirSync(assets).filter((n) => n.endsWith('.js'));
 const packs = all.filter((n) => /^region-[a-z0-9_]+-/.test(n)).sort();

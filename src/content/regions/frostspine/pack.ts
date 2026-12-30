@@ -5,7 +5,8 @@ import { byId, emptyPack, type RegionPack } from '../../registry';
 import { FROST_BOSS_CREATURES, FROST_BOSS_SPAWNERS, FROST_BOSSES } from './bosses';
 import { FROST_CREATURES } from './creatures';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
-import { fsDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { FS_DUNGEON_SPAWNS } from '../../world/dungeons/frostspineSpawns';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
@@ -51,7 +52,7 @@ export const PACK: RegionPack = {
   spawners: {
     ...zoneSpawners('roster.fs_', FROST_CREATURES, ['creature.pine_marten']),
     ...FROST_ROAMER_SPAWNERS,
-    ...fsDungeonSpawners(FROST_CREATURES),
+    ...dungeonSpawners(FS_DUNGEON_SPAWNS, FROST_CREATURES),
     ...FROST_BOSS_SPAWNERS,
   },
   requests: fsRequestDefs(),

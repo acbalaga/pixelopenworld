@@ -42,8 +42,6 @@ export const DUELS = {
   rivalAt: 5,
   /** Within the last 7 real days, a Rival shows up at the dungeon the player entered most. */
   rivalWindowDays: 7,
-  /** Chance a Rival shows up on a dungeon entry. High, so one appears within a few visits. */
-  rivalShowChance: 0.6,
   /** Chance a Rival lends a hand when the player is downed in a dungeon they are in. */
   rivalHelpChance: 0.4,
 } as const;

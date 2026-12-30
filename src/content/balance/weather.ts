@@ -40,11 +40,4 @@ export const WEATHER_BALANCE = {
     heat: -15,
     blizzard: -100,
   } as Partial<Record<Weather, number>>,
-  /** Crop growth by weather and by season, percent (M6 reads it). Data only. */
-  cropGrowthPct: {
-    weather: { rain: 120, storm: 90, heat: 80, snow: 50, sandstorm: 40, blizzard: 20 } as Partial<
-      Record<Weather, number>
-    >,
-    season: { spring: 110, summer: 100, autumn: 90, winter: 40 } as Record<string, number>,
-  },
 } as const;

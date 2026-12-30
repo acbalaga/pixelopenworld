@@ -1,7 +1,7 @@
 /**
  * The kinds of spawner the Glass Desert's dungeon rooms place (POW-M9-07 part A): `spawner.gdd_<name>`
  * holds one creature on its tile, `<name>` being the creature's id without its `creature.`. The pack makes
- * the spawners (`regions/glass_desert/dungeonSpawners`).
+ * the spawners (`content/creatures/dungeonSpawners`).
  */
 export const GD_DUNGEON_SPAWNS: readonly string[] = [
   'gdd_glass_sentry',

@@ -1,18 +1,15 @@
+import { zonesOf, hash } from '../kit';
 import { WAYSTONES } from '../../waystones';
 import { WOOD_ROAD, crossingsIn } from '../../crossings';
 import {
-  BARKHOLLOW_STONE,
   CAUSEWAY_BEACON,
   EAVES_STONE,
   FOG_RING_STONE,
-  GLIMMER_STONE,
   HOLLOW_OAK_TRUNK,
-  LODGE_STONE,
   MOSSGATE_PARTS,
   MOSSGATE_SIZE,
-  MOSSGATE_STONE,
 } from '../../stamps/whisperwood';
-import type { District, Placement, RegionSpec, SpawnZone } from '../types';
+import type { District, Placement, RegionSpec } from '../types';
 import { WAYS_WEST } from '../../dungeons/west';
 import { WHISPERWOOD_BUILT } from '../../dungeons/registry';
 import { WW_DUNGEON_MOUTHS } from '../../dungeons/whisperwood';
@@ -79,13 +76,6 @@ export const GREYMAW_WALK: readonly (readonly [number, number])[] = (() => {
   for (let cx = 25; cx <= 27; cx++) cells.push([cx, 6]); // across the old wood
   return cells;
 })();
-
-/** A small stable hash, for the ragged edges between chunks and the sinkholes. */
-function hash(a: number, b: number, c: number, d: number): number {
-  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647) + d) >>> 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
-  return (h ^ (h >>> 16)) >>> 0;
-}
 
 /**
  * Expands the chunk sketch to the 48 x 48 mask the baker wants (4 x 4 cells a chunk). A cell on a
@@ -458,16 +448,6 @@ const placements: Placement[] = [
 
 const { biomes, elevation } = masks();
 
-/** The six Waystones, from the stamps that stand them (waystones.ts holds the same tiles). */
-export const WHISPERWOOD_STONES = {
-  mossgate: { x: M.x + MOSSGATE_STONE.x, y: M.y + MOSSGATE_STONE.y },
-  barkhollow: { x: AT.barkhollow.x + BARKHOLLOW_STONE.x, y: AT.barkhollow.y + BARKHOLLOW_STONE.y },
-  glimmerpool: { x: AT.glimmerpool.x + GLIMMER_STONE.x, y: AT.glimmerpool.y + GLIMMER_STONE.y },
-  wardens_lodge: { x: AT.lodge.x + LODGE_STONE.x, y: AT.lodge.y + LODGE_STONE.y },
-  eaves: { x: AT.eaves.x + EAVES_STONE.x, y: AT.eaves.y + EAVES_STONE.y },
-  fog_ring: { x: AT.fogRing.x + FOG_RING_STONE.x, y: AT.fogRing.y + FOG_RING_STONE.y },
-} as const;
-
 /**
  * The six landmarks (regions/02 section 3), each at the tile its sprite stands on: the middle of
  * the trunk for the trees, the Waystone in the Fog Ring, the middle of the lake for the shine, the
@@ -494,31 +474,6 @@ export const WHISPERWOOD_LANDMARKS = [
 
 /** Land chunks with no discoverable yet: none, since POW-M8-03C3 placed the POIs and node clusters. */
 export const WHISPERWOOD_PENDING_DISCOVERABLES: readonly string[] = [];
-
-/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
 
 export const WHISPERWOOD: RegionSpec = {
   id: 'whisperwood',
@@ -548,7 +503,7 @@ export const WHISPERWOOD: RegionSpec = {
   },
   rivers: [{ id: 'hushbrook', width: 3, points: HUSHBROOK }],
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   landmarks: WHISPERWOOD_LANDMARKS,
   wakePoints: [],

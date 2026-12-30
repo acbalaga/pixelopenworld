@@ -136,6 +136,3 @@ export const GUILDS: readonly GuildDef[] = [
     voices: ['excitable', 'terse', 'veteran'],
   },
 ];
-
-/** Guild by id, or undefined for 0 (none) and anything unknown. */
-export const guildById = (id: number): GuildDef | undefined => GUILDS.find((g) => g.id === id);

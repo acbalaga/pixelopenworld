@@ -49,8 +49,6 @@ export const MEMORY = {
   nearPx: 260,
   /** Distance in px within which a Traveler counts as having shared a chunk with the player. */
   contactPx: 420,
-  /** A Traveler brings an earlier memory up in a line at most once per session, and not before this. */
-  referenceAfterMin: 5,
   /** Entries the profile card lists. */
   cardEntries: 5,
 } as const;

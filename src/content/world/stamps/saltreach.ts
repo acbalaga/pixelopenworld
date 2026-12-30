@@ -144,8 +144,6 @@ export const LAMPWICK_SIZE = { w: 24, h: 24 } as const;
 export const LAMPWICK_STONE = { x: 12, y: 18 } as const;
 /** The Tidewell's hatch, closed until POW-M8-06, in stamp tiles. */
 export const LAMPWICK_HATCH = { x: 6, y: 17 } as const;
-/** Where the causeway meets the isle, in stamp tiles. */
-export const LAMPWICK_LANDING = { x: 0, y: 14 } as const;
 
 /**
  * Lampwick Isle (regions/03 section 4): sand, the lighthouse (a banded shaft, the lantern room on

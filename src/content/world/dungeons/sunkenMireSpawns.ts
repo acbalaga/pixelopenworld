@@ -2,7 +2,7 @@
  * The kinds of spawner Sunken Mire's dungeon rooms place (POW-M9-03 part A): `spawner.smd_<name>`
  * holds one creature on its tile, `<name>` being the creature's id without its `creature.`. The
  * Quiet Rows' and mini-dungeon 11's Sentries each walk a round of their own (`SM_ROUND_SPAWNS`).
- * The pack makes the spawners (`regions/sunken_mire/dungeonSpawners`).
+ * The pack makes the spawners (`content/creatures/dungeonSpawners`).
  */
 export const SM_DUNGEON_SPAWNS: readonly string[] = [
   'smd_vat_slime',

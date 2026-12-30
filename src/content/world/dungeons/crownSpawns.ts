@@ -1,7 +1,7 @@
 /**
  * The kinds of spawner the Crown's dungeon rooms place (POW-M9-08 part B): `spawner.crd_<name>` holds one
  * creature on its tile, `<name>` being the creature's id without its `creature.`. The pack makes the
- * spawners (`regions/crown/dungeonSpawners`).
+ * spawners (`content/creatures/dungeonSpawners`).
  */
 export const CR_DUNGEON_SPAWNS: readonly string[] = [
   'crd_loose_stone',

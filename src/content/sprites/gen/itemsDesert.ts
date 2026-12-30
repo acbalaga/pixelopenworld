@@ -1,3 +1,4 @@
+import { dots as at } from './draw';
 import type { SpriteDef } from '../types';
 import type { Img } from './img';
 import {
@@ -14,11 +15,6 @@ import {
   WATER,
   WOOD,
 } from './iconKit';
-
-/** Bag icons of what the Glass Desert grows and what swims in its wells and under its salt (POW-M9-06). */
-const at = (im: Img, c: number, pts: readonly (readonly [number, number])[]): void => {
-  for (const [x, y] of pts) im.set(x, y, c);
-};
 
 /** A plate on a chain, with what it is about cut in the middle. Each of the four is its own stuff. */
 const ruleSign = (im: Img, stuff: readonly number[]): void => {

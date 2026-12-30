@@ -1,10 +1,10 @@
+import { fill } from '../../shared/text';
 import { findFriend, findNpc, peopleTable } from '../../content/registry';
 /**
  * What the Hearts page shows (POW-M6-09): everyone the player has met, their hearts, the next
  * thing the hearts unlock (named, not hidden), whether their help can be claimed, and the partner.
  * Pure: it reads the state and nothing else.
  */
-import { FRIENDSHIP as F } from '../../content/balance/people';
 import { HEART_STRINGS as H } from '../../content/strings/hearts';
 import { heartsOf, helpReady } from '../../sim/friendship';
 import type { SimState } from '../../sim/state';
@@ -25,9 +25,6 @@ export interface HeartsView {
   partner: string | null;
   basket: number;
 }
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 export function heartsView(state: SimState): HeartsView {
   const f = state.friends;
@@ -50,5 +47,3 @@ export function heartsView(state: SimState): HeartsView {
   const partner = f.partner ? (findNpc(f.partner)?.name ?? f.partner) : null;
   return { rows, partner, basket: f.basket.reduce((n, b) => n + b.qty, 0) };
 }
-
-export const heartsMax = F.heartAt.length;

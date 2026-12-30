@@ -1,3 +1,4 @@
+import { spot } from '../../../people/kit';
 import type { PlaceSpot } from '../../../people/placeTypes';
 
 /**
@@ -16,14 +17,6 @@ export const ORIGIN = {
   lastPosts: { x: 34, y: 326 },
 } as const;
 
-type O = { x: number; y: number };
-type Slots = readonly (readonly [number, number])[];
-
-/** A place from a rectangle and slots in a stamp's own tiles. */
-const spot = (o: O, r: readonly [number, number, number, number], s: Slots): PlaceSpot => ({
-  rect: { x: o.x + r[0], y: o.y + r[1], w: r[2], h: r[3] },
-  slots: s.map(([x, y]) => [o.x + x, o.y + y] as const),
-});
 const ST = ORIGIN.stiltwater;
 const LL = ORIGIN.lowlight;
 const PC = ORIGIN.peatcut;

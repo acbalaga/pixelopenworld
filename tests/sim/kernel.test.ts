@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoState, deserializeState, hashState, serializeState } from '../../src/sim/state';
-import { step } from '../../src/sim/step';
+import { step } from '../support/drift';
 import { chance, createStreams, int, next, pick, weighted } from '../../src/sim/kernel/rng';
 import {
   count,

@@ -170,11 +170,6 @@ export const CROP_BY_SEED: Readonly<Record<string, CropDef>> = Object.fromEntrie
   CROP_LIST.map((c) => [c.seed, c]),
 );
 
-/** The crop an item is the harvest of. */
-export const CROP_BY_RESULT: Readonly<Record<string, CropDef>> = Object.fromEntries(
-  CROP_LIST.map((c) => [c.result, c]),
-);
-
 /** Display names of the crops, for strings and art. */
 export const CROP_NAMES: Readonly<Record<string, { crop: string; seed: string }>> = {
   'crop.turnip': { crop: 'Turnip', seed: 'Turnip Seeds' },

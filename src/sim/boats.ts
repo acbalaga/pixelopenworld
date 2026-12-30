@@ -7,7 +7,7 @@ import {
 } from '../content/balance/boats';
 import { DOCKS, DOCK_BY_ID, DRY_DOCK, SEA_CROSSING, type Dock } from '../content/boats';
 import { Terrain } from '../content/world/tileset';
-import { boatPassable, hazardStops, isAboard, moorBoats, placeOnTile } from './boatMoor';
+import { boatPassable, hazardStops, isAboard, placeOnTile } from './boatMoor';
 import { newBoat, type OwnedBoat } from './boatState';
 import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -321,23 +321,4 @@ export function boatSheetMode(state: SimState, who: EntityId): BoatSheetMode | n
     if (boat && (boat.at === dock.id || boat.home === dock.id)) return 'dock';
   }
   return null;
-}
-
-/** Sends every boat home: a Waystone, sleep, logging out. */
-export const moor = moorBoats;
-
-/** Where the player's boat floats while it lies at a dock: for drawing the berth. */
-export function berthedAt(
-  state: SimState,
-): { tier: BoatTierId; x: number; y: number; dock: string }[] {
-  const out: { tier: BoatTierId; x: number; y: number; dock: string }[] = [];
-  if (state.region === undefined) return out;
-  for (const t of BOAT_TIERS) {
-    const boat = boatOf(state, t);
-    const dock = boat?.at ? DOCK_BY_ID[boat.at] : undefined;
-    if (!boat || !dock || dock.region !== currentRegion(state)) continue;
-    const b = berthTile(state, dock);
-    if (b) out.push({ tier: t, x: b.x, y: b.y, dock: dock.id });
-  }
-  return out;
 }

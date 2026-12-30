@@ -1,7 +1,8 @@
+import { itemName as nameOf } from '../../content/items/name';
+import { fill } from '../../shared/text';
 import { PLAYER_SHOP as P } from '../../content/balance/shop';
 import { UI_BALANCE } from '../../content/balance/ui';
 import { ITEMS } from '../../content/items';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { STALL_STRINGS as S } from '../../content/strings/stall';
 import type { Quality } from '../../content/items/types';
 import type { Command } from '../../sim/kernel/commands';
@@ -23,13 +24,6 @@ import { wantedItems } from '../../sim/requestLog';
 import { keepId, sellPick } from '../menu/shopModel';
 import { detailSheet, el, priceForm, put, stepper, swapSheet } from './parts';
 import { qualityTag, warnings, type TradePrefs } from './shopPanel';
-
-const nameOf = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 /**
  * The line the sheet shows in place of the stocking controls when a venue cannot take stock, or
@@ -66,10 +60,6 @@ export class StallSheet {
       onOpenChange: (open: boolean) => void;
     },
   ) {}
-
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
 
   open(stall: number): void {
     this.close();

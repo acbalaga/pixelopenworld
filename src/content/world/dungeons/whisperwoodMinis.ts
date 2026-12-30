@@ -26,7 +26,6 @@ import {
 } from './parts';
 import { FOG_RING_KEY_FLAG } from './flags';
 
-export const WW_MINI_CELL = 16;
 export const WW_MINI_ORIGIN = { x: 7 * 32, y: 14 * 32 } as const;
 
 /**

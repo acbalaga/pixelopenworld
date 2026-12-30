@@ -1,41 +1,13 @@
-import type { DayPhase } from '../../../balance/time';
-import { FOUL, type PersonDef, type ScheduleSlot } from '../../../people';
+import { dayWorkerOf, outAt, stays } from '../../../people/kit';
+import { type PersonDef } from '../../../people';
 import { PLACES } from './places';
 
 /**
  * The people of Saltreach (POW-M8-06 part C1, regions/03-saltreach section 9): their schedules and
  * what they like. Part of Saltreach's pack. Everyone goes under a roof in foul weather, or is already under one.
  */
-const ALL: readonly DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
 
-/** Works at `work` through dawn and day, goes home at dusk and stays there. Indoors in foul weather. */
-function dayWorker(
-  work: string,
-  home: string,
-  o: { foul?: string; dusk?: string } = {},
-): ScheduleSlot[] {
-  return [
-    ...(o.foul ? [{ phases: ['dawn', 'day'] as const, weather: FOUL, place: o.foul }] : []),
-    { phases: ['dawn', 'day'], place: work },
-    ...(o.dusk && !PLACES[o.dusk]?.indoors
-      ? [{ phases: ['dusk'] as const, weather: FOUL, place: home }]
-      : []),
-    { phases: ['dusk'], place: o.dusk ?? home },
-    { phases: ['night'], place: home },
-  ];
-}
-
-/** Keeps to one roof at every hour. */
-const stays = (place: string): ScheduleSlot[] => [{ phases: ALL, place }];
-
-/** Out of doors at the hours given, home otherwise, and home whenever the weather turns. */
-function outAt(home: string, out: readonly [readonly DayPhase[], string][]): ScheduleSlot[] {
-  return [
-    { phases: ALL, weather: FOUL, place: home },
-    ...out.map(([phases, place]) => ({ phases, place })),
-    { phases: ALL, place: home },
-  ];
-}
+const dayWorker = dayWorkerOf(PLACES);
 
 const list: PersonDef[] = [
   {

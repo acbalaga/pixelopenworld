@@ -68,15 +68,6 @@ export function getComp<C extends object, K extends keyof C>(
   return store.comps[key][id] ?? undefined;
 }
 
-/** Removes one component. */
-export function removeComp<C extends object>(
-  store: EntityStore<C>,
-  id: EntityId,
-  key: keyof C,
-): void {
-  store.comps[key][id] = null;
-}
-
 /** Ids of live entities having every listed component, ascending. */
 export function query<C extends object>(store: EntityStore<C>, ...keys: (keyof C)[]): EntityId[] {
   const out: EntityId[] = [];

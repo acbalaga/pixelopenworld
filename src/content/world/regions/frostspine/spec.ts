@@ -1,3 +1,4 @@
+import { zonesOf, at, stamp } from '../kit';
 import { FROST_BURROW, RIMEBACK_PASTURE } from '../../../regions/frostspine/roamers';
 import { crossingsIn, MULE_ROAD, SALT_ROAD } from '../../crossings';
 import { FS_MOUTHS } from '../../dungeons/frostspineMinis';
@@ -40,7 +41,7 @@ import { FS_SINGULAR_SITES } from '../../../pois/frostspineSingularSites';
 import { FS_TRIAL_SITES } from '../../../pois/frostspineTrialSites';
 import { FROSTSPINE_POIS } from '../../../regions/frostspine/pois/pois';
 import { FS_REGION_SECRETS } from '../../../regions/frostspine/pois/secrets';
-import type { District, Placement, RegionSpec, SpawnZone, TilePoint } from '../types';
+import type { District, Placement, RegionSpec, TilePoint } from '../types';
 import { FROSTSPINE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
 
@@ -216,11 +217,6 @@ export const HUTS: readonly TilePoint[] = [
   { x: 60, y: 50 },
 ];
 
-const at = (o: { x: number; y: number }, p: { x: number; y: number }): TilePoint => ({
-  x: o.x + p.x,
-  y: o.y + p.y,
-});
-
 /** Where the ways in come out (section 5). Not wake points (D19). */
 export const FROSTSPINE_ARRIVALS = {
   highgate_yard: { x: 175, y: 379 },
@@ -351,13 +347,6 @@ function braziers(): Placement[] {
   }
   return out;
 }
-
-const stamp = (id: string, o: { x: number; y: number }): Placement => ({
-  kind: id,
-  stamp: id,
-  x: o.x,
-  y: o.y,
-});
 
 /** The dungeons' fragment markers: a quiet corner of a far room in each. */
 const DUNGEON_FRAGMENTS: readonly Placement[] = [
@@ -519,31 +508,6 @@ export const HIGHHEARTH_GATES = {
 /** Land chunks with no discoverable yet. POW-M9-05's thirty places only shrink it. */
 export const FROSTSPINE_PENDING_DISCOVERABLES: readonly string[] = [];
 
-/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
-
 export const FROSTSPINE: RegionSpec = {
   id: 'frostspine',
   seed: 20260604,
@@ -576,7 +540,7 @@ export const FROSTSPINE: RegionSpec = {
   },
   rivers: [{ id: 'meltwater', width: 4, points: [...MELTWATER] }],
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   landmarks: [
     {

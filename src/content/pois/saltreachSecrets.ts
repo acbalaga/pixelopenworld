@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 
 /**
@@ -17,15 +18,6 @@ export const SR_DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   // The Wyrmstair keepers' room, by the goat path.
   { id: 'wyrmstair_keepers_room' },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 const vigil = (
   kind: string,

@@ -1,3 +1,4 @@
+import { put, el } from './parts/dom';
 import { findDialogue, findFriend, findNpc, findPerson, findShop } from '../../content/registry';
 import { COMPARTMENTS } from '../../content/furniture/storage';
 import { slotsOf, storageCaps } from '../../sim/storage';
@@ -43,23 +44,6 @@ export interface TalkDeps {
   onOpenChange: (open: boolean) => void;
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-/** Adds children in order. (`Element.append` is typed for the Worker's HTMLRewriter here.) */
-function put<T extends HTMLElement>(parent: T, ...kids: (HTMLElement | null)[]): T {
-  for (const k of kids) if (k) parent.appendChild(k);
-  return parent;
-}
-
 const nameOf = itemName;
 
 /**
@@ -74,7 +58,6 @@ export class TalkSheet {
   private log: HTMLElement | null = null;
   private actions: HTMLElement | null = null;
   private shop: ShopPanel | null = null;
-  private ready = false;
   private giftOpen = false;
   private lessonsOpen = false;
   private recipesOpen = false;
@@ -490,7 +473,6 @@ export class TalkSheet {
     if (!findShop(shopId)) return;
     const s = this.mount('pow-shop pow-trade', S.shop.title);
     this.shop = new ShopPanel(s, { ...this.deps, close: () => this.close() }, shopId);
-    this.ready = true;
   }
 
   /** The Rest panel on a bedroll: sleep, wear and take off Paths, choose the title shown. */
@@ -521,7 +503,6 @@ export class TalkSheet {
     sleep.addEventListener('click', () => this.deps.send({ type: 'sleep' }));
     if (this.restCamp) {
       put(s, head, el('p', 'pow-hint', S.rest.campNote), msg, sleep);
-      this.ready = true;
       return;
     }
     // Sleep for a chosen time (POW-M7-14): no time skip, the workers keep at it.
@@ -600,7 +581,6 @@ export class TalkSheet {
       }
       s.appendChild(ul);
     }
-    this.ready = true;
   }
 
   /** The end of a craft, or of the last of many: the panel comes back with what was made. */
@@ -717,11 +697,5 @@ export class TalkSheet {
     put(cols, column(S.storage.bag, inv?.slots ?? [], 'in'), chest);
     put(s, head, cols);
     (s.querySelector('.pow-shop-list button') as HTMLElement | null)?.focus();
-  }
-
-  /** Re-draws the shop, so coin and the bag stay current. Cheap enough to call when the sheet is open. */
-  refresh(): void {
-    if (this.storageOpen) this.renderStorage();
-    this.shop?.refresh();
   }
 }

@@ -1,16 +1,7 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
-/**
- * Where the Glass Desert's people spend their hours (POW-M9-07 part B, regions/07-glass-desert). Mirage's
- * places are named for the parts of its stamp; the smaller places have the few their people need. A
- * wagon, a tent and a room in the cliff are each a roof. Data only.
- */
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
-});
 const mirage = (id: string, indoors: boolean): PlaceDef => at(`mirage.${id}`, 'mirage', indoors);
 
 export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(

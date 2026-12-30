@@ -163,8 +163,3 @@ export class Hud {
     r.drawRect(Layer.Hud, x + 1, y + 1, 3, 1, sun, a);
   }
 }
-
-/** Opacity applied to the HUD buttons: the player's setting, nothing else. */
-export function buttonOpacity(settings: Readonly<Settings>): number {
-  return settings.hudOpacity;
-}

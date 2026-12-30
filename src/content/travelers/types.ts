@@ -82,18 +82,6 @@ export const ACTIVITIES = [
 ] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 
-/** The eight regions by id (design/02). Until a region is baked its Travelers play in Dawnmeadow (D25). */
-export const REGION_NAMES = [
-  'Dawnmeadow',
-  'Whisperwood',
-  'Saltreach',
-  'Ironvale',
-  'Sunken Mire',
-  'Frostspine',
-  'Glass Desert',
-  'The Crown',
-] as const;
-
 /** The doll look fields a hand-tuned Traveler pins. The rest of the look comes from the generator. */
 export interface LookPin {
   hair: string;

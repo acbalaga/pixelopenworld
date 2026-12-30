@@ -157,11 +157,6 @@ export function settlePen(state: SimState, who: EntityId, k: number, now = state
   p.day = Math.max(p.day, last);
 }
 
-/** Settles every pen. */
-export function settlePens(state: SimState, who: EntityId): void {
-  state.husbandry.pens.forEach((_, k) => settlePen(state, who, k));
-}
-
 const fail = (state: SimState, who: EntityId, pen: number, why: string): false => {
   emit(state.events, { type: 'penRefused', who, pen, why });
   return false;
@@ -414,19 +409,6 @@ export function penAtTile(state: SimState, tx: number, ty: number): number {
     if (tx >= x0 - 1 && tx <= x0 + PEN_W && ty >= y0 - 1 && ty <= y0 + PEN_H) return def.pen;
   }
   return -1;
-}
-
-/** Goods waiting in pen `k` as of now, without changing the pen (for the sheet and the marks). */
-export function readyNow(state: SimState, who: EntityId, k: number): number {
-  const p = state.husbandry.pens[k];
-  if (!p) return 0;
-  const copy = structuredClone(state.husbandry.pens);
-  const saved = state.husbandry.pens;
-  state.husbandry.pens = copy;
-  settlePen(state, who, k);
-  const n = readyCount(copy[k]!);
-  state.husbandry.pens = saved;
-  return n;
 }
 
 /** The context button on a pen ahead, when nothing else is in front. True if it did something. */

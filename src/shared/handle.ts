@@ -1,6 +1,6 @@
 /**
- * Handle rules. A handle is the name other players see, so the same check runs on the client at
- * setup and on the Worker when it matters (M5). Pure.
+ * Handle rules, checked at character setup. Pure. The game has one player and no accounts, so
+ * nothing on the server reads a handle.
  */
 
 export const HANDLE_MIN = 3;

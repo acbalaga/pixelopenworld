@@ -20,7 +20,6 @@ import { detailSheet, el, put, type SheetAction } from './parts';
  */
 export class PenSheet {
   private wrap: HTMLElement | null = null;
-  private pen = -1;
   private card: string | null = null;
 
   constructor(
@@ -31,10 +30,6 @@ export class PenSheet {
       onOpenChange: (open: boolean) => void;
     },
   ) {}
-
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
 
   /** The words on an animal's card: name, kind, hearts, mood. */
   static cardText(p: Pen, slot: number): string {
@@ -50,7 +45,6 @@ export class PenSheet {
   /** Opens the sheet; with `card`, shows that animal's card at the top (after petting it). */
   open(pen: number, card: number | null = null): void {
     this.closeQuiet();
-    this.pen = pen;
     const { state, who } = this.opts.read();
     // The sheet reads a settled copy, so it shows the pen as of now without changing the save.
     const saved = state.husbandry.pens;
@@ -200,11 +194,6 @@ export class PenSheet {
     put(form, input, ok);
     li.appendChild(form);
     input.focus();
-  }
-
-  /** Redraws the open sheet, for a pen that changed while it was open. */
-  refresh(): void {
-    if (this.wrap && this.pen >= 0) this.open(this.pen);
   }
 
   private closeQuiet(): void {

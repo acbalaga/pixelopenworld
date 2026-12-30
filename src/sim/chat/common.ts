@@ -185,3 +185,9 @@ export function playerFighting(state: SimState): boolean {
   }
   return false;
 }
+
+/** An item in a sentence, for a line that must say something. */
+export const itemWord = (id: string): string => {
+  const def = ITEMS[id];
+  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? 'something';
+};

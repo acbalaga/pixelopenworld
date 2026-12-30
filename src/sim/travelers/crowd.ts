@@ -3,11 +3,9 @@ import { atRest } from '../oddities';
 import { findCreature, hasPack } from '../../content/registry';
 import { indexed, indexedRegion } from '../../content/regionIndex';
 import { crowdPlaces, placeIfLoaded, placeRegion, regionOn, campKept } from './regions';
-import { LOST_CAMPS, TRAVEL_REGION_MINUTES } from '../../content/balance/travelers';
-import { FAIR, WINTER } from '../../content/balance/festivals';
-import { COAST_HOOKS } from '../../content/balance/quay';
-import { fairOnAt, summerOnAt, winterOnAt } from '../fairDay';
 import {
+  LOST_CAMPS,
+  TRAVEL_REGION_MINUTES,
   CAMP,
   ABSTRACT_TICKS,
   ACTIVITY_MINUTES,
@@ -31,6 +29,9 @@ import {
   YARD,
   type Choice,
 } from '../../content/balance/travelers';
+import { FAIR, WINTER } from '../../content/balance/festivals';
+import { COAST_HOOKS } from '../../content/balance/quay';
+import { fairOnAt, summerOnAt, winterOnAt } from '../fairDay';
 import { ITEMS } from '../../content/items';
 import { WORKERS } from '../../content/balance/automation';
 import { NODES, RECIPES, TIER34_NODES } from '../../content/items/recipes';
@@ -290,7 +291,7 @@ function pickMinutes(state: SimState, c: Choice): number {
   return int(state.rng.travelers, lo, hi);
 }
 
-const gatherDoing = (state: SimState, node: string, minutes: number, region: string): Doing => {
+const gatherDoing = (node: string, minutes: number, region: string): Doing => {
   const skill = nodeSkill(node);
   const gather = region === 'dawnmeadow' ? GATHER_PLACES : crowdPlaces(region).gather;
   const place = placeIdx(gather[`skill.${NODES[node]!.tag}`] ?? 'millbrook.fields');
@@ -367,7 +368,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
       const cost = buyPrice(missing.item) * need;
       const canBuy = life.coin >= cost && ITEMS[missing.item] !== undefined;
       if (sources.length > 0 && (!canBuy || !chance(r, OUTCOME.buyInstead)))
-        return gatherDoing(state, pick(r, sources), pickMinutes(state, 'gather'), region);
+        return gatherDoing(pick(r, sources), pickMinutes(state, 'gather'), region);
       if (canBuy)
         return {
           kind: 'trade',
@@ -388,8 +389,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
     const mine = t.focus.map((f) => skillIdx(f)).filter((i) => skills.has(i));
     const skill = mine.length > 0 ? pick(r, mine) : pick(r, [...skills]);
     const nodes = pool.filter((id) => nodeSkill(id) === skill && NODES[id]!.tier <= tier);
-    if (nodes.length > 0)
-      return gatherDoing(state, pick(r, nodes), pickMinutes(state, 'gather'), region);
+    if (nodes.length > 0) return gatherDoing(pick(r, nodes), pickMinutes(state, 'gather'), region);
     choice = 'social';
   }
   if (choice === 'fight') {
@@ -627,13 +627,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
 
 // ---- Outcomes ----
 
-function nudge(
-  state: SimState,
-  crowd: Crowd,
-  clock: ClockInput,
-  t: TravelerIdentity,
-  skill: number,
-): void {
+function nudge(state: SimState, clock: ClockInput, t: TravelerIdentity, skill: number): void {
   if (skill < 0) return;
   const k = t.focus.findIndex((f) => skillIdx(f) === skill);
   if (k < 0) return;
@@ -692,7 +686,7 @@ function work(
     case 'gather': {
       if (phase % OUTCOME.gatherEvery !== 0) break;
       addStock(stock, weightedYield(state, d.thing), int(r, 1, OUTCOME.gatherQty));
-      nudge(state, crowd, clock, t, d.skill);
+      nudge(state, clock, t, d.skill);
       break;
     }
     case 'fight': {
@@ -725,7 +719,7 @@ function work(
             chance: dr.chance,
           });
       }
-      nudge(state, crowd, clock, t, d.skill);
+      nudge(state, clock, t, d.skill);
       // A promoted Traveler can really fall in a fight, so the roll does not apply to it. The die is
       // still cast, so the stream is the same whether or not the Traveler is on screen.
       const fell = chance(r, OUTCOME.deathChance * c.tier);
@@ -760,7 +754,7 @@ function work(
         qty: rc.qty,
         recipe: rc.id,
       });
-      nudge(state, crowd, clock, t, d.skill);
+      nudge(state, clock, t, d.skill);
       break;
     }
     case 'trade': {

@@ -1,9 +1,8 @@
+import { itemWord as itemName } from './common';
 import { GUILD } from '../../content/balance/guilds';
 import { CHIPS, GUILD_CHIPS, GUILD_WHISPERS, type Reply } from '../../content/chat/social';
 import { GUILD_LINES, type GuildTrigger } from '../../content/chat/templates/guild';
-import { ITEMS } from '../../content/items';
 import { SKILLS } from '../../content/skills';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { FLAG } from '../../content/travelers/types';
 import { findAvatar } from '../../shared/summary';
 import { guildDef, joinGuild, meetsRule } from '../guild';
@@ -128,11 +127,6 @@ export function guildChip(c: Ctx, slot: number, chip: string): boolean {
   if (chip !== 'guild.yes' || me === null) return false;
   return joinGuild(c.state, me, g);
 }
-
-const itemName = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? 'something';
-};
 
 /** Lines of the player's guild for a trigger. */
 const linesFor = (guild: number, trigger: GuildTrigger) =>

@@ -1,5 +1,5 @@
+import { dots as at } from './draw';
 import type { SpriteDef } from '../types';
-import type { Img } from './img';
 import {
   CREAM,
   FIRE,
@@ -17,9 +17,6 @@ import {
 
 /** Bag icons of what Sunken Mire grows and what swims in it (POW-M9-02). Dishes draw themselves. */
 const DEEP = [32, 33, 34, 35] as const;
-const at = (im: Img, c: number, pts: readonly (readonly [number, number])[]): void => {
-  for (const [x, y] of pts) im.set(x, y, c);
-};
 
 export const MIRE_ICONS: readonly SpriteDef[] = [
   icon('cattail_root', (im) => {

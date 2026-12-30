@@ -1,3 +1,4 @@
+import { itemName } from '../../content/items/name';
 import { MAIL } from '../../content/balance/mail';
 import { SOCIAL_PLACES } from '../../content/balance/travelers';
 import { letterIds } from '../../content/chat/letters/ids';
@@ -6,7 +7,6 @@ import { PLACE_NAMES } from '../../content/chat/names';
 import { VOICES } from '../../content/chat/voices';
 import { ITEMS } from '../../content/items';
 import { LATE } from '../../content/strings/late';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { FLAG } from '../../content/travelers/types';
 import { findAvatar } from '../../shared/summary';
 import type { SimEvent } from '../kernel/events';
@@ -24,11 +24,6 @@ import { applyVoice } from './voice';
  * short note from the other side. The save holds only the template id, so the text is rendered
  * here, in the sender's voice, the same way each time for the same letter.
  */
-
-const itemName = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
 
 const PLAYER_FALLBACK = 'friend';
 

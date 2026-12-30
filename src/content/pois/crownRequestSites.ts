@@ -1,3 +1,4 @@
+import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 
 /**
@@ -109,12 +110,6 @@ export const CR_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   // Eleven Home: the bag of letters that never went down the hill.
   ...all(CR_SITES.sack, [[152, 440]]),
 ];
-
-const site = (kind: string, sprite?: string, size = 8): FixtureDef => ({
-  kind,
-  type: 'site',
-  ...(sprite ? { sprite, size } : {}),
-});
 
 /** Where a piece of the camp will stand, drawn on the ground until it does. */
 const outline = (kind: string, request: string): FixtureDef => ({

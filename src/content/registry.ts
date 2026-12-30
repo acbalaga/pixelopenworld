@@ -265,7 +265,6 @@ export function onPackRegistered(listener: (pack: RegionPack) => void): void {
 
 /** Counts registrations and resets, so a table made from region content knows when to make itself again. */
 let generation = 0;
-export const registryGeneration = (): number => generation;
 
 /**
  * A value made from registered content, made on first read and again whenever a pack has been
@@ -321,7 +320,6 @@ export const findCreature = (id: string): CreatureDef | undefined => creatures.f
 /** Every registered creature, by id, in index order. */
 export const creatureTable = (): Table<CreatureDef> => loaded(creatures.all);
 
-export const bossDef = (id: string): BossDef => bosses.get(id);
 export const findBoss = (id: string): BossDef | undefined => bosses.find(id);
 export const bossTable = (): Table<BossDef> => loaded(bosses.all);
 
@@ -331,51 +329,42 @@ export const roamerTable = (): Table<RoamerDef> => loaded(roamers.all);
 export const findFeed = (creature: string): FeedDef | undefined => feeds.find(creature);
 export const feedTable = (): Table<FeedDef> => loaded(feeds.all);
 
-export const spawnerDef = (kind: string): SpawnerDef => spawners.get(kind);
 export const findSpawner = (kind: string): SpawnerDef | undefined => spawners.find(kind);
 export const spawnerTable = (): Table<SpawnerDef> => loaded(spawners.all);
 
 // ---- Requests and Threads ----
 
-export const requestDef = (id: string): RequestDef => requests.get(id);
 export const findRequest = (id: string): RequestDef | undefined => requests.find(id);
 export const requestTable = (): Table<RequestDef> => loaded(requests.all);
 export const threadList = (): readonly ThreadDef[] => loaded(lists.threads);
 
 // ---- People and places ----
 
-export const personDef = (npc: string): PersonDef => people.get(npc);
 export const findPerson = (npc: string): PersonDef | undefined => people.find(npc);
 export const peopleTable = (): Table<PersonDef> => loaded(people.all);
 export const friendList = (): readonly FriendDef[] => loaded(lists.friends);
 export const findFriend = (npc: string): FriendDef | undefined => friends.find(npc);
-export const friendTable = (): Table<FriendDef> => loaded(friends.all);
 export const findPartnerGift = (npc: string): { item: string; qty: number } | undefined =>
   partnerGifts.find(npc);
 export const partnerGiftTable = (): Table<{ item: string; qty: number }> =>
   loaded(partnerGifts.all);
 
-export const placeDef = (id: string): PlaceDef => places.get(id);
 export const findPlace = (id: string): PlaceDef | undefined => places.find(id);
 export const placeTable = (): Table<PlaceDef> => loaded(places.all);
 export const findPlaceSpot = (id: string): PlaceSpot | undefined => placeSpots.find(id);
 
 // ---- POIs ----
 
-export const findPoi = (id: string): PoiDef | undefined => pois.find(id);
 export const poiTable = (): Table<PoiDef> => loaded(pois.all);
 /** The secrets of the registered regions, in their order. */
 export const secretList = (): readonly SecretDef[] => loaded(lists.secrets);
 
 // ---- Dialogue ----
 
-export const npcDef = (id: string): NpcDef => npcs.get(id);
 export const findNpc = (id: string): NpcDef | undefined => npcs.find(id);
 export const npcTable = (): Table<NpcDef> => loaded(npcs.all);
-export const shopDef = (id: string): ShopDef => shops.get(id);
 export const findShop = (id: string): ShopDef | undefined => shops.find(id);
 export const shopTable = (): Table<ShopDef> => loaded(shops.all);
-export const dialogueDef = (id: string): Dialogue => dialogues.get(id);
 export const findDialogue = (id: string): Dialogue | undefined => dialogues.find(id);
 export const dialogueTable = (): Table<Dialogue> => loaded(dialogues.all);
 
@@ -384,7 +373,6 @@ export const dialogueTable = (): Table<Dialogue> => loaded(dialogues.all);
 /** The rumors of the registered regions, in their order. */
 export const rumorList = (): readonly Rumor[] => loaded(lists.rumors);
 export const findMapRumor = (id: string): RumorDef | undefined => mapRumors.find(id);
-export const mapRumorTable = (): Table<RumorDef> => loaded(mapRumors.all);
 
 // ---- Rooms ----
 

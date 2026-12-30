@@ -7,7 +7,8 @@ import { CR_MINIS } from '../../world/dungeons/crownMinis';
 import { CROWN_BOSS_CREATURES, CROWN_BOSS_SPAWNERS, CROWN_BOSSES } from './bosses';
 import { CROWN_CREATURES } from './creatures';
 import { DIALOGUES, NPCS, STRINGS } from './dialogue';
-import { crDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { CR_DUNGEON_SPAWNS } from '../../world/dungeons/crownSpawns';
 import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
@@ -54,7 +55,7 @@ export const PACK: RegionPack = {
       'creature.gilt_pheasant',
     ]),
     ...CROWN_ROAMER_SPAWNERS,
-    ...crDungeonSpawners(CROWN_CREATURES),
+    ...dungeonSpawners(CR_DUNGEON_SPAWNS, CROWN_CREATURES),
     ...CROWN_BOSS_SPAWNERS,
   },
   requests: crRequestDefs(),

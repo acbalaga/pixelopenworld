@@ -1,3 +1,4 @@
+import { drop } from '../../creatures/make';
 import type { CreatureDef, DropDef } from '../../creatures/types';
 
 /**
@@ -8,12 +9,6 @@ import type { CreatureDef, DropDef } from '../../creatures/types';
  * has met in Dawnmeadow, now with tier 2 bite. Rootling and Hush Bat live only in dungeons.
  */
 
-const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
 const coin = (chance: number, min: number, max = min): DropDef =>
   drop('item.coin', chance, min, max);
 

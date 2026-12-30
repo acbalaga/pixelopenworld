@@ -3,7 +3,8 @@ import { byId, emptyPack, type RegionPack } from '../../registry';
 import { UNDERCROFT_BUILT } from '../../world/dungeons/undercroft';
 import { UNDERCROFT_BOSS_CREATURES, UNDERCROFT_BOSS_SPAWNERS, UNDERCROFT_BOSSES } from './bosses';
 import { UNDERCROFT_CREATURES } from './creatures';
-import { ucDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { UC_DUNGEON_SPAWNS } from '../../world/dungeons/undercroftSpawns';
 import { PLACE_SPOTS, PLACES } from './people/places';
 
 /**
@@ -24,6 +25,11 @@ export const PACK: RegionPack = {
       'creature.rootlet': { items: ['item.moonwort', 'item.dew_vial'] },
     },
   },
-  spawners: { ...ucDungeonSpawners(UNDERCROFT_CREATURES), ...UNDERCROFT_BOSS_SPAWNERS },
+  spawners: {
+    ...dungeonSpawners(UC_DUNGEON_SPAWNS, UNDERCROFT_CREATURES, (k) =>
+      k === 'ucd_cellar_rat' ? { cap: 3, radius: 18 } : {},
+    ),
+    ...UNDERCROFT_BOSS_SPAWNERS,
+  },
   places: { defs: PLACES, spots: PLACE_SPOTS },
 };
