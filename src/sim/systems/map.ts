@@ -1,4 +1,5 @@
 import { modAdd, pathMods } from '../mods';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
 import { findMapRumor } from '../../content/registry';
 import { currentRegion } from '../region';
 /**
@@ -92,6 +93,23 @@ function senseRooms(
   }
 }
 
+/**
+ * The chunks of the Unwritten that were walked lately. No map is kept of it (POW-M11-06), so this forgets
+ * them when the game is closed, and then the oldest: Cartography is paid for ground, not for a list of it.
+ */
+const walked = new WeakMap<object, Set<string>>();
+const WALKED_MOST = 4096;
+
+/** Whether this chunk is new, as far as anybody remembers. */
+function walkedNew(state: SimState, chunk: string): boolean {
+  let had = walked.get(state.map);
+  if (!had) walked.set(state.map, (had = new Set()));
+  if (had.has(chunk)) return false;
+  had.add(chunk);
+  if (had.size > WALKED_MOST) for (const old of had) if (had.delete(old)) break;
+  return true;
+}
+
 /** Uncovers the map around every avatar. */
 export function mapSystem(state: SimState): void {
   for (const who of query(state.entities, 'avatar', 'pos')) {
@@ -99,6 +117,12 @@ export function mapSystem(state: SimState): void {
     const f = getComp(state.entities, who, 'fighter');
     if (!pos || f?.state === 'dead') continue;
     const region = currentRegion(state);
+    if (region === UNWRITTEN) {
+      const chunk = `${Math.floor(pos.x / SUBPX / TILE / CHUNK_TILES)},${Math.floor(pos.y / SUBPX / TILE / CHUNK_TILES)}`;
+      if (walkedNew(state, chunk))
+        emit(state.events, { type: 'revealed', who, blocks: MAP_BALANCE.farBlocks });
+      continue;
+    }
     const bx = blockOf(Math.floor(pos.x / SUBPX / TILE));
     const by = blockOf(Math.floor((pos.y / SUBPX - 1) / TILE));
     const tx = Math.floor(pos.x / SUBPX / TILE);
@@ -164,6 +188,8 @@ export function addNote(state: SimState, x: number, y: number, raw: string): num
   const text = cleanNoteText(raw);
   const m = state.map;
   if (text === null || m.notes.length >= MAP_BALANCE.notes.max) return null;
+  // There is no map to write on out there (POW-M11-06).
+  if (state.region === UNWRITTEN) return null;
   const id = m.nextNote++;
   const region = currentRegion(state);
   m.notes.push(region === 'dawnmeadow' ? { id, x, y, text } : { id, x, y, text, region });

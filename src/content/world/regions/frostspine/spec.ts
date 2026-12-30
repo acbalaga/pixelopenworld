@@ -1,6 +1,7 @@
 import { zonesOf, at, stamp } from '../kit';
 import { FROST_BURROW, RIMEBACK_PASTURE } from '../../../regions/frostspine/roamers';
 import { crossingsIn, MULE_ROAD, SALT_ROAD } from '../../crossings';
+import { wayOut } from '../../unwritten/ways';
 import { FS_MOUTHS } from '../../dungeons/frostspineMinis';
 import { FROSTSPINE_BUILT } from '../../dungeons/registry';
 import { SLED_RUNS } from '../../sledRuns';
@@ -217,6 +218,9 @@ export const HUTS: readonly TilePoint[] = [
   { x: 60, y: 50 },
 ];
 
+/** The way on into the Unwritten, north over the White (POW-M11-04). */
+const WHITE_OUT = wayOut('the_white', 44);
+
 /** Where the ways in come out (section 5). Not wake points (D19). */
 export const FROSTSPINE_ARRIVALS = {
   highgate_yard: { x: 175, y: 379 },
@@ -224,6 +228,7 @@ export const FROSTSPINE_ARRIVALS = {
   deep_rail_mouth: { x: 79, y: 359 },
   salt_road: SALT_ROAD.frostspine.land,
   mule_road: MULE_ROAD.frostspine.land,
+  far_the_white: WHITE_OUT.land,
 } as const;
 
 const T = AT.highhearth;
@@ -263,6 +268,9 @@ const nodes = {
   mr_1: { x: 40, y: MULE_ROAD.frostspine.y },
   mr_2: { x: 96, y: 280 },
   pg_e: { x: AT.pilgrims.x + 30, y: 177 },
+  // Over the White and out into the Unwritten (POW-M11-04).
+  wo_1: WHITE_OUT.in,
+  wo_n: WHITE_OUT.out,
   // North, round the walls, to the Guides' Wall and the foot of the sled runs.
   n1: { x: 148, y: 158 },
   n2: { x: 153, y: 150 },
@@ -536,6 +544,7 @@ export const FROSTSPINE: RegionSpec = {
       ...PATHS.map(([a, b]) => ({ a, b, width: 2, surface: 'dirt' as const })),
       { a: 'sr_4', b: 'sr_5', width: 5, surface: 'dirt' },
       { a: 'mr_1', b: 'mr_w', width: 5, surface: 'dirt' },
+      { a: 'wo_1', b: 'wo_n', width: 5, surface: 'cobble' },
     ],
   },
   rivers: [{ id: 'meltwater', width: 4, points: [...MELTWATER] }],

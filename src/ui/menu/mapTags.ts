@@ -3,6 +3,8 @@ import { fill } from '../../content/strings/skills';
 import { TIDE_STRINGS } from '../../content/strings/tide';
 import { NOTE_TAGS, TOWNS, type TagGlyph } from '../../content/world/mapTags';
 import { HUB_STONES, WAYSTONES, stoneKey } from '../../content/world/waystones';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
+import { stoneIn, stoneName } from '../../sim/waystoneAt';
 import { landEnd } from './mapGround';
 import type { MapView, StoneView } from './mapModel';
 
@@ -69,11 +71,17 @@ export function whereAbouts(
   attuned: readonly string[],
 ): string {
   const all = WAYSTONES[region] ?? [];
-  const met = all.filter((w) => attuned.includes(stoneKey(region, w.id)));
+  const met =
+    region === UNWRITTEN
+      ? attuned.flatMap((k) => {
+          const [r, id] = k.split(':') as [string, string];
+          return (r === region && stoneIn(region, id)) || [];
+        })
+      : all.filter((w) => attuned.includes(stoneKey(region, w.id)));
   const from = (met.length > 0 ? met : all.filter((w) => w.id === HUB_STONES[region])).sort(
     (a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y),
   )[0];
-  const name = S.waystones[from?.id as keyof typeof S.waystones];
+  const name = from && stoneName(region, from.id);
   if (!from || !name || at.y >= landEnd(region)) return '';
   const away = awayTo(from, at);
   return (away.far ?? 0) < 3

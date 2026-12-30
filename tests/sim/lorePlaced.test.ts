@@ -3,7 +3,7 @@ import { FRAGMENTS } from '../../src/content/lore/fragments';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { CHUNK_TILES } from '../../src/sim/world/chunk';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
-import { DOOR_REGIONS, ground } from '../support/doorWalk';
+import { MAPPED_REGIONS, ground } from '../support/doorWalk';
 import { walk, type Tile } from '../support/onFoot';
 
 /** Rooms that a walk cannot enter, and how a player does. */
@@ -31,7 +31,7 @@ describe('old writing in the world (POW-M10-04)', () => {
     expect(all.sort()).toEqual(FRAGMENTS.map((f) => f.id).sort());
   });
 
-  it.each(DOOR_REGIONS)('%s: every one can be come to', (region) => {
+  it.each(MAPPED_REGIONS)('%s: every one can be come to', (region) => {
     const near = walk(region, true);
     const here = placed(region);
     expect(here.length).toBeGreaterThan(0);

@@ -84,6 +84,8 @@ export const CELL_COLOR: Readonly<Record<number, { fill: number; ink: number; al
   [Cell.Crop]: { fill: 11, ink: 10 },
 };
 
+/** The map of the Unwritten, where nothing draws itself (POW-M11-06). */
+export const MAP_DARK = 0;
 /** Parchment behind the map and under fog (palette index), and the mark for ground seen but not yet drawn. */
 export const MAP_PAPER = 7;
 export const MAP_UNDRAWN = 2;

@@ -1,6 +1,8 @@
 import type { RegionSpec, RoadSurface, TilePoint } from '../../src/content/world/regions/types';
 import { MIRE_WATER, Terrain, tilesetId } from '../../src/content/world/tileset';
 import { BakeError } from '../../src/sim/world/bakeError';
+import { onWayOut } from '../../src/content/world/unwritten/ways';
+import { CHUNK_TILES } from '../../src/sim/world/chunk';
 import { Grid, Protect } from './grid';
 
 const SURFACE: Record<RoadSurface, number> = {
@@ -94,6 +96,8 @@ export function carveRoads(spec: RegionSpec, g: Grid): { bridgeTiles: number } {
   let bridgeTiles = 0;
   for (const [id, n] of Object.entries(spec.roads.nodes))
     checkPoint(g, src, `roads node ${id}`, n, 'node');
+  // A road out into the Unwritten ends at the land's last row: what is under that is another map.
+  const floor = (spec.surfaceRows ?? spec.chunks.h) * CHUNK_TILES;
   for (const e of spec.roads.edges) {
     const a = spec.roads.nodes[e.a];
     const b = spec.roads.nodes[e.b];
@@ -101,7 +105,7 @@ export function carveRoads(spec: RegionSpec, g: Grid): { bridgeTiles: number } {
     if (!b) throw new BakeError(src, 'roads', `edge ${e.a} to ${e.b}: no node '${e.b}'`);
     for (const t of lineTiles(a, b)) {
       for (const c of brush(t.x, t.y, e.width)) {
-        if (!g.inside(c.x, c.y)) continue;
+        if (!g.inside(c.x, c.y) || (c.y >= floor && onWayOut(spec.id, t.x, t.y))) continue;
         const i = g.at(c.x, c.y);
         if (g.has(i, Protect.Stamp)) continue;
         if (g.has(i, Protect.River)) {

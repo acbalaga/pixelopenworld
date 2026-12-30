@@ -11,7 +11,7 @@ import { moveBoxSolid, type Box, type CollisionGrid } from './collision';
 import { Solid } from '../world/chunk';
 import { Terrain } from '../../content/world/tileset';
 import { guardWalkPct } from '../combat/guard';
-import { applyMods, hasStatus, modPct, passiveMods, pathMods, statusMods } from '../mods';
+import { applyMods, hasStatus, modPct, passiveMods, pathMods, statusMods, wornMods } from '../mods';
 import { isSwimming, swimSpeedPct } from '../swim';
 import { isRiding } from '../railRide';
 import { inWater, wadePct } from '../mireWater';
@@ -261,7 +261,8 @@ export function movementSystem(state: SimState): void {
       a.sprinting = true;
       pools.sta = Math.max(
         0,
-        pools.sta - applyMods(M.sprintDrain, 'sprintPct', pathMods(state, id)),
+        pools.sta -
+          applyMods(M.sprintDrain, 'sprintPct', [...pathMods(state, id), ...wornMods(state, id)]),
       );
       pools.lastSpend = state.tick;
       if (pools.sta === 0) {

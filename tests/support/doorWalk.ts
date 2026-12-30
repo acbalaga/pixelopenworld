@@ -22,7 +22,10 @@ import { give } from '../../src/sim/items';
 import { liftSystem } from '../../src/sim/systems/lift';
 import { fixtureOfKind, setCage } from '../../src/sim/systems/liftCage';
 import { movementSystem } from '../../src/sim/systems/movement';
-import { Solid, decodeChunk } from '../../src/sim/world/chunk';
+import { UNWRITTEN } from '../../src/content/world/unwritten/region';
+import { FAR_WAYS, farLanding } from '../../src/content/world/unwritten/ways';
+import { farChunk } from '../../src/sim/world/far';
+import { Solid, decodeChunk, type Chunk } from '../../src/sim/world/chunk';
 import { newStream, streamSystem } from '../../src/sim/world/stream';
 import { TileWorld } from '../../src/sim/world/world';
 import { bakeRegion } from '../../tools/bake-world/bake';
@@ -49,16 +52,29 @@ const grounds = new Map<string, Ground>();
 /** The regions a player can be in: the ones a crossing leads out of. */
 export const DOOR_REGIONS = [...new Set([...CROSSINGS.map((c) => c.region), 'undercroft'])];
 
+/** Those with a map of their own. The Unwritten is made as it is walked: `farTrails` and `farStone` walk it. */
+export const MAPPED_REGIONS = DOOR_REGIONS.filter((r) => r !== UNWRITTEN);
+
+/** A region's chunks: those of its map, or the ground round the four landings of the Unwritten. */
+export function* chunksOf(region: string): Generator<Chunk> {
+  if (region === UNWRITTEN) {
+    for (const l of FAR_WAYS.map(farLanding))
+      for (let j = -3; j <= 3; j++)
+        for (let i = -3; i <= 3; i++)
+          yield farChunk(Math.floor(l.x / 32) + i, Math.floor(l.y / 32) + j);
+    return;
+  }
+  for (const [name, v] of bakeRegion(REGION_SPECS[region]!, STAMPS))
+    if (/\/chunk-\d+-\d+\.bin$/.test(name)) yield decodeChunk(v as Uint8Array);
+}
+
 /** A region's ground, and every way on that stands on it, read from the baked map. */
 export function ground(region: string): Ground {
   const had = grounds.get(region);
   if (had) return had;
   const grid = new TileWorld();
   const ways: Way[] = [];
-  for (const [name, v] of bakeRegion(REGION_SPECS[region]!, STAMPS)) {
-    const m = /\/chunk-(\d+)-(\d+)\.bin$/.exec(name);
-    if (!m) continue;
-    const c = decodeChunk(v as Uint8Array);
+  for (const c of chunksOf(region)) {
     grid.set(c);
     for (const o of c.objects) {
       const def = FIXTURES[o.kind];
@@ -74,8 +90,8 @@ export function ground(region: string): Ground {
       ways.push({
         kind: o.kind,
         region,
-        x: Number(m[1]) * 32 + o.x,
-        y: Number(m[2]) * 32 + o.y,
+        x: c.cx * 32 + o.x,
+        y: c.cy * 32 + o.y,
         type,
       });
     }

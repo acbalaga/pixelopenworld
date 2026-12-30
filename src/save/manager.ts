@@ -69,6 +69,8 @@ export class SaveManager {
   private saveId: string | null = null;
   private seq = 0;
   private lastHash = '';
+  /** How big the last snapshot written was, bytes. 0 before the first (POW-M11-07). */
+  lastBytes = 0;
   private startedAt: number | null = null;
   private trust: Trust = intact();
 
@@ -148,6 +150,7 @@ export class SaveManager {
     await storage.replaceAll(next);
     this.deps.audit?.(plain);
     this.seq = seq;
+    this.lastBytes = bytes.length;
     this.lastHash = await sha256Hex(bytes);
     return seq;
   }

@@ -613,6 +613,7 @@ const unwritten: TileDef[] = [
     'red_pillar_0',
     'red_pillar_1',
   ].map((n) => solidTile(`tile.${n}`)),
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((v) => solidTile(`tile.lean_${v}`)),
 ];
 
 /**

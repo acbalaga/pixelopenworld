@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FAR } from '../../src/content/balance/unwritten';
 import { FAR_LAND_IDS } from '../../src/content/world/unwritten/lands';
-import { FAR_WAYS, FAR_WAYS_OPEN, farLanding } from '../../src/content/world/unwritten/ways';
+import { FAR_WAYS, farLanding } from '../../src/content/world/unwritten/ways';
 import { CROSSINGS, farRoads } from '../../src/content/world/crossings';
 import { CHUNK_TILES as T, type Chunk } from '../../src/sim/world/chunk';
 import { farChunk } from '../../src/sim/world/far';
@@ -185,11 +185,6 @@ describe('the land of the Unwritten (POW-M11-02)', () => {
     expect(farDistance(F.x + 3, F.y + 3)).toBe(0);
   });
 
-  it('stays shut: nothing in the lands of the Continent leads there yet', () => {
-    expect(FAR_WAYS_OPEN).toBe(false);
-    expect(JSON.stringify(CROSSINGS)).not.toContain('unwritten');
-  });
-
   it('has its four roads ready, each there and back, onto ground to stand on', () => {
     const roads = farRoads();
     // Five tiles wide, both ways.
@@ -201,6 +196,11 @@ describe('the land of the Unwritten (POW-M11-02)', () => {
       expect(new TileWorld([c]).solidAt(r.to.x, r.to.y), r.kind).toBe(0);
       const back = roads.find((x) => x.region === 'unwritten' && x.to.region === r.region);
       expect(back).toBeDefined();
+      expect(CROSSINGS).toContainEqual(r);
+      // And the ways back stand in the made land.
+      const { kind, x, y } = back!;
+      const at = farChunk(Math.floor(x / T), Math.floor(y / T));
+      expect(at.objects).toContainEqual({ kind, x: x - at.cx * T, y: y - at.cy * T });
     }
   });
 });

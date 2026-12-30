@@ -81,6 +81,8 @@ export interface Ledger {
 export type CoinSource =
   | 'loot'
   | 'chest'
+  /** A chest or a pack of the Unwritten (POW-M11-04). There is no end of them, so they are bounded by time. */
+  | 'find'
   | 'request'
   | 'stall'
   | 'sale'
@@ -133,6 +135,8 @@ export type ItemSource =
   | 'cook'
   | 'craft'
   | 'chest'
+  /** A chest or a pack of the Unwritten (POW-M11-04). There is no end of them, so they are bounded by time. */
+  | 'find'
   | 'request'
   | 'dialogue'
   | 'shop'

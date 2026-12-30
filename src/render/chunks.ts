@@ -101,6 +101,8 @@ export class ChunkRenderer {
    * Bad water over low ground after dark, or clean water where a cleanser holds a pool.
    */
   mire: ((tx: number, ty: number) => 'murk' | 'clean' | null) | null = null;
+  /** Whether what stands on a tile was cut down for now (the Long Grass, design/17). */
+  cut: ((tx: number, ty: number) => boolean) | null = null;
   private whitecaps: number[] = [];
   /** Storybook ground (D38): shaded banks, grass over stone, and sun patches. */
   private bank: number[] = [];
@@ -609,7 +611,7 @@ export class ChunkRenderer {
         const ay = ty * TILE_PX + 14;
         const o = chunk.object[i] as number;
         const under = this.world.isFloodedAt(tx, ty);
-        if (o !== 0 && this.show.objects && !under) {
+        if (o !== 0 && this.show.objects && !under && !this.cut?.(tx, ty)) {
           const anim = this.tileAnim[o - 1] as number;
           const handle =
             anim >= 0

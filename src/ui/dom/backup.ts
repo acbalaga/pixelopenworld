@@ -1,4 +1,4 @@
-import { playedText as fmtPlayed } from '../../shared/text';
+import { fill, playedText as fmtPlayed } from '../../shared/text';
 import { put, el } from './parts/dom';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { ImportError, type ImportPlan } from '../../save/exportImport';
@@ -17,6 +17,8 @@ export interface BackupDeps {
   applyImport: (plan: ImportPlan) => Promise<void>;
   /** Whether this device holds a save an import would replace. */
   hasSave: () => boolean;
+  /** How big the save is, bytes. 0 or absent when nothing has been written yet. */
+  saveBytes?: () => number;
   /** Called after an import has been applied. */
   onImported: () => void;
   /** Called after an export has been written, for the reminder. */
@@ -167,7 +169,10 @@ export function createBackupSection(root: HTMLElement, deps: BackupDeps): HTMLEl
   const imp = el('button', 'pow-button', S.import);
   imp.type = 'button';
   imp.addEventListener('click', () => startImport(root, deps, status));
-  put(wrap, exp, el('p', 'pow-hint', S.exportNote), imp, el('p', 'pow-hint', S.importNote), msg);
+  put(wrap, exp, el('p', 'pow-hint', S.exportNote), imp, el('p', 'pow-hint', S.importNote));
+  const kb = Math.ceil((deps.saveBytes?.() ?? 0) / 1024);
+  if (kb > 0) wrap.appendChild(el('p', 'pow-hint', fill(S.size, { n: kb })));
+  wrap.appendChild(msg);
   return wrap;
 }
 

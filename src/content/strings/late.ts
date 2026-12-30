@@ -1,5 +1,6 @@
 import type { Tallies } from '../completion/types';
 import type { Look, RoomWords } from './looks';
+import type { FarTexts } from '../world/unwritten/trails';
 import type { SingularText } from './singulars';
 
 /**
@@ -25,6 +26,8 @@ export const LATE: {
   letters: Readonly<Record<string, string>>;
   /** What every land has, for the Chronicle's tally (POW-M10-10). */
   tallies: Tallies | null;
+  /** The Unwritten's handmade places and its trails (POW-M11-04). Read only by `ui/menu/farModel.ts`. */
+  far: FarTexts | null;
 } = {
   signs: {},
   singulars: {},
@@ -36,4 +39,5 @@ export const LATE: {
   rooms: null,
   letters: {},
   tallies: null,
+  far: null,
 };

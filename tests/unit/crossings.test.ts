@@ -15,6 +15,7 @@ import { WAYS_WEST } from '../../src/content/world/dungeons/west';
 import { NUMBER_NINE_BUILT } from '../../src/content/world/dungeons/ironvale';
 import { DEEP_RAIL_LANDING } from '../../src/content/world/dungeons/numberNine';
 import { CHUNK_TILES, Solid, decodeChunk } from '../../src/sim/world/chunk';
+import { farChunk } from '../../src/sim/world/far';
 import { bakeRegion } from '../../tools/bake-world/bake';
 
 /** The ways between regions (POW-M8-10 part A): each stands on open ground, lands on open ground, and has a way back. */
@@ -32,6 +33,10 @@ const REGIONS = [
 ] as const;
 const baked = new Map<string, Map<string, Uint8Array>>();
 const collision = (region: string, x: number, y: number): number => {
+  if (region === 'unwritten') {
+    const c = farChunk(Math.floor(x / CHUNK_TILES), Math.floor(y / CHUNK_TILES));
+    return c.collision[(y - c.cy * CHUNK_TILES) * CHUNK_TILES + (x - c.cx * CHUNK_TILES)]!;
+  }
   if (!baked.has(region))
     baked.set(region, bakeRegion(REGION_SPECS[region]!, STAMPS) as Map<string, Uint8Array>);
   const f = baked
@@ -97,7 +102,7 @@ const ALL = [
 ];
 
 describe('crossings between regions (POW-M8-10A)', () => {
-  it('are the ways of the M8 table, the wood road, the three each to Sunken Mire and Frostspine and those of the Glass Desert and the Crown and the stairs to the Undercroft, each with its way back, minus the boat', () => {
+  it('are the ways of the M8 table, the wood road, the three each to Sunken Mire and Frostspine and those of the Glass Desert and the Crown, the four out into the Unwritten and the stairs to the Undercroft, each with its way back, minus the boat', () => {
     const between = new Set(ALL.map((c) => [c.region, c.to.region].sort().join('-')));
     expect([...between].sort()).toEqual([
       'crown-frostspine',
@@ -110,16 +115,19 @@ describe('crossings between regions (POW-M8-10A)', () => {
       'frostspine-glass_desert',
       'frostspine-ironvale',
       'frostspine-undercroft',
+      'frostspine-unwritten',
       'glass_desert-sunken_mire',
       'glass_desert-undercroft',
+      'glass_desert-unwritten',
       'ironvale-saltreach',
       'ironvale-undercroft',
       'saltreach-undercroft',
       'sunken_mire-undercroft',
+      'sunken_mire-unwritten',
       'sunken_mire-whisperwood',
       'undercroft-whisperwood',
     ]);
-    expect(ALL).toHaveLength(107);
+    expect(ALL).toHaveLength(147);
     for (const c of ALL) {
       expect(FIXTURES[c.kind]?.type, c.kind).toBe('portal');
       expect(FIXTURES[c.kind]?.cross, c.kind).toEqual(c.to);
@@ -153,6 +161,9 @@ describe('crossings between regions (POW-M8-10A)', () => {
 
   it('stand in the regions that place them, on open ground', () => {
     for (const c of ALL) {
+      expect.soft(open(c.region, c.x, c.y), `${c.kind} stands at ${c.x}, ${c.y}`).toBe(true);
+      // Its ends are put down as its ground is made (`farLand`).
+      if (c.region === 'unwritten') continue;
       const spec = REGION_SPECS[c.region]!;
       expect(
         spec.placements.some((p) => 'kind' in p && p.kind === c.kind && p.x === c.x && p.y === c.y),
@@ -166,7 +177,6 @@ describe('crossings between regions (POW-M8-10A)', () => {
           'fixture.cross_uc_dawnmeadow_dawnmeadow',
         ].includes(c.kind) && c.region !== 'undercroft',
       );
-      expect.soft(open(c.region, c.x, c.y), `${c.kind} stands at ${c.x}, ${c.y}`).toBe(true);
     }
   });
 

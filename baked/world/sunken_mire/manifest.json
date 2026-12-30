@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "sunken_mire",
-  "hash": "713ba3e7ac50a97d",
+  "hash": "4556e3bd584d8a84",
   "seed": 20260512,
   "chunks": {
     "w": 12,
@@ -495,13 +495,13 @@
       "file": "chunk-0-5.bin",
       "cx": 0,
       "cy": 5,
-      "hash": "3ead8e3b30a40331"
+      "hash": "525967c37b2d3cb0"
     },
     {
       "file": "chunk-1-5.bin",
       "cx": 1,
       "cy": 5,
-      "hash": "4f185e2fc74e9420"
+      "hash": "9a0754571b953946"
     },
     {
       "file": "chunk-2-5.bin",
@@ -873,7 +873,7 @@
       "file": "chunk-3-10.bin",
       "cx": 3,
       "cy": 10,
-      "hash": "ff3777f43d7bf07f"
+      "hash": "76c7a080442bddd2"
     },
     {
       "file": "chunk-4-10.bin",
@@ -945,7 +945,7 @@
       "file": "chunk-3-11.bin",
       "cx": 3,
       "cy": 11,
-      "hash": "05312c2618edd854"
+      "hash": "af4673b11bed491e"
     },
     {
       "file": "chunk-4-11.bin",
@@ -2850,8 +2850,8 @@
     "creature.hexcap": "306,87d;247,156d;271,202d;136,304d;202,330d;149,350d;199,348d",
     "creature.mire_hound": "280,34n;251,137n;33,148n;247,156n;303,176n;300,205n;33,254n;39,300n;84,302n;84,324n;81,347n",
     "creature.murk_eel": "156,83d;156,83n",
-    "creature.peatman": "33,137n;37,203n;36,226n;38,276n;62,302n;110,301n;112,326n;105,345n",
-    "creature.reed_mantis": "36,226d;38,276d;62,302d;110,301d;112,326d;105,345d",
+    "creature.peatman": "33,137n;37,203n;36,226n;38,276n;62,302n;110,301n;112,326n",
+    "creature.reed_mantis": "36,226d;38,276d;62,302d;110,301d;112,326d",
     "creature.reedbuck": "324,79d;346,88d;320,131d;347,152d;350,276d;278,299d",
     "creature.rot_toad": "33,254d;177,280d;177,280n;39,300d;84,302d;206,296d;206,296n;84,324d;81,347d;132,350d;132,350n;149,350n;184,343d;184,343n",
     "creature.row_sentry": "47,51d;47,51n;81,47d;81,47n;111,49d;111,49n;47,79d;47,79n;111,79d;111,79n;47,111d;47,111n;79,109d;79,109n;104,109d;104,109n",

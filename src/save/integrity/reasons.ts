@@ -32,6 +32,7 @@ export const REASON_CODES = [
   'RENOWN_RANGE',
   'TICK_PLAYTIME_MISMATCH',
   'MAP_STATE',
+  'FAR_STATE',
   'SINGULAR_STATE',
   // Ledger: what the avatar holds does not reconcile with what the sim recorded.
   'COIN_RECONCILE',
@@ -77,6 +78,7 @@ export const REASON_CODES = [
   'HOUSE_UNPAID',
   'HOMESTEAD_UNPAID',
   'FAIR_IMPLAUSIBLE',
+  'FAR_IMPLAUSIBLE',
   // Snapshots.
   'CHAIN_BROKEN',
 ] as const;

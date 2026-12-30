@@ -5,8 +5,8 @@ import { FAR_WAYS, farLanding } from '../../src/content/world/unwritten/ways';
 import { watchProblems } from './helpers';
 
 // The Unwritten (POW-M11-02), on a phone: each landing loads with no console error, and land made on the
-// way keeps up with somebody crossing it at speed. Its ways are shut, so a player's build has no way in;
-// the dev server opens it by its name. Screenshots go to docs/ops/evidence/pow-m11 when POW_EVIDENCE=1.
+// way keeps up with somebody crossing it at speed. The dev server opens it by its name. Walking out and
+// back is in regionCross.spec.ts. Screenshots go to docs/ops/evidence/pow-m11 when POW_EVIDENCE=1.
 test.use({
   baseURL: 'http://127.0.0.1:5173',
   viewport: { width: 360, height: 640 },

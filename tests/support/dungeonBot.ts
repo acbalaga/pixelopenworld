@@ -66,46 +66,23 @@ export function dungeonWorld(d: Built): {
   return { grid, objects };
 }
 
-export class DungeonBot {
-  readonly s: SimState;
-  readonly me: number;
-  private readonly grid: TileWorld;
+/** Somebody who walks, pushes and uses things in a world of tiles, by the player's own commands. */
+export abstract class Walker {
   /** Ticks played, so a test can see how long the walking takes. */
   ticks = 0;
   readonly log: string[] = [];
 
   constructor(
-    readonly d: Built,
-    opts: { room?: string; at?: { x: number; y: number } } = {},
-  ) {
-    const w = dungeonWorld(d);
-    this.grid = w.grid;
-    this.s = createDemoState(5, 0, 'slice');
-    this.s.region = regionOf(d);
-    this.s.world = w.grid;
-    populateMap(this.s, w.objects, { spawners: true, onlyMissing: false });
-    const exit = d.fixtures().find((f) => f.kind === d.spec.mouth.exitKind)!;
-    const [ax, ay] = exit.arrive ?? [0, 0];
-    const f = opts.at
-      ? feetAt(
-          ...(Object.values(d.regionTile(opts.room ?? d.def.entrance, opts.at)) as [
-            number,
-            number,
-          ]),
-        )
-      : { x: (exit.at!.x * TILE + 8 + ax) * 256, y: (exit.at!.y * TILE + 8 + ay) * 256 };
-    this.me = createAvatar(this.s, f.x, f.y);
-    this.tick();
-  }
+    readonly s: SimState,
+    protected readonly grid: TileWorld,
+    readonly me: number,
+  ) {}
 
-  get room(): string {
-    const p = getComp(this.s.entities, this.me, 'pos')!;
-    const id = roomAt(
-      Math.floor(p.x / 256 / TILE),
-      Math.floor((p.y / 256 - 1) / TILE),
-      regionOf(this.d),
-    )?.id;
-    return id?.startsWith(`${this.d.def.id}.`) ? id.slice(this.d.def.id.length + 1) : 'outside';
+  /** The room they stand in, by a name of its own. */
+  abstract get room(): string;
+  /** Where they are, for whoever reads why a walk failed. */
+  protected at(): string {
+    return `${this.room} (${this.tile.x}, ${this.tile.y})`;
   }
   get tile(): { x: number; y: number } {
     const p = getComp(this.s.entities, this.me, 'pos')!;
@@ -150,7 +127,7 @@ export class DungeonBot {
   }
 
   /** Tiles a body or a portal keeps the walker off. */
-  private shut(goal?: string): Set<string> {
+  protected shut(goal?: string): Set<string> {
     const out = new Set<string>();
     for (const id of query(this.s.entities, 'body', 'pos')) {
       if (id === this.me) continue;
@@ -215,11 +192,6 @@ export class DungeonBot {
     return null;
   }
 
-  private at(): string {
-    const o = this.room === 'outside' ? { x: 0, y: 0 } : this.d.roomOrigin(this.room);
-    return `${this.d.def.id}.${this.room} (${this.tile.x - o.x}, ${this.tile.y - o.y})`;
-  }
-
   /** Walks to a tile of the region. Stops early when a portal takes it. Throws when it cannot. */
   walk(to: { x: number; y: number }): void {
     const start = this.room;
@@ -242,7 +214,7 @@ export class DungeonBot {
   }
 
   /** Over slick ice to where it lets go. False when the next step is an ordinary one. */
-  private slide(to: { x: number; y: number }): boolean {
+  protected slide(to: { x: number; y: number }): boolean {
     const from = this.tile;
     const d = { x: Math.sign(to.x - from.x), y: Math.sign(to.y - from.y) };
     if (!slickAt(this.s, from.x + d.x, from.y + d.y)) return false;
@@ -258,7 +230,7 @@ export class DungeonBot {
   }
 
   /** Steps until the feet stand in the middle of a tile next door. */
-  private center(t: { x: number; y: number }): boolean {
+  protected center(t: { x: number; y: number }): boolean {
     const start = this.room;
     // A little above the tile's foot, clear of a doorway in the row below.
     const want = feetAt(t.x, t.y, 8, 11);
@@ -294,7 +266,7 @@ export class DungeonBot {
   }
 
   /** Leans into what stands that way, as a thumb held on the stick does, then presses the button. */
-  private press(way: Way): void {
+  protected press(way: Way): void {
     for (let i = 0; i < 6; i++) this.tick({ type: 'move', dir: DIRS[way] });
     this.tick({ type: 'move', dir: null });
     this.tick({ type: 'interact' });
@@ -321,7 +293,7 @@ export class DungeonBot {
   }
 
   /** Off the edge of what was leaned on, so the next way does not start inside it. */
-  private back(stand: { x: number; y: number }): void {
+  protected back(stand: { x: number; y: number }): void {
     const at = this.tile;
     if ((at.x !== stand.x || at.y !== stand.y) && this.shut().has(`${at.x},${at.y}`))
       this.center(stand);
@@ -341,6 +313,45 @@ export class DungeonBot {
       if (rolls ? went < 1 : went !== 1)
         throw new Error(`${this.at()}: ${kind} would not go ${way} (push ${i + 1} of ${n})`);
     }
+  }
+}
+
+export class DungeonBot extends Walker {
+  constructor(
+    readonly d: Built,
+    opts: { room?: string; at?: { x: number; y: number } } = {},
+  ) {
+    const w = dungeonWorld(d);
+    const s = createDemoState(5, 0, 'slice');
+    s.region = regionOf(d);
+    s.world = w.grid;
+    populateMap(s, w.objects, { spawners: true, onlyMissing: false });
+    const exit = d.fixtures().find((f) => f.kind === d.spec.mouth.exitKind)!;
+    const [ax, ay] = exit.arrive ?? [0, 0];
+    const f = opts.at
+      ? feetAt(
+          ...(Object.values(d.regionTile(opts.room ?? d.def.entrance, opts.at)) as [
+            number,
+            number,
+          ]),
+        )
+      : { x: (exit.at!.x * TILE + 8 + ax) * 256, y: (exit.at!.y * TILE + 8 + ay) * 256 };
+    super(s, w.grid, createAvatar(s, f.x, f.y));
+    this.tick();
+  }
+
+  override get room(): string {
+    const p = getComp(this.s.entities, this.me, 'pos')!;
+    const id = roomAt(
+      Math.floor(p.x / 256 / TILE),
+      Math.floor((p.y / 256 - 1) / TILE),
+      regionOf(this.d),
+    )?.id;
+    return id?.startsWith(`${this.d.def.id}.`) ? id.slice(this.d.def.id.length + 1) : 'outside';
+  }
+  protected override at(): string {
+    const o = this.room === 'outside' ? { x: 0, y: 0 } : this.d.roomOrigin(this.room);
+    return `${this.d.def.id}.${this.room} (${this.tile.x - o.x}, ${this.tile.y - o.y})`;
   }
 
   /** Takes the way from this room to another, or out. */

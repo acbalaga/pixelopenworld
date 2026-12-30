@@ -43,6 +43,9 @@ function build(): Map<string, Set<ItemSource>> {
   };
   for (const c of Object.values(creatureTable())) for (const d of c.drops) add(d.item, 'loot');
   for (const n of Object.values(NODES)) for (const y of n.yields) add(y.item, 'gather');
+  // The chests and packs of the Unwritten hold what its ground gives (POW-M11-04).
+  for (const n of Object.values(NODES))
+    if (n.tier >= 5) for (const y of n.yields) add(y.item, 'find');
   // Every fish, the legend included, is landed through gathering (M6-05).
   for (const f of FISH) add(f.item, 'gather');
   // Crops come from the field (M6-02).
@@ -75,7 +78,7 @@ function build(): Map<string, Set<ItemSource>> {
     for (const i of handsOver(r)) add(i.item, 'request');
   }
   for (const f of Object.values(FIXTURES)) {
-    for (const i of f.loot?.items ?? []) add(i.item, 'chest');
+    for (const i of f.loot?.items ?? []) add(i.item, f.find ? 'find' : 'chest');
     // What a hook or a slot is built holding (POW-M9-07).
     if (f.slot?.starts) add(f.slot.starts, 'chest');
   }

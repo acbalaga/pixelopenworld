@@ -5,7 +5,7 @@
  */
 import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
-import { MAP_MARK, MAP_PAPER } from '../../content/world/mapStyle';
+import { MAP_DARK, MAP_MARK, MAP_PAPER } from '../../content/world/mapStyle';
 import { PALETTE } from '../../content/sprites/palette';
 import type { MapImage } from '../../render/mapImage';
 import type { Fog } from '../../sim/world/fog';
@@ -71,7 +71,8 @@ export class Minimap {
     if (!ctx) return;
     const half = MAP_BALANCE.mini.halfCells;
     this.image.paint(fog, cx - half, cy - half, SPAN, SPAN, this.data, mask);
-    ctx.fillStyle = PALETTE[MAP_PAPER] as string;
+    // Where there is no picture at all the map is black (POW-M11-06).
+    ctx.fillStyle = PALETTE[this.image.cw === 0 ? MAP_DARK : MAP_PAPER] as string;
     ctx.fillRect(0, 0, SPAN, SPAN);
     // Put the picture over the paper through a second canvas, so fog stays paper.
     const layer = this.layer();

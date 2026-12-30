@@ -21,6 +21,7 @@ import { OFF_HAND_ITEMS } from './offHand';
 import { POTION_ITEMS } from './potions';
 import { TOOL_ITEMS } from './tools';
 import { UNDERCROFT_ITEMS } from './undercroft';
+import { TRAIL_ITEMS } from './unwritten';
 import { WEAPON_ITEMS } from './weapons';
 
 export * from './types';
@@ -55,6 +56,7 @@ const LIST: readonly ItemDef[] = [
   ...MAGIC_WEAPONS,
   ...OFF_HAND_ITEMS,
   ...UNDERCROFT_ITEMS,
+  ...TRAIL_ITEMS,
 ];
 
 /** Things a crow likes (M4-20). Tagged here so the item tables stay as they were. */

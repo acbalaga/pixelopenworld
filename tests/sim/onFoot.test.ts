@@ -5,7 +5,7 @@ import { WAYSTONES } from '../../src/content/world/waystones';
 import { slotFor, visitorsOf } from '../../src/sim/systems/schedule';
 import { CHUNK_TILES, Solid } from '../../src/sim/world/chunk';
 import { PLACES } from '../support/content';
-import { DOOR_REGIONS, ground } from '../support/doorWalk';
+import { MAPPED_REGIONS, ground } from '../support/doorWalk';
 import { walk, type Tile } from '../support/onFoot';
 
 /**
@@ -40,7 +40,7 @@ function marks(region: string): Map<string, Tile> {
 }
 
 describe('on foot, from where a region is come into (POW-M9-24)', () => {
-  it.each(DOOR_REGIONS)('%s: every named person and every Waystone', (region) => {
+  it.each(MAPPED_REGIONS)('%s: every named person and every Waystone', (region) => {
     const near = walk(region);
     const all = marks(region);
     expect(all.size).toBeGreaterThan(5);

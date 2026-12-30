@@ -48,6 +48,7 @@ export const UI_STRINGS = {
       fair: 'Fair',
       story: 'Story',
       writing: 'Old writing',
+      far: 'The Unwritten',
       tally: 'Tally',
     },
     ready: 'Ready to hand in',
@@ -384,6 +385,7 @@ export const UI_STRINGS = {
       'fixture.oven': 'Oven',
       'fixture.great_hearth': 'Great hearth',
       'fixture.crown_forge': 'Ruined forge',
+      'fixture.far_vent': 'Steam vent',
     } as Record<string, string>,
     /** Beside the station's name: the skill it works with. */
     skill: '{name} {n}',
@@ -929,6 +931,7 @@ export const UI_STRINGS = {
     import: 'Import save file',
     importTitle: 'Import this save?',
     importNote: 'Restores a save file made on this or another device.',
+    size: 'Your save is {n} KB.',
     working: 'Working, this takes a moment',
     exported: 'Save exported.',
     imported: 'Save imported.',
@@ -1003,6 +1006,7 @@ export const UI_STRINGS = {
       RENOWN_RANGE: 'Renown is higher than requests, Trials and trade could have given.',
       TICK_PLAYTIME_MISMATCH: 'The play time does not match the game clock.',
       MAP_STATE: 'The saved map is damaged.',
+      FAR_STATE: 'The record of the Unwritten is damaged.',
       SINGULAR_STATE: 'The saved quest record is damaged.',
       COIN_RECONCILE: 'The coin held does not equal the coin earned minus the coin spent.',
       XP_EXCEEDS_EARNED: 'A skill holds more experience than was ever earned.',
@@ -1039,6 +1043,8 @@ export const UI_STRINGS = {
       PLAYTIME_EXCEEDS_ELAPSED: 'More time was played than has passed since the save began.',
       TRAVELER_BUILD: 'A Traveler has more skill than the time played allows.',
       MAIL_IMPLAUSIBLE: 'The gifts from mail are more than the days played allow.',
+      FAR_IMPLAUSIBLE:
+        'More was found in the Unwritten, or further out, than the time played allows.',
       GUILD_IMPLAUSIBLE: 'The pay from guild goals is more than the weeks played allow.',
       ROUTINE_RATE_CEILING: 'A measured work rate is higher than anyone can reach by hand.',
       ROUTINE_OUTPUT_EXCEEDS:

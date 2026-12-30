@@ -1,7 +1,8 @@
-import { MAP_STRINGS } from '../../content/strings/map';
 import { roomAt } from '../../content/world/rooms';
 import { inSettlement } from '../../content/world/settlements';
-import { WAYSTONES } from '../../content/world/waystones';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
+import { stoneKey, WAYSTONES } from '../../content/world/waystones';
+import { stoneName, stoneNear } from '../../sim/waystoneAt';
 import { findAvatar } from '../../shared/summary';
 import { SUBPX } from '../../sim/kernel/fixed';
 import type { SimState } from '../../sim/state';
@@ -22,6 +23,7 @@ const GROUND: Readonly<Record<string, SceneryId>> = {
   glass_desert: 'shore',
   crown: 'hills',
   undercroft: 'fog',
+  unwritten: 'hills',
 };
 
 export interface LastPlace {
@@ -51,7 +53,17 @@ export function lastPlace(state: SimState, region: string, name: string): LastPl
     const d = Math.hypot(w.x - tx, w.y - ty);
     if (d <= NEAR && (!best || d < best.d)) best = { id: w.id, d };
   }
-  const stone = best && (MAP_STRINGS.waystones as Record<string, string>)[best.id];
+  if (region === UNWRITTEN) {
+    // Out there a place has a name only where the player has mended its stone.
+    const o = stoneNear(region, tx, ty);
+    if (
+      o &&
+      Math.hypot(o.x - tx, o.y - ty) <= NEAR &&
+      state.map.waystones.includes(stoneKey(region, o.id))
+    )
+      best = { id: o.id, d: NEAR };
+  }
+  const stone = best && stoneName(region, best.id);
   const town = inSettlement(region, tx, ty) || (region !== 'dawnmeadow' && best && best.d < 12);
   return {
     name: stone ? `${stone.replace(/ Waystone$/, '')}, ${name}` : name,

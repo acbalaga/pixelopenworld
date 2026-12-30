@@ -691,6 +691,18 @@ export type SimEvent =
   | { type: 'worldFirst'; who: number; id: string }
   /** A Waystone was touched for the first time (M4-07). */
   | { type: 'waystoneAttuned'; who: number; region: string; stone: string }
+  /** A broken Waystone was touched: `missing` is what it still asks for, or nothing, and it is mended. */
+  | {
+      type: 'stoneMend';
+      who: number;
+      id: number;
+      stone: string;
+      missing: readonly { item: string; qty: number }[];
+    }
+  /** How hard the land is here, and how hard a land what they wear is good for (POW-M11-03). */
+  | { type: 'landTold'; who: number; tier: number; gear: number }
+  /** A place out there was found for the first time, by its id (POW-M11-04). */
+  | { type: 'farFound'; who: number; place: string }
   /** The avatar travelled between Waystones. */
   | { type: 'traveled'; who: number; region: string; from: string | null; to: string }
   /** A crossing into another region was touched, or a trip to a stone there begun (POW-M8-10 part A). */

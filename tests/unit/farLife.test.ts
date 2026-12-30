@@ -17,6 +17,7 @@ import type { SimEvent } from '../../src/sim/kernel/events';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { CHUNK_TILES as T } from '../../src/sim/world/chunk';
+import { siteIn } from '../../src/sim/world/far/places';
 import { farChunk } from '../../src/sim/world/far';
 import { farDistance, farTier, landAt, nearLanding, trackAt } from '../../src/sim/world/far/place';
 import { bestiaryView } from '../../src/ui/menu/bestiaryModel';
@@ -36,6 +37,8 @@ interface Met {
 /** Every spawner of a good stretch of land, near and far. */
 const met: Met[] = [];
 const things: { kind: string; tier: number }[] = [];
+/** What stands in a place and is only looked at. */
+const looks = new Set<string>();
 const fixtures: { kind: string; cx: number; cy: number; x: number; y: number }[] = [];
 for (let i = 0; i < 2400; i++) {
   const cx = F.x - 170 + ((i * 7919) % 388);
@@ -43,6 +46,7 @@ for (let i = 0; i < 2400; i++) {
   for (const o of farChunk(cx, cy).objects) {
     if (o.kind.startsWith('node.')) things.push({ kind: o.kind, tier: farTier(cx, cy) });
     else if (o.kind.startsWith('fixture.')) fixtures.push({ ...o, cx, cy });
+    else if (!o.kind.startsWith('spawn')) looks.add(o.kind);
     else {
       const def = findSpawner(o.kind);
       if (!def?.far) throw new Error(`no spawner ${o.kind}`);
@@ -88,8 +92,10 @@ describe('what lives in the Unwritten (POW-M11-03)', () => {
       expect(m.tier).toBe(farTier(m.cx, m.cy));
       expect(FAR_TIER_OF[m.creature]).toBeLessThanOrEqual(m.tier);
       if (own) expect(m.tier).toBeGreaterThanOrEqual(8);
-      if (own || shy.has(m.creature)) expect(m.twists).toEqual([]);
-      if (d < climb) expect(m.twists).toEqual([]);
+      const keeps = siteIn(m.cx, m.cy) !== null && m.twists[0] === 'old';
+      if (shy.has(m.creature) || (own && !keeps)) expect(m.twists).toEqual([]);
+      // What keeps a place is old wherever it is, unless the land has a great one of its own.
+      if (d < climb && !keeps) expect(m.twists).toEqual([]);
       if (d < ten) expect(m.twists.length).toBeLessThanOrEqual(1);
       expect(m.twists.length).toBeLessThanOrEqual(2);
       for (const t of m.twists)
@@ -133,7 +139,7 @@ describe('what lives in the Unwritten (POW-M11-03)', () => {
 
   it('blows steam on the Warm Ground alone, and wind on the White Fells alone', () => {
     const vents = fixtures.filter((f) => f.kind === FAR_VENT_KIND);
-    const winds = fixtures.filter((f) => f.kind !== FAR_VENT_KIND);
+    const winds = fixtures.filter((f) => FIXTURES[f.kind]?.gust);
     expect(vents.length).toBeGreaterThan(100);
     expect(winds.length).toBeGreaterThan(100);
     for (const f of vents) expect(landAt(f.cx * T + f.x, f.cy * T + f.y)).toBe('warm_ground');

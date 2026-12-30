@@ -7,17 +7,11 @@ import type { RegionManifest } from './chunkSource';
  * game thread carries none of it.
  */
 
-// Named here and not read from `shared/build`: the bundler drops an import only behind the literal.
-declare const __SLICE_PACK__: boolean;
-
 export type ChunkMaker = (cx: number, cy: number) => Chunk;
 
-const MAKERS: Readonly<Record<string, () => Promise<ChunkMaker>>> = __SLICE_PACK__
-  ? {
-      // Shut until its ways open (POW-M11-04): a player's build carries none of it.
-      unwritten: () => import('../../sim/world/far').then((m) => m.farChunk),
-    }
-  : {};
+const MAKERS: Readonly<Record<string, () => Promise<ChunkMaker>>> = {
+  unwritten: () => import('../../sim/world/far').then((m) => m.farChunk),
+};
 
 export const isMade = (region: string): boolean => region in MAKERS;
 

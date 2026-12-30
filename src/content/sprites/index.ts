@@ -39,6 +39,7 @@ import { crownCreatureSprites } from './gen/creaturesCrown';
 import { crownNodeSprites } from './gen/nodesCrown';
 import { CROWN_ICONS } from './gen/itemsCrown';
 import { UNDERCROFT_ICONS } from './gen/itemsUndercroft';
+import { TRAIL_ICONS } from './gen/itemsUnwritten';
 import { undercroftSprites } from './gen/undercroft';
 import { undercroftCreatureSprites } from './gen/creaturesUndercroft';
 import { crownSprites } from './gen/crown';
@@ -133,6 +134,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...undercroftCreatureSprites(),
   ...CROWN_ICONS,
   ...UNDERCROFT_ICONS,
+  ...TRAIL_ICONS,
   ...FONT_SPRITES,
 ];
 

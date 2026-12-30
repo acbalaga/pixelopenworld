@@ -9,4 +9,6 @@ export const LATE_PAGES: {
     page: (h: MenuHost, body: HTMLElement) => void;
     sheet: (h: MenuHost, id: string) => SheetSpec | null;
   } | null;
-} = { tally: null };
+  /** The page of the Unwritten (POW-M11-04). */
+  far: ((h: MenuHost, body: HTMLElement) => void) | null;
+} = { tally: null, far: null };

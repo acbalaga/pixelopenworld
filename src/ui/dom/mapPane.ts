@@ -12,7 +12,7 @@
  */
 import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
-import { MAP_MARK, MAP_PAPER } from '../../content/world/mapStyle';
+import { MAP_DARK, MAP_MARK, MAP_PAPER } from '../../content/world/mapStyle';
 import { PALETTE } from '../../content/sprites/palette';
 import { fill } from '../../content/strings/skills';
 import type { MapImage } from '../../render/mapImage';
@@ -20,9 +20,11 @@ import type { Command } from '../../sim/kernel/commands';
 import { cleanNoteText } from '../../sim/kernel/commands';
 import type { SimState } from '../../sim/state';
 import type { Fog } from '../../sim/world/fog';
+import { FAR_MAP_STRINGS } from '../../content/strings/unwritten';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
+import { mapHere } from '../menu/darkModel';
 import {
   highlightOf,
-  mapView,
   type Highlight,
   type MapContext,
   type MapView,
@@ -74,6 +76,8 @@ const MIN_SCALE = 1;
 /** The whole map may go smaller, so the dungeon rows of a tall region fit too. */
 const MIN_WHOLE = 0.5;
 const MAX_SCALE = 10;
+/** The dark map has no ground on it, only marks a long way apart (POW-M11-06). */
+const MIN_DARK = 0.03;
 /** A press that moves less than this many px and lets go is a tap, not a drag. */
 const TAP_PX = 8;
 /** The size of a name drawn on the picture, in css px, before the player's text scale. */
@@ -231,6 +235,7 @@ export class MapPane {
       this.stones,
       this.places,
     );
+    this.wholeButton.hidden = this.dark();
     this.wire();
   }
 
@@ -344,7 +349,7 @@ export class MapPane {
   }
 
   private least(): number {
-    return this.mode === 'whole' ? MIN_WHOLE : MIN_SCALE;
+    return this.dark() ? MIN_DARK : this.mode === 'whole' ? MIN_WHOLE : MIN_SCALE;
   }
 
   /** Zooms about a canvas point, keeping the ground under it where it is. */
@@ -357,8 +362,14 @@ export class MapPane {
     this.clamp();
   }
 
+  /** Out in the Unwritten the map is black but for its marks, and it never ends (POW-M11-06). */
+  private dark(): boolean {
+    return this.deps.ctx.region === UNWRITTEN;
+  }
+
   /** Keeps some of the map on screen. */
   private clamp(): void {
+    if (this.dark()) return;
     const { w, h } = this.size();
     const mw = this.deps.image.cw * this.scale;
     const land = this.mode !== 'whole' && this.view && !this.sheetNow();
@@ -464,7 +475,7 @@ export class MapPane {
     const hit = tagAt(this.drawn(), x, y);
     if (hit) this.pick({ key: hit.tag.key });
     // On a sheet only the marks are there to tap: a tag is left where one stands.
-    else if (this.sheetNow()) this.pick(null);
+    else if (this.sheetNow() || this.dark()) this.pick(null);
     else {
       const tx = Math.floor(((x - this.ox) / this.scale) * CELL_TILES);
       const ty = Math.floor(((y - this.oy) / this.scale) * CELL_TILES);
@@ -622,7 +633,7 @@ export class MapPane {
   /** Called when the tab shows and on the Menu's refresh. Redraws only if something changed. */
   update(): void {
     const { state, who } = this.deps.read();
-    const v = mapView(state, who, this.deps.ctx);
+    const v = mapHere(state, who, this.deps.ctx);
     this.view = v;
     this.tags = tagsOf(v);
     const fog = state.map.fog[v.region] ?? {};
@@ -643,7 +654,7 @@ export class MapPane {
     const sheet = this.sheetNow();
     const page = sheet ? `${sheet.mine}.${sheet.level}` : this.mode === 'whole' ? 'whole' : '';
     const sig = `${page}|${v.revealed}|${missing.length}`;
-    const dirty = sig !== this.bitmapSig;
+    const dirty = sig !== this.bitmapSig && !this.dark();
     if (dirty) this.paintBitmap(fog, sig, v);
     // A ladder or a lift turns to another sheet: the view starts over on it.
     if (!this.placed || page !== this.page) {
@@ -661,6 +672,12 @@ export class MapPane {
   /** Sizes the canvas buffer to the screen and picks a first zoom. */
   private fit(sheet: MineSheet | null): void {
     const { w, h } = this.size();
+    if (this.dark()) {
+      // Wide enough for the player and the nearest thing there is to walk back to.
+      const far = Math.max(48, this.tags[0]?.far ?? 0) / CELL_TILES;
+      this.scale = Math.max(MIN_DARK, Math.min(MIN_SCALE * 2, Math.min(w, h) / (far * 2.6)));
+      return;
+    }
     if (sheet) {
       const b = bounds(sheet);
       const across = (b.x1 - b.x0) / CELL_TILES + 4;
@@ -712,15 +729,16 @@ export class MapPane {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     // The ground not yet uncovered is dark paper. The picture sits on it.
-    ctx.fillStyle = color(MAP_PAPER);
+    ctx.fillStyle = color(this.dark() ? MAP_DARK : MAP_PAPER);
     ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(
-      this.bitmap,
-      this.ox,
-      this.oy,
-      this.deps.image.cw * this.scale,
-      this.deps.image.ch * this.scale,
-    );
+    if (!this.dark())
+      ctx.drawImage(
+        this.bitmap,
+        this.ox,
+        this.oy,
+        this.deps.image.cw * this.scale,
+        this.deps.image.ch * this.scale,
+      );
     const sheet = this.sheetNow();
     for (const run of sheet?.rails ?? []) this.rails(ctx, run);
     const drawn = this.drawn();
@@ -746,7 +764,9 @@ export class MapPane {
       'aria-label',
       sheet
         ? fill(MINE_STRINGS.canvasLabel, { level: sheet.label })
-        : fill(S.canvasLabel, { region: v.regionName }),
+        : this.dark()
+          ? FAR_MAP_STRINGS.canvas
+          : fill(S.canvasLabel, { region: v.regionName }),
     );
   }
 
@@ -1024,11 +1044,15 @@ export class MapPane {
 
   private fillText(v: MapView): void {
     const sheet = this.sheetNow();
-    this.status.textContent = sheet
-      ? sheet.label
-      : fill(S.regionLine, { region: v.regionName, pct: v.percent }) +
-        (this.mode === 'whole' && landEnd(v.region) < Infinity ? `. ${S.wholeHint}` : '') +
-        (v.tides ? ` ${v.tides}` : '');
+    this.status.textContent = this.dark()
+      ? v.outside
+        ? FAR_MAP_STRINGS.below
+        : FAR_MAP_STRINGS.status
+      : sheet
+        ? sheet.label
+        : fill(S.regionLine, { region: v.regionName, pct: v.percent }) +
+          (this.mode === 'whole' && landEnd(v.region) < Infinity ? `. ${S.wholeHint}` : '') +
+          (v.tides ? ` ${v.tides}` : '');
     const off = this.off();
     const sig = JSON.stringify([
       sheet?.label,
@@ -1122,7 +1146,10 @@ export class MapPane {
         count: places,
       },
       { value: 'stones', label: S.stones, icon: 'stone', count: this.view?.stones.length ?? 0 },
-      { value: 'notes', label: S.kinds.note, icon: 'note', count: notes },
+      // Nothing can be written on a map that isn't there.
+      ...(this.dark()
+        ? []
+        : [{ value: 'notes' as const, label: S.kinds.note, icon: 'note' as const, count: notes }]),
     ];
     const spot = p !== null && !('key' in p) && p.name === undefined;
     const page: ListPage = spot

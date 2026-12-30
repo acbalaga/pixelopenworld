@@ -1,3 +1,4 @@
+import { CLUE_LOOK } from '../../src/content/world/unwritten/ids';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bringLateText } from '../../src/content/late';
 import { SCRIPT_CHARS } from '../../src/content/lore/glyphs';
@@ -74,6 +75,8 @@ describe('what there is to read in the rooms (POW-M10-07, 08)', () => {
     const own = ['guestbook', 'pillar', 'keeper'];
     for (const f of Object.values(FIXTURES).filter((x) => x.type === 'look')) {
       expect(f.look, f.kind).toBeTruthy();
+      // The clues of the Unwritten's trails have theirs in `farTrails` (POW-M11-04).
+      if (f.look!.startsWith(CLUE_LOOK)) continue;
       if (!own.includes(f.look!)) expect(LATE.looks[f.look!], f.look).toBeDefined();
     }
     for (let n = 1; n <= 8; n++) expect(LATE.looks[`door_${n}`]?.script, `door ${n}`).toBe(true);

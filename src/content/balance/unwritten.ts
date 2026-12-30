@@ -94,6 +94,11 @@ export const FAR_LIFE = {
   inset: 6,
   /** Things to gather in a chunk: at least, and up to this many more. */
   nodes: { least: 2, more: 2 },
+  /**
+   * Percent of the chests and the dropped packs that are still there: most places have been found before.
+   * Packs are dropped more often where it is harder.
+   */
+  finds: { chest: 45, pack: 45, packFar: 70 },
   /** How much likelier a tier 7 or 8 thing to gather is once the land is tier 8, and past it. */
   rich: { eight: 2, nine: 3, ten: 4 },
 } as const;
@@ -112,6 +117,8 @@ export const FAR_WARN = {
 export const FAR_GROUND = {
   /** How far off somebody in the tall grass is noticed, percent. */
   grassNotice: 45,
+  /** Tiles of grass a save remembers as cut, the oldest forgotten first. Each grows back in a day. */
+  cutKept: 400,
 } as const;
 
 /** The vents of the Warm Ground. Whatever stands on one when it blows is scalded, a creature too. */
@@ -137,4 +144,54 @@ export const FAR_WIND = {
   bare: 78,
   /** Chunks on a side over which it blows one way. */
   stretch: 6,
+} as const;
+
+/** Where outposts and places lie (POW-M11-04 and 06, design/17, Outposts and Never empty). */
+export const FAR_SITES = {
+  /** Outposts: one to a cell this many chunks across, moved off its middle by up to `jitter` either way. */
+  cell: 22,
+  jitter: 7,
+  /** Chunks an outpost keeps from the wall round the Continent, and tiles from the shore. */
+  fromWall: 2,
+  fromShore: 48,
+  /** Tiles an outpost and a place keep from an old track they do not belong to. */
+  fromTrack: 22,
+  /** Chunks across a block that holds one place. */
+  block: 3,
+  /** One block in each group of this many, across and down, has rooms under it. */
+  under: { w: 4, h: 2 },
+  /** How far a path runs from a place toward the next one, tiles; how broad, and how it wanders. */
+  path: { long: 40, half: 1, stray: 3, scale: 11 },
+} as const;
+
+/** What is found in places, by tier (POW-M11-04). It is the goods of the land, and pocket money. */
+export const FAR_FINDS = {
+  /** Coin in a chest, a pack and the chest at the end of the rooms below: this much for each tier;
+   * and in the chest at the end of a trail. */
+  coin: { chest: 9, pack: 3, hoard: 34, trail: 260 },
+  /** How many of the land's best thing, and of the next. */
+  chest: [3, 2],
+  hoard: [6, 4],
+  pack: [1],
+} as const;
+
+/**
+ * Where the rooms below lie on the map (POW-M11-04): far south of any land, one place to a group of blocks,
+ * so far apart that only one is ever loaded. In chunks: the row the first is in, how far apart they are,
+ * and the row from which everything is below ground.
+ */
+export const FAR_BELOW = { top: 2 ** 20, apart: 8, from: 2 ** 19 } as const;
+
+/** Mending a Waystone out there (POW-M11-06): things of tier 5, all of which grow or lie in that land. */
+export const FAR_STONE = {
+  mends: [
+    { item: 'item.bog_iron_ore', qty: 8 },
+    { item: 'item.moonwort', qty: 4 },
+  ],
+  /** Tiles round a mended one that nothing hostile comes into. */
+  ring: 7,
+  /** Tiles from its Waystone that an outpost counts as found. */
+  found: 9,
+  /** Percent of the broken ones that something lives at. */
+  kept: 50,
 } as const;

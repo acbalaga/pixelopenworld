@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "frostspine",
-  "hash": "894cbc68c1b247b4",
+  "hash": "02da342bc9fe7cbe",
   "seed": 20260604,
   "chunks": {
     "w": 12,
@@ -171,7 +171,7 @@
       "file": "chunk-8-0.bin",
       "cx": 8,
       "cy": 0,
-      "hash": "cdf9ddbaca70084a"
+      "hash": "7d92bfb1807e2bc3"
     },
     {
       "file": "chunk-9-0.bin",
@@ -225,7 +225,7 @@
       "file": "chunk-5-1.bin",
       "cx": 5,
       "cy": 1,
-      "hash": "f50482f7fc25ddb0"
+      "hash": "4808e1ca8281060a"
     },
     {
       "file": "chunk-6-1.bin",
@@ -237,13 +237,13 @@
       "file": "chunk-7-1.bin",
       "cx": 7,
       "cy": 1,
-      "hash": "31c8f6bf0955c455"
+      "hash": "91592c0f26c430f7"
     },
     {
       "file": "chunk-8-1.bin",
       "cx": 8,
       "cy": 1,
-      "hash": "dd7a300fe06e015e"
+      "hash": "e29dadf9421fe2cf"
     },
     {
       "file": "chunk-9-1.bin",
@@ -297,7 +297,7 @@
       "file": "chunk-5-2.bin",
       "cx": 5,
       "cy": 2,
-      "hash": "3fab95a613a609a6"
+      "hash": "a51cb887057ce691"
     },
     {
       "file": "chunk-6-2.bin",
@@ -327,7 +327,7 @@
       "file": "chunk-10-2.bin",
       "cx": 10,
       "cy": 2,
-      "hash": "b735b97b20dcfc5b"
+      "hash": "98e658c084d62d7d"
     },
     {
       "file": "chunk-11-2.bin",
@@ -369,7 +369,7 @@
       "file": "chunk-5-3.bin",
       "cx": 5,
       "cy": 3,
-      "hash": "b28be3e04852a83e"
+      "hash": "7a806fd1048551fc"
     },
     {
       "file": "chunk-6-3.bin",
@@ -2892,19 +2892,19 @@
     "camp_pot": "244,237;107,334",
     "creature.cairnling": "80,113d;107,129n;297,158d",
     "creature.frost_fox": "225,299n;280,301n;224,324n;248,326n;249,350n;230,373n",
-    "creature.frozen_pilgrim": "33,37n;134,37n;208,34n;276,37n;229,55n;272,53n;329,89n;179,112n;278,152n;304,247n;327,295n",
+    "creature.frozen_pilgrim": "33,37n;134,37n;208,34n;184,62n;244,56n;329,89n;179,112n;278,152n;304,247n;327,295n",
     "creature.glacier_crab": "33,198d;62,201d;41,225d;113,227d;55,284d",
     "creature.ice_moth": "33,198n;62,201n;41,225n;105,251n;55,284n;106,271n;80,301n;113,297n;131,304n;82,329n;181,324n;85,343n;133,343n;150,347n;174,341n",
     "creature.ice_sprite": "113,227n;105,251d",
     "creature.pasture_rimeback": "240,308",
     "creature.pine_marten": "106,271d;36,305d;80,301d;113,297d;131,304d;157,331d;181,324d;85,343d;133,343d;174,341d",
     "creature.rime_wolf": "302,231n;300,273n;36,305n;254,297n;342,296n;157,331n;276,349n",
-    "creature.rimehorn": "33,37d;181,33d;276,37d;244,56d;329,89d;278,152d;304,247d;327,295d",
-    "creature.skyling": "89,33n;134,37d;181,33n;226,33d;226,33n;184,62n;229,55d;244,56n;176,80d;176,80n;347,80n;179,112d",
+    "creature.rimehorn": "33,37d;181,33d;184,62d;176,80d;179,112d;278,152d;304,247d;327,295d",
+    "creature.skyling": "89,33n;134,37d;181,33n;226,33d;226,33n;229,55n;244,56d;176,80n;347,80d;347,80n",
     "creature.snow_ape": "107,129d;82,329d;150,347d",
     "creature.snow_grouse": "248,326d;276,349d",
     "creature.snow_hare": "195,100d;252,105d;227,137d;249,152d;302,231d;320,234d;345,230d;320,254d;300,273d;280,301d;301,308d;342,296d;224,324d;230,373d",
-    "creature.snow_leopard": "89,33d;208,34d;184,62d;272,53d;347,80d;80,113n;297,158n",
+    "creature.snow_leopard": "89,33d;208,34d;229,55d;329,89d;80,113n;297,158n",
     "creature.underwhite": "312,243",
     "creature.woolback": "225,299d;254,297d;249,350d",
     "fixture.alchemy_table": "238,193",

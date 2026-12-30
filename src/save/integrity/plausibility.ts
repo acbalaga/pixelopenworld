@@ -6,6 +6,7 @@ import { CONTESTS, FAIR, PERFORM } from '../../content/balance/festivals';
 import { fairsThrough } from '../../sim/fairDay';
 import { dayIndex, worldTickAt } from '../../sim/time';
 import { HOUSING } from '../../content/balance/housing';
+import { TRAIL_ITEMS } from '../../content/items/unwritten';
 import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { ANIMALS } from '../../content/husbandry/animals';
@@ -21,6 +22,7 @@ import {
   HARVEST_BOUND,
   SHOP_BOUND,
   KILLS_PER_SECOND_MAX,
+  FAR_BOUND,
   PLAY_SLACK_SECONDS,
   TPS,
   coinCeiling,
@@ -28,6 +30,7 @@ import {
   saleCeiling,
   xpCeiling,
 } from './bounds';
+import { doneCount, liveFinds } from '../../sim/world/far/keep';
 import { identitiesOf } from '../../sim/travelers/generate';
 import { SKILL_LIST } from '../../sim/travelers/lists';
 import { buildCeiling, expectedPoints, playHoursOf } from '../../sim/travelers/progress';
@@ -151,6 +154,21 @@ export function plausibility(v: View): Reason[] {
     fail('COIN_IMPLAUSIBLE', `pickpocket ${e.pickpocket} from picks worth at most ${picked}`);
   if ((e.chest ?? 0) > chestCoinTotal())
     fail('COIN_IMPLAUSIBLE', `chests ${e.chest}, all chests hold ${chestCoinTotal()}`);
+  // THE UNWRITTEN (POW-M11-07). Its chests have no end, so what came out of them is held to how many were
+  // opened, that to the time it takes to open one, and how far out anybody has been to how fast they go.
+  const opened = v.sim.far ? doneCount(v.sim.far) : 0;
+  const finds = opened + liveFinds(v.sim);
+  if (finds > seconds / FAR_BOUND.secondsPerFind + COUNT_SLACK)
+    fail('FAR_IMPLAUSIBLE', `${finds} finds in ${seconds} s`);
+  const found = sum(ledger.itemsMade.find ?? {});
+  if ((e.find ?? 0) > finds * FAR_BOUND.coin || found > finds * FAR_BOUND.items)
+    fail('FAR_IMPLAUSIBLE', `${e.find ?? 0} coin and ${found} goods from ${finds} finds`);
+  // There is one of each piece a trail ends in.
+  const twice = TRAIL_ITEMS.find((i) => (ledger.itemsMade.find?.[i.id] ?? 0) > 1);
+  if (twice) fail('FAR_IMPLAUSIBLE', `${twice.id} was found more than once`);
+  const furthest = v.sim.far?.furthest ?? 0;
+  if (furthest > seconds * FAR_BOUND.chunksPerSecond + COUNT_SLACK)
+    fail('FAR_IMPLAUSIBLE', `${furthest} chunks out in ${seconds} s`);
   // SALE_RATE. Every shopkeeper holds a purse, so lifetime sale coin cannot pass what the purses
   // can pay: the coin they start with, the top up they earn on a timer (twice as fast for a Fair
   // Dealer once M3-08 lands), and every coin the player has paid them. Prices and

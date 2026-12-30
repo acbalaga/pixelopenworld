@@ -34,20 +34,16 @@ const SOURCES: PackSources = {
     code.bringUnder();
     return pack;
   },
-  ...(__SLICE_PACK__
-    ? {
-        slice: () => import('../../content/regions/slice/pack'),
-        // Shut until its ways open (POW-M11-04): a player's build carries none of it.
-        unwritten: async () => {
-          const [pack, code] = await Promise.all([
-            import('../../content/regions/unwritten/pack'),
-            import('../far'),
-          ]);
-          code.bringFar();
-          return pack;
-        },
-      }
-    : {}),
+  // So do the Unwritten's (POW-M11-02).
+  unwritten: async () => {
+    const [pack, code] = await Promise.all([
+      import('../../content/regions/unwritten/pack'),
+      import('../far'),
+    ]);
+    code.bringFar();
+    return pack;
+  },
+  ...(__SLICE_PACK__ ? { slice: () => import('../../content/regions/slice/pack') } : {}),
 };
 
 /**

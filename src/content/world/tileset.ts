@@ -828,6 +828,15 @@ export const TILESET: readonly string[] = [
   'tile.red_pillar_0',
   'tile.red_pillar_1',
   'tile.mud_pot',
+  // Leaning stones (POW-M11-04): north, then round by eighths.
+  'tile.lean_0',
+  'tile.lean_1',
+  'tile.lean_2',
+  'tile.lean_3',
+  'tile.lean_4',
+  'tile.lean_5',
+  'tile.lean_6',
+  'tile.lean_7',
 ];
 
 /**

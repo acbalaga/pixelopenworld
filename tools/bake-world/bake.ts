@@ -10,6 +10,7 @@ import { fillCanopy, fillScatter } from './fill/scatter';
 import { fillCliffs, fillTerrain } from './fill/terrain';
 import { Grid, Protect } from './grid';
 import { layRailTiles, validateRails } from './rails';
+import { onWayOut } from '../../src/content/world/unwritten/ways';
 import { reachableBlocks } from './reach';
 import { parseRegionSpec } from './schema';
 import {
@@ -170,10 +171,13 @@ export function bakeRegion(rawSpec: unknown, stamps: StampLibrary): WorldFiles {
   const dir = `${spec.id}/`;
   const chunkList: { file: string; cx: number; cy: number; hash: string }[] = [];
   const baked = g.toChunks();
-  const reach = reachableBlocks(baked, spec.chunks.w, spec.chunks.h, [
-    ...spec.wakePoints,
-    ...spec.waystones,
-  ]);
+  const reach = reachableBlocks(
+    baked,
+    spec.chunks.w,
+    spec.chunks.h,
+    [...spec.wakePoints, ...spec.waystones],
+    (x, y) => onWayOut(spec.id, x, y),
+  );
   for (const c of baked) {
     const bytes = encodeChunk(c);
     out.set(`${dir}${fileName(c.cx, c.cy)}`, bytes);

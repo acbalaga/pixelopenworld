@@ -321,6 +321,8 @@ export interface FixtureDef {
   size?: number;
   /** Portal: the fixture kind it leads to. The avatar arrives at that fixture plus its `arrive` offset. */
   to?: string;
+  /** Portal: a stair between the Unwritten and the rooms under it (POW-M11-04). Where one leads is worked out. */
+  far?: 'down' | 'up';
   /**
    * Portal: a crossing into another region (POW-M8-10 part A) instead of a fixture in this one. The
    * avatar arrives on tile `x`, `y` of `region`. It is never shut (POW-M8-36),
@@ -468,6 +470,8 @@ export interface FixtureDef {
    * many tiles of it, and whoever lit it last wakes there.
    */
   ring?: number;
+  /** Waystone: broken until somebody brings these (POW-M11-06). Mended, it is a Waystone as any other is. */
+  mends?: readonly { item: string; qty: number }[];
   /**
    * Gate or flood: a root (the Taproots). `light`: it draws back while anything bright is within `px`.
    * `water`: it reaches over to wet hands within `px`, and lets go of whatever is lit.
@@ -641,6 +645,8 @@ export interface FixtureDef {
   at?: { x: number; y: number };
   /** Chest: what is inside. `coin` is carried coin. */
   loot?: { items: readonly { item: string; qty: number }[]; coin?: number };
+  /** Chest: one of the endless many of the Unwritten (POW-M11-04), which the ledger counts by themselves. */
+  find?: true;
 }
 
 const LIST: readonly FixtureDef[] = [
