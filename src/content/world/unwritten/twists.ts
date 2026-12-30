@@ -44,7 +44,7 @@ export const FAR_TWISTS: Readonly<Record<FarTwist, FarTwistDef>> = {
     sizePct: 200,
     not: ['restless', 'buried'],
   },
-  paired: { id: 'paired', name: 'Paired', hpPct: 72, powerPct: 82, twinPct: 65, twinPx: 44 },
+  paired: { id: 'paired', name: 'Paired', twinPct: 72, twinPx: 44 },
   loud: { id: 'loud', name: 'Loud', callPx: 170 },
   shelled: { id: 'shelled', name: 'Shelled', hpPct: 80, speedPct: 88, frontPct: 30 },
   restless: {

@@ -40,7 +40,8 @@ export const bringFarSim = (s: FarSim): void => {
 export const farSim = (state: SimState): FarSim | null => (state.region === UNWRITTEN ? sim : null);
 
 /** The land the player stands in out there, or null anywhere else. */
-export const farLandNow = (state: SimState): FarLand | null => farSim(state)?.landNow(state) ?? null;
+export const farLandNow = (state: SimState): FarLand | null =>
+  farSim(state)?.landNow(state) ?? null;
 
 /** Runs after the fixtures, with the other lands' rules. */
 export const farSystem = (state: SimState): void => farSim(state)?.system(state);

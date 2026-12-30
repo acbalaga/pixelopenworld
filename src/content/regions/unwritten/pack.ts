@@ -1,4 +1,5 @@
 import { emptyPack, type RegionPack } from '../../registry';
+import { FAR_FIXTURES } from '../../world/unwritten/fixtures';
 import { farSpawner } from '../../world/unwritten/spawners';
 import { UNWRITTEN_CREATURES } from './creatures';
 
@@ -6,5 +7,6 @@ import { UNWRITTEN_CREATURES } from './creatures';
 export const PACK: RegionPack = {
   ...emptyPack('unwritten'),
   creatures: { defs: UNWRITTEN_CREATURES, bosses: {}, roamers: {}, feeds: {} },
+  fixtures: FAR_FIXTURES,
   madeSpawner: farSpawner,
 };

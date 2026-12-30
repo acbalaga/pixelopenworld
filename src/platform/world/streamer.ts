@@ -30,6 +30,8 @@ export interface StreamerOptions {
  */
 export class ChunkStreamer {
   private readonly index = new Map<string, ManifestFile>();
+  /** The chunks that are in the world now. */
+  private readonly resident = new Map<string, { cx: number; cy: number }>();
   private readonly inflight = new Set<string>();
   private readonly failed = new Map<string, number>();
   private ax = Number.NaN;
@@ -55,21 +57,33 @@ export class ChunkStreamer {
   }
 
   /** Fetches a chunk and, beside it, its region's pack. Resolves with the chunk once both are in. */
-  private fetch(f: ManifestFile): Promise<Chunk> {
-    const chunk = this.loader.load(this.manifest.region, f);
+  private fetch(cx: number, cy: number): Promise<Chunk> {
+    const f = this.index.get(chunkKey(cx, cy));
+    const chunk = f
+      ? this.loader.load(this.manifest.region, f)
+      : this.loader.make(this.manifest.region, cx, cy);
     const packs = this.options.packs;
     if (!packs) return chunk;
-    const region = this.options.regionOf?.(f.cx, f.cy) ?? this.manifest.region;
+    const region = this.options.regionOf?.(cx, cy) ?? this.manifest.region;
     return Promise.all([chunk, packs.load(region)]).then(([c]) => c);
   }
 
-  /** True for chunk coordinates outside the region. */
-  beyondEdge = (cx: number, cy: number): boolean =>
-    cx < 0 || cy < 0 || cx >= this.manifest.chunks.w || cy >= this.manifest.chunks.h;
+  /** Puts a chunk that has arrived in the world. */
+  private join(chunk: Chunk): void {
+    this.world.set(chunk);
+    this.resident.set(chunkKey(chunk.cx, chunk.cy), { cx: chunk.cx, cy: chunk.cy });
+    this.fetched++;
+    this.onChunk(chunk);
+  }
 
-  /** True if the region has a chunk file at these coordinates. */
+  /** True for chunk coordinates outside the region. Made land has no outside. */
+  beyondEdge = (cx: number, cy: number): boolean =>
+    !this.manifest.made &&
+    (cx < 0 || cy < 0 || cx >= this.manifest.chunks.w || cy >= this.manifest.chunks.h);
+
+  /** True if the region has a chunk at these coordinates. */
   has(cx: number, cy: number): boolean {
-    return this.index.has(chunkKey(cx, cy));
+    return this.manifest.made === true || this.index.has(chunkKey(cx, cy));
   }
 
   /** True once every chunk of the active window that exists has arrived. */
@@ -103,12 +117,11 @@ export class ChunkStreamer {
   }
 
   private evict(): void {
-    // Walk the index: it is the region's chunk list, a few hundred entries at most.
-    for (const f of this.index.values()) {
-      if (!this.world.chunk(f.cx, f.cy)) continue;
-      if (inWindow(f.cx, f.cy, this.ax, this.ay, W.evictRadius)) continue;
-      this.world.remove(f.cx, f.cy);
-      this.onDrop(f.cx, f.cy);
+    for (const [key, { cx, cy }] of this.resident) {
+      if (inWindow(cx, cy, this.ax, this.ay, W.evictRadius)) continue;
+      this.resident.delete(key);
+      this.world.remove(cx, cy);
+      this.onDrop(cx, cy);
       this.evicted++;
     }
   }
@@ -117,8 +130,7 @@ export class ChunkStreamer {
     let wantsMore = false;
     for (const c of loadOrder(this.ax, this.ay, this.dx, this.dy)) {
       const key = chunkKey(c.cx, c.cy);
-      const f = this.index.get(key);
-      if (!f || this.world.chunk(c.cx, c.cy) || this.inflight.has(key)) continue;
+      if (!this.has(c.cx, c.cy) || this.world.chunk(c.cx, c.cy) || this.inflight.has(key)) continue;
       // A failed chunk (or pack) is tried again after a pause, so a dropped connection recovers by
       // itself. Until then the chunk is not there, and the avatar waits at its edge.
       if ((this.failed.get(key) ?? 0) > this.tick) {
@@ -131,14 +143,12 @@ export class ChunkStreamer {
       }
       this.inflight.add(key);
       wantsMore = true;
-      void this.fetch(f).then(
+      void this.fetch(c.cx, c.cy).then(
         (chunk) => {
           this.inflight.delete(key);
           // The avatar may have moved on while it was in flight.
           if (inWindow(chunk.cx, chunk.cy, this.ax, this.ay, W.evictRadius)) {
-            this.world.set(chunk);
-            this.fetched++;
-            this.onChunk(chunk);
+            this.join(chunk);
           }
           this.dirty = true;
         },
@@ -161,15 +171,10 @@ export class ChunkStreamer {
   async preload(cx: number, cy: number): Promise<void> {
     const jobs: Promise<void>[] = [];
     for (const c of windowChunks(cx, cy, ACTIVE_RADIUS)) {
-      const key = chunkKey(c.cx, c.cy);
-      const f = this.index.get(key);
-      if (!f || this.world.chunk(c.cx, c.cy)) continue;
+      if (!this.has(c.cx, c.cy) || this.world.chunk(c.cx, c.cy)) continue;
       jobs.push(
-        this.fetch(f).then((chunk) => {
-          if (this.world.chunk(chunk.cx, chunk.cy)) return;
-          this.world.set(chunk);
-          this.fetched++;
-          this.onChunk(chunk);
+        this.fetch(c.cx, c.cy).then((chunk) => {
+          if (!this.world.chunk(chunk.cx, chunk.cy)) this.join(chunk);
         }),
       );
     }

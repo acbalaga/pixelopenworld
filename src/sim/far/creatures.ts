@@ -5,6 +5,7 @@ import { FAR_TWISTS, type FarTwistDef } from '../../content/world/unwritten/twis
 import { centerPx } from '../combat/fighter';
 import { facingOf, hitAngle256 } from '../combat/guard';
 import { len } from '../combat/geometry';
+import { hardnessOf } from '../combat/outmatched';
 import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import type { Vec } from '../kernel/fixed';
@@ -14,12 +15,6 @@ import type { Ai, SimState } from '../state';
 
 const twistsOf = (state: SimState, id: EntityId): FarTwistDef[] =>
   (getComp(state.entities, id, 'ai')?.twists ?? []).map((t) => FAR_TWISTS[t]);
-
-/** How hard a creature is: its tier, or the step past the last one. */
-export const hardnessOf = (state: SimState, id: EntityId): number => {
-  const c = getComp(state.entities, id, 'combatant');
-  return c ? (c.hard ?? c.tier) : 0;
-};
 
 const share = (n: number, pct: number): number => Math.max(1, Math.round((n * pct) / 100));
 

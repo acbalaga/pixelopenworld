@@ -222,6 +222,44 @@ function redPillar(v: number): SpriteDef {
   return tall(`tile.red_pillar_${v}`, im);
 }
 
+/** A crust of orange round a hole that goes down, and the same with steam on its way up. */
+function vent(): SpriteDef {
+  const at = (on: boolean): Img => {
+    const im = new Img(16, 16);
+    shadedEllipse(im, 8, 10, 7, 4.5, MUD);
+    im.rect(5, 9, 10, 11, on ? PALE : DARK);
+    im.rect(6, 8, 9, 8, on ? PALE : SOOT);
+    if (!on) im.rect(5, 12, 10, 12, MUD[3]);
+    return outlined(im);
+  };
+  return toSprite('prop.far_vent', GROUP, ORIGIN_TILE, { up: at(false), down: at(true) });
+}
+
+/** Where the wind has been at the snow: a low scoured ridge, and a tail of it lifting when it blows. */
+function windMark(): SpriteDef {
+  const at = (on: boolean): Img => {
+    const im = new Img(16, 16);
+    for (const [y, x0, x1] of [
+      [9, 3, 9],
+      [11, 5, 13],
+      [13, 2, 8],
+    ] as const) {
+      im.rect(x0, y, x1, y, METAL[3]);
+      im.rect(x0 + 1, y + 1, x1 + 1, y + 1, METAL[2]);
+    }
+    if (on)
+      for (const [x, y] of [
+        [4, 6],
+        [9, 5],
+        [13, 7],
+        [7, 3],
+      ] as const)
+        im.rect(x, y, x + 1, y, PALE);
+    return im;
+  };
+  return toSprite('prop.far_wind', GROUP, ORIGIN_TILE, { up: at(false), down: at(true) });
+}
+
 /** A pot of mud on the boil: a ring, a pool, and a bubble in it. */
 function mudPot(): SpriteDef {
   const im = new Img(16, 16);
@@ -242,5 +280,7 @@ export function unwrittenSprites(): SpriteDef[] {
     stoneLog(),
     ...(['black', 'grey'] as const).flatMap((n) => [cliff(n, false), cliff(n, true)]),
     mudPot(),
+    vent(),
+    windMark(),
   ];
 }

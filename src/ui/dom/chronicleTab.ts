@@ -10,7 +10,7 @@ import { UI_STRINGS as S } from '../../content/strings/ui';
 import { TAMING } from '../../content/balance/taming';
 import type { RequestView } from '../../sim/requestLog';
 import { validCompanionName } from '../../sim/tamingState';
-import { bestiaryView } from '../menu/bestiaryModel';
+import { bestiaryView, type BestiaryRowView } from '../menu/bestiaryModel';
 import { companionsView } from '../menu/companionsModel';
 import { fairView, songsView } from '../menu/fairModel';
 import { fishView } from '../menu/fishModel';
@@ -363,6 +363,31 @@ export class ChronicleTab {
 
   // ---- Creatures and fish ----
 
+  private bestiaryList(rows: readonly BestiaryRowView[]): HTMLElement {
+    const h = this.h;
+    const ul = el('ul', 'pow-bestiary');
+    for (const r of rows) {
+      const li = el('li', 'pow-bestiary-row');
+      const pic = el('canvas', 'pow-bestiary-pic');
+      pic.setAttribute('aria-hidden', 'true');
+      h.deps.drawCreature?.(pic, r.sprite);
+      // Whole-pixel scale, like every other sprite in the Menu.
+      pic.style.width = `calc(var(--px) * ${pic.width})`;
+      pic.style.height = `calc(var(--px) * ${pic.height})`;
+      const text = el('div', 'pow-bestiary-text');
+      put(
+        text,
+        el('span', 'pow-bestiary-name', r.name),
+        el('span', 'pow-bestiary-line', r.kills),
+        ...(r.befriended ? [el('span', 'pow-bestiary-line', S.bestiary.befriended)] : []),
+        el('span', 'pow-bestiary-line', r.temperament),
+      );
+      put(li, h.deps.drawCreature ? pic : null, text);
+      put(ul, li);
+    }
+    return ul;
+  }
+
   private creatures(body: HTMLElement): void {
     const h = this.h;
     const { state, who } = h.deps.read();
@@ -370,28 +395,10 @@ export class ChronicleTab {
     const fishes = fishView(state);
     if (bestiary.rows.length > 0) {
       put(body, header(S.bestiary.title), el('p', 'pow-bestiary-count', bestiary.count));
-      const ul = el('ul', 'pow-bestiary');
-      for (const r of bestiary.rows) {
-        const li = el('li', 'pow-bestiary-row');
-        const pic = el('canvas', 'pow-bestiary-pic');
-        pic.setAttribute('aria-hidden', 'true');
-        h.deps.drawCreature?.(pic, r.sprite);
-        // Whole-pixel scale, like every other sprite in the Menu.
-        pic.style.width = `calc(var(--px) * ${pic.width})`;
-        pic.style.height = `calc(var(--px) * ${pic.height})`;
-        const text = el('div', 'pow-bestiary-text');
-        put(
-          text,
-          el('span', 'pow-bestiary-name', r.name),
-          el('span', 'pow-bestiary-line', r.kills),
-          ...(r.befriended ? [el('span', 'pow-bestiary-line', S.bestiary.befriended)] : []),
-          el('span', 'pow-bestiary-line', r.temperament),
-        );
-        put(li, h.deps.drawCreature ? pic : null, text);
-        put(ul, li);
-      }
-      put(body, ul);
+      put(body, this.bestiaryList(bestiary.rows));
     }
+    if (bestiary.beyond.length > 0)
+      put(body, header(S.bestiary.beyond), this.bestiaryList(bestiary.beyond));
     if (fishes.rows.length > 0) {
       put(body, header(FISH_STRINGS.title), el('p', 'pow-bestiary-count', fishes.count));
       const ul = el('ul', 'pow-fish-records');

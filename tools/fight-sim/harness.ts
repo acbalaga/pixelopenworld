@@ -23,6 +23,10 @@ import { stepWorld } from '../../src/sim/step';
 import type { TacticRule } from '../../src/sim/automationState';
 import { decide, newTacticsMemory } from '../../src/sim/tactics/decide';
 import { CREATURES } from '../../tests/support/content';
+import type { FarTwist } from '../../src/content/world/unwritten/twists';
+import { UNWRITTEN } from '../../src/content/world/unwritten/region';
+import { FAR_SIM } from '../../src/sim/far';
+import { bringFarSim } from '../../src/sim/far/hook';
 import type { CreatureDef, Temperament } from '../../src/content/creatures/types';
 import { ARMOR, type Build, type SimTier } from './builds';
 
@@ -179,6 +183,8 @@ export interface Encounter {
   step?: 'a' | 'b' | 'c';
   /** A boss id (`creatures/bosses`): the fight uses its phases, and the boss is the one to bring down. */
   boss?: string;
+  /** A creature of the Unwritten: the tier the land has raised it to, and its twists (POW-M11-03). */
+  far?: { tier: number; twists: readonly FarTwist[] };
   /** Before this encounter the avatar rests at a rest point: Health, Stamina and Focus back to full. */
   restBefore?: boolean;
 }
@@ -253,6 +259,11 @@ export function runScript(o: ScriptOptions): ScriptResult {
   // Time-to-kill targets are for clear weather. Weather has its own tests (M4-09).
   s.weatherOverride = 'clear';
   s.world = OPEN;
+  // The rules of the Unwritten run only out there.
+  if (encounters.some((e) => e.far)) {
+    bringFarSim(FAR_SIM);
+    s.region = UNWRITTEN;
+  }
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y, 'Sim_1');
   let xp = 0;
@@ -318,6 +329,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
       const y = Math.round(at.y) + dy;
       const id = e.boss ? spawnBoss(s, e.boss, x, y) : spawnCreature(s, e.creature, x, y, -1);
       if (e.step) applyStep(s, id, e.step);
+      if (e.far) FAR_SIM.dress(s, id, e.far);
       foes.push(id);
       // Engaged: already on the avatar, as the par numbers assume.
       const brain = s.entities.comps.ai[id];

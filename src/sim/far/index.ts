@@ -42,7 +42,8 @@ function forget(state: SimState): void {
   if (!p || !state.farMet) return;
   const t = feetTile(p);
   const here = farTier(Math.floor(t.x / 32), Math.floor(t.y / 32));
-  for (const k of Object.keys(state.farMet)) if (Number(k) >= here + FAR_WARN.forget) delete state.farMet[Number(k)];
+  for (const k of Object.keys(state.farMet))
+    if (Number(k) >= here + FAR_WARN.forget) delete state.farMet[Number(k)];
 }
 
 export const FAR_SIM: FarSim = {

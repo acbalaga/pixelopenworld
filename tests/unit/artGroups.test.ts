@@ -5,7 +5,7 @@ import { NODES } from '../../src/content/items/recipes';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { TILESET } from '../../src/content/world/tileset';
 import { PACK } from '../../src/content/regions/dawnmeadow/pack';
-import { ART_FIRST, ART_LATER, artFor } from '../../src/render/artGroups';
+import { ART_FAR, ART_FIRST, ART_LATER, artFor } from '../../src/render/artGroups';
 import { atlasLoader, type Manifest } from '../../src/render/atlas';
 import { decodeChunk } from '../../src/sim/world/chunk';
 
@@ -27,7 +27,7 @@ function strings(v: unknown, out: Set<string>, seen = new Set<unknown>()): Set<s
 
 describe('which art a start waits for (POW-M12-11)', () => {
   it('names every atlas once', () => {
-    expect([...ART_FIRST, ...ART_LATER].sort()).toEqual(Object.keys(manifest.atlases).sort());
+    expect([...ART_FIRST, ...ART_LATER, ...ART_FAR].sort()).toEqual(Object.keys(manifest.atlases).sort());
   });
 
   it('is the first land alone for a character who never left it, and all of it for anyone else', () => {
@@ -36,6 +36,7 @@ describe('which art a start waits for (POW-M12-11)', () => {
     expect(artFor('dawnmeadow', true)).toEqual(all);
     expect(artFor('whisperwood', false)).toEqual(all);
     expect(artFor('slice', false)).toEqual(all);
+    expect(artFor('unwritten', true)).toEqual([...all, ...ART_FAR]);
   });
 
   it("Dawnmeadow's ground, creatures, people and places are all drawn from what it waits for", () => {

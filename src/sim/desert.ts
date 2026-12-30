@@ -63,8 +63,7 @@ export function desertExposure(state: SimState, who: EntityId): number {
   if (!p) return 0;
   const t = feetTile(p);
   if (inMirage(state.region, t.x, t.y)) return 0;
-  const step =
-    farSim(state)?.exposure(state, t.x, t.y) ?? heatStepAt(state.region, t.x, t.y);
+  const step = farSim(state)?.exposure(state, t.x, t.y) ?? heatStepAt(state.region, t.x, t.y);
   if (step === null) return 0;
   const minute = minuteOfDay(state.worldTick);
   const sun = sunPct(minute);

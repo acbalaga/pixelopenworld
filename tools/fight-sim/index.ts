@@ -11,6 +11,7 @@
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
  *   --playstyles  every weapon and school against every boss, off hand empty and full (POW-M9-22)
  *   --undercroft  the Undercroft's roster, each at the par of its own tier (POW-M9-09)
+ *   --unwritten   every build in tier 8 gear against the endless land, by band (POW-M11-03)
  *   --tier78      the tier 7 and 8 builds against Frostspine's roster (POW-M9-10B)
  *   --tier56      the tier 5 and 6 builds against Ironvale's roster (POW-M9-10A)
  *   --tier34      the tier 3 and 4 builds against the tier 3 roster (POW-M8-09A)
@@ -46,6 +47,7 @@ import { runTier34 } from './tier34';
 import { runTier56 } from './tier56';
 import { runTier78 } from './tier78';
 import { runUndercroft } from './undercroft';
+import { runUnwritten, runUnwrittenPart } from './unwritten';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -109,6 +111,17 @@ if (process.argv.includes('--playstyles')) {
     arg('--out') ?? 'reports/fight-sim-playstyles.md',
     !process.argv.includes('--no-write'),
   );
+  process.exit(0);
+}
+if (process.argv.includes('--unwritten')) {
+  const part = arg('--part');
+  if (part) await runUnwrittenPart(Number(arg('--seeds')), part);
+  else
+    await runUnwritten(
+      Number(arg('--seeds') ?? 10),
+      arg('--out') ?? 'reports/fight-sim-unwritten.md',
+      !process.argv.includes('--no-write'),
+    );
   process.exit(0);
 }
 if (process.argv.includes('--tier78')) {

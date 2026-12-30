@@ -8,7 +8,7 @@ import type { PlaceDef, PlaceSpot } from './people/placeTypes';
 import type { PoiDef, SecretDef } from './pois/types';
 import type { RequestDef, ThreadDef } from './requests/types';
 import type { BuiltDungeon } from './world/dungeons/build';
-import type { RoomDef } from './world/fixtures';
+import type { FixtureDef, RoomDef } from './world/fixtures';
 import type { RumorDef } from './world/rumorTypes';
 import { indexedRegion, INDEX_CREATURES, type IndexKind } from './regionIndex';
 
@@ -78,6 +78,8 @@ export interface RegionPack {
   };
   /** The region's dungeons, with their rooms and fixtures. Absent: none, or (Dawnmeadow) always loaded. */
   dungeons?: readonly BuiltDungeon[];
+  /** Fixtures that stand in the open and belong to no dungeon (POW-M11-02). */
+  fixtures?: readonly FixtureDef[];
   /** Rooms of a region whose rooms are its own (the slice). Absent: the world's rooms. */
   rooms?: readonly RoomDef[];
 }

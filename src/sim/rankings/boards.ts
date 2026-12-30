@@ -70,7 +70,8 @@ export interface Board {
 
 /** Every creature a Bestiary can hold, in every region (the index: whatever packs are loaded). */
 const BESTIARY_ENTRIES = CREATURE_IDS.filter(
-  (c) => !c.endsWith('training_dummy') && !UNCOUNTED_REGIONS.has(indexedRegion('creature', c) ?? ''),
+  (c) =>
+    !c.endsWith('training_dummy') && !UNCOUNTED_REGIONS.has(indexedRegion('creature', c) ?? ''),
 ).length;
 const pointsIn = (life: TravelerLife, skill: string): number => {
   const i = SKILL_LIST.indexOf(skill);

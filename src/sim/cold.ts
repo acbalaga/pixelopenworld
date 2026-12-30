@@ -89,8 +89,7 @@ export function exposureOf(state: SimState, who: EntityId): number {
   if (room && !room.outdoors)
     return room.chill ? room.chill + (hasStatus(state, who, 'wet') ? C.wet : 0) : 0;
   if (inDesert(state)) return desertExposure(state, who);
-  const step =
-    farSim(state)?.exposure(state, t.x, t.y) ?? coldStepAt(state.region, t.x, t.y);
+  const step = farSim(state)?.exposure(state, t.x, t.y) ?? coldStepAt(state.region, t.x, t.y);
   if (step === null) return 0;
   const w = currentWeather(state);
   let n: number = C.exposure[step];

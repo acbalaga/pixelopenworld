@@ -1,3 +1,4 @@
+import { indexedRegion } from '../../content/regionIndex';
 import { creatureTable, findCreature } from '../../content/registry';
 /**
  * What the player sees of the Bestiary (POW-M4-05). An entry opens on a first kill (the ledger
@@ -7,6 +8,7 @@ import { creatureTable, findCreature } from '../../content/registry';
 
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import type { SimState } from '../../sim/state';
 
@@ -23,6 +25,8 @@ export interface BestiaryRowView {
 
 export interface BestiaryView {
   rows: BestiaryRowView[];
+  /** Those of the land no tally counts (POW-M11-03). */
+  beyond: BestiaryRowView[];
   /** "5 of 21 creatures known". */
   count: string;
 }
@@ -35,7 +39,7 @@ export function bestiaryView(state: SimState, who: EntityId): BestiaryView {
   const ids = Object.keys(creatureTable()).filter((id) => findCreature(id)?.archetype !== 'dummy');
   const known = (id: string): boolean =>
     (state.ledger.kills[id] ?? 0) > 0 || j?.bestiary?.[id]?.befriended === true;
-  const rows = ids.filter(known).map((id): BestiaryRowView => {
+  const row = (id: string): BestiaryRowView => {
     const def = findCreature(id)!;
     const entry = j?.bestiary?.[id];
     const seen = (entry?.temperaments ?? [])
@@ -49,6 +53,12 @@ export function bestiaryView(state: SimState, who: EntityId): BestiaryView {
       befriended: entry?.befriended === true,
       temperament: seen.length > 0 ? fill(S.seen, { list: seen.join(', ') }) : S.notSeen,
     };
-  });
-  return { rows, count: fill(S.count, { n: rows.length, total: ids.length }) };
+  };
+  const counted = ids.filter((id) => indexedRegion('creature', id) !== UNWRITTEN);
+  const rows = counted.filter(known).map(row);
+  return {
+    rows,
+    beyond: ids.filter((id) => !counted.includes(id) && known(id)).map(row),
+    count: fill(S.count, { n: rows.length, total: counted.length }),
+  };
 }

@@ -104,8 +104,6 @@ export const FAR_WARN = {
   holders: 2,
   radius: 105,
   warnTicks: 78,
-  /** Tiers a creature stands above the weapon in hand before its name has the mark. */
-  markGap: 2,
   /** Tiers past where the player is now whose warnings are forgotten, so the next trip has them again. */
   forget: 2,
 } as const;
@@ -114,4 +112,29 @@ export const FAR_WARN = {
 export const FAR_GROUND = {
   /** How far off somebody in the tall grass is noticed, percent. */
   grassNotice: 45,
+} as const;
+
+/** The vents of the Warm Ground. Whatever stands on one when it blows is scalded, a creature too. */
+export const FAR_VENT = {
+  /** In a chunk of it: at least, and up to this many more. */
+  least: 1,
+  more: 3,
+  apart: 7,
+  /** Tiles round one that are warm at any time. */
+  warm: 3,
+  /** Three seconds and a half to a beat, of which the ground swells for one. */
+  blow: { radius: 22, telegraph: 30, active: 24, period: 105, damage: 60 },
+} as const;
+
+/** The wind of the White Fells. */
+export const FAR_WIND = {
+  /** Percent of its chunks with a lane. */
+  pct: 62,
+  /** Tiles along a lane and across it. */
+  long: 16,
+  wide: 7,
+  /** Percent of a lane that has to be open ground. */
+  bare: 78,
+  /** Chunks on a side over which it blows one way. */
+  stretch: 6,
 } as const;
