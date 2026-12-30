@@ -789,7 +789,8 @@ export const UI_STRINGS = {
     turnLeft: 'Turn left',
     turnRight: 'Turn right',
     origin: 'Origin',
-    originNote: 'Only flavor. It changes where you wake and your first line, nothing else.',
+    originNote:
+      'Only flavor. Everyone starts near the first town. Your origin picks the spot and your first line, nothing else.',
     randomize: 'Randomize',
     enter: 'Enter the world',
     preview: 'Preview of your character',

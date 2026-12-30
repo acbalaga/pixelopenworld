@@ -204,6 +204,10 @@ const placements: Placement[] = [
   at('node.ash_tree', 135, 170),
   at('node.berry_bush', 152, 150),
   at('node.berry_bush', 182, 138),
+  // On the walk from the Lark bridge to the east gate, the shortest from any wake point: something
+  // to pick, and a hare over the road (regions/01 section 5, rules).
+  at('node.berry_bush', 233, 195),
+  at('spawner.za_d_meadow_hare', 231, 185),
   at('node.herb_patch', 200, 135),
   at('node.herb_patch', 208, 232),
   at('node.herb_patch', 150, 225),

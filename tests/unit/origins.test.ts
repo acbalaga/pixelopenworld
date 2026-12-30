@@ -37,13 +37,17 @@ describe('origins are data and give nothing but flavor', () => {
     expect([...wakesFor('origin.hunters_ward')]).toEqual(['w4', 'w7']);
     expect([...wakesFor('origin.river_found')]).toEqual(['w3', 'w6']);
     expect([...wakesFor('origin.pilgrims_child')]).toEqual(['w5', 'w8']);
-    // The six that came with the Whisperwood and Saltreach expansion. Each wakes in Dawnmeadow.
-    expect([...wakesFor('origin.fog_born')]).toEqual(['w4', 'w5']);
-    expect([...wakesFor('origin.lamp_minder')]).toEqual(['w2', 'w3']);
+    // The six that came with the Whisperwood and Saltreach expansion. Each wakes in Dawnmeadow, where
+    // its first line is true (POW-M12-12).
+    expect([...wakesFor('origin.fog_born')]).toEqual(['w4', 'w6']);
+    expect([...wakesFor('origin.lamp_minder')]).toEqual(['w1', 'w5']);
     expect([...wakesFor('origin.dockhands_kin')]).toEqual(['w1', 'w6']);
-    expect([...wakesFor('origin.tinkers_foundling')]).toEqual(['w3', 'w7']);
-    expect([...wakesFor('origin.herb_wifes_charge')]).toEqual(['w5', 'w6']);
-    expect([...wakesFor('origin.far_shore')]).toEqual(['w2', 'w7']);
+    expect([...wakesFor('origin.tinkers_foundling')]).toEqual(['w1', 'w2']);
+    expect([...wakesFor('origin.herb_wifes_charge')]).toEqual(['w7', 'w8']);
+    expect([...wakesFor('origin.far_shore')]).toEqual(['w2', 'w8']);
+    // Every wake point belongs to someone besides the Unremembered.
+    const named = ORIGIN_IDS.filter((id) => id !== DEFAULT_ORIGIN).flatMap((id) => wakesFor(id));
+    expect([...new Set(named)].sort()).toEqual([...WAKE_IDS]);
     // A save from a newer build with an origin this build does not know draws from all eight.
     expect(wakesFor('origin.from_the_future')).toEqual(wakesFor(DEFAULT_ORIGIN));
   });

@@ -8,6 +8,7 @@ export const SIGN_STRINGS: Readonly<Record<string, string>> = {
   'sign.gate_w': 'West gate. The road runs out to Fernside Edge, and on to Whisperwood.',
   'sign.gate_e': 'East gate. The road crosses the Lark to Millbrook and the coast.',
   'sign.milestone': 'Hearthford to the south. Stonecrop to the north.',
+  'sign.shepherd_hut': 'Hearthford to the north-east. Fernside Edge to the north.',
   'sign.tree_shrine': 'A tree shrine. Folk leave a berry or a flower, and pass on.',
   'sign.windmill_hill': 'Windmill Hill. On a clear day the whole Lark valley lies below.',
   'sign.sea_cliffs': 'The sea cliffs. Keep back from the edge.',

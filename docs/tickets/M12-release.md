@@ -118,6 +118,19 @@ Scope:
 Out of scope: the save format, new art, anything else from M11 or M12.
 Acceptance: a first visit reaches the title with none of the other lands' files asked for (e2e). A build with no code changes fetches no hashed file (e2e, unit). An install that lost a file does not activate, and its next try fetches only what is missing (unit). The version that was live before updates to this one with its save as it was. Everything Dawnmeadow draws is in the art its start waits for (unit). Play-ready JS at least 40 KB under budget. Install and its steps fit an iPhone SE. Owner check on his own phone, in the browser and installed.
 
+### POW-M12-12 Every start fits its words
+
+Size: S Depends: M4-19 Status: DONE
+Refs: design/regions/01-dawnmeadow (Wake points), design/09-ui-ux (Avatar setup)
+
+Goal: owner, 2026-12-29: "check the starting points of new characters and check if they are aligned", then his pick of 2026-12-30, "Words, spots and map". The check found every start safe and even, and twelve of the 22 pairings of an origin and a wake point with a first line that was not true there.
+Words: four first lines are reworded, so that each is true at every point their origin draws from. Setup says that everyone starts near the first town.
+Spots: Fog-born, Lamp-minder, Tinker's foundling, Herb-wife's charge and Far-shore born draw from points that suit them. The eight points stay where they are.
+Map: a signpost by the shepherd's hut (W7), where no road or town is in view. A berry bush and a hare on the walk from the Lark bridge (W3), which passed nothing.
+Kept: the save's shape, and every character already made (the point and the line are used once, when one is made). An origin's `ground` number, which nothing read, is gone.
+Acceptance: `tests/unit/origins.test.ts`: the subsets, and every point used. `tests/sim/starts.test.ts`: the sign, the bush and the hare are within reach of a new character, come once into a save made before them, and nobody saved on their tiles is stuck.
+Follow-ups: none of it has been tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

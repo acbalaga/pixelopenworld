@@ -283,7 +283,9 @@ describe('the shallows bake', () => {
     // Both when POW-M9-30 moved the note off the hedge maze's chest (chunk 4-4), and gave Whisperwood
     // its jetty crayfish, a Mireling and wild honeygrapes (chunks 3-4, 3-8, 4-1, 5-1 and 5-2).
     // Both when POW-M10-04 set the old writing out, and Whisperwood's fallen giant came down off the cliffs.
-    dawnmeadow: '34522f4edffbd1d466343dbc3e1ece627247ee6552039c6926be98869ec9838c',
+    // Dawnmeadow's when POW-M12-12 put a sign by the shepherd's hut, and a berry bush and a hare by the
+    // Lark bridge: chunks 3-7, 7-5 and 7-6.
+    dawnmeadow: 'b24d3dbc1cc6fc2f0676ecf1ca11ad4cb1b51003ac149df36ee27e58b6a3fded',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.

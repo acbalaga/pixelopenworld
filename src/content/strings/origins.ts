@@ -1,16 +1,18 @@
 /**
- * Origin text (M4-19). Each first line describes the moment of waking and nothing else. It never
+ * Origin text (M4-19). Each first line describes the moment of waking and nothing else, and is true
+ * at every wake point its origin draws from (`content/world/origins.ts`). It never
  * explains the world or the hidden layer. No em dashes.
  */
 export const ORIGIN_STRINGS: Readonly<Record<string, string>> = {
   'origin.unremembered.name': 'Unremembered',
   'origin.unremembered.blurb':
     'You do not recall how you came here. Anywhere in the meadow might do.',
-  'origin.unremembered.first': 'Grass, a road, smoke from a town. That is as much as you have.',
+  'origin.unremembered.first':
+    'Grass under you, wind over you, a town somewhere near. That is as much as you have.',
 
   'origin.farmhand.name': 'Farmhand',
   'origin.farmhand.blurb': 'Hands used to hay and fences, and a back that knows a long day.',
-  'origin.farmhand.first': 'Hay in your hair. Somewhere close, a mill is turning.',
+  'origin.farmhand.first': 'Hay in your hair. Somewhere close, a gate creaks on its hinge.',
 
   'origin.road_weary.name': 'Road-weary',
   'origin.road_weary.blurb': 'A long way behind you, and your feet remember every mile of it.',
@@ -32,7 +34,7 @@ export const ORIGIN_STRINGS: Readonly<Record<string, string>> = {
   'origin.pilgrims_child.blurb':
     'You grew up between shrines and roadside benches, always on the way.',
   'origin.pilgrims_child.first':
-    'A bench, a few flowers, a bell somewhere far off. You know this kind of place.',
+    'Worn stone, a few flowers, a bell somewhere far off. You know this kind of place.',
 
   'origin.fog_born.name': 'Fog-born',
   'origin.fog_born.blurb':
@@ -49,7 +51,7 @@ export const ORIGIN_STRINGS: Readonly<Record<string, string>> = {
   'origin.dockhands_kin.blurb':
     'Raised on rope and tar, with a ready word for anyone lifting wrong.',
   'origin.dockhands_kin.first':
-    'Salt on the wind, though no sea is near. A coil of rope lies by your hand.',
+    'The wind smells of salt. Your hand closes on a rope that is not there.',
 
   'origin.tinkers_foundling.name': "Tinker's foundling",
   'origin.tinkers_foundling.blurb':
