@@ -39,6 +39,7 @@ import {
   TIER7_PAR,
   TIER8_PAR,
   UNDERCROFT_PAR,
+  UNWRITTEN_OWN,
 } from './targets';
 import { runPatrol } from './patrol';
 import { runPlaystyles } from './playstyles';
@@ -223,6 +224,8 @@ for (const b of BUILDS)
       if (TIER8_PAR.has(creature)) continue;
       // The Undercroft's at the par of its own tier, in `--undercroft` (POW-M9-09).
       if (UNDERCROFT_PAR.has(creature)) continue;
+      // The Unwritten's, in `--unwritten` (POW-M11-03).
+      if (UNWRITTEN_OWN.has(creature)) continue;
       // The tuned tier 3 bosses are checked at tier 3 par by `--tier34` (POW-M8-10 part C).
       if (TIER3_PAR.has(creature)) continue;
       cell(b, tier, creature, 1);
