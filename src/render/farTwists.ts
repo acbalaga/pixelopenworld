@@ -14,12 +14,12 @@ import { Layer } from './renderer';
  */
 
 const c = (i: number): string => PALETTE[i] as string;
-const DARK = c(16);
-const EARTH = c(45);
-const EARTH_LIT = c(46);
+const DARK = c(32);
+const EARTH = c(33);
+const EARTH_LIT = c(34);
 const PLATE = c(18);
 const PLATE_LIT = c(19);
-const GLOW = c(22);
+const GLOW = c(23);
 const PALE = c(3);
 const SACK = c(34);
 const SACK_LIT = c(35);
@@ -38,12 +38,12 @@ function mound(pen: FarPen, x: number, y: number, now: number): void {
 
 /** Plates of stone over the front of it: that way round, a blow does little. */
 function plates(pen: FarPen, x: number, y: number, tall: number, facing: number): void {
-  const step = Math.max(4, Math.round(tall / 4));
+  const step = Math.max(4, Math.round(tall / 5));
   if (facing === 0) return;
   for (let i = 0; i < 3; i++) {
     const across = facing === 4;
     const px = across ? x + (i - 1) * 6 - 3 : x + (facing === 2 ? 5 : -10) + (i === 1 ? 1 : 0);
-    const py = across ? y - Math.round(tall * 0.42) + (i === 1 ? 1 : 0) : y - 4 - (i + 1) * step;
+    const py = across ? y - Math.round(tall * 0.36) + (i === 1 ? 1 : 0) : y - 2 - (i + 1) * step;
     pen.drawRect(Layer.Overhead, px - 1, py - 1, 7, 7, c(0));
     pen.drawRect(Layer.Overhead, px, py, 5, 5, PLATE);
     pen.drawRect(Layer.Overhead, px, py, 5, 2, PLATE_LIT);
@@ -121,7 +121,7 @@ const drawTwists: DrawTwists = (pen, state, id, twists, { x, y, tall, facing }, 
     // Somebody else's bag, over its back.
     const side = facing === 2 ? -1 : 1;
     const bx = x + side * 5;
-    const by = y - Math.round(tall * 0.62);
+    const by = y - Math.round(tall * 0.52);
     pen.drawRect(Layer.Overhead, bx - 4, by - 1, 8, 8, c(0));
     pen.drawRect(Layer.Overhead, bx - 3, by, 6, 6, SACK);
     pen.drawRect(Layer.Overhead, bx - 3, by, 3, 3, SACK_LIT);
@@ -160,10 +160,14 @@ function drawGround(pen: FarPen, state: SimState, now: number): void {
     } else if (t < V.telegraph + V.active) {
       const k = (t - V.telegraph) / V.active;
       for (let i = 0; i < 9; i++) {
-        const up = Math.round((k * 1.3 + i / 9) * 34);
-        const w = 5 + ((i * 5) % 7) + Math.round(k * 6);
-        const side = Math.round(Math.sin(i * 2.4 + now / 130) * (4 + k * 7));
-        pen.drawRect(Layer.Overhead, x + side - (w >> 1), y - up, w, w - 2, PALE, 0.62 * (1 - k));
+        // A column that climbs and spreads: the puffs near the vent are small and thick, the high ones thin.
+        const high = ((i + 1) / 9) * Math.min(1, 0.35 + k);
+        const w = 4 + Math.round(high * 9) + (i % 3);
+        const side = Math.round(Math.sin(i * 2.4 + now / 130) * (1 + high * 8));
+        const at = { x: x + side - (w >> 1), y: y - Math.round(high * 46) };
+        const alpha = 0.7 * (1 - 0.6 * high) * (1 - k * k);
+        pen.drawRect(Layer.Overhead, at.x + 1, at.y, w - 2, w, PALE, alpha);
+        pen.drawRect(Layer.Overhead, at.x, at.y + 1, w, w - 2, PALE, alpha);
       }
     }
   }

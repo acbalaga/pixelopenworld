@@ -126,7 +126,7 @@ const LIST: CreatureDef[] = [
       drop('item.essence_gale_pure', 1),
       coin(65, 18, 30),
     ],
-    voice: 'howl',
+    voice: 'bark',
   }),
   // ---- Red Waste
   make({
@@ -216,7 +216,7 @@ const LIST: CreatureDef[] = [
       drop('item.essence_gale_pure', 1),
       coin(70, 20, 34),
     ],
-    voice: 'howl',
+    voice: 'roar',
   }),
   make({
     id: 'creature.great_crane',
@@ -302,7 +302,7 @@ const LIST: CreatureDef[] = [
     drops: [
       drop('item.silver_sap', 30),
       drop('item.skystone_ore', 25),
-      drop('item.essence_hexing_pure', 1),
+      drop('item.essence_stone_pure', 1),
       coin(70, 20, 34),
     ],
     voice: 'rustle',
@@ -336,7 +336,7 @@ const LIST: CreatureDef[] = [
       drop('item.essence_ember_pure', 1),
       coin(70, 20, 34),
     ],
-    voice: 'croak',
+    voice: 'squelch',
   }),
   make({
     id: 'creature.vent_crab',

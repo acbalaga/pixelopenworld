@@ -7,8 +7,7 @@ import { FISH } from '../../src/content/fishing/fish';
 import { ITEMS } from '../../src/content/items';
 import { FRAGMENTS, fragmentFixture } from '../../src/content/lore/fragments';
 import { friendList, requestTable, threadList } from '../../src/content/registry';
-import { INDEX_REGIONS,
-  UNCOUNTED_REGIONS, indexedRegion } from '../../src/content/regionIndex';
+import { INDEX_REGIONS, UNCOUNTED_REGIONS, indexedRegion } from '../../src/content/regionIndex';
 import { dungeonOfRoom } from '../../src/content/world/dungeons';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { roomAt } from '../../src/content/world/rooms';
@@ -65,56 +64,58 @@ const APART = new Set(['singular', 'grant', 'start', 'buyback', 'mailGift']);
 
 export function buildTallies(): Tallies {
   const requests = Object.values(requestTable());
-  const lands = INDEX_REGIONS.filter((r) => !UNCOUNTED_REGIONS.has(r.id)).map(({ id: region }): LandTally => {
-    const placed = placedIn(region);
-    const chests = new Map<string, number[]>();
-    for (const o of placed) {
-      const def = FIXTURES[o.kind];
-      if (def?.type !== 'chest') continue;
-      const room = roomAt(o.tx, o.ty, region);
-      const dungeon = room ? dungeonOfRoom(room.id) : null;
-      if (dungeon)
-        (chests.get(dungeon) ?? chests.set(dungeon, []).get(dungeon)!).push(spotOf(o.tx, o.ty));
-    }
-    return {
-      region,
-      chunks: chunkRows(region),
-      requests: bare(
-        'request.',
-        requests.filter((r) => r.region === region && !r.thread).map((r) => r.id),
-      ),
-      threads: threadList()
-        .map((t) => requests.filter((r) => r.thread === t.id && r.region === region))
-        .filter((l) => l.length > 0)
-        .map((l) =>
-          bare(
-            'request.',
-            l.map((r) => r.id),
-          ),
+  const lands = INDEX_REGIONS.filter((r) => !UNCOUNTED_REGIONS.has(r.id)).map(
+    ({ id: region }): LandTally => {
+      const placed = placedIn(region);
+      const chests = new Map<string, number[]>();
+      for (const o of placed) {
+        const def = FIXTURES[o.kind];
+        if (def?.type !== 'chest') continue;
+        const room = roomAt(o.tx, o.ty, region);
+        const dungeon = room ? dungeonOfRoom(room.id) : null;
+        if (dungeon)
+          (chests.get(dungeon) ?? chests.set(dungeon, []).get(dungeon)!).push(spotOf(o.tx, o.ty));
+      }
+      return {
+        region,
+        chunks: chunkRows(region),
+        requests: bare(
+          'request.',
+          requests.filter((r) => r.region === region && !r.thread).map((r) => r.id),
         ),
-      dungeons: Object.values(DUNGEONS)
-        .filter((d) => d.region === region)
-        .map((d) => ({
-          ...(d.boss ? { boss: d.boss } : {}),
-          chests: (chests.get(d.id) ?? []).sort((a, b) => a - b),
-        })),
-      people: bare(
-        'npc.',
-        friendList()
-          .filter((f) => indexedRegion('npc', f.npc) === region)
-          .map((f) => f.npc),
-      ),
-      halls: placed
-        .filter((o) => FIXTURES[o.kind]?.type === 'guildHall')
-        .map((o) => [
-          Math.floor(o.tx / MAP_BALANCE.blockTiles),
-          Math.floor(o.ty / MAP_BALANCE.blockTiles),
-        ]),
-      lore: FRAGMENTS.filter((f) => placed.some((o) => o.kind === fragmentFixture(f.id))).map(
-        (f) => f.id,
-      ),
-    };
-  });
+        threads: threadList()
+          .map((t) => requests.filter((r) => r.thread === t.id && r.region === region))
+          .filter((l) => l.length > 0)
+          .map((l) =>
+            bare(
+              'request.',
+              l.map((r) => r.id),
+            ),
+          ),
+        dungeons: Object.values(DUNGEONS)
+          .filter((d) => d.region === region)
+          .map((d) => ({
+            ...(d.boss ? { boss: d.boss } : {}),
+            chests: (chests.get(d.id) ?? []).sort((a, b) => a - b),
+          })),
+        people: bare(
+          'npc.',
+          friendList()
+            .filter((f) => indexedRegion('npc', f.npc) === region)
+            .map((f) => f.npc),
+        ),
+        halls: placed
+          .filter((o) => FIXTURES[o.kind]?.type === 'guildHall')
+          .map((o) => [
+            Math.floor(o.tx / MAP_BALANCE.blockTiles),
+            Math.floor(o.ty / MAP_BALANCE.blockTiles),
+          ]),
+        lore: FRAGMENTS.filter((f) => placed.some((o) => o.kind === fragmentFixture(f.id))).map(
+          (f) => f.id,
+        ),
+      };
+    },
+  );
   // Beyond the tally, and the sample dungeon's key, which no land has.
   const left = new Set<string>([
     ...FISH.filter((f) => f.legend).map((f) => f.item),

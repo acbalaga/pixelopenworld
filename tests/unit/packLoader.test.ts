@@ -110,6 +110,7 @@ describe('the pack loader', () => {
       'slice',
       'sunken_mire',
       'undercroft',
+      'unwritten',
       'whisperwood',
     ]);
   });
