@@ -589,6 +589,32 @@ const crown: TileDef[] = [
   ].map((n) => solidTile(`tile.${n}`)),
 ];
 
+/** The Unwritten's own tiles (POW-M11-02). Their sprites are in `region-10`. */
+const unwritten: TileDef[] = [
+  ...[0, 1].map((v) => baseTile(`tile.orangemud_${v}`)),
+  { ...detailTile('tile.mud_pot'), tags: [] },
+  ...[0, 1, 2].map((v) =>
+    solidTile(`tile.long_grass_${v}`, { collision: 'none', tags: ['flammable'] }),
+  ),
+  ...[0, 1].map((v) =>
+    solidTile(`tile.stone_trunk_${v}_canopy`, { layer: 'overhead', collision: 'none' }),
+  ),
+  ...[
+    'stone_trunk_0_trunk',
+    'stone_trunk_1_trunk',
+    'stone_stump',
+    'stone_log',
+    'black_rock_0',
+    'black_rock_1',
+    'black_cliff',
+    'black_cliff_top',
+    'grey_cliff',
+    'grey_cliff_top',
+    'red_pillar_0',
+    'red_pillar_1',
+  ].map((n) => solidTile(`tile.${n}`)),
+];
+
 /**
  * The Glass Desert's own tiles (POW-M9-06): its sands, glass and salt, red rock, the caravan city's
  * wagons and tents, the buried city, and the dungeons' fronts. Their sprites are in `region-7`.
@@ -698,5 +724,6 @@ export const CORE_TILES: readonly TileDef[] = [
   ...frostspine,
   ...glassDesert,
   ...crown,
+  ...unwritten,
   ...shutRooms,
 ];

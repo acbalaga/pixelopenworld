@@ -65,6 +65,8 @@ export const Terrain = {
   GiltFloor: 42,
   GoldLitter: 43,
   KingRoad: 44,
+  /** The Unwritten's warm ground (POW-M11-02). */
+  OrangeMud: 45,
 } as const;
 
 /** How each terrain is drawn. Overlays are autotiled on top of the base grass. */
@@ -237,6 +239,7 @@ export const TERRAINS: readonly TerrainInfo[] = [
       [Terrain.GiltFloor, 'giltfloor'],
       [Terrain.GoldLitter, 'goldlitter'],
       [Terrain.KingRoad, 'kingroad'],
+      [Terrain.OrangeMud, 'orangemud'],
     ] as const
   ).map(([id, key]) => ({
     id,
@@ -806,6 +809,25 @@ export const TILESET: readonly string[] = [
   'tile.sr_try_3',
   'tile.sr_flowers',
   'tile.sr_stool',
+  // The Unwritten (POW-M11-02).
+  'tile.long_grass_0',
+  'tile.long_grass_1',
+  'tile.long_grass_2',
+  'tile.stone_trunk_0_trunk',
+  'tile.stone_trunk_0_canopy',
+  'tile.stone_trunk_1_trunk',
+  'tile.stone_trunk_1_canopy',
+  'tile.stone_stump',
+  'tile.stone_log',
+  'tile.black_rock_0',
+  'tile.black_rock_1',
+  'tile.black_cliff',
+  'tile.black_cliff_top',
+  'tile.grey_cliff',
+  'tile.grey_cliff_top',
+  'tile.red_pillar_0',
+  'tile.red_pillar_1',
+  'tile.mud_pot',
 ];
 
 /**
@@ -889,6 +911,9 @@ export const TILE_FLAGS: Readonly<Record<string, readonly TileFlag[]>> = {
   'tile.peat_stack': ['flammable'],
   'tile.punt': ['flammable'],
   'tile.eel_trap': ['flammable'],
+  'tile.long_grass_0': ['flammable'],
+  'tile.long_grass_1': ['flammable'],
+  'tile.long_grass_2': ['flammable'],
 };
 
 /** True if the tile definition id carries the flag. */

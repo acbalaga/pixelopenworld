@@ -11,6 +11,11 @@
       "image": "atlas-dungeon.png",
       "width": 2048
     },
+    "region-10": {
+      "height": 90,
+      "image": "atlas-region-10.png",
+      "width": 256
+    },
     "region-2": {
       "height": 506,
       "image": "atlas-region-2.png",
@@ -145577,6 +145582,496 @@
         16
       ]
     },
+    "tile.black_cliff": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 65,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        14
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.black_cliff_top": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 86,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        14
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.black_rock_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 45,
+          "y": 58,
+          "w": 16,
+          "h": 18
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        16
+      ],
+      "pad": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "size": [
+        16,
+        18
+      ]
+    },
+    "tile.black_rock_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 149,
+          "y": 58,
+          "w": 16,
+          "h": 18
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        16
+      ],
+      "pad": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "size": [
+        16,
+        18
+      ]
+    },
+    "tile.grey_cliff": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 107,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        14
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.grey_cliff_top": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 128,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        14
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.long_grass_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 203,
+          "y": 1,
+          "w": 16,
+          "h": 28
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        26
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        3
+      ],
+      "size": [
+        16,
+        28
+      ]
+    },
+    "tile.long_grass_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 224,
+          "y": 1,
+          "w": 16,
+          "h": 28
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        26
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        3
+      ],
+      "size": [
+        16,
+        28
+      ]
+    },
+    "tile.long_grass_2": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1,
+          "y": 58,
+          "w": 16,
+          "h": 28
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        26
+      ],
+      "pad": [
+        0,
+        0,
+        4,
+        3
+      ],
+      "size": [
+        16,
+        28
+      ]
+    },
+    "tile.mud_pot": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 188,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        14
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.orangemud_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 205,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.orangemud_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 222,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.red_pillar_0": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 107,
+          "y": 1,
+          "w": 22,
+          "h": 46
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        11,
+        44
+      ],
+      "pad": [
+        0,
+        0,
+        2,
+        5
+      ],
+      "size": [
+        22,
+        46
+      ]
+    },
+    "tile.red_pillar_1": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 132,
+          "y": 1,
+          "w": 22,
+          "h": 34
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        11,
+        32
+      ],
+      "pad": [
+        0,
+        0,
+        2,
+        5
+      ],
+      "size": [
+        22,
+        34
+      ]
+    },
+    "tile.stone_log": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 168,
+          "y": 58,
+          "w": 16,
+          "h": 16
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        8,
+        14
+      ],
+      "pad": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "size": [
+        16,
+        16
+      ]
+    },
+    "tile.stone_stump": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 22,
+          "y": 58,
+          "w": 20,
+          "h": 26
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        10,
+        24
+      ],
+      "pad": [
+        0,
+        0,
+        2,
+        4
+      ],
+      "size": [
+        20,
+        26
+      ]
+    },
+    "tile.stone_trunk_0_canopy": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 1,
+          "y": 1,
+          "w": 52,
+          "h": 56
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        26,
+        54
+      ],
+      "size": [
+        52,
+        56
+      ]
+    },
+    "tile.stone_trunk_0_trunk": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 157,
+          "y": 1,
+          "w": 20,
+          "h": 34
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        10,
+        32
+      ],
+      "pad": [
+        0,
+        0,
+        2,
+        4
+      ],
+      "size": [
+        20,
+        34
+      ]
+    },
+    "tile.stone_trunk_1_canopy": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 54,
+          "y": 1,
+          "w": 52,
+          "h": 56
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        26,
+        54
+      ],
+      "size": [
+        52,
+        56
+      ]
+    },
+    "tile.stone_trunk_1_trunk": {
+      "anims": {},
+      "frames": {
+        "base": {
+          "x": 180,
+          "y": 1,
+          "w": 20,
+          "h": 34
+        }
+      },
+      "group": "region-10",
+      "origin": [
+        10,
+        32
+      ],
+      "pad": [
+        0,
+        0,
+        2,
+        4
+      ],
+      "size": [
+        20,
+        34
+      ]
+    },
     "creature.barkback_beetle": {
       "anims": {
         "attack_down": {
@@ -257669,6 +258164,38 @@
       "collision": "full",
       "tags": []
     },
+    "tile.black_cliff": {
+      "id": "tile.black_cliff",
+      "sprite": "tile.black_cliff",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.black_cliff_top": {
+      "id": "tile.black_cliff_top",
+      "sprite": "tile.black_cliff_top",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.black_rock_0": {
+      "id": "tile.black_rock_0",
+      "sprite": "tile.black_rock_0",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.black_rock_1": {
+      "id": "tile.black_rock_1",
+      "sprite": "tile.black_rock_1",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.blizzard_beast": {
       "id": "tile.blizzard_beast",
       "sprite": "tile.blizzard_beast",
@@ -282343,6 +282870,22 @@
       "collision": "full",
       "tags": []
     },
+    "tile.grey_cliff": {
+      "id": "tile.grey_cliff",
+      "sprite": "tile.grey_cliff",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.grey_cliff_top": {
+      "id": "tile.grey_cliff_top",
+      "sprite": "tile.grey_cliff_top",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
     "tile.guest_table": {
       "id": "tile.guest_table",
       "sprite": "tile.guest_table",
@@ -282785,6 +283328,36 @@
       "collision": "full",
       "tags": []
     },
+    "tile.long_grass_0": {
+      "id": "tile.long_grass_0",
+      "sprite": "tile.long_grass_0",
+      "frame": "base",
+      "layer": "object",
+      "collision": "none",
+      "tags": [
+        "flammable"
+      ]
+    },
+    "tile.long_grass_1": {
+      "id": "tile.long_grass_1",
+      "sprite": "tile.long_grass_1",
+      "frame": "base",
+      "layer": "object",
+      "collision": "none",
+      "tags": [
+        "flammable"
+      ]
+    },
+    "tile.long_grass_2": {
+      "id": "tile.long_grass_2",
+      "sprite": "tile.long_grass_2",
+      "frame": "base",
+      "layer": "object",
+      "collision": "none",
+      "tags": [
+        "flammable"
+      ]
+    },
     "tile.loom_cloth": {
       "id": "tile.loom_cloth",
       "sprite": "tile.loom_cloth",
@@ -283016,6 +283589,14 @@
         "flammable"
       ]
     },
+    "tile.mud_pot": {
+      "id": "tile.mud_pot",
+      "sprite": "tile.mud_pot",
+      "frame": "base",
+      "layer": "detail",
+      "collision": "none",
+      "tags": []
+    },
     "tile.mushroom_0": {
       "id": "tile.mushroom_0",
       "sprite": "tile.mushroom_0",
@@ -283136,6 +283717,22 @@
       "tags": [],
       "id": "tile.oldpaving_1",
       "sprite": "tile.oldpaving_1",
+      "frame": "base"
+    },
+    "tile.orangemud_0": {
+      "layer": "ground",
+      "collision": "none",
+      "tags": [],
+      "id": "tile.orangemud_0",
+      "sprite": "tile.orangemud_0",
+      "frame": "base"
+    },
+    "tile.orangemud_1": {
+      "layer": "ground",
+      "collision": "none",
+      "tags": [],
+      "id": "tile.orangemud_1",
+      "sprite": "tile.orangemud_1",
       "frame": "base"
     },
     "tile.pan_edge": {
@@ -283426,6 +284023,22 @@
       "frame": "base",
       "layer": "detail",
       "collision": "none",
+      "tags": []
+    },
+    "tile.red_pillar_0": {
+      "id": "tile.red_pillar_0",
+      "sprite": "tile.red_pillar_0",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.red_pillar_1": {
+      "id": "tile.red_pillar_1",
+      "sprite": "tile.red_pillar_1",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
       "tags": []
     },
     "tile.red_rock_0": {
@@ -284685,6 +285298,54 @@
       "frame": "base",
       "layer": "detail",
       "collision": "none",
+      "tags": []
+    },
+    "tile.stone_log": {
+      "id": "tile.stone_log",
+      "sprite": "tile.stone_log",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.stone_stump": {
+      "id": "tile.stone_stump",
+      "sprite": "tile.stone_stump",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.stone_trunk_0_canopy": {
+      "id": "tile.stone_trunk_0_canopy",
+      "sprite": "tile.stone_trunk_0_canopy",
+      "frame": "base",
+      "layer": "overhead",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.stone_trunk_0_trunk": {
+      "id": "tile.stone_trunk_0_trunk",
+      "sprite": "tile.stone_trunk_0_trunk",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
+      "tags": []
+    },
+    "tile.stone_trunk_1_canopy": {
+      "id": "tile.stone_trunk_1_canopy",
+      "sprite": "tile.stone_trunk_1_canopy",
+      "frame": "base",
+      "layer": "overhead",
+      "collision": "none",
+      "tags": []
+    },
+    "tile.stone_trunk_1_trunk": {
+      "id": "tile.stone_trunk_1_trunk",
+      "sprite": "tile.stone_trunk_1_trunk",
+      "frame": "base",
+      "layer": "object",
+      "collision": "full",
       "tags": []
     },
     "tile.storm_scorch": {

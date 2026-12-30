@@ -103,7 +103,11 @@ export const MAP_MARK = {
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */
 function kindOfTile(def: string): number {
-  if (/^tile\.(tree_|bush_|alder_|cloudpine_|ironpalm_|cactus_|crownwood_|hedge_)/.test(def))
+  if (
+    /^tile\.(tree_|bush_|alder_|cloudpine_|ironpalm_|cactus_|crownwood_|hedge_|stone_trunk_)/.test(
+      def,
+    )
+  )
     return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
   if (
@@ -113,12 +117,12 @@ function kindOfTile(def: string): number {
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack|crown_cliff|crown_rock|storm_spire)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack|crown_cliff|crown_rock|storm_spire|black_|grey_cliff|red_pillar|stone_log)/.test(
       def,
     )
   )
     return Cell.Rock;
-  if (/^tile\.(crop_|hay_|reeds_|cattail_)/.test(def)) return Cell.Crop;
+  if (/^tile\.(crop_|hay_|reeds_|cattail_|long_grass_)/.test(def)) return Cell.Crop;
   return Cell.Unknown;
 }
 
@@ -156,6 +160,7 @@ export function terrainCell(id: number): number {
     case Terrain.Mats:
       return Cell.Cobble;
     case Terrain.Drove:
+    case Terrain.OrangeMud:
       return Cell.Dirt;
     case Terrain.Dune:
       return Cell.Sand;

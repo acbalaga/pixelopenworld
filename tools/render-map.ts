@@ -1,13 +1,14 @@
 // CLI: `tsx tools/render-map.ts [out.png] [x0,y0,x1,y1] [--region <id>]`. Stitches the baked chunks
 // of the slice map (or of a baked region under baked/world/<id>) into one PNG, with the same layers and tile art the game draws (no entities). Optional
-// rectangle in tiles crops the render.
+// rectangle in tiles crops the render. `--region unwritten` makes its chunks, and needs the rectangle.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { GRASS_VARIANTS, TERRAINS, TILESET } from '../src/content/world/tileset';
 import { blobIndex } from '../src/shared/autotile';
-import { CHUNK_TILES, decodeChunk, tileIndex } from '../src/sim/world/chunk';
+import { CHUNK_TILES, decodeChunk, tileIndex, type Chunk } from '../src/sim/world/chunk';
+import { farGround } from '../src/sim/world/far/chunk';
 import { TileWorld } from '../src/sim/world/world';
 import { readdirSync } from 'node:fs';
 
@@ -42,18 +43,35 @@ if (ri >= 0) argv.splice(ri, 2);
 const di = argv.indexOf('--down');
 const down = di >= 0 ? Math.max(1, Number(argv[di + 1])) : 1;
 if (di >= 0) argv.splice(di, 2);
-const chunkDir = join(baked, 'world', region);
-const files = readdirSync(chunkDir).filter((n) => /^chunk-\d+-\d+\.bin$/.test(n));
-const world = new TileWorld(
-  files.map((f) => decodeChunk(new Uint8Array(readFileSync(join(chunkDir, f))))),
-);
+const crop = argv[1]?.split(',').map(Number);
+const world = new TileWorld(region === 'unwritten' ? madeChunks() : bakedChunks());
 const b = world.bounds();
 if (!b) throw new Error('no slice chunks baked');
 
-const crop = argv[1]?.split(',').map(Number);
 const [cx0, cy0, cx1, cy1] =
   crop && crop.length === 4 ? (crop as [number, number, number, number]) : [b.x0, b.y0, b.x1, b.y1];
 const out = new PNG({ width: (cx1 - cx0) * 16, height: (cy1 - cy0) * 16 });
+
+function bakedChunks(): Chunk[] {
+  const dir = join(baked, 'world', region);
+  return readdirSync(dir)
+    .filter((n) => /^chunk-\d+-\d+\.bin$/.test(n))
+    .map((f) => decodeChunk(new Uint8Array(readFileSync(join(dir, f)))));
+}
+
+/** The Unwritten has no baked files: the chunks under the rectangle are made (POW-M11-02). */
+function madeChunks(): Chunk[] {
+  if (crop?.length !== 4) throw new Error('the Unwritten has no end: give a rectangle in tiles');
+  const [x0, y0, x1, y1] = crop.map((v) => Math.floor(v / CHUNK_TILES)) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const out: Chunk[] = [];
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) out.push(farGround(cx, cy));
+  return out;
+}
 
 /** Draws a frame with its top left at (dx, dy), alpha blended. */
 function blit(sprite: string, frame: string, dx: number, dy: number): void {
