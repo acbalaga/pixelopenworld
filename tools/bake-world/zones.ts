@@ -23,7 +23,7 @@ import { BakeError } from '../../src/sim/world/bakeError';
 import { CHUNK_TILES, Solid } from '../../src/sim/world/chunk';
 import { collisionOfCell } from '../bake-assets/world';
 import { Grid, Protect } from './grid';
-import { h32 } from './rng';
+import { h32 } from '../../src/sim/world/fill/roll';
 
 const ROAMERS = {
   ...DM_ROAMERS,
