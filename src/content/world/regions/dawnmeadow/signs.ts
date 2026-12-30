@@ -22,6 +22,8 @@ export const PLACED_SIGNS: readonly SignDef[] = [
   vista('delta_lookout'),
   // Where the wood road leaves the Thornwall road (POW-M8-33).
   { id: 'wood_fork', x: 50, y: 156 },
+  // By the shepherd's hut, where a new character may wake with no road or town in view.
+  { id: 'shepherd_hut', x: 113, y: 236 },
   { id: 'millbrook', x: 280, y: 126 },
   { id: 'reedmouth', x: 292, y: 242 },
   { id: 'stonecrop', x: 176, y: 60 },

@@ -110,25 +110,25 @@ Tents and a crane at the quarry lip. Waystone at the crane. Garrick. Mining and 
 
 ## 5. Wake points
 
-A new character wakes at one of eight points (D19), drawn by the character's seed from the subset its origin allows. Each is one to three minutes' walk from a Hearthford gate, along a road or with the town in sight.
+A new character wakes at one of eight points (D19), drawn by the character's seed from the subset its origin allows. Each is 4 to 22 seconds' walk from the town wall, along a road or with something to walk to in sight.
 
-| #   | Wake point                      | Chunk | Walk to gate | Origins                                   | On the way                                             |
-| --- | ------------------------------- | ----- | ------------ | ----------------------------------------- | ------------------------------------------------------ |
-| W1  | Hayfield above Millbrook        | 8,3   | 2.5 min      | Unremembered, Farmhand                    | Berry bushes, the mill in view, Downs Rams grazing     |
-| W2  | Ditch by the east road          | 8,5   | 1.5 min      | Unremembered, Road-weary                  | A dropped satchel with string, the Lark bridge         |
-| W3  | Under the old Lark bridge       | 7,6   | 1 min        | Unremembered, River-found                 | A fishing spot, reeds, a Mossling patch (curious)      |
-| W4  | Hunter's lean-to, Fernside edge | 2,5   | 2.5 min      | Unremembered, Hunter's ward               | Herb patches, a boar's territory to walk around        |
-| W5  | Wayside chapel steps            | 5,8   | 2 min        | Unremembered, Pilgrim's child             | Flowers, a bench, the sea cliffs, Mend's manual inside |
-| W6  | Reed bank at Reedmouth          | 9,7   | 3 min        | Unremembered, River-found                 | Reed Crabs (defensive), the cart track up the river    |
-| W7  | Shepherd's hut on Hollow Downs  | 3,7   | 2.5 min      | Unremembered, Farmhand, Hunter's ward     | Sheep pen, a burrow, the Rootway's oak on the skyline  |
-| W8  | Milestone on the Stonecrop road | 5,3   | 1.5 min      | Unremembered, Road-weary, Pilgrim's child | The quarry crane in view, an oak to fell later         |
+| #   | Wake point                       | Chunk | Walk to town | Origins (Unremembered draws from all eight)                | On the way                                                      |
+| --- | -------------------------------- | ----- | ------------ | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| W1  | The road below Millbrook's barns | 8,3   | 22 s         | Farmhand, Lamp-minder, Dockhand's kin, Tinker's foundling  | Hay bales, lit windows, Downs Rams grazing, berry bushes        |
+| W2  | The east road                    | 8,5   | 11 s         | Road-weary, Tinker's foundling, Far-shore born             | Berry bushes, the cart track, the Lark bridge                   |
+| W3  | The bank by the Lark bridge      | 7,6   | 4 s          | River-found                                                | A berry bush, a hare over the road, the reeve's field           |
+| W4  | Hunter's lean-to, Fernside edge  | 2,5   | 19 s         | Hunter's ward, Fog-born                                    | The Fernside Waystone, the west road                            |
+| W5  | Wayside chapel steps             | 5,8   | 12 s         | Pilgrim's child, Lamp-minder                               | Flowers, chapel windows, Mend's manual, sparrows on the road    |
+| W6  | Reed bank at Reedmouth           | 9,7   | 21 s         | River-found, Dockhand's kin, Fog-born                      | Reeds, the jetty in view, berry bushes, the cart track up river |
+| W7  | Shepherd's hut on Hollow Downs   | 3,7   | 15 s         | Farmhand, Hunter's ward, Herb-wife's charge                | A signpost by the hut, a sheep pen, herb patches, a Mossling    |
+| W8  | Milestone on the Stonecrop road  | 5,3   | 12 s         | Road-weary, Pilgrim's child, Herb-wife's charge, Far-shore | Herb patches, the milestone up the slope, the bell tower ahead  |
 
 Rules:
 
 - The wake point is the respawn point until the player touches a Waystone or sleeps in a bed.
-- From every wake point at least one Hearthford landmark is on screen within 10 seconds of walking.
-- Every wake path passes at least one node that awakens a gathering skill and one creature whose temperament is not hostile.
-- The first contextual line on waking is set by origin (strings in `src/content/strings/origins.ts`, POW-M4-19). It describes the moment, never the hidden layer.
+- From every wake point a phone shows a road, a building or a signpost in the first few steps. The town wall itself comes into view within 10 seconds from W2, W3, W5 and W8, and within 21 from the others.
+- Every wake point has a node that awakens a gathering skill within a few seconds' walk, and no creature that picks fights within 12 tiles.
+- The first contextual line on waking is set by origin (strings in `src/content/strings/origins.ts`, POW-M4-19). It describes the moment, never the hidden layer, and it is true at every point its origin draws from (POW-M12-12).
 
 ## 6. Waystones
 

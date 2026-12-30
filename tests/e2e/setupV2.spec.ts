@@ -90,7 +90,7 @@ test.describe('portrait', () => {
     await page.getByRole('button', { name: 'Enter the world' }).click();
     await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
     // Other notices (a skill awakening) can share the lane, so look for the origin's line by text.
-    await expect(page.locator('.pow-notice').filter({ hasText: 'bench' })).toBeVisible({
+    await expect(page.locator('.pow-notice').filter({ hasText: 'Worn stone' })).toBeVisible({
       timeout: 8000,
     });
     await shot(page, 'm4-19-first-line');
