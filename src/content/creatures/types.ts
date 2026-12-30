@@ -1,3 +1,5 @@
+import type { FarTwist } from '../world/unwritten/twists';
+
 /** Creature data types. Pure types, so the client never pulls in zod (the schema is build-time). */
 
 /**
@@ -186,6 +188,8 @@ export interface SpawnerDef {
   unseen?: true;
   /** Its creature walks this round (`content/world/rounds`), and sees only what is ahead of it (POW-M9-03 part A). */
   round?: string;
+  /** Made land (POW-M11-03): how hard its creature is, 5 to 10, and what it has turned into. */
+  far?: { tier: number; twists: readonly FarTwist[] };
 }
 
 /** What a creature will take from a hand (POW-M4-05): item ids it accepts. */

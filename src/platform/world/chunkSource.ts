@@ -1,4 +1,5 @@
 import { decodeChunk, type Chunk } from '../../sim/world/chunk';
+import { isMade, madeManifest } from './makers';
 import { chunkFileKey, chunkPrefix, manifestKey, type ChunkStore } from './chunkStore';
 
 /** One chunk file named by a region manifest. */
@@ -16,6 +17,8 @@ export interface RegionManifest {
   hash: string;
   chunks: { w: number; h: number };
   files: ManifestFile[];
+  /** Its chunks are made and not fetched (`makers.ts`): it has no files and no edge. */
+  made?: true;
   /**
    * The blocks (4 x 4 tiles) an avatar can reach, as a count and a fog shaped bit set. The map
    * percent counts only these (POW-M6-29).
@@ -55,6 +58,7 @@ export class ChunkSource {
 
   /** The region manifest: the network when it answers, the stored copy when it does not. */
   async manifest(region: string): Promise<RegionManifest> {
+    if (isMade(region)) return madeManifest(region);
     try {
       const res = await this.fetchFn(`${this.base}/${region}/manifest.json`);
       if (!res.ok) throw new Error(`manifest ${res.status}`);

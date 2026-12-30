@@ -1,10 +1,11 @@
 /// <reference lib="webworker" />
 /**
  * The chunk worker (M4-03): fetches chunk files through the cache and decodes them off the main
- * thread, then hands the layers back as transferred buffers so the game thread copies nothing.
+ * thread, or makes the chunk where the land has no files, then hands the layers back as transferred buffers so the game thread copies nothing.
  */
 import { ChunkSource } from './chunkSource';
 import { openChunkStore } from './chunkStore';
+import { makeChunk } from './makers';
 import type { WorkerReply, WorkerRequest } from './protocol';
 
 const source = openChunkStore().then((store) => new ChunkSource(store, (u) => fetch(u)));
@@ -22,8 +23,11 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
         case 'manifest':
           reply({ type: 'manifest', id: m.id, manifest: await src.manifest(m.region) });
           break;
+        case 'make':
         case 'chunk': {
-          const c = await src.chunk(m.region, m.file);
+          const c = await (m.type === 'make'
+            ? makeChunk(m.region, m.cx, m.cy)
+            : src.chunk(m.region, m.file));
           reply({ type: 'chunk', id: m.id, chunk: c }, [
             c.ground.buffer,
             c.detail.buffer,

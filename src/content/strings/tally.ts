@@ -1,4 +1,5 @@
 import type { BeyondId, CategoryId } from '../../sim/completion';
+import { UI_STRINGS } from './ui';
 
 /** The Chronicle's tally (POW-M10-10). It counts, and never names what was not found. */
 export const TALLY_S = {
@@ -9,7 +10,7 @@ export const TALLY_S = {
   unknownLand: 'A land you have not walked',
   elsewhere: 'Elsewhere',
   nothingYet: 'Nothing yet',
-  beyond: 'Beyond the tally',
+  beyond: UI_STRINGS.bestiary.beyond,
   beyondHint: 'Nobody has to do these.',
   star: '\u2605 {n}',
   names: {

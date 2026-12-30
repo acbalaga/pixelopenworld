@@ -19,6 +19,9 @@ const TALL: Readonly<Record<string, number>> = {
   red_rock_1: 1,
   glass_spire_0: 1.6,
   glass_spire_1: 1.4,
+  // The Red Waste's pillars (POW-M11-02).
+  red_pillar_0: 4,
+  red_pillar_1: 3,
   sail_post: 2,
   old_wall: 2,
   old_wall_carved: 2,

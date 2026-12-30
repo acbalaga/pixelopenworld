@@ -34,6 +34,7 @@ import { damageHull, isAboard } from '../boatMoor';
 import { SEA } from '../../content/balance/sea';
 import { provoke } from './temperament';
 import { blocking, facingOf, hitAngle256 } from './guard';
+import { farSim } from '../far/hook';
 import { breaksGuard, knockPx, propertyPct, refundOf, staggerPoints } from './properties';
 import { inShape, len } from './geometry';
 import { crownedPct } from './crownedPct';
@@ -503,6 +504,9 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // The Sexton's stone turns a blow from ahead; from behind it lands whole (POW-M9-03 part A).
   if (amount > 0 && isTreader(state, dst) && hitAngle256(facingOf(state, dst), mid, h.from) >= 0)
     amount = Math.max(1, Math.floor((amount * MIRE.sexton.frontPct) / 100));
+  // Shell in front, or another at its back (POW-M11-03).
+  const twisted = farSim(state)?.takes(state, dst, h.from, wasStaggered) ?? 100;
+  if (amount > 0 && twisted !== 100) amount = Math.max(1, Math.floor((amount * twisted) / 100));
   // Frostspine's bosses are hurt most beside a fire that burns (POW-M9-05).
   if (amount > 0) {
     // The Drillmaster least while your own statues stand by it (POW-M9-08).

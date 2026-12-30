@@ -13,6 +13,8 @@ export const TEMPERAMENT = {
   feed: { reachPx: 28, calmTicks: 1800 },
   /** A creature this many tiers above the avatar's proven tier steps one rung more aggressive. */
   tierGap: 2,
+  /** Tiers a creature stands above the weapon in hand before its name has the mark (POW-M11-03). */
+  markGap: 2,
   /**
    * A thief (POW-M4-11, m6) takes one unit from a bag slot of these categories, never gear, tools
    * or the plain keepsakes. It runs for `runTicks` at most before it turns on the avatar again.

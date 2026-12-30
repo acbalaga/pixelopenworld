@@ -19,7 +19,7 @@ import { CHUNK_TILES, decodeChunk } from '../../src/sim/world/chunk';
 import { farOf, recipeRows, tryOf } from '../../src/ui/menu/stationModel';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const LANDS = INDEX_REGIONS.filter((r) => r.id !== 'slice' && r.id !== 'undercroft');
+const LANDS = INDEX_REGIONS.filter((r) => !['slice', 'undercroft', 'unwritten'].includes(r.id));
 const ALL = Object.values(RECIPES);
 
 /** The stations a land's baked map holds, with the kinds of recipe each serves. */

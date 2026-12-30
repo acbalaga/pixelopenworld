@@ -5,6 +5,8 @@ import type { ManifestFile, RegionManifest } from './chunkSource';
 export type WorkerRequest =
   | { type: 'manifest'; id: number; region: string }
   | { type: 'chunk'; id: number; region: string; file: ManifestFile }
+  /** A chunk of a region that has no files (POW-M11-02). Answered like a fetched one. */
+  | { type: 'make'; id: number; region: string; cx: number; cy: number }
   | { type: 'prefetch'; id: number; manifest: RegionManifest }
   | { type: 'pin'; id: number; region: string; on: boolean }
   | { type: 'status'; id: number; manifest: RegionManifest };

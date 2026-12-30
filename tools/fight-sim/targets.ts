@@ -1,3 +1,4 @@
+import { UNWRITTEN_CREATURES } from '../../src/content/regions/unwritten/creatures';
 import { IRONVALE_BOSS_CREATURES } from '../../src/content/regions/ironvale/bosses';
 import { IRONVALE_CREATURES } from '../../src/content/regions/ironvale/creatures';
 import { MIRE_BOSS_CREATURES } from '../../src/content/regions/sunken_mire/bosses';
@@ -108,6 +109,9 @@ export const UNDERCROFT_PAR: ReadonlySet<string> = new Set([
   ...Object.keys(UNDERCROFT_CREATURES),
   ...Object.keys(UNDERCROFT_BOSS_CREATURES),
 ]);
+
+/** The Unwritten's own (POW-M11-03) are met past every par, in `--unwritten`. */
+export const UNWRITTEN_OWN: ReadonlySet<string> = new Set(Object.keys(UNWRITTEN_CREATURES));
 
 /**
  * The tier 3 bosses tuned at the end of M8 (POW-M8-10 part C) are met at tier 3 par: rank 22 in tier

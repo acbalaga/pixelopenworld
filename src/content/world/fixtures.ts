@@ -1344,7 +1344,8 @@ const table: Record<string, FixtureDef> = Object.fromEntries(
 );
 // A region's dungeons bring theirs with its pack (POW-M9-08).
 onPackRegistered((p) => {
-  for (const f of (p.dungeons ?? []).flatMap(ofDungeon)) table[f.kind] = f;
+  for (const f of [...(p.dungeons ?? []).flatMap(ofDungeon), ...(p.fixtures ?? [])])
+    table[f.kind] = f;
 });
 
 /** Every fixture kind that is loaded: all but the dungeons of regions whose pack is not here yet. */

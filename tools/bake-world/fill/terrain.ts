@@ -1,40 +1,12 @@
 import type { RegionSpec } from '../../../src/content/world/regions/types';
-import {
-  FILL_BIOMES,
-  CLIFF_TILES,
-  REGION_CLIFFS,
-  type FillBiome,
-} from '../../../src/content/world/fill';
+import { FILL_BIOMES, CLIFF_TILES, REGION_CLIFFS } from '../../../src/content/world/fill';
 import { Terrain, tilesetId } from '../../../src/content/world/tileset';
 import { BakeError } from '../../../src/sim/world/bakeError';
 import { Grid, Protect } from '../grid';
-import { roll } from '../rng';
+import { cliffPart, octave, wetGround } from '../../../src/sim/world/fill/ground';
 
 /** Cells are 8 x 8 tiles. */
 export const MASK_CELL = 8;
-
-const POOL = { salt: 41, fine: 42, scale: 11 } as const;
-
-/** One octave of smooth noise, 0 to 1: rolls on a lattice `s` tiles apart, eased between. */
-function octave(seed: number, x: number, y: number, s: number, salt: number): number {
-  const ix = Math.floor(x / s);
-  const iy = Math.floor(y / s);
-  const ease = (t: number): number => t * t * (3 - 2 * t);
-  const fx = ease(x / s - ix);
-  const fy = ease(y / s - iy);
-  const at = (dx: number, dy: number): number => roll(seed, ix + dx, iy + dy, salt);
-  const top = at(0, 0) * (1 - fx) + at(1, 0) * fx;
-  const low = at(0, 1) * (1 - fx) + at(1, 1) * fx;
-  return top * (1 - fy) + low * fy;
-}
-
-/** The field a biome's pools are cut from, 0 to 1: broad pools with a ragged edge. */
-export function poolField(seed: number, x: number, y: number): number {
-  return (
-    octave(seed, x, y, POOL.scale, POOL.salt) * 0.8 +
-    octave(seed, x, y, POOL.scale / 3, POOL.fine) * 0.2
-  );
-}
 
 /** Checks a mask grid has the size the region asks for. Names the first bad row. */
 function checkMask(
@@ -189,15 +161,6 @@ function coastKeeps(spec: RegionSpec, g: Grid): (x: number, y: number) => boolea
   return (x, y) => near[g.at(x, y)] === 1;
 }
 
-/** The biome's ground at a tile: its own, or the pool the field puts there. */
-function wetGround(seed: number, x: number, y: number, biome: FillBiome): number {
-  if (!biome.pools) return biome.ground;
-  const v = poolField(seed, x, y);
-  let ground = biome.ground;
-  for (const p of biome.pools) if (v >= p.above) ground = p.ground;
-  return ground;
-}
-
 /** Ground from the biome mask, and the elevation band of every tile. Cells under a stamp keep the stamp's ground. */
 export function fillTerrain(spec: RegionSpec, g: Grid): void {
   checkMask(spec, 'biomes', spec.biomes);
@@ -261,10 +224,10 @@ export function fillCliffs(g: Grid, region = ''): void {
   for (let y = 0; y < g.h; y++)
     for (let x = 0; x < g.w; x++) {
       const e = g.elevation[g.at(x, y)] as number;
-      const lower = (dx: number, dy: number): boolean =>
-        g.inside(x + dx, y + dy) && (g.elevation[g.at(x + dx, y + dy)] as number) < e;
-      if (lower(0, 1)) marks.push({ x, y, tile: face });
-      else if (lower(1, 0) || lower(-1, 0) || lower(0, -1)) marks.push({ x, y, tile: top });
+      const near = (dx: number, dy: number): number =>
+        g.inside(x + dx, y + dy) ? (g.elevation[g.at(x + dx, y + dy)] as number) : e;
+      const part = cliffPart(e, near(0, -1), near(1, 0), near(0, 1), near(-1, 0));
+      if (part) marks.push({ x, y, tile: part === 'face' ? face : top });
     }
   for (const m of marks) {
     const i = g.at(m.x, m.y);

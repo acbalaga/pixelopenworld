@@ -10,9 +10,12 @@ export function floorDiv(a: number, b: number): number {
   return Math.floor(a / b);
 }
 
+/** Chunk coordinates run this far either side of zero. Two of them still make a whole number a key can hold. */
+const SPAN = 2 ** 25;
+
 /** Numeric chunk key, so lookups in the hot path allocate nothing. */
 function chunkKey(cx: number, cy: number): number {
-  return (cy + 32768) * 65536 + (cx + 32768);
+  return (cy + SPAN) * (SPAN * 2) + (cx + SPAN);
 }
 
 /** A set of loaded chunks with tile-level queries. */

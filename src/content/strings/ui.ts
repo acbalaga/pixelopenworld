@@ -93,6 +93,8 @@ export const UI_STRINGS = {
   bestiary: {
     title: 'Bestiary',
     count: '{n} of {total} creatures known',
+    /** The land that no tally counts (POW-M10-10, M11-03). */
+    beyond: 'Beyond the tally',
     kills: 'Defeated {n}',
     befriended: 'Befriended',
     seen: 'Seen to be: {list}',

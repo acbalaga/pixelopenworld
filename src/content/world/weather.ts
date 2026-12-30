@@ -5,6 +5,7 @@
 import { DESERT } from '../balance/desert';
 import { FROST } from '../balance/frost';
 import { WEATHER, type Weather } from '../balance/time';
+import { farSky } from './unwritten/region';
 
 /** Relative weight of each kind in a region's table. A kind with no entry never occurs there. */
 export type WeatherTable = Readonly<Partial<Record<Weather, number>>>;
@@ -35,6 +36,13 @@ export const REGION_WEATHER: Readonly<Record<string, WeatherTable>> = {
   crown: { clear: 58, storm: 24, fog: 10, rain: 8 },
   // Under the world there is no weather.
   undercroft: { clear: 100 },
+  // The Unwritten (POW-M11-02): each of its lands has a sky of its own.
+  [farSky('grey_marsh')]: { fog: 46, rain: 30, clear: 16, storm: 8 },
+  [farSky('white_fells')]: { snow: 48, clear: 38, fog: 14 },
+  [farSky('red_waste')]: { clear: 52, heat: 42, fog: 6 },
+  [farSky('long_grass')]: { clear: 50, rain: 22, storm: 20, fog: 8 },
+  [farSky('stone_wood')]: { clear: 100 },
+  [farSky('warm_ground')]: { fog: 40, clear: 38, rain: 22 },
 };
 
 /**
@@ -54,7 +62,7 @@ export function withMorning(region: string, dayKind: Weather, minuteOfDay: numbe
 }
 
 /** The regions whose snow days can bring a blizzard (POW-M9-04). */
-const BLIZZARD_REGIONS: ReadonlySet<string> = new Set(['frostspine']);
+const BLIZZARD_REGIONS: ReadonlySet<string> = new Set(['frostspine', farSky('white_fells')]);
 
 /**
  * The minute of the day a blizzard begins, or null on a day with none. A function of the world seed,
@@ -69,7 +77,7 @@ export function blizzardStart(region: string, seed: number, day: number): number
 }
 
 /** The regions a sandstorm blows in (POW-M9-06). */
-const SANDSTORM_REGIONS: ReadonlySet<string> = new Set(['glass_desert']);
+const SANDSTORM_REGIONS: ReadonlySet<string> = new Set(['glass_desert', farSky('red_waste')]);
 
 /** The minute of the day a sandstorm begins, or null on a day with none. As `blizzardStart`. */
 export function sandstormStart(region: string, seed: number, day: number): number | null {

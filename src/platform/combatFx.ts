@@ -80,6 +80,7 @@ export function sfxFor(
     case 'noticed':
       return voiceOf?.(e.id)?.notice ?? 'sfx.creature_notice';
     case 'creatureWarn':
+    case 'creatureCalls':
       return 'sfx.creature_warn';
     case 'projectileLaunched':
       return e.owner === playerId ? null : 'sfx.spit';

@@ -483,6 +483,13 @@ function waters(state: SimState): void {
   state.dregs = dregs.length > 0 ? dregs : undefined;
 }
 
+/**
+ * How far into its cycle a vent is. Its own place in the cycle comes from where it stands, so a row of them
+ * is not in step.
+ */
+export const ventBeat = (tick: number, p: { x: number; y: number }, period: number): number =>
+  (tick + (Math.floor(p.x / 256) * 7 + Math.floor(p.y / 256) * 13)) % period;
+
 /** Vents burst on their cycle, once, and hurt every avatar within reach. */
 function vents(state: SimState): void {
   for (const id of query(state.entities, 'fixture', 'pos')) {
@@ -490,8 +497,7 @@ function vents(state: SimState): void {
     const v = f ? FIXTURES[f.kind]?.vent : undefined;
     const p = getComp(state.entities, id, 'pos');
     if (!v || !p) continue;
-    // A vent's own place in the cycle comes from where it stands, so a row of them is not in step.
-    const t = (state.tick + ((p.x >> 8) * 7 + (p.y >> 8) * 13)) % v.period;
+    const t = ventBeat(state.tick, p, v.period);
     // Damped: what fed it is shut off, or what fell from it is propped.
     if ((v.damper && anyOpen(state, v.damper)) || (v.only && !anyOpen(state, v.only))) {
       f!.open = false;

@@ -1,12 +1,15 @@
 import type { Chunk } from '../../sim/world/chunk';
 import { ChunkSource, type ManifestFile, type RegionManifest } from './chunkSource';
 import { openChunkStore } from './chunkStore';
+import { makeChunk } from './makers';
 import type { WorkerReply, WorkerRequest } from './protocol';
 
 /** What the streamer needs to get chunks. Backed by the worker in the browser. */
 export interface ChunkLoader {
   manifest(region: string): Promise<RegionManifest>;
   load(region: string, file: ManifestFile): Promise<Chunk>;
+  /** A chunk of a region that has no files. */
+  make(region: string, cx: number, cy: number): Promise<Chunk>;
   /** Fetches every chunk of the region into the cache. */
   prefetch(
     manifest: RegionManifest,
@@ -22,6 +25,7 @@ export function directLoader(source: ChunkSource): ChunkLoader {
   return {
     manifest: (r) => source.manifest(r),
     load: (r, f) => source.chunk(r, f),
+    make: makeChunk,
     prefetch: (m, p) => source.prefetch(m, p),
     status: async (m) => ({
       complete: await source.complete(m),
@@ -71,6 +75,11 @@ export function workerLoader(worker: Worker): ChunkLoader {
     },
     load: async (region, file) => {
       const r = await ask((id) => ({ type: 'chunk', id, region, file }));
+      if (r.type !== 'chunk') throw new Error('bad reply');
+      return r.chunk;
+    },
+    make: async (region, cx, cy) => {
+      const r = await ask((id) => ({ type: 'make', id, region, cx, cy }));
       if (r.type !== 'chunk') throw new Error('bad reply');
       return r.chunk;
     },

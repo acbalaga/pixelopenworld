@@ -16,6 +16,7 @@ import { currentWeather, dayIndex, dayPhase } from '../time';
 import { lowWindow } from '../tide';
 import { spawnTicks } from '../weatherEffects';
 import { keptOff } from '../undercroft';
+import { farSim } from '../far/hook';
 
 /**
  * Places a spawner at a position in whole px. The first creature comes on the first tick, and the
@@ -108,6 +109,7 @@ function spawnOne(
       ? spawnBoss(state, def.boss, x, y, id)
       : spawnCreature(state, def.creature, x, y, id);
     if (def.step) applyStep(state, c, def.step);
+    if (def.far) farSim(state)?.dress(state, c, def.far);
     sp.members.push(c);
     sp.timer = 0;
     delete sp.clearedDay;

@@ -256,6 +256,8 @@ export type SimEvent =
   /** A burrower went under, or rose to strike. */
   | { type: 'burrowed'; id: number }
   | { type: 'surfaced'; id: number }
+  /** A Loud one has seen somebody and calls what is near (POW-M11-03). */
+  | { type: 'creatureCalls'; id: number; target: number }
   | { type: 'phaseChanged'; id: number; phase: number }
   | { type: 'spawned'; id: number; creature: string }
   /** A gathering node was worked. Sent by the gathering system, read by skills. */

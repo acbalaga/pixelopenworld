@@ -2,6 +2,7 @@ import { formNoticePct } from '../forms';
 import { findCreature } from '../../content/registry';
 import { roleOf } from '../../content/creatures/roles';
 import { ATTACKS } from '../../content/combat/attacks';
+import { FAR_TWISTS } from '../../content/world/unwritten/twists';
 import type { CreatureDef } from '../../content/creatures/types';
 import { centerPx, startAttack } from '../combat/fighter';
 import { len } from '../combat/geometry';
@@ -28,6 +29,7 @@ import { ripplePct } from '../mireWater';
 import { glassPct } from '../desert';
 import { keptOff, ringAt } from '../undercroft';
 import { deepNotice } from '../under/hook';
+import { farSim } from '../far/hook';
 import { UNDERCROFT as UC } from '../../content/balance/undercroft';
 import { ARCHETYPE as AR } from '../../content/balance/archetypes';
 
@@ -83,7 +85,9 @@ function acquire(state: SimState, me: Vec, rangeIn: number, by: EntityId): Entit
       100;
     const reach = Math.floor(
       (range *
-        ((ripplePct(state, id, by) * glassPct(state, id) * deepNotice(state, own, by, id)) /
+        ((ripplePct(state, id, by) *
+          glassPct(state, id) *
+          (farSim(state)?.notices(state, by, id) ?? deepNotice(state, own, by, id))) /
           10000) *
         quiet *
         (hidden ? TB.hide.noticePct : 100)) /
@@ -176,7 +180,10 @@ function react(
     provenTierOf(state, target),
     storming(state, def),
   );
-  const t = ai.provoked && base !== 'passive' ? 'hostile' : base;
+  const nature = ai.provoked && base !== 'passive' ? 'hostile' : base;
+  // Out in the Unwritten the first ones met at a new tier warn before they come (POW-M11-03).
+  const holds = nature === 'hostile' ? (farSim(state)?.holds(state, id, ai) ?? null) : null;
+  const t = holds ? 'territorial' : nature;
   switch (t) {
     case 'hostile':
       ai.target = target;
@@ -186,7 +193,8 @@ function react(
       break;
     case 'territorial': {
       const at = centerPx(state, target);
-      if (!at || len({ x: at.x - homePx.x, y: at.y - homePx.y }) > territoryOf(def).radius) break;
+      const { radius } = holds ?? territoryOf(def);
+      if (!at || len({ x: at.x - homePx.x, y: at.y - homePx.y }) > radius) break;
       ai.target = target;
       enter(ai, 'warn');
       emit(state.events, { type: 'creatureWarn', id, target });
@@ -208,7 +216,9 @@ function react(
     default:
       break;
   }
-  if (def.archetype === 'swarm' && ai.state === 'notice') alertSwarm(state, id, def, target);
+  if (ai.state !== 'notice') return;
+  if (def.archetype === 'swarm') alertSwarm(state, id, def, target);
+  farSim(state)?.noticed(state, id, target);
 }
 
 /** True for a guard that was hit within `guardHealAfterTicks`: it does not heal yet (design query, M4-05). */
@@ -260,7 +270,7 @@ function tryAttack(
   const a = def.attacks[pick] as { attack: string; cooldown: number };
   if (!startAttack(state, id, a.attack, tpos)) return false;
   ai.cooldowns[pick] = a.cooldown + (ATTACKS[a.attack]?.recover ?? 0);
-  if (backsOff(ai, def, pick)) {
+  if (backsOff(ai, def, pick) || ai.twists?.includes('restless')) {
     ai.skirm = true;
     // The next pass comes from the other side.
     ai.heading = (ai.heading + 1) % 8;
@@ -404,6 +414,10 @@ export function aiSystem(state: SimState): void {
   for (const id of ids) step(state, id, permitted.has(id));
 }
 
+/** How fast its twists leave it, percent (POW-M11-03). */
+const twistedPct = (ai: Ai): number =>
+  (ai.twists ?? []).reduce((n, t) => (n * (FAR_TWISTS[t].speedPct ?? 100)) / 100, 100);
+
 function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   const ai = getComp(state.entities, id, 'ai');
   const f = getComp(state.entities, id, 'fighter');
@@ -424,9 +438,10 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   for (let i = 0; i < ai.cooldowns.length; i++)
     if ((ai.cooldowns[i] ?? 0) > 0) (ai.cooldowns[i] as number)--;
   // A burrower under ground cannot be hurt, whatever else is going on.
-  if (ai.state === 'burrow') f.invuln = Math.max(f.invuln, 2);
+  if (ai.state === 'burrow' || ai.state === 'buried') f.invuln = Math.max(f.invuln, 2);
   if (f.hitstop > 0 || f.state !== 'idle') return;
   ai.t++;
+  if (ai.twists && farSim(state)?.turn(state, id, ai, def)) return;
   // A skirmisher whose strike is done backs off.
   if (ai.skirm && ai.state === 'approach') {
     ai.skirm = false;
@@ -441,7 +456,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   }
   const speedPct = ai.phase > 0 ? (ph[ai.phase - 1] as { speedPct: number }).speedPct : 100;
   const wet = def.amphibious && entityFlooded(state, id) ? def.amphibious.waterSpeedPct : 100;
-  const speed = Math.round((def.speed * speedPct * wet) / 10000);
+  const speed = Math.round((def.speed * speedPct * wet * twistedPct(ai)) / 1000000);
   const homePx = {
     x: ai.home.x / SUBPX,
     y: ai.home.y / SUBPX - (getComp(state.entities, id, 'body')?.h ?? 0) / SUBPX / 2,
@@ -539,13 +554,15 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
     }
     case 'warn': {
       // The warning runs while the target stays inside the territory. A step back cancels it.
-      const terr = territoryOf(def);
-      const now = temperamentNow(
+      const nature = temperamentNow(
         def,
         state.worldTick,
         ai.target === null ? 0 : provenTierOf(state, ai.target),
         storming(state, def),
       );
+      const holds = nature === 'hostile' ? (farSim(state)?.holds(state, id, ai) ?? null) : null;
+      const terr = holds ?? territoryOf(def);
+      const now = holds ? 'territorial' : nature;
       const inside =
         targetOk &&
         len({ x: (tpos as Vec).x - homePx.x, y: (tpos as Vec).y - homePx.y }) <= terr.radius;
@@ -564,6 +581,8 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
           emit(state.events, { type: 'noticed', id, target: ai.target as number });
         }
       }
+      if ((ai.state as string) === 'notice' && ai.target !== null)
+        farSim(state)?.noticed(state, id, ai.target);
       break;
     }
     case 'follow': {

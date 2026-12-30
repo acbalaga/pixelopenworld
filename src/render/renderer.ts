@@ -80,6 +80,7 @@ export interface Renderer {
     y: number,
     flipX?: boolean,
     alpha?: number,
+    scale?: number,
   ): void;
   /** Draws a prepared canvas (for example a cached chunk) with its top left at world (x, y). One draw call. */
   drawBlit(layer: LayerId, source: CanvasImageSource, x: number, y: number): void;
@@ -97,7 +98,7 @@ class Commands {
   w: number[] = [];
   h: number[] = [];
   color: string[] = [];
-  /** Atlas handle for sprites, -1 for rects. */
+  /** Atlas handle for sprites (whose `w` is how many times their size they are drawn), -1 for rects. */
   handle: number[] = [];
   flip: number[] = [];
   alpha: number[] = [];
@@ -127,12 +128,20 @@ class Commands {
     this.blend[i] = blend;
     this.sortY[i] = y + h;
   }
-  pushSprite(layer: number, handle: number, x: number, y: number, flip: boolean, alpha = 1): void {
+  pushSprite(
+    layer: number,
+    handle: number,
+    x: number,
+    y: number,
+    flip: boolean,
+    alpha = 1,
+    scale = 1,
+  ): void {
     const i = this.n++;
     this.layer[i] = layer;
     this.x[i] = x;
     this.y[i] = y;
-    this.w[i] = 0;
+    this.w[i] = scale;
     this.h[i] = 0;
     this.color[i] = '';
     this.handle[i] = handle;
@@ -253,8 +262,16 @@ export class Canvas2DRenderer implements Renderer {
     this.cmds.push(layer, ox, oy, this.markCount++, 0, color, alpha, 'marks');
   }
 
-  drawSprite(layer: LayerId, handle: number, x: number, y: number, flipX = false, alpha = 1): void {
-    this.cmds.pushSprite(layer, handle, x, y, flipX, alpha);
+  drawSprite(
+    layer: LayerId,
+    handle: number,
+    x: number,
+    y: number,
+    flipX = false,
+    alpha = 1,
+    scale = 1,
+  ): void {
+    this.cmds.pushSprite(layer, handle, x, y, flipX, alpha, scale);
   }
 
   drawBlit(layer: LayerId, source: CanvasImageSource, x: number, y: number): void {
@@ -303,7 +320,7 @@ export class Canvas2DRenderer implements Renderer {
         if (handle >= 0) {
           const alpha = c.alpha[i] as number;
           if (alpha < 1) b.globalAlpha = alpha;
-          this.blitSprite(handle, sx, sy, c.flip[i] === 1);
+          this.blitSprite(handle, sx, sy, c.flip[i] === 1, c.w[i] as number);
           if (alpha < 1) b.globalAlpha = 1;
         } else if (handle <= -2) {
           b.drawImage(this.blits[-2 - handle] as CanvasImageSource, sx, sy);
@@ -386,20 +403,20 @@ export class Canvas2DRenderer implements Renderer {
   }
 
   /** Draws a frame with its origin at screen (x, y). */
-  private blitSprite(handle: number, x: number, y: number, flip: boolean): void {
+  private blitSprite(handle: number, x: number, y: number, flip: boolean, scale: number): void {
     const a = this.atlas;
     if (!a) return;
     const w = a.width(handle);
     const ox = a.originX(handle);
     const oy = a.originY(handle);
-    this.blitFrame(handle, x - (flip ? w - ox : ox), y - oy, flip);
+    this.blitFrame(handle, x - (flip ? w - ox : ox) * scale, y - oy * scale, flip, scale);
   }
 
   /**
    * Draws a frame with its body's top-left at screen (dx, dy). The shadow round the body is part of
    * the same picture, so it is one draw with or without it.
    */
-  private blitFrame(handle: number, dx: number, dy: number, flip: boolean): void {
+  private blitFrame(handle: number, dx: number, dy: number, flip: boolean, scale = 1): void {
     const a = this.atlas;
     if (!a) return;
     const b = this.bctx;
@@ -408,17 +425,17 @@ export class Canvas2DRenderer implements Renderer {
     const w = a.width(handle) + a.padWidth(handle);
     const h = a.height(handle) + a.padHeight(handle);
     // Mirrored round the body's own middle, so the body lands where it always did.
-    if (flip) b.setTransform(-1, 0, 0, 1, 2 * dx + a.width(handle), 0);
+    if (flip) b.setTransform(-1, 0, 0, 1, 2 * dx + a.width(handle) * scale, 0);
     b.drawImage(
       a.image(handle),
       a.srcX(handle) - l,
       a.srcY(handle) - t,
       w,
       h,
-      dx - l,
-      dy - t,
-      w,
-      h,
+      dx - l * scale,
+      dy - t * scale,
+      w * scale,
+      h * scale,
     );
     if (flip) b.setTransform(1, 0, 0, 1, 0, 0);
   }

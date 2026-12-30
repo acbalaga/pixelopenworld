@@ -16,6 +16,8 @@ import {
   UNDERCROFT_STAIRS,
 } from './undercroftStairs';
 import { UNDERCROFT as UC } from '../balance/undercroft';
+import { UNWRITTEN } from './unwritten/region';
+import { FAR_WAYS, FAR_WAYS_OPEN, farLanding } from './unwritten/ways';
 
 /**
  * What a harder way beside an open one asks for: an ox at the ford, or the wind (`sim/desert`), and the
@@ -156,6 +158,24 @@ export const MULE_ROAD = {
 } as const;
 
 /**
+ * The four ways out of the Continent (POW-M11-02), each a road's width off its edge, and back from the
+ * landing on the far side. `POW-M11-04` cuts them through the walls and opens them.
+ */
+export const farRoads = (): Crossing[] =>
+  FAR_WAYS.flatMap((w) => {
+    const out = farLanding(w);
+    const inland = (at: { x: number; y: number }, n: number): { x: number; y: number } => ({
+      x: at.x + w.dir.x * n,
+      y: at.y + w.dir.y * n,
+    });
+    return road(
+      `far_${w.id}`,
+      { region: w.from.region, ...w.at, land: inland(w.at, -3) },
+      { region: UNWRITTEN, ...out, land: inland(out, 3) },
+    );
+  });
+
+/**
  * The ways of the M8 ticket's table, and since M9 Sunken Mire's three, two of
  * Frostspine's and those of the Glass Desert. Five more start inside a dungeon, so they are not listed
  * here: Thornwall Pass and the badger tunnels
@@ -165,6 +185,7 @@ export const MULE_ROAD = {
  * of Saltreach's west sea is POW-M8-10's boat crossing (`content/boats`).
  */
 export const CROSSINGS: readonly Crossing[] = [
+  ...(FAR_WAYS_OPEN ? farRoads() : []),
   // Dawnmeadow's coast road east edge (E) and Saltreach's A1, the coast road's milestone.
   ...pair(
     'coast',

@@ -9,6 +9,8 @@ import { PACK as SLICE_PACK } from '../../src/content/regions/slice/pack';
 import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack';
 import { PACK as UNDERCROFT_PACK } from '../../src/content/regions/undercroft/pack';
 import { bringLateText } from '../../src/content/late';
+import { PACK as UNWRITTEN_PACK } from '../../src/content/regions/unwritten/pack';
+import { bringFar } from '../../src/platform/far';
 import { bringUnder } from '../../src/platform/under';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
 
@@ -26,6 +28,7 @@ export {
   SALTREACH_PACK,
   SLICE_PACK,
   UNDERCROFT_PACK,
+  UNWRITTEN_PACK,
   WHISPERWOOD_PACK,
 };
 
@@ -39,12 +42,14 @@ export const PACKS: readonly RegionPack[] = [
   DESERT_PACK,
   CROWN_PACK,
   UNDERCROFT_PACK,
+  UNWRITTEN_PACK,
   SLICE_PACK,
 ];
 
 /** Registers every pack and the late text, as a game with every region loaded would have them. */
 export function registerBootPacks(): void {
   bringUnder();
+  bringFar();
   bringLateText();
   for (const p of PACKS) registerPack(p);
 }

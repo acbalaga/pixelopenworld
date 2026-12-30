@@ -22,6 +22,7 @@ import region6Url from '../../baked/atlas-region-6.png?url';
 import region7Url from '../../baked/atlas-region-7.png?url';
 import region8Url from '../../baked/atlas-region-8.png?url';
 import region9Url from '../../baked/atlas-region-9.png?url';
+import region10Url from '../../baked/atlas-region-10.png?url';
 import dungeonUrl from '../../baked/atlas-dungeon.png?url';
 import uiUrl from '../../baked/atlas-ui.png?url';
 import frameImg from '../../baked/ui-frame-base.png?url';
@@ -61,6 +62,10 @@ import { hailable } from '../sim/chat/talk';
 import { PIT_HONOR_NAMES, PIT_STRINGS } from '../content/strings/pit';
 import { GUILD_STRINGS } from '../content/strings/guild';
 import { GUILDS } from '../content/travelers/guilds';
+import { UNWRITTEN } from '../content/world/unwritten/region';
+import { farLandNow } from '../sim/far/hook';
+import { farView } from '../render/farHook';
+import { LockNote } from '../ui/dom/lockNote';
 import { PartyFrames } from '../ui/dom/partyFrames';
 import { BUTTON_ICONS } from '../content/ui/buttonIcons';
 import { SIGN_STRINGS } from '../content/strings/signs';
@@ -461,6 +466,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       'region-7': region7Url,
       'region-8': region8Url,
       'region-9': region9Url,
+      'region-10': region10Url,
       dungeon: dungeonUrl,
     });
     await bring(ART_FIRST);
@@ -630,8 +636,11 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         }
       : {}),
   });
-  const worldW = regionManifest.chunks.w * CHUNK_TILES * TILE_PX;
-  const worldH = regionManifest.chunks.h * CHUNK_TILES * TILE_PX;
+  // Made land has no edge (POW-M11-02), so neither do its camera and its room.
+  const extent = regionManifest.made ? { w: 2 ** 24, h: 2 ** 24 } : regionManifest.chunks;
+  const from = regionManifest.made ? -(2 ** 24) * CHUNK_TILES : 0;
+  const worldW = extent.w * CHUNK_TILES * TILE_PX;
+  const worldH = extent.h * CHUNK_TILES * TILE_PX;
 
   const renderer = new Canvas2DRenderer(canvas);
   renderer.setAtlas(atlas);
@@ -862,7 +871,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       h = atlas.height(atlas.firstFrame(sprite));
       tallCache.set(sprite, h);
     }
-    return h;
+    // An Old one stands twice as high (POW-M11-03).
+    return state.entities.comps.ai[id]?.twists?.includes('old') ? h * 2 : h;
   };
   const animOf = (id: string, name: string, facing: number): number => {
     const dir = FACE_NAME[facing as 0 | 2 | 4 | 6];
@@ -1811,10 +1821,10 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   let nextPortalScan = 0;
   const regionRoom: typeof OUTDOORS = {
     id: 'room.region',
-    x0: 0,
-    y0: 0,
-    x1: regionManifest.chunks.w * CHUNK_TILES,
-    y1: regionManifest.chunks.h * CHUNK_TILES,
+    x0: from,
+    y0: from,
+    x1: extent.w * CHUNK_TILES,
+    y1: extent.h * CHUNK_TILES,
     outdoors: true,
   };
   const roomAt = (tx: number, ty: number): typeof OUTDOORS | null =>
@@ -2092,6 +2102,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       }),
   );
   const partyFrames = new PartyFrames(root);
+  const lockNote = new LockNote(root);
   // The market terminal (M5-10).
   let marketOpen = false;
   const drawIcon = (canvas: HTMLCanvasElement, id: string): void =>
@@ -2820,6 +2831,11 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     else if (id === who && isSledding(state, id)) facing = 4;
     const a = animOf(spriteId, name, facing);
     const dead = f?.state === 'dead';
+    const twists = state.entities.comps.ai[id]?.twists;
+    const twisted = twists
+      ? farView()?.twists(renderer, state, id, twists, { x, y, tall: tallOf(id), facing }, now)
+      : undefined;
+    if (twisted?.hidden) return;
     // A blink always means "hit". A creature winding up a blow has a mark of its own (`drawTells`).
     const blink = feedback.flashing(id, now);
     // Swimming: the body bobs on a two-phase stroke, the water hides the legs to the waist and a
@@ -2932,6 +2948,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) *
         (id === who ? born(now) * (skillFx?.solid(id) ?? 1) * paleness(state, id, now) : 1),
+      twisted?.scale,
     );
     if (spilled) renderer.drawSprite(Layer.Objects, frostFrames.over, x + 9, y + 2, false, 1);
     if (carted) drawCart(x, y);
@@ -4012,10 +4029,12 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
           crownView.drawDrift(fxPen, view, now, settings.get().reducedMotion);
           desertView.drawShade(fxPen, view);
+          if (state.region === UNWRITTEN) farView()?.ground(renderer, state, now);
           drawFixtures(now);
           desertView.drawMirages(fxPen, who, now, settings.get().reducedMotion);
           crownView.drawWarning(fxPen);
           if (drawnRoom && !dark) drawWind(fxPen, working, now);
+          else if (farLandNow(state) === 'white_fells') drawWind(fxPen, fixturesIn(room), now);
           if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
             drawBeams(fxPen, traceBeams(state).runs, now);
           drawFairDressing();
@@ -4548,7 +4567,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         if (grand) skillFx?.aura(renderer, grand, pxX, pxY, now, settings.get().reducedMotion);
         drawTells(renderer, state, tallOf);
         if (!dark)
-          drawFoeBars(renderer, state, camera.x + shake.x, camera.y + shake.y, now, tallOf);
+          drawFoeBars(renderer, state, who, camera.x + shake.x, camera.y + shake.y, now, tallOf);
         feedback.drawNumbers(
           renderer,
           fonts.large,
@@ -4642,6 +4661,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         messageView.setBusy(panelStep);
         messageView.setFighting(playerFighting(state));
         partyFrames.update(state, now);
+        lockNote.update(state, who);
         messageView.layout(lanes, cssBox.height * (1 - UI_BALANCE.messages.sheetFraction));
         messageView.render();
         drawFloaters(renderer, fonts.small, router, {

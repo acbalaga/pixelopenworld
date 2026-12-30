@@ -32,7 +32,12 @@ function ride(s: SimState, from: string, to: string): number {
   const t = NET.tracks[track]!;
   const dir = t.a === from ? 1 : -1;
   const len = (t.tiles.length - 1) * 16 * 256;
-  const id = spawnCreature(s, 'creature.tunnel_rat', t.tiles[0]!.x * 16 + 8, t.tiles[0]!.y * 16 + 14);
+  const id = spawnCreature(
+    s,
+    'creature.tunnel_rat',
+    t.tiles[0]!.x * 16 + 8,
+    t.tiles[0]!.y * 16 + 14,
+  );
   seatCreature(s, id, track, dir > 0 ? 0 : len, dir);
   return id;
 }
