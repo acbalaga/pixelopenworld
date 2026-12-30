@@ -193,9 +193,34 @@ export async function runUnwritten(seeds: number, out: string, write: boolean): 
     (c) =>
       `| ${CREATURES[c]?.name ?? c} | ${TIERS.map((t) => cell(sumOf((j) => j.creature === c && j.count === 1 && j.rank === 70 && j.tier === t && j.twists.length === 0))).join(' | ')} |`,
   );
+  /** Builds that lose fewer fights against a harder tier, past what the seeds alone move a number. */
+  const NOISE = 5;
+  const odd = BUILDS.flatMap((b) =>
+    RANKS.flatMap((rank) =>
+      (['1', '2', 'elite'] as const).flatMap((kind) =>
+        TIERS.slice(1).flatMap((tier) => {
+          const of = (t: number): Sum =>
+            sumOf(
+              (j) =>
+                j.build === b.id &&
+                j.rank === rank &&
+                j.tier === t &&
+                j.twists.length === 0 &&
+                kindOf(j) === kind,
+            );
+          const [low, high] = [of(tier - 1), of(tier)];
+          return low.fights > 0 && lost(high) + NOISE < lost(low)
+            ? [`${b.label} at rank ${rank}, tier ${tier}`]
+            : [];
+        }),
+      ),
+    ),
+  );
   const md = `# Fight simulator: the Unwritten
 
 Made by \`npm run fight-sim -- --unwritten\` (POW-M11-03). Do not edit by hand. ${seeds} seeds per cell. Every build in tier 8 gear, the best there is, against the ten commons and the two great ones that live only out there, and four of the Continent's as the land has raised them. A cell is the share of fights lost, then the median time to win one. The character trades blows, eats when hurt and never runs, which out there is the wrong thing to do.
+
+Builds that do better against a harder tier (past ${NOISE} points of noise): ${odd.length > 0 ? odd.join(', ') : 'none'}.
 
 ## Rank 70, the par of tier 8
 
