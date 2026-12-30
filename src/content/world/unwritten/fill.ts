@@ -275,4 +275,5 @@ export const FAR_WALLS = {
 export const FAR_OPEN_OBJECTS: readonly string[] = [
   ...CATTAILS.map((e) => e.object as string),
   ...TALL_GRASS.map((e) => e.object as string),
+  'tile.bush_dry_0',
 ];

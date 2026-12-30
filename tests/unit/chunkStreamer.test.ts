@@ -155,4 +155,25 @@ describe('ChunkStreamer', () => {
     await settle(s, 0, 0);
     expect(world.size).toBe(0);
   });
+
+  it('makes land that has no files, with no edge to it, and keeps no more of it than any other', async () => {
+    const srv = server(new Map(), files(() => 'a').manifest);
+    const loader = directLoader(new ChunkSource(memoryStore(), srv.fetchFn));
+    const manifest = await loader.manifest('unwritten');
+    const world = new TileWorld();
+    const s = new ChunkStreamer(loader, manifest, world);
+    let most = 0;
+    for (let cx = 8150; cx > 8138; cx--) {
+      for (let i = 0; i < 8; i++) await settle(s, cx, 8200);
+      expect(s.activeReady()).toBe(true);
+      expect(world.chunk(cx, 8200)).toBeDefined();
+      most = Math.max(most, world.size);
+    }
+    expect(most).toBeLessThanOrEqual(6 * 5);
+    expect(world.chunk(8150, 8200)).toBeUndefined();
+    expect(s.beyondEdge(-40_000, 90_000)).toBe(false);
+    // Nothing was asked of the network, so it works with none.
+    expect(srv.log).toEqual([]);
+    expect(await loader.status(manifest)).toMatchObject({ complete: true });
+  });
 });

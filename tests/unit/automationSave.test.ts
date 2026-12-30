@@ -157,7 +157,11 @@ describe('the save, patrol', () => {
 
   it('a running Patrol and its kills come back from a save', () => {
     const s = deserializeState(serializeState(deserializeState(f.plain.sim)));
-    s.automation.patrol = { ...newPatrol(), zone: 'commons', autoKills: { 'creature.mossling': 4 } };
+    s.automation.patrol = {
+      ...newPatrol(),
+      zone: 'commons',
+      autoKills: { 'creature.mossling': 4 },
+    };
     s.automation.patrol.ticks = 900;
     const back = deserializeState(serializeState(s));
     expect(back.automation.patrol.zone).toBe('commons');

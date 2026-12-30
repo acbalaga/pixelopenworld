@@ -581,6 +581,8 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
           emit(state.events, { type: 'noticed', id, target: ai.target as number });
         }
       }
+      if ((ai.state as string) === 'notice' && ai.target !== null)
+        farSim(state)?.noticed(state, id, ai.target);
       break;
     }
     case 'follow': {

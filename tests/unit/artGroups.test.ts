@@ -27,7 +27,9 @@ function strings(v: unknown, out: Set<string>, seen = new Set<unknown>()): Set<s
 
 describe('which art a start waits for (POW-M12-11)', () => {
   it('names every atlas once', () => {
-    expect([...ART_FIRST, ...ART_LATER, ...ART_FAR].sort()).toEqual(Object.keys(manifest.atlases).sort());
+    expect([...ART_FIRST, ...ART_LATER, ...ART_FAR].sort()).toEqual(
+      Object.keys(manifest.atlases).sort(),
+    );
   });
 
   it('is the first land alone for a character who never left it, and all of it for anyone else', () => {

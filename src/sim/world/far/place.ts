@@ -33,8 +33,13 @@ const LANDINGS: readonly { way: FarWay; x: number; y: number }[] = FAR_WAYS.map(
   ...farLanding(way),
 }));
 
-/** The way out whose landing is nearest, for how hard the land beside it is. */
-export function nearestWay(x: number, y: number): FarWay {
+/**
+ * The way out nearest to where a tile lies off the Continent, for how hard the land beside it is. It goes by
+ * the edge and not by the tile, so whoever walks straight out keeps the same one and it only gets harder.
+ */
+function nearestWay(tx: number, ty: number): FarWay {
+  const x = Math.min(Math.max(tx, X0), X0 + W);
+  const y = Math.min(Math.max(ty, Y0), Y0 + H);
   let best = LANDINGS[0] as (typeof LANDINGS)[number];
   let d = Infinity;
   for (const l of LANDINGS) {
